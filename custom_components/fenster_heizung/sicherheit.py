@@ -406,6 +406,10 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if q.get("v") in (1, True):
             o["v"] = 1
             o["x2"], o["y2"] = o["x"], o["y"]
+            if q.get("hz") is not None and q.get("hz2") is not None:  # senkrechte Leitung nur von … bis … (cm über Boden); ohne: Boden bis Decke
+                lo, hi = sorted((int(_num(q.get("hz"), 0, 400, 0)), int(_num(q.get("hz2"), 0, 400, 250))))
+                if hi - lo >= 5:
+                    o["hz"], o["hz2"] = lo, hi
         else:
             o["x2"], o["y2"] = round(_num(q.get("x2"), -2000, 4000, o["x"])), round(_num(q.get("y2"), -2000, 4000, o["y"]))
             o["hz"] = int(_num(q.get("hz"), 0, 400, 115))

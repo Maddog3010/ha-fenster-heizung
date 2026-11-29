@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b35] - 2026-11-29
+
+### Geändert
+- **Wandansicht:** Senkrechte Leitungen lassen sich von … bis zeichnen (zwei Tipps) oder wie bisher von Boden bis Decke (ein Tipp). Sie sind jetzt durchgezogen.
+- **Zeigeranzeige:** Beim Darüberfahren zeigt die Wandansicht Stelle und Höhe in cm, mit Fadenkreuz.
+- **Leitung zeichnen:** Bei offener Wandansicht bleibt sie offen, der Button springt nicht mehr zurück in den Plan.
+
 ## [2026.11.5b34] - 2026-11-29
 
 ### Geändert

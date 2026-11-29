@@ -996,3 +996,14 @@ def test_set_gruppe_sg():
         {"id": "o2", "t": "o", "fl": "eg", "x": 1, "y": 1, "w": 20, "h": 20, "sg": "BAD!"}]})
     by = {i["id"]: i for i in p["items"]}
     assert by["o1"]["sg"] == "abc123" and "sg" not in by["o2"]
+
+
+def test_senkrechte_leitung_von_bis():
+    base = {"floors": [{"id": "eg", "n": "EG"}], "items": []}
+    p = S.clean_plan({**base, "ln": [
+        {"id": "a", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10, "hz": 150, "hz2": 30},
+        {"id": "b", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10},
+        {"id": "c", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10, "hz": 100, "hz2": 102}]})
+    by = {q["id"]: q for q in p["ln"]}
+    assert (by["a"]["hz"], by["a"]["hz2"]) == (30, 150)
+    assert "hz" not in by["b"] and "hz" not in by["c"]
