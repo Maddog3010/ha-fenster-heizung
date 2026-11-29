@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .gr_bg import bg_names, read_files, write_files
 from .gr_pack import clean_packs
 from .sicherheit import MAX_FLOORS, MAX_ITEMS, clean_plan
 
@@ -194,6 +195,10 @@ def plan_stats(plan: dict[str, Any]) -> dict[str, Any]:
             "build": sum(1 for i in items if i.get("t") not in LAYERS), "layers": layers, "bg": sum(1 for v in (plan.get("bg") or {}).values() if v)}
 
 
+def _names(bg: dict[str, str]) -> dict[str, str]:
+    return bg_names(bg)
+
+
 class GrundrissManager:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -210,12 +215,21 @@ class GrundrissManager:
         self.hist: list[dict[str, Any]] = []
         self.lock: dict[str, str] | None = None   # B4: { sid, by, since, ts } – nur im Speicher, nach einem Neustart gibt es keine Sperre
         self.check: dict[str, Any] = {}            # B2: Bericht der letzten Prüfung (ids, dropped, at)
+        self._bgdir: str | None = None            # B5: Ordner der Hintergrundbild-Dateien (None = nicht verfügbar, dann bleiben die Bilder im Plan-Speicher)
+        self._bgrefs: dict[str, str] = {}         # B5: Etage → Dateiname des zuletzt geschriebenen Stands
 
     async def async_start(self) -> None:
         d = await self._store.async_load()
+        cfg = getattr(self.hass, "config", None)
+        self._bgdir = cfg.path(".storage", f"{DOMAIN}_bg") if cfg is not None and hasattr(cfg, "path") else None
         if isinstance(d, dict) and isinstance(d.get("plan"), dict):
             self.plan = clean_plan(d["plan"])
             self.has = True
+            if self._bgdir and isinstance(d.get("bgf"), dict):   # B5: Bilder aus den Dateien holen
+                ids = {f["id"] for f in self.plan["floors"]}
+                got = await self._run(read_files, self._bgdir, d["bgf"])
+                self.plan["bg"] = {k: v for k, v in got.items() if k in ids}
+                self._bgrefs = {k: n for k, n in d["bgf"].items() if k in self.plan["bg"]}
             self.meta = {k: str(v) for k, v in (d.get("meta") or {}).items() if isinstance(v, str)}
         if isinstance(d, dict):
             self.rooms = clean_rooms(d.get("rooms"))
@@ -225,6 +239,9 @@ class GrundrissManager:
         if isinstance(h, dict) and isinstance(h.get("hist"), list):
             self.hist = [x for x in h["hist"] if isinstance(x, dict) and isinstance(x.get("plan"), dict) and isinstance(x.get("id"), str)][:HIST_MAX]
         ver = d.get("v") if isinstance(d, dict) and isinstance(d.get("v"), int) else 1
+        if self._bgdir and self.has and any(self.plan["bg"].values()) and self._bgrefs != _names(self.plan["bg"]):   # B5: Bilder aus dem alten Plan-Speicher in Dateien überführen
+            _LOGGER.info("Modul 0: %s Hintergrundbild(er) werden in Dateien überführt", len(self.plan["bg"]))
+            self._save(1)
         if self.has and ver < SCHEMA:
             self._upgrade(ver)
         elif ver > SCHEMA:
@@ -253,8 +270,30 @@ class GrundrissManager:
         self._save(1)
         _LOGGER.info("Modul 0: Grundriss von Schema %s auf %s umgestellt (%s Element-IDs erneuert)", ver, SCHEMA, self.check.get("ids", 0))
 
+    async def _run(self, fn: Callable[..., Any], *a: Any) -> Any:
+        add = getattr(self.hass, "async_add_executor_job", None)
+        return await add(fn, *a) if add else fn(*a)
+
+    def _bg_flush(self) -> None:
+        """B5: Bilder als Dateien ablegen (im Hintergrund-Thread). Der Plan-Speicher bekommt danach nur den Verweis."""
+        if not self._bgdir:
+            return
+        bg = dict(self.plan.get("bg") or {})
+        self._bgrefs = _names(bg)
+        add = getattr(self.hass, "async_add_executor_job", None)
+        job = write_files(self._bgdir, bg) if not add else add(write_files, self._bgdir, bg)
+        if add and hasattr(job, "add_done_callback"):
+            job.add_done_callback(lambda f: f.exception() and _LOGGER.warning("Modul 0: Hintergrundbilder ließen sich nicht als Dateien ablegen: %s", f.exception()))
+
     def _save(self, delay: float = 5) -> None:
-        self._store.async_delay_save(lambda: {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1, "packs": self.packs}, delay)
+        def data() -> dict[str, Any]:
+            d = {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1, "packs": self.packs}
+            if self._bgdir:   # B5: Bilder nicht in den Plan-Speicher, nur der Verweis
+                self._bg_flush()
+                d["plan"] = {**self.plan, "bg": {}}
+                d["bgf"] = dict(self._bgrefs)
+            return d
+        self._store.async_delay_save(data, delay)
 
     def listen(self, cb: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(cb)
@@ -419,6 +458,15 @@ class GrundrissManager:
         if not isinstance(pid, str) or pid not in self.packs:
             return False
         self.packs = {k: v for k, v in self.packs.items() if k != pid}
+        self._save()
+        return True
+
+    def del_pack_item(self, pid: Any, iid: Any) -> bool:
+        """Einen einzelnen Gegenstand aus einem eigenen Paket entfernen (das letzte Teil bleibt, dafür gibt es „Entfernen“)."""
+        p = self.packs.get(pid) if isinstance(pid, str) else None
+        if not p or not isinstance(iid, str) or len(p["items"]) < 2 or not any(i.get("id") == iid for i in p["items"]):
+            return False
+        self.packs = {**self.packs, pid: {**p, "items": [i for i in p["items"] if i.get("id") != iid]}}
         self._save()
         return True
 

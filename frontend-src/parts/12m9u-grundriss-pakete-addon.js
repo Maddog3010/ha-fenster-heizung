@@ -32,17 +32,18 @@
   _grPkgBox() {
     const P = this._grPkgs(), own = P.filter((p) => p.own), add = P.filter((p) => !p.own);
     return `<div class="mut sm" style="margin:8px 0 4px">Pakete aus dem Katalog: ${add.length ? add.map((p) => `<b>${esc(p.name)}</b> (${p.items.length})`).join(", ") : "keine installiert"}. Mehr unter Einstellungen › Addons.</div>
-      ${own.length ? `<div class="mut sm" style="margin:6px 0 4px">Eigene Pakete</div>${own.map((p) => `<div class="grwall ok">${ic("layers", 14)}<span>${esc(p.name)} · ${p.items.length} Teile</span><button class="btn2" data-act="grxpksave" data-v="${esc(p.pid)}">Sichern</button><button class="btn2" data-act="grxpkdel" data-v="${esc(p.pid)}">Entfernen</button></div>`).join("")}` : ""}
+      ${own.length ? `<div class="mut sm" style="margin:6px 0 4px">Eigene Pakete</div>${own.map((p) => `<div class="grwall ok">${ic("layers", 14)}<span>${esc(p.name)} · ${p.items.length} Teile</span><button class="btn2" data-act="grxpksave" data-v="${esc(p.pid)}">Sichern</button><button class="btn2" data-act="grxpkdel" data-v="${esc(p.pid)}">Entfernen</button></div>${p.items.length > 1 ? `<details class="grtkd" style="margin:-2px 0 6px"><summary>Einzelne Teile entfernen</summary>${p.items.map((x) => `<div class="grlnr"><span>${esc(x.n)}</span><button data-act="grxpkdi" data-v="${esc(p.pid)}:${esc(x.id)}" aria-label="${esc(x.n)} entfernen">${ic("close", 12)}</button></div>`).join("")}</details>` : ""}`).join("")}` : ""}
       ${this._grCiBox ? this._grCiBox() : ""}
       <div class="gbtns" style="margin-top:6px"><button class="btn2" data-act="grxpkimp">${ic("upload", 14)} Eigenes Paket einlesen (Datei)</button></div>`;
   }
   _grPkgAct(a, b) {
-    if (!["grxpkimp", "grxpksave", "grxpkdel"].includes(a)) return false;
+    if (!["grxpkimp", "grxpksave", "grxpkdel", "grxpkdi"].includes(a)) return false;
     const v = b.dataset.v;
     if (a === "grxpksave") {
       const p = ((this._grS0().d || {}).packs || {})[v]; if (!p) return true;
       const u = URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: "application/json" })), l = document.createElement("a"); l.href = u; l.download = `paket_${p.id}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true;
     }
+    if (a === "grxpkdi") { const [pid, iid] = String(v).split(":"); this._hass.callWS({ type: "fenster_heizung/gr_set", pack_item_del: [pid, iid] }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
     if (a === "grxpkdel") { this._hass.callWS({ type: "fenster_heizung/gr_set", pack_del: v }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
     inp.onchange = () => {

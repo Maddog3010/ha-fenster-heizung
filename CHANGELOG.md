@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b36] - 2026-11-29
+
+### Hinzugefügt (Modul 0)
+- **Hintergrundbilder als Dateien (B5):** Die Bilder der Etagen liegen nicht mehr im Plan-Speicher, sondern als Dateien im Ordner `.storage/fenster_heizung_bg` neben den Daten der Integration. Der Plan-Speicher hält nur noch den Verweis und wird deutlich kleiner, Speichern geht schneller. Bestehende Bilder werden beim ersten Start automatisch übernommen. Gleiche Bilder teilen sich eine Datei, nicht mehr gebrauchte Dateien werden gelöscht. „Sichern als Datei“ nimmt die Bilder weiter mit. Die Oberfläche bleibt gleich.
+- **Leitungen verschieben:** In der Liste der Leitungen gibt es Pfeile (je 10 Punkte) und bei waagerechten Leitungen „−5 / +5“ für die Höhe.
+- **Eigene Pakete:** Einzelne Teile lassen sich entfernen (das letzte Teil bleibt, dafür gibt es „Entfernen“).
+- **Eigener Reiter „Leitungen“** in „Etage & Plan“: Die Leitungen (Art, Liste, Steckdosen, Wandansicht) stehen nicht mehr im Reiter „Haus“, sondern in einem eigenen Reiter.
+- **Steckdosen und Schalter in der Wandansicht:** maßstabsgetreu (8 × 8 cm) mit Ring und Beschriftung („Steckdose · 30 cm“). Neue Buttons „Steckdose“, „Lichtschalter“ und „Schalter / Taster“: Stelle und Höhe auf der Wand antippen, der Gegenstand landet im Plan. Neu ist die Art „Lichtschalter“ (verbindbar mit Licht oder Schalter aus Home Assistant).
+- **Leitungsliste blättert:** Je Seite drei Leitungen mit „‹ Seite 1 von 3 ›“. Das Menü wird mit mehr Leitungen nicht mehr länger und schrumpft nicht mehr.
+- **Schnitt:** Eine Garage steht neben dem Haus auf Geländehöhe. Die Dachspitze wird nicht mehr abgeschnitten.
+
 ## [2026.11.5b35] - 2026-11-29
 
 ### Geändert

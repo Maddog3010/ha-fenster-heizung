@@ -1007,3 +1007,12 @@ def test_senkrechte_leitung_von_bis():
     by = {q["id"]: q for q in p["ln"]}
     assert (by["a"]["hz"], by["a"]["hz2"]) == (30, 150)
     assert "hz" not in by["b"] and "hz" not in by["c"]
+
+
+def test_steckdose_hoehe():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "h1", "t": "h", "fl": "eg", "hk": "steckdose", "x": 1, "y": 1, "hh": 45},
+        {"id": "h2", "t": "h", "fl": "eg", "hk": "schalter", "x": 1, "y": 1, "hh": 9999},
+        {"id": "h3", "t": "h", "fl": "eg", "hk": "lichtschalter", "x": 1, "y": 1, "hh": 110}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["h1"]["hh"] == 45 and by["h2"]["hh"] == 300 and by["h3"]["hk"] == "lichtschalter" and by["h3"]["hh"] == 110

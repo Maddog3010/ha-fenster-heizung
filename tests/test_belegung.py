@@ -142,3 +142,9 @@ def test_wandansicht_zeichnen_und_lounge_addons():
     assert "_grWvTap(" in ln and "grwvhit" in ln and "this._grWvP" in ln
     lg = (R / "12f-lounge.js").read_text(encoding="utf-8")
     assert '_stA = "ad"' in lg and "this._spnS().active ? \"\"" in lg
+
+
+def test_leitungen_eigener_reiter():
+    import pathlib
+    s = pathlib.Path(__file__).resolve().parents[1].joinpath("frontend-src/parts/12m9f-grundriss-dock.js").read_text(encoding="utf-8")
+    assert 'sffld[ "]' in s and '["leit", "Leitungen"]' in s   # Box „sffld grlnb“ landet im Reiter Leitungen, nicht in „Haus“

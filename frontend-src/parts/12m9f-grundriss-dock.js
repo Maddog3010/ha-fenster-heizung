@@ -24,7 +24,7 @@
   }
   /* Reiter „Etage & Plan“ im Vollbild-Baukasten: die langen Abschnitte werden auf drei Seiten verteilt, damit nichts gescrollt werden muss */
   _grEtagePages(html) {
-    const parts = String(html).split(/(?=<div class="sffld")/), pg = { etage: [], haus: [], leit: [], plan: [], daten: [] };
+    const parts = String(html).split(/(?=<div class="sffld[ "])/), pg = { etage: [], haus: [], leit: [], plan: [], daten: [] };
     parts.forEach((c, n) => {
       const L = (c.match(/<label[^>]*>([^<]*)</) || [])[1] || "";
       pg[/Name der Etage|Art der Etage|Etage kopieren/.test(L) || (!L && n === 0) ? "etage" : /Etage-Optionen|Nebengebäude/.test(L) ? "haus" : /Leitungen/.test(L) ? "leit" : /Raster|Maßstab|Norden/.test(L) ? "plan" : "daten"].push(c);

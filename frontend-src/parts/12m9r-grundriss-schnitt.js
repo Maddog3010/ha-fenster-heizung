@@ -14,16 +14,18 @@
     const bb = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; };
     const all = fls.flatMap((f) => rms(f)); if (!all.length) return "";
     const X0 = Math.min(...all.map((r) => bb(r)[0])), X1 = Math.max(...all.map((r) => bb(r)[1])), W = Math.max(1, (X1 - X0) / sc);   /* cm */
+    const gF = (P.floors || []).filter((f) => f.k === "garage" && !f.ga), gR = gF.flatMap((f) => rms0(f)), gB = gR.length ? [Math.min(...gR.map((r) => bb(r)[0])), Math.max(...gR.map((r) => bb(r)[1]))] : null, GW = gB ? (gB[1] - gB[0]) / sc : 0, Wt = W + (GW ? 60 + GW : 0);   /* Garage steht neben dem Haus auf Geländehöhe */
     const SL = 24, rows = fls.map((f) => { const rs = rms(f); const H = Math.max(...rs.map((r) => r.hh || 0), rs.length ? DEF[f.k] || 250 : 0) || DEF[f.k] || 250; return { f, rs, H: f.hl ? Math.round(H / 2) : H }; }).filter((o) => o.rs.length);
     if (!rows.length) return "";
     const below = rows.filter((o) => o.f.k === "keller"), above = rows.filter((o) => o.f.k !== "keller"), hAbove = above.reduce((t, o) => t + o.H + SL, 0) + 140, hBelow = below.reduce((t, o) => t + o.H + SL, 0) + 40;
-    const S = Math.min(560 / W, 330 / (hAbove + hBelow)), PX = 70, gx = (x) => PX + ((x - X0) / sc) * S, Wp = W * S, g0 = 20 + hAbove * S;   /* g0 = Geländelinie */
+    const S = Math.min(560 / Wt, 330 / (hAbove + hBelow)), PX = 70, gx = (x) => PX + ((x - X0) / sc) * S, Wp = Wt * S, Wh = W * S, g0 = 20 + hAbove * S;   /* g0 = Geländelinie */
     let s = `<rect x="${PX - 30}" y="${g0}" width="${Wp + 60}" height="${hBelow * S}" fill="#6b4b2e" fill-opacity=".28"/><path d="M${PX - 30} ${g0}H${PX + Wp + 30}" stroke="#a8a29e" stroke-width="2"/>`;
     let y = g0;
     below.forEach((o) => { const top = y; y += (o.H + SL) * S; s += this._grSchRow(o, top, S, gx, SL, sc, true); });
     y = g0; const top0 = g0;
     above.forEach((o) => { y -= (o.H + SL) * S; s += this._grSchRow(o, y, S, gx, SL, sc, false); });
-    const rf = Math.min(Wp * 0.28, 120); s = `<path d="M${PX - 10} ${y}L${PX + Wp / 2} ${y - rf}L${PX + Wp + 10} ${y}Z" fill="#7f1d1d" fill-opacity=".55" stroke="#fca5a5" stroke-width="1.6"/>` + s;
+    if (gB) gF.forEach((f) => { const rs = rms0(f), HG = Math.max(...rs.map((r) => r.hh || 0), 250); rs.forEach((r) => { const [a, b] = this._grSchBb(r), x = PX + (W + 60 + (a - gB[0]) / sc) * S, w = ((b - a) / sc) * S, hh = (r.hh || HG) * S; s += `<path d="M${x} ${g0}V${g0 - hh}H${x + w}V${g0}Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${x - 3} ${g0 - hh}L${x + w / 2} ${g0 - hh - 22 * S}L${x + w + 3} ${g0 - hh}Z" fill="#7f1d1d" fill-opacity=".45" stroke="#fca5a5" stroke-width="1.2"/><text x="${x + w / 2}" y="${g0 - hh / 2}" text-anchor="middle" font-size="${Math.max(8, Math.min(12, w / 7))}" font-weight="700" fill="#e2e8f0">${esc(r.n || f.n || "Garage")}</text>`; }); });
+    const rf = Math.min(Wh * 0.28, 130 * S); s = `<path d="M${PX - 10} ${y}L${PX + Wh / 2} ${y - rf}L${PX + Wh + 10} ${y}Z" fill="#7f1d1d" fill-opacity=".55" stroke="#fca5a5" stroke-width="1.6"/>` + s;
     return `<svg viewBox="0 0 ${Math.round(Wp + PX + 40)} ${Math.round(g0 + hBelow * S + 24)}" width="100%" style="max-height:min(52vh,420px)" role="img" aria-label="Schnitt durchs Haus">${s}<text x="${PX + Wp}" y="${Math.round(g0 + hBelow * S + 18)}" text-anchor="end" font-size="10" fill="#94a3b8">Schnitt in der Mitte des Hauses · Breite ${String((W / 100).toFixed(1)).replace(".", ",")} m</text></svg>`;
   }
   _grSchRow(o, top, S, gx, SL, sc, keller) {

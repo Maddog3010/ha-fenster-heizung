@@ -1834,7 +1834,7 @@ def _gr_who(connection) -> str:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("pack_import"): dict, vol.Optional("pack_del"): str, vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("pack_import"): dict, vol.Optional("pack_del"): str, vol.Optional("pack_item_del"): [str], vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
 @websocket_api.async_response
 async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0: Raumliste ändern (Build 2) und Plan aus dem Baukasten speichern (Build 3). Nur Administratoren.
@@ -1869,6 +1869,8 @@ async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
             return
     if "pack_del" in msg:
         hs.del_pack(msg["pack_del"])
+    if "pack_item_del" in msg and len(msg["pack_item_del"]) == 2:
+        hs.del_pack_item(msg["pack_item_del"][0], msg["pack_item_del"][1])
     if "gmap_merge" in msg:
         hs.merge_gmap(msg["gmap_merge"])  # einmalige Umzugs-Kopie von gmap (Modul 1)
     connection.send_result(msg["id"], hs.snapshot())

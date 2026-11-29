@@ -414,3 +414,50 @@ def test_paket_gegenstand_im_plan_und_mitgeliefertes_paket():
     meta = json.loads((ROOT / "addons" / "gp_nordisch" / "addon.json").read_text(encoding="utf-8"))
     pk = P.clean_pack(json.loads((ROOT / "addons" / "gp_nordisch" / "www" / "items.json").read_text(encoding="utf-8")), "nordisch")
     assert meta["kind"] == "pack" and meta["max"] is True and pk and len(pk["items"]) == 11
+
+
+def _png(n=1):
+    import base64
+    return "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n" + bytes([n]) * 40).decode()
+
+
+def test_hintergrundbilder_als_dateien(tmp_path):
+    from types import SimpleNamespace
+    m, h = T.mgr()
+    h.config = SimpleNamespace(path=lambda *a: str(tmp_path.joinpath(*a)))
+    gm = G.GrundrissManager(h)
+    h.data["fenster_heizung"]["grundriss"] = gm
+    st = {x.key: x for x in T._Store.stores}
+    alt = {**PLAN, "bg": {"eg": _png(1)}}   # alter Stand: Bild steckt im Plan-Speicher
+    st["fenster_heizung_grundriss"].data = {"v": 2, "plan": alt, "meta": {}}
+    asyncio.run(gm.async_start())
+    assert gm.plan["bg"]["eg"] == _png(1)
+    m.async_stop()
+    folder = tmp_path / ".storage" / "fenster_heizung_bg"
+    files = list(folder.iterdir()) if folder.exists() else []
+    assert len(files) == 1 and files[0].suffix == ".png"     # Bild liegt jetzt als Datei
+    s = st["fenster_heizung_grundriss"].saved
+    assert s["plan"]["bg"] == {} and s["bgf"] == {"eg": files[0].name}   # Plan-Speicher hält nur den Verweis
+    # neu starten: Bild kommt aus der Datei zurück
+    m2, h2 = T.mgr(); h2.config = h.config
+    gm2 = G.GrundrissManager(h2)
+    st2 = {x.key: x for x in T._Store.stores}   # die jüngsten Speicher gehören zum neuen Manager
+    st2["fenster_heizung_grundriss"].data = s
+    asyncio.run(gm2.async_start())
+    assert gm2.plan["bg"]["eg"] == _png(1)
+    gm2.plan["bg"] = {}      # Bild entfernen: Datei verschwindet
+    gm2._save(0)
+    assert list(folder.iterdir()) == [] and st2["fenster_heizung_grundriss"].saved["bgf"] == {}
+    m2.async_stop()
+
+
+def test_einzelnes_paketteil_entfernen():
+    m, gm, h, st = _setup()
+    pid = gm.set_pack({"id": "meinpak", "name": "Mein Paket", "items": [
+        {"id": "tisch", "n": "Tisch", "w": 100, "h": 60, "svg": '<rect x="0" y="0" width="100" height="100" fill="F" stroke="S"/>'},
+        {"id": "stuhl", "n": "Stuhl", "w": 40, "h": 40, "svg": '<circle cx="50" cy="50" r="40" fill="F" stroke="S"/>'}]})
+    assert pid == "meinpak" and len(gm.packs["meinpak"]["items"]) == 2
+    assert gm.del_pack_item("meinpak", "stuhl") and [i["id"] for i in gm.packs["meinpak"]["items"]] == ["tisch"]
+    assert not gm.del_pack_item("meinpak", "tisch")      # das letzte Teil bleibt
+    assert not gm.del_pack_item("meinpak", "gibtsnicht") and not gm.del_pack_item("nix", "tisch")
+    m.async_stop()

@@ -399,6 +399,8 @@ Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den akt
 
 **Neu ab 2026.11.5b31 (Testversion):** Haus & Grundriss: Wandansicht für Leitungen (Sponsor Max): eine Wand von vorn mit Leitungen, Steckdosen, Türen und Fenstern. Außerdem: Teil „Keller, Dachboden und Dachschrägen“ ist vollständig. Schrägen sind im Plan schraffiert mit Höhenlinien bei 1 m und 2 m, die Treppe zeigt auf der Etage darüber und darunter ihr Gegenstück, Etagen lassen sich als unbeheizt oder halbe Etage markieren und verschieben, Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche, und die Haus-Szene zeigt Keller unter der Erde und das Dach mit Gaube.
 
+**Neu ab …b36 (Testversion):** Hintergrundbilder liegen als Dateien (kleinerer Plan-Speicher, automatische Übernahme), Leitungen lassen sich verschieben, eigene Pakete einzeln aufräumen, Garage im Schnitt.
+
 **Neu ab …b33 (Testversion), zusätzlich:** Modul 0 verbindet den Plan mit Rollläden (Stand je Fenster, Blickrichtung), Luft (CO₂ und Feuchte je Raum), Wartung (Plakette bei fälliger Aufgabe aus Modul 15) und Kameras (Kegel leuchtet bei Bewegung).
 
 **Neu ab 2026.11.5b33 (Testversion):** Haus & Grundriss: Größen-Varianten für Möbel (Bett, Sofa, Kühlschrank, Tisch …), Sets passend zur Raumart (Max), Möbelliste je Raum zum Drucken oder als Tabelle und eigene Gegenstände, die sich als Paket teilen lassen (Max).

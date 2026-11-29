@@ -72,7 +72,7 @@ WIN_K = ("boden", "dach")  # Modul 0 Build 7: Arten des Fensters (ohne = normal)
 STAIR_K = ("l", "u", "wendel", "boden")  # Modul 0 Build 7: L-Treppe, U-Treppe (halbgewendelt), Wendeltreppe, Dachbodentreppe (ohne = gerade)
 DEV_K = ("heizer", "entf")  # Modul 0 Build 7: mobiler Heizer, mobiler Luftentfeuchter (aus Modul 1)
 DEV_DOM = ("switch", "climate", "humidifier", "fan", "input_boolean", "water_heater")
-TECH_K = ("heizkoerper", "thermostat", "klima", "lueftung", "kamin", "therme", "wp", "speicher", "steckdose", "schalter", "sicherung", "zaehler", "wechselrichter", "akku", "wallbox",
+TECH_K = ("heizkoerper", "thermostat", "klima", "lueftung", "kamin", "therme", "wp", "speicher", "steckdose", "schalter", "lichtschalter", "sicherung", "zaehler", "wechselrichter", "akku", "wallbox",
           "temp", "bewegung", "kontakt", "wasser", "luft", "hell", "wlan", "router", "kamera", "klingel", "lautsprecher", "tv",
           "haupthahn_w", "haupthahn_g", "feuerloescher", "notausgang", "sammelpunkt", "erstehilfe", "notiz", "nfc", "eauto")  # Modul 0 Build 9: Haustechnik, Sensoren, Notfall
 MOB_K = ("bett", "bett1", "sofa", "sessel", "tisch", "couchtisch", "schreibtisch", "schrank", "regal", "kommode", "tvboard", "kueche", "insel", "kuehlschrank",
@@ -388,6 +388,8 @@ def clean_plan(raw: Any) -> dict[str, Any]:
             o["rc"] = it["rc"]
         if it["t"] in ("h", "o") and isinstance(it.get("wt"), str) and re.match(r"^[a-z0-9]{4,16}$", it["wt"]):  # C10: Wartungsaufgabe (Modul 15) am Gegenstand
             o["wt"] = it["wt"]
+        if it["t"] == "h" and o.get("hk") in ("steckdose", "schalter", "lichtschalter") and it.get("hh") not in (None, ""):  # Höhe über dem Boden (cm) für die Wandansicht
+            o["hh"] = int(_num(it.get("hh"), 0, 300, 30 if o["hk"] == "steckdose" else 105))
         if it["t"] == "h" and it.get("hk") == "kamera" and _ent(it.get("mv"), ("binary_sensor",)):  # C12: Bewegungsmelder zur Kamera
             o["mv"] = it["mv"]
         items.append(o)
