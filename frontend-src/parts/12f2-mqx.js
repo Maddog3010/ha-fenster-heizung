@@ -27,7 +27,10 @@
   _mqRows(mx, P, li, sw) {
     const N = this._mqNames();
     if (mx && !this._mqx) this._mqLoad();
-    return ["wk", "hk", "tb"].map((k) => mx
+    const m0 = mx
+      ? li(`<button class="mqnm" data-act="lgxex" data-k="m0">Haus &amp; Grundriss ★</button><em class="mqnew">ADDONS</em>`, `<button class="mqlock" data-act="lgxex" data-k="m0" style="color:inherit">Ansehen</button>`)
+      : li(`<span class="mut">Haus &amp; Grundriss</span>`, `<button class="mqlock" data-act="lgxex" data-k="m0">🔒 Sponsor Max</button>`);
+    return m0 + ["wk", "hk", "tb"].map((k) => mx
       ? li(`<button class="mqnm" data-act="mqxset" data-k="${k}">${N[k]}</button><em class="mqnew">NEU</em>`, sw("mqxtog", !!P["mx_" + k], N[k], k))
       : li(`<span class="mut">${N[k]}</span>`, `<button class="mqlock" data-act="mqxinfo" data-k="${k}">🔒 Sponsor Max</button>`)).join("");
   }

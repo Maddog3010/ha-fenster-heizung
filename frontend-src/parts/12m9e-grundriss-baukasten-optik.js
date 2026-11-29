@@ -68,7 +68,7 @@
     return hell ? null : m[1];   /* helle Stile (Hell, Karte) behalten die bisherige Darstellung */
   }
   /* Drehung in Schritten + Abstand zur nächsten Wand */
-  _grNeoRot(sel) {
+  _grNeoRot0(sel) {
     if (!this._grLookNew || !this._grLookNew() || !sel) return "";
     const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
     return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;

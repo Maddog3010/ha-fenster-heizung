@@ -33,6 +33,7 @@
     const P = this._grPkgs(), own = P.filter((p) => p.own), add = P.filter((p) => !p.own);
     return `<div class="mut sm" style="margin:8px 0 4px">Pakete aus dem Katalog: ${add.length ? add.map((p) => `<b>${esc(p.name)}</b> (${p.items.length})`).join(", ") : "keine installiert"}. Mehr unter Einstellungen › Addons.</div>
       ${own.length ? `<div class="mut sm" style="margin:6px 0 4px">Eigene Pakete</div>${own.map((p) => `<div class="grwall ok">${ic("layers", 14)}<span>${esc(p.name)} · ${p.items.length} Teile</span><button class="btn2" data-act="grxpksave" data-v="${esc(p.pid)}">Sichern</button><button class="btn2" data-act="grxpkdel" data-v="${esc(p.pid)}">Entfernen</button></div>`).join("")}` : ""}
+      ${this._grCiBox ? this._grCiBox() : ""}
       <div class="gbtns" style="margin-top:6px"><button class="btn2" data-act="grxpkimp">${ic("upload", 14)} Eigenes Paket einlesen (Datei)</button></div>`;
   }
   _grPkgAct(a, b) {

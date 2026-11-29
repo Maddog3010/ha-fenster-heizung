@@ -399,6 +399,10 @@ Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den akt
 
 **Neu ab 2026.11.5b31 (Testversion):** Haus & Grundriss: Wandansicht für Leitungen (Sponsor Max): eine Wand von vorn mit Leitungen, Steckdosen, Türen und Fenstern. Außerdem: Teil „Keller, Dachboden und Dachschrägen“ ist vollständig. Schrägen sind im Plan schraffiert mit Höhenlinien bei 1 m und 2 m, die Treppe zeigt auf der Etage darüber und darunter ihr Gegenstück, Etagen lassen sich als unbeheizt oder halbe Etage markieren und verschieben, Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche, und die Haus-Szene zeigt Keller unter der Erde und das Dach mit Gaube.
 
+**Neu ab …b33 (Testversion), zusätzlich:** Modul 0 verbindet den Plan mit Rollläden (Stand je Fenster, Blickrichtung), Luft (CO₂ und Feuchte je Raum), Wartung (Plakette bei fälliger Aufgabe aus Modul 15) und Kameras (Kegel leuchtet bei Bewegung).
+
+**Neu ab 2026.11.5b33 (Testversion):** Haus & Grundriss: Größen-Varianten für Möbel (Bett, Sofa, Kühlschrank, Tisch …), Sets passend zur Raumart (Max), Möbelliste je Raum zum Drucken oder als Tabelle und eigene Gegenstände, die sich als Paket teilen lassen (Max).
+
 **Neu ab 2026.11.5b32 (Testversion):** Haus & Grundriss: WLAN-Abdeckung, Leitungen in der Wand, Gegenstands-Pakete und Fahrzeuge sind jetzt Addons (nur Sponsor Max) und stehen in Einstellungen › Addons. Wer sie schon nutzt, bekommt sie automatisch installiert. Dazu gibt es Gegenstands-Pakete als Addons (mitgeliefert: „Möbel-Paket Nordisch“) und eigene Paket-Dateien zum Einlesen. Die Sponsor-Lounge nennt alles bei Max.
 
 **Neu ab 2026.11.5b30 (Testversion):** Haus & Grundriss: Durchsicht des Codes mit fünf Korrekturen (Pakete, Leitungen, Ebene „Geräte“, Zeitumstellung in der Zeitreise, Leitungen beim Kopieren einer Etage).

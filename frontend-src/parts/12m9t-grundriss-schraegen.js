@@ -3,6 +3,7 @@
      Die Treppe einer Etage erscheint auf der Etage darüber und darunter als gestrichelter Schatten mit Pfeil. Etagen lassen sich verschieben,
      als unbeheizt oder halbe Etage (Split-Level) markieren; Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche. */
   _grSlBtn(html) {
+    if (this._grVbBtn) html = this._grVbBtn(html);
     const on = this._grLy().sl !== false;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="sl" aria-pressed="${on}"><i style="background:#f59e0b"></i>Schrägen</button>`);
   }
@@ -52,6 +53,7 @@
     const b = (a, v, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`, i = ed.plan.floors.findIndex((f) => f.id === fl.id), bk = ed.plan.bk || 0;
     return `<div class="mut sm" style="margin:8px 0 4px">Etage</div><div class="gschips">${b("grxub", fl.ub ? 0 : 1, "Unbeheizt", !!fl.ub)}${b("grxhl", fl.hl ? 0 : 1, "Halbe Etage", !!fl.hl)}${i > 0 ? b("grxfm", -1, "← nach vorn", false) : ""}${i < ed.plan.floors.length - 1 ? b("grxfm", 1, "nach hinten →", false) : ""}</div>
       <div class="mut sm" style="margin:8px 0 4px">Balkon und Terrasse zur Wohnfläche</div><div class="gschips">${[[0, "Nicht"], [25, "25 %"], [50, "50 %"]].map(([v, t]) => b("grxbk", v, t, bk === v)).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Möbelliste (je Raum, mit Maßen)</div><div class="gschips"><button class="gsch" data-act="grxmbl">Ansehen und drucken</button><button class="gsch" data-act="grxmblcsv">Als Tabelle (CSV)</button></div>
       <div class="mut sm">Unbeheizt: ohne Heizung. Halbe Etage: Split-Level, im Schnitt halb hoch.</div>`;
   }
   _grFloorXAct(a, b) {

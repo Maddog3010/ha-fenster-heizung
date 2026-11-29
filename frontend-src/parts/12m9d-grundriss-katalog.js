@@ -67,6 +67,7 @@
     if (this._grMassAct && this._grMassAct(a, b)) return true;
     if (this._grFloorXAct && this._grFloorXAct(a, b)) return true;
     if (this._grPkgAct && this._grPkgAct(a, b)) return true;
+    if (this._grExtraAct && this._grExtraAct(a, b)) return true;
     if (a === "grxtcat") { this._grTCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxcat") { this._grCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxpg") { this._grPg = Math.max(0, (this._grPg || 0) + Number(v)); this._grKatApply(this.shadowRoot); this._grFit(this.shadowRoot); return true; }
@@ -82,6 +83,7 @@
     if (a === "grxfind") { this._grFindGo(v); return true; }
     if (a === "grxmt") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.mt = Number(v); else delete cur.mt; this._render(); } return true; }
     if (a === "grxpak") { this._grPak = this._grPak === v ? "" : v; this._render(); return true; }
+    if (a === "grxsgx" && this._grVbAct) return this._grVbAct(a);
     if (a.startsWith("grxln") && this._grLnAct) return this._grLnAct(a, v);
     if (a === "grxgd") return this._grGdAct(v);
     if (a === "grxfc") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.fc = Number(v); else delete cur.fc; this._render(); } return true; }

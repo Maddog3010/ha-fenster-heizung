@@ -33,7 +33,7 @@
     const b = (a, v, t, on) => `<button class="${on ? "on" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`, one = (k) => { const s = new Set(T.map((r) => r[k] || 0)); return s.size === 1 ? [...s][0] : -1; };
     const hh = one("hh"), kn = one("kn"), dn = one("dn"), sd = new Set(T.map((r) => r.sd || "")).size === 1 ? T[0].sd || "" : "-";
     const P = this._sfEd.plan, ms = T.length === 1 ? this._grMass(P, T[0]) : null, f = (v) => num(v, 1);
-    return `<div class="grpsec"><b>Höhe und Dachschräge${T.length > 1 ? ` · ${T.length} Räume` : ""}</b>
+    return `${this._grPakSugBox ? this._grPakSugBox(T) : ""}<div class="grpsec"><b>Höhe und Dachschräge${T.length > 1 ? ` · ${T.length} Räume` : ""}</b>
       <div class="mut sm" style="margin:6px 0 4px">Raumhöhe</div><div class="grseg">${b("grxhh", 0, "Üblich", hh === 0)}${[220, 240, 250, 260, 280, 300].map((v) => b("grxhh", v, `${num(v / 100, 2)} m`, hh === v)).join("")}</div>
       <div class="mut sm" style="margin:8px 0 4px">Dachschräge: niedrige Kante</div><div class="grseg">${b("grxsd", "", "Keine", sd === "")}${[["n", "oben"], ["s", "unten"], ["w", "links"], ["o", "rechts"]].map(([k, t]) => b("grxsd", k, t, sd === k)).join("")}</div>
       ${sd !== "" && sd !== "-" ? `<div class="mut sm" style="margin:8px 0 4px">Kniestock (Höhe an der niedrigen Kante)</div><div class="grseg">${[0, 50, 80, 100, 120, 150].map((v) => b("grxkn", v, `${num(v / 100, 2)} m`, kn === v)).join("")}</div>

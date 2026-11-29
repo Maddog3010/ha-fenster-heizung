@@ -131,6 +131,7 @@
     if (a === "lgxname") { this._spnPref({ name_head: !this._spnS().saved_prefs.name_head }); return; }
     if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) this._spnPref({ badge: true, badge_style: k }); return; }
     if (a === "lgxgo") { const el = this.shadowRoot.getElementById(k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("hzflash"); setTimeout(() => el.classList.remove("hzflash"), 1600); } return; }
+    if (a === "lgxm0go") { this._modal = null; this._grEdit("fh"); return; }
     if (a === "lgxex") { this._modal = { type: "lgex", k }; this._renderModal(); return; }
     if (a === "lgxposter") { this._modal = { type: "lgposter" }; this._renderModal(); return; }
     if (a === "lgxbrief") { this._modal = { type: "lgbrief" }; this._lgBLoad(true); this._renderModal(); return; }
@@ -163,7 +164,7 @@
         tb: ["tvset", "Wand-Tablet-Extras ★", "Das Tablet an der Wand wacht bei Bewegung auf, zeigt Uhr und Räume, wird nachts dunkel und zeigt einen Alarm aus Modul 11 sofort als Vollbild. Dazu Schnellaktionen und Einbrennschutz."],
         m0: ["house", "Haus & Grundriss ★", "Alle Addons von Modul 0: Belegung färbt jeden Raum nach der Nutzung, die Zeitreise zeigt Temperatur, Fenster und Bewegung Tag für Tag zurück, die WLAN-Karte schätzt die Funkstärke je Raum, der Leitungsplan hält Strom, Wasser und Daten in der Wand fest (mit Wandansicht). Dazu Möbel-Pakete und Fahrzeuge in echten Maßen. Schnitt, Dachschrägen, Geräte und Saugroboter bleiben für alle frei."],
         wish: ["person", "Wunsch des Monats", "Sponsoren stimmen jeden Monat auf GitHub ab, was als Nächstes gebaut wird – der Gewinner kommt in die Roadmap. Max-Sponsoren können selbst Wünsche vorschlagen."] }[m.k] || ["plug", "Extra", ""];
-      return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px"><a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a></div>`, false);
+      return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px"><a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a>${m.k === "m0" && this._lgMax() ? `<button class="btn2" data-act="lgxm0go">Addons öffnen</button>` : ""}</div>`, false);
     }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>

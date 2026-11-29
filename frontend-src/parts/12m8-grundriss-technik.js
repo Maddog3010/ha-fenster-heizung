@@ -131,7 +131,7 @@
       ${k.k === "heizkoerper" ? (() => { const { L, D } = this._grRadDim(sel); return step("grxhlw", "Länge", num(L, 0), "cm") + step("grxhdp", "Tiefe", num(D, 0), "cm") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button><button data-act="grxhwall">An Wand</button></div>`; })() : ""}
       ${cone ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "kamera" ? 8 : 6), 1), "m") + step("grxhfov", "Blickwinkel", sel.fov || (k.k === "kamera" ? 90 : 110), "°") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button></div>` : ""}
       ${rad ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "wlan" ? 10 : 6), 1), "m") : ""}
-      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}`;
+      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}${this._grVbProps ? this._grVbProps(sel) : ""}`;
   }
   _grB9Act(a, b) {
     const ed = this._sfEd, v = b && b.dataset ? b.dataset.v : "", s = b && b.dataset ? Number(b.dataset.s || 0) : 0; if (!ed) return false;

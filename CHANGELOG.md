@@ -2,6 +2,26 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b33] - 2026-11-29
+
+### Hinzugefügt (Modul 0 · Teil C, frei für alle)
+- **Rollläden (C5):** Fenster mit Rollladen lassen sich mit einem Rollladen (cover) verbinden. Die neue Ebene „Rollläden“ zeigt den Stand je Fenster. Im Fenster-Blatt steht die Blickrichtung (Himmelsrichtung).
+- **Luft (C8/F1):** Ebene „Luft“ färbt Räume nach CO₂ und Luftfeuchte der Sensoren des Bereichs; im Keller gelten strengere Feuchte-Grenzen.
+- **Wartung (C10):** Haustechnik und Gegenstände verbinden sich mit einer Aufgabe aus Modul 15. Fällige Aufgaben erscheinen als rote Plakette im Plan (Ebene „Wartung“).
+- **Sets wandern gemeinsam:** Ein eingesetztes Set (zum Beispiel „Bad komplett“) bleibt zusammen, wenn du ein Teil verschiebst. Im Blatt gibt es „Set lösen“.
+- **Fluchtweg über Etagen (Modul 11):** Führt der Weg eines Melders zur Treppe, rechnet das Modul unten weiter von der Treppe zur Außentür und nennt die Gesamtlänge im Hinweis und im Alarm.
+- **Sponsor-Lounge:** „Haus & Grundriss“ steht jetzt auch in „Deine Extras“ (für Max zum Öffnen, sonst mit Schloss).
+- **Kameras (C12):** Eine Kamera bekommt einen Bewegungsmelder; bei Bewegung leuchtet ihr Erfassungskegel auf.
+
+Modul 0 Haus & Grundriss, Version 0.17, vierzehnter Teil: Rest von Teil E2c (Sets, Varianten, Eigene Gegenstände).
+
+### Neu
+- **Größen-Varianten (für alle):** Ein markierter Gegenstand zeigt „Größe wählen“: Bett 140 bis 200 cm, Einzelbett, Sofa als 2-, 3-, 4-Sitzer oder Ecke, Kühlschrank einzeln oder Side-by-Side, Esstisch für 4, 6 oder 8, Schränke, Kommode und Teppich. Die Mitte bleibt, nur die Größe ändert sich.
+- **Sets nach Raumart (Max):** Im Blatt „Boden & Höhe“ schlägt der Baukasten zum Raumnamen ein Set vor (Bad → „Bad komplett“, Schlafzimmer, Wohnzimmer, Küche, Büro, Essen, Terrasse) und setzt es in die Mitte des Raums. Neue Sets: Esstisch für 6, Küche L-Form, Home-Office, Terrasse.
+- **Möbelliste (für alle):** Im Blatt „Haus“: „Ansehen und drucken“ zeigt je Raum alle Gegenstände mit Maßen, „Als Tabelle (CSV)“ speichert sie, zum Beispiel für einen Umzug.
+- **Eigene Gegenstände (Max):** Im Pakete-Kasten: Name, Breite und Tiefe in cm und eine Form wählen, „Anlegen“. Der Gegenstand liegt im Paket „Eigene Gegenstände“, erscheint im Katalog und lässt sich mit „Sichern“ für ein anderes Haus teilen.
+- **Community-Kennzeichnung:** Pakete aus der Community zeigen im Addon-Katalog „Community, geprüft“.
+
 ## [2026.11.5b32] - 2026-11-29
 
 Modul 0 Haus & Grundriss, Version 0.17, dreizehnter Teil: Erweiterungen als Addons (Teil F2/F3 des Konzepts, erste Stufe).

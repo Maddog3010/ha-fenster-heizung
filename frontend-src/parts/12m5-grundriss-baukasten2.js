@@ -81,7 +81,7 @@
       ${isD ? "" : `<div class="vrow" style="margin:6px 0"><span>Höhe</span><div class="step" style="flex:none"><button data-act="grxfh" data-s="-5" aria-label="niedriger">${ic("minus", 16)}</button><b>${num(this._grWinH(sel) / 100, 2)} m</b><button data-act="grxfh" data-s="5" aria-label="höher">${ic("plus", 16)}</button></div></div>
       <div class="vrow" style="margin:6px 0"><span>Rollladen<small class="mut" style="display:block">bei jeder Fensterart möglich</small></span><button class="sw ${this._grWinRo(sel) ? "on" : ""}" data-act="grxfro" aria-pressed="${this._grWinRo(sel)}" aria-label="Rollladen"></button></div>`}
       <div class="vrow" style="margin:6px 0"><span>Winkel</span><div class="step" style="flex:none"><button data-act="grxor" data-s="-15" aria-label="15 Grad zurück">${ic("minus", 16)}</button><input class="grang" type="number" min="0" max="359" step="1" data-f="grxang" value="${sel.r || 0}" aria-label="Winkel in Grad"><button data-act="grxor" data-s="15" aria-label="15 Grad weiter">${ic("plus", 16)}</button></div></div>
-      <div class="grseg" style="margin:2px 0 8px"><button data-act="grxor" data-s="90">↻ 90°</button><button data-act="grxor" data-s="180">Umdrehen</button></div>${where}${this._grKProps ? this._grKProps(sel) : ""}`;
+      <div class="grseg" style="margin:2px 0 8px"><button data-act="grxor" data-s="90">↻ 90°</button><button data-act="grxor" data-s="180">Umdrehen</button></div>${where}${this._grKProps ? this._grKProps(sel) : ""}${this._grVbProps ? this._grVbProps(sel) : ""}`;
   }
   /* ---- Maße im Plan beim Bearbeiten (über allem, nicht anklickbar) */
   _grPill(x, y, t, warn) { const w = t.length * 6.3 + 14; return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="9" fill="#0b1220" stroke="${warn ? "#f59e0b" : "#2dd4bf"}" opacity=".95"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${warn ? "#fcd34d" : "#5eead4"}">${esc(t)}</text>`; }
@@ -109,6 +109,7 @@
   }
   /* Räume verschieben: Türen und Fenster auf ihren Kanten wandern mit */
   _grAttached(rm, P) {
+    if (rm && rm.sg && rm.t === "o") return P.items.filter((i) => i.sg === rm.sg && i.id !== rm.id && i.fl === rm.fl).map((i) => ({ id: i.id, x: i.x, y: i.y }));   /* Set: Teile wandern gemeinsam */
     if (!rm || rm.t !== "r") return [];
     const Q = this._sfRP(rm), segs = Q.map((p, k) => [p[0], p[1], Q[(k + 1) % Q.length][0], Q[(k + 1) % Q.length][1]]);
     return P.items.filter((i) => i.fl === rm.fl && ["d", "f", "a"].includes(i.t) && segs.some((s) => { const o = this._grOnSeg(s, i.x, i.y); return o && o.d <= 3; })).map((i) => ({ id: i.id, x: i.x, y: i.y }));

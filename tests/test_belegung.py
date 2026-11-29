@@ -118,3 +118,18 @@ def test_etage_blatt_in_seiten_und_grosse_wandansicht():
     assert '["haus", "Haus"]' in dock and '["leit", "Leitungen"]' in dock   # sonst schrumpft das Blatt auf 62 %
     ln = (parts / "12m9q-grundriss-leitungen.js").read_text(encoding="utf-8")
     assert "_grWvOverlay" in ln and 'class="grwvo"' in ln and "grxlnwvx" in ln
+
+
+def test_e2c_rest_varianten_moebelliste_eigene():
+    import pathlib
+    parts = pathlib.Path(__file__).resolve().parent.parent / "frontend-src" / "parts"
+    t = (parts / "12m9v-grundriss-einrichten.js").read_text(encoding="utf-8")
+    for k in ("_grVarRow", "_grMoebel", "_grPakSugBox", "_grCiAdd", "grxvar", "grxmblcsv", "pack_import"):
+        assert k in t
+    assert '_grAdd("gr_pakete")' in t and "_grNeoRot0" in (parts / "12m9e-grundriss-baukasten-optik.js").read_text(encoding="utf-8")
+
+
+def test_fluchtweg_ueber_etagen():
+    import pathlib
+    s = pathlib.Path(__file__).resolve().parents[1].joinpath("frontend-src/parts/12k3-sicherheit-alarm.js").read_text(encoding="utf-8")
+    assert "_sfEscDown(" in s and "_sfEscDownTxt(" in s and "insgesamt ca." in s

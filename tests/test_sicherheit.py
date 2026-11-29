@@ -974,3 +974,25 @@ def test_etage_unbeheizt_halb_und_balkonanteil():
     assert p["floors"][0]["ub"] == 1 and "hl" not in p["floors"][0]
     assert p["floors"][1]["hl"] == 1 and "ub" not in p["floors"][1] and p["bk"] == 50
     assert "bk" not in S.clean_plan({"floors": [], "items": [], "bk": 33})   # nur 25 oder 50 sind erlaubt
+
+
+def test_verbindungen_rollladen_wartung_kamera():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "f1", "t": "f", "fl": "eg", "x": 1, "y": 1, "w": 40, "h": 6, "ro": 1, "rc": "cover.wohnen"},
+        {"id": "f2", "t": "f", "fl": "eg", "x": 1, "y": 1, "w": 40, "h": 6, "rc": "light.wohnen"},
+        {"id": "h1", "t": "h", "fl": "eg", "hk": "heizung", "x": 1, "y": 1, "wt": "ab12cd34"},
+        {"id": "h2", "t": "h", "fl": "eg", "hk": "heizung", "x": 1, "y": 1, "wt": "BAD id!"},
+        {"id": "h3", "t": "h", "fl": "eg", "hk": "kamera", "x": 1, "y": 1, "mv": "binary_sensor.flur_bewegung"},
+        {"id": "h4", "t": "h", "fl": "eg", "hk": "kamera", "x": 1, "y": 1, "mv": "switch.x"}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["f1"]["rc"] == "cover.wohnen" and "rc" not in by["f2"]
+    assert by["h1"]["wt"] == "ab12cd34" and "wt" not in by["h2"]
+    assert by["h3"]["mv"] == "binary_sensor.flur_bewegung" and "mv" not in by["h4"]
+
+
+def test_set_gruppe_sg():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "o1", "t": "o", "fl": "eg", "x": 1, "y": 1, "w": 20, "h": 20, "sg": "abc123"},
+        {"id": "o2", "t": "o", "fl": "eg", "x": 1, "y": 1, "w": 20, "h": 20, "sg": "BAD!"}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["o1"]["sg"] == "abc123" and "sg" not in by["o2"]

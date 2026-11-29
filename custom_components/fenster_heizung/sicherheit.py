@@ -382,6 +382,14 @@ def clean_plan(raw: Any) -> dict[str, Any]:
                 o["pts"] = pts
                 xs, ys = [p[0] for p in pts], [p[1] for p in pts]
                 o["x"], o["y"], o["w"], o["h"] = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+        if it["t"] == "o" and isinstance(it.get("sg"), str) and re.match(r"^[a-z0-9]{3,12}$", it["sg"]):  # Set: Teile wandern gemeinsam
+            o["sg"] = it["sg"]
+        if it["t"] == "f" and _ent(it.get("rc"), ("cover",)):  # C5: Rollladen (cover) am Fenster
+            o["rc"] = it["rc"]
+        if it["t"] in ("h", "o") and isinstance(it.get("wt"), str) and re.match(r"^[a-z0-9]{4,16}$", it["wt"]):  # C10: Wartungsaufgabe (Modul 15) am Gegenstand
+            o["wt"] = it["wt"]
+        if it["t"] == "h" and it.get("hk") == "kamera" and _ent(it.get("mv"), ("binary_sensor",)):  # C12: Bewegungsmelder zur Kamera
+            o["mv"] = it["mv"]
         items.append(o)
     bg = {}
     for k, v in (r.get("bg") if isinstance(r.get("bg"), dict) else {}).items():

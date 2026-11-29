@@ -354,6 +354,8 @@
       return true;
     }
     if (this._grB7Change && this._grB7Change(t)) return true;
+    if (this._grCiChange && this._grCiChange(t)) return true;
+    if (this._grVbChange && this._grVbChange(t)) return true;
     if (!ed) return false;
     if (this._sfxP2Change(t)) return true;
     const P = ed.plan, cur = P.items.find((x) => x.id === ed.sel);
