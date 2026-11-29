@@ -20,12 +20,14 @@
   }
   _grTcol(t) { return t == null ? "#2dd4bf" : t < 17 ? "#60a5fa" : t < 20 ? "#38bdf8" : t < 22.5 ? "#2dd4bf" : t < 25 ? "#fb923c" : "#f87171"; }
   _grScene(P) {
-    const fls = this._grFloors(P).filter((f) => !f.ga).slice().reverse().slice(0, 3), W = 230, X0 = 18, H0 = 56, rowH = fls.length > 2 ? 30 : 38, H = Math.max(1, fls.length) * rowH, hr = new Date().getHours(), day = hr >= 7 && hr < 20;
+    const f0 = this._grFloors(P).filter((f) => !f.ga), kel = f0.find((f) => f.k === "keller"), dach = f0.some((f) => f.k === "dg" || f.k === "dachboden");   /* F1: Keller unter der Erde, Dach mit Gauben */
+    const fls = f0.filter((f) => f !== kel && f.k !== "dachboden").slice().reverse().slice(0, 3), KH = kel ? 22 : 0, W = 230, X0 = 18, H0 = 56, rowH = fls.length > 2 ? 30 : 38, H = Math.max(1, fls.length) * rowH, hr = new Date().getHours(), day = hr >= 7 && hr < 20;
     const all = this._gpAll ? this._gpAll() : [], st = this._hass.states, pv = this._mdList().some((m) => m.id === "sp");
-    const sky = day ? ["#1d4e89", "#0b2540"] : ["#0b1226", "#050914"], vh = H0 + H + 16;
+    const sky = day ? ["#1d4e89", "#0b2540"] : ["#0b1226", "#050914"], vh = H0 + H + 16 + KH;
     let s = `<svg class="grhs grsc" viewBox="0 0 270 ${vh}" aria-hidden="true"><defs><linearGradient id="grsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="270" height="${vh}" rx="14" fill="url(#grsk)"/>`;
     s += day ? `<circle cx="236" cy="22" r="9" fill="#fbbf24"/><circle cx="236" cy="22" r="15" fill="#fbbf24" opacity=".18"/>` : `<circle cx="238" cy="22" r="8" fill="#e2e8f0"/><circle cx="242" cy="20" r="7" fill="${sky[0]}"/><circle cx="40" cy="14" r="1.2" fill="#fff"/><circle cx="90" cy="26" r="1" fill="#fff"/><circle cx="150" cy="12" r="1.2" fill="#fff"/>`;
     s += `<polygon points="${X0 - 8},${H0} ${X0 + W / 2},${H0 - 38} ${X0 + W + 8},${H0}" fill="#17263c" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>`;
+    if (dach) s += `<rect x="${X0 + 163}" y="${H0 - 22}" width="14" height="12" fill="#0f1b2d" stroke="#2dd4bf" stroke-width="1.4"/><polygon points="${X0 + 161},${H0 - 22} ${X0 + 170},${H0 - 29} ${X0 + 179},${H0 - 22}" fill="#17263c" stroke="#2dd4bf" stroke-width="1.4" stroke-linejoin="round"/><rect x="${X0 + 167}" y="${H0 - 19}" width="6" height="6" fill="#fbbf24" fill-opacity=".7"/>`;
     if (pv) s += `<g transform="rotate(-19 ${X0 + 62} ${H0 - 24})"><rect x="${X0 + 40}" y="${H0 - 30}" width="26" height="10" rx="1.5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/><rect x="${X0 + 68}" y="${H0 - 30}" width="26" height="10" rx="1.5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/></g>`;
     s += `<rect x="${X0}" y="${H0}" width="${W}" height="${H}" fill="#0f1b2d" stroke="#2dd4bf" stroke-width="2"/>`;
     fls.forEach((f, i) => {
@@ -40,7 +42,8 @@
       });
       s += `<text x="${X0 - 4}" y="${y + rowH / 2 + 3}" text-anchor="end" font-size="8" fill="#9db1c8">${esc(String(f.n || "").slice(0, 3))}</text>`;
     });
-    return s + `<rect x="0" y="${H0 + H}" width="270" height="16" fill="#0a1a12"/><rect x="${X0 + W / 2 - 9}" y="${H0 + H - 14}" width="18" height="14" rx="2" fill="#0b1626" stroke="#2dd4bf" stroke-opacity=".6"/></svg>`;
+    let kS = ""; if (kel) { const t = this._grRoomT((P.items || []).find((x) => x.t === "r" && x.fl === kel.id) || {}, all); kS = `<rect x="0" y="${H0 + H}" width="270" height="${16 + KH}" fill="#3b2a1a" fill-opacity=".55"/><rect x="${X0}" y="${H0 + H + 4}" width="${W}" height="${KH + 6}" fill="#1c1410" stroke="#a16207" stroke-opacity=".7" stroke-width="1.6"/><text x="${X0 + W / 2}" y="${H0 + H + KH / 2 + 9}" text-anchor="middle" font-size="9" fill="#d6b88a">${esc(String(kel.n || "Keller"))}${kel.ub ? " · unbeheizt" : ""}${t != null ? ` · ${t.toFixed(1).replace(".", ",")}°` : ""}</text>`; }
+    return s + `<rect x="0" y="${H0 + H}" width="270" height="16" fill="#0a1a12"/><rect x="${X0 + W / 2 - 9}" y="${H0 + H - 14}" width="18" height="14" rx="2" fill="#0b1626" stroke="#2dd4bf" stroke-opacity=".6"/>${kS}</svg>`;
   }
   _grHeroNew(P, D, st, fls, uTxt, edit) {
     const L = this._grLive(), chk = this._grCheck ? this._grCheck(P) : { n: 0 }, rooms = st.rooms || 0, nFl = fls.filter((f) => !f.ga).length, hasLot = fls.some((f) => f.ga);

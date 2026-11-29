@@ -27,6 +27,7 @@ DEVICE = {"identifiers": {(DOMAIN, "grundriss")}, "name": "Strom & Wärme · Hau
 WIN_DC = ("window", "door", "opening", "garage_door")
 OCC_DC = ("motion", "occupancy", "presence")
 OUT_RE = re.compile(r"terrasse|balkon|garten|außen|aussen|hof|carport|einfahrt", re.I)
+BK_RE = re.compile(r"terrasse|balkon|loggia", re.I)   # F1: zählen anteilig (Plan-Einstellung bk = 25 oder 50 %)
 SENS = ("flaeche", "temperatur", "lampen_an", "luftfeuchte", "fensterflaeche", "zuletzt_belegt")
 EVENT = "strom_waerme_raum_geaendert"   # v0.17 B8: feuert, wenn sich bei einem Raum Fenster, Belegung oder Lampen ändern
 EVENT_KINDS = ("fenster_offen", "belegt", "lampen_an")
@@ -121,6 +122,8 @@ def compute(plan: dict[str, Any], rooms: dict[str, str], areas: dict[str, str], 
         m2 = round(poly_area(r) / (sc * sc), 1)
         if not OUT_RE.search(name):
             total += wohn_area(r, sc)
+        elif plan.get("bk") in (25, 50) and BK_RE.search(name):
+            total += wohn_area(r, sc) * plan["bk"] / 100
         s = slug(name)
         while s in used:
             s += "_2"

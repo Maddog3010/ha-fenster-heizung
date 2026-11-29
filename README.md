@@ -397,6 +397,8 @@ Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den akt
 
 **Neu: Anleitung zu Modul 0** – [Anleitung_Modul0_Haus_Grundriss.pdf](docs/Anleitung_Modul0_Haus_Grundriss.pdf) (5 Seiten: Baukasten, Vorlagen, Suche, Notfallplan, Verbindungen).
 
+**Neu ab 2026.11.5b31 (Testversion):** Haus & Grundriss: Wandansicht für Leitungen (Sponsor Max): eine Wand von vorn mit Leitungen, Steckdosen, Türen und Fenstern. Außerdem: Teil „Keller, Dachboden und Dachschrägen“ ist vollständig. Schrägen sind im Plan schraffiert mit Höhenlinien bei 1 m und 2 m, die Treppe zeigt auf der Etage darüber und darunter ihr Gegenstück, Etagen lassen sich als unbeheizt oder halbe Etage markieren und verschieben, Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche, und die Haus-Szene zeigt Keller unter der Erde und das Dach mit Gaube.
+
 **Neu ab 2026.11.5b30 (Testversion):** Haus & Grundriss: Durchsicht des Codes mit fünf Korrekturen (Pakete, Leitungen, Ebene „Geräte“, Zeitumstellung in der Zeitreise, Leitungen beim Kopieren einer Etage).
 
 **Neu ab 2026.11.5b29 (Testversion):** Haus & Grundriss: Im Baukasten lässt sich je Gegenstand ein Material wählen (Holz, Stoff, Metall, Glas, Stein/Fliese, Leder). Die Zuordnung „Raum in Modul 1“ wird jetzt in Modul 0 gepflegt (die alte bleibt als Kopie). Neue Ebene „Geräte“: läuft die Waschmaschine, wo ist der Saugroboter, Verbrauch je Raum. Neue Ebene „Schnitt“: das Haus von der Seite mit Etagen, Dach und Dachschrägen. Mit Sponsor Max: Gegenstands-Pakete (ganze Zimmer-Sets mit einem Tipp setzen); die Ebenen „Belegung“, „Zeitreise“ und „WLAN“ (geschätzte Abdeckung je Raum) „Leitungen“ (Strom, Wasser, Abwasser, Heizung, Daten in der Wand mit Höhe) sowie 14 Fahrzeuge nach Marke sind ebenfalls Max-Addons.

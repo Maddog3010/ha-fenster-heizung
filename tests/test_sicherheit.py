@@ -967,3 +967,10 @@ def test_geraet_aus_modul4_am_gegenstand():
         {"id": "b", "fl": "eg", "t": "o", "ok": "waschmaschine", "x": 0, "y": 0, "w": 60, "h": 60, "gd": "böse id!"}]})
     by = {i["id"]: i for i in p["items"]}
     assert by["a"]["gd"] == "wm1" and "gd" not in by["b"]
+
+
+def test_etage_unbeheizt_halb_und_balkonanteil():
+    p = S.clean_plan({"floors": [{"id": "ke", "n": "KG", "k": "keller", "ub": 1}, {"id": "eg", "n": "EG", "hl": True, "ub": 0}], "items": [], "bk": 50})
+    assert p["floors"][0]["ub"] == 1 and "hl" not in p["floors"][0]
+    assert p["floors"][1]["hl"] == 1 and "ub" not in p["floors"][1] and p["bk"] == 50
+    assert "bk" not in S.clean_plan({"floors": [], "items": [], "bk": 33})   # nur 25 oder 50 sind erlaubt

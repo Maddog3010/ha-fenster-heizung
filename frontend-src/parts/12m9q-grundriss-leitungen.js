@@ -19,7 +19,8 @@
       <div class="grseg">${K.map((x) => `<button class="${S.k === x[0] ? "on" : ""}" data-act="grxlnk" data-v="${x[0]}" style="box-shadow:inset 0 -3px 0 ${x[2]}">${x[1]}</button>`).join("")}</div>
       <div class="grseg" style="margin-top:6px"><button class="${!S.v ? "on" : ""}" data-act="grxlnv" data-v="0">waagerecht</button><button class="${S.v ? "on" : ""}" data-act="grxlnv" data-v="1">senkrecht</button></div>
       ${S.v ? "" : `<div class="grseg" style="margin-top:6px">${[[30, "Fußleiste 30 cm"], [115, "Steckdose 115 cm"], [250, "Decke 250 cm"]].map((h) => `<button class="${S.hz === h[0] ? "on" : ""}" data-act="grxlnh" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>`}
-      <div style="margin-top:8px"><button class="btn2 ${on ? "on" : ""}" data-act="grxlngo">${on ? (ed.ln.p.length ? "Zweiten Punkt antippen …" : S.v ? "Punkt im Plan antippen …" : "Ersten Punkt antippen …") : "Leitung zeichnen"}</button>${on ? ` <button class="btn2" data-act="grxlnno">Abbrechen</button>` : ""}</div>
+      <div style="margin-top:8px"><button class="btn2 ${on && ed.ln.wv ? "on" : ""}" data-act="grxlnwv">${on && ed.ln.wv ? "Wand antippen …" : "Wandansicht"}</button> <button class="btn2 ${on && !ed.ln.wv ? "on" : ""}" data-act="grxlngo">${on && !ed.ln.wv ? (ed.ln.p.length ? "Zweiten Punkt antippen …" : S.v ? "Punkt im Plan antippen …" : "Ersten Punkt antippen …") : "Leitung zeichnen"}</button>${on ? ` <button class="btn2" data-act="grxlnno">Abbrechen</button>` : ""}</div>
+      ${this._grWvSel ? this._grWvSvg(P, this._grWvSel) : ""}
       ${rows ? `<div class="grlnl">${rows}</div>` : `<div class="mut sm" style="margin-top:6px">Noch keine Leitung auf dieser Etage.</div>`}
       <style>.grlnr{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.82rem}.grlnr i{width:10px;height:10px;border-radius:99px;flex:none}.grlnr span{flex:1}.grlnr button{border:0;background:transparent;color:inherit;opacity:.7;min-width:30px;min-height:30px}</style></div>`;
   }
@@ -28,14 +29,16 @@
     if (a === "grxlnk") { S.k = v; this._render(); return true; }
     if (a === "grxlnv") { S.v = v === "1"; if (ed.ln) ed.ln.p = []; this._render(); return true; }
     if (a === "grxlnh") { S.hz = Number(v) || 115; this._render(); return true; }
-    if (a === "grxlngo") { ed.ln = ed.ln ? null : { p: [] }; ed.meas = null; this._render(); return true; }
-    if (a === "grxlnno") { ed.ln = null; this._render(); return true; }
+    if (a === "grxlngo") { ed.ln = ed.ln && !ed.ln.wv ? null : { p: [] }; ed.meas = null; this._render(); return true; }
+    if (a === "grxlnwv") { ed.ln = ed.ln && ed.ln.wv ? null : { p: [], wv: true }; ed.meas = null; this._render(); return true; }
+    if (a === "grxlnno") { ed.ln = null; this._grWvSel = null; this._render(); return true; }
     if (a === "grxlndel") { this._sfSnap(); P.ln = (P.ln || []).filter((q) => q.id !== v); this._render(); return true; }
     return false;
   }
   /* Tipp auf den Plan im Zeichenmodus; true, wenn der Tipp verbraucht wurde */
   _grLnTap(x, y) {
     const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !ed.ln) return false;
+    if (ed.ln.wv) { const w = this._grWvPick(P, this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id, x, y); if (w) this._grWvSel = w; else this._toast("Keine Wand in der Nähe – tippe dicht an eine Wand"); this._render(); return true; }
     const fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
     if (S.v) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, v: 1, x: Math.round(x), y: Math.round(y), x2: Math.round(x), y2: Math.round(y) }); ed.ln = { p: [] }; this._render(); return true; }
     if (ed.ln.fl && ed.ln.fl !== fl) ed.ln = { p: [] };   /* Etage gewechselt: angefangene Leitung verwerfen */
@@ -53,7 +56,54 @@
         g += q.v ? `<circle cx="${q.x}" cy="${q.y}" r="6" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="2.2"/><path d="M${q.x} ${q.y - 3}v6M${q.x - 2} ${q.y - 1}l2 -2l2 2M${q.x - 2} ${q.y + 1}l2 2l2 -2" stroke="${c}" stroke-width="1.2" fill="none"/>`
           : `<path d="M${q.x} ${q.y}L${q.x2} ${q.y2}" stroke="${c}" stroke-width="3.2" stroke-dasharray="9 5" stroke-linecap="round" stroke-opacity=".9"/><text x="${(q.x + q.x2) / 2}" y="${(q.y + q.y2) / 2 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2.4" paint-order="stroke">${q.hz} cm</text>`;
       });
-      if (edit && ed.ln.p.length) g += ed.ln.p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>`).join("");
+      if (this._grWvSel && this._grWvSel.fl === fl) { const w = this._grWvSel; g += `<path d="M${w.a[0]} ${w.a[1]}L${w.b[0]} ${w.b[1]}" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round" stroke-opacity=".55"/>`; }
+      if (edit && ed.ln.p && ed.ln.p.length) g += ed.ln.p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>`).join("");
       svg.insertAdjacentHTML("beforeend", `<g class="grln" pointer-events="none">${g}</g>`);
     });
+  }
+  /* ---- Wandansicht: eine Wand von vorn – Boden, Decke, Leitungen (waagerecht in ihrer Höhe, senkrecht als Strich), Türen, Fenster, Steckdosen ---- */
+  _grWvSegs(P, fl) {   /* Wand-Teile und Raumkanten der Etage als Strecken [x1, y1, x2, y2] */
+    const out = []; (P.items || []).filter((i) => i.fl === fl).forEach((i) => {
+      if (i.t === "w") out.push([i.x, i.y, i.x2, i.y2]);
+      else if (i.t === "r" && !i.ds) { const p = Array.isArray(i.pts) && i.pts.length >= 3 ? i.pts : [[i.x, i.y], [i.x + i.w, i.y], [i.x + i.w, i.y + i.h], [i.x, i.y + i.h]]; p.forEach((q, k) => { const n = p[(k + 1) % p.length]; out.push([q[0], q[1], n[0], n[1]]); }); }
+    });
+    return out;
+  }
+  _grWvDist(sg, x, y) {   /* [Abstand zur Strecke, Lage entlang der Strecke in Pixeln, Länge, Abstand zur Geraden] */
+    const dx = sg[2] - sg[0], dy = sg[3] - sg[1], L = Math.hypot(dx, dy) || 1e-9, u = ((x - sg[0]) * dx + (y - sg[1]) * dy) / L, c = Math.max(0, Math.min(L, u));
+    return [Math.hypot(x - (sg[0] + (dx / L) * c), y - (sg[1] + (dy / L) * c)), u, L, Math.abs((x - sg[0]) * dy - (y - sg[1]) * dx) / L];   /* [4] = Abstand zur Geraden */
+  }
+  _grWvPick(P, fl, x, y) {
+    let best = null; this._grWvSegs(P, fl).forEach((sg) => { const d = this._grWvDist(sg, x, y)[0]; if (d <= 22 && (!best || d < best.d)) best = { d, sg }; });
+    return best ? { fl, a: [best.sg[0], best.sg[1]], b: [best.sg[2], best.sg[3]] } : null;
+  }
+  _grWvSvg(P, w) {
+    const sc = (this._sfScale ? this._sfScale() : 40) / 100, sg = [w.a[0], w.a[1], w.b[0], w.b[1]], Lpx = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]), Wcm = Math.round(Lpx / sc);
+    if (Wcm < 20) return "";
+    const rms = (P.items || []).filter((r) => r.t === "r" && r.fl === w.fl && !r.ds), mx = (sg[0] + sg[2]) / 2, my = (sg[1] + sg[3]) / 2;
+    const near = rms.filter((r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], x0 = Math.min(...p.map((q) => q[0])) - 16, x1 = Math.max(...p.map((q) => q[0])) + 16, y0 = Math.min(...p.map((q) => q[1])) - 16, y1 = Math.max(...p.map((q) => q[1])) + 16; return mx >= x0 && mx <= x1 && my >= y0 && my <= y1; });
+    const H = Math.max(200, Math.min(500, ...[Math.max(0, ...near.map((r) => r.hh || 0)) || 250])), S = Math.max(0.4, Math.min(0.9, 300 / Wcm)), PL = 34, PT = 14, Wp = Wcm * S, Hp = H * S, X = (u) => PL + (u / sc) * S * 1, Y = (h) => PT + Hp - h * S;
+    const on = (x, y, tol) => { const d = this._grWvDist(sg, x, y); return d[0] <= tol && d[1] >= -tol && d[1] <= Lpx + tol ? d[1] : null; };   /* Lage entlang der Wand oder null */
+    const Kc = Object.fromEntries(this._grLnK().map((k) => [k[0], k])); let g = "", leg = new Set();
+    for (let m = 0; m <= Wcm; m += 100) g += `<path d="M${PL + m * S} ${PT + Hp}v5" stroke="#64748b"/><text x="${PL + m * S}" y="${PT + Hp + 16}" text-anchor="middle" font-size="9" fill="#94a3b8">${m / 100} m</text>`;
+    [30, 115, 250].filter((h) => h <= H).forEach((h) => { g += `<path d="M${PL} ${Y(h)}H${PL + Wp}" stroke="#475569" stroke-dasharray="2 4" stroke-width=".8"/><text x="${PL - 4}" y="${Y(h) + 3}" text-anchor="end" font-size="9" fill="#94a3b8">${h}</text>`; });
+    (P.items || []).filter((i) => i.fl === w.fl && (i.t === "d" || i.t === "f")).forEach((i) => {
+      const u = on(i.x, i.y, 14); if (u == null) return; const cm = (u / sc) * 1, bw = (i.t === "d" ? 90 : 120), x0 = PL + Math.max(0, cm * S - (bw * S) / 2), wid = Math.min(bw * S, PL + Wp - x0), y0 = i.t === "d" ? Y(205) : Y(210), h0 = i.t === "d" ? 205 * S : 120 * S;
+      g += `<rect x="${x0}" y="${y0}" width="${wid}" height="${h0}" fill="${i.t === "d" ? "#7c5a2e" : "#38bdf8"}" fill-opacity=".28" stroke="${i.t === "d" ? "#c19a66" : "#7dd3fc"}" stroke-width="1.2"/><text x="${x0 + wid / 2}" y="${y0 + 11}" text-anchor="middle" font-size="9" fill="#e2e8f0">${i.t === "d" ? "Tür" : "Fenster"}</text>`;
+    });
+    (P.items || []).filter((i) => i.fl === w.fl && i.t === "h" && ["steckdose", "schalter"].includes(i.hk)).forEach((i) => { const u = on(i.x, i.y, 14); if (u == null) return; const hh = i.hk === "schalter" ? 105 : 30; g += `<rect x="${PL + u * 0 + (u / sc) * S - 5}" y="${Y(hh) - 8}" width="10" height="10" rx="2" fill="#0b1220" stroke="#f59e0b" stroke-width="1.4"/><text x="${PL + (u / sc) * S}" y="${Y(hh) - 11}" text-anchor="middle" font-size="8" fill="#f59e0b">${i.hk === "schalter" ? "Schalter" : "Steckdose"}</text>`; });
+    let n = 0;
+    (P.ln || []).filter((q) => q.fl === w.fl).forEach((q) => {
+      const c = (Kc[q.k] || Kc.strom)[2];
+      if (q.v) { const u = on(q.x, q.y, 14); if (u == null) return; n++; leg.add(q.k); const x = PL + (u / sc) * S; g += `<path d="M${x} ${PT}V${PT + Hp}" stroke="${c}" stroke-width="3" stroke-dasharray="7 4"/>`; return; }
+      const d1 = this._grWvDist(sg, q.x, q.y), d2 = this._grWvDist(sg, q.x2, q.y2), u1 = d1[1], u2 = d2[1];
+      if (d1[3] > 14 || d2[3] > 14 || (u1 < -14 && u2 < -14) || (u1 > Lpx + 14 && u2 > Lpx + 14)) return;   /* liegt entlang dieser Wand (auch wenn sie darüber hinausläuft, dann wird gekappt) */
+      n++; leg.add(q.k); const xa = PL + (Math.max(0, Math.min(Lpx, u1)) / sc) * S, xb = PL + (Math.max(0, Math.min(Lpx, u2)) / sc) * S;
+      g += `<path d="M${xa} ${Y(q.hz)}H${xb}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><text x="${(xa + xb) / 2}" y="${Y(q.hz) - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2" paint-order="stroke">${q.hz} cm</text>`;
+    });
+    const lg = [...leg].map((k) => `<span><i style="background:${Kc[k][2]}"></i>${Kc[k][1]}</span>`).join("");
+    return `<div class="grwv"><div style="font-weight:700;margin:10px 0 4px">Wandansicht · ${String((Wcm / 100).toFixed(2)).replace(".", ",")} m × ${String((H / 100).toFixed(2)).replace(".", ",")} m</div>
+      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" width="${Math.round(PL + Wp + 14)}" role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}</svg></div>
+      <div class="mut sm" style="display:flex;gap:10px;flex-wrap:wrap">${lg || (n ? "" : "Keine Leitung an dieser Wand.")}<span>Maße: Höhe in cm über dem Boden</span></div>
+      <style>.grwv i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:4px}</style></div>`;
   }

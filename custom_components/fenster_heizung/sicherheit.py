@@ -273,6 +273,10 @@ def clean_plan(raw: Any) -> dict[str, Any]:
                 floors[-1]["k"] = f["k"]
             if f.get("ga") in (1, True):  # Modul 0 Build 10: Grundstück (Außenbereich) statt Geschoss
                 floors[-1]["ga"] = 1
+            if f.get("ub") in (1, True):  # F1: unbeheizte Etage (Keller, Dachboden) für Modul 1
+                floors[-1]["ub"] = 1
+            if f.get("hl") in (1, True):  # F1: halbe Etage (Split-Level)
+                floors[-1]["hl"] = 1
     if not floors:
         floors, ids = [{"id": "eg", "n": "EG"}], {"eg"}
     items, seen = [], set()
@@ -382,7 +386,9 @@ def clean_plan(raw: Any) -> dict[str, Any]:
     for k, v in (r.get("bg") if isinstance(r.get("bg"), dict) else {}).items():
         if k in ids and isinstance(v, str) and len(v) <= MAX_BG and re.match(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", v):
             bg[k] = v
-    out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # Bildpunkte je Meter (Plan ist 800 breit)
+    out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # scale = Bildpunkte je Meter (Plan ist 800 breit)
+    if r.get("bk") in (25, 50):  # F1: Balkon und Terrasse zählen anteilig zur Wohnfläche (25 oder 50 %)
+        out["bk"] = int(r["bk"])
     lns = []  # Leitungsplan: Leitungen in der Wand (waagerecht mit Höhe über Boden, oder senkrecht = ein Punkt)
     for q in (r.get("ln") if isinstance(r.get("ln"), list) else [])[:300]:
         if not isinstance(q, dict) or q.get("fl") not in ids or q.get("k") not in LN_K:

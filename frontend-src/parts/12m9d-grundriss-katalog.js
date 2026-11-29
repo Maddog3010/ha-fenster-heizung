@@ -65,6 +65,7 @@
     const v = b && b.dataset ? b.dataset.v : "";
     if (this._grFloorAct && this._grFloorAct(a, b)) return true;
     if (this._grMassAct && this._grMassAct(a, b)) return true;
+    if (this._grFloorXAct && this._grFloorXAct(a, b)) return true;
     if (a === "grxtcat") { this._grTCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxcat") { this._grCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxpg") { this._grPg = Math.max(0, (this._grPg || 0) + Number(v)); this._grKatApply(this.shadowRoot); this._grFit(this.shadowRoot); return true; }

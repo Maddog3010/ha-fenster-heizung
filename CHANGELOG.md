@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b31] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, zwölfter Teil, dazu Teil F1 (Keller, Dachboden, Dachschrägen) vollständig.
+
+### Neu
+- **Dachschrägen im Plan:** Die Ebene „Schrägen“ schraffiert den Bereich unter 1 m dicht (zählt nicht zur Wohnfläche) und den Bereich von 1 bis 2 m locker (zählt halb). Die Höhenlinien bei 1 m und 2 m entstehen automatisch aus Kniestock und Neigung.
+- **Treppen-Gegenstück:** Die Treppe einer Etage erscheint auf der Etage darüber und darunter als gestrichelter Schatten mit Pfeil.
+- **Etage unbeheizt, halbe Etage, verschieben:** Im Etagen-Blatt lassen sich Keller und Dachboden als „Unbeheizt“ markieren (der Heizbedarf zeigt dann „unbeheizt“), eine Etage als „Halbe Etage“ (Split-Level, im Schnitt halb hoch) und die Reihenfolge der Etagen ändern.
+- **Balkon und Terrasse zur Wohnfläche:** Einstellbar mit 25 oder 50 %; der Sensor `haus_wohnflaeche` rechnet sie dann anteilig ein. Ohne Einstellung bleibt es wie bisher.
+- **Haus-Szene:** Der Keller liegt unter der Erde (mit dem Hinweis „unbeheizt“), das Dach bekommt eine Gaube, wenn es ein Dachgeschoss oder einen Dachboden gibt. Der Dachboden zählt nicht mehr als Wohnzeile.
+- **Wandansicht (nur Sponsor Max):** Im Kasten „Leitungen in der Wand“ gibt es „Wandansicht“. Tippe danach im Plan dicht an eine Wand (Wand-Teil oder Raumkante): die Wand erscheint von vorn mit Boden, Decke und Maßen, dazu die waagerechten Leitungen in ihrer Höhe, senkrechte als Strich, Türen, Fenster, Steckdosen und Schalter dieser Wand. Leitungen, die über das Wandende hinauslaufen, werden gekappt. Die gewählte Wand ist im Plan hervorgehoben; lange Wände lassen sich seitlich wischen.
+
 ## [2026.11.5b30] - 2026-11-29
 
 Modul 0 Haus & Grundriss, Version 0.17, elfter Teil: Durchsicht des Codes seit b27.

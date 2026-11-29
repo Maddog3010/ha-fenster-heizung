@@ -1,6 +1,7 @@
   /* Schnitt-Ansicht (v0.18): das Haus von der Seite – Etagen übereinander (Keller unter dem Boden, Dach oben), Räume mit Name, Fläche und Höhe,
      Dachschrägen aus „Boden & Höhe“. Ebene „Schnitt“ in der Ebenen-Leiste; das Bild erscheint über dem Plan. Keine Daten außer dem Plan nötig. */
   _grSchBtn(html) {
+    if (this._grSlBtn) html = this._grSlBtn(html);
     const on = !!this._grLy().sch;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="sch" aria-pressed="${on}"><i style="background:#94a3b8"></i>Schnitt</button>`);
   }
@@ -13,7 +14,7 @@
     const bb = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; };
     const all = fls.flatMap((f) => rms(f)); if (!all.length) return "";
     const X0 = Math.min(...all.map((r) => bb(r)[0])), X1 = Math.max(...all.map((r) => bb(r)[1])), W = Math.max(1, (X1 - X0) / sc);   /* cm */
-    const SL = 24, rows = fls.map((f) => { const rs = rms(f); const H = Math.max(...rs.map((r) => r.hh || 0), rs.length ? DEF[f.k] || 250 : 0) || DEF[f.k] || 250; return { f, rs, H }; }).filter((o) => o.rs.length);
+    const SL = 24, rows = fls.map((f) => { const rs = rms(f); const H = Math.max(...rs.map((r) => r.hh || 0), rs.length ? DEF[f.k] || 250 : 0) || DEF[f.k] || 250; return { f, rs, H: f.hl ? Math.round(H / 2) : H }; }).filter((o) => o.rs.length);
     if (!rows.length) return "";
     const below = rows.filter((o) => o.f.k === "keller"), above = rows.filter((o) => o.f.k !== "keller"), hAbove = above.reduce((t, o) => t + o.H + SL, 0) + 140, hBelow = below.reduce((t, o) => t + o.H + SL, 0) + 40;
     const S = Math.min(560 / W, 330 / (hAbove + hBelow)), PX = 70, gx = (x) => PX + ((x - X0) / sc) * S, Wp = W * S, g0 = 20 + hAbove * S;   /* g0 = Geländelinie */

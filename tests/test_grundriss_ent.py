@@ -93,3 +93,11 @@ def test_ids_und_bereich():
     p2 = {"scale": 40, "items": [{"id": "a", "t": "r", "n": "Bad", "w": 40, "h": 40}, {"id": "b", "t": "r", "n": "Bad", "w": 40, "h": 40}]}
     rows = G.compute(p2, {}, {}, {}, {})["rows"]
     assert rows["a:flaeche"]["slug"] == "bad" and rows["b:flaeche"]["slug"] == "bad_2"
+
+
+def test_balkon_zaehlt_anteilig():
+    r = lambda i, n: {"id": i, "t": "r", "fl": "eg", "n": n, "x": 0, "y": 0, "w": 160, "h": 200}
+    plan = {"scale": 40, "items": [r("a", "Wohnen"), r("b", "Balkon"), r("c", "Garten")]}
+    assert G.compute(plan, {}, {}, {}, {})["rows"]["haus:wohnflaeche"]["value"] == 20.0   # ohne Einstellung zählt der Balkon nicht
+    assert G.compute({**plan, "bk": 25}, {}, {}, {}, {})["rows"]["haus:wohnflaeche"]["value"] == 25.0   # 20 m² + 25 % von 20 m²; Garten bleibt draußen
+    assert G.compute({**plan, "bk": 50}, {}, {}, {}, {})["rows"]["haus:wohnflaeche"]["value"] == 30.0

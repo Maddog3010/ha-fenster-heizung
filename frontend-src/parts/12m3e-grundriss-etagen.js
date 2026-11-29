@@ -26,7 +26,7 @@
   _grFloorKBox() {
     const ed = this._sfEd; if (!ed) return "";
     const fl = ed.plan.floors.find((f) => f.id === this._sfFl()) || ed.plan.floors[0]; if (!fl) return "";
-    return `<div class="sffld"><label>Art der Etage</label><div class="gschips">${[["", "Ohne"], ...this.constructor.FLOOR_KINDS.map((k) => [k[0], k[1]])].map(([k, t]) => `<button class="gsch ${(fl.k || "") === k ? "sel" : ""}" data-act="grxfk" data-v="${k}" aria-pressed="${(fl.k || "") === k}">${t}</button>`).join("")}</div><div class="mut sm">Bestimmt die übliche Raumhöhe. Dachgeschoss: Schrägen am Raum einstellen.</div></div>`;
+    return `<div class="sffld"><label>Art der Etage</label><div class="gschips">${[["", "Ohne"], ...this.constructor.FLOOR_KINDS.map((k) => [k[0], k[1]])].map(([k, t]) => `<button class="gsch ${(fl.k || "") === k ? "sel" : ""}" data-act="grxfk" data-v="${k}" aria-pressed="${(fl.k || "") === k}">${t}</button>`).join("")}</div><div class="mut sm">Bestimmt die übliche Raumhöhe. Dachgeschoss: Schrägen am Raum einstellen.</div>${this._grFloorXBox ? this._grFloorXBox(fl) : ""}</div>`;
   }
   _grHeightBox() {
     const T = this._grFloorTargets ? this._grFloorTargets() : []; if (!T.length) return "";

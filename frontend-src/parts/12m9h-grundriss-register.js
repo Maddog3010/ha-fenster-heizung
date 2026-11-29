@@ -44,7 +44,7 @@
     const m2 = (Array.isArray(r.pts) && r.pts.length >= 3 ? Math.abs(r.pts.reduce((t, a, i) => { const b = r.pts[(i + 1) % r.pts.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2 : (r.w || 0) * (r.h || 0)) / (sc * sc);
     const win = I.filter((i) => i.t === "f" && i.fl === r.fl && this._grInRoom(r, i.x + (i.w || 0) / 2, i.y + (i.h || 0) / 2)).reduce((t, w) => t + ((w.b || 90) * (w.hh || 120)) / 10000, 0), h = (r.hh || 250) / 100;
     const sc2 = m2 > 0 ? (aw * h * 0.35 + win * 1.0) / m2 : 0;
-    return { aw: Math.round(aw * 10) / 10, seiten: awS.length, fenster: Math.round(win * 100) / 100, stufe: sc2 < 0.35 ? "niedrig" : sc2 < 0.7 ? "mittel" : "hoch" };
+    return { aw: Math.round(aw * 10) / 10, seiten: awS.length, fenster: Math.round(win * 100) / 100, stufe: ((P.floors || []).find((f) => f.id === r.fl) || {}).ub ? "unbeheizt" : sc2 < 0.35 ? "niedrig" : sc2 < 0.7 ? "mittel" : "hoch", ub: !!((P.floors || []).find((f) => f.id === r.fl) || {}).ub };
   }
   _grRoom(id) { return this._grRegister().find((r) => r.id === id) || null; }
   _grRoomOf(entity) {
