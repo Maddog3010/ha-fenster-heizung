@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b34] - 2026-11-29
+
+### Geändert
+- **Leitungen in der Wandansicht zeichnen:** In der großen Wandansicht tippst du Stelle und Höhe direkt an. Waagerecht: zwei Punkte (gleiche Höhe wie der erste), senkrecht: ein Punkt. Die Leitung landet im Plan.
+- **Sponsor-Lounge:** „Addons öffnen“ führt jetzt zu den Addons in den Einstellungen. „Sponsor werden“ erscheint nicht mehr, wenn du schon Sponsor bist.
+
 ## [2026.11.5b33] - 2026-11-29
 
 ### Hinzugefügt (Modul 0 · Teil C, frei für alle)

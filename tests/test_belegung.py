@@ -133,3 +133,12 @@ def test_fluchtweg_ueber_etagen():
     import pathlib
     s = pathlib.Path(__file__).resolve().parents[1].joinpath("frontend-src/parts/12k3-sicherheit-alarm.js").read_text(encoding="utf-8")
     assert "_sfEscDown(" in s and "_sfEscDownTxt(" in s and "insgesamt ca." in s
+
+
+def test_wandansicht_zeichnen_und_lounge_addons():
+    import pathlib
+    R = pathlib.Path(__file__).resolve().parents[1] / "frontend-src/parts"
+    ln = (R / "12m9q-grundriss-leitungen.js").read_text(encoding="utf-8")
+    assert "_grWvTap(" in ln and "grwvhit" in ln and "this._grWvP" in ln
+    lg = (R / "12f-lounge.js").read_text(encoding="utf-8")
+    assert '_stA = "ad"' in lg and "this._spnS().active ? \"\"" in lg

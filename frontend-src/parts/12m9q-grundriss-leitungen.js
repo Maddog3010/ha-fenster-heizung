@@ -33,7 +33,7 @@
     if (a === "grxlnwv") { ed.ln = ed.ln && ed.ln.wv ? null : { p: [], wv: true }; ed.meas = null; this._render(); return true; }
     if (a === "grxlnno") { ed.ln = null; this._grWvSel = null; this._grWvOpen = false; this._render(); return true; }
     if (a === "grxlnwvo") { if (!ed.ln) ed.ln = { p: [], wv: true }; this._grWvOpen = true; this._render(); return true; }
-    if (a === "grxlnwvx") { this._grWvOpen = false; this._render(); return true; }
+    if (a === "grxlnwvx") { this._grWvOpen = false; this._grWvP = null; this._render(); return true; }
     if (a === "grxlndel") { this._sfSnap(); P.ln = (P.ln || []).filter((q) => q.id !== v); this._render(); return true; }
     return false;
   }
@@ -53,7 +53,23 @@
     const ed = this._sfEd, host = sr && sr.querySelector && sr.querySelector(".grcv .sfpl.edit"); if (!host || !ed || !ed.ln || !ed.ln.wv || !this._grWvSel || !this._grWvOpen || host.querySelector(".grwvo")) return;
     const g = this._grWvSvg(ed.plan, this._grWvSel, true); if (!g) return;
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    this._grWvBind = 0;
     host.insertAdjacentHTML("beforeend", `<div class="grwvo" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;padding:16px 18px;background:#0b1220f2;border-radius:inherit;overflow:auto;font-size:1rem"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b style="flex:1;font-size:1.05rem">Wand von vorn</b><button class="btn2 pri" data-act="grxlnwvx" style="min-height:44px;padding:0 18px">Schließen</button></div>${g}</div>`);
+    const hr = host.querySelector(".grwvhit"); if (hr) hr.addEventListener("click", (e) => this._grWvTap(e, hr));
+  }
+  /* Tipp in die große Wandansicht: Stelle entlang der Wand und Höhe über dem Boden → Leitung in den Plan */
+  _grWvTap(e, hr) {
+    const ed = this._sfEd, P = ed && ed.plan, w = this._grWvSel, S = this._grLnSt(); if (!P || !w || !(this._grAdd && this._grAdd("gr_leitungen"))) return;
+    const svg = hr.ownerSVGElement, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const c = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const PL = +hr.dataset.pl, PT = +hr.dataset.pt, s = +hr.dataset.s, Wcm = +hr.dataset.w, H = +hr.dataset.h, snap = (v, st) => Math.round(v / st) * st;
+    const u = Math.max(0, Math.min(Wcm, snap((c.x - PL) / s, 5))), h = Math.max(5, Math.min(H, snap(H - (c.y - PT) / s, 5)));
+    const at = (cm) => [Math.round(w.a[0] + ((w.b[0] - w.a[0]) * cm) / Wcm), Math.round(w.a[1] + ((w.b[1] - w.a[1]) * cm) / Wcm)];
+    const id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    if (S.v) { this._sfSnap(); const [x, y] = at(u); (P.ln = P.ln || []).push({ id, fl: w.fl, k: S.k, v: 1, x, y, x2: x, y2: y }); this._toast("Senkrechte Leitung gesetzt"); this._render(); return; }
+    const q = this._grWvP;
+    if (!q) { this._grWvP = { k: "p", u, h }; this._render(); return; }
+    this._grWvP = null; if (Math.abs(u - q.u) < 5) { this._toast("Die beiden Punkte liegen zu nah beieinander"); this._render(); return; }
+    this._sfSnap(); const a = at(q.u), b = at(u); (P.ln = P.ln || []).push({ id, fl: w.fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: q.h }); this._toast(`${(this._grLnK().find((k) => k[0] === S.k) || [])[1] || "Leitung"} gesetzt, ${q.h} cm hoch`); this._render();
   }
   _grLnDraw(sr) {
     this._grWvOverlay(sr);
@@ -111,9 +127,14 @@
       n++; leg.add(q.k); const xa = PL + (Math.max(0, Math.min(Lpx, u1)) / sc) * S, xb = PL + (Math.max(0, Math.min(Lpx, u2)) / sc) * S;
       g += `<path d="M${xa} ${Y(q.hz)}H${xb}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><text x="${(xa + xb) / 2}" y="${Y(q.hz) - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2" paint-order="stroke">${q.hz} cm</text>`;
     });
+    let hit = ""; if (big) {
+      const q0 = this._grWvP, S0 = this._grLnSt();
+      if (q0 && q0.k === "p" && !S0.v) g += `<circle cx="${PL + q0.u * S}" cy="${Y(q0.h)}" r="6" fill="${(Kc[S0.k] || Kc.strom)[2]}" stroke="#fff" stroke-width="1.5"/><text x="${PL + q0.u * S}" y="${Y(q0.h) - 10}" text-anchor="middle" font-size="10" fill="#e2e8f0">${q0.h} cm</text>`;
+      hit = `<rect class="grwvhit" x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="transparent" style="cursor:crosshair" data-pl="${PL}" data-pt="${PT}" data-s="${S}" data-w="${Wcm}" data-h="${H}" data-lpx="${Lpx}"/>`;
+    }
     const lg = [...leg].map((k) => `<span><i style="background:${Kc[k][2]}"></i>${Kc[k][1]}</span>`).join("");
     return `<div class="grwv"><div style="font-weight:700;margin:10px 0 4px">Wandansicht · ${String((Wcm / 100).toFixed(2)).replace(".", ",")} m × ${String((H / 100).toFixed(2)).replace(".", ",")} m</div>
-      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" ${big ? 'style="width:100%;max-height:78%"' : `width="${Math.round(PL + Wp + 14)}"`} role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}</svg></div>
-      <div class="mut sm" style="display:flex;gap:10px;flex-wrap:wrap">${lg || (n ? "" : "Keine Leitung an dieser Wand.")}<span>Maße: Höhe in cm über dem Boden</span></div>
+      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" ${big ? 'style="width:100%;max-height:78%"' : `width="${Math.round(PL + Wp + 14)}"`} role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}${hit}</svg></div>
+      ${big ? `<div class="grwvh" style="margin:4px 0;font-size:.9rem;color:#fbbf24">${this._grAdd && this._grAdd("gr_leitungen") ? (this._grLnSt().v ? "Tippe auf die Wand: Dort entsteht eine senkrechte Leitung." : this._grWvP ? "Zweiten Punkt antippen – gleiche Höhe wie der erste." : "Leitung zeichnen: Ersten Punkt auf der Wand antippen (Stelle und Höhe).") : ""}</div>` : ""}<div class="mut sm" style="display:flex;gap:10px;flex-wrap:wrap">${lg || (n ? "" : "Keine Leitung an dieser Wand.")}<span>Maße: Höhe in cm über dem Boden</span></div>
       <style>.grwv i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:4px}</style></div>`;
   }
