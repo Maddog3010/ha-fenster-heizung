@@ -26,12 +26,13 @@
       ["tischtennis", "Tischtennisplatte", "spiel", 274, 152, "tt"], ["hollywood", "Hollywoodschaukel", "spiel", 200, 120, "seat"], ["hundehuette", "Hundehütte", "spiel", 80, 100, "box"], ["fussballtor", "Fußballtor", "spiel", 300, 10, "box"],
       ["wallbox", "Wallbox", "bauten", 30, 15, "box"], ["waermepumpe", "Wärmepumpe außen", "bauten", 120, 60, "fan"], ["briefkasten", "Briefkasten", "bauten", 30, 20, "box"], ["kellerabgang", "Kellerabgang", "bauten", 120, 200, "stairs"],
       ["lichtschacht", "Lichtschacht", "bauten", 100, 60, "grid"], ["terrasse", "Terrasse (Stein)", "bauten", 400, 300, "rug"], ["fahrradgarage", "Fahrradgarage", "bauten", 200, 80, "box"], ["solarthermie", "Solarthermie", "bauten", 200, 100, "grid"],
-      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30]];
-    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"] };
+      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30],
+      ["fz_golf", "VW Golf", "fahrzeuge", 179, 429], ["fz_passat", "VW Passat", "fahrzeuge", 183, 489], ["fz_id4", "VW ID.4", "fahrzeuge", 185, 458], ["fz_t6", "VW Transporter", "fahrzeuge", 196, 505], ["fz_tesla3", "Tesla Model 3", "fahrzeuge", 185, 469], ["fz_tesla_y", "Tesla Model Y", "fahrzeuge", 192, 475], ["fz_bmw3", "BMW 3er", "fahrzeuge", 183, 471], ["fz_c", "Mercedes C-Klasse", "fahrzeuge", 182, 475], ["fz_a4", "Audi A4", "fahrzeuge", 184, 476], ["fz_octavia", "Škoda Octavia", "fahrzeuge", 183, 469], ["fz_focus", "Ford Focus", "fahrzeuge", 183, 438], ["fz_corsa", "Opel Corsa", "fahrzeuge", 177, 406], ["fz_zoe", "Renault Zoe", "fahrzeuge", 173, 409], ["fz_500", "Fiat 500", "fahrzeuge", 163, 357]];
+    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"], fahrzeuge: ["Fahrzeuge (Max)", "#60a5fa"] };
     const D = { pool: ["sensor:temperature"], pv: ["sensor:power", "sensor:energy"], zisterne: ["sensor"], muell: ["sensor", "calendar"], garage: ["cover"], tor: ["cover"], maehroboter: ["lawn_mower", "vacuum"], auto: ["sensor:battery", "device_tracker"], waschmaschine: ["sensor:power", "switch", "sensor"], kuehlschrank: ["sensor:temperature"],
       bewaesserung: ["valve", "switch"], wasserhahn: ["valve", "switch"], gartenlampe: ["light", "switch"], whirlpool: ["sensor:temperature", "climate", "water_heater"], sauna: ["sensor:temperature", "climate"], regentonne: ["sensor"], teich: ["sensor:temperature"], gewaechshaus: ["sensor:temperature", "sensor:humidity"], spuelmaschine: ["sensor:power", "switch"], trockner: ["sensor:power", "switch"], herd: ["switch", "sensor:power"], gefrierschrank: ["sensor:temperature"], waermepumpe: ["sensor:power", "climate", "switch"], wallbox: ["sensor:power", "switch"], tischrund: [], kellerabgang: ["cover"], solarthermie: ["sensor:temperature"], hundehuette: [] };
-    this._grOUT = new Set(["garten", "spiel", "bauten"]);
-    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], sh: x[5] || "", d: D[x[0]] || [] }])) };
+    this._grOUT = new Set(["garten", "spiel", "bauten", "fahrzeuge"]);
+    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], sh: x[5] || "", d: D[x[0]] || (x[2] === "fahrzeuge" ? ["sensor:battery", "device_tracker"] : []) }])) };
     return this._grMKc;
   }
   _grMk(i) { const K = this._grMK(); return K.by[i.ok] || K.by.tisch; }
@@ -44,7 +45,7 @@
     const C = (xx, yy, r, f, c, sw, da) => `<circle cx="${xx}" cy="${yy}" r="${r}" fill="${f || F}" stroke="${c || S}" stroke-width="${sw || 1.3}"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
     const G1 = "#3f7d4e", G2 = "#5fae6c", m = Math.min(w, h);
     let s = "";
-    switch (k.k) {
+    switch (k.g === "fahrzeuge" ? "auto" : k.k) {
       case "bett": case "bett1": { const n = k.k === "bett" ? 2 : 1, pw = (w - 8 - (n - 1) * 4) / n; s = R(x, y, w, h, 3) + Array.from({ length: n }, (_, j) => R(x + 4 + j * (pw + 4), y + 4, pw, h * 0.16, 3)) + L(`M${x} ${y + h * 0.3}H${x + w}`) + L(`M${x + 6} ${y + h * 0.36}l${w * 0.25} ${h * 0.08}`, null, 0.8); break; }
       case "sofa": case "sessel": s = R(x, y, w, h, 5) + R(x, y, w, h * 0.28, 4) + R(x, y, w * 0.12, h, 4) + R(x + w * 0.88, y, w * 0.12, h, 4) + (k.k === "sofa" ? L(`M${cx} ${y + h * 0.28}V${y + h}`, null, 0.8) : ""); break;
       case "tisch": { const n = Math.max(1, Math.floor(w / 55)), cw = Math.min(16, w / n - 6); s = Array.from({ length: n }, (_, j) => { const xx = x + (w / n) * (j + 0.5) - cw / 2; return R(xx, y - 12, cw, 10, 3) + R(xx, y + h + 2, cw, 10, 3); }).join("") + R(x, y, w, h, 3); break; }
@@ -127,7 +128,7 @@
       const dom = String(i.e || "").split(".")[0], gc = S2.al ? "#ef4444" : ["climate", "water_heater"].includes(dom) ? "#fb923c" : ["valve", "moisture"].includes(dom) ? "#38bdf8" : "#fbbf24";
       glow = `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="${Math.min(12, m / 3)}" fill="${gc}" fill-opacity=".1" stroke="${gc}" stroke-opacity=".55" stroke-width="2.5" pointer-events="none"/><rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="${Math.min(16, m / 2.5)}" fill="none" stroke="${gc}" stroke-opacity=".2" stroke-width="3" pointer-events="none"/>`;
     }
-    return `<g><title>${esc(k.n)}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${glow}${s}</g>${chip}</g>`;
+    return `<g><title>${esc(k.n)}${i.mt && this._grMats ? ` (${this._grMats()[i.mt - 1]})` : ""}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${glow}${s}${this._grMatSvg ? this._grMatSvg(i.mt, x, y, w, h) : ""}</g>${chip}</g>`;
   }
   /* Möbel und Außen-Gegenstände einer Etage. which = "aussen" (unter den Räumen) oder "innen" (über den Böden) */
   _grMobLayer(P, fl, T, o, which, st) {
@@ -214,7 +215,7 @@
     return this._wzSel(cand, sel.e || "", "grxpk", `data-k="${esc(sel.t)}"`, "– nicht verbunden –", hint || null);
   }
   /* ---- Baukasten: Möbel/Außen */
-  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => onlyOut == null || this._grOUT.has(g) === onlyOut).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
+  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grMax && this._grMax())) && (onlyOut == null || this._grOUT.has(g) === onlyOut)).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
   _grMobProps(sel) {
     const k = this._grMk(sel), sc = this._sfScale(), st = this._hass.states, cm = (px) => Math.round((px / sc) * 100);
     const want = k.d, match = (e) => want.some((w) => { const [dm, dc] = w.split(":"); return e.startsWith(dm + ".") && (!dc || ((st[e].attributes || {}).device_class === dc)); }), cand = want.length ? Object.keys(st).filter(match) : [];

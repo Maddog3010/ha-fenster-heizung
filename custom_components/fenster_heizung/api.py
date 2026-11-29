@@ -1834,7 +1834,7 @@ def _gr_who(connection) -> str:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
 @websocket_api.async_response
 async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0: Raumliste ändern (Build 2) und Plan aus dem Baukasten speichern (Build 3). Nur Administratoren.
@@ -1858,6 +1858,10 @@ async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
             hs.lock_keep(msg["sid"])
     if "rooms" in msg:
         hs.set_rooms(msg["rooms"])
+    if "m1" in msg:
+        hs.set_m1(msg["m1"])
+    if "gmap_merge" in msg:
+        hs.merge_gmap(msg["gmap_merge"])  # einmalige Umzugs-Kopie von gmap (Modul 1)
     connection.send_result(msg["id"], hs.snapshot())
 
 
@@ -1881,12 +1885,24 @@ async def ws_gr_lock(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {"ok": ok, "lock": hs.lock_public()})
 
 
+def _gr_max(hass: HomeAssistant) -> bool:
+    """Addons von Modul 0 (Belegung, Zeitreise) gehören zu Sponsor Max (der Entwickler-Zugang zählt als Max)."""
+    sm = hass.data.get(DOMAIN, {}).get("sponsor")
+    try:
+        return bool(sm and (sm.is_max()))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_belegung", vol.Optional("days"): vol.All(int, vol.Range(min=1, max=30))})
 @websocket_api.async_response
 async def ws_gr_belegung(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0 D7 (Vorbereitung): Belegung je Plan-Raum aus dem Verlauf der Bewegungs- und Präsenzmelder."""
     from . import gr_belegung
+    if not _gr_max(hass):
+        connection.send_error(msg["id"], "no_max", "Die Belegung gehört zu Sponsor Max")
+        return
     connection.send_result(msg["id"], await gr_belegung.collect(hass, msg.get("days", 7)))
 
 
@@ -1895,6 +1911,9 @@ async def ws_gr_belegung(hass: HomeAssistant, connection, msg: dict) -> None:
 async def ws_gr_zeitreise(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0 D2: Verlauf eines Tages je Plan-Raum (Temperatur, offene Fenster, Bewegung) für die Zeitreise im Plan."""
     from . import gr_belegung
+    if not _gr_max(hass):
+        connection.send_error(msg["id"], "no_max", "Die Zeitreise gehört zu Sponsor Max")
+        return
     connection.send_result(msg["id"], await gr_belegung.collect_day(hass, msg.get("day", 0)))
 
 

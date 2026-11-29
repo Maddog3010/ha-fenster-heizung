@@ -790,7 +790,7 @@ const MV_STG = [
   ["vorab", "0.9", "Fertig bis auf Feinschliff.", "Einstellungen bleiben erhalten, nur Aussehen und Kleinigkeiten ändern sich noch.", "Weiter zu Stabil nach mindestens zwei Updates ohne gemeldeten Datenverlust oder schweren Fehler."],
   ["stabil", "ab 1.0", "Geprüft und für den Alltag gedacht.", "Einstellungen bleiben bei Updates erhalten, neue Funktionen kommen nur dazu.", "Neue Funktionen heben die Version an (1.1, 1.2). Ein großer Umbau macht daraus 2.0."]];
 const MV = {
-  gr: { v: "0.17", b: 9, d: "2026-11-29", p: "2026.11.5b28", log: [["0.17", 9, "2026.11.5b28", "Ebene Belegung und Zeitreise im Plan (Verlauf je Raum)"], ["0.17", 8, "2026.11.5b27", "Maßstab am Hintergrundbild setzen, Notfallplan zum Aushängen, Nebengebäude, E-Auto, room_of"], ["0.17", 7, "2026.11.5b26", "Heizbedarf je Raum (Schätzung), Suche Wo ist …?, Vorlagen zum Start"], ["0.17", 6, "2026.11.5b25", "Modul 1 findet Räume über das Raum-Register (C1), Sturmhinweis (C6), NFC-Tags (C13)"], ["0.17", 5, "2026.11.5b24", "Hilfslinien beim Verschieben, eigene Farbe je Gegenstand, Raum-Register (Grundlage)"], ["0.17", 4, "2026.11.5b23", "Reiter Etage & Plan ohne Scrollen, Technik-Katalog als Kacheln"], ["0.17", 3, "2026.11.5b22", "Baukasten ohne Scrollen: Vollbild mit Reitern, Katalog seitenweise; Scrollposition bleibt erhalten"], ["0.17", 2, "2026.11.5b21", "Katalog als Kacheln mit Bild, farbige Gegenstände, Suche tippbar, Baukasten füllt den Bildschirm wie im Konzept"], ["0.17", 1, "2026.11.5b20", "Mehr Raum-Sensoren (Luftfeuchte, Fensterfläche, zuletzt belegt), Ereignis bei Änderungen, Wohnfläche mit Dachschrägen"], ["0.16", 2, "2026.11.5b20", "Plan-Stil Karte (auch für Dashboard-Karte und Export), Art der Etage, Raumhöhe, Dachschräge mit Wohnfläche"], ["0.16", 1, "2026.11.5b19", "Böden je Raum mit Verlegerichtung, Verlauf zeigt Änderungen, Katalog springt beim Scrollen nicht mehr nach oben"], ["0.15", 2, "2026.11.5b19", "Fehler behoben: neue Gegenstände blieben beim Speichern nicht erhalten; Zustand im Plan, Fest"], ["0.15", 1, "2026.11.5b18", "Baukasten in neuer Optik, Katalog mit Suche und Favoriten, 37 neue Gegenstände, Spiegeln und Ausrichten"], ["0.14", 2, "2026.11.5b18", "Raum-Blatt 2.0 mit Kacheln, Kachel Haus auf der Startseite"], ["0.14", 1, "2026.11.5b16", "Neue Optik: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen"], ["0.13", 1, "2026.11.5b16", "Technik: Plan wird geprüft, doppelte Kennungen werden repariert, Bearbeitungs-Sperre für den Baukasten"], ["0.12", 5, "2026.11.5b15", "Tablet-Modus: Wärmekarte ohne Scrollen auf einer Seite"], ["0.12", 4, "2026.11.5b6", "Fenster: Breite und Höhe, Rollladen bei jeder Fensterart (auch bodentief) – auch in 2026.11.4.7"], ["0.12", 3, "2026.11.5b5", "Zaun und andere lange, gedrehte Elemente springen beim Speichern nicht mehr; Breite/Tiefe ändern lässt die Mitte an ihrem Platz; gedrehte Markierung (auch in 2026.11.4.6)"], ["0.12", 2, "2026.11.4.4b3", "Handy: Plan in der Ansicht wie im Bearbeiten – Symbole an ihrem Platz, normale Schrift; die Handy-Leiste mit großer Schrift ist unter Ansicht ▾ › Groß wählbar. Raumnamen weichen der Heizkörper-Temperatur aus"], ["0.12", 1, "2026.11.4.4b1", "Fenster- und Türkontakte im Fenster bzw. in der Tür: zu, gekippt, offen und „?“ im Plan, Chip „offen · 25 min“ (nicht auf dem Handy), Übernehmen alter Kontakt-Elemente, „Kontakte aus Modul 1 zuordnen“; Heizkörper mit Wärmeschein und Temperatur zur Raumseite"], ["0.11", 15, "2026.11.4.1", "Handy-Ansicht Build 4: Sonderfälle – in schmalen Räumen werden Symbole zu Punkten, zu viele enden mit „+2“, in sehr kleinen Räumen zeigt ein Farbpunkt die Temperatur; Raum antippen zeigt alles im Raum-Blatt"], ["0.11", 14, "2026.11.4.1", "Handy-Ansicht Build 3: neue Werkzeugleiste – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile, Ebenen als Wischleiste; der Plan beginnt weiter oben"], ["0.11", 13, "2026.11.4.1", "Handy-Ansicht Build 2: Status-Leiste je Raum – Temperatur links, Geräte mit Zustand, Melder und Lampen rechts, bei schmalen Räumen zweizeilig; nichts überlagert mehr den Raumnamen"], ["0.11", 12, "2026.11.4.1", "Handy-Ansicht Build 1: Raumnamen bleiben immer im Raum (vorher ragte z. B. „Sportzimmer“ in den Nachbarraum), Trennung an der Wortfuge („Sport-/zimmer“), Schrift nach Raumbreite"], ["0.10.1", 11, "2026.11.4", "Stufe Beta: Modul 0 ist mit Version 2026.11.4 zum Testen freigegeben – der Grundriss läuft mit echten Daten und wird von Modul 1, 11 und 18 genutzt"], ["0.10.1", 10, "2026.11.4b58", "Puppenhaus entfernt (nur noch der Plan, im Banner wieder das Haus-Symbol). Werkzeugleiste im Baukasten bleibt am Handy/iPad nach dem Wischen stehen und springt nicht mehr an den Anfang (auch Ebenen- und Etagen-Knöpfe)."], ["0.10", 10, "2026.11.4b56", "Puppenhaus (alle Etagen schräg übereinander, Antippen klappt flach, auch im Banner), Sonnenlicht durch die Fenster mit Tageszeit-Regler und Nordrichtung, Möbel (19) und Außenbereich (42: Garten & Pflanzen, Spielen & Freizeit, Wege, Bauten & Technik) mit Größe in cm, Grundstück als eigene Etage mit Haus-Umriss, Zustände (Pool, Bewässerung, Gartenlampe …). Raumnamen passen sich dem Raum an und verdecken keine Melder mehr"], ["0.9", 9, "2026.11.4b55", "Haustechnik, Sensoren und Notfall-Punkte im Plan (34 Teile, mit Zustand aus Home Assistant, Kegel für Bewegungsmelder und Kamera, WLAN-Reichweite, Notizen); Notfall-Punkte auch in Modul 11. Raum-Sensoren in Home Assistant (Fläche, Temperatur, Lampen an, Fenster offen, belegt, Wohnfläche). Bereiche und Etagen aus dem Plan anlegen"], ["0.8", 8, "2026.11.4b55", "Zoom (+/−, Strg+Mausrad, zwei Finger), Verschieben, Vollbild und Raum-Fokus im Plan. Export als PDF (A4 quer, alle Etagen, mit Titel, Fläche und Datum), PNG und SVG. Dashboard-Karte „Grundriss“ (custom:sw-grundriss-card) mit Stil, Etage, Ebenen und Raum-Blatt"], ["0.7", 7, "2026.11.4b54", "Baukasten 2.0: Raster 5–50 cm, Wände rasten auf 15° ein, Maße im Plan. Türen und Fenster schräg auf jeder Wand, frei drehbar, mit Breite und Art (Doppel-, Schiebe-, Pendel-, Falt-, Terrassentür, Garagentor; bodentief, Dachfenster, Rollladen), Abstand zur Ecke, wandern mit dem Raum. Plan-Check, Maßstab messen, Etage kopieren, Tastatur. Treppenarten (L, U halbgewendelt, Wendel, Dachboden), mobile Heizer und Luftentfeuchter aus Modul 1 (Entfeuchter folgt seinem Standort), Markise mit Stand"], ["0.6", 6, "2026.11.4b54", "Eine Optik überall: Modul 1, 11 und der Baukasten zeichnen den Grundriss wie Modul 0. Neuer Baukasten mit Leiste oben, Werkzeugen links, Eigenschaften daneben und Ablage zum Ziehen. Ebene „Jetzt“ und Raum-Blatt beim Antippen eines Raums"], ["0.5", 5, "2026.11.4b53", "Neue Optik des Grundrisses: Wandstärken, Böden je Raumart, Türen mit Schwenkbogen, Fenster mit Glas (offen = gelb), Treppen, Raumsymbol und m², Maße, Nordpfeil, Maßstab; Stile Modern, Bauplan und Hell"], ["0.4", 4, "2026.11.4b53", "Sichern & Einlesen: Plan als Datei, Einlesen mit Vorschau (ersetzen oder Etagen dazu), Verlauf der letzten 15 Stände und Umzugs-Kopie wiederherstellen"], ["0.3", 3, "2026.11.4b52", "Baukasten zieht aus Modul 11 nach Modul 0: Bearbeiten in Modul 1, 11 und 18 führt hierher und zurück, Reiter Ebenen mit Bauplan, Melder, Lampen und Wärme"], ["0.2", 2, "2026.11.4b52", "Reiter Räume: eine Liste Plan-Raum ↔ Bereich ↔ Raum in Modul 1 mit „genutzt von“, Zuordnung aus Modul 18 übernommen, Einstellungen mit Rückfrage beim Ausschalten"], ["0.1", 1, "2026.11.4b52", "Neues Modul: der Grundriss gehört dem Kern, Umzug aus Modul 11, Plan mit Ebenen Melder und Lampen ansehen"]] },
+  gr: { v: "0.17", b: 10, d: "2026-11-29", p: "2026.11.5b29", log: [["0.17", 10, "2026.11.5b29", "Material je Gegenstand, Raum-Zuordnung zieht nach Modul 0 um, Schnitt-Ansicht, Gerätestrom und Saugroboter im Plan, Max-Addons: Pakete, WLAN-Abdeckung, Leitungsplan, Fahrzeuge, Belegung, Zeitreise"], ["0.17", 9, "2026.11.5b28", "Ebene Belegung und Zeitreise im Plan (Verlauf je Raum)"], ["0.17", 8, "2026.11.5b27", "Maßstab am Hintergrundbild setzen, Notfallplan zum Aushängen, Nebengebäude, E-Auto, room_of"], ["0.17", 7, "2026.11.5b26", "Heizbedarf je Raum (Schätzung), Suche Wo ist …?, Vorlagen zum Start"], ["0.17", 6, "2026.11.5b25", "Modul 1 findet Räume über das Raum-Register (C1), Sturmhinweis (C6), NFC-Tags (C13)"], ["0.17", 5, "2026.11.5b24", "Hilfslinien beim Verschieben, eigene Farbe je Gegenstand, Raum-Register (Grundlage)"], ["0.17", 4, "2026.11.5b23", "Reiter Etage & Plan ohne Scrollen, Technik-Katalog als Kacheln"], ["0.17", 3, "2026.11.5b22", "Baukasten ohne Scrollen: Vollbild mit Reitern, Katalog seitenweise; Scrollposition bleibt erhalten"], ["0.17", 2, "2026.11.5b21", "Katalog als Kacheln mit Bild, farbige Gegenstände, Suche tippbar, Baukasten füllt den Bildschirm wie im Konzept"], ["0.17", 1, "2026.11.5b20", "Mehr Raum-Sensoren (Luftfeuchte, Fensterfläche, zuletzt belegt), Ereignis bei Änderungen, Wohnfläche mit Dachschrägen"], ["0.16", 2, "2026.11.5b20", "Plan-Stil Karte (auch für Dashboard-Karte und Export), Art der Etage, Raumhöhe, Dachschräge mit Wohnfläche"], ["0.16", 1, "2026.11.5b19", "Böden je Raum mit Verlegerichtung, Verlauf zeigt Änderungen, Katalog springt beim Scrollen nicht mehr nach oben"], ["0.15", 2, "2026.11.5b19", "Fehler behoben: neue Gegenstände blieben beim Speichern nicht erhalten; Zustand im Plan, Fest"], ["0.15", 1, "2026.11.5b18", "Baukasten in neuer Optik, Katalog mit Suche und Favoriten, 37 neue Gegenstände, Spiegeln und Ausrichten"], ["0.14", 2, "2026.11.5b18", "Raum-Blatt 2.0 mit Kacheln, Kachel Haus auf der Startseite"], ["0.14", 1, "2026.11.5b16", "Neue Optik: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen"], ["0.13", 1, "2026.11.5b16", "Technik: Plan wird geprüft, doppelte Kennungen werden repariert, Bearbeitungs-Sperre für den Baukasten"], ["0.12", 5, "2026.11.5b15", "Tablet-Modus: Wärmekarte ohne Scrollen auf einer Seite"], ["0.12", 4, "2026.11.5b6", "Fenster: Breite und Höhe, Rollladen bei jeder Fensterart (auch bodentief) – auch in 2026.11.4.7"], ["0.12", 3, "2026.11.5b5", "Zaun und andere lange, gedrehte Elemente springen beim Speichern nicht mehr; Breite/Tiefe ändern lässt die Mitte an ihrem Platz; gedrehte Markierung (auch in 2026.11.4.6)"], ["0.12", 2, "2026.11.4.4b3", "Handy: Plan in der Ansicht wie im Bearbeiten – Symbole an ihrem Platz, normale Schrift; die Handy-Leiste mit großer Schrift ist unter Ansicht ▾ › Groß wählbar. Raumnamen weichen der Heizkörper-Temperatur aus"], ["0.12", 1, "2026.11.4.4b1", "Fenster- und Türkontakte im Fenster bzw. in der Tür: zu, gekippt, offen und „?“ im Plan, Chip „offen · 25 min“ (nicht auf dem Handy), Übernehmen alter Kontakt-Elemente, „Kontakte aus Modul 1 zuordnen“; Heizkörper mit Wärmeschein und Temperatur zur Raumseite"], ["0.11", 15, "2026.11.4.1", "Handy-Ansicht Build 4: Sonderfälle – in schmalen Räumen werden Symbole zu Punkten, zu viele enden mit „+2“, in sehr kleinen Räumen zeigt ein Farbpunkt die Temperatur; Raum antippen zeigt alles im Raum-Blatt"], ["0.11", 14, "2026.11.4.1", "Handy-Ansicht Build 3: neue Werkzeugleiste – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile, Ebenen als Wischleiste; der Plan beginnt weiter oben"], ["0.11", 13, "2026.11.4.1", "Handy-Ansicht Build 2: Status-Leiste je Raum – Temperatur links, Geräte mit Zustand, Melder und Lampen rechts, bei schmalen Räumen zweizeilig; nichts überlagert mehr den Raumnamen"], ["0.11", 12, "2026.11.4.1", "Handy-Ansicht Build 1: Raumnamen bleiben immer im Raum (vorher ragte z. B. „Sportzimmer“ in den Nachbarraum), Trennung an der Wortfuge („Sport-/zimmer“), Schrift nach Raumbreite"], ["0.10.1", 11, "2026.11.4", "Stufe Beta: Modul 0 ist mit Version 2026.11.4 zum Testen freigegeben – der Grundriss läuft mit echten Daten und wird von Modul 1, 11 und 18 genutzt"], ["0.10.1", 10, "2026.11.4b58", "Puppenhaus entfernt (nur noch der Plan, im Banner wieder das Haus-Symbol). Werkzeugleiste im Baukasten bleibt am Handy/iPad nach dem Wischen stehen und springt nicht mehr an den Anfang (auch Ebenen- und Etagen-Knöpfe)."], ["0.10", 10, "2026.11.4b56", "Puppenhaus (alle Etagen schräg übereinander, Antippen klappt flach, auch im Banner), Sonnenlicht durch die Fenster mit Tageszeit-Regler und Nordrichtung, Möbel (19) und Außenbereich (42: Garten & Pflanzen, Spielen & Freizeit, Wege, Bauten & Technik) mit Größe in cm, Grundstück als eigene Etage mit Haus-Umriss, Zustände (Pool, Bewässerung, Gartenlampe …). Raumnamen passen sich dem Raum an und verdecken keine Melder mehr"], ["0.9", 9, "2026.11.4b55", "Haustechnik, Sensoren und Notfall-Punkte im Plan (34 Teile, mit Zustand aus Home Assistant, Kegel für Bewegungsmelder und Kamera, WLAN-Reichweite, Notizen); Notfall-Punkte auch in Modul 11. Raum-Sensoren in Home Assistant (Fläche, Temperatur, Lampen an, Fenster offen, belegt, Wohnfläche). Bereiche und Etagen aus dem Plan anlegen"], ["0.8", 8, "2026.11.4b55", "Zoom (+/−, Strg+Mausrad, zwei Finger), Verschieben, Vollbild und Raum-Fokus im Plan. Export als PDF (A4 quer, alle Etagen, mit Titel, Fläche und Datum), PNG und SVG. Dashboard-Karte „Grundriss“ (custom:sw-grundriss-card) mit Stil, Etage, Ebenen und Raum-Blatt"], ["0.7", 7, "2026.11.4b54", "Baukasten 2.0: Raster 5–50 cm, Wände rasten auf 15° ein, Maße im Plan. Türen und Fenster schräg auf jeder Wand, frei drehbar, mit Breite und Art (Doppel-, Schiebe-, Pendel-, Falt-, Terrassentür, Garagentor; bodentief, Dachfenster, Rollladen), Abstand zur Ecke, wandern mit dem Raum. Plan-Check, Maßstab messen, Etage kopieren, Tastatur. Treppenarten (L, U halbgewendelt, Wendel, Dachboden), mobile Heizer und Luftentfeuchter aus Modul 1 (Entfeuchter folgt seinem Standort), Markise mit Stand"], ["0.6", 6, "2026.11.4b54", "Eine Optik überall: Modul 1, 11 und der Baukasten zeichnen den Grundriss wie Modul 0. Neuer Baukasten mit Leiste oben, Werkzeugen links, Eigenschaften daneben und Ablage zum Ziehen. Ebene „Jetzt“ und Raum-Blatt beim Antippen eines Raums"], ["0.5", 5, "2026.11.4b53", "Neue Optik des Grundrisses: Wandstärken, Böden je Raumart, Türen mit Schwenkbogen, Fenster mit Glas (offen = gelb), Treppen, Raumsymbol und m², Maße, Nordpfeil, Maßstab; Stile Modern, Bauplan und Hell"], ["0.4", 4, "2026.11.4b53", "Sichern & Einlesen: Plan als Datei, Einlesen mit Vorschau (ersetzen oder Etagen dazu), Verlauf der letzten 15 Stände und Umzugs-Kopie wiederherstellen"], ["0.3", 3, "2026.11.4b52", "Baukasten zieht aus Modul 11 nach Modul 0: Bearbeiten in Modul 1, 11 und 18 führt hierher und zurück, Reiter Ebenen mit Bauplan, Melder, Lampen und Wärme"], ["0.2", 2, "2026.11.4b52", "Reiter Räume: eine Liste Plan-Raum ↔ Bereich ↔ Raum in Modul 1 mit „genutzt von“, Zuordnung aus Modul 18 übernommen, Einstellungen mit Rückfrage beim Ausschalten"], ["0.1", 1, "2026.11.4b52", "Neues Modul: der Grundriss gehört dem Kern, Umzug aus Modul 11, Plan mit Ebenen Melder und Lampen ansehen"]] },
   fh: { v: "1.9", b: 12, d: "2026-11-26", p: "2026.11.5b10", log: [["1.9", 12, "2026.11.5b10", "Zusatzheizung bei Frost (PV-Überschuss, Frost oder Beides) mit Netzgrenze und Preisgrenze; Raum-Dialog zeigt, was fehlt (auch in 2026.11.4.10)"], ["1.9", 11, "2026.11.5b8", "Thermostat lehnt einen Befehl ab: zwei weitere Versuche, keine Meldung als Programmfehler mehr (auch in 2026.11.4.8)"], ["1.9", 10, "2026.11.5b7", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Räume und Statistik, Raum-Fenster)"], ["1.9", 9, "2026.11.4b59", "Elektroheizer 2.0 Build 1–4: Entfernen-Dialog mit Rückgängig, Papierkorb (30 Tage) zum Wiederherstellen, Leistung messen und Testlauf im Assistenten; Heizer unter Modul 1 · Einstellungen › Geräte (eigener Reiter entfällt) mit Liste und PV-Regeln, Geräte-Blatt mit Bearbeiten, Pausieren und „In anderen Raum stellen“ (Statistik zieht mit), Raumeinstellungen nur noch mit Kurzinfo; Einrichtungs-Assistent in vier Schritten (Gerät mit Vorschlägen, Raum als Kachel, Leistung per Vorlage, Regeln mit Vorschlägen) aus Raumkarte „⋯“, Modul-1-Einstellungen, Raumeinstellungen und Grundriss; eigene Geräteliste mit fester ID und Namen, automatische Übernahme bestehender Heizer (Reste in den Papierkorb), Entfernen räumt auf (Gerät aus, Thermostate zurück, Schalter-Entität gelöscht, Statistik auf Wunsch behalten)"], ["1.8", 8, "2026.11.3b10", "Haus-Szene: Solarmodule liegen jetzt gerade auf der Dachfläche (unten 4, darüber 3, links vom Schornstein) statt schräg über der Dachkante; Glanz bei Überschuss, Schnee bei Frost"], ["1.8", 7, "2026.11.3b9", "Messräume im Grundriss (Zuordnung im Grundriss oder in den Raumeinstellungen) und Messräume innen oder außen: außen ohne Wohlfühlbereich, mit Frost- und Glättehinweis, als Außenfläche im Grundriss und als Außentemperatur des Hauses wählbar"], ["1.8", 6, "2026.11.3b8", "Grundriss in der neuen Optik: Räume als Kacheln mit Licht in der Temperaturfarbe, Ziel-Temperatur, Status-Plakette wie in der Detail-Ansicht, HD-Heizkörper mit Wärme, Fenster mit Glas, Punktraster und Zusammenfassung (Ø, heizen, Fenster offen)"], ["1.8", 5, "2026.11.3b7", "Grundriss aus Modul 11 erscheint zuverlässig: erneuter Abruf nach Fehler (z. B. nach Neustart von Home Assistant) und jede Minute, Hinweis wenn der Grundriss nur Wände hat"], ["1.8", 4, "2026.11.3b4", "Karten lückenlos: jede Karte rutscht in die freie Lücke der kürzeren Spalte"], ["1.8", 3, "2026.11.3b3", "Luftentfeuchter: Betriebsart „Nur mit PV-Überschuss“ mit Start- und Aus-Verzögerung, Schimmelschutz und Batterie-Ladung als Überschuss; Haus-Szene: Sponsor-Extra Haus-Stile und Himmel-Themen (W7), Himmel gemeinsam mit Modul 3; Animationen halten an, wenn nicht sichtbar; eigene Animationsstufe im Tablet-Modus (Standard Aus)"], ["1.8", 2, "2026.11.3b2", "„Warum?“ als Zeitleiste; Präsenzmelder je Raum (Mindestens/Genau, Verzögerungen, Leerlauf-Absenkung); Haus-Szene in der Kopfkarte (Räume nach Etagen, Zustand, Wärmequelle, PV, Tageszeit und Wetter); Grundriss als Wärmekarte (dritte Ansicht, Baukasten aus Modul 11) mit Hinweis-Plaketten; acht neue Raumbilder (Esszimmer, Wintergarten, Keller / Hauswirtschaft, Werkstatt, Fitness, Dachboden, Garage, Carport / Außen); Messräume: Raumbild wählbar und aus dem Namen erkannt, Menü „⋯“ mit Messraum einstellen und Raumbild & Farbe"], ["1.8", 1, "2026.11.3b1", "Raumkarte 2.0: Raumbild je Raumtyp mit Zustand als Licht, Fenster und Heizkörper, Temperatur-Ring, Heizplan-Band mit Temperaturfarben, Fenster-Uhr, Hinweis-Plaketten, Menü „⋯“, Kompakt-Liste mit Mini-Bild, Elektroheizer und Luftentfeuchter als Kacheln und im Raumbild; Schalter „Raumkarten wie bisher“"], ["1.7", 1, "2026.11.2b10", "Luftentfeuchter-Nachtmodus: eigene Nachtzeit, nachts nur bei hoher Feuchte oder ganz aus, Leise-Modus des Geräts, Meldungen bis zum Morgen zurückhalten"], ["1.6", 3, "2026.11.2b7", "Messräume verschwinden nicht mehr, wenn das Dashboard die Einstellungen nicht laden konnte; fehlende Messräume lassen sich aus der Sicherung zurückholen"], ["1.6", 2, "2026.11.2b2", "Anwesenheit: Standort-Einstellungen und Temperatur bei Abwesenheit fallen nicht mehr auf die Grundwerte zurück"], ["1.6", 1, "2026.11.1b16", "Luftentfeuchter: NFC-Tags am Stellplatz gehören jetzt zu „Tags & Karten“, neue Tag-Aktionen Entfeuchter heute aus und Wassertank geleert"], ["1.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.5", 1, "2026.11.1b14", "Luftentfeuchter: „hierher stellen“ auf den Raumkarten, bis zu vier Geräte, Vorziehen bei PV-Überschuss oder günstigem Strom, Statistik, Meldungen und NFC-Tag am Stellplatz"], ["1.4", 1, "2026.11.1b13", "Luftentfeuchter: tägliche Standortbestätigung mit Standort-Karte, Erinnerung am Handy, Verhalten ohne Antwort und Standortverlauf"], ["1.3", 2, "2026.11.1b9", "Behoben: Nachdem alle weg waren, schaltete die Anwesenheit nicht mehr auf „Zu Hause“ zurück"], ["1.3", 1, "2026.11.1b2", "Messraum (nur Temperatur und Luftfeuchte, ohne Thermostat und Fenster) und Luftentfeuchter mit Regelung nach der Raumfeuchte, Standort per Raumkachel"], ["1.2", 2, "2026.11.1b1", "Personen: Sind eigene Standortquellen gewählt, zählen nur diese – die Personen-Entität von Home Assistant hält niemanden mehr fälschlich auf „Zu Hause“"], ["1.2", 1, "2026.1030.0b5", "Regelung mit Raumsensor: Offset-Ausgleich und „Aus bei Ziel“ je Raum, Regelung im Detail im Fenster „Warum?“"], ["1.1", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["1.1", 1, "3.0.6.9", "Optionaler Raumtemperatur-Sensor je Raum: Anzeige mit Raum und Thermostat, Bericht mit zwei Linien, Aufheizzeit, Taupunkt und Elektroheizer nach Raumtemperatur"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
   ww: { v: "1.1", b: 3, d: "2026-11-25", p: "2026.11.5b7", log: [["1.1", 3, "2026.11.5b7", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Zeiten, Verlauf)"], ["1.1", 2, "2026.11.4b46", "Neues Banner: Speicher im Schnitt mit Temperatur oben und unten, Zirkulation, Aufheizen und PV-Überschuss"], ["1.1", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.0", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
   en: { v: "1.6", b: 6, d: "2026-11-25", p: "2026.11.5b8", log: [["1.6", 6, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Verlauf, Kosten), Ruhebild Energie"], ["1.6", 5, "2026.11.3", "Gaszähler mit Karte für Tag, Woche, Monat und Jahr, Abrechnungsjahr, Preisliste mit „gültig ab“ und Abschlag; Einstellungen in Reitern (Strom, Zähler, Gas, Anzeige)"], ["1.6", 4, "2026.11.3b21", "Autarkie-Ring im Banner sprang hin und her"], ["1.6", 3, "2026.11.3b20", "Flüsse in der Szene liefen nur beim Scrollen: Bewegung läuft jetzt über jeden Neuaufbau weiter"], ["1.6", 2, "2026.11.3b4", "Karten lückenlos beim Verschieben; Kosten-Treppe passt ihre Höhe an, Beschriftungen werden nicht mehr verdeckt; Energie-Szene ohne Zuschnitt, größere Werte, lange Namen gekürzt"], ["1.6", 1, "2026.11.3b3", "Neue Optik Stufe 4: Preisband unter der Tageskurve, Woche/Monat/Jahr gespiegelt (Solar oben, Netzbezug unten), Solar-Kalender im Jahr, Kosten-Treppe mit Symbolen, Sparschwein mit Anschaffungskosten, Verteilung als Ring mit Auto und Geräten aus Modul 4, Werte zählen beim Zeitraumwechsel hoch; W7 Sponsor-Extra Haus-Stile und Himmel-Themen; Energiefluss und Szene ohne Neustart der Animation bei neuen Werten"], ["1.5", 1, "2026.11.3b3", "Neue Optik Stufe 3: Energie-Szene im Banner (Haus mit Dach-PV, Balkon, Batterie, Strommast, Auto), Himmel und Wetter wie Modul 1, Summe mit Σ bei vergangenen Zeiträumen, Antippen führt zu Modul 8/13/14/16, flacher Streifen am Handy, Mini-Szene auf der Startseite"], ["1.4", 1, "2026.11.3b3", "Neue Optik Stufe 2: Energiefluss HD mit Geräte-Plaketten, Balkon als eigener Knoten, Batterie mit Füllstand, Auto aus Modul 8, Linienstärke nach Leistung, Antippen zeigt Werte; Hinweise mit Bild und Knopf, günstigster Strom des Tages; Schalter „Energiefluss wie bisher“"], ["1.3", 1, "2026.11.3b2", "Neue Optik Stufe 1: HD-Symbole an den Kacheln (Solar mit Balkon, Netzbezug, Einspeisung, Verbrauch), Kacheln 2.0 mit Verlauf als Fläche und Punkt „jetzt“, Vergleich als Plakette, Doppelring Autarkie/Eigenverbrauch, Preis-Skala; Schalter „Kacheln wie bisher“"], ["1.2", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.1", 1, "2026.1030.0b1", "Tag, Woche, Monat und Jahr mit Blättern, Kacheln mit Verlauf und Vergleich, Diagramm zum Antippen, Kosten als Treppe, Vorzeichen prüfen"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
@@ -815,7 +815,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.11.5b28";
+const FE_VER = "2026.11.5b29";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -5519,7 +5519,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
-    if (this._grKatApply && sr0) this._grKatApply(sr0); if (this._grFit && sr0) this._grFit(sr0); if (this._grMarkDraw && sr0) this._grMarkDraw(sr0); if (this._grMeasDraw && sr0) this._grMeasDraw(sr0); if (this._grBelDraw && sr0) this._grBelDraw(sr0); if (this._grZrDraw && sr0) this._grZrDraw(sr0);
+    if (this._grKatApply && sr0) this._grKatApply(sr0); if (this._grFit && sr0) this._grFit(sr0); if (this._grMarkDraw && sr0) this._grMarkDraw(sr0); if (this._grMeasDraw && sr0) this._grMeasDraw(sr0); if (this._grBelDraw && sr0) this._grBelDraw(sr0); if (this._grZrDraw && sr0) this._grZrDraw(sr0); if (this._grWlDraw && sr0) this._grWlDraw(sr0); if (this._grLnDraw && sr0) this._grLnDraw(sr0); if (this._grSchDraw && sr0) this._grSchDraw(sr0); if (this._grGdDraw && sr0) this._grGdDraw(sr0);
     if (kqv && sr0) { const q = sr0.querySelector(".grkq"); if (q) { q.value = kqv; q.dispatchEvent(new Event("input", { bubbles: true })); if (kqf) q.focus(); sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; }); } }
     this._dkApply(sr0 && sr0.getElementById("main"));
     this._umfDot();
@@ -5721,23 +5721,23 @@ class FensterHeizungPanel extends HTMLElement {
   /* Grundriss-Raum dieses Messraums: von Hand (layout.gmap) oder automatisch über den Namen */
   _msGpPlanRooms() { const P = this._gpPlan && this._gpPlan(); if (!P || P.error || !Array.isArray(P.items)) return []; const fl = Object.fromEntries((P.floors || []).map((f) => [f.id, f.n])), many = (P.floors || []).length > 1; return P.items.filter((i) => i.t === "r").map((i) => ({ id: i.id, n: (many && fl[i.fl] ? fl[i.fl] + " · " : "") + (i.n || "ohne Namen"), item: i })); }
   _msGpCur(id, name) {
-    const gm = this._cfg.layout.gmap || {}, L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
+    const gm = this._gpGmap(), L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
     if (hand) return { id: hand, auto: false };
     const all = this._gpAll(), me = { id, name: name || (all.find((x) => x.id === id) || {}).name || "" }, a = L.find((p) => { const r = this._gpMatch(p.item, all.some((x) => x.id === id) ? all : [...all, me]); return r && r.id === id; });
     return a ? { id: a.id, auto: true } : { id: "", auto: false };
   }
   _msGpRow(M) {
     const L = this._msGpPlanRooms(); if (!L.length) return "";
-    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._cfg.layout.gmap || {}, all = this._gpAll();
+    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._gpGmap(), all = this._gpAll();
     const who = (pid) => { const v = gm[pid]; const r = v && v !== "-" ? all.find((x) => x.id === v) : null; return r && r.id !== M.id ? ` (jetzt: ${r.name})` : ""; };
     return `<div class="of"><div class="ol"><b>Im Grundriss</b><small>${cur.auto ? "automatisch über den Namen" : "Fläche aus dem Grundriss von Modul 11"}</small></div><div class="oc"><select class="osel" data-f="msxgp" aria-label="Fläche im Grundriss">
       <option value="" ${cur.id ? "" : "selected"}>– nicht im Grundriss –</option>${L.map((p) => `<option value="${esc(p.id)}" ${cur.id === p.id ? "selected" : ""}>${esc(p.n + who(p.id))}</option>`).join("")}</select></div></div>`;
   }
   _msGpApply(rec, pid) {
-    const g = { ...(this._cfg.layout.gmap || {}) }, auto = this._msGpCur(rec.id, rec.name);
+    const g = { ...this._gpGmap() }, auto = this._msGpCur(rec.id, rec.name);
     for (const k of Object.keys(g)) if (g[k] === rec.id) delete g[k];
     if (pid) g[pid] = rec.id; else if (auto.id && auto.auto) g[auto.id] = "-";   /* „nicht im Grundriss“ schlägt die Zuordnung über den Namen */
-    this._cfg.layout.gmap = g;
+    this._gpGmapSet(g);
   }
   _msModal() {
     const M = this._modal, d = M.draft, st = this._hass.states, isNew = !M.id;
@@ -7340,8 +7340,18 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _gpNorm(s) { return String(s || "").toLowerCase().replace(/zimmer|raum|[^a-zäöüß0-9]/g, ""); }
   /* Plan-Raum → Modul-1-Raum */
+  /* v0.18: Zuordnung Plan-Raum → Raum in Modul 1 wird in Modul 0 gepflegt (Snapshot „m1“); layout.gmap bleibt als Umzugs-Kopie und Rückfall */
+  _gpGmap() { const S = this._grS0 ? this._grS0() : null, m1 = (S && S.d && S.d.m1) || {}; return { ...(this._cfg.layout.gmap || {}), ...m1 }; }
+  /* Schreiben: layout.gmap (Umzugs-Kopie und Rückfall) und Modul 0 (m1) bleiben gleich; nur die Unterschiede gehen nach Modul 0 */
+  _gpGmapSet(g) {
+    const old = this._gpGmap(), patch = {}; new Set([...Object.keys(old), ...Object.keys(g)]).forEach((k) => { if ((g[k] || "") !== (old[k] || "")) patch[k] = g[k] || ""; });
+    this._cfg.layout.gmap = g;
+    const S = this._grS0 ? this._grS0() : null; if (!S || !Object.keys(patch).length) return;
+    const m1 = { ...((S.d && S.d.m1) || {}) }; Object.keys(patch).forEach((k) => { if (patch[k]) m1[k] = patch[k]; else delete m1[k]; }); if (S.d) S.d = { ...S.d, m1 };
+    if (this._hass && this._admin && this._admin()) this._hass.callWS({ type: "fenster_heizung/gr_set", m1: patch }).catch(() => {});
+  }
   _gpMatch(item, rooms) {
-    const gm = this._cfg.layout.gmap || {};
+    const gm = this._gpGmap();
     if (gm[item.id] === "-") return null;
     if (gm[item.id]) return rooms.find((r) => r.id === gm[item.id]) || null;
     const n = this._gpNorm(item.n); if (!n) return null;
@@ -7456,7 +7466,7 @@ class FensterHeizungPanel extends HTMLElement {
     const sum = `<div class="gpsum">${outc}<span>${ic("thermo", 14)}Ø innen <b>${tv.length ? num(tv.reduce((a, t) => a + t, 0) / tv.length, 1) + " °C" : "–"}</b></span>
       <span class="${nHeat ? "h" : ""}">${ic("flame", 14)}<b>${nHeat}</b> ${nHeat === 1 ? "heizt" : "heizen"}</span><span class="${nOpen ? "o" : ""}">${ic("windowOpen", 14)}<b>${nOpen}</b> Fenster offen</span>${rooms.some((r) => r.pres) ? `<span>${ic("user", 14)}<b>${nHere}</b> mit jemandem</span>` : ""}
       ${(() => { /* über alle Geschosse; „Kein Raum aus Modul 1“ (gmap „-“) zählt als bewusst leer */
-        const gm = this._cfg.layout.gmap || {}, un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
+        const gm = this._gpGmap(), un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
         const fn = Object.fromEntries(fls.map((f) => [f.id, f.n])), by = {}; un.forEach((i) => { by[i.fl] = (by[i.fl] || 0) + 1; });
         const where = fls.length > 1 ? " · " + fls.filter((f) => by[f.id]).map((f) => `${esc(f.n)} ${by[f.id]}`).join(", ") : "";
         return adm ? `<button class="u" data-act="gpun" title="Nächste freie Fläche zuordnen">${un.length} nicht zugeordnet${where}${ic("chev", 13)}</button>` : `<span class="u">${un.length} nicht zugeordnet${where}</span>`; })()}</div>`;
@@ -7488,7 +7498,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _gpMapModal(m) {
     const P = this._gpPlan(), it = P && P.items.find((i) => i.id === m.k); if (!it) return "";
-    const rooms = this._collect(true), ms = this._msList(), cur = (this._cfg.layout.gmap || {})[it.id] || "";
+    const rooms = this._collect(true), ms = this._msList(), cur = this._gpGmap()[it.id] || "";
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Raum zuordnen</b><span>Grundriss: ${esc(it.n || "ohne Namen")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="mut sm" style="margin:0 0 10px">Welcher Raum aus Modul 1 liegt hier? Danach färbt sich die Fläche nach seiner Temperatur. Auch Messräume lassen sich zuordnen – ein Außen-Messraum wird als Außenfläche gezeichnet (z. B. Terrasse oder Carport).</div>
@@ -7499,14 +7509,14 @@ class FensterHeizungPanel extends HTMLElement {
   _gpAct(a, b) {
     if (a === "gpfl") { this._gpFl = b.dataset.k; this._render(); return true; }
     if (a === "gpun") {   /* nächste nicht zugeordnete Fläche: Geschoss wechseln und „Raum zuordnen“ öffnen */
-      const P = this._gpPlan(), gm = this._cfg.layout.gmap || {}, all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
+      const P = this._gpPlan(), gm = this._gpGmap(), all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
       const un = ((P && P.items) || []).filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)).sort((x, y) => (x.fl === this._gpFl ? -1 : 0) - (y.fl === this._gpFl ? -1 : 0) || fo.indexOf(x.fl) - fo.indexOf(y.fl));
       if (!un.length) return true;
       this._gpFl = un[0].fl; this._render(); this._modal = { type: "gpmap", k: un[0].id }; this._renderModal(); return true;
     }
     if (a === "gpmap") { this._modal = { type: "gpmap", k: b.dataset.k }; this._renderModal(); return true; }
-    if (a === "gpset") { const g = { ...(this._cfg.layout.gmap || {}) }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
-      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._cfg.layout.gmap = g; this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
+    if (a === "gpset") { const g = { ...this._gpGmap() }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
+      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._gpGmapSet(g); this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
     if (a === "gpedit") { this._grEdit("fh"); return true; }   /* Modul 0 Build 3: Baukasten in Modul 0, danach zurück in die Wärmekarte */
     return false;
   }
@@ -19941,7 +19951,7 @@ class FensterHeizungPanel extends HTMLElement {
     const flBox = `<div class="sffld"><label>Name der Etage</label><div class="sfbtn"><input class="osel" data-f="sfxfn" value="${esc(fname.n)}" maxlength="16">${P.floors.length > 1 ? `<button class="btn2 sfdel" data-act="sfxfrm" style="flex:none">Etage löschen</button>` : ""}</div></div>`;
     const scW = Math.round(800 / this._sfScale()), scaleBox = `<div class="sffld"><label>Maßstab: Wie breit ist der Plan in Wirklichkeit?</label><div class="gschips">${[10, 15, 20, 30].map((w) => `<button class="gsch ${scW === w ? "sel" : ""}" data-act="sfxpscale" data-k="${w}" aria-pressed="${scW === w}">${w} m</button>`).join("")}</div><div class="mut sm">Damit stimmen die Reichweiten der Melder und die Länge des Fluchtwegs.</div>${(() => { const m = ed.meas; if (m) return `<div class="grpsec" style="margin-top:8px"><b>Maßstab am Bild setzen</b>${m.p.length < 2 ? `<div class="mut sm" style="margin:6px 0">Tippe ${m.p.length ? "den zweiten" : "den ersten"} Punkt einer Strecke, deren Länge du kennst (zum Beispiel eine Wand).</div>` : `<div class="vrow" style="margin:6px 0"><span>Echte Länge</span><input class="grkq" data-f="sfxmlen" type="number" inputmode="decimal" min="0.1" step="0.05" placeholder="in m" style="width:90px"></div><div class="sfbtn"><button class="btn2 pri" data-act="sfxmok">Übernehmen</button><button class="btn2" data-act="sfxmre">Neu messen</button></div>`}<div class="sfbtn" style="margin-top:6px"><button class="btn2" data-act="sfxmno">Abbrechen</button></div></div>`; return P.bg[fl] ? `<div class="sfbtn" style="margin-top:8px"><button class="btn2" data-act="sfxmeas">${ic("ruler", 15)} Maßstab am Bild setzen</button></div>` : ""; })()}</div>`;
     const ioBox = `<div class="sffld"><label>Plan sichern oder einlesen</label><div class="sfbtn"><button class="btn2" data-act="sfxpexp">${ic("download", 15)} Plan sichern</button><label class="btn2 sffile">${ic("upload", 15)} Plan einlesen<input type="file" accept="application/json,.json" data-f="sfxpimp" hidden></label></div></div>`;
-    if (ed.host === "gr" && this._grEditView) return this._grEditView(T, { PP, prop, flBox: flBox + (this._grFloorKBox ? this._grFloorKBox() : "") + (this._grNbBox ? this._grNbBox() : ""), scaleBox, bgBox, ioBox, free });   /* Modul 0 Build 6: neuer Baukasten */
+    if (ed.host === "gr" && this._grEditView) return this._grEditView(T, { PP, prop, flBox: flBox + (this._grFloorKBox ? this._grFloorKBox() : "") + (this._grNbBox ? this._grNbBox() : "") + (this._grLnBox ? this._grLnBox() : ""), scaleBox, bgBox, ioBox, free });   /* Modul 0 Build 6: neuer Baukasten */
     const tb = `<div class="sftb2"><button class="btn2" data-act="sfxundo" ${(ed.hist || []).length ? "" : "disabled"}>↶ Rückgängig</button><button class="btn2" data-act="sfxredo" ${(ed.fut || []).length ? "" : "disabled"}>↷ Wiederholen</button><button class="btn2${ed.mm ? " pri" : ""}" data-act="sfxmm" aria-pressed="${!!ed.mm}">Mehrfach</button></div>`;
     return `<div class="enc"><div class="enco"><div class="card sfc"><h2>${ic("home", 18)}Grundriss bearbeiten<span class="sfhr">${this._sfFloorBar(true)}</span></h2>${tb}
       <div class="sfpl edit"><svg class="sfpe" viewBox="0 0 800 480" role="img" aria-label="Grundriss bearbeiten">${this._sfPlanInner(fl, true)}</svg></div>
@@ -20151,6 +20161,7 @@ class FensterHeizungPanel extends HTMLElement {
       const svg = e.target.closest && e.target.closest("svg.sfpe"), ed = this._sfEd; if (!svg || !ed) return;
       e.preventDefault(); if (ed.cal) { const q = pt(e, svg); ed.cal.p = ed.cal.p.length >= 2 ? [] : ed.cal.p; ed.cal.p.push([Math.round(q[0]), Math.round(q[1])]); paint(); if (ed.cal.p.length === 2) { this._modal = { type: "grxcal" }; this._renderModal(); } else this._toast("Jetzt auf das Ende der Strecke tippen"); return; }
       const [x, y] = pt(e, svg), P = ed.plan, fl = this._sfFl(), h = e.target.closest("[data-h]"), el = e.target.closest("[data-id]"), uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool = ed.tool;
+      if (ed.ln && this._grLnTap && !h) { const [lx, ly] = pt(e, svg); e.preventDefault(); if (this._grLnTap(lx, ly)) return; }   /* Leitungsplan: Punkte antippen */
       if (ed.meas && ed.meas.p.length < 2 && !h) { ed.meas.p.push([Math.round(x), Math.round(y)]); e.preventDefault(); this._render(); return; }   /* D8: Maßstab am Hintergrundbild messen */
       this._sfDrag = null; this._sfSnap();
       if (h && ed.sel) { let hk = h.dataset.h; const rm = P.items.find((i) => i.id === ed.sel); if (rm && rm.t === "r" && rm.pts && /^a\d+$/.test(hk)) { const k0 = Number(hk.slice(1)), A = rm.pts[k0], B = rm.pts[(k0 + 1) % rm.pts.length]; if (rm.pts.length < 16) { rm.pts.splice(k0 + 1, 0, [Math.round((A[0] + B[0]) / 20) * 10, Math.round((A[1] + B[1]) / 20) * 10]); hk = "v" + (k0 + 1); } } if (/^v\d+$/.test(hk)) ed.vsel = Number(hk.slice(1)); this._sfDrag = { k: hk, id: ed.sel }; }
@@ -20159,6 +20170,8 @@ class FensterHeizungPanel extends HTMLElement {
       else if (tool === "r" || tool === "s" || tool === "w") {
         const it = tool === "w" ? { id: uid(), fl, t: "w", x: g(x), y: g(y), x2: g(x), y2: g(y), r: 0, n: "", e: "" } : { id: uid(), fl, t: tool, x: g(x), y: g(y), w: 0, h: 0, r: 0, n: "", e: "" };
         P.items.push(it); ed.sel = it.id; this._sfDrag = { k: "new", id: it.id, sx: g(x), sy: g(y) }; paint();
+      } else if (tool === "o" && this._grPak && this._grPakPlace && this._grPakPlace(P, fl, x, y)) {
+        this._grPak = ""; ed.sel = ""; ed.tool = "select"; this._toast("Paket gesetzt"); this._render();
       } else {
         const it = { id: uid(), fl, t: tool.startsWith("m:") ? "m" : tool.startsWith("g:") ? "g" : tool === "dg" ? "d" : tool, x: g10(x), y: g10(y), r: 0, n: tool === "x" ? "Text" : "", e: "" }; if (tool === "dg") it.dg = 1;
         if (it.t === "g") { it.gk = tool === "g:entf" ? "entf" : "heizer"; const fr = this._grDevFree ? this._grDevFree(P).find((q) => q.gk === it.gk) : null; if (fr) it.e = fr.e; }
@@ -21305,6 +21318,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._hass || S.busy || (!force && S.d && age < 60000) || (!force && S.err && age < 10000)) return;
     S.busy = true;
     this._hass.callWS({ type: "fenster_heizung/gr_get" }).then((r) => { S.d = r || null; S.err = false; })
+      .then(() => { const g0 = (this._cfg && this._cfg.layout && this._cfg.layout.gmap) || {}; if (S.d && !(S.d.meta && S.d.meta.gmap) && Object.keys(g0).length && this._admin && this._admin() && !this._grGmapBusy) { this._grGmapBusy = true; return this._hass.callWS({ type: "fenster_heizung/gr_set", gmap_merge: g0 }).then((r2) => { if (r2) S.d = r2; }).catch(() => {}).finally(() => { this._grGmapBusy = false; }); } })   /* v0.18: einmalige Umzugs-Kopie der Zuordnung gmap nach Modul 0 */
       .catch(() => { S.err = true; })
       .finally(() => { S.busy = false; S.ts = Date.now(); if (this._grPend) { const q = this._grPend; this._grPend = null; if (S.d) { this._grEdit(q[0], q[1]); return; } this._toast("Der Grundriss ist gerade nicht erreichbar – bitte gleich nochmal versuchen"); } const a = this._mdActive && this._mdActive(); if (a === "gr" || a === "li" || (a === "fh" && this._view && this._view() === "plan")) this._render(); });
   }
@@ -21340,7 +21354,7 @@ class FensterHeizungPanel extends HTMLElement {
     return s + `<rect x="0" y="${H0 + H}" width="248" height="14" fill="#06101a" opacity=".55"/></svg>`;
   }
   _grBigOn() { if (this._grBig == null) { try { this._grBig = localStorage.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
-  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false }); }
+  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false, wl: false, ln: false, sch: false, gd: false }); }
   _grPage() {
     const tv = !!this._grTv;   /* Tablet-Modus: nur Anzeige, ohne Kopf, Reiter, Bearbeiten und Antippen */
     const S = this._grS0(), P = this._grPlan(), adm = this._admin() && !tv, sfOn = this._mdList().some((m) => m.id === "sf");
@@ -21500,7 +21514,7 @@ class FensterHeizungPanel extends HTMLElement {
     const c = (t) => it.filter((i) => i.t === t).length, nFl = this._grFloors(P).length, bgN = Object.values(P.bg || {}).filter(Boolean).length;
     const T = sf ? this._grT() : { l: [] }, pm = new Set(it.filter((i) => i.t === "m" && i.e).map((i) => i.e)), mFree = (T.l || []).filter((d) => !pm.has(d.id)).length;
     const lamps = li && this._liLamps ? this._liLamps() : [], lFree = lamps.filter((x) => !x.pe && !x.grp).length;
-    const gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
+    const gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
     const btn = (act, txt, k, t, pri) => adm ? `<button class="btn2${pri ? " pri" : ""}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}${t ? ` data-t="${esc(t)}"` : ""}>${txt}</button>` : "";
     const vis = (k, on, dis) => `<button class="btn2" data-act="grxly" data-k="${k}" ${dis ? "disabled" : ""} aria-pressed="${on}">${on ? "Im Plan sichtbar" : "Im Plan ausgeblendet"}</button>`;
     const card = (o) => `<div class="card${o.off ? " off" : ""}"><div class="hd"><i style="background:${o.c}22;color:${o.c}">${ic(o.i, 18)}</i><div><b>${o.n}</b><small>${o.s}</small></div></div><div class="nums">${o.nums.map((x) => `<span class="${x[1] ? "w" : ""}">${x[0]}</span>`).join("")}</div><div class="mut sm">${o.d}</div><div class="ft">${o.ft}</div></div>`;
@@ -21598,7 +21612,7 @@ class FensterHeizungPanel extends HTMLElement {
   _grRoomsView(P) {
     const adm = this._admin(), fls = this._grFloors(P), fo = fls.map((f) => f.id), fn = Object.fromEntries(fls.map((f) => [f.id, f.n]));
     const rs = (P.items || []).filter((i) => i.t === "r").sort((x, y) => fo.indexOf(y.fl) - fo.indexOf(x.fl) || String(x.n || "").localeCompare(String(y.n || ""), "de"));
-    const all = this._gpAll ? this._gpAll() : [], gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, R = this._grRooms(), st = this._hass.states;
+    const all = this._gpAll ? this._gpAll() : [], gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), R = this._grRooms(), st = this._hass.states;
     const inR = (r, i) => (this._sfInRoom ? this._sfInRoom(r, i.x, i.y) : i.x > r.x && i.x < r.x + r.w && i.y > r.y && i.y < r.y + r.h);
     const lampsByArea = {}; if (this._liOn && this._liOn()) Object.keys(st).filter((e) => e.startsWith("light.") && !Array.isArray((st[e].attributes || {}).entity_id)).forEach((e) => { const a = this._grEntArea(e); if (a) lampsByArea[a] = (lampsByArea[a] || 0) + 1; });
     let withA = 0, withF = 0;
@@ -22295,7 +22309,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${this._grCheck ? (() => { const C = this._grCheck(P); return this._grLookNew && this._grLookNew() ? `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check: ${C.n ? `${C.n} Hinweise` : "alles in Ordnung"}"><i class="grlamp ${C.n ? (C.n > 2 ? "r" : "a") : "g"}"></i> Plan-Check${C.n ? ` · ${C.n}` : ""}</button>` : `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check">${ic(C.n ? "alert" : "check", 14)} Prüfen${C.n ? ` (${C.n})` : ""}</button>`; })() : ""}${this._grGridCm ? `<button class="grb" data-act="grxgrid" title="Raster beim Ziehen – tippen wechselt">▦ ${this._grGridCm()} cm</button>` : ""}
       <span class="grfill"></span>${ed.from && ed.from !== "gr" ? `<button class="grb" data-act="sfxcancel">← ${esc(this._grModName(ed.from))}</button>` : `<button class="grb" data-act="sfxcancel">Abbrechen</button>`}<button class="grb pri" data-act="sfxsave">${ic("check", 15)} Speichern</button></div>`;
     const hS = tl === "h" && this._grTechCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grTechCat(this._grHkLast || "steckdose", "grxhkt")}</div>` : "";
-    const oS = tl === "o" && this._grMobCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grMobCat(this._grOkLast || "tisch", "grxokt", (ed.plan.floors.find((f) => f.id === fl) || {}).ga ? true : null)}</div>` : "";
+    const oS = tl === "o" && this._grMobCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grMobCat(this._grOkLast || "tisch", "grxokt", (ed.plan.floors.find((f) => f.id === fl) || {}).ga ? true : null)}</div>${this._grPakBox ? this._grPakBox() : ""}` : "";
     const props = `<div class="grprops">${mk}${gS}${hS}${oS}<div class="grpsec">${X.prop}</div>${this._grFloorBox ? this._grFloorBox() : ""}${this._grHeightBox ? this._grHeightBox() : ""}<details class="grpsec"${this._grEdFl ? " open" : ""}><summary data-act="grxedfl">Etage &amp; Plan</summary>${X.flBox}${this._grB10Box ? this._grB10Box() : ""}${this._grKAutoBox ? this._grKAutoBox() : ""}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${X.bgBox}${X.ioBox}</details></div>`;
     const NEO = this._grLookNew && this._grLookNew();
     if (NEO && this._grPaged && this._grPaged()) {   /* Tablet/Desktop quer: Reiter statt langer Spalte – kein Scrollen nötig */
@@ -23130,12 +23144,13 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       ["tischtennis", "Tischtennisplatte", "spiel", 274, 152, "tt"], ["hollywood", "Hollywoodschaukel", "spiel", 200, 120, "seat"], ["hundehuette", "Hundehütte", "spiel", 80, 100, "box"], ["fussballtor", "Fußballtor", "spiel", 300, 10, "box"],
       ["wallbox", "Wallbox", "bauten", 30, 15, "box"], ["waermepumpe", "Wärmepumpe außen", "bauten", 120, 60, "fan"], ["briefkasten", "Briefkasten", "bauten", 30, 20, "box"], ["kellerabgang", "Kellerabgang", "bauten", 120, 200, "stairs"],
       ["lichtschacht", "Lichtschacht", "bauten", 100, 60, "grid"], ["terrasse", "Terrasse (Stein)", "bauten", 400, 300, "rug"], ["fahrradgarage", "Fahrradgarage", "bauten", 200, 80, "box"], ["solarthermie", "Solarthermie", "bauten", 200, 100, "grid"],
-      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30]];
-    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"] };
+      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30],
+      ["fz_golf", "VW Golf", "fahrzeuge", 179, 429], ["fz_passat", "VW Passat", "fahrzeuge", 183, 489], ["fz_id4", "VW ID.4", "fahrzeuge", 185, 458], ["fz_t6", "VW Transporter", "fahrzeuge", 196, 505], ["fz_tesla3", "Tesla Model 3", "fahrzeuge", 185, 469], ["fz_tesla_y", "Tesla Model Y", "fahrzeuge", 192, 475], ["fz_bmw3", "BMW 3er", "fahrzeuge", 183, 471], ["fz_c", "Mercedes C-Klasse", "fahrzeuge", 182, 475], ["fz_a4", "Audi A4", "fahrzeuge", 184, 476], ["fz_octavia", "Škoda Octavia", "fahrzeuge", 183, 469], ["fz_focus", "Ford Focus", "fahrzeuge", 183, 438], ["fz_corsa", "Opel Corsa", "fahrzeuge", 177, 406], ["fz_zoe", "Renault Zoe", "fahrzeuge", 173, 409], ["fz_500", "Fiat 500", "fahrzeuge", 163, 357]];
+    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"], fahrzeuge: ["Fahrzeuge (Max)", "#60a5fa"] };
     const D = { pool: ["sensor:temperature"], pv: ["sensor:power", "sensor:energy"], zisterne: ["sensor"], muell: ["sensor", "calendar"], garage: ["cover"], tor: ["cover"], maehroboter: ["lawn_mower", "vacuum"], auto: ["sensor:battery", "device_tracker"], waschmaschine: ["sensor:power", "switch", "sensor"], kuehlschrank: ["sensor:temperature"],
       bewaesserung: ["valve", "switch"], wasserhahn: ["valve", "switch"], gartenlampe: ["light", "switch"], whirlpool: ["sensor:temperature", "climate", "water_heater"], sauna: ["sensor:temperature", "climate"], regentonne: ["sensor"], teich: ["sensor:temperature"], gewaechshaus: ["sensor:temperature", "sensor:humidity"], spuelmaschine: ["sensor:power", "switch"], trockner: ["sensor:power", "switch"], herd: ["switch", "sensor:power"], gefrierschrank: ["sensor:temperature"], waermepumpe: ["sensor:power", "climate", "switch"], wallbox: ["sensor:power", "switch"], tischrund: [], kellerabgang: ["cover"], solarthermie: ["sensor:temperature"], hundehuette: [] };
-    this._grOUT = new Set(["garten", "spiel", "bauten"]);
-    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], sh: x[5] || "", d: D[x[0]] || [] }])) };
+    this._grOUT = new Set(["garten", "spiel", "bauten", "fahrzeuge"]);
+    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], sh: x[5] || "", d: D[x[0]] || (x[2] === "fahrzeuge" ? ["sensor:battery", "device_tracker"] : []) }])) };
     return this._grMKc;
   }
   _grMk(i) { const K = this._grMK(); return K.by[i.ok] || K.by.tisch; }
@@ -23148,7 +23163,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const C = (xx, yy, r, f, c, sw, da) => `<circle cx="${xx}" cy="${yy}" r="${r}" fill="${f || F}" stroke="${c || S}" stroke-width="${sw || 1.3}"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
     const G1 = "#3f7d4e", G2 = "#5fae6c", m = Math.min(w, h);
     let s = "";
-    switch (k.k) {
+    switch (k.g === "fahrzeuge" ? "auto" : k.k) {
       case "bett": case "bett1": { const n = k.k === "bett" ? 2 : 1, pw = (w - 8 - (n - 1) * 4) / n; s = R(x, y, w, h, 3) + Array.from({ length: n }, (_, j) => R(x + 4 + j * (pw + 4), y + 4, pw, h * 0.16, 3)) + L(`M${x} ${y + h * 0.3}H${x + w}`) + L(`M${x + 6} ${y + h * 0.36}l${w * 0.25} ${h * 0.08}`, null, 0.8); break; }
       case "sofa": case "sessel": s = R(x, y, w, h, 5) + R(x, y, w, h * 0.28, 4) + R(x, y, w * 0.12, h, 4) + R(x + w * 0.88, y, w * 0.12, h, 4) + (k.k === "sofa" ? L(`M${cx} ${y + h * 0.28}V${y + h}`, null, 0.8) : ""); break;
       case "tisch": { const n = Math.max(1, Math.floor(w / 55)), cw = Math.min(16, w / n - 6); s = Array.from({ length: n }, (_, j) => { const xx = x + (w / n) * (j + 0.5) - cw / 2; return R(xx, y - 12, cw, 10, 3) + R(xx, y + h + 2, cw, 10, 3); }).join("") + R(x, y, w, h, 3); break; }
@@ -23231,7 +23246,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       const dom = String(i.e || "").split(".")[0], gc = S2.al ? "#ef4444" : ["climate", "water_heater"].includes(dom) ? "#fb923c" : ["valve", "moisture"].includes(dom) ? "#38bdf8" : "#fbbf24";
       glow = `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="${Math.min(12, m / 3)}" fill="${gc}" fill-opacity=".1" stroke="${gc}" stroke-opacity=".55" stroke-width="2.5" pointer-events="none"/><rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="${Math.min(16, m / 2.5)}" fill="none" stroke="${gc}" stroke-opacity=".2" stroke-width="3" pointer-events="none"/>`;
     }
-    return `<g><title>${esc(k.n)}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${glow}${s}</g>${chip}</g>`;
+    return `<g><title>${esc(k.n)}${i.mt && this._grMats ? ` (${this._grMats()[i.mt - 1]})` : ""}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${glow}${s}${this._grMatSvg ? this._grMatSvg(i.mt, x, y, w, h) : ""}</g>${chip}</g>`;
   }
   /* Möbel und Außen-Gegenstände einer Etage. which = "aussen" (unter den Räumen) oder "innen" (über den Böden) */
   _grMobLayer(P, fl, T, o, which, st) {
@@ -23318,7 +23333,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return this._wzSel(cand, sel.e || "", "grxpk", `data-k="${esc(sel.t)}"`, "– nicht verbunden –", hint || null);
   }
   /* ---- Baukasten: Möbel/Außen */
-  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => onlyOut == null || this._grOUT.has(g) === onlyOut).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
+  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grMax && this._grMax())) && (onlyOut == null || this._grOUT.has(g) === onlyOut)).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
   _grMobProps(sel) {
     const k = this._grMk(sel), sc = this._sfScale(), st = this._hass.states, cm = (px) => Math.round((px / sc) * 100);
     const want = k.d, match = (e) => want.some((w) => { const [dm, dc] = w.split(":"); return e.startsWith(dm + ".") && (!dc || ((st[e].attributes || {}).device_class === dc)); }), cand = want.length ? Object.keys(st).filter(match) : [];
@@ -23513,7 +23528,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _grRecAdd(id) { if (!id) return; this._grKatSv("fh_gr_rec", [id, ...this._grKatLs("fh_gr_rec").filter((x) => x !== id)].slice(0, 8)); }
   _grMobCat(cur, act, onlyOut) {
     const K = this._grMK(), rec = this._grKatLs("fh_gr_rec"), fav = this._grKatLs("fh_gr_fav"), ct = this._grCT || "";
-    const gs = Object.entries(K.G).filter(([g]) => onlyOut == null || this._grOUT.has(g) === onlyOut), okG = new Set(gs.map(([g]) => g));
+    const gs = Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grMax && this._grMax())) && (onlyOut == null || this._grOUT.has(g) === onlyOut)), okG = new Set(gs.map(([g]) => g));
     const pool = K.L.filter((x) => okG.has(x[2]));
     let list = pool; if (ct === "rec") list = rec.map((id) => pool.find((x) => x[0] === id)).filter(Boolean); else if (ct === "fav") list = pool.filter((x) => fav.includes(x[0])); else if (ct) list = pool.filter((x) => x[2] === ct);
     const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
@@ -23584,6 +23599,10 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "grxzr") { const Z = this._grZrSt(); Z.day = Math.max(0, Math.min(30, Z.day + (v === "d+1" ? 1 : -1))); Z.i = null; this._render(); return true; }
     if (a === "grxnb") { this._grNbAdd(v); return true; }
     if (a === "grxfind") { this._grFindGo(v); return true; }
+    if (a === "grxmt") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.mt = Number(v); else delete cur.mt; this._render(); } return true; }
+    if (a === "grxpak") { this._grPak = this._grPak === v ? "" : v; this._render(); return true; }
+    if (a.startsWith("grxln") && this._grLnAct) return this._grLnAct(a, v);
+    if (a === "grxgd") return this._grGdAct(v);
     if (a === "grxfc") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.fc = Number(v); else delete cur.fc; this._render(); } return true; }
     if (a === "grxorots") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); cur.r = Number(v) % 360; this._render(); } return true; }
     const ed = this._sfEd; if (!ed || (a !== "grxmir" && a !== "grxal")) return false;
@@ -23656,6 +23675,20 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* Farbe je Gegenstand (Füllung, Linie) nach Art – Möbel haben Holz, Stoff und Porzellan, Außen-Teile Grün und Wasser. null = bisherige Darstellung */
   /* Eigene Farbe je Gegenstand (Feld fc 1–8): [Füllung, Linie] */
   _grFc() { return [["#3d5f91", "#a9c3ec"], ["#2f6b41", "#8ed09f"], ["#8a3b3b", "#e6a3a3"], ["#b7791f", "#f3d08a"], ["#6e5538", "#c19a66"], ["#5d4a72", "#b39ad0"], ["#c6cfdb", "#6b7a90"], ["#2b3445", "#9aa7bb"]]; }
+  /* Material je Gegenstand (Feld mt 1–6): Namen und dezente Oberfläche über der Zeichnung */
+  _grMats() { return ["Holz", "Stoff", "Metall", "Glas", "Stein/Fliese", "Leder"]; }
+  _grMatSvg(mt, x, y, w, h) {
+    if (!(mt >= 1 && mt <= 6) || w < 8 || h < 8) return "";
+    const ln = (d, c, sw, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-opacity="${o}" stroke-linecap="round"/>`, n = (a, b) => Math.max(a, Math.min(b, Math.floor(Math.max(w, h) / 12)));
+    let d = "";
+    if (mt === 1) { for (let j = 1; j < Math.min(7, Math.floor(h / 8) + 1); j++) d += `M${x + 3} ${y + (h * j) / 7}q${w / 4} -2 ${w / 2} 0t${w / 2 - 6} 0`; return ln(d, "#d2a56b", 0.8, 0.55); }
+    if (mt === 2) { for (let j = 1; j < n(2, 9); j++) d += `M${x + (w * j) / n(2, 9)} ${y + 2}l-4 ${h - 4}`; return ln(d, "#b39ad0", 0.8, 0.5); }
+    if (mt === 3) { return ln(`M${x + 3} ${y + h - 3}L${x + w - 3} ${y + 3}M${x + 3 + w * 0.25} ${y + h - 3}L${x + w - 3} ${y + 3 + h * 0.25}`, "#e2e8f0", 1.4, 0.55); }
+    if (mt === 4) { return `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="#8cc6ec" fill-opacity=".18" stroke="none"/>` + ln(`M${x + w * 0.2} ${y + h - 3}L${x + w * 0.5} ${y + 3}M${x + w * 0.32} ${y + h - 3}L${x + w * 0.62} ${y + 3}`, "#e2f2fc", 1.6, 0.7); }
+    if (mt === 5) { const c = Math.max(2, Math.min(8, Math.floor(w / 18))), r = Math.max(2, Math.min(8, Math.floor(h / 18))); for (let j = 1; j < c; j++) d += `M${x + (w * j) / c} ${y}V${y + h}`; for (let j = 1; j < r; j++) d += `M${x} ${y + (h * j) / r}H${x + w}`; return ln(d, "#c9c1ae", 0.7, 0.55); }
+    for (let a = 1; a < Math.min(6, Math.floor(w / 14) + 1); a++) for (let b = 1; b < Math.min(5, Math.floor(h / 14) + 1); b++) d += `M${x + (w * a) / 6} ${y + (h * b) / 5}h.1`;
+    return ln(d, "#c19a66", 2.2, 0.6);
+  }
   _grTint(id, hell, fc) {
     if (fc >= 1 && fc <= 8) return this._grFc()[fc - 1];
     const k = String(id || ""); if (!k || hell || (this._grLookNew && !this._grLookNew())) return null;
@@ -23671,7 +23704,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _grNeoRot(sel) {
     if (!this._grLookNew || !this._grLookNew() || !sel) return "";
     const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
-    return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div>` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
+    return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
   }
   /* kürzester Abstand (cm) vom Rahmen eines Gegenstands zu einer Wand derselben Etage; null ohne Wände */
   _grWallGap(sel) {
@@ -23902,7 +23935,10 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   /* D7 Ebene „Belegung“ (v0.18): jeder Raum bekommt eine Farbe nach Nutzungsanteil, dazu Stunden pro Tag und ein 24-Stunden-Profil.
      Daten: Websocket fenster_heizung/gr_belegung (Verlauf der Bewegungs-/Präsenzmelder je Raum, 7 Tage), 10 Minuten zwischengespeichert. */
+  /* Addons von Modul 0 gehören zu Sponsor Max */
+  _grMax() { return !!(this._lgMax && this._lgMax()); }
   _grBelBtn(html) {
+    if (!this._grMax()) return String(html);
     const on = !!this._grLy().bel;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="bel" aria-pressed="${on}"><i style="background:#f97316"></i>Belegung</button>`);
   }
@@ -23930,6 +23966,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* D2 Zeitreise (v0.18): Regler unter dem Plan, der den Tag rückwärts zeigt – Temperatur, offene Fenster und Bewegung je Raum aus dem Verlauf.
      Daten: Websocket fenster_heizung/gr_zeitreise (ein Tag in 15-Minuten-Schritten je Raum), 5 Minuten zwischengespeichert. */
   _grZrBtn(html) {
+    if (this._grWlBtn) html = this._grWlBtn(html);
+    if (!this._grMax()) return String(html);
     const on = !!this._grLy().zr;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="zr" aria-pressed="${on}"><i style="background:#a78bfa"></i>Zeitreise</button>`);
   }
@@ -23965,6 +24003,234 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         if (o) g += `<circle cx="${tx + 6}" cy="${y0 + 14 + fs * 2 + (w ? 12 : -2)}" r="5" fill="#34d399" stroke="#0b1220" stroke-width="1.5"/><text x="${tx + 16}" y="${y0 + 18 + fs * 2 + (w ? 12 : -2)}" font-size="10.5" fill="#d1fae5" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">Bewegung</text>`;
       });
       svg.insertAdjacentHTML("beforeend", `<g class="grzo" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Gegenstands-Pakete (Addon, nur Sponsor Max): mehrere zusammengehörige Möbel mit einem Tipp setzen.
+     Ablauf: Paket wählen, dann in den Plan tippen – die Gegenstände werden um die Tippstelle herum angeordnet. [Art, Mitte x cm, Mitte y cm] */
+  _grPakL() {
+    return [
+      ["wohn", "Wohnzimmer", [["tvboard", 0, -170], ["couchtisch", 0, -60], ["sofa", 0, 50], ["sessel", -170, -60]]],
+      ["schlaf", "Schlafzimmer", [["bett", 0, 0], ["nachttisch", -125, -80], ["nachttisch", 125, -80], ["schrank", 0, -170]]],
+      ["kueche", "Küche", [["kueche", 0, 0], ["insel", 0, 140], ["kuehlschrank", -185, 0]]],
+      ["bad", "Bad", [["badewanne", 0, -50], ["waschbecken", -60, 40], ["wc", 0, 45], ["dusche", 110, 40]]],
+      ["buero", "Arbeitszimmer", [["schreibtisch", 0, 0], ["stuhl", 0, 70], ["regal", 0, -70], ["kommode", 140, -50]]],
+      ["essen", "Essplatz", [["tisch", 0, 0], ["stuhl", -50, -80], ["stuhl", 50, -80], ["stuhl", -50, 80], ["stuhl", 50, 80]]],
+    ];
+  }
+  _grPakBox() {
+    if (!this._grMax || !this._grMax()) return "";
+    const on = this._grPak || "";
+    return `<div class="grpsec"><b>Pakete <i class="spntier">Max</i></b><div class="grseg">${this._grPakL().map((p) => `<button class="${on === p[0] ? "on" : ""}" data-act="grxpak" data-v="${p[0]}" aria-pressed="${on === p[0]}">${esc(p[1])}</button>`).join("")}</div>${on ? `<div class="mut sm" style="margin-top:4px">Jetzt in den Plan tippen, dort entsteht das Paket.</div>` : ""}</div>`;
+  }
+  /* Setzt das gewählte Paket um (x, y) in Pixeln; false, wenn nichts zu setzen ist */
+  _grPakPlace(P, fl, x, y) {
+    const pk = this._grPakL().find((p) => p[0] === this._grPak), K = this._grMK(); if (!pk || !this._grMax()) return false;
+    const sc = this._sfScale(); let n = 0;
+    pk[2].forEach(([ok, dx, dy]) => {
+      const kk = K.by[ok]; if (!kk) return;
+      const w = Math.max(4, Math.round((kk.w / 100) * sc)), h = Math.max(4, Math.round((kk.h / 100) * sc));
+      P.items.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), fl, t: "o", ok: kk.k, x: Math.round(x + (dx / 100) * sc - w / 2), y: Math.round(y + (dy / 100) * sc - h / 2), w, h, r: 0, n: "", e: "" }); n++;
+    });
+    return n > 0;
+  }
+  /* WLAN-Abdeckung (Addon, nur Sponsor Max): jeder Raum bekommt eine Farbe nach der geschätzten Funkstärke des besten WLAN-Zugangspunkts auf der Etage.
+     Schätzung ohne Messung: Abstand im Verhältnis zur Reichweite des Zugangspunkts, dazu je durchquerter Wand ein Zuschlag. */
+  _grWlBtn(html) {
+    if (this._grGdBtn) html = this._grGdBtn(html);
+    if (this._grSchBtn) html = this._grSchBtn(html);
+    if (this._grLnBtn) html = this._grLnBtn(html);
+    if (!this._grMax || !this._grMax()) return String(html);
+    const on = !!this._grLy().wl;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="wl" aria-pressed="${on}"><i style="background:#22c55e"></i>WLAN</button>`);
+  }
+  _grWlRoomPts(r) { return Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]]; }
+  _grWlCross(a, b, c, d) {   /* schneiden sich die Strecken a–b und c–d? */
+    const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  }
+  /* Stufe je Raum: [Anteil, Wände, Name der Stufe 0–3, Abstand in m] oder null ohne Zugangspunkt */
+  _grWlRate(P, fl, r) {
+    const sc = this._sfScale() || 100, aps = (P.items || []).filter((i) => i.t === "h" && i.fl === fl && i.hk === "wlan");
+    if (!aps.length) return null;
+    const pts = this._grWlRoomPts(r), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const walls = (P.items || []).filter((i) => i.t === "w" && i.fl === fl), rooms = (P.items || []).filter((i) => i.t === "r" && i.fl === fl && !i.ds);
+    let best = null;
+    aps.forEach((ap) => {
+      const a = [ap.x, ap.y], b = [cx, cy], dm = Math.hypot(a[0] - b[0], a[1] - b[1]) / sc;
+      let n = walls.filter((w) => this._grWlCross(a, b, [w.x, w.y], [w.x2, w.y2])).length, e = 0;
+      rooms.forEach((q) => { const pp = this._grWlRoomPts(q); pp.forEach((p0, k) => { if (this._grWlCross(a, b, p0, pp[(k + 1) % pp.length])) e++; }); });
+      n = Math.max(n, Math.ceil(e / 2));   /* Wand-Teile liegen meist auf den Raumkanten: nicht doppelt zählen */
+      const f = dm / (ap.rg || 10) + 0.18 * n, lv = f < 0.5 ? 3 : f < 0.85 ? 2 : f < 1.2 ? 1 : 0;
+      if (!best || f < best[0]) best = [f, n, lv, dm];
+    });
+    return best;
+  }
+  _grWlDraw(sr) {
+    if (!sr || !this._grLy().wl || !this._grMax || !this._grMax()) return;
+    const P = this._grPlan(); if (!P || P.error) return;
+    const T = [["kein Empfang", "#ef4444"], ["schwach", "#f59e0b"], ["mittel", "#84cc16"], ["gut", "#22c55e"]];
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grwl")) return; const fl = svg.dataset.fl; let g = "";
+      (P.items || []).filter((r) => r.t === "r" && r.fl === fl && !r.ds).forEach((r) => {
+        const R = this._grWlRate(P, fl, r), pts = this._grWlRoomPts(r), x0 = Math.min(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1]));
+        const d = pts.map((p) => p.join(",")).join(" ");
+        if (!R) { g += `<polygon points="${d}" fill="#64748b" fill-opacity=".25"/><text x="${x0 + 10}" y="${y0 + 20}" font-size="11" font-weight="700" fill="#e2e8f0" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">kein WLAN-Punkt</text>`; return; }
+        const t = T[R[2]];
+        g += `<polygon points="${d}" fill="${t[1]}" fill-opacity=".34"/><text x="${x0 + 10}" y="${y0 + 22}" font-size="14" font-weight="800" fill="#fff" stroke="#0b1220" stroke-width="3" paint-order="stroke">${t[0]}</text><text x="${x0 + 10}" y="${y0 + 38}" font-size="10.5" fill="#e2e8f0" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">${String(R[3].toFixed(1)).replace(".", ",")} m · ${R[1]} Wand${R[1] === 1 ? "" : "e"}</text>`;
+      });
+      svg.insertAdjacentHTML("beforeend", `<g class="grwl" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Leitungsplan (Addon, nur Sponsor Max): Strom-, Wasser-, Abwasser-, Heizungs- und Datenleitungen in der Wand festhalten.
+     Waagerecht: zwei Punkte im Plan antippen, dazu die Höhe über dem Boden (Fußleiste, Steckdosenhöhe, Decke). Senkrecht: ein Punkt, die Leitung läuft von Boden bis Decke.
+     Gespeichert im Plan unter „ln“. Ebene „Leitungen“ zeigt sie im Plan, die Liste im Reiter „Etage & Plan“ hilft beim Nachsehen und Löschen. */
+  _grLnK() { return [["strom", "Strom", "#f59e0b"], ["wasser", "Wasser", "#38bdf8"], ["abwasser", "Abwasser", "#a8a29e"], ["heizung", "Heizung", "#ef4444"], ["daten", "Daten", "#a78bfa"]]; }
+  _grLnBtn(html) {
+    if (!this._grMax || !this._grMax()) return String(html);
+    const on = !!this._grLy().ln;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="ln" aria-pressed="${on}"><i style="background:#f59e0b"></i>Leitungen</button>`);
+  }
+  _grLnSt() { return (this._grLnS = this._grLnS || { k: "strom", v: false, hz: 115 }); }
+  _grLnLen(q) { const sc = this._sfScale() || 40; return Math.hypot(q.x2 - q.x, q.y2 - q.y) / sc; }
+  _grLnBox() {
+    if (!this._grMax || !this._grMax()) return "";
+    const ed = this._sfEd, P = ed && ed.plan; if (!P) return "";
+    const S = this._grLnSt(), K = this._grLnK(), fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), list = (P.ln || []).filter((q) => q.fl === fl), on = !!ed.ln;
+    const kn = (k) => (K.find((x) => x[0] === k) || K[0]);
+    const rows = list.map((q) => `<div class="grlnr"><i style="background:${kn(q.k)[2]}"></i><span>${kn(q.k)[1]}: ${q.v ? "senkrecht, Boden bis Decke" : `waagerecht, ${num(this._grLnLen(q), 1)} m in ${q.hz} cm Höhe`}</span><button data-act="grxlndel" data-v="${esc(q.id)}" aria-label="Leitung löschen">${ic("close", 12)}</button></div>`).join("");
+    return `<div class="sffld grlnb"><label>Leitungen in der Wand <i class="spntier">Max</i></label>
+      <div class="grseg">${K.map((x) => `<button class="${S.k === x[0] ? "on" : ""}" data-act="grxlnk" data-v="${x[0]}" style="box-shadow:inset 0 -3px 0 ${x[2]}">${x[1]}</button>`).join("")}</div>
+      <div class="grseg" style="margin-top:6px"><button class="${!S.v ? "on" : ""}" data-act="grxlnv" data-v="0">waagerecht</button><button class="${S.v ? "on" : ""}" data-act="grxlnv" data-v="1">senkrecht</button></div>
+      ${S.v ? "" : `<div class="grseg" style="margin-top:6px">${[[30, "Fußleiste 30 cm"], [115, "Steckdose 115 cm"], [250, "Decke 250 cm"]].map((h) => `<button class="${S.hz === h[0] ? "on" : ""}" data-act="grxlnh" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>`}
+      <div style="margin-top:8px"><button class="btn2 ${on ? "on" : ""}" data-act="grxlngo">${on ? (ed.ln.p.length ? "Zweiten Punkt antippen …" : S.v ? "Punkt im Plan antippen …" : "Ersten Punkt antippen …") : "Leitung zeichnen"}</button>${on ? ` <button class="btn2" data-act="grxlnno">Abbrechen</button>` : ""}</div>
+      ${rows ? `<div class="grlnl">${rows}</div>` : `<div class="mut sm" style="margin-top:6px">Noch keine Leitung auf dieser Etage.</div>`}
+      <style>.grlnr{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.82rem}.grlnr i{width:10px;height:10px;border-radius:99px;flex:none}.grlnr span{flex:1}.grlnr button{border:0;background:transparent;color:inherit;opacity:.7;min-width:30px;min-height:30px}</style></div>`;
+  }
+  _grLnAct(a, v) {
+    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !(this._grMax && this._grMax())) return false;
+    if (a === "grxlnk") { S.k = v; this._render(); return true; }
+    if (a === "grxlnv") { S.v = v === "1"; if (ed.ln) ed.ln.p = []; this._render(); return true; }
+    if (a === "grxlnh") { S.hz = Number(v) || 115; this._render(); return true; }
+    if (a === "grxlngo") { ed.ln = ed.ln ? null : { p: [] }; ed.meas = null; this._render(); return true; }
+    if (a === "grxlnno") { ed.ln = null; this._render(); return true; }
+    if (a === "grxlndel") { this._sfSnap(); P.ln = (P.ln || []).filter((q) => q.id !== v); this._render(); return true; }
+    return false;
+  }
+  /* Tipp auf den Plan im Zeichenmodus; true, wenn der Tipp verbraucht wurde */
+  _grLnTap(x, y) {
+    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !ed.ln) return false;
+    const fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    if (S.v) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, v: 1, x: Math.round(x), y: Math.round(y), x2: Math.round(x), y2: Math.round(y) }); ed.ln = { p: [] }; this._render(); return true; }
+    ed.ln.p.push([Math.round(x), Math.round(y)]);
+    if (ed.ln.p.length === 2) { const [a, b] = ed.ln.p; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 8) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: S.hz }); } ed.ln = { p: [] }; }
+    this._render(); return true;
+  }
+  _grLnDraw(sr) {
+    if (!sr) return; const ed = this._sfEd, edit = !!(ed && ed.ln), on = !!this._grLy().ln || edit; if (!on || !(this._grMax && this._grMax())) return;
+    const P = (edit ? ed.plan : this._grPlan()); if (!P || P.error) return; const K = this._grLnK(), kn = (k) => (K.find((x) => x[0] === k) || K[0]);
+    sr.querySelectorAll("svg.grzsvg, svg.sfpe").forEach((svg) => {
+      if (svg.querySelector(".grln")) return; const fl = svg.dataset.fl || (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id); let g = "";
+      (P.ln || []).filter((q) => q.fl === fl).forEach((q) => {
+        const c = kn(q.k)[2];
+        g += q.v ? `<circle cx="${q.x}" cy="${q.y}" r="6" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="2.2"/><path d="M${q.x} ${q.y - 3}v6M${q.x - 2} ${q.y - 1}l2 -2l2 2M${q.x - 2} ${q.y + 1}l2 2l2 -2" stroke="${c}" stroke-width="1.2" fill="none"/>`
+          : `<path d="M${q.x} ${q.y}L${q.x2} ${q.y2}" stroke="${c}" stroke-width="3.2" stroke-dasharray="9 5" stroke-linecap="round" stroke-opacity=".9"/><text x="${(q.x + q.x2) / 2}" y="${(q.y + q.y2) / 2 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2.4" paint-order="stroke">${q.hz} cm</text>`;
+      });
+      if (edit && ed.ln.p.length) g += ed.ln.p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>`).join("");
+      svg.insertAdjacentHTML("beforeend", `<g class="grln" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Schnitt-Ansicht (v0.18): das Haus von der Seite – Etagen übereinander (Keller unter dem Boden, Dach oben), Räume mit Name, Fläche und Höhe,
+     Dachschrägen aus „Boden & Höhe“. Ebene „Schnitt“ in der Ebenen-Leiste; das Bild erscheint über dem Plan. Keine Daten außer dem Plan nötig. */
+  _grSchBtn(html) {
+    const on = !!this._grLy().sch;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="sch" aria-pressed="${on}"><i style="background:#94a3b8"></i>Schnitt</button>`);
+  }
+  _grSchSvg(P) {
+    const sc = (P.scale > 0 ? P.scale : 40) / 100, I = P.items || [], RK = { keller: 0, eg: 1, og: 2, dg: 3, dachboden: 4 }, DEF = { keller: 220, eg: 260, og: 250, dg: 250, dachboden: 200 };
+    const fls = (P.floors || []).map((f, n) => ({ f, n })).filter((o) => !o.f.ga && o.f.k !== "garage").sort((a, b) => (RK[a.f.k] ?? 1) - (RK[b.f.k] ?? 1) || a.n - b.n).map((o) => o.f);
+    const rms0 = (fl) => I.filter((r) => r.t === "r" && r.fl === fl.id && !r.ds), yr = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[0, r.y], [0, r.y + (r.h || 0)]]; return [Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[1]))]; };
+    const ay = fls.flatMap((f) => rms0(f)).map(yr), cut = ay.length ? (Math.min(...ay.map((q) => q[0])) + Math.max(...ay.map((q) => q[1]))) / 2 : 0;   /* Schnittlinie durch die Mitte des Hauses */
+    const rms = (fl) => { const a = rms0(fl), c = a.filter((r) => yr(r)[0] <= cut && yr(r)[1] >= cut); return c.length ? c : a; };
+    const bb = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; };
+    const all = fls.flatMap((f) => rms(f)); if (!all.length) return "";
+    const X0 = Math.min(...all.map((r) => bb(r)[0])), X1 = Math.max(...all.map((r) => bb(r)[1])), W = Math.max(1, (X1 - X0) / sc);   /* cm */
+    const SL = 24, rows = fls.map((f) => { const rs = rms(f); const H = Math.max(...rs.map((r) => r.hh || 0), rs.length ? DEF[f.k] || 250 : 0) || DEF[f.k] || 250; return { f, rs, H }; }).filter((o) => o.rs.length);
+    if (!rows.length) return "";
+    const below = rows.filter((o) => o.f.k === "keller"), above = rows.filter((o) => o.f.k !== "keller"), hAbove = above.reduce((t, o) => t + o.H + SL, 0) + 140, hBelow = below.reduce((t, o) => t + o.H + SL, 0) + 40;
+    const S = Math.min(560 / W, 330 / (hAbove + hBelow)), PX = 70, gx = (x) => PX + ((x - X0) / sc) * S, Wp = W * S, g0 = 20 + hAbove * S;   /* g0 = Geländelinie */
+    let s = `<rect x="${PX - 30}" y="${g0}" width="${Wp + 60}" height="${hBelow * S}" fill="#6b4b2e" fill-opacity=".28"/><path d="M${PX - 30} ${g0}H${PX + Wp + 30}" stroke="#a8a29e" stroke-width="2"/>`;
+    let y = g0;
+    below.forEach((o) => { const top = y; y += (o.H + SL) * S; s += this._grSchRow(o, top, S, gx, SL, sc, true); });
+    y = g0; const top0 = g0;
+    above.forEach((o) => { y -= (o.H + SL) * S; s += this._grSchRow(o, y, S, gx, SL, sc, false); });
+    const rf = Math.min(Wp * 0.28, 120); s = `<path d="M${PX - 10} ${y}L${PX + Wp / 2} ${y - rf}L${PX + Wp + 10} ${y}Z" fill="#7f1d1d" fill-opacity=".55" stroke="#fca5a5" stroke-width="1.6"/>` + s;
+    return `<svg viewBox="0 0 ${Math.round(Wp + PX + 40)} ${Math.round(g0 + hBelow * S + 24)}" width="100%" style="max-height:min(52vh,420px)" role="img" aria-label="Schnitt durchs Haus">${s}<text x="${PX + Wp}" y="${Math.round(g0 + hBelow * S + 18)}" text-anchor="end" font-size="10" fill="#94a3b8">Schnitt in der Mitte des Hauses · Breite ${String((W / 100).toFixed(1)).replace(".", ",")} m</text></svg>`;
+  }
+  _grSchRow(o, top, S, gx, SL, sc, keller) {
+    const H = o.H, h = H * S, nm = String(o.f.n || ""); let s = `<rect x="${gx(Math.min(...o.rs.map((r) => this._grSchBb(r)[0]))) - 4}" y="${top + (keller ? 0 : h)}" width="${(Math.max(...o.rs.map((r) => this._grSchBb(r)[1])) - Math.min(...o.rs.map((r) => this._grSchBb(r)[0]))) / sc * S + 8}" height="${SL * S}" fill="#475569" fill-opacity=".9"/>`;
+    const yT = keller ? top + SL * S : top;
+    o.rs.forEach((r) => {
+      const [a, b] = this._grSchBb(r), x = gx(a), w = ((b - a) / sc) * S, hh = (r.hh || H) * S, kn = r.dn && (r.sd === "w" || r.sd === "o") ? (r.kn || 100) * S : 0;
+      let d = `M${x} ${yT + h}V${yT + h - hh}H${x + w}V${yT + h}Z`;
+      if (kn) { const run = Math.min(w, ((r.hh || H) - (r.kn || 100)) / Math.tan(((r.dn || 35) * Math.PI) / 180) * S), top2 = yT + h - hh; d = r.sd === "w" ? `M${x} ${yT + h}V${yT + h - kn}L${x + run} ${top2}H${x + w}V${yT + h}Z` : `M${x} ${yT + h}V${top2}H${x + w - run}L${x + w} ${yT + h - kn}V${yT + h}Z`; }
+      s += `<path d="${d}" fill="${keller ? "#334155" : "#1e293b"}" stroke="#94a3b8" stroke-width="1.4"/>`;
+      const fs = Math.max(8, Math.min(13, w / 7)); s += `<text x="${x + w / 2}" y="${yT + h - hh / 2}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#e2e8f0">${esc(r.n || "")}</text><text x="${x + w / 2}" y="${yT + h - hh / 2 + fs + 2}" text-anchor="middle" font-size="${Math.max(7, fs - 2)}" fill="#94a3b8">${String(((r.hh || H) / 100).toFixed(2)).replace(".", ",")} m</text>`;
+    });
+    return s + `<text x="64" y="${yT + h - h / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" fill="#e2e8f0">${esc(nm)}</text>`;
+  }
+  _grSchBb(r) { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, 0], [r.x + (r.w || 0), 0]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; }
+  _grSchDraw(sr) {
+    if (!sr || !this._grLy().sch) return; const P = this._grPlan(); if (!P || P.error) return;
+    const svg = sr.querySelector("svg.grzsvg"); if (!svg || !svg.parentNode || sr.querySelector(".grsch")) return;
+    const g = this._grSchSvg(P); const html = `<div class="grsch" style="margin:8px 0;padding:10px;border-radius:14px;background:#ffffff0d"><div style="font-weight:700;margin-bottom:6px">Schnitt durchs Haus</div>${g || '<div class="mut sm">Für den Schnitt braucht der Plan mindestens einen Raum.</div>'}</div>`;
+    svg.parentNode.insertAdjacentHTML("beforebegin", html);
+  }
+  /* C4 Gerätestrom im Plan (v0.18): Waschmaschine, Trockner, Spülmaschine … lassen sich mit einem Gerät aus Modul 4 verbinden (Feld gd).
+     Ebene „Geräte“: am Gerät steht „läuft · Watt“ oder „fertig · Uhrzeit“, in der Raumecke der Verbrauch des Tages. */
+  _grGdBtn(html) {
+    const on = !!this._grLy().gd;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="gd" aria-pressed="${on}"><i style="background:#22d3ee"></i>Geräte</button>`);
+  }
+  _grGdDevs() { if (this._gsLoad) this._gsLoad(); const D = this._gsD; return D && Array.isArray(D.devices) ? D.devices : []; }
+  _grGdBox(sel) {
+    if (!sel || sel.t !== "o") return "";
+    const L = this._grGdDevs(); if (!L.length) return "";
+    return `<div class="sffld" style="margin:6px 0"><label>Gerät aus Gerätestrom</label><div class="grseg"><button class="${sel.gd ? "" : "on"}" data-act="grxgd" data-v="">Keins</button>${L.map((d) => `<button class="${sel.gd === d.id ? "on" : ""}" data-act="grxgd" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div></div>`;
+  }
+  _grGdAct(v) { const ed = this._sfEd, cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur) return true; this._sfSnap(); if (v) cur.gd = v; else delete cur.gd; this._render(); return true; }
+  /* C11 Saugroboter: in welchem Raum der Roboter gerade ist – aus einem Attribut (current_room, room …) oder dem Begleit-Sensor „…_current_room“, verglichen mit den Raumnamen im Plan.
+     Rückgabe: [{ room: Raum-Eintrag des Plans, name, state }] für laufende Roboter */
+  _grRobots(P) {
+    const st = (this._hass && this._hass.states) || {}, norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9äöüß]/g, ""), rooms = (P.items || []).filter((r) => r.t === "r" && !r.ds && String(r.n || "").trim()), out = [];
+    Object.keys(st).filter((e) => e.startsWith("vacuum.")).forEach((e) => {
+      const s = st[e], run = ["cleaning", "returning", "paused", "error"].includes(s.state); if (!run) return;
+      const A = s.attributes || {}, base = e.slice(7), cand = [A.current_room, A.room, A.room_name, A.current_segment_name, A.segment_name, (st["sensor." + base + "_current_room"] || {}).state, (st["sensor." + base + "_room"] || {}).state].filter((v) => v && !["unknown", "unavailable", "none"].includes(String(v).toLowerCase()));
+      const hit = cand.map((c) => rooms.find((r) => norm(r.n) === norm(c) || (norm(c).length > 3 && (norm(r.n).includes(norm(c)) || norm(c).includes(norm(r.n)))))).find(Boolean);
+      if (hit) out.push({ room: hit, name: A.friendly_name || base, state: s.state });
+    });
+    return out;
+  }
+  _grGdDraw(sr) {
+    if (!sr || !this._grLy().gd) return; const P = this._grPlan(); if (!P || P.error) return;
+    const D = this._grGdDevs(), by = Object.fromEntries(D.map((d) => [d.id, d])), now = Date.now() / 1000, hm = (t) => new Date(t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const kw = (v) => String(v.toFixed(v < 10 ? 2 : 1)).replace(".", ",");
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grgd")) return; const fl = svg.dataset.fl; let g = ""; const sum = {};
+      (P.items || []).filter((i) => i.t === "o" && i.fl === fl && i.gd && by[i.gd]).forEach((i) => {
+        const d = by[i.gd], cx = i.x + (i.w || 0) / 2, cy = i.y + (i.h || 0) / 2, w = (d.w || []).reduce((t, q) => t + q, 0), ts = d.last && d.last.ts;
+        const txt = d.running ? `läuft · ${Math.round(w)} W` : ts && now - ts < 10800 ? `fertig · ${hm(ts)}` : "";
+        if (txt) { const c = d.running ? "#22c55e" : "#f59e0b", wd = txt.length * 6.4 + 14; g += `<rect x="${cx - wd / 2}" y="${cy - 9}" width="${wd}" height="18" rx="9" fill="#0b1220" fill-opacity=".9" stroke="${c}" stroke-width="1.6"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c}">${esc(txt)}</text>`; }
+        const r = (P.items || []).find((q) => q.t === "r" && q.fl === fl && !q.ds && this._grInRoom(q, cx, cy)); if (r) sum[r.id] = (sum[r.id] || 0) + ((d.day && d.day.kwh) || 0);
+      });
+      this._grRobots(P).filter((b) => b.room.fl === fl).forEach((b) => {
+        const r = b.room, pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], cx = pts.reduce((t, q) => t + q[0], 0) / pts.length, cy = pts.reduce((t, q) => t + q[1], 0) / pts.length + 26, tx = { cleaning: "saugt", returning: "fährt zurück", paused: "Pause", error: "Störung" }[b.state] || b.state, nm = b.name.length > 12 ? b.name.slice(0, 11) + "…" : b.name, wd = (tx.length + nm.length + 3) * 6.4 + 24, c = b.state === "error" ? "#ef4444" : "#22d3ee";
+        g += `<rect x="${cx - wd / 2}" y="${cy - 10}" width="${wd}" height="20" rx="10" fill="#0b1220" fill-opacity=".92" stroke="${c}" stroke-width="1.8"/><circle cx="${cx - wd / 2 + 12}" cy="${cy}" r="5" fill="none" stroke="${c}" stroke-width="1.8"/><text x="${cx + 7}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">${esc(nm)}: ${tx}</text>`;
+      });
+      Object.keys(sum).forEach((id) => {
+        const r = (P.items || []).find((q) => q.id === id), pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], x1 = Math.max(...pts.map((q) => q[0])), y0 = Math.min(...pts.map((q) => q[1]));
+        g += `<text x="${x1 - 8}" y="${y0 + 20}" text-anchor="end" font-size="12" font-weight="800" fill="#67e8f9" stroke="#0b1220" stroke-width="3" paint-order="stroke">${kw(sum[id])} kWh heute</text>`;
+      });
+      if (g) svg.insertAdjacentHTML("beforeend", `<g class="grgd" pointer-events="none">${g}</g>`);
     });
   }
   /* ================= Modul 10: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */

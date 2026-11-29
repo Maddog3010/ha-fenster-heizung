@@ -7,7 +7,7 @@
   _grRecAdd(id) { if (!id) return; this._grKatSv("fh_gr_rec", [id, ...this._grKatLs("fh_gr_rec").filter((x) => x !== id)].slice(0, 8)); }
   _grMobCat(cur, act, onlyOut) {
     const K = this._grMK(), rec = this._grKatLs("fh_gr_rec"), fav = this._grKatLs("fh_gr_fav"), ct = this._grCT || "";
-    const gs = Object.entries(K.G).filter(([g]) => onlyOut == null || this._grOUT.has(g) === onlyOut), okG = new Set(gs.map(([g]) => g));
+    const gs = Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grMax && this._grMax())) && (onlyOut == null || this._grOUT.has(g) === onlyOut)), okG = new Set(gs.map(([g]) => g));
     const pool = K.L.filter((x) => okG.has(x[2]));
     let list = pool; if (ct === "rec") list = rec.map((id) => pool.find((x) => x[0] === id)).filter(Boolean); else if (ct === "fav") list = pool.filter((x) => fav.includes(x[0])); else if (ct) list = pool.filter((x) => x[2] === ct);
     const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
@@ -78,6 +78,10 @@
     if (a === "grxzr") { const Z = this._grZrSt(); Z.day = Math.max(0, Math.min(30, Z.day + (v === "d+1" ? 1 : -1))); Z.i = null; this._render(); return true; }
     if (a === "grxnb") { this._grNbAdd(v); return true; }
     if (a === "grxfind") { this._grFindGo(v); return true; }
+    if (a === "grxmt") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.mt = Number(v); else delete cur.mt; this._render(); } return true; }
+    if (a === "grxpak") { this._grPak = this._grPak === v ? "" : v; this._render(); return true; }
+    if (a.startsWith("grxln") && this._grLnAct) return this._grLnAct(a, v);
+    if (a === "grxgd") return this._grGdAct(v);
     if (a === "grxfc") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.fc = Number(v); else delete cur.fc; this._render(); } return true; }
     if (a === "grxorots") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); cur.r = Number(v) % 360; this._render(); } return true; }
     const ed = this._sfEd; if (!ed || (a !== "grxmir" && a !== "grxal")) return false;

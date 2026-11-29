@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b29] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, zehnter Teil.
+
+### Neu
+- **Material je Gegenstand:** Im Baukasten gibt es unter „Farbe“ die Zeile „Material“: Holz, Stoff, Metall, Glas, Stein/Fliese oder Leder. Das Material legt eine dezente Oberfläche über den Gegenstand und steht im Hinweistext. „Auto“ lässt es wie bisher.
+- **Gegenstands-Pakete (nur Sponsor Max):** Im Möbel-Werkzeug gibt es „Pakete“: Wohnzimmer, Schlafzimmer, Küche, Bad, Arbeitszimmer und Essplatz. Paket wählen, in den Plan tippen, und alle zusammengehörigen Möbel stehen um die Stelle herum; danach lässt sich jedes einzeln verschieben.
+- **Zuordnung „Raum in Modul 1“ zieht nach Modul 0 um (Umzugs-Kopie):** Beim ersten Laden als Administrator kopiert Modul 0 die bisherige Zuordnung Plan-Raum → Raum in Modul 1 (gmap) einmalig in seinen eigenen Speicher (`m1`, mit Sicherung und Verlauf wie der Plan). Was in Modul 0 schon steht, gewinnt; „kein Raum“ wird mitgenommen. Gelesen wird ab jetzt aus Modul 0, geschrieben wird dort und zusätzlich in die alte Zuordnung in Modul 1, die als Umzugs-Kopie und Rückfall stehen bleibt. Die Modul-1-Seite und der Messraum-Dialog arbeiten unverändert.
+- **Gerätestrom im Plan (C4):** Waschmaschine, Trockner, Spülmaschine und andere Möbel und Geräte lassen sich im Reiter „Auswahl“ mit einem Gerät aus Modul 4 verbinden. Die neue Ebene „Geräte“ zeigt am Gerät „läuft · Watt“ oder „fertig · Uhrzeit“ (bis 3 Stunden danach) und in der Raumecke den Verbrauch des Tages. Das Modul 4 muss eingerichtet sein.
+- **Saugroboter im Plan (C11):** Die Ebene „Geräte“ zeigt auch, in welchem Raum ein Saugroboter gerade ist („Roby: saugt“, „fährt zurück“, „Pause“, „Störung“). Der Raum kommt aus dem Attribut des Roboters (current_room, room …) oder aus einem Sensor „…_current_room“ und wird mit den Raumnamen im Plan verglichen. Roboter ohne Raumangabe erscheinen nicht.
+- **Schnitt-Ansicht:** Neue Ebene „Schnitt“ in der Ebenen-Leiste: das Haus von der Seite, mit einer Schnittlinie durch die Mitte. Etagen liegen übereinander (Keller unter der Geländelinie, Dach oben), jeder getroffene Raum zeigt Name und Höhe, Dachschrägen aus „Boden & Höhe“ sind eingezeichnet. Das Bild erscheint über dem Plan und braucht keine weiteren Daten. Garage und Außenbereich fehlen im Schnitt.
+- **Leitungsplan (nur Sponsor Max):** Im Reiter „Etage & Plan“ gibt es „Leitungen in der Wand“: Strom, Wasser, Abwasser, Heizung und Daten. Waagerecht zeichnest du mit zwei Tipps in den Plan und wählst die Höhe über dem Boden (Fußleiste 30 cm, Steckdose 115 cm, Decke 250 cm). Senkrechte Leitungen (Boden bis Decke) sind ein Punkt. Die Ebene „Leitungen“ zeigt alles farbig im Plan, die Liste darunter nennt Länge und Höhe und löscht einzelne Leitungen. Gespeichert wird im Plan unter „ln“, mit Sicherung und Verlauf wie der übrige Plan.
+- **WLAN-Abdeckung (nur Sponsor Max):** Neue Ebene „WLAN“ in der Ebenen-Leiste. Jeder Raum färbt sich nach der geschätzten Funkstärke des besten WLAN-Zugangspunkts auf der Etage (gut, mittel, schwach, kein Empfang) und zeigt Abstand und Zahl der Wände dazwischen. Es ist eine Schätzung aus Abstand, Reichweite des Punkts und Wänden, keine Messung. Ohne Zugangspunkt steht „kein WLAN-Punkt“.
+- **Fahrzeuge nach Marke (nur Sponsor Max):** Im Außen-Katalog gibt es die Gruppe „Fahrzeuge“ mit 14 Modellen in echten Maßen (VW, Tesla, BMW, Mercedes, Audi, Škoda, Ford, Opel, Renault, Fiat). Wie das Auto lassen sie sich mit Ladezustand und Standort aus Home Assistant verbinden.
+- **Belegung und Zeitreise gehören zu Sponsor Max:** Wie alle Addons von Modul 0 sind beide Ebenen nur mit Sponsor Max nutzbar (Entwickler-Zugang eingeschlossen). Ohne Max fehlen die Schalter in der Ebenen-Leiste, und die Abfragen antworten mit „no_max“.
+- **Anleitung (B10):** Die Anleitung „Haus & Grundriss“ (docs/) hat ein neues Kapitel zu Belegung und Zeitreise und nennt das Material je Gegenstand; jetzt 6 Seiten.
+
 ## [2026.11.5b28] - 2026-11-29
 
 Modul 0 Haus & Grundriss, Version 0.17, neunter Teil.

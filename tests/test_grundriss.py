@@ -363,3 +363,17 @@ def test_room_of_raum_register():
     assert G.room_of(plan, "binary_sensor.fenster") == "r2"
     assert G.room_of(plan, "sensor.x") == ""
     assert G.room_of(plan, "sensor.x", {"sensor.x": "buero"}, {"r1": "buero"}) == "r1"
+
+
+def test_gmap_umzugs_kopie_nach_modul0():
+    m, gm, h, st = _setup(PLAN)
+    assert gm.set_m1({"r1": "ms_a", "bad id!": "x"}) is True and gm.m1 == {"r1": "ms_a"}
+    assert gm.set_m1({"r1": "ms_a"}) is False
+    # einmalige Übernahme: was in Modul 0 schon steht, gewinnt; „-“ (bewusst leer) wird mitgenommen
+    assert gm.merge_gmap({"r1": "ms_b", "r2": "wohnen", "r3": "-"}) == 2
+    assert gm.m1 == {"r1": "ms_a", "r2": "wohnen", "r3": "-"} and gm.meta["gmap"]
+    assert gm.merge_gmap({"r4": "flur"}) == 0                                      # nur einmal
+    assert gm.snapshot()["m1"] == gm.m1
+    assert st["fenster_heizung_grundriss"].saved["m1"] == gm.m1
+    assert gm.set_m1({"r2": ""}) is True and "r2" not in gm.m1                    # leer = wieder automatisch
+    m.async_stop()

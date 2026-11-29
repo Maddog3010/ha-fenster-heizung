@@ -80,3 +80,11 @@ def test_zeitreise_reihen():
     assert BL.combine([]) == []
     # vor dem ersten bekannten Zustand: unbekannt
     assert BL.sample_bool([(2 * H, "on")], 0.0, H, 3) == [None, None, 1]
+
+
+def test_addons_nur_mit_max():
+    """api.py lässt sich ohne Home Assistant nicht laden: Quelltext prüfen – beide Abfragen fragen vorher nach Sponsor Max."""
+    src = (ROOT / "api.py").read_text(encoding="utf-8")
+    for name in ("ws_gr_belegung", "ws_gr_zeitreise"):
+        body = src.split(f"async def {name}(", 1)[1].split("\n\n\n", 1)[0]
+        assert "_gr_max(hass)" in body and '"no_max"' in body and body.index("_gr_max") < body.index("gr_belegung.collect")

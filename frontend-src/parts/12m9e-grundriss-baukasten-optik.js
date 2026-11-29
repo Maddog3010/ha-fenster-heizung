@@ -42,6 +42,20 @@
   /* Farbe je Gegenstand (Füllung, Linie) nach Art – Möbel haben Holz, Stoff und Porzellan, Außen-Teile Grün und Wasser. null = bisherige Darstellung */
   /* Eigene Farbe je Gegenstand (Feld fc 1–8): [Füllung, Linie] */
   _grFc() { return [["#3d5f91", "#a9c3ec"], ["#2f6b41", "#8ed09f"], ["#8a3b3b", "#e6a3a3"], ["#b7791f", "#f3d08a"], ["#6e5538", "#c19a66"], ["#5d4a72", "#b39ad0"], ["#c6cfdb", "#6b7a90"], ["#2b3445", "#9aa7bb"]]; }
+  /* Material je Gegenstand (Feld mt 1–6): Namen und dezente Oberfläche über der Zeichnung */
+  _grMats() { return ["Holz", "Stoff", "Metall", "Glas", "Stein/Fliese", "Leder"]; }
+  _grMatSvg(mt, x, y, w, h) {
+    if (!(mt >= 1 && mt <= 6) || w < 8 || h < 8) return "";
+    const ln = (d, c, sw, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-opacity="${o}" stroke-linecap="round"/>`, n = (a, b) => Math.max(a, Math.min(b, Math.floor(Math.max(w, h) / 12)));
+    let d = "";
+    if (mt === 1) { for (let j = 1; j < Math.min(7, Math.floor(h / 8) + 1); j++) d += `M${x + 3} ${y + (h * j) / 7}q${w / 4} -2 ${w / 2} 0t${w / 2 - 6} 0`; return ln(d, "#d2a56b", 0.8, 0.55); }
+    if (mt === 2) { for (let j = 1; j < n(2, 9); j++) d += `M${x + (w * j) / n(2, 9)} ${y + 2}l-4 ${h - 4}`; return ln(d, "#b39ad0", 0.8, 0.5); }
+    if (mt === 3) { return ln(`M${x + 3} ${y + h - 3}L${x + w - 3} ${y + 3}M${x + 3 + w * 0.25} ${y + h - 3}L${x + w - 3} ${y + 3 + h * 0.25}`, "#e2e8f0", 1.4, 0.55); }
+    if (mt === 4) { return `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="#8cc6ec" fill-opacity=".18" stroke="none"/>` + ln(`M${x + w * 0.2} ${y + h - 3}L${x + w * 0.5} ${y + 3}M${x + w * 0.32} ${y + h - 3}L${x + w * 0.62} ${y + 3}`, "#e2f2fc", 1.6, 0.7); }
+    if (mt === 5) { const c = Math.max(2, Math.min(8, Math.floor(w / 18))), r = Math.max(2, Math.min(8, Math.floor(h / 18))); for (let j = 1; j < c; j++) d += `M${x + (w * j) / c} ${y}V${y + h}`; for (let j = 1; j < r; j++) d += `M${x} ${y + (h * j) / r}H${x + w}`; return ln(d, "#c9c1ae", 0.7, 0.55); }
+    for (let a = 1; a < Math.min(6, Math.floor(w / 14) + 1); a++) for (let b = 1; b < Math.min(5, Math.floor(h / 14) + 1); b++) d += `M${x + (w * a) / 6} ${y + (h * b) / 5}h.1`;
+    return ln(d, "#c19a66", 2.2, 0.6);
+  }
   _grTint(id, hell, fc) {
     if (fc >= 1 && fc <= 8) return this._grFc()[fc - 1];
     const k = String(id || ""); if (!k || hell || (this._grLookNew && !this._grLookNew())) return null;
@@ -57,7 +71,7 @@
   _grNeoRot(sel) {
     if (!this._grLookNew || !this._grLookNew() || !sel) return "";
     const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
-    return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div>` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
+    return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
   }
   /* kürzester Abstand (cm) vom Rahmen eines Gegenstands zu einer Wand derselben Etage; null ohne Wände */
   _grWallGap(sel) {

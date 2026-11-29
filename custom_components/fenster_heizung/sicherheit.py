@@ -64,6 +64,7 @@ BHIST_MAX = 60
 TEST_ALARM_MAX_S = 120  # Alarm bis zu dieser Dauer gilt als Test per Testknopf
 THIST_MAX = 24  # Prüfungen und Batterietausche je Melder fürs Jahresband
 BHIST_GAP_S = 20 * 3600
+LN_K = ("strom", "wasser", "abwasser", "heizung", "daten")  # Leitungsplan (Addon Max): Art der Leitung
 ITEM_T = ("r", "w", "d", "f", "s", "x", "m", "l", "g", "a", "h", "o")  # l = Lampe (Modul 18, ab 2026.11.4b51), g = mobiles Gerät, a = Markise (Modul 0 Build 7), h = Haustechnik (Build 9)
 LAMP_K = ("decke", "steh", "spot", "streifen", "aussen", "tisch")  # tisch ab Modul 18 Build 7
 DOOR_K = ("doppel", "schiebe", "pendel", "falt", "garage", "glas")  # Modul 0 Build 7: Arten der Tür (ohne = Drehtür)
@@ -78,6 +79,7 @@ MOB_K = ("bett", "bett1", "sofa", "sessel", "tisch", "couchtisch", "schreibtisch
          "waschmaschine", "badewanne", "dusche", "wc", "waschbecken",
          "baum", "busch", "hecke", "beet", "rasen", "weg", "zaun", "tor", "pool", "gartenhaus", "garage", "carport", "pv", "muell", "zisterne",
          "gartentisch", "grill", "trampolin", "auto", "maehroboter",
+         "fz_golf", "fz_passat", "fz_id4", "fz_t6", "fz_tesla3", "fz_tesla_y", "fz_bmw3", "fz_c", "fz_a4", "fz_octavia", "fz_focus", "fz_corsa", "fz_zoe", "fz_500",  # Addon Fahrzeuge (Max)
          "hochbeet", "obstbaum", "teich", "gewaechshaus", "kompost", "regentonne", "bewaesserung", "wasserhahn", "spielturm", "schaukel", "sandkasten",
          "whirlpool", "sauna", "liegestuhl", "sonnenschirm", "feuerstelle", "trittsteine", "holzterrasse", "fahrrad", "gartenlampe",
          "nachttisch", "kleiderschrank", "schuhschrank", "garderobe", "teppich", "tischrund", "hocker", "stuhl", "kinderbett", "stockbett", "buecherregal", "herd", "spuelmaschine", "gefrierschrank", "theke", "spuele", "trockner", "doppelwaschtisch", "waeschestaender", "kiesbett", "pergola", "blumenkuebel", "brunnen", "steinmauer", "kraeuter", "tischtennis", "hollywood", "hundehuette", "fussballtor", "wallbox", "waermepumpe", "briefkasten", "kellerabgang", "lichtschacht", "terrasse", "fahrradgarage", "solarthermie")  # Modul 0 Build 10 und v0.15: Möbel und Außenbereich (Katalog mit 96 Gegenständen)
@@ -337,6 +339,10 @@ def clean_plan(raw: Any) -> dict[str, Any]:
             o["e"] = _ent(it.get("e"))
             if isinstance(it.get("fc"), int) and not isinstance(it.get("fc"), bool) and 1 <= it["fc"] <= 8:  # v0.17: eigene Farbe
                 o["fc"] = it["fc"]
+            if _ID.match(str(it.get("gd") or "")):  # C4: Gerät aus Modul 4 (Gerätestrom), dessen Lauf im Plan steht
+                o["gd"] = str(it["gd"])[:16]
+            if isinstance(it.get("mt"), int) and not isinstance(it.get("mt"), bool) and 1 <= it["mt"] <= 6:  # v0.17: Material (Holz, Stoff, Metall, Glas, Stein, Leder)
+                o["mt"] = it["mt"]
             if it.get("lk") in (1, True):  # v0.15: „Fest“ – im Baukasten nicht versehentlich verschiebbar
                 o["lk"] = 1
         if it["t"] == "h":  # Haustechnik: Art, beliebige Entität, Reichweite/Blickwinkel, Notiztext
@@ -377,6 +383,22 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if k in ids and isinstance(v, str) and len(v) <= MAX_BG and re.match(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", v):
             bg[k] = v
     out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # Bildpunkte je Meter (Plan ist 800 breit)
+    lns = []  # Leitungsplan: Leitungen in der Wand (waagerecht mit Höhe über Boden, oder senkrecht = ein Punkt)
+    for q in (r.get("ln") if isinstance(r.get("ln"), list) else [])[:300]:
+        if not isinstance(q, dict) or q.get("fl") not in ids or q.get("k") not in LN_K:
+            continue
+        o = {"id": str(q.get("id") or "")[:24] or f"l{len(lns)}", "fl": q["fl"], "k": q["k"], "x": round(_num(q.get("x"), -2000, 4000, 0)), "y": round(_num(q.get("y"), -2000, 4000, 0))}
+        if q.get("v") in (1, True):
+            o["v"] = 1
+            o["x2"], o["y2"] = o["x"], o["y"]
+        else:
+            o["x2"], o["y2"] = round(_num(q.get("x2"), -2000, 4000, o["x"])), round(_num(q.get("y2"), -2000, 4000, o["y"]))
+            o["hz"] = int(_num(q.get("hz"), 0, 400, 115))
+        if q.get("n"):
+            o["n"] = str(q["n"]).strip()[:40]
+        lns.append(o)
+    if lns:
+        out["ln"] = lns
     if r.get("north") is not None:  # Modul 0 Build 10: wohin Norden zeigt (Grad, im Uhrzeigersinn ab „oben“) – für das Sonnenlicht
         out["north"] = int(round(_num(r.get("north"), -360, 720, 0))) % 360
     return out  # Bildpunkte je Meter (Plan ist 800 breit)

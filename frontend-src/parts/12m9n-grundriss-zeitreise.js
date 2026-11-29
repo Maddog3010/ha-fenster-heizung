@@ -1,6 +1,8 @@
   /* D2 Zeitreise (v0.18): Regler unter dem Plan, der den Tag rückwärts zeigt – Temperatur, offene Fenster und Bewegung je Raum aus dem Verlauf.
      Daten: Websocket fenster_heizung/gr_zeitreise (ein Tag in 15-Minuten-Schritten je Raum), 5 Minuten zwischengespeichert. */
   _grZrBtn(html) {
+    if (this._grWlBtn) html = this._grWlBtn(html);
+    if (!this._grMax()) return String(html);
     const on = !!this._grLy().zr;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="zr" aria-pressed="${on}"><i style="background:#a78bfa"></i>Zeitreise</button>`);
   }

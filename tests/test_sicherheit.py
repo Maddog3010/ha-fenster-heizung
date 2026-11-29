@@ -929,3 +929,41 @@ def test_nfc_tag_als_technikteil():
         {"id": "t1", "fl": "eg", "t": "h", "hk": "nfc", "x": 10, "y": 10, "e": "tag.haustuer"}]})
     it = p["items"][0]
     assert it["hk"] == "nfc" and it["e"] == "tag.haustuer"
+
+
+def test_material_je_gegenstand():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "a", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": 4},
+        {"id": "b", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": 9},
+        {"id": "c", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": True}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["a"]["mt"] == 4 and "mt" not in by["b"] and "mt" not in by["c"]
+
+
+def test_fahrzeuge_nach_marke():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "a", "fl": "eg", "t": "o", "ok": "fz_tesla3", "x": 0, "y": 0, "w": 185, "h": 469},
+        {"id": "b", "fl": "eg", "t": "o", "ok": "fz_unbekannt", "x": 0, "y": 0, "w": 100, "h": 100}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["a"]["ok"] == "fz_tesla3" and by["b"]["ok"] == "tisch"
+
+
+def test_leitungsplan_wird_gespeichert():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [], "ln": [
+        {"id": "a", "fl": "eg", "k": "strom", "x": 10, "y": 10, "x2": 200, "y2": 10, "hz": 115},
+        {"id": "b", "fl": "eg", "k": "wasser", "v": 1, "x": 50, "y": 60, "x2": 999, "y2": 999},
+        {"id": "c", "fl": "xx", "k": "strom", "x": 0, "y": 0, "x2": 5, "y2": 5},
+        {"id": "d", "fl": "eg", "k": "gas", "x": 0, "y": 0, "x2": 5, "y2": 5},
+        {"id": "e", "fl": "eg", "k": "daten", "x": 0, "y": 0, "x2": 5, "y2": 5, "hz": 9999}]})
+    by = {q["id"]: q for q in p["ln"]}
+    assert set(by) == {"a", "b", "e"}
+    assert by["a"]["hz"] == 115 and by["b"]["v"] == 1 and by["b"]["x2"] == 50 and by["b"]["y2"] == 60 and "hz" not in by["b"] and by["e"]["hz"] == 400
+    assert "ln" not in S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": []})
+
+
+def test_geraet_aus_modul4_am_gegenstand():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "a", "fl": "eg", "t": "o", "ok": "waschmaschine", "x": 0, "y": 0, "w": 60, "h": 60, "gd": "wm1"},
+        {"id": "b", "fl": "eg", "t": "o", "ok": "waschmaschine", "x": 0, "y": 0, "w": 60, "h": 60, "gd": "böse id!"}]})
+    by = {i["id"]: i for i in p["items"]}
+    assert by["a"]["gd"] == "wm1" and "gd" not in by["b"]

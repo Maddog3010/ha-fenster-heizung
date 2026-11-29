@@ -202,6 +202,7 @@ class GrundrissManager:
         self.has = False                  # gibt es schon einen eigenen Plan in Modul 0?
         self.meta: dict[str, Any] = {}    # since (Umzug), src, copy_until, changed, pmap (Übernahme aus Modul 18)
         self.rooms: dict[str, str] = {}   # Plan-Raum → Bereich (Build 2)
+        self.m1: dict[str, str] = {}      # Plan-Raum → Raum in Modul 1 oder „-“ (v0.18: aus gmap übernommen, danach hier gepflegt)
         self._listeners: list[Callable[[], None]] = []
         self._hstore = SafeStore(hass, 1, f"{DOMAIN}_grundriss_verlauf")  # Build 4: frühere Stände ohne Hintergrundbilder
         self.hist: list[dict[str, Any]] = []
@@ -216,6 +217,7 @@ class GrundrissManager:
             self.meta = {k: str(v) for k, v in (d.get("meta") or {}).items() if isinstance(v, str)}
         if isinstance(d, dict):
             self.rooms = clean_rooms(d.get("rooms"))
+            self.m1 = clean_rooms(d.get("m1"))
         h = await self._hstore.async_load()
         if isinstance(h, dict) and isinstance(h.get("hist"), list):
             self.hist = [x for x in h["hist"] if isinstance(x, dict) and isinstance(x.get("plan"), dict) and isinstance(x.get("id"), str)][:HIST_MAX]
@@ -249,7 +251,7 @@ class GrundrissManager:
         _LOGGER.info("Modul 0: Grundriss von Schema %s auf %s umgestellt (%s Element-IDs erneuert)", ver, SCHEMA, self.check.get("ids", 0))
 
     def _save(self, delay: float = 5) -> None:
-        self._store.async_delay_save(lambda: {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms}, delay)
+        self._store.async_delay_save(lambda: {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1}, delay)
 
     def listen(self, cb: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(cb)
@@ -399,6 +401,36 @@ class GrundrissManager:
         self._save()
         return True
 
+    def set_m1(self, patch: Any) -> bool:
+        """Raum in Modul 1 je Plan-Raum setzen („-“ = bewusst keiner); leerer Wert = wieder automatisch über den Namen."""
+        if not isinstance(patch, dict):
+            return False
+        r = dict(self.m1)
+        for k, v in patch.items():
+            if not isinstance(k, str):
+                continue
+            if v in ("", None):
+                r.pop(k, None)
+            else:
+                r[k] = v
+        r = clean_rooms(r)
+        if r == self.m1:
+            return False
+        self.m1 = r
+        self._save()
+        return True
+
+    def merge_gmap(self, gmap: Any) -> int:
+        """Einmalig (Umzugs-Kopie): die Zuordnung gmap aus Modul 1 übernehmen. gmap selbst bleibt in Modul 1 unverändert stehen und dient als Rückfall.
+        Was in Modul 0 schon steht, gewinnt. Gibt die Zahl übernommener Einträge zurück."""
+        if self.meta.get("gmap"):
+            return 0
+        add = {k: v for k, v in clean_rooms(gmap).items() if k not in self.m1}
+        self.m1 = clean_rooms({**self.m1, **add})
+        self.meta["gmap"] = dt_util.now().isoformat()
+        self._save(1)
+        return len(add)
+
     def merge_pmap(self, pmap: Any) -> int:
         """Einmalig: Zuordnung aus Modul 18 (pmap) übernehmen. Was in Modul 0 schon steht, gewinnt. Gibt die Zahl übernommener Einträge zurück."""
         if self.meta.get("pmap"):
@@ -423,4 +455,4 @@ class GrundrissManager:
         return out
 
     def snapshot(self) -> dict[str, Any]:
-        return {"v": SCHEMA, "plan": self.plan, "rooms": dict(self.rooms), "has": self.has, "meta": dict(self.meta), "stats": plan_stats(self.plan), "users": self.users(), "lock": self.lock_public(), "check": dict(self.check)}
+        return {"v": SCHEMA, "plan": self.plan, "rooms": dict(self.rooms), "m1": dict(self.m1), "has": self.has, "meta": dict(self.meta), "stats": plan_stats(self.plan), "users": self.users(), "lock": self.lock_public(), "check": dict(self.check)}

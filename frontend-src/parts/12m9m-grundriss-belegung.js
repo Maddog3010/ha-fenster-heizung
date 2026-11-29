@@ -1,6 +1,9 @@
   /* D7 Ebene „Belegung“ (v0.18): jeder Raum bekommt eine Farbe nach Nutzungsanteil, dazu Stunden pro Tag und ein 24-Stunden-Profil.
      Daten: Websocket fenster_heizung/gr_belegung (Verlauf der Bewegungs-/Präsenzmelder je Raum, 7 Tage), 10 Minuten zwischengespeichert. */
+  /* Addons von Modul 0 gehören zu Sponsor Max */
+  _grMax() { return !!(this._lgMax && this._lgMax()); }
   _grBelBtn(html) {
+    if (!this._grMax()) return String(html);
     const on = !!this._grLy().bel;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="bel" aria-pressed="${on}"><i style="background:#f97316"></i>Belegung</button>`);
   }
