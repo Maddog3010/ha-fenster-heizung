@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b28] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, neunter Teil.
+
+### Neu
+- **Zeitreise (D2):** In der Ebenen-Leiste gibt es „Zeitreise“. Ein Regler über dem Plan zeigt den Tag rückwärts in 15-Minuten-Schritten: Temperatur jedes Raums (Farbe und Zahl), offene Fenster und Bewegung, aus dem Verlauf von Home Assistant. Mit ‹ › geht es Tage zurück (bis 30). Abfrage: `fenster_heizung/gr_zeitreise`.
+- **Ebene „Belegung“ (D7):** In der Ebenen-Leiste des Plans gibt es „Belegung“. Jeder Raum färbt sich nach seinem Nutzungsanteil (blau bis orange) und zeigt Stunden pro Tag, Nutzungen pro Tag, die Spitzenstunden und ein 24-Stunden-Profil der letzten 7 Tage. Räume ohne Melder sind grau markiert. Die Daten werden 10 Minuten zwischengespeichert.
+- **Belegung je Raum, Auswertung im Hintergrund (D7):** Dahinter steht die Auswertung, wie oft und wann ein Raum genutzt wird: aus dem Verlauf der Bewegungs-, Belegungs- und Präsenzmelder im Bereich des Raums (Anteil der Zeit, Stunden pro Tag, Nutzungen pro Tag, Profil über die 24 Stunden und die Spitzenstunden). Abfrage: `fenster_heizung/gr_belegung` (1 bis 30 Tage). Die Ebene „Belegung“ im Plan folgt als Sponsor-Extra; heute ändert sich in der Oberfläche nichts.
+
 ## [2026.11.5b27] - 2026-11-28
 
 Modul 0 Haus & Grundriss, Version 0.17, achter Teil.
