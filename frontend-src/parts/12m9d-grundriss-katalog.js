@@ -70,7 +70,7 @@
     if (a === "grxpg") { this._grPg = Math.max(0, (this._grPg || 0) + Number(v)); this._grKatApply(this.shadowRoot); this._grFit(this.shadowRoot); return true; }
     if (a === "grxfly") { this._grFly = this._grFly === v ? "" : v; this._render(); return true; }
     if (a === "grxep") { this._grEP = v; this._render(); return true; }
-    if (a === "grxrt") { this._grRT = v; this._render(); return true; }
+    if (a === "grxrt") { if (v !== "etage" && this._sfEd && this._sfEd.ln) this._sfEd.ln = null; this._grRT = v; this._render(); return true; }
     if (a === "grxfav") { const f = this._grKatLs("fh_gr_fav"); this._grKatSv("fh_gr_fav", f.includes(v) ? f.filter((x) => x !== v) : [...f, v]); this._render(); return true; }
     if (a === "grxlock") { const e0 = this._sfEd, c0 = e0 && e0.plan.items.find((x) => x.id === e0.sel); if (c0) { this._sfSnap(); if (c0.lk) delete c0.lk; else c0.lk = 1; this._render(); } return true; }
     if (a === "grxtpl") { this._grTplPend = v; this._grEdit("gr", "select"); return true; }

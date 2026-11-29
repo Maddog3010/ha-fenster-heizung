@@ -73,7 +73,7 @@
     if (NEO && this._grPaged && this._grPaged()) {   /* Tablet/Desktop quer: Reiter statt langer Spalte – kein Scrollen nötig */
       const sel = P.items.find((x) => x.id === ed.sel), multi = (ed.multi || []).length, hasRoom = !!(this._grFloorTargets && this._grFloorTargets().length);
       const setH = `${mk}${gS}${hS}${oS}`, key = `${tl}|${ed.sel}|${multi}`;
-      if (this._grRTk !== key) { this._grRTk = key; this._grRT = ""; this._grPg = 0; }
+      if (this._grRTk !== key) { this._grRTk = key; this._grRT = ""; this._grPg = 0; if (ed.ln) ed.ln = null; }
       const tabs = [...(setH ? [["set", "Setzen"]] : []), ["elem", "Auswahl"], ...(hasRoom ? [["raum", "Boden & Höhe"]] : []), ["etage", "Etage & Plan"]];
       let cur = this._grRT; if (!tabs.some((t) => t[0] === cur)) cur = setH ? "set" : sel || multi ? "elem" : "etage";
       const body = cur === "set" ? setH : cur === "elem" ? `<div class="grpsec">${X.prop}</div>` : cur === "raum" ? `${this._grFloorBox ? this._grFloorBox() : ""}${this._grHeightBox ? this._grHeightBox() : ""}` : this._grEtagePages(`${X.flBox}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${this._grB10Box ? this._grB10Box() : ""}${X.bgBox}${X.ioBox}${this._grKAutoBox ? this._grKAutoBox() : ""}`);

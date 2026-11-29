@@ -100,7 +100,7 @@ async def collect_day(hass: HomeAssistant, day_offset: int = 0, step_min: int = 
     day0 = dt_util.start_of_local_day() - timedelta(days=max(0, min(30, int(day_offset))))
     start, end = dt_util.as_utc(day0), dt_util.as_utc(day0 + timedelta(days=1))
     step = max(5, min(60, int(step_min))) * 60
-    n = 86400 // step
+    n = int((end.timestamp() - start.timestamp()) // step)   # Tage mit Zeitumstellung sind 23 oder 25 Stunden lang
     ents = sorted({e for m in (occ, win, tmp) for v in m.values() for e in v})
     hist = await _history(hass, ents, start - timedelta(hours=6), end)   # Vorlauf, damit der Zustand um 0 Uhr bekannt ist
     t0 = start.timestamp()

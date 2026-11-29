@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b30] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, elfter Teil: Durchsicht des Codes seit b27.
+
+### Behoben
+- **Pakete:** Ein gewähltes Paket (Wohnzimmer, Küche …) blieb scharf, auch wenn danach ein einzelner Gegenstand aus dem Katalog gewählt wurde; der nächste Tipp setzte dann das Paket statt des Gegenstands. Die Wahl eines Gegenstands löst das Paket jetzt.
+- **Leitungen:** Der Zeichenmodus blieb nach einem Wechsel des Reiters oder der Etage aktiv und fing Tipps im Plan ab, ohne dass die Schaltfläche sichtbar war. Er endet jetzt beim Wechsel, eine angefangene Leitung wird beim Etagenwechsel verworfen.
+- **Zeitreise an Tagen mit Zeitumstellung:** Der Tag hatte immer 24 Stunden, deshalb stimmte die Uhrzeit nach der Umstellung nicht. Die Achse hat jetzt die echte Länge (23 oder 25 Stunden), Uhrzeit und „jetzt“ sind richtig.
+- **Etage kopieren:** Die Leitungen der Etage werden mitkopiert (sie gehören zu den Wänden).
+- **Ebene „Geräte“:** Beim ersten Öffnen blieb sie leer, bis etwas anderes die Seite neu zeichnete. Sie zeichnet nach dem Laden der Gerätedaten selbst neu.
+
 ## [2026.11.5b29] - 2026-11-29
 
 Modul 0 Haus & Grundriss, Version 0.17, zehnter Teil.

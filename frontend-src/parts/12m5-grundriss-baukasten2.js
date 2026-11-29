@@ -169,7 +169,7 @@
     const g = this._grGridCm(), ed = this._sfEd;
     return `<div class="sffld"><label>Raster beim Ziehen</label><div class="grseg">${[5, 10, 25, 50].map((c) => `<button class="${g === c ? "on" : ""}" data-act="grxgrid" data-k="${c}">${c} cm</button>`).join("")}</div></div>
       <div class="sffld"><label>Maßstab messen</label><div class="mut sm" style="margin-bottom:6px">Zwei Punkte im Plan antippen (z. B. Anfang und Ende einer Wand auf dem Bauplan-Foto) und die echte Länge eingeben.</div><button class="btn2" data-act="grxcal" style="flex:none">${ic("ruler", 15)} ${ed && ed.cal ? "Messen läuft …" : "Strecke messen"}</button></div>
-      <div class="sffld"><label>Etage kopieren</label><div class="mut sm" style="margin-bottom:6px">Räume, Wände, Türen, Fenster und Treppen dieser Etage als neue Etage – z. B. OG wie EG.</div><button class="btn2" data-act="grxflcp" style="flex:none" ${ed && ed.plan.floors.length >= 6 ? "disabled" : ""}>Etage kopieren</button></div>`;
+      <div class="sffld"><label>Etage kopieren</label><div class="mut sm" style="margin-bottom:6px">Räume, Wände, Türen, Fenster, Treppen und Leitungen dieser Etage als neue Etage – z. B. OG wie EG.</div><button class="btn2" data-act="grxflcp" style="flex:none" ${ed && ed.plan.floors.length >= 6 ? "disabled" : ""}>Etage kopieren</button></div>`;
   }
   _grB7Act(a, b) {
     const k = b && b.dataset ? b.dataset.k : "", v = b && b.dataset ? b.dataset.v : "", ed = this._sfEd;
@@ -204,6 +204,7 @@
       this._sfSnap(); const fl = this._sfFl(), src = P.floors.find((f) => f.id === fl) || { n: "Etage" }, id = "f" + Date.now().toString(36).slice(-6), uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const nm = ["OG", "DG", "Keller", "UG", "Anbau"].find((n) => !P.floors.some((f) => f.n === n)) || `${src.n} 2`.slice(0, 16);
       P.floors.push({ id, n: nm }); P.items.filter((i) => i.fl === fl && ["r", "w", "d", "f", "s", "x"].includes(i.t)).forEach((i) => { const c = JSON.parse(JSON.stringify(i)); c.id = uid(); c.fl = id; if (c.t === "f") c.e = ""; P.items.push(c); });
+      (P.ln || []).filter((q) => q.fl === fl).forEach((q) => { (P.ln = P.ln || []).push({ ...q, id: "l" + uid().slice(1), fl: id }); });   /* Leitungen in der Wand gehören zu den Wänden */
       this._sfFlId = id; ed.sel = ""; this._render(); this._toast(`„${src.n}“ kopiert als „${nm}“ · Namen und Lampen passt du hier an`); return true;
     }
     if (a === "grxor" && cur && cur.t === "s") { this._sfSnap(); cur.r = ((cur.r || 0) + 90) % 360; this._render(); return true; }

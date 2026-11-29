@@ -4,7 +4,7 @@
     const on = !!this._grLy().gd;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="gd" aria-pressed="${on}"><i style="background:#22d3ee"></i>Geräte</button>`);
   }
-  _grGdDevs() { if (this._gsLoad) this._gsLoad(); const D = this._gsD; return D && Array.isArray(D.devices) ? D.devices : []; }
+  _grGdDevs() { if (this._gsLoad) this._gsLoad(); if (!this._gsD && !this._grGdRq) { this._grGdRq = 1; setTimeout(() => { this._grGdRq = 0; if (this._grLy().gd || (this._sfEd && this._sfEd.sel)) this._render(); }, 1500); } const D = this._gsD; return D && Array.isArray(D.devices) ? D.devices : []; }
   _grGdBox(sel) {
     if (!sel || sel.t !== "o") return "";
     const L = this._grGdDevs(); if (!L.length) return "";

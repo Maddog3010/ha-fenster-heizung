@@ -38,8 +38,9 @@
     const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !ed.ln) return false;
     const fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
     if (S.v) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, v: 1, x: Math.round(x), y: Math.round(y), x2: Math.round(x), y2: Math.round(y) }); ed.ln = { p: [] }; this._render(); return true; }
-    ed.ln.p.push([Math.round(x), Math.round(y)]);
-    if (ed.ln.p.length === 2) { const [a, b] = ed.ln.p; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 8) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: S.hz }); } ed.ln = { p: [] }; }
+    if (ed.ln.fl && ed.ln.fl !== fl) ed.ln = { p: [] };   /* Etage gewechselt: angefangene Leitung verwerfen */
+    ed.ln.fl = fl; ed.ln.p.push([Math.round(x), Math.round(y)]);
+    if (ed.ln.p.length === 2) { const [a, b] = ed.ln.p; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 8) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: S.hz }); } ed.ln = { p: [], fl }; }
     this._render(); return true;
   }
   _grLnDraw(sr) {
