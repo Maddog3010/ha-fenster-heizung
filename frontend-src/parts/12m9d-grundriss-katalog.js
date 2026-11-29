@@ -7,7 +7,7 @@
   _grRecAdd(id) { if (!id) return; this._grKatSv("fh_gr_rec", [id, ...this._grKatLs("fh_gr_rec").filter((x) => x !== id)].slice(0, 8)); }
   _grMobCat(cur, act, onlyOut) {
     const K = this._grMK(), rec = this._grKatLs("fh_gr_rec"), fav = this._grKatLs("fh_gr_fav"), ct = this._grCT || "";
-    const gs = Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grMax && this._grMax())) && (onlyOut == null || this._grOUT.has(g) === onlyOut)), okG = new Set(gs.map(([g]) => g));
+    const gs = Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grAdd && this._grAdd("gr_fahrzeuge"))) && (onlyOut == null || this._grOUT.has(g) === onlyOut)), okG = new Set(gs.map(([g]) => g));
     const pool = K.L.filter((x) => okG.has(x[2]));
     let list = pool; if (ct === "rec") list = rec.map((id) => pool.find((x) => x[0] === id)).filter(Boolean); else if (ct === "fav") list = pool.filter((x) => fav.includes(x[0])); else if (ct) list = pool.filter((x) => x[2] === ct);
     const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
@@ -66,6 +66,7 @@
     if (this._grFloorAct && this._grFloorAct(a, b)) return true;
     if (this._grMassAct && this._grMassAct(a, b)) return true;
     if (this._grFloorXAct && this._grFloorXAct(a, b)) return true;
+    if (this._grPkgAct && this._grPkgAct(a, b)) return true;
     if (a === "grxtcat") { this._grTCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxcat") { this._grCT = v; this._grPg = 0; this._render(); return true; }
     if (a === "grxpg") { this._grPg = Math.max(0, (this._grPg || 0) + Number(v)); this._grKatApply(this.shadowRoot); this._grFit(this.shadowRoot); return true; }

@@ -4,7 +4,7 @@
     if (this._grGdBtn) html = this._grGdBtn(html);
     if (this._grSchBtn) html = this._grSchBtn(html);
     if (this._grLnBtn) html = this._grLnBtn(html);
-    if (!this._grMax || !this._grMax()) return String(html);
+    if (!this._grAdd || !this._grAdd("gr_wlan")) return String(html);
     const on = !!this._grLy().wl;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="wl" aria-pressed="${on}"><i style="background:#22c55e"></i>WLAN</button>`);
   }
@@ -31,7 +31,7 @@
     return best;
   }
   _grWlDraw(sr) {
-    if (!sr || !this._grLy().wl || !this._grMax || !this._grMax()) return;
+    if (!sr || !this._grLy().wl || !this._grAdd || !this._grAdd("gr_wlan")) return;
     const P = this._grPlan(); if (!P || P.error) return;
     const T = [["kein Empfang", "#ef4444"], ["schwach", "#f59e0b"], ["mittel", "#84cc16"], ["gut", "#22c55e"]];
     sr.querySelectorAll("svg.grzsvg").forEach((svg) => {

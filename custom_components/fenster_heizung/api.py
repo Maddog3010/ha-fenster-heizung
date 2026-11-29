@@ -1834,7 +1834,7 @@ def _gr_who(connection) -> str:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("pack_import"): dict, vol.Optional("pack_del"): str, vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
 @websocket_api.async_response
 async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0: Raumliste ändern (Build 2) und Plan aus dem Baukasten speichern (Build 3). Nur Administratoren.
@@ -1860,6 +1860,15 @@ async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
         hs.set_rooms(msg["rooms"])
     if "m1" in msg:
         hs.set_m1(msg["m1"])
+    if "pack_import" in msg:  # F2: eigenes Gegenstands-Paket einlesen (nur Sponsor Max)
+        if not _gr_max(hass):
+            connection.send_error(msg["id"], "no_max", "Eigene Pakete gibt es nur mit Sponsor Max.")
+            return
+        if not hs.set_pack(msg["pack_import"]):
+            connection.send_error(msg["id"], "invalid_pack", "Das Paket ist ungültig: Es braucht eine ID (Kleinbuchstaben), mindestens einen Gegenstand mit einfachem Bild von oben und höchstens 80 Gegenstände.")
+            return
+    if "pack_del" in msg:
+        hs.del_pack(msg["pack_del"])
     if "gmap_merge" in msg:
         hs.merge_gmap(msg["gmap_merge"])  # einmalige Umzugs-Kopie von gmap (Modul 1)
     connection.send_result(msg["id"], hs.snapshot())

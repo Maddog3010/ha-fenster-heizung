@@ -24,12 +24,12 @@
   }
   /* Reiter „Etage & Plan“ im Vollbild-Baukasten: die langen Abschnitte werden auf drei Seiten verteilt, damit nichts gescrollt werden muss */
   _grEtagePages(html) {
-    const parts = String(html).split(/(?=<div class="sffld")/), pg = { etage: [], plan: [], daten: [] };
+    const parts = String(html).split(/(?=<div class="sffld")/), pg = { etage: [], haus: [], leit: [], plan: [], daten: [] };
     parts.forEach((c, n) => {
       const L = (c.match(/<label[^>]*>([^<]*)</) || [])[1] || "";
-      pg[/Name der Etage|Art der Etage|Etage kopieren|Nebengebäude/.test(L) || (!L && n === 0) ? "etage" : /Raster|Maßstab|Norden/.test(L) ? "plan" : "daten"].push(c);
+      pg[/Name der Etage|Art der Etage|Etage kopieren/.test(L) || (!L && n === 0) ? "etage" : /Etage-Optionen|Nebengebäude/.test(L) ? "haus" : /Leitungen/.test(L) ? "leit" : /Raster|Maßstab|Norden/.test(L) ? "plan" : "daten"].push(c);
     });
-    const names = [["etage", "Etage"], ["plan", "Raster & Maßstab"], ["daten", "Bild & Daten"]].filter(([k]) => pg[k].join("").trim());
+    const names = [["etage", "Etage"], ["haus", "Haus"], ["leit", "Leitungen"], ["plan", "Raster & Maßstab"], ["daten", "Bild & Daten"]].filter(([k]) => pg[k].join("").trim());
     let cur = this._grEP; if (!names.some((x) => x[0] === cur)) cur = names[0] ? names[0][0] : "etage";
     return `<div class="grrt grrt2">${names.map(([k, t]) => `<button class="${cur === k ? "on" : ""}" data-act="grxep" data-v="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div><div class="grpsec">${pg[cur].join("")}</div>`;
   }

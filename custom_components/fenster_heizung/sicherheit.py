@@ -83,6 +83,7 @@ MOB_K = ("bett", "bett1", "sofa", "sessel", "tisch", "couchtisch", "schreibtisch
          "hochbeet", "obstbaum", "teich", "gewaechshaus", "kompost", "regentonne", "bewaesserung", "wasserhahn", "spielturm", "schaukel", "sandkasten",
          "whirlpool", "sauna", "liegestuhl", "sonnenschirm", "feuerstelle", "trittsteine", "holzterrasse", "fahrrad", "gartenlampe",
          "nachttisch", "kleiderschrank", "schuhschrank", "garderobe", "teppich", "tischrund", "hocker", "stuhl", "kinderbett", "stockbett", "buecherregal", "herd", "spuelmaschine", "gefrierschrank", "theke", "spuele", "trockner", "doppelwaschtisch", "waeschestaender", "kiesbett", "pergola", "blumenkuebel", "brunnen", "steinmauer", "kraeuter", "tischtennis", "hollywood", "hundehuette", "fussballtor", "wallbox", "waermepumpe", "briefkasten", "kellerabgang", "lichtschacht", "terrasse", "fahrradgarage", "solarthermie")  # Modul 0 Build 10 und v0.15: Möbel und Außenbereich (Katalog mit 96 Gegenständen)
+_PK = re.compile(r"^pk_[a-z][a-z0-9]{1,11}_[a-z][a-z0-9]{1,23}$")  # Gegenstand aus einem Paket: pk_<paket>_<gegenstand>
 FLOOR_K = ("keller", "eg", "og", "dg", "dachboden", "garage")  # v0.16 F1: Art der Etage
 FLOOR_M = ("holz", "parkett_hell", "parkett_dunkel", "fliese", "fliese_gross", "fliese_klein", "naturstein", "teppich", "vinyl", "pflaster", "rasen")  # v0.16 A4
 _ID = re.compile(r"^[a-z0-9_]{1,24}$")
@@ -339,7 +340,7 @@ def clean_plan(raw: Any) -> dict[str, Any]:
             if it.get("fix") in (1, True):
                 o["fix"] = 1
         if it["t"] == "o":  # Möbel / Außen: Art, Größe über w/h, optional eine Entität (Pool-Temperatur, PV-Leistung, Zisterne …)
-            o["ok"] = it.get("ok") if it.get("ok") in MOB_K else "tisch"
+            o["ok"] = it.get("ok") if it.get("ok") in MOB_K or _PK.match(str(it.get("ok") or "")) else "tisch"
             o["e"] = _ent(it.get("e"))
             if isinstance(it.get("fc"), int) and not isinstance(it.get("fc"), bool) and 1 <= it["fc"] <= 8:  # v0.17: eigene Farbe
                 o["fc"] = it["fc"]

@@ -52,7 +52,7 @@
     const b = (a, v, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`, i = ed.plan.floors.findIndex((f) => f.id === fl.id), bk = ed.plan.bk || 0;
     return `<div class="mut sm" style="margin:8px 0 4px">Etage</div><div class="gschips">${b("grxub", fl.ub ? 0 : 1, "Unbeheizt", !!fl.ub)}${b("grxhl", fl.hl ? 0 : 1, "Halbe Etage", !!fl.hl)}${i > 0 ? b("grxfm", -1, "← nach vorn", false) : ""}${i < ed.plan.floors.length - 1 ? b("grxfm", 1, "nach hinten →", false) : ""}</div>
       <div class="mut sm" style="margin:8px 0 4px">Balkon und Terrasse zur Wohnfläche</div><div class="gschips">${[[0, "Nicht"], [25, "25 %"], [50, "50 %"]].map(([v, t]) => b("grxbk", v, t, bk === v)).join("")}</div>
-      <div class="mut sm">Unbeheizt: Keller oder Dachboden ohne Heizung (Heizbedarf entfällt, Wärme geht nach oben). Halbe Etage: Split-Level, im Schnitt auf halber Höhe.</div>`;
+      <div class="mut sm">Unbeheizt: ohne Heizung. Halbe Etage: Split-Level, im Schnitt halb hoch.</div>`;
   }
   _grFloorXAct(a, b) {
     if (!["grxub", "grxhl", "grxfm", "grxbk"].includes(a)) return false;

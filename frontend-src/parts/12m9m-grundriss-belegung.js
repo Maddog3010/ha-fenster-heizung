@@ -2,6 +2,13 @@
      Daten: Websocket fenster_heizung/gr_belegung (Verlauf der Bewegungs-/Präsenzmelder je Raum, 7 Tage), 10 Minuten zwischengespeichert. */
   /* Addons von Modul 0 gehören zu Sponsor Max */
   _grMax() { return !!(this._lgMax && this._lgMax()); }
+  /* Erweiterungen von Modul 0 sind Addons (gr_wlan, gr_leitungen, gr_pakete, gr_fahrzeuge): nur mit Sponsor Max und nur, wenn das Addon installiert und aktiv ist.
+     Solange die Addon-Liste noch nicht da ist (oder fehlt), gilt es als aktiv, damit nichts flackert. */
+  _grHasAd(id) {
+    const S = this._ad && this._ad.d; if (!S || S.error || !(S.addons || []).length) { if (this._adLoad && !this._ad) this._adLoad(); return true; }
+    const a = S.addons.find((x) => x.id === id); return !a || (!!a.installed && a.status === "on");
+  }
+  _grAdd(id) { return this._grMax() && this._grHasAd(id); }
   _grBelBtn(html) {
     if (!this._grMax()) return String(html);
     const on = !!this._grLy().bel;

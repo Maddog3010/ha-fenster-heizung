@@ -377,3 +377,40 @@ def test_gmap_umzugs_kopie_nach_modul0():
     assert st["fenster_heizung_grundriss"].saved["m1"] == gm.m1
     assert gm.set_m1({"r2": ""}) is True and "r2" not in gm.m1                    # leer = wieder automatisch
     m.async_stop()
+
+
+def _pk_svg():
+    return '<rect x="0" y="0" width="100" height="100" fill="F" stroke="S"/><circle cx="50" cy="50" r="20" fill="#fff"/>'
+
+
+def test_gegenstands_pakete_pruefung_und_eigene():
+    spec = importlib.util.spec_from_file_location("gr_pack_t", ROOT / "gr_pack.py")
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    ok = P.clean_pack({"id": "nordisch", "name": "Nordisch", "items": [{"id": "sofa", "n": "Sofa", "w": 210, "h": 90, "svg": _pk_svg(), "d": ["sensor:power", "böse!"]}]})
+    assert ok and ok["items"][0]["d"] == ["sensor:power"] and ok["items"][0]["w"] == 210
+    bad = {"id": "x1", "items": [{"id": "a1", "svg": "<script>alert(1)</script>"}, {"id": "a2", "svg": '<rect onclick="x" width="1"/>'},
+                                  {"id": "a3", "svg": '<rect fill="url(#p)"/>'}, {"id": "a4", "svg": '<image href="http://x/y.png"/>'}, {"id": "a5", "svg": "<!ENTITY x>"}]}
+    assert P.clean_pack(bad) is None                        # kein einziger Gegenstand besteht die Bildprüfung
+    assert P.clean_pack({"id": "Bad ID", "items": [{"id": "a1", "svg": _pk_svg()}]}) is None
+    assert len(P.clean_pack({"id": "viele", "items": [{"id": f"i{n}x", "svg": _pk_svg()} for n in range(120)]})["items"]) == P.ITEMS_MAX
+    m, gm, h, st = _setup(PLAN)
+    assert gm.set_pack({"id": "meins", "name": "Mein Paket", "items": [{"id": "tischchen", "svg": _pk_svg()}]}) == "meins"
+    assert gm.set_pack({"id": "leer", "items": []}) == "" and list(gm.packs) == ["meins"]
+    assert gm.snapshot()["packs"]["meins"]["items"][0]["id"] == "tischchen" and st["fenster_heizung_grundriss"].saved["packs"] == gm.packs
+    assert gm.del_pack("meins") is True and gm.packs == {} and gm.del_pack("meins") is False
+    m.async_stop()
+
+
+def test_paket_gegenstand_im_plan_und_mitgeliefertes_paket():
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "a", "t": "o", "fl": "eg", "ok": "pk_nordisch_sofa", "x": 10, "y": 10, "w": 60, "h": 30},
+        {"id": "b", "t": "o", "fl": "eg", "ok": "pk_BAD_x", "x": 10, "y": 10, "w": 60, "h": 30}]})
+    assert {i["id"]: i["ok"] for i in p["items"]} == {"a": "pk_nordisch_sofa", "b": "tisch"}
+    import json
+    spec = importlib.util.spec_from_file_location("gr_pack_t2", ROOT / "gr_pack.py")
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    meta = json.loads((ROOT / "addons" / "gp_nordisch" / "addon.json").read_text(encoding="utf-8"))
+    pk = P.clean_pack(json.loads((ROOT / "addons" / "gp_nordisch" / "www" / "items.json").read_text(encoding="utf-8")), "nordisch")
+    assert meta["kind"] == "pack" and meta["max"] is True and pk and len(pk["items"]) == 11

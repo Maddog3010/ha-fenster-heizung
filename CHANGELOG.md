@@ -2,6 +2,27 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b32] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, dreizehnter Teil: Erweiterungen als Addons (Teil F2/F3 des Konzepts, erste Stufe).
+
+### Neu
+- **Vier Addons für Modul 0:** WLAN-Abdeckung, Leitungen in der Wand, Gegenstands-Pakete und Fahrzeuge stehen jetzt in Einstellungen › Addons. Sie sind nur mit Sponsor Max nutzbar: Ohne Max zeigt der Katalog Bild und Beschreibung mit „Mit Sponsor Max freischalten“, installieren lässt sich nichts. Läuft Max aus, bleiben die Daten gespeichert und die Ebenen sind nur ausgeblendet.
+- **Nichts geht verloren:** Wer WLAN, Leitungen, Pakete oder Fahrzeuge bisher nutzte, bekommt die vier Addons einmal automatisch installiert. Deinstallierst du eines, verschwindet die Funktion aus dem Plan, die Daten bleiben.
+- **Sponsor-Lounge:** Neue Kachel „Haus & Grundriss ★ Max“ bei „Was du bekommst“; die Max-Liste nennt die Addons von Modul 0. README-Tabelle ergänzt.
+
+- **Gegenstands-Pakete (F2):** Ein Paket ist ein Addon mit einer Datei `www/items.json`: Gegenstände mit Name, Kategorie, Größe in cm, Bild von oben und optional den Geräte-Arten, mit denen sie sich verbinden lassen. Pakete kommen wie alle Addons aus dem Katalog-Repo (signiert, Laden, Aktualisieren, Zurückspringen) und erscheinen im Plan-Katalog als eigene Kategorie. Mitgeliefert ist „Möbel-Paket Nordisch“ mit 11 Teilen.
+- **Sicher:** Das Bild darf nur einfache Formen enthalten; Skripte, Links, Verläufe und fremde Attribute werden abgelehnt. Höchstens 80 Gegenstände je Paket.
+- **Deinstallieren ist sicher:** Gegenstände im Plan bleiben als gestrichelter Kasten „Aus Paket entfernt“ stehen. Wird das Paket wieder installiert, sind sie sofort wieder da.
+- **Eigene Pakete:** Im Pakete-Kasten des Plans lässt sich eine eigene Paket-Datei einlesen („Eigenes Paket einlesen“), sichern und entfernen. So kommen eigene Gegenstände auf ein zweites Haus. Nur mit Sponsor Max.
+- **Community-Pakete:** Ein Katalog-Eintrag kann als „community“ gekennzeichnet sein; geprüft und signiert wird wie bei allen Addons mit deinem Entwicklerschlüssel.
+
+- **Bedienung im Baukasten:** Das Blatt „Etage & Plan“ war durch die neuen Teile zu lang und wurde automatisch kleiner gezeichnet. Es ist jetzt in Seiten aufgeteilt: Etage, Haus (Etage-Optionen, Nebengebäude), Leitungen, Raster & Maßstab, Bild & Daten. Alles bleibt in normaler Schriftgröße.
+- **Wandansicht so groß wie der Plan:** Tippst du im Leitungs-Modus an eine Wand, legt sich die Wand von vorn über den ganzen Plan. „Schließen“ geht zurück zum Plan, um die nächste Wand zu wählen.
+
+### Noch offen
+- Eine Oberfläche, mit der man aus eigenen Gegenständen ein Paket erstellt (Konzept E2c „Eigene Gegenstände“). Bis dahin entsteht eine Paket-Datei von Hand.
+
 ## [2026.11.5b31] - 2026-11-29
 
 Modul 0 Haus & Grundriss, Version 0.17, zwölfter Teil, dazu Teil F1 (Keller, Dachboden, Dachschrägen) vollständig.

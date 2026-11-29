@@ -3,14 +3,14 @@
      Gespeichert im Plan unter „ln“. Ebene „Leitungen“ zeigt sie im Plan, die Liste im Reiter „Etage & Plan“ hilft beim Nachsehen und Löschen. */
   _grLnK() { return [["strom", "Strom", "#f59e0b"], ["wasser", "Wasser", "#38bdf8"], ["abwasser", "Abwasser", "#a8a29e"], ["heizung", "Heizung", "#ef4444"], ["daten", "Daten", "#a78bfa"]]; }
   _grLnBtn(html) {
-    if (!this._grMax || !this._grMax()) return String(html);
+    if (!this._grAdd || !this._grAdd("gr_leitungen")) return String(html);
     const on = !!this._grLy().ln;
     return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="ln" aria-pressed="${on}"><i style="background:#f59e0b"></i>Leitungen</button>`);
   }
   _grLnSt() { return (this._grLnS = this._grLnS || { k: "strom", v: false, hz: 115 }); }
   _grLnLen(q) { const sc = this._sfScale() || 40; return Math.hypot(q.x2 - q.x, q.y2 - q.y) / sc; }
   _grLnBox() {
-    if (!this._grMax || !this._grMax()) return "";
+    if (!this._grAdd || !this._grAdd("gr_leitungen")) return "";
     const ed = this._sfEd, P = ed && ed.plan; if (!P) return "";
     const S = this._grLnSt(), K = this._grLnK(), fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), list = (P.ln || []).filter((q) => q.fl === fl), on = !!ed.ln;
     const kn = (k) => (K.find((x) => x[0] === k) || K[0]);
@@ -20,25 +20,27 @@
       <div class="grseg" style="margin-top:6px"><button class="${!S.v ? "on" : ""}" data-act="grxlnv" data-v="0">waagerecht</button><button class="${S.v ? "on" : ""}" data-act="grxlnv" data-v="1">senkrecht</button></div>
       ${S.v ? "" : `<div class="grseg" style="margin-top:6px">${[[30, "Fußleiste 30 cm"], [115, "Steckdose 115 cm"], [250, "Decke 250 cm"]].map((h) => `<button class="${S.hz === h[0] ? "on" : ""}" data-act="grxlnh" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>`}
       <div style="margin-top:8px"><button class="btn2 ${on && ed.ln.wv ? "on" : ""}" data-act="grxlnwv">${on && ed.ln.wv ? "Wand antippen …" : "Wandansicht"}</button> <button class="btn2 ${on && !ed.ln.wv ? "on" : ""}" data-act="grxlngo">${on && !ed.ln.wv ? (ed.ln.p.length ? "Zweiten Punkt antippen …" : S.v ? "Punkt im Plan antippen …" : "Ersten Punkt antippen …") : "Leitung zeichnen"}</button>${on ? ` <button class="btn2" data-act="grxlnno">Abbrechen</button>` : ""}</div>
-      ${this._grWvSel ? this._grWvSvg(P, this._grWvSel) : ""}
+      ${this._grWvSel ? `<div style="margin-top:8px"><button class="btn2 on" data-act="grxlnwvo">Wandansicht groß zeigen</button></div>` : ""}
       ${rows ? `<div class="grlnl">${rows}</div>` : `<div class="mut sm" style="margin-top:6px">Noch keine Leitung auf dieser Etage.</div>`}
       <style>.grlnr{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.82rem}.grlnr i{width:10px;height:10px;border-radius:99px;flex:none}.grlnr span{flex:1}.grlnr button{border:0;background:transparent;color:inherit;opacity:.7;min-width:30px;min-height:30px}</style></div>`;
   }
   _grLnAct(a, v) {
-    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !(this._grMax && this._grMax())) return false;
+    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !(this._grAdd && this._grAdd("gr_leitungen"))) return false;
     if (a === "grxlnk") { S.k = v; this._render(); return true; }
     if (a === "grxlnv") { S.v = v === "1"; if (ed.ln) ed.ln.p = []; this._render(); return true; }
     if (a === "grxlnh") { S.hz = Number(v) || 115; this._render(); return true; }
     if (a === "grxlngo") { ed.ln = ed.ln && !ed.ln.wv ? null : { p: [] }; ed.meas = null; this._render(); return true; }
     if (a === "grxlnwv") { ed.ln = ed.ln && ed.ln.wv ? null : { p: [], wv: true }; ed.meas = null; this._render(); return true; }
-    if (a === "grxlnno") { ed.ln = null; this._grWvSel = null; this._render(); return true; }
+    if (a === "grxlnno") { ed.ln = null; this._grWvSel = null; this._grWvOpen = false; this._render(); return true; }
+    if (a === "grxlnwvo") { if (!ed.ln) ed.ln = { p: [], wv: true }; this._grWvOpen = true; this._render(); return true; }
+    if (a === "grxlnwvx") { this._grWvOpen = false; this._render(); return true; }
     if (a === "grxlndel") { this._sfSnap(); P.ln = (P.ln || []).filter((q) => q.id !== v); this._render(); return true; }
     return false;
   }
   /* Tipp auf den Plan im Zeichenmodus; true, wenn der Tipp verbraucht wurde */
   _grLnTap(x, y) {
     const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !ed.ln) return false;
-    if (ed.ln.wv) { const w = this._grWvPick(P, this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id, x, y); if (w) this._grWvSel = w; else this._toast("Keine Wand in der Nähe – tippe dicht an eine Wand"); this._render(); return true; }
+    if (ed.ln.wv) { const w = this._grWvPick(P, this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id, x, y); if (w) { this._grWvSel = w; this._grWvOpen = true; } else this._toast("Keine Wand in der Nähe – tippe dicht an eine Wand"); this._render(); return true; }
     const fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
     if (S.v) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, v: 1, x: Math.round(x), y: Math.round(y), x2: Math.round(x), y2: Math.round(y) }); ed.ln = { p: [] }; this._render(); return true; }
     if (ed.ln.fl && ed.ln.fl !== fl) ed.ln = { p: [] };   /* Etage gewechselt: angefangene Leitung verwerfen */
@@ -46,8 +48,16 @@
     if (ed.ln.p.length === 2) { const [a, b] = ed.ln.p; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 8) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: S.hz }); } ed.ln = { p: [], fl }; }
     this._render(); return true;
   }
+  /* Wandansicht so groß wie der Plan selbst: liegt über dem Plan, „Schließen“ geht zurück zum Plan (zum Wählen einer anderen Wand) */
+  _grWvOverlay(sr) {
+    const ed = this._sfEd, host = sr && sr.querySelector && sr.querySelector(".grcv .sfpl.edit"); if (!host || !ed || !ed.ln || !ed.ln.wv || !this._grWvSel || !this._grWvOpen || host.querySelector(".grwvo")) return;
+    const g = this._grWvSvg(ed.plan, this._grWvSel, true); if (!g) return;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    host.insertAdjacentHTML("beforeend", `<div class="grwvo" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;padding:16px 18px;background:#0b1220f2;border-radius:inherit;overflow:auto;font-size:1rem"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b style="flex:1;font-size:1.05rem">Wand von vorn</b><button class="btn2 pri" data-act="grxlnwvx" style="min-height:44px;padding:0 18px">Schließen</button></div>${g}</div>`);
+  }
   _grLnDraw(sr) {
-    if (!sr) return; const ed = this._sfEd, edit = !!(ed && ed.ln), on = !!this._grLy().ln || edit; if (!on || !(this._grMax && this._grMax())) return;
+    this._grWvOverlay(sr);
+    if (!sr) return; const ed = this._sfEd, edit = !!(ed && ed.ln), on = !!this._grLy().ln || edit; if (!on || !(this._grAdd && this._grAdd("gr_leitungen"))) return;
     const P = (edit ? ed.plan : this._grPlan()); if (!P || P.error) return; const K = this._grLnK(), kn = (k) => (K.find((x) => x[0] === k) || K[0]);
     sr.querySelectorAll("svg.grzsvg, svg.sfpe").forEach((svg) => {
       if (svg.querySelector(".grln")) return; const fl = svg.dataset.fl || (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id); let g = "";
@@ -77,12 +87,12 @@
     let best = null; this._grWvSegs(P, fl).forEach((sg) => { const d = this._grWvDist(sg, x, y)[0]; if (d <= 22 && (!best || d < best.d)) best = { d, sg }; });
     return best ? { fl, a: [best.sg[0], best.sg[1]], b: [best.sg[2], best.sg[3]] } : null;
   }
-  _grWvSvg(P, w) {
+  _grWvSvg(P, w, big) {
     const sc = (this._sfScale ? this._sfScale() : 40) / 100, sg = [w.a[0], w.a[1], w.b[0], w.b[1]], Lpx = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]), Wcm = Math.round(Lpx / sc);
     if (Wcm < 20) return "";
     const rms = (P.items || []).filter((r) => r.t === "r" && r.fl === w.fl && !r.ds), mx = (sg[0] + sg[2]) / 2, my = (sg[1] + sg[3]) / 2;
     const near = rms.filter((r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], x0 = Math.min(...p.map((q) => q[0])) - 16, x1 = Math.max(...p.map((q) => q[0])) + 16, y0 = Math.min(...p.map((q) => q[1])) - 16, y1 = Math.max(...p.map((q) => q[1])) + 16; return mx >= x0 && mx <= x1 && my >= y0 && my <= y1; });
-    const H = Math.max(200, Math.min(500, ...[Math.max(0, ...near.map((r) => r.hh || 0)) || 250])), S = Math.max(0.4, Math.min(0.9, 300 / Wcm)), PL = 34, PT = 14, Wp = Wcm * S, Hp = H * S, X = (u) => PL + (u / sc) * S * 1, Y = (h) => PT + Hp - h * S;
+    const H = Math.max(200, Math.min(500, ...[Math.max(0, ...near.map((r) => r.hh || 0)) || 250])), S = big ? Math.max(0.4, Math.min(3, 820 / Wcm, 400 / H)) : Math.max(0.4, Math.min(0.9, 300 / Wcm)), PL = 34, PT = 14, Wp = Wcm * S, Hp = H * S, X = (u) => PL + (u / sc) * S * 1, Y = (h) => PT + Hp - h * S;
     const on = (x, y, tol) => { const d = this._grWvDist(sg, x, y); return d[0] <= tol && d[1] >= -tol && d[1] <= Lpx + tol ? d[1] : null; };   /* Lage entlang der Wand oder null */
     const Kc = Object.fromEntries(this._grLnK().map((k) => [k[0], k])); let g = "", leg = new Set();
     for (let m = 0; m <= Wcm; m += 100) g += `<path d="M${PL + m * S} ${PT + Hp}v5" stroke="#64748b"/><text x="${PL + m * S}" y="${PT + Hp + 16}" text-anchor="middle" font-size="9" fill="#94a3b8">${m / 100} m</text>`;
@@ -103,7 +113,7 @@
     });
     const lg = [...leg].map((k) => `<span><i style="background:${Kc[k][2]}"></i>${Kc[k][1]}</span>`).join("");
     return `<div class="grwv"><div style="font-weight:700;margin:10px 0 4px">Wandansicht · ${String((Wcm / 100).toFixed(2)).replace(".", ",")} m × ${String((H / 100).toFixed(2)).replace(".", ",")} m</div>
-      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" width="${Math.round(PL + Wp + 14)}" role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}</svg></div>
+      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" ${big ? 'style="width:100%;max-height:78%"' : `width="${Math.round(PL + Wp + 14)}"`} role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}</svg></div>
       <div class="mut sm" style="display:flex;gap:10px;flex-wrap:wrap">${lg || (n ? "" : "Keine Leitung an dieser Wand.")}<span>Maße: Höhe in cm über dem Boden</span></div>
       <style>.grwv i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:4px}</style></div>`;
   }

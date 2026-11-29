@@ -1,0 +1,24 @@
+{
+  "id": "gp_nordisch",
+  "n": 35,
+  "name": "Möbel-Paket Nordisch",
+  "short": "Paket Nordisch",
+  "icon": "layers",
+  "tag": "11 Teile · Wohnen, Essen, Schlafen",
+  "desc": "Elf nordische Möbel für Wohnzimmer, Essplatz und Schlafzimmer: Sofa, Sessel, Tische, Stuhl, Bett, Kommode, Regal, Teppich und Stehlampe. Erscheinen im Katalog als eigene Kategorie.",
+  "version": "1.0.0",
+  "build": 1,
+  "stage": "dev",
+  "api": 1,
+  "core_min": "2026.11.5b31",
+  "needs": {
+    "domains": [],
+    "text": ""
+  },
+  "optional": [],
+  "sponsor": false,
+  "max": true,
+  "ext": "gr",
+  "kind": "pack",
+  "network": []
+}

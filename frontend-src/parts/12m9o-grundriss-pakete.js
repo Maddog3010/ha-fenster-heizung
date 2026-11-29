@@ -11,13 +11,13 @@
     ];
   }
   _grPakBox() {
-    if (!this._grMax || !this._grMax()) return "";
+    if (!this._grAdd || !this._grAdd("gr_pakete")) return "";
     const on = this._grPak || "";
-    return `<div class="grpsec"><b>Pakete <i class="spntier">Max</i></b><div class="grseg">${this._grPakL().map((p) => `<button class="${on === p[0] ? "on" : ""}" data-act="grxpak" data-v="${p[0]}" aria-pressed="${on === p[0]}">${esc(p[1])}</button>`).join("")}</div>${on ? `<div class="mut sm" style="margin-top:4px">Jetzt in den Plan tippen, dort entsteht das Paket.</div>` : ""}</div>`;
+    return `<div class="grpsec"><b>Pakete <i class="spntier">Max</i></b><div class="grseg">${this._grPakL().map((p) => `<button class="${on === p[0] ? "on" : ""}" data-act="grxpak" data-v="${p[0]}" aria-pressed="${on === p[0]}">${esc(p[1])}</button>`).join("")}</div>${on ? `<div class="mut sm" style="margin-top:4px">Jetzt in den Plan tippen, dort entsteht das Paket.</div>` : ""}${this._grPkgBox ? this._grPkgBox() : ""}</div>`;
   }
   /* Setzt das gewählte Paket um (x, y) in Pixeln; false, wenn nichts zu setzen ist */
   _grPakPlace(P, fl, x, y) {
-    const pk = this._grPakL().find((p) => p[0] === this._grPak), K = this._grMK(); if (!pk || !this._grMax()) return false;
+    const pk = this._grPakL().find((p) => p[0] === this._grPak), K = this._grMK(); if (!pk || !this._grAdd("gr_pakete")) return false;
     const sc = this._sfScale(); let n = 0;
     pk[2].forEach(([ok, dx, dy]) => {
       const kk = K.by[ok]; if (!kk) return;

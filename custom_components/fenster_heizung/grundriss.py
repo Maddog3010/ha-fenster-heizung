@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .gr_pack import clean_packs
 from .sicherheit import MAX_FLOORS, MAX_ITEMS, clean_plan
 
 _LOGGER = logging.getLogger(__name__)
@@ -202,6 +203,7 @@ class GrundrissManager:
         self.has = False                  # gibt es schon einen eigenen Plan in Modul 0?
         self.meta: dict[str, Any] = {}    # since (Umzug), src, copy_until, changed, pmap (Übernahme aus Modul 18)
         self.rooms: dict[str, str] = {}   # Plan-Raum → Bereich (Build 2)
+        self.packs: dict[str, dict[str, Any]] = {}   # eigene Gegenstands-Pakete (F2, „Eigene“), nur mit Sponsor Max
         self.m1: dict[str, str] = {}      # Plan-Raum → Raum in Modul 1 oder „-“ (v0.18: aus gmap übernommen, danach hier gepflegt)
         self._listeners: list[Callable[[], None]] = []
         self._hstore = SafeStore(hass, 1, f"{DOMAIN}_grundriss_verlauf")  # Build 4: frühere Stände ohne Hintergrundbilder
@@ -218,6 +220,7 @@ class GrundrissManager:
         if isinstance(d, dict):
             self.rooms = clean_rooms(d.get("rooms"))
             self.m1 = clean_rooms(d.get("m1"))
+            self.packs = clean_packs(d.get("packs"))
         h = await self._hstore.async_load()
         if isinstance(h, dict) and isinstance(h.get("hist"), list):
             self.hist = [x for x in h["hist"] if isinstance(x, dict) and isinstance(x.get("plan"), dict) and isinstance(x.get("id"), str)][:HIST_MAX]
@@ -251,7 +254,7 @@ class GrundrissManager:
         _LOGGER.info("Modul 0: Grundriss von Schema %s auf %s umgestellt (%s Element-IDs erneuert)", ver, SCHEMA, self.check.get("ids", 0))
 
     def _save(self, delay: float = 5) -> None:
-        self._store.async_delay_save(lambda: {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1}, delay)
+        self._store.async_delay_save(lambda: {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1, "packs": self.packs}, delay)
 
     def listen(self, cb: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(cb)
@@ -401,6 +404,24 @@ class GrundrissManager:
         self._save()
         return True
 
+    def set_pack(self, raw: Any) -> str:
+        """Eigenes Paket einspielen (oder ersetzen). Gibt die Paket-ID zurück, bei Fehlern einen leeren Text."""
+        from .gr_pack import PACKS_OWN_MAX, clean_pack
+
+        p = clean_pack(raw)
+        if p is None or (p["id"] not in self.packs and len(self.packs) >= PACKS_OWN_MAX):
+            return ""
+        self.packs = {**self.packs, p["id"]: p}
+        self._save()
+        return p["id"]
+
+    def del_pack(self, pid: Any) -> bool:
+        if not isinstance(pid, str) or pid not in self.packs:
+            return False
+        self.packs = {k: v for k, v in self.packs.items() if k != pid}
+        self._save()
+        return True
+
     def set_m1(self, patch: Any) -> bool:
         """Raum in Modul 1 je Plan-Raum setzen („-“ = bewusst keiner); leerer Wert = wieder automatisch über den Namen."""
         if not isinstance(patch, dict):
@@ -455,4 +476,4 @@ class GrundrissManager:
         return out
 
     def snapshot(self) -> dict[str, Any]:
-        return {"v": SCHEMA, "plan": self.plan, "rooms": dict(self.rooms), "m1": dict(self.m1), "has": self.has, "meta": dict(self.meta), "stats": plan_stats(self.plan), "users": self.users(), "lock": self.lock_public(), "check": dict(self.check)}
+        return {"v": SCHEMA, "plan": self.plan, "rooms": dict(self.rooms), "m1": dict(self.m1), "packs": dict(self.packs), "has": self.has, "meta": dict(self.meta), "stats": plan_stats(self.plan), "users": self.users(), "lock": self.lock_public(), "check": dict(self.check)}
