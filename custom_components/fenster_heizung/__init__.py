@@ -110,6 +110,9 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["switch", "sensor", "binary_sensor", "button"]
 RECHECK_SECONDS = 300
+PENDING_SECONDS = 60  # so oft wird ein Thermostat, das beim Zurückstellen nicht erreichbar war, erneut versucht
+PENDING_TRIES = 120  # … höchstens so oft (2 Stunden)
+VERIFY_SECONDS = 90  # so lange nach dem Zurückstellen wird geprüft, ob die Absenkung wirklich weg ist
 CMD_RETRY = (10, 60)  # Sekunden bis zum zweiten und dritten Versuch, wenn ein Thermostat den Befehl ablehnt
 
 
@@ -170,6 +173,10 @@ class WindowController:
         self.active = False  # True = Heizung gerade pausiert
         self._saved: dict[str, dict[str, Any]] = {}
         self._timer: CALLBACK_TYPE | None = None
+        self._pending_timer: CALLBACK_TYPE | None = None  # Zurückstellen eines nicht erreichbaren Thermostats wiederholen
+        self._pending_n = 0
+        self._last_restored: dict[str, Any] = {}
+        self._verify_timer: CALLBACK_TYPE | None = None
         self._retry: dict[tuple[str, str], CALLBACK_TYPE] = {}  # ausstehende Wiederholungen je Gerät und Befehl
         self._notify_timer: CALLBACK_TYPE | None = None
         self._notified = False
@@ -275,6 +282,7 @@ class WindowController:
         await self.heater.async_frost_off()  # Zusatzheizung nie ohne Regelung weiterlaufen lassen
         self.pr.stop()
         self._cancel_timer()
+        self._cancel_pending()
         self._retry_clear()
         self._cancel_notify()
         for attr in ("_unsub", "_unsub_t", "_unsub_h", "_unsub_e", "_unsub_p"):
@@ -326,18 +334,22 @@ class WindowController:
         self._signal()
 
     async def _release(self) -> None:
-        """Heizung ging aus: Pause beenden, ohne die Thermostate zurückzustellen."""
+        """Heizung ging aus: Pause beenden. Die Thermostate werden trotzdem auf ihren früheren Stand gestellt, sonst bleiben sie
+        auf Absenkung (z. B. 5 °C), wenn die Heizung später wieder startet."""
         self._cancel_timer()
         self._retry_clear()
+        self._last_restored = {e: d.get("temperature") for e, d in self._saved.items()}
+        pending = await self._restore_thermostats()
         self._energy_step()
         now = self._roll()
         if self._paused_since:
             self._seconds += max((now - self._paused_since).total_seconds(), 0)
             self._paused_since = None
-        self._saved = {}
+        self._saved = pending
         self.active = False
         await self._save()
         self._signal()
+        self._after_restore(pending)
 
     def thermostat_states(self) -> dict[str, str]:
         out = {}
@@ -1125,6 +1137,7 @@ class WindowController:
             self._timer = async_call_later(self.hass, RECHECK_SECONDS, self._suppress)
             return
         self._retry_clear()  # nichts aus der Zeit davor nachschicken
+        self._cancel_pending()
         cfg = self.cfg
         for eid in cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
@@ -1132,10 +1145,12 @@ class WindowController:
             # "off" und alle anderen Modi bleiben unberührt
             if st is None or st.state not in HEATING_MODES:
                 continue
-            self._saved[eid] = {
+            # Ein Thermostat, das vom letzten Mal noch vorgemerkt ist (war beim Zurückstellen nicht erreichbar), behält seinen echten
+            # früheren Stand; sonst würde die Absenkung (z. B. 5 °C) als „früherer Stand“ gemerkt.
+            self._saved.setdefault(eid, {
                 "hvac_mode": st.state,
                 "temperature": st.attributes.get("temperature"),
-            }
+            })
             if cfg.get(CONF_ACTION, ACTION_OFF) == ACTION_OFF and STATE_OFF in (
                 st.attributes.get("hvac_modes") or []
             ):
@@ -1158,12 +1173,13 @@ class WindowController:
         await self._save()
         self._signal()
 
-    async def _restore(self, _now) -> None:
-        self._timer = None
-        self._retry_clear()  # ein noch offenes „Aus“ darf nicht nach dem Zurückstellen ankommen
+    async def _restore_thermostats(self) -> dict[str, dict[str, Any]]:
+        """Gemerkte Thermostate auf ihren früheren Stand stellen. Zurück kommen die, die gerade nicht erreichbar waren: Sie bleiben vorgemerkt."""
+        pending: dict[str, dict[str, Any]] = {}
         for eid, data in self._saved.items():
             st = self.hass.states.get(eid)
-            if st is None or st.state == "unavailable":
+            if st is None or st.state in ("unavailable", "unknown"):
+                pending[eid] = data
                 continue
             resume = data["hvac_mode"] == "auto" and "auto" in (st.attributes.get("hvac_modes") or []) and hs_logic(hs_lookup(self.hass, eid))["auto_resume"]
             if st.state != data["hvac_mode"] or resume:
@@ -1173,15 +1189,77 @@ class WindowController:
                 continue
             if data.get("temperature") is not None:
                 await self._call("set_temperature", eid, temperature=data["temperature"])
+        return pending
+
+    def _cancel_pending(self) -> None:
+        for attr in ("_pending_timer", "_verify_timer"):
+            t = getattr(self, attr)
+            if t:
+                t()
+                setattr(self, attr, None)
+
+    def _after_restore(self, pending: dict[str, dict[str, Any]]) -> None:
+        """Nach dem Zurückstellen: nicht erreichbare Thermostate später noch einmal, alle anderen zur Kontrolle prüfen."""
+        self._cancel_pending()
+        if pending:
+            diag_log(self.hass, "warning", f"Thermostat nicht erreichbar, wird später zurückgestellt: {', '.join(pending)}", room=self.entry.title)
+            self._pending_timer = async_call_later(self.hass, PENDING_SECONDS, self._retry_pending)
+        else:
+            self._pending_n = 0
+            self._verify_timer = async_call_later(self.hass, VERIFY_SECONDS, self._verify)
+
+    async def _retry_pending(self, _now) -> None:
+        """Ein beim Zurückstellen nicht erreichbares Thermostat noch einmal zurückstellen, solange das Fenster zu ist."""
+        self._pending_timer = None
+        if self.active or not self._saved:
+            return
+        if self._any_open():  # Fenster wieder offen: der nächste Durchlauf stellt alle gemeinsam zurück
+            return
+        self._pending_n += 1
+        pending = await self._restore_thermostats()
+        self._saved = pending
+        await self._save()
+        self._signal()
+        if pending and self._pending_n < PENDING_TRIES:
+            self._pending_timer = async_call_later(self.hass, PENDING_SECONDS, self._retry_pending)
+        else:
+            self._pending_n = 0
+            self._saved = {}
+            await self._save()
+
+    async def _verify(self, _now) -> None:
+        """Prüft, ob nach dem Zurückstellen keine Absenkung hängen geblieben ist (manche Geräte übernehmen den Befehl nicht)."""
+        self._verify_timer = None
+        if not self.enabled or self.active or self._any_open() or self._heating_off():
+            return
+        low = self.cfg.get(CONF_SETBACK_TEMP, DEFAULT_SETBACK_TEMP)
+        for eid in self.cfg[CONF_THERMOSTATS]:
+            st = self.hass.states.get(eid)
+            if st is None or st.state not in HEATING_MODES:
+                continue
+            cur, want = st.attributes.get("temperature"), self._last_restored.get(eid)
+            mn = st.attributes.get("min_temp")
+            if not isinstance(cur, (int, float)) or not isinstance(want, (int, float)) or want <= cur + 0.4:
+                continue
+            if cur <= low + 0.1 or (isinstance(mn, (int, float)) and cur <= mn + 0.1):  # hängt noch auf der Absenkung, nicht vom Nutzer verstellt
+                diag_log(self.hass, "warning", f"{eid} stand nach dem Fenster noch auf {cur} °C, wird erneut auf {want} °C gestellt", entity=eid, room=self.entry.title)
+                await self._call("set_temperature", eid, temperature=want)
+
+    async def _restore(self, _now) -> None:
+        self._timer = None
+        self._retry_clear()  # ein noch offenes „Aus“ darf nicht nach dem Zurückstellen ankommen
+        self._last_restored = {e: d.get("temperature") for e, d in self._saved.items()}
+        pending = await self._restore_thermostats()
         self._energy_step()
         now = self._roll()
         if self._paused_since:
             self._seconds += max((now - self._paused_since).total_seconds(), 0)
             self._paused_since = None
-        self._saved = {}
+        self._saved = pending
         self.active = False
         await self._save()
         self._signal()
+        self._after_restore(pending)
         await self._plan_apply_if_due()  # nach dem Fenster gilt der aktuelle Plan
 
     async def _call(self, service: str, entity_id: str, *, attempt: int = 0, before: Any = None, **data: Any) -> None:
