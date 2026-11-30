@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 2 – 2026-11-30 (Stabil)
+- **Eingaben gehen nicht mehr verloren:** Getippter Text in den Dialogen (z. B. im Vertrag) verschwand, wenn sich im Hintergrund die Daten aktualisierten. Jetzt wird jede Eingabe sofort gemerkt, und das Feld mit dem Cursor bleibt aktiv.
+
 ## 1.6 Build 1 – 2026-11-20 (Stabil)
 - **Grundgebühr für Wasser und Abwasser getrennt:** Im Preis von Wasser & Abwasser gibt es jetzt „Grundgebühr Wasser“ (Zählergebühr, mit Umsatzsteuer) und „Grundgebühr Abwasser“ (ohne Umsatzsteuer). Die bisherige Zählergebühr bleibt als Grundgebühr Wasser erhalten.
 - **Grundgebühren pro Monat oder pro Jahr:** Im Preisdialog umschaltbar – für Wasser/Abwasser sowie Grundpreis und Messstellenbetrieb bei Strom und Gas. Beim Umschalten werden eingetragene Werte umgerechnet; die Vertragsansicht zeigt Jahresbetrag und Monatswert.
