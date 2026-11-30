@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 3 – 2026-11-30 (Beta)
+- **Weitere Positionen im Preis:** Netznutzung, Anbietergebühr, Reduzierung §14a EnWG und eigene Positionen, je Tag, Monat oder Jahr, mit Minus für Abzüge. Die Summe steht als „Alle festen Kosten“ in der Vertragsansicht.
+
 ## 1.6 Build 2 – 2026-11-30 (Beta)
 - **Eingaben gehen nicht mehr verloren:** Getippter Text in den Dialogen (z. B. im Vertrag) verschwand, wenn sich im Hintergrund die Daten aktualisierten. Jetzt wird jede Eingabe sofort gemerkt, und das Feld mit dem Cursor bleibt aktiv.
 

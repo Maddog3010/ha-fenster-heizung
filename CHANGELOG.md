@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b3] - 2026-11-30
+
+Dritte Testversion nach `2026.11.5`: Modul 20 bekommt weitere Positionen im Vertrag.
+
+### Neu
+- **Modul 20 · Abrechnungen: Weitere Positionen im Preis.** Im Dialog „Preis bearbeiten“ lassen sich zusätzliche Grundgebühren und Abzüge eintragen, zum Beispiel Netznutzungsgebühr, Anbietergebühr oder die Reduzierung nach §14a EnWG. Jede Position hat eine Bezeichnung und einen Betrag (negativ = Abzug), je Tag, Monat oder Jahr. Die Summe fließt in Kosten, Hochrechnung und Rechnungsprüfung ein und steht in der Vertragsansicht unter „Alle festen Kosten“.
+
 ## [2026.12.1b2] - 2026-11-30
 
 Zweite Testversion nach `2026.11.5`: Korrektur in Modul 20.
