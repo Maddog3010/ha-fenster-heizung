@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.2] - 2026-11-30
+
+Korrektur zu `2026.11.5.1`.
+
+### Behoben
+- **Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C.** Drei Ursachen sind behoben: (1) Ein Thermostat, das beim Schließen des Fensters kurz nicht erreichbar war, wurde vergessen und nie zurückgestellt; er bleibt jetzt vorgemerkt und wird jede Minute (bis zu zwei Stunden) erneut versucht. (2) Ging der Heizungs-Sensor zwischendurch auf „aus“, blieben die Thermostate auf Absenkung; sie werden jetzt trotzdem zurückgestellt. (3) Übernimmt ein Gerät den Befehl nicht (manche Homematic-, Shelly- und Danfoss-Thermostate), wird 90 Sekunden später geprüft und der Zielwert erneut gesendet; vom Nutzer verstellte Werte bleiben unberührt. Alles steht im Fehlerprotokoll.
+
 ## [2026.11.5.1] - 2026-11-30
 
 Korrektur zu `2026.11.5`.
