@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.1] - 2026-11-30
+
+Korrektur zu `2026.11.5`.
+
+### Behoben
+- **Modul 20 · Abrechnungen:** Was du im Vertragsdialog (und in den anderen Dialogen von Modul 20) gerade tippst, ging verloren, wenn sich im Hintergrund die Daten aktualisierten. Eingaben werden jetzt sofort gemerkt, und das Feld mit dem Cursor bleibt beim Neuaufbau aktiv.
+
 ## [2026.11.5] - 2026-11-30
 
 Die neue stabile Version nach 38 Testversionen: Tablet-Modus neu aufgebaut, Modul 0 „Haus & Grundriss“ ausgebaut, Zusatzheizung bei Frost, Rückmeldung zu gemeldeten Fehlern und Umfragen. Enthält alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.14.
