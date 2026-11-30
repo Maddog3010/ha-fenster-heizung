@@ -1,4 +1,4 @@
-"""Version der Oberfläche (2026.11.4.12).
+"""Version der Oberfläche (2026.11.5b12 / 2026.11.4.12).
 
 Nach einem Update läuft eine offene Seite mit dem alten panel.js weiter. Die Seite kennt deshalb ihre eigene Version (FE_VER),
 schickt sie mit jedem Fehlerbericht und bittet ums Neuladen, wenn die installierte Version eine andere ist.

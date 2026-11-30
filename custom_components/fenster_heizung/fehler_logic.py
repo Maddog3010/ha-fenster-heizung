@@ -104,7 +104,7 @@ def empty() -> dict[str, Any]:
 
 
 def add(st: dict[str, Any], *, src: str, kind: str, where: str, msg: str, today: date, version: str, ha: str = "",
-        cmd: str = "", dev: str = "") -> dict[str, Any] | None:
+        cmd: str = "", dev: str = "", chain: list[str] | None = None) -> dict[str, Any] | None:
     """Einen Fehler eintragen (bereinigt). Gibt den Eintrag zurück oder None, wenn er nicht zählt."""
     if src not in SOURCES:
         return None
@@ -130,6 +130,9 @@ def add(st: dict[str, Any], *, src: str, kind: str, where: str, msg: str, today:
         e["ha"] = ha[:20]
     if dev in ("handy", "tablet", "pc", "app"):
         e["dev"][dev] = e["dev"].get(dev, 0) + 1
+    ch = clean_chain(chain)
+    if len(ch) > 1:
+        e["chain"] = ch   # Build 12: letzte Aufrufkette (nur Stellen in Strom & Wärme)
     return e
 
 
@@ -158,6 +161,12 @@ def clean(raw: Any) -> dict[str, Any]:
                                   "vers": [str(v)[:20] for v in (e.get("vers") or [])][-5:], "ha": str(e.get("ha", ""))[:20],
                                   "dev": {str(a): int(b) for a, b in (e.get("dev") or {}).items() if a in ("handy", "tablet", "pc", "app")},
                                   "nd": max(0, int(e.get("nd", 0)))}
+                ch = clean_chain(e.get("chain"))
+                if len(ch) > 1:
+                    st["items"][k]["chain"] = ch
+                srv = clean_srv(e.get("srv"))
+                if srv:
+                    st["items"][k]["srv"] = srv
             except (TypeError, ValueError):
                 continue
     return st
@@ -178,7 +187,11 @@ def as_text(e: dict[str, Any]) -> str:
 
 
 # ------------------------------------------------------------ Build 2: Fehlerberichte senden (eigene Zustimmung)
-SCHEMA = 1
+SCHEMA = 4          # Build 12: „dev“ = Gerätearten (Handy, Tablet, Computer, App), „chain“ = bis zu 3 Stellen im eigenen Code · Build 7: „known“ = schon gesendete Fehler, für die der Server den Status zurückmeldet · Build 6: Bericht auch ohne Fehler (Tages-Meldung „0 Fehler“) und mit den Kurzzeichen der aktiven Module
+# Module, die man aus- oder einschalten kann (Kurzzeichen wie in der Versions-Statistik, dazu gr = Modul 0 und die Add-ons).
+# Modul 1 und der Kern sind immer an und brauchen kein Kürzel. Eigene Erweiterungen (x…) werden nie gemeldet.
+MOD_KEYS = ("gr", "ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "mu", "li", "ef", "ab")
+ADDON_KEYS = {"muell": "mu", "licht": "li", "abrechnung": "ab"}
 MAX_SEND = 50
 INTERVAL = 24 * 3600
 _ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -199,8 +212,20 @@ def channel_of(version: str) -> str:
     return "beta" if re.search(r"b\d+$", str(version or "")) else "stable"
 
 
-def build_report(st: dict[str, Any], version: str, ha: str = "", real: bool = True) -> dict[str, Any] | None:
-    """Der komplette Bericht – genau das wird gesendet. Nur Fehler seit dem letzten Senden (nd > 0), ohne „weglassen“."""
+def active_mods(on: Any, addons: Any = None) -> list[str]:
+    """Kurzzeichen der eingeschalteten Module (nur echtes True) und der installierten, nicht pausierten Add-ons – feste Reihenfolge."""
+    on = on if isinstance(on, dict) else {}
+    got = {k for k in MOD_KEYS if on.get(k) is True}
+    if isinstance(addons, dict):
+        got |= {ADDON_KEYS[a] for a, v in addons.items() if a in ADDON_KEYS and isinstance(v, dict) and not v.get("paused")}
+    return [k for k in MOD_KEYS if k in got]
+
+
+def build_report(st: dict[str, Any], version: str, ha: str = "", real: bool = True, mods: Any = None) -> dict[str, Any] | None:
+    """Der komplette Bericht – genau das wird gesendet. Nur Fehler seit dem letzten Senden (nd > 0), ohne „weglassen“.
+
+    Build 6: Auch ohne neue Fehler wird einmal am Tag ein Bericht mit „errors: []“ geschickt. Nur so weiß die Statistik,
+    wie viele Installationen eine Version fehlerfrei nutzen (Fehlerquote je Version). Dazu die aktiven Module als Kurzzeichen."""
     c = st.get("cfg") or clean_cfg(None)
     if real and not (c["on"] and c["id"]):
         return None
@@ -208,8 +233,12 @@ def build_report(st: dict[str, Any], version: str, ha: str = "", real: bool = Tr
     rows = [e for e in view(st) if e.get("nd", 0) > 0 and e["fp"] not in skip][:MAX_SEND]
     return {"schema": SCHEMA, "id": c["id"] if real else "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", "version": str(version)[:20],
             "channel": channel_of(version), "ha": str(ha)[:20],
+            "mods": [k for k in MOD_KEYS if isinstance(mods, (list, tuple, set)) and k in mods],
+            "known": [e["fp"] for e in view(st) if e["fp"] not in skip and e["fp"] not in {x["fp"] for x in rows} and was_sent(e)][:MAX_ENTRIES],
             "errors": [{"fp": e["fp"], "src": e["src"], "mod": e["mod"], "kind": e["kind"], "where": e["where"], "msg": e["msg"],
-                        "n": int(e["nd"]), "first": e["first"], "last": e["last"], "vers": list(e.get("vers") or [])} for e in rows]}
+                        "n": int(e["nd"]), "first": e["first"], "last": e["last"], "vers": list(e.get("vers") or []),
+                        **({"dev": sorted(k for k, v in e["dev"].items() if v)} if any(e.get("dev", {}).values()) else {}),
+                        **({"chain": list(e["chain"])} if e.get("chain") else {})} for e in rows]}
 
 
 def mark_sent(st: dict[str, Any], report: dict[str, Any], now: float) -> None:
@@ -224,3 +253,83 @@ def mark_sent(st: dict[str, Any], report: dict[str, Any], now: float) -> None:
 def is_due(st: dict[str, Any], now: float) -> bool:
     c = st.get("cfg") or {}
     return bool(c.get("on")) and now - max(c.get("last_ok", 0), c.get("last_try", 0)) >= INTERVAL
+
+
+# ------------------------------------------------------------ Build 7: Rückmeldung an den Nutzer (Status der eigenen Fehler)
+SRV_STATUS = ("offen", "arbeit", "behoben")   # „ignoriert“ meldet der Server nicht – dann zeigt die Integration nichts an
+_VER = re.compile(r"^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$")
+
+
+def was_sent(e: dict[str, Any]) -> bool:
+    """Schon einmal gesendet: „nd“ zählt seit dem letzten Senden, „n“ insgesamt – ist n größer, ging ein Teil schon raus."""
+    return int(e.get("n", 0)) > int(e.get("nd", 0))
+
+
+def vkey(v: Any) -> tuple[int, ...]:
+    """Versions-Reihenfolge wie im Worker: 2026.11.4.2 < 2026.11.4.3b1 < 2026.11.4.3 < 2026.11.5b1. Unbekannt → ganz alt."""
+    m = _VER.match(str(v or ""))
+    if not m:
+        return (0, 0, 0, 0, 0, 0)
+    y, mo, r_, h, b = m.groups()
+    return (int(y), int(mo), int(r_), int(h or 0), 0 if b is not None else 1, int(b or 0))
+
+
+def clean_srv(raw: Any) -> dict[str, str] | None:
+    if not isinstance(raw, dict) or raw.get("s") not in SRV_STATUS:
+        return None
+    fx = str(raw.get("fx") or "")
+    return {"s": raw["s"], "fx": fx if raw["s"] == "behoben" and _VER.match(fx) else "", "d": str(raw.get("d") or "")[:10]}
+
+
+def apply_status(st: dict[str, Any], report: dict[str, Any], answer: Any, today: date) -> int:
+    """Antwort des Servers übernehmen. Nur Fehler, nach denen gefragt wurde; was der Server nicht (mehr) meldet, verliert den Status."""
+    asked = {x["fp"] for x in report.get("errors", [])} | set(report.get("known", []))
+    got = answer if isinstance(answer, dict) else {}
+    n = 0
+    for fp in asked:
+        e = st.get("items", {}).get(fp)
+        if e is None:
+            continue
+        srv = clean_srv(got.get(fp))
+        if srv:
+            srv["d"] = today.isoformat()
+            e["srv"] = srv
+            n += 1
+        else:
+            e.pop("srv", None)
+    return n
+
+
+def clear_status(st: dict[str, Any]) -> None:
+    for e in st.get("items", {}).values():
+        e.pop("srv", None)
+
+
+def fix_info(e: dict[str, Any], version: str) -> dict[str, Any] | None:
+    """Was das Fehlerprotokoll zu diesem Fehler anzeigt. upd = in einer neueren Version behoben als der installierten;
+    again = trotz Fix in dieser oder einer neueren Version wieder aufgetreten."""
+    srv = e.get("srv")
+    if not srv:
+        return None
+    out: dict[str, Any] = {"s": srv["s"], "fx": srv.get("fx", ""), "upd": False, "again": False, "beta_fix": False}
+    if srv["s"] == "behoben" and srv.get("fx"):
+        fx = vkey(srv["fx"])
+        cur_beta = channel_of(version) == "beta"
+        out["beta_fix"] = channel_of(srv["fx"]) == "beta"
+        out["again"] = any(vkey(v) >= fx for v in e.get("vers") or [])
+        newer = vkey(version) < fx
+        out["upd"] = newer and (cur_beta or not out["beta_fix"])   # stabile Nutzer warten auf die nächste stabile Version
+        out["wait"] = newer and not out["upd"]
+    return out
+
+
+# ------------------------------------------------------------ Build 12: Aufrufkette
+_WHERE = re.compile(r"^[\w./-]{1,80}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$")
+
+
+def clean_chain(raw: Any) -> list[str]:
+    """Höchstens 3 Stellen im Format von where_of („gr_ent.py:171 _sync“) – nie Pfade außerhalb von Strom & Wärme."""
+    if not isinstance(raw, (list, tuple)):
+        return []
+    out = [str(x)[:120] for x in raw if isinstance(x, str) and _WHERE.match(x) and not x.startswith("/") and ".." not in x]
+    return out[:3]

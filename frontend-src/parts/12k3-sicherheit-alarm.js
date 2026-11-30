@@ -50,14 +50,29 @@
     if (!it) return null;
     const route = this._sfEscRoute(it); if (!route) return null;
     const P = this._sfx().cfg.plan;
-    return { m: it, d: route.exit, route, fl: (P.floors.find((f) => f.id === it.fl) || {}).n || "" };
+    return { m: it, d: route.exit, route, fl: (P.floors.find((f) => f.id === it.fl) || {}).n || "", down: this._sfEscDown(it, route, P) };
+  }
+  /* Fluchtweg über die Etagen: führt der Weg zur Treppe, geht er unten von der Treppe zur Außentür weiter */
+  _sfEscDown(it, route, P) {
+    if (!route || route.kind !== "s" || !route.exit || route.fallback) return null;
+    const rk = { keller: 0, eg: 1, og: 2, dg: 3, dachboden: 4 }, fl = P.floors || [], cur = fl.find((f) => f.id === it.fl); if (!cur || rk[cur.k] == null) return null;
+    const low = fl.filter((f) => rk[f.k] != null && rk[f.k] < rk[cur.k] && !f.ga).sort((a, b) => rk[b.k] - rk[a.k])[0]; if (!low) return null;
+    const cx = route.exit.x + (route.exit.w || 0) / 2, cy = route.exit.y + (route.exit.h || 0) / 2;
+    const st = P.items.filter((i) => i.fl === low.id && i.t === "s").sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+    if (!st) return { fl: low.n || low.id, none: true };
+    const r2 = this._sfEscRoute({ fl: low.id, x: st.x + (st.w || 0) / 2, y: st.y + (st.h || 0) / 2 });
+    return r2 ? { fl: low.n || low.id, route: r2, total: route.m + r2.m } : { fl: low.n || low.id, none: true };
+  }
+  _sfEscDownTxt(e) {
+    const d = e && e.down; if (!d) return "";
+    return d.none ? `Unten (${d.fl}) fand das Modul keine Treppe oder keinen Weg zur Tür – Plan prüfen.` : `Dann ${esc(d.fl)}: ${d.route.fallback ? "Luftlinie" : "Fluchtweg"} ca. ${num(d.route.m, 0)} m zur ${d.route.kind === "s" ? "Treppe" : "Tür"}, insgesamt ca. ${num(d.total, 0)} m.`;
   }
   _sfEscHint(x) {
     const it = x && this._sfx().cfg.plan.items.find((q) => q.t === "m" && q.e === x.id), e = this._sfEscapeFor(it);
     if (!e) return it ? `<div class="sfhint">${ic("info", 15)}<span>Fluchtweg: Im Grundriss ist auf dieser Etage keine Tür eingezeichnet. Mit einer Tür im Plan sucht das Modul den kürzesten Weg.</span></div>` : "";
     const r = e.route;
     return r.fallback ? `<div class="sfhint">${ic("door", 15)}<span><b>Plan prüfen:</b> Zur nächsten Tür (${esc(e.fl)}) fand das Modul keinen freien Weg und zeichnet eine Luftlinie. Sitzen die Türen auf den Wänden?</span></div>`
-      : `<div class="sfhint sfhe">${ic("door", 15)}<span>${r.kind === "s" ? "Weg zur Treppe" : "Fluchtweg zur nächsten Außentür"} (${esc(e.fl)}), ca. ${num(r.m, 0)} m, grün eingezeichnet. <b>Plan prüfen:</b> Das Modul rechnet um die Wände im Plan herum, kennt aber keine Möbel${r.unsure ? " und weiß nicht sicher, ob diese Tür nach draußen führt" : ""}.</span></div>`;
+      : `<div class="sfhint sfhe">${ic("door", 15)}<span>${r.kind === "s" ? "Weg zur Treppe" : "Fluchtweg zur nächsten Außentür"} (${esc(e.fl)}), ca. ${num(r.m, 0)} m, grün eingezeichnet. <b>Plan prüfen:</b> Das Modul rechnet um die Wände im Plan herum, kennt aber keine Möbel${r.unsure ? " und weiß nicht sicher, ob diese Tür nach draußen führt" : ""}.${this._sfEscDownTxt(e) ? " " + this._sfEscDownTxt(e) : ""}</span></div>`;
   }
   /* ---- Alarm-Ansicht */
   _sfAlarmList() { const S = this._sfx(); if (!S.det && !S.error) return []; /* Backend antwortet noch (z. B. beim Zurückwechseln in die App): kein Alarm aus Rohdaten */ const L = S.det && !S.error ? S.det : this._sfxLocal(); return L.filter((x) => x.alarm && !x.ack); }
@@ -89,7 +104,7 @@
     const more = al.length > 1 ? `<div class="sfalm">${al.slice(1, 4).map((q) => `<span>${esc(q.name)}</span>`).join("")}</div>` : "", it = C.plan.items.find((q) => q.t === "m" && q.e === x.id), esc2 = this._sfEscapeFor(it);
     return `<div class="ov sfalov"></div><div class="sfal" role="alertdialog" aria-modal="true" aria-label="Alarm ${esc(x.name)}">
       <div class="sfalt"><span class="sfalp">ALARM · ${esc(k)}</span><b>${esc(x.name)}</b><small>${esc(where || x.kind)} · seit ${this._sfFmtS(el)}</small>${more}<div class="sfals">${steps}</div>
-        ${esc2 ? `<div class="sfalf">${ic("door", 16)}<span>${esc2.route.fallback ? `Nächste Tür (${esc(esc2.fl)}): Luftlinie im Grundriss. Plan prüfen.` : `Fluchtweg ca. ${num(esc2.route.m, 0)} m im Grundriss grün eingezeichnet. Plan prüfen.`}</span></div>` : ""}</div>
+        ${esc2 ? `<div class="sfalf">${ic("door", 16)}<span>${esc2.route.fallback ? `Nächste Tür (${esc(esc2.fl)}): Luftlinie im Grundriss. Plan prüfen.` : `Fluchtweg ca. ${num(esc2.route.m, 0)} m im Grundriss grün eingezeichnet. Plan prüfen.${this._sfEscDownTxt(esc2) ? " " + this._sfEscDownTxt(esc2) : ""}`}</span></div>` : ""}</div>
       <div class="sfalr"><div class="sfali">${it && C.plan.items.some((q) => q.fl === it.fl && (q.t === "r" || q.t === "w")) ? `<svg class="sfpm" viewBox="0 0 800 480" role="img" aria-label="Grundriss mit Fluchtweg">${this._sfPlanInner(it.fl, false)}</svg>` : this._sfScene("alarm", S.det && !S.error ? S.det : this._sfxLocal())}</div>
         <button class="sfok" data-act="sfxack" data-k="${al.length > 1 ? "" : esc(x.id)}">${al.length > 1 ? "Alle verstanden" : "Verstanden"}</button>
         <div class="sffc"><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Toast">Fehlalarm: Toast</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Dampf">Dampf</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Test">Test</button><a href="tel:112" class="sf112">${ic("alert", 15)} 112 anrufen</a><button data-act="sfxalgo">Grundriss</button></div></div></div>`;

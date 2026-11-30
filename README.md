@@ -23,7 +23,7 @@ Du schaltest nur die Module ein, die du brauchst.</p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
-  <a href="#neu-in-2026114">Neu</a> ·
+  <a href="#neu-in-2026115">Neu</a> ·
   <a href="#module">Module</a> ·
   <a href="#bedienung">Bedienung</a> ·
   <a href="#labs">Labs</a> ·
@@ -84,7 +84,28 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 ---
 
-## Neu in 2026.11.4
+## Neu in 2026.11.5
+
+<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/banner_2026.11.5.png" width="760" alt="Neu in Version 2026.11.5"></p>
+
+**Dein Haus auf dem Tablet, ohne Scrollen.** Der Tablet-Modus ist komplett neu aufgebaut, Modul 0 „Haus & Grundriss“ ist stark gewachsen, und ein Elektroheizer hilft jetzt auch bei Frost. Du siehst außerdem, was aus deinem gemeldeten Fehler wird.
+
+| | Was ist neu |
+|---|---|
+| 📱 **Tablet-Modus neu aufgebaut** | Alle Module passen ohne Scrollen auf eine Seite, mit Leiste an der Seite, Reitern je Modul und Startseite. Ruhebilder (Uhr, Energie, Hausfluss, Wetter-Szene bei Warnung), Nachtruhe, wählbare Startseite und Display-Schalter auch als Licht (Kiosk Satellite) |
+| 🏠 **Modul 0 · Haus & Grundriss** | Baukasten im Vollbild mit Katalog und Suche (96 Gegenstände), Vorlagen zum Start, Keller, Dachboden und Dachschrägen, Schnitt-Ansicht, Suche „Wo ist …?“, Notfallplan zum Drucken, Möbelliste, neuer Plan-Stil „Karte“. Der Plan verbindet sich mit Rollläden, Luft, Wartung, Gerätestrom, E-Auto, Saugroboter, Kameras und NFC-Tags |
+| 💎 **Haus & Grundriss für Sponsor Max** | Zeitreise, Belegung, WLAN-Abdeckung, Leitungen in der Wand mit Wandansicht, Gegenstands-Pakete und Fahrzeuge, jetzt als Addons |
+| 🔥 **Modul 1 · Zusatzheizung bei Frost** | Ein Elektroheizer hilft mit Netzstrom, wenn es draußen friert und der Raum zu kalt bleibt. Mit Sicherheitsabfrage, Höchstdauer, Leistungs- und Preisgrenze |
+| 🛠️ **Rückmeldung zu deinen Fehlern** | Im Fehlerprotokoll siehst du, ob ein gemeldeter Fehler offen, in Arbeit oder behoben ist, und in welcher Version. Nach einem Update erscheint „Neu laden“ |
+| 🗳️ **Umfragen** | Kurze Fragen vom Entwickler, Mitmachen ist freiwillig |
+| ✨ **Neues Icon** | Flammen-Blitz im Marketplace, bei Geräten & Diensten und im Kopf jeder Seite |
+| 🛠️ **Behoben** | Hintergrundbilder gehen nicht mehr verloren · Länge und Tiefe von Heizkörpern und der Kipp-Kontakt am Fenster bleiben beim Speichern erhalten · Absturz im Vertragsdialog von Modul 20 · dazu alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.14 |
+
+> **Hinweis:** Die Zusatzheizung bei Frost schaltet einen Elektroheizer auch ohne Aufsicht ein. Nutze nur ein Gerät, das der Hersteller dafür freigibt, und stelle an der Steckdose zusätzlich ein automatisches Aus ein.
+
+<details>
+<summary><b>Neu in 2026.11.4</b></summary>
+<br>
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/banner_2026.11.4.png" width="760" alt="Neu in Version 2026.11.4"></p>
 
@@ -107,6 +128,8 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_weihnachten_start.png" width="760" alt="Startseite mit Weihnachts-Theme: Lichterkette und Adventskranz"></p>
 
 ▶️ [**Short zu 2026.11.4 auf YouTube**](https://youtube.com/@strom_und_waerme) · 📖 [**Bedienungsanleitung (PDF)**](https://github.com/Maddog3010/ha-fenster-heizung/blob/main/docs/Bedienungsanleitung.pdf), angepasst an 2026.11.4 · [Alle Änderungen](https://github.com/Maddog3010/ha-fenster-heizung/blob/main/CHANGELOG.md)
+
+</details>
 
 <details>
 <summary><b>Neu in 2026.11.3</b></summary>
@@ -190,6 +213,7 @@ Die Module 5, 6, 7, 10, 12 und 13 zeigen **Konzeptseiten** zum Durchklicken (mit
 - **Messraum:** Räume nur mit Temperatur und Feuchte, ohne Thermostat, auch außen (Terrasse, Carport). Fehlen Messräume, die noch in der Sicherung stehen, holt „Zurückholen“ sie mit Symbol, Farbe und Foto zurück.
 - **Luftentfeuchter:** Regelung nach der Raumfeuchte, Standort per Tipp, Handy oder NFC, bis zu vier Geräte, Vorziehen bei PV-Überschuss oder günstigem Strom. Mit **Nachtmodus** und eigener Nachtzeit, nachts nur bei hoher Feuchte oder ganz aus, Leise-Modus des Geräts und Meldungen erst am Morgen.
 - **Elektroheizer mit PV-Überschuss** und **Bericht** mit Heizzeit, Pausen und Ersparnis.
+- **Zusatzheizung bei Frost (neu in 2026.11.5):** Ein Elektroheizer hilft mit Netzstrom, wenn es draußen friert und der Raum zu kalt bleibt – auch ohne PV-Anlage. Mit Raumsensor (Pflicht), Uhrzeit, Laufzeitgrenzen, höchster Netzleistung und auf Wunsch einer Preisgrenze über Modul 14.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul_fenster_heizung.png" width="560" alt="Modul 1"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_entfeuchter_nacht.png" width="300" alt="Entfeuchter Nachtmodus"> <img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_entfeuchter_karte.png" width="360" alt="Entfeuchter-Karte"></p>
@@ -386,11 +410,66 @@ Addons installierst du unter **Einstellungen → Addons** und kannst sie dort je
 
 Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den aktiven Modulen. Die Einstellungen gelten nur für das jeweilige Gerät.
 
+**Neu in 2026.11.5:** quer eine Modulleiste an der Seite (hochkant unten) mit Start, vier wählbaren Modulen und „Mehr“. Die Startseite passt ohne Scrollen auf eine Seite. Der bisherige Aufbau lässt sich in den Tablet-Einstellungen wieder wählen.
+
+**Neu in 2026.11.5:** Auch Fenster & Heizung und Warmwasser passen ohne Scrollen auf eine Seite, aufgeteilt in Reiter.
+
+**Neu in 2026.11.5:** Ebenso Energie, Gerätestrom und Hausfluss.
+
+**Neu in 2026.11.5:** Dazu E-Auto, Stromtarif und Solar-Prognose.
+
+**Neu: Anleitung zu Modul 0** – [Anleitung_Modul0_Haus_Grundriss.pdf](docs/Anleitung_Modul0_Haus_Grundriss.pdf) (5 Seiten: Baukasten, Vorlagen, Suche, Notfallplan, Verbindungen).
+
+**Neu in 2026.11.5:** Haus & Grundriss: Wandansicht für Leitungen (Sponsor Max): eine Wand von vorn mit Leitungen, Steckdosen, Türen und Fenstern. Außerdem: Teil „Keller, Dachboden und Dachschrägen“ ist vollständig. Schrägen sind im Plan schraffiert mit Höhenlinien bei 1 m und 2 m, die Treppe zeigt auf der Etage darüber und darunter ihr Gegenstück, Etagen lassen sich als unbeheizt oder halbe Etage markieren und verschieben, Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche, und die Haus-Szene zeigt Keller unter der Erde und das Dach mit Gaube.
+
+**Neu in 2026.11.5:** Hintergrundbilder liegen als Dateien (kleinerer Plan-Speicher, automatische Übernahme), Leitungen lassen sich verschieben, eigene Pakete einzeln aufräumen, Garage im Schnitt.
+
+**Neu in 2026.11.5, zusätzlich:** Modul 0 verbindet den Plan mit Rollläden (Stand je Fenster, Blickrichtung), Luft (CO₂ und Feuchte je Raum), Wartung (Plakette bei fälliger Aufgabe aus Modul 15) und Kameras (Kegel leuchtet bei Bewegung).
+
+**Neu in 2026.11.5:** Haus & Grundriss: Größen-Varianten für Möbel (Bett, Sofa, Kühlschrank, Tisch …), Sets passend zur Raumart (Max), Möbelliste je Raum zum Drucken oder als Tabelle und eigene Gegenstände, die sich als Paket teilen lassen (Max).
+
+**Neu in 2026.11.5:** Haus & Grundriss: WLAN-Abdeckung, Leitungen in der Wand, Gegenstands-Pakete und Fahrzeuge sind jetzt Addons (nur Sponsor Max) und stehen in Einstellungen › Addons. Wer sie schon nutzt, bekommt sie automatisch installiert. Dazu gibt es Gegenstands-Pakete als Addons (mitgeliefert: „Möbel-Paket Nordisch“) und eigene Paket-Dateien zum Einlesen. Die Sponsor-Lounge nennt alles bei Max.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Durchsicht des Codes mit fünf Korrekturen (Pakete, Leitungen, Ebene „Geräte“, Zeitumstellung in der Zeitreise, Leitungen beim Kopieren einer Etage).
+
+**Neu in 2026.11.5:** Haus & Grundriss: Im Baukasten lässt sich je Gegenstand ein Material wählen (Holz, Stoff, Metall, Glas, Stein/Fliese, Leder). Die Zuordnung „Raum in Modul 1“ wird jetzt in Modul 0 gepflegt (die alte bleibt als Kopie). Neue Ebene „Geräte“: läuft die Waschmaschine, wo ist der Saugroboter, Verbrauch je Raum. Neue Ebene „Schnitt“: das Haus von der Seite mit Etagen, Dach und Dachschrägen. Mit Sponsor Max: Gegenstands-Pakete (ganze Zimmer-Sets mit einem Tipp setzen); die Ebenen „Belegung“, „Zeitreise“ und „WLAN“ (geschätzte Abdeckung je Raum) „Leitungen“ (Strom, Wasser, Abwasser, Heizung, Daten in der Wand mit Höhe) sowie 14 Fahrzeuge nach Marke sind ebenfalls Max-Addons.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Neue Ebenen im Plan: „Belegung“ (wie oft und wann ein Raum genutzt wird) und „Zeitreise“ (Regler, der Temperaturen, offene Fenster und Bewegung des Tages rückwärts zeigt).
+
+**Neu in 2026.11.5:** Haus & Grundriss: Ein Notfallplan lässt sich je Etage drucken oder als PDF sichern, Garage, Gartenhaus und Carport lassen sich als Nebengebäude hinzufügen, ein E-Auto zeigt seinen Ladezustand im Plan, und am Hintergrundbild kann man den Maßstab über eine bekannte Strecke setzen.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Unter „Boden & Höhe“ zeigt ein Raum eine grobe Schätzung seines Heizbedarfs, Vorlagen (Wohnung, Reihenhaus, Doppelhaushälfte, Bungalow) erleichtern den Start, und ein Suchfeld im Plan findet „Wo ist …?“ (Sicherungskasten, Haupthahn, Steckdose Büro).
+
+**Neu in 2026.11.5:** Haus & Grundriss: Modul 1 ordnet Plan-Räume jetzt auch über Sensoren und Bereiche zu, wenn der Name nicht passt.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Beim Verschieben im Baukasten zeigen Hilfslinien die Ausrichtung an anderen Gegenständen, und jeder Gegenstand kann eine eigene Farbe bekommen.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Der Reiter „Etage & Plan“ im Baukasten ist auf drei Seiten verteilt, damit auch dort nichts gescrollt werden muss, und der Technik-Katalog hat Kacheln und Seiten.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Der Baukasten füllt auf Tablet und Desktop quer den ganzen Bildschirm, mit der Werkzeugleiste im Plan, Reitern rechts und einem Katalog zum Blättern – ohne Scrollen.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Katalog als Kacheln mit Bild von oben, farbige Gegenstände, die Suche lässt sich wieder tippen, der Baukasten füllt auf Tablet und Desktop den Bildschirm.
+
+**Neu in 2026.11.5:** Haus & Grundriss: neuer Plan-Stil „Karte“ (auch für Dashboard-Karte und Export), Art der Etage, Raumhöhe und Dachschräge mit Wohnfläche, mehr Raum-Sensoren (Luftfeuchte, Fensterfläche, zuletzt belegt) und ein Ereignis bei Änderungen im Raum.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Korrektur, damit neue Gegenstände beim Speichern erhalten bleiben und der Katalog beim Scrollen nicht mehr nach oben springt, Bodenbelag und Verlegerichtung je Raum, Verlauf mit Änderungen, Schein um laufende Gegenstände und „Fest“ im Baukasten.
+
+**Neu in 2026.11.5:** Haus & Grundriss: Katalog mit Suche und Favoriten, 37 neue Gegenstände, Spiegeln und Ausrichten im Baukasten, außerdem Raum-Blatt mit drei Kacheln und „Genutzt von“, dazu eine Kachel „Haus“ auf der Startseite.
+
+**Neu in 2026.11.5:** Haus & Grundriss prüft den Plan vor dem Speichern, repariert doppelte Raum-Kennungen und sperrt den Baukasten, solange ihn jemand bearbeitet. Dazu eine neue Optik mit Haus-Szene, Kennzahlen und einer Kopfleiste (Einstellungen → Optik → „Wie bisher“).
+
+**Neu in 2026.11.5:** Tablet-Modus für die restlichen Module (Lüftung, Rollläden, Wärmepumpe, Garten, Pool, Batterie, Haus & Grundriss), jeweils ohne Scrollen.
+
+**Neu in 2026.11.5:** Tablet-Modus für Licht & Lampen, Abrechnungen und Wartung & Erinnerungen, jeweils ohne Scrollen. Beträge in den Abrechnungen sind erst nach „Beträge zeigen“ sichtbar.
+
+**Neu in 2026.11.5:** Dazu Wetter & Warnungen, Melder und Müllabfuhr. Bei einer Wetterwarnung zeigt das Ruhebild die Wetter-Szene. Die Tablet-Einstellungen haben eine neue Optik mit Reitern, dazu wählbare Startseite, Ruhebild „Uhr“, Nachtruhe (Ruhebild dunkler, Display-Licht gedimmt) und „Display testen“.
+
 - **Einschalten:** Knopf im Kopf (ab 600 px Breite), Einstellung „Automatisch“ oder Direktlink `?tablet=1`, zum Beispiel als Start-URL in Fully Kiosk.
-- **PIN:** sechs Ziffern schützen die Einstellungen. Nach fünf falschen Eingaben ist die Eingabe 60 Sekunden gesperrt.
-- **Ruhemodus** mit dunkler Uhr, Wetter, Alarm und Personen. Eine Warnung weckt das Tablet auf.
+- **PIN:** sechs Ziffern schützen die Einstellungen, im neuen Aufbau auch Heizplan, Fensterregelung und Warmwasser-Einstellungen. Nach fünf falschen Eingaben ist die Eingabe 60 Sekunden gesperrt.
+- **Ruhemodus** mit dunkler Uhr, Wetter, Alarm und Personen. Eine Warnung weckt das Tablet auf. Ab 2026.11.5 gibt es im neuen Aufbau auch die Ruhebilder Energie und Hausfluss (Einstellung „Ruhebild“).
 - **Bewegungsmelder:** Bei Bewegung geht das Display an, nach 10 oder 30 Minuten ohne Bewegung wieder aus.
-- **Modul 4** zeigt quer die Geräte-Wand mit sechs großen Kacheln.
+- **Display-Schalter:** ein Schalter, zum Beispiel „Screen“ von Fully Kiosk, oder ab 2026.11.5 ein Licht, zum Beispiel „Screen“ von Kiosk Satellite.
+- **Modul 4** zeigt quer die Geräte-Wand mit sechs großen Kacheln (Aufbau „Wie bisher“; im neuen Aufbau bis zu acht je Seite).
 
 | | Fully Kiosk (Android) | HA-App Android | HA-App iPad/iPhone |
 |---|---|---|---|
@@ -475,6 +554,8 @@ Testversionen tragen die Nummer des Updates, das sie vorbereiten: `2026.11.4b1` 
 
 Im Marketplace (bis Home Assistant 2026.10: HACS) aktualisieren, Home Assistant neu starten und die Seite neu laden (Strg+F5, in der App nach unten ziehen). Deine Einstellungen bleiben erhalten.
 
+> **Update auf 2026.11.5:** Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen und neu öffnen). Deine Einstellungen bleiben erhalten. Die Hintergrundbilder deines Grundrisses werden beim ersten Start automatisch in Dateien übernommen. Die vier Haus-&-Grundriss-Addons für Sponsor Max werden bei Bestandsnutzern einmal automatisch installiert.
+
 > **Update auf 2026.11.4:** Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen und neu öffnen). Bestehende Elektroheizer werden beim ersten Start automatisch in die neue Geräteliste übernommen, deine Raum-Einstellungen bleiben unverändert. Der Grundriss aus Modul 11 ist schon seit den Testversionen in Modul 0 umgezogen; Modul 11 und Modul 18 lesen ihn von dort. Das Weihnachts-Theme startet von selbst am 1. Dezember.
 
 > **Update auf 2026.11.3:** Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen und neu öffnen). Das neue Haus-Energiebuch beginnt beim Update zu zählen, Auswertungen daraus füllen sich mit der Zeit. Wer die neue Optik nicht möchte, stellt in den Modulen unter **Anpassen → Aussehen** auf „wie bisher“.
@@ -490,24 +571,54 @@ Seit `2026.11.4` fragt die Integration einmalig, ob sie **anonym mitteilen darf,
 **Was gesendet wird** (höchstens 1× pro Tag):
 
 ```json
-{ "schema": 2, "id": "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", "version": "2026.11.4", "channel": "stable", "modules": ["ww", "en", "gs"] }
+{ "schema": 3, "id": "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", "version": "2026.11.4", "channel": "stable", "modules": ["ww", "en", "gs"], "ha": "2026.11" }
 ```
 
 - `id`: eine zufällige Kennung, die erst bei „Ja“ erzeugt wird. Sie hat keinen Bezug zu dir, deinem Home Assistant oder deinem GitHub-Konto.
 - `version` und `channel`: die installierte Versionsnummer und ob es eine stabile oder eine Testversion (Beta) ist.
 - `modules`: welche Module eingeschaltet sind, nur als Kurzzeichen (z. B. `ww` = Modul 2 Warmwasser). Nur diese festen Kurzzeichen werden angenommen, eigene Erweiterungen und alles andere nie.
+- `ha` (ab 2026.11.5): die Home-Assistant-Version ohne Patch-Stufe, z. B. `2026.11`. Damit lässt sich entscheiden, ab wann alte Home-Assistant-Versionen nicht mehr unterstützt werden müssen.
+
+**Fehlerberichte** (eigene Zustimmung, eigene Kennung, Einstellungen → System → Fehlerprotokoll): Ab 2026.11.5 geht einmal am Tag ein Bericht raus – auch ohne neue Fehler als `"errors": []` („0 Fehler“), damit sich eine Fehlerquote je Version berechnen lässt. Er enthält zusätzlich die Kurzzeichen der aktiven Module (`"mods": ["gr", "ev"]`) für „Fehler je Modul“. Sonst bleibt alles wie bisher: bereinigte Programmfehler, keine Namen, Entitäten, Werte oder IP-Adressen.
+
+Ab 2026.11.5 enthält der Bericht außerdem die Fehler-IDs schon gesendeter Fehler (`"known"`). Der Server antwortet nur mit dem Status dieser eigenen Fehler (offen, in Arbeit, behoben in …), damit das Fehlerprotokoll „Behoben in … – Update installieren“ anzeigen kann. Weggelassene Fehler werden nie abgefragt.
+
+Ab 2026.11.5 kennt die Oberfläche ihre eigene Version. Läuft nach einem Update noch eine alte, nicht neu geladene Seite (zum Beispiel auf einem Wandtablet), kommen deren Fehler nicht ins Fehlerprotokoll und werden nicht gesendet. Die Seite zeigt stattdessen „Update installiert – Neu laden“, im Tablet-Modus lädt sie einmal von selbst neu.
+
+Ab 2026.11.5 enthält ein Fehler außerdem bis zu drei Stellen im Code von Strom & Wärme (`"chain"`, z. B. `gr_ent.py:171 _sync`) und – bei Fehlern der Oberfläche – die Geräteart (`"dev"`: Handy, Tablet, Computer oder App). Keine Pfade außerhalb der Integration, keine Gerätenamen oder Modelle.
 
 **Was nie gesendet wird:** Name, E-Mail, Standort, Räume, Geräte, Sensor- und Verbrauchswerte, Anwesenheit, die Instanz-ID von Home Assistant und Zugangsdaten. Die IP-Adresse wird auf dem Server weder gespeichert noch protokolliert.
 
-**Wohin:** an einen Statistik-Dienst des Entwicklers, der auf Cloudflare läuft (ein kleiner Worker mit Datenbank), nicht bei einem Analyse-Dienst. Gespeichert werden Kennung, Version, Kanal, die Modul-Kurzzeichen sowie erster und letzter Tag der Meldung, keine IP-Adressen. Cloudflare sieht als Betreiber technisch die Verbindungsdaten, wertet sie aber nicht für diese Statistik aus. Kennungen, die 180 Tage nicht gemeldet haben, werden automatisch gelöscht. Die Auswertung sieht nur der Entwickler (Anmeldung per E-Mail-Code).
+**Wohin:** an einen Statistik-Dienst des Entwicklers, der auf Cloudflare läuft (ein kleiner Worker mit Datenbank), nicht bei einem Analyse-Dienst. Gespeichert werden Kennung, Version, Kanal, die Modul-Kurzzeichen, die Home-Assistant-Version (ohne Patch-Stufe) sowie erster und letzter Tag der Meldung, keine IP-Adressen. Cloudflare sieht als Betreiber technisch die Verbindungsdaten, wertet sie aber nicht für diese Statistik aus. Kennungen, die 180 Tage nicht gemeldet haben, werden automatisch gelöscht. Die Auswertung sieht nur der Entwickler (Anmeldung per E-Mail-Code).
 
 **Deine Rechte und Kontrolle:** Unter **Einstellungen → System → Versions-Statistik** kannst du jederzeit ausschalten, die genaue Meldung ansehen, die Kennung erneuern und **deine Daten auf dem Server löschen**. Beim Ausschalten wird der Server gebeten, die Kennung zu vergessen. Fragen oder Löschwünsche: support@stromwaerme.dev. Die Zahlen sind Untergrenzen (nur Teilnehmende zählen) und zeigen Trends, keine absolute Nutzerzahl.
 
 Der Dienst ist offen: `statistik-worker/` (Cloudflare Worker, Anleitung in `docs/Anleitung_Statistik-Cloudflare-Worker.pdf`) und alternativ `statistik-server/` (eigener Container, z. B. Proxmox).
 
+---
+
+## Umfragen und Datenschutz
+
+Ab `2026.11.5` kann der Entwickler kurze **Umfragen** stellen, zum Beispiel welches Modul als Nächstes ausgebaut werden soll. Mitmachen ist **freiwillig**. Eine neue Umfrage erscheint für Administratoren einmal als Fenster (nie im Tablet-Modus), als Karte auf der Startseite und unter **Einstellungen → System → Umfragen**. Nach „Später“ kommt das Fenster höchstens noch einmal nach 3 Tagen, eine neue Umfrage frühestens nach einer Woche.
+
+**Abruf:** Etwa 1× pro Tag holt die Integration die Liste der Umfragen von `stats.stromwaerme.dev`. Dabei wird **nichts** über deine Installation mitgeschickt – keine Kennung, keine Version, keine Module. Alle bekommen dieselbe Liste, und ob eine Umfrage zu deinem Kanal oder deinen Modulen passt, entscheidet dein Home Assistant selbst. Wie bei jeder Verbindung sieht der Server technisch die IP-Adresse; sie wird nicht gespeichert. Mit **„Umfragen laden“ → Aus** wird nichts mehr abgerufen.
+
+**Antworten** werden erst gesendet, wenn du auf „Absenden“ tippst:
+
+```json
+{ "schema": 1, "survey": "3f9a1c0b7d2e", "rev": 1, "rid": "5b1e9c2a-8f4d-4a7b-9c1e-2d6f0a8b3c45", "version": "2026.11.5", "channel": "stable", "answers": { "q1": 0, "q2": 4, "q3": "Mehr Anleitungen" } }
+```
+
+- `rid`: ein Zufallscode **nur für diese eine Umfrage**. Er ist nicht die Kennung der Versions-Statistik und verbindet deine Antworten verschiedener Umfragen nicht miteinander. Mit ihm kannst du genau deine Antwort ändern oder löschen.
+- `answers`: nur das, was du ausgewählt oder geschrieben hast. Freitext ist freiwillig (höchstens 500 Zeichen) – bitte keine Namen oder Adressen hineinschreiben.
+- Nicht gesendet: Name, Standort, Räume, Geräte, Messwerte. Die IP-Adresse wird nicht gespeichert.
+
+**Ändern und löschen:** Bis zum Ende der Umfrage kannst du deine Antwort ändern oder zurückziehen. **„Meine Antworten auf dem Server löschen“** entfernt jederzeit alle Antworten dieser Installation. Antworten werden spätestens 12 Monate nach Ende der Umfrage automatisch gelöscht. Ein Zwischenstand (nur Zahlen, nie Freitexte) wird nur gezeigt, wenn der Entwickler ihn freigibt, und erst ab 10 Antworten.
+
 ## Wichtige Hinweise
 
 - Die Integration schaltet **Thermostate, Elektroheizer, Heizstäbe, Pumpen, Luftentfeuchter und auf Wunsch die Wallbox**. Prüfe nach der Einrichtung, ob alles wie gewünscht reagiert. Die Nutzung erfolgt auf eigene Verantwortung.
+- Die Zusatzheizung bei Frost schaltet einen Elektroheizer auch ohne Aufsicht ein. Nutze nur ein Gerät, das der Hersteller dafür freigibt, ohne Verlängerungskabel, und stelle an der Steckdose zusätzlich ein automatisches Aus ein.
 - Die Warmwasser-Regelung ersetzt keinen Verbrühschutz und keine Sicherheitseinrichtung deiner Anlage.
 - Module in den Stufen In Entwicklung, Beta und Vorabversion, Labs und Testversionen können sich ändern.
 - Energie- und Kostenwerte, Ersparnis, Prognosen und Rechner sind **Schätzungen**.
@@ -568,6 +679,7 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 | Wächter, Woche voraus, Was wäre wenn … | | ✓ |
 | Haus-Autopilot, Heizplan-Assistent | | ✓ |
 | Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras (ab 2026.11.4.4b4) | | ✓ |
+| Haus & Grundriss: Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge (ab 2026.11.5) | | ✓ |
 | Beta-Versionen (ab 2026.11.2) | 3 Tage nach Erscheinen | sofort |
 
 <details open>
@@ -628,6 +740,7 @@ Lieber ohne GitHub-Anmeldung? Dann gibt es weiter einen **Sponsor-Schlüssel**: 
 - Die technische Kennung bleibt `fenster_heizung`, nur der Anzeigename ist „Strom & Wärme“.
 - `panel.js` wird aus `frontend-src/parts` gebaut: `python3 frontend-src/build.py` (mit `--check` nur prüfen). Dabei entsteht `02b-releases.js` aus `CHANGELOG.md`.
 - **Neue Version veröffentlichen:** Eintrag `## [2026.12.1] - JJJJ-MM-TT` in `CHANGELOG.md`, `version` in `manifest.json` setzen, `build.py` ausführen, auf GitHub ein Release mit demselben Tag ohne `v` anlegen (Testversion: **Set as a pre-release**).
+- **Branches:** `main` = stabile Version (nur Hotfixes 2026.11.5.x, Release ohne pre-release, Ziel `main`). `beta` = nächste Version (2026.12.1b1, b2 …, Release mit **Set as a pre-release**, Ziel `beta`). Hotfix: Branch von `main` → Pull Request nach `main` → Release → danach `main` in `beta` übernehmen (bei Konflikten: `manifest.json` die Beta-Version behalten, `CHANGELOG.md` beide Einträge, dann `build.py`). Nie von `beta` nach `main` für einen Hotfix. Ist die Version fertig: `beta` per Pull Request nach `main`, Version ohne `b`.
 - **Modulversionen** stehen in `MV` in `02-konstanten.js` (`v`, Build `b`, Datum, Paket, Änderungsliste). Neue Funktion: Version +0.1, Build 1. Fehlerbehebung: Build +1.
 - Schreibende WebSocket-Befehle sind Administratoren vorbehalten. WebSocket-Felder heißen nie `id` (`dev`, `entry`, `ref` stattdessen).
 - **Sponsor Max:** `coach.py` (Energie-Coach, Monatsbericht), `waechter.py` (Wächter, Woche voraus), `autopilot.py` (Haus-Autopilot, Heizplan-Assistent), `mx_extras.py`/`mx_logic.py`/`mx_ent.py` (Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras), im Dashboard `12k-sponsor-s3.js`, `12o-max.js` und `12f2-mqx.js`.

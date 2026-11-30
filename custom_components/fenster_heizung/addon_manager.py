@@ -45,6 +45,8 @@ DL_TIMEOUT = 60
 STAGES = ("dev", "beta", "vorab", "stabil")
 # Phase 3: frühere Labs, die jetzt Addons sind. Wer das Lab an hatte, bekommt das Addon einmal automatisch.
 MIGRATE = {"mm": "muell", "li": "licht"}
+# Modul 0: diese Erweiterungen waren bis b31 fest eingebaut und sind jetzt Addons. Wer sie bisher hatte, bekommt sie einmal automatisch installiert.
+GR_EXT = ("gr_wlan", "gr_leitungen", "gr_pakete", "gr_fahrzeuge")
 
 
 def vkey(v: Any) -> tuple[int, ...]:
@@ -68,7 +70,7 @@ def clean_meta(raw: Any, path: str, src: str) -> dict[str, Any] | None:
         "api": int(raw.get("api") or 1), "core_min": str(raw.get("core_min") or ""),
         "needs": {"domains": [str(d) for d in needs.get("domains") or [] if isinstance(d, str)][:6], "text": str(needs.get("text") or "")[:80]},
         "optional": [str(x) for x in raw.get("optional") or [] if isinstance(x, str)][:12],
-        "sponsor": bool(raw.get("sponsor")), "network": [str(x) for x in raw.get("network") or []][:8],
+        "sponsor": bool(raw.get("sponsor")), "max": bool(raw.get("max")), "kind": "pack" if raw.get("kind") == "pack" else "", "community": bool(raw.get("community")), "ext": raw["ext"] if isinstance(raw.get("ext"), str) and re.match(r"^[a-z]{2,12}$", raw["ext"]) else "", "network": [str(x) for x in raw.get("network") or []][:8],
         "path": path, "src": src,
     }
 
@@ -89,6 +91,14 @@ def _scan_dir(base: str, src: str) -> dict[str, dict[str, Any]]:
             _LOGGER.warning("Addon %s: addon.json ist nicht lesbar", name)
             continue
         if meta and meta["id"] == name:  # <id>.old und .neu_<id> fallen hier heraus
+            if meta.get("kind") == "pack":  # F2: Gegenstands-Paket, Inhalt aus www/items.json (streng geprüft)
+                try:
+                    from .gr_pack import clean_pack
+
+                    with open(os.path.join(p, "www", "items.json"), encoding="utf-8") as fh:
+                        meta["pack"] = clean_pack(json.load(fh), meta["id"][3:] if meta["id"].startswith("gp_") else meta["id"])
+                except (OSError, ValueError):
+                    meta["pack"] = None
             js = os.path.join(p, "www", "panel.js")
             meta["js_mtime"] = int(os.path.getmtime(js)) if os.path.isfile(js) else 0
             meta["size"] = sum(os.path.getsize(os.path.join(r, x)) for r, _, fs in os.walk(p) for x in fs if "__pycache__" not in r)
@@ -185,6 +195,16 @@ class AddonManager:
                 on.remove(lab)
                 changed = True
             self.migrated.append(lab)
+        for aid in GR_EXT:
+            key = f"ext:{aid}"
+            if key in self.migrated:
+                continue
+            self.migrated.append(key)
+            if aid in self.avail and aid not in self.inst:
+                m = self.avail[aid]
+                self.inst[aid] = {"v": m["version"], "b": m["build"], "src": m["src"], "ts": int(time.time()), "paused": False}
+                if not await self._load(aid):
+                    self.inst.pop(aid, None)
         if changed:
             labs["on"] = on
             lay["labs"] = labs
@@ -338,6 +358,10 @@ class AddonManager:
             spn = self.hass.data.get(DOMAIN, {}).get("sponsor")
             if spn is not None and not spn.snapshot().get("active"):
                 return False, "Nur für Sponsoren.", []
+        if meta.get("max"):  # Erweiterungen von Modul 0 (WLAN, Leitungen, Pakete, Fahrzeuge): nur mit Sponsor Max
+            spn = self.hass.data.get(DOMAIN, {}).get("sponsor")
+            if spn is not None and not spn.is_max():
+                return False, "Mit Sponsor Max freischalten.", []
         hints = []
         for dom in meta["needs"]["domains"]:
             if not any(s.startswith(dom + ".") for s in self.hass.states.async_entity_ids(dom)):

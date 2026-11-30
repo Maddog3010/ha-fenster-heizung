@@ -14,6 +14,7 @@
     if (!this._hass || S.busy || (!force && S.d && age < 60000) || (!force && S.err && age < 10000)) return;
     S.busy = true;
     this._hass.callWS({ type: "fenster_heizung/gr_get" }).then((r) => { S.d = r || null; S.err = false; })
+      .then(() => { const g0 = (this._cfg && this._cfg.layout && this._cfg.layout.gmap) || {}; if (S.d && !(S.d.meta && S.d.meta.gmap) && Object.keys(g0).length && this._admin && this._admin() && !this._grGmapBusy) { this._grGmapBusy = true; return this._hass.callWS({ type: "fenster_heizung/gr_set", gmap_merge: g0 }).then((r2) => { if (r2) S.d = r2; }).catch(() => {}).finally(() => { this._grGmapBusy = false; }); } })   /* v0.18: einmalige Umzugs-Kopie der Zuordnung gmap nach Modul 0 */
       .catch(() => { S.err = true; })
       .finally(() => { S.busy = false; S.ts = Date.now(); if (this._grPend) { const q = this._grPend; this._grPend = null; if (S.d) { this._grEdit(q[0], q[1]); return; } this._toast("Der Grundriss ist gerade nicht erreichbar – bitte gleich nochmal versuchen"); } const a = this._mdActive && this._mdActive(); if (a === "gr" || a === "li" || (a === "fh" && this._view && this._view() === "plan")) this._render(); });
   }
@@ -49,10 +50,11 @@
     return s + `<rect x="0" y="${H0 + H}" width="248" height="14" fill="#06101a" opacity=".55"/></svg>`;
   }
   _grBigOn() { if (this._grBig == null) { try { this._grBig = localStorage.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
-  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false }); }
+  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false, wl: false, ln: false, sch: false, gd: false, sl: true, ro: false, lu: false, wt: true }); }
   _grPage() {
-    const S = this._grS0(), P = this._grPlan(), adm = this._admin(), sfOn = this._mdList().some((m) => m.id === "sf");
-    const css = `<style>.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
+    const tv = !!this._grTv;   /* Tablet-Modus: nur Anzeige, ohne Kopf, Reiter, Bearbeiten und Antippen */
+    const S = this._grS0(), P = this._grPlan(), adm = this._admin() && !tv, sfOn = this._mdList().some((m) => m.id === "sf");
+    const css = `<style>${this._grLookNew() ? this._grLookCss() : ""}.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
       .grh svg.grhs{width:min(40%,220px);flex:none;height:auto}.grh .k{font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#5eead4}.grh .b{font-size:1.5rem;font-weight:750;color:#fff;margin:2px 0}.grh .s{color:#a5b8cc;font-size:.86rem}
       .grh .v{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.grh .v button{border:1px solid #ffffff2e;background:#ffffff0f;color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer}.grh .v button.pri{background:var(--teal);border-color:var(--teal);color:var(--on-acc,#042f2e)}
       .grt{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.grt button{border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:var(--card);color:var(--primary-text-color);border-radius:999px;padding:8px 16px;font:inherit;font-weight:650}.grt button.on{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.grt button:disabled{opacity:.45}.grt small{font-weight:500;opacity:.8}
@@ -69,8 +71,8 @@
       .gred .ch{display:flex;gap:6px;flex-wrap:wrap}.gred .ch span{border-radius:999px;padding:3px 10px;font-size:.74rem;background:#ffffff14}.gred .ch span.off{opacity:.5;text-decoration:line-through}
       .gred button{border:1px solid #ffffff33;background:#ffffff10;color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
       .grsty{display:inline-flex;gap:6px;margin-left:auto;flex-wrap:wrap}.grsty button{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:none;color:var(--primary-text-color);border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;cursor:pointer}
-      .grsty button.on{border-color:var(--teal);color:var(--teal)}.grsty i{width:12px;height:12px;border-radius:4px;display:inline-block}.grsty .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grsty .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grsty .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}
-      .grv svg{display:block;width:100%;height:auto;border-radius:14px}.grv.grv-modern{background:#0d1524}.grv.grv-bauplan{background:#0a3566}.grv.grv-hell{background:#f7f4ee}
+      .grsty button.on{border-color:var(--teal);color:var(--teal)}.grsty i{width:12px;height:12px;border-radius:4px;display:inline-block}.grsty .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grsty .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grsty .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}.grsty .sw-karte{background:linear-gradient(135deg,#f2efe9 50%,#8bc56a 50%)}
+      .grv svg{display:block;width:100%;height:auto;border-radius:14px}.grv.grv-modern{background:#0d1524}.grv.grv-bauplan{background:#0a3566}.grv.grv-hell{background:#f7f4ee}.grv.grv-karte{background:#f2efe9}
       .grio{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.grio .card{margin:0;display:flex;flex-direction:column;gap:8px}.grio .card h3{margin:0;font-size:1rem;display:flex;align-items:center;gap:8px}
       .grio .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grio .row .btn2{flex:0 0 auto}.grio .nums{display:flex;gap:6px;flex-wrap:wrap}.grio .nums span{border-radius:8px;padding:3px 9px;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent)}
       .grio label.btn2{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -97,16 +99,16 @@
     if (this._sfEd && this._sfEd.host === "gr" && adm) return css + this._grEditHead(this._sfEd) + this._sfPlan(this._grT());
     const UN = { fh: "Modul 1", sf: "Modul 11", li: "Modul 18" }, uTxt = users.map((u) => UN[u] || u).join(", ").replace(/, ([^,]*)$/, " und $1");
     const edit = adm ? `<button data-act="grxedit">${ic("pencil", 14)} Bearbeiten</button>` : "";
-    const hero = `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
-      <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div><div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
-    const tab = ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
+    const LN = this._grLookNew(), hero = LN ? this._grHeroNew(P, D, st, fls, uTxt, edit) : `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
+      <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:var(--warning-color,#f59e0b)">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}<div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
+    const tab = tv ? "plan" : ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
     const tb = (k, t) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`;
     const narrow = this._narrow || (this.clientWidth || 999) < 600;
     let tabs = `<div class="grt">${tb("plan", "Plan")}${tb("raeume", `Räume (${rq.n})${rq.open ? ` <b class="grtb">${rq.open}</b>` : ""}`)}${tb("ebenen", "Ebenen")}${adm ? tb("io", "Sichern &amp; Einlesen") : ""}${adm ? tb("einst", "Einstellungen") : ""}</div>`;
-    if (narrow) tabs = this._grNav(tab, rq, adm, P, fls);   /* Build 3: Handy – eine Zeile statt fünf */
+    if (narrow || LN) tabs = this._grNav(tab, rq, adm, P, fls);   /* Build 3: Handy – eine Zeile statt fünf */
     if (tab === "einst" && adm) return css + hero + tabs + this._grSetView(D);
     if (tab === "io" && adm) return css + hero + tabs + this._grIoView(P, D);
-    if (!items.some((i) => i.t === "r")) return css + hero + tabs + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div></div>`;
+    if (!items.some((i) => i.t === "r")) return css + (tv ? "" : hero + tabs) + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div>${adm && this._grTplBox ? this._grTplBox() : ""}</div>`;
     if (tab === "raeume") return css + hero + tabs + this._grRoomsView(P);
     if (tab === "ebenen") return css + hero + tabs + this._grLayersView(P);
     const fl = fls.some((f) => f.id === this._grFl) ? this._grFl : fls[0].id, ly = this._grLy(), here = items.filter((i) => i.fl === fl);
@@ -114,20 +116,20 @@
     if (!rs.length) Object.assign(B, { x0: 0, y0: 0, x1: 800, y1: 480 });
     const sty = this._grStyle(), dims = this._grDimsOn(), cw = this._grFull ? (window.innerWidth || 390) : (this.clientWidth || 390);
     const big = narrow && this._grBigOn();   /* 2026.11.4.4b3: Handy zeigt den Plan wie im Bearbeiten – große Schrift + Symbolleiste nur auf Wunsch (Ansicht ▾) */
-    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: true, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun } });
+    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: !tv, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun } });
     const nL = items.filter((i) => i.t === "l").length, nM = items.filter((i) => i.t === "m").length, liOn = !!(this._liOn && this._liOn());
     const bar = fls.length > 1 ? `<span class="sffl">${fls.map((f) => `<button class="${f.id === fl ? "on" : ""}" data-act="grxfl" data-k="${esc(f.id)}">${esc(f.n)}</button>`).join("")}</span>` : "";
-    const lyr = `<div class="grl">${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled title=\"Addon „licht“ ist aus\""}><i style="background:#ffb36b"></i>Lampen · Modul 18 (${nL})</button>` : ""}<button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder · Modul 11 (${nM})</button>${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik (${items.filter((i) => i.t === "h").length})</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte (${items.filter((i) => i.t === "g").length})</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel (${items.filter((i) => i.t === "o").length})</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun" title="Sonnenlicht durch die Fenster"><i style="background:#fbbf24"></i>Sonne</button><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow" title="Temperatur aus Modul 1 und Bewegung"><i style="background:#2dd4bf"></i>Jetzt</button><span class="grsty">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"]].map(([k, t]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}"><i class="sw-${k}"></i>${t}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button></span></div>`;
+    const lyr = `<div class="grl">${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled title=\"Addon „licht“ ist aus\""}><i style="background:#ffb36b"></i>Lampen · Modul 18 (${nL})</button>` : ""}<button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder · Modul 11 (${nM})</button>${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik (${items.filter((i) => i.t === "h").length})</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte (${items.filter((i) => i.t === "g").length})</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel (${items.filter((i) => i.t === "o").length})</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun" title="Sonnenlicht durch die Fenster"><i style="background:#fbbf24"></i>Sonne</button><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow" title="Temperatur aus Modul 1 und Bewegung"><i style="background:#2dd4bf"></i>Jetzt</button><span class="grsty">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"], ["karte", "Karte"]].map(([k, t]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}"><i class="sw-${k}"></i>${t}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button></span></div>`;
     const lyrN = `<div class="grl rail"><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow"><i style="background:#2dd4bf"></i>Jetzt</button><button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder ${nM}</button>${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled"}><i style="background:#ffb36b"></i>Lampen ${nL}</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte ${items.filter((i) => i.t === "g").length}</button>` : ""}${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik ${items.filter((i) => i.t === "h").length}</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel ${items.filter((i) => i.t === "o").length}</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun"><i style="background:#fbbf24"></i>Sonne</button></div>`;
     const VB = this._grVB ? this._grVB(G.vb, fl) : G.vb;
-    const card = `<div class="card${this._grFull ? " grfull" : ""}${narrow ? " grpc" : ""}">${narrow ? (this._grFull ? this._grNav("plan", rq, adm, P, fls) : "") + lyrN : `<h2>${ic("home", 18)}Grundriss<span class="sfhr">${this._grChkChip ? this._grChkChip(P) : ""}${bar}${edit ? edit.replace("<button", '<button class="sfed"') : ""}</span></h2>${lyr}`}
-      ${ly.sun && this._grSunBar ? this._grSunBar(P, fl) : ""}<div class="grv grv-${sty}">${this._grZoomBar ? this._grZoomBar(fl) : ""}<svg class="grzsvg${VB !== G.vb ? " zm" : ""}" data-fl="${esc(fl)}" data-vb="${G.vb.x} ${G.vb.y} ${G.vb.w} ${G.vb.h}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Grundriss ${esc((fls.find((f) => f.id === fl) || {}).n || "")}">${G.svg}</svg></div></div>`;
+    const card = `<div class="card${this._grFull ? " grfull" : ""}${narrow ? " grpc" : ""}">${narrow ? (this._grFull ? this._grNav("plan", rq, adm, P, fls) : "") + (this._grZrBtn ? this._grZrBtn(this._grBelBtn ? this._grBelBtn(lyrN) : lyrN) : this._grBelBtn ? this._grBelBtn(lyrN) : lyrN) : LN ? (this._grZrBtn ? this._grZrBtn(this._grBelBtn ? this._grBelBtn(this._grLayerBar(lyr)) : this._grLayerBar(lyr)) : this._grLayerBar(lyr)) : `<h2>${ic("home", 18)}Grundriss<span class="sfhr">${this._grChkChip ? this._grChkChip(P) : ""}${bar}${edit ? edit.replace("<button", '<button class="sfed"') : ""}</span></h2>${lyr}`}
+      ${ly.sun && this._grSunBar ? this._grSunBar(P, fl) : ""}${tv || !this._grFindBox ? "" : this._grFindBox()}${this._grZrBar ? this._grZrBar() : ""}<div class="grv grv-${sty}">${this._grZoomBar ? this._grZoomBar(fl) : ""}<svg class="grzsvg${VB !== G.vb ? " zm" : ""}" data-fl="${esc(fl)}" data-vb="${G.vb.x} ${G.vb.y} ${G.vb.w} ${G.vb.h}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Grundriss ${esc((fls.find((f) => f.id === fl) || {}).n || "")}">${G.svg}</svg></div></div>`;
     const since = meta.since ? new Date(meta.since).toLocaleDateString("de-DE") : "", until = meta.copy_until ? new Date(meta.copy_until).toLocaleDateString("de-DE") : "";
     const info = `<div class="grinfo">
       <div class="card"><b>${ic("users", 15)} Genutzt von</b><small>${esc(uTxt)}. Einmal gezeichnet, überall derselbe Plan.</small></div>
       <div class="card"><b>${ic("shield", 15)} Umzug aus Modul 11</b><small>${since ? `Am ${since} übernommen${meta.src === "sf" ? " aus Modul 11" : ""}. Die Kopie vom alten Stand wird bis ${until} aufgehoben.` : "Der Plan liegt jetzt im Kern von Strom &amp; Wärme."}</small></div>
       <div class="card"><b>${ic("pencil", 15)} Bearbeiten</b><small>Im Baukasten hier in Modul 0 – auch „Bearbeiten“ in Modul 1, 11 und 18 führt hierher und danach zurück. Alle Module sehen die Änderung sofort.</small></div></div>`;
-    return css + hero + tabs + card + info;
+    return tv ? css + card : css + hero + tabs + card + (LN ? "" : info);
   }
   /* Build 3 (2026.11.4.1): Werkzeugleiste auf dem Handy – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile.
      „Ansicht“ klappt Stil und Maße auf, „⋯“ die Reiter (Räume, Ebenen, Sichern, Einstellungen) und den Plan-Check. */
@@ -139,25 +141,50 @@
     const row = `<div class="grtn">${left}${adm && tab === "plan" ? `<button data-act="grxedit" aria-label="Bearbeiten">${ic("pencil", 14)}</button>` : ""}<button class="sp${M === "more" ? " on" : ""}" data-act="grxmenu" data-k="more" aria-expanded="${M === "more"}" aria-label="Mehr">⋯${rq.open || warn ? ` <b class="grtb">${(rq.open || 0) + (warn ? 1 : 0) || "!"}</b>` : ""}</button></div>`;
     const t = (k, x) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}">${x}</button>`;
     const menu = M === "more" ? `<div class="grmn">${t("plan", "Plan")}${t("raeume", `Räume (${rq.n})${rq.open ? ` <b class="grtb">${rq.open}</b>` : ""}`)}${t("ebenen", "Ebenen")}${adm ? t("io", "Sichern &amp; Einlesen") : ""}${adm ? t("einst", "Einstellungen") : ""}${chk}</div>`
-      : M === "view" && tab === "plan" ? `<div class="grmn">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"]].map(([k, x]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}">${x}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button><button class="${this._grBigOn() ? "on" : ""}" data-act="grxbig" aria-pressed="${this._grBigOn()}" title="Größere Schrift, Temperatur und Symbole als Leiste oben im Raum">🔍 Groß</button></div>` : "";
+      : M === "view" && tab === "plan" ? `<div class="grmn">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"], ["karte", "Karte"]].map(([k, x]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}">${x}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button><button class="${this._grBigOn() ? "on" : ""}" data-act="grxbig" aria-pressed="${this._grBigOn()}" title="Größere Schrift, Temperatur und Symbole als Leiste oben im Raum">🔍 Groß</button></div>` : "";
     return row + menu;
   }
   /* ---- Baukasten in Modul 0 (Build 3) */
   _grT() { return this._mdList().some((m) => m.id === "sf") && this._sfStat ? this._sfStat() : { l: [], al: [] }; }
   _grModName(id) { return { fh: "Modul 1 · Wärmekarte", sf: "Modul 11 · Sicherheit", li: "Modul 18 · Licht", gr: "Modul 0" }[id] || "Modul 0"; }
-  _grEdit(from, tool) {
+  /* v0.13 (B4): Bearbeitungs-Sperre – pro Browser-Tab eine Kennung; das Backend hält die Sperre 15 Minuten ohne Aktion */
+  _grSid() { if (!this._grSidV) this._grSidV = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); return this._grSidV; }
+  _grLockCall(action, force) { return this._hass.callWS({ type: "fenster_heizung/gr_lock", action, sid: this._grSid(), ...(force ? { force: true } : {}) }); }
+  _grLockMine() { return !!(this._sfEd && this._sfEd.host === "gr"); }
+  _grLockTick() {
+    clearInterval(this._grLkT); this._grLkT = null;
+    if (!this._grLockMine()) return;
+    this._grLkT = setInterval(() => {
+      if (!this._grLockMine()) { clearInterval(this._grLkT); this._grLkT = null; return; }
+      this._grLockCall("keep").then((r) => { if (!r.ok && this._grLockMine()) this._grLockCall("take").then((r2) => { if (!r2.ok) this._toast("Die Bearbeitungs-Sperre gehört jetzt jemand anderem – Speichern kann abgelehnt werden"); }).catch(() => {}); }).catch(() => {});
+    }, 4 * 60 * 1000);
+  }
+  _grLockErr(e, fallback) {
+    const c = e && e.code, m = e && e.message;
+    if (c === "locked" || c === "invalid_plan") return m || fallback;
+    return fallback;
+  }
+  _grEdit(from, tool, force) {
     if (!this._admin()) return;
     if (this._mdState().on.gr === false) { this._modal = { type: "grxeditoff", from: from || "gr", tool: tool || "" }; this._renderModal(); return; }
+    if (!this._grRaw()) { this._grPend = [from, tool]; this._grLoad(true); return; }   /* noch nicht geladen (z. B. aus Modul 11): nach dem Laden weiter */
+    this._grLockCall("take", !!force).then((r) => {
+      if (r.ok) { this._grEdit2(from, tool); return; }
+      this._modal = { type: "grxlocked", from: from || "gr", tool: tool || "", by: (r.lock && r.lock.by) || "jemand anderem", since: r.lock && r.lock.since }; this._renderModal();
+    }).catch(() => this._grEdit2(from, tool));   /* älteres Backend ohne Sperre: wie bisher */
+  }
+  _grEdit2(from, tool) {
     const P = this._grRaw();
-    if (!P) { this._grPend = [from, tool]; this._grLoad(true); return; }   /* noch nicht geladen (z. B. aus Modul 11): nach dem Laden weiter */
     const plan = JSON.parse(JSON.stringify({ ...P, floors: P.floors && P.floors.length ? P.floors : [{ id: "eg", n: "EG" }], items: P.items || [], bg: P.bg || {} }));
     this._sfEd = { plan, sel: "", tool: tool || "select", host: "gr", from: from || "gr" };
+    if (this._grTplPend && this._grTplApply) { const k = this._grTplPend; this._grTplPend = ""; this._grTplApply(k); }   /* D5: Vorlage zum Start */
     if (plan.floors.some((f) => f.id === this._grFl)) this._sfFlId = this._grFl;
     if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad();   /* Melder für die Werkzeuge */
-    this._modal = null; this._renderModal(); this._grTab = "plan"; this._mdActiveSet("gr"); this._render();
+    this._modal = null; this._renderModal(); this._grTab = "plan"; this._mdActiveSet("gr"); this._render(); this._grLockTick();
     try { this.shadowRoot.querySelector(".gred").scrollIntoView({ block: "start" }); } catch (_) { /* egal */ }
   }
   _grEditHead(ed) {
+    if (this._grLookNew && this._grLookNew()) return "";   /* neue Optik: wie im Konzept ohne Titelband – der Baukasten füllt den Bildschirm */
     const ms = this._mdList(), sf = ms.some((m) => m.id === "sf"), li = !!(this._liOn && this._liOn());
     return `<div class="gredh">${ic("pencil", 16)}<b>Grundriss bearbeiten</b><span>Modul 0 · ein Plan für Modul 1${sf ? ", 11" : ""}${li ? " und 18" : ""} – nach dem Speichern sofort überall${ed.from && ed.from !== "gr" ? `, danach zurück zu ${esc(this._grModName(ed.from))}` : ""}</span></div>`;
   }
@@ -165,11 +192,13 @@
     const S = this._grS0();
     if (S.d) S.d = { ...S.d, plan: p };   /* sofort zeigen */
     if (this._sfxD && this._sfxD.d && this._sfxD.d.cfg) this._sfxD.d = { ...this._sfxD.d, cfg: { ...this._sfxD.d.cfg, plan: p } };
-    this._hass.callWS({ type: "fenster_heizung/gr_set", plan: p })
-      .then((r) => { S.d = r; S.ts = Date.now(); if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); })
-      .catch(() => { this._toast("Der Grundriss konnte nicht gespeichert werden – bitte nochmal versuchen"); this._grDirty(); });
+    this._hass.callWS({ type: "fenster_heizung/gr_set", plan: p, sid: this._grSid() })
+      .then((r) => { S.d = r; S.ts = Date.now(); if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); const n = r.check && r.check.ids; if (n) this._toast(`${n} ${n === 1 ? "Element hatte" : "Elemente hatten"} eine doppelte Kennung und ${n === 1 ? "bekam" : "bekamen"} eine neue – nichts ging verloren`); })
+      .catch((e) => { this._toast(this._grLockErr(e, "Der Grundriss konnte nicht gespeichert werden – bitte nochmal versuchen")); this._grDirty(); });
   }
   _grEditDone(ed, saved) {
+    clearInterval(this._grLkT); this._grLkT = null;
+    this._grLockCall("release").then((r) => { const S = this._grS0(); if (S.d) { S.d = { ...S.d, lock: r.lock || null }; this._render(); } }).catch(() => {});
     const to = ed && ed.from && ed.from !== "gr" && this._mdList().some((m) => m.id === ed.from) ? ed.from : "";
     if (to) { if (to === "sf") this._sfT = "pl"; this._mdActiveSet(to); }
     this._render();
@@ -181,7 +210,7 @@
     const c = (t) => it.filter((i) => i.t === t).length, nFl = this._grFloors(P).length, bgN = Object.values(P.bg || {}).filter(Boolean).length;
     const T = sf ? this._grT() : { l: [] }, pm = new Set(it.filter((i) => i.t === "m" && i.e).map((i) => i.e)), mFree = (T.l || []).filter((d) => !pm.has(d.id)).length;
     const lamps = li && this._liLamps ? this._liLamps() : [], lFree = lamps.filter((x) => !x.pe && !x.grp).length;
-    const gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
+    const gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
     const btn = (act, txt, k, t, pri) => adm ? `<button class="btn2${pri ? " pri" : ""}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}${t ? ` data-t="${esc(t)}"` : ""}>${txt}</button>` : "";
     const vis = (k, on, dis) => `<button class="btn2" data-act="grxly" data-k="${k}" ${dis ? "disabled" : ""} aria-pressed="${on}">${on ? "Im Plan sichtbar" : "Im Plan ausgeblendet"}</button>`;
     const card = (o) => `<div class="card${o.off ? " off" : ""}"><div class="hd"><i style="background:${o.c}22;color:${o.c}">${ic(o.i, 18)}</i><div><b>${o.n}</b><small>${o.s}</small></div></div><div class="nums">${o.nums.map((x) => `<span class="${x[1] ? "w" : ""}">${x[0]}</span>`).join("")}</div><div class="mut sm">${o.d}</div><div class="ft">${o.ft}</div></div>`;
@@ -216,7 +245,7 @@
     const dt = (t) => { const d = new Date(t); return isNaN(d) ? "–" : `${d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}<small>${this._ago((Date.now() - d) / 3600000)}</small>`; };
     const withBg = this._grExBg !== false;
     const hist = !hd ? `<div class="mut sm">Verlauf wird geladen …</div>` : !(hd.hist || []).length ? `<div class="mut sm">Noch kein früherer Stand. Ab jetzt merkt sich Modul 0 vor jedem Speichern, Einlesen oder Wiederherstellen den vorherigen Stand (die letzten 15).</div>`
-      : `<div class="grhist">${hd.hist.map((h, i) => `<div class="grhr"><span class="dt">${dt(h.t)}</span><span class="tx">${esc(this._grStTxt(h.stats || {}))}<small>gespeichert über ${esc(BY[h.by] || h.by)} · ersetzt durch ${esc(BY[h.next] || h.next || "–")}${i === 0 ? " · <b>letzter Stand vor jetzt</b>" : ""}</small></span><button class="btn2" data-act="grxrest" data-k="${esc(h.id)}">Wiederherstellen</button></div>`).join("")}</div>`;
+      : `<div class="grhist">${hd.hist.map((h, i) => `<div class="grhr"><span class="dt">${dt(h.t)}</span><span class="tx">${esc(this._grStTxt(h.stats || {}))}${this._grChgTxt ? this._grChgTxt(h.chg) : ""}<small>gespeichert über ${esc(BY[h.by] || h.by)} · ersetzt durch ${esc(BY[h.next] || h.next || "–")}${i === 0 ? " · <b>letzter Stand vor jetzt</b>" : ""}</small></span><button class="btn2" data-act="grxrest" data-k="${esc(h.id)}">Wiederherstellen</button></div>`).join("")}</div>`;
     const cp = hd && hd.copy ? `<div class="grhr cp"><span class="dt">${ic("shield", 16)}</span><span class="tx"><b>Umzugs-Kopie aus Modul 11</b> · ${esc(this._grStTxt(hd.copy.stats || {}))}<small>Stand beim Umzug am ${esc(new Date(hd.copy.t).toLocaleDateString("de-DE"))} · aufgehoben bis ${esc(new Date(hd.copy.until).toLocaleDateString("de-DE"))}</small></span><button class="btn2" data-act="grxrest" data-k="umzug">Wiederherstellen</button></div>` : "";
     return `<div class="grio">
       <div class="card"><h3>${ic("download", 18)} Als Datei sichern</h3><div class="nums">${this._grStTxt(st).split(" · ").map((x) => `<span>${x}</span>`).join("")}${st.bg ? `<span>${st.bg} Hintergrundbild${st.bg === 1 ? "" : "er"}</span>` : ""}</div>
@@ -227,6 +256,7 @@
         <div class="mut sm">Liest eine gesicherte Datei aus Modul 0 – oder eine ältere aus dem Baukasten von Modul 11. Du siehst vorher, was sich ändert, und wählst: <b>ersetzen</b> oder <b>als weitere Etagen hinzufügen</b>. Der jetzige Stand landet im Verlauf.</div>
         <div class="row" style="margin-top:auto"><label class="btn2 pri">${ic("upload", 15)} Datei wählen<input type="file" accept="application/json,.json" data-f="grximp" hidden></label></div></div>
       </div>
+      <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:center">${ic("alert", 18)} Notfallplan zum Aushängen</h3><div class="mut sm" style="margin-bottom:8px">Eine Seite je Etage im hellen Stil mit Ausgängen und Notfall-Punkten (Haupthahn, Sicherungskasten, Feuerlöscher …) – zum Ausdrucken für Gäste oder Babysitter. Im Druckfenster kannst du auch „Als PDF sichern“ wählen.</div><button class="btn2 pri" data-act="grxnotf">${ic("download", 15)} Drucken / als PDF</button></div>
       <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:center">${ic("clock", 18)} Verlauf</h3><div class="mut sm" style="margin-bottom:6px">Vor jedem Speichern legt Modul 0 den vorherigen Stand hier ab – ohne Hintergrundbilder, die bleiben beim Wiederherstellen wie sie sind.</div>${hist}${cp}</div>`;
   }
   /* Datei gelesen → Vorschau-Fenster */
@@ -278,7 +308,7 @@
   _grRoomsView(P) {
     const adm = this._admin(), fls = this._grFloors(P), fo = fls.map((f) => f.id), fn = Object.fromEntries(fls.map((f) => [f.id, f.n]));
     const rs = (P.items || []).filter((i) => i.t === "r").sort((x, y) => fo.indexOf(y.fl) - fo.indexOf(x.fl) || String(x.n || "").localeCompare(String(y.n || ""), "de"));
-    const all = this._gpAll ? this._gpAll() : [], gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, R = this._grRooms(), st = this._hass.states;
+    const all = this._gpAll ? this._gpAll() : [], gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), R = this._grRooms(), st = this._hass.states;
     const inR = (r, i) => (this._sfInRoom ? this._sfInRoom(r, i.x, i.y) : i.x > r.x && i.x < r.x + r.w && i.y > r.y && i.y < r.y + r.h);
     const lampsByArea = {}; if (this._liOn && this._liOn()) Object.keys(st).filter((e) => e.startsWith("light.") && !Array.isArray((st[e].attributes || {}).entity_id)).forEach((e) => { const a = this._grEntArea(e); if (a) lampsByArea[a] = (lampsByArea[a] || 0) + 1; });
     let withA = 0, withF = 0;
@@ -299,7 +329,9 @@
   _grSetView(D) {
     const meta = D.meta || {}, users = (D.users || []).filter((u) => u !== "gr"), on = this._mdState().on.gr !== false, UN = { fh: "Modul 1 (Wärmekarte)", sf: "Modul 11 (Melder)", li: "Modul 18 (Lichtkarte)" };
     const dt = (x) => (x ? new Date(x).toLocaleDateString("de-DE") : "");
+    const lk = this._grLook();
     return `<div class="card"><h2>${ic("sliders", 18)}Einstellungen</h2>
+      <div class="vrow"><span>Optik<small class="mut" style="display:block">Neu: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen. „Wie bisher“ zeigt die Reiter und den alten Banner. Gilt nur für diesen Browser.</small></span><span class="gschips"><button class="gsch ${lk === "new" ? "sel" : ""}" data-act="grxlook" data-k="new">Neue Optik</button><button class="gsch ${lk === "classic" ? "sel" : ""}" data-act="grxlook" data-k="classic">Wie bisher</button></span></div>
       <div class="vrow"><span>Modul 0 eingeschaltet<small class="mut" style="display:block">Wird von ${esc(users.map((u) => UN[u] || u).join(", "))} genutzt. Ausschalten blendet nur diese Seite aus – der Plan bleibt gespeichert und in den anderen Modulen sichtbar.</small></span><button class="sw ${on ? "on" : ""}" data-act="grxoff" aria-pressed="${on}" aria-label="Modul 0 ein- oder ausschalten"></button></div>
       <div class="vrow"><span>Umzug aus Modul 11<small class="mut" style="display:block">${meta.since ? `Am ${dt(meta.since)} übernommen.${meta.copy_until ? ` Die Kopie vom alten Stand wird bis ${dt(meta.copy_until)} aufgehoben.` : ""}` : "Kein Umzug nötig – der Plan wurde direkt hier angelegt."}${meta.pmap ? ` Zuordnungen aus Modul 18 am ${dt(meta.pmap)} übernommen.` : ""}</small></span></div>
       <div class="vrow"><span>Zuletzt geändert<small class="mut" style="display:block">${meta.changed ? `${new Date(meta.changed).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}${meta.by === "gr" ? " im Baukasten von Modul 0" : meta.by === "sf" ? " über Modul 11" : ""}` : "–"}</small></span></div>
@@ -323,6 +355,10 @@
     if (m.type === "grxrest") { const H = this._grH && this._grH.d, h = m.k === "umzug" ? H && H.copy : H && (H.hist || []).find((x) => x.id === m.k); return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Stand wiederherstellen?</b><span>${m.k === "umzug" ? "Umzugs-Kopie aus Modul 11" : h ? esc(new Date(h.t).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="mut sm">${h ? `Danach: <b style="color:var(--primary-text-color)">${esc(this._grStTxt(h.stats || {}))}</b>. ` : ""}Der jetzige Stand landet im Verlauf, du kannst also wieder zurück. Hintergrundbilder bleiben, wie sie jetzt sind. Modul 1, 11 und 18 sehen den Stand sofort.</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="grxrestgo" data-k="${esc(m.k)}">Wiederherstellen</button></div></div>`; }
+    if (m.type === "grxlocked") { const t = m.since ? new Date(m.since).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+      return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Grundriss wird bearbeitet</b><span>Modul 0 · Haus &amp; Grundriss</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+        <div class="mut sm"><b style="color:var(--primary-text-color)">${esc(m.by)}</b> bearbeitet den Grundriss gerade${t ? ` (seit ${t} Uhr)` : ""}. Damit nichts überschrieben wird, ist der Baukasten für dich gesperrt. Die Sperre endet, sobald die Bearbeitung beendet ist oder 15 Minuten lang nichts passiert.</div>
+        <div class="foot2" style="margin-top:14px"><button class="btn2 pri" data-act="close">Okay</button><button class="btn2" data-act="grxlockgo" data-from="${esc(m.from)}" data-tool="${esc(m.tool)}">Trotzdem übernehmen</button></div></div>`; }
     if (m.type === "grxeditoff") return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Modul 0 einschalten?</b><span>Haus &amp; Grundriss</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="mut sm">Der Baukasten liegt jetzt in <b style="color:var(--primary-text-color)">Modul 0 · Haus &amp; Grundriss</b>. Zum Bearbeiten wird Modul 0 eingeschaltet. ${m.from && m.from !== "gr" ? `Nach dem Speichern geht es zurück zu ${esc(this._grModName(m.from))}.` : ""}</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="grxeditgo">Einschalten und bearbeiten</button></div></div>`;
@@ -363,23 +399,31 @@
     if (a === "grximpr") { const m = this._modal; if (m && m.type === "grximp") { m.rooms = !m.rooms; this._renderModal(); } return true; }
     if (a === "grximpgo") {
       const m = this._modal; if (!m || m.type !== "grximp") return true;
-      const p = this._grImpPlan(m), msg = { type: "fenster_heizung/gr_set", plan: p, src: "import" }, S = this._grS0();
+      const p = this._grImpPlan(m), msg = { type: "fenster_heizung/gr_set", plan: p, src: "import", sid: this._grSid() }, S = this._grS0();
       if (m.mode === "replace" && m.rooms && m.o.rooms) msg.rooms = m.o.rooms;
       this._modal = null; this._renderModal();
       this._hass.callWS(msg).then((r) => { S.d = r; S.ts = Date.now(); this._grHLoad(true); if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); const s2 = this._grSt(r.plan); this._toast(`Eingelesen: ${s2.fl} Etagen, ${s2.r} Räume – der vorherige Stand liegt im Verlauf`); })
-        .catch(() => this._toast("Einlesen hat nicht geklappt – die Datei passt nicht"));
+        .catch((e) => this._toast(this._grLockErr(e, "Einlesen hat nicht geklappt – die Datei passt nicht")));
       return true;
     }
     if (a === "grxrest") { this._grHLoad(); this._modal = { type: "grxrest", k }; this._renderModal(); return true; }
     if (a === "grxrestgo") {
       const S = this._grS0(); this._modal = null; this._renderModal();
-      this._hass.callWS({ type: "fenster_heizung/gr_restore", bid: k }).then((r) => { const { h, ...d } = r; S.d = d; S.ts = Date.now(); if (this._grH) { this._grH.d = h; this._grH.ts = Date.now(); } if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); this._toast("Stand wiederhergestellt"); })
-        .catch(() => this._toast("Dieser Stand ist nicht mehr da"));
+      this._hass.callWS({ type: "fenster_heizung/gr_restore", bid: k, sid: this._grSid() }).then((r) => { const { h, ...d } = r; S.d = d; S.ts = Date.now(); if (this._grH) { this._grH.d = h; this._grH.ts = Date.now(); } if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); this._toast("Stand wiederhergestellt"); })
+        .catch((e) => this._toast(this._grLockErr(e, "Dieser Stand ist nicht mehr da")));
       return true;
     }
-    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell"].includes(k) ? k : "modern"; try { localStorage.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxchip") {   /* v0.14: Kennzahl-Chips der Haus-Szene springen in den Plan */
+      const ly = this._grLy(); this._grTab = k === "rooms" ? "raeume" : "plan";
+      if (k === "win") { ly.sf = true; ly.now = true; } else if (k === "lamp") { ly.licht = true; }
+      if (k === "chk") { this._modal = { type: "grxchk" }; this._renderModal(); return true; }
+      this._grMenu = ""; this._render(); return true;
+    }
+    if (a === "grxlook") { this._grLookV = k === "classic" ? "classic" : "new"; try { localStorage.setItem("fh_gr_look", this._grLookV); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell", "karte"].includes(k) ? k : "modern"; try { localStorage.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxdims") { this._grDim = !this._grDimsOn(); try { localStorage.setItem("fh_gr_dims", this._grDim ? "1" : "0"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxedit") { this._grEdit((b && b.dataset && b.dataset.k) || "gr", (b && b.dataset && b.dataset.t) || ""); return true; }
+    if (a === "grxlockgo") { const m = this._modal || {}; this._modal = null; this._renderModal(); this._grEdit(m.from, m.tool, true); return true; }
     if (a === "grxeditgo") { const m = this._modal || {}, s = this._mdState(); s.on.gr = true; this._mdSave(); this._modal = null; this._grEdit(m.from, m.tool); return true; }
     if (a === "grxgo") { if (this._mdList().some((x) => x.id === k)) { this._mdActiveSet(k); this._render(); } return true; }
     if (a === "grxsfon") { this._toast("Der Baukasten liegt bis Build 3 noch in Modul 11. Schalte Modul 11 unter Einstellungen → Module ein."); return true; }

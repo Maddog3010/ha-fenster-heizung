@@ -733,7 +733,7 @@ def _current_options(entry) -> dict[str, Any]:
     raw = cur.get(CONF_NOTIFY_SERVICE)
     if isinstance(raw, str):
         cur[CONF_NOTIFY_SERVICE] = [x for x in re.split(r"[,;\s]+", raw) if x]
-    for key in (CONF_BLOCK_FROM, CONF_BLOCK_TO, "htr_from", "htr_to"):
+    for key in (CONF_BLOCK_FROM, CONF_BLOCK_TO, "htr_from", "htr_to", "htr_frost_from", "htr_frost_to"):
         if isinstance(cur.get(key), str) and len(cur[key]) >= 5:
             cur[key] = cur[key][:5]
     return cur
@@ -803,7 +803,16 @@ async def ws_heizer_get(hass: HomeAssistant, connection, msg: dict) -> None:
     if mgr is None:
         connection.send_error(msg["id"], "not_ready", "Noch nicht bereit")
         return
-    connection.send_result(msg["id"], mgr.snapshot())
+    connection.send_result(msg["id"], _heizer_snapshot(hass, mgr))
+
+
+def _heizer_snapshot(hass: HomeAssistant, mgr) -> dict:
+    """Heizerliste samt Angaben für die Zusatzheizung bei Frost (Strompreis aus Modul 14)."""
+    out = mgr.snapshot()
+    pv = hass.data.get(DOMAIN, {}).get("pv")
+    if pv is not None:
+        out["frost"] = pv.frost_info()
+    return out
 
 
 async def _heizer_do(hass: HomeAssistant, connection, msg: dict, fn) -> None:
@@ -820,7 +829,7 @@ async def _heizer_do(hass: HomeAssistant, connection, msg: dict, fn) -> None:
     pv = hass.data.get(DOMAIN, {}).get("pv")
     if pv is not None:
         hass.async_create_task(pv.async_evaluate())  # gleich neu verteilen, nicht erst im nächsten Takt
-    connection.send_result(msg["id"], {"result": res, **mgr.snapshot()})
+    connection.send_result(msg["id"], {"result": res, **_heizer_snapshot(hass, mgr)})
 
 
 @websocket_api.require_admin
@@ -1816,20 +1825,107 @@ async def ws_gr_get(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], hs.snapshot())
 
 
+_GR_SID = vol.All(str, vol.Length(min=1, max=40))
+
+
+def _gr_who(connection) -> str:
+    """Name des Administrators für die Bearbeitungs-Sperre."""
+    return str(getattr(getattr(connection, "user", None), "name", "") or "Administrator")[:40]
+
+
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"])})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_set", vol.Optional("rooms"): dict, vol.Optional("m1"): dict, vol.Optional("pack_import"): dict, vol.Optional("pack_del"): str, vol.Optional("pack_item_del"): [str], vol.Optional("gmap_merge"): dict, vol.Optional("plan"): dict, vol.Optional("src"): vol.In(["gr", "import"]), vol.Optional("sid"): _GR_SID})
 @websocket_api.async_response
 async def ws_gr_set(hass: HomeAssistant, connection, msg: dict) -> None:
-    """Modul 0: Raumliste ändern (Build 2) und Plan aus dem Baukasten speichern (Build 3). Nur Administratoren."""
+    """Modul 0: Raumliste ändern (Build 2) und Plan aus dem Baukasten speichern (Build 3). Nur Administratoren.
+    v0.13: Der Plan wird geprüft (Fehler „invalid_plan“) und ein anderes Gerät mit Bearbeitungs-Sperre blockiert das Schreiben (Fehler „locked“)."""
+    from .grundriss import LockedError, PlanError
     hs = hass.data.get(DOMAIN, {}).get("grundriss")
     if hs is None:
         connection.send_error(msg["id"], "not_ready", "Haus & Grundriss ist noch nicht bereit")
         return
     if "plan" in msg:
-        hs.set_plan(msg["plan"], msg.get("src", "gr"))  # Baukasten oder Datei (Build 4); Modul 11 zieht über listen() nach
+        try:
+            hs.lock_check(msg.get("sid"))
+            hs.set_plan(msg["plan"], msg.get("src", "gr"))  # Baukasten oder Datei (Build 4); Modul 11 zieht über listen() nach
+        except LockedError as err:
+            connection.send_error(msg["id"], "locked", f"Der Grundriss wird gerade von {err.lock.get('by') or 'jemand anderem'} bearbeitet.")
+            return
+        except PlanError as err:
+            connection.send_error(msg["id"], "invalid_plan", str(err))
+            return
+        if msg.get("sid"):
+            hs.lock_keep(msg["sid"])
     if "rooms" in msg:
         hs.set_rooms(msg["rooms"])
+    if "m1" in msg:
+        hs.set_m1(msg["m1"])
+    if "pack_import" in msg:  # F2: eigenes Gegenstands-Paket einlesen (nur Sponsor Max)
+        if not _gr_max(hass):
+            connection.send_error(msg["id"], "no_max", "Eigene Pakete gibt es nur mit Sponsor Max.")
+            return
+        if not hs.set_pack(msg["pack_import"]):
+            connection.send_error(msg["id"], "invalid_pack", "Das Paket ist ungültig: Es braucht eine ID (Kleinbuchstaben), mindestens einen Gegenstand mit einfachem Bild von oben und höchstens 80 Gegenstände.")
+            return
+    if "pack_del" in msg:
+        hs.del_pack(msg["pack_del"])
+    if "pack_item_del" in msg and len(msg["pack_item_del"]) == 2:
+        hs.del_pack_item(msg["pack_item_del"][0], msg["pack_item_del"][1])
+    if "gmap_merge" in msg:
+        hs.merge_gmap(msg["gmap_merge"])  # einmalige Umzugs-Kopie von gmap (Modul 1)
     connection.send_result(msg["id"], hs.snapshot())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_lock", vol.Required("action"): vol.In(["take", "keep", "release"]), vol.Required("sid"): _GR_SID, vol.Optional("force"): bool})
+@websocket_api.async_response
+async def ws_gr_lock(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 0 v0.13: Bearbeitungs-Sperre für den Baukasten holen, verlängern oder freigeben. Läuft nach 15 Minuten ohne Aktion ab. Nur Administratoren."""
+    hs = hass.data.get(DOMAIN, {}).get("grundriss")
+    if hs is None:
+        connection.send_error(msg["id"], "not_ready", "Haus & Grundriss ist noch nicht bereit")
+        return
+    act, sid = msg["action"], msg["sid"]
+    if act == "take":
+        ok = hs.lock_take(sid, _gr_who(connection), bool(msg.get("force")))
+    elif act == "keep":
+        ok = hs.lock_keep(sid)
+    else:
+        hs.lock_release(sid)
+        ok = True
+    connection.send_result(msg["id"], {"ok": ok, "lock": hs.lock_public()})
+
+
+def _gr_max(hass: HomeAssistant) -> bool:
+    """Addons von Modul 0 (Belegung, Zeitreise) gehören zu Sponsor Max (der Entwickler-Zugang zählt als Max)."""
+    sm = hass.data.get(DOMAIN, {}).get("sponsor")
+    try:
+        return bool(sm and (sm.is_max()))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_belegung", vol.Optional("days"): vol.All(int, vol.Range(min=1, max=30))})
+@websocket_api.async_response
+async def ws_gr_belegung(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 0 D7 (Vorbereitung): Belegung je Plan-Raum aus dem Verlauf der Bewegungs- und Präsenzmelder."""
+    from . import gr_belegung
+    if not _gr_max(hass):
+        connection.send_error(msg["id"], "no_max", "Die Belegung gehört zu Sponsor Max")
+        return
+    connection.send_result(msg["id"], await gr_belegung.collect(hass, msg.get("days", 7)))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_zeitreise", vol.Optional("day"): vol.All(int, vol.Range(min=0, max=30))})
+@websocket_api.async_response
+async def ws_gr_zeitreise(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 0 D2: Verlauf eines Tages je Plan-Raum (Temperatur, offene Fenster, Bewegung) für die Zeitreise im Plan."""
+    from . import gr_belegung
+    if not _gr_max(hass):
+        connection.send_error(msg["id"], "no_max", "Die Zeitreise gehört zu Sponsor Max")
+        return
+    connection.send_result(msg["id"], await gr_belegung.collect_day(hass, msg.get("day", 0)))
 
 
 @websocket_api.require_admin
@@ -1861,7 +1957,7 @@ async def ws_gr_hist(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_restore", vol.Required("bid"): vol.All(str, vol.Length(min=1, max=40))})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_restore", vol.Required("bid"): vol.All(str, vol.Length(min=1, max=40)), vol.Optional("sid"): _GR_SID})
 @websocket_api.async_response
 async def ws_gr_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 0 Build 4: Stand aus dem Verlauf oder die Umzugs-Kopie wiederherstellen. Nur Administratoren."""
@@ -1869,7 +1965,17 @@ async def ws_gr_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     if hs is None:
         connection.send_error(msg["id"], "not_ready", "Haus & Grundriss ist noch nicht bereit")
         return
-    if not await hs.restore(msg["bid"]):
+    from .grundriss import LockedError, PlanError
+    try:
+        hs.lock_check(msg.get("sid"))
+        found = await hs.restore(msg["bid"])
+    except LockedError as err:
+        connection.send_error(msg["id"], "locked", f"Der Grundriss wird gerade von {err.lock.get('by') or 'jemand anderem'} bearbeitet.")
+        return
+    except PlanError as err:
+        connection.send_error(msg["id"], "invalid_plan", str(err))
+        return
+    if not found:
         connection.send_error(msg["id"], "not_found", "Diesen Stand gibt es nicht mehr")
         return
     connection.send_result(msg["id"], {**hs.snapshot(), "h": await hs.hist_list()})
@@ -2010,6 +2116,19 @@ async def ws_tm_set(hass: HomeAssistant, connection, msg: dict) -> None:
         mgr.set_name(msg["tid"], msg["name"])
     mgr.set_cfg(msg["tid"], msg["cfg"])
     connection.send_result(msg["id"], mgr.snapshot())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tm_test", vol.Required("tid"): str, vol.Optional("pin"): str})
+@websocket_api.async_response
+async def ws_tm_test(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Display-Schalter des Tablets kurz aus- und wieder einschalten (wie tm_set: nur mit PIN, wenn eine gesetzt ist)."""
+    mgr = _tm(hass, connection, msg)
+    if mgr is None:
+        return
+    if not _tm_allowed(mgr, connection, msg):
+        connection.send_error(msg["id"], "denied", "PIN falsch oder Tablet unbekannt")
+        return
+    connection.send_result(msg["id"], await mgr.async_test(msg["tid"]))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tm_check", vol.Required("tid"): str, vol.Required("pin"): str})
@@ -2344,6 +2463,45 @@ async def ws_stats(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {**(await sts.snapshot()), **res})
 
 
+# ------------------------------------------------------------ Umfragen
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/surveys",
+    vol.Required("act"): vol.In(["get", "refresh", "opts", "code", "shown", "later", "never", "answer", "send", "withdraw", "forget"]),
+    vol.Optional("sid"): vol.All(str, vol.Match(r"^[0-9a-f]{12}$")),
+    vol.Optional("answers"): dict, vol.Optional("on"): bool, vol.Optional("popup"): bool, vol.Optional("code"): vol.All(str, vol.Length(max=20)),
+})
+@websocket_api.async_response
+async def ws_surveys(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Umfragen: Stand holen, Popup/Karte merken, antworten, ändern, zurückziehen, Abruf ein- und ausschalten."""
+    srv = hass.data.get(DOMAIN, {}).get("surveys")
+    if srv is None:
+        connection.send_error(msg["id"], "not_ready", "Umfragen sind noch nicht bereit")
+        return
+    act, sid, res = msg["act"], msg.get("sid", ""), {}
+    if act == "refresh":
+        res = await srv.async_refresh()
+    elif act == "opts":
+        await srv.async_opts(msg.get("on"), msg.get("popup"))
+    elif act == "code":
+        res = await srv.async_set_code(msg.get("code", ""))
+    elif act == "shown":
+        srv.shown(sid)
+    elif act == "later":
+        srv.later(sid)
+    elif act == "never":
+        srv.never(sid)
+    elif act == "answer":
+        res = await srv.async_answer(sid, msg.get("answers"))
+    elif act == "send":
+        res = await srv.async_send(sid)
+    elif act == "withdraw":
+        res = await srv.async_withdraw(sid)
+    elif act == "forget":
+        res = await srv.async_forget_all()
+    connection.send_result(msg["id"], {**(await srv.snapshot()), **res})
+
+
 # ------------------------------------------------------------ Fehler-Statistik (Build 1: lokal)
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/err_list", vol.Optional("clear"): bool, vol.Optional("fp"): vol.All(str, vol.Length(max=12))})
@@ -2664,9 +2822,9 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_wb_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
-        ws_wt_get, ws_wt_save, ws_wt_act, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_set, ws_gr_cfg, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set,
-        ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
-        ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_ef_link, ws_ebuch,
+        ws_wt_get, ws_wt_save, ws_wt_act, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set,
+        ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
+        ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
     ):
         websocket_api.async_register_command(hass, command)

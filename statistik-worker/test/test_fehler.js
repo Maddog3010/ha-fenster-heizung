@@ -131,11 +131,11 @@ console.log("Fehler-Tests OK");
   assert.ok(h.includes("/fehler/222222222222") && !h.includes("/fehler/111111111111") && h.includes("Neu in Version:") && h.includes("seit 11.4.3b3"));
   assert.ok(!F.errRender(r, { ver: "2026.11.4.3b3", mod: "Modul 9" }).includes("/fehler/222222222222"), "Filter kombinierbar");
   // F6: Wochenblick
-  assert.deepEqual(r.week, { neu: 3, back: 0, fixed: 0, stale: 0 });
+  assert.deepEqual({ ...r.week, reife: undefined }, { neu: 3, back: 0, fixed: 0, stale: 0, reife: undefined });
   env.DB.raw.prepare("UPDATE err_groups SET status='behoben', fixed_in='2026.11.4.3b2', status_day=? WHERE fp='a1b2c3d4e5f6'").run(today);
   env.DB.raw.prepare("UPDATE err_groups SET status='arbeit', status_day=? WHERE fp='111111111111'").run(day(20));
   r = await F.errLoad(env.DB, today, 7);
-  assert.deepEqual(r.week, { neu: 2, back: 0, fixed: 1, stale: 1 }, "neu bleibt neu, auch wenn in Arbeit");
+  assert.deepEqual({ ...r.week, reife: undefined }, { neu: 2, back: 0, fixed: 1, stale: 1, reife: undefined }, "neu bleibt neu, auch wenn in Arbeit");
   assert.ok(F.weekHtml(r.week).includes("1 behoben") && F.weekHtml(r.week).includes("seit über 14 Tagen"));
   assert.ok(F.weekHtml({ neu: 0, back: 0, fixed: 0, stale: 0 }).includes("keine neuen Fehler"));
   // V3: Nachzügler – Fehler seit 4.2, behoben in 4.3b2 → 4.2 und 4.3b1 betroffen, 4.3b3 nicht
@@ -144,7 +144,7 @@ console.log("Fehler-Tests OK");
   assert.ok(F.lagHtml(L).includes("9 aktive Installationen") && F.lagHtml(L).includes("bisher nur Beta"));
   assert.ok(F.lagHtml(F.laggards([], [])).includes("Noch kein Fehler"));
   // V1: Release-Marken
-  env.DB.raw.prepare("INSERT INTO daily VALUES(?,?,?,?)").run(day(40), ID(), "2026.11.4.1", "stable");
+  env.DB.raw.prepare("INSERT INTO daily(day, id, version, channel) VALUES(?,?,?,?)").run(day(40), ID(), "2026.11.4.1", "stable");
   const rel = await F.loadReleases(env.DB);
   assert.equal(rel.find((x) => x.v === "2026.11.4.1").d, day(40)); assert.equal(rel.find((x) => x.v === "2026.11.4.2").d, today);
   const many = Array.from({ length: 12 }, (_, i) => ({ v: `2026.11.5b${i + 1}`, d: day(12 - i) })).concat([{ v: "2026.11.4.2", d: day(20) }]);

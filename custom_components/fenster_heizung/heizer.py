@@ -55,12 +55,24 @@ FIELD_MAP = {
     "devtemp": "htr_devtemp",
     "auto": "htr_auto",
     "thermo": "htr_thermo",
+    "mode": "htr_mode",  # "pv", "frost" oder "both"
+    "frost_out": "htr_frost_out",
+    "frost_target": "htr_frost_target",
+    "frost_wait": "htr_frost_wait",
+    "frost_from": "htr_frost_from",
+    "frost_to": "htr_frost_to",
+    "frost_run": "htr_frost_run",
+    "frost_day": "htr_frost_day",
+    "frost_stage": "htr_frost_stage",
+    "frost_ok": "htr_frost_ok",  # Sicherheitsabfrage bestätigt
 }
 CFG_KEYS = tuple(FIELD_MAP.values())
 # Grundwerte eines Raums ohne Heizer (wie clean_options sie für ein leeres Formular liefert)
 EMPTY = {
     "htr_on": "off", "htr_entity": None, "htr_steps": [], "htr_watt": 1500, "htr_target": 22.0, "htr_prio": 5,
     "htr_from": None, "htr_to": None, "htr_presets": [], "htr_devtemp": "max", "htr_auto": "on", "htr_thermo": "off",
+    "htr_mode": "pv", "htr_frost_out": 0.0, "htr_frost_target": 21.0, "htr_frost_wait": 20, "htr_frost_from": "06:00:00",
+    "htr_frost_to": "22:00:00", "htr_frost_run": 60, "htr_frost_day": 8, "htr_frost_stage": 1, "htr_frost_ok": "off",
 }
 
 
@@ -90,6 +102,8 @@ def to_options(inp: dict[str, Any]) -> dict[str, Any]:
             continue
         v = inp[k]
         if k in ("auto",) and isinstance(v, bool):
+            v = "on" if v else "off"
+        if k == "frost_ok" and isinstance(v, bool):
             v = "on" if v else "off"
         if k == "thermo" and isinstance(v, bool):  # True = Thermostate weiterlaufen lassen
             v = "on" if v else "off"
@@ -606,4 +620,10 @@ class HeizerManager:
         from .api import _current_options  # noqa: PLC0415
         from .options import clean_options  # noqa: PLC0415
 
-        clean_options({**_current_options(entry), **fields})
+        merged = {**_current_options(entry), **fields}
+        clean_options(merged)
+        if merged.get("htr_mode") in ("frost", "both"):
+            if not merged.get("room_temp_sensor"):
+                raise EingabeFehler(f"Für die Zusatzheizung bei Frost braucht „{entry.title}“ einen Raumtemperatur-Sensor (Raumeinstellungen)")
+            if merged.get("htr_frost_ok") != "on":
+                raise EingabeFehler("Bitte zuerst die Sicherheitsabfrage zur Zusatzheizung bestätigen")
