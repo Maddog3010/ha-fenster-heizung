@@ -216,7 +216,8 @@ class GrundrissManager:
         self.lock: dict[str, str] | None = None   # B4: { sid, by, since, ts } – nur im Speicher, nach einem Neustart gibt es keine Sperre
         self.check: dict[str, Any] = {}            # B2: Bericht der letzten Prüfung (ids, dropped, at)
         self._bgdir: str | None = None            # B5: Ordner der Hintergrundbild-Dateien (None = nicht verfügbar, dann bleiben die Bilder im Plan-Speicher)
-        self._bgrefs: dict[str, str] = {}         # B5: Etage → Dateiname des zuletzt geschriebenen Stands
+        self._bgok: set[str] = set()              # B5: Dateinamen, die sicher auf der Platte liegen (nur die verlassen den Plan-Speicher)
+        self._bg_inline = False                   # B5: beim letzten Speichern lag noch ein Bild im Plan-Speicher
 
     async def async_start(self) -> None:
         d = await self._store.async_load()
@@ -225,11 +226,11 @@ class GrundrissManager:
         if isinstance(d, dict) and isinstance(d.get("plan"), dict):
             self.plan = clean_plan(d["plan"])
             self.has = True
-            if self._bgdir and isinstance(d.get("bgf"), dict):   # B5: Bilder aus den Dateien holen
+            if self._bgdir and isinstance(d.get("bgf"), dict):   # B5: Bilder aus den Dateien holen (Bilder, die noch im Plan-Speicher stehen, bleiben)
                 ids = {f["id"] for f in self.plan["floors"]}
                 got = await self._run(read_files, self._bgdir, d["bgf"])
-                self.plan["bg"] = {k: v for k, v in got.items() if k in ids}
-                self._bgrefs = {k: n for k, n in d["bgf"].items() if k in self.plan["bg"]}
+                self.plan["bg"] = {k: v for k, v in {**self.plan["bg"], **got}.items() if k in ids}
+                self._bgok = {d["bgf"][k] for k in got}
             self.meta = {k: str(v) for k, v in (d.get("meta") or {}).items() if isinstance(v, str)}
         if isinstance(d, dict):
             self.rooms = clean_rooms(d.get("rooms"))
@@ -239,7 +240,7 @@ class GrundrissManager:
         if isinstance(h, dict) and isinstance(h.get("hist"), list):
             self.hist = [x for x in h["hist"] if isinstance(x, dict) and isinstance(x.get("plan"), dict) and isinstance(x.get("id"), str)][:HIST_MAX]
         ver = d.get("v") if isinstance(d, dict) and isinstance(d.get("v"), int) else 1
-        if self._bgdir and self.has and any(self.plan["bg"].values()) and self._bgrefs != _names(self.plan["bg"]):   # B5: Bilder aus dem alten Plan-Speicher in Dateien überführen
+        if self._bgdir and self.has and any(n not in self._bgok for n in _names(self.plan["bg"]).values()):   # B5: Bilder aus dem Plan-Speicher in Dateien überführen
             _LOGGER.info("Modul 0: %s Hintergrundbild(er) werden in Dateien überführt", len(self.plan["bg"]))
             self._save(1)
         if self.has and ver < SCHEMA:
@@ -274,24 +275,44 @@ class GrundrissManager:
         add = getattr(self.hass, "async_add_executor_job", None)
         return await add(fn, *a) if add else fn(*a)
 
-    def _bg_flush(self) -> None:
-        """B5: Bilder als Dateien ablegen (im Hintergrund-Thread). Der Plan-Speicher bekommt danach nur den Verweis."""
+    def _bg_flush(self, bg: dict[str, str]) -> None:
+        """B5: Bilder als Dateien ablegen (im Hintergrund-Thread). Erst wenn eine Datei sicher liegt, verlässt ihr Bild den Plan-Speicher
+        (2026.11.5b38: vorher stand nur noch der Verweis im Speicher, auch wenn das Schreiben fehlschlug oder noch lief)."""
         if not self._bgdir:
             return
-        bg = dict(self.plan.get("bg") or {})
-        self._bgrefs = _names(bg)
         add = getattr(self.hass, "async_add_executor_job", None)
-        job = write_files(self._bgdir, bg) if not add else add(write_files, self._bgdir, bg)
-        if add and hasattr(job, "add_done_callback"):
-            job.add_done_callback(lambda f: f.exception() and _LOGGER.warning("Modul 0: Hintergrundbilder ließen sich nicht als Dateien ablegen: %s", f.exception()))
+        if not add:
+            try:
+                self._bgok |= set(write_files(self._bgdir, bg).values())
+            except OSError as err:
+                _LOGGER.warning("Modul 0: Hintergrundbilder ließen sich nicht als Dateien ablegen: %s", err)
+            return
+
+        def done(f: Any) -> None:
+            if f.cancelled():
+                return
+            if f.exception() is not None:
+                _LOGGER.warning("Modul 0: Hintergrundbilder ließen sich nicht als Dateien ablegen – sie bleiben im Plan-Speicher: %s", f.exception())
+                return
+            new = set(f.result().values()) - self._bgok
+            self._bgok |= new
+            if new and self._bg_inline:   # jetzt sicher als Datei: Plan-Speicher ohne das Bild neu schreiben
+                self._save(1)
+        job = add(write_files, self._bgdir, bg)
+        if hasattr(job, "add_done_callback"):
+            job.add_done_callback(done)
 
     def _save(self, delay: float = 5) -> None:
         def data() -> dict[str, Any]:
             d = {"v": SCHEMA, "plan": self.plan, "meta": self.meta, "rooms": self.rooms, "m1": self.m1, "packs": self.packs}
-            if self._bgdir:   # B5: Bilder nicht in den Plan-Speicher, nur der Verweis
-                self._bg_flush()
-                d["plan"] = {**self.plan, "bg": {}}
-                d["bgf"] = dict(self._bgrefs)
+            if self._bgdir:   # B5: Bilder mit sicher geschriebener Datei nur als Verweis, alle anderen (noch) im Plan-Speicher
+                bg = dict(self.plan.get("bg") or {})
+                names = _names(bg)
+                self._bg_flush(bg)
+                inline = {k: v for k, v in bg.items() if names.get(k) not in self._bgok}
+                self._bg_inline = bool(inline)
+                d["plan"] = {**self.plan, "bg": inline}
+                d["bgf"] = {k: n for k, n in names.items() if n in self._bgok}
             return d
         self._store.async_delay_save(data, delay)
 

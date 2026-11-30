@@ -4,6 +4,10 @@ Bisher steckten die Bilder (Data-URL je Etage) im Plan-Speicher. Jetzt liegt jed
 <Konfiguration>/.storage/fenster_heizung_bg/ (Name = Prüfsumme + Endung, gleiche Bilder teilen sich eine Datei). Der Plan-Speicher
 hält nur noch den Verweis je Etage („bgf“). Im Arbeitsspeicher und für die Oberfläche bleibt alles wie vorher: plan["bg"][etage] ist
 die Data-URL, damit sich am Zeichnen nichts ändert. Die reinen Dateifunktionen hier laufen ohne Home Assistant (und im Test).
+
+2026.11.5b38: Schreiben läuft nacheinander (Sperre), und eine nicht mehr genutzte Datei wird erst nach KEEP_S gelöscht. Vorher konnten
+zwei gleichzeitige Schreibvorgänge sich gegenseitig frische Dateien löschen, und eine Sicherung des Plan-Speichers fand ihr Bild nicht mehr.
+Genutzte Dateien bekommen bei jedem Schreiben einen neuen Zeitstempel („zuletzt gebraucht“).
 """
 from __future__ import annotations
 
@@ -11,11 +15,15 @@ import base64
 import hashlib
 import os
 import re
+import threading
+import time
 from typing import Any
 
 EXT = {"jpeg": "jpg", "png": "png", "webp": "webp"}
 _URL = re.compile(r"^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$")
 _NAME = re.compile(r"^[0-9a-f]{20}\.(jpg|png|webp)$")
+KEEP_S = 30 * 86400   # so lange bleibt eine nicht mehr genutzte Bilddatei liegen (für Sicherungen des Plan-Speichers)
+_LOCK = threading.Lock()
 
 
 def bg_name(data: str) -> str:
@@ -29,24 +37,36 @@ def bg_names(bg: dict[str, str]) -> dict[str, str]:
     return {k: n for k, v in (bg or {}).items() if (n := bg_name(v))}
 
 
-def write_files(folder: str, bg: dict[str, str]) -> dict[str, str]:
-    """Fehlende Dateien schreiben, nicht mehr gebrauchte löschen. Gibt Etage → Dateiname zurück."""
+def write_files(folder: str, bg: dict[str, str], keep_s: float = KEEP_S) -> dict[str, str]:
+    """Fehlende Dateien schreiben, lange nicht gebrauchte löschen. Gibt Etage → Dateiname zurück (nur Dateien, die jetzt sicher liegen).
+    Wirft OSError, wenn ein Bild nicht geschrieben werden konnte – dann bleibt es im Plan-Speicher."""
     names = bg_names(bg)
-    os.makedirs(folder, exist_ok=True)
-    for k, n in names.items():
-        p = os.path.join(folder, n)
-        if os.path.exists(p):
-            continue
-        m = _URL.match(bg[k])
-        tmp = p + ".tmp"
-        with open(tmp, "wb") as f:
-            f.write(base64.b64decode(m.group(2)))
-        os.replace(tmp, p)
-    keep = set(names.values())
-    for f in os.listdir(folder):
-        if f not in keep and (_NAME.match(f) or f.endswith(".tmp")):
+    with _LOCK:
+        os.makedirs(folder, exist_ok=True)
+        now = time.time()
+        for k, n in names.items():
+            p = os.path.join(folder, n)
+            if os.path.exists(p):
+                try:
+                    os.utime(p, (now, now))   # zuletzt gebraucht
+                except OSError:
+                    pass
+                continue
+            m = _URL.match(bg[k])
+            tmp = p + ".tmp"
+            with open(tmp, "wb") as f:
+                f.write(base64.b64decode(m.group(2)))
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, p)
+        keep = set(names.values())
+        for f in os.listdir(folder):
+            if f in keep or not (_NAME.match(f) or f.endswith(".tmp")):
+                continue
+            p = os.path.join(folder, f)
             try:
-                os.remove(os.path.join(folder, f))
+                if f.endswith(".tmp") or now - os.path.getmtime(p) > keep_s:
+                    os.remove(p)
             except OSError:
                 pass
     return names
