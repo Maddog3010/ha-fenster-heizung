@@ -322,7 +322,7 @@ export const ERR_CSS = `.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto
 const spark = (a, w = 84, h = 18) => { const mx = Math.max(1, ...a); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${a.map((v, i) => `<rect x="${(i * w) / a.length + 0.5}" y="${h - (v / mx) * (h - 2) - 1}" width="${w / a.length - 1.5}" height="${(v / mx) * (h - 2) + 1}" rx="1" fill="${v ? "#f87171" : "#3a3a38"}"/>`).join("")}</svg>`; };
 const tag = (t) => { const x = TAG[t] || TAG.bekannt; return `<span class="tg" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`; };
 /** Reiter in fester Reihenfolge (Konzept „neue Reiter“). Sichtbar sind nur die schon gebauten. */
-export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", false],
+export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", false],
   ["s", "/system", "System", true], ["q", "/umfragen", "Umfragen", true], ["u", "/support", "Support", false], ["w", "/wochen", "Wochen", false]];
 export const tabs = (on) => `<div class="tabs">${TABS.filter((t) => t[3]).map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("")}</div>`;
 const fd = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "");

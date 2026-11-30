@@ -11,7 +11,7 @@ Einrichtung: siehe `Anleitung_Statistik-Cloudflare-Worker.pdf`. Kurz:
     npx wrangler d1 execute stats --remote --file=schema.sql
     npx wrangler deploy                   # danach Access-Anwendung für dash.… anlegen, TEAM_DOMAIN/POLICY_AUD eintragen, erneut deploy
 
-Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
+Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js && node --no-warnings test/test_build15.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
 
 ## Fehler-Statistik (ab 2026.11.4.3b1)
 
@@ -193,4 +193,16 @@ Antworten: 200 angenommen (mit `result`, wenn freigegeben und ab 10 Antworten) �
 Gefälschte Antworten lassen sich ohne Anmeldung nicht ganz ausschließen.
 
 Tests: zusätzlich `node --no-warnings test/test_build14.js`.
+
+## Build 15: komplettes Fehlerprotokoll je Nutzer (ab 2026.12.1b5)
+
+Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die Beta 2026.12.1b5 veröffentlicht wird:
+
+    npx wrangler d1 execute stats --remote --file=migrate-build15.sql
+    npx wrangler deploy
+
+- **Eingang** `POST /v1/errors/log` (Datei der letzten 24 Stunden, höchstens 200 Zeilen und 200 KB) und `POST /v1/errors/log/forget` (nur die Datei einer Kennung löschen; `/v1/errors/forget` löscht sie mit den Berichten). Antworten: `200` angenommen, `403` Kennung unbekannt (noch kein Fehlerbericht), `409` heute schon erhalten, `429` Speicher voll (5.000 Dateien), `400` ungültig, `503` Migration fehlt.
+- **Eine Datei je Kennung, höchstens einmal am Tag:** die neue Datei ersetzt die alte; ein zweiter Upload am selben Tag wird abgelehnt, auch bei einer nachgebauten Integration. Aufbewahrung 30 Tage (nächtlicher Lauf).
+- **Schutz:** Nur Kennungen aus `err_reporters` dürfen ablegen (ein Geheimnis in der quelloffenen Integration wäre keins). Jedes Feld wird geprüft und neu zusammengesetzt; Adressen, Entitäten, Kennungen, Schlüssel und Pfade werden ein zweites Mal entfernt.
+- **Dashboard** `dash.…/protokolle`: gleiche Fehler aus allen Protokollen in einer Zeile (Nutzer, Treffer, Status), Dateiliste mit Kurzform der Kennung, Textansicht je Protokoll mit „neu“ / „behoben in …“ / „wieder da“ und Download `…/protokolle/<Kennung-kurz>.json`. Alles wird maskiert, der Download kommt als `application/json` mit `nosniff`.
 

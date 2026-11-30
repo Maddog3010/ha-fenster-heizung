@@ -8,12 +8,13 @@
 // Gespeichert wird je Installation: zufällige Kennung, Version, Kanal, erster/letzter Tag. Keine IP-Adresse,
 // kein User-Agent. Die Begrenzung pro Absender übernimmt eine Cloudflare-Rate-Limit-Regel (siehe Anleitung).
 
+import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
 import { surveyList, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 14, patch: 0, date: "2026-11-26" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 15, patch: 0, date: "2026-11-30" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“
@@ -310,7 +311,7 @@ export function render(r, retention = "180", x = {}) {
   const legend = r.week_versions.map((v, k) => `<span><i style="background:${VCOL[k]}"></i>${e(v)}</span>`).join("");
   const t50 = r.t50 !== null ? `${r.t50} Tage` : "–";
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}</style></head><body><div class="w">
 <div class="ban"><div><h1>Strom &amp; Wärme · Statistik</h1><small>Welche Version ist im Einsatz? · anonym · Version und Module</small></div>${banChips(r.today)}</div>${tabs("v")}${x.week ? weekHtml(x.week) : ""}
 <div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen</div></div>
 <div class="c"><div class="t">Neu diese Woche</div><div class="n">+${r.new7}</div><div class="s">${r.inactive} Installationen seit &gt;14 Tagen inaktiv</div></div>
@@ -434,9 +435,9 @@ async function ingest(req, env, url) {
   if (req.method === "GET" && url.pathname === "/v1/surveys") {   /* Build 14: für alle dieselbe Liste, ohne Angaben zur Installation */
     return json(200, { ok: true, surveys: await surveyList(env.DB, S(Date.now()), url.searchParams.get("test") || "") });
   }
-  if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/surveys/answer", "/v1/surveys/forget"].includes(url.pathname)) return json(404, { ok: false });
+  if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/errors/log", "/v1/errors/log/forget", "/v1/surveys/answer", "/v1/surveys/forget"].includes(url.pathname)) return json(404, { ok: false });
   const raw = await req.arrayBuffer();
-  const max = url.pathname === "/v1/errors" ? ERR_MAX_BODY : url.pathname === "/v1/surveys/answer" ? ANSWER_MAX_BODY : MAX_BODY;
+  const max = url.pathname === "/v1/errors" ? ERR_MAX_BODY : url.pathname === "/v1/errors/log" ? LOG_MAX_BODY : url.pathname === "/v1/surveys/answer" ? ANSWER_MAX_BODY : MAX_BODY;
   if (raw.byteLength === 0 || raw.byteLength > max) return json(413, { ok: false });
   let d;
   try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
@@ -444,10 +445,22 @@ async function ingest(req, env, url) {
     const res = url.pathname === "/v1/surveys/answer" ? await surveyAnswer(env.DB, d, Date.now()) : await surveyForget(env.DB, d);
     return json(res.code, res.body);
   }
-  if (url.pathname === "/v1/errors/forget") {   /* Fehler-Statistik: alle Berichte einer Kennung löschen */
+  if (url.pathname === "/v1/errors/forget") {   /* Fehler-Statistik: alle Berichte einer Kennung löschen (ab Build 15 auch das Protokoll) */
     const id = d && typeof d === "object" ? d.id : null;
-    if (typeof id === "string" && ID_RE.test(id)) { await dbErrForget(env.DB, id); return json(200); }
+    if (typeof id === "string" && ID_RE.test(id)) { await dbErrForget(env.DB, id); await dbLogForget(env.DB, id); return json(200); }
     return json(400, { ok: false });
+  }
+  if (url.pathname === "/v1/errors/log/forget") {   /* Build 15: nur das Protokoll einer Kennung löschen (Berichte bleiben) */
+    const id = d && typeof d === "object" ? d.id : null;
+    if (typeof id === "string" && ID_RE.test(id)) { await dbLogForget(env.DB, id); return json(200); }
+    return json(400, { ok: false });
+  }
+  if (url.pathname === "/v1/errors/log") {   /* Build 15: komplettes Fehlerprotokoll – eine Datei je Kennung, höchstens einmal am Tag */
+    const p = validLog(d);
+    if (!p) return json(400, { ok: false });
+    const res = await dbLogPut(env.DB, p, Date.now());
+    if (res === "ok") return json(200, { ok: true, n: p.entries.length });
+    return json({ unbekannt: 403, schon_da: 409, voll: 429, falscher_tag: 400, migration: 503 }[res] || 400, { ok: false, error: res });
   }
   if (url.pathname === "/v1/errors") {
     const p = validErrors(d);
@@ -478,14 +491,24 @@ const html = (s, code = 200) => new Response(s, { status: code, headers: { "cont
 async function dashboard(req, env, url) {
   const fm = /^\/fehler(?:\/([0-9a-f]{12}))?\/?$/.exec(url.pathname), vm = /^\/version\/([0-9.b]{5,24})\/?$/.exec(url.pathname);
   const xm = /^\/export\/([a-z]{2,12})\.csv$/.exec(url.pathname), sm = url.pathname === "/system";
+  const lm = /^\/protokolle(?:\/([0-9a-f]{8}-[0-9a-f]{4})(\.json)?)?\/?$/.exec(url.pathname);   /* Build 15 */
   const um = /^\/umfragen(?:\/(neu|[0-9a-f]{12})(\.csv)?)?\/?$/.exec(url.pathname);   /* Build 14 */
   const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]));
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !(xm && EXPORTS.includes(xm[1])))) return json(404, { ok: false });
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !(xm && EXPORTS.includes(xm[1])))) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   const today = S(Date.now());
   if (sm) {   /* Build 13 · Reiter System */
     const X = await sysLoad(env.DB, today, env), wk = (await errLoad(env.DB, today, 7)).week;
     return html(withWarn(page("System · Strom &amp; Wärme", sysHtml(X, DASH), today, wk, "s", "Zustand des Statistik-Workers", "Zähler ohne Kennungen, 400 Tage aufbewahrt. Was eine Cloudflare-Regel vor dem Worker abweist, wird hier nicht gezählt."), X.checks));
+  }
+  if (lm) {   /* Build 15 · Reiter Protokolle: nur lesen; die Datei wird nie als HTML ausgeliefert */
+    if (lm[1]) {
+      const X = await logLoadOne(env.DB, lm[1]);
+      if (!X) return html(page("Protokoll · Strom &amp; Wärme", '<div class="c"><div class="empty">Dieses Protokoll gibt es nicht (mehr).</div></div>', today, null, "p"), 404);
+      if (lm[2]) return new Response(JSON.stringify(X.d, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="protokoll-${lm[1]}.json"`, "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
+      return html(page("Protokoll · Strom &amp; Wärme", logHtml(X), today, null, "p", "Fehlerprotokoll eines Nutzers · bereinigt · nur Text"));
+    }
+    return html(page("Protokolle · Strom &amp; Wärme", logListHtml(await logList(env.DB, today)), today, null, "p", "Fehlerprotokolle · freiwillig · bereinigt", `Eine Datei je Kennung, höchstens einmal am Tag, nach 30 Tagen gelöscht. Nur Installationen, die Fehlerberichte und das vollständige Protokoll eingeschaltet haben.`));
   }
   const chk = req.method === "GET" && !xm ? await schemaCheck(env.DB) : null;
   let form = null;
@@ -561,7 +584,7 @@ export default {
       const t0 = Date.now(), today = S(t0);
       let snap = false, msg = "";
       try { const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7); snap = await snapToday(env.DB, today, r, er.reife.list); } catch (x) { msg = "Tageswert: " + String((x && x.message) || x).slice(0, 80); }
-      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now())]); }
+      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now())]); }
       catch (x) { msg = (msg ? msg + " · " : "") + "Aufräumen: " + String((x && x.message) || x).slice(0, 80); }
       /* Build 13: letzten Lauf merken (Reiter System) */
       await saveCron(env.DB, { day: today, time: new Date(t0).toISOString().slice(11, 19), ms: Date.now() - t0, ok: !msg, msg, snap });
