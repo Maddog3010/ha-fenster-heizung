@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b1] - 2026-11-30
+
+Erste Testversion nach `2026.11.5`: Modul 17 Müllabfuhr wird ausgebaut, Sensoren je Abfallart und gemeinsame Abholtermine.
+
+### Neu
+- **Modul 17 · Müllabfuhr: Sensor-Prüfung.** Hat eine Abfallart einen eigenen Sensor, zeigt eine Karte, ob er brauchbare Termine liefert (nächster Termin, Anzahl) und ob er zur Art passt: Nennt der Sensor eine andere Abfallart, enthält er gemischte Arten oder ist der nächste Termin weit weg, erscheint ein Hinweis.
+- **Modul 17 · Müllabfuhr: Hilfen bei der Einrichtung.** „Einrichtungs-Hilfe“ schlägt zu jeder Abfallart einen passenden Sensor vor (ein Tipp zum Übernehmen), „Zustand der Quellen“ zeigt je Kalender und Sensor, ob Termine kommen, „Titel testen“ nennt das Erkennungswort, die „Diagnose“ kopiert den Zustand als Text für ein Issue (E-Mail-Adressen werden unkenntlich gemacht). Sensoren werden jetzt auch gelesen, wenn sie nur das nächste Datum (Attribut oder Zustand) oder die Tage bis zur Abholung nennen. Fällt eine Quelle drei Abrufe lang aus oder bleibt leer, erscheint eine Meldung unter „Reparaturen“.
+- **Modul 17 · Müllabfuhr: Einstellungen in fünf Reitern.** Statt einer langen Liste gibt es jetzt die Reiter „Kalender & Arten“, „Erinnern“, „Haus & Geräte“, „Kosten & Vorrat“ und „Darstellung“. Neu ist außerdem „Titel testen“: Du gibst einen Kalendertitel ein und siehst, welche Abfallarten Modul 17 darin erkennt.
+- **Modul 17 · Müllabfuhr: Sensor je Abfallart.** Hast du für eine Abfallart einen eigenen Sensor, zum Beispiel von Waste Collection Schedule, wählst du ihn in den Einstellungen bei der Art unter „Termine aus einem Sensor“. Alle Datums-Attribute des Sensors (zum Beispiel „2027-03-04: Gelber Sack“) gelten dann für diese Art. Die Kalender bleiben wie sie sind und lassen sich dazu nutzen.
+
+### Behoben
+- **Modul 17 · Müllabfuhr:** Ein gemeinsamer Abholtermin wie „Papier / Gelber Sack“ wird jetzt allen genannten Abfallarten zugeordnet. Vorher bekam nur die Art mit dem längeren Suchwort den Termin, die andere ging leer aus. Mehrere Arten erkennt Modul 17, wenn der Titel sie mit „/“, „+“, „&“, „,“ oder „und“ trennt. Ohne Trennzeichen gilt wie bisher eine Art („Grünschnitt (Bio)“ ist Grünschnitt).
+
 ## [2026.11.5b38] - 2026-11-30
 
 Prüfung vor der stabilen Version: drei Fehler, durch die Daten verloren gehen konnten, und eine fehlende Rechteprüfung.

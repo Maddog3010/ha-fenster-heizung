@@ -25,6 +25,7 @@ from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
@@ -41,6 +42,7 @@ SENT_KEEP = 60
 CATCHUP_MIN = 120         # nach einem Neustart wird die Erinnerung noch bis 2 Stunden nach der Uhrzeit nachgeholt
 MAX_KINDS = 10
 MAX_CALS = 3
+_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_IGNORE = 40
 SNOOZE_STEPS = (30, 60, 90, 120, 180)
 MOTION = ("aus", "dezent", "voll")
@@ -79,7 +81,7 @@ BINS: dict[str, tuple[str, str]] = {k: (TEMPLATES[k]["name"], TEMPLATES[k]["colo
 
 def kind_from_tpl(tid: str, kid: str | None = None) -> dict[str, Any]:
     t = TEMPLATES.get(tid) or {"name": "Eigene Abfallart", "color": "#0ea5e9", "img": "tonne", "match": "", "pre": 1}
-    return {"id": kid or tid, "name": t["name"], "color": t["color"], "img": t["img"], "match": t["match"], "on": True, "until": "12:00", "pre": t["pre"], "tpl": tid if tid in TEMPLATES else "", "sensor": "", "sensor_out": "on"}
+    return {"id": kid or tid, "name": t["name"], "color": t["color"], "img": t["img"], "match": t["match"], "on": True, "src": "", "until": "12:00", "pre": t["pre"], "tpl": tid if tid in TEMPLATES else "", "sensor": "", "sensor_out": "on"}
 
 
 def default_cfg() -> dict[str, Any]:
@@ -148,6 +150,8 @@ def clean_kind(x: Any, used: set[str]) -> dict[str, Any] | None:
         # Labs C12: Sensor an der Tonne oder am Stellplatz, out = Zustand, der „draußen“ bedeutet
         "sensor": _ent(x.get("sensor"), ("binary_sensor", "device_tracker", "sensor", "input_boolean")),
         "sensor_out": x["sensor_out"] if x.get("sensor_out") in OUT_STATES else "on",
+        # Termine aus einem Sensor statt aus dem Kalender (Attribute „Datum: Abfallart“)
+        "src": _ent(x.get("src"), ("sensor",)),
     }
 
 
@@ -228,6 +232,40 @@ def kmap(kinds: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {k["id"]: k for k in kinds}
 
 
+_SEP = re.compile(r"[/+&,;]|\bund\b", re.IGNORECASE)
+
+
+def classify_all(summary: str, kinds: list[dict[str, Any]]) -> list[str]:
+    """Alle Abfallarten, die dieser Kalendertitel meint („Papier / Gelber Sack“ → Papier und Gelber Sack).
+    Ein Wort zählt nur einmal: das längste gewinnt („Weihnachtsbaum“ vor „baum“), bei gleichem Wort die Reihenfolge der Liste.
+    Mehrere Arten gibt es nur, wenn der Titel sie ausdrücklich trennt („/“, „+“, „&“, „,“, „und“);
+    sonst gilt wie bisher die eine beste Art: „Grünschnitt (Bio)“ ist Grünschnitt, „Gelbe Tonne (Restabfall)“ der Gelbe Sack.
+    Nur eingeschaltete Arten."""
+    s = (summary or "").lower()
+    cands: list[tuple[int, int, int, str, int]] = []
+    for i, k in enumerate(kinds):
+        if not k.get("on", True):
+            continue
+        for w in {w for w in str(k.get("match", "")).split(",") if w}:
+            at = s.find(w)
+            while at >= 0:
+                cands.append((-len(w), 0 if k["id"] == "rest" else 1, i, k["id"], at))
+                at = s.find(w, at + 1)
+    claimed: set[int] = set()
+    hit: list[str] = []
+    for ln, _r, _i, kid, at in sorted(cands):
+        span = set(range(at, at - ln))
+        if span & claimed:
+            continue
+        claimed |= span
+        if kid not in hit:
+            hit.append(kid)
+    if len(hit) > 1 and not _SEP.search(s):
+        one = classify(summary, kinds)
+        return [one] if one else []
+    return hit
+
+
 def classify(summary: str, kinds: list[dict[str, Any]]) -> str | None:
     """Welche Abfallart meint dieser Kalendertitel? Das längste passende Wort gewinnt („Weihnachtsbaum“ vor „baum“),
     bei Gleichstand zählt der Restmüll zuletzt und sonst die Reihenfolge der Liste. Nur eingeschaltete Arten."""
@@ -246,6 +284,57 @@ def classify(summary: str, kinds: list[dict[str, Any]]) -> str | None:
     return hit
 
 
+def source_info(ent: str, kind: str, ok: bool, days: list[str], today: str, horizon: int = 60) -> dict[str, Any]:
+    """Zustand einer Quelle für die Anzeige: „ok“, „leer“ (antwortet, aber keine Termine in den nächsten 60 Tagen) oder „fehlt“."""
+    up = sorted(d for d in days if d >= today)
+    end = (date.fromisoformat(today) + timedelta(days=horizon)).isoformat()
+    soon = [d for d in up if d <= end]
+    return {"id": ent, "kind": kind, "state": ("ok" if soon else "leer") if ok else "fehlt", "n": len(up), "next": up[0] if up else ""}
+
+
+def sensor_days(attrs: dict[str, Any]) -> list[str]:
+    """Abholtage aus den Attributen eines Sensors („2027-03-04: Gelber Sack“, z. B. Waste Collection Schedule)."""
+    return sorted(k for k in (attrs or {}) if isinstance(k, str) and _DAY.match(k))
+
+
+_DATE_ATTRS = ("next_date", "nextdate", "date", "next_pickup", "next_collection", "datum", "naechster_termin")
+_DAYS_ATTRS = ("days", "daysto", "days_to", "days_until", "tage")
+
+
+def _as_day(v: Any) -> str:
+    """„2026-12-02“ oder „2026-12-02T06:00:00+01:00“ → „2026-12-02“, sonst leer."""
+    t = str(v or "").strip()[:10]
+    return t if _DAY.match(t) else ""
+
+
+def sensor_dates(attrs: dict[str, Any], state: Any, today: str) -> list[str]:
+    """Abholtage eines Sensors. Erkannte Formate, in dieser Reihenfolge:
+    1. Attribute „2027-03-04: Art“ (Waste Collection Schedule, alle kommenden Termine),
+    2. ein Datum im Attribut next_date, date, next_pickup … oder im Zustand,
+    3. eine Zahl „Tage bis zur Abholung“ im Attribut days, daysTo … oder im Zustand (0 = heute).
+    Formate 2 und 3 liefern nur den nächsten Termin und sind nicht an echten Sensoren geprüft."""
+    a = attrs or {}
+    days = sensor_days(a)
+    if days:
+        return days
+    low = {str(k).lower(): v for k, v in a.items()}
+    for k in _DATE_ATTRS:
+        d = _as_day(low.get(k))
+        if d:
+            return [d]
+    d = _as_day(state)
+    if d:
+        return [d]
+    for v in [low.get(k) for k in _DAYS_ATTRS] + [state]:
+        try:
+            n = int(str(v).strip())
+        except (TypeError, ValueError):
+            continue
+        if 0 <= n <= 366:
+            return [(date.fromisoformat(today) + timedelta(days=n)).isoformat()]
+    return []
+
+
 def parse_events(raw: list[Any], kinds: list[dict[str, Any]], ignore: list[str] | None = None) -> tuple[list[tuple[str, str]], dict[str, dict[str, Any]]]:
     """Kalendereinträge → sortierte, eindeutige Liste (Datum, Abfallart) und Titel, die zu keiner Art passen."""
     out: set[tuple[str, str]] = set()
@@ -258,9 +347,9 @@ def parse_events(raw: list[Any], kinds: list[dict[str, Any]], ignore: list[str] 
         day = str(e.get("start") or "")[:10]
         if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
             continue
-        k = classify(title, kinds)
-        if k:
-            out.add((day, k))
+        ks = classify_all(title, kinds)
+        if ks:
+            out.update((day, k) for k in ks)
         elif title and title.lower() not in ign:
             u = unknown.setdefault(title[:80], {"t": title[:80], "n": 0, "first": day, "last": day, "ds": []})
             u["n"] += 1
@@ -462,7 +551,7 @@ def names_text(keys: list[str], kinds: list[dict[str, Any]] | None = None) -> st
 
 def ev_sig(cfg: dict[str, Any]) -> str:
     """Kennung für den Zwischenspeicher: ändern sich Kalender oder Erkennung, zählt der Speicher nicht mehr."""
-    return "|".join(cfg["cals"]) + "#" + ";".join(f"{k['id']}:{int(k['on'])}:{k['match']}" for k in cfg["kinds"]) + "#" + ";".join(sorted(i.lower() for i in cfg["ignore"]))
+    return "|".join(cfg["cals"]) + "#" + ";".join(f"{k['id']}:{int(k['on'])}:{k['match']}:{k.get('src', '')}" for k in cfg["kinds"]) + "#" + ";".join(sorted(i.lower() for i in cfg["ignore"]))
 
 
 # --------------------------------------------------------------------------- Manager
@@ -500,6 +589,8 @@ class MuellManager:
         self.ev_cached = False    # Termine kommen gerade aus dem Zwischenspeicher
         self.ev_sig = ""
         self.cal_err: list[str] = []
+        self.src_info: list[dict[str, Any]] = []
+        self._bad: dict[str, int] = {}
         self.error = ""
         self.migrated = False
         self._busy = False
@@ -632,7 +723,8 @@ class MuellManager:
         if self._busy or (not force and time.time() - self.ev_ts < REFRESH_S):
             return
         cals = self.cal_entities()
-        if not cals:
+        src = [k for k in self.cfg["kinds"] if k.get("on", True) and k.get("src")]
+        if not cals and not src:
             self.ev, self.unknown, self.error = [], {}, "Kein Kalender gewählt"
             return
         self._busy = True
@@ -641,6 +733,8 @@ class MuellManager:
             end = max(date(today.year, 12, 31), today + timedelta(days=90)) + timedelta(days=1)
             raw: list[Any] = []
             errs: list[str] = []
+            info: list[dict[str, Any]] = []
+            t0 = today.isoformat()
             ok = 0
             for cal in cals:   # einzeln, damit ein fehlender Kalender die anderen nicht mitreißt
                 try:
@@ -649,24 +743,60 @@ class MuellManager:
                         {"entity_id": cal, "start_date_time": dt_util.start_of_local_day(date(today.year, 1, 1)), "end_date_time": dt_util.start_of_local_day(end)},
                         blocking=True, return_response=True,
                     )
-                    raw += ((res or {}).get(cal) or {}).get("events") or []
+                    evs = ((res or {}).get(cal) or {}).get("events") or []
+                    raw += evs
                     ok += 1
+                    info.append(source_info(cal, "calendar", True, [str((e or {}).get("start") or "")[:10] for e in evs if isinstance(e, dict)], t0))
                 except Exception as err:  # noqa: BLE001 - Kalender kann fehlen oder nicht antworten
                     errs.append(cal)
+                    info.append(source_info(cal, "calendar", False, [], t0))
                     _LOGGER.debug("Müllabfuhr: Abruf %s fehlgeschlagen: %s", cal, err)
+            sev: list[tuple[str, str]] = []
+            for k in src:   # Abfallart mit eigenem Sensor: alle Datums-Attribute gelten für diese Art
+                st = self.hass.states.get(k["src"])
+                if st is None:
+                    errs.append(k["src"])
+                    info.append(source_info(k["src"], "sensor", False, [], t0))
+                    continue
+                days = sensor_dates(dict(st.attributes), st.state, t0)
+                sev += [(d, k["id"]) for d in days]
+                ok += 1
+                info.append(source_info(k["src"], "sensor", True, days, t0))
             self.cal_err = errs
+            self.src_info = info
+            self._issues(info)
             if not ok:
                 # B5: Zwischenspeicher behalten, statt die Seite zu leeren
                 self.error = "Kalender nicht erreichbar"
                 self.ev_cached = bool(self.ev)
                 return
             self.ev, self.unknown = parse_events(raw, self.cfg["kinds"], self.cfg["ignore"])
+            if sev:
+                self.ev = sorted(set(self.ev) | set(sev))
             self.ev_ok, self.ev_cached, self.ev_sig = time.time(), False, ev_sig(self.cfg)
             self.error = "" if self.ev else "Im Kalender wurden keine passenden Termine gefunden"
             self._save()
         finally:
             self.ev_ts = time.time()
             self._busy = False
+
+    def _issues(self, info: list[dict[str, Any]]) -> None:
+        """Meldung unter „Reparaturen“, wenn eine Quelle drei Abrufe nacheinander nicht antwortet oder leer bleibt. Verschwindet von selbst."""
+        for q in info:
+            ent, bad = q["id"], q["state"] != "ok"
+            n = self._bad.get(ent, 0) + 1 if bad else 0
+            self._bad[ent] = n
+            iid = "muell_quelle_" + re.sub(r"\W", "_", ent)
+            try:
+                if bad and n >= 3:
+                    ir.async_create_issue(
+                        self.hass, DOMAIN, iid, is_fixable=False, severity=ir.IssueSeverity.WARNING,
+                        translation_key="muell_quelle_" + q["state"], translation_placeholders={"quelle": ent},
+                    )
+                elif not bad:
+                    ir.async_delete_issue(self.hass, DOMAIN, iid)
+            except Exception as err:  # noqa: BLE001 - Reparaturen sind nur ein Hinweis
+                _LOGGER.debug("Müllabfuhr: Reparatur-Meldung %s: %s", ent, err)
 
     # ---- Aktionen
     def _due(self, today: date, minute: int, day_offset: int = 1) -> list[str]:
@@ -1249,8 +1379,8 @@ class MuellManager:
         if on:
             await self.refresh()
         cals = self.cal_entities()
-        out: dict[str, Any] = {"on": on, "cfg": self.cfg, "cal": cals[0] if cals else "", "cals": cals, "auto": not self.cfg["cals"] and bool(cals),
-                               "error": self.error, "cal_err": self.cal_err, "migrated": self.migrated,
+        out: dict[str, Any] = {"on": on, "cfg": self.cfg, "cal": cals[0] if cals else next((k["src"] for k in self.cfg["kinds"] if k.get("src")), ""), "cals": cals, "auto": not self.cfg["cals"] and bool(cals),
+                               "error": self.error, "cal_err": self.cal_err, "src": self.src_info, "migrated": self.migrated,
                                "templates": {k: {"name": v["name"], "color": v["color"], "img": v["img"], "pre": v["pre"], "match": v["match"]} for k, v in TEMPLATES.items()}}
         if not on:
             return out

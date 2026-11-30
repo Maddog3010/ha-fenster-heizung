@@ -5,6 +5,79 @@
          HD-Bilder je Abfallart. */
 export default (api) => {
   const { ic, esc, num } = api;
+  /* Sieht dieser Sensor nach Abholterminen aus? Datums-Attribute, ein Datum in einem bekannten Attribut oder im Zustand, oder ein Name mit Müll-Wörtern. */
+  const muLooks = (st) => {
+    const at = (st && st.attributes) || {}, ks = Object.keys(at).map((k) => k.toLowerCase());
+    return ks.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)) || ks.some((k) => ["next_date", "nextdate", "date", "next_pickup", "next_collection", "datum", "days", "daysto", "days_to", "days_until", "tage"].includes(k))
+      || /^\d{4}-\d{2}-\d{2}/.test(String((st && st.state) || "")) || /abfall|müll|muell|waste|tonne|sack|papier|biotonne|restm/i.test(String(at.friendly_name || ""));
+  };
+  /* Welches Erkennungswort einer Art steht im Titel (das längste)? */
+  const muWord = (title, k) => String(k.match || "").split(",").filter((w) => w && String(title).toLowerCase().includes(w)).sort((a, b) => b.length - a.length)[0] || "";
+  /* Termine eines Sensors wie im Server (sensor_dates): [[Datum, Text zum Datum], …] */
+  const muSensorDays = (st) => {
+    const at = (st && st.attributes) || {}, low = {}; Object.keys(at).forEach((k) => { low[k.toLowerCase()] = at[k]; });
+    const day = (v) => { const t = String(v == null ? "" : v).trim().slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ""; };
+    const ds = Object.keys(at).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    if (ds.length) return ds.map((d) => [d, String(at[d] == null ? "" : at[d])]);
+    for (const k of ["next_date", "nextdate", "date", "next_pickup", "next_collection", "datum", "naechster_termin"]) { const d = day(low[k]); if (d) return [[d, ""]]; }
+    const d0 = day(st && st.state); if (d0) return [[d0, ""]];
+    for (const v of ["days", "daysto", "days_to", "days_until", "tage"].map((k) => low[k]).concat([st && st.state])) {
+      const t = String(v == null ? "" : v).trim(), n = /^\d+$/.test(t) ? parseInt(t, 10) : -1;
+      if (n >= 0 && n <= 366) { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + n); return [[x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"), ""]]; }
+    }
+    return [];
+  };
+  /* Liefert der Sensor einer Abfallart brauchbare Termine, und passt er zur Art? → {lvl: ok|warn|bad, rows: [[ok|warn|bad, Text], …]} */
+  const muCheck = (K, id, st, kinds) => {
+    if (!st) return { lvl: "bad", rows: [["bad", "Sensor nicht gefunden. Gibt es ihn noch in Home Assistant?"]] };
+    const x = new Date(), today = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+    const all = muSensorDays(st), up = all.filter((q) => q[0] >= today), rows = [];
+    if (!all.length) return { lvl: "bad", rows: [["bad", `Liefert keine Termine (Zustand „${String(st.state).slice(0, 24)}“). Gesucht wird ein Datum oder die Tage bis zur Abholung.`]] };
+    if (!up.length) rows.push(["bad", "Alle Termine liegen in der Vergangenheit."]);
+    else {
+      const d = Math.round((new Date(up[0][0] + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
+      rows.push([d > 60 ? "warn" : "ok", `Nächster Termin ${up[0][0].slice(8, 10)}.${up[0][0].slice(5, 7)}. (${d === 0 ? "heute" : d === 1 ? "morgen" : "in " + d + " Tagen"}), insgesamt ${up.length} ${up.length === 1 ? "Termin" : "Termine"}${d > 60 ? ". Das ist weit weg, ist das richtig?" : ""}`]);
+    }
+    const ws = [K.name.toLowerCase(), ...String(K.match || "").toLowerCase().split(",").map((w) => w.trim())].filter((w) => w.length >= 3);
+    const hit = (t) => ws.some((w) => String(t).toLowerCase().includes(w));
+    const txt = up.map((q) => q[1]).filter(Boolean);
+    const name = String((st.attributes || {}).friendly_name || "") + " " + id;
+    if (txt.length) {
+      const n = txt.filter(hit).length;
+      if (n === txt.length) rows.push(["ok", `Der Sensor nennt „${[...new Set(txt)][0]}“. Das passt zu ${K.name}.`]);
+      else if (n) rows.push(["warn", `Nur ${n} von ${txt.length} Terminen nennen ${K.name}. Der Sensor enthält auch andere Arten.`]);
+      else { const o = (muClassifyAll(txt[0], kinds || []) || []).filter((z) => z !== K.id)[0], O = (kinds || []).find((z) => z.id === o); rows.push(["bad", O ? `Der Sensor nennt „${txt[0]}“, das ist eher ${O.name}.` : `Der Sensor nennt „${txt[0]}“. Das passt nicht zu ${K.name}.`]); }
+    } else if (hit(name)) rows.push(["ok", `Der Name des Sensors passt zu ${K.name}.`]);
+    else rows.push(["warn", `Der Sensor nennt keine Abfallart und sein Name passt nicht zu ${K.name}. Bitte prüfen.`]);
+    const lv = rows.some((r) => r[0] === "bad") ? "bad" : rows.some((r) => r[0] === "warn") ? "warn" : "ok";
+    return { lvl: lv, rows };
+  };
+  /* Wie classify_all im Server: Welche Abfallarten meint ein Kalendertitel? Längstes Wort gewinnt, ein Wort zählt nur einmal,
+     mehrere Arten nur bei Trennzeichen („/“, „+“, „&“, „,“, „und“), sonst die eine beste Art. */
+  function muClassifyAll(title, kinds) {
+    const s = String(title || "").toLowerCase(), cands = [];
+    kinds.forEach((k, i) => {
+      if (k.on === false) return;
+      new Set(String(k.match || "").split(",").filter(Boolean)).forEach((w) => {
+        let at = s.indexOf(w);
+        while (at >= 0) { cands.push([-w.length, k.id === "rest" ? 0 : 1, i, k.id, at, w.length]); at = s.indexOf(w, at + 1); }
+      });
+    });
+    cands.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[4] - b[4]);
+    const claimed = new Set(), hit = [];
+    cands.forEach(([, , , id, at, ln]) => {
+      let hitSpan = false;
+      for (let x = at; x < at + ln; x++) if (claimed.has(x)) hitSpan = true;
+      if (hitSpan) return;
+      for (let x = at; x < at + ln; x++) claimed.add(x);
+      if (!hit.includes(id)) hit.push(id);
+    });
+    if (hit.length > 1 && !/[/+&,;]|\bund\b/i.test(s)) return [hit.slice().sort((a, b) => {
+      const ka = cands.filter((c) => c[3] === a).sort((x, y) => x[0] - y[0])[0], kb = cands.filter((c) => c[3] === b).sort((x, y) => x[0] - y[0])[0];
+      return ka[0] - kb[0] || kb[1] - ka[1] || ka[2] - kb[2];   // Gleichstand: Restmüll zuletzt, wie classify() im Server
+    })[0]];
+    return hit;
+  }
   const MU_NAMES = { tonnen: "Tonnen", leiste: "14 Tage", unk: "Nicht erkannt", next: "Nächste Abholungen", cal: "Kalender", wer: "Wer ist dran", vorrat: "Vorrat", rem: "Erinnerungen", hint: "Hinweise", hist: "Verlauf", jahr: "Jahresübersicht", cost: "Kosten" };
   const MU_WIDE = ["tonnen", "leiste", "unk", "jahr", "cost"];
   const DAYS_SHORT_MU = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -56,7 +129,7 @@ export default (api) => {
 .mubin.done .muimg{opacity:.55}.mubin.none .muimg{filter:grayscale(1)}
 .mukl{display:flex;flex-direction:column;gap:8px;margin:6px 0}
 .mukr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(127,127,127,.07)}
-.mukr.off{opacity:.55}.mukr .mukt{flex:1;min-width:0}.mukr .mukt b{display:block}.mukr .mukt small{display:block;color:var(--mut);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musetbar{position:sticky;top:0;z-index:2;background:var(--card,#0e1822);padding:8px 0 4px;margin:0 0 4px;flex-wrap:wrap}.musetbar .gsch{flex:none}.musetpane[hidden]{display:none}.mukr.off{opacity:.55}.mukr .mukt{flex:1;min-width:0}.mukr .mukt b{display:block}.mukr .mukt small{display:block;color:var(--mut);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mukr .ibtn{flex:none}
 .muked{border-radius:14px;border:1px solid var(--line);padding:10px 12px;margin:-2px 0 4px}
 .muked .vrow{margin:8px 0}
@@ -179,6 +252,30 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   _muCall(act, bin, extra) { this._hass.callWS({ type: "fenster_heizung/mu_act", act, ...(bin ? { bin } : {}), ...(extra || {}) }).then((r) => { this._muD = { d: r || {}, ts: Date.now() }; this._render(); }).catch(() => this._toast("Das hat nicht geklappt")); }
   _muDate(iso) { return iso ? new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : ""; }
   _muWhen(d) { return d == null ? "" : d === 0 ? "heute" : d === 1 ? "morgen" : `in ${d} Tagen`; }
+  _muSensors() { return Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.") && muLooks(this._hass.states[e])); }
+  /* Vorschläge: Arten ohne Sensor, zu denen ein Sensor mit passendem Namen existiert → [[artId, sensorId], …] */
+  _muSug() {
+    const C = this._mu().cfg || {}, used = new Set((C.kinds || []).map((k) => k.src).filter(Boolean)), out = [];
+    (C.kinds || []).forEach((K) => {
+      if (K.src || K.on === false) return;
+      const ws = [K.name.toLowerCase(), ...String(K.match || "").split(",")].filter((w) => w.length >= 3);
+      const e = this._muSensors().find((x) => !used.has(x) && !out.some((o) => o[1] === x) && ws.some((w) => (String((this._hass.states[x].attributes || {}).friendly_name || "") + " " + x).toLowerCase().includes(w)));
+      if (e) out.push([K.id, e]);
+    });
+    return out;
+  }
+  /* Text für ein Issue: Zustand der Quellen und Arten, ohne E-Mail-Adressen */
+  _muDiag() {
+    const S = this._mu(), C = S.cfg || {}, st = this._hass.states;
+    const L = ["Modul 17 Müllabfuhr · Diagnose", `Kalender: ${(C.cals || []).join(", ") || "keiner"}`, "Quellen:"];
+    (S.src || []).forEach((q) => L.push(`  ${q.id} · ${q.kind} · ${q.state} · ${q.n} Termine · nächster ${q.next || "–"}`));
+    L.push("Abfallarten:");
+    (C.kinds || []).forEach((k) => L.push(`  ${k.name} · ${k.on === false ? "aus" : "an"} · Quelle: ${k.src || "Kalender"} · Wörter: ${k.match}`));
+    L.push(`Nicht erkannt: ${(S.unknown || []).map((u) => `„${u.t}“ (${u.n}×)`).join(", ") || "nichts"}`);
+    if ((S.cal_err || []).length) L.push(`Antwortet nicht: ${S.cal_err.join(", ")}`);
+    L.push(`Sensoren, die nach Terminen aussehen: ${this._muSensors().length}`);
+    return L.join("\n").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "***@***");
+  }
   _muK(c, id) { return (c.kinds || []).find((k) => k.id === id); }
   _muNewId(c, want) { const used = new Set((c.kinds || []).map((k) => k.id)); if (want && !used.has(want)) return want; for (let i = 1; i < 99; i++) if (!used.has("k" + i)) return "k" + i; return "k" + Date.now() % 1000; }
   _muFreeColor(c) { const used = new Set((c.kinds || []).map((k) => k.color)); return COLORS.find((x) => !used.has(x)) || COLORS[0]; }
@@ -197,7 +294,16 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   }
   _muxAct(a, b) {
     const k = b.dataset.k, t = b.dataset.t;
-    if (a === "muxopen") { this._muLoad(true); this._muEd = null; this._modal = { type: "muset" }; this._renderModal(); return; }
+    if (a === "muxsug") { const [id, ent] = String(k).split("|"); this._muPatch((c) => { const K = this._muK(c, id); if (K) K.src = ent; }); return; }
+    if (a === "muxsugall") { const sug = this._muSug(); this._muPatch((c) => { sug.forEach(([id, ent]) => { const K = this._muK(c, id); if (K) K.src = ent; }); }); return; }
+    if (a === "muxdiag") {
+      const t = this._muDiag();
+      const ok = () => this._toast("Diagnose kopiert");
+      try { navigator.clipboard.writeText(t).then(ok, () => this._toast("Kopieren nicht möglich")); } catch (_e) { this._toast("Kopieren nicht möglich"); }
+      return;
+    }
+    if (a === "muxtab") { this._muTab = Number(k) || 1; this._renderModal(); return; }
+    if (a === "muxopen") { this._muLoad(true); this._muEd = null; this._muTab = 1; this._muTitle = ""; this._modal = { type: "muset" }; this._renderModal(); return; }
     if (a === "muxdone") { this._muCall("done", k); return; }
     if (a === "muxundo") { this._muCall("undo", k); return; }
     if (a === "muxsnooze") { const m = this._mu().cfg.snooze || 60; this._muCall("snooze"); this._toast(`Ich erinnere in ${m >= 60 && m % 60 === 0 ? `${m / 60} ${m === 60 ? "Stunde" : "Stunden"}` : `${m} Minuten`} noch einmal`); return; }
@@ -249,7 +355,8 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   }
   _muxChange(t) {
     const f = t.dataset.f, k = t.dataset.k, v = t.value || "";
-    if (f === "muxsel") { this._muPatch((c) => { if (k.startsWith("ksensor:")) { const K = this._muK(c, k.slice(8)); if (K) K.sensor = v; } else if (k.startsWith("turnto:")) { const x = c.turn.people.find((q) => q.pid === k.slice(7)); if (x) x.to = v; } else if (k === "tts_ent") c.tts.ent = v; else if (k === "tts_player") c.tts.player = v; else if (k === "light") c.light.ent = v; }); return true; }
+    if (f === "muxsel") { this._muPatch((c) => { if (k.startsWith("ksrc:")) { const K = this._muK(c, k.slice(5)); if (K) K.src = v; } else if (k.startsWith("ksensor:")) { const K = this._muK(c, k.slice(8)); if (K) K.sensor = v; } else if (k.startsWith("turnto:")) { const x = c.turn.people.find((q) => q.pid === k.slice(7)); if (x) x.to = v; } else if (k === "tts_ent") c.tts.ent = v; else if (k === "tts_player") c.tts.player = v; else if (k === "light") c.light.ent = v; }); return true; }
+    if (f === "muxtitle") { this._muTitle = v.trim().slice(0, 80); this._renderModal(); return true; }
     if (f === "muxtime") { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) this._muPatch((c) => { c.time = v; }, true); return true; }
     if (f === "muxmtime" || f === "muxbtime") { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) this._muPatch((c) => { (f === "muxmtime" ? c.morning : c.back).time = v; }, true); return true; }
     if (f === "muxkuntil") { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) this._muPatch((c) => { const K = this._muK(c, k); if (K) K.until = v; }, true); return true; }
@@ -337,6 +444,9 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
       <div class="vrow"><span>Abholung erledigt ab<small class="mut" style="display:block">Bis dahin zeigt der Abholtag „heute“. Danach geht es zum nächsten Termin.</small></span><span class="tin">${this._tIn(K.until, !adm, `Abholung erledigt ab (${K.name})`)}<input type="hidden" data-f="muxkuntil" data-k="${esc(K.id)}" value="${esc(K.until)}"></span></div>
       <div class="mut sm">Erinnern</div><div class="gschips">${PRE.map(([d, t]) => `<button class="gsch ${K.pre === d ? "sel" : ""}" data-act="muxkpre" data-k="${esc(K.id)}" data-v="${d}" aria-pressed="${K.pre === d}">${t}</button>`).join("")}</div>
       <div class="mut sm" style="margin:-2px 0 8px">${K.pre > 1 ? `Zusätzlich ${esc(preT)} vorher eine Vorwarnung, gut für seltene Termine wie Sperrmüll.` : "Wie bisher am Vorabend."}</div>
+      <div class="mut sm" style="margin-top:6px">${ic("today", 13)} Termine aus einem Sensor</div>${this._wzSel(this._muSensors(), K.src || "", "muxsel", `data-k="ksrc:${esc(K.id)}"`, "– Kalender nutzen –", new RegExp(esc(K.name.split(" ")[0]), "i"))}
+      ${K.src ? (() => { const r = muCheck(K, K.src, this._hass.states[K.src], this._mu().cfg.kinds), col = { ok: "var(--green)", warn: "var(--amber)", bad: "#ef4444" }; return `<div class="gst on" style="display:block;margin:6px 0"><b>${ic(r.lvl === "ok" ? "check" : "alert", 14)} ${r.lvl === "ok" ? "Der Sensor passt" : r.lvl === "warn" ? "Bitte prüfen" : "Der Sensor passt nicht"}</b>${r.rows.map((q) => `<div class="vrow" style="margin:4px 0;font-weight:400;font-size:13px;color:var(--primary-text-color)"><span style="min-width:0">${esc(q[1])}</span><span style="width:12px;height:12px;border-radius:50%;background:${col[q[0]]};flex:none"></span></div>`).join("")}</div>`; })() : ""}
+      <div class="mut sm" style="margin:2px 0 8px">${K.src ? "Alle Datums-Attribute dieses Sensors (zum Beispiel von Waste Collection Schedule) gelten für diese Abfallart. Die Erkennungswörter spielen dann keine Rolle." : "Optional: Hast du für diese Art einen eigenen Sensor, wähle ihn hier. Sonst kommen die Termine aus dem Kalender."}</div>
       ${this._mu().cfg.labs_auto ? `<div class="mut sm" style="margin-top:6px">${ic("flask", 13)} Labs · Automatisch erkennen</div>${this._wzSel(Object.keys(this._hass.states).filter((e) => /^(binary_sensor|device_tracker|input_boolean)\./.test(e)), K.sensor || "", "muxsel", `data-k="ksensor:${esc(K.id)}"`, "– kein Sensor –", /tonne|müll|muell|bin|stellplatz/i)}
       ${K.sensor ? `<div class="mut sm">„Draußen“ heißt, der Sensor meldet:</div><div class="gschips">${[["on", "an / offen"], ["off", "aus / zu"], ["not_home", "nicht zu Hause"], ["home", "zu Hause"]].map(([v, t]) => `<button class="gsch ${K.sensor_out === v ? "sel" : ""}" data-act="muxkso" data-k="${esc(K.id)}" data-v="${v}">${t}</button>`).join("")}</div>` : ""}` : ""}
       <div class="foot2" style="margin-top:4px"><span class="mumv"><button class="ibtn" data-act="muxkup" data-k="${esc(K.id)}" aria-label="Nach oben" ${i === 0 ? "disabled" : ""}>${ic("up", 16)}</button><button class="ibtn" data-act="muxkdn" data-k="${esc(K.id)}" aria-label="Nach unten" ${i === n - 1 ? "disabled" : ""}>${ic("chev", 16)}</button></span><button class="btn2" data-act="muxkdel" data-k="${esc(K.id)}" ${n <= 1 ? "disabled" : ""}>${ic("trash", 16)} Entfernen</button></div></div>`;
@@ -354,19 +464,30 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
     const have = new Set(C.kinds.map((k) => k.tpl || k.id)), T = S.templates || {};
     const tpls = TPL_ORDER.filter((id) => T[id] && !have.has(id));
     const U = S.unknown || [];
+    const tab = this._muTab || 1;
     return `<style>${CSS}</style><div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Müllabfuhr</b><span>Modul 17 · Addon · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${S.migrated ? `<div class="mumig">${ic("info", 16)}<span>Deine bisherigen Tonnen stehen jetzt in der Liste „Abfallarten“. Wörter und Ein/Aus sind übernommen, die alten Einstellungen bleiben zusätzlich gespeichert.</span></div>` : ""}
+      <div class="gschips musetbar" role="tablist">${[["Kalender & Arten", 1], ["Erinnern", 2], ["Haus & Geräte", 3], ["Kosten & Vorrat", 4], ["Darstellung", 5]].map(([n, i]) => `<button class="gsch ${tab === i ? "sel" : ""}" role="tab" aria-selected="${tab === i}" data-act="muxtab" data-k="${i}">${n}</button>`).join("")}</div>
+      <div class="musetpane" ${tab === 1 ? "" : "hidden"}>
+      ${(() => { const sug = this._muSug(); return sug.length ? `<div class="gst on" style="display:block"><b>${ic("check", 14)} Einrichtungs-Hilfe</b><div class="mut sm" style="margin:4px 0 8px">Zu diesen Abfallarten passt je ein Sensor. Die Termine kämen dann aus dem Sensor.</div>${sug.map(([id, e]) => `<div class="vrow" style="margin:4px 0;color:var(--primary-text-color)"><span style="min-width:0">${esc((C.kinds.find((k) => k.id === id) || {}).name || id)} <span class="mut">←</span> ${nm(e)}</span><button class="gsch" data-act="muxsug" data-k="${esc(id)}|${esc(e)}" ${adm ? "" : "disabled"}>Übernehmen</button></div>`).join("")}${sug.length > 1 ? `<button class="gsch sel" data-act="muxsugall" ${adm ? "" : "disabled"} style="margin-top:6px">Alle übernehmen</button>` : ""}</div>` : ""; })()}
       <div class="lsec">${ic("today", 15)}Abfallkalender<span class="mut" style="margin-left:auto;font-weight:400">bis zu 3</span></div>
       <div class="gschips">${calList.map((e) => chip("muxcal", e, `${C.cals.includes(e) ? ic("check", 13) + " " : ""}${nm(e)}`, C.cals.includes(e))).join("") || `<span class="mut sm">In Home Assistant gibt es noch keinen Kalender.</span>`}</div>
       <div class="gst">${ic("info", 15)}<span>${C.cals.length ? `Gewählt: ${C.cals.length} ${C.cals.length === 1 ? "Kalender" : "Kalender"}. Die Termine werden zusammengeführt.${adm ? ` <button class="lnk" data-act="muxcalauto">Automatisch wählen</button>` : ""}` : S.cal ? `Automatisch erkannt (waste_collection_schedule): ${(S.cals || []).map(nm).join(", ")}.` : "Noch keiner gefunden."} Die Integration richtest du im <button class="lnk" data-act="muxstore">Store</button> ein.</span></div>
-      ${(S.cal_err || []).length ? `<div class="gst on">${ic("alert", 15)}<span>${(S.cal_err || []).map(nm).join(", ")} antwortet nicht.</span></div>` : ""}
+      ${(S.cal_err || []).length && !(S.src || []).length ? `<div class="gst on">${ic("alert", 15)}<span>${(S.cal_err || []).map(nm).join(", ")} antwortet nicht.</span></div>` : ""}
+      ${(S.src || []).length ? `<div class="lsec" style="margin-top:12px">${ic("search", 15)}Zustand der Quellen</div>${S.src.map((q) => { const bad = q.state === "fehlt", warn = q.state === "leer"; const col = bad ? "#ef4444" : warn ? "var(--amber)" : "var(--green)"; return `<div class="vrow" style="margin:6px 0"><span style="min-width:0"><b>${esc(nm(q.id))}</b><small class="mut" style="display:block">${q.kind === "sensor" ? "Sensor" : "Kalender"} · ${bad ? "antwortet nicht" : q.n ? `${q.n} ${q.n === 1 ? "Termin" : "Termine"}, nächster ${esc(q.next.slice(8, 10) + "." + q.next.slice(5, 7) + ".")}` : "keine kommenden Termine"}${warn ? " · nichts in den nächsten 60 Tagen" : ""}</small></span><span style="width:12px;height:12px;border-radius:50%;background:${col};flex:none" title="${bad ? "antwortet nicht" : warn ? "leer" : "in Ordnung"}"></span></div>`; }).join("")}` : ""}
       <div class="lsec" style="margin-top:12px">${ic("trash", 15)}Abfallarten<span class="mut" style="margin-left:auto;font-weight:400">${C.kinds.length} von 10</span></div>
       <div class="mut sm" style="margin:0 0 6px">Welche Abfallarten du hast und woran Modul 17 sie im Kalendertitel erkennt. Tippe auf den Stift zum Bearbeiten.</div>
       <div class="mukl">${C.kinds.map((K, i) => this._muKindRow(K, i, C.kinds.length, adm)).join("")}</div>
       ${adm && C.kinds.length < 10 ? `<div class="mut sm" style="margin:8px 0 0">Abfallart hinzufügen</div><div class="mutpl">${tpls.map((id) => `<button data-act="muxkadd" data-k="${id}">${muImg(T[id].img, T[id].color, 26)}${esc(T[id].name)}<small>${T[id].pre > 1 ? `Vorwarnung ${T[id].pre} Tage` : "Vorabend"}</small></button>`).join("")}<button data-act="muxkadd" data-k="">${muImg("tonne", this._muFreeColor(C), 26)}Eigene<small>frei benennen</small></button></div>` : ""}
       ${U.length ? `<div class="lsec" style="margin-top:12px">${ic("alert", 15)}Nicht erkannt<span class="mut" style="margin-left:auto;font-weight:400">${U.length}</span></div><div class="mut sm" style="margin:0 0 6px">Termine aus dem Kalender ohne Abfallart. Zuordnen, neu anlegen oder ignorieren.</div>${this._muUnkCard(S, true)}` : ""}
       ${C.ignore.length ? `<div class="lsec" style="margin-top:12px">${ic("eyeOff", 15)}Ignoriert</div><div class="gschips">${C.ignore.map((x) => `<button class="gsch" data-act="muxunign" data-t="${esc(x)}" aria-label="${esc(x)} wieder anzeigen" ${adm ? "" : "disabled"}>${esc(x)} ${ic("close", 12)}</button>`).join("")}</div>` : ""}
+      <div class="lsec" style="margin-top:12px">${ic("search", 15)}Titel testen</div>
+      <div class="mut sm" style="margin:0 0 6px">Gib einen Kalendertitel ein und sieh, welche Abfallarten Modul 17 darin erkennt. Mehrere Arten erkennt es, wenn der Titel sie mit „/“, „+“, „&“, „,“ oder „und“ trennt.</div>
+      <input class="osel" type="text" maxlength="80" data-f="muxtitle" value="${esc(this._muTitle || "")}" placeholder="z. B. Papier / Gelber Sack" style="margin:0 0 6px" aria-label="Kalendertitel zum Testen">
+      ${this._muTitle ? (() => { const hit = muClassifyAll(this._muTitle, C.kinds); return `<div class="gschips">${hit.length ? hit.map((id) => { const K = C.kinds.find((x) => x.id === id); const w = K ? muWord(this._muTitle, K) : ""; return `<span class="gsch sel">${esc(K ? K.name : id)}${w ? ` <span style="opacity:.7;font-weight:400">· „${esc(w)}“</span>` : ""}</span>`; }).join("") : `<span class="mut sm">Nichts erkannt. Der Titel würde unter „Nicht erkannt“ erscheinen.</span>`}</div>`; })() : ""}
+      </div>
+      <div class="musetpane" ${tab === 2 ? "" : "hidden"}>
       <div class="lsec" style="margin-top:12px">${ic("clock", 15)}Vorabend</div>
       <div class="vrow"><span>Uhrzeit<small class="mut" style="display:block">Ab dann gilt „morgen wird abgeholt“: Ampel, Nachricht, Ansage und Licht. Vorwarnungen kommen zur selben Uhrzeit.</small></span><span class="tin">${this._tIn(C.time, !adm, "Uhrzeit am Vorabend")}<input type="hidden" data-f="muxtime" value="${esc(C.time)}"></span></div>
       <div class="lsec" style="margin-top:12px">${ic("bell", 15)}Nachricht aufs Handy</div>
@@ -384,6 +505,8 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
       ${C.turn.people.map((x, i) => `<div class="vrow"><span>${i + 1}. ${esc(((S.people || []).find((q) => q.pid === x.pid) || {}).name || x.pid)}</span><select class="osel" data-f="muxsel" data-k="turnto:${esc(x.pid)}" style="width:55%;flex:none;margin:0" ${adm ? "" : "disabled"}><option value="">– alle gewählten Dienste –</option>${svc.map((n) => `<option value="${esc(n)}" ${x.to === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`).join("")}
       <div class="gschips">${chip("muxturnm", "pickup", "Je Abholung", C.turn.mode !== "week")}${chip("muxturnm", "week", "Jede Woche", C.turn.mode === "week")}</div>
       <div class="vrow"><span>Nur wer zu Hause ist<small class="mut" style="display:block">Ist die Person zur Erinnerung nicht da, bekommt sie die nächste. Ist niemand da, alle.</small></span>${sw("turnhome", C.turn.home, "Nur wer zu Hause ist")}</div>` : ""}
+      </div>
+      <div class="musetpane" ${tab === 3 ? "" : "hidden"}>
       <div class="lsec" style="margin-top:12px">${ic("music", 15)}Ansage</div>
       <div class="vrow"><span>Sprachausgabe<small class="mut" style="display:block">Sagt die Erinnerung über einen Lautsprecher an. Im Text steht {tonnen} für die Tonnen.</small></span>${sw("tts", C.tts.on, "Ansage")}</div>
       ${C.tts.on ? `${this._wzSel(tts, C.tts.ent, "muxsel", 'data-k="tts_ent"', "– Sprachdienst (tts) wählen –", /cloud|piper|google|tts/i)}${this._wzSel(pl, C.tts.player, "muxsel", 'data-k="tts_player"', "– Lautsprecher wählen –", /flur|wohn|küche|speaker|echo|nest|sonos/i)}<input class="osel" type="text" data-f="muxtext" value="${esc(C.tts.text)}" style="margin:6px 0" aria-label="Text der Ansage" ${adm ? "" : "disabled"}>` : ""}
@@ -391,24 +514,34 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
       <div class="vrow"><span>Licht in der Farbe der Tonne<small class="mut" style="display:block">Leuchtet ab der Vorabend-Uhrzeit, bis die Tonne als draußen markiert ist, und geht dann wieder aus.</small></span>${sw("light", C.light.on, "Licht")}</div>
       ${C.light.on ? this._wzSel(li, C.light.ent, "muxsel", 'data-k="light"', "– Licht wählen –", /flur|eingang|tür|tuer|diele/i) + `<div class="mut sm" style="margin:6px 0 0">Helligkeit</div><div class="gschips">${[30, 60, 100].map((b) => chip("muxbri", String(b), `${b} %`, (C.light.bri || 60) === b)).join("")}</div>
       <div class="vrow"><span>Danach wie vorher<small class="mut" style="display:block">War das Licht vorher an, geht es mit seiner Farbe und Helligkeit wieder an, sonst aus. Bei mehreren Tonnen wechselt die Farbe jede Minute.</small></span>${sw("lrestore", C.light.restore, "Danach wie vorher")}</div>` : ""}
+      <div class="lsec" style="margin-top:12px">${ic("home", 15)}Home Assistant</div>
+      <div class="vrow"><span>Sensoren und Ereignis<small class="mut" style="display:block">Legt Werte für eigene Karten und Automationen an. Bei jeder Erinnerung, „draußen“, „ausgelassen“, „reinholen“ und „drin“ kommt das Ereignis <code>strom_waerme_muell</code>.</small></span>${sw("ha", C.ha, "Sensoren und Ereignis")}</div>
+      ${C.ha && (S.ents || []).length ? `<div class="mut sm" style="margin:0 0 4px">${S.ents_real ? "Als Gerät „Strom & Wärme · Müllabfuhr“ unter Einstellungen → Geräte & Dienste, umbenennbar und mit Verlauf:" : "Mit diesem Kern als einfache Zustände, ab Integration 2026.11.4b6 als echte Entitäten:"}</div><div class="muents">${S.ents.map((e) => `<code>${esc(e)}</code>`).join("")}</div>` : ""}
+      <div class="lsec" style="margin-top:12px">${ic("flask", 15)}Labs</div>
+      <div class="vrow"><span>Automatisch erkennen<small class="mut" style="display:block">Ein Sensor an der Tonne oder am Stellplatz (Kontakt, Bluetooth, Tracker) markiert „draußen“ und „wieder drin“ von selbst. Sensor je Abfallart beim Bearbeiten wählen. Experimentell.</small></span>${sw("labs", C.labs_auto, "Automatisch erkennen")}</div>
+      </div>
+      <div class="musetpane" ${tab === 3 ? "" : "hidden"}>
+      <div class="lsec" style="margin-top:12px">${ic("search", 15)}Diagnose</div>
+      <div class="mut sm" style="margin:0 0 6px">Kopiert den Zustand der Quellen und Abfallarten als Text, zum Beispiel für ein Issue auf GitHub. E-Mail-Adressen werden unkenntlich gemacht.</div>
+      <button class="gsch" data-act="muxdiag">Diagnose kopieren</button>
+      </div>
+      <div class="musetpane" ${tab === 4 ? "" : "hidden"}>
       <div class="lsec" style="margin-top:12px">${ic("chart", 15)}Kosten</div>
       <div class="vrow"><span>Leerungen zählen<small class="mut" style="display:block">Zeigt Restmüll-Leerungen im Jahr und was darüber hinaus kostet.</small></span>${sw("cost", C.cost.on, "Kosten")}</div>
       ${C.cost.on ? `<div class="mut sm" style="margin:0 0 2px">Was als Leerung zählt</div><div class="gschips">${chip("muxcount", "cal", "Jeder Termin im Kalender", C.cost.count !== "out")}${chip("muxcount", "out", "Nur wenn die Tonne draußen stand", C.cost.count === "out")}</div><div class="vrow"><span>Enthaltene Leerungen pro Jahr</span><input class="osel" type="number" inputmode="numeric" min="0" max="99" data-f="muxnum" data-k="incl" value="${C.cost.incl}" style="width:90px;margin:0" ${adm ? "" : "disabled"}></div><div class="vrow"><span>Gebühr je weitere Leerung (€)</span><input class="osel" type="number" inputmode="decimal" min="0" step="0.01" data-f="muxnum" data-k="fee" value="${C.cost.fee}" style="width:90px;margin:0" ${adm ? "" : "disabled"}></div>` : ""}
       <div class="lsec" style="margin-top:12px">${ic("trash", 15)}Vorrat Säcke</div>
       <div class="vrow"><span>Vorrat zählen<small class="mut" style="display:block">Zählt bei jeder Abholung herunter und meldet sich rechtzeitig, bevor die Säcke ausgehen.</small></span>${sw("bags", C.bags.on, "Vorrat zählen")}</div>
       ${C.bags.on ? `<div class="gschips">${C.kinds.filter((k) => k.on).map((k) => chip("muxbagk", k.id, esc(k.name), C.bags.kind === k.id)).join("")}</div><div class="mut sm" style="margin:4px 0 0">Je Abholung</div><div class="gschips">${[1, 2, 3].map((n) => chip("muxbagp", String(n), `${n} ${n === 1 ? "Sack" : "Säcke"}`, C.bags.per === n)).join("")}</div><div class="mut sm" style="margin:4px 0 0">Melden ab</div><div class="gschips">${[3, 5, 10].map((n) => chip("muxbagw", String(n), `${n} übrig`, C.bags.warn === n)).join("")}</div>` : ""}
-      <div class="lsec" style="margin-top:12px">${ic("home", 15)}Home Assistant</div>
-      <div class="vrow"><span>Sensoren und Ereignis<small class="mut" style="display:block">Legt Werte für eigene Karten und Automationen an. Bei jeder Erinnerung, „draußen“, „ausgelassen“, „reinholen“ und „drin“ kommt das Ereignis <code>strom_waerme_muell</code>.</small></span>${sw("ha", C.ha, "Sensoren und Ereignis")}</div>
-      ${C.ha && (S.ents || []).length ? `<div class="mut sm" style="margin:0 0 4px">${S.ents_real ? "Als Gerät „Strom & Wärme · Müllabfuhr“ unter Einstellungen → Geräte & Dienste, umbenennbar und mit Verlauf:" : "Mit diesem Kern als einfache Zustände, ab Integration 2026.11.4b6 als echte Entitäten:"}</div><div class="muents">${S.ents.map((e) => `<code>${esc(e)}</code>`).join("")}</div>` : ""}
-      <div class="lsec" style="margin-top:12px">${ic("flask", 15)}Labs</div>
-      <div class="vrow"><span>Automatisch erkennen<small class="mut" style="display:block">Ein Sensor an der Tonne oder am Stellplatz (Kontakt, Bluetooth, Tracker) markiert „draußen“ und „wieder drin“ von selbst. Sensor je Abfallart beim Bearbeiten wählen. Experimentell.</small></span>${sw("labs", C.labs_auto, "Automatisch erkennen")}</div>
-      <div class="lsec" style="margin-top:12px">${ic("eye", 15)}Darstellung</div>
-      <div class="vrow"><span>Optik wie bisher<small class="mut" style="display:block">Zeigt Modul 17 ohne Straßen-Szene, neue Kacheln, 14-Tage-Leiste und neuen Kalender.</small></span>${sw("look", C.look.old, "Optik wie bisher")}</div>
-      ${C.look.old ? "" : `<div class="mut sm" style="margin:0 0 2px">Bewegung in der Szene</div><div class="gschips">${[["aus", "Aus"], ["dezent", "Dezent"], ["voll", "Voll"]].map(([v, t]) => chip("muxmot", v, t, (C.look.motion || "dezent") === v)).join("")}</div>`}
       <div class="lsec" style="margin-top:12px">${ic("alert", 15)}Hinweise</div>
       <div class="vrow"><span>Wetter-Hinweise<small class="mut" style="display:block">Warnt vor Sturm, Frost und Hitze an Abholtagen. Nutzt Modul 9, falls eingeschaltet.</small></span>${sw("wx", C.wx, "Wetter-Hinweise")}</div>
       <div class="mut sm" style="margin:0 0 2px">Bei Sturm am Vorabend</div><div class="gschips">${chip("muxwxm", "hint", "Nur Hinweis", C.wxmode !== "shift")}${chip("muxwxm", "shift", "Erst morgens erinnern", C.wxmode === "shift")}</div>
       <div class="vrow"><span>Hinweis vor dem Urlaub<small class="mut" style="display:block">Fällt eine Abholung in deinen Urlaub aus Modul 1, steht es unter Hinweise und kommt am Vorabend der Abreise als Meldung.</small></span>${sw("vac", C.vac, "Hinweis vor dem Urlaub")}</div>
+      </div>
+      <div class="musetpane" ${tab === 5 ? "" : "hidden"}>
+      <div class="lsec" style="margin-top:12px">${ic("eye", 15)}Darstellung</div>
+      <div class="vrow"><span>Optik wie bisher<small class="mut" style="display:block">Zeigt Modul 17 ohne Straßen-Szene, neue Kacheln, 14-Tage-Leiste und neuen Kalender.</small></span>${sw("look", C.look.old, "Optik wie bisher")}</div>
+      ${C.look.old ? "" : `<div class="mut sm" style="margin:0 0 2px">Bewegung in der Szene</div><div class="gschips">${[["aus", "Aus"], ["dezent", "Dezent"], ["voll", "Voll"]].map(([v, t]) => chip("muxmot", v, t, (C.look.motion || "dezent") === v)).join("")}</div>`}
+      </div>
       <div class="foot2" style="margin-top:12px"><button class="btn2" data-act="muxtest" ${C.push.to.length || C.tts.on ? "" : "disabled"}>${ic("bell", 16)} Test senden</button><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   /* ================= v0.5 Neue Optik (A1–A4, A7, A9, A10) ================= */
@@ -570,7 +703,7 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   }
   };
   return {
-    id: "muell", mixin: Mixin, css: CSS, settings: true, settingsTxt: "Abfallkalender, Abfallarten, Nicht erkannt, Erinnerung, Ansage, Licht, Kosten",
+    id: "muell", mixin: Mixin, css: CSS, settings: true, settingsTxt: "Abfallkalender, Sensor, Abfallarten, Nicht erkannt, Titel testen, Erinnerung, Ansage, Licht, Kosten",
     page: (p) => (p._muHero ? p._muHero() : p._modHeroFor("mu")) + p._muPage(),
     act: (p, a, el) => { if (a === "settings") p._act("muxopen", el); },
     search: [

@@ -1,5 +1,12 @@
 # Modul 17 Müllabfuhr
 
+## [1.0.0] Build 3 - 2026-11-30 · Beta
+- Einstellungen in fünf Reitern, „Titel testen“ (mit Erkennungswort), Einrichtungs-Hilfe, Zustand der Quellen, Diagnose zum Kopieren, Meldung unter „Reparaturen“
+- Sensoren auch mit nur dem nächsten Datum oder „Tage bis“
+- Prüfkarte je Sensor: liefert er Termine, und passt er zur Abfallart?
+- **Sensor je Abfallart** (Attribute „Datum: Abfallart“, z. B. Waste Collection Schedule), die Termine kommen dann aus dem Sensor statt aus dem Kalender
+- Ein gemeinsamer Abholtermin wie „Papier / Gelber Sack“ zählt für alle genannten Abfallarten (getrennt mit „/“, „+“, „&“, „,“ oder „und“)
+
 ## [1.0.0] Build 2 - 2026-11-20 · Stabil
 - Gibt Restmüll-Leerungen und Zusatzkosten an Modul 20 Abrechnungen weiter (nur wenn „Leerungen zählen“ an ist); dort stehen sie mit der Grundgebühr als „Müll im Jahr“
 
