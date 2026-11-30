@@ -293,5 +293,15 @@
       "name": "Adventskalender zurücksetzen",
       "description": "Schließt alle Türchen dieses Jahres wieder. Nur mit Entwickler-Zugang."
     }
+  },
+  "issues": {
+    "muell_quelle_fehlt": {
+      "title": "Müllabfuhr: Quelle antwortet nicht",
+      "description": "Die Quelle {quelle} hat bei den letzten Abrufen nicht geantwortet. Prüfe in Home Assistant, ob die Integration läuft. Modul 17 zeigt bis dahin die zuletzt gelesenen Termine."
+    },
+    "muell_quelle_leer": {
+      "title": "Müllabfuhr: Quelle ohne kommende Termine",
+      "description": "Die Quelle {quelle} antwortet, nennt aber für die nächsten 60 Tage keinen Termin. Prüfe die Quelle oder wähle in Modul 17 eine andere."
+    }
   }
 }

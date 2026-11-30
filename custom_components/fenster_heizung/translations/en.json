@@ -293,5 +293,15 @@
       "name": "Reset advent calendar",
       "description": "Closes all doors of this year again. Developer access only."
     }
+  },
+  "issues": {
+    "muell_quelle_fehlt": {
+      "title": "Waste collection: source not responding",
+      "description": "The source {quelle} did not answer the last requests. Check that its integration is running. Until then module 17 shows the dates read last."
+    },
+    "muell_quelle_leer": {
+      "title": "Waste collection: source without upcoming dates",
+      "description": "The source {quelle} answers but lists no date for the next 60 days. Check the source or pick another one in module 17."
+    }
   }
 }
