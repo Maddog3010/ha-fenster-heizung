@@ -22,6 +22,7 @@ P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster
 TZ = ZoneInfo("Europe/Berlin")
 NOW = [datetime(2026, 11, 16, 19, 0, tzinfo=TZ)]   # Montagabend
 LOG: list = []
+ISSUES: dict = {}
 
 
 _ALT: dict = {}   # was vor dem Laden in sys.modules stand (None = nichts)
@@ -68,6 +69,11 @@ def _load():
     _stub("homeassistant.core", CALLBACK_TYPE=object, HomeAssistant=object)
     _stub("homeassistant.helpers.entity_registry", async_get=lambda h: _Reg())
     sys.modules["homeassistant.helpers"].entity_registry = sys.modules["homeassistant.helpers.entity_registry"]
+    ISSUES.clear()
+    sev = types.SimpleNamespace(WARNING="warning")
+    _stub("homeassistant.helpers.issue_registry", IssueSeverity=sev,
+          async_create_issue=lambda h, d, i, **k: ISSUES.__setitem__(i, k), async_delete_issue=lambda h, d, i: ISSUES.pop(i, None))
+    sys.modules["homeassistant.helpers"].issue_registry = sys.modules["homeassistant.helpers.issue_registry"]
     _stub("homeassistant.helpers.event", async_track_time_interval=lambda *a, **k: (lambda: None))
     dtm = types.ModuleType("homeassistant.util.dt")
     dtm.now = lambda: NOW[0]
@@ -174,6 +180,17 @@ def test_erkennung_laengstes_wort():
     assert M.classify("Grünschnitt (Bio)", K) == "gruen"        # „grünschnitt“ ist länger als „bio“
     assert M.classify("Gelbe Tonne (Restabfall)", K) == "gelb"   # Gleichstand: Restmüll zählt zuletzt
     assert M.classify("Laubsammlung", K) is None
+    # ein gemeinsamer Termin kann mehrere Abfallarten meinen
+    assert M.classify_all("Papier / Gelber Sack", K) == ["papier", "gelb"]
+    assert set(M.classify_all("Gelber Sack + Papier", K)) == {"papier", "gelb"}
+    assert set(M.classify_all("Papier, Gelber Sack und Restmüll", K)) == {"papier", "gelb", "rest"}
+    assert M.classify_all("Papier Gelber Sack", K) == [M.classify("Papier Gelber Sack", K)]   # ohne Trennzeichen eine Art
+    assert M.classify_all("Gelbe Tonne (Restabfall)", K) == ["gelb"]
+    assert M.classify_all("Weihnachtsbaum-Abholung", K) == ["baum"]
+    assert M.classify_all("Grünschnitt (Bio)", K) == ["gruen"]
+    assert M.classify_all("Laubsammlung", K) == []
+    ev2, _u = M.parse_events([{"summary": "Papier / Gelber Sack", "start": "2026-11-20"}], K)
+    assert ev2 == [("2026-11-20", "gelb"), ("2026-11-20", "papier")]
     K[1]["on"] = False
     assert M.classify("Biotonne", K) is None                    # ausgeschaltete Arten zählen nicht
 
@@ -587,3 +604,66 @@ if __name__ == "__main__":
                 traceback.print_exc()
                 print("FEHLER", name, repr(e))
     sys.exit(1 if fails else 0)
+
+
+def test_sensor_je_abfallart():
+    """Papier und Gelber Sack als getrennte Sensoren: jede Art nimmt die Datums-Attribute ihres Sensors, egal was als Text dasteht."""
+    attrs = {"2027-03-04": "Gelber Sack", "attribution": "x", "icon": "mdi:trash-can", "friendly_name": "WCS"}
+    assert M.sensor_days(attrs) == ["2027-03-04"]
+    assert M.sensor_days({}) == [] and M.sensor_days(None) == []
+    c = M.clean_cfg({"kinds": [{"id": "papier", "tpl": "papier", "src": "sensor.wcs_papier"}, {"id": "gelb", "tpl": "gelb", "src": "calendar.x"}]})
+    assert [k["src"] for k in c["kinds"]] == ["sensor.wcs_papier", ""]
+    assert M.clean_cfg({})["kinds"][0]["src"] == ""
+
+
+def test_nur_sensoren_ohne_kalender():
+    _Store.DATA.clear()
+    NOW[0] = datetime(2026, 11, 16, 19, 0, tzinfo=TZ)
+    cfg = M.clean_cfg({"kinds": [{"id": "papier", "tpl": "papier", "src": "sensor.wcs_papier"}, {"id": "gelb", "tpl": "gelb", "src": "sensor.wcs_gelb"}]})
+    h = _Hass({})
+    h.states.d["sensor.wcs_papier"] = _St("x", {"2026-11-17": "Altpapier", "2026-12-15": "Altpapier", "friendly_name": "WCS Papier"})
+    h.states.d["sensor.wcs_gelb"] = _St("x", {"2026-11-17": "Gelber Sack", "2026-12-04": "Gelber Sack"})
+    m = M.MuellManager(h)
+    _Store.DATA["fenster_heizung_muell"] = {"cfg": cfg}
+    run(m.async_start())
+    run(m.refresh(True))
+    assert {e for e in m.ev if e[1] in ("papier", "gelb")} == {("2026-11-17", "gelb"), ("2026-11-17", "papier"), ("2026-12-04", "gelb"), ("2026-12-15", "papier")}
+    assert not [e for e in m.cal_err if e.startswith("sensor.")]
+    q = {i["id"]: i for i in m.src_info}
+    assert q["sensor.wcs_papier"]["state"] == "ok" and q["sensor.wcs_papier"]["n"] == 2 and q["sensor.wcs_gelb"]["next"] == "2026-11-17"
+    assert run(m.snapshot())["src"] == m.src_info
+
+
+def test_zustand_der_quellen():
+    assert M.source_info("sensor.a", "sensor", True, ["2026-11-01", "2026-12-05", "2027-03-04"], "2026-11-30") == {"id": "sensor.a", "kind": "sensor", "state": "ok", "n": 2, "next": "2026-12-05"}
+    # antwortet, aber die nächsten 60 Tage ist nichts da
+    assert M.source_info("calendar.x", "calendar", True, ["2027-03-04"], "2026-11-30")["state"] == "leer"
+    assert M.source_info("calendar.x", "calendar", True, [], "2026-11-30") == {"id": "calendar.x", "kind": "calendar", "state": "leer", "n": 0, "next": ""}
+    assert M.source_info("sensor.a", "sensor", False, [], "2026-11-30")["state"] == "fehlt"
+
+
+def test_weitere_sensor_formate():
+    t = "2026-11-30"
+    assert M.sensor_dates({"2027-03-04": "Gelber Sack", "2027-04-01": "Gelber Sack"}, "x", t) == ["2027-03-04", "2027-04-01"]
+    assert M.sensor_dates({"next_date": "2026-12-02"}, "unknown", t) == ["2026-12-02"]
+    assert M.sensor_dates({}, "2026-12-05T06:00:00+01:00", t) == ["2026-12-05"]
+    assert M.sensor_dates({"daysTo": 3}, "x", t) == ["2026-12-03"]
+    assert M.sensor_dates({}, "0", t) == ["2026-11-30"]
+    assert M.sensor_dates({"Days": "5"}, "unavailable", t) == ["2026-12-05"]
+    assert M.sensor_dates({}, "unavailable", t) == [] and M.sensor_dates(None, None, t) == []
+    assert M.sensor_dates({}, "-4", t) == [] and M.sensor_dates({}, "9999", t) == []
+
+
+def test_reparatur_meldung_nach_drei_fehlversuchen():
+    _Store.DATA.clear()
+    NOW[0] = datetime(2026, 11, 16, 19, 0, tzinfo=TZ)
+    h = _Hass({})
+    m = M.MuellManager(h)
+    bad = [{"id": "sensor.x", "kind": "sensor", "state": "fehlt", "n": 0, "next": ""}]
+    ok = [{"id": "sensor.x", "kind": "sensor", "state": "ok", "n": 2, "next": "2026-11-17"}]
+    m._issues(bad); m._issues(bad)
+    assert not ISSUES
+    m._issues(bad)
+    assert ISSUES["muell_quelle_sensor_x"]["translation_key"] == "muell_quelle_fehlt"
+    m._issues(ok)
+    assert not ISSUES
