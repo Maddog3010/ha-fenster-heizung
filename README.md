@@ -103,6 +103,8 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 > **Hinweis:** Die Zusatzheizung bei Frost schaltet einen Elektroheizer auch ohne Aufsicht ein. Nutze nur ein Gerät, das der Hersteller dafür freigibt, und stelle an der Steckdose zusätzlich ein automatisches Aus ein.
 
+> **Noch nicht getestet:** Tablet-Modus und Zusatzheizung bei Frost wurden nicht an echter Hardware geprüft. Wenn dir etwas auffällt, melde es bitte im Fehlerprotokoll oder als [Issue](https://github.com/Maddog3010/ha-fenster-heizung/issues).
+
 <details>
 <summary><b>Neu in 2026.11.4</b></summary>
 <br>
@@ -539,6 +541,7 @@ Die Integration folgt dem Schema **Jahr.Monat.Release**:
 | `2026.11.4.1` | Korrektur zu `2026.11.4` (Modul 0 am Handy, Modul 8 Kilometer) |
 | `2026.11.4.2` | Korrektur zu `2026.11.4.1` (Elektroheizer speichern) |
 | `2026.11.4.3b1` | **Testversion** für `2026.11.4.3` (Fehler-Statistik) |
+| `2026.11.5` | Fünftes Update im November 2026 (Tablet-Modus, Haus & Grundriss, Zusatzheizung bei Frost) |
 | `2026.12.1` | Erstes Update im Dezember, mit jedem Monat beginnt der Zähler wieder bei 1 |
 | `2026.12.1b1` | **Testversion** (Beta) für das kommende Update `2026.12.1` |
 
