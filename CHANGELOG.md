@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b2] - 2026-11-30
+
+Zweite Testversion nach `2026.11.5`: Korrektur in Modul 20.
+
+### Behoben
+- **Modul 20 · Abrechnungen:** Was du im Vertragsdialog (und in den anderen Dialogen von Modul 20) gerade tippst, ging verloren, wenn sich im Hintergrund die Daten aktualisierten. Eingaben werden jetzt sofort gemerkt, und das Feld mit dem Cursor bleibt beim Neuaufbau aktiv.
+
 ## [2026.12.1b1] - 2026-11-30
 
 Erste Testversion nach `2026.11.5`: Modul 17 Müllabfuhr wird ausgebaut, Sensoren je Abfallart und gemeinsame Abholtermine.

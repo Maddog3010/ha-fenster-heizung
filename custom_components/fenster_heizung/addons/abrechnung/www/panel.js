@@ -19,7 +19,8 @@ export default (api) => {
     ["eeg", "EEG-Einspeisung", { sparte: "einspeisung", anbieter: "Netzbetreiber", tarif: "EEG", p: { ap: "", ust: 0 } }]];
   const S = (p) => (p._adX = p._adX || {})[ID] || (p._adX[ID] = { d: null, ts: 0, busy: false, tab: "ov", cid: "", mid: "", csp: "", cmon: -1, asp: "", iid: "", fkp: "jahr", trip: "", lk: {}, deep: false });
   const visible = (p) => (p._mdActive && p._mdActive() === ID && !p._stOpen) || (p._modal && p._modal.type === "adx" && p._modal.id === ID);
-  const rer = (p) => { if (visible(p)) { p._render(); if (p._modal && p._modal.type === "adx") p._renderModal(); } };
+  /* Neu zeichnen, ohne dass Getipptes verloren geht: Das Feld mit dem Cursor wird vorher gelesen und danach wieder aktiviert. */
+  const rer = (p) => { if (visible(p)) { p._render(); if (p._modal && p._modal.type === "adx") { const sr = p.shadowRoot, ae = sr && sr.activeElement, fk = ae && ae.dataset && ae.dataset.f === "adxf" ? ae.dataset.k : "", pos = fk ? ae.selectionStart : 0; if (fk) grab(p); p._renderModal(); if (fk) { const e = sr.querySelector(`#modal [data-f="adxf"][data-k="${fk}"]`); if (e) { e.focus(); try { e.setSelectionRange(pos, pos); } catch (_) { /* Feld ohne Cursor */ } } } } } };
   const load = (p, force) => {
     const s = S(p); if (s.busy) return;
     if (!force && s.d && Date.now() - s.ts < 60000) return;
@@ -613,6 +614,8 @@ export default (api) => {
       empty: "Kein Füllstand-Sensor gefunden. Kein Problem: Der Bestand kommt aus Einkäufen, Entnahmen und Zählungen." });
   };
   const input = (p, el) => {
+    /* Jede Eingabe sofort merken: Bisher wurde ein Feld erst beim Verlassen übernommen, ein Neuaufbau des Dialogs mittendrin löschte den Text. */
+    if (el.dataset.f === "adxf") { const m = p._modal; if (m && m.type === "adx" && m.id === ID && m.f) put(m, el.dataset.k, el.value); return false; }
     if (el.dataset.f !== "adxq") return false;
     const box = el.closest(".absh") || el.getRootNode(), q = norm(el.value.trim()), words = q.split(/\s+/).filter(Boolean);
     const all = box.querySelector(".abss-all"), def = box.querySelector(".abss-def"); if (!all || !def) return true;
