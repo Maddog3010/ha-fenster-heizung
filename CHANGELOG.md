@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.4.14] - 2026-11-30
+
+Korrektur: Absturz bei der Eingabe im Vertragsdialog von Modul 20 Abrechnungen.
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Vertragsdialog (Abschläge je Jahr oder Monat, weitere Anlagen bei Einspeisung) konnte „TypeError: Cannot read properties of undefined“ auftreten, wenn der Dialog schon einen neuen Vertrag hielt, aber noch Felder des vorherigen Standes zeigte. Solche Felder werden jetzt übergangen. Gefunden über das Fehlerprotokoll (Fehler-ID 2bc327e21b6d).
+
 ## [2026.11.4.13] - 2026-11-27
 
 Neuer Auftritt: neues Icon, neues Banner und ein neu sortiertes README.
