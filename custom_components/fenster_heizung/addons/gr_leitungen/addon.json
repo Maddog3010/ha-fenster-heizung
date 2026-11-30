@@ -1,0 +1,23 @@
+{
+  "id": "gr_leitungen",
+  "n": 32,
+  "name": "Leitungen in der Wand",
+  "short": "Leitungen in der Wan",
+  "icon": "bolt",
+  "tag": "Strom, Wasser, Abwasser, Heizung und Daten im Plan",
+  "desc": "Zeichne Leitungen mit Höhe über dem Boden in den Plan und sieh die Wand von vorn in der Wandansicht. Hilft vor jedem Bohren.",
+  "version": "0.0.1",
+  "build": 1,
+  "stage": "dev",
+  "api": 1,
+  "core_min": "2026.11.5b31",
+  "needs": {
+    "domains": [],
+    "text": ""
+  },
+  "optional": [],
+  "sponsor": false,
+  "max": true,
+  "ext": "gr",
+  "network": []
+}

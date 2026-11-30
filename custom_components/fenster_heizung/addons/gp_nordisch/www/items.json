@@ -1,0 +1,95 @@
+{
+ "id": "nordisch",
+ "name": "Möbel-Paket Nordisch",
+ "v": "1",
+ "items": [
+  {
+   "id": "sofa",
+   "n": "Sofa Nordisch",
+   "cat": "Wohnen",
+   "w": 210,
+   "h": 90,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"6\" fill=\"F\" stroke=\"S\"/><rect x=\"0\" y=\"0\" width=\"100\" height=\"28\" rx=\"5\" fill=\"F\" stroke=\"S\"/><rect x=\"0\" y=\"0\" width=\"12\" height=\"100\" rx=\"4\" fill=\"F\" stroke=\"S\"/><rect x=\"88\" y=\"0\" width=\"12\" height=\"100\" rx=\"4\" fill=\"F\" stroke=\"S\"/><path d=\"M50 28V100\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "sessel",
+   "n": "Sessel Nordisch",
+   "cat": "Wohnen",
+   "w": 80,
+   "h": 80,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"10\" fill=\"F\" stroke=\"S\"/><rect x=\"0\" y=\"0\" width=\"100\" height=\"30\" rx=\"8\" fill=\"F\" stroke=\"S\"/><rect x=\"0\" y=\"0\" width=\"16\" height=\"100\" rx=\"6\" fill=\"F\" stroke=\"S\"/><rect x=\"84\" y=\"0\" width=\"16\" height=\"100\" rx=\"6\" fill=\"F\" stroke=\"S\"/>"
+  },
+  {
+   "id": "couchtisch",
+   "n": "Couchtisch rund",
+   "cat": "Wohnen",
+   "w": 90,
+   "h": 90,
+   "svg": "<circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"F\" stroke=\"S\"/><circle cx=\"50\" cy=\"50\" r=\"34\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "esstisch",
+   "n": "Esstisch Eiche",
+   "cat": "Essen",
+   "w": 180,
+   "h": 90,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"3\" fill=\"F\" stroke=\"S\"/><path d=\"M8 50H92\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "stuhl",
+   "n": "Stuhl Nordisch",
+   "cat": "Essen",
+   "w": 42,
+   "h": 42,
+   "svg": "<rect x=\"8\" y=\"8\" width=\"84\" height=\"84\" rx=\"14\" fill=\"F\" stroke=\"S\"/><rect x=\"8\" y=\"8\" width=\"84\" height=\"22\" rx=\"8\" fill=\"F\" stroke=\"S\"/>"
+  },
+  {
+   "id": "bett",
+   "n": "Bett 160",
+   "cat": "Schlafen",
+   "w": 170,
+   "h": 210,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"3\" fill=\"F\" stroke=\"S\"/><rect x=\"8\" y=\"5\" width=\"38\" height=\"16\" rx=\"6\" fill=\"F\" stroke=\"S\"/><rect x=\"54\" y=\"5\" width=\"38\" height=\"16\" rx=\"6\" fill=\"F\" stroke=\"S\"/><path d=\"M0 30H100\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "nachttisch",
+   "n": "Nachttisch",
+   "cat": "Schlafen",
+   "w": 45,
+   "h": 40,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"6\" fill=\"F\" stroke=\"S\"/><circle cx=\"50\" cy=\"50\" r=\"18\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "kommode",
+   "n": "Kommode Nordisch",
+   "cat": "Schlafen",
+   "w": 120,
+   "h": 50,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"3\" fill=\"F\" stroke=\"S\"/><path d=\"M6 33H94M6 66H94\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "regal",
+   "n": "Regal Kallax",
+   "cat": "Wohnen",
+   "w": 150,
+   "h": 40,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"1\" fill=\"F\" stroke=\"S\"/><path d=\"M25 0V100M50 0V100M75 0V100M0 50H100\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "teppich",
+   "n": "Teppich Wolle",
+   "cat": "Wohnen",
+   "w": 240,
+   "h": 170,
+   "svg": "<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" rx=\"4\" fill=\"none\" stroke=\"S\"/><rect x=\"6\" y=\"8\" width=\"88\" height=\"84\" rx=\"3\" fill=\"none\" stroke=\"S\"/>"
+  },
+  {
+   "id": "stehlampe",
+   "n": "Stehlampe",
+   "cat": "Licht",
+   "w": 35,
+   "h": 35,
+   "svg": "<circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"F\" stroke=\"S\"/><circle cx=\"50\" cy=\"50\" r=\"14\" fill=\"S\" stroke=\"S\"/>"
+  }
+ ]
+}

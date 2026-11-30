@@ -107,8 +107,10 @@ class FensterHeizungPanel extends HTMLElement {
     }
     this._hass = this._errWrap(h);   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
-    this._render();
-    if (this._modal && ["why", "rkhtr", "ehlist"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
+    /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
+    const fo = this.shadowRoot && this.shadowRoot.activeElement;
+    if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true; else { this._renderHeld = false; this._render(); }
+    if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
   }
   set narrow(v) { this._narrow = v; this._render(); }
   set panel(_) {}
@@ -124,6 +126,7 @@ class FensterHeizungPanel extends HTMLElement {
       this._gen.summer = { mode: "auto", temp: 18, days: 3, ...(this._gen.summer || {}) };
       this._gen.wxadj = { on: false, mild: 12, down: 1, frost: 0, up: 1, ...(this._gen.wxadj || {}) };
       this._gen.pv = { ...PVDEF, ...(this._gen.pv || {}) };
+      this._gen.frost = { ...FRDEF, ...(this._gen.frost || {}) };
       this._mdApply(r);
       this._cfgOk = true; this._cfgTry = 0;
     } catch (e) {
@@ -138,7 +141,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { await this._spnLoad(); this._spnApply(); } catch (_) { /* Sponsor-Bereich ist optional */ }
     try { await this._saiLoad(); await this._advLoad(); } catch (_) { /* Weihnachts-Theme ist optional */ }
     if (this._admin()) this._supWatch();
-    if (this._admin()) { this._stsInit(); this._errInit(); }
+    if (this._admin()) { this._stsInit(); this._errInit(); this._umfInit(); }
     try { if (this._admin() && new URLSearchParams(location.search).get("support") === "1") { history.replaceState(null, "", location.pathname); this._supOpen(); } } catch (_) { /* Link aus der Handy-Mitteilung */ }
     try { this._upd = await this._hass.callWS({ type: "fenster_heizung/get_update" }); } catch (_) { this._upd = null; }
     if (vbeta(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
@@ -218,8 +221,8 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return out;
   }
-  _chart(rooms) {
-    const days = this._days(rooms), W = Math.max(300, Math.min(1100, (this.clientWidth || 390) - 62)), H = 230, L = 36, R = 6, T = 12, B = 30;
+  _chart(rooms, dim) {
+    const days = this._days(rooms), W = dim ? Math.max(260, Math.round(dim.w)) : Math.max(300, Math.min(1100, (this.clientWidth || 390) - 62)), H = dim ? Math.max(120, Math.round(dim.h)) : 230, L = 36, R = 6, T = 12, B = 30;
     this._w = this.clientWidth;
     const lblStep = W < 480 ? 3 : 2;
     const tot = days.map((x) => x.v.reduce((a, b) => a + b, 0));

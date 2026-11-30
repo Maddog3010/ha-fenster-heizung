@@ -19,12 +19,27 @@
   }
   _gpNorm(s) { return String(s || "").toLowerCase().replace(/zimmer|raum|[^a-zäöüß0-9]/g, ""); }
   /* Plan-Raum → Modul-1-Raum */
+  /* v0.18: Zuordnung Plan-Raum → Raum in Modul 1 wird in Modul 0 gepflegt (Snapshot „m1“); layout.gmap bleibt als Umzugs-Kopie und Rückfall */
+  _gpGmap() { const S = this._grS0 ? this._grS0() : null, m1 = (S && S.d && S.d.m1) || {}; return { ...(this._cfg.layout.gmap || {}), ...m1 }; }
+  /* Schreiben: layout.gmap (Umzugs-Kopie und Rückfall) und Modul 0 (m1) bleiben gleich; nur die Unterschiede gehen nach Modul 0 */
+  _gpGmapSet(g) {
+    const old = this._gpGmap(), patch = {}; new Set([...Object.keys(old), ...Object.keys(g)]).forEach((k) => { if ((g[k] || "") !== (old[k] || "")) patch[k] = g[k] || ""; });
+    this._cfg.layout.gmap = g;
+    const S = this._grS0 ? this._grS0() : null; if (!S || !Object.keys(patch).length) return;
+    const m1 = { ...((S.d && S.d.m1) || {}) }; Object.keys(patch).forEach((k) => { if (patch[k]) m1[k] = patch[k]; else delete m1[k]; }); if (S.d) S.d = { ...S.d, m1 };
+    if (this._hass && this._admin && this._admin()) this._hass.callWS({ type: "fenster_heizung/gr_set", m1: patch }).catch(() => {});
+  }
   _gpMatch(item, rooms) {
-    const gm = this._cfg.layout.gmap || {};
+    const gm = this._gpGmap();
     if (gm[item.id] === "-") return null;
     if (gm[item.id]) return rooms.find((r) => r.id === gm[item.id]) || null;
     const n = this._gpNorm(item.n); if (!n) return null;
-    return rooms.find((r) => this._gpNorm(r.name) === n) || rooms.find((r) => { const m = this._gpNorm(r.name); return m.length > 2 && (m.includes(n) || n.includes(m)); }) || null;
+    return rooms.find((r) => this._gpNorm(r.name) === n) || rooms.find((r) => { const m = this._gpNorm(r.name); return m.length > 2 && (m.includes(n) || n.includes(m)); }) || this._gpByRegister(item, rooms);
+  }
+  /* v0.17 (C1): findet der Name nichts, ordnet das Raum-Register über Sensoren und Bereich zu (Fenster, Thermostate, Temperatur des Modul-1-Raums liegen im selben Raum) */
+  _gpByRegister(item, rooms) {
+    if (!this._grRoomOf) return null;
+    return rooms.find((r) => [r.rtEid, ...(r.thermos || []), ...(r.windows || [])].filter(Boolean).some((e) => { const q = this._grRoomOf(e); return q && q.id === item.id; })) || null;
   }
   _gpView(rooms) {
     const P = this._gpPlan(), adm = this._admin();
@@ -130,7 +145,7 @@
     const sum = `<div class="gpsum">${outc}<span>${ic("thermo", 14)}Ø innen <b>${tv.length ? num(tv.reduce((a, t) => a + t, 0) / tv.length, 1) + " °C" : "–"}</b></span>
       <span class="${nHeat ? "h" : ""}">${ic("flame", 14)}<b>${nHeat}</b> ${nHeat === 1 ? "heizt" : "heizen"}</span><span class="${nOpen ? "o" : ""}">${ic("windowOpen", 14)}<b>${nOpen}</b> Fenster offen</span>${rooms.some((r) => r.pres) ? `<span>${ic("user", 14)}<b>${nHere}</b> mit jemandem</span>` : ""}
       ${(() => { /* über alle Geschosse; „Kein Raum aus Modul 1“ (gmap „-“) zählt als bewusst leer */
-        const gm = this._cfg.layout.gmap || {}, un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
+        const gm = this._gpGmap(), un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
         const fn = Object.fromEntries(fls.map((f) => [f.id, f.n])), by = {}; un.forEach((i) => { by[i.fl] = (by[i.fl] || 0) + 1; });
         const where = fls.length > 1 ? " · " + fls.filter((f) => by[f.id]).map((f) => `${esc(f.n)} ${by[f.id]}`).join(", ") : "";
         return adm ? `<button class="u" data-act="gpun" title="Nächste freie Fläche zuordnen">${un.length} nicht zugeordnet${where}${ic("chev", 13)}</button>` : `<span class="u">${un.length} nicht zugeordnet${where}</span>`; })()}</div>`;
@@ -162,7 +177,7 @@
   }
   _gpMapModal(m) {
     const P = this._gpPlan(), it = P && P.items.find((i) => i.id === m.k); if (!it) return "";
-    const rooms = this._collect(true), ms = this._msList(), cur = (this._cfg.layout.gmap || {})[it.id] || "";
+    const rooms = this._collect(true), ms = this._msList(), cur = this._gpGmap()[it.id] || "";
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Raum zuordnen</b><span>Grundriss: ${esc(it.n || "ohne Namen")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="mut sm" style="margin:0 0 10px">Welcher Raum aus Modul 1 liegt hier? Danach färbt sich die Fläche nach seiner Temperatur. Auch Messräume lassen sich zuordnen – ein Außen-Messraum wird als Außenfläche gezeichnet (z. B. Terrasse oder Carport).</div>
@@ -173,14 +188,14 @@
   _gpAct(a, b) {
     if (a === "gpfl") { this._gpFl = b.dataset.k; this._render(); return true; }
     if (a === "gpun") {   /* nächste nicht zugeordnete Fläche: Geschoss wechseln und „Raum zuordnen“ öffnen */
-      const P = this._gpPlan(), gm = this._cfg.layout.gmap || {}, all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
+      const P = this._gpPlan(), gm = this._gpGmap(), all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
       const un = ((P && P.items) || []).filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)).sort((x, y) => (x.fl === this._gpFl ? -1 : 0) - (y.fl === this._gpFl ? -1 : 0) || fo.indexOf(x.fl) - fo.indexOf(y.fl));
       if (!un.length) return true;
       this._gpFl = un[0].fl; this._render(); this._modal = { type: "gpmap", k: un[0].id }; this._renderModal(); return true;
     }
     if (a === "gpmap") { this._modal = { type: "gpmap", k: b.dataset.k }; this._renderModal(); return true; }
-    if (a === "gpset") { const g = { ...(this._cfg.layout.gmap || {}) }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
-      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._cfg.layout.gmap = g; this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
+    if (a === "gpset") { const g = { ...this._gpGmap() }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
+      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._gpGmapSet(g); this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
     if (a === "gpedit") { this._grEdit("fh"); return true; }   /* Modul 0 Build 3: Baukasten in Modul 0, danach zurück in die Wärmekarte */
     return false;
   }

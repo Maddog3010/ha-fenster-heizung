@@ -136,23 +136,23 @@
   /* Grundriss-Raum dieses Messraums: von Hand (layout.gmap) oder automatisch über den Namen */
   _msGpPlanRooms() { const P = this._gpPlan && this._gpPlan(); if (!P || P.error || !Array.isArray(P.items)) return []; const fl = Object.fromEntries((P.floors || []).map((f) => [f.id, f.n])), many = (P.floors || []).length > 1; return P.items.filter((i) => i.t === "r").map((i) => ({ id: i.id, n: (many && fl[i.fl] ? fl[i.fl] + " · " : "") + (i.n || "ohne Namen"), item: i })); }
   _msGpCur(id, name) {
-    const gm = this._cfg.layout.gmap || {}, L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
+    const gm = this._gpGmap(), L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
     if (hand) return { id: hand, auto: false };
     const all = this._gpAll(), me = { id, name: name || (all.find((x) => x.id === id) || {}).name || "" }, a = L.find((p) => { const r = this._gpMatch(p.item, all.some((x) => x.id === id) ? all : [...all, me]); return r && r.id === id; });
     return a ? { id: a.id, auto: true } : { id: "", auto: false };
   }
   _msGpRow(M) {
     const L = this._msGpPlanRooms(); if (!L.length) return "";
-    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._cfg.layout.gmap || {}, all = this._gpAll();
+    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._gpGmap(), all = this._gpAll();
     const who = (pid) => { const v = gm[pid]; const r = v && v !== "-" ? all.find((x) => x.id === v) : null; return r && r.id !== M.id ? ` (jetzt: ${r.name})` : ""; };
     return `<div class="of"><div class="ol"><b>Im Grundriss</b><small>${cur.auto ? "automatisch über den Namen" : "Fläche aus dem Grundriss von Modul 11"}</small></div><div class="oc"><select class="osel" data-f="msxgp" aria-label="Fläche im Grundriss">
       <option value="" ${cur.id ? "" : "selected"}>– nicht im Grundriss –</option>${L.map((p) => `<option value="${esc(p.id)}" ${cur.id === p.id ? "selected" : ""}>${esc(p.n + who(p.id))}</option>`).join("")}</select></div></div>`;
   }
   _msGpApply(rec, pid) {
-    const g = { ...(this._cfg.layout.gmap || {}) }, auto = this._msGpCur(rec.id, rec.name);
+    const g = { ...this._gpGmap() }, auto = this._msGpCur(rec.id, rec.name);
     for (const k of Object.keys(g)) if (g[k] === rec.id) delete g[k];
     if (pid) g[pid] = rec.id; else if (auto.id && auto.auto) g[auto.id] = "-";   /* „nicht im Grundriss“ schlägt die Zuordnung über den Namen */
-    this._cfg.layout.gmap = g;
+    this._gpGmapSet(g);
   }
   _msModal() {
     const M = this._modal, d = M.draft, st = this._hass.states, isNew = !M.id;

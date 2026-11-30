@@ -64,6 +64,7 @@ BHIST_MAX = 60
 TEST_ALARM_MAX_S = 120  # Alarm bis zu dieser Dauer gilt als Test per Testknopf
 THIST_MAX = 24  # Prüfungen und Batterietausche je Melder fürs Jahresband
 BHIST_GAP_S = 20 * 3600
+LN_K = ("strom", "wasser", "abwasser", "heizung", "daten")  # Leitungsplan (Addon Max): Art der Leitung
 ITEM_T = ("r", "w", "d", "f", "s", "x", "m", "l", "g", "a", "h", "o")  # l = Lampe (Modul 18, ab 2026.11.4b51), g = mobiles Gerät, a = Markise (Modul 0 Build 7), h = Haustechnik (Build 9)
 LAMP_K = ("decke", "steh", "spot", "streifen", "aussen", "tisch")  # tisch ab Modul 18 Build 7
 DOOR_K = ("doppel", "schiebe", "pendel", "falt", "garage", "glas")  # Modul 0 Build 7: Arten der Tür (ohne = Drehtür)
@@ -71,15 +72,20 @@ WIN_K = ("boden", "dach")  # Modul 0 Build 7: Arten des Fensters (ohne = normal)
 STAIR_K = ("l", "u", "wendel", "boden")  # Modul 0 Build 7: L-Treppe, U-Treppe (halbgewendelt), Wendeltreppe, Dachbodentreppe (ohne = gerade)
 DEV_K = ("heizer", "entf")  # Modul 0 Build 7: mobiler Heizer, mobiler Luftentfeuchter (aus Modul 1)
 DEV_DOM = ("switch", "climate", "humidifier", "fan", "input_boolean", "water_heater")
-TECH_K = ("heizkoerper", "thermostat", "klima", "lueftung", "kamin", "therme", "wp", "speicher", "steckdose", "schalter", "sicherung", "zaehler", "wechselrichter", "akku", "wallbox",
+TECH_K = ("heizkoerper", "thermostat", "klima", "lueftung", "kamin", "therme", "wp", "speicher", "steckdose", "schalter", "lichtschalter", "sicherung", "zaehler", "wechselrichter", "akku", "wallbox",
           "temp", "bewegung", "kontakt", "wasser", "luft", "hell", "wlan", "router", "kamera", "klingel", "lautsprecher", "tv",
-          "haupthahn_w", "haupthahn_g", "feuerloescher", "notausgang", "sammelpunkt", "erstehilfe", "notiz")  # Modul 0 Build 9: Haustechnik, Sensoren, Notfall
+          "haupthahn_w", "haupthahn_g", "feuerloescher", "notausgang", "sammelpunkt", "erstehilfe", "notiz", "nfc", "eauto")  # Modul 0 Build 9: Haustechnik, Sensoren, Notfall
 MOB_K = ("bett", "bett1", "sofa", "sessel", "tisch", "couchtisch", "schreibtisch", "schrank", "regal", "kommode", "tvboard", "kueche", "insel", "kuehlschrank",
          "waschmaschine", "badewanne", "dusche", "wc", "waschbecken",
          "baum", "busch", "hecke", "beet", "rasen", "weg", "zaun", "tor", "pool", "gartenhaus", "garage", "carport", "pv", "muell", "zisterne",
          "gartentisch", "grill", "trampolin", "auto", "maehroboter",
+         "fz_golf", "fz_passat", "fz_id4", "fz_t6", "fz_tesla3", "fz_tesla_y", "fz_bmw3", "fz_c", "fz_a4", "fz_octavia", "fz_focus", "fz_corsa", "fz_zoe", "fz_500",  # Addon Fahrzeuge (Max)
          "hochbeet", "obstbaum", "teich", "gewaechshaus", "kompost", "regentonne", "bewaesserung", "wasserhahn", "spielturm", "schaukel", "sandkasten",
-         "whirlpool", "sauna", "liegestuhl", "sonnenschirm", "feuerstelle", "trittsteine", "holzterrasse", "fahrrad", "gartenlampe")  # Modul 0 Build 10: Möbel und Außenbereich
+         "whirlpool", "sauna", "liegestuhl", "sonnenschirm", "feuerstelle", "trittsteine", "holzterrasse", "fahrrad", "gartenlampe",
+         "nachttisch", "kleiderschrank", "schuhschrank", "garderobe", "teppich", "tischrund", "hocker", "stuhl", "kinderbett", "stockbett", "buecherregal", "herd", "spuelmaschine", "gefrierschrank", "theke", "spuele", "trockner", "doppelwaschtisch", "waeschestaender", "kiesbett", "pergola", "blumenkuebel", "brunnen", "steinmauer", "kraeuter", "tischtennis", "hollywood", "hundehuette", "fussballtor", "wallbox", "waermepumpe", "briefkasten", "kellerabgang", "lichtschacht", "terrasse", "fahrradgarage", "solarthermie")  # Modul 0 Build 10 und v0.15: Möbel und Außenbereich (Katalog mit 96 Gegenständen)
+_PK = re.compile(r"^pk_[a-z][a-z0-9]{1,11}_[a-z][a-z0-9]{1,23}$")  # Gegenstand aus einem Paket: pk_<paket>_<gegenstand>
+FLOOR_K = ("keller", "eg", "og", "dg", "dachboden", "garage")  # v0.16 F1: Art der Etage
+FLOOR_M = ("holz", "parkett_hell", "parkett_dunkel", "fliese", "fliese_gross", "fliese_klein", "naturstein", "teppich", "vinyl", "pflaster", "rasen")  # v0.16 A4
 _ID = re.compile(r"^[a-z0-9_]{1,24}$")
 _MON = re.compile(r"^(20\d\d|19\d\d)-(0[1-9]|1[0-2])$")
 _HM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -264,8 +270,14 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if isinstance(f, dict) and _ID.match(str(f.get("id") or "")) and f["id"] not in ids and len(floors) < MAX_FLOORS:
             ids.add(f["id"])
             floors.append({"id": f["id"], "n": str(f.get("n") or f["id"]).strip()[:16] or f["id"]})
+            if f.get("k") in FLOOR_K:
+                floors[-1]["k"] = f["k"]
             if f.get("ga") in (1, True):  # Modul 0 Build 10: Grundstück (Außenbereich) statt Geschoss
                 floors[-1]["ga"] = 1
+            if f.get("ub") in (1, True):  # F1: unbeheizte Etage (Keller, Dachboden) für Modul 1
+                floors[-1]["ub"] = 1
+            if f.get("hl") in (1, True):  # F1: halbe Etage (Split-Level)
+                floors[-1]["hl"] = 1
     if not floors:
         floors, ids = [{"id": "eg", "n": "EG"}], {"eg"}
     items, seen = [], set()
@@ -319,6 +331,8 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if it["t"] in ("d", "s") and it.get("ex") in (0, 1, True, False):
             o["ex"] = 1 if it["ex"] else 0  # Ausgang: Außentür oder Treppe nach unten
         o["e"] = _ent(it.get("e"), ("binary_sensor",))
+        if it["t"] in ("d", "f") and o["e"] and _ent(it.get("ek"), ("binary_sensor",)) not in ("", o["e"]):  # 2026.11.5b38: zweiter Kontakt für die Kippstellung (ging beim Speichern verloren)
+            o["ek"] = it["ek"]
         if it["t"] == "l":  # Lampe: Entität light.*, Art (Streifen wird als Balken gezeichnet und gedreht)
             o["e"] = _ent(it.get("e"), ("light",))
             o["k"] = it.get("k") if it.get("k") in LAMP_K else "decke"
@@ -328,11 +342,26 @@ def clean_plan(raw: Any) -> dict[str, Any]:
             if it.get("fix") in (1, True):
                 o["fix"] = 1
         if it["t"] == "o":  # Möbel / Außen: Art, Größe über w/h, optional eine Entität (Pool-Temperatur, PV-Leistung, Zisterne …)
-            o["ok"] = it.get("ok") if it.get("ok") in MOB_K else "tisch"
+            o["ok"] = it.get("ok") if it.get("ok") in MOB_K or _PK.match(str(it.get("ok") or "")) else "tisch"
             o["e"] = _ent(it.get("e"))
+            if isinstance(it.get("fc"), int) and not isinstance(it.get("fc"), bool) and 1 <= it["fc"] <= 8:  # v0.17: eigene Farbe
+                o["fc"] = it["fc"]
+            if _ID.match(str(it.get("gd") or "")):  # C4: Gerät aus Modul 4 (Gerätestrom), dessen Lauf im Plan steht
+                o["gd"] = str(it["gd"])[:16]
+            if isinstance(it.get("mt"), int) and not isinstance(it.get("mt"), bool) and 1 <= it["mt"] <= 6:  # v0.17: Material (Holz, Stoff, Metall, Glas, Stein, Leder)
+                o["mt"] = it["mt"]
+            if it.get("lk") in (1, True):  # v0.15: „Fest“ – im Baukasten nicht versehentlich verschiebbar
+                o["lk"] = 1
         if it["t"] == "h":  # Haustechnik: Art, beliebige Entität, Reichweite/Blickwinkel, Notiztext
             o["hk"] = it.get("hk") if it.get("hk") in TECH_K else "steckdose"
             o["e"] = _ent(it.get("e"))
+            if o["hk"] == "heizkoerper":  # 2026.11.5b38: Länge und Tiefe in cm (gingen beim Speichern verloren)
+                if it.get("lw") not in (None, ""):
+                    o["lw"] = int(_num(it.get("lw"), 30, 300, 100))
+                if it.get("dp") not in (None, ""):
+                    o["dp"] = int(_num(it.get("dp"), 6, 30, 10))
+            if it.get("lk") in (1, True):
+                o["lk"] = 1
             if it.get("rg") is not None:
                 o["rg"] = round(_num(it.get("rg"), 1, 30, 6) * 2) / 2
             if it.get("fov") is not None:
@@ -346,17 +375,58 @@ def clean_plan(raw: Any) -> dict[str, Any]:
             o["rg"] = round(_num(it.get("rg"), 0, 15, 0) * 2) / 2  # Reichweite in Metern, 0 = je nach Art
         if it["t"] == "r":
             o["lk"] = str(it.get("lk") or "").strip()[:40]  # Raum aus Modul 1
+            if it.get("hh") not in (None, ""):  # v0.16 F1: Raumhöhe und Dachschräge (Kniestock, Neigung, Seite der niedrigen Kante)
+                o["hh"] = int(_num(it.get("hh"), 180, 600, 250))
+                if it.get("dn") not in (None, "") and it.get("sd") in ("n", "s", "w", "o"):
+                    o["dn"], o["sd"] = int(_num(it.get("dn"), 10, 70, 35)), it["sd"]
+                    o["kn"] = int(_num(it.get("kn"), 0, 200, 100))
+            if it.get("fm") in FLOOR_M:  # v0.16 A4: Bodenbelag und Verlegerichtung (ohne Angabe: Belag nach dem Raumnamen)
+                o["fm"] = it["fm"]
+                if it.get("fd") in (45, 90):
+                    o["fd"] = int(it["fd"])
             pts = _poly(it.get("pts"))
             if pts:  # freie Raumform: x, y, w, h bleiben der umschließende Rahmen
                 o["pts"] = pts
                 xs, ys = [p[0] for p in pts], [p[1] for p in pts]
                 o["x"], o["y"], o["w"], o["h"] = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+        if it["t"] == "o" and isinstance(it.get("sg"), str) and re.match(r"^[a-z0-9]{3,12}$", it["sg"]):  # Set: Teile wandern gemeinsam
+            o["sg"] = it["sg"]
+        if it["t"] == "f" and _ent(it.get("rc"), ("cover",)):  # C5: Rollladen (cover) am Fenster
+            o["rc"] = it["rc"]
+        if it["t"] in ("h", "o") and isinstance(it.get("wt"), str) and re.match(r"^[a-z0-9]{4,16}$", it["wt"]):  # C10: Wartungsaufgabe (Modul 15) am Gegenstand
+            o["wt"] = it["wt"]
+        if it["t"] == "h" and o.get("hk") in ("steckdose", "schalter", "lichtschalter") and it.get("hh") not in (None, ""):  # Höhe über dem Boden (cm) für die Wandansicht
+            o["hh"] = int(_num(it.get("hh"), 0, 300, 30 if o["hk"] == "steckdose" else 105))
+        if it["t"] == "h" and it.get("hk") == "kamera" and _ent(it.get("mv"), ("binary_sensor",)):  # C12: Bewegungsmelder zur Kamera
+            o["mv"] = it["mv"]
         items.append(o)
     bg = {}
     for k, v in (r.get("bg") if isinstance(r.get("bg"), dict) else {}).items():
         if k in ids and isinstance(v, str) and len(v) <= MAX_BG and re.match(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", v):
             bg[k] = v
-    out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # Bildpunkte je Meter (Plan ist 800 breit)
+    out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # scale = Bildpunkte je Meter (Plan ist 800 breit)
+    if r.get("bk") in (25, 50):  # F1: Balkon und Terrasse zählen anteilig zur Wohnfläche (25 oder 50 %)
+        out["bk"] = int(r["bk"])
+    lns = []  # Leitungsplan: Leitungen in der Wand (waagerecht mit Höhe über Boden, oder senkrecht = ein Punkt)
+    for q in (r.get("ln") if isinstance(r.get("ln"), list) else [])[:300]:
+        if not isinstance(q, dict) or q.get("fl") not in ids or q.get("k") not in LN_K:
+            continue
+        o = {"id": str(q.get("id") or "")[:24] or f"l{len(lns)}", "fl": q["fl"], "k": q["k"], "x": round(_num(q.get("x"), -2000, 4000, 0)), "y": round(_num(q.get("y"), -2000, 4000, 0))}
+        if q.get("v") in (1, True):
+            o["v"] = 1
+            o["x2"], o["y2"] = o["x"], o["y"]
+            if q.get("hz") is not None and q.get("hz2") is not None:  # senkrechte Leitung nur von … bis … (cm über Boden); ohne: Boden bis Decke
+                lo, hi = sorted((int(_num(q.get("hz"), 0, 400, 0)), int(_num(q.get("hz2"), 0, 400, 250))))
+                if hi - lo >= 5:
+                    o["hz"], o["hz2"] = lo, hi
+        else:
+            o["x2"], o["y2"] = round(_num(q.get("x2"), -2000, 4000, o["x"])), round(_num(q.get("y2"), -2000, 4000, o["y"]))
+            o["hz"] = int(_num(q.get("hz"), 0, 400, 115))
+        if q.get("n"):
+            o["n"] = str(q["n"]).strip()[:40]
+        lns.append(o)
+    if lns:
+        out["ln"] = lns
     if r.get("north") is not None:  # Modul 0 Build 10: wohin Norden zeigt (Grad, im Uhrzeigersinn ab „oben“) – für das Sonnenlicht
         out["north"] = int(round(_num(r.get("north"), -360, 720, 0))) % 360
     return out  # Bildpunkte je Meter (Plan ist 800 breit)
@@ -1212,7 +1282,10 @@ class SicherheitManager:
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
         hs = self.hass.data.get(DOMAIN, {}).get("grundriss")
         if hs is not None and isinstance(raw, dict) and "plan" in raw:
-            hs.set_plan(self.cfg["plan"], "sf")  # Baukasten von Modul 11 schreibt in Modul 0
+            try:
+                hs.set_plan(self.cfg["plan"], "sf")  # Baukasten von Modul 11 schreibt in Modul 0
+            except ValueError as err:  # PlanError (v0.13): Prüfung von Modul 0 lehnt den Plan ab – Einstellungen von Modul 11 gelten trotzdem
+                _LOGGER.warning("Modul 11: Plan wurde von Modul 0 abgelehnt: %s", err)
         self._save()
         await self.async_config_changed()
         return await self.snapshot()

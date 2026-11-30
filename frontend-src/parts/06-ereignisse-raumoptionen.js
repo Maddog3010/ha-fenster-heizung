@@ -1,6 +1,6 @@
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -29,7 +29,8 @@
     sr.addEventListener("pointermove", hhov); sr.addEventListener("pointerdown", hhov);
     sr.addEventListener("input", (e) => this._onInput(e.target));
     sr.addEventListener("pointerdown", (e) => { const g = e.target.closest("[data-handle]"); if (g) this._dragStart(e, g); });
-    sr.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.f === "enq") { const q = t.value.trim().toLowerCase(); let n = 0; t.closest(".pkbox").querySelectorAll(".pkrow").forEach((r) => { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; if (ok) n++; }); const z = t.closest(".pkbox").querySelector(".pkno"); if (z) z.hidden = n > 0; } });
+    sr.addEventListener("focusout", (e) => { if (this._renderHeld && e.target && e.target.classList && (e.target.classList.contains("grkq") || e.target.classList.contains("grzr"))) { this._renderHeld = false; setTimeout(() => this._render(), 50); } });
+    sr.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.f === "grzr") { const Z = this._grZrSt(); Z.i = Number(t.value); const c = (this._grZrC || {})[Z.day], lb = t.parentNode.querySelector(".grzt"); if (lb && c && c.d) lb.textContent = this._grZrTime(c.d, Z.i) + " Uhr"; this._grZrDraw(sr, Z.i); return; } if (t.dataset && t.dataset.f === "gfind") { this._grFindQ = t.value; const fr = t.parentNode.querySelector(".grfr"); if (fr) fr.innerHTML = this._grFindRes(t.value); return; } if (t.dataset && t.dataset.f === "enq") { const bx = t.closest(".grkc[data-pp]"); if (bx) { if (e.isTrusted) this._grPg = 0; this._grKatApply(sr); return; } const q = t.value.trim().toLowerCase(); let n = 0; t.closest(".pkbox").querySelectorAll(".pkrow").forEach((r) => { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; if (ok) n++; }); const z = t.closest(".pkbox").querySelector(".pkno"); if (z) z.hidden = n > 0; } });
     /* Uhrzeit aus zwei Feldern (Stunde, Minute) statt <input type="time">: Das Auswahlrad der Mac-App von Home Assistant
        (iPad-App auf dem Mac) bringt die App zum Absturz. Das unsichtbare Feld dahinter trägt Wert und data-Angaben wie bisher. */
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.tin) { e.stopImmediatePropagation(); this._tInDone(t); } }, true);
@@ -92,11 +93,19 @@
       else if (t.dataset && t.dataset.f === "gname" && this._modal) { this._modal.draft.name = t.value; }
       else if (t.dataset && t.dataset.f === "time" && this._modal) { this._modal.draft.entries[+t.dataset.i].time = t.value || "00:00"; this._renderModal(); }
   }
-  _onInput(t) { if (t.dataset && t.dataset.f === "kmhist") { this._kmHist = { ...(this._kmHist || {}), txt: t.value }; return; } if (t.dataset && t.dataset.f === "wtf") { this._wtIn(t); return; } if (t.dataset && t.dataset.f && t.dataset.f.startsWith("adx") && this._adxInput && this._adxInput(t)) return; if (t.dataset && t.dataset.f === "sfpq") { const q = t.value.trim().toLowerCase(); t.closest(".sfpk").querySelectorAll(".sfprw").forEach((r) => { r.hidden = !!q && !(r.dataset.q || "").includes(q); }); return; } if (t.dataset && t.dataset.f === "stq") { this._stInput(t); return; } if (t.dataset && t.dataset.f === "pkq") { this._pkInput(t); return; } if (t.dataset && (t.dataset.f === "msxname" || t.dataset.f === "msxn") && this._msChange(t)) return; if (t.dataset && t.dataset.f === "lfxname" && this._lfChange(t)) return; if (t.dataset && t.dataset.f === "hpre" && this._modal && this._modal.type === "opt") { const D = this._modal.draft, a = Array.isArray(D.htr_presets) ? [...D.htr_presets] : []; a[+t.dataset.i] = t.value; D.htr_presets = a; return; } if (t.dataset && t.dataset.f === "oadd" && this._modal && this._modal.type === "opt") { if (t.value) { this._modal.draft[t.dataset.k].push(t.value); this._renderModal(); } return; } if (t.dataset && t.dataset.f === "oval" && this._modal && this._modal.type === "opt") { const D = this._modal.draft; D[t.dataset.k] = t.dataset.num ? (t.value === "" ? "" : Number(t.value)) : t.value; if (t.tagName === "SELECT" || t.dataset.k === "room_area") this._renderModal(); return; } if (t.dataset && t.dataset.f === "gname" && this._modal) this._modal.draft.name = t.value;  }
+  _onInput(t) { if (t.dataset && t.dataset.f === "umftext") { this._umfInput(t); return; } if (t.dataset && t.dataset.f === "kmhist") { this._kmHist = { ...(this._kmHist || {}), txt: t.value }; return; } if (t.dataset && t.dataset.f === "wtf") { this._wtIn(t); return; } if (t.dataset && t.dataset.f && t.dataset.f.startsWith("adx") && this._adxInput && this._adxInput(t)) return; if (t.dataset && t.dataset.f === "sfpq") { const q = t.value.trim().toLowerCase(); t.closest(".sfpk").querySelectorAll(".sfprw").forEach((r) => { r.hidden = !!q && !(r.dataset.q || "").includes(q); }); return; } if (t.dataset && t.dataset.f === "stq") { this._stInput(t); return; } if (t.dataset && t.dataset.f === "pkq") { this._pkInput(t); return; } if (t.dataset && (t.dataset.f === "msxname" || t.dataset.f === "msxn") && this._msChange(t)) return; if (t.dataset && t.dataset.f === "lfxname" && this._lfChange(t)) return; if (t.dataset && t.dataset.f === "hpre" && this._modal && this._modal.type === "opt") { const D = this._modal.draft, a = Array.isArray(D.htr_presets) ? [...D.htr_presets] : []; a[+t.dataset.i] = t.value; D.htr_presets = a; return; } if (t.dataset && t.dataset.f === "oadd" && this._modal && this._modal.type === "opt") { if (t.value) { this._modal.draft[t.dataset.k].push(t.value); this._renderModal(); } return; } if (t.dataset && t.dataset.f === "oval" && this._modal && this._modal.type === "opt") { const D = this._modal.draft; D[t.dataset.k] = t.dataset.num ? (t.value === "" ? "" : Number(t.value)) : t.value; if (t.tagName === "SELECT" || t.dataset.k === "room_area") this._renderModal(); return; } if (t.dataset && t.dataset.f === "gname" && this._modal) this._modal.draft.name = t.value;  }
 
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
+    /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.
+       Vorher wechselte nur das Modul der normalen Ansicht im Hintergrund, auf dem Tablet passierte sichtbar nichts. */
+    if (a === "mdgo" && this._tmOn && this._tmOn()) {
+      const k = b.dataset.k;
+      if (this._tmItems().some((x) => x.id === k)) { this._modal = null; this._renderModal(); this._tmAct("tmgo", { dataset: { k } }); }
+      else this._toast((this._tmC().dock_hide || []).includes(k) ? "Dieses Modul ist auf diesem Tablet ausgeblendet (Tablet-Einstellungen → Module)" : "Dieses Modul ist nicht eingeschaltet");
+      return;
+    }
     if (a === "menu") this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (a === "pkopen") { const was = this._pkId === b.dataset.pid; this._pkId = was ? null : b.dataset.pid; if (!was) this._pkS = null; this._renderModal(); if (!this._modal) this._render(); }
     else if (a === "pktab" || a === "pkarea" || a === "pkflt" || a === "pkmore" || a === "pkall" || a === "pkqclr") this._pkAct(a, b);
@@ -126,6 +135,7 @@
     else if (a.startsWith("spn")) this._spnAct(a, b);
     else if (a.startsWith("sup")) this._supAct(a, b);
     else if (a.startsWith("sts")) this._stsAct(a, b);
+    else if (a.startsWith("umf")) this._umfAct(a, b);
     else if (a.startsWith("errx")) this._errAct(a, b);
     else if (a.startsWith("lgx")) this._lgAct(a, b);
     else if (a.startsWith("mqx")) this._mqAct(a, b);

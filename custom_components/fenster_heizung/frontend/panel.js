@@ -1,5 +1,6 @@
 /* Strom & Wärme – Dashboard-Panel 2.0 (ohne externe Abhängigkeiten) */
 const ICONS = {
+  poll: '<path d="M4 20V11M10 20V4M16 20v-6M2 20h20"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>',
@@ -373,7 +374,11 @@ const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match
 const vbeta = (a) => /^\s*v?[\d.]+b\d+\s*$/i.test(String(a || ""));
 const vgt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 6; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 /* Elektroheizer mit PV-Überschuss */
-const HTR = { pv: ["Heizt mit PV-Überschuss", "green"], wartet: ["Wartet auf Überschuss", "amber"], warm: ["Raum warm genug", "slate"], fenster: ["Fenster offen", "amber"], zeit: ["Außerhalb des Zeitfensters", "gray"], aus: ["Heizer pausiert", "gray"], soc: ["Batterie lädt zuerst", "amber"] };
+const HTR = { pv: ["Heizt mit PV-Überschuss", "green"], wartet: ["Wartet auf Überschuss", "amber"], warm: ["Raum warm genug", "slate"], fenster: ["Fenster offen", "amber"], zeit: ["Außerhalb des Zeitfensters", "gray"], aus: ["Heizer pausiert", "gray"], soc: ["Batterie lädt zuerst", "amber"], frost: ["Heizt bei Frost zu", "amber"], frost_wartet: ["Wartet auf den Heizkörper", "amber"], frost_warm: ["Raum warm genug", "slate"], frost_mild: ["Draußen nicht kalt genug", "gray"], frost_pause: ["Pause", "slate"], frost_limit: ["Tageslimit erreicht", "gray"], frost_sensor: ["Raumsensor ohne Werte", "amber"], frost_aussen: ["Keine Außentemperatur", "amber"], frost_preis: ["Strom zu teuer", "gray"], frost_netz: ["Netzgrenze erreicht", "amber"], frost_abwesend: ["Aus: abwesend", "gray"], frost_heizaus: ["Aus: Heizung aus", "gray"], frost_ok: ["Bestätigung fehlt", "amber"] };
+/* Zusatzheizung bei Frost: Regeln für alle Heizer; `htrOn` = der Heizer läuft (PV oder Frost) */
+const FRDEF = { watt: 2000, price_on: false, price: 40 };
+const htrOn = (h) => !!h && (h.status === "pv" || h.status === "frost");
+const htrFrost = (h) => !!h && (h.modus === "frost" || h.modus === "both");
 const WZ_STEPS = ["Willkommen", "Räume", "Fenstermeldung", "Heizung & Energie", "Luftfeuchte", "PV & Elektroheizer", "Meldungen", "Zusammenfassung"];
 const DG_ROLES = { window: "Fenstersensor", thermo: "Thermostat", hum: "Luftfeuchte", rtemp: "Raumtemperatur", heater: "Elektroheizer", power: "Heizer-Leistung", pv: "PV-Einspeisung", soc: "Batterie", price: "Strompreis", feed: "Einspeisevergütung", outdoor: "Außentemperatur", heating: "Heizungs-Status" };
 const num2 = (v) => (Number(v) || 0).toLocaleString("de-DE", { maximumFractionDigits: 1 });
@@ -785,32 +790,32 @@ const MV_STG = [
   ["vorab", "0.9", "Fertig bis auf Feinschliff.", "Einstellungen bleiben erhalten, nur Aussehen und Kleinigkeiten ändern sich noch.", "Weiter zu Stabil nach mindestens zwei Updates ohne gemeldeten Datenverlust oder schweren Fehler."],
   ["stabil", "ab 1.0", "Geprüft und für den Alltag gedacht.", "Einstellungen bleiben bei Updates erhalten, neue Funktionen kommen nur dazu.", "Neue Funktionen heben die Version an (1.1, 1.2). Ein großer Umbau macht daraus 2.0."]];
 const MV = {
-  gr: { v: "0.12", b: 4, d: "2026-11-25", p: "2026.11.4.7", log: [["0.12", 4, "2026.11.4.7", "Fenster: Breite und Höhe, Rollladen bei jeder Fensterart (auch bodentief)"], ["0.12", 3, "2026.11.4.6", "Zaun und andere lange, gedrehte Elemente springen beim Speichern nicht mehr; Breite/Tiefe ändern lässt die Mitte an ihrem Platz"], ["0.12", 2, "2026.11.4.4b3", "Handy: Plan in der Ansicht wie im Bearbeiten – Symbole an ihrem Platz, normale Schrift; die Handy-Leiste mit großer Schrift ist unter Ansicht ▾ › Groß wählbar. Raumnamen weichen der Heizkörper-Temperatur aus"], ["0.12", 1, "2026.11.4.4b1", "Fenster- und Türkontakte im Fenster bzw. in der Tür: zu, gekippt, offen und „?“ im Plan, Chip „offen · 25 min“ (nicht auf dem Handy), Übernehmen alter Kontakt-Elemente, „Kontakte aus Modul 1 zuordnen“; Heizkörper mit Wärmeschein und Temperatur zur Raumseite"], ["0.11", 15, "2026.11.4.1", "Handy-Ansicht Build 4: Sonderfälle – in schmalen Räumen werden Symbole zu Punkten, zu viele enden mit „+2“, in sehr kleinen Räumen zeigt ein Farbpunkt die Temperatur; Raum antippen zeigt alles im Raum-Blatt"], ["0.11", 14, "2026.11.4.1", "Handy-Ansicht Build 3: neue Werkzeugleiste – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile, Ebenen als Wischleiste; der Plan beginnt weiter oben"], ["0.11", 13, "2026.11.4.1", "Handy-Ansicht Build 2: Status-Leiste je Raum – Temperatur links, Geräte mit Zustand, Melder und Lampen rechts, bei schmalen Räumen zweizeilig; nichts überlagert mehr den Raumnamen"], ["0.11", 12, "2026.11.4.1", "Handy-Ansicht Build 1: Raumnamen bleiben immer im Raum (vorher ragte z. B. „Sportzimmer“ in den Nachbarraum), Trennung an der Wortfuge („Sport-/zimmer“), Schrift nach Raumbreite"], ["0.10.1", 11, "2026.11.4", "Stufe Beta: Modul 0 ist mit Version 2026.11.4 zum Testen freigegeben – der Grundriss läuft mit echten Daten und wird von Modul 1, 11 und 18 genutzt"], ["0.10.1", 10, "2026.11.4b58", "Puppenhaus entfernt (nur noch der Plan, im Banner wieder das Haus-Symbol). Werkzeugleiste im Baukasten bleibt am Handy/iPad nach dem Wischen stehen und springt nicht mehr an den Anfang (auch Ebenen- und Etagen-Knöpfe)."], ["0.10", 10, "2026.11.4b56", "Puppenhaus (alle Etagen schräg übereinander, Antippen klappt flach, auch im Banner), Sonnenlicht durch die Fenster mit Tageszeit-Regler und Nordrichtung, Möbel (19) und Außenbereich (42: Garten & Pflanzen, Spielen & Freizeit, Wege, Bauten & Technik) mit Größe in cm, Grundstück als eigene Etage mit Haus-Umriss, Zustände (Pool, Bewässerung, Gartenlampe …). Raumnamen passen sich dem Raum an und verdecken keine Melder mehr"], ["0.9", 9, "2026.11.4b55", "Haustechnik, Sensoren und Notfall-Punkte im Plan (34 Teile, mit Zustand aus Home Assistant, Kegel für Bewegungsmelder und Kamera, WLAN-Reichweite, Notizen); Notfall-Punkte auch in Modul 11. Raum-Sensoren in Home Assistant (Fläche, Temperatur, Lampen an, Fenster offen, belegt, Wohnfläche). Bereiche und Etagen aus dem Plan anlegen"], ["0.8", 8, "2026.11.4b55", "Zoom (+/−, Strg+Mausrad, zwei Finger), Verschieben, Vollbild und Raum-Fokus im Plan. Export als PDF (A4 quer, alle Etagen, mit Titel, Fläche und Datum), PNG und SVG. Dashboard-Karte „Grundriss“ (custom:sw-grundriss-card) mit Stil, Etage, Ebenen und Raum-Blatt"], ["0.7", 7, "2026.11.4b54", "Baukasten 2.0: Raster 5–50 cm, Wände rasten auf 15° ein, Maße im Plan. Türen und Fenster schräg auf jeder Wand, frei drehbar, mit Breite und Art (Doppel-, Schiebe-, Pendel-, Falt-, Terrassentür, Garagentor; bodentief, Dachfenster, Rollladen), Abstand zur Ecke, wandern mit dem Raum. Plan-Check, Maßstab messen, Etage kopieren, Tastatur. Treppenarten (L, U halbgewendelt, Wendel, Dachboden), mobile Heizer und Luftentfeuchter aus Modul 1 (Entfeuchter folgt seinem Standort), Markise mit Stand"], ["0.6", 6, "2026.11.4b54", "Eine Optik überall: Modul 1, 11 und der Baukasten zeichnen den Grundriss wie Modul 0. Neuer Baukasten mit Leiste oben, Werkzeugen links, Eigenschaften daneben und Ablage zum Ziehen. Ebene „Jetzt“ und Raum-Blatt beim Antippen eines Raums"], ["0.5", 5, "2026.11.4b53", "Neue Optik des Grundrisses: Wandstärken, Böden je Raumart, Türen mit Schwenkbogen, Fenster mit Glas (offen = gelb), Treppen, Raumsymbol und m², Maße, Nordpfeil, Maßstab; Stile Modern, Bauplan und Hell"], ["0.4", 4, "2026.11.4b53", "Sichern & Einlesen: Plan als Datei, Einlesen mit Vorschau (ersetzen oder Etagen dazu), Verlauf der letzten 15 Stände und Umzugs-Kopie wiederherstellen"], ["0.3", 3, "2026.11.4b52", "Baukasten zieht aus Modul 11 nach Modul 0: Bearbeiten in Modul 1, 11 und 18 führt hierher und zurück, Reiter Ebenen mit Bauplan, Melder, Lampen und Wärme"], ["0.2", 2, "2026.11.4b52", "Reiter Räume: eine Liste Plan-Raum ↔ Bereich ↔ Raum in Modul 1 mit „genutzt von“, Zuordnung aus Modul 18 übernommen, Einstellungen mit Rückfrage beim Ausschalten"], ["0.1", 1, "2026.11.4b52", "Neues Modul: der Grundriss gehört dem Kern, Umzug aus Modul 11, Plan mit Ebenen Melder und Lampen ansehen"]] },
-  fh: { v: "1.9", b: 12, d: "2026-11-26", p: "2026.11.4.10", log: [["1.9", 12, "2026.11.4.10", "Raum-Dialog zeigt, was fehlt; Hinweise zu Eingaben zählen nicht mehr als Programmfehler"], ["1.9", 11, "2026.11.4.8", "Thermostat lehnt einen Befehl ab: zwei weitere Versuche, keine Meldung als Programmfehler mehr"], ["1.9", 9, "2026.11.4b59", "Elektroheizer 2.0 Build 1–4: Entfernen-Dialog mit Rückgängig, Papierkorb (30 Tage) zum Wiederherstellen, Leistung messen und Testlauf im Assistenten; Heizer unter Modul 1 · Einstellungen › Geräte (eigener Reiter entfällt) mit Liste und PV-Regeln, Geräte-Blatt mit Bearbeiten, Pausieren und „In anderen Raum stellen“ (Statistik zieht mit), Raumeinstellungen nur noch mit Kurzinfo; Einrichtungs-Assistent in vier Schritten (Gerät mit Vorschlägen, Raum als Kachel, Leistung per Vorlage, Regeln mit Vorschlägen) aus Raumkarte „⋯“, Modul-1-Einstellungen, Raumeinstellungen und Grundriss; eigene Geräteliste mit fester ID und Namen, automatische Übernahme bestehender Heizer (Reste in den Papierkorb), Entfernen räumt auf (Gerät aus, Thermostate zurück, Schalter-Entität gelöscht, Statistik auf Wunsch behalten)"], ["1.8", 8, "2026.11.3b10", "Haus-Szene: Solarmodule liegen jetzt gerade auf der Dachfläche (unten 4, darüber 3, links vom Schornstein) statt schräg über der Dachkante; Glanz bei Überschuss, Schnee bei Frost"], ["1.8", 7, "2026.11.3b9", "Messräume im Grundriss (Zuordnung im Grundriss oder in den Raumeinstellungen) und Messräume innen oder außen: außen ohne Wohlfühlbereich, mit Frost- und Glättehinweis, als Außenfläche im Grundriss und als Außentemperatur des Hauses wählbar"], ["1.8", 6, "2026.11.3b8", "Grundriss in der neuen Optik: Räume als Kacheln mit Licht in der Temperaturfarbe, Ziel-Temperatur, Status-Plakette wie in der Detail-Ansicht, HD-Heizkörper mit Wärme, Fenster mit Glas, Punktraster und Zusammenfassung (Ø, heizen, Fenster offen)"], ["1.8", 5, "2026.11.3b7", "Grundriss aus Modul 11 erscheint zuverlässig: erneuter Abruf nach Fehler (z. B. nach Neustart von Home Assistant) und jede Minute, Hinweis wenn der Grundriss nur Wände hat"], ["1.8", 4, "2026.11.3b4", "Karten lückenlos: jede Karte rutscht in die freie Lücke der kürzeren Spalte"], ["1.8", 3, "2026.11.3b3", "Luftentfeuchter: Betriebsart „Nur mit PV-Überschuss“ mit Start- und Aus-Verzögerung, Schimmelschutz und Batterie-Ladung als Überschuss; Haus-Szene: Sponsor-Extra Haus-Stile und Himmel-Themen (W7), Himmel gemeinsam mit Modul 3; Animationen halten an, wenn nicht sichtbar; eigene Animationsstufe im Tablet-Modus (Standard Aus)"], ["1.8", 2, "2026.11.3b2", "„Warum?“ als Zeitleiste; Präsenzmelder je Raum (Mindestens/Genau, Verzögerungen, Leerlauf-Absenkung); Haus-Szene in der Kopfkarte (Räume nach Etagen, Zustand, Wärmequelle, PV, Tageszeit und Wetter); Grundriss als Wärmekarte (dritte Ansicht, Baukasten aus Modul 11) mit Hinweis-Plaketten; acht neue Raumbilder (Esszimmer, Wintergarten, Keller / Hauswirtschaft, Werkstatt, Fitness, Dachboden, Garage, Carport / Außen); Messräume: Raumbild wählbar und aus dem Namen erkannt, Menü „⋯“ mit Messraum einstellen und Raumbild & Farbe"], ["1.8", 1, "2026.11.3b1", "Raumkarte 2.0: Raumbild je Raumtyp mit Zustand als Licht, Fenster und Heizkörper, Temperatur-Ring, Heizplan-Band mit Temperaturfarben, Fenster-Uhr, Hinweis-Plaketten, Menü „⋯“, Kompakt-Liste mit Mini-Bild, Elektroheizer und Luftentfeuchter als Kacheln und im Raumbild; Schalter „Raumkarten wie bisher“"], ["1.7", 1, "2026.11.2b10", "Luftentfeuchter-Nachtmodus: eigene Nachtzeit, nachts nur bei hoher Feuchte oder ganz aus, Leise-Modus des Geräts, Meldungen bis zum Morgen zurückhalten"], ["1.6", 3, "2026.11.2b7", "Messräume verschwinden nicht mehr, wenn das Dashboard die Einstellungen nicht laden konnte; fehlende Messräume lassen sich aus der Sicherung zurückholen"], ["1.6", 2, "2026.11.2b2", "Anwesenheit: Standort-Einstellungen und Temperatur bei Abwesenheit fallen nicht mehr auf die Grundwerte zurück"], ["1.6", 1, "2026.11.1b16", "Luftentfeuchter: NFC-Tags am Stellplatz gehören jetzt zu „Tags & Karten“, neue Tag-Aktionen Entfeuchter heute aus und Wassertank geleert"], ["1.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.5", 1, "2026.11.1b14", "Luftentfeuchter: „hierher stellen“ auf den Raumkarten, bis zu vier Geräte, Vorziehen bei PV-Überschuss oder günstigem Strom, Statistik, Meldungen und NFC-Tag am Stellplatz"], ["1.4", 1, "2026.11.1b13", "Luftentfeuchter: tägliche Standortbestätigung mit Standort-Karte, Erinnerung am Handy, Verhalten ohne Antwort und Standortverlauf"], ["1.3", 2, "2026.11.1b9", "Behoben: Nachdem alle weg waren, schaltete die Anwesenheit nicht mehr auf „Zu Hause“ zurück"], ["1.3", 1, "2026.11.1b2", "Messraum (nur Temperatur und Luftfeuchte, ohne Thermostat und Fenster) und Luftentfeuchter mit Regelung nach der Raumfeuchte, Standort per Raumkachel"], ["1.2", 2, "2026.11.1b1", "Personen: Sind eigene Standortquellen gewählt, zählen nur diese – die Personen-Entität von Home Assistant hält niemanden mehr fälschlich auf „Zu Hause“"], ["1.2", 1, "2026.1030.0b5", "Regelung mit Raumsensor: Offset-Ausgleich und „Aus bei Ziel“ je Raum, Regelung im Detail im Fenster „Warum?“"], ["1.1", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["1.1", 1, "3.0.6.9", "Optionaler Raumtemperatur-Sensor je Raum: Anzeige mit Raum und Thermostat, Bericht mit zwei Linien, Aufheizzeit, Taupunkt und Elektroheizer nach Raumtemperatur"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
-  ww: { v: "1.1", b: 2, d: "2026-11-22", p: "2026.11.4b46", log: [["1.1", 2, "2026.11.4b46", "Neues Banner: Speicher im Schnitt mit Temperatur oben und unten, Zirkulation, Aufheizen und PV-Überschuss"], ["1.1", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.0", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
-  en: { v: "1.6", b: 5, d: "2026-11-15", p: "2026.11.3", log: [["1.6", 5, "2026.11.3", "Gaszähler mit Karte für Tag, Woche, Monat und Jahr, Abrechnungsjahr, Preisliste mit „gültig ab“ und Abschlag; Einstellungen in Reitern (Strom, Zähler, Gas, Anzeige)"], ["1.6", 4, "2026.11.3b21", "Autarkie-Ring im Banner sprang hin und her"], ["1.6", 3, "2026.11.3b20", "Flüsse in der Szene liefen nur beim Scrollen: Bewegung läuft jetzt über jeden Neuaufbau weiter"], ["1.6", 2, "2026.11.3b4", "Karten lückenlos beim Verschieben; Kosten-Treppe passt ihre Höhe an, Beschriftungen werden nicht mehr verdeckt; Energie-Szene ohne Zuschnitt, größere Werte, lange Namen gekürzt"], ["1.6", 1, "2026.11.3b3", "Neue Optik Stufe 4: Preisband unter der Tageskurve, Woche/Monat/Jahr gespiegelt (Solar oben, Netzbezug unten), Solar-Kalender im Jahr, Kosten-Treppe mit Symbolen, Sparschwein mit Anschaffungskosten, Verteilung als Ring mit Auto und Geräten aus Modul 4, Werte zählen beim Zeitraumwechsel hoch; W7 Sponsor-Extra Haus-Stile und Himmel-Themen; Energiefluss und Szene ohne Neustart der Animation bei neuen Werten"], ["1.5", 1, "2026.11.3b3", "Neue Optik Stufe 3: Energie-Szene im Banner (Haus mit Dach-PV, Balkon, Batterie, Strommast, Auto), Himmel und Wetter wie Modul 1, Summe mit Σ bei vergangenen Zeiträumen, Antippen führt zu Modul 8/13/14/16, flacher Streifen am Handy, Mini-Szene auf der Startseite"], ["1.4", 1, "2026.11.3b3", "Neue Optik Stufe 2: Energiefluss HD mit Geräte-Plaketten, Balkon als eigener Knoten, Batterie mit Füllstand, Auto aus Modul 8, Linienstärke nach Leistung, Antippen zeigt Werte; Hinweise mit Bild und Knopf, günstigster Strom des Tages; Schalter „Energiefluss wie bisher“"], ["1.3", 1, "2026.11.3b2", "Neue Optik Stufe 1: HD-Symbole an den Kacheln (Solar mit Balkon, Netzbezug, Einspeisung, Verbrauch), Kacheln 2.0 mit Verlauf als Fläche und Punkt „jetzt“, Vergleich als Plakette, Doppelring Autarkie/Eigenverbrauch, Preis-Skala; Schalter „Kacheln wie bisher“"], ["1.2", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.1", 1, "2026.1030.0b1", "Tag, Woche, Monat und Jahr mit Blättern, Kacheln mit Verlauf und Vergleich, Diagramm zum Antippen, Kosten als Treppe, Vorzeichen prüfen"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
-  gs: { v: "1.5", b: 1, d: "2026-11-10", p: "2026.11.2b13", log: [["1.5", 1, "2026.11.2b13", "Stufe 4 der neuen Optik: Geräte-Szene im Banner, Tablet-Modus als Geräte-Wand (quer) und Liste (hoch), Bewegung Aus/Dezent/Voll, Standby je Gerät, Monatsziel im Banner, Jahresrückblick zum Teilen"], ["1.4", 1, "2026.11.2b12", "Stufe 3 der neuen Optik (ohne Rangliste): bestes Startfenster als Bild mit Solarprognose und Preisband, „Um … erinnern“, Startfenster aller Geräte auf einen Blick; bei gleichem Solar-Anteil gewinnt der günstigere Preis"], ["1.3", 2, "2026.11.2b11", "Stufe 2 der neuen Optik: Geräte-Seite mit Programm-Kurve nach Herkunft, Durchlauf-Protokoll und typischem Lauf; auf dem Handy Liste der Geräte, Details beim Antippen"], ["1.3", 1, "2026.11.2b10", "Anpassen: Karten und Geräte verschieben und ausblenden"], ["1.2", 3, "2026.11.2b8", "Merkt sich die letzten Läufe mit Startzeit (für den Energie-Coach)"], ["1.2", 2, "2026.11.2b3", "„Erinnern“ funktioniert wieder"], ["1.2", 1, "2026.11.2b2", "Gerätekarten 2.0: HD-Bild mit Herkunfts-Ring, Prozentzeile statt Balken, „noch ~ Min. · fertig ~ Uhr“ ab 3 Läufen, drei Felder, Startempfehlung mit „Erinnern“, Schalter „Karten wie bisher“"], ["1.1", 2, "2026.11.1b1", "Bis zu 15 statt 8 Geräte, mit Zähler beim Hinzufügen"], ["1.1", 1, "2026.1030.0b2", "Tag, Woche, Monat und Jahr mit Blättern, Gerätetypen mit Symbol, Farben wie Modul 3, Diagramm zum Antippen, Vergleich zur Vorperiode"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
-  lu: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b47", log: [["0.1", 2, "2026.11.4b47", "Neues Banner: Haus-Schnitt mit den Räumen in der Farbe ihrer Luftfeuchte, Lüfter und Luftströme, kritischster Raum als große Zahl"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  rb: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b47", log: [["0.1", 2, "2026.11.4b47", "Neues Banner: Fassade mit der Sonne auf ihrem Bogen (Richtung und Höhe aus sun.sun), nachts Mond und Licht in den Fenstern"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  wp: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b47", log: [["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  ev: { v: "1.0.2", b: 1, d: "2026-11-25", p: "2026.11.4.6", log: [["1.0.2", 1, "2026.11.4.6", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  wx: { v: "1.0", b: 3, d: "2026-11-17", p: "2026.11.4b3", log: [["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  ga: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b48", log: [["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  sf: { v: "1.0", b: 1, d: "2026-11-23", p: "2026.11.4", log: [["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  pl: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b48", log: [["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  bt: { v: "0.1", b: 2, d: "2026-11-22", p: "2026.11.4b48", log: [["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  dt: { v: "0.9", b: 1, d: "2026-11-21", p: "2026.11.4b38", log: [["0.9", 1, "2026.11.4b38", "Vorabversion: „Lohnt sich dein Tarif?“ (Monat und Jahr gegen Festpreis), Kachel „Gespart im Monat“, Wochenansicht, Daten prüfen, Hinweis auf der Startseite bei negativen Preisen, Sensor Ersparnis Monat, Diagnose"], ["0.8", 1, "2026.11.4b1", "Bestes Fenster je Gerät, Preisalarm, Sensoren und Ereignis"], ["0.7", 1, "2026.11.4b1", "Neue Optik: Preisband-Banner, Kacheln 2.0, Heute und morgen mit Sonne"], ["0.6", 1, "2026.11.4b1", "Tarif-Dienst: Tibber direkt, Preis-Sensoren, Viertelstunden, morgen, Endpreis, Push"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  wa: { v: "0.2", b: 3, d: "2026-11-22", p: "2026.11.4b46", log: [["0.2", 3, "2026.11.4b46", "Neues Banner: Kalenderblatt mit dem nächsten Termin und Ampel-Ringen für die wichtigsten Termine"], ["0.2", 2, "2026.11.4b40", "Termine: eigener Speicher, anlegen, bearbeiten, löschen, Abstand in Tagen bis Jahren, Vorlagen, Erledigt mit Rückgängig, Ampel mit Vorwarnung, Kosten des Jahres, Diagnose"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
-  sp: { v: "1.0", b: 2, d: "2026-11-12", p: "2026.11.3", log: [["1.0", 2, "2026.11.3b12", "Anlagen wählen: mehrere Prognose-Dienste (Forecast.Solar, Solcast, Open-Meteo) für dasselbe Dach werden nicht mehr ungefragt addiert – Auswahl je Anlage, „Nur …“-Knöpfe, Vorgabe aus dem Energie-Dashboard, Warnung auf der Seite; Korrektur lernt nach einer Änderung neu"], ["1.0", 1, "2026.11.3b8", "Stabil: Anlagen einzeln, fünf Sensoren für Automationen (heute, morgen, Rest heute, korrigiert, beste Zeit), Kachel mit Sonnenbogen auf der Startseite, Tablet-Wand, Ertragssensor aus dem Energie-Dashboard vorschlagen, Einrichtungs-Check, Lab „Lernfaktor“ fest eingebaut"], ["0.9", 5, "2026.11.3b8", "Treffsicherheit & Tipps: korrigierte Prognose (lernt aus 14 Tagen), Tage im Vergleich 7/14/30 und Treffer-Kalender mit Tag als Kurve, Empfehlungen mit Startzeit, Hinweis bei Schnee oder Störung"], ["0.9", 4, "2026.11.3b7", "Technik: Prognose über die Energie-Schnittstelle (Forecast.Solar, Solcast, Open-Meteo), Solcast-Sensoren, Ertrag je Stunde aus der Langzeitstatistik, Kurve von heute früh als Messlatte, Speicher mit Schema-Version (400 Tage), Abruf nur alle 30 Min. im Hintergrund"], ["0.9", 3, "2026.11.3b7", "Neue Optik Stufe 1: Sonnenbogen-Banner (nachts Mond und morgen), Kacheln mit HD-Bildern und Ring, Prognose und Ertrag je Stunde in einer Kurve, beste Zeit mit Geräten und Knopf ins Modul, Preisband, Verlauf mit Abweichung je Tag, Handy und Hell, Schalter „Wie bisher“"], ["0.9", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.9", 1, "3.0.6.5", "Start der Zählung"]] },
-  ef: { v: "1.1", b: 2, d: "2026-11-15", p: "2026.11.3", log: [["1.1", 2, "2026.11.3", "Bis zu vier Kacheln links und rechts und zwei unten, bis zu fünf Quellen am Handy, hellere Kacheln, Verbraucher mit Solar-Anteil genauer"], ["1.1", 1, "2026.11.3b19", "Strom-Reiter: „Woher kam der Strom?“ mit Anteil von Solar, Akku und Netz, Akku- und Netz-Bilanz und wohin der Solarstrom ging"], ["1.0", 1, "2026.11.3b6", "Stabil: Schnellstart aus den Haus-Werten, Einrichtungs-Prüfung, Kosten im Strom-Reiter und Vorteil heute auf dem Tablet, Fluss-Bild als Bild teilen, Tablet-Modus zeichnet nur alle 5 s neu, Feinschliff der Optik (Haus als freier Ring, ruhigere Kacheln, klarere Schrift)"], ["0.9", 1, "2026.11.3b5", "Vorabversion: Strom-Reiter mit Lichtsäulen und Verbrauchern mit Solar-Anteil (Tag/Woche/Monat/Jahr), Animationen „Voll“, Kacheln ziehen, Vorlagen, Gruppen-Kachel, Tageswerte-Leiste, Sponsor-Abzeichen im Banner"], ["0.8", 1, "2026.11.3b5", "Banner & Themen (Konzept Neue Optik A, F, H): Lichtband-Banner mit Herkunfts-Balken, Themen Nachtglas, Blaupause, Sternenhimmel, Haus im Garten, Kachelform Rund, Hell-Variante, Handy als Fluss-Spalte oder Kachel-Raster, Wand-Ansicht im Tablet-Modus mit Ruhebild"], ["0.7", 1, "2026.11.3b5", "Linien & Haus (Konzept Neue Optik C/D): Leuchtlinien mit Stärke nach Leistung und Verlauf als Option, Haus mit Herkunfts-Ring und wählbarem Haus-Bild, Bilder mit Zustand (Läuft ab, Ladestand-Ring), Status-Punkt, Kachel „keine Daten“"], ["0.6", 3, "2026.11.2b10", "Eigenes mdi-Symbol: „Mdi:…“ (iPhone) und „_“ werden richtig übernommen, sonst ein Hinweis"], ["0.6", 2, "2026.11.2b3", "Aktive Kacheln heben sich deutlicher von ruhenden ab"], ["0.6", 1, "2026.11.2b2", "24 HD-Bilder im Bildkatalog, alte Symbole einmalig umgestellt (Schalter „Alte Symbole behalten“), ruhige Kacheln ohne farbigen Rahmen"], ["0.5", 6, "3.0.7.6", "Fluss in den Linien richtet sich nach der Leistung: wenig Watt wenige langsame Punkte, viel Watt viele schnelle"], ["0.5", 5, "3.0.7.5", "Handy: die beiden oberen Kacheln stehen nebeneinander mittig über dem Haus"], ["0.5", 4, "3.0.7.4", "Fluss in den Linien läuft durchgängig (drei Punkte, bleibt beim Neuzeichnen im Takt, kein Punkt mehr oben links), Handy-Ansicht wie Tablet: Haus mittig, Linien wie im Vorbild"], ["0.5", 3, "3.0.7.3", "Jetzt-Ansicht flackerte bei neuen Werten: Kachelgröße und Linien stehen jetzt schon beim Neuzeichnen"], ["0.5", 2, "3.0.7.2", "Fluss-Bild passt sich Tablet und Desktop an (Kachelgröße nach der Höhe, Einstellung „Größe“), Banner bleibt oben, Umschalter „Jetzt | Strom“, Linien wie im Vorbild, Haus mittig"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  gr: { v: "0.17", b: 17, d: "2026-11-29", p: "2026.11.5b36", log: [["0.17", 17, "2026.11.5b36", "Hintergrundbilder als Dateien, Leitungen verschieben, Paketteile einzeln entfernen, Garage im Schnitt, Steckdosen in der Wandansicht, Leitungsliste blättert"], ["0.17", 16, "2026.11.5b35", "Wandansicht: senkrechte Leitungen von … bis, Zeigeranzeige"], ["0.17", 15, "2026.11.5b34", "Leitungen direkt in der Wandansicht zeichnen, Lounge-Korrekturen"], ["0.17", 14, "2026.11.5b33", "Größen-Varianten, Sets nach Raumart, Möbelliste, Rollläden, Luft, Wartung, Kameras, Fluchtweg über Etagen"], ["0.17", 13, "2026.11.5b32", "WLAN, Leitungen, Pakete und Fahrzeuge sind Addons (nur Sponsor Max), Paket-Format mit eigenem Paket, Sponsor-Lounge ergänzt"], ["0.17", 12, "2026.11.5b31", "Wandansicht für Leitungen; F1 fertig: Schrägen im Plan, Treppen-Gegenstück, unbeheizt, Split-Level, Balkon-Anteil, Keller und Dach im Banner"], ["0.17", 11, "2026.11.5b30", "Durchsicht: Pakete, Leitungen, Geräte-Ebene, Zeitumstellung in der Zeitreise, Etage kopieren"], ["0.17", 10, "2026.11.5b29", "Material je Gegenstand, Raum-Zuordnung zieht nach Modul 0 um, Schnitt-Ansicht, Gerätestrom und Saugroboter im Plan, Max-Addons: Pakete, WLAN-Abdeckung, Leitungsplan, Fahrzeuge, Belegung, Zeitreise"], ["0.17", 9, "2026.11.5b28", "Ebene Belegung und Zeitreise im Plan (Verlauf je Raum)"], ["0.17", 8, "2026.11.5b27", "Maßstab am Hintergrundbild setzen, Notfallplan zum Aushängen, Nebengebäude, E-Auto, room_of"], ["0.17", 7, "2026.11.5b26", "Heizbedarf je Raum (Schätzung), Suche Wo ist …?, Vorlagen zum Start"], ["0.17", 6, "2026.11.5b25", "Modul 1 findet Räume über das Raum-Register (C1), Sturmhinweis (C6), NFC-Tags (C13)"], ["0.17", 5, "2026.11.5b24", "Hilfslinien beim Verschieben, eigene Farbe je Gegenstand, Raum-Register (Grundlage)"], ["0.17", 4, "2026.11.5b23", "Reiter Etage & Plan ohne Scrollen, Technik-Katalog als Kacheln"], ["0.17", 3, "2026.11.5b22", "Baukasten ohne Scrollen: Vollbild mit Reitern, Katalog seitenweise; Scrollposition bleibt erhalten"], ["0.17", 2, "2026.11.5b21", "Katalog als Kacheln mit Bild, farbige Gegenstände, Suche tippbar, Baukasten füllt den Bildschirm wie im Konzept"], ["0.17", 1, "2026.11.5b20", "Mehr Raum-Sensoren (Luftfeuchte, Fensterfläche, zuletzt belegt), Ereignis bei Änderungen, Wohnfläche mit Dachschrägen"], ["0.16", 2, "2026.11.5b20", "Plan-Stil Karte (auch für Dashboard-Karte und Export), Art der Etage, Raumhöhe, Dachschräge mit Wohnfläche"], ["0.16", 1, "2026.11.5b19", "Böden je Raum mit Verlegerichtung, Verlauf zeigt Änderungen, Katalog springt beim Scrollen nicht mehr nach oben"], ["0.15", 2, "2026.11.5b19", "Fehler behoben: neue Gegenstände blieben beim Speichern nicht erhalten; Zustand im Plan, Fest"], ["0.15", 1, "2026.11.5b18", "Baukasten in neuer Optik, Katalog mit Suche und Favoriten, 37 neue Gegenstände, Spiegeln und Ausrichten"], ["0.14", 2, "2026.11.5b18", "Raum-Blatt 2.0 mit Kacheln, Kachel Haus auf der Startseite"], ["0.14", 1, "2026.11.5b16", "Neue Optik: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen"], ["0.13", 1, "2026.11.5b16", "Technik: Plan wird geprüft, doppelte Kennungen werden repariert, Bearbeitungs-Sperre für den Baukasten"], ["0.12", 5, "2026.11.5b15", "Tablet-Modus: Wärmekarte ohne Scrollen auf einer Seite"], ["0.12", 4, "2026.11.5b6", "Fenster: Breite und Höhe, Rollladen bei jeder Fensterart (auch bodentief) – auch in 2026.11.4.7"], ["0.12", 3, "2026.11.5b5", "Zaun und andere lange, gedrehte Elemente springen beim Speichern nicht mehr; Breite/Tiefe ändern lässt die Mitte an ihrem Platz; gedrehte Markierung (auch in 2026.11.4.6)"], ["0.12", 2, "2026.11.4.4b3", "Handy: Plan in der Ansicht wie im Bearbeiten – Symbole an ihrem Platz, normale Schrift; die Handy-Leiste mit großer Schrift ist unter Ansicht ▾ › Groß wählbar. Raumnamen weichen der Heizkörper-Temperatur aus"], ["0.12", 1, "2026.11.4.4b1", "Fenster- und Türkontakte im Fenster bzw. in der Tür: zu, gekippt, offen und „?“ im Plan, Chip „offen · 25 min“ (nicht auf dem Handy), Übernehmen alter Kontakt-Elemente, „Kontakte aus Modul 1 zuordnen“; Heizkörper mit Wärmeschein und Temperatur zur Raumseite"], ["0.11", 15, "2026.11.4.1", "Handy-Ansicht Build 4: Sonderfälle – in schmalen Räumen werden Symbole zu Punkten, zu viele enden mit „+2“, in sehr kleinen Räumen zeigt ein Farbpunkt die Temperatur; Raum antippen zeigt alles im Raum-Blatt"], ["0.11", 14, "2026.11.4.1", "Handy-Ansicht Build 3: neue Werkzeugleiste – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile, Ebenen als Wischleiste; der Plan beginnt weiter oben"], ["0.11", 13, "2026.11.4.1", "Handy-Ansicht Build 2: Status-Leiste je Raum – Temperatur links, Geräte mit Zustand, Melder und Lampen rechts, bei schmalen Räumen zweizeilig; nichts überlagert mehr den Raumnamen"], ["0.11", 12, "2026.11.4.1", "Handy-Ansicht Build 1: Raumnamen bleiben immer im Raum (vorher ragte z. B. „Sportzimmer“ in den Nachbarraum), Trennung an der Wortfuge („Sport-/zimmer“), Schrift nach Raumbreite"], ["0.10.1", 11, "2026.11.4", "Stufe Beta: Modul 0 ist mit Version 2026.11.4 zum Testen freigegeben – der Grundriss läuft mit echten Daten und wird von Modul 1, 11 und 18 genutzt"], ["0.10.1", 10, "2026.11.4b58", "Puppenhaus entfernt (nur noch der Plan, im Banner wieder das Haus-Symbol). Werkzeugleiste im Baukasten bleibt am Handy/iPad nach dem Wischen stehen und springt nicht mehr an den Anfang (auch Ebenen- und Etagen-Knöpfe)."], ["0.10", 10, "2026.11.4b56", "Puppenhaus (alle Etagen schräg übereinander, Antippen klappt flach, auch im Banner), Sonnenlicht durch die Fenster mit Tageszeit-Regler und Nordrichtung, Möbel (19) und Außenbereich (42: Garten & Pflanzen, Spielen & Freizeit, Wege, Bauten & Technik) mit Größe in cm, Grundstück als eigene Etage mit Haus-Umriss, Zustände (Pool, Bewässerung, Gartenlampe …). Raumnamen passen sich dem Raum an und verdecken keine Melder mehr"], ["0.9", 9, "2026.11.4b55", "Haustechnik, Sensoren und Notfall-Punkte im Plan (34 Teile, mit Zustand aus Home Assistant, Kegel für Bewegungsmelder und Kamera, WLAN-Reichweite, Notizen); Notfall-Punkte auch in Modul 11. Raum-Sensoren in Home Assistant (Fläche, Temperatur, Lampen an, Fenster offen, belegt, Wohnfläche). Bereiche und Etagen aus dem Plan anlegen"], ["0.8", 8, "2026.11.4b55", "Zoom (+/−, Strg+Mausrad, zwei Finger), Verschieben, Vollbild und Raum-Fokus im Plan. Export als PDF (A4 quer, alle Etagen, mit Titel, Fläche und Datum), PNG und SVG. Dashboard-Karte „Grundriss“ (custom:sw-grundriss-card) mit Stil, Etage, Ebenen und Raum-Blatt"], ["0.7", 7, "2026.11.4b54", "Baukasten 2.0: Raster 5–50 cm, Wände rasten auf 15° ein, Maße im Plan. Türen und Fenster schräg auf jeder Wand, frei drehbar, mit Breite und Art (Doppel-, Schiebe-, Pendel-, Falt-, Terrassentür, Garagentor; bodentief, Dachfenster, Rollladen), Abstand zur Ecke, wandern mit dem Raum. Plan-Check, Maßstab messen, Etage kopieren, Tastatur. Treppenarten (L, U halbgewendelt, Wendel, Dachboden), mobile Heizer und Luftentfeuchter aus Modul 1 (Entfeuchter folgt seinem Standort), Markise mit Stand"], ["0.6", 6, "2026.11.4b54", "Eine Optik überall: Modul 1, 11 und der Baukasten zeichnen den Grundriss wie Modul 0. Neuer Baukasten mit Leiste oben, Werkzeugen links, Eigenschaften daneben und Ablage zum Ziehen. Ebene „Jetzt“ und Raum-Blatt beim Antippen eines Raums"], ["0.5", 5, "2026.11.4b53", "Neue Optik des Grundrisses: Wandstärken, Böden je Raumart, Türen mit Schwenkbogen, Fenster mit Glas (offen = gelb), Treppen, Raumsymbol und m², Maße, Nordpfeil, Maßstab; Stile Modern, Bauplan und Hell"], ["0.4", 4, "2026.11.4b53", "Sichern & Einlesen: Plan als Datei, Einlesen mit Vorschau (ersetzen oder Etagen dazu), Verlauf der letzten 15 Stände und Umzugs-Kopie wiederherstellen"], ["0.3", 3, "2026.11.4b52", "Baukasten zieht aus Modul 11 nach Modul 0: Bearbeiten in Modul 1, 11 und 18 führt hierher und zurück, Reiter Ebenen mit Bauplan, Melder, Lampen und Wärme"], ["0.2", 2, "2026.11.4b52", "Reiter Räume: eine Liste Plan-Raum ↔ Bereich ↔ Raum in Modul 1 mit „genutzt von“, Zuordnung aus Modul 18 übernommen, Einstellungen mit Rückfrage beim Ausschalten"], ["0.1", 1, "2026.11.4b52", "Neues Modul: der Grundriss gehört dem Kern, Umzug aus Modul 11, Plan mit Ebenen Melder und Lampen ansehen"]] },
+  fh: { v: "1.9", b: 12, d: "2026-11-26", p: "2026.11.5b10", log: [["1.9", 12, "2026.11.5b10", "Zusatzheizung bei Frost (PV-Überschuss, Frost oder Beides) mit Netzgrenze und Preisgrenze; Raum-Dialog zeigt, was fehlt (auch in 2026.11.4.10)"], ["1.9", 11, "2026.11.5b8", "Thermostat lehnt einen Befehl ab: zwei weitere Versuche, keine Meldung als Programmfehler mehr (auch in 2026.11.4.8)"], ["1.9", 10, "2026.11.5b7", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Räume und Statistik, Raum-Fenster)"], ["1.9", 9, "2026.11.4b59", "Elektroheizer 2.0 Build 1–4: Entfernen-Dialog mit Rückgängig, Papierkorb (30 Tage) zum Wiederherstellen, Leistung messen und Testlauf im Assistenten; Heizer unter Modul 1 · Einstellungen › Geräte (eigener Reiter entfällt) mit Liste und PV-Regeln, Geräte-Blatt mit Bearbeiten, Pausieren und „In anderen Raum stellen“ (Statistik zieht mit), Raumeinstellungen nur noch mit Kurzinfo; Einrichtungs-Assistent in vier Schritten (Gerät mit Vorschlägen, Raum als Kachel, Leistung per Vorlage, Regeln mit Vorschlägen) aus Raumkarte „⋯“, Modul-1-Einstellungen, Raumeinstellungen und Grundriss; eigene Geräteliste mit fester ID und Namen, automatische Übernahme bestehender Heizer (Reste in den Papierkorb), Entfernen räumt auf (Gerät aus, Thermostate zurück, Schalter-Entität gelöscht, Statistik auf Wunsch behalten)"], ["1.8", 8, "2026.11.3b10", "Haus-Szene: Solarmodule liegen jetzt gerade auf der Dachfläche (unten 4, darüber 3, links vom Schornstein) statt schräg über der Dachkante; Glanz bei Überschuss, Schnee bei Frost"], ["1.8", 7, "2026.11.3b9", "Messräume im Grundriss (Zuordnung im Grundriss oder in den Raumeinstellungen) und Messräume innen oder außen: außen ohne Wohlfühlbereich, mit Frost- und Glättehinweis, als Außenfläche im Grundriss und als Außentemperatur des Hauses wählbar"], ["1.8", 6, "2026.11.3b8", "Grundriss in der neuen Optik: Räume als Kacheln mit Licht in der Temperaturfarbe, Ziel-Temperatur, Status-Plakette wie in der Detail-Ansicht, HD-Heizkörper mit Wärme, Fenster mit Glas, Punktraster und Zusammenfassung (Ø, heizen, Fenster offen)"], ["1.8", 5, "2026.11.3b7", "Grundriss aus Modul 11 erscheint zuverlässig: erneuter Abruf nach Fehler (z. B. nach Neustart von Home Assistant) und jede Minute, Hinweis wenn der Grundriss nur Wände hat"], ["1.8", 4, "2026.11.3b4", "Karten lückenlos: jede Karte rutscht in die freie Lücke der kürzeren Spalte"], ["1.8", 3, "2026.11.3b3", "Luftentfeuchter: Betriebsart „Nur mit PV-Überschuss“ mit Start- und Aus-Verzögerung, Schimmelschutz und Batterie-Ladung als Überschuss; Haus-Szene: Sponsor-Extra Haus-Stile und Himmel-Themen (W7), Himmel gemeinsam mit Modul 3; Animationen halten an, wenn nicht sichtbar; eigene Animationsstufe im Tablet-Modus (Standard Aus)"], ["1.8", 2, "2026.11.3b2", "„Warum?“ als Zeitleiste; Präsenzmelder je Raum (Mindestens/Genau, Verzögerungen, Leerlauf-Absenkung); Haus-Szene in der Kopfkarte (Räume nach Etagen, Zustand, Wärmequelle, PV, Tageszeit und Wetter); Grundriss als Wärmekarte (dritte Ansicht, Baukasten aus Modul 11) mit Hinweis-Plaketten; acht neue Raumbilder (Esszimmer, Wintergarten, Keller / Hauswirtschaft, Werkstatt, Fitness, Dachboden, Garage, Carport / Außen); Messräume: Raumbild wählbar und aus dem Namen erkannt, Menü „⋯“ mit Messraum einstellen und Raumbild & Farbe"], ["1.8", 1, "2026.11.3b1", "Raumkarte 2.0: Raumbild je Raumtyp mit Zustand als Licht, Fenster und Heizkörper, Temperatur-Ring, Heizplan-Band mit Temperaturfarben, Fenster-Uhr, Hinweis-Plaketten, Menü „⋯“, Kompakt-Liste mit Mini-Bild, Elektroheizer und Luftentfeuchter als Kacheln und im Raumbild; Schalter „Raumkarten wie bisher“"], ["1.7", 1, "2026.11.2b10", "Luftentfeuchter-Nachtmodus: eigene Nachtzeit, nachts nur bei hoher Feuchte oder ganz aus, Leise-Modus des Geräts, Meldungen bis zum Morgen zurückhalten"], ["1.6", 3, "2026.11.2b7", "Messräume verschwinden nicht mehr, wenn das Dashboard die Einstellungen nicht laden konnte; fehlende Messräume lassen sich aus der Sicherung zurückholen"], ["1.6", 2, "2026.11.2b2", "Anwesenheit: Standort-Einstellungen und Temperatur bei Abwesenheit fallen nicht mehr auf die Grundwerte zurück"], ["1.6", 1, "2026.11.1b16", "Luftentfeuchter: NFC-Tags am Stellplatz gehören jetzt zu „Tags & Karten“, neue Tag-Aktionen Entfeuchter heute aus und Wassertank geleert"], ["1.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.5", 1, "2026.11.1b14", "Luftentfeuchter: „hierher stellen“ auf den Raumkarten, bis zu vier Geräte, Vorziehen bei PV-Überschuss oder günstigem Strom, Statistik, Meldungen und NFC-Tag am Stellplatz"], ["1.4", 1, "2026.11.1b13", "Luftentfeuchter: tägliche Standortbestätigung mit Standort-Karte, Erinnerung am Handy, Verhalten ohne Antwort und Standortverlauf"], ["1.3", 2, "2026.11.1b9", "Behoben: Nachdem alle weg waren, schaltete die Anwesenheit nicht mehr auf „Zu Hause“ zurück"], ["1.3", 1, "2026.11.1b2", "Messraum (nur Temperatur und Luftfeuchte, ohne Thermostat und Fenster) und Luftentfeuchter mit Regelung nach der Raumfeuchte, Standort per Raumkachel"], ["1.2", 2, "2026.11.1b1", "Personen: Sind eigene Standortquellen gewählt, zählen nur diese – die Personen-Entität von Home Assistant hält niemanden mehr fälschlich auf „Zu Hause“"], ["1.2", 1, "2026.1030.0b5", "Regelung mit Raumsensor: Offset-Ausgleich und „Aus bei Ziel“ je Raum, Regelung im Detail im Fenster „Warum?“"], ["1.1", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["1.1", 1, "3.0.6.9", "Optionaler Raumtemperatur-Sensor je Raum: Anzeige mit Raum und Thermostat, Bericht mit zwei Linien, Aufheizzeit, Taupunkt und Elektroheizer nach Raumtemperatur"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
+  ww: { v: "1.1", b: 3, d: "2026-11-25", p: "2026.11.5b7", log: [["1.1", 3, "2026.11.5b7", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Zeiten, Verlauf)"], ["1.1", 2, "2026.11.4b46", "Neues Banner: Speicher im Schnitt mit Temperatur oben und unten, Zirkulation, Aufheizen und PV-Überschuss"], ["1.1", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.0", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
+  en: { v: "1.6", b: 6, d: "2026-11-25", p: "2026.11.5b8", log: [["1.6", 6, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Verlauf, Kosten), Ruhebild Energie"], ["1.6", 5, "2026.11.3", "Gaszähler mit Karte für Tag, Woche, Monat und Jahr, Abrechnungsjahr, Preisliste mit „gültig ab“ und Abschlag; Einstellungen in Reitern (Strom, Zähler, Gas, Anzeige)"], ["1.6", 4, "2026.11.3b21", "Autarkie-Ring im Banner sprang hin und her"], ["1.6", 3, "2026.11.3b20", "Flüsse in der Szene liefen nur beim Scrollen: Bewegung läuft jetzt über jeden Neuaufbau weiter"], ["1.6", 2, "2026.11.3b4", "Karten lückenlos beim Verschieben; Kosten-Treppe passt ihre Höhe an, Beschriftungen werden nicht mehr verdeckt; Energie-Szene ohne Zuschnitt, größere Werte, lange Namen gekürzt"], ["1.6", 1, "2026.11.3b3", "Neue Optik Stufe 4: Preisband unter der Tageskurve, Woche/Monat/Jahr gespiegelt (Solar oben, Netzbezug unten), Solar-Kalender im Jahr, Kosten-Treppe mit Symbolen, Sparschwein mit Anschaffungskosten, Verteilung als Ring mit Auto und Geräten aus Modul 4, Werte zählen beim Zeitraumwechsel hoch; W7 Sponsor-Extra Haus-Stile und Himmel-Themen; Energiefluss und Szene ohne Neustart der Animation bei neuen Werten"], ["1.5", 1, "2026.11.3b3", "Neue Optik Stufe 3: Energie-Szene im Banner (Haus mit Dach-PV, Balkon, Batterie, Strommast, Auto), Himmel und Wetter wie Modul 1, Summe mit Σ bei vergangenen Zeiträumen, Antippen führt zu Modul 8/13/14/16, flacher Streifen am Handy, Mini-Szene auf der Startseite"], ["1.4", 1, "2026.11.3b3", "Neue Optik Stufe 2: Energiefluss HD mit Geräte-Plaketten, Balkon als eigener Knoten, Batterie mit Füllstand, Auto aus Modul 8, Linienstärke nach Leistung, Antippen zeigt Werte; Hinweise mit Bild und Knopf, günstigster Strom des Tages; Schalter „Energiefluss wie bisher“"], ["1.3", 1, "2026.11.3b2", "Neue Optik Stufe 1: HD-Symbole an den Kacheln (Solar mit Balkon, Netzbezug, Einspeisung, Verbrauch), Kacheln 2.0 mit Verlauf als Fläche und Punkt „jetzt“, Vergleich als Plakette, Doppelring Autarkie/Eigenverbrauch, Preis-Skala; Schalter „Kacheln wie bisher“"], ["1.2", 1, "2026.11.2b10", "Anpassen: Karten verschieben und ausblenden wie in Modul 1"], ["1.1", 1, "2026.1030.0b1", "Tag, Woche, Monat und Jahr mit Blättern, Kacheln mit Verlauf und Vergleich, Diagramm zum Antippen, Kosten als Treppe, Vorzeichen prüfen"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
+  gs: { v: "1.5", b: 2, d: "2026-11-25", p: "2026.11.5b8", log: [["1.5", 2, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Geräte, Startfenster, Statistik), Gerätefenster"], ["1.5", 1, "2026.11.2b13", "Stufe 4 der neuen Optik: Geräte-Szene im Banner, Tablet-Modus als Geräte-Wand (quer) und Liste (hoch), Bewegung Aus/Dezent/Voll, Standby je Gerät, Monatsziel im Banner, Jahresrückblick zum Teilen"], ["1.4", 1, "2026.11.2b12", "Stufe 3 der neuen Optik (ohne Rangliste): bestes Startfenster als Bild mit Solarprognose und Preisband, „Um … erinnern“, Startfenster aller Geräte auf einen Blick; bei gleichem Solar-Anteil gewinnt der günstigere Preis"], ["1.3", 2, "2026.11.2b11", "Stufe 2 der neuen Optik: Geräte-Seite mit Programm-Kurve nach Herkunft, Durchlauf-Protokoll und typischem Lauf; auf dem Handy Liste der Geräte, Details beim Antippen"], ["1.3", 1, "2026.11.2b10", "Anpassen: Karten und Geräte verschieben und ausblenden"], ["1.2", 3, "2026.11.2b8", "Merkt sich die letzten Läufe mit Startzeit (für den Energie-Coach)"], ["1.2", 2, "2026.11.2b3", "„Erinnern“ funktioniert wieder"], ["1.2", 1, "2026.11.2b2", "Gerätekarten 2.0: HD-Bild mit Herkunfts-Ring, Prozentzeile statt Balken, „noch ~ Min. · fertig ~ Uhr“ ab 3 Läufen, drei Felder, Startempfehlung mit „Erinnern“, Schalter „Karten wie bisher“"], ["1.1", 2, "2026.11.1b1", "Bis zu 15 statt 8 Geräte, mit Zähler beim Hinzufügen"], ["1.1", 1, "2026.1030.0b2", "Tag, Woche, Monat und Jahr mit Blättern, Gerätetypen mit Symbol, Farben wie Modul 3, Diagramm zum Antippen, Vergleich zur Vorperiode"], ["1.0", 1, "3.0.6.5", "Start der Zählung"]] },
+  lu: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Haus-Schnitt mit den Räumen in der Farbe ihrer Luftfeuchte, Lüfter und Luftströme, kritischster Raum als große Zahl"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  rb: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Fassade mit der Sonne auf ihrem Bogen (Richtung und Höhe aus sun.sun), nachts Mond und Licht in den Fenstern"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  wp: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  ev: { v: "1.0.2", b: 2, d: "2026-11-26", p: "2026.11.5b10", log: [["1.0.2", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Laden, Planung, Statistik)"], ["1.0.2", 1, "2026.11.5b5", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern (auch in 2026.11.4.6)"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  wx: { v: "1.0", b: 4, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 4, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, 48 Stunden, Karte), Wetter-Szene als Ruhebild bei einer Warnung"], ["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  ga: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  sf: { v: "1.0", b: 2, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 2, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Übersicht, Melder, Grundriss)"], ["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  pl: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  bt: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  dt: { v: "0.9", b: 2, d: "2026-11-26", p: "2026.11.5b10", log: [["0.9", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Preise, Geräte, Tarif-Check), Preisgrenze der Frost-Heizer"], ["0.9", 1, "2026.11.4b38", "Vorabversion: „Lohnt sich dein Tarif?“ (Monat und Jahr gegen Festpreis), Kachel „Gespart im Monat“, Wochenansicht, Daten prüfen, Hinweis auf der Startseite bei negativen Preisen, Sensor Ersparnis Monat, Diagnose"], ["0.8", 1, "2026.11.4b1", "Bestes Fenster je Gerät, Preisalarm, Sensoren und Ereignis"], ["0.7", 1, "2026.11.4b1", "Neue Optik: Preisband-Banner, Kacheln 2.0, Heute und morgen mit Sonne"], ["0.6", 1, "2026.11.4b1", "Tarif-Dienst: Tibber direkt, Preis-Sensoren, Viertelstunden, morgen, Endpreis, Push"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  wa: { v: "0.2", b: 4, d: "2026-11-27", p: "2026.11.5b14", log: [["0.2", 4, "2026.11.5b14", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Termine, Jahr, Erledigt)"], ["0.2", 3, "2026.11.4b46", "Neues Banner: Kalenderblatt mit dem nächsten Termin und Ampel-Ringen für die wichtigsten Termine"], ["0.2", 2, "2026.11.4b40", "Termine: eigener Speicher, anlegen, bearbeiten, löschen, Abstand in Tagen bis Jahren, Vorlagen, Erledigt mit Rückgängig, Ampel mit Vorwarnung, Kosten des Jahres, Diagnose"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  sp: { v: "1.0", b: 3, d: "2026-11-26", p: "2026.11.5b10", log: [["1.0", 3, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Prognose, Treffsicherheit, Anlagen)"], ["1.0", 2, "2026.11.3b12", "Anlagen wählen: mehrere Prognose-Dienste (Forecast.Solar, Solcast, Open-Meteo) für dasselbe Dach werden nicht mehr ungefragt addiert – Auswahl je Anlage, „Nur …“-Knöpfe, Vorgabe aus dem Energie-Dashboard, Warnung auf der Seite; Korrektur lernt nach einer Änderung neu"], ["1.0", 1, "2026.11.3b8", "Stabil: Anlagen einzeln, fünf Sensoren für Automationen (heute, morgen, Rest heute, korrigiert, beste Zeit), Kachel mit Sonnenbogen auf der Startseite, Tablet-Wand, Ertragssensor aus dem Energie-Dashboard vorschlagen, Einrichtungs-Check, Lab „Lernfaktor“ fest eingebaut"], ["0.9", 5, "2026.11.3b8", "Treffsicherheit & Tipps: korrigierte Prognose (lernt aus 14 Tagen), Tage im Vergleich 7/14/30 und Treffer-Kalender mit Tag als Kurve, Empfehlungen mit Startzeit, Hinweis bei Schnee oder Störung"], ["0.9", 4, "2026.11.3b7", "Technik: Prognose über die Energie-Schnittstelle (Forecast.Solar, Solcast, Open-Meteo), Solcast-Sensoren, Ertrag je Stunde aus der Langzeitstatistik, Kurve von heute früh als Messlatte, Speicher mit Schema-Version (400 Tage), Abruf nur alle 30 Min. im Hintergrund"], ["0.9", 3, "2026.11.3b7", "Neue Optik Stufe 1: Sonnenbogen-Banner (nachts Mond und morgen), Kacheln mit HD-Bildern und Ring, Prognose und Ertrag je Stunde in einer Kurve, beste Zeit mit Geräten und Knopf ins Modul, Preisband, Verlauf mit Abweichung je Tag, Handy und Hell, Schalter „Wie bisher“"], ["0.9", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.9", 1, "3.0.6.5", "Start der Zählung"]] },
+  ef: { v: "1.1", b: 3, d: "2026-11-25", p: "2026.11.5b8", log: [["1.1", 3, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Strom), Ruhebild Hausfluss"], ["1.1", 2, "2026.11.3", "Bis zu vier Kacheln links und rechts und zwei unten, bis zu fünf Quellen am Handy, hellere Kacheln, Verbraucher mit Solar-Anteil genauer"], ["1.1", 1, "2026.11.3b19", "Strom-Reiter: „Woher kam der Strom?“ mit Anteil von Solar, Akku und Netz, Akku- und Netz-Bilanz und wohin der Solarstrom ging"], ["1.0", 1, "2026.11.3b6", "Stabil: Schnellstart aus den Haus-Werten, Einrichtungs-Prüfung, Kosten im Strom-Reiter und Vorteil heute auf dem Tablet, Fluss-Bild als Bild teilen, Tablet-Modus zeichnet nur alle 5 s neu, Feinschliff der Optik (Haus als freier Ring, ruhigere Kacheln, klarere Schrift)"], ["0.9", 1, "2026.11.3b5", "Vorabversion: Strom-Reiter mit Lichtsäulen und Verbrauchern mit Solar-Anteil (Tag/Woche/Monat/Jahr), Animationen „Voll“, Kacheln ziehen, Vorlagen, Gruppen-Kachel, Tageswerte-Leiste, Sponsor-Abzeichen im Banner"], ["0.8", 1, "2026.11.3b5", "Banner & Themen (Konzept Neue Optik A, F, H): Lichtband-Banner mit Herkunfts-Balken, Themen Nachtglas, Blaupause, Sternenhimmel, Haus im Garten, Kachelform Rund, Hell-Variante, Handy als Fluss-Spalte oder Kachel-Raster, Wand-Ansicht im Tablet-Modus mit Ruhebild"], ["0.7", 1, "2026.11.3b5", "Linien & Haus (Konzept Neue Optik C/D): Leuchtlinien mit Stärke nach Leistung und Verlauf als Option, Haus mit Herkunfts-Ring und wählbarem Haus-Bild, Bilder mit Zustand (Läuft ab, Ladestand-Ring), Status-Punkt, Kachel „keine Daten“"], ["0.6", 3, "2026.11.2b10", "Eigenes mdi-Symbol: „Mdi:…“ (iPhone) und „_“ werden richtig übernommen, sonst ein Hinweis"], ["0.6", 2, "2026.11.2b3", "Aktive Kacheln heben sich deutlicher von ruhenden ab"], ["0.6", 1, "2026.11.2b2", "24 HD-Bilder im Bildkatalog, alte Symbole einmalig umgestellt (Schalter „Alte Symbole behalten“), ruhige Kacheln ohne farbigen Rahmen"], ["0.5", 6, "3.0.7.6", "Fluss in den Linien richtet sich nach der Leistung: wenig Watt wenige langsame Punkte, viel Watt viele schnelle"], ["0.5", 5, "3.0.7.5", "Handy: die beiden oberen Kacheln stehen nebeneinander mittig über dem Haus"], ["0.5", 4, "3.0.7.4", "Fluss in den Linien läuft durchgängig (drei Punkte, bleibt beim Neuzeichnen im Takt, kein Punkt mehr oben links), Handy-Ansicht wie Tablet: Haus mittig, Linien wie im Vorbild"], ["0.5", 3, "3.0.7.3", "Jetzt-Ansicht flackerte bei neuen Werten: Kachelgröße und Linien stehen jetzt schon beim Neuzeichnen"], ["0.5", 2, "3.0.7.2", "Fluss-Bild passt sich Tablet und Desktop an (Kachelgröße nach der Höhe, Einstellung „Größe“), Banner bleibt oben, Umschalter „Jetzt | Strom“, Linien wie im Vorbild, Haus mittig"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
 };
 /* Letzter Stand von Modul 8 (Wallbox, Statistik, Vorhersage) über die Lebensdauer einer Seite hinaus: Die Home-Assistant-App baut die
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.4.14","d":"2026-11-30","t":["Behoben: Modul 20 Abrechnungen"],"c":[]},{"v":"2026.11.4.13","d":"2026-11-27","t":["Neues Icon „Flammen-Blitz“","Neues Symbol in der Seitenleiste","README und Banner"],"c":[]},{"v":"2026.11.4.12","d":"2026-11-27","t":["Behoben: Fehlerprotokoll","Hinweis „Update installiert“","Seiten mit älterem Code (bis 2026.11.4.11) zeigen den Hinweis noch nicht"],"c":[]},{"v":"2026.11.4.11","d":"2026-11-26","t":["Behoben: Einstellungen / Messwerk"],"c":[]},{"v":"2026.11.4.10","d":"2026-11-26","t":["Behoben: Raum-Dialog","Behoben: Fehlerprotokoll"],"c":[]},{"v":"2026.11.4.9","d":"2026-11-26","t":["Behoben: Speicher werden nicht mehr als schwache Batterie gemeldet","Behoben: Auf „Später“ gestellte Akkus verdrängen keinen anderen mehr","„Nie melden“ am Akku-Hinweis"],"c":[]},{"v":"2026.11.4.8","d":"2026-11-25","t":["Behoben: Modul 1: Lehnt ein Thermostat einen Befehl ab","Behoben: „RangeError: Maximum call stack size exceeded“","Behoben: Fehlerprotokoll"],"c":[]},{"v":"2026.11.4.7","d":"2026-11-25","t":["Fenster: Breite und Höhe","Rollladen bei jedem Fenster","Behoben: „RangeError: Maximum call stack size exceeded“ nach längerer Laufzeit (vor allem in der App auf iPhone und iPad)"],"c":[]}];
+const REL = [{"v":"2026.11.5","d":"2026-11-30","t":["Tablet-Modus neu aufgebaut","Modul 0 · Haus & Grundriss (Beta)","Modul 0 · Sponsor Max"],"c":[]},{"v":"2026.11.4.14","d":"2026-11-30","t":["Behoben: Modul 20 Abrechnungen"],"c":[]},{"v":"2026.11.4.13","d":"2026-11-27","t":["Neues Icon „Flammen-Blitz“","Neues Symbol in der Seitenleiste","README und Banner"],"c":[]},{"v":"2026.11.4.12","d":"2026-11-27","t":["Behoben: Fehlerprotokoll","Hinweis „Update installiert“","Seiten mit älterem Code (bis 2026.11.4.11) zeigen den Hinweis noch nicht"],"c":[]},{"v":"2026.11.4.11","d":"2026-11-26","t":["Behoben: Einstellungen / Messwerk"],"c":[]},{"v":"2026.11.4.10","d":"2026-11-26","t":["Behoben: Raum-Dialog","Behoben: Fehlerprotokoll"],"c":[]},{"v":"2026.11.4.9","d":"2026-11-26","t":["Behoben: Speicher werden nicht mehr als schwache Batterie gemeldet","Behoben: Auf „Später“ gestellte Akkus verdrängen keinen anderen mehr","„Nie melden“ am Akku-Hinweis"],"c":[]},{"v":"2026.11.4.8","d":"2026-11-25","t":["Behoben: Modul 1: Lehnt ein Thermostat einen Befehl ab","Behoben: „RangeError: Maximum call stack size exceeded“","Behoben: Fehlerprotokoll"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.11.4.14";
+const FE_VER = "2026.11.5";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -1059,6 +1064,9 @@ button.rico::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18p
 .stp{display:flex;gap:6px;margin-top:9px}.stp span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:10px;border:1px solid var(--line);font-size:.72rem;color:var(--mut)}.stp span b{font-size:.68rem}.stp span small{font-size:.66rem;opacity:.75}
 .stp span.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--primary-text-color);font-weight:700}
 .htrn{display:flex;gap:6px;align-items:center;font-size:.74rem;margin-top:8px;color:var(--c)}.htrn.mut{color:var(--mut)}
+.ehfrs{display:flex;gap:6px;align-items:center;font-size:.86rem;min-width:0}.ehfrs b{overflow-wrap:anywhere}
+.ehchk{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px;color:inherit;font:inherit;font-size:.9rem;line-height:1.35;cursor:pointer}.ehchk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal}.ehchk.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}.ehchk.on i{background:var(--teal);border-color:var(--teal);color:#042f2e}
+.ehtf .mut b{color:var(--primary-text-color)}
 .stpv{display:flex;gap:6px;margin:2px 0 8px}.stpv span{display:flex;gap:6px;align-items:center;font-size:.78rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}.stpv b{color:var(--teal)}
 .stsc{margin-top:10px}.stbar{position:relative;height:10px;border-radius:6px;background:color-mix(in srgb,var(--mut) 22%,transparent);margin-bottom:22px}
 .stbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#fbbf24}
@@ -2232,6 +2240,7 @@ button.hzr{cursor:pointer}
 .tmclk{text-align:right;line-height:1}.tmclk span{display:block;font-size:2.6rem;font-weight:300;letter-spacing:-1px}.tmclk small{display:block;font-size:.85rem;color:var(--mut);margin-top:3px}
 .tmgear{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none}
 .tmbody{flex:1;min-height:0;overflow:auto;padding:10px 20px 16px;display:grid;gap:14px;align-content:start;-webkit-overflow-scrolling:touch}
+.tmbody .evtabs{overflow:visible;flex-wrap:wrap}
 .tmbody .hzbubs{flex-wrap:wrap;overflow:visible;padding:0}
 .tmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .tmgrid .hzt{align-items:flex-start;text-align:left;min-height:150px;padding:18px;border-radius:24px;gap:8px;background:var(--card)}
@@ -3525,7 +3534,7 @@ select.osel option{background:#1c1f24;color:#e5e7eb}
 .grtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--card,#111a2b);border:1px solid var(--line)}
 .grtop .sffl{display:inline-flex;gap:6px;flex-wrap:wrap}.grtop .grfill{flex:1}.grtop .grsp{width:4px}
 .grb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--primary-text-color);border-radius:999px;padding:7px 13px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}.grb:disabled{opacity:.4}.grb.on{border-color:var(--teal);color:var(--teal)}.grb.pri{background:var(--teal,#2dd4bf);border-color:var(--teal,#2dd4bf);color:#042f2e}
-.grb i{width:12px;height:12px;border-radius:4px;display:inline-block}.grb .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grb .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grb .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}
+.grb i{width:12px;height:12px;border-radius:4px;display:inline-block}.grb .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grb .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grb .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}.grb .sw-karte{background:linear-gradient(135deg,#f2efe9 50%,#8bc56a 50%)}
 .grbody{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(250px,300px);gap:10px;align-items:start}
 .grrail{position:sticky;top:64px;display:flex;flex-direction:column;gap:4px;padding:6px 4px;border-radius:14px;background:var(--card,#111a2b);border:1px solid var(--line)}.grrail i{height:1px;background:var(--line);margin:3px 6px}
 .grtl{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mut);border-radius:10px;padding:6px 2px;font:inherit;font-size:.62rem;cursor:pointer}.grtl.on{background:color-mix(in srgb,var(--teal,#2dd4bf) 18%,transparent);color:var(--teal,#2dd4bf);box-shadow:inset 0 0 0 1px var(--teal,#2dd4bf)}
@@ -3548,7 +3557,7 @@ select.osel option{background:#1c1f24;color:#e5e7eb}
 .grzb{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,#0b1220 82%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px)}.grzb button{border:0;background:none;color:#e2e8f0;font:inherit;font-weight:700;min-width:34px;height:32px;border-radius:9px;cursor:pointer;padding:0 8px}.grzb button:hover{background:#ffffff14}.grzb button.on{color:var(--teal,#2dd4bf)}.grzb i{width:1px;height:20px;background:var(--line);margin:0 3px}
 .card.grfull{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;overflow:auto;display:flex;flex-direction:column}.card.grfull .grv{flex:1;display:flex;align-items:center;justify-content:center}.card.grfull .grv svg{max-height:calc(100vh - 120px);width:100%}
 .grpre{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
-.grtkg{margin:6px 0}.grtkg small{display:block;font-weight:700;margin-bottom:4px}.grtkd{margin:4px 0 8px}.grtkd summary{cursor:pointer;font-weight:700;padding:4px 0}
+.grzrb{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent)}.grzrb button{border:0;border-radius:10px;min-width:36px;min-height:34px;background:color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:inherit;font:inherit;font-size:1.1rem;cursor:pointer}.grzrb button:disabled{opacity:.35}.grzrb .grzr{flex:1;min-width:0;accent-color:#a78bfa}.grzt{font-weight:800;min-width:64px;text-align:right}.grfind{margin:0 0 8px}.grfind .grkq{width:100%;box-sizing:border-box}.grfr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.grfr button{border:0;border-radius:12px;padding:7px 11px;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:inherit;font:inherit;font-size:.84rem;cursor:pointer;text-align:left}.grfr button small{display:block;color:var(--mut);font-size:.7rem}.grtkg{margin:6px 0}.grtkg small{display:block;font-weight:700;margin-bottom:4px}.grtkd{margin:4px 0 8px}.grtkd summary{cursor:pointer;font-weight:700;padding:4px 0}
 /* Modul 0 Build 10: Sonne */
 .grsun{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#fbbf24 10%,transparent);border:1px solid color-mix(in srgb,#fbbf24 35%,transparent);font-size:.82rem}.grsun .gsi{color:#fbbf24;font-size:1.1rem}.grsun>span:nth-child(2){flex:1;min-width:200px}.grsun input[type=range]{flex:1;min-width:140px;accent-color:#fbbf24}
 @media (max-width:600px){.grzb{position:static;margin:8px auto 0;width:max-content}.grzb button{min-width:30px;height:30px}}
@@ -3742,6 +3751,663 @@ const CSS_MQX = `
 .mqab2{background:none;color:#ffb3ad;border:1px solid #6a2a2e;border-radius:14px;padding:10px 20px;font:inherit;cursor:pointer}.mqan{font-size:.8rem;color:#c99;max-width:420px;margin-top:10px}
 @keyframes mqpulse{from{background:#3a1216}to{background:#521a1f}}
 `;
+/* Tablet-Modus · Neuer Aufbau (Stufe 1): Leiste links bzw. unten, Startseite auf einer Seite */
+const CSS_TM2 = `
+.tmw.tm2.land{flex-direction:row}
+.tm2main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.tm2rail{width:104px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));border-right:1px solid var(--line);background:var(--card)}
+.tm2rail .blogo{width:50px;height:50px;flex:none}
+.tm2rl{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.tm2rail .tmdk{flex:1 1 0;min-height:44px;max-height:86px;height:auto;width:100%;overflow:hidden}
+.tm2 .tm2h{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 2px;min-height:62px}
+.tm2 .tm2h .blogo{width:44px;height:44px}
+.tm2h .tmht span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm2 .tmclk span{font-size:2.2rem}.tm2 .tmclk small{margin-top:1px;font-size:.78rem}
+.tm2.port .tm2dock{gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}.tm2.port .tm2dock .tmdk{height:72px;border-radius:16px}
+.tm2 .tmbody{padding:8px 16px 14px}
+/* Startseite: füllt genau die Resthöhe */
+.tm2 .tmbody.tm2fit{display:flex;flex-direction:column;overflow:hidden}
+.tm2fit>.hzpg{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2fit .mqstrip,.tm2fit .hzqa{flex:none;margin:0}
+.tm2fit .mqqa{min-height:44px}
+.tm2sc{flex:1 1 0;min-height:0;position:relative;overflow:hidden;border-radius:20px;background:var(--card)}
+.tm2sc svg.hzsc{position:absolute;right:0;top:0;width:100%;height:100%;display:block}
+.tm2sc.plain{flex:0 0 auto;border:1px solid var(--line)}.tm2sc.plain .tm2amp{position:static;margin:8px;background:none;color:inherit}.tm2sc.plain small{color:var(--mut)}
+.tm2amp{position:absolute;left:14px;bottom:14px;max-width:min(54%,520px);display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-radius:16px;background:rgba(9,17,27,.74);color:#fff}
+.tm2amp i{width:14px;height:14px;border-radius:50%;background:var(--zc);box-shadow:0 0 12px var(--zc);flex:none;margin-top:8px}
+.tm2amp b{display:block;font-size:1.5rem;line-height:1.2}.tm2amp small{display:block;font-size:.95rem;color:#d5e0ea;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tm2amp small.d{color:#a9bccb;font-size:.85rem}
+.tm2bubs{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.tm2.port .tm2bubs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tm2b{min-width:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2b.z-warn,.tm2b.z-hint{border-color:color-mix(in srgb,var(--zc) 65%,transparent)}
+.tm2b svg{flex:none}.tm2b span{min-width:0}.tm2b b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2b small{display:block;font-size:.72rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2low{flex:2.1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
+.tm2grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2t{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding:10px 14px;border-radius:18px;border:1px solid var(--line);border-bottom:3px solid var(--zc);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2tp{display:block;flex:0 1 auto;min-height:0;color:var(--zc)}.tm2tp svg{display:block;max-height:100%}
+.tm2t b{font-size:1.05rem;line-height:1.2;max-width:100%;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm2t small{font-size:.85rem;line-height:1.25;color:var(--mut);flex:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tm2t:not(.z-off) small{color:var(--zc)}
+.tm2t em{position:absolute;top:8px;right:10px;font-style:normal;font-size:.66rem;font-weight:700;text-transform:uppercase;color:var(--mut)}
+.tm2t:active,.tm2b:active,.tm2hm:active,.tm2m:active{filter:brightness(1.15)}
+.tm2side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
+.tm2hl{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--h),minmax(0,1fr));gap:10px}
+.tm2h1{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.tm2h1.z-hint,.tm2h1.z-warn{border-color:color-mix(in srgb,var(--zc) 60%,transparent);background:color-mix(in srgb,var(--zc) 9%,var(--card))}
+.tm2hm{flex:1;min-height:0;display:flex;align-items:center;gap:12px;padding:6px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left}button.tm2hm{cursor:pointer}
+.tm2hp{flex:none;display:grid;place-items:center;width:42px;color:var(--zc)}
+.tm2hx{min-width:0}.tm2hx b{font-size:.98rem;line-height:1.25;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tm2hx small{font-size:.8rem;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.tm2hb{flex:none;min-height:44px;margin:0 10px 8px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--teal) 50%,transparent);background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal);font:inherit;font-weight:700;cursor:pointer}
+.tm2ok{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:18px;border:1px solid var(--line);background:var(--card);text-align:center;padding:12px}
+.tm2later{flex:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;color:var(--mut);font:inherit;font-size:.85rem;cursor:pointer}
+.tm2pg{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px}
+.tm2pg button{width:56px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;display:grid;place-items:center;cursor:pointer}.tm2pg button:disabled{opacity:.3}
+.tm2pg button:first-child svg{transform:none}.tm2pg button:last-of-type svg{transform:rotate(-90deg)}
+.tm2dots{display:flex;gap:7px}.tm2dots i{width:8px;height:8px;border-radius:999px;background:var(--line)}.tm2dots i.on{width:24px;background:var(--teal)}
+.tm2pg small{font-size:.78rem;color:var(--mut)}
+/* Hochkant: Hinweise unter den Kacheln */
+.tm2.port .tm2sc{flex:1.1 1 0}
+.tm2.port .tm2low{flex:3 1 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,2.2fr) minmax(154px,1fr)}
+.tm2.port .tm2amp{max-width:54%;top:12px;bottom:auto}
+.tm2.port .tm2t,.tm2.short .tm2t{justify-content:flex-start;align-items:center;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:12px}
+.tm2.port .tm2tp,.tm2.short .tm2tp{grid-row:1/span 2}
+.tm2.port .tm2h1{flex-direction:row;align-items:center}.tm2.port .tm2hm{align-self:stretch}.tm2.port .tm2hb{margin:0 10px 0 0;padding:0 14px}
+.tm2.port .tm2low.nohint{grid-template-rows:minmax(0,3fr) minmax(0,.7fr)}
+@media(max-width:1100px) and (orientation:landscape){.tm2b{padding:0 6px;gap:5px}.tm2b svg{width:22px;height:22px}.tm2b b{font-size:.84rem}.tm2b small{font-size:.66rem}}
+/* Größe */
+.tm2.sz-large .tm2t b{font-size:1.25rem}.tm2.sz-large .tm2t small{font-size:1rem}.tm2.sz-large .tm2hx b{font-size:1.12rem}.tm2.sz-large .tm2b b{font-size:1.1rem}
+.tm2.sz-xl .tm2t b{font-size:1.45rem}.tm2.sz-xl .tm2t small{font-size:1.15rem}.tm2.sz-xl .tm2hx b{font-size:1.25rem}.tm2.sz-xl .tm2hx small{font-size:.95rem}.tm2.sz-xl .tm2b b{font-size:1.15rem}.tm2.sz-xl .tmdk{font-size:.92rem}
+/* „Mehr“ */
+@media(min-width:720px){.sheet.wide.tm2all{width:min(1060px,94vw);max-height:94vh}}
+.tm2all .sh>div{flex:1}.tm2ed{flex:none;margin-right:10px}
+.tm2mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 10px;touch-action:pan-y}
+@media(max-width:900px){.tm2mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tm2m{min-width:0;min-height:84px;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;border:1px solid var(--line);background:rgba(127,127,127,.07);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2m.inr{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}.tm2m.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 13%,transparent)}
+.tm2m svg{flex:none}.tm2m span{min-width:0}.tm2m b{display:block;font-size:.98rem;line-height:1.2}.tm2m small{display:block;font-size:.76rem;color:var(--mut)}
+/* Ruhebild */
+.tmrest.hzst.tm2r{padding-top:5vh}.tmrest.hzst.tm2r>.tmsc{height:43%}.tmrest.hzst.tm2r .tmrw{color:#fff;opacity:.85;text-shadow:0 1px 4px #000}
+.tmrest .tm2rh{order:3}.tm2rh{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px;padding:0 20px;max-width:1100px}
+.tm2rh>div{display:flex;align-items:center;gap:10px;max-width:340px;padding:10px 16px;border-radius:14px;background:rgba(13,19,27,.88);border:1px solid rgba(255,255,255,.1);text-align:left;color:#d7dde4}
+.tm2rh i{width:10px;height:10px;border-radius:50%;background:var(--zc);flex:none}.tm2rh b{display:block;font-size:.98rem;font-weight:600}.tm2rh small{display:block;font-size:.8rem;color:#98a4af}
+`;
+/* Tablet-Modus · Modulseiten ohne Scrollen (Stufe 2: Modul 1 und 2, Stufe 3: Modul 3, 4 und 19) */
+const CSS_TM2M = `
+.tm2tabs{flex:none;display:flex;gap:4px;padding:4px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.tm2tabs button{min-width:96px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.tm2tabs button.sel{background:var(--teal);color:var(--on-acc,#04201d)}
+.tm2h .tm2tabs{margin-right:14px}
+.tm2tr{flex:none;display:flex;padding:6px 16px 0}.tm2tr .tm2tabs{flex:1}.tm2tr .tm2tabs button{flex:1}
+.tm2 .tmbody.tm2mod{display:flex;flex-direction:column;gap:10px}
+.tm2mod>.card,.tm2mod .tm2four>.card,.tm2mod .tm2stat>.card,.tm2mod .tm2wwh>.card,.tm2mod .tm2wwr>.card{margin:0;min-width:0;min-height:0}
+.tm2none{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 48px}
+.tm2none .btn2{display:inline-flex;align-items:center;gap:8px}
+.tm2mini{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.08);color:inherit;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.tm2sh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.tm2sh>span:first-child{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+.tm2sh em{font-style:normal;font-size:.76rem;font-weight:600;color:var(--mut)}.tm2sh em.on{color:var(--teal)}
+.tm2swr{display:inline-flex;align-items:center;gap:8px}.tm2shr{display:flex;align-items:center;gap:14px}
+/* ---------- Modul 1: Räume ---------- */
+.tm2top{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tm2pres{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.tm2pres button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:0;background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.tm2pres button+button{border-left:1px solid var(--line)}
+.tm2pres button.sel{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--primary-text-color)}
+.tm2pres button[disabled]{cursor:default;opacity:.65}
+.tm2chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.tm2chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:.85rem;white-space:nowrap}
+button.tm2chip{min-height:44px;cursor:pointer}.tm2chip.wa{border-color:color-mix(in srgb,var(--amber) 65%,transparent);color:var(--amber)}
+.tm2swb{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
+.tm2rooms{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2rooms.r1{grid-template-rows:minmax(0,380px);align-content:start}
+.tm2room{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:10px;gap:6px}
+.tm2room.k-offen,.tm2room.k-gekippt,.tm2room.k-pause,.tm2room.k-heizt{border-color:color-mix(in srgb,var(--c) 65%,transparent)}
+.tm2room.k-offen,.tm2room.k-gekippt,.tm2room.k-pause{background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.tm2ri{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}div.tm2ri{cursor:default}
+.tm2rn{flex:none;display:flex;align-items:center;gap:10px;width:100%}
+.tm2rn .hti{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(127,127,127,.12);color:var(--c,var(--teal))}
+.tm2rn>span:nth-child(2){flex:1;min-width:0}
+.tm2rn b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2rn small{display:block;font-size:.8rem;color:var(--c,var(--mut));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2rn i.b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(127,127,127,.18);color:var(--teal)}
+.tm2rv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;font-size:3rem;font-weight:700;line-height:1}
+.tm2rv small{font-size:1rem;font-weight:500;color:var(--mut);align-self:center}
+.tm2rf{flex:none;display:block;width:100%;text-align:center;font-size:.82rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2pm{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm2pm button{display:grid;place-items:center;height:56px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.12);color:inherit;cursor:pointer}
+.tm2pm button:disabled{opacity:.3;cursor:default}.tm2pm button:active:not(:disabled){filter:brightness(1.3)}
+/* Zwei oder mehr Zeilen auf niedrigen Bildschirmen: enger */
+.tm2.short .tm2room{padding:7px;gap:4px}.tm2.short .tm2rn .hti{width:32px;height:32px}.tm2.short .tm2rv{font-size:2.1rem}.tm2.short .tm2pm button{height:44px}
+@media(max-height:560px){.tm2.short .tm2rooms.r2 .tm2rf{display:none}}
+.tm2.sz-large .tm2rn b{font-size:1.2rem}.tm2.sz-large .tm2rn small,.tm2.sz-large .tm2rf{font-size:.95rem}.tm2.sz-large .tm2rv{font-size:3.4rem}.tm2.sz-large .tm2pm button{height:64px}
+.tm2.sz-xl .tm2rn b{font-size:1.35rem}.tm2.sz-xl .tm2rn small,.tm2.sz-xl .tm2rf{font-size:1.05rem}.tm2.sz-xl .tm2rv{font-size:3.6rem}.tm2.sz-xl .tm2pm button{height:64px}.tm2.sz-xl .tm2chip,.tm2.sz-xl .tm2pres button{font-size:1rem}
+.tm2.short.sz-large .tm2rv,.tm2.short.sz-xl .tm2rv{font-size:2.2rem}.tm2.short.sz-large .tm2pm button,.tm2.short.sz-xl .tm2pm button{height:48px}
+.tm2.port .tm2pres{flex:1 1 100%}.tm2.port .tm2pres button{flex:1}.tm2.port .tm2chips{flex:1 1 100%;justify-content:flex-start;flex-wrap:nowrap;overflow:hidden}
+/* ---------- Modul 1: Statistik ---------- */
+.tm2sums{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tm2sum{min-width:0;padding:10px 14px;border-radius:16px;border:1px solid var(--line);border-left:4px solid var(--a);background:var(--card)}
+.tm2sum span{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut)}.tm2sum b{display:block;font-size:1.7rem;line-height:1.25}.tm2sum b small{font-size:.85rem;font-weight:500;color:var(--mut)}.tm2sum em{display:block;font-style:normal;font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2.port .tm2mod .tm2sums,.tm2.port.tm2 .tm2sums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2stat{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2.port .tm2stat{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.tm2cc{display:flex;flex-direction:column;overflow:hidden}.tm2cc h2{flex:none}
+.tm2ch{flex:1;min-height:0;overflow:hidden}.tm2ch>svg{display:block}
+.tm2sl{display:flex;flex-direction:column;gap:6px;overflow:hidden;touch-action:pan-y}.tm2sl h2{flex:none;margin-bottom:0}
+.tm2srs{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(44px,1fr));gap:6px}
+.tm2.port .tm2srs{flex:none;grid-template-rows:none;grid-auto-rows:54px}
+.tm2sr{min-height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2sr i{flex:none;width:10px;height:28px;border-radius:5px}.tm2sr span{flex:1;min-width:0}.tm2sr b{display:block;font-size:.95rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2sr small{display:block;font-size:.75rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2sr>svg{flex:none;transform:rotate(-90deg);color:var(--mut)}
+.tm2htr{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent)}.tm2htr b{display:block;font-size:.9rem}.tm2htr small{display:block;font-size:.75rem;color:var(--mut)}
+@media(max-height:1100px){.tm2.port .tm2sum{padding:3px 12px}.tm2.port .tm2sum b{font-size:1.25rem}.tm2.port .tm2sum span,.tm2.port .tm2sum em{font-size:.72rem}.tm2.port .tm2srs{grid-auto-rows:46px;gap:4px}}
+/* ---------- Raumfenster ---------- */
+@media(min-width:720px){.sheet.wide.tm2rm{width:min(1040px,94vw);max-height:94vh}}
+.tm2rm .sh{align-items:center;gap:12px}.tm2rm .sh>div:not(.tm2tabs){flex:1;min-width:0}.tm2rm .sh>.hti{flex:none}
+.tm2ctl{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+@media(max-width:899px){.tm2ctl{grid-template-columns:minmax(0,1fr)}.tm2rm .sh{flex-wrap:wrap}.tm2rm .sh .tm2tabs{order:5;flex:1 1 100%}.tm2rm .sh .tm2tabs button{flex:1}}
+.tm2cl{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px}
+.tm2dial{position:relative;width:230px;max-width:100%;align-self:center}.tm2dial svg{display:block;width:100%}.tm2dial>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.tm2dial b{font-size:3.1rem;line-height:1}.tm2dial span{color:var(--mut)}
+.tm2pm.big button{height:64px}.tm2cl .tm2swr{justify-content:space-between;min-height:44px}
+.tm2cr{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tm2kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tm2kpi{min-width:0;padding:8px 12px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--a)}.tm2kpi span,.tm2kpi small{display:block;font-size:.76rem;color:var(--mut)}.tm2kpi b{display:block;font-size:1.4rem;white-space:nowrap}
+.tm2sec .pnow{margin-top:4px}
+.tm2ev{display:flex;gap:12px;align-items:center;padding:7px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);font-size:.9rem}.tm2ev time{flex:none;color:var(--teal);font-weight:700}
+.tm2dev{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.tm2rch{flex:none;height:min(300px,38vh);margin:12px 0}.tm2rm .tm2sums{margin-top:4px}.tm2wide{width:100%;min-height:48px}
+@media(max-width:899px){.tm2rm .tm2sums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:700px){.tm2dial{width:150px}.tm2dial b{font-size:2.2rem}.tm2pm.big button{height:48px}.tm2cr{gap:6px}.tm2kpi{padding:5px 10px}.tm2kpi b{font-size:1.15rem}.tm2ctl{gap:12px}.tm2cl{gap:6px}}
+.tm2rm .ibtn,.tm2cc .ibtn{width:44px;height:44px}
+.tm2dev .why,.tm2dev button:not(.sw):not(.ibtn){min-height:44px}
+@media(max-height:1000px) and (max-width:899px){.tm2dial{width:180px}.tm2dial b{font-size:2.5rem}}
+/* ---------- Modul 2: Jetzt ---------- */
+.tm2wwn{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2tank{min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:20px;background:linear-gradient(165deg,#0d6e8c,#0a4a6b 70%,#093a58);color:#fff;overflow:hidden}
+.tm2tank .chip{flex:none;display:inline-flex;align-items:center;gap:6px}
+.tm2tk{flex:1;min-height:0;width:100%;position:relative}.tm2tk svg.wwtank{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;transform:none}
+.tm2tf{flex:none;text-align:center}.tm2tf b{display:block;font-size:1.25rem}.tm2tf small{display:block;font-size:.85rem;opacity:.8}
+.tm2wwr{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2acts{flex:1 1 0;min-height:72px;max-height:140px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tm2act{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:center;cursor:pointer}
+.tm2act b{display:block;font-size:.95rem;line-height:1.2}.tm2act small{display:block;font-size:.72rem;color:var(--mut)}
+.tm2act.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 18%,var(--card))}.tm2act:disabled{opacity:.45;cursor:default}
+.tm2warn{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:14px;border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--card));color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2warn.bad{border-color:#ef4444;background:color-mix(in srgb,#ef4444 16%,var(--card))}.tm2warn>span{flex:1;min-width:0}.tm2warn b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2warn em{font-style:normal;font-size:.8rem;color:var(--mut)}
+.tm2vals{flex:1.4 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tm2val{min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:16px;border:1px solid var(--line);border-left:4px solid var(--a);background:var(--card)}
+.tm2val .ti{flex:none;color:var(--a)}.tm2val>span:nth-child(2){min-width:0}.tm2val small,.tm2val em{display:block;font-style:normal;font-size:.76rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2val b{display:block;font-size:1.5rem;line-height:1.2;white-space:nowrap}.tm2val b i{font-style:normal;font-size:.85rem;font-weight:500;color:var(--mut)}
+.tm2sched{flex:none;padding:10px 14px}.tm2sched>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;gap:8px}.tm2sched>div>b{font-size:.85rem;line-height:30px}.tm2sched .wwax{margin-bottom:4px}
+.tm2.port .tm2wwn{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1fr)}
+.tm2.short .tm2act{flex-direction:row;gap:8px}.tm2.short .tm2acts{min-height:56px;max-height:76px}.tm2.short .tm2wwr{gap:6px}.tm2.short .tm2val b{font-size:1.15rem}.tm2.short .tm2sched{padding:6px 10px}.tm2.short .tm2sched .wwbar{height:20px}.tm2.short .tm2sched>div>b{line-height:20px}.tm2.short .tm2sched .wwax{margin:1px 1px 2px}
+/* ---------- Modul 2: Zeiten ---------- */
+.tm2four{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tm2f{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;overflow:hidden;padding:10px 14px}
+.tm2f .wwax{margin-bottom:0}.tm2f .wwbar{height:34px}
+.tm2seg{flex:none;display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tm2seg button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mut);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.tm2seg button+button{border-left:1px solid var(--line)}.tm2seg button.sel{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--primary-text-color)}
+.tm2note{font-size:.82rem;color:var(--mut);line-height:1.3}
+.tm2days{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.tm2days button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer;padding:0}.tm2days button.sel{background:var(--teal);border-color:var(--teal);color:var(--on-acc,#04201d)}
+.tm2last{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid var(--line)}.tm2last.ok{border-color:color-mix(in srgb,var(--teal) 55%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent)}.tm2last.warn{border-color:var(--amber)}.tm2last>span{min-width:0}.tm2last b{display:block;font-size:.9rem}.tm2last small{display:block;font-size:.76rem;color:var(--mut)}
+.tm2tri{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tm2tri>div{min-width:0;padding:6px 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--a)}.tm2tri small{display:block;font-size:.72rem;color:var(--mut)}.tm2tri b{display:block;font-size:1.15rem;white-space:nowrap}
+.tm2miss{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--mut);font-size:.9rem}.tm2miss .btn2{flex:none;min-height:44px;padding:0 18px}
+.tm2.port .tm2four{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
+.tm2.short .tm2f{gap:4px;padding:6px 12px}.tm2.short .tm2f .wwbar{height:22px}.tm2.short .tm2note{font-size:.74rem}.tm2.short .tm2last{padding:4px 10px}
+@media(max-height:1100px){.tm2.port .tm2f{gap:3px;padding:3px 12px}.tm2.port .tm2f .wwbar{height:20px}.tm2.port .tm2note{font-size:.72rem;line-height:1.2}.tm2.port .tm2last{padding:2px 10px}.tm2.port .tm2last svg{width:18px;height:18px}.tm2.port .tm2last b{font-size:.8rem;line-height:1.2}.tm2.port .tm2last small{font-size:.68rem;line-height:1.2}.tm2.port .tm2tri>div{padding:2px 8px}.tm2.port .tm2tri b{font-size:1rem}}
+/* ---------- Modul 2: Verlauf ---------- */
+.tm2wwh{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2wws{min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2big{flex:none;display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(165deg,#0d6e8c,#0a4a6b);color:#fff}.tm2big small{opacity:.8}.tm2big b{font-size:2.8rem;line-height:1.15}.tm2big span{font-size:.85rem;opacity:.85}
+.tm2wws .tm2acts{flex:1 1 0;min-height:0;max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}.tm2wws .tm2act{flex-direction:row;justify-content:flex-start;gap:12px;padding:4px 14px;text-align:left}
+.tm2two{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}.tm2two>div{padding:8px 12px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--a);background:var(--card)}.tm2two small{display:block;color:var(--mut);font-size:.76rem}.tm2two b{font-size:1.35rem}
+.tm2.port .tm2wwh{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.tm2.port .tm2wws{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tm2.port .tm2wws .tm2acts{grid-row:span 2;grid-column:2;grid-template-rows:repeat(3,minmax(52px,1fr))}.tm2.port .tm2big{grid-column:1;grid-row:1}.tm2.port .tm2two{grid-column:1;grid-row:2;margin:0}
+.tm2.short .tm2wws .tm2acts{min-height:0;max-height:none;gap:6px}.tm2.short .tm2big{padding:4px}.tm2.short .tm2big span,.tm2.short .tm2big small{font-size:.72rem}.tm2.short .tm2big b{font-size:1.9rem}.tm2.short .tm2wws{gap:6px}.tm2.short .tm2two>div{padding:4px 10px}.tm2.short .tm2two b{font-size:1.1rem}
+.tm2.sz-large .tm2act b,.tm2.sz-large .tm2tabs button{font-size:1.08rem}.tm2.sz-large .tm2val small,.tm2.sz-large .tm2val em{font-size:.88rem}
+.tm2.sz-xl .tm2act b,.tm2.sz-xl .tm2tabs button{font-size:1.18rem}.tm2.sz-xl .tm2val small,.tm2.sz-xl .tm2val em{font-size:.95rem}.tm2.sz-xl .tm2note{font-size:.95rem}
+/* ---------- Stufe 3: gemeinsam ---------- */
+.tm2bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tm2bar .tm2seg{width:380px;max-width:100%}
+.tm2per{display:flex;align-items:center;gap:6px;margin-left:auto}.tm2per b{min-width:180px;text-align:center}
+.tm2per button{display:grid;place-items:center;width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.tm2per button:disabled{opacity:.35;cursor:default}.tm2per .nx svg{transform:rotate(180deg)}
+.tm2legend{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mut);white-space:nowrap}.tm2legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.tm2ring{flex:none;width:104px;height:104px}
+.tm2chip.go{border-color:color-mix(in srgb,var(--teal) 65%,transparent);color:var(--teal);font-weight:700}
+.tm2use{flex:none;width:100%;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--a,var(--teal));background:none;color:inherit;font:inherit;text-align:left}button.tm2use{cursor:pointer}
+.tm2use>span{flex:1;min-width:0}.tm2use b,.tm2use small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2use small{font-size:.76rem;color:var(--mut)}.tm2use strong{flex:none;font-size:1.15rem;white-space:nowrap}
+/* ---------- Modul 3: Jetzt ---------- */
+.tm2enn{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2enn>.card,.tm2cost>.card,.tm2efs>.card{margin:0;min-width:0;min-height:0}
+.tm2flow{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tm2flow>svg{flex:1 1 0;min-height:0;width:100%!important;height:auto!important;max-width:none!important;margin:0!important}
+.tm2flow>*:not(svg):not(.m3flw){flex:none;max-width:100%;margin:0}
+.tm2flow>.m3flw{flex:1 1 0;min-height:0;width:100%;position:relative}.tm2flow>.m3flw>svg{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
+.tm2.land:not(.short) .tm2ens .tm2sum b,.tm2.land:not(.short) .tm2side4 .tm2sum b{font-size:2.3rem}.tm2.land:not(.short) .tm2ens .tm2sum span,.tm2.land:not(.short) .tm2side4 .tm2sum span{font-size:.95rem}
+.tm2ens{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2.tm2 .tm2sums.two{grid-template-columns:repeat(2,minmax(0,1fr))}.tm2ens .tm2sums{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tm2ens .tm2sum,.tm2side4 .tm2sum{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.tm2.tm2 .tm2aut{flex:none;margin:0;display:flex;align-items:center;gap:16px;padding:12px 16px}.tm2aut>div{min-width:0}.tm2aut b,.tm2aut small,.tm2aut em{display:block}.tm2aut b{font-size:1.1rem}.tm2aut small{color:var(--mut);font-size:.85rem}.tm2aut em{font-style:normal;font-weight:700;color:var(--teal)}
+.tm2.port .tm2enn{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.tm2.port .tm2ens .tm2sums{flex:none;grid-auto-rows:auto}
+.tm2.short .tm2sum{padding:3px 10px}.tm2.short .tm2sum b{font-size:1.2rem}.tm2.short .tm2sum span,.tm2.short .tm2sum em{font-size:.72rem;line-height:1.2}.tm2.short .tm2ring{width:66px;height:66px}.tm2.tm2.short .tm2aut{padding:4px 12px;gap:10px}.tm2.short .tm2aut b{font-size:.95rem}.tm2.short .tm2aut small,.tm2.short .tm2aut em{font-size:.76rem}.tm2.short .tm2ens,.tm2.short .tm2ens .tm2sums{gap:6px}
+/* ---------- Modul 3: Verlauf und Kosten ---------- */
+.tm2side4{min-width:0;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:10px}
+.tm2.port .tm2side4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}
+.tm2ch .legend{margin:6px 0 0;justify-content:center}.tm2 .tm2ch button{min-height:44px}.tm2ch .m3cal{margin-top:8px}.tm2ch .enchw svg{display:block;width:100%;height:auto}
+.tm2cost{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2.port .tm2cost{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tm2water{flex:1;min-height:0;position:relative}.tm2water>svg{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
+.tm2dist{flex:none;display:flex;height:22px;margin:2px 0 8px;border-radius:11px;overflow:hidden;background:var(--line)}.tm2dist i{display:block;height:100%}
+.tm2uses{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;overflow:hidden}
+.tm2cost .tm2note{flex:none;margin-top:6px}
+.tm2.short .tm2use{min-height:44px;padding:2px 10px}.tm2.short .tm2use svg{width:26px;height:26px}.tm2.short .tm2uses{gap:3px}.tm2.short .tm2dist{height:12px;margin:0 0 4px}
+/* ---------- Modul 4: Geräte ---------- */
+.tm2gsh{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:40px}.tm2gsh>span b{font-size:1.25rem}.tm2gsh>small{font-size:.85rem;color:var(--mut)}.tm2gsh .tm2chip{margin-left:auto}
+.tm2.port .tm2gsh .tm2legend{display:none}.tm2.port .tm2gsh .tm2chip{flex:1 1 100%;margin:0}
+.tm2dvs-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}.tm2dvs-grid.r1{grid-template-rows:minmax(0,360px);align-content:start}
+.tm2dv{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.tm2dv.k-run{border-color:color-mix(in srgb,var(--amber) 70%,transparent)}.tm2dv.k-done{border-color:color-mix(in srgb,var(--teal) 70%,transparent)}
+.tm2dvm{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2dvh{flex:none;display:flex;align-items:center;gap:10px;width:100%}.tm2dvh>span:last-child{flex:1;min-width:0}.tm2dvh b,.tm2dvh small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2dvh b{font-size:1.05rem}.tm2dvh small{font-size:.8rem;color:var(--mut)}.tm2dv.k-run .tm2dvh small{color:var(--amber)}.tm2dv.k-done .tm2dvh small{color:var(--teal)}
+.tm2dvv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;font-size:2.4rem;font-weight:800;line-height:1;white-space:nowrap}.tm2dvv small{font-size:.85rem;font-weight:500;color:var(--mut)}
+.tm2dvs{flex:none;display:flex;width:100%;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}.tm2dvs i{display:block;height:100%}
+.tm2dvf,.tm2dvb,.tm2wb{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:12px;font-size:.84rem;color:var(--mut);white-space:nowrap;overflow:hidden}
+.tm2dvf.done{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal);font-weight:700}.tm2dvf.go{color:var(--teal);font-weight:700}
+.tm2dvf .g2prog{display:block;width:100%;height:10px;margin:0;border-radius:5px;overflow:hidden;background:var(--line)}.tm2dvf .g2prog i{display:block;height:100%;background:var(--amber)}
+.tm2dvb,button.tm2wb{border:1px solid var(--line);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}.tm2dvb span,.tm2wb span{overflow:hidden;text-overflow:ellipsis}
+.tm2dvb.on,button.tm2wb.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 18%,transparent)}
+.tm2.short .tm2dv{padding:7px;gap:3px}.tm2.short .tm2dvh>:first-child{zoom:.72}.tm2.short .tm2dvv{font-size:1.5rem}.tm2.short .tm2dvs{height:5px}
+.tm2.sz-large .tm2dvh b{font-size:1.2rem}.tm2.sz-large .tm2dvh small,.tm2.sz-large .tm2dvf{font-size:.95rem}
+.tm2.sz-xl .tm2dvh b{font-size:1.3rem}.tm2.sz-xl .tm2dvh small,.tm2.sz-xl .tm2dvf,.tm2.sz-xl .tm2dvb{font-size:1rem}.tm2.sz-xl .tm2dvv{font-size:2.8rem}
+/* ---------- Modul 4: Startfenster ---------- */
+.tm2gsf{flex:1 1 0;min-height:110px}.tm2.tm2 .tm2gsf .tm2sh .tm2chip{margin-left:auto}
+.tm2gsw{flex:none;gap:6px;touch-action:pan-y}.tm2rows{display:flex;flex-direction:column;gap:6px}
+.tm2wr{display:grid;grid-template-columns:minmax(150px,230px) minmax(40px,1fr) 150px 52px 220px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);padding-top:4px}.tm2wr:first-child{border-top:0;padding-top:0}
+.tm2wn{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.tm2wn b,.tm2wr.plain b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2wt{position:relative;height:14px;border-radius:7px;background:var(--line)}.tm2wt i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--teal)}
+.tm2wz{font-size:.85rem;color:var(--mut);white-space:nowrap}.tm2wr strong{color:var(--amber);text-align:right}
+.tm2wb.off{color:var(--teal);font-weight:700}
+.tm2wr.plain{grid-template-columns:auto minmax(0,1fr) auto 60px}.tm2wr.plain span{font-size:.85rem;color:var(--mut);white-space:nowrap}
+.tm2.port .tm2wr:not(.plain){grid-template-columns:minmax(0,1fr) auto 44px minmax(0,190px);gap:8px}.tm2.port .tm2wt{display:none}.tm2.port .tm2gsf{min-height:150px}
+@media(max-width:1100px){.tm2.land .tm2wr:not(.plain){grid-template-columns:minmax(110px,170px) minmax(30px,1fr) auto 48px 180px;gap:8px}}
+@media(max-width:700px){.tm2.port .tm2wr:not(.plain){grid-template-columns:minmax(0,1fr) 44px minmax(0,170px)}.tm2.port .tm2wz{display:none}}
+/* ---------- Modul 4: Statistik und Gerätefenster ---------- */
+.tm2gsx{gap:6px}.tm2goal{flex:none;display:flex;align-items:center;gap:12px}.tm2goal small{color:var(--mut)}.tm2gsx .tm2ring{width:88px;height:88px}
+.tm2.port .tm2gsx{max-height:300px}.tm2.short .tm2gsx{gap:3px}.tm2.short .tm2gsx .tm2ring{width:56px;height:56px}
+.tm2dayr{height:100%;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+.tm2dayr button{display:grid;grid-template-columns:34px minmax(70px,180px) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2dayr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}.tm2dayr button>span{display:block;min-width:0}.tm2dayr button>span>span{display:flex;height:16px;border-radius:8px;overflow:hidden}.tm2dayr em{font-style:normal;font-size:.82rem;color:var(--mut);white-space:nowrap}
+.tm2gsi{flex:none;display:flex}.tm2kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tm2cv{margin:6px 0}.tm2cv svg.s3svg,.tm2cv>svg{max-height:34vh}.tm2rm .tm2cv svg{max-width:100%}
+.tm2runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.tm2runs button{min-width:0;min-height:48px;padding:4px 10px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.tm2runs button.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}.tm2runs b,.tm2runs small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem}.tm2runs small{color:var(--mut);font-size:.76rem}
+.tm2adv{display:flex;align-items:center;gap:12px;margin-top:6px;padding:6px 12px;border-radius:14px;border:1px solid var(--line)}.tm2adv>span{flex:1;min-width:0}.tm2adv small{display:block;color:var(--mut);font-size:.78rem}
+@media(max-width:899px){.tm2kpis.four,.tm2runs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Modul 19 ---------- */
+.tm2efb{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.tm2.port .tm2efb .efgrid{row-gap:clamp(8px,3.2vh,44px)}
+.tm2efb .efx{width:100%;max-width:none;margin:0;padding:0}.tm2efb .efboard{display:flex;flex-direction:column;justify-content:center;margin:0;box-sizing:border-box}.tm2efb .efgrid{width:100%}
+.tm2efs{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.tm2.port .tm2efs{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.tm2.port .tm2efl{flex:none;grid-auto-rows:62px;grid-template-rows:none}
+.tm2efcols{flex:1;min-height:0;display:flex;justify-content:center;gap:18px;padding:4px 0}
+.tm2efc{flex:1;max-width:130px;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px}.tm2efc>b{font-size:1.6rem;color:var(--c)}.tm2efc>em{font-style:normal;font-weight:700}.tm2efc>small{color:var(--mut)}
+.tm2efc>span{flex:1;min-height:20px;width:100%;display:flex;align-items:flex-end;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent)}.tm2efc>span>i{display:block;width:100%;border-radius:14px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 45%,transparent));box-shadow:0 0 24px -6px var(--c)}
+.tm2efl{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:4px}
+.tm2efr{min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}.tm2efr:first-child{border-top:0}
+.tm2efn{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.tm2efn>b{color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2efn>b small{margin-left:8px;font-weight:500;font-size:.72rem;color:var(--mut)}.tm2efn>span{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.tm2efn>span>i{display:block;height:100%}
+.tm2efr>strong{min-width:58px;text-align:right;font-size:1.15rem;color:#fbbf24}.tm2efr>strong small{display:block;font-size:.68rem;font-weight:500;color:var(--mut)}.tm2efr>em{min-width:86px;text-align:right;font-style:normal;font-size:.85rem;color:var(--mut);white-space:nowrap}
+.tm2.short .tm2efc>b{font-size:1.15rem}.tm2.short .tm2efr .efq{zoom:.75}.tm2.short .tm2efl{gap:0}
+/* ---------- Ruhebilder: Energie und Hausfluss ---------- */
+.tmrest.tm2rw{justify-content:flex-start;align-items:stretch;gap:14px;padding:16px 22px 10px;overflow:hidden;text-align:left}
+.tm2rwh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px}.tm2rwt b{display:block;font-size:2.6rem;line-height:1.1}.tm2rwt small{opacity:.7;font-size:1rem}.tm2rw .tm2rh{max-width:62%;margin:0}
+.tm2rw.port .tm2rwh{flex-direction:column;align-items:flex-start;gap:8px}.tm2rw.port .tm2rh{max-width:100%}
+.tmrest.tm2rw .tmrw{position:static;flex:none;margin:0;text-align:center;line-height:1.2}
+.tm2rwen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px}
+.tm2rw.port .tm2rwen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) auto}
+.tm2rwbig{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:28px;background:linear-gradient(165deg,#0f766e,#115e59 55%,#0f3f3b);color:#fff;text-align:center}.tm2rwbig small{font-size:1.4rem;opacity:.85}.tm2rwbig b{font-size:min(11vw,18vh);line-height:1.1;white-space:nowrap}.tm2rwbig em{font-style:normal;font-size:1.7rem;font-weight:700}
+.tm2rwl{min-height:0;display:flex;flex-direction:column;gap:14px}.tm2rwv{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;gap:20px;padding:6px 22px;border-radius:22px;border:1px solid rgba(255,255,255,.14);border-left:6px solid var(--a)}.tm2rwv>svg{flex:none}.tm2rwv small,.tm2rwv b,.tm2rwv em{display:block}.tm2rwv small{opacity:.75;font-size:1rem}.tm2rwv b{font-size:min(2.8rem,7vh);line-height:1.15;white-space:nowrap}.tm2rwv em{font-style:normal;font-size:.9rem;opacity:.7}
+.tm2rwaut{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:10px 22px;border-radius:18px;border:1px solid rgba(255,255,255,.14);font-size:1.15rem}.tm2rwaut>i{flex:1;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.12)}.tm2rwaut>i>i{display:block;height:100%;background:#2dd4bf}.tm2rwaut b{font-size:1.6rem}
+.tm2rwef{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:". pv ." "bat hub net";gap:14px}
+.tm2rw.port .tm2rwef{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,.8fr);grid-template-areas:"pv pv" "hub hub" "bat net"}
+.tm2rwn{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:26px;border:2px solid color-mix(in srgb,var(--a,#2dd4bf) 50%,transparent);text-align:center}.tm2rwn.pv{grid-area:pv}.tm2rwn.hub{grid-area:hub}.tm2rwn.bat{grid-area:bat}.tm2rwn.net{grid-area:net}.tm2rwn.empty{border:0}
+.tm2rwn>svg{flex:0 1 auto;min-height:0}.tm2rwn.hub>svg{flex:1 1 0;width:100%;max-height:220px}.tm2rwn small{font-size:1.1rem;opacity:.75}.tm2rwn b{font-size:min(3.8rem,8vh);line-height:1.1;white-space:nowrap}.tm2rwn em{font-style:normal;font-size:.95rem;opacity:.75}
+@media(max-height:660px),(max-width:700px){.tm2rwv{gap:12px;padding:2px 14px}.tm2rwv>svg{width:34px;height:34px}.tm2rwv small{font-size:.8rem;line-height:1.2}.tm2rwv b{font-size:1.4rem;line-height:1.15}.tm2rwv em{font-size:.72rem;line-height:1.2}}
+@media(max-height:660px){.tm2rwt b{font-size:1.8rem}.tm2rwn>svg{width:44px;height:44px}.tm2rwn.hub>svg{width:100%;height:auto}.tm2rwl,.tm2rwen,.tm2rwef{gap:8px}}
+@media(max-height:660px),(max-width:700px){.tm2rwn>svg{width:40px;height:40px}.tm2rwn.hub>svg{width:100%;height:auto}.tm2rwn small{font-size:.85rem;line-height:1.15}.tm2rwn b{font-size:min(2.6rem,6vh);line-height:1.05}.tm2rwn em{font-size:.75rem;line-height:1.15}}
+/* Stufe 4: Modul 8, 14, 16 */
+.tm2ax{font-size:12px;fill:var(--mut)}.tm2ax.b{font-weight:700;fill:var(--primary-text-color)}
+.tm2gl{stroke:var(--line);stroke-dasharray:3 5}.tm2dl{stroke:var(--primary-text-color);stroke-width:1.5;stroke-dasharray:6 5;opacity:.7}
+.tm2note{flex:none;display:block;color:var(--mut);font-size:.8rem;margin-top:-6px}.tm2nox{padding:8px 0}
+.tm2sums.three,.tm2.tm2 .tm2sums.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tm2shr .tm2legend{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--mut)}.tm2sh .tm2legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}.tm2sh>.tm2legend{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--mut)}
+.tm2.port .tm2sh .tm2legend{display:none}
+.tm2dseg{width:190px}.tm2ckseg.tm2seg{width:240px}
+.tm2evsc{flex:1 1 0;min-height:150px;position:relative;overflow:hidden;border-radius:20px;background:#3f86d6}.tm2evsc.nt{background:#0b1530}
+.tm2evpic{position:absolute;inset:0}.tm2evsvg{display:block;width:100%;height:100%}
+.tm2evbadge{position:absolute;left:14px;bottom:14px;max-width:46%;padding:10px 18px;border-radius:16px;background:rgba(9,17,27,.76);color:#fff}
+.tm2evbadge b{display:block;font-size:1.7rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2evbadge small{display:block;font-size:.9rem;color:#d5e0ea}.tm2evbadge small.d{font-size:.78rem;color:#a9bccb}
+.tm2.port .tm2evbadge{top:62px;bottom:auto;max-width:70%}
+.tm2evtr{position:absolute;right:12px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;max-width:calc(100% - 24px)}
+.tm2evtr .tm2mini,.tm2evtr .chip{background:rgba(9,17,27,.76);color:#fff;border-color:rgba(255,255,255,.14)}
+.tm2evw{position:absolute;left:14px;top:62px;max-width:60%;display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:12px;background:rgba(120,53,15,.92);color:#fff;font-size:.86rem;z-index:1}
+.tm2evw svg{flex:none}.tm2.port .tm2evw{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+.tm2.tm2 .card.tm2sur{flex:none;margin:0;padding:6px 16px 10px}.tm2sur .tm2sh{min-height:34px}.tm2sur .tm2sh .tm2mini{min-height:44px}
+.tm2sur .tm2sh em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm2surb{position:relative;height:20px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden}.tm2surb i{position:absolute;left:0;top:0;bottom:0}.tm2surb i.s{background:#fbbf24}.tm2surb i.g{background:#f97316;opacity:.75}.tm2surb span{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--primary-text-color)}
+.tm2surx{position:relative;display:flex;justify-content:space-between;margin-top:5px;font-size:.74rem;color:var(--mut)}.tm2surx span.m{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tm2lbl{flex:none;display:flex;justify-content:space-between;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 2px -4px}.tm2lbl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--teal)}
+.tm2evm,.tm2evq{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tm2evq{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tm2evm button,.tm2evq button{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tm2evm button{height:86px;flex-direction:column;gap:4px}.tm2evq button{min-height:58px;gap:10px;padding:0 8px}
+.tm2evm button b,.tm2evq button b{font-size:1rem;line-height:1.15}
+.tm2evm button.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 17%,var(--card));color:var(--teal)}
+.tm2evm button:disabled,.tm2evq button:disabled{opacity:.5;cursor:default}.tm2evm button.sel:disabled{opacity:.8}
+.tm2evq.on{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 8px 0 16px;border:1px solid var(--teal);border-radius:16px;background:color-mix(in srgb,var(--teal) 13%,var(--card))}
+.tm2evq.on>span{flex:1;min-width:0}.tm2evq.on b{display:block}.tm2evq.on small{display:block;color:var(--mut);font-size:.8rem}.tm2evq.on button.stop{min-height:44px;padding:0 24px;font-weight:700;color:#f87171;border-color:#f8717180}
+.tm2.port .tm2evm{grid-template-columns:repeat(2,minmax(0,1fr))}.tm2.port .tm2evq button{flex-direction:column;gap:2px;min-height:74px;text-align:center}
+.tm2.short .tm2evm button{height:64px}.tm2.short .tm2evq button{min-height:46px}.tm2.short .tm2lbl{display:none}.tm2.short .tm2evsc{min-height:90px}.tm2.short .tm2evbadge b{font-size:1.25rem}.tm2.short .tm2evbadge small.d{display:none}
+.tm2.tm2 .card.tm2evpl,.tm2.tm2 .card.tm2dtb,.tm2.tm2 .card.tm2ckc,.tm2.tm2 .card.tm2spc{flex:1;min-height:0;margin:0;gap:6px}
+.tm2sesc{touch-action:pan-y}.tm2sesl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tm2ses{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.tm2ses span{min-width:0}.tm2ses b{display:block;font-size:.9rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2ses small{display:block;font-size:.74rem;color:var(--mut)}.tm2ses .n{flex:1}.tm2ses .v{text-align:right}
+.tm2.port .tm2stat .tm2sesc{height:330px}
+.tm2band{height:100%;padding:0 8px}.tm2band .tfax{font-size:.76rem}.tm2band .tfl{font-size:.76rem}
+.tm2dtg .tm2cc{touch-action:pan-y}.tm2dtl{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,86px);align-content:start;gap:8px}
+.tm2dtd{display:grid;grid-template-columns:34px minmax(0,1fr) auto 150px;align-items:center;gap:12px;padding:4px 12px;border:1px solid var(--line);border-left:4px solid var(--lc);border-radius:14px;min-height:0;overflow:hidden}
+.tm2dtd .i{color:var(--mut);display:grid;place-items:center}.tm2dtd span{min-width:0}.tm2dtd b{display:block;font-size:1.02rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2dtd small{display:block;font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2dtd .w{text-align:right}
+.tm2dtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}.tm2dtn.go{color:#34d399;font-weight:700}
+button.tm2dtn{border-radius:12px;border:1px solid color-mix(in srgb,var(--teal) 50%,transparent);background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}button.tm2dtn.on{background:var(--teal);color:#06241f}
+.tm2dtsl{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,64px);align-content:start;gap:4px}.tm2dts{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:0;overflow:hidden}.tm2dts i{font-style:normal;color:var(--mut);width:18px}.tm2dts b{flex:1}.tm2dts span{font-weight:800}
+.tm2.port .tm2dtg{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 250px}.tm2.port .tm2dtd{grid-template-columns:30px minmax(0,1fr) auto 132px;gap:8px;padding:4px 8px}.tm2.port .tm2dtsl{grid-auto-rows:minmax(0,1fr)}
+.tm2.tm2 .tm2spn{grid-template-columns:repeat(4,minmax(0,1fr))}.tm2.tm2.port .tm2spn{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2big4{min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:18px;border:1px solid var(--line);border-top:4px solid var(--a);background:var(--card);text-align:center}
+.tm2big4 span{font-size:.9rem;color:var(--mut)}.tm2big4 b{font-size:3rem;line-height:1.1;white-space:nowrap}.tm2big4 b small{font-size:1rem;margin-left:5px;color:var(--mut)}.tm2big4 em{font-style:normal;font-size:.8rem;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2.short .tm2big4 b{font-size:1.7rem}.tm2.short .tm2big4{padding:3px 6px}.tm2.port .tm2big4 b{font-size:2.5rem}
+@media(max-width:1100px) and (orientation:landscape){.tm2big4 b{font-size:2.3rem}}
+.tm2spf{flex:none;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}.tm2.port .tm2spf{grid-template-columns:minmax(0,1fr)}
+.tm2.tm2 .tm2spf>.card{margin:0;display:flex;align-items:center;gap:14px;padding:8px 14px;min-height:64px;min-width:0}
+.tm2spf span{flex:1;min-width:0}.tm2spf b{display:block;font-size:1.02rem;line-height:1.25}.tm2spf small{display:block;font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}button.tm2spa{color:inherit;font:inherit;text-align:left;cursor:pointer}.tm2spa>svg:last-child{transform:rotate(-90deg)}
+.tm2warn .tm2mini{margin-left:auto}
+.tm2stat.tm2spac{grid-template-columns:minmax(0,1fr) 400px}.tm2.port .tm2stat.tm2spac{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tm2calh,.tm2calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.tm2calh{flex:none;margin-bottom:4px}.tm2calh i{font-style:normal;text-align:center;font-size:.72rem;color:var(--mut)}
+.tm2calg{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr))}
+.tm2calg>*{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;border:0;padding:0;color:inherit;font:inherit;background:rgba(127,127,127,.1)}.tm2calg button{cursor:pointer}
+.tm2calg small{font-size:.68rem;color:var(--mut);line-height:1.1}.tm2calg b{font-size:.98rem;line-height:1.2}
+.tm2calg .g{background:color-mix(in srgb,#34d399 38%,transparent)}.tm2calg .y{background:color-mix(in srgb,#f59e0b 40%,transparent)}.tm2calg .r{background:color-mix(in srgb,#f87171 42%,transparent)}.tm2calg .f{opacity:.35}
+.tm2.short .tm2calg{gap:3px}.tm2.short .tm2calg small{display:none}
+.tm2gsh .tm2mini.end{margin-left:auto}
+.tm2sites{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2.tm2 .card.tm2site{margin:0;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--a)}
+.tm2site .h{flex:none;display:flex;justify-content:space-between;gap:10px}.tm2site .h b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2site .h em{font-style:normal;color:var(--mut)}
+.tm2site .v{flex:none}.tm2site .v b{display:block;font-size:2.4rem;line-height:1.1}.tm2site .v small{font-size:.85rem;font-weight:500;color:var(--mut);margin-left:6px}.tm2site .v span{font-size:.85rem;color:var(--mut)}
+.tm2site .sl{flex:1;min-height:0;width:100%;max-height:240px;margin-top:auto}
+/* ---------- Stufe 5 · Modul 9 Wetter, 11 Melder, 17 Müll ---------- */
+.tm2wxk{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.tm2wxln{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}.tm2wxln>span:not(.wxlvp):not(.tm2chip){display:inline-flex;align-items:center;gap:6px;font-size:.95rem}
+.tm2wxlb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tm2wxlb .btn2,.tm2wxv .btn2{min-height:48px;display:inline-flex;align-items:center;gap:8px}
+.tm2wxok{display:inline-flex;align-items:center;gap:6px;min-height:48px;color:var(--teal);font-weight:700}
+.tm2wxn{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+.tm2wxl{grid-column:1;grid-row:1;margin:0;display:flex;align-items:stretch;overflow:hidden;padding:0;border-left:5px solid var(--wc)}
+.tm2wxl.ok{border-left-color:var(--teal)}.tm2wxl.on{background:color-mix(in srgb,var(--wc) 9%,var(--card))}
+.tm2wxlt{flex:1;min-width:0;padding:14px 16px;display:flex;flex-direction:column}.tm2wxlt>b{font-size:1.6rem;line-height:1.2;margin-top:4px}.tm2wxlt>small{color:var(--mut);font-size:.92rem}
+.tm2wxsc{flex:none;width:38%;max-width:300px;position:relative;overflow:hidden}.tm2wxsc svg{position:absolute;inset:0;width:100%;height:100%}
+.tm2wxt{grid-column:1;grid-row:2;min-height:0;display:flex}.tm2wxt .wxtiles{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tm2wxt .wxtl{min-height:0;overflow:hidden;justify-content:center}
+.tm2wxr{grid-column:2;grid-row:1/3;min-height:0;display:flex;flex-direction:column;gap:10px}.tm2wxr>.card{margin:0;min-height:0}
+.tm2wxoc{flex:none;gap:6px}.tm2wxo{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--wc,var(--teal)) 10%,transparent)}
+.tm2wxo i{flex:none;width:10px;height:36px;border-radius:5px;background:var(--wc,var(--teal))}.tm2wxo.ok{--wc:#34d399}.tm2wxo span{min-width:0}.tm2wxo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2wxo small{display:block;font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2wxvc{flex:1}.tm2wxvl{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:8px}
+.tm2wxv{min-height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line)}.tm2wxv.done{opacity:.6}
+.tm2wxv .i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(127,127,127,.12);color:var(--teal)}
+.tm2wxv .t{flex:1;min-width:0}.tm2wxv .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2wxv .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;color:var(--mut)}
+.tm2wxv em{flex:none;display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:.82rem;color:var(--teal)}
+.tm2wx48{flex:1;min-height:0}.tm2wx48 .tm2ch{flex:1;min-height:0}.tm2legend{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut)}.tm2legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:8px}.tm2legend i.ln{height:3px}
+.tm2wxax{font-size:12px;fill:var(--mut)}.tm2wxg{stroke:var(--line);stroke-width:1}.tm2wxlim{stroke-width:2;stroke-dasharray:6 5}.tm2wxlt{font-size:12px;font-weight:700}.tm2wxtm{fill:rgba(127,127,127,.07)}
+.tm2wxm{flex:1;min-height:0;gap:8px}.tm2wxm .tm2sh{flex-wrap:wrap}.tm2wxmb{flex:1;min-height:0;position:relative}
+.tm2wxmi{position:absolute;inset:0;aspect-ratio:auto}.tm2wxmi img{object-fit:fill}.tm2wxmf{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tm2seg{display:flex;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--line)}.tm2seg button{min-height:44px;min-width:64px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}.tm2seg button.sel{background:color-mix(in srgb,var(--teal) 20%,transparent);color:var(--primary-text-color)}
+.tm2.port .tm2wxn{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr)}
+.tm2.port .tm2wxl{grid-row:1}.tm2.port .tm2wxt{grid-row:2}.tm2.port .tm2wxt .wxtiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.tm2.port .tm2wxr{grid-column:1;grid-row:3;flex-direction:row}.tm2.port .tm2wxr>.card{flex:1;min-width:0}
+.tm2.short .tm2wxlt>b{font-size:1.3rem}.tm2.short .wxtl .wxtg{display:none}
+/* Ruhebild bei einer Wetterwarnung */
+.tm2rwwx{flex:1;min-height:0;display:flex;align-items:center;gap:32px;padding:0 4vw}.tm2rw.port .tm2rwwx{flex-direction:column;justify-content:center;gap:16px}
+.tm2rwwxs{flex:1;min-width:0;align-self:stretch;position:relative;border-radius:28px;overflow:hidden;border:2px solid var(--wc)}.tm2rwwxs svg{position:absolute;inset:0;width:100%;height:100%}.tm2rw.port .tm2rwwxs{flex:none;width:100%;height:42vh}
+.tm2rwwxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.tm2rwwxt>b{font-size:2.6rem;line-height:1.15}.tm2rwwxt>small{font-size:1.15rem;color:var(--mut)}.wxlvp.big{align-self:flex-start;font-size:1rem;padding:6px 14px}
+.tm2rwwxl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.tm2rwwxl div{display:flex;align-items:center;gap:10px;font-size:1.15rem}.tm2rwwxl .ok svg{color:var(--teal)}.tm2rwwxl .no svg{color:var(--amber)}
+/* Melder */
+.tm2sfo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px}
+.tm2sfo>.tm2sums{grid-column:1/3}.tm2sfst{grid-column:1/3;margin:0;display:flex;align-items:center;gap:18px;padding:14px 18px;border-left:5px solid #34d399}
+.tm2sfst.warn{border-left-color:#f59e0b}.tm2sfst.alarm{border-left-color:#ef4444;background:color-mix(in srgb,#ef4444 12%,var(--card))}
+.tm2sfst>div{min-width:0;display:flex;flex-direction:column}.tm2sfst b{font-size:1.6rem;line-height:1.2;margin-top:4px}.tm2sfst small{color:var(--mut);font-size:.92rem}.tm2sfsi{flex:none;display:grid;place-items:center}
+.tm2sf2{grid-column:1/3;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tm2sf2>.card{margin:0;min-height:0}
+.tm2sfdl{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.tm2sfdr{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;width:100%}
+button.tm2sfdr{cursor:pointer}.tm2sfdr>svg{flex:none;color:var(--c,var(--mut))}.tm2sfdr>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2sfdr>b{flex:none;font-size:.85rem;color:var(--c,var(--teal))}
+.tm2sfdr.open{border-color:color-mix(in srgb,var(--amber) 60%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}.tm2sfdr.open>b,.tm2sfdr.open>svg{color:var(--amber)}
+.tm2sfd em.wa{color:var(--amber)}.tm2sfhint{flex:none;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.85rem;color:#93c5fd}
+.tm2sfg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2sfm{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);border-top:4px solid var(--c);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2sfm.alarm{background:color-mix(in srgb,#ef4444 14%,var(--card))}.tm2sfm.warn{background:color-mix(in srgb,#f59e0b 8%,var(--card))}.tm2sfm.pause,.tm2sfm.off{opacity:.75}
+.tm2sfmh{display:flex;align-items:center;gap:10px;min-width:0}.tm2sfmh .i{flex:none}.tm2sfmh .n{min-width:0}.tm2sfmh b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2sfmh small{display:block;font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2sfms{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--c)}.tm2sfms i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tm2sfmb{display:flex;align-items:center;gap:8px}.tm2sfmb>i{flex:1;height:8px;border-radius:4px;background:rgba(127,127,127,.18);overflow:hidden}.tm2sfmb>i>i{display:block;height:100%}.tm2sfmb em{font-style:normal;font-size:.82rem;color:var(--mut)}
+.tm2sfp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:10px}.tm2sfp>.card{margin:0;min-height:0}
+.tm2sfpv{flex:1;min-height:0;display:flex}.tm2sfpv svg{flex:1;width:100%;height:100%}
+.tm2.port .tm2sf2,.tm2.port .tm2sfp{grid-template-columns:minmax(0,1fr)}.tm2.port .tm2sfp{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+.tm2.short .tm2sfst b{font-size:1.3rem}.tm2.short .tm2sfst{padding:8px 14px}
+/* Müll */
+.tm2muo{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2mut{margin:0;flex:none;display:flex;align-items:center;gap:22px;padding:16px 20px;border-left:5px solid var(--teal)}
+.tm2mut.today,.tm2mut.due{border-left-color:var(--amber);background:color-mix(in srgb,var(--amber) 9%,var(--card))}.tm2mut.back{border-left-color:#7dd3fc}
+.tm2mupic{flex:none;display:flex;align-items:flex-end;gap:4px}.tm2mutx{flex:1;min-width:0;display:flex;flex-direction:column}.tm2mutx>b{font-size:1.9rem;line-height:1.15;margin-top:4px}.tm2mutx>small{color:var(--mut);font-size:1rem}
+.tm2mubs{flex:none;display:flex;flex-direction:column;gap:8px}.tm2mub{min-height:64px;padding:0 26px;font-size:1.15rem;display:inline-flex;align-items:center;justify-content:center;gap:10px}.tm2mubs .btn2{min-height:48px}
+.tm2mubc{flex:1;min-height:0}.tm2mubg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2mub1{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;border-radius:16px;border:1px solid var(--line);border-bottom:4px solid var(--c);background:rgba(127,127,127,.06);color:inherit;font:inherit;text-align:center}
+button.tm2mub1{cursor:pointer}.tm2mub1 b{font-size:1.05rem}.tm2mub1 em{font-style:normal;font-weight:800;font-size:.9rem;color:var(--green,#34d399)}.tm2mub1 small{font-size:.8rem;color:var(--mut)}
+.tm2mub1.s-out,.tm2mub1.s-today{background:color-mix(in srgb,var(--amber) 14%,transparent)}.tm2mub1.s-out em,.tm2mub1.s-today em{color:var(--amber)}.tm2mub1.s-soon em{color:#facc15}
+.tm2mub1.s-done{background:color-mix(in srgb,var(--teal) 11%,transparent)}.tm2mub1.s-done em{color:var(--teal)}.tm2mub1.s-back em{color:#7dd3fc}.tm2mub1.s-none{opacity:.55}
+.tm2muc{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}.tm2muc>.card{margin:0;min-height:0}
+.tm2mucal{min-height:0;display:flex}.tm2mucal>.card{flex:1;margin:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.tm2mucal .mucal2{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tm2mucal .mucd2{min-height:0;overflow:hidden;font-size:.95rem}.tm2mucal .mucd2 u{height:6px}.tm2mucal .muyg{flex:1;min-height:0}.tm2mucal .ibtn{width:44px;height:44px}.tm2mucal .gsch{min-height:40px}
+.tm2mul{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}.tm2mur{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px;border-radius:12px;background:rgba(127,127,127,.06)}
+.tm2mur .t{flex:1;min-width:0}.tm2mur .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2mur .t small{display:block;font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2mur>em{flex:none;font-style:normal;font-weight:700;color:var(--teal)}.tm2mur .k{flex:none;display:flex;gap:2px}.tm2mur .h{flex:none;text-align:right}.tm2mur .h b{display:block;font-size:.88rem}.tm2mur .h small{display:block;font-size:.74rem;color:var(--mut)}
+.tm2mur .h.ok b{color:var(--teal)}.tm2mur .h.sk b{color:var(--mut)}.tm2mur .h.no b{color:var(--amber)}.tm2muyb{flex:0 0 28%;height:10px}
+.tm2muhm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tm2muhm.one{grid-template-columns:minmax(0,1fr)}.tm2muhm>.card{margin:0;min-height:0}
+.tm2muy .muleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;color:var(--mut)}.tm2muy .muleg u{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.tm2.port .tm2mut{flex-wrap:wrap}.tm2.port .tm2mubs{flex-direction:row;width:100%}.tm2.port .tm2mubs .btn2{flex:1}
+.tm2.port .tm2muc,.tm2.port .tm2muhm{grid-template-columns:minmax(0,1fr)}.tm2.port .tm2muc{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+.tm2.short .tm2mutx>b{font-size:1.4rem}.tm2.short .tm2mut{padding:8px 14px}.tm2.short .tm2mub{min-height:52px}
+.tm2wxt .wxtv{font-size:2rem;line-height:1.15}.tm2wxt .wxtv small{font-size:.9rem}.tm2wxt .wxtn{font-size:.95rem;line-height:1.35;overflow:visible}.tm2wxt .wxts{font-size:.85rem}.tm2wxt .wxtg{font-size:.78rem}
+.tm2.port .tm2wxt .wxtv{font-size:1.5rem}.tm2.port .tm2wxt .wxtl{padding:8px 12px}
+.tm2mub1 svg{width:auto;height:46%;max-height:170px}.tm2mub1 b{font-size:1.2rem}.tm2mub1 em{font-size:1rem}
+.tm2sf2 .tm2sfdr{min-height:56px;font-size:1.02rem}
+/* ---------- Tablet-Einstellungen in neuer Optik (2026.11.5b13) ---------- */
+.sheet.tmx{display:flex;flex-direction:column;gap:12px;max-width:980px}
+.tmxh{display:flex;align-items:center;gap:18px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 12%,var(--card)),var(--card))}
+.tmxhi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tmxhi b{font-size:1.35rem}.tmxhi small{color:var(--mut)}
+.tmxchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tmxchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.tmxchip.ok{color:var(--primary-text-color);border-color:color-mix(in srgb,var(--teal) 55%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent)}.tmxchip.ok svg{color:var(--teal)}
+.tmxpv{flex:none;display:flex;gap:4px;padding:6px;border-radius:12px;border:3px solid #475569;background:#0b1117;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tmxpv.land{width:150px;height:96px}.tmxpv.port{width:84px;height:124px;flex-direction:column}.tmxpv.cl{flex-direction:column}
+.tmxpr{flex:none;display:flex;flex-direction:column;gap:3px;width:18px}.tmxpd{flex:none;display:flex;justify-content:center;gap:3px;height:16px}
+.tmxpr i,.tmxpd i{display:grid;place-items:center;width:18px;height:14px;border-radius:4px;background:rgba(127,127,127,.18);color:var(--mut)}.tmxpr i.on,.tmxpd i.on{background:var(--teal);color:#04201d}
+.tmxpr i svg,.tmxpd i svg{width:10px;height:10px}
+.tmxpb{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:3px}.tmxpb b{grid-column:1/3;font-size:.55rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmxpb span{border-radius:4px;background:rgba(127,127,127,.18)}.tmxpb span.w{grid-column:1/3;background:color-mix(in srgb,var(--teal) 25%,transparent)}
+.tmxpv.big .tmxpb b{font-size:.68rem}.tmxpv.mini{width:96px;height:60px;padding:4px;border-width:2px}.tmxpv.mini .tmxpr{width:10px}.tmxpv.mini .tmxpr i{width:10px;height:7px}.tmxpv.mini .tmxpd{height:8px}.tmxpv.mini .tmxpd i{width:10px;height:7px}.tmxpv.mini .tmxpb{grid-template-rows:1fr 1fr}
+.tmxlock{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.tmxlock>span{flex:1;min-width:0;display:flex;flex-direction:column}.tmxlock small{color:var(--mut)}.tmxlock>svg{color:var(--amber)}
+.tmxtabs{display:flex;gap:4px;padding:4px;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow-x:auto}
+.tmxtabs button{flex:1;min-width:96px;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.tmxtabs button.sel{background:var(--teal);color:var(--on-acc,#04201d)}
+.tmxbody{display:flex;flex-direction:column;gap:12px}
+.tmxc{display:flex;flex-direction:column;gap:2px;padding:6px 14px 10px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.tmxct{padding:8px 0 4px;font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.tmxct em{font-style:normal;color:var(--teal);margin-left:4px}
+.tmxr,.tmxt{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;flex-wrap:wrap}.tmxr+.tmxr,.tmxt+.tmxt{border-top:1px solid var(--line)}
+.tmxri{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(127,127,127,.12);color:var(--teal)}
+.tmxrt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}.tmxrt small{font-size:.82rem;color:var(--mut)}
+.tmxrc{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}.tmxr.wide .tmxrc{flex:1 1 300px}
+.tmxin{width:min(320px,100%);margin:0;min-height:44px}
+.tmxseg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.05)}
+.tmxseg button{min-height:42px;min-width:64px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}.tmxseg button.sel{background:var(--teal);color:var(--on-acc,#04201d)}.tmxseg button:disabled{opacity:.5;cursor:default}
+.tmxlooks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}
+.tmxlook{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.tmxlook.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.tmxlook small{color:var(--mut);font-size:.8rem}.tmxlook .tmxpv{margin-bottom:6px}
+.tmxnight{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 0 6px 52px}.tmxnight label{display:flex;align-items:center;gap:6px;color:var(--mut)}.tmxnight input{margin:0;min-height:44px;width:auto;color-scheme:dark}
+.tmxhint{display:block;font-size:.82rem;color:var(--mut);margin:2px 0 6px}
+.tmxms{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 6px}
+.tmxm{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+.tmxm.sel{border-color:color-mix(in srgb,var(--teal) 65%,transparent);background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--primary-text-color)}.tmxm.sel svg{color:var(--teal)}
+.tmxm em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#04201d;font-style:normal;font-size:.78rem;font-weight:800}
+.tmxbtns{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 2px}.tmxbtns .btn2{display:inline-flex;align-items:center;gap:8px;min-height:46px}
+.tmxdisp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tmxdisp .tmxc{gap:6px}.tmxdisp .osel{margin:0}
+.tmxlive{display:inline-flex;align-items:center;gap:8px;font-weight:700}.tmxlive i{width:10px;height:10px;border-radius:50%;background:var(--gray,#64748b)}.tmxlive.on i{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}.tmxlive.bad{color:var(--amber)}.tmxlive.bad i{background:var(--amber)}
+.tmxfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.tmxfoot .btn2{min-height:48px;display:inline-flex;align-items:center;gap:8px}
+@media(max-width:700px){.tmxdisp,.tmxlooks{grid-template-columns:1fr}.tmxh{flex-direction:column;align-items:flex-start}.tmxnight{padding-left:0}}
+.tmrest.tmnight{filter:brightness(.45)}
+.sheet.tmx>*{flex-shrink:0}.tmx .btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px}.tmxfoot .btn2{flex:none;width:auto}.tmxtabs button{flex:1 0 auto}
+
+/* Stufe 6: Licht (18), Wartung (15), Abrechnungen (20) */
+.tm2li{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2listrip{flex:none;display:flex;align-items:center;gap:8px;overflow:hidden}
+.tm2lis{flex:none;min-height:52px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;white-space:nowrap}
+.tm2lisum{margin-left:auto;color:var(--mut);font-weight:700;white-space:nowrap}
+.tm2lic{flex:1;min-height:0;padding:10px}
+.tm2lig{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2lir{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.tm2lir.on{border-color:color-mix(in srgb,var(--g) 55%,var(--line));background:radial-gradient(circle at 88% 0%,color-mix(in srgb,var(--g) 34%,transparent),transparent 72%),var(--card)}
+.tm2lir.long{box-shadow:inset 0 0 0 2px rgba(251,191,36,.45)}
+.tm2lih{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:48px;min-width:0}
+.tm2lit{min-width:0;display:flex;flex-direction:column}.tm2lit b{font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2lit small{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2lip{flex:none;font-size:2rem;font-weight:800;line-height:1.1}.tm2lip small{font-size:.95rem;font-weight:600;color:var(--mut)}
+.tm2lia{display:flex;align-items:center;gap:12px}.tm2lia input[type=range]{flex:1;min-width:0;height:44px;margin:0}
+.tm2lib{flex:1;height:10px;border-radius:6px;background:rgba(127,127,127,.22);overflow:hidden}.tm2lib span{display:block;height:100%;background:var(--g)}
+.tm2lia .sw{flex:none;transform:scale(1.3);transform-origin:right center}
+.tm2lisg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:10px}
+.tm2lisc{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.tm2lisc:active{background:color-mix(in srgb,var(--teal) 22%,var(--card))}.tm2lisc b{font-size:1.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm2lisc small{color:var(--mut)}.tm2lisc svg{color:var(--teal)}
+.tm2lipl{flex:1;min-height:0;display:flex;flex-direction:column}.tm2lipl .l3pc{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;overflow:hidden}
+.tm2lipl .l4pv,.tm2lipl .grv{flex:1;min-height:0;position:relative}.tm2lipl svg.grzsvg{width:100%;height:100%}
+.tm2lipl .sfed,.tm2lipl .l3psum .u,.tm2lipl .l3poff,.tm2lipl .l3plg,.tm2lipl .grzbar{display:none}
+.tm2lim{max-width:560px}.tm2lils{display:flex;flex-direction:column;gap:8px;margin-top:10px}.tm2lirb{display:flex;align-items:center;gap:10px;margin-top:10px}.tm2lirb span{display:inline-flex;gap:6px;align-items:center;color:var(--mut)}.tm2lirb input{flex:1;height:44px}
+.tm2lil{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;border:1px solid var(--line)}.tm2lil i{flex:none;width:14px;height:14px;border-radius:50%;background:rgba(127,127,127,.4)}.tm2lil.on i{background:var(--c);box-shadow:0 0 10px var(--c)}
+.tm2lil .nm{all:unset;flex:1;min-width:0;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}.tm2lil .nm small{color:var(--mut)}.tm2lil.un{opacity:.5}
+.tm2wac{flex:1;min-height:0;padding:10px 12px}
+.tm2wag{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:8px}.tm2wag.one{grid-template-columns:minmax(0,1fr)}
+.tm2war{min-width:0;min-height:0;display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.06);overflow:hidden}
+.tm2war.over,.tm2war.due{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.08)}.tm2war.soon{border-color:rgba(251,191,36,.6)}
+.tm2war .wtring{flex:none}
+.tm2wat{flex:1;min-width:0;display:flex;flex-direction:column}.tm2wat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2wat small{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2wat em{font-style:normal;font-size:.82rem}
+.tm2wax{flex:none;display:flex;align-items:center;gap:6px}.tm2wac2{font-style:normal;font-weight:700;color:var(--mut)}
+.tm2wab{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--teal);color:var(--on-acc,#04201d);font:inherit;font-weight:800;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tm2wab.un{background:none;border:1px solid var(--line);color:inherit;font-weight:600}
+.tm2wae{width:44px;height:48px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tm2wayc{flex:1;min-height:0;padding:10px 12px}
+.tm2way{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+.tm2.port .tm2way{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.tm2wam{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.05);overflow:hidden}
+.tm2wam.now{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}.tm2wam>b{font-size:1rem}.tm2wam>b small{margin-left:6px;color:var(--mut);font-weight:500}
+.tm2wam span{display:flex;align-items:center;gap:5px;min-width:0;font-size:.88rem}.tm2wam span i{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2wam span em{font-style:normal;color:var(--mut);flex:none}
+.tm2wam span.o{color:#f87171}.tm2wam span.w{color:#fbbf24}.tm2wam .mo,.tm2wam .no{color:var(--mut)}
+.tm2ab{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2abg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px}.tm2.port .tm2abg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2abc{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);border-top:4px solid var(--a);background:var(--card);overflow:hidden}
+.tm2abc.bad{background:linear-gradient(rgba(248,113,113,.1),rgba(248,113,113,.1)),var(--card)}
+.tm2abh{display:flex;align-items:center;gap:10px;min-width:0}.tm2abh .i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.tm2abh .t{min-width:0;display:flex;flex-direction:column}.tm2abh .t b{font-size:1.1rem}.tm2abh .t small{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2abk{display:flex;flex-direction:column;margin-top:0}.tm2abk small{color:var(--mut)}.tm2abk b{font-size:2rem;line-height:1.15}.tm2abc.ok .tm2abk b{color:#34d399}.tm2abc.bad .tm2abk b{color:#f87171}
+.tm2abp{position:relative;height:12px;border-radius:7px;background:rgba(127,127,127,.22);overflow:visible}.tm2abp .k{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--a)}.tm2abp .z{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--text,#e6edf3)}
+.tm2abl{display:flex;justify-content:space-between;gap:6px;font-size:.82rem;color:var(--mut)}.tm2abc>em{font-style:normal;font-weight:700;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}.tm2abc>em small{font-weight:500;color:var(--mut)}.tm2abc>em.rec{color:#fbbf24}.tm2abx{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2abt{flex:none;padding:10px 12px}.tm2abtl{display:flex;gap:10px}.tm2abtl>div{flex:1;min-width:0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column}.tm2abtl>div.w{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}.tm2abtl b,.tm2abtl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm2abtl small{color:var(--mut)}
+.tm2abbar{display:flex;gap:8px;margin-left:auto}
+.tm2abr{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}.tm2abms{flex:none;display:flex;gap:8px;overflow:hidden}
+.tm2abms button{flex:0 1 auto;min-width:0;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column}.tm2abms button.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--card))}.tm2abms small{color:var(--mut)}
+.tm2abrb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px}.tm2abrb.port{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.tm2abkv{margin-top:10px}.tm2abkv>div{display:flex;flex-direction:column}.tm2abkv small{color:var(--mut)}.tm2abkv b{font-size:1.7rem;line-height:1.2}.tm2abkv b small{font-size:.9rem;font-weight:500}.tm2abkv b.nr{font-size:1.1rem}
+.tm2abrb.port .tm2abkv{flex-direction:row;flex-wrap:wrap;gap:6px 24px}.tm2abrb.port .tm2abkv b{font-size:1.3rem}
+.tm2abpad{padding:12px;gap:8px}.tm2abd{flex:none;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(127,127,127,.06);min-height:62px}.tm2abd b{font-size:2.3rem;line-height:1.2;font-variant-numeric:tabular-nums}.tm2abd span{color:var(--mut)}
+.tm2abd.ok{border-color:#34d399}.tm2abd.warn{border-color:#fbbf24}.tm2abd.bad{border-color:#f87171}
+.tm2abmsg{flex:none;min-height:40px;display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--mut)}.tm2abmsg.ok{color:#34d399}.tm2abmsg.warn{color:#fbbf24}.tm2abmsg.bad{color:#f87171}
+.tm2abkeys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+.tm2abkey{min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.1);color:inherit;font:inherit;font-size:1.7rem;font-weight:700;cursor:pointer;display:grid;place-items:center}.tm2abkey:active{background:color-mix(in srgb,var(--teal) 28%,transparent)}.tm2abkey:disabled{opacity:.3}
+.tm2abgo{flex:none;display:flex;gap:8px}.tm2abgo .btn2{flex:1;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.tm2abgo .btn2.pri{flex:2}
+.tm2abpy{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:10px}.tm2abpy.port{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.tm2abrs{display:flex;flex-direction:column;gap:8px;min-height:0}.tm2abpy.port .tm2abrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2abrw{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t v" "r r r";align-items:center;gap:2px 10px;padding:8px 12px;border-radius:16px;border:1px solid var(--line);border-left:4px solid var(--a);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tm2abrw.sel{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--card))}.tm2abrw .i{grid-area:i;color:var(--a)}.tm2abrw .t{grid-area:t;display:flex;flex-direction:column;min-width:0}.tm2abrw .t small{color:var(--mut)}.tm2abrw .v{grid-area:v;text-align:right;display:flex;flex-direction:column}.tm2abrw .v b{font-size:1.3rem}.tm2abrw .v small{color:var(--mut)}
+.tm2abrw em{grid-area:r;font-style:normal;font-size:.88rem;font-weight:700;display:flex;gap:6px;align-items:center}.tm2abrw em.rec{color:#fbbf24}.tm2abrw em.ok{color:#34d399}.tm2abrw em small{font-weight:500;color:var(--mut)}
+.tm2abch{min-height:0;padding:10px 12px}.tm2abcb{flex:1;min-height:0}.tm2abcb svg{display:block}
+.tm2abgl{stroke:var(--line);stroke-width:1}.tm2abax{fill:var(--mut);font-size:12px}.tm2abnow{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 4}
+.tm2abback{margin-bottom:10px;display:inline-flex;align-items:center;gap:8px;min-height:48px}
+.tm2wted{max-width:720px}
+.tm2lipl .l3psum{display:flex;flex-wrap:wrap;gap:6px 22px;padding:4px 2px 8px;color:var(--mut)}.tm2lipl .l3psum span{display:inline-flex;gap:6px;align-items:center}
+.tm2abs{flex:0 0 auto;height:clamp(80px,25vh,200px);margin:auto 0 10px;border-radius:12px;background:rgba(127,127,127,.07);overflow:hidden}.tm2abs svg{display:block;width:100%;height:100%}
+.tm2abkv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-content:start}.tm2abkv b.nr{font-size:1.2rem}
+.tm2abch .tm2note{margin-top:6px}
+.tm2lir{gap:8px;padding:12px 14px;border-radius:22px}
+.tm2lih{align-items:center;gap:10px}.tm2lik{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.16);color:var(--mut)}
+.tm2lir.on .tm2lik{color:#1b1300;background:var(--g);box-shadow:0 0 0 5px color-mix(in srgb,var(--g) 28%,transparent),0 0 26px color-mix(in srgb,var(--g) 70%,transparent)}
+.tm2lih .tm2lit{flex:1;min-width:0}.tm2lir.on .tm2lip{color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--g) 80%,transparent)}
+input.tm2lisl{-webkit-appearance:none;appearance:none;background:transparent;height:44px}
+input.tm2lisl::-webkit-slider-runnable-track{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--g,#fbbf24) var(--p),rgba(127,127,127,.25) var(--p))}
+input.tm2lisl::-moz-range-track{height:14px;border-radius:8px;background:rgba(127,127,127,.25)}input.tm2lisl::-moz-range-progress{height:14px;border-radius:8px;background:var(--g,#fbbf24)}
+input.tm2lisl::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tm2lir{position:relative;isolation:isolate}.tm2lipic{position:absolute!important;inset:0;width:auto!important;height:auto!important;z-index:-2;opacity:.9}
+.tm2lir::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,19,26,.82) 0,rgba(13,19,26,.35) 42%,rgba(13,19,26,.72) 100%);pointer-events:none}
+.tm2lir.on{background:var(--card)}.tm2lir .tm2lih small{color:rgba(230,237,243,.78)}
+.tm2lipic svg{width:100%;height:100%}.tm2lipic.ph{background-size:cover;background-position:center}
+/* Stufe 7 */
+.tm2cs{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.tm2csbar{flex:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tm2csnote{color:var(--mut);font-size:.9rem;flex:1;min-width:200px}
+.tm2csbd{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(251,191,36,.14);color:#fbbf24;font-weight:700;font-size:.85rem;margin-left:auto}.tm2csnote+.tm2csbd{margin-left:0;order:-1}
+.tm2csch{display:flex;gap:6px;flex-wrap:wrap}.tm2csc{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}.tm2csc.sel{background:var(--teal);color:var(--on-acc,#04201d);border-color:transparent}
+.tm2csg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;align-content:start}.tm2csg .tm2sum{display:flex;flex-direction:column;justify-content:center;padding:14px 18px}.tm2csg .tm2sum b{font-size:2.4rem}.tm2csg .tm2sum em{font-style:normal;color:var(--mut);font-size:.9rem}
+.tm2cs.now{justify-content:center}.tm2cs.now .tm2csg{flex:none;grid-auto-rows:minmax(150px,210px)}.tm2cs.now .tm2csbar{margin-bottom:6px}.tm2gr .gpnote{display:none}
+.tm2csmodes{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tm2.port .tm2csmodes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2csmo{padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:2px}.tm2csmo b{display:flex;gap:8px;align-items:center}.tm2csmo small{color:var(--mut)}.tm2csmo.off{opacity:.6}
+.tm2csmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:12px}.tm2.port .tm2csmain{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+.tm2csimg{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}.tm2cswrap{position:relative;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 4px 22px rgba(0,0,0,.4)}.tm2cswrap img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.tm2cswrap .gapin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;font-size:.95rem;opacity:.92}
+.tm2csside{min-height:0;display:flex;flex-direction:column;gap:10px}.tm2cscur{flex:none;padding:14px 16px}.tm2csh{display:flex;gap:10px;align-items:center}.tm2cscur p{margin:8px 0 0;color:var(--mut);line-height:1.45;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tm2csrows{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}.tm2csrow{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.tm2csrow>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm2csrow.sel{border-color:var(--teal)}
+.tm2csplan{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}.tm2.port .tm2csplan{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.tm2csst,.tm2csrt .card{padding:14px 16px;min-height:0;overflow:hidden}.tm2csst h3,.tm2csrt h3{margin:0 0 10px;display:flex;gap:8px;align-items:center;font-size:1rem}
+.tm2css{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.tm2css:first-of-type{border-top:0}.tm2css small{display:block;color:var(--mut);margin-top:2px;line-height:1.4}
+.tm2cssn{flex:none;padding:3px 10px;border-radius:999px;background:rgba(127,127,127,.2);font-weight:700;font-size:.85rem}.tm2cssn.d{background:var(--teal);color:var(--on-acc,#04201d)}
+.tm2csrt{min-height:0;display:flex;flex-direction:column;gap:12px}.tm2cschips{display:flex;flex-wrap:wrap;gap:6px}.tm2cschips span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.88rem}.tm2csrt ul{margin:0;padding-left:20px;line-height:1.5;color:var(--mut)}
+.tm2gr{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.tm2gr>.card{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}.tm2gr .grv{flex:1;min-height:0;display:flex}.tm2gr .grv svg{flex:1;min-width:0;height:100%;max-height:none}.tm2gr .grv svg.grzsvg{width:100%}.tm2gr .grchk{display:none}
+`;
+/* Umfragen: Popup, Karte auf der Startseite, Punkt am Einstellungen-Knopf */
+const CSS_UMF = `
+.pillbtn.umfdot{position:relative}
+.pillbtn.umfdot::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#fb923c;border:2px solid var(--primary-background-color,#111);box-sizing:border-box}
+.card.umfc{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));background:color-mix(in srgb,var(--teal) 9%,var(--card));margin-bottom:12px}
+.umfct{display:flex;gap:12px;align-items:flex-start}.umfct>div{min-width:0}.umfct b{display:block;overflow-wrap:anywhere}.umfct div>span{color:var(--mut);font-size:.8rem}
+.umfci{width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--teal);display:grid;place-items:center;flex:none}
+.umfcb{margin-top:12px}
+.umfsh .sh>div{flex:1;min-width:0}.umfsh .sh b{overflow-wrap:anywhere}
+.umfprog{display:flex;gap:6px;margin:0 0 14px}.umfprog i{flex:1;height:4px;border-radius:3px;background:var(--line)}.umfprog i.on{background:var(--teal)}
+.umfq{font-size:1.12rem;font-weight:800;line-height:1.3;margin:0 0 12px;overflow-wrap:anywhere}.umfq small{font-weight:500;font-size:.86rem;color:var(--mut)}
+.umfsh .ehchk span{min-width:0;overflow-wrap:anywhere}.umfsh .ehchk i.umfr{border-radius:50%}
+.umfstars{display:flex;justify-content:space-between;max-width:360px;margin:0 auto;padding:0 6px}
+.umfstars button{background:none;border:0;cursor:pointer;font-size:2.5rem;line-height:1;padding:6px 4px;color:var(--gray);opacity:.45;min-width:48px}
+.umfstars button.on{color:#fbbf24;opacity:1}
+.umfscale{display:flex;justify-content:space-between;max-width:360px;margin:0 auto 14px;padding:0 8px;color:var(--mut);font-size:.76rem}
+.umfta{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:12px;background:transparent;color:inherit;font:inherit;font-size:1rem;line-height:1.4;resize:vertical;min-height:92px}
+.umfta:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.umfhint{display:block;margin:4px 2px}
+.umfmsg{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent);font-size:.84rem;line-height:1.4}
+.umffoot{margin-top:14px}
+.umfctr{text-align:center;margin-top:8px}
+.umfok{width:62px;height:62px;border-radius:50%;background:var(--teal);color:#042f2e;display:grid;place-items:center;margin:4px auto 12px}
+.umfuntil{text-align:center;margin:0 0 14px}
+.umfls{margin:10px 0 6px}
+.umfrq{font-weight:700;font-size:.9rem;margin:10px 0 6px;overflow-wrap:anywhere}.umfex{margin:-2px 0 8px}
+.umfbar{margin:0 0 9px}.umfbar>div{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}.umfbar span{min-width:0;overflow-wrap:anywhere}.umfbar b{white-space:nowrap}
+.umfbar i{display:block;height:8px;border-radius:5px;background:var(--line);margin-top:4px;overflow:hidden}.umfbar u{display:block;height:100%;border-radius:5px;background:#64748b;text-decoration:none}.umfbar.me u{background:var(--teal)}
+.stsrows.umfmine>div{display:block}.stsrows.umfmine span{display:block;font-size:.78rem}.stsrows.umfmine b{display:block;text-align:left;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
+.umfopts{margin-top:12px}
+`;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
     super();
@@ -3851,8 +4517,10 @@ class FensterHeizungPanel extends HTMLElement {
     }
     this._hass = this._errWrap(h);   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
-    this._render();
-    if (this._modal && ["why", "rkhtr", "ehlist"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
+    /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
+    const fo = this.shadowRoot && this.shadowRoot.activeElement;
+    if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true; else { this._renderHeld = false; this._render(); }
+    if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
   }
   set narrow(v) { this._narrow = v; this._render(); }
   set panel(_) {}
@@ -3868,6 +4536,7 @@ class FensterHeizungPanel extends HTMLElement {
       this._gen.summer = { mode: "auto", temp: 18, days: 3, ...(this._gen.summer || {}) };
       this._gen.wxadj = { on: false, mild: 12, down: 1, frost: 0, up: 1, ...(this._gen.wxadj || {}) };
       this._gen.pv = { ...PVDEF, ...(this._gen.pv || {}) };
+      this._gen.frost = { ...FRDEF, ...(this._gen.frost || {}) };
       this._mdApply(r);
       this._cfgOk = true; this._cfgTry = 0;
     } catch (e) {
@@ -3882,7 +4551,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { await this._spnLoad(); this._spnApply(); } catch (_) { /* Sponsor-Bereich ist optional */ }
     try { await this._saiLoad(); await this._advLoad(); } catch (_) { /* Weihnachts-Theme ist optional */ }
     if (this._admin()) this._supWatch();
-    if (this._admin()) { this._stsInit(); this._errInit(); }
+    if (this._admin()) { this._stsInit(); this._errInit(); this._umfInit(); }
     try { if (this._admin() && new URLSearchParams(location.search).get("support") === "1") { history.replaceState(null, "", location.pathname); this._supOpen(); } } catch (_) { /* Link aus der Handy-Mitteilung */ }
     try { this._upd = await this._hass.callWS({ type: "fenster_heizung/get_update" }); } catch (_) { this._upd = null; }
     if (vbeta(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
@@ -3962,8 +4631,8 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return out;
   }
-  _chart(rooms) {
-    const days = this._days(rooms), W = Math.max(300, Math.min(1100, (this.clientWidth || 390) - 62)), H = 230, L = 36, R = 6, T = 12, B = 30;
+  _chart(rooms, dim) {
+    const days = this._days(rooms), W = dim ? Math.max(260, Math.round(dim.w)) : Math.max(300, Math.min(1100, (this.clientWidth || 390) - 62)), H = dim ? Math.max(120, Math.round(dim.h)) : 230, L = 36, R = 6, T = 12, B = 30;
     this._w = this.clientWidth;
     const lblStep = W < 480 ? 3 : 2;
     const tot = days.map((x) => x.v.reduce((a, b) => a + b, 0));
@@ -4188,17 +4857,20 @@ class FensterHeizungPanel extends HTMLElement {
       if (hv) { if (h.leistung_sensor) { heat = parseFloat(hv.s); if (!isFinite(heat)) heat = 0; } else if (["on", "heat", "auto", "heat_cool"].includes(hv.s)) { const stp = stepsOf(h), pi = (h.presets || []).indexOf(hv.a && hv.a.preset_mode); heat = pi >= 0 && stp[pi] ? stp[pi] : stp[0] || Number(h.watt) || 0; } else heat = 0; }
       const pv = at(ps, m); let ex = pv ? parseFloat(pv.s) : 0; if (!isFinite(ex)) ex = 0; if (p.sign === "import") ex = -ex;
       const tv = at(ts, m), temp = tv && tv.a && tv.a.current_temperature != null ? Number(tv.a.current_temperature) : null;
-      pts.push({ t: m, heat, pv: Math.max(0, ex) + heat, temp });
+      pts.push({ t: m, heat, pv: htrFrost(h) ? (p.sensor && pv ? Math.max(0, ex + heat) : 0) : Math.max(0, ex) + heat, temp });  /* bei Frost zählt Netzbezug nicht als PV */
     }
+    const fr = htrFrost(h), grid = (q, w) => fr && q.pv < w * 0.5;
+    let wasGrid = false;
     let kwh = 0, pvk = 0, mins = 0; const ev = []; let prev = 0;
     for (const q of pts) {
       kwh += (q.heat * 5) / 60000; pvk += (Math.min(q.heat, q.pv) * 5) / 60000; if (q.heat > 0) mins += 5;
-      if (q.heat > 0 && prev === 0) ev.push({ t: q.t, c: "#34d399", x: "Heizer an", y: `Überschuss ${wfmt(q.pv)}${stepsOf(h).length > 1 ? " · Stufe " + (stepsOf(h).indexOf(q.heat) + 1) : ""}${h.thermo_aus ? " · Thermostat aus" : ""}` });
-      if (q.heat === 0 && prev > 0) ev.push({ t: q.t, c: "#94a3b8", x: "Heizer aus", y: q.temp != null && q.temp >= (Number(h.ziel) || 99) - 0.3 ? `Zieltemperatur ${num(h.ziel, 1)} °C erreicht` : "Überschuss zu gering" }); if (h.thermo_aus && q.heat === 0 && prev > 0) ev[ev.length - 1].y += " · Thermostat regelt wieder";
-      if (q.heat > 0 && prev > 0 && q.heat !== prev) ev.push({ t: q.t, c: q.heat > prev ? "#fbbf24" : "#fb923c", x: q.heat > prev ? "Stufe erhöht" : "Stufe verringert", y: `${wfmt(prev)} → ${wfmt(q.heat)} bei ${wfmt(q.pv)} Überschuss` });
+      if (q.heat > 0 && prev === 0) ev.push({ t: q.t, c: "#34d399", x: "Heizer an", y: `${grid(q, q.heat) ? "Netzstrom (Frost)" : "Überschuss " + wfmt(q.pv)}${stepsOf(h).length > 1 ? " · Stufe " + (stepsOf(h).indexOf(q.heat) + 1) : ""}${h.thermo_aus ? " · Thermostat aus" : ""}` });
+      if (q.heat === 0 && prev > 0) ev.push({ t: q.t, c: "#94a3b8", x: "Heizer aus", y: wasGrid || h.modus === "frost" ? "Zuheizen beendet" : q.temp != null && q.temp >= (Number(h.ziel) || 99) - 0.3 ? `Zieltemperatur ${num(h.ziel, 1)} °C erreicht` : "Überschuss zu gering" }); if (h.thermo_aus && q.heat === 0 && prev > 0) ev[ev.length - 1].y += " · Thermostat regelt wieder";
+      if (q.heat > 0 && prev > 0 && q.heat !== prev) ev.push({ t: q.t, c: q.heat > prev ? "#fbbf24" : "#fb923c", x: q.heat > prev ? "Stufe erhöht" : "Stufe verringert", y: `${wfmt(prev)} → ${wfmt(q.heat)}${grid(q, q.heat) ? "" : ` bei ${wfmt(q.pv)} Überschuss`}` });
+      if (q.heat > 0) wasGrid = grid(q, q.heat);
       prev = q.heat;
     }
-    return { steps: stepsOf(h), pts, kwh, pvk, mins, ev, hasT: pts.some((q) => q.temp != null) };
+    return { steps: stepsOf(h), pts, kwh, pvk, mins, ev, hasT: pts.some((q) => q.temp != null), noPv: fr && !p.sensor };
   }
   _hrChart(d) {
     const cw = this.clientWidth || 390, avail = cw >= 720 ? Math.min(780, cw * 0.94) : cw, W = Math.max(300, Math.min(748, Math.floor(avail - 32))), H = W < 500 ? 240 : 280, L = 42, R = d.hasT ? 34 : 10, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
@@ -4206,12 +4878,12 @@ class FensterHeizungPanel extends HTMLElement {
     const tv = d.pts.map((q) => q.temp).filter((v) => v != null), tlo = tv.length ? Math.floor(Math.min(...tv) - 1) : 0, thi = tv.length ? Math.ceil(Math.max(...tv) + 1) : 1;
     const x = (m) => L + (iw * m) / 1440, y = (w) => T + ih * (1 - w / wmax), yt = (t) => T + ih * (1 - (t - tlo) / (thi - tlo));
     this._hrGeo = { W, x, L, iw };
-    let s = `<svg class="hchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="PV-Überschuss und Heizerleistung">`;
+    let s = `<svg class="hchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.noPv ? "Heizerleistung" : "PV-Überschuss und Heizerleistung"}">`;
     for (let i = 0; i <= 4; i++) { const w = (wmax * i) / 4; s += `<line x1="${L}" x2="${W - R}" y1="${y(w)}" y2="${y(w)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${y(w) + 4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${w >= 1000 ? num(w / 1000, 1) + " kW" : w + " W"}</text>`; }
     for (const hh of [0, 6, 12, 18, 24]) s += `<line x1="${x(hh * 60)}" x2="${x(hh * 60)}" y1="${T}" y2="${T + ih}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${x(hh * 60)}" y="${H - 8}" text-anchor="${hh === 0 ? "start" : hh === 24 ? "end" : "middle"}" font-size="10.5" fill="var(--mut)">${String(hh).padStart(2, "0")}:00</text>`;
     const a = d.pts[0], z = d.pts[d.pts.length - 1], dx = x(5) - x(0);
     for (const w of d.steps || []) if (w <= wmax) s += `<line x1="${L}" x2="${W - R}" y1="${y(w)}" y2="${y(w)}" stroke="var(--teal)" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>`;
-    s += `<path d="${d.pts.map((q, i) => `${i ? "L" : "M"}${x(q.t).toFixed(1)} ${y(q.pv).toFixed(1)}`).join(" ")} L${x(z.t)} ${T + ih} L${x(a.t)} ${T + ih} Z" fill="#fbbf24" opacity=".2"/><path d="${d.pts.map((q, i) => `${i ? "L" : "M"}${x(q.t).toFixed(1)} ${y(q.pv).toFixed(1)}`).join(" ")}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>`;
+    if (!d.noPv) s += `<path d="${d.pts.map((q, i) => `${i ? "L" : "M"}${x(q.t).toFixed(1)} ${y(q.pv).toFixed(1)}`).join(" ")} L${x(z.t)} ${T + ih} L${x(a.t)} ${T + ih} Z" fill="#fbbf24" opacity=".2"/><path d="${d.pts.map((q, i) => `${i ? "L" : "M"}${x(q.t).toFixed(1)} ${y(q.pv).toFixed(1)}`).join(" ")}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>`;
     for (const q of d.pts) if (q.heat > 0) s += `<rect x="${x(q.t).toFixed(1)}" y="${y(q.heat).toFixed(1)}" width="${(dx + 0.6).toFixed(1)}" height="${(T + ih - y(q.heat)).toFixed(1)}" fill="var(--teal)" opacity=".62"/>`;
     if (tv.length) {
       s += `<path d="${d.pts.filter((q) => q.temp != null).map((q, i) => `${i ? "L" : "M"}${x(q.t).toFixed(1)} ${yt(q.temp).toFixed(1)}`).join(" ")}" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="5 4"/>`;
@@ -4224,8 +4896,10 @@ class FensterHeizungPanel extends HTMLElement {
     const d = this._hrData; if (!d || !d.pts.length || !this._hrGeo) return;
     const sr = this.shadowRoot, p = d.pts.reduce((a, q) => (Math.abs(q.t - min) < Math.abs(a.t - min) ? q : a), d.pts[0]), xl = sr.getElementById("hxl"), out = sr.getElementById("hxr");
     if (xl) { xl.setAttribute("x1", this._hrGeo.x(p.t)); xl.setAttribute("x2", this._hrGeo.x(p.t)); }
-    if (out) out.innerHTML = `<b>${String(Math.floor(p.t / 60)).padStart(2, "0")}:${String(p.t % 60).padStart(2, "0")} Uhr</b><span><i style="background:#fbbf24"></i>Überschuss ${wfmt(p.pv)}</span><span><i style="background:var(--teal)"></i>Heizer ${p.heat > 0 ? wfmt(p.heat) : "aus"}</span>${p.temp != null ? `<span><i style="background:#7dd3fc"></i>${num(p.temp, 1)} °C</span>` : ""}`;
+    if (out) out.innerHTML = `<b>${String(Math.floor(p.t / 60)).padStart(2, "0")}:${String(p.t % 60).padStart(2, "0")} Uhr</b>${d.noPv ? "" : `<span><i style="background:#fbbf24"></i>Überschuss ${wfmt(p.pv)}</span>`}<span><i style="background:var(--teal)"></i>Heizer ${p.heat > 0 ? wfmt(p.heat) : "aus"}</span>${p.temp != null ? `<span><i style="background:#7dd3fc"></i>${num(p.temp, 1)} °C</span>` : ""}`;
   }
+  /* Heizerbericht ohne PV: Netzstrom statt PV-Anteil und Vorteil; `cost` = heutige Kosten, sonst geschätzt mit dem Strompreis */
+  _hrNetTiles(kwh, cost) { return `<div style="--a:#60a5fa"><span>${ic("bolt", 15)}aus dem Netz</span><b>${num(kwh, 1)} <small>kWh</small></b></div><div style="--a:#a78bfa"><span>${ic("flame", 15)}${cost == null ? "≈ Kosten" : "Kosten"}</span><b>${num(cost == null ? (kwh * this._price()) / 100 : cost, 2)} <small>€</small></b></div>`; }
   _hrBody(r, m) {
     const h = r.htr; if (!h) return `<div class="mut">Für diesen Raum ist kein Elektroheizer eingerichtet.</div>`;
     const p = this._pv(), vk = h.verlauf || {}, today = this._isoDay(0), days = Array.from({ length: 7 }, (_, i) => this._isoDay(i - 6));
@@ -4237,11 +4911,11 @@ class FensterHeizungPanel extends HTMLElement {
     else if (m.data) {
       const d = m.data; this._hrData = d;
       const share = d.kwh > 0 ? Math.round((d.pvk / d.kwh) * 100) : 0, gain = (d.pvk * Math.max(0, this._price() - this._feed())) / 100;
-      body = `<div class="hrt"><div style="--a:var(--teal)"><span>${ic("clock", 15)}Laufzeit</span><b>${hmin(d.mins)}</b></div><div style="--a:#fbbf24"><span>${ic("bolt", 15)}Energie</span><b>${num(d.kwh, 1)} <small>kWh</small></b></div><div style="--a:#34d399"><span>${ic("sun", 15)}aus PV</span><b>${share} <small>%</small></b></div><div style="--a:#a78bfa"><span>${ic("flame", 15)}Vorteil</span><b>${num(gain, 2)} <small>€</small></b></div></div>
-        <div class="hlg"><span><i style="background:#fbbf24"></i>PV-Überschuss</span><span><i style="background:var(--teal)"></i>Heizer (gestrichelt: Stufen)</span>${d.hasT ? `<span><i style="background:#7dd3fc"></i>Raumtemperatur</span>` : ""}</div>
+      body = `<div class="hrt"><div style="--a:var(--teal)"><span>${ic("clock", 15)}Laufzeit</span><b>${hmin(d.mins)}</b></div><div style="--a:#fbbf24"><span>${ic("bolt", 15)}Energie</span><b>${num(d.kwh, 1)} <small>kWh</small></b></div>${d.noPv ? this._hrNetTiles(d.kwh, m.day === today ? Number(h.heute_kosten) || 0 : null) : `<div style="--a:#34d399"><span>${ic("sun", 15)}aus PV</span><b>${share} <small>%</small></b></div><div style="--a:#a78bfa"><span>${ic("flame", 15)}Vorteil</span><b>${num(gain, 2)} <small>€</small></b></div>`}</div>
+        <div class="hlg">${d.noPv ? "" : `<span><i style="background:#fbbf24"></i>PV-Überschuss</span>`}<span><i style="background:var(--teal)"></i>Heizer (gestrichelt: Stufen)</span>${d.hasT ? `<span><i style="background:#7dd3fc"></i>Raumtemperatur</span>` : ""}</div>
         <div class="hcw">${this._hrChart(d)}</div><div class="hxr" id="hxr"></div>
         <div class="lsec" style="margin-top:14px">Ereignisse</div>${d.ev.length ? d.ev.map((e) => `<div class="hre"><em>${String(Math.floor(e.t / 60)).padStart(2, "0")}:${String(e.t % 60).padStart(2, "0")}</em><i style="background:${e.c}"></i><div><b>${e.x}</b><span>${e.y}</span></div></div>`).join("") : `<div class="mut sm">An diesem Tag hat der Heizer nicht geheizt.</div>`}
-        <div class="mut sm" style="margin-top:10px">Vorteil = PV-Strom statt Netzbezug (${num(this._price(), 2)} ct/kWh${p.price_mode === "entity" && p.price_sensor ? ", aktuell" : ""}) abzüglich entgangener Einspeisevergütung (${num(this._feed(), 2)} ct/kWh${p.feed_mode === "entity" && p.feed_sensor ? ", aktuell" : ""}).</div>`;
+        ${d.noPv ? `<div class="mut sm" style="margin-top:10px">Ohne PV-Sensor kommt der ganze Strom aus dem Netz.</div>` : `<div class="mut sm" style="margin-top:10px">Vorteil = PV-Strom statt Netzbezug (${num(this._price(), 2)} ct/kWh${p.price_mode === "entity" && p.price_sensor ? ", aktuell" : ""}) abzüglich entgangener Einspeisevergütung (${num(this._feed(), 2)} ct/kWh${p.feed_mode === "entity" && p.feed_sensor ? ", aktuell" : ""}).</div>`}`;
     }
     return `<div class="hrds">${chips}</div>${body}`;
   }
@@ -4251,10 +4925,11 @@ class FensterHeizungPanel extends HTMLElement {
     const pvd = (r, iso) => (iso === today ? Number(r.htr.heute_pv_kwh) || 0 : r.htr.verlauf && r.htr.verlauf[iso] ? Number(r.htr.verlauf[iso][1]) || 0 : 0);
     const tot = days.map((iso) => rs.reduce((a, r) => a + kw(r, iso), 0)), mx = Math.max(0.1, ...tot);
     const sum = tot.reduce((a, b) => a + b, 0), pvs = days.reduce((a, iso) => a + rs.reduce((b, r) => b + pvd(r, iso), 0), 0), gain = (pvs * Math.max(0, this._price() - this._feed())) / 100;
+    const noPv = !p.sensor && rs.every((r) => r.htr.modus === "frost");
     const cols = days.map((iso, i) => `<div class="hac"><em>${num(tot[i], 1)}</em><div class="hab">${rs.map((r) => `<b style="height:${(kw(r, iso) / mx) * 100}%;background:${r.color}" title="${esc(r.name)} ${num(kw(r, iso), 1)} kWh"></b>`).join("")}</div><span>${new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2)}</span></div>`).join("");
-    return `<div class="hrt"><div style="--a:#fbbf24"><span>${ic("bolt", 15)}Energie, 7 Tage</span><b>${num(sum, 1)} <small>kWh</small></b></div><div style="--a:#34d399"><span>${ic("sun", 15)}aus PV</span><b>${sum > 0 ? Math.round((pvs / sum) * 100) : 0} <small>%</small></b></div><div style="--a:#a78bfa"><span>${ic("flame", 15)}Vorteil</span><b>${num(gain, 2)} <small>€</small></b></div><div style="--a:var(--teal)"><span>${ic("clock", 15)}Heizer</span><b>${rs.length}</b></div></div>
+    return `<div class="hrt"><div style="--a:#fbbf24"><span>${ic("bolt", 15)}Energie, 7 Tage</span><b>${num(sum, 1)} <small>kWh</small></b></div>${noPv ? this._hrNetTiles(sum, null) : `<div style="--a:#34d399"><span>${ic("sun", 15)}aus PV</span><b>${sum > 0 ? Math.round((pvs / sum) * 100) : 0} <small>%</small></b></div><div style="--a:#a78bfa"><span>${ic("flame", 15)}Vorteil</span><b>${num(gain, 2)} <small>€</small></b></div>`}<div style="--a:var(--teal)"><span>${ic("clock", 15)}Heizer</span><b>${rs.length}</b></div></div>
       <div class="hac-w">${cols}</div><div class="hlg">${rs.map((r) => `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`).join("")}</div>
-      <div class="lsec" style="margin-top:12px">Pro Raum</div>${rs.map((r) => { const k = days.reduce((a, iso) => a + kw(r, iso), 0), pk = days.reduce((a, iso) => a + pvd(r, iso), 0); return `<div class="hre"><i style="background:${r.color}"></i><div style="flex:1"><b>${esc(r.name)}</b><span>${wfmt(r.htr.watt)} · Ziel ${num(r.htr.ziel, 1)} °C</span></div><div style="text-align:right"><b>${num(k, 1)} kWh</b><span>${k > 0 ? Math.round((pk / k) * 100) : 0} % PV</span></div></div>`; }).join("")}`;
+      <div class="lsec" style="margin-top:12px">Pro Raum</div>${rs.map((r) => { const k = days.reduce((a, iso) => a + kw(r, iso), 0), pk = days.reduce((a, iso) => a + pvd(r, iso), 0); return `<div class="hre"><i style="background:${r.color}"></i><div style="flex:1"><b>${esc(r.name)}</b><span>${wfmt(r.htr.watt)} · Ziel ${num(r.htr.modus === "frost" && r.htr.frost ? r.htr.frost.ziel : r.htr.ziel, 1)} °C</span></div><div style="text-align:right"><b>${num(k, 1)} kWh</b><span>${noPv ? "Netzstrom" : `${k > 0 ? Math.round((pk / k) * 100) : 0} % PV`}</span></div></div>`; }).join("")}`;
   }
   _repOpen(id) { this._modal = { type: "rep", id, day: this._isoDay(0), keepScroll: 99999 }; this._repLoad(this._modal); this._renderModal(); }
   async _repLoad(m) {
@@ -4510,10 +5185,11 @@ class FensterHeizungPanel extends HTMLElement {
   _pvChip() { if (!this._htrRooms().length) return ""; const w = this._pvNow(); return w == null ? "" : `<span class="chip">${ic("bolt", 16)}PV-Überschuss ${wfmt(w)}</span>`; }
   _htrBox(r) {
     const h = r.htr; if (!h) return "";
-    const [lab, c] = HTR[h.status] || HTR.aus, on = h.status === "pv", share = h.heute_kwh > 0 ? Math.round((h.heute_pv_kwh / h.heute_kwh) * 100) : null;
-    return `<div class="htr ${c}"><div class="htrh"><span class="htri">${ic("bolt", 18)}</span><div class="htrt"><b>Elektroheizer</b><span>${on ? (stepsOf(h).length > 1 ? `Stufe ${h.stufe} von ${stepsOf(h).length} · ` : "Heizt mit PV-Überschuss · ") + wfmt(h.watt_now) : lab}</span></div>
+    const [, c] = HTR[h.status] || HTR.aus, on = htrOn(h), share = h.heute_kwh > 0 ? Math.round((h.heute_pv_kwh / h.heute_kwh) * 100) : null, many = stepsOf(h).length > 1;
+    const head = on ? `${many ? `Stufe ${h.stufe} von ${stepsOf(h).length} · ` : ""}${h.status === "frost" ? "Zuheizen bei Frost (Netzstrom) · " : many ? "" : "Heizt mit PV-Überschuss · "}${wfmt(h.watt_now)}` : this._htrLab(h);
+    return `<div class="htr ${c}${h.status === "frost" ? " frun" : ""}"><div class="htrh"><span class="htri">${ic("bolt", 18)}</span><div class="htrt"><b>Elektroheizer</b><span>${head}</span></div>
       <button class="why" data-act="hrep" data-id="${esc(r.id)}" aria-label="Heizer-Bericht">${ic("chart", 13)}Bericht</button>${r.htrSw ? `<button class="sw ${r.htrOn ? "on" : ""}" data-act="sw" data-sw="${esc(r.htrSw)}" aria-pressed="${!!r.htrOn}" aria-label="Elektroheizer ein oder aus"></button>` : ""}</div>
-      ${this._stepBar(h)}<div class="htrm"><span>${num(h.heute_kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}</span><span>${hmin(h.heute_min)} Laufzeit</span><span>Ziel ${num(h.ziel, 1)} °C</span></div>${h.thermo_aus ? (on ? `<div class="htrn">${ic("check", 13)}Thermostat ist aus, solange der Heizer läuft</div>` : `<div class="htrn mut">${ic("clock", 13)}Thermostat regelt, bis der Heizer startet</div>`) : ""}</div>`;
+      ${this._stepBar(h)}${htrFrost(h) ? this._htrFrostMeta(h, share) : `<div class="htrm"><span>${num(h.heute_kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}</span><span>${hmin(h.heute_min)} Laufzeit</span><span>Ziel ${num(h.ziel, 1)} °C</span></div>`}${this._htrKeep(h) ? `<div class="htrn">${ic("check", 13)}Bei Frost bleiben die Heizkörper an</div>` : h.modus !== "frost" && h.thermo_aus ? (on ? `<div class="htrn">${ic("check", 13)}Thermostat ist aus, solange der Heizer läuft</div>` : `<div class="htrn mut">${ic("clock", 13)}Thermostat regelt, bis der Heizer startet</div>`) : ""}</div>`;
   }
   _presetRows(d, st, row) {
     const e = st[d.htr_entity]; if (!d.htr_entity || !d.htr_entity.startsWith("climate.") || !e) return "";
@@ -4526,6 +5202,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _seg2(d, k, opts) { return `<div class="seg oseg">${opts.map(([v, l]) => `<button class="${d[k] === v ? "sel" : ""}" data-act="oset" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`; }
   _stepScale(h) {
+    if (h.modus === "frost") return "";
     const st = stepsOf(h), p = this._pv(); let av = this._pvNow(); if (av != null) av = Math.max(0, av - this._htrRooms().filter((x) => x.htr !== h && (x.htr.prio || 9) < (h.prio || 9)).reduce((a, x) => a + (Number(x.htr.watt_now) || 0), 0)); if (av == null || h.status === "warm" || h.status === "aus" || h.status === "zeit") return "";
     const th = st.map((w) => w + p.reserve), max = Math.max(av, th[th.length - 1]) * 1.05, pc = (w) => Math.min(100, (w / max) * 100);
     const i = h.status === "pv" ? (h.stufe || 1) - 1 : -1, auto = h.auto !== "off";
@@ -4534,12 +5211,12 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _stepBar(h) {
     const st = stepsOf(h), p = this._pv();
-    return `${st.length > 1 ? `<div class="stp">${st.map((w, i) => `<span class="${h.status === "pv" && h.stufe === i + 1 ? "on" : ""}"><b>${i + 1}</b>${wfmt(w)}${h.presets && h.presets[i] ? `<small>${esc(h.presets[i])}</small>` : ""}</span>`).join("")}</div>` : ""}${this._stepScale(h)}${h.status === "wartet" ? `<div class="htrn mut">${ic("bolt", 13)}Startet ab ${wfmt(st[0] + p.reserve)} Überschuss (Stufe 1 plus ${wfmt(p.reserve)} Reserve)</div>` : ""}`;
+    return `${st.length > 1 ? `<div class="stp">${st.map((w, i) => `<span class="${htrOn(h) && h.stufe === i + 1 ? "on" : ""}"><b>${i + 1}</b>${wfmt(w)}${h.presets && h.presets[i] ? `<small>${esc(h.presets[i])}</small>` : ""}</span>`).join("")}</div>` : ""}${this._stepScale(h)}${h.status === "wartet" ? `<div class="htrn mut">${ic("bolt", 13)}Startet ab ${wfmt(st[0] + p.reserve)} Überschuss (Stufe 1 plus ${wfmt(p.reserve)} Reserve)</div>` : ""}`;
   }
   _htrChip(r) {
     const h = r.htr; if (!h) return "";
     const [lab, c] = HTR[h.status] || HTR.aus;
-    return `<span class="achip ${c}">${ic("bolt", 12)}${h.status === "pv" ? (stepsOf(h).length > 1 ? "Stufe " + h.stufe + " · " : "PV-Heizer ") + wfmt(h.watt_now) : lab}</span>`;
+    return `<span class="achip ${c}">${ic("bolt", 12)}${htrOn(h) ? (stepsOf(h).length > 1 ? "Stufe " + h.stufe + " · " : h.status === "frost" ? "Frost-Heizer " : "PV-Heizer ") + wfmt(h.watt_now) : lab}</span>`;
   }
   _pvBlock() {
     const rs = this._htrRooms(); if (!rs.length) return "";
@@ -4547,12 +5224,12 @@ class FensterHeizungPanel extends HTMLElement {
     const kwh = rs.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), pvk = rs.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
     const share = kwh > 0 ? Math.round((pvk / kwh) * 100) : 0, gain = (pvk * Math.max(0, this._price() - this._feed())) / 100, cap = Math.max(w ?? 0, tot, 1);
     const seg = rs.filter((r) => r.htr.watt_now > 0).map((r) => `<i style="width:${(r.htr.watt_now / cap) * 100}%;background:${r.color}" title="${esc(r.name)} ${wfmt(r.htr.watt_now)}"></i>`).join("");
-    const rk = this._rkOn();
-    return `<div class="card pvb${rk ? " rk2pvb" : ""}"><div class="pvh"><span class="pt">${rk ? this._gx("heater", 30, { stage: rs.some((r) => r.htr.watt_now > 0) ? 2 : 0, on: rs.some((r) => r.htr.watt_now > 0) }) : ic("bolt", 18)}PV-Heizer</span><button class="lnk" data-act="hrepall">${ic("chart", 15)}Bericht</button></div>
-      ${w == null ? `<div class="mut sm">Noch kein PV-Sensor gewählt. Das stellst du unter „Allgemein“ ein.</div>` : `<div class="pvbig"><b>${wfmt(w)}</b><span>PV-Überschuss${soc != null ? ` · Batterie ${num(soc)} %${p.soc_min ? ` (ab ${num(p.soc_min)} % für Heizer)` : ""}` : ""}</span></div>
+    const rk = this._rkOn(), anyFr = rs.some((r) => htrFrost(r.htr)), onlyFr = rs.every((r) => r.htr.modus === "frost"), cost = rs.reduce((a, r) => a + (Number(r.htr.heute_kosten) || 0), 0);
+    return `<div class="card pvb${rk ? " rk2pvb" : ""}"><div class="pvh"><span class="pt">${rk ? this._gx("heater", 30, { stage: rs.some((r) => r.htr.watt_now > 0) ? 2 : 0, on: rs.some((r) => r.htr.watt_now > 0) }) : ic("bolt", 18)}${anyFr ? "Elektroheizer" : "PV-Heizer"}</span><button class="lnk" data-act="hrepall">${ic("chart", 15)}Bericht</button></div>
+      ${w == null ? (onlyFr ? "" : `<div class="mut sm">Noch kein PV-Sensor gewählt. Das stellst du unter „Allgemein“ ein.</div>`) : `<div class="pvbig"><b>${wfmt(w)}</b><span>PV-Überschuss${soc != null ? ` · Batterie ${num(soc)} %${p.soc_min ? ` (ab ${num(p.soc_min)} % für Heizer)` : ""}` : ""}</span></div>
       <div class="pvbar">${seg}</div><div class="pvlg"><span>${wfmt(tot)} an Heizer verteilt</span><span>${wfmt(Math.max(0, w - tot))} frei</span></div>`}
-      <div class="pvrows">${rs.map((r) => { const h = r.htr, [lab, c] = HTR[h.status] || HTR.aus; return `<div class="pvr">${rk ? this._rkMiniById(r.id, "pvm") : `<i style="background:${r.color}"></i>`}<b>${esc(r.name)}${rk && stepsOf(h).length > 1 ? `<span class="rk2stp pv">${stepsOf(h).map((x, i) => `<i class="${h.status === "pv" && h.watt_now > 0 && h.stufe >= i + 1 ? "on" : ""}"></i>`).join("")}</span>` : ""}</b><span class="pill ${c}">${lab}</span><em>${h.watt_now > 0 ? (stepsOf(h).length > 1 ? `St. ${h.stufe}/${stepsOf(h).length} · ` : "") + wfmt(h.watt_now) : "bis " + wfmt(stepsOf(h).slice(-1)[0])}</em></div>`; }).join("")}</div>
-      <div class="pvt"><div><b>${num(kwh, 1)} kWh</b><span>Heizer heute</span></div><div><b>${share} %</b><span>aus PV-Überschuss</span></div><div><b>≈ ${num(gain, 2)} €</b><span>Vorteil heute</span></div></div></div>`;
+      <div class="pvrows">${rs.map((r) => { const h = r.htr, [lab, c] = HTR[h.status] || HTR.aus; return `<div class="pvr">${rk ? this._rkMiniById(r.id, "pvm") : `<i style="background:${r.color}"></i>`}<b>${esc(r.name)}${rk && stepsOf(h).length > 1 ? `<span class="rk2stp pv">${stepsOf(h).map((x, i) => `<i class="${htrOn(h) && h.watt_now > 0 && h.stufe >= i + 1 ? "on" : ""}"></i>`).join("")}</span>` : ""}</b><span class="pill ${c}">${lab}</span><em>${h.watt_now > 0 ? (stepsOf(h).length > 1 ? `St. ${h.stufe}/${stepsOf(h).length} · ` : "") + wfmt(h.watt_now) : "bis " + wfmt(stepsOf(h).slice(-1)[0])}</em></div>`; }).join("")}</div>
+      <div class="pvt"><div><b>${num(kwh, 1)} kWh</b><span>Heizer heute</span></div>${onlyFr ? `<div><b>${num(Math.max(0, kwh - pvk), 1)} kWh</b><span>aus dem Netz</span></div><div><b>${num(cost, 2)} €</b><span>Netzstrom heute</span></div>` : `<div><b>${share} %</b><span>aus PV-Überschuss</span></div><div><b>≈ ${num(gain, 2)} €</b><span>Vorteil heute</span></div>`}</div></div>`;
   }
   _airLite(r) {
     if (r.airOff || r.humEid) return null;
@@ -4745,6 +5422,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (f === "gpvs" || f === "gpvb") { this._gen.pv = { ...this._pv(), [f === "gpvs" ? "sensor" : "soc_sensor"]: t.value }; this._saveGen(); this._render(); this._renderModal(); return true; }
     if (f === "gpvp") { this._gen.pv = { ...this._pv(), [t.dataset.p + "_sensor"]: t.value }; this._saveGen(); this._render(); this._renderModal(); return true; }
     if (f === "gpvn") { const v = Number(t.value), lo = t.min !== "" && t.min != null ? Number(t.min) : 0, hi = t.max !== "" && t.max != null ? Number(t.max) : 100; this._gen.pv = { ...this._pv(), [t.dataset.k]: isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : 0 }; this._saveGen(); this._render(); this._renderModal(); return true; }
+    if (f === "gfr") { const v = Number(t.value), k = t.dataset.k; if (t.value !== "" && isFinite(v)) { this._gen.frost = { ...this._frost(), [k]: Math.min(Number(t.max), Math.max(Number(t.min), k === "watt" ? Math.round(v) : Math.round(v * 10) / 10)) }; this._saveGen(); } this._render(); this._renderModal(); return true; }
     if (f === "gth") { const v = Math.min(35, Math.max(5, Number(t.value) || 18)); this._gen.summer = { ...this._gen.summer, temp: v }; this._saveGen(); this._render(); this._renderModal(); return true; }
     if (f === "rsfile") {
       const file = t.files && t.files[0]; if (!file) return true;
@@ -4832,12 +5510,19 @@ class FensterHeizungPanel extends HTMLElement {
     const bar = sr0 && sr0.querySelector(".mbar"), x = bar ? bar.scrollLeft : null, id = this._mdActive();
     /* Wischleisten (Werkzeuge im Baukasten, Ebenen, Etagen): Position merken, sonst springen sie bei jedem Neuaufbau an den Anfang zurück */
     const HS = ".grrail,.grl,.sffl", hsx = {}; if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { if (e.scrollLeft) hsx[e.className.split(" ")[0] + "|" + n] = e.scrollLeft; });
+    /* senkrechte Listen im Baukasten (Gegenstands-Katalog): Position und Suchtext merken */
+    const VS = ".grkl,.grprops,.grrail", vsx = {}; if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { if (e.scrollTop) vsx[e.className.split(" ")[0] + "|" + n] = e.scrollTop; });
+    const kq = sr0 && sr0.querySelector(".grkq"), kqv = kq ? kq.value : "", kqf = !!(kq && sr0.activeElement === kq);
     const keep = {}; if (sr0) sr0.querySelectorAll("img[data-keep]").forEach((i) => { keep[i.getAttribute("src")] = i; });  /* Bilder behalten, sonst flackern sie bei jedem Neuaufbau */
     const kk = {}; if (sr0) sr0.querySelectorAll("#main [data-kk]").forEach((e) => { kk[e.dataset.kk] = e; });  /* Raumbilder (Raumkarte 2.0): gleicher Zustand = altes Bild bleibt, Bewegung läuft weiter */
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
     try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
+    if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
+    if (this._grKatApply && sr0) this._grKatApply(sr0); if (this._grFit && sr0) this._grFit(sr0); if (this._grMarkDraw && sr0) this._grMarkDraw(sr0); if (this._grMeasDraw && sr0) this._grMeasDraw(sr0); if (this._grBelDraw && sr0) this._grBelDraw(sr0); if (this._grZrDraw && sr0) this._grZrDraw(sr0); if (this._grWlDraw && sr0) this._grWlDraw(sr0); if (this._grLnDraw && sr0) this._grLnDraw(sr0); if (this._grSchDraw && sr0) this._grSchDraw(sr0); if (this._grGdDraw && sr0) this._grGdDraw(sr0); if (this._grSlDraw && sr0) this._grSlDraw(sr0); if (this._grVbDraw && sr0) this._grVbDraw(sr0);
+    if (kqv && sr0) { const q = sr0.querySelector(".grkq"); if (q) { q.value = kqv; q.dispatchEvent(new Event("input", { bubbles: true })); if (kqf) q.focus(); sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; }); } }
     this._dkApply(sr0 && sr0.getElementById("main"));
+    this._umfDot();
     const nb = sr0 && sr0.querySelector(".mbar"); if (!nb) { this._mbId = id; return; }
     if (this._mbId !== id || x == null) {
       const t = nb.querySelector(".mtab.sel"); if (t) nb.scrollLeft = Math.max(0, t.offsetLeft - (nb.clientWidth - t.offsetWidth) / 2);
@@ -5036,23 +5721,23 @@ class FensterHeizungPanel extends HTMLElement {
   /* Grundriss-Raum dieses Messraums: von Hand (layout.gmap) oder automatisch über den Namen */
   _msGpPlanRooms() { const P = this._gpPlan && this._gpPlan(); if (!P || P.error || !Array.isArray(P.items)) return []; const fl = Object.fromEntries((P.floors || []).map((f) => [f.id, f.n])), many = (P.floors || []).length > 1; return P.items.filter((i) => i.t === "r").map((i) => ({ id: i.id, n: (many && fl[i.fl] ? fl[i.fl] + " · " : "") + (i.n || "ohne Namen"), item: i })); }
   _msGpCur(id, name) {
-    const gm = this._cfg.layout.gmap || {}, L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
+    const gm = this._gpGmap(), L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
     if (hand) return { id: hand, auto: false };
     const all = this._gpAll(), me = { id, name: name || (all.find((x) => x.id === id) || {}).name || "" }, a = L.find((p) => { const r = this._gpMatch(p.item, all.some((x) => x.id === id) ? all : [...all, me]); return r && r.id === id; });
     return a ? { id: a.id, auto: true } : { id: "", auto: false };
   }
   _msGpRow(M) {
     const L = this._msGpPlanRooms(); if (!L.length) return "";
-    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._cfg.layout.gmap || {}, all = this._gpAll();
+    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._gpGmap(), all = this._gpAll();
     const who = (pid) => { const v = gm[pid]; const r = v && v !== "-" ? all.find((x) => x.id === v) : null; return r && r.id !== M.id ? ` (jetzt: ${r.name})` : ""; };
     return `<div class="of"><div class="ol"><b>Im Grundriss</b><small>${cur.auto ? "automatisch über den Namen" : "Fläche aus dem Grundriss von Modul 11"}</small></div><div class="oc"><select class="osel" data-f="msxgp" aria-label="Fläche im Grundriss">
       <option value="" ${cur.id ? "" : "selected"}>– nicht im Grundriss –</option>${L.map((p) => `<option value="${esc(p.id)}" ${cur.id === p.id ? "selected" : ""}>${esc(p.n + who(p.id))}</option>`).join("")}</select></div></div>`;
   }
   _msGpApply(rec, pid) {
-    const g = { ...(this._cfg.layout.gmap || {}) }, auto = this._msGpCur(rec.id, rec.name);
+    const g = { ...this._gpGmap() }, auto = this._msGpCur(rec.id, rec.name);
     for (const k of Object.keys(g)) if (g[k] === rec.id) delete g[k];
     if (pid) g[pid] = rec.id; else if (auto.id && auto.auto) g[auto.id] = "-";   /* „nicht im Grundriss“ schlägt die Zuordnung über den Namen */
-    this._cfg.layout.gmap = g;
+    this._gpGmapSet(g);
   }
   _msModal() {
     const M = this._modal, d = M.draft, st = this._hass.states, isNew = !M.id;
@@ -6149,7 +6834,7 @@ class FensterHeizungPanel extends HTMLElement {
     d += (F1[type] || F1.wohnen)();
     /* Geräte im Raum: Elektroheizer an der Wand neben dem Fenster, Luftentfeuchter in der Ecke links */
     if (s.htr && !mess) {
-      const on = s.htr.status === "pv" && (Number(s.htr.watt_now) || 0) > 0, hx = 100, hy = 58;
+      const on = htrOn(s.htr) && (Number(s.htr.watt_now) || 0) > 0, hx = 100, hy = 58;
       d += `<rect x="${hx + 1}" y="${hy + 2}" width="36" height="24" rx="5" fill="#000" opacity=".18"/><rect x="${hx}" y="${hy}" width="36" height="24" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-opacity=".7"/>` +
         [0, 1, 2, 3, 4].map((i) => `<rect x="${hx + 5 + i * 5.6}" y="${hy + 5}" width="3.2" height="14" rx="1.6" fill="${on ? "#fb923c" : "#94a3b8"}"/>`).join("") +
         `<circle cx="${hx + 32}" cy="${hy + 3.6}" r="1.8" fill="${on ? "#fbbf24" : "#64748b"}"/>` +
@@ -6175,7 +6860,7 @@ class FensterHeizungPanel extends HTMLElement {
   /* Bildbereich: eigenes Foto (Vorrang) oder Raumbild. Der Schlüssel entscheidet, ob neu gezeichnet wird. */
   _rkPic(r, s, mini = false) {
     const ph = (this._cfg.layout.photos || {})[r.id], type = this._rkType(r), an = this._rkCfg().anim;
-    const key = [mini ? "m" : "c", r.id, type, s.k, s.open.length ? "o" : s.tilt.length ? "t" : "c", s.night ? 1 : 0, s.heating || (s.act === "heating") ? 1 : 0, an, ph ? ph.length + ph.slice(-12) : "", type === "carport" && this._out().t != null && this._out().t <= 0 ? "fr" : "", s.htr ? s.htr.status + (s.htr.status === "pv" && s.htr.watt_now > 0 ? "1" : "0") : "", (s.lfs || []).map((d) => { const L = d.S.live || {}; return (L.running || (L.on && !L.has_pw) ? "r" : "s") + (L.full ? "f" : "") + (L.fill != null ? Math.round(L.fill * 10) : ""); }).join(","), s.here ? "p" : ""].join("|");
+    const key = [mini ? "m" : "c", r.id, type, s.k, s.open.length ? "o" : s.tilt.length ? "t" : "c", s.night ? 1 : 0, s.heating || (s.act === "heating") ? 1 : 0, an, ph ? ph.length + ph.slice(-12) : "", type === "carport" && this._out().t != null && this._out().t <= 0 ? "fr" : "", s.htr ? s.htr.status + (htrOn(s.htr) && s.htr.watt_now > 0 ? "1" : "0") : "", (s.lfs || []).map((d) => { const L = d.S.live || {}; return (L.running || (L.on && !L.has_pw) ? "r" : "s") + (L.full ? "f" : "") + (L.fill != null ? Math.round(L.fill * 10) : ""); }).join(","), s.here ? "p" : ""].join("|");
     const cls = `rk2art${s.k === "aus" ? " gr" : ""}${mini ? " mini" : ""}${s.night ? " nt" : ""}`;
     if (ph) return `<div class="${cls} ph" data-kk="${esc(key)}" data-an="${an}" style="background-image:url('${esc(ph)}');--c:${s.col}"><i class="rkv"></i></div>`;
     return `<div class="${cls}" data-kk="${esc(key)}" data-an="${an}" style="--c:${s.col}">${this._rkArt(type, s)}</div>`;
@@ -6241,7 +6926,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!s.pts.length) return adm ? `<button class="rk2pl none" data-act="plan" data-id="${id}">${ic("plus", 15)}Heizplan einrichten</button>` : "";
     const segs0 = segs(s.pts, s.today), t0 = s.today * 1440, nm = s.now % 1440;
     const cuts = s.pts.filter((p) => p.w > s.now && p.w < t0 + 1440).filter((p, i, a) => (i ? a[i - 1].t : s.curPlan) !== p.t).slice(0, 2);
-    const cap = !s.planOn ? (s.away ? "Heizplan ruht · Abwesenheit" : s.summer ? "Heizplan ruht · Sommermodus" : "Heizplan aus") : `Jetzt <b>${num(s.curPlan, 1)}°</b>${cuts.map((p) => ` · ab ${fmtT(p.w % 1440)} <b>${num(p.t, 1)}°</b>`).join("")}${r.htr ? ` · <span class="nw"><span class="sun">☀</span> PV-Heizer</span>` : ""}${s.pres && s.pres.anwesend && !s.pres.gesperrt ? ` · <span class="nw pr">● ${s.pres.modus === "exact" ? "genau" : "mind."} ${num(s.pres.temp, 1)}°</span>` : ""}`;
+    const cap = !s.planOn ? (s.away ? "Heizplan ruht · Abwesenheit" : s.summer ? "Heizplan ruht · Sommermodus" : "Heizplan aus") : `Jetzt <b>${num(s.curPlan, 1)}°</b>${cuts.map((p) => ` · ab ${fmtT(p.w % 1440)} <b>${num(p.t, 1)}°</b>`).join("")}${r.htr ? ` · <span class="nw"><span class="sun">${r.htr.modus === "frost" ? "❄" : "☀"}</span> ${r.htr.modus === "frost" ? "Frost-Heizer" : htrFrost(r.htr) ? "Elektroheizer" : "PV-Heizer"}</span>` : ""}${s.pres && s.pres.anwesend && !s.pres.gesperrt ? ` · <span class="nw pr">● ${s.pres.modus === "exact" ? "genau" : "mind."} ${num(s.pres.temp, 1)}°</span>` : ""}`;
     const inner = `<div class="rk2bd${s.planOn ? "" : " off"}">${segs0.map((g) => `<i style="flex:${g.e - g.s};background:${this._rkCol(g.t, s.lo, s.hi)}" title="${fmtT(g.s)}–${fmtT(g.e % 1440 || 1440)} · ${num(g.t, 1)} °C"></i>`).join("")}<b style="left:${(nm / 14.4).toFixed(2)}%"></b></div>
       <div class="tla"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="rk2pc">${ic("plan", 14)}<span>${cap}</span></div>`;
     return adm ? `<button class="rk2pl" data-act="plan" data-id="${id}" aria-label="Heizplan bearbeiten">${inner}</button>` : `<div class="rk2pl">${inner}</div>`;
@@ -6294,7 +6979,7 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>${esc(r.name)}</b><span><i class="rk2dot" style="background:${s.col}"></i>${esc(s.lab)} · ${esc(this._rkTypeName(this._rkType(r)))}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="rk2menu">${it("why", "info", "Warum?", "Was die Regelung gerade tut und weshalb")}${it("rep", "chart", "Bericht", "Temperatur, Fenster und Pausen eines Tages")}
-      ${r.htr ? it("rkhtr", "bolt", "Elektroheizer", "Stufen, Laufzeit, Bericht") + it("hrep", "chart", "Heizer-Bericht", "Elektroheizer mit PV-Überschuss") : adm ? it("ehxnew", "bolt", "Elektroheizer hinzufügen", "Heizen mit PV-Überschuss in diesem Raum") : ""}
+      ${r.htr ? it("rkhtr", "bolt", "Elektroheizer", "Stufen, Laufzeit, Bericht") + it("hrep", "chart", "Heizer-Bericht", `Elektroheizer ${this._ehModeText(r.htr.modus)}`) : adm ? it("ehxnew", "bolt", "Elektroheizer hinzufügen", "Mit PV-Überschuss oder bei Frost") : ""}
       ${s.lfs.map((d) => `<button class="rk2mi" data-act="lfrk" data-id="${id}" data-d="${esc(d.id)}">${ic("fan", 20)}<span><b>${esc(d.name)}</b><small>Luftentfeuchter · Standort, Tank, Statistik</small></span>${ic("chev", 16)}</button>`).join("")}
       ${adm ? it("plan", "plan", "Heizplan bearbeiten", s.pts.length ? "Zeiten und Temperaturen" : "Noch kein Heizplan") : ""}
       ${adm ? it("opt", "sliders", "Raumeinstellungen", "Fenster, Thermostate, Sensoren, Regelung") : ""}
@@ -6335,14 +7020,14 @@ class FensterHeizungPanel extends HTMLElement {
     return out.length ? `<div class="rk2dvs">${out.join("")}</div>` : "";
   }
   _rkHtrTile(r, h) {
-    const [lab] = HTR[h.status] || HTR.aus, st = stepsOf(h), on = h.status === "pv" && (Number(h.watt_now) || 0) > 0;
-    const tone = { pv: "#fb923c", wartet: "#f59e0b", soc: "#f59e0b", fenster: "#60a5fa", warm: "#2dd4bf" }[h.status] || "#94a3b8";
+    const [lab] = HTR[h.status] || HTR.aus, st = stepsOf(h), on = htrOn(h) && (Number(h.watt_now) || 0) > 0, fr = h.status === "frost";
+    const tone = { pv: "#fb923c", frost: "#fb923c", frost_wartet: "#f59e0b", frost_netz: "#f59e0b", frost_sensor: "#f59e0b", wartet: "#f59e0b", soc: "#f59e0b", fenster: "#60a5fa", warm: "#2dd4bf" }[h.status] || "#94a3b8";
     const share = h.heute_kwh > 0 ? Math.round((h.heute_pv_kwh / h.heute_kwh) * 100) : null;
     const val = on ? (st.length > 1 ? `Stufe ${h.stufe} · ${wfmt(h.watt_now)}` : wfmt(h.watt_now)) : lab;
-    const sub = [on ? "mit PV-Überschuss" : h.status === "wartet" && st.length ? `ab ${wfmt(st[0] + this._pv().reserve)} Überschuss` : "", h.heute_kwh > 0 ? `${num(h.heute_kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}` : ""].filter(Boolean).join(" · ");
+    const sub = [on ? (fr ? "bei Frost, Netzstrom" : "mit PV-Überschuss") : h.status === "frost_wartet" && h.frost && h.frost.rest_min ? `noch ${h.frost.rest_min} Min.` : h.status === "wartet" && st.length ? `ab ${wfmt(st[0] + this._pv().reserve)} Überschuss` : "", h.heute_kwh > 0 ? `${num(h.heute_kwh, 1)} kWh heute${share != null && h.modus !== "frost" ? ` · ${share} % PV` : ""}` : ""].filter(Boolean).join(" · ");
     const bar = st.length > 1 ? `<div class="rk2stp">${st.map((w, i) => `<i class="${on && h.stufe >= i + 1 ? "on" : ""}" title="Stufe ${i + 1} · ${wfmt(w)}"></i>`).join("")}</div>` : "";
     return `<div class="rk2dv${on ? " run" : ""}" style="--c:${tone}"><button class="rk2dvb" data-act="rkhtr" data-id="${esc(r.id)}" aria-label="Elektroheizer öffnen">
-      <span class="rk2dvi">${this._gx("heater", 38, { stage: on ? Math.min(3, h.stufe || 2) : 0, on })}</span><span class="rk2dvt"><small>Elektroheizer${on ? ` <i class="sun">☀</i>` : ""}</small><b>${esc(val)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}${bar}</span></button>
+      <span class="rk2dvi">${this._gx("heater", 38, { stage: on ? Math.min(3, h.stufe || 2) : 0, on })}</span><span class="rk2dvt"><small>Elektroheizer${on ? ` <i class="sun">${fr ? "❄" : "☀"}</i>` : ""}</small><b>${esc(val)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}${bar}</span></button>
       ${r.htrSw ? `<button class="sw ${r.htrOn ? "on" : ""}" data-act="sw" data-sw="${esc(r.htrSw)}" aria-pressed="${!!r.htrOn}" aria-label="Elektroheizer ein oder aus"></button>` : ""}</div>`;
   }
   _rkLfTile(r, d) {
@@ -6655,12 +7340,27 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _gpNorm(s) { return String(s || "").toLowerCase().replace(/zimmer|raum|[^a-zäöüß0-9]/g, ""); }
   /* Plan-Raum → Modul-1-Raum */
+  /* v0.18: Zuordnung Plan-Raum → Raum in Modul 1 wird in Modul 0 gepflegt (Snapshot „m1“); layout.gmap bleibt als Umzugs-Kopie und Rückfall */
+  _gpGmap() { const S = this._grS0 ? this._grS0() : null, m1 = (S && S.d && S.d.m1) || {}; return { ...(this._cfg.layout.gmap || {}), ...m1 }; }
+  /* Schreiben: layout.gmap (Umzugs-Kopie und Rückfall) und Modul 0 (m1) bleiben gleich; nur die Unterschiede gehen nach Modul 0 */
+  _gpGmapSet(g) {
+    const old = this._gpGmap(), patch = {}; new Set([...Object.keys(old), ...Object.keys(g)]).forEach((k) => { if ((g[k] || "") !== (old[k] || "")) patch[k] = g[k] || ""; });
+    this._cfg.layout.gmap = g;
+    const S = this._grS0 ? this._grS0() : null; if (!S || !Object.keys(patch).length) return;
+    const m1 = { ...((S.d && S.d.m1) || {}) }; Object.keys(patch).forEach((k) => { if (patch[k]) m1[k] = patch[k]; else delete m1[k]; }); if (S.d) S.d = { ...S.d, m1 };
+    if (this._hass && this._admin && this._admin()) this._hass.callWS({ type: "fenster_heizung/gr_set", m1: patch }).catch(() => {});
+  }
   _gpMatch(item, rooms) {
-    const gm = this._cfg.layout.gmap || {};
+    const gm = this._gpGmap();
     if (gm[item.id] === "-") return null;
     if (gm[item.id]) return rooms.find((r) => r.id === gm[item.id]) || null;
     const n = this._gpNorm(item.n); if (!n) return null;
-    return rooms.find((r) => this._gpNorm(r.name) === n) || rooms.find((r) => { const m = this._gpNorm(r.name); return m.length > 2 && (m.includes(n) || n.includes(m)); }) || null;
+    return rooms.find((r) => this._gpNorm(r.name) === n) || rooms.find((r) => { const m = this._gpNorm(r.name); return m.length > 2 && (m.includes(n) || n.includes(m)); }) || this._gpByRegister(item, rooms);
+  }
+  /* v0.17 (C1): findet der Name nichts, ordnet das Raum-Register über Sensoren und Bereich zu (Fenster, Thermostate, Temperatur des Modul-1-Raums liegen im selben Raum) */
+  _gpByRegister(item, rooms) {
+    if (!this._grRoomOf) return null;
+    return rooms.find((r) => [r.rtEid, ...(r.thermos || []), ...(r.windows || [])].filter(Boolean).some((e) => { const q = this._grRoomOf(e); return q && q.id === item.id; })) || null;
   }
   _gpView(rooms) {
     const P = this._gpPlan(), adm = this._admin();
@@ -6766,7 +7466,7 @@ class FensterHeizungPanel extends HTMLElement {
     const sum = `<div class="gpsum">${outc}<span>${ic("thermo", 14)}Ø innen <b>${tv.length ? num(tv.reduce((a, t) => a + t, 0) / tv.length, 1) + " °C" : "–"}</b></span>
       <span class="${nHeat ? "h" : ""}">${ic("flame", 14)}<b>${nHeat}</b> ${nHeat === 1 ? "heizt" : "heizen"}</span><span class="${nOpen ? "o" : ""}">${ic("windowOpen", 14)}<b>${nOpen}</b> Fenster offen</span>${rooms.some((r) => r.pres) ? `<span>${ic("user", 14)}<b>${nHere}</b> mit jemandem</span>` : ""}
       ${(() => { /* über alle Geschosse; „Kein Raum aus Modul 1“ (gmap „-“) zählt als bewusst leer */
-        const gm = this._cfg.layout.gmap || {}, un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
+        const gm = this._gpGmap(), un = P.items.filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)); if (!un.length) return "";
         const fn = Object.fromEntries(fls.map((f) => [f.id, f.n])), by = {}; un.forEach((i) => { by[i.fl] = (by[i.fl] || 0) + 1; });
         const where = fls.length > 1 ? " · " + fls.filter((f) => by[f.id]).map((f) => `${esc(f.n)} ${by[f.id]}`).join(", ") : "";
         return adm ? `<button class="u" data-act="gpun" title="Nächste freie Fläche zuordnen">${un.length} nicht zugeordnet${where}${ic("chev", 13)}</button>` : `<span class="u">${un.length} nicht zugeordnet${where}</span>`; })()}</div>`;
@@ -6798,7 +7498,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _gpMapModal(m) {
     const P = this._gpPlan(), it = P && P.items.find((i) => i.id === m.k); if (!it) return "";
-    const rooms = this._collect(true), ms = this._msList(), cur = (this._cfg.layout.gmap || {})[it.id] || "";
+    const rooms = this._collect(true), ms = this._msList(), cur = this._gpGmap()[it.id] || "";
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Raum zuordnen</b><span>Grundriss: ${esc(it.n || "ohne Namen")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="mut sm" style="margin:0 0 10px">Welcher Raum aus Modul 1 liegt hier? Danach färbt sich die Fläche nach seiner Temperatur. Auch Messräume lassen sich zuordnen – ein Außen-Messraum wird als Außenfläche gezeichnet (z. B. Terrasse oder Carport).</div>
@@ -6809,14 +7509,14 @@ class FensterHeizungPanel extends HTMLElement {
   _gpAct(a, b) {
     if (a === "gpfl") { this._gpFl = b.dataset.k; this._render(); return true; }
     if (a === "gpun") {   /* nächste nicht zugeordnete Fläche: Geschoss wechseln und „Raum zuordnen“ öffnen */
-      const P = this._gpPlan(), gm = this._cfg.layout.gmap || {}, all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
+      const P = this._gpPlan(), gm = this._gpGmap(), all = this._gpAll(), fo = ((P && P.floors) || []).map((f) => f.id);
       const un = ((P && P.items) || []).filter((i) => i.t === "r" && gm[i.id] !== "-" && !this._gpMatch(i, all)).sort((x, y) => (x.fl === this._gpFl ? -1 : 0) - (y.fl === this._gpFl ? -1 : 0) || fo.indexOf(x.fl) - fo.indexOf(y.fl));
       if (!un.length) return true;
       this._gpFl = un[0].fl; this._render(); this._modal = { type: "gpmap", k: un[0].id }; this._renderModal(); return true;
     }
     if (a === "gpmap") { this._modal = { type: "gpmap", k: b.dataset.k }; this._renderModal(); return true; }
-    if (a === "gpset") { const g = { ...(this._cfg.layout.gmap || {}) }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
-      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._cfg.layout.gmap = g; this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
+    if (a === "gpset") { const g = { ...this._gpGmap() }, v = b.dataset.id; if (v && v.startsWith("ms_")) for (const k of Object.keys(g)) if (g[k] === v) delete g[k];   /* ein Messraum hat genau eine Fläche */
+      if (v) g[b.dataset.k] = v; else delete g[b.dataset.k]; this._gpGmapSet(g); this._saveLayout(); this._modal = null; this._renderModal(); this._render(); return true; }
     if (a === "gpedit") { this._grEdit("fh"); return true; }   /* Modul 0 Build 3: Baukasten in Modul 0, danach zurück in die Wärmekarte */
     return false;
   }
@@ -6831,7 +7531,7 @@ class FensterHeizungPanel extends HTMLElement {
     const ids = [...(r.windows || []), r.modeEid, r.pres && r.pres.melder].filter(Boolean);
     c[k] = { busy: true, ts: now, ev: (c[k] && c[k].ev) || null };
     this._hass.callWS({ type: "history/history_during_period", start_time: new Date(now - 12 * 3600e3).toISOString(), end_time: new Date(now).toISOString(), entity_ids: ids, include_start_time_state: false, significant_changes_only: false, minimal_response: true, no_attributes: true })
-      .then((res) => { c[k] = { busy: false, ts: Date.now(), ev: this._zlEvents(r, res || {}) }; if (this._modal && this._modal.type === "why" && this._modal.id === k) this._renderModal(); })
+      .then((res) => { c[k] = { busy: false, ts: Date.now(), ev: this._zlEvents(r, res || {}) }; if (this._modal && (this._modal.type === "why" || this._modal.type === "tm2room") && this._modal.id === k) this._renderModal(); })
       .catch(() => { c[k] = { busy: false, ts: Date.now(), ev: [] }; if (this._modal && this._modal.type === "why") this._renderModal(); });
     return c[k];
   }
@@ -7411,7 +8111,7 @@ class FensterHeizungPanel extends HTMLElement {
     const back = this._modal && this._modal.type !== "ehwiz" ? this._modal : null, z = r ? this._ehRoomTemp(r).ziel : null;
     this._pkId = null;
     this._modal = { type: "ehwiz", step: 1, fixed: !!r, back, busy: false, err: "",
-      d: { room: r ? r.id : "", entity: "", name: "", tpl: "oel", steps: [800, 1200, 2000], txt: "", target: z != null && isFinite(z) ? Math.round(z * 2) / 2 : 21, thermo: "off", auto: "on", prio: 5, from: "", to: "", more: false } };
+      d: { room: r ? r.id : "", entity: "", name: "", tpl: "oel", steps: [800, 1200, 2000], txt: "", target: z != null && isFinite(z) ? Math.round(z * 2) / 2 : 21, thermo: "off", auto: "on", prio: 5, from: "", to: "", more: false, ...this._ehFrostDraft({ mode: this._pv().sensor ? "pv" : "frost" }) } };
     this._renderModal();
     try { this._ehD = await this._hass.callWS({ type: "fenster_heizung/heizer_get" }); } catch (_) { this._ehD = null; }
     if (this._modal && this._modal.type === "ehwiz") this._renderModal();
@@ -7436,7 +8136,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (M.step === 1) {
       const C = this._ehCands(), sug = C.free.filter((e) => S.EH_HINT.test(e + " " + ((st[e].attributes || {}).friendly_name || ""))).slice(0, 4);
       ok = !!d.entity;
-      body = `<h3 class="wzt">Welches Gerät?</h3><div class="mut sm" style="margin:-4px 0 8px">Ein Schalter (z. B. die Steckdose des Heizers) oder ein Klima-Gerät. Modul 1 schaltet es nur bei genug PV-Überschuss ein.</div>
+      body = `<h3 class="wzt">Welches Gerät?</h3><div class="mut sm" style="margin:-4px 0 8px">Ein Schalter (z. B. die Steckdose des Heizers) oder ein Klima-Gerät. Modul 1 schaltet es bei PV-Überschuss oder, wenn du das wählst, bei Frost ein.</div>
         ${sug.length ? `<div class="lsec">${ic("bolt", 15)}Passt wahrscheinlich</div><div class="lfkind">${sug.map((e) => `<button class="${d.entity === e ? "sel" : ""}" data-act="ehxent" data-k="${esc(e)}"><b>${esc(this._wzName(e))}</b><span>${esc(e)}${e.startsWith("climate.") ? ` · Klima-Gerät${((st[e].attributes || {}).preset_modes || []).length ? `, ${st[e].attributes.preset_modes.length} Voreinstellungen` : ""}` : " · Schalter"}</span></button>`).join("")}</div>` : ""}
         <div class="lsec">${ic("search", 15)}${sug.length ? "Oder ein anderes Gerät" : "Gerät wählen"}</div>
         ${this._wzSel(C.free, d.entity, "ehxe", `data-k="entity"`, "– Gerät wählen –", S.EH_HINT)}
@@ -7448,7 +8148,7 @@ class FensterHeizungPanel extends HTMLElement {
     } else if (M.step === 3) {
       ok = W.length > 0;
       const cl = d.entity.startsWith("climate."), pm = cl ? ((st[d.entity] || {}).attributes || {}).preset_modes || [] : [];
-      body = `<h3 class="wzt">Wie viel Leistung?</h3><div class="mut sm" style="margin:-4px 0 8px">Nach der Leistung entscheidet Modul 1, ob der Überschuss reicht. Hat der Heizer Stufen, wird bei mehr Überschuss höher geschaltet.</div>
+      body = `<h3 class="wzt">Wie viel Leistung?</h3><div class="mut sm" style="margin:-4px 0 8px">Nach der Leistung entscheidet Modul 1, ob PV-Überschuss oder Netzgrenze reichen. Hat der Heizer Stufen, wird bei mehr Überschuss höher geschaltet.</div>
         <div class="lfkind">${S.EH_TPL.map(([k, l, w, i]) => `<button class="${d.tpl === k ? "sel" : ""}" data-act="ehxtpl" data-k="${k}"><b>${ic(i, 14)} ${l}</b><span>${w.length > 1 ? w.map((x) => num(x, 0)).join(" · ") + " W" : `eine Stufe, ${num(w[0], 0)} W`}</span></button>`).join("")}
         ${d.entity.startsWith("switch.") && !M.edit ? `<button class="${d.tpl === "mess" ? "sel" : ""}" data-act="ehxtpl" data-k="mess"><b>${ic("chart", 14)} Messen</b><span>Mit dem Leistungssensor der Steckdose, Stufe für Stufe (je 30 Sekunden)</span></button>` : ""}
         <button class="${d.tpl === "own" ? "sel" : ""}" data-act="ehxtpl" data-k="own"><b>${ic("pencil", 14)} Eigene Werte</b><span>Leistung laut Typenschild, Stufen mit Komma trennen</span></button></div>
@@ -7458,17 +8158,21 @@ class FensterHeizungPanel extends HTMLElement {
         ${cl ? `<div class="gst">${ic("info", 15)}${pm.length ? `Klima-Gerät mit ${pm.length} Voreinstellungen: Die Stufen werden ihnen automatisch zugeordnet, ändern kannst du das in den Raumeinstellungen.` : "Klima-Gerät ohne Voreinstellungen: Modul 1 schaltet nur ein und aus (höchste Stufe)."}</div>` : W.length > 1 ? `<div class="gst">${ic("info", 15)}Eine Steckdose kennt nur Ein und Aus: Modul 1 rechnet mit der höchsten Stufe. Stell den Heizer am Gerät auf diese Stufe.</div>` : ""}`;
     } else {
       if (!d.name) d.name = this._wzName(d.entity) || "Elektroheizer";
-      ok = !!d.name.trim() && (!d.from === !d.to);
+      const fr = d.mode !== "pv", pvm = d.mode !== "frost";
+      ok = !!d.name.trim() && (!d.from === !d.to) && !(fr && room && !room.rtEid);
       body = `<h3 class="wzt">${M.edit ? "Regeln" : "Fast fertig"}</h3>
         <div class="lsec">${ic("pencil", 15)}Name</div><input class="otxt" type="text" maxlength="40" data-f="ehxname" value="${esc(d.name)}" aria-label="Name des Heizers">
         <div class="ehsum"><span>${ic("bolt", 15)}<b>${esc(this._wzName(d.entity))}</b></span><span>${ic("home", 15)}<b>${esc(room ? room.name : "–")}</b></span><span>${ic("flame", 15)}<b>${W.map((w) => num(w, 0)).join(" · ")} W</b></span></div>
-        ${row("Heizen bis", "Der Heizer schaltet ab, sobald der Raum so warm ist.", step("target", "°C", 0.5, 10, 30, 1))}
-        ${row("Thermostate, solange er heizt", "Ausschalten: Die Heizkörper des Raums ruhen, danach regeln sie wieder.", seg("thermo", [["off", "Ausschalten"], ["on", "Weiterlaufen"]]))}
-        ${W.length > 1 && d.entity.startsWith("climate.") ? row("Stufen regeln", "Automatisch: höhere Stufe bei mehr Überschuss.", seg("auto", [["on", "Automatisch"], ["off", "Fest"]])) : ""}
-        <button class="lnk" data-act="ehxmore" style="margin:8px 0 4px">${ic("chev", 14)} ${d.more ? "Weniger" : "Mehr Einstellungen (Priorität, Zeitfenster)"}</button>
-        ${d.more ? row("Priorität", "1 wird zuerst versorgt, wenn der Überschuss nicht für alle reicht.", step("prio", "", 1, 1, 9)) + row("Erlaubt ab", "Optional. Leer = ganztägig.", tin("from", "Erlaubt ab")) + row("Erlaubt bis", "", tin("to", "Erlaubt bis")) + (d.from || d.to ? `<button class="lnk" data-act="ehxnotime">Zeitfenster entfernen</button>` : "") : ""}
+        ${row("Wann soll er heizen?", this._pv().sensor ? "„Frost“ heizt auch mit Netzstrom zu, wenn der Raum zu kalt bleibt." : "Ohne PV-Sensor bleibt „PV-Überschuss“ ohne Wirkung. „Frost“ heizt mit Netzstrom.", seg("mode", [["pv", "PV-Überschuss"], ["frost", "Frost"], ["both", "Beides"]]))}
+        ${pvm ? row("Heizen bis", fr ? "Gilt für PV-Überschuss." : "Der Heizer schaltet ab, sobald der Raum so warm ist.", step("target", "°C", 0.5, 10, 30, 1)) : ""}
+        ${pvm ? row("Thermostate, solange er heizt", `Ausschalten: Die Heizkörper des Raums ruhen, danach regeln sie wieder.${fr ? " Bei Frost bleiben sie immer an." : ""}`, seg("thermo", [["off", "Ausschalten"], ["on", "Weiterlaufen"]])) : ""}
+        ${pvm && W.length > 1 && d.entity.startsWith("climate.") ? row("Stufen regeln", "Automatisch: höhere Stufe bei mehr Überschuss.", seg("auto", [["on", "Automatisch"], ["off", "Fest"]])) : ""}
+        ${fr ? this._ehFrostRows(d, room, W, row, step, tin) : ""}
+        <button class="lnk" data-act="ehxmore" style="margin:8px 0 4px">${ic("chev", 14)} ${d.more ? "Weniger" : pvm ? "Mehr Einstellungen (Priorität, Zeitfenster)" : "Mehr Einstellungen (Priorität)"}</button>
+        ${d.more ? row("Priorität", "1 wird zuerst versorgt, wenn Überschuss oder Netzgrenze nicht für alle reichen.", step("prio", "", 1, 1, 9)) + (pvm ? row(fr ? "PV erlaubt ab" : "Erlaubt ab", "Optional. Leer = ganztägig.", tin("from", "Erlaubt ab")) + row(fr ? "PV erlaubt bis" : "Erlaubt bis", "", tin("to", "Erlaubt bis")) + (d.from || d.to ? `<button class="lnk" data-act="ehxnotime">Zeitfenster entfernen</button>` : "") : "") : ""}
         ${!M.edit ? `<button class="btn2" data-act="ehxtest" style="width:100%;margin:8px 0 0" ${M.testUntil && M.testUntil > Date.now() ? "disabled" : ""}>${ic("play", 15)} ${M.testUntil && M.testUntil > Date.now() ? `Testlauf läuft noch ${Math.ceil((M.testUntil - Date.now()) / 1000)} s …` : "Testlauf (30 Sekunden ein)"}</button><div class="mut sm" style="margin:4px 0 0">Prüft, ob Modul 1 das Gerät schalten kann – unabhängig vom Überschuss. Danach ist es wieder wie vorher.</div>` : ""}
-        <div class="gst on">${ic("sun", 15)}${this._pvNow() != null ? `Heizt nur mit PV-Überschuss. Gerade frei: ${wfmt(Math.max(0, this._pvNow()))}${this._pvNow() >= Math.min(...W) ? " – er könnte gleich starten." : "."}` : "Heizt nur mit PV-Überschuss. Den Netz-Sensor wählst du unter Haus › Energiequellen."}</div>`;
+        <div class="gst on">${ic(pvm ? "sun" : "bolt", 15)}${!pvm ? "Heizt nur bei Frost, mit Netzstrom." : fr ? `Heizt mit PV-Überschuss. Bei Frost zusätzlich mit Netzstrom.${this._pv().sensor ? "" : " Den Netz-Sensor für PV wählst du unter Haus › Energiequellen."}` : this._pvNow() != null ? `Heizt nur mit PV-Überschuss. Gerade frei: ${wfmt(Math.max(0, this._pvNow()))}${this._pvNow() >= Math.min(...W) ? " – er könnte gleich starten." : "."}` : "Heizt nur mit PV-Überschuss. Den Netz-Sensor wählst du unter Haus › Energiequellen."}</div>`;
+      if (M.confirm) return this._ehConfirmModal(M, room, Math.max(...W));
     }
     return `<div class="ov" data-act="ehxcancel"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Elektroheizer ${M.edit ? "bearbeiten" : "hinzufügen"}">
       <div class="sh"><div><b>Elektroheizer ${M.edit ? "bearbeiten" : "hinzufügen"}</b><span>Schritt ${pos + 1} von ${steps.length}${room && M.fixed ? " · " + esc(room.name) : ""}</span></div><button class="ibtn" data-act="ehxcancel" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -7488,10 +8192,12 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _ehAct(a, b) {
     if (a === "ehxnew") { this._ehOpen(b.dataset.id || ""); return; }
+    if (a === "ehxfrp") { this._gen.frost = { ...this._frost(), price_on: b.dataset.k === "on" }; this._saveGen(); this._renderModal(); return; }
     if (this._ehAct3(a, b) || this._ehAct4(a, b)) return;
     const M = this._modal; if (!M || M.type !== "ehwiz") return;
     const d = M.d, steps = this._ehStepList(M), pos = steps.indexOf(M.step);
     M.err = "";
+    if (this._ehFrostAct(a, b)) return;
     if (a === "ehxcancel") { this._pkId = null; this._ehStopTick(); this._modal = M.back; this._renderModal(); return; }
     if (a === "ehxent") { d.entity = b.dataset.k; d.name = ""; }
     else if (a === "ehxroom") { d.room = b.dataset.k; if (!M.fixed) { const r = this._ehRooms().find((x) => x.id === d.room), z = r ? this._ehRoomTemp(r).ziel : null; if (z != null && isFinite(z)) d.target = Math.round(z * 2) / 2; } }
@@ -7510,14 +8216,15 @@ class FensterHeizungPanel extends HTMLElement {
   }
   async _ehSave() {
     const M = this._modal, d = M.d, W = this._ehSteps(d); if (M.busy) return;
+    if (d.mode !== "pv" && !d.frost_ok) { M.confirm = [false, false, false]; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; return; }
     M.busy = true; this._renderModal();
-    const heater = { room: d.room, entity: d.entity, name: d.name.trim(), steps: W, watt: Math.max(...W), target: d.target, thermo: d.thermo, auto: d.auto, prio: d.prio, from: d.from || null, to: d.to || null };
+    const heater = { room: d.room, entity: d.entity, name: d.name.trim(), steps: W, watt: Math.max(...W), target: d.target, thermo: d.thermo, auto: d.auto, prio: d.prio, from: d.from || null, to: d.to || null, ...this._ehFrostData(d) };
     if (M.edit) { delete heater.room; delete heater.entity; }
     try {
       const r = M.edit ? await this._hass.callWS({ type: "fenster_heizung/heizer_update", hid: M.edit, heater }) : await this._hass.callWS({ type: "fenster_heizung/heizer_add", heater });
       if (M.edit) { this._ehD = r; this._modal = M.back; this._renderModal(); this._render(); this._toast(`„${heater.name}“ gespeichert`); return; }
       this._ehD = r; this._modal = M.back && (M.back.type === "fh" || M.back.type === "ehlist") ? M.back : null;  /* Raumdialog nicht zurückholen: sein Entwurf kennt den Heizer noch nicht */ this._renderModal(); this._render();
-      this._toast(`„${heater.name}“ eingerichtet – heizt mit PV-Überschuss`);
+      this._toast(`„${heater.name}“ eingerichtet – heizt ${this._ehModeText(heater.mode)}`);
     } catch (e) { M.busy = false; M.err = (e && e.message) || "Speichern fehlgeschlagen"; this._renderModal(); }
   }
   _ehStepList(M) { return M.edit ? [3, 4] : M.fixed ? [1, 3, 4] : [1, 2, 3, 4]; }
@@ -7533,45 +8240,48 @@ class FensterHeizungPanel extends HTMLElement {
   /* Zeile im Reiter „Geräte“ der Modul-1-Einstellungen */
   _ehGeraeteRow() {
     const hs = this._ehRooms().filter((r) => r.htr), n = hs.length;
-    const txt = n === 1 ? `${esc(this._ehName(hs[0]))} · ${esc(hs[0].name)} · nur mit PV-Überschuss` : n ? `${n} Geräte: ${esc(hs.map((r) => this._ehName(r)).join(", "))}` : "Heizer mit PV-Überschuss einbinden";
+    const txt = n === 1 ? `${esc(this._ehName(hs[0]))} · ${esc(hs[0].name)} · ${htrFrost(hs[0].htr) ? this._ehModeText(hs[0].htr.modus) : "nur mit PV-Überschuss"}` : n ? `${n} Geräte: ${esc(hs.map((r) => this._ehName(r)).join(", "))}` : "Heizer für PV-Überschuss oder Frost einbinden";
     return `<button class="sxrow" data-act="ehxlist"><span class="sxi">${ic("bolt", 20)}</span><span class="sxt"><b>Elektroheizer</b><small>${txt}</small></span><em class="sxc ${n ? "ok" : ""}">${n ? "Eingerichtet" : "Neu"}</em><span class="sxg">${ic("chev", 16)}</span></button>`;
   }
   _ehListModal() {
     const M = this._modal, rooms = this._ehRooms(), hs = rooms.filter((r) => r.htr).sort((a, b) => ((a.htr.prio || 5) - (b.htr.prio || 5)) || a.name.localeCompare(b.name, "de")), adm = this._admin();
-    const rows = hs.map((r) => { const h = r.htr, on = h.status === "pv", ps = this._ehPaused(r), st = stepsOf(h); return `<button class="sxrow" data-act="rkhtr" data-id="${esc(r.id)}"><span class="sxi">${ic("bolt", 20)}</span><span class="sxt"><b>${esc(this._ehName(r))}</b><small>${esc(r.name)} · ${st.length > 1 ? `${st.length} Stufen bis ${wfmt(Math.max(...st))}` : wfmt(h.watt)}</small></span><em class="sxc ${on ? "ok" : ps ? "off" : ""}">${ps ? "pausiert" : on ? "☀ " + wfmt(h.watt_now) : "wartet"}</em><span class="sxg">${ic("chev", 16)}</span></button>`; }).join("");
+    const rows = hs.map((r) => { const h = r.htr, on = htrOn(h), ps = this._ehPaused(r), st = stepsOf(h); return `<button class="sxrow" data-act="rkhtr" data-id="${esc(r.id)}"><span class="sxi">${ic("bolt", 20)}</span><span class="sxt"><b>${esc(this._ehName(r))}</b><small>${esc(r.name)} · ${st.length > 1 ? `${st.length} Stufen bis ${wfmt(Math.max(...st))}` : wfmt(h.watt)}${h.modus === "both" ? " · PV und Frost" : h.modus === "frost" ? " · Frost" : ""}</small></span><em class="sxc ${on ? "ok" : ps ? "off" : ""}">${ps ? "pausiert" : on ? (h.status === "frost" ? "❄ " : "☀ ") + wfmt(h.watt_now) : "wartet"}</em><span class="sxg">${ic("chev", 16)}</span></button>`; }).join("");
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
       <div class="sh"><div><b>${M.back ? `<button class="lnk ehbk" data-act="ehxlback" aria-label="Zurück">‹</button>` : ""}Elektroheizer</b><span>Modul 1 · Geräte · ${hs.length ? `${hs.length} ${hs.length === 1 ? "Heizer" : "Heizer"}` : "noch keiner eingerichtet"}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="lsec">${ic("bolt", 15)}Deine Heizer</div>
       <div class="fhs"><div class="sxl">${rows || `<div class="mut sm" style="padding:12px 14px">Noch kein Elektroheizer eingerichtet.</div>`}</div>
       ${adm && rooms.some((r) => !r.htr) ? `<div style="padding:0 12px 12px"><button class="btn2 pri" data-act="ehxnew" style="width:100%">${ic("plus", 16)} Elektroheizer hinzufügen</button></div>` : ""}</div>
       ${this._ehTrashBlock()}
+      ${this._ehFrostRules(hs)}
       ${this._ehPvRules()}
       <div class="foot2">${M.back ? `<button class="btn2" data-act="ehxlback">Zurück</button>` : ""}<button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   /* PV-Regeln für alle Heizer (bis Build 2 im Reiter „Elektroheizer“) */
   _ehPvRules() {
-    const pv = this._pv(), pvn = this._pvNow(), rp = this._rate("price"), rf = this._rate("feed");
+    const pv = this._pv(), pvn = this._pvNow(), rp = this._rate("price"), rf = this._rate("feed"), hts = this._ehRooms().filter((r) => r.htr), anyFr = hts.some((r) => htrFrost(r.htr));
+    const prices = `<div class="hslk">${this._hsLink("pr", `Bezug ${num(rp, 2)} ct/kWh, Einspeisung ${num(rf, 2)} ct/kWh`)}</div>`;
+    if (!pv.sensor && hts.length && hts.every((r) => r.htr.modus === "frost")) return `<div class="mut sm" style="margin:10px 0 0">Alle Heizer laufen nur bei Frost. Kommt eine PV-Anlage dazu, wählst du den Netz-Sensor hier:</div><div class="hslk">${this._hsLink("en", "Netz noch nicht gewählt")}</div>${prices}`;
     const n = (k, l, u, h, lo, hi, st) => `<div class="of"><div class="ol"><b>${l}</b><span>${h}</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gpvn" data-k="${k}" value="${pv[k]}" min="${lo}" max="${hi}" step="${st}"><i>${u}</i></span></div></div>`;
     return `<div class="lsec">${ic("sun", 15)}PV-Regeln für alle Heizer</div><div class="fhs open fhst"><div class="sxrow stinfo"><span class="sxi">${ic("bolt", 20)}</span><span class="sxt"><b>PV-Überschuss für Elektroheizer${this._stHelpBtn("general.pv.reserve")}</b><small>${pv.sensor ? (pvn != null ? `${wfmt(pvn)} Überschuss, ${wfmt(this._htrTotal())} an Heizer verteilt.` : "Sensor gewählt, noch kein Wert.") : "Noch kein Sensor für die Einspeisung gewählt."}</small></span><em class="sxc ${pv.sensor ? "ok" : ""}">${pv.sensor ? "Eingerichtet" : "Offen"}</em></div><div class="fhb">
-      <div class="mut sm" style="margin:2px 0 4px">Elektroheizer heizen nur bei genug Überschuss. Diese Regeln gelten für alle Heizer.</div>
+      <div class="mut sm" style="margin:2px 0 4px">${anyFr ? "Diese Regeln gelten für den Betrieb mit PV-Überschuss." : "Elektroheizer heizen nur bei genug Überschuss. Diese Regeln gelten für alle Heizer."}</div>
       <div class="hslk">${this._hsLink("en", `Netz ${pv.sensor ? esc(this._wzName(pv.sensor)) + (pv.sign === "import" ? " (Bezug positiv)" : " (Einspeisung positiv)") : "noch nicht gewählt"}${pv.soc_sensor ? " · Ladestand " + esc(this._wzName(pv.soc_sensor)) : ""}`)}</div>
-      ${n("reserve", "Reserve", "W", "Bleibt zusätzlich zur Heizerleistung übrig.", 0, 2000, 50)}${n("delay", "Einschalten nach", "Min.", "So lange muss der Überschuss anliegen.", 0, 30, 1)}${n("minrun", "Mindestlaufzeit", "Min.", "Kürzer läuft ein Heizer nicht an einem Stück.", 0, 120, 5)}
+      ${n("reserve", "Reserve", "W", "Bleibt zusätzlich zur Heizerleistung übrig.", 0, 2000, 50)}${n("delay", "Einschalten nach", "Min.", "So lange muss der Überschuss anliegen.", 0, 30, 1)}${anyFr ? "" : n("minrun", "Mindestlaufzeit", "Min.", "Kürzer läuft ein Heizer nicht an einem Stück.", 0, 120, 5)}
       ${pv.soc_sensor ? n("soc_min", "Heizer erst ab", "%", "Die Batterie wird zuerst geladen.", 0, 100, 5) : ""}
       <div class="gst ${pvn != null ? "on" : ""}">${ic(pvn != null ? "bolt" : "info", 15)}${pvn != null ? `Aktuell ${wfmt(pvn)} Überschuss, ${wfmt(this._htrTotal())} an Heizer verteilt.` : "Noch kein Sensor gewählt."}</div></div></div>
-      <div class="hslk">${this._hsLink("pr", `Bezug ${num(rp, 2)} ct/kWh, Einspeisung ${num(rf, 2)} ct/kWh`)}</div>`;
+      ${prices}`;
   }
   /* Geräte-Blatt eines Heizers (Raumkarte, Liste) */
   _ehDevSheet(r) {
-    const adm = this._admin(), h = r.htr, on = h && h.status === "pv", ps = this._ehPaused(r), e = this._ehOf(r.id), st = h ? stepsOf(h) : [];
+    const adm = this._admin(), h = r.htr, on = htrOn(h), ps = this._ehPaused(r), e = this._ehOf(r.id), st = h ? stepsOf(h) : [];
     if (!h) return "";
     const it = (act, icon, t, sub, cls = "") => `<button class="rk2mi ${cls}" data-act="${act}" data-id="${esc(r.id)}">${ic(icon, 20)}<span><b>${t}</b><small>${sub}</small></span>${ic("chev", 16)}</button>`;
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>${esc(this._ehName(r))}</b><span>${esc(r.name)} · ${esc((h.entity || "").split(".")[0] === "climate" ? "Klima-Gerät" : "Schalter")}${ps ? " · pausiert" : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="rk2sht">${this._gx("heater", 64, { stage: on ? Math.min(3, h.stufe || 2) : 0, on })}</div>${this._htrBox(r)}
       ${adm ? `<div class="rk2menu" style="margin-top:10px">
-        ${it("ehxedit", "pencil", "Bearbeiten", `Name, Leistung${st.length > 1 ? ` (${st.length} Stufen)` : ""}, Heizen bis, Zeitfenster`)}
+        ${it("ehxedit", "pencil", "Bearbeiten", `Name, Leistung${st.length > 1 ? ` (${st.length} Stufen)` : ""}, ${htrFrost(h) ? "PV oder Frost, Regeln" : "Heizen bis, Zeitfenster"}`)}
         ${it("ehxmove", "home", "In anderen Raum stellen", "Statistik und Einstellungen ziehen mit")}
-        ${it("ehxpause", ps ? "play" : "pause", ps ? "Fortsetzen" : "Pausieren", ps ? "Heizt wieder mit PV-Überschuss" : "Bleibt eingerichtet, heizt nicht")}
+        ${it("ehxpause", ps ? "play" : "pause", ps ? "Fortsetzen" : "Pausieren", ps ? `Heizt wieder ${this._ehModeText(h.modus)}` : "Bleibt eingerichtet, heizt nicht")}
         ${it("ehxdel", "trash", "Heizer entfernen", "Gerät aus, Thermostate zurück, 30 Tage im Papierkorb", "dng")}
         ${it("hrep", "chart", "Bericht", "Überschuss, Stufen und Raumtemperatur eines Tages")}</div>` : ""}
       ${e ? "" : `<div class="mut sm" style="margin:8px 0 0">Wird geladen …</div>`}
@@ -7582,7 +8292,7 @@ class FensterHeizungPanel extends HTMLElement {
     const S = this.constructor, st = (e.steps && e.steps.length ? e.steps : [e.watt || 1500]), T = S.EH_TPL.find((x) => x[2].join() === st.join());
     this._pkId = null;
     this._modal = { type: "ehwiz", step: 3, fixed: true, edit: e.id, back: this._modal, busy: false, err: "",
-      d: { room, entity: e.entity, name: e.name, tpl: T ? T[0] : "own", steps: T ? T[2] : st, txt: st.join(", "), target: Number(e.target) || 21, thermo: e.thermo === "on" ? "on" : "off", auto: e.auto === "off" ? "off" : "on", prio: Number(e.prio) || 5, from: (e.from || "").slice(0, 5), to: (e.to || "").slice(0, 5), more: !!(e.from || Number(e.prio) !== 5) } };
+      d: { room, entity: e.entity, name: e.name, tpl: T ? T[0] : "own", steps: T ? T[2] : st, txt: st.join(", "), target: Number(e.target) || 21, thermo: e.thermo === "on" ? "on" : "off", auto: e.auto === "off" ? "off" : "on", prio: Number(e.prio) || 5, from: (e.from || "").slice(0, 5), to: (e.to || "").slice(0, 5), more: !!(e.from || Number(e.prio) !== 5), ...this._ehFrostDraft(e) } };
     this._renderModal();
   }
   _ehMoveModal() {
@@ -7610,7 +8320,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "ehxpause") {
       const r = this._ehRooms().find((x) => x.id === id), e = this._ehOf(id); if (!r || !e) { this._ehLoad(); return true; }
       const pause = !this._ehPaused(r);
-      this._ehCall({ type: "fenster_heizung/heizer_update", hid: e.id, heater: { paused: pause } }, pause ? `„${e.name}“ pausiert` : `„${e.name}“ heizt wieder mit PV-Überschuss`).then(() => this._renderModal());
+      this._ehCall({ type: "fenster_heizung/heizer_update", hid: e.id, heater: { paused: pause } }, pause ? `„${e.name}“ pausiert` : `„${e.name}“ heizt wieder ${this._ehModeText(e.mode)}`).then(() => this._renderModal());
       return true;
     }
     if (!M || M.type !== "ehmove") return false;
@@ -7747,9 +8457,98 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return false;
   }
+  /* ================= Modul 1 · Elektroheizer: Zusatzheizung bei Frost =================
+     Je Heizer „Wann soll er heizen?“ (PV-Überschuss, Frost, Beides). Frost heizt mit Netzstrom, wenn es draußen unter der
+     Frostgrenze und der Raum zu kalt ist; vor dem ersten Einschalten steht eine Sicherheitsabfrage. Für alle Heizer gelten
+     Netzleistung und Preisgrenze (Preis aus Modul 14, nur mit dynamischem Tarif). Die Regelung steht in heater.py/pvlogic.py. */
+  _frost() { return { ...FRDEF, ...((this._gen || {}).frost || {}) }; }
+  _ehModeText(m) { return m === "frost" ? "bei Frost" : m === "both" ? "bei PV-Überschuss und Frost" : "mit PV-Überschuss"; }
+  _ehFrostDraft(s = {}) {
+    const n = (k, d) => (s[k] === undefined || s[k] === null || s[k] === "" || !isFinite(Number(s[k])) ? d : Number(s[k]));
+    return { mode: s.mode === "frost" || s.mode === "both" ? s.mode : "pv", frost_out: n("frost_out", 0), frost_target: n("frost_target", 21), frost_wait: n("frost_wait", 20),
+      frost_from: String(s.frost_from || "06:00").slice(0, 5), frost_to: String(s.frost_to || "22:00").slice(0, 5), frost_run: n("frost_run", 60), frost_day: n("frost_day", 8), frost_stage: n("frost_stage", 1), frost_ok: s.frost_ok === "on" || s.frost_ok === true };
+  }
+  _ehFrostData(d) {
+    return { mode: d.mode, frost_out: d.frost_out, frost_target: d.frost_target, frost_wait: d.frost_wait, frost_from: d.frost_from, frost_to: d.frost_to, frost_run: d.frost_run, frost_day: d.frost_day, frost_stage: d.frost_stage, frost_ok: d.mode !== "pv" && d.frost_ok };
+  }
+  _ehFrostRows(d, room, W, row, step, tin) {
+    const stage = Math.max(1, Math.min(W.length, d.frost_stage)), watt = W[stage - 1] || 0, F = this._frost(), many = W.length > 1 && d.entity.startsWith("climate.");
+    const sensor = room && room.rtEid;
+    return `<div class="ehfr"><div class="lsec">❄ Zusatzheizung bei Frost</div>
+      ${sensor ? row("Raumsensor", "Pflicht. Ohne aktuelle Werte (2 Stunden) geht der Heizer aus.", `<span class="ehfrs">${ic("thermo", 15)}<b>${esc(this._wzName(room.rtEid))}</b></span>`) : `<div class="gbox">Für die Zusatzheizung braucht „${esc(room ? room.name : "der Raum")}“ einen Raumtemperatur-Sensor.${room ? `<button class="btn2" data-act="opt" data-id="${esc(room.id)}" style="width:100%;margin-top:8px">${ic("sliders", 15)} Raumeinstellungen öffnen</button>` : ""}</div>`}
+      ${row("Frostgrenze draußen", "Zugeheizt wird nur, wenn es draußen kälter ist. Ende erst 1 °C darüber.", step("frost_out", "°C", 0.5, -20, 10, 1))}
+      ${row("Zuheizen bis", "Start ab 0,5 °C darunter.", step("frost_target", "°C", 0.5, 10, 25, 1))}
+      ${row("Wartezeit", "So lange muss der Raum zu kalt sein. Der Heizkörper bekommt zuerst Zeit.", step("frost_wait", "Min.", 5, 0, 120))}
+      ${row("Uhrzeit ab", "Außerhalb bleibt der Heizer aus. Gleiche Zeiten = ganztägig.", tin("frost_from", "Frost erlaubt ab"))}${row("Uhrzeit bis", "", tin("frost_to", "Frost erlaubt bis"))}
+      ${row("Höchstens am Stück", "Danach 15 Min. Pause.", step("frost_run", "Min.", 15, 15, 180))}
+      ${row("Höchstens am Tag", "Danach bis Mitternacht aus.", step("frost_day", "Std.", 1, 1, 24))}
+      ${many ? row("Leistungsstufe bei Frost", `Stufe ${stage} · ${wfmt(watt)}`, step("frost_stage", "", 1, 1, W.length)) : ""}
+      ${watt > F.watt ? `<div class="gbox">${wfmt(watt)} liegen über der Netzleistung aller Heizer (${wfmt(F.watt)}). So heizt er bei Frost nicht. Ändern kannst du die Grenze in der Heizerliste.</div>` : `<div class="mut sm" style="margin:6px 0 0">Alle Frost-Heizer zusammen: höchstens ${wfmt(F.watt)}${F.price_on ? `, nur bis ${num(F.price, 1)} ct/kWh` : ""}. Einstellbar in der Heizerliste.</div>`}</div>`;
+  }
+  /* Sicherheitsabfrage vor dem ersten Einschalten */
+  _ehConfirmModal(M, room, watt) {
+    const items = ["Das Gerät hat Überhitzungs- und Kippschutz.", "Der Hersteller erlaubt den unbeaufsichtigten Betrieb.", `Die Steckdose ist für ${wfmt(watt)} ausgelegt, ohne Verlängerungskabel.`];
+    return `<div class="ov" data-act="ehxcfno"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Zusatzheizung einschalten">
+      <div class="sh"><div><b>Zusatzheizung einschalten?</b><span>${esc(M.d.name || "Elektroheizer")}${room ? " · " + esc(room.name) : ""}</span></div><button class="ibtn" data-act="ehxcfno" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="mut sm" style="margin:0 0 10px">Der Heizer läuft dann auch ohne Aufsicht und mit Netzstrom. Bitte bestätige:</div>
+      ${items.map((t, i) => `<button class="ehchk${M.confirm[i] ? " on" : ""}" data-act="ehxcfchk" data-i="${i}" role="checkbox" aria-checked="${!!M.confirm[i]}"><i>${M.confirm[i] ? ic("check", 16) : ""}</i><span>${t}</span></button>`).join("")}
+      <div class="gbox"><b>Empfohlen:</b> An der Steckdose ein automatisches Aus nach ${num(M.d.frost_run + 10)} Minuten einstellen. Das schützt, wenn Home Assistant ausfällt.</div>
+      ${M.err ? `<div class="gbox" style="margin-top:10px">${esc(M.err)}</div>` : ""}
+      <div class="foot2"><button class="btn2" data-act="ehxcfno">Abbrechen</button><button class="btn2 pri" data-act="ehxcfok" ${M.confirm.every(Boolean) && !M.busy ? "" : "disabled"}>Einschalten</button></div></div>`;
+  }
+  _ehFrostAct(a, b) {
+    const M = this._modal, d = M.d;
+    if (a === "ehxseg" && b.dataset.k === "mode") { if (b.dataset.v === "pv") d.frost_ok = false; return false; }
+    if (a === "ehxcfchk") { M.confirm[+b.dataset.i] = !M.confirm[+b.dataset.i]; }
+    else if (a === "ehxcfno") { M.confirm = null; }
+    else if (a === "ehxcfok") { if (!M.confirm || !M.confirm.every(Boolean)) return true; M.confirm = null; d.frost_ok = true; this._ehSave(); return true; }
+    else return false;
+    this._renderModal(); return true;
+  }
+  /* Heizerliste: Regeln für alle Heizer, sobald einer bei Frost heizt */
+  _ehFrostRules(rooms) {
+    const hs = rooms.filter((r) => htrFrost(r.htr)); if (!hs.length) return "";
+    const F = this._frost(), pv = this._pv(), live = (this._ehD && this._ehD.frost) || null, adm = this._admin();
+    const n = (f, k, l, u, h, v, lo, hi, st) => `<div class="of"><div class="ol"><b>${l}</b><span>${h}</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="${f}" data-k="${k}" value="${v}" min="${lo}" max="${hi}" step="${st}" ${adm ? "" : "disabled"}><i>${u}</i></span></div></div>`;
+    const ct = live && live.ct != null ? Number(live.ct) : null, high = F.price_on && ct != null && ct > F.price;
+    const price = !F.price_on ? "" : !live ? `<div class="gst">${ic("info", 15)}Strompreis wird geladen …</div>` : !live.tarif ? `<div class="gbox">Die Preisgrenze braucht Modul 14 mit dynamischem Tarif (Tibber oder Preis-Sensor). Ohne Preise wird trotzdem geheizt.</div>` : ct == null ? `<div class="gbox">Gerade liefert Modul 14 keinen Preis. Es wird trotzdem geheizt.</div>` : `<div class="gst ${high ? "" : "on"}">${ic("bolt", 15)}Strom jetzt ${num(ct, 1)} ct/kWh: ${high ? "zu teuer, Frost-Heizer warten" : "Zuheizen erlaubt"}.</div>`;
+    const big = hs.filter((r) => { const w = stepsOf(r.htr)[0]; return w > F.watt; });
+    return `<div class="lsec">❄ Frost-Regeln für alle Heizer</div><div class="fhs open fhst"><div class="fhb">
+      ${n("gfr", "watt", "Netzleistung aller Heizer", "W", "Mehr ziehen alle Frost-Heizer zusammen nie. Die Priorität entscheidet. Andere Verbraucher zählen nicht mit.", F.watt, 100, 20000, 100)}
+      ${big.length ? `<div class="gbox">${esc(big.map((r) => this._ehName(r)).join(", "))}: mehr Leistung als die Grenze, heizt so nicht bei Frost.</div>` : ""}
+      <div class="of"><div class="ol"><b>Preisgrenze (Modul 14)</b><span>Teurer als die Grenze: Frost-Heizer warten.</span></div><div class="oc"><div class="seg oseg">${[["off", "Aus"], ["on", "An"]].map(([k, l]) => `<button class="${(F.price_on ? "on" : "off") === k ? "sel" : ""}" data-act="ehxfrp" data-k="${k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div></div></div>
+      ${F.price_on ? n("gfr", "price", "Heizen nur bis", "ct/kWh", "Gesamtpreis je kWh.", F.price, -20, 200, 0.5) : ""}${price}
+      ${n("gpvn", "minrun", "Mindestlaufzeit", "Min.", `Kürzer läuft ein Heizer nicht an einem Stück${pv.sensor ? " (PV und Frost)" : ""}. Störungen schalten sofort ab.`, pv.minrun, 0, 120, 5)}</div></div>`;
+  }
+  _htrLab(h) {
+    const f = h.frost || {}, base = (HTR[h.status] || HTR.aus)[0];
+    if (h.status === "frost_wartet" && f.rest_min) return `Wartet noch ${f.rest_min} Min. auf den Heizkörper`;
+    if (h.status === "frost_pause" && f.rest_min) return `Pause · noch ${f.rest_min} Min.`;
+    if (h.status === "frost_mild" && f.aussen != null) return `Aus: draußen ${num(f.aussen, 1)} °C`;
+    if (h.status === "frost_preis") return "Strom über der Preisgrenze";
+    if (h.status === "frost_abwesend") return "Aus: abwesend oder Urlaub";
+    if (h.status === "frost_heizaus") return "Aus: Sommermodus oder Heizung aus";
+    if (h.status === "frost_ok") return "Sicherheitsabfrage fehlt (Heizer bearbeiten)";
+    if (h.status === "zeit" && h.modus === "frost") return "Außerhalb der Uhrzeit";
+    return base;
+  }
+  _htrKeep(h) { const f = h.frost; return !!(htrFrost(h) && f && (h.status === "frost" || (f.aussen != null && f.aussen < f.grenze))); }
+  _htrFrostMeta(h, share) {
+    const f = h.frost || {}, kwh = Number(h.heute_kwh) || 0, net = Math.max(0, kwh - (Number(h.heute_pv_kwh) || 0)), cost = num(Number(h.heute_kosten) || 0, 2), both = h.modus === "both";
+    const meta = both ? [`${num(kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}`, `${cost} € Netzstrom`, `PV bis ${num(h.ziel, 1)} °C · Frost bis ${num(f.ziel, 1)} °C`] : [`${num(net, 1)} kWh Netz heute`, `${cost} €`, `Ziel ${num(f.ziel, 1)} °C`];
+    const info = [f.aussen != null ? `Draußen ${num(f.aussen, 1)} °C` : "Draußen unbekannt", f.raum != null ? `Raum ${num(f.raum, 1)} °C` : "Raumsensor ohne Werte", `Frostgrenze ${num(f.grenze, 1)} °C`].join(" · ");
+    return `<div class="htrm">${meta.map((m) => `<span>${m}</span>`).join("")}</div><div class="htrn mut">${ic("thermo", 13)}${info}</div>`;
+  }
+  /* Modul 14: Hinweis auf die Preisgrenze der Frost-Heizer */
+  _ehTarifCard(S) {
+    const hs = this._htrRooms().filter((r) => htrFrost(r.htr)); if (!hs.length) return "";
+    const F = this._frost(), ct = S.now && S.now.ct != null ? Number(S.now.ct) : null, high = F.price_on && ct != null && ct > F.price;
+    return `<div class="card ehtf"><h2>❄ Frost-Heizer</h2><div class="mut sm">${F.price_on ? `Heizen bei Frost nur bis ${num(F.price, 1)} ct/kWh.${ct != null ? ` Jetzt ${num(ct, 1)} ct: <b>${high ? "zu teuer, sie warten" : "erlaubt"}</b>.` : ""}` : "Noch keine Preisgrenze: Bei Frost wird unabhängig vom Strompreis geheizt."}</div>
+      ${this._admin() ? `<button class="btn2" data-act="ehxlist" style="margin-top:10px">${ic("sliders", 16)} Preisgrenze einstellen</button>` : ""}</div>`;
+  }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -7778,7 +8577,8 @@ class FensterHeizungPanel extends HTMLElement {
     sr.addEventListener("pointermove", hhov); sr.addEventListener("pointerdown", hhov);
     sr.addEventListener("input", (e) => this._onInput(e.target));
     sr.addEventListener("pointerdown", (e) => { const g = e.target.closest("[data-handle]"); if (g) this._dragStart(e, g); });
-    sr.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.f === "enq") { const q = t.value.trim().toLowerCase(); let n = 0; t.closest(".pkbox").querySelectorAll(".pkrow").forEach((r) => { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; if (ok) n++; }); const z = t.closest(".pkbox").querySelector(".pkno"); if (z) z.hidden = n > 0; } });
+    sr.addEventListener("focusout", (e) => { if (this._renderHeld && e.target && e.target.classList && (e.target.classList.contains("grkq") || e.target.classList.contains("grzr"))) { this._renderHeld = false; setTimeout(() => this._render(), 50); } });
+    sr.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.f === "grzr") { const Z = this._grZrSt(); Z.i = Number(t.value); const c = (this._grZrC || {})[Z.day], lb = t.parentNode.querySelector(".grzt"); if (lb && c && c.d) lb.textContent = this._grZrTime(c.d, Z.i) + " Uhr"; this._grZrDraw(sr, Z.i); return; } if (t.dataset && t.dataset.f === "gfind") { this._grFindQ = t.value; const fr = t.parentNode.querySelector(".grfr"); if (fr) fr.innerHTML = this._grFindRes(t.value); return; } if (t.dataset && t.dataset.f === "enq") { const bx = t.closest(".grkc[data-pp]"); if (bx) { if (e.isTrusted) this._grPg = 0; this._grKatApply(sr); return; } const q = t.value.trim().toLowerCase(); let n = 0; t.closest(".pkbox").querySelectorAll(".pkrow").forEach((r) => { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; if (ok) n++; }); const z = t.closest(".pkbox").querySelector(".pkno"); if (z) z.hidden = n > 0; } });
     /* Uhrzeit aus zwei Feldern (Stunde, Minute) statt <input type="time">: Das Auswahlrad der Mac-App von Home Assistant
        (iPad-App auf dem Mac) bringt die App zum Absturz. Das unsichtbare Feld dahinter trägt Wert und data-Angaben wie bisher. */
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.tin) { e.stopImmediatePropagation(); this._tInDone(t); } }, true);
@@ -7841,11 +8641,19 @@ class FensterHeizungPanel extends HTMLElement {
       else if (t.dataset && t.dataset.f === "gname" && this._modal) { this._modal.draft.name = t.value; }
       else if (t.dataset && t.dataset.f === "time" && this._modal) { this._modal.draft.entries[+t.dataset.i].time = t.value || "00:00"; this._renderModal(); }
   }
-  _onInput(t) { if (t.dataset && t.dataset.f === "kmhist") { this._kmHist = { ...(this._kmHist || {}), txt: t.value }; return; } if (t.dataset && t.dataset.f === "wtf") { this._wtIn(t); return; } if (t.dataset && t.dataset.f && t.dataset.f.startsWith("adx") && this._adxInput && this._adxInput(t)) return; if (t.dataset && t.dataset.f === "sfpq") { const q = t.value.trim().toLowerCase(); t.closest(".sfpk").querySelectorAll(".sfprw").forEach((r) => { r.hidden = !!q && !(r.dataset.q || "").includes(q); }); return; } if (t.dataset && t.dataset.f === "stq") { this._stInput(t); return; } if (t.dataset && t.dataset.f === "pkq") { this._pkInput(t); return; } if (t.dataset && (t.dataset.f === "msxname" || t.dataset.f === "msxn") && this._msChange(t)) return; if (t.dataset && t.dataset.f === "lfxname" && this._lfChange(t)) return; if (t.dataset && t.dataset.f === "hpre" && this._modal && this._modal.type === "opt") { const D = this._modal.draft, a = Array.isArray(D.htr_presets) ? [...D.htr_presets] : []; a[+t.dataset.i] = t.value; D.htr_presets = a; return; } if (t.dataset && t.dataset.f === "oadd" && this._modal && this._modal.type === "opt") { if (t.value) { this._modal.draft[t.dataset.k].push(t.value); this._renderModal(); } return; } if (t.dataset && t.dataset.f === "oval" && this._modal && this._modal.type === "opt") { const D = this._modal.draft; D[t.dataset.k] = t.dataset.num ? (t.value === "" ? "" : Number(t.value)) : t.value; if (t.tagName === "SELECT" || t.dataset.k === "room_area") this._renderModal(); return; } if (t.dataset && t.dataset.f === "gname" && this._modal) this._modal.draft.name = t.value;  }
+  _onInput(t) { if (t.dataset && t.dataset.f === "umftext") { this._umfInput(t); return; } if (t.dataset && t.dataset.f === "kmhist") { this._kmHist = { ...(this._kmHist || {}), txt: t.value }; return; } if (t.dataset && t.dataset.f === "wtf") { this._wtIn(t); return; } if (t.dataset && t.dataset.f && t.dataset.f.startsWith("adx") && this._adxInput && this._adxInput(t)) return; if (t.dataset && t.dataset.f === "sfpq") { const q = t.value.trim().toLowerCase(); t.closest(".sfpk").querySelectorAll(".sfprw").forEach((r) => { r.hidden = !!q && !(r.dataset.q || "").includes(q); }); return; } if (t.dataset && t.dataset.f === "stq") { this._stInput(t); return; } if (t.dataset && t.dataset.f === "pkq") { this._pkInput(t); return; } if (t.dataset && (t.dataset.f === "msxname" || t.dataset.f === "msxn") && this._msChange(t)) return; if (t.dataset && t.dataset.f === "lfxname" && this._lfChange(t)) return; if (t.dataset && t.dataset.f === "hpre" && this._modal && this._modal.type === "opt") { const D = this._modal.draft, a = Array.isArray(D.htr_presets) ? [...D.htr_presets] : []; a[+t.dataset.i] = t.value; D.htr_presets = a; return; } if (t.dataset && t.dataset.f === "oadd" && this._modal && this._modal.type === "opt") { if (t.value) { this._modal.draft[t.dataset.k].push(t.value); this._renderModal(); } return; } if (t.dataset && t.dataset.f === "oval" && this._modal && this._modal.type === "opt") { const D = this._modal.draft; D[t.dataset.k] = t.dataset.num ? (t.value === "" ? "" : Number(t.value)) : t.value; if (t.tagName === "SELECT" || t.dataset.k === "room_area") this._renderModal(); return; } if (t.dataset && t.dataset.f === "gname" && this._modal) this._modal.draft.name = t.value;  }
 
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
+    /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.
+       Vorher wechselte nur das Modul der normalen Ansicht im Hintergrund, auf dem Tablet passierte sichtbar nichts. */
+    if (a === "mdgo" && this._tmOn && this._tmOn()) {
+      const k = b.dataset.k;
+      if (this._tmItems().some((x) => x.id === k)) { this._modal = null; this._renderModal(); this._tmAct("tmgo", { dataset: { k } }); }
+      else this._toast((this._tmC().dock_hide || []).includes(k) ? "Dieses Modul ist auf diesem Tablet ausgeblendet (Tablet-Einstellungen → Module)" : "Dieses Modul ist nicht eingeschaltet");
+      return;
+    }
     if (a === "menu") this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (a === "pkopen") { const was = this._pkId === b.dataset.pid; this._pkId = was ? null : b.dataset.pid; if (!was) this._pkS = null; this._renderModal(); if (!this._modal) this._render(); }
     else if (a === "pktab" || a === "pkarea" || a === "pkflt" || a === "pkmore" || a === "pkall" || a === "pkqclr") this._pkAct(a, b);
@@ -7875,6 +8683,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a.startsWith("spn")) this._spnAct(a, b);
     else if (a.startsWith("sup")) this._supAct(a, b);
     else if (a.startsWith("sts")) this._stsAct(a, b);
+    else if (a.startsWith("umf")) this._umfAct(a, b);
     else if (a.startsWith("errx")) this._errAct(a, b);
     else if (a.startsWith("lgx")) this._lgAct(a, b);
     else if (a.startsWith("mqx")) this._mqAct(a, b);
@@ -8565,6 +9374,10 @@ class FensterHeizungPanel extends HTMLElement {
     if (!m) { box.innerHTML = ""; return; }
     const r = this._collect().find((x) => x.id === m.id) || this._msList().find((x) => x.id === m.id) || { name: "" };
     if (m.type === "advent") { box.innerHTML = this._advModal(); return; }
+    if (m.type === "tm2room") { box.innerHTML = this._tm2RoomModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; this._tm2Charts(); return; }
+    if (m.type === "tm2x") { box.innerHTML = m.k === "gs" ? this._tm2GsModal(m) : m.k === "ev" ? this._tm2EvModal() : m.k === "sp" ? this._tm2SpModal(m) : this._tm2EnModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (String(m.type).startsWith("tm2s6")) { box.innerHTML = this._tm2S6Modal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "tm2ww" || m.type === "tm2prob") { box.innerHTML = this._tm2WwModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "sai") { box.innerHTML = this._saiModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "lfset") { box.innerHTML = this._lfSetModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "lfloc") { box.innerHTML = this._lfLocModal(); return; }
@@ -8583,6 +9396,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (m.type === "mxsim" || m.type === "mxwaset" || m.type === "mxapset") { const top = (box.querySelector(".sheet") || {}).scrollTop || 0; box.innerHTML = this._mxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "sup") { box.innerHTML = this._supModal(); this._supBind(box); return; }
     if (m.type === "errlog") { box.innerHTML = this._errModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "umf") { box.innerHTML = this._umfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "sts") { box.innerHTML = this._stsModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "cliptext") { box.innerHTML = this._clipModal(); return; }
     if (String(m.type).startsWith("mqx")) { box.innerHTML = this._mqModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -8912,10 +9726,12 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _mdPoll(r) {
     if (!this._hass) return;
-    const apply = (x) => { if (!x || this._dragging || (this._modal && ["wwset", "wwsch", "enset", "gsset", "evset"].includes(this._modal.type)) || this._mdT) return; this._mdApply(x); this._render(); };
+    const apply = (x) => { if (!x || this._dragging || (this._modal && ["wwset", "wwsch", "tm2ww", "enset", "gsset", "evset"].includes(this._modal.type)) || this._mdT) return; this._mdApply(x); this._render(); };
     if (r) { apply(r); return; }
     this._hass.callWS({ type: "fenster_heizung/get_modules" }).then(apply).catch(() => {});
   }
+  /* Ist dieses Modul gerade zu sehen? Im Tablet-Modus zählt die Tablet-Ansicht (auch das Ruhebild). */
+  _mdSees(id) { return this._tmOn && this._tmOn() ? !!this._tmSleep || this._tmV() === id : this._mdActive() === id; }
   _mdActiveSet(id) { const s = this._mdState(); s.active = id; this._loOpen = false; try { localStorage.setItem("fh_mod_active", id); } catch (_) { /* Speicher gesperrt */ } }
   _mdList() {
     const s = this._mdState(), home = this._hzOn() ? [{ ...MOD_HOME, tag: this._hzGreet() }] : [];
@@ -8996,7 +9812,7 @@ class FensterHeizungPanel extends HTMLElement {
       ["dv", "tablet", "Dieses Gerät", "Tablet-Modus, Zeiträume, Ansicht", ""],
       ["ad", "package", "Addons", (() => { const L = this._adState().addons || [], n = L.filter((a) => a.installed).length; return `${n} installiert · ${L.length - n} im Katalog`; })(), (() => { const L = this._adState().addons || [], u = L.filter((a) => a.update).length, e = L.filter((a) => a.status === "error").length; return e ? `<em class="sxc er">${e}</em>` : u ? `<em class="sxc wa">${u}</em>` : ""; })()],
       ["ex", "flask", "Erweiterungen", "Store und Labs", this._labCount() ? `<em class="sxc ok">${this._labCount()} ${this._labCount() === 1 ? "Lab" : "Labs"}</em>` : ""],
-      ["sy", "shield", "System", "Sichern, Diagnose, Versionen", ""],
+      ["sy", "shield", "System", "Sichern, Diagnose, Versionen", adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : ""],
       ["sp", "heart", "Sponsor", "Schlüssel und Extras", ""]];
     const area = AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "";
     const card = (body, ttl) => `<div class="card sxl stcard">${ttl ? `<div class="stch">${ttl}</div>` : ""}${body}</div>`;
@@ -9021,6 +9837,7 @@ class FensterHeizungPanel extends HTMLElement {
           ${row("clock", "Änderungsverlauf", "Wer hat wann was geändert, jede Änderung einzeln zurücknehmen", "mdstlog", "", (this._stLog || []).length ? `<em class="sxc">${this._stLog.length}</em>` : "")}
           ${row("shield", "Diagnose", "Ventile, Fenster und Verbindung prüfen", "diag")}
           ${this._admin() ? this._stsRow(row) : ""}
+          ${this._admin() ? this._umfRow(row) : ""}
           ${this._admin() ? (this._errD || this._errLd || ((this._errLd = 1), this._errLoad().then(() => this._render()).catch(() => {})), this._errRow(row)) : ""}
           ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Module und Addons", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
       sp: () => card(this._spnRow()),
@@ -9334,7 +10151,7 @@ class FensterHeizungPanel extends HTMLElement {
   _wbOn(c) { c = c || this._wb(); const w = c.wbx || {}; return w.kind === "ha" ? !!((w.ent || {}).switch || (w.ent || {}).current) : !!c.ip; }
   _wbHa(c) { c = c || this._wb(); return (c.wbx || {}).kind === "ha"; }
   _wbName() { const s = this._wbSnap(), c = s.cfg, i = s.info || {}; return this._wbHa(c) ? (c.wbx.name || i.type || "Wallbox") : (i.name || i.type || "go-e Charger"); }
-  _wbVisible() { return !this._modal && ((this._igOpen && this._admin()) || (!this._stOpen && !this._ortOpen && this._mdActive() === "ev")); }
+  _wbVisible() { return !this._modal && ((this._igOpen && this._admin()) || (!this._stOpen && !this._ortOpen && this._mdActive() === "ev") || !!(this._tm2Shows && this._tm2Shows("ev"))); }
   _wbLoad(force) {
     if (!this._hass || this._wbBusy) return;
     if (!force && this._wbD && Date.now() - this._wbD.ts < 4000) return;
@@ -9831,7 +10648,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._hass.callWS({ type: "fenster_heizung/wb_forecast" }).then((r) => { this._wbFcD = { data: r || {}, ts: Date.now() }; FH_CACHE.fc = this._wbFcD; this._wbFcFail = 0; })
       .catch(() => { fail = true; this._wbFcFail = (this._wbFcFail || 0) + 1; const had = this._wbFcD && this._wbFcD.data && !this._wbFcD.data.error;
         if (had) this._wbFcD = { ...this._wbFcD, ts: Date.now() - 57000 }; else if (this._wbFcFail >= 3) this._wbFcD = { data: { error: true }, ts: Date.now() - 50000 }; })
-      .finally(() => { this._wbFcBusy = false; if (fail && this._wbFcFail < 3) setTimeout(() => this._wbFcLoad(true), 1500); if (["plan", "laden"].includes(this._wbStT()) && this._wbVisible()) this._render(); });
+      .finally(() => { this._wbFcBusy = false; if (fail && this._wbFcFail < 3) setTimeout(() => this._wbFcLoad(true), 1500); if ((["plan", "laden"].includes(this._wbStT()) || this._tm2Shows("ev")) && this._wbVisible()) this._render(); });
   }
   _wbPlan(d, onlyRest) {
     this._wbFcLoad(); this._tbLoad();
@@ -9916,7 +10733,7 @@ class FensterHeizungPanel extends HTMLElement {
       .catch(() => { fail = true; this._wbStFail = (this._wbStFail || 0) + 1; const had = this._wbStD && this._wbStD.data && !this._wbStD.data.error;
         if (had) this._wbStD = { ...this._wbStD, ts: Date.now() - 27000 }; /* letzten Stand behalten, in 3 s neu versuchen */
         else if (this._wbStFail >= 3) this._wbStD = { data: { error: true }, ts: Date.now() - 20000 }; })
-      .finally(() => { this._wbStBusy = false; if (fail && this._wbStFail < 3) setTimeout(() => this._wbStatLoad(true), 1500); if (["stat", "laden"].includes(this._wbStT()) && this._wbVisible()) this._render(); });
+      .finally(() => { this._wbStBusy = false; if (fail && this._wbStFail < 3) setTimeout(() => this._wbStatLoad(true), 1500); if ((["stat", "laden"].includes(this._wbStT()) || this._tm2Shows("ev")) && this._wbVisible()) this._render(); });
   }
   _wbStS() { const n = new Date(); return this._wbStV || (this._wbStV = { per: "m", y: n.getFullYear(), m: n.getMonth(), what: "e", by: "src" }); }
   _wbStat() {
@@ -10610,7 +11427,7 @@ class FensterHeizungPanel extends HTMLElement {
   _evPageNew(d) {
     const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
     if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}`;
-    const back = this._tmOn && this._tmOn() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
+    const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;
     if (t === "stat") return `${head}${this._evStatNew()}`;
@@ -11375,9 +12192,9 @@ class FensterHeizungPanel extends HTMLElement {
     this._hass.callWS({ type: "fenster_heizung/gs_get" }).then((r) => { this._gsD = { ...(r || {}), ts: Date.now() }; this._gsErrN = 0; }).catch(() => {
       const n = this._gsErrN = (this._gsErrN || 0) + 1, wait = Math.min(15000, 3000 * n);
       this._gsD = this._gsD && !this._gsD.err ? { ...this._gsD, stale: true, ts: Date.now() - 15000 + wait } : { devices: [], hist: {}, err: true, ts: Date.now() - 15000 + wait };
-      clearTimeout(this._gsRt); this._gsRt = setTimeout(() => { if (this._mdActive() === "gs") this._gsLoad(); }, wait + 50);
+      clearTimeout(this._gsRt); this._gsRt = setTimeout(() => { if (this._mdSees("gs")) this._gsLoad(); }, wait + 50);
     })
-      .finally(() => { this._gsBusy = false; if (this._mdActive() === "gs" && !this._modal && !this._stOpen) this._render(); });
+      .finally(() => { this._gsBusy = false; if (this._mdSees("gs") && !this._modal && !this._stOpen) this._render(); });
   }
   _gsAct(a, b) {
     const G = this._gsState(), k = b.dataset.k, i = +b.dataset.i;
@@ -11607,7 +12424,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${this._gsSpark(d.id, this._gsPer())}${adv}</div>`;
   }
   _gsChart(D, devs, P) {
-    const sel = devs.some((d) => d.id === this._gsSel) ? this._gsSel : "", pick = sel ? [sel] : devs.map((d) => d.id), W = 640, Hh = 210, pl = 40, pb = 24, pt = 14, ih = Hh - pb - pt;
+    const sel = devs.some((d) => d.id === this._gsSel) ? this._gsSel : "", pick = sel ? [sel] : devs.map((d) => d.id), W = this._gsDim ? this._gsDim.w : 640, Hh = this._gsDim ? this._gsDim.h : 210, pl = 40, pb = 24, pt = 14, ih = Hh - pb - pt;
     const chip = (k, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="gsdev" data-k="${k}" aria-pressed="${on}">${t}</button>`;
     const chips = `<div class="gschips">${chip("", "Alle Geräte", !sel)}${devs.map((d) => chip(esc(d.id), esc(d.name), sel === d.id)).join("")}</div>`;
     const leg = `<div class="legend">${GS_SRC.map((t, i) => `<span><i style="background:${GS_COL[i]}"></i>${t}</span>`).join("")}</div>`;
@@ -11659,7 +12476,7 @@ class FensterHeizungPanel extends HTMLElement {
     const C = (this._gsR = this._gsR || {}), c = C[did], dev = (((this._gsD || {}).devices) || []).find((x) => x.id === did), live = dev && dev.running;
     if (!force && c && (c.busy || Date.now() - c.ts < (live ? 60000 : 300000))) return;
     C[did] = { ...(c || {}), busy: true, ts: Date.now() };
-    this._hass.callWS({ type: "fenster_heizung/gs_runs", dev: did }).then((r) => { C[did] = { ts: Date.now(), d: r }; }).catch(() => { C[did] = { ts: Date.now(), err: true }; }).finally(() => { if (this._gsDet === did) this._render(); });
+    this._hass.callWS({ type: "fenster_heizung/gs_runs", dev: did }).then((r) => { C[did] = { ts: Date.now(), d: r }; }).catch(() => { C[did] = { ts: Date.now(), err: true }; }).finally(() => { if (this._gsDet === did) this._render(); if (this._modal && this._modal.type === "tm2x" && this._modal.id === did) this._renderModal(); });
   }
   _gsHm(t) { return new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   _gsDur(s) { const x = Math.round((s || 0) / 60); return x >= 60 ? `${Math.floor(x / 60)} h ${String(x % 60).padStart(2, "0")} Min.` : `${x} Min.`; }
@@ -11920,7 +12737,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._hass.callWS({ type: "fenster_heizung/sp_get" }).then((r) => { this._spD = { d: r || {}, ts: Date.now() }; }).catch(() => { this._spD = { d: { error: true }, ts: Date.now() }; })
       .finally(() => { this._spBusy = false; if (this._spWantR) { this._spWantR = false; if (!this._spVisible() && !this._modal) this._render(); } if (this._spVisible()) { this._render(); if (this._modal && this._modal.type === "spset") this._renderModal(); } });
   }
-  _spVisible() { return !!(this._modal && this._modal.type === "spset") || (!!this._mdActive && this._mdActive() === "sp" && !this._stOpen); }
+  _spVisible() { return !!(this._modal && this._modal.type === "spset") || (!!this._mdActive && this._mdActive() === "sp" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sp")); }
   _sp() { const d = (this._spD && this._spD.d) || {}; return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", ...(d.cfg || {}) } }; }
   _spSave(cfg) {
     if (!(this._spD && this._spD.d && this._spD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
@@ -12048,7 +12865,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._hass.callWS({ type: "fenster_heizung/sf_get" }).then((r) => { this._sfxRetry = 0; this._sfxD = { d: r || {}, ts: Date.now() }; }).catch(() => { const o = this._sfxD && this._sfxD.d && this._sfxD.d.cfg ? this._sfxD.d : null; this._sfxD = { d: o || { error: true }, ts: o ? Date.now() - 12000 : Date.now() }; this._sfxRetry = (this._sfxRetry || 0) + 1; if (this._sfxRetry <= 4) setTimeout(() => this._sfxLoad(true), 2500); })
       .finally(() => { this._sfxBusy = false; if (this._sfxVisible()) { this._render(); if (this._modal && this._modal.type === "sfset") this._renderModal(); } });
   }
-  _sfxVisible() { return !!(this._modal && (this._modal.type === "sfset" || this._modal.type === "sfdet" || this._modal.type === "sfalarm")) || (!!this._mdActive && this._mdActive() === "sf" && !this._stOpen); }
+  _sfxVisible() { return !!(this._modal && (this._modal.type === "sfset" || this._modal.type === "sfdet" || this._modal.type === "sfalarm")) || (!!this._mdActive && this._mdActive() === "sf" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sf")); }
   _sfx() { const d = (this._sfxD && this._sfxD.d) || {}, df = this._sfxDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, bat: { ...df.bat, ...(c.bat || {}) }, off: { ...df.off, ...(c.off || {}) }, test: { ...df.test, ...(c.test || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, kinds: c.kinds || df.kinds, excl: c.excl || [], acts: c.acts || [], meta: c.meta || {}, add: c.add || [], plan: { floors: c.plan && c.plan.floors && c.plan.floors.length ? c.plan.floors : df.plan.floors, items: (c.plan && c.plan.items) || [], bg: (c.plan && c.plan.bg) || {} }, quiet: { ...df.quiet, ...(c.quiet || {}) }, lead: c.lead != null ? c.lead : df.lead, depart: { ...df.depart, ...(c.depart || {}), frost: { ...df.depart.frost, ...((c.depart || {}).frost || {}) } }, proto: { ...df.proto, ...(c.proto || {}) }, stages: { s2: { ...df.stages.s2, ...((c.stages || {}).s2 || {}) }, s3: { ...df.stages.s3, ...((c.stages || {}).s3 || {}) }, s4: { ...df.stages.s4, ...((c.stages || {}).s4 || {}) } }, tts: { ...df.tts, ...(c.tts || {}) }, contact: { ...df.contact, ...(c.contact || {}) }, offask: { ...df.offask, ...(c.offask || {}) } } }; }
   _sfxSave(cfg) {
     if (!(this._sfxD && this._sfxD.d && this._sfxD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
@@ -12169,7 +12986,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._hass.callWS({ type: "fenster_heizung/wx_get" }).then((r) => { this._wxsD = { d: r || {}, ts: Date.now() }; }).catch(() => { this._wxsD = { d: { error: true }, ts: Date.now() }; })
       .finally(() => { this._wxsBusy = false; if (this._wxsVisible()) { this._render(); if (this._modal && ["wxset", "hswx", "wxalarm"].includes(this._modal.type)) this._renderModal(); } });
   }
-  _wxsVisible() { return !!(this._modal && ["wxset", "hswx", "wxalarm"].includes(this._modal.type)) || (this._stOpen && this._stA === "hs" && this._stS === "wx") || (!!this._mdActive && this._mdActive() === "wx" && !this._stOpen); }
+  _wxsVisible() { return !!(this._modal && ["wxset", "hswx", "wxalarm"].includes(this._modal.type)) || (this._stOpen && this._stA === "hs" && this._stS === "wx") || (!!this._mdActive && this._mdActive() === "wx" && !this._stOpen) || !!(this._tm2Shows && (this._tm2Shows("wx") || (this._tmSleep && this._tm2RestWxOn && this._tm2RestWxOn()))); }
   _wxs() { const d = (this._wxsD && this._wxsD.d) || {}, df = this._wxsDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, warn: Object.fromEntries(Object.keys(df.warn).map((k) => [k, { ...df.warn[k], ...((c.warn || {})[k] || {}) }])), ahead: { ...df.ahead, ...(c.ahead || {}) }, official: { ...df.official, ...(c.official || {}) }, win: { ...df.win, ...(c.win || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, acts: c.acts || [] } }; }
   _wxsSave(cfg) {
     if (!(this._wxsD && this._wxsD.d && this._wxsD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
@@ -12796,6 +13613,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (m.id === "gs") { const n = this._gsState().devices.length; sub = n ? `${n} ${n === 1 ? "Gerät" : "Geräte"}` : "Keine Geräte"; c = n ? "" : "mut"; }
     else if (m.id === "ev") { const E = this._evStartK(); sub = E ? `${E.est ? "≈ " : ""}${num(E.soc, 0)} %${E.chg ? " · lädt" : ""}` : "Nicht eingerichtet"; c = E ? "" : "mut"; }
     else if (m.id === "mu" && this._muOn()) { const x = this._hzMu().filter((b) => b.next).sort((a, b) => a.days - b.days)[0]; sub = x ? `${esc(x.name)} ${this._muWhen(x.days)}` : "Keine Termine"; c = x && x.days <= 1 ? "wa" : x ? "" : "mut"; this._muLoad(); }
+    else if (m.id === "gr") { const P = this._grPlan(), n = P && !P.error ? (P.items || []).filter((i) => i.t === "r").length : 0, w = n && this._grLive ? this._grLive().win : 0; sub = n ? `${n} ${n === 1 ? "Raum" : "Räume"}${w ? ` · ${w} Fenster offen` : ""}` : "Kein Plan"; c = w ? "wa" : n ? "" : "mut"; }
     else if (m.id === "li" && this._liOn()) { const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; sub = L.length ? (n ? `${n} von ${L.length} an` : "Alles aus") : "Keine Lampen"; c = n ? "wa" : "mut"; }
     else if (m.id === "sp") { const t = this._spStart(); sub = esc(t.sub); c = t.c; if (t.icon) return `<button class="hzt ${c}" data-act="hzgo" data-k="${m.id}"><span class="hti hsp">${t.icon}</span><b>${esc(m.short)}</b><small>${sub}</small></button>`; }
     else if (m.addon) { const t = this._adTile(m); sub = t.sub; c = t.c; }
@@ -12899,7 +13717,7 @@ class FensterHeizungPanel extends HTMLElement {
       return `<section class="blk mub ${HZ_WIDE.includes(id) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
       ${edit ? `<div class="etag"><span class="grip" data-handle title="Verschieben">${ic("grip", 18)}</span>${HZ_NAMES[id]}<button class="eyeb" data-act="hzhide" data-k="${id}" aria-pressed="${!hid}" aria-label="${HZ_NAMES[id]} ${hid ? "einblenden" : "ausblenden"}" title="${hid ? "Einblenden" : "Ausblenden"}">${ic(hid ? "eyeOff" : "eye", 18)}<span>${hid ? "Ausgeblendet" : "Sichtbar"}</span></button></div>` : ""}${B[id]}</section>`;
     }).join("");
-    const out = `${this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
+    const out = `${this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
     return nw ? this._hzWrap(out) : out;
   }
   _hzAct(a, b) {
@@ -13154,6 +13972,7 @@ class FensterHeizungPanel extends HTMLElement {
       const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
+    if (m.id === "gr" && this._grStartK) return this._grStartK(K, off);
     if (m.id === "li") {
       if (!this._liOn()) return off("Aus"); const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; if (!L.length) return off("Keine Lampen");
       K.v = String(n); K.u = "an"; K.p = n / L.length; K.l1 = n ? `von ${L.length} Lampen` : "alles aus"; K.z = n ? "act" : "ok"; K.o.on = n > 0; return K;
@@ -13619,7 +14438,7 @@ class FensterHeizungPanel extends HTMLElement {
   _tmModeSet(m) { try { localStorage.setItem("fh_tm_mode", m); } catch (_) { /* privater Modus */ } this._tmSleep = false; this._tmLast = Date.now(); }
   _tmOn() { const m = this._tmMode(); return m === "on" || (m === "auto" && this._tmTouch() && window.innerWidth >= 600); }
   _tmMe() { const id = this._tmId(), t = ((this._tm && this._tm.tablets) || []).find((x) => x.id === id); return t || { id, name: "Tablet", has_pin: false, cfg: {} }; }
-  _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], ...(this._tmMe().cfg || {}) }; }
+  _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
   async _tmLoad() {
     if (this._tmBound !== true) { this._tmBound = true; this._tmBind(); }
     const k = this._tmKind();
@@ -13649,9 +14468,9 @@ class FensterHeizungPanel extends HTMLElement {
     if (this._tmSleep) { if (moved || newWarn) this._tmWake(); return; }
     if (newWarn && !this._modal) { this._tmView = "st"; this._tmLast = Date.now(); this._render(); return; }
     if (c.sleep && idle >= c.sleep * 60000) { this._tmSleep = true; this._modal = null; this._renderModal(); this._render(); return; }
-    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; if (this._tmV() !== "st" && !this._modal) { this._tmView = "st"; this._render(); } }
+    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; this._tm2Unl = 0; const full = this._tm2On() && (!!this._evWallFull || !!this._tm2AbFull) && !this._modal; if (full) this._tm2FullOff(); const paged = full || Object.values(this._tmPg || {}).some(Boolean) || Object.keys(this._tm2T || {}).length > 0; if (!this._modal) { this._tmPg = {}; this._tm2T = {}; } if ((this._tmV() !== this._tmHome() || paged) && !this._modal) { this._tmView = this._tmHome(); this._render(); } }
   }
-  _tmV() { return this._tmView || "st"; }
+  _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
     return [{ id: "st", name: "Start", icon: "home" }, ...mods].filter((x) => x.id === "st" || !hide.includes(x.id));
@@ -13672,12 +14491,14 @@ class FensterHeizungPanel extends HTMLElement {
     if (id === "mu" && this._muOn()) return this._muPage();
     if (id === "li" && this._liOn()) return this._liPage();
     if (id === "ev" && this._evWallOn()) return this._evWall();
+    if (id === "abrechnung" && this._tm2AbFull) return `<button class="btn2 tm2abback" data-act="tm2abfull" data-k="off">${ic("back", 18)}Zur Übersicht</button>${this._adPage(m)}`;
     if (m.addon) return this._adPage(m);
     if (m.beta) return this._betaPage(id);
     if (id === "en") return this._enPage();
     return `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700">${esc(m.name)}</div>Dieses Modul gibt es im Tablet-Modus noch nicht.</div>`;
   }
   _tmStart() {
+    if (this._tm2On()) return this._tm2Start();
     const hints = this._hzHints(), mods = this._mdList().filter((x) => x.id !== "st"), bubs = this._labOn("sb") ? this._hzBubs().replace(/data-act="hzbub"/g, 'data-act="tmbub"') : "";
     const rows = hints.slice(0, 3).map((h) => `<div class="tmhint ${h.c || ""}"><span class="tmhi">${ic(ICONS[h.i] ? h.i : "info", 20)}</span><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join("");
     if (this._hzNew()) { const vis = this._hzVis(hints), r2 = vis.slice(0, 3).map((h) => `<div class="tmhint ${h.c || ""}"><span class="tmhi">${ic(ICONS[h.i] ? h.i : "info", 20)}</span><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join(""); return this._hzWrap(`${this._mqStrip ? this._mqStrip() : ""}${this._hzTmAmp(vis)}${this._muTabCard && this._muOn() ? this._muTabCard() : ""}${this._hzQaRow(true)}${bubs}<div class="tmgrid">${this._hzMods().map((m) => this._hzTile(m).replace('data-act="hzgo"', 'data-act="tmgo"')).join("")}</div>${r2 ? `<div class="tmhints">${r2}</div>` : ""}`); }
@@ -13696,18 +14517,22 @@ class FensterHeizungPanel extends HTMLElement {
     const rooms = this._collect();
     return rooms.length ? `<div class="tmrooms">${rooms.map((r) => this._tmRoom(r)).join("")}</div>` : `<div class="card empty">Noch keine Räume eingerichtet.</div>`;
   }
-  _tmSleepHtml() {
+  _tmSleepHtml() { const h = this._tmSleepHtml0(); return this._tmNight && this._tmNight() ? h.replace('class="tmrest', 'class="tmrest tmnight') : h; }
+  _tmSleepHtml0() {
     const mq = this._mqRest ? this._mqRest() : ""; if (mq) return mq;
+    const wall = this._tm2RestWall ? this._tm2RestWall() : ""; if (wall) return wall;
     const facts = ["wetter", "alarm", "personen", "muell"].map((id) => this._hzBubDef(id)).filter((x) => x && x.i).map((x) => `<div>${ic(x.i, 26)}<span>${esc(x.b)}${x.s ? ` · ${esc(x.s)}` : ""}</span></div>`).join("");
     const ef = this._efxSleep ? this._efxSleep() : "";
-    const sc = !ef && this._hzNew() ? this._hzTmSleep() : "";
-    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf">${facts}</div><div class="tmrw">Antippen zum Aufwecken</div></div>`;
+    let sc = !ef && this._hzNew() ? this._hzTmSleep() : "";
+    if (sc && this._tm2On()) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
+    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${this._tm2On() ? " tm2r" : ""}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf">${this._tm2On() && this._hzNew() ? "" : facts}</div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
   }
   _tmRender() {
     const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" ? this._tmV() : "st", m = this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
     this._w = this.clientWidth; this._tmView = v;
     const al = this._mqAlarm ? this._mqAlarm() : null; if (al && !(Date.now() < (this._mqPlanTs || 0))) { sr.getElementById("main").innerHTML = this._mqAlarmHtml(al); return; }
     if (this._tmSleep) { sr.getElementById("main").innerHTML = this._tmSleepHtml(); return; }
+    if (this._tm2On()) { this._tm2Render(v, m); return; }
     const sc = { auto: 1, large: 1.15, xl: 1.3 }[c.size] || 1, title = v === "st" ? this._hzGreet().split(" · ")[0] : esc(m ? m.name : ""), hints = v === "st" ? (this._hzNew() ? this._hzVis(this._hzHints()) : this._hzHints()).length : 0;
     const sub = v === "st" ? (hints ? `${hints} ${hints === 1 ? "Hinweis" : "Hinweise"}` : "Alles in Ordnung") : esc(m ? m.tag || "" : "");
     const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
@@ -13759,6 +14584,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _tmAfterPin(fresh) {
     const then = this._tmPinThen; this._tmPinThen = "";
+    if (typeof then === "function") { this._tm2Unl = Date.now() + 120000; this._tmPin = ""; this._modal = this._tm2Back || null; this._tm2Back = null; this._renderModal(); then(); this._render(); return; }
     if (then === "start") { this._tmModeSet("on"); this._tmView = "st"; this._modal = null; this._renderModal(); this._render(); return; }
     this._modal = { type: this._tmOn() ? "tmset" : "tmnorm" }; this._renderModal(); if (this._modal.type === "tmnorm" && this._admin()) this._tmAdminList();
     if (fresh) this._render();
@@ -13766,11 +14592,13 @@ class FensterHeizungPanel extends HTMLElement {
   _tmStartNow() { const me = this._tmMe(); if (!me.has_pin) { this._tmPinOpen("new", "start"); return; } this._tmModeSet("on"); this._tmView = "st"; this._modal = null; this._renderModal(); this._render(); }
   _tmAct(a, b) {
     const k = b.dataset.k, m = this._modal;
-    if (a === "tmgo") { this._tmView = k; this._tmHomed = false; this._render(); }
-    else if (a === "tmbub") { const d = this._hzBubDef(k) || {}; if (d.mod && this._mdList().some((x) => x.id === d.mod)) { this._tmView = d.mod; this._render(); } }
-    else if (a === "tmgomore") { this._tmView = k; this._tmHomed = false; this._modal = null; this._renderModal(); this._render(); }
-    else if (a === "tmmore") { this._modal = { type: "tmmore" }; this._renderModal(); }
-    else if (a === "tmlock") { this._tmPin = ""; const me = this._tmMe(); if (me.has_pin) this._tmPinOpen("unlock"); else this._tmPinOpen("new"); }
+    if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
+    if (this._tmxAct(a, b)) return;
+    if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }
+    else if (a === "tmbub") { const d = this._hzBubDef(k) || {}; if (d.mod && this._mdList().some((x) => x.id === d.mod)) { this._tm2FullOff(); this._tmView = d.mod; this._render(); } }
+    else if (a === "tmgomore") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._modal = null; this._renderModal(); this._render(); }
+    else if (a === "tmmore") { if (this._tmPg) this._tmPg.more = 0; this._modal = { type: "tmmore" }; this._renderModal(); }
+    else if (a === "tmlock") { this._tmPin = ""; this._tmPinThen = ""; this._tm2Back = null; const me = this._tmMe(); if (me.has_pin) this._tmPinOpen("unlock"); else this._tmPinOpen("new"); }
     else if (a === "tmopen") { this._modal = { type: "tmnorm" }; this._renderModal(); if (this._admin()) this._tmAdminList(); }
     else if (a === "tmstart") this._tmStartNow();
     else if (a === "tmno") { try { localStorage.setItem("fh_tm_nohint", "1"); } catch (_) { /* egal */ } this._tmHintHide = true; this._render(); }
@@ -13778,7 +14606,7 @@ class FensterHeizungPanel extends HTMLElement {
       if (!m || m.type !== "tmpin") return; if (k === "back") m.buf = m.buf.slice(0, -1); else if (m.buf.length < 6) m.buf += k;
       m.err = m.buf.length ? "" : m.err; this._renderModal(); if (m.buf.length === 6) this._tmKeyDone();
     }
-    else if (a === "tmpinx") { this._tmPinThen = ""; this._modal = null; this._renderModal(); }
+    else if (a === "tmpinx") { this._tmPinThen = ""; this._modal = this._tm2Back || null; this._tm2Back = null; this._renderModal(); }
     else if (a === "tmdone") { this._tmPin = ""; this._modal = null; this._renderModal(); this._render(); }
     else if (a === "tmmode") { this._tmModeSet(k); this._renderModal(); this._render(); }
     else if (a === "tmend") { this._tmModeSet("off"); this._tmPin = ""; this._modal = { type: "tmnorm" }; this._renderModal(); this._render(); }
@@ -13806,8 +14634,15 @@ class FensterHeizungPanel extends HTMLElement {
     const f = t.dataset.f;
     if (f === "tmname") { this._tmSave({}, String(t.value || "").trim().slice(0, 24) || "Tablet"); return true; }
     if (f === "tmsel") { const k = t.dataset.k; this._tmPkOpen = false; this._tmSave({ [k]: t.value || "" }); return true; }
+    if (f === "tmnf" || f === "tmnt") { const v = String(t.value || ""); if (/^\d{2}:\d{2}$/.test(v)) this._tmSave({ night: { ...(this._tmC().night || {}), [f === "tmnf" ? "from" : "to"]: v } }); return true; }
     if (f === "tmnot") { this._tmSave({ notify: String(t.value || "").trim().replace(/^notify\./, "") }); return true; }
     return false;
+  }
+  /* Display-Schalter: alle Schalter, dazu nur Lichter, die nach Display aussehen (sonst stünde jede Lampe in der Liste) */
+  _tmScreens(cur) {
+    const st = this._hass.states, hit = (e) => /screen|display|bildschirm/i.test(`${e} ${(st[e].attributes || {}).friendly_name || ""}`);
+    const l = Object.keys(st).filter((e) => e.startsWith("switch.") || (e.startsWith("light.") && (e === cur || hit(e))));
+    return l.sort((a, b) => (hit(b) ? 1 : 0) - (hit(a) ? 1 : 0));
   }
   _tmUrlStr() { try { return `${location.origin}${location.pathname}?tablet=1`; } catch (_) { return "?tablet=1"; } }
   _tmModal() {
@@ -13821,44 +14656,2136 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="tmdots">${dots}</div><div class="tmerr" role="alert">${esc(m.err || "")}</div>
         <div class="tmkeys">${keys}<button class="z" data-act="tmpinx">Abbrechen</button><button data-act="tmkey" data-k="0" aria-label="0">0</button><button class="z" data-act="tmkey" data-k="back" aria-label="Löschen">⌫</button></div></div>`;
     }
+    if (m.type === "tmmore" && this._tm2On()) return this._tm2More();
     if (m.type === "tmmore") {
       const rest = this._tmItems();
       return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Weitere Module</b><span>Tablet-Modus</span></div>${close}</div>
         <div class="tmmore">${rest.map((x) => `<button class="tmdk ${this._tmV() === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}">${ic(x.icon, 26)}<span>${esc(x.name)}</span></button>`).join("")}</div></div>`.replace(/data-act="tmgo"/g, 'data-act="tmgomore"');
     }
-    const inT = m.type === "tmset", me = this._tmMe(), c = this._tmC(), kd = this._tmKind(), mode = this._tmMode(), adm = this._admin(), lock = this._tmLocked();
-    const seg = (act, cur, opts) => `<span class="gschs">${opts.map(([k, t]) => `<button class="gsch ${String(cur) === String(k) ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}" ${lock ? "disabled" : ""}>${t}</button>`).join("")}</span>`;
-    const row = (t, s, ctl) => `<div class="vrow"><span>${t}${s ? `<small class="mut" style="display:block">${s}</small>` : ""}</span>${ctl}</div>`;
-    const sw = (act, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}" ${lock ? "disabled" : ""}></button>`;
-    const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = Object.keys(st).filter((e) => e.startsWith("switch.")).sort((a, b) => (/screen/.test(b) ? 1 : 0) - (/screen/.test(a) ? 1 : 0));
-    const moAll = motions.length ? motions : Object.keys(st).filter((e) => e.startsWith("binary_sensor."));
-    const mods = this._mdList().filter((x) => x.id !== "st");
-    const pinRow = lock
-      ? `<div class="gst on">${ic("lock", 15)}<span>Die Einstellungen dieses Tablets sind mit einer PIN geschützt.</span></div><div class="gbtns"><button class="btn2 pri" data-act="tmunl">${ic("lock", 16)} Mit PIN entsperren</button></div>`
-      : row("PIN", me.has_pin ? "6 Stellen, schützt die Einstellungen" : "Noch keine PIN festgelegt", `<button class="btn2 ${me.has_pin ? "" : "pri"}" data-act="tmchg" style="flex:none">${ic("lock", 16)} ${me.has_pin ? "PIN ändern" : "PIN festlegen"}</button>`);
-    const list = !inT && adm ? `<div class="lsec" style="margin-top:14px">${ic("tablet", 15)}Tablets verwalten</div>${((this._tm && this._tm.tablets) || []).map((t) => `<div class="vrow"><span><b>${esc(t.name)}${t.id === me.id ? " (dieses)" : ""}</b><small class="mut" style="display:block">${t.kind === "fully" ? "Fully Kiosk" : t.kind === "app" ? "HA-App" : "Browser"} · ${t.size || ""} · ${t.has_pin ? "mit PIN" : "ohne PIN"} · zuletzt ${t.seen ? this._hzSince(new Date(t.seen * 1000).toISOString()) : "–"}</small></span><span class="gschs">${t.has_pin ? `<button class="gsch" data-act="tmreset" data-id="${esc(t.id)}">PIN zurücksetzen</button>` : ""}${t.id === me.id ? "" : `<button class="gsch" data-act="tmdel" data-id="${esc(t.id)}">Entfernen</button>`}</span></div>`).join("")}` : "";
-    return `<div class="ov" data-act="${inT ? "tmdone" : "close"}"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Tablet-Modus</b><span>Gilt nur für dieses Gerät</span></div><button class="ibtn" data-act="${inT ? "tmdone" : "close"}" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${pinRow}
-      <div class="lsec" style="margin-top:12px">${ic("tablet", 15)}${inT ? "Dieses Tablet" : "Aktivierung"}</div>
-      ${inT ? "" : row("Tablet-Modus", "Ersetzt die normale Ansicht. Automatisch: auf Touchgeräten ab 600 px Breite.", seg("tmmode", mode, [["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]]))}
-      <div class="vrow"><span>Name dieses Tablets<small class="mut" style="display:block">Erkannt: ${esc(kd.label)}, ${window.innerWidth} × ${window.innerHeight}</small></span><input class="osel" data-f="tmname" value="${esc(me.name)}" maxlength="24" style="width:46%;margin:0" ${lock ? "disabled" : ""} aria-label="Name"></div>
-      ${row("Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}
-      ${row("Zurück zu Start nach", "Ohne Berührung", seg("tmih", c.idle_home, [[0, "Aus"], [2, "2 Min."], [5, "5 Min."], [15, "15 Min."]]))}
-      ${row("Ruhemodus nach", "Dunkle Uhr statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]))}
-      ${row("Warnungen wecken auf", "Zum Beispiel ein ausgelöster Alarm", sw("tmww", c.wake_warn, "Warnungen wecken auf"))}
-      <div class="lsec" style="margin-top:12px">${ic("grid", 15)}Untere Leiste</div>
-      <div class="mut sm" style="margin:0 0 6px">Start ist immer dabei. Bei schmalen Bildschirmen steht der Rest unter „Mehr“.</div>
-      <div class="gschs" style="flex-wrap:wrap">${mods.map((x) => `<button class="gsch ${c.dock_hide.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!c.dock_hide.includes(x.id)}" ${lock ? "disabled" : ""}>${esc(x.short || x.name)}</button>`).join("")}</div>
-      <div class="lsec" style="margin-top:14px">${ic("eye", 15)}Bewegung und Display</div>
-      <div class="mut sm" style="margin:0 0 6px">Der Bewegungsmelder wird im Home Assistant überwacht und funktioniert auch bei ausgeschaltetem Display. Bei Bewegung geht das Display an, ohne Bewegung nach der eingestellten Zeit wieder aus.</div>
-      ${lock ? "" : `<div class="of"><div class="ol"><b>Bewegungsmelder</b></div></div>${this._wzSel(moAll, c.motion, "tmsel", 'data-k="motion"', "– keiner –")}<div class="of"><div class="ol"><b>Display-Schalter</b><span>Fully: der Schalter „Screen“ der Fully-Integration</span></div></div>${this._wzSel(sws, c.screen, "tmsel", 'data-k="screen"', "– keiner –")}`}
-      ${row("Display ausschalten nach", "Ohne Bewegung. Nur mit Display-Schalter.", seg("tmoff", c.off_after, [[0, "Nie"], [10, "10 Min."], [30, "30 Min."]]))}
-      <div class="vrow"><span>HA-App (Android)<small class="mut" style="display:block">Benachrichtigungsdienst, z. B. mobile_app_tablet. Schaltet nur ein.</small></span><input class="osel" data-f="tmnot" value="${esc(c.notify)}" placeholder="mobile_app_…" style="width:46%;margin:0" ${lock ? "disabled" : ""} aria-label="Benachrichtigungsdienst"></div>
-      ${inT ? "" : `<div class="lsec" style="margin-top:14px">${ic("copy", 15)}Fully Kiosk</div><div class="mut sm" style="margin:0 0 6px">Diesen Link in Fully unter Web Content Settings als Start-URL eintragen. Dann startet das Tablet immer im Tablet-Modus.</div><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`}
-      ${this._mqOn && this._mqOn("tb") ? `<div class="lsec" style="margin-top:14px"><span class="lggd">★</span>&nbsp;Wand-Tablet-Extras</div>${row("Raum, Nacht, Schnellaktionen, Alarm", "Sponsor Max · gilt für dieses Tablet", `<button class="btn2" data-act="mqxset" data-k="tb" style="flex:none">Einstellen</button>`)}` : ""}
-      ${list}
-      <div class="gbtns" style="margin-top:14px">${inT ? `<button class="btn2" data-act="tmend" ${lock ? "disabled" : ""}>Tablet-Modus beenden</button><button class="btn2 pri" data-act="tmdone">${ic("check", 16)} Fertig</button>` : `<button class="btn2" data-act="close">Schließen</button><button class="btn2 pri" data-act="tmstart" ${lock ? "disabled" : ""}>${ic("tablet", 16)} Tablet-Modus jetzt starten</button>`}</div></div>`;
+    return this._tmSetHtml();   /* 2026.11.5b13: neue Optik mit Reitern (12db-tablet-menue.js) */
   }
+  /* ================= Tablet-Modus · Neuer Aufbau, Stufe 1 (Konzept „Tabletmodus neu“) =================
+     Ein Modul, eine Seite. Quer: Modulleiste links, hochkant: unten. Schlanke Kopfzeile mit einem Zustandssatz.
+     Die Startseite passt ohne Scrollen auf einen Bildschirm: Haus-Kopf, Bubbles, Modulkacheln, Hinweise.
+     Mehr Kacheln oder Hinweise = weitere Seiten (Pfeile und Wischen). „Groß“ zeigt weniger Kacheln.
+     Die Modulseiten bekommen ihre Aufteilung in den nächsten Stufen und scrollen bis dahin wie bisher.
+     Je Tablet gespeichert: cfg.look = "new" | "classic" (wie bisher), cfg.rail = bis zu 4 Module in der Leiste. */
+  _tm2On() { return this._tmC().look !== "classic"; }
+  _tm2Land() { return window.innerWidth >= 900 && window.innerWidth > window.innerHeight; }
+  static TM2_N = { fh: "Heizung", ww: "Wasser", en: "Energie", gs: "Geräte", ev: "E-Auto", wx: "Wetter", sf: "Melder", dt: "Tarif", wa: "Wartung", sp: "Prognose", mu: "Müll", li: "Licht", ef: "Hausfluss", gr: "Grundriss", abrechnung: "Abrechnung", saugroboter: "Sauger" };
+  _tm2Name(x) { return this.constructor.TM2_N[x.id] || x.name; }
+  /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
+  _tm2Rail(items) {
+    const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
+    if (pick.length) return pick.slice(0, 4);
+    const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr") r.push(x); });
+    return r;
+  }
+  _tm2Nav(land) {
+    const items = this._tmItems(), v = this._tmV(), cur = items.find((x) => x.id === v);
+    let r = this._tm2Rail(items);
+    /* Ein anderes Modul ist offen: es rückt auf den letzten Platz */
+    if (cur && v !== "st" && !r.some((x) => x.id === v)) r = [...r.slice(0, 3), cur];
+    const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
+    const btn = (x) => `<button class="tmdk ${v === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${ic(x.icon, 28)}<span>${esc(this._tm2Name(x))}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`;
+    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk" data-act="tmmore">${ic("grid", 28)}<span>Mehr</span></button>`;
+    return land ? `<nav class="tm2rail" aria-label="Module"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div class="tm2rl">${list}</div>${this._tm2Lock()}</nav>` : `<nav class="tmdock tm2dock" aria-label="Module">${list}</nav>`;
+  }
+  _tm2Lock() { const me = this._tmMe(); return `<button class="tmgear" data-act="tmlock" aria-label="${me.has_pin ? "Einstellungen (PIN)" : "Einstellungen"}">${ic(me.has_pin ? "lock" : "sliders", 22)}</button>`; }
+  /* Zustandssatz für die Kopfzeile einer Modulseite */
+  _tm2Status(m) {
+    if (!m) return "";
+    try {
+      const K = this._hzK(m);
+      if (K && K.z !== "off" && K.l1) return K.u === "%" && K.v != null ? `${esc(String(K.v))} % ${K.l1}` : [K.v != null && !K.tx ? `${esc(String(K.v))}${K.u ? ` ${esc(K.u)}` : ""}` : "", K.l1].filter(Boolean).join(" · ");
+    } catch (_) { /* Modul noch nicht geladen */ }
+    return esc(m.tag || "");
+  }
+  _tm2Render(v, m) {
+    const sr = this.shadowRoot, c = this._tmC(), land = this._tm2Land(), fit = this._tm2Fit(v), mod = fit && v !== "st";
+    if (v !== "en") this._tm2EnRange(false);   /* gemerkten Zeitraum der Energie-Übersicht zurückgeben */
+    const zoom = { auto: 1, large: 1.15, xl: 1.3 }[c.size] || 1;
+    let title, sub;
+    if (v === "st") {   /* gleich gezählt wie in der Gesamt-Ampel auf dem Haus-Kopf */
+      const L = this._hzLevel(this._hzNew() ? this._hzVis(this._hzHints()) : this._hzHints()); title = this._hzGreet().split(" · ")[0];
+      sub = [L.n ? `${L.n} ${L.n === 1 ? "Hinweis" : "Hinweise"}` : "", L.info ? `${L.info} ${L.info === 1 ? "Info" : "Infos"}` : ""].filter(Boolean).join(" · ") || "Alles in Ordnung";
+    }
+    else { title = esc(m ? m.name : ""); sub = mod ? this._tm2ModStatus(v) : this._tm2Status(m); }
+    const tabs = mod ? this._tm2Tabs(v) : "";
+    const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
+    const d = new Date(), nav = this._tm2Nav(land);
+    sr.getElementById("main").innerHTML = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
+      <header class="tmh tm2h">${land ? "" : `<img class="blogo" src="${ICON_URL}" alt="" draggable="false">`}<div class="tmht"><b>${title}</b><span>${sub}</span></div>${land ? tabs : ""}
+      <div class="tmclk"><span data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>${land ? "" : this._tm2Lock()}</header>
+      ${land || !tabs ? "" : `<div class="tm2tr">${tabs}</div>`}
+      <div class="tmbody${fit ? " tm2fit" : ""}${mod ? ` tm2mod tm2-${v}` : ""}"${fit ? "" : ` style="zoom:${zoom}"`}>${mod ? this._tm2ModBody(v) : `${v === "ev" && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("back", 18)}Zurück zur Tablet-Seite</button>` : ""}${this._tmBody(v)}`}</div></div>${land ? "" : nav}</div>`;
+    const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
+    this._tm2Bind();
+    if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
+  }
+  /* Wie viel auf eine Seite passt: Kacheln (Spalten × Zeilen) und Hinweise */
+  _tm2Cap() {
+    const size = this._tmC().size, land = this._tm2Land(), W = window.innerWidth, H = window.innerHeight;
+    let t = size === "xl" ? 4 : size === "large" ? 6 : 8, h = size === "xl" ? 2 : 3;
+    if (land) { if (W < 1150 || H < 720) t = Math.min(t, 6); if (H < 640) { t = Math.min(t, 4); h = 2; } }
+    else { if (H < 1150 || W < 700) { t = Math.min(t, 6); h = Math.min(h, 2); } if (W < 600 || H < 900) { t = Math.min(t, 4); h = Math.min(h, 2); } }
+    const cols = land ? (t === 8 ? 4 : t === 6 ? 3 : 2) : 2;
+    return { t, h, cols, rows: Math.ceil(t / cols) };
+  }
+  /* Seitenblättern: key = Bereich, n = Einträge, per = je Seite */
+  _tm2Page(key, n, per) {
+    const P = this._tmPg || (this._tmPg = {}), pages = Math.max(1, Math.ceil(n / per)), i = Math.min(Math.max(0, P[key] || 0), pages - 1);
+    P[key] = i; return { i, pages, from: i * per, to: Math.min(n, i * per + per), n };
+  }
+  _tm2Pager(key, p, label) {
+    if (p.pages < 2) return "";
+    return `<div class="tm2pg"><button data-act="tm2pg" data-k="${key}" data-d="-1" ${p.i ? "" : "disabled"} aria-label="Vorherige Seite">${ic("back", 22)}</button><span class="tm2dots" aria-label="Seite ${p.i + 1} von ${p.pages}">${Array.from({ length: p.pages }, (_, i) => `<i class="${i === p.i ? "on" : ""}"></i>`).join("")}</span><button data-act="tm2pg" data-k="${key}" data-d="1" ${p.i < p.pages - 1 ? "" : "disabled"} aria-label="Nächste Seite">${ic("chev", 22)}</button>${label ? `<small>${label} ${p.from + 1}–${p.to} von ${p.n}</small>` : ""}</div>`;
+  }
+  /* ---------- Startseite ---------- */
+  /* Haus-Szene ganz zeigen statt beschneiden; Himmel und Boden laufen dabei bis an die Ränder weiter */
+  _tm2Wide(svg, align) {
+    return svg.replace('preserveAspectRatio="xMidYMid slice"', `preserveAspectRatio="${align} meet"`)
+      .replace('<rect width="360" height="200"', '<rect x="-3000" width="6400" height="200"').replace('<rect x="-2" y="150" width="364"', '<rect x="-3000" y="150" width="6400"').replace('M-2 150 h364', 'M-3000 150 h6400');
+  }
+  _tm2Scene(hints) {
+    const L = this._hzLevel(hints); let svg = "", bg = "";
+    if (this._hzNew()) {
+      try {
+        /* Ausschnitt ab Dachhöhe, rechtsbündig und ganz sichtbar; der Himmel läuft als Verlauf weiter */
+        svg = this._tm2Wide(this._hzScSvg({ vb: "100 34 262 166" }), "xMaxYMax");
+        bg = String(this._hzScBg || "").replace(/81%/g, `${((150 - 34) / 166 * 100).toFixed(1)}%`);
+      } catch (_) { svg = ""; }
+    }
+    const day = this._hzDayLine ? this._hzDayLine() : "";
+    return `<div class="tm2sc${svg ? "" : " plain"} z-${L.z}"${bg ? ` style="background:${bg}"` : ""}>${svg}<div class="tm2amp"><i aria-hidden="true"></i><div><b>${esc(L.t)}</b><small>${esc(L.s)}</small>${day ? `<small class="d">${esc(day)}</small>` : ""}</div></div></div>`;
+  }
+  _tm2Bubbles() {
+    if (!this._labOn("sb")) return "";
+    const c = this._hzCfg().bub, hd = { wetter: "weather", personen: "people", alarm: "shield", solar: "pvRoof", batterie: "battery", auto: "car", fenster: "windowOpen", muell: "bin", warmwasser: "boiler", preis: "price" };
+    const items = c.ids.map((id) => { const d = this._hzBubDef(id); return d && d.i ? this._hzBubX({ id, ...d }) : null; }).filter(Boolean);
+    if (!items.length) return "";
+    return `<div class="tm2bubs" style="--n:${items.length}">${items.map((x) => `<button class="tm2b ${c.warn ? "z-" + this._hzZ(x.c || "") : ""}" data-act="tmbub" data-k="${x.id}" aria-label="${esc(x.s)}: ${esc(x.b)}">${this._hzNew() && hd[x.id] ? this._gx(hd[x.id], 30, x.o || {}) : ic(x.i, 22)}<span><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span></button>`).join("")}</div>`;
+  }
+  _tm2Tile(m) {
+    let K = { z: "off", v: null, u: "", l1: "", o: {} };
+    try { K = this._hzK(m) || K; } catch (_) { /* Modul noch nicht geladen */ }
+    const hd = K.hd || (this._hzNew() ? this._hzHdFor(m) : "");
+    const pic = this._hzNew() && K.pic ? K.pic : hd && this._hzNew() ? this._gx(hd, 52, K.o || {}) : ic(m.icon, 40);
+    const val = K.v == null || K.z === "off" ? "" : `${esc(String(K.v))}${K.u ? ` ${esc(K.u)}` : ""}`;
+    const line = K.u === "%" && val && K.l1 ? `${val} ${K.l1}` : [val, K.l1].filter(Boolean).join(" · ");
+    const stg = modSt(m) && modSt(m) !== "stabil" && STG[modSt(m)] ? `<em>${({ dev: "Entwicklung", vorab: "Vorab" })[modSt(m)] || STG[modSt(m)].t}</em>` : "";
+    return `<button class="tm2t z-${K.z}" data-act="tmgo" data-k="${m.id}" aria-label="${esc(m.short)}: ${esc(this.constructor.HZ_ZT[K.z] || "")}"><span class="tm2tp">${pic}</span><b>${esc(m.short)}</b><small>${line}</small>${stg}</button>`;
+  }
+  _tm2Hint(h) {
+    const HD = { fh: "windowOpen", ww: "boiler", mu: "bin", wx: "weather", sf: "smoke", ev: "car", gs: "plug", en: "pvRoof" };
+    const hd = h.hd || (h.i === "alert" && /Batterie/.test(h.t) ? "smoke" : HD[h.mod] || (h.blk === "alarm" ? "shield" : ""));
+    const pic = hd && this._hzNew() ? this._gx(hd, 40, { alarm: !!h.alarm, frost: !!h.frost, k: h.c === "bad" ? "bad" : "ok" }) : ic(ICONS[h.i] ? h.i : "info", 24);
+    /* Müllabfuhr: derselbe Knopf wie auf der bisherigen Wandkarte */
+    let act = "";
+    if (h.mod === "mu" && this._muOn() && (h.k === "mu" || h.k === "mu:back")) {
+      const back = h.k === "mu:back", ok = back || this._hzMu().some((x) => ["out", "today"].includes(x.state));
+      if (ok) act = `<button class="tm2hb" data-act="${back ? "muxinall" : "muxdoneall"}">${ic("check", 18)}<span>${back ? "Wieder drin" : "Steht draußen"}</span></button>`;
+    }
+    const tag = h.mod ? "button" : "div";
+    return `<div class="tm2h1 z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></${tag}>${act}</div>`;
+  }
+  _tm2Start() {
+    const nw = this._hzNew(), all = this._hzHints(), vis = nw ? this._hzVis(all) : all, cap = this._tm2Cap();
+    const mods = nw ? this._hzMods(false) : this._mdList().filter((x) => x.id !== "st");
+    if (mods.some((x) => x.id === "mu") && this._muOn()) this._muLoad();
+    const strip = this._mqStrip ? this._mqStrip() : "";          /* Sponsor Max: Räume und Schnellaktionen auf dem Wandtablet */
+    const qa = nw && this._hzQaRow ? this._hzQaRow(true) : "";
+    const pt = this._tm2Page("tiles", mods.length, cap.t), ph = this._tm2Page("hints", vis.length, cap.h), hid = all.length - vis.length;
+    /* Passen alle Module auf eine Seite, nutzen sie den Platz ganz */
+    const cols = pt.pages > 1 ? cap.cols : Math.min(cap.cols, Math.max(2, Math.ceil(mods.length / (this._tm2Land() ? 2 : cap.rows)))), rows = pt.pages > 1 ? cap.rows : Math.max(1, Math.ceil(mods.length / cols));
+    const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
+    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
+    const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
+    return this._hzWrap(`${strip || this._tm2Scene(vis)}${qa}${this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
+      <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
+      <section class="tm2side" data-sw="hints" style="--h:${cap.h}"><div class="tm2hl">${hints}</div>${later}${this._tm2Pager("hints", ph, "")}</section></div>`);
+  }
+  /* ---------- „Mehr“: alle Module ---------- */
+  _tm2More() {
+    const items = this._tmItems().filter((x) => x.id !== "st"), L = this._mdList(), rail = this._tm2Rail(this._tmItems()).map((x) => x.id), land = this._tm2Land();
+    const per = land ? (window.innerHeight < 720 ? 12 : 16) : window.innerHeight < 1000 ? 8 : 12, p = this._tm2Page("more", items.length, per);
+    const card = (x) => {
+      const m = L.find((y) => y.id === x.id) || {}, hd = this._hzNew() ? this._hzHdFor(m) : "", num0 = m.n || m.num0;
+      return `<button class="tm2m ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}" data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
+    };
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2all" role="dialog" aria-modal="true"><div class="sh"><div><b>Alle Module</b><span>Antippen zum Öffnen</span></div><button class="btn2 tm2ed" data-act="tmlock">${ic(this._tmMe().has_pin ? "lock" : "sliders", 18)} Leiste anpassen</button><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div data-sw="more"><div class="tm2mg">${items.slice(p.from, p.to).map(card).join("")}</div>${this._tm2Pager("more", p, "Module")}</div></div>`;
+  }
+  /* Ruhebild: bis zu drei Hinweise unter der Uhr (Konzept: Variante B als Ruhebild) */
+  _tm2RestHints() {
+    if (!this._tm2On() || !this._hzNew()) return "";
+    const H = this._hzVis(this._hzHints()).slice(0, 3);
+    return H.length ? `<div class="tm2rh">${H.map((h) => `<div class="z-${this._hzZ(h.c || "in")}"><i></i><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join("")}</div>` : "";
+  }
+  /* ---------- Bedienung ---------- */
+  _tm2Turn(key, d) {
+    const P = this._tmPg || (this._tmPg = {}); P[key] = Math.max(0, (P[key] || 0) + d); this._tmLast = Date.now(); this._tmHomed = false;
+    if (key === "more") this._renderModal(); else this._render();
+  }
+  /* Wischen nach links oder rechts blättert, wie die Pfeile */
+  _tm2Bind() {
+    if (this._tm2Bound) return; this._tm2Bound = true;
+    const sr = this.shadowRoot;
+    sr.addEventListener("pointerdown", (e) => { this._tm2Sw = false; const a = e.target.closest && e.target.closest("[data-sw]"); this._tm2P = a ? { k: a.dataset.sw, x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+    sr.addEventListener("pointercancel", () => { this._tm2P = null; }, true);
+    sr.addEventListener("pointerup", (e) => {
+      const s = this._tm2P; this._tm2P = null; if (!s || !this._tmOn() || this._tmSleep) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy) || Date.now() - s.t > 900) return;
+      this._tm2Sw = true; setTimeout(() => this._tm2Turn(s.k, dx < 0 ? 1 : -1), 0);
+    }, true);
+    /* Der Klick, der auf eine Wischgeste folgt, öffnet nichts */
+    sr.addEventListener("click", (e) => { if (this._tm2Sw && e.detail !== 0) { this._tm2Sw = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  _tm2Act(a, b) {
+    const k = b.dataset.k;
+    if (/^tm2cs/.test(a) && this._tm7Act && this._tm7Act(a, b)) return true;   /* Stufe 7: Module in Entwicklung */
+    if (/^tm2(li|wt|ab)/.test(a) && this._tm6Act && this._tm6Act(a, b)) return true;   /* Stufe 6: Licht, Wartung, Abrechnungen */
+    if (a === "tm2pg") { this._tm2Turn(k, +b.dataset.d); return true; }
+    if (a === "tm2tab") { (this._tm2T = this._tm2T || {})[b.dataset.v] = k; this._tmHomed = false; this._render(); return true; }
+    if (a === "tm2room") { this._modal = { type: "tm2room", id: b.dataset.id, tab: "ctl" }; this._renderModal(); return true; }
+    if (a === "tm2rtab") { if (this._modal && this._modal.type === "tm2room") { this._modal.tab = k; this._renderModal(); } return true; }
+    if (a === "tm2x") { this._modal = { type: "tm2x", k, s: b.dataset.s || "", id: b.dataset.id || "" }; this._renderModal(); return true; }
+    if (a === "tm2run") { if (this._modal && this._modal.type === "tm2x") { this._modal.run = +k; this._renderModal(); } return true; }
+    if (a === "tm2rest") { this._tmSave({ rest: k }); return true; }
+    if (a === "tm2tfday") { this._tm2TfDay = k; this._tmHomed = false; this._render(); return true; }
+    if (a === "tm2spgs") { (this._tm2T = this._tm2T || {}).gs = "win"; this._tmView = "gs"; this._tmHomed = false; this._render(); return true; }
+    /* Modul 8: ganze Seite zum Bearbeiten (kommt über tm2g, also erst nach der PIN) */
+    if (a === "tm2evfull") { this._evWallFull = true; this._wbTab = k === "set" && this._evNew() ? "veh" : k; this._tmHomed = false; this._render(); return true; }
+    if (a === "tm2sfdet") { this._modal = { type: "sfdet", id: k }; this._renderModal(); return true; }   /* Melder: Detailfenster statt Unterseite */
+    if (a === "tm2prob") { this._modal = { type: "tm2prob" }; this._renderModal(); return true; }
+    if (a === "tm2ww") { this._modal = { type: "tm2ww", kind: k }; this._renderModal(); return true; }
+    /* Ändern erst nach der PIN: data-g ist die eigentliche Aktion */
+    if (a === "tm2g") { const d = { ...b.dataset }, g = d.g; this._tm2Guard(() => (g === "tm2ww" ? this._tm2Act(g, { dataset: d }) : this._act(g, { dataset: d }))); return true; }
+    if (a === "tm2look") { this._tmSave({ look: k === "classic" ? "classic" : "new" }); return true; }
+    if (a === "tm2rail") {
+      const cur = this._tm2Rail(this._tmItems()).map((x) => x.id), next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+      if (next.length > 4) { this._toast("In die Leiste passen vier Module. Erst eines abwählen."); return true; }
+      if (!next.length) { this._toast("Mindestens ein Modul bleibt in der Leiste."); return true; }
+      this._tmSave({ rail: next }); return true;
+    }
+    return false;
+  }
+  /* ================= Tablet-Modus · Stufe 2: gemeinsames für Modulseiten ohne Scrollen =================
+     Reiter in der Kopfzeile, Inhalt füllt genau die Resthöhe. Modul 1 (hier), 2 (12d4), 3 (12d5), 4 (12d6), 19 (12d7), 8 (12d8) sowie 14 und 16 (12d9).
+     Anzeigen geht immer. Einstellungen ändern fragt nach der PIN, wenn das Tablet eine hat (2 Minuten frei). */
+  static TM2_TABS = { fh: [["rooms", "Räume"], ["stats", "Statistik"]], ww: [["now", "Jetzt"], ["times", "Zeiten"], ["hist", "Verlauf"]],
+    en: [["now", "Jetzt"], ["hist", "Verlauf"], ["cost", "Kosten"]], gs: [["dev", "Geräte"], ["win", "Startfenster"], ["stats", "Statistik"]], ef: [["now", "Jetzt"], ["strom", "Strom"]],
+    ev: [["load", "Laden"], ["plan", "Planung"], ["stat", "Statistik"]], dt: [["price", "Preise"], ["dev", "Geräte"], ["check", "Tarif-Check"]], sp: [["now", "Prognose"], ["acc", "Treffsicherheit"], ["sites", "Anlagen"]],
+    wx: [["now", "Jetzt"], ["h48", "48 Stunden"], ["map", "Karte"]], sf: [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Grundriss"]], mu: [["now", "Abholung"], ["cal", "Kalender"], ["home", "Haushalt"]],
+    li: [["rooms", "Räume"], ["map", "Lichtkarte"], ["scn", "Szenen"]], wa: [["dates", "Termine"], ["year", "Jahr"], ["done", "Erledigt"]], abrechnung: [["sp", "Sparten"], ["rd", "Zähler"], ["pay", "Abschläge"]],
+    lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]] };
+  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
+  /* Stufe 5: „Grundriss“ nur mit gezeichnetem Plan, „Karte“ nur, wenn die Wetterkarte an ist */
+  _tm2TabList(v) {
+    const T = this.constructor.TM2_TABS[v];
+    if (v === "sf" && !this._tm2SfPlanOn()) return T.filter((t) => t[0] !== "pl");
+    if (v === "wx" && !this._tm2WxMapOn()) return T.filter((t) => t[0] !== "map");
+    if (v === "li" && !this._tm2LiPlanOn()) return T.filter((t) => t[0] !== "map");
+    return T;
+  }
+  _tm2Tab(v) { const T = this._tm2TabList(v), cur = (this._tm2T || {})[v]; return T.some((t) => t[0] === cur) ? cur : T[0][0]; }
+  _tm2Tabs(v) {
+    if (!this._tm2Ready(v) || this._tm2TabList(v).length < 2) return "";
+    const cur = this._tm2Tab(v);
+    return `<div class="tm2tabs" role="tablist">${this._tm2TabList(v).map(([k, l]) => `<button role="tab" class="${cur === k ? "sel" : ""}" aria-selected="${cur === k}" data-act="tm2tab" data-v="${v}" data-k="${k}">${l}</button>`).join("")}</div>`;
+  }
+  /* Reiter erst zeigen, wenn das Modul eingerichtet ist */
+  _tm2Ready(v) {
+    if (v === "fh") return !!(this._collect().length || this._msList().length);
+    if (v === "ww") return this._wwConfigured();
+    if (v === "en") return this._enConfigured();
+    if (v === "gs") return !!this._gsState().devices.length;
+    if (v === "ev") return this._wbOn();
+    if (v === "dt") return this._tm2TfReady();
+    if (v === "sp") return this._tm2SpReady();
+    if (v === "wx") return this._tm2WxReady();
+    if (v === "sf") return this._tm2SfReady() && !!this._sfList().length;
+    if (v === "mu") return this._tm2MuReady();
+    if (v === "li") return this._tm2LiReady();
+    if (v === "wa") return this._tm2WaReady();
+    if (v === "abrechnung") return this._tm2AbReady();
+    if (v === "gr" || this._tm2CsOn(v)) return true;
+    return !!this._efxD && this._efxSp() && !!this._tm2EfNodes().length;
+  }
+  _tm2ModBody(v) { return v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "gr" ? this._tm2Gr() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
+  _tm2ModStatus(v) {
+    if (v === "ww") return this._wwConfigured() ? this._wwStatus()[1] : "Noch nicht eingerichtet";
+    if (v === "en") {
+      if (!this._enConfigured()) return "Noch nicht eingerichtet";
+      const n = this._enNow(); if (!n) return "Keine Messwerte";
+      const flow = n.imp > 50 ? `${wfmt(n.imp)} aus dem Netz` : n.exp > 50 ? `${wfmt(n.exp)} ins Netz` : "";
+      return [n.house > 20 ? `${Math.round(Math.min(100, Math.max(0, (n.pv2h || 0) / n.house * 100)))} % aus Solar` : "", flow].filter(Boolean).join(" · ") || "Gerade fließt kaum Strom";
+    }
+    if (v === "gs") {
+      if (!this._gsState().devices.length) return "Noch keine Geräte";
+      const l = this._tm2GsDevs(), run = l.filter((d) => d.running).length, done = l.filter((d) => this._gsMode(d) === "done").length;
+      return !this._gsD ? "Wird geladen" : [run ? `${run} ${run === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Kein Gerät läuft", done ? `${done} fertig` : ""].filter(Boolean).join(" · ");
+    }
+    if (v === "ev") { const d = this._evData(); return d.any ? esc(this._tm2EvLine(d, this._evNow(d))) : "Noch nicht eingerichtet"; }
+    if (v === "dt") {
+      const S = this._tf(); if (!this._tfD) return "Wird geladen";
+      if (S.error) return "Nicht geladen";
+      return !S.src ? "Noch keine Preise" : S.src === "fix" ? "Festpreis" : S.now.lv ? `Gerade ${this._tfName(S.now.lv).toLowerCase()}` : esc(S.src_name || "");
+    }
+    if (v === "sp") {
+      if (!this._spD) return "Wird geladen";
+      if (!this._tm2SpReady()) return "Noch keine Prognose";
+      const C = this._spCalc(); return C.night ? `Morgen ${this._spF(C.tmr)} kWh erwartet` : `Heute ${this._spF(C.base)} kWh erwartet`;
+    }
+    if (v === "wx") return this._tm2WxStatus();
+    if (v === "sf") return this._tm2SfStatus();
+    if (v === "mu") return this._tm2MuStatus();
+    if (v === "li") return this._tm2LiStatus();
+    if (v === "wa") return this._tm2WaStatus();
+    if (v === "abrechnung") return this._tm2AbStatus();
+    if (v === "gr") { const P = this._gpPlan(), n = P && P.items ? P.items.filter((i) => i.t === "r").length : 0; return n ? `${n} ${n === 1 ? "Raum" : "Räume"} im Plan` : "Wärmekarte"; }
+    if (this._tm2CsOn(v)) return this._tm2CsStatus(v);
+    if (v === "ef") {
+      if (!this._tm2Ready("ef")) return "Für Sponsoren";
+      const c = this._efxCfg(), list = this._tm2EfNodes(), nodes = list.map((p) => c.nodes[p]), calc = this._efxCalc(nodes);
+      const bat = this._efxItems(list).find((x) => x.kind === "bat"), soc = bat ? this._efxState(bat.n, bat.w).lvl : null;   /* Akkustand: stand bisher in der Seitenspalte */
+      return `Haus ${this._efxFmtW(c.hub.calc === "rest" ? calc.rest : calc.total)} · ${esc(this._efxMixTxt(this._efxMix(nodes)))}${soc != null ? ` · Akku ${Math.round(soc)} %` : ""}`;
+    }
+    const rooms = this._collect(); if (!rooms.length) return "Noch keine Räume";
+    const open = rooms.reduce((a, r) => a + this._rkState(r).anyOpen, 0), paused = rooms.filter((r) => r.mode === "heizung_pausiert");
+    return [open ? `${open} Fenster offen` : "Alle Fenster zu", paused.length === 1 ? `${esc(paused[0].name)} pausiert` : paused.length ? `${paused.length} Räume pausiert` : ""].filter(Boolean).join(" · ");
+  }
+  /* Diagramme erst zeichnen, wenn die Größe ihres Platzes feststeht */
+  _tm2Charts() {
+    const sr = this.shadowRoot;
+    sr.querySelectorAll("[data-tm2ch]").forEach((box) => {
+      const kind = box.dataset.tm2ch, w = box.clientWidth; let h = box.clientHeight; if (!w || !h) return;
+      if (kind === "ww") {
+        let used = this._mdState().ww.ent.pump ? 78 : 30;
+        for (let i = 0; i < 3; i++) { box.innerHTML = this._wwChart({ w, h: h - used }); const over = box.scrollHeight - h; if (over <= 0) break; used += over; }
+      } else if (kind === "en") this._tm2EnChart(box, w, h);
+      else if (kind === "gs") this._tm2GsChart(box, w, h);
+      else if (kind === "gsfc") box.innerHTML = this._tm2GsForecast(box.dataset.id, w, h);
+      else if (kind === "evsc") this._tm2EvDraw(box, w, h);
+      else if (kind === "evplan") this._tm2EvPlanChart(box, w, h);
+      else if (kind === "evst") this._tm2EvStatChart(box, w, h);
+      else if (kind === "dt") this._tm2DtChart(box, w, h);
+      else if (kind === "dtck") this._tm2DtCkChart(box, w, h);
+      else if (kind === "sp") this._tm2SpChart(box, w, h);
+      else if (kind === "spacc") this._tm2SpAccChart(box, w, h);
+      else if (kind === "wx48") this._tm2WxChart(box, w, h);
+      else if (kind === "wxmap") this._tm2WxMapDraw(box, w, h);
+      else if (kind === "abpay") this._tm2AbChart(box, w, h);
+      else if (kind === "csimg") this._tm2CsImg(box, w, h);
+      else {
+        const rooms = (kind === "fhroom" ? this._collect().filter((r) => r.id === box.dataset.id) : [...this._collect()].sort((a, b) => a.ci - b.ci));
+        box.innerHTML = this._chart(rooms, { w, h });
+      }
+    });
+  }
+  /* Änderung hinter der PIN: gleich ausführen, wenn keine PIN gesetzt oder gerade entsperrt */
+  _tm2Locked() { return !!this._tmMe().has_pin && !(this._tm2Unl && Date.now() < this._tm2Unl); }
+  _tm2Guard(fn) {
+    if (!this._tm2Locked()) { fn(); return; }
+    this._tm2Back = this._modal; this._tmPinThen = fn;
+    this._modal = { type: "tmpin", mode: "unlock", buf: "", first: "", err: "" }; this._renderModal();
+  }
+  /* ---------- Modul 1 · Fenster & Heizung ---------- */
+  _tm2Fh() {
+    if (!this._collect().length && !this._msList().length) return `<div class="card empty tm2none">${ic("radiator", 44)}<div>Noch keine Räume eingerichtet.</div><small>Räume legst du in der normalen Ansicht an.</small></div>`;
+    return this._tm2Tab("fh") === "stats" ? this._tm2FhStats() : this._tm2FhRooms();
+  }
+  _tm2Fuel(rooms) {
+    const set = new Set(rooms.map((r) => r.fuel || "erdgas")), F = set.size === 1 ? FUELS[[...set][0]] : MIXED, mixed = set.size > 1;
+    return { F, amt: (sc, l = rooms) => l.reduce((a, r) => a + (r.sc[sc]?.[mixed ? "kwh" : "gas"] || 0), 0) };
+  }
+  _tm2FhTop(rooms) {
+    const p = this._pres(), adm = this._admin(), o = this._out(), F = this._tm2Fuel(rooms), open = rooms.reduce((a, r) => a + this._rkState(r).anyOpen, 0), pv = this._htrRooms().length ? this._pvNow() : null, sum = this._sum();
+    const seg = [["home", "home", "Zu Hause"], ["away", "door", "Abwesend"], ["vacation", "suitcase", "Urlaub"]].map(([k, i, l]) => `<button class="${p.mode === k ? "sel" : ""}" data-act="${k === "vacation" && p.mode === "vacation" ? "vac" : "pm"}" data-k="${k}" aria-pressed="${p.mode === k}" ${adm ? "" : "disabled"}>${ic(i, 20)}<span>${l}</span></button>`).join("");
+    const chip = (i, t, c = "", attr = "") => (attr ? `<button class="tm2chip ${c}" ${attr}>${ic(i, 18)}${t}</button>` : `<span class="tm2chip ${c}">${ic(i, 18)}${t}</span>`);
+    const away = this._away() ? chip("suitcase", `Absenkung auf ${num(p.temp, 1)} °C`, "wa") : p.mode === "vacation" ? chip("suitcase", `Urlaub ab ${this._fmtD(p.from)}`) : sum.active ? chip("sun", "Sommermodus") : "";
+    const loc = this._lfDevs().filter((d) => this._lfLocCard1(d)).map((d) => chip("fan", `${esc(d.name)}: Wo steht er?`, "wa", `data-act="lfxloc" data-d="${esc(d.id)}"`)).join("");
+    return `<div class="tm2top"><div class="tm2pres" role="group" aria-label="Anwesenheit">${seg}</div><div class="tm2chips">${loc}${away}${o.t != null ? chip("partly", `${num(o.t, 1)} °C außen`) : ""}${open ? chip("windowOpen", `${open} offen`, "wa") : ""}${pv != null ? chip("bolt", `${wfmt(pv)} Überschuss`) : ""}${rooms.length ? chip("flame", `${num(F.amt("day"), 2)} ${unitOf(F.F)} gespart`) : ""}</div></div>`;
+  }
+  _tm2RoomCap() {
+    const size = this._tmC().size, W = window.innerWidth, H = window.innerHeight;
+    if (this._tm2Land()) { const c = size === "xl" ? (W >= 1500 ? 4 : 3) : size === "large" || W < 1150 ? 3 : 4, r = H >= 1000 ? 3 : size === "xl" && H < 760 ? 1 : H < 560 ? 1 : 2; return { c, r, n: c * r }; }
+    const c = W >= 1100 ? 3 : 2, r = size === "xl" ? (H >= 1150 ? 3 : 2) : H >= 1150 ? 4 : H >= 880 ? 3 : 2; return { c, r, n: c * r };
+  }
+  /* Zieltemperatur eines Raums, mit der gerade angetippten Änderung */
+  _tm2Tgt(r) {
+    const th = (r.thermos || []).map((e) => this._hass.states[e]).filter(Boolean), A = (th[0] && th[0].attributes) || {}, o = (this._tmTgt || {})[r.id];
+    const t = o && Date.now() < o.until ? o.v : parseFloat(A.temperature);
+    return { t: isFinite(t) ? t : null, can: !!th.length && isFinite(t) && r.mode !== "heizung_pausiert", th: th.length };
+  }
+  _tm2PM(r, g, cls = "") {
+    const id = esc(r.id);
+    return `<div class="tm2pm ${cls}"><button data-act="tmt" data-id="${id}" data-d="-1" ${g.can ? "" : "disabled"} aria-label="${esc(r.name)} kälter">${ic("minus", 28)}</button><button data-act="tmt" data-id="${id}" data-d="1" ${g.can ? "" : "disabled"} aria-label="${esc(r.name)} wärmer">${ic("plus", 28)}</button></div>`;
+  }
+  _tm2RoomTile(r) {
+    const s = this._rkState(r), g = this._tm2Tgt(r), off = r.mode === "regelung_aus", id = esc(r.id);
+    const facts = [s.cur != null ? `Ist ${num(s.cur, 1)} °C` : "", s.hum != null ? `${num(s.hum)} % Feuchte` : ""].filter(Boolean).join(" · ") || "Kein Messwert";
+    const badge = `${htrOn(s.htr) ? `<i class="b" title="Elektroheizer läuft">${ic("bolt", 14)}</i>` : ""}${s.lfs.length ? `<i class="b" title="Entfeuchter steht hier">${ic("fan", 14)}</i>` : ""}`;
+    return `<div class="tm2room k-${s.k}" style="--c:${s.col}"><button class="tm2ri" data-act="tm2room" data-id="${id}" aria-label="${esc(r.name)} öffnen">
+      <span class="tm2rn"><span class="hti">${ic(s.anyOpen ? "windowOpen" : this._icon(r), 24)}</span><span><b>${esc(r.name)}</b><small>${esc(s.lab)}</small></span>${badge}</span>
+      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span></button>${this._tm2PM(r, g)}</div>`;
+  }
+  _tm2MsTile(m) {
+    const T = m.temp ? this._msVal(m.temp, "t", m.stale) : null, Hm = m.hum ? this._msVal(m.hum, "h", m.stale) : null, ok = (x) => x && x.st !== "none" && x.st !== "bad";
+    return `<div class="tm2room ms"><div class="tm2ri"><span class="tm2rn"><span class="hti">${ic("thermo", 24)}</span><span><b>${esc(m.name)}</b><small>Messraum</small></span></span>
+      <span class="tm2rv">${ok(T) ? num(T.v, 1) : "–"}<small>°C</small></span><span class="tm2rf">${ok(Hm) ? `${num(Hm.v)} % Feuchte` : "nur Anzeige"}</span></div></div>`;
+  }
+  _tm2FhRooms() {
+    const rooms = this._collect(), ms = this._msList(), list = [...rooms.map((r) => ({ r })), ...ms.map((m) => ({ m }))], cap = this._tm2RoomCap(), p = this._tm2Page("rooms", list.length, cap.n);
+    const cols = p.pages > 1 ? cap.c : Math.min(cap.c, Math.max(2, Math.ceil(list.length / cap.r))), rows = p.pages > 1 ? cap.r : Math.max(1, Math.ceil(list.length / cols));
+    return `${this._tm2FhTop(rooms)}<div class="tm2swb" data-sw="rooms"><div class="tm2rooms r${rows}" style="--c:${cols};--r:${rows}">${list.slice(p.from, p.to).map((x) => (x.r ? this._tm2RoomTile(x.r) : this._tm2MsTile(x.m))).join("")}</div>${this._tm2Pager("rooms", p, "Räume")}</div>`;
+  }
+  _tm2Sums(rooms) {
+    const F = this._tm2Fuel(rooms);
+    return `<div class="tm2sums">${[["day", "today", "Heute", "var(--teal)"], ["month", "month", "Monat", "#60a5fa"], ["year", "year", "Jahr", "#a78bfa"], ["total", "total", "Gesamt", "#f472b6"]].map(([sc, i, l, c]) => `<div class="tm2sum" style="--a:${c}"><span>${ic(i, 18)}${l}</span><b>${num(rooms.reduce((a, r) => a + (r.sc[sc]?.min || 0), 0))}<small> Min.</small></b><em>${num(F.amt(sc), 2)} ${unitOf(F.F)} gespart</em></div>`).join("")}</div>`;
+  }
+  _tm2FhStats() {
+    const rooms = this._collect(); if (!rooms.length) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Räume mit Heizung.</div></div>`;
+    const H = window.innerHeight, per = this._tm2Land() ? (H >= 1000 ? 9 : H >= 760 ? 6 : H >= 640 ? 5 : 3) : H >= 1150 ? 5 : H >= 880 ? 3 : 2;
+    const list = [...rooms].sort((a, b) => (b.sc.day?.min || 0) - (a.sc.day?.min || 0)), p = this._tm2Page("fhstat", list.length, per);
+    const hs = this._htrRooms(), kwh = hs.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), pvk = hs.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
+    const htr = hs.length ? `<div class="tm2htr">${ic("bolt", 22)}<span><b>${hs.some((r) => htrFrost(r.htr)) ? "Elektroheizer" : "PV-Heizer"} heute: ${num(kwh, 1)} kWh</b><small>${hs.every((r) => r.htr.modus === "frost") ? `Netzstrom ${num(hs.reduce((a, r) => a + (Number(r.htr.heute_kosten) || 0), 0), 2)} €` : `${kwh > 0 ? Math.round((pvk / kwh) * 100) : 0} % aus Überschuss`} · jetzt ${wfmt(this._htrTotal())}</small></span></div>` : "";
+    const row = (r) => `<button class="tm2sr" data-act="rep" data-id="${esc(r.id)}" aria-label="Bericht ${esc(r.name)}"><i style="background:${r.color}"></i><span><b>${esc(r.name)}</b><small>${num(r.sc.day?.min || 0)} Min. · ${r.pauses || 0}× · ${num(r.sc.day?.gas || 0, 2)} ${unitOf(FUELS[r.fuel || "erdgas"])}</small></span>${ic("chev", 18)}</button>`;
+    return `${this._tm2Sums(rooms)}<div class="tm2stat"><div class="card tm2cc"><h2>${ic("clock", 18)}Pausenzeit pro Tag · 14 Tage</h2><div class="tm2ch" data-tm2ch="fh"></div></div>
+      <section class="card tm2sl" data-sw="fhstat" style="--n:${per}"><h2>${ic("chart", 18)}Heute je Raum</h2><div class="tm2srs">${list.slice(p.from, p.to).map(row).join("")}</div>${this._tm2Pager("fhstat", p, "")}${htr}</section></div>`;
+  }
+  /* ---------- Raumfenster ---------- */
+  _tm2Dial(s, g, off) {
+    const lo = 5, hi = 30, f = g.t != null && !off ? Math.min(1, Math.max(0, (g.t - lo) / (hi - lo))) : 0, R = 84, C = 2 * Math.PI * R, A = 0.75 * C;
+    return `<div class="tm2dial"><svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(135 100 100)"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--line)" stroke-width="15" stroke-linecap="round" stroke-dasharray="${A} ${C}"/>${f ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${s.col}" stroke-width="15" stroke-linecap="round" stroke-dasharray="${(A * f).toFixed(1)} ${C}"/>` : ""}</g></svg><div><b>${g.t != null && !off ? num(g.t, 1) + "°" : "–"}</b><span>Ziel</span></div></div>`;
+  }
+  _tm2RoomModal(m) {
+    const r = this._collect().find((x) => x.id === m.id); if (!r) return "";
+    const s = this._rkState(r), g = this._tm2Tgt(r), off = r.mode === "regelung_aus", id = esc(r.id), adm = this._admin(), lock = this._tm2Locked() ? ic("lock", 14) : "";
+    const dev = `${this._htrBox(r)}${this._lfBox(r.id)}`, air = this._airBox(r) || "", hasDev = !!(dev || air);
+    const tabs = [["ctl", "Regeln"], ...(hasDev ? [["dev", dev ? "Geräte & Luft" : "Raumluft"]] : []), ["stat", "Statistik"]], tab = tabs.some((t) => t[0] === m.tab) ? m.tab : "ctl";
+    let body = "";
+    if (tab === "dev") body = `<div class="tm2dev">${dev ? `<div>${dev}</div>` : ""}${air ? `<div>${air}</div>` : ""}</div>`;
+    else if (tab === "stat") body = `${this._tm2Sums([r])}<div class="tm2ch tm2rch" data-tm2ch="fhroom" data-id="${id}"></div><button class="btn2 tm2wide" data-act="rep" data-id="${id}">${ic("chart", 18)} Tagesbericht mit Verlauf</button>`;
+    else {
+      const min = s.anyOpen ? s.mins : r.sc.day?.min || 0;
+      const kpi = (l, v, sub, c) => `<div class="tm2kpi" style="--a:${c}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+      const p0 = this._cfg.plans[r.id] || { enabled: false, entries: [] }, pts = s.pts, now = nowMin(), nx = pts.length ? nextPt(pts, now) : null;
+      const plan = pts.length ? `${bar(pts, s.today, now)}<div class="pnow">${s.planOn ? "Jetzt" : (r.planOn ?? p0.enabled) ? "Ruht gerade. Plan" : "Aus. Plan"} <b>${num(at(pts, now), 1)} °C</b> · ab ${fmtT((nx.w % 10080) % 1440)} Uhr <b>${num(nx.t, 1)} °C</b></div>` : `<div class="pnow">Noch kein Heizplan eingerichtet.</div>`;
+      const L = this._zlLoad(r), tm = (ms) => new Date(ms).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      const ev = L.ev == null ? `<div class="tm2ev mut">Verlauf wird geladen …</div>` : L.ev.length ? [...L.ev].reverse().slice(0, window.innerHeight < 700 ? 1 : 3).map((e) => `<div class="tm2ev"><time>${tm(e.t)}</time><span>${esc(e.x)}</span></div>`).join("") : `<div class="tm2ev mut">In den letzten 12 Stunden ist nichts passiert.</div>`;
+      const note = this._away() ? `Abwesend: Absenkung auf ${num(this._pres().temp, 1)} °C, der Heizplan ruht.` : s.summer ? "Sommermodus: Der Heizplan ruht." : "";
+      body = `<div class="tm2ctl"><div class="tm2cl">${this._tm2Dial(s, g, off)}${this._tm2PM(r, g, "big")}${r.sw ? `<div class="tm2swr"><span>Fensterregelung ${lock}</span><button class="sw ${r.on ? "on" : ""}" data-act="tm2g" data-g="sw" data-sw="${esc(r.sw)}" aria-pressed="${!!r.on}" aria-label="Fensterregelung umschalten"></button></div>` : ""}</div>
+        <div class="tm2cr"><div class="tm2kpis">${kpi("Ist", s.cur != null ? `${num(s.cur, 1)} °C` : "–", s.rt.sensor ? "Raumsensor" : "Thermostat", "var(--amber)")}${s.hum != null ? kpi("Feuchte", `${num(s.hum)} %`, s.hum >= 60 ? "erhöht" : s.hum < 35 ? "trocken" : "gut", "#60a5fa") : kpi("Fenster", s.anyOpen ? `${s.anyOpen} offen` : s.wins.length ? "zu" : "–", s.wins.length ? `${s.wins.length} Kontakt${s.wins.length === 1 ? "" : "e"}` : "kein Kontakt", "#60a5fa")}${kpi(s.anyOpen ? "Offen seit" : "Pausiert", `${num(min)} Min.`, s.anyOpen ? `seit ${tm(s.since)}` : `heute, ${r.pauses || 0}×`, "#a78bfa")}</div>
+        ${note ? `<div class="pnote">${ic("info", 16)}${note}</div>` : ""}
+        <div class="tm2sec"><div class="tm2sh"><span>${ic("plan", 17)}Heizplan heute</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="plan" data-id="${id}">${lock || ic("pencil", 15)} Ändern</button>` : ""}</div>${plan}</div>
+        <div class="tm2sec tm2whys"><div class="tm2sh"><span>${ic("info", 17)}Warum?</span><button class="tm2mini" data-act="why" data-id="${id}">Alle Gründe</button></div>${ev}</div></div></div>`;
+    }
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm" role="dialog" aria-modal="true"><div class="sh"><span class="hti" style="color:${s.col}">${ic(this._icon(r), 30)}</span><div><b>${esc(r.name)}</b><span style="color:${s.col}">${esc(s.lab)}</span></div><div class="tm2tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="tm2rtab" data-k="${k}">${l}</button>`).join("")}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 22)}</button></div>${body}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 2: Modul 2 · Warmwasser & Zirkulation =================
+     Jetzt: Speicher groß, drei Knöpfe, vier Werte, Zeiten von heute. Zeiten: vier Felder. Verlauf: Kurve der letzten 24 Stunden. */
+  _tm2Ww() {
+    if (!this._wwConfigured()) return this._wwPage();
+    this._wwLoad();
+    const tab = this._tm2Tab("ww");
+    return tab === "times" ? this._tm2WwTimes() : tab === "hist" ? this._tm2WwHist() : this._tm2WwNow();
+  }
+  _tm2WwBtns() {
+    const W = this._mdState().ww, E = W.ent, hasGen = !!(E.src || E.rod);
+    if (!this._admin()) return "";
+    const b = (act, on, i, l, ok, why) => `<button class="tm2act ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" ${ok ? "" : "disabled"}>${ic(i, 30)}<span><b>${l}</b>${ok ? "" : `<small>${why}</small>`}</span></button>`;
+    return `<div class="tm2acts">${b("wwboost", W.boost, "flame", W.boost ? "Aufheizen stoppen" : "Einmal aufheizen", hasGen || W.boost, "Kein Erzeuger gewählt")}${b("wwcirc5", W.circ5, "drop", W.circ5 ? "Zirkulation läuft" : "Zirkulation 5 Min.", !!E.pump, "Keine Pumpe gewählt")}${b("wwaway", W.away, "suitcase", W.away ? "Abwesend: an" : "Abwesend", true, "")}</div>`;
+  }
+  _tm2WwNow() {
+    const W = this._mdState().ww, E = W.ent, t = this._wwTemps(), st = this._wwStatus(), sh = this._wwShowers(t), want = this._wwWant(), pvNow = this._pvNow();
+    const today = new Date().getDay() % 6 === 0 ? "we" : "wd", pumpOn = this._wwIsOn(E.pump), rv = this._wwV(E.ret), legD = this._wwLegDays(), srcMin = this._wwMinutesOn(E.src || E.rod), pumpMin = this._wwMinutesOn(E.pump), hasGen = !!(E.src || E.rod);
+    const circH = (W.circ[today] || []).reduce((a, x) => a + Math.max(0, wwTm(x.to) - wwTm(x.from)), 0) / 60;
+    const probs = this._wwProblems().filter((p) => p[0] === "bad" || p[0] === "warn");
+    const warn = probs.length ? `<button class="tm2warn ${probs[0][0]}" data-act="tm2prob">${ic(probs[0][1], 22)}<span><b>${esc(probs[0][2])}</b></span><em>${probs.length > 1 ? `+${probs.length - 1}` : "Details"}</em></button>` : "";
+    const tile = (i, l, v, u, sub, c) => `<div class="tm2val" style="--a:${c}"><span class="ti">${ic(i, 24)}</span><span><small>${l}</small><b>${v}<i>${u ? ` ${u}` : ""}</i></b><em>${sub}</em></span></div>`;
+    const tiles = [
+      tile("flame", "Erzeuger", srcMin == null ? "–" : srcMin, srcMin == null ? "" : "Min.", hasGen ? "letzte 24 Std." : "Kein Erzeuger gewählt", "var(--amber)"),
+      tile("drop", "Zirkulation", E.pump ? (pumpOn ? "läuft" : "aus") : "–", "", E.pump ? `${pumpMin == null ? "" : `${pumpMin} Min. in 24 Std. · `}Plan ${num(circH, 1)} Std.` : "Keine Pumpe gewählt", "var(--teal)"),
+      tile("thermo", "Rücklauf", rv == null ? "–" : num(rv, 1), rv == null ? "" : "°C", E.ret ? `Pumpe stoppt ab ${W.circ.ret_max} °C` : "Kein Sensor gewählt", "#60a5fa"),
+      tile("shield", "Legionellenschutz", legD == null ? "–" : legD === 0 ? "heute" : `vor ${legD}`, legD ? (legD === 1 ? "Tag" : "Tagen") : "", !hasGen ? "Kein Erzeuger gewählt" : W.leg.on ? `Nächster Lauf: ${DAYS[W.leg.day]} ${W.leg.time}` : "Ausgeschaltet", "#a78bfa"),
+    ].join("");
+    const times = `<div class="card tm2sched"><div><b>Warmwasser</b><div>${this._wwBar(W.heat[today], "heat")}</div></div>${E.pump ? `<div><b>Zirkulation</b><div>${this._wwBar(W.circ[today], "circ")}</div></div>` : ""}</div>`;
+    return `<div class="tm2wwn"><div class="tm2tank"><span class="chip st ${st[2]}">${ic(st[0], 18)}${st[1]}</span><div class="tm2tk">${this._wwTank(t)}</div>
+        <div class="tm2tf"><b>${sh != null ? `Reicht für ca. ${sh} ${sh === 1 ? "Dusche" : "Duschen"}` : "Kein Messwert"}</b><small>Soll ${num(want, 0)} °C · ${W.size} Liter${W.pv.on && pvNow != null ? ` · PV-Überschuss ${wfmt(pvNow)}` : ""}</small></div></div>
+      <div class="tm2wwr">${this._tm2WwBtns()}${warn}<div class="tm2vals">${tiles}</div>${times}</div></div>`;
+  }
+  _tm2WwTimes() {
+    const W = this._mdState().ww, E = W.ent, adm = this._admin(), hasGen = !!(E.src || E.rod), key = this._wwDay(), pvNow = this._pvNow(), lg = W.leg, pv = W.pv, lock = this._tm2Locked() ? ic("lock", 14) : "";
+    const g = (act, extra = "") => `data-act="tm2g" data-g="${act}" ${extra}`;
+    const edit = (attr) => (adm ? `<button class="tm2mini" ${attr}>${lock || ic("pencil", 15)} Ändern</button>` : "");
+    const head = (i, t, right) => `<div class="tm2sh"><span>${ic(i, 19)}${t}</span>${right ? `<span class="tm2shr">${right}</span>` : ""}</div>`;
+    const sw = (act, on, label) => `<span class="tm2swr">${adm ? lock : ""}<button class="sw ${on ? "on" : ""}" ${g(act)} aria-pressed="${!!on}" aria-label="${label}" ${adm ? "" : "disabled"}></button></span>`;
+    const miss = (i, title, text, btn) => `<div class="card tm2f">${head(i, title, "")}<div class="tm2miss">${ic(i, 30)}<span>${text}</span>${adm ? `<button class="btn2" ${g("mdsetup")}>${lock} ${btn}</button>` : ""}</div></div>`;
+    const days = `<div class="tm2seg" role="group">${[["wd", "Montag–Freitag"], ["we", "Wochenende"]].map(([k, l]) => `<button class="${key === k ? "sel" : ""}" data-act="wwday" data-k="${k}" aria-pressed="${key === k}">${l}</button>`).join("")}</div>`;
+    const heat = `<div class="card tm2f">${head("plan", "Warmwasser-Zeitplan", edit(g("wwsch", 'data-k="heat"')))}${days}<div class="${hasGen ? "" : "wwdim"}">${this._wwBar(W.heat[key], "heat")}</div>
+      <div class="tm2note">${hasGen ? `Außerhalb der Zeiten ${W.heat.low} °C${pv.on ? ` · bei PV-Überschuss bis ${pv.max} °C` : ""}` : "Noch kein Wärmeerzeuger gewählt: Der Plan dient nur der Anzeige."}</div></div>`;
+    const modes = [["plan", "Zeitplan"], ["demand", "Bei Bedarf"], ["interval", "Intervall"], ["off", "Aus"]], cm = W.circ.mode;
+    const cnote = cm === "off" ? "Die Pumpe bleibt aus." : cm === "demand" ? `Startet beim Auslöser und läuft ${W.circ.run} Min. nach.${E.trig ? "" : " Noch kein Auslöser gewählt."}` : cm === "interval" ? `In den Zeiten alle ${W.circ.every} Min. für ${W.circ.on} Min.` : `Stoppt, sobald der Rücklauf ${W.circ.ret_max} °C erreicht.`;
+    const circ = !E.pump ? miss("drop", "Zirkulation", "Keine Zirkulationspumpe gewählt.", "Pumpe wählen") : `<div class="card tm2f">${head("drop", `Zirkulation <em class="${this._wwIsOn(E.pump) ? "on" : ""}">${this._wwIsOn(E.pump) ? "Pumpe läuft" : "Pumpe aus"}</em>`, edit(g("tm2ww", 'data-k="circ"')))}
+      <div class="tm2seg" role="group">${modes.map(([k, l]) => `<button class="${cm === k ? "sel" : ""}" ${g("wwmode", `data-k="${k}"`)} aria-pressed="${cm === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>${cm === "off" ? "" : `<div>${this._wwBar(W.circ[key], "circ")}</div>`}<div class="tm2note">${cnote}</div></div>`;
+    const legD = this._wwLegDays();
+    const leg = !hasGen ? miss("shield", "Legionellenschutz", "Dafür braucht es einen Wärmeerzeuger oder Heizstab.", "Erzeuger wählen") : `<div class="card tm2f">${head("shield", "Legionellenschutz", `${lg.on ? edit(g("tm2ww", 'data-k="leg"')) : ""}${sw("wwleg", lg.on, "Legionellenschutz")}`)}
+      ${lg.on ? `<div class="tm2days">${DAYS.map((d, i) => `<button class="${lg.day === i ? "sel" : ""}" ${g("wwlegday", `data-k="${i}"`)} aria-pressed="${lg.day === i}" ${adm ? "" : "disabled"}>${d}</button>`).join("")}</div><div class="tm2note">${lg.time} Uhr · ${lg.temp} °C · ${lg.hold} Min. halten</div>
+        <div class="tm2last ${lg.last && (!lg.last.ok || legD > 9) ? "warn" : lg.last ? "ok" : ""}">${ic(!lg.last ? "info" : lg.last.ok && legD <= 9 ? "check" : "alert", 22)}<span><b>${lg.last ? `Zuletzt: ${new Date(lg.last.ts).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })}, ${new Date(lg.last.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : "Noch keine Aufheizung aufgezeichnet"}</b>${lg.last ? `<small>${num(lg.last.max, 1)} °C erreicht, ${lg.last.held} Min. gehalten</small>` : ""}</span></div>`
+        : `<div class="tm2miss">${ic("alert", 28)}<span>Aus. Bei großen Speichern oder mit Zirkulation wird regelmäßiges Aufheizen empfohlen.</span></div>`}</div>`;
+    const val = (l, v, c) => `<div style="--a:${c}"><small>${l}</small><b>${v}</b></div>`;
+    const pvC = !E.rod ? miss("bolt", "PV-Überschuss nutzen", "Kein Heizstab gewählt.", "Heizstab wählen") : `<div class="card tm2f">${head("bolt", "PV-Überschuss nutzen", `${pv.on ? edit(g("tm2ww", 'data-k="pv"')) : ""}${sw("wwpv", pv.on, "PV-Überschuss")}`)}
+      ${pv.on ? `<div class="tm2tri">${val("Ab", wfmt(pv.min), "var(--teal)")}${val("Bis maximal", `${pv.max} °C`, "var(--amber)")}${val("Heizstab", wfmt(pv.watt), "#60a5fa")}</div>
+        <div class="tm2last ${pvNow != null && pvNow >= pv.min ? "ok" : ""}">${ic("bolt", 22)}<span><b>${pvNow == null ? "Kein PV-Sensor gewählt" : `${wfmt(pvNow)} Überschuss`}</b>${pvNow == null ? "" : `<small>${pvNow >= pv.min ? "Der Heizstab darf laufen." : "Zu wenig, der Heizstab bleibt aus."}</small>`}</span></div>` : `<div class="tm2miss">${ic("bolt", 28)}<span>Aus.</span></div>`}</div>`;
+    return `<div class="tm2four">${heat}${circ}${leg}${pvC}</div>`;
+  }
+  _tm2WwHist() {
+    const t = this._wwTemps(), sh = this._wwShowers(t), f = (v) => (v == null ? "–" : `${num(v, 1)} °C`);
+    return `<div class="tm2wwh"><div class="card tm2cc"><h2>${ic("chart", 18)}Speicher · letzte 24 Stunden<button class="ibtn gear" style="margin-left:auto" data-act="wwreload" aria-label="Aktualisieren">${ic("clock", 18)}</button></h2><div class="tm2ch" data-tm2ch="ww"></div></div>
+      <div class="tm2wws"><div class="tm2big"><small>oben im Speicher</small><b>${f(t.top)}</b><span>${sh != null ? `Reicht für ca. ${sh} ${sh === 1 ? "Dusche" : "Duschen"}` : ""}</span></div>${this._tm2WwBtns()}
+      <div class="tm2two"><div style="--a:#fbbf24"><small>Mitte</small><b>${f(t.mid)}</b></div><div style="--a:#38bdf8"><small>unten</small><b>${f(t.bot)}</b></div></div></div></div>`;
+  }
+  /* Werte ändern (hinter der PIN) und Zustandsmeldungen */
+  _tm2WwModal(m) {
+    const W = this._mdState().ww, adm = this._admin(), close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
+    if (m.type === "tm2prob") return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Zustand</b><span>Warmwasser & Zirkulation</span></div>${close}</div>${this._wwProblems().map(([lv, i, ti, tx]) => `<div class="dgs ${lv === "mut" ? "" : lv}">${ic(i, 22)}<div><b>${esc(ti)}</b><span>${esc(tx)}</span></div><span></span></div>`).join("")}</div>`;
+    const k = m.kind, T = { circ: "Zirkulation", leg: "Legionellenschutz", pv: "PV-Überschuss" }[k];
+    const rows = k === "circ" ? `${this._wwNum("Nachlauf", "Bei Bedarf: so lange läuft die Pumpe nach.", "circ.run", W.circ.run, 1, 15, 1, "Min.", adm)}${this._wwNum("Intervall: Pumpe läuft", "", "circ.on", W.circ.on, 1, 15, 1, "Min.", adm)}${this._wwNum("Intervall: alle", "", "circ.every", W.circ.every, 10, 120, 5, "Min.", adm)}${this._wwNum("Pumpe stoppt ab Rücklauf", "", "circ.ret_max", W.circ.ret_max, 30, 60, 1, "°C", adm)}<button class="btn2" data-act="wwsch" data-k="circ">${ic("clock", 16)} Zeiten der Pumpe</button>`
+      : k === "leg" ? `${this._wwNumT("Uhrzeit", "Am besten nachts.", "leg.time", W.leg.time, adm)}${this._wwNum("Schutztemperatur", "", "leg.temp", W.leg.temp, 55, 65, 1, "°C", adm)}${this._wwNum("Halten für", "", "leg.hold", W.leg.hold, 10, 60, 5, "Min.", adm)}`
+      : `${this._wwNum("Ab Überschuss", "", "pv.min", W.pv.min, 300, 6000, 100, "W", adm)}${this._wwNum("Speicher bis maximal", "", "pv.max", W.pv.max, 50, 65, 1, "°C", adm)}${this._wwNum("Leistung Heizstab", "", "pv.watt", W.pv.watt, 300, 9000, 100, "W", adm)}`;
+    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${T}</b><span>Warmwasser & Zirkulation</span></div>${close}</div>${rows}<div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 3: Modul 3 Energie-Übersicht ohne Scrollen =================
+     Reiter Jetzt (Fluss, vier Tageswerte, Autarkie), Verlauf (ein Diagramm, vier Vergleichswerte) und Kosten
+     (Treppe und „Wohin der Strom ging“). Hinweise, Gas und Sparschwein öffnen als Fenster. */
+  _tm2None(icon, title, sub = "") { return `<div class="card empty tm2none">${ic(icon, 44)}<div>${title}</div>${sub ? `<small>${sub}</small>` : ""}</div>`; }
+  /* „Jetzt“ und Ruhebild zeigen immer heute. Der Zeitraum von „Verlauf“ und „Kosten“ bleibt dabei gemerkt. */
+  _tm2EnRange(today) {
+    const E = this._enState();
+    if (today) { if (!this._tm2EnKeep) this._tm2EnKeep = { range: E.range, off: E.off || 0 }; E.range = "day"; E.off = 0; }
+    else if (this._tm2EnKeep) { Object.assign(E, this._tm2EnKeep); this._tm2EnKeep = null; }
+  }
+  _tm2Kwh(v) { return v == null ? "–" : num(v, v >= 100 ? 0 : v >= 10 ? 1 : 2); }
+  _tm2Tile4(label, value, unit, sub, color) { return `<div class="tm2sum" style="--a:${color}"><span>${label}</span><b>${value}${unit ? ` <small>${unit}</small>` : ""}</b><em>${sub || "&nbsp;"}</em></div>`; }
+  _tm2Ring(pct, color = "#2dd4bf") {
+    const r = 42, C = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
+    return `<svg class="tm2ring" viewBox="0 0 100 100" role="img" aria-label="${pct == null ? "unbekannt" : `${Math.round(p)} Prozent`}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>${p > 0 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(p / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ""}<text x="50" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct == null ? "–" : `${Math.round(p)} %`}</text></svg>`;
+  }
+  /* Summen des gewählten Zeitraums und was sie in Euro bedeuten */
+  _tm2EnVals() {
+    const sum = this._enSum(), ok = !!(sum && !sum.empty), price = this._price(), feed = this._feed();
+    const self = ok ? Math.max(0, sum.pv - sum.exp) : null, aut = ok && sum.house > 0 ? Math.round(Math.min(100, Math.max(0, (1 - sum.imp / sum.house) * 100))) : null;
+    const evq = ok && sum.pv > 0 ? Math.round(Math.min(100, self / sum.pv * 100)) : null;
+    const buy = ok ? sum.imp * price / 100 : 0, sell = ok ? sum.exp * feed / 100 : 0, saved = ok ? self * price / 100 : 0;
+    return { sum, ok, price, feed, self, aut, evq, buy, sell, saved, net: sell + saved - buy };
+  }
+  /* Verbrauch von heute, den Modul 1, 2 und 8 kennen */
+  _tm2EnUse() {
+    const rooms = this._htrRooms(), heat = rooms.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), heatPv = rooms.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
+    const ws = this._mdState().ww, ww = ws.ent.rod ? (this._wwMinutesOn(ws.ent.rod) || 0) / 60 * ws.pv.watt / 1000 : 0;
+    const cd = this._m3Car() ? this._m3CarDay() || { kwh: 0 } : null;
+    return { heat, heatPv, ww, car: cd ? cd.kwh : null };
+  }
+  _tm2En() {
+    if (!this._enConfigured()) return this._tm2None("energy", "Die Energie-Übersicht ist noch nicht eingerichtet.", "Die Sensoren wählst du in der normalen Ansicht.");
+    const tab = this._tm2Tab("en");
+    this._tm2EnRange(tab === "now");
+    this._enLoad(); if (this._enState().ent.pv && this._mdState().ww.ent.rod) this._wwLoad();
+    this._enTipBind();
+    if (this._enTipX != null) Promise.resolve().then(() => this._enTipShow());
+    if (tab === "now") { const n = this._enNow(); return n ? this._tm2EnNow(n) : this._tm2None("alert", "Keine Messwerte", "Solar- oder Netz-Sensor liefern gerade keinen Wert."); }
+    return `${this._tm2EnBar()}${tab === "hist" ? this._tm2EnHist() : this._tm2EnCost()}`;
+  }
+  _tm2EnNow(n) {
+    const V = this._tm2EnVals(), F = this._m3FlowOn() ? this._m3Flow(n) : null, big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
+    const gas = this._gasOn() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="gas">${ic("flame", 16)}Gas</button>` : "";
+    const s = V.sum || {}, kw = (x) => this._tm2Kwh(V.ok ? x : null);
+    const tiles = [
+      this._tm2Tile4("Solar heute", kw(s.pv), "kWh", V.evq != null ? `${V.evq} % selbst genutzt` : "", "#fbbf24"),
+      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok ? `${num(V.buy, 2)} € Kosten` : "", "#f87171"),
+      this._tm2Tile4("Einspeisung", kw(s.exp), "kWh", V.ok ? `${num(V.sell, 2)} € Vergütung` : "", "#34d399"),
+      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok ? "heute im Haus" : "wird geladen", "#2dd4bf")].join("");
+    return `<div class="tm2enn"><div class="card tm2cc tm2flc"><div class="tm2sh"><span>${ic("sun", 18)}Energiefluss jetzt</span><span class="tm2shr">${gas}<button class="tm2mini" data-act="tm2x" data-k="en" data-s="tips">${ic("info", 16)}Hinweise</button>${big}</span></div>
+      <div class="tm2flow">${F ? `${F.svg}${F.det}` : this._enFlow(n)}</div></div>
+      <div class="tm2ens"><div class="tm2sums two">${tiles}</div><div class="card tm2aut">${this._tm2Ring(V.aut)}<div><b>Autarkie heute</b><small>${V.ok && s.house > 0 ? `${this._tm2Kwh(Math.max(0, s.house - s.imp))} von ${this._tm2Kwh(s.house)} kWh ohne Netzbezug` : "wird berechnet"}</small>${V.ok ? `<em>+${num(V.saved, 2)} € gespart durch Solar</em>` : ""}</div></div></div></div>`;
+  }
+  _tm2EnBar() {
+    const E = this._enState(), P = this._enPer();
+    return `<div class="tm2bar"><div class="tm2seg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${E.range === k ? "sel" : ""}" data-act="enrange" data-k="${k}" aria-pressed="${E.range === k}">${l}</button>`).join("")}</div>
+      <div class="tm2per"><button data-act="enoff" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(this._enLabel(P, true))}</b><button class="nx" data-act="enoff" data-k="1" aria-label="Weiter" ${P.cur ? "disabled" : ""}>${ic("back", 20)}</button></div></div>`;
+  }
+  _tm2EnHist() {
+    const V = this._tm2EnVals(), prev = this._enPrevSum(), cl = this._enCmpLbl(), on = this._enState().cmp !== "off" && !!prev && V.ok, s = V.sum || {};
+    const cmp = (cur, old) => { if (!on || old == null || old < 0.05) return ""; const d = Math.round((cur - old) / old * 100); return isFinite(d) ? `${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d)} % ${cl}` : ""; };
+    const pa = on && prev.house > 0 ? Math.round(Math.min(100, Math.max(0, (1 - prev.imp / prev.house) * 100))) : null;
+    const kw = (x) => this._tm2Kwh(V.ok ? x : null);
+    const tiles = [
+      this._tm2Tile4("Solar", kw(s.pv), "kWh", V.ok && prev ? cmp(s.pv, prev.pv) : "", "#fbbf24"),
+      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok && prev ? cmp(s.imp, prev.imp) : "", "#f87171"),
+      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok && prev ? cmp(s.house, prev.house) : "", "#2dd4bf"),
+      this._tm2Tile4("Autarkie", V.aut == null ? "–" : V.aut, "%", pa != null && V.aut != null ? `${V.aut >= pa ? "▲" : "▼"} ${Math.abs(V.aut - pa)} Punkte ${cl}` : "", "#a78bfa")].join("");
+    const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? (this._m3On() && this._m3CalOn ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
+    return `<div class="tm2stat tm2enh"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${title}</span></div><div class="tm2ch" data-tm2ch="en"></div></div><div class="tm2side4">${tiles}</div></div>`;
+  }
+  /* Diagramm aus der normalen Ansicht, in der Größe seines Platzes. Antippen zeigt die Werte, geblättert wird oben. */
+  _tm2EnChart(box, w, h) {
+    const k = w < 600 ? 1 : 1.15, note = this._enState().range === "day" ? "" : this._enNote();
+    let used = 36;
+    for (let i = 0; i < 4; i++) {
+      this._enDim = { w: Math.round(w / k), h: Math.max(130, Math.round((h - used) / k)) };
+      box.innerHTML = `${this._enChart().replace(/ data-act="enpick" data-k="\d+"/g, "").replace(/<div class="mut sm"[^>]*>Ein Tipp[^<]*<\/div>/, "")}${/gst on/.test(note) ? note : ""}`;
+      const over = box.scrollHeight - h; if (over <= 0) break; used += over + 2;
+    }
+    this._enDim = null;
+  }
+  _tm2EnCost() {
+    const V = this._tm2EnVals(), P = this._enPer(), today = this._enState().range === "day" && P.cur;
+    if (!V.ok) return `<div class="card empty tm2none">${ic("total", 44)}<div>${V.sum ? "Für diesen Zeitraum gibt es keine Daten." : "Werte werden geladen …"}</div></div>`;
+    const rm = this._collect(), dayK = rm.reduce((a, r) => a + (r.sc.day?.kwh || 0), 0), monK = rm.reduce((a, r) => a + (r.sc.month?.kwh || 0), 0);
+    const water = this._m3On() ? this._m3Water(V.buy, V.sell, V.saved, V.net) : this._enWater(V.buy, V.sell, V.saved, V.net);
+    const row = (g, label, value, sub, color) => `<div class="tm2use" style="--a:${color}">${g ? this._gx(g, 34, { on: true, lvl: 70 }) : ""}<span><b>${label}</b><small>${sub}</small></span><strong>${value}</strong></div>`;
+    let right;
+    if (today) {
+      const U = this._tm2EnUse(), rest = Math.max(0, V.sum.house - U.heat - U.ww - (U.car || 0)), tot = Math.max(0.01, U.heat + U.ww + (U.car || 0) + rest);
+      const it = [["radiator", "Heizung (Raumheizer)", U.heat, "#f97316", U.heat > 0 ? `${Math.round(U.heatPv / U.heat * 100)} % Solar · ` : ""], ["boiler", "Warmwasser (Heizstab)", U.ww, "#38bdf8", "geschätzt · "], ...(U.car != null ? [["car", "Auto (Modul 8)", U.car, "#22d3ee", ""]] : []), ["house", "Haushalt und Rest", rest, "#2dd4bf", ""]];
+      right = `<div class="tm2sh"><span>${ic("layers", 18)}Wohin der Strom heute ging</span></div><div class="tm2dist">${it.map(([, , v, c]) => (v > 0 ? `<i style="width:${(v / tot * 100).toFixed(1)}%;background:${c}"></i>` : "")).join("")}</div>
+        <div class="tm2uses">${it.map(([g, l, v, c, x]) => row(g, l, `${num(v, 1)} kWh`, `${x}${Math.round(v / tot * 100)} % vom Verbrauch`, c)).join("")}</div>`;
+    } else {
+      right = `<div class="tm2sh"><span>${ic("layers", 18)}Im Zeitraum</span></div><div class="tm2uses">${[
+        row("house", "Verbrauch", `${this._tm2Kwh(V.sum.house)} kWh`, `ohne Solar ${num(V.sum.house * V.price / 100, 2)} €`, "#2dd4bf"),
+        row("pvRoof", "Vorteil durch Solar", `${num(V.sell + V.saved, 2)} €`, V.evq != null ? `${V.evq} % selbst genutzt` : "", "#fbbf24"),
+        row("grid", "Autarkie", V.aut == null ? "–" : `${V.aut} %`, `${this._tm2Kwh(V.sum.imp)} kWh aus dem Netz`, "#a78bfa")].join("")}</div>
+        <small class="tm2note">Die Aufteilung auf Heizung und Warmwasser gibt es nur für heute.</small>`;
+    }
+    const pig = this._m3On() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>` : "";
+    return `<div class="tm2cost"><div class="card tm2cc"><div class="tm2sh"><span>${ic("total", 18)}Kosten und Vorteil</span>${pig}</div><div class="tm2water">${water}</div>
+      <small class="tm2note">${num(V.price, 1)} ct/kWh Bezug · ${num(V.feed, 1)} ct/kWh Einspeisung${rm.length ? ` · Wärme gespart: ${num(dayK, 1)} kWh heute, ${num(monK, 1)} kWh im Monat` : ""}</small></div><div class="card tm2cc">${right}</div></div>`;
+  }
+  /* Fenster: Hinweise, Gas, Sparschwein */
+  _tm2EnModal(m) {
+    const T = { tips: "Hinweise", gas: "Gas", pig: "Sparschwein" }[m.s] || "Energie"; let body = "";
+    if (m.s === "gas") body = this._gasCard();
+    else if (m.s === "pig") body = this._m3Pig();
+    else { const n = this._enNow(), ws = this._mdState().ww; body = n ? this._m3Tips(n, { heat: this._htrTotal(), ww: this._wwIsOn(ws.ent.rod) ? ws.pv.watt : 0, car: this._m3Car() }) : `<div class="mut">Gerade fehlen Messwerte.</div>`; }
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm" role="dialog" aria-modal="true"><div class="sh"><div><b>${T}</b><span>Energie-Übersicht</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${body}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 3: Modul 4 Gerätestrom ohne Scrollen =================
+     Reiter Geräte (Wand mit Hinweis oder Knopf je Gerät), Startfenster (Prognose und bestes Fenster je Gerät) und
+     Statistik. Antippen eines Geräts öffnet das Gerätefenster mit Programm-Kurve. Erinnern braucht keine PIN. */
+  _tm2GsDevs() { return this._mpDevs(((this._gsD || {}).devices) || []); }
+  _tm2Gs() {
+    if (!this._gsState().devices.length) return this._tm2None("laundry", "Noch kein Gerät eingerichtet.", "Geräte legst du in der normalen Ansicht an.");
+    this._gsLoad(); this._gsTipBind();
+    const D = this._gsD;
+    if (!D || D.err) return this._tm2None("laundry", D && D.err ? "Verbindung zu Home Assistant wird wiederhergestellt …" : "Gerätestrom wird geladen …");
+    const devs = this._tm2GsDevs(), tab = this._tm2Tab("gs"), warn = this._gsReady() ? "" : `<div class="tm2warn">${ic("alert", 18)}Solar- und Netz-Sensor fehlen (Modul 3). Bis dahin gilt alles als Netzstrom.</div>`;
+    if (!devs.length) return this._tm2None("laundry", "Alle Geräte sind ausgeblendet.");
+    return `${warn}${tab === "win" ? this._tm2GsWin(devs) : tab === "stats" ? this._tm2GsStats(devs) : this._tm2GsWall(devs)}`;
+  }
+  _tm2GsFuture(d) { return d.best && d.best.ts * 1000 > Date.now() + 15 * 60000 ? d.best : null; }
+  _tm2GsRem(d, cls = "tm2dvb") {
+    const B = d.best, rem = d.remind && d.remind * 1000 > Date.now();
+    return `<button class="${cls}${rem ? " on" : ""}" data-act="gsrem" data-k="${esc(d.id)}" aria-pressed="${!!rem}">${ic(rem ? "check" : "bell", 18)}<span>${rem ? "Erinnert" : "Erinnern"} · ${B.day === "tomorrow" ? "morgen " : ""}${this._gsHm(B.ts * 1000)}</span></button>`;
+  }
+  _tm2GsWall(devs) {
+    const cap = this._tm2RoomCap(), rk = (d) => (d.running ? 0 : this._gsMode(d) === "done" ? 1 : 2);
+    const sorted = devs.map((d, i) => ({ d, i })).sort((a, b) => rk(a.d) - rk(b.d) || a.i - b.i).map((x) => x.d), p = this._tm2Page("gs", sorted.length, cap.n);
+    const day = this._gsDayP(), T = this._gsAgg(devs.map((d) => d.id), day).t;
+    const idle = devs.filter((d) => !d.running && this._gsTyp(d) !== "kuehl"), now = Math.max(0, ...idle.map((d) => d.cover || 0)), next = idle.map((d) => this._tm2GsFuture(d)).filter(Boolean).sort((a, b) => a.ts - b.ts)[0];
+    const chip = !idle.length ? "" : now >= 70 ? `<span class="tm2chip go">${ic("sun", 18)}Jetzt starten lohnt sich: bis ${num(now, 0)} % Solar</span>` : next ? `<span class="tm2chip">${ic("clock", 18)}Nächstes gutes Fenster ${next.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(next.ts * 1000)}</span>` : "";
+    const tile = (d) => {
+      const a = this._gsAgg([d.id], day).t, m = this._gsMode(d), run = m === "run", base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], R = this._gsRestInfo(d), ty = this._gsTyp(d), cold = ty === "kuehl";
+      const st = run ? `läuft${R && !R.learn ? ` · noch ${Math.max(1, Math.round(R.rest / 60))} Min.` : ""}` : m === "done" ? `fertig ${this._gsHm(d.last.ts)}` : cold ? "läuft dauernd" : "bereit";
+      const foot = run ? (R && !R.learn ? `<span class="tm2dvf"><span class="g2prog"><i style="width:${Math.round(R.p * 100)}%"></i></span></span>` : `<span class="tm2dvf">lernt die Laufzeit${R ? ` (${R.n}/3)` : ""}</span>`)
+        : m === "done" && ["wasch", "trockner", "spuel"].includes(ty) ? `<span class="tm2dvf done">${ic("check", 18)}Fertig – ausräumen</span>`
+        : !cold && this._tm2GsFuture(d) ? this._tm2GsRem(d) : `<span class="tm2dvf${!cold && /^Jetzt/.test(d.advice || "") ? " go" : ""}">${cold ? `${num(a.kwh, 2)} kWh heute` : d.advice ? `${esc(d.advice)} · ${num(d.cover, 0)} % Solar` : "&nbsp;"}</span>`;
+      return `<div class="tm2dv k-${m}"><button class="tm2dvm" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: Gerätefenster öffnen">
+        <span class="tm2dvh">${this._gxRing(this._gsHd(d), tot > 0 ? { pv: base[0], bat: base[1], net: base[2] } : {}, 64, { on: run })}<span><b>${esc(d.name)}</b><small>${st}</small></span></span>
+        <span class="tm2dvv">${run ? wfmt(tot) : `${num(a.c, 2)} €`}<small>${run ? "jetzt" : "heute"}</small></span>
+        <span class="tm2dvs" aria-hidden="true">${tot > 0 ? base.map((x, i) => (x > 0 ? `<i style="flex:${x};background:${GS_COL[i]}"></i>` : "")).join("") : ""}</span></button>${foot}</div>`;
+    };
+    const r = p.pages > 1 ? cap.r : Math.max(1, Math.ceil(sorted.length / cap.c));
+    return `<div class="tm2gsh">${this._gx("pvRoof", 30)}<span>Heute gespart <b>${num(T.sv, 2)} €</b></span><small>${T.own != null ? `${num(T.own, 0)} % eigener Strom` : "noch kein Verbrauch"}</small><span class="tm2legend">${GS_SRC.map((t, i) => `<i style="background:${GS_COL[i]}"></i>${t}`).join(" ")}</span>${chip}</div>
+      <div class="tm2swb" data-sw="gs"><div class="tm2dvs-grid r${r}" style="--c:${cap.c};--r:${r}">${sorted.slice(p.from, p.to).map(tile).join("")}</div>${this._tm2Pager("gs", p, "Geräte")}</div>`;
+  }
+  _tm2GsWin(devs) {
+    const rows = devs.filter((d) => !d.running && d.best && this._gsTyp(d) !== "kuehl").map((d) => ({ d, W: this._gsWinData(d) })).filter((x) => x.W).sort((a, b) => a.W.s - b.W.s);
+    const land = this._tm2Land(), H = window.innerHeight, per = land ? (H < 640 ? 2 : H < 760 ? 3 : H < 1000 ? 5 : 7) : H < 1000 ? 4 : 6;
+    if (!rows.length) {
+      const idle = devs.filter((d) => !d.running && d.advice && this._gsTyp(d) !== "kuehl"), q = this._tm2Page("gswin", idle.length, per);
+      return `<div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2sh"><span>${ic("clock", 18)}Startfenster</span></div>${idle.length ? `<div class="tm2rows">${idle.slice(q.from, q.to).map((d) => `<div class="tm2wr plain">${this._gx(this._gsHd(d), 34, { on: true, lvl: 80 })}<b>${esc(d.name)}</b><span>${esc(d.advice)}</span><strong>${num(d.cover, 0)} %</strong></div>`).join("")}</div>${this._tm2Pager("gswin", q, "Geräte")}<small class="tm2note">Zeitfenster erscheinen, sobald es eine Solar-Prognose gibt (Modul 16 oder sieben Tage Verlauf).</small>` : `<div class="tm2none"><div>Gerade gibt es kein Gerät, für das sich ein Fenster lohnt.</div></div>`}</div>`;
+    }
+    const p = this._tm2Page("gswin", rows.length, per), top = [...rows].sort((a, b) => b.d.best.pct - a.d.best.pct || a.W.s - b.W.s)[0], F = top.W;
+    const pos = (W, t) => Math.max(0, Math.min(100, (t - W.x0) / (W.x1 - W.x0) * 100));
+    return `<div class="card tm2cc tm2gsf"><div class="tm2sh"><span>${ic("sun", 18)}Solar ${F.tomorrow ? "morgen" : "heute"} · ${F.src === "avg7" ? "Mittel der letzten 7 Tage" : "Prognose"}</span><span class="tm2chip go">${ic("clock", 16)}Beste Zeit ${this._gsHm(F.s * 1000)}–${this._gsHm(F.e * 1000)}</span></div><div class="tm2ch" data-tm2ch="gsfc" data-id="${esc(top.d.id)}"></div></div>
+      <div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2rows">${rows.slice(p.from, p.to).map(({ d, W }) => `<div class="tm2wr"><button class="tm2wn" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${this._gx(this._gsHd(d), 34, { on: true, lvl: 80 })}<b>${esc(d.name)}</b></button><span class="tm2wt" aria-hidden="true"><i style="left:${pos(W, W.s).toFixed(1)}%;width:${Math.max(2, pos(W, W.e) - pos(W, W.s)).toFixed(1)}%"></i></span><span class="tm2wz">${W.tomorrow ? "morgen " : ""}${this._gsHm(W.s * 1000)}–${this._gsHm(W.e * 1000)}</span><strong>${num(d.best.pct, 0)} %</strong>${this._tm2GsFuture(d) ? this._tm2GsRem(d, "tm2wb") : `<span class="tm2wb off">jetzt</span>`}</div>`).join("")}</div>${this._tm2Pager("gswin", p, "Geräte")}</div>`;
+  }
+  /* Solar-Prognose von 6 bis 22 Uhr mit dem besten Fenster */
+  _tm2GsForecast(id, w, h) {
+    const d = this._tm2GsDevs().find((x) => x.id === id), W = d && this._gsWinData(d); if (!W) return "";
+    const pl = 38, pt = 10, pb = 22, ih = Math.max(20, h - pt - pb), mx = Math.max(300, ...W.fc.map((x) => x[1]));
+    const X = (t) => pl + (Math.min(W.x1, Math.max(W.x0, t)) - W.x0) / (W.x1 - W.x0) * (w - pl - 6), Y = (v) => pt + ih - v / mx * ih;
+    const pts = W.fc.map((x) => `${X(x[0] + 1800).toFixed(1)} ${Y(x[1]).toFixed(1)}`);
+    let g = ""; const step = enStep(mx / 1000); for (let v = 0; v <= mx / 1000 + 1e-9; v += step) g += `<line x1="${pl}" x2="${w}" y1="${Y(v * 1000).toFixed(1)}" y2="${Y(v * 1000).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${pl - 6}" y="${(Y(v * 1000) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${num(v, step < 1 ? 1 : 0)}</text>`;
+    const ticks = [6, 9, 12, 15, 18, 21].map((hr) => `<text x="${X(W.x0 + (hr - 6) * 3600).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--mut)">${hr}:00</text>`).join("");
+    const now = Date.now() / 1000, nx = !W.tomorrow && now > W.x0 && now < W.x1 ? X(now) : null;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Solar-Prognose in kW">${g}<rect x="${X(W.s).toFixed(1)}" y="${pt}" width="${Math.max(6, X(W.e) - X(W.s)).toFixed(1)}" height="${ih}" rx="8" fill="#2dd4bf" fill-opacity=".16" stroke="#2dd4bf" stroke-dasharray="5 4"/>${pts.length ? `<path d="M${X(W.x0).toFixed(1)} ${Y(0).toFixed(1)}L${pts.join("L")}L${X(W.x1).toFixed(1)} ${Y(0).toFixed(1)}Z" fill="#fbbf24" fill-opacity=".18"/><path d="M${pts.join("L")}" fill="none" stroke="#fbbf24" stroke-width="2.5"/>` : ""}${nx != null ? `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${pt}" y2="${Y(0).toFixed(1)}" stroke="currentColor" opacity=".7"/>` : ""}${ticks}</svg>`;
+  }
+  _tm2GsStats(devs) {
+    const P = this._gsPer(), ids = devs.map((d) => d.id), T = this._gsAgg(ids, P).t, V = this._gsPrev(ids, P), cl = { day: "zum Vortag", week: "zur Vorwoche", month: "zum Vormonat", year: "zum Vorjahr" }[P.rg];
+    const cmp = (cur, old, alt) => { if (!V || old == null || old < 0.005) return alt; const d = Math.round((cur - old) / old * 100); return isFinite(d) ? `${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d)} % ${cl}` : alt; };
+    const tiles = [
+      this._tm2Tile4("Gespart", `${num(T.sv, 2)} €`, "", cmp(T.sv, V && V.sv, "mit eigenem Strom"), "#34d399"),
+      this._tm2Tile4("Kosten", `${num(T.c, 2)} €`, "", cmp(T.c, V && V.c, T.n ? `Ø ${num(T.c / T.n, 2)} € je Lauf` : "kein Durchlauf"), "#f87171"),
+      this._tm2Tile4("Verbrauch", num(T.kwh, T.kwh >= 100 ? 0 : 1), "kWh", T.own != null ? `${num(T.own, 0)} % eigener Strom` : "keine Daten", "#2dd4bf"),
+      this._tm2Tile4("Durchläufe", num(T.n), "", cmp(T.n, V && V.n, "&nbsp;"), "#a78bfa")].join("");
+    const bar = `<div class="tm2bar"><div class="tm2seg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${P.rg === k ? "sel" : ""}" data-act="gsrange" data-k="${k}" aria-pressed="${P.rg === k}">${l}</button>`).join("")}</div>
+      <div class="tm2per"><button data-act="gsoff" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(this._gsLabel(P))}</b><button class="nx" data-act="gsoff" data-k="1" aria-label="Weiter" ${P.cur ? "disabled" : ""}>${ic("back", 20)}</button></div></div>`;
+    return `${bar}<div class="tm2sums">${tiles}</div><div class="tm2stat tm2gss"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${P.rg === "day" ? "Woher der Strom kam" : "Verlauf nach Quelle (kWh)"}</span><span class="tm2legend">${GS_SRC.map((t, i) => `<i style="background:${GS_COL[i]}"></i>${t}`).join(" ")}</span></div><div class="tm2ch" data-tm2ch="gs"></div></div>${this._tm2GsSide(devs, P)}</div>`;
+  }
+  /* Rechte Spalte: Monatsziel (oder Jahresrückblick) und die Geräte mit der größten Ersparnis */
+  _tm2GsSide(devs, P) {
+    const G = this._gsState(), short = window.innerHeight < 760 || !this._tm2Land();
+    if (P.rg === "year" && P.cur) {
+      const R = this._gsYearRows(devs).slice(0, short ? 2 : 4);
+      if (R.length) return `<div class="card tm2cc tm2gsx"><div class="tm2sh"><span>${ic("today", 18)}Dein Jahr</span><button class="tm2mini" data-act="gsyshare">Als Bild teilen</button></div>${R.map((r) => `<div class="tm2use">${this._gx(this._gsHd(r.d), 32, { on: true, lvl: 80 })}<span><b>${num(r.sun)} von ${num(r.n)} mit Sonne</b><small>${esc(r.d.name)}</small></span><strong>${num(r.sv, 2)} €</strong></div>`).join("")}</div>`;
+    }
+    let goal = "";
+    if (G.goal > 0) { const M = this._gsAgg(devs.map((d) => d.id), this._gsMonthP()).t, f = Math.min(100, M.sv / G.goal * 100); goal = `<div class="tm2goal">${this._tm2Ring(f)}<small>Monatsziel mit Sonne<br>${num(M.sv, 2)} € von ${num(G.goal, 0)} €</small></div>`; }
+    const top = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).filter((x) => x.t.sv > 0.004).sort((a, b) => b.t.sv - a.t.sv).slice(0, goal && short ? 2 : 3);
+    return `<div class="card tm2cc tm2gsx">${goal}<div class="tm2sh"><span>${ic("total", 18)}Größte Ersparnis</span></div>${top.length ? top.map(({ d, t }) => `<button class="tm2use" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${this._gx(this._gsHd(d), 30, { on: true, lvl: 80 })}<span><b>${esc(d.name)}</b></span><strong>${num(t.sv, 2)} €</strong></button>`).join("") : `<small class="tm2note">Noch nichts gespart in diesem Zeitraum.</small>`}</div>`;
+  }
+  _tm2GsChart(box, w, h) {
+    const P = this._gsPer(), devs = this._tm2GsDevs();
+    if (P.rg === "day") {
+      const all = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).filter((x) => x.t.kwh > 0.004).sort((a, b) => b.t.kwh - a.t.kwh), n = Math.max(1, Math.floor(h / 46)), rows = all.slice(0, n), mx = Math.max(0.01, ...rows.map((r) => r.t.kwh));
+      if (!rows.length) { box.innerHTML = `<small class="tm2note">An diesem Tag hat noch kein Gerät Strom gebraucht.</small>`; return; }
+      box.innerHTML = `<div class="tm2dayr" style="--n:${n}">${rows.map(({ d, t }) => `<button data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${this._gx(this._gsHd(d), 28, { on: true, lvl: 80 })}<b>${esc(d.name)}</b><span><span style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</span></span><em>${num(t.kwh, 2)} kWh</em></button>`).join("")}</div>`;
+      return;
+    }
+    const k = w < 600 ? 1 : 1.15;
+    let used = 0;
+    for (let i = 0; i < 4; i++) {
+      this._gsDim = { w: Math.round(w / k), h: Math.max(80, Math.round((h - used) / k)) };
+      const tmp = document.createElement("div"), keep = this._gsSel; this._gsSel = ""; tmp.innerHTML = this._gsChart(this._gsD, devs, P); this._gsSel = keep; this._gsDim = null;
+      const ch = tmp.querySelector(".enchw"); box.innerHTML = ""; if (!ch) return;
+      ch.querySelectorAll("[data-act='gspick']").forEach((e) => e.removeAttribute("data-act"));
+      box.appendChild(ch);
+      const over = box.scrollHeight - h; if (over <= 0) break; used += over + 2;
+    }
+  }
+  /* Gerätefenster: Werte, Programm-Kurve, letzte Läufe */
+  _tm2GsModal(m) {
+    const close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`, d = this._tm2GsDevs().find((x) => x.id === m.id);
+    if (!d) return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Gerät</b></div>${close}</div><div class="mut">Gerätedaten werden geladen …</div></div>`;
+    this._gsRunsLoad(d.id);
+    const C = (this._gsR || {})[d.id] || {}, Rd = C.d || {}, runs = Rd.runs || [], typ = Rd.typ, ty = this._gsTyp(d), run = d.running, R = this._gsRestInfo(d), day = this._gsAgg([d.id], this._gsDayP()).t;
+    const sel = m.run != null ? runs.find((r) => r.t === m.run) : null;
+    const shown = sel || (run && Rd.live ? { t: Rd.live.t, cv: Rd.live.cv, live: true, kwh: Rd.live.e.reduce((a, b) => a + b, 0) } : runs[0]);
+    const v = run ? d.w : day.v, mix = { pv: v[0], bat: v[1], net: v[2] };
+    const st = run ? `läuft · ${wfmt(d.w[0] + d.w[1] + d.w[2])}${R && !R.learn ? ` · noch ${Math.max(1, Math.round(R.rest / 60))} Min., fertig ~${this._gsHm(R.end)}` : ""}` : this._gsMode(d) === "done" ? `fertig ${this._gsHm(d.last.ts)}` : `${esc(GS_TYP[ty].n)} · bereit`;
+    const kpi = (l, val, sub, c) => `<div class="tm2kpi" style="--a:${c}"><span>${l}</span><b>${val}</b><small>${sub}</small></div>`;
+    const kpis = `<div class="tm2kpis four">${kpi("Kosten heute", `${num(day.c, 2)} €`, `${num(day.kwh, 2)} kWh`, "#f87171")}${kpi("Gespart heute", `${num(day.sv, 2)} €`, `${num(day.n)} ${day.n === 1 ? "Lauf" : "Läufe"}`, "#34d399")}${kpi("Letzter Lauf", d.last ? `${num(d.last.kwh, 2)} kWh` : "–", d.last ? `${num(d.last.share, 0)} % eigener Strom` : "noch keiner", "#fbbf24")}${kpi("Typischer Lauf", typ ? this._gsDur(typ.dur) : "–", typ ? `${num(typ.kwh, 2)} kWh · ${num(typ.c, 2)} €` : "lernt ab 3 Läufen", "#a78bfa")}</div>`;
+    const sum = shown ? `${shown.live ? `seit ${this._gsHm(shown.t * 1000)}` : this._gsWhen(shown.t * 1000)}${shown.dur ? ` · ${this._gsDur(shown.dur)}` : ""} · ${num(shown.kwh || 0, 2)} kWh${shown.c != null ? ` · ${num(shown.c, 2)} €` : ""}` : "";
+    const curve = shown ? `<div class="tm2sh"><span>${ic("chart", 18)}${shown.live ? "Dieser Lauf" : sel ? "Ausgewählter Lauf" : "Letzter Lauf"} <em>${sum}</em></span><span class="tm2legend">${GS_SRC.map((t, i) => `<i style="background:${GS_COL[i]}"></i>${t}`).join(" ")}</span></div><div class="tm2cv">${this._gsCurve(shown.cv, shown.t, ty)}</div>`
+      : `<div class="mut tm2cv">${C.busy && !C.d ? "Lädt …" : "Noch kein Lauf aufgezeichnet. Nach dem nächsten Durchlauf steht hier seine Kurve."}</div>`;
+    const chips = runs.length > 1 ? `<div class="tm2runs">${runs.slice(0, 4).map((r) => { const on = shown && shown.t === r.t; return `<button class="${on ? "sel" : ""}" data-act="tm2run" data-k="${r.t}" aria-pressed="${!!on}"><b>${this._gsWhen(r.t * 1000)}</b><small>${num(r.kwh || 0, 2)} kWh · ${num(r.c || 0, 2)} €</small></button>`; }).join("")}</div>` : "";
+    const rem = !run && ty !== "kuehl" && this._tm2GsFuture(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>Am besten ${d.best.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(d.best.ts * 1000)} starten<small>~${num(d.best.pct, 0)} % Solar erwartet</small></span>${this._tm2GsRem(d, "tm2wb")}</div>`
+      : !run && d.advice && ty !== "kuehl" ? `<div class="tm2adv">${this._gx("sun", 28)}<span>${esc(d.advice)}<small>Solardeckung jetzt ${num(d.cover, 0)} %</small></span></div>` : "";
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm" role="dialog" aria-modal="true"><div class="sh"><span class="tm2gsi">${this._gxRing(this._gsHd(d), mix, 56, { on: run })}</span><div><b>${esc(d.name)}</b><span>${st}</span></div>${close}</div>${kpis}${curve}${chips}${rem}${this._gsStandby(d)}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 3: Modul 19 Hausfluss ohne Scrollen und die Ruhebilder =================
+     Jetzt: das Haus füllt die Seite, darunter vier Tageswerte. Strom: Herkunft als drei Lichtsäulen, Verbraucher in
+     Seiten. Ruhebild: Energie („Das Haus braucht gerade …“) oder Hausfluss (nur Solar, Haus, Akku und Netz). */
+  _tm2EfNodes() { const c = this._efxCfg(); return Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on); }
+  _tm2Ef() {
+    if (!this._efxD) { this._efxLoad(); return this._tm2None("energy", "Hausfluss wird geladen …"); }
+    if (!this._efxSp()) return this._efPage();
+    if (!this._tm2EfNodes().length) return this._tm2None("energy", "Noch keine Kacheln.", "Solar, Netz, Akku und Verbraucher legst du in der normalen Ansicht an.");
+    return this._tm2Tab("ef") === "strom" ? this._tm2EfStrom() : this._tm2EfNow();
+  }
+  _tm2EfNow() {
+    this._tm2EfB = true; let board;
+    try { board = this._efPage(); } finally { this._tm2EfB = false; }
+    const H = this._efxStatLoad({ range: "day", off: 0 }), T = H && H.any ? H.tot : null, price = Number(this._price()) || 0, feed = Number(this._feed()) || 0;
+    const aut = T && T.use > 0 ? Math.round(Math.max(0, 1 - T.net / T.use) * 100) : null, vt = T ? (T.exp * feed + Math.max(0, T.use - T.net) * price) / 100 : null;
+    const tiles = [
+      this._tm2Tile4("Solar heute", this._tm2Kwh(T ? T.gen : null), "kWh", T && T.gen > 0 ? `${Math.round(Math.max(0, T.gen - T.exp) / T.gen * 100)} % selbst genutzt` : "", "#fbbf24"),
+      this._tm2Tile4("Netzbezug", this._tm2Kwh(T ? T.imp : null), "kWh", T ? `${num(T.imp * price / 100, 2)} € Kosten` : "", "#f87171"),
+      this._tm2Tile4("Autarkie", aut == null ? "–" : aut, "%", T ? `von ${this._tm2Kwh(T.use)} kWh Verbrauch` : "", "#a78bfa"),
+      this._tm2Tile4("Vorteil heute", vt == null ? "–" : `${num(vt, 2)} €`, "", "Solar genutzt und eingespeist", "#34d399")].join("");
+    return `<div class="tm2efb">${board}</div><div class="tm2sums">${tiles}</div>`;
+  }
+  /* Kachelgröße so wählen, dass das ganze Brett in seinen Platz passt */
+  _tm2EfFit(b) {
+    const box = b.closest(".tm2efb"); if (!box) return;
+    const H = box.clientHeight, W = box.clientWidth; if (!H || !W) return;
+    b.style.minHeight = "0px";
+    let w = Math.max(80, Math.min(250, Math.floor((W - 64) / 4)));
+    for (let i = 0; i < 8; i++) {
+      b.style.setProperty("--eft", w + "px");
+      const over = b.offsetHeight - H; if (over <= 0 || w <= 70) break;
+      w = Math.max(70, Math.floor(w * H / b.offsetHeight) - 2);
+    }
+    this._efW = w; b.style.minHeight = H + "px";
+  }
+  _tm2EfStrom() {
+    const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P);
+    const bar = `<div class="tm2bar"><div class="tm2seg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${P.range === k ? "sel" : ""}" data-act="efxrng" data-k="${k}" aria-pressed="${P.range === k}">${l}</button>`).join("")}</div>
+      <div class="tm2per"><button data-act="efxoff" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(this._efPLbl(P, R))}</b><button class="nx" data-act="efxoff" data-k="1" aria-label="Weiter" ${P.off >= 0 ? "disabled" : ""}>${ic("back", 20)}</button></div></div>`;
+    const none = (t, s = "") => `${bar}${this._tm2None("energy", t, s)}`;
+    if (!this._efxPowIds(Object.values(c.nodes).filter((n) => n.on)).length) return none("Keine Leistungssensoren.", "Der Strom-Reiter rechnet mit den Leistungssensoren deiner Kacheln.");
+    if (!H) return none("Verlauf wird geladen …");
+    if (H.err || !H.any) return none("Für diesen Zeitraum gibt es keine Werte.", "Die Sensoren brauchen eine „state_class“ (measurement).");
+    const T = H.tot, f1 = (v) => this._tm2Kwh(v), pc = (a, b) => (b > 0 ? Math.round(a / b * 100) : 0);
+    const src = EF_MIX.filter(([k]) => k !== "oth" || T.oth > 0.05), mx = Math.max(0.001, ...src.map(([k]) => T[k]));
+    const cols = src.map(([k, l, col]) => `<div class="tm2efc" style="--c:${col}"><b>${pc(T[k], T.use)} %</b><span><i style="height:${(T[k] / mx * 100).toFixed(1)}%"></i></span><em>${l}</em><small>${f1(T[k])} kWh</small></div>`).join("");
+    const all = this._efxConsList(P, R, H, c), H2 = window.innerHeight, land = this._tm2Land(), per = H2 < 640 ? 3 : H2 < 760 ? 4 : !land && H2 < 1000 ? 3 : 5;
+    const p = this._tm2Page("efcons", all.length, per), SRC = { gs: "Modul 4", wb: "Modul 8" };
+    const rows = all.slice(p.from, p.to).map((x) => {
+      const s = pc(x.pv, x.kwh), three = x.bat != null, seg = three ? [["#fbbf24", x.pv], ["#a78bfa", x.bat], ["#f87171", x.net]] : [["#fbbf24", x.pv]];
+      return `<div class="tm2efr" style="--c:${x.n.color || EF_POS[x.p][3]}"><span class="efq sm"><span class="efqi">${this._efxImgN(x.n, { on: x.kwh > 0 })}</span></span><span class="tm2efn"><b>${esc(x.n.name)}${SRC[x.src] ? `<small>${SRC[x.src]}</small>` : ""}</b><span aria-hidden="true">${seg.map(([col, v]) => (v > 0 && x.kwh > 0 ? `<i style="width:${(v / x.kwh * 100).toFixed(1)}%;background:${col}"></i>` : "")).join("")}</span></span><strong>${s} %<small>Solar</small></strong><em>${this._tm2Kwh(x.kwh)} kWh</em></div>`;
+    }).join("");
+    return `${bar}<div class="tm2efs"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Woher kam der Strom?</span></div><div class="tm2efcols">${cols}</div><small class="tm2note">${f1(T.use)} kWh Verbrauch · ${f1(T.gen)} kWh Solar erzeugt · ${T.use > 0 ? 100 - pc(T.net, T.use) : 0} % ohne Netz</small></div>
+      <div class="card tm2cc" data-sw="efcons"><div class="tm2sh"><span>${ic("energy", 18)}Verbraucher mit Solar-Anteil</span></div>${rows ? `<div class="tm2efl" style="--n:${per}">${rows}</div>${this._tm2Pager("efcons", p, "Verbraucher")}` : `<small class="tm2note">Keine Verbraucher-Kacheln mit Leistungssensor.</small>`}</div></div>`;
+  }
+  /* ---------- Ruhebilder ---------- */
+  _tm2RestKind() {
+    if (!this._tm2On()) return "";
+    const want = this._tmC().rest; if (want === "clock") return "";
+    const k = want === "en" || want === "ef" ? want : this._tmV() === "en" || this._tmV() === "ef" ? this._tmV() : "";
+    if (!k || !this._mdList().some((m) => m.id === k)) return "";
+    if (k === "en") return this._enConfigured() ? k : "";
+    if (!this._efxD) { this._efxLoad(); return ""; }
+    return this._efxSp() && this._tm2EfNodes().length ? k : "";
+  }
+  _tm2RestWall() {
+    try {
+      /* Stufe 5: Bei einer Wetterwarnung zeigt das Ruhebild die Wetter-Szene, egal welches Ruhebild gewählt ist */
+      const k = this._tm2RestWxOn() ? "wx" : this._tm2RestKind(), inner = k === "wx" ? this._tm2RestWx() : k === "en" ? this._tm2RestEn() : k === "ef" ? this._tm2RestEf() : "";
+      if (!inner) return "";
+      const d = new Date();
+      return `<div class="tmrest tm2rw ${this._tm2Land() ? "land" : "port"}" data-kind="${k}"><div class="tm2rwh"><span class="tm2rwt"><b data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></span>${this._tm2RestHints()}</div>${inner}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
+    } catch (_) { return ""; }
+  }
+  _tm2RestEn() {
+    this._tm2EnRange(true); this._enLoad();
+    const n = this._enNow(); if (!n) return "";
+    const V = this._tm2EnVals(), solar = n.house > 0 ? Math.round(Math.min(100, Math.max(0, (n.pv2h || 0) / n.house * 100))) : null;
+    const tile = (g, o, label, value, sub, color) => `<div class="tm2rwv" style="--a:${color}">${this._gx(g, 56, o)}<span><small>${label}</small><b>${value}</b><em>${sub}</em></span></div>`;
+    const bat = n.hasBat ? tile("battery", { lvl: n.soc }, n.bc > 20 ? "Batterie lädt" : n.dis > 20 ? "Batterie liefert" : "Batterie", n.soc != null ? `${Math.round(n.soc)} %` : "–", n.bc > 20 || n.dis > 20 ? wfmt(Math.max(n.bc, n.dis)) : "ruht", "#a78bfa") : "";
+    return `<div class="tm2rwen"><div class="tm2rwbig"><small>Das Haus braucht gerade</small><b>${wfmt(n.house)}</b><em>${solar != null ? `${solar} % aus Solar` : "&nbsp;"}</em></div>
+      <div class="tm2rwl">${tile("pvRoof", { on: n.pv > 20 }, "Solar", wfmt(n.pv), "erzeugt", "#fbbf24")}${bat}${tile("grid", {}, n.exp > n.imp ? "Einspeisung" : "Netz", wfmt(n.exp > n.imp ? n.exp : n.imp), n.exp > n.imp ? "geht ins Netz" : n.imp > 20 ? "Bezug" : "ruht", n.exp > n.imp ? "#34d399" : "#f87171")}</div>
+      <div class="tm2rwaut"><span>Autarkie heute</span><i><i style="width:${V.aut || 0}%"></i></i><b>${V.aut == null ? "–" : `${V.aut} %`}</b></div></div>`;
+  }
+  _tm2RestEf() {
+    const c = this._efxCfg(), list = this._tm2EfNodes(), items = this._efxItems(list), nodes = list.map((p) => c.nodes[p]), calc = this._efxCalc(nodes), hubW = c.hub.calc === "rest" ? calc.rest : calc.total, mix = this._efxMix(nodes);
+    /* je Quelle zusammengefasst: alle Solar-Kacheln, alle Akkus, das Netz */
+    const sum = (kind) => { const l = items.filter((x) => x.src && x.kind === kind); return l.length ? { w: l.reduce((a, x) => a + (x.nd ? 0 : x.w), 0), it: l[0], nd: l.every((x) => x.nd) } : null; };
+    const pv = sum("pv"), bat = sum("bat"), net = sum("net");
+    const tile = (cls, g, o, label, s, sub, color) => (s ? `<div class="tm2rwn ${cls}" style="--a:${color}">${this._gx(g, 72, o)}<small>${label}</small><b>${s.nd ? "–" : this._efxFmtW(Math.abs(s.w))}</b><em>${s.nd ? "keine Daten" : sub}</em></div>` : `<div class="tm2rwn ${cls} empty"></div>`);
+    const soc = bat ? this._efxState(bat.it.n, bat.it.w).lvl : null;
+    return `<div class="tm2rwef">${tile("pv", "pvRoof", { on: !!pv && pv.w < -5 }, "Solar", pv, pv && pv.w < -5 ? "erzeugt" : "ruht", "#fbbf24")}
+      <div class="tm2rwn hub"><svg viewBox="-60 -60 120 120" aria-hidden="true">${this._efxRingSvg(mix, 52, 8)}${this._gx("house", 60, { on: true }).replace("<svg ", '<svg x="-30" y="-32" ')}</svg><small>${esc(c.hub.name || "Haus")}</small><b>${this._efxFmtW(hubW)}</b><em>${esc(this._efxMixTxt(mix))}</em></div>
+      ${tile("bat", "battery", { lvl: soc == null ? 60 : soc }, `Akku${soc != null ? ` ${Math.round(soc)} %` : ""}`, bat, bat && bat.w > 5 ? "lädt" : bat && bat.w < -5 ? "entlädt" : "ruht", "#a78bfa")}
+      ${tile("net", "grid", {}, "Netz", net, net && net.w > 5 ? "Einspeisung" : net && net.w < -5 ? "Bezug" : "ruht", net && net.w > 5 ? "#34d399" : "#f87171")}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 4: Modul 8 E-Auto ohne Scrollen =================
+     Reiter Laden (Carport, Überschuss, Modus, Schnellstart), Planung (Plan für 24 Stunden und vier Werte) und Statistik.
+     Laden und Schnellstart gehen wie bisher ohne PIN. Fahrzeuge, Wallbox und Ladungen öffnen nach der PIN die ganze Seite. */
+  _tm2Shows(id) { return !!(this._tmOn && this._tmOn() && this._tm2On() && !this._tmSleep && this._tmV() === id); }
+  /* Ganze Modulseite (mit Scrollen) wieder schließen, sobald man das Modul verlässt – danach gilt wieder die PIN */
+  _tm2FullOff() { if (this._tm2On()) { this._evWallFull = false; this._tm2AbExit(); } }
+  _tm2EvLine(d, N) {
+    if (!N.wbOn) return d.charging ? `Lädt${d.power != null ? ` mit ${num(d.power / 1000, 1)} kW` : ""}` : d.plugged ? "Angesteckt" : d.range != null ? `Reichweite ${num(d.range, 0)} km` : "Nicht angesteckt";
+    if (!N.sn.ok) return this._wbD ? "Wallbox nicht erreichbar" : "Wird geladen";
+    if (d.charging) return `Lädt${N.sun != null ? (N.sun >= 50 ? " mit Sonne" : " mit Netzstrom") : ""}${d.power != null ? ` · ${num(d.power / 1000, 1)} kW` : ""}${N.doneT ? ` · fertig ca. ${N.doneT}` : ""}`;
+    if (d.plugged) return N.soc != null && N.soc >= N.goal ? "Angesteckt · Ziel erreicht" : `Angesteckt · ${!N.c.enabled ? "Regelung aus" : N.w.state === "wartet" ? "wartet auf Sonne" : N.w.state === "plan_wartet" ? "wartet auf das Ladefenster" : "lädt gerade nicht"}`;
+    const away = this._evAway(d.veh);
+    return away && !away.home ? `Unterwegs mit ${away.name}${away.zone ? ` · ${away.zone}` : ""}` : "Nicht angesteckt";
+  }
+  _tm2Ev() {
+    const d = this._evData();
+    if (!d.any) return this._tm2None("car", "Noch kein Fahrzeug eingerichtet.", "Fahrzeug und Wallbox richtest du in der normalen Ansicht ein.");
+    if (!this._wbOn()) return this._tm2EvPlain(d);
+    this._wbLoad();
+    const t = this._tm2Tab("ev");
+    return t === "plan" ? this._tm2EvPlan(d) : t === "stat" ? this._tm2EvStat() : this._tm2EvCharge(d);
+  }
+  /* Carport mit Ladestand unten links. Die Zeichnung entsteht erst, wenn die Größe ihres Platzes feststeht (_tm2Charts) */
+  _tm2EvScene(d, N, over = "") {
+    const soc = N.soc != null ? `${d.est ? "≈ " : ""}${num(N.soc, 0)} %` : "";
+    const name = d.veh ? d.veh.name : this._evTitle(d.veh);
+    const sub = !N.wbOn || d.charging ? this._tm2EvLine(d, N) : [d.plugged ? "Angesteckt" : this._tm2EvLine(d, N), N.c.enabled ? `Modus ${N.modeN}` : "Regelung aus"].join(" · ");
+    return `<div class="tm2evsc${N.night ? " nt" : ""}"><div class="tm2ch tm2evpic" data-tm2ch="evsc"></div>
+      <div class="tm2evbadge"><b>${soc || esc(name)}</b><small>${esc(sub)}</small>${soc ? `<small class="d">${esc(name)}${d.range != null ? ` · ${num(d.range, 0)} km` : ""}</small>` : ""}</div>${over}</div>`;
+  }
+  _tm2EvDraw(box, w, h) {
+    const d = this._evData(), N = this._evNow(d);
+    let W = Math.round(290 * w / h), H = 290, s = 0.94;
+    if (W < 760) { W = 760; H = Math.round(760 * h / w); s = 1; }
+    if (H === 290) s = Math.min(s, (W - 150) / 710);   /* Wandkasten bleibt rechts neben dem Ladestand, das Auto ganz im Bild */
+    const sx = H > 290 ? 25 : Math.min(Math.round(W - 710 * s - 5), Math.max(250, Math.round((W - 710 * s) / 2)));
+    box.innerHTML = this._evCarport(d, N, W, H, { sfx: "t2", sx, s }).replace('class="evsc"', 'class="evsc tm2evsvg"');
+  }
+  _tm2EvWarn(d, N) {
+    const sn = N.sn, H = this._wbHints ? this._wbHints() : [];
+    if (!sn.ok) return this._wbD ? "Wallbox nicht erreichbar. Prüfe Strom und WLAN der Wallbox." : "";
+    if (sn.dimmed) return `§ 14a: Der Netzbetreiber dimmt gerade auf ${num((N.c.dim || {}).kw || 4.2, 1)} kW.`;
+    if (sn.stale) return "Der Netz-Sensor meldet seit Minuten keinen neuen Wert.";
+    return H.length ? String(H[0][0]).replace(/<[^>]*>/g, "") : "";
+  }
+  _tm2EvSur(d, N) {
+    const sn = N.sn, w = sn.want || {}, e = sn.eff || sn.cfg || {}, adm = this._admin(), c = N.c;
+    if (!c.enabled) return `<div class="card tm2sur"><div class="tm2sh"><span>${ic("sun", 18)}PV-Überschuss</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="wbsw" data-k="wbon">${ic("lock", 16)}Laderegelung einschalten</button>` : ""}</div><small class="mut">Die Laderegelung ist aus. Die Wallbox lädt nach ihren eigenen Einstellungen.</small></div>`;
+    if (w.surplus_w == null) return `<div class="card tm2sur"><div class="tm2sh"><span>${ic("sun", 18)}PV-Überschuss</span></div><small class="mut">Kein Wert. Dafür braucht es den Netz-Sensor (Modul 3).</small></div>`;
+    const minA = e.minA || 6, maxA = e.maxA || 16, ph = String(e.ph || "auto"), V = 230, startW = e.startW || 1400;
+    const start = ph !== "3" ? Math.max(startW, minA * V) : Math.max(startW, minA * V * 3), full = maxA * V * (ph !== "1" ? 3 : 1);
+    const sp = Math.max(0, w.surplus_w), ch = d.charging && d.power != null ? Math.max(0, d.power) : 0, grid = Math.max(0, ch - sp);
+    const top = Math.min(full, Math.max(start * 2, sp * 1.15, ch * 1.1)), pc = (x) => Math.max(0, Math.min(100, x / top * 100)), kw = (x) => num(x / 1000, x % 1000 === 0 ? 1 : 2);
+    const t = w.timer, mm = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} Min.` : `${s} s`);
+    const txt = t && t.left > 0 ? (t.k === "start" ? `startet in ca. ${mm(t.left)}` : `stoppt in ca. ${mm(t.left)}`)
+      : ch > 0 ? `lädt mit ${kw(ch)} kW${grid > 50 ? ` · davon ${kw(grid)} kW aus dem Netz` : ""}` : sp < start ? `es fehlen ${kw(start - sp)} kW` : "reicht für den Start";
+    return `<div class="card tm2sur"><div class="tm2sh"><span>${ic("sun", 18)}PV-Überschuss</span><em>jetzt ${kw(sp)} kW – ${txt}</em></div>
+      <div class="tm2surb" role="img" aria-label="Überschuss ${kw(sp)} kW, Start ab ${kw(start)} kW"><i class="s" style="width:${pc(Math.min(sp, top))}%"></i>${grid > 50 ? `<i class="g" style="left:${pc(sp)}%;width:${Math.max(0, pc(ch) - pc(sp))}%"></i>` : ""}<span style="left:${pc(start)}%"></span></div>
+      <div class="tm2surx"><span>0</span><span style="left:${pc(start)}%" class="m">Start ab ${kw(start)} kW</span><span>${kw(top)} kW</span></div></div>`;
+  }
+  _tm2EvCharge(d) {
+    const N = this._evNow(d), c = N.c, sn = N.sn, adm = this._admin(), q = sn.quick && sn.quick.k;
+    const M = [["off", "Aus", "plug"], ["pv", "Sonne", "sun"], ["minpv", "Sonne + Netz", "grid"], ["now", "Voll", "bolt"]];
+    const Q = [["h1", "1 Stunde voll", "bolt"], ["goal", "Bis zum Ziel", "battery"], ["sun", "Heute nur Sonne", "sun"]];
+    const can = adm && c.enabled && !c.planOn, vs = c.vehicles || [], warn = this._tm2EvWarn(d, N), price = this._evPriceChip();
+    const who = vs.length > 1 || sn.who_set ? `<button class="tm2mini" data-act="tm2x" data-k="ev" data-id="who">${ic("car", 16)}${esc(sn.who_set === "guest" ? "Gastfahrzeug" : sn.who && sn.who.kind === "guest" ? "Gast lädt" : d.veh ? d.veh.name : "Wer lädt?")}</button>` : "";
+    const over = `${warn ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(warn)}</span></div>` : ""}<div class="tm2evtr">${price}${who}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="set" aria-label="Fahrzeuge und Wallbox">${ic("lock", 16)}Fahrzeuge &amp; Wallbox</button>` : ""}</div>`;
+    const modes = `<div class="tm2evm">${M.map(([k, t, g]) => `<button class="${N.mode === k ? "sel" : ""}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${can ? "" : "disabled"}>${this._gx(g, 40, { on: N.mode === k ? 1 : 0 })}<b>${t}</b></button>`).join("")}</div>`;
+    const min = sn.quick && sn.quick.until ? Math.max(1, Math.ceil((sn.quick.until * 1000 - Date.now()) / 6e4)) : 0;
+    const quick = q ? `<div class="tm2evq on">${this._gx("bolt", 30, { on: 1 })}<span><b>Schnellstart läuft: ${esc((Q.find((x) => x[0] === q) || ["", ""])[1])}</b><small>${q === "h1" ? `noch ${min} Minuten` : q === "goal" ? "bis zum Ladelimit oder zum Abstecken" : "bis Mitternacht, nur mit Überschuss"}</small></span><button class="stop" data-act="wbxq" data-k="" ${adm ? "" : "disabled"}>Stopp</button></div>`
+      : `<div class="tm2evq">${Q.map(([k, t, g]) => `<button data-act="wbxq" data-k="${k}" ${adm && c.enabled ? "" : "disabled"}>${this._gx(g, 28)}<b>${t}</b></button>`).join("")}</div>`;
+    const why = c.planOn ? "Die Planung steuert gerade die Wallbox" : "";
+    return `${this._tm2EvScene(d, N, over)}${this._tm2EvSur(d, N)}
+      <div class="tm2lbl">Wie soll geladen werden?${why ? `<em>${why}</em>` : ""}</div>${modes}
+      <div class="tm2lbl">Schnellstart</div>${quick}`;
+  }
+  /* Ohne Wallbox: Carport und vier Werte des Fahrzeugs */
+  _tm2EvPlain(d) {
+    const N = this._evNow(d);
+    const tiles = [
+      this._tm2Tile4("Ladestand", N.soc != null ? num(N.soc, 0) : "–", N.soc != null ? "%" : "", N.soc != null ? (d.est ? "geschätzt" : "laut Fahrzeug") : "kein Sensor", "#34d399"),
+      this._tm2Tile4("Reichweite", d.range != null ? num(d.range, 0) : "–", d.range != null ? "km" : "", d.range != null ? "laut Fahrzeug" : "kein Sensor", "#60a5fa"),
+      this._tm2Tile4("Kilometerstand", d.odo != null ? num(d.odo, 0) : "–", d.odo != null ? "km" : "", d.odo != null ? "gesamt" : "kein Sensor", "#a78bfa"),
+      this._tm2Tile4("Ladeleistung", d.power != null ? num(d.power / 1000, 1) : "–", d.power != null ? "kW" : "", esc(this._tm2EvLine(d, N)), "#fbbf24")].join("");
+    return `${this._tm2EvScene(d, N)}<div class="tm2sums">${tiles}</div>`;
+  }
+  /* ---------- Planung ---------- */
+  _tm2EvHours() {
+    const F = (this._wbFcD && this._wbFcD.data) || {}, H = F.hours || [], PL = F.plan || {}, SL = (F.slot_min || 60) / 60, sel = PL.sel || {};
+    const h0 = new Date(); h0.setMinutes(0, 0, 0);
+    const bins = Array.from({ length: 24 }, (_, i) => ({ t: new Date(h0.getTime() + i * 36e5), sun: 0, net: 0 }));
+    H.forEach((x, i) => {
+      const e = Number(sel[i]) || 0; if (!e) return;
+      const k = Math.floor((new Date(x.t).getTime() - h0.getTime()) / 36e5); if (k < 0 || k > 23) return;
+      const kw = e / SL, share = kw > 0 ? Math.max(0, Math.min(1, (x.pv || 0) / kw)) : 0;
+      bins[k].sun += e * share; bins[k].net += e * (1 - share);
+    });
+    return bins;
+  }
+  _tm2EvPlanChart(box, w, h) {
+    const bins = this._tm2EvHours(), PL = ((this._wbFcD && this._wbFcD.data) || {}).plan || {};
+    const mx = Math.max(1, ...bins.map((b) => b.sun + b.net)) * 1.15, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const x0 = 40, x1 = w - 6, y0 = 22, y1 = h - 22, bw = (x1 - x0) / 24, bar = Math.max(4, Math.min(30, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
+    let g = `<text x="${x0 - 8}" y="12" class="tm2ax" text-anchor="end">kWh</text>`;
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
+    const every = bw < 24 ? 6 : 3;
+    const bars = bins.map((b, i) => {
+      const x = x0 + i * bw + (bw - bar) / 2, tot = b.sun + b.net, hr = b.t.getHours();
+      const r = (from, to, col) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="4" fill="${col}"><title>${hr} Uhr · ${num(tot, 1)} kWh</title></rect>` : "");
+      return r(0, b.sun, "#fbbf24") + r(b.sun, tot, "#2dd4bf") + (hr % every === 0 ? `<text x="${(x0 + i * bw + bw / 2).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${String(hr).padStart(2, "0")}</text>` : "");
+    }).join("");
+    const dl = PL.deadline ? new Date(PL.deadline) : null, k = dl ? (dl.getTime() - bins[0].t.getTime()) / 36e5 : -1, dx = k > 0 && k < 24 ? x0 + k * bw : null;
+    const dep = dx != null ? `<line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="${y0 - 6}" y2="${y1}" class="tm2dl"/><text x="${(dx + (dx > w - 120 ? -6 : 6)).toFixed(1)}" y="${y0 + 6}" class="tm2ax b" text-anchor="${dx > w - 120 ? "end" : "start"}">Abfahrt ${dl.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geplante Ladung je Stunde, Sonne und günstiges Netz">${g}${bars}${dep}</svg>`;
+  }
+  _tm2EvPlan(d) {
+    this._wbFcLoad();
+    const F = this._wbFcD && this._wbFcD.data, c = this._wb(), adm = this._admin();
+    if (!F) return this._tm2None("clock", "Vorhersage wird geladen …");
+    const PL = F.plan || { ok: false }, H = F.hours || [];
+    if (F.error || !H.length) return this._tm2None("sun", "Keine Vorhersage verfügbar.", "Für den Plan braucht es Stundenpreise und eine PV-Prognose.");
+    const edit = adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="plan">${ic("lock", 16)}Planung ändern</button>` : "";
+    const strat = { mix: "Sonne zuerst, dann günstig", sun: "nur Sonne", price: "günstigste Stunden" }[PL.strat || c.planStrat || "mix"] || "";
+    if (!PL.ok) return `<div class="card tm2cc tm2evpl"><div class="tm2sh"><span>${ic("plan", 18)}Ladeplan</span>${edit}</div><div class="tm2none">${ic("car", 40)}<div>${PL.why === "soc" ? `Für einen Plan fehlt der Ladestand${PL.veh ? ` von ${esc(PL.veh)}` : ""}.` : "Der Plan wird berechnet …"}</div></div></div>`;
+    const sh = PL.plan.kwh > 0 ? PL.plan.pv / PL.plan.kwh * 100 : 0, none = PL.need <= 0.05;
+    const note = PL.day_ok === false ? "An diesem Tag gilt keine Abfahrt" : c.planOn ? "Planung steuert die Wallbox" : PL.cal ? "Planung steuert für den Termin" : "Plan wird nur angezeigt";
+    const tiles = [
+      this._tm2Tile4("Bis zum Ziel", num(PL.plan.kwh, 1), "kWh", none ? "Ziel schon erreicht" : PL.left > 0.05 ? `${num(PL.left, 1)} kWh fehlen im Plan` : `von ${num(PL.soc, 0)} auf ${PL.target} %`, "#34d399"),
+      this._tm2Tile4("Abfahrt", esc(PL.until || c.planTime || "–"), "", PL.cal ? "aus dem Kalender" : PL.own ? `${esc(PL.veh)}` : "eingestellt", "#60a5fa"),
+      this._tm2Tile4("Davon Sonne", num(PL.plan.pv, 1), "kWh", `${num(sh, 0)} %`, "#fbbf24"),
+      this._tm2Tile4("Kosten", `ca. ${num(PL.plan.cost, 2)} €`, "", strat, "#f87171")].join("");
+    return `<div class="card tm2cc tm2evpl"><div class="tm2sh"><span>${ic("plan", 18)}Plan für die nächsten 24 Stunden</span><span class="tm2shr"><span class="tm2legend"><i style="background:#fbbf24"></i>Sonne <i style="background:#2dd4bf"></i>günstiges Netz</span>${edit}</span></div>
+      <small class="tm2note">${esc(note)}${PL.veh ? ` · ${esc(PL.veh)}` : ""}</small><div class="tm2ch" data-tm2ch="evplan"></div></div><div class="tm2sums">${tiles}</div>`;
+  }
+  /* ---------- Statistik ---------- */
+  _tm2EvSlots(D, S, R) {
+    const days = D.days || [], MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], out = [];
+    if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), x = this._evAgg(days, a, new Date(R.d0.getFullYear(), m + 1, 1)); out.push({ l: MON[m], pv: x.pv, grid: x.grid, go: a, per: "m" }); }
+    else if (S.per === "d") (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; }).reverse().forEach((x) => out.push({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.kwh - x.pv }));
+    else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); out.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, go: new Date(t), per: "d" }); }
+    return out;
+  }
+  _tm2EvStatChart(box, w, h) {
+    const D = (this._wbStD && this._wbStD.data) || {}, S = this._evSt(), R = this._evRange(S.per, S.at), slots = this._tm2EvSlots(D, S, R);
+    if (!slots.some((s) => s.pv + s.grid > 0.05)) { box.innerHTML = `<div class="tm2none">${ic("car", 40)}<div>In diesem Zeitraum wurde nicht geladen.</div></div>`; return; }
+    const mx = Math.max(1, ...slots.map((s) => s.pv + s.grid)) * 1.1, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const x0 = 40, x1 = w - 6, y0 = 18, y1 = h - 22, bw = (x1 - x0) / slots.length, bar = Math.max(4, Math.min(46, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
+    let g = `<text x="${x0 - 8}" y="11" class="tm2ax" text-anchor="end">kWh</text>`;
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
+    const every = Math.max(1, Math.ceil(26 / bw));
+    const bars = slots.map((s, i) => {
+      const x = x0 + i * bw + (bw - bar) / 2, tot = s.pv + s.grid;
+      const r = (from, to, col) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="4" fill="${col}"/>` : "");
+      return `<g ${s.go ? `data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}" style="cursor:pointer"` : ""}><title>${esc(s.l)}: ${num(tot, 1)} kWh</title><rect x="${(x0 + i * bw).toFixed(1)}" y="${y0}" width="${bw.toFixed(1)}" height="${y1 - y0}" fill="transparent"/>${r(0, s.pv, "#2dd4bf")}${r(s.pv, tot, "#f59e0b")}${i % every === 0 ? `<text x="${(x + bar / 2).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${esc(s.l)}</text>` : ""}</g>`;
+    }).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geladene Energie, Sonne und Netz">${g}${bars}</svg>`;
+  }
+  _tm2EvStat() {
+    this._wbStatLoad();
+    const D = this._wbStD && this._wbStD.data, adm = this._admin();
+    if (!D || D.error) return this._tm2None("chart", D ? "Die Statistik konnte gerade nicht geladen werden." : "Statistik wird geladen …");
+    const S = this._evSt(), R = this._evRange(S.per, S.at), days = D.days || [], T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
+    const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], fd = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+    const title = S.per === "d" ? R.d0.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" }) : S.per === "w" ? `${fd(R.d0)} – ${fd(new Date(R.d1 - 864e5))}` : S.per === "m" ? `${MONL[R.d0.getMonth()]} ${R.d0.getFullYear()}` : String(R.d0.getFullYear());
+    const ses = (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; });
+    const sh = T.kwh > 0 ? T.pv / T.kwh * 100 : 0, d100 = T.km > 0 ? T.cost / T.km * 100 : null;
+    const tiles = [
+      this._tm2Tile4("Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} · ${num(sh, 0)} % Sonne`, "#2dd4bf"),
+      this._tm2Tile4("Kosten", `${num(T.cost, 2)} €`, "", "nur Netzstrom", "#f87171"),
+      this._tm2Tile4("Kilometer", T.km > 0 ? num(T.km, 0) : "–", T.km > 0 ? "km" : "", d100 != null ? `${num(d100, 2)} € je 100 km` : "braucht den Kilometerstand", "#60a5fa"),
+      this._tm2Tile4("Gespart", `${num(Math.max(0, T.full - T.cost), 2)} €`, "", "gegenüber nur Netzstrom", "#34d399")].join("");
+    const seg = [["d", "Tag"], ["w", "Woche"], ["m", "Monat"], ["y", "Jahr"]].map(([k, l]) => `<button class="${S.per === k ? "sel" : ""}" data-act="wbvper" data-k="${k}" aria-pressed="${S.per === k}">${l}</button>`).join("");
+    const per = this._tm2Land() ? (window.innerHeight < 700 ? 3 : window.innerHeight < 760 ? 5 : 8) : window.innerHeight < 1100 ? 2 : 4, p = this._tm2Page("evses", ses.length, per);
+    const rows = ses.slice(p.from, p.to).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0;
+      return `<div class="tm2ses"><span><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : ""}</small></span><span class="n"><b>${esc(x.veh || "Unbekannt")}</b><small>${num(s2, 0)} % Sonne</small></span><span class="v"><b>${num(x.kwh, 1)} kWh</b><small>${x.cost != null ? `${num(x.cost, 2)} €` : "&nbsp;"}</small></span></div>`; }).join("");
+    return `<div class="tm2bar"><div class="tm2seg">${seg}</div><div class="tm2per"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(title)}</b><button class="nx" data-act="wbvnav" data-k="1" aria-label="Weiter" ${run ? "disabled" : ""}>${ic("back", 20)}</button></div></div>
+      <div class="tm2sums">${tiles}</div>
+      <div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}</span><span class="tm2legend"><i style="background:#2dd4bf"></i>Sonne <i style="background:#f59e0b"></i>Netz</span></div><div class="tm2ch" data-tm2ch="evst"></div></div>
+        <div class="card tm2cc tm2sesc" data-sw="evses"><div class="tm2sh"><span>${ic("list", 18)}Ladungen</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="stat">${ic("lock", 16)}Bearbeiten</button>` : ""}</div>
+          ${rows ? `<div class="tm2sesl">${rows}</div>${this._tm2Pager("evses", p, "")}` : `<div class="mut tm2nox">Keine Ladungen in diesem Zeitraum.</div>`}</div></div>`;
+  }
+  /* „Wer lädt gerade?“ als Fenster */
+  _tm2EvModal() {
+    const d = this._evData(), N = this._evNow(d), row = this._evWhoRow(N);
+    return `<div class="ov" data-act="close"></div><div class="sheet tm2rm" role="dialog" aria-modal="true"><div class="sh"><div><b>Wer lädt gerade?</b><small>${esc(this._wbName())}</small></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${row || `<div class="mut">Kein Fahrzeug eingerichtet.</div>`}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 4: Modul 14 Stromtarif ohne Scrollen =================
+     Reiter Preise (vier Werte, Preisband, Tief/Hoch/Schnitt), Geräte (bestes Fenster) und Tarif-Check.
+     „Erinnern“ braucht keine PIN, Quelle, Geräte, Preisalarm und Vergleichspreis schon. */
+  _tm2TfReady() { const S = this._tf(); return !!(this._tfD && !S.error && S.src && S.src !== "fix"); }
+  _tm2Dt() {
+    this._tfLoad();
+    const S = this._tf(), adm = this._admin(), set = (k, l) => (adm ? `<button class="btn2" data-act="tm2g" data-g="tfxopen" data-k="${k}">${ic("lock", 16)}${l}</button>` : "");
+    if (!this._tfD) return this._tm2None("chart", "Preise werden geladen …");
+    if (S.error || !S.src) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Strompreise.</div><small>Verbinde Tibber oder wähle einen Preis-Sensor mit Preisliste.</small>${set("q", "Quelle wählen")}</div>`;
+    if (S.src === "fix") return `<div class="card empty tm2none">${ic("bolt", 44)}<div>Festpreis: ${this._tfCt(S.now.ct)} ct/kWh</div><small>Mit einem Festpreis gibt es keine günstigen Zeiten.</small>${set("q", "Quelle wählen")}</div>`;
+    const t = this._tm2Tab("dt");
+    return t === "dev" ? this._tm2DtDevs(S) : t === "check" ? this._tm2DtCheck(S) : this._tm2DtPrices(S);
+  }
+  _tm2DtDay(S) { return this._tm2TfDay === "tm" && S.tomorrow ? "tm" : "td"; }
+  /* Zeit des tiefsten und höchsten Preises eines Tages */
+  _tm2DtRange(S, day) {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); if (day === "tm") d0.setDate(d0.getDate() + 1);
+    const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+    return { from: d0.getTime() / 1000, to: d1.getTime() / 1000 };
+  }
+  _tm2DtPrices(S) {
+    const C = S.cfg, N = S.now, T = S.today || {}, M = S.tomorrow, best = this._tfBest(S), adm = this._admin(), day = this._tm2DtDay(S), D = day === "tm" ? M || {} : T, R = this._tm2DtRange(S, day);
+    const up = N.next_h != null && N.ct != null ? N.next_h - N.ct : null;
+    const tiles = [
+      this._tm2Tile4("Jetzt", this._tfCt(N.ct), "ct", `${this._tfName(N.lv).toLowerCase()}${N.until ? ` bis ${this._tfWhen(N.until)}` : ""}`, this._tfCol(N.lv)),
+      this._tm2Tile4("Nächste Stunde", this._tfCt(N.next_h), "ct", up == null ? "–" : Math.abs(up) < 0.3 ? "etwa gleich" : up > 0 ? "wird teurer" : "wird günstiger", this._tfCol(this._tfLv(N.next_h, T.avg, C))),
+      this._tm2Tile4("Bestes Fenster", best ? this._tfHm(best.s) : "–", "", best ? `${this._tfIsTomorrow(best.s) ? "morgen" : "heute"} · ${C.win_h} Std. · Ø ${this._tfCt(best.avg)} ct` : "zu wenig Preise", "#22c55e"),
+      this._tm2Tile4("Morgen", M ? this._tfCt(M.avg) : "–", M ? "ct" : "", M ? (T.avg != null ? `Ø · ${this._tfCt(Math.abs(M.avg - T.avg))} ct ${M.avg <= T.avg ? "unter" : "über"} heute` : "Ø") : "ab ca. 13 Uhr", "#60a5fa")].join("");
+    const ser = (S.series || []).filter((x) => x.ct != null && x.s >= R.from && x.s < R.to);
+    const at = (v) => { const x = ser.find((y) => Math.abs(y.ct - v) < 0.005); return x ? `${this._tfHm(x.s)} Uhr` : "&nbsp;"; };
+    const lo = ser.length ? Math.min(...ser.map((x) => x.ct)) : null, hi = ser.length ? Math.max(...ser.map((x) => x.ct)) : null;
+    const foot = [
+      this._tm2Tile4("Tagestief", this._tfCt(lo), "ct", lo == null ? "" : at(lo), "#22c55e"),
+      this._tm2Tile4("Tageshoch", this._tfCt(hi), "ct", hi == null ? "" : at(hi), "#ef4444"),
+      this._tm2Tile4(day === "tm" ? "Ø morgen" : "Ø heute", this._tfCt(D.avg), "ct", D.hours != null ? `${num(D.hours, 0)} Stunden` : "", "#2dd4bf")].join("");
+    const leg = [["cheap", "günstig"], ["normal", "normal"], ["dear", "teuer"], ...(S.neg ? [["neg", "negativ"]] : [])].map(([k, l]) => `<i style="background:${this._tfCol(k)}"></i>${l}`).join(" ");
+    const seg = M ? `<div class="tm2seg tm2dseg">${[["td", "Heute"], ["tm", "Morgen"]].map(([k, l]) => `<button class="${day === k ? "sel" : ""}" data-act="tm2tfday" data-k="${k}" aria-pressed="${day === k}">${l}</button>`).join("")}</div>` : "";
+    return `<div class="tm2sums">${tiles}</div>
+      <div class="card tm2cc tm2dtb"><div class="tm2sh"><span>${ic("chart", 18)}${seg ? "" : "Heute · "}Cent je kWh</span><span class="tm2shr">${this._frost().price_on && this._htrRooms().some((r) => htrFrost(r.htr)) ? `<span class="tm2legend" title="Preisgrenze der Frost-Heizer">❄ Heizer bis ${num(this._frost().price, 1)} ct</span>` : ""}<span class="tm2legend">${leg}</span>${seg}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tfxopen" data-k="q" aria-label="Preisquelle einstellen">${ic("lock", 16)}Quelle</button>` : ""}</span></div><div class="tm2ch" data-tm2ch="dt"></div></div>
+      <div class="tm2sums three">${foot}</div>`;
+  }
+  _tm2DtChart(box, w, h) {
+    const S = this._tf(), day = this._tm2DtDay(S), R = this._tm2DtRange(S, day);
+    const res = !this._tm2Land() || (S.cfg.res || "q") === "h" ? "h" : "q";
+    box.innerHTML = this._tfBand(S, { from: R.from, to: R.to, res, best: day === "tm" ? S.best_tomorrow : S.best, h: Math.max(60, h - 22), cls: "tm2band" }) || `<div class="tm2none">${ic("chart", 40)}<div>Für diesen Tag gibt es noch keine Preise.</div></div>`;
+  }
+  _tm2DtDevs(S) {
+    const adm = this._admin(), on = (S.devs || []).filter((x) => x.on), gs = this._mdState().on.gs;
+    const land = this._tm2Land(), per = land ? (window.innerHeight < 760 ? 5 : 6) : 5, p = this._tm2Page("dtdev", on.length, per);
+    const rows = on.slice(p.from, p.to).map((d) => {
+      const T = GS_TYP[d.typ] || {}, w = d.w, lv = w ? this._tfLv(w.avg, (S.today || {}).avg, S.cfg) || "cheap" : "";
+      const sub = w ? `${this._tfDur(d.dur)}${w.sun >= 10 ? ` · ${w.sun} % Sonne` : ""}${d.by != null ? ` · fertig bis ${d.by} Uhr` : ""}` : d.running ? "läuft gerade" : d.n < 2 ? `lernt die Laufzeit (${d.n} von 2 Läufen)` : "kein passendes Fenster";
+      const when = w ? (w.now ? "jetzt" : `${this._tfIsTomorrow(w.s) ? "morgen " : ""}${this._tfHm(w.s)}`) : "–";
+      const det = w ? `Ø ${this._tfCt(w.avg)} ct${w.save >= 0.01 ? ` · −${num(w.save, 2)} €` : ""}` : "&nbsp;";
+      const btn = !w || !adm ? `<span class="tm2dtn"></span>` : w.now ? `<span class="tm2dtn go">${ic("check", 18)}Jetzt starten</span>` : `<button class="tm2dtn btn${d.rem ? " on" : ""}" data-act="tfxrem" data-k="${esc(d.id)}" aria-pressed="${!!d.rem}">${ic(d.rem ? "check" : "bell", 18)}${d.rem ? `Erinnert ${this._tfHm(d.rem)}` : "Erinnern"}</button>`;
+      return `<div class="tm2dtd" style="--lc:${w ? this._tfCol(lv) : "var(--line)"}"><span class="i">${ic(T.i || "plug", 26)}</span><span class="n"><b>${esc(d.name)}</b><small>${esc(sub)}</small></span><span class="w"><b>${when}</b><small>${det}</small></span>${btn}</div>`;
+    }).join("");
+    const T = S.today || {}, slots = (S.slots || []).slice(0, land && window.innerHeight >= 760 ? 6 : 4);
+    const list = slots.map((x, i) => `<div class="tm2dts"><i>${i + 1}</i><b>${this._tfIsTomorrow(x.s) ? "morgen " : ""}${this._tfHm(x.s)}–${this._tfHm(x.e)}</b><span style="color:${this._tfCol(this._tfLv(x.avg, T.avg, S.cfg) || "cheap")}">${this._tfCt(x.avg)} ct</span></div>`).join("");
+    const empty = !gs ? "Dafür braucht es Modul 4 Gerätestrom mit Geräten, die ihre Leistung messen." : !(S.devs || []).length ? "Lege in Modul 4 Geräte mit Leistungsmessung an. Nach zwei Läufen steht hier die beste Startzeit." : "Für kein Gerät ist ein Fenster eingeschaltet.";
+    return `<div class="tm2stat tm2dtg"><div class="card tm2cc" data-sw="dtdev"><div class="tm2sh"><span>${ic("clock", 18)}Bestes Fenster je Gerät</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tfxopen" data-k="w">${ic("lock", 16)}Geräte &amp; Preisalarm</button>` : ""}</div>
+        ${rows ? `<div class="tm2dtl">${rows}</div>${this._tm2Pager("dtdev", p, "Geräte")}` : `<div class="tm2none">${ic("laundry", 40)}<div>${empty}</div></div>`}</div>
+      <div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Günstigste Stunden</span></div>${list ? `<div class="tm2dtsl">${list}</div>` : `<div class="mut tm2nox">Zu wenig Preise.</div>`}</div></div>`;
+  }
+  _tm2DtCheck(S) {
+    const K = this._tfCk, adm = this._admin();
+    if (!K || (!K.d && !K.busy) || (K.d && Date.now() - (K.ts || 0) > 600000 && !K.busy)) { if (!K || !K.busy) this._tfCkLoad(K ? K.per : "m", K ? K.ref : ""); }
+    const R = (this._tfCk && this._tfCk.d) || null, per = (this._tfCk && this._tfCk.per) || "m";
+    const seg = [["m", "Monat"], ["y", "Jahr"]].map(([k, l]) => `<button class="${per === k ? "sel" : ""}" data-act="tfxck" data-k="${k}" aria-pressed="${per === k}">${l}</button>`).join("");
+    const bar = `<div class="tm2bar"><div class="tm2seg tm2ckseg">${seg}</div>${R && !R.error ? `<div class="tm2per"><button data-act="tfxckp" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(R.title)}</b><button class="nx" data-act="tfxckp" data-k="1" aria-label="Weiter">${ic("back", 20)}</button></div>` : ""}</div>`;
+    if (!R) return `${bar}${this._tm2None("chart", "Wird gerechnet …")}`;
+    if (R.error) return `${bar}${this._tm2None("chart", "Der Tarif-Check ist gerade nicht verfügbar.")}`;
+    if (!R.n) {
+      const why = !R.eb ? "Dafür braucht es das Haus-Energiebuch mit einem Netz-Sensor." : !R.first ? "Die Preis-Historie füllt sich ab heute jeden Tag." : `Preise sind gespeichert seit ${new Date(R.first).toLocaleDateString("de-DE")}.`;
+      return `${bar}${this._tm2None("chart", "Für diesen Zeitraum gibt es noch nichts zu rechnen.", why)}`;
+    }
+    const sv = R.save;
+    const tiles = [
+      this._tm2Tile4(`Bezahlt (${esc(S.src_name || "dynamisch")})`, `${num(R.paid, 2)} €`, "", `Ø ${this._tfCt(R.ct)} ct · ${num(R.kwh, 0)} kWh`, "#2dd4bf"),
+      this._tm2Tile4("Mit Festpreis", `${num(R.fix, 2)} €`, "", `${this._tfCt(R.cmp_ct)} ct je kWh${R.base ? " · mit Grundgebühr" : ""}`, "#60a5fa"),
+      this._tm2Tile4(sv >= 0 ? "Gespart" : "Mehrkosten", `${num(Math.abs(sv), 2)} €`, "", R.fix > 0 ? `${num(Math.abs(sv) / R.fix * 100, 0)} % ${sv >= 0 ? "günstiger" : "teurer"}` : "", sv >= 0 ? "#22c55e" : "#ef4444")].join("");
+    const leg = per === "y" ? `<i style="background:${this._tfCol("cheap")}"></i>günstiger als Festpreis <i style="background:${this._tfCol("dear")}"></i>teurer` : `<i style="background:${this._tfCol("cheap")}"></i>günstig <i style="background:${this._tfCol("normal")}"></i>normal <i style="background:${this._tfCol("dear")}"></i>teuer`;
+    return `${bar}<div class="tm2sums three">${tiles}</div>
+      <div class="card tm2cc tm2ckc"><div class="tm2sh"><span>${ic("chart", 18)}Dein Preis je ${per === "y" ? "Monat" : "Tag"} (ct)</span><span class="tm2shr"><span class="tm2legend">${leg}</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tfxopen" data-k="p">${ic("lock", 16)}Vergleichspreis</button>` : ""}</span></div>
+        ${R.est ? `<small class="tm2note">${R.est} ${R.est === 1 ? "Tag" : "Tage"} aus Tageswerten geschätzt (blass)</small>` : ""}<div class="tm2ch" data-tm2ch="dtck"></div></div>`;
+  }
+  _tm2DtCkChart(box, w, h) {
+    const R = this._tfCk && this._tfCk.d; if (!R || !R.n) return;
+    const per = this._tfCk.per, MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+    const rows = per === "y" ? (R.months || []).map((m) => ({ l: MON[Number(m.m.slice(5, 7)) - 1], ct: m.ct, est: m.est >= m.n, lv: m.save >= 0 ? "cheap" : "dear" }))
+      : (R.days || []).map((d) => ({ l: `${Number(d.d.slice(8, 10))}.`, ct: d.ct, est: d.est, lv: d.lv }));
+    const n = per === "y" ? 12 : Math.max(28, rows.length), mx = Math.max(R.cmp_ct || 0, ...rows.map((r) => r.ct || 0), 1) * 1.15, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const x0 = 34, x1 = w - 6, y0 = 10, y1 = h - 22, bw = (x1 - x0) / n, bar = Math.max(4, Math.min(44, bw * 0.64)), Y = (v) => y1 - Math.max(0, v) / top * (y1 - y0);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, 0)}</text>`;
+    const every = per === "y" ? 1 : bw < 22 ? 7 : 4;
+    const bars = rows.map((r, i) => { const x = x0 + i * bw + (bw - bar) / 2;
+      return `<rect x="${x.toFixed(1)}" y="${Y(r.ct || 0).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, y1 - Y(r.ct || 0)).toFixed(1)}" rx="4" fill="${this._tfCol(r.lv || "normal")}"${r.est ? ' opacity=".45"' : ""}><title>${r.l} · Ø ${this._tfCt(r.ct)} ct</title></rect>${i % every === 0 ? `<text x="${(x + bar / 2).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${r.l}</text>` : ""}`; }).join("");
+    const fy = R.cmp_ct ? `<line x1="${x0}" x2="${x1}" y1="${Y(R.cmp_ct).toFixed(1)}" y2="${Y(R.cmp_ct).toFixed(1)}" class="tm2dl"/><text x="${x1}" y="${(Y(R.cmp_ct) - 6).toFixed(1)}" class="tm2ax b" text-anchor="end">Festpreis ${this._tfCt(R.cmp_ct)} ct</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Eigener Strompreis im Vergleich zum Festpreis">${g}${bars}${fy}</svg>`;
+  }
+  /* ================= Tablet-Modus · Stufe 4: Modul 16 Solar-Prognose ohne Scrollen =================
+     Reiter Prognose (große Zahlen, Kurve, beste Zeit), Treffsicherheit (14 Tage und Treffer-Kalender) und Anlagen.
+     Quellen und Sensoren öffnen sich erst nach der PIN. */
+  _tm2SpReady() { const S = this._sp(); return !!(this._spD && !S.error && S.found); }
+  _tm2Sp() {
+    this._spLoad();
+    const S = this._sp(), adm = this._admin(), set = adm ? `<button class="btn2" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Quelle wählen</button>` : "";
+    if (!this._spD) return this._tm2None("sun", "Prognose wird geladen …");
+    if (S.error) return this._tm2None("alert", "Die Prognose konnte nicht geladen werden.");
+    if (!S.found) return `<div class="card empty tm2none">${ic("sun", 44)}<div>Noch keine Prognose da.</div><small>Wähle die Quelle, am einfachsten die Integration Forecast.Solar.</small>${set}</div>`;
+    const C = this._spCalc(), t = this._tm2Tab("sp");
+    return t === "acc" ? this._tm2SpAcc(C) : t === "sites" ? this._tm2SpSites(C) : this._tm2SpNow(C);
+  }
+  _tm2SpDay(C) { return this._spDay === "tomorrow" || (this._spDay == null && C.night) ? "tomorrow" : "today"; }
+  _tm2SpWarn(C) {
+    const S = C.S, adm = this._admin(), f1 = (v) => this._spF(v);
+    if (S.dup && S.sel_mode !== "manual") return `<div class="tm2warn">${ic("alert", 18)}<span>Prognose vermutlich doppelt gezählt: mehrere Dienste werden addiert.</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Anlagen wählen</button>` : ""}</div>`;
+    const L = S.low; if (!L || C.night) return "";
+    return `<div class="tm2warn">${ic("alert", 18)}<span>Anlage liefert deutlich weniger als erwartet: ${L.from}–${L.to} Uhr ${f1(L.a)} statt ${f1(L.f * C.cf)} kWh.</span></div>`;
+  }
+  _tm2SpBig(l, v, u, s, c) { return `<div class="tm2big4" style="--a:${c}"><span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`; }
+  _tm2SpNow(C) {
+    const S = C.S, f1 = (v) => this._spF(v), day = this._tm2SpDay(C), dp = S.today > 0 ? Math.round((S.tomorrow - S.today) / S.today * 100) : null;
+    const cmp = dp == null ? "" : dp === 0 ? "wie heute" : `${Math.abs(dp)} % ${dp < 0 ? "weniger" : "mehr"} als heute`;
+    const acc = C.acc != null ? `${C.acc}` : "–";
+    const nums = C.night
+      ? [this._tm2SpBig("Morgen erwartet", f1(C.tmr), "kWh", cmp, "#60a5fa"), this._tm2SpBig(S.got != null ? "Heute erzeugt" : "Heute erwartet", f1(S.got != null ? S.got : C.base), "kWh", C.base > 0 && S.got != null ? `${Math.round(S.got / C.base * 100)} % der Prognose` : "", "#facc15"),
+        this._tm2SpBig("Prognose heute früh", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "", "#f59e0b"), this._tm2SpBig("Treffsicherheit", acc, C.acc != null ? "%" : "", C.nAcc ? `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399")]
+      : [this._tm2SpBig("Heute erwartet", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "Prognose von heute früh", "#f59e0b"),
+        this._tm2SpBig("Bisher", f1(S.got), S.got != null ? "kWh" : "", C.vor == null ? "kein Ertragssensor" : Math.abs(C.vor) < 0.1 ? "genau im Plan" : C.vor > 0 ? `${f1(C.vor)} kWh vor Plan` : `${f1(-C.vor)} kWh hinter Plan`, "#facc15"),
+        this._tm2SpBig("Noch zu erwarten", f1(C.rest), "kWh", `bis etwa ${C.H1} Uhr`, "#fde047"), this._tm2SpBig("Morgen", f1(C.tmr), "kWh", cmp, "#60a5fa")];
+    const seg = `<div class="tm2seg tm2dseg">${[["today", "Heute"], ["tomorrow", "Morgen"]].map(([k, l]) => `<button class="${day === k ? "sel" : ""}" data-act="spxday" data-k="${k}" aria-pressed="${day === k}">${l}</button>`).join("")}</div>`;
+    const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
+    const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
+    const B = S.best, devs = this._spDevs(), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
+    const best = B ? `<div class="card tm2spb">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
+      : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
+    return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
+      <div class="card tm2cc tm2spc"><div class="tm2sh"><span>${ic("chart", 18)}kWh je Stunde</span><span class="tm2shr">${det}<span class="tm2legend"><i style="background:#f59e0b"></i>Prognose${day === "today" ? ` <i style="background:#34d399"></i>Ertrag` : ""}${B && S.best_day === day ? ` <i style="background:rgba(52,211,153,.35)"></i>beste Zeit` : ""}</span>${seg}</span></div><div class="tm2ch" data-tm2ch="sp"></div></div>
+      <div class="tm2spf">${best}<button class="card tm2spa" data-act="tm2tab" data-v="sp" data-k="acc">${this._gx("forecast", 40)}<span><b>Treffsicherheit ${acc}${C.acc != null ? " %" : ""}</b><small>${C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor und einige Tage"}</small></span>${ic("chev", 20)}</button></div>`;
+  }
+  _tm2SpChart(box, w, h) {
+    if (!this._tm2SpReady()) return;
+    const C = this._spCalc(), S = C.S, day = this._tm2SpDay(C), rows = day === "today" ? C.rows : C.tm;
+    if (!rows.length) { box.innerHTML = `<div class="tm2none">${ic("sun", 40)}<div>Für diesen Tag gibt es keine Stundenwerte.</div></div>`; return; }
+    const P = rows.filter((x) => x[1] > 0.01), h0 = Math.max(0, (P.length ? P[0][0] : 6) - 1), h1 = Math.min(24, (P.length ? P[P.length - 1][0] + 1 : 19) + 1);
+    const A = day === "today" ? this._spActH() : null, fc = Object.fromEntries(rows), mx = Math.max(0.5, ...rows.map((x) => x[1]), ...(A ? Object.values(A) : [0])) * 1.12;
+    const step = mx > 8 ? enStep(mx) : mx > 3 ? 1 : mx > 1.5 ? 0.5 : 0.25, x0 = 38, x1 = w - 6, y0 = 10, y1 = h - 22, X = (v) => x0 + (v - h0) / (h1 - h0) * (x1 - x0), Y = (v) => y1 - v / mx * (y1 - y0);
+    let g = "";
+    for (let v = 0; v <= mx; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? (step < 0.5 ? 2 : 1) : 0)}</text>`;
+    const every = (x1 - x0) / (h1 - h0) < 34 ? 3 : 2;
+    for (let t = h0; t <= h1; t++) if ((t - h0) % every === 0) g += `<text x="${Math.min(w - 10, X(t)).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${t}</text>`;
+    const line = (p) => p.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join(" "), area = (p) => `${line(p)} L${p[p.length - 1][0].toFixed(1)} ${y1} L${p[0][0].toFixed(1)} ${y1} Z`;
+    const fp = []; for (let t = h0; t < h1; t++) fp.push([X(t + 0.5), Y(fc[t] || 0)]);
+    const ap = []; if (A) for (let t = h0; t <= Math.min(Math.floor(C.nh), h1 - 1); t++) ap.push([X(t + 0.5), Y(A[t] || 0)]);
+    const bd = S.best && S.best_day === day ? S.best : null;
+    const best = bd ? `<rect x="${X(bd.from).toFixed(1)}" y="${y0}" width="${(X(bd.to) - X(bd.from)).toFixed(1)}" height="${y1 - y0}" fill="rgba(52,211,153,.14)"/>` : "";
+    const now = day === "today" && C.nh > h0 && C.nh < h1 ? `<line x1="${X(C.nh).toFixed(1)}" x2="${X(C.nh).toFixed(1)}" y1="${y0}" y2="${y1}" class="tm2dl"/><text x="${(X(C.nh) + 6).toFixed(1)}" y="${y0 + 12}" class="tm2ax b">jetzt</text>` : "";
+    const sel = this._spH != null && fc[this._spH] != null ? `<rect x="${X(this._spH).toFixed(1)}" y="${y0}" width="${(X(this._spH + 1) - X(this._spH)).toFixed(1)}" height="${y1 - y0}" fill="rgba(127,127,127,.14)"/>` : "";
+    const hit = rows.filter(([t]) => t >= h0 && t < h1).map(([t]) => `<rect x="${X(t).toFixed(1)}" y="${y0}" width="${(X(t + 1) - X(t)).toFixed(1)}" height="${y1 - y0}" fill="transparent" data-act="spxh" data-k="${t}" style="cursor:pointer"/>`).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Prognose und Ertrag je Stunde">${g}${best}${sel}<path d="${area(fp)}" fill="rgba(245,158,11,.18)"/><path d="${line(fp)}" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>${ap.length > 1 ? `<path d="${line(ap)}" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${ap[ap.length - 1][0].toFixed(1)}" cy="${ap[ap.length - 1][1].toFixed(1)}" r="5" fill="#34d399"/>` : ""}${now}${hit}</svg>`;
+  }
+  /* Treffsicherheit eines Tages in Prozent (wie die Kennzahl: 100 minus Abweichung) */
+  _tm2SpHit(x) { return x && x.a != null && x.f > 0 ? Math.round(100 - Math.min(100, Math.abs(x.a - x.f) / x.f * 100)) : null; }
+  _tm2SpDays(S) { return S.hist30 && S.hist30.length ? S.hist30 : S.hist || []; }
+  _tm2SpAcc(C) {
+    const S = C.S, f1 = (v) => this._spF(v), all = this._tm2SpDays(S), y = new Date(); y.setDate(y.getDate() - 1);
+    const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const last = all.find((x) => x.d === key(y)), dv = last && last.a != null && last.f > 0 ? Math.round((last.a - last.f) / last.f * 100) : null;
+    const tiles = [
+      this._tm2Tile4("Treffsicherheit", C.acc != null ? C.acc : "–", C.acc != null ? "%" : "", C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399"),
+      this._tm2Tile4("Gelernte Korrektur", S.corr != null && S.corr > 0 ? `× ${num(S.corr, 2)}` : "–", "", S.corr != null && S.corr > 0 ? `aus ${S.corr_n} Tagen` : S.cfg.corr === false ? "ausgeschaltet" : S.corr_n != null && S.corr_n < 7 ? `lernt (${S.corr_n} von 7 Tagen)` : "noch keine", "#2dd4bf"),
+      this._tm2Tile4("Gestern", dv != null ? `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv)} %` : "–", "", last && last.a != null ? `${f1(last.a)} statt ${f1(last.f)} kWh` : "kein Wert", "#f59e0b")].join("");
+    const byd = Object.fromEntries(all.map((x) => [x.d, x])), today = new Date(); today.setHours(12, 0, 0, 0);
+    const st = new Date(today); st.setDate(st.getDate() - ((st.getDay() + 6) % 7) - 21);
+    let cells = "";
+    for (let i = 0; i < 28; i++) {
+      const t = new Date(st.getTime()); t.setDate(st.getDate() + i);
+      const k = key(t), x = byd[k], p = this._tm2SpHit(x), cl = p == null ? "n" : p >= 90 ? "g" : p >= 80 ? "y" : "r";
+      cells += x ? `<button class="${cl}" data-act="tm2x" data-k="sp" data-id="${k}" aria-label="${t.toLocaleDateString("de-DE")}: ${p == null ? "ohne Ertrag" : `${p} Prozent`}"><small>${t.getDate()}</small><b>${p == null ? "–" : p}</b></button>` : `<span class="${t > today ? "f" : "n"}"><small>${t.getDate()}</small></span>`;
+    }
+    return `<div class="tm2sums three">${tiles}</div>
+      <div class="tm2stat tm2spac"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Prognose und Ertrag je Tag (kWh)</span><span class="tm2legend"><i style="background:#f59e0b"></i>Prognose <i style="background:#34d399"></i>Ertrag</span></div><div class="tm2ch" data-tm2ch="spacc"></div></div>
+        <div class="card tm2cc tm2cal"><div class="tm2sh"><span>${ic("today", 18)}Treffer-Kalender</span></div><div class="tm2calh">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => `<i>${d}</i>`).join("")}</div><div class="tm2calg">${cells}</div></div></div>`;
+  }
+  _tm2SpAccChart(box, w, h) {
+    if (!this._tm2SpReady()) return;
+    const H = this._tm2SpDays(this._sp()).filter((x) => x.f != null).slice(-14);
+    if (H.length < 2) { box.innerHTML = `<div class="tm2none">${ic("chart", 40)}<div>Noch zu wenig abgeschlossene Tage.</div></div>`; return; }
+    const mx = Math.max(1, ...H.map((x) => Math.max(x.f || 0, x.a || 0))) * 1.1, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const x0 = 38, x1 = w - 16, y0 = 10, y1 = h - 22, X = (i) => x0 + 12 + i / (H.length - 1) * (x1 - x0 - 24), Y = (v) => y1 - v / top * (y1 - y0);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
+    const every = Math.max(1, Math.ceil(52 / ((x1 - x0) / H.length)));
+    H.forEach((x, i) => { if ((H.length - 1 - i) % every === 0) g += `<text x="${X(i).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${new Date(`${x.d}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</text>`; });
+    const path = (k) => { let s = "", pen = false; H.forEach((x, i) => { if (x[k] == null) { pen = false; return; } s += `${pen ? "L" : "M"}${X(i).toFixed(1)} ${Y(x[k]).toFixed(1)} `; pen = true; }); return s; };
+    const dots = H.map((x, i) => (x.a != null ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.a).toFixed(1)}" r="4" fill="#34d399"/>` : "")).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Prognose und Ertrag der letzten Tage">${g}<path d="${path("f")}" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/><path d="${path("a")}" fill="none" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>${dots}</svg>`;
+  }
+  _tm2SpSites(C) {
+    const S = C.S, adm = this._admin(), f1 = (v) => this._spF(v), L = (S.site_sums || []).filter((x) => x && x.n), cols = ["#f59e0b", "#38bdf8", "#4ade80", "#c084fc", "#f472b6", "#facc15"];
+    const one = !L.length, list = one ? [{ n: (S.sites || [])[0] || S.src || "Deine Anlage", t: S.today, m: S.tomorrow, h: S.hours }] : L;
+    const tot = list.reduce((a, x) => a + (x.t || 0), 0) || 1, land = this._tm2Land(), per = land ? 6 : 4, p = this._tm2Page("spsite", list.length, per);
+    const spark = (h, c) => { if (!h || h.length < 2) return `<span class="sl"></span>`; const mx = Math.max(0.1, ...h.map((x) => x[1])), h0 = h[0][0], sp = Math.max(1, h[h.length - 1][0] - h0);
+      const pt = h.map(([t, v]) => `${((t - h0) / sp * 96 + 2).toFixed(1)},${(38 - v / mx * 34).toFixed(1)}`).join(" ");
+      return `<svg class="sl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,38 ${pt} 98,38" fill="${c}" fill-opacity=".18" stroke="none"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
+    const cards = list.slice(p.from, p.to).map((x, i) => { const c = cols[(p.from + i) % cols.length], pc = Math.round((x.t || 0) / tot * 100);
+      return `<div class="card tm2site" style="--a:${c}"><div class="h"><b>${esc(x.n)}</b>${list.length > 1 ? `<em>${pc} %</em>` : ""}</div><div class="v"><b>${f1((x.t || 0) * C.cf)}<small>kWh heute</small></b><span>morgen ${f1((x.m || 0) * C.cf)} kWh</span></div>${spark(x.h, c)}</div>`; }).join("");
+    const cnt = Math.max(1, p.to - p.from), c = land ? Math.min(3, cnt) : cnt > 2 ? 2 : 1, r = Math.max(1, Math.ceil(cnt / c));
+    return `<div class="tm2gsh"><span>Alle Anlagen heute <b>${f1(tot * C.cf)} kWh</b></span><small>morgen ${f1(list.reduce((a, x) => a + (x.m || 0), 0) * C.cf)} kWh${C.cf !== 1 ? ` · korrigiert × ${num(C.cf, 2)}` : ""}${list.length < 2 ? " · einzeln ab zwei Anlagen" : ""}</small>${adm ? `<button class="tm2mini end" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Quellen &amp; Sensoren</button>` : ""}</div>
+      <div class="tm2swb" data-sw="spsite"><div class="tm2sites" style="--c:${c};--r:${r}">${cards}</div>${this._tm2Pager("spsite", p, "Anlagen")}</div>`;
+  }
+  /* Ein Tag aus dem Treffer-Kalender als Fenster */
+  _tm2SpModal(m) {
+    const x = this._tm2SpDays(this._sp()).find((y) => y.d === m.id);
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm spx" role="dialog" aria-modal="true"><div class="sh"><div><b>Treffsicherheit${x && this._tm2SpHit(x) != null ? ` ${this._tm2SpHit(x)} %` : ""}</b><small>Solar-Prognose</small></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${x ? this._spDay1(x) : `<div class="mut">Für diesen Tag gibt es keine Werte.</div>`}</div>`;
+  }
+  /* ================= Tablet-Modus · Stufe 5: Warnen und Erinnern (Modul 9, 11 und 17) ohne Scrollen =================
+     Modul 9 Wetter: Reiter Jetzt (Lage, sechs Warnkacheln, amtlich, Vorsorge), 48 Stunden (Temperatur und Wind als Kurven) und Karte (DWD).
+     Modul 11 Melder: Reiter Übersicht (Zustand, vier Werte, Abfahrt, Als Nächstes), Melder (bis zu 12 je Seite) und Grundriss (nur mit Plan).
+     Modul 17 Müll: Reiter Abholung (was heute zu tun ist, alle Tonnen), Kalender (Monat, wer ist dran) und Haushalt (Verlauf, Jahr, Kosten).
+     Anzeigen und „Verstanden“, „Steht draußen“ gehen immer. Geräte schalten und Einstellungen fragen nach der PIN, wenn das Tablet eine hat.
+     Bei einer Wetterwarnung zeigt das Ruhebild die Wetter-Szene (Konzept: Variante C bei Warnung). */
+  _tm2Set(g, label, extra = "") { return this._admin() ? `<button class="tm2mini" data-act="tm2g" data-g="${g}"${extra}>${ic(this._tmMe().has_pin ? "lock" : "sliders", 16)}${label}</button>` : ""; }
+  _tm2Hm(iso) { const t = new Date(iso); return isFinite(t) ? `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}` : ""; }
+  _tm2When(iso) {
+    const t = new Date(iso); if (!isFinite(t)) return "";
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const n = Math.floor((t - d0) / 864e5);
+    return `${n === 0 ? "" : n === 1 ? "morgen " : n === -1 ? "gestern " : t.toLocaleDateString("de-DE", { weekday: "short" }) + " "}${this._tm2Hm(iso)}`;
+  }
+
+  /* ---------- Modul 9 · Wetter & Warnungen ---------- */
+  _tm2WxReady() { return !!(this._wxsD && this._wxsD.d && this._wxsD.d.cfg); }
+  _tm2WxMapOn() { const M = (this._wxs().cfg || {}).map; return !M || M.on !== false; }
+  /* Lage in einem Satz – dieselbe Rechnung wie auf der normalen Modulseite */
+  _tm2WxSit() {
+    const S = this._wxs(), C = S.cfg, NM = this._wxsNames(), live = !S.error && !!S.state, W = (live ? S.state.warn : this._wxsLocal()) || {}, d = this._wxWarn(), hm = (iso) => this._tm2Hm(iso);
+    const KEYS = Object.keys(NM), on = (k) => !!(C.warn[k] && C.warn[k].on), lvOf = (k) => Math.max(1, Math.min(4, Number((W[k] || {}).lv) || 1)), nmOf = (k) => (k === "frost" && (W.frost || {}).kind === "ice" ? "Glätte" : NM[k]);
+    const act = KEYS.filter((k) => on(k) && (W[k] || {}).a).sort((a, b) => lvOf(b) - lvOf(a)), soon = KEYS.filter((k) => on(k) && !(W[k] || {}).a && (W[k] || {}).ahead);
+    const OL = (live && S.state.officials) || [], cur = OL.filter((x) => !x.vorab && !x.kommt).sort((a, b) => b.stufe - a.stufe);
+    const own = act.length ? lvOf(act[0]) : 0, off = cur.length ? cur[0].stufe : 0, lv = Math.max(own, off), offTop = off > own;
+    const tone = lv ? "hot" : soon.length || OL.length ? "soon" : "ok";
+    let head, sub;
+    if (offTop) { head = cur[0].titel; sub = `Amtlich${cur[0].bis ? ` bis ${this._tm2When(cur[0].bis)} Uhr` : ""}${act.length ? ` · gemessen: ${nmOf(act[0])}` : ""}`; }
+    else if (act.length) { const w = W[act[0]] || {}; head = `${nmOf(act[0])} · Stufe ${own}${act.length > 1 ? ` und ${act.length - 1} weitere` : ""}`; sub = `${w.since ? `Seit ${hm(w.since)} Uhr` : "Gerade aktiv"}${cur.length ? ` · amtlich: ${cur[0].titel}` : ""}`; }
+    else if (soon.length) { const w = W[soon[0]]; head = `${nmOf(soon[0])} wird erwartet`; sub = `Ab etwa ${this._tm2When(w.ahead)} Uhr${w.ahead_lv ? ` · Stufe ${w.ahead_lv}` : ""}`; }
+    else if (OL.length) { head = OL[0].titel; sub = `${OL[0].vorab ? "Vorabinformation" : "Kommt"}${OL[0].von ? ` ab ${this._tm2When(OL[0].von)} Uhr` : ""}`; }
+    else { head = "Keine Warnung"; sub = "Alle eingeschalteten Warnungen sind ruhig."; }
+    return { S, C, NM, W, d, live, act, soon, OL, cur, lv, tone, head, sub, hm };
+  }
+  _tm2WxStatus() {
+    if (!this._tm2WxReady()) return "Wird geladen";
+    const X = this._tm2WxSit(), d = X.d;
+    if (X.lv || X.tone === "soon") return esc(X.head);
+    return ["Keine Warnung", d.o.t != null ? `${num(d.o.t, 1)} °C` : "", isFinite(d.mx) && d.mx > 0 ? `Wind ${num(d.mx, 0)} km/h` : ""].filter(Boolean).join(" · ");
+  }
+  _tm2Wx() {
+    this._wxsLoad();
+    if (!this._tm2WxReady()) return this._tm2None("cloud", this._wxsD && this._wxsD.d && this._wxsD.d.error ? "Wetter konnte nicht geladen werden." : "Wetter wird geladen …");
+    const t = this._tm2Tab("wx");
+    return t === "h48" ? this._tm2Wx48() : t === "map" ? this._tm2WxMap() : this._tm2WxNow();
+  }
+  _tm2WxNow() {
+    const X = this._tm2WxSit(), { S, C, NM, W, d, live, hm } = X, st = S.state || {}, col = this._wxLvCol(X.lv), land = this._tm2Land();
+    const ICO = { storm: "fan", thunder: "bolt", hail: "snow", frost: "thermo", heat: "sun", rain: "drop" };
+    const wx = d.w ? (WX[d.w.state] || ["cloud", d.w.state]) : null;
+    const now = [wx && `<span>${ic(wx[0], 18)}${esc(wx[1])}</span>`, d.o.t != null && `<span>${ic("thermo", 18)}${num(d.o.t, 1)} °C</span>`, isFinite(d.mx) && d.mx > 0 && `<span>${ic("fan", 18)}${num(d.mx, 0)} km/h</span>`].filter(Boolean).join("");
+    const pill = `<span class="wxlvp" style="--wc:${X.tone === "soon" && !X.lv ? "#facc15" : col}">${X.lv ? `Stufe ${X.lv} · ${this._wxLvName(X.lv)}` : X.tone === "soon" ? "Vorwarnung" : "Ruhig"}</span>`;
+    /* Bedienung: „Verstanden“ ohne PIN, Rollläden schließen nur nach der PIN */
+    const covers = (C.acts || []).some((x) => String(x.ent).startsWith("cover.") && x.do === "close");
+    const btns = [st.any ? (st.acked ? `<span class="tm2wxok">${ic("check", 18)}Quittiert</span>` : `<button class="btn2 pri" data-act="wxsack">${ic("check", 18)}Verstanden</button>`) : "",
+      st.any && covers && this._admin() ? `<button class="btn2" data-act="tm2g" data-g="wxsclose">${ic(this._tmMe().has_pin ? "lock" : "blinds", 18)}Alles schließen</button>` : ""].join("");
+    const sc = this._wxScSvg(this._wxScState(S, W, X.lv));
+    const lage = `<div class="card tm2wxl ${X.lv ? "on" : X.tone}" style="--wc:${X.tone === "soon" && !X.lv ? "#facc15" : col}"><div class="tm2wxlt"><span class="tm2wxk">${ic("shield", 15)}Lage</span><b>${esc(X.head)}</b><small>${esc(X.sub)}</small>
+      <div class="tm2wxln">${pill}${now}</div>${btns ? `<div class="tm2wxlb">${btns}</div>` : ""}</div><div class="tm2wxsc">${sc}</div></div>`;
+    const tiles = `<div class="tm2wxt">${this._wxTiles({ S, W, C, NM, ICO, d, hm, live })}</div>`;
+    /* Rechts: amtliche Warnungen und Vorsorge */
+    const offOn = C.official.on;
+    const offRows = X.OL.slice(0, land ? 2 : 1).map((x) => `<div class="tm2wxo" style="--wc:${this._wxLvCol(x.stufe)}"><i></i><span><b>${esc(x.titel)}</b><small>${x.vorab ? "Vorab" : x.kommt ? "Kommt" : `Stufe ${x.stufe}`}${x.bis ? ` · bis ${this._tm2When(x.bis)} Uhr` : ""} · ${esc(String(x.quelle || "").split(" · ")[0])}</small></span></div>`).join("");
+    const off = offOn ? `<div class="card tm2cc tm2wxoc"><div class="tm2sh"><span>${ic("shield", 18)}Amtlich</span>${X.OL.length > (land ? 2 : 1) ? `<em>+${X.OL.length - (land ? 2 : 1)} weitere</em>` : ""}</div>${offRows || `<div class="tm2wxo ok"><i></i><span><b>Keine amtliche Warnung</b><small>Deutscher Wetterdienst</small></span></div>`}</div>` : "";
+    const V = S.vor || [], per = land ? (window.innerHeight < 760 ? 2 : 3) : 2, p = this._tm2Page("wxvor", V.length, per), ico = { battery: "energy", car: "car", sun: "sun", window: "window", snow: "snow" };
+    const vrow = (x) => `<div class="tm2wxv ${x.done ? "done" : ""}"><span class="i">${ic(ico[x.icon] || "info", 22)}</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></span>${x.done ? `<em>${ic("check", 16)}${hm(x.done)}</em>` : x.btn && this._admin() ? `<button class="btn2" data-act="tm2g" data-g="wxsvor" data-k="${esc(x.id)}">${esc(x.btn)}</button>` : x.auto ? `<em>automatisch</em>` : ""}</div>`;
+    const vor = `<div class="card tm2cc tm2wxvc" data-sw="wxvor"><div class="tm2sh"><span>${ic("list", 18)}Vorsorge</span>${this._tm2Set("wxsopen", "Einstellungen")}</div>${V.length ? `<div class="tm2wxvl" style="--n:${per}">${V.slice(p.from, p.to).map(vrow).join("")}</div>${this._tm2Pager("wxvor", p, "")}` : `<small class="tm2note">Gerade gibt es nichts vorzubereiten. Bei Frost, Sturm oder Hitze steht hier, was du tun kannst.</small>`}</div>`;
+    return `<div class="tm2wxn">${lage}${tiles}<div class="tm2wxr">${off}${vor}</div></div>`;
+  }
+  /* 48 Stunden: Temperatur mit Frostzeit, Wind gegen die Sturmgrenze */
+  _tm2WxSeries() {
+    const S = this._wxs(), T = S.tl || {};
+    if ((T.t || []).length > 1 && Array.isArray(T.temp)) return { t: T.t, temp: T.temp, wind: T.wind || [], cond: T.cond || [] };
+    const fc = S.fc || [];   /* ältere Backends: nur die 12 Stunden der Vorwarnung */
+    return { t: fc.map((x) => x.t), temp: fc.map((x) => (isFinite(x.temp) ? x.temp : null)), wind: fc.map((x) => (isFinite(x.wind) ? x.wind : null)), cond: fc.map((x) => x.cond || "") };
+  }
+  _tm2Wx48() {
+    const S = this._wxs(), C = S.cfg, R = this._tm2WxSeries(), n = R.t.length;
+    if (n < 2) return this._tm2None("clock", "Keine Stundenvorhersage.", "Die Wetter-Entität liefert keine Vorhersage je Stunde. Die Kurven brauchen sie.");
+    const fin = (v) => v != null && isFinite(v), T = R.temp.map((v, i) => [v, i]).filter(([v]) => fin(v)), Wd = R.wind.map((v, i) => [v, i]).filter(([v]) => fin(v));
+    const lo = T.length ? T.reduce((a, b) => (b[0] < a[0] ? b : a)) : null, hi = Wd.length ? Wd.reduce((a, b) => (b[0] > a[0] ? b : a)) : null;
+    const fr = C.warn.frost, frost = fr.on ? T.find(([v]) => v <= fr.temp) : null, st = C.warn.storm, storm = st.on ? Wd.find(([v]) => v >= st.kmh) : null;
+    const own = (S.tl || {}).own || {}, first = (() => { for (let i = 0; i < n; i++) { const k = Object.keys(own).find((q) => (own[q] || [])[i] > 0); if (k) return [k, i, own[k][i]]; } return null; })();
+    const at = (i) => `${this._tm2When(R.t[i])} Uhr`;
+    const tiles = [
+      this._tm2Tile4("Tiefstwert", lo ? num(lo[0], 1) : "–", lo ? "°C" : "", lo ? at(lo[1]) : "", lo && fr.on && lo[0] <= fr.temp ? "#60a5fa" : "#2dd4bf"),
+      this._tm2Tile4("Stärkster Wind", hi ? num(hi[0], 0) : "–", hi ? "km/h" : "", hi ? at(hi[1]) : "", hi && st.on && hi[0] >= st.kmh ? this._wxLvCol(hi[0] >= (st.kmh3 || 90) ? 3 : 1) : "#2dd4bf"),
+      this._tm2Tile4("Frost", frost ? this._tm2When(R.t[frost[1]]) : fr.on ? "keiner" : "aus", "", frost ? `ab ${fr.temp} °C` : fr.on ? `in ${n} Stunden` : "Warnung ausgeschaltet", frost ? "#60a5fa" : "#64748b"),
+      this._tm2Tile4("Nächste Warnung", first ? this._tm2When(R.t[first[1]]) : "keine", "", first ? `${this._wxsNames()[first[0]]} · Stufe ${first[2]}` : storm ? `Sturm ab ${at(storm[1])}` : `in ${n} Stunden`, first ? this._wxLvCol(first[2]) : "#34d399")].join("");
+    return `<div class="tm2sums">${tiles}</div><div class="card tm2cc tm2wx48"><div class="tm2sh"><span>${ic("chart", 18)}Nächste ${n} Stunden</span><span class="tm2legend"><i style="background:#60a5fa"></i>Temperatur<i style="background:#2dd4bf"></i>Wind${st.on ? `<i class="ln" style="background:${this._wxLvCol(1)}"></i>Sturmgrenze` : ""}</span></div><div class="tm2ch" data-tm2ch="wx48"></div></div>`;
+  }
+  _tm2WxChart(box, w, h) {
+    const S = this._wxs(), C = S.cfg, R = this._tm2WxSeries(), n = R.t.length; if (n < 2) { box.innerHTML = ""; return; }
+    const padL = 44, padR = 12, gap = 26, axis = 22, ph = Math.max(50, (h - gap - axis) / 2), cw = (w - padL - padR) / n, X = (i) => padL + cw * (i + 0.5);
+    const t0 = new Date(R.t[0]).getTime(), mid = new Date(t0); mid.setHours(24, 0, 0, 0);
+    const iOf = (ms) => (ms - t0) / 3600e3, xm0 = padL + cw * (iOf(mid.getTime()) + 0.5 - 0.5), xm1 = padL + cw * (iOf(mid.getTime() + 864e5) + 0.5 - 0.5);
+    const panel = (vals, y0, lo, hi, color, unit, lines, shade) => {
+      const Y = (v) => y0 + ph - ((v - lo) / Math.max(1e-6, hi - lo)) * ph;
+      let path = "", start = true;
+      vals.forEach((v, i) => { if (v == null || !isFinite(v)) { start = true; return; } path += `${start ? "M" : "L"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; start = false; });
+      const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="tm2wxax">${num(v, 0)}</text><line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2wxg"/>`).join("");
+      const ls = lines.map(([v, c, t]) => (v >= lo && v <= hi ? `<line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${c}" class="tm2wxlim"/><text x="${w - padR - 4}" y="${(Y(v) - 5).toFixed(1)}" text-anchor="end" fill="${c}" class="tm2wxlt">${t}</text>` : "")).join("");
+      const sh = shade ? vals.map((v, i) => (v != null && isFinite(v) && shade(v) ? `<rect x="${(X(i) - cw / 2).toFixed(1)}" y="${y0}" width="${cw.toFixed(1)}" height="${ph}" fill="${shade(v)}" opacity=".18"/>` : "")).join("") : "";
+      return `${sh}${ticks}${ls}<path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="${padL}" y="${y0 - 6}" class="tm2wxax">${unit}</text>`;
+    };
+    const tv = R.temp.filter((v) => v != null && isFinite(v)), wv = R.wind.filter((v) => v != null && isFinite(v)), fr = C.warn.frost, st = C.warn.storm;
+    const tlo = Math.floor(Math.min(...tv, fr.on ? fr.temp - 2 : Infinity) - 1), thi = Math.ceil(Math.max(...tv, fr.on ? fr.temp + 2 : -Infinity) + 1);
+    const whi = Math.ceil(Math.max(...wv, st.on ? st.kmh * 1.15 : 0, 20) / 10) * 10;
+    const tp = panel(R.temp, 18, tlo, thi, "#60a5fa", "°C", fr.on ? [[fr.temp, "#93c5fd", `Frost ab ${fr.temp} °C`]] : [], fr.on ? (v) => (v <= fr.temp ? "#60a5fa" : "") : null);
+    const wp = panel(R.wind, 18 + ph + gap, 0, whi, "#2dd4bf", "km/h", st.on ? [[st.kmh, this._wxLvCol(1), `Sturm ab ${st.kmh}`], ...(st.kmh3 && st.kmh3 <= whi ? [[st.kmh3, this._wxLvCol(3), `Stufe 3 ab ${st.kmh3}`]] : [])] : [], st.on ? (v) => (v >= st.kmh ? this._wxLvCol(v >= (st.kmh3 || 999) ? 3 : 1) : "") : null);
+    const ticks = R.t.map((t, i) => { const d = new Date(t); return d.getHours() % 6 === 0 ? `<text x="${X(i).toFixed(1)}" y="${h - 5}" text-anchor="middle" class="tm2wxax">${d.getHours() === 0 ? d.toLocaleDateString("de-DE", { weekday: "short" }) : `${d.getHours()} Uhr`}</text>` : ""; }).join("");
+    const tom = xm0 < w - padR ? `<rect x="${Math.max(padL, xm0).toFixed(1)}" y="0" width="${(Math.min(w - padR, xm1) - Math.max(padL, xm0)).toFixed(1)}" height="${h - axis}" class="tm2wxtm"/><text x="${(Math.max(padL, xm0) + 6).toFixed(1)}" y="12" class="tm2wxax">Morgen</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Temperatur und Wind der nächsten ${n} Stunden">${tom}${tp}${wp}${ticks}</svg>`;
+  }
+  /* Karte: DWD-Warnkarte oder Regenradar, so groß wie der Platz */
+  _tm2WxMap() {
+    const S = this._wxs(), M = (S.cfg && S.cfg.map) || {}, layer = this._wxMapL || M.layer || "warn", zoom = this._wxMapZ || M.zoom || "region", Z = this.constructor.WX_MAP_Z;
+    const legend = layer === "radar" ? `<span class="wxmlg rad">leicht<i class="grad"></i>stark</span>` : `<span class="wxmlg">${[1, 2, 3, 4].map((l) => `<i style="background:${this._wxLvCol(l)}"></i>${l}`).join("")}<em>Stufe</em></span>`;
+    const seg = (act, cur, L) => `<div class="tm2seg">${L.map(([k, t]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>`;
+    return `<div class="card tm2cc tm2wxm"><div class="tm2sh">${seg("wxsmapl", layer, [["warn", "Warnungen"], ["radar", "Regenradar"]])}${seg("wxsmapz", zoom, Object.entries(Z).map(([k, [, t]]) => [k, t]))}</div>
+      <div class="tm2wxmb" data-tm2ch="wxmap"></div><div class="tm2wxmf">${legend}<small class="tm2note">Deutscher Wetterdienst · neu alle 5 Minuten</small></div></div>`;
+  }
+  _tm2WxMapDraw(box, w, h) {
+    const S = this._wxs(), M = (S.cfg && S.cfg.map) || {}, layer = this._wxMapL || M.layer || "warn", zoom = this._wxMapZ || M.zoom || "region";
+    const W = Math.round(w), H = Math.round(h), m = this._wxMapUrl(layer, zoom, W, H);
+    box.innerHTML = `${m.ok && !m.inDe ? `<div class="wxnote">${ic("info", 15)}Dein Zuhause liegt außerhalb Deutschlands. Der DWD zeigt nur Deutschland.</div>` : ""}<div class="wxmimg tm2wxmi"><img src="${esc(m.base)}" data-keep="1" alt="" width="${W}" height="${H}" onerror="this.parentNode&&this.parentNode.classList.add('err')"><img src="${esc(m.url)}" data-keep="1" alt="${layer === "radar" ? "Niederschlagsradar" : "Warnkarte"} des Deutschen Wetterdienstes" width="${W}" height="${H}">
+      ${m.pin ? `<span class="wxpin" style="left:${m.pin[0].toFixed(2)}%;top:${m.pin[1].toFixed(2)}%" title="Zuhause">${ic("home", 14)}</span>` : ""}<div class="wxmerr">${ic("alert", 16)}Karte vom DWD gerade nicht erreichbar.</div></div>`;
+  }
+  /* Ruhebild bei einer Warnung: große Wetter-Szene mit Lage und dem, was schon passiert ist */
+  _tm2RestWxOn() {
+    if (!this._tm2On() || this._tmC().rest_wx === false || !this._mdState().on.wx || !this._tm2WxReady()) return false;
+    const st = this._wxs().state || {}; return !!st.any;
+  }
+  _tm2RestWx() {
+    const X = this._tm2WxSit(), { S, C, W } = X, col = this._wxLvCol(X.lv), run = (S.state && S.state.acts) || {};
+    const done = (C.acts || []).filter((a) => run[a.id] && run[a.id].state === "run").map((a) => `${this._wzName(a.ent)} ${({ close: "geschlossen", open: "geöffnet", on: "an", off: "aus", run: "ausgeführt" })[a.do] || ""}`.trim());
+    const todo = (S.vor || []).filter((x) => !x.done && !x.auto).map((x) => x.title), open = (S.open || []).map((nm) => `Fenster ${nm} offen`);
+    const lines = [...done.map((t) => [1, t]), ...open.map((t) => [0, t]), ...todo.map((t) => [0, t])].slice(0, 4);
+    const sc = this._wxScSvg(this._wxScState(S, W, X.lv));
+    return `<div class="tm2rwwx" style="--wc:${col}"><div class="tm2rwwxs">${sc}</div><div class="tm2rwwxt"><span class="wxlvp big" style="--wc:${col}">${X.lv ? `${esc(this._wxLvName(X.lv).toUpperCase())} · STUFE ${X.lv}` : "VORWARNUNG"}</span><b>${esc(X.head)}</b><small>${esc(X.sub)}</small>
+      ${lines.length ? `<div class="tm2rwwxl">${lines.map(([ok, t]) => `<div class="${ok ? "ok" : "no"}">${ic(ok ? "check" : "alert", 20)}${esc(t)}</div>`).join("")}</div>` : ""}</div></div>`;
+  }
+
+  /* ---------- Modul 11 · Rauch- & Sicherheitsmelder ---------- */
+  _tm2SfReady() { return !!(this._sfxD && this._sfxD.d && (this._sfxD.d.cfg || this._sfxD.d.error)); }
+  _tm2SfPlanOn() { try { return this._sfx().cfg.plan.items.some((i) => i.t === "m" || i.t === "r"); } catch (_) { return false; } }
+  _tm2SfStatus() {
+    if (!this._tm2SfReady()) return "Wird geladen";
+    const T = this._sfStat();
+    if (!T.l.length) return "Noch keine Melder";
+    if (T.al.length) return `ALARM · ${esc(T.al.map((x) => x.room || x.area || x.name).join(", "))}`;
+    const p = [T.low.length && `${T.low.length} Batterie${T.low.length === 1 ? "" : "n"} schwach`, T.off.length && `${T.off.length} nicht erreichbar`, T.due.length && "Prüfung fällig", T.life.length && `${T.life.length} zu tauschen`].filter(Boolean);
+    return p.length ? esc(p.join(" · ")) : `Alles in Ordnung · ${T.act.length} Melder`;
+  }
+  _tm2Sf() {
+    this._sfxLoad();
+    if (!this._tm2SfReady()) return this._tm2None("shield", "Melder werden geladen …");
+    const T = this._sfStat();
+    if (!T.l.length) return `<div class="card empty tm2none">${ic("shield", 44)}<div>Noch keine Melder.</div><small>Melder aus Home Assistant erscheinen hier von selbst.</small>${this._tm2Set("sfxopen", "Einstellungen")}</div>`;
+    const t = this._tm2Tab("sf");
+    return t === "me" ? this._tm2SfMel(T) : t === "pl" && this._tm2SfPlanOn() ? this._tm2SfPlan(T) : this._tm2SfOv(T);
+  }
+  _tm2SfCol(st) { return { alarm: "#ef4444", pause: "#94a3b8", off: "#94a3b8", warn: "#f59e0b", ok: "#34d399" }[st] || "#64748b"; }
+  _tm2SfOv(T) {
+    const { S, C, l, al, low, off, due, life, act } = T, land = this._tm2Land(), bad = T.bad, withBat = act.filter((x) => x.bat != null);
+    let big, sub;
+    if (al.length) { big = al.length > 1 ? `${al.length} Alarme` : `${String(al[0].kind || "Alarm").replace(/melder$/i, "alarm")} · ${al[0].room || al[0].area || al[0].name}`; sub = `${al[0].since ? `Seit ${this._tm2Hm(al[0].since)} Uhr · ` : ""}${al.map((x) => x.name).join(", ")}`; }
+    else if (bad === "warn") { big = "Alles ruhig, aber Hinweise"; sub = this._tm2SfStatus(); }
+    else { big = "Alles in Ordnung"; sub = `${act.length} Melder · alle erreichbar · Batterien gut`; }
+    const stc = `<div class="card tm2sfst ${bad}"><span class="tm2sfsi">${this._gx("smoke", land ? 92 : 72, { alarm: bad === "alarm", off: bad === "warn" })}</span><div><span class="tm2wxk">${ic(bad === "alarm" ? "alert" : "shield", 15)}${bad === "alarm" ? "ALARM" : "Sicherheit im Haus"}</span><b>${esc(big)}</b><small>${sub}</small>
+      ${al.length ? `<div class="tm2wxlb"><button class="btn2 pri" data-act="tm2sfdet" data-k="${esc(al[0].id)}">${ic("alert", 18)}Melder ansehen</button></div>` : ""}</div></div>`;
+    const G = "#34d399", A = "#f59e0b", Rr = "#ef4444";
+    const tiles = [
+      this._tm2Tile4("Melder", String(act.length), "", al.length ? `${al.length} im Alarm` : T.pa.length ? `${T.pa.length} ausgeschaltet` : "kein Alarm", al.length ? Rr : G),
+      this._tm2Tile4("Batterien", withBat.length ? `${withBat.length - low.length}/${withBat.length}` : "–", "gut", low.length ? `${low[0].name} ${num(low[0].bat, 0)} %` : "alle gut", low.length ? A : G),
+      this._tm2Tile4("Erreichbar", `${act.length - off.length}/${act.length}`, "", off.length ? `${off[0].name} offline` : "alle erreichbar", off.length ? A : G),
+      this._tm2Tile4("Prüfung", !C.test.on ? "aus" : due.length ? "fällig" : "läuft", "", S.test && S.test.last ? `zuletzt ${this._sfAgo(S.test.last)}` : "noch nie geprüft", due.length ? A : G)].join("");
+    /* Abfahrt-Prüfung */
+    const rows = this._sfDepRows(), open = rows.filter((x) => x.open), H = this._hass, fr = C.depart.frost;
+    const ft = fr && fr.on && fr.ent && H.states[fr.ent] ? parseFloat(fr.ent.startsWith("weather.") ? H.states[fr.ent].attributes.temperature : H.states[fr.ent].state) : NaN;
+    const per = land ? (window.innerHeight < 760 ? 3 : 4) : 3, pd = this._tm2Page("sfdep", rows.length, per);
+    const dep = `<div class="card tm2cc tm2sfd" data-sw="sfdep"><div class="tm2sh"><span>${ic("lock", 18)}Kann ich gehen?</span><em class="${open.length ? "wa" : "on"}">${rows.length ? (open.length ? `${open.length} offen` : "alles zu") : ""}</em></div>
+      ${rows.length ? `<div class="tm2sfdl">${rows.slice(pd.from, pd.to).map((x) => `<div class="tm2sfdr ${x.open ? "open" : ""}">${ic(x.ico, 22)}<span>${esc(x.name)}</span><b>${esc(x.txt)}</b></div>`).join("")}</div>${this._tm2Pager("sfdep", pd, "")}` : `<small class="tm2note">Hier steht, was offen ist, bevor du gehst: Fenster, Türen, Herd, Garage. Auswahl in den Einstellungen von Modul 11.</small>`}
+      ${isFinite(ft) && ft < fr.below ? `<div class="tm2sfhint">${ic("snow", 16)}Frost: draußen ${num(ft, 0)} °C. Fenster zu, Außenhahn prüfen.</div>` : ""}</div>`;
+    /* Als Nächstes */
+    const nx = [];
+    act.filter((x) => x.bat != null && x.bat < C.bat.pct).forEach((x) => nx.push([0, "energy", `Batterie ${x.name}`, x.bat_days != null ? `noch ~ ${this._sfDur(x.bat_days)}` : `${num(x.bat, 0)} %`, A, x.id]));
+    act.filter((x) => x.off).forEach((x) => nx.push([0, "alert", `${x.name} meldet sich nicht`, x.off_days ? `seit ${x.off_days} ${x.off_days === 1 ? "Tag" : "Tagen"}` : "", A, x.id]));
+    if (C.test.on && due.length) nx.push([0, "clock", due.length === 1 ? `Prüfung ${due[0].name}` : `Prüfung von ${due.length} Meldern`, "fällig", A, due.length === 1 ? due[0].id : ""]);
+    life.forEach((x) => nx.push([x.life_days < 0 ? 0 : 1, "tools", `${x.name} tauschen`, x.life_days < 0 ? "überfällig" : `in ${this._sfDur(x.life_days)}`, x.life_days < 0 ? Rr : A, x.id]));
+    act.filter((x) => x.bat_thr_days != null && x.bat_thr_days <= C.lead && !(x.bat != null && x.bat < C.bat.pct)).forEach((x) => nx.push([1, "energy", `Batterie ${x.name}`, `in ~ ${this._sfDur(x.bat_thr_days)}`, G, x.id]));
+    nx.sort((a, b) => a[0] - b[0]);
+    const pn = this._tm2Page("sfnext", nx.length, per);
+    const next = `<div class="card tm2cc tm2sfn" data-sw="sfnext"><div class="tm2sh"><span>${ic("list", 18)}Als Nächstes</span>${this._tm2Set("sfxopen", "Einstellungen")}</div>
+      ${nx.length ? `<div class="tm2sfdl">${nx.slice(pn.from, pn.to).map(([, i, t, v, c, id]) => `<${id ? `button data-act="tm2sfdet" data-k="${esc(id)}"` : "div"} class="tm2sfdr" style="--c:${c}">${ic(i, 22)}<span>${esc(t)}</span><b>${esc(v)}</b></${id ? "button" : "div"}>`).join("")}</div>${this._tm2Pager("sfnext", pn, "")}` : `<small class="tm2note">Im Moment steht nichts an.</small>`}</div>`;
+    return `<div class="tm2sfo">${stc}<div class="tm2sums">${tiles}</div><div class="tm2sf2">${dep}${next}</div></div>`;
+  }
+  /* Melder: auffällige zuerst, bis zu 12 je Seite */
+  _tm2SfCap() {
+    const land = this._tm2Land(), W = window.innerWidth, H = window.innerHeight, size = this._tmC().size;
+    let c = land ? 4 : 2, r = land ? 3 : 6;
+    if (land && (W < 1150 || H < 720)) { c = 3; r = 3; }
+    if (!land && H < 1150) r = 5;
+    if (size === "xl") { c = Math.max(2, c - 1); r = Math.max(2, r - 1); } else if (size === "large" && land) c = 3;
+    return { c, r, n: c * r };
+  }
+  _tm2SfMel(T) {
+    const rank = (x) => (x.alarm ? 0 : x.off ? 1 : x.bat != null && x.bat < T.C.bat.pct ? 2 : x.life_days != null && x.life_days <= T.C.lead ? 3 : x.paused ? 5 : 4);
+    const L = [...T.l].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "de")), cap = this._tm2SfCap(), p = this._tm2Page("sfmel", L.length, cap.n);
+    const fl = Object.fromEntries((this._sfx().cfg.plan.floors || []).map((f) => [f.id, f.n]));
+    const card = (x) => {
+      const st = this._sfSt(x), c = this._tm2SfCol(st), bt = x.bat != null ? Math.max(0, Math.min(100, x.bat)) : null;
+      const word = st === "alarm" ? "ALARM" : st === "pause" ? "ausgeschaltet" : st === "off" ? "nicht erreichbar" : st === "warn" ? "Batterie schwach" : "In Ordnung";
+      return `<button class="tm2sfm ${st}" style="--c:${c}" data-act="tm2sfdet" data-k="${esc(x.id)}" aria-label="${esc(x.name)}: ${word}"><span class="tm2sfmh"><span class="i">${this._sfHd(x.k, st, 40)}</span><span class="n"><b>${esc(x.name)}</b><small>${esc([fl[x.floor], x.room || x.area].filter(Boolean).join(" · ") || x.kind)}</small></span></span>
+        <span class="tm2sfms"><i></i>${word}</span><span class="tm2sfmb">${bt != null ? `<i><i style="width:${bt}%;background:${bt < T.C.bat.pct ? "#f59e0b" : "#34d399"}"></i></i><em>${num(bt, 0)} %</em>` : `<em class="mut">Batterie unbekannt</em>`}</span></button>`;
+    };
+    return `<div class="tm2swb" data-sw="sfmel"><div class="tm2sfg" style="--c:${cap.c};--r:${cap.r}">${L.slice(p.from, p.to).map(card).join("")}</div>${this._tm2Pager("sfmel", p, "Melder")}</div>`;
+  }
+  _tm2SfPlan(T) {
+    const P = this._sfPl(), fl = this._sfFl(), dm = this._sfDetMap(), on = P.items.filter((i) => i.fl === fl && i.t === "m" && i.e && dm[i.e]).map((i) => dm[i.e]);
+    const land = this._tm2Land(), per = land ? (window.innerHeight < 760 ? 5 : 7) : 4, p = this._tm2Page("sfpl" + fl, on.length, per);
+    const row = (x) => { const st = this._sfSt(x), c = this._tm2SfCol(st); return `<button class="tm2sfdr" style="--c:${c}" data-act="tm2sfdet" data-k="${esc(x.id)}">${this._sfHd(x.k, st, 30)}<span>${esc(x.name)}</span><b>${st === "ok" ? (x.bat != null ? `${num(x.bat, 0)} %` : "ok") : st === "warn" ? `${num(x.bat, 0)} %` : st === "alarm" ? "ALARM" : st === "off" ? "offline" : "aus"}</b></button>`; };
+    const floors = P.floors.length > 1 ? `<div class="tm2seg">${P.floors.map((f) => `<button class="${f.id === fl ? "sel" : ""}" data-act="sfxfl" data-k="${f.id}" aria-pressed="${f.id === fl}">${esc(f.n)}</button>`).join("")}</div>` : "";
+    const leg = `<span class="sfleg"><span><i style="background:#34d399"></i>in Ordnung</span><span><i style="background:#f59e0b"></i>Hinweis</span><span><i style="background:#ef4444"></i>Alarm</span><span><i style="background:#94a3b8"></i>aus</span></span>`;
+    return `<div class="tm2sfp"><div class="card tm2cc tm2sfpc"><div class="tm2sh">${floors || `<span>${ic("home", 18)}Grundriss</span>`}${leg}</div><div class="tm2sfpv"><svg class="sfpv gd" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Grundriss">${this._grUnder ? this._grUnder(P, fl, { labels: true }) : ""}${this._sfPlanInner(fl, false)}</svg></div></div>
+      <div class="card tm2cc tm2sfpl" data-sw="${"sfpl" + fl}"><div class="tm2sh"><span>${ic("bell", 18)}Melder ${esc((P.floors.find((f) => f.id === fl) || {}).n || "")}</span><em>${on.length}</em></div>${on.length ? `<div class="tm2sfdl">${on.slice(p.from, p.to).map(row).join("")}</div>${this._tm2Pager("sfpl" + fl, p, "")}` : `<small class="tm2note">Auf dieser Etage sind noch keine Melder eingezeichnet.</small>`}</div></div>`;
+  }
+
+  /* ---------- Modul 17 · Müllabfuhr (Addon) ---------- */
+  _tm2MuReady() { if (!this._muOn()) return false; const S = this._mu(); return !!(this._muD && S.on && S.cal && (S.bins || []).length); }
+  _tm2MuCss() { try { const d = this._adDef("muell"); return d && d.css ? `<style>${d.css}</style>` : ""; } catch (_) { return ""; } }
+  /* Was gerade zu tun ist – wie das Banner der Modulseite */
+  _tm2MuSit(S) {
+    const rows = S.bins || [], C = S.cfg, has = (x, l) => l.includes(x.state);
+    const today = rows.filter((x) => x.state === "today" || (x.state === "done" && x.days === 0)), tom = rows.filter((x) => x.state === "out" || (x.state === "done" && x.days === 1));
+    const open = rows.filter((x) => has(x, ["out", "today"])), back = rows.filter((x) => x.state === "back"), soon = rows.filter((x) => x.state === "soon"), done = rows.filter((x) => x.state === "done");
+    const up = rows.filter((x) => x.next && !has(x, ["out", "today", "done", "soon", "skip"]));
+    const nD = (L) => L.filter((x) => x.state === "done").length;
+    if (today.length && nD(today) < today.length) return { k: "today", show: today, t: "Heute wird abgeholt", s: `${this._muNames(today)} · bis ${this._muHM(Math.min(...today.map((x) => (S.until || {})[x.k] || 720)))} Uhr rausstellen`, btn: "out" };
+    if (tom.length && nD(tom) < tom.length) return { k: "due", show: tom, t: "Morgen früh wird abgeholt", s: `${this._muNames(tom)} · jetzt rausstellen`, btn: "out" };
+    if (back.length) return { k: "back", show: back, t: "Tonnen reinholen", s: `${this._muNames(back)} · abgeholt ${this._muDate(back[0].back_d)}`, btn: "back" };
+    if (done.length) return { k: "done", show: done, t: done.length > 1 ? "Alles steht draußen" : `${done[0].name} steht draußen`, s: today.length ? "Abholung heute" : "Abholung morgen früh" };
+    if (soon.length) return { k: "soon", show: soon, t: `Morgen: ${this._muNames(soon)}`, s: `Ab ${C.time} Uhr rausstellen` };
+    if (up.length) { const same = up.filter((x) => x.next === up[0].next); return { k: "ok", show: same, t: "Nichts zu tun", s: `Als Nächstes: ${this._muNames(same)}, ${this._muWhen(up[0].days)} (${this._muDate(up[0].next)})` }; }
+    return { k: "ok", show: [], t: "Keine Termine", s: "In den nächsten Wochen steht nichts im Kalender." };
+  }
+  _tm2MuStatus() {
+    if (!this._muOn()) return "Addon aus";
+    if (!this._tm2MuReady()) return this._muD ? "Noch nicht eingerichtet" : "Wird geladen";
+    const X = this._tm2MuSit(this._mu()); return esc(X.k === "ok" ? X.s.replace(/^Als Nächstes: /, "Nächste Abholung: ") : `${X.t}${X.show.length ? `: ${this._muNames(X.show)}` : ""}`);
+  }
+  _tm2Mu() {
+    if (!this._muOn()) return this._tm2None("trash", "Das Müll-Addon ist aus.");
+    if (!this._muD) this._muWant = true;
+    this._muLoad();
+    const S = this._mu();
+    if (!this._muD) return this._tm2None("trash", "Termine werden geladen …");
+    if (!this._tm2MuReady()) return `<div class="card empty tm2none">${ic("trash", 44)}<div>${S.error ? esc(S.error) : "Noch kein Abfallkalender."}</div><small>Die Abholtermine kommen aus einem Kalender in Home Assistant.</small>${this._tm2Set("muxopen", "Einstellungen")}</div>`;
+    const t = this._tm2Tab("mu");
+    return this._tm2MuCss() + (t === "cal" ? this._tm2MuCal(S) : t === "home" ? this._tm2MuHome(S) : this._tm2MuNow(S));
+  }
+  _tm2MuNow(S) {
+    const X = this._tm2MuSit(S), land = this._tm2Land(), rows = S.bins || [];
+    const turn = (() => { const nx = rows.find((x) => ["out", "today", "soon"].includes(x.state)), w = nx && (S.turn || []).find((q) => q.d === nx.next); return w ? `<span class="tm2chip">${ic("users", 16)}${esc(w.name)} ist dran</span>` : ""; })();
+    const open = rows.filter((x) => ["out", "today"].includes(x.state)), back = rows.filter((x) => x.state === "back");
+    const btn = X.btn === "out" ? `<button class="btn2 pri tm2mub" data-act="muxdoneall">${ic("check", 22)}${open.length > 1 ? "Alle stehen draußen" : "Steht draußen"}</button>` : X.btn === "back" ? `<button class="btn2 pri tm2mub" data-act="muxinall">${ic("check", 22)}${back.length > 1 ? "Alle wieder drin" : "Wieder drin"}</button>` : "";
+    const skip = S.api_v >= 2 && open.length === 1 ? `<button class="btn2" data-act="muxskip" data-k="${esc(open[0].k)}">Diesmal nicht</button>` : "";
+    const pics = X.show.slice(0, 3).map((x) => this._muImg(x.img, x.color, land ? 96 : 80)).join("") || this._gx("bin", land ? 96 : 80, {});
+    const top = `<div class="card tm2mut ${X.k}"><span class="tm2mupic">${pics}</span><div class="tm2mutx"><span class="tm2wxk">${ic(X.k === "ok" ? "check" : "bin", 15)}${X.k === "ok" ? "Müllabfuhr" : X.k === "back" ? "Reinholen" : "Heute zu tun"}</span><b>${esc(X.t)}</b><small>${esc(X.s)}</small>${turn || S.snooze ? `<div class="tm2wxln">${turn}${S.snooze ? `<span class="tm2chip">${ic("clock", 16)}Erinnerung um ${esc(S.snooze_until)}</span>` : ""}</div>` : ""}</div>${btn || skip ? `<div class="tm2mubs">${btn}${skip}</div>` : ""}</div>`;
+    /* Alle Tonnen: quer eine Reihe, hochkant 2 × 3 */
+    const per = land ? (window.innerWidth < 1150 ? 4 : 5) : 6, p = this._tm2Page("mubins", rows.length, per);
+    const word = (x) => (x.state === "skip" ? "diesmal nicht" : x.state === "back" ? "reinholen" : x.state === "out" ? "raus!" : x.state === "today" ? "heute raus" : x.state === "soon" ? "morgen" : x.state === "done" ? "steht draußen" : x.state === "none" ? "kein Termin" : x.days <= 3 ? "bald" : "ok");
+    const tile = (x) => {
+      const tap = ["out", "today", "soon"].includes(x.state) ? "muxdone" : x.state === "done" ? "muxundo" : x.state === "back" ? "muxin" : x.state === "skip" ? "muxunskip" : "";
+      const tag = tap ? `button data-act="${tap}" data-k="${esc(x.k)}"` : "div";
+      return `<${tag} class="tm2mub1 s-${x.state}" style="--c:${x.color}">${this._muImg(x.img, x.color, land ? 72 : 64)}<b>${esc(x.name)}</b><em>${word(x)}</em><small>${x.next ? `${this._muDate(x.next)} · ${this._muWhen(x.days)}` : "kein Termin"}</small></${tag.split(" ")[0]}>`;
+    };
+    const cols = land ? Math.max(3, Math.min(per, rows.length)) : 2;
+    return `<div class="tm2muo">${top}<div class="card tm2cc tm2mubc" data-sw="mubins"><div class="tm2sh"><span>${ic("trash", 18)}Alle Tonnen</span>${this._tm2Set("muxopen", "Einstellungen")}</div><div class="tm2mubg" style="--c:${cols};--r:${land ? 1 : 3}">${rows.slice(p.from, p.to).map(tile).join("")}</div>${this._tm2Pager("mubins", p, "Tonnen")}</div></div>`;
+  }
+  _tm2MuCal(S) {
+    const C = S.cfg, land = this._tm2Land(), rows = S.bins || [];
+    const cal = this._muCal2 ? this._muCal2(S) : "";
+    let side;
+    if (C.turn && C.turn.on && (C.turn.people || []).length) {
+      const P = C.turn.people, K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), T = (S.turn || []).slice(0, land ? 5 : 3);
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("users", 18)}Wer ist dran?</span><em>${C.turn.mode === "week" ? "wöchentlich" : "je Abholung"}</em></div><div class="tm2mul">${T.map((t) => { const i = P.findIndex((p) => p.pid === t.pid); return `<div class="tm2mur"><span class="muav" style="--h:${(i * 67) % 360}">${esc(String(t.name || "?").trim().slice(0, 1).toUpperCase())}</span><span class="t"><b>${esc(t.name)}${t.ovr ? " <small>(getauscht)</small>" : ""}</b><small>${this._muDate(t.d)} · ${t.kinds.map((k) => (K[k] ? esc(K[k].name) : k)).join(", ")}</small></span><span class="k">${t.kinds.map((k) => (K[k] ? this._muImg(K[k].img, K[k].color, 26) : "")).join("")}</span></div>`; }).join("") || `<small class="tm2note">Keine Abholungen in nächster Zeit.</small>`}</div>${this._tm2Set("muxopen", "Tauschen")}</div>`;
+    } else {
+      const up = rows.filter((x) => x.next).slice(0, land ? 6 : 4);
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("clock", 18)}Nächste Abholungen</span></div><div class="tm2mul">${up.map((x) => `<div class="tm2mur">${this._muImg(x.img, x.color, 30)}<span class="t"><b>${esc(x.name)}</b><small>${this._muDate(x.next)}</small></span><em>${this._muWhen(x.days)}</em></div>`).join("")}</div></div>`;
+    }
+    return `<div class="tm2muc"><div class="tm2mucal">${cal}</div>${side}</div>`;
+  }
+  _tm2MuHome(S) {
+    const C = S.cfg, land = this._tm2Land(), K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), Y = S.year, st = S.stats;
+    const tiles = [
+      Y && Y.tot && Y.tot.rate != null ? this._tm2Tile4("Rausgestellt", `${Y.tot.rate} %`, "", "der Abholungen markiert", "#2dd4bf") : this._tm2Tile4("Abholungen", Y && Y.tot ? String(Y.tot.plan) : "–", "", `im Jahr ${Y ? Y.year : ""}`, "#2dd4bf"),
+      C.cost && C.cost.on && st ? this._tm2Tile4("Restmüll", `${st.done}/${st.total}`, "", "Leerungen bisher", "#78716c") : this._tm2Tile4("Abfallarten", String(C.kinds.filter((k) => k.on).length), "", "im Kalender", "#78716c"),
+      C.cost && C.cost.on && st && st.cost != null ? this._tm2Tile4("Kosten", num(st.cost, 2), "€", `${st.extra || 0} Leerungen extra`, "#f59e0b") : "",
+      C.bags && C.bags.on ? this._tm2Tile4(K[C.bags.kind] && K[C.bags.kind].name === "Gelber Sack" ? "Gelbe Säcke" : "Säcke", S.bags == null ? "–" : String(S.bags), "übrig", S.bags != null && S.bags <= C.bags.warn ? "Zeit für eine neue Rolle" : "Vorrat", S.bags != null && S.bags <= C.bags.warn ? "#f59e0b" : "#eab308") : ""].filter(Boolean);
+    const H = S.hist || [], per = land ? (window.innerHeight < 760 ? 4 : 6) : 4, ph = this._tm2Page("muhist", H.length, per);
+    const how = { tipp: "per Tipp", tag: "per Tag", meldung: "aus der Meldung", auto: "erkannt" };
+    const hrow = (h) => { const k = K[h.k] || { name: h.k, img: "tonne", color: "#888" }, t = h.ts ? new Date(h.ts * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      const [cls, w, s] = h.st === "out" ? ["ok", "draußen", `${t}${h.how ? " · " + (how[h.how] || h.how) : ""}${h.who ? " · " + h.who : ""}`] : h.st === "skip" ? ["sk", "ausgelassen", h.who || ""] : ["no", "nicht markiert", ""];
+      return `<div class="tm2mur">${this._muImg(k.img, k.color, 28)}<span class="t"><b>${esc(k.name)}</b><small>${this._muDate(h.d)}</small></span><span class="h ${cls}"><b>${w}</b><small>${esc(s)}</small></span></div>`; };
+    const hist = S.api_v >= 2 ? `<div class="card tm2cc tm2muh" data-sw="muhist"><div class="tm2sh"><span>${ic("clock", 18)}Verlauf</span></div>${H.length ? `<div class="tm2mul" style="--n:${per}">${H.slice(ph.from, ph.to).map(hrow).join("")}</div>${this._tm2Pager("muhist", ph, "")}` : `<small class="tm2note">Ab jetzt wird jede Abholung festgehalten: draußen, ausgelassen, wann und wer.</small>`}</div>` : "";
+    const YR = Y && (Y.rows || []).filter((r) => r.plan > 0), py = this._tm2Page("muyear", YR ? YR.length : 0, per);
+    const yrow = (r) => { const k = K[r.k] || { img: "tonne", color: "#888" }, t = Math.max(1, r.plan), w = (n) => `${(n / t) * 100}%`, un = Math.max(0, r.past - r.tracked);
+      return `<div class="tm2mur">${this._muImg(k.img, k.color, 28)}<span class="t"><b>${esc(r.name)}</b><small>${r.past} von ${r.plan} vorbei${r.skip ? ` · ${r.skip}× ausgelassen` : ""}</small></span><span class="muyb tm2muyb"><i class="o" style="width:${w(r.out)}"></i><i class="s" style="width:${w(r.skip)}"></i><i class="n" style="width:${w(r.none)}"></i><i class="u" style="width:${w(un)}"></i></span><em>${r.out}</em></div>`; };
+    const year = YR && YR.length ? `<div class="card tm2cc tm2muy" data-sw="muyear"><div class="tm2sh"><span>${ic("chart", 18)}Jahr ${Y.year}</span><span class="muleg"><span><u style="background:var(--teal)"></u>draußen</span><span><u style="background:var(--gray)"></u>ausgelassen</span><span><u style="background:var(--amber)"></u>ohne Angabe</span></span></div><div class="tm2mul" style="--n:${per}">${YR.slice(py.from, py.to).map(yrow).join("")}</div>${this._tm2Pager("muyear", py, "")}</div>` : "";
+    if (!hist && !year) return `${tiles.length ? `<div class="tm2sums">${tiles.join("")}</div>` : ""}${this._tm2None("chart", "Noch kein Verlauf.", "Sobald die erste Abholung vorbei ist, stehen hier Verlauf und Jahresübersicht.")}`;
+    return `${tiles.length ? `<div class="tm2sums${tiles.length === 3 ? " three" : tiles.length === 2 ? " two" : ""}">${tiles.join("")}</div>` : ""}<div class="tm2muhm${hist && year ? "" : " one"}">${hist}${year}</div>`;
+  }
+  /* ================= Tablet-Modus · Einstellungen in neuer Optik (2026.11.5b13) =================
+     Kopf mit kleiner Vorschau des Tablets (Leiste, Startseite, Ausrichtung) und dem Zustand auf einen Blick.
+     Fünf Reiter statt einer langen Liste: Tablet, Anzeige, Module, Display, Verwalten (nur Administratoren in der normalen Ansicht).
+     Neu: Startseite wählbar, Ruhebild „Uhr“, Wetter-Szene abschaltbar, Nachtruhe (Ruhebild dunkler, Display-Licht gedimmt),
+     Display testen, Ruhemodus jetzt, Seite neu laden, Leiste und Module mit einem Tipp zurücksetzen. */
+  _tmHome() { const h = this._tmC().home; return h && h !== "st" && this._tmItems().some((x) => x.id === h) ? h : "st"; }
+  _tmHm(d = new Date()) { return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+  _tmNight() {
+    const n = this._tmC().night || {}; if (!n.on || n.from === n.to) return false;
+    const hm = this._tmHm(); return n.from < n.to ? hm >= n.from && hm < n.to : hm >= n.from || hm < n.to;
+  }
+  /* Kleine Vorschau: so sieht das Tablet mit diesen Einstellungen aus */
+  _tmxPreview(c) {
+    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight, nw = c.look !== "classic";
+    const rail = nw ? [items[0], ...this._tm2Rail(items)] : items.slice(0, land ? 7 : 5);
+    const icons = rail.map((x) => `<i class="${x.id === this._tmHome() ? "on" : ""}">${ic(x.icon, 13)}</i>`).join("") + `<i>${ic("grid", 13)}</i>`;
+    const home = items.find((x) => x.id === this._tmHome()) || items[0];
+    const body = `<div class="tmxpb"><b>${esc(home.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(home) : home.name)}</b><span></span><span></span><span class="w"></span></div>`;
+    return `<div class="tmxpv ${land ? "land" : "port"} ${nw ? "nw" : "cl"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${nw && land ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
+  }
+  _tmxState(ent, onWord, offWord) {
+    const s = ent && this._hass.states[ent]; if (!s) return ["", "–"];
+    const on = s.state === "on", ago = s.last_changed ? this._hzSince(s.last_changed) : "";
+    return [on ? "on" : "off", `${on ? onWord : offWord}${ago ? ` · ${ago}` : ""}`];
+  }
+  _tmSetHtml() {
+    const m = this._modal, inT = m.type === "tmset", me = this._tmMe(), c = this._tmC(), kd = this._tmKind(), mode = this._tmMode(), adm = this._admin(), lock = this._tmLocked(), st = this._hass.states;
+    const mods = this._mdList().filter((x) => x.id !== "st"), items = this._tmItems();
+    const tabs = [["dev", "Tablet"], ["show", "Anzeige"], ["mods", "Module"], ["disp", "Display"], ...(!inT && adm ? [["adm", "Verwalten"]] : [])];
+    const tab = tabs.some((t) => t[0] === this._tmxTab) ? this._tmxTab : "dev";
+    const dis = lock ? " disabled" : "";
+    const seg = (act, cur, opts) => `<div class="tmxseg" role="group">${opts.map(([k, t]) => `<button class="${String(cur) === String(k) ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}"${dis}>${t}</button>`).join("")}</div>`;
+    const sw = (act, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"${dis}></button>`;
+    const row = (icon, t, s, ctl, wide) => `<div class="tmxr${wide ? " wide" : ""}"><span class="tmxri">${ic(icon, 20)}</span><span class="tmxrt"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span><span class="tmxrc">${ctl}</span></div>`;
+    const card = (t, inner) => `<div class="tmxc">${t ? `<div class="tmxct">${t}</div>` : ""}${inner}</div>`;
+    /* Kopf */
+    const ms = this._tmxState(c.motion, "Bewegung", "ruhig"), ds = c.screen && st[c.screen] ? (st[c.screen].state === "on" ? "an" : "aus") : "";
+    const chip = (ok, icon, t) => `<span class="tmxchip ${ok ? "ok" : ""}">${ic(icon, 14)}${t}</span>`;
+    const chips = [inT ? chip(true, "tablet", "Tablet-Modus an") : chip(mode !== "off", "tablet", mode === "on" ? "Immer an" : mode === "auto" ? "Automatisch" : "Tablet-Modus aus"),
+      chip(me.has_pin, "lock", me.has_pin ? "PIN gesetzt" : "ohne PIN"), chip(!!c.screen || !!c.notify, "lamp", c.screen ? `Display ${ds || "verbunden"}` : c.notify ? "HA-App weckt" : "kein Display-Schalter"),
+      chip(!!c.motion, "eye", c.motion ? ms[1] : "kein Bewegungsmelder"), ...(c.night && c.night.on ? [chip(true, "moon", `Nachtruhe ${c.night.from}–${c.night.to}`)] : [])].join("");
+    const head = `<div class="tmxh">${this._tmxPreview(c)}<div class="tmxhi"><b>${esc(me.name)}</b><small>${esc(kd.label)} · ${window.innerWidth} × ${window.innerHeight}</small><div class="tmxchips">${chips}</div></div></div>`;
+    const lockBox = lock ? `<div class="tmxlock">${ic("lock", 18)}<span><b>Geschützt mit PIN</b><small>Ansehen geht, Ändern erst nach der PIN.</small></span><button class="btn2 pri" data-act="tmunl">${ic("lock", 16)}Entsperren</button></div>` : "";
+    let body = "";
+    if (tab === "dev") {
+      const opts = items.map((x) => `<option value="${x.id}"${this._tmHome() === x.id ? " selected" : ""}>${esc(x.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(x) : x.name)}</option>`).join("");
+      body = card("", (inT ? "" : row("tablet", "Tablet-Modus", "Ersetzt die normale Ansicht. Automatisch: auf Touchgeräten ab 600 px Breite.", seg("tmmode", mode, [["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]]), true))
+        + row("pencil", "Name", "Damit du die Tablets auseinanderhältst", `<input class="osel tmxin" data-f="tmname" value="${esc(me.name)}" maxlength="24" aria-label="Name"${dis}>`)
+        + row("lock", "PIN", me.has_pin ? "6 Stellen · schützt die Einstellungen und Schalten mit Folgen" : "Ohne PIN kann jeder am Tablet alles ändern", lock ? "" : `<button class="btn2 ${me.has_pin ? "" : "pri"}" data-act="tmchg">${ic("lock", 16)}${me.has_pin ? "PIN ändern" : "PIN festlegen"}</button>`))
+        + card("Startseite", row("home", "Startseite", "Öffnet beim Start und nach „Zurück nach“", `<select class="osel tmxin" data-f="tmsel" data-k="home" aria-label="Startseite"${dis}>${opts}</select>`)
+        + row("clock", "Zurück zur Startseite nach", "Ohne Berührung", seg("tmih", c.idle_home, [[0, "Aus"], [2, "2 Min."], [5, "5 Min."], [15, "15 Min."]]), true))
+        + (inT ? card("Jetzt", `<div class="tmxbtns"><button class="btn2" data-act="tmsleepnow">${ic("moon", 18)}Ruhemodus jetzt</button><button class="btn2" data-act="tmreload">${ic("refresh", 18)}Seite neu laden</button><button class="btn2" data-act="tmend"${dis}>${ic("close", 18)}Tablet-Modus beenden</button></div>`)
+          : card("Start-Link", `<small class="tmxhint">Für Fully Kiosk (Start-URL) oder Kiosk Satellite: Dann startet das Tablet immer im Tablet-Modus.</small><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`));
+    } else if (tab === "show") {
+      const look = (k, t, s) => `<button class="tmxlook ${c.look === k ? "sel" : ""}" data-act="tm2look" data-k="${k}" aria-pressed="${c.look === k}"${dis}><span class="tmxpv land ${k === "new" ? "nw" : "cl"} mini"><span class="${k === "new" ? "tmxpr" : "tmxpd"}">${"<i></i>".repeat(k === "new" ? 5 : 6)}</span><span class="tmxpb"><span></span><span></span></span></span><b>${t}</b><small>${s}</small></button>`;
+      const rests = [["auto", "Auto"], ["clock", "Uhr"], ...[["en", "Energie"], ["ef", "Hausfluss"]].filter(([k]) => mods.some((x) => x.id === k) && (k !== "ef" || this._efxSp()))];
+      const n = c.night || {}, wx = mods.some((x) => x.id === "wx");
+      body = card("Aufbau", `<div class="tmxlooks">${look("new", "Neu", "Leiste links, jede Seite ohne Scrollen")}${look("classic", "Wie bisher", "Leiste unten, Seiten scrollen")}</div>${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
+        + card("Ruhemodus", row("moon", "Ruhemodus nach", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]), true)
+          + (this._tm2On() ? row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true) : "")
+          + (wx && this._tm2On() ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
+          + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
+        + card("Nachtruhe", row("moon", "Nachts dunkler", "Ruhebild gedimmt, Display-Licht (Kiosk Satellite) mit weniger Helligkeit", sw("tmnight", n.on, "Nachtruhe"))
+          + (n.on ? `<div class="tmxnight"><label>von <input type="time" class="osel" data-f="tmnf" value="${esc(n.from || "22:00")}"${dis}></label><label>bis <input type="time" class="osel" data-f="tmnt" value="${esc(n.to || "06:00")}"${dis}></label>${seg("tmnbri", n.bri, [[10, "10 %"], [20, "20 %"], [30, "30 %"], [50, "50 %"]])}</div><small class="tmxhint">${this._tmNight() ? "Gerade ist Nachtruhe." : "Gerade ist keine Nachtruhe."} Die Helligkeit gilt nur für einen Display-Schalter als Licht.</small>` : ""));
+    } else if (tab === "mods") {
+      const rail = this._tm2Rail(items).map((x) => x.id), own = (c.rail || []).length > 0, hid = c.dock_hide || [];
+      const chipR = (x) => { const i = rail.indexOf(x.id); return `<button class="tmxm ${i >= 0 ? "sel" : ""}" data-act="tm2rail" data-k="${x.id}" aria-pressed="${i >= 0}"${dis}>${i >= 0 ? `<em>${i + 1}</em>` : ic(x.icon, 16)}${esc(this._tm2Name(x))}</button>`; };
+      body = (this._tm2On() ? card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`) : "")
+        + card("Module anzeigen", `<small class="tmxhint">${this._tm2On() ? "Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“." : "Start ist immer dabei. Bei schmalen Bildschirmen steht der Rest unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
+    } else if (tab === "disp") {
+      const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = this._tmScreens(c.screen);
+      const moAll = motions.length ? motions : Object.keys(st).filter((e) => e.startsWith("binary_sensor."));
+      const live = (s, t) => `<span class="tmxlive ${s}"><i></i>${esc(t)}</span>`;
+      const ds2 = c.screen ? (st[c.screen] ? ["" + (st[c.screen].state === "on" ? "on" : "off"), `Display ${st[c.screen].state === "on" ? "an" : "aus"}`] : ["bad", "Schalter fehlt in Home Assistant"]) : ["", "nicht gewählt"];
+      body = `<div class="tmxdisp">${card("Bewegungsmelder", `${live(c.motion ? ms[0] : "", c.motion ? ms[1] : "nicht gewählt")}${lock ? "" : this._wzSel(moAll, c.motion, "tmsel", 'data-k="motion"', "– keiner –")}<small class="tmxhint">Home Assistant überwacht ihn, auch bei dunklem Display. Bewegung schaltet das Display an.</small>`)}
+        ${card("Display-Schalter", `${live(ds2[0], ds2[1])}${lock ? "" : this._wzSel(sws, c.screen, "tmsel", 'data-k="screen"', "– keiner –", /screen|display|bildschirm/i)}<small class="tmxhint">Fully Kiosk: Schalter „Screen“ · Kiosk Satellite: Licht „Screen“</small>${c.screen || c.notify ? `<div class="tmxbtns"><button class="btn2" data-act="tmtest"${dis}>${ic("play", 16)}Display testen</button></div>` : ""}`)}</div>`
+        + card("", row("clock", "Display ausschalten nach", "Ohne Bewegung · nur mit Display-Schalter", seg("tmoff", c.off_after, [[0, "Nie"], [10, "10 Min."], [30, "30 Min."]]), true)
+          + row("bell", "HA-App (Android)", "Benachrichtigungsdienst, z. B. mobile_app_tablet. Schaltet nur ein.", `<input class="osel tmxin" data-f="tmnot" value="${esc(c.notify)}" placeholder="mobile_app_…" aria-label="Benachrichtigungsdienst"${dis}>`));
+    } else {
+      const T = (this._tm && this._tm.tablets) || [];
+      body = card(`Tablets <em>${T.length}</em>`, T.length ? T.map((t) => `<div class="tmxt"><span class="tmxri">${ic("tablet", 20)}</span><span class="tmxrt"><b>${esc(t.name)}${t.id === me.id ? " · dieses" : ""}</b><small>${t.kind === "fully" ? "Fully Kiosk" : t.kind === "app" ? "HA-App" : "Browser"} · ${esc(t.size || "")} · ${t.has_pin ? "mit PIN" : "ohne PIN"} · zuletzt ${t.seen ? this._hzSince(new Date(t.seen * 1000).toISOString()) : "–"}</small></span><span class="tmxrc">${t.has_pin ? `<button class="btn2" data-act="tmreset" data-id="${esc(t.id)}">PIN zurücksetzen</button>` : ""}${t.id === me.id ? "" : `<button class="btn2" data-act="tmdel" data-id="${esc(t.id)}">Entfernen</button>`}</span></div>`).join("") : `<small class="tmxhint">Noch kein Tablet angemeldet.</small>`)
+        + (this._mqOn && this._mqOn("tb") ? card(`<span class="lggd">★</span> Wand-Tablet-Extras`, row("sliders", "Raum, Nacht, Schnellaktionen, Alarm", "Sponsor Max · gilt für dieses Tablet", `<button class="btn2" data-act="mqxset" data-k="tb">Einstellen</button>`)) : "");
+    }
+    const bar = `<div class="tmxtabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${tab === k ? "sel" : ""}" aria-selected="${tab === k}" data-act="tmxtab" data-k="${k}">${t}</button>`).join("")}</div>`;
+    const foot = inT ? `<button class="btn2 pri" data-act="tmdone">${ic("check", 16)}Fertig</button>` : `<button class="btn2" data-act="close">Schließen</button><button class="btn2 pri" data-act="tmstart"${dis}>${ic("tablet", 16)}Tablet-Modus jetzt starten</button>`;
+    return `<div class="ov" data-act="${inT ? "tmdone" : "close"}"></div><div class="sheet wide tmx" role="dialog" aria-modal="true" aria-label="Tablet-Modus">
+      <div class="sh"><div><b>Tablet-Modus</b><span>Gilt nur für dieses Gerät</span></div><button class="ibtn" data-act="${inT ? "tmdone" : "close"}" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${head}${lockBox}${bar}<div class="tmxbody">${body}</div><div class="tmxfoot">${foot}</div></div>`;
+  }
+  _tmxAct(a, b) {
+    const k = b.dataset.k, c = this._tmC();
+    if (a === "tmxtab") { this._tmxTab = k; this._renderModal(); const sh = this.shadowRoot.querySelector(".sheet"); if (sh) sh.scrollTop = 0; return true; }
+    if (a === "tmreload") { location.reload(); return true; }
+    if (a === "tmsleepnow") { this._modal = null; this._renderModal(); this._tmSleep = true; this._tmGuard = Date.now() + 700; this._render(); return true; }
+    if (this._tmLocked()) return false;
+    if (a === "tmrestwx") { this._tmSave({ rest_wx: c.rest_wx === false }); return true; }
+    if (a === "tmnight") { this._tmSave({ night: { ...(c.night || {}), on: !(c.night && c.night.on) } }); return true; }
+    if (a === "tmnbri") { this._tmSave({ night: { ...(c.night || {}), bri: +k } }); return true; }
+    if (a === "tmrailreset") { this._tmSave({ rail: [] }); return true; }
+    if (a === "tmdockall") { this._tmSave({ dock_hide: [] }); return true; }
+    if (a === "tmtest") {
+      const me = this._tmMe();
+      this._hass.callWS({ type: "fenster_heizung/tm_test", tid: me.id, ...(this._tmPin ? { pin: this._tmPin } : {}) })
+        .then((r) => this._toast(r && r.ok ? (r.off ? "Display geht kurz aus und nach 3 Sekunden wieder an" : "Die HA-App bekommt den Befehl zum Einschalten") : r && r.error === "fehlt" ? "Der Display-Schalter fehlt in Home Assistant" : "Erst einen Display-Schalter wählen"))
+        .catch(() => this._toast("Das ging nicht – ist die Integration aktuell?"));
+      return true;
+    }
+    return false;
+  }
+  /* ================= Tablet-Modus · Stufe 6: Licht & Lampen (Modul 18) ohne Scrollen (2026.11.5b14) =================
+     Reiter Räume (Szenen und „Alle aus“ oben, bis zu 8 Raumkacheln mit Helligkeit und Schalter), Lichtkarte (Grundriss, nur mit Plan)
+     und Szenen (große Felder, 6 je Seite). Eine einzelne Lampe öffnet das Detailfenster. Lampen schalten geht immer,
+     Lampen, Regeln und Szenen verknüpfen ändern nur am Handy oder Rechner. Die Seite nutzt die Daten und Aktionen des Licht-Addons. */
+  _tm2LiOn() { return !!(this._liOn && this._liOn()); }
+  _tm2LiPlanOn() { try { const P = this._gpPlan && this._gpPlan(); return !!(P && !P.error && (P.items || []).some((i) => i.t === "r")); } catch (_) { return false; } }
+  _tm2LiReady() { return this._tm2LiOn() && !!(this._liX && this._liX.d); }
+  /* Das Addon zeichnet nur neu, wenn seine eigene Seite offen ist: hier gleich nach dem Laden nachziehen */
+  _tm2LiWait() {
+    if (this._tm2LiT) return;
+    this._tm2LiT = setTimeout(() => { this._tm2LiT = 0; if (this._tm2Shows("li")) this._render(); }, 1500);
+  }
+  _tm2LiHex(c) { return Array.isArray(c) ? `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}` : "#ffd2a1"; }
+  _tm2LiRooms() { return this._liRooms().filter((r) => !r.hid && r.lamps.length); }
+  _tm2LiStatus() {
+    if (!this._tm2LiOn()) return this._adOn("licht") ? "Wird geladen" : "Addon aus";
+    this._liD();
+    if (!this._tm2LiReady()) return "Wird geladen";
+    const rs = this._tm2LiRooms(), lamps = rs.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on);
+    if (!lamps.length) return "Keine Lampen";
+    const n = rs.filter((r) => r.on.length).length;
+    return on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an · ${n} ${n === 1 ? "Raum" : "Räume"}` : "Alles aus";
+  }
+  /* Szenen: zuerst die drei verknüpften Knöpfe des Moduls, dann alle Szenen aus Home Assistant */
+  _tm2LiScenes() {
+    const L = this._liLay(), st = this._hass.states, out = [], seen = new Set();
+    [["night", "Gute Nacht", "moon"], ["arrive", "Ankommen", "home"], ["cozy", "Gemütlich", "fireplace"]].forEach(([k, n, i]) => { const e = L.scenes[k]; if (e && st[e]) { out.push({ e, n, i }); seen.add(e); } });
+    Object.keys(st).filter((e) => e.startsWith("scene.") && !seen.has(e)).sort((a, b) => this._wzName(a).localeCompare(this._wzName(b), "de")).forEach((e) => out.push({ e, n: this._wzName(e), i: "palette" }));
+    return out;
+  }
+  _tm2Li() {
+    if (!this._tm2LiOn()) return this._tm2None("lamp", this._adOn("licht") ? "Das Licht-Addon wird geladen …" : "Das Licht-Addon ist aus.");
+    this._liD();
+    if (!this._tm2LiReady()) { this._tm2LiWait(); return this._tm2None("lamp", "Lampen werden geladen …"); }
+    const rs = this._tm2LiRooms();
+    if (!rs.length) return `<div class="card empty tm2none">${ic("lamp", 44)}<div>${this._liMine() ? "Noch keine Lampen hinzugefügt." : "Keine Lampen gefunden."}</div><small>${this._liMine() ? "Im Licht-Modul am Handy oder Rechner fügst du Lampen hinzu." : "Lampen richtest du in Home Assistant unter Geräte und Dienste ein."}</small></div>`;
+    const t = this._tm2Tab("li");
+    return t === "map" ? this._tm2LiMap(rs) : t === "scn" ? this._tm2LiScn() : this._tm2LiRooms2(rs);
+  }
+  _tm2LiBtn(act, k, label, ico, cls = "") { return `<button class="btn2 tm2lis ${cls}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}>${ic(ico, 20)}<span>${esc(label)}</span></button>`; }
+  _tm2LiStrip(rs) {
+    const on = rs.flatMap((r) => r.lamps).filter((x) => x.on && !x.un), sc = this._tm2LiScenes().slice(0, 3);
+    const lay = this._liLay(), keys = ["night", "arrive", "cozy"].filter((k) => lay.scenes[k] && this._hass.states[lay.scenes[k]]);
+    const btns = sc.map((s, i) => `<button class="btn2 tm2lis${i === 0 && keys[0] === "night" ? " pri" : ""}" data-act="tm2liscn" data-k="${esc(s.e)}">${ic(s.i, 20)}<span>${esc(s.n)}</span></button>`).join("");
+    return `<div class="tm2listrip">${btns}<button class="btn2 tm2lis" data-act="lixalloff" ${on.length ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an` : "Alles aus"}</span></div>`;
+  }
+  /* Raumbild wie in Modul 1: eigenes Foto, sonst die Zeichnung zum Raumtyp (aus Namen oder Einstellung erkannt) */
+  _tm2LiPic(r, on) {
+    try {
+      const ph = (this._cfg.layout.photos || {})[r.k], t = (this._cfg.layout.rtype || {})[r.k], C = this.constructor.RK_TYPES || [];
+      const type = C.some((x) => x[0] === t) ? t : this._rkTypeAuto({ id: r.k, name: r.name, nameOnly: true }) || "wohnen", col = on ? r.col || "#fbbf24" : "#64748b";
+      const night = this._hass.states["sun.sun"] ? this._hass.states["sun.sun"].state === "below_horizon" : false;
+      if (ph) return `<div class="rk2art ph${on ? "" : " gr"} tm2lipic" style="background-image:url('${esc(ph)}');--c:${col}"></div>`;
+      return `<div class="rk2art${on ? "" : " gr"}${night ? " nt" : ""} tm2lipic" style="--c:${col}">${this._rkArt(type, { k: on ? "ok" : "aus", col, open: [], tilt: [], anyOpen: 0, act: null, heating: false, t0: null, night, lfs: [] }, { ms: false })}</div>`;
+    } catch (e) { return ""; }
+  }
+  _tm2LiRoomTile(r) {
+    const n = r.on.length, bp = r.dim.filter((x) => x.on), long = this._liLong().find((x) => x.r.k === r.k);
+    const sub = n ? `${n} von ${r.lamps.length} an${long ? ` · seit ${this._liDur(long.ms)}` : ""}` : `aus · ${r.lamps.length} ${r.lamps.length === 1 ? "Lampe" : "Lampen"}`;
+    const slider = bp.length ? `<input type="range" class="tm2lisl" style="--p:${Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length)}%" min="1" max="100" value="${Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length)}" data-f="lixbr" data-k="${esc(r.k)}" aria-label="Helligkeit ${esc(r.name)}">` : `<div class="tm2lib"><span style="width:${n ? r.pct : 0}%"></span></div>`;
+    return `<div class="tm2lir${n ? " on" : ""}${long ? " long" : ""}" style="--g:${n ? r.col : "transparent"}">${this._tm2LiPic(r, !!n)}<button class="tm2lih" data-act="tm2lirm" data-k="${esc(r.k)}" aria-label="${esc(r.name)}: Lampen einzeln zeigen"><span class="tm2lik">${ic("lamp", 26)}</span><span class="tm2lit"><b>${esc(r.name)}</b><small>${esc(sub)}</small></span><span class="tm2lip">${n ? `${r.pct}<small> %</small>` : "aus"}</span></button>
+      <div class="tm2lia">${slider}<button class="sw ${n ? "on" : ""}" data-act="lixroom" data-k="${esc(r.k)}" aria-pressed="${!!n}" aria-label="${esc(r.name)}: ${n ? "alle ausschalten" : "alle einschalten"}"></button></div></div>`;
+  }
+  _tm2LiRooms2(rs) {
+    const land = this._tm2Land(), H = window.innerHeight, per = land ? (H < 700 ? 6 : 8) : (H < 1000 ? 6 : 8), p = this._tm2Page("lirooms", rs.length, per);
+    const gc = land ? (per === 6 ? 3 : 4) : 2, gr = Math.ceil(per / gc);
+    return `<div class="tm2li">${this._tm2LiStrip(rs)}<div class="card tm2cc tm2lic" data-sw="lirooms"><div class="tm2lig" style="--c:${gc};--r:${gr}">${rs.slice(p.from, p.to).map((r) => this._tm2LiRoomTile(r)).join("")}</div>${this._tm2Pager("lirooms", p, "Räume")}</div></div>`;
+  }
+  _tm2LiScn() {
+    const S = this._tm2LiScenes(), land = this._tm2Land(), per = land ? 6 : 6, p = this._tm2Page("liscn", S.length, per);
+    if (!S.length) return `<div class="card empty tm2none">${ic("palette", 44)}<div>Noch keine Szenen.</div><small>Szenen legst du in Home Assistant an. Die drei Knöpfe „Gute Nacht“, „Ankommen“ und „Gemütlich“ verknüpfst du im Licht-Modul am Handy oder Rechner.</small></div>`;
+    const on = this._tm2LiRooms().flatMap((r) => r.lamps).filter((x) => x.on && !x.un).length;
+    return `<div class="tm2li">${`<div class="tm2listrip"><button class="btn2 tm2lis" data-act="lixalloff" ${on ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${S.length} ${S.length === 1 ? "Szene" : "Szenen"}</span></div>`}<div class="card tm2cc tm2lic" data-sw="liscn"><div class="tm2lisg" style="--c:${land ? 3 : 2};--r:2">${S.slice(p.from, p.to).map((s) => `<button class="tm2lisc" data-act="tm2liscn" data-k="${esc(s.e)}">${ic(s.i, 40)}<b>${esc(s.n)}</b><small>${esc(s.e.startsWith("scene.") ? "Szene" : "Skript")}</small></button>`).join("")}</div>${this._tm2Pager("liscn", p, "Szenen")}</div></div>`;
+  }
+  /* Lichtkarte: dieselbe Zeichnung wie im Modul, in den freien Platz gesetzt. Ändern des Plans gehört in Modul 0 (Handy, Rechner). */
+  _tm2LiMap(rs) {
+    const longK = Object.fromEntries(this._liLong().map((x) => [x.r.k, x.ms]));
+    let html = "";
+    try { html = this._liPlanView(this._liRooms(), longK); } catch (e) { html = `<div class="card empty tm2none">${ic("alert", 44)}<div>Die Lichtkarte ließ sich nicht zeichnen.</div></div>`; }
+    if (!this._tm2LiPlanOn()) { this._tm2LiWait(); return `<div class="tm2li"><div class="card empty tm2none">${ic("home", 44)}<div>Noch kein Grundriss.</div><small>Den Grundriss zeichnest du einmal in Modul 0 · Haus &amp; Grundriss.</small></div></div>`; }
+    return `<div class="tm2li"><div class="tm2lipl">${html}</div></div>`;
+  }
+  /* Raumfenster: alle Lampen des Raums, jede mit Schalter und Detail */
+  _tm2LiRoomModal(m) {
+    const r = this._liRooms().find((x) => x.k === m.k); if (!r) return "";
+    const n = r.on.length, hd = `<div class="sh"><div><b>${esc(r.name)}</b><span>${n ? `${n} von ${r.lamps.length} an · ${r.pct} %` : "alles aus"}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>`;
+    const rows = r.lamps.map((x) => `<div class="tm2lil${x.on ? " on" : ""}${x.un ? " un" : ""}" style="--c:${this._tm2LiHex(x.rgb)}"><i></i><button class="nm" data-act="lixdet" data-k="${esc(x.id)}" ${x.un ? "disabled" : ""}><b>${esc(x.name)}</b><small>${x.un ? "nicht erreichbar" : x.on ? `an${x.dim ? ` · ${x.br} %` : ""} · seit ${this._liDur(x.since)}` : "aus"}</small></button><button class="sw ${x.on ? "on" : ""}" data-act="lixsw" data-k="${esc(x.id)}" aria-pressed="${x.on}" ${x.un ? "disabled" : ""} aria-label="${esc(x.name)} ${x.on ? "ausschalten" : "einschalten"}"></button></div>`).join("");
+    const bp = r.dim.filter((x) => x.on), sl = bp.length ? `<div class="tm2lirb"><span>${ic("sun", 18)}Helligkeit im Raum</span><input type="range" min="1" max="100" value="${Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length)}" data-f="lixbr" data-k="${esc(r.k)}" aria-label="Helligkeit ${esc(r.name)}"></div>` : "";
+    return `<div class="ov" data-act="close"></div><div class="sheet tm2rm tm2lim" role="dialog" aria-modal="true">${hd}${sl}<div class="tm2lils">${rows}</div><div class="foot2" style="margin-top:12px"><button class="btn2" data-act="lixroom" data-k="${esc(r.k)}">${ic("lamp", 18)} ${n ? "Alle ausschalten" : "Alle einschalten"}</button><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+  }
+  /* Aktionen und Fenster der Stufe 6 (Licht, Wartung, Abrechnungen) */
+  _tm6Act(a, b) {
+    const k = b.dataset.k;
+    if (a === "tm2lirm") { this._modal = { type: "tm2s6li", k }; this._renderModal(); return true; }
+    if (a === "tm2liscn") {
+      const st = this._hass.states[k]; if (!st) return true;
+      this._liCall(k.split(".")[0], "turn_on", { entity_id: k }); this._toast(`${this._wzName(k)} wird ausgeführt`); return true;
+    }
+    if (a.startsWith("tm2wt")) return this._tm2WtAct(a, b);
+    if (a.startsWith("tm2ab")) return this._tm2AbAct(a, b);
+    return false;
+  }
+  _tm2S6Modal(m) {
+    if (m.type === "tm2s6li") return this._tm2LiRoomModal(m);
+    if (m.type === "tm2s6wt") return this._wtEd ? `<div class="ov" data-act="waxtcancel"></div><div class="sheet wide tm2wted" role="dialog" aria-modal="true">${this._wtEditor()}</div>` : "";
+    return "";
+  }
+  /* ================= Tablet-Modus · Stufe 6: Wartung & Erinnerungen (Modul 15) ohne Scrollen (2026.11.5b14) =================
+     Reiter Termine (vier Zähler, bis zu 8 Termine mit „Erledigt“), Jahr (zwölf Monate auf einer Seite) und Erledigt (Verlauf, Kosten, Quote).
+     „Erledigt“ und „Rückgängig“ gehen immer. Anlegen, Ändern und Löschen fragen nach der PIN, wenn das Tablet eine hat. */
+  _tm2WaReady() { return !!this._wtD && !!(this._wt().tasks || []).length; }
+  _tm2WaStatus() {
+    if (!this._wtD) return "Wird geladen";
+    const D = this._wt(), S = D.sum || {}, T = D.tasks || [];
+    if (D.error && !D.tasks) return "Nicht geladen";
+    if (!T.length) return "Noch keine Termine";
+    const f = (S.over || 0) + (S.due || 0);
+    if (f) return `${f} ${f === 1 ? "Termin" : "Termine"} fällig`;
+    if (S.soon) return `${S.soon} bald fällig`;
+    return S.next ? esc(`Als Nächstes: ${S.next.name} ${this._wtWhen(S.next)}`) : "Alles im Plan";
+  }
+  _tm2Wa() {
+    this._wtLoad();
+    if (!this._wtD) return this._tm2None("tools", "Termine werden geladen …");
+    const D = this._wt(), T = D.tasks || [];
+    if (D.error && !D.tasks) return this._tm2None("alert", "Termine nicht geladen", "Modul 15 antwortet nicht. Nach einem Update bitte Home Assistant neu starten.");
+    if (!T.length) return `<div class="card empty tm2none">${ic("tools", 44)}<div>Noch keine Termine.</div><small>Lege Wartungen mit einem Abstand an, zum Beispiel „Heizungswartung jedes Jahr“. Ein Tipp auf „Erledigt“ setzt das Datum.</small>${this._tm2Set("tm2wtnew", "Neuer Termin")}</div>`;
+    const t = this._tm2Tab("wa");
+    return t === "year" ? this._tm2WaYear(D) : t === "done" ? this._tm2WaDone(D) : this._tm2WaDates(D);
+  }
+  _tm2WaCol(st) { return { ok: "#2dd4bf", soon: "#fbbf24", due: "#f87171", over: "#f87171", new: "#a78bfa", off: "#8e99ae" }[st] || "#2dd4bf"; }
+  _tm2WaRow(t, adm, today) {
+    const lbl = { ok: "im Plan", soon: "bald", due: "fällig", over: "überfällig", new: "offen", off: "pausiert" }, hi = t.hist || [], h = hi[hi.length - 1];
+    const undo = adm && h && h.d === today && "prev" in h, when = t.st !== "new" && t.st !== "off" ? this._wtWhen(t) : "";
+    const sub = [t.area, this._wtEvery(t), t.pro ? "Fachbetrieb" : ""].filter(Boolean).map(esc).join(" · ");
+    const btn = !adm ? "" : undo ? `<button class="tm2wab un" data-act="waxtundo" data-id="${esc(t.id)}">Rückgängig</button>` : t.st !== "off" ? `<button class="tm2wab" data-act="waxtdone" data-id="${esc(t.id)}" aria-label="${esc(t.name)} erledigt">${ic("check", 20)}<span>Erledigt</span></button>` : "";
+    const ed = adm ? `<button class="tm2wae" data-act="tm2g" data-g="tm2wted" data-id="${esc(t.id)}" aria-label="${esc(t.name)} bearbeiten">${ic(this._tmMe().has_pin ? "lock" : "pencil", 18)}</button>` : "";
+    return `<div class="tm2war ${t.st}"><div class="wtring" style="--p:${this._wtPct(t)};--c:${this._tm2WaCol(t.st)}"><span>${ic(t.icon || "tools", 18)}</span></div>
+      <span class="tm2wat"><b>${esc(t.name)}</b><small>${sub || "&nbsp;"}</small><em class="wtst ${t.st}">${lbl[t.st] || ""}${when ? ` · ${esc(when)}` : ""}</em></span><span class="tm2wax">${btn}${ed}</span></div>`;
+  }
+  _tm2WaDates(D) {
+    const S = D.sum || {}, T = D.tasks || [], adm = this._admin(), today = D.today || "", yr = today.slice(0, 4), land = this._tm2Land(), H = window.innerHeight;
+    const ord = { over: 0, due: 1, soon: 2, ok: 3, new: 4, off: 5 }, L = [...T].sort((a, b) => (ord[a.st] ?? 6) - (ord[b.st] ?? 6) || (a.days ?? 9e9) - (b.days ?? 9e9) || a.name.localeCompare(b.name, "de"));
+    const per = land ? (H < 700 ? 6 : 8) : (H < 1000 ? 6 : 8), p = this._tm2Page("wadates", L.length, per), rows = Math.ceil(per / 2);
+    const f = (S.over || 0) + (S.due || 0);
+    const tiles = [this._tm2Tile4("Fällig", String(f), "", f ? "jetzt erledigen" : "nichts offen", "#f87171"), this._tm2Tile4("Bald", String(S.soon || 0), "", "in den nächsten Tagen", "#fbbf24"),
+      this._tm2Tile4("Im Plan", String(S.ok || 0), "", "noch nicht dran", "#2dd4bf"), this._tm2Tile4(`Erledigt ${yr}`, String(S.done_year || 0), "", S.cost_year ? `${num(S.cost_year, 0)} € Kosten` : "bisher", "#a78bfa")].join("");
+    return `<div class="tm2sums">${tiles}</div><div class="card tm2cc tm2wac" data-sw="wadates"><div class="tm2sh"><span>${ic("tools", 18)}Termine</span><em>${T.length}</em>${adm && T.length < (D.max || 100) ? this._tm2Set("tm2wtnew", "Neuer Termin") : ""}</div>
+      <div class="tm2wag" style="--r:${rows}">${L.slice(p.from, p.to).map((t) => this._tm2WaRow(t, adm, today)).join("")}</div>${this._tm2Pager("wadates", p, "Termine")}</div>`;
+  }
+  _tm2WaAdd(d, n, unit) {
+    const x = new Date(d);
+    if (unit === "d") x.setDate(x.getDate() + n); else if (unit === "w") x.setDate(x.getDate() + 7 * n); else if (unit === "y") x.setFullYear(x.getFullYear() + n); else x.setMonth(x.getMonth() + n);
+    return x;
+  }
+  /* Jahresplan: die nächsten zwölf Monate. Wiederkehrende Termine stehen in jedem Monat, in dem sie dran sind; Überfälliges steht im laufenden Monat. */
+  _tm2WaMonths(D) {
+    const today = D.today || new Date().toISOString().slice(0, 10), ty = +today.slice(0, 4), tm = +today.slice(5, 7) - 1;
+    const M = Array.from({ length: 12 }, (_, i) => ({ y: ty + Math.floor((tm + i) / 12), m: (tm + i) % 12, it: [] })), end = new Date(ty, tm + 12, 1), td = new Date(`${today}T00:00:00`);
+    (D.tasks || []).filter((t) => t.st !== "off" && t.due).forEach((t) => {
+      let d = new Date(`${t.due}T12:00:00`), n = 0;
+      while (isFinite(d) && d < end && n++ < 500) {
+        const i = (d.getFullYear() - ty) * 12 + d.getMonth() - tm;
+        if (i >= 0) { if (!M[i].it.some((x) => x.t === t)) M[i].it.push({ t, d, over: n === 1 && d < td }); } else if (n === 1) M[0].it.push({ t, d, over: true });
+        d = this._tm2WaAdd(d, Math.max(1, +t.every || 1), t.unit);
+      }
+    });
+    M.forEach((x) => x.it.sort((a, b) => (a.over === b.over ? a.d - b.d : a.over ? -1 : 1)));
+    return M;
+  }
+  _tm2WaYear(D) {
+    const M = this._tm2WaMonths(D), land = this._tm2Land(), cap = land && window.innerHeight < 700 ? 2 : 3, MN = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
+    const cell = (x, i) => {
+      const show = x.it.slice(0, x.it.length > cap ? cap - 1 : cap), more = x.it.length - show.length;
+      return `<div class="tm2wam${i === 0 ? " now" : ""}"><b>${MN[x.m]}<small>${x.y}</small></b>${show.map((q) => `<span class="${q.over ? "o" : i === 0 && ["due", "soon"].includes(q.t.st) ? "w" : ""}">${ic(q.t.icon || "tools", 14)}<i>${esc(q.t.name)}</i>${q.over ? `<em>überfällig</em>` : `<em>${q.d.getDate()}.</em>`}</span>`).join("")}${more > 0 ? `<small class="mo">+${more} weitere</small>` : ""}${x.it.length ? "" : `<small class="no">nichts</small>`}</div>`;
+    };
+    return `<div class="card tm2cc tm2wayc"><div class="tm2sh"><span>${ic("plan", 18)}Nächste zwölf Monate</span>${this._tm2Set("tm2wtnew", "Neuer Termin")}</div><div class="tm2way">${M.map(cell).join("")}</div></div>`;
+  }
+  _tm2WaDone(D) {
+    const T = D.tasks || [], S = D.sum || {}, today = D.today || "", yr = today.slice(0, 4), adm = this._admin(), land = this._tm2Land(), H = window.innerHeight;
+    const A = T.flatMap((t) => (t.hist || []).map((h) => ({ t, h, last: h === (t.hist || [])[(t.hist || []).length - 1] }))).sort((a, b) => b.h.d.localeCompare(a.h.d));
+    const act = T.filter((t) => t.st !== "off").length, good = (S.ok || 0) + (S.soon || 0), q = act ? Math.round((100 * good) / act) : null;
+    const tiles = [this._tm2Tile4(`Erledigt ${yr}`, String(S.done_year || 0), "", "Termine abgehakt", "#a78bfa"), this._tm2Tile4(`Kosten ${yr}`, S.cost_year ? num(S.cost_year, 2) : "–", S.cost_year ? "€" : "", "aus den Einträgen", "#f59e0b"),
+      this._tm2Tile4("Im Plan", q == null ? "–" : String(q), q == null ? "" : "%", "der Termine nicht fällig", "#2dd4bf")].join("");
+    const per = land ? (H < 700 ? 6 : 8) : 6, p = this._tm2Page("wadone", A.length, per);
+    const row = ({ t, h, last }) => {
+      const undo = adm && last && h.d === today && "prev" in h;
+      return `<div class="tm2war done"><div class="wtring" style="--p:100;--c:#2dd4bf"><span>${ic(t.icon || "tools", 18)}</span></div><span class="tm2wat"><b>${esc(t.name)}</b><small>${this._wtDay(h.d)}${h.note ? ` · ${esc(h.note)}` : ""}</small></span>
+        <span class="tm2wax">${h.cost != null ? `<em class="tm2wac2">${num(h.cost, 2)} €</em>` : ""}${undo ? `<button class="tm2wab un" data-act="waxtundo" data-id="${esc(t.id)}">Rückgängig</button>` : ""}</span></div>`;
+    };
+    return `<div class="tm2sums three">${tiles}</div><div class="card tm2cc tm2wac" data-sw="wadone"><div class="tm2sh"><span>${ic("check", 18)}Zuletzt erledigt</span><em>${A.length}</em></div>${A.length ? `<div class="tm2wag${land ? "" : " one"}" style="--r:${land ? per / 2 : per}">${A.slice(p.from, p.to).map(row).join("")}</div>` : `<div class="tm2note" style="margin:auto;text-align:center">Noch nichts erledigt. Ein Tipp auf „Erledigt“ bei einem Termin trägt ihn hier ein.</div>`}${this._tm2Pager("wadone", p, "Einträge")}</div>`;
+  }
+  _tm2WtAct(a, b) {
+    if (a === "tm2wtnew") { this._wtAct("waxtnew", b); this._modal = { type: "tm2s6wt" }; this._renderModal(); return true; }
+    if (a === "tm2wted") { this._wtAct("waxtedit", b); if (this._wtEd) { this._modal = { type: "tm2s6wt" }; this._renderModal(); } return true; }
+    return false;
+  }
+  /* ================= Tablet-Modus · Stufe 6: Abrechnungen (Modul 20) ohne Scrollen (2026.11.5b14) =================
+     Reiter Sparten (je Vertrag eine Karte mit Hochrechnung, Abschlag und Fortschritt; unten, was zu tun ist), Zähler (großer Ziffernblock
+     mit sofortiger Prüfung) und Abschläge (Empfehlung je Sparte, Kosten gegen gezahlte Abschläge als Kurve).
+     Beträge stehen erst nach dem Antippen von „Beträge zeigen“ da (2 Minuten). Zählerstände eintragen geht ohne PIN,
+     Verträge, Rechnungen, Fahrtkosten und Vorräte öffnen nach der PIN die ganze Seite des Moduls. Die Daten holt die Seite selbst über das Addon. */
+  static TM2_AB_SP = { strom: ["Strom", "energy", "#fbbf24", "kWh"], gas: ["Gas", "flame", "#fb923c", "kWh"], wasser: ["Wasser", "drop", "#38bdf8", "m³"], einspeisung: ["Einspeisung", "sun", "#34d399", "kWh"] };
+  _tm2AbOn() { return this._adOn("abrechnung"); }
+  _tm2AbS() { return this._tm2AbSt || (this._tm2AbSt = { d: null, ts: 0, err: "" }); }
+  _tm2AbLoad(force) {
+    if (!this._hass || this._tm2AbBusy || !this._tm2AbOn()) return;
+    const S = this._tm2AbS();
+    if (!force && S.d && Date.now() - S.ts < 60000) return;
+    if (!force && !S.d && S.err && Date.now() - S.ts < 15000) return;
+    this._tm2AbBusy = true;
+    this._adApi().call("abrechnung", "get", {}).then((d) => { S.d = d; S.ts = Date.now(); S.err = ""; }).catch((e) => { S.err = (e && e.message) || "Keine Antwort"; S.ts = Date.now(); })
+      .finally(() => { this._tm2AbBusy = false; if (this._tm2Shows("abrechnung")) this._render(); });
+  }
+  _tm2AbReady() { return this._tm2AbOn() && !!this._tm2AbS().d; }
+  _tm2AbAmt() { return Date.now() < (this._tm2AbRev || 0); }
+  _tm2AbEur(v, dec = 0) { return v == null ? "–" : this._tm2AbAmt() ? `${num(v, dec)} €` : "••• €"; }
+  _tm2AbStatus() {
+    if (!this._tm2AbOn()) return "Addon aus";
+    this._tm2AbLoad();
+    const S = this._tm2AbS(); if (!S.d) return S.err ? "Nicht geladen" : "Wird geladen";
+    const C = S.d.cards || {}, ks = Object.keys(C).filter((k) => C[k]);
+    if (!ks.length) return "Noch keine Verträge";
+    const K = this.constructor.TM2_AB_SP, bad = ks.filter((k) => C[k].fc && C[k].fc.ergebnis != null && C[k].fc.ergebnis < 0).map((k) => (K[k] || [k])[0]);
+    return `${ks.length} ${ks.length === 1 ? "Vertrag" : "Verträge"} · ${bad.length ? `Nachzahlung droht: ${bad.join(", ")}` : "Hochrechnung im Plan"}`;
+  }
+  _tm2Ab() {
+    if (!this._tm2AbOn()) return this._tm2None("chart", "Das Abrechnungs-Addon ist aus.");
+    this._tm2AbLoad();
+    const S = this._tm2AbS();
+    if (!S.d) return this._tm2None(S.err ? "alert" : "chart", S.err ? "Abrechnungen konnten nicht geladen werden." : "Abrechnungen werden geladen …", S.err ? esc(S.err) : "");
+    const t = this._tm2Tab("abrechnung");
+    return t === "rd" ? this._tm2AbRd(S.d) : t === "pay" ? this._tm2AbPay(S.d) : this._tm2AbSp(S.d);
+  }
+  /* Was zu tun ist: Fristen, Preisänderungen, Abschläge und Zähler, die lange nicht abgelesen wurden */
+  _tm2AbTodo(d) {
+    const out = (d.events || []).map((e) => ({ t: e.t, s: `${e.s ? e.s + " · " : ""}${e.tage === 0 ? "heute" : e.tage === 1 ? "morgen" : `in ${e.tage} Tagen`}`, w: e.c === "wa", n: e.tage }));
+    (d.meters || []).filter((m) => !m.sensor && (m.used || []).length && m.last).forEach((m) => {
+      const days = Math.floor((Date.now() - new Date(m.last.t).getTime()) / 864e5);
+      if (isFinite(days) && days >= 40) out.push({ t: `${m.name} ablesen`, s: `zuletzt vor ${days} Tagen`, w: days >= 70, n: -days });
+    });
+    return out.sort((a, b) => (b.w - a.w) || (a.n - b.n));
+  }
+  _tm2AbBar(d, canShow) {
+    return `<div class="tm2abbar"><button class="tm2mini" data-act="tm2abrev">${ic(this._tm2AbAmt() ? "eyeOff" : "eye", 16)}${this._tm2AbAmt() ? "Beträge verbergen" : "Beträge zeigen"}</button>${canShow ? `<button class="tm2mini" data-act="tm2g" data-g="tm2abfull" data-k="on">${ic(this._tmMe().has_pin ? "lock" : "more", 16)}Mehr im Modul</button>` : ""}</div>`;
+  }
+  /* Kleine Kurve ohne Zahlen: Kosten (Farbe der Sparte) gegen gezahlte Abschläge (weiß) über das Abrechnungsjahr */
+  _tm2AbSpark(f, col) {
+    const M = f && f.monate; if (!M || M.length < 2) return `<div class="tm2abs"></div>`;
+    const top = Math.max(1, ...M.map((x) => Math.max(x.cum_k || 0, x.cum_z || 0))) * 1.15, X = (i) => (300 * i) / (M.length - 1), Y = (v) => 100 - (92 * v) / top;
+    const pts = (key) => M.map((x, i) => `${X(i).toFixed(1)},${Y(x[key] || 0).toFixed(1)}`).join(" "), id = `tm2g${String(col).replace(/\W/g, "")}`;
+    return `<div class="tm2abs" aria-hidden="true"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".38"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" y1="99" x2="300" y2="99" stroke="rgba(127,127,127,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <polygon points="0,100 ${pts("cum_k")} 300,100" fill="url(#${id})"/>
+      <polyline points="${pts("cum_z")}" fill="none" stroke="rgba(230,237,243,.7)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <polyline points="${pts("cum_k")}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>`;
+  }
+  _tm2AbSp(d) {
+    const K = this.constructor.TM2_AB_SP, land = this._tm2Land(), C = d.cards || {}, list = Object.keys(K).filter((k) => C[k]);
+    if (!list.length) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Verträge.</div><small>Verträge und Zähler legst du im Modul am Handy oder Rechner an.</small>${this._tm2AbBar(d, this._admin())}</div>`;
+    const CT = Object.fromEntries((d.contracts || []).map((c) => [c.id, c]));
+    const card = (k) => {
+      const c = C[k], f = c.fc, [name, ico, col, unit] = K[k], ct = CT[c.id] || {}, sub = [ct.anbieter, ct.tarif].filter(Boolean).join(" · ");
+      let cap = "Noch keine Hochrechnung", big = "–", tone = "";
+      if (f) {
+        if (f.ergebnis != null) { const pos = f.ergebnis >= 0; cap = k === "einspeisung" ? (pos ? "Gutschrift erwartet" : "Rückzahlung droht") : pos ? "Guthaben erwartet" : "Nachzahlung droht"; big = this._tm2AbEur(Math.abs(f.ergebnis)); tone = pos ? "ok" : "bad"; }
+        else { cap = k === "einspeisung" ? "Vergütung bis Jahresende" : "Kosten bis Jahresende"; big = this._tm2AbEur(f.total); }
+      }
+      const pc = f && f.total > 0 ? Math.min(100, Math.round(((f.bisher || 0) / f.total) * 100)) : 0, pz = f && f.total > 0 ? Math.min(100, Math.round(((f.gezahlt || 0) / f.total) * 100)) : 0;
+      const E = f && f.empf, ab = E && E.show && E.neu ? `<em class="rec">${ic("up", 15)}Abschlag auf ${this._tm2AbEur(E.neu)} ändern<small>statt ${this._tm2AbEur(E.alt)}</small></em>` : E && E.alt ? `<em>Abschlag ${this._tm2AbEur(E.alt)}</em>` : f && f.zahl === "monat" ? `<em>monatlich abgerechnet</em>` : `<em>&nbsp;</em>`;
+      const px = c.u && c.u.ct != null && unit === "kWh" ? `${num(c.u.ct, 1)} ct/kWh` : "";
+      return `<div class="tm2abc ${tone}" style="--a:${col}"><div class="tm2abh"><span class="i">${ic(ico, 22)}</span><span class="t"><b>${name}</b><small>${esc(sub) || "&nbsp;"}</small></span></div>
+        ${this._tm2AbSpark(f, col)}<div class="tm2abk"><small>${cap}</small><b>${big}</b></div>
+        <div class="tm2abp" role="img" aria-label="Kosten bisher ${pc} Prozent, Abschläge gezahlt ${pz} Prozent"><i class="k" style="width:${pc}%"></i><i class="z" style="left:${pz}%"></i></div>
+        <div class="tm2abl"><span>bisher ${this._tm2AbEur(f ? f.bisher : null)}</span><span>${f ? `Abschläge ${this._tm2AbEur(f.gezahlt)}` : ""}</span></div>${ab}<small class="tm2abx">${esc([f ? `Jahr bis ${this._wtDay(f.ende)}` : "", px].filter(Boolean).join(" · "))}</small></div>`;
+    };
+    const todo = this._tm2AbTodo(d).slice(0, land ? 3 : 2);
+    const td = `<div class="card tm2cc tm2abt"><div class="tm2sh"><span>${ic("check", 18)}Was zu tun ist</span>${this._tm2AbBar(d, this._admin())}</div>${todo.length ? `<div class="tm2abtl">${todo.map((x) => `<div class="${x.w ? "w" : ""}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join("")}</div>` : `<div class="tm2note" style="margin:6px 0 2px">Gerade ist nichts zu tun.</div>`}</div>`;
+    const cols = land ? list.length : 2;
+    return `<div class="tm2ab"><div class="tm2abg" style="--c:${Math.max(1, cols)}">${list.map(card).join("")}</div>${td}</div>`;
+  }
+  /* Zähler ablesen: großer Ziffernblock, Prüfung gegen den Verlauf noch vor dem Speichern */
+  _tm2AbNum(s) { if (!s || s === ",") return null; const n = parseFloat(String(s).replace(",", ".")); return isFinite(n) ? n : null; }
+  _tm2AbCheck() {
+    const K = this._tm2AbK; if (!K) return;
+    clearTimeout(K.t); const v = this._tm2AbNum(K.v), id = K.mid, val = K.v; if (v == null) { K.chk = null; return; }
+    K.t = setTimeout(() => this._adApi().call("abrechnung", "check", { id, v }).then((r) => { if (K.mid === id && K.v === val) { K.chk = r; if (this._tm2Shows("abrechnung")) this._render(); } }).catch(() => { /* ohne Prüfung bleibt Speichern gesperrt */ }), 350);
+  }
+  _tm2AbRd(d) {
+    const ms = d.meters || [], land = this._tm2Land();
+    if (!ms.length) return `<div class="card empty tm2none">${ic("gauge", 44)}<div>Noch keine Zähler.</div><small>Zähler legst du im Modul am Handy oder Rechner an.</small></div>`;
+    const K = this._tm2AbK || (this._tm2AbK = { mid: "", v: "", chk: null, busy: false });
+    if (!ms.some((m) => m.id === K.mid)) { K.mid = ms[0].id; K.v = ""; K.chk = null; }
+    const m = ms.find((x) => x.id === K.mid), dec = Math.max(0, m.dec | 0), f = (v) => (v == null ? "–" : num(v, dec));
+    const lt = m.last ? new Date(m.last.t) : null, when = lt && isFinite(lt) ? `${lt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${lt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : "";
+    const chips = `<div class="tm2abms">${ms.map((x) => `<button class="${x.id === K.mid ? "sel" : ""}" data-act="tm2abm" data-k="${esc(x.id)}" aria-pressed="${x.id === K.mid}"><b>${esc(x.name)}</b><small>${x.last ? `${num(x.last.v, Math.max(0, x.dec | 0))} ${esc(x.unit)}` : "kein Stand"}</small></button>`).join("")}</div>`;
+    const info = `<div class="card tm2cc tm2abi"><div class="tm2sh"><span>${ic("gauge", 18)}${esc(m.name)}</span>${m.sensor ? `<em>automatisch</em>` : ""}</div>
+      <div class="tm2abkv"><div><small>Letzter Stand</small><b>${f(m.last && m.last.v)} <small>${esc(m.unit)}</small></b><small>${esc(when) || "noch nie abgelesen"}</small></div>
+      ${m.expect != null ? `<div><small>Erwartet jetzt</small><b>${f(m.expect)} <small>${esc(m.unit)}</small></b><small>nach deinem Verbrauch</small></div>` : ""}
+      ${m.rate != null ? `<div><small>Verbrauch je Tag</small><b>${num(m.rate, m.rate < 10 ? 1 : 0)} <small>${esc(m.unit)}</small></b><small>Durchschnitt der letzten Wochen</small></div>` : ""}
+      ${lt && isFinite(lt) ? `<div><small>Zuletzt abgelesen</small><b>vor ${Math.max(0, Math.floor((Date.now() - lt.getTime()) / 864e5))} <small>Tagen</small></b><small>${m.last && m.last.src === "sensor" ? "automatisch" : "von Hand"}</small></div>` : ""}
+      ${m.sensor && m.live != null ? `<div><small>Aktuell (Sensor)</small><b>${f(m.live)} <small>${esc(m.unit)}</small></b><small>wird automatisch gespeichert</small></div>` : ""}
+      ${m.nr ? `<div><small>Zählernummer</small><b class="nr">${esc(m.nr)}</b></div>` : ""}</div></div>`;
+    const v = this._tm2AbNum(K.v), chk = K.chk, lvl = chk ? chk.level : "";
+    const msg = v == null ? "Stand eintippen, die Prüfung läuft von selbst." : chk ? chk.msg : "Wird geprüft …";
+    const can = v != null && chk && lvl !== "bad" && !K.busy, key = (k, l, cls = "") => `<button class="tm2abkey ${cls}" data-act="tm2abk" data-k="${k}" ${k === "," && dec < 1 ? "disabled" : ""} aria-label="${k === "bk" ? "Zeichen löschen" : k === "clr" ? "Alles löschen" : l}">${l}</button>`;
+    const pad = `<div class="card tm2cc tm2abpad"><div class="tm2abd ${lvl}"><b>${esc(K.v || "–")}</b><span>${esc(m.unit)}</span></div><div class="tm2abmsg ${lvl}">${ic(lvl === "bad" ? "alert" : lvl === "warn" ? "info" : lvl === "ok" ? "check" : "clock", 18)}<span>${esc(msg)}</span></div>
+      <div class="tm2abkeys">${["7", "8", "9", "4", "5", "6", "1", "2", "3"].map((k) => key(k, k)).join("")}${key(",", ",")}${key("0", "0")}${key("bk", ic("back", 24), "fn")}</div>
+      <div class="tm2abgo"><button class="btn2" data-act="tm2abk" data-k="clr" ${K.v ? "" : "disabled"}>Leeren</button><button class="btn2 pri" data-act="tm2absave" ${can ? "" : "disabled"}>${ic("check", 20)}${lvl === "warn" ? "Trotzdem speichern" : K.busy ? "Speichert …" : "Speichern"}</button></div></div>`;
+    return `<div class="tm2abr">${chips}<div class="tm2abrb${land ? "" : " port"}">${info}${pad}</div></div>`;
+  }
+  /* Abschläge: Empfehlung je Sparte, rechts Kosten gegen gezahlte Abschläge */
+  _tm2AbPay(d) {
+    const K = this.constructor.TM2_AB_SP, C = d.cards || {}, list = Object.keys(K).filter((k) => C[k] && C[k].fc), land = this._tm2Land();
+    if (!list.length) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Hochrechnung.</div><small>Sobald ein Vertrag mit Zähler oder Jahresverbrauch da ist, zeigt diese Seite die Abschläge.</small></div>`;
+    const sel = list.includes(this._tm2AbSel) ? this._tm2AbSel : list[0];
+    const row = (k) => {
+      const [name, ico, col] = K[k], f = C[k].fc, E = f.empf, on = k === sel;
+      const rec = f.zahl === "monat" ? `<em>monatlich abgerechnet</em>` : E && E.show && E.neu ? `<em class="rec">Empfehlung ${this._tm2AbEur(E.neu)}${E.ab ? `<small>ab ${this._wtDay(E.ab)}</small>` : ""}</em>` : E && E.next ? `<em>fürs nächste Jahr ${this._tm2AbEur(E.next)}</em>` : `<em class="ok">${ic("check", 14)}passt</em>`;
+      return `<button class="tm2abrw${on ? " sel" : ""}" data-act="tm2absel" data-k="${k}" style="--a:${col}" aria-pressed="${on}"><span class="i">${ic(ico, 20)}</span><span class="t"><b>${name}</b><small>${f.deckung != null ? `${f.deckung} % gedeckt` : "ohne Abschlag"}</small></span><span class="v"><b>${E && E.alt ? this._tm2AbEur(E.alt) : "–"}</b><small>Abschlag</small></span>${rec}</button>`;
+    };
+    const [sn, , sc] = K[sel];
+    return `<div class="tm2abpy${land ? "" : " port"}"><div class="tm2abrs">${list.map(row).join("")}</div><div class="card tm2cc tm2abch"><div class="tm2sh"><span>${ic("chart", 18)}Kosten gegen Abschläge · ${sn}</span><span class="tm2legend"><i style="background:#f59e0b"></i>Kosten<i style="background:${sc === "#60a5fa" ? "#a78bfa" : "#60a5fa"}"></i>Abschläge</span></div>
+      <div class="tm2abcb" data-tm2ch="abpay" data-k="${sel}"></div><small class="tm2note">${this._tm2AbAmt() ? "Kosten hochgerechnet bis zum Ende des Abrechnungsjahrs" : "Beträge sind verborgen – oben links „Beträge zeigen“ im Reiter Sparten"}</small></div></div>`;
+  }
+  _tm2AbChart(box, w, h) {
+    const K = this.constructor.TM2_AB_SP, d = this._tm2AbS().d, sel = box.dataset.k, c = d && d.cards && d.cards[sel], M = c && c.fc && c.fc.monate;
+    if (!M || M.length < 2) { box.innerHTML = ""; return; }
+    const amt = this._tm2AbAmt(), padL = amt ? 58 : 14, padR = 14, padT = 14, padB = 26, pw = w - padL - padR, ph = h - padT - padB, n = M.length;
+    const top = Math.max(1, ...M.map((x) => Math.max(x.cum_k || 0, x.cum_z || 0))) * 1.08, X = (i) => padL + (pw * i) / (n - 1), Y = (v) => padT + ph - (ph * v) / top;
+    const line = (key, col, dash) => `<polyline points="${M.map((x, i) => `${X(i).toFixed(1)},${Y(x[key] || 0).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    const todayM = (d.today || "").slice(0, 7), ti = M.findIndex((x) => x.m === todayM), ticks = [0, 0.5, 1].map((q) => { const v = top * q; return `<line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2abgl"/>${amt ? `<text x="${padL - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="tm2abax">${num(v, 0)} €</text>` : ""}`; }).join("");
+    const xs = M.map((x, i) => (n <= 13 || i % 2 === 0 ? `<text x="${X(i).toFixed(1)}" y="${h - 6}" text-anchor="middle" class="tm2abax">${esc(String(x.l || "").slice(0, 3))}</text>` : "")).join("");
+    const now = ti >= 0 ? `<line x1="${X(ti).toFixed(1)}" x2="${X(ti).toFixed(1)}" y1="${padT}" y2="${padT + ph}" class="tm2abnow"/><text x="${X(ti).toFixed(1)}" y="${padT - 3}" text-anchor="middle" class="tm2abax">heute</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Kosten und Abschläge im Abrechnungsjahr">${ticks}${now}${line("cum_k", "#f59e0b")}${line("cum_z", (K[sel] || [])[2] === "#60a5fa" ? "#a78bfa" : "#60a5fa", "")}${xs}</svg>`;
+  }
+  _tm2AbAct(a, b) {
+    const k = b.dataset.k, S = this._tm2AbS();
+    if (a === "tm2abrev") { const on = this._tm2AbAmt(); this._tm2AbRev = on ? 0 : Date.now() + 120000; clearTimeout(this._tm2AbRt); if (!on) this._tm2AbRt = setTimeout(() => { if (this._tm2Shows("abrechnung")) this._render(); }, 120500); this._render(); return true; }
+    if (a === "tm2absel") { this._tm2AbSel = k; this._render(); return true; }
+    if (a === "tm2abm") { const K = this._tm2AbK || (this._tm2AbK = { mid: "", v: "", chk: null, busy: false }); K.mid = k; K.v = ""; K.chk = null; this._render(); return true; }
+    if (a === "tm2abk") {
+      const K = this._tm2AbK; if (!K || K.busy) return true;
+      const m = ((S.d && S.d.meters) || []).find((x) => x.id === K.mid); if (!m) return true;
+      let v = K.v; const dec = Math.max(0, m.dec | 0), dig = Math.max(3, m.digits | 0);
+      if (k === "bk") v = v.slice(0, -1); else if (k === "clr") v = "";
+      else if (k === ",") { if (dec > 0 && v && !v.includes(",")) v += ","; }
+      else if (v.includes(",")) { if (v.split(",")[1].length < dec) v += k; }
+      else if (v === "0") v = k; else if (v.length < dig) v += k;
+      K.v = v; K.chk = null; this._tm2AbCheck(); this._render(); return true;
+    }
+    if (a === "tm2absave") {
+      const K = this._tm2AbK, v = K && this._tm2AbNum(K.v); if (!K || v == null || K.busy) return true;
+      K.busy = true; this._render();
+      this._adApi().call("abrechnung", "read", { id: K.mid, v, src: "manuell", force: !!(K.chk && K.chk.level === "warn") }).then((r) => {
+        K.busy = false;
+        if (r && r.saved) { if (r.cards) { S.d = r; S.ts = Date.now(); } K.v = ""; K.chk = null; this._toast("Zählerstand gespeichert"); }
+        else { K.chk = (r && r.check) || K.chk; this._toast((K.chk && K.chk.msg) || "Nicht gespeichert"); }
+        this._render();
+      }).catch((e) => { K.busy = false; this._toast((e && e.message) || "Nicht gespeichert"); this._render(); });
+      return true;
+    }
+    /* Ganze Seite des Moduls (Verträge, Rechnungen, Fahrtkosten, Vorräte): kommt über tm2g, also erst nach der PIN */
+    if (a === "tm2abfull") {
+      const s = this._mdState();
+      if (k === "on") { this._tm2AbFull = true; this._tm2AbPrev = s.active; s.active = "abrechnung"; } else this._tm2AbExit();
+      this._tmHomed = false; this._render(); return true;
+    }
+    return false;
+  }
+  _tm2AbExit() {
+    if (!this._tm2AbFull) return;
+    this._tm2AbFull = false; const s = this._mdState(); if (s.active === "abrechnung") s.active = this._tm2AbPrev || "fh";
+  }
+  /* ================= Tablet-Modus · Stufe 7 (2026.11.5b15) =================
+     Module in Entwicklung (5 Lüftung, 6 Rollläden, 7 Wärmepumpe, 10 Garten, 12 Pool, 13 Batterie) mit den Reitern „Jetzt“, „Vorschau“
+     (Bild mit Zahlen zum Antippen) und „Fahrplan“, dazu Modul 0 · Haus & Grundriss als Wärmekarte. Alles ohne Scrollen. */
+  static TM2_CS = {
+    lu: { P: () => LU_PINS, S: () => LU_STEPS, I: () => LU_IDEAS, O: () => LU_OPEN, N: "Lüftung & Raumluft" },
+    rb: { P: () => RB_PINS, S: () => RB_STEPS, I: () => RB_IDEAS, O: () => RB_OPEN, N: "Rollläden & Beschattung" },
+    wp: { P: () => WP_PINS, S: () => WP_STEPS, I: () => WP_IDEAS, O: () => WP_OPEN, N: "Wärmepumpe" },
+    ga: { P: () => GA_PINS, S: () => GA_STEPS, I: () => GA_IDEAS, O: () => GA_OPEN, N: "Garten & Bewässerung", live: false },
+    pl: { P: () => PL_PINS, S: () => PL_STEPS, I: () => PL_IDEAS, O: () => PL_OPEN, N: "Pool & Sauna" },
+    bt: { P: () => BT_PINS, S: () => BT_STEPS, I: () => BT_IDEAS, O: () => BT_OPEN, N: "Batteriespeicher-Planung" }
+  };
+  _tm2CsOn(v) { return !!this.constructor.TM2_CS[v]; }
+  _tm2CsStatus(v) {
+    if (v === "lu") { const R = this._collect(), n = R.filter((r) => this._airData(r)).length; return n ? `${n} von ${R.length} Räumen mit Luftfeuchte · in Entwicklung` : "In Entwicklung"; }
+    return "In Entwicklung · Vorschau mit Beispielwerten";
+  }
+  _tm2CsBadge() { return `<span class="tm2csbd">${ic("clock", 16)}In Entwicklung</span>`; }
+  _tm2Cs(v) {
+    const t = this._tm2Tab(v);
+    return t === "pre" ? this._tm2CsPre(v) : t === "plan" ? this._tm2CsPlan(v) : this._tm2CsNow(v);
+  }
+  /* Reiter „Jetzt“: echte Werte aus Home Assistant, groß und ohne Scrollen */
+  _tm2CsTiles(v) {
+    const tl = (l, val, u, sub, c) => this._tm2Tile4(l, val, u, sub, c);
+    if (v === "lu") {
+      const L = this._collect().map((r) => ({ r, a: this._airData(r) })), land = this._tm2Land(), per = land ? 8 : 6, p = this._tm2Page("cslu", L.length, per);
+      if (!L.length) return { none: ["drop", "Noch keine Räume eingerichtet.", "Räume legst du in Modul 1 an."] };
+      const tiles = L.slice(p.from, p.to).map(({ r, a }) => !a ? tl(esc(r.name), "–", "", "Kein Luftfeuchte-Sensor", "#8e99ae") : tl(esc(r.name), num(a.rh), "%", `Taupunkt ${num(a.td, 1)} °C · Schimmel ${MOLD[a.lvl][0]}`, a.rh >= 70 ? "#f87171" : a.rh >= 60 ? "#fbbf24" : "#34d399"));
+      return { tiles, pager: this._tm2Pager("cslu", p, "Räume"), note: "Luftfeuchte, Taupunkt und Schimmelrisiko je Raum. Sensoren wählst du in den Raumeinstellungen von Modul 1." };
+    }
+    if (v === "bt") {
+      const soc = this._soc(), p = this._pv(), pv = this._pvNow();
+      return { tiles: [tl("Ladestand", soc != null ? num(soc, 0) : "–", soc != null ? "%" : "", soc != null ? "Sensor aus Modul 1" : "Noch kein Sensor gewählt", "#34d399"),
+        tl("PV-Überschuss", pv != null ? wfmt(pv) : "–", "", pv != null ? "Verfügbar zum Laden" : "Noch kein Sensor gewählt", "#fbbf24"),
+        tl("Untergrenze", p.soc_min != null && p.soc_sensor ? num(p.soc_min, 0) : "–", p.soc_min != null && p.soc_sensor ? "%" : "", "Heizer erst darüber (Modul 1)", "#60a5fa")],
+      modes: [["sun", "PV laden", "Überschuss in die Batterie"], ["shield", "Halten", "Ladestand nicht verändern"], ["home", "Haus aus Batterie", "Verbrauch aus dem Speicher decken"], ["energy", "Netzladen", "Bei günstigem Strom laden"]] };
+    }
+    if (v === "pl") {
+      const pv = this._pvNow(), pr = this._price(), o = this._out();
+      return { tiles: [tl("PV-Überschuss", pv != null ? wfmt(pv) : "–", "", pv != null ? (pv >= 1000 ? "Gut für Pumpe und Heizung" : "Eher wenig") : "Noch kein Sensor gewählt", "#fbbf24"),
+        tl("Strompreis", pr ? num(pr, 1) : "–", pr ? "ct/kWh" : "", pr ? "Aus Modul 1" : "Noch kein Preis gewählt", "#a78bfa"),
+        tl("Außentemperatur", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.t != null && o.t < 10 ? "Pool-Heizung lohnt kaum" : "Draußen", "#60a5fa")] };
+    }
+    if (v === "rb") {
+      const sun = this._hass.states["sun.sun"], o = this._out(), el = sun ? Number(sun.attributes.elevation) : NaN, az = sun ? Number(sun.attributes.azimuth) : NaN;
+      const dir = isFinite(az) ? ["Nord", "Nordost", "Ost", "Südost", "Süd", "Südwest", "West", "Nordwest"][Math.round(az / 45) % 8] : "";
+      return { tiles: [tl("Sonnenhöhe", isFinite(el) ? num(el, 0) : "–", isFinite(el) ? "°" : "", isFinite(el) ? (el > 0 ? "Sonne über dem Horizont" : "Sonne unter dem Horizont") : "Keine Sonnen-Entität", "#fbbf24"),
+        tl("Richtung", dir || "–", "", isFinite(az) ? `${num(az, 0)} °` : "", "#fb923c"),
+        tl("Draußen", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.rh != null ? `${num(o.rh)} % Luftfeuchte` : "", "#60a5fa")] };
+    }
+    const o = this._out();   /* wp */
+    return { tiles: [tl("Außentemperatur", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.t != null && o.t < 7 ? "Abtauen wird wahrscheinlicher" : "Kaum Abtau-Bedarf", "#60a5fa"), tl("Luftfeuchte", o.rh != null ? num(o.rh) : "–", o.rh != null ? "%" : "", "Draußen", "#2dd4bf")] };
+  }
+  _tm2CsNow(v) {
+    const D = this._tm2CsTiles(v);
+    if (D.none) return this._tm2None(...D.none);
+    const land = this._tm2Land(), n = D.tiles.length, c = land ? (n >= 4 ? 4 : Math.max(2, n)) : 2;
+    const modes = D.modes ? `<div class="tm2csmodes">${D.modes.map((m, i) => `<div class="tm2csmo${i ? " off" : ""}"><b>${ic(m[0], 20)}${m[1]}</b><small>${m[2]}</small></div>`).join("")}</div>` : "";
+    return `<div class="tm2cs now"><div class="tm2csbar">${this._tm2CsBadge()}<span class="tm2csnote">${esc(D.note || "Die Werte kommen aus Home Assistant. Gesteuert wird in diesem Modul noch nichts.")}</span></div>
+      <div class="tm2csg" style="--c:${c}">${D.tiles.join("")}</div>${modes}${D.pager || ""}</div>`;
+  }
+  /* Reiter „Vorschau“: Bild mit Zahlen, rechts die Erklärung zur gewählten Zahl */
+  _tm2CsScr(v) { const P = this.constructor.TM2_CS[v].P(), K = Object.keys(P), cur = ((this._tm2CsS || {})[v]); return K.includes(cur) ? cur : K[0]; }
+  _tm2CsPre(v) {
+    const P = this.constructor.TM2_CS[v].P(), K = Object.keys(P), sc = this._tm2CsScr(v), d = P[sc], pk = `${v}.${sc}`, sel = Math.min(Math.max(0, ((this._tm2CsPn || {})[pk]) || 0), d.pins.length - 1), cur = d.pins[sel];
+    const name = (k) => P[k].t || P[k].alt.split(" mit ")[0].split(",")[0];
+    const chips = K.length > 1 ? `<div class="tm2csch" role="tablist">${K.map((k) => `<button class="tm2csc${k === sc ? " sel" : ""}" role="tab" aria-selected="${k === sc}" data-act="tm2cssc" data-m="${v}" data-k="${k}">${esc(name(k))}</button>`).join("")}</div>` : "";
+    const rows = d.pins.map((p, i) => `<button class="tm2csrow${i === sel ? " sel" : ""}" data-act="tm2cspin" data-m="${v}" data-s="${sc}" data-i="${i}"><span class="gan">${i + 1}</span><span>${esc(p[2])}</span></button>`).join("");
+    return `<div class="tm2cs"><div class="tm2csbar">${chips}${this._tm2CsBadge()}</div>
+      <div class="tm2csmain"><div class="card tm2csimg" data-tm2ch="csimg" data-m="${v}" data-s="${sc}" data-src="${GA_IMG}${d.img}${this._ver ? "?v=" + encodeURIComponent(this._ver) : ""}"></div>
+      <div class="tm2csside"><div class="card tm2cscur"><div class="tm2csh"><span class="gan">${sel + 1}</span><b>${esc(cur[2])}</b></div><p>${esc(cur[3])}</p></div><div class="tm2csrows">${rows}</div></div></div></div>`;
+  }
+  _tm2CsImg(box, w, h) {
+    const src = box.dataset.src, Z = this._tm2CsZ || (this._tm2CsZ = {}), z = Z[src];
+    if (!z) { const im = new Image(); im.onload = () => { Z[src] = [im.naturalWidth || 1100, im.naturalHeight || 520]; if (this._tm2Shows(this._tmV())) this._render(); }; im.onerror = () => { Z[src] = [1100, 520]; }; im.src = src; }
+    const [W, H] = z || [1100, 520], s = Math.min((w - 20) / W, (h - 20) / H), wd = Math.max(40, Math.floor(W * s)), ht = Math.max(30, Math.floor(H * s));
+    const d = this.constructor.TM2_CS[box.dataset.m].P()[box.dataset.s], pk = `${box.dataset.m}.${box.dataset.s}`, sel = Math.min(Math.max(0, ((this._tm2CsPn || {})[pk]) || 0), d.pins.length - 1);
+    box.innerHTML = `<div class="tm2cswrap" style="width:${wd}px;height:${ht}px"><img src="${esc(src)}" alt="${esc(d.alt)}" draggable="false">${d.pins.map((p, i) => `<button class="gapin${i === sel ? " on" : ""}" style="left:${p[0]}%;top:${p[1]}%" data-act="tm2cspin" data-m="${box.dataset.m}" data-s="${box.dataset.s}" data-i="${i}" aria-label="${esc(p[2])}" aria-pressed="${i === sel}">${i + 1}</button>`).join("")}</div>`;
+  }
+  /* Reiter „Fahrplan“: Stufen, Ideen und offene Fragen */
+  _tm2CsPlan(v) {
+    const C = this.constructor.TM2_CS[v], S = C.S(), I = C.I(), O = C.O();
+    return `<div class="tm2cs"><div class="tm2csbar">${this._tm2CsBadge()}<span class="tm2csnote">${esc(C.N)}: so geht es weiter</span></div>
+      <div class="tm2csplan"><div class="card tm2csst"><h3>${ic("clock", 18)}Fahrplan</h3>${S.map(([n, t, d], i) => `<div class="tm2css"><span class="tm2cssn${i === 0 ? " d" : ""}">${esc(n)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
+      <div class="tm2csrt"><div class="card"><h3>${ic("puzzle", 18)}Weitere Ideen</h3><div class="tm2cschips">${I.slice(0, 8).map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
+      <div class="card"><h3>${ic("info", 18)}Noch offen</h3><ul>${O.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div></div>`;
+  }
+  _tm7Act(a, b) {
+    if (a === "tm2cssc") { (this._tm2CsS || (this._tm2CsS = {}))[b.dataset.m] = b.dataset.k; this._render(); return true; }
+    if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
+    return false;
+  }
+  /* ---------- Modul 0 · Haus & Grundriss: die Wärmekarte, ohne Scrollen ---------- */
+  _tm2Gr() { this._grTv = true; try { return `<div class="tm2gr">${this._grPage()}</div>`; } finally { this._grTv = false; } }
   /* ================= Sponsor-Bereich (3.0.2.13) =================
      Die Integration bleibt kostenlos. Mit einem Sponsor-Schlüssel gibt es Schönes obendrauf: Abzeichen, Farbverläufe,
      Uhr-Stile und Vorabversionen. Der Schlüssel wird im Backend geprüft (sponsor.py). Wer den privaten Schlüssel
@@ -14082,6 +17009,9 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="lsec" style="margin-top:16px">${ic("chart", 15)}Versions-Statistik</div>
       <div class="mut sm" style="margin:0 0 6px">${this._stsS().url_dev ? "Test-Adresse aktiv: Meldungen gehen an diesen Server." : "Test-Adresse deines Statistik-Servers (nur bei dir). Leer = echter Server. Anleitung: Ordner statistik-server im Repo."}</div>
       <div class="gbtns"><input class="osel" data-f="stsurl" placeholder="http://192.168.1.50:8081" value="${esc(this._stsS().url_dev || "")}" aria-label="Test-Adresse Statistik-Server" style="flex:1;min-width:0"><button class="btn2" data-act="stsurl">Speichern</button></div>
+      <div class="lsec" style="margin-top:16px">${ic("poll", 15)}Umfragen</div>
+      <div class="mut sm" style="margin:0 0 6px">Testcode aus dem Dashboard (Umfragen). Damit siehst nur du die Test-Umfragen. Leer = keine.</div>
+      <div class="gbtns"><input class="osel" data-f="umfcode" placeholder="T-XXXX-XXXX" maxlength="20" autocomplete="off" value="${esc(this._umfS().code || "")}" aria-label="Testcode für Umfragen" style="flex:1;min-width:0"><button class="btn2" data-act="umfcode">Prüfen</button></div>
       <div class="gbtns" style="margin-top:10px"><button class="btn2" data-act="spnforget" style="font-size:.8rem">Verwaltung ausschalten</button></div>`);
   }
   /* ================= Mit GitHub freischalten (Konzept Sponsor-Freischaltung, Stufe 2) =================
@@ -14360,7 +17290,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* ================= Versions-Statistik (freiwillig, anonym) =================
      Popup einmalig nach dem Update (nur Administratoren, nicht im Tablet-Modus) und Seite Einstellungen → System → Versions-Statistik.
-     Gesendet wird höchstens 1× pro Tag: zufällige Kennung, Versionsnummer, Kanal und die Kurzzeichen der eingeschalteten Module (stats.py). Ohne „Ja“ wird nichts gesendet. */
+     Gesendet wird höchstens 1× pro Tag: zufällige Kennung, Versionsnummer, Kanal, die Kurzzeichen der eingeschalteten Module und die HA-Version ohne Patch-Stufe (stats.py). Ohne „Ja“ wird nichts gesendet. */
   _stsS() { return this._stsD || { ok: false, asked: true, on: false, version: "", channel: "stable", id: "", last_ok: 0, last_try: 0, next: 0, err: "", url_dev: "", payload: null }; }
   _stsWS(act, extra = {}) {
     return this._hass.callWS({ type: "fenster_heizung/stats", act, ...extra }).then((r) => { this._stsD = r; return r; });
@@ -14375,7 +17305,7 @@ class FensterHeizungPanel extends HTMLElement {
     const busy = this._modal || this._blOn() || this._tmOn();
     if (this._tmOn()) return;  // an der Wandtafel nicht fragen; es kommt beim nächsten Öffnen am Handy oder Computer
     if (busy) { setTimeout(() => this._stsTry(n + 1), 15000); return; }
-    setTimeout(() => { if (!this._modal && !this._stsS().asked) { this._modal = { type: "sts", mode: "ask", first: true }; this._renderModal(); } }, n ? 0 : 2500);
+    setTimeout(() => { if (!this._modal && !this._stsS().asked) { this._askShown = true; this._modal = { type: "sts", mode: "ask", first: true }; this._renderModal(); } }, n ? 0 : 2500);
   }
   _stsWhen(ts, next) {
     if (!ts) return next ? "gleich" : "noch nicht";
@@ -14411,7 +17341,7 @@ class FensterHeizungPanel extends HTMLElement {
       return wrap(`${ic("chart", 18)} Hilf mit, Strom &amp; Wärme besser zu machen`, "",
         `<p class="stsp">Darf die Integration anonym mitteilen, welche Version du nutzt und welche Module eingeschaltet sind? Es werden <b>nur diese Angaben</b> erhoben – sonst nichts.</p>
          <div class="stsbox"><b class="stsh">Das wird gesendet (höchstens 1× pro Tag)</b>
-           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li></ul></div>
+           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li></ul></div>
          <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
          <div class="stslks"><button class="lnk" data-act="stsdata">Gesendete Daten ansehen</button><span>·</span>${link}</div>
          <div class="gbtns"><button class="btn2 pri" data-act="stsyes">Ja, teilnehmen</button><button class="btn2" data-act="stsno">Nein danke</button></div>
@@ -14433,7 +17363,7 @@ class FensterHeizungPanel extends HTMLElement {
       : `<div class="stsbox">Du hilfst, Strom &amp; Wärme besser zu machen, wenn du die Statistik einschaltest. Du kannst das jederzeit ändern.</div>
        <div class="gbtns"><button class="btn2 pri" data-act="stsask">Einschalten und Erklärung ansehen</button></div>`;
     return wrap("Versions-Statistik", "Einstellungen › System",
-      `<div class="vrow"><span><b>Versions-Statistik</b><small class="mut" style="display:block">${S.on ? "Sendet höchstens 1× pro Tag anonym deine Versionsnummer und welche Module an sind. Sonst nichts." : "Aus. Es wird nichts gesendet und es gibt keine Kennung."}</small></span>${sw}</div>
+      `<div class="vrow"><span><b>Versions-Statistik</b><small class="mut" style="display:block">${S.on ? "Sendet höchstens 1× pro Tag anonym deine Versionsnummer, welche Module an sind und die Home-Assistant-Version (ohne Patch-Stufe). Sonst nichts." : "Aus. Es wird nichts gesendet und es gibt keine Kennung."}</small></span>${sw}</div>
        ${body}<div class="stslks"><button class="lnk" data-act="stsdata">Was wird gesendet?</button><span>·</span>${link}</div>`, "close");
   }
   _stsAct(a, b) {
@@ -14502,7 +17432,8 @@ class FensterHeizungPanel extends HTMLElement {
   _errRow(row) {
     const n = this._errD ? this._errD.items.length : 0;
     const on = !!(this._errD && this._errD.cfg && this._errD.cfg.on);
-    return row("alert", "Fehlerprotokoll", `Programmfehler der letzten 30 Tage${on ? " · Berichte an" : " · zum Kopieren für den Support"}`, "errxopen", "", n ? `<em class="sxc warn">${n}</em>` : `<em class="sxc ok">0</em>`);
+    const u = (this._errD && this._errD.upd && this._errD.upd.n) || 0;   /* Build 7: in einer neueren Version behoben */
+    return row("alert", "Fehlerprotokoll", u ? `${u} ${u === 1 ? "Fehler ist" : "Fehler sind"} in ${esc(this._errD.upd.to)} behoben – Update verfügbar` : `Programmfehler der letzten 30 Tage${on ? " · Berichte an" : " · zum Kopieren für den Support"}`, "errxopen", "", u ? `<em class="sxc ok">${ic("download", 13)} ${u}</em>` : n ? `<em class="sxc warn">${n}</em>` : `<em class="sxc ok">0</em>`);
   }
   _errLoad() { return this._hass.callWS({ type: "fenster_heizung/err_list" }).then((r) => { this._errD = r; return r; }); }
   _errModal() {
@@ -14511,13 +17442,15 @@ class FensterHeizungPanel extends HTMLElement {
     const css = `<style>.erri{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.erri.off{opacity:.6}.errh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.errs{border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}.errn{margin-left:auto;font-weight:700}
       .errm{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;word-break:break-word;margin:2px 0}.errw{font-family:ui-monospace,Menlo,monospace}.errb{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;align-items:center}.errb .lnk{display:inline-flex;align-items:center;gap:4px}.errst{font-size:.74rem;color:var(--mut)}.errst.on{color:var(--teal)}
       .errempty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 0;color:var(--teal)}.errempty span{color:var(--mut);font-size:.86rem}.errnote{border-radius:12px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--teal) 9%,transparent);font-size:.86rem}
-      .errsend{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.errsend .vrow{margin:0}</style>`;
+      .errsend{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.errsend .vrow{margin:0}
+      .errfx{border-radius:999px;padding:1px 9px;font-size:.72rem;font-weight:700;margin-left:auto;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);white-space:nowrap}.errfx+.errn{margin-left:0}
+      .errfxl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;font-size:.84rem}.errupd{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--teal) 14%,transparent)}.errupd span{flex:1}</style>`;
     const wrap = (title, sub, body, ov) => `<div class="ov" data-act="${ov}"></div><div class="sheet stssh" role="dialog" aria-modal="true" aria-label="${esc(title)}">${css}<div class="sh"><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div><button class="ibtn" data-act="${m.mode === "ask" ? "errxno" : "close"}" aria-label="Schließen">${ic("close", 20)}</button></div>${body}</div>`;
     if (m.mode === "ask") {
       return wrap(`${ic("alert", 18)} Fehlerberichte an den Entwickler?`, "",
         `<p class="stsp">Darf Strom &amp; Wärme Programmfehler einmal am Tag anonym an den Entwickler schicken? So werden Fehler gefunden und behoben, bevor du sie melden musst.</p>
-         <div class="stsbox"><b class="stsh">Das wird gesendet (höchstens 1× pro Tag, nur wenn es neue Fehler gibt)</b>
-           <ul><li>Zufällige Kennung – eine eigene, ohne Bezug zur Versions-Statistik</li><li>Version von Strom &amp; Wärme und Home Assistant</li><li>Je Fehler: Modul, Fehlerart, Stelle im Code, bereinigte Meldung, Anzahl, erstes und letztes Datum</li></ul></div>
+         <div class="stsbox"><b class="stsh">Das wird gesendet (1× pro Tag – ohne neue Fehler nur „0 Fehler“)</b>
+           <ul><li>Zufällige Kennung – eine eigene, ohne Bezug zur Versions-Statistik</li><li>Version von Strom &amp; Wärme und Home Assistant</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. gr, ev, wx)</li><li>Je Fehler: Modul, Fehlerart, bis zu drei Stellen im Code von Strom &amp; Wärme, bereinigte Meldung, Anzahl, erstes und letztes Datum</li><li>Bei Fehlern der Oberfläche: auf welcher Geräteart (Handy, Tablet, Computer, App) – ohne Gerätenamen oder Modell</li></ul></div>
          <div class="mut sm">Nicht gesendet: Entitäten, Raum- und Gerätenamen, Werte, Adressen, Standort. Du siehst vorher jede Zeile und kannst einzelne weglassen. Probleme der Geräte-Diagnose werden nie gesendet.</div>
          <div class="gbtns"><button class="btn2 pri" data-act="errxyes">Ja, Fehlerberichte senden</button><button class="btn2" data-act="errxno">Nein danke</button></div>
          <div class="mut sm" style="text-align:center;margin:2px 0 0">Jederzeit änderbar: Einstellungen → System → Fehlerprotokoll</div>`, "errxno");
@@ -14526,7 +17459,7 @@ class FensterHeizungPanel extends HTMLElement {
       const R = D && D.report, real = C.on;
       return wrap("Das wird gesendet", real ? "Nächster Bericht, genau so" : "So sähe der Bericht aus (Beispiel-Kennung)",
         `<pre class="stsjs" aria-label="Bericht">${esc(JSON.stringify(R && R.errors && R.errors.length ? R : { ...(R || {}), errors: [] }, null, 2))}</pre>
-         <div class="mut sm" style="margin:2px 0 10px">${R && R.errors && R.errors.length ? `${R.errors.length} ${R.errors.length === 1 ? "Fehler" : "Fehler"} seit dem letzten Bericht.` : "Gerade gibt es nichts zu senden – ohne neue Fehler wird auch nichts geschickt."} Weggelassene Fehler fehlen hier.</div>
+         <div class="mut sm" style="margin:2px 0 10px">${R && R.errors && R.errors.length ? `${R.errors.length} ${R.errors.length === 1 ? "Fehler" : "Fehler"} seit dem letzten Bericht.` : "Keine neuen Fehler – gesendet wird nur „0 Fehler“ mit Version und Modulen. So zählt deine Installation bei der Fehlerquote als fehlerfrei."} Weggelassene Fehler fehlen hier.</div>
          <div class="gbtns"><button class="btn2 pri" data-act="errxback">Zurück</button></div>`, "errxback");
     }
     if (m.mode === "del") {
@@ -14534,19 +17467,26 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="gbtns"><button class="btn2" data-act="errxback">Abbrechen</button><button class="btn2 stsdan" data-act="errxdelok">Löschen und ausschalten</button></div>`, "errxback");
     }
     const skip = new Set(C.skip || []), on = !!C.on, when = (t, n) => this._stsWhen(t, n);
-    const send = D ? `<div class="errsend"><div class="vrow"><span><b>Fehlerberichte senden</b><small class="mut" style="display:block">${on ? "1× am Tag anonym an den Entwickler – nur neue Fehler, bereinigt." : "Aus. Das Protokoll bleibt auf deinem Home Assistant."}</small></span><button class="sw ${on ? "on" : ""}" data-act="${on ? "errxoff" : "errxask"}" role="switch" aria-checked="${on}" aria-label="Fehlerberichte senden"></button></div>
+    const send = D ? `<div class="errsend"><div class="vrow"><span><b>Fehlerberichte senden</b><small class="mut" style="display:block">${on ? "1× am Tag anonym an den Entwickler – neue Fehler oder „0 Fehler“, bereinigt." : "Aus. Das Protokoll bleibt auf deinem Home Assistant."}</small></span><button class="sw ${on ? "on" : ""}" data-act="${on ? "errxoff" : "errxask"}" role="switch" aria-checked="${on}" aria-label="Fehlerberichte senden"></button></div>
         ${on ? `<div class="stsrows" style="margin-top:8px"><div><span>Zuletzt gesendet</span><b>${esc(when(C.last_ok))}${C.last_ok ? " ✓" : ""}</b></div><div><span>Nächster Bericht</span><b>${esc(when(C.next, true))}</b></div><div><span>Kennung</span><b>${esc(C.id)}</b></div></div>
           ${C.err && C.last_try > C.last_ok ? `<div class="stsnote">${C.err === "noch nicht" ? "Der Server nimmt Fehlerberichte noch nicht an. Die Berichte bleiben hier und werden später nachgeschickt." : "Der Server war zuletzt nicht erreichbar. Nichts geht verloren – der nächste Versuch kommt von selbst."}</div>` : ""}
           <div class="gbtns"><button class="btn2" data-act="errxdata">Das wird gesendet</button><button class="btn2" data-act="errxsend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button></div>
           <div class="gbtns"><button class="btn2 stsdan" data-act="errxdel">Meine Berichte auf dem Server löschen</button></div>` : `<div class="stslks"><button class="lnk" data-act="errxdata">Was würde gesendet?</button></div>`}</div>` : "";
+    /* Build 7: Rückmeldung vom Entwickler – nur mit Zustimmung, „ignoriert“ zeigt nichts */
+    const fxChip = (f) => !f ? "" : f.s === "behoben" ? `<span class="errfx" style="--c:var(--teal)">${f.fx ? `Behoben in ${esc(f.fx)}` : "Behoben"}</span>` : f.s === "arbeit" ? `<span class="errfx" style="--c:#60a5fa">in Arbeit</span>` : `<span class="errfx" style="--c:#94a3b8">bekannt</span>`;
+    const fxLine = (f) => !f || f.s !== "behoben" || !f.fx ? (f && f.s === "arbeit" ? `<div class="errfxl mut">Der Entwickler arbeitet an diesem Fehler.</div>` : "")
+      : f.again ? `<div class="errfxl mut">Trotz Korrektur in ${esc(f.fx)} wieder aufgetreten – der Entwickler sieht das mit dem nächsten Bericht.</div>`
+      : f.upd ? `<div class="errfxl"><span>Behoben in ${esc(f.fx)}${f.beta_fix ? " (Testversion)" : ""} – Update installieren</span><button class="lnk" data-act="errxupd">${ic("download", 14)} Zum Update</button></div>`
+      : f.wait ? `<div class="errfxl mut">Behoben in der Testversion ${esc(f.fx)} – kommt mit der nächsten stabilen Version.</div>` : "";
+    const U = (D && D.upd) || {}, updBox = U.n ? `<div class="errupd">${ic("download", 20)}<span><b>Update verfügbar</b><br>${U.n === 1 ? "1 deiner Fehler ist" : `${U.n} deiner Fehler sind`} in einer neueren Version behoben (${esc(U.to)}).</span><button class="btn2 pri" data-act="errxupd" style="flex:none">Zum Update</button></div>` : "";
     const list = !D ? `<div class="mut sm">Wird geladen …</div>` : !D.items.length ? `<div class="errempty">${ic("check", 22)}<b>Keine Programmfehler</b><span>In den letzten ${D.keep_days} Tagen ist nichts aufgetreten.</span></div>`
-      : D.items.map((e) => { const sk = skip.has(e.fp); return `<div class="erri${on && sk ? " off" : ""}"><div class="errh"><span class="errs" style="--c:${(SRC[e.src] || ["", "#94a3b8"])[1]}">${(SRC[e.src] || [e.src])[0]}</span><b>${esc(e.mod)}</b><span class="errn">${num(e.n)}×</span><span class="mut sm">${e.first === e.last ? fd(e.last) : `${fd(e.first)} – ${fd(e.last)}`}</span></div>
-          <div class="errm">${esc(e.kind)}: ${esc(e.msg || "–")}</div>${e.where ? `<div class="mut sm errw">${esc(e.where)}</div>` : ""}
-          <div class="mut sm">Version ${esc((e.vers || []).join(", ") || "?")}${e.ha ? ` · Home Assistant ${esc(e.ha)}` : ""}</div>
+      : D.items.map((e) => { const sk = skip.has(e.fp); return `<div class="erri${on && sk ? " off" : ""}"><div class="errh"><span class="errs" style="--c:${(SRC[e.src] || ["", "#94a3b8"])[1]}">${(SRC[e.src] || [e.src])[0]}</span><b>${esc(e.mod)}</b>${fxChip(e.fix)}<span class="errn">${num(e.n)}×</span><span class="mut sm">${e.first === e.last ? fd(e.last) : `${fd(e.first)} – ${fd(e.last)}`}</span></div>
+          <div class="errm">${esc(e.kind)}: ${esc(e.msg || "–")}</div>${e.chain && e.chain.length > 1 ? `<div class="mut sm errw">${e.chain.map((c, i) => `${i ? "← " : ""}${esc(c)}`).join("<br>")}</div>` : e.where ? `<div class="mut sm errw">${esc(e.where)}</div>` : ""}
+          <div class="mut sm">Version ${esc((e.vers || []).join(", ") || "?")}${e.ha ? ` · Home Assistant ${esc(e.ha)}` : ""}</div>${fxLine(e.fix)}
           <div class="errb">${on ? `<span class="errst ${sk ? "" : "on"}">${sk ? "wird nicht gesendet" : e.nd > 0 ? "kommt in den nächsten Bericht" : "schon gesendet"}</span><button class="lnk" data-act="errxskip" data-k="${esc(e.fp)}" data-v="${sk ? "0" : "1"}">${sk ? "wieder senden" : "weglassen"}</button>` : ""}<button class="lnk" data-act="errxcopy" data-k="${esc(e.fp)}">${ic("copy", 14)} Kopieren</button><button class="lnk" data-act="errxdelone" data-k="${esc(e.fp)}">Entfernen</button></div></div>`; }).join("");
     return wrap("Fehlerprotokoll", D ? `${D.items.length} Fehler · letzte ${D.keep_days} Tage` : "",
       `<div class="errnote">Nur Programmfehler von Strom &amp; Wärme, bereinigt: keine Entitäten, Namen, Werte oder Adressen. Mit „Kopieren“ kannst du einen Fehler für den Support oder ein GitHub-Issue weitergeben.</div>
-      ${send}${list}${D && D.items.length ? `<div class="gbtns" style="margin-top:6px"><button class="btn2" data-act="errxcopyall">Alle kopieren</button><button class="btn2" data-act="errxclear">Alle löschen</button></div>` : ""}`, "close");
+      ${updBox}${send}${list}${D && D.items.length ? `<div class="gbtns" style="margin-top:6px"><button class="btn2" data-act="errxcopyall">Alle kopieren</button><button class="btn2" data-act="errxclear">Alle löschen</button></div>` : ""}`, "close");
   }
   /* Einmal fragen (Build 2): wer bei der Versions-Statistik mitmacht oder eine Beta nutzt – sobald nichts anderes offen ist */
   _errInit() {
@@ -14556,13 +17496,14 @@ class FensterHeizungPanel extends HTMLElement {
     const C = (this._errD && this._errD.cfg) || {};
     if (C.asked || n > 12 || this._tmOn()) return;
     if (this._modal || this._blOn() || !this._stsS().asked) { setTimeout(() => this._errTry(n + 1), 20000); return; }   /* erst nach der Versions-Statistik */
-    setTimeout(() => { if (!this._modal && !((this._errD || {}).cfg || {}).asked) { this._modal = { type: "errlog", mode: "ask", first: true }; this._renderModal(); } }, n ? 0 : 4000);
+    setTimeout(() => { if (!this._modal && !((this._errD || {}).cfg || {}).asked) { this._askShown = true; this._modal = { type: "errlog", mode: "ask", first: true }; this._renderModal(); } }, n ? 0 : 4000);
   }
   _errAct(a, b) {
     const k = b && b.dataset ? b.dataset.k : "", D = this._errD, m = this._modal, copy = (t) => this._clip(t, "Kopiert");
     const cfg = (act, extra = {}) => this._hass.callWS({ type: "fenster_heizung/err_cfg", act, ...extra }).then((r) => { this._errD = r; return r; });
     const re = () => { this._renderModal(); this._render(); }, fail = () => this._toast("Das ging nicht");
     if (a === "errxopen") { this._modal = { type: "errlog", mode: "main" }; this._renderModal(); this._errLoad().then(() => { if (this._modal && this._modal.type === "errlog") this._renderModal(); this._render(); }).catch(() => this._toast("Fehlerprotokoll nicht erreichbar")); return; }
+    if (a === "errxupd") { this._modal = null; this._renderModal(); this._storeOpen(true); return; }
     if (a === "errxcopy" && D) { const e = D.items.find((x) => x.fp === k); if (e) copy(e.text); return; }
     if (a === "errxcopyall" && D) { copy(D.items.map((e) => e.text).join("\n\n")); return; }
     if (a === "errxdelone" || a === "errxclear") {
@@ -14577,11 +17518,11 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "errxskip") cfg("skip", { fp: k, on: b.dataset.v === "1" }).then(re).catch(fail);
     else if (a === "errxdata") { m.back = m.mode || "main"; m.mode = "data"; this._renderModal(); }
     else if (a === "errxback") { m.mode = m.back && m.back !== "data" && m.back !== "del" ? m.back : "main"; m.back = ""; this._renderModal(); }
-    else if (a === "errxsend") { m.busy = true; this._renderModal(); cfg("send").then((r) => { m.busy = false; re(); const S = r.send || {}; this._toast(S.sent ? `${S.n} ${S.n === 1 ? "Fehler" : "Fehler"} gesendet` : S.why === "nichts" ? "Nichts Neues zu senden" : S.why === "noch nicht" ? "Server nimmt Fehlerberichte noch nicht an" : S.why === "zu oft" ? "Gerade erst gesendet – in einer Stunde wieder möglich" : "Server nicht erreichbar – später erneut"); }).catch(() => { m.busy = false; re(); fail(); }); }
+    else if (a === "errxsend") { m.busy = true; this._renderModal(); cfg("send").then((r) => { m.busy = false; re(); const S = r.send || {}; this._toast(S.sent ? (S.n ? `${S.n} Fehler gesendet` : "Gemeldet: keine neuen Fehler") : S.why === "nichts" ? "Nichts Neues zu senden" : S.why === "noch nicht" ? "Server nimmt Fehlerberichte noch nicht an" : S.why === "zu oft" ? "Gerade erst gesendet – in einer Stunde wieder möglich" : "Server nicht erreichbar – später erneut"); }).catch(() => { m.busy = false; re(); fail(); }); }
     else if (a === "errxdel") { m.mode = "del"; this._renderModal(); }
     else if (a === "errxdelok") cfg("forget").then((r) => { m.mode = "main"; re(); this._toast(r.forgotten ? "Gelöscht, Senden aus" : "Hier gelöscht, Server nicht erreichbar"); }).catch(fail);
   }
-  /* ================= Version der Oberfläche (2026.11.4.12) =================
+  /* ================= Version der Oberfläche (2026.11.5b12 / 2026.11.4.12) =================
      Nach einem Update läuft eine offene Seite (Wandtablet, App, Browser-Tab) mit dem alten panel.js weiter, bis sie neu geladen
      wird – Home Assistant verbindet sich nach dem Neustart einfach wieder. Alte Fehler tauchen dann unter der neuen Version auf.
      Die Seite vergleicht deshalb ihre eigene Version (FE_VER) mit der installierten und bittet ums Neuladen. */
@@ -14616,6 +17557,264 @@ class FensterHeizungPanel extends HTMLElement {
     go.addEventListener("click", () => location.reload());
     x.addEventListener("click", () => { this._feHide = this._feNew; el.remove(); });
     sr.appendChild(el);
+  }
+  /* ================= Umfragen =================
+     Popup beim Öffnen (nur Administratoren, nie im Tablet-Modus), Karte auf der Startseite, Punkt am Einstellungen-Knopf und
+     Liste unter Einstellungen → System → Umfragen. Was gesendet wird und wann das Popup erscheinen darf, entscheidet surveys.py.
+     Titel und Texte kommen vom Server und werden immer als reiner Text gezeigt (esc), ohne Links. */
+  _umfS() { return this._umfD || { ok: false, on: true, popup: true, surveys: [], prompt: "", mine: 0, version: "", channel: "stable", last_ok: 0, err: "", code: "" }; }
+  _umfWS(act, extra = {}) {
+    return this._hass.callWS({ type: "fenster_heizung/surveys", act, ...extra }).then((r) => { this._umfD = r; this._umfTs = Date.now(); return r; });
+  }
+  _umfFind(id) { return this._umfS().surveys.find((s) => s.id === id); }
+  _umfInit() {
+    this._umfWS("get").then((r) => { this._render(); if (r.prompt) setTimeout(() => this._umfTry(0), 6000); }).catch(() => { /* Umfragen sind optional */ });
+  }
+  /* Stand ab und zu neu holen (lokal, ohne Internet), damit Karte und Punkt auch bei lange offener Seite stimmen */
+  _umfFresh() {
+    if (!this._admin() || !this._umfTs || Date.now() - this._umfTs < 600000) return;
+    this._umfTs = Date.now();
+    const sig = (r) => JSON.stringify((r.surveys || []).map((s) => [s.id, s.rev, s.status, s.card])), old = sig(this._umfS());
+    this._umfWS("get").then((r) => { if (sig(r) !== old) this._render(); }).catch(() => {});
+  }
+  /* Popup: nie zusammen mit der Frage zur Versions-Statistik oder zu Fehlerberichten, nie über einem anderen Fenster */
+  _umfTry(n) {
+    const S = this._umfS(), id = S.prompt;
+    if (!id || n > 12 || this._umfAsked || this._askShown || !this._admin() || this._tmOn()) return;
+    const sts = this._stsD, C = (this._errD && this._errD.cfg) || null;
+    if (sts && !sts.asked) return;   /* erst die Statistik-Frage; die Umfrage kommt beim nächsten Öffnen */
+    if (C && !C.asked && (C.stats_on || C.channel === "beta")) return;
+    const typing = this.shadowRoot && this.shadowRoot.activeElement && /INPUT|TEXTAREA|SELECT/.test(this.shadowRoot.activeElement.tagName);
+    if ((!sts && n < 3) || this._modal || this._blOn() || this._edit || typing || !this.isConnected || document.visibilityState === "hidden") { setTimeout(() => this._umfTry(n + 1), 20000); return; }
+    const s = this._umfFind(id);
+    if (!s || s.status !== "open") return;
+    this._umfAsked = true;
+    this._umfOpen(id, { popup: true });
+    this._umfWS("shown", { sid: id }).catch(() => {});
+  }
+  _umfDay(d) { return d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : ""; }
+  _umfCount(s) { return s.questions.length === 1 ? "Eine Frage" : `${s.questions.length} Fragen`; }
+  _umfMin(s) { const m = Math.max(1, Math.round(s.questions.length / 3)); return `etwa ${m} ${m === 1 ? "Minute" : "Minuten"}`; }
+  _umfOpenList() { return this._umfS().surveys.filter((s) => s.dot); }
+  /* ---- Startseite, Kopfzeile, Einstellungen */
+  _umfCard() {
+    this._umfFresh();
+    if (!this._admin() || this._edit) return "";
+    const s = this._umfS().surveys.find((x) => x.card);
+    if (!s) return "";
+    const pend = s.status === "pending", test = s.state === "test" ? "Test · " : "";
+    const sub = pend ? "Deine Antwort ist noch nicht angekommen." : `${test}${this._umfCount(s)} · ${this._umfMin(s)}${s.to ? ` · bis ${this._umfDay(s.to)}` : ""}`;
+    return `<div class="card umfc"><div class="umfct"><span class="umfci">${ic("poll", 26)}</span><div><b>Umfrage: ${esc(s.title)}</b><span>${sub}</span></div></div>
+      <div class="gbtns umfcb"><button class="btn2 pri" data-act="${pend ? "umfsend" : "umfopen1"}" data-id="${s.id}"${s.busy ? " disabled" : ""}>${pend ? "Erneut senden" : "Mitmachen"}</button><button class="btn2" data-act="umfsnooze" data-id="${s.id}">Später</button></div></div>`;
+  }
+  _umfDot() {
+    const main = this.shadowRoot && this.shadowRoot.getElementById("main");
+    if (!main) return;
+    const on = this._admin() && this._umfOpenList().length > 0;
+    main.querySelectorAll('.bar .pillbtn[data-act="mdst"]').forEach((b) => { b.classList.toggle("umfdot", on); b.setAttribute("aria-label", on ? "Einstellungen · Umfrage offen" : "Einstellungen"); });
+  }
+  _umfRow(row) {
+    const S = this._umfS(), n = this._umfOpenList().length;
+    const sub = !S.on ? "Aus · es wird nichts abgerufen" : n ? `${n === 1 ? "Eine Umfrage ist" : `${n} Umfragen sind`} offen` : "Fragen des Entwicklers · Mitmachen ist freiwillig";
+    return row("poll", "Umfragen", sub, "umfopen", "", n ? `<em class="sxc ok umfnew">Neu</em>` : S.on ? "" : `<em class="sxc off">Aus</em>`);
+  }
+  /* ---- Fenster */
+  _umfOpen(id, o = {}) {
+    const s = this._umfFind(id);
+    if (!s) { this._toast("Diese Umfrage gibt es nicht mehr"); return; }
+    const m = { type: "umf", id, rev: s.rev, popup: !!o.popup, from: o.from || "", mode: "q", step: 0, ans: {}, err: "", busy: false };
+    if (s.status === "ended" || s.status === "answered") m.mode = "res";
+    else {
+      const d = (this._umfDraft || {})[id];
+      m.ans = JSON.parse(JSON.stringify((d && d.rev === s.rev ? d.ans : s.mine) || {}));
+      m.step = s.status === "pending" ? s.questions.length - 1 : d && d.rev === s.rev ? Math.min(d.step, s.questions.length - 1) : 0;
+      if (s.status === "pending") m.err = "offline";
+    }
+    this._modal = m;
+    this._renderModal();
+  }
+  _umfList() { this._modal = { type: "umf", mode: "list" }; this._renderModal(); }
+  _umfDone(q, v) { return q.type === "text" ? true : q.type === "multi" ? Array.isArray(v) && v.length > 0 : v !== undefined && v !== null; }
+  _umfAnswers(s, ans) {
+    const out = {};
+    for (const q of s.questions) { const v = ans[q.id]; if (q.type === "text") { if (String(v || "").trim()) out[q.id] = String(v).trim(); } else if (v !== undefined && this._umfDone(q, v)) out[q.id] = v; }
+    return out;
+  }
+  _umfReady(s, ans) { return s.questions.every((q) => this._umfDone(q, ans[q.id])) && Object.keys(this._umfAnswers(s, ans)).length > 0; }
+  _umfSendBox(s, ans) {
+    const S = this._umfS(), n = Object.keys(this._umfAnswers(s, ans)).length;
+    return `Deine ${n === 1 ? "Antwort" : `${n} Antworten`}, die Version ${esc(S.version)}, Kanal ${S.channel === "beta" ? "Beta" : "Stabil"}${s.state === "test" ? ", dein Testcode" : ""} und ein Zufallscode nur für diese Umfrage.`;
+  }
+  _umfErr(e) {
+    return { offline: "Der Server ist gerade nicht erreichbar. Deine Antworten sind gespeichert.", kurz: "Bitte kurz warten und noch einmal senden.",
+      voll: "Diese Umfrage nimmt keine Antworten mehr an.", beendet: "Diese Umfrage ist inzwischen beendet.", veraltet: "Die Fragen wurden geändert. Bitte öffne die Umfrage neu.",
+      unbekannt: "Diese Umfrage gibt es nicht mehr.", abgelehnt: "Der Server hat die Antwort nicht angenommen. Vielleicht hilft ein Update der Integration.",
+      antworten: "Bitte alle Fragen beantworten.", laeuft: "Wird gerade gesendet …" }[e] || "Das hat nicht geklappt. Bitte später noch einmal versuchen.";
+  }
+  _umfWrap(title, sub, body, x = "umfx") {
+    return `<div class="ov" data-act="${x}"></div><div class="sheet stssh umfsh" role="dialog" aria-modal="true" aria-label="${title}"><div class="sh"><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div><button class="ibtn" data-act="${x}" aria-label="Schließen">${ic("close", 20)}</button></div>${body}</div>`;
+  }
+  _umfModal() {
+    const m = this._modal, S = this._umfS();
+    if (m.mode === "list") return this._umfListHtml();
+    if (m.mode === "del") {
+      return this._umfWrap("Antworten löschen?", "", `<div class="stsbox">Alle Antworten, die diese Installation gesendet hat, werden auf dem Server gelöscht – auch zu beendeten Umfragen.</div>
+        <div class="gbtns"><button class="btn2" data-act="umflist">Abbrechen</button><button class="btn2 stsdan" data-act="umfdelok"${m.busy ? " disabled" : ""}>${m.busy ? "Löscht …" : "Löschen"}</button></div>`, "umflist");
+    }
+    const s = this._umfFind(m.id);
+    if (!s || s.rev !== m.rev) return this._umfWrap("Umfrage", "", `<div class="stsbox">${this._umfErr(m.err || (s ? "veraltet" : "unbekannt"))}</div><div class="gbtns"><button class="btn2 pri" data-act="umfx">Schließen</button></div>`);
+    if (m.mode === "wd") {
+      return this._umfWrap("Antwort zurückziehen?", esc(s.title), `<div class="stsbox">Deine Antwort wird auf dem Server und hier gelöscht. Solange die Umfrage läuft, kannst du später neu antworten.</div>
+        <div class="gbtns"><button class="btn2" data-act="umfwdno">Abbrechen</button><button class="btn2 stsdan" data-act="umfwdok"${m.busy ? " disabled" : ""}>${m.busy ? "Löscht …" : "Zurückziehen"}</button></div>`, "umfwdno");
+    }
+    return m.mode === "res" ? this._umfResHtml(s) : this._umfQHtml(s);
+  }
+  _umfQHtml(s) {
+    const m = this._modal, n = s.questions.length, i = Math.min(m.step, n - 1), q = s.questions[i], v = m.ans[q.id], last = i === n - 1;
+    const pick = (on, round, t, val) => `<button class="ehchk${on ? " on" : ""}" data-act="umfpick" data-k="${val}" role="${round ? "radio" : "checkbox"}" aria-checked="${on}"><i class="${round ? "umfr" : ""}">${on ? ic("check", 16) : ""}</i><span>${t}</span></button>`;
+    let body = "";
+    if (q.type === "one" || q.type === "multi") {
+      body = `<div role="${q.type === "one" ? "radiogroup" : "group"}">${q.options.map((o, k) => pick(q.type === "one" ? v === k : (v || []).includes(k), q.type === "one", esc(o), k)).join("")}</div>`;
+    } else if (q.type === "stars") {
+      body = `<div class="umfstars" role="radiogroup">${[1, 2, 3, 4, 5].map((k) => `<button class="${typeof v === "number" && k <= v ? "on" : ""}" data-act="umfstar" data-k="${k}" role="radio" aria-checked="${v === k}" aria-label="${k} von 5 Sternen">★</button>`).join("")}</div>
+        <div class="umfscale"><span>gar nicht</span><span>sehr</span></div>${q.na ? pick(v === "na", true, "Nutze ich nicht", "na") : ""}`;
+    } else {
+      body = `<textarea class="umfta" data-f="umftext" maxlength="500" rows="4" aria-label="${esc(q.text)}" placeholder="Deine Antwort">${esc(v || "")}</textarea><div class="mut sm umfhint">Bitte keine Namen oder Adressen. <span id="umfn">${String(v || "").length}</span> / 500</div>`;
+    }
+    const ready = this._umfReady(s, m.ans), next = this._umfDone(q, v);
+    const dead = ["voll", "beendet", "veraltet", "unbekannt"].includes(m.err);
+    const back = i ? `<button class="btn2" data-act="umfprev">Zurück</button>` : m.popup && s.status === "open" ? `<button class="btn2" data-act="umfx">Später</button>` : `<button class="btn2" data-act="umfx">Abbrechen</button>`;
+    const go = last
+      ? `<button class="btn2 pri" id="umfgo" data-act="umfsubmit"${!ready || m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : m.err ? "Erneut senden" : "Absenden"}</button>`
+      : `<button class="btn2 pri" id="umfgo" data-act="umfnext"${next ? "" : " disabled"}>Weiter</button>`;
+    const sub = `${s.state === "test" ? "Test · " : ""}${n > 1 ? `Frage ${i + 1} von ${n}` : "Eine Frage"}${i ? "" : ` · ${this._umfMin(s)}`}`;
+    return this._umfWrap(esc(s.title), sub, `${n > 1 ? `<div class="umfprog" aria-hidden="true">${s.questions.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>` : ""}
+      <div class="umfq">${esc(q.text)}${q.type === "text" ? ` <small>(freiwillig)</small>` : q.type === "multi" ? ` <small>(mehrere möglich)</small>` : ""}</div>${body}
+      ${last ? `<div class="gbox"><b>Das wird gesendet</b><span id="umfbox">${this._umfSendBox(s, m.ans)}</span><br><span class="mut">Kein Name, keine Räume, keine Geräte, keine Messwerte.</span></div>` : ""}
+      ${m.err ? `<div class="umfmsg" role="alert">${this._umfErr(m.err)}</div>` : ""}
+      <div class="gbtns umffoot">${dead ? `<button class="btn2 pri" data-act="umfx">Schließen</button>` : back + go}</div>
+      ${!i && s.status === "open" && !dead ? `<div class="umfctr"><button class="lnk" data-act="umfnever">Bei dieser Umfrage nicht mehr fragen</button></div>` : ""}`);
+  }
+  /* Ergebnis als Balken (nur Zahlen, wenn der Entwickler es freigegeben hat) */
+  _umfBars(s) {
+    const R = s.result, mine = s.mine || {};
+    if (!R) return "";
+    const bar = (t, pct, me) => `<div class="umfbar${me ? " me" : ""}"><div><span>${t}${me ? " · deine Wahl" : ""}</span><b>${pct} %</b></div><i><u style="width:${pct}%"></u></i></div>`;
+    const part = s.questions.filter((q) => R.q[q.id]).map((q) => {
+      const x = R.q[q.id], pct = (c) => (x.n ? Math.round((c / x.n) * 100) : 0), v = mine[q.id];
+      const rows = q.type === "stars"
+        ? [5, 4, 3, 2, 1].map((k) => { const sum = x.counts.reduce((a, c) => a + c, 0); return bar(`${k} ${k === 1 ? "Stern" : "Sterne"}`, sum ? Math.round((x.counts[k - 1] / sum) * 100) : 0, v === k); }).join("")
+        : q.options.map((o, k) => bar(esc(o), pct(x.counts[k]), q.type === "multi" ? Array.isArray(v) && v.includes(k) : v === k)).join("");
+      const extra = q.type === "stars" && x.avg ? `Durchschnitt ${num(x.avg, 1)} von 5` : q.type === "multi" ? "Mehrfachauswahl" : "";
+      return `${s.questions.length > 1 ? `<div class="umfrq">${esc(q.text)}</div>` : ""}${extra ? `<div class="mut sm umfex">${extra}</div>` : ""}${rows}`;
+    }).join("");
+    return `<div class="lsec umfls">${s.status === "ended" ? "Ergebnis" : "Zwischenstand"} · ${R.n} Antworten</div>${part}`;
+  }
+  _umfMine(s) {
+    const mine = s.mine || {};
+    const val = (q) => { const v = mine[q.id]; if (v === undefined) return "–"; if (q.type === "one") return esc(q.options[v]); if (q.type === "multi") return v.map((k) => esc(q.options[k])).join(", "); if (q.type === "stars") return v === "na" ? "Nutze ich nicht" : `${v} von 5 Sternen`; return esc(v); };
+    return `<div class="lsec umfls">Deine Antworten</div><div class="stsrows umfmine">${s.questions.map((q) => `<div><span>${esc(q.text)}</span><b>${val(q)}</b></div>`).join("")}</div>`;
+  }
+  _umfResHtml(s) {
+    const m = this._modal, ended = s.status === "ended", mine = !!(s.mine && s.sent), bars = this._umfBars(s);
+    if (ended) {
+      return this._umfWrap(esc(s.title), `Beendet${s.to ? ` · Ende ${this._umfDay(s.to)}` : ""}`, `${bars || `<div class="stsbox">Diese Umfrage ist beendet. Zu ihr wird kein Ergebnis gezeigt.</div>`}${mine && !bars ? this._umfMine(s) : ""}
+        <div class="gbtns umffoot"><button class="btn2 pri" data-act="umfx">Schließen</button></div>`);
+    }
+    return this._umfWrap(m.just ? "Danke!" : esc(s.title), m.just ? "Deine Antwort ist angekommen" : `Gesendet am ${this._umfDay(new Date(s.sent * 1000).toLocaleDateString("sv-SE"))}`,
+      `<div class="umfok">${ic("check", 34)}</div><div class="mut sm umfuntil">${s.to ? `Bis zum ${this._umfDay(s.to)}` : "Solange die Umfrage läuft,"} kannst du sie ändern oder zurückziehen.</div>${bars || this._umfMine(s)}
+       <div class="gbtns umffoot"><button class="btn2" data-act="umfedit">Antwort ändern</button><button class="btn2 pri" data-act="umfx">Fertig</button></div>
+       <div class="umfctr"><button class="lnk" data-act="umfwd">Antwort zurückziehen</button></div>`);
+  }
+  _umfListHtml() {
+    const S = this._umfS(), L = S.surveys;
+    const row = (s) => {
+      const st = s.status, open = st === "open" || st === "pending";
+      const sub = st === "ended" ? `${s.to ? `Ende ${this._umfDay(s.to)} · ` : ""}${s.result ? "Ergebnis ansehen" : "beendet"}` : st === "answered" ? (s.to ? `Ändern bis ${this._umfDay(s.to)}` : "Ändern, solange sie läuft") : st === "pending" ? "Noch nicht angekommen · erneut senden" : `${this._umfCount(s)}${s.to ? ` · bis ${this._umfDay(s.to)}` : ""}`;
+      const chip = s.state === "test" ? ["wa", "Test"] : st === "ended" ? ["off", "Vorbei"] : st === "answered" ? ["ok", "Gesendet"] : st === "pending" ? ["wa", "Offen"] : st === "declined" ? ["", "Offen"] : ["ok", "Neu"];
+      return `<button class="sxrow" data-act="umfitem" data-id="${s.id}"><span class="sxi">${ic("poll", 20)}</span><span class="sxt"><b>${esc(s.title)}</b><small>${open && s.state === "test" ? "Nur mit deinem Testcode · " : ""}${sub}</small></span><em class="sxc ${chip[0]}">${chip[1]}</em><span class="sxg">${ic("chev", 16)}</span></button>`;
+    };
+    const sec = (t, st) => { const l = L.filter((s) => st.includes(s.status)); return l.length ? `<div class="lsec umfls">${t}</div><div class="umfrows">${l.map(row).join("")}</div>` : ""; };
+    const seg = (label, on, act, hint) => `<div class="of"><div class="ol"><b>${label}</b>${hint ? `<small class="mut sm umfhint">${hint}</small>` : ""}</div><div class="oc"><div class="seg oseg" role="group" aria-label="${label}"><button class="${on ? "" : "sel"}" data-act="${act}" data-k="0" aria-pressed="${!on}">Aus</button><button class="${on ? "sel" : ""}" data-act="${act}" data-k="1" aria-pressed="${on}">An</button></div></div></div>`;
+    const lists = sec("Offen", ["open", "pending", "declined"]) + sec("Beantwortet", ["answered"]) + sec("Beendet", ["ended"]);
+    const empty = !S.on ? "„Umfragen laden“ ist aus. Es wird nichts abgerufen." : S.err && S.err !== "noch nicht" ? "Die Umfragen konnten zuletzt nicht abgerufen werden. Der nächste Versuch kommt von allein." : "Gerade gibt es keine Umfrage.";
+    return this._umfWrap("Umfragen", "Einstellungen › System", `${S.on && lists ? lists : `<div class="stsbox">${empty}</div>`}
+      <div class="umfopts">${seg("Umfragen laden", S.on, "umfon", "Etwa 1× pro Tag, ohne Angaben zu dir")}${S.on ? seg("Neue Umfragen als Popup zeigen", S.popup, "umfpop", "") : ""}</div>
+      ${S.mine ? `<button class="lnk" data-act="umfdel">Meine Antworten auf dem Server löschen</button>` : ""}
+      <div class="stslks"><a class="stslk" href="https://github.com/Maddog3010/ha-fenster-heizung/blob/beta/README.md#umfragen-und-datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz</a></div>`, "close");
+  }
+  /* Beim Schließen merken, was schon ausgefüllt war */
+  _umfKeep() {
+    const m = this._modal;
+    if (m && m.type === "umf" && m.mode === "q" && Object.keys(m.ans).length) { this._umfDraft = this._umfDraft || {}; this._umfDraft[m.id] = { rev: m.rev, step: m.step, ans: m.ans }; }
+  }
+  _umfInput(t) {
+    const m = this._modal;
+    if (!m || m.type !== "umf" || m.mode !== "q") return;
+    const s = this._umfFind(m.id); if (!s) return;
+    const q = s.questions[m.step]; if (!q || q.type !== "text") return;
+    m.ans[q.id] = t.value;
+    const sr = this.shadowRoot, n = sr.getElementById("umfn"), box = sr.getElementById("umfbox"), go = sr.getElementById("umfgo");
+    if (n) n.textContent = String(t.value.length);
+    if (box) box.innerHTML = this._umfSendBox(s, m.ans);
+    if (go && go.dataset.act === "umfsubmit") go.disabled = m.busy || !this._umfReady(s, m.ans);
+  }
+  _umfSubmit(act, id, extra = {}) {
+    const m = this._modal && this._modal.type === "umf" ? this._modal : null, mine = () => this._modal === m;
+    if (m) { m.busy = true; m.err = ""; this._renderModal(); }
+    this._umfWS(act, { sid: id, ...extra }).then((r) => {
+      if (r.sent) {
+        if (this._umfDraft) delete this._umfDraft[id];
+        if (m && mine()) { m.busy = false; m.mode = "res"; m.just = true; this._renderModal(); } else this._toast("Antwort gesendet – danke!");
+      } else if (m && mine()) { m.busy = false; m.err = r.error || "offline"; this._renderModal(); }
+      else this._toast(this._umfErr(r.error));
+      this._render();
+    }).catch(() => { if (m && mine()) { m.busy = false; m.err = "x"; this._renderModal(); } else this._toast("Das ging nicht"); });
+  }
+  _umfAct(a, b) {
+    const m = this._modal, id = b.dataset.id, k = b.dataset.k, fail = () => this._toast("Das ging nicht");
+    const re = () => { if (this._modal && this._modal.type === "umf") this._renderModal(); this._render(); };
+    if (a === "umfopen") { this._umfList(); this._umfWS("get").then(re).catch(() => {}); return; }
+    if (a === "umfopen1") { this._umfOpen(id); return; }
+    if (a === "umfsnooze") { this._umfWS("later", { sid: id }).then(() => { this._render(); this._toast("Du findest sie unter Einstellungen → System → Umfragen"); }).catch(fail); return; }
+    if (a === "umfsend") { this._umfSubmit("send", id); return; }
+    if (a === "umfcode") {
+      const el = this.shadowRoot.querySelector('[data-f="umfcode"]'), code = String((el && el.value) || "").trim();
+      this._umfWS("code", { code: code.slice(0, 20) }).then((r) => {
+        this._renderModal(); this._render();
+        this._toast(r.error === "code" ? "Format: T-XXXX-XXXX" : !r.on ? "„Umfragen laden“ ist aus" : !r.fetched ? "Gespeichert – Server nicht erreichbar" : !r.code ? "Testcode entfernt" : r.tests ? `${r.tests} Test-Umfrage${r.tests === 1 ? "" : "n"} gefunden` : "Keine Test-Umfrage – stimmt der Code?");
+      }).catch(fail);
+      return;
+    }
+    if (!m || m.type !== "umf") return;
+    const s = m.id ? this._umfFind(m.id) : null, q = s && s.questions[m.step];
+    if (a === "umfx") { this._umfKeep(); if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); }
+    else if (a === "umflist") { this._umfList(); }
+    else if (a === "umfitem") this._umfOpen(id, { from: "list" });
+    else if (a === "umfpick" && q) { const v = k === "na" ? "na" : +k; if (q.type === "multi") { const l = m.ans[q.id] || []; m.ans[q.id] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v].sort(); } else m.ans[q.id] = v; this._renderModal(); }
+    else if (a === "umfstar" && q) { m.ans[q.id] = +k; this._renderModal(); }
+    else if (a === "umfnext" && s) { if (this._umfDone(q, m.ans[q.id])) { m.step = Math.min(s.questions.length - 1, m.step + 1); m.err = ""; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; } }
+    else if (a === "umfprev") { m.step = Math.max(0, m.step - 1); this._renderModal(); }
+    else if (a === "umfsubmit" && s) { if (this._umfReady(s, m.ans) && !m.busy) this._umfSubmit("answer", m.id, { answers: this._umfAnswers(s, m.ans) }); }
+    else if (a === "umfnever") this._umfWS("never", { sid: m.id }).then(() => { if (this._umfDraft) delete this._umfDraft[m.id]; if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); this._toast("Alles klar – sie bleibt unter Einstellungen → System → Umfragen"); }).catch(fail);
+    else if (a === "umfedit" && s) { m.mode = "q"; m.step = 0; m.ans = JSON.parse(JSON.stringify(s.mine || {})); m.err = ""; m.just = false; this._renderModal(); }
+    else if (a === "umfwd") { m.mode = "wd"; this._renderModal(); }
+    else if (a === "umfwdno") { m.mode = "res"; this._renderModal(); }
+    else if (a === "umfwdok") {
+      m.busy = true; this._renderModal();
+      this._umfWS("withdraw", { sid: m.id }).then((r) => {
+        m.busy = false;
+        if (!r.withdrawn) { this._renderModal(); this._toast("Server nicht erreichbar – bitte später noch einmal"); return; }
+        if (this._modal === m) this._umfList();
+        this._render(); this._toast("Antwort gelöscht");
+      }).catch(() => { m.busy = false; this._renderModal(); fail(); });
+    }
+    else if (a === "umfon" || a === "umfpop") this._umfWS("opts", a === "umfon" ? { on: k === "1" } : { popup: k === "1" }).then(re).catch(fail);
+    else if (a === "umfdel") { m.mode = "del"; this._renderModal(); }
+    else if (a === "umfdelok") {
+      m.busy = true; this._renderModal();
+      this._umfWS("forget").then((r) => { if (this._modal === m) this._umfList(); this._render(); this._toast(r.failed ? "Server nicht erreichbar – bitte später noch einmal" : "Deine Antworten sind gelöscht"); }).catch(() => { m.busy = false; this._renderModal(); fail(); });
+    }
   }
   /* ================= Sponsor-Lounge (Konzept Sponsor-Bereich 2.0, Stufen S1 + S2) und Sponsor Max 1 =================
      Eigene Seite statt Dialog, erreichbar über das Herz/den Stern im Kopf, die Startseite und die Einstellungen.
@@ -14710,7 +17909,7 @@ class FensterHeizungPanel extends HTMLElement {
     const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${g}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
-    const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
+    const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, die Haus-&-Grundriss-Addons (Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge) und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
     return `<div class="lgtop">${b1}${b2}</div>${this._supCard(mx || dev)}<div class="lg2 s3row">${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}</div>${mx || dev ? this._mxSection() + this._mqCards() : ""}<div class="lg3">${b3}${b4a}${b4b}</div>${up}`;
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
@@ -14733,7 +17932,8 @@ class FensterHeizungPanel extends HTMLElement {
       ["sun", "Morgen-Briefing", "Dein Tag jeden Morgen aufs Handy", "max", "brief", "#fbbf24"], ["house", "Jahres-Poster", "Dein Jahr als Poster zum Drucken", "max", "poster", "#fbbf24"],
       ["lamp", "Uhr-Stile & Verläufe", "Für Kopf und Tablet-Ruhemodus", "", "look", "#a78bfa"], ["pvRoof", "Energie-Coach", "Jeden Montag 3 Tipps mit Euro-Betrag", "neu", "coach", "#fbbf24"],
       ["house", "Monatsbericht", "„Dein Haus im Monat“ als Bild zum Teilen", "neu", "report", "#2dd4bf"], ["person", "Wunsch des Monats", "Abstimmen, was als Nächstes kommt", "neu", "wish", "#f472b6"],
-      ["humidity", "Wohnklima-Zeugnis", "Schulnoten für jeden Raum, jede Woche", "max", "wk", "#fbbf24"], ["euro", "Heizkosten je Raum", "Welcher Raum wie viel Heizung kostet", "max", "hk", "#fbbf24"], ["tvset", "Wand-Tablet-Extras", "Nachts dunkel, Alarm als Vollbild", "max", "tb", "#fbbf24"]];
+      ["humidity", "Wohnklima-Zeugnis", "Schulnoten für jeden Raum, jede Woche", "max", "wk", "#fbbf24"], ["euro", "Heizkosten je Raum", "Welcher Raum wie viel Heizung kostet", "max", "hk", "#fbbf24"], ["tvset", "Wand-Tablet-Extras", "Nachts dunkel, Alarm als Vollbild", "max", "tb", "#fbbf24"],
+      ["house", "Haus & Grundriss ★", "Belegung, Zeitreise, WLAN, Leitungen im Plan", "max", "m0", "#fbbf24"]];
     const tag = (t) => t === "neu" ? `<em class="lgtag neu">NEU</em>` : t === "max" ? `<em class="lgtag mx">★ MAX</em>` : t === "bald" ? `<em class="lgtag">BALD</em>` : "";
     const a4 = `<div class="lgh4" id="lgget">Was du bekommst – Auswahl</div><div class="lgget">${T.map(([k, t, sub, tg, id, c]) => `<button class="lgxt2" style="--c:${c}" data-act="lgxex" data-k="${id}">${tag(tg)}${this._gx(k, 36, { on: true, lvl: 80 })}<b>${esc(t)}</b><small>${sub}</small></button>`).join("")}</div>`;
     const tiers = `<div class="lgtiers"><div class="lgt"><b>♥ Sponsor <em class="lgprice">$1 im Monat · $5 einmalig</em></b><small>monatlich oder einmalig (1 Jahr) · alle Extras, Vorabversionen, Hausfluss</small><em class="lgbeta">Ab 2026.11.2: Beta-Versionen 3 Tage nach Erscheinen installierbar</em></div><div class="lgt mx"><b><span class="lggd">★</span> Sponsor Max <em class="lgprice">$3 im Monat · $10 einmalig</em></b><small>monatlich oder einmalig 3 Monate (danach bis 1 Jahr Sponsor) · zusätzlich Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Beta-Kanal 30 Tage</small><em class="lgbeta mx">Ab 2026.11.2: Beta-Versionen sofort installierbar</em></div></div>`;
@@ -14749,6 +17949,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "lgxname") { this._spnPref({ name_head: !this._spnS().saved_prefs.name_head }); return; }
     if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) this._spnPref({ badge: true, badge_style: k }); return; }
     if (a === "lgxgo") { const el = this.shadowRoot.getElementById(k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("hzflash"); setTimeout(() => el.classList.remove("hzflash"), 1600); } return; }
+    if (a === "lgxm0go") { this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "ad"; this._stS = ""; this._adTab = "inst"; this._render(); return; }
     if (a === "lgxex") { this._modal = { type: "lgex", k }; this._renderModal(); return; }
     if (a === "lgxposter") { this._modal = { type: "lgposter" }; this._renderModal(); return; }
     if (a === "lgxbrief") { this._modal = { type: "lgbrief" }; this._lgBLoad(true); this._renderModal(); return; }
@@ -14779,8 +17980,9 @@ class FensterHeizungPanel extends HTMLElement {
         wk: ["humidity", "Wohnklima-Zeugnis ★", "Ein Zeugnis wie in der Schule: Jeder Raum bekommt Noten für Temperatur, Luftfeuchte, Lüften und Schimmelrisiko, das Haus eine Gesamtnote – jede Woche und jeden Monat, mit einem Tipp zum schlechtesten Fach."],
         hk: ["euro", "Heizkosten je Raum ★", "Zeigt in Euro, welcher Raum wie viel Heizung kostet: Elektroheizer gemessen, Thermostate geschätzt und – mit Zähler – genau auf deinen Verbrauch abgeglichen. Dazu, was offene Fenster beim Heizen gekostet haben."],
         tb: ["tvset", "Wand-Tablet-Extras ★", "Das Tablet an der Wand wacht bei Bewegung auf, zeigt Uhr und Räume, wird nachts dunkel und zeigt einen Alarm aus Modul 11 sofort als Vollbild. Dazu Schnellaktionen und Einbrennschutz."],
+        m0: ["house", "Haus & Grundriss ★", "Alle Addons von Modul 0: Belegung färbt jeden Raum nach der Nutzung, die Zeitreise zeigt Temperatur, Fenster und Bewegung Tag für Tag zurück, die WLAN-Karte schätzt die Funkstärke je Raum, der Leitungsplan hält Strom, Wasser und Daten in der Wand fest (mit Wandansicht). Dazu Möbel-Pakete und Fahrzeuge in echten Maßen. Schnitt, Dachschrägen, Geräte und Saugroboter bleiben für alle frei."],
         wish: ["person", "Wunsch des Monats", "Sponsoren stimmen jeden Monat auf GitHub ab, was als Nächstes gebaut wird – der Gewinner kommt in die Roadmap. Max-Sponsoren können selbst Wünsche vorschlagen."] }[m.k] || ["plug", "Extra", ""];
-      return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px"><a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a></div>`, false);
+      return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px">${this._spnS().active ? "" : `<a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a>`}${m.k === "m0" && this._lgMax() ? `<button class="btn2 pri" data-act="lgxm0go">Addons öffnen</button><button class="btn2" data-act="close">Schließen</button>` : ""}</div>`, false);
     }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
@@ -14875,7 +18077,10 @@ class FensterHeizungPanel extends HTMLElement {
   _mqRows(mx, P, li, sw) {
     const N = this._mqNames();
     if (mx && !this._mqx) this._mqLoad();
-    return ["wk", "hk", "tb"].map((k) => mx
+    const m0 = mx
+      ? li(`<button class="mqnm" data-act="lgxex" data-k="m0">Haus &amp; Grundriss ★</button><em class="mqnew">ADDONS</em>`, `<button class="mqlock" data-act="lgxex" data-k="m0" style="color:inherit">Ansehen</button>`)
+      : li(`<span class="mut">Haus &amp; Grundriss</span>`, `<button class="mqlock" data-act="lgxex" data-k="m0">🔒 Sponsor Max</button>`);
+    return m0 + ["wk", "hk", "tb"].map((k) => mx
       ? li(`<button class="mqnm" data-act="mqxset" data-k="${k}">${N[k]}</button><em class="mqnew">NEU</em>`, sw("mqxtog", !!P["mx_" + k], N[k], k))
       : li(`<span class="mut">${N[k]}</span>`, `<button class="mqlock" data-act="mqxinfo" data-k="${k}">🔒 Sponsor Max</button>`)).join("");
   }
@@ -15375,7 +18580,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._hass || this._efxBusy || (this._efxD && !force)) return;
     this._efxBusy = true;
     this._hass.callWS({ type: "fenster_heizung/ef_get" }).then((r) => { this._efxD = r; }).catch(() => { if (!this._efxD || this._efxD.err) { this._efxD = { locked: true, cfg: null, err: true }; setTimeout(() => { if (this._efxD && this._efxD.err) this._efxLoad(true); }, 3000); } })  /* letzten Stand behalten, sonst gleich neu versuchen */
-      .finally(() => { this._efxBusy = false; if (this._mdActive() === "ef") this._render(); });
+      .finally(() => { this._efxBusy = false; if (this._mdSees("ef")) this._render(); });
   }
   _efxPut(cfg) {
     this._efBandV = (this._efBandV || 0) + 1;  /* Banner sofort neu zeichnen */
@@ -15517,7 +18722,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._efxSp()) return `<div class="card empty">${ic("heart", 34)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Nur für Sponsoren</div>Der Hausfluss gehört zu den Extras für Sponsoren.<br><button class="btn2 pri" style="margin-top:12px" data-act="spnopen">Sponsor-Bereich öffnen</button></div>`;
     const c = this._efxCfg(), adm = this._admin(), list = EF_POS ? Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on) : [], nodes = list.map((p) => c.nodes[p]);
     if (!list.length) return `<div class="card empty">${ic("energy", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Kacheln</div>Lege Solar, Netz, Akku und Verbraucher als Kacheln um dein Haus an.${adm ? `<br><div style="margin-top:12px;text-align:left"><div class="efsec" style="margin-bottom:6px">Schnellstart mit deinen Sensoren</div>${this._efxHausHtml(adm)}<div class="efsec" style="margin:12px 0 6px">Oder eine Vorlage</div>${this._efxTplHtml(adm)}</div><button class="btn2" style="margin-top:8px" data-act="efxopen">Selbst einrichten</button>` : ""}</div>`;
-    const narrow = (this.clientWidth || 1000) < 640, hub = c.hub, calc = this._efxCalc(nodes), hubW = hub.calc === "rest" ? calc.rest : calc.total;
+    const narrow = !this._tm2EfB && (this.clientWidth || 1000) < 640, hub = c.hub, calc = this._efxCalc(nodes), hubW = hub.calc === "rest" ? calc.rest : calc.total;
     this._efMix = this._efxMix(nodes);
     /* Das Haus sitzt immer genau in der Mitte: Zeilen oben und unten werden paarweise gehalten oder weggelassen, leere Gegenstücke bekommen einen unsichtbaren Platzhalter */
     const ar = !!this._efArr && adm && !narrow;  /* W1 Anordnen: alle neun Plätze sichtbar, freie als Ablagefläche */
@@ -15548,11 +18753,12 @@ class FensterHeizungPanel extends HTMLElement {
     const seg = `<div class="efseg" role="tablist"><button class="${tab === "now" ? "on" : ""}" role="tab" aria-selected="${tab === "now"}" data-act="efxtab" data-v="now">Jetzt</button><button class="${tab === "strom" ? "on" : ""}" role="tab" aria-selected="${tab === "strom"}" data-act="efxtab" data-v="strom">Strom</button>${tab === "now" && !tm && (!narrow || mob === "brett") && !arr ? `<button class="efszb efsh" data-act="efxshare" aria-label="Fluss-Bild als Bild teilen">${ic("download", 14)} Bild</button>` : ""}${tab === "now" && adm && !tm && !narrow ? `<button class="efszb efab${arr ? " on" : ""}" data-act="efxarr" aria-pressed="${arr}">${arr ? "Fertig" : "Anordnen"}</button>` : ""}${tab === "now" && !narrow && !tm ? `<button class="efszb" data-act="efxsize" aria-label="Größe der Kacheln">Größe: ${SZ[sz] || "Auto"}</button>` : tab === "now" && narrow ? `<button class="efszb" data-act="efxmob" aria-label="Ansicht wechseln">Ansicht: ${MB[mob]}</button>` : ""}</div>`;
     const cls = `efx${narrow ? " nar" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}${tm ? " wall" : ""}`;
     const foot = `<div class="mut sm" style="margin:2px 4px">Modul 19 · für Sponsoren · Werte live aus deinen Entitäten · Tippe auf einen Wert für den Verlauf</div>`;
-    if (tab === "strom") return `<div class="${cls}">${hero}${seg}${this._efStrom(narrow)}</div>`;
+    if (tab === "strom" && !this._tm2EfB) return `<div class="${cls}">${hero}${seg}${this._efStrom(narrow)}</div>`;
     if (narrow && !tm && mob === "fluss" && !arr) { setTimeout(() => this._efxColLines(), 0); return `<div class="${cls}">${hero}${seg}${this._efxCol(items, hubW)}${this._efxToday()}${foot}</div>`; }
     if (narrow && !tm && mob === "raster" && !arr) { const R = this._efxRaster(items, hubW, adm); return `<div class="${cls}">${R.card}${seg}${R.grid}${foot}</div>`; }
     setTimeout(() => this._efxLines(), 0);
     const board = `${arr && !narrow ? `<div class="stowarn" style="margin:0">${ic("info", 16)}<span>Anordnen: Kachel auf einen anderen Platz ziehen – oder antippen und dann den Ziel-Platz antippen. Belegte Plätze werden getauscht.</span></div>` : ""}<div class="efboard th-${L.theme}${arr && !narrow ? " arr" : ""}" id="efboard" data-rows="${rows}"${!narrow && this._efW ? ` style="--eft:${this._efW}px"` : ""}><svg class="eflines" aria-hidden="true">${this._efSvg || ""}</svg><div class="efgrid">${cells}${slots}${hubCell}</div></div>`;
+    if (this._tm2EfB) return `<div class="${cls} tm2efx">${board}</div>`;
     if (tm) { const ck = Math.floor(Date.now() / 5000) + "|" + (this._efBandV || 0) + "|" + (window.innerWidth >= window.innerHeight); if (this._efTmC && this._efTmC.k === ck) return this._efTmC.h; }
     if (tm) { const quer = (window.innerWidth || 1280) >= (window.innerHeight || 800); const h = `<div class="${cls} ${quer ? "quer" : "hoch"}">${seg}<div class="efwall">${board}${this._efxWallSide(items, hubW, quer)}</div></div>`; this._efTmC = { k: Math.floor(Date.now() / 5000) + "|" + (this._efBandV || 0) + "|" + (window.innerWidth >= window.innerHeight), h }; return h; }
     return `<div class="${cls}">${hero}${seg}${board}${arr ? "" : this._efxToday()}
@@ -15560,6 +18766,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Kachelgröße: auf Tablet und Desktop nach der Höhe, die unter dem Banner übrig bleibt (Einstellung „Größe“ überschreibt das) */
   _efxFit(b, narrow) {
+    if (b.closest(".tm2efx")) { this._tm2EfFit(b); return; }
     if (narrow) { b.style.removeProperty("--eft"); return; }
     const sz = this._efSize(), vh = window.innerHeight || 800, key = (this.clientWidth || 0) + "x" + vh;
     if (this._efK !== key) { this._efK = key; this._efTop = b.getBoundingClientRect().top; }
@@ -15978,7 +19185,7 @@ class FensterHeizungPanel extends HTMLElement {
     const s = R ? R.s : new Date(), e = R ? R.e : new Date(Date.now() + 864e5);
     this._hass.callWS({ type: "fenster_heizung/ef_link", start: iso(s), end: iso(e) }).then((d) => { c[key] = { ts: Date.now(), d }; this._efLk = d; })
       .catch(() => { c[key] = { ts: Date.now(), d: { gs: [], wb: null } }; })
-      .finally(() => { this._efLkBusy = null; if (this._mdActive() === "ef") this._render(); if (this._modal && this._modal.type === "efxedit") this._renderModal(); });
+      .finally(() => { this._efLkBusy = null; if (this._mdSees("ef")) this._render(); if (this._modal && this._modal.type === "efxedit") this._renderModal(); });
     return h ? h.d : null;
   }
   /* Quelle einer Verbraucher-Kachel: { k: "gs"|"wb"|"own", g } */
@@ -16029,7 +19236,7 @@ class FensterHeizungPanel extends HTMLElement {
     Promise.all([(fine ? q(R.s, R.end, "5minute").then((r5) => (Object.values(r5 || {}).some((l) => (l || []).length) ? { r: {}, r5, per, res: "5" } : coarse())).catch(coarse) : coarse()), eb])
       .then(([{ r, r5, per: pp, res }, E]) => { cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res, ...this._efxStatCalc(nodes, r || {}, R, pp, P, r5 || {}) }, E, R, P); })
       .catch(() => { cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
-      .finally(() => { if (this._efStBusy === key) this._efStBusy = null; if (this._mdActive() === "ef") this._render(); });
+      .finally(() => { if (this._efStBusy === key) this._efStBusy = null; if (this._mdSees("ef")) this._render(); });
     return h || null;
   }
   _efxStatCalc(nodes, r, R, per, P, r5 = {}) {
@@ -16123,6 +19330,17 @@ class FensterHeizungPanel extends HTMLElement {
     if (E.ok === false) return `Gerechnet aus ${old}. Genauer wird es mit dem Haus-Energiebuch: dafür Solar- und Netzleistung unter Einstellungen → Haus → Energiequellen eintragen.`;
     return `Gerechnet aus ${old}.`;
   }
+  /* Verbraucher-Kacheln mit Verbrauch und Solar-Anteil im Zeitraum, größte zuerst (auch für den Tablet-Modus) */
+  _efxConsList(P, R, H, c) {
+    const L = this._efLkLoad(P, R), ln = (o) => o.pv + o.bat + o.net;
+    return Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => {
+      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, meter: 0 }, lk = this._efLkFor(n, L);
+      /* Modul 4/8 erst ab dem Tag, an dem das Gerät dort eingerichtet ist – liegt der Zeitraum davor, eigene Rechnung */
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if (lk.k !== "own" && lk.g.first && lk.g.first < iso(R.e)) { const g = lk.g; return { p, n, src: lk.k, kwh: ln({ pv: g.pv, bat: g.bat || 0, net: g.net }), pv: g.pv, bat: g.bat || 0, net: g.net, part: g.first > iso(R.s) }; }
+      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: null, net: null };
+    }).filter((x) => x.kwh > 0.0005 || x.src === "gs" || x.src === "wb").sort((a, b) => b.kwh - a.kwh);
+  }
   _efStrom(narrow) {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P), RG = [["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]];
     const nav = `<div class="efpn"><div class="seg oseg">${RG.map(([k, l]) => `<button class="${P.range === k ? "sel" : ""}" data-act="efxrng" data-k="${k}">${l}</button>`).join("")}</div><div class="efpnv"><button class="ibtn" data-act="efxoff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(this._efPLbl(P, R))}</b><button class="ibtn" data-act="efxoff" data-k="1" ${P.off >= 0 ? "disabled" : ""} aria-label="Weiter">›</button></div></div>`;
@@ -16140,14 +19358,7 @@ class FensterHeizungPanel extends HTMLElement {
     const det = sb ? `<div class="efsd"><b>${esc(P.range === "day" ? `${sel}–${sel + 1} Uhr` : P.range === "year" ? new Date(R.s.getFullYear(), sel, 1).toLocaleDateString("de-DE", { month: "long" }) : new Date(R.s.getFullYear(), R.s.getMonth(), R.s.getDate() + sel).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }))}</b> · ${f1(sb.use)} kWh${EF_MIX.filter(([k]) => sb[k] > 0.0005).map(([k, l, col]) => ` · <span style="color:${col}">${pc(sb[k], sb.use)} % ${l}</span>`).join("")}</div>` : `<div class="efsd mut">Tippe auf eine Säule für die Werte</div>`;
     const e1 = `<div class="card efsec1"><div class="efh2">${ic("chart", 16)}Herkunft ${P.range === "day" ? "pro Stunde" : P.range === "year" ? "pro Monat" : "pro Tag"}</div><div class="efcols n${H.bars.length > 24 ? "m" : ""}">${cols}</div><div class="efleg2">${EF_MIX.map(([, l, col]) => `<span><i style="background:${col}"></i>${l}</span>`).join("")}<span class="mut">Höhe = Hausverbrauch</span></div><div class="efsres">${ic("info", 13)}<span>${this._efxResTxt(H)}</span></div>${det}</div>`;
     /* E2 Verbraucher mit Solar-Anteil */
-    const L = this._efLkLoad(P, R), ln = (o) => o.pv + o.bat + o.net;
-    const list = Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => {
-      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, meter: 0 }, lk = this._efLkFor(n, L);
-      /* Modul 4/8 erst ab dem Tag, an dem das Gerät dort eingerichtet ist – liegt der Zeitraum davor, eigene Rechnung */
-      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      if (lk.k !== "own" && lk.g.first && lk.g.first < iso(R.e)) { const g = lk.g; return { p, n, src: lk.k, kwh: ln({ pv: g.pv, bat: g.bat || 0, net: g.net }), pv: g.pv, bat: g.bat || 0, net: g.net, part: g.first > iso(R.s) }; }
-      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: null, net: null };
-    }).filter((x) => x.kwh > 0.0005 || x.src === "gs" || x.src === "wb").sort((a, b) => b.kwh - a.kwh);
+    const list = this._efxConsList(P, R, H, c);
     const SRC = { gs: ["Modul 4", "Werte aus Modul 4 · Gerätestrom (alle 20 s gerechnet)", "gs"], wb: ["Modul 8", "Werte aus Modul 8 · Ladestatistik", "ev"], meter: ["Zähler", "aus dem kWh-Zähler des Geräts", ""], pow: ["aus Leistung", "aus dem Leistungssensor hochgerechnet", ""] };
     const e2 = `<div class="card"><div class="efh2">${ic("energy", 16)}Verbraucher mit Solar-Anteil</div>${list.length ? list.map((x) => {
       const col = x.n.color || EF_POS[x.p][3], s = pc(x.pv, x.kwh), S3 = SRC[x.src], three = x.bat != null;
@@ -16727,7 +19938,7 @@ class FensterHeizungPanel extends HTMLElement {
     const tile = (k, t, p) => `<button class="sfti${ed.tool === k ? " on" : ""}" data-act="sfxtool" data-k="${k}" aria-pressed="${ed.tool === k}"><svg viewBox="0 0 34 34" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${t}</button>`;
     const PP = { select: '<path d="M9 6l16 9-7 2-3 7z"/>', r: '<rect x="5" y="7" width="24" height="20" rx="2"/>', w: '<path d="M5 27 29 7" stroke-width="3"/>', d: '<path d="M8 27V9h18M8 9a18 18 0 0 1 18 18"/>', f: '<rect x="5" y="14" width="24" height="6"/><path d="M17 14v6"/>', s: '<path d="M6 28h6v-6h6v-6h6v-6h4"/>', x: '<path d="M8 9h18M17 9v17"/>', smoke: '<circle cx="17" cy="17" r="10"/><path d="M17 11c1 3 4 3 4 6a4 4 0 0 1-8 0c0-2 1-3 2-5z"/>', co: '<circle cx="17" cy="17" r="10"/><path d="M12 14v6M16 14h4v6h-4z"/>', gas: '<circle cx="17" cy="17" r="10"/><path d="M13 21c0-5 4-4 4-9 3 2 5 5 4 9z"/>', water: '<circle cx="17" cy="17" r="10"/><path d="M17 9c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/>', heat: '<circle cx="17" cy="17" r="10"/><path d="M17 9v10a3 3 0 1 1-3 3"/>', bg: '<rect x="5" y="7" width="24" height="20" rx="2"/><circle cx="12" cy="14" r="2"/><path d="M7 25l7-6 5 4 4-3 4 5"/>' };
     const fname = P.floors.find((f) => f.id === fl);
-    const mlt = ed.multi || [], multiBox = `<div class="sfpr"><b>${mlt.length} Elemente ausgewählt</b><div class="mut sm" style="margin:4px 0 8px">Tippe weitere Elemente an oder ziehe eines, um alle zu verschieben.</div><div class="sfbtn"><button class="btn2" data-act="sfxmdup">Duplizieren</button><button class="btn2 sfdel" data-act="sfxmdel">Löschen</button></div><button class="btn2" data-act="sfxmclr" style="flex:none;width:100%;margin-top:8px">Auswahl aufheben</button></div>`;
+    const mlt = ed.multi || [], multiBox = `<div class="sfpr"><b>${mlt.length} Elemente ausgewählt</b><div class="mut sm" style="margin:4px 0 8px">Tippe weitere Elemente an oder ziehe eines, um alle zu verschieben.</div><div class="sfbtn"><button class="btn2" data-act="sfxmdup">Duplizieren</button><button class="btn2 sfdel" data-act="sfxmdel">Löschen</button></div>${this._grKatBtns && ed.host === "gr" ? this._grKatBtns() : ""}<button class="btn2" data-act="sfxmclr" style="flex:none;width:100%;margin-top:8px">Auswahl aufheben</button></div>`;
     const prop = mlt.length ? multiBox : !sel ? `<div class="mut sm">Wähle ein Element im Plan aus, oder ein Werkzeug links. Räume und Wände ziehst du auf, alles andere setzt du mit einem Tipp.</div>`
       : `<div class="sfpr"><b>${{ r: "Raum", w: "Wand", d: "Tür", f: "Fenster", s: "Treppe", x: "Text", m: "Melder" }[sel.t === "d" && sel.dg ? "x" : sel.t] === "Text" && sel.t === "d" ? "Durchgang" : { r: "Raum", w: "Wand", d: "Tür", f: "Fenster", s: "Treppe", x: "Text", m: "Melder", l: "Lampe", g: sel.gk === "entf" ? "Luftentfeuchter" : "Mobiler Heizer", a: "Markise", h: this._grTk ? this._grTk(sel).n : "Technik", o: this._grMk ? this._grMk(sel).n : "Möbel" }[sel.t]}</b>
         ${sel.t === "r" || sel.t === "s" || sel.t === "x" ? `<div class="sffld"><label>Name</label><input class="osel" data-f="sfxpn" value="${esc(sel.n)}" maxlength="30" placeholder="${sel.t === "x" ? "Text" : "zum Beispiel Küche"}"></div>` : ""}
@@ -16744,9 +19955,9 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="sfbtn"><button class="btn2" data-act="sfxpdup">Duplizieren</button><button class="btn2 sfdel" data-act="sfxpdel">Löschen</button></div></div>`;
     const bgBox = `<div class="sffld"><label>Hintergrundbild für ${esc(fname.n)} (zum Beispiel ein Foto deines Bauplans)</label><div class="sfbtn"><label class="btn2 sffile">${ic("image", 15)} ${P.bg[fl] ? "Ersetzen" : "Bild wählen"}<input type="file" accept="image/*" data-f="sfxbg" hidden></label>${P.bg[fl] ? `<button class="btn2" data-act="sfxbgrm">Entfernen</button>` : ""}</div></div>`;
     const flBox = `<div class="sffld"><label>Name der Etage</label><div class="sfbtn"><input class="osel" data-f="sfxfn" value="${esc(fname.n)}" maxlength="16">${P.floors.length > 1 ? `<button class="btn2 sfdel" data-act="sfxfrm" style="flex:none">Etage löschen</button>` : ""}</div></div>`;
-    const scW = Math.round(800 / this._sfScale()), scaleBox = `<div class="sffld"><label>Maßstab: Wie breit ist der Plan in Wirklichkeit?</label><div class="gschips">${[10, 15, 20, 30].map((w) => `<button class="gsch ${scW === w ? "sel" : ""}" data-act="sfxpscale" data-k="${w}" aria-pressed="${scW === w}">${w} m</button>`).join("")}</div><div class="mut sm">Damit stimmen die Reichweiten der Melder und die Länge des Fluchtwegs.</div></div>`;
+    const scW = Math.round(800 / this._sfScale()), scaleBox = `<div class="sffld"><label>Maßstab: Wie breit ist der Plan in Wirklichkeit?</label><div class="gschips">${[10, 15, 20, 30].map((w) => `<button class="gsch ${scW === w ? "sel" : ""}" data-act="sfxpscale" data-k="${w}" aria-pressed="${scW === w}">${w} m</button>`).join("")}</div><div class="mut sm">Damit stimmen die Reichweiten der Melder und die Länge des Fluchtwegs.</div>${(() => { const m = ed.meas; if (m) return `<div class="grpsec" style="margin-top:8px"><b>Maßstab am Bild setzen</b>${m.p.length < 2 ? `<div class="mut sm" style="margin:6px 0">Tippe ${m.p.length ? "den zweiten" : "den ersten"} Punkt einer Strecke, deren Länge du kennst (zum Beispiel eine Wand).</div>` : `<div class="vrow" style="margin:6px 0"><span>Echte Länge</span><input class="grkq" data-f="sfxmlen" type="number" inputmode="decimal" min="0.1" step="0.05" placeholder="in m" style="width:90px"></div><div class="sfbtn"><button class="btn2 pri" data-act="sfxmok">Übernehmen</button><button class="btn2" data-act="sfxmre">Neu messen</button></div>`}<div class="sfbtn" style="margin-top:6px"><button class="btn2" data-act="sfxmno">Abbrechen</button></div></div>`; return P.bg[fl] ? `<div class="sfbtn" style="margin-top:8px"><button class="btn2" data-act="sfxmeas">${ic("ruler", 15)} Maßstab am Bild setzen</button></div>` : ""; })()}</div>`;
     const ioBox = `<div class="sffld"><label>Plan sichern oder einlesen</label><div class="sfbtn"><button class="btn2" data-act="sfxpexp">${ic("download", 15)} Plan sichern</button><label class="btn2 sffile">${ic("upload", 15)} Plan einlesen<input type="file" accept="application/json,.json" data-f="sfxpimp" hidden></label></div></div>`;
-    if (ed.host === "gr" && this._grEditView) return this._grEditView(T, { PP, prop, flBox, scaleBox, bgBox, ioBox, free });   /* Modul 0 Build 6: neuer Baukasten */
+    if (ed.host === "gr" && this._grEditView) return this._grEditView(T, { PP, prop, flBox: flBox + (this._grFloorKBox ? this._grFloorKBox() : "") + (this._grNbBox ? this._grNbBox() : "") + (this._grLnBox ? this._grLnBox() : ""), scaleBox, bgBox, ioBox, free });   /* Modul 0 Build 6: neuer Baukasten */
     const tb = `<div class="sftb2"><button class="btn2" data-act="sfxundo" ${(ed.hist || []).length ? "" : "disabled"}>↶ Rückgängig</button><button class="btn2" data-act="sfxredo" ${(ed.fut || []).length ? "" : "disabled"}>↷ Wiederholen</button><button class="btn2${ed.mm ? " pri" : ""}" data-act="sfxmm" aria-pressed="${!!ed.mm}">Mehrfach</button></div>`;
     return `<div class="enc"><div class="enco"><div class="card sfc"><h2>${ic("home", 18)}Grundriss bearbeiten<span class="sfhr">${this._sfFloorBar(true)}</span></h2>${tb}
       <div class="sfpl edit"><svg class="sfpe" viewBox="0 0 800 480" role="img" aria-label="Grundriss bearbeiten">${this._sfPlanInner(fl, true)}</svg></div>
@@ -16920,6 +20131,8 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     if (this._grB7Change && this._grB7Change(t)) return true;
+    if (this._grCiChange && this._grCiChange(t)) return true;
+    if (this._grVbChange && this._grVbChange(t)) return true;
     if (!ed) return false;
     if (this._sfxP2Change(t)) return true;
     const P = ed.plan, cur = P.items.find((x) => x.id === ed.sel);
@@ -16956,13 +20169,17 @@ class FensterHeizungPanel extends HTMLElement {
       const svg = e.target.closest && e.target.closest("svg.sfpe"), ed = this._sfEd; if (!svg || !ed) return;
       e.preventDefault(); if (ed.cal) { const q = pt(e, svg); ed.cal.p = ed.cal.p.length >= 2 ? [] : ed.cal.p; ed.cal.p.push([Math.round(q[0]), Math.round(q[1])]); paint(); if (ed.cal.p.length === 2) { this._modal = { type: "grxcal" }; this._renderModal(); } else this._toast("Jetzt auf das Ende der Strecke tippen"); return; }
       const [x, y] = pt(e, svg), P = ed.plan, fl = this._sfFl(), h = e.target.closest("[data-h]"), el = e.target.closest("[data-id]"), uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool = ed.tool;
+      if (ed.ln && this._grLnTap && !h) { const [lx, ly] = pt(e, svg); e.preventDefault(); if (this._grLnTap(lx, ly)) return; }   /* Leitungsplan: Punkte antippen */
+      if (ed.meas && ed.meas.p.length < 2 && !h) { ed.meas.p.push([Math.round(x), Math.round(y)]); e.preventDefault(); this._render(); return; }   /* D8: Maßstab am Hintergrundbild messen */
       this._sfDrag = null; this._sfSnap();
       if (h && ed.sel) { let hk = h.dataset.h; const rm = P.items.find((i) => i.id === ed.sel); if (rm && rm.t === "r" && rm.pts && /^a\d+$/.test(hk)) { const k0 = Number(hk.slice(1)), A = rm.pts[k0], B = rm.pts[(k0 + 1) % rm.pts.length]; if (rm.pts.length < 16) { rm.pts.splice(k0 + 1, 0, [Math.round((A[0] + B[0]) / 20) * 10, Math.round((A[1] + B[1]) / 20) * 10]); hk = "v" + (k0 + 1); } } if (/^v\d+$/.test(hk)) ed.vsel = Number(hk.slice(1)); this._sfDrag = { k: hk, id: ed.sel }; }
       else if (tool === "select" && ed.mm) { ed.multi = ed.multi || []; if (el) { const id = el.dataset.id, pre = ed.multi.includes(id); if (!pre) ed.multi.push(id); ed.sel = ""; const os = {}; P.items.filter((i) => ed.multi.includes(i.id)).forEach((i) => { os[i.id] = JSON.parse(JSON.stringify(i)); }); this._sfDrag = { k: "movem", os, sx: x, sy: y, moved: false, off: pre ? id : "" }; } else ed.multi = []; paint(); }
-      else if (tool === "select") { ed.multi = []; if (el) { ed.sel = el.dataset.id; const it = P.items.find((i) => i.id === ed.sel); this._sfDrag = { k: "move", id: ed.sel, sx: x, sy: y, o: JSON.parse(JSON.stringify(it)), moved: false, att: this._grAttached ? this._grAttached(it, P) : [] }; } else ed.sel = ""; paint(); }
+      else if (tool === "select") { ed.multi = []; if (el) { ed.sel = el.dataset.id; const it = P.items.find((i) => i.id === ed.sel); if (it && it.lk && it.t !== "r") { this._toast("Fest – zum Verschieben „Fest“ in den Eigenschaften ausschalten"); paint(); return; } this._sfDrag = { k: "move", id: ed.sel, sx: x, sy: y, o: JSON.parse(JSON.stringify(it)), moved: false, att: this._grAttached ? this._grAttached(it, P) : [] }; } else ed.sel = ""; paint(); }
       else if (tool === "r" || tool === "s" || tool === "w") {
         const it = tool === "w" ? { id: uid(), fl, t: "w", x: g(x), y: g(y), x2: g(x), y2: g(y), r: 0, n: "", e: "" } : { id: uid(), fl, t: tool, x: g(x), y: g(y), w: 0, h: 0, r: 0, n: "", e: "" };
         P.items.push(it); ed.sel = it.id; this._sfDrag = { k: "new", id: it.id, sx: g(x), sy: g(y) }; paint();
+      } else if (tool === "o" && this._grPak && this._grPakPlace && this._grPakPlace(P, fl, x, y)) {
+        this._grPak = ""; ed.sel = ""; ed.tool = "select"; this._toast("Paket gesetzt"); this._render();
       } else {
         const it = { id: uid(), fl, t: tool.startsWith("m:") ? "m" : tool.startsWith("g:") ? "g" : tool === "dg" ? "d" : tool, x: g10(x), y: g10(y), r: 0, n: tool === "x" ? "Text" : "", e: "" }; if (tool === "dg") it.dg = 1;
         if (it.t === "g") { it.gk = tool === "g:entf" ? "entf" : "heizer"; const fr = this._grDevFree ? this._grDevFree(P).find((q) => q.gk === it.gk) : null; if (fr) it.e = fr.e; }
@@ -16980,10 +20197,10 @@ class FensterHeizungPanel extends HTMLElement {
       if (d.k === "movem") { e.preventDefault(); const [mx, my] = pt(e, svg), dx = g(mx - d.sx), dy = g(my - d.sy); if (dx || dy) d.moved = true; ed.plan.items.forEach((i) => { const o = d.os[i.id]; if (!o) return; i.x = o.x + dx; i.y = o.y + dy; if (o.pts) i.pts = o.pts.map((q) => [q[0] + dx, q[1] + dy]); if (i.t === "w") { i.x2 = o.x2 + dx; i.y2 = o.y2 + dy; } }); paint(); return; }
       const [x, y] = pt(e, svg), it = ed.plan.items.find((i) => i.id === d.id); if (!it) return; e.preventDefault();
       if (/^v\d+$/.test(d.k)) { if (it.pts) { it.pts[Number(d.k.slice(1))] = [g10(x), g10(y)]; this._sfRSync(it); } }
-      else if (d.k === "move") { const dx = g(x - d.sx), dy = g(y - d.sy); if (dx || dy) d.moved = true; it.x = d.o.x + dx; it.y = d.o.y + dy; if (d.o.pts) it.pts = d.o.pts.map((q) => [q[0] + dx, q[1] + dy]); if (it.t === "w") { it.x2 = d.o.x2 + dx; it.y2 = d.o.y2 + dy; } if (["d", "f", "a"].includes(it.t)) { const sn = this._sfSnapOpen(this._sfFl(), it.x, it.y, 18, it); if (sn) { it.x = sn.x; it.y = sn.y; it.r = sn.r; } } (d.att || []).forEach((q) => { const o2 = ed.plan.items.find((i) => i.id === q.id); if (o2) { o2.x = q.x + dx; o2.y = q.y + dy; } }); }
+      else if (d.k === "move") { const dx = g(x - d.sx), dy = g(y - d.sy); if (dx || dy) d.moved = true; it.x = d.o.x + dx; it.y = d.o.y + dy; if (d.o.pts) it.pts = d.o.pts.map((q) => [q[0] + dx, q[1] + dy]); if (it.t === "w") { it.x2 = d.o.x2 + dx; it.y2 = d.o.y2 + dy; } if (["d", "f", "a"].includes(it.t)) { const sn = this._sfSnapOpen(this._sfFl(), it.x, it.y, 18, it); if (sn) { it.x = sn.x; it.y = sn.y; it.r = sn.r; } } (d.att || []).forEach((q) => { const o2 = ed.plan.items.find((i) => i.id === q.id); if (o2) { o2.x = q.x + dx; o2.y = q.y + dy; } });  d.gl = this._grGuides ? this._grGuides(ed.plan, it, this._sfFl()) : null; }
       else if (d.k === "new" || d.k === "br") { if (it.t === "w") { let X = g(x), Y = g(y); const L = Math.hypot(X - it.x, Y - it.y), an = Math.atan2(Y - it.y, X - it.x), a15 = Math.round(an / (Math.PI / 12)) * (Math.PI / 12); if (L > 0 && Math.abs(an - a15) < 0.1) { X = Math.round(it.x + L * Math.cos(a15)); Y = Math.round(it.y + L * Math.sin(a15)); } it.x2 = X; it.y2 = Y; }   /* Build 7: rastet auf 15°-Schritte */ else { const ox = d.k === "new" ? d.sx : it.x, oy = d.k === "new" ? d.sy : it.y; if (d.k === "new") { it.x = Math.min(ox, g(x)); it.y = Math.min(oy, g(y)); it.w = Math.abs(g(x) - ox); it.h = Math.abs(g(y) - oy); } else { const mn = it.t === "o" ? 4 : 20; it.w = Math.max(mn, g(x) - it.x); it.h = Math.max(mn, g(y) - it.y); } } }
       else if (d.k === "p1") { it.x = g(x); it.y = g(y); } else if (d.k === "p2") { it.x2 = g(x); it.y2 = g(y); }
-      paint();
+      paint(); if (d.k === "move" && this._grGuideDraw) this._grGuideDraw(svg, d.gl);
     }, { passive: false });
     const up = () => {
       const d = this._sfDrag, ed = this._sfEd; if (!d) return; this._sfDrag = null; if (!ed) return;
@@ -17467,14 +20684,29 @@ class FensterHeizungPanel extends HTMLElement {
     if (!it) return null;
     const route = this._sfEscRoute(it); if (!route) return null;
     const P = this._sfx().cfg.plan;
-    return { m: it, d: route.exit, route, fl: (P.floors.find((f) => f.id === it.fl) || {}).n || "" };
+    return { m: it, d: route.exit, route, fl: (P.floors.find((f) => f.id === it.fl) || {}).n || "", down: this._sfEscDown(it, route, P) };
+  }
+  /* Fluchtweg über die Etagen: führt der Weg zur Treppe, geht er unten von der Treppe zur Außentür weiter */
+  _sfEscDown(it, route, P) {
+    if (!route || route.kind !== "s" || !route.exit || route.fallback) return null;
+    const rk = { keller: 0, eg: 1, og: 2, dg: 3, dachboden: 4 }, fl = P.floors || [], cur = fl.find((f) => f.id === it.fl); if (!cur || rk[cur.k] == null) return null;
+    const low = fl.filter((f) => rk[f.k] != null && rk[f.k] < rk[cur.k] && !f.ga).sort((a, b) => rk[b.k] - rk[a.k])[0]; if (!low) return null;
+    const cx = route.exit.x + (route.exit.w || 0) / 2, cy = route.exit.y + (route.exit.h || 0) / 2;
+    const st = P.items.filter((i) => i.fl === low.id && i.t === "s").sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+    if (!st) return { fl: low.n || low.id, none: true };
+    const r2 = this._sfEscRoute({ fl: low.id, x: st.x + (st.w || 0) / 2, y: st.y + (st.h || 0) / 2 });
+    return r2 ? { fl: low.n || low.id, route: r2, total: route.m + r2.m } : { fl: low.n || low.id, none: true };
+  }
+  _sfEscDownTxt(e) {
+    const d = e && e.down; if (!d) return "";
+    return d.none ? `Unten (${d.fl}) fand das Modul keine Treppe oder keinen Weg zur Tür – Plan prüfen.` : `Dann ${esc(d.fl)}: ${d.route.fallback ? "Luftlinie" : "Fluchtweg"} ca. ${num(d.route.m, 0)} m zur ${d.route.kind === "s" ? "Treppe" : "Tür"}, insgesamt ca. ${num(d.total, 0)} m.`;
   }
   _sfEscHint(x) {
     const it = x && this._sfx().cfg.plan.items.find((q) => q.t === "m" && q.e === x.id), e = this._sfEscapeFor(it);
     if (!e) return it ? `<div class="sfhint">${ic("info", 15)}<span>Fluchtweg: Im Grundriss ist auf dieser Etage keine Tür eingezeichnet. Mit einer Tür im Plan sucht das Modul den kürzesten Weg.</span></div>` : "";
     const r = e.route;
     return r.fallback ? `<div class="sfhint">${ic("door", 15)}<span><b>Plan prüfen:</b> Zur nächsten Tür (${esc(e.fl)}) fand das Modul keinen freien Weg und zeichnet eine Luftlinie. Sitzen die Türen auf den Wänden?</span></div>`
-      : `<div class="sfhint sfhe">${ic("door", 15)}<span>${r.kind === "s" ? "Weg zur Treppe" : "Fluchtweg zur nächsten Außentür"} (${esc(e.fl)}), ca. ${num(r.m, 0)} m, grün eingezeichnet. <b>Plan prüfen:</b> Das Modul rechnet um die Wände im Plan herum, kennt aber keine Möbel${r.unsure ? " und weiß nicht sicher, ob diese Tür nach draußen führt" : ""}.</span></div>`;
+      : `<div class="sfhint sfhe">${ic("door", 15)}<span>${r.kind === "s" ? "Weg zur Treppe" : "Fluchtweg zur nächsten Außentür"} (${esc(e.fl)}), ca. ${num(r.m, 0)} m, grün eingezeichnet. <b>Plan prüfen:</b> Das Modul rechnet um die Wände im Plan herum, kennt aber keine Möbel${r.unsure ? " und weiß nicht sicher, ob diese Tür nach draußen führt" : ""}.${this._sfEscDownTxt(e) ? " " + this._sfEscDownTxt(e) : ""}</span></div>`;
   }
   /* ---- Alarm-Ansicht */
   _sfAlarmList() { const S = this._sfx(); if (!S.det && !S.error) return []; /* Backend antwortet noch (z. B. beim Zurückwechseln in die App): kein Alarm aus Rohdaten */ const L = S.det && !S.error ? S.det : this._sfxLocal(); return L.filter((x) => x.alarm && !x.ack); }
@@ -17506,7 +20738,7 @@ class FensterHeizungPanel extends HTMLElement {
     const more = al.length > 1 ? `<div class="sfalm">${al.slice(1, 4).map((q) => `<span>${esc(q.name)}</span>`).join("")}</div>` : "", it = C.plan.items.find((q) => q.t === "m" && q.e === x.id), esc2 = this._sfEscapeFor(it);
     return `<div class="ov sfalov"></div><div class="sfal" role="alertdialog" aria-modal="true" aria-label="Alarm ${esc(x.name)}">
       <div class="sfalt"><span class="sfalp">ALARM · ${esc(k)}</span><b>${esc(x.name)}</b><small>${esc(where || x.kind)} · seit ${this._sfFmtS(el)}</small>${more}<div class="sfals">${steps}</div>
-        ${esc2 ? `<div class="sfalf">${ic("door", 16)}<span>${esc2.route.fallback ? `Nächste Tür (${esc(esc2.fl)}): Luftlinie im Grundriss. Plan prüfen.` : `Fluchtweg ca. ${num(esc2.route.m, 0)} m im Grundriss grün eingezeichnet. Plan prüfen.`}</span></div>` : ""}</div>
+        ${esc2 ? `<div class="sfalf">${ic("door", 16)}<span>${esc2.route.fallback ? `Nächste Tür (${esc(esc2.fl)}): Luftlinie im Grundriss. Plan prüfen.` : `Fluchtweg ca. ${num(esc2.route.m, 0)} m im Grundriss grün eingezeichnet. Plan prüfen.${this._sfEscDownTxt(esc2) ? " " + this._sfEscDownTxt(esc2) : ""}`}</span></div>` : ""}</div>
       <div class="sfalr"><div class="sfali">${it && C.plan.items.some((q) => q.fl === it.fl && (q.t === "r" || q.t === "w")) ? `<svg class="sfpm" viewBox="0 0 800 480" role="img" aria-label="Grundriss mit Fluchtweg">${this._sfPlanInner(it.fl, false)}</svg>` : this._sfScene("alarm", S.det && !S.error ? S.det : this._sfxLocal())}</div>
         <button class="sfok" data-act="sfxack" data-k="${al.length > 1 ? "" : esc(x.id)}">${al.length > 1 ? "Alle verstanden" : "Verstanden"}</button>
         <div class="sffc"><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Toast">Fehlalarm: Toast</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Dampf">Dampf</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Test">Test</button><a href="tel:112" class="sf112">${ic("alert", 15)} 112 anrufen</a><button data-act="sfxalgo">Grundriss</button></div></div></div>`;
@@ -17717,6 +20949,14 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "sfxmclr") { ed.multi = []; this._render(); return true; }
     if (a === "sfxmdel") { this._sfSnap(); const s = new Set(ed.multi); P.items = P.items.filter((x) => !s.has(x.id)); ed.multi = []; this._render(); return true; }
     if (a === "sfxmdup") { this._sfSnap(); const ids = []; P.items.filter((x) => ed.multi.includes(x.id)).forEach((x) => { const c = { ...x, id: uid(), x: x.x + 20, y: x.y + 20 }; if (c.t === "w") { c.x2 += 20; c.y2 += 20; } if (c.t === "m") c.e = ""; P.items.push(c); ids.push(c.id); }); ed.multi = ids; this._render(); return true; }
+    if (a === "sfxmeas") { ed.meas = { p: [] }; this._render(); return true; }
+    if (a === "sfxmno") { ed.meas = null; this._render(); return true; }
+    if (a === "sfxmre") { ed.meas = { p: [] }; this._render(); return true; }
+    if (a === "sfxmok") {
+      const q = this.shadowRoot.querySelector('[data-f="sfxmlen"]'), L = q ? Number(String(q.value).replace(",", ".")) : 0, m = ed.meas, d = m && m.p.length === 2 ? Math.hypot(m.p[0][0] - m.p[1][0], m.p[0][1] - m.p[1][1]) : 0;
+      if (!(L > 0) || !(d > 0)) { this._toast("Bitte die echte Länge in Metern eingeben."); return true; }
+      this._sfSnap(); P.scale = Math.round(Math.max(10, Math.min(120, d / L))); ed.meas = null; this._render(); this._toast(`Maßstab gesetzt: der Plan ist ${num(800 / P.scale, 1)} m breit`); return true;
+    }
     if (a === "sfxpscale") { this._sfSnap(); P.scale = Math.round(800 / Number(k)); this._render(); return true; }
     if (a === "sfxprg" && cur && cur.t === "m") { this._sfSnap(); const d = cur.e ? this._sfDetMap()[cur.e] : null, now = this._sfRangeM(cur, d); cur.rg = Math.max(1, Math.min(15, Math.round((now + Number(b.dataset.s) * 0.5) * 2) / 2)); this._render(); return true; }
     if (a === "sfxpexp") { this._sfDeliver(this._grExportJson ? this._grExportJson(P, true) : JSON.stringify({ app: "fenster_heizung", modul: "sicherheit", v: 1, plan: P }), `Grundriss-${new Date().toISOString().slice(0, 10)}.json`, "application/json", "Grundriss Modul 11"); return true; }
@@ -18101,6 +21341,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._hass || S.busy || (!force && S.d && age < 60000) || (!force && S.err && age < 10000)) return;
     S.busy = true;
     this._hass.callWS({ type: "fenster_heizung/gr_get" }).then((r) => { S.d = r || null; S.err = false; })
+      .then(() => { const g0 = (this._cfg && this._cfg.layout && this._cfg.layout.gmap) || {}; if (S.d && !(S.d.meta && S.d.meta.gmap) && Object.keys(g0).length && this._admin && this._admin() && !this._grGmapBusy) { this._grGmapBusy = true; return this._hass.callWS({ type: "fenster_heizung/gr_set", gmap_merge: g0 }).then((r2) => { if (r2) S.d = r2; }).catch(() => {}).finally(() => { this._grGmapBusy = false; }); } })   /* v0.18: einmalige Umzugs-Kopie der Zuordnung gmap nach Modul 0 */
       .catch(() => { S.err = true; })
       .finally(() => { S.busy = false; S.ts = Date.now(); if (this._grPend) { const q = this._grPend; this._grPend = null; if (S.d) { this._grEdit(q[0], q[1]); return; } this._toast("Der Grundriss ist gerade nicht erreichbar – bitte gleich nochmal versuchen"); } const a = this._mdActive && this._mdActive(); if (a === "gr" || a === "li" || (a === "fh" && this._view && this._view() === "plan")) this._render(); });
   }
@@ -18136,10 +21377,11 @@ class FensterHeizungPanel extends HTMLElement {
     return s + `<rect x="0" y="${H0 + H}" width="248" height="14" fill="#06101a" opacity=".55"/></svg>`;
   }
   _grBigOn() { if (this._grBig == null) { try { this._grBig = localStorage.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
-  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false }); }
+  _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false, wl: false, ln: false, sch: false, gd: false, sl: true, ro: false, lu: false, wt: true }); }
   _grPage() {
-    const S = this._grS0(), P = this._grPlan(), adm = this._admin(), sfOn = this._mdList().some((m) => m.id === "sf");
-    const css = `<style>.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
+    const tv = !!this._grTv;   /* Tablet-Modus: nur Anzeige, ohne Kopf, Reiter, Bearbeiten und Antippen */
+    const S = this._grS0(), P = this._grPlan(), adm = this._admin() && !tv, sfOn = this._mdList().some((m) => m.id === "sf");
+    const css = `<style>${this._grLookNew() ? this._grLookCss() : ""}.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
       .grh svg.grhs{width:min(40%,220px);flex:none;height:auto}.grh .k{font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#5eead4}.grh .b{font-size:1.5rem;font-weight:750;color:#fff;margin:2px 0}.grh .s{color:#a5b8cc;font-size:.86rem}
       .grh .v{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.grh .v button{border:1px solid #ffffff2e;background:#ffffff0f;color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer}.grh .v button.pri{background:var(--teal);border-color:var(--teal);color:var(--on-acc,#042f2e)}
       .grt{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.grt button{border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:var(--card);color:var(--primary-text-color);border-radius:999px;padding:8px 16px;font:inherit;font-weight:650}.grt button.on{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.grt button:disabled{opacity:.45}.grt small{font-weight:500;opacity:.8}
@@ -18156,8 +21398,8 @@ class FensterHeizungPanel extends HTMLElement {
       .gred .ch{display:flex;gap:6px;flex-wrap:wrap}.gred .ch span{border-radius:999px;padding:3px 10px;font-size:.74rem;background:#ffffff14}.gred .ch span.off{opacity:.5;text-decoration:line-through}
       .gred button{border:1px solid #ffffff33;background:#ffffff10;color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
       .grsty{display:inline-flex;gap:6px;margin-left:auto;flex-wrap:wrap}.grsty button{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:none;color:var(--primary-text-color);border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;cursor:pointer}
-      .grsty button.on{border-color:var(--teal);color:var(--teal)}.grsty i{width:12px;height:12px;border-radius:4px;display:inline-block}.grsty .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grsty .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grsty .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}
-      .grv svg{display:block;width:100%;height:auto;border-radius:14px}.grv.grv-modern{background:#0d1524}.grv.grv-bauplan{background:#0a3566}.grv.grv-hell{background:#f7f4ee}
+      .grsty button.on{border-color:var(--teal);color:var(--teal)}.grsty i{width:12px;height:12px;border-radius:4px;display:inline-block}.grsty .sw-modern{background:linear-gradient(135deg,#0d1524 50%,#d7dee8 50%)}.grsty .sw-bauplan{background:linear-gradient(135deg,#0a3566 50%,#e0f2fe 50%)}.grsty .sw-hell{background:linear-gradient(135deg,#f7f4ee 50%,#1f2430 50%)}.grsty .sw-karte{background:linear-gradient(135deg,#f2efe9 50%,#8bc56a 50%)}
+      .grv svg{display:block;width:100%;height:auto;border-radius:14px}.grv.grv-modern{background:#0d1524}.grv.grv-bauplan{background:#0a3566}.grv.grv-hell{background:#f7f4ee}.grv.grv-karte{background:#f2efe9}
       .grio{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.grio .card{margin:0;display:flex;flex-direction:column;gap:8px}.grio .card h3{margin:0;font-size:1rem;display:flex;align-items:center;gap:8px}
       .grio .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grio .row .btn2{flex:0 0 auto}.grio .nums{display:flex;gap:6px;flex-wrap:wrap}.grio .nums span{border-radius:8px;padding:3px 9px;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent)}
       .grio label.btn2{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -18184,16 +21426,16 @@ class FensterHeizungPanel extends HTMLElement {
     if (this._sfEd && this._sfEd.host === "gr" && adm) return css + this._grEditHead(this._sfEd) + this._sfPlan(this._grT());
     const UN = { fh: "Modul 1", sf: "Modul 11", li: "Modul 18" }, uTxt = users.map((u) => UN[u] || u).join(", ").replace(/, ([^,]*)$/, " und $1");
     const edit = adm ? `<button data-act="grxedit">${ic("pencil", 14)} Bearbeiten</button>` : "";
-    const hero = `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
-      <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div><div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
-    const tab = ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
+    const LN = this._grLookNew(), hero = LN ? this._grHeroNew(P, D, st, fls, uTxt, edit) : `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
+      <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:var(--warning-color,#f59e0b)">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}<div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
+    const tab = tv ? "plan" : ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
     const tb = (k, t) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`;
     const narrow = this._narrow || (this.clientWidth || 999) < 600;
     let tabs = `<div class="grt">${tb("plan", "Plan")}${tb("raeume", `Räume (${rq.n})${rq.open ? ` <b class="grtb">${rq.open}</b>` : ""}`)}${tb("ebenen", "Ebenen")}${adm ? tb("io", "Sichern &amp; Einlesen") : ""}${adm ? tb("einst", "Einstellungen") : ""}</div>`;
-    if (narrow) tabs = this._grNav(tab, rq, adm, P, fls);   /* Build 3: Handy – eine Zeile statt fünf */
+    if (narrow || LN) tabs = this._grNav(tab, rq, adm, P, fls);   /* Build 3: Handy – eine Zeile statt fünf */
     if (tab === "einst" && adm) return css + hero + tabs + this._grSetView(D);
     if (tab === "io" && adm) return css + hero + tabs + this._grIoView(P, D);
-    if (!items.some((i) => i.t === "r")) return css + hero + tabs + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div></div>`;
+    if (!items.some((i) => i.t === "r")) return css + (tv ? "" : hero + tabs) + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div>${adm && this._grTplBox ? this._grTplBox() : ""}</div>`;
     if (tab === "raeume") return css + hero + tabs + this._grRoomsView(P);
     if (tab === "ebenen") return css + hero + tabs + this._grLayersView(P);
     const fl = fls.some((f) => f.id === this._grFl) ? this._grFl : fls[0].id, ly = this._grLy(), here = items.filter((i) => i.fl === fl);
@@ -18201,20 +21443,20 @@ class FensterHeizungPanel extends HTMLElement {
     if (!rs.length) Object.assign(B, { x0: 0, y0: 0, x1: 800, y1: 480 });
     const sty = this._grStyle(), dims = this._grDimsOn(), cw = this._grFull ? (window.innerWidth || 390) : (this.clientWidth || 390);
     const big = narrow && this._grBigOn();   /* 2026.11.4.4b3: Handy zeigt den Plan wie im Bearbeiten – große Schrift + Symbolleiste nur auf Wunsch (Ansicht ▾) */
-    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: true, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun } });
+    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: !tv, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun } });
     const nL = items.filter((i) => i.t === "l").length, nM = items.filter((i) => i.t === "m").length, liOn = !!(this._liOn && this._liOn());
     const bar = fls.length > 1 ? `<span class="sffl">${fls.map((f) => `<button class="${f.id === fl ? "on" : ""}" data-act="grxfl" data-k="${esc(f.id)}">${esc(f.n)}</button>`).join("")}</span>` : "";
-    const lyr = `<div class="grl">${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled title=\"Addon „licht“ ist aus\""}><i style="background:#ffb36b"></i>Lampen · Modul 18 (${nL})</button>` : ""}<button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder · Modul 11 (${nM})</button>${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik (${items.filter((i) => i.t === "h").length})</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte (${items.filter((i) => i.t === "g").length})</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel (${items.filter((i) => i.t === "o").length})</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun" title="Sonnenlicht durch die Fenster"><i style="background:#fbbf24"></i>Sonne</button><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow" title="Temperatur aus Modul 1 und Bewegung"><i style="background:#2dd4bf"></i>Jetzt</button><span class="grsty">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"]].map(([k, t]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}"><i class="sw-${k}"></i>${t}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button></span></div>`;
+    const lyr = `<div class="grl">${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled title=\"Addon „licht“ ist aus\""}><i style="background:#ffb36b"></i>Lampen · Modul 18 (${nL})</button>` : ""}<button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder · Modul 11 (${nM})</button>${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik (${items.filter((i) => i.t === "h").length})</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte (${items.filter((i) => i.t === "g").length})</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel (${items.filter((i) => i.t === "o").length})</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun" title="Sonnenlicht durch die Fenster"><i style="background:#fbbf24"></i>Sonne</button><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow" title="Temperatur aus Modul 1 und Bewegung"><i style="background:#2dd4bf"></i>Jetzt</button><span class="grsty">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"], ["karte", "Karte"]].map(([k, t]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}"><i class="sw-${k}"></i>${t}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button></span></div>`;
     const lyrN = `<div class="grl rail"><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow"><i style="background:#2dd4bf"></i>Jetzt</button><button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder ${nM}</button>${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled"}><i style="background:#ffb36b"></i>Lampen ${nL}</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte ${items.filter((i) => i.t === "g").length}</button>` : ""}${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik ${items.filter((i) => i.t === "h").length}</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel ${items.filter((i) => i.t === "o").length}</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun"><i style="background:#fbbf24"></i>Sonne</button></div>`;
     const VB = this._grVB ? this._grVB(G.vb, fl) : G.vb;
-    const card = `<div class="card${this._grFull ? " grfull" : ""}${narrow ? " grpc" : ""}">${narrow ? (this._grFull ? this._grNav("plan", rq, adm, P, fls) : "") + lyrN : `<h2>${ic("home", 18)}Grundriss<span class="sfhr">${this._grChkChip ? this._grChkChip(P) : ""}${bar}${edit ? edit.replace("<button", '<button class="sfed"') : ""}</span></h2>${lyr}`}
-      ${ly.sun && this._grSunBar ? this._grSunBar(P, fl) : ""}<div class="grv grv-${sty}">${this._grZoomBar ? this._grZoomBar(fl) : ""}<svg class="grzsvg${VB !== G.vb ? " zm" : ""}" data-fl="${esc(fl)}" data-vb="${G.vb.x} ${G.vb.y} ${G.vb.w} ${G.vb.h}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Grundriss ${esc((fls.find((f) => f.id === fl) || {}).n || "")}">${G.svg}</svg></div></div>`;
+    const card = `<div class="card${this._grFull ? " grfull" : ""}${narrow ? " grpc" : ""}">${narrow ? (this._grFull ? this._grNav("plan", rq, adm, P, fls) : "") + (this._grZrBtn ? this._grZrBtn(this._grBelBtn ? this._grBelBtn(lyrN) : lyrN) : this._grBelBtn ? this._grBelBtn(lyrN) : lyrN) : LN ? (this._grZrBtn ? this._grZrBtn(this._grBelBtn ? this._grBelBtn(this._grLayerBar(lyr)) : this._grLayerBar(lyr)) : this._grLayerBar(lyr)) : `<h2>${ic("home", 18)}Grundriss<span class="sfhr">${this._grChkChip ? this._grChkChip(P) : ""}${bar}${edit ? edit.replace("<button", '<button class="sfed"') : ""}</span></h2>${lyr}`}
+      ${ly.sun && this._grSunBar ? this._grSunBar(P, fl) : ""}${tv || !this._grFindBox ? "" : this._grFindBox()}${this._grZrBar ? this._grZrBar() : ""}<div class="grv grv-${sty}">${this._grZoomBar ? this._grZoomBar(fl) : ""}<svg class="grzsvg${VB !== G.vb ? " zm" : ""}" data-fl="${esc(fl)}" data-vb="${G.vb.x} ${G.vb.y} ${G.vb.w} ${G.vb.h}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Grundriss ${esc((fls.find((f) => f.id === fl) || {}).n || "")}">${G.svg}</svg></div></div>`;
     const since = meta.since ? new Date(meta.since).toLocaleDateString("de-DE") : "", until = meta.copy_until ? new Date(meta.copy_until).toLocaleDateString("de-DE") : "";
     const info = `<div class="grinfo">
       <div class="card"><b>${ic("users", 15)} Genutzt von</b><small>${esc(uTxt)}. Einmal gezeichnet, überall derselbe Plan.</small></div>
       <div class="card"><b>${ic("shield", 15)} Umzug aus Modul 11</b><small>${since ? `Am ${since} übernommen${meta.src === "sf" ? " aus Modul 11" : ""}. Die Kopie vom alten Stand wird bis ${until} aufgehoben.` : "Der Plan liegt jetzt im Kern von Strom &amp; Wärme."}</small></div>
       <div class="card"><b>${ic("pencil", 15)} Bearbeiten</b><small>Im Baukasten hier in Modul 0 – auch „Bearbeiten“ in Modul 1, 11 und 18 führt hierher und danach zurück. Alle Module sehen die Änderung sofort.</small></div></div>`;
-    return css + hero + tabs + card + info;
+    return tv ? css + card : css + hero + tabs + card + (LN ? "" : info);
   }
   /* Build 3 (2026.11.4.1): Werkzeugleiste auf dem Handy – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile.
      „Ansicht“ klappt Stil und Maße auf, „⋯“ die Reiter (Räume, Ebenen, Sichern, Einstellungen) und den Plan-Check. */
@@ -18226,25 +21468,50 @@ class FensterHeizungPanel extends HTMLElement {
     const row = `<div class="grtn">${left}${adm && tab === "plan" ? `<button data-act="grxedit" aria-label="Bearbeiten">${ic("pencil", 14)}</button>` : ""}<button class="sp${M === "more" ? " on" : ""}" data-act="grxmenu" data-k="more" aria-expanded="${M === "more"}" aria-label="Mehr">⋯${rq.open || warn ? ` <b class="grtb">${(rq.open || 0) + (warn ? 1 : 0) || "!"}</b>` : ""}</button></div>`;
     const t = (k, x) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}">${x}</button>`;
     const menu = M === "more" ? `<div class="grmn">${t("plan", "Plan")}${t("raeume", `Räume (${rq.n})${rq.open ? ` <b class="grtb">${rq.open}</b>` : ""}`)}${t("ebenen", "Ebenen")}${adm ? t("io", "Sichern &amp; Einlesen") : ""}${adm ? t("einst", "Einstellungen") : ""}${chk}</div>`
-      : M === "view" && tab === "plan" ? `<div class="grmn">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"]].map(([k, x]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}">${x}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button><button class="${this._grBigOn() ? "on" : ""}" data-act="grxbig" aria-pressed="${this._grBigOn()}" title="Größere Schrift, Temperatur und Symbole als Leiste oben im Raum">🔍 Groß</button></div>` : "";
+      : M === "view" && tab === "plan" ? `<div class="grmn">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"], ["karte", "Karte"]].map(([k, x]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}">${x}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button><button class="${this._grBigOn() ? "on" : ""}" data-act="grxbig" aria-pressed="${this._grBigOn()}" title="Größere Schrift, Temperatur und Symbole als Leiste oben im Raum">🔍 Groß</button></div>` : "";
     return row + menu;
   }
   /* ---- Baukasten in Modul 0 (Build 3) */
   _grT() { return this._mdList().some((m) => m.id === "sf") && this._sfStat ? this._sfStat() : { l: [], al: [] }; }
   _grModName(id) { return { fh: "Modul 1 · Wärmekarte", sf: "Modul 11 · Sicherheit", li: "Modul 18 · Licht", gr: "Modul 0" }[id] || "Modul 0"; }
-  _grEdit(from, tool) {
+  /* v0.13 (B4): Bearbeitungs-Sperre – pro Browser-Tab eine Kennung; das Backend hält die Sperre 15 Minuten ohne Aktion */
+  _grSid() { if (!this._grSidV) this._grSidV = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); return this._grSidV; }
+  _grLockCall(action, force) { return this._hass.callWS({ type: "fenster_heizung/gr_lock", action, sid: this._grSid(), ...(force ? { force: true } : {}) }); }
+  _grLockMine() { return !!(this._sfEd && this._sfEd.host === "gr"); }
+  _grLockTick() {
+    clearInterval(this._grLkT); this._grLkT = null;
+    if (!this._grLockMine()) return;
+    this._grLkT = setInterval(() => {
+      if (!this._grLockMine()) { clearInterval(this._grLkT); this._grLkT = null; return; }
+      this._grLockCall("keep").then((r) => { if (!r.ok && this._grLockMine()) this._grLockCall("take").then((r2) => { if (!r2.ok) this._toast("Die Bearbeitungs-Sperre gehört jetzt jemand anderem – Speichern kann abgelehnt werden"); }).catch(() => {}); }).catch(() => {});
+    }, 4 * 60 * 1000);
+  }
+  _grLockErr(e, fallback) {
+    const c = e && e.code, m = e && e.message;
+    if (c === "locked" || c === "invalid_plan") return m || fallback;
+    return fallback;
+  }
+  _grEdit(from, tool, force) {
     if (!this._admin()) return;
     if (this._mdState().on.gr === false) { this._modal = { type: "grxeditoff", from: from || "gr", tool: tool || "" }; this._renderModal(); return; }
+    if (!this._grRaw()) { this._grPend = [from, tool]; this._grLoad(true); return; }   /* noch nicht geladen (z. B. aus Modul 11): nach dem Laden weiter */
+    this._grLockCall("take", !!force).then((r) => {
+      if (r.ok) { this._grEdit2(from, tool); return; }
+      this._modal = { type: "grxlocked", from: from || "gr", tool: tool || "", by: (r.lock && r.lock.by) || "jemand anderem", since: r.lock && r.lock.since }; this._renderModal();
+    }).catch(() => this._grEdit2(from, tool));   /* älteres Backend ohne Sperre: wie bisher */
+  }
+  _grEdit2(from, tool) {
     const P = this._grRaw();
-    if (!P) { this._grPend = [from, tool]; this._grLoad(true); return; }   /* noch nicht geladen (z. B. aus Modul 11): nach dem Laden weiter */
     const plan = JSON.parse(JSON.stringify({ ...P, floors: P.floors && P.floors.length ? P.floors : [{ id: "eg", n: "EG" }], items: P.items || [], bg: P.bg || {} }));
     this._sfEd = { plan, sel: "", tool: tool || "select", host: "gr", from: from || "gr" };
+    if (this._grTplPend && this._grTplApply) { const k = this._grTplPend; this._grTplPend = ""; this._grTplApply(k); }   /* D5: Vorlage zum Start */
     if (plan.floors.some((f) => f.id === this._grFl)) this._sfFlId = this._grFl;
     if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad();   /* Melder für die Werkzeuge */
-    this._modal = null; this._renderModal(); this._grTab = "plan"; this._mdActiveSet("gr"); this._render();
+    this._modal = null; this._renderModal(); this._grTab = "plan"; this._mdActiveSet("gr"); this._render(); this._grLockTick();
     try { this.shadowRoot.querySelector(".gred").scrollIntoView({ block: "start" }); } catch (_) { /* egal */ }
   }
   _grEditHead(ed) {
+    if (this._grLookNew && this._grLookNew()) return "";   /* neue Optik: wie im Konzept ohne Titelband – der Baukasten füllt den Bildschirm */
     const ms = this._mdList(), sf = ms.some((m) => m.id === "sf"), li = !!(this._liOn && this._liOn());
     return `<div class="gredh">${ic("pencil", 16)}<b>Grundriss bearbeiten</b><span>Modul 0 · ein Plan für Modul 1${sf ? ", 11" : ""}${li ? " und 18" : ""} – nach dem Speichern sofort überall${ed.from && ed.from !== "gr" ? `, danach zurück zu ${esc(this._grModName(ed.from))}` : ""}</span></div>`;
   }
@@ -18252,11 +21519,13 @@ class FensterHeizungPanel extends HTMLElement {
     const S = this._grS0();
     if (S.d) S.d = { ...S.d, plan: p };   /* sofort zeigen */
     if (this._sfxD && this._sfxD.d && this._sfxD.d.cfg) this._sfxD.d = { ...this._sfxD.d, cfg: { ...this._sfxD.d.cfg, plan: p } };
-    this._hass.callWS({ type: "fenster_heizung/gr_set", plan: p })
-      .then((r) => { S.d = r; S.ts = Date.now(); if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); })
-      .catch(() => { this._toast("Der Grundriss konnte nicht gespeichert werden – bitte nochmal versuchen"); this._grDirty(); });
+    this._hass.callWS({ type: "fenster_heizung/gr_set", plan: p, sid: this._grSid() })
+      .then((r) => { S.d = r; S.ts = Date.now(); if (this._mdList().some((m) => m.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); const n = r.check && r.check.ids; if (n) this._toast(`${n} ${n === 1 ? "Element hatte" : "Elemente hatten"} eine doppelte Kennung und ${n === 1 ? "bekam" : "bekamen"} eine neue – nichts ging verloren`); })
+      .catch((e) => { this._toast(this._grLockErr(e, "Der Grundriss konnte nicht gespeichert werden – bitte nochmal versuchen")); this._grDirty(); });
   }
   _grEditDone(ed, saved) {
+    clearInterval(this._grLkT); this._grLkT = null;
+    this._grLockCall("release").then((r) => { const S = this._grS0(); if (S.d) { S.d = { ...S.d, lock: r.lock || null }; this._render(); } }).catch(() => {});
     const to = ed && ed.from && ed.from !== "gr" && this._mdList().some((m) => m.id === ed.from) ? ed.from : "";
     if (to) { if (to === "sf") this._sfT = "pl"; this._mdActiveSet(to); }
     this._render();
@@ -18268,7 +21537,7 @@ class FensterHeizungPanel extends HTMLElement {
     const c = (t) => it.filter((i) => i.t === t).length, nFl = this._grFloors(P).length, bgN = Object.values(P.bg || {}).filter(Boolean).length;
     const T = sf ? this._grT() : { l: [] }, pm = new Set(it.filter((i) => i.t === "m" && i.e).map((i) => i.e)), mFree = (T.l || []).filter((d) => !pm.has(d.id)).length;
     const lamps = li && this._liLamps ? this._liLamps() : [], lFree = lamps.filter((x) => !x.pe && !x.grp).length;
-    const gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
+    const gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), all = this._gpAll ? this._gpAll() : [], rs = it.filter((i) => i.t === "r"), fhN = rs.filter((r) => this._gpMatch && this._gpMatch(r, all)).length;
     const btn = (act, txt, k, t, pri) => adm ? `<button class="btn2${pri ? " pri" : ""}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}${t ? ` data-t="${esc(t)}"` : ""}>${txt}</button>` : "";
     const vis = (k, on, dis) => `<button class="btn2" data-act="grxly" data-k="${k}" ${dis ? "disabled" : ""} aria-pressed="${on}">${on ? "Im Plan sichtbar" : "Im Plan ausgeblendet"}</button>`;
     const card = (o) => `<div class="card${o.off ? " off" : ""}"><div class="hd"><i style="background:${o.c}22;color:${o.c}">${ic(o.i, 18)}</i><div><b>${o.n}</b><small>${o.s}</small></div></div><div class="nums">${o.nums.map((x) => `<span class="${x[1] ? "w" : ""}">${x[0]}</span>`).join("")}</div><div class="mut sm">${o.d}</div><div class="ft">${o.ft}</div></div>`;
@@ -18303,7 +21572,7 @@ class FensterHeizungPanel extends HTMLElement {
     const dt = (t) => { const d = new Date(t); return isNaN(d) ? "–" : `${d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}<small>${this._ago((Date.now() - d) / 3600000)}</small>`; };
     const withBg = this._grExBg !== false;
     const hist = !hd ? `<div class="mut sm">Verlauf wird geladen …</div>` : !(hd.hist || []).length ? `<div class="mut sm">Noch kein früherer Stand. Ab jetzt merkt sich Modul 0 vor jedem Speichern, Einlesen oder Wiederherstellen den vorherigen Stand (die letzten 15).</div>`
-      : `<div class="grhist">${hd.hist.map((h, i) => `<div class="grhr"><span class="dt">${dt(h.t)}</span><span class="tx">${esc(this._grStTxt(h.stats || {}))}<small>gespeichert über ${esc(BY[h.by] || h.by)} · ersetzt durch ${esc(BY[h.next] || h.next || "–")}${i === 0 ? " · <b>letzter Stand vor jetzt</b>" : ""}</small></span><button class="btn2" data-act="grxrest" data-k="${esc(h.id)}">Wiederherstellen</button></div>`).join("")}</div>`;
+      : `<div class="grhist">${hd.hist.map((h, i) => `<div class="grhr"><span class="dt">${dt(h.t)}</span><span class="tx">${esc(this._grStTxt(h.stats || {}))}${this._grChgTxt ? this._grChgTxt(h.chg) : ""}<small>gespeichert über ${esc(BY[h.by] || h.by)} · ersetzt durch ${esc(BY[h.next] || h.next || "–")}${i === 0 ? " · <b>letzter Stand vor jetzt</b>" : ""}</small></span><button class="btn2" data-act="grxrest" data-k="${esc(h.id)}">Wiederherstellen</button></div>`).join("")}</div>`;
     const cp = hd && hd.copy ? `<div class="grhr cp"><span class="dt">${ic("shield", 16)}</span><span class="tx"><b>Umzugs-Kopie aus Modul 11</b> · ${esc(this._grStTxt(hd.copy.stats || {}))}<small>Stand beim Umzug am ${esc(new Date(hd.copy.t).toLocaleDateString("de-DE"))} · aufgehoben bis ${esc(new Date(hd.copy.until).toLocaleDateString("de-DE"))}</small></span><button class="btn2" data-act="grxrest" data-k="umzug">Wiederherstellen</button></div>` : "";
     return `<div class="grio">
       <div class="card"><h3>${ic("download", 18)} Als Datei sichern</h3><div class="nums">${this._grStTxt(st).split(" · ").map((x) => `<span>${x}</span>`).join("")}${st.bg ? `<span>${st.bg} Hintergrundbild${st.bg === 1 ? "" : "er"}</span>` : ""}</div>
@@ -18314,6 +21583,7 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="mut sm">Liest eine gesicherte Datei aus Modul 0 – oder eine ältere aus dem Baukasten von Modul 11. Du siehst vorher, was sich ändert, und wählst: <b>ersetzen</b> oder <b>als weitere Etagen hinzufügen</b>. Der jetzige Stand landet im Verlauf.</div>
         <div class="row" style="margin-top:auto"><label class="btn2 pri">${ic("upload", 15)} Datei wählen<input type="file" accept="application/json,.json" data-f="grximp" hidden></label></div></div>
       </div>
+      <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:center">${ic("alert", 18)} Notfallplan zum Aushängen</h3><div class="mut sm" style="margin-bottom:8px">Eine Seite je Etage im hellen Stil mit Ausgängen und Notfall-Punkten (Haupthahn, Sicherungskasten, Feuerlöscher …) – zum Ausdrucken für Gäste oder Babysitter. Im Druckfenster kannst du auch „Als PDF sichern“ wählen.</div><button class="btn2 pri" data-act="grxnotf">${ic("download", 15)} Drucken / als PDF</button></div>
       <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:center">${ic("clock", 18)} Verlauf</h3><div class="mut sm" style="margin-bottom:6px">Vor jedem Speichern legt Modul 0 den vorherigen Stand hier ab – ohne Hintergrundbilder, die bleiben beim Wiederherstellen wie sie sind.</div>${hist}${cp}</div>`;
   }
   /* Datei gelesen → Vorschau-Fenster */
@@ -18365,7 +21635,7 @@ class FensterHeizungPanel extends HTMLElement {
   _grRoomsView(P) {
     const adm = this._admin(), fls = this._grFloors(P), fo = fls.map((f) => f.id), fn = Object.fromEntries(fls.map((f) => [f.id, f.n]));
     const rs = (P.items || []).filter((i) => i.t === "r").sort((x, y) => fo.indexOf(y.fl) - fo.indexOf(x.fl) || String(x.n || "").localeCompare(String(y.n || ""), "de"));
-    const all = this._gpAll ? this._gpAll() : [], gm = (this._cfg.layout && this._cfg.layout.gmap) || {}, R = this._grRooms(), st = this._hass.states;
+    const all = this._gpAll ? this._gpAll() : [], gm = this._gpGmap ? this._gpGmap() : ((this._cfg.layout && this._cfg.layout.gmap) || {}), R = this._grRooms(), st = this._hass.states;
     const inR = (r, i) => (this._sfInRoom ? this._sfInRoom(r, i.x, i.y) : i.x > r.x && i.x < r.x + r.w && i.y > r.y && i.y < r.y + r.h);
     const lampsByArea = {}; if (this._liOn && this._liOn()) Object.keys(st).filter((e) => e.startsWith("light.") && !Array.isArray((st[e].attributes || {}).entity_id)).forEach((e) => { const a = this._grEntArea(e); if (a) lampsByArea[a] = (lampsByArea[a] || 0) + 1; });
     let withA = 0, withF = 0;
@@ -18386,7 +21656,9 @@ class FensterHeizungPanel extends HTMLElement {
   _grSetView(D) {
     const meta = D.meta || {}, users = (D.users || []).filter((u) => u !== "gr"), on = this._mdState().on.gr !== false, UN = { fh: "Modul 1 (Wärmekarte)", sf: "Modul 11 (Melder)", li: "Modul 18 (Lichtkarte)" };
     const dt = (x) => (x ? new Date(x).toLocaleDateString("de-DE") : "");
+    const lk = this._grLook();
     return `<div class="card"><h2>${ic("sliders", 18)}Einstellungen</h2>
+      <div class="vrow"><span>Optik<small class="mut" style="display:block">Neu: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen. „Wie bisher“ zeigt die Reiter und den alten Banner. Gilt nur für diesen Browser.</small></span><span class="gschips"><button class="gsch ${lk === "new" ? "sel" : ""}" data-act="grxlook" data-k="new">Neue Optik</button><button class="gsch ${lk === "classic" ? "sel" : ""}" data-act="grxlook" data-k="classic">Wie bisher</button></span></div>
       <div class="vrow"><span>Modul 0 eingeschaltet<small class="mut" style="display:block">Wird von ${esc(users.map((u) => UN[u] || u).join(", "))} genutzt. Ausschalten blendet nur diese Seite aus – der Plan bleibt gespeichert und in den anderen Modulen sichtbar.</small></span><button class="sw ${on ? "on" : ""}" data-act="grxoff" aria-pressed="${on}" aria-label="Modul 0 ein- oder ausschalten"></button></div>
       <div class="vrow"><span>Umzug aus Modul 11<small class="mut" style="display:block">${meta.since ? `Am ${dt(meta.since)} übernommen.${meta.copy_until ? ` Die Kopie vom alten Stand wird bis ${dt(meta.copy_until)} aufgehoben.` : ""}` : "Kein Umzug nötig – der Plan wurde direkt hier angelegt."}${meta.pmap ? ` Zuordnungen aus Modul 18 am ${dt(meta.pmap)} übernommen.` : ""}</small></span></div>
       <div class="vrow"><span>Zuletzt geändert<small class="mut" style="display:block">${meta.changed ? `${new Date(meta.changed).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}${meta.by === "gr" ? " im Baukasten von Modul 0" : meta.by === "sf" ? " über Modul 11" : ""}` : "–"}</small></span></div>
@@ -18410,6 +21682,10 @@ class FensterHeizungPanel extends HTMLElement {
     if (m.type === "grxrest") { const H = this._grH && this._grH.d, h = m.k === "umzug" ? H && H.copy : H && (H.hist || []).find((x) => x.id === m.k); return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Stand wiederherstellen?</b><span>${m.k === "umzug" ? "Umzugs-Kopie aus Modul 11" : h ? esc(new Date(h.t).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="mut sm">${h ? `Danach: <b style="color:var(--primary-text-color)">${esc(this._grStTxt(h.stats || {}))}</b>. ` : ""}Der jetzige Stand landet im Verlauf, du kannst also wieder zurück. Hintergrundbilder bleiben, wie sie jetzt sind. Modul 1, 11 und 18 sehen den Stand sofort.</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="grxrestgo" data-k="${esc(m.k)}">Wiederherstellen</button></div></div>`; }
+    if (m.type === "grxlocked") { const t = m.since ? new Date(m.since).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+      return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Grundriss wird bearbeitet</b><span>Modul 0 · Haus &amp; Grundriss</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+        <div class="mut sm"><b style="color:var(--primary-text-color)">${esc(m.by)}</b> bearbeitet den Grundriss gerade${t ? ` (seit ${t} Uhr)` : ""}. Damit nichts überschrieben wird, ist der Baukasten für dich gesperrt. Die Sperre endet, sobald die Bearbeitung beendet ist oder 15 Minuten lang nichts passiert.</div>
+        <div class="foot2" style="margin-top:14px"><button class="btn2 pri" data-act="close">Okay</button><button class="btn2" data-act="grxlockgo" data-from="${esc(m.from)}" data-tool="${esc(m.tool)}">Trotzdem übernehmen</button></div></div>`; }
     if (m.type === "grxeditoff") return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Modul 0 einschalten?</b><span>Haus &amp; Grundriss</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="mut sm">Der Baukasten liegt jetzt in <b style="color:var(--primary-text-color)">Modul 0 · Haus &amp; Grundriss</b>. Zum Bearbeiten wird Modul 0 eingeschaltet. ${m.from && m.from !== "gr" ? `Nach dem Speichern geht es zurück zu ${esc(this._grModName(m.from))}.` : ""}</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="grxeditgo">Einschalten und bearbeiten</button></div></div>`;
@@ -18450,23 +21726,31 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "grximpr") { const m = this._modal; if (m && m.type === "grximp") { m.rooms = !m.rooms; this._renderModal(); } return true; }
     if (a === "grximpgo") {
       const m = this._modal; if (!m || m.type !== "grximp") return true;
-      const p = this._grImpPlan(m), msg = { type: "fenster_heizung/gr_set", plan: p, src: "import" }, S = this._grS0();
+      const p = this._grImpPlan(m), msg = { type: "fenster_heizung/gr_set", plan: p, src: "import", sid: this._grSid() }, S = this._grS0();
       if (m.mode === "replace" && m.rooms && m.o.rooms) msg.rooms = m.o.rooms;
       this._modal = null; this._renderModal();
       this._hass.callWS(msg).then((r) => { S.d = r; S.ts = Date.now(); this._grHLoad(true); if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); const s2 = this._grSt(r.plan); this._toast(`Eingelesen: ${s2.fl} Etagen, ${s2.r} Räume – der vorherige Stand liegt im Verlauf`); })
-        .catch(() => this._toast("Einlesen hat nicht geklappt – die Datei passt nicht"));
+        .catch((e) => this._toast(this._grLockErr(e, "Einlesen hat nicht geklappt – die Datei passt nicht")));
       return true;
     }
     if (a === "grxrest") { this._grHLoad(); this._modal = { type: "grxrest", k }; this._renderModal(); return true; }
     if (a === "grxrestgo") {
       const S = this._grS0(); this._modal = null; this._renderModal();
-      this._hass.callWS({ type: "fenster_heizung/gr_restore", bid: k }).then((r) => { const { h, ...d } = r; S.d = d; S.ts = Date.now(); if (this._grH) { this._grH.d = h; this._grH.ts = Date.now(); } if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); this._toast("Stand wiederhergestellt"); })
-        .catch(() => this._toast("Dieser Stand ist nicht mehr da"));
+      this._hass.callWS({ type: "fenster_heizung/gr_restore", bid: k, sid: this._grSid() }).then((r) => { const { h, ...d } = r; S.d = d; S.ts = Date.now(); if (this._grH) { this._grH.d = h; this._grH.ts = Date.now(); } if (this._mdList().some((x) => x.id === "sf") && this._sfxLoad) this._sfxLoad(true); this._render(); this._toast("Stand wiederhergestellt"); })
+        .catch((e) => this._toast(this._grLockErr(e, "Dieser Stand ist nicht mehr da")));
       return true;
     }
-    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell"].includes(k) ? k : "modern"; try { localStorage.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxchip") {   /* v0.14: Kennzahl-Chips der Haus-Szene springen in den Plan */
+      const ly = this._grLy(); this._grTab = k === "rooms" ? "raeume" : "plan";
+      if (k === "win") { ly.sf = true; ly.now = true; } else if (k === "lamp") { ly.licht = true; }
+      if (k === "chk") { this._modal = { type: "grxchk" }; this._renderModal(); return true; }
+      this._grMenu = ""; this._render(); return true;
+    }
+    if (a === "grxlook") { this._grLookV = k === "classic" ? "classic" : "new"; try { localStorage.setItem("fh_gr_look", this._grLookV); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell", "karte"].includes(k) ? k : "modern"; try { localStorage.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxdims") { this._grDim = !this._grDimsOn(); try { localStorage.setItem("fh_gr_dims", this._grDim ? "1" : "0"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxedit") { this._grEdit((b && b.dataset && b.dataset.k) || "gr", (b && b.dataset && b.dataset.t) || ""); return true; }
+    if (a === "grxlockgo") { const m = this._modal || {}; this._modal = null; this._renderModal(); this._grEdit(m.from, m.tool, true); return true; }
     if (a === "grxeditgo") { const m = this._modal || {}, s = this._mdState(); s.on.gr = true; this._mdSave(); this._modal = null; this._grEdit(m.from, m.tool); return true; }
     if (a === "grxgo") { if (this._mdList().some((x) => x.id === k)) { this._mdActiveSet(k); this._render(); } return true; }
     if (a === "grxsfon") { this._toast("Der Baukasten liegt bis Build 3 noch in Modul 11. Schalte Modul 11 unter Einstellungen → Module ein."); return true; }
@@ -18477,7 +21761,7 @@ class FensterHeizungPanel extends HTMLElement {
      Teppich, Pflaster draußen), Türen mit Türblatt und Schwenkbogen, Fenster mit Rahmen und Glas (offen = gelb, aus dem Kontakt),
      Treppen mit Stufen und Laufrichtung, Raumnamen mit Symbol und Fläche in m², Maßketten, Nordpfeil und Maßstab. Drei Stile:
      „Modern“ (dunkel), „Bauplan“ (blau mit weißen Linien) und „Hell“ (Papier). Stil und „Maße“ merkt sich der Browser. */
-  _grStyle() { let s = this._grSty; if (!s) { try { s = localStorage.getItem("fh_gr_style"); } catch (_) { /* privater Modus */ } } return ["modern", "bauplan", "hell"].includes(s) ? s : "modern"; }
+  _grStyle() { let s = this._grSty; if (!s) { try { s = localStorage.getItem("fh_gr_style"); } catch (_) { /* privater Modus */ } } return ["modern", "bauplan", "hell", "karte"].includes(s) ? s : "modern"; }
   _grDimsOn() { if (this._grDim == null) { try { this._grDim = localStorage.getItem("fh_gr_dims") === "1"; } catch (_) { this._grDim = false; } } return this._grDim; }
   _grTheme(s) {
     return {
@@ -18485,6 +21769,8 @@ class FensterHeizungPanel extends HTMLElement {
         fl: { holz: ["#33291f", "#3f3226", "#2c241b"], fliese: ["#1c2633", "#2a3747"], teppich: ["#262a3a", "#2f3448"], aussen: ["#18241f", "#22322a"], technik: ["#22262d", "#2c3139"] } },
       bauplan: { bg: "#0a3566", grid: "#ffffff12", gridDot: false, wall: "url(#U_hatchW)", wallIn: "url(#U_hatchW)", wallStroke: "#e0f2fe", shadow: false, text: "#ffffff", sub: "#bae6fd", leaf: "#ffffff", arc: "#93c5fd", glass: "#bae6fd", frame: "#ffffff", open: "#fde047", dim: "#bae6fd", stair: "#e0f2fe", accent: "#fde047",
         fl: { holz: ["#0a3566", "#ffffff10", "#0a3566"], fliese: ["#0a3566", "#ffffff14"], teppich: ["#0a3566", "#ffffff0a"], aussen: ["#0a3566", "#ffffff12"], technik: ["#0a3566", "#ffffff0d"] } },
+      karte: { bg: "#f2efe9", grid: "#00000000", gridDot: false, wall: "#8a8175", wallIn: "#9c9387", shadow: false, text: "#33312e", sub: "#6e6a63", leaf: "#6b645a", arc: "#b3aa9c", glass: "#7cb9e8", frame: "#6b645a", open: "#c2410c", dim: "#6e6a63", stair: "#8a8175", accent: "#0d9488",
+        fl: { holz: ["#ebe1d3", "#e0d4c2", "#e6dbcb"], fliese: ["#efe9de", "#ddd4c4"], teppich: ["#ece3d8", "#dfd3c4"], aussen: ["#cfe8b8", "#b9d99f"], technik: ["#ddd8cf", "#cdc6ba"] } },
       hell: { bg: "#f7f4ee", grid: "#00000009", gridDot: false, wall: "#1f2430", wallIn: "#3b4252", shadow: true, text: "#111827", sub: "#6b7280", leaf: "#111827", arc: "#9ca3af", glass: "#38bdf8", frame: "#111827", open: "#d97706", dim: "#6b7280", stair: "#4b5563", accent: "#0d9488",
         fl: { holz: ["#ead9bf", "#dcc6a4", "#e3cfb1"], fliese: ["#e8edf2", "#cfd7e0"], teppich: ["#ece7f4", "#e0d9ee"], aussen: ["#e4e9dc", "#cfd9c3"], technik: ["#e7e7e4", "#d5d5d0"] } },
     }[s];
@@ -18576,15 +21862,18 @@ class FensterHeizungPanel extends HTMLElement {
     const W = (T.wall || "").replace("U_", u), WI = (T.wallIn || "").replace("U_", u), kinds = new Map(rs.map((r) => [r.id, this._grKind(r)]));
     /* Muster: Böden in Plan-Einheiten (40 = 1 m) */
     const F = T.fl;
+    const FM = {};   /* v0.16 A4: Böden mit eigenem Belag – Muster nur für benutzte Beläge */
+    if (this._grFmKey) rs.forEach((r) => this._grFmKey(r, kinds.get(r.id).k, FM));
     let d = `<defs>
       <pattern id="${u}holz" width="180" height="40" patternUnits="userSpaceOnUse"><rect width="180" height="40" fill="${F.holz[0]}"/><rect y="10" width="180" height="10" fill="${F.holz[2]}"/><rect y="30" width="180" height="10" fill="${F.holz[2]}"/><path d="M0 10H180M0 20H180M0 30H180M0 40H180M40 0V10M130 0V10M85 10V20M175 10V20M20 20V30M110 20V30M65 30V40M155 30V40" stroke="${F.holz[1]}" stroke-width="1"/></pattern>
       <pattern id="${u}fliese" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${F.fliese[0]}"/><path d="M0 0.5H24M0.5 0V24" stroke="${F.fliese[1]}" stroke-width="1.2"/></pattern>
       <pattern id="${u}teppich" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${F.teppich[0]}"/><circle cx="5" cy="5" r="1" fill="${F.teppich[1]}"/></pattern>
       <pattern id="${u}aussen" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="${F.aussen[0]}"/><path d="M0 0.5H40M0 10.5H40M20.5 0V10M0.5 10V20M40 10V20" stroke="${F.aussen[1]}" stroke-width="1.4"/></pattern>
       <pattern id="${u}technik" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="${F.technik[0]}"/><path d="M0 0.5H16" stroke="${F.technik[1]}" stroke-width="1"/></pattern>
+      ${this._grFmPats ? this._grFmPats(u, FM, T, o) : ""}
       <pattern id="${u}hatchW" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${T.wallStroke ? "#0a3566" : T.bg}"/><path d="M0 0V6" stroke="${T.wallStroke || T.wall}" stroke-width="2.2"/></pattern>
       ${T.gridDot ? `<pattern id="${u}grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="${T.grid}"/></pattern>` : `<pattern id="${u}grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="${T.grid}" stroke-width="1"/></pattern>`}
-      <filter id="${u}sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="${o.style === "hell" ? 3 : 6}" stdDeviation="${o.style === "hell" ? 4 : 8}" flood-color="#000" flood-opacity="${o.style === "hell" ? 0.18 : 0.55}"/></filter>
+      <filter id="${u}sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="${(o.style === "hell" || o.style === "karte") ? 3 : 6}" stdDeviation="${(o.style === "hell" || o.style === "karte") ? 4 : 8}" flood-color="#000" flood-opacity="${(o.style === "hell" || o.style === "karte") ? 0.18 : 0.55}"/></filter>
       <marker id="${u}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${T.stair}"/></marker>
     </defs>
     ${o.bare ? "" : `<rect x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}" fill="${T.bg}"/>${o.cover ? `<rect x="${o.cover.x}" y="${o.cover.y}" width="${o.cover.w}" height="${o.cover.h}" fill="${T.bg}"/>` : ""}<rect x="${Math.min(vb.x, o.cover ? o.cover.x : vb.x)}" y="${Math.min(vb.y, o.cover ? o.cover.y : vb.y)}" width="${Math.max(vb.w, o.cover ? o.cover.w + 400 : 0)}" height="${Math.max(vb.h, o.cover ? o.cover.h + 400 : 0)}" fill="url(#${u}grid)"/>`}`;   /* bare: ohne Hintergrund */
@@ -18592,10 +21881,10 @@ class FensterHeizungPanel extends HTMLElement {
     const out = rs.filter((r) => kinds.get(r.id).k === "aussen" || r.ds), ins = rs.filter((r) => !out.includes(r));
     if (this._grMobLayer) d += this._grMobLayer(P, fl, T, o, "aussen", st);   /* Build 10: Grundstück, Rasen, Wege, Pool … unter den Räumen */
     /* 1) Außenflächen: Pflaster, gestrichelter Rand */
-    out.forEach((r) => { d += `<path d="${pathOf(r)}" fill="url(#${u}${kinds.get(r.id).k})" stroke="${T.sub}" stroke-width="2" stroke-dasharray="8 6" opacity=".9"/>`; });
+    out.forEach((r) => { d += `<path d="${pathOf(r)}" fill="url(#${u}${this._grFmKey ? this._grFmKey(r, kinds.get(r.id).k, FM) : kinds.get(r.id).k})" stroke="${T.sub}" stroke-width="2" stroke-dasharray="8 6" opacity=".9"/>`; });
     /* 2) Wände: dicke Kontur aller Innenräume (wird zur Außenwand), darüber Böden mit dünner Kontur (Innenwand). Gemeinsame Kanten bleiben dünn. */
     d += `<g${T.shadow ? ` filter="url(#${u}sh)"` : ""}>${ins.map((r) => `<path d="${pathOf(r)}" fill="${o.style === "bauplan" ? "#0a3566" : T.wallIn.startsWith("url") ? T.bg : T.wallIn}" stroke="${W}" stroke-width="16" stroke-linejoin="miter"/>`).join("")}</g>`;
-    d += ins.map((r) => `<path d="${pathOf(r)}" fill="url(#${u}${kinds.get(r.id).k})" stroke="${WI}" stroke-width="6" stroke-linejoin="miter"${o.click ? ` data-act="grxroom" data-k="${esc(r.id)}" style="cursor:pointer"` : ""}/>`).join("");
+    d += ins.map((r) => `<path d="${pathOf(r)}" fill="url(#${u}${this._grFmKey ? this._grFmKey(r, kinds.get(r.id).k, FM) : kinds.get(r.id).k})" stroke="${WI}" stroke-width="6" stroke-linejoin="miter"${o.click ? ` data-act="grxroom" data-k="${esc(r.id)}" style="cursor:pointer"` : ""}/>`).join("");
     if (o.click) out.forEach((r) => { d += `<path d="${pathOf(r)}" fill="transparent" data-act="grxroom" data-k="${esc(r.id)}" style="cursor:pointer"/>`; });
     /* 3) Freie Wände */
     items.filter((i) => i.t === "w").forEach((w) => { d += `<line x1="${w.x}" y1="${w.y}" x2="${w.x2}" y2="${w.y2}" stroke="${WI}" stroke-width="7" stroke-linecap="square"/>`; });
@@ -18605,7 +21894,7 @@ class FensterHeizungPanel extends HTMLElement {
     const floorAtR = (i) => { const an = ((i.r || 0) * Math.PI) / 180, nx = -Math.sin(an) * 10, ny = Math.cos(an) * 10, inR = (q, x, y) => (this._sfInRoom ? this._sfInRoom(q, x, y) : x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h); const r = ins.find((q) => inR(q, i.x + nx, i.y + ny) || inR(q, i.x - nx, i.y - ny)); return r ? `url(#${u}${kinds.get(r.id).k})` : T.bg; };
     items.forEach((i) => {
       const rot = i.r ? `rotate(${i.r} ${i.x} ${i.y})` : "", mir = i.mh || i.mv ? ` translate(${i.x} ${i.y}) scale(${i.mh ? -1 : 1} ${i.mv ? -1 : 1}) translate(${-i.x} ${-i.y})` : "";
-      if ((i.t === "d" && o.doors) || (i.t === "f" && o.windows)) d += this._grOpenSvg(i, T, WI, i.t === "d" ? floorAtR(i) : T.bg, P.scale > 0 ? P.scale : 40, st, P, o.style === "hell");   /* Build 7: alle Arten, jede Breite, jeder Winkel */
+      if ((i.t === "d" && o.doors) || (i.t === "f" && o.windows)) d += this._grOpenSvg(i, T, WI, i.t === "d" ? floorAtR(i) : T.bg, P.scale > 0 ? P.scale : 40, st, P, (o.style === "hell" || o.style === "karte"));   /* Build 7: alle Arten, jede Breite, jeder Winkel */
       else if (i.t === "s" && o.stairs) d += this._grStairSvg ? this._grStairSvg(i, T, u) : "";   /* Build 7: Treppenarten */
       else if (i.t === "a" && o.doors && this._grAwnSvg) d += this._grAwnSvg(i, T, P.scale > 0 ? P.scale : 40, st, u);   /* Build 7: Markise */
       else if (i.t === "x") d += `<text x="${i.x}" y="${i.y}" font-size="${12 * NF}" font-style="italic" fill="${T.sub}">${esc(i.n || "")}</text>`;
@@ -18625,11 +21914,11 @@ class FensterHeizungPanel extends HTMLElement {
       d += `<g><title>${esc(this._wzName(i.e))} · ${on ? "an" : s2 && s2.state === "unavailable" ? "offline" : "aus"}</title>${on ? `<radialGradient id="${g}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${i.x}" cy="${i.y}" r="${46 * q}" fill="url(#${g})"/>` : ""}
         ${i.k === "streifen" ? `<rect x="${i.x - 22 * q}" y="${i.y - 3.5 * q}" width="${44 * q}" height="${7 * q}" rx="${3.5 * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.4"${i.r ? ` transform="rotate(${i.r} ${i.x} ${i.y})"` : ""}/>` : `<circle cx="${i.x}" cy="${i.y}" r="${(i.k === "spot" ? 5 : 8) * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.8"/>`}</g>`;
     });
-    if ((o.layers.ht || o.layers.nf) && this._grTechSvg) d += this._grTechSvg(P, fl, T, q, u, o.style === "hell", o.layers.ht ? "" : "notfall");   /* Build 9: Haustechnik, Notfall-Punkte */
-    if (o.layers.gt && this._grDevSvg) d += this._grDevSvg(P, fl, T, q, u, o.style === "hell", SP ? SP.skip : null);   /* Build 7: mobile Heizer und Entfeuchter */
+    if ((o.layers.ht || o.layers.nf) && this._grTechSvg) d += this._grTechSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), o.layers.ht ? "" : "notfall");   /* Build 9: Haustechnik, Notfall-Punkte */
+    if (o.layers.gt && this._grDevSvg) d += this._grDevSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), SP ? SP.skip : null);   /* Build 7: mobile Heizer und Entfeuchter */
     if (o.layers.sf) items.filter((i) => i.t === "m" && !(SP && SP.skip.has(i))).forEach((i) => {
       const s2 = i.e && st[i.e], al = !!(s2 && s2.state === "on");
-      d += `<g><title>${esc(i.e ? this._wzName(i.e) : "Melder")}${al ? " · Alarm" : ""}</title><circle cx="${i.x}" cy="${i.y}" r="${10 * q}" fill="${o.style === "hell" ? "#fff" : "#111827"}" stroke="${al ? "#ef4444" : "#f87171"}" stroke-width="2"/><g transform="translate(${i.x - 6 * q} ${i.y - 6 * q}) scale(${(12 * q) / 24})" fill="none" stroke="${al ? "#ef4444" : "#f87171"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS.shield}</g></g>`;
+      d += `<g><title>${esc(i.e ? this._wzName(i.e) : "Melder")}${al ? " · Alarm" : ""}</title><circle cx="${i.x}" cy="${i.y}" r="${10 * q}" fill="${(o.style === "hell" || o.style === "karte") ? "#fff" : "#111827"}" stroke="${al ? "#ef4444" : "#f87171"}" stroke-width="2"/><g transform="translate(${i.x - 6 * q} ${i.y - 6 * q}) scale(${(12 * q) / 24})" fill="none" stroke="${al ? "#ef4444" : "#f87171"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS.shield}</g></g>`;
     });
     if (SP) d += SP.svg;
     /* 7) Maßketten außen, Nordpfeil und Maßstab */
@@ -18650,7 +21939,7 @@ class FensterHeizungPanel extends HTMLElement {
      Build 4: Sonderfälle – passt die Leiste nicht, werden die Symbole zu Punkten; sind es zu viele, endet die Leiste mit „+2“.
      Antippen des Raums öffnet wie bisher das Raum-Blatt mit allen Werten. Alle Größen in Bildschirm-Pixeln (upx = Plan-Einheiten je Pixel). */
   _grStrip(P, fl, rs, items, o, T, vb) {
-    const S = o.strip || {}, upx = Math.max(vb.w / Math.max(200, S.pw || 340), vb.h / Math.max(200, S.ph || 520)), st = this._hass.states, hell = o.style === "hell";
+    const S = o.strip || {}, upx = Math.max(vb.w / Math.max(200, S.pw || 340), vb.h / Math.max(200, S.ph || 520)), st = this._hass.states, hell = o.style === "hell" || o.style === "karte";
     const L = o.layers || {}, skip = new Set(), boxes = [];
     const inRoom = (r, x, y) => (this._sfInRoom ? this._sfInRoom(r, x, y) : x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
     const kinds = new Map(rs.map((r) => [r.id, this._grKind(r)])), order = rs.filter((r) => !(kinds.get(r.id).k === "aussen" || r.ds)).concat(rs.filter((r) => kinds.get(r.id).k === "aussen" || r.ds));
@@ -18745,6 +22034,238 @@ class FensterHeizungPanel extends HTMLElement {
     const fs = 9.5 * upx;
     return `<g>${ttl}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${5 * upx}" fill="${bg}" stroke="${c}" stroke-width="${(on ? 1.6 : 1) * upx}"${e.moved ? ` stroke-dasharray="${3 * upx} ${2 * upx}"` : ""}/>${icon}<text x="${x + h + 1 * upx}" y="${cy + fs * 0.36}" font-size="${fs}" font-weight="700" fill="${on ? c : T.sub}">${esc(txt)}</text></g>`;
   }
+  /* ================= Modul 0 · Neue Optik Plan (v0.14, Build 1) =================
+     A1 Haus-Szene als Banner: das Haus mit Tageszeit, Räumen in ihrer Temperaturfarbe, offenen Fenstern (gelb) und – wenn Modul 16
+        (Solar-Prognose) an ist – PV auf dem Dach. Daneben Kennzahlen als Chips; jeder Chip ist ein Sprung („2 Fenster offen“ öffnet den Plan
+        mit der Ebene „Melder“).
+     A2 eine Kopfleiste: Etagen, Ansicht ▾, Bearbeiten und ⋯ (die Reiter kommen in das ⋯-Menü) – dieselbe Leiste wie auf dem Handy, jetzt in jeder Breite.
+     A6 Ebenen als wischbare Leiste über dem Plan.
+     Schalter „Wie bisher“ in Einstellungen (pro Browser). Nur Darstellung – Daten und Plan bleiben unberührt. */
+  _grLook() { if (this._grLookV == null) { try { this._grLookV = localStorage.getItem("fh_gr_look") === "classic" ? "classic" : "new"; } catch (_) { this._grLookV = "new"; } } return this._grLookV; }
+  _grLookNew() { return this._grLook() !== "classic" && !this._grTv; }
+  /* Kennzahlen aus Home Assistant: offene Fenster (alle Räume von Modul 1), Lampen an (Modul 18) */
+  _grLive() {
+    const h = this._hass, st = h.states || {}; let win = 0, lamps = 0;
+    try { (this._collect(true) || []).forEach((r) => { win += (r.windows || []).filter((e) => st[e] && ["on", "open"].includes(st[e].state)).length; }); } catch (_) { /* Modul 1 aus */ }
+    if (this._liOn && this._liOn()) Object.keys(st).forEach((e) => { if (e.startsWith("light.") && st[e].state === "on" && !Array.isArray((st[e].attributes || {}).entity_id)) lamps++; });
+    return { win, lamps };
+  }
+  /* Temperatur eines Plan-Raums (über die Zuordnung zu Modul 1), sonst null */
+  _grRoomT(r, all) {
+    try { const f = this._gpMatch ? this._gpMatch(r, all) : null, e = f && (f.rtEid || (f.thermos || [])[0]), s = e && this._hass.states[e]; if (!s) return null; const v = Number(s.attributes && s.attributes.current_temperature != null ? s.attributes.current_temperature : s.state); return Number.isFinite(v) ? v : null; } catch (_) { return null; }
+  }
+  _grTcol(t) { return t == null ? "#2dd4bf" : t < 17 ? "#60a5fa" : t < 20 ? "#38bdf8" : t < 22.5 ? "#2dd4bf" : t < 25 ? "#fb923c" : "#f87171"; }
+  _grScene(P) {
+    const f0 = this._grFloors(P).filter((f) => !f.ga), kel = f0.find((f) => f.k === "keller"), dach = f0.some((f) => f.k === "dg" || f.k === "dachboden");   /* F1: Keller unter der Erde, Dach mit Gauben */
+    const fls = f0.filter((f) => f !== kel && f.k !== "dachboden").slice().reverse().slice(0, 3), KH = kel ? 22 : 0, W = 230, X0 = 18, H0 = 56, rowH = fls.length > 2 ? 30 : 38, H = Math.max(1, fls.length) * rowH, hr = new Date().getHours(), day = hr >= 7 && hr < 20;
+    const all = this._gpAll ? this._gpAll() : [], st = this._hass.states, pv = this._mdList().some((m) => m.id === "sp");
+    const sky = day ? ["#1d4e89", "#0b2540"] : ["#0b1226", "#050914"], vh = H0 + H + 16 + KH;
+    let s = `<svg class="grhs grsc" viewBox="0 0 270 ${vh}" aria-hidden="true"><defs><linearGradient id="grsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="270" height="${vh}" rx="14" fill="url(#grsk)"/>`;
+    s += day ? `<circle cx="236" cy="22" r="9" fill="#fbbf24"/><circle cx="236" cy="22" r="15" fill="#fbbf24" opacity=".18"/>` : `<circle cx="238" cy="22" r="8" fill="#e2e8f0"/><circle cx="242" cy="20" r="7" fill="${sky[0]}"/><circle cx="40" cy="14" r="1.2" fill="#fff"/><circle cx="90" cy="26" r="1" fill="#fff"/><circle cx="150" cy="12" r="1.2" fill="#fff"/>`;
+    s += `<polygon points="${X0 - 8},${H0} ${X0 + W / 2},${H0 - 38} ${X0 + W + 8},${H0}" fill="#17263c" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>`;
+    if (dach) s += `<rect x="${X0 + 163}" y="${H0 - 22}" width="14" height="12" fill="#0f1b2d" stroke="#2dd4bf" stroke-width="1.4"/><polygon points="${X0 + 161},${H0 - 22} ${X0 + 170},${H0 - 29} ${X0 + 179},${H0 - 22}" fill="#17263c" stroke="#2dd4bf" stroke-width="1.4" stroke-linejoin="round"/><rect x="${X0 + 167}" y="${H0 - 19}" width="6" height="6" fill="#fbbf24" fill-opacity=".7"/>`;
+    if (pv) s += `<g transform="rotate(-19 ${X0 + 62} ${H0 - 24})"><rect x="${X0 + 40}" y="${H0 - 30}" width="26" height="10" rx="1.5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/><rect x="${X0 + 68}" y="${H0 - 30}" width="26" height="10" rx="1.5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/></g>`;
+    s += `<rect x="${X0}" y="${H0}" width="${W}" height="${H}" fill="#0f1b2d" stroke="#2dd4bf" stroke-width="2"/>`;
+    fls.forEach((f, i) => {
+      const y = H0 + i * rowH, rs = (P.items || []).filter((x) => x.t === "r" && x.fl === f.id).slice(0, 6), n = Math.max(1, rs.length), cw = W / n;
+      if (i) s += `<line x1="${X0}" y1="${y}" x2="${X0 + W}" y2="${y}" stroke="#1e3350" stroke-width="2"/>`;
+      rs.forEach((r, j) => {
+        const x = X0 + j * cw, t = this._grRoomT(r, all), c = this._grTcol(t);
+        let wo = false; try { const f2 = this._gpMatch ? this._gpMatch(r, all) : null; wo = !!(f2 && (f2.windows || []).some((e) => st[e] && ["on", "open"].includes(st[e].state))); } catch (_) { /* egal */ }
+        s += `<rect x="${x + 3}" y="${y + 3}" width="${cw - 6}" height="${rowH - 6}" rx="4" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-opacity=".55"><title>${esc(r.n || "Raum")}${t != null ? ` · ${t.toFixed(1).replace(".", ",")} °` : ""}</title></rect>`;
+        if (t != null && cw > 30) s += `<text x="${x + cw / 2}" y="${y + rowH / 2 + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">${t.toFixed(1).replace(".", ",")}°</text>`;
+        if (wo) s += `<rect x="${x + cw - 12}" y="${y + 6}" width="7" height="9" rx="1" fill="#fbbf24"/>`;
+      });
+      s += `<text x="${X0 - 4}" y="${y + rowH / 2 + 3}" text-anchor="end" font-size="8" fill="#9db1c8">${esc(String(f.n || "").slice(0, 3))}</text>`;
+    });
+    let kS = ""; if (kel) { const t = this._grRoomT((P.items || []).find((x) => x.t === "r" && x.fl === kel.id) || {}, all); kS = `<rect x="0" y="${H0 + H}" width="270" height="${16 + KH}" fill="#3b2a1a" fill-opacity=".55"/><rect x="${X0}" y="${H0 + H + 4}" width="${W}" height="${KH + 6}" fill="#1c1410" stroke="#a16207" stroke-opacity=".7" stroke-width="1.6"/><text x="${X0 + W / 2}" y="${H0 + H + KH / 2 + 9}" text-anchor="middle" font-size="9" fill="#d6b88a">${esc(String(kel.n || "Keller"))}${kel.ub ? " · unbeheizt" : ""}${t != null ? ` · ${t.toFixed(1).replace(".", ",")}°` : ""}</text>`; }
+    return s + `<rect x="0" y="${H0 + H}" width="270" height="16" fill="#0a1a12"/><rect x="${X0 + W / 2 - 9}" y="${H0 + H - 14}" width="18" height="14" rx="2" fill="#0b1626" stroke="#2dd4bf" stroke-opacity=".6"/>${kS}</svg>`;
+  }
+  _grHeroNew(P, D, st, fls, uTxt, edit) {
+    const L = this._grLive(), chk = this._grCheck ? this._grCheck(P) : { n: 0 }, rooms = st.rooms || 0, nFl = fls.filter((f) => !f.ga).length, hasLot = fls.some((f) => f.ga);
+    const sc = P.scale > 0 ? P.scale : 40; let m2 = 0; try { (P.items || []).filter((i) => i.t === "r" && !i.ds && fls.some((f) => f.id === i.fl && !f.ga)).forEach((r) => { m2 += this._grAreaM2(r, sc) || 0; }); } catch (_) { /* ohne Fläche */ }
+    const area = m2 >= 1 ? `${Math.round(m2)} m²` : "";
+    const chip = (k, ic2, txt, cls) => `<button class="grc ${cls || ""}" data-act="grxchip" data-k="${k}">${ic2 ? ic(ic2, 13) + " " : ""}${txt}</button>`;
+    const nUse = (D.users || []).length;
+    const chips = [
+      chip("rooms", "home", `${rooms} ${rooms === 1 ? "Raum" : "Räume"}`),
+      area ? chip("plan", "", area) : "",
+      chip("win", "windowOpen", L.win ? `${L.win} Fenster offen` : "Fenster zu", L.win ? "warn" : ""),
+      this._liOn && this._liOn() ? chip("lamp", "", L.lamps ? `${L.lamps} ${L.lamps === 1 ? "Lampe" : "Lampen"} an` : "Lampen aus") : "",
+      chip("chk", chk.n ? "alert" : "check", chk.n ? `Plan-Check · ${chk.n}` : "Plan-Check ok", chk.n ? "warn" : "ok"),
+      (() => { /* v0.17 (C6): Unwetter oder Sturm und Fenster offen – Hinweis aus Modul 9 */ try { const W = this._mdList().some((m) => m.id === "wx") && this._wxWarn ? this._wxWarn() : null; const b = W && W.w && W.w.attributes && W.w.attributes.wind_bearing != null ? Number(W.w.attributes.wind_bearing) : null, n = W && this._grOpenWins ? this._grOpenWins(isFinite(b) ? b : null).length : L.win; return W && (W.storm || W.gale) && L.win ? chip("win", "alert", `${W.storm ? "Gewitter" : "Sturm"} · ${n} ${n === 1 ? "Fenster" : "Fenster"} offen${isFinite(b) && n < L.win ? " auf der Windseite" : ""}`, "warn") : ""; } catch (_) { return ""; } })(),
+      nUse ? `<span class="grc dim">genutzt von ${nUse} ${nUse === 1 ? "Modul" : "Modulen"}${uTxt ? ` (${esc(uTxt)})` : ""}</span>` : "",
+    ].join("");
+    const sub = rooms ? `Ein Bauplan für alle Module · ${nFl} ${nFl === 1 ? "Etage" : "Etagen"}${hasLot ? " · Außen" : ""}` : "Einmal zeichnen, in allen Modulen nutzen";
+    return `<div class="grh grh2">${this._grScene(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0</div><div class="b">Haus &amp; Grundriss</div><div class="s">${sub}</div><div class="grcs">${chips}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:#fbbf24;margin-top:6px">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}</div></div>`;
+  }
+  /* A6: Ebenen als wischbare Leiste (ersetzt die umbrechenden Knöpfe); gleiche Aktionen wie bisher */
+  _grLayerBar(lyr) { return lyr.replace('<div class="grl">', '<div class="grl grlb">'); }
+  /* v0.14 Build 2 · A5 Raum-Blatt 2.0: oben drei Kacheln (Temperatur mit Soll, Feuchte, Lampen), darunter eine Zeile mit dem Weiteren */
+  _grRoomTiles(s, lamps, win, mot, tC) {
+    const st = this._hass.states, tile = (ico, lab, big, sub, col, k) => `<${k ? `button data-act="grxgo" data-k="${k}"` : "div"} class="grrt"><span class="grrti">${ic(ico, 16)}</span><small>${lab}</small><b${col ? ` style="color:${col}"` : ""}>${big}</b><em>${sub || "&nbsp;"}</em></${k ? "button" : "div"}>`;
+    const on = lamps.filter((x) => x.on).length;
+    const t1 = s && s.cur != null ? tile("thermo", "Temperatur", `${num(s.cur, 1)}°`, s.ziel != null ? `Soll ${num(s.ziel, 1)}°` : "", tC, "fh") : tile("thermo", "Temperatur", "–", "kein Raum aus Modul 1", "", "");
+    const t2 = tile("humidity", "Feuchte", s && s.hum != null ? `${num(s.hum)} %` : "–", s && s.hum != null ? "" : "kein Sensor", "", s ? "fh" : "");
+    const t3 = tile("lamp", "Lampen", lamps.length ? `${on}` : "–", lamps.length ? `${on === 1 ? "an" : "an"} von ${lamps.length}` : "keine", on ? "#ffb36b" : "", lamps.length ? "li" : "");
+    const bits = [];
+    if (s) bits.push(s.anyOpen ? `<span style="color:#f59e0b">${s.anyOpen} ${s.anyOpen === 1 ? "Fenster" : "Fenster"} offen</span>` : win.length || (s.wins || []).length ? "Fenster zu" : "");
+    else if (win.length) bits.push(`${win.length} Fenster im Plan`);
+    if (s && s.heating) bits.push(`<span style="color:#fb923c">heizt</span>`);
+    if (mot.length) bits.push(mot.some((e) => st[e].state === "on") ? `<span style="color:var(--teal)">Bewegung gerade</span>` : "keine Bewegung");
+    return `<style>.grrts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}.grrt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);color:var(--primary-text-color);font:inherit;text-align:left}
+      button.grrt{cursor:pointer}.grrt small{color:var(--mut);font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.grrt b{font-size:1.5rem;line-height:1.15;font-variant-numeric:tabular-nums}.grrt em{font-style:normal;color:var(--mut);font-size:.76rem}.grrti{color:var(--mut)}.grrline{color:var(--mut);font-size:.85rem;margin:0 0 6px}</style>
+      <div class="grrts">${t1}${t2}${t3}</div>${bits.filter(Boolean).length ? `<div class="grrline">${bits.filter(Boolean).join(" · ")}</div>` : ""}`;
+  }
+  /* „Genutzt von“: welche Module diesen Raum kennen, mit Sprung dorthin */
+  _grRoomUse(s, lamps, mel, win) {
+    const u = []; if (s) u.push(["fh", "Modul 1"]); if (mel.length || win.length) u.push(["sf", "Modul 11"]); if (lamps.length) u.push(["li", "Modul 18"]);
+    const ok = u.filter(([k]) => this._mdList().some((m) => m.id === k)); if (!ok.length) return "";
+    return `<div class="grrline" style="margin-top:10px">Genutzt von: ${ok.map(([k, t]) => `<button class="grc" style="background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:inherit" data-act="grxgo" data-k="${k}">${t}</button>`).join(" ")}</div>`;
+  }
+  /* C14: Kachel „Haus“ auf der Startseite – Mini-Plan und Kennzahlen */
+  _grStartK(K, off) {
+    const P = this._grPlan(); if (!P || P.error || !(P.items || []).some((i) => i.t === "r")) return off("Kein Plan");
+    const L = this._grLive(), n = (P.items || []).filter((i) => i.t === "r").length;
+    K.v = String(n); K.u = n === 1 ? "Raum" : "Räume"; K.l1 = L.win ? `${L.win} ${L.win === 1 ? "Fenster" : "Fenster"} offen` : "alle Fenster zu"; K.z = L.win ? "hint" : "ok";
+    K.gr = `<svg viewBox="0 0 270 150" aria-hidden="true" style="width:100%;height:auto;max-height:54px">${this._grScene(P).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
+    return K;
+  }
+  _grLookCss() {
+    return `.grh2{background:radial-gradient(120% 140% at 95% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}.grh2 svg.grhs{width:min(42%,270px)}
+      .grh2 .b{font-size:1.35rem;font-weight:800;color:#fff}.grcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+      .grc{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:.78rem;font-weight:650;background:#ffffff14;color:#e2e8f0;cursor:pointer}.grc:hover{background:#ffffff24}
+      .grc.warn{background:#fbbf2426;color:#fcd34d}.grc.ok{color:#5eead4}.grc.dim{background:none;cursor:default;color:#9db1c8;font-weight:500;padding-left:2px}
+      .grlb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.grlb::-webkit-scrollbar{display:none}.grlb button{flex:none}
+      @media (max-width:640px){.grh2{flex-direction:column;align-items:stretch}.grh2 svg.grhs{width:100%;max-height:150px}}`;
+  }
+  /* ================= Modul 0 · v0.16 A4: Bodenbelag je Raum =================
+     Jeder Raum kann einen eigenen Belag (Holz, Parkett hell/dunkel, Fliese groß/klein, Naturstein, Teppich, Vinyl, Pflaster, Rasen) und eine
+     Verlegerichtung (0°, 45°, 90°) haben. Ohne Angabe bleibt es wie bisher (Belag nach dem Raumnamen). Die Muster liegen im Koordinatensystem des
+     Plans: Räume mit gleichem Belag und gleicher Richtung sind automatisch „durchgehend verlegt“, das Muster läuft über die Tür ohne Versatz weiter. */
+  static FLOOR_MATS = [["holz", "Holz"], ["parkett_hell", "Parkett hell"], ["parkett_dunkel", "Parkett dunkel"], ["fliese", "Fliese"], ["fliese_gross", "Fliese groß"], ["fliese_klein", "Fliese klein"], ["naturstein", "Naturstein"], ["teppich", "Teppich"], ["vinyl", "Vinyl"], ["pflaster", "Pflaster"], ["rasen", "Rasen"]];
+  /* Muster-Name für einen Raum; legt bei Bedarf den Eintrag in FM an. Ohne eigenen Belag der bisherige Name (k0). */
+  _grFmKey(r, k0, FM) {
+    if (!r || !r.fm || !this.constructor.FLOOR_MATS.some((m) => m[0] === r.fm)) return k0;
+    const deg = r.fd === 45 || r.fd === 90 ? r.fd : 0, key = `fm_${r.fm}_${deg}`;
+    FM[key] = { m: r.fm, d: deg };
+    return key;
+  }
+  _grFmPats(u, FM, T, o) {
+    const ks = Object.keys(FM); if (!ks.length) return "";
+    const F = T.fl, hell = o.style === "hell" || o.style === "karte", blue = o.style === "bauplan";
+    const col = { parkett_hell: [["#8a6f4a", "#6d563a"], ["#e6cf9f", "#c9ab72"]], parkett_dunkel: [["#4a3426", "#2f2118"], ["#9b7b5f", "#7a5c42"]], naturstein: [["#5d636d", "#454a53"], ["#d3d6db", "#aeb3bb"]], vinyl: [["#59606b", "#444a54"], ["#e5e7eb", "#c4c8cf"]], rasen: [["#2f6a3f", "#3f8a52"], ["#a7d9a0", "#7fbf7a"]] };
+    const C = (m, fb) => (blue ? [F.fliese[0], F.fliese[1]] : col[m] ? col[m][hell ? 1 : 0] : fb);
+    return ks.map((key) => {
+      const { m, d } = FM[key], tf = d ? ` patternTransform="rotate(${d})"` : "", id = `${u}${key}`;
+      let w = 96, h = 32, body = "";
+      if (m === "holz" || m === "parkett_hell" || m === "parkett_dunkel") {
+        const [bg, ln] = m === "holz" ? (blue ? C(m) : [F.holz[0], F.holz[1]]) : C(m);
+        body = `<rect width="96" height="32" fill="${bg}"/><path d="M0 0.5H96M0 16.5H96M0.5 0V16M48.5 16V32" stroke="${ln}" stroke-width="1"/>`;
+      } else if (m === "fliese" || m === "fliese_gross" || m === "fliese_klein") {
+        const z = m === "fliese" ? 24 : m === "fliese_gross" ? 32 : 12; w = h = z;
+        body = `<rect width="${z}" height="${z}" fill="${F.fliese[0]}"/><path d="M0 0.5H${z}M0.5 0V${z}" stroke="${F.fliese[1]}" stroke-width="1.2"/>`;
+      } else if (m === "naturstein") {
+        const [bg, ln] = C(m); w = 64; h = 42;
+        body = `<rect width="64" height="42" fill="${bg}"/><path d="M0 14.5H64M0 28.5H64M20.5 0V14M44.5 14V28M10.5 28V42M50.5 28V42" stroke="${ln}" stroke-width="1.2"/>`;
+      } else if (m === "vinyl") {
+        const [bg, ln] = C(m); w = 120; h = 40;
+        body = `<rect width="120" height="40" fill="${bg}"/><path d="M0 0.5H120M0 20.5H120M0.5 0V20M60.5 20V40" stroke="${ln}" stroke-width="1"/>`;
+      } else if (m === "teppich") {
+        w = h = 10; body = `<rect width="10" height="10" fill="${F.teppich[0]}"/><circle cx="5" cy="5" r="1" fill="${F.teppich[1]}"/>`;
+      } else if (m === "pflaster") {
+        w = 40; h = 20; body = `<rect width="40" height="20" fill="${F.aussen[0]}"/><path d="M0 0.5H40M0 10.5H40M20.5 0V10M0.5 10V20M40 10V20" stroke="${F.aussen[1]}" stroke-width="1.4"/>`;
+      } else {   /* rasen */
+        const [bg, ln] = C(m); w = h = 16;
+        body = `<rect width="16" height="16" fill="${bg}"/><path d="M3 5l1.5-3M10 12l1.5-3M13 4l1-2.5M6 14l1-2.5" stroke="${ln}" stroke-width="1" stroke-linecap="round"/>`;
+      }
+      return `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${tf}>${body}</pattern>`;
+    }).join("\n      ");
+  }
+  /* Eigenschaften im Baukasten: Belag und Richtung für den gewählten Raum – bei Mehrfachauswahl für alle ausgewählten Räume */
+  _grFloorTargets() { const ed = this._sfEd; if (!ed) return []; const ids = new Set([...(ed.multi || []), ed.sel].filter(Boolean)); return ed.plan.items.filter((i) => i.t === "r" && ids.has(i.id)); }
+  _grFloorBox() {
+    const T = this._grFloorTargets(); if (!T.length) return "";
+    const mats = this.constructor.FLOOR_MATS, cur = new Set(T.map((r) => r.fm || "")), curD = new Set(T.map((r) => r.fd || 0)), one = cur.size === 1 ? [...cur][0] : null;
+    const b = (a, v, t, on) => `<button class="${on ? "on" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
+    return `<div class="grpsec"><b>Boden${T.length > 1 ? ` · ${T.length} Räume` : ""}</b>
+      <div class="grseg">${b("grxfm", "", "Standard", one === "")}${mats.map(([k, t]) => b("grxfm", k, t, one === k)).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Verlegerichtung${[...cur].every((x) => !x) ? " (erst einen Belag wählen)" : ""}</div>
+      <div class="grseg">${[0, 45, 90].map((dg) => b("grxfd", dg, `${dg}°`, curD.size === 1 && curD.has(dg))).join("")}</div>
+      <div class="mut sm" style="margin-top:8px">Räume mit gleichem Belag und gleicher Richtung sind durchgehend verlegt. Mehrere Räume wählst du mit „Mehrfachauswahl“.</div></div>`;
+  }
+  _grFloorAct(a, b) {
+    if (a !== "grxfm" && a !== "grxfd") return false;
+    const T = this._grFloorTargets(); if (!T.length) return true;
+    this._sfSnap(); const v = b.dataset.v;
+    T.forEach((r) => { if (a === "grxfm") { if (v) r.fm = v; else { delete r.fm; delete r.fd; } } else if (r.fm) { if (Number(v)) r.fd = Number(v); else delete r.fd; } });
+    this._render(); return true;
+  }
+  /* v0.16 B7: Verlauf zeigt, was sich geändert hat („+2 Räume · 1 Tür geändert · −1 Fenster“) */
+  _grChgTxt(c) {
+    if (!c) return "";
+    const N = { floor: ["Etage", "Etagen"], r: ["Raum", "Räume"], w: ["Wand", "Wände"], d: ["Tür", "Türen"], f: ["Fenster", "Fenster"], o: ["Gegenstand", "Gegenstände"], h: ["Heizkörper", "Heizkörper"], m: ["Melder", "Melder"] };
+    const nm = (t, n) => { const x = N[t] || ["Element", "Elemente"]; return n === 1 ? x[0] : x[1]; };
+    const parts = [];
+    [["add", "+", ""], ["mod", "", " geändert"], ["del", "−", ""]].forEach(([k, sg, suf]) => Object.entries(c[k] || {}).forEach(([t, n]) => parts.push(`<span class="chg ${k}">${sg}${n} ${nm(t, n)}${suf}</span>`)));
+    return parts.length ? `<span class="chgs" style="display:block;font-size:12px;margin:2px 0">${parts.join(" · ")}</span>` : `<span class="mut sm" style="display:block">keine Änderung am Plan</span>`;
+  }
+  /* ================= Modul 0 · v0.16 F1: Etagen-Art, Raumhöhe, Dachschräge, Wohnfläche =================
+     Jede Etage hat eine Art (Keller, Erdgeschoss, Obergeschoss, Dachgeschoss, Dachboden, Garage) mit einer üblichen Raumhöhe. Ein Raum kann eine eigene Höhe
+     und eine Dachschräge haben: Kniestock (Höhe an der niedrigen Kante), Neigung und die Seite der niedrigen Kante. Die Wohnfläche folgt der
+     Wohnflächenverordnung: unter 1 m Höhe zählt nichts, von 1 bis 2 m die Hälfte, ab 2 m voll. */
+  static FLOOR_KINDS = [["keller", "Keller", 220], ["eg", "Erdgeschoss", 260], ["og", "Obergeschoss", 250], ["dg", "Dachgeschoss", 250], ["dachboden", "Dachboden", 200], ["garage", "Garage", 250]];
+  _grFloorKind(fl) { const f = ((this._sfEd ? this._sfEd.plan : this._grPlan ? this._grPlan() : null) || {}).floors; return f ? (f.find((x) => x.id === fl) || {}).k || "" : ""; }
+  /* Maße eines Raums: Grundfläche, Wohnfläche, Volumen (m², m³) und Höhe in cm. P = Plan, r = Raum */
+  _grMass(P, r) {
+    const sc = P && P.scale > 0 ? P.scale : 40, gf = this._grAreaM2 ? this._grAreaM2(r, sc) : (r.w * r.h) / (sc * sc);
+    const fl = ((P && P.floors) || []).find((f) => f.id === r.fl) || {}, kind = this.constructor.FLOOR_KINDS.find((k) => k[0] === fl.k), hh = r.hh || (kind ? kind[2] : 250);
+    if (!r.dn || !r.sd) return { gf, wf: gf, vol: (gf * hh) / 100, hh, slope: false };
+    /* Streifen quer zur Neigung: Abstand d von der niedrigen Kante, Höhe = Kniestock + d · tan(Neigung), nie höher als die Raumhöhe */
+    const horiz = r.sd === "n" || r.sd === "s", len = ((horiz ? r.h : r.w) / sc) * 100, tan = Math.tan((r.dn * Math.PI) / 180), N = 200;
+    let wf = 0, vol = 0;
+    for (let i = 0; i < N; i++) {
+      const d = ((i + 0.5) / N) * len, h = Math.min(hh, (r.kn || 0) + d * tan), w = h < 100 ? 0 : h < 200 ? 0.5 : 1;
+      wf += w / N; vol += h / N;
+    }
+    return { gf, wf: gf * wf, vol: (gf * vol) / 100, hh, slope: true };
+  }
+  _grMassRow(r, P, row) {
+    const m = this._grMass(P, r), f = (v) => `${num(v, 1)} m²`, kind = this.constructor.FLOOR_KINDS.find((k) => k[0] === (((P.floors || []).find((x) => x.id === r.fl) || {}).k));
+    if (!r.hh && !r.dn && !kind) return "";
+    return row("home", "Höhe", `${num(m.hh / 100, 2)} m`) + (m.slope ? row("home", "Grundfläche · Wohnfläche", `${f(m.gf)} · ${f(m.wf)}`) : "") + row("home", "Volumen", `${num(m.vol, 1)} m³`);
+  }
+  _grFloorKBox() {
+    const ed = this._sfEd; if (!ed) return "";
+    const fl = ed.plan.floors.find((f) => f.id === this._sfFl()) || ed.plan.floors[0]; if (!fl) return "";
+    return `<div class="sffld"><label>Art der Etage</label><div class="gschips">${[["", "Ohne"], ...this.constructor.FLOOR_KINDS.map((k) => [k[0], k[1]])].map(([k, t]) => `<button class="gsch ${(fl.k || "") === k ? "sel" : ""}" data-act="grxfk" data-v="${k}" aria-pressed="${(fl.k || "") === k}">${t}</button>`).join("")}</div><div class="mut sm">Bestimmt die übliche Raumhöhe. Dachgeschoss: Schrägen am Raum einstellen.</div></div>${this._grFloorXBox ? `<div class="sffld"><label>Etage-Optionen</label>${this._grFloorXBox(fl)}</div>` : ""}`;
+  }
+  _grHeightBox() {
+    const T = this._grFloorTargets ? this._grFloorTargets() : []; if (!T.length) return "";
+    const b = (a, v, t, on) => `<button class="${on ? "on" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`, one = (k) => { const s = new Set(T.map((r) => r[k] || 0)); return s.size === 1 ? [...s][0] : -1; };
+    const hh = one("hh"), kn = one("kn"), dn = one("dn"), sd = new Set(T.map((r) => r.sd || "")).size === 1 ? T[0].sd || "" : "-";
+    const P = this._sfEd.plan, ms = T.length === 1 ? this._grMass(P, T[0]) : null, f = (v) => num(v, 1);
+    return `${this._grPakSugBox ? this._grPakSugBox(T) : ""}<div class="grpsec"><b>Höhe und Dachschräge${T.length > 1 ? ` · ${T.length} Räume` : ""}</b>
+      <div class="mut sm" style="margin:6px 0 4px">Raumhöhe</div><div class="grseg">${b("grxhh", 0, "Üblich", hh === 0)}${[220, 240, 250, 260, 280, 300].map((v) => b("grxhh", v, `${num(v / 100, 2)} m`, hh === v)).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Dachschräge: niedrige Kante</div><div class="grseg">${b("grxsd", "", "Keine", sd === "")}${[["n", "oben"], ["s", "unten"], ["w", "links"], ["o", "rechts"]].map(([k, t]) => b("grxsd", k, t, sd === k)).join("")}</div>
+      ${sd !== "" && sd !== "-" ? `<div class="mut sm" style="margin:8px 0 4px">Kniestock (Höhe an der niedrigen Kante)</div><div class="grseg">${[0, 50, 80, 100, 120, 150].map((v) => b("grxkn", v, `${num(v / 100, 2)} m`, kn === v)).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Neigung</div><div class="grseg">${[25, 30, 35, 40, 45, 50].map((v) => b("grxdn", v, `${v}°`, dn === v)).join("")}</div>` : ""}
+      ${T.length === 1 && this._grBedarf && !T[0].ds ? (() => { const B = this._grBedarf(P, T[0]); return `<div class="mut sm" style="margin-top:8px">Heizbedarf (Schätzung): <b>${B.stufe}</b> · ${B.seiten} Außenwand${B.seiten === 1 ? "" : "wände"} (${f(B.aw)} m) · Fenster ${num(B.fenster, 1)} m²</div>`; })() : ""}
+      ${ms && ms.slope ? `<div class="mut sm" style="margin-top:8px">Grundfläche ${f(ms.gf)} m² · <b>Wohnfläche ${f(ms.wf)} m²</b> · Volumen ${f(ms.vol)} m³</div>` : ""}</div>`;
+  }
+  _grMassAct(a, b) {
+    const v = b.dataset.v;
+    if (a === "grxfk") { const ed = this._sfEd; if (!ed) return true; const fl = ed.plan.floors.find((f) => f.id === this._sfFl()) || ed.plan.floors[0]; if (!fl) return true; this._sfSnap(); if (v) fl.k = v; else delete fl.k; this._render(); return true; }
+    if (!["grxhh", "grxsd", "grxkn", "grxdn"].includes(a)) return false;
+    const T = this._grFloorTargets(); if (!T.length) return true;
+    this._sfSnap();
+    T.forEach((r) => {
+      if (a === "grxhh") { if (Number(v)) r.hh = Number(v); else { delete r.hh; delete r.sd; delete r.dn; delete r.kn; } }
+      else if (a === "grxsd") { if (v) { r.sd = v; if (!r.hh) r.hh = this._grMass(this._sfEd.plan, r).hh; r.dn = r.dn || 35; r.kn = r.kn != null ? r.kn : 100; } else { delete r.sd; delete r.dn; delete r.kn; } }
+      else if (r.sd) { r[a === "grxkn" ? "kn" : "dn"] = Number(v); }
+    });
+    this._render(); return true;
+  }
   /* ================= Modul 0 Build 6: eine Optik überall, neuer Baukasten, Ebene „Jetzt“, Raum-Blatt =================
      Der Zeichner _grDraw liegt jetzt auch unter dem Baukasten und unter den Plänen von Modul 1 (Wärmekarte) und Modul 11: die Module legen
      nur noch ihre eigenen Elemente darüber (Griffe, Temperaturfarben, Melder). Neuer Baukasten: Leiste oben, schmale Werkzeugleiste links,
@@ -18810,13 +22331,25 @@ class FensterHeizungPanel extends HTMLElement {
       ...X.free.map((d2) => `<button class="grchip" data-act="sfxplace" data-k="${esc(d2.id)}" data-drag="m:${esc(d2.id)}"><i style="background:#f87171"></i>${esc(d2.name)}</button>`)];
     const tray = chips.length ? `<div class="grtray"><span>${ic("plus", 14)} Noch ohne Platz – in den Plan ziehen oder antippen:</span>${chips.join("")}</div>` : "";
     const bar = `<div class="grtop">${this._sfFloorBar(true)}<span class="grsp"></span><button class="grb" data-act="sfxundo" ${(ed.hist || []).length ? "" : "disabled"} title="Rückgängig">↶</button><button class="grb" data-act="sfxredo" ${(ed.fut || []).length ? "" : "disabled"} title="Wiederholen">↷</button><button class="grb${ed.mm ? " on" : ""}" data-act="sfxmm" aria-pressed="${!!ed.mm}">Mehrfach</button>
-      <button class="grb" data-act="grxsty" data-k="${{ modern: "bauplan", bauplan: "hell", hell: "modern" }[sty]}" title="Stil wechseln"><i class="sw-${sty}"></i>${{ modern: "Modern", bauplan: "Bauplan", hell: "Hell" }[sty]}</button>
-      ${this._grCheck ? (() => { const C = this._grCheck(P); return `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check">${ic(C.n ? "alert" : "check", 14)} Prüfen${C.n ? ` (${C.n})` : ""}</button>`; })() : ""}${this._grGridCm ? `<button class="grb" data-act="grxgrid" title="Raster beim Ziehen – tippen wechselt">▦ ${this._grGridCm()} cm</button>` : ""}
+      <button class="grb" data-act="grxsty" data-k="${{ modern: "bauplan", bauplan: "hell", hell: "karte", karte: "modern" }[sty]}" title="Stil wechseln"><i class="sw-${sty}"></i>${{ modern: "Modern", bauplan: "Bauplan", hell: "Hell", karte: "Karte" }[sty]}</button>
+      ${this._grCheck ? (() => { const C = this._grCheck(P); return this._grLookNew && this._grLookNew() ? `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check: ${C.n ? `${C.n} Hinweise` : "alles in Ordnung"}"><i class="grlamp ${C.n ? (C.n > 2 ? "r" : "a") : "g"}"></i> Plan-Check${C.n ? ` · ${C.n}` : ""}</button>` : `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check">${ic(C.n ? "alert" : "check", 14)} Prüfen${C.n ? ` (${C.n})` : ""}</button>`; })() : ""}${this._grGridCm ? `<button class="grb" data-act="grxgrid" title="Raster beim Ziehen – tippen wechselt">▦ ${this._grGridCm()} cm</button>` : ""}
       <span class="grfill"></span>${ed.from && ed.from !== "gr" ? `<button class="grb" data-act="sfxcancel">← ${esc(this._grModName(ed.from))}</button>` : `<button class="grb" data-act="sfxcancel">Abbrechen</button>`}<button class="grb pri" data-act="sfxsave">${ic("check", 15)} Speichern</button></div>`;
     const hS = tl === "h" && this._grTechCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grTechCat(this._grHkLast || "steckdose", "grxhkt")}</div>` : "";
-    const oS = tl === "o" && this._grMobCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grMobCat(this._grOkLast || "tisch", "grxokt", (ed.plan.floors.find((f) => f.id === fl) || {}).ga ? true : null)}</div>` : "";
-    const props = `<div class="grprops">${mk}${gS}${hS}${oS}<div class="grpsec">${X.prop}</div><details class="grpsec"${this._grEdFl ? " open" : ""}><summary data-act="grxedfl">Etage &amp; Plan</summary>${X.flBox}${this._grB10Box ? this._grB10Box() : ""}${this._grKAutoBox ? this._grKAutoBox() : ""}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${X.bgBox}${X.ioBox}</details></div>`;
-    return `<div class="gred2">${bar}${this._grKMigBar ? this._grKMigBar() : ""}<div class="grbody">${rail}<div class="grcv"><div class="sfpl edit"><svg class="sfpe gd" viewBox="${this._grEdVB ? this._grEdVB(fl).join(" ") : "0 0 800 480"}" role="img" aria-label="Grundriss bearbeiten">${this._grEditSvg(fl)}</svg></div>
+    const oS = tl === "o" && this._grMobCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grMobCat(this._grOkLast || "tisch", "grxokt", (ed.plan.floors.find((f) => f.id === fl) || {}).ga ? true : null)}</div>${this._grPakBox ? this._grPakBox() : ""}` : "";
+    const props = `<div class="grprops">${mk}${gS}${hS}${oS}<div class="grpsec">${X.prop}</div>${this._grFloorBox ? this._grFloorBox() : ""}${this._grHeightBox ? this._grHeightBox() : ""}<details class="grpsec"${this._grEdFl ? " open" : ""}><summary data-act="grxedfl">Etage &amp; Plan</summary>${X.flBox}${this._grB10Box ? this._grB10Box() : ""}${this._grKAutoBox ? this._grKAutoBox() : ""}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${X.bgBox}${X.ioBox}</details></div>`;
+    const NEO = this._grLookNew && this._grLookNew();
+    if (NEO && this._grPaged && this._grPaged()) {   /* Tablet/Desktop quer: Reiter statt langer Spalte – kein Scrollen nötig */
+      const sel = P.items.find((x) => x.id === ed.sel), multi = (ed.multi || []).length, hasRoom = !!(this._grFloorTargets && this._grFloorTargets().length);
+      const setH = `${mk}${gS}${hS}${oS}`, key = `${tl}|${ed.sel}|${multi}`;
+      if (this._grRTk !== key) { this._grRTk = key; this._grRT = ""; this._grPg = 0; if (ed.ln) ed.ln = null; }
+      const tabs = [...(setH ? [["set", "Setzen"]] : []), ["elem", "Auswahl"], ...(hasRoom ? [["raum", "Boden & Höhe"]] : []), ["etage", "Etage & Plan"]];
+      let cur = this._grRT; if (!tabs.some((t) => t[0] === cur)) cur = setH ? "set" : sel || multi ? "elem" : "etage";
+      const body = cur === "set" ? setH : cur === "elem" ? `<div class="grpsec">${X.prop}</div>` : cur === "raum" ? `${this._grFloorBox ? this._grFloorBox() : ""}${this._grHeightBox ? this._grHeightBox() : ""}` : this._grEtagePages(`${X.flBox}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${this._grB10Box ? this._grB10Box() : ""}${X.bgBox}${X.ioBox}${this._grKAutoBox ? this._grKAutoBox() : ""}`);
+      const rt = `<div class="grrt">${tabs.map(([k, t]) => `<button class="${cur === k ? "on" : ""}" data-act="grxrt" data-v="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>`;
+      return `${this._grNeoCss()}<div class="gred2 grneo grfs">${bar}${this._grKMigBar ? this._grKMigBar() : ""}<div class="grbody grdk"><div class="grcv"><div class="sfpl edit">${this._grDock ? this._grDock(tl, sf, li, PP) : ""}<svg class="sfpe gd" viewBox="${this._grEdVB ? this._grEdVB(fl).join(" ") : "0 0 800 480"}" role="img" aria-label="Grundriss bearbeiten">${this._grEditSvg(fl)}</svg></div>
+      <div class="grhint">${ic("info", 14)}<span>${hint}</span></div>${tray}</div><div class="grprops">${rt}<div class="grrtb"><div class="grfit">${body}</div></div></div></div></div>`;
+    }
+    return `${NEO && this._grNeoCss ? this._grNeoCss() : ""}<div class="gred2${NEO ? " grneo" : ""}">${bar}${this._grKMigBar ? this._grKMigBar() : ""}<div class="grbody">${rail}<div class="grcv"><div class="sfpl edit"><svg class="sfpe gd" viewBox="${this._grEdVB ? this._grEdVB(fl).join(" ") : "0 0 800 480"}" role="img" aria-label="Grundriss bearbeiten">${this._grEditSvg(fl)}</svg></div>
       <div class="grhint">${ic("info", 14)}<span>${hint}</span></div>${tray}</div>${props}</div></div>`;
   }
   /* Ziehen aus der Ablage in den Plan (Maus, Finger, Stift) */
@@ -18864,16 +22397,17 @@ class FensterHeizungPanel extends HTMLElement {
     const mel = its.filter((i) => i.t === "m" && i.e), win = its.filter((i) => i.t === "f");
     const mot = a ? Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class) && this._grEntArea(e) === a.id) : [];
     const row = (i, t, v, c) => `<div class="grrb"><span class="i">${ic(i, 18)}</span><span class="t">${t}</span><b style="${c ? `color:${c}` : ""}">${v}</b></div>`;
-    const tC = s && s.cur != null ? this._rkCol(s.cur, 17, 22) : "";
+    const tC = s && s.cur != null ? this._rkCol(s.cur, 17, 22) : "", LN = this._grLookNew();
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(r.n || (a ? a.name : "Raum"))}</b><span>${esc([fln, `${num(this._grAreaM2(r, sc), 1)} m²`, a ? `Bereich ${a.name}` : "ohne Bereich"].filter(Boolean).join(" · "))}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <style>.grrb{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.grrb .i{color:var(--mut)}.grrb .t{flex:1}.grrl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.grrl button{border:1px solid var(--line);border-radius:999px;background:none;color:var(--primary-text-color);padding:6px 12px;font:inherit;cursor:pointer}.grrl button.on{border-color:#ffb36b;background:color-mix(in srgb,#ffb36b 18%,transparent)}</style>
-      ${s ? row("thermo", "Temperatur" + (s.ziel != null ? ` · Ziel ${num(s.ziel, 1)}°` : ""), s.cur != null ? `${num(s.cur, 1)} °C` : "–", tC) : row("thermo", "Temperatur", "kein Raum aus Modul 1")}
+      ${LN ? this._grRoomTiles(s, lamps, win, mot, tC) : `      ${s ? row("thermo", "Temperatur" + (s.ziel != null ? ` · Ziel ${num(s.ziel, 1)}°` : ""), s.cur != null ? `${num(s.cur, 1)} °C` : "–", tC) : row("thermo", "Temperatur", "kein Raum aus Modul 1")}
       ${s ? row("windowOpen", "Fenster", s.anyOpen ? `${s.anyOpen} offen` : win.length ? "alle zu" : "–", s.anyOpen ? "#f59e0b" : "") : win.length ? row("window", "Fenster", `${win.length} im Plan`) : ""}
       ${s && s.heating ? row("flame", "Heizung", "heizt", "#fb923c") : ""}
-      ${mot.length ? row("eye", "Bewegung", mot.some((e) => st[e].state === "on") ? "gerade" : "keine", mot.some((e) => st[e].state === "on") ? "var(--teal)" : "") : ""}
-      ${this._grDevRow ? this._grDevRow(r, P) : ""}${mel.length ? row("shield", "Melder", mel.map((i) => `${this._grNiceName(i.e)}${st[i.e] && st[i.e].state === "on" ? " · ALARM" : ""}`).join(", "), mel.some((i) => st[i.e] && st[i.e].state === "on") ? "#ef4444" : "#34d399") : ""}
+      ${mot.length ? row("eye", "Bewegung", mot.some((e) => st[e].state === "on") ? "gerade" : "keine", mot.some((e) => st[e].state === "on") ? "var(--teal)" : "") : ""}`}
+      ${this._grMassRow ? this._grMassRow(r, P, row) : ""}${this._grDevRow ? this._grDevRow(r, P) : ""}${mel.length ? row("shield", "Melder", mel.map((i) => `${this._grNiceName(i.e)}${st[i.e] && st[i.e].state === "on" ? " · ALARM" : ""}`).join(", "), mel.some((i) => st[i.e] && st[i.e].state === "on") ? "#ef4444" : "#34d399") : ""}
       ${lamps.length ? `<div class="grrb" style="border:0;padding-bottom:0"><span class="i">${ic("lamp", 18)}</span><span class="t">Lampen</span><b>${lamps.filter((x) => x.on).length} von ${lamps.length} an</b></div><div class="grrl">${lamps.map((x) => `<button class="${x.on ? "on" : ""}" data-act="grxrlamp" data-k="${esc(x.id)}" data-r="${esc(r.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
-      <div class="foot2" style="margin-top:14px;flex-wrap:wrap">${s ? `<button class="btn2" data-act="grxgo" data-k="fh">Wärmekarte</button>` : ""}${lamps.length ? `<button class="btn2" data-act="grxgo" data-k="li">Lichtkarte</button>` : ""}${mel.length ? `<button class="btn2" data-act="grxgo" data-k="sf">Modul 11</button>` : ""}${this._grFocus ? `<button class="btn2" data-act="grxfocus" data-k="${esc(r.id)}">◎ Heranzoomen</button>` : ""}${this._admin() ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}</div></div>`;
+      ${LN ? this._grRoomUse(s, lamps, mel, win) : ""}
+      <div class="foot2" style="margin-top:14px;flex-wrap:wrap">${s ? `<button class="btn2" data-act="grxgo" data-k="fh">Heizen · Modul 1</button>` : ""}${lamps.length ? `<button class="btn2" data-act="grxgo" data-k="li">Licht · Modul 18</button>` : ""}${mel.length ? `<button class="btn2" data-act="grxgo" data-k="sf">Modul 11</button>` : ""}${this._grFocus ? `<button class="btn2" data-act="grxfocus" data-k="${esc(r.id)}">◎ Heranzoomen</button>` : ""}${this._admin() ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}</div></div>`;
   }
   _grB6Act(a, b) {
     if (this._grB7Act && this._grB7Act(a, b)) return true;
@@ -18970,7 +22504,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${isD ? "" : `<div class="vrow" style="margin:6px 0"><span>Höhe</span><div class="step" style="flex:none"><button data-act="grxfh" data-s="-5" aria-label="niedriger">${ic("minus", 16)}</button><b>${num(this._grWinH(sel) / 100, 2)} m</b><button data-act="grxfh" data-s="5" aria-label="höher">${ic("plus", 16)}</button></div></div>
       <div class="vrow" style="margin:6px 0"><span>Rollladen<small class="mut" style="display:block">bei jeder Fensterart möglich</small></span><button class="sw ${this._grWinRo(sel) ? "on" : ""}" data-act="grxfro" aria-pressed="${this._grWinRo(sel)}" aria-label="Rollladen"></button></div>`}
       <div class="vrow" style="margin:6px 0"><span>Winkel</span><div class="step" style="flex:none"><button data-act="grxor" data-s="-15" aria-label="15 Grad zurück">${ic("minus", 16)}</button><input class="grang" type="number" min="0" max="359" step="1" data-f="grxang" value="${sel.r || 0}" aria-label="Winkel in Grad"><button data-act="grxor" data-s="15" aria-label="15 Grad weiter">${ic("plus", 16)}</button></div></div>
-      <div class="grseg" style="margin:2px 0 8px"><button data-act="grxor" data-s="90">↻ 90°</button><button data-act="grxor" data-s="180">Umdrehen</button></div>${where}${this._grKProps ? this._grKProps(sel) : ""}`;
+      <div class="grseg" style="margin:2px 0 8px"><button data-act="grxor" data-s="90">↻ 90°</button><button data-act="grxor" data-s="180">Umdrehen</button></div>${where}${this._grKProps ? this._grKProps(sel) : ""}${this._grVbProps ? this._grVbProps(sel) : ""}`;
   }
   /* ---- Maße im Plan beim Bearbeiten (über allem, nicht anklickbar) */
   _grPill(x, y, t, warn) { const w = t.length * 6.3 + 14; return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="9" fill="#0b1220" stroke="${warn ? "#f59e0b" : "#2dd4bf"}" opacity=".95"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${warn ? "#fcd34d" : "#5eead4"}">${esc(t)}</text>`; }
@@ -18998,6 +22532,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Räume verschieben: Türen und Fenster auf ihren Kanten wandern mit */
   _grAttached(rm, P) {
+    if (rm && rm.sg && rm.t === "o") return P.items.filter((i) => i.sg === rm.sg && i.id !== rm.id && i.fl === rm.fl).map((i) => ({ id: i.id, x: i.x, y: i.y }));   /* Set: Teile wandern gemeinsam */
     if (!rm || rm.t !== "r") return [];
     const Q = this._sfRP(rm), segs = Q.map((p, k) => [p[0], p[1], Q[(k + 1) % Q.length][0], Q[(k + 1) % Q.length][1]]);
     return P.items.filter((i) => i.fl === rm.fl && ["d", "f", "a"].includes(i.t) && segs.some((s) => { const o = this._grOnSeg(s, i.x, i.y); return o && o.d <= 3; })).map((i) => ({ id: i.id, x: i.x, y: i.y }));
@@ -19058,7 +22593,7 @@ class FensterHeizungPanel extends HTMLElement {
     const g = this._grGridCm(), ed = this._sfEd;
     return `<div class="sffld"><label>Raster beim Ziehen</label><div class="grseg">${[5, 10, 25, 50].map((c) => `<button class="${g === c ? "on" : ""}" data-act="grxgrid" data-k="${c}">${c} cm</button>`).join("")}</div></div>
       <div class="sffld"><label>Maßstab messen</label><div class="mut sm" style="margin-bottom:6px">Zwei Punkte im Plan antippen (z. B. Anfang und Ende einer Wand auf dem Bauplan-Foto) und die echte Länge eingeben.</div><button class="btn2" data-act="grxcal" style="flex:none">${ic("ruler", 15)} ${ed && ed.cal ? "Messen läuft …" : "Strecke messen"}</button></div>
-      <div class="sffld"><label>Etage kopieren</label><div class="mut sm" style="margin-bottom:6px">Räume, Wände, Türen, Fenster und Treppen dieser Etage als neue Etage – z. B. OG wie EG.</div><button class="btn2" data-act="grxflcp" style="flex:none" ${ed && ed.plan.floors.length >= 6 ? "disabled" : ""}>Etage kopieren</button></div>`;
+      <div class="sffld"><label>Etage kopieren</label><div class="mut sm" style="margin-bottom:6px">Räume, Wände, Türen, Fenster, Treppen und Leitungen dieser Etage als neue Etage – z. B. OG wie EG.</div><button class="btn2" data-act="grxflcp" style="flex:none" ${ed && ed.plan.floors.length >= 6 ? "disabled" : ""}>Etage kopieren</button></div>`;
   }
   _grB7Act(a, b) {
     const k = b && b.dataset ? b.dataset.k : "", v = b && b.dataset ? b.dataset.v : "", ed = this._sfEd;
@@ -19093,6 +22628,7 @@ class FensterHeizungPanel extends HTMLElement {
       this._sfSnap(); const fl = this._sfFl(), src = P.floors.find((f) => f.id === fl) || { n: "Etage" }, id = "f" + Date.now().toString(36).slice(-6), uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const nm = ["OG", "DG", "Keller", "UG", "Anbau"].find((n) => !P.floors.some((f) => f.n === n)) || `${src.n} 2`.slice(0, 16);
       P.floors.push({ id, n: nm }); P.items.filter((i) => i.fl === fl && ["r", "w", "d", "f", "s", "x"].includes(i.t)).forEach((i) => { const c = JSON.parse(JSON.stringify(i)); c.id = uid(); c.fl = id; if (c.t === "f") c.e = ""; P.items.push(c); });
+      (P.ln || []).filter((q) => q.fl === fl).forEach((q) => { (P.ln = P.ln || []).push({ ...q, id: "l" + uid().slice(1), fl: id }); });   /* Leitungen in der Wand gehören zu den Wänden */
       this._sfFlId = id; ed.sel = ""; this._render(); this._toast(`„${src.n}“ kopiert als „${nm}“ · Namen und Lampen passt du hier an`); return true;
     }
     if (a === "grxor" && cur && cur.t === "s") { this._sfSnap(); cur.r = ((cur.r || 0) + 90) % 360; this._render(); return true; }
@@ -19329,7 +22865,7 @@ class FensterHeizungPanel extends HTMLElement {
   _grExOpt() { return (this._grEx = this._grEx || { f: "pdf", all: true, dims: true }); }
   _grExModal() {
     const o = this._grExOpt(), P = this._grRaw(), n = P ? this._grFloors(P).length : 1, seg = (k, opts) => `<div class="grseg">${opts.map(([v, t]) => `<button class="${String(o[k]) === String(v) ? "on" : ""}" data-act="grxexo" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
-    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Grundriss exportieren</b><span>Stil „${{ modern: "Modern", bauplan: "Bauplan", hell: "Hell" }[this._grStyle()]}“ · Ebenen wie im Plan</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Grundriss exportieren</b><span>Stil „${{ modern: "Modern", bauplan: "Bauplan", hell: "Hell", karte: "Karte" }[this._grStyle()]}“ · Ebenen wie im Plan</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="sffld"><label>Format</label>${seg("f", [["pdf", "PDF (A4 quer)"], ["png", "PNG-Bild"], ["svg", "SVG (Vektor)"]])}<small class="mut" style="display:block;margin-top:4px">${{ pdf: "Zum Drucken, für Handwerker oder Versicherung – mit Titel, Datum, Fläche und Legende.", png: "Bild in hoher Auflösung, z. B. für Nachrichten.", svg: "Vektorgrafik zum Weiterbearbeiten." }[o.f]}</small></div>
       ${o.f === "pdf" && n > 1 ? `<div class="sffld"><label>Etagen</label>${seg("all", [[true, `Alle ${n} Etagen`], [false, "Nur diese Etage"]])}</div>` : ""}
       <div class="sffld"><label>Maße</label>${seg("dims", [[true, "Mit Maßen"], [false, "Ohne"]])}</div>
@@ -19394,7 +22930,7 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="mut sm" style="margin-bottom:8px">Den Plan gibt es auch als Karte für deine Dashboards – z. B. auf dem Tablet an der Wand. Dashboard bearbeiten → Karte hinzufügen → „Grundriss (Strom &amp; Wärme)“, oder als YAML:</div>
       <pre class="grpre">${esc(this._grCardYaml())}</pre>
       <div class="grseg" style="margin-top:8px"><button data-act="grxcopy">Kopieren</button></div>
-      <div class="mut sm" style="margin-top:8px"><b>etage</b>: Name oder Kürzel (ohne = Umschalter) · <b>stil</b>: modern, bauplan, hell · <b>ebenen</b>: jetzt, licht, melder, geraete · <b>tippen</b>: raum (Raum-Blatt), modul0 (öffnet Modul 0) oder nichts. Zoomen mit zwei Fingern, Doppeltipp setzt zurück.</div></div>`;
+      <div class="mut sm" style="margin-top:8px"><b>etage</b>: Name oder Kürzel (ohne = Umschalter) · <b>stil</b>: modern, bauplan, hell, karte · <b>ebenen</b>: jetzt, licht, melder, geraete · <b>tippen</b>: raum (Raum-Blatt), modul0 (öffnet Modul 0) oder nichts. Zoomen mit zwei Fingern, Doppeltipp setzt zurück.</div></div>`;
   }
   /* ================= Modul 0 Build 9: Haustechnik, Sensoren und Notfall-Punkte (Element „h“) =================
      Katalog in Gruppen (Heizen & Klima, Strom, Sensoren, Netz & Medien, Notfall, Notiz). Jedes Teil kann mit einer Entität verbunden
@@ -19415,16 +22951,17 @@ class FensterHeizungPanel extends HTMLElement {
       bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>', spk: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/>', tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',
       valve: '<path d="M4 12h5M15 12h5M9 8v8l6-8v8z"/><path d="M12 8V4M9 4h6"/>', gas: '<path d="M12 21c-4 0-6-2.5-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-3 2 2 4 5 4 7 0 3.5-3 6-8 6z"/><path d="M4 4l16 16"/>', ext: '<path d="M9 8h6v12a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 8V5M10 5h5l3-2M9 12h6"/>',
       exit: '<path d="M4 3h9v18H4zM13 12h8M18 9l3 3-3 3"/><circle cx="8" cy="12" r="1"/>', meet: '<circle cx="12" cy="7" r="2"/><circle cx="6" cy="10" r="1.6"/><circle cx="18" cy="10" r="1.6"/><path d="M8 20v-5a4 4 0 0 1 8 0v5M3 19v-3a3 3 0 0 1 4-2.8M21 19v-3a3 3 0 0 0-4-2.8"/>', aid: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+      nfc: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9.5a4 4 0 0 1 0 5M12 8a6.5 6.5 0 0 1 0 8M15 6.5a9 9 0 0 1 0 11"/>',
       note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h6"/>' };
     const G = { heizen: ["Heizen & Klima", "#f97316"], strom: ["Strom", "#eab308"], sensor: ["Sensoren", "#2dd4bf"], netz: ["Netz & Medien", "#a78bfa"], notfall: ["Notfall", "#ef4444"], notiz: ["Notiz", "#94a3b8"] };
     const L = [
       ["heizkoerper", "Heizkörper", "heizen", "rad", ["climate"]], ["thermostat", "Thermostat", "heizen", "thermo", ["climate"]], ["klima", "Klimagerät", "heizen", "klima", ["climate"]], ["lueftung", "Lüftung", "heizen", "fan", ["fan", "climate"]],
       ["kamin", "Kamin / Ofen", "heizen", "fire", ["sensor:temperature", "climate"]], ["therme", "Therme", "heizen", "boiler", ["climate", "water_heater", "sensor:temperature"]], ["wp", "Wärmepumpe", "heizen", "hp", ["climate", "sensor:power"]], ["speicher", "Warmwasserspeicher", "heizen", "boiler", ["water_heater", "sensor:temperature"]],
-      ["steckdose", "Steckdose", "strom", "plug", ["switch"]], ["schalter", "Schalter / Taster", "strom", "switch", ["switch", "light", "event"]], ["sicherung", "Sicherungskasten", "notfall", "fuse", []], ["zaehler", "Zähler", "strom", "meter", ["sensor:power", "sensor:energy"]],
-      ["wechselrichter", "Wechselrichter", "strom", "inv", ["sensor:power"]], ["akku", "Batteriespeicher", "strom", "batt", ["sensor:battery", "sensor:power"]], ["wallbox", "Wallbox", "strom", "ev", ["sensor:power", "switch"]],
+      ["steckdose", "Steckdose", "strom", "plug", ["switch"]], ["lichtschalter", "Lichtschalter", "strom", "switch", ["light", "switch"]], ["schalter", "Schalter / Taster", "strom", "switch", ["switch", "light", "event"]], ["sicherung", "Sicherungskasten", "notfall", "fuse", []], ["zaehler", "Zähler", "strom", "meter", ["sensor:power", "sensor:energy"]],
+      ["wechselrichter", "Wechselrichter", "strom", "inv", ["sensor:power"]], ["akku", "Batteriespeicher", "strom", "batt", ["sensor:battery", "sensor:power"]], ["wallbox", "Wallbox", "strom", "ev", ["sensor:power", "switch"]], ["eauto", "E-Auto", "strom", "ev", ["sensor:battery", "sensor:power"]],
       ["temp", "Temperatur / Feuchte", "sensor", "temp", ["sensor:temperature", "sensor:humidity"]], ["bewegung", "Bewegungsmelder", "sensor", "motion", ["binary_sensor:motion", "binary_sensor:occupancy", "binary_sensor:presence"]], ["kontakt", "Kontakt (frei)", "sensor", "contact", ["binary_sensor:window", "binary_sensor:door", "binary_sensor:opening"]],
       ["wasser", "Wassermelder", "sensor", "drop", ["binary_sensor:moisture"]], ["luft", "Luftqualität", "sensor", "air", ["sensor:carbon_dioxide", "sensor:pm25", "sensor:volatile_organic_compounds", "sensor:aqi"]], ["hell", "Helligkeit", "sensor", "sun", ["sensor:illuminance"]],
-      ["wlan", "WLAN-Zugangspunkt", "netz", "wifi", []], ["router", "Zigbee/Thread-Router", "netz", "mesh", []], ["kamera", "Kamera", "netz", "cam", ["camera"]], ["klingel", "Klingel", "netz", "bell", ["binary_sensor", "event"]], ["lautsprecher", "Lautsprecher", "netz", "spk", ["media_player"]], ["tv", "TV", "netz", "tv", ["media_player"]],
+      ["wlan", "WLAN-Zugangspunkt", "netz", "wifi", []], ["router", "Zigbee/Thread-Router", "netz", "mesh", []], ["nfc", "NFC-Tag", "netz", "nfc", ["tag"]], ["kamera", "Kamera", "netz", "cam", ["camera"]], ["klingel", "Klingel", "netz", "bell", ["binary_sensor", "event"]], ["lautsprecher", "Lautsprecher", "netz", "spk", ["media_player"]], ["tv", "TV", "netz", "tv", ["media_player"]],
       ["haupthahn_w", "Haupthahn Wasser", "notfall", "valve", ["valve", "switch"]], ["haupthahn_g", "Haupthahn Gas", "notfall", "gas", ["valve", "switch"]], ["feuerloescher", "Feuerlöscher", "notfall", "ext", []], ["notausgang", "Notausgang", "notfall", "exit", []], ["sammelpunkt", "Sammelpunkt", "notfall", "meet", []], ["erstehilfe", "Erste Hilfe", "notfall", "aid", []],
       ["notiz", "Notiz", "notiz", "note", []]];
     this._grTKc = { I, G, L, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], i: x[3], d: x[4], c: G[x[2]][1] }])) };
@@ -19439,6 +22976,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (d === "climate") return { t: `${a.current_temperature != null ? num(a.current_temperature, 1) + "°" : ""}${a.temperature != null ? " → " + num(a.temperature, 1) + "°" : ""}`.trim() || v, on: a.hvac_action === "heating" || a.hvac_action === "cooling" || (v !== "off" && a.hvac_action == null) };
     if (d === "sensor") { const n = Number(v); return { t: isFinite(n) && v !== "" ? `${num(n, (un === "°C" || (Math.abs(n) < 10 && !Number.isInteger(n))) && !Number.isInteger(n) ? 1 : 0)}${un ? " " + un : ""}` : v, on: false }; }
     if (d === "cover") return { t: ({ open: "offen", closed: "zu", opening: "öffnet", closing: "schließt" }[v] || v) + (a.current_position != null && v !== "closed" ? ` ${a.current_position} %` : ""), on: v !== "closed" };
+    if (d === "tag") { const ts = Date.parse(v), ago = isFinite(ts) ? (Date.now() - ts) / 1000 : Infinity; return { t: ago < 20 ? "gescannt" : "", on: ago < 20 }; }   /* v0.17 (C13): Tag gescannt kurz im Plan */
     if (d === "lawn_mower" || d === "vacuum") return { t: { mowing: "mäht", cleaning: "saugt", docked: "in Station", paused: "Pause", returning: "fährt heim", error: "Fehler" }[v] || v, on: ["mowing", "cleaning"].includes(v), al: v === "error" };
     if (d === "device_tracker") return { t: v === "home" ? "zu Hause" : v === "not_home" ? "unterwegs" : v, on: v === "home" };
     if (d === "calendar") return { t: a.message ? String(a.message).slice(0, 24) : v === "on" ? "heute" : "–", on: v === "on" };
@@ -19505,7 +23043,15 @@ class FensterHeizungPanel extends HTMLElement {
     return d + over;
   }
   /* ---- Baukasten */
-  _grTechCat(cur, act) { const K = this._grTK(); return Object.entries(K.G).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
+  /* Katalog der Haustechnik als Kacheln wie bei den Möbeln: Suche, Kategorien, Symbol, Seiten statt Scrollen (neue Optik, quer) */
+  _grTechCat(cur, act) {
+    const K = this._grTK(), ct = this._grTCT || "", num0 = (v) => v, esc0 = esc;
+    const PG = this._grPaged && this._grPaged(), pp = PG ? this._grPerPage() : 0, list = K.L.filter((x) => !ct || x[2] === ct), pg = Math.min(this._grPg || 0, Math.max(0, Math.ceil(list.length / (pp || 1)) - 1));
+    const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxtcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
+    const rows = list.map((x, n) => `<div class="pkrow grkt${cur === x[0] ? " cur" : ""}"${pp && (n < pg * pp || n >= (pg + 1) * pp) ? " hidden" : ""} data-s="${esc0((x[1] + " " + K.G[x[2]][0]).toLowerCase())}"><button class="grkb" data-act="${act}" data-v="${x[0]}"><svg class="grkth" viewBox="-6 -2 36 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="${K.G[x[2]][1]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${K.I[x[3]]}</g></svg><b>${esc0(x[1])}</b><small style="color:${K.G[x[2]][1]}">${esc0(K.G[x[2]][0])}</small></button></div>`).join("");
+    return `${this._grKatCss()}<div class="pkbox grkc"${pp ? ` data-pp="${pp}"` : ""}><input class="grkq" data-f="enq" type="search" placeholder="Suchen: Steckdose, Sensor, Kamera …" aria-label="Katalog durchsuchen" autocomplete="off"><div class="grkcs">${chip("", "Alle")}${Object.entries(K.G).map(([g, [gn]]) => chip(g, esc0(gn))).join("")}</div>
+      <div class="grkl">${rows}<div class="mut sm pkno" hidden style="padding:8px">Nichts gefunden.</div></div>${pp ? `<div class="grkpg"><button data-act="grxpg" data-v="-1" aria-label="Vorherige Seite">‹</button><span class="grkpl">${pg + 1} / ${Math.max(1, Math.ceil(list.length / pp))}</span><button data-act="grxpg" data-v="1" aria-label="Nächste Seite">›</button></div>` : `<div class="mut sm" style="margin-top:6px">${K.L.length} Teile</div>`}</div>`;
+  }
   _grTechProps(sel) {
     const K = this._grTK(), k = this._grTk(sel), st = this._hass.states;
     const groups = this._grTechCat(sel.hk, "grxhk");
@@ -19519,7 +23065,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${k.k === "heizkoerper" ? (() => { const { L, D } = this._grRadDim(sel); return step("grxhlw", "Länge", num(L, 0), "cm") + step("grxhdp", "Tiefe", num(D, 0), "cm") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button><button data-act="grxhwall">An Wand</button></div>`; })() : ""}
       ${cone ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "kamera" ? 8 : 6), 1), "m") + step("grxhfov", "Blickwinkel", sel.fov || (k.k === "kamera" ? 90 : 110), "°") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button></div>` : ""}
       ${rad ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "wlan" ? 10 : 6), 1), "m") : ""}
-      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}`;
+      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}${this._grVbProps ? this._grVbProps(sel) : ""}`;
   }
   _grB9Act(a, b) {
     const ed = this._sfEd, v = b && b.dataset ? b.dataset.v : "", s = b && b.dataset ? Number(b.dataset.s || 0) : 0; if (!ed) return false;
@@ -19602,7 +23148,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
      Element „o“: Möbel (Bett, Sofa, Küche, Bad …) und Außen (Baum, Hecke, Pool, Carport, PV …) mit Größe in cm, drehbar, teils mit Entität.
      Grundstück als eigene Etage „Außen“ (floor.ga): das Haus erscheint dort als Umriss, Antippen öffnet die Etage.
      Sonnenlicht: Nordrichtung des Plans + Sonnenstand (sun.sun oder berechnet) → Lichtflächen durch die Fenster, Tageszeit-Regler. */
-  _grMK() {
+  _grMKb() {
     if (this._grMKc) return this._grMKc;
     const L = [
       ["bett", "Doppelbett", "wohnen", 180, 200], ["bett1", "Einzelbett", "wohnen", 90, 200], ["sofa", "Sofa", "wohnen", 220, 90], ["sessel", "Sessel", "wohnen", 80, 80], ["tisch", "Esstisch", "wohnen", 160, 90],
@@ -19617,24 +23163,36 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       ["grill", "Grill", "spiel", 60, 50], ["feuerstelle", "Feuerstelle", "spiel", 120, 120],
       ["weg", "Weg / Einfahrt", "bauten", 300, 120], ["trittsteine", "Trittsteine", "bauten", 300, 60], ["holzterrasse", "Holzterrasse", "bauten", 400, 300], ["zaun", "Zaun", "bauten", 400, 10], ["tor", "Tor", "bauten", 300, 10],
       ["gartenhaus", "Gartenhaus", "bauten", 300, 250], ["garage", "Garage", "bauten", 300, 600], ["carport", "Carport", "bauten", 300, 550], ["pv", "PV-Anlage", "bauten", 500, 300], ["zisterne", "Zisterne", "bauten", 200, 200],
-      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30]];
-    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"] };
+      ["nachttisch", "Nachttisch", "wohnen", 50, 40, "box"], ["kleiderschrank", "Kleiderschrank", "wohnen", 250, 60, "doors"], ["schuhschrank", "Schuhschrank", "wohnen", 100, 35, "doors"], ["garderobe", "Garderobe", "wohnen", 120, 40, "doors"],
+      ["teppich", "Teppich", "wohnen", 240, 170, "rug"], ["tischrund", "Esstisch rund", "wohnen", 120, 120, "round"], ["hocker", "Hocker", "wohnen", 40, 40, "round"], ["stuhl", "Stuhl", "wohnen", 45, 45, "seat"],
+      ["kinderbett", "Kinderbett", "wohnen", 70, 140, "bed"], ["stockbett", "Stockbett", "wohnen", 90, 200, "bed"], ["buecherregal", "Bücherregal", "wohnen", 200, 30, "rows"],
+      ["herd", "Herd", "kueche", 60, 60, "stove"], ["spuelmaschine", "Spülmaschine", "kueche", 60, 60, "box"], ["gefrierschrank", "Gefrierschrank", "kueche", 60, 65, "box"], ["theke", "Theke", "kueche", 200, 60, "box"], ["spuele", "Spüle", "kueche", 120, 60, "sink"],
+      ["trockner", "Wäschetrockner", "bad", 60, 60, "drum"], ["doppelwaschtisch", "Doppelwaschtisch", "bad", 140, 50, "sink"], ["waeschestaender", "Wäscheständer", "bad", 150, 60, "rows"],
+      ["kiesbett", "Kiesfläche", "garten", 300, 200, "rug"], ["pergola", "Pergola", "garten", 300, 300, "grid"], ["blumenkuebel", "Blumenkübel", "garten", 50, 50, "round"], ["brunnen", "Brunnen", "garten", 80, 80, "round"], ["steinmauer", "Steinmauer", "garten", 400, 30, "box"], ["kraeuter", "Kräuterbeet", "garten", 100, 60, "rows"],
+      ["tischtennis", "Tischtennisplatte", "spiel", 274, 152, "tt"], ["hollywood", "Hollywoodschaukel", "spiel", 200, 120, "seat"], ["hundehuette", "Hundehütte", "spiel", 80, 100, "box"], ["fussballtor", "Fußballtor", "spiel", 300, 10, "box"],
+      ["wallbox", "Wallbox", "bauten", 30, 15, "box"], ["waermepumpe", "Wärmepumpe außen", "bauten", 120, 60, "fan"], ["briefkasten", "Briefkasten", "bauten", 30, 20, "box"], ["kellerabgang", "Kellerabgang", "bauten", 120, 200, "stairs"],
+      ["lichtschacht", "Lichtschacht", "bauten", 100, 60, "grid"], ["terrasse", "Terrasse (Stein)", "bauten", 400, 300, "rug"], ["fahrradgarage", "Fahrradgarage", "bauten", 200, 80, "box"], ["solarthermie", "Solarthermie", "bauten", 200, 100, "grid"],
+      ["muell", "Mülltonnen", "bauten", 150, 70], ["fahrrad", "Fahrradständer", "bauten", 180, 60], ["auto", "Auto", "bauten", 180, 450], ["gartenlampe", "Gartenlampe", "bauten", 30, 30],
+      ["fz_golf", "VW Golf", "fahrzeuge", 179, 429], ["fz_passat", "VW Passat", "fahrzeuge", 183, 489], ["fz_id4", "VW ID.4", "fahrzeuge", 185, 458], ["fz_t6", "VW Transporter", "fahrzeuge", 196, 505], ["fz_tesla3", "Tesla Model 3", "fahrzeuge", 185, 469], ["fz_tesla_y", "Tesla Model Y", "fahrzeuge", 192, 475], ["fz_bmw3", "BMW 3er", "fahrzeuge", 183, 471], ["fz_c", "Mercedes C-Klasse", "fahrzeuge", 182, 475], ["fz_a4", "Audi A4", "fahrzeuge", 184, 476], ["fz_octavia", "Škoda Octavia", "fahrzeuge", 183, 469], ["fz_focus", "Ford Focus", "fahrzeuge", 183, 438], ["fz_corsa", "Opel Corsa", "fahrzeuge", 177, 406], ["fz_zoe", "Renault Zoe", "fahrzeuge", 173, 409], ["fz_500", "Fiat 500", "fahrzeuge", 163, 357]];
+    const G = { wohnen: ["Wohnen & Schlafen", "#94a3b8"], kueche: ["Küche", "#94a3b8"], bad: ["Bad & Wäsche", "#7dd3fc"], garten: ["Garten & Pflanzen", "#4ade80"], spiel: ["Spielen & Freizeit", "#fbbf24"], bauten: ["Wege, Bauten & Technik", "#a8a29e"], fahrzeuge: ["Fahrzeuge (Max)", "#60a5fa"] };
     const D = { pool: ["sensor:temperature"], pv: ["sensor:power", "sensor:energy"], zisterne: ["sensor"], muell: ["sensor", "calendar"], garage: ["cover"], tor: ["cover"], maehroboter: ["lawn_mower", "vacuum"], auto: ["sensor:battery", "device_tracker"], waschmaschine: ["sensor:power", "switch", "sensor"], kuehlschrank: ["sensor:temperature"],
-      bewaesserung: ["valve", "switch"], wasserhahn: ["valve", "switch"], gartenlampe: ["light", "switch"], whirlpool: ["sensor:temperature", "climate", "water_heater"], sauna: ["sensor:temperature", "climate"], regentonne: ["sensor"], teich: ["sensor:temperature"], gewaechshaus: ["sensor:temperature", "sensor:humidity"] };
-    this._grOUT = new Set(["garten", "spiel", "bauten"]);
-    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], d: D[x[0]] || [] }])) };
+      bewaesserung: ["valve", "switch"], wasserhahn: ["valve", "switch"], gartenlampe: ["light", "switch"], whirlpool: ["sensor:temperature", "climate", "water_heater"], sauna: ["sensor:temperature", "climate"], regentonne: ["sensor"], teich: ["sensor:temperature"], gewaechshaus: ["sensor:temperature", "sensor:humidity"], spuelmaschine: ["sensor:power", "switch"], trockner: ["sensor:power", "switch"], herd: ["switch", "sensor:power"], gefrierschrank: ["sensor:temperature"], waermepumpe: ["sensor:power", "climate", "switch"], wallbox: ["sensor:power", "switch"], tischrund: [], kellerabgang: ["cover"], solarthermie: ["sensor:temperature"], hundehuette: [] };
+    this._grOUT = new Set(["garten", "spiel", "bauten", "fahrzeuge"]);
+    this._grMKc = { L, G, D, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], w: x[3], h: x[4], sh: x[5] || "", d: D[x[0]] || (x[2] === "fahrzeuge" ? ["sensor:battery", "device_tracker"] : []) }])) };
     return this._grMKc;
   }
-  _grMk(i) { const K = this._grMK(); return K.by[i.ok] || K.by.tisch; }
+  _grMk(i) { const K = this._grMK(); return K.by[i.ok] || (this._grPkGone ? this._grPkGone(i) : null) || K.by.tisch; }
   _grMobSvg(i, T, hell, st) {
     st = st || this._hass.states;
     const k = this._grMk(i), x = i.x, y = i.y, w = i.w || 40, h = i.h || 40, cx = x + w / 2, cy = y + h / 2, rot = i.r ? ` transform="rotate(${i.r} ${cx} ${cy})"` : "";
-    const S = hell ? "#64748b" : "#9aa7bb", F = hell ? "#ffffff" : "#1b2638", L = (dd, c, sw, da) => `<path d="${dd}" fill="none" stroke="${c || S}" stroke-width="${sw || 1.2}"${da ? ` stroke-dasharray="${da}"` : ""} stroke-linecap="round"/>`;
+    const TC = this._grTint ? this._grTint(i.ok, hell, i.fc) : null;   /* v0.17: Farbe je Art (Holz, Stoff, Porzellan, Grün …) wie im Konzept */
+    const S = TC ? TC[1] : hell ? "#64748b" : "#9aa7bb", F = TC ? TC[0] : hell ? "#ffffff" : "#1b2638", L = (dd, c, sw, da) => `<path d="${dd}" fill="none" stroke="${c || S}" stroke-width="${sw || 1.2}"${da ? ` stroke-dasharray="${da}"` : ""} stroke-linecap="round"/>`;
     const R = (xx, yy, ww, hh, rx, f, c, sw) => `<rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx="${rx || 0}" fill="${f || F}" stroke="${c || S}" stroke-width="${sw || 1.3}"/>`;
     const C = (xx, yy, r, f, c, sw, da) => `<circle cx="${xx}" cy="${yy}" r="${r}" fill="${f || F}" stroke="${c || S}" stroke-width="${sw || 1.3}"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
     const G1 = "#3f7d4e", G2 = "#5fae6c", m = Math.min(w, h);
     let s = "";
-    switch (k.k) {
+    switch (k.pk || k.gone ? "__pk" : k.g === "fahrzeuge" ? "auto" : k.k) {
+      case "__pk": s = this._grPkSvg(k, x, y, w, h, S, F); break;
       case "bett": case "bett1": { const n = k.k === "bett" ? 2 : 1, pw = (w - 8 - (n - 1) * 4) / n; s = R(x, y, w, h, 3) + Array.from({ length: n }, (_, j) => R(x + 4 + j * (pw + 4), y + 4, pw, h * 0.16, 3)) + L(`M${x} ${y + h * 0.3}H${x + w}`) + L(`M${x + 6} ${y + h * 0.36}l${w * 0.25} ${h * 0.08}`, null, 0.8); break; }
       case "sofa": case "sessel": s = R(x, y, w, h, 5) + R(x, y, w, h * 0.28, 4) + R(x, y, w * 0.12, h, 4) + R(x + w * 0.88, y, w * 0.12, h, 4) + (k.k === "sofa" ? L(`M${cx} ${y + h * 0.28}V${y + h}`, null, 0.8) : ""); break;
       case "tisch": { const n = Math.max(1, Math.floor(w / 55)), cw = Math.min(16, w / n - 6); s = Array.from({ length: n }, (_, j) => { const xx = x + (w / n) * (j + 0.5) - cw / 2; return R(xx, y - 12, cw, 10, 3) + R(xx, y + h + 2, cw, 10, 3); }).join("") + R(x, y, w, h, 3); break; }
@@ -19690,15 +23248,38 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       case "holzterrasse": s = R(x, y, w, h, 1, "#8b5a2b", "#d6a46b", 1.2).replace('fill="#8b5a2b"', 'fill="#8b5a2b" fill-opacity=".8"') + L(Array.from({ length: Math.floor((w >= h ? h : w) / 10) }, (_, j) => (w >= h ? `M${x} ${y + (j + 1) * 10}H${x + w}` : `M${x + (j + 1) * 10} ${y}V${y + h}`)).join(""), "#a16207", 0.6); break;
       case "fahrrad": s = L(`M${x} ${cy}H${x + w}`, S, 1.6) + Array.from({ length: Math.max(2, Math.floor(w / 30)) }, (_, j) => { const bx2 = x + 12 + j * ((w - 24) / Math.max(1, Math.floor(w / 30) - 1)); return L(`M${bx2} ${y}V${y + h}`, "#94a3b8", 2.2); }).join(""); break;
       case "gartenlampe": { const on = !!(i.e && st && st[i.e] && st[i.e].state === "on"); s = (on ? `<circle cx="${cx}" cy="${cy}" r="${m * 2.2}" fill="#fde68a" opacity=".25"/>` : "") + C(cx, cy, Math.max(4, m / 2), on ? "#fde68a" : F, on ? "#fbbf24" : S, 1.4); break; }
-      default: s = R(x, y, w, h, 3);
+      default: {   /* v0.15: einfache Formen für die neuen Gegenstände */
+        const sh = k.sh || "box", tint = hell ? "#e2e8f0" : "#243247";
+        if (sh === "round") s = `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="${F}" stroke="${S}" stroke-width="1.3"/>`;
+        else if (sh === "rug") s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${tint}" fill-opacity=".7" stroke="${S}" stroke-opacity=".7" stroke-dasharray="5 4"/>` + R(x + 6, y + 6, w - 12, h - 12, 2, "none", S, 0.7);
+        else if (sh === "rows") { const n2 = Math.max(1, Math.floor((w >= h ? w : h) / 28)); s = R(x, y, w, h, 1) + L(Array.from({ length: n2 }, (_, j) => { const t2 = (j + 1) / (n2 + 1); return w >= h ? `M${x + w * t2} ${y + 2}V${y + h - 2}` : `M${x + 2} ${y + h * t2}H${x + w - 2}`; }).join(""), null, 0.8); }
+        else if (sh === "doors") s = R(x, y, w, h, 1) + L(`M${cx} ${y}V${y + h}`, null, 0.9) + C(cx - 4, cy, 1.2, S, S, 1) + C(cx + 4, cy, 1.2, S, S, 1);
+        else if (sh === "stove") { const r2 = Math.min(w, h) * 0.17; s = R(x, y, w, h, 2) + [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]].map(([a, b]) => C(x + w * a, y + h * b, r2)).join(""); }
+        else if (sh === "drum") s = R(x, y, w, h, 3) + C(cx, cy + h * 0.06, m * 0.3) + L(`M${x + 4} ${y + 5}h${w * 0.25}`, null, 1);
+        else if (sh === "sink") { const n2 = w > h * 1.6 ? 2 : 1; s = R(x, y, w, h, 3) + Array.from({ length: n2 }, (_, j) => `<ellipse cx="${x + (w / n2) * (j + 0.5)}" cy="${cy + h * 0.06}" rx="${(w / n2) * 0.34}" ry="${h * 0.28}" fill="none" stroke="#7dd3fc" stroke-width="1.3"/>`).join(""); }
+        else if (sh === "bed") s = R(x, y, w, h, 3) + R(x + 4, y + 4, w - 8, Math.min(h * 0.2, 26), 4) + R(x + 3, y + Math.min(h * 0.2, 26) + 7, w - 6, h - Math.min(h * 0.2, 26) - 10, 3, "none", S, 0.8);
+        else if (sh === "seat") s = R(x, y, w, h, 7) + R(x, y, w, h * 0.26, 5);
+        else if (sh === "grid") s = R(x, y, w, h, 1) + L(Array.from({ length: Math.max(1, Math.floor(w / 40)) }, (_, j) => `M${x + (w / (Math.floor(w / 40) + 1)) * (j + 1)} ${y}V${y + h}`).join("") + Array.from({ length: Math.max(1, Math.floor(h / 40)) }, (_, j) => `M${x} ${y + (h / (Math.floor(h / 40) + 1)) * (j + 1)}H${x + w}`).join(""), null, 0.8);
+        else if (sh === "fan") s = R(x, y, w, h, 3) + C(cx, cy, m * 0.36) + L(`M${cx} ${cy - m * 0.3}V${cy + m * 0.3}M${cx - m * 0.3} ${cy}H${cx + m * 0.3}`, null, 1);
+        else if (sh === "stairs") s = R(x, y, w, h, 1) + L(Array.from({ length: Math.max(3, Math.floor(h / 22)) }, (_, j) => `M${x} ${y + (h / (Math.max(3, Math.floor(h / 22)) + 1)) * (j + 1)}H${x + w}`).join(""), null, 0.9);
+        else if (sh === "tt") s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#1f5f4a" stroke="${S}"/>` + L(`M${cx} ${y}V${y + h}`, "#e2e8f0", 1.2) + L(`M${x + 2} ${y + 2}H${x + w - 2}V${y + h - 2}H${x + 2}Z`, "#e2e8f0", 0.6);
+        else s = R(x, y, w, h, 3);
+        break;
+      }
     }
     const S2 = i.e && this._grTechState ? this._grTechState(i) : null, lab = S2 && S2.t ? S2.t : "", lw = lab.length * 5.6 + 12;
     const chip = lab ? `<rect x="${cx - lw / 2}" y="${cy - 7.5}" width="${lw}" height="15" rx="7.5" fill="${hell ? "#fff" : "#0b1220"}" opacity=".92"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${S2.on ? "#fbbf24" : hell ? "#334155" : "#e2e8f0"}">${esc(lab)}</text>` : "";
-    return `<g><title>${esc(k.n)}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${s}</g>${chip}</g>`;
+    /* v0.15 E3: Zustand direkt im Plan – farbiger Schein um jeden Gegenstand mit Entität, der gerade läuft (rot bei Fehler) */
+    let glow = "";
+    if (S2 && (S2.on || S2.al) && !i.ng) {
+      const dom = String(i.e || "").split(".")[0], gc = S2.al ? "#ef4444" : ["climate", "water_heater"].includes(dom) ? "#fb923c" : ["valve", "moisture"].includes(dom) ? "#38bdf8" : "#fbbf24";
+      glow = `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="${Math.min(12, m / 3)}" fill="${gc}" fill-opacity=".1" stroke="${gc}" stroke-opacity=".55" stroke-width="2.5" pointer-events="none"/><rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="${Math.min(16, m / 2.5)}" fill="none" stroke="${gc}" stroke-opacity=".2" stroke-width="3" pointer-events="none"/>`;
+    }
+    return `<g><title>${esc(k.n)}${i.mt && this._grMats ? ` (${this._grMats()[i.mt - 1]})` : ""}${i.n ? ` · ${esc(i.n)}` : ""}${lab ? ` · ${esc(lab)}` : ""}</title><g${rot}>${glow}${s}${this._grMatSvg ? this._grMatSvg(i.mt, x, y, w, h) : ""}</g>${chip}</g>`;
   }
   /* Möbel und Außen-Gegenstände einer Etage. which = "aussen" (unter den Räumen) oder "innen" (über den Böden) */
   _grMobLayer(P, fl, T, o, which, st) {
-    const hell = o.style === "hell", K = this._grMK(), isOut = (i) => this._grMK() && this._grOUT.has(this._grMk(i).g), f = (P.floors || []).find((x) => x.id === fl) || {};
+    const hell = o.style === "hell" || o.style === "karte", K = this._grMK(), isOut = (i) => this._grMK() && this._grOUT.has(this._grMk(i).g), f = (P.floors || []).find((x) => x.id === fl) || {};
     let d = "";
     if (which === "aussen" && f.ga) d += this._grHouseOnLot(P, T, o);
     const its = (P.items || []).filter((i) => i.t === "o" && i.fl === fl && (which === "aussen" ? isOut(i) : !isOut(i)));
@@ -19711,7 +23292,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const main = (P.floors || []).find((f) => !f.ga && /^(eg|erdgeschoss)$/i.test(f.n)) || (P.floors || []).find((f) => !f.ga); if (!main) return "";
     const rs = (P.items || []).filter((i) => i.t === "r" && i.fl === main.id && !i.ds && this._grKind(i).k !== "aussen"); if (!rs.length) return "";
     const pth = rs.map((r) => "M" + this._grPoly(r).map((p) => p[0] + " " + p[1]).join("L") + "Z").join(""), x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y)), x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h));
-    const hell = o.style === "hell", fill = hell ? "#e2e8f0" : "#273246";
+    const hell = o.style === "hell" || o.style === "karte", fill = hell ? "#e2e8f0" : "#273246";
     return `<g${o.click ? ` data-act="grxfl" data-k="${esc(main.id)}" style="cursor:pointer"` : ""}><title>Haus · ${esc(main.n)} öffnen</title><path d="${pth}" fill="${fill}" stroke="${fill}" stroke-width="16" stroke-linejoin="miter"/><path d="${pth}" fill="${fill}" stroke="${hell ? "#94a3b8" : "#64748b"}" stroke-width="2"/>
       <path d="M${x0} ${y0}L${(x0 + x1) / 2} ${(y0 + y1) / 2}L${x1} ${y0}M${x0} ${y1}L${(x0 + x1) / 2} ${(y0 + y1) / 2}L${x1} ${y1}" stroke="${hell ? "#94a3b8" : "#475569"}" stroke-width="1.2" fill="none"/>
       <rect x="${(x0 + x1) / 2 - 46}" y="${(y0 + y1) / 2 - 13}" width="92" height="26" rx="13" fill="${hell ? "#fff" : "#0b1220"}" stroke="var(--teal,#2dd4bf)"/><text x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2 + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${hell ? "#0f172a" : "#e2e8f0"}">Haus · ${esc(main.n)}</text></g>`;
@@ -19781,7 +23362,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return this._wzSel(cand, sel.e || "", "grxpk", `data-k="${esc(sel.t)}"`, "– nicht verbunden –", hint || null);
   }
   /* ---- Baukasten: Möbel/Außen */
-  _grMobCat(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => onlyOut == null || this._grOUT.has(g) === onlyOut).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
+  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grAdd && this._grAdd("gr_fahrzeuge"))) && (onlyOut == null || this._grOUT.has(g) === onlyOut)).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
   _grMobProps(sel) {
     const k = this._grMk(sel), sc = this._sfScale(), st = this._hass.states, cm = (px) => Math.round((px / sc) * 100);
     const want = k.d, match = (e) => want.some((w) => { const [dm, dc] = w.split(":"); return e.startsWith(dm + ".") && (!dc || ((st[e].attributes || {}).device_class === dc)); }), cand = want.length ? Object.keys(st).filter(match) : [];
@@ -19789,6 +23370,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return `<details class="grtkd"><summary><span style="color:${this._grMK().G[k.g][1]}">●</span> ${esc(k.n)} <small class="mut">· ändern</small></summary>${this._grMobCat(sel.ok, "grxok2")}</details>
       ${step("grxow", "Breite", cm(sel.w || 40))}${step("grxoh", "Tiefe", cm(sel.h || 40))}
       <div class="grseg" style="margin:2px 0 8px"><button data-act="grxorot" data-s="-15">↺ 15°</button><button data-act="grxorot" data-s="15">↻ 15°</button><button data-act="grxorot" data-s="90">↻ 90°</button><button data-act="grxosz">Normgröße</button></div>
+      ${this._grNeoRot ? this._grNeoRot(sel) : ""}
+      <div class="vrow" style="margin:6px 0"><span>Fest<small class="mut" style="display:block">Nicht verschiebbar, bis du es ausschaltest</small></span><button class="sw ${sel.lk ? "on" : ""}" data-act="grxlock" role="switch" aria-checked="${!!sel.lk}" aria-label="Fest"></button></div>
       ${want.length ? `<div class="sffld"><label>Verbinden mit Home Assistant (optional)</label>${cand.length || sel.e ? this._grPick(sel, cand, /heiz|thermostat|trv|radiator|klima|ofen|kamin|lampe|licht/i) : `<div class="mut sm">Keine passende Entität gefunden.</div>`}${S ? `<div class="grwall ok" style="margin-top:6px">${ic("check", 14)}<span>${esc(this._wzName(sel.e))} · <b>${esc(S.t || "verbunden")}</b></span></div>` : ""}</div>` : ""}`;
   }
   _grB10Box() {
@@ -19806,10 +23389,11 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const P = ed.plan;
     if (a === "grxnorth") { this._sfSnap(); P.north = ((((P.north || 0) + s) % 360) + 360) % 360; this._render(); return true; }
     if (a === "grxlot") { if (P.floors.length >= 6 || P.floors.some((f) => f.ga)) return true; this._sfSnap(); const id = "ga" + Date.now().toString(36).slice(-4); P.floors.push({ id, n: "Außen", ga: 1 }); this._sfFlId = id; ed.sel = ""; ed.tool = "o"; this._grOkLast = "rasen"; this._render(); this._toast("Grundstück angelegt – Rasen, Wege, Pool & Co. mit „Möbel“ setzen"); return true; }
-    if (a === "grxokt") { this._grOkLast = v; this._render(); return true; }
+    if (this._grKatAct && this._grKatAct(a, b)) return true;   /* v0.15: Katalog-Filter, Favoriten, Spiegeln, Ausrichten */
+    if (a === "grxokt") { this._grPak = ""; this._grOkLast = v; this._grRecAdd(v); this._render(); return true; }
     const cur = P.items.find((x) => x.id === ed.sel); if (!cur || cur.t !== "o") return false;
     const sc = this._sfScale(), px = (cm) => Math.max(4, Math.round((cm / 100) * sc));
-    if (a === "grxok2") { this._sfSnap(); const kk = this._grMK().by[v]; if (kk) { const cx = cur.x + cur.w / 2, cy = cur.y + cur.h / 2; cur.ok = v; cur.w = px(kk.w); cur.h = px(kk.h); cur.x = Math.round(cx - cur.w / 2); cur.y = Math.round(cy - cur.h / 2); if (!kk.d.length) cur.e = ""; } this._grOkLast = v; this._render(); return true; }
+    if (a === "grxok2") { this._sfSnap(); const kk = this._grMK().by[v]; if (kk) { const cx = cur.x + cur.w / 2, cy = cur.y + cur.h / 2; cur.ok = v; this._grRecAdd(v); cur.w = px(kk.w); cur.h = px(kk.h); cur.x = Math.round(cx - cur.w / 2); cur.y = Math.round(cy - cur.h / 2); if (!kk.d.length) cur.e = ""; } this._grOkLast = v; this._render(); return true; }
     /* 2026.11.4.6: Größe ändern, ohne dass das Element wandert – die Mitte bleibt (gedreht wird um die Mitte) */
     const keepC = (fn) => { const cx = cur.x + (cur.w || 0) / 2, cy = cur.y + (cur.h || 0) / 2; fn(); cur.x = Math.round(cx - (cur.w || 0) / 2); cur.y = Math.round(cy - (cur.h || 0) / 2); };
     if (a === "grxow" || a === "grxoh") { this._sfSnap(); const key = a === "grxow" ? "w" : "h", cm = Math.max(10, Math.round(((cur[key] || 40) / sc) * 100) + s); keepC(() => { cur[key] = px(cm); }); this._render(); return true; }
@@ -19963,6 +23547,1145 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const R = this._grKRes;
     return `<div class="sffld"><label>Fenster- und Türkontakte</label><div class="mut sm" style="margin-bottom:6px">Verteilt die Fensterkontakte aus Modul 1 auf die Fenster und Türen im Plan – Raum für Raum, nur wenn es eindeutig ist.</div><button class="btn2" data-act="grxkauto" style="flex:none">${ic("windowOpen", 15)} Kontakte aus Modul 1 zuordnen</button>
       ${R && R.length ? `<div class="grkres">${R.map((x) => `<div><span>${esc(x.room)}</span><b>${x.n ? x.n + " zugeordnet" : ""}${x.open ? `${x.n ? " · " : ""}${x.open} offen` : ""}${!x.n && !x.open ? "nichts frei" : ""}</b></div>`).join("")}</div>` : ""}</div>`;
+  }
+  /* ================= Modul 0 · v0.15 Katalog und Werkzeuge =================
+     E2  ein Katalog mit Suche, „Zuletzt genutzt“, Favoriten ★ und Kategorien (statt getrennter Listen). Gilt im Werkzeug „Möbel“ und beim Ändern.
+         Zuletzt und Favoriten merkt sich jeder Browser (localStorage).
+     E5  Spiegeln an der Achse der Auswahl, E6 Ausrichten & Verteilen für mehrere ausgewählte Gegenstände. */
+  _grKatLs(k) { try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch (_) { return []; } }
+  _grKatSv(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) { /* privater Modus */ } }
+  _grRecAdd(id) { if (!id) return; this._grKatSv("fh_gr_rec", [id, ...this._grKatLs("fh_gr_rec").filter((x) => x !== id)].slice(0, 8)); }
+  _grMobCat(cur, act, onlyOut) {
+    const K = this._grMK(), rec = this._grKatLs("fh_gr_rec"), fav = this._grKatLs("fh_gr_fav"), ct = this._grCT || "";
+    const gs = Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grAdd && this._grAdd("gr_fahrzeuge"))) && (onlyOut == null || this._grOUT.has(g) === onlyOut)), okG = new Set(gs.map(([g]) => g));
+    const pool = K.L.filter((x) => okG.has(x[2]));
+    let list = pool; if (ct === "rec") list = rec.map((id) => pool.find((x) => x[0] === id)).filter(Boolean); else if (ct === "fav") list = pool.filter((x) => fav.includes(x[0])); else if (ct) list = pool.filter((x) => x[2] === ct);
+    const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
+    const cm = (v) => (v >= 100 ? `${num(v / 100, v % 100 ? 2 : 0)} m` : `${v} cm`);
+    const SYN = { sofa: "couch polster", sessel: "fernsehsessel lesesessel", doppelbett: "bett ehebett", einzelbett: "bett", kuehlschrank: "fridge", herd: "kochfeld backofen", wc: "toilette klo", badewanne: "wanne", dusche: "brause", pool: "schwimmbecken", trampolin: "huepfen", tisch: "esstisch", esstisch: "tisch", schrank: "kleiderschrank", schreibtisch: "arbeitstisch buero" };
+    const st = (this._hass && this._hass.states) || {};
+    /* Kacheln wie im Konzept (E2): Bild von oben, Name, Größe in cm; ★ oben rechts */
+    const PG = this._grPaged && this._grPaged(), pp = PG ? this._grPerPage() : 0, pg = Math.min(this._grPg || 0, Math.max(0, Math.ceil(list.length / (pp || 1)) - 1));
+    const rows = list.map((x, n) => {
+      const w = x[3] * 0.4, h = x[4] * 0.4, pd = Math.max(w, h) * 0.06 + 2, th = (() => { try { return this._grMobSvg({ ok: x[0], x: 0, y: 0, w, h, r: 0 }, null, false, st); } catch (_) { return ""; } })();
+      return `<div class="pkrow grkt${cur === x[0] ? " cur" : ""}"${pp && (n < pg * pp || n >= (pg + 1) * pp) ? " hidden" : ""} data-s="${esc((x[1] + " " + K.G[x[2]][0] + " " + (SYN[x[0]] || "")).toLowerCase())}"><button class="grkb" data-act="${act}" data-v="${x[0]}"><svg class="grkth" viewBox="${-pd} ${-pd} ${w + pd * 2} ${h + pd * 2}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${th}</svg><b>${esc(x[1])}</b><small>${x[3]}×${x[4]} cm</small></button><button class="grks${fav.includes(x[0]) ? " on" : ""}" data-act="grxfav" data-v="${x[0]}" aria-pressed="${fav.includes(x[0])}" aria-label="Favorit">${fav.includes(x[0]) ? "★" : "☆"}</button></div>`;
+    }).join("");
+    const empty = ct === "rec" ? "Noch nichts benutzt." : ct === "fav" ? "Noch keine Favoriten – tippe auf ☆." : "Nichts gefunden.";
+    return `${this._grKatCss()}
+      <div class="pkbox grkc"${pp ? ` data-pp="${pp}"` : ""}><input class="grkq" data-f="enq" type="search" placeholder="Suchen: Sofa, Pool, Zaun …" aria-label="Katalog durchsuchen" autocomplete="off"><div class="grkcs">${chip("", "Alle")}${chip("rec", "Zuletzt")}${chip("fav", "★")}${gs.map(([g, [gn]]) => chip(g, esc(gn))).join("")}</div>
+      <div class="grkl">${rows}<div class="mut sm pkno" ${list.length ? "hidden" : ""} style="padding:8px">${empty}</div></div>${pp ? `<div class="grkpg"><button data-act="grxpg" data-v="-1" aria-label="Vorherige Seite">‹</button><span class="grkpl">${pg + 1} / ${Math.max(1, Math.ceil(list.length / pp))}</span><button data-act="grxpg" data-v="1" aria-label="Nächste Seite">›</button></div>` : `<div class="mut sm" style="margin-top:6px">${K.L.length} Gegenstände</div>`}</div>`;
+  }
+  _grKatCss() {
+    return `<style>.grkc{margin:0}.grkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:min(58vh,460px);overflow:auto;margin-top:8px;padding:2px}.grkl .pkno{grid-column:1/-1}
+      .grkt{position:relative;border-radius:14px;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);display:block}.grkt[hidden]{display:none}.grkt.cur{border-color:var(--teal,#2dd4bf)}
+      .grkt .grkb{display:flex;flex-direction:column;align-items:flex-start;width:100%;box-sizing:border-box;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:8px 8px 7px;cursor:pointer}.grkt .grkb b{font-size:.82rem;font-weight:650;margin-top:4px}.grkt .grkb small{font-size:.7rem;color:var(--mut)}
+      .grkth{width:100%;height:54px;display:block;background:#0e1626;border-radius:9px}.grkt .grks{position:absolute;top:4px;right:4px;border:0;background:none;color:color-mix(in srgb,var(--primary-text-color) 35%,transparent);font-size:1rem;min-width:30px;min-height:30px;cursor:pointer;padding:0}.grkt .grks.on{color:#fbbf24}
+      .grkcs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:4px;scrollbar-width:none}.grkcs button{flex:none;border:0;border-radius:999px;padding:7px 13px;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:inherit;font:inherit;font-size:.84rem;cursor:pointer}.grkcs button.on{background:var(--teal,#2dd4bf);color:#042f2e;font-weight:650}
+      .grkq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:none;color:inherit;font:inherit}</style>`;
+  }
+  /* Seitenweise statt scrollen (neue Optik, Tablet/Desktop quer): so viele Kacheln, wie in die Spalte passen */
+  _grPaged() { return !!(this._grLookNew && this._grLookNew() && (window.innerWidth || 0) > 900 && (window.innerHeight || 0) > 520); }
+  _grPerPage() { const rows = Math.max(2, Math.floor(((window.innerHeight || 700) - 330) / 100)); return rows * 2; }
+  /* Passt der Inhalt eines Reiters nicht in die Spalte, wird er verkleinert statt gescrollt (bis 62 %) */
+  _grFit(root) {
+    const b = root && root.querySelector && root.querySelector(".grfs .grrtb"), f = b && b.querySelector(".grfit"); if (!f) return;
+    f.style.zoom = ""; const H = f.offsetHeight, A = b.clientHeight; if (!H || !A || H <= A) return;
+    f.style.zoom = String(Math.max(0.62, Math.floor((A / H) * 100) / 100));
+  }
+  _grKatApply(root) {
+    const box = root && root.querySelector && root.querySelector(".grkc[data-pp]"); if (!box) return;
+    const pp = Number(box.dataset.pp) || 8, qi = box.querySelector(".grkq"), q = ((qi && qi.value) || "").trim().toLowerCase();
+    const all = [...box.querySelectorAll(".grkt")], m = all.filter((t) => !q || t.dataset.s.includes(q)), N = Math.max(1, Math.ceil(m.length / pp));
+    const pg = Math.min(this._grPg || 0, N - 1); this._grPg = pg;
+    all.forEach((t) => { t.hidden = true; }); m.slice(pg * pp, (pg + 1) * pp).forEach((t) => { t.hidden = false; });
+    const l = box.querySelector(".grkpl"); if (l) l.textContent = m.length ? `${pg + 1} / ${N}` : "–";
+    const bs = box.querySelectorAll(".grkpg button"); if (bs[0]) bs[0].disabled = pg <= 0; if (bs[1]) bs[1].disabled = pg >= N - 1;
+    const z = box.querySelector(".pkno"); if (z) z.hidden = m.length > 0;
+  }
+  /* Rahmen eines Elements (Wand: beide Enden; sonst x, y, w, h) */
+  _grKatBox(i) { if (i.t === "w") return { x0: Math.min(i.x, i.x2), x1: Math.max(i.x, i.x2), y0: Math.min(i.y, i.y2), y1: Math.max(i.y, i.y2) }; return { x0: i.x, x1: i.x + (i.w || 0), y0: i.y, y1: i.y + (i.h || 0) }; }
+  _grKatSel() { const ed = this._sfEd; return ed ? ed.plan.items.filter((x) => (ed.multi || []).includes(x.id)) : []; }
+  _grKatBtns() {
+    const n = this._grKatSel().filter((i) => ["o", "g", "h"].includes(i.t)).length, d = n < 2 ? " disabled" : "", b = (a, v, t, ti) => `<button class="btn2" data-act="${a}" data-v="${v}" title="${ti}"${a === "grxal" ? d : ""}>${t}</button>`;
+    return `<div class="sfbtn" style="margin-top:8px">${b("grxmir", "h", "↔ Spiegeln", "Links ↔ rechts an der Mitte der Auswahl")}${b("grxmir", "v", "↕ Spiegeln", "Oben ↔ unten an der Mitte der Auswahl")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Ausrichten${n < 2 ? " (mindestens 2 Möbel, Geräte oder Technik)" : ""}</div>
+      <div class="grseg">${b("grxal", "l", "⇤ links", "Bündig links")}${b("grxal", "cx", "↔ Mitte", "Waagerecht mittig")}${b("grxal", "r", "⇥ rechts", "Bündig rechts")}${b("grxal", "t", "⤒ oben", "Bündig oben")}${b("grxal", "cy", "↕ Mitte", "Senkrecht mittig")}${b("grxal", "b", "⤓ unten", "Bündig unten")}${b("grxal", "dx", "⇹ gleich verteilt", "Gleiche Abstände waagerecht")}${b("grxal", "dy", "⇳ gleich verteilt", "Gleiche Abstände senkrecht")}</div>`;
+  }
+  _grKatAct(a, b) {
+    const v = b && b.dataset ? b.dataset.v : "";
+    if (this._grFloorAct && this._grFloorAct(a, b)) return true;
+    if (this._grMassAct && this._grMassAct(a, b)) return true;
+    if (this._grFloorXAct && this._grFloorXAct(a, b)) return true;
+    if (this._grPkgAct && this._grPkgAct(a, b)) return true;
+    if (this._grExtraAct && this._grExtraAct(a, b)) return true;
+    if (a === "grxtcat") { this._grTCT = v; this._grPg = 0; this._render(); return true; }
+    if (a === "grxcat") { this._grCT = v; this._grPg = 0; this._render(); return true; }
+    if (a === "grxpg") { this._grPg = Math.max(0, (this._grPg || 0) + Number(v)); this._grKatApply(this.shadowRoot); this._grFit(this.shadowRoot); return true; }
+    if (a === "grxfly") { this._grFly = this._grFly === v ? "" : v; this._render(); return true; }
+    if (a === "grxep") { this._grEP = v; this._render(); return true; }
+    if (a === "grxrt") { if (v !== "etage" && this._sfEd && this._sfEd.ln) this._sfEd.ln = null; this._grRT = v; this._render(); return true; }
+    if (a === "grxfav") { const f = this._grKatLs("fh_gr_fav"); this._grKatSv("fh_gr_fav", f.includes(v) ? f.filter((x) => x !== v) : [...f, v]); this._render(); return true; }
+    if (a === "grxlock") { const e0 = this._sfEd, c0 = e0 && e0.plan.items.find((x) => x.id === e0.sel); if (c0) { this._sfSnap(); if (c0.lk) delete c0.lk; else c0.lk = 1; this._render(); } return true; }
+    if (a === "grxtpl") { this._grTplPend = v; this._grEdit("gr", "select"); return true; }
+    if (a === "grxnotf") { this._grNotfallPrint(); return true; }
+    if (a === "grxzr") { const Z = this._grZrSt(); Z.day = Math.max(0, Math.min(30, Z.day + (v === "d+1" ? 1 : -1))); Z.i = null; this._render(); return true; }
+    if (a === "grxnb") { this._grNbAdd(v); return true; }
+    if (a === "grxfind") { this._grFindGo(v); return true; }
+    if (a === "grxmt") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.mt = Number(v); else delete cur.mt; this._render(); } return true; }
+    if (a === "grxpak") { this._grPak = this._grPak === v ? "" : v; this._render(); return true; }
+    if (a === "grxsgx" && this._grVbAct) return this._grVbAct(a);
+    if (a.startsWith("grxln") && this._grLnAct) return this._grLnAct(a, v);
+    if (a === "grxgd") return this._grGdAct(v);
+    if (a === "grxfc") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); if (Number(v) > 0) cur.fc = Number(v); else delete cur.fc; this._render(); } return true; }
+    if (a === "grxorots") { const ed0 = this._sfEd, cur = ed0 && ed0.plan.items.find((x) => x.id === ed0.sel); if (cur) { this._sfSnap(); cur.r = Number(v) % 360; this._render(); } return true; }
+    const ed = this._sfEd; if (!ed || (a !== "grxmir" && a !== "grxal")) return false;
+    const sel = this._grKatSel(); if (!sel.length) return true;
+    if (a === "grxmir") {
+      const ok = sel.filter((i) => !(i.t === "r" && i.pts) && !["d", "f", "s"].includes(i.t)); if (!ok.length) { this._toast("Diese Elemente lassen sich nicht spiegeln"); return true; }
+      const bx = ok.map((i) => this._grKatBox(i)), x0 = Math.min(...bx.map((q) => q.x0)), x1 = Math.max(...bx.map((q) => q.x1)), y0 = Math.min(...bx.map((q) => q.y0)), y1 = Math.max(...bx.map((q) => q.y1));
+      this._sfSnap();
+      ok.forEach((i) => {
+        if (v === "h") { if (i.t === "w") { i.x = x0 + x1 - i.x; i.x2 = x0 + x1 - i.x2; } else i.x = Math.round(x0 + x1 - i.x - (i.w || 0)); }
+        else if (i.t === "w") { i.y = y0 + y1 - i.y; i.y2 = y0 + y1 - i.y2; } else i.y = Math.round(y0 + y1 - i.y - (i.h || 0));
+        if (typeof i.r === "number" && i.r) i.r = ((360 - i.r) % 360 + 360) % 360;
+      });
+      this._render(); this._toast(`${ok.length} ${ok.length === 1 ? "Element" : "Elemente"} gespiegelt`); return true;
+    }
+    const it = sel.filter((i) => ["o", "g", "h"].includes(i.t)); if (it.length < 2) return true;
+    this._sfSnap();
+    const bx = (i) => this._grKatBox(i), L = it.map(bx), minX = Math.min(...L.map((q) => q.x0)), maxX = Math.max(...L.map((q) => q.x1)), minY = Math.min(...L.map((q) => q.y0)), maxY = Math.max(...L.map((q) => q.y1));
+    if (v === "dx" || v === "dy") {
+      if (it.length < 3) { this._toast("Zum Verteilen braucht es mindestens 3 Elemente"); return true; }
+      const hx = v === "dx", ord = it.slice().sort((p, q) => (hx ? bx(p).x0 - bx(q).x0 : bx(p).y0 - bx(q).y0)), size = ord.reduce((s, i) => s + (hx ? i.w || 0 : i.h || 0), 0), gap = ((hx ? maxX - minX : maxY - minY) - size) / (ord.length - 1);
+      let pos = hx ? minX : minY; ord.forEach((i) => { if (hx) { i.x = Math.round(pos); pos += (i.w || 0) + gap; } else { i.y = Math.round(pos); pos += (i.h || 0) + gap; } });
+    } else it.forEach((i) => {
+      if (v === "l") i.x = minX; else if (v === "r") i.x = Math.round(maxX - (i.w || 0)); else if (v === "cx") i.x = Math.round((minX + maxX) / 2 - (i.w || 0) / 2);
+      else if (v === "t") i.y = minY; else if (v === "b") i.y = Math.round(maxY - (i.h || 0)); else if (v === "cy") i.y = Math.round((minY + maxY) / 2 - (i.h || 0) / 2);
+    });
+    this._render(); return true;
+  }
+  /* ================= Modul 0 · v0.15 E1: Baukasten in neuer Optik =================
+     Gleiche ruhige Gestaltung wie der Plan: dunkle Flächen ohne harte Rahmen, Akzent Türkis, Plan-Check als Ampel, Titel „Baukasten“ in der Kopfleiste,
+     Drehung in Schritten und „Abstand zur Wand“ bei Gegenständen. Schalter „Wie bisher“ (Einstellungen → Optik) zeigt den früheren Baukasten. */
+  _grNeoCss() {
+    return `<style>.grneo{gap:12px}
+      .grneo .grtop{border:0;border-radius:18px;padding:10px 12px;background:color-mix(in srgb,var(--primary-text-color) 5%,var(--card,#111a2b));box-shadow:0 6px 22px #0000002e;gap:8px}
+      .grneo .grtop::before{content:"Baukasten";font-weight:800;font-size:.95rem;letter-spacing:.02em;margin:0 8px 0 4px;color:var(--teal,#2dd4bf)}
+      .grneo .grb{border-color:transparent;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent)}.grneo .grb:hover:not(:disabled){background:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}
+      .grneo .grb.on{background:color-mix(in srgb,var(--teal,#2dd4bf) 18%,transparent)}.grneo .grb.pri{background:var(--teal,#2dd4bf);box-shadow:0 2px 10px #2dd4bf40}
+      .grneo .grb.warn{background:#fbbf2420}.grlamp{width:10px;height:10px;border-radius:50%;display:inline-block;background:#34d399;box-shadow:0 0 0 3px #34d39928}.grlamp.a{background:#fbbf24;box-shadow:0 0 0 3px #fbbf2428}.grlamp.r{background:#f87171;box-shadow:0 0 0 3px #f8717128}
+      .grneo .grrail{border:0;border-radius:18px;background:color-mix(in srgb,var(--primary-text-color) 5%,var(--card,#111a2b));padding:8px 5px;gap:3px}.grneo .grrail i{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent)}
+      .grneo .grtl{border-radius:12px;padding:7px 2px}.grneo .grtl:hover{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}.grneo .grtl.on{box-shadow:none;background:color-mix(in srgb,var(--teal,#2dd4bf) 22%,transparent)}
+      .grneo .grcv .sfpl.edit{border:0;border-radius:18px;box-shadow:0 8px 28px #00000038,inset 0 0 0 1px color-mix(in srgb,var(--primary-text-color) 8%,transparent)}
+      .grneo .grpsec{border:0;border-radius:18px;background:color-mix(in srgb,var(--primary-text-color) 5%,var(--card,#111a2b))}
+      .grneo .grtray{border-radius:16px;border-color:color-mix(in srgb,var(--teal,#2dd4bf) 40%,transparent)}.grneo .grchip{border-color:transparent;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}
+      .grneo .grseg button{border-color:transparent;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent)}.grneo .grseg button.on{background:color-mix(in srgb,var(--teal,#2dd4bf) 20%,transparent)}
+      /* Tablet/Desktop quer: der Baukasten füllt den ganzen Bildschirm, nichts muss gescrollt werden */
+      .grfs{position:fixed;inset:0;z-index:30;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--primary-background-color,#0f141c);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+      .grfs .grtop{flex:none;padding:6px 10px}.grfs .grb{padding:8px 12px}
+      .grfs .grbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;align-items:stretch}
+      .grfs .grrail{position:static;top:auto;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 3px;gap:0}
+      .grfs .grrail .grtl{flex:1 1 0;min-height:38px;max-height:64px;padding:2px 1px;justify-content:center;font-size:.56rem}.grfs .grrail .grtl svg{width:21px;height:21px}.grfs .grrail i{flex:none;margin:2px 6px}
+      .grfs .grcv{display:flex;flex-direction:column;min-height:0;min-width:0;gap:6px}
+      .grfs .grcv .sfpl.edit{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.grfs .grcv svg.sfpe{width:100%;height:100%;max-height:100%}
+      .grfs .grhint{margin:0}.grfs .grtray{margin:0;padding:6px 10px}
+      .grfs .grprops{position:static;top:auto;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+      .grfs .grrt{flex:none;display:flex;gap:6px}.grfs .grrt button{flex:1;border:0;border-radius:12px;padding:9px 6px;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);color:inherit;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}.grfs .grrt button.on{background:var(--teal,#2dd4bf);color:#042f2e;font-weight:650}
+      .grfs .grrt2{flex-wrap:wrap;gap:5px;margin-bottom:8px}.grfs .grrt2 button{flex:none;padding:6px 11px;font-size:.78rem}
+      .grfs .grrtb{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}.grfs .grrtb .grpsec{margin:0}.grfs .grfit{flex:none;display:flex;flex-direction:column;gap:8px;transform-origin:top left}
+      .grfs .grkl{display:grid;grid-template-columns:1fr 1fr;max-height:none;overflow:visible;gap:7px}.grfs .grkth{height:42px}.grfs .grkt .grkb{padding:6px 7px 5px}.grfs .grkt .grkb b{margin-top:3px;font-size:.78rem}
+      .grfs .grkcs{flex-wrap:wrap;overflow:visible;gap:5px}.grfs .grkcs button{padding:5px 10px;font-size:.78rem}.grfs .grkq{padding:7px 10px}
+      .grfs .sfpl.edit{position:relative;padding-left:74px;box-sizing:border-box}
+      .grdock{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--card,#111a2b) 88%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 26px #0000005c,inset 0 0 0 1px color-mix(in srgb,var(--primary-text-color) 9%,transparent)}
+      .grdock i{height:1px;margin:3px 6px;background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}
+      .grdb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:50px;height:46px;border:0;border-radius:13px;background:none;color:var(--mut);font:inherit;font-size:.56rem;cursor:pointer;padding:0}.grdb svg{width:22px;height:22px}.grdb:hover{background:color-mix(in srgb,var(--primary-text-color) 9%,transparent)}.grdb.on{background:color-mix(in srgb,var(--teal,#2dd4bf) 24%,transparent);color:var(--teal,#2dd4bf)}
+      .grdb .grdc{position:absolute;right:4px;bottom:5px;width:0;height:0;margin:0;background:none;border-left:4px solid transparent;border-bottom:4px solid currentColor;opacity:.7}
+      .grdg{position:relative}.grfly{position:absolute;left:calc(100% + 10px);top:0;z-index:4;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:150px;border-radius:14px;background:var(--card,#111a2b);box-shadow:0 10px 30px #0000007a,inset 0 0 0 1px color-mix(in srgb,var(--primary-text-color) 10%,transparent)}
+      .grfly button{display:flex;align-items:center;gap:10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:.88rem;padding:8px 10px;cursor:pointer;text-align:left}.grfly button svg{width:22px;height:22px;flex:none}.grfly button:hover{background:color-mix(in srgb,var(--primary-text-color) 9%,transparent)}.grfly button.on{background:color-mix(in srgb,var(--teal,#2dd4bf) 22%,transparent);color:var(--teal,#2dd4bf)}
+      .grkpg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.grkpg button{border:0;border-radius:12px;background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:inherit;font:inherit;font-size:1.3rem;min-width:64px;min-height:40px;cursor:pointer}.grkpg button:disabled{opacity:.35}.grkpl{min-width:54px;text-align:center;color:var(--mut)}
+      .grgap{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:.8rem;margin:2px 0 8px}.grgap b{color:var(--primary-text-color)}</style>`;
+  }
+  /* Farbe je Gegenstand (Füllung, Linie) nach Art – Möbel haben Holz, Stoff und Porzellan, Außen-Teile Grün und Wasser. null = bisherige Darstellung */
+  /* Eigene Farbe je Gegenstand (Feld fc 1–8): [Füllung, Linie] */
+  _grFc() { return [["#3d5f91", "#a9c3ec"], ["#2f6b41", "#8ed09f"], ["#8a3b3b", "#e6a3a3"], ["#b7791f", "#f3d08a"], ["#6e5538", "#c19a66"], ["#5d4a72", "#b39ad0"], ["#c6cfdb", "#6b7a90"], ["#2b3445", "#9aa7bb"]]; }
+  /* Material je Gegenstand (Feld mt 1–6): Namen und dezente Oberfläche über der Zeichnung */
+  _grMats() { return ["Holz", "Stoff", "Metall", "Glas", "Stein/Fliese", "Leder"]; }
+  _grMatSvg(mt, x, y, w, h) {
+    if (!(mt >= 1 && mt <= 6) || w < 8 || h < 8) return "";
+    const ln = (d, c, sw, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-opacity="${o}" stroke-linecap="round"/>`, n = (a, b) => Math.max(a, Math.min(b, Math.floor(Math.max(w, h) / 12)));
+    let d = "";
+    if (mt === 1) { for (let j = 1; j < Math.min(7, Math.floor(h / 8) + 1); j++) d += `M${x + 3} ${y + (h * j) / 7}q${w / 4} -2 ${w / 2} 0t${w / 2 - 6} 0`; return ln(d, "#d2a56b", 0.8, 0.55); }
+    if (mt === 2) { for (let j = 1; j < n(2, 9); j++) d += `M${x + (w * j) / n(2, 9)} ${y + 2}l-4 ${h - 4}`; return ln(d, "#b39ad0", 0.8, 0.5); }
+    if (mt === 3) { return ln(`M${x + 3} ${y + h - 3}L${x + w - 3} ${y + 3}M${x + 3 + w * 0.25} ${y + h - 3}L${x + w - 3} ${y + 3 + h * 0.25}`, "#e2e8f0", 1.4, 0.55); }
+    if (mt === 4) { return `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="#8cc6ec" fill-opacity=".18" stroke="none"/>` + ln(`M${x + w * 0.2} ${y + h - 3}L${x + w * 0.5} ${y + 3}M${x + w * 0.32} ${y + h - 3}L${x + w * 0.62} ${y + 3}`, "#e2f2fc", 1.6, 0.7); }
+    if (mt === 5) { const c = Math.max(2, Math.min(8, Math.floor(w / 18))), r = Math.max(2, Math.min(8, Math.floor(h / 18))); for (let j = 1; j < c; j++) d += `M${x + (w * j) / c} ${y}V${y + h}`; for (let j = 1; j < r; j++) d += `M${x} ${y + (h * j) / r}H${x + w}`; return ln(d, "#c9c1ae", 0.7, 0.55); }
+    for (let a = 1; a < Math.min(6, Math.floor(w / 14) + 1); a++) for (let b = 1; b < Math.min(5, Math.floor(h / 14) + 1); b++) d += `M${x + (w * a) / 6} ${y + (h * b) / 5}h.1`;
+    return ln(d, "#c19a66", 2.2, 0.6);
+  }
+  _grTint(id, hell, fc) {
+    if (fc >= 1 && fc <= 8) return this._grFc()[fc - 1];
+    const k = String(id || ""); if (!k || hell || (this._grLookNew && !this._grLookNew())) return null;
+    const R = [[/herd|kuehl|gefrier|spuelmaschine|waschmaschine|trockner|kochinsel|kuechen/, ["#c6cfdb", "#6b7a90"]], [/bett|stockbett|kinderbett/, ["#3d5f91", "#a9c3ec"]], [/sofa|sessel|hollywood|hocker|stuhl|bank/, ["#4b5f7c", "#a3b6d4"]], [/tisch|theke|schreib|nachttisch|tischtennis/, ["#8a6238", "#d2a56b"]],
+      [/schrank|regal|kommode|garderobe|buecher|schuhschrank/, ["#6e5538", "#c19a66"]], [/wanne|waschtisch|spuele|wc|dusche|bidet|toilette/, ["#8cc6ec", "#e2f2fc"]],
+      [/teppich/, ["#5d4a72", "#b39ad0"]],
+      [/pool|brunnen|teich|regentonne/, ["#2a7fbf", "#a5d5f5"]], [/baum|hecke|kraeuter|beet|rasen|pflanze|kuebel|strauch|wiese/, ["#2f6b41", "#8ed09f"]],
+      [/pergola|terrasse|kies|pflaster|steinmauer|zaun|carport|garage|schuppen|huette|briefkasten/, ["#6b6558", "#c9c1ae"]]];
+    const m = R.find((r) => r[0].test(k)); if (!m) return null;
+    return hell ? null : m[1];   /* helle Stile (Hell, Karte) behalten die bisherige Darstellung */
+  }
+  /* Drehung in Schritten + Abstand zur nächsten Wand */
+  _grNeoRot0(sel) {
+    if (!this._grLookNew || !this._grLookNew() || !sel) return "";
+    const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
+    return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
+  }
+  /* kürzester Abstand (cm) vom Rahmen eines Gegenstands zu einer Wand derselben Etage; null ohne Wände */
+  _grWallGap(sel) {
+    const ed = this._sfEd; if (!ed || !sel || !sel.w) return null;
+    const sc = this._sfScale(), W = ed.plan.items.filter((i) => i.t === "w" && i.fl === sel.fl && [i.x, i.y, i.x2, i.y2].every(Number.isFinite)); if (!W.length) return null;
+    const x0 = sel.x, y0 = sel.y, x1 = sel.x + sel.w, y1 = sel.y + (sel.h || 0);
+    const dRP = (px, py) => Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));   /* Punkt → Rechteck */
+    const dPS = (px, py, a, b, c, d) => { const dx = c - a, dy = d - b, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((px - a) * dx + (py - b) * dy) / L)) : 0; return Math.hypot(px - (a + t * dx), py - (b + t * dy)); };
+    let best = Infinity;
+    W.forEach((w) => {
+      let d = Math.min(dRP(w.x, w.y), dRP(w.x2, w.y2), dPS(x0, y0, w.x, w.y, w.x2, w.y2), dPS(x1, y0, w.x, w.y, w.x2, w.y2), dPS(x0, y1, w.x, w.y, w.x2, w.y2), dPS(x1, y1, w.x, w.y, w.x2, w.y2));
+      const mx = (w.x + w.x2) / 2, my = (w.y + w.y2) / 2; if (mx >= x0 && mx <= x1 && my >= y0 && my <= y1) d = 0;
+      best = Math.min(best, d);
+    });
+    return Number.isFinite(best) ? Math.round((best / sc) * 100) : null;
+  }
+  /* ================= Modul 0 · v0.17: Werkzeugleiste im Plan (Dock) =================
+     Im Vollbild-Baukasten liegt die Werkzeugleiste als schmale Leiste mit Symbolen links im Plan, wie im Konzept (E1). Zusammengehörige Werkzeuge sind
+     gruppiert: „Öffnungen“ (Tür, Durchgang, Fenster) und „Technik“ (Technik, Gerät, Markise). Ein Tipp auf die Gruppe zeigt die Auswahl daneben. */
+  _grDock(tl, sf, li, PP) {
+    const svg = (p) => `<svg viewBox="0 0 34 34" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    const T = {
+      select: ["Wählen", PP.select], r: ["Raum", PP.r], w: ["Wand", PP.w], d: ["Tür", PP.d], dg: ["Durchgang", '<path d="M5 10h7M22 10h7M5 24h7M22 24h7M12 7v6M22 7v6M12 21v6M22 21v6"/>'], f: ["Fenster", PP.f], s: ["Treppe", PP.s],
+      o: ["Möbel", '<rect x="6" y="12" width="22" height="12" rx="3"/><path d="M6 16h22M9 24v3M25 24v3M9 12V9h16v3"/>'], h: ["Technik", '<rect x="7" y="7" width="20" height="20" rx="4"/><path d="M13 13v3M21 13v3M13 21h8"/>'],
+      "g:heizer": ["Gerät", '<rect x="8" y="9" width="18" height="17" rx="4"/><path d="M13 13v9M17 13v9M21 13v9"/><path d="M12 6c-1.5 1.5 1.5 2 0 3.5M17 6c-1.5 1.5 1.5 2 0 3.5M22 6c-1.5 1.5 1.5 2 0 3.5"/>'],
+      a: ["Markise", '<path d="M5 10h24"/><path d="M6 10l3 12h16l3-12" stroke-dasharray="3 2"/><path d="M9 22h16"/>'], "m:smoke": ["Melder", PP.smoke],
+      l: ["Lampe", '<path d="M12 22a7 7 0 1 1 10 0c-1 1-1.5 2-1.5 3.5h-7c0-1.5-.5-2.5-1.5-3.5z"/><path d="M14 29h6"/>'], x: ["Text", PP.x]
+    };
+    const grp = { op: ["d", "dg", "f"], te: ["h", "g:heizer", "a"] }, mem = (this._grGrp = this._grGrp || { op: "d", te: "h" });
+    const norm = (t) => (String(t).startsWith("g:") ? "g:heizer" : String(t).startsWith("m:") ? "m:smoke" : t);
+    const cur = norm(tl);
+    Object.keys(grp).forEach((g) => { if (grp[g].includes(cur)) mem[g] = cur; });
+    if (this._grFlyT !== tl) { this._grFlyT = tl; this._grFly = ""; }
+    const one = (k) => `<button class="grdb${cur === k ? " on" : ""}" data-act="sfxtool" data-k="${k === "m:smoke" && String(tl).startsWith("m:") ? tl : k === "g:heizer" && String(tl).startsWith("g:") ? tl : k}" aria-pressed="${cur === k}" title="${T[k][0]}">${svg(T[k][1])}<span>${T[k][0]}</span></button>`;
+    const group = (g, label) => {
+      const on = grp[g].includes(cur), shown = on ? cur : mem[g], open = this._grFly === g;
+      return `<div class="grdg"><button class="grdb${on ? " on" : ""}" data-act="grxfly" data-v="${g}" aria-expanded="${open}" title="${label}">${svg(T[shown][1])}<span>${label}</span><i class="grdc"></i></button>${open ? `<div class="grfly" role="menu">${grp[g].map((k) => `<button class="${cur === k ? "on" : ""}" data-act="sfxtool" data-k="${k}">${svg(T[k][1])}${T[k][0]}</button>`).join("")}</div>` : ""}</div>`;
+    };
+    return `<div class="grdock">${one("select")}${one("r")}${one("w")}${group("op", "Öffnungen")}${one("s")}<i></i>${one("o")}${group("te", "Technik")}${sf ? one("m:smoke") : ""}${li ? one("l") : ""}${one("x")}</div>`;
+  }
+  /* Reiter „Etage & Plan“ im Vollbild-Baukasten: die langen Abschnitte werden auf drei Seiten verteilt, damit nichts gescrollt werden muss */
+  _grEtagePages(html) {
+    const parts = String(html).split(/(?=<div class="sffld[ "])/), pg = { etage: [], haus: [], leit: [], plan: [], daten: [] };
+    parts.forEach((c, n) => {
+      const L = (c.match(/<label[^>]*>([^<]*)</) || [])[1] || "";
+      pg[/Name der Etage|Art der Etage|Etage kopieren/.test(L) || (!L && n === 0) ? "etage" : /Etage-Optionen|Nebengebäude/.test(L) ? "haus" : /Leitungen/.test(L) ? "leit" : /Raster|Maßstab|Norden/.test(L) ? "plan" : "daten"].push(c);
+    });
+    const names = [["etage", "Etage"], ["haus", "Haus"], ["leit", "Leitungen"], ["plan", "Raster & Maßstab"], ["daten", "Bild & Daten"]].filter(([k]) => pg[k].join("").trim());
+    let cur = this._grEP; if (!names.some((x) => x[0] === cur)) cur = names[0] ? names[0][0] : "etage";
+    return `<div class="grrt grrt2">${names.map(([k, t]) => `<button class="${cur === k ? "on" : ""}" data-act="grxep" data-v="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div><div class="grpsec">${pg[cur].join("")}</div>`;
+  }
+  /* Hilfslinien beim Verschieben: rastet Kanten und Mitte an anderen Gegenständen der Etage ein (6 Einheiten) und zeigt eine Linie */
+  _grGuides(P, it, fl) {
+    const box = (i) => { const q = (i.r || 0) % 180 === 90 ? [i.h || 0, i.w || 0] : [i.w || 0, i.h || 0]; return i.t === "h" ? { x0: i.x, x1: i.x, y0: i.y, y1: i.y } : { x0: i.x, x1: i.x + q[0], y0: i.y, y1: i.y + q[1] }; };
+    if (!it || ["w", "r", "d", "f", "a"].includes(it.t) || !(it.t === "h" || (it.w > 0 && it.h > 0))) return null;
+    const me = box(it), T = 6, xs = [], ys = [];
+    (P.items || []).filter((o) => o !== it && o.fl === fl && !["w", "r", "d", "f", "a"].includes(o.t) && (o.t === "h" || (o.w > 0 && o.h > 0))).forEach((o) => { const b = box(o); xs.push(b.x0, (b.x0 + b.x1) / 2, b.x1); ys.push(b.y0, (b.y0 + b.y1) / 2, b.y1); });
+    const best = (mine, list) => { let r = null; mine.forEach((m) => list.forEach((l) => { const dd = l - m; if (Math.abs(dd) <= T && (!r || Math.abs(dd) < Math.abs(r.d))) r = { d: dd, at: l }; })); return r; };
+    const bx = best([me.x0, (me.x0 + me.x1) / 2, me.x1], xs), by = best([me.y0, (me.y0 + me.y1) / 2, me.y1], ys), L = [];
+    if (bx) { it.x += bx.d; L.push(["v", bx.at]); } if (by) { it.y += by.d; L.push(["h", by.at]); }
+    return L.length ? L : null;
+  }
+  _grGuideDraw(svg, L) {
+    if (!svg || !L) return; const vb = svg.viewBox && svg.viewBox.baseVal; if (!vb) return;
+    const ln = L.map(([k, v]) => k === "v" ? `<line x1="${v}" y1="${vb.y}" x2="${v}" y2="${vb.y + vb.height}"/>` : `<line x1="${vb.x}" y1="${v}" x2="${vb.x + vb.width}" y2="${v}"/>`).join("");
+    svg.insertAdjacentHTML("beforeend", `<g class="grgl" pointer-events="none" stroke="#2dd4bf" stroke-width="1.4" stroke-dasharray="6 5" opacity=".9">${ln}</g>`);
+  }
+  /* Raum-Register (v0.17, Teil C): eine Stelle, die jedes Modul nach Räumen fragt – statt eigener Zuordnung (gmap).
+     _grRoom(id) liefert den Eintrag, _grRoomOf(entity) den Raum eines Sensors, _grRegister() alle Räume. Ohne Plan: leer. */
+  _grInRoom(r, x, y) {
+    const p = r.pts;
+    if (Array.isArray(p) && p.length >= 3) { let ins = false; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1e-9) + a[0]) ins = !ins; }); return ins; }
+    return x >= r.x && x <= r.x + (r.w || 0) && y >= r.y && y <= r.y + (r.h || 0);
+  }
+  _grRegister() {
+    const P = this._grPlan(); if (!P || P.error) return [];
+    const c = this._grRegC; if (c && c.h === this._hass && c.P === P) return c.R;   /* je Zustandsstand nur einmal rechnen */
+    const R = this._grRegister0(P); this._grRegC = { h: this._hass, P, R }; return R;
+  }
+  _grRegister0(P) {
+    const sc = P.scale > 0 ? P.scale : 40, I = P.items || [], hh = this._hass || {}, ER = hh.entities || {}, DV = hh.devices || {};
+    return I.filter((r) => r.t === "r" && String(r.n || "").trim()).map((r) => {
+      const a = this._grArea(r), inn = (i) => i.fl === r.fl && this._grInRoom(r, i.x + (i.w || 0) / 2, i.y + (i.h || 0) / 2);
+      const m2 = Math.round((Array.isArray(r.pts) && r.pts.length >= 3 ? Math.abs(r.pts.reduce((t, a, i) => { const b = r.pts[(i + 1) % r.pts.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2 : (r.w || 0) * (r.h || 0)) / (sc * sc) * 10) / 10, h = (r.hh || 250) / 100;
+      const win = I.filter((i) => i.t === "f" && inn(i)), ents = I.filter((i) => i.e && inn(i)).map((i) => i.e);
+      return { id: r.id, n: r.n, fl: r.fl, area: a ? a.id : "", m2, vol: Math.round(m2 * h * 10) / 10, boden: r.fm || "", fenster: win.length, tueren: I.filter((i) => i.t === "d" && inn(i)).length, ents };
+    });
+  }
+  /* Himmelsrichtung eines Fensters (Grad, 0 = Norden): vom Raum-Mittelpunkt nach außen, mit der Nordrichtung des Plans (P.north) */
+  _grWinDeg(w, P) {
+    const I = P.items || [], r = I.find((q) => q.t === "r" && q.fl === w.fl && this._grInRoom(q, w.x + (w.w || 0) / 2, w.y + (w.h || 0) / 2)); if (!r) return null;
+    const c = Array.isArray(r.pts) && r.pts.length >= 3 ? [r.pts.reduce((t, a) => t + a[0], 0) / r.pts.length, r.pts.reduce((t, a) => t + a[1], 0) / r.pts.length] : [r.x + (r.w || 0) / 2, r.y + (r.h || 0) / 2];
+    const dx = w.x + (w.w || 0) / 2 - c[0], dy = w.y + (w.h || 0) / 2 - c[1]; if (!dx && !dy) return null;
+    const a = (Math.atan2(dx, -dy) * 180) / Math.PI; return (((a + (P.north || 0)) % 360) + 360) % 360;
+  }
+  /* offene Fenster (Kontakt an) mit Himmelsrichtung; Wetter: Wind kommt aus bearing, betroffen = Fenster auf der Windseite (±70°) */
+  _grOpenWins(bearing) {
+    const P = this._grPlan(), st = this._hass.states; if (!P || P.error) return [];
+    return (P.items || []).filter((i) => i.t === "f" && i.e && st[i.e] && ["on", "open"].includes(st[i.e].state)).map((i) => ({ id: i.id, deg: this._grWinDeg(i, P) })).filter((x) => bearing == null || x.deg == null || Math.abs((((x.deg - bearing) % 360) + 540) % 360 - 180) <= 70);
+  }
+  /* D1 Heizbedarf je Raum (grobe Schätzung, keine Heizlastberechnung): Außenwand = Kante, hinter der kein anderer Raum der Etage liegt */
+  _grBedarf(P, r) {
+    const sc = P.scale > 0 ? P.scale : 40, I = P.items || [], oth = I.filter((q) => q.t === "r" && q.id !== r.id && q.fl === r.fl);
+    const pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + (r.w || 0), r.y], [r.x + (r.w || 0), r.y + (r.h || 0)], [r.x, r.y + (r.h || 0)]];
+    let aw = 0, awS = []; const c = [pts.reduce((t, a) => t + a[0], 0) / pts.length, pts.reduce((t, a) => t + a[1], 0) / pts.length];
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) return;
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, s = (nx * (mx - c[0]) + ny * (my - c[1])) >= 0 ? 1 : -1, px = mx + s * nx * 14, py = my + s * ny * 14;
+      if (!oth.some((q) => this._grInRoom(q, px, py))) { aw += L / sc; awS.push(((((Math.atan2(s * nx, -s * ny) * 180) / Math.PI + (P.north || 0)) % 360) + 360) % 360); }
+    });
+    const m2 = (Array.isArray(r.pts) && r.pts.length >= 3 ? Math.abs(r.pts.reduce((t, a, i) => { const b = r.pts[(i + 1) % r.pts.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2 : (r.w || 0) * (r.h || 0)) / (sc * sc);
+    const win = I.filter((i) => i.t === "f" && i.fl === r.fl && this._grInRoom(r, i.x + (i.w || 0) / 2, i.y + (i.h || 0) / 2)).reduce((t, w) => t + ((w.b || 90) * (w.hh || 120)) / 10000, 0), h = (r.hh || 250) / 100;
+    const sc2 = m2 > 0 ? (aw * h * 0.35 + win * 1.0) / m2 : 0;
+    return { aw: Math.round(aw * 10) / 10, seiten: awS.length, fenster: Math.round(win * 100) / 100, stufe: ((P.floors || []).find((f) => f.id === r.fl) || {}).ub ? "unbeheizt" : sc2 < 0.35 ? "niedrig" : sc2 < 0.7 ? "mittel" : "hoch", ub: !!((P.floors || []).find((f) => f.id === r.fl) || {}).ub };
+  }
+  _grRoom(id) { return this._grRegister().find((r) => r.id === id) || null; }
+  _grRoomOf(entity) {
+    const R = this._grRegister(); if (!R.length || !entity) return null;
+    const hit = R.find((r) => r.ents.includes(entity)); if (hit) return hit;
+    const hh = this._hass || {}, e = (hh.entities || {})[entity], d = e && e.device_id ? (hh.devices || {})[e.device_id] : null, aid = (e && e.area_id) || (d && d.area_id) || "";
+    return (aid && R.find((r) => r.area === aid)) || null;
+  }
+  /* D3 „Wo ist …?“: Suche im Plan nach Technik, Möbeln, Lampen, Meldern und Räumen. Tippen zoomt hin und markiert kurz (v0.18) */
+  _grFindName(i, P) {
+    try {
+      if (i.t === "h") return this._grTk(i).n + (i.n ? " " + i.n : ""); if (i.t === "o") return (this._grMk(i).n || "Gegenstand") + (i.n ? " " + i.n : "");
+      if (i.t === "r") return i.n || ""; if (i.t === "l") return "Lampe " + (i.n || ""); if (i.t === "m") return "Melder " + (i.n || "");
+      if (i.t === "g") return "Gerät " + (i.n || ""); if (i.t === "f") return "Fenster " + (i.n || ""); if (i.t === "d") return "Tür " + (i.n || "");
+    } catch (_) { /* unbekannte Art */ }
+    return "";
+  }
+  _grFindHits(q) {
+    const P = this._grRaw(); if (!P || P.error) return [];
+    const T = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!T.length) return [];
+    const I = P.items || [], rooms = I.filter((r) => r.t === "r"), fln = (id) => ((P.floors || []).find((f) => f.id === id) || {}).n || id;
+    const out = [];
+    I.forEach((i) => {
+      const nm = this._grFindName(i, P).trim(); if (!nm) return;
+      const cx = i.x + (i.w || 0) / 2, cy = i.y + (i.h || 0) / 2, rm = i.t === "r" ? null : rooms.find((r) => r.fl === i.fl && this._grInRoom(r, cx, cy));
+      const hay = `${nm} ${rm ? rm.n || "" : ""} ${fln(i.fl)}`.toLowerCase();
+      if (T.every((t) => hay.includes(t))) out.push({ i, nm: nm.replace(/\s+/g, " "), rm: rm ? rm.n : "", fl: fln(i.fl) });
+    });
+    return out.slice(0, 8);
+  }
+  _grFindRes(q) {
+    const H = this._grFindHits(q); if (!String(q || "").trim()) return "";
+    return H.length ? H.map((h) => `<button data-act="grxfind" data-v="${esc(h.i.id)}">${esc(h.nm)}<small>${esc([h.rm, h.fl].filter(Boolean).join(" · "))}</small></button>`).join("") : `<span class="mut sm">Nichts gefunden.</span>`;
+  }
+  _grFindBox() {
+    return `<div class="grfind"><input class="grkq" data-f="gfind" type="search" placeholder="Wo ist …? z. B. Sicherungskasten, Haupthahn, Steckdose Büro" aria-label="Im Plan suchen" autocomplete="off" value="${esc(this._grFindQ || "")}"><div class="grfr">${this._grFindRes(this._grFindQ)}</div></div>`;
+  }
+  _grFindGo(id) {
+    const P = this._grRaw(), it = P && (P.items || []).find((i) => i.id === id); if (!it) return;
+    this._grFl = it.fl;
+    if (it.t === "r") this._grFocus(id);
+    else { const G = this._grDraw(P, it.fl, { style: this._grStyle(), dims: this._grDimsOn(), layers: {} }), vb = G.vb; this._grZoomTo(it.fl, Math.min(3, Math.max(2, 400 / Math.max(60, it.w || 0, it.h || 0))), it.x + (it.w || 0) / 2, it.y + (it.h || 0) / 2); void vb; }
+    this._grMark = { id, fl: it.fl, x: it.x + (it.w || 0) / 2, y: it.y + (it.h || 0) / 2, t: Date.now() };
+    clearTimeout(this._grMarkT); this._grMarkT = setTimeout(() => { this._grMark = null; this._render(); }, 9000);
+    this._render();
+  }
+  _grMeasDraw(sr) {
+    const ed = this._sfEd, m = ed && ed.meas; if (!m || !sr) return; const svg = sr.querySelector("svg.sfpe"); if (!svg || svg.querySelector(".grms")) return;
+    const p = m.p, ln = p.length === 2 ? `<line x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[1][0]}" y2="${p[1][1]}" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="7 5"/>` : "";
+    svg.insertAdjacentHTML("beforeend", `<g class="grms" pointer-events="none">${ln}${p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#2dd4bf" stroke="#042f2e" stroke-width="2"/>`).join("")}</g>`);
+  }
+  _grMarkDraw(sr) {
+    const m = this._grMark; if (!m || !sr) return; const svg = sr.querySelector(`svg.grzsvg[data-fl="${m.fl}"]`); if (!svg || svg.querySelector(".grmk")) return;
+    svg.insertAdjacentHTML("beforeend", `<g class="grmk" pointer-events="none"><circle cx="${m.x}" cy="${m.y}" r="26" fill="#2dd4bf" fill-opacity=".14" stroke="#2dd4bf" stroke-width="3"><animate attributeName="r" values="20;42;20" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${m.x}" cy="${m.y}" r="5" fill="#2dd4bf"/></g>`);
+  }
+  /* D5 Vorlagen zum Start: ein fertiger Grundriss zum Anpassen statt leerem Raster (Maßstab 40 Bildpunkte je Meter) */
+  _grTplList() {
+    return [
+      { k: "wohnung", n: "Wohnung · 3 Zimmer", d: "ca. 75 m²", fl: [["eg", "EG"]], R: { eg: [["Wohnzimmer", 180, 80, 200, 160], ["Küche", 380, 80, 120, 160], ["Schlafzimmer", 180, 240, 160, 160], ["Bad", 340, 240, 80, 160], ["Kinderzimmer", 420, 240, 80, 160]] }, F: { eg: [[280, 80], [440, 80], [260, 400], [460, 400], [500, 160]] }, D: { eg: [[180, 160], [260, 240], [380, 160], [340, 320], [460, 240]] } },
+      { k: "reihenhaus", n: "Reihenhaus", d: "EG + OG, ca. 110 m²", fl: [["eg", "EG"], ["og", "OG"]], R: { eg: [["Wohnen & Essen", 200, 80, 240, 200], ["Küche", 440, 80, 120, 200], ["Flur", 200, 280, 80, 120], ["WC", 280, 280, 80, 120]], og: [["Schlafzimmer", 200, 80, 200, 200], ["Kinderzimmer", 400, 80, 160, 200], ["Bad", 200, 280, 120, 120], ["Flur", 320, 280, 120, 120]] }, F: { eg: [[320, 80], [500, 80], [360, 400]], og: [[300, 80], [480, 80], [260, 400]] }, D: { eg: [[240, 400], [280, 340], [440, 180]], og: [[320, 340], [400, 180], [260, 280]] } },
+      { k: "doppel", n: "Doppelhaushälfte", d: "EG + OG, ca. 140 m²", fl: [["eg", "EG"], ["og", "OG"]], R: { eg: [["Wohnzimmer", 180, 80, 240, 200], ["Küche", 420, 80, 140, 200], ["Flur", 180, 280, 100, 140], ["Arbeitszimmer", 280, 280, 140, 140], ["Gäste-WC", 420, 280, 80, 140]], og: [["Schlafzimmer", 180, 80, 240, 200], ["Kinderzimmer 1", 420, 80, 140, 200], ["Flur", 180, 280, 100, 140], ["Kinderzimmer 2", 280, 280, 140, 140], ["Bad", 420, 280, 140, 140]] }, F: { eg: [[300, 80], [490, 80], [350, 420], [180, 180]], og: [[300, 80], [490, 80], [350, 420], [180, 180]] }, D: { eg: [[230, 420], [280, 340], [420, 180], [460, 280]], og: [[280, 340], [420, 340], [420, 180], [230, 280]] } },
+      { k: "bungalow", n: "Bungalow", d: "ein Geschoss, ca. 120 m²", fl: [["eg", "EG"]], R: { eg: [["Wohnen & Essen", 160, 80, 280, 200], ["Küche", 440, 80, 120, 200], ["Schlafzimmer", 160, 280, 160, 160], ["Kinderzimmer", 320, 280, 120, 160], ["Bad", 440, 280, 120, 160], ["Flur", 560, 80, 80, 360]] }, F: { eg: [[300, 80], [500, 80], [240, 440], [380, 440], [160, 180]] }, D: { eg: [[640, 260], [320, 360], [440, 360], [560, 360], [560, 180]] } },
+    ];
+  }
+  _grTplApply(key) {
+    const T = this._grTplList().find((x) => x.k === key), ed = this._sfEd; if (!T || !ed) return;
+    const P = ed.plan, uid = (() => { let n = 0; return () => "i" + Date.now().toString(36) + (n++).toString(36) + Math.random().toString(36).slice(2, 4); })();
+    P.floors = T.fl.map(([id, n]) => ({ id, n })); P.items = []; P.scale = 40;
+    T.fl.forEach(([fl]) => {
+      const seen = new Set(), wall = (x, y, x2, y2) => { const k = [x, y, x2, y2].join(), k2 = [x2, y2, x, y].join(); if (seen.has(k) || seen.has(k2)) return; seen.add(k); P.items.push({ id: uid(), fl, t: "w", x, y, x2, y2, r: 0, n: "", e: "" }); };
+      (T.R[fl] || []).forEach(([n, x, y, w, h]) => { P.items.push({ id: uid(), fl, t: "r", x, y, w, h, r: 0, n, e: "" }); wall(x, y, x + w, y); wall(x + w, y, x + w, y + h); wall(x, y + h, x + w, y + h); wall(x, y, x, y + h); });
+      (T.F[fl] || []).forEach(([x, y]) => { const it = { id: uid(), fl, t: "f", x, y, w: 0, h: 0, r: 0, n: "", e: "" }; const sn = this._sfSnapOpen(fl, x, y, 24, it); if (sn) { it.x = sn.x; it.y = sn.y; it.r = sn.r; } P.items.push(it); });
+      (T.D[fl] || []).forEach(([x, y]) => { const it = { id: uid(), fl, t: "d", x, y, w: 0, h: 0, r: 0, n: "", e: "" }; const sn = this._sfSnapOpen(fl, x, y, 24, it); if (sn) { it.x = sn.x; it.y = sn.y; it.r = sn.r; } P.items.push(it); });
+    });
+    this._sfFlId = T.fl[0][0]; this._grFl = T.fl[0][0];
+  }
+  _grTplBox() {
+    return `<div class="grtpl"><div class="mut sm" style="margin:12px 0 6px">Oder starte mit einer Vorlage und passe sie an:</div><div class="grfr">${this._grTplList().map((t) => `<button data-act="grxtpl" data-v="${t.k}">${esc(t.n)}<small>${esc(t.d)}</small></button>`).join("")}</div></div>`;
+  }
+  /* D4 Notfallplan als Aushang: je Etage eine Seite im Stil „Hell“ mit Ausgängen und Notfall-Punkten, zum Drucken oder als PDF sichern */
+  _grNotfallHtml() {
+    const P = this._grRaw(); if (!P || P.error) return "";
+    const fls = this._grFloors(P).filter((f) => !f.ga), I = P.items || [], K = this._grTK();
+    const pages = fls.map((f) => {
+      const here = I.filter((i) => i.fl === f.id), pts = here.filter((i) => i.t === "h" && this._grTk(i).g === "notfall"), exits = here.filter((i) => (i.t === "d" || i.t === "s") && i.ex === 1);
+      if (!here.some((i) => i.t === "r") && !pts.length) return "";
+      let G; try { G = this._grDraw(P, f.id, { style: "hell", dims: false, layers: { nf: true } }); } catch (_) { return ""; }
+      const vb = G.vb, rooms = here.filter((i) => i.t === "r"), inR = (i) => { const r = rooms.find((q) => this._grInRoom(q, i.x + (i.w || 0) / 2, i.y + (i.h || 0) / 2)); return r && r.n ? ` · ${esc(r.n)}` : ""; };
+      const li = (arr, txt) => arr.length ? arr.map(txt).join("") : `<li class="mut">–</li>`;
+      return `<section><h1>Notfallplan · ${esc(f.n)}</h1><div class="sub">${esc(this._cfg && this._cfg.title || "Zuhause")} · Stand ${new Date().toLocaleDateString("de-DE")}</div>
+        <svg viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" width="100%">${G.svg || G.html || G.d || ""}</svg>
+        <div class="cols"><div><h2>Ausgänge</h2><ul>${li(exits, (i) => `<li>${i.t === "s" ? "Treppe" : "Tür"}${inR(i)}</li>`)}</ul></div>
+        <div><h2>Notfall-Punkte</h2><ul>${li(pts, (i) => `<li>${esc(this._grTk(i).n)}${inR(i)}</li>`)}</ul></div></div></section>`;
+    }).filter(Boolean);
+    void K; return pages.length ? `<!doctype html><meta charset="utf-8"><title>Notfallplan</title><style>@page{size:A4;margin:14mm}body{font:14px/1.4 Arial,sans-serif;color:#111;margin:0}section{page-break-after:always}section:last-child{page-break-after:auto}h1{margin:0;font-size:26px}h2{font-size:16px;margin:14px 0 4px}.sub{color:#555;margin-bottom:10px}svg{border:1px solid #ccc;border-radius:6px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}ul{margin:0;padding-left:18px}.mut{color:#888;list-style:none;margin-left:-18px}</style>${pages.join("")}` : "";
+  }
+  _grNotfallPrint() {
+    const h = this._grNotfallHtml(); if (!h) { this._toast("Zum Drucken braucht der Plan mindestens einen Raum oder Notfall-Punkt."); return; }
+    const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(f);
+    f.srcdoc = h; f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) { this._toast("Drucken ist hier nicht möglich."); } setTimeout(() => f.remove(), 60000); };
+  }
+  /* D6 Nebengebäude: Garage, Gartenhaus oder Carport als eigenes kleines Gebäude mit eigenem Raum auf der Etage „Außen“ (Grundstück) */
+  _grNbList() { return [["garage", "Garage", 240, 120, 1], ["gartenhaus", "Gartenhaus", 120, 120, 1], ["carport", "Carport", 200, 120, 0]]; }
+  _grNbBox() {
+    return `<div class="sffld"><label>Nebengebäude hinzufügen</label><div class="grseg">${this._grNbList().map(([k, n]) => `<button data-act="grxnb" data-v="${k}">${n}</button>`).join("")}</div><div class="mut sm">Kommt auf die Etage „Außen“ (wird bei Bedarf angelegt) – Größe und Lage änderst du danach im Plan.</div></div>`;
+  }
+  _grNbAdd(k) {
+    const T = this._grNbList().find((x) => x[0] === k), ed = this._sfEd; if (!T || !ed) return;
+    this._sfSnap(); const P = ed.plan; let f = P.floors.find((q) => q.ga); if (!f) { f = { id: P.floors.some((q) => q.id === "aussen") ? "aussen2" : "aussen", n: "Außen", ga: 1 }; P.floors.push(f); }
+    const fl = f.id, n = P.items.filter((i) => i.fl === fl && i.t === "r").length, x = 40 + (n % 6) * 30, y = 40 + (n % 6) * 30, [, nm, w, h, walls] = T, uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    P.items.push({ id: uid(), fl, t: "r", x, y, w, h, r: 0, n: nm, e: "" });
+    if (walls) [[x, y, x + w, y], [x + w, y, x + w, y + h], [x, y + h, x + w, y + h], [x, y, x, y + h]].forEach(([a, b, c, d]) => P.items.push({ id: uid(), fl, t: "w", x: a, y: b, x2: c, y2: d, r: 0, n: "", e: "" }));
+    this._sfFlId = fl; this._grFl = fl; this._render(); this._toast(`${nm} hinzugefügt (Etage „${f.n}“)`);
+  }
+  /* D7 Ebene „Belegung“ (v0.18): jeder Raum bekommt eine Farbe nach Nutzungsanteil, dazu Stunden pro Tag und ein 24-Stunden-Profil.
+     Daten: Websocket fenster_heizung/gr_belegung (Verlauf der Bewegungs-/Präsenzmelder je Raum, 7 Tage), 10 Minuten zwischengespeichert. */
+  /* Addons von Modul 0 gehören zu Sponsor Max */
+  _grMax() { return !!(this._lgMax && this._lgMax()); }
+  /* Erweiterungen von Modul 0 sind Addons (gr_wlan, gr_leitungen, gr_pakete, gr_fahrzeuge): nur mit Sponsor Max und nur, wenn das Addon installiert und aktiv ist.
+     Solange die Addon-Liste noch nicht da ist (oder fehlt), gilt es als aktiv, damit nichts flackert. */
+  _grHasAd(id) {
+    const S = this._ad && this._ad.d; if (!S || S.error || !(S.addons || []).length) { if (this._adLoad && !this._ad) this._adLoad(); return true; }
+    const a = S.addons.find((x) => x.id === id); return !a || (!!a.installed && a.status === "on");
+  }
+  _grAdd(id) { return this._grMax() && this._grHasAd(id); }
+  _grBelBtn(html) {
+    if (!this._grMax()) return String(html);
+    const on = !!this._grLy().bel;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="bel" aria-pressed="${on}"><i style="background:#f97316"></i>Belegung</button>`);
+  }
+  _grBelLoad() {
+    const B = this._grBel, now = Date.now(); if (this._grBelBusy || (B && now - B.t < 600000)) return;
+    this._grBelBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/gr_belegung", days: 7 }).then((d) => { this._grBel = { t: Date.now(), d }; }).catch(() => { this._grBel = { t: Date.now(), d: null }; }).finally(() => { this._grBelBusy = false; this._render(); });
+  }
+  _grBelDraw(sr) {
+    if (!sr || !this._grLy().bel) return; this._grBelLoad(); const B = this._grBel; if (!B || !B.d) return;
+    const P = this._grPlan(); if (!P || P.error) return;
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grbl")) return; const fl = svg.dataset.fl; let g = "";
+      (P.items || []).filter((r) => r.t === "r" && r.fl === fl && !r.ds && B.d.rooms[r.id]).forEach((r) => {
+        const R = B.d.rooms[r.id], pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
+        const d = pts.map((p) => p.join(",")).join(" "), x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1])), tx = x0 + 10;
+        if (!R.sensors) { g += `<polygon points="${d}" fill="#64748b" fill-opacity=".28"/><text x="${tx}" y="${y0 + 20}" font-size="11" font-weight="700" fill="#e2e8f0" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">kein Melder</text>`; return; }
+        const s = Math.min(1, R.share * 4), hue = Math.round(210 - 190 * s), mx = Math.max(1, ...R.profile), bw = Math.min(4, Math.max(1.5, (x1 - x0 - 24) / 24)), by = y1 - 8, fs = (y1 - y0) < 90 ? 11 : 14;
+        const bars = R.profile.map((v, i) => `<rect x="${tx + i * bw}" y="${by - (v / mx) * 18}" width="${bw - 0.7}" height="${Math.max(0.6, (v / mx) * 18)}" fill="#fff" fill-opacity=".9"/>`).join("");
+        g += `<polygon points="${d}" fill="hsl(${hue} 85% 52%)" fill-opacity="${(0.25 + s * 0.35).toFixed(2)}"/><text x="${tx}" y="${y0 + 8 + fs}" font-size="${fs}" font-weight="800" fill="#fff" stroke="#0b1220" stroke-width="3" paint-order="stroke">${String(R.hours_per_day).replace(".", ",")} h/Tag</text><text x="${tx}" y="${y0 + 10 + fs * 2}" font-size="9.5" fill="#fff" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">${String(R.sessions_per_day).replace(".", ",")}× genutzt${R.peak.length ? " · meist " + R.peak.join(", ") + " Uhr" : ""}</text>${bars}`;
+      });
+      svg.insertAdjacentHTML("beforeend", `<g class="grbl" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* D2 Zeitreise (v0.18): Regler unter dem Plan, der den Tag rückwärts zeigt – Temperatur, offene Fenster und Bewegung je Raum aus dem Verlauf.
+     Daten: Websocket fenster_heizung/gr_zeitreise (ein Tag in 15-Minuten-Schritten je Raum), 5 Minuten zwischengespeichert. */
+  _grZrBtn(html) {
+    if (this._grWlBtn) html = this._grWlBtn(html);
+    if (!this._grMax()) return String(html);
+    const on = !!this._grLy().zr;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="zr" aria-pressed="${on}"><i style="background:#a78bfa"></i>Zeitreise</button>`);
+  }
+  _grZrSt() { return (this._grZr = this._grZr || { day: 0, i: null }); }
+  _grZrLoad() {
+    const Z = this._grZrSt(), C = (this._grZrC = this._grZrC || {}), c = C[Z.day];
+    if (this._grZrBusy || (c && Date.now() - c.t < 300000)) return c ? c.d : null;
+    this._grZrBusy = true; const day = Z.day;
+    this._hass.callWS({ type: "fenster_heizung/gr_zeitreise", day }).then((d) => { C[day] = { t: Date.now(), d }; }).catch(() => { C[day] = { t: Date.now(), d: null }; }).finally(() => { this._grZrBusy = false; this._render(); });
+    return c ? c.d : null;
+  }
+  _grZrTime(d, i) { if (d && d.t0 != null) { const t = new Date((d.t0 + i * d.step) * 1000); return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; } const m = d ? Math.round((i * d.step) / 60) : 0; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
+  /* Index der aktuellen Zeit auf der Tagesachse (richtig auch an Tagen mit Zeitumstellung) */
+  _grZrNowIdx(d) { return Math.max(0, Math.min(d.n - 1, Math.floor((Date.now() / 1000 - (d.t0 != null ? d.t0 : 0)) / d.step))); }
+  _grZrBar() {
+    if (!this._grLy().zr) return "";
+    const Z = this._grZrSt(), d = this._grZrLoad(), now = new Date();
+    if (!d || !d.n) return `<div class="grzrb"><span class="mut sm">Zeitreise: Verlauf wird geladen …</span></div>`;
+    const cur = Z.i == null ? (Z.day === 0 ? this._grZrNowIdx(d) : Math.floor(d.n / 2)) : Math.min(d.n - 1, Z.i);
+    const dl = Z.day === 0 ? "Heute" : Z.day === 1 ? "Gestern" : `Vor ${Z.day} Tagen`;
+    return `<div class="grzrb"><button data-act="grxzr" data-v="d+1" aria-label="Einen Tag früher">‹</button><b class="grzd">${dl}</b><button data-act="grxzr" data-v="d-1" aria-label="Einen Tag später" ${Z.day <= 0 ? "disabled" : ""}>›</button><input class="grzr" data-f="grzr" type="range" min="0" max="${d.n - 1}" value="${cur}" aria-label="Uhrzeit"><span class="grzt">${this._grZrTime(d, cur)} Uhr</span></div>`;
+  }
+  _grZrDraw(sr, idx) {
+    if (!sr || !this._grLy().zr) return; const Z = this._grZrSt(), c = (this._grZrC || {})[Z.day], d = c && c.d; if (!d || !d.n) return;
+    const P = this._grPlan(); if (!P || P.error) return;
+    const now = new Date(), i = idx != null ? idx : Z.i == null ? (Z.day === 0 ? this._grZrNowIdx(d) : Math.floor(d.n / 2)) : Math.min(d.n - 1, Z.i);
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      const old = svg.querySelector(".grzo"); if (old) old.remove(); const fl = svg.dataset.fl; let g = "";
+      (P.items || []).filter((r) => r.t === "r" && r.fl === fl && !r.ds && d.rooms[r.id]).forEach((r) => {
+        const R = d.rooms[r.id], pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
+        const poly = pts.map((p) => p.join(",")).join(" "), x0 = Math.min(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), t = R.temp && R.temp[i], w = R.win && R.win[i], o = R.occ && R.occ[i], tx = x0 + 10, fs = 14;
+        g += `<polygon points="${poly}" fill="${t != null && this._grTcol ? this._grTcol(t) : "#64748b"}" fill-opacity="${t != null ? 0.34 : 0.12}"/>`;
+        g += `<text x="${tx}" y="${y0 + 8 + fs}" font-size="${fs}" font-weight="800" fill="#fff" stroke="#0b1220" stroke-width="3" paint-order="stroke">${t != null ? String(t.toFixed(1)).replace(".", ",") + " °C" : "–"}</text>`;
+        if (w) g += `<text x="${tx}" y="${y0 + 10 + fs * 2}" font-size="11" font-weight="700" fill="#fecaca" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">${w >= 2 ? w + " Fenster" : "Fenster"} offen</text>`;
+        if (o) g += `<circle cx="${tx + 6}" cy="${y0 + 14 + fs * 2 + (w ? 12 : -2)}" r="5" fill="#34d399" stroke="#0b1220" stroke-width="1.5"/><text x="${tx + 16}" y="${y0 + 18 + fs * 2 + (w ? 12 : -2)}" font-size="10.5" fill="#d1fae5" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">Bewegung</text>`;
+      });
+      svg.insertAdjacentHTML("beforeend", `<g class="grzo" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Gegenstands-Pakete (Addon, nur Sponsor Max): mehrere zusammengehörige Möbel mit einem Tipp setzen.
+     Ablauf: Paket wählen, dann in den Plan tippen – die Gegenstände werden um die Tippstelle herum angeordnet. [Art, Mitte x cm, Mitte y cm] */
+  _grPakL() {
+    return [
+      ["wohn", "Wohnzimmer", [["tvboard", 0, -170], ["couchtisch", 0, -60], ["sofa", 0, 50], ["sessel", -170, -60]]],
+      ["schlaf", "Schlafzimmer", [["bett", 0, 0], ["nachttisch", -125, -80], ["nachttisch", 125, -80], ["schrank", 0, -170]]],
+      ["kueche", "Küche", [["kueche", 0, 0], ["insel", 0, 140], ["kuehlschrank", -185, 0]]],
+      ["bad", "Bad komplett", [["badewanne", 0, -50], ["waschbecken", -60, 40], ["wc", 0, 45], ["dusche", 110, 40]]],
+      ["buero", "Arbeitszimmer", [["schreibtisch", 0, 0], ["stuhl", 0, 70], ["regal", 0, -70], ["kommode", 140, -50]]],
+      ["essen6", "Esstisch für 6", [["tisch", 0, 0], ["stuhl", -50, -80], ["stuhl", 50, -80], ["stuhl", -50, 80], ["stuhl", 50, 80], ["stuhl", 0, 80]]],
+      ["kuechel", "Küche L-Form", [["kueche", 0, 0], ["kuehlschrank", -185, 60], ["schrank", -185, 140]]],
+      ["office", "Home-Office", [["schreibtisch", 0, 0], ["stuhl", 0, 70], ["regal", 0, -70]]],
+      ["terr", "Terrasse", [["terrasse", 0, 0], ["gartentisch", 0, 0], ["sonnenschirm", 0, 0], ["liegestuhl", 150, 60]]],
+      ["essen", "Essplatz", [["tisch", 0, 0], ["stuhl", -50, -80], ["stuhl", 50, -80], ["stuhl", -50, 80], ["stuhl", 50, 80]]],
+    ];
+  }
+  _grPakBox() {
+    if (!this._grAdd || !this._grAdd("gr_pakete")) return "";
+    const on = this._grPak || "";
+    return `<div class="grpsec"><b>Pakete <i class="spntier">Max</i></b><div class="grseg">${this._grPakL().map((p) => `<button class="${on === p[0] ? "on" : ""}" data-act="grxpak" data-v="${p[0]}" aria-pressed="${on === p[0]}">${esc(p[1])}</button>`).join("")}</div>${on ? `<div class="mut sm" style="margin-top:4px">Jetzt in den Plan tippen, dort entsteht das Paket.</div>` : ""}${this._grPkgBox ? this._grPkgBox() : ""}</div>`;
+  }
+  /* Setzt das gewählte Paket um (x, y) in Pixeln; false, wenn nichts zu setzen ist */
+  _grPakPlace(P, fl, x, y) {
+    const pk = this._grPakL().find((p) => p[0] === this._grPak), K = this._grMK(); if (!pk || !this._grAdd("gr_pakete")) return false;
+    const sc = this._sfScale(); let n = 0; const sg = "s" + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 4);
+    pk[2].forEach(([ok, dx, dy]) => {
+      const kk = K.by[ok]; if (!kk) return;
+      const w = Math.max(4, Math.round((kk.w / 100) * sc)), h = Math.max(4, Math.round((kk.h / 100) * sc));
+      P.items.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), fl, t: "o", ok: kk.k, x: Math.round(x + (dx / 100) * sc - w / 2), y: Math.round(y + (dy / 100) * sc - h / 2), w, h, r: 0, n: "", e: "", sg }); n++;
+    });
+    return n > 0;
+  }
+  /* WLAN-Abdeckung (Addon, nur Sponsor Max): jeder Raum bekommt eine Farbe nach der geschätzten Funkstärke des besten WLAN-Zugangspunkts auf der Etage.
+     Schätzung ohne Messung: Abstand im Verhältnis zur Reichweite des Zugangspunkts, dazu je durchquerter Wand ein Zuschlag. */
+  _grWlBtn(html) {
+    if (this._grGdBtn) html = this._grGdBtn(html);
+    if (this._grSchBtn) html = this._grSchBtn(html);
+    if (this._grLnBtn) html = this._grLnBtn(html);
+    if (!this._grAdd || !this._grAdd("gr_wlan")) return String(html);
+    const on = !!this._grLy().wl;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="wl" aria-pressed="${on}"><i style="background:#22c55e"></i>WLAN</button>`);
+  }
+  _grWlRoomPts(r) { return Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]]; }
+  _grWlCross(a, b, c, d) {   /* schneiden sich die Strecken a–b und c–d? */
+    const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  }
+  /* Stufe je Raum: [Anteil, Wände, Name der Stufe 0–3, Abstand in m] oder null ohne Zugangspunkt */
+  _grWlRate(P, fl, r) {
+    const sc = this._sfScale() || 100, aps = (P.items || []).filter((i) => i.t === "h" && i.fl === fl && i.hk === "wlan");
+    if (!aps.length) return null;
+    const pts = this._grWlRoomPts(r), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const walls = (P.items || []).filter((i) => i.t === "w" && i.fl === fl), rooms = (P.items || []).filter((i) => i.t === "r" && i.fl === fl && !i.ds);
+    let best = null;
+    aps.forEach((ap) => {
+      const a = [ap.x, ap.y], b = [cx, cy], dm = Math.hypot(a[0] - b[0], a[1] - b[1]) / sc;
+      let n = walls.filter((w) => this._grWlCross(a, b, [w.x, w.y], [w.x2, w.y2])).length, e = 0;
+      rooms.forEach((q) => { const pp = this._grWlRoomPts(q); pp.forEach((p0, k) => { if (this._grWlCross(a, b, p0, pp[(k + 1) % pp.length])) e++; }); });
+      n = Math.max(n, Math.ceil(e / 2));   /* Wand-Teile liegen meist auf den Raumkanten: nicht doppelt zählen */
+      const f = dm / (ap.rg || 10) + 0.18 * n, lv = f < 0.5 ? 3 : f < 0.85 ? 2 : f < 1.2 ? 1 : 0;
+      if (!best || f < best[0]) best = [f, n, lv, dm];
+    });
+    return best;
+  }
+  _grWlDraw(sr) {
+    if (!sr || !this._grLy().wl || !this._grAdd || !this._grAdd("gr_wlan")) return;
+    const P = this._grPlan(); if (!P || P.error) return;
+    const T = [["kein Empfang", "#ef4444"], ["schwach", "#f59e0b"], ["mittel", "#84cc16"], ["gut", "#22c55e"]];
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grwl")) return; const fl = svg.dataset.fl; let g = "";
+      (P.items || []).filter((r) => r.t === "r" && r.fl === fl && !r.ds).forEach((r) => {
+        const R = this._grWlRate(P, fl, r), pts = this._grWlRoomPts(r), x0 = Math.min(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1]));
+        const d = pts.map((p) => p.join(",")).join(" ");
+        if (!R) { g += `<polygon points="${d}" fill="#64748b" fill-opacity=".25"/><text x="${x0 + 10}" y="${y0 + 20}" font-size="11" font-weight="700" fill="#e2e8f0" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">kein WLAN-Punkt</text>`; return; }
+        const t = T[R[2]];
+        g += `<polygon points="${d}" fill="${t[1]}" fill-opacity=".34"/><text x="${x0 + 10}" y="${y0 + 22}" font-size="14" font-weight="800" fill="#fff" stroke="#0b1220" stroke-width="3" paint-order="stroke">${t[0]}</text><text x="${x0 + 10}" y="${y0 + 38}" font-size="10.5" fill="#e2e8f0" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">${String(R[3].toFixed(1)).replace(".", ",")} m · ${R[1]} Wand${R[1] === 1 ? "" : "e"}</text>`;
+      });
+      svg.insertAdjacentHTML("beforeend", `<g class="grwl" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Leitungsplan (Addon, nur Sponsor Max): Strom-, Wasser-, Abwasser-, Heizungs- und Datenleitungen in der Wand festhalten.
+     Waagerecht: zwei Punkte im Plan antippen, dazu die Höhe über dem Boden (Fußleiste, Steckdosenhöhe, Decke). Senkrecht: ein Punkt, die Leitung läuft von Boden bis Decke.
+     Gespeichert im Plan unter „ln“. Ebene „Leitungen“ zeigt sie im Plan, die Liste im Reiter „Etage & Plan“ hilft beim Nachsehen und Löschen. */
+  _grLnK() { return [["strom", "Strom", "#f59e0b"], ["wasser", "Wasser", "#38bdf8"], ["abwasser", "Abwasser", "#a8a29e"], ["heizung", "Heizung", "#ef4444"], ["daten", "Daten", "#a78bfa"]]; }
+  _grLnBtn(html) {
+    if (!this._grAdd || !this._grAdd("gr_leitungen")) return String(html);
+    const on = !!this._grLy().ln;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="ln" aria-pressed="${on}"><i style="background:#f59e0b"></i>Leitungen</button>`);
+  }
+  _grLnSt() { return (this._grLnS = this._grLnS || { k: "strom", v: false, hz: 115 }); }
+  _grLnLen(q) { const sc = this._sfScale() || 40; return Math.hypot(q.x2 - q.x, q.y2 - q.y) / sc; }
+  _grLnBox() {
+    if (!this._grAdd || !this._grAdd("gr_leitungen")) return "";
+    const ed = this._sfEd, P = ed && ed.plan; if (!P) return "";
+    const S = this._grLnSt(), K = this._grLnK(), fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), all = (P.ln || []).filter((q) => q.fl === fl), on = !!ed.ln;
+    const PS = 3, np = Math.max(1, Math.ceil(all.length / PS)), pg = Math.min(Math.max(0, S.pg || 0), np - 1), list = all.slice(pg * PS, pg * PS + PS);   /* Liste blättern: das Menü soll nicht mit jeder Leitung länger werden */
+    const kn = (k) => (K.find((x) => x[0] === k) || K[0]);
+    const rows = list.map((q) => `<div class="grlnr"><i style="background:${kn(q.k)[2]}"></i><span>${kn(q.k)[1]}: ${q.v ? "senkrecht, Boden bis Decke" : `waagerecht, ${num(this._grLnLen(q), 1)} m in ${q.hz} cm Höhe`}</span><button data-act="grxlnmv" data-v="${esc(q.id)}:-10:0" aria-label="nach links">←</button><button data-act="grxlnmv" data-v="${esc(q.id)}:10:0" aria-label="nach rechts">→</button><button data-act="grxlnmv" data-v="${esc(q.id)}:0:-10" aria-label="nach oben">↑</button><button data-act="grxlnmv" data-v="${esc(q.id)}:0:10" aria-label="nach unten">↓</button>${q.v ? "" : `<button data-act="grxlnmh" data-v="${esc(q.id)}:-5" aria-label="5 cm tiefer">−5</button><button data-act="grxlnmh" data-v="${esc(q.id)}:5" aria-label="5 cm höher">+5</button>`}<button data-act="grxlndel" data-v="${esc(q.id)}" aria-label="Leitung löschen">${ic("close", 12)}</button></div>`).join("");
+    return `<div class="sffld grlnb"><label>Leitungen in der Wand <i class="spntier">Max</i></label>
+      <div class="grseg">${K.map((x) => `<button class="${S.k === x[0] ? "on" : ""}" data-act="grxlnk" data-v="${x[0]}" style="box-shadow:inset 0 -3px 0 ${x[2]}">${x[1]}</button>`).join("")}</div>
+      <div class="grseg" style="margin-top:6px"><button class="${!S.v ? "on" : ""}" data-act="grxlnv" data-v="0">waagerecht</button><button class="${S.v ? "on" : ""}" data-act="grxlnv" data-v="1">senkrecht</button></div>
+      ${S.v ? "" : `<div class="grseg" style="margin-top:6px">${[[30, "Fußleiste 30 cm"], [115, "Steckdose 115 cm"], [250, "Decke 250 cm"]].map((h) => `<button class="${S.hz === h[0] ? "on" : ""}" data-act="grxlnh" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>`}
+      <div style="margin-top:8px"><button class="btn2 ${on && ed.ln.wv ? "on" : ""}" data-act="grxlnwv">${on && ed.ln.wv ? "Wand antippen …" : "Wandansicht"}</button> <button class="btn2 ${on && !ed.ln.wv ? "on" : ""}" data-act="grxlngo">${on && ed.ln.wv && this._grWvOpen ? (S.v ? "In der Wandansicht antippen …" : this._grWvP ? "Zweiten Punkt in der Wandansicht …" : "In der Wandansicht antippen …") : on && !ed.ln.wv ? (ed.ln.p.length ? "Zweiten Punkt antippen …" : S.v ? "Punkt im Plan antippen …" : "Ersten Punkt antippen …") : "Leitung zeichnen"}</button>${on ? ` <button class="btn2" data-act="grxlnno">Abbrechen</button>` : ""}</div>
+      ${this._grWvSel ? `<div style="margin-top:8px"><button class="btn2 on" data-act="grxlnwvo">Wandansicht groß zeigen</button> <button class="btn2 ${this._grLnSt().sd === "d" ? "on" : ""}" data-act="grxlnsd" data-v="d">🔌 Steckdose setzen</button> <button class="btn2 ${this._grLnSt().sd === "l" ? "on" : ""}" data-act="grxlnsd" data-v="l">💡 Lichtschalter setzen</button></div>` : ""}
+      ${rows ? `<div class="grlnl">${rows}</div>${np > 1 ? `<div class="grseg" style="margin-top:4px;align-items:center"><button data-act="grxlnpg" data-v="-1" ${pg ? "" : "disabled"} aria-label="vorherige Seite">‹</button><span class="mut sm" style="flex:1;text-align:center">${all.length} Leitungen · Seite ${pg + 1} von ${np}</span><button data-act="grxlnpg" data-v="1" ${pg < np - 1 ? "" : "disabled"} aria-label="nächste Seite">›</button></div>` : ""}` : `<div class="mut sm" style="margin-top:6px">Noch keine Leitung auf dieser Etage.</div>`}
+      <style>.grlnr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 0;font-size:.82rem}.grlnr i{width:10px;height:10px;border-radius:99px;flex:none}.grlnr span{flex:1 1 60%}.grlnr button{border:0;background:transparent;color:inherit;opacity:.7;min-width:30px;min-height:30px}.grlnr span{min-width:0}</style></div>`;
+  }
+  _grLnAct(a, v) {
+    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !(this._grAdd && this._grAdd("gr_leitungen"))) return false;
+    if (a === "grxlnpg") { S.pg = Math.max(0, (S.pg || 0) + (Number(v) || 0)); this._render(); return true; }
+    if (a === "grxlnsd") { S.sd = v && S.sd !== v ? v : v ? "" : S.sd ? "" : "d"; this._grWvP = null; if (S.sd && this._grWvSel) { if (!ed.ln) ed.ln = { p: [], wv: true }; ed.ln.wv = true; this._grWvOpen = true; } else if (S.sd) this._toast("Erst eine Wand wählen: „Wandansicht“ und die Wand im Plan antippen"); this._render(); return true; }
+    if (a === "grxlnvf") { S.vf = v === "1"; this._grWvP = null; this._render(); return true; }
+    if (a === "grxlnk") { S.k = v; this._render(); return true; }
+    if (a === "grxlnv") { S.v = v === "1"; if (ed.ln) ed.ln.p = []; this._render(); return true; }
+    if (a === "grxlnh") { S.hz = Number(v) || 115; this._render(); return true; }
+    if (a === "grxlngo" && ed.ln && ed.ln.wv && this._grWvOpen) { this._toast("Zeichnen in der Wandansicht: einfach auf die Wand tippen"); return true; }
+    if (a === "grxlngo") { ed.ln = ed.ln && !ed.ln.wv ? null : { p: [] }; ed.meas = null; this._render(); return true; }
+    if (a === "grxlnwv") { ed.ln = ed.ln && ed.ln.wv ? null : { p: [], wv: true }; ed.meas = null; this._render(); return true; }
+    if (a === "grxlnno") { ed.ln = null; this._grWvSel = null; this._grWvOpen = false; this._render(); return true; }
+    if (a === "grxlnwvo") { if (!ed.ln) ed.ln = { p: [], wv: true }; this._grWvOpen = true; this._render(); return true; }
+    if (a === "grxlnwvx") { this._grWvOpen = false; this._grWvP = null; this._render(); return true; }
+    if (a === "grxlnmv" || a === "grxlnmh") {   /* Leitung verschieben (Schritt 10 Punkte, Höhe 5 cm) oder in der Höhe ändern */
+      const [id, d1, d2] = String(v).split(":"), q = (P.ln || []).find((z) => z.id === id); if (!q) return true; this._sfSnap();
+      if (a === "grxlnmv") { const dx = Number(d1) || 0, dy = Number(d2) || 0; q.x += dx; q.x2 += dx; q.y += dy; q.y2 += dy; } else q.hz = Math.max(0, Math.min(400, (q.hz || 0) + (Number(d1) || 0)));
+      this._render(); return true;
+    }
+    if (a === "grxlndel") { this._sfSnap(); P.ln = (P.ln || []).filter((q) => q.id !== v); this._render(); return true; }
+    return false;
+  }
+  /* Tipp auf den Plan im Zeichenmodus; true, wenn der Tipp verbraucht wurde */
+  _grLnTap(x, y) {
+    const ed = this._sfEd, P = ed && ed.plan, S = this._grLnSt(); if (!P || !ed.ln) return false;
+    if (ed.ln.wv) { const w = this._grWvPick(P, this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id, x, y); if (w) { this._grWvSel = w; this._grWvOpen = true; } else this._toast("Keine Wand in der Nähe – tippe dicht an eine Wand"); this._render(); return true; }
+    const fl = (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id), id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    if (S.v) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, v: 1, x: Math.round(x), y: Math.round(y), x2: Math.round(x), y2: Math.round(y) }); ed.ln = { p: [] }; this._render(); return true; }
+    if (ed.ln.fl && ed.ln.fl !== fl) ed.ln = { p: [] };   /* Etage gewechselt: angefangene Leitung verwerfen */
+    ed.ln.fl = fl; ed.ln.p.push([Math.round(x), Math.round(y)]);
+    if (ed.ln.p.length === 2) { const [a, b] = ed.ln.p; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 8) { this._sfSnap(); (P.ln = P.ln || []).push({ id, fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: S.hz }); } ed.ln = { p: [], fl }; }
+    this._render(); return true;
+  }
+  /* Wandansicht so groß wie der Plan selbst: liegt über dem Plan, „Schließen“ geht zurück zum Plan (zum Wählen einer anderen Wand) */
+  _grWvOverlay(sr) {
+    const ed = this._sfEd, host = sr && sr.querySelector && sr.querySelector(".grcv .sfpl.edit"); if (!host || !ed || !ed.ln || !ed.ln.wv || !this._grWvSel || !this._grWvOpen || host.querySelector(".grwvo")) return;
+    const g = this._grWvSvg(ed.plan, this._grWvSel, true); if (!g) return;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    this._grWvBind = 0;
+    host.insertAdjacentHTML("beforeend", `<div class="grwvo" style="position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;padding:16px 18px;background:#0b1220f2;border-radius:inherit;overflow:auto;font-size:1rem"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b style="flex:1;font-size:1.05rem">Wand von vorn <span class="grwvro" style="margin-left:12px;font-weight:600;color:#fbbf24;font-size:.95rem">Zeiger: –</span></b><button class="btn2 pri" data-act="grxlnwvx" style="min-height:44px;padding:0 18px">Schließen</button></div>${g}</div>`);
+    const hr = host.querySelector(".grwvhit"); if (hr) {
+      hr.addEventListener("click", (e) => this._grWvTap(e, hr));
+      const mv = (e) => { const r = this._grWvPos(e, hr); if (!r) return; const ro = host.querySelector(".grwvro"), cr = host.querySelector(".grwvcr"); if (ro) ro.textContent = `Stelle ${r.u} cm · Höhe ${r.h} cm`; if (cr) { cr.style.display = ""; cr.querySelector(".grwvcv").setAttribute("d", `M${r.x} ${r.pt}V${r.pb}`); cr.querySelector(".grwvch").setAttribute("d", `M${r.pl} ${r.y}H${r.pr}`); } };
+      hr.addEventListener("pointermove", mv); hr.addEventListener("pointerdown", mv);
+      hr.addEventListener("pointerleave", () => { const cr = host.querySelector(".grwvcr"); if (cr) cr.style.display = "none"; });
+    }
+  }
+  /* Zeigerlage auf der Wand: Stelle entlang der Wand und Höhe über dem Boden (je 5 cm) */
+  _grWvPos(e, hr) {
+    const svg = hr.ownerSVGElement; if (!svg || !svg.createSVGPoint) return null; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; let c; try { c = pt.matrixTransform(svg.getScreenCTM().inverse()); } catch (_) { return null; }
+    const PL = +hr.dataset.pl, PT = +hr.dataset.pt, s = +hr.dataset.s, Wcm = +hr.dataset.w, H = +hr.dataset.h, snap = (v) => Math.round(v / 5) * 5;
+    const u = Math.max(0, Math.min(Wcm, snap((c.x - PL) / s))), h = Math.max(0, Math.min(H, snap(H - (c.y - PT) / s)));
+    return { u, h, x: PL + u * s, y: PT + (H - h) * s, pl: PL, pr: PL + Wcm * s, pt: PT, pb: PT + H * s };
+  }
+  /* Tipp in die große Wandansicht: Stelle entlang der Wand und Höhe über dem Boden → Leitung in den Plan */
+  _grWvTap(e, hr) {
+    const ed = this._sfEd, P = ed && ed.plan, w = this._grWvSel, S = this._grLnSt(); if (!P || !w || !(this._grAdd && this._grAdd("gr_leitungen"))) return;
+    const pos = this._grWvPos(e, hr); if (!pos) return; const Wcm = +hr.dataset.w, u = pos.u, h = pos.h;
+    const at = (cm) => [Math.round(w.a[0] + ((w.b[0] - w.a[0]) * cm) / Wcm), Math.round(w.a[1] + ((w.b[1] - w.a[1]) * cm) / Wcm)];
+    const id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    if (S.sd) {   /* Steckdose / Schalter an die Wand setzen (Höhe = Tipp-Höhe) */
+      const [x, y] = at(u); this._sfSnap(); P.items.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), fl: w.fl, t: "h", hk: S.sd === "s" ? "schalter" : S.sd === "l" ? "lichtschalter" : "steckdose", x, y, r: 0, n: "", e: "", hh: h });
+      this._toast(`${{ d: "Steckdose", l: "Lichtschalter", s: "Schalter" }[S.sd]} gesetzt, ${h} cm hoch`); this._render(); return;
+    }
+    const q = this._grWvP;
+    if (S.v && S.vf) { this._sfSnap(); const [x, y] = at(u); P.ln = (P.ln || []).concat([{ id, fl: w.fl, k: S.k, v: 1, x, y, x2: x, y2: y }]); this._grWvP = null; this._toast("Senkrechte Leitung, Boden bis Decke"); this._render(); return; }
+    if (S.v) {
+      if (!q) { this._grWvP = { k: "p", u, h }; this._render(); return; }
+      this._grWvP = null; if (Math.abs(h - q.h) < 5) { this._toast("Unten und oben liegen zu nah beieinander"); this._render(); return; }
+      this._sfSnap(); const [x, y] = at(q.u); (P.ln = P.ln || []).push({ id, fl: w.fl, k: S.k, v: 1, x, y, x2: x, y2: y, hz: Math.min(q.h, h), hz2: Math.max(q.h, h) }); this._toast(`Senkrechte Leitung von ${Math.min(q.h, h)} bis ${Math.max(q.h, h)} cm`); this._render(); return;
+    }
+    if (!q) { this._grWvP = { k: "p", u, h }; this._render(); return; }
+    this._grWvP = null; if (Math.abs(u - q.u) < 5) { this._toast("Die beiden Punkte liegen zu nah beieinander"); this._render(); return; }
+    this._sfSnap(); const a = at(q.u), b = at(u); (P.ln = P.ln || []).push({ id, fl: w.fl, k: S.k, x: a[0], y: a[1], x2: b[0], y2: b[1], hz: q.h }); this._toast(`${(this._grLnK().find((k) => k[0] === S.k) || [])[1] || "Leitung"} gesetzt, ${q.h} cm hoch`); this._render();
+  }
+  _grLnDraw(sr) {
+    this._grWvOverlay(sr);
+    if (!sr) return; const ed = this._sfEd, edit = !!(ed && ed.ln), on = !!this._grLy().ln || edit; if (!on || !(this._grAdd && this._grAdd("gr_leitungen"))) return;
+    const P = (edit ? ed.plan : this._grPlan()); if (!P || P.error) return; const K = this._grLnK(), kn = (k) => (K.find((x) => x[0] === k) || K[0]);
+    sr.querySelectorAll("svg.grzsvg, svg.sfpe").forEach((svg) => {
+      if (svg.querySelector(".grln")) return; const fl = svg.dataset.fl || (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id); let g = "";
+      (P.ln || []).filter((q) => q.fl === fl).forEach((q) => {
+        const c = kn(q.k)[2];
+        g += q.v ? `<circle cx="${q.x}" cy="${q.y}" r="6" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="2.2"/><path d="M${q.x} ${q.y - 3}v6M${q.x - 2} ${q.y - 1}l2 -2l2 2M${q.x - 2} ${q.y + 1}l2 2l2 -2" stroke="${c}" stroke-width="1.2" fill="none"/>`
+          : `<path d="M${q.x} ${q.y}L${q.x2} ${q.y2}" stroke="${c}" stroke-width="3.2" stroke-dasharray="9 5" stroke-linecap="round" stroke-opacity=".9"/><text x="${(q.x + q.x2) / 2}" y="${(q.y + q.y2) / 2 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2.4" paint-order="stroke">${q.hz} cm</text>`;
+      });
+      if (this._grWvSel && this._grWvSel.fl === fl) { const w = this._grWvSel; g += `<path d="M${w.a[0]} ${w.a[1]}L${w.b[0]} ${w.b[1]}" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round" stroke-opacity=".55"/>`; }
+      if (edit && ed.ln.p && ed.ln.p.length) g += ed.ln.p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>`).join("");
+      svg.insertAdjacentHTML("beforeend", `<g class="grln" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* ---- Wandansicht: eine Wand von vorn – Boden, Decke, Leitungen (waagerecht in ihrer Höhe, senkrecht als Strich), Türen, Fenster, Steckdosen ---- */
+  _grWvSegs(P, fl) {   /* Wand-Teile und Raumkanten der Etage als Strecken [x1, y1, x2, y2] */
+    const out = []; (P.items || []).filter((i) => i.fl === fl).forEach((i) => {
+      if (i.t === "w") out.push([i.x, i.y, i.x2, i.y2]);
+      else if (i.t === "r" && !i.ds) { const p = Array.isArray(i.pts) && i.pts.length >= 3 ? i.pts : [[i.x, i.y], [i.x + i.w, i.y], [i.x + i.w, i.y + i.h], [i.x, i.y + i.h]]; p.forEach((q, k) => { const n = p[(k + 1) % p.length]; out.push([q[0], q[1], n[0], n[1]]); }); }
+    });
+    return out;
+  }
+  _grWvDist(sg, x, y) {   /* [Abstand zur Strecke, Lage entlang der Strecke in Pixeln, Länge, Abstand zur Geraden] */
+    const dx = sg[2] - sg[0], dy = sg[3] - sg[1], L = Math.hypot(dx, dy) || 1e-9, u = ((x - sg[0]) * dx + (y - sg[1]) * dy) / L, c = Math.max(0, Math.min(L, u));
+    return [Math.hypot(x - (sg[0] + (dx / L) * c), y - (sg[1] + (dy / L) * c)), u, L, Math.abs((x - sg[0]) * dy - (y - sg[1]) * dx) / L];   /* [4] = Abstand zur Geraden */
+  }
+  _grWvPick(P, fl, x, y) {
+    let best = null; this._grWvSegs(P, fl).forEach((sg) => { const d = this._grWvDist(sg, x, y)[0]; if (d <= 22 && (!best || d < best.d)) best = { d, sg }; });
+    return best ? { fl, a: [best.sg[0], best.sg[1]], b: [best.sg[2], best.sg[3]] } : null;
+  }
+  _grWvSvg(P, w, big) {
+    const sc = (this._sfScale ? this._sfScale() : 40) / 100, sg = [w.a[0], w.a[1], w.b[0], w.b[1]], Lpx = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]), Wcm = Math.round(Lpx / sc);
+    if (Wcm < 20) return "";
+    const rms = (P.items || []).filter((r) => r.t === "r" && r.fl === w.fl && !r.ds), mx = (sg[0] + sg[2]) / 2, my = (sg[1] + sg[3]) / 2;
+    const near = rms.filter((r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], x0 = Math.min(...p.map((q) => q[0])) - 16, x1 = Math.max(...p.map((q) => q[0])) + 16, y0 = Math.min(...p.map((q) => q[1])) - 16, y1 = Math.max(...p.map((q) => q[1])) + 16; return mx >= x0 && mx <= x1 && my >= y0 && my <= y1; });
+    const H = Math.max(200, Math.min(500, ...[Math.max(0, ...near.map((r) => r.hh || 0)) || 250])), S = big ? Math.max(0.4, Math.min(3, 820 / Wcm, 400 / H)) : Math.max(0.4, Math.min(0.9, 300 / Wcm)), PL = 34, PT = 14, Wp = Wcm * S, Hp = H * S, X = (u) => PL + (u / sc) * S * 1, Y = (h) => PT + Hp - h * S;
+    const on = (x, y, tol) => { const d = this._grWvDist(sg, x, y); return d[0] <= tol && d[1] >= -tol && d[1] <= Lpx + tol ? d[1] : null; };   /* Lage entlang der Wand oder null */
+    const Kc = Object.fromEntries(this._grLnK().map((k) => [k[0], k])); let g = "", leg = new Set();
+    for (let m = 0; m <= Wcm; m += 100) g += `<path d="M${PL + m * S} ${PT + Hp}v5" stroke="#64748b"/><text x="${PL + m * S}" y="${PT + Hp + 16}" text-anchor="middle" font-size="9" fill="#94a3b8">${m / 100} m</text>`;
+    [30, 115, 250].filter((h) => h <= H).forEach((h) => { g += `<path d="M${PL} ${Y(h)}H${PL + Wp}" stroke="#475569" stroke-dasharray="2 4" stroke-width=".8"/><text x="${PL - 4}" y="${Y(h) + 3}" text-anchor="end" font-size="9" fill="#94a3b8">${h}</text>`; });
+    (P.items || []).filter((i) => i.fl === w.fl && (i.t === "d" || i.t === "f")).forEach((i) => {
+      const u = on(i.x, i.y, 14); if (u == null) return; const cm = (u / sc) * 1, bw = (i.t === "d" ? 90 : 120), x0 = PL + Math.max(0, cm * S - (bw * S) / 2), wid = Math.min(bw * S, PL + Wp - x0), y0 = i.t === "d" ? Y(205) : Y(210), h0 = i.t === "d" ? 205 * S : 120 * S;
+      g += `<rect x="${x0}" y="${y0}" width="${wid}" height="${h0}" fill="${i.t === "d" ? "#7c5a2e" : "#38bdf8"}" fill-opacity=".28" stroke="${i.t === "d" ? "#c19a66" : "#7dd3fc"}" stroke-width="1.2"/><text x="${x0 + wid / 2}" y="${y0 + 11}" text-anchor="middle" font-size="9" fill="#e2e8f0">${i.t === "d" ? "Tür" : "Fenster"}</text>`;
+    });
+    (P.items || []).filter((i) => i.fl === w.fl && i.t === "h" && ["steckdose", "schalter", "lichtschalter"].includes(i.hk)).forEach((i) => {   /* Steckdosen und Schalter: maßstabsgetreu 8 × 8 cm, mit Ring und Beschriftung, damit man sie findet */
+      const u = on(i.x, i.y, 14); if (u == null) return; const k = i.hk, hh = i.hh != null ? i.hh : k === "steckdose" ? 30 : 105, cx = PL + (u / sc) * S, cy = Y(hh), r = 4 * S, c = k === "steckdose" ? "#fbbf24" : k === "lichtschalter" ? "#a3e635" : "#38bdf8", nm = k === "steckdose" ? "Steckdose" : k === "lichtschalter" ? "Lichtschalter" : "Schalter";
+      const ring = Math.max(r + 5, 11);
+      g += `<g><title>${nm} · ${hh} cm über dem Boden · Maß 8 × 8 cm</title><circle cx="${cx}" cy="${cy}" r="${ring}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-opacity=".5" stroke-dasharray="3 3"/><rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" rx="${Math.max(1, r * 0.2)}" fill="#0b1220" stroke="${c}" stroke-width="1.6"/>${k === "steckdose" ? `<circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="none" stroke="${c}" stroke-width="1"/><circle cx="${cx - r * 0.22}" cy="${cy}" r="${Math.max(0.6, r * 0.1)}" fill="${c}"/><circle cx="${cx + r * 0.22}" cy="${cy}" r="${Math.max(0.6, r * 0.1)}" fill="${c}"/>` : `<rect x="${cx - r * 0.55}" y="${cy - r * 0.62}" width="${r * 1.1}" height="${r * 1.24}" rx="${Math.max(0.8, r * 0.15)}" fill="none" stroke="${c}" stroke-width="1"/><rect x="${cx - r * 0.38}" y="${cy - r * 0.42}" width="${r * 0.76}" height="${r * 0.84}" rx="1" fill="${c}" fill-opacity="${k === "lichtschalter" ? 0.9 : 0.55}"/>`}<text x="${cx}" y="${cy - ring - 4}" text-anchor="middle" font-size="${big ? 11 : 9}" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2.5" paint-order="stroke">${nm} · ${hh} cm</text></g>`;
+    });
+    let n = 0;
+    (P.ln || []).filter((q) => q.fl === w.fl).forEach((q) => {
+      const c = (Kc[q.k] || Kc.strom)[2];
+      if (q.v) { const u = on(q.x, q.y, 14); if (u == null) return; n++; leg.add(q.k); const x = PL + (u / sc) * S, y0 = q.hz2 != null ? Y(q.hz2) : PT, y1 = q.hz2 != null ? Y(q.hz) : PT + Hp; g += `<path d="M${x} ${y0}V${y1}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>${q.hz2 != null ? `<text x="${x + 6}" y="${(y0 + y1) / 2}" font-size="9" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2" paint-order="stroke">${q.hz}–${q.hz2} cm</text>` : ""}`; return; }
+      const d1 = this._grWvDist(sg, q.x, q.y), d2 = this._grWvDist(sg, q.x2, q.y2), u1 = d1[1], u2 = d2[1];
+      if (d1[3] > 14 || d2[3] > 14 || (u1 < -14 && u2 < -14) || (u1 > Lpx + 14 && u2 > Lpx + 14)) return;   /* liegt entlang dieser Wand (auch wenn sie darüber hinausläuft, dann wird gekappt) */
+      n++; leg.add(q.k); const xa = PL + (Math.max(0, Math.min(Lpx, u1)) / sc) * S, xb = PL + (Math.max(0, Math.min(Lpx, u2)) / sc) * S;
+      g += `<path d="M${xa} ${Y(q.hz)}H${xb}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><text x="${(xa + xb) / 2}" y="${Y(q.hz) - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2" paint-order="stroke">${q.hz} cm</text>`;
+    });
+    let hit = ""; if (big) {
+      const q0 = this._grWvP, S0 = this._grLnSt();
+      g += `<g class="grwvcr" pointer-events="none" style="display:none"><path class="grwvcv" d="M0 ${PT}V${PT + Hp}" stroke="#fbbf24" stroke-width=".8" stroke-dasharray="3 3"/><path class="grwvch" d="M${PL} 0H${PL + Wp}" stroke="#fbbf24" stroke-width=".8" stroke-dasharray="3 3"/></g>`;
+      if (q0 && q0.k === "p" && S0.v) g += `<circle cx="${PL + q0.u * S}" cy="${Y(q0.h)}" r="6" fill="${(Kc[S0.k] || Kc.strom)[2]}" stroke="#fff" stroke-width="1.5"/><text x="${PL + q0.u * S + 9}" y="${Y(q0.h) + 3}" font-size="10" fill="#e2e8f0">unten ${q0.h} cm</text>`;
+      if (q0 && q0.k === "p" && !S0.v) g += `<circle cx="${PL + q0.u * S}" cy="${Y(q0.h)}" r="6" fill="${(Kc[S0.k] || Kc.strom)[2]}" stroke="#fff" stroke-width="1.5"/><text x="${PL + q0.u * S}" y="${Y(q0.h) - 10}" text-anchor="middle" font-size="10" fill="#e2e8f0">${q0.h} cm</text>`;
+      hit = `<rect class="grwvhit" x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="transparent" style="cursor:crosshair" data-pl="${PL}" data-pt="${PT}" data-s="${S}" data-w="${Wcm}" data-h="${H}" data-lpx="${Lpx}"/>`;
+    }
+    const lg = [...leg].map((k) => `<span><i style="background:${Kc[k][2]}"></i>${Kc[k][1]}</span>`).join("");
+    return `<div class="grwv"><div style="font-weight:700;margin:10px 0 4px">Wandansicht · ${String((Wcm / 100).toFixed(2)).replace(".", ",")} m × ${String((H / 100).toFixed(2)).replace(".", ",")} m</div>
+      <div style="overflow-x:auto"><svg viewBox="0 0 ${Math.round(PL + Wp + 14)} ${Math.round(PT + Hp + 24)}" ${big ? 'style="width:100%;max-height:78%"' : `width="${Math.round(PL + Wp + 14)}"`} role="img" aria-label="Wand von vorn"><rect x="${PL}" y="${PT}" width="${Wp}" height="${Hp}" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${PL - 6} ${PT + Hp}H${PL + Wp + 6}" stroke="#a8a29e" stroke-width="2.4"/>${g}${hit}</svg></div>
+      ${big ? `<div class="grwvh" style="margin:4px 0;font-size:.9rem;color:#fbbf24">${this._grAdd && this._grAdd("gr_leitungen") ? (this._grLnSt().sd ? `${{ d: "Steckdose", l: "Lichtschalter", s: "Schalter" }[this._grLnSt().sd]} setzen (8 × 8 cm): Stelle und Höhe auf der Wand antippen. Nochmal auf den Button tippen beendet das Setzen.` : this._grLnSt().v ? (this._grLnSt().vf ? "Senkrechte Leitung über die ganze Wand: Stelle antippen." : this._grWvP ? "Oberen Punkt antippen – gleiche Stelle, andere Höhe." : "Senkrechte Leitung: Unteren Punkt antippen (Stelle und Höhe).") : this._grWvP ? "Zweiten Punkt antippen – gleiche Höhe wie der erste." : "Leitung zeichnen: Ersten Punkt auf der Wand antippen (Stelle und Höhe).") : ""}</div>` : ""}${big ? `<div class="grseg" style="margin:2px 0 6px">${[["d", "🔌 Steckdose"], ["l", "💡 Lichtschalter"], ["s", "Schalter / Taster"]].map(([k, t]) => `<button class="${this._grLnSt().sd === k ? "on" : ""}" data-act="grxlnsd" data-v="${k}" style="font-weight:700">${t}${this._grLnSt().sd === k ? " setzen" : ""}</button>`).join("")}</div>` : ""}${big && this._grLnSt().v && !this._grLnSt().sd ? `<div class="grseg" style="margin:2px 0 6px"><button class="${this._grLnSt().vf ? "" : "on"}" data-act="grxlnvf" data-v="0">Von … bis (2 Tipps)</button><button class="${this._grLnSt().vf ? "on" : ""}" data-act="grxlnvf" data-v="1">Boden bis Decke (1 Tipp)</button></div>` : ""}<div class="mut sm" style="display:flex;gap:10px;flex-wrap:wrap">${lg || (n ? "" : "Keine Leitung an dieser Wand.")}<span>Maße: Höhe in cm über dem Boden</span></div>
+      <style>.grwv i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:4px}</style></div>`;
+  }
+  /* Schnitt-Ansicht (v0.18): das Haus von der Seite – Etagen übereinander (Keller unter dem Boden, Dach oben), Räume mit Name, Fläche und Höhe,
+     Dachschrägen aus „Boden & Höhe“. Ebene „Schnitt“ in der Ebenen-Leiste; das Bild erscheint über dem Plan. Keine Daten außer dem Plan nötig. */
+  _grSchBtn(html) {
+    if (this._grSlBtn) html = this._grSlBtn(html);
+    const on = !!this._grLy().sch;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="sch" aria-pressed="${on}"><i style="background:#94a3b8"></i>Schnitt</button>`);
+  }
+  _grSchSvg(P) {
+    const sc = (P.scale > 0 ? P.scale : 40) / 100, I = P.items || [], RK = { keller: 0, eg: 1, og: 2, dg: 3, dachboden: 4 }, DEF = { keller: 220, eg: 260, og: 250, dg: 250, dachboden: 200 };
+    const fls = (P.floors || []).map((f, n) => ({ f, n })).filter((o) => !o.f.ga && o.f.k !== "garage").sort((a, b) => (RK[a.f.k] ?? 1) - (RK[b.f.k] ?? 1) || a.n - b.n).map((o) => o.f);
+    const rms0 = (fl) => I.filter((r) => r.t === "r" && r.fl === fl.id && !r.ds), yr = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[0, r.y], [0, r.y + (r.h || 0)]]; return [Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[1]))]; };
+    const ay = fls.flatMap((f) => rms0(f)).map(yr), cut = ay.length ? (Math.min(...ay.map((q) => q[0])) + Math.max(...ay.map((q) => q[1]))) / 2 : 0;   /* Schnittlinie durch die Mitte des Hauses */
+    const rms = (fl) => { const a = rms0(fl), c = a.filter((r) => yr(r)[0] <= cut && yr(r)[1] >= cut); return c.length ? c : a; };
+    const bb = (r) => { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; };
+    const all = fls.flatMap((f) => rms(f)); if (!all.length) return "";
+    const X0 = Math.min(...all.map((r) => bb(r)[0])), X1 = Math.max(...all.map((r) => bb(r)[1])), W = Math.max(1, (X1 - X0) / sc);   /* cm */
+    const gF = (P.floors || []).filter((f) => f.k === "garage" && !f.ga), gR = gF.flatMap((f) => rms0(f)), gB = gR.length ? [Math.min(...gR.map((r) => bb(r)[0])), Math.max(...gR.map((r) => bb(r)[1]))] : null, GW = gB ? (gB[1] - gB[0]) / sc : 0, Wt = W + (GW ? 60 + GW : 0);   /* Garage steht neben dem Haus auf Geländehöhe */
+    const SL = 24, rows = fls.map((f) => { const rs = rms(f); const H = Math.max(...rs.map((r) => r.hh || 0), rs.length ? DEF[f.k] || 250 : 0) || DEF[f.k] || 250; return { f, rs, H: f.hl ? Math.round(H / 2) : H }; }).filter((o) => o.rs.length);
+    if (!rows.length) return "";
+    const below = rows.filter((o) => o.f.k === "keller"), above = rows.filter((o) => o.f.k !== "keller"), hAbove = above.reduce((t, o) => t + o.H + SL, 0) + 140, hBelow = below.reduce((t, o) => t + o.H + SL, 0) + 40;
+    const S = Math.min(560 / Wt, 330 / (hAbove + hBelow)), PX = 70, gx = (x) => PX + ((x - X0) / sc) * S, Wp = Wt * S, Wh = W * S, g0 = 20 + hAbove * S;   /* g0 = Geländelinie */
+    let s = `<rect x="${PX - 30}" y="${g0}" width="${Wp + 60}" height="${hBelow * S}" fill="#6b4b2e" fill-opacity=".28"/><path d="M${PX - 30} ${g0}H${PX + Wp + 30}" stroke="#a8a29e" stroke-width="2"/>`;
+    let y = g0;
+    below.forEach((o) => { const top = y; y += (o.H + SL) * S; s += this._grSchRow(o, top, S, gx, SL, sc, true); });
+    y = g0; const top0 = g0;
+    above.forEach((o) => { y -= (o.H + SL) * S; s += this._grSchRow(o, y, S, gx, SL, sc, false); });
+    if (gB) gF.forEach((f) => { const rs = rms0(f), HG = Math.max(...rs.map((r) => r.hh || 0), 250); rs.forEach((r) => { const [a, b] = this._grSchBb(r), x = PX + (W + 60 + (a - gB[0]) / sc) * S, w = ((b - a) / sc) * S, hh = (r.hh || HG) * S; s += `<path d="M${x} ${g0}V${g0 - hh}H${x + w}V${g0}Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><path d="M${x - 3} ${g0 - hh}L${x + w / 2} ${g0 - hh - 22 * S}L${x + w + 3} ${g0 - hh}Z" fill="#7f1d1d" fill-opacity=".45" stroke="#fca5a5" stroke-width="1.2"/><text x="${x + w / 2}" y="${g0 - hh / 2}" text-anchor="middle" font-size="${Math.max(8, Math.min(12, w / 7))}" font-weight="700" fill="#e2e8f0">${esc(r.n || f.n || "Garage")}</text>`; }); });
+    const rf = Math.min(Wh * 0.28, 130 * S); s = `<path d="M${PX - 10} ${y}L${PX + Wh / 2} ${y - rf}L${PX + Wh + 10} ${y}Z" fill="#7f1d1d" fill-opacity=".55" stroke="#fca5a5" stroke-width="1.6"/>` + s;
+    return `<svg viewBox="0 0 ${Math.round(Wp + PX + 40)} ${Math.round(g0 + hBelow * S + 24)}" width="100%" style="max-height:min(52vh,420px)" role="img" aria-label="Schnitt durchs Haus">${s}<text x="${PX + Wp}" y="${Math.round(g0 + hBelow * S + 18)}" text-anchor="end" font-size="10" fill="#94a3b8">Schnitt in der Mitte des Hauses · Breite ${String((W / 100).toFixed(1)).replace(".", ",")} m</text></svg>`;
+  }
+  _grSchRow(o, top, S, gx, SL, sc, keller) {
+    const H = o.H, h = H * S, nm = String(o.f.n || ""); let s = `<rect x="${gx(Math.min(...o.rs.map((r) => this._grSchBb(r)[0]))) - 4}" y="${top + (keller ? 0 : h)}" width="${(Math.max(...o.rs.map((r) => this._grSchBb(r)[1])) - Math.min(...o.rs.map((r) => this._grSchBb(r)[0]))) / sc * S + 8}" height="${SL * S}" fill="#475569" fill-opacity=".9"/>`;
+    const yT = keller ? top + SL * S : top;
+    o.rs.forEach((r) => {
+      const [a, b] = this._grSchBb(r), x = gx(a), w = ((b - a) / sc) * S, hh = (r.hh || H) * S, kn = r.dn && (r.sd === "w" || r.sd === "o") ? (r.kn || 100) * S : 0;
+      let d = `M${x} ${yT + h}V${yT + h - hh}H${x + w}V${yT + h}Z`;
+      if (kn) { const run = Math.min(w, ((r.hh || H) - (r.kn || 100)) / Math.tan(((r.dn || 35) * Math.PI) / 180) * S), top2 = yT + h - hh; d = r.sd === "w" ? `M${x} ${yT + h}V${yT + h - kn}L${x + run} ${top2}H${x + w}V${yT + h}Z` : `M${x} ${yT + h}V${top2}H${x + w - run}L${x + w} ${yT + h - kn}V${yT + h}Z`; }
+      s += `<path d="${d}" fill="${keller ? "#334155" : "#1e293b"}" stroke="#94a3b8" stroke-width="1.4"/>`;
+      const fs = Math.max(8, Math.min(13, w / 7)); s += `<text x="${x + w / 2}" y="${yT + h - hh / 2}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#e2e8f0">${esc(r.n || "")}</text><text x="${x + w / 2}" y="${yT + h - hh / 2 + fs + 2}" text-anchor="middle" font-size="${Math.max(7, fs - 2)}" fill="#94a3b8">${String(((r.hh || H) / 100).toFixed(2)).replace(".", ",")} m</text>`;
+    });
+    return s + `<text x="64" y="${yT + h - h / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" fill="#e2e8f0">${esc(nm)}</text>`;
+  }
+  _grSchBb(r) { const p = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, 0], [r.x + (r.w || 0), 0]]; return [Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0]))]; }
+  _grSchDraw(sr) {
+    if (!sr || !this._grLy().sch) return; const P = this._grPlan(); if (!P || P.error) return;
+    const svg = sr.querySelector("svg.grzsvg"); if (!svg || !svg.parentNode || sr.querySelector(".grsch")) return;
+    const g = this._grSchSvg(P); const html = `<div class="grsch" style="margin:8px 0;padding:10px;border-radius:14px;background:#ffffff0d"><div style="font-weight:700;margin-bottom:6px">Schnitt durchs Haus</div>${g || '<div class="mut sm">Für den Schnitt braucht der Plan mindestens einen Raum.</div>'}</div>`;
+    svg.parentNode.insertAdjacentHTML("beforebegin", html);
+  }
+  /* C4 Gerätestrom im Plan (v0.18): Waschmaschine, Trockner, Spülmaschine … lassen sich mit einem Gerät aus Modul 4 verbinden (Feld gd).
+     Ebene „Geräte“: am Gerät steht „läuft · Watt“ oder „fertig · Uhrzeit“, in der Raumecke der Verbrauch des Tages. */
+  _grGdBtn(html) {
+    const on = !!this._grLy().gd;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="gd" aria-pressed="${on}"><i style="background:#22d3ee"></i>Geräte</button>`);
+  }
+  _grGdDevs() { if (this._gsLoad) this._gsLoad(); if (!this._gsD && !this._grGdRq) { this._grGdRq = 1; setTimeout(() => { this._grGdRq = 0; if (this._grLy().gd || (this._sfEd && this._sfEd.sel)) this._render(); }, 1500); } const D = this._gsD; return D && Array.isArray(D.devices) ? D.devices : []; }
+  _grGdBox(sel) {
+    if (!sel || sel.t !== "o") return "";
+    const L = this._grGdDevs(); if (!L.length) return "";
+    return `<div class="sffld" style="margin:6px 0"><label>Gerät aus Gerätestrom</label><div class="grseg"><button class="${sel.gd ? "" : "on"}" data-act="grxgd" data-v="">Keins</button>${L.map((d) => `<button class="${sel.gd === d.id ? "on" : ""}" data-act="grxgd" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div></div>`;
+  }
+  _grGdAct(v) { const ed = this._sfEd, cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur) return true; this._sfSnap(); if (v) cur.gd = v; else delete cur.gd; this._render(); return true; }
+  /* C11 Saugroboter: in welchem Raum der Roboter gerade ist – aus einem Attribut (current_room, room …) oder dem Begleit-Sensor „…_current_room“, verglichen mit den Raumnamen im Plan.
+     Rückgabe: [{ room: Raum-Eintrag des Plans, name, state }] für laufende Roboter */
+  _grRobots(P) {
+    const st = (this._hass && this._hass.states) || {}, norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9äöüß]/g, ""), rooms = (P.items || []).filter((r) => r.t === "r" && !r.ds && String(r.n || "").trim()), out = [];
+    Object.keys(st).filter((e) => e.startsWith("vacuum.")).forEach((e) => {
+      const s = st[e], run = ["cleaning", "returning", "paused", "error"].includes(s.state); if (!run) return;
+      const A = s.attributes || {}, base = e.slice(7), cand = [A.current_room, A.room, A.room_name, A.current_segment_name, A.segment_name, (st["sensor." + base + "_current_room"] || {}).state, (st["sensor." + base + "_room"] || {}).state].filter((v) => v && !["unknown", "unavailable", "none"].includes(String(v).toLowerCase()));
+      const hit = cand.map((c) => rooms.find((r) => norm(r.n) === norm(c) || (norm(c).length > 3 && (norm(r.n).includes(norm(c)) || norm(c).includes(norm(r.n)))))).find(Boolean);
+      if (hit) out.push({ room: hit, name: A.friendly_name || base, state: s.state });
+    });
+    return out;
+  }
+  _grGdDraw(sr) {
+    if (!sr || !this._grLy().gd) return; const P = this._grPlan(); if (!P || P.error) return;
+    const D = this._grGdDevs(), by = Object.fromEntries(D.map((d) => [d.id, d])), now = Date.now() / 1000, hm = (t) => new Date(t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const kw = (v) => String(v.toFixed(v < 10 ? 2 : 1)).replace(".", ",");
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grgd")) return; const fl = svg.dataset.fl; let g = ""; const sum = {};
+      (P.items || []).filter((i) => i.t === "o" && i.fl === fl && i.gd && by[i.gd]).forEach((i) => {
+        const d = by[i.gd], cx = i.x + (i.w || 0) / 2, cy = i.y + (i.h || 0) / 2, w = (d.w || []).reduce((t, q) => t + q, 0), ts = d.last && d.last.ts;
+        const txt = d.running ? `läuft · ${Math.round(w)} W` : ts && now - ts < 10800 ? `fertig · ${hm(ts)}` : "";
+        if (txt) { const c = d.running ? "#22c55e" : "#f59e0b", wd = txt.length * 6.4 + 14; g += `<rect x="${cx - wd / 2}" y="${cy - 9}" width="${wd}" height="18" rx="9" fill="#0b1220" fill-opacity=".9" stroke="${c}" stroke-width="1.6"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c}">${esc(txt)}</text>`; }
+        const r = (P.items || []).find((q) => q.t === "r" && q.fl === fl && !q.ds && this._grInRoom(q, cx, cy)); if (r) sum[r.id] = (sum[r.id] || 0) + ((d.day && d.day.kwh) || 0);
+      });
+      this._grRobots(P).filter((b) => b.room.fl === fl).forEach((b) => {
+        const r = b.room, pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], cx = pts.reduce((t, q) => t + q[0], 0) / pts.length, cy = pts.reduce((t, q) => t + q[1], 0) / pts.length + 26, tx = { cleaning: "saugt", returning: "fährt zurück", paused: "Pause", error: "Störung" }[b.state] || b.state, nm = b.name.length > 12 ? b.name.slice(0, 11) + "…" : b.name, wd = (tx.length + nm.length + 3) * 6.4 + 24, c = b.state === "error" ? "#ef4444" : "#22d3ee";
+        g += `<rect x="${cx - wd / 2}" y="${cy - 10}" width="${wd}" height="20" rx="10" fill="#0b1220" fill-opacity=".92" stroke="${c}" stroke-width="1.8"/><circle cx="${cx - wd / 2 + 12}" cy="${cy}" r="5" fill="none" stroke="${c}" stroke-width="1.8"/><text x="${cx + 7}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">${esc(nm)}: ${tx}</text>`;
+      });
+      Object.keys(sum).forEach((id) => {
+        const r = (P.items || []).find((q) => q.id === id), pts = Array.isArray(r.pts) && r.pts.length >= 3 ? r.pts : [[r.x, r.y], [r.x + r.w, r.y + r.h]], x1 = Math.max(...pts.map((q) => q[0])), y0 = Math.min(...pts.map((q) => q[1]));
+        g += `<text x="${x1 - 8}" y="${y0 + 20}" text-anchor="end" font-size="12" font-weight="800" fill="#67e8f9" stroke="#0b1220" stroke-width="3" paint-order="stroke">${kw(sum[id])} kWh heute</text>`;
+      });
+      if (g) svg.insertAdjacentHTML("beforeend", `<g class="grgd" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* ================= Modul 0 · v0.18 F1 (Rest): Schrägen im Plan, Treppen-Gegenstück, unbeheizt, Reihenfolge, Split-Level, Balkon-Anteil =================
+     Dachschrägen werden im Plan schraffiert: unter 1 m dicht (zählt nicht), 1–2 m locker (zählt halb), dazwischen Höhenlinien bei 1 m und 2 m.
+     Die Treppe einer Etage erscheint auf der Etage darüber und darunter als gestrichelter Schatten mit Pfeil. Etagen lassen sich verschieben,
+     als unbeheizt oder halbe Etage (Split-Level) markieren; Balkon und Terrasse zählen anteilig (25 oder 50 %) zur Wohnfläche. */
+  _grSlBtn(html) {
+    if (this._grVbBtn) html = this._grVbBtn(html);
+    const on = this._grLy().sl !== false;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1<button class="${on ? "on" : ""}" data-act="grxly" data-k="sl" aria-pressed="${on}"><i style="background:#f59e0b"></i>Schrägen</button>`);
+  }
+  /* Schraffur und Höhenlinien eines Raums mit Dachschräge als SVG-Text; id = eindeutige Nummer für die Schnittfläche */
+  _grSlSvg(P, r, id) {
+    if (!r || !r.sd || !r.dn) return "";
+    const sc = P.scale > 0 ? P.scale : 40, tan = Math.tan((r.dn * Math.PI) / 180), kn = r.kn || 0, hh = r.hh || 250;
+    const d1 = ((100 - kn) / tan / 100) * sc, d2 = ((200 - kn) / tan / 100) * sc, dm = ((hh - kn) / tan / 100) * sc;   /* Abstand der Linien von der niedrigen Kante in Plan-Einheiten */
+    const x0 = r.x, y0 = r.y, w = r.w, h = r.h, hor = r.sd === "n" || r.sd === "s", len = hor ? h : w;
+    const band = (a, b) => { a = Math.max(0, a); b = Math.min(len, b); if (b <= a) return null; if (r.sd === "n") return [x0, y0 + a, w, b - a]; if (r.sd === "s") return [x0, y0 + h - b, w, b - a]; if (r.sd === "w") return [x0 + a, y0, b - a, h]; return [x0 + w - b, y0, b - a, h]; };
+    const line = (d) => { if (d <= 0 || d >= len) return ""; if (r.sd === "n") return `M${x0} ${y0 + d}h${w}`; if (r.sd === "s") return `M${x0} ${y0 + h - d}h${w}`; if (r.sd === "w") return `M${x0 + d} ${y0}v${h}`; return `M${x0 + w - d} ${y0}v${h}`; };
+    const clip = Array.isArray(r.pts) && r.pts.length >= 3 ? `<clipPath id="grsc${id}"><path d="M${r.pts.map((q) => q.join(" ")).join("L")}Z"/></clipPath>` : `<clipPath id="grsc${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath>`;
+    const rect = (b, f) => b ? `<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${f}"/>` : "";
+    let s = `<defs>${clip}<pattern id="grsd${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" stroke="#f59e0b" stroke-width="1.6" stroke-opacity=".75"/></pattern><pattern id="grsl${id}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v12" stroke="#f59e0b" stroke-width="1" stroke-opacity=".5"/></pattern></defs><g clip-path="url(#grsc${id})">`;
+    s += rect(band(0, d1), `url(#grsd${id})`) + rect(band(d1, d2), `url(#grsl${id})`);
+    [[d1, "1 m"], [d2, "2 m"]].forEach(([d, t]) => { const p = line(d); if (!p) return; const tx = hor ? x0 + w - 4 : (r.sd === "w" ? x0 + d : x0 + w - d) + 3, ty = hor ? (r.sd === "n" ? y0 + d : y0 + h - d) - 3 : y0 + 11; s += `<path d="${p}" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 3"/><text x="${tx}" y="${ty}" ${hor ? 'text-anchor="end"' : ""} font-size="9" font-weight="700" fill="#fbbf24" stroke="#0b1220" stroke-width="2" paint-order="stroke">${t}</text>`; });
+    if (dm < len && dm > 0) { const p = line(dm); if (p) s += `<path d="${p}" stroke="#f59e0b" stroke-width="1" stroke-opacity=".6"/>`; }
+    return s + "</g>";
+  }
+  /* Treppen anderer Etagen: Gegenstück auf der Etage darüber und darunter (Reihenfolge der Etagen im Plan, Grundstück ausgenommen) */
+  _grStGhost(P, fl) {
+    const F = (P.floors || []).filter((f) => !f.ga), RK = { keller: 0, garage: 1, eg: 1, og: 2, dg: 3, dachboden: 4 }, order = F.map((f, n) => ({ f, n })).sort((a, b) => (RK[a.f.k] ?? 1) - (RK[b.f.k] ?? 1) || a.n - b.n).map((o) => o.f);
+    const i = order.findIndex((f) => f.id === fl); if (i < 0) return "";
+    let g = "";
+    [[i - 1, "↑"], [i + 1, "↓"]].forEach(([j, ar]) => {
+      const o = order[j]; if (!o) return;
+      (P.items || []).filter((q) => q.t === "s" && q.fl === o.id).forEach((q) => {
+        const w = q.w || 60, h = q.h || 90, near = (P.items || []).some((z) => z.t === "s" && z.fl === fl && Math.abs(z.x - q.x) < 20 && Math.abs(z.y - q.y) < 20);
+        if (near) return;
+        g += `<g opacity=".8"><rect x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3" fill="#38bdf8" fill-opacity=".1" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${q.x + w / 2}" y="${q.y + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#7dd3fc">${ar}</text><text x="${q.x + w / 2}" y="${q.y + h + 11}" text-anchor="middle" font-size="9" fill="#7dd3fc" stroke="#0b1220" stroke-width="2" paint-order="stroke">Treppe ${esc(o.n)}</text></g>`;
+      });
+    });
+    return g;
+  }
+  _grSlDraw(sr) {
+    if (!sr) return; const ed = this._sfEd, P = ed ? ed.plan : this._grPlan(); if (!P || P.error) return;
+    sr.querySelectorAll("svg.grzsvg, svg.sfpe").forEach((svg) => {
+      if (svg.querySelector(".grsl")) return; const fl = svg.dataset.fl || (this._sfFl ? this._sfFl() : ((P.floors || [])[0] || {}).id); let g = "", n = 0;
+      if (this._grLy().sl !== false) (P.items || []).filter((r) => r.t === "r" && r.fl === fl && r.sd && !r.ds).forEach((r) => { g += this._grSlSvg(P, r, `${fl}_${n++}`.replace(/[^A-Za-z0-9_]/g, "")); });
+      g += this._grStGhost(P, fl);
+      if (g) svg.insertAdjacentHTML("beforeend", `<g class="grsl" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Zusatz im Etagen-Blatt: unbeheizt, halbe Etage, verschieben; dazu Balkon-Anteil für das ganze Haus */
+  _grFloorXBox(fl) {
+    const ed = this._sfEd; if (!ed || !fl) return "";
+    const b = (a, v, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`, i = ed.plan.floors.findIndex((f) => f.id === fl.id), bk = ed.plan.bk || 0;
+    return `<div class="mut sm" style="margin:8px 0 4px">Etage</div><div class="gschips">${b("grxub", fl.ub ? 0 : 1, "Unbeheizt", !!fl.ub)}${b("grxhl", fl.hl ? 0 : 1, "Halbe Etage", !!fl.hl)}${i > 0 ? b("grxfm", -1, "← nach vorn", false) : ""}${i < ed.plan.floors.length - 1 ? b("grxfm", 1, "nach hinten →", false) : ""}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Balkon und Terrasse zur Wohnfläche</div><div class="gschips">${[[0, "Nicht"], [25, "25 %"], [50, "50 %"]].map(([v, t]) => b("grxbk", v, t, bk === v)).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Möbelliste (je Raum, mit Maßen)</div><div class="gschips"><button class="gsch" data-act="grxmbl">Ansehen und drucken</button><button class="gsch" data-act="grxmblcsv">Als Tabelle (CSV)</button></div>
+      <div class="mut sm">Unbeheizt: ohne Heizung. Halbe Etage: Split-Level, im Schnitt halb hoch.</div>`;
+  }
+  _grFloorXAct(a, b) {
+    if (!["grxub", "grxhl", "grxfm", "grxbk"].includes(a)) return false;
+    const ed = this._sfEd; if (!ed) return true; const v = Number(b.dataset.v), F = ed.plan.floors, id = this._sfFl(), i = F.findIndex((f) => f.id === id); if (i < 0) return true;
+    this._sfSnap();
+    if (a === "grxub" || a === "grxhl") { const k = a === "grxub" ? "ub" : "hl"; if (v) F[i][k] = 1; else delete F[i][k]; }
+    else if (a === "grxfm") { const j = i + v; if (j >= 0 && j < F.length) { [F[i], F[j]] = [F[j], F[i]]; } }
+    else { if (v) ed.plan.bk = v; else delete ed.plan.bk; }
+    this._render(); return true;
+  }
+  /* ================= Modul 0 · Gegenstands-Pakete als Addon (Konzept F2) =================
+     Ein Paket (Addon „gp_<name>“ aus dem Katalog oder mitgeliefert, oder ein eigenes aus einer Datei) bringt Gegenstände mit Bild von oben.
+     Sie erscheinen im Katalog als eigene Kategorie. Der Plan speichert nur „pk_<paket>_<gegenstand>“ mit Größe und Ort: wird das Paket
+     entfernt, bleibt der Gegenstand als gestrichelter Kasten „aus Paket entfernt“ stehen, nichts verschwindet. Nur mit Sponsor Max. */
+  /* alle aktiven Pakete: [{ pid, name, items, own }] – Addons mit kind „pack“ und eigene Pakete des Hauses */
+  _grPkgs() {
+    if (!this._grAdd || !this._grAdd("gr_pakete")) return [];
+    const S = this._ad && this._ad.d, out = [];
+    ((S && S.addons) || []).filter((a) => a.kind === "pack" && a.installed && a.status === "on" && a.pack && a.pack.items).forEach((a) => out.push({ pid: a.pack.id, name: a.pack.name || a.name, items: a.pack.items, own: false, aid: a.id, v: a.cur || a.version, comm: !!a.community }));
+    const own = (this._grS0().d || {}).packs || {};
+    Object.values(own).forEach((p) => { if (!out.some((x) => x.pid === p.id)) out.push({ pid: p.id, name: p.name, items: p.items, own: true, v: p.v }); });
+    return out;
+  }
+  /* Katalog mit den Gegenständen der aktiven Pakete ergänzen (jedes Mal neu, damit Installieren und Entfernen sofort wirken) */
+  _grMK() {
+    const K = this._grMKb(); Object.keys(K.by).forEach((k) => { if (k.startsWith("pk_")) delete K.by[k]; }); Object.keys(K.G).forEach((g) => { if (g.startsWith("pk_")) delete K.G[g]; });
+    this._grPkgs().forEach((p) => {
+      const g = `pk_${p.pid}`; K.G[g] = [`${p.name} (Paket)`, "#c084fc"];
+      p.items.forEach((x) => { K.by[`pk_${p.pid}_${x.id}`] = { k: `pk_${p.pid}_${x.id}`, n: x.n, g, w: x.w, h: x.h, sh: "", pk: x.svg, d: x.d || [] }; });
+    });
+    return K;
+  }
+  /* Gegenstand aus einem Paket, das nicht (mehr) da ist: gestrichelter Kasten „Aus Paket entfernt“ */
+  _grPkGone(i) { return String(i.ok || "").startsWith("pk_") ? { k: i.ok, n: "Aus Paket entfernt", g: "wohnen", w: i.w || 60, h: i.h || 60, sh: "", gone: 1, d: [] } : null; }
+  /* Bild eines Paket-Gegenstands: auf die Größe gezogen, Farben F und S aus dem Plan-Stil */
+  _grPkSvg(k, x, y, w, h, S, F) {
+    if (k.gone) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${S}" stroke-width="1.2" stroke-dasharray="5 4" stroke-opacity=".7"/><path d="M${x} ${y}L${x + w} ${y + h}M${x + w} ${y}L${x} ${y + h}" stroke="${S}" stroke-width=".7" stroke-opacity=".4"/>`;
+    const sx = w / 100, sy = h / 100, sw = (1.3 / Math.max(0.01, (sx + sy) / 2)).toFixed(2), body = String(k.pk).replace(/="F"/g, `="${F}"`).replace(/="S"/g, `="${S}"`);
+    return `<g transform="translate(${x} ${y}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})" stroke-width="${sw}" stroke-linejoin="round">${body}</g>`;
+  }
+  /* Eigene Pakete und Überblick im Pakete-Kasten des Plans */
+  _grPkgBox() {
+    const P = this._grPkgs(), own = P.filter((p) => p.own), add = P.filter((p) => !p.own);
+    return `<div class="mut sm" style="margin:8px 0 4px">Pakete aus dem Katalog: ${add.length ? add.map((p) => `<b>${esc(p.name)}</b> (${p.items.length})`).join(", ") : "keine installiert"}. Mehr unter Einstellungen › Addons.</div>
+      ${own.length ? `<div class="mut sm" style="margin:6px 0 4px">Eigene Pakete</div>${own.map((p) => `<div class="grwall ok">${ic("layers", 14)}<span>${esc(p.name)} · ${p.items.length} Teile</span><button class="btn2" data-act="grxpksave" data-v="${esc(p.pid)}">Sichern</button><button class="btn2" data-act="grxpkdel" data-v="${esc(p.pid)}">Entfernen</button></div>${p.items.length > 1 ? `<details class="grtkd" style="margin:-2px 0 6px"><summary>Einzelne Teile entfernen</summary>${p.items.map((x) => `<div class="grlnr"><span>${esc(x.n)}</span><button data-act="grxpkdi" data-v="${esc(p.pid)}:${esc(x.id)}" aria-label="${esc(x.n)} entfernen">${ic("close", 12)}</button></div>`).join("")}</details>` : ""}`).join("")}` : ""}
+      ${this._grCiBox ? this._grCiBox() : ""}
+      <div class="gbtns" style="margin-top:6px"><button class="btn2" data-act="grxpkimp">${ic("upload", 14)} Eigenes Paket einlesen (Datei)</button></div>`;
+  }
+  _grPkgAct(a, b) {
+    if (!["grxpkimp", "grxpksave", "grxpkdel", "grxpkdi"].includes(a)) return false;
+    const v = b.dataset.v;
+    if (a === "grxpksave") {
+      const p = ((this._grS0().d || {}).packs || {})[v]; if (!p) return true;
+      const u = URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: "application/json" })), l = document.createElement("a"); l.href = u; l.download = `paket_${p.id}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true;
+    }
+    if (a === "grxpkdi") { const [pid, iid] = String(v).split(":"); this._hass.callWS({ type: "fenster_heizung/gr_set", pack_item_del: [pid, iid] }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
+    if (a === "grxpkdel") { this._hass.callWS({ type: "fenster_heizung/gr_set", pack_del: v }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 400000) { this._toast("Die Datei ist zu groß für ein Paket."); return; }
+      const rd = new FileReader();
+      rd.onload = () => { let j; try { j = JSON.parse(String(rd.result)); } catch (_) { this._toast("Die Datei ist kein Paket (kein gültiges JSON)."); return; }
+        this._hass.callWS({ type: "fenster_heizung/gr_set", pack_import: j }).then((r) => { this._grS0().d = r; this._toast("Paket eingelesen."); this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); };
+      rd.readAsText(f);
+    };
+    inp.click(); return true;
+  }
+  /* ================= Modul 0 · E2c Rest: Varianten, Sets nach Raumart, Möbelliste, eigene Gegenstände =================
+     Varianten: ein Gegenstand hat mehrere Größen (Bett 90 bis 200 cm, Sofa 2-/3-Sitzer, Kühlschrank einzeln oder Side-by-Side) – frei für alle.
+     Sets nach Raumart: im Blatt „Boden & Höhe“ schlägt der Baukasten zum Raumnamen ein Set vor (Bad → „Bad komplett“) – Max.
+     Möbelliste: je Raum alle Gegenstände mit Maßen, zum Drucken oder als Tabelle (CSV) – für alle, zum Beispiel für einen Umzug.
+     Eigene Gegenstände: Name, Größe und Form wählen; sie landen im eigenen Paket „Eigene Gegenstände“ und lassen sich mit „Sichern“ teilen – Max. */
+  _grVars() {
+    return { bett: [["140×200", 140, 200], ["160×200", 160, 200], ["180×200", 180, 200], ["200×200", 200, 200]], bett1: [["90×200", 90, 200], ["100×200", 100, 200], ["120×200", 120, 200]],
+      sofa: [["2-Sitzer", 160, 90], ["3-Sitzer", 220, 90], ["4-Sitzer", 280, 95], ["Ecke", 260, 160]], sessel: [["Klein", 70, 70], ["Normal", 80, 80], ["Groß", 95, 90]],
+      kuehlschrank: [["Einzeln", 60, 65], ["Side-by-Side", 90, 70]], tisch: [["4 Personen", 140, 80], ["6 Personen", 180, 90], ["8 Personen", 240, 100]],
+      schrank: [["100 cm", 100, 60], ["150 cm", 150, 60], ["200 cm", 200, 60], ["250 cm", 250, 60]], kleiderschrank: [["150 cm", 150, 60], ["200 cm", 200, 60], ["250 cm", 250, 60], ["300 cm", 300, 60]],
+      teppich: [["160×230", 160, 230], ["200×300", 200, 300], ["240×340", 240, 340]], kommode: [["80 cm", 80, 50], ["120 cm", 120, 50], ["160 cm", 160, 50]] };
+  }
+  _grVarRow(sel) {
+    if (!sel || sel.t !== "o") return ""; const V = (this._grVars()[sel.ok] || []); if (!V.length) return "";
+    const sc = this._sfScale ? this._sfScale() : 40, cm = (px) => Math.round((px / sc) * 100), r90 = Math.round((sel.r || 0) / 90) % 2 === 1;
+    const wc = cm(sel.w), hc = cm(sel.h);
+    return `<div class="sffld" style="margin:6px 0"><label>Größe wählen</label><div class="grseg">${V.map((v, n) => `<button class="${Math.abs(wc - v[1]) < 4 && Math.abs(hc - v[2]) < 4 ? "on" : ""}" data-act="grxvar" data-v="${n}">${v[0]}</button>`).join("")}</div></div>`;
+  }
+  _grNeoRot(sel) { return this._grNeoRot0(sel) + this._grVarRow(sel) + (this._grVbProps ? this._grVbProps(sel) : ""); }
+  _grExtraAct(a, b) {
+    const ed = this._sfEd, v = b.dataset.v;
+    if (a === "grxvar") {
+      const cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur) return true; const V = this._grVars()[cur.ok]; if (!V || !V[Number(v)]) return true;
+      const sc = this._sfScale(), c = V[Number(v)], cx = cur.x + cur.w / 2, cy = cur.y + cur.h / 2; this._sfSnap();
+      cur.w = Math.max(4, Math.round((c[1] / 100) * sc)); cur.h = Math.max(4, Math.round((c[2] / 100) * sc)); cur.x = Math.round(cx - cur.w / 2); cur.y = Math.round(cy - cur.h / 2); this._render(); return true;
+    }
+    if (a === "grxpaksug") { const T = this._grFloorTargets ? this._grFloorTargets() : [], r = T[0]; if (!ed || !r || !this._grAdd("gr_pakete")) return true; this._sfSnap(); const was = this._grPak; this._grPak = v; this._grPakPlace(ed.plan, r.fl, r.x + r.w / 2, r.y + r.h / 2); this._grPak = was; this._render(); return true; }
+    if (a === "grxmbl") { this._grMoebelOpen(false); return true; }
+    if (a === "grxmblcsv") { this._grMoebelOpen(true); return true; }
+    if (a === "grxcishape") { this._grCiSt().f = v; this._render(); return true; }
+    if (a === "grxciadd") { this._grCiAdd(); return true; }
+    return false;
+  }
+  /* Set zur Raumart vorschlagen */
+  _grPakSugBox(T) {
+    if (!T || T.length !== 1 || !this._grAdd || !this._grAdd("gr_pakete")) return ""; const n = String(T[0].n || "").toLowerCase();
+    const id = /bad|wc|dusch/.test(n) ? "bad" : /schlaf/.test(n) ? "schlaf" : /wohn/.test(n) ? "wohn" : /küche|kueche/.test(n) ? "kuechel" : /büro|buero|arbeit|office/.test(n) ? "office" : /ess/.test(n) ? "essen6" : /terrasse|balkon/.test(n) ? "terr" : "";
+    const p = id && this._grPakL().find((q) => q[0] === id); if (!p) return "";
+    return `<div class="grpsec"><b>Einrichten <i class="spntier">Max</i></b><div class="mut sm" style="margin:4px 0">Passend zu „${esc(T[0].n)}“:</div><button class="btn2 on" data-act="grxpaksug" data-v="${id}">${esc(p[1])} einsetzen · ${p[2].length} Teile</button></div>`;
+  }
+  /* Möbelliste: Gegenstände je Raum (Mitte des Gegenstands im Raum), Maße in cm */
+  _grMoebel(P) {
+    const sc = P.scale > 0 ? P.scale : 40, fn = Object.fromEntries((P.floors || []).map((f) => [f.id, f.n || f.id])), rooms = (P.items || []).filter((r) => r.t === "r" && !r.ds), out = [];
+    (P.items || []).filter((i) => i.t === "o").forEach((i) => {
+      const cx = i.x + (i.w || 0) / 2, cy = i.y + (i.h || 0) / 2, r = rooms.find((q) => q.fl === i.fl && this._grInRoom && this._grInRoom(q, cx, cy)), k = this._grMk(i);
+      out.push({ fl: fn[i.fl] || "", room: r ? r.n || "Raum" : "ohne Raum / außen", name: (i.n ? i.n + " · " : "") + k.n, w: Math.round((i.w / sc) * 100), h: Math.round((i.h / sc) * 100), hh: i.hh || "" });
+    });
+    return out.sort((a, b) => a.fl.localeCompare(b.fl, "de") || a.room.localeCompare(b.room, "de") || a.name.localeCompare(b.name, "de"));
+  }
+  _grMoebelOpen(csv) {
+    const P = this._sfEd ? this._sfEd.plan : this._grPlan(); if (!P || P.error) return; const L = this._grMoebel(P);
+    if (!L.length) { this._toast("Im Plan stehen noch keine Möbel oder Gegenstände."); return; }
+    const sv = (txt, type, name) => { const u = URL.createObjectURL(new Blob([txt], { type })); if (name) { const a = document.createElement("a"); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); } else { window.open(u, "_blank"); } };
+    if (csv) { sv("﻿" + ["Etage;Raum;Gegenstand;Breite cm;Tiefe cm", ...L.map((r) => [r.fl, r.room, r.name, r.w, r.h].join(";"))].join("\n"), "text/csv;charset=utf-8", "moebelliste.csv"); return; }
+    let cur = "", h = `<!doctype html><meta charset="utf-8"><title>Möbelliste</title><body style="font:14px Arial;margin:24px"><h1 style="font-size:20px">Möbelliste · ${new Date().toLocaleDateString("de-DE")}</h1>`;
+    L.forEach((r) => { const key = r.fl + "|" + r.room; if (key !== cur) { if (cur) h += "</table>"; cur = key; h += `<h2 style="font-size:16px;margin:16px 0 4px">${esc(r.fl)} · ${esc(r.room)}</h2><table style="border-collapse:collapse;width:100%">`; } h += `<tr><td style="border-bottom:1px solid #ccc;padding:3px 6px">${esc(r.name)}</td><td style="border-bottom:1px solid #ccc;padding:3px 6px;text-align:right;white-space:nowrap">${r.w} × ${r.h} cm</td></tr>`; });
+    sv(h + `</table><p style="margin-top:16px;color:#666">${L.length} Gegenstände</p>`, "text/html;charset=utf-8", "");
+  }
+  /* Eigene Gegenstände anlegen */
+  _grCiSt() { return (this._grCiS = this._grCiS || { n: "", w: 80, h: 60, f: "box" }); }
+  _grCiShapes() {
+    const R = (x, y, w, h, rx, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f || "F"}" stroke="S"/>`;
+    return { box: ["Kasten", R(0, 0, 100, 100, 3)], round: ["Rund", `<circle cx="50" cy="50" r="48" fill="F" stroke="S"/><circle cx="50" cy="50" r="30" fill="none" stroke="S"/>`],
+      rug: ["Teppich", R(0, 0, 100, 100, 4, "none") + R(7, 9, 86, 82, 3, "none")], rows: ["Regal", R(0, 0, 100, 100, 1) + `<path d="M25 0V100M50 0V100M75 0V100" fill="none" stroke="S"/>`],
+      seat: ["Sitz", R(0, 0, 100, 100, 10) + R(0, 0, 100, 28, 8) + R(0, 0, 16, 100, 6) + R(84, 0, 16, 100, 6)], doors: ["Schrank", R(0, 0, 100, 100, 1) + `<path d="M50 0V100M0 0L100 100" fill="none" stroke="S"/>`] };
+  }
+  _grCiChange(t) {
+    const f = t.dataset.f; if (!["grxcin", "grxciw", "grxcih"].includes(f)) return false; const S = this._grCiSt(), v = t.value;
+    if (f === "grxcin") S.n = String(v).slice(0, 30); else S[f === "grxciw" ? "w" : "h"] = Math.max(10, Math.min(1500, Number(v) || 60));
+    return true;
+  }
+  _grCiBox() {
+    if (!this._grAdd || !this._grAdd("gr_pakete")) return ""; const S = this._grCiSt(), SH = this._grCiShapes();
+    return `<details class="grpsec"><summary><b>Eigenen Gegenstand anlegen</b></summary>
+      <div class="sffld"><label>Name</label><input class="osel" data-f="grxcin" value="${esc(S.n)}" maxlength="30" placeholder="zum Beispiel Werkbank"></div>
+      <div class="sffld"><label>Breite · Tiefe (cm)</label><div class="sfbtn"><input class="osel" type="number" inputmode="numeric" data-f="grxciw" value="${S.w}" min="10" max="1500"><input class="osel" type="number" inputmode="numeric" data-f="grxcih" value="${S.h}" min="10" max="1500"></div></div>
+      <div class="sffld"><label>Form</label><div class="grseg">${Object.entries(SH).map(([k, x]) => `<button class="${S.f === k ? "on" : ""}" data-act="grxcishape" data-v="${k}">${x[0]}</button>`).join("")}</div></div>
+      <div class="gbtns"><button class="btn2 pri" data-act="grxciadd">Anlegen</button></div>
+      <div class="mut sm">Der Gegenstand liegt im Paket „Eigene Gegenstände“ und erscheint im Katalog. Mit „Sichern“ im Pakete-Kasten lässt er sich für ein anderes Haus teilen.</div></details>`;
+  }
+  _grCiAdd() {
+    const S = this._grCiSt(); if (!S.n.trim()) { this._toast("Bitte einen Namen eingeben."); return; }
+    const own = (((this._grS0().d || {}).packs || {}).eigene) || { id: "eigene", name: "Eigene Gegenstände", v: "1", items: [] };
+    if ((own.items || []).length >= 80) { this._toast("Das Paket ist voll (höchstens 80 Gegenstände)."); return; }
+    const item = { id: "e" + Date.now().toString(36), n: S.n.trim(), cat: "Eigene", w: S.w, h: S.h, svg: this._grCiShapes()[S.f][1] };
+    this._hass.callWS({ type: "fenster_heizung/gr_set", pack_import: { ...own, items: [...(own.items || []), item] } }).then((r) => { this._grS0().d = r; S.n = ""; this._toast("Gegenstand angelegt – im Katalog unter „Eigene Gegenstände (Paket)“."); this._render(); }).catch((e) => this._toast(String((e && e.message) || e)));
+  }
+  /* ================= Modul 0 · Teil C: Verbindungen zu Rollläden (C5), Lüftung (C8), Wartung (C10) und Kameras (C12) =================
+     Alle frei für alle. Daten kommen direkt aus Home Assistant und Modul 15, ohne dass die anderen Module fertig sein müssen:
+     C5  Fenster mit Rollladen bekommen einen Rollladen (cover) und zeigen seinen Stand im Plan; im Fenster-Blatt steht die Himmelsrichtung.
+     C8  Ebene „Luft“: CO₂ und Luftfeuchte je Raum aus den Sensoren des Bereichs (Keller-Feuchte, Lüften nötig).
+     C10 Haustechnik und Gegenstände verbinden sich mit einer Wartungsaufgabe aus Modul 15; fällige Aufgaben erscheinen als Plakette.
+     C12 Eine Kamera bekommt einen Bewegungsmelder; bei Bewegung leuchtet ihr Erfassungskegel auf. */
+  _grVbBtn(html) {
+    const ly = this._grLy(), b = (k, c, t, on) => `<button class="${on ? "on" : ""}" data-act="grxly" data-k="${k}" aria-pressed="${!!on}"><i style="background:${c}"></i>${t}</button>`;
+    return String(html).replace(/^(<div class="grl[^"]*">)/, `$1${b("ro", "#fbbf24", "Rollläden", !!ly.ro)}${b("lu", "#38bdf8", "Luft", !!ly.lu)}${b("wt", "#f87171", "Wartung", ly.wt !== false)}`);
+  }
+  _grCompass(deg) { return deg == null ? "" : ["Nord", "Nordost", "Ost", "Südost", "Süd", "Südwest", "West", "Nordwest"][Math.round(deg / 45) % 8]; }
+  /* CO₂ (ppm) und Luftfeuchte (%) eines Plan-Raums aus den Sensoren seines Bereichs */
+  _grAir(r) {
+    const a = this._grArea(r); if (!a || !a.id) return null; const st = (this._hass || {}).states || {}, c = [], hu = [];
+    Object.keys(st).forEach((e) => { if (!e.startsWith("sensor.") || this._grEntArea(e) !== a.id) return; const dc = (st[e].attributes || {}).device_class, v = Number(st[e].state); if (!Number.isFinite(v)) return; if (dc === "carbon_dioxide") c.push(v); else if (dc === "humidity") hu.push(v); });
+    if (!c.length && !hu.length) return null;
+    const av = (L) => (L.length ? L.reduce((t, x) => t + x, 0) / L.length : null); return { co2: av(c), hum: av(hu) };
+  }
+  _grAirCol(A, keller) {
+    if (A.co2 != null) return A.co2 < 800 ? "#22c55e" : A.co2 < 1200 ? "#f59e0b" : "#ef4444";
+    const h = A.hum; return keller ? (h < 60 ? "#22c55e" : h < 70 ? "#f59e0b" : "#ef4444") : (h >= 40 && h <= 60 ? "#22c55e" : h > 70 || h < 30 ? "#ef4444" : "#f59e0b");
+  }
+  _grVbDraw(sr) {
+    if (!sr) return; const P = this._grPlan(); if (!P || P.error) return; const ly = this._grLy(), st = (this._hass || {}).states || {};
+    if (ly.wt !== false && !this._wtD && !this._wtBusy && this._wtLoad) { this._wtLoad(); if (!this._grWtT) this._grWtT = setTimeout(() => { this._grWtT = 0; this._render(); }, 1800); }
+    const tasks = (((this._wtD || {}).d || {}).tasks) || [];
+    sr.querySelectorAll("svg.grzsvg").forEach((svg) => {
+      if (svg.querySelector(".grvb")) return; const fl = svg.dataset.fl; if (!fl) return; let g = "";
+      const flr = (P.floors || []).find((f) => f.id === fl) || {};
+      if (ly.lu) (P.items || []).filter((r) => r.t === "r" && r.fl === fl && !r.ds).forEach((r) => {
+        const A = this._grAir(r); if (!A) return; const c = this._grAirCol(A, flr.k === "keller"), bx = Array.isArray(r.pts) && r.pts.length >= 3 ? `<path d="M${r.pts.map((q) => q.join(" ")).join("L")}Z"` : `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"`;
+        const tx = [A.co2 != null ? `CO₂ ${Math.round(A.co2)} ppm` : "", A.hum != null ? `${Math.round(A.hum)} %` : ""].filter(Boolean).join(" · "), cx = r.x + r.w / 2, cy = r.y + r.h / 2 + 30, w = tx.length * 6 + 14;
+        g += `${bx} fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".5" stroke-width="1.5"/><rect x="${cx - w / 2}" y="${cy - 9}" width="${w}" height="17" rx="8" fill="#0b1220" stroke="${c}"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${c}">${esc(tx)}</text>`;
+      });
+      if (ly.ro) (P.items || []).filter((i) => i.t === "f" && i.fl === fl && i.rc && st[i.rc]).forEach((i) => {
+        const s = st[i.rc], pos = (s.attributes || {}).current_position, closed = pos != null ? 100 - Number(pos) : s.state === "closed" ? 100 : s.state === "open" ? 0 : 50, len = i.w || 40, cx = i.x + len / 2, cy = i.y + (i.h || 6) / 2, c = closed >= 90 ? "#f59e0b" : closed <= 10 ? "#22c55e" : "#fbbf24";
+        g += `<g transform="rotate(${i.r || 0} ${cx} ${cy})"><rect x="${i.x - 2}" y="${cy - 5}" width="${len + 4}" height="10" rx="3" fill="#0b1220" stroke="${c}" stroke-opacity=".7"/><rect x="${i.x}" y="${cy - 3}" width="${Math.max(0, (len * closed) / 100)}" height="6" rx="2" fill="${c}"/></g><text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" stroke="#0b1220" stroke-width="2" paint-order="stroke">${Math.round(closed)} % zu</text>`;
+      });
+      if (ly.wt !== false) (P.items || []).filter((i) => i.fl === fl && i.wt).forEach((i) => {
+        const t = tasks.find((x) => x.id === i.wt); if (!t || !["soon", "due", "over"].includes(t.st)) return; const c = t.st === "soon" ? "#f59e0b" : "#ef4444", x = i.x + (i.w || 20), y = i.y;
+        g += `<g><title>${esc(t.name)} · ${t.st === "over" ? "überfällig" : t.st === "due" ? "fällig" : "bald fällig"}${t.days != null ? ` (${t.days} Tage)` : ""}</title><circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#0b1220" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">!</text></g>`;
+      });
+      (P.items || []).filter((i) => i.t === "h" && i.fl === fl && i.hk === "kamera" && i.mv && st[i.mv] && st[i.mv].state === "on").forEach((i) => {
+        const R = (i.rg || 8) * (P.scale > 0 ? P.scale : 40), fov = i.fov || 90, a0 = (((i.r || 0) - 90 - fov / 2) * Math.PI) / 180, a1 = (((i.r || 0) - 90 + fov / 2) * Math.PI) / 180, cx = i.x + (i.w || 12) / 2, cy = i.y + (i.h || 12) / 2;
+        g += `<path d="M${cx} ${cy}L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)}A${R} ${R} 0 0 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)}Z" fill="#f59e0b" fill-opacity=".28" stroke="#f59e0b" stroke-width="1.5"><title>Bewegung erkannt</title></path>`;
+      });
+      if (g) svg.insertAdjacentHTML("beforeend", `<g class="grvb" pointer-events="none">${g}</g>`);
+    });
+  }
+  /* Blatt-Zusätze: Himmelsrichtung und Rollladen (Fenster), Wartungsaufgabe (Haustechnik, Gegenstände), Bewegungsmelder (Kamera) */
+  _grVbProps(sel) {
+    if (!sel || !this._hass) return ""; const st = this._hass.states || {}, ed = this._sfEd, P = ed && ed.plan, sel1 = (f, cur, list, none) => `<select class="osel" data-f="${f}"><option value="">${none}</option>${list.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+    const nm = (e) => (st[e].attributes || {}).friendly_name || e;
+    if (sel.t === "f" && P) {
+      const deg = this._grWinDeg(sel, P), dir = deg == null ? "" : `<div class="grwall ok">${ic("info", 14)}<span>Blickrichtung <b>${this._grCompass(deg)}</b> (${Math.round(deg)}°)</span></div>`;
+      const ro = this._grWinRo && this._grWinRo(sel) ? `<div class="sffld"><label>Rollladen verbinden (cover)</label>${sel1("grxrc", sel.rc || "", Object.keys(st).filter((e) => e.startsWith("cover.")).sort().map((e) => [e, nm(e)]), "Keiner")}<div class="mut sm">Ebene „Rollläden“ zeigt den Stand im Plan.</div></div>` : "";
+      return dir + ro;
+    }
+    const sgn = sel.sg && P ? P.items.filter((i) => i.sg === sel.sg).length : 0;
+    const setBox = sgn > 1 ? `<div class="grwall ok">${ic("info", 14)}<span>Teil eines Sets (${sgn} Teile) – wandert gemeinsam</span><button class="btn2" data-act="grxsgx" style="margin-left:auto">Set lösen</button></div>` : "";
+    if ((sel.t === "h" || sel.t === "o") && P) {
+      if (!this._wtD && this._wtLoad) this._wtLoad(); const T = (((this._wtD || {}).d || {}).tasks) || [];
+      const wt = `<div class="sffld"><label>Wartungsaufgabe (Modul 15)</label>${T.length || sel.wt ? sel1("grxwt", sel.wt || "", T.map((t) => [t.id, t.name]), "Keine") : `<div class="mut sm">Noch keine Aufgabe in Modul 15 angelegt.</div>`}<div class="mut sm">Wird sie fällig, erscheint eine rote Plakette am Gegenstand.</div></div>`;
+      const mv = sel.t === "h" && sel.hk === "kamera" ? `<div class="sffld"><label>Bewegungsmelder der Kamera</label>${sel1("grxmv", sel.mv || "", Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)).sort().map((e) => [e, nm(e)]), "Keiner")}<div class="mut sm">Bei Bewegung leuchtet der Erfassungskegel auf.</div></div>` : "";
+      return setBox + wt + mv;
+    }
+    return "";
+  }
+  _grVbAct(a) {
+    if (a !== "grxsgx") return false; const ed = this._sfEd, cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur || !cur.sg) return true;
+    this._sfSnap(); const g = cur.sg; ed.plan.items.forEach((i) => { if (i.sg === g) delete i.sg; }); this._toast("Set gelöst – die Teile lassen sich einzeln verschieben"); this._render(); return true;
+  }
+  _grVbChange(t) {
+    const f = t.dataset.f; if (!["grxrc", "grxwt", "grxmv"].includes(f)) return false;
+    const ed = this._sfEd, cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur) return true; this._sfSnap();
+    const k = { grxrc: "rc", grxwt: "wt", grxmv: "mv" }[f]; if (t.value) cur[k] = t.value; else delete cur[k]; this._render(); return true;
   }
   /* ================= Modul 10: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _gaTab() {
@@ -20366,7 +25089,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._wtBusy = true;
     this._hass.callWS({ type: "fenster_heizung/wt_get" }).then((r) => { this._wtD = { d: r || {}, ts: Date.now() }; })
       .catch(() => { this._wtD = { d: { ...((this._wtD && this._wtD.d) || {}), error: true }, ts: Date.now() - 10000 }; })
-      .finally(() => { this._wtBusy = false; if (this._mdActive && this._mdActive() === "wa") this._render(); });
+      .finally(() => { this._wtBusy = false; if ((this._mdActive && this._mdActive() === "wa") || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
   }
   _wt() { return (this._wtD && this._wtD.d) || {}; }
   _wtDay(iso) { if (!iso) return "–"; const [y, m, d] = String(iso).split("-"); return `${d}.${m}.${y}`; }
@@ -20914,7 +25637,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   _tfRedraw() {
     if (this._modal && this._modal.type === "tfset") this._renderModal();
-    if ((this._mdActive && this._mdActive() === "dt" && !this._stOpen) || this._tfWantR) { this._tfWantR = false; this._render(); }
+    if ((this._mdActive && this._mdActive() === "dt" && !this._stOpen) || (this._tm2Shows && this._tm2Shows("dt")) || this._tfWantR) { this._tfWantR = false; this._render(); }
   }
   _tf() { const d = (this._tfD && this._tfD.d) || {}; return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
   _tfAlarmCfg(a = {}) { const x = a || {}; return { to: x.to || [], below: { on: false, ct: 20, ...(x.below || {}) }, above: { on: false, ct: 40, ...(x.above || {}) }, neg: { on: true, ...(x.neg || {}) }, tomorrow: { on: false, ...(x.tomorrow || {}) }, lead: x.lead || 0, quiet: { on: true, from: 22, to: 7, ...(x.quiet || {}) } }; }
@@ -21050,7 +25773,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <div class="card"><h2>${ic("bolt", 18)}Festpreis</h2><div class="wxtiles tftiles"><div class="wxtl" style="--tc:#2dd4bf"><div class="wxtn">Arbeitspreis</div><div class="wxtv">${this._tfCt(S.now.ct)}<small>ct/kWh</small></div><div class="wxts">aus den Haus-Werten</div></div></div>
       ${adm ? `<button class="btn2" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>${this._tfSrcCard(S)}`;
     return `${this._tfBanner(S)}${this._tfTiles(S)}${this._betaBox("Neu in v0.9: „Lohnt sich dein Tarif?“, Wochenansicht und „Daten prüfen“ in den Einstellungen.")}
-      ${this._tfDevCard(S)}${this._tfDays(S)}${this._tfCheckCard(S)}<div class="wxcols">${this._tfSlots(S)}${this._tfAlarmCard(S)}</div>${this._tfSrcCard(S)}`;
+      ${this._ehTarifCard(S)}${this._tfDevCard(S)}${this._tfDays(S)}${this._tfCheckCard(S)}<div class="wxcols">${this._tfSlots(S)}${this._tfAlarmCard(S)}</div>${this._tfSrcCard(S)}`;
   }
   /* Startseite: Preis, Stufe, Mini-Band der nächsten 12 Stunden */
   _tfStartK(K) {
@@ -21647,6 +26370,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       { id: "diag", t: "Diagnose", p: "System", k: "diagnose ventil thermostat batterie problem", go: ["diag"] },
       { id: "errlog", t: "Fehlerprotokoll", p: "System", k: "fehler protokoll log programmfehler support kopieren github absturz", go: ["errxopen"], h: "Programmfehler der letzten 30 Tage, bereinigt und zum Kopieren für den Support. Bleibt auf deinem Home Assistant." },
       { id: "stats", t: "Versions-Statistik", p: "System", k: "statistik version anonym daten senden datenschutz popup teilnehmen kennung", go: ["stsopen"], h: "Freiwillig und anonym: höchstens 1× pro Tag Versionsnummer und Kanal an den Entwickler. Ausschalten und Daten löschen jederzeit möglich." },
+      { id: "umfragen", t: "Umfragen", p: "System", k: "umfrage meinung abstimmen popup fragen feedback datenschutz", go: ["umfopen"], h: "Fragen des Entwicklers. Mitmachen ist freiwillig; Abruf und Popup lassen sich ausschalten." },
       { id: "versions", t: "Versionen", p: "System", k: "version changelog beta modulversion", go: ["mver"] },
     ];
     MODS.forEach((m) => { const ms = MOD_SET[m.id]; if (ms) C.push({ id: `modules.on.${m.id}`, t: `Modul ${m.n} ${m.name}`, p: "Module", k: `modul ${m.short} ${ms.txt}`.toLowerCase(), go: [ms.act], v: () => (this._stIsOn(m) ? "An" : "Aus"), h: ms.txt }); });
@@ -22140,7 +26864,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     });
   }
   _adMods() {
-    return this._adState().addons.filter((a) => a.status === "on").map((a) => ({ id: a.mid || a.id, aid: a.id, n: a.n, name: a.name, short: a.short || a.name, icon: ICONS[a.icon] ? a.icon : "puzzle", tag: a.tag, addon: true, beta: a.stage !== "stabil", stage: a.stage, ad: a }));
+    return this._adState().addons.filter((a) => a.status === "on" && !a.ext).map((a) => ({ id: a.mid || a.id, aid: a.id, n: a.n, name: a.name, short: a.short || a.name, icon: ICONS[a.icon] ? a.icon : "puzzle", tag: a.tag, addon: true, beta: a.stage !== "stabil", stage: a.stage, ad: a }));
   }
   _adDef(id) { return (this._adDefs || {})[id]; }
   _adPage(m) {
@@ -22197,11 +26921,11 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const inst = L.filter((a) => a.installed), cat = L.filter((a) => !a.installed), upd = L.filter((a) => a.update);
     const nv = (a) => a.upd_src === "remote" && a.remote ? a.remote.version : a.version;
     const stc = (a) => a.busy ? `<em class="sxc wa">${esc(a.busy)} …</em>` : a.status === "on" ? (a.update ? `<em class="sxc wa">Update v${esc(nv(a))}</em>` : `<em class="sxc ok">aktiv</em>`) : a.status === "paused" ? `<em class="sxc off">pausiert</em>` : a.status === "error" ? `<em class="sxc er">Fehler</em>` : "";
-    const row = (a) => `<div class="adrow ${a.status}"><div class="adtop"><span class="sxi">${ic(ICONS[a.icon] ? a.icon : "puzzle", 22)}</span><span class="sxt"><b>Modul ${a.n} · ${esc(a.name)}</b><small>v${esc(a.installed && a.cur ? a.cur : a.version + " Build " + a.build)} · ${STG[a.stage] ? STG[a.stage].t : ""} · ${a.src === "ext" ? "aus dem Katalog" : a.src === "remote" ? `aus dem Katalog · ${kb(a.dl_size || (a.remote || {}).size || 0)}` : "mitgeliefert"}${a.status === "on" && a.summary && a.summary.info ? " · " + esc(a.summary.info) : ""}${a.from_lab ? " · früher Lab, Einstellungen übernommen" : ""}</small></span>${a.installed ? stc(a) : a.sponsor ? `<em class="sxc sp">Sponsor</em>` : ""}</div>
+    const row = (a) => `<div class="adrow ${a.status}"><div class="adtop"><span class="sxi">${ic(ICONS[a.icon] ? a.icon : "puzzle", 22)}</span><span class="sxt"><b>${a.ext ? "Modul 0" : "Modul " + a.n} · ${esc(a.name)}</b><small>v${esc(a.installed && a.cur ? a.cur : a.version + " Build " + a.build)} · ${STG[a.stage] ? STG[a.stage].t : ""} · ${a.src === "ext" ? "aus dem Katalog" : a.src === "remote" ? `aus dem Katalog · ${kb(a.dl_size || (a.remote || {}).size || 0)}` : "mitgeliefert"}${a.community ? " · Community, geprüft" : ""}${a.status === "on" && a.summary && a.summary.info ? " · " + esc(a.summary.info) : ""}${a.from_lab ? " · früher Lab, Einstellungen übernommen" : ""}</small></span>${a.installed ? stc(a) + (a.max ? `<em class="sxc sp">★ Max</em>` : "") : a.max ? `<em class="sxc sp">★ Max</em>` : a.sponsor ? `<em class="sxc sp">Sponsor</em>` : ""}</div>
       ${a.err && a.status !== "on" ? `<div class="gst bad">${ic("alert", 15)}<span>${esc(a.err)}</span></div>` : ""}
       ${!a.installed ? `<p class="adds">${esc(a.desc || a.tag)}</p>` : ""}${a.update && tab === "upd" && a.remote && (a.remote.notes || []).length ? `<ul class="adnotes adin">${a.remote.notes.slice(0, 4).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-      <div class="adbtn">${a.installed ? `${a.status === "on" ? `<button class="gsch sel" data-act="adxopen" data-k="${a.id}">Öffnen</button>` : ""}${a.status === "on" && (this._adDef(a.id) || {}).settings ? `<button class="gsch" data-act="adxset" data-k="${a.id}">${ic("sliders", 14)} Einstellungen</button>` : ""}${a.status === "error" ? `<button class="gsch sel" data-act="adxretry" data-k="${a.id}">Erneut versuchen</button>` : ""}${a.update ? `<button class="gsch sel" data-act="adxupd" data-k="${a.id}">${ic("download", 14)} Aktualisieren auf v${esc(nv(a))}</button>` : ""}${a.old ? `<button class="gsch" data-act="adxold" data-k="${a.id}">${ic("back", 14)} Zurück zu v${esc(a.old)}</button>` : ""}${a.status === "paused" ? `<button class="gsch sel" data-act="adxresume" data-k="${a.id}">Fortsetzen</button>` : a.status === "on" ? `<button class="gsch" data-act="adxpause" data-k="${a.id}">Pausieren</button>` : ""}<button class="gsch" data-act="adxdel" data-k="${a.id}">Deinstallieren</button>`
-        : `<button class="gsch sel" data-act="adxinst" data-k="${a.id}">${ic("download", 14)} Installieren</button>${a.kept ? `<span class="mut sm">Daten von früher vorhanden</span>` : ""}`}</div></div>`;
+      <div class="adbtn">${a.installed ? `${a.status === "on" && !a.ext ? `<button class="gsch sel" data-act="adxopen" data-k="${a.id}">Öffnen</button>` : ""}${a.status === "on" && a.ext ? `<span class="mut sm">Erweitert den Haus-Plan (Modul 0)</span>` : ""}${a.status === "on" && (this._adDef(a.id) || {}).settings ? `<button class="gsch" data-act="adxset" data-k="${a.id}">${ic("sliders", 14)} Einstellungen</button>` : ""}${a.status === "error" ? `<button class="gsch sel" data-act="adxretry" data-k="${a.id}">Erneut versuchen</button>` : ""}${a.update ? `<button class="gsch sel" data-act="adxupd" data-k="${a.id}">${ic("download", 14)} Aktualisieren auf v${esc(nv(a))}</button>` : ""}${a.old ? `<button class="gsch" data-act="adxold" data-k="${a.id}">${ic("back", 14)} Zurück zu v${esc(a.old)}</button>` : ""}${a.status === "paused" ? `<button class="gsch sel" data-act="adxresume" data-k="${a.id}">Fortsetzen</button>` : a.status === "on" ? `<button class="gsch" data-act="adxpause" data-k="${a.id}">Pausieren</button>` : ""}<button class="gsch" data-act="adxdel" data-k="${a.id}">Deinstallieren</button>`
+        : a.max && !a.can ? `<a class="gsch sel" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic("heart", 14)} Mit Sponsor Max freischalten</a>` : `<button class="gsch sel" data-act="adxinst" data-k="${a.id}">${ic("download", 14)} Installieren</button>${a.kept ? `<span class="mut sm">Daten von früher vorhanden</span>` : ""}`}</div></div>`;
     const seg = `<div class="seg adseg"><button class="${tab === "inst" ? "sel" : ""}" data-act="adxtab" data-k="inst">Installiert ${inst.length}</button><button class="${tab === "cat" ? "sel" : ""}" data-act="adxtab" data-k="cat">Katalog ${cat.length}</button><button class="${tab === "upd" ? "sel" : ""}" data-act="adxtab" data-k="upd">Updates ${upd.length}</button></div>`;
     const list = tab === "cat" ? cat : tab === "upd" ? upd : inst;
     const empty = tab === "inst" ? `Noch kein Addon installiert. Im Katalog findest du ${cat.length === 1 ? "ein Addon" : cat.length + " Addons"}.` : tab === "upd" ? "Alle Addons sind aktuell." : "Alle verfügbaren Addons sind installiert.";
@@ -23007,7 +27731,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: ids, include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false })
       .then((res) => { this._wwH = { ts: Date.now(), start: +start, end: +end, res: res || {} }; })
       .catch(() => { this._wwH = { ts: Date.now(), start: +start, end: +end, res: {}, err: true }; })
-      .finally(() => { this._wwBusy = false; if (this._mdActive() === "ww" && !this._dragging) this._render(); });
+      .finally(() => { this._wwBusy = false; if ((this._mdActive() === "ww" || (this._tmOn() && this._tmV() === "ww")) && !this._dragging) this._render(); });
   }
   _wwSeries(eid) { const H = this._wwH; if (!H || !eid) return []; return ((H.res || {})[eid] || []).map((x) => ({ t: ((x.lu ?? x.lc ?? H.start / 1000) * 1000 - H.start) / 6e4, s: x.s })); }
   _wwMinutesOn(eid) {
@@ -23023,12 +27747,12 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return hit ? hit.temp : W.heat.low;
   }
   _wwAt(ser, m) { let v = null; for (const x of ser) { if (x.t <= m) v = x; else break; } return v; }
-  _wwChart() {
+  _wwChart(dim) {
     const W = this._mdState().ww, E = W.ent, H = this._wwH;
     if (!H) return `<div class="mut sm" style="padding:30px 0;text-align:center">Verlauf wird geladen …</div>`;
     const lines = [["top", "oben", E.top], ["mid", "Mitte", E.mid], ["bot", "unten", E.bot]].filter((x) => x[2]).map(([k, l, e]) => ({ k, l, ser: this._wwSeries(e).map((x) => ({ t: x.t, v: parseFloat(x.s) })).filter((x) => isFinite(x.v)) })).filter((x) => x.ser.length);
     if (!lines.length) return `<div class="mut sm" style="padding:30px 0;text-align:center">Für den Verlauf fehlen Messwerte der Speicher-Sensoren.</div>`;
-    const cw = this.clientWidth || 390, avail = cw >= 720 ? Math.min(780, cw * 0.94) : cw, Wd = Math.max(300, Math.min(748, Math.floor(avail - 32))), Ht = Wd < 500 ? 250 : 300, L = 34, R = 10, T = 12, B = 26, iw = Wd - L - R, ih = Ht - T - B, total = (H.end - H.start) / 6e4;
+    const cw = this.clientWidth || 390, avail = cw >= 720 ? Math.min(780, cw * 0.94) : cw, Wd = dim ? Math.max(260, Math.floor(dim.w)) : Math.max(300, Math.min(748, Math.floor(avail - 32))), Ht = dim ? Math.max(140, Math.floor(dim.h)) : Wd < 500 ? 250 : 300, L = 34, R = 10, T = 12, B = 26, iw = Wd - L - R, ih = Ht - T - B, total = (H.end - H.start) / 6e4;
     const all = lines.flatMap((x) => x.ser.map((p) => p.v)), lo = Math.floor((Math.min(...all, W.heat.low) - 3) / 5) * 5, hi = Math.ceil((Math.max(...all, W.target) + 3) / 5) * 5;
     const X = (m) => L + (Math.max(0, Math.min(total, m)) / total) * iw, Y = (v) => T + ih - ((v - lo) / (hi - lo)) * ih;
     const cols = { top: "#f97316", mid: "#fbbf24", bot: "#38bdf8" }, top = lines.find((x) => x.k === "top") || lines[0];
@@ -23171,7 +27895,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       let v = t.value;
       if (!t.dataset.t) { v = Number(String(v).replace(",", ".")); const lo = +t.dataset.min, hi = +t.dataset.max, st = +t.dataset.step || 1; v = isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v / st) * st)) : lo; }
       else if (!/^\d\d:\d\d$/.test(v)) v = "03:00";
-      this._wwSet(t.dataset.k, v); this._render(); return true;
+      this._wwSet(t.dataset.k, v); this._render(); if (this._modal && this._modal.type === "tm2ww") this._renderModal(); return true;
     }
     if (f === "wwent") { W.ent[t.dataset.k] = t.value; this._mdSave(); this._wwH = null; return true; }
     if (f === "wwsz") { const v = Number(String(t.value).replace(",", ".")); W[t.dataset.k] = isFinite(v) ? Math.min(+t.dataset.max, Math.max(+t.dataset.min, Math.round(v))) : W[t.dataset.k]; this._mdSave(); return true; }
@@ -23356,7 +28080,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const ebRes = E.range === "day" ? "hour" : "day", eb = this._ebQ(P.s, P.e, ebRes);
     const ebV = E.cmp !== "off" ? (() => { const V = this._enPer(-1); return this._ebQ(V.s, V.e, ebRes); })() : Promise.resolve(null);
     Promise.all([p, q, eb, ebV]).then(([r, v, e1, e2]) => { this._enH = done(r, v); this._enH.eb = e1; if (this._enH.prev) this._enH.prev.eb = e2; }).catch(() => { this._enH = done({}, null, true); })
-      .finally(() => { if (this._enBusy === key) this._enBusy = null; if (this._mdActive() === "en" && !this._dragging) this._render(); });
+      .finally(() => { if (this._enBusy === key) this._enBusy = null; if (this._mdSees("en") && !this._dragging) this._render(); });
   }
   _enSer(eid, zero) {
     const H = this._enH; if (!H || !eid) return [];
@@ -23495,7 +28219,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _enChart() {
     const E = this._enState(), H = this._enH, key = E.range + ":" + (E.off || 0), hl = E.hl, op = (f) => (!hl || hl === f ? 1 : .25);
     if (!H || H.key !== key) return `<div class="mut sm" style="padding:30px 0;text-align:center">Verlauf wird geladen …</div>`;
-    const Wd = 640, Ht = 220, L = 40, R = 8, T = 24, B = 28, iw = Wd - L - R, ih = Ht - T - B;
+    const Wd = this._enDim ? this._enDim.w : 640, Ht = this._enDim ? this._enDim.h : 220, L = 40, R = 8, T = 24, B = 28, iw = Wd - L - R, ih = Ht - T - B;
     this._enTipD = null;
     if (E.range === "day") {
       const s = this._enSamples(); if (!s || !s.length) return `<div class="mut sm" style="padding:30px 0;text-align:center">Keine Verlaufsdaten für diesen Tag.</div>`;

@@ -17,16 +17,17 @@
       bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>', spk: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/>', tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',
       valve: '<path d="M4 12h5M15 12h5M9 8v8l6-8v8z"/><path d="M12 8V4M9 4h6"/>', gas: '<path d="M12 21c-4 0-6-2.5-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-3 2 2 4 5 4 7 0 3.5-3 6-8 6z"/><path d="M4 4l16 16"/>', ext: '<path d="M9 8h6v12a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 8V5M10 5h5l3-2M9 12h6"/>',
       exit: '<path d="M4 3h9v18H4zM13 12h8M18 9l3 3-3 3"/><circle cx="8" cy="12" r="1"/>', meet: '<circle cx="12" cy="7" r="2"/><circle cx="6" cy="10" r="1.6"/><circle cx="18" cy="10" r="1.6"/><path d="M8 20v-5a4 4 0 0 1 8 0v5M3 19v-3a3 3 0 0 1 4-2.8M21 19v-3a3 3 0 0 0-4-2.8"/>', aid: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+      nfc: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9.5a4 4 0 0 1 0 5M12 8a6.5 6.5 0 0 1 0 8M15 6.5a9 9 0 0 1 0 11"/>',
       note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h6"/>' };
     const G = { heizen: ["Heizen & Klima", "#f97316"], strom: ["Strom", "#eab308"], sensor: ["Sensoren", "#2dd4bf"], netz: ["Netz & Medien", "#a78bfa"], notfall: ["Notfall", "#ef4444"], notiz: ["Notiz", "#94a3b8"] };
     const L = [
       ["heizkoerper", "Heizkörper", "heizen", "rad", ["climate"]], ["thermostat", "Thermostat", "heizen", "thermo", ["climate"]], ["klima", "Klimagerät", "heizen", "klima", ["climate"]], ["lueftung", "Lüftung", "heizen", "fan", ["fan", "climate"]],
       ["kamin", "Kamin / Ofen", "heizen", "fire", ["sensor:temperature", "climate"]], ["therme", "Therme", "heizen", "boiler", ["climate", "water_heater", "sensor:temperature"]], ["wp", "Wärmepumpe", "heizen", "hp", ["climate", "sensor:power"]], ["speicher", "Warmwasserspeicher", "heizen", "boiler", ["water_heater", "sensor:temperature"]],
-      ["steckdose", "Steckdose", "strom", "plug", ["switch"]], ["schalter", "Schalter / Taster", "strom", "switch", ["switch", "light", "event"]], ["sicherung", "Sicherungskasten", "notfall", "fuse", []], ["zaehler", "Zähler", "strom", "meter", ["sensor:power", "sensor:energy"]],
-      ["wechselrichter", "Wechselrichter", "strom", "inv", ["sensor:power"]], ["akku", "Batteriespeicher", "strom", "batt", ["sensor:battery", "sensor:power"]], ["wallbox", "Wallbox", "strom", "ev", ["sensor:power", "switch"]],
+      ["steckdose", "Steckdose", "strom", "plug", ["switch"]], ["lichtschalter", "Lichtschalter", "strom", "switch", ["light", "switch"]], ["schalter", "Schalter / Taster", "strom", "switch", ["switch", "light", "event"]], ["sicherung", "Sicherungskasten", "notfall", "fuse", []], ["zaehler", "Zähler", "strom", "meter", ["sensor:power", "sensor:energy"]],
+      ["wechselrichter", "Wechselrichter", "strom", "inv", ["sensor:power"]], ["akku", "Batteriespeicher", "strom", "batt", ["sensor:battery", "sensor:power"]], ["wallbox", "Wallbox", "strom", "ev", ["sensor:power", "switch"]], ["eauto", "E-Auto", "strom", "ev", ["sensor:battery", "sensor:power"]],
       ["temp", "Temperatur / Feuchte", "sensor", "temp", ["sensor:temperature", "sensor:humidity"]], ["bewegung", "Bewegungsmelder", "sensor", "motion", ["binary_sensor:motion", "binary_sensor:occupancy", "binary_sensor:presence"]], ["kontakt", "Kontakt (frei)", "sensor", "contact", ["binary_sensor:window", "binary_sensor:door", "binary_sensor:opening"]],
       ["wasser", "Wassermelder", "sensor", "drop", ["binary_sensor:moisture"]], ["luft", "Luftqualität", "sensor", "air", ["sensor:carbon_dioxide", "sensor:pm25", "sensor:volatile_organic_compounds", "sensor:aqi"]], ["hell", "Helligkeit", "sensor", "sun", ["sensor:illuminance"]],
-      ["wlan", "WLAN-Zugangspunkt", "netz", "wifi", []], ["router", "Zigbee/Thread-Router", "netz", "mesh", []], ["kamera", "Kamera", "netz", "cam", ["camera"]], ["klingel", "Klingel", "netz", "bell", ["binary_sensor", "event"]], ["lautsprecher", "Lautsprecher", "netz", "spk", ["media_player"]], ["tv", "TV", "netz", "tv", ["media_player"]],
+      ["wlan", "WLAN-Zugangspunkt", "netz", "wifi", []], ["router", "Zigbee/Thread-Router", "netz", "mesh", []], ["nfc", "NFC-Tag", "netz", "nfc", ["tag"]], ["kamera", "Kamera", "netz", "cam", ["camera"]], ["klingel", "Klingel", "netz", "bell", ["binary_sensor", "event"]], ["lautsprecher", "Lautsprecher", "netz", "spk", ["media_player"]], ["tv", "TV", "netz", "tv", ["media_player"]],
       ["haupthahn_w", "Haupthahn Wasser", "notfall", "valve", ["valve", "switch"]], ["haupthahn_g", "Haupthahn Gas", "notfall", "gas", ["valve", "switch"]], ["feuerloescher", "Feuerlöscher", "notfall", "ext", []], ["notausgang", "Notausgang", "notfall", "exit", []], ["sammelpunkt", "Sammelpunkt", "notfall", "meet", []], ["erstehilfe", "Erste Hilfe", "notfall", "aid", []],
       ["notiz", "Notiz", "notiz", "note", []]];
     this._grTKc = { I, G, L, by: Object.fromEntries(L.map((x) => [x[0], { k: x[0], n: x[1], g: x[2], i: x[3], d: x[4], c: G[x[2]][1] }])) };
@@ -41,6 +42,7 @@
     if (d === "climate") return { t: `${a.current_temperature != null ? num(a.current_temperature, 1) + "°" : ""}${a.temperature != null ? " → " + num(a.temperature, 1) + "°" : ""}`.trim() || v, on: a.hvac_action === "heating" || a.hvac_action === "cooling" || (v !== "off" && a.hvac_action == null) };
     if (d === "sensor") { const n = Number(v); return { t: isFinite(n) && v !== "" ? `${num(n, (un === "°C" || (Math.abs(n) < 10 && !Number.isInteger(n))) && !Number.isInteger(n) ? 1 : 0)}${un ? " " + un : ""}` : v, on: false }; }
     if (d === "cover") return { t: ({ open: "offen", closed: "zu", opening: "öffnet", closing: "schließt" }[v] || v) + (a.current_position != null && v !== "closed" ? ` ${a.current_position} %` : ""), on: v !== "closed" };
+    if (d === "tag") { const ts = Date.parse(v), ago = isFinite(ts) ? (Date.now() - ts) / 1000 : Infinity; return { t: ago < 20 ? "gescannt" : "", on: ago < 20 }; }   /* v0.17 (C13): Tag gescannt kurz im Plan */
     if (d === "lawn_mower" || d === "vacuum") return { t: { mowing: "mäht", cleaning: "saugt", docked: "in Station", paused: "Pause", returning: "fährt heim", error: "Fehler" }[v] || v, on: ["mowing", "cleaning"].includes(v), al: v === "error" };
     if (d === "device_tracker") return { t: v === "home" ? "zu Hause" : v === "not_home" ? "unterwegs" : v, on: v === "home" };
     if (d === "calendar") return { t: a.message ? String(a.message).slice(0, 24) : v === "on" ? "heute" : "–", on: v === "on" };
@@ -107,7 +109,15 @@
     return d + over;
   }
   /* ---- Baukasten */
-  _grTechCat(cur, act) { const K = this._grTK(); return Object.entries(K.G).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
+  /* Katalog der Haustechnik als Kacheln wie bei den Möbeln: Suche, Kategorien, Symbol, Seiten statt Scrollen (neue Optik, quer) */
+  _grTechCat(cur, act) {
+    const K = this._grTK(), ct = this._grTCT || "", num0 = (v) => v, esc0 = esc;
+    const PG = this._grPaged && this._grPaged(), pp = PG ? this._grPerPage() : 0, list = K.L.filter((x) => !ct || x[2] === ct), pg = Math.min(this._grPg || 0, Math.max(0, Math.ceil(list.length / (pp || 1)) - 1));
+    const chip = (k, t) => `<button class="${ct === k ? "on" : ""}" data-act="grxtcat" data-v="${k}" aria-pressed="${ct === k}">${t}</button>`;
+    const rows = list.map((x, n) => `<div class="pkrow grkt${cur === x[0] ? " cur" : ""}"${pp && (n < pg * pp || n >= (pg + 1) * pp) ? " hidden" : ""} data-s="${esc0((x[1] + " " + K.G[x[2]][0]).toLowerCase())}"><button class="grkb" data-act="${act}" data-v="${x[0]}"><svg class="grkth" viewBox="-6 -2 36 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="${K.G[x[2]][1]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${K.I[x[3]]}</g></svg><b>${esc0(x[1])}</b><small style="color:${K.G[x[2]][1]}">${esc0(K.G[x[2]][0])}</small></button></div>`).join("");
+    return `${this._grKatCss()}<div class="pkbox grkc"${pp ? ` data-pp="${pp}"` : ""}><input class="grkq" data-f="enq" type="search" placeholder="Suchen: Steckdose, Sensor, Kamera …" aria-label="Katalog durchsuchen" autocomplete="off"><div class="grkcs">${chip("", "Alle")}${Object.entries(K.G).map(([g, [gn]]) => chip(g, esc0(gn))).join("")}</div>
+      <div class="grkl">${rows}<div class="mut sm pkno" hidden style="padding:8px">Nichts gefunden.</div></div>${pp ? `<div class="grkpg"><button data-act="grxpg" data-v="-1" aria-label="Vorherige Seite">‹</button><span class="grkpl">${pg + 1} / ${Math.max(1, Math.ceil(list.length / pp))}</span><button data-act="grxpg" data-v="1" aria-label="Nächste Seite">›</button></div>` : `<div class="mut sm" style="margin-top:6px">${K.L.length} Teile</div>`}</div>`;
+  }
   _grTechProps(sel) {
     const K = this._grTK(), k = this._grTk(sel), st = this._hass.states;
     const groups = this._grTechCat(sel.hk, "grxhk");
@@ -121,7 +131,7 @@
       ${k.k === "heizkoerper" ? (() => { const { L, D } = this._grRadDim(sel); return step("grxhlw", "Länge", num(L, 0), "cm") + step("grxhdp", "Tiefe", num(D, 0), "cm") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button><button data-act="grxhwall">An Wand</button></div>`; })() : ""}
       ${cone ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "kamera" ? 8 : 6), 1), "m") + step("grxhfov", "Blickwinkel", sel.fov || (k.k === "kamera" ? 90 : 110), "°") + `<div class="grseg" style="margin:2px 0 6px"><button data-act="grxhdir" data-s="-15">↺ 15°</button><button data-act="grxhdir" data-s="15">↻ 15°</button><button data-act="grxhdir" data-s="90">↻ 90°</button></div>` : ""}
       ${rad ? step("grxhrg", "Reichweite", num(sel.rg || (k.k === "wlan" ? 10 : 6), 1), "m") : ""}
-      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}`;
+      ${k.g === "notfall" ? `<div class="mut sm" style="margin-top:6px">Notfall-Punkte erscheinen auch im Grundriss von Modul 11 – im Alarm sieht man sofort, wo Haupthahn, Sicherungen und Feuerlöscher sind.</div>` : ""}${this._grVbProps ? this._grVbProps(sel) : ""}`;
   }
   _grB9Act(a, b) {
     const ed = this._sfEd, v = b && b.dataset ? b.dataset.v : "", s = b && b.dataset ? Number(b.dataset.s || 0) : 0; if (!ed) return false;

@@ -76,6 +76,12 @@ _NUMBERS: dict[str, tuple[float, float, float, bool]] = {
     "htr_watt": (50, 10000, 1500, True),
     "htr_target": (10, 30, 22.0, False),
     "htr_prio": (1, 9, 5, True),
+    "htr_frost_out": (-20, 10, 0.0, False),
+    "htr_frost_target": (10, 25, 21.0, False),
+    "htr_frost_wait": (0, 120, 20, True),
+    "htr_frost_run": (15, 180, 60, True),
+    "htr_frost_day": (1, 24, 8, True),
+    "htr_frost_stage": (1, 8, 1, True),
 }
 
 LABELS = {
@@ -96,6 +102,12 @@ LABELS = {
     "htr_watt": "Leistung des Heizers",
     "htr_target": "Heizen bis",
     "htr_prio": "Priorität",
+    "htr_frost_out": "Frostgrenze draußen",
+    "htr_frost_target": "Zuheizen bis",
+    "htr_frost_wait": "Wartezeit",
+    "htr_frost_run": "Höchstens am Stück",
+    "htr_frost_day": "Höchstens am Tag",
+    "htr_frost_stage": "Leistungsstufe bei Frost",
 }
 
 
@@ -163,6 +175,12 @@ def _heater(raw: dict, out: dict[str, Any]) -> None:
     out["htr_to"] = _time(raw, "htr_to")
     if bool(out["htr_from"]) != bool(out["htr_to"]):
         raise EingabeFehler("Elektroheizer: Beginn und Ende des Zeitfensters angeben (oder beides leer lassen)")
+    out["htr_mode"] = raw.get("htr_mode") if raw.get("htr_mode") in ("frost", "both") else "pv"
+    for key in ("htr_frost_out", "htr_frost_target", "htr_frost_wait", "htr_frost_run", "htr_frost_day", "htr_frost_stage"):
+        out[key] = _num(raw, key)
+    out["htr_frost_from"] = _time(raw, "htr_frost_from") or "06:00:00"
+    out["htr_frost_to"] = _time(raw, "htr_frost_to") or "22:00:00"
+    out["htr_frost_ok"] = "on" if raw.get("htr_frost_ok") == "on" else "off"
     if out["htr_on"] == "on" and not out["htr_entity"]:
         raise EingabeFehler("Elektroheizer: Schalter oder Gerät des Heizers wählen")
     if out["htr_entity"] and out["htr_entity"] in (raw.get(CONF_THERMOSTATS) or []):

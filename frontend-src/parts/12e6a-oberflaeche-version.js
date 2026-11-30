@@ -1,4 +1,4 @@
-  /* ================= Version der Oberfläche (2026.11.4.12) =================
+  /* ================= Version der Oberfläche (2026.11.5b12 / 2026.11.4.12) =================
      Nach einem Update läuft eine offene Seite (Wandtablet, App, Browser-Tab) mit dem alten panel.js weiter, bis sie neu geladen
      wird – Home Assistant verbindet sich nach dem Neustart einfach wieder. Alte Fehler tauchen dann unter der neuen Version auf.
      Die Seite vergleicht deshalb ihre eigene Version (FE_VER) mit der installierten und bittet ums Neuladen. */

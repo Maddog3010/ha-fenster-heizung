@@ -1,0 +1,23 @@
+{
+  "id": "gr_wlan",
+  "n": 31,
+  "name": "WLAN-Abdeckung",
+  "short": "WLAN-Abdeckung",
+  "icon": "wifi",
+  "tag": "Funkstärke je Raum im Haus-Plan",
+  "desc": "Setze im Technik-Werkzeug einen WLAN-Zugangspunkt. Die Ebene „WLAN“ färbt jeden Raum nach der geschätzten Funkstärke, mit Abstand und Wänden zum Punkt.",
+  "version": "0.0.1",
+  "build": 1,
+  "stage": "dev",
+  "api": 1,
+  "core_min": "2026.11.5b31",
+  "needs": {
+    "domains": [],
+    "text": ""
+  },
+  "optional": [],
+  "sponsor": false,
+  "max": true,
+  "ext": "gr",
+  "network": []
+}

@@ -6,6 +6,9 @@ Quellen:
 - Befehle und Oberfläche: meldet das Dashboard über fenster_heizung/err_report (Schema-Fehler wie „expected str at 'id'“,
   unbekannte Befehle, Anzeigefehler).
 Nur Programmfehler – keine Geräte-Diagnose. Alles wird bereinigt (fehler_logic.sanitize) und bleibt in Build 1 lokal.
+
+Build 6 (Statistik): Mit Zustimmung geht einmal am Tag ein Bericht raus – auch ohne Fehler („0 Fehler“), mit Version, Kanal,
+Home-Assistant-Version und den Kurzzeichen der aktiven Module. Daraus entstehen Fehlerquote je Version und Fehler je Modul.
 """
 from __future__ import annotations
 
@@ -37,6 +40,16 @@ TIMEOUT = 10
 DEFAULT_URL = "https://stats.stromwaerme.dev"   # Cloudflare-Worker (Build 3: POST /v1/errors, /v1/errors/forget)
 
 
+def _our_frames(tb, n: int = 3) -> list[tuple[str, int, str]]:
+    """Build 12: bis zu n Stellen aus Strom & Wärme, innerste zuerst (die Aufrufkette)."""
+    out = []
+    for fr in traceback.extract_tb(tb):
+        p = fr.filename.replace("\\", "/")
+        if "/fenster_heizung/" in p and not p.endswith("/" + _SELF):
+            out.append((p, fr.lineno or 0, fr.name))
+    return out[::-1][:n]
+
+
 def _our_frame(tb) -> tuple[str, int, str] | None:
     """Innerste Stelle im Stapel, die zu Strom & Wärme gehört."""
     best = None
@@ -58,7 +71,8 @@ class _Handler(logging.Handler):
                 return
             ours = record.name.startswith(_PKG)
             exc = record.exc_info[1] if record.exc_info and record.exc_info[1] is not None else None
-            fr = _our_frame(record.exc_info[2]) if exc is not None else None
+            frs = _our_frames(record.exc_info[2]) if exc is not None else []
+            fr = frs[0] if frs else None
             if exc is None and not (ours and record.levelno >= logging.ERROR):
                 return                                   # Warnungen ohne Ausnahme sind keine Programmfehler
             if exc is not None and not ours and fr is None:
@@ -70,7 +84,8 @@ class _Handler(logging.Handler):
             where = L.where_of(fr[0], fr[1], fr[2]) if fr else ""
             kind = type(exc).__name__ if exc is not None else ("Fehler" if record.levelno >= logging.ERROR else "Warnung")
             msg = str(exc) if exc is not None else record.getMessage()
-            self.owner.record_threadsafe("backend", kind, where, msg)
+            chain = [L.where_of(f[0], f[1], f[2]) for f in frs] if frs else ([where] if where else [])
+            self.owner.record_threadsafe("backend", kind, where, msg, chain=chain)
         except Exception:  # noqa: BLE001 - der Sammler darf nie selbst stören
             pass
 
@@ -114,10 +129,10 @@ class FehlerSammler:
         self._store.async_delay_save(lambda: self._st, 0)
 
     # ---- Eintragen
-    def record_threadsafe(self, src: str, kind: str, where: str, msg: str, cmd: str = "", dev: str = "") -> None:
+    def record_threadsafe(self, src: str, kind: str, where: str, msg: str, cmd: str = "", dev: str = "", chain: list[str] | None = None) -> None:
         with self._lock:
             L.add(self._st, src=src, kind=kind, where=where, msg=msg, today=dt_util.now().date(), version=self._version,
-                  ha=HA_VERSION, cmd=cmd, dev=dev)
+                  ha=HA_VERSION, cmd=cmd, dev=dev, chain=chain)
         try:
             self.hass.loop.call_soon_threadsafe(self._save)
         except RuntimeError:
@@ -128,7 +143,7 @@ class FehlerSammler:
         self._store.async_delay_save(lambda: self._st, 10)
 
     def stale(self, fe: str) -> bool:
-        """Meldet eine Oberfläche, die nicht zur installierten Version passt? Ohne Angabe: Oberfläche älter als 2026.11.4.12."""
+        """Meldet eine Oberfläche, die nicht zur installierten Version passt? Ohne Angabe: Oberfläche älter als 2026.11.5b12 / 2026.11.4.12."""
         return bool(self._version) and fe != self._version
 
     def report(self, src: str, kind: str, where: str, msg: str, cmd: str = "", dev: str = "") -> bool:
@@ -144,11 +159,12 @@ class FehlerSammler:
     # ---- Ansehen
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
-            items = [dict(e, text=L.as_text(e)) for e in L.view(self._st)]
             c = dict(self._st["cfg"])
-            rep = L.build_report(self._st, self._version, HA_VERSION, real=c["on"]) or {}
+            items = [dict(e, text=L.as_text(e), fix=L.fix_info(e, self._version) if c["on"] else None) for e in L.view(self._st)]
+            rep = L.build_report(self._st, self._version, HA_VERSION, real=c["on"], mods=self._mods()) or {}
         sts = self.hass.data.get(DOMAIN, {}).get("stats")
-        return {"items": items, "version": self._version, "ha": HA_VERSION, "keep_days": L.KEEP_DAYS,
+        upd = [i for i in items if i["fix"] and i["fix"]["upd"]]
+        return {"items": items, "version": self._version, "upd": {"n": len(upd), "to": max((i["fix"]["fx"] for i in upd), key=L.vkey, default="")}, "ha": HA_VERSION, "keep_days": L.KEEP_DAYS,
                 "cfg": {"asked": c["asked"], "on": c["on"], "id": (c["id"][:4] + "…" + c["id"][-4:]) if c["id"] else "",
                         "last_ok": c["last_ok"], "last_try": c["last_try"], "err": c["err"], "skip": c["skip"],
                         "next": (max(c["last_ok"], c["last_try"]) + L.INTERVAL) if c["on"] else 0,
@@ -195,32 +211,52 @@ class FehlerSammler:
         self._cfg_save()
         return self.snapshot()
 
+    def _mods(self) -> list[str]:
+        """Aktive Module als Kurzzeichen (Build 6, für „Fehler je Modul“). Fehlt etwas, ist die Liste eben kürzer."""
+        d = self.hass.data.get(DOMAIN, {})
+        on: Any = {}
+        try:
+            on = d["wasser"].modules["on"]
+        except (KeyError, AttributeError, TypeError):
+            pass
+        return L.active_mods(on, getattr(d.get("addons"), "inst", None))
+
     async def _post(self, path: str, body: dict[str, Any]) -> int:
+        return (await self._post_json(path, body))[0]
+
+    async def _post_json(self, path: str, body: dict[str, Any]) -> tuple[int, Any]:
+        """Status und (falls vorhanden) JSON-Antwort. Eine kaputte Antwort zählt wie keine."""
         try:
             sess = async_get_clientsession(self.hass)
             async with sess.post(self.url + path, json=body, timeout=aiohttp.ClientTimeout(total=TIMEOUT)) as r:
-                return r.status
+                try:
+                    data = await r.json(content_type=None) if 200 <= r.status < 300 else None
+                except (ValueError, aiohttp.ClientError):
+                    data = None
+                return r.status, data
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError):
-            return 0
+            return 0, None
 
     async def async_send(self, force: bool = False) -> dict[str, Any]:
-        """Bericht senden – nur wenn eingeschaltet und es seit dem letzten Mal neue Fehler gibt."""
+        """Bericht senden – nur wenn eingeschaltet. Build 6: auch ohne neue Fehler (Tages-Meldung „0 Fehler“)."""
         c = self._st["cfg"]
         if not c["on"] or self._busy:
             return {"sent": False, "why": "aus" if not c["on"] else "läuft"}
+        mods = self._mods()
         with self._lock:
-            rep = L.build_report(self._st, self._version, HA_VERSION)
-        if not rep or not rep["errors"]:
-            c["last_try"] = time.time() if not force else c["last_try"]
-            self._cfg_save()
-            return {"sent": False, "why": "nichts"}
+            rep = L.build_report(self._st, self._version, HA_VERSION, mods=mods)
+        if not rep:
+            return {"sent": False, "why": "aus"}
         self._busy = True
         try:
-            st = await self._post("/v1/errors", rep)
+            st, data = await self._post_json("/v1/errors", rep)
             now = time.time()
             if 200 <= st < 300:
                 with self._lock:
                     L.mark_sent(self._st, rep, now)
+                    # Build 7: Status der eigenen Fehler (offen, in Arbeit, behoben in X) – „ignoriert“ kommt nicht zurück
+                    if isinstance(data, dict) and "status" in data:
+                        L.apply_status(self._st, rep, data.get("status"), dt_util.now().date())
             else:
                 c["last_try"] = now
                 c["err"] = "offline" if st == 0 else "noch nicht" if st == 404 else "zu oft" if st == 429 else f"http{st}"
@@ -237,6 +273,8 @@ class FehlerSammler:
             st = await self._post("/v1/errors/forget", {"schema": L.SCHEMA, "id": c["id"]})
             ok = 200 <= st < 300
         c.update(on=False, id="", last_ok=0.0, last_try=0.0, err="", asked=True)
+        with self._lock:
+            L.clear_status(self._st)   # ohne Zustimmung keine Rückmeldung
         self._cfg_save()
         return {**self.snapshot(), "forgotten": ok}
 

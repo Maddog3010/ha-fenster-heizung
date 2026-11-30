@@ -2,6 +2,591 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5] - 2026-11-30
+
+Die neue stabile Version nach 38 Testversionen: Tablet-Modus neu aufgebaut, Modul 0 „Haus & Grundriss“ ausgebaut, Zusatzheizung bei Frost, Rückmeldung zu gemeldeten Fehlern und Umfragen. Enthält alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.14.
+
+### Neu
+- **Tablet-Modus neu aufgebaut:** Alle Module passen ohne Scrollen auf eine Seite, mit einer Leiste an der Seite (hochkant unten), Reitern je Modul und einer Startseite. Dazu Ruhebilder (Uhr, Energie, Hausfluss, Wetter-Szene bei Warnung), Nachtruhe mit Zeitraum, wählbare Startseite, Display-Schalter auch als Licht (zum Beispiel Kiosk Satellite) und neue Tablet-Einstellungen.
+- **Modul 0 · Haus & Grundriss (Beta):** Baukasten im Vollbild mit Werkzeugleiste, Katalog mit Suche und Favoriten (96 Gegenstände), Spiegeln, Ausrichten, Material und Farbe, Hilfslinien, Böden und Raumhöhe mit Dachschräge. Vorlagen zum Start (Wohnung, Reihenhaus, Doppelhaushälfte, Bungalow), Suche „Wo ist …?“, Notfallplan zum Drucken, Nebengebäude, Keller und Dachboden, Schnitt-Ansicht, Plan-Stil „Karte“, Möbelliste mit CSV und Größen-Varianten. Der Plan verbindet sich mit Rollläden, Luft, Wartung, Gerätestrom, E-Auto, Saugroboter, Kameras und NFC-Tags.
+- **Modul 0 · Sponsor Max:** Zeitreise, Belegung, WLAN-Abdeckung, Leitungen in der Wand mit Wandansicht, Gegenstands-Pakete und Fahrzeuge. Sie sind jetzt Addons unter Einstellungen › Addons und werden bei Bestandsnutzern einmal automatisch installiert.
+- **Modul 1 · Zusatzheizung bei Frost:** Je Elektroheizer wählbar: PV-Überschuss, Frost oder beides. Mit Sicherheitsabfrage, Höchstdauer, Netzleistungs- und Preisgrenze.
+- **Fehlerprotokoll mit Rückmeldung:** Gemeldete Fehler zeigen ihren Status (offen, in Arbeit, behoben in …). Berichte enthalten Modul und Stelle im Code. Eine alte, nicht neu geladene Seite erzeugt keine falschen Berichte mehr, und nach einem Update erscheint „Neu laden“.
+- **Umfragen:** Der Entwickler kann kurze Fragen stellen. Mitmachen ist freiwillig, zwei Schalter in Einstellungen › System › Umfragen.
+- **Neues Icon „Flammen-Blitz“** und neues Banner, README neu sortiert.
+- **Hintergrundbilder als Dateien:** Die Etagenbilder von Modul 0 liegen als Dateien im Ordner `.storage/fenster_heizung_bg`. Der Plan-Speicher bleibt klein, vorhandene Bilder werden automatisch übernommen.
+
+### Geändert
+- Modul 1 ordnet Plan-Räume auch über Sensoren und Bereiche zu, wenn der Name nicht passt.
+
+### Behoben
+- **Modul 0 · Hintergrundbilder:** Ein Bild verlässt den Plan-Speicher erst, wenn seine Datei sicher geschrieben ist. Nicht mehr genutzte Dateien bleiben 30 Tage liegen.
+- **Modul 0 · Heizkörper und Fenster:** Länge und Tiefe eines Heizkörpers sowie der zweite Kontakt für die Kippstellung gehen beim Speichern nicht mehr verloren.
+- **Modul 0 · Raum-Sensoren:** Das Ein- und Ausschalten ist nur Administratoren erlaubt.
+- **Modul 20 Abrechnungen:** Absturz bei der Eingabe im Vertragsdialog (aus 2026.11.4.14).
+- Alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.13 (siehe unten).
+
+### Hinweis
+- Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen). Deine Einstellungen bleiben erhalten.
+- Der Tablet-Modus und die Zusatzheizung bei Frost sind im Browser mit Beispieldaten und mit simuliertem Home Assistant getestet, noch nicht auf einem echten Tablet oder mit einem echten Heizer. Die Zusatzheizung schaltet einen Elektroheizer auch ohne Aufsicht ein: nur Geräte nutzen, die der Hersteller dafür freigibt, und an der Steckdose zusätzlich ein automatisches Aus einstellen.
+
+## [2026.11.5b38] - 2026-11-30
+
+Prüfung vor der stabilen Version: drei Fehler, durch die Daten verloren gehen konnten, und eine fehlende Rechteprüfung.
+
+### Behoben
+- **Modul 0 · Hintergrundbilder:** Ein Bild verlässt den Plan-Speicher erst, wenn seine Datei sicher geschrieben ist. Vorher stand im Speicher schon der Verweis, auch wenn das Schreiben fehlschlug oder Home Assistant vorher beendet wurde. Dann fehlte das Bild nach dem Neustart.
+- **Modul 0 · Hintergrundbilder:** Bilddateien werden nacheinander geschrieben. Nicht mehr genutzte Dateien bleiben 30 Tage liegen, damit eine wiederhergestellte Sicherung ihr Bild noch findet. Vorher konnten sich zwei Speichervorgänge gegenseitig frische Dateien löschen.
+- **Modul 0 · Heizkörper:** Länge und Tiefe eines Heizkörpers gehen beim Speichern nicht mehr verloren.
+- **Modul 0 · Fenster:** Der zweite Kontakt für die Kippstellung geht beim Speichern nicht mehr verloren.
+- **Modul 0 · Raum-Sensoren:** Das Ein- und Ausschalten der Raum-Sensoren ist wieder nur Administratoren erlaubt (wie in 2026.11.4).
+
+## [2026.11.5b37] - 2026-11-30
+
+Korrektur aus der stabilen Version 2026.11.4.14 (Beta-Stand wie b36, sonst nichts geändert).
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Vertragsdialog (Abschläge je Jahr oder Monat, weitere Anlagen bei Einspeisung) konnte „TypeError: Cannot read properties of undefined“ auftreten. Solche Felder werden jetzt übergangen. Gefunden über das Fehlerprotokoll (Fehler-ID 2bc327e21b6d).
+
+## [2026.11.5b36] - 2026-11-29
+
+### Hinzugefügt (Modul 0)
+- **Hintergrundbilder als Dateien (B5):** Die Bilder der Etagen liegen nicht mehr im Plan-Speicher, sondern als Dateien im Ordner `.storage/fenster_heizung_bg` neben den Daten der Integration. Der Plan-Speicher hält nur noch den Verweis und wird deutlich kleiner, Speichern geht schneller. Bestehende Bilder werden beim ersten Start automatisch übernommen. Gleiche Bilder teilen sich eine Datei, nicht mehr gebrauchte Dateien werden gelöscht. „Sichern als Datei“ nimmt die Bilder weiter mit. Die Oberfläche bleibt gleich.
+- **Leitungen verschieben:** In der Liste der Leitungen gibt es Pfeile (je 10 Punkte) und bei waagerechten Leitungen „−5 / +5“ für die Höhe.
+- **Eigene Pakete:** Einzelne Teile lassen sich entfernen (das letzte Teil bleibt, dafür gibt es „Entfernen“).
+- **Eigener Reiter „Leitungen“** in „Etage & Plan“: Die Leitungen (Art, Liste, Steckdosen, Wandansicht) stehen nicht mehr im Reiter „Haus“, sondern in einem eigenen Reiter.
+- **Steckdosen und Schalter in der Wandansicht:** maßstabsgetreu (8 × 8 cm) mit Ring und Beschriftung („Steckdose · 30 cm“). Neue Buttons „Steckdose“, „Lichtschalter“ und „Schalter / Taster“: Stelle und Höhe auf der Wand antippen, der Gegenstand landet im Plan. Neu ist die Art „Lichtschalter“ (verbindbar mit Licht oder Schalter aus Home Assistant).
+- **Leitungsliste blättert:** Je Seite drei Leitungen mit „‹ Seite 1 von 3 ›“. Das Menü wird mit mehr Leitungen nicht mehr länger und schrumpft nicht mehr.
+- **Schnitt:** Eine Garage steht neben dem Haus auf Geländehöhe. Die Dachspitze wird nicht mehr abgeschnitten.
+
+## [2026.11.5b35] - 2026-11-29
+
+### Geändert
+- **Wandansicht:** Senkrechte Leitungen lassen sich von … bis zeichnen (zwei Tipps) oder wie bisher von Boden bis Decke (ein Tipp). Sie sind jetzt durchgezogen.
+- **Zeigeranzeige:** Beim Darüberfahren zeigt die Wandansicht Stelle und Höhe in cm, mit Fadenkreuz.
+- **Leitung zeichnen:** Bei offener Wandansicht bleibt sie offen, der Button springt nicht mehr zurück in den Plan.
+
+## [2026.11.5b34] - 2026-11-29
+
+### Geändert
+- **Leitungen in der Wandansicht zeichnen:** In der großen Wandansicht tippst du Stelle und Höhe direkt an. Waagerecht: zwei Punkte (gleiche Höhe wie der erste), senkrecht: ein Punkt. Die Leitung landet im Plan.
+- **Sponsor-Lounge:** „Addons öffnen“ führt jetzt zu den Addons in den Einstellungen. „Sponsor werden“ erscheint nicht mehr, wenn du schon Sponsor bist.
+
+## [2026.11.5b33] - 2026-11-29
+
+### Hinzugefügt (Modul 0 · Teil C, frei für alle)
+- **Rollläden (C5):** Fenster mit Rollladen lassen sich mit einem Rollladen (cover) verbinden. Die neue Ebene „Rollläden“ zeigt den Stand je Fenster. Im Fenster-Blatt steht die Blickrichtung (Himmelsrichtung).
+- **Luft (C8/F1):** Ebene „Luft“ färbt Räume nach CO₂ und Luftfeuchte der Sensoren des Bereichs; im Keller gelten strengere Feuchte-Grenzen.
+- **Wartung (C10):** Haustechnik und Gegenstände verbinden sich mit einer Aufgabe aus Modul 15. Fällige Aufgaben erscheinen als rote Plakette im Plan (Ebene „Wartung“).
+- **Sets wandern gemeinsam:** Ein eingesetztes Set (zum Beispiel „Bad komplett“) bleibt zusammen, wenn du ein Teil verschiebst. Im Blatt gibt es „Set lösen“.
+- **Fluchtweg über Etagen (Modul 11):** Führt der Weg eines Melders zur Treppe, rechnet das Modul unten weiter von der Treppe zur Außentür und nennt die Gesamtlänge im Hinweis und im Alarm.
+- **Sponsor-Lounge:** „Haus & Grundriss“ steht jetzt auch in „Deine Extras“ (für Max zum Öffnen, sonst mit Schloss).
+- **Kameras (C12):** Eine Kamera bekommt einen Bewegungsmelder; bei Bewegung leuchtet ihr Erfassungskegel auf.
+
+Modul 0 Haus & Grundriss, Version 0.17, vierzehnter Teil: Rest von Teil E2c (Sets, Varianten, Eigene Gegenstände).
+
+### Neu
+- **Größen-Varianten (für alle):** Ein markierter Gegenstand zeigt „Größe wählen“: Bett 140 bis 200 cm, Einzelbett, Sofa als 2-, 3-, 4-Sitzer oder Ecke, Kühlschrank einzeln oder Side-by-Side, Esstisch für 4, 6 oder 8, Schränke, Kommode und Teppich. Die Mitte bleibt, nur die Größe ändert sich.
+- **Sets nach Raumart (Max):** Im Blatt „Boden & Höhe“ schlägt der Baukasten zum Raumnamen ein Set vor (Bad → „Bad komplett“, Schlafzimmer, Wohnzimmer, Küche, Büro, Essen, Terrasse) und setzt es in die Mitte des Raums. Neue Sets: Esstisch für 6, Küche L-Form, Home-Office, Terrasse.
+- **Möbelliste (für alle):** Im Blatt „Haus“: „Ansehen und drucken“ zeigt je Raum alle Gegenstände mit Maßen, „Als Tabelle (CSV)“ speichert sie, zum Beispiel für einen Umzug.
+- **Eigene Gegenstände (Max):** Im Pakete-Kasten: Name, Breite und Tiefe in cm und eine Form wählen, „Anlegen“. Der Gegenstand liegt im Paket „Eigene Gegenstände“, erscheint im Katalog und lässt sich mit „Sichern“ für ein anderes Haus teilen.
+- **Community-Kennzeichnung:** Pakete aus der Community zeigen im Addon-Katalog „Community, geprüft“.
+
+## [2026.11.5b32] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, dreizehnter Teil: Erweiterungen als Addons (Teil F2/F3 des Konzepts, erste Stufe).
+
+### Neu
+- **Vier Addons für Modul 0:** WLAN-Abdeckung, Leitungen in der Wand, Gegenstands-Pakete und Fahrzeuge stehen jetzt in Einstellungen › Addons. Sie sind nur mit Sponsor Max nutzbar: Ohne Max zeigt der Katalog Bild und Beschreibung mit „Mit Sponsor Max freischalten“, installieren lässt sich nichts. Läuft Max aus, bleiben die Daten gespeichert und die Ebenen sind nur ausgeblendet.
+- **Nichts geht verloren:** Wer WLAN, Leitungen, Pakete oder Fahrzeuge bisher nutzte, bekommt die vier Addons einmal automatisch installiert. Deinstallierst du eines, verschwindet die Funktion aus dem Plan, die Daten bleiben.
+- **Sponsor-Lounge:** Neue Kachel „Haus & Grundriss ★ Max“ bei „Was du bekommst“; die Max-Liste nennt die Addons von Modul 0. README-Tabelle ergänzt.
+
+- **Gegenstands-Pakete (F2):** Ein Paket ist ein Addon mit einer Datei `www/items.json`: Gegenstände mit Name, Kategorie, Größe in cm, Bild von oben und optional den Geräte-Arten, mit denen sie sich verbinden lassen. Pakete kommen wie alle Addons aus dem Katalog-Repo (signiert, Laden, Aktualisieren, Zurückspringen) und erscheinen im Plan-Katalog als eigene Kategorie. Mitgeliefert ist „Möbel-Paket Nordisch“ mit 11 Teilen.
+- **Sicher:** Das Bild darf nur einfache Formen enthalten; Skripte, Links, Verläufe und fremde Attribute werden abgelehnt. Höchstens 80 Gegenstände je Paket.
+- **Deinstallieren ist sicher:** Gegenstände im Plan bleiben als gestrichelter Kasten „Aus Paket entfernt“ stehen. Wird das Paket wieder installiert, sind sie sofort wieder da.
+- **Eigene Pakete:** Im Pakete-Kasten des Plans lässt sich eine eigene Paket-Datei einlesen („Eigenes Paket einlesen“), sichern und entfernen. So kommen eigene Gegenstände auf ein zweites Haus. Nur mit Sponsor Max.
+- **Community-Pakete:** Ein Katalog-Eintrag kann als „community“ gekennzeichnet sein; geprüft und signiert wird wie bei allen Addons mit deinem Entwicklerschlüssel.
+
+- **Bedienung im Baukasten:** Das Blatt „Etage & Plan“ war durch die neuen Teile zu lang und wurde automatisch kleiner gezeichnet. Es ist jetzt in Seiten aufgeteilt: Etage, Haus (Etage-Optionen, Nebengebäude), Leitungen, Raster & Maßstab, Bild & Daten. Alles bleibt in normaler Schriftgröße.
+- **Wandansicht so groß wie der Plan:** Tippst du im Leitungs-Modus an eine Wand, legt sich die Wand von vorn über den ganzen Plan. „Schließen“ geht zurück zum Plan, um die nächste Wand zu wählen.
+
+### Noch offen
+- Eine Oberfläche, mit der man aus eigenen Gegenständen ein Paket erstellt (Konzept E2c „Eigene Gegenstände“). Bis dahin entsteht eine Paket-Datei von Hand.
+
+## [2026.11.5b31] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, zwölfter Teil, dazu Teil F1 (Keller, Dachboden, Dachschrägen) vollständig.
+
+### Neu
+- **Dachschrägen im Plan:** Die Ebene „Schrägen“ schraffiert den Bereich unter 1 m dicht (zählt nicht zur Wohnfläche) und den Bereich von 1 bis 2 m locker (zählt halb). Die Höhenlinien bei 1 m und 2 m entstehen automatisch aus Kniestock und Neigung.
+- **Treppen-Gegenstück:** Die Treppe einer Etage erscheint auf der Etage darüber und darunter als gestrichelter Schatten mit Pfeil.
+- **Etage unbeheizt, halbe Etage, verschieben:** Im Etagen-Blatt lassen sich Keller und Dachboden als „Unbeheizt“ markieren (der Heizbedarf zeigt dann „unbeheizt“), eine Etage als „Halbe Etage“ (Split-Level, im Schnitt halb hoch) und die Reihenfolge der Etagen ändern.
+- **Balkon und Terrasse zur Wohnfläche:** Einstellbar mit 25 oder 50 %; der Sensor `haus_wohnflaeche` rechnet sie dann anteilig ein. Ohne Einstellung bleibt es wie bisher.
+- **Haus-Szene:** Der Keller liegt unter der Erde (mit dem Hinweis „unbeheizt“), das Dach bekommt eine Gaube, wenn es ein Dachgeschoss oder einen Dachboden gibt. Der Dachboden zählt nicht mehr als Wohnzeile.
+- **Wandansicht (nur Sponsor Max):** Im Kasten „Leitungen in der Wand“ gibt es „Wandansicht“. Tippe danach im Plan dicht an eine Wand (Wand-Teil oder Raumkante): die Wand erscheint von vorn mit Boden, Decke und Maßen, dazu die waagerechten Leitungen in ihrer Höhe, senkrechte als Strich, Türen, Fenster, Steckdosen und Schalter dieser Wand. Leitungen, die über das Wandende hinauslaufen, werden gekappt. Die gewählte Wand ist im Plan hervorgehoben; lange Wände lassen sich seitlich wischen.
+
+## [2026.11.5b30] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, elfter Teil: Durchsicht des Codes seit b27.
+
+### Behoben
+- **Pakete:** Ein gewähltes Paket (Wohnzimmer, Küche …) blieb scharf, auch wenn danach ein einzelner Gegenstand aus dem Katalog gewählt wurde; der nächste Tipp setzte dann das Paket statt des Gegenstands. Die Wahl eines Gegenstands löst das Paket jetzt.
+- **Leitungen:** Der Zeichenmodus blieb nach einem Wechsel des Reiters oder der Etage aktiv und fing Tipps im Plan ab, ohne dass die Schaltfläche sichtbar war. Er endet jetzt beim Wechsel, eine angefangene Leitung wird beim Etagenwechsel verworfen.
+- **Zeitreise an Tagen mit Zeitumstellung:** Der Tag hatte immer 24 Stunden, deshalb stimmte die Uhrzeit nach der Umstellung nicht. Die Achse hat jetzt die echte Länge (23 oder 25 Stunden), Uhrzeit und „jetzt“ sind richtig.
+- **Etage kopieren:** Die Leitungen der Etage werden mitkopiert (sie gehören zu den Wänden).
+- **Ebene „Geräte“:** Beim ersten Öffnen blieb sie leer, bis etwas anderes die Seite neu zeichnete. Sie zeichnet nach dem Laden der Gerätedaten selbst neu.
+
+## [2026.11.5b29] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, zehnter Teil.
+
+### Neu
+- **Material je Gegenstand:** Im Baukasten gibt es unter „Farbe“ die Zeile „Material“: Holz, Stoff, Metall, Glas, Stein/Fliese oder Leder. Das Material legt eine dezente Oberfläche über den Gegenstand und steht im Hinweistext. „Auto“ lässt es wie bisher.
+- **Gegenstands-Pakete (nur Sponsor Max):** Im Möbel-Werkzeug gibt es „Pakete“: Wohnzimmer, Schlafzimmer, Küche, Bad, Arbeitszimmer und Essplatz. Paket wählen, in den Plan tippen, und alle zusammengehörigen Möbel stehen um die Stelle herum; danach lässt sich jedes einzeln verschieben.
+- **Zuordnung „Raum in Modul 1“ zieht nach Modul 0 um (Umzugs-Kopie):** Beim ersten Laden als Administrator kopiert Modul 0 die bisherige Zuordnung Plan-Raum → Raum in Modul 1 (gmap) einmalig in seinen eigenen Speicher (`m1`, mit Sicherung und Verlauf wie der Plan). Was in Modul 0 schon steht, gewinnt; „kein Raum“ wird mitgenommen. Gelesen wird ab jetzt aus Modul 0, geschrieben wird dort und zusätzlich in die alte Zuordnung in Modul 1, die als Umzugs-Kopie und Rückfall stehen bleibt. Die Modul-1-Seite und der Messraum-Dialog arbeiten unverändert.
+- **Gerätestrom im Plan (C4):** Waschmaschine, Trockner, Spülmaschine und andere Möbel und Geräte lassen sich im Reiter „Auswahl“ mit einem Gerät aus Modul 4 verbinden. Die neue Ebene „Geräte“ zeigt am Gerät „läuft · Watt“ oder „fertig · Uhrzeit“ (bis 3 Stunden danach) und in der Raumecke den Verbrauch des Tages. Das Modul 4 muss eingerichtet sein.
+- **Saugroboter im Plan (C11):** Die Ebene „Geräte“ zeigt auch, in welchem Raum ein Saugroboter gerade ist („Roby: saugt“, „fährt zurück“, „Pause“, „Störung“). Der Raum kommt aus dem Attribut des Roboters (current_room, room …) oder aus einem Sensor „…_current_room“ und wird mit den Raumnamen im Plan verglichen. Roboter ohne Raumangabe erscheinen nicht.
+- **Schnitt-Ansicht:** Neue Ebene „Schnitt“ in der Ebenen-Leiste: das Haus von der Seite, mit einer Schnittlinie durch die Mitte. Etagen liegen übereinander (Keller unter der Geländelinie, Dach oben), jeder getroffene Raum zeigt Name und Höhe, Dachschrägen aus „Boden & Höhe“ sind eingezeichnet. Das Bild erscheint über dem Plan und braucht keine weiteren Daten. Garage und Außenbereich fehlen im Schnitt.
+- **Leitungsplan (nur Sponsor Max):** Im Reiter „Etage & Plan“ gibt es „Leitungen in der Wand“: Strom, Wasser, Abwasser, Heizung und Daten. Waagerecht zeichnest du mit zwei Tipps in den Plan und wählst die Höhe über dem Boden (Fußleiste 30 cm, Steckdose 115 cm, Decke 250 cm). Senkrechte Leitungen (Boden bis Decke) sind ein Punkt. Die Ebene „Leitungen“ zeigt alles farbig im Plan, die Liste darunter nennt Länge und Höhe und löscht einzelne Leitungen. Gespeichert wird im Plan unter „ln“, mit Sicherung und Verlauf wie der übrige Plan.
+- **WLAN-Abdeckung (nur Sponsor Max):** Neue Ebene „WLAN“ in der Ebenen-Leiste. Jeder Raum färbt sich nach der geschätzten Funkstärke des besten WLAN-Zugangspunkts auf der Etage (gut, mittel, schwach, kein Empfang) und zeigt Abstand und Zahl der Wände dazwischen. Es ist eine Schätzung aus Abstand, Reichweite des Punkts und Wänden, keine Messung. Ohne Zugangspunkt steht „kein WLAN-Punkt“.
+- **Fahrzeuge nach Marke (nur Sponsor Max):** Im Außen-Katalog gibt es die Gruppe „Fahrzeuge“ mit 14 Modellen in echten Maßen (VW, Tesla, BMW, Mercedes, Audi, Škoda, Ford, Opel, Renault, Fiat). Wie das Auto lassen sie sich mit Ladezustand und Standort aus Home Assistant verbinden.
+- **Belegung und Zeitreise gehören zu Sponsor Max:** Wie alle Addons von Modul 0 sind beide Ebenen nur mit Sponsor Max nutzbar (Entwickler-Zugang eingeschlossen). Ohne Max fehlen die Schalter in der Ebenen-Leiste, und die Abfragen antworten mit „no_max“.
+- **Anleitung (B10):** Die Anleitung „Haus & Grundriss“ (docs/) hat ein neues Kapitel zu Belegung und Zeitreise und nennt das Material je Gegenstand; jetzt 6 Seiten.
+
+## [2026.11.5b28] - 2026-11-29
+
+Modul 0 Haus & Grundriss, Version 0.17, neunter Teil.
+
+### Neu
+- **Zeitreise (D2):** In der Ebenen-Leiste gibt es „Zeitreise“. Ein Regler über dem Plan zeigt den Tag rückwärts in 15-Minuten-Schritten: Temperatur jedes Raums (Farbe und Zahl), offene Fenster und Bewegung, aus dem Verlauf von Home Assistant. Mit ‹ › geht es Tage zurück (bis 30). Abfrage: `fenster_heizung/gr_zeitreise`.
+- **Ebene „Belegung“ (D7):** In der Ebenen-Leiste des Plans gibt es „Belegung“. Jeder Raum färbt sich nach seinem Nutzungsanteil (blau bis orange) und zeigt Stunden pro Tag, Nutzungen pro Tag, die Spitzenstunden und ein 24-Stunden-Profil der letzten 7 Tage. Räume ohne Melder sind grau markiert. Die Daten werden 10 Minuten zwischengespeichert.
+- **Belegung je Raum, Auswertung im Hintergrund (D7):** Dahinter steht die Auswertung, wie oft und wann ein Raum genutzt wird: aus dem Verlauf der Bewegungs-, Belegungs- und Präsenzmelder im Bereich des Raums (Anteil der Zeit, Stunden pro Tag, Nutzungen pro Tag, Profil über die 24 Stunden und die Spitzenstunden). Abfrage: `fenster_heizung/gr_belegung` (1 bis 30 Tage). Die Ebene „Belegung“ im Plan folgt als Sponsor-Extra; heute ändert sich in der Oberfläche nichts.
+
+## [2026.11.5b27] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, achter Teil.
+
+### Neu
+- **Anleitung zu Modul 0:** Neue Anleitung als PDF (`docs/Anleitung_Modul0_Haus_Grundriss.pdf`, 5 Seiten) mit Baukasten, Vorlagen, Suche, Notfallplan, Maßstab und den Verbindungen zu anderen Modulen.
+- **Nebengebäude (D6):** Im Baukasten unter „Etage“ gibt es „Nebengebäude hinzufügen“: Garage, Gartenhaus oder Carport kommen mit eigenem Raum (Garage und Gartenhaus mit Wänden) auf die Etage „Außen“, die bei Bedarf angelegt wird.
+- **E-Auto im Plan (C9):** Im Werkzeug „Technik“ gibt es unter „Strom“ das neue Teil „E-Auto“. Mit dem Batteriesensor des Autos zeigt es den Ladezustand als Zahl im Plan, die Wallbox gibt es wie bisher.
+- **Raum-Register im Backend:** `grundriss.room_of(plan, entity)` liefert den Raum einer Entität (über ihre Position im Plan, sonst über den Home-Assistant-Bereich) – die Gegenstelle zur Abfrage im Panel.
+- **Notfallplan zum Aushängen (D4):** Unter „Sichern & Einlesen“ gibt es „Drucken / als PDF“. Es entsteht je Etage eine Seite im hellen Stil mit dem Plan, den Ausgängen und den Notfall-Punkten (Haupthahn, Sicherungskasten, Feuerlöscher …), jeweils mit Raum. Im Druckfenster lässt sich auch „Als PDF sichern“ wählen.
+- **Maßstab am Hintergrundbild setzen (D8):** Im Baukasten unter „Etage & Plan“ gibt es bei Etagen mit Hintergrundbild „Maßstab am Bild setzen“: zwei Punkte einer bekannten Strecke antippen, die echte Länge in Metern eingeben, fertig. Danach stimmen Raster, Flächen und Reichweiten.
+
+## [2026.11.5b26] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, siebter Teil.
+
+### Neu
+- **Vorlagen zum Start (D5):** Ist noch kein Grundriss gezeichnet, gibt es vier Vorlagen zum Anpassen: Wohnung mit 3 Zimmern, Reihenhaus, Doppelhaushälfte und Bungalow, jeweils mit Räumen, Wänden, Türen und Fenstern (Reihenhaus und Doppelhaushälfte mit EG und OG). Ein Tipp öffnet sie direkt im Baukasten.
+- **Suche „Wo ist …?“ (D3):** Über dem Plan gibt es ein Suchfeld für Technik, Möbel, Lampen, Melder und Räume, zum Beispiel „Sicherungskasten“, „Haupthahn“ oder „Steckdose Büro“. Ein Tipp auf einen Treffer wechselt die Etage, zoomt hin und markiert die Stelle 9 Sekunden lang mit einem pulsierenden Ring.
+- **Heizbedarf je Raum (D1, Schätzung):** Unter „Boden & Höhe“ steht bei einem einzelnen Raum eine grobe Einstufung (niedrig, mittel, hoch) aus Außenwänden, Raumhöhe und Fensterfläche, dazu die Zahlen. Ausdrücklich eine Schätzung, keine Heizlastberechnung.
+
+## [2026.11.5b25] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, sechster Teil.
+
+### Neu
+- **NFC-Tags im Plan (C13):** Im Werkzeug „Technik“ gibt es unter „Netz & Medien“ das neue Teil „NFC-Tag“. Verbunden mit einem Tag von Home Assistant zeigt es im Plan 20 Sekunden lang „gescannt“, wenn das Tag benutzt wurde.
+- **Sturmwarnung an der Haus-Kachel (C6):** Ist Modul 9 aktiv und meldet Gewitter, Hagel oder Sturm ab 60 km/h, zeigt die Kennzahl „Fenster“ in Modul 0 „Gewitter/Sturm · N Fenster offen“ in Warnfarbe. Kennt Modul 9 die Windrichtung, zählt die Anzeige nur offene Fenster auf der Windseite („… auf der Windseite“); die Himmelsrichtung jedes Fensters wird aus seiner Lage im Raum und der Nordrichtung des Plans berechnet. Ein Tipp springt wie bisher in den Plan.
+- **Modul 1 nutzt das Raum-Register (C1, erster Schritt):** Findet Modul 1 zu einem Plan-Raum über den Namen keinen Raum, fragt es jetzt das Raum-Register: Liegen Temperatursensor, Thermostat oder Fenstermelder eines Modul-1-Raums im Plan-Raum (oder im selben Home-Assistant-Bereich), werden beide automatisch zugeordnet. Von Hand gesetzte Zuordnungen und der Name haben weiter Vorrang.
+
+## [2026.11.5b24] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, fünfter Teil.
+
+### Neu
+- **Raum-Register (Grundlage):** Neue Schnittstelle für die Module: `_grRoom(id)` liefert Etage, Home-Assistant-Bereich, Fläche, Volumen, Boden, Anzahl Fenster/Türen und die Entitäten eines Raums, `_grRoomOf(entity)` den Raum eines Sensors (über seine Position im Plan, sonst über den Bereich). Ohne Plan bleibt sie leer. Noch benutzt kein Modul sie, die Umstellung folgt Modul für Modul.
+- **Eigene Farbe je Gegenstand:** Bei Möbeln und Außen-Teilen gibt es unter „Drehung“ eine Farbwahl mit acht Farben und „Auto“ (Farbe nach Art). Die Farbe gilt in allen Plan-Stilen.
+- **Hilfslinien beim Verschieben:** Im Baukasten rasten Gegenstände und Technik-Teile mit Kanten und Mitte an anderen Gegenständen der Etage ein. Eine gestrichelte Linie zeigt, woran ausgerichtet wird.
+
+## [2026.11.5b23] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, vierter Teil.
+
+### Neu
+- **Kein Scrollen mehr im Bearbeiten-Fenster:** Ist der Inhalt eines Reiters rechts höher als der Platz, wird er automatisch verkleinert (bis 62 %), statt zu scrollen.
+- **Technik-Katalog als Kacheln:** Der Katalog für Haustechnik (Werkzeug „Technik“) sieht aus wie der für Möbel: Suche, Kategorien (Heizen & Klima, Strom, Sensoren, Netz & Medien, Notfall, Notiz), Kachel mit Symbol und seitenweises Blättern statt Scrollen.
+- **Reiter „Etage & Plan“ ohne Scrollen:** Die Einstellungen sind auf drei Seiten verteilt: **Etage** (Name, Art, kopieren), **Raster & Maßstab** (Raster, Maßstab messen, Norden) und **Bild & Daten** (Hintergrundbild, Grundstück, Plan sichern, Kontakte zuordnen).
+
+## [2026.11.5b22] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, dritter Teil: Baukasten ohne Scrollen.
+
+### Neu
+- **Baukasten im Vollbild, ohne Scrollen** (Tablet und Desktop quer): Der Baukasten deckt den ganzen Bildschirm ab. Alle Werkzeuge stehen links untereinander, der Plan füllt die Mitte. Rechts sind Reiter statt einer langen Spalte: **Setzen** (Katalog), **Auswahl** (Eigenschaften), **Boden & Höhe** (bei Räumen) und **Etage & Plan**. Der passende Reiter öffnet sich von selbst, wenn du ein Werkzeug oder ein Element wählst.
+- **Werkzeugleiste im Plan:** Die Werkzeuge liegen jetzt als schmale Leiste mit Symbolen links im Plan, wie im Konzept. Zusammengehörige sind gruppiert: **Öffnungen** (Tür, Durchgang, Fenster) und **Technik** (Technik, Gerät, Markise). Ein Tipp auf die Gruppe zeigt die Auswahl daneben. Neu in der Leiste: **Text**. Dadurch bleiben zehn Symbole statt dreizehn Werkzeugen untereinander.
+- **Katalog seitenweise:** Statt zu scrollen blätterst du mit ‹ › durch die Kacheln, so viele pro Seite, wie auf den Bildschirm passen. Suche und Kategorien zeigen nur die Treffer.
+
+### Behoben
+- **Scrollen sprang immer an den Anfang:** Werkzeugleiste, Eigenschaften und Katalog behalten ihre Scrollposition, auch wenn Home Assistant neue Werte meldet. (Im Vollbild-Baukasten ist Scrollen ohnehin kaum noch nötig.)
+- Auf dem Handy und bei schmalem Fenster bleibt der Baukasten wie bisher.
+
+### Noch offen
+- Der Katalog für Haustechnik (Werkzeug „Technik“) ist noch eine Liste und scrollt.
+
+## [2026.11.5b21] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.17, zweiter Teil: zwei Korrekturen am Baukasten.
+
+### Neu
+- **Katalog als Kacheln wie im Konzept:** Jeder Gegenstand hat eine Kachel mit Bild von oben, Name und Größe in cm, ★ für Favoriten, die Kategorien als Reihe zum Wischen. Die Suche findet auch Wortteile und Synonyme („Couch“ findet Sofa).
+- **Farbige Gegenstände:** Im Baukasten und im Plan (Stil Modern und Bauplan) haben Möbel und Außen-Teile jetzt Farbe nach Art: Holz, Stoff, Porzellan, Grün, Wasser. Die hellen Stile (Hell, Karte) bleiben wie bisher.
+
+### Behoben
+- **Suche im Katalog ließ sich nicht tippen:** Home Assistant meldet laufend neue Werte, das Panel zeichnete sich dabei neu und das Suchfeld verschwand mitten im Tippen (die Tastatur schloss sich). Solange du im Suchfeld schreibst, wird jetzt nicht neu gezeichnet.
+- **Baukasten sah nicht aus wie im Konzept:** Er passte nicht auf einen Bildschirm, man musste scrollen. Jetzt füllt er auf Tablet und Desktop (quer) den Bildschirm: kein Titelband mehr darüber, der Plan nimmt die ganze Höhe, die Werkzeugleiste links und die Eigenschaften rechts scrollen für sich. Auf dem Handy bleibt alles wie bisher.
+
+## [2026.11.5b20] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.16 zweiter Teil und Version 0.17 erster Teil.
+
+### Neu
+- **Plan-Stil „Karte“:** Ein vierter Stil neben Modern, Bauplan und Hell. Haus und Garten sehen aus wie auf einer Landkarte: helles Kartenpapier, Räume in warmen Flächen, Außenbereiche grün, dünne graue Wände. Du wählst ihn über den Stil-Umschalter im Plan und im Baukasten. Er gilt auch für die Dashboard-Karte („stil: karte“) und den Export als PDF, PNG oder SVG.
+
+- **Art der Etage:** Keller, Erdgeschoss, Obergeschoss, Dachgeschoss, Dachboden oder Garage. Jede Art bringt eine übliche Raumhöhe mit.
+- **Raumhöhe und Dachschräge:** Im Baukasten stellst du für einen Raum (oder mehrere) die Höhe ein und optional eine Dachschräge: Seite der niedrigen Kante, Kniestock und Neigung. Das Raum-Blatt zeigt Höhe und Volumen, bei Schräge auch Grundfläche und Wohnfläche. Die Wohnfläche folgt der Wohnflächenverordnung: unter 1 m zählt nichts, von 1 bis 2 m die Hälfte, ab 2 m voll.
+
+- **Mehr Raum-Sensoren** (wenn „Raum-Sensoren“ in Modul 0 eingeschaltet ist): Je Raum jetzt auch **Luftfeuchte** (Mittel der Feuchtesensoren im Bereich), **Fensterfläche** in m² (aus den Fenstern im Plan, Standard 0,90 × 1,20 m) und **zuletzt belegt** (Zeitpunkt der letzten Bewegung; nach einem Neustart leer, bis wieder jemand im Raum ist).
+- **Ereignis `strom_waerme_raum_geaendert`** für eigene Automationen: wird ausgelöst, wenn sich bei einem Raum Fenster offen, belegt oder Lampen an ändern. Mit Raum, Bereich, was sich geändert hat sowie altem und neuem Wert.
+- **Wohnfläche des Hauses mit Dachschrägen:** Der Sensor `haus_wohnflaeche` rechnet Räume mit Dachschräge nach Wohnflächenverordnung.
+
+### Noch offen
+- Schnitt-Ansicht der Etagen, Schrägen schraffiert im Plan, Keller und Dachboden als unbeheizt in Modul 1.
+- Heizbedarf je Raum (grob) als Raum-Sensor.
+- Verbindungen zu Gerätestrom, Rollläden, Wetter, Wallbox, Saugroboter und Tags im Plan.
+- Echte Karte aus dem Internet als Hintergrund (nur als Zeichnung, ohne Kartendaten).
+- Gegenstands-Pakete als Addon (Max).
+- Farbe/Material und Hilfslinien beim Verschieben im Baukasten.
+
+## [2026.11.5b19] - 2026-11-28
+
+Modul 0 Haus & Grundriss, Version 0.15 zweiter Teil und Version 0.16 erster Teil, und eine wichtige Korrektur zu 2026.11.5b18.
+
+### Behoben
+- **Neue Gegenstände gingen beim Speichern verloren:** Die 37 neuen Gegenstände aus 2026.11.5b18 (zum Beispiel Nachttisch, Herd, Pergola, Wärmepumpe) wurden beim Speichern des Plans still in einen Esstisch umgewandelt. Jetzt bleiben sie erhalten. Wer mit der b18 neue Gegenstände gesetzt und gespeichert hat, muss sie neu setzen. Ein Test prüft ab jetzt, dass jeder Gegenstand des Katalogs beim Speichern erhalten bleibt.
+- **Zahl korrigiert:** Es sind 37 neue Gegenstände (jetzt 96), nicht 46 wie in 2026.11.5b18 angegeben.
+- **Katalog im Baukasten sprang beim Scrollen nach oben:** Die Liste der Gegenstände behält jetzt ihre Scrollposition und den Suchtext, auch wenn Home Assistant zwischendurch neue Werte meldet.
+
+### Neu
+- **Böden je Raum:** Im Baukasten wählst du für einen Raum (oder mehrere per Mehrfachauswahl) den Belag: Holz, Parkett hell/dunkel, Fliese, Fliese groß/klein, Naturstein, Teppich, Vinyl, Pflaster oder Rasen. Dazu die Verlegerichtung 0°, 45° oder 90°. Räume mit gleichem Belag und gleicher Richtung sind durchgehend verlegt. „Standard“ bringt den bisherigen Belag nach dem Raumnamen zurück.
+- **Verlauf zeigt Änderungen:** Jeder Stand im Verlauf nennt, was danach geändert wurde (zum Beispiel „+2 Räume · 1 Tür geändert“).
+- **Zustand im Plan:** Jeder Gegenstand mit verbundener Entität, der gerade läuft, hat einen farbigen Schein (gelb, orange bei Heizung und Warmwasser, blau bei Wasser, rot bei Fehler). Die kleine Zeile mit dem Zustand gab es schon.
+- **Fest:** Ein Gegenstand lässt sich im Baukasten auf „Fest“ stellen. Er lässt sich dann nicht mehr versehentlich verschieben, bis „Fest“ wieder ausgeschaltet wird. Gilt für Möbel, Außen-Gegenstände und Haustechnik.
+
+### Noch offen
+- Plan-Stil „Karte“ (Haus und Garten wie auf einer Landkarte).
+- Gegenstands-Pakete als Addon (Max).
+- Farbe/Material und Hilfslinien beim Verschieben im Baukasten.
+
+## [2026.11.5b18] - 2026-11-28
+
+Modul 0 Haus & Grundriss: Version 0.14 „Neue Optik Plan“, zweiter Teil, und Version 0.15 „Baukasten & Gegenstände“, erster Teil.
+
+### Neu
+- **Baukasten in neuer Optik:** dieselbe ruhige Gestaltung wie der Plan. Die Kopfleiste trägt den Titel „Baukasten“, der Plan-Check ist eine Ampel (grün, gelb, rot) mit der Zahl der Hinweise, Werkzeugleiste, Eigenschaften und Ablage haben weiche dunkle Flächen ohne harte Rahmen. Bei Gegenständen gibt es die Drehung in Schritten (0°, 90°, 180°, 270°) und „Abstand zur nächsten Wand“ in cm. Unter Einstellungen → Optik → „Wie bisher“ kommt der frühere Baukasten zurück.
+- **Ein Katalog mit Suche:** Im Werkzeug „Möbel“ und beim Ändern eines Gegenstands gibt es jetzt ein Suchfeld, „Zuletzt“, Favoriten ★ und die Kategorien. Zuletzt und Favoriten merkt sich jeder Browser.
+- **37 neue Gegenstände (jetzt 96):** zum Beispiel Nachttisch, Kleiderschrank, Teppich, Herd, Spülmaschine, Wäschetrockner, Pergola, Tischtennisplatte, Wallbox, Wärmepumpe und Kellerabgang. Mit passender Home-Assistant-Entität, wo es Sinn ergibt (zum Beispiel Wärmepumpe, Wallbox, Spülmaschine).
+- **Spiegeln:** Mehrere ausgewählte Elemente links ↔ rechts oder oben ↔ unten an der Mitte der Auswahl spiegeln.
+- **Ausrichten und Verteilen:** Möbel, Geräte und Technik bündig links, rechts, oben, unten, mittig oder mit gleichen Abständen. Alles lässt sich mit „Rückgängig“ zurücknehmen.
+- **Raum-Blatt 2.0:** Antippen eines Raums zeigt oben drei Kacheln (Temperatur mit Soll, Feuchte, Lampen), darunter eine Zeile mit Fenstern, Heizung und Bewegung. „Genutzt von“ zeigt, welche Module den Raum kennen, mit Sprung dorthin. Die Kacheln springen in Modul 1 und 18. Schnellaktionen: Heizen, Licht, Heranzoomen. Gilt mit „Neue Optik“, „Wie bisher“ zeigt die Liste wie zuvor.
+- **Kachel „Haus“ auf der Startseite:** Mini-Haus mit Tageszeit und Temperaturfarben, Zahl der Räume und offene Fenster. Ohne Plan steht „Kein Plan“.
+
+### Noch offen
+- Ebenen für Rollläden (Modul 6) und Bewässerung (Modul 10): erst, wenn die Module Daten liefern.
+- Hintergrundbilder als Dateien und Zeichner mit Zwischenspeicher: brauchen Tests auf einer echten Installation, deshalb ein eigener Schritt.
+- Zustände aller Gegenstände mit Entität im Plan und die Gegenstands-Pakete als Addon (v0.15, nächste Builds). Im Baukasten fehlen noch „Fest (nicht verschiebbar)“ (braucht eine Erweiterung der Plan-Daten), Farbe/Material und Hilfslinien beim Verschieben.
+
+## [2026.11.5b17] - 2026-11-27
+
+Neuer Auftritt: neues Icon, neues Banner und ein neu sortiertes README.
+
+### Geändert
+- **Neues Icon „Flammen-Blitz“:** im Marketplace, unter Geräte & Dienste, bei Updates und im Kopf jeder Seite, auch im Tablet-Modus. Mit eigenen Dateien für das dunkle Design und neuem Logo.
+- **Neues Symbol in der Seitenleiste:** Haus mit Blitz.
+- **README und Banner:** Überblick und Installation stehen jetzt oben, Sponsor und YouTube am Ende.
+- Unter **Versionen & Updates** steht unten „Strom & Wärme · von MADDOG3010“.
+
+### Behoben
+- **Handy:** Die Punkte über dem Ä in „STROM & WÄRME“ im Seitenkopf sind nicht mehr abgeschnitten.
+
+### Hinweis
+- Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen). Das Icon im Marketplace kann eine Weile brauchen, bis es sich ändert.
+
+
+## [2026.11.5b16] - 2026-11-27
+
+Modul 0 Haus & Grundriss: Version 0.13 „Technik“ (Unterbau) und erster Teil von Version 0.14 „Neue Optik Plan“.
+
+### Neu
+- **Plan-Prüfung vor dem Speichern:** Ein kaputter Plan (kein gültiges Format, zu viele Elemente oder Etagen, nichts Gültiges darin) wird abgelehnt und mit einer Meldung erklärt, statt Teile still zu verlieren. Der gespeicherte Plan bleibt dabei unverändert.
+- **Feste Raum-Kennungen:** Elemente mit doppelter oder ungültiger Kennung bekommen eine neue, statt zu verschwinden. Das erste behält seine Kennung, Raumliste und Zuordnungen bleiben gültig. Nach dem Speichern steht, wie viele betroffen waren.
+- **Bearbeitungs-Sperre:** Wer den Baukasten öffnet, sperrt ihn für andere Administratoren. Ein zweiter Administrator sieht „wird gerade von … bearbeitet“ und kann die Sperre bewusst übernehmen. Sie endet beim Speichern oder Abbrechen und nach 15 Minuten ohne Aktion. Speichern, Einlesen und Wiederherstellen von einem anderen Gerät werden während der Sperre abgelehnt.
+- **Schema 2:** Beim ersten Start wird der gespeicherte Grundriss umgestellt. Der alte Stand liegt vorher im Verlauf („Stand wiederherstellen“).
+
+**Neue Optik (v0.14, erster Teil):**
+- **Haus-Szene als Banner:** das Haus mit Tageszeit (Sonne oder Mond), den Räumen in ihrer Temperaturfarbe, offenen Fenstern in Gelb und – wenn Modul 16 an ist – PV auf dem Dach.
+- **Kennzahlen als Chips:** Räume, Fläche, offene Fenster, Lampen an, Plan-Check und „genutzt von“. Jeder Chip springt weiter, „1 Fenster offen“ öffnet den Plan mit der Ebene „Melder“.
+- **Eine Kopfleiste:** Etagen, Ansicht ▾, Bearbeiten und ⋯ stehen in jeder Breite in einer Zeile wie auf dem Handy. Räume, Ebenen, Sichern & Einlesen und Einstellungen liegen im ⋯-Menü, der Plan beginnt weiter oben.
+- **Ebenen zum Wischen:** die Ebenen über dem Plan stehen in einer Zeile, die sich seitlich wischen lässt.
+- **Schalter „Wie bisher“:** Einstellungen → Optik. Gilt nur für diesen Browser, Plan und Daten bleiben unberührt.
+
+### Hinweis
+- Die Speicherdatei bleibt in der Version 1, ein Zurückgehen auf eine ältere Version ist möglich. Felder, die nur Schema 2 kennt, gibt es dann nicht.
+
+### Noch offen
+- Raum-Blatt 2.0, Ebenen für Geräte, Rollläden und Bewässerung, Hintergrundbilder als Dateien, Zeichner mit Zwischenspeicher und die Kachel „Haus“ auf der Startseite folgen in v0.14 Build 2.
+- Baukasten mit Gegenständen (v0.15) folgt.
+
+## [2026.11.5b15] - 2026-11-27
+
+Tablet-Modus, siebte Stufe: Die restlichen Module passen jetzt auch ohne Scrollen auf eine Seite.
+
+### Neu
+- **Tablet-Modus · Module in Entwicklung (5 Lüftung & Raumluft, 6 Rollläden & Beschattung, 7 Wärmepumpe, 12 Pool & Sauna, 13 Batteriespeicher-Planung):** Reiter „Jetzt“ (echte Werte aus Home Assistant als große Kacheln, bei Lüftung je Raum mit Luftfeuchte, Taupunkt und Schimmelrisiko), „Vorschau“ (das Konzeptbild mit Zahlen zum Antippen, rechts die Erklärung) und „Fahrplan“ (Stufen, Ideen, offene Fragen).
+- **Tablet-Modus · Modul 10 Garten & Bewässerung:** Reiter „Vorschau“ und „Fahrplan“.
+- **Tablet-Modus · Modul 0 Haus & Grundriss:** die Wärmekarte füllt die Seite, Etagen wählst du oben.
+
+### Hinweis
+- Die Module 5, 6, 7, 10, 12 und 13 sind noch in Entwicklung. Sie zeigen Beispielwerte im Konzept und steuern nichts.
+
+### Noch offen
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet.
+
+## [2026.11.5b14] - 2026-11-27
+
+Tablet-Modus, sechste Stufe: Licht, Abrechnungen und Wartung ohne Scrollen.
+
+### Neu
+- **Tablet-Modus · Modul 18 (Licht & Lampen):** Reiter „Räume“ (Lichtkachel je Raum mit Regler und Schalter, Antippen öffnet das Raum-Fenster), „Lichtkarte“ (Grundriss, nur mit gezeichnetem Plan) und „Szenen“. Oben Szenen-Knöpfe und „Alle aus“.
+- **Tablet-Modus · Modul 20 (Abrechnungen):** Reiter „Sparten“ (Strom, Gas, Wasser, Einspeisung mit Kurve, Prognose, Fortschritt und Empfehlung, dazu „Was zu tun ist“), „Zähler“ (Stand mit Zahlenfeld eintippen, Prüfung läuft von selbst) und „Abschläge“ (Kosten gegen Abschläge als Kurve). Beträge sind zuerst verborgen und erscheinen nach „Beträge zeigen“ für zwei Minuten.
+- **Tablet-Modus · Modul 15 (Wartung & Erinnerungen, v0.2 Build 4):** Reiter „Termine“ (vier Kennzahlen, Termine mit „Erledigt“), „Jahr“ (zwölf Monate) und „Erledigt“ (Verlauf mit „Rückgängig“ und Kosten). Neu anlegen und Bearbeiten fragen nach der PIN.
+- „Mehr im Modul“ öffnet die volle Seite des Moduls (nur mit PIN).
+
+### Noch offen
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet.
+
+## [2026.11.5b13] - 2026-11-27
+
+Tablet-Modus, fünfte Stufe: Wetter, Melder und Müll ohne Scrollen. Dazu neue Tablet-Einstellungen und ein reparierter Knopf.
+
+### Neu
+- **Tablet-Modus · Modul 9 (v1.0 Build 4):** passt auf eine Seite, mit den Reitern „Jetzt“ (Lage, sechs Warnkacheln, amtliche Warnungen, Vorsorge), „48 Stunden“ (Temperatur und Wind als Kurven mit Frostzeit und Sturmgrenze) und „Karte“ (DWD-Warnkarte oder Regenradar).
+- **Tablet-Modus · Modul 11 (v1.0 Build 2):** mit den Reitern „Übersicht“ (Zustand, vier Werte, „Kann ich gehen?“, „Als Nächstes“), „Melder“ (bis zu 12 je Seite, auffällige zuerst) und „Grundriss“ (nur mit gezeichnetem Plan). Antippen öffnet das Detailfenster des Melders.
+- **Tablet-Modus · Modul 17:** mit den Reitern „Abholung“ (was zu tun ist, großer Knopf „Steht draußen“, alle Tonnen), „Kalender“ (Monat, wer ist dran) und „Haushalt“ (Verlauf, Jahresübersicht, Kosten, Säcke).
+- **Ruhebild bei einer Wetterwarnung:** die Wetter-Szene mit Stufe und dem, was schon erledigt oder noch offen ist. Abschaltbar.
+- **Tablet-Einstellungen in neuer Optik:** Kopf mit Vorschau des Tablets und Zustand auf einen Blick, Reiter Tablet, Anzeige, Module, Display und Verwalten.
+- **Neu in den Tablet-Einstellungen:** Startseite wählbar (auch für „Zurück nach …“), Ruhebild „Uhr“, Nachtruhe mit Zeitraum (Ruhebild dunkler, Display-Licht von Kiosk Satellite gedimmt), „Display testen“, „Ruhemodus jetzt“, „Seite neu laden“, Leiste und Module mit einem Tipp zurücksetzen.
+- Geräte schalten und Einstellungen fragen nach der PIN, „Verstanden“ und „Steht draußen“ nicht.
+
+### Behoben
+- **Tablet-Modus · Energie:** Der Knopf „Hausfluss“ und die Knoten im Energiefluss öffnen jetzt die Tablet-Seite des Moduls. Vorher wechselte nur die normale Ansicht im Hintergrund.
+
+### Noch offen
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet. Ob die DWD-Karte in der Seitengröße lädt, ließ sich im Test nicht prüfen.
+
+## [2026.11.5b12] - 2026-11-27
+
+Korrektur: Alte, nicht neu geladene Seiten erzeugen keine falschen Fehlerberichte mehr.
+
+### Behoben
+- **Fehlerprotokoll:** Nach einem Update läuft eine offene Seite (Wandtablet, App, Browser-Tab) mit der alten Oberfläche weiter, bis sie neu geladen wird. Ihre Fehler, zum Beispiel „Maximum call stack size exceeded“ beim Neuaufbau, erschienen dann unter der neuen Version, obwohl sie längst behoben sind. Die Oberfläche schickt jetzt ihre eigene Version mit. Passt sie nicht zur installierten, wird die Meldung nicht eingetragen. (Auch in 2026.11.4.12.)
+
+### Neu
+- **Hinweis „Update installiert“:** Weicht die Version der geöffneten Seite von der installierten ab (beim Öffnen und nach jedem Neustart von Home Assistant geprüft), erscheint unten „Neu laden“. Im Tablet-Modus lädt die Seite einmal von selbst neu, nie während einer Eingabe oder bei offenem Fenster.
+
+### Hinweis
+- Seiten mit älterem Code (bis 2026.11.5b11) zeigen den Hinweis noch nicht. Nach diesem Update bitte einmal neu laden.
+
+## [2026.11.5b11] - 2026-11-26
+
+Neu: Umfragen. Der Entwickler kann kurze Fragen stellen, Mitmachen ist freiwillig.
+
+### Neu
+- **Umfragen:** Eine neue Umfrage erscheint für Administratoren einmal als Fenster, als Karte auf der Startseite und mit einem orangen Punkt am Einstellungen-Knopf. Nie im Tablet-Modus und nie zusammen mit der Frage zur Versions-Statistik oder zu Fehlerberichten.
+- **Einstellungen → System → Umfragen:** offene, beantwortete und beendete Umfragen. Antwort ändern oder zurückziehen, alle eigenen Antworten auf dem Server löschen.
+- **Zwei Schalter:** „Umfragen laden“ (Aus: es wird nichts abgerufen) und „Neue Umfragen als Popup zeigen“.
+- **Datenschutz:** Der Abruf (etwa 1× pro Tag) schickt nichts über die Installation mit. Gesendet wird erst nach „Absenden“, mit einem Zufallscode nur für diese Umfrage. Details in der README unter „Umfragen und Datenschutz“.
+
+### Behoben
+- **Einstellungen / Messwerk:** Lieferte das Messwerk keine Daten (z. B. kurz nach dem Neustart), fragte die Einstellungsseite ununterbrochen neu an. Jetzt wartet sie 10 Sekunden bis zum nächsten Versuch. (Auch in 2026.11.4.11.)
+
+### Noch offen
+- Getestet im Browser gegen den echten Worker-Code auf einem Testserver mit simuliertem Home Assistant, noch nicht in einem echten Home Assistant.
+
+## [2026.11.5b10] - 2026-11-26
+
+Neu: Zusatzheizung bei Frost und die vierte Stufe des Tablet-Modus (E-Auto, Stromtarif, Solar-Prognose). Dazu dieselbe Korrektur wie in der stabilen Version 2026.11.4.10.
+
+### Neu
+- **Modul 1 (v1.9 Build 12) · Zusatzheizung bei Frost:** Je Elektroheizer wählbar: „PV-Überschuss“ (wie bisher), „Frost“ oder „Beides“. Bei Frost heizt er mit Netzstrom zu, wenn es draußen unter der Frostgrenze ist (Vorgabe 0 °C) und der Raum nach der Wartezeit (20 Min.) noch zu kalt ist (Zuheizen bis 21 °C), Vorgabe 06:00–22:00 Uhr. Alles je Heizer änderbar. Die Heizkörper bleiben dabei an.
+- **Schutz:** Ein Raumtemperatur-Sensor ist Pflicht (seit 2 Stunden ohne Werte: aus). Vor dem ersten Einschalten kommt eine Sicherheitsabfrage. Höchstens 60 Min. am Stück, dann 15 Min. Pause, höchstens 8 Stunden am Tag. Aus bei offenem Fenster, Abwesenheit, Urlaub, Sommermodus oder ausgeschalteter Heizung und beim Beenden von Home Assistant. Meldung, wenn der Raum nicht wärmer wird, der Heizer nicht erreichbar ist oder der Sensor ausfällt.
+- **Regeln für alle Frost-Heizer:** höchste Netzleistung zusammen (Vorgabe 2000 W, die Priorität entscheidet) und auf Wunsch eine **Preisgrenze** mit dynamischem Tarif aus Modul 14. Ohne Preise wird trotzdem geheizt.
+- Heizerkarte, Raumkarte, Heizer-Bericht, Tablet und Modul 14 zeigen den Frostbetrieb, Netzstrom und heutige Kosten.
+- **Tablet-Modus · Modul 8 (v1.0.2 Build 2):** passt auf eine Seite, mit den Reitern „Laden“, „Planung“ und „Statistik“. Lademodus und Schnellstart ohne PIN, Fahrzeuge, Wallbox und Ladungen nach der PIN.
+- **Tablet-Modus · Modul 14 (v0.9 Build 2):** mit den Reitern „Preise“, „Geräte“ und „Tarif-Check“. „Erinnern“ ohne PIN.
+- **Tablet-Modus · Modul 16 (v1.0 Build 3):** mit den Reitern „Prognose“, „Treffsicherheit“ und „Anlagen“.
+
+### Behoben
+- **Raum-Dialog:** Fehlt ein Fenstersensor oder ein Thermostat, steht das jetzt direkt am Feld, und der Dialog springt dorthin. Vorher kam nur eine Meldung beim Speichern.
+- **Fehlerprotokoll:** Hinweise zu Eingaben (z. B. fehlendes Gerät, ungültige Uhrzeit, Raum hat schon einen Elektroheizer) zählen nicht mehr als Programmfehler.
+- **Elektroheizer-Statistik:** Fehlt der Wert des Netz-Sensors, zählt Heizstrom nicht mehr als PV-Strom.
+- **Tablet-Modus:** Die Reiterleiste auf der ganzen Seite von Modul 8 wird nicht mehr zusammengedrückt.
+
+### Noch offen
+- Der Reiter „Haus“ mit Grundriss und die übrigen Modulseiten kommen in den nächsten Stufen.
+- Echte Heizkosten werden nur für heute gespeichert, der Bericht schätzt frühere Tage.
+- Getestet im Browser mit Beispieldaten und mit simuliertem Home Assistant, noch nicht mit einem echten Heizer oder auf einem echten Tablet.
+
+## [2026.11.5b9] - 2026-11-26
+
+Korrektur der Akku-Hinweise auf der Startseite – dieselbe wie in der stabilen Version 2026.11.4.9.
+
+### Behoben
+- **Speicher werden nicht mehr als schwache Batterie gemeldet.** Ausgenommen sind Sensoren von `battery_sim` und die als Batterie-Ladestand oder beim E-Auto eingetragenen Sensoren.
+- **Auf „Später“ gestellte Akkus verdrängen keinen anderen mehr** aus den höchstens drei Akku-Hinweisen.
+
+### Neu
+- **„Nie melden“ am Akku-Hinweis** (nur Admin, gilt für alle Geräte). Wieder einschalten unter Einstellungen › Darstellung › Startseite mit „Wieder melden“.
+
+## [2026.11.5b8] - 2026-11-25
+
+Tablet-Modus, dritte Stufe: Energie, Gerätestrom und Hausfluss ohne Scrollen, dazu zwei neue Ruhebilder. Außerdem drei gemeldete Fehler – dieselben Korrekturen wie in der stabilen Version 2026.11.4.8.
+
+### Neu
+- **Tablet-Modus · Modul 3 (v1.6 Build 6):** passt auf eine Seite, mit den Reitern „Jetzt“, „Verlauf“ und „Kosten“. Hinweise, Gas, Sparschwein und Hausfluss öffnest du über Knöpfe.
+- **Tablet-Modus · Modul 4 (v1.5 Build 2):** mit den Reitern „Geräte“, „Startfenster“ und „Statistik“. Antippen öffnet das Gerätefenster mit Programmkurve, letzten Läufen und Erinnerung.
+- **Tablet-Modus · Modul 19 (v1.1 Build 3):** mit den Reitern „Jetzt“ (Haus und vier Tageswerte) und „Strom“. Der Akkustand steht oben in der Kopfzeile.
+- **Ruhebild:** neue Tablet-Einstellung „Auto“, „Energie“ oder „Hausfluss“. „Auto“ zeigt die Wandanzeige, wenn eine dieser Seiten offen ist, sonst die Uhr.
+
+### Geändert
+- Im neuen Tablet-Aufbau zeigt ein Tipp auf einen Balken in Energie und Gerätestrom die Werte, statt in den Zeitraum zu springen.
+
+### Behoben
+- **Modul 1: Lehnt ein Thermostat einen Befehl ab** (z. B. „Unable to communicate with the device“), versucht Strom & Wärme es nach 10 und nach 60 Sekunden noch einmal – nicht, wenn inzwischen ein neuer Befehl kam, das Gerät verstellt wurde oder die Heizung aus ist. Erst nach dem dritten Fehlversuch steht es in der Gerätediagnose. Als Programmfehler wird es nicht mehr gemeldet, auch beim Elektroheizer.
+- **„RangeError: Maximum call stack size exceeded“** (zwei Meldungen): Die Korrektur aus 2026.11.4.7 reichte nicht, wenn ein Zusatz außerhalb von Strom & Wärme dieselbe Befehlsfunktion ebenfalls umhüllt. Jetzt verändert das Dashboard das Home-Assistant-Objekt gar nicht mehr. Nach dem Update die Seite neu laden, auch in länger offenen Browser-Tabs.
+- **Fehlerprotokoll:** Anzeigefehler meldet jetzt immer die zuletzt aktive Seite.
+
+### Noch offen
+- Der Reiter „Haus“ mit Grundriss und die übrigen Modulseiten kommen in den nächsten Stufen.
+- Fertige Geräte zeigen „Fertig – ausräumen“, lassen sich aber noch nicht quittieren. Die Aufteilung „Wohin der Strom ging“ gibt es nur für heute.
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet oder mit dem betroffenen Thermostat.
+
+## [2026.11.5b7] - 2026-11-25
+
+Tablet-Modus, zweite Stufe: Fenster & Heizung und Warmwasser ohne Scrollen. Dazu der Display-Schalter für Kiosk Satellite.
+
+### Neu
+- **Tablet-Modus · Modul 1 (v1.9 Build 10):** passt auf eine Seite, mit den Reitern „Räume“ und „Statistik“. Antippen eines Raums öffnet ein Fenster zum Regeln, mit Geräten, Raumluft und Statistik.
+- **Tablet-Modus · Modul 2 (v1.1 Build 3):** passt auf eine Seite, mit den Reitern „Jetzt“, „Zeiten“ und „Verlauf“.
+- **Display-Schalter:** Neben Schaltern (Fully Kiosk) gehen jetzt auch Lichter, zum Beispiel „Screen“ von Kiosk Satellite. In der Auswahl stehen nur Lichter mit „Screen“, „Display“ oder „Bildschirm“ im Namen.
+
+### Geändert
+- **PIN im Tablet-Modus:** Mit eingerichteter PIN fragen jetzt auch Änderungen an Heizplan, Fensterregelung und Warmwasser-Einstellungen danach; danach sind sie 2 Minuten frei. Temperatur, Anwesenheit, die drei Warmwasser-Knöpfe und der Schalter des Elektroheizers brauchen keine PIN.
+- Mit „Aufbau: Wie bisher“ erscheinen die Verlaufswerte beim Warmwasser sofort statt erst als „–“.
+
+### Noch offen
+- Der Reiter „Haus“ mit Grundriss und die übrigen Modulseiten kommen in den nächsten Stufen.
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet.
+
+## [2026.11.5b6] - 2026-11-25
+
+Korrektur eines gemeldeten Fehlers und Modul 0 (v0.12 Build 4): Fenster im Grundriss genauer – dasselbe wie in der stabilen Version 2026.11.4.7.
+
+### Geändert
+- **Fenster: Breite und Höhe.** Neben der Breite hat jedes Fenster jetzt auch eine Höhe (Grundriss bearbeiten → Fenster antippen). Vorgabe: 1,20 m, bodentief 2,20 m, Dachfenster 1,00 m. Breite × Höhe steht auch im Hinweis beim Darüberfahren.
+- **Rollladen bei jedem Fenster:** „Rollladen“ ist jetzt ein eigener Schalter statt einer eigenen Fensterart – also auch **bodentief mit Rollladen** oder Dachfenster mit Rollladen. Fenster, die bisher „mit Rollladen“ waren, behalten ihren Rollladen und gelten als normales Fenster.
+
+### Behoben
+- **„RangeError: Maximum call stack size exceeded“ nach längerer Laufzeit (vor allem in der App auf iPhone und iPad).** Das Fehlerprotokoll legt einen Umschlag um die Befehle des Dashboards, um fehlgeschlagene Befehle zu erkennen. Home Assistant baut sein Verbindungsobjekt aber bei jeder Zustandsänderung neu auf – dabei kam jedes Mal ein weiterer Umschlag um den vorigen dazu. Nach Stunden lagen Tausende ineinander, und ein Befehl brach mit diesem Fehler ab (z. B. beim Speichern oder Laden einer Ansicht). Jetzt gibt es genau einen Umschlag. Ein Test prüft das mit 50.000 Neuaufbauten.
+- **Modul 9 · Wetterkarte:** Ein Bild, das beim Neuzeichnen schon entfernt war, löste einen Folgefehler aus („Cannot read properties of null“).
+
+## [2026.11.5b5] - 2026-11-25
+
+Korrekturen für Modul 8 (v1.0.2) und Modul 0 (v0.12 Build 3) – dieselben wie in der stabilen Version 2026.11.4.6.
+
+### Behoben
+- **Modul 8: „Wallbox reagiert nicht – der Befehl „16 A“ kam nach 3 Versuchen nicht an“ mehrmals in der Nacht.** Übernahm die go-e einen Befehl nicht sofort, wurde er in jedem Takt (alle 10 Sekunden) neu gesendet – im Verlauf standen dann Dutzende gleiche „16 A“-Einträge, und jede neue Runde schickte wieder eine Meldung aufs Handy. Jetzt:
+  - Derselbe Befehl wird erst nach 8 Sekunden wiederholt, ab dem 3. Versuch nur noch jede Minute, „Laden aus“ (z. B. am Ladelimit) weiter alle 8 Sekunden.
+  - Die Meldung aufs Handy kommt höchstens alle 3 Stunden und nennt, was die Wallbox stattdessen meldet (z. B. „meldet weiter 10 A, Höchststrom in der go-e-App 10 A“).
+  - Modul 8 verlangt nie mehr Strom, als die go-e selbst zulässt (Höchststrom in der go-e-App und Ladekabel) – ein solcher Befehl könnte nie ankommen. Steht einmal im Verlauf.
+- **Modul 8: „Wallbox von Hand umgestellt“ direkt nach „Befehl jetzt übernommen“.** Kam ein Befehl verspätet an, wurde der nächste Vergleich mit einem älteren Wunsch als Handumstellung gewertet und die Regelung pausierte 30 Minuten. Jetzt gilt der bestätigte Stand als eigener Stand, und zwei Minuten danach wird keine Handumstellung erkannt.
+- **Modul 0: Der Zaun verschob sich immer wieder.** Gedrehte Elemente (z. B. ein Zaun mit ↻ 90° am Grundstücksrand) werden um ihre Mitte gedreht; gespeichert wird aber die ungedrehte linke obere Ecke. Bei einem langen Zaun liegt die weit außerhalb des Plans – sie wurde beim Speichern auf den Rand begrenzt, und der Zaun sprang bei jedem Speichern ein Stück. Jetzt muss nur die Mitte im Plan liegen. Außerdem bleibt beim Ändern von Breite, Tiefe oder „Normgröße“ die Mitte an ihrem Platz (vorher wuchs das Element nach rechts unten und wanderte, wenn es gedreht war), und das Sichtfeld des Baukastens rechnet gedrehte Elemente richtig ein.
+  Die Markierung eines gedrehten Elements war außerdem ungedreht (ein senkrechter Zaun wurde als waagerechter Strich mit Anfasser markiert) – jetzt liegt sie genau auf dem Element; die Größe gedrehter Elemente ändert man über Breite und Tiefe.
+  Bereits verschobene Zäune bitte einmal an ihren Platz ziehen und speichern – danach bleiben sie dort.
+- **Modul 8 · „Heute“: Eine Ladung, die gestern Abend begonnen hat und noch läuft, fehlte** („0 Ladungen“, „Heute wurde noch nicht geladen“, obwohl kWh gezählt waren). Sie erscheint jetzt als „gestern 21:15 – jetzt“.
+
+
+### Neu
+- **Modul 17 · Müllabfuhr ist stabil (v1.0, Addon).** Vier Stufen auf einmal:
+  - **v0.6 Erinnern:** **Knöpfe in der Meldung** der Home-Assistant-App („Steht draußen“, „Später“, „Wieder drin“), **Erinnerung am Morgen** des Abholtags (nur wenn die Tonne noch nicht draußen steht), **Tonne reinholen** nach der Abholung mit Meldung, Licht mit wählbarer Helligkeit, wechselnder Farbe bei mehreren Tonnen und danach **wieder wie vorher**, große Karte auf dem **Wandtablet**.
+  - **v0.8 Haushalt:** **Wer ist dran?** (Personen im Wechsel je Abholung oder Woche, Meldung an die Person, die dran und zu Hause ist, Tauschen mit einem Tipp), **Diesmal nicht** (Leerung auslassen), **Verlauf** je Abholung (wann, wie, wer), **Kosten** wahlweise nur für Tonnen, die draußen standen, Hinweis vor dem **Urlaub** (Modul 1), bei **Sturm** wahlweise erst morgens erinnern (Modul 9), Hitze-Tipp für die Biotonne.
+  - **v0.9:** **Jahresübersicht** je Abfallart, **Vorrat Säcke** mit Meldung, **Labs „Automatisch erkennen“** (Sensor an der Tonne oder am Stellplatz), Ereignis `strom_waerme_muell`.
+  - **v1.0:** **Echte Entitäten** im Gerät „Strom & Wärme · Müllabfuhr“: nächste Abholung, Tage je Abfallart, Vorrat, Binärsensoren „Tonne rausstellen“ und „Tonne reinholen“ (Entitäts-IDs `…strom_waerme_muell_…` wie bisher).
+- **Startseite:** Hinweise für „Reinholen“ (mit „Wieder drin“), Sondertermine, Urlaub und Vorrat.
+- **Tags & Karten:** neue Aktion „Tonne ist wieder drin“; Scans landen als „per Tag“ im Verlauf.
+- README: Abschnitt „Modul 17 im Detail“.
+
+### Geändert
+- Neue Plattform **binary_sensor** für die Integration. Nach dem Update Home Assistant einmal neu starten.
+
+### Behoben
+- Modul 17 auf dem Handy: Die 14-Tage-Leiste machte die Seite zu breit, Banner und Knopf wurden abgeschnitten.
+
+## [2026.11.5b4] - 2026-11-25
+
+Tablet-Modus neu aufgebaut, erste Stufe: Leiste an der Seite und eine Startseite ohne Scrollen.
+
+### Neu
+- **Tablet-Modus · Modulleiste:** quer links, hochkant unten: Start, bis zu vier Module und „Mehr“. Welche vier Module in der Leiste stehen, wählst du je Tablet in den Einstellungen (mit PIN).
+- **Tablet-Modus · Startseite auf einer Seite:** Haus mit Gesamt-Ampel, Bubbles (mit dem Lab „Start-Bubbles“), Modulkacheln und Hinweise passen ohne Scrollen auf den Bildschirm. Weitere Kacheln und Hinweise erreichst du mit den Pfeilen oder durch Wischen.
+- **Tablet-Modus · „Mehr“:** alle eingeschalteten Module auf einen Blick.
+- **Tablet-Modus · Ruhebild:** Uhr, Haus und bis zu drei Hinweise.
+
+### Geändert
+- **Größe „Groß“ und „Sehr groß“:** Die Startseite zeigt weniger Kacheln, statt zu scrollen.
+- **Müllabfuhr auf der Tablet-Startseite:** Statt der eigenen Karte steht ein Hinweis mit Knopf „Steht draußen“ bzw. „Wieder drin“ da.
+- **Schalter „Aufbau: Neu / Wie bisher“** in den Einstellungen des Tablet-Modus. Handy- und Computer-Ansicht bleiben unverändert.
+
+### Noch offen
+- Die Modulseiten selbst bekommen ihre Aufteilung ohne Scrollen in den nächsten Stufen und scrollen bis dahin teilweise noch.
+- Getestet im Browser mit Beispieldaten, noch nicht auf einem echten Tablet.
+
+## [2026.11.5b3] - 2026-11-24
+
+Genauere Fehlerberichte.
+
+### Neu
+- **Fehlerprotokoll · Aufrufkette:** Bei Programmfehlern merkt sich das Protokoll jetzt bis zu drei Stellen im Code von Strom & Wärme statt nur der innersten (z. B. `gr_ent.py:171 _sync ← gr_ent.py:98 _on_plan`). Das hilft, die Ursache schneller zu finden. Gleiche Fehler bleiben ein Eintrag.
+- **Fehlerberichte · Geräteart:** Bei Fehlern der Oberfläche geht mit, auf welcher Geräteart sie auftraten (Handy, Tablet, Computer oder App). So fallen Darstellungsfehler auf, die nur auf dem Handy passieren.
+
+### Datenschutz
+- Neu im Bericht sind nur diese beiden Angaben, und nur mit Zustimmung. Die Code-Stellen enthalten nie Pfade außerhalb von Strom & Wärme, die Geräteart nie Gerätenamen oder Modelle. „Das wird gesendet“ zeigt beides.
+
+## [2026.11.5b2] - 2026-11-24
+
+Rückmeldung zu deinen gemeldeten Fehlern.
+
+### Neu
+- **Fehlerprotokoll · Rückmeldung vom Entwickler:** Wer Fehlerberichte eingeschaltet hat, sieht jetzt bei jedem gemeldeten Fehler, was daraus geworden ist: „bekannt“, „in Arbeit“ oder „Behoben in …“. Ist der Fehler in einer neueren Version behoben, steht dort „Update installieren“ mit dem Knopf „Zum Update“, oben im Fehlerprotokoll ein Hinweis „Update verfügbar“ und in Einstellungen → System die Zahl dieser Fehler.
+- Ist ein Fehler nur in einer Testversion behoben, sehen Nutzer der stabilen Version „kommt mit der nächsten stabilen Version“. Tritt ein Fehler trotz Korrektur wieder auf, steht das ebenfalls dort.
+
+### Datenschutz
+- Der tägliche Bericht nennt zusätzlich die Fehler-IDs (Fingerabdrücke) der schon früher gesendeten Fehler, damit der Server deren Status zurückmelden kann. Die Antwort enthält nur den Status deiner eigenen Fehler, keine Liste aller Fehler und nichts über andere Nutzer. Weggelassene Fehler werden nie abgefragt. Ohne Zustimmung wird nichts abgefragt, beim Ausschalten wird der Status gelöscht.
+
+## [2026.11.5b1] - 2026-11-24
+
+Erste Testversion für 2026.11.5 (Branch `beta`). Hotfixes der stabilen Version 2026.11.4.x entstehen auf `main` und werden danach hierher übernommen.
+
+### Neu
+- **Fehlerberichte · Tages-Meldung:** Wer Fehlerberichte eingeschaltet hat, schickt jetzt einmal am Tag auch dann eine Meldung, wenn es keine neuen Fehler gibt („0 Fehler“ mit Version, Kanal und Home-Assistant-Version). Nur so lässt sich ausrechnen, wie viele Installationen eine Version fehlerfrei nutzen. Dieselbe Kennung wie bisher, keine neuen persönlichen Daten.
+- **Fehlerberichte · Module:** Der Bericht enthält die Kurzzeichen der aktiven Module (z. B. gr, ev, wx), damit der Entwickler sieht, welches Modul im Verhältnis zur Nutzung die meisten Fehler macht. Die Kennungen von Fehlerberichten und Versions-Statistik bleiben getrennt.
+- **Versions-Statistik · Home Assistant:** Die tägliche Meldung enthält die Home-Assistant-Version ohne Patch-Stufe (z. B. 2026.11). Damit lässt sich begründet entscheiden, ab wann alte Home-Assistant-Versionen nicht mehr unterstützt werden.
+
+### Geändert
+- Die Datenschutz-Hinweise beim Einschalten von Fehlerberichten und Versions-Statistik nennen die neuen Angaben. „Was wird gesendet?“ zeigt den Bericht genau so, auch die leere Tages-Meldung.
+
 ## [2026.11.4.14] - 2026-11-30
 
 Korrektur: Absturz bei der Eingabe im Vertragsdialog von Modul 20 Abrechnungen.
