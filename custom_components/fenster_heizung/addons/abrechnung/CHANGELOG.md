@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 4 – 2026-12-07 (Stabil)
+- **Weitere Positionen im Preis:** Netznutzung, Anbietergebühr, Reduzierung §14a EnWG und eigene Positionen, je Tag, Monat oder Jahr, mit Minus für Abzüge. Die Summe steht als „Alle festen Kosten“ in der Vertragsansicht.
+
 ## 1.6 Build 3 – 2026-12-01 (Stabil)
 - **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
 
