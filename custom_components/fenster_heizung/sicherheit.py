@@ -331,6 +331,8 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if it["t"] in ("d", "s") and it.get("ex") in (0, 1, True, False):
             o["ex"] = 1 if it["ex"] else 0  # Ausgang: Außentür oder Treppe nach unten
         o["e"] = _ent(it.get("e"), ("binary_sensor",))
+        if it["t"] in ("d", "f") and o["e"] and _ent(it.get("ek"), ("binary_sensor",)) not in ("", o["e"]):  # 2026.11.5b38: zweiter Kontakt für die Kippstellung (ging beim Speichern verloren)
+            o["ek"] = it["ek"]
         if it["t"] == "l":  # Lampe: Entität light.*, Art (Streifen wird als Balken gezeichnet und gedreht)
             o["e"] = _ent(it.get("e"), ("light",))
             o["k"] = it.get("k") if it.get("k") in LAMP_K else "decke"
@@ -353,6 +355,11 @@ def clean_plan(raw: Any) -> dict[str, Any]:
         if it["t"] == "h":  # Haustechnik: Art, beliebige Entität, Reichweite/Blickwinkel, Notiztext
             o["hk"] = it.get("hk") if it.get("hk") in TECH_K else "steckdose"
             o["e"] = _ent(it.get("e"))
+            if o["hk"] == "heizkoerper":  # 2026.11.5b38: Länge und Tiefe in cm (gingen beim Speichern verloren)
+                if it.get("lw") not in (None, ""):
+                    o["lw"] = int(_num(it.get("lw"), 30, 300, 100))
+                if it.get("dp") not in (None, ""):
+                    o["dp"] = int(_num(it.get("dp"), 6, 30, 10))
             if it.get("lk") in (1, True):
                 o["lk"] = 1
             if it.get("rg") is not None:

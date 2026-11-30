@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5b38] - 2026-11-30
+
+Prüfung vor der stabilen Version: drei Fehler, durch die Daten verloren gehen konnten, und eine fehlende Rechteprüfung.
+
+### Behoben
+- **Modul 0 · Hintergrundbilder:** Ein Bild verlässt den Plan-Speicher erst, wenn seine Datei sicher geschrieben ist. Vorher stand im Speicher schon der Verweis, auch wenn das Schreiben fehlschlug oder Home Assistant vorher beendet wurde. Dann fehlte das Bild nach dem Neustart.
+- **Modul 0 · Hintergrundbilder:** Bilddateien werden nacheinander geschrieben. Nicht mehr genutzte Dateien bleiben 30 Tage liegen, damit eine wiederhergestellte Sicherung ihr Bild noch findet. Vorher konnten sich zwei Speichervorgänge gegenseitig frische Dateien löschen.
+- **Modul 0 · Heizkörper:** Länge und Tiefe eines Heizkörpers gehen beim Speichern nicht mehr verloren.
+- **Modul 0 · Fenster:** Der zweite Kontakt für die Kippstellung geht beim Speichern nicht mehr verloren.
+- **Modul 0 · Raum-Sensoren:** Das Ein- und Ausschalten der Raum-Sensoren ist wieder nur Administratoren erlaubt (wie in 2026.11.4).
+
 ## [2026.11.5b37] - 2026-11-30
 
 Korrektur aus der stabilen Version 2026.11.4.14 (Beta-Stand wie b36, sonst nichts geändert).

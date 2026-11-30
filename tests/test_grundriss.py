@@ -445,10 +445,102 @@ def test_hintergrundbilder_als_dateien(tmp_path):
     st2["fenster_heizung_grundriss"].data = s
     asyncio.run(gm2.async_start())
     assert gm2.plan["bg"]["eg"] == _png(1)
-    gm2.plan["bg"] = {}      # Bild entfernen: Datei verschwindet
+    gm2.plan["bg"] = {}      # Bild entfernen: Verweis weg, Datei bleibt 30 Tage (für Sicherungen des Plan-Speichers)
     gm2._save(0)
-    assert list(folder.iterdir()) == [] and st2["fenster_heizung_grundriss"].saved["bgf"] == {}
+    assert len(list(folder.iterdir())) == 1 and st2["fenster_heizung_grundriss"].saved["bgf"] == {}
+    import os
+    import time
+    old = time.time() - 31 * 86400
+    os.utime(files[0], (old, old))
+    gm2._save(0)
+    assert list(folder.iterdir()) == []      # lange nicht gebraucht: jetzt gelöscht
     m2.async_stop()
+
+
+def test_hintergrundbild_bleibt_bei_schreibfehler(tmp_path, monkeypatch):
+    """2026.11.5b38: Lässt sich die Datei nicht schreiben, bleibt das Bild im Plan-Speicher (vorher stand nur ein Verweis ohne Datei)."""
+    from types import SimpleNamespace
+    m, h = T.mgr()
+    h.config = SimpleNamespace(path=lambda *a: str(tmp_path.joinpath(*a)))
+    gm = G.GrundrissManager(h)
+    st = {x.key: x for x in T._Store.stores}
+    st["fenster_heizung_grundriss"].data = {"v": 2, "plan": {**PLAN, "bg": {"eg": _png(2)}}, "meta": {}}
+
+    def boom(*a, **k):
+        raise OSError("Platte voll")
+    monkeypatch.setattr(G, "write_files", boom)
+    asyncio.run(gm.async_start())
+    m.async_stop()
+    s = st["fenster_heizung_grundriss"].saved
+    assert s["plan"]["bg"] == {"eg": _png(2)} and s["bgf"] == {}
+    # neu starten: Bild ist noch da
+    m2, h2 = T.mgr(); h2.config = h.config
+    gm2 = G.GrundrissManager(h2)
+    st2 = {x.key: x for x in T._Store.stores}
+    st2["fenster_heizung_grundriss"].data = s
+    asyncio.run(gm2.async_start())
+    assert gm2.plan["bg"]["eg"] == _png(2)
+    m2.async_stop()
+
+
+def test_hintergrundbild_erst_nach_dem_schreiben_aus_dem_speicher(tmp_path):
+    """2026.11.5b38: Mit Hintergrund-Thread steht das Bild im Plan-Speicher, bis die Datei liegt; danach wird ohne Bild neu gespeichert.
+    Beim Laden werden Bilder aus Dateien und aus dem Plan-Speicher zusammengeführt."""
+    from types import SimpleNamespace
+    m, h = T.mgr()
+    h.config = SimpleNamespace(path=lambda *a: str(tmp_path.joinpath(*a)))
+    jobs = []
+
+    class Job:
+        def __init__(self, fn, a):
+            self.fn, self.a, self.cbs, self.res, self.err = fn, a, [], None, None
+
+        def add_done_callback(self, cb):
+            self.cbs.append(cb)
+
+        def run(self):
+            try:
+                self.res = self.fn(*self.a)
+            except OSError as e:
+                self.err = e
+            for cb in self.cbs:
+                cb(self)
+
+        def cancelled(self):
+            return False
+
+        def exception(self):
+            return self.err
+
+        def result(self):
+            return self.res
+
+    def add(fn, *a):
+        j = Job(fn, a)
+        jobs.append(j)
+        return j
+    h.async_add_executor_job = add
+    gm = G.GrundrissManager(h)
+    st = {x.key: x for x in T._Store.stores}
+    gm._bgdir = h.config.path(".storage", "fenster_heizung_bg")
+    gm.has = True
+    gm.plan = S.clean_plan({**PLAN, "bg": {"eg": _png(3)}})
+    gm._save(0)
+    s = st["fenster_heizung_grundriss"].saved
+    assert s["plan"]["bg"] == {"eg": _png(3)} and s["bgf"] == {}     # Datei noch nicht geschrieben: Bild bleibt drin
+    jobs.pop(0).run()                                                   # Datei liegt → neu speichern ohne Bild
+    s = st["fenster_heizung_grundriss"].saved
+    assert s["plan"]["bg"] == {} and list(s["bgf"]) == ["eg"]
+    # Laden: Datei für „eg“ und ein Bild, das noch im Plan-Speicher steht
+    gm2 = G.GrundrissManager(h)
+    st2 = {x.key: x for x in T._Store.stores}
+    plan2 = {**PLAN, "floors": PLAN["floors"] + [{"id": "og", "n": "OG"}]}
+    st2["fenster_heizung_grundriss"].data = {**s, "plan": {**plan2, "bg": {"og": _png(4)}}}
+    h.async_add_executor_job = None
+    gm2.hass.async_add_executor_job = None
+    asyncio.run(gm2.async_start())
+    assert gm2.plan["bg"] == {"eg": _png(3), "og": _png(4)}
+    m.async_stop()
 
 
 def test_einzelnes_paketteil_entfernen():
@@ -461,3 +553,28 @@ def test_einzelnes_paketteil_entfernen():
     assert not gm.del_pack_item("meinpak", "tisch")      # das letzte Teil bleibt
     assert not gm.del_pack_item("meinpak", "gibtsnicht") and not gm.del_pack_item("nix", "tisch")
     m.async_stop()
+
+
+def test_heizkoerper_masse_und_kippkontakt_bleiben_beim_speichern():
+    """2026.11.5b38: Länge/Tiefe des Heizkörpers (lw, dp) und der zweite Fensterkontakt für „gekippt“ (ek) gingen beim Speichern verloren."""
+    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
+        {"id": "h1", "t": "h", "fl": "eg", "hk": "heizkoerper", "x": 100, "y": 100, "lw": 180, "dp": 20},
+        {"id": "h2", "t": "h", "fl": "eg", "hk": "heizkoerper", "x": 100, "y": 100, "lw": 9999, "dp": "x"},
+        {"id": "h3", "t": "h", "fl": "eg", "hk": "steckdose", "x": 100, "y": 100, "lw": 180},
+        {"id": "f1", "t": "f", "fl": "eg", "x": 100, "y": 100, "w": 90, "e": "binary_sensor.fenster", "ek": "binary_sensor.kipp"},
+        {"id": "f2", "t": "f", "fl": "eg", "x": 100, "y": 100, "w": 90, "ek": "binary_sensor.kipp"},
+        {"id": "f3", "t": "f", "fl": "eg", "x": 100, "y": 100, "w": 90, "e": "binary_sensor.a", "ek": "light.x"}]})
+    it = {i["id"]: i for i in p["items"]}
+    assert (it["h1"]["lw"], it["h1"]["dp"]) == (180, 20)
+    assert (it["h2"]["lw"], it["h2"]["dp"]) == (300, 10)          # begrenzt wie in der Oberfläche
+    assert "lw" not in it["h3"]
+    assert it["f1"]["ek"] == "binary_sensor.kipp"
+    assert "ek" not in it["f2"] and "ek" not in it["f3"]           # nur mit Hauptkontakt und nur binary_sensor
+
+
+def test_gr_cfg_nur_fuer_administratoren():
+    """2026.11.5b38: gr_cfg (Raum-Sensoren ein/aus) hatte in der Beta die Admin-Prüfung verloren."""
+    src = (pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "api.py").read_text(encoding="utf-8")
+    i = src.index('"fenster_heizung/gr_cfg"')
+    head = src[src.rindex("\n\n\n", 0, i):i]
+    assert "@websocket_api.require_admin" in head

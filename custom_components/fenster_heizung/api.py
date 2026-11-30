@@ -1928,6 +1928,7 @@ async def ws_gr_zeitreise(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], await gr_belegung.collect_day(hass, msg.get("day", 0)))
 
 
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/gr_cfg", vol.Optional("ent"): bool})
 @websocket_api.async_response
 async def ws_gr_cfg(hass: HomeAssistant, connection, msg: dict) -> None:
