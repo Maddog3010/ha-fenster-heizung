@@ -606,3 +606,22 @@ def test_einmalige_gebuehren():
     mar0 = next(m for m in base["monate"] if m["m"] == "2026-03")
     assert round(mar["kosten"] - mar0["kosten"], 2) == 45.0 and round(f["monate"][-1]["cum_k"] - base["monate"][-1]["cum_k"], 2) == 55.0
     assert any("Zählerwechsel" in r for r in f["gruende"])
+
+
+def test_weitere_positionen_netznutzung_und_reduzierung():
+    """Rechnung Tibber: Gebühr 5,03 €/Monat, Messstelle 0,0576 €/Tag, Netznutzung 0,2603 €/Tag, Reduzierung §14a −0,3067 €/Tag."""
+    pos = [{"t": "Messstellengebühr", "v": "0,0576", "e": "t"}, {"t": "Netznutzungsgebühr", "v": 0.2603, "e": "t"},
+           {"t": "Reduzierung §14a EnWG", "v": "-0,3067", "e": "t"}, {"t": "leer", "v": ""}, {"t": "Jahr", "v": 12, "e": "j"}, {"t": "falsch", "v": 1, "e": "x"}]
+    c = L.clean_contract({"id": "ct", "sparte": "strom", "beginn": "2026-01-01", "periods": [{"ab": "2026-01-01", "mode": "dyn", "auf": 1.0, "gp": 5.03, "pos": pos}]})
+    ps = c["periods"][0]["pos"]
+    assert [x["t"] for x in ps] == ["Messstellengebühr", "Netznutzungsgebühr", "Reduzierung §14a EnWG", "Jahr", "falsch"]
+    assert ps[2]["v"] == -0.3067 and ps[0]["e"] == "t" and ps[4]["e"] == "m"
+    u = L.unit_price(c, date(2026, 9, 15), 20.0)
+    erwartet = 5.03 + (0.0576 + 0.2603 - 0.3067) * 365 / 12 + 12 / 12 + 1
+    assert abs(u["grund"] - erwartet) < 0.001 and len(u["pos"]) == 5 and u["pos"][2]["monat"] < 0
+    ohne = L.clean_contract({"id": "ct", "sparte": "strom", "beginn": "2026-01-01", "periods": [{"ab": "2026-01-01", "gp": 5.03}]})
+    assert L.unit_price(ohne, date(2026, 9, 15))["grund"] == 5.03 and "pos" not in L.unit_price(ohne, date(2026, 9, 15))
+    netto = L.clean_contract({"id": "ct", "sparte": "strom", "beginn": "2026-01-01", "periods": [{"ab": "2026-01-01", "brutto": False, "ust": 19, "pos": [{"t": "x", "v": 10, "e": "m"}]}]})
+    assert abs(L.unit_price(netto, date(2026, 9, 15), 10.0)["grund"] - 11.9) < 0.001
+    wasser = L.clean_contract({"id": "cw", "sparte": "wasser", "beginn": "2026-01-01", "periods": [{"ab": "2026-01-01", "frisch": 2.0, "pos": [{"t": "x", "v": 5}]}]})
+    assert "pos" not in wasser["periods"][0]

@@ -101,6 +101,25 @@ def money(x: Decimal | float) -> float:
 
 
 # --------------------------------------------------------------------------- Daten säubern
+POS_E = {"t": 365 / 12, "m": 1.0, "j": 1 / 12}  # Faktor von „je Tag / Monat / Jahr“ auf € je Monat
+
+
+def clean_pos(raw: Any) -> list[dict[str, Any]]:
+    """Weitere feste Positionen eines Preises (Netznutzung, Plattformgebühr, Reduzierung nach §14a EnWG …): Bezeichnung, Betrag (negativ = Abzug), je Tag/Monat/Jahr."""
+    out = []
+    for x in (raw if isinstance(raw, list) else [])[:12]:
+        if not isinstance(x, dict) or x.get("v") in (None, ""):
+            continue
+        e = x.get("e") if x.get("e") in POS_E else "m"
+        out.append({"t": _t(x.get("t"), 60), "v": round(_f(x.get("v"), -10000, 10000, 0.0), 4), "e": e})
+    return out
+
+
+def pos_month(p: dict[str, Any]) -> float:
+    """Summe der weiteren Positionen in € je Monat (brutto, wie die übrigen Grundgebühren)."""
+    return sum(_g(x["v"], p) * POS_E[x["e"]] for x in p.get("pos") or [])
+
+
 def clean_period(sparte: str, raw: Any) -> dict[str, Any] | None:
     r = raw if isinstance(raw, dict) else {}
     ab = _d(r.get("ab"))
@@ -113,7 +132,7 @@ def clean_period(sparte: str, raw: Any) -> dict[str, Any] | None:
         return {**base, "frisch": _f(r.get("frisch"), 0, 50, 0.0), "abw": _f(r.get("abw"), 0, 50, 0.0), "nieder": _f(r.get("nieder"), 0, 20, 0.0),
                 "flaeche": _f(r.get("flaeche"), 0, 100000, 0.0), "zg": _f(r.get("zg"), 0, 200 * k, 0.0),
                 "zga": _f(r.get("zga"), 0, 200 * k, 0.0), "ust": _f(r.get("ust"), 0, 30, 7.0)}  # zg = Grundgebühr Wasser (mit USt), zga = Grundgebühr Abwasser (ohne USt)
-    return {**base, "mode": "dyn" if r.get("mode") == "dyn" and sparte == "strom" else "fix", "ap": _f(r.get("ap"), 0, 500, 0.0), "auf": _f(r.get("auf"), 0, 100, 0.0),
+    return {**base, "pos": clean_pos(r.get("pos")), "mode": "dyn" if r.get("mode") == "dyn" and sparte == "strom" else "fix", "ap": _f(r.get("ap"), 0, 500, 0.0), "auf": _f(r.get("auf"), 0, 100, 0.0),
             "gp": _f(r.get("gp"), 0, 500 * k, 0.0), "mess": _f(r.get("mess"), 0, 200 * k, 0.0), "co2": _f(r.get("co2"), 0, 100, 0.0), "steuer": _f(r.get("steuer"), 0, 100, 0.0),
             "ust": _f(r.get("ust"), 0, 30, 0.0 if sparte == "einspeisung" else 19.0)}
 
@@ -338,7 +357,8 @@ def unit_price(c: dict[str, Any], day: date, dyn_ct: float | None = None) -> dic
     mx = None
     if ct is not None and c["sparte"] == "einspeisung":
         ct, mx = mix_rate(c, ct)
-    out = {"ct": None if ct is None else round(ct, 4), "unit": "kWh", "grund": round(_gm(_g(p["gp"] + p["mess"], p), p), 4), "jahr": 0.0, "dyn": dyn, "ab": p["ab"], **({"mix": mx} if mx else {})}
+    out = {"ct": None if ct is None else round(ct, 4), "unit": "kWh", "grund": round(_gm(_g(p["gp"] + p["mess"], p), p) + pos_month(p), 4), "jahr": 0.0, "dyn": dyn, "ab": p["ab"], **({"mix": mx} if mx else {}),
+           **({"pos": [{"t": x["t"], "v": x["v"], "e": x["e"], "monat": round(_g(x["v"], p) * POS_E[x["e"]], 4)} for x in p["pos"]]} if p.get("pos") else {})}
     if c["sparte"] == "gas" and ct is not None:
         out["ct_m3"] = round(ct * gas_factor(c), 4)
     return out
