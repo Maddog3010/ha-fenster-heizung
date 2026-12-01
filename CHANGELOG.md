@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b5] - 2026-12-01
+
+Fünfte Testversion nach `2026.11.5`: Weihnachts-Theme in allen Modulen.
+
+### Behoben
+- **Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19.** Diese Module haben eigene Banner, an die sich die Deko nicht hängte. Jetzt bekommen auch sie die Lichterkette, den Schnee (wenn eingeschaltet) und den Kranz-Chip mit Countdown. Der Chip steht in der Chip-Reihe, sonst oben rechts im Banner; ein Tipp darauf öffnet den Adventskalender.
+
 ## [2026.12.1b5] - 2026-11-30
 
 Fünfte Testversion nach `2026.11.5`: Statistik Build 15 – komplettes Fehlerprotokoll je Nutzer.

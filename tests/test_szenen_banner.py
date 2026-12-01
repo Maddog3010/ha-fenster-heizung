@@ -88,3 +88,11 @@ def test_scene_banners():
 if __name__ == "__main__":
     test_scene_banners()
     print("ok test_scene_banners")
+
+
+def test_weihnachts_deko_auch_an_den_eigenen_bannern():
+    """Module 0, 9, 11, 14, 17, 18, 19 haben eigene Banner (nicht „card hero mh“): _saiDeco muss sie auch erreichen."""
+    import pathlib
+    src = (pathlib.Path(__file__).resolve().parents[1] / "frontend-src" / "parts" / "12z3-saison.js").read_text(encoding="utf-8")
+    for sel in (".card.wxbn", ".card.sfbn", ".card.tfbnr", ".card.efband", ".card.mubn", ".grh", ".l3hero"):
+        assert f"#main {sel}" in src, sel
