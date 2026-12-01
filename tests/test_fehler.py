@@ -317,3 +317,25 @@ def test_stale_frontend_is_not_recorded():
     assert F.FehlerSammler.stale(me, "") is True
     assert F.FehlerSammler.stale(me, "2026.11.5b11") is True
     assert F.FehlerSammler.stale(types.SimpleNamespace(_version=""), "") is False   # Version noch unbekannt: nichts verwerfen
+
+
+def test_sanitize_keeps_js_property_names():
+    """Oberfläche: der Name der fehlenden Eigenschaft (Programmcode) bleibt stehen, damit der Fehler eindeutig ist."""
+    s = L.sanitize("undefined is not an object (evaluating 'k.startsWith')")
+    assert "'k.startsWith'" in s and "…" not in s
+    s = L.sanitize("undefined is not an object (evaluating 'this._hass.states.length')")
+    assert "'this._hass.states.length'" in s
+    s = L.sanitize("TypeError: Cannot read properties of undefined (reading 'startsWith')")
+    assert "'startsWith'" in s
+
+
+def test_sanitize_js_property_does_not_leak():
+    """Nur reine Namen bleiben: Texte, Zahlen, Entitäten und Aufrufe in Anführungszeichen werden weiter gekürzt."""
+    s = L.sanitize("undefined is not an object (evaluating 'Küche von Fiona.name')")
+    assert "Küche" not in s and "Fiona" not in s
+    s = L.sanitize("undefined is not an object (evaluating 'this._gx(k, sz, {…}).replace')")
+    assert "…" in s and "_gx(" not in s
+    s = L.sanitize("undefined is not an object (evaluating 'sensor.wohnzimmer_temp.state')")
+    assert "wohnzimmer" not in s
+    s = L.sanitize("expected str at 'id'. Got 154")
+    assert "'id'" in s and "154" not in s

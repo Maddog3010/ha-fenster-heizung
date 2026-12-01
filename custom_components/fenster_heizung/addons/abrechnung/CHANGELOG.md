@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 3 – 2026-12-01 (Stabil)
+- **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
+
 ## 1.6 Build 2 – 2026-11-30 (Stabil)
 - **Eingaben gehen nicht mehr verloren:** Getippter Text in den Dialogen (z. B. im Vertrag) verschwand, wenn sich im Hintergrund die Daten aktualisierten. Jetzt wird jede Eingabe sofort gemerkt, und das Feld mit dem Cursor bleibt aktiv.
 
