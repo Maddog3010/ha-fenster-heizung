@@ -3639,6 +3639,10 @@ const CSS_SAI = `
 @keyframes saiF{0%{transform:translate(0,-10px)}100%{transform:translate(var(--w),260px)}}
 @media(prefers-reduced-motion:reduce){.saiS{display:none}}
 .chip.saiC[data-act]{cursor:pointer}
+.saiB{position:relative;overflow:hidden}.saiB>.saiL{z-index:5}.saiB>.saiS{z-index:4}
+.sfbn.saiB,.efband.saiB,.grh.saiB,.l3hero.saiB{padding-top:32px}
+.saiFC{position:absolute;top:28px;right:12px;z-index:6;display:inline-flex}.saiFC .chip.saiC{font-size:.74rem;padding:3px 9px 3px 6px}
+@media(max-width:600px){.saiFC{top:26px;right:8px}}
 .advC h2 .hzrt{margin-left:auto}
 .advG{display:grid;grid-template-columns:repeat(5,minmax(0,60px));gap:7px}
 .door2{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px solid #3c6b61;background:linear-gradient(145deg,#2a4f47,#1b3532);color:#f4d58d;font-weight:800;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;padding:0}
@@ -27293,6 +27297,15 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       if (L || S) h.insertAdjacentHTML("afterbegin", L + S);
       const c = h.querySelector(":scope > .chips, :scope .chips");
       if (c && K) c.insertAdjacentHTML("afterbegin", K);
+    });
+    /* Module mit eigenem Banner (nicht „card hero mh“): 0 Haus & Grundriss, 9 Wetter, 11 Melder, 14 Stromtarif, 17 Müll, 18 Licht, 19 Hausfluss */
+    root.querySelectorAll("#main .card.wxbn, #main .card.sfbn, #main .card.tfbnr, #main .card.efband, #main .card.mubn, #main .grh, #main .l3hero").forEach((h) => {
+      if (h.dataset.sai || h.querySelector(":scope > .saiL, .saiC")) return;
+      h.dataset.sai = "1"; h.classList.add("saiB");
+      if (L || S) h.insertAdjacentHTML("afterbegin", L + S);
+      if (!K) return;
+      const c = h.querySelector(".chips, .grcs");
+      if (c) c.insertAdjacentHTML("afterbegin", K); else h.insertAdjacentHTML("beforeend", `<span class="saiFC">${K}</span>`);
     });
   }
   _saiChip() { const s = this._sai(); return s.vis ? `<span class="chip saiC"${this._advOn && this._advOn() ? ` data-act="advxkal" role="button" tabindex="0"` : ""}>${this._saiKranz(s.kz, 30)}${esc(this._saiText(s))}</span>` : ""; }
