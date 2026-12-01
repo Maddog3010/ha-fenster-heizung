@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b7] - 2026-12-01
+
+Siebte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.2 Build 2.
+
+### Neu
+- **Modul 10 · Neue Optik (0.2, Build 2).** Neuer Reiter **Jetzt** mit Zonen-Karten: Status-Punkt, Restzeit, Fortschrittsbalken und Bodenfeuchte haben feste Plätze, auch auf dem Handy. Dazu Chips für Bodenfeuchte, Regen und Wasser heute. Alle Werte sind Beispiele, das Modul schaltet weiterhin nichts. Die Reiter Ansicht, Baukasten, Handy, Technik und Fahrplan bleiben unverändert.
+
 ## [2026.12.1b6] - 2026-12-01
 
 Sechste Testversion nach `2026.11.5`: Weihnachts-Theme in allen Modulen.
