@@ -33,6 +33,9 @@ _RX = [
 _QUOTED = re.compile(r"(['\"„“])([^'\"„“\n]{0,80})(['\"“”])")
 _KEY = re.compile(r"^[a-z_][a-z0-9_.]{0,23}$")
 _NUM = re.compile(r"(?<![\w.])-?\d+(?:[.,]\d+)?(?![\w])")
+# Fehler der Oberfläche nennen die fehlende Eigenschaft („evaluating 'm.f'“, „reading 'startsWith'“). Das ist Programmcode, keine
+# persönliche Angabe – nur reine Namen mit Punkten, höchstens fünf Teile (Entitäts-IDs sind vorher schon durch _RX gekürzt).
+_JSPROP = re.compile(r"\b((?:evaluating|reading) )(['\"])([A-Za-z_$][\w$]{0,30}(?:\.[A-Za-z_$][\w$]{0,30}){0,4})\2")
 
 
 def sanitize(msg: Any) -> str:
@@ -40,9 +43,20 @@ def sanitize(msg: Any) -> str:
     s = str(msg or "").replace("\r", " ").replace("\n", " ").strip()
     for rx, rep in _RX:
         s = rx.sub(rep, s)
+    keep: list[str] = []
+
+    def _hold(m: re.Match[str]) -> str:
+        if len(keep) >= 3:
+            return m.group(0)
+        keep.append(m.group(0))
+        return chr(0xE100 + len(keep) - 1)   # Platzhalter (Privatbereich), wird unten wieder eingesetzt
+
+    s = _JSPROP.sub(_hold, s)
     s = _QUOTED.sub(lambda m: m.group(0) if _KEY.match(m.group(2)) else f"{m.group(1)}…{m.group(3)}", s)
     s = _NUM.sub("#", s)
     s = re.sub(r"\s+", " ", s)
+    for i, t in enumerate(keep):
+        s = s.replace(chr(0xE100 + i), t)
     return s[:MSG_MAX]
 
 

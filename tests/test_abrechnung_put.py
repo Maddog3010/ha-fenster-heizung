@@ -35,3 +35,19 @@ console.log("ok");
 """
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
     assert r.returncode == 0 and "ok" in r.stdout, r.stderr
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node fehlt")
+def test_put_ohne_dialog_oder_schluessel_wirft_nicht():
+    """Fehler 5bd51e6dded3: put(…) mit fehlendem Dialog, fehlendem Formular oder fehlendem data-k (undefined) darf nichts werfen."""
+    js = f"""
+const PK = ["mode"];
+{_put_source()}
+put(undefined, "mode", "1"); put(null, "mode", "1"); put({{ k: "c" }}, "mode", "1");
+put({{ k: "c", f: {{}} }}, undefined, "1"); put({{ k: "car", f: {{}} }}, undefined, "1"); put({{ k: "c", f: {{}} }}, 5, "1");
+const f = {{}}; put({{ k: "c", f }}, "mode", "dyn");
+if (!f.p || f.p.mode !== "dyn") throw new Error("Wert nicht gespeichert");
+console.log("ok");
+"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
+    assert r.returncode == 0 and "ok" in r.stdout, r.stderr
