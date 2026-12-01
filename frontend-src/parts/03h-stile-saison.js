@@ -30,6 +30,10 @@ const CSS_SAI = `
 @keyframes saiF{0%{transform:translate(0,-10px)}100%{transform:translate(var(--w),260px)}}
 @media(prefers-reduced-motion:reduce){.saiS{display:none}}
 .chip.saiC[data-act]{cursor:pointer}
+.saiB{position:relative;overflow:hidden}.saiB>.saiL{z-index:5}.saiB>.saiS{z-index:4}
+.sfbn.saiB,.efband.saiB,.grh.saiB,.l3hero.saiB{padding-top:32px}
+.saiFC{position:absolute;top:28px;right:12px;z-index:6;display:inline-flex}.saiFC .chip.saiC{font-size:.74rem;padding:3px 9px 3px 6px}
+@media(max-width:600px){.saiFC{top:26px;right:8px}}
 .advC h2 .hzrt{margin-left:auto}
 .advG{display:grid;grid-template-columns:repeat(5,minmax(0,60px));gap:7px}
 .door2{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px solid #3c6b61;background:linear-gradient(145deg,#2a4f47,#1b3532);color:#f4d58d;font-weight:800;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;padding:0}

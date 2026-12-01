@@ -68,6 +68,15 @@
       const c = h.querySelector(":scope > .chips, :scope .chips");
       if (c && K) c.insertAdjacentHTML("afterbegin", K);
     });
+    /* Module mit eigenem Banner (nicht „card hero mh“): 0 Haus & Grundriss, 9 Wetter, 11 Melder, 14 Stromtarif, 17 Müll, 18 Licht, 19 Hausfluss */
+    root.querySelectorAll("#main .card.wxbn, #main .card.sfbn, #main .card.tfbnr, #main .card.efband, #main .card.mubn, #main .grh, #main .l3hero").forEach((h) => {
+      if (h.dataset.sai || h.querySelector(":scope > .saiL, .saiC")) return;
+      h.dataset.sai = "1"; h.classList.add("saiB");
+      if (L || S) h.insertAdjacentHTML("afterbegin", L + S);
+      if (!K) return;
+      const c = h.querySelector(".chips, .grcs");
+      if (c) c.insertAdjacentHTML("afterbegin", K); else h.insertAdjacentHTML("beforeend", `<span class="saiFC">${K}</span>`);
+    });
   }
   _saiChip() { const s = this._sai(); return s.vis ? `<span class="chip saiC"${this._advOn && this._advOn() ? ` data-act="advxkal" role="button" tabindex="0"` : ""}>${this._saiKranz(s.kz, 30)}${esc(this._saiText(s))}</span>` : ""; }
   _saiRoomIcon(r) {
