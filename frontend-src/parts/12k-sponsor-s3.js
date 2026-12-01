@@ -1,12 +1,10 @@
-  /* ================= Sponsor-Bereich 2.0 · Stufe S3: Energie-Coach, Monatsbericht, Wunsch des Monats =================
+  /* ================= Sponsor-Bereich 2.0 · Stufe S3: Energie-Coach, Monatsbericht =================
      Coach: feste Prüfregeln im Backend (coach.py), jeden Montag 6 Uhr, Ergebnis kommt fertig an (fenster_heizung/coach_get).
      Monatsbericht: Bild im Browser aus der Szene und den Monatswerten (Modul 3 Statistik, Modul 1 Monat). Teilen nur auf Knopfdruck.
-     Wunsch des Monats: Umfrage in GitHub Discussions, Stand aus docs/wunsch.json im Repo (nur lesend, kein Konto nötig).
-     Nichts verlässt Home Assistant – außer dem Lesen von wunsch.json und dem, was der Nutzer selbst teilt. */
+     Nichts verlässt Home Assistant – außer dem, was der Nutzer selbst teilt. */
   static S3_TIP = { dev: ["dishwasher", "#a78bfa"], win: ["windowOpen", "#38bdf8"], bat: ["battery", "#a78bfa"], heat: ["heater", "#fb923c"], base: ["plug", "#f87171"], car: ["car", "#34d399"] };
   _s3Eur(v) { return `${num(v, 2)} €`; }
-  static S3_WISH = "https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/wunsch.json";
-  /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend), Wunsch des Monats (wunsch.json im Repo) ---- */
+  /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend) ---- */
   _s3Load() {
     const now = Date.now();
     if (this._hass && !this._s3CB && (!this._s3Cts || now - this._s3Cts > 6e5)) {
@@ -15,20 +13,6 @@
         .finally(() => { this._s3CB = false; if (this._loOpen) this._render(); });
     }
     if (!this._s3R || !this._s3R[-1]) this._s3RepLoad(-1);
-    if (!this._s3Wts || now - this._s3Wts > 36e5) {
-      this._s3Wts = now;
-      fetch(this.constructor.S3_WISH + "?t=" + Math.floor(now / 36e5), { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then((j) => { this._s3W = j && typeof j === "object" ? j : null; return this._s3Votes(); }).catch(() => { this._s3W = this._s3W || { err: true }; })
-        .finally(() => { if (this._loOpen) this._render(); });
-    }
-  }
-  /* Stimmen live: 👍 an den Kommentaren der Abstimmung (öffentliche GitHub-API, ohne Konto). Klappt das nicht, gelten die Zahlen aus wunsch.json. */
-  _s3Votes() {
-    const W = this._s3W; if (!W || !W.issue || !Array.isArray(W.options)) return null;
-    return fetch(`https://api.github.com/repos/Maddog3010/ha-fenster-heizung/issues/${Number(W.issue)}/comments?per_page=100`, { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((L) => { const m = new Map((Array.isArray(L) ? L : []).map((c) => [c.id, ((c.reactions || {})["+1"]) || 0])); W.options = W.options.map((o) => (m.has(o.c) ? { ...o, v: m.get(o.c) } : o)); W.live = true; })
-      .catch(() => { /* Zahlen aus wunsch.json */ });
   }
   _s3Month(off) { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + off); const e = new Date(d); e.setMonth(e.getMonth() + 1); return { s: d, e, ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, mon: d.toLocaleDateString("de-DE", { month: "long" }), year: d.getFullYear() }; }
   /* Solar, Bezug und Einspeisung eines Monats aus der Langzeitstatistik (Zähler: Änderung je Monat; Leistung: Stundenmittel) */
@@ -132,16 +116,6 @@
     return [R.pv != null ? [`${num(R.pv, 0)}`, "kWh Solar", "#fbbf24"] : null, R.aut != null ? [`${num(R.aut, 0)} %`, "Autarkie", "#2dd4bf"] : null, R.oil > 0 ? [`${num(R.oil, 0)} ${esc(R.ou || "l")}`, `${esc(R.on || "Öl")} gespart`, "#fb923c"] : null,
       R.sv > 0 ? [`${num(R.sv, 0)} €`, "durch eigenen Strom", "#34d399"] : null,
       R.wk ? [num(R.wk.note, 1), `Wohnklima · ${esc(R.wk.wort || "")}`, "#5eead4"] : null, R.hk ? [`${num(R.hk.eur, 0)} €`, `Heizkosten · meist ${esc(R.hk.top || "")}`, "#fbbf24"] : null].filter(Boolean);
-  }
-  _s3WishCard(W, mx) {
-    const mon = W && W.month ? new Date(W.month + "-15T12:00:00").toLocaleDateString("de-DE", { month: "long" }) : new Date().toLocaleDateString("de-DE", { month: "long" });
-    const ok = W && Array.isArray(W.options) && W.options.length, tot = ok ? W.options.reduce((a, o) => a + (o.v || 0), 0) : 0, mxv = ok ? Math.max(...W.options.map((o) => o.v || 0)) : 0;
-    const rows = ok ? W.options.slice(0, 5).map((o) => { const p = tot ? Math.round((o.v || 0) / tot * 100) : 0; return `<div class="lgpoll ${o.v === mxv && mxv ? "top" : ""}"><span>${o.v === mxv && mxv ? "✓ " : ""}${esc(o.t)}${tot ? `<b>${p} %</b>` : ""}</span><i><b style="width:${p}%"></b></i></div>`; }).join("") : `<div class="lgnote2">Die Umfrage für ${esc(mon)} ist noch nicht da.${W && W.err ? " (GitHub gerade nicht erreichbar)" : ""}</div>`;
-    const until = W && W.until ? new Date(W.until + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : "";
-    return `<div class="lgt" id="lgwish" style="--c:#f472b6"><h4>Wunsch des Monats · ${esc(mon)}</h4>${rows}
-      ${ok ? `<div class="lgnote2">${tot} ${tot === 1 ? "Stimme" : "Stimmen"}${until ? ` · Abstimmung bis ${until}` : ""}. Gewinner kommt in die Roadmap${W.next ? ` (${esc(W.next)})` : ""}.${W.prev ? `<br>Letzter Gewinner: ${esc(W.prev)}` : ""}</div>` : ""}
-      <div class="lgbtns">${W && W.url ? `<a class="btn2 lgpk" href="${esc(W.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Auf GitHub abstimmen</a>` : ""}${mx && W && (W.idea || W.url) ? `<a class="btn2" href="${esc(W.idea || W.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span class="lggd">★</span> Vorschlagen</a>` : ""}</div>
-      <div class="lgnote2" style="margin-top:6px">Abstimmen mit 👍 auf GitHub (eigenes Konto)${mx ? "; als Max kannst du Wünsche vorschlagen" : ""}.</div></div>`;
   }
   /* ---- Monatsbericht als Bild (1080 × 1350, zum Teilen und Speichern) ---- */
   _s3RepSvg(R) {

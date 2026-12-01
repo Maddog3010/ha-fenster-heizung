@@ -4,10 +4,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.1b7] - 2026-12-01
 
-Siebte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.2 Build 2.
+Siebte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.2 Build 2, Wunsch des Monats entfernt.
 
 ### Neu
 - **Modul 10 · Neue Optik (0.2, Build 2).** Neuer Reiter **Jetzt** mit Zonen-Karten: Status-Punkt, Restzeit, Fortschrittsbalken und Bodenfeuchte haben feste Plätze, auch auf dem Handy. Dazu Chips für Bodenfeuchte, Regen und Wasser heute. Alle Werte sind Beispiele, das Modul schaltet weiterhin nichts. Die Reiter Ansicht, Baukasten, Handy, Technik und Fahrplan bleiben unverändert.
+
+### Entfernt
+- **Wunsch des Monats.** Die Karte „Wunsch des Monats“ im Sponsor-Bereich (Lounge), der Knopf im Kopf und der Eintrag in der Extras-Liste sind weg. Damit entfällt auch das Laden von `wunsch.json` und der GitHub-Stimmen. Energie-Coach, Monatsbericht und Abzeichen bleiben unverändert.
 
 ## [2026.12.1b6] - 2026-12-01
 
