@@ -813,9 +813,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]},{"v":"2026.11.5","d":"2026-11-30","t":["Tablet-Modus neu aufgebaut","Modul 0 · Haus & Grundriss (Beta)","Modul 0 · Sponsor Max"],"c":[]},{"v":"2026.11.4.14","d":"2026-11-30","t":["Behoben: Modul 20 Abrechnungen"],"c":[]},{"v":"2026.11.4.13","d":"2026-11-27","t":["Neues Icon „Flammen-Blitz“","Neues Symbol in der Seitenleiste","README und Banner"],"c":[]},{"v":"2026.11.4.12","d":"2026-11-27","t":["Behoben: Fehlerprotokoll","Hinweis „Update installiert“","Seiten mit älterem Code (bis 2026.11.4.11) zeigen den Hinweis noch nicht"],"c":[]},{"v":"2026.11.4.11","d":"2026-11-26","t":["Behoben: Einstellungen / Messwerk"],"c":[]}];
+const REL = [{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]},{"v":"2026.11.5","d":"2026-11-30","t":["Tablet-Modus neu aufgebaut","Modul 0 · Haus & Grundriss (Beta)","Modul 0 · Sponsor Max"],"c":[]},{"v":"2026.11.4.14","d":"2026-11-30","t":["Behoben: Modul 20 Abrechnungen"],"c":[]},{"v":"2026.11.4.13","d":"2026-11-27","t":["Neues Icon „Flammen-Blitz“","Neues Symbol in der Seitenleiste","README und Banner"],"c":[]},{"v":"2026.11.4.12","d":"2026-11-27","t":["Behoben: Fehlerprotokoll","Hinweis „Update installiert“","Seiten mit älterem Code (bis 2026.11.4.11) zeigen den Hinweis noch nicht"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.11.5.3";
+const FE_VER = "2026.11.5.4";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -17877,7 +17877,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${ln("M400 196C330 170 270 140 232 120", "#f472b6")}${ln("M0 160C60 150 120 130 162 114", "#a78bfa")}${ln("M60 70C100 80 130 92 160 98", "#fb7185", 2)}
       <circle cx="200" cy="103" r="40" fill="#0b1220" fill-opacity=".7"/>${arc(-80, 40, "#fbbf24")}${arc(48, 128, "#f472b6")}${arc(136, 200, "#a78bfa")}${arc(208, 272, "#fb923c")}${hs}</svg>`;
   }
-  /* ---- mit Schlüssel: B1 Begrüßung, B2 Neu für dich, B3 Deine Extras, B4 Wunsch des Monats und Abzeichen ---- */
+  /* ---- mit Schlüssel: B1 Begrüßung, B2 Neu für dich, B3 Deine Extras, B4 Abzeichen ---- */
   _lgIn(s, sw) {
     const P = s.saved_prefs || s.prefs, mx = s.tier === "max", dev = s.state === "dev", nw = this._lgNew(), B = this._lgB, bc = (B && B.cfg) || {}, lc = this._labCfg();
     const first = dev ? "" : (s.name || "").split(" ")[0], yr = new Date().getFullYear(), dez = new Date().getMonth() === 11;
@@ -17885,7 +17885,7 @@ class FensterHeizungPanel extends HTMLElement {
       dev ? "Entwickler-Zugang: alle Extras und Max sind frei" : s.max_ended ? `Max ist am ${esc(this._spnDate(s.max_ended))} ausgelaufen, Sponsor gilt weiter` : mx ? "Sponsor Max mit Morgen-Briefing und Jahres-Poster" : ""].filter(Boolean).join(" · ");
     const renew = !dev && s.days != null && s.days <= (mx ? 14 : 30) ? `<a class="btn2 ${mx ? "lggold" : "lgpk"}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${mx ? "★ Max verlängern" : "♥ Verlängern"}</a>` : "";
     const b1 = `<div class="lghero ${mx ? "mx" : ""}"><div class="lghl"><small class="lghi">${first ? `Hallo ${esc(first)} ` : "Hallo "}${mx ? `<span class="lggd">★</span>` : "♥"}</small><h2>Danke, dass du Strom &amp; Wärme trägst.</h2><p>${sub}</p>
-      <div class="lgbtns">${renew}<button class="btn2 lgsupb" data-act="supopen">${ic("chat", 16)} Support${this._supS().unread ? ` <i class="supdot in">${this._supS().unread}</i>` : ""}</button><button class="btn2 ${renew ? "" : "lgpk"}" data-act="lgxgo" data-k="lgnew">Was ist neu?</button><button class="btn2" data-act="lgxgo" data-k="lgwish">${this._s3W && this._s3W.url ? "Jetzt abstimmen" : "Wunsch des Monats"}</button></div></div><div class="lghr">${this._lgScene(mx)}</div></div>`;
+      <div class="lgbtns">${renew}<button class="btn2 lgsupb" data-act="supopen">${ic("chat", 16)} Support${this._supS().unread ? ` <i class="supdot in">${this._supS().unread}</i>` : ""}</button><button class="btn2 ${renew ? "" : "lgpk"}" data-act="lgxgo" data-k="lgnew">Was ist neu?</button></div></div><div class="lghr">${this._lgScene(mx)}</div></div>`;
     const row = (icon, t, subt, ctl) => `<div class="lgit">${icon}<span class="n">${t}<small>${subt}</small></span>${ctl}</div>`;
     const gi = (k) => `<span class="lgg">${this._gx(k, 30, { on: true, lvl: 80 })}</span>`;
     const opn = (act, t = "Öffnen") => `<button class="lgopen" data-act="${act}">${t}</button>`;
@@ -17907,14 +17907,13 @@ class FensterHeizungPanel extends HTMLElement {
       ${li("Uhr-Stil im Ruhemodus", seg("spnclk", P.clock, [["standard", "Std."], ["duenn", "Dünn"], ["kraeftig", "Kräftig"], ["digital", "Digital"]]))}
       ${mx ? li(`Morgen-Briefing <span class="lggd">★</span>`, sw("lgxbon1", !!bc.on, "Morgen-Briefing", "", !B || !B.cfg)) : ""}
       ${li("Energie-Coach", sw("lgxcoach", P.coach !== false, "Energie-Coach"))}${li("Monatsbericht", sw("lgxreport", P.report !== false, "Monatsbericht"))}${this._mqRows(mx || dev, P, li, sw)}</div>`;
-    const b4a = this._s3WishCard(this._s3W, mx || dev);
     const st = P.badge ? (P.badge_style === "gold" && !mx ? "heart" : P.badge_style) : "off";
     const bd = [["heart", "♥", "Herz", "#f472b6"], ["gold", "★", mx ? "Goldener Stern" : "Goldener Stern · nur Max", "#fbbf24"], ["sun", "☀", "Sonne", "#fbbf24"], ["snow", "❄", "Schneeflocke", "#38bdf8"]];
     const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${g}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
     const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, die Haus-&-Grundriss-Addons (Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge) und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
-    return `<div class="lgtop">${b1}${b2}</div>${this._supCard(mx || dev)}<div class="lg2 s3row">${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}</div>${mx || dev ? this._mxSection() + this._mqCards() : ""}<div class="lg3">${b3}${b4a}${b4b}</div>${up}`;
+    return `<div class="lgtop">${b1}${b2}</div>${this._supCard(mx || dev)}<div class="lg2 s3row">${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}</div>${mx || dev ? this._mxSection() + this._mqCards() : ""}<div class="lg3">${b3}${b4b}</div>${up}`;
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
@@ -17935,7 +17934,7 @@ class FensterHeizungPanel extends HTMLElement {
     const T = [["bolt", "Hausfluss (Modul 19)", "Dein Haus als Fluss-Bild mit HD-Bildern", "neu", "ef", "#2dd4bf"], ["forecast", "Vorabversionen", "Neue Funktionen 14 Tage vor allen", "", "early", "#38bdf8"],
       ["sun", "Morgen-Briefing", "Dein Tag jeden Morgen aufs Handy", "max", "brief", "#fbbf24"], ["house", "Jahres-Poster", "Dein Jahr als Poster zum Drucken", "max", "poster", "#fbbf24"],
       ["lamp", "Uhr-Stile & Verläufe", "Für Kopf und Tablet-Ruhemodus", "", "look", "#a78bfa"], ["pvRoof", "Energie-Coach", "Jeden Montag 3 Tipps mit Euro-Betrag", "neu", "coach", "#fbbf24"],
-      ["house", "Monatsbericht", "„Dein Haus im Monat“ als Bild zum Teilen", "neu", "report", "#2dd4bf"], ["person", "Wunsch des Monats", "Abstimmen, was als Nächstes kommt", "neu", "wish", "#f472b6"],
+      ["house", "Monatsbericht", "„Dein Haus im Monat“ als Bild zum Teilen", "neu", "report", "#2dd4bf"],
       ["humidity", "Wohnklima-Zeugnis", "Schulnoten für jeden Raum, jede Woche", "max", "wk", "#fbbf24"], ["euro", "Heizkosten je Raum", "Welcher Raum wie viel Heizung kostet", "max", "hk", "#fbbf24"], ["tvset", "Wand-Tablet-Extras", "Nachts dunkel, Alarm als Vollbild", "max", "tb", "#fbbf24"],
       ["house", "Haus & Grundriss ★", "Belegung, Zeitreise, WLAN, Leitungen im Plan", "max", "m0", "#fbbf24"]];
     const tag = (t) => t === "neu" ? `<em class="lgtag neu">NEU</em>` : t === "max" ? `<em class="lgtag mx">★ MAX</em>` : t === "bald" ? `<em class="lgtag">BALD</em>` : "";
@@ -17984,8 +17983,7 @@ class FensterHeizungPanel extends HTMLElement {
         wk: ["humidity", "Wohnklima-Zeugnis ★", "Ein Zeugnis wie in der Schule: Jeder Raum bekommt Noten für Temperatur, Luftfeuchte, Lüften und Schimmelrisiko, das Haus eine Gesamtnote – jede Woche und jeden Monat, mit einem Tipp zum schlechtesten Fach."],
         hk: ["euro", "Heizkosten je Raum ★", "Zeigt in Euro, welcher Raum wie viel Heizung kostet: Elektroheizer gemessen, Thermostate geschätzt und – mit Zähler – genau auf deinen Verbrauch abgeglichen. Dazu, was offene Fenster beim Heizen gekostet haben."],
         tb: ["tvset", "Wand-Tablet-Extras ★", "Das Tablet an der Wand wacht bei Bewegung auf, zeigt Uhr und Räume, wird nachts dunkel und zeigt einen Alarm aus Modul 11 sofort als Vollbild. Dazu Schnellaktionen und Einbrennschutz."],
-        m0: ["house", "Haus & Grundriss ★", "Alle Addons von Modul 0: Belegung färbt jeden Raum nach der Nutzung, die Zeitreise zeigt Temperatur, Fenster und Bewegung Tag für Tag zurück, die WLAN-Karte schätzt die Funkstärke je Raum, der Leitungsplan hält Strom, Wasser und Daten in der Wand fest (mit Wandansicht). Dazu Möbel-Pakete und Fahrzeuge in echten Maßen. Schnitt, Dachschrägen, Geräte und Saugroboter bleiben für alle frei."],
-        wish: ["person", "Wunsch des Monats", "Sponsoren stimmen jeden Monat auf GitHub ab, was als Nächstes gebaut wird – der Gewinner kommt in die Roadmap. Max-Sponsoren können selbst Wünsche vorschlagen."] }[m.k] || ["plug", "Extra", ""];
+        m0: ["house", "Haus & Grundriss ★", "Alle Addons von Modul 0: Belegung färbt jeden Raum nach der Nutzung, die Zeitreise zeigt Temperatur, Fenster und Bewegung Tag für Tag zurück, die WLAN-Karte schätzt die Funkstärke je Raum, der Leitungsplan hält Strom, Wasser und Daten in der Wand fest (mit Wandansicht). Dazu Möbel-Pakete und Fahrzeuge in echten Maßen. Schnitt, Dachschrägen, Geräte und Saugroboter bleiben für alle frei."] }[m.k] || ["plug", "Extra", ""];
       return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px">${this._spnS().active ? "" : `<a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a>`}${m.k === "m0" && this._lgMax() ? `<button class="btn2 pri" data-act="lgxm0go">Addons öffnen</button><button class="btn2" data-act="close">Schließen</button>` : ""}</div>`, false);
     }
     if (m.type === "lgposter") {
@@ -20216,15 +20214,13 @@ class FensterHeizungPanel extends HTMLElement {
     /* Im Ansichtsmodus: Melder antippen zeigt die Daten */
     sr.addEventListener("click", (e) => { const svg = e.target.closest && e.target.closest("svg.sfpv"); if (!svg || this._sfEd) return; const el = e.target.closest("[data-id]"), it = el && this._sfx().cfg.plan.items.find((i) => i.id === el.dataset.id); this._sfSelDet = it && it.t === "m" && it.e ? it.e : ""; this._render(); });
   }
-  /* ================= Sponsor-Bereich 2.0 · Stufe S3: Energie-Coach, Monatsbericht, Wunsch des Monats =================
+  /* ================= Sponsor-Bereich 2.0 · Stufe S3: Energie-Coach, Monatsbericht =================
      Coach: feste Prüfregeln im Backend (coach.py), jeden Montag 6 Uhr, Ergebnis kommt fertig an (fenster_heizung/coach_get).
      Monatsbericht: Bild im Browser aus der Szene und den Monatswerten (Modul 3 Statistik, Modul 1 Monat). Teilen nur auf Knopfdruck.
-     Wunsch des Monats: Umfrage in GitHub Discussions, Stand aus docs/wunsch.json im Repo (nur lesend, kein Konto nötig).
-     Nichts verlässt Home Assistant – außer dem Lesen von wunsch.json und dem, was der Nutzer selbst teilt. */
+     Nichts verlässt Home Assistant – außer dem, was der Nutzer selbst teilt. */
   static S3_TIP = { dev: ["dishwasher", "#a78bfa"], win: ["windowOpen", "#38bdf8"], bat: ["battery", "#a78bfa"], heat: ["heater", "#fb923c"], base: ["plug", "#f87171"], car: ["car", "#34d399"] };
   _s3Eur(v) { return `${num(v, 2)} €`; }
-  static S3_WISH = "https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/wunsch.json";
-  /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend), Wunsch des Monats (wunsch.json im Repo) ---- */
+  /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend) ---- */
   _s3Load() {
     const now = Date.now();
     if (this._hass && !this._s3CB && (!this._s3Cts || now - this._s3Cts > 6e5)) {
@@ -20233,20 +20229,6 @@ class FensterHeizungPanel extends HTMLElement {
         .finally(() => { this._s3CB = false; if (this._loOpen) this._render(); });
     }
     if (!this._s3R || !this._s3R[-1]) this._s3RepLoad(-1);
-    if (!this._s3Wts || now - this._s3Wts > 36e5) {
-      this._s3Wts = now;
-      fetch(this.constructor.S3_WISH + "?t=" + Math.floor(now / 36e5), { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then((j) => { this._s3W = j && typeof j === "object" ? j : null; return this._s3Votes(); }).catch(() => { this._s3W = this._s3W || { err: true }; })
-        .finally(() => { if (this._loOpen) this._render(); });
-    }
-  }
-  /* Stimmen live: 👍 an den Kommentaren der Abstimmung (öffentliche GitHub-API, ohne Konto). Klappt das nicht, gelten die Zahlen aus wunsch.json. */
-  _s3Votes() {
-    const W = this._s3W; if (!W || !W.issue || !Array.isArray(W.options)) return null;
-    return fetch(`https://api.github.com/repos/Maddog3010/ha-fenster-heizung/issues/${Number(W.issue)}/comments?per_page=100`, { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((L) => { const m = new Map((Array.isArray(L) ? L : []).map((c) => [c.id, ((c.reactions || {})["+1"]) || 0])); W.options = W.options.map((o) => (m.has(o.c) ? { ...o, v: m.get(o.c) } : o)); W.live = true; })
-      .catch(() => { /* Zahlen aus wunsch.json */ });
   }
   _s3Month(off) { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + off); const e = new Date(d); e.setMonth(e.getMonth() + 1); return { s: d, e, ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, mon: d.toLocaleDateString("de-DE", { month: "long" }), year: d.getFullYear() }; }
   /* Solar, Bezug und Einspeisung eines Monats aus der Langzeitstatistik (Zähler: Änderung je Monat; Leistung: Stundenmittel) */
@@ -20350,16 +20332,6 @@ class FensterHeizungPanel extends HTMLElement {
     return [R.pv != null ? [`${num(R.pv, 0)}`, "kWh Solar", "#fbbf24"] : null, R.aut != null ? [`${num(R.aut, 0)} %`, "Autarkie", "#2dd4bf"] : null, R.oil > 0 ? [`${num(R.oil, 0)} ${esc(R.ou || "l")}`, `${esc(R.on || "Öl")} gespart`, "#fb923c"] : null,
       R.sv > 0 ? [`${num(R.sv, 0)} €`, "durch eigenen Strom", "#34d399"] : null,
       R.wk ? [num(R.wk.note, 1), `Wohnklima · ${esc(R.wk.wort || "")}`, "#5eead4"] : null, R.hk ? [`${num(R.hk.eur, 0)} €`, `Heizkosten · meist ${esc(R.hk.top || "")}`, "#fbbf24"] : null].filter(Boolean);
-  }
-  _s3WishCard(W, mx) {
-    const mon = W && W.month ? new Date(W.month + "-15T12:00:00").toLocaleDateString("de-DE", { month: "long" }) : new Date().toLocaleDateString("de-DE", { month: "long" });
-    const ok = W && Array.isArray(W.options) && W.options.length, tot = ok ? W.options.reduce((a, o) => a + (o.v || 0), 0) : 0, mxv = ok ? Math.max(...W.options.map((o) => o.v || 0)) : 0;
-    const rows = ok ? W.options.slice(0, 5).map((o) => { const p = tot ? Math.round((o.v || 0) / tot * 100) : 0; return `<div class="lgpoll ${o.v === mxv && mxv ? "top" : ""}"><span>${o.v === mxv && mxv ? "✓ " : ""}${esc(o.t)}${tot ? `<b>${p} %</b>` : ""}</span><i><b style="width:${p}%"></b></i></div>`; }).join("") : `<div class="lgnote2">Die Umfrage für ${esc(mon)} ist noch nicht da.${W && W.err ? " (GitHub gerade nicht erreichbar)" : ""}</div>`;
-    const until = W && W.until ? new Date(W.until + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : "";
-    return `<div class="lgt" id="lgwish" style="--c:#f472b6"><h4>Wunsch des Monats · ${esc(mon)}</h4>${rows}
-      ${ok ? `<div class="lgnote2">${tot} ${tot === 1 ? "Stimme" : "Stimmen"}${until ? ` · Abstimmung bis ${until}` : ""}. Gewinner kommt in die Roadmap${W.next ? ` (${esc(W.next)})` : ""}.${W.prev ? `<br>Letzter Gewinner: ${esc(W.prev)}` : ""}</div>` : ""}
-      <div class="lgbtns">${W && W.url ? `<a class="btn2 lgpk" href="${esc(W.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Auf GitHub abstimmen</a>` : ""}${mx && W && (W.idea || W.url) ? `<a class="btn2" href="${esc(W.idea || W.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span class="lggd">★</span> Vorschlagen</a>` : ""}</div>
-      <div class="lgnote2" style="margin-top:6px">Abstimmen mit 👍 auf GitHub (eigenes Konto)${mx ? "; als Max kannst du Wünsche vorschlagen" : ""}.</div></div>`;
   }
   /* ---- Monatsbericht als Bild (1080 × 1350, zum Teilen und Speichern) ---- */
   _s3RepSvg(R) {
