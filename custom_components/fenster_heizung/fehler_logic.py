@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 KEEP_DAYS = 30
@@ -131,7 +131,7 @@ def fingerprint(src: str, kind: str, where: str, msg: str) -> str:
 
 
 def empty() -> dict[str, Any]:
-    return {"v": 1, "items": {}, "cfg": clean_cfg(None)}
+    return {"v": 1, "items": {}, "cfg": clean_cfg(None), "log": []}
 
 
 def add(st: dict[str, Any], *, src: str, kind: str, where: str, msg: str, today: date, version: str, ha: str = "",
@@ -181,6 +181,7 @@ def clean(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict):
         return st
     st["cfg"] = clean_cfg(raw.get("cfg"))
+    st["log"] = clean_log(raw.get("log")) if st["cfg"]["proto"] else []   # Build 15: Journal nur, solange das Protokoll an ist
     if not isinstance(raw.get("items"), dict):
         return st
     for k, e in list(raw["items"].items())[:MAX_ENTRIES]:
@@ -233,9 +234,14 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
     i = str(r.get("id") or "")
     c = {"asked": bool(r.get("asked")), "on": bool(r.get("on")), "id": i if _ID.match(i) else "",
          "last_ok": float(r.get("last_ok") or 0), "last_try": float(r.get("last_try") or 0), "err": str(r.get("err") or "")[:20],
-         "skip": [str(x) for x in (r.get("skip") or []) if re.fullmatch(r"[0-9a-f]{12}", str(x))][:MAX_ENTRIES]}
+         "skip": [str(x) for x in (r.get("skip") or []) if re.fullmatch(r"[0-9a-f]{12}", str(x))][:MAX_ENTRIES],
+         # Build 15: vollständiges Tagesprotokoll – eigene Zustimmung, nur zusammen mit den Fehlerberichten
+         "proto": bool(r.get("proto")), "proto_asked": bool(r.get("proto_asked")), "proto_day": str(r.get("proto_day") or "")[:10],
+         "proto_h": min(4, max(2, int(r.get("proto_h") or 3))), "proto_try": float(r.get("proto_try") or 0), "proto_err": str(r.get("proto_err") or "")[:24]}
     if c["on"] and not c["id"]:
         c["on"] = False   # ohne gültige Kennung wird nichts gesendet
+    if not c["on"]:
+        c["proto"] = False   # das Protokoll gibt es nur mit eingeschalteten Fehlerberichten
     return c
 
 
@@ -364,3 +370,79 @@ def clean_chain(raw: Any) -> list[str]:
         return []
     out = [str(x)[:120] for x in raw if isinstance(x, str) and _WHERE.match(x) and not x.startswith("/") and ".." not in x]
     return out[:3]
+
+
+# ------------------------------------------------------------ Build 15: komplettes Fehlerprotokoll (eine Datei je Nutzer, einmal am Tag)
+LOG_SCHEMA = 1
+LOG_HOURS = 24        # gesendet wird das Protokoll der letzten 24 Stunden
+LOG_MAX = 200         # höchstens so viele Zeilen (gleiche Fehler in derselben Stunde zählen als eine Zeile mit „n“)
+LOG_CTX = 3           # bis zu 3 Warnungen von Strom & Wärme direkt vor einem Fehler
+_LOGT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+
+
+def log_add(st: dict[str, Any], e: dict[str, Any], stamp: str, ctx: list[str] | None = None) -> None:
+    """Einen Fehler mit Zeitpunkt ins Protokoll schreiben. Gleicher Fehler in derselben Stunde = eine Zeile mit Zähler."""
+    log = st.setdefault("log", [])
+    for x in log[-10:]:
+        if x["fp"] == e["fp"] and x["t"][:13] == stamp[:13]:
+            x["n"] = min(x["n"] + 1, 999999)
+            return
+    row: dict[str, Any] = {"t": stamp, "fp": e["fp"], "src": e["src"], "mod": e["mod"], "kind": e["kind"], "where": e["where"], "msg": e["msg"], "n": 1}
+    ch = clean_chain(e.get("chain"))
+    if len(ch) > 1:
+        row["chain"] = ch
+    cx = [sanitize(c) for c in (ctx or []) if c][:LOG_CTX]
+    if cx:
+        row["ctx"] = cx
+    log.append(row)
+    del log[:-LOG_MAX]
+
+
+def clean_log(raw: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for x in (raw if isinstance(raw, list) else [])[-LOG_MAX:]:
+        try:
+            if not isinstance(x, dict) or not _LOGT.match(str(x.get("t"))) or not re.fullmatch(r"[0-9a-f]{12}", str(x.get("fp"))) or x.get("src") not in SOURCES:
+                continue
+            row = {"t": x["t"], "fp": x["fp"], "src": x["src"], "mod": str(x.get("mod", "Allgemein"))[:30], "kind": str(x.get("kind", ""))[:60],
+                   "where": str(x.get("where", ""))[:120], "msg": str(x.get("msg", ""))[:MSG_MAX], "n": max(1, int(x.get("n", 1)))}
+            ch = clean_chain(x.get("chain"))
+            if len(ch) > 1:
+                row["chain"] = ch
+            cx = [str(c)[:MSG_MAX] for c in (x.get("ctx") or []) if isinstance(c, str)][:LOG_CTX]
+            if cx:
+                row["ctx"] = cx
+            out.append(row)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def log_recent(st: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
+    cut = (now - timedelta(hours=LOG_HOURS)).strftime("%Y-%m-%dT%H:%M")
+    return [x for x in st.get("log", []) if x["t"] >= cut]
+
+
+def log_prune(st: dict[str, Any], now: datetime) -> None:
+    st["log"] = log_recent(st, now)
+
+
+def build_log(st: dict[str, Any], version: str, ha: str, mods: Any, now: datetime, real: bool = True) -> dict[str, Any] | None:
+    """Die Datei, genau so wird sie gesendet: Fehler der letzten 24 Stunden mit Uhrzeit. „Weglassen“ gilt auch hier. Ohne Fehler gibt es keine Datei."""
+    c = st.get("cfg") or clean_cfg(None)
+    if real and not (c["on"] and c["id"] and c["proto"]):
+        return None
+    skip = set(c["skip"])
+    rows = [x for x in log_recent(st, now) if x["fp"] not in skip][-LOG_MAX:]
+    if not rows:
+        return None
+    return {"schema": LOG_SCHEMA, "id": c["id"] if real else "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", "day": now.date().isoformat(), "version": str(version)[:20],
+            "channel": channel_of(version), "ha": str(ha)[:20], "mods": [k for k in MOD_KEYS if isinstance(mods, (list, tuple, set)) and k in mods], "entries": rows}
+
+
+def log_due(st: dict[str, Any], now: datetime, ts: float) -> bool:
+    """Heute noch nicht gesendet, die zufällige Stunde (2–4 Uhr) ist erreicht, nach einem Fehlversuch 1 Stunde Pause und es gibt etwas zu senden."""
+    c = st.get("cfg") or {}
+    if not (c.get("on") and c.get("proto")) or c.get("proto_day") == now.date().isoformat() or now.hour < int(c.get("proto_h") or 3):
+        return False
+    return ts - float(c.get("proto_try") or 0) >= 3600 and bool(log_recent(st, now))

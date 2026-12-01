@@ -2521,7 +2521,7 @@ async def ws_err_list(hass: HomeAssistant, connection, msg: dict) -> None:
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "fenster_heizung/err_cfg",
-    vol.Required("act"): vol.In(["answer", "send", "forget", "skip"]),
+    vol.Required("act"): vol.In(["answer", "send", "forget", "skip", "proto", "protoview", "protodel"]),
     vol.Optional("on"): bool, vol.Optional("fp"): vol.All(str, vol.Match(r"^[0-9a-f]{12}$")),
 })
 @websocket_api.async_response
@@ -2539,6 +2539,12 @@ async def ws_err_cfg(hass: HomeAssistant, connection, msg: dict) -> None:
         res = {**fhs.snapshot(), "send": r}
     elif act == "forget":
         res = await fhs.async_forget()
+    elif act == "proto":   # Build 15: vollständiges Tagesprotokoll ein/aus
+        res = await fhs.async_proto(bool(msg.get("on")))
+    elif act == "protoview":
+        res = {**fhs.snapshot(), "view": fhs.proto_view()}
+    elif act == "protodel":
+        res = await fhs.async_proto_delete()
     else:
         if not msg.get("fp"):
             connection.send_error(msg["id"], "invalid_format", "fp fehlt")

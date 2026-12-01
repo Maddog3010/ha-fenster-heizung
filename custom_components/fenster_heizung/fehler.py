@@ -7,12 +7,17 @@ Quellen:
   unbekannte Befehle, Anzeigefehler).
 Nur Programmfehler – keine Geräte-Diagnose. Alles wird bereinigt (fehler_logic.sanitize) und bleibt in Build 1 lokal.
 
+Build 15 (Statistik): Mit eigener Zustimmung (zusätzlich zu den Fehlerberichten) geht einmal am Tag das komplette Fehlerprotokoll der letzten
+24 Stunden als eine Datei an den Server – mit Uhrzeit, Aufrufkette und den Warnungen davor, bereinigt wie alles andere. Der Server behält
+je Kennung nur eine Datei (die neue ersetzt die alte) und löscht sie nach 30 Tagen; der Nutzer kann sie ansehen und auf dem Server löschen.
+
 Build 6 (Statistik): Mit Zustimmung geht einmal am Tag ein Bericht raus – auch ohne Fehler („0 Fehler“), mit Version, Kanal,
 Home-Assistant-Version und den Kurzzeichen der aktiven Module. Daraus entstehen Fehlerquote je Version und Fehler je Modul.
 """
 from __future__ import annotations
 
 import asyncio
+import collections
 import logging
 import random
 import threading
@@ -37,6 +42,7 @@ _PKG = "custom_components.fenster_heizung"
 REPORT_LIMIT = 30          # Meldungen aus der Oberfläche je Stunde
 _SELF = "fehler.py"
 TIMEOUT = 10
+CTX_SECONDS = 600           # Build 15: Warnungen bis 10 Minuten vor einem Fehler gelten als „davor“
 DEFAULT_URL = "https://stats.stromwaerme.dev"   # Cloudflare-Worker (Build 3: POST /v1/errors, /v1/errors/forget)
 
 
@@ -70,6 +76,17 @@ class _Handler(logging.Handler):
             if getattr(record, "_fh_err", False):
                 return
             ours = record.name.startswith(_PKG)
+            line = L.sanitize(record.getMessage()) if ours and record.levelno >= logging.WARNING else ""
+            try:
+                self._emit(record, ours)
+            finally:
+                if line:
+                    self.owner.ctx_push(line)   # Build 15: erst danach, damit ein Fehler nicht sein eigener „Vorgänger“ ist
+        except Exception:  # noqa: BLE001 - der Sammler darf nie selbst stören
+            pass
+
+    def _emit(self, record: logging.LogRecord, ours: bool) -> None:
+        try:
             exc = record.exc_info[1] if record.exc_info and record.exc_info[1] is not None else None
             frs = _our_frames(record.exc_info[2]) if exc is not None else []
             fr = frs[0] if frs else None
@@ -101,6 +118,7 @@ class FehlerSammler:
         self._rep: list[float] = []
         self._unsubs: list = []
         self._busy = False
+        self._ctx: collections.deque = collections.deque(maxlen=L.LOG_CTX)   # Build 15: letzte Warnungen (Zeit, Text)
 
     async def async_start(self) -> None:
         try:
@@ -113,6 +131,7 @@ class FehlerSammler:
         except Exception:  # noqa: BLE001
             self._version = ""
         L.prune(self._st, dt_util.now().date())
+        L.log_prune(self._st, dt_util.now())
         self._handler = _Handler(self)
         logging.getLogger().addHandler(self._handler)
         self._unsubs.append(async_call_later(self.hass, random.randint(600, 3600), self._tick))
@@ -130,13 +149,28 @@ class FehlerSammler:
 
     # ---- Eintragen
     def record_threadsafe(self, src: str, kind: str, where: str, msg: str, cmd: str = "", dev: str = "", chain: list[str] | None = None) -> None:
+        ctx = self.ctx_lines()
         with self._lock:
-            L.add(self._st, src=src, kind=kind, where=where, msg=msg, today=dt_util.now().date(), version=self._version,
-                  ha=HA_VERSION, cmd=cmd, dev=dev, chain=chain)
+            e = L.add(self._st, src=src, kind=kind, where=where, msg=msg, today=dt_util.now().date(), version=self._version,
+                      ha=HA_VERSION, cmd=cmd, dev=dev, chain=chain)
+            c = self._st["cfg"]
+            if e is not None and c["on"] and c["proto"]:   # Build 15: Journal nur mit Zustimmung zum Protokoll
+                L.log_add(self._st, e, dt_util.now().strftime("%Y-%m-%dT%H:%M"), ctx)
         try:
             self.hass.loop.call_soon_threadsafe(self._save)
         except RuntimeError:
             pass
+
+    def ctx_push(self, line: str) -> None:
+        d = self.__dict__.get("_ctx")
+        if d is None:
+            d = self._ctx = collections.deque(maxlen=L.LOG_CTX)
+        d.append((time.monotonic(), line))
+
+    def ctx_lines(self) -> list[str]:
+        """Die letzten Warnungen von Strom & Wärme (bereinigt, höchstens 10 Minuten alt) – kommen mit in die Protokoll-Zeile."""
+        now = time.monotonic()
+        return [t for ts, t in list(self.__dict__.get("_ctx") or ()) if now - ts <= CTX_SECONDS]
 
     @callback
     def _save(self) -> None:
@@ -169,6 +203,8 @@ class FehlerSammler:
                         "last_ok": c["last_ok"], "last_try": c["last_try"], "err": c["err"], "skip": c["skip"],
                         "next": (max(c["last_ok"], c["last_try"]) + L.INTERVAL) if c["on"] else 0,
                         "stats_on": bool(sts is not None and getattr(sts, "on", False)), "channel": L.channel_of(self._version)},
+                "proto": {"asked": c["proto_asked"], "on": c["proto"], "day": c["proto_day"], "err": c["proto_err"] if c["proto"] else "",
+                          "n": sum(x["n"] for x in L.log_recent(self._st, dt_util.now())) if c["proto"] else 0},
                 "report": rep, "now": time.time()}
 
     async def async_clear(self, fp: str = "") -> dict[str, Any]:
@@ -272,12 +308,85 @@ class FehlerSammler:
         if c["id"]:
             st = await self._post("/v1/errors/forget", {"schema": L.SCHEMA, "id": c["id"]})
             ok = 200 <= st < 300
-        c.update(on=False, id="", last_ok=0.0, last_try=0.0, err="", asked=True)
+        c.update(on=False, id="", last_ok=0.0, last_try=0.0, err="", asked=True, proto=False, proto_asked=False, proto_day="", proto_try=0.0, proto_err="")
         with self._lock:
             L.clear_status(self._st)   # ohne Zustimmung keine Rückmeldung
+            self._st["log"] = []       # Build 15: der Server löscht mit den Berichten auch das Protokoll
         self._cfg_save()
         return {**self.snapshot(), "forgotten": ok}
+
+    # ---- Build 15: komplettes Fehlerprotokoll (eigene Zustimmung, eine Datei je Nutzer, einmal am Tag)
+    async def async_proto(self, on: bool) -> dict[str, Any]:
+        """Protokoll ein- oder ausschalten. Es gibt es nur mit eingeschalteten Fehlerberichten; „Aus“ löscht auch die Datei auf dem Server."""
+        c = self._st["cfg"]
+        if not c["on"]:
+            return self.snapshot()
+        c["proto_asked"] = True
+        if on and not c["proto"]:
+            c.update(proto=True, proto_day="", proto_try=0.0, proto_err="", proto_h=random.randint(2, 4))
+            self._cfg_save()
+            return self.snapshot()
+        if not on and c["proto"]:
+            ok = await self._proto_server_delete()
+            c.update(proto=False, proto_day="", proto_try=0.0, proto_err="")
+            with self._lock:
+                self._st["log"] = []
+            self._cfg_save()
+            return {**self.snapshot(), "deleted": ok}
+        self._cfg_save()
+        return self.snapshot()
+
+    async def _proto_server_delete(self) -> bool:
+        c = self._st["cfg"]
+        if not c["id"]:
+            return True
+        st = await self._post("/v1/errors/log/forget", {"schema": L.LOG_SCHEMA, "id": c["id"]})
+        return 200 <= st < 300
+
+    async def async_proto_delete(self) -> dict[str, Any]:
+        """Nur die Datei auf dem Server löschen; das Protokoll bleibt an, morgen kommt eine neue."""
+        ok = await self._proto_server_delete()
+        c = self._st["cfg"]
+        c["proto_day"] = dt_util.now().date().isoformat()   # heute nicht gleich wieder hochladen
+        self._cfg_save()
+        return {**self.snapshot(), "deleted": ok}
+
+    def proto_view(self) -> dict[str, Any]:
+        """Genau die Datei, die als Nächstes gesendet würde (Kennung gekürzt)."""
+        with self._lock:
+            body = L.build_log(self._st, self._version, HA_VERSION, self._mods(), dt_util.now())
+        if body:
+            body = {**body, "id": body["id"][:4] + "…" + body["id"][-4:]}
+        return {"file": body, "n": len(body["entries"]) if body else 0}
+
+    async def async_send_log(self) -> dict[str, Any]:
+        """Protokoll senden – höchstens einmal am Tag. Der Server behält nur die neueste Datei je Kennung; ein zweiter Versuch am selben Tag wird abgelehnt."""
+        c = self._st["cfg"]
+        if not (c["on"] and c["proto"]) or self._busy:
+            return {"sent": False, "why": "aus" if not (c["on"] and c["proto"]) else "läuft"}
+        now = dt_util.now()
+        with self._lock:
+            body = L.build_log(self._st, self._version, HA_VERSION, self._mods(), now)
+        if not body:
+            return {"sent": False, "why": "nichts"}
+        self._busy = True
+        try:
+            st = await self._post("/v1/errors/log", body)
+            if 200 <= st < 300 or st == 409:   # 409 = heute schon erhalten
+                c.update(proto_day=now.date().isoformat(), proto_try=0.0, proto_err="")
+            else:
+                c["proto_try"] = time.time()
+                c["proto_err"] = ("offline" if st == 0 else "noch kein Bericht" if st == 403 else "noch nicht" if st in (404, 503) else "zu oft" if st == 429 else f"http{st}")
+            self._cfg_save()
+            return {"sent": 200 <= st < 300 or st == 409, "n": len(body["entries"]), "why": c["proto_err"]}
+        finally:
+            self._busy = False
 
     async def _tick(self, _now: Any = None) -> None:
         if L.is_due(self._st, time.time()):
             await self.async_send()
+        now = dt_util.now()
+        with self._lock:
+            L.log_prune(self._st, now)
+        if L.log_due(self._st, now, time.time()):
+            await self.async_send_log()
