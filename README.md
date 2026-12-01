@@ -651,7 +651,7 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 | Sponsor-Lounge, Abzeichen, Farbverläufe, Uhr-Stile | ✓ | ✓ und goldener Stern |
 | Modul 19 Hausfluss | ✓ | ✓ |
 | Vorabversionen (Labs) früher | 14 Tage | 30 Tage |
-| Energie-Coach, Monatsbericht, Wunsch des Monats | ✓ | ✓ und eigene Vorschläge |
+| Energie-Coach, Monatsbericht | ✓ | ✓ |
 | Morgen-Briefing, Jahres-Poster | | ✓ |
 | Wächter, Woche voraus, Was wäre wenn … | | ✓ |
 | Haus-Autopilot, Heizplan-Assistent | | ✓ |
@@ -668,7 +668,6 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 - **Begrüßung** mit „Sponsor seit …“ und Gültigkeit, **Neu für dich** mit den Vorabversionen und dem Datum, ab dem sie für alle kommen.
 - **Energie-Coach:** jeden Montag um 6 Uhr bis zu drei Tipps aus den letzten 7 Tagen mit Euro-Betrag, feste Regeln, keine KI.
 - **Monatsbericht:** „Dein Haus im Oktober“ mit kWh Solar, Autarkie, gespartem Heizöl und Ersparnis, als Bild teilen oder speichern.
-- **Wunsch des Monats:** Abstimmung auf GitHub, die Lounge zählt die 👍 live.
 - **Deine Extras** an einer Stelle und **Dein Abzeichen** (Herz, Sonne, Schneeflocke, für Max der goldene Stern).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_sponsor_coach.png" width="760" alt="Energie-Coach und Monatsbericht"></p>
