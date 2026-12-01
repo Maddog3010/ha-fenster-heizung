@@ -815,7 +815,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b4";
+const FE_VER = "2026.12.1b5";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -17433,7 +17433,7 @@ class FensterHeizungPanel extends HTMLElement {
     const n = this._errD ? this._errD.items.length : 0;
     const on = !!(this._errD && this._errD.cfg && this._errD.cfg.on);
     const u = (this._errD && this._errD.upd && this._errD.upd.n) || 0;   /* Build 7: in einer neueren Version behoben */
-    return row("alert", "Fehlerprotokoll", u ? `${u} ${u === 1 ? "Fehler ist" : "Fehler sind"} in ${esc(this._errD.upd.to)} behoben – Update verfügbar` : `Programmfehler der letzten 30 Tage${on ? " · Berichte an" : " · zum Kopieren für den Support"}`, "errxopen", "", u ? `<em class="sxc ok">${ic("download", 13)} ${u}</em>` : n ? `<em class="sxc warn">${n}</em>` : `<em class="sxc ok">0</em>`);
+    return row("alert", "Fehlerprotokoll", u ? `${u} ${u === 1 ? "Fehler ist" : "Fehler sind"} in ${esc(this._errD.upd.to)} behoben – Update verfügbar` : `Programmfehler der letzten 30 Tage${on ? (((this._errD.proto || {}).asked) ? " · Berichte an" : " · Berichte an · neu: Tagesprotokoll") : " · zum Kopieren für den Support"}`, "errxopen", "", u ? `<em class="sxc ok">${ic("download", 13)} ${u}</em>` : n ? `<em class="sxc warn">${n}</em>` : `<em class="sxc ok">0</em>`);
   }
   _errLoad() { return this._hass.callWS({ type: "fenster_heizung/err_list" }).then((r) => { this._errD = r; return r; }); }
   _errModal() {
@@ -17466,12 +17466,33 @@ class FensterHeizungPanel extends HTMLElement {
       return wrap("Berichte auf dem Server löschen?", "", `<div class="stsbox">Der Server löscht alle Fehlerberichte deiner Kennung, hier wird die Kennung vergessen und das Senden schaltet sich aus. Das Fehlerprotokoll auf deinem Home Assistant bleibt.</div>
         <div class="gbtns"><button class="btn2" data-act="errxback">Abbrechen</button><button class="btn2 stsdan" data-act="errxdelok">Löschen und ausschalten</button></div>`, "errxback");
     }
+    if (m.mode === "plog") {   /* Build 15: genau die Datei, die als Nächstes gesendet wird */
+      const V = m.plog, F = V && V.file;
+      return wrap("Das Tagesprotokoll", "Die Datei der letzten 24 Stunden, genau so",
+        `${!V ? `<div class="mut sm">Wird geladen …</div>` : F ? `<pre class="stsjs" aria-label="Tagesprotokoll">${esc(JSON.stringify(F, null, 2))}</pre>
+         <div class="mut sm" style="margin:2px 0 10px">${V.n} ${V.n === 1 ? "Zeile" : "Zeilen"}. Gesendet wird höchstens einmal am Tag, nachts. Auf dem Server liegt immer nur diese eine Datei von dir; eine neue ersetzt die alte, nach 30 Tagen wird sie gelöscht. Weggelassene Fehler fehlen auch hier.</div>`
+        : `<div class="stsbox">In den letzten 24 Stunden ist kein Fehler aufgetreten – dann wird auch keine Datei gesendet.</div>`}
+         <div class="gbtns"><button class="btn2 pri" data-act="errxback">Zurück</button></div>`, "errxback");
+    }
+    if (m.mode === "pdel") {
+      return wrap("Tagesprotokoll auf dem Server löschen?", "", `<div class="stsbox">Der Server löscht die Datei mit deinem Tagesprotokoll. Das Protokoll bleibt eingeschaltet, heute wird keine neue gesendet. Deine Fehlerberichte bleiben unberührt.</div>
+        <div class="gbtns"><button class="btn2" data-act="errxback">Abbrechen</button><button class="btn2 stsdan" data-act="errxpdelok">Datei löschen</button></div>`, "errxback");
+    }
     const skip = new Set(C.skip || []), on = !!C.on, when = (t, n) => this._stsWhen(t, n);
+    /* Build 15: komplettes Tagesprotokoll – eigene Zustimmung, eine Datei, einmal am Tag */
+    const P = (D && D.proto) || {}, pErr = P.err === "noch kein Bericht" || P.err === "noch nicht" ? "Der Server nimmt das Protokoll noch nicht an – es wird später erneut versucht." : P.err ? "Der Server war zuletzt nicht erreichbar – der nächste Versuch kommt von selbst." : "";
+    const proto = !on ? "" : !P.asked ? `<div class="stsbox" style="margin-top:10px"><b class="stsh">Neu: vollständiges Tagesprotokoll mitsenden?</b>
+          <div class="mut sm">Hilft, einen Fehler genau nachzuvollziehen: einmal am Tag eine Datei mit allen Fehlern der letzten 24 Stunden – mit Uhrzeit, Aufrufkette und den Warnungen davor. Bereinigt wie die Berichte: keine Namen, Entitäten, Werte oder Adressen. Auf dem Server liegt nur eine Datei je Nutzer (die neue ersetzt die alte), nach 30 Tagen wird sie gelöscht.</div>
+          <div class="gbtns"><button class="btn2 pri" data-act="errxpyes">Ja, mitsenden</button><button class="btn2" data-act="errxpno">Nein danke</button></div><div class="stslks"><button class="lnk" data-act="errxpview">Was würde gesendet?</button></div></div>`
+      : P.on ? `<div class="vrow" style="margin-top:12px"><span><b>Tagesprotokoll mitsenden</b><small class="mut" style="display:block">1× am Tag nachts, eine Datei, nur mit Fehlern. ${P.day ? "Zuletzt: " + esc(P.day.slice(8, 10) + "." + P.day.slice(5, 7) + ".") : "Noch nicht gesendet."} Seit gestern: ${P.n} ${P.n === 1 ? "Eintrag" : "Einträge"}.</small></span><button class="sw on" data-act="errxpno" role="switch" aria-checked="true" aria-label="Tagesprotokoll mitsenden"></button></div>
+          ${pErr ? `<div class="stsnote">${pErr}</div>` : ""}<div class="gbtns"><button class="btn2" data-act="errxpview">Tagesprotokoll ansehen</button><button class="btn2 stsdan" data-act="errxpdel">Datei auf dem Server löschen</button></div>`
+      : `<div class="vrow" style="margin-top:12px"><span><b>Tagesprotokoll mitsenden</b><small class="mut" style="display:block">Aus. Es wird keine Datei gesendet.</small></span><button class="sw" data-act="errxpyes" role="switch" aria-checked="false" aria-label="Tagesprotokoll mitsenden"></button></div>`;
     const send = D ? `<div class="errsend"><div class="vrow"><span><b>Fehlerberichte senden</b><small class="mut" style="display:block">${on ? "1× am Tag anonym an den Entwickler – neue Fehler oder „0 Fehler“, bereinigt." : "Aus. Das Protokoll bleibt auf deinem Home Assistant."}</small></span><button class="sw ${on ? "on" : ""}" data-act="${on ? "errxoff" : "errxask"}" role="switch" aria-checked="${on}" aria-label="Fehlerberichte senden"></button></div>
         ${on ? `<div class="stsrows" style="margin-top:8px"><div><span>Zuletzt gesendet</span><b>${esc(when(C.last_ok))}${C.last_ok ? " ✓" : ""}</b></div><div><span>Nächster Bericht</span><b>${esc(when(C.next, true))}</b></div><div><span>Kennung</span><b>${esc(C.id)}</b></div></div>
           ${C.err && C.last_try > C.last_ok ? `<div class="stsnote">${C.err === "noch nicht" ? "Der Server nimmt Fehlerberichte noch nicht an. Die Berichte bleiben hier und werden später nachgeschickt." : "Der Server war zuletzt nicht erreichbar. Nichts geht verloren – der nächste Versuch kommt von selbst."}</div>` : ""}
           <div class="gbtns"><button class="btn2" data-act="errxdata">Das wird gesendet</button><button class="btn2" data-act="errxsend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button></div>
-          <div class="gbtns"><button class="btn2 stsdan" data-act="errxdel">Meine Berichte auf dem Server löschen</button></div>` : `<div class="stslks"><button class="lnk" data-act="errxdata">Was würde gesendet?</button></div>`}</div>` : "";
+          <div class="gbtns"><button class="btn2 stsdan" data-act="errxdel">Meine Berichte auf dem Server löschen</button></div>
+          ${proto}` : `<div class="stslks"><button class="lnk" data-act="errxdata">Was würde gesendet?</button></div>`}</div>` : "";
     /* Build 7: Rückmeldung vom Entwickler – nur mit Zustimmung, „ignoriert“ zeigt nichts */
     const fxChip = (f) => !f ? "" : f.s === "behoben" ? `<span class="errfx" style="--c:var(--teal)">${f.fx ? `Behoben in ${esc(f.fx)}` : "Behoben"}</span>` : f.s === "arbeit" ? `<span class="errfx" style="--c:#60a5fa">in Arbeit</span>` : `<span class="errfx" style="--c:#94a3b8">bekannt</span>`;
     const fxLine = (f) => !f || f.s !== "behoben" || !f.fx ? (f && f.s === "arbeit" ? `<div class="errfxl mut">Der Entwickler arbeitet an diesem Fehler.</div>` : "")
@@ -17517,7 +17538,12 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "errxoff") cfg("answer", { on: false }).then(() => { re(); this._toast("Fehlerberichte aus, auf dem Server gelöscht"); }).catch(fail);
     else if (a === "errxskip") cfg("skip", { fp: k, on: b.dataset.v === "1" }).then(re).catch(fail);
     else if (a === "errxdata") { m.back = m.mode || "main"; m.mode = "data"; this._renderModal(); }
-    else if (a === "errxback") { m.mode = m.back && m.back !== "data" && m.back !== "del" ? m.back : "main"; m.back = ""; this._renderModal(); }
+    else if (a === "errxback") { m.mode = m.back && !["data", "del", "plog", "pdel"].includes(m.back) ? m.back : "main"; m.back = ""; this._renderModal(); }
+    else if (a === "errxpyes") cfg("proto", { on: true }).then(() => { this._toast("Tagesprotokoll ist an"); re(); }).catch(fail);
+    else if (a === "errxpno") cfg("proto", { on: false }).then((r) => { re(); this._toast(r.deleted === false ? "Aus – Server war nicht erreichbar" : "Tagesprotokoll aus, Datei auf dem Server gelöscht"); }).catch(fail);
+    else if (a === "errxpview") { m.back = m.mode || "main"; m.mode = "plog"; m.plog = null; this._renderModal(); cfg("protoview").then((r) => { m.plog = r.view; this._renderModal(); }).catch(() => { m.mode = "main"; this._renderModal(); fail(); }); }
+    else if (a === "errxpdel") { m.mode = "pdel"; this._renderModal(); }
+    else if (a === "errxpdelok") cfg("protodel").then((r) => { m.mode = "main"; re(); this._toast(r.deleted ? "Datei auf dem Server gelöscht" : "Server nicht erreichbar – später noch einmal versuchen"); }).catch(fail);
     else if (a === "errxsend") { m.busy = true; this._renderModal(); cfg("send").then((r) => { m.busy = false; re(); const S = r.send || {}; this._toast(S.sent ? (S.n ? `${S.n} Fehler gesendet` : "Gemeldet: keine neuen Fehler") : S.why === "nichts" ? "Nichts Neues zu senden" : S.why === "noch nicht" ? "Server nimmt Fehlerberichte noch nicht an" : S.why === "zu oft" ? "Gerade erst gesendet – in einer Stunde wieder möglich" : "Server nicht erreichbar – später erneut"); }).catch(() => { m.busy = false; re(); fail(); }); }
     else if (a === "errxdel") { m.mode = "del"; this._renderModal(); }
     else if (a === "errxdelok") cfg("forget").then((r) => { m.mode = "main"; re(); this._toast(r.forgotten ? "Gelöscht, Senden aus" : "Hier gelöscht, Server nicht erreichbar"); }).catch(fail);

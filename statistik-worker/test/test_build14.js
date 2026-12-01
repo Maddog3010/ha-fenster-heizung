@@ -226,12 +226,12 @@ console.log("Build-14-Ablauf OK");
   assert.equal((await post(e3, "/v1/surveys/answer", { schema: 1, survey: "0123456789ab", rev: 1, rid: ID(), version: "2026.11.4", channel: "stable", answers: {} })).status, 404);
   assert.equal((await post(e3, "/v1/surveys/forget", { survey: "0123456789ab", rid: ID() })).status, 200);
   let x = await dget(e3, "/umfragen"), t = await x.text();
-  assert.equal(x.status, 200); assert.ok(t.includes("--file=migrate-build14.sql") && t.includes("Datenbank unvollständig: Build 14 (Umfragen) fehlt"));
+  assert.equal(x.status, 200); assert.ok(t.includes("--file=migrate-build14.sql") && t.includes("Datenbank unvollständig: Build 14 (Umfragen)"));
   assert.equal((await dpost(e3, "/umfragen/neu", { ...F, act: "save" })).status, 503);
   await U.surveyCleanup(e3.DB, Date.now());
   assert.equal((await post(e3, "/v1/ping", { schema: 1, id: ID(), version: "2026.11.4", channel: "stable" })).status, 200);
   e3.DB.exec(mig); e3.DB.exec(mig);   // mehrfach ausführen schadet nicht
-  assert.ok((await Y.schemaCheck(e3.DB)).every((c) => c.ok));
+  assert.ok((await Y.schemaCheck(e3.DB)).filter((c) => c.b <= 14).every((c) => c.ok));
   assert.equal((await dpost(e3, "/umfragen/neu", { ...F, act: "save" })).status, 303);
   assert.equal((await post(e3, "/v1/surveys/answer", "kaputt")).status, 400);
   h = await (await dget(e3, "/system")).text(); assert.ok(h.includes("surveys 1") && h.includes(">Umfragen</th>"));

@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b5] - 2026-11-30
+
+Fünfte Testversion nach `2026.11.5`: Statistik Build 15 – komplettes Fehlerprotokoll je Nutzer.
+
+### Neu
+- **Fehlerprotokoll: Tagesprotokoll mitsenden (Statistik Build 15).** Wer Fehlerberichte eingeschaltet hat, kann zusätzlich das vollständige Tagesprotokoll erlauben (Einstellungen → System → Fehlerprotokoll, einmal gefragt, jederzeit änderbar). Dann geht höchstens **einmal am Tag**, nachts zu einer zufälligen Stunde zwischen 2 und 4 Uhr, **eine Datei** an den Statistik-Server: alle Fehler der letzten 24 Stunden mit Uhrzeit, Aufrufkette (bis zu drei Stellen im Code von Strom & Wärme) und den bis zu drei Warnungen kurz davor. Alles ist bereinigt wie die Fehlerberichte (keine Namen, Entitäten, Werte, Adressen), „Weglassen“ gilt auch hier, und ohne Fehler wird keine Datei gesendet. „Tagesprotokoll ansehen“ zeigt genau die Datei, die als Nächstes gesendet würde. Auf dem Server liegt je Nutzer immer nur **eine** Datei – die neue ersetzt die alte, nach 30 Tagen wird sie gelöscht, und ein zweiter Upload am selben Tag wird abgelehnt. „Datei auf dem Server löschen“ entfernt sie sofort; schaltest du das Tagesprotokoll oder die Fehlerberichte aus, wird sie ebenfalls gelöscht.
+
+### Statistik-Dashboard (Build 15, `statistik-worker`)
+- Neuer Reiter **Protokolle** (nur mit Cloudflare Access): Liste der Dateien (nur die Kurzform der Kennung), darüber gleiche Fehler aus allen Protokollen zusammengefasst („betrifft N Nutzer“, mit Status aus der Fehler-Statistik), dazu je Protokoll eine Textansicht mit „neu“, „behoben in …“ oder „wieder da“ und Download als `.json`. Inhalte werden nie als HTML ausgeliefert.
+- Schutz des Eingangs: nur Kennungen, die schon Fehlerberichte gesendet haben, höchstens 200 Zeilen und 200 KB je Datei, zweite Bereinigung auf dem Server, höchstens 5.000 Dateien gleichzeitig.
+- **Vor dem Ausrollen einmal ausführen:** `npx wrangler d1 execute stats --remote --file=migrate-build15.sql`, danach `npx wrangler deploy`. Ohne die Migration läuft alles weiter, nur das Protokoll wartet (der Reiter System zeigt den Hinweis).
+
 ## [2026.12.1b4] - 2026-11-30
 
 Vierte Testversion nach `2026.11.5`: Korrektur bei Fenster & Heizung.
