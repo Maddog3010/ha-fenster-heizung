@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.4] - 2026-12-01
+
+Korrektur zu `2026.11.5.3`.
+
+### Entfernt
+- **Wunsch des Monats.** Die Karte „Wunsch des Monats“ im Sponsor-Bereich (Lounge), der Knopf „Wunsch des Monats“ / „Jetzt abstimmen“ im Kopf und der Eintrag in der Extras-Liste sind weg. Damit entfällt auch das Laden von `wunsch.json` und der GitHub-Stimmen. Energie-Coach, Monatsbericht und Abzeichen bleiben unverändert.
+
 ## [2026.11.5.3] - 2026-12-01
 
 Korrektur zu `2026.11.5.2`.
