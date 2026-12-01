@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.5] - 2026-12-01
+
+Korrektur zu `2026.11.5.4`.
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Dialog konnte in seltenen Fällen „TypeError: undefined is not an object“ auftreten (Fehler-ID 5bd51e6dded3), wenn der Dialog gerade neu aufgebaut wurde oder ein Eingabefeld keinen Namen hatte. Solche Eingaben werden jetzt übergangen.
+
+### Geändert
+- **Fehlerprotokoll:** Bei Fehlern der Oberfläche bleibt der Name der fehlenden Eigenschaft in der Meldung stehen (z. B. „evaluating 'm.f'“). Das ist Programmcode und keine persönliche Angabe. Bisher wurde er zu „…“ gekürzt, und der Fehler ließ sich nicht eindeutig zuordnen. Texte, Zahlen, Adressen und Entitäten werden weiter entfernt.
+
 ## [2026.11.5.4] - 2026-12-01
 
 Korrektur zu `2026.11.5.3`.
