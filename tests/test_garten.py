@@ -972,3 +972,68 @@ def test_erinnerungen_in_modul15():
         except mod.GartenFehler:
             pass
     _run(go())
+
+
+# ---- Build 9: Solar-Zeitwahl und gespeicherte Warteschlange
+def test_sun_target_und_pick():
+    a = datetime(2026, 12, 2, 10, 0, tzinfo=_TZ)
+    b = datetime(2026, 12, 2, 17, 0, tzinfo=_TZ)
+    rows = [[9, 5.0], [10, 1.0], [12, 2.5], [13, 2.5], [16, 0.5], [17, 9.0]]
+    assert g.sun_target(rows, a, b) == datetime(2026, 12, 2, 12, 0, tzinfo=_TZ)      # 9 Uhr liegt vor, 17 Uhr nach dem Fenster, Gleichstand: früher
+    assert g.sun_target(None, a, b) is None and g.sun_target([[10, 0.0]], a, b) is None
+    assert g.sun_target([[10, 3.0]], datetime(2026, 12, 2, 10, 30, tzinfo=_TZ), b) == datetime(2026, 12, 2, 10, 30, tzinfo=_TZ)   # nie vor Fensteranfang
+    p = g.clean_plan({"starts": [{"mode": "pv", "t": "10:00", "t2": "16:00", "pick": "sun"}]})
+    assert p["starts"][0]["pick"] == "sun" and g.clean_plan({"starts": [{"mode": "pv", "t": "10:00", "t2": "16:00"}]})["starts"][0]["pick"] == "surplus"
+    try:
+        g.clean_plan({"starts": [{"mode": "pv", "t": "10:00", "t2": "16:00", "pick": "x"}]})
+        raise AssertionError("pick x sollte abgelehnt werden")
+    except g.GartenFehler:
+        pass
+
+
+def test_pv_sonnigste_stunde_wartet():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "pv", "t": "10:00", "t2": "16:00", "watt": 500, "fb": "skip", "pick": "sun"}], "min": 10})
+        _with_wb(hass, 2000.0)
+        m._solar_rows = lambda day: [[10, 1.0], [12, 3.0], [14, 2.0]]
+        _NOW[0] = datetime(2026, 12, 2, 10, 30, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and not m.queue                                   # Überschuss da, aber die sonnigste Stunde (12 Uhr) fehlt noch
+        _NOW[0] = datetime(2026, 12, 2, 12, 0, tzinfo=_TZ)
+        await m._tick(None)
+        assert a["id"] in m.runs and "sonnigste Stunde 12 Uhr" in m.runs[a["id"]]["note"]
+        await m._end(a, "Test")
+        # ohne Prognose gilt die Regel „sobald der Überschuss reicht“
+        m.st["fired"] = []
+        m._solar_rows = lambda day: None
+        _NOW[0] = datetime(2026, 12, 2, 10, 31, tzinfo=_TZ)
+        await m._tick(None)
+        assert a["id"] in m.runs
+    _run(go())
+
+
+def test_warteschlange_ueberlebt_kurzen_neustart():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b"})
+        now = time.time()
+        m.queue = [{"zid": a["id"], "minutes": 10.0, "capped": False, "deadline": now + 3000, "note": "günstige Zeit +60 min (21,4 ct)", "start_at": now + 1800},
+                   {"zid": b["id"], "minutes": 5.0, "capped": False, "deadline": now - 5, "note": "", "start_at": 0.0}]
+        m._sync_queue(now - 120)                                             # Lebenszeichen vor zwei Minuten
+        saved = dict(m.st)
+        m.queue = []
+        # kurzer Neustart (2 Minuten): A wartet weiter, B ist inzwischen abgelaufen
+        m.st = mod.clean_state(saved)
+        m._restore_queue(now)
+        assert [q["zid"] for q in m.queue] == [a["id"]] and "nach Neustart fortgesetzt" in m.queue[0]["note"]
+        assert any("Neustart, Wartezeit zu lang" in e["why"] for e in m.st["log"])             # B abgelaufen: mit Grund übersprungen
+        # langer Neustart (20 Minuten): alles verworfen, mit Grund im Verlauf
+        m.queue = []
+        m.st = mod.clean_state(saved)
+        m._restore_queue(now + 1200)
+        assert not m.queue and any("Neustart, Wartezeit zu lang" in e["why"] for e in m.st["log"])
+        assert m.st["queue"] == []
+    _run(go())

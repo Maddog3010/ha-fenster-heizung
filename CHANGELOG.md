@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b15] - 2026-12-02
+
+Fünfzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.9 Build 9.
+
+### Neu
+- **Gartenplan auf dem Handy.** Größere Beschriftung und Griffe, Zoom mit den Knöpfen + und − oder mit zwei Fingern, der vergrößerte Plan lässt sich mit einem Finger verschieben, „Alles zeigen“ stellt ihn zurück.
+- **Zonen skalieren und drehen.** Eine gewählte Zone hat vier Eck-Griffe (Größe, die Gegenecke bleibt stehen, auch bei gedrehter Zone) und einen Dreh-Griff oben (in 5-Grad-Schritten). Die Fläche der Zone wird aus der Größe neu berechnet.
+- **Zonen im Grundriss von Modul 0.** Auf dem Stockwerk „Garten“ zeigt der Grundriss die Zonen und Symbole mit ihrem Zustand. Nur Ansicht, verschoben wird weiter im Gartenplan von Modul 10.
+- **Start zur sonnigsten Stunde.** Bei der Startart „Bei PV-Überschuss“ wählst du je Startzeit: Start, sobald der Überschuss reicht, oder erst zur sonnigsten Stunde im Fenster laut Solar-Prognose (Modul 16). Der Überschuss muss dann trotzdem reichen. Ohne Prognose gilt die erste Regel.
+- **Wartende Läufe überstehen einen kurzen Neustart.** Verschobene Läufe (günstige Zeit) und die Warteschlange werden gesichert. Dauert der Neustart höchstens 10 Minuten, laufen sie weiter, sonst werden sie mit Grund im Verlauf übersprungen.
+
+### Hinweis
+Zwei Zonen gleichzeitig gibt es bewusst nicht: Es läuft weiter immer nur eine Zone. Das Zoomen mit zwei Fingern und die Griffe sind nur mit Beispieldaten geprüft, nicht auf einem echten Handy.
+
 ## [2026.12.1b14] - 2026-12-02
 
 Vierzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.8 Build 8.

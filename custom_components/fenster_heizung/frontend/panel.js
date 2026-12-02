@@ -803,7 +803,7 @@ const MV = {
   wp: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   ev: { v: "1.0.2", b: 2, d: "2026-11-26", p: "2026.11.5b10", log: [["1.0.2", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Laden, Planung, Statistik)"], ["1.0.2", 1, "2026.11.5b5", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern (auch in 2026.11.4.6)"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   wx: { v: "1.0", b: 4, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 4, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, 48 Stunden, Karte), Wetter-Szene als Ruhebild bei einer Warnung"], ["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  ga: { v: "0.8", b: 8, d: "2026-12-02", p: "2026.12.1b14", log: [["0.8", 8, "2026.12.1b14", "Start bei PV-Überschuss mit Zeitfenster, Pool und Zisterne nachfüllen nach Füllstand, Gartenlicht beim Abendlauf, Jahresabrechnung mit CSV und PDF, Pumpen-Betriebsstunden mit Filter-Erinnerung, drei Erinnerungen in Modul 15, Testlabor"], ["0.7", 7, "2026.12.1b13", "Pumpe oder Hauptventil mit Vor- und Nachlauf, Wassermelder als Not-Aus, Wasser- und Stromkosten je Lauf mit Summen für Monat und Jahr, günstige Startzeit bei dynamischem Strompreis, Warnung bei hohem Tagesverbrauch"], ["0.6", 6, "2026.12.1b12", "Gartenplan: Zonen auf dem Grundstück platzieren und ziehen (Haus-Umriss aus Modul 0), Symbole für Ventil, Zisterne, Wasserhahn, Regner und Bodenfeuchte-Sensor, Zustand live, Karte mit Stopp und Wässern, Fläche aus dem Maßstab"], ["0.5", 5, "2026.12.1b11", "Wetter-Check vor jedem Zeitplan-Start (Frost, Wind, Regen jetzt, bald und letzte 24 Stunden, Daten aus Modul 9), Bodenfeuchte-Sensor je Zone, Verdunstungsfaktor nach Temperatur (Option), Gründe im Verlauf, gesparte Liter, Taste „Jetzt prüfen“"], ["0.4", 4, "2026.12.1b10", "Zeitplan (Wochentage, bis zu 3 Startzeiten, nach Sonnenaufgang oder Sonnenuntergang), Jahreszeit-Faktor, Warteschlange, Liter je Lauf (Zähler, Durchfluss oder Schätzwert), Leck-Schutz, Verlauf mit Grund"], ["0.3", 3, "2026.12.1b9", "Zonen anlegen, bearbeiten und löschen (Ventil, Art, Max-Laufzeit), Handlauf, Test-Lauf, Pause; Sicherheit mit Max-Laufzeit, Watchdog, nur eine Zone gleichzeitig und Rückmeldung des Ventils"], ["0.2", 2, "2026.12.1b7", "Neue Optik: Reiter „Jetzt“ mit Zonen-Karten (Beispielwerte), Status-Punkt, Restzeit, Fortschritt und Bodenfeuchte, feste Plätze auch auf dem Handy"], ["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  ga: { v: "0.9", b: 9, d: "2026-12-02", p: "2026.12.1b15", log: [["0.9", 9, "2026.12.1b15", "Gartenplan mit Zoom, Verschieben und Zwei-Finger-Zoom für das Handy, Eck-Griffe zum Skalieren und Dreh-Griff, Zonen im Grundriss von Modul 0 (nur Ansicht), Start zur sonnigsten Stunde laut Solar-Prognose, wartende Läufe überstehen einen kurzen Neustart"], ["0.8", 8, "2026.12.1b14", "Start bei PV-Überschuss mit Zeitfenster, Pool und Zisterne nachfüllen nach Füllstand, Gartenlicht beim Abendlauf, Jahresabrechnung mit CSV und PDF, Pumpen-Betriebsstunden mit Filter-Erinnerung, drei Erinnerungen in Modul 15, Testlabor"], ["0.7", 7, "2026.12.1b13", "Pumpe oder Hauptventil mit Vor- und Nachlauf, Wassermelder als Not-Aus, Wasser- und Stromkosten je Lauf mit Summen für Monat und Jahr, günstige Startzeit bei dynamischem Strompreis, Warnung bei hohem Tagesverbrauch"], ["0.6", 6, "2026.12.1b12", "Gartenplan: Zonen auf dem Grundstück platzieren und ziehen (Haus-Umriss aus Modul 0), Symbole für Ventil, Zisterne, Wasserhahn, Regner und Bodenfeuchte-Sensor, Zustand live, Karte mit Stopp und Wässern, Fläche aus dem Maßstab"], ["0.5", 5, "2026.12.1b11", "Wetter-Check vor jedem Zeitplan-Start (Frost, Wind, Regen jetzt, bald und letzte 24 Stunden, Daten aus Modul 9), Bodenfeuchte-Sensor je Zone, Verdunstungsfaktor nach Temperatur (Option), Gründe im Verlauf, gesparte Liter, Taste „Jetzt prüfen“"], ["0.4", 4, "2026.12.1b10", "Zeitplan (Wochentage, bis zu 3 Startzeiten, nach Sonnenaufgang oder Sonnenuntergang), Jahreszeit-Faktor, Warteschlange, Liter je Lauf (Zähler, Durchfluss oder Schätzwert), Leck-Schutz, Verlauf mit Grund"], ["0.3", 3, "2026.12.1b9", "Zonen anlegen, bearbeiten und löschen (Ventil, Art, Max-Laufzeit), Handlauf, Test-Lauf, Pause; Sicherheit mit Max-Laufzeit, Watchdog, nur eine Zone gleichzeitig und Rückmeldung des Ventils"], ["0.2", 2, "2026.12.1b7", "Neue Optik: Reiter „Jetzt“ mit Zonen-Karten (Beispielwerte), Status-Punkt, Restzeit, Fortschritt und Bodenfeuchte, feste Plätze auch auf dem Handy"], ["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   sf: { v: "1.0", b: 2, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 2, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Übersicht, Melder, Grundriss)"], ["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   pl: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   bt: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b14";
+const FE_VER = "2026.12.1b15";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3008,7 +3008,7 @@ const CSS_GOE = `
 .gazform{display:grid;gap:10px}.gazform label{display:grid;gap:4px;font-size:.8rem;color:var(--mut)}.gazform input,.gazform select{font:inherit;color:var(--txt,inherit);background:color-mix(in srgb,var(--mut) 10%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}.gazerr{color:#f87171;font-size:.84rem}
 .gadays{display:flex;gap:6px;flex-wrap:wrap}.gadayb{font:inherit;font-size:.8rem;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:40px}.gadayb.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal);color:var(--teal)}
 .gast3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gast3 select,.gast3 input{font:inherit;color:var(--txt,inherit);background:color-mix(in srgb,var(--mut) 10%,transparent);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}.gast3 input[type=number]{width:80px}
-.gamap svg{width:100%;height:auto;max-height:68vh;display:block;border-radius:10px;background:#0b1118}.gamap [data-gzd]:active,.gamap [data-gsd]:active{cursor:grabbing}.gacur h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.gamap svg{width:100%;height:auto;max-height:68vh;display:block;border-radius:10px;background:#0b1118}.gamap [data-gzd]:active,.gamap [data-gsd]:active{cursor:grabbing}.gazoom{display:flex;gap:6px;margin-top:8px}.gazoom .btn2{min-width:44px;min-height:40px}@media (max-width:640px){.gamap svg{max-height:62vh}.gamap{padding-left:8px;padding-right:8px}.gazoom .btn2{min-height:46px}}.gacur h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .gachk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.gachk input{width:auto!important}.gazd2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 `;
 /* Modul 1 · Raumkarte 2.0 */
@@ -21462,7 +21462,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!rs.length) Object.assign(B, { x0: 0, y0: 0, x1: 800, y1: 480 });
     const sty = this._grStyle(), dims = this._grDimsOn(), cw = this._grFull ? (window.innerWidth || 390) : (this.clientWidth || 390);
     const big = narrow && this._grBigOn();   /* 2026.11.4.4b3: Handy zeigt den Plan wie im Bearbeiten – große Schrift + Symbolleiste nur auf Wunsch (Ansicht ▾) */
-    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: !tv, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun } });
+    const G = this._grDraw(P, fl, { style: sty, dims, narrow: big, click: !tv, strip: big ? { pw: Math.max(240, cw - 56), ph: (window.innerHeight || 800) * (this._grFull ? 0.86 : 0.66) } : null, now: ly.now !== false, layers: { licht: ly.licht && !!(this._liOn && this._liOn()), sf: ly.sf, gt: ly.gt !== false, ht: ly.ht !== false, mo: ly.mo !== false, sun: !!ly.sun, ga: ly.ga !== false } });
     const nL = items.filter((i) => i.t === "l").length, nM = items.filter((i) => i.t === "m").length, liOn = !!(this._liOn && this._liOn());
     const bar = fls.length > 1 ? `<span class="sffl">${fls.map((f) => `<button class="${f.id === fl ? "on" : ""}" data-act="grxfl" data-k="${esc(f.id)}">${esc(f.n)}</button>`).join("")}</span>` : "";
     const lyr = `<div class="grl">${liOn || nL ? `<button class="${ly.licht && liOn ? "on" : ""}" data-act="grxly" data-k="licht" ${liOn ? "" : "disabled title=\"Addon „licht“ ist aus\""}><i style="background:#ffb36b"></i>Lampen · Modul 18 (${nL})</button>` : ""}<button class="${ly.sf ? "on" : ""}" data-act="grxly" data-k="sf"><i style="background:#f87171"></i>Melder · Modul 11 (${nM})</button>${items.some((i) => i.t === "h") ? `<button class="${ly.ht !== false ? "on" : ""}" data-act="grxly" data-k="ht"><i style="background:#eab308"></i>Technik (${items.filter((i) => i.t === "h").length})</button>` : ""}${items.some((i) => i.t === "g") ? `<button class="${ly.gt !== false ? "on" : ""}" data-act="grxly" data-k="gt"><i style="background:#f97316"></i>Geräte (${items.filter((i) => i.t === "g").length})</button>` : ""}${items.some((i) => i.t === "o") ? `<button class="${ly.mo !== false ? "on" : ""}" data-act="grxly" data-k="mo"><i style="background:#94a3b8"></i>Möbel (${items.filter((i) => i.t === "o").length})</button>` : ""}<button class="${ly.sun ? "on" : ""}" data-act="grxly" data-k="sun" title="Sonnenlicht durch die Fenster"><i style="background:#fbbf24"></i>Sonne</button><button class="${ly.now !== false ? "on" : ""}" data-act="grxnow" title="Temperatur aus Modul 1 und Bewegung"><i style="background:#2dd4bf"></i>Jetzt</button><span class="grsty">${[["modern", "Modern"], ["bauplan", "Bauplan"], ["hell", "Hell"], ["karte", "Karte"]].map(([k, t]) => `<button class="${sty === k ? "on" : ""}" data-act="grxsty" data-k="${k}" aria-pressed="${sty === k}"><i class="sw-${k}"></i>${t}</button>`).join("")}<button class="${dims ? "on" : ""}" data-act="grxdims" aria-pressed="${dims}">📐 Maße</button></span></div>`;
@@ -21934,6 +21934,7 @@ class FensterHeizungPanel extends HTMLElement {
         ${i.k === "streifen" ? `<rect x="${i.x - 22 * q}" y="${i.y - 3.5 * q}" width="${44 * q}" height="${7 * q}" rx="${3.5 * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.4"${i.r ? ` transform="rotate(${i.r} ${i.x} ${i.y})"` : ""}/>` : `<circle cx="${i.x}" cy="${i.y}" r="${(i.k === "spot" ? 5 : 8) * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.8"/>`}</g>`;
     });
     if ((o.layers.ht || o.layers.nf) && this._grTechSvg) d += this._grTechSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), o.layers.ht ? "" : "notfall");   /* Build 9: Haustechnik, Notfall-Punkte */
+    if (o.layers.ga && this._gaPlanSvg) d += this._gaPlanSvg(P, fl);   /* Modul 10 Build 9: Garten-Zonen, nur Ansicht */
     if (o.layers.gt && this._grDevSvg) d += this._grDevSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), SP ? SP.skip : null);   /* Build 7: mobile Heizer und Entfeuchter */
     if (o.layers.sf) items.filter((i) => i.t === "m" && !(SP && SP.skip.has(i))).forEach((i) => {
       const s2 = i.e && st[i.e], al = !!(s2 && s2.state === "on");
@@ -24851,7 +24852,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       const d = this._gaDraft(z), zid = esc(z.id);
       const days = DN.map((n, i) => `<button class="gadayb${d.days.includes(i) ? " on" : ""}" data-act="gaxpday" data-z="${zid}" data-d="${i}" aria-pressed="${d.days.includes(i)}">${n}</button>`).join("");
       const starts = d.starts.map((st, i) => `<div class="gast3"><select data-f="gaxpmode" data-z="${zid}" data-i="${i}" aria-label="Startart"><option value="time"${st.mode === "time" ? " selected" : ""}>Uhrzeit</option><option value="sunrise"${st.mode === "sunrise" ? " selected" : ""}>Nach Sonnenaufgang</option><option value="sunset"${st.mode === "sunset" ? " selected" : ""}>Nach Sonnenuntergang</option><option value="pv"${st.mode === "pv" ? " selected" : ""}>Bei PV-Überschuss</option></select>
-        ${st.mode === "pv" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}" aria-label="Fenster ab"><span class="mut sm">bis</span><input data-f="gaxpt2" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t2 || "17:00")}" aria-label="Fenster bis"><input data-f="gaxpwatt" data-z="${zid}" data-i="${i}" type="number" min="50" max="10000" step="50" value="${st.watt || 400}" aria-label="Überschuss mindestens (Watt)" title="Überschuss mindestens (Watt)"><span class="mut sm">W</span><select data-f="gaxpfb" data-z="${zid}" data-i="${i}" aria-label="Bei zu wenig Überschuss"><option value="skip"${(st.fb || "skip") === "skip" ? " selected" : ""}>Zu wenig Überschuss: ausfallen</option><option value="grid"${st.fb === "grid" ? " selected" : ""}>Zu wenig Überschuss: mit Netzstrom laufen</option></select>` : st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
+        ${st.mode === "pv" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}" aria-label="Fenster ab"><span class="mut sm">bis</span><input data-f="gaxpt2" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t2 || "17:00")}" aria-label="Fenster bis"><input data-f="gaxpwatt" data-z="${zid}" data-i="${i}" type="number" min="50" max="10000" step="50" value="${st.watt || 400}" aria-label="Überschuss mindestens (Watt)" title="Überschuss mindestens (Watt)"><span class="mut sm">W</span><select data-f="gaxppick" data-z="${zid}" data-i="${i}" aria-label="Startzeit wählen"><option value="surplus"${(st.pick || "surplus") === "surplus" ? " selected" : ""}>Start, sobald der Überschuss reicht</option><option value="sun"${st.pick === "sun" ? " selected" : ""}>Start zur sonnigsten Stunde (Prognose)</option></select><select data-f="gaxpfb" data-z="${zid}" data-i="${i}" aria-label="Bei zu wenig Überschuss"><option value="skip"${(st.fb || "skip") === "skip" ? " selected" : ""}>Zu wenig Überschuss: ausfallen</option><option value="grid"${st.fb === "grid" ? " selected" : ""}>Zu wenig Überschuss: mit Netzstrom laufen</option></select>` : st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
         ${st.mode === "pv" ? "" : `<select data-f="gaxpflex" data-z="${zid}" data-i="${i}" aria-label="Spielraum für günstigen Strom" title="Bei dynamischem Strompreis später starten, wenn es günstiger wird">${(D.flex_opts || [0]).map((x) => `<option value="${x}"${(st.flex || 0) === x ? " selected" : ""}>${x ? "bis +" + x + " min günstiger" : "genau zur Zeit"}</option>`).join("")}</select>`}
         <button class="btn2" data-act="gaxpdel" data-z="${zid}" data-i="${i}" aria-label="Startzeit entfernen">✕</button></div>`).join("");
       return `<div class="card gazform"><h2><span class="gazd2" style="background:${d.on ? "#4ade80" : "#94a3b8"}"></span>${esc(z.name)}</h2>
@@ -24878,10 +24879,11 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       const d = this._gaDraft(z), i = +t.dataset.i;
       if (f === "gaxpon") d.on = !!t.checked;
       else if (f === "gaxpmin") d.min = parseInt(t.value, 10) || 0;
-      else if (f === "gaxpmode" && d.starts[i]) { d.starts[i].mode = t.value; if (t.value === "pv") { d.starts[i].t = "10:00"; d.starts[i].t2 = "17:00"; d.starts[i].watt = 400; d.starts[i].fb = "skip"; d.starts[i].flex = 0; } this._render(); }
+      else if (f === "gaxpmode" && d.starts[i]) { d.starts[i].mode = t.value; if (t.value === "pv") { d.starts[i].t = "10:00"; d.starts[i].t2 = "17:00"; d.starts[i].watt = 400; d.starts[i].fb = "skip"; d.starts[i].pick = "surplus"; d.starts[i].flex = 0; } this._render(); }
       else if (f === "gaxpt2" && d.starts[i]) d.starts[i].t2 = t.value;
       else if (f === "gaxpwatt" && d.starts[i]) d.starts[i].watt = parseInt(t.value, 10) || 400;
       else if (f === "gaxpfb" && d.starts[i]) d.starts[i].fb = t.value;
+      else if (f === "gaxppick" && d.starts[i]) d.starts[i].pick = t.value;
       else if (f === "gaxpt" && d.starts[i]) d.starts[i].t = t.value;
       else if (f === "gaxpoff" && d.starts[i]) d.starts[i].off = parseInt(t.value, 10) || 0;
       else if (f === "gaxpflex" && d.starts[i]) d.starts[i].flex = parseInt(t.value, 10) || 0;
@@ -25012,7 +25014,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const zs = (D.zones || []), placed = zs.filter((z) => z.pos), loose = zs.filter((z) => !z.pos), syms = D.syms || [];
     const P = this._grPlan();
     if (P === null && !this._gaMapT) { this._gaMapT = setTimeout(() => { this._gaMapT = null; this._render(); }, 900); }
-    const B = this._gaMapBox(P && !P.error ? P : null, placed, syms), W = B.x1 - B.x0, H = B.y1 - B.y0, fs = Math.max(9, W / 55), sc = this._gaSc();
+    const B = this._gaMapBox(P && !P.error ? P : null, placed, syms), W = B.x1 - B.x0, H = B.y1 - B.y0, fs = Math.max(9, W / 55 * ((this._narrow || (this.clientWidth || 999) < 600) ? 1.8 : 1)), sc = this._gaSc();
     const rot = (p) => (p.r ? ` transform="rotate(${p.r} ${p.x + p.w / 2} ${p.y + p.h / 2})"` : "");
     const pal = ["#4ade80", "#38bdf8", "#f472b6", "#a78bfa", "#fbbf24", "#2dd4bf"];
     const pth = (r) => "M" + this._grPoly(r).map((q) => q[0] + " " + q[1]).join("L") + "Z";
@@ -25022,7 +25024,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     placed.forEach((z) => {
       const p = z.pos, S = this._gaZoneState(z), i = zs.indexOf(z), c = S.c || pal[i % pal.length], sel = mp.kind === "zone" && mp.sel === z.id, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
       const drops = S.k === "run" ? Array.from({ length: 7 }, (_, j) => `<circle cx="${p.x + p.w * (0.12 + 0.13 * j)}" cy="${p.y + p.h * 0.78}" r="${fs * 0.22}" fill="#bae6fd" opacity=".9"/>`).join("") : "";
-      const hs = fs * 0.5, hnd = sel && adm ? [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]].map((q) => `<rect x="${q[0] - hs / 2}" y="${q[1] - hs / 2}" width="${hs}" height="${hs}" fill="#fff" stroke="#2dd4bf" stroke-width="${fs / 14}"/>`).join("") : "";
+      const hs = fs * 0.5, hnd = sel && adm ? [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]].map((q, hi) => `<rect data-gzh="${hi}" x="${q[0] - hs * 1.3}" y="${q[1] - hs * 1.3}" width="${hs * 2.6}" height="${hs * 2.6}" fill="transparent" style="cursor:nwse-resize"/><rect data-gzh="${hi}" x="${q[0] - hs / 2}" y="${q[1] - hs / 2}" width="${hs}" height="${hs}" fill="#fff" stroke="#2dd4bf" stroke-width="${fs / 14}" pointer-events="none"/>`).join("") + `<line data-gzl="1" x1="${cx}" y1="${p.y}" x2="${cx}" y2="${p.y - fs * 1.6}" stroke="#2dd4bf" stroke-width="${fs / 14}" pointer-events="none"/><circle data-gzh="rot" data-off="${fs * 1.6}" cx="${cx}" cy="${p.y - fs * 1.6}" r="${hs * 1.3}" fill="transparent" style="cursor:grab"/><circle data-gzr="1" cx="${cx}" cy="${p.y - fs * 1.6}" r="${hs * 0.6}" fill="#2dd4bf" stroke="#fff" stroke-width="${fs / 16}" pointer-events="none"/>` : "";
       svg += `<g data-gzd="${esc(z.id)}" style="cursor:${adm ? "grab" : "pointer"};touch-action:none"><title>${esc(z.name)} · ${esc(S.t)}</title><g${rot(p)}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${fs * 0.4}" fill="${c}" fill-opacity="${S.k === "run" ? 0.42 : 0.26}" stroke="${c}" stroke-width="${sel ? fs / 5 : fs / 9}"${S.k === "run" || sel ? "" : ` stroke-dasharray="${fs / 2} ${fs / 3}"`}/>${drops}${hnd}</g><text x="${cx}" y="${cy - fs * 0.1}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" pointer-events="none">${esc(z.name)}</text><text x="${cx}" y="${cy + fs * 1.1}" text-anchor="middle" font-size="${fs * 0.8}" fill="#e2e8f0" pointer-events="none">${esc(S.t)}</text></g>`;
     });
     const SC = { valve: ["V", "#fbbf24"], cistern: ["Z", "#38bdf8"], tap: ["H", "#2dd4bf"], sprinkler: ["R", "#4ade80"], soil: ["B", "#f472b6"] };
@@ -25033,7 +25035,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const hint = mp.mode === "place" ? `Tippe in den Plan: dort liegt die Mitte von „${esc((zs.find((z) => z.id === mp.sel) || {}).name || "")}“.` : mp.mode === "sym" ? "Tippe in den Plan, um das Symbol zu setzen." : adm ? "Zonen und Symbole mit dem Finger oder der Maus verschieben. Antippen zeigt Karte und Werte." : "Antippen zeigt Karte und Werte. Verschieben dürfen nur Admins.";
     const note = P && P.error ? `<div class="mut sm" style="margin-top:6px">Der Grundriss aus Modul 0 ist gerade nicht erreichbar: der Plan zeigt nur das Grundstück.</div>` : !B.hasHouse && P ? `<div class="mut sm" style="margin-top:6px">In Modul 0 gibt es noch kein Haus oder keine Etage „Außen“. Der Gartenplan geht trotzdem; mit einem Grundriss siehst du das Haus als Umriss.</div>` : "";
     const map = `<div class="card gamap"><h2>${ic("grid", 18)}Gartenplan</h2><div class="mut sm" style="margin:0 0 8px">${hint}</div>
-      <svg data-gmap="1" viewBox="${B.x0} ${B.y0} ${W} ${H}" role="img" aria-label="Gartenplan mit ${placed.length} Zonen">${svg}</svg>${note}
+      <svg data-gmap="1" data-gb="${B.x0} ${B.y0} ${W} ${H}" viewBox="${this._gaVb(B, mp)}" style="touch-action:${mp.z && mp.z.k > 1 || mp.mode || mp.sel ? "none" : "pan-y"}" role="img" aria-label="Gartenplan mit ${placed.length} Zonen">${svg}</svg>${note}
+      <div class="gazoom"><button class="btn2" data-act="gaxqzout" aria-label="Verkleinern">−</button><button class="btn2" data-act="gaxqzin" aria-label="Vergrößern">+</button><button class="btn2" data-act="gaxqzall"${mp.z && mp.z.k > 1 ? "" : " disabled"}>Alles zeigen</button></div>
       ${mp.mode ? `<div class="gabtns"><button class="btn2" data-act="gaxqcancel">Abbrechen</button></div>` : ""}</div>`;
     return `${map}${this._gaMapCard(D, zs, syms, sc)}${this._gaMapLoose(loose, adm)}${this._gaMapSymForm(D, adm)}`;
   }
@@ -25087,6 +25090,32 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     return false;
   }
+  /* Zoom: Ausschnitt des Plans (k = Vergrößerung, cx/cy = Mitte), innerhalb des Plans gehalten */
+  _gaVb(B, mp) {
+    const W = B.x1 - B.x0, H = B.y1 - B.y0, z = mp.z || (mp.z = { k: 1 }), k = Math.max(1, Math.min(6, z.k || 1)), vw = W / k, vh = H / k;
+    const cx = Math.max(B.x0 + vw / 2, Math.min(B.x1 - vw / 2, z.cx != null ? z.cx : B.x0 + W / 2)), cy = Math.max(B.y0 + vh / 2, Math.min(B.y1 - vh / 2, z.cy != null ? z.cy : B.y0 + H / 2));
+    return `${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`;
+  }
+  _gaZoom(f) {
+    const mp = this._gaMpS(), z = mp.z || (mp.z = { k: 1 });
+    z.k = f === 0 ? 1 : Math.max(1, Math.min(6, (z.k || 1) * f));
+    if (z.k === 1) { z.cx = null; z.cy = null; }
+    this._render();
+  }
+  /* Größe ändern (Ecke) und Drehen: reine Rechnung, damit sie sich prüfen lässt. p0 = Zone {x,y,w,h,r}, hid = 0..3 (Ecke) oder "rot", q = Zeiger im Plan */
+  _gaResize(p0, hid, q, sc) {
+    const rad = ((p0.r || 0) * Math.PI) / 180, cx0 = p0.x + p0.w / 2, cy0 = p0.y + p0.h / 2;
+    if (hid === "rot") {
+      const ang = (Math.atan2(q.y - cy0, q.x - cx0) * 180) / Math.PI + 90;
+      return { ...p0, r: ((Math.round(ang / 5) * 5) % 360 + 360) % 360 };
+    }
+    const rot = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a), dx = x - cx0, dy = y - cy0; return [cx0 + dx * c - dy * s, cy0 + dx * s + dy * c]; };
+    const corners = [[p0.x, p0.y], [p0.x + p0.w, p0.y], [p0.x, p0.y + p0.h], [p0.x + p0.w, p0.y + p0.h]], opp = corners[3 - hid], F = rot(opp[0], opp[1], rad);
+    const vx = q.x - F[0], vy = q.y - F[1], c = Math.cos(-rad), s = Math.sin(-rad), lx = vx * c - vy * s, ly = vx * s + vy * c;
+    const min = Math.max(8, sc / 2), w = Math.max(min, Math.abs(lx)), h = Math.max(min, Math.abs(ly));
+    const mx = F[0] + (Math.sign(lx || 1) * w * Math.cos(rad) - Math.sign(ly || 1) * h * Math.sin(rad)) / 2, my = F[1] + (Math.sign(lx || 1) * w * Math.sin(rad) + Math.sign(ly || 1) * h * Math.cos(rad)) / 2;
+    return { x: Math.round(mx - w / 2), y: Math.round(my - h / 2), w: Math.round(w), h: Math.round(h), r: p0.r || 0 };
+  }
   _gaPlace(zid, pos) {
     const sc = this._gaSc(), area = pos ? Math.round(pos.w * pos.h / sc / sc * 10) / 10 : undefined;
     return this._gaCall("garten_place", pos ? { zid, pos, area } : { zid, pos: null }, pos ? "Platz gespeichert" : "Platz entfernt");
@@ -25095,6 +25124,9 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const mp = this._gaMpS(), D = this._gaD || {}, sc = this._gaSc();
     if (a === "gaxqplace") { mp.sel = b.dataset.z; mp.kind = "zone"; mp.mode = "place"; mp.symForm = null; this._render(); }
     else if (a === "gaxqcancel") { mp.mode = ""; mp.sym = null; this._render(); }
+    else if (a === "gaxqzin") this._gaZoom(1.5);
+    else if (a === "gaxqzout") this._gaZoom(1 / 1.5);
+    else if (a === "gaxqzall") this._gaZoom(0);
     else if (a === "gaxqgo") { this._gaT = "pl"; try { localStorage.setItem("fh_ga_tab", "pl"); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "gaxqrm") { mp.sel = null; mp.kind = ""; this._gaPlace(b.dataset.z, null); }
     else if (a === "gaxqnud") {
@@ -25111,12 +25143,86 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (this._gaPtrOk || !this.shadowRoot) return;
     this._gaPtrOk = true;
     this.shadowRoot.addEventListener("pointerdown", (e) => this._gaPd(e));
+    const gone = (e) => { if (this._gaTp) this._gaTp.delete(e.pointerId); };
+    window.addEventListener("pointerup", gone); window.addEventListener("pointercancel", gone);
+  }
+  /* Zwei Finger: Plan zoomen und verschieben. Liefert true, wenn der zweite Finger den Griff übernimmt. */
+  _gaTouch(e, svg) {
+    if (e.pointerType !== "touch") return false;
+    const M = (this._gaTp = this._gaTp || new Map()); M.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (M.size !== 2) return false;
+    const mp = this._gaMpS(), gb = (svg.dataset.gb || "0 0 1 1").split(" ").map(Number), z0 = { k: (mp.z && mp.z.k) || 1 }, vb0 = svg.viewBox.baseVal;
+    const R = svg.getBoundingClientRect(), two = () => [...M.values()], mid = () => { const [a, b] = two(); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }, dist = () => { const [a, b] = two(); return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const d0 = dist(), m0 = mid(), w0 = { x: vb0.x + (m0.x - R.left) / R.width * vb0.width, y: vb0.y + (m0.y - R.top) / R.height * vb0.height };
+    this._gaPinching = true;
+    const mv = (ev) => {
+      if (!M.has(ev.pointerId) || M.size < 2) return;
+      M.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); ev.preventDefault();
+      const k = Math.max(1, Math.min(6, z0.k * dist() / d0)), vw = gb[2] / k, vh = gb[3] / k, m = mid();
+      let x = w0.x - (m.x - R.left) / R.width * vw, y = w0.y - (m.y - R.top) / R.height * vh;
+      x = Math.max(gb[0], Math.min(gb[0] + gb[2] - vw, x)); y = Math.max(gb[1], Math.min(gb[1] + gb[3] - vh, y));
+      svg.setAttribute("viewBox", `${x} ${y} ${vw} ${vh}`); mp.z = { k, cx: x + vw / 2, cy: y + vh / 2 };
+    };
+    const up = () => {
+      if (M.size >= 2) return;
+      window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      this._gaPinching = false; this._render();
+    };
+    window.addEventListener("pointermove", mv, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    return true;
+  }
+  /* Plan mit einem Finger oder der Maus verschieben, solange er vergrößert ist */
+  _gaPan(svg, e) {
+    const mp = this._gaMpS(), gb = (svg.dataset.gb || "0 0 1 1").split(" ").map(Number), vb0 = svg.viewBox.baseVal, R = svg.getBoundingClientRect(), v0 = { x: vb0.x, y: vb0.y, w: vb0.width, h: vb0.height }, st = { x: e.clientX, y: e.clientY }, mv0 = { moved: false };
+    const mv = (ev) => {
+      if (this._gaPinching) return;
+      if (!mv0.moved && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 5) return;
+      mv0.moved = true; ev.preventDefault();
+      const x = Math.max(gb[0], Math.min(gb[0] + gb[2] - v0.w, v0.x - (ev.clientX - st.x) / R.width * v0.w)), y = Math.max(gb[1], Math.min(gb[1] + gb[3] - v0.h, v0.y - (ev.clientY - st.y) / R.height * v0.h));
+      svg.setAttribute("viewBox", `${x} ${y} ${v0.w} ${v0.h}`); mp.z = { k: mp.z.k, cx: x + v0.w / 2, cy: y + v0.h / 2 };
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      if (!mv0.moved && mp.sel) { mp.sel = null; mp.kind = ""; this._render(); }
+    };
+    window.addEventListener("pointermove", mv, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  }
+  /* Griff einer gewählten Zone ziehen: Ecke = Größe ändern, Kreis oben = Drehen */
+  _gaHandle(svg, e, pt, zid, hid) {
+    const D = this._gaD || {}, z = (D.zones || []).find((x) => x.id === zid); if (!z || !z.pos) return;
+    const p0 = { ...z.pos }, sc = this._gaSc(), id = hid === "rot" ? "rot" : parseInt(hid, 10), st = { np: p0 };
+    const g = this.shadowRoot.querySelector(`[data-gzd="${zid}"]`), inner = g && g.querySelector("g"), main = inner && inner.querySelector("rect");
+    const show = (np) => {
+      if (!inner || !main) return;
+      const cx = np.x + np.w / 2, cy = np.y + np.h / 2;
+      inner.setAttribute("transform", np.r ? `rotate(${np.r} ${cx} ${cy})` : "");
+      main.setAttribute("x", np.x); main.setAttribute("y", np.y); main.setAttribute("width", np.w); main.setAttribute("height", np.h);
+      const pos = [[np.x, np.y], [np.x + np.w, np.y], [np.x, np.y + np.h], [np.x + np.w, np.y + np.h]];
+      g.querySelectorAll("[data-gzh]").forEach((el) => {
+        const h = el.dataset.gzh;
+        if (h === "rot") { el.setAttribute("cx", cx); el.setAttribute("cy", np.y - (+el.dataset.off)); return; }
+        const q = pos[+h], w = +el.getAttribute("width"); el.setAttribute("x", q[0] - w / 2); el.setAttribute("y", q[1] - w / 2);
+      });
+      const dot = g.querySelector("[data-gzr]"), ln = g.querySelector("[data-gzl]"), rh = g.querySelector('[data-gzh="rot"]');
+      if (dot && rh) { dot.setAttribute("cx", rh.getAttribute("cx")); dot.setAttribute("cy", rh.getAttribute("cy")); }
+      if (ln && rh) { ln.setAttribute("x1", cx); ln.setAttribute("x2", rh.getAttribute("cx")); ln.setAttribute("y1", np.y); ln.setAttribute("y2", rh.getAttribute("cy")); }
+    };
+    const mv = (ev) => { const q = this._gaPt(svg, ev); if (!q) return; ev.preventDefault(); st.np = this._gaResize(p0, id, q, sc); show(st.np); };
+    const up = () => {
+      window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      const np = st.np; if (np.x !== p0.x || np.y !== p0.y || np.w !== p0.w || np.h !== p0.h || (np.r || 0) !== (p0.r || 0)) this._gaPlace(zid, np); else this._render();
+    };
+    window.addEventListener("pointermove", mv, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   }
   _gaPd(e) {
     const svg = e.target && e.target.closest && e.target.closest("svg[data-gmap]"); if (!svg || e.button > 0) return;
     const pt = this._gaPt(svg, e); if (!pt) return;
     const mp = this._gaMpS(), D = this._gaD || {}, zg = e.target.closest("[data-gzd]"), sg = e.target.closest("[data-gsd]");
+    if (this._gaTouch(e, svg)) return;
+    const hh = e.target.closest("[data-gzh]");
+    if (hh && zg && this._admin() && !this._gaBusy && !mp.mode) { this._gaHandle(svg, e, pt, zg.dataset.gzd, hh.dataset.gzh); return; }
     if (!zg && !sg) {
+      if (mp.z && mp.z.k > 1 && !mp.mode) { this._gaPan(svg, e); return; }
       if (!this._admin()) return;
       if (mp.mode === "place" && mp.sel) {
         const z = (D.zones || []).find((x) => x.id === mp.sel), sc = this._gaSc(); if (!z) return;
@@ -25135,6 +25241,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const adm = this._admin() && !this._gaBusy && !mp.mode;
     const mv = (ev) => {
       const q = this._gaPt(svg, ev); if (!q) return;
+      if (this._gaPinching) { dr.cancel = true; return; }
       dr.dx = q.x - pt.x; dr.dy = q.y - pt.y;
       if (!dr.moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 5) return;
       if (!adm) return;
@@ -25144,6 +25251,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     };
     const up = () => {
       window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      if (dr.cancel) { this._render(); return; }
       if (dr.moved && adm) {
         const nx = Math.round(o0.x + dr.dx), ny = Math.round(o0.y + dr.dy);
         if (kind === "zone") this._gaPlace(id, { ...obj.pos, x: nx, y: ny });
@@ -25293,6 +25401,25 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       if (P) { this._gaLs = { ...this._gaLabScn(), ...P }; this._render(); }
     }
     else if (a === "gaxlbrun") { const S = this._gaLabScn(); this._gaCall("garten_lab", { scn: { ...S, soil: S.soil === "" ? null : S.soil } }, (r) => { this._gaLabRes = r; return "Durchgespielt, es wurde nichts geschaltet"; }); }
+  }
+  /* Modul 10 Build 9: Zonen und Symbole des Gartenplans im Grundriss von Modul 0, nur zur Ansicht (verschoben wird im Gartenplan von Modul 10) */
+  _gaPlanSvg(P, fl) {
+    const f = (P.floors || []).find((x) => x.id === fl); if (!f || !f.ga) return "";
+    if (!this._gaD && !this._gaBusyL && !this._gaOvTried) { this._gaOvTried = true; setTimeout(() => this._gaLoad(), 0); }
+    const D = this._gaD; if (!D || D.off) return "";
+    const zs = (D.zones || []).filter((z) => z.pos), syms = D.syms || []; if (!zs.length && !syms.length) return "";
+    const sc = (P.scale > 0 ? P.scale : 40), fs = Math.max(10, sc * 0.38), pal = ["#4ade80", "#38bdf8", "#f472b6", "#a78bfa", "#fbbf24", "#2dd4bf"];
+    const SC = { valve: ["V", "#fbbf24"], cistern: ["Z", "#38bdf8"], tap: ["H", "#2dd4bf"], sprinkler: ["R", "#4ade80"], soil: ["B", "#f472b6"] };
+    let g = "";
+    zs.forEach((z, i) => {
+      const p = z.pos, S = this._gaZoneState(z), c = S.c || pal[i % pal.length], cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+      g += `<g><title>${esc(z.name)} · ${esc(S.t)}</title><g${p.r ? ` transform="rotate(${p.r} ${cx} ${cy})"` : ""}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${fs * 0.4}" fill="${c}" fill-opacity="${S.k === "run" ? 0.45 : 0.28}" stroke="${c}" stroke-width="${fs / 9}"${S.k === "run" ? "" : ` stroke-dasharray="${fs / 2} ${fs / 3}"`}/></g><text x="${cx}" y="${cy + fs * 0.3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" stroke="#0b1118" stroke-width="${fs / 7}" paint-order="stroke">${esc(z.name)}</text></g>`;
+    });
+    syms.forEach((s) => {
+      const [ch, c] = SC[s.k] || ["?", "#94a3b8"], v = this._gaSymVal(s), r = fs * 0.9;
+      g += `<g><title>${esc(s.n || s.k)}${v.txt ? " · " + esc(v.txt) : ""}</title><circle cx="${s.x}" cy="${s.y}" r="${r}" fill="${c}" fill-opacity=".9" stroke="#0b1118" stroke-width="${fs / 10}"/><text x="${s.x}" y="${s.y + fs * 0.33}" text-anchor="middle" font-size="${fs * 0.95}" font-weight="800" fill="#0b1118">${ch}</text></g>`;
+    });
+    return `<g class="gagrz" pointer-events="none">${g}</g>`;
   }
   /* ================= Beta-Freigabe ab 2026.11.2: Testversionen für Sponsor Max sofort, für Sponsoren 3 Tage nach Erscheinen =================
      Ist eine Testversion (z. B. 2026.12.1b1) installiert und noch nicht freigegeben, zeigt das Panel statt der Module eine Seite mit dem
