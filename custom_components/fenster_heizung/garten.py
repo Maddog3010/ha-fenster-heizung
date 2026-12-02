@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.10 Build 11 (Winterpause, Fehler-Meldungen, Plan-Fix).
+"""Modul 10: Garten & Bewässerung, Version 0.10 Build 12 (Winterpause, Fehler-Meldungen, Plan-Fix).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
