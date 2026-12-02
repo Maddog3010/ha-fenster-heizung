@@ -18,6 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from .verlauf import WHO
 from .backup import SafeStore
 from .eingabe import EingabeFehler
+from .garten import GartenFehler
 from .const import (
     BLOCK_IDS,
     CONF_BLOCK_FROM,
@@ -2822,8 +2823,80 @@ async def ws_mx_tb(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_result(msg["id"], {"ok": ok, "wake": mm.wake_ts.get(msg["tid"], 0)})
 
 
+# ---- Garten & Bewässerung (Modul 10, Build 3): Zonen und Handbetrieb ----------------------------------------
+def _garten(hass: HomeAssistant):
+    return hass.data.get(DOMAIN, {}).get("garten")
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_get"})
+@websocket_api.async_response
+async def ws_garten_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _garten(hass)
+    if mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], mgr.snapshot())
+
+
+async def _garten_do(hass: HomeAssistant, connection, msg: dict, fn) -> None:
+    _who(connection)
+    mgr = _garten(hass)
+    if mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    try:
+        res = await fn(mgr)
+    except GartenFehler as err:
+        connection.send_error(msg["id"], "invalid_input", f"Garten: {err}")
+        return
+    connection.send_result(msg["id"], {"result": res, **mgr.snapshot()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_add", vol.Required("zone"): dict})
+@websocket_api.async_response
+async def ws_garten_add(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_add(msg["zone"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_update", vol.Required("zid"): str, vol.Required("zone"): dict})
+@websocket_api.async_response
+async def ws_garten_update(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_update(msg["zid"], msg["zone"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_remove", vol.Required("zid"): str})
+@websocket_api.async_response
+async def ws_garten_remove(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_remove(msg["zid"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_start", vol.Required("zid"): str, vol.Optional("minutes"): int})
+@websocket_api.async_response
+async def ws_garten_start(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_start_run(msg["zid"], msg.get("minutes")))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_stop", vol.Required("zid"): str})
+@websocket_api.async_response
+async def ws_garten_stop(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_stop_run(msg["zid"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_test", vol.Required("zid"): str})
+@websocket_api.async_response
+async def ws_garten_test(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_test(msg["zid"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_pause", vol.Required("hours"): vol.Coerce(float)})
+@websocket_api.async_response
+async def ws_garten_pause(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_pause(msg["hours"]))
+
+
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
+        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,

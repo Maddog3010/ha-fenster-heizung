@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b9] - 2026-12-02
+
+Neunte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.3 Build 3.
+
+### Neu
+- **Modul 10 · Zonen und Handbetrieb (0.3, Build 3).** Neuer Reiter **Zonen**: Zonen anlegen, bearbeiten und löschen (Name, Art, Ventil als Schalter, Ventil oder Eingabe-Schalter, Max-Laufzeit, Fläche). Im Reiter **Jetzt** zeigen die Karten deine echten Zonen mit Status, Restzeit und Fortschritt. Du startest einen **Handlauf** mit Dauer, stoppst ihn oder machst einen **Test-Lauf** (Ventil 10 Sekunden). Dazu **Pause 24 h** (gilt später für den Zeitplan) und ein Verlauf der letzten Läufe. Ereignis `fenster_heizung_garten` bei Start, Stopp und Test für eigene Automationen.
+- **Sicherheit:** Jeder Lauf endet spätestens nach der Max-Laufzeit (Rasen 30, Beet 45, Hochbeet, Gewächshaus und Töpfe 20 Minuten als Vorschlag). Es läuft immer nur eine Zone. Nach dem Öffnen muss das Ventil „an“ melden, sonst wird der Lauf abgebrochen. Ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen (Watchdog). Beim Start von Home Assistant werden alle Zonen-Ventile geschlossen.
+
+### Hinweis
+Es gibt noch keinen Zeitplan und keine Automatik: Es läuft nur, was du von Hand startest. Den ersten echten Lauf bitte bei trockenem Wetter und in der Nähe machen.
+
 ## [2026.12.1b8] - 2026-12-01
 
 Achte Testversion nach `2026.11.5`: Fehler-Korrekturen zu Modul 20 und zum Fehlerprotokoll (wie `2026.11.5.5`).
