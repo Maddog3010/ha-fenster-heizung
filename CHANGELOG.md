@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b10] - 2026-12-02
+
+Zehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.4 Build 4.
+
+### Neu
+- **Modul 10 · Zeitplan, Wasserzähler und Verlauf (0.4, Build 4).** Neuer Reiter **Plan**: je Zone Wochentage, bis zu drei Startzeiten (Uhrzeit, nach Sonnenaufgang oder nach Sonnenuntergang mit Versatz in Minuten, aus `sun.sun`) und Dauer. Dazu ein **Jahreszeit-Faktor** in Prozent. Überschneiden sich zwei Zonen, wartet die zweite bis zu 30 Minuten. Eine verpasste Startzeit (z. B. nach einem Neustart) wird nur 10 Minuten lang nachgeholt.
+- **Liter:** je Lauf aus einem Wasserzähler (m³ oder Liter), einem Durchfluss-Sensor (l/min) oder einem Schätzwert (Liter pro Minute). Chips für Liter heute, 7 Tage und Jahr.
+- **Leck-Schutz:** Steigt ein Zähler ohne Lauf um mindestens 15 Liter (oder zeigt der Durchfluss-Sensor zweimal hintereinander 3 l/min oder mehr), werden alle Garten-Ventile geschlossen und du bekommst eine Meldung. Abschaltbar.
+- **Verlauf** mit Art (Hand, Zeitplan, Test), Dauer, Litern und Grund, auch für übersprungene Läufe (Pause, andere Zone lief zu lange, Ventil nicht erreichbar).
+- Die Pause 24 h gilt jetzt auch für den Zeitplan.
+
+### Hinweis
+Der Zeitplan prüft noch **kein Wetter und keine Bodenfeuchte** (kommt in Build 5) und wässert auch bei Regen. Mit „Pause 24 h“ hältst du ihn an. Alle Schutzregeln aus b9 gelten auch für den Zeitplan.
+
 ## [2026.12.1b9] - 2026-12-02
 
 Neunte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.3 Build 3.
