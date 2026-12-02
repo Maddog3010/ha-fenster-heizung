@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b13] - 2026-12-02
+
+Dreizehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.7 Build 7.
+
+### Neu
+- **Modul 10 · Pumpe und Hauptventil (0.7, Build 7).** Eine Pumpe oder ein Hauptventil für alle Zonen: Sie geht vor dem ersten Zonen-Ventil an (Vorlauf, Standard 5 Sekunden) und nach dem letzten aus (Nachlauf, Standard 2 Sekunden, nur wenn bis dahin keine Zone mehr läuft). Notaus, Neustart, Entladen, Leck-Schutz und der Watchdog schalten sie mit aus. Optional ein Leistungs-Sensor für die Stromkosten.
+- **Wassermelder als Not-Aus.** Bis zu 8 Feuchte-Melder wählbar. Meldet einer Wasser, schließen alle Ventile und die Pumpe, die Warteschlange wird geleert und es kommt eine Meldung in Home Assistant. Zeitplan, Handläufe und Test-Läufe bleiben gesperrt, bis der Melder trocken ist und 5 Minuten Ruhe sind. Eine Ausnahme-Taste gibt es bewusst nicht.
+- **Kosten.** Wasserpreis in Euro je m³ (kommt aus Modul 20, wenn dort ein Preis steht, sonst dein eigener Wert), optional die Abwassergebühr, und der Pumpenstrom mit dem aktuellen Strompreis. Jeder Lauf zeigt seine Kosten im Verlauf, oben stehen die Summen für Monat und Jahr. Ohne Preis entstehen keine Kosten. Test-Läufe zählen nicht.
+- **Günstige Startzeit.** Je Startzeit ein Spielraum von bis zu 3 Stunden: Bei dynamischem Strompreis (Modul 14) startet der Lauf zur günstigsten Viertelstunde im Fenster, nie früher als gewählt. Ohne Preisdaten läuft er zur gewählten Zeit. Beim verspäteten Start werden Wetter und Boden noch einmal geprüft.
+- **Warnung bei hohem Tagesverbrauch** (Standard 800 Liter, 0 = aus), höchstens einmal am Tag.
+
+### Hinweis
+Ein verschobener Lauf wartet nur im Arbeitsspeicher: Startet Home Assistant in der Wartezeit neu, entfällt dieser Lauf. Die Stromkosten stimmen nur mit Leistungs-Sensor an der Pumpe. Vor- und Nachlauf der Pumpe zählen nicht mit.
+
 ## [2026.12.1b12] - 2026-12-02
 
 Zwölfte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.6 Build 6.

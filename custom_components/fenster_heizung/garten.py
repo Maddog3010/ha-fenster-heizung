@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.6 Build 6 (Gartenplan: Zonen und Symbole auf dem Grundstück).
+"""Modul 10: Garten & Bewässerung, Version 0.7 Build 7 (Pumpe, Kosten, günstige Zeit, Wassermelder).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
@@ -67,6 +67,16 @@ EVAP_STEPS = ((15.0, 60), (22.0, 90), (28.0, 110), (33.0, 130))
 EVAP_TOP = 150
 SYM_K = {"valve": "Ventil", "cistern": "Zisterne", "tap": "Wasserhahn", "sprinkler": "Regner", "soil": "Bodenfeuchte-Sensor"}
 SYM_MAX = 40
+FLEX_OPTS = (0, 30, 60, 90, 120, 150, 180)   # Spielraum einer Startzeit (Minuten später) für die günstige Strom-Zeit
+FLEX_STEP = 15
+PUMP_DEFAULT = {"entity": "", "lead": 5, "lag": 2, "power": ""}
+WATER_DEFAULT = {"price": 0.0, "sewer": 0.0}
+WARN_DEFAULT = 800      # Liter am Tag, darüber kommt eine Meldung (0 = aus)
+MELDER_MAX = 8
+MELDER_QUIET_S = 300    # so lange bleibt der Zeitplan nach „trocken“ noch gesperrt
+MELDER_REPEAT_S = 3600
+_BSENS = re.compile(r"^binary_sensor\.[a-z0-9_]{1,200}$")
+COST_DAYS = 400
 _SYM_ENT = {"valve": re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$"), "tap": re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$"),
             "cistern": re.compile(r"^(sensor|input_number)\.[a-z0-9_]{1,200}$"), "soil": re.compile(r"^sensor\.[a-z0-9_]{1,200}$")}
 _SYMID = re.compile(r"^[a-z0-9_]{1,24}$")
@@ -84,7 +94,8 @@ class GartenFehler(ValueError):
 
 def empty_state() -> dict[str, Any]:
     return {"v": 3, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {},
-            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": []}
+            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": [],
+            "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {}}
 
 
 def _b36(n: int) -> str:
@@ -152,7 +163,15 @@ def clean_plan(raw: Any, strict: bool = True) -> dict[str, Any]:
             if strict:
                 raise GartenFehler("Plan: Versatz höchstens 180 Minuten")
             off = max(-180, min(180, off))
-        out["starts"].append({"mode": mode, "t": t, "off": off})
+        try:
+            flex = int(st_.get("flex") or 0)
+        except (TypeError, ValueError):
+            flex = -1
+        if flex not in FLEX_OPTS:
+            if strict:
+                raise GartenFehler("Plan: Spielraum 0 bis 180 Minuten (in 30er-Schritten)")
+            flex = 0
+        out["starts"].append({"mode": mode, "t": t, "off": off, "flex": flex})
     try:
         m = int(raw.get("min", 15))
     except (TypeError, ValueError):
@@ -425,6 +444,95 @@ def clean_syms(raw: Any, used_ids: set[str] | None = None, now: float = 0.0, str
     return out
 
 
+def clean_pump(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Pumpe oder Hauptventil: ein Schalter für alle Zonen, Vorlauf und Nachlauf in Sekunden, optional ein Leistungs-Sensor (Watt)."""
+    out = dict(PUMP_DEFAULT)
+    if not isinstance(raw, dict):
+        return out
+    ent = str(raw.get("entity") or "").strip()
+    if ent and not _ENT.match(ent):
+        if strict:
+            raise GartenFehler("Pumpe: bitte einen Schalter, ein Ventil oder einen Eingabe-Schalter wählen")
+        ent = ""
+    pw = str(raw.get("power") or "").strip()
+    if pw and not _SENS.match(pw):
+        if strict:
+            raise GartenFehler("Pumpe: der Leistungs-Sensor muss ein Sensor sein")
+        pw = ""
+    out["entity"], out["power"] = ent, pw
+    out["lead"] = int(_fnum(raw.get("lead", PUMP_DEFAULT["lead"]), 0, 60, "Vorlauf (Sekunden)", strict, PUMP_DEFAULT["lead"]))
+    out["lag"] = int(_fnum(raw.get("lag", PUMP_DEFAULT["lag"]), 0, 60, "Nachlauf (Sekunden)", strict, PUMP_DEFAULT["lag"]))
+    return out
+
+
+def clean_melder(raw: Any, strict: bool = True) -> list[str]:
+    """Wassermelder (binary_sensor), bei deren Alarm alles schließt."""
+    if not isinstance(raw, list):
+        if strict and raw is not None:
+            raise GartenFehler("Wassermelder: ungültig")
+        return []
+    out: list[str] = []
+    for e in raw:
+        e = str(e or "").strip()
+        if not _BSENS.match(e):
+            if strict:
+                raise GartenFehler("Wassermelder: bitte Binär-Sensoren wählen")
+            continue
+        if e not in out:
+            out.append(e)
+    if len(out) > MELDER_MAX:
+        if strict:
+            raise GartenFehler(f"Höchstens {MELDER_MAX} Wassermelder")
+        out = out[:MELDER_MAX]
+    return out
+
+
+def clean_water(raw: Any, strict: bool = True) -> dict[str, float]:
+    """Eigener Wasserpreis in Euro je m³ (0 = keine Kosten), Abwassergebühr nur auf Wunsch."""
+    out = dict(WATER_DEFAULT)
+    if isinstance(raw, dict):
+        out["price"] = round(_fnum(raw.get("price", 0) or 0, 0, 50, "Wasserpreis (€ je m³)", strict, 0.0), 3)
+        out["sewer"] = round(_fnum(raw.get("sewer", 0) or 0, 0, 50, "Abwasser (€ je m³)", strict, 0.0), 3)
+    return out
+
+
+def best_delay(cands: list[tuple[int, float | None]]) -> tuple[int, float | None]:
+    """Günstigste Zeit im Fenster: cands = (Minuten später, ct/kWh oder None). Verschoben wird nur bei echtem Vorteil (mindestens 0,1 ct)."""
+    if not cands or cands[0][1] is None:
+        return 0, None
+    best_o, best_c = cands[0]
+    for o, c in cands[1:]:
+        if c is not None and c < best_c - 1e-9:
+            best_o, best_c = o, c
+    if cands[0][1] - best_c < 0.1:
+        return 0, cands[0][1]
+    return best_o, best_c
+
+
+def kwh_from(samples: list[tuple[float, float]]) -> float:
+    """Verbrauch aus Leistungswerten (Zeitpunkt in Sekunden, Watt): Trapezregel."""
+    pts = sorted(samples)
+    if len(pts) < 2:
+        return 0.0
+    tot = sum((b[0] - a[0]) * (a[1] + b[1]) / 2.0 for a, b in zip(pts, pts[1:]))
+    return round(max(0.0, tot) / 3600.0 / 1000.0, 4)
+
+
+def run_cost(liters: float, kwh: float, water: dict[str, float], strom_ct: float | None, wasser_ct: float | None) -> float:
+    """Kosten eines Laufs in Euro: Wasser (Preis aus Modul 20 oder eigener Wert, plus Abwasser) und Pumpenstrom."""
+    per_m3 = (wasser_ct / 100.0 if wasser_ct is not None else water.get("price", 0.0)) + water.get("sewer", 0.0)
+    eur = liters / 1000.0 * per_m3
+    if strom_ct is not None:
+        eur += kwh * strom_ct / 100.0
+    return round(eur, 3)
+
+
+def money_sum(days: dict[str, float], today: date) -> dict[str, float]:
+    """Kosten dieses Monats und dieses Jahres aus den Tageswerten."""
+    ms, ys = today.strftime("%Y-%m"), today.strftime("%Y")
+    return {"month": round(sum(v for k, v in days.items() if k.startswith(ms)), 2), "year": round(sum(v for k, v in days.items() if k.startswith(ys)), 2)}
+
+
 def clean_name(raw: Any) -> str:
     name = " ".join(str(raw or "").split())[:40]
     if not name:
@@ -504,7 +612,8 @@ def clean_state(raw: Any) -> dict[str, Any]:
             st["log"].append({"t": float(e["t"]), "zone": str(e.get("zone", ""))[:10], "name": str(e.get("name", ""))[:40],
                               "min": round(float(e.get("min", 0) or 0), 1), "why": str(e.get("why", ""))[:80],
                               "l": round(float(e.get("l", 0) or 0), 1), "src": str(e.get("src", ""))[:12],
-                              "sp": round(float(e.get("sp", 0) or 0), 1)})
+                              "sp": round(float(e.get("sp", 0) or 0), 1),
+                              "c": round(float(e.get("c", 0) or 0), 3), "kwh": round(float(e.get("kwh", 0) or 0), 3)})
     try:
         st["pause_until"] = float(raw.get("pause_until") or 0.0)
         st["factor"] = max(30, min(200, int(raw.get("factor", 100))))
@@ -513,6 +622,20 @@ def clean_state(raw: Any) -> dict[str, Any]:
     st["leak"] = bool(raw.get("leak", True))
     st["evap"] = bool(raw.get("evap", False))
     st["syms"] = clean_syms(raw.get("syms"), strict=False)
+    st["pump"] = clean_pump(raw.get("pump"), strict=False)
+    st["melder"] = clean_melder(raw.get("melder"), strict=False)
+    st["water"] = clean_water(raw.get("water"), strict=False)
+    try:
+        st["warn"] = max(0, min(100000, int(raw.get("warn", WARN_DEFAULT))))
+    except (TypeError, ValueError):
+        st["warn"] = WARN_DEFAULT
+    st["warned"] = str(raw.get("warned") or "")[:10]
+    if isinstance(raw.get("cost"), dict):
+        for k, v in sorted(raw["cost"].items())[-COST_DAYS:]:
+            try:
+                st["cost"][str(k)[:10]] = round(float(v), 3)
+            except (TypeError, ValueError):
+                continue
     try:
         st["wx_t"] = float(raw.get("wx_t") or 0.0)
     except (TypeError, ValueError):
@@ -596,6 +719,10 @@ class GartenManager:
         self._wx_last = 0.0
         self._wx_saved = 0.0
         self._wx_gap_until = 0.0
+        self._pump_timer = None
+        self._melder_wet: list[str] = []
+        self._melder_free = 0.0
+        self._melder_last = 0.0
 
     # ---- Start, Stopp, Speichern
     async def async_start(self) -> None:
@@ -617,7 +744,10 @@ class GartenManager:
         self.queue.clear()
         self.st["wx_t"] = time.time()
         self.hass.async_create_task(self._store.async_save(self.st))   # Regen- und Temperaturzähler nicht verlieren
-        if self.runs:
+        if self._pump_timer is not None:
+            self._pump_timer()
+            self._pump_timer = None
+        if self.runs or self._pump_is_on():
             self.hass.async_create_task(self._close_all("Entladen"))
 
     def _save(self) -> None:
@@ -645,9 +775,10 @@ class GartenManager:
             return None
         return liters_from_state(s.state, s.attributes.get("unit_of_measurement") if getattr(s, "attributes", None) else None)
 
-    def _log(self, zone: dict[str, Any], minutes: float, why: str, liters: float = 0.0, src: str = "", saved: float = 0.0) -> None:
+    def _log(self, zone: dict[str, Any], minutes: float, why: str, liters: float = 0.0, src: str = "", saved: float = 0.0,
+             cost: float = 0.0, kwh: float = 0.0) -> None:
         self.st["log"].append({"t": time.time(), "zone": zone["id"], "name": zone["name"], "min": round(minutes, 1), "why": why[:80],
-                               "l": round(liters, 1), "src": src, "sp": round(saved, 1)})
+                               "l": round(liters, 1), "src": src, "sp": round(saved, 1), "c": round(cost, 3), "kwh": round(kwh, 3)})
         del self.st["log"][:-LOG_MAX]
         self._save()
 
@@ -658,11 +789,113 @@ class GartenManager:
         dom, svc = service_for(zone["entity"], on)
         await self.hass.services.async_call(dom, svc, {"entity_id": zone["entity"]}, blocking=True)
 
+    def _pump_is_on(self) -> bool:
+        ent = self.st["pump"]["entity"]
+        return bool(ent) and is_on_state(self._state(ent))
+
+    async def _pump(self, on: bool) -> None:
+        ent = self.st["pump"]["entity"]
+        if not ent:
+            return
+        dom, svc = service_for(ent, on)
+        await self.hass.services.async_call(dom, svc, {"entity_id": ent}, blocking=True)
+
+    def _pump_cancel_lag(self) -> None:
+        if self._pump_timer is not None:
+            self._pump_timer()
+            self._pump_timer = None
+
+    async def _pump_off_now(self) -> None:
+        self._pump_cancel_lag()
+        if self.st["pump"]["entity"]:
+            try:
+                await self._pump(False)
+            except Exception:  # noqa: BLE001 - der Watchdog versucht es im nächsten Takt erneut
+                _LOGGER.warning("Garten: Pumpe nicht ausgeschaltet", exc_info=True)
+
+    def _pump_after_run(self) -> None:
+        """Nach dem letzten Lauf: Pumpe nach dem Nachlauf ausschalten, sofern bis dahin keine Zone mehr läuft."""
+        from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
+
+        if not self.st["pump"]["entity"] or self.runs:
+            return
+        self._pump_cancel_lag()
+        lag = self.st["pump"]["lag"]
+
+        async def _off(_now) -> None:
+            self._pump_timer = None
+            if not self.runs:
+                await self._pump_off_now()
+
+        if lag <= 0:
+            self.hass.async_create_task(self._pump_off_now())
+        else:
+            self._pump_timer = async_call_later(self.hass, lag, _off)
+
     async def _close_all(self, why: str) -> None:
-        """Alle Zonen-Ventile schließen, die offen sind oder gerade laufen (Neustart, Entladen, Leck)."""
+        """Alle Zonen-Ventile schließen, die offen sind oder gerade laufen (Neustart, Entladen, Leck, Wassermelder), danach die Pumpe."""
         for z in list(self.st["zones"]):
             if z["id"] in self.runs or is_on_state(self._state(z["entity"])):
                 await self._end(z, why)
+        await self._pump_off_now()
+
+    # ---- Wassermelder (Not-Aus)
+    def _melder_scan(self, now: float) -> list[str]:
+        wet = [e for e in self.st["melder"] if (self._state(e) or "").lower() == "on"]
+        if wet:
+            self._melder_free = now + MELDER_QUIET_S
+        self._melder_wet = wet
+        return wet
+
+    def _melder_blocked(self, now: float) -> str:
+        wet = self._melder_scan(now)
+        if wet:
+            return "Wassermelder meldet Wasser"
+        if now < self._melder_free:
+            return "Wassermelder war eben noch nass (5 Minuten Ruhe)"
+        return ""
+
+    async def _melder_check(self, now: float) -> None:
+        was = bool(self._melder_wet)
+        wet = self._melder_scan(now)
+        if not wet:
+            return
+        if not was:
+            self.queue.clear()
+            await self._close_all("Wassermelder: Ventile und Pumpe geschlossen")
+        if now - self._melder_last >= MELDER_REPEAT_S:
+            self._melder_last = now
+            names = ", ".join(wet)
+            _LOGGER.warning("Garten: Wassermelder meldet Wasser: %s", names)
+            self.st["log"].append({"t": now, "zone": "", "name": "Garten", "min": 0.0, "why": ("Wassermelder: " + names)[:80], "l": 0.0, "src": "", "sp": 0.0, "c": 0.0, "kwh": 0.0})
+            self._save()
+            await self._notify("fenster_heizung_garten_melder", "Garten: Wassermelder",
+                               f"{names} meldet Wasser. Alle Garten-Ventile und die Pumpe wurden geschlossen. Zeitplan und Handläufe bleiben gesperrt, bis der Melder trocken ist.")
+
+    async def _notify(self, nid: str, title: str, message: str) -> None:
+        try:
+            await self.hass.services.async_call("persistent_notification", "create", {"title": title, "message": message, "notification_id": nid})
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Meldung nicht gesendet", exc_info=True)
+
+    def _price_ct(self, sparte: str, when: datetime | None = None) -> float | None:
+        try:
+            from . import preisdienst  # noqa: PLC0415
+
+            r = preisdienst.preis(self.hass, sparte, when)
+        except Exception:  # noqa: BLE001 - kein Preisdienst: keine Kosten, kein Verschieben
+            return None
+        return float(r["ct"]) if r and r.get("ct") is not None else None
+
+    def _flex_delay(self, flex: int) -> tuple[int, float | None]:
+        """Wie viele Minuten später ist der Strom am günstigsten? Ohne Preisdaten: 0."""
+        if flex <= 0:
+            return 0, None
+        nl = self._now_local()
+        cands = [(o, self._price_ct("strom", nl + timedelta(minutes=o))) for o in range(0, flex + 1, FLEX_STEP)]
+        if cands[0][1] is None:
+            return 0, None
+        return best_delay(cands)
 
     async def _end(self, zone: dict[str, Any], why: str) -> None:
         run = self.runs.pop(zone["id"], None)
@@ -678,17 +911,41 @@ class GartenManager:
             minutes = (time.time() - run["start"]) / 60
             m1 = self._reading(zone["sensor"]) if zone.get("src") == "meter" and zone.get("sensor") else None
             lit, _how = calc_liters(zone, minutes, run.get("m0"), m1, run.get("flows", []))
+            cost, kwh = 0.0, 0.0
+            day = self._now_local().date().isoformat()
             if not run.get("test"):
-                day = self._now_local().date().isoformat()
                 self.st["liters"][day] = round(self.st["liters"].get(day, 0.0) + lit, 1)
                 for k in sorted(self.st["liters"])[:-LITERS_DAYS]:
                     del self.st["liters"][k]
+                pw = list(run.get("pw", []))
+                pwv = self._reading(self.st["pump"]["power"]) if self.st["pump"]["power"] else None
+                if pwv is not None:
+                    pw.append((time.time(), pwv))
+                kwh = kwh_from(pw)
+                cost = run_cost(lit, kwh, self.st["water"], self._price_ct("strom") if kwh else None, self._price_ct("wasser"))
+                if cost:
+                    self.st["cost"][day] = round(self.st["cost"].get(day, 0.0) + cost, 3)
+                    for k in sorted(self.st["cost"])[:-COST_DAYS]:
+                        del self.st["cost"][k]
             if run.get("note"):
                 why = f"{why} · {run['note']}"
-            self._log(zone, minutes, why, lit if not run.get("test") else 0.0, run.get("src", ""))
+            self._log(zone, minutes, why, lit if not run.get("test") else 0.0, run.get("src", ""), cost=cost, kwh=kwh)
             self._fire(zone, "stop", why)
+            self._pump_after_run()
+            if not run.get("test"):
+                await self._day_warn(day)
         elif why:
             self._log(zone, 0.0, why)
+
+    async def _day_warn(self, day: str) -> None:
+        """Einmal am Tag melden, wenn mehr als die erlaubten Liter verbraucht wurden."""
+        warn = self.st["warn"]
+        total = self.st["liters"].get(day, 0.0)
+        if warn and total >= warn and self.st["warned"] != day:
+            self.st["warned"] = day
+            self._save()
+            await self._notify("fenster_heizung_garten_tag", "Garten: hoher Wasserverbrauch",
+                               f"Heute wurden schon {round(total)} Liter bewässert (Warnschwelle {warn} Liter).")
 
     # ---- Takt: Ablauf, Watchdog, Zeitplan, Warteschlange, Leck
     async def _tick(self, _now) -> None:
@@ -702,12 +959,23 @@ class GartenManager:
             z = next(x for x in self.st["zones"] if x["id"] == zid)
             _LOGGER.warning("Garten: Ventil %s war offen ohne Lauf, geschlossen", z["entity"])
             await self._end(z, "Watchdog: Ventil war offen")
+        if not self.runs and self._pump_timer is None and self._pump_is_on():
+            _LOGGER.warning("Garten: Pumpe war an ohne Lauf, ausgeschaltet")
+            await self._pump_off_now()
+        pwe = self.st["pump"]["power"]
+        pwv = self._reading(pwe) if pwe and self.runs else None
         for zid, r in self.runs.items():
+            if pwv is not None:
+                r.setdefault("pw", []).append((now, pwv))
             z = next((x for x in self.st["zones"] if x["id"] == zid), None)
             if z is not None and z.get("src") == "flow" and z.get("sensor"):
                 v = self._reading(z["sensor"])
                 if v is not None:
                     r.setdefault("flows", []).append(v)
+        try:
+            await self._melder_check(now)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Wassermelder-Prüfung fehlgeschlagen", exc_info=True)
         try:
             self._wx_sample(now)
             await self._schedule(now)
@@ -802,9 +1070,15 @@ class GartenManager:
         rise, sset = self._sun(nl)
         fired = set(self.st["fired"])
         ctx: dict[str, Any] | None = None
+        blocked = self._melder_blocked(now)
+        if blocked and self.queue:
+            self.queue.clear()
         for zid, idx, t in due_starts(self.st["zones"], nl, fired, rise, sset):
             fired.add(f"{nl.date().isoformat()}:{zid}:{idx}")
             z = self._zone(zid)
+            if blocked:
+                self._log(z, 0.0, f"Zeitplan übersprungen: {blocked}", src="Zeitplan")
+                continue
             if self.st["pause_until"] > now:
                 self._log(z, 0.0, "Zeitplan übersprungen: Pause", src="Zeitplan")
                 continue
@@ -818,19 +1092,41 @@ class GartenManager:
                 self.st["saved"][day] = round(self.st["saved"].get(day, 0.0) + saved, 1)
                 self._log(z, 0.0, f"Zeitplan übersprungen: {why}", src="Zeitplan", saved=saved)
                 continue
-            self.queue.append({"zid": zid, "minutes": m, "capped": capped, "deadline": now + QUEUE_MIN * 60, "note": ctx["note"]})
+            try:
+                flex = int(z["plan"]["starts"][idx].get("flex", 0))
+            except (KeyError, IndexError, TypeError, ValueError):
+                flex = 0
+            off, ct = self._flex_delay(flex)
+            note = ctx["note"]
+            if off:
+                note = (note + " · " if note else "") + f"günstige Zeit +{off} min ({_n(ct, 1)} ct)"
+            start_at = now + off * 60
+            self.queue.append({"zid": zid, "minutes": m, "capped": capped, "deadline": start_at + QUEUE_MIN * 60, "note": note, "start_at": start_at if off else 0.0})
         keep = [k for k in fired if k[:10] >= (nl.date() - timedelta(days=2)).isoformat()]
         if keep != self.st["fired"]:
             self.st["fired"] = keep[-200:]
             self._save()
-        while self.queue and not self.runs:
-            q = self.queue.pop(0)
+        while not self.runs:
+            q = next((x for x in self.queue if x.get("start_at", 0.0) <= now), None)
+            if q is None:
+                break
+            self.queue.remove(q)
             z = next((x for x in self.st["zones"] if x["id"] == q["zid"]), None)
             if z is None:
                 continue
             if now > q["deadline"]:
                 self._log(z, 0.0, "Zeitplan übersprungen: andere Zone lief zu lange", src="Zeitplan")
                 continue
+            if q.get("start_at"):   # verzögerter Start: Wetter und Boden jetzt noch einmal prüfen
+                if ctx is None:
+                    ctx = await self._wx_context(now)
+                why = self._decide(z, ctx)
+                if why:
+                    saved = round(float(z.get("lpm", 0)) * q["minutes"], 1)
+                    day = nl.date().isoformat()
+                    self.st["saved"][day] = round(self.st["saved"].get(day, 0.0) + saved, 1)
+                    self._log(z, 0.0, f"Zeitplan übersprungen: {why}", src="Zeitplan", saved=saved)
+                    continue
             try:
                 await self._begin(z, q["minutes"] * 60, src="Zeitplan", note=q.get("note", ""))
             except GartenFehler as err:
@@ -905,6 +1201,10 @@ class GartenManager:
                 "factor": self.st["factor"], "leak": self.st["leak"], "liters": liters_sum(self.st["liters"], nl.date()),
                 "saved": liters_sum(self.st["saved"], nl.date()), "syms": self.st["syms"], "sym_kinds": SYM_K, "wx": self.st["wx"], "evap": self.st["evap"],
                 "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
+                "pump": self.st["pump"], "pump_on": self._pump_is_on(), "melder": self.st["melder"], "melder_wet": list(self._melder_wet),
+                "melder_block": self._melder_blocked(now), "water": self.st["water"], "warn": self.st["warn"],
+                "cost": money_sum(self.st["cost"], nl.date()), "flex_opts": list(FLEX_OPTS),
+                "water_src": self._price_ct("wasser"),
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
     # ---- Zonen verwalten
@@ -950,7 +1250,8 @@ class GartenManager:
         self._save()
         return public_zone(z)
 
-    async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None) -> dict[str, Any]:
+    async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
+                         melder: Any = None, water: Any = None, warn: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -965,8 +1266,33 @@ class GartenManager:
             self.st["evap"] = bool(evap)
         if wx is not None:
             self.st["wx"] = clean_wx(wx)
+        if pump is not None:
+            new = clean_pump(pump)
+            used = {z["entity"] for z in self.st["zones"]}
+            if new["entity"] and new["entity"] in used:
+                raise GartenFehler("Die Pumpe darf nicht zugleich ein Zonen-Ventil sein")
+            if self.runs:
+                raise GartenFehler("Die Pumpe lässt sich nicht ändern, solange eine Zone läuft")
+            old = self.st["pump"]["entity"]
+            self.st["pump"] = new
+            if old and old != new["entity"] and is_on_state(self._state(old)):
+                dom, svc = service_for(old, False)
+                await self.hass.services.async_call(dom, svc, {"entity_id": old}, blocking=True)
+        if melder is not None:
+            self.st["melder"] = clean_melder(melder)
+        if water is not None:
+            self.st["water"] = clean_water(water)
+        if warn is not None:
+            try:
+                w = int(warn)
+            except (TypeError, ValueError) as err:
+                raise GartenFehler("Warnung: bitte Liter als Zahl (0 = aus)") from err
+            if not 0 <= w <= 100000:
+                raise GartenFehler("Warnung: 0 bis 100000 Liter")
+            self.st["warn"] = w
         self._save()
-        return {"factor": self.st["factor"], "leak": self.st["leak"], "evap": self.st["evap"], "wx": self.st["wx"]}
+        return {"factor": self.st["factor"], "leak": self.st["leak"], "evap": self.st["evap"], "wx": self.st["wx"], "pump": self.st["pump"],
+                "melder": self.st["melder"], "water": self.st["water"], "warn": self.st["warn"]}
 
     async def async_remove(self, zid: str) -> dict[str, Any]:
         z = self._zone(zid)
@@ -983,6 +1309,9 @@ class GartenManager:
         from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
         import asyncio  # noqa: PLC0415
 
+        block = self._melder_blocked(time.time())
+        if block:
+            raise GartenFehler(f"Gesperrt: {block}. Erst wenn der Melder trocken ist und 5 Minuten Ruhe sind, geht es wieder")
         if self.runs:
             other = next(iter(self.runs))
             name = next((x["name"] for x in self.st["zones"] if x["id"] == other), "eine andere Zone")
@@ -995,6 +1324,11 @@ class GartenManager:
         self.runs[zone["id"]] = {"start": t0, "until": t0 + seconds, "test": test, "src": "Test" if test else src, "m0": m0, "flows": [], "note": note}
         self._quiet_until = t0 + LEAK_QUIET_S
         try:
+            self._pump_cancel_lag()
+            if self.st["pump"]["entity"] and not self._pump_is_on():
+                await self._pump(True)
+                if self.st["pump"]["lead"] > 0:
+                    await asyncio.sleep(self.st["pump"]["lead"])
             await self._switch(zone, True)
             waited = 0.0
             while not is_on_state(self._state(zone["entity"])) and waited < FEEDBACK_WAIT_S:
@@ -1008,6 +1342,7 @@ class GartenManager:
                 await self._switch(zone, False)
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Garten: Ventil %s nicht geschlossen", zone["entity"], exc_info=True)
+            await self._pump_off_now()
             self._log(zone, 0.0, "Abbruch: Ventil hat nicht geschaltet")
             raise
         react = time.time() - t0
