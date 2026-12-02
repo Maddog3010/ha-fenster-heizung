@@ -93,6 +93,7 @@
       const sensors = Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.")).sort();
       const so = `<option value="">Sensor wählen …</option>` + sensors.map((e) => `<option value="${esc(e)}"${F.sensor === e ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
       const bo = `<option value="">kein Sensor</option>` + sensors.map((e) => `<option value="${esc(e)}"${F.soil === e ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
+      const lo = `<option value="">kein Sensor</option>` + sensors.map((e) => `<option value="${esc(e)}"${F.level === e ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
       const eo = `<option value="">Ventil wählen …</option>` + ents.map((e) => `<option value="${esc(e)}"${F.entity === e ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
       form = `<div class="card gazform"><h2>${F.id ? "Zone bearbeiten" : "Neue Zone"}</h2>
         <label>Name<input data-f="gaxname" type="text" maxlength="40" value="${esc(F.name)}" placeholder="z. B. Rasen vorn"></label>
@@ -104,6 +105,8 @@
         <label>Fläche in m² (optional)<input data-f="gaxarea" type="number" min="0" max="5000" value="${esc(String(F.area))}"></label>
         <label>Bodenfeuchte-Sensor (optional)<select data-f="gaxsoil">${bo}</select></label>
         ${F.soil ? `<label>Nicht wässern ab (Prozent)<input data-f="gaxsmax" type="number" min="1" max="100" value="${esc(String(F.soil_max))}"></label><label>Sofort wässern unter (Prozent, dann zählt Regen nicht)<input data-f="gaxsmin" type="number" min="0" max="99" value="${esc(String(F.soil_min))}"></label>` : ""}
+        <label>Füllstand-Sensor (Pool, Zisterne; optional)<select data-f="gaxlv">${lo}</select></label>
+        ${F.level ? `<label>Nachfüllen, wenn der Füllstand unter … liegt<input data-f="gaxlmin" type="number" min="0" step="any" value="${esc(String(F.lv_min))}"></label><label>Stopp bei Füllstand<input data-f="gaxlmax" type="number" min="0" step="any" value="${esc(String(F.lv_max))}"></label><div class="mut sm">Gilt für Zeitplan-Läufe und Handläufe. Bei „Pool / Zisterne nachfüllen“ zählt das Wetter nicht.</div>` : ""}
         <label class="gachk"><input data-f="gaxwoff" type="checkbox"${F.wind_off ? " checked" : ""}> Wind ignorieren (z. B. Tropfschlauch, Gewächshaus)</label>
         ${F.err ? `<div class="gazerr">${esc(F.err)}</div>` : ""}
         <div class="gabtns"><button class="btn2 pri" data-act="gaxsave"${this._gaBusy ? " disabled" : ""}>Speichern</button><button class="btn2" data-act="gaxcancel">Abbrechen</button></div></div>`;
@@ -139,9 +142,9 @@
     const cards = zs.map((z) => {
       const d = this._gaDraft(z), zid = esc(z.id);
       const days = DN.map((n, i) => `<button class="gadayb${d.days.includes(i) ? " on" : ""}" data-act="gaxpday" data-z="${zid}" data-d="${i}" aria-pressed="${d.days.includes(i)}">${n}</button>`).join("");
-      const starts = d.starts.map((st, i) => `<div class="gast3"><select data-f="gaxpmode" data-z="${zid}" data-i="${i}" aria-label="Startart"><option value="time"${st.mode === "time" ? " selected" : ""}>Uhrzeit</option><option value="sunrise"${st.mode === "sunrise" ? " selected" : ""}>Nach Sonnenaufgang</option><option value="sunset"${st.mode === "sunset" ? " selected" : ""}>Nach Sonnenuntergang</option></select>
-        ${st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
-        <select data-f="gaxpflex" data-z="${zid}" data-i="${i}" aria-label="Spielraum für günstigen Strom" title="Bei dynamischem Strompreis später starten, wenn es günstiger wird">${(D.flex_opts || [0]).map((x) => `<option value="${x}"${(st.flex || 0) === x ? " selected" : ""}>${x ? "bis +" + x + " min günstiger" : "genau zur Zeit"}</option>`).join("")}</select>
+      const starts = d.starts.map((st, i) => `<div class="gast3"><select data-f="gaxpmode" data-z="${zid}" data-i="${i}" aria-label="Startart"><option value="time"${st.mode === "time" ? " selected" : ""}>Uhrzeit</option><option value="sunrise"${st.mode === "sunrise" ? " selected" : ""}>Nach Sonnenaufgang</option><option value="sunset"${st.mode === "sunset" ? " selected" : ""}>Nach Sonnenuntergang</option><option value="pv"${st.mode === "pv" ? " selected" : ""}>Bei PV-Überschuss</option></select>
+        ${st.mode === "pv" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}" aria-label="Fenster ab"><span class="mut sm">bis</span><input data-f="gaxpt2" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t2 || "17:00")}" aria-label="Fenster bis"><input data-f="gaxpwatt" data-z="${zid}" data-i="${i}" type="number" min="50" max="10000" step="50" value="${st.watt || 400}" aria-label="Überschuss mindestens (Watt)" title="Überschuss mindestens (Watt)"><span class="mut sm">W</span><select data-f="gaxpfb" data-z="${zid}" data-i="${i}" aria-label="Bei zu wenig Überschuss"><option value="skip"${(st.fb || "skip") === "skip" ? " selected" : ""}>Zu wenig Überschuss: ausfallen</option><option value="grid"${st.fb === "grid" ? " selected" : ""}>Zu wenig Überschuss: mit Netzstrom laufen</option></select>` : st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
+        ${st.mode === "pv" ? "" : `<select data-f="gaxpflex" data-z="${zid}" data-i="${i}" aria-label="Spielraum für günstigen Strom" title="Bei dynamischem Strompreis später starten, wenn es günstiger wird">${(D.flex_opts || [0]).map((x) => `<option value="${x}"${(st.flex || 0) === x ? " selected" : ""}>${x ? "bis +" + x + " min günstiger" : "genau zur Zeit"}</option>`).join("")}</select>`}
         <button class="btn2" data-act="gaxpdel" data-z="${zid}" data-i="${i}" aria-label="Startzeit entfernen">✕</button></div>`).join("");
       return `<div class="card gazform"><h2><span class="gazd2" style="background:${d.on ? "#4ade80" : "#94a3b8"}"></span>${esc(z.name)}</h2>
         <label class="gachk"><input data-f="gaxpon" data-z="${zid}" type="checkbox"${d.on ? " checked" : ""}> Zeitplan an</label>
@@ -167,7 +170,10 @@
       const d = this._gaDraft(z), i = +t.dataset.i;
       if (f === "gaxpon") d.on = !!t.checked;
       else if (f === "gaxpmin") d.min = parseInt(t.value, 10) || 0;
-      else if (f === "gaxpmode" && d.starts[i]) { d.starts[i].mode = t.value; this._render(); }
+      else if (f === "gaxpmode" && d.starts[i]) { d.starts[i].mode = t.value; if (t.value === "pv") { d.starts[i].t = "10:00"; d.starts[i].t2 = "17:00"; d.starts[i].watt = 400; d.starts[i].fb = "skip"; d.starts[i].flex = 0; } this._render(); }
+      else if (f === "gaxpt2" && d.starts[i]) d.starts[i].t2 = t.value;
+      else if (f === "gaxpwatt" && d.starts[i]) d.starts[i].watt = parseInt(t.value, 10) || 400;
+      else if (f === "gaxpfb" && d.starts[i]) d.starts[i].fb = t.value;
       else if (f === "gaxpt" && d.starts[i]) d.starts[i].t = t.value;
       else if (f === "gaxpoff" && d.starts[i]) d.starts[i].off = parseInt(t.value, 10) || 0;
       else if (f === "gaxpflex" && d.starts[i]) d.starts[i].flex = parseInt(t.value, 10) || 0;
@@ -175,6 +181,7 @@
     }
     if (f.startsWith("gaxq") && this._gaMapChange(f, t)) return true;
     if (f.startsWith("gaxan") && this._gaAnChange(f, t)) return true;
+    if (f.startsWith("gaxlb") && this._gaLabChange(f, t)) return true;
     if (f === "gaxmin") { this._gaMin = { ...(this._gaMin || {}), [t.dataset.z]: +t.value }; return true; }
     const F = this._gaF; if (!F) return false;
     if (f === "gaxname") { F.name = t.value; return true; }
@@ -189,6 +196,9 @@
     if (f === "gaxsmax") { F.soil_max = t.value; return true; }
     if (f === "gaxsmin") { F.soil_min = t.value; return true; }
     if (f === "gaxwoff") { F.wind_off = !!t.checked; return true; }
+    if (f === "gaxlv") { F.level = t.value; this._render(); return true; }
+    if (f === "gaxlmin") { F.lv_min = t.value; return true; }
+    if (f === "gaxlmax") { F.lv_max = t.value; return true; }
     return false;
   }
   _gaPage() {
@@ -199,6 +209,8 @@
     if (t === "jt") body = this._gaNow();
     else if (t === "zo") body = this._gaZones();
     else if (t === "pl") body = this._gaPlan();
+    else if (t === "ab") body = this._gaAbr();
+    else if (t === "lb") body = this._gaLab();
     else if (t === "gp") body = this._gaMap();
     else if (t === "an" || t === "bk") body = this._gaShot(t);
     else if (t === "hy") body = `<div class="card"><h2>${ic("tablet", 18)}Auch auf dem Handy</h2><div class="mut sm" style="margin:0 0 10px">Die Karte steht oben, Baukasten und Eigenschaften darunter. Bedient wird per Touch.</div><div class="gaph"><figure><div class="gashot"><img data-keep="1" src="${GA_IMG}ga-handy1.jpg" alt="Gartenplan auf dem Handy" loading="lazy" decoding="async"></div><figcaption>Ansicht</figcaption></figure><figure><div class="gashot"><img data-keep="1" src="${GA_IMG}ga-handy2.jpg" alt="Baukasten auf dem Handy" loading="lazy" decoding="async"></div><figcaption>Baukasten</figcaption></figure></div></div>`;
@@ -211,14 +223,15 @@
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
-    if (a === "gaxansave") { this._gaAnAct(a); return; }
+    if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind") { this._gaAnAct(a); return; }
+    if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a === "gaxtab") { this._gaT = b.dataset.k; try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
-    else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, err: "" }; this._render(); }
-    else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }
+    else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, level: "", lv_min: 40, lv_max: 80, err: "" }; this._render(); }
+    else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, level: z.level || "", lv_min: z.lv_min != null ? z.lv_min : 40, lv_max: z.lv_max != null ? z.lv_max : 80, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }
     else if (a === "gaxcancel") { this._gaF = null; this._render(); }
     else if (a === "gaxsave") {
       const F = this._gaF; if (!F) return;
-      const zone = { name: F.name, kind: F.kind, entity: F.entity, max_min: parseInt(F.max_min, 10) || 0, area: parseFloat(F.area) || 0, src: F.src, lpm: parseFloat(F.lpm) || 0, sensor: F.sensor, soil: F.soil, soil_max: parseInt(F.soil_max, 10) || 60, soil_min: parseInt(F.soil_min, 10) || 0, wind_off: !!F.wind_off };
+      const zone = { name: F.name, kind: F.kind, entity: F.entity, max_min: parseInt(F.max_min, 10) || 0, area: parseFloat(F.area) || 0, src: F.src, lpm: parseFloat(F.lpm) || 0, sensor: F.sensor, soil: F.soil, soil_max: parseInt(F.soil_max, 10) || 60, soil_min: parseInt(F.soil_min, 10) || 0, wind_off: !!F.wind_off, level: F.level || "", lv_min: parseFloat(F.lv_min) || 0, lv_max: parseFloat(F.lv_max) || 0 };
       this._gaCall(F.id ? "garten_update" : "garten_add", F.id ? { zid: F.id, zone } : { zone }, "Zone gespeichert");
     }
     else if (a === "gaxdel") { this._gaDel = b.dataset.z; this._render(); }

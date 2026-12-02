@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b14] - 2026-12-02
+
+Vierzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.8 Build 8.
+
+### Neu
+- **Start bei PV-Überschuss.** Neue Startart im Zeitplan mit Zeitfenster (von, bis) und Mindest-Überschuss in Watt (Standard 400). Der Lauf startet, sobald der Überschuss reicht. Reicht er bis zum Fensterende nicht, entscheidest du je Startzeit: **ausfallen** oder **mit Netzstrom laufen**. Der Überschuss kommt aus dem Netz-Sensor des Hauses, wie bei der Wallbox.
+- **Pool und Zisterne nachfüllen.** Neue Art „Pool / Zisterne nachfüllen“ und für jede Zone ein Füllstand-Sensor: Der Lauf startet nur unter „Nachfüllen unter“ und endet bei „Stopp bei“. Beim Nachfüllen zählt das Wetter nicht.
+- **Gartenlicht beim Abendlauf.** Bis zu 6 Lampen oder Schalter gehen bei einem Lauf an (auf Wunsch nur nach Sonnenuntergang) und nach einem einstellbaren Nachlauf wieder aus. Modul 10 schaltet nur aus, was es selbst eingeschaltet hat.
+- **Abrechnung.** Neuer Reiter: je Zone Läufe, Minuten, Liter, Kosten, Pumpenstrom, gesparte Liter und übersprungene Läufe, nach Jahr. Export als **CSV** und als **PDF** über das Druckfenster des Browsers.
+- **Betriebsstunden und Filter.** Modul 10 zählt die Laufzeit der Anlage, meldet sich nach den eingestellten Stunden (Standard 50) und setzt sie mit „Filter gereinigt“ zurück.
+- **Erinnerungen in Modul 15.** Ein Knopf legt drei Termine zusammen an: Pumpenfilter reinigen (alle 6 Monate), Anlage in Betrieb nehmen (15. April), Leitungen entleeren (15. Oktober).
+- **Testlabor.** Neuer Reiter: Wetter, Boden und Wassermelder durchspielen und sehen, was der Zeitplan jetzt täte. Es wird nichts geschaltet oder gespeichert.
+
+### Hinweis
+Die Abrechnung beginnt mit dieser Version, ältere Läufe fehlen. Die Solar-Prognose (Modul 16) als Startzeit-Hilfe ist noch nicht eingebaut, das Zeitfenster bei PV-Überschuss ersetzt sie vorerst. Frost und Betriebsstunden als Auslöser kennt Modul 15 noch nicht: Die Erinnerungen dort sind Kalendertermine, die Filter-Meldung nach Stunden kommt von Modul 10.
+
 ## [2026.12.1b13] - 2026-12-02
 
 Dreizehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.7 Build 7.
