@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.8 Build 8 (PV-Überschuss, Füllstand, Licht, Abrechnung, Testlabor).
+"""Modul 10: Garten & Bewässerung, Version 0.9 Build 9 (Handy, Plan, Solar-Prognose, gespeicherte Warteschlange).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
@@ -53,6 +53,8 @@ PV_FB = ("skip", "grid")      # Zeitfenster ohne genug Überschuss: ausfallen la
 FILTER_H_DEFAULT = 50
 LIGHT_DEFAULT = {"entities": [], "after_sunset": True, "extra": 10}
 ACCT_MONTHS = 36
+PV_PICK = ("surplus", "sun")  # Start sobald der Überschuss reicht, oder erst zur sonnigsten Stunde laut Solar-Prognose
+RESTORE_S = 600               # so kurz darf ein Neustart höchstens dauern, damit wartende Läufe weiterlaufen
 _LIGHT = re.compile(r"^(light|switch|input_boolean)\.[a-z0-9_]{1,200}$")
 SRCS = ("est", "meter", "flow")
 LPM_DEFAULT = {"lawn": 8.0, "bed": 4.0, "raised": 3.0, "greenhouse": 3.0, "pot": 2.0, "pool": 20.0}
@@ -104,7 +106,7 @@ def empty_state() -> dict[str, Any]:
             "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": [],
             "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {},
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
-            "hwarned": False, "acct": {}, "remind": []}
+            "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0}
 
 
 def _b36(n: int) -> str:
@@ -192,7 +194,12 @@ def clean_plan(raw: Any, strict: bool = True) -> dict[str, Any]:
                 if strict:
                     raise GartenFehler("Plan: unbekannte Regel für zu wenig Überschuss")
                 fb = "skip"
-            ent.update({"t2": t2, "watt": int(_fnum(st_.get("watt") or PV_WATT_DEFAULT, 50, 10000, "Überschuss (Watt)", strict, PV_WATT_DEFAULT)), "fb": fb, "flex": 0})
+            pick = str(st_.get("pick") or "surplus")
+            if pick not in PV_PICK:
+                if strict:
+                    raise GartenFehler("Plan: unbekannte Zeitwahl bei PV-Überschuss")
+                pick = "surplus"
+            ent.update({"pick": pick, "t2": t2, "watt": int(_fnum(st_.get("watt") or PV_WATT_DEFAULT, 50, 10000, "Überschuss (Watt)", strict, PV_WATT_DEFAULT)), "fb": fb, "flex": 0})
         out["starts"].append(ent)
     try:
         m = int(raw.get("min", 15))
@@ -247,7 +254,21 @@ def due_starts(zones: list[dict[str, Any]], now: datetime, fired: set[str], rise
     return sorted(out, key=lambda x: x[2])
 
 
-def pv_windows(zones: list[dict[str, Any]], now: datetime, fired: set[str]) -> list[tuple[str, int, datetime, datetime, int, str]]:
+def sun_target(rows: list[list[Any]] | None, a: datetime, b: datetime) -> datetime | None:
+    """Sonnigste volle Stunde im Fenster [a, b) laut Prognose (Stunde, kWh). Gleichstand: die frühere. None ohne brauchbare Prognose."""
+    if not rows:
+        return None
+    best_h, best_v = None, 0.0
+    last = (b - timedelta(minutes=1)).hour
+    for h, v in sorted(rows):
+        if a.hour <= h <= last and v > best_v + 1e-9:
+            best_h, best_v = h, v
+    if best_h is None:
+        return None
+    return max(a, datetime(a.year, a.month, a.day, best_h, 0, tzinfo=a.tzinfo))
+
+
+def pv_windows(zones: list[dict[str, Any]], now: datetime, fired: set[str]) -> list[tuple[str, int, datetime, datetime, int, str, str]]:
     """Startfenster bei PV-Überschuss, die jetzt offen sind (oder gerade zu Ende gingen) und noch nicht ausgelöst wurden."""
     out = []
     for z in zones:
@@ -261,7 +282,7 @@ def pv_windows(zones: list[dict[str, Any]], now: datetime, fired: set[str]) -> l
             b = datetime(now.year, now.month, now.day, int(st_["t2"][:2]), int(st_["t2"][3:]), tzinfo=now.tzinfo)
             key = f"{now.date().isoformat()}:{z['id']}:{i}"
             if a is not None and a <= now < b + timedelta(minutes=GRACE_MIN) and key not in fired:
-                out.append((z["id"], i, a, b, int(st_.get("watt", PV_WATT_DEFAULT)), str(st_.get("fb", "skip"))))
+                out.append((z["id"], i, a, b, int(st_.get("watt", PV_WATT_DEFAULT)), str(st_.get("fb", "skip")), str(st_.get("pick", "surplus"))))
     return sorted(out, key=lambda x: x[2])
 
 
@@ -761,6 +782,16 @@ def clean_state(raw: Any) -> dict[str, Any]:
         st["hours"] = {"total": 0.0, "since": 0.0}
     st["hwarned"] = bool(raw.get("hwarned"))
     st["acct"] = clean_acct(raw.get("acct"))
+    try:
+        st["alive"] = max(0.0, float(raw.get("alive", 0) or 0))
+    except (TypeError, ValueError):
+        st["alive"] = 0.0
+    for q in (raw.get("queue") or [])[:MAX_ZONES * 4]:
+        try:
+            st["queue"].append({"zid": str(q["zid"])[:10], "minutes": float(q["minutes"]), "capped": bool(q.get("capped")), "deadline": float(q["deadline"]),
+                                "note": str(q.get("note") or "")[:120], "start_at": float(q.get("start_at") or 0)})
+        except (KeyError, TypeError, ValueError):
+            continue
     st["remind"] = [str(x)[:16] for x in (raw.get("remind") or []) if isinstance(x, str)][:3]
     if isinstance(raw.get("cost"), dict):
         for k, v in sorted(raw["cost"].items())[-COST_DAYS:]:
@@ -867,6 +898,7 @@ class GartenManager:
         gap = time.time() - self.st["wx_t"] if self.st["wx_t"] else 0.0
         self._wx_gap_until = time.time() + 86400 if gap > WX_GAP_S else 0.0   # 24 Stunden lang auf die Lücke hinweisen
         await self._close_all("Start von Home Assistant")
+        self._restore_queue(time.time())
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
 
     def async_stop(self) -> None:
@@ -876,6 +908,8 @@ class GartenManager:
         for unsub in list(self._timers.values()):
             unsub()
         self._timers.clear()
+        self.st["queue"] = [dict(q) for q in self.queue]
+        self.st["alive"] = time.time()
         self.queue.clear()
         self.st["wx_t"] = time.time()
         self.hass.async_create_task(self._store.async_save(self.st))   # Regen- und Temperaturzähler nicht verlieren
@@ -889,6 +923,44 @@ class GartenManager:
             self.hass.async_create_task(self._light_off())
         if self.runs or self._pump_is_on():
             self.hass.async_create_task(self._close_all("Entladen"))
+
+    def _restore_queue(self, now: float) -> None:
+        """Wartende Läufe nach einem Neustart: bei kurzer Pause weiterlaufen lassen, sonst mit Grund überspringen."""
+        old, self.st["queue"] = self.st["queue"], []
+        if not old:
+            return
+        age = now - self.st["alive"] if self.st["alive"] else RESTORE_S + 1
+        for q in old:
+            z = next((x for x in self.st["zones"] if x["id"] == q["zid"]), None)
+            if z is None:
+                continue
+            if age <= RESTORE_S and now <= q["deadline"]:
+                q["note"] = (q["note"] + " · " if q["note"] else "") + "nach Neustart fortgesetzt"
+                self.queue.append(q)
+            else:
+                self._log(z, 0.0, "Zeitplan übersprungen: Neustart, Wartezeit zu lang", src="Zeitplan")
+        self._save()
+
+    def _sync_queue(self, now: float) -> None:
+        """Warteschlange mit Lebenszeichen sichern, solange etwas wartet (für den Neustart)."""
+        if self.queue or self.st["queue"]:
+            self.st["queue"] = [dict(q) for q in self.queue]
+            self.st["alive"] = now
+            self._save()
+
+    def _solar_rows(self, day: date) -> list[list[Any]] | None:
+        """Stundenwerte der Solar-Prognose (Modul 16) für einen Tag: [[Stunde, kWh]]. None: keine Prognose."""
+        from .const import DOMAIN  # noqa: PLC0415
+
+        sm = (getattr(self.hass, "data", None) or {}).get(DOMAIN, {}).get("solar")
+        try:
+            if sm is None or not sm.active() or not sm._wh:  # noqa: SLF001
+                return None
+            from .solar import hourly  # noqa: PLC0415
+
+            return hourly(sm._wh, self._now_local().tzinfo, day) or None  # noqa: SLF001
+        except Exception:  # noqa: BLE001
+            return None
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.st, 0)
@@ -1203,6 +1275,7 @@ class GartenManager:
                 v = self._reading(z["sensor"])
                 if v is not None:
                     r.setdefault("flows", []).append(v)
+        self._sync_queue(now)
         try:
             await self._melder_check(now)
         except Exception:  # noqa: BLE001
@@ -1308,10 +1381,17 @@ class GartenManager:
         if blocked and self.queue:
             self.queue.clear()
         cands: list[tuple[str, int, str]] = [(zid, idx, "") for zid, idx, _t in due_starts(self.st["zones"], nl, fired, rise, sset)]
-        for zid, idx, _a, b, watt, fb in pv_windows(self.st["zones"], nl, fired):
+        for zid, idx, a, b, watt, fb, pick in pv_windows(self.st["zones"], nl, fired):
             sur = self._pv_surplus()
+            sunny = ""
+            if pick == "sun" and nl < b:
+                tgt = sun_target(self._solar_rows(nl.date()), a, b)
+                if tgt is not None:
+                    if nl < tgt:
+                        continue          # sonnigste Stunde laut Prognose ist noch nicht da
+                    sunny = f" · sonnigste Stunde {tgt.hour} Uhr"
             if sur is not None and sur >= watt:
-                cands.append((zid, idx, f"PV-Überschuss {round(sur)} W"))
+                cands.append((zid, idx, f"PV-Überschuss {round(sur)} W{sunny}"))
             elif nl >= b:
                 if fb == "grid":
                     cands.append((zid, idx, "ohne PV-Überschuss mit Netzstrom"))

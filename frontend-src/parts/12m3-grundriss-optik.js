@@ -157,6 +157,7 @@
         ${i.k === "streifen" ? `<rect x="${i.x - 22 * q}" y="${i.y - 3.5 * q}" width="${44 * q}" height="${7 * q}" rx="${3.5 * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.4"${i.r ? ` transform="rotate(${i.r} ${i.x} ${i.y})"` : ""}/>` : `<circle cx="${i.x}" cy="${i.y}" r="${(i.k === "spot" ? 5 : 8) * q}" fill="${c}" stroke="${on ? "#fff" : T.sub}" stroke-width="1.8"/>`}</g>`;
     });
     if ((o.layers.ht || o.layers.nf) && this._grTechSvg) d += this._grTechSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), o.layers.ht ? "" : "notfall");   /* Build 9: Haustechnik, Notfall-Punkte */
+    if (o.layers.ga && this._gaPlanSvg) d += this._gaPlanSvg(P, fl);   /* Modul 10 Build 9: Garten-Zonen, nur Ansicht */
     if (o.layers.gt && this._grDevSvg) d += this._grDevSvg(P, fl, T, q, u, (o.style === "hell" || o.style === "karte"), SP ? SP.skip : null);   /* Build 7: mobile Heizer und Entfeuchter */
     if (o.layers.sf) items.filter((i) => i.t === "m" && !(SP && SP.skip.has(i))).forEach((i) => {
       const s2 = i.e && st[i.e], al = !!(s2 && s2.state === "on");
