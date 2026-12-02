@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.9 Build 9 (Handy, Plan, Solar-Prognose, gespeicherte Warteschlange).
+"""Modul 10: Garten & Bewässerung, Version 0.10 Build 10 (Härtung, Hilfe, Prüfliste).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
@@ -54,6 +54,25 @@ FILTER_H_DEFAULT = 50
 LIGHT_DEFAULT = {"entities": [], "after_sunset": True, "extra": 10}
 ACCT_MONTHS = 36
 PV_PICK = ("surplus", "sun")  # Start sobald der Überschuss reicht, oder erst zur sonnigsten Stunde laut Solar-Prognose
+# Prüfliste für den Test an echter Hardware: (Schlüssel, Titel, Das soll passieren)
+CHECKS = (
+    ("test", "Test-Lauf je Zone", "Das Ventil öffnet beim Test und schließt nach 10 Sekunden von selbst."),
+    ("stop", "Stopp-Knopf", "Während eines Handlaufs auf Stopp tippen: das Ventil schließt sofort."),
+    ("maxrun", "Max-Laufzeit", "Eine Zone mit 1 Minute Max-Laufzeit von Hand für 5 Minuten starten: der Lauf endet nach 1 Minute."),
+    ("restart", "Neustart während des Laufs", "Home Assistant neu starten, solange ein Ventil offen ist: das Ventil ist danach zu, der Verlauf nennt den Start."),
+    ("melder", "Wassermelder", "Melder auslösen: alle Ventile und die Pumpe sind zu, es kommt eine Meldung, Handläufe sind gesperrt. Nach „trocken“ plus 5 Minuten geht es wieder."),
+    ("pump", "Pumpe oder Hauptventil", "Die Pumpe geht vor dem ersten Ventil an und nach dem letzten Lauf aus."),
+    ("liters", "Liter und Zähler", "Die Liter im Verlauf passen zum Wasserzähler (etwa 20 Prozent Abweichung sind in Ordnung)."),
+    ("leak", "Leck-Schutz", "Zähler läuft ohne Lauf (z. B. Hahn öffnen): nach kurzer Zeit kommt die Leck-Meldung."),
+    ("wx", "Wetter-Check", "Im Testlabor Frost, Regen und Sturm durchspielen: die Zonen fallen aus Gründen aus, die zum Wetter passen."),
+    ("plan", "Zeitplan", "Eine Zone auf in 5 Minuten stellen: sie startet pünktlich und endet nach der eingestellten Dauer."),
+    ("pv", "Start bei PV-Überschuss", "Nur mit PV: Ein Lauf startet im Fenster, sobald der Überschuss reicht. Der Verlauf nennt die Watt."),
+    ("level", "Pool oder Zisterne nachfüllen", "Nur mit Füllstand-Sensor: Der Lauf startet unter der Grenze und stoppt beim Ziel."),
+    ("cost", "Kosten und Abrechnung", "Die Kosten im Verlauf und in der Abrechnung passen zu deinen Preisen."),
+    ("phone", "Gartenplan am Handy", "Zone verschieben, Größe ändern, drehen und zoomen: alles klappt mit dem Finger."),
+)
+CHECK_IDS = tuple(c[0] for c in CHECKS)
+CHECK_STATES = ("", "ok", "fail")
 RESTORE_S = 600               # so kurz darf ein Neustart höchstens dauern, damit wartende Läufe weiterlaufen
 _LIGHT = re.compile(r"^(light|switch|input_boolean)\.[a-z0-9_]{1,200}$")
 SRCS = ("est", "meter", "flow")
@@ -106,7 +125,7 @@ def empty_state() -> dict[str, Any]:
             "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": [],
             "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {},
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
-            "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0}
+            "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {}}
 
 
 def _b36(n: int) -> str:
@@ -792,6 +811,10 @@ def clean_state(raw: Any) -> dict[str, Any]:
                                 "note": str(q.get("note") or "")[:120], "start_at": float(q.get("start_at") or 0)})
         except (KeyError, TypeError, ValueError):
             continue
+    if isinstance(raw.get("check"), dict):
+        for k, v in raw["check"].items():
+            if k in CHECK_IDS and isinstance(v, dict) and v.get("s") in ("ok", "fail"):
+                st["check"][k] = {"s": v["s"], "n": str(v.get("n") or "")[:200], "t": float(v.get("t") or 0)}
     st["remind"] = [str(x)[:16] for x in (raw.get("remind") or []) if isinstance(x, str)][:3]
     if isinstance(raw.get("cost"), dict):
         for k, v in sorted(raw["cost"].items())[-COST_DAYS:]:
@@ -844,8 +867,9 @@ def watchdog_zones(zones: list[dict[str, Any]], runs: dict[str, Any], states: di
     return [z["id"] for z in zones if z["id"] not in runs and is_on_state(states.get(z["entity"]))]
 
 
-def expired_runs(runs: dict[str, Any], now: float) -> list[str]:
-    return [zid for zid, r in runs.items() if now >= r["until"]]
+def expired_runs(runs: dict[str, Any], now: float, mono: float | None = None) -> list[str]:
+    """Abgelaufene Läufe. Zusätzlich zur Wanduhr zählt die monotone Uhr: springt die Uhrzeit zurück, endet der Lauf trotzdem pünktlich."""
+    return [zid for zid, r in runs.items() if now >= r["until"] or (mono is not None and r.get("mono_end") is not None and mono >= r["mono_end"])]
 
 
 def service_for(entity: str, on: bool) -> tuple[str, str]:
@@ -1190,7 +1214,7 @@ class GartenManager:
             _LOGGER.warning("Garten: Ventil %s nicht geschlossen", zone["entity"], exc_info=True)
         self._quiet_until = time.time() + LEAK_QUIET_S
         if run is not None:
-            minutes = (time.time() - run["start"]) / 60
+            minutes = max(0.0, (time.time() - run["start"]) / 60)   # springt die Uhr zurück, nie negative Minuten oder Liter
             m1 = self._reading(zone["sensor"]) if zone.get("src") == "meter" and zone.get("sensor") else None
             lit, _how = calc_liters(zone, minutes, run.get("m0"), m1, run.get("flows", []))
             cost, kwh = 0.0, 0.0
@@ -1247,24 +1271,37 @@ class GartenManager:
     # ---- Takt: Ablauf, Watchdog, Zeitplan, Warteschlange, Leck
     async def _tick(self, _now) -> None:
         now = time.time()
-        for zid in expired_runs(self.runs, now):
+        # Jeder Schritt der Absicherung ist einzeln geschützt: ein Fehler bei einer Zone darf die anderen nie aufhalten
+        for zid in expired_runs(self.runs, now, time.monotonic()):
             z = next((x for x in self.st["zones"] if x["id"] == zid), None)
             if z is not None:
-                await self._end(z, "Zeit abgelaufen")
+                try:
+                    await self._end(z, "Zeit abgelaufen")
+                except Exception:  # noqa: BLE001
+                    _LOGGER.warning("Garten: Ende von %s fehlgeschlagen", zid, exc_info=True)
         for zid in list(self.runs):
             z = next((x for x in self.st["zones"] if x["id"] == zid), None)
             if z is not None and z.get("level") and not self.runs[zid].get("test"):
                 v = self._reading(z["level"])
                 if v is not None and v >= z.get("lv_max", 80):
-                    await self._end(z, f"Füllstand erreicht ({_n(v, 1)})")
+                    try:
+                        await self._end(z, f"Füllstand erreicht ({_n(v, 1)})")
+                    except Exception:  # noqa: BLE001
+                        _LOGGER.warning("Garten: Ende von %s fehlgeschlagen", zid, exc_info=True)
         states = {z["entity"]: self._state(z["entity"]) for z in self.st["zones"]}
         for zid in watchdog_zones(self.st["zones"], self.runs, states):
             z = next(x for x in self.st["zones"] if x["id"] == zid)
             _LOGGER.warning("Garten: Ventil %s war offen ohne Lauf, geschlossen", z["entity"])
-            await self._end(z, "Watchdog: Ventil war offen")
+            try:
+                await self._end(z, "Watchdog: Ventil war offen")
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("Garten: Watchdog bei %s fehlgeschlagen", zid, exc_info=True)
         if not self.runs and self._pump_timer is None and self._pump_is_on():
             _LOGGER.warning("Garten: Pumpe war an ohne Lauf, ausgeschaltet")
-            await self._pump_off_now()
+            try:
+                await self._pump_off_now()
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("Garten: Pumpe nicht ausgeschaltet", exc_info=True)
         pwe = self.st["pump"]["power"]
         pwv = self._reading(pwe) if pwe and self.runs else None
         for zid, r in self.runs.items():
@@ -1537,6 +1574,7 @@ class GartenManager:
                 "cost": money_sum(self.st["cost"], nl.date()), "flex_opts": list(FLEX_OPTS),
                 "water_src": self._price_ct("wasser"), "light": self.st["light"], "filter_h": self.st["filter_h"],
                 "hours": {"total": round(self.st["hours"]["total"], 1), "since": round(self.st["hours"]["since"], 1)},
+                "checks": [{"id": c[0], "t": c[1], "e": c[2], **self.st["check"].get(c[0], {"s": "", "n": ""})} for c in CHECKS],
                 "acct": self.st["acct"], "remind_done": bool(self.st["remind"]), "surplus": self._pv_surplus(), "year": nl.year,
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
@@ -1665,7 +1703,7 @@ class GartenManager:
             raise GartenFehler("Das Ventil ist gerade nicht erreichbar")
         t0 = time.time()
         m0 = self._reading(zone["sensor"]) if zone.get("src") == "meter" and zone.get("sensor") else None
-        self.runs[zone["id"]] = {"start": t0, "until": t0 + seconds, "test": test, "src": "Test" if test else src, "m0": m0, "flows": [], "note": note}
+        self.runs[zone["id"]] = {"start": t0, "until": t0 + seconds, "test": test, "src": "Test" if test else src, "m0": m0, "flows": [], "note": note, "mono_end": time.monotonic() + seconds}
         self._quiet_until = t0 + LEAK_QUIET_S
         try:
             self._pump_cancel_lag()
@@ -1694,6 +1732,7 @@ class GartenManager:
             await self._light_on()
         self.runs[zone["id"]]["start"] = time.time()
         self.runs[zone["id"]]["until"] = time.time() + seconds
+        self.runs[zone["id"]]["mono_end"] = time.monotonic() + seconds
 
         async def _late(_now) -> None:
             self._timers.pop(zone["id"], None)
@@ -1721,6 +1760,20 @@ class GartenManager:
         z = self._zone(zid)
         react = await self._begin(z, TEST_SECONDS, test=True)
         return {"id": zid, "seconds": TEST_SECONDS, "reaction_s": react}
+
+    async def async_prf(self, cid: Any, state: Any, note: Any = "") -> dict[str, Any]:
+        """Prüfliste: Ergebnis eines Schritts merken (ok, Fehler oder wieder offen) mit kurzer Notiz."""
+        cid, state = str(cid or ""), str(state or "")
+        if cid not in CHECK_IDS:
+            raise GartenFehler("Prüfliste: unbekannter Schritt")
+        if state not in CHECK_STATES:
+            raise GartenFehler("Prüfliste: Ergebnis ist ok, Fehler oder offen")
+        if state:
+            self.st["check"][cid] = {"s": state, "n": str(note or "")[:200], "t": time.time()}
+        else:
+            self.st["check"].pop(cid, None)
+        self._save()
+        return {"id": cid, "s": state}
 
     async def async_filter(self) -> dict[str, Any]:
         """„Filter gereinigt“: Betriebsstunden seit der Reinigung zurück auf 0."""

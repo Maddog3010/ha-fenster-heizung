@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b16] - 2026-12-02
+
+Sechzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 10. Das Modul bleibt in der Beta, Version 1.0 folgt erst nach dem Ende der Beta.
+
+### Neu
+- **Reiter „Hilfe“.** Schnellstart, Gründe für ausgefallene Läufe, Sicherheit, Pumpe und Wassermelder, Startarten, Kosten, Gartenplan und die Grenzen der Beta.
+- **Reiter „Prüfliste“.** 14 Schritte zum Durchgehen am echten Ventil (Test-Lauf, Stopp, Max-Laufzeit, Neustart, Wassermelder, Pumpe, Liter, Leck-Schutz, Wetter, Zeitplan, PV, Füllstand, Kosten, Handy). Jeder Schritt wird mit „In Ordnung“, „Fehler“ oder „Offen“ und einer Notiz gespeichert. Die Liste lässt sich auch als PDF drucken.
+- **Garten-Zonen im Grundriss von Modul 0** sind standardmäßig sichtbar und lassen sich über die Ebenen-Knöpfe ausblenden.
+
+### Geändert
+- **Härtung.** Das Ende eines Laufs wird zusätzlich mit der gleichmäßigen Uhr des Systems geprüft, damit ein Sprung der Systemuhr kein Ventil offen lässt. Laufzeiten sind nie negativ. Ein Fehler in einem Schritt der Steuerung (Ablauf, Füllstand, Watchdog, Pumpe) stoppt die übrigen nicht mehr.
+- Hinweistexte im Modul überarbeitet.
+
 ## [2026.12.1b15] - 2026-12-02
 
 Fünfzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.9 Build 9.
