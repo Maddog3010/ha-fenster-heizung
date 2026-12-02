@@ -576,3 +576,54 @@ def test_modul9_tageswerte_ergaenzen_regen_und_temperatur():
         m.st["tmax"] = {"2026-12-01": 31.0}
         assert m._tmax()["2026-12-01"] == 31.0                                # eigener Wert gewinnt
     _run(go())
+
+
+# ---- Build 6: Gartenplan (Platz der Zonen und Symbole)
+def test_clean_pos_und_syms():
+    assert g.clean_pos(None) is None and g.clean_pos({}) is None
+    assert g.clean_pos({"x": "10", "y": 20, "w": 300, "h": 200, "r": 370}) == {"x": 10, "y": 20, "w": 300, "h": 200, "r": 10}
+    for bad in ({"x": 0, "y": 0, "w": 5, "h": 50}, {"x": 9999, "y": 0, "w": 50, "h": 50}, {"x": "a", "y": 0, "w": 50, "h": 50}, "text"):
+        try:
+            g.clean_pos(bad)
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    assert g.clean_pos("text", strict=False) is None
+    syms = g.clean_syms([{"k": "cistern", "e": "sensor.zisterne", "n": "Nord", "x": 5, "y": 6}, {"k": "valve", "e": "switch.v1", "x": 1, "y": 2},
+                         {"k": "sprinkler", "x": 0, "y": 0}], now=100.0)
+    assert [s["k"] for s in syms] == ["cistern", "valve", "sprinkler"] and len({s["id"] for s in syms}) == 3
+    keep = g.clean_syms([{"id": "abc", "k": "tap", "e": "valve.hahn", "x": 0, "y": 0}, {"id": "abc", "k": "tap", "x": 1, "y": 1}])
+    assert keep[0]["id"] == "abc" and keep[1]["id"] != "abc"
+    for bad in ([{"k": "x"}], [{"k": "cistern", "e": "switch.a", "x": 0, "y": 0}], [{"k": "soil", "e": "light.a", "x": 0, "y": 0}], "nein", [{"k": "valve", "x": "q", "y": 0}]):
+        try:
+            g.clean_syms(bad)
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    try:
+        g.clean_syms([{"k": "sprinkler", "x": 0, "y": 0}] * (g.SYM_MAX + 1))
+        raise AssertionError("zu viele Symbole")
+    except g.GartenFehler:
+        pass
+    assert len(g.clean_syms([{"k": "sprinkler", "x": 0, "y": 0}] * 60, strict=False)) == g.SYM_MAX
+
+
+def test_zone_platz_und_symbole_im_manager():
+    async def go():
+        mod, m, hass = _sched_setup(None)
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        z = await m.async_place(a["id"], {"x": 100, "y": 50, "w": 400, "h": 300, "r": 0}, 85.5)
+        assert z["pos"]["w"] == 400 and z["area"] == 85.5
+        up = await m.async_update(a["id"], {"name": "A2", "kind": "lawn", "entity": "switch.a"})
+        assert up["pos"]["w"] == 400 and up["name"] == "A2"                        # Bearbeiten behält den Platz
+        assert (await m.async_place(a["id"], None))["pos"] is None
+        try:
+            await m.async_place(a["id"], {"x": 0, "y": 0, "w": 1, "h": 1})
+            raise AssertionError("zu klein")
+        except mod.GartenFehler:
+            pass
+        out = await m.async_syms([{"k": "cistern", "e": "sensor.z", "x": 1, "y": 2}])
+        assert m.snapshot()["syms"] == out and m.snapshot()["sym_kinds"]["valve"] == "Ventil"
+        old = g.clean_state({"zones": [{"id": "z1", "name": "A", "kind": "lawn", "entity": "switch.a"}], "syms": [{"k": "tap", "x": 0, "y": 0}, {"k": "zz"}]})
+        assert old["zones"][0]["pos"] is None and len(old["syms"]) == 1
+    _run(go())
