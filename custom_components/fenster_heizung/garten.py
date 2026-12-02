@@ -56,7 +56,8 @@ LEAK_REPEAT_S = 3600
 LITERS_DAYS = 400
 RAIN_HOURS_KEEP = 48    # so lange werden die selbst gezählten Regenmengen (je Stunde) aufbewahrt
 TMAX_DAYS = 10
-WX_SAVE_S = 600         # Regen- und Temperaturzähler höchstens so oft speichern
+WX_SAVE_S = 120         # Regen- und Temperaturzähler höchstens so oft speichern (und beim Beenden)
+WX_GAP_S = 600          # war Home Assistant länger aus, gilt der Regen dieser Zeit als nicht gezählt
 WX_DEFAULT = {"frost": 3.0, "wind": 30.0, "rain_now": True, "rain_soon": 2.0, "soon_h": 6, "rain_24": 5.0}
 WET_CONDS = ("rainy", "pouring", "lightning-rainy", "hail", "snowy-rainy")
 SOIL_MAX_DEFAULT = 60
@@ -78,7 +79,7 @@ class GartenFehler(ValueError):
 
 def empty_state() -> dict[str, Any]:
     return {"v": 3, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {},
-            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}}
+            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0}
 
 
 def _b36(n: int) -> str:
@@ -430,6 +431,10 @@ def clean_state(raw: Any) -> dict[str, Any]:
         pass
     st["leak"] = bool(raw.get("leak", True))
     st["evap"] = bool(raw.get("evap", False))
+    try:
+        st["wx_t"] = float(raw.get("wx_t") or 0.0)
+    except (TypeError, ValueError):
+        pass
     st["wx"] = clean_wx(raw.get("wx"), strict=False)
     for key, keep in (("liters", LITERS_DAYS), ("saved", LITERS_DAYS), ("rain", RAIN_HOURS_KEEP + 1), ("tmax", TMAX_DAYS)):
         if isinstance(raw.get(key), dict):
@@ -508,12 +513,15 @@ class GartenManager:
         self._leak_last = 0.0
         self._wx_last = 0.0
         self._wx_saved = 0.0
+        self._wx_gap_until = 0.0
 
     # ---- Start, Stopp, Speichern
     async def async_start(self) -> None:
         from homeassistant.helpers.event import async_track_time_interval  # noqa: PLC0415
 
         self.st = clean_state(await self._store.async_load())
+        gap = time.time() - self.st["wx_t"] if self.st["wx_t"] else 0.0
+        self._wx_gap_until = time.time() + 86400 if gap > WX_GAP_S else 0.0   # 24 Stunden lang auf die Lücke hinweisen
         await self._close_all("Start von Home Assistant")
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
 
@@ -525,6 +533,8 @@ class GartenManager:
             unsub()
         self._timers.clear()
         self.queue.clear()
+        self.st["wx_t"] = time.time()
+        self.hass.async_create_task(self._store.async_save(self.st))   # Regen- und Temperaturzähler nicht verlieren
         if self.runs:
             self.hass.async_create_task(self._close_all("Entladen"))
 
@@ -637,6 +647,7 @@ class GartenManager:
         """Alle 30 Sekunden: Regenmenge und Höchsttemperatur aus Modul 9 mitzählen (für „Regen gestern“ und Verdunstung)."""
         last = self._wx_last or now
         self._wx_last = now
+        self.st["wx_t"] = now
         mgr = self._wetter()
         if mgr is None:
             return
@@ -675,6 +686,8 @@ class GartenManager:
                 factor = evap_factor(tm)
                 if factor != 100:
                     notes.append(f"{'Hitze' if factor > 100 else 'kühl'} {'+' if factor > 100 else '−'}{abs(factor - 100)} %")
+        if self._wx_gap_until > time.time():
+            notes.append("Regen-Lücke durch Neustart")
         if cur is None:
             notes.append("ohne Wetter")
         elif soon is None:

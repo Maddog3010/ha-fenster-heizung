@@ -534,3 +534,27 @@ def test_wx_sample_zaehlt_regen_und_check_schaltet_nichts():
         await m.async_pause(1)
         assert (await m.async_check())["zones"][0]["why"] == "Pause"
     _run(go())
+
+
+def test_regen_bleibt_ueber_neustart_und_luecke_wird_vermerkt():
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "sunny", "rain": 0.0})
+        saved = {}
+
+        class _S:
+            async def async_load(self):
+                return saved or None
+
+            async def async_save(self, data):
+                saved.update(data)
+        m._store = _S()
+        m.st["rain"] = {"2026-12-02T05": 4.0}
+        m.async_stop()
+        await asyncio.sleep(0)
+        assert saved["rain"] == {"2026-12-02T05": 4.0} and saved["wx_t"] > 0
+        saved["wx_t"] = 1.0                                   # lange her: Lücke
+        await m.async_start()
+        assert m.st["rain"] == {"2026-12-02T05": 4.0}
+        ctx = await m._wx_context(0)
+        assert "Regen-Lücke durch Neustart" in ctx["note"] and ctx["rain24"] == 4.0
+    _run(go())
