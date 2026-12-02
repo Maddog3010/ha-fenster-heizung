@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.5 Build 5 (Wetter-Check, Bodenfeuchte, Verdunstung).
+"""Modul 10: Garten & Bewässerung, Version 0.6 Build 6 (Gartenplan: Zonen und Symbole auf dem Grundstück).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
@@ -65,6 +65,11 @@ SOIL_MIN_DEFAULT = 25
 # Verdunstung: (Höchsttemperatur bis einschließlich, Faktor in Prozent); darüber 150
 EVAP_STEPS = ((15.0, 60), (22.0, 90), (28.0, 110), (33.0, 130))
 EVAP_TOP = 150
+SYM_K = {"valve": "Ventil", "cistern": "Zisterne", "tap": "Wasserhahn", "sprinkler": "Regner", "soil": "Bodenfeuchte-Sensor"}
+SYM_MAX = 40
+_SYM_ENT = {"valve": re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$"), "tap": re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$"),
+            "cistern": re.compile(r"^(sensor|input_number)\.[a-z0-9_]{1,200}$"), "soil": re.compile(r"^sensor\.[a-z0-9_]{1,200}$")}
+_SYMID = re.compile(r"^[a-z0-9_]{1,24}$")
 _SENS = re.compile(r"^sensor\.[a-z0-9_]{1,200}$")
 _HM = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _ENT = re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$")
@@ -79,7 +84,7 @@ class GartenFehler(ValueError):
 
 def empty_state() -> dict[str, Any]:
     return {"v": 3, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {},
-            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0}
+            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": []}
 
 
 def _b36(n: int) -> str:
@@ -358,6 +363,68 @@ def wx_decide(wx: dict[str, Any], zone: dict[str, Any], cur: dict[str, Any] | No
     return ""
 
 
+def clean_pos(raw: Any, strict: bool = True) -> dict[str, int] | None:
+    """Platz einer Zone auf dem Grundstück (Einheiten des Plans aus Modul 0): Mitte-links-oben x/y, Breite w, Tiefe h, Drehung r in Grad."""
+    if raw in (None, "", {}):
+        return None
+    if not isinstance(raw, dict):
+        if strict:
+            raise GartenFehler("Platz: ungültig")
+        return None
+    try:
+        return {"x": int(_fnum(raw.get("x"), -3000, 3000, "Platz x", True, 0)), "y": int(_fnum(raw.get("y"), -3000, 3000, "Platz y", True, 0)),
+                "w": int(_fnum(raw.get("w"), 10, 3000, "Breite", True, 100)), "h": int(_fnum(raw.get("h"), 10, 3000, "Tiefe", True, 100)),
+                "r": int(_fnum(raw.get("r", 0) or 0, -360, 720, "Drehung", True, 0)) % 360}
+    except GartenFehler:
+        if strict:
+            raise
+        return None
+
+
+def clean_syms(raw: Any, used_ids: set[str] | None = None, now: float = 0.0, strict: bool = True) -> list[dict[str, Any]]:
+    """Symbole auf dem Gartenplan: Ventil, Zisterne, Wasserhahn, Regner, Bodenfeuchte-Sensor mit Entität, Name und Platz."""
+    out: list[dict[str, Any]] = []
+    ids: set[str] = set(used_ids or ())
+    if not isinstance(raw, list):
+        if strict and raw is not None:
+            raise GartenFehler("Symbole: ungültig")
+        return out
+    for i, it in enumerate(raw):
+        if not isinstance(it, dict):
+            continue
+        k = it.get("k")
+        if k not in SYM_K:
+            if strict:
+                raise GartenFehler("Symbol: unbekannte Art")
+            continue
+        if len(out) >= SYM_MAX:
+            if strict:
+                raise GartenFehler(f"Höchstens {SYM_MAX} Symbole")
+            break
+        e = str(it.get("e") or "").strip()
+        if e and (k not in _SYM_ENT or not _SYM_ENT[k].match(e)):
+            if strict:
+                raise GartenFehler(f"{SYM_K[k]}: ungültige Entität")
+            e = ""
+        sid = str(it.get("id") or "")
+        if not _SYMID.match(sid) or sid in ids:
+            n = int(now) + i
+            sid = f"s{n:x}"[:24]
+            while sid in ids:
+                n += 1
+                sid = f"s{n:x}"[:24]
+        ids.add(sid)
+        try:
+            x = int(_fnum(it.get("x"), -3000, 3000, "Platz x", True, 0))
+            y = int(_fnum(it.get("y"), -3000, 3000, "Platz y", True, 0))
+        except GartenFehler:
+            if strict:
+                raise
+            continue
+        out.append({"id": sid, "k": k, "e": e, "n": str(it.get("n") or "").strip()[:30], "x": x, "y": y})
+    return out
+
+
 def clean_name(raw: Any) -> str:
     name = " ".join(str(raw or "").split())[:40]
     if not name:
@@ -413,7 +480,7 @@ def clean_zone(inp: dict[str, Any], used_ids: set[str], now: float, other_entiti
     plan = clean_plan(inp["plan"]) if "plan" in inp else default_plan()
     return {"id": zid or new_id(used_ids, now), "name": clean_name(inp.get("name")), "kind": kind, "entity": ent,
             "max_min": max_min, "area": round(area, 1), "src": src, "sensor": sensor, "lpm": round(lpm, 1), "plan": plan,
-            "soil": soil, "soil_max": soil_max, "soil_min": soil_min, "wind_off": bool(inp.get("wind_off"))}
+            "soil": soil, "soil_max": soil_max, "soil_min": soil_min, "wind_off": bool(inp.get("wind_off")), "pos": clean_pos(inp.get("pos"))}
 
 
 def clean_state(raw: Any) -> dict[str, Any]:
@@ -445,6 +512,7 @@ def clean_state(raw: Any) -> dict[str, Any]:
         pass
     st["leak"] = bool(raw.get("leak", True))
     st["evap"] = bool(raw.get("evap", False))
+    st["syms"] = clean_syms(raw.get("syms"), strict=False)
     try:
         st["wx_t"] = float(raw.get("wx_t") or 0.0)
     except (TypeError, ValueError):
@@ -504,7 +572,7 @@ def service_for(entity: str, on: bool) -> tuple[str, str]:
 def public_zone(z: dict[str, Any]) -> dict[str, Any]:
     return {"id": z["id"], "name": z["name"], "kind": z["kind"], "entity": z["entity"], "max_min": z["max_min"], "area": z["area"],
             "src": z.get("src", "est"), "sensor": z.get("sensor", ""), "lpm": z.get("lpm", 0), "plan": z.get("plan") or default_plan(),
-            "soil": z.get("soil", ""), "soil_max": z.get("soil_max", SOIL_MAX_DEFAULT), "soil_min": z.get("soil_min", SOIL_MIN_DEFAULT), "wind_off": bool(z.get("wind_off"))}
+            "pos": z.get("pos"), "soil": z.get("soil", ""), "soil_max": z.get("soil_max", SOIL_MAX_DEFAULT), "soil_min": z.get("soil_min", SOIL_MIN_DEFAULT), "wind_off": bool(z.get("wind_off"))}
 
 
 class GartenManager:
@@ -835,7 +903,7 @@ class GartenManager:
         return {"zones": zones, "log": self.st["log"][-30:][::-1], "pause_until": self.st["pause_until"], "now": now,
                 "kinds": {k: {"name": v[0], "max_min": v[1], "lpm": LPM_DEFAULT[k]} for k, v in KINDS.items()}, "max_zones": MAX_ZONES,
                 "factor": self.st["factor"], "leak": self.st["leak"], "liters": liters_sum(self.st["liters"], nl.date()),
-                "saved": liters_sum(self.st["saved"], nl.date()), "wx": self.st["wx"], "evap": self.st["evap"],
+                "saved": liters_sum(self.st["saved"], nl.date()), "syms": self.st["syms"], "sym_kinds": SYM_K, "wx": self.st["wx"], "evap": self.st["evap"],
                 "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
@@ -855,10 +923,25 @@ class GartenManager:
         old = self._zone(zid)
         if zid in self.runs:
             raise GartenFehler("Die Zone läuft gerade. Bitte zuerst stoppen")
-        z = clean_zone({**inp, "plan": old.get("plan") or default_plan()}, set(), 0.0, self._others(zid), zid=zid)
+        z = clean_zone({**inp, "plan": old.get("plan") or default_plan(), "pos": old.get("pos")}, set(), 0.0, self._others(zid), zid=zid)
         old.update(z)
         self._save()
         return public_zone(old)
+
+    async def async_place(self, zid: str, pos: Any, area: Any = None) -> dict[str, Any]:
+        """Zone auf dem Gartenplan platzieren (pos) oder den Platz entfernen (pos leer). area: Fläche in m² aus dem Maßstab des Plans."""
+        z = self._zone(zid)
+        z["pos"] = clean_pos(pos)
+        if area is not None and z["pos"] is not None:
+            z["area"] = round(_fnum(area, 0, 5000, "Fläche (m²)", True, 0.0), 1)
+        self._save()
+        return public_zone(z)
+
+    async def async_syms(self, syms: Any) -> list[dict[str, Any]]:
+        """Alle Symbole des Gartenplans ersetzen (der Plan schickt immer die ganze Liste)."""
+        self.st["syms"] = clean_syms(syms, now=time.time())
+        self._save()
+        return self.st["syms"]
 
     async def async_plan(self, zid: str, plan: Any) -> dict[str, Any]:
         z = self._zone(zid)

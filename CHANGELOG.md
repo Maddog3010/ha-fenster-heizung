@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b12] - 2026-12-02
+
+Zwölfte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.6 Build 6.
+
+### Neu
+- **Modul 10 · Gartenplan (0.6, Build 6).** Neuer Reiter **Garten**: Deine Zonen bekommen einen Platz auf dem Grundstück. Der Plan zeigt das Haus als Umriss und die Räume der Etage „Außen“ aus Modul 0 (nur lesen). Zonen platzierst du mit „Platzieren“ und einem Tipp in den Plan und verschiebst sie danach mit Finger oder Maus. Breite, Tiefe und Drehung stellst du mit Zahlen ein, dazu Pfeiltasten für kleine Schritte. Die Fläche in m² wird aus dem Maßstab von Modul 0 berechnet und in die Zone übernommen.
+- **Live:** Die Zonen zeigen ihren Zustand in Farbe (läuft mit Tropfen und Restzeit, wartet, Pause, trocken, feucht). Ein Tipp öffnet eine Karte mit Stopp oder Wässern und einem Sprung zum Zeitplan.
+- **Symbole:** Ventil, Zisterne, Wasserhahn, Regner und Bodenfeuchte-Sensor, jeweils mit einer Entität (Zisterne und Sensor zeigen ihren Wert, offene Ventile leuchten grün).
+- Der Reiter „Plan“ heißt jetzt **Zeitplan**.
+
+### Hinweis
+Platz, Größe und Symbole speichert Modul 10 selbst. Modul 0 und der Grundriss bleiben unverändert, die Zonen erscheinen dort noch nicht. Der Plan ist freiwillig: Zonen ohne Platz laufen wie bisher. Zonen und Symbole kann nur ein Administrator ändern, ansehen und antippen dürfen alle. Noch nicht dabei: freie Vielecke, Ziehen an den Ecken (Größe nur über Zahlen), Rohre.
+
 ## [2026.12.1b11] - 2026-12-02
 
 Elfte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.5 Build 5.
