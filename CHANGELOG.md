@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b11] - 2026-12-02
+
+Elfte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.5 Build 5.
+
+### Neu
+- **Modul 10 · Wetter-Check, Bodenfeuchte und Verdunstung (0.5, Build 5).** Vor jedem Zeitplan-Start prüft Modul 10 der Reihe nach: Pause, Frost (unter 3 °C), Wind (über 30 km/h, je Zone abschaltbar), Regen jetzt, Regen in den nächsten 6 Stunden (über 2 mm) und Regen der letzten 24 Stunden (über 5 mm). Die Wetterdaten kommen aus Modul 9. Alle Grenzwerte stellst du im Reiter **Plan** unter „Wetter-Check“ ein.
+- **Bodenfeuchte je Zone:** Im Zonenformular wählst du optional einen Sensor. Ab „Nicht wässern ab“ (60 %) fällt der Lauf aus. Unter „Sofort wässern unter“ (25 %) zählt Regen nicht, Frost und Wind aber schon. Die Feuchte steht auch auf der Zonen-Karte im Reiter „Jetzt“.
+- **Verdunstung (Option):** Statt des festen Jahreszeit-Faktors richtet sich die Dauer nach der Höchsttemperatur der letzten 3 Tage (bis 15 °C: 60 %, bis 22 °C: 90 %, bis 28 °C: 110 %, bis 33 °C: 130 %, darüber 150 %), höchstens bis zur Max-Laufzeit.
+- **Verlauf mit Grund:** übersprungene Läufe nennen die Ursache (z. B. „Regen bald (4 mm)“, „Boden feucht (62 %)“), verlängerte Läufe den Faktor („Hitze +30 %“). Dazu der Chip **Gespart** mit den geschätzten Litern der übersprungenen Läufe.
+- **Jetzt prüfen:** zeigt für jede Zone, was der Zeitplan jetzt tun würde. Es wird nichts geschaltet.
+
+### Hinweis
+Handläufe und Test-Läufe werden vom Wetter nie blockiert. Fehlen Wetterdaten (Modul 9 nicht eingerichtet oder keine Vorhersage), wird trotzdem gewässert, und der Verlauf vermerkt „ohne Wetter“ oder „ohne Vorhersage“. Die Regenmenge der letzten 24 Stunden zählt Modul 10 selbst mit, solange Home Assistant läuft: Nach einem Neustart fehlt der Regen davor.
+
 ## [2026.12.1b10] - 2026-12-02
 
 Zehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.4 Build 4.
