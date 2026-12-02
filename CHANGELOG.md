@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b18] - 2026-12-02
+
+Achtzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 12.
+
+### Geändert
+- Inhalt wie `2026.12.1b17`, nur unter neuer Versionsnummer veröffentlicht, weil das Release b17 in der Release-Liste von GitHub fehlte. Wer b17 schon installiert hat, braucht kein Update.
+
 ## [2026.12.1b17] - 2026-12-02
 
 Siebzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 11.
