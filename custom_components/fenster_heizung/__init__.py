@@ -1378,6 +1378,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await store["heizer"].async_sync_room(entry)
     except Exception:  # noqa: BLE001 - die Liste ist ein Verzeichnis, die Regelung läuft auch ohne sie
         _LOGGER.warning("Geräteliste der Elektroheizer nicht abgeglichen", exc_info=True)
+    try:  # Garten & Bewässerung (Modul 10): Zonen und Handbetrieb, schließt beim Start alle Ventile
+        if "garten" not in store:
+            from .garten import GartenManager
+            store["garten"] = GartenManager(hass)
+            await store["garten"].async_start()
+    except Exception:  # noqa: BLE001 - ohne Garten läuft der Rest der Integration weiter
+        _LOGGER.warning("Garten & Bewässerung nicht gestartet", exc_info=True)
     if "verlauf" not in store:
         store["verlauf"] = Verlauf(hass)
         await store["verlauf"].async_start()
@@ -1576,6 +1583,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if tgm is not None:
                 tgm.async_stop()
             hass.data.get(DOMAIN, {}).pop("fluss", None)
+            gtm = hass.data.get(DOMAIN, {}).pop("garten", None)
+            if gtm is not None:
+                gtm.async_stop()
             hzm = hass.data.get(DOMAIN, {}).pop("heizer", None)
             if hzm is not None:
                 hzm.async_stop()
