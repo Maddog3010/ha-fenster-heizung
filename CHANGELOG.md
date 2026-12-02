@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b17] - 2026-12-02
+
+Siebzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 11.
+
+### Behoben
+- **Gartenplan:** Das Symbol im Titel der Karte wurde riesig dargestellt und schob den Plan nach unten. Es hat jetzt wieder die normale Größe.
+
+### Geändert
+- Die fünf Konzept-Reiter „Ansicht“, „Baukasten“, „Handy“, „Technik“ und „Fahrplan“ sind entfernt. Sie waren nur Vorschau-Bilder und werden nicht mehr gebraucht.
+
 ## [2026.12.1b16] - 2026-12-02
 
 Sechzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 10. Das Modul bleibt in der Beta, Version 1.0 folgt erst nach dem Ende der Beta.
