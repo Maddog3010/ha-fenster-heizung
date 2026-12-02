@@ -2912,10 +2912,11 @@ async def ws_garten_syms(hass: HomeAssistant, connection, msg: dict) -> None:
     await _garten_do(hass, connection, msg, lambda m: m.async_syms(msg["syms"]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_opts", vol.Optional("factor"): int, vol.Optional("leak"): bool, vol.Optional("evap"): bool, vol.Optional("wx"): dict})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_opts", vol.Optional("factor"): int, vol.Optional("leak"): bool, vol.Optional("evap"): bool, vol.Optional("wx"): dict,
+                                vol.Optional("pump"): dict, vol.Optional("melder"): list, vol.Optional("water"): dict, vol.Optional("warn"): int})
 @websocket_api.async_response
 async def ws_garten_opts(hass: HomeAssistant, connection, msg: dict) -> None:
-    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx")))
+    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn")))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_check"})

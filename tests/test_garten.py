@@ -5,6 +5,7 @@ des Ventils (Abbruch ohne Rückmeldung), Stopp, Test-Lauf und kaputte gespeicher
 """
 from __future__ import annotations
 
+import time
 import asyncio
 import importlib.util
 from datetime import date, datetime, timedelta, timezone
@@ -626,4 +627,172 @@ def test_zone_platz_und_symbole_im_manager():
         assert m.snapshot()["syms"] == out and m.snapshot()["sym_kinds"]["valve"] == "Ventil"
         old = g.clean_state({"zones": [{"id": "z1", "name": "A", "kind": "lawn", "entity": "switch.a"}], "syms": [{"k": "tap", "x": 0, "y": 0}, {"k": "zz"}]})
         assert old["zones"][0]["pos"] is None and len(old["syms"]) == 1
+    _run(go())
+
+
+# ---- Build 7: Pumpe, Wassermelder, Kosten, günstige Zeit
+def test_build7_reine_funktionen():
+    assert g.clean_pump({"entity": "switch.pumpe", "lead": 5, "lag": 2, "power": "sensor.w"})["entity"] == "switch.pumpe"
+    assert g.clean_pump(None)["entity"] == "" and g.clean_pump({"entity": "kaputt"}, strict=False)["entity"] == ""
+    for bad in ({"entity": "kaputt"}, {"entity": "switch.p", "lead": 999}, {"entity": "switch.p", "power": "switch.x"}):
+        try:
+            g.clean_pump(bad)
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    assert g.clean_melder(["binary_sensor.a", "binary_sensor.a", "binary_sensor.b"]) == ["binary_sensor.a", "binary_sensor.b"]
+    for bad in (["sensor.x"], ["binary_sensor.%d" % i for i in range(9)], "x"):
+        try:
+            g.clean_melder(bad)
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    assert g.clean_water({"price": 2.1, "sewer": 1.8}) == {"price": 2.1, "sewer": 1.8} and g.clean_water(None) == {"price": 0.0, "sewer": 0.0}
+    # günstigste Zeit: nur bei echtem Vorteil verschieben, ohne Preise nie
+    assert g.best_delay([(0, 30.0), (15, 28.0), (30, 22.0), (45, 25.0)]) == (30, 22.0)
+    assert g.best_delay([(0, 30.0), (15, 29.95)]) == (0, 30.0)
+    assert g.best_delay([(0, None), (15, 10.0)]) == (0, None) and g.best_delay([]) == (0, None)
+    assert g.best_delay([(0, 20.0), (15, None), (30, 25.0)]) == (0, 20.0)
+    # Verbrauch aus Leistungswerten: 600 W über eine Stunde sind 0,6 kWh
+    assert g.kwh_from([(0, 600.0), (3600, 600.0)]) == 0.6 and g.kwh_from([(0, 600.0)]) == 0.0
+    # Kosten: 1000 l zu 2 € + 1,5 € Abwasser, plus 0,5 kWh zu 30 ct
+    assert g.run_cost(1000.0, 0.5, {"price": 2.0, "sewer": 1.5}, 30.0, None) == 3.65
+    assert g.run_cost(1000.0, 0.5, {"price": 2.0, "sewer": 0.0}, None, 400.0) == 4.0     # Preis aus Modul 20 ersetzt den eigenen
+    assert g.run_cost(500.0, 0.0, g.clean_water(None), None, None) == 0.0                 # ohne Preis keine Kosten
+    assert g.money_sum({"2026-12-02": 1.0, "2026-12-01": 0.5, "2026-11-30": 2.0, "2025-12-30": 4.0}, date(2026, 12, 2)) == {"month": 1.5, "year": 3.5}
+    p = g.clean_plan({"starts": [{"mode": "time", "t": "06:00", "flex": 90}]})
+    assert p["starts"][0]["flex"] == 90 and g.clean_plan({"starts": [{"mode": "time", "t": "06:00"}]})["starts"][0]["flex"] == 0
+    try:
+        g.clean_plan({"starts": [{"mode": "time", "t": "06:00", "flex": 77}]})
+        raise AssertionError("flex 77 sollte abgelehnt werden")
+    except g.GartenFehler:
+        pass
+    st = g.clean_state({"pump": {"entity": "switch.p", "lead": "x"}, "melder": ["binary_sensor.a", "sensor.b"], "warn": "kaputt", "cost": {"2026-12-02": "1.5", "x": "y"}})
+    assert st["pump"]["lead"] == 5 and st["melder"] == ["binary_sensor.a"] and st["warn"] == 800 and st["cost"] == {"2026-12-02": 1.5}
+
+
+def test_pumpe_vorlauf_nachlauf_und_ausschalten():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        hass.st["switch.pumpe"] = "off"
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_opts(pump={"entity": "switch.pumpe", "lead": 0, "lag": 2, "power": ""})
+        await m.async_start_run(a["id"], 5)
+        order = [c[2] for c in hass.services.calls]
+        assert order[:2] == ["switch.pumpe", "switch.a"] and hass.st["switch.pumpe"] == "on"      # Pumpe zuerst, dann das Ventil
+        await m.async_stop_run(a["id"])
+        assert hass.st["switch.a"] == "off" and hass.st["switch.pumpe"] == "on" and m._pump_timer is not None   # Nachlauf läuft noch
+        await m._pump_off_now()
+        assert hass.st["switch.pumpe"] == "off"
+        # Watchdog: Pumpe an ohne Lauf wird im nächsten Takt ausgeschaltet
+        hass.st["switch.pumpe"] = "on"
+        await m._tick(None)
+        assert hass.st["switch.pumpe"] == "off"
+        # Notaus und Schließen nehmen die Pumpe mit
+        await m.async_start_run(a["id"], 5)
+        await m._close_all("Test")
+        assert hass.st["switch.a"] == "off" and hass.st["switch.pumpe"] == "off"
+        # Die Pumpe darf kein Zonen-Ventil sein, und lässt sich im Lauf nicht ändern
+        try:
+            await m.async_opts(pump={"entity": "switch.a"})
+            raise AssertionError("Pumpe = Zonen-Ventil sollte abgelehnt werden")
+        except mod.GartenFehler:
+            pass
+    _run(go())
+
+
+def test_pumpe_faellt_bei_ventilfehler_zurueck():
+    async def go():
+        mod, m, hass = _plan_mgr(responds=False)
+        hass.st["switch.pumpe"] = "off"
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_opts(pump={"entity": "switch.pumpe", "lead": 0, "lag": 0, "power": ""})
+        try:
+            await m.async_start_run(a["id"], 5)
+            raise AssertionError("ohne Rückmeldung sollte der Lauf abbrechen")
+        except mod.GartenFehler:
+            pass
+        assert ("switch", "turn_off", "switch.pumpe") in hass.services.calls and not m.runs
+    _run(go())
+
+
+def test_wassermelder_notaus_sperrt_zeitplan_und_handlauf():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        hass.st["binary_sensor.melder"] = "off"
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_opts(melder=["binary_sensor.melder"])
+        await m.async_start_run(a["id"], 5)
+        assert a["id"] in m.runs
+        hass.st["binary_sensor.melder"] = "on"
+        _NOW[0] = datetime(2026, 12, 2, 12, 0, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and hass.st["switch.a"] == "off" and "Wassermelder" in m.st["log"][-1]["why"]
+        for fn in (lambda: m.async_start_run(a["id"], 5), lambda: m.async_test(a["id"])):         # Hand- und Test-Lauf gesperrt
+            try:
+                await fn()
+                raise AssertionError("Handlauf sollte gesperrt sein")
+            except mod.GartenFehler as err:
+                assert "Gesperrt" in str(err)
+        # Zeitplan wird übersprungen (und nicht nachgeholt)
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "12:00", "off": 0}], "min": 10})
+        _NOW[0] = datetime(2026, 12, 2, 12, 1, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and "Zeitplan übersprungen: Wassermelder" in m.st["log"][-1]["why"]
+        # trocken: noch 5 Minuten Ruhe, dann frei
+        hass.st["binary_sensor.melder"] = "off"
+        assert "Ruhe" in m._melder_blocked(time.time())
+        assert m._melder_blocked(time.time() + 301) == ""
+        assert m.snapshot()["melder_block"]
+    _run(go())
+
+
+def test_kosten_stromkosten_und_tageswarnung():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a", "lpm": 10})
+        await m.async_opts(water={"price": 2.0, "sewer": 1.0}, warn=100)
+        m._price_ct = lambda sparte, when=None: 30.0 if sparte == "strom" else None
+        await m.async_start_run(a["id"], 20)
+        m.runs[a["id"]]["start"] -= 600          # zehn Minuten gelaufen: 100 Liter geschätzt
+        await m._end(a, "Zeit abgelaufen")
+        e = m.st["log"][-1]
+        assert e["l"] == 100.0 and e["c"] == 0.3 and m.st["cost"]                               # 0,1 m³ zu 3 €/m³
+        assert any("hoher Wasserverbrauch" in str(c) for c in hass.services.calls_all) or m.st["warned"]
+        s = m.snapshot()
+        assert s["cost"]["month"] == 0.3 and s["warn"] == 100 and s["water"]["price"] == 2.0
+        assert m.st["warned"] != ""
+        # Test-Läufe kosten nichts
+        before = dict(m.st["cost"])
+        await m.async_test(a["id"])
+        await m._end(a, "Test beendet")
+        assert m.st["cost"] == before
+    _run(go())
+
+
+def test_guenstige_zeit_verschiebt_und_prueft_erneut():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "18:00", "off": 0, "flex": 120}], "min": 10})
+        base = datetime(2026, 12, 2, 18, 1, tzinfo=_TZ)
+        m._price_ct = lambda sparte, when=None: 30.0 if when is None or (when - base).total_seconds() < 3600 else 20.0   # ab einer Stunde günstiger
+        _NOW[0] = base
+        await m._tick(None)
+        assert not m.runs and len(m.queue) == 1 and m.queue[0]["start_at"] > time.time()
+        assert "günstige Zeit +" in m.queue[0]["note"]
+        await m._tick(None)
+        assert not m.runs and len(m.queue) == 1                                              # wartet weiter, startet nicht zu früh
+        m.queue[0]["start_at"] = 1.0                                                          # Zeit ist da
+        m.queue[0]["deadline"] = time.time() + 600
+        await m._tick(None)
+        assert a["id"] in m.runs and "günstige Zeit" in m.runs[a["id"]]["note"]
+        # ohne Preisdaten: genau zur gewählten Zeit
+        await m._end(a, "Test")
+        m.queue.clear()
+        m._price_ct = lambda sparte, when=None: None
+        m.st["fired"] = []
+        _NOW[0] = datetime(2026, 12, 2, 18, 2, tzinfo=_TZ)
+        await m._tick(None)
+        assert a["id"] in m.runs
     _run(go())
