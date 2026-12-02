@@ -796,3 +796,179 @@ def test_guenstige_zeit_verschiebt_und_prueft_erneut():
         await m._tick(None)
         assert a["id"] in m.runs
     _run(go())
+
+
+# ---- Build 8: PV-Überschuss, Füllstand, Licht, Abrechnung, Testlabor
+class _FakeWb:
+    def __init__(self, w):
+        self.w = w
+
+    def surplus_raw(self, own):
+        return self.w
+
+
+def _with_wb(hass, watts):
+    hass.data = {"fenster_heizung": {"wallbox": _FakeWb(watts)}}
+
+
+def test_build8_reine_funktionen():
+    p = g.clean_plan({"on": True, "days": [2], "starts": [{"mode": "pv", "t": "10:00", "t2": "16:00", "watt": 500, "fb": "grid"}], "min": 10})
+    s0 = p["starts"][0]
+    assert s0["mode"] == "pv" and s0["t2"] == "16:00" and s0["watt"] == 500 and s0["fb"] == "grid" and s0["flex"] == 0
+    for bad in ({"mode": "pv", "t": "10:00", "t2": "09:00"}, {"mode": "pv", "t": "10:00", "t2": "16:00", "fb": "x"}, {"mode": "pv", "t": "10:00", "t2": "16:00", "watt": 5}):
+        try:
+            g.clean_plan({"starts": [bad]})
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    z = [{"id": "z1", "plan": p}, {"id": "z2", "plan": {"on": True, "days": [2], "starts": [{"mode": "time", "t": "10:55", "off": 0, "flex": 0}], "min": 5}}]
+    now = datetime(2026, 12, 2, 11, 0, tzinfo=_TZ)
+    assert [w[0] for w in g.pv_windows(z, now, set())] == ["z1"] and g.due_starts(z, now, set(), None, None)[0][0] == "z2"   # pv zählt nicht als feste Zeit
+    assert g.pv_windows(z, now, {"2026-12-02:z1:0"}) == [] and g.pv_windows(z, datetime(2026, 12, 2, 9, 0, tzinfo=_TZ), set()) == []
+    assert g.pv_windows(z, datetime(2026, 12, 2, 16, 5, tzinfo=_TZ), set())     # kurz nach Fensterende noch erkennbar (Rückfall)
+    acct = {}
+    zn = {"id": "z1", "name": "Rasen"}
+    g.acct_add(acct, "2026-12", zn, runs=1, minutes=10, liters=80, cost=0.3)
+    g.acct_add(acct, "2026-12", zn, saved=50, skipped=1)
+    assert acct["2026-12"]["z1"]["r"] == 1 and acct["2026-12"]["z1"]["l"] == 80 and acct["2026-12"]["z1"]["s"] == 50 and acct["2026-12"]["z1"]["x"] == 1
+    assert g.clean_acct({"2026-12": {"z1": {"n": "A", "r": "x"}}, "kaputt": {}}) == {}
+    assert g.clean_light({"entities": ["light.garten", "light.garten"], "extra": 5})["entities"] == ["light.garten"]
+    try:
+        g.clean_light({"entities": ["sensor.x"]})
+        raise AssertionError("sensor ist keine Lampe")
+    except g.GartenFehler:
+        pass
+    zz = g.clean_zone({"name": "Pool", "kind": "pool", "entity": "switch.a", "level": "sensor.pool", "lv_min": 40, "lv_max": 80}, set(), 1.0, set())
+    assert zz["kind"] == "pool" and zz["level"] == "sensor.pool"
+    try:
+        g.clean_zone({"name": "Pool", "kind": "pool", "entity": "switch.a", "level": "sensor.pool", "lv_min": 90, "lv_max": 80}, set(), 1.0, set())
+        raise AssertionError("min >= max sollte abgelehnt werden")
+    except g.GartenFehler:
+        pass
+
+
+def test_pv_start_und_rueckfall():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "pv", "t": "10:00", "t2": "12:00", "watt": 500, "fb": "skip"}], "min": 10})
+        await m.async_plan(b["id"], {"on": True, "days": [2], "starts": [{"mode": "pv", "t": "10:00", "t2": "12:00", "watt": 500, "fb": "grid"}], "min": 10})
+        _with_wb(hass, 100.0)                                              # zu wenig Überschuss: es passiert nichts
+        _NOW[0] = datetime(2026, 12, 2, 10, 30, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and not m.queue
+        _NOW[0] = datetime(2026, 12, 2, 12, 1, tzinfo=_TZ)                 # Fenster zu: A fällt aus, B läuft mit Netzstrom
+        await m._tick(None)
+        assert b["id"] in m.runs and "Netzstrom" in m.runs[b["id"]]["note"]
+        assert any("zu wenig PV-Überschuss" in e["why"] for e in m.st["log"])
+        assert m.st["acct"]["2026-12"][a["id"]]["x"] == 1
+        await m._end(b, "Test")
+        # genug Überschuss mitten im Fenster: Lauf startet sofort mit Hinweis
+        m.st["fired"] = []
+        _with_wb(hass, 1200.0)
+        _NOW[0] = datetime(2026, 12, 2, 11, 0, tzinfo=_TZ)
+        await m._tick(None)
+        assert a["id"] in m.runs and "PV-Überschuss 1200 W" in m.runs[a["id"]]["note"]
+    _run(go())
+
+
+def test_fuellstand_pool_stoppt_und_ueberspringt():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        hass.st["sensor.pool"] = "30"
+        p = await m.async_add({"name": "Pool", "kind": "pool", "entity": "switch.a", "level": "sensor.pool", "lv_min": 40, "lv_max": 80})
+        await m.async_plan(p["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "09:00", "off": 0, "flex": 0}], "min": 20})
+        _NOW[0] = datetime(2026, 12, 2, 9, 1, tzinfo=_TZ)
+        await m._tick(None)
+        assert p["id"] in m.runs                                            # Füllstand 30 < 40: nachfüllen, Wetter egal
+        hass.st["sensor.pool"] = "81"
+        await m._tick(None)
+        assert not m.runs and "Füllstand erreicht" in m.st["log"][-1]["why"]
+        m.st["fired"] = []
+        hass.st["sensor.pool"] = "70"                                       # über der Grenze: kein Nachfüllen
+        _NOW[0] = datetime(2026, 12, 2, 9, 2, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and "Füllstand ok" in m.st["log"][-1]["why"] and m.st["log"][-1]["sp"] == 0.0
+    _run(go())
+
+
+def test_licht_abrechnung_stunden_filter():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        hass.st["light.garten"] = "off"
+        hass.st["sun.sun"] = "below_horizon"
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a", "lpm": 10})
+        await m.async_opts(light={"entities": ["light.garten"], "after_sunset": True, "extra": 0}, filter_h=1)
+        await m.async_start_run(a["id"], 30)
+        assert hass.st["light.garten"] == "on"                               # nach Sonnenuntergang: Licht an
+        m.runs[a["id"]]["start"] -= 3600
+        await m._end(a, "Zeit abgelaufen")
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert hass.st["light.garten"] == "off"                              # extra 0: sofort wieder aus
+        mo = m.st["acct"]["2026-12"][a["id"]] if "2026-12" in m.st["acct"] else next(iter(m.st["acct"].values()))[a["id"]]
+        assert mo["r"] == 1 and mo["m"] >= 59 and mo["l"] > 0
+        assert m.st["hours"]["since"] >= 1.0 and m.st["hwarned"] is True
+        await m.async_filter()
+        assert m.st["hours"]["since"] == 0.0 and m.st["hwarned"] is False
+        # tagsüber bleibt das Licht aus, ein Lampe, die schon an war, wird nicht ausgeschaltet
+        hass.st["sun.sun"] = "above_horizon"
+        await m.async_start_run(a["id"], 5)
+        assert hass.st["light.garten"] == "off"
+    _run(go())
+
+
+def test_testlabor_schaltet_nichts():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        before = len(hass.services.calls)
+        r = await m.async_lab({"temp": 2, "wind": 10, "rain": False})
+        assert not r["zones"][0]["go"] and "Frost" in r["zones"][0]["why"]
+        r = await m.async_lab({"temp": 22, "wind": 5})
+        assert r["zones"][0]["go"]
+        r = await m.async_lab({"temp": 22, "wind": 5, "rain": True})
+        assert "Regen" in r["zones"][0]["why"]
+        assert "Wassermelder" in (await m.async_lab({"temp": 22, "melder": True}))["zones"][0]["why"]
+        assert len(hass.services.calls) == before and not m.runs and not m.st["log"]       # nichts geschaltet, nichts gebucht
+        for bad in ({"temp": 999}, {"wind": -1}, "x"):
+            try:
+                await m.async_lab(bad)
+                raise AssertionError(f"sollte abgelehnt werden: {bad}")
+            except mod.GartenFehler:
+                pass
+    _run(go())
+
+
+def test_erinnerungen_in_modul15():
+    async def go():
+        mod, m, hass = _plan_mgr()
+
+        class _Wm:
+            def __init__(self):
+                self.t, self.deleted = [], []
+
+            async def async_save_task(self, raw):
+                self.t.append(raw)
+                return {"ok": len(self.t) < 99, "id": f"t{len(self.t)}"}
+
+            async def async_delete(self, i):
+                self.deleted.append(i)
+
+        try:
+            await m.async_remind()
+            raise AssertionError("ohne Modul 15 sollte es einen Fehler geben")
+        except mod.GartenFehler:
+            pass
+        wm = _Wm()
+        hass.data = {"fenster_heizung": {"wartung": wm}}
+        r = await m.async_remind()
+        assert len(r["ids"]) == 3 and [t["name"] for t in wm.t][1] == "Garten: Anlage in Betrieb nehmen"
+        assert wm.t[1]["first"] == "2027-04-15" and wm.t[2]["first"] == "2026-10-15".replace("2026", "2027")   # heute ist der 2.12.2026
+        try:
+            await m.async_remind()
+            raise AssertionError("zweites Anlegen sollte abgelehnt werden")
+        except mod.GartenFehler:
+            pass
+    _run(go())
