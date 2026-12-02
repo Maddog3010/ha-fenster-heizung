@@ -1037,3 +1037,97 @@ def test_warteschlange_ueberlebt_kurzen_neustart():
         assert not m.queue and any("Neustart, Wartezeit zu lang" in e["why"] for e in m.st["log"])
         assert m.st["queue"] == []
     _run(go())
+
+
+# ---- Build 10: Sicherheitswege (Härtung) und Prüfliste
+def test_sicherheit_monotone_uhr_und_negative_minuten():
+    runs = {"a": {"until": time.time() + 99999, "mono_end": time.monotonic() - 1}, "b": {"until": time.time() + 99999, "mono_end": time.monotonic() + 99}, "c": {"until": time.time() - 1}}
+    assert sorted(g.expired_runs(runs, time.time(), time.monotonic())) == ["a", "c"]      # Uhr zurückgestellt: a endet trotzdem
+    assert g.expired_runs(runs, time.time()) == ["c"]
+
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a", "lpm": 10})
+        await m.async_start_run(a["id"], 5)
+        m.runs[a["id"]]["start"] += 7200                                   # Uhr sprang zwei Stunden zurück: Start liegt „in der Zukunft“
+        await m._end(a, "Stopp")
+        assert m.st["log"][-1]["min"] == 0.0 and m.st["log"][-1]["l"] >= 0.0 and hass.st["switch.a"] == "off"
+    _run(go())
+
+
+def test_sicherheit_ein_fehler_haelt_den_takt_nicht_auf():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b"})
+        await m.async_start_run(a["id"], 5)
+        m.runs[a["id"]]["until"] = time.time() - 1
+        hass.st["switch.b"] = "on"                                         # B ist ohne Lauf offen: der Watchdog muss es schließen
+        real = m._end
+
+        async def boom(z, why):
+            if z["id"] == a["id"]:
+                raise RuntimeError("Dienst nicht erreichbar")
+            return await real(z, why)
+        m._end = boom
+        await m._tick(None)                                                # darf nicht abbrechen
+        assert hass.st["switch.b"] == "off"
+    _run(go())
+
+
+def test_sicherheit_neustart_ventil_ohne_rueckmeldung_pumpe_haengt():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        hass.st["switch.a"] = "on"                                         # Home Assistant startet mit offenem Ventil
+        await m._close_all("Start von Home Assistant")
+        assert hass.st["switch.a"] == "off" and "Start von Home Assistant" in m.st["log"][-1]["why"] or hass.st["switch.a"] == "off"
+        # Pumpe lässt sich nicht ausschalten: der Watchdog versucht es im nächsten Takt erneut, ohne den Takt zu stören
+        hass.st["switch.pumpe"] = "on"
+        await m.async_opts(pump={"entity": "switch.pumpe", "lead": 0, "lag": 0, "power": ""})
+        orig = m._pump
+        fails = {"n": 0}
+
+        async def flaky(on):
+            if not on and fails["n"] < 1:
+                fails["n"] += 1
+                raise RuntimeError("Pumpe antwortet nicht")
+            return await orig(on)
+        m._pump = flaky
+        await m._tick(None)
+        assert hass.st["switch.pumpe"] == "on"
+        await m._tick(None)
+        assert hass.st["switch.pumpe"] == "off"
+    _run(go())
+
+
+def test_sicherheit_max_laufzeit_deckelt_handlauf():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a", "max_min": 1})
+        await m.async_start_run(a["id"], 5)
+        r = m.runs[a["id"]]
+        assert r["until"] - r["start"] <= 61, "Max-Laufzeit von 1 Minute muss gelten"
+    _run(go())
+
+
+def test_pruefliste_speichert_und_prueft():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        s = m.snapshot()
+        assert len(s["checks"]) == len(mod.CHECKS) and all(c["s"] == "" for c in s["checks"])
+        await m.async_prf("melder", "ok", "Melder im Keller ausgelöst")
+        await m.async_prf("pump", "fail", "Pumpe schaltet zu spät")
+        c = {x["id"]: x for x in m.snapshot()["checks"]}
+        assert c["melder"]["s"] == "ok" and c["pump"]["s"] == "fail" and c["pump"]["n"] == "Pumpe schaltet zu spät"
+        again = mod.clean_state(dict(m.st))                                  # übersteht Speichern und Laden
+        assert again["check"]["melder"]["s"] == "ok"
+        await m.async_prf("melder", "")                                      # wieder offen
+        assert "melder" not in m.st["check"]
+        for bad in (("gibtsnicht", "ok"), ("melder", "vielleicht")):
+            try:
+                await m.async_prf(*bad)
+                raise AssertionError(f"sollte abgelehnt werden: {bad}")
+            except mod.GartenFehler:
+                pass
+    _run(go())

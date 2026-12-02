@@ -183,6 +183,7 @@
     if (f.startsWith("gaxq") && this._gaMapChange(f, t)) return true;
     if (f.startsWith("gaxan") && this._gaAnChange(f, t)) return true;
     if (f.startsWith("gaxlb") && this._gaLabChange(f, t)) return true;
+    if (f.startsWith("gaxpr") && this._gaPrfChange(f, t)) return true;
     if (f === "gaxmin") { this._gaMin = { ...(this._gaMin || {}), [t.dataset.z]: +t.value }; return true; }
     const F = this._gaF; if (!F) return false;
     if (f === "gaxname") { F.name = t.value; return true; }
@@ -212,6 +213,8 @@
     else if (t === "pl") body = this._gaPlan();
     else if (t === "ab") body = this._gaAbr();
     else if (t === "lb") body = this._gaLab();
+    else if (t === "hl") body = this._gaHelp();
+    else if (t === "pr") body = this._gaPrf();
     else if (t === "gp") body = this._gaMap();
     else if (t === "an" || t === "bk") body = this._gaShot(t);
     else if (t === "hy") body = `<div class="card"><h2>${ic("tablet", 18)}Auch auf dem Handy</h2><div class="mut sm" style="margin:0 0 10px">Die Karte steht oben, Baukasten und Eigenschaften darunter. Bedient wird per Touch.</div><div class="gaph"><figure><div class="gashot"><img data-keep="1" src="${GA_IMG}ga-handy1.jpg" alt="Gartenplan auf dem Handy" loading="lazy" decoding="async"></div><figcaption>Ansicht</figcaption></figure><figure><div class="gashot"><img data-keep="1" src="${GA_IMG}ga-handy2.jpg" alt="Baukasten auf dem Handy" loading="lazy" decoding="async"></div><figcaption>Baukasten</figcaption></figure></div></div>`;
@@ -220,12 +223,13 @@
       <div class="card"><h2>${ic("puzzle", 18)}Weitere Ideen</h2><div class="gschips">${GA_IDEAS.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>
       <div class="card"><h2>${ic("info", 18)}Noch offen</h2><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6">${GA_OPEN.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
     return `${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>In Entwicklung (0.7)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten, und sie auf dem Gartenplan platzieren. Die Bilder in Ansicht und Baukasten sind Vorschauen, die Karte darin ist eine nachgezeichnete Skizze im OSM-Stil.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.10)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten, und sie auf dem Gartenplan platzieren. Hilfe und Prüfliste findest du in den Reitern. Die Bilder in Ansicht und Baukasten sind Vorschauen, die Karte darin ist eine nachgezeichnete Skizze im OSM-Stil.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
+    if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }
     if (a === "gaxtab") { this._gaT = b.dataset.k; try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, level: "", lv_min: 40, lv_max: 80, err: "" }; this._render(); }
     else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, level: z.level || "", lv_min: z.lv_min != null ? z.lv_min : 40, lv_max: z.lv_max != null ? z.lv_max : 80, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }

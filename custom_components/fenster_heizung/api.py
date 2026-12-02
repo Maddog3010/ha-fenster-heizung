@@ -2938,6 +2938,12 @@ async def ws_garten_lab(hass: HomeAssistant, connection, msg: dict) -> None:
     await _garten_do(hass, connection, msg, lambda m: m.async_lab(msg["scn"]))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_prf", vol.Required("cid"): str, vol.Required("s"): str, vol.Optional("n"): str})
+@websocket_api.async_response
+async def ws_garten_prf(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _garten_do(hass, connection, msg, lambda m: m.async_prf(msg["cid"], msg["s"], msg.get("n", "")))
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_check"})
 @websocket_api.async_response
 async def ws_garten_check(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -2946,7 +2952,7 @@ async def ws_garten_check(hass: HomeAssistant, connection, msg: dict) -> None:
 
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
-        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab,
+        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
