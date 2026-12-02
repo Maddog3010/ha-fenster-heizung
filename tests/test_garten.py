@@ -558,3 +558,21 @@ def test_regen_bleibt_ueber_neustart_und_luecke_wird_vermerkt():
         ctx = await m._wx_context(0)
         assert "Regen-Lücke durch Neustart" in ctx["note"] and ctx["rain24"] == 4.0
     _run(go())
+
+
+def test_modul9_tageswerte_ergaenzen_regen_und_temperatur():
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=_TZ)
+    days = {"2026-12-02": {"rain": 1.0}, "2026-12-01": {"rain": 4.0, "tmax": 20.0}}
+    assert g.rain_from_days(days, now) == 3.0 and g.rain_from_days({}, now) is None and g.rain_from_days({"2026-12-02": {}}, now) is None
+
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "sunny", "rain": 0.0})
+        hass.data["fenster_heizung"]["wetter"].days = {"2026-12-01": {"tmax": 30.0, "rain": 8.0}, "2026-11-30": {"tmax": 28.0}, "2026-12-02": {"rain": 0.0}}
+        nl = m._now_local()
+        assert m._rain24(nl) >= 8.0 * (1 - 6.2 / 24) - 0.01                 # Lücke bei den eigenen Stundenwerten: Modul 9 füllt auf
+        m.st["rain"] = {"2026-12-02T05": 20.0}
+        assert m._rain24(nl) == 20.0                                         # größerer Wert gilt
+        assert m._tmax()["2026-12-01"] == 30.0 and g.tmax_mean(m._tmax(), nl.date()) == 29.0
+        m.st["tmax"] = {"2026-12-01": 31.0}
+        assert m._tmax()["2026-12-01"] == 31.0                                # eigener Wert gewinnt
+    _run(go())

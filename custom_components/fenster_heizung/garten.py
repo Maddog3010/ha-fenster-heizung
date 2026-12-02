@@ -302,6 +302,20 @@ def tmax_mean(days: dict[str, float], today: date, n: int = 3) -> float | None:
     return round(sum(vals) / len(vals), 1) if vals else None
 
 
+def rain_from_days(days: dict[str, Any], now: datetime) -> float | None:
+    """Regen der letzten 24 Stunden, geschätzt aus den Tageswerten von Modul 9 (Regen heute plus der noch zählende Teil von gestern).
+
+    None, wenn Modul 9 weder für heute noch für gestern einen Wert hat (kein Regen-Sensor eingestellt)."""
+    def val(d: date) -> float | None:
+        x = (days.get(d.isoformat()) or {}).get("rain")
+        return float(x) if isinstance(x, (int, float)) else None
+    today, yest = val(now.date()), val(now.date() - timedelta(days=1))
+    if today is None and yest is None:
+        return None
+    part = 1.0 - (now.hour + now.minute / 60.0) / 24.0
+    return round((today or 0.0) + (yest or 0.0) * part, 2)
+
+
 def fc_rain(fc: list[dict[str, Any]], now: datetime, hours: int) -> float | None:
     """Vorhergesagte Regenmenge (mm) in den nächsten Stunden; None, wenn die Vorhersage keine Werte hat."""
     total, seen = 0.0, False
@@ -681,7 +695,7 @@ class GartenManager:
         soon = fc_rain(fc, datetime.now(timezone.utc), int(self.st["wx"]["soon_h"])) if fc else None
         factor, notes = int(self.st["factor"]), []
         if self.st["evap"]:
-            tm = tmax_mean(self.st["tmax"], nl.date())
+            tm = tmax_mean(self._tmax(), nl.date())
             if tm is not None:
                 factor = evap_factor(tm)
                 if factor != 100:
@@ -692,7 +706,24 @@ class GartenManager:
             notes.append("ohne Wetter")
         elif soon is None:
             notes.append("ohne Vorhersage")
-        return {"cur": cur, "soon": soon, "rain24": rain_last(self.st["rain"], nl, 24), "factor": factor, "note": " · ".join(notes)}
+        return {"cur": cur, "soon": soon, "rain24": self._rain24(nl), "factor": factor, "note": " · ".join(notes)}
+
+    def _m9_days(self) -> dict[str, Any]:
+        mgr = self._wetter()
+        d = getattr(mgr, "days", None) if mgr is not None else None
+        return d if isinstance(d, dict) else {}
+
+    def _rain24(self, nl: datetime) -> float:
+        """Regen der letzten 24 Stunden: eigene Stundenwerte, bei Lücken (Neustart) der Wert aus den Tageswerten von Modul 9, der größere gilt."""
+        own = rain_last(self.st["rain"], nl, 24)
+        m9 = rain_from_days(self._m9_days(), nl)
+        return round(max(own, m9), 2) if m9 is not None else own
+
+    def _tmax(self) -> dict[str, float]:
+        """Höchsttemperatur je Tag: Tageswerte aus Modul 9 (bis zu 30 Tage), ergänzt um die eigenen."""
+        out = {k: float(v["tmax"]) for k, v in self._m9_days().items() if isinstance(v, dict) and isinstance(v.get("tmax"), (int, float))}
+        out.update(self.st["tmax"])
+        return out
 
     def _decide(self, z: dict[str, Any], ctx: dict[str, Any]) -> str:
         soil = self._reading(z["soil"]) if z.get("soil") else None
@@ -805,7 +836,7 @@ class GartenManager:
                 "kinds": {k: {"name": v[0], "max_min": v[1], "lpm": LPM_DEFAULT[k]} for k, v in KINDS.items()}, "max_zones": MAX_ZONES,
                 "factor": self.st["factor"], "leak": self.st["leak"], "liters": liters_sum(self.st["liters"], nl.date()),
                 "saved": liters_sum(self.st["saved"], nl.date()), "wx": self.st["wx"], "evap": self.st["evap"],
-                "tmax3": tmax_mean(self.st["tmax"], nl.date()), "rain24": rain_last(self.st["rain"], nl, 24),
+                "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
     # ---- Zonen verwalten

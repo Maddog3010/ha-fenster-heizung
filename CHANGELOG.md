@@ -14,7 +14,7 @@ Elfte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.5 Build 5
 - **Jetzt prüfen:** zeigt für jede Zone, was der Zeitplan jetzt tun würde. Es wird nichts geschaltet.
 
 ### Hinweis
-Handläufe und Test-Läufe werden vom Wetter nie blockiert. Fehlen Wetterdaten (Modul 9 nicht eingerichtet oder keine Vorhersage), wird trotzdem gewässert, und der Verlauf vermerkt „ohne Wetter“ oder „ohne Vorhersage“. Die Regenmenge der letzten 24 Stunden zählt Modul 10 selbst mit und speichert sie alle 2 Minuten und beim Beenden, sie bleibt also über Neustarts erhalten. Regen, der fällt, während Home Assistant aus ist (länger als 10 Minuten), fehlt; der Verlauf vermerkt das 24 Stunden lang als „Regen-Lücke durch Neustart“.
+Handläufe und Test-Läufe werden vom Wetter nie blockiert. Fehlen Wetterdaten (Modul 9 nicht eingerichtet oder keine Vorhersage), wird trotzdem gewässert, und der Verlauf vermerkt „ohne Wetter“ oder „ohne Vorhersage“. Höchsttemperatur und Regen der letzten Tage liest Modul 10 aus den Tageswerten von Modul 9 (Regen nur, wenn dort ein Regen-Sensor eingestellt ist). Zusätzlich zählt Modul 10 den Regen stundenweise selbst mit und speichert ihn alle 2 Minuten und beim Beenden. Für „Regen der letzten 24 Stunden“ gilt der größere der beiden Werte. Regen, der fällt, während Home Assistant aus ist (länger als 10 Minuten), fehlt; der Verlauf vermerkt das 24 Stunden lang als „Regen-Lücke durch Neustart“.
 
 ## [2026.12.1b10] - 2026-12-02
 
