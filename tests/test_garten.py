@@ -383,3 +383,196 @@ if __name__ == "__main__":
         if n.startswith("test_"):
             f()
             print("ok", n)
+
+
+# ---- Build 5: Wetter-Check, Bodenfeuchte, Verdunstung, Spar-Bilanz
+def _wx(**kw):
+    return {**g.WX_DEFAULT, **kw}
+
+
+def test_wx_decide_reihenfolge_und_gruende():
+    z = {"soil": "", "wind_off": False}
+    ok = {"temp": 15.0, "wind": 10.0, "cond": "sunny", "rain": 0.0}
+    assert g.wx_decide(_wx(), z, ok, 0.0, 0.0, None) == ""
+    assert g.wx_decide(_wx(), z, {**ok, "temp": 1.5}, None, 0.0, None) == "Frost (1,5 °C)"
+    assert g.wx_decide(_wx(), z, {**ok, "wind": 41.0}, None, 0.0, None) == "Wind (41 km/h)"
+    assert g.wx_decide(_wx(), {**z, "wind_off": True}, {**ok, "wind": 41.0}, None, 0.0, None) == ""     # Wind je Zone aus
+    assert g.wx_decide(_wx(), z, {**ok, "cond": "rainy"}, None, 0.0, None) == "Regen jetzt"
+    assert g.wx_decide(_wx(rain_now=False), z, {**ok, "cond": "rainy"}, None, 0.0, None) == ""
+    assert g.wx_decide(_wx(), z, ok, 4.0, 0.0, None) == "Regen bald (4 mm)"
+    assert g.wx_decide(_wx(), z, ok, 2.0, 0.0, None) == ""                                               # genau Grenze: wässern
+    assert g.wx_decide(_wx(), z, ok, None, 6.0, None) == "Regen gestern (6 mm)"
+    assert g.wx_decide(_wx(), z, None, None, 0.0, None) == ""                                            # ohne Wetter: wässern
+
+
+def test_wx_decide_boden():
+    z = {"soil": "sensor.b", "soil_max": 60, "soil_min": 25}
+    ok = {"temp": 15.0, "wind": 10.0, "cond": "sunny", "rain": 0.0}
+    assert g.wx_decide(_wx(), z, ok, 0.0, 0.0, 62.0) == "Boden feucht (62 %)"
+    assert g.wx_decide(_wx(), z, ok, 0.0, 0.0, 41.0) == ""
+    # trockener Boden: Regen-Prüfungen zählen nicht, Frost und Wind schon
+    assert g.wx_decide(_wx(), z, {**ok, "cond": "rainy"}, 5.0, 9.0, 20.0) == ""
+    assert g.wx_decide(_wx(), z, {**ok, "temp": 0.0}, None, 0.0, 20.0).startswith("Frost")
+    assert g.wx_decide(_wx(), {"soil": "", "soil_max": 60}, ok, 0.0, 0.0, 99.0) == ""                    # ohne Sensor kein Bodenwert
+    assert g.wx_decide(_wx(), z, ok, 0.0, 0.0, None) == ""                                               # Sensor ohne Wert: ignorieren
+
+
+def test_evap_regen_und_temperatur_zaehler():
+    assert [g.evap_factor(t) for t in (10, 15, 20, 28, 30, 33, 40)] == [60, 60, 90, 110, 130, 130, 150]
+    now = datetime(2026, 12, 2, 9, 5, tzinfo=_TZ)
+    b: dict = {}
+    g.rain_add(b, now, 1.0)
+    g.rain_add(b, now - timedelta(hours=30), 5.0)
+    g.rain_add(b, now - timedelta(hours=2), 2.0)
+    assert g.rain_last(b, now, 24) == 3.0                     # 30 Stunden alt zählt nicht
+    g.rain_add(b, now + timedelta(hours=40), 0.1)              # 49 Stunden später: Altes wird entfernt
+    assert all(k >= (now - timedelta(hours=8)).strftime("%Y-%m-%dT%H") for k in b)
+    d: dict = {}
+    today = date(2026, 12, 2)
+    assert g.tmax_mean(d, today) is None
+    g.tmax_add(d, today, 8.0)
+    g.tmax_add(d, today, 6.0)
+    assert d[today.isoformat()] == 8.0 and g.tmax_mean(d, today) == 8.0          # nur heute: heutiger Wert
+    g.tmax_add(d, today - timedelta(days=1), 20.0)
+    g.tmax_add(d, today - timedelta(days=2), 30.0)
+    assert g.tmax_mean(d, today) == 25.0                                           # volle Vortage, ohne heute
+    fc = [{"t": "2026-12-02T09:00:00+01:00", "p": 1.0}, {"t": "2026-12-02T12:00:00+01:00", "p": 2.5}, {"t": "2026-12-02T20:00:00+01:00", "p": 9.0}]
+    assert g.fc_rain(fc, now, 6) == 3.5 and g.fc_rain([{"t": "x", "p": 1}, {"t": fc[0]["t"], "p": None}], now, 6) is None
+
+
+def test_clean_wx_und_zone_boden():
+    assert g.clean_wx(None) == g.WX_DEFAULT
+    assert g.clean_wx({"frost": "2,5", "soon_h": 8})["frost"] == 2.5
+    for bad in ({"frost": "x"}, {"wind": 500}, {"soon_h": 0}, {"rain_24": -1}):
+        try:
+            g.clean_wx(bad)
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    assert g.clean_wx({"frost": 999}, strict=False)["frost"] == 15.0
+    base = {"name": "A", "kind": "lawn", "entity": "switch.a"}
+    z = g.clean_zone({**base, "soil": "sensor.boden", "soil_max": 70, "soil_min": 0}, set(), 1.0, set())
+    assert z["soil"] == "sensor.boden" and z["soil_max"] == 70 and z["soil_min"] == 0
+    for bad in ({"soil": "switch.x"}, {"soil": "sensor.b", "soil_min": 70, "soil_max": 60}, {"soil_max": 0}):
+        try:
+            g.clean_zone({**base, **bad}, set(), 1.0, set())
+            raise AssertionError(f"sollte abgelehnt werden: {bad}")
+        except g.GartenFehler:
+            pass
+    old = g.clean_state({"zones": [{"id": "z1", "name": "A", "kind": "lawn", "entity": "switch.a"}]})
+    assert old["zones"][0]["soil"] == "" and old["zones"][0]["soil_max"] == 60 and old["evap"] is False and old["saved"] == {}
+
+
+class _Wx:
+    """Schein-Modul-9-Manager."""
+    def __init__(self, cur, fc=None):
+        self.cur, self.fc = cur, fc or []
+
+    def _read(self):
+        return self.cur
+
+    async def _forecast(self):
+        return self.fc
+
+
+def _sched_setup(cur, fc=None, **zone):
+    mod, m, hass = _plan_mgr()
+    hass.data = {"fenster_heizung": {"wetter": _Wx(cur, fc)}} if cur is not None else {}
+    _NOW[0] = datetime(2026, 12, 2, 6, 12, tzinfo=_TZ)
+    return mod, m, hass
+
+
+def test_zeitplan_ueberspringt_bei_regen_und_bucht_gespart():
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "rainy", "rain": 1.0})
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "06:10", "off": 0}], "min": 10})
+        await m._tick(None)
+        assert not m.runs and not m.queue
+        e = m.st["log"][-1]
+        assert e["why"] == "Zeitplan übersprungen: Regen jetzt" and e["sp"] == 80.0       # 8 l/min * 10 min
+        assert m.snapshot()["saved"]["today"] == 80.0
+        # Handlauf wird nie blockiert
+        await m.async_start_run(a["id"], 1)
+        assert a["id"] in m.runs
+    _run(go())
+
+
+def test_zeitplan_ohne_wetter_waessert_mit_hinweis_und_verdunstung():
+    async def go():
+        mod, m, hass = _sched_setup(None)
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "06:10", "off": 0}], "min": 10})
+        await m._tick(None)
+        assert a["id"] in m.runs and m.runs[a["id"]]["note"] == "ohne Wetter"
+        await m._end(m._zone(a["id"]), "Zeit abgelaufen")
+        assert m.st["log"][-1]["why"] == "Zeit abgelaufen · ohne Wetter"
+        # Verdunstung an: heiße Vortage verlängern den Lauf
+        mod, m, hass = _sched_setup({"temp": 20.0, "wind": 5.0, "cond": "sunny", "rain": 0.0}, [{"t": "2026-12-02T09:00:00+01:00", "p": 0.0}])
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "06:10", "off": 0}], "min": 10})
+        await m.async_opts(evap=True)
+        m.st["tmax"] = {"2026-12-01": 30.0, "2026-11-30": 31.0, "2026-11-29": 29.0}
+        await m._tick(None)
+        run = m.runs[a["id"]]
+        assert round(run["until"] - run["start"]) == 780 and run["note"] == "Hitze +30 %"     # 10 min * 130 %
+    _run(go())
+
+
+def test_wx_sample_zaehlt_regen_und_check_schaltet_nichts():
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "rainy", "rain": 3.6})
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a", "soil": "sensor.boden"})
+        hass.st["sensor.boden"] = "70"
+        m._wx_last = 1000.0
+        m._wx_sample(1060.0)                                   # 60 s mit 3,6 mm/h = 0,06 mm
+        assert m.st["rain"] and abs(sum(m.st["rain"].values()) - 0.06) < 1e-6 and m.st["tmax"]["2026-12-02"] == 12.0
+        res = await m.async_check()
+        assert res["zones"][0]["go"] is False and res["zones"][0]["why"] == "Regen jetzt" and not hass.services.calls
+        hass.data["fenster_heizung"]["wetter"].cur = {"temp": 12.0, "wind": 5.0, "cond": "sunny", "rain": 0.0}
+        assert (await m.async_check())["zones"][0]["why"] == "Boden feucht (70 %)"
+        await m.async_pause(1)
+        assert (await m.async_check())["zones"][0]["why"] == "Pause"
+    _run(go())
+
+
+def test_regen_bleibt_ueber_neustart_und_luecke_wird_vermerkt():
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "sunny", "rain": 0.0})
+        saved = {}
+
+        class _S:
+            async def async_load(self):
+                return saved or None
+
+            async def async_save(self, data):
+                saved.update(data)
+        m._store = _S()
+        m.st["rain"] = {"2026-12-02T05": 4.0}
+        m.async_stop()
+        await asyncio.sleep(0)
+        assert saved["rain"] == {"2026-12-02T05": 4.0} and saved["wx_t"] > 0
+        saved["wx_t"] = 1.0                                   # lange her: Lücke
+        await m.async_start()
+        assert m.st["rain"] == {"2026-12-02T05": 4.0}
+        ctx = await m._wx_context(0)
+        assert "Regen-Lücke durch Neustart" in ctx["note"] and ctx["rain24"] == 4.0
+    _run(go())
+
+
+def test_modul9_tageswerte_ergaenzen_regen_und_temperatur():
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=_TZ)
+    days = {"2026-12-02": {"rain": 1.0}, "2026-12-01": {"rain": 4.0, "tmax": 20.0}}
+    assert g.rain_from_days(days, now) == 3.0 and g.rain_from_days({}, now) is None and g.rain_from_days({"2026-12-02": {}}, now) is None
+
+    async def go():
+        mod, m, hass = _sched_setup({"temp": 12.0, "wind": 5.0, "cond": "sunny", "rain": 0.0})
+        hass.data["fenster_heizung"]["wetter"].days = {"2026-12-01": {"tmax": 30.0, "rain": 8.0}, "2026-11-30": {"tmax": 28.0}, "2026-12-02": {"rain": 0.0}}
+        nl = m._now_local()
+        assert m._rain24(nl) >= 8.0 * (1 - 6.2 / 24) - 0.01                 # Lücke bei den eigenen Stundenwerten: Modul 9 füllt auf
+        m.st["rain"] = {"2026-12-02T05": 20.0}
+        assert m._rain24(nl) == 20.0                                         # größerer Wert gilt
+        assert m._tmax()["2026-12-01"] == 30.0 and g.tmax_mean(m._tmax(), nl.date()) == 29.0
+        m.st["tmax"] = {"2026-12-01": 31.0}
+        assert m._tmax()["2026-12-01"] == 31.0                                # eigener Wert gewinnt
+    _run(go())

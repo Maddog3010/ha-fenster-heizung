@@ -1,10 +1,13 @@
-"""Modul 10: Garten & Bewässerung, Version 0.4 Build 4 (Zeitplan, Wasserzähler, Verlauf).
+"""Modul 10: Garten & Bewässerung, Version 0.5 Build 5 (Wetter-Check, Bodenfeuchte, Verdunstung).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
 Jahreszeit-Faktor in Prozent, Warteschlange (eine zweite Zone wartet bis zu 30 Minuten), Liter je Lauf (Wasserzähler,
-Durchfluss-Sensor oder Schätzwert l/min), Leck-Verdacht und Verlauf mit Grund. Es gibt noch keinen Regen-Check und keine
-Bodenfeuchte (Build 5): Der Zeitplan wässert bis dahin auch bei Regen; „Pause 24 h“ hält ihn an.
+Durchfluss-Sensor oder Schätzwert l/min), Leck-Verdacht und Verlauf mit Grund.
+Build 5: Vor jedem Zeitplan-Start prüft Modul 10 Frost, Wind, Regen (jetzt, bald, letzte 24 Stunden; Daten aus Modul 9) und
+den Bodenfeuchte-Sensor der Zone. Ein Lauf kann übersprungen werden; die gesparten Liter werden geschätzt. Optional ersetzt
+ein Verdunstungsfaktor nach der Höchsttemperatur den festen Jahreszeit-Faktor. Handläufe und Test-Läufe werden nie blockiert.
+Fehlen Wetterdaten, wird trotzdem gewässert und der Verlauf vermerkt „ohne Wetter“.
 
 Sicherheit, weil echte Ventile geschaltet werden:
 - Max-Laufzeit je Zone: kein Lauf dauert länger, auch wenn eine längere Dauer verlangt wird.
@@ -20,7 +23,7 @@ from __future__ import annotations
 import logging
 import re
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,6 +54,17 @@ LEAK_FLOW_LPM = 3.0     # Durchfluss ohne Lauf über diesem Wert in zwei Takten 
 LEAK_QUIET_S = 120      # so lange nach Start oder Ende eines Laufs wird nicht auf Lecks geprüft (Zähler hinkt nach)
 LEAK_REPEAT_S = 3600
 LITERS_DAYS = 400
+RAIN_HOURS_KEEP = 48    # so lange werden die selbst gezählten Regenmengen (je Stunde) aufbewahrt
+TMAX_DAYS = 10
+WX_SAVE_S = 120         # Regen- und Temperaturzähler höchstens so oft speichern (und beim Beenden)
+WX_GAP_S = 600          # war Home Assistant länger aus, gilt der Regen dieser Zeit als nicht gezählt
+WX_DEFAULT = {"frost": 3.0, "wind": 30.0, "rain_now": True, "rain_soon": 2.0, "soon_h": 6, "rain_24": 5.0}
+WET_CONDS = ("rainy", "pouring", "lightning-rainy", "hail", "snowy-rainy")
+SOIL_MAX_DEFAULT = 60
+SOIL_MIN_DEFAULT = 25
+# Verdunstung: (Höchsttemperatur bis einschließlich, Faktor in Prozent); darüber 150
+EVAP_STEPS = ((15.0, 60), (22.0, 90), (28.0, 110), (33.0, 130))
+EVAP_TOP = 150
 _SENS = re.compile(r"^sensor\.[a-z0-9_]{1,200}$")
 _HM = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _ENT = re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,200}$")
@@ -64,7 +78,8 @@ class GartenFehler(ValueError):
 
 
 def empty_state() -> dict[str, Any]:
-    return {"v": 2, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {}}
+    return {"v": 3, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {},
+            "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0}
 
 
 def _b36(n: int) -> str:
@@ -219,6 +234,130 @@ def liters_sum(liters: dict[str, float], today: date) -> dict[str, float]:
             "year": round(sum(v for k, v in liters.items() if k.startswith(f"{today.year}-")), 1)}
 
 
+def _fnum(v: Any, lo: float, hi: float, label: str, strict: bool, default: float) -> float:
+    try:
+        x = float(str(v).replace(",", "."))
+    except (TypeError, ValueError):
+        if strict:
+            raise GartenFehler(f"{label}: bitte eine Zahl") from None
+        return default
+    if not lo <= x <= hi:
+        if strict:
+            raise GartenFehler(f"{label}: {lo:g} bis {hi:g}")
+        return max(lo, min(hi, x))
+    return x
+
+
+def clean_wx(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Grenzwerte des Wetter-Checks. strict: Fehler melden (Eingabe); sonst Kaputtes durch Standardwerte ersetzen."""
+    out = dict(WX_DEFAULT)
+    if not isinstance(raw, dict):
+        return out
+    d = WX_DEFAULT
+    out["frost"] = round(_fnum(raw.get("frost", d["frost"]), -10, 15, "Frost-Grenze (°C)", strict, d["frost"]), 1)
+    out["wind"] = round(_fnum(raw.get("wind", d["wind"]), 5, 100, "Wind-Grenze (km/h)", strict, d["wind"]), 1)
+    out["rain_soon"] = round(_fnum(raw.get("rain_soon", d["rain_soon"]), 0, 50, "Regen bald (mm)", strict, d["rain_soon"]), 1)
+    out["rain_24"] = round(_fnum(raw.get("rain_24", d["rain_24"]), 0, 100, "Regen letzte 24 h (mm)", strict, d["rain_24"]), 1)
+    out["soon_h"] = int(_fnum(raw.get("soon_h", d["soon_h"]), 1, 24, "Stunden voraus", strict, d["soon_h"]))
+    out["rain_now"] = bool(raw.get("rain_now", d["rain_now"]))
+    return out
+
+
+def evap_factor(tmax: float) -> int:
+    """Faktor auf die Dauer nach der Höchsttemperatur (3-Tage-Mittel), in Prozent."""
+    for lim, f in EVAP_STEPS:
+        if tmax <= lim:
+            return f
+    return EVAP_TOP
+
+
+def rain_add(buckets: dict[str, float], now: datetime, mm: float) -> None:
+    """Regenmenge zur laufenden Stunde zählen und Alte entfernen."""
+    key = now.strftime("%Y-%m-%dT%H")
+    buckets[key] = round(buckets.get(key, 0.0) + mm, 3)
+    cut = (now - timedelta(hours=RAIN_HOURS_KEEP)).strftime("%Y-%m-%dT%H")
+    for k in [k for k in buckets if k < cut]:
+        del buckets[k]
+
+
+def rain_last(buckets: dict[str, float], now: datetime, hours: int = 24) -> float:
+    """Regenmenge der letzten Stunden (aus den selbst gezählten Stunden-Werten)."""
+    cut = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H")
+    return round(sum(v for k, v in buckets.items() if k > cut), 2)
+
+
+def tmax_add(days: dict[str, float], today: date, temp: float) -> None:
+    k = today.isoformat()
+    if k not in days or temp > days[k]:
+        days[k] = round(float(temp), 1)
+    for old in sorted(days)[:-TMAX_DAYS]:
+        del days[old]
+
+
+def tmax_mean(days: dict[str, float], today: date, n: int = 3) -> float | None:
+    """Mittel der Höchsttemperatur der letzten n vollen Tage; gibt es keine, gilt der heutige Wert bis jetzt."""
+    vals = [days[(today - timedelta(days=i)).isoformat()] for i in range(1, n + 1) if (today - timedelta(days=i)).isoformat() in days]
+    if not vals and today.isoformat() in days:
+        vals = [days[today.isoformat()]]
+    return round(sum(vals) / len(vals), 1) if vals else None
+
+
+def rain_from_days(days: dict[str, Any], now: datetime) -> float | None:
+    """Regen der letzten 24 Stunden, geschätzt aus den Tageswerten von Modul 9 (Regen heute plus der noch zählende Teil von gestern).
+
+    None, wenn Modul 9 weder für heute noch für gestern einen Wert hat (kein Regen-Sensor eingestellt)."""
+    def val(d: date) -> float | None:
+        x = (days.get(d.isoformat()) or {}).get("rain")
+        return float(x) if isinstance(x, (int, float)) else None
+    today, yest = val(now.date()), val(now.date() - timedelta(days=1))
+    if today is None and yest is None:
+        return None
+    part = 1.0 - (now.hour + now.minute / 60.0) / 24.0
+    return round((today or 0.0) + (yest or 0.0) * part, 2)
+
+
+def fc_rain(fc: list[dict[str, Any]], now: datetime, hours: int) -> float | None:
+    """Vorhergesagte Regenmenge (mm) in den nächsten Stunden; None, wenn die Vorhersage keine Werte hat."""
+    total, seen = 0.0, False
+    for h in fc:
+        try:
+            t = datetime.fromisoformat(str(h.get("t")))
+        except (TypeError, ValueError):
+            continue
+        p = h.get("p")
+        if t < now + timedelta(hours=hours) and isinstance(p, (int, float)):
+            total += float(p)
+            seen = True
+    return round(total, 1) if seen else None
+
+
+def _n(x: float, d: int = 0) -> str:
+    return f"{x:.{d}f}".replace(".", ",")
+
+
+def wx_decide(wx: dict[str, Any], zone: dict[str, Any], cur: dict[str, Any] | None, soon_mm: float | None, rain24: float, soil: float | None) -> str:
+    """Grund, warum ein Zeitplan-Lauf ausfällt; leer heißt: wässern. Die erste zutreffende Bedingung entscheidet."""
+    cur = cur or {}
+    t = cur.get("temp")
+    if isinstance(t, (int, float)) and t < wx["frost"]:
+        return f"Frost ({_n(t, 1)} °C)"
+    w = cur.get("wind")
+    if isinstance(w, (int, float)) and not zone.get("wind_off") and w > wx["wind"]:
+        return f"Wind ({_n(w)} km/h)"
+    has_soil = bool(zone.get("soil")) and soil is not None
+    if not (has_soil and soil < zone.get("soil_min", SOIL_MIN_DEFAULT)):   # trockener Boden: Regen zählt nicht
+        rate = cur.get("rain")
+        if wx["rain_now"] and (cur.get("cond") in WET_CONDS or (isinstance(rate, (int, float)) and rate >= 0.1)):
+            return "Regen jetzt"
+        if soon_mm is not None and soon_mm > wx["rain_soon"]:
+            return f"Regen bald ({_n(soon_mm)} mm)"
+        if rain24 > wx["rain_24"]:
+            return f"Regen gestern ({_n(rain24)} mm)"
+    if has_soil and soil >= zone.get("soil_max", SOIL_MAX_DEFAULT):
+        return f"Boden feucht ({_n(soil)} %)"
+    return ""
+
+
 def clean_name(raw: Any) -> str:
     name = " ".join(str(raw or "").split())[:40]
     if not name:
@@ -262,9 +401,19 @@ def clean_zone(inp: dict[str, Any], used_ids: set[str], now: float, other_entiti
         raise GartenFehler("Wassermenge: bitte Liter pro Minute als Zahl") from err
     if not 0.1 <= lpm <= 200:
         raise GartenFehler("Wassermenge: 0,1 bis 200 Liter pro Minute")
+    soil = str(inp.get("soil") or "").strip()
+    if soil and not _SENS.match(soil):
+        raise GartenFehler("Bodenfeuchte: bitte einen Sensor wählen")
+    sm = inp.get("soil_max")
+    sn = inp.get("soil_min")
+    soil_max = int(_fnum(SOIL_MAX_DEFAULT if sm in (None, "") else sm, 1, 100, "Nicht wässern ab (%)", True, SOIL_MAX_DEFAULT))
+    soil_min = int(_fnum(SOIL_MIN_DEFAULT if sn in (None, "") else sn, 0, 99, "Sofort wässern unter (%)", True, SOIL_MIN_DEFAULT))
+    if soil and soil_min >= soil_max:
+        raise GartenFehler("Bodenfeuchte: „Sofort wässern unter“ muss kleiner sein als „Nicht wässern ab“")
     plan = clean_plan(inp["plan"]) if "plan" in inp else default_plan()
     return {"id": zid or new_id(used_ids, now), "name": clean_name(inp.get("name")), "kind": kind, "entity": ent,
-            "max_min": max_min, "area": round(area, 1), "src": src, "sensor": sensor, "lpm": round(lpm, 1), "plan": plan}
+            "max_min": max_min, "area": round(area, 1), "src": src, "sensor": sensor, "lpm": round(lpm, 1), "plan": plan,
+            "soil": soil, "soil_max": soil_max, "soil_min": soil_min, "wind_off": bool(inp.get("wind_off"))}
 
 
 def clean_state(raw: Any) -> dict[str, Any]:
@@ -287,20 +436,28 @@ def clean_state(raw: Any) -> dict[str, Any]:
         if isinstance(e, dict) and isinstance(e.get("t"), (int, float)):
             st["log"].append({"t": float(e["t"]), "zone": str(e.get("zone", ""))[:10], "name": str(e.get("name", ""))[:40],
                               "min": round(float(e.get("min", 0) or 0), 1), "why": str(e.get("why", ""))[:80],
-                              "l": round(float(e.get("l", 0) or 0), 1), "src": str(e.get("src", ""))[:12]})
+                              "l": round(float(e.get("l", 0) or 0), 1), "src": str(e.get("src", ""))[:12],
+                              "sp": round(float(e.get("sp", 0) or 0), 1)})
     try:
         st["pause_until"] = float(raw.get("pause_until") or 0.0)
         st["factor"] = max(30, min(200, int(raw.get("factor", 100))))
     except (TypeError, ValueError):
         pass
     st["leak"] = bool(raw.get("leak", True))
+    st["evap"] = bool(raw.get("evap", False))
+    try:
+        st["wx_t"] = float(raw.get("wx_t") or 0.0)
+    except (TypeError, ValueError):
+        pass
+    st["wx"] = clean_wx(raw.get("wx"), strict=False)
+    for key, keep in (("liters", LITERS_DAYS), ("saved", LITERS_DAYS), ("rain", RAIN_HOURS_KEEP + 1), ("tmax", TMAX_DAYS)):
+        if isinstance(raw.get(key), dict):
+            for k, v in sorted(raw[key].items())[-keep:]:
+                try:
+                    st[key][str(k)[:13]] = round(float(v), 3 if key == "rain" else 1)
+                except (TypeError, ValueError):
+                    continue
     st["fired"] = [str(k) for k in (raw.get("fired") or [])][-200:]
-    if isinstance(raw.get("liters"), dict):
-        for k, v in list(raw["liters"].items())[-LITERS_DAYS:]:
-            try:
-                st["liters"][str(k)[:10]] = round(float(v), 1)
-            except (TypeError, ValueError):
-                continue
     return st
 
 
@@ -346,7 +503,8 @@ def service_for(entity: str, on: bool) -> tuple[str, str]:
 
 def public_zone(z: dict[str, Any]) -> dict[str, Any]:
     return {"id": z["id"], "name": z["name"], "kind": z["kind"], "entity": z["entity"], "max_min": z["max_min"], "area": z["area"],
-            "src": z.get("src", "est"), "sensor": z.get("sensor", ""), "lpm": z.get("lpm", 0), "plan": z.get("plan") or default_plan()}
+            "src": z.get("src", "est"), "sensor": z.get("sensor", ""), "lpm": z.get("lpm", 0), "plan": z.get("plan") or default_plan(),
+            "soil": z.get("soil", ""), "soil_max": z.get("soil_max", SOIL_MAX_DEFAULT), "soil_min": z.get("soil_min", SOIL_MIN_DEFAULT), "wind_off": bool(z.get("wind_off"))}
 
 
 class GartenManager:
@@ -367,12 +525,17 @@ class GartenManager:
         self._flow_hits: dict[str, int] = {}
         self._quiet_until = 0.0
         self._leak_last = 0.0
+        self._wx_last = 0.0
+        self._wx_saved = 0.0
+        self._wx_gap_until = 0.0
 
     # ---- Start, Stopp, Speichern
     async def async_start(self) -> None:
         from homeassistant.helpers.event import async_track_time_interval  # noqa: PLC0415
 
         self.st = clean_state(await self._store.async_load())
+        gap = time.time() - self.st["wx_t"] if self.st["wx_t"] else 0.0
+        self._wx_gap_until = time.time() + 86400 if gap > WX_GAP_S else 0.0   # 24 Stunden lang auf die Lücke hinweisen
         await self._close_all("Start von Home Assistant")
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
 
@@ -384,6 +547,8 @@ class GartenManager:
             unsub()
         self._timers.clear()
         self.queue.clear()
+        self.st["wx_t"] = time.time()
+        self.hass.async_create_task(self._store.async_save(self.st))   # Regen- und Temperaturzähler nicht verlieren
         if self.runs:
             self.hass.async_create_task(self._close_all("Entladen"))
 
@@ -412,9 +577,9 @@ class GartenManager:
             return None
         return liters_from_state(s.state, s.attributes.get("unit_of_measurement") if getattr(s, "attributes", None) else None)
 
-    def _log(self, zone: dict[str, Any], minutes: float, why: str, liters: float = 0.0, src: str = "") -> None:
-        self.st["log"].append({"t": time.time(), "zone": zone["id"], "name": zone["name"], "min": round(minutes, 1), "why": why,
-                               "l": round(liters, 1), "src": src})
+    def _log(self, zone: dict[str, Any], minutes: float, why: str, liters: float = 0.0, src: str = "", saved: float = 0.0) -> None:
+        self.st["log"].append({"t": time.time(), "zone": zone["id"], "name": zone["name"], "min": round(minutes, 1), "why": why[:80],
+                               "l": round(liters, 1), "src": src, "sp": round(saved, 1)})
         del self.st["log"][:-LOG_MAX]
         self._save()
 
@@ -450,6 +615,8 @@ class GartenManager:
                 self.st["liters"][day] = round(self.st["liters"].get(day, 0.0) + lit, 1)
                 for k in sorted(self.st["liters"])[:-LITERS_DAYS]:
                     del self.st["liters"][k]
+            if run.get("note"):
+                why = f"{why} · {run['note']}"
             self._log(zone, minutes, why, lit if not run.get("test") else 0.0, run.get("src", ""))
             self._fire(zone, "stop", why)
         elif why:
@@ -474,6 +641,7 @@ class GartenManager:
                 if v is not None:
                     r.setdefault("flows", []).append(v)
         try:
+            self._wx_sample(now)
             await self._schedule(now)
             await self._leak_check(now)
         except Exception:  # noqa: BLE001 - Zeitplan und Leck-Prüfung dürfen den Takt (Watchdog) nie anhalten
@@ -484,18 +652,105 @@ class GartenManager:
         a = getattr(s, "attributes", None) or {}
         return sun_today(a.get("next_rising"), a.get("next_setting"), now_local.date(), now_local.tzinfo)
 
+    def _wetter(self):
+        from .const import DOMAIN  # noqa: PLC0415
+
+        return (getattr(self.hass, "data", None) or {}).get(DOMAIN, {}).get("wetter")
+
+    def _wx_sample(self, now: float) -> None:
+        """Alle 30 Sekunden: Regenmenge und Höchsttemperatur aus Modul 9 mitzählen (für „Regen gestern“ und Verdunstung)."""
+        last = self._wx_last or now
+        self._wx_last = now
+        self.st["wx_t"] = now
+        mgr = self._wetter()
+        if mgr is None:
+            return
+        try:
+            cur = mgr._read()  # noqa: SLF001 - Modul 9 liefert die aktuellen Werte (Temperatur, Wind, Zustand, Regen)
+        except Exception:  # noqa: BLE001
+            return
+        nl = self._now_local()
+        if isinstance(cur.get("temp"), (int, float)):
+            tmax_add(self.st["tmax"], nl.date(), cur["temp"])
+        rate = cur.get("rain")
+        if isinstance(rate, (int, float)) and rate > 0:
+            rain_add(self.st["rain"], nl, float(rate) * min(max(now - last, 0.0), 120.0) / 3600.0)
+        if now - self._wx_saved >= WX_SAVE_S:
+            self._wx_saved = now
+            self._save()
+
+    async def _wx_context(self, now: float) -> dict[str, Any]:
+        """Wetterlage für den Zeitplan: aktuelle Werte, Regen bald, Regen letzte 24 h, Faktor und Hinweis für den Verlauf."""
+        nl = self._now_local()
+        mgr = self._wetter()
+        cur, fc = None, []
+        if mgr is not None:
+            try:
+                cur = mgr._read()  # noqa: SLF001
+                fc = await mgr._forecast()  # noqa: SLF001
+            except Exception:  # noqa: BLE001 - kein Wetter heißt: trotzdem wässern
+                _LOGGER.debug("Garten: Wetterdaten nicht lesbar", exc_info=True)
+        if cur is not None and cur.get("temp") is None and cur.get("cond") is None:
+            cur = None
+        soon = fc_rain(fc, datetime.now(timezone.utc), int(self.st["wx"]["soon_h"])) if fc else None
+        factor, notes = int(self.st["factor"]), []
+        if self.st["evap"]:
+            tm = tmax_mean(self._tmax(), nl.date())
+            if tm is not None:
+                factor = evap_factor(tm)
+                if factor != 100:
+                    notes.append(f"{'Hitze' if factor > 100 else 'kühl'} {'+' if factor > 100 else '−'}{abs(factor - 100)} %")
+        if self._wx_gap_until > time.time():
+            notes.append("Regen-Lücke durch Neustart")
+        if cur is None:
+            notes.append("ohne Wetter")
+        elif soon is None:
+            notes.append("ohne Vorhersage")
+        return {"cur": cur, "soon": soon, "rain24": self._rain24(nl), "factor": factor, "note": " · ".join(notes)}
+
+    def _m9_days(self) -> dict[str, Any]:
+        mgr = self._wetter()
+        d = getattr(mgr, "days", None) if mgr is not None else None
+        return d if isinstance(d, dict) else {}
+
+    def _rain24(self, nl: datetime) -> float:
+        """Regen der letzten 24 Stunden: eigene Stundenwerte, bei Lücken (Neustart) der Wert aus den Tageswerten von Modul 9, der größere gilt."""
+        own = rain_last(self.st["rain"], nl, 24)
+        m9 = rain_from_days(self._m9_days(), nl)
+        return round(max(own, m9), 2) if m9 is not None else own
+
+    def _tmax(self) -> dict[str, float]:
+        """Höchsttemperatur je Tag: Tageswerte aus Modul 9 (bis zu 30 Tage), ergänzt um die eigenen."""
+        out = {k: float(v["tmax"]) for k, v in self._m9_days().items() if isinstance(v, dict) and isinstance(v.get("tmax"), (int, float))}
+        out.update(self.st["tmax"])
+        return out
+
+    def _decide(self, z: dict[str, Any], ctx: dict[str, Any]) -> str:
+        soil = self._reading(z["soil"]) if z.get("soil") else None
+        return wx_decide(self.st["wx"], z, ctx["cur"], ctx["soon"], ctx["rain24"], soil)
+
     async def _schedule(self, now: float) -> None:
         nl = self._now_local()
         rise, sset = self._sun(nl)
         fired = set(self.st["fired"])
+        ctx: dict[str, Any] | None = None
         for zid, idx, t in due_starts(self.st["zones"], nl, fired, rise, sset):
             fired.add(f"{nl.date().isoformat()}:{zid}:{idx}")
             z = self._zone(zid)
             if self.st["pause_until"] > now:
                 self._log(z, 0.0, "Zeitplan übersprungen: Pause", src="Zeitplan")
                 continue
-            m, capped = scheduled_minutes(z, self.st["factor"])
-            self.queue.append({"zid": zid, "minutes": m, "capped": capped, "deadline": now + QUEUE_MIN * 60})
+            if ctx is None:
+                ctx = await self._wx_context(now)
+            m, capped = scheduled_minutes(z, ctx["factor"])
+            why = self._decide(z, ctx)
+            if why:
+                saved = round(float(z.get("lpm", 0)) * m, 1)
+                day = nl.date().isoformat()
+                self.st["saved"][day] = round(self.st["saved"].get(day, 0.0) + saved, 1)
+                self._log(z, 0.0, f"Zeitplan übersprungen: {why}", src="Zeitplan", saved=saved)
+                continue
+            self.queue.append({"zid": zid, "minutes": m, "capped": capped, "deadline": now + QUEUE_MIN * 60, "note": ctx["note"]})
         keep = [k for k in fired if k[:10] >= (nl.date() - timedelta(days=2)).isoformat()]
         if keep != self.st["fired"]:
             self.st["fired"] = keep[-200:]
@@ -509,7 +764,7 @@ class GartenManager:
                 self._log(z, 0.0, "Zeitplan übersprungen: andere Zone lief zu lange", src="Zeitplan")
                 continue
             try:
-                await self._begin(z, q["minutes"] * 60, src="Zeitplan")
+                await self._begin(z, q["minutes"] * 60, src="Zeitplan", note=q.get("note", ""))
             except GartenFehler as err:
                 self._log(z, 0.0, f"Zeitplan übersprungen: {err}"[:80], src="Zeitplan")
         for q in list(self.queue):
@@ -518,6 +773,19 @@ class GartenManager:
                 z = next((x for x in self.st["zones"] if x["id"] == q["zid"]), None)
                 if z is not None:
                     self._log(z, 0.0, "Zeitplan übersprungen: andere Zone lief zu lange", src="Zeitplan")
+
+    async def async_check(self) -> dict[str, Any]:
+        """Was würde der Zeitplan jetzt tun? Für die Taste „Jetzt prüfen“; schaltet nichts."""
+        ctx = await self._wx_context(time.time())
+        paused = self.st["pause_until"] > time.time()
+        out = []
+        for z in self.st["zones"]:
+            m, _c = scheduled_minutes(z, ctx["factor"])
+            why = "Pause" if paused else self._decide(z, ctx)
+            out.append({"id": z["id"], "name": z["name"], "go": not why, "why": why, "min": m})
+        cur = ctx["cur"] or {}
+        return {"zones": out, "factor": ctx["factor"], "note": ctx["note"], "temp": cur.get("temp"), "wind": cur.get("wind"),
+                "cond": cur.get("cond"), "soon": ctx["soon"], "rain24": ctx["rain24"]}
 
     async def _leak_check(self, now: float) -> None:
         if not self.st["leak"] or self.runs or now < self._quiet_until:
@@ -545,7 +813,7 @@ class GartenManager:
             self._leak_last = now
             _LOGGER.warning("Garten: Leck-Verdacht: %s", hit)
             await self._close_all("Leck-Verdacht: Ventile geschlossen")
-            self.st["log"].append({"t": now, "zone": "", "name": "Garten", "min": 0.0, "why": ("Leck-Verdacht: " + hit)[:80], "l": 0.0, "src": ""})
+            self.st["log"].append({"t": now, "zone": "", "name": "Garten", "min": 0.0, "why": ("Leck-Verdacht: " + hit)[:80], "l": 0.0, "src": "", "sp": 0.0})
             self._save()
             try:
                 await self.hass.services.async_call("persistent_notification", "create", {
@@ -567,6 +835,8 @@ class GartenManager:
         return {"zones": zones, "log": self.st["log"][-30:][::-1], "pause_until": self.st["pause_until"], "now": now,
                 "kinds": {k: {"name": v[0], "max_min": v[1], "lpm": LPM_DEFAULT[k]} for k, v in KINDS.items()}, "max_zones": MAX_ZONES,
                 "factor": self.st["factor"], "leak": self.st["leak"], "liters": liters_sum(self.st["liters"], nl.date()),
+                "saved": liters_sum(self.st["saved"], nl.date()), "wx": self.st["wx"], "evap": self.st["evap"],
+                "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
     # ---- Zonen verwalten
@@ -597,7 +867,7 @@ class GartenManager:
         self._save()
         return public_zone(z)
 
-    async def async_opts(self, factor: Any = None, leak: Any = None) -> dict[str, Any]:
+    async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -608,8 +878,12 @@ class GartenManager:
             self.st["factor"] = f
         if leak is not None:
             self.st["leak"] = bool(leak)
+        if evap is not None:
+            self.st["evap"] = bool(evap)
+        if wx is not None:
+            self.st["wx"] = clean_wx(wx)
         self._save()
-        return {"factor": self.st["factor"], "leak": self.st["leak"]}
+        return {"factor": self.st["factor"], "leak": self.st["leak"], "evap": self.st["evap"], "wx": self.st["wx"]}
 
     async def async_remove(self, zid: str) -> dict[str, Any]:
         z = self._zone(zid)
@@ -621,7 +895,7 @@ class GartenManager:
         return {"id": zid}
 
     # ---- Handlauf, Stopp, Pause, Test
-    async def _begin(self, zone: dict[str, Any], seconds: float, *, test: bool = False, src: str = "Hand") -> float:
+    async def _begin(self, zone: dict[str, Any], seconds: float, *, test: bool = False, src: str = "Hand", note: str = "") -> float:
         """Ventil öffnen, auf die Rückmeldung warten. Gibt die Reaktionszeit zurück (Sekunden), sonst Fehler."""
         from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
         import asyncio  # noqa: PLC0415
@@ -635,7 +909,7 @@ class GartenManager:
             raise GartenFehler("Das Ventil ist gerade nicht erreichbar")
         t0 = time.time()
         m0 = self._reading(zone["sensor"]) if zone.get("src") == "meter" and zone.get("sensor") else None
-        self.runs[zone["id"]] = {"start": t0, "until": t0 + seconds, "test": test, "src": "Test" if test else src, "m0": m0, "flows": []}
+        self.runs[zone["id"]] = {"start": t0, "until": t0 + seconds, "test": test, "src": "Test" if test else src, "m0": m0, "flows": [], "note": note}
         self._quiet_until = t0 + LEAK_QUIET_S
         try:
             await self._switch(zone, True)
