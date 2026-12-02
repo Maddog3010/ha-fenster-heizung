@@ -1,4 +1,4 @@
-"""Modul 10: Garten & Bewässerung, Version 0.10 Build 10 (Härtung, Hilfe, Prüfliste).
+"""Modul 10: Garten & Bewässerung, Version 0.10 Build 12 (Winterpause, Fehler-Meldungen).
 
 Der Nutzer legt Zonen an (Name, Art, Ventil, Max-Laufzeit) und startet einen Handlauf oder einen Test-Lauf.
 Build 4: Wochenplan je Zone (Tage, bis zu drei Startzeiten als Uhrzeit, nach Sonnenaufgang oder vor Sonnenuntergang, Dauer),
@@ -69,6 +69,8 @@ CHECKS = (
     ("pv", "Start bei PV-Überschuss", "Nur mit PV: Ein Lauf startet im Fenster, sobald der Überschuss reicht. Der Verlauf nennt die Watt."),
     ("level", "Pool oder Zisterne nachfüllen", "Nur mit Füllstand-Sensor: Der Lauf startet unter der Grenze und stoppt beim Ziel."),
     ("cost", "Kosten und Abrechnung", "Die Kosten im Verlauf und in der Abrechnung passen zu deinen Preisen."),
+    ("winter", "Winterpause", "Mit eingeschalteter Winterpause startet der Zeitplan nicht, ein Handlauf geht, und die Erinnerung zum Entleeren kommt einmal."),
+    ("alert", "Test-Meldung", "„Test-Meldung senden“ in der Karte Anlage erscheint in Home Assistant und, mit Dienst, auf dem Handy."),
     ("phone", "Gartenplan am Handy", "Zone verschieben, Größe ändern, drehen und zoomen: alles klappt mit dem Finger."),
 )
 CHECK_IDS = tuple(c[0] for c in CHECKS)
@@ -81,6 +83,7 @@ LEAK_METER_L = 15.0     # Zähler steigt ohne Lauf um so viele Liter zwischen zw
 LEAK_FLOW_LPM = 3.0     # Durchfluss ohne Lauf über diesem Wert in zwei Takten hintereinander: Leck-Verdacht
 LEAK_QUIET_S = 120      # so lange nach Start oder Ende eines Laufs wird nicht auf Lecks geprüft (Zähler hinkt nach)
 LEAK_REPEAT_S = 3600
+ALERT_REPEAT_S = 3600
 LITERS_DAYS = 400
 RAIN_HOURS_KEEP = 48    # so lange werden die selbst gezählten Regenmengen (je Stunde) aufbewahrt
 TMAX_DAYS = 10
@@ -120,12 +123,53 @@ class GartenFehler(ValueError):
     """Eingabe oder Zustand, den der Nutzer beheben kann (kein Programmfehler)."""
 
 
+WINTER_DEFAULT = {"on": False, "auto": False, "from": 11, "to": 3, "noted": ""}
+_NOTIFY_SVC = re.compile(r"^notify\.[a-z0-9_]+$")
+
+
+def clean_winter(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Winterpause: von Hand an oder automatisch von Monat bis Monat (z. B. 11 bis 3)."""
+    out = dict(WINTER_DEFAULT)
+    if not isinstance(raw, dict):
+        return out
+    out["on"] = bool(raw.get("on"))
+    out["auto"] = bool(raw.get("auto"))
+    for k in ("from", "to"):
+        try:
+            v = int(raw.get(k, out[k]))
+        except (TypeError, ValueError):
+            if strict:
+                raise GartenFehler("Winterpause: Monat als Zahl 1 bis 12") from None
+            continue
+        if not 1 <= v <= 12:
+            if strict:
+                raise GartenFehler("Winterpause: Monat als Zahl 1 bis 12")
+            continue
+        out[k] = v
+    out["noted"] = str(raw.get("noted") or "")[:12]
+    return out
+
+
+def winter_season(w: dict[str, Any], today: date) -> str:
+    """Kennung der Winterzeit (Jahr, in dem sie begann); leer, wenn gerade keine Winterpause gilt."""
+    if w.get("on"):
+        return "manuell"
+    if not w.get("auto"):
+        return ""
+    a, b, m = w["from"], w["to"], today.month
+    inside = (a <= m <= b) if a <= b else (m >= a or m <= b)
+    if not inside:
+        return ""
+    return str(today.year if m >= a else today.year - 1)
+
+
 def empty_state() -> dict[str, Any]:
     return {"v": 3, "zones": [], "log": [], "pause_until": 0.0, "factor": 100, "leak": True, "fired": [], "liters": {},
             "wx": dict(WX_DEFAULT), "evap": False, "rain": {}, "tmax": {}, "saved": {}, "wx_t": 0.0, "syms": [],
             "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {},
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
-            "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {}}
+            "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {},
+            "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}}
 
 
 def _b36(n: int) -> str:
@@ -790,6 +834,10 @@ def clean_state(raw: Any) -> dict[str, Any]:
         st["warn"] = WARN_DEFAULT
     st["warned"] = str(raw.get("warned") or "")[:10]
     st["light"] = clean_light(raw.get("light"), strict=False)
+    st["winter"] = clean_winter(raw.get("winter"), strict=False)
+    al = raw.get("alerts")
+    svc = str(al.get("svc") or "").strip() if isinstance(al, dict) else ""
+    st["alerts"] = {"svc": svc if _NOTIFY_SVC.match(svc) else ""}
     try:
         st["filter_h"] = max(0, min(10000, int(raw.get("filter_h", FILTER_H_DEFAULT))))
     except (TypeError, ValueError):
@@ -904,6 +952,7 @@ class GartenManager:
         self._flow_hits: dict[str, int] = {}
         self._quiet_until = 0.0
         self._leak_last = 0.0
+        self._alert_last: dict[str, float] = {}
         self._wx_last = 0.0
         self._wx_saved = 0.0
         self._wx_gap_until = 0.0
@@ -1106,13 +1155,34 @@ class GartenManager:
             self.st["log"].append({"t": now, "zone": "", "name": "Garten", "min": 0.0, "why": ("Wassermelder: " + names)[:80], "l": 0.0, "src": "", "sp": 0.0, "c": 0.0, "kwh": 0.0})
             self._save()
             await self._notify("fenster_heizung_garten_melder", "Garten: Wassermelder",
-                               f"{names} meldet Wasser. Alle Garten-Ventile und die Pumpe wurden geschlossen. Zeitplan und Handläufe bleiben gesperrt, bis der Melder trocken ist.")
+                               f"{names} meldet Wasser. Alle Garten-Ventile und die Pumpe wurden geschlossen. Zeitplan und Handläufe bleiben gesperrt, bis der Melder trocken ist.", push=True)
 
-    async def _notify(self, nid: str, title: str, message: str) -> None:
+    async def _notify(self, nid: str, title: str, message: str, push: bool = False) -> None:
         try:
             await self.hass.services.async_call("persistent_notification", "create", {"title": title, "message": message, "notification_id": nid})
         except Exception:  # noqa: BLE001
             _LOGGER.warning("Garten: Meldung nicht gesendet", exc_info=True)
+        svc = self.st["alerts"]["svc"]
+        if push and svc:
+            try:
+                dom, name = svc.split(".", 1)
+                await self.hass.services.async_call(dom, name, {"title": title, "message": message})
+            except Exception:  # noqa: BLE001 - Push ist Beigabe, ein Fehler darf nichts aufhalten
+                _LOGGER.warning("Garten: Push über %s nicht gesendet", svc, exc_info=True)
+
+    async def _alert(self, key: str, title: str, message: str) -> None:
+        """Fehlermeldung (persistente Meldung plus Push), je Art höchstens einmal pro Stunde."""
+        now = time.time()
+        if now - self._alert_last.get(key, 0.0) < ALERT_REPEAT_S:
+            return
+        self._alert_last[key] = now
+        await self._notify("fenster_heizung_garten_" + key, title, message, push=True)
+
+    async def async_alert_test(self) -> dict[str, Any]:
+        if not self.st["alerts"]["svc"]:
+            raise GartenFehler("Bitte zuerst einen Meldungs-Dienst eintragen, z. B. notify.mobile_app_dein_handy")
+        await self._notify("fenster_heizung_garten_test", "Garten: Test-Meldung", "So sieht eine Fehlermeldung aus der Bewässerung aus.", push=True)
+        return {}
 
     # ---- Gartenlicht beim Abendlauf
     def _light_want(self) -> bool:
@@ -1249,6 +1319,23 @@ class GartenManager:
         elif why:
             self._log(zone, 0.0, why)
 
+    def _winter_now(self) -> str:
+        return winter_season(self.st["winter"], self._now_local().date())
+
+    async def _winter_check(self) -> None:
+        """Beginnt die Winterpause, einmal pro Winter an das Entleeren erinnern und wartende Läufe verwerfen."""
+        season = self._winter_now()
+        if not season:
+            return
+        if self.queue:
+            self.queue.clear()
+        w = self.st["winter"]
+        if w["noted"] != season:
+            w["noted"] = season
+            self._save()
+            await self._notify("fenster_heizung_garten_winter", "Garten: Winterpause",
+                               "Der Zeitplan der Bewässerung ruht. Bitte vor dem Frost die Leitungen entleeren, das Wasser am Haupthahn absperren und Zisterne oder Pumpe frostfrei machen. Handläufe gehen weiter.")
+
     async def _hours_warn(self) -> None:
         """Einmal melden, wenn die Pumpe seit der letzten Filter-Reinigung die eingestellten Betriebsstunden erreicht hat."""
         lim, h = self.st["filter_h"], self.st["hours"]
@@ -1294,6 +1381,7 @@ class GartenManager:
             _LOGGER.warning("Garten: Ventil %s war offen ohne Lauf, geschlossen", z["entity"])
             try:
                 await self._end(z, "Watchdog: Ventil war offen")
+                await self._alert("watchdog", "Garten: Ventil war offen", f"Das Ventil der Zone „{z['name']}“ stand offen, ohne dass ein Lauf gestartet war. Es wurde geschlossen.")
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Garten: Watchdog bei %s fehlgeschlagen", zid, exc_info=True)
         if not self.runs and self._pump_timer is None and self._pump_is_on():
@@ -1313,6 +1401,10 @@ class GartenManager:
                 if v is not None:
                     r.setdefault("flows", []).append(v)
         self._sync_queue(now)
+        try:
+            await self._winter_check()
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Winterpause-Prüfung fehlgeschlagen", exc_info=True)
         try:
             await self._melder_check(now)
         except Exception:  # noqa: BLE001
@@ -1446,6 +1538,9 @@ class GartenManager:
             if self.st["pause_until"] > now:
                 self._log(z, 0.0, "Zeitplan übersprungen: Pause", src="Zeitplan")
                 continue
+            if self._winter_now():
+                self._log(z, 0.0, "Zeitplan übersprungen: Winterpause", src="Zeitplan")
+                continue
             if ctx is None:
                 ctx = await self._wx_context(now)
             m, capped = scheduled_minutes(z, ctx["factor"])
@@ -1513,7 +1608,7 @@ class GartenManager:
         out = []
         for z in self.st["zones"]:
             m, _c = scheduled_minutes(z, ctx["factor"])
-            why = "Pause" if paused else self._decide(z, ctx)
+            why = "Pause" if paused else ("Winterpause" if self._winter_now() else self._decide(z, ctx))
             out.append({"id": z["id"], "name": z["name"], "go": not why, "why": why, "min": m})
         cur = ctx["cur"] or {}
         return {"zones": out, "factor": ctx["factor"], "note": ctx["note"], "temp": cur.get("temp"), "wind": cur.get("wind"),
@@ -1547,11 +1642,7 @@ class GartenManager:
             await self._close_all("Leck-Verdacht: Ventile geschlossen")
             self.st["log"].append({"t": now, "zone": "", "name": "Garten", "min": 0.0, "why": ("Leck-Verdacht: " + hit)[:80], "l": 0.0, "src": "", "sp": 0.0})
             self._save()
-            try:
-                await self.hass.services.async_call("persistent_notification", "create", {
-                    "title": "Garten: Leck-Verdacht", "message": f"{hit}. Alle Garten-Ventile wurden geschlossen. Bitte prüfen.", "notification_id": "fenster_heizung_garten_leck"})
-            except Exception:  # noqa: BLE001
-                _LOGGER.warning("Garten: Meldung nicht gesendet", exc_info=True)
+            await self._notify("fenster_heizung_garten_leck", "Garten: Leck-Verdacht", f"{hit}. Alle Garten-Ventile wurden geschlossen. Bitte prüfen.", push=True)
 
     # ---- Anzeige
     def snapshot(self) -> dict[str, Any]:
@@ -1575,6 +1666,7 @@ class GartenManager:
                 "water_src": self._price_ct("wasser"), "light": self.st["light"], "filter_h": self.st["filter_h"],
                 "hours": {"total": round(self.st["hours"]["total"], 1), "since": round(self.st["hours"]["since"], 1)},
                 "checks": [{"id": c[0], "t": c[1], "e": c[2], **self.st["check"].get(c[0], {"s": "", "n": ""})} for c in CHECKS],
+                "winter": {**self.st["winter"], "active": bool(self._winter_now())}, "alerts": self.st["alerts"],
                 "acct": self.st["acct"], "remind_done": bool(self.st["remind"]), "surplus": self._pv_surplus(), "year": nl.year,
                 "sun": {"rise": rise.strftime("%H:%M") if rise else None, "set": sset.strftime("%H:%M") if sset else None}}
 
@@ -1623,7 +1715,7 @@ class GartenManager:
 
     async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
                          melder: Any = None, water: Any = None, warn: Any = None, light: Any = None,
-                         filter_h: Any = None) -> dict[str, Any]:
+                         filter_h: Any = None, winter: Any = None, alerts: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -1672,6 +1764,18 @@ class GartenManager:
             if not 0 <= fh <= 10000:
                 raise GartenFehler("Filter: 0 bis 10000 Stunden")
             self.st["filter_h"] = fh
+        if winter is not None:
+            w = clean_winter(winter)
+            if w["on"] and not self.st["winter"]["on"]:
+                w["noted"] = ""          # frisch eingeschaltet: Hinweis noch einmal senden
+            else:
+                w["noted"] = self.st["winter"]["noted"]
+            self.st["winter"] = w
+        if alerts is not None:
+            svc = str((alerts or {}).get("svc") or "").strip() if isinstance(alerts, dict) else ""
+            if svc and not _NOTIFY_SVC.match(svc):
+                raise GartenFehler("Meldungs-Dienst: bitte so, z. B. notify.mobile_app_dein_handy")
+            self.st["alerts"] = {"svc": svc}
         self._save()
         return {"factor": self.st["factor"], "leak": self.st["leak"], "evap": self.st["evap"], "wx": self.st["wx"], "pump": self.st["pump"],
                 "melder": self.st["melder"], "water": self.st["water"], "warn": self.st["warn"]}
@@ -1726,6 +1830,7 @@ class GartenManager:
                 _LOGGER.warning("Garten: Ventil %s nicht geschlossen", zone["entity"], exc_info=True)
             await self._pump_off_now()
             self._log(zone, 0.0, "Abbruch: Ventil hat nicht geschaltet")
+            await self._alert("ventil", "Garten: Ventil hat nicht geschaltet", f"Der Lauf der Zone „{zone['name']}“ wurde abgebrochen: das Ventil hat nicht geschaltet. Ventil und Pumpe sind geschlossen. Bitte Ventil und Batterie prüfen.")
             raise
         react = time.time() - t0
         if not test:

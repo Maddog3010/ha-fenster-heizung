@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b18] - 2026-12-02
+
+Achtzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 12.
+
+### Neu
+- **Winterpause.** In der Karte „Anlage“ ruht der Zeitplan von Hand oder jedes Jahr automatisch von Monat bis Monat (Voreinstellung November bis März). Handläufe und Test-Läufe gehen weiter. Beim Beginn kommt einmal die Erinnerung, Leitungen zu entleeren. „Jetzt prüfen“, der Verlauf und der Reiter „Jetzt“ zeigen die Winterpause.
+- **Fehler melden.** Wassermelder, Leck-Verdacht, ein Ventil, das offen stand oder nicht schaltet, melden sich in Home Assistant. Mit einem Dienst wie `notify.mobile_app_dein_handy` kommt die Meldung auch aufs Handy, je Art höchstens einmal pro Stunde. Mit „Test-Meldung senden“ lässt sich das prüfen.
+- Die Prüfliste hat zwei neue Schritte (Winterpause, Test-Meldung), die Hilfe einen neuen Abschnitt.
+
 ## [2026.12.1b17] - 2026-12-02
 
 Siebzehnte Testversion nach `2026.11.5`: Modul 10 (Garten & Bewässerung) 0.10 Build 11.

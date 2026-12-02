@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 import pathlib
 import sys
 import types
+import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
 spec = importlib.util.spec_from_file_location("garten_t", ROOT / "garten.py")
@@ -1130,4 +1131,56 @@ def test_pruefliste_speichert_und_prueft():
                 raise AssertionError(f"sollte abgelehnt werden: {bad}")
             except mod.GartenFehler:
                 pass
+    _run(go())
+
+
+def test_winterpause_haelt_zeitplan_an_und_erinnert_einmal():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        await m.async_plan(a["id"], {"on": True, "days": [2], "starts": [{"mode": "time", "t": "06:10", "off": 0}], "min": 10})
+        with pytest.raises(mod.GartenFehler):
+            await m.async_opts(winter={"on": False, "auto": True, "from": 13, "to": 3})
+        await m.async_opts(winter={"on": True})
+        _NOW[0] = datetime(2026, 12, 2, 6, 12, tzinfo=_TZ)
+        await m._tick(None)
+        assert not m.runs and "Winterpause" in m.st["log"][-1]["why"]
+        n = sum(1 for c in hass.services.calls_all if c[0] == "persistent_notification")
+        assert n == 1
+        await m._tick(None)
+        assert sum(1 for c in hass.services.calls_all if c[0] == "persistent_notification") == 1   # nur einmal
+        assert m.snapshot()["winter"]["active"] is True
+        chk = await m.async_check()
+        assert chk["zones"][0]["why"] == "Winterpause"
+        await m.async_start_run(a["id"], 1)                                                              # Handlauf geht weiter
+        assert a["id"] in m.runs
+    _run(go())
+
+
+def test_winterpause_automatisch_nach_monaten():
+    mod, m, hass = _plan_mgr()
+    w = mod.clean_winter({"auto": True, "from": 11, "to": 3})
+    assert mod.winter_season(w, datetime(2026, 12, 2).date()) == "2026"
+    assert mod.winter_season(w, datetime(2027, 2, 1).date()) == "2026"
+    assert mod.winter_season(w, datetime(2027, 6, 1).date()) == ""
+    assert mod.winter_season(mod.clean_winter({}), datetime(2026, 12, 2).date()) == ""
+
+
+def test_fehler_meldung_mit_push_und_begrenzung():
+    async def go():
+        mod, m, hass = _plan_mgr(responds=False)
+        with pytest.raises(mod.GartenFehler):
+            await m.async_opts(alerts={"svc": "notify mobile"})
+        await m.async_opts(alerts={"svc": "notify.mobile_app_handy"})
+        a = await m.async_add({"name": "A", "kind": "lawn", "entity": "switch.a"})
+        for _ in range(2):
+            with pytest.raises(mod.GartenFehler):
+                await m._begin(a, 60)
+        pushes = [c for c in hass.services.calls_all if c == ("notify", "mobile_app_handy")]
+        assert len(pushes) == 1                                                                      # zweiter Abbruch innerhalb einer Stunde: keine neue Meldung
+        await m.async_alert_test()
+        assert len([c for c in hass.services.calls_all if c == ("notify", "mobile_app_handy")]) == 2
+        await m.async_opts(alerts={"svc": ""})
+        with pytest.raises(mod.GartenFehler):
+            await m.async_alert_test()
     _run(go())

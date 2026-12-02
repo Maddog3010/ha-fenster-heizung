@@ -66,7 +66,7 @@
     const log = real && D.log && D.log.length ? `<h3 style="margin:14px 0 6px;font-size:.9rem">Verlauf</h3><div class="galog">${D.log.slice(0, 8).map((e) => `<div><span>${new Date(e.t * 1000).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span><b>${esc(e.name)}</b><span>${e.min ? e.min + " min" : ""}${e.l ? " · " + Math.round(e.l) + " l" : ""}${e.sp ? " · " + Math.round(e.sp) + " l gespart" : ""}${e.c ? " · " + this._gaEur(e.c) : ""}${e.kwh ? " · " + e.kwh + " kWh" : ""}</span><em>${esc(e.src ? e.src + ": " : "")}${esc(e.why)}</em></div>`).join("")}</div>` : "";
     const btns = real && adm ? `<div class="gabtns"><button class="btn2" data-act="gaxpause" data-h="${pu ? 0 : 24}"${this._gaBusy ? " disabled" : ""}>${pu ? "Pause beenden" : "Pause 24 h"}</button>${pu ? `<span class="mut sm">Pause bis ${new Date(pu * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })}. Sie gilt für den Zeitplan, Handläufe gehen weiter.</span>` : ""}</div>` : "";
     const mb = D && D.melder_block ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div><b>Gesperrt: ${esc(D.melder_block)}.</b><br><span class="mut">Alle Ventile sind zu. Zeitplan und Handläufe laufen wieder, sobald der Melder trocken ist.</span></div></div>` : "";
-    return `<div class="card"><h2>${ic("drop", 18)}Jetzt im Garten${real ? "" : ` <span class="gasmr">Beispielwerte</span>`}</h2>${mb}${chips}<div class="gazg">${cards}</div>${btns}${hint}${log}</div>`;
+    return `<div class="card"><h2>${ic("drop", 18)}Jetzt im Garten${real ? "" : ` <span class="gasmr">Beispielwerte</span>`}</h2>${mb}${D && D.winter && D.winter.active ? `<div class="gachips" style="margin:0 0 8px"><span class="gachip" style="--c:#60a5fa"><i></i>Winterpause: der Zeitplan ruht</span></div>` : ""}${chips}<div class="gazg">${cards}</div>${btns}${hint}${log}</div>`;
   }
   /* Reiter „Zonen“: anlegen, bearbeiten, löschen */
   _gaZones() {
@@ -213,7 +213,7 @@
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
-    if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind") { this._gaAnAct(a); return; }
+    if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }
     if (a === "gaxtab") { this._gaT = b.dataset.k; try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
