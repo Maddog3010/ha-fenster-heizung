@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b21] - 2026-12-03
+
+Einundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch.
+
+### Neu
+- **Modul 4 · Speicherkosten „Automatisch“:** Der Speicher wird nicht mehr als gratis gerechnet. Die Integration merkt sich, woher die gespeicherte Energie kam: Sonne zählt mit der Einspeisevergütung, Netzstrom mit dem Strompreis, dazu der Verlust beim Laden und Entladen (Standard 90 %). Daraus entsteht ein laufender Mischpreis je kWh im Speicher, auch über einen Neustart hinweg. Die Ersparnis eines Geräts ist Strompreis minus Mischpreis und kann in Einzelfällen 0 oder leicht negativ sein, zum Beispiel nach einer Ladung aus dem Netz.
+- **Herkunft beim Laden:** Sonne und Netz speisen Haus und Speicher anteilig. Das ist eine Näherung mit den vorhandenen Sensoren (Solar, Netz, Batterie).
+- **Einstellung „Speicherkosten“:** Drei Möglichkeiten: **Automatisch**, **Fester Wert** (eigener Betrag in ct/kWh) und **Kostenlos (0)**. Bei „Automatisch“ lässt sich der **Wirkungsgrad** einstellen. Neuer Hilfetext: Der Speicher wird teils aus dem Netz geladen und kostet dann Geld.
+- **Kachel „Speicher kostet aktuell“:** Mischpreis in ct/kWh mit Balken für Sonne und Netz sowie Verlust, dazu **heute** und **im Monat** geladene kWh mit Anteil Sonne und Ø Ladepreis. Solange noch zu wenig gemerkt ist, steht dort „vorläufig“ oder der feste Wert.
+- **Monatswerte:** Die Ladung des Speichers wird pro Tag gespeichert und monatsweise für den Coach-Bericht bereitgestellt.
+- **Hinweis für bestehende Einstellungen:** Wer „Fester Wert“ oder „Kostenlos“ nutzt, behält seine Einstellung und sieht einen Tipp mit dem Knopf „Auf Automatisch stellen“. Nichts wird ungefragt umgestellt.
+
+### Geändert
+- Neue Einstellungen starten mit „Automatisch“. Bis genug Daten da sind (unter 0,2 kWh gemerkt), gilt der feste Wert.
+
 ## [2026.12.1b20] - 2026-12-03
 
 Zwanzigste Testversion nach `2026.11.5`: Garantie-Hinweis im Morgen-Briefing.
