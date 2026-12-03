@@ -121,8 +121,20 @@
       <div class="mut sm" style="margin:4px 0 10px">${S.total || 0} Garantien · ${(S.soon || 0) + (S.due || 0)} enden bald · ${S.over || 0} abgelaufen · ${esc(stamp)}</div>
       ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${adm_}</div>`;
   }
+  /* Karte „Labs“ oben in Modul 15: Kurzfassung, die große Karte steht unter „Termine“ */
+  _lab_ga() {
+    const G = this._wt().gar;
+    if (!G) return `<div class="mut sm">Die Wartung wird noch geladen.</div>`;
+    const jump = `<button class="btn2" data-act="waxgjump" style="margin-top:10px">${ic("shield", 16)} Zu den Garantien</button>`;
+    if (!G.on) return `<div style="font-size:1.05rem;margin:2px 0 4px"><b>Noch nicht verbunden</b></div><div class="mut sm">${this._admin() ? "Die Verbindung schaltest du in der Karte „Garantien aus der Haus-Akte“ ein." : "Ein Administrator schaltet die Verbindung ein."}</div>${this._admin() ? jump : ""}`;
+    const S = G.sum || {}, today = this._wt().today || "";
+    const bald = (S.soon || 0) + (S.due || 0);
+    const stamp = G.at ? `Zuletzt von der App: ${this._wtDay(G.at.slice(0, 10))}${G.at.slice(0, 10) === today ? " (heute)" : ""}` : "Noch nichts von der App erhalten";
+    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div><div class="mut sm">${esc(stamp)}</div>${jump}`;
+  }
   _wtGarAct(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
+    if (a === "waxgjump") { if (this._waTab() !== "t") { this._waT = "t"; try { localStorage.setItem("fh_wa_tab", "t"); } catch (_) { /* privater Modus */ } this._render(); } setTimeout(() => { const e = this.shadowRoot.querySelector(".wtg"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
     if (a === "waxgall") { this._wtGall = !this._wtGall; this._render(); }
     else if (a === "waxgon") call({ on: true }, (r) => { this._wtGa = { url: r.url, path: r.path }; this._toast("Verbindung eingeschaltet – Adresse unten"); });
     else if (a === "waxgoff") { if (!this._wtGoff) { this._wtGoff = true; this._render(); return; } this._wtGoff = false; call({ on: false }, () => { this._wtGa = null; this._toast("Verbindung aus, Garantien gelöscht"); }); }

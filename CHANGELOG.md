@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b23] - 2026-12-03
+
+Dreiundzwanzigste Testversion nach `2026.11.5`: Die Lab-Karte der Garantien zeigt jetzt etwas an.
+
+### Geändert
+- **Modul 15, Garantien:** Die Lab-Karte oben in der Wartung zeigte nur „Diese Funktion kann gerade nichts anzeigen“. Sie zeigt jetzt die Kurzfassung (Anzahl, „enden bald“, „abgelaufen“, letzter Stand der App) und den Knopf „Zu den Garantien“, der zur großen Karte unter „Termine“ springt. Ist die Verbindung noch aus, steht dort „Noch nicht verbunden“.
+
 ## [2026.12.1b22] - 2026-12-03
 
 Zweiundzwanzigste Testversion nach `2026.11.5`: Feinschliff bei den Garantien aus der Haus-Akte.

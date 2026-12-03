@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b22";
+const FE_VER = "2026.12.1b23";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -25975,8 +25975,20 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <div class="mut sm" style="margin:4px 0 10px">${S.total || 0} Garantien · ${(S.soon || 0) + (S.due || 0)} enden bald · ${S.over || 0} abgelaufen · ${esc(stamp)}</div>
       ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${adm_}</div>`;
   }
+  /* Karte „Labs“ oben in Modul 15: Kurzfassung, die große Karte steht unter „Termine“ */
+  _lab_ga() {
+    const G = this._wt().gar;
+    if (!G) return `<div class="mut sm">Die Wartung wird noch geladen.</div>`;
+    const jump = `<button class="btn2" data-act="waxgjump" style="margin-top:10px">${ic("shield", 16)} Zu den Garantien</button>`;
+    if (!G.on) return `<div style="font-size:1.05rem;margin:2px 0 4px"><b>Noch nicht verbunden</b></div><div class="mut sm">${this._admin() ? "Die Verbindung schaltest du in der Karte „Garantien aus der Haus-Akte“ ein." : "Ein Administrator schaltet die Verbindung ein."}</div>${this._admin() ? jump : ""}`;
+    const S = G.sum || {}, today = this._wt().today || "";
+    const bald = (S.soon || 0) + (S.due || 0);
+    const stamp = G.at ? `Zuletzt von der App: ${this._wtDay(G.at.slice(0, 10))}${G.at.slice(0, 10) === today ? " (heute)" : ""}` : "Noch nichts von der App erhalten";
+    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div><div class="mut sm">${esc(stamp)}</div>${jump}`;
+  }
   _wtGarAct(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
+    if (a === "waxgjump") { if (this._waTab() !== "t") { this._waT = "t"; try { localStorage.setItem("fh_wa_tab", "t"); } catch (_) { /* privater Modus */ } this._render(); } setTimeout(() => { const e = this.shadowRoot.querySelector(".wtg"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
     if (a === "waxgall") { this._wtGall = !this._wtGall; this._render(); }
     else if (a === "waxgon") call({ on: true }, (r) => { this._wtGa = { url: r.url, path: r.path }; this._toast("Verbindung eingeschaltet – Adresse unten"); });
     else if (a === "waxgoff") { if (!this._wtGoff) { this._wtGoff = true; this._render(); return; } this._wtGoff = false; call({ on: false }, () => { this._wtGa = null; this._toast("Verbindung aus, Garantien gelöscht"); }); }
