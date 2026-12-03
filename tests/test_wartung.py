@@ -206,12 +206,13 @@ class _Services:
 
 class _Hass:
     def __init__(self):
-        self.bus, self.services = _Bus(), _Services()
+        self.bus, self.services, self.data = _Bus(), _Services(), {}
 
 
 def _gmgr(data=None):
     m = W.WartungManager(_Hass())
     m._store.data = data
+    m._max = lambda: True
     m._gar_hook_on = lambda: None
     m._gar_hook_off = lambda: None
     run(m.async_start())
@@ -326,3 +327,27 @@ def test_gar_kaputter_speicher_und_diagnose_ohne_namen():
 def test_alte_tasks_bleiben_unveraendert_im_snapshot():
     snap = run(_mgr().snapshot())
     assert snap["sum"]["total"] == 0 and "gar" in snap
+
+
+def test_gar_nur_mit_sponsor_max():
+    m = _gmgr()
+    m._max = lambda: False
+    r = run(m.async_gar_set(on=True))
+    assert r["ok"] is False and r["err"] == "max" and m.gar_path() == ""
+    assert run(m.async_gar_set(renew=True))["err"] == "max"
+    m._max = lambda: True
+    run(m.async_gar_set(on=True))
+    run(m.async_gar_receive(_nutzlast(("A", "", "2026-11-25"))))
+    m.hass.bus.events.clear()
+    m._max = lambda: False  # Max endet: keine Erinnerung mehr
+    m.gar["done"] = []
+    assert run(m.gar_remind()) == 0 and m.hass.bus.events == []
+
+
+def test_max_ohne_sponsor_verwaltung_ist_aus():
+    m = W.WartungManager(_Hass())
+    assert m._max() is False
+    m.hass.data["fenster_heizung"] = {"sponsor": types.SimpleNamespace(is_max=lambda: True)}
+    assert m._max() is True
+    m.hass.data["fenster_heizung"] = {"sponsor": types.SimpleNamespace(is_max=lambda: 1 / 0)}
+    assert m._max() is False

@@ -81,7 +81,7 @@
   /* ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen, Ampel wie bei den Terminen) ---- */
   _wtGar() {
     const G = this._wt().gar, adm = this._admin();
-    if (!G) return "";
+    if (!G || !this._labOn("ga")) return "";
     if (!G.on) {
       if (!adm) return "";
       return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
@@ -152,7 +152,7 @@
     if (this._wtSending) return; this._wtSending = true;
     this._hass.callWS(msg).then((r) => {
       if (r && r.tasks) this._wtD = { d: r, ts: Date.now() };
-      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen", lead: "Dieser Vorlauf ist nicht erlaubt", notify: "Der Dienst muss mit notify. beginnen" }[r.err] || "Hat nicht geklappt");
+      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen", max: "Nur mit Sponsor Max", lead: "Dieser Vorlauf ist nicht erlaubt", notify: "Der Dienst muss mit notify. beginnen" }[r.err] || "Hat nicht geklappt");
       else if (ok) ok(r);
     }).catch((e) => this._toast("Nicht gespeichert: " + ((e && e.message) || e))).finally(() => { this._wtSending = false; this._render(); });
   }

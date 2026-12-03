@@ -7,6 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Neunzehnte Testversion nach `2026.11.5`: Garantien aus der Haus-Akte in Modul 15.
 
 ### Neu
+- **Labs, nur für Sponsor Max:** „Garantien aus der Haus-Akte“ (Modul 15 Wartung & Erinnerungen). Das Lab ist ab Werk aus und nur mit Sponsor Max sichtbar. Ohne Max nimmt Home Assistant keine Garantien an und sendet keine Meldungen, auch der Webhook antwortet dann mit 403.
 - **Modul 15 Wartung & Erinnerungen:** Garantien aus der iPhone-App „Haus-Akte“. Die App schickt Name, Raum und Enddatum jeder Garantie per Webhook. Unter „Termine“ erscheint eine Karte „Garantien aus der Haus-Akte“ mit derselben Ampel wie die Termine (im Plan, bald, endet gleich, abgelaufen). Vor dem Ablauf gibt es eine Meldung (Vorlauf 7, 14, 30, 60 oder 90 Tage, jede Garantie nur einmal) als Ereignis `fenster_heizung_garantie_bald` und, wenn gewünscht, über einen `notify.*`-Dienst.
 - Die Verbindung ist aus, bis ein Administrator sie in der Karte einschaltet. Die Webhook-Adresse sehen nur Administratoren, sie lässt sich erneuern. Beim Ausschalten werden die empfangenen Garantien gelöscht. Es gibt kein eigenes Modul, die Diagnose zeigt nur Zahlen ohne Namen.
 

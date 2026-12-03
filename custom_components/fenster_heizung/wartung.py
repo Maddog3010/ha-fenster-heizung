@@ -397,6 +397,14 @@ class WartungManager:
         return {"ok": True, **(await self.snapshot())}
 
     # ---- Garantien aus der Haus-Akte
+    def _max(self) -> bool:
+        """Garantien aus der Haus-Akte sind ein Lab nur für Sponsor Max (wie das Briefing)."""
+        sm = self.hass.data.get(DOMAIN, {}).get("sponsor") if self.hass is not None else None
+        try:
+            return bool(sm and sm.is_max())
+        except Exception:  # noqa: BLE001 - ohne Prüfung kein Zugriff
+            return False
+
     def gar_view(self, today: date | None = None) -> dict[str, Any]:
         """Für die Oberfläche (lesen dürfen alle). Die Webhook-Adresse steht nicht darin, die bekommen nur Administratoren."""
         today = today or self._today()
@@ -438,6 +446,8 @@ class WartungManager:
                 data = await request.json()
             except ValueError:
                 raise GarError("Die Nachricht ist kein JSON.") from None
+            if not self._max():
+                return web.json_response({"ok": False, "fehler": "Garantien aus der Haus-Akte gibt es nur mit Sponsor Max."}, status=403)
             res = await self.async_gar_receive(data)
         except GarError as err:
             return web.json_response({"ok": False, "fehler": str(err)}, status=400)
@@ -454,6 +464,8 @@ class WartungManager:
     async def gar_remind(self) -> int:
         """Erinnerung für Garantien im Vorlauf, jede nur einmal. Gibt die Zahl der gemeldeten zurück."""
         g, today = self.gar, self._today()
+        if not self._max():
+            return 0
         new, done = gar_to_notify(g["items"], today, g["lead"], set(g["done"]))
         if sorted(done) != sorted(g["done"]):
             g["done"] = sorted(done)
@@ -474,6 +486,8 @@ class WartungManager:
     async def async_gar_set(self, on: bool | None = None, lead: Any = None, notify: Any = None, renew: bool = False) -> dict[str, Any]:
         """Verbindung ein- oder ausschalten, Vorlauf und Meldedienst setzen, neue Adresse erzeugen (nur Administratoren)."""
         g = self.gar
+        if (on or renew) and not self._max():
+            return {"ok": False, "err": "max", **(await self.snapshot())}
         if on is False or renew:
             if g["hook"]:
                 self._gar_hook_off()

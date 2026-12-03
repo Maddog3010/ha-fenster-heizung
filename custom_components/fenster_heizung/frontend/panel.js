@@ -13277,7 +13277,7 @@ class FensterHeizungPanel extends HTMLElement {
   _labEarlyTs(x) { if (!x.early) return 0; const t = new Date(x.early + "T00:00:00").getTime(); return isFinite(t) ? t : 0; }
   _labIsEarly(x) { return !!x.early && Date.now() < this._labEarlyTs(x); }
   /* Vorabversionen: Sponsoren sehen ein Lab 14 Tage vor allen anderen, Sponsor Max (Beta-Kanal, Max 3) 30 Tage */
-  _labVisible(x) { if (!this._labIsEarly(x)) return true; if (!this._spnEarly()) return false; const left = (this._labEarlyTs(x) - Date.now()) / 864e5; return left <= (this._lgMax && this._lgMax() ? 30 : 14); }
+  _labVisible(x) { if (x.maxOnly && !(this._lgMax && this._lgMax())) return false; if (!this._labIsEarly(x)) return true; if (!this._spnEarly()) return false; const left = (this._labEarlyTs(x) - Date.now()) / 864e5; return left <= (this._lgMax && this._lgMax() ? 30 : 14); }
   _labEarlyDate(x) { return new Date(this._labEarlyTs(x)).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }); }
   _labEarlyHidden() { return this._labCat0().filter((x) => !this._labVisible(x)); }
   _labCat0() {
@@ -13351,6 +13351,13 @@ class FensterHeizungPanel extends HTMLElement {
         how: ["Die Seite liest nur Leistungssensoren aus Home Assistant und zeigt sie an. Es wird nichts geschaltet.", "Hausverbrauch = Zufluss (Solar, Netzbezug, Akku-Entladung) minus Abfluss (Einspeisung, Akku-Ladung).", "Eingerichtet wird unter Einrichten auf der Seite des Moduls."],
         needs: () => [["Aktiver Sponsor-Schlüssel", !!this._spnS().active], ["Leistungssensoren in Home Assistant (Solar, Netz, Akku)", Object.keys(this._hass.states).some((k) => k.startsWith("sensor."))]],
         after: "Ausgeschaltet verschwindet Modul 19. Deine Kacheln bleiben gespeichert.",
+        f: [] },
+      { id: "ga", k: "s", maxOnly: true, mid: "wa", mod: "Modul 15", mn: "Wartung & Erinnerungen", n: "Garantien aus der Haus-Akte", st: "Früh", i: "shield",
+        d: "Die iPhone-App „Haus-Akte“ meldet die Enddaten deiner Garantien. Sie erscheinen in der Wartung mit Ampel, vor dem Ablauf kommt eine Erinnerung. Nur für Sponsor Max.",
+        feats: ["Karte „Garantien aus der Haus-Akte“ unter den Terminen in Modul 15", "Ampel wie bei den Terminen: im Plan, bald, endet gleich, abgelaufen", "Erinnerung 7 bis 90 Tage vor dem Ablauf, jede Garantie einmal, als Ereignis oder über einen notify-Dienst"],
+        how: ["Die App schickt Name, Raum und Enddatum jeder Garantie per Webhook an Home Assistant. Keine Fotos, keine Preise, keine Belege.", "Die Verbindung ist aus, bis du sie in der Karte einschaltest. Die Adresse sehen nur Administratoren und sie lässt sich erneuern.", "Es wird nichts geschaltet. Endet der Max-Zugang, werden keine Garantien mehr angenommen und keine Meldungen mehr gesendet."],
+        needs: () => [["Sponsor Max", this._lgMax()], ["Modul 15 Wartung ist eingeschaltet", !!this._mdState().on.wa], ["Die iPhone-App „Haus-Akte“ (ab Version 0.9)", true]],
+        after: "Ausgeschaltet verschwindet die Karte aus der Wartung. Eine schon eingeschaltete Verbindung läuft im Hintergrund weiter. Zum Löschen der empfangenen Garantien erst in der Karte „Verbindung ausschalten“ wählen.",
         f: [] },
       /* „Tags & Karten“ (tg) ist seit 2026.11.1b16 fest eingebaut: Einstellungen → Haus → Tags & Karten */
       /* „Lernfaktor für die Prognose“ (lf) ist seit Modul 16 v1.0 (2026.11.3b8) fest eingebaut: Korrigierte Prognose in den Einstellungen von Modul 16 */
@@ -25891,7 +25898,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen, Ampel wie bei den Terminen) ---- */
   _wtGar() {
     const G = this._wt().gar, adm = this._admin();
-    if (!G) return "";
+    if (!G || !this._labOn("ga")) return "";
     if (!G.on) {
       if (!adm) return "";
       return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
@@ -25962,7 +25969,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (this._wtSending) return; this._wtSending = true;
     this._hass.callWS(msg).then((r) => {
       if (r && r.tasks) this._wtD = { d: r, ts: Date.now() };
-      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen", lead: "Dieser Vorlauf ist nicht erlaubt", notify: "Der Dienst muss mit notify. beginnen" }[r.err] || "Hat nicht geklappt");
+      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen", max: "Nur mit Sponsor Max", lead: "Dieser Vorlauf ist nicht erlaubt", notify: "Der Dienst muss mit notify. beginnen" }[r.err] || "Hat nicht geklappt");
       else if (ok) ok(r);
     }).catch((e) => this._toast("Nicht gespeichert: " + ((e && e.message) || e))).finally(() => { this._wtSending = false; this._render(); });
   }
