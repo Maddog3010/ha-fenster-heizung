@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b22] - 2026-12-03
+
+Zweiundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch (Build 2, Einstellung und Kachel).
+
+### Neu
+- **Modul 4 · Einstellung „Speicherkosten“:** Drei Möglichkeiten zur Auswahl: **Automatisch** (Mischpreis aus Sonne und Netz, mit Verlust), **Fester Wert** (eigener Betrag in ct/kWh) und **Kostenlos (0)**. Bei „Automatisch“ lässt sich der **Wirkungsgrad** des Speichers einstellen (Standard 90 %). Neuer Hilfetext: Der Speicher wird teils aus dem Netz geladen und kostet dann Geld.
+- **Kachel „Speicher kostet aktuell“:** Zeigt den Mischpreis in ct/kWh mit Balken für Sonne und Netz sowie den Verlust, zum Beispiel „Mix: 60 % Sonne · 40 % Netz · Verlust 10 %“. Solange noch zu wenig im Speicher gemerkt ist, steht dort „vorläufig“ oder der feste Wert.
+- **Hinweis für bestehende Einstellungen:** Wer „Fester Wert“ oder „Kostenlos“ nutzt, behält seine Einstellung und sieht einen Tipp mit dem Knopf „Auf Automatisch stellen“. Nichts wird ungefragt umgestellt.
+
 ## [2026.12.1b21] - 2026-12-03
 
 Einundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch (Build 1, Rechenkern).

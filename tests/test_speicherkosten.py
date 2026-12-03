@@ -207,3 +207,45 @@ def test_takt_modus_fix_bleibt_wie_bisher():
     row = next(iter(m.days.values()))["wm1"]
     assert round(row[4], 3) == round(0.25 * 0.30, 3) == 0.075
     assert m.snapshot()["bat"]["mode"] == "fix"
+
+
+# ------------------------------------------------------------------ Oberfläche (Build 2): Einstellung und Kachel, mit Node ohne Browser
+import shutil
+import subprocess
+
+import pytest
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node fehlt")
+def test_oberflaeche_einstellung_und_kachel():
+    js = r"""
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[1], "utf8");
+const a = src.indexOf("  _gsBatSet(G)"), b = src.indexOf("  /* ---- Modul 4 v1.2: Gerätekarten 2.0");
+if (a < 0 || b < a) throw new Error("Bereich nicht gefunden");
+const ic = (n) => `[${n}]`, num = (v, d) => Number(v).toFixed(d).replace(".", ","), GS_COL = ["#fbbf24", "#a78bfa", "#f87171"];
+const O = new (new Function("ic", "num", "GS_COL", `return class { ${src.slice(a, b)} };`)(ic, num, GS_COL))();
+O._enState = () => ({ ent: { bat: "sensor.b" } });
+const out = {
+  setAuto: O._gsBatSet({ bat_mode: "auto", bat_eff: 85, bat_cost: 5 }),
+  setFix: O._gsBatSet({ bat_mode: "fix", bat_cost: 12.5 }),
+  auto: O._gsBatCard({ bat: { mode: "auto", ct: 18.7, sun: 60, eff: 90, kwh: 4, fix: 0 } }, {}, true),
+  lernt: O._gsBatCard({ bat: { mode: "auto", ct: null, sun: null, eff: 90, kwh: 0, fix: 5 } }, {}, true),
+  fixNull: O._gsBatCard({ bat: { mode: "fix", ct: null, fix: 0, eff: 90, kwh: 0 } }, {}, true),
+  fixNutzer: O._gsBatCard({ bat: { mode: "fix", ct: null, fix: 12.5, eff: 90, kwh: 0 } }, {}, false),
+};
+O._enState = () => ({ ent: {} });
+out.keinAkku = O._gsBatCard({ bat: { mode: "auto" } }, {}, true);
+console.log(JSON.stringify(out));
+"""
+    r = subprocess.run(["node", "-e", js, str(BASE.parents[1] / "frontend-src" / "parts" / "11-modul4-geraetestrom.js")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    import json
+    o = json.loads(r.stdout)
+    assert 'data-act="gsbatm" data-k="auto"' in o["setAuto"] and 'data-f="gsbeff" value="85"' in o["setAuto"] and 'data-f="gsbat"' not in o["setAuto"]
+    assert 'data-f="gsbat" value="12.5"' in o["setFix"] and "Tipp" in o["setFix"] and "gsbeff" not in o["setFix"]
+    assert "18,7" in o["auto"] and "60 % Sonne" in o["auto"] and "40 % Netz" in o["auto"] and "Verlust 10 %" in o["auto"]
+    assert "Bis dahin gilt 5,0 ct/kWh" in o["lernt"]
+    assert "kostenlos" in o["fixNull"] and "gsbatauto" in o["fixNull"]
+    assert "gsbatauto" not in o["fixNutzer"] and "12,5" in o["fixNutzer"]
+    assert o["keinAkku"] == ""

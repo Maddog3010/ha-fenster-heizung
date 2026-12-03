@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b21";
+const FE_VER = "2026.12.1b22";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -1496,6 +1496,7 @@ button.achip{border:0;cursor:pointer;font-family:inherit}.achip.red{--c:#f87171}
 .gsbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line)}.gsbar i{display:block;height:100%}
 .gsleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--mut)}.gsleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .gsrow{display:grid;gap:1px;font-size:.82rem}.gsrow b{font-weight:600}.gsadv{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:650;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#64748b) 14%,transparent)}
+.gsbm{display:grid;gap:8px;margin:2px 0 6px}.gsbo{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;padding:10px 14px;cursor:pointer;font:inherit}.gsbo i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut);flex:none}.gsbo.sel{border-color:var(--primary,#2dd4bf);background:color-mix(in srgb,var(--primary,#2dd4bf) 10%,transparent)}.gsbo.sel i{border-color:var(--primary,#2dd4bf);background:radial-gradient(circle,var(--primary,#2dd4bf) 0 45%,transparent 50%)}.gsbo b{display:block;font-size:.92rem}.gsbo small{display:block;color:var(--mut);font-size:.78rem}.gsbat{display:grid;gap:6px}.gsbat .t{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut);font-weight:600}.gsbv{font-size:1.7rem;font-weight:750;line-height:1.1}.gsbv small{font-size:.8rem;font-weight:600;color:var(--mut)}.gsbbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}.gsbbar i{display:block;height:100%}
 .gsadv.green{--c:#34d399;color:#34d399}.gsadv.amber{--c:#f59e0b;color:#f59e0b}.gsadv.slate{--c:#94a3b8;color:var(--mut)}
 .gsdc{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}.gsdh{display:flex;gap:8px;align-items:center}.gsdh .otxt{flex:1}
 .gsnums{display:flex;gap:12px;flex-wrap:wrap}.gsnums label{display:grid;gap:4px;font-size:.76rem;color:var(--mut)}.gsnums .onum{display:inline-flex;align-items:center;gap:6px}.gsnums input{width:80px}.onum u,.gsnums u{text-decoration:none;color:var(--mut)}
@@ -12246,6 +12247,8 @@ class FensterHeizungPanel extends HTMLElement {
       }).catch((e) => this._toast("Erinnern: " + ((e && e.message) || "das hat nicht geklappt")));
     }
     else if (a === "gsold") { G.cards_old = !G.cards_old; this._mdSave(); this._renderModal(); }
+    else if (a === "gsbatm") { G.bat_mode = ["auto", "fix", "free"].includes(k) ? k : "auto"; this._mdSave(); this._renderModal(); this._gsLoad(true); this._render(); }
+    else if (a === "gsbatauto") { G.bat_mode = "auto"; this._mdSave(); this._gsLoad(true); this._toast("Speicherkosten: Automatisch"); this._render(); }
     else if (this._gsDetAct && this._gsDetAct(a, b)) return;
     else if (this._gsSzAct && this._gsSzAct(a, b)) return;
     else if (a === "gsdev") { this._gsSel = this._gsSel === k ? "" : k; this._render(); }
@@ -12260,6 +12263,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (f === "gsname" && d) { d.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 30); this._mdSave(); return true; }
     if (f === "gsnum" && d) { const v = Math.max(1, Math.min(t.dataset.k === "thr" ? 500 : 120, Math.round(parseFloat(String(t.value).replace(",", ".")) || 1))); d[t.dataset.k] = v; this._mdSave(); return true; }
     if (f === "gsbat") { G.bat_cost = Math.max(0, Math.min(100, parseFloat(String(t.value).replace(",", ".")) || 0)); G.bat_mode = "fix"; this._mdSave(); return true; }
+    if (f === "gsbeff") { G.bat_eff = Math.max(50, Math.min(100, Math.round(parseFloat(String(t.value).replace(",", ".")) || 90))); this._mdSave(); return true; }
     if (f === "gsfc") { G.forecast = t.value; this._mdSave(); return true; }
     return false;
   }
@@ -12281,7 +12285,7 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="gst">${ic("info", 15)}<div>Bezugspreis <b>${eur(p.price)}</b>${p.price_mode === "entity" ? " (Sensor)" : ""}, Einspeisevergütung <b>${eur(p.feed)}</b>${p.feed_mode === "entity" ? " (Sensor)" : ""}<br><span class="mut">kommen aus Einstellungen → Haus → Preise &amp; Tarif.</span></div></div>
       <div class="gsq"><button class="btn2" data-act="mdensetup" style="flex:none">${ic("energy", 15)} Modul 3 öffnen</button></div>
       <div class="lsec">${ic("bolt", 15)}Batterie</div>
-      <div class="of"><div class="ol"><b>Speicherkosten</b><span>Was eine kWh aus der Batterie kostet. 0 = Batteriestrom gilt als kostenlos.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gsbat" value="${G.bat_cost}" min="0" max="100" step="0.5"><u>ct/kWh</u></span></div></div>
+      ${this._gsBatSet(G)}
       <div class="lsec">${ic("sun", 15)}Startempfehlung</div>
       <div class="mut sm" style="margin:2px 0 0">Prognose-Sensor in Watt (optional). Ohne Sensor zählt die aktuelle Solarleistung.</div>${this._wzSel(pw, G.forecast, "gsfc", "", "– keiner –", /prognose|forecast|solar|pv/i)}
       <div class="lsec">${ic("grid", 15)}Darstellung</div>
@@ -12393,6 +12397,7 @@ class FensterHeizungPanel extends HTMLElement {
     const tl = [["saved", "total", "Gespart", eur(T.sv), "#34d399", `${eur(T.c)} Kosten`, cmp(T.sv, V && V.sv, "up")], ["cost", "bolt", "Kosten", eur(T.c), "#f87171", T.n ? `Ø ${eur(T.c / T.n)} je Durchlauf` : "kein Durchlauf", cmp(T.c, V && V.c, "down")],
       ["kwh", "energy", "Energie", `${num(T.kwh, T.kwh >= 100 ? 0 : 1)}<small>kWh</small>`, "#2dd4bf", `${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"}`, cmp(T.kwh, V && V.kwh, "none")], ["own", "sun", "Eigener Strom", T.own != null ? `${num(T.own, 0)}<small>%</small>` : "–", "#fbbf24", T.kwh ? `${num(T.v[0], 1)} kWh Solar · ${num(T.v[1], 1)} kWh Batterie` : "Keine Daten", V && V.own != null && T.own != null ? `<div class="g"><span class="tcmp ${T.own >= V.own ? "up" : "dn"}">${T.own >= V.own ? "▲" : "▼"} ${num(Math.abs(T.own - V.own), 0)} Punkte</span> ${cl}</div>` : ""]];
     const tiles = `<div class="tiles entiles">${tl.map(([k, ico, lab, v, c, sub, cm]) => `<div class="tile" style="--a:${c}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}</div><div class="g">${sub}</div>${cm}</div>`).join("")}</div>`;
+    const tilesB = tiles + this._gsBatCard(D, G, adm);
     const sdevs = this._mpDevs(devs);
     const cards = this._gsNewCards() ? sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join("") : sdevs.map((d) => this._mpDevWrap(d, (() => {
       const a = this._gsAgg([d.id], P).t, run = d.running, base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], ty = GS_TYP[this._gsTyp(d)], adv = d.advice || "", ac = /^Jetzt/.test(adv) ? "green" : /^Teil/.test(adv) ? "amber" : "slate";
@@ -12406,8 +12411,35 @@ class FensterHeizungPanel extends HTMLElement {
         ${adv && !run ? `<div class="gsadv ${ac}">${ic("sun", 15)}${esc(adv)} <span class="mut">· Solardeckung jetzt ${num(d.cover, 0)} %</span></div>` : ""}</div>`; })())).join("");
     if (this._gsTipX != null) Promise.resolve().then(() => this._gsTipShow());
     if (this._tmOn && this._tmOn()) return `${warn}${this._gsWall(this._mpDevs(devs), P)}`;
-    if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tiles)}`;
-    return `${heroX}${nav}${this._mpWrap("gs", { kacheln: tiles, fenster: this._gsWinAll(this._mpDevs(devs)), geraete: `<div class="gsgrid">${cards}</div>`, verlauf: this._gsChart(D, devs, P), jahr: this._gsYearCard(this._mpDevs(devs)) })}`;
+    if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tilesB)}`;
+    return `${heroX}${nav}${this._mpWrap("gs", { kacheln: tilesB, fenster: this._gsWinAll(this._mpDevs(devs)), geraete: `<div class="gsgrid">${cards}</div>`, verlauf: this._gsChart(D, devs, P), jahr: this._gsYearCard(this._mpDevs(devs)) })}`;
+  }
+  /* ---- Speicherkosten (2026.12.1b22): Automatisch = Mischpreis aus Sonne (Einspeisevergütung) und Netz (Strompreis) mit Verlust; Fester Wert; Kostenlos (0) */
+  _gsBatSet(G) {
+    const m = G.bat_mode || "fix", eff = G.bat_eff || 90;
+    const opts = [["auto", "Automatisch", "aus Sonne und Netz, mit Verlust"], ["fix", "Fester Wert", "eigener Betrag in ct/kWh"], ["free", "Kostenlos (0)", "Richtwert, kann zu hoch sein"]];
+    return `<div class="mut sm" style="margin:2px 0 8px">Was eine kWh aus der Batterie kostet. Das bestimmt die Ersparnis, wenn ein Gerät Batteriestrom nimmt. Der Speicher wird teils aus dem Netz geladen und kostet dann Geld. „Automatisch“ rechnet Sonne mit der Einspeisevergütung und Netzstrom mit dem Strompreis. So bleibt die Ersparnis ehrlich.</div>
+      <div class="gsbm" role="radiogroup" aria-label="Speicherkosten">${opts.map(([k, t, d]) => `<button class="gsbo ${m === k ? "sel" : ""}" role="radio" aria-checked="${m === k}" data-act="gsbatm" data-k="${k}"><i></i><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
+      ${m === "fix" ? `<div class="of"><div class="ol"><b>Fester Wert</b><span>Was eine kWh aus der Batterie kostet.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gsbat" value="${G.bat_cost}" min="0" max="100" step="0.5"><u>ct/kWh</u></span></div></div>` : ""}
+      ${m === "auto" ? `<div class="of"><div class="ol"><b>Wirkungsgrad Speicher</b><span>Verlust beim Laden und Entladen. Übliche Werte liegen bei 85 bis 95 %.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="numeric" data-f="gsbeff" value="${eff}" min="50" max="100" step="1"><u>%</u></span></div></div>
+      <div class="mut sm" style="margin:2px 0 0">Bis genug Daten da sind (unter 0,2 kWh gemerkt), gilt ${num(G.bat_cost || 0, 1)} ct/kWh.</div>` : ""}
+      ${m !== "auto" ? `<div class="gst on">${ic("info", 15)}<div>Tipp: Mit „Automatisch“ zählt Sonne und Netz getrennt. Dann stimmt die Ersparnis auch, wenn der Speicher aus dem Netz geladen wurde.</div></div>` : ""}`;
+  }
+  _gsBatCard(D, G, adm) {
+    const B = D && D.bat, E = this._enState(), ent = (E && E.ent) || {};
+    if (!B || !(ent.bat || ent.bchg || ent.bdis)) return "";
+    const fixct = num(B.fix || 0, 1) + " ct/kWh";
+    if (B.mode === "auto") {
+      if (B.ct == null) return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher</div><div class="sm mut">Der Mischpreis entsteht, sobald der Speicher geladen wurde. Bis dahin gilt ${fixct}.</div></div>`;
+      const sun = Math.max(0, Math.min(100, B.sun || 0)), loss = Math.max(0, 100 - (B.eff || 90));
+      return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher kostet aktuell</div><div class="gsbv">${num(B.ct, 1)} <small>ct/kWh</small></div>
+        <div class="gsbbar" role="img" aria-label="Anteile Sonne und Netz"><i style="width:${sun}%;background:${GS_COL[0]}"></i><i style="width:${100 - sun}%;background:${GS_COL[2]}"></i></div>
+        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div></div>`;
+    }
+    const free = B.mode === "free" || !(B.fix > 0);
+    return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicherkosten ${free ? "kostenlos" : "fest"}</div><div class="gsbv">${free ? "0" : num(B.fix || 0, 1)} <small>ct/kWh</small></div>
+      <div class="sm mut">${free ? "Batteriestrom gilt als kostenlos. Die Ersparnis kann zu hoch sein, wenn der Speicher aus dem Netz geladen wird." : "Fester Wert. Mit „Automatisch“ zählen Sonne und Netz getrennt."}</div>
+      ${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */
