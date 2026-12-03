@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b21";
+const FE_VER = "2026.12.1b22";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3627,7 +3627,7 @@ const CSS_WT = `
 .wtg{display:grid;gap:4px}.wtg .wtr.off .wtring>span{opacity:.7}.wtlink{border:0;background:transparent;color:var(--mut);text-decoration:underline;font:inherit;font-size:.82rem;padding:8px 2px;cursor:pointer;justify-self:start}
 .wtgset{display:grid;gap:12px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.wtgset label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
 .wttpl button.on{border-style:solid;border-color:#2dd4bf;color:#2dd4bf}.wtg .inl2{display:grid;grid-template-columns:1fr auto;gap:8px}
-.wtaddr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:6px}.wtaddr code{overflow-wrap:anywhere;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;padding:8px 10px}
+.wtaddr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:6px}.wtaddr code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;padding:8px 10px}
 `;
 /* Weihnachts-Theme (Build 1): Lichterkette, Adventskranz, Countdown, Raum-Symbole, Einstellungen */
 const CSS_SAI = `
@@ -25957,12 +25957,16 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     let adm_ = "";
     if (adm) {
       const A = this._wtGa;
-      const addr = A ? `<div class="wtaddr"><code>${esc(A.url || A.path)}</code><button class="btn2" data-act="waxgcopy">Kopieren</button></div>
+      const curN = this._wtGn != null ? this._wtGn : G.notify || "";
+      const svcL = Object.keys((this._hass.services && this._hass.services.notify) || {}).filter((n) => !["send_message", "persistent_notification", "reload"].includes(n)).map((n) => "notify." + n).sort((x, y) => Number(y.startsWith("notify.mobile_app")) - Number(x.startsWith("notify.mobile_app")) || x.localeCompare(y));
+      if (curN && !svcL.includes(curN)) svcL.unshift(curN);
+      const svcOpts = [`<option value=""${curN ? "" : " selected"}>Keine, nur das Ereignis</option>`, ...svcL.map((n) => `<option value="${esc(n)}"${n === curN ? " selected" : ""}>${esc(n)}</option>`)].join("");
+      const addr = A ? `<div class="wtaddr"><code class="wtsel">${esc(A.url || A.path)}</code><button class="btn2" data-act="waxgcopy">Kopieren</button></div>
         <div class="mut sm">Diese Adresse trägst du in der Haus-Akte unter Einstellungen → Strom & Wärme ein. Wer sie kennt, kann Garantien melden. Behandle sie wie ein Passwort.</div>`
         : `<button class="btn2" data-act="waxgaddr">Adresse für die App anzeigen</button>`;
       const ask = this._wtGoff;
       adm_ = `<div class="wtgset"><div><label>Meldung vor Ablauf</label><div class="wttpl">${(G.leads || []).map((n) => `<button class="${n === G.lead ? "on" : ""}" data-act="waxglead" data-v="${n}" aria-pressed="${n === G.lead}">${n} Tage</button>`).join("")}</div></div>
-        <div><label>Meldung aufs Handy (optional, zum Beispiel notify.mobile_app_iphone)</label><div class="inl2"><input class="osel" type="text" data-f="wtf" data-k="gnotify" maxlength="80" placeholder="notify.mobile_app_…" value="${esc(this._wtGn != null ? this._wtGn : G.notify || "")}"><button class="btn2" data-act="waxgnotify">Speichern</button></div>
+        <div><label>Meldung aufs Handy (optional)</label><div class="inl2"><select class="osel" data-f="wtf" data-k="gnotify">${svcOpts}</select><button class="btn2" data-act="waxgnotify">Speichern</button></div>
         <div class="mut sm">Ohne Dienst gibt es das Ereignis „fenster_heizung_garantie_bald“ für eigene Automationen.</div></div>
         <div>${addr}</div>
         <div class="wtacts"><button class="btn2" data-act="waxgrenew">Neue Adresse erzeugen</button>${ask ? `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Wirklich ausschalten und Garantien löschen</button><button class="btn2" data-act="waxgnot">Abbrechen</button>` : `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Verbindung ausschalten</button>`}</div></div>`;
@@ -25981,7 +25985,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     else if (a === "waxglead") call({ lead: +b.dataset.v }, () => this._toast("Gespeichert"));
     else if (a === "waxgnotify") call({ notify: String(this._wtGn || "").trim() }, () => { this._wtGn = null; this._toast("Gespeichert"); });
     else if (a === "waxgaddr") this._hass.callWS({ type: "fenster_heizung/wt_gar_addr" }).then((r) => { this._wtGa = { url: r.url, path: r.path }; this._render(); }).catch(() => this._toast("Adresse nicht geladen"));
-    else if (a === "waxgcopy") { const A = this._wtGa || {}, v = A.url || A.path || ""; try { navigator.clipboard.writeText(v).then(() => this._toast("Kopiert"), () => this._toast("Bitte markieren und kopieren")); } catch (_) { this._toast("Bitte markieren und kopieren"); } }
+    else if (a === "waxgcopy") { const A = this._wtGa || {}; this._clip(A.url || A.path || "", "Adresse kopiert"); }
   }
   _wtTpl() { return [["Schornsteinfeger", 1, "y", "flame", "Heizung"], ["Heizungswartung", 1, "y", "flame", "Heizung"], ["Rauchmelder prüfen", 1, "y", "shield", "Sicherheit"], ["Lüftungsfilter", 6, "m", "fan", "Lüftung"], ["Dunstabzug-Filter", 3, "m", "pot", "Küche"], ["Wasserfilter", 6, "m", "drop", "Wasser"], ["Regenrinne reinigen", 1, "y", "roof", "Haus"], ["Klimaanlage Filter", 3, "m", "fan", "Klima"], ["Wärmepumpe Service", 1, "y", "heatpump", "Heizung"], ["Saugroboter Bürsten", 2, "m", "robot", "Geräte"]]; }
   _wtEditor() {

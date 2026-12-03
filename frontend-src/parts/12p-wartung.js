@@ -103,12 +103,16 @@
     let adm_ = "";
     if (adm) {
       const A = this._wtGa;
-      const addr = A ? `<div class="wtaddr"><code>${esc(A.url || A.path)}</code><button class="btn2" data-act="waxgcopy">Kopieren</button></div>
+      const curN = this._wtGn != null ? this._wtGn : G.notify || "";
+      const svcL = Object.keys((this._hass.services && this._hass.services.notify) || {}).filter((n) => !["send_message", "persistent_notification", "reload"].includes(n)).map((n) => "notify." + n).sort((x, y) => Number(y.startsWith("notify.mobile_app")) - Number(x.startsWith("notify.mobile_app")) || x.localeCompare(y));
+      if (curN && !svcL.includes(curN)) svcL.unshift(curN);
+      const svcOpts = [`<option value=""${curN ? "" : " selected"}>Keine, nur das Ereignis</option>`, ...svcL.map((n) => `<option value="${esc(n)}"${n === curN ? " selected" : ""}>${esc(n)}</option>`)].join("");
+      const addr = A ? `<div class="wtaddr"><code class="wtsel">${esc(A.url || A.path)}</code><button class="btn2" data-act="waxgcopy">Kopieren</button></div>
         <div class="mut sm">Diese Adresse trägst du in der Haus-Akte unter Einstellungen → Strom & Wärme ein. Wer sie kennt, kann Garantien melden. Behandle sie wie ein Passwort.</div>`
         : `<button class="btn2" data-act="waxgaddr">Adresse für die App anzeigen</button>`;
       const ask = this._wtGoff;
       adm_ = `<div class="wtgset"><div><label>Meldung vor Ablauf</label><div class="wttpl">${(G.leads || []).map((n) => `<button class="${n === G.lead ? "on" : ""}" data-act="waxglead" data-v="${n}" aria-pressed="${n === G.lead}">${n} Tage</button>`).join("")}</div></div>
-        <div><label>Meldung aufs Handy (optional, zum Beispiel notify.mobile_app_iphone)</label><div class="inl2"><input class="osel" type="text" data-f="wtf" data-k="gnotify" maxlength="80" placeholder="notify.mobile_app_…" value="${esc(this._wtGn != null ? this._wtGn : G.notify || "")}"><button class="btn2" data-act="waxgnotify">Speichern</button></div>
+        <div><label>Meldung aufs Handy (optional)</label><div class="inl2"><select class="osel" data-f="wtf" data-k="gnotify">${svcOpts}</select><button class="btn2" data-act="waxgnotify">Speichern</button></div>
         <div class="mut sm">Ohne Dienst gibt es das Ereignis „fenster_heizung_garantie_bald“ für eigene Automationen.</div></div>
         <div>${addr}</div>
         <div class="wtacts"><button class="btn2" data-act="waxgrenew">Neue Adresse erzeugen</button>${ask ? `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Wirklich ausschalten und Garantien löschen</button><button class="btn2" data-act="waxgnot">Abbrechen</button>` : `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Verbindung ausschalten</button>`}</div></div>`;
@@ -127,7 +131,7 @@
     else if (a === "waxglead") call({ lead: +b.dataset.v }, () => this._toast("Gespeichert"));
     else if (a === "waxgnotify") call({ notify: String(this._wtGn || "").trim() }, () => { this._wtGn = null; this._toast("Gespeichert"); });
     else if (a === "waxgaddr") this._hass.callWS({ type: "fenster_heizung/wt_gar_addr" }).then((r) => { this._wtGa = { url: r.url, path: r.path }; this._render(); }).catch(() => this._toast("Adresse nicht geladen"));
-    else if (a === "waxgcopy") { const A = this._wtGa || {}, v = A.url || A.path || ""; try { navigator.clipboard.writeText(v).then(() => this._toast("Kopiert"), () => this._toast("Bitte markieren und kopieren")); } catch (_) { this._toast("Bitte markieren und kopieren"); } }
+    else if (a === "waxgcopy") { const A = this._wtGa || {}; this._clip(A.url || A.path || "", "Adresse kopiert"); }
   }
   _wtTpl() { return [["Schornsteinfeger", 1, "y", "flame", "Heizung"], ["Heizungswartung", 1, "y", "flame", "Heizung"], ["Rauchmelder prüfen", 1, "y", "shield", "Sicherheit"], ["Lüftungsfilter", 6, "m", "fan", "Lüftung"], ["Dunstabzug-Filter", 3, "m", "pot", "Küche"], ["Wasserfilter", 6, "m", "drop", "Wasser"], ["Regenrinne reinigen", 1, "y", "roof", "Haus"], ["Klimaanlage Filter", 3, "m", "fan", "Klima"], ["Wärmepumpe Service", 1, "y", "heatpump", "Heizung"], ["Saugroboter Bürsten", 2, "m", "robot", "Geräte"]]; }
   _wtEditor() {

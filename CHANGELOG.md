@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b22] - 2026-12-03
+
+Zweiundzwanzigste Testversion nach `2026.11.5`: Feinschliff bei den Garantien aus der Haus-Akte.
+
+### Geändert
+- **Modul 15, Garantien:** Der Dienst für die Meldung aufs Handy wird aus einer Liste gewählt statt getippt. Sie zeigt alle `notify.*`-Dienste von Home Assistant, die `mobile_app`-Dienste stehen oben. „Keine, nur das Ereignis“ ist der Standard.
+
+### Behoben
+- **Modul 15, Garantien:** Die Webhook-Adresse ließ sich über eine http-Adresse nicht kopieren. „Kopieren“ nutzt jetzt den Ersatzweg der anderen Module, und die Adresse lässt sich mit einem Tipp markieren.
+
 ## [2026.12.1b21] - 2026-12-03
 
 Einundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch.
