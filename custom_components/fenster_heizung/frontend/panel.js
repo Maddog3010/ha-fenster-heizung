@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b23";
+const FE_VER = "2026.12.1b24";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -9431,7 +9431,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (["spndlg", "spnadm", "spngh"].includes(m.type)) { box.innerHTML = this._spnModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["hzset", "hzbub", "hzpin", "hzlater", "hztiles", "hzqaok", "hzqm", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["efxmgr", "efxedit", "efxgrp"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (["efxmgr", "efxedit", "efxgrp", "efxha"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("grx") && this._grModal) { box.innerHTML = this._grModal(m); return; }   /* Modul 0 · Haus & Grundriss */
     if (String(m.type).startsWith("lix") && this._lixModal) { box.innerHTML = this._lixModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -18787,6 +18787,21 @@ class FensterHeizungPanel extends HTMLElement {
     if (v.startsWith("mdi:")) return `<ha-icon icon="${esc(v)}"></ha-icon>`;
     return esc(v);
   }
+  /* Haus-Akte (Lab „Garantien“, ab b24): das erste Gerät der App mit der Art dieser Kachel. Nur wenn die Verbindung an ist. */
+  _efxHaDev(n) {
+    const G = this._wt && this._wt().gar;
+    if (!n || !n.ha || !G || !G.on || !this._labOn("ga")) return null;
+    return (G.devs || []).find((d) => d.kind === n.ha) || null;
+  }
+  _efxHaModal() {
+    const m = this._modal, n = this._efxCfg().nodes[m.pos], d = n && this._efxHaDev(n); if (!d) return "";
+    const age = this._wtDevAge(d), row = (k, v) => v ? `<div class="vrow"><span>${k}</span><b style="text-align:right">${esc(v)}</b></div>` : "";
+    const gar = d.gar ? (d.gar.days < 0 ? `abgelaufen am ${this._wtDay(d.end)}` : `bis ${this._wtDay(d.end)} (noch ${d.gar.days} Tage)`) : "";
+    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(d.name)}</b><span>Aus der Haus-Akte · ${esc(this._wtDevKind(d.kind))}${d.room ? " · " + esc(d.room) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${row("Hersteller", d.brand)}${row("Modell", d.model)}${row("Seriennummer", d.serial)}${row("Gekauft", d.buy ? this._wtDay(d.buy) : "")}${row("Alter", age ? age.replace(/ alt$/, "") : "")}${row("Garantie", gar)}
+      <div class="mut sm" style="margin-top:10px">Nur Anzeige. Belege, Fotos und das Handbuch bleiben in der Haus-Akte auf deinem iPhone.</div>
+      <div class="foot2" style="margin-top:12px"><button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
+  }
   _efxSide(n, side, hub, hubW) {
     const id = n[side], lab = String(n[side + "_label"] || "").trim(), lr = side === "left" || side === "right";
     let html = "", calc = false;
@@ -18808,6 +18823,7 @@ class FensterHeizungPanel extends HTMLElement {
       pic = `${pr}<div class="efi${isHd ? " hd" : ""}" data-g="${esc(String(n.image || "").replace(/^hd:/, ""))}">${this._efxImgN(n, zs)}</div>`;
     }
     if (!hub && (n.group || []).length) pic += `<button class="efgb" data-act="efxgrp" data-k="${pos}" aria-label="${(n.group || []).length} Geräte anzeigen">×${n.group.length}</button>`;
+    if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efha" data-act="efxha" data-k="${pos}" style="right:auto;left:9%" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 12)}</button>`;
     const dot = hub ? null : this._efxDot(n), dh = dot ? `<i class="efdot ${dot[0]}" title="${esc(dot[1])}" aria-label="Status: ${esc(dot[1])}"></i>` : "";
     return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : ""} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
   }
@@ -18818,6 +18834,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!list.length) return `<div class="card empty">${ic("energy", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Kacheln</div>Lege Solar, Netz, Akku und Verbraucher als Kacheln um dein Haus an.${adm ? `<br><div style="margin-top:12px;text-align:left"><div class="efsec" style="margin-bottom:6px">Schnellstart mit deinen Sensoren</div>${this._efxHausHtml(adm)}<div class="efsec" style="margin:12px 0 6px">Oder eine Vorlage</div>${this._efxTplHtml(adm)}</div><button class="btn2" style="margin-top:8px" data-act="efxopen">Selbst einrichten</button>` : ""}</div>`;
     const narrow = !this._tm2EfB && (this.clientWidth || 1000) < 640, hub = c.hub, calc = this._efxCalc(nodes), hubW = hub.calc === "rest" ? calc.rest : calc.total;
     this._efMix = this._efxMix(nodes);
+    if (nodes.some((n) => n.ha) && this._wtLoad) this._wtLoad();  /* Steckbrief aus der Haus-Akte (Modul 15 Lab) */
     /* Das Haus sitzt immer genau in der Mitte: Zeilen oben und unten werden paarweise gehalten oder weggelassen, leere Gegenstücke bekommen einen unsichtbaren Platzhalter */
     const ar = !!this._efArr && adm && !narrow;  /* W1 Anordnen: alle neun Plätze sichtbar, freie als Ablagefläche */
     /* Fünf Reihen wie bisher (oben, drei Seitenreihen, unten); mit einer vierten Seitenreihe (links 4 / rechts 4) sitzt das Haus über zwei Reihen mittig. Unten sind bis zu zwei Kacheln möglich. */
@@ -18944,6 +18961,7 @@ class FensterHeizungPanel extends HTMLElement {
     const hd = (t, s, back) => `<div class="sh"><div><b>${t}</b><span>${s}</span></div><button class="ibtn" data-act="${back ? "efxback" : "close"}" aria-label="${back ? "Zurück" : "Schließen"}">${ic(back ? "back" : "close", 20)}</button></div>`;
     if (m.type === "efxedit") return this._efxEditModal(hd);
     if (m.type === "efxgrp") return this._efxGrpModal();
+    if (m.type === "efxha") return this._efxHaModal();
     const row = (pos, n) => {
       const e = EF_POS[pos], fl = n ? EF_FLOWS.find((x) => x[0] === n.flow)[1] : "";
       return `<div class="efrow"><button class="sxrow" data-act="efxedit" data-k="${pos}"><span class="sxi">${n ? `<span class="efmini" style="--c:${n.color || e[3]}">${this._efxImgN(n)}</span>` : ic("plus", 20)}</span><span class="sxt"><b>${n ? esc(n.name) : "Kachel hinzufügen"}</b><small>${e[4]}${n ? " · " + fl : ""}</small></span></button>${n ? `<button class="sw ${n.on ? "on" : ""}" data-act="efxtog" data-k="${pos}" aria-pressed="${n.on}" aria-label="${esc(n.name)} ${n.on ? "ausblenden" : "einblenden"}" ${adm ? "" : "disabled"}></button>` : ""}</div>`;
@@ -18995,7 +19013,13 @@ class FensterHeizungPanel extends HTMLElement {
     const srcSec = hub || n.flow !== "consume" ? "" : `<div class="lsec">${ic("link", 15)}Werte im Strom-Reiter</div>
       <div class="mut sm" style="margin:0 0 6px">Woher „Verbraucher mit Solar-Anteil“ die kWh nimmt. Automatisch = Modul 4 oder Modul 8, wenn dort derselbe Sensor eingerichtet ist (Wallbox auch am Namen oder Auto-Bild erkannt), sonst eigene Rechnung.</div>
       <div class="gschips">${srcOpts.map(([k, l]) => chip("efxsrc", k, l, (n.src || "") === k)).join("")}</div>${this._efLk ? "" : `<div class="mut sm">Module 4 und 8 werden geladen …</div>`}`;
-    const zst = hub ? "" : `${srcSec}<div class="lsec">${ic("image", 15)}Bild mit Zustand</div>
+    const GA = this._wt && this._wt().gar;
+    if (!hub && this._wtLoad && !GA) this._wtLoad();
+    const HK = [["", "Keins"], ["solar", "Solar"], ["speicher", "Speicher"], ["waermepumpe", "Wärmepumpe"], ["wallbox", "Wallbox"], ["sonstiges", "Sonstiges"]];
+    const haSec = hub || !this._labOn("ga") || !GA || !GA.on ? "" : `<div class="lsec">${ic("shield", 15)}Gerät aus der Haus-Akte</div>
+      <div class="mut sm" style="margin:0 0 6px">Welche Art Gerät ist das? Die Kachel zeigt dann ein kleines Schild, ein Tipp öffnet den Steckbrief (Hersteller, Modell, Kaufdatum, Garantie) aus der App. Nur Anzeige.</div>
+      <div class="gschips">${HK.map(([k, l]) => chip("efxhaset", k, l, (n.ha || "") === k)).join("")}</div>${n.ha && !(GA.devs || []).some((x) => x.kind === n.ha) ? `<div class="mut sm">In der App ist noch kein Ding mit „Gehört zu: ${esc((HK.find((x) => x[0] === n.ha) || [0, n.ha])[1])}“ eingetragen.</div>` : ""}`;
+    const zst = hub ? "" : `${srcSec}${haSec}`+`<div class="lsec">${ic("image", 15)}Bild mit Zustand</div>
       <div class="vrow"><span>Läuft ab<small class="mut" style="display:block">Ab dieser Leistung zeigt das Bild „läuft“ (Trommel dreht, Lampe leuchtet)</small></span><span style="display:flex;align-items:center;gap:6px;flex:none"><input type="number" class="efli" style="width:90px" data-f="efxrun" min="1" max="5000" step="1" value="${Number(n.run_w) > 0 ? Number(n.run_w) : 10}" aria-label="Läuft ab Watt"><span class="mut">W</span></span></div>
       <div class="mut sm" style="margin:6px 0 2px">Ladestand-Ring um das Bild</div><div class="gschips">${[["", "Automatisch"], ...EF_SIDES.filter(([x]) => n[x]), ["none", "Aus"]].map(([k, l]) => chip("efxpct", k, l, (n.pct || "") === k)).join("")}</div>
       <div class="mut sm">Automatisch = der erste Wert in %, zum Beispiel Ladestand von Akku oder Auto.</div>
@@ -19050,6 +19074,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "efxsel") { this._efSel = this._efSel === Number(k) ? null : Number(k); this._render(); return; }
     if (a === "efxtpl") { this._efxTpl(k); return; }
     if (a === "efxgrp") { this._modal = { type: "efxgrp", pos: k }; this._renderModal(); return; }
+    if (a === "efxha") { this._modal = { type: "efxha", pos: k }; this._renderModal(); return; }
     if (a === "efxarr") { this._efArr = !this._efArr; this._efPick = null; this._render(); return; }
     if (a === "efxslot") { this._efxSlot(b.dataset.p); return; }
     if (a === "efxtoday") { const c = this._efxClone(); c.today = c.today === false; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
@@ -19079,6 +19104,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "efxring") d.ring = d.ring === false;
     else if (a === "efxpct") d.pct = k;
     else if (a === "efxsrc") d.src = k;
+    else if (a === "efxhaset") d.ha = k;
     else if (a === "efxchipdel") d.chips = d.chips.filter((x) => x !== k);
     else if (a === "efxsave") {
       const c = this._efxClone(); d.name = (d.name || "").trim() || (m.pos === "hub" ? "Haus" : EF_POS[m.pos][4]);
@@ -25890,7 +25916,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._wtBusy = true;
     this._hass.callWS({ type: "fenster_heizung/wt_get" }).then((r) => { this._wtD = { d: r || {}, ts: Date.now() }; })
       .catch(() => { this._wtD = { d: { ...((this._wtD && this._wtD.d) || {}), error: true }, ts: Date.now() - 10000 }; })
-      .finally(() => { this._wtBusy = false; if ((this._mdActive && this._mdActive() === "wa") || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
+      .finally(() => { this._wtBusy = false; if ((this._mdActive && (this._mdActive() === "wa" || this._mdActive() === "ef")) || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
   }
   _wt() { return (this._wtD && this._wtD.d) || {}; }
   _wtDay(iso) { if (!iso) return "–"; const [y, m, d] = String(iso).split("-"); return `${d}.${m}.${y}`; }
@@ -25932,6 +25958,26 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       ${S.cost_year ? `<div class="mut sm">Kosten ${yr}: ${num(S.cost_year, 2)} € (aus den Erledigt-Einträgen)</div>` : ""}${this._wtGar()}</div>`;
   }
 
+  /* ---- Geräte aus der Haus-Akte („Gehört zu“, ab App 0.16): Alter, Rauchmelder-Lebensdauer, Garantie ---- */
+  _wtDevAge(d) { const a = d.age; if (!a) return ""; const y = a.y === 1 ? "1 Jahr" : `${a.y} Jahre`; return a.y === 0 ? (a.m === 1 ? "1 Monat alt" : `${a.m} Monate alt`) : a.m ? `${y} ${a.m === 1 ? "1 Monat" : a.m + " Monate"} alt` : `${y} alt`; }
+  _wtDevKind(k) { return { rauchmelder: "Rauchmelder", solar: "Solar", speicher: "Speicher", waermepumpe: "Wärmepumpe", wallbox: "Wallbox", sonstiges: "Sonstiges" }[k] || "Gerät"; }
+  _wtDevIc(k) { return { rauchmelder: "alert", solar: "sun", speicher: "bolt", waermepumpe: "heatpump", wallbox: "plug", sonstiges: "link" }[k] || "link"; }
+  /* Kurze Zeile für Steckbrief und Liste: Garantie bis … oder Rauchmelder-Hinweis */
+  _wtDevInfo(d) {
+    const out = [];
+    if (d.life === "over") out.push(["due", "Austausch fällig"]); else if (d.life === "soon") out.push(["soon", "Austausch einplanen"]); else if (d.life === "ok") out.push(["ok", "im Plan"]);
+    if (d.gar) out.push([d.gar.st === "over" ? "over" : d.gar.st, d.gar.days < 0 ? "Garantie abgelaufen" : `Garantie bis ${this._wtDay(d.end)}`]);
+    return out;
+  }
+  _wtDevs() {
+    const G = this._wt().gar, L = (G && G.devs) || [];
+    if (!G || !G.on || !L.length) return "";
+    const rows = L.map((d) => `<div class="wtr ${d.life === "over" ? "over" : ""}"><div class="wtring" style="--p:${d.life === "over" ? 100 : d.life === "soon" ? 90 : 40};--c:${d.life === "over" ? "#f87171" : d.life === "soon" ? "#fbbf24" : "#2dd4bf"}"><span>${ic(this._wtDevIc(d.kind), 18)}</span></div>
+      <div class="t"><b>${esc(d.name)}</b><small>${[this._wtDevKind(d.kind), d.room, [d.brand, d.model].filter(Boolean).join(" "), this._wtDevAge(d)].filter(Boolean).map(esc).join(" · ")}</small>${this._wtDevInfo(d).map(([st, t]) => `<span class="wtst ${st}" style="margin-right:4px">${esc(t)}</span>`).join("")}</div></div>`).join("");
+    return `<div class="wtdevs" style="margin-top:14px"><div style="font-weight:800;margin-bottom:6px">Geräte aus der Haus-Akte</div><div class="wtl">${rows}</div>
+      <div class="mut sm" style="margin-top:6px">Rauchmelder halten rund 10 Jahre. Ab dem 9. Jahr und einen Monat vor dem 10. Jahr gibt es eine Meldung.</div></div>`;
+  }
+
   /* ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen, Ampel wie bei den Terminen) ---- */
   _wtGar() {
     const G = this._wt().gar, adm = this._admin();
@@ -25939,7 +25985,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (!G.on) {
       if (!adm) return "";
       return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
-        <p class="mut" style="margin:6px 0 10px;line-height:1.45">Die iPhone-App „Haus-Akte“ kann die Enddaten deiner Garantien hierher schicken. Du siehst sie dann mit Ampel neben den Terminen und bekommst eine Meldung, bevor eine Garantie endet. Es werden nur Name, Raum und Enddatum übertragen, keine Fotos und keine Preise.</p>
+        <p class="mut" style="margin:6px 0 10px;line-height:1.45">Die iPhone-App „Haus-Akte“ kann die Enddaten deiner Garantien hierher schicken. Du siehst sie dann mit Ampel neben den Terminen und bekommst eine Meldung, bevor eine Garantie endet. Es werden nur Name, Raum und Enddatum übertragen, dazu Marke, Modell und Kaufdatum für Dinge, die du in der App einem Gerät zugeordnet hast („Gehört zu“). Keine Fotos, Belege und Preise.</p>
         <button class="btn2" data-act="waxgon" style="background:#2dd4bf;color:#06201c;border-color:#2dd4bf">${ic("plus", 16)} Verbindung einschalten</button></div>`;
     }
     const S = G.sum || {}, all = !!this._wtGall, today = (this._wt().today || "");
@@ -25973,7 +26019,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
       <div class="mut sm" style="margin:4px 0 10px">${S.total || 0} Garantien · ${(S.soon || 0) + (S.due || 0)} enden bald · ${S.over || 0} abgelaufen · ${esc(stamp)}</div>
-      ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${adm_}</div>`;
+      ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${this._wtDevs()}${adm_}</div>`;
   }
   /* Karte „Labs“ oben in Modul 15: Kurzfassung, die große Karte steht unter „Termine“ */
   _lab_ga() {
@@ -25984,7 +26030,9 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const S = G.sum || {}, today = this._wt().today || "";
     const bald = (S.soon || 0) + (S.due || 0);
     const stamp = G.at ? `Zuletzt von der App: ${this._wtDay(G.at.slice(0, 10))}${G.at.slice(0, 10) === today ? " (heute)" : ""}` : "Noch nichts von der App erhalten";
-    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div><div class="mut sm">${esc(stamp)}</div>${jump}`;
+    const dv = G.devs || [], alt = dv.filter((d) => d.life === "soon" || d.life === "over").length;
+    const dtxt = dv.length ? `<div class="mut sm" style="margin-top:2px">${dv.length} ${dv.length === 1 ? "Gerät" : "Geräte"} zugeordnet${alt ? ` · ${alt} ${alt === 1 ? "Rauchmelder wird" : "Rauchmelder werden"} alt` : ""}</div>` : "";
+    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div>${dtxt}<div class="mut sm">${esc(stamp)}</div>${jump}`;
   }
   _wtGarAct(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);

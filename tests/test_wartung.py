@@ -284,7 +284,7 @@ def test_gar_einschalten_empfangen_ampel_und_erinnerung():
     assert r["ok"] and r["gar"]["on"] and m.gar_path().startswith("/api/webhook/haus_akte_")
     assert m.gar_path() not in _json.dumps(r)  # Adresse steht nie im Snapshot
     res = run(m.async_gar_receive(_nutzlast(("Waschmaschine", "Keller", "2026-11-25"), ("TV", "", "2028-01-01"))))
-    assert res == {"ok": True, "garantien": 2}
+    assert res == {"ok": True, "garantien": 2, "geraete": 0}
     g = run(m.snapshot())["gar"]
     assert g["sum"]["due"] == 1 and g["sum"]["ok"] == 1 and g["items"][0]["days"] == 4
     assert len(m.hass.bus.events) == 1 and m.hass.bus.events[0][0] == "fenster_heizung_garantie_bald"
@@ -322,6 +322,84 @@ def test_gar_kaputter_speicher_und_diagnose_ohne_namen():
     d = m.diag()["garantien"]
     assert d == {"an": False, "anzahl": 1, "vorlauf": 30, "meldedienst": False}
     assert "B" not in _json.dumps(d)
+
+
+def _mit_geraeten(*dev):
+    d = _nutzlast(("TV", "", "2028-01-01"))
+    d["geraete"] = list(dev)
+    return d
+
+
+def _melder(name="Rauchmelder Flur", kauf="2017-05-01", **kw):
+    return {"name": name, "raum": "Flur", "zuordnung": "rauchmelder", "kategorie": "elektro", "marke": "Ei", "modell": "Ei650",
+            "seriennummer": "ABC1", "kauf": kauf, "ende": "", "monate": 0, **kw}
+
+
+def test_dev_pruefen_nur_bekannte_zuordnungen_und_kuerzt():
+    p = W.gar_pruefen(_mit_geraeten(_melder(), {"name": "Toaster", "zuordnung": "toaster"}, 5, {"name": "X"}, _melder(name="B" * 200, kauf="kaputt")))
+    assert [d["kind"] for d in p["devs"]] == ["rauchmelder", "rauchmelder"]
+    assert p["devs"][0]["name"].startswith("B") and len(p["devs"][0]["name"]) <= 80 and p["devs"][0]["buy"] == ""
+    assert p["devs"][1]["brand"] == "Ei" and p["devs"][1]["model"] == "Ei650"
+    assert W.gar_pruefen(_nutzlast(("TV", "", "2028-01-01")))["devs"] == []  # ältere App ohne „geraete“
+    viele = W.gar_pruefen(_mit_geraeten(*[_melder(name=f"M{i}") for i in range(150)]))["devs"]
+    assert len(viele) == W.DEV_MAX
+
+
+def test_dev_alter_und_melder_stufen():
+    assert W.dev_age("2017-05-01", HEUTE) == {"y": 9, "m": 6}
+    assert W.dev_age("", HEUTE) is None and W.dev_age("2030-01-01", HEUTE) is None
+    assert W.dev_age("2016-11-21", HEUTE) == {"y": 10, "m": 0}
+    assert W.melder_state("2020-01-01", HEUTE) == "ok"
+    assert W.melder_state("2017-05-01", HEUTE) == "soon"
+    assert W.melder_state("2016-05-01", HEUTE) == "over"
+    assert W.melder_state("", HEUTE) == ""
+    assert W.add_years(date(2016, 2, 29), 10) == date(2026, 2, 28)
+
+
+def test_melder_melden_stufen_nur_einmal():
+    devs = W.gar_pruefen(_mit_geraeten(_melder(), _melder(name="Neu", kauf="2024-01-01"), _melder(name="Ohne", kauf=""),
+                                       _melder(name="Speicher", kauf="2010-01-01", zuordnung="speicher")))["devs"]
+    new, done = W.melder_to_notify(devs, HEUTE, set())
+    assert [(d["name"], st) for d, st in new] == [("Rauchmelder Flur", "9")]
+    new2, done2 = W.melder_to_notify(devs, HEUTE, done)
+    assert new2 == [] and done2 == done
+    spaeter = date(2027, 4, 5)  # einen Monat vor dem 10. Jahr: zweite Stufe
+    new3, _ = W.melder_to_notify(devs, spaeter, done)
+    assert [(d["name"], st) for d, st in new3] == [("Rauchmelder Flur", "10")]
+    ganz_alt = W.gar_pruefen(_mit_geraeten(_melder(kauf="2010-01-01")))["devs"]
+    new4, _ = W.melder_to_notify(ganz_alt, HEUTE, set())
+    assert [st for _, st in new4] == ["9", "10"]  # beide Stufen auf einmal, dann eine Nachricht
+
+
+def test_melder_text():
+    d = W.gar_pruefen(_mit_geraeten(_melder()))["devs"][0]
+    t, x = W.melder_message([(d, "9")], HEUTE)
+    assert t == "Rauchmelder wird alt" and "9 Jahre alt" in x and "(Flur)" in x and "Ei Ei650" in x and "einplanen" in x
+    alt = {**d, "buy": "2015-01-01"}
+    t, x = W.melder_message([(alt, "10")], HEUTE)
+    assert "jetzt austauschen" in x
+    t, x = W.melder_message([(d, "9")] * 7, HEUTE)
+    assert t == "7 Rauchmelder werden alt" and x.endswith("und 2 weitere")
+
+
+def test_geraete_ueber_den_webhook_sicht_und_meldung():
+    m = _gmgr()
+    run(m.async_gar_set(on=True, notify="notify.mobile_app_iphone"))
+    res = run(m.async_gar_receive(_mit_geraeten(_melder(), {**_melder(name="Speicher Keller", kauf="2025-04-01", ende="2035-04-01", monate=120), "zuordnung": "speicher"})))
+    assert res["geraete"] == 2
+    g = run(m.snapshot())["gar"]
+    melder = next(d for d in g["devs"] if d["kind"] == "rauchmelder")
+    assert melder["life"] == "soon" and melder["age"] == {"y": 9, "m": 6}
+    sp = next(d for d in g["devs"] if d["kind"] == "speicher")
+    assert sp["life"] == "" and sp["gar"]["st"] == "ok"
+    assert any(e[0] == "fenster_heizung_melder_alt" for e in m.hass.bus.events)
+    n = len(m.hass.bus.events)
+    run(m.async_gar_receive(_mit_geraeten(_melder())))  # gleicher Melder: keine zweite Meldung
+    assert len(m.hass.bus.events) == n
+    m2 = _gmgr(_json.loads(_json.dumps(m._store.saved)))
+    assert len(m2.gar["devs"]) == 1 and m2.gar["mdone"]
+    run(m2.async_gar_set(on=False))
+    assert run(m2.snapshot())["gar"]["devs"] == [] and m2.gar["mdone"] == []
 
 
 def test_alte_tasks_bleiben_unveraendert_im_snapshot():

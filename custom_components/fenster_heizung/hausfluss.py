@@ -85,6 +85,9 @@ def _name(v: Any, default: str) -> str:
     return re.sub(r"[<>\"'&]", "", str(v or "").strip())[:30] or default
 
 
+HA_KINDS = ("solar", "speicher", "waermepumpe", "wallbox", "sonstiges")  # Zuordnung der Haus-Akte (ohne Rauchmelder)
+
+
 def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
     r = raw if isinstance(raw, dict) else {}
     out: dict[str, Any] = {
@@ -119,6 +122,8 @@ def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
         # Strom-Reiter: Werte von Modul 4/8 übernehmen ("" = automatisch, "own" = eigene Rechnung, "wb" = Modul 8, "gs:<id>" = Gerät in Modul 4)
         src = str(r.get("src") or "")
         out["src"] = src if (src in ("", "own", "wb") or re.match(r"^gs:[A-Za-z0-9_-]{1,40}$", src)) else ""
+        # Haus-Akte (Lab, ab b24): Art des Geräts, damit die Kachel Garantie und Steckbrief aus der App zeigen kann ("" = keine)
+        out["ha"] = r.get("ha") if r.get("ha") in HA_KINDS else ""
     return out
 
 

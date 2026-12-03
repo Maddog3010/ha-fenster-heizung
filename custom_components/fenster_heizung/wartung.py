@@ -182,6 +182,14 @@ GAR_DUE_DAYS = 7  # ab so vielen Tagen vor dem Ende gilt eine Garantie als „f�
 GAR_STATES = ("ok", "soon", "due", "over")
 
 
+# Geräte aus der Haus-Akte (ab App 0.16, Feld „Gehört zu“). Die Kennungen sind mit der App abgestimmt und nie umzubenennen.
+DEV_KINDS = ("rauchmelder", "solar", "speicher", "waermepumpe", "wallbox", "sonstiges")
+DEV_MAX = 100
+MELDER_LIFE = 10          # Jahre, Herstellerangabe für Rauchmelder
+MELDER_WARN_YEARS = 9     # erste Erinnerung
+DEV_KIND_DE = {"rauchmelder": "Rauchmelder", "solar": "Solar", "speicher": "Speicher", "waermepumpe": "Wärmepumpe", "wallbox": "Wallbox", "sonstiges": "Sonstiges"}
+
+
 class GarError(ValueError):
     """Die Nachricht ist nicht von der Haus-Akte oder kaputt. Der Text darf der App angezeigt werden."""
 
@@ -210,7 +218,93 @@ def gar_pruefen(daten: Any) -> dict[str, Any]:
                       "months": mon if isinstance(mon, int) and not isinstance(mon, bool) and 0 < mon < 600 else 0})
     items.sort(key=lambda g: (g["end"], g["name"].lower()))
     n = daten.get("dinge_gesamt")
-    return {"items": items, "total": n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else len(items)}
+    return {"items": items, "total": n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else len(items), "devs": dev_pruefen(daten.get("geraete"))}
+
+
+def dev_pruefen(roh: Any) -> list[dict[str, Any]]:
+    """Geräte der Haus-Akte (optional, nur ab App 0.16). Unbekannte Zuordnungen fallen weg, fehlerhafte Einträge ebenso."""
+    out: list[dict[str, Any]] = []
+    if not isinstance(roh, list):
+        return out
+    for e in roh[:DEV_MAX]:
+        if not isinstance(e, dict) or e.get("zuordnung") not in DEV_KINDS:
+            continue
+        end, buy = parse_day(e.get("ende")), parse_day(e.get("kauf"))
+        mon = e.get("monate")
+        out.append({"name": _txt(e.get("name"), 80) or "Ding", "room": _txt(e.get("raum"), 80), "kind": e["zuordnung"], "cat": _txt(e.get("kategorie"), 30),
+                    "brand": _txt(e.get("marke"), 60), "model": _txt(e.get("modell"), 60), "serial": _txt(e.get("seriennummer"), 60),
+                    "buy": buy.isoformat() if buy else "", "end": end.isoformat() if end else "",
+                    "months": mon if isinstance(mon, int) and not isinstance(mon, bool) and 0 < mon < 600 else 0})
+    out.sort(key=lambda d: (d["kind"], d["name"].lower()))
+    return out
+
+
+def dev_laden(roh: Any) -> list[dict[str, Any]]:
+    """Gespeicherte Geräte wieder einlesen (gleiche Felder wie nach `dev_pruefen`, aber aus dem eigenen Speicher)."""
+    if not isinstance(roh, list):
+        return []
+    app = [{"name": e.get("name"), "raum": e.get("room"), "zuordnung": e.get("kind"), "kategorie": e.get("cat"), "marke": e.get("brand"),
+            "modell": e.get("model"), "seriennummer": e.get("serial"), "kauf": e.get("buy"), "ende": e.get("end"), "monate": e.get("months")}
+           for e in roh if isinstance(e, dict)]
+    return dev_pruefen(app)
+
+
+def add_years(d: date, n: int) -> date:
+    try:
+        return d.replace(year=d.year + n)
+    except ValueError:  # 29. Februar
+        return d.replace(year=d.year + n, day=28)
+
+
+def dev_age(buy: str, today: date) -> dict[str, int] | None:
+    """Alter seit dem Kauf in ganzen Jahren und Monaten. None ohne Kaufdatum oder bei einem Datum in der Zukunft."""
+    d = parse_day(buy)
+    if d is None or d > today:
+        return None
+    months = (today.year - d.year) * 12 + today.month - d.month - (1 if today.day < d.day else 0)
+    return {"y": months // 12, "m": months % 12}
+
+
+def melder_state(buy: str, today: date) -> str:
+    """Rauchmelder: ok (unter 9 Jahren), soon (ab 9 Jahren), over (ab 10 Jahren). Ohne Kaufdatum leer."""
+    a = dev_age(buy, today)
+    if a is None:
+        return ""
+    return "over" if a["y"] >= MELDER_LIFE else "soon" if a["y"] >= MELDER_WARN_YEARS else "ok"
+
+
+def melder_to_notify(devs: list[dict[str, Any]], today: date, done: set[str]) -> tuple[list[tuple[dict[str, Any], str]], set[str]]:
+    """Welche Rauchmelder sollen jetzt gemeldet werden? Stufe 9 ab dem 9. Jahr, Stufe 10 einen Monat vor dem 10. Jahr. Jede Stufe nur einmal."""
+    new: list[tuple[dict[str, Any], str]] = []
+    keep: set[str] = set(done)
+    for d in devs:
+        if d["kind"] != "rauchmelder" or not d["buy"]:
+            continue
+        buy = date.fromisoformat(d["buy"])
+        stufen = (("9", add_years(buy, MELDER_WARN_YEARS)), ("10", add_years(buy, MELDER_LIFE) - timedelta(days=30)))
+        for st, ab in stufen:
+            k = f"{d['name']}|{d['buy']}|{st}"
+            if today >= ab and k not in keep:
+                new.append((d, st))
+                keep.add(k)
+    return new, keep
+
+
+def melder_message(items: list[tuple[dict[str, Any], str]], today: date) -> tuple[str, str]:
+    def zeile(d: dict[str, Any], st: str) -> str:
+        a = dev_age(d["buy"], today) or {"y": 0, "m": 0}
+        ort = f" ({d['room']})" if d["room"] else ""
+        typ = " ".join(x for x in (d["brand"], d["model"]) if x)
+        rest = f" Typ: {typ}." if typ else ""
+        if a["y"] >= MELDER_LIFE:
+            return f"{d['name']}{ort} ist {a['y']} Jahre alt. Rauchmelder halten rund {MELDER_LIFE} Jahre, jetzt austauschen.{rest}"
+        return f"{d['name']}{ort} ist {a['y']} Jahre alt. Rauchmelder halten rund {MELDER_LIFE} Jahre, den Austausch einplanen.{rest}"
+    if len(items) == 1:
+        return "Rauchmelder wird alt", zeile(*items[0])
+    zeilen = [zeile(d, st) for d, st in items[:5]]
+    if len(items) > 5:
+        zeilen.append(f"und {len(items) - 5} weitere")
+    return f"{len(items)} Rauchmelder werden alt", "\n".join(zeilen)
 
 
 def gar_status(g: dict[str, Any], today: date, lead: int = GAR_LEAD_DEF) -> dict[str, Any]:
@@ -271,7 +365,7 @@ class WartungManager:
         self.tasks: list[dict[str, Any]] = []
         self.log: list[dict[str, str]] = []
         # Garantien aus der Haus-Akte (leer und aus, bis ein Administrator die Verbindung einschaltet)
-        self.gar: dict[str, Any] = {"hook": "", "items": [], "total": 0, "at": "", "lead": GAR_LEAD_DEF, "notify": "", "done": []}
+        self.gar: dict[str, Any] = {"hook": "", "items": [], "total": 0, "at": "", "lead": GAR_LEAD_DEF, "notify": "", "done": [], "devs": [], "mdone": []}
         self._unsub: list[Any] = []
 
     # ---- Start/Stop
@@ -296,7 +390,8 @@ class WartungManager:
             lead = g.get("lead")
             self.gar = {"hook": hook if re.match(r"^[A-Za-z0-9_\-]{8,80}$", hook) else "", "items": items, "total": _int(g.get("total"), 0, 1000000, len(items)),
                         "at": _txt(g.get("at"), 40), "lead": lead if lead in GAR_LEADS else GAR_LEAD_DEF, "notify": _txt(g.get("notify"), 80) if re.match(r"^notify\.[a-z0-9_]+$", str(g.get("notify") or "")) else "",
-                        "done": [str(k)[:120] for k in g.get("done") or [] if isinstance(k, str)][:GAR_MAX]}
+                        "done": [str(k)[:120] for k in g.get("done") or [] if isinstance(k, str)][:GAR_MAX],
+                        "devs": dev_laden(g.get("devs")), "mdone": [str(k)[:140] for k in g.get("mdone") or [] if isinstance(k, str)][:DEV_MAX * 2]}
         if self.hass is not None and self.gar["hook"]:
             self._gar_hook_on()
         if int(d.get("v") or 0) > SCHEMA:
@@ -410,8 +505,17 @@ class WartungManager:
         today = today or self._today()
         g = self.gar
         items = [{**x, **gar_status(x, today, g["lead"])} for x in g["items"]]
-        return {"on": bool(g["hook"]), "items": items, "sum": gar_summary(g["items"], today, g["lead"]), "total": g["total"], "at": g["at"],
+        devs = [self._dev_view(x, today) for x in g["devs"]]
+        return {"on": bool(g["hook"]), "items": items, "devs": devs, "sum": gar_summary(g["items"], today, g["lead"]), "total": g["total"], "at": g["at"],
                 "lead": g["lead"], "leads": list(GAR_LEADS), "notify": g["notify"]}
+
+    @staticmethod
+    def _dev_view(x: dict[str, Any], today: date) -> dict[str, Any]:
+        """Gerät mit Alter, Melder-Stufe und Garantie-Ampel für die Oberfläche."""
+        out = {**x, "age": dev_age(x["buy"], today), "life": melder_state(x["buy"], today) if x["kind"] == "rauchmelder" else ""}
+        if x["end"]:
+            out["gar"] = gar_status({"end": x["end"]}, today)
+        return out
 
     def _gar_hook_on(self) -> None:
         from homeassistant.components import webhook  # erst hier, damit Tests ohne Home Assistant laufen
@@ -457,24 +561,47 @@ class WartungManager:
         """Nutzlast der App annehmen, prüfen, speichern und fällige Erinnerungen auslösen."""
         p = gar_pruefen(data)
         self.gar["items"], self.gar["total"], self.gar["at"] = p["items"], p["total"], dt_util.now().isoformat()
+        self.gar["devs"] = p["devs"]
         self._save()
         await self.gar_remind()
-        return {"ok": True, "garantien": len(p["items"])}
+        return {"ok": True, "garantien": len(p["items"]), "geraete": len(p["devs"])}
 
     async def gar_remind(self) -> int:
         """Erinnerung für Garantien im Vorlauf, jede nur einmal. Gibt die Zahl der gemeldeten zurück."""
         g, today = self.gar, self._today()
         if not self._max():
             return 0
+        n_melder = await self._melder_remind()
         new, done = gar_to_notify(g["items"], today, g["lead"], set(g["done"]))
         if sorted(done) != sorted(g["done"]):
             g["done"] = sorted(done)
             self._save()
         if not new:
-            return 0
+            return n_melder
         title, text = gar_message(new, today)
         self.hass.bus.async_fire(f"{DOMAIN}_garantie_bald", {"title": title, "message": text, "anzahl": len(new)})
         self._add(f"Garantie: {title}")
+        if g["notify"]:
+            dom, _, svc = g["notify"].partition(".")
+            try:
+                await self.hass.services.async_call(dom, svc, {"title": title, "message": text}, blocking=False)
+            except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
+                _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
+        return len(new) + n_melder
+
+    async def _melder_remind(self) -> int:
+        """Rauchmelder ab dem 9. Jahr melden (Modul 11, Alter aus der Haus-Akte), jede Stufe nur einmal."""
+        g, today = self.gar, self._today()
+        new, done = melder_to_notify(g["devs"], today, set(g["mdone"]))
+        if sorted(done) != sorted(g["mdone"]):
+            live = {f"{d['name']}|{d['buy']}|{st}" for d in g["devs"] for st in ("9", "10")}
+            g["mdone"] = sorted(k for k in done if k in live)[: DEV_MAX * 2]  # Erledigtes zu entfernten Geräten vergessen
+            self._save()
+        if not new:
+            return 0
+        title, text = melder_message(new, today)
+        self.hass.bus.async_fire(f"{DOMAIN}_melder_alt", {"title": title, "message": text, "anzahl": len(new)})
+        self._add(f"Haus-Akte: {title}")
         if g["notify"]:
             dom, _, svc = g["notify"].partition(".")
             try:
@@ -493,7 +620,7 @@ class WartungManager:
                 self._gar_hook_off()
             g["hook"] = ""
         if on is False:
-            g["items"], g["total"], g["at"], g["done"] = [], 0, "", []
+            g["items"], g["total"], g["at"], g["done"], g["devs"], g["mdone"] = [], 0, "", [], [], []
             self._add("Haus-Akte: Verbindung aus, Garantien gelöscht")
         if (on or renew) and not g["hook"]:
             g["hook"] = "haus_akte_" + secrets.token_hex(16)

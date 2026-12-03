@@ -36,7 +36,7 @@
     this._wtBusy = true;
     this._hass.callWS({ type: "fenster_heizung/wt_get" }).then((r) => { this._wtD = { d: r || {}, ts: Date.now() }; })
       .catch(() => { this._wtD = { d: { ...((this._wtD && this._wtD.d) || {}), error: true }, ts: Date.now() - 10000 }; })
-      .finally(() => { this._wtBusy = false; if ((this._mdActive && this._mdActive() === "wa") || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
+      .finally(() => { this._wtBusy = false; if ((this._mdActive && (this._mdActive() === "wa" || this._mdActive() === "ef")) || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
   }
   _wt() { return (this._wtD && this._wtD.d) || {}; }
   _wtDay(iso) { if (!iso) return "–"; const [y, m, d] = String(iso).split("-"); return `${d}.${m}.${y}`; }
@@ -78,6 +78,26 @@
       ${S.cost_year ? `<div class="mut sm">Kosten ${yr}: ${num(S.cost_year, 2)} € (aus den Erledigt-Einträgen)</div>` : ""}${this._wtGar()}</div>`;
   }
 
+  /* ---- Geräte aus der Haus-Akte („Gehört zu“, ab App 0.16): Alter, Rauchmelder-Lebensdauer, Garantie ---- */
+  _wtDevAge(d) { const a = d.age; if (!a) return ""; const y = a.y === 1 ? "1 Jahr" : `${a.y} Jahre`; return a.y === 0 ? (a.m === 1 ? "1 Monat alt" : `${a.m} Monate alt`) : a.m ? `${y} ${a.m === 1 ? "1 Monat" : a.m + " Monate"} alt` : `${y} alt`; }
+  _wtDevKind(k) { return { rauchmelder: "Rauchmelder", solar: "Solar", speicher: "Speicher", waermepumpe: "Wärmepumpe", wallbox: "Wallbox", sonstiges: "Sonstiges" }[k] || "Gerät"; }
+  _wtDevIc(k) { return { rauchmelder: "alert", solar: "sun", speicher: "bolt", waermepumpe: "heatpump", wallbox: "plug", sonstiges: "link" }[k] || "link"; }
+  /* Kurze Zeile für Steckbrief und Liste: Garantie bis … oder Rauchmelder-Hinweis */
+  _wtDevInfo(d) {
+    const out = [];
+    if (d.life === "over") out.push(["due", "Austausch fällig"]); else if (d.life === "soon") out.push(["soon", "Austausch einplanen"]); else if (d.life === "ok") out.push(["ok", "im Plan"]);
+    if (d.gar) out.push([d.gar.st === "over" ? "over" : d.gar.st, d.gar.days < 0 ? "Garantie abgelaufen" : `Garantie bis ${this._wtDay(d.end)}`]);
+    return out;
+  }
+  _wtDevs() {
+    const G = this._wt().gar, L = (G && G.devs) || [];
+    if (!G || !G.on || !L.length) return "";
+    const rows = L.map((d) => `<div class="wtr ${d.life === "over" ? "over" : ""}"><div class="wtring" style="--p:${d.life === "over" ? 100 : d.life === "soon" ? 90 : 40};--c:${d.life === "over" ? "#f87171" : d.life === "soon" ? "#fbbf24" : "#2dd4bf"}"><span>${ic(this._wtDevIc(d.kind), 18)}</span></div>
+      <div class="t"><b>${esc(d.name)}</b><small>${[this._wtDevKind(d.kind), d.room, [d.brand, d.model].filter(Boolean).join(" "), this._wtDevAge(d)].filter(Boolean).map(esc).join(" · ")}</small>${this._wtDevInfo(d).map(([st, t]) => `<span class="wtst ${st}" style="margin-right:4px">${esc(t)}</span>`).join("")}</div></div>`).join("");
+    return `<div class="wtdevs" style="margin-top:14px"><div style="font-weight:800;margin-bottom:6px">Geräte aus der Haus-Akte</div><div class="wtl">${rows}</div>
+      <div class="mut sm" style="margin-top:6px">Rauchmelder halten rund 10 Jahre. Ab dem 9. Jahr und einen Monat vor dem 10. Jahr gibt es eine Meldung.</div></div>`;
+  }
+
   /* ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen, Ampel wie bei den Terminen) ---- */
   _wtGar() {
     const G = this._wt().gar, adm = this._admin();
@@ -85,7 +105,7 @@
     if (!G.on) {
       if (!adm) return "";
       return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
-        <p class="mut" style="margin:6px 0 10px;line-height:1.45">Die iPhone-App „Haus-Akte“ kann die Enddaten deiner Garantien hierher schicken. Du siehst sie dann mit Ampel neben den Terminen und bekommst eine Meldung, bevor eine Garantie endet. Es werden nur Name, Raum und Enddatum übertragen, keine Fotos und keine Preise.</p>
+        <p class="mut" style="margin:6px 0 10px;line-height:1.45">Die iPhone-App „Haus-Akte“ kann die Enddaten deiner Garantien hierher schicken. Du siehst sie dann mit Ampel neben den Terminen und bekommst eine Meldung, bevor eine Garantie endet. Es werden nur Name, Raum und Enddatum übertragen, dazu Marke, Modell und Kaufdatum für Dinge, die du in der App einem Gerät zugeordnet hast („Gehört zu“). Keine Fotos, Belege und Preise.</p>
         <button class="btn2" data-act="waxgon" style="background:#2dd4bf;color:#06201c;border-color:#2dd4bf">${ic("plus", 16)} Verbindung einschalten</button></div>`;
     }
     const S = G.sum || {}, all = !!this._wtGall, today = (this._wt().today || "");
@@ -119,7 +139,7 @@
     }
     return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
       <div class="mut sm" style="margin:4px 0 10px">${S.total || 0} Garantien · ${(S.soon || 0) + (S.due || 0)} enden bald · ${S.over || 0} abgelaufen · ${esc(stamp)}</div>
-      ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${adm_}</div>`;
+      ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${this._wtDevs()}${adm_}</div>`;
   }
   /* Karte „Labs“ oben in Modul 15: Kurzfassung, die große Karte steht unter „Termine“ */
   _lab_ga() {
@@ -130,7 +150,9 @@
     const S = G.sum || {}, today = this._wt().today || "";
     const bald = (S.soon || 0) + (S.due || 0);
     const stamp = G.at ? `Zuletzt von der App: ${this._wtDay(G.at.slice(0, 10))}${G.at.slice(0, 10) === today ? " (heute)" : ""}` : "Noch nichts von der App erhalten";
-    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div><div class="mut sm">${esc(stamp)}</div>${jump}`;
+    const dv = G.devs || [], alt = dv.filter((d) => d.life === "soon" || d.life === "over").length;
+    const dtxt = dv.length ? `<div class="mut sm" style="margin-top:2px">${dv.length} ${dv.length === 1 ? "Gerät" : "Geräte"} zugeordnet${alt ? ` · ${alt} ${alt === 1 ? "Rauchmelder wird" : "Rauchmelder werden"} alt` : ""}</div>` : "";
+    return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div>${dtxt}<div class="mut sm">${esc(stamp)}</div>${jump}`;
   }
   _wtGarAct(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
