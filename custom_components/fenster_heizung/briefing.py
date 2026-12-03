@@ -23,7 +23,7 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-BLOCKS = ("haus", "sun", "price", "dev", "car", "heat", "warn", "muell")
+BLOCKS = ("haus", "sun", "price", "dev", "car", "heat", "warn", "muell", "gar")  # muell und gar sind nicht vorgewählt
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _NOTIFY = re.compile(r"^notify\.[a-z0-9_]+$")
 
@@ -107,7 +107,7 @@ class BriefingManager:
             return {"title": "🌙 Abend-Rückblick", "lines": lines or ["Heute gab es nichts Besonderes."]}
         for b in self.cfg["blocks"]:
             try:
-                fn = {"haus": self._haus, "sun": self._sun, "price": self._price, "dev": self._dev, "car": self._car, "heat": self._heat, "warn": self._warn, "muell": self._muell}[b]
+                fn = {"haus": self._haus, "sun": self._sun, "price": self._price, "dev": self._dev, "car": self._car, "heat": self._heat, "warn": self._warn, "muell": self._muell, "gar": self._gar}[b]
                 r = await fn(D)
             except Exception:  # noqa: BLE001 - ein fehlender Baustein darf das Briefing nicht verhindern
                 _LOGGER.debug("Briefing-Baustein %s fehlgeschlagen", b, exc_info=True)
@@ -213,6 +213,12 @@ class BriefingManager:
         if mm is None or not hasattr(mm, "briefing_line"):
             return None
         return mm.briefing_line()
+
+    async def _gar(self, D: dict) -> str | None:
+        wm = D.get("wartung")  # Modul 15: Garantien aus der Haus-Akte (Lab, nur Sponsor Max)
+        if wm is None or not hasattr(wm, "briefing_line"):
+            return None
+        return wm.briefing_line()
 
     def _haus_line(self, D: dict, day: str, label: str) -> str | None:
         """Haus-Energiebuch: Verbrauch, Solaranteil, Autarkie und Einspeisung eines Tages."""

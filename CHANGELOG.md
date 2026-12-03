@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b20] - 2026-12-03
+
+Zwanzigste Testversion nach `2026.11.5`: Garantie-Hinweis im Morgen-Briefing.
+
+### Neu
+- **Sponsor Max Briefing:** Neuer Baustein „🛡️ Garantien (Lab)“. Er ist nicht vorgewählt und wird in den Briefing-Einstellungen eingeschaltet. Die Zeile nennt die nächste Garantie, die im eingestellten Vorlauf endet („🛡️ Garantie Waschmaschine endet in 2 Tagen (+1 weitere)“). Es erscheint nichts, solange die Verbindung zur Haus-Akte aus ist oder keine Garantie ansteht.
+
 ## [2026.12.1b19] - 2026-12-03
 
 Neunzehnte Testversion nach `2026.11.5`: Garantien aus der Haus-Akte in Modul 15.

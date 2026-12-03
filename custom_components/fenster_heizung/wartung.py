@@ -515,6 +515,19 @@ class WartungManager:
         self._save()
         return {"ok": True, **(await self.snapshot())}
 
+    def briefing_line(self) -> str | None:
+        """Eine Zeile für das Morgen-Briefing: Garantien, die im Vorlauf enden (nichts, wenn keine oder die Verbindung aus ist)."""
+        if not self.gar["hook"] or not self._max():
+            return None
+        today = self._today()
+        soon = [g for g in self.gar["items"] if 0 <= (date.fromisoformat(g["end"]) - today).days <= self.gar["lead"]]
+        if not soon:
+            return None
+        g = soon[0]
+        t = (date.fromisoformat(g["end"]) - today).days
+        wann = "heute" if t == 0 else "morgen" if t == 1 else f"in {t} Tagen"
+        return f"🛡️ Garantie {g['name']} endet {wann}" + (f" (+{len(soon) - 1} weitere)" if len(soon) > 1 else "")
+
     def gar_path(self) -> str:
         """Pfad der Webhook-Adresse (nur Administratoren). Leer, solange die Verbindung aus ist."""
         return f"/api/webhook/{self.gar['hook']}" if self.gar["hook"] else ""
