@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b23] - 2026-12-03
+
+Dreiundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch (Build 3, Tageswerte und Monatsbericht).
+
+### Neu
+- **Modul 4 · Ladung des Speichers im Blick:** Die Kachel „Speicher kostet aktuell“ zeigt zusätzlich, wie viel der Speicher **heute** und **in diesem Monat** geladen wurde, mit Anteil Sonne und durchschnittlichem Ladepreis in ct/kWh.
+- **Monatsbericht:** Die Ladung des Speichers (kWh, Anteil Sonne, Ø Ladepreis) wird pro Monat mitgeführt und steht dem Bericht zur Verfügung. Die Tageswerte bleiben über einen Neustart erhalten und werden nach der üblichen Aufbewahrungszeit automatisch gelöscht.
+
 ## [2026.12.1b22] - 2026-12-03
 
 Zweiundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch (Build 2, Einstellung und Kachel).

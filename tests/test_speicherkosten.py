@@ -249,3 +249,33 @@ console.log(JSON.stringify(out));
     assert "kostenlos" in o["fixNull"] and "gsbatauto" in o["fixNull"]
     assert "gsbatauto" not in o["fixNutzer"] and "12,5" in o["fixNutzer"]
     assert o["keinAkku"] == ""
+
+
+# ------------------------------------------------------------------ Build 3: Tageswerte, Monatsbericht, Kachel
+def test_tageswerte_speicher():
+    row = [0.0, 0.0, 0.0, 0.0]
+    G.bat_day_add(row, 2.0, 0.0, 0.5, PRICE, FEED)           # 2 kWh geladen, halb Sonne, halb Netz
+    G.bat_day_add(row, 0.0, 0.5, 1.0, PRICE, FEED)           # 0,5 kWh entladen
+    assert [round(v, 3) for v in row] == [2.0, 1.0, 0.38, 0.5]
+    bd = {"2026-12-01": row, "2026-12-02": [1.0, 1.0, 0.08, 0.2], "2026-11-30": [5.0, 0.0, 1.5, 4.0]}
+    mon = G.bat_period(bd, "2026-12")
+    assert mon["chg"] == 3.0 and mon["dis"] == 0.7 and mon["sun"] == 67 and mon["cc"] == 15.3
+    assert G.bat_period(bd, "2026-12-02") == {"chg": 1.0, "dis": 0.2, "sun": 100, "cc": 8.0}
+    assert G.bat_period(bd, "2027-01") == {"chg": 0.0, "dis": 0.0, "sun": None, "cc": None}
+
+
+def test_tageswerte_bereinigen():
+    ok = G.clean_bd({"2026-12-01": [2, 3, 0.4, 1], "kaputt": [1, 1, 1, 1], "2026-12-02": [1, 2], "2026-12-03": ["x", 0, 0, 0], "2026-12-04": [-1, 0, 0, 0]})
+    assert ok == {"2026-12-01": [2.0, 2.0, 0.4, 1.0], "2026-12-04": [0.0, 0.0, 0.0, 0.0]}   # Sonne nie mehr als geladen, negativ wird 0
+    assert G.clean_bd(None) == {} and G.clean_bd([1]) == {}
+
+
+def test_takt_speichert_tageswerte_und_zeigt_sie():
+    m, vals, clock = _manager("auto")
+    vals.update({"sensor.pv": 0, "sensor.grid": -2500, "sensor.bat": 2000})
+    _laufen(m, clock, 60)
+    row = next(iter(m.bd.values()))
+    assert round(row[0], 2) == 2.0 and row[1] == 0.0 and round(row[2], 2) == 0.60   # 2 kWh aus dem Netz zu 30 ct
+    b = m.snapshot()["bat"]
+    assert b["today"]["chg"] == 2.0 and b["today"]["sun"] == 0 and b["today"]["cc"] == 30.0
+    assert b["month"]["chg"] == 2.0

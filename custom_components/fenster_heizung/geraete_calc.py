@@ -94,6 +94,41 @@ def bat_solar_pct(st: dict[str, float]) -> float | None:
     return 100.0 * st["es"] / st["e"] if st["e"] >= BAT_MIN_KWH else None
 
 
+def bat_day_add(row: list[float], charge_kwh: float, dis_kwh: float, solar_share: float, price: float, feed: float) -> None:
+    """Tageswert Speicher fortschreiben: [geladen kWh, davon aus Sonne kWh, Wert der Ladung €, entladen kWh]."""
+    sh = min(max(solar_share, 0.0), 1.0)
+    if charge_kwh > 0:
+        row[0] += charge_kwh
+        row[1] += charge_kwh * sh
+        row[2] += charge_kwh * (sh * max(feed, 0.0) + (1 - sh) * max(price, 0.0))
+    if dis_kwh > 0:
+        row[3] += dis_kwh
+
+
+def clean_bd(raw: Any) -> dict[str, list[float]]:
+    """Gespeicherte Tageswerte des Speichers prüfen (Datum JJJJ-MM-TT, vier Zahlen ≥ 0), höchstens KEEP_DAYS Tage."""
+    out: dict[str, list[float]] = {}
+    for k, v in (raw.items() if isinstance(raw, dict) else []):
+        if not (isinstance(k, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", k) and isinstance(v, list) and len(v) == 4):
+            continue
+        try:
+            row = [max(float(x), 0.0) for x in v]
+        except (TypeError, ValueError):
+            continue
+        row[1] = min(row[1], row[0])
+        out[k] = row
+    return dict(sorted(out.items())[-KEEP_DAYS:])
+
+
+def bat_period(bd: dict[str, list[float]], prefix: str) -> dict[str, float | None]:
+    """Speicher über einen Zeitraum (Tag „JJJJ-MM-TT“ oder Monat „JJJJ-MM“): geladen kWh, Anteil Sonne %, Ø Ladepreis ct/kWh, entladen kWh."""
+    chg = sun = val = dis = 0.0
+    for k, r in bd.items():
+        if k.startswith(prefix):
+            chg += r[0]; sun += r[1]; val += r[2]; dis += r[3]
+    return {"chg": round(chg, 2), "dis": round(dis, 2), "sun": round(100 * sun / chg) if chg > 0 else None, "cc": round(100 * val / chg, 1) if chg > 0 else None}
+
+
 def bat_cost_now(mode: str, fix_eur: float, st: dict[str, float]) -> float:
     """Speicherkosten in €/kWh, mit denen die Ersparnis gerechnet wird. Automatisch ohne belastbaren Mischpreis: fester Wert."""
     if mode == "free":

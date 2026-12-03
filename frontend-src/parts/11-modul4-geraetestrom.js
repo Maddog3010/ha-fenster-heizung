@@ -228,12 +228,17 @@
       const sun = Math.max(0, Math.min(100, B.sun || 0)), loss = Math.max(0, 100 - (B.eff || 90));
       return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher kostet aktuell</div><div class="gsbv">${num(B.ct, 1)} <small>ct/kWh</small></div>
         <div class="gsbbar" role="img" aria-label="Anteile Sonne und Netz"><i style="width:${sun}%;background:${GS_COL[0]}"></i><i style="width:${100 - sun}%;background:${GS_COL[2]}"></i></div>
-        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div></div>`;
+        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div>${this._gsBatLoad(B)}</div>`;
     }
     const free = B.mode === "free" || !(B.fix > 0);
     return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicherkosten ${free ? "kostenlos" : "fest"}</div><div class="gsbv">${free ? "0" : num(B.fix || 0, 1)} <small>ct/kWh</small></div>
       <div class="sm mut">${free ? "Batteriestrom gilt als kostenlos. Die Ersparnis kann zu hoch sein, wenn der Speicher aus dem Netz geladen wird." : "Fester Wert. Mit „Automatisch“ zählen Sonne und Netz getrennt."}</div>
-      ${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
+      ${this._gsBatLoad(B)}${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
+  }
+  /* Zeile „Heute / Monat geladen“: kWh, Anteil Sonne, Ø Ladepreis (vor Verlust) */
+  _gsBatLoad(B) {
+    const row = (lab, x) => (x && x.chg > 0 ? `<div class="sm mut">${lab} geladen: ${num(x.chg, x.chg >= 10 ? 0 : 1)} kWh · ${x.sun != null ? num(x.sun, 0) + " % Sonne · " : ""}Ø ${num(x.cc, 1)} ct/kWh</div>` : "");
+    return row("Heute", B.today) + row("Monat", B.month);
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */

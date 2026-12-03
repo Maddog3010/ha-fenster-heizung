@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b22";
+const FE_VER = "2026.12.1b23";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -12434,12 +12434,17 @@ class FensterHeizungPanel extends HTMLElement {
       const sun = Math.max(0, Math.min(100, B.sun || 0)), loss = Math.max(0, 100 - (B.eff || 90));
       return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher kostet aktuell</div><div class="gsbv">${num(B.ct, 1)} <small>ct/kWh</small></div>
         <div class="gsbbar" role="img" aria-label="Anteile Sonne und Netz"><i style="width:${sun}%;background:${GS_COL[0]}"></i><i style="width:${100 - sun}%;background:${GS_COL[2]}"></i></div>
-        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div></div>`;
+        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div>${this._gsBatLoad(B)}</div>`;
     }
     const free = B.mode === "free" || !(B.fix > 0);
     return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicherkosten ${free ? "kostenlos" : "fest"}</div><div class="gsbv">${free ? "0" : num(B.fix || 0, 1)} <small>ct/kWh</small></div>
       <div class="sm mut">${free ? "Batteriestrom gilt als kostenlos. Die Ersparnis kann zu hoch sein, wenn der Speicher aus dem Netz geladen wird." : "Fester Wert. Mit „Automatisch“ zählen Sonne und Netz getrennt."}</div>
-      ${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
+      ${this._gsBatLoad(B)}${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
+  }
+  /* Zeile „Heute / Monat geladen“: kWh, Anteil Sonne, Ø Ladepreis (vor Verlust) */
+  _gsBatLoad(B) {
+    const row = (lab, x) => (x && x.chg > 0 ? `<div class="sm mut">${lab} geladen: ${num(x.chg, x.chg >= 10 ? 0 : 1)} kWh · ${x.sun != null ? num(x.sun, 0) + " % Sonne · " : ""}Ø ${num(x.cc, 1)} ct/kWh</div>` : "");
+    return row("Heute", B.today) + row("Monat", B.month);
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */

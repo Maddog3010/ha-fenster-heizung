@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
-    BAT_EFF_DEFAULT, bat_cost_now, bat_price, bat_solar_pct, bat_step, charge_split, new_bat,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,6 +54,7 @@ class GeraeteManager:
         self._fc_src = ""  # v1.4: "Modul 16" (Prognose) oder "avg7" (Mittel der letzten 7 Tage)
         self._px: dict[int, float] = {}  # v1.4: Stundenbeginn → Strompreis in ct (Tibber)
         self.pvh: dict[str, dict[str, float]] = {}
+        self.bd: dict[str, list[float]] = {}  # Speicher je Tag: [geladen kWh, davon Sonne kWh, Wert der Ladung €, entladen kWh]
         self.bat: dict[str, float] = new_bat()  # Speicher-Mischpreis: gespeicherte kWh, Wert (€), Anteil Sonne (kWh)
         self._flow = (0.0, 0.0, 0.0, 0.0)  # letzter Takt: Ladeleistung, Entladeleistung, Solarleistung, Netzbezug (W)
         self.sb: dict[str, list[float]] = {}  # v1.5 W2: Standby je Gerät [Wh, Sekunden] außerhalb der Läufe (gleitend, etwa 7 Tage)
@@ -97,6 +98,7 @@ class GeraeteManager:
         self.pvh = {str(k): {str(h): float(w) for h, w in (v or {}).items()} for k, v in (saved.get("pvh") or {}).items() if isinstance(v, dict)}
         self.sb = {str(k): [float(v[0]), float(v[1])] for k, v in (saved.get("sb") or {}).items() if isinstance(v, list) and len(v) == 2}
         self.yr = {str(y): {str(k): [float(x) for x in v][:4] for k, v in (d or {}).items() if isinstance(v, list) and len(v) >= 4} for y, d in (saved.get("yr") or {}).items() if isinstance(d, dict)}
+        self.bd = clean_bd(saved.get("bd"))
         bt = saved.get("bat") if isinstance(saved.get("bat"), dict) else {}
         try:
             e, v, es = (max(float(bt.get(k) or 0), 0.0) for k in ("e", "v", "es"))
@@ -130,7 +132,7 @@ class GeraeteManager:
         self._rem_unsub.clear()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr, "bat": self.bat}, 30)
+        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr, "bat": self.bat, "bd": self.bd}, 30)
 
     async def async_config_changed(self) -> None:
         ids = {d["id"] for d in self._cfg()["devices"]}
@@ -206,8 +208,9 @@ class GeraeteManager:
         feed = self._price(pvc, "feed_mode", "feed_sensor", "feed")
         chg_w, dis_w, pv_w, grid_w = self._flow
         if dt > 0 and (chg_w > 0 or dis_w > 0):  # Speicher-Mischpreis fortschreiben (Sonne = Einspeisevergütung, Netz = Strompreis, dazu Verlust)
-            bat_step(self.bat, chg_w * dt / 3600 / 1000, dis_w * dt / 3600 / 1000, charge_split(chg_w, pv_w, grid_w), price, feed,
-                     float(cfg.get("bat_eff") or BAT_EFF_DEFAULT))
+            sh_, ck, dk = charge_split(chg_w, pv_w, grid_w), chg_w * dt / 3600 / 1000, dis_w * dt / 3600 / 1000
+            bat_step(self.bat, ck, dk, sh_, price, feed, float(cfg.get("bat_eff") or BAT_EFF_DEFAULT))
+            bat_day_add(self.bd.setdefault(dt_util.now().strftime("%Y-%m-%d"), [0.0, 0.0, 0.0, 0.0]), ck, dk, sh_, price, feed)
         bat_cost = bat_cost_now(cfg.get("bat_mode") or "fix", float(cfg.get("bat_cost") or 0) / 100, self.bat)
         day = dt_util.now().strftime("%Y-%m-%d")
         powers = {d["id"]: (self._w(d["ent"]) or 0.0) for d in cfg["devices"]}
@@ -255,6 +258,8 @@ class GeraeteManager:
         today = dt_util.now().date().toordinal()
         for k in [k for k in self.days if _ord(k) < today - 800]:
             del self.days[k]
+        for k in [k for k in self.bd if _ord(k) < today - 800]:
+            del self.bd[k]
 
     def _finish(self, dev: dict[str, Any], run: dict[str, Any], row: list[float], now: float) -> None:
         did = dev["id"]
@@ -433,7 +438,8 @@ class GeraeteManager:
         mix = bat_price(self.bat)
         bat = {"mode": cfg.get("bat_mode") or "fix", "eff": cfg.get("bat_eff") or BAT_EFF_DEFAULT,
                "ct": round(mix * 100, 1) if mix is not None else None, "sun": round(bat_solar_pct(self.bat) or 0) if mix is not None else None,
-               "kwh": round(self.bat["e"], 2), "fix": cfg.get("bat_cost") or 0.0}
+               "kwh": round(self.bat["e"], 2), "fix": cfg.get("bat_cost") or 0.0,
+               "today": bat_period(self.bd, d0), "month": bat_period(self.bd, m0)}
         return {"ready": ready, "devices": devices, "hist": hist, "fc": fc, "fc_src": self._fc_src if fc else "", "px": px, "bat": bat}
 
 
