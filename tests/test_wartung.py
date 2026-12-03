@@ -351,3 +351,14 @@ def test_max_ohne_sponsor_verwaltung_ist_aus():
     assert m._max() is True
     m.hass.data["fenster_heizung"] = {"sponsor": types.SimpleNamespace(is_max=lambda: 1 / 0)}
     assert m._max() is False
+
+
+def test_briefing_zeile_fuer_garantien():
+    m = _gmgr()
+    assert m.briefing_line() is None  # Verbindung aus
+    run(m.async_gar_set(on=True))
+    assert m.briefing_line() is None  # noch keine Garantien
+    run(m.async_gar_receive(_nutzlast(("Waschmaschine", "Keller", "2026-11-23"), ("TV", "", "2026-12-01"), ("Fern", "", "2028-01-01"))))
+    assert m.briefing_line() == "🛡️ Garantie Waschmaschine endet in 2 Tagen (+1 weitere)"
+    m._max = lambda: False
+    assert m.briefing_line() is None
