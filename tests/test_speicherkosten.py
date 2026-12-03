@@ -1,0 +1,209 @@
+"""Modul 4 · Speicherkosten „Automatisch“ (Build 1): Mischpreis aus Sonne und Netz, Verlust, Einstellungen – ohne Home Assistant."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+
+BASE = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
+spec = importlib.util.spec_from_file_location("fhsk.geraete_calc", BASE / "geraete_calc.py")
+G = importlib.util.module_from_spec(spec)
+sys.modules["fhsk.geraete_calc"] = G
+spec.loader.exec_module(G)
+
+PRICE, FEED = 0.30, 0.08   # €/kWh
+
+
+def _speicher(sonne_anteil: float, kwh: float = 1.0, eff: float = 90.0) -> dict:
+    st = G.new_bat()
+    G.bat_step(st, kwh, 0.0, sonne_anteil, PRICE, FEED, eff)
+    return st
+
+
+def _ersparnis(st: dict, kwh: float = 2.0) -> float:
+    cost = G.bat_cost_now("auto", 0.0, st)
+    return G.money(kwh, "battery", PRICE, FEED, cost)[1]
+
+
+def test_beispiele_aus_der_vorschau():
+    """Gerät nimmt 2 kWh aus dem Speicher: nur Sonne 0,42 €, 60/40 0,23 €, nur Netz −0,07 € (heute: 0,60 €)."""
+    assert round(_ersparnis(_speicher(1.0)), 2) == 0.42
+    assert round(_ersparnis(_speicher(0.6)), 2) == 0.23
+    assert round(_ersparnis(_speicher(0.0)), 2) == -0.07
+    assert round(G.money(2.0, "battery", PRICE, FEED, 0.0)[1], 2) == 0.60   # bisheriges Verhalten bei Speicherkosten 0
+
+
+def test_mischpreis_und_sonnenanteil():
+    st = _speicher(0.6)
+    assert round(G.bat_price(st) * 100, 1) == 18.7
+    assert round(G.bat_solar_pct(st)) == 60
+
+
+def test_ladeherkunft_anteilig():
+    assert G.charge_split(2000, 3000, 0) == 1.0            # kein Netzbezug: alles Sonne
+    assert G.charge_split(2000, 0, 1500) == 0.0            # nachts nur Netz
+    assert G.charge_split(2000, 1000, 1000) == 0.5         # beides gleich viel
+    assert G.charge_split(0, 1000, 1000) == 1.0            # lädt nicht
+    assert G.charge_split(2000, 0, 0) == 1.0               # nichts zu verteilen
+
+
+def test_entladen_nimmt_anteiligen_wert_mit():
+    st = G.new_bat()
+    G.bat_step(st, 2.0, 0.0, 0.0, PRICE, FEED, 100.0)       # 2 kWh Netz, kein Verlust: 0,60 € Wert
+    G.bat_step(st, 0.0, 0.5, 1.0, PRICE, FEED, 100.0)       # 0,5 kWh raus
+    assert round(st["e"], 3) == 1.5 and round(st["v"], 3) == 0.45
+    assert round(G.bat_price(st), 3) == 0.30                # Preis je kWh bleibt gleich
+    G.bat_step(st, 0.0, 5.0, 1.0, PRICE, FEED, 100.0)       # mehr entladen als gemerkt: leer, nichts negativ
+    assert st == {"e": 0.0, "v": 0.0, "es": 0.0}
+
+
+def test_mischung_ueber_mehrere_ladungen():
+    st = G.new_bat()
+    G.bat_step(st, 1.0, 0.0, 1.0, PRICE, FEED, 100.0)       # 1 kWh Sonne = 0,08 €
+    G.bat_step(st, 1.0, 0.0, 0.0, PRICE, FEED, 100.0)       # 1 kWh Netz = 0,30 €
+    assert round(G.bat_price(st), 3) == 0.19
+
+
+def test_gedaechtnis_begrenzt_preis_bleibt():
+    st = G.new_bat()
+    for _ in range(100):
+        G.bat_step(st, 1.0, 0.0, 0.0, PRICE, FEED, 100.0)
+    assert st["e"] <= G.BAT_CAP_KWH + 1e-9
+    assert round(G.bat_price(st), 3) == 0.30
+
+
+def test_wenig_im_speicher_gilt_fester_wert():
+    st = G.new_bat()
+    assert G.bat_price(st) is None and G.bat_cost_now("auto", 0.12, st) == 0.12
+    G.bat_step(st, 0.1, 0.0, 1.0, PRICE, FEED, 100.0)       # unter 0,2 kWh: noch nicht belastbar
+    assert G.bat_cost_now("auto", 0.12, st) == 0.12
+    G.bat_step(st, 1.0, 0.0, 1.0, PRICE, FEED, 100.0)
+    assert round(G.bat_cost_now("auto", 0.12, st), 3) == 0.08
+
+
+def test_modi_fix_und_kostenlos_aendern_sich_nicht():
+    st = _speicher(0.0)
+    assert G.bat_cost_now("fix", 0.15, st) == 0.15
+    assert G.bat_cost_now("free", 0.15, st) == 0.0
+
+
+def test_einstellungen_bestehend_behaelt_festen_wert():
+    alt = G.clean_gs({"devices": [], "bat_cost": 12.5})
+    assert alt["bat_mode"] == "fix" and alt["bat_cost"] == 12.5
+    alt0 = G.clean_gs({"devices": [], "bat_cost": 0})
+    assert alt0["bat_mode"] == "fix"                         # auch der alte Standard 0 bleibt, nur mit Hinweis (Build 2)
+
+
+def test_einstellungen_neu_und_wirkungsgrad():
+    neu = G.clean_gs({"devices": []})
+    assert neu["bat_mode"] == "auto" and neu["bat_eff"] == 90
+    assert G.clean_gs({"bat_mode": "free"})["bat_mode"] == "free"
+    assert G.clean_gs({"bat_mode": "quatsch", "bat_cost": 3})["bat_mode"] == "fix"
+    assert G.clean_gs({"bat_eff": 20})["bat_eff"] == 50 and G.clean_gs({"bat_eff": 150})["bat_eff"] == 100
+    assert G.clean_gs({"bat_eff": 85})["bat_eff"] == 85
+
+
+# ------------------------------------------------------------------ Simulation des Taktes (ohne Home Assistant)
+import asyncio
+import types
+from datetime import datetime
+
+
+def _manager(mode: str):
+    alt = {}
+
+    def stub(name, **attrs):
+        alt.setdefault(name, sys.modules.get(name))
+        m = types.ModuleType(name)
+        for k, v in attrs.items():
+            setattr(m, k, v)
+        sys.modules[name] = m
+        return m
+
+    class Store:
+        def __init__(self, *a, **k):
+            pass
+
+        async def async_load(self):
+            return None
+
+        def async_delay_save(self, fn, delay=0):
+            fn()
+
+    now = datetime(2026, 12, 3, 2, 0, 0)
+    for n in ("homeassistant", "homeassistant.helpers", "homeassistant.util"):
+        stub(n)
+    stub("homeassistant.core", CALLBACK_TYPE=object, HomeAssistant=object)
+    stub("homeassistant.helpers.event", async_track_point_in_utc_time=lambda *a, **k: (lambda: None), async_track_time_interval=lambda *a, **k: (lambda: None))
+    stub("homeassistant.util.dt", now=lambda: now, utcnow=lambda: now, as_local=lambda x: x, utc_from_timestamp=lambda t: now)
+    sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
+    pkg = stub("fhsk_pkg")
+    pkg.__path__ = [str(BASE)]
+    stub("fhsk_pkg.backup", SafeStore=Store)
+    try:
+        for name in ("const", "geraete_calc", "geraete"):
+            sp = importlib.util.spec_from_file_location(f"fhsk_pkg.{name}", BASE / f"{name}.py")
+            mod = importlib.util.module_from_spec(sp)
+            sys.modules[f"fhsk_pkg.{name}"] = mod
+            sp.loader.exec_module(mod)
+        M = sys.modules["fhsk_pkg.geraete"]
+    finally:
+        for n, old in alt.items():
+            if old is None:
+                sys.modules.pop(n, None)
+            else:
+                sys.modules[n] = old
+    vals = {"sensor.pv": 0.0, "sensor.grid": 0.0, "sensor.bat": 0.0, "sensor.wm": 0.0}
+    cfg = G.clean_gs({"devices": [{"id": "wm1", "name": "Waschmaschine", "ent": "sensor.wm", "thr": 20, "end": 1}], "bat_mode": mode, "bat_cost": 0})
+    modules = {"on": {"gs": True}, "gs": cfg, "energy": {"ent": {"pv": "sensor.pv", "grid": "sensor.grid", "bat": "sensor.bat"}, "bsign": "charge", "bmode": "one", "sign": "export"}}
+    pvcfg = {"price_mode": "fix", "price": 30, "feed_mode": "fix", "feed": 8}
+    hass = types.SimpleNamespace(
+        data={"fenster_heizung": {"wasser": types.SimpleNamespace(modules=modules), "general": types.SimpleNamespace(data={"pv": pvcfg})}},
+        states=types.SimpleNamespace(get=lambda e: types.SimpleNamespace(state=str(vals[e]), attributes={"unit_of_measurement": "W"}) if e in vals else None))
+    clock = [1_800_000_000.0]
+    M.time = types.SimpleNamespace(time=lambda: clock[0])
+    m = M.GeraeteManager(hass)
+    m._fc_ts = clock[0] + 10 ** 9      # keine Prognose laden
+    m._tick_ts = clock[0]
+    return m, vals, clock
+
+
+def _laufen(m, clock, minuten: float, schritt: int = 20):
+    for _ in range(int(minuten * 60 / schritt)):
+        clock[0] += schritt
+        asyncio.run(m._tick(None))
+
+
+def test_takt_nachts_aus_dem_netz_geladen_ersparnis_nicht_mehr_voll():
+    """Eine Stunde aus dem Netz laden, dann läuft die Waschmaschine aus dem Speicher: Ersparnis ≤ 0 statt volle 30 ct je kWh."""
+    m, vals, clock = _manager("auto")
+    vals.update({"sensor.pv": 0, "sensor.grid": -2500, "sensor.bat": 2000})   # Netzbezug (sign export: negativ), Speicher lädt 2 kW
+    _laufen(m, clock, 60)
+    assert round(m.bat["e"], 2) == 1.8 and round(m.bat["v"], 2) == 0.60
+    vals.update({"sensor.grid": 0, "sensor.bat": -500, "sensor.wm": 500})     # Speicher gibt 500 W ab, Gerät nimmt 500 W
+    _laufen(m, clock, 30)
+    row = next(iter(m.days.values()))["wm1"]
+    assert round(row[1], 2) == 0.25                                          # 0,25 kWh aus dem Speicher
+    assert round(row[4], 3) == round(0.25 * (0.30 - 0.60 / 1.8), 3) == -0.008   # leicht negativ: Netzstrom war nicht gratis
+
+
+def test_takt_tagsueber_mit_sonne_geladen_spart_mehr():
+    m, vals, clock = _manager("auto")
+    vals.update({"sensor.pv": 4000, "sensor.grid": 1500, "sensor.bat": 2000})  # 1,5 kW Einspeisung, Speicher lädt 2 kW aus Sonne
+    _laufen(m, clock, 60)
+    assert m.bat["es"] == m.bat["e"]                                          # reine Sonne
+    vals.update({"sensor.pv": 0, "sensor.grid": 0, "sensor.bat": -500, "sensor.wm": 500})
+    _laufen(m, clock, 30)
+    row = next(iter(m.days.values()))["wm1"]
+    assert round(row[4], 3) == round(0.25 * (0.30 - 0.08 / 0.9), 3) == 0.053
+
+
+def test_takt_modus_fix_bleibt_wie_bisher():
+    m, vals, clock = _manager("fix")                                          # bat_cost 0 = bisheriges Verhalten
+    vals.update({"sensor.pv": 0, "sensor.grid": -2500, "sensor.bat": 2000})
+    _laufen(m, clock, 60)
+    vals.update({"sensor.grid": 0, "sensor.bat": -500, "sensor.wm": 500})
+    _laufen(m, clock, 30)
+    row = next(iter(m.days.values()))["wm1"]
+    assert round(row[4], 3) == round(0.25 * 0.30, 3) == 0.075
+    assert m.snapshot()["bat"]["mode"] == "fix"

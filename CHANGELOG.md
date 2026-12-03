@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b21] - 2026-12-03
+
+Einundzwanzigste Testversion nach `2026.11.5`: Modul 4 · Speicherkosten automatisch (Build 1, Rechenkern).
+
+### Neu
+- **Modul 4 · Speicherkosten „Automatisch“ (Rechenkern):** Der Speicher wird nicht mehr als gratis gerechnet. Die Integration merkt sich, woher die gespeicherte Energie kam: Sonne zählt mit der Einspeisevergütung, Netzstrom mit dem Strompreis, dazu der Verlust beim Laden und Entladen (Standard 90 %). Daraus entsteht ein laufender Mischpreis je kWh im Speicher, auch über einen Neustart hinweg. Die Ersparnis eines Geräts ist dann Strompreis minus Mischpreis und kann in Einzelfällen 0 oder leicht negativ sein, zum Beispiel nach einer Ladung aus dem Netz.
+- **Herkunft beim Laden:** Sonne und Netz speisen Haus und Speicher anteilig. Das ist eine Näherung mit den vorhandenen Sensoren (Solar, Netz, Batterie).
+
+### Geändert
+- **Bestehende Einstellungen bleiben:** Wer schon Speicherkosten eingetragen hat (auch 0), behält diesen festen Wert. Neue Einstellungen starten mit „Automatisch“. Bis genug Daten da sind (unter 0,2 kWh gemerkt), gilt der feste Wert.
+- Die Auswahl „Automatisch / Fester Wert / Kostenlos“, die Kachel mit dem Mix und der neue Hilfetext folgen in Build 2. Wer bis dahin im Feld „Speicherkosten“ einen Wert einträgt, stellt damit auf „Fester Wert“.
+
 ## [2026.12.1b20] - 2026-12-03
 
 Zwanzigste Testversion nach `2026.11.5`: Garantie-Hinweis im Morgen-Briefing.

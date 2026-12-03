@@ -15,6 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_price, bat_solar_pct, bat_step, charge_split, new_bat,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,6 +54,8 @@ class GeraeteManager:
         self._fc_src = ""  # v1.4: "Modul 16" (Prognose) oder "avg7" (Mittel der letzten 7 Tage)
         self._px: dict[int, float] = {}  # v1.4: Stundenbeginn → Strompreis in ct (Tibber)
         self.pvh: dict[str, dict[str, float]] = {}
+        self.bat: dict[str, float] = new_bat()  # Speicher-Mischpreis: gespeicherte kWh, Wert (€), Anteil Sonne (kWh)
+        self._flow = (0.0, 0.0, 0.0, 0.0)  # letzter Takt: Ladeleistung, Entladeleistung, Solarleistung, Netzbezug (W)
         self.sb: dict[str, list[float]] = {}  # v1.5 W2: Standby je Gerät [Wh, Sekunden] außerhalb der Läufe (gleitend, etwa 7 Tage)
         self.yr: dict[str, dict[str, list[float]]] = {}  # v1.5 W7: je Jahr und Gerät [Läufe, Läufe mit Sonne (über 70 % eigen, Solar über 50 %), kWh, gespart €]  # v1.4: je Tag und Stunde die PV-Erzeugung in Wh (für die Prognose ohne Modul 16)
 
@@ -62,7 +65,7 @@ class GeraeteManager:
         return wm.modules if wm is not None else {}
 
     def _cfg(self) -> dict[str, Any]:
-        return self._modules().get("gs") or {"devices": [], "bat_cost": 0.0, "forecast": "", "notify": []}
+        return self._modules().get("gs") or {"devices": [], "bat_cost": 0.0, "bat_mode": "auto", "bat_eff": BAT_EFF_DEFAULT, "forecast": "", "notify": []}
 
     def active(self) -> bool:
         m = self._modules()
@@ -94,6 +97,12 @@ class GeraeteManager:
         self.pvh = {str(k): {str(h): float(w) for h, w in (v or {}).items()} for k, v in (saved.get("pvh") or {}).items() if isinstance(v, dict)}
         self.sb = {str(k): [float(v[0]), float(v[1])] for k, v in (saved.get("sb") or {}).items() if isinstance(v, list) and len(v) == 2}
         self.yr = {str(y): {str(k): [float(x) for x in v][:4] for k, v in (d or {}).items() if isinstance(v, list) and len(v) >= 4} for y, d in (saved.get("yr") or {}).items() if isinstance(d, dict)}
+        bt = saved.get("bat") if isinstance(saved.get("bat"), dict) else {}
+        try:
+            e, v, es = (max(float(bt.get(k) or 0), 0.0) for k in ("e", "v", "es"))
+            self.bat = {"e": e, "v": v, "es": min(es, e)} if e > 0 else new_bat()
+        except (TypeError, ValueError):
+            self.bat = new_bat()
         self.rlog = [r for r in (saved.get("rlog") or []) if isinstance(r, dict) and isinstance(r.get("t"), (int, float))][-RLOG_KEEP:]
         y0 = dt_util.now().strftime("%Y")
         if y0 not in self.yr:  # W7: das laufende Jahr aus den gespeicherten Läufen vorbelegen (Aufteilung gibt es seit v1.3)
@@ -121,7 +130,7 @@ class GeraeteManager:
         self._rem_unsub.clear()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr}, 30)
+        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr, "bat": self.bat}, 30)
 
     async def async_config_changed(self) -> None:
         ids = {d["id"] for d in self._cfg()["devices"]}
@@ -167,6 +176,7 @@ class GeraeteManager:
             b = b if en.get("bsign", "charge") == "charge" else -b
             charge, dis = max(b, 0.0), max(-b, 0.0)
         solar = solar_for_house(pv, charge, max(-grid, 0.0))
+        self._flow = (charge, dis, pv, max(grid, 0.0))
         return solar, dis, max(grid, 0.0)
 
     # ---- Takt
@@ -194,7 +204,11 @@ class GeraeteManager:
         pvc = (gen.data.get("pv") if gen is not None else None) or {}
         price = self._price(pvc, "price_mode", "price_sensor", "price")
         feed = self._price(pvc, "feed_mode", "feed_sensor", "feed")
-        bat_cost = float(cfg.get("bat_cost") or 0) / 100
+        chg_w, dis_w, pv_w, grid_w = self._flow
+        if dt > 0 and (chg_w > 0 or dis_w > 0):  # Speicher-Mischpreis fortschreiben (Sonne = Einspeisevergütung, Netz = Strompreis, dazu Verlust)
+            bat_step(self.bat, chg_w * dt / 3600 / 1000, dis_w * dt / 3600 / 1000, charge_split(chg_w, pv_w, grid_w), price, feed,
+                     float(cfg.get("bat_eff") or BAT_EFF_DEFAULT))
+        bat_cost = bat_cost_now(cfg.get("bat_mode") or "fix", float(cfg.get("bat_cost") or 0) / 100, self.bat)
         day = dt_util.now().strftime("%Y-%m-%d")
         powers = {d["id"]: (self._w(d["ent"]) or 0.0) for d in cfg["devices"]}
         for d in cfg["devices"]:
@@ -416,7 +430,11 @@ class GeraeteManager:
         h0 = int((now.replace(hour=0, minute=0, second=0, microsecond=0)).timestamp())
         fc = [[h, round(v)] for h, v in sorted(self._fc.items()) if h0 <= h < h0 + 48 * 3600]
         px = [[h, round(v, 1)] for h, v in sorted(self._px.items()) if h0 <= h < h0 + 48 * 3600]
-        return {"ready": ready, "devices": devices, "hist": hist, "fc": fc, "fc_src": self._fc_src if fc else "", "px": px}
+        mix = bat_price(self.bat)
+        bat = {"mode": cfg.get("bat_mode") or "fix", "eff": cfg.get("bat_eff") or BAT_EFF_DEFAULT,
+               "ct": round(mix * 100, 1) if mix is not None else None, "sun": round(bat_solar_pct(self.bat) or 0) if mix is not None else None,
+               "kwh": round(self.bat["e"], 2), "fix": cfg.get("bat_cost") or 0.0}
+        return {"ready": ready, "devices": devices, "hist": hist, "fc": fc, "fc_src": self._fc_src if fc else "", "px": px, "bat": bat}
 
 
     def runs(self, did: str) -> dict[str, Any]:

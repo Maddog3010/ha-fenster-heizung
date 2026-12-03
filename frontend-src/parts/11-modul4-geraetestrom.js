@@ -1,7 +1,7 @@
   /* Gerätestrom: eigene Berechnung im Backend (fenster_heizung/gs_get). Solar, Netz, Batterie kommen aus Modul 3, Preise aus Modul 1. */
   _gsState() {
     const s = this._mdState();
-    return s.gs || (s.gs = { devices: [], bat_cost: 0, forecast: "", notify: [] });
+    return s.gs || (s.gs = { devices: [], bat_cost: 0, bat_mode: "auto", forecast: "", notify: [] });
   }
   _gsReady() { return this._enConfigured(); }
   _gsLoad(force) {
@@ -54,7 +54,7 @@
     if (f === "gsent" && d) { d.ent = t.value; this._mdSave(); return true; }
     if (f === "gsname" && d) { d.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 30); this._mdSave(); return true; }
     if (f === "gsnum" && d) { const v = Math.max(1, Math.min(t.dataset.k === "thr" ? 500 : 120, Math.round(parseFloat(String(t.value).replace(",", ".")) || 1))); d[t.dataset.k] = v; this._mdSave(); return true; }
-    if (f === "gsbat") { G.bat_cost = Math.max(0, Math.min(100, parseFloat(String(t.value).replace(",", ".")) || 0)); this._mdSave(); return true; }
+    if (f === "gsbat") { G.bat_cost = Math.max(0, Math.min(100, parseFloat(String(t.value).replace(",", ".")) || 0)); G.bat_mode = "fix"; this._mdSave(); return true; }
     if (f === "gsfc") { G.forecast = t.value; this._mdSave(); return true; }
     return false;
   }
