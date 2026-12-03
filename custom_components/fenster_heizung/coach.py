@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import CONF_WINDOWS, DOMAIN
+from .geraete_calc import bat_period
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -242,6 +243,9 @@ class CoachManager:
                     tot += row[0] + row[1] + row[2]
             if tot > 0:
                 out["gs"] = {"saved": round(sv, 2), "own": round(own / tot * 100, 1), "kwh": round(tot, 2)}
+                bp = bat_period(getattr(gm, "bd", None) or {}, ym)   # Speicher im Monat: geladen, Anteil Sonne, Ø Ladepreis
+                if bp["chg"] > 0:
+                    out["gs"]["bat"] = bp
         mxx = self.hass.data.get(DOMAIN, {}).get("mxx")  # Sponsor-Max-Extras: Wohnklima und Heizkosten im Monatsbericht
         if mxx is not None:
             try:
