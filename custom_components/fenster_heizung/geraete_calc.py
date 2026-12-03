@@ -39,6 +39,106 @@ def split_power(g: float, s: float, b: float, n: float) -> dict[str, float]:
     return {"solar": g * s / t, "battery": g * b / t, "grid": g * n / t}
 
 
+# --- Speicher-Mischpreis (Speicherkosten „Automatisch“): Sonne zählt mit der Einspeisevergütung, Netz mit dem Strompreis, dazu der Verlust
+BAT_MODES = ("auto", "fix", "free")
+BAT_EFF_DEFAULT = 90.0      # Wirkungsgrad Laden/Entladen in %
+BAT_CAP_KWH = 30.0          # so viel „Gedächtnis“ hat der Mischpreis höchstens (kWh); mehr wird anteilig vergessen
+BAT_MIN_KWH = 0.2           # darunter ist der Mischpreis noch nicht belastbar (dann gilt der feste Wert)
+
+
+def new_bat() -> dict[str, float]:
+    """Zustand des Speichers: e = gespeicherte Energie (kWh), v = ihr Wert (€), es = Anteil aus Sonne (kWh)."""
+    return {"e": 0.0, "v": 0.0, "es": 0.0}
+
+
+def charge_split(charge_w: float, pv_w: float, grid_w: float) -> float:
+    """Anteil (0–1) der Ladeleistung, der aus Sonne kommt. Sonne und Netz speisen Haus und Speicher anteilig, wie bei den Geräten.
+
+    Ohne Netzbezug kommt alles aus Sonne. Ohne Sonne und ohne Netz gibt es nichts zu verteilen (dann Sonne = 1, es zählt kein Netz).
+    """
+    pv, gr = max(pv_w, 0.0), max(grid_w, 0.0)
+    if charge_w <= 0 or pv + gr <= 0:
+        return 1.0
+    return pv / (pv + gr)
+
+
+def bat_step(st: dict[str, float], charge_kwh: float, dis_kwh: float, solar_share: float, price: float, feed: float,
+             eff_pct: float = BAT_EFF_DEFAULT) -> None:
+    """Speicher fortschreiben: erst laden (Wert = Sonne × Einspeisevergütung + Netz × Strompreis, gespeichert wird nur der Wirkungsgrad-Anteil),
+    dann entladen (die entnommenen kWh nehmen ihren Anteil am Wert mit)."""
+    eff = min(max(eff_pct, 50.0), 100.0) / 100
+    sh = min(max(solar_share, 0.0), 1.0)
+    if charge_kwh > 0:
+        st["e"] += charge_kwh * eff
+        st["es"] += charge_kwh * eff * sh
+        st["v"] += charge_kwh * (sh * max(feed, 0.0) + (1 - sh) * max(price, 0.0))
+    if dis_kwh > 0 and st["e"] > 0:
+        f = min(dis_kwh / st["e"], 1.0)
+        st["e"] -= st["e"] * f
+        st["v"] -= st["v"] * f
+        st["es"] -= st["es"] * f
+    if st["e"] < 1e-6:
+        st["e"] = st["v"] = st["es"] = 0.0
+    elif st["e"] > BAT_CAP_KWH:      # sehr alte Anteile vergessen, der Preis bleibt gleich
+        k = BAT_CAP_KWH / st["e"]
+        st["e"] *= k; st["v"] *= k; st["es"] *= k
+
+
+def bat_price(st: dict[str, float]) -> float | None:
+    """Mischpreis in €/kWh je entnommener kWh, None solange zu wenig im Speicher gemerkt ist."""
+    return st["v"] / st["e"] if st["e"] >= BAT_MIN_KWH else None
+
+
+def bat_solar_pct(st: dict[str, float]) -> float | None:
+    """Anteil Sonne an der gespeicherten Energie in % (für die Kachel)."""
+    return 100.0 * st["es"] / st["e"] if st["e"] >= BAT_MIN_KWH else None
+
+
+def bat_day_add(row: list[float], charge_kwh: float, dis_kwh: float, solar_share: float, price: float, feed: float) -> None:
+    """Tageswert Speicher fortschreiben: [geladen kWh, davon aus Sonne kWh, Wert der Ladung €, entladen kWh]."""
+    sh = min(max(solar_share, 0.0), 1.0)
+    if charge_kwh > 0:
+        row[0] += charge_kwh
+        row[1] += charge_kwh * sh
+        row[2] += charge_kwh * (sh * max(feed, 0.0) + (1 - sh) * max(price, 0.0))
+    if dis_kwh > 0:
+        row[3] += dis_kwh
+
+
+def clean_bd(raw: Any) -> dict[str, list[float]]:
+    """Gespeicherte Tageswerte des Speichers prüfen (Datum JJJJ-MM-TT, vier Zahlen ≥ 0), höchstens KEEP_DAYS Tage."""
+    out: dict[str, list[float]] = {}
+    for k, v in (raw.items() if isinstance(raw, dict) else []):
+        if not (isinstance(k, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", k) and isinstance(v, list) and len(v) == 4):
+            continue
+        try:
+            row = [max(float(x), 0.0) for x in v]
+        except (TypeError, ValueError):
+            continue
+        row[1] = min(row[1], row[0])
+        out[k] = row
+    return dict(sorted(out.items())[-KEEP_DAYS:])
+
+
+def bat_period(bd: dict[str, list[float]], prefix: str) -> dict[str, float | None]:
+    """Speicher über einen Zeitraum (Tag „JJJJ-MM-TT“ oder Monat „JJJJ-MM“): geladen kWh, Anteil Sonne %, Ø Ladepreis ct/kWh, entladen kWh."""
+    chg = sun = val = dis = 0.0
+    for k, r in bd.items():
+        if k.startswith(prefix):
+            chg += r[0]; sun += r[1]; val += r[2]; dis += r[3]
+    return {"chg": round(chg, 2), "dis": round(dis, 2), "sun": round(100 * sun / chg) if chg > 0 else None, "cc": round(100 * val / chg, 1) if chg > 0 else None}
+
+
+def bat_cost_now(mode: str, fix_eur: float, st: dict[str, float]) -> float:
+    """Speicherkosten in €/kWh, mit denen die Ersparnis gerechnet wird. Automatisch ohne belastbaren Mischpreis: fester Wert."""
+    if mode == "free":
+        return 0.0
+    if mode == "auto":
+        mix = bat_price(st)
+        return mix if mix is not None else fix_eur
+    return fix_eur
+
+
 def money(d_kwh: float, source: str, price: float, feed: float, bat_cost: float) -> tuple[float, float]:
     """Kosten und Ersparnis (in €) für d_kwh aus einer Quelle. Preise in €/kWh."""
     if source == "grid":
@@ -221,7 +321,10 @@ def clean_gs(raw: Any) -> dict[str, Any]:
     for n in raw.get("notify") if isinstance(raw.get("notify"), list) else []:
         if isinstance(n, str) and _NOTIFY.match(n) and n not in notify and len(notify) < MAX_NOTIFY:
             notify.append(n)
+    # Speicherkosten: bestehende Einstellungen (mit „bat_cost“) behalten ihren festen Wert, neue starten mit „Automatisch“
+    bat_mode = raw.get("bat_mode") if raw.get("bat_mode") in BAT_MODES else ("fix" if "bat_cost" in raw else "auto")
     return {"devices": devices, "bat_cost": round(_num(raw.get("bat_cost"), 0, 100, 0.0), 2),
+            "bat_mode": bat_mode, "bat_eff": round(_num(raw.get("bat_eff"), 50, 100, BAT_EFF_DEFAULT), 0),
             "forecast": _entity(raw.get("forecast"), ("sensor",)), "notify": notify, "cards_old": bool(raw.get("cards_old", False)),
             # v1.5: Geräte-Szene im Banner (sonst einheitlicher Banner), Bewegung nur für Modul 4, Monatsziel „€ mit Sonne“ (0 = aus)
             "scene": raw.get("scene") is not False, "anim": raw.get("anim") if raw.get("anim") in ("off", "soft", "full") else "soft",

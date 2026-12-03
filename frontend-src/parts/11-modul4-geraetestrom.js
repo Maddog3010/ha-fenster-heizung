@@ -1,7 +1,7 @@
   /* Gerätestrom: eigene Berechnung im Backend (fenster_heizung/gs_get). Solar, Netz, Batterie kommen aus Modul 3, Preise aus Modul 1. */
   _gsState() {
     const s = this._mdState();
-    return s.gs || (s.gs = { devices: [], bat_cost: 0, forecast: "", notify: [] });
+    return s.gs || (s.gs = { devices: [], bat_cost: 0, bat_mode: "auto", forecast: "", notify: [] });
   }
   _gsReady() { return this._enConfigured(); }
   _gsLoad(force) {
@@ -41,6 +41,8 @@
       }).catch((e) => this._toast("Erinnern: " + ((e && e.message) || "das hat nicht geklappt")));
     }
     else if (a === "gsold") { G.cards_old = !G.cards_old; this._mdSave(); this._renderModal(); }
+    else if (a === "gsbatm") { G.bat_mode = ["auto", "fix", "free"].includes(k) ? k : "auto"; this._mdSave(); this._renderModal(); this._gsLoad(true); this._render(); }
+    else if (a === "gsbatauto") { G.bat_mode = "auto"; this._mdSave(); this._gsLoad(true); this._toast("Speicherkosten: Automatisch"); this._render(); }
     else if (this._gsDetAct && this._gsDetAct(a, b)) return;
     else if (this._gsSzAct && this._gsSzAct(a, b)) return;
     else if (a === "gsdev") { this._gsSel = this._gsSel === k ? "" : k; this._render(); }
@@ -54,7 +56,8 @@
     if (f === "gsent" && d) { d.ent = t.value; this._mdSave(); return true; }
     if (f === "gsname" && d) { d.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 30); this._mdSave(); return true; }
     if (f === "gsnum" && d) { const v = Math.max(1, Math.min(t.dataset.k === "thr" ? 500 : 120, Math.round(parseFloat(String(t.value).replace(",", ".")) || 1))); d[t.dataset.k] = v; this._mdSave(); return true; }
-    if (f === "gsbat") { G.bat_cost = Math.max(0, Math.min(100, parseFloat(String(t.value).replace(",", ".")) || 0)); this._mdSave(); return true; }
+    if (f === "gsbat") { G.bat_cost = Math.max(0, Math.min(100, parseFloat(String(t.value).replace(",", ".")) || 0)); G.bat_mode = "fix"; this._mdSave(); return true; }
+    if (f === "gsbeff") { G.bat_eff = Math.max(50, Math.min(100, Math.round(parseFloat(String(t.value).replace(",", ".")) || 90))); this._mdSave(); return true; }
     if (f === "gsfc") { G.forecast = t.value; this._mdSave(); return true; }
     return false;
   }
@@ -76,7 +79,7 @@
       <div class="gst">${ic("info", 15)}<div>Bezugspreis <b>${eur(p.price)}</b>${p.price_mode === "entity" ? " (Sensor)" : ""}, Einspeisevergütung <b>${eur(p.feed)}</b>${p.feed_mode === "entity" ? " (Sensor)" : ""}<br><span class="mut">kommen aus Einstellungen → Haus → Preise &amp; Tarif.</span></div></div>
       <div class="gsq"><button class="btn2" data-act="mdensetup" style="flex:none">${ic("energy", 15)} Modul 3 öffnen</button></div>
       <div class="lsec">${ic("bolt", 15)}Batterie</div>
-      <div class="of"><div class="ol"><b>Speicherkosten</b><span>Was eine kWh aus der Batterie kostet. 0 = Batteriestrom gilt als kostenlos.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gsbat" value="${G.bat_cost}" min="0" max="100" step="0.5"><u>ct/kWh</u></span></div></div>
+      ${this._gsBatSet(G)}
       <div class="lsec">${ic("sun", 15)}Startempfehlung</div>
       <div class="mut sm" style="margin:2px 0 0">Prognose-Sensor in Watt (optional). Ohne Sensor zählt die aktuelle Solarleistung.</div>${this._wzSel(pw, G.forecast, "gsfc", "", "– keiner –", /prognose|forecast|solar|pv/i)}
       <div class="lsec">${ic("grid", 15)}Darstellung</div>
@@ -188,6 +191,7 @@
     const tl = [["saved", "total", "Gespart", eur(T.sv), "#34d399", `${eur(T.c)} Kosten`, cmp(T.sv, V && V.sv, "up")], ["cost", "bolt", "Kosten", eur(T.c), "#f87171", T.n ? `Ø ${eur(T.c / T.n)} je Durchlauf` : "kein Durchlauf", cmp(T.c, V && V.c, "down")],
       ["kwh", "energy", "Energie", `${num(T.kwh, T.kwh >= 100 ? 0 : 1)}<small>kWh</small>`, "#2dd4bf", `${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"}`, cmp(T.kwh, V && V.kwh, "none")], ["own", "sun", "Eigener Strom", T.own != null ? `${num(T.own, 0)}<small>%</small>` : "–", "#fbbf24", T.kwh ? `${num(T.v[0], 1)} kWh Solar · ${num(T.v[1], 1)} kWh Batterie` : "Keine Daten", V && V.own != null && T.own != null ? `<div class="g"><span class="tcmp ${T.own >= V.own ? "up" : "dn"}">${T.own >= V.own ? "▲" : "▼"} ${num(Math.abs(T.own - V.own), 0)} Punkte</span> ${cl}</div>` : ""]];
     const tiles = `<div class="tiles entiles">${tl.map(([k, ico, lab, v, c, sub, cm]) => `<div class="tile" style="--a:${c}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}</div><div class="g">${sub}</div>${cm}</div>`).join("")}</div>`;
+    const tilesB = tiles + this._gsBatCard(D, G, adm);
     const sdevs = this._mpDevs(devs);
     const cards = this._gsNewCards() ? sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join("") : sdevs.map((d) => this._mpDevWrap(d, (() => {
       const a = this._gsAgg([d.id], P).t, run = d.running, base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], ty = GS_TYP[this._gsTyp(d)], adv = d.advice || "", ac = /^Jetzt/.test(adv) ? "green" : /^Teil/.test(adv) ? "amber" : "slate";
@@ -201,8 +205,40 @@
         ${adv && !run ? `<div class="gsadv ${ac}">${ic("sun", 15)}${esc(adv)} <span class="mut">· Solardeckung jetzt ${num(d.cover, 0)} %</span></div>` : ""}</div>`; })())).join("");
     if (this._gsTipX != null) Promise.resolve().then(() => this._gsTipShow());
     if (this._tmOn && this._tmOn()) return `${warn}${this._gsWall(this._mpDevs(devs), P)}`;
-    if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tiles)}`;
-    return `${heroX}${nav}${this._mpWrap("gs", { kacheln: tiles, fenster: this._gsWinAll(this._mpDevs(devs)), geraete: `<div class="gsgrid">${cards}</div>`, verlauf: this._gsChart(D, devs, P), jahr: this._gsYearCard(this._mpDevs(devs)) })}`;
+    if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tilesB)}`;
+    return `${heroX}${nav}${this._mpWrap("gs", { kacheln: tilesB, fenster: this._gsWinAll(this._mpDevs(devs)), geraete: `<div class="gsgrid">${cards}</div>`, verlauf: this._gsChart(D, devs, P), jahr: this._gsYearCard(this._mpDevs(devs)) })}`;
+  }
+  /* ---- Speicherkosten (2026.12.1b22): Automatisch = Mischpreis aus Sonne (Einspeisevergütung) und Netz (Strompreis) mit Verlust; Fester Wert; Kostenlos (0) */
+  _gsBatSet(G) {
+    const m = G.bat_mode || "fix", eff = G.bat_eff || 90;
+    const opts = [["auto", "Automatisch", "aus Sonne und Netz, mit Verlust"], ["fix", "Fester Wert", "eigener Betrag in ct/kWh"], ["free", "Kostenlos (0)", "Richtwert, kann zu hoch sein"]];
+    return `<div class="mut sm" style="margin:2px 0 8px">Was eine kWh aus der Batterie kostet. Das bestimmt die Ersparnis, wenn ein Gerät Batteriestrom nimmt. Der Speicher wird teils aus dem Netz geladen und kostet dann Geld. „Automatisch“ rechnet Sonne mit der Einspeisevergütung und Netzstrom mit dem Strompreis. So bleibt die Ersparnis ehrlich.</div>
+      <div class="gsbm" role="radiogroup" aria-label="Speicherkosten">${opts.map(([k, t, d]) => `<button class="gsbo ${m === k ? "sel" : ""}" role="radio" aria-checked="${m === k}" data-act="gsbatm" data-k="${k}"><i></i><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
+      ${m === "fix" ? `<div class="of"><div class="ol"><b>Fester Wert</b><span>Was eine kWh aus der Batterie kostet.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gsbat" value="${G.bat_cost}" min="0" max="100" step="0.5"><u>ct/kWh</u></span></div></div>` : ""}
+      ${m === "auto" ? `<div class="of"><div class="ol"><b>Wirkungsgrad Speicher</b><span>Verlust beim Laden und Entladen. Übliche Werte liegen bei 85 bis 95 %.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="numeric" data-f="gsbeff" value="${eff}" min="50" max="100" step="1"><u>%</u></span></div></div>
+      <div class="mut sm" style="margin:2px 0 0">Bis genug Daten da sind (unter 0,2 kWh gemerkt), gilt ${num(G.bat_cost || 0, 1)} ct/kWh.</div>` : ""}
+      ${m !== "auto" ? `<div class="gst on">${ic("info", 15)}<div>Tipp: Mit „Automatisch“ zählt Sonne und Netz getrennt. Dann stimmt die Ersparnis auch, wenn der Speicher aus dem Netz geladen wurde.</div></div>` : ""}`;
+  }
+  _gsBatCard(D, G, adm) {
+    const B = D && D.bat, E = this._enState(), ent = (E && E.ent) || {};
+    if (!B || !(ent.bat || ent.bchg || ent.bdis)) return "";
+    const fixct = num(B.fix || 0, 1) + " ct/kWh";
+    if (B.mode === "auto") {
+      if (B.ct == null) return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher</div><div class="sm mut">Der Mischpreis entsteht, sobald der Speicher geladen wurde. Bis dahin gilt ${fixct}.</div></div>`;
+      const sun = Math.max(0, Math.min(100, B.sun || 0)), loss = Math.max(0, 100 - (B.eff || 90));
+      return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher kostet aktuell</div><div class="gsbv">${num(B.ct, 1)} <small>ct/kWh</small></div>
+        <div class="gsbbar" role="img" aria-label="Anteile Sonne und Netz"><i style="width:${sun}%;background:${GS_COL[0]}"></i><i style="width:${100 - sun}%;background:${GS_COL[2]}"></i></div>
+        <div class="sm mut">Mix: ${num(sun, 0)} % Sonne · ${num(100 - sun, 0)} % Netz · Verlust ${num(loss, 0)} %${B.kwh < 1 ? " · vorläufig" : ""}</div>${this._gsBatLoad(B)}</div>`;
+    }
+    const free = B.mode === "free" || !(B.fix > 0);
+    return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicherkosten ${free ? "kostenlos" : "fest"}</div><div class="gsbv">${free ? "0" : num(B.fix || 0, 1)} <small>ct/kWh</small></div>
+      <div class="sm mut">${free ? "Batteriestrom gilt als kostenlos. Die Ersparnis kann zu hoch sein, wenn der Speicher aus dem Netz geladen wird." : "Fester Wert. Mit „Automatisch“ zählen Sonne und Netz getrennt."}</div>
+      ${this._gsBatLoad(B)}${adm ? `<button class="btn2" data-act="gsbatauto" style="flex:none;margin-top:10px">${ic("check", 15)} Auf Automatisch stellen</button>` : ""}</div>`;
+  }
+  /* Zeile „Heute / Monat geladen“: kWh, Anteil Sonne, Ø Ladepreis (vor Verlust) */
+  _gsBatLoad(B) {
+    const row = (lab, x) => (x && x.chg > 0 ? `<div class="sm mut">${lab} geladen: ${num(x.chg, x.chg >= 10 ? 0 : 1)} kWh · ${x.sun != null ? num(x.sun, 0) + " % Sonne · " : ""}Ø ${num(x.cc, 1)} ct/kWh</div>` : "");
+    return row("Heute", B.today) + row("Monat", B.month);
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */
