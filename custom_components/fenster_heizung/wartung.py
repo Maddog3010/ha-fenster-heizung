@@ -4,6 +4,7 @@ Stand v0.2 Build 2 (Konzept „Modul 15 · Wartung & Erinnerungen“, Stand 21.1
 Datenmodell und eigener Speicher, Termine anlegen, bearbeiten, löschen und als erledigt eintragen.
 Der nächste Termin rechnet sich aus dem Abstand (Tage, Wochen, Monate oder Jahre) ab der letzten Erledigung.
 Betriebsstunden, Zähler, Erinnerungen aufs Handy und Daten aus anderen Modulen folgen ab Build 3.
+Dazu kommen (Build 2b) die Garantien der iOS-App „Haus-Akte“: Die App schickt sie per Webhook, hier gibt es Ampel und Erinnerung.
 """
 from __future__ import annotations
 
@@ -173,6 +174,94 @@ def summary(tasks: list[dict[str, Any]], today: date) -> dict[str, Any]:
     return {**n, "total": len(tasks), "next": nxt, "done_year": done_year, "cost_year": round(cost, 2)}
 
 
+# ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen; Ampel und Erinnerung wie bei den eigenen Terminen)
+GAR_MAX = 300
+GAR_LEADS = (7, 14, 30, 60, 90)
+GAR_LEAD_DEF = 30
+GAR_DUE_DAYS = 7  # ab so vielen Tagen vor dem Ende gilt eine Garantie als „fällig“ (rot)
+GAR_STATES = ("ok", "soon", "due", "over")
+
+
+class GarError(ValueError):
+    """Die Nachricht ist nicht von der Haus-Akte oder kaputt. Der Text darf der App angezeigt werden."""
+
+
+def gar_pruefen(daten: Any) -> dict[str, Any]:
+    """Prüft die Nutzlast der App (Version 1) und gibt eine bereinigte Fassung zurück. Einträge ohne Enddatum fallen weg."""
+    if not isinstance(daten, dict) or daten.get("app") != "haus-akte":
+        raise GarError("Das ist keine Nachricht der Haus-Akte.")
+    ver = daten.get("version")
+    if not isinstance(ver, int) or isinstance(ver, bool):
+        raise GarError("Die Version fehlt.")
+    if ver > 1:
+        raise GarError("Die App ist neuer als Strom & Wärme. Bitte die Integration aktualisieren.")
+    roh = daten.get("garantien")
+    if not isinstance(roh, list):
+        raise GarError("Die Liste der Garantien fehlt.")
+    items: list[dict[str, Any]] = []
+    for e in roh[:GAR_MAX]:
+        if not isinstance(e, dict):
+            continue
+        end = parse_day(e.get("ende"))
+        if end is None:
+            continue
+        mon = e.get("monate")
+        items.append({"name": _txt(e.get("name"), 80) or "Ding", "room": _txt(e.get("raum"), 80), "end": end.isoformat(),
+                      "months": mon if isinstance(mon, int) and not isinstance(mon, bool) and 0 < mon < 600 else 0})
+    items.sort(key=lambda g: (g["end"], g["name"].lower()))
+    n = daten.get("dinge_gesamt")
+    return {"items": items, "total": n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else len(items)}
+
+
+def gar_status(g: dict[str, Any], today: date, lead: int = GAR_LEAD_DEF) -> dict[str, Any]:
+    """Ampel einer Garantie: ok, soon (im Vorlauf), due (letzte Woche), over (abgelaufen)."""
+    days = (date.fromisoformat(g["end"]) - today).days
+    st = "over" if days < 0 else "due" if days <= GAR_DUE_DAYS else "soon" if days <= lead else "ok"
+    return {"st": st, "days": days}
+
+
+def gar_key(g: dict[str, Any]) -> str:
+    return f"{g['name']}|{g['end']}"
+
+
+def gar_summary(items: list[dict[str, Any]], today: date, lead: int = GAR_LEAD_DEF) -> dict[str, Any]:
+    n = {k: 0 for k in GAR_STATES}
+    nxt = None
+    for g in items:
+        s = gar_status(g, today, lead)
+        n[s["st"]] += 1
+        if s["days"] >= 0 and nxt is None:  # Liste ist nach Ende sortiert
+            nxt = {"name": g["name"], "room": g["room"], "end": g["end"], **s}
+    return {**n, "total": len(items), "next": nxt}
+
+
+def gar_to_notify(items: list[dict[str, Any]], today: date, lead: int, done: set[str]) -> tuple[list[dict[str, Any]], set[str]]:
+    """Welche Garantien sollen jetzt gemeldet werden? Jede nur einmal. Wer aus dem Vorlauf fällt, darf später wieder melden."""
+    window = {gar_key(g): g for g in items if 0 <= (date.fromisoformat(g["end"]) - today).days <= lead}
+    new = sorted((g for k, g in window.items() if k not in done), key=lambda g: g["end"])
+    return new, {k for k in done if k in window} | {gar_key(g) for g in new}
+
+
+def gar_message(items: list[dict[str, Any]], today: date) -> tuple[str, str]:
+    def wann(g: dict[str, Any]) -> str:
+        t = (date.fromisoformat(g["end"]) - today).days
+        return "heute" if t == 0 else "morgen" if t == 1 else f"in {t} Tagen"
+
+    def de(g: dict[str, Any]) -> str:
+        d = date.fromisoformat(g["end"])
+        return f"{d.day:02d}.{d.month:02d}.{d.year}"
+
+    if len(items) == 1:
+        g = items[0]
+        ort = f" ({g['room']})" if g["room"] else ""
+        return "Garantie endet bald", f"{g['name']}{ort}: Die Garantie endet {wann(g)}, am {de(g)}. Jetzt Mängel prüfen."
+    zeilen = [f"{g['name']}: {de(g)} ({wann(g)})" for g in items[:6]]
+    if len(items) > 6:
+        zeilen.append(f"und {len(items) - 6} weitere")
+    return f"{len(items)} Garantien enden bald", "\n".join(zeilen)
+
+
+
 class WartungManager:
     SCHEMA = SCHEMA  # für die Diagnose
 
@@ -181,6 +270,9 @@ class WartungManager:
         self._store = SafeStore(hass, 1, f"{DOMAIN}_wartung")
         self.tasks: list[dict[str, Any]] = []
         self.log: list[dict[str, str]] = []
+        # Garantien aus der Haus-Akte (leer und aus, bis ein Administrator die Verbindung einschaltet)
+        self.gar: dict[str, Any] = {"hook": "", "items": [], "total": 0, "at": "", "lead": GAR_LEAD_DEF, "notify": "", "done": []}
+        self._unsub: list[Any] = []
 
     # ---- Start/Stop
     async def async_start(self) -> None:
@@ -197,14 +289,28 @@ class WartungManager:
             seen.add(t["id"])
             self.tasks.append(t)
         self.log = [x for x in (d.get("log") or []) if isinstance(x, dict) and "t" in x and "x" in x][:MAX_LOG]
+        g = d.get("gar")
+        if isinstance(g, dict):
+            hook = str(g.get("hook") or "")
+            items = [x for x in g.get("items") or [] if isinstance(x, dict) and parse_day(x.get("end")) and x.get("name")][:GAR_MAX]
+            lead = g.get("lead")
+            self.gar = {"hook": hook if re.match(r"^[A-Za-z0-9_\-]{8,80}$", hook) else "", "items": items, "total": _int(g.get("total"), 0, 1000000, len(items)),
+                        "at": _txt(g.get("at"), 40), "lead": lead if lead in GAR_LEADS else GAR_LEAD_DEF, "notify": _txt(g.get("notify"), 80) if re.match(r"^notify\.[a-z0-9_]+$", str(g.get("notify") or "")) else "",
+                        "done": [str(k)[:120] for k in g.get("done") or [] if isinstance(k, str)][:GAR_MAX]}
+        if self.hass is not None and self.gar["hook"]:
+            self._gar_hook_on()
         if int(d.get("v") or 0) > SCHEMA:
             _LOGGER.warning("Modul 15: Speicher stammt aus einer neueren Version (Schema %s), gelesen wird nur, was Build 2 kennt", d.get("v"))
 
     def async_stop(self) -> None:
-        """Build 2 hat noch keine Zeitgeber oder Zuhörer."""
+        for u in self._unsub:
+            u()
+        self._unsub.clear()
+        if self.hass is not None and self.gar.get("hook"):
+            self._gar_hook_off()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"v": SCHEMA, "tasks": self.tasks, "log": self.log}, 2)
+        self._store.async_delay_save(lambda: {"v": SCHEMA, "tasks": self.tasks, "log": self.log, "gar": self.gar}, 2)
 
     def _add(self, text: str) -> None:
         self.log.insert(0, {"t": dt_util.now().isoformat(), "x": text})
@@ -223,7 +329,7 @@ class WartungManager:
         tasks = [{**t, **status(t, today)} for t in self.tasks]
         order = {"over": 0, "due": 1, "soon": 2, "ok": 3, "new": 4, "off": 5}
         tasks.sort(key=lambda t: (order.get(t["st"], 9), t["days"] if t["days"] is not None else 99999, t["name"].lower()))
-        return {"v": SCHEMA, "today": today.isoformat(), "grace": GRACE_DAYS, "tasks": tasks, "sum": summary(self.tasks, today), "log": self.log[:20], "max": MAX_TASKS}
+        return {"v": SCHEMA, "today": today.isoformat(), "grace": GRACE_DAYS, "tasks": tasks, "sum": summary(self.tasks, today), "log": self.log[:20], "max": MAX_TASKS, "gar": self.gar_view(today)}
 
     # ---- Ändern
     async def async_save_task(self, raw: Any) -> dict[str, Any]:
@@ -290,10 +396,119 @@ class WartungManager:
         self._save()
         return {"ok": True, **(await self.snapshot())}
 
+    # ---- Garantien aus der Haus-Akte
+    def gar_view(self, today: date | None = None) -> dict[str, Any]:
+        """Für die Oberfläche (lesen dürfen alle). Die Webhook-Adresse steht nicht darin, die bekommen nur Administratoren."""
+        today = today or self._today()
+        g = self.gar
+        items = [{**x, **gar_status(x, today, g["lead"])} for x in g["items"]]
+        return {"on": bool(g["hook"]), "items": items, "sum": gar_summary(g["items"], today, g["lead"]), "total": g["total"], "at": g["at"],
+                "lead": g["lead"], "leads": list(GAR_LEADS), "notify": g["notify"]}
+
+    def _gar_hook_on(self) -> None:
+        from homeassistant.components import webhook  # erst hier, damit Tests ohne Home Assistant laufen
+        try:
+            webhook.async_register(self.hass, DOMAIN, "Haus-Akte (Garantien)", self.gar["hook"], self._gar_handle, allowed_methods=["POST"])
+        except ValueError:
+            _LOGGER.debug("Modul 15: Haus-Akte-Webhook war schon angemeldet")
+        self._gar_timer()
+
+    def _gar_hook_off(self) -> None:
+        try:
+            from homeassistant.components import webhook
+            webhook.async_unregister(self.hass, self.gar["hook"])
+        except Exception:  # noqa: BLE001 - beim Abschalten darf nichts scheitern
+            pass
+
+    def _gar_timer(self) -> None:
+        if self._unsub:
+            return
+        from homeassistant.helpers.event import async_track_time_change
+        self._unsub.append(async_track_time_change(self.hass, self._gar_tick, hour=8, minute=15, second=0))
+
+    async def _gar_tick(self, _now: Any = None) -> None:
+        await self.gar_remind()
+
+    async def _gar_handle(self, hass: HomeAssistant, webhook_id: str, request: Any) -> Any:
+        from aiohttp import web
+        try:
+            if (request.content_length or 0) > 512 * 1024:
+                raise GarError("Die Nachricht ist zu groß.")
+            try:
+                data = await request.json()
+            except ValueError:
+                raise GarError("Die Nachricht ist kein JSON.") from None
+            res = await self.async_gar_receive(data)
+        except GarError as err:
+            return web.json_response({"ok": False, "fehler": str(err)}, status=400)
+        return web.json_response(res)
+
+    async def async_gar_receive(self, data: Any) -> dict[str, Any]:
+        """Nutzlast der App annehmen, prüfen, speichern und fällige Erinnerungen auslösen."""
+        p = gar_pruefen(data)
+        self.gar["items"], self.gar["total"], self.gar["at"] = p["items"], p["total"], dt_util.now().isoformat()
+        self._save()
+        await self.gar_remind()
+        return {"ok": True, "garantien": len(p["items"])}
+
+    async def gar_remind(self) -> int:
+        """Erinnerung für Garantien im Vorlauf, jede nur einmal. Gibt die Zahl der gemeldeten zurück."""
+        g, today = self.gar, self._today()
+        new, done = gar_to_notify(g["items"], today, g["lead"], set(g["done"]))
+        if sorted(done) != sorted(g["done"]):
+            g["done"] = sorted(done)
+            self._save()
+        if not new:
+            return 0
+        title, text = gar_message(new, today)
+        self.hass.bus.async_fire(f"{DOMAIN}_garantie_bald", {"title": title, "message": text, "anzahl": len(new)})
+        self._add(f"Garantie: {title}")
+        if g["notify"]:
+            dom, _, svc = g["notify"].partition(".")
+            try:
+                await self.hass.services.async_call(dom, svc, {"title": title, "message": text}, blocking=False)
+            except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
+                _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
+        return len(new)
+
+    async def async_gar_set(self, on: bool | None = None, lead: Any = None, notify: Any = None, renew: bool = False) -> dict[str, Any]:
+        """Verbindung ein- oder ausschalten, Vorlauf und Meldedienst setzen, neue Adresse erzeugen (nur Administratoren)."""
+        g = self.gar
+        if on is False or renew:
+            if g["hook"]:
+                self._gar_hook_off()
+            g["hook"] = ""
+        if on is False:
+            g["items"], g["total"], g["at"], g["done"] = [], 0, "", []
+            self._add("Haus-Akte: Verbindung aus, Garantien gelöscht")
+        if (on or renew) and not g["hook"]:
+            g["hook"] = "haus_akte_" + secrets.token_hex(16)
+            self._gar_hook_on()
+            self._add("Haus-Akte: Verbindung ein" if on else "Haus-Akte: neue Adresse")
+        if lead is not None:
+            try:
+                lv = int(lead)
+            except (TypeError, ValueError):
+                return {"ok": False, "err": "lead", **(await self.snapshot())}
+            if lv not in GAR_LEADS:
+                return {"ok": False, "err": "lead", **(await self.snapshot())}
+            g["lead"], g["done"] = lv, []  # neuer Vorlauf: nichts gilt als schon gemeldet
+        if notify is not None:
+            n = str(notify).strip()
+            if n and not re.match(r"^notify\.[a-z0-9_]+$", n):
+                return {"ok": False, "err": "notify", **(await self.snapshot())}
+            g["notify"] = n
+        self._save()
+        return {"ok": True, **(await self.snapshot())}
+
+    def gar_path(self) -> str:
+        """Pfad der Webhook-Adresse (nur Administratoren). Leer, solange die Verbindung aus ist."""
+        return f"/api/webhook/{self.gar['hook']}" if self.gar["hook"] else ""
+
     def diag(self) -> dict[str, Any]:
         today = self._today()
         sm = summary(self.tasks, today)
         if sm.get("next"):
             sm["next"] = {k: v for k, v in sm["next"].items() if k != "name"}
         return {"schema": SCHEMA, "tasks": [{k: t[k] for k in ("id", "trig", "every", "unit", "last", "first", "lead", "off")} | status(t, today) | {"hist": len(t["hist"])} for t in self.tasks],
-                "sum": sm}
+                "sum": sm, "garantien": {"an": bool(self.gar["hook"]), "anzahl": len(self.gar["items"]), "vorlauf": self.gar["lead"], "meldedienst": bool(self.gar["notify"])}}

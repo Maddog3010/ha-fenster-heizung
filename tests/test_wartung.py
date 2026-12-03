@@ -175,3 +175,154 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
             print("ok", k)
+
+
+# ---------------- Garantien aus der Haus-Akte (Build 2b)
+import json as _json
+
+HEUTE = date(2026, 11, 21)
+
+
+def _nutzlast(*eintraege, **kw):
+    return {"app": "haus-akte", "version": 1, "erzeugt": "2026-11-21T05:00:00Z", "dinge_gesamt": 12,
+            "garantien": [{"name": n, "raum": r, "ende": e, "monate": 24} for n, r, e in eintraege], **kw}
+
+
+class _Bus:
+    def __init__(self):
+        self.events = []
+
+    def async_fire(self, name, data):
+        self.events.append((name, data))
+
+
+class _Services:
+    def __init__(self):
+        self.calls = []
+
+    async def async_call(self, dom, svc, data, blocking=False):
+        self.calls.append((dom, svc, data))
+
+
+class _Hass:
+    def __init__(self):
+        self.bus, self.services = _Bus(), _Services()
+
+
+def _gmgr(data=None):
+    m = W.WartungManager(_Hass())
+    m._store.data = data
+    m._gar_hook_on = lambda: None
+    m._gar_hook_off = lambda: None
+    run(m.async_start())
+    return m
+
+
+def test_gar_pruefen_filtert_und_kuerzt():
+    p = W.gar_pruefen(_nutzlast(("  Waschmaschine ", "Keller", "2026-12-14"), ("Kaputt", "", "gestern"), ("A" * 200, "", "2026-01-01")))
+    assert [g["name"][:3] for g in p["items"]] == ["AAA", "Was"] and len(p["items"][0]["name"]) == 80
+    assert p["items"][1]["name"] == "Waschmaschine" and p["total"] == 12
+
+
+def test_gar_pruefen_lehnt_fremdes_ab():
+    for bad in (None, [], {"app": "x"}, {"app": "haus-akte"}, {"app": "haus-akte", "version": 2, "garantien": []},
+                {"app": "haus-akte", "version": 1}, {"app": "haus-akte", "version": True, "garantien": []}):
+        try:
+            W.gar_pruefen(bad)
+        except W.GarError as e:
+            assert str(e)
+        else:
+            raise AssertionError(bad)
+
+
+def test_gar_ampel():
+    g = lambda e: {"name": "x", "room": "", "end": e}
+    st = lambda e, lead=30: W.gar_status(g(e), HEUTE, lead)
+    assert st("2026-11-20") == {"st": "over", "days": -1}
+    assert st("2026-11-21")["st"] == "due" and st("2026-11-28")["st"] == "due"
+    assert st("2026-11-29")["st"] == "soon" and st("2026-12-21")["st"] == "soon"
+    assert st("2026-12-22")["st"] == "ok" and st("2026-12-22", 60)["st"] == "soon"
+
+
+def test_gar_summary_naechste_ueberspringt_abgelaufene():
+    p = W.gar_pruefen(_nutzlast(("Alt", "", "2026-10-01"), ("Neu", "Bad", "2026-12-01"), ("Fern", "", "2028-01-01")))
+    s = W.gar_summary(p["items"], HEUTE)
+    assert s["over"] == 1 and s["soon"] == 1 and s["ok"] == 1 and s["next"]["name"] == "Neu"
+
+
+def test_gar_melden_nur_einmal_und_wieder_nach_aenderung():
+    items = W.gar_pruefen(_nutzlast(("A", "", "2026-11-25"), ("B", "", "2026-12-10"), ("C", "", "2027-06-01")))["items"]
+    new, done = W.gar_to_notify(items, HEUTE, 30, set())
+    assert [g["name"] for g in new] == ["A", "B"]
+    new2, done2 = W.gar_to_notify(items, HEUTE, 30, done)
+    assert new2 == [] and done2 == done
+    items2 = W.gar_pruefen(_nutzlast(("A", "", "2026-12-20")))["items"]  # Ende geändert: zählt als neue Garantie
+    new3, _ = W.gar_to_notify(items2, HEUTE, 30, done)
+    assert [g["name"] for g in new3] == ["A"]
+
+
+def test_gar_text():
+    one = W.gar_pruefen(_nutzlast(("Waschmaschine", "Keller", "2026-11-22")))["items"]
+    t, x = W.gar_message(one, HEUTE)
+    assert t == "Garantie endet bald" and "morgen" in x and "22.11.2026" in x and "(Keller)" in x
+    many = W.gar_pruefen(_nutzlast(*[(f"D{i}", "", "2026-12-01") for i in range(8)]))["items"]
+    t, x = W.gar_message(many, HEUTE)
+    assert t == "8 Garantien enden bald" and x.endswith("und 2 weitere")
+
+
+def test_gar_aus_standardmaessig_und_ohne_adresse():
+    m = _gmgr()
+    v = run(m.snapshot())["gar"]
+    assert v["on"] is False and v["items"] == [] and m.gar_path() == ""
+    assert "hook" not in _json.dumps(v)
+
+
+def test_gar_einschalten_empfangen_ampel_und_erinnerung():
+    m = _gmgr()
+    r = run(m.async_gar_set(on=True, notify="notify.mobile_app_iphone"))
+    assert r["ok"] and r["gar"]["on"] and m.gar_path().startswith("/api/webhook/haus_akte_")
+    assert m.gar_path() not in _json.dumps(r)  # Adresse steht nie im Snapshot
+    res = run(m.async_gar_receive(_nutzlast(("Waschmaschine", "Keller", "2026-11-25"), ("TV", "", "2028-01-01"))))
+    assert res == {"ok": True, "garantien": 2}
+    g = run(m.snapshot())["gar"]
+    assert g["sum"]["due"] == 1 and g["sum"]["ok"] == 1 and g["items"][0]["days"] == 4
+    assert len(m.hass.bus.events) == 1 and m.hass.bus.events[0][0] == "fenster_heizung_garantie_bald"
+    assert m.hass.services.calls[0][:2] == ("notify", "mobile_app_iphone")
+    run(m.async_gar_receive(_nutzlast(("Waschmaschine", "Keller", "2026-11-25"))))  # zweiter Versand: keine zweite Meldung
+    assert len(m.hass.bus.events) == 1
+
+
+def test_gar_speichern_laden_und_abschalten():
+    m = _gmgr()
+    run(m.async_gar_set(on=True, lead=60))
+    run(m.async_gar_receive(_nutzlast(("A", "", "2027-01-05"))))
+    saved = m._store.saved
+    m2 = _gmgr(_json.loads(_json.dumps(saved)))
+    assert m2.gar["hook"] == m.gar["hook"] and m2.gar["lead"] == 60 and len(m2.gar["items"]) == 1
+    old = m2.gar["hook"]
+    run(m2.async_gar_set(renew=True))
+    assert m2.gar["hook"] and m2.gar["hook"] != old and len(m2.gar["items"]) == 1
+    run(m2.async_gar_set(on=False))
+    v = run(m2.snapshot())["gar"]
+    assert v["on"] is False and v["items"] == [] and m2.gar_path() == ""
+
+
+def test_gar_eingaben_geprueft():
+    m = _gmgr()
+    assert run(m.async_gar_set(lead=45))["err"] == "lead"
+    assert run(m.async_gar_set(lead="abc"))["err"] == "lead"
+    assert run(m.async_gar_set(notify="script.boese"))["err"] == "notify"
+    assert run(m.async_gar_set(notify=""))["ok"]
+
+
+def test_gar_kaputter_speicher_und_diagnose_ohne_namen():
+    m = _gmgr({"v": 1, "tasks": [], "gar": {"hook": "../x", "items": [{"name": "A"}, 5, {"name": "B", "end": "2027-01-01"}], "lead": 99, "notify": "x"}})
+    assert m.gar["hook"] == "" and len(m.gar["items"]) == 1 and m.gar["lead"] == 30 and m.gar["notify"] == ""
+    d = m.diag()["garantien"]
+    assert d == {"an": False, "anzahl": 1, "vorlauf": 30, "meldedienst": False}
+    assert "B" not in _json.dumps(d)
+
+
+def test_alte_tasks_bleiben_unveraendert_im_snapshot():
+    snap = run(_mgr().snapshot())
+    assert snap["sum"]["total"] == 0 and "gar" in snap

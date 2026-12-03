@@ -1808,6 +1808,43 @@ async def ws_wt_act(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], res)
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_gar", vol.Optional("on"): bool, vol.Optional("lead"): vol.Any(int, str), vol.Optional("notify"): str, vol.Optional("renew"): bool})
+@websocket_api.async_response
+async def ws_wt_gar(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 15: Verbindung zur Haus-Akte (Garantien) ein/aus, Vorlauf, Meldedienst, neue Adresse. Antwort enthält die Adresse, nur für Administratoren."""
+    mgr = _wt(hass, connection, msg)
+    if mgr is None:
+        return
+    res = await mgr.async_gar_set(msg.get("on"), msg.get("lead"), msg.get("notify"), bool(msg.get("renew")))
+    path = mgr.gar_path()
+    url = ""
+    if path:
+        try:
+            from homeassistant.components import webhook
+            url = webhook.async_generate_url(hass, mgr.gar["hook"])
+        except Exception:  # noqa: BLE001 - ohne erreichbare Adresse zeigt die Oberfläche nur den Pfad
+            url = ""
+    connection.send_result(msg["id"], {**res, "path": path, "url": url})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_gar_addr"})
+@websocket_api.async_response
+async def ws_wt_gar_addr(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _wt(hass, connection, msg)
+    if mgr is None:
+        return
+    path, url = mgr.gar_path(), ""
+    if path:
+        try:
+            from homeassistant.components import webhook
+            url = webhook.async_generate_url(hass, mgr.gar["hook"])
+        except Exception:  # noqa: BLE001
+            url = ""
+    connection.send_result(msg["id"], {"path": path, "url": url})
+
+
 def _sf(hass: HomeAssistant, connection, msg: dict):
     mgr = hass.data.get(DOMAIN, {}).get("sicherheit")
     if mgr is None:
@@ -2963,7 +3000,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_wb_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
-        ws_wt_get, ws_wt_save, ws_wt_act, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set,
+        ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,

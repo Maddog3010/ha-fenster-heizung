@@ -23,4 +23,9 @@ const CSS_WT = `
 .wtacts{display:flex;flex-wrap:wrap;gap:8px}.wtacts .btn2{flex:none;padding:10px 16px}.wtacts .wtdel{margin-left:auto;border-color:#c0504d;color:#e88a87}
 .wtempty{text-align:center;padding:22px 12px}.wtempty p{color:var(--mut);margin:6px auto 12px;max-width:420px;line-height:1.45}
 @media(max-width:640px){.wtk{grid-template-columns:repeat(2,minmax(0,1fr))}.wtr{grid-template-columns:auto 1fr}.wtbtns{grid-column:1/-1;justify-content:flex-end}.wted .row{grid-template-columns:1fr}}
+
+.wtg{display:grid;gap:4px}.wtg .wtr.off .wtring>span{opacity:.7}.wtlink{border:0;background:transparent;color:var(--mut);text-decoration:underline;font:inherit;font-size:.82rem;padding:8px 2px;cursor:pointer;justify-self:start}
+.wtgset{display:grid;gap:12px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.wtgset label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
+.wttpl button.on{border-style:solid;border-color:#2dd4bf;color:#2dd4bf}.wtg .inl2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.wtaddr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:6px}.wtaddr code{overflow-wrap:anywhere;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;padding:8px 10px}
 `;

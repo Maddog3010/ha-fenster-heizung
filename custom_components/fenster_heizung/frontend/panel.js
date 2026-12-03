@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b18";
+const FE_VER = "2026.12.1b19";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3622,6 +3622,11 @@ const CSS_WT = `
 .wtacts{display:flex;flex-wrap:wrap;gap:8px}.wtacts .btn2{flex:none;padding:10px 16px}.wtacts .wtdel{margin-left:auto;border-color:#c0504d;color:#e88a87}
 .wtempty{text-align:center;padding:22px 12px}.wtempty p{color:var(--mut);margin:6px auto 12px;max-width:420px;line-height:1.45}
 @media(max-width:640px){.wtk{grid-template-columns:repeat(2,minmax(0,1fr))}.wtr{grid-template-columns:auto 1fr}.wtbtns{grid-column:1/-1;justify-content:flex-end}.wted .row{grid-template-columns:1fr}}
+
+.wtg{display:grid;gap:4px}.wtg .wtr.off .wtring>span{opacity:.7}.wtlink{border:0;background:transparent;color:var(--mut);text-decoration:underline;font:inherit;font-size:.82rem;padding:8px 2px;cursor:pointer;justify-self:start}
+.wtgset{display:grid;gap:12px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.wtgset label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
+.wttpl button.on{border-style:solid;border-color:#2dd4bf;color:#2dd4bf}.wtg .inl2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.wtaddr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:6px}.wtaddr code{overflow-wrap:anywhere;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;padding:8px 10px}
 `;
 /* Weihnachts-Theme (Build 1): Lichterkette, Adventskranz, Countdown, Raum-Symbole, Einstellungen */
 const CSS_SAI = `
@@ -25828,6 +25833,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Coming soon …</b><br><span class="mut">Dieses Modul ist in Entwicklung. Unter „Termine“ legst du schon echte Termine an. Die übrigen Reiter zeigen, wie es weitergeht – die Termine in den Bildern sind Beispiele. Erinnerungen aufs Handy kommen mit Build 5.</span></div></div>`;
   }
   _waAct(a, b) {
+    if (a.startsWith("waxg")) { this._wtGarAct(a, b); return; }
     if (a.startsWith("waxt") && a !== "waxtab") { this._wtAct(a, b); return; }
     if (a === "waxtab") { this._waT = b.dataset.k; try { localStorage.setItem("fh_wa_tab", this._waT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "waxpin") { this._waP = { ...(this._waP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
@@ -25868,7 +25874,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const kpi = `<div class="wtk"><div class="r"><small>Fällig</small><b>${(S.over || 0) + (S.due || 0)}</b></div><div class="a"><small>Bald</small><b>${S.soon || 0}</b></div><div class="g"><small>Im Plan</small><b>${S.ok || 0}</b></div><div class="l"><small>Erledigt ${yr}</small><b>${S.done_year || 0}</b></div></div>`;
     const ed = this._wtEd ? this._wtEditor() : "";
     const bar = `<div class="wtbar"><span class="mut sm">${T.length ? `${T.length} ${T.length === 1 ? "Termin" : "Termine"}${S.next ? ` · als Nächstes: ${esc(S.next.name)} ${esc(this._wtWhen(S.next))}` : ""}` : ""}</span>${adm && !this._wtEd && T.length < (D.max || 100) ? `<button class="btn2" data-act="waxtnew">${ic("plus", 16)} Neuer Termin</button>` : ""}</div>`;
-    if (!T.length && !this._wtEd) return `<div style="display:grid;gap:12px">${kpi}<div class="card wtempty">${ic("tools", 30)}<b style="display:block;margin-top:6px">Noch keine Termine</b><p>Lege Wartungen mit einem Abstand an, zum Beispiel „Heizungswartung jedes Jahr“. Ein Tipp auf „Erledigt“ setzt das Datum, der nächste Termin rechnet sich von selbst.</p>${adm ? `<button class="btn2" style="flex:none;padding:10px 18px" data-act="waxtnew">${ic("plus", 16)} Ersten Termin anlegen</button>` : `<span class="mut sm">Anlegen können nur Administratoren.</span>`}</div></div>`;
+    if (!T.length && !this._wtEd) return `<div style="display:grid;gap:12px">${kpi}<div class="card wtempty">${ic("tools", 30)}<b style="display:block;margin-top:6px">Noch keine Termine</b><p>Lege Wartungen mit einem Abstand an, zum Beispiel „Heizungswartung jedes Jahr“. Ein Tipp auf „Erledigt“ setzt das Datum, der nächste Termin rechnet sich von selbst.</p>${adm ? `<button class="btn2" style="flex:none;padding:10px 18px" data-act="waxtnew">${ic("plus", 16)} Ersten Termin anlegen</button>` : `<span class="mut sm">Anlegen können nur Administratoren.</span>`}</div>${this._wtGar()}</div>`;
     const lbl = { ok: "im Plan", soon: "bald", due: "fällig", over: "überfällig", new: "offen", off: "pausiert" };
     const col = { ok: "#2dd4bf", soon: "#fbbf24", due: "#f87171", over: "#f87171", new: "#a78bfa", off: "#8e99ae" };
     const rows = T.map((t) => {
@@ -25879,7 +25885,59 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         <div class="t"><b>${esc(t.name)}</b><small>${sub}</small><span class="wtst ${t.st}">${lbl[t.st] || ""}${t.st !== "new" && t.st !== "off" ? " · " + esc(this._wtWhen(t)) : ""}</span></div>${btns}</div>`;
     }).join("");
     return `<div style="display:grid;gap:12px">${kpi}${bar}${ed}<div class="wtl">${rows}</div>
-      ${S.cost_year ? `<div class="mut sm">Kosten ${yr}: ${num(S.cost_year, 2)} € (aus den Erledigt-Einträgen)</div>` : ""}</div>`;
+      ${S.cost_year ? `<div class="mut sm">Kosten ${yr}: ${num(S.cost_year, 2)} € (aus den Erledigt-Einträgen)</div>` : ""}${this._wtGar()}</div>`;
+  }
+
+  /* ---- Garantien aus der iOS-App „Haus-Akte“ (nur lesen, Ampel wie bei den Terminen) ---- */
+  _wtGar() {
+    const G = this._wt().gar, adm = this._admin();
+    if (!G) return "";
+    if (!G.on) {
+      if (!adm) return "";
+      return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
+        <p class="mut" style="margin:6px 0 10px;line-height:1.45">Die iPhone-App „Haus-Akte“ kann die Enddaten deiner Garantien hierher schicken. Du siehst sie dann mit Ampel neben den Terminen und bekommst eine Meldung, bevor eine Garantie endet. Es werden nur Name, Raum und Enddatum übertragen, keine Fotos und keine Preise.</p>
+        <button class="btn2" data-act="waxgon" style="background:#2dd4bf;color:#06201c;border-color:#2dd4bf">${ic("plus", 16)} Verbindung einschalten</button></div>`;
+    }
+    const S = G.sum || {}, all = !!this._wtGall, today = (this._wt().today || "");
+    const col = { ok: "#2dd4bf", soon: "#fbbf24", due: "#f87171", over: "#8e99ae" };
+    const lbl = { ok: "im Plan", soon: "bald", due: "endet gleich", over: "abgelaufen" };
+    const open = (G.items || []).filter((g) => g.days >= 0), gone = (G.items || []).length - open.length;
+    const shown = all ? G.items || [] : open.slice(0, 6);
+    const when = (g) => g.days === 0 ? "endet heute" : g.days === 1 ? "endet morgen" : g.days > 1 ? (g.days > 90 ? `bis ${this._wtDay(g.end)}` : `noch ${g.days} Tage`) : `seit ${-g.days} Tagen vorbei`;
+    const pct = (g) => { if (!g.months) return 100; const e = new Date(g.end + "T12:00:00").getTime(), a = e - g.months * 30.44 * 864e5; return Math.max(0, Math.min(100, Math.round(((Date.now() - a) / (e - a)) * 100))); };
+    const rows = shown.map((g) => `<div class="wtr ${g.st === "over" ? "off" : g.st}"><div class="wtring" style="--p:${pct(g)};--c:${col[g.st]}"><span>${ic("shield", 18)}</span></div>
+      <div class="t"><b>${esc(g.name)}</b><small>${[g.room, g.months ? g.months + " Monate Garantie" : ""].filter(Boolean).map(esc).join(" · ")}</small><span class="wtst ${g.st}">${lbl[g.st]} · ${esc(when(g))}</span></div></div>`).join("");
+    const more = !all && open.length > 6 ? `${open.length - 6} weitere` : "";
+    const toggle = (more || gone) ? `<button class="wtlink" data-act="waxgall">${all ? "Nur die nächsten zeigen" : [more, gone ? `${gone} abgelaufen` : ""].filter(Boolean).join(" · ") + " anzeigen"}</button>` : "";
+    const stamp = G.at ? `Zuletzt von der App: ${this._wtDay(G.at.slice(0, 10))}${G.at.slice(0, 10) === today ? " (heute)" : ""}` : "Noch nichts von der App erhalten";
+    let adm_ = "";
+    if (adm) {
+      const A = this._wtGa;
+      const addr = A ? `<div class="wtaddr"><code>${esc(A.url || A.path)}</code><button class="btn2" data-act="waxgcopy">Kopieren</button></div>
+        <div class="mut sm">Diese Adresse trägst du in der Haus-Akte unter Einstellungen → Strom & Wärme ein. Wer sie kennt, kann Garantien melden. Behandle sie wie ein Passwort.</div>`
+        : `<button class="btn2" data-act="waxgaddr">Adresse für die App anzeigen</button>`;
+      const ask = this._wtGoff;
+      adm_ = `<div class="wtgset"><div><label>Meldung vor Ablauf</label><div class="wttpl">${(G.leads || []).map((n) => `<button class="${n === G.lead ? "on" : ""}" data-act="waxglead" data-v="${n}" aria-pressed="${n === G.lead}">${n} Tage</button>`).join("")}</div></div>
+        <div><label>Meldung aufs Handy (optional, zum Beispiel notify.mobile_app_iphone)</label><div class="inl2"><input class="osel" type="text" data-f="wtf" data-k="gnotify" maxlength="80" placeholder="notify.mobile_app_…" value="${esc(this._wtGn != null ? this._wtGn : G.notify || "")}"><button class="btn2" data-act="waxgnotify">Speichern</button></div>
+        <div class="mut sm">Ohne Dienst gibt es das Ereignis „fenster_heizung_garantie_bald“ für eigene Automationen.</div></div>
+        <div>${addr}</div>
+        <div class="wtacts"><button class="btn2" data-act="waxgrenew">Neue Adresse erzeugen</button>${ask ? `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Wirklich ausschalten und Garantien löschen</button><button class="btn2" data-act="waxgnot">Abbrechen</button>` : `<button class="btn2 wtdel" data-act="waxgoff" style="margin-left:0">Verbindung ausschalten</button>`}</div></div>`;
+    }
+    return `<div class="card wtg"><h2 style="margin:0">${ic("shield", 18)}Garantien aus der Haus-Akte</h2>
+      <div class="mut sm" style="margin:4px 0 10px">${S.total || 0} Garantien · ${(S.soon || 0) + (S.due || 0)} enden bald · ${S.over || 0} abgelaufen · ${esc(stamp)}</div>
+      ${rows ? `<div class="wtl">${rows}</div>` : `<div class="mut">Noch keine Garantien. Öffne in der Haus-Akte Einstellungen → Strom & Wärme und tippe auf „Jetzt senden und testen“.</div>`}${toggle}${adm_}</div>`;
+  }
+  _wtGarAct(a, b) {
+    const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
+    if (a === "waxgall") { this._wtGall = !this._wtGall; this._render(); }
+    else if (a === "waxgon") call({ on: true }, (r) => { this._wtGa = { url: r.url, path: r.path }; this._toast("Verbindung eingeschaltet – Adresse unten"); });
+    else if (a === "waxgoff") { if (!this._wtGoff) { this._wtGoff = true; this._render(); return; } this._wtGoff = false; call({ on: false }, () => { this._wtGa = null; this._toast("Verbindung aus, Garantien gelöscht"); }); }
+    else if (a === "waxgnot") { this._wtGoff = false; this._render(); }
+    else if (a === "waxgrenew") call({ renew: true }, (r) => { this._wtGa = { url: r.url, path: r.path }; this._toast("Neue Adresse – in der App ändern"); });
+    else if (a === "waxglead") call({ lead: +b.dataset.v }, () => this._toast("Gespeichert"));
+    else if (a === "waxgnotify") call({ notify: String(this._wtGn || "").trim() }, () => { this._wtGn = null; this._toast("Gespeichert"); });
+    else if (a === "waxgaddr") this._hass.callWS({ type: "fenster_heizung/wt_gar_addr" }).then((r) => { this._wtGa = { url: r.url, path: r.path }; this._render(); }).catch(() => this._toast("Adresse nicht geladen"));
+    else if (a === "waxgcopy") { const A = this._wtGa || {}, v = A.url || A.path || ""; try { navigator.clipboard.writeText(v).then(() => this._toast("Kopiert"), () => this._toast("Bitte markieren und kopieren")); } catch (_) { this._toast("Bitte markieren und kopieren"); } }
   }
   _wtTpl() { return [["Schornsteinfeger", 1, "y", "flame", "Heizung"], ["Heizungswartung", 1, "y", "flame", "Heizung"], ["Rauchmelder prüfen", 1, "y", "shield", "Sicherheit"], ["Lüftungsfilter", 6, "m", "fan", "Lüftung"], ["Dunstabzug-Filter", 3, "m", "pot", "Küche"], ["Wasserfilter", 6, "m", "drop", "Wasser"], ["Regenrinne reinigen", 1, "y", "roof", "Haus"], ["Klimaanlage Filter", 3, "m", "fan", "Klima"], ["Wärmepumpe Service", 1, "y", "heatpump", "Heizung"], ["Saugroboter Bürsten", 2, "m", "robot", "Geräte"]]; }
   _wtEditor() {
@@ -25899,16 +25957,17 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <label class="ck"><input type="checkbox" data-f="wtf" data-k="off"${E.off ? " checked" : ""}> Pausiert (keine Ampel, zählt nicht mit)</label>
       <div class="wtacts"><button class="btn2" data-act="waxtsave" style="background:#2dd4bf;color:#06201c;border-color:#2dd4bf">${ic("check", 16)} Speichern</button><button class="btn2" data-act="waxtcancel">Abbrechen</button>${isNew ? "" : `<button class="btn2 wtdel" data-act="waxtdel">${ic("trash", 16)} ${ask ? "Wirklich löschen?" : "Löschen"}</button>`}</div></div>`;
   }
-  _wtIn(t) { if (!this._wtEd) return; const k = t.dataset.k; this._wtEd[k] = t.type === "checkbox" ? t.checked : t.value; }
+  _wtIn(t) { if (t.dataset.k === "gnotify") { this._wtGn = t.value; return; } if (!this._wtEd) return; const k = t.dataset.k; this._wtEd[k] = t.type === "checkbox" ? t.checked : t.value; }
   _wtCall(msg, ok) {
     if (this._wtSending) return; this._wtSending = true;
     this._hass.callWS(msg).then((r) => {
       if (r && r.tasks) this._wtD = { d: r, ts: Date.now() };
-      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen" }[r.err] || "Hat nicht geklappt");
+      if (r && r.ok === false) this._toast({ name: "Bitte einen Namen eingeben", full: "Es sind schon 100 Termine angelegt", future: "Das Datum liegt in der Zukunft", unknown: "Den Termin gibt es nicht mehr", nothing: "Nichts zum Zurücknehmen", lead: "Dieser Vorlauf ist nicht erlaubt", notify: "Der Dienst muss mit notify. beginnen" }[r.err] || "Hat nicht geklappt");
       else if (ok) ok(r);
     }).catch((e) => this._toast("Nicht gespeichert: " + ((e && e.message) || e))).finally(() => { this._wtSending = false; this._render(); });
   }
   _wtAct(a, b) {
+    if (a.startsWith("waxg")) { this._wtGarAct(a, b); return; }
     const id = b.dataset.id || "", T = this._wt().tasks || [];
     if (a === "waxtnew") { this._wtEd = { name: "", area: "", every: 12, unit: "m", lead: 7, last: "", first: "", icon: "tools", note: "", pro: false, off: false }; this._wtDelAsk = null; this._render(); }
     else if (a === "waxtedit") { const t = T.find((x) => x.id === id); if (t) { const { hist, st, due, days, created, ...rest } = t; this._wtEd = { ...rest }; this._wtDelAsk = null; this._render(); } }

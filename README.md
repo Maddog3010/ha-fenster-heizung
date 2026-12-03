@@ -99,6 +99,7 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 | 🚗 **Modul 8 · Elektroauto & Wallbox – Stabil 1.0** | Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, „Wer lädt gerade?“, Gastfahrzeug, Modus beim Anstecken je Fahrzeug, Schutz vor überfahrenem Ladelimit |
 | 🔥 **Modul 11 · Rauch- & Sicherheitsmelder – Stabil 1.0** | Neue Optik ohne Aufklappmenüs, Alarm mit Stufen und „Verstanden“, ausgeschaltete Melder, Test am Melder wird erkannt und eingetragen, Grundriss mit Ausgängen und Durchgängen, Diagnose und Anleitung |
 | 🖼️ **Szenen-Banner in allen Modulen** | Lüftung, Rollläden, Wärmepumpe, Garten, Pool & Sauna, Batteriespeicher und Wartung bekommen ein eigenes Banner, die Handy-Ansicht ist korrigiert |
+| 🏠 **Modul 15 · Garantien aus der Haus-Akte** | Die iPhone-App „Haus-Akte“ meldet Garantie-Enddaten per Webhook, Ampel und Erinnerung in der Wartung (Verbindung standardmäßig aus) |
 | 💶 **Modul 14 (0.9) · Modul 15 (0.2) · Modul 20 (Addon, Stabil 1.6)** | Stromtarif mit Preisband, Fenster je Gerät und Preisalarm · Wartung mit echten Terminen · Abrechnungen mit Einspeisung, Balkonkraftwerk, Grund- und Einmalgebühren |
 | ✅ **Ebenfalls stabil** | Modul 9 · Wetter & Warnungen 1.0 · Modul 17 · Müllabfuhr 1.0 (Addon) |
 | 🛠️ **Behoben** | Ladelimit wurde überfahren · nachts geladene Ladungen zeigten Sonne · Wetterkarte ohne Warnfarben und mit Flackern · Einstellungs-Knopf öffnet in jedem Modul die richtigen Einstellungen · PV-Reserve über 100 W |
