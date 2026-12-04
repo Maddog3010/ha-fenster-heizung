@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b24] - 2026-12-03
+
+Vierundzwanzigste Testversion nach `2026.11.5`: Die Haus-Akte meldet jetzt auch Geräte, nicht nur Garantien (Stufe 1 der Verbindungen).
+
+### Neu
+- **Modul 11, Rauchmelder-Alter:** Die Haus-Akte (ab App 0.16) kann ein Ding einem Gerät zuordnen („Gehört zu: Rauchmelder, Solar, Speicher, Wärmepumpe, Wallbox, Sonstiges“). Bei Rauchmeldern rechnet Strom & Wärme das Alter aus dem Kaufdatum aus. Ab dem 9. Jahr und einen Monat vor dem 10. Jahr gibt es eine Meldung (Ereignis `fenster_heizung_melder_alt`, auf Wunsch aufs Handy), jede Stufe nur einmal. Die Meldung nennt Marke und Modell für den Ersatz.
+- **Modul 15, Geräte aus der Haus-Akte:** In der Karte „Garantien aus der Haus-Akte“ stehen die zugeordneten Geräte mit Alter, Garantie und bei Rauchmeldern „im Plan“, „Austausch einplanen“ oder „Austausch fällig“. Die Lab-Kurzfassung zeigt die Zahl der Geräte.
+- **Modul 19, Steckbrief im Hausfluss:** Im Bearbeiten einer Kachel gibt es „Gerät aus der Haus-Akte“ (Solar, Speicher, Wärmepumpe, Wallbox, Sonstiges). Die Kachel zeigt dann ein kleines Schild, ein Tipp öffnet den Steckbrief mit Hersteller, Modell, Seriennummer, Kaufdatum, Alter und Garantie. Nur Anzeige. Gilt nur, wenn das Lab „Garantien aus der Haus-Akte“ eingeschaltet und verbunden ist.
+
+### Hinweise
+- Die Nachricht der App behält `version` 1 und bekommt die zusätzliche Liste `geraete`. Eine ältere Integration ignoriert sie, eine ältere App sendet sie nicht: beides funktioniert weiter. Die Verbindung bleibt Sponsor Max, aus bis zum Einschalten, nur in eine Richtung. Belege, Fotos, Handbücher und Preise werden nie gesendet. Ohne „Namen senden“ in der App bleiben Name, Raum, Marke, Modell und Seriennummer leer.
+
 ## [2026.12.1b23] - 2026-12-03
 
 Dreiundzwanzigste Testversion nach `2026.11.5`: Die Lab-Karte der Garantien zeigt jetzt etwas an.
