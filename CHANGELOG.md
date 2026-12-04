@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b32] - 2026-12-04
+
+Beta. Enthält die Änderung aus `2026.11.5.8`.
+
+### Geändert
+- **Modul 8:** Die Einstellung „Höchster Preis“ unter „Bei günstigem Preis mit Netzstrom laden“ heißt jetzt „Günstig bis“. So wird sie nicht mehr mit der Preissperre verwechselt. Die Funktion ist unverändert.
+
 ## [2026.12.1b31] - 2026-12-04
 
 Beta. Enthält die Korrektur aus `2026.11.5.7`.
