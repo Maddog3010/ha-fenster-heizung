@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b27] - 2026-12-04
+
+Siebenundzwanzigste Testversion nach `2026.11.5`: Das Schild im Hausfluss sitzt gerade.
+
+### Behoben
+- **Modul 19, Steckbrief:** Das Symbol im Schild einer Kachel war um 90 Grad gedreht und saß schief im Kreis. Der Name der Schaltfläche stimmte mit einem Stil des Fortschrittsrings überein, der alles dreht. Das Schild hat jetzt einen eigenen Namen.
+
 ## [2026.12.1b26] - 2026-12-04
 
 Sechsundzwanzigste Testversion nach `2026.11.5`: Das Steckbrief-Schild im Hausfluss ist kleiner.
