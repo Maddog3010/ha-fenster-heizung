@@ -29,7 +29,7 @@ CAR_IDLE, CAR_CHARGING, CAR_WAIT, CAR_DONE = 1, 2, 3, 4
 DEFAULT: dict[str, Any] = {
     "ip": "", "enabled": False, "mode": "off", "minA": 6, "maxA": 16, "ph": "auto", "startW": 1400,
     "onMin": 1, "offMin": 3, "limit": 80, "plan": False, "planSoc": 80, "planTime": "07:00", "planDays": "all",
-    "cap": 60, "batOn": True, "batSoc": 30, "priceOn": False, "priceMax": 18,
+    "cap": 60, "batOn": True, "batSoc": 30, "priceOn": False, "priceMax": 18, "priceLock": False, "priceLockMax": 50, "priceLockPlan": False,
     "lock": False, "reset": True, "vehicles": [], "guest": {"mode": "off", "limit": 80, "plug": "last"}, "socAge": 45,
     "guard": {"on": False, "maxA": 35}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
     "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400,
@@ -109,6 +109,9 @@ def clean_wb(raw: Any) -> dict[str, Any]:
         out["cap"] = d["cap"]
     out["batSoc"] = _int(raw.get("batSoc"), 0, 100, d["batSoc"])
     out["priceMax"] = _int(raw.get("priceMax"), 1, 80, d["priceMax"])
+    out["priceLock"] = bool(raw.get("priceLock", False))  # Preissperre: über der Grenze kein Netzstrom
+    out["priceLockMax"] = _int(raw.get("priceLockMax"), 1, 200, d["priceLockMax"])
+    out["priceLockPlan"] = bool(raw.get("priceLockPlan", False))  # Ladeplan darf die Sperre durchbrechen
     out["lock"] = bool(raw.get("lock", False))
     out["reset"] = bool(raw.get("reset", True))
     out["vehicles"] = clean_vehicles(raw.get("vehicles"))
@@ -354,6 +357,17 @@ def plan_due(cfg: dict[str, Any], soc: float | None, now: datetime) -> tuple[boo
     return now >= start, need, start
 
 
+def price_lock(cfg: dict[str, Any], price_ct: float | None, free: bool = False) -> str:
+    """Stand der Preissperre: "" (aus oder Preis in Ordnung), "locked", "free" (bis zum Abstecken aufgehoben), "noprice"."""
+    if not cfg.get("priceLock"):
+        return ""
+    if price_ct is None:
+        return "noprice"
+    if price_ct <= cfg["priceLockMax"]:
+        return ""
+    return "free" if free else "locked"
+
+
 DONE_SOC_GAP = 3  # „fertig“ glauben wir nur, wenn der Ladestand höchstens so viele Prozentpunkte unter dem Limit liegt
 
 
@@ -372,7 +386,7 @@ def decide(cfg: dict[str, Any], inp: dict[str, Any], mem: dict[str, Any], now_ts
 def _decide(cfg: dict[str, Any], inp: dict[str, Any], mem: dict[str, Any], now_ts: float, now: datetime) -> dict[str, Any]:
     """Wunschzustand der Wallbox.
 
-    inp: car, surplus_w (None = unbekannt), soc, bat_ok, price_ct, cur_ph (Phasen, die gerade geladen werden)
+    inp: car, locked (Preissperre greift), surplus_w (None = unbekannt), soc, bat_ok, price_ct, cur_ph (Phasen, die gerade geladen werden)
     mem: above_since, below_since, ph_change_ts (werden fortgeschrieben)
     Rückgabe: frc (1 aus, 2 an), amp, psm (1 oder 2), reason (Text), state (Kurzstatus)
     """
@@ -420,7 +434,15 @@ def _decide(cfg: dict[str, Any], inp: dict[str, Any], mem: dict[str, Any], now_t
     elif note:
         out["reason"] = note
     due, need, _start = plan_due(cfg, soc, now)
-    cheap = bool(cfg["priceOn"] and inp.get("price_ct") is not None and inp["price_ct"] <= cfg["priceMax"])
+    locked = bool(inp.get("locked"))
+    if locked:
+        if due and not cfg.get("priceLockPlan"):
+            due, out["lock_due"] = False, True  # Abfahrt: nur der Hinweis, kein Netzstrom
+        if cfg["mode"] == "minpv" and not due:
+            cfg = {**cfg, "mode": "pv"}  # kein Mindeststrom aus dem Netz
+    if locked:
+        out["reason"] += "Preissperre: kein Netzstrom. "
+    cheap = not locked and bool(cfg["priceOn"] and inp.get("price_ct") is not None and inp["price_ct"] <= cfg["priceMax"])
     if cfg["mode"] == "now" or (due and cfg["mode"] in ("pv", "minpv")) or (cheap and cfg["mode"] in ("pv", "minpv")):
         ph = 1 if cfg["ph"] == "1" else 3
         out.update(frc=2, amp=cfg["maxA"], psm=1 if ph == 1 else 2, ph=ph, state="voll")
@@ -461,7 +483,7 @@ def _decide(cfg: dict[str, Any], inp: dict[str, Any], mem: dict[str, Any], now_t
         out.update(frc=2, amp=max(cfg["minA"], amp), state="pv", reason=out["reason"] + f"{max(cfg['minA'], amp)} A auf {ph} {'Phase' if ph == 1 else 'Phasen'}, nach dem Überschuss geregelt.")
         return out
     mem["above_since"] = None
-    if charging:
+    if charging and not locked:  # bei Preissperre ohne Nachlauf: der käme aus dem Netz
         mem["below_since"] = mem.get("below_since") or now_ts
         if now_ts - mem["below_since"] < cfg["offMin"] * 60:
             out["timer"] = {"k": "stop", "left": round(mem["below_since"] + cfg["offMin"] * 60 - now_ts), "tot": cfg["offMin"] * 60}

@@ -20,7 +20,7 @@
         <div class="seg3 wbm" style="grid-template-columns:repeat(4,1fr)">${modes.map(([k, l, ic_]) => `<button class="${em === k ? "sel" : ""}" data-act="wbmode" data-k="${k}" aria-pressed="${em === k}" ${adm && !c.planOn ? "" : "disabled"}>${ic(ic_, 22)}${l}</button>`).join("")}</div>
         <div class="mut sm" style="margin:-2px 0 10px">${c.planOn ? "Die <b>Planung</b> steuert die Wallbox. Der Modus gilt wieder, wenn du sie im Register „Planung“ ausschaltest." : info + " " + (wsn ? (wveh ? `Gilt für <b>${esc(wveh.name)}</b> (${!wsn.auto ? "Karte " + esc(String(wsn.card)) : this._wbHa() ? "fest zugeordnet" : "ohne Karte"}).` : "Gilt für das Gastfahrzeug.") : "Gilt, solange kein Fahrzeug an einer Karte erkannt wird.")}</div>
         <div class="lugrid">${tile("Status", esc(status[0]), esc(status[1]))}${tile("Ladeleistung", pw, i.cur != null ? `${num(i.cur, 0)} A · ${i.phases || "–"} ${i.phases === 1 ? "Phase" : "Phasen"}` : "–")}${tile("PV-Überschuss", w.surplus_w != null ? wfmt(w.surplus_w) : "–", c.enabled ? "aus dem Netz-Sensor (Haus-Werte)" : "bei aktiver Regelung")}${tile("Ladestand", soc != null ? num(soc, 0) + " %" : "–", soc != null ? `Limit ${c.limit} %` : "kein Sensor gewählt")}</div>
-        ${c.enabled && w.reason ? `<div class="gst">${ic("info", 15)}${esc(w.reason)}</div>` : ""}
+        ${c.enabled && w.reason ? `<div class="gst">${ic("info", 15)}${esc(w.reason)}</div>` : ""}${this._wbLockBox()}
         ${i.session_wh != null ? `<div class="mut sm" style="margin-top:6px">Diese Ladung: ${num(i.session_wh / 1000, 1)} kWh · gesamt ${i.total_wh != null ? num(i.total_wh / 1000, 0) + " kWh" : "–"}${i.fw ? " · Firmware " + esc(i.fw) : ""}</div>` : ""}</div>`;
     const logCard = `<div class="card ocard"><h2>${ic("list", 18)}Letzte Entscheidungen</h2>${s.log.length ? `<div class="rev">${s.log.slice(0, this._wbLogAll ? 12 : 4).map((e) => `<div style="--c:var(--teal)"><time>${hhmm(e.t)}</time><i></i><span>${esc(e.x)}</span></div>`).join("")}${s.log.length > 4 ? `<button class="lnk" data-act="wblog" style="margin-top:6px">${this._wbLogAll ? "Weniger anzeigen" : `Alle ${Math.min(12, s.log.length)} anzeigen`}</button>` : ""}</div>` : `<div class="mut sm">Noch nichts. Hier steht, wann die Regelung die Wallbox umgestellt hat und warum.</div>`}</div>`;
     const regBody = `<div class="lsec">${ic("energy", 15)}Ladestrom</div>
@@ -37,7 +37,9 @@
         ${sw("Hausbatterie zuerst laden", "batOn", c.batOn, "Das Auto bekommt erst Überschuss, wenn die Batterie voll genug ist (Ladestand-Sensor in Modul 1)")}
         ${c.batOn ? stp("Batterie mindestens", "batSoc", c.batSoc, "%", 5) : ""}
         ${sw("Netzstrom nur bei günstigem Preis", "priceOn", c.priceOn, "Braucht einen Preis-Sensor (dynamischer Tarif) in Modul 1")}
-        ${c.priceOn ? stp("Höchster Preis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}`;
+        ${c.priceOn ? stp("Höchster Preis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}
+        ${sw("Preissperre", "priceLock", !!c.priceLock, "Über deiner Grenze kein Netzstrom. „Voll“ und Schnellstart werden nie gesperrt.")}
+        ${c.priceLock ? stp("Sperren über", "priceLockMax", c.priceLockMax || 50, "ct/kWh", 1) + sw("Ladeplan darf die Sperre durchbrechen", "priceLockPlan", !!c.priceLockPlan, "Damit das Auto sicher rechtzeitig voll ist") : ""}`;
     const depCard = `<div class="card ocard"><h2>${ic("clock", 18)}Standard-Abfahrt</h2>
         <div class="mut sm" style="margin:0 0 8px">Gilt für alle Fahrzeuge ohne eigene Abfahrt, für Gäste und ohne erkannte Karte. Braucht den Ladestand-Sensor des Fahrzeugs.</div>
         ${stp("Ziel-Ladestand", "planSoc", c.planSoc, "%", 5)}
@@ -50,7 +52,7 @@
         <div class="mut sm" style="margin:8px 0">Die Verbindung zur Wallbox richtest du im Store ein (go-e direkt oder „Andere Wallbox“ über Home Assistant), dort auch Tibber.</div><div style="display:flex;gap:8px;flex-wrap:wrap">${adm ? `${ha ? "" : `<button class="btn2" data-act="wbtest" ${this._wbTest && this._wbTest.busy ? "disabled" : ""}>${ic("check", 16)} Verbindung testen</button>`}<button class="btn2" data-act="${ha ? "igwbha" : "igopen"}">${ic("tools", 16)} ${ha ? "Entitäten ändern" : "Verbindung ändern"}</button>` : ""}</div>${this._wbTest && !this._wbTest.busy ? `<div class="gst ${this._wbTest.ok ? "" : "on"}" style="margin-top:8px">${ic(this._wbTest.ok ? "check" : "info", 15)}<span>${this._wbTest.ok ? `Verbindung steht: ${esc(this._wbTest.type || "go-e Charger")}, Firmware ${esc(this._wbTest.fw || "–")}.` : esc(this._wbTest.error || "Keine Antwort")}</span></div>` : ""}`, !s.ok)}
       ${sec("reg", "sliders", "Laderegelung", `${c.minA} bis ${c.maxA} A · Phasen ${c.ph === "auto" ? "automatisch" : c.ph} · Limit ${c.limit} %`, regBody)}
       ${this._evNew() ? `<div class="card ocard wsec"><button data-act="wbtab" data-k="veh">${ic("car", 20)}<span class="wst"><b>Fahrzeuge${ha ? "" : " und Karten"}</b><span>${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"} · eigenes Register „Fahrzeuge“</span></span><span class="wch" style="transform:rotate(-90deg)">${ic("chev", 18)}</span></button></div>` : ha ? sec("veh", "car", "Fahrzeuge", `${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"}${c.defVeh ? " · hier lädt " + esc((c.vehicles.find((x) => x.id === c.defVeh) || {}).name || "") : ""}`, this._rfCard(true), !nv || !c.defVeh) : sec("veh", "car", "Fahrzeuge und Karten", `${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"} · ${nc} ${nc === 1 ? "Karte" : "Karten"}${c.lock ? " · nur mit Karte" : ""}`, this._rfCard(true), !nv || c.vehicles.some((x) => !x.ids.length))}
-      ${sec("bat", "home", "Hausbatterie und Strompreis", `${c.batProtect !== false ? "Akku geschützt" : "Akku nicht geschützt"}${c.carFirst ? " · Auto zuerst" : ""} · Batterie ${c.batOn ? "zuerst bis " + c.batSoc + " %" : "egal"} · Preisgrenze ${c.priceOn ? c.priceMax + " ct" : "aus"}`, batBody)}
+      ${sec("bat", "home", "Hausbatterie und Strompreis", `${c.batProtect !== false ? "Akku geschützt" : "Akku nicht geschützt"}${c.carFirst ? " · Auto zuerst" : ""} · Batterie ${c.batOn ? "zuerst bis " + c.batSoc + " %" : "egal"} · Preisgrenze ${c.priceOn ? c.priceMax + " ct" : "aus"} · Sperre ${c.priceLock ? "über " + c.priceLockMax + " ct" : "aus"}`, batBody)}
       ${sec("dim", "bolt", "§ 14a – Dimmen durch den Netzbetreiber", c.dim && c.dim.on ? `An · ${num(c.dim.kw, 1)} kW${s.dimmed ? " · dimmt gerade" : ""}` : "Aus", this._wbDimBody(c, s))}
       ${sec("grd", "shield", "Hausanschluss-Schutz", c.guard.on ? `An · höchstens ${c.guard.maxA} A pro Phase` : "Aus", X.guard)}
       ${sec("ntf", "bell", "Benachrichtigungen", nt ? `${nt} von 5 Meldungen · ${c.notify.to.length ? c.notify.to.map((x) => esc(x.replace("notify.", ""))).join(", ") : "kein Empfänger"}` : "Aus", X.notify)}
@@ -58,6 +60,19 @@
     return `${mainCard}
       <div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${X.quick}</div>
       ${logCard}`;
+  }
+  /* Preissperre: Zustand, Warnung zum Ladeziel und „Trotzdem laden“ */
+  _wbLockBox() {
+    const s = this._wbSnap(), c = s.cfg, L = (s.want || {}).lock;
+    if (!c.enabled || !c.priceLock || !L) return "";
+    const box = (col, t, sub, btn) => `<div class="card" style="display:block;border:1px solid ${col};margin:8px 0"><b>${t}</b><div class="mut sm" style="margin-top:3px">${sub}</div>${btn || ""}</div>`;
+    const b = (k, l) => this._admin() ? `<button class="btn2" data-act="wbxq" data-k="${k}" style="margin-top:8px">${l}</button>` : "";
+    const main = L.st === "locked" ? box("#ef4444", `Gesperrt: ${L.ct} ct liegen über ${L.max} ct`, "Kein Netzstrom. Bei Sonnenüberschuss wird weiter geladen.", L.btn ? b("unlock", "Trotzdem laden") + `<span class="mut sm" style="margin-left:8px">gilt bis zum Abstecken</span>` : "")
+      : L.st === "over" ? box("#f59e0b", "Preissperre übergangen", `Du hast volles Laden gewählt · aktuell ${L.ct} ct`)
+      : L.st === "plan" ? box("#f59e0b", "Ladeplan durchbricht die Preissperre", `Aktuell ${L.ct} ct, Grenze ${L.max} ct`)
+      : L.st === "free" ? box("#f59e0b", "Preissperre aufgehoben", `Bis zum Abstecken · aktuell ${L.ct} ct`, b("relock", "Wieder sperren"))
+      : L.st === "noprice" ? box("#64748b", "Kein Strompreis verfügbar", "Die Preissperre greift gerade nicht.") : "";
+    return main + (L.warn ? box("#f59e0b", "Ladeziel in Gefahr", esc(L.warn)) : "");
   }
   _wbAct(a, b) {
     if (a.startsWith("wbgoe") && this._goeAct(a, b)) return;
@@ -75,7 +90,7 @@
     if (a === "wbtest") { this._wbTest = { busy: true }; this._render(); this._hass.callWS({ type: "fenster_heizung/wb_test", ip: this._wb().ip }).then((r) => { this._wbTest = r || { ok: false, error: "Keine Antwort" }; }).catch(() => { this._wbTest = { ok: false, error: "Keine Antwort von Home Assistant" }; }).finally(() => this._render()); return; }
     if (a === "wblog") { this._wbLogAll = !this._wbLogAll; if (!this._wbLogAll) this._wbLogF = ""; this._render(); return; }
     if (a === "wblogf") { this._wbLogF = b.dataset.k || ""; this._render(); return; }
-    const c = this._wb(), k = b.dataset.k, R = { minA: [6, 32], maxA: [6, 32], startW: [500, 8000], onMin: [0, 15], offMin: [0, 30], limit: [50, 100], planSoc: [20, 100], cap: [10, 150], batSoc: [0, 100], priceMax: [1, 80], baseW: [0, 3000] };
+    const c = this._wb(), k = b.dataset.k, R = { minA: [6, 32], maxA: [6, 32], startW: [500, 8000], onMin: [0, 15], offMin: [0, 30], limit: [50, 100], planSoc: [20, 100], cap: [10, 150], batSoc: [0, 100], priceMax: [1, 80], priceLockMax: [1, 200], baseW: [0, 3000] };
     if (a === "wbmode") { const who = this._wbSnap().who, v = who && who.kind === "vehicle" ? c.vehicles.find((x) => x.name === who.name) : null; if (v) this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === v.id ? { ...x, mode: k } : x)) }); else if (who && who.kind === "guest") this._wbSave({ guest: { ...c.guest, mode: k } }); else this._wbSave({ mode: k }); }
     else if (a === "wbset") this._wbSave({ [b.dataset.key]: k });
     else if (a === "wbsw" && k === "wbon") { if (c.enabled) this._wbSave({ enabled: false }, true); else { this._modal = { type: "wbon" }; this._renderModal(); return; } }

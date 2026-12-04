@@ -23,7 +23,7 @@ from .geraete_calc import grid_import_w, rate_eur, watts
 from .wallbox_adapter import KNOWN, WALLBOXISH, GoeAdapter, HaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
     CAR_CHARGING, CAR_DONE, CAR_IDLE, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
-    plan_due, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
+    plan_due, price_lock, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
     CMD_RETRIES, CMD_WAIT_S, MODE_NAMES, cmd_match, plug_target, soc_guess,
 )
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
@@ -155,6 +155,9 @@ class WallboxManager:
         self._quick: dict[str, Any] | None = None  # Schnellstart (einmalig, nicht gespeichert)
         self.guard: dict[str, Any] | None = None  # Hausanschluss-Schutz: letzte Messung
         self._plan_late = False
+        self._lock_free = False  # Preissperre von Hand aufgehoben („Trotzdem laden“), gilt bis zum Abstecken
+        self._lock_seen = False
+        self._lock_warn = ""
         self._prev_car: int | None = None
         self._fail = 0
         self._n = {"start": False, "goal": False, "plan": False, "off": False, "long": False}
@@ -873,6 +876,12 @@ class WallboxManager:
                 self._who_seen = True
             elif self._who_seen:
                 self._who_set, self._who_seen = None, False
+        if self._lock_free:  # endet mit dem Abstecken
+            if self.info.get("car") not in (None, CAR_IDLE):
+                self._lock_seen = True
+            elif self._lock_seen:
+                self._lock_free, self._lock_seen = False, False
+        self._lock_warn = ""
         if not cfg["enabled"]:
             self.want = {}
             self.who = self._who_override(cfg) or resolve_who(cfg, self._card)
@@ -937,12 +946,18 @@ class WallboxManager:
         q = self._quick
         if q:  # Schnellstart: einmalig, ohne Modus und Planung zu ändern
             cfg = {**cfg, "mode": "pv" if q["k"] == "sun" else "now", "plan": False, "priceOn": False}
+        price = self._price_now(dt_util.now())
+        lst = price_lock(cfg, price, self._lock_free)
+        planned = broke = False
         if cfg["planOn"] and not q and not (who is not None and who["mode"] == "off"):
             pm = await self._plan_now(cfg, dt_util.now())
             if pm is not None:
+                planned = True
+                warn = self._lock_reach(cfg, dt_util.now())
                 if pm["mode"] is None:
                     self._mem.update(above_since=None, below_since=None)
                     self.want = {"frc": 1, "amp": cfg["minA"], "psm": 2, "state": pm["state"], "reason": pm["reason"], "surplus_w": self.surplus(wb_w)}
+                    self._lock_view(cfg, lst, price, warn)
                     if who is not None:
                         self.want["who"] = who
                     cmd = commands(self.want, cur)
@@ -952,11 +967,30 @@ class WallboxManager:
                 cfg = {**cfg, "mode": pm["mode"]}
                 plan_txt = pm["reason"] + " "
                 self._plan_late = bool(pm.get("late"))
+                if lst == "locked":
+                    if cfg["priceLockPlan"]:
+                        broke = True
+                    elif pm["mode"] != "pv":
+                        cfg = {**cfg, "mode": "pv"}
+                        plan_txt = "Ladeplan: Wegen der Preissperre nur mit Sonne. "
+                        self._plan_late = False
+                    cfg = {**cfg, "plan": False}  # die Planung ersetzt die Standard-Abfahrt
+        user_full = cfg["mode"] == "now" and not planned  # „Voll“ und Schnellstart wählt man bewusst: nie gesperrt
+        locked = lst == "locked" and not user_full and not broke
         inp = {
             "car": self.info["car"], "surplus_w": self.surplus(wb_w), "soc": self._soc(), "bat_ok": self._bat_ok(),
-            "price_ct": self._price_now(dt_util.now()), "cur_ph": self.info["phases"],
+            "price_ct": price, "cur_ph": self.info["phases"], "locked": locked,
         }
         self.want = decide(cfg, inp, self._mem, now_ts, dt_util.now())
+        warn = self._lock_reach(cfg, dt_util.now()) if planned else ""
+        if self.want.pop("lock_due", False) and not planned:
+            warn = f"Ziel von {cfg['planSoc']} % bis {cfg['planTime']} Uhr wird eventuell nicht erreicht."
+            self._lock_warn = warn
+        if lst == "locked" and user_full:
+            lst = "over"
+        elif broke:
+            lst = "plan"
+        self._lock_view(cfg, lst, price, warn)
         if plan_txt:
             self.want["reason"] = plan_txt + self.want["reason"]
         if who is not None:
@@ -1180,7 +1214,8 @@ class WallboxManager:
 
     def _plan_opts(self, cfg: dict[str, Any], soc: float, res: str) -> dict[str, Any]:
         ph = 1 if cfg["ph"] == "1" else 3
-        return {"strat": cfg["planStrat"], "target": cfg["planSoc"], "soc": soc, "cap": cfg["cap"], "until": cfg.get("planAt") or cfg["planTime"],
+        lock = cfg["priceLockMax"] if cfg["priceLock"] and not cfg["priceLockPlan"] and not self._lock_free else None
+        return {"lock": lock, "strat": cfg["planStrat"], "target": cfg["planSoc"], "soc": soc, "cap": cfg["cap"], "until": cfg.get("planAt") or cfg["planTime"],
                 "pmax": round(cfg["maxA"] * VOLT * ph / 1000, 2), "minkw": max(1.4, cfg["startW"] / 1000), "rank": "level" if res == "lvl" else "price"}
 
     async def _plan_now(self, cfg: dict[str, Any], now: Any) -> dict[str, Any] | None:
@@ -1197,6 +1232,31 @@ class WallboxManager:
         o = self._plan_opts(cfg, soc, self._slot_res)
         R = plan_calc(slots, now, o)
         return plan_mode(slots, R, now, o)
+
+    def _lock_reach(self, cfg: dict[str, Any], now: Any) -> str:
+        """Preissperre und Ladeplan: Warnung, wenn das Ziel ohne teuren Netzstrom nicht erreicht wird."""
+        self._lock_warn = ""
+        soc = self._soc()
+        if not cfg["priceLock"] or cfg["priceLockPlan"] or self._lock_free or soc is None or not self._slots:
+            return ""
+        o = self._plan_opts(cfg, soc, self._slot_res)
+        R = plan_calc(self._slots, now, o)
+        if R["left"] <= 0.5 or not o["cap"]:
+            return ""
+        reach = max(soc, o["target"] - R["left"] / o["cap"] * 100)
+        self._lock_warn = (f"Ziel bis {R['deadline'].strftime('%H:%M')} Uhr wird eventuell nicht erreicht: "
+                           f"voraussichtlich {round(reach)} % statt {round(o['target'])} %.")
+        return self._lock_warn
+
+    def _lock_view(self, cfg: dict[str, Any], st: str, price: float | None, warn: str) -> None:
+        """Stand der Preissperre für die Oberfläche."""
+        if not cfg["priceLock"] or not (st or warn):
+            return
+        if not warn and self.want.get("state") in ("aus", "limit", "fertig"):
+            return  # es soll ohnehin nicht geladen werden
+        mx = cfg["priceLockMax"]
+        btn = st == "locked" and (cfg["mode"] == "minpv" or cfg["planOn"] or cfg["plan"] or cfg["priceOn"])
+        self.want["lock"] = {"st": st or "ok", "ct": None if price is None else round(price), "max": mx, "warn": warn, "btn": bool(btn)}
 
     def _odo(self) -> float | None:
         v = self.cur_vehicle()
@@ -1253,7 +1313,15 @@ class WallboxManager:
             self._add("Schnellstart beendet.")
 
     async def async_quick(self, kind: str) -> dict[str, Any]:
-        """Schnellstart: h1 = 1 Stunde voll, goal = bis zum Ziel voll, sun = heute nur Sonne. Leer = Stopp."""
+        """Schnellstart: h1 = 1 Stunde voll, goal = bis zum Ziel voll, sun = heute nur Sonne. Leer = Stopp.
+        unlock = Preissperre bis zum Abstecken aufheben, relock = Sperre wieder einschalten."""
+        if kind in ("unlock", "relock"):
+            self._lock_free = kind == "unlock" and self.cfg["enabled"]
+            self._lock_seen = self.info.get("car") not in (None, CAR_IDLE)
+            self._add("Preissperre bis zum Abstecken aufgehoben." if self._lock_free else "Preissperre wieder aktiv.")
+            self._hold_until = 0.0
+            await self._tick(None)
+            return self.snapshot()
         if kind in ("h1", "goal", "sun") and self.cfg["enabled"]:
             now = dt_util.now()
             until = time.time() + 3600 if kind == "h1" else (now.replace(hour=23, minute=59, second=59, microsecond=0).timestamp() if kind == "sun" else None)
@@ -1305,6 +1373,9 @@ class WallboxManager:
         if ((car == CAR_DONE and w.get("state") == "fertig") or w.get("state") == "limit") and not self._n["goal"]:
             self._n["goal"] = True
             await self._notify("goal", "Ladeziel erreicht", f"{who} ist fertig geladen.")
+        if self._lock_warn and not self._n["plan"]:
+            self._n["plan"] = True
+            await self._notify("plan", "Preissperre: Ladeziel in Gefahr", self._lock_warn)
         if self._plan_late and not self._n["plan"]:
             self._n["plan"] = True
             await self._notify("plan", "Ladeplan braucht Netzstrom", "Die Sonne reicht nicht bis zur Abfahrt. Es wird mit Netzstrom nachgeladen.")

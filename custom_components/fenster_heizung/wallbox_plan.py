@@ -96,7 +96,14 @@ def plan_calc(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any]) -> 
     sun, level = strat == "sun", o.get("rank") == "level"
     cand = [i for i, s in enumerate(slots) if s["t"] + timedelta(hours=s["h"]) > now and s["t"] + timedelta(hours=s["h"]) <= dl]
 
+    lock = o.get("lock")  # Preissperre: in teureren Slots gibt es nur Sonnenstrom
+
+    def dear(i: int) -> bool:
+        return lock is not None and slots[i]["price"] is not None and slots[i]["price"] > lock
+
     def pw(i: int) -> float:
+        if dear(i):
+            return min(pmax, slots[i]["pv"]) if slots[i]["pv"] >= o["minkw"] else 0.0
         return min(pmax, slots[i]["pv"]) if sun else pmax
 
     def share(i: int) -> float:

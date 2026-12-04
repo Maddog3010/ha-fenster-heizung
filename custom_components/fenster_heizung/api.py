@@ -1368,7 +1368,7 @@ async def ws_wb_ha_test(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wb_quick", vol.Required("kind"): vol.In(["", "h1", "goal", "sun"])})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wb_quick", vol.Required("kind"): vol.In(["", "h1", "goal", "sun", "unlock", "relock"])})
 @websocket_api.async_response
 async def ws_wb_quick(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = hass.data.get(DOMAIN, {}).get("wallbox")

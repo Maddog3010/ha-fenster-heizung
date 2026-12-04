@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.6] - 2026-12-04
+
+Ergänzung zu `2026.11.5.5`.
+
+### Neu
+- **Modul 8 · Preissperre:** Über einer frei wählbaren Grenze (1 bis 200 ct/kWh) wird nicht mit Netzstrom geladen. Sonnenüberschuss lädt weiter, „Sonne + Netz“ verhält sich dann wie „Sonne“, ohne Nachlauf aus dem Netz. „Voll“ und Schnellstart werden nie gesperrt. „Trotzdem laden“ hebt die Sperre bis zum Abstecken auf. Ladeplan und Standard-Abfahrt bleiben gesperrt und warnen (Anzeige und Meldung „Ladeplan“), wenn das Ziel nicht erreicht wird; mit „Ladeplan darf die Sperre durchbrechen“ laden sie trotzdem. Ohne Strompreis greift die Sperre nicht. Standardmäßig aus: Einstellungen in Modul 8 › Hausbatterie und Strompreis.
+
 ## [2026.11.5.5] - 2026-12-01
 
 Korrektur zu `2026.11.5.4`.
