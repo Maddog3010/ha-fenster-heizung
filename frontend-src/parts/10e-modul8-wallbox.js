@@ -37,7 +37,7 @@
         ${sw("Hausbatterie zuerst laden", "batOn", c.batOn, "Das Auto bekommt erst Überschuss, wenn die Batterie voll genug ist (Ladestand-Sensor in Modul 1)")}
         ${c.batOn ? stp("Batterie mindestens", "batSoc", c.batSoc, "%", 5) : ""}
         ${sw("Bei günstigem Preis mit Netzstrom laden", "priceOn", c.priceOn, "Braucht einen Preis-Sensor (dynamischer Tarif) in Modul 1")}
-        ${c.priceOn ? stp("Höchster Preis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}
+        ${c.priceOn ? stp("Günstig bis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}
         ${sw("Preissperre", "priceLock", !!c.priceLock, "Über deiner Grenze kein Netzstrom. „Voll“ und Schnellstart werden nie gesperrt.")}
         ${c.priceLock ? stp("Sperren über", "priceLockMax", c.priceLockMax || 50, "ct/kWh", 1) + sw("Ladeplan darf die Sperre durchbrechen", "priceLockPlan", !!c.priceLockPlan, "Damit das Auto sicher rechtzeitig voll ist") : ""}`;
     const depCard = `<div class="card ocard"><h2>${ic("clock", 18)}Standard-Abfahrt</h2>
