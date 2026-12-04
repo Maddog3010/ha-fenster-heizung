@@ -131,7 +131,7 @@
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(d.name)}</b><span>Aus der Haus-Akte · ${esc(this._wtDevKind(d.kind))}${d.room ? " · " + esc(d.room) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${row("Hersteller", d.brand)}${row("Modell", d.model)}${row("Seriennummer", d.serial)}${row("Gekauft", d.buy ? this._wtDay(d.buy) : "")}${row("Alter", age ? age.replace(/ alt$/, "") : "")}${row("Garantie", gar)}
       <div class="mut sm" style="margin-top:10px">Nur Anzeige. Belege, Fotos und das Handbuch bleiben in der Haus-Akte auf deinem iPhone.</div>
-      <div class="foot2" style="margin-top:12px"><button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
+      <div class="foot2" style="margin-top:12px">${d.name && d.name !== "Ding" ? `<a class="btn2" href="hausakte://ding?name=${encodeURIComponent(d.name)}" style="text-decoration:none;text-align:center">In der Haus-Akte öffnen</a>` : ""}<button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
   }
   _efxSide(n, side, hub, hubW) {
     const id = n[side], lab = String(n[side + "_label"] || "").trim(), lr = side === "left" || side === "right";
