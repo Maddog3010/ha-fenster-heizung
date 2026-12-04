@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b25] - 2026-12-04
+
+Fünfundzwanzigste Testversion nach `2026.11.5`: Kleine Korrektur am Steckbrief-Schild im Hausfluss.
+
+### Behoben
+- **Modul 19, Steckbrief:** Das kleine Schild einer Kachel mit „Gerät aus der Haus-Akte“ saß unten links und verdeckte dort Werte (zum Beispiel beim Akku). Es sitzt jetzt oben links in der Ecke der Kachel.
+
 ## [2026.12.1b24] - 2026-12-03
 
 Vierundzwanzigste Testversion nach `2026.11.5`: Die Haus-Akte meldet jetzt auch Geräte, nicht nur Garantien (Stufe 1 der Verbindungen).
