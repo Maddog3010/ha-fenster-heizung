@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b26] - 2026-12-04
+
+Sechsundzwanzigste Testversion nach `2026.11.5`: Das Steckbrief-Schild im Hausfluss ist kleiner.
+
+### Behoben
+- **Modul 19, Steckbrief:** Das Schild einer Kachel mit „Gerät aus der Haus-Akte“ war zu groß und deckte in kleinen Kacheln die Beschriftung ab. Es ist jetzt ein kleiner Punkt (15 Pixel) in der oberen linken Ecke, mit festem Abstand zum Rand.
+
 ## [2026.12.1b25] - 2026-12-04
 
 Fünfundzwanzigste Testversion nach `2026.11.5`: Kleine Korrektur am Steckbrief-Schild im Hausfluss.
