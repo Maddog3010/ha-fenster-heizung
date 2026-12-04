@@ -23,6 +23,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .fehler_logic import scrub
 from .api import _version as _api_version, async_register_api
 from .addon_manager import AddonManager, async_register_addon_api
 from .diag import DiagManager, diag_expect, diag_log
@@ -1295,11 +1296,11 @@ class WindowController:
     def _call_rejected(self, service: str, entity_id: str, attempt: int, before: Any, err: Any, data: dict[str, Any]) -> None:
         """Gerät oder Integration lehnt ab (Funk, Hub, Cloud): kein Programmfehler. Später noch einmal versuchen."""
         if attempt >= len(CMD_RETRY):
-            _LOGGER.warning("climate.%s für %s nach %s Versuchen fehlgeschlagen: %s", service, entity_id, attempt + 1, err)
+            _LOGGER.warning("climate.%s für %s nach %s Versuchen fehlgeschlagen: %s", service, entity_id, attempt + 1, scrub(err))
             diag_log(self.hass, "error", f"climate.{service} für {entity_id} nach {attempt + 1} Versuchen fehlgeschlagen: {err}", entity=entity_id, room=self.entry.title)
             return
         wait = CMD_RETRY[attempt]
-        _LOGGER.warning("climate.%s für %s abgelehnt, neuer Versuch in %s s: %s", service, entity_id, wait, err)
+        _LOGGER.warning("climate.%s für %s abgelehnt, neuer Versuch in %s s: %s", service, entity_id, wait, scrub(err))
 
         async def _again(_now) -> None:
             self._retry.pop((entity_id, service), None)

@@ -16,6 +16,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
+from .fehler_logic import scrub
 from .backup import SafeStore
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_OUTDOOR_SENSOR, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN
 
@@ -65,7 +66,7 @@ class DiagManager:
     # --- Lebenszyklus ------------------------------------------------------
     async def async_start(self) -> None:
         saved = await self._store.async_load() or {}
-        for e in saved.get("log") or []:
+        for e in saved.get("log") or []:  # ältere Einträge werden unten ebenfalls bereinigt
             if isinstance(e, dict) and e.get("msg") and e.get("t"):
                 self._log.append({"t": str(e["t"]), "level": e.get("level") if e.get("level") in ("error", "warning", "info") else "warning", "room": e.get("room") or "", "msg": str(e["msg"])[:300]})
         for k, v in (saved.get("sent") or {}).items():
@@ -101,11 +102,12 @@ class DiagManager:
 
     def log(self, level: str, msg: str, entity: str | None = None, room: str | None = None) -> None:
         room = room or self.room_of(entity)
+        msg = scrub(msg)
         if self._log and self._log[-1]["msg"] == msg and self._log[-1]["room"] == room:
             last = dt_util.parse_datetime(self._log[-1]["t"])
             if last and (dt_util.utcnow() - last).total_seconds() < 60:
                 return
-        self._log.append({"t": dt_util.utcnow().isoformat(), "level": level, "room": room, "msg": msg[:300]})
+        self._log.append({"t": dt_util.utcnow().isoformat(), "level": level, "room": room, "msg": scrub(msg)[:300]})
         self._save()
 
     def clear(self) -> None:

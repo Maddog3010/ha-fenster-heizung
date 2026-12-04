@@ -20,7 +20,13 @@ const SRC = { backend: "Backend", befehl: "Befehl", oberflaeche: "Oberfläche" }
 export const DEVS = { handy: "Handy", tablet: "Tablet", pc: "Computer", app: "App" };   // Build 12
 const CHAIN_RE = /^[\w-][\w./-]{0,79}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$/;
 const channelOf = (v) => (/b\d+$/.test(v || "") ? "beta" : "stable");
-const clean = (s, max) => String(s).replace(/[\u0000-\u001f\u007f]/g, " ")
+/* Zugangsdaten entfernen, auch wenn eine ältere Integration sie noch mitschickt */
+export const scrub = (s) => String(s)
+  .replace(/\b(with url: )\S+/gi, "$1<pfad>")
+  .replace(/(token|secret|password|passwd|pwd|api_?key|client_id|authorization|signature|session_?id|\bcode)=[^&\s'",)]+/gi, "$1=<geheim>")
+  .replace(/\b(bearer|basic) (?=[^\s'"]*\d)[A-Za-z0-9._~+\/=-]{8,}/gi, "$1 <geheim>")
+  .replace(/(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[a-z])(?=[A-Za-z0-9_-]*[A-Z])[A-Za-z0-9_-]{24,}/g, "<geheim>");
+const clean = (s, max) => scrub(s).replace(/[\u0000-\u001f\u007f]/g, " ")
   .replace(/https?:\/\/\S+|\b[\w.+-]+@[\w-]+\.[\w.-]+\b|\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/gi, "<adresse>").slice(0, max);
 
 export function validErrors(d) {

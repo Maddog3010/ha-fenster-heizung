@@ -21,6 +21,23 @@ _DOMAINS = (
     "number|select|button|lock|media_player|person|device_tracker|zone|weather|sun|automation|script|scene|group|timer|"
     "counter|water_heater|humidifier|vacuum|camera|alarm_control_panel|notify|update|event|todo|calendar|image|text|valve|siren"
 )
+# Zugangsdaten (2026.11.5.7): Schlüssel, Passwörter und ganze Abfrage-Teile von Adressen. Gilt auch für Protokoll und Support-Bericht.
+_SECRET = [
+    (re.compile(r"\b(with url: )\S+", re.I), r"\1<pfad>"),
+    (re.compile(r"(token|secret|password|passwd|pwd|api_?key|client_id|authorization|signature|session_?id|\bcode)(=)[^&\s'\",)]+", re.I), r"\1\2<geheim>"),
+    (re.compile(r"\b(bearer|basic) (?=[^\s'\"]*\d)[A-Za-z0-9._~+/=-]{8,}", re.I), r"\1 <geheim>"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[a-z])(?=[A-Za-z0-9_-]*[A-Z])[A-Za-z0-9_-]{24,}"), "<geheim>"),
+]
+
+
+def scrub(msg: Any) -> str:
+    """Nur Zugangsdaten entfernen, der Rest der Meldung bleibt."""
+    s = str(msg or "")
+    for rx, rep in _SECRET:
+        s = rx.sub(rep, s)
+    return s
+
+
 _RX = [
     (re.compile(r"https?://\S+|wss?://\S+", re.I), "<adresse>"),
     (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"), "<adresse>"),
@@ -40,7 +57,7 @@ _JSPROP = re.compile(r"\b((?:evaluating|reading) )(['\"])([A-Za-z_$][\w$]{0,30}(
 
 def sanitize(msg: Any) -> str:
     """Meldung ohne persönliche Angaben. Technische Schlüssel in Anführungszeichen ('id', 'heater') bleiben stehen."""
-    s = str(msg or "").replace("\r", " ").replace("\n", " ").strip()
+    s = scrub(msg).replace("\r", " ").replace("\n", " ").strip()
     for rx, rep in _RX:
         s = rx.sub(rep, s)
     keep: list[str] = []
@@ -171,7 +188,7 @@ def clean(raw: Any) -> dict[str, Any]:
         if isinstance(e, dict) and re.fullmatch(r"[0-9a-f]{12}", str(k)) and e.get("src") in SOURCES:
             try:
                 st["items"][k] = {"fp": k, "src": e["src"], "kind": str(e.get("kind", ""))[:60], "where": str(e.get("where", ""))[:120],
-                                  "mod": str(e.get("mod", "Allgemein"))[:30], "msg": str(e.get("msg", ""))[:MSG_MAX], "n": int(e.get("n", 1)),
+                                  "mod": str(e.get("mod", "Allgemein"))[:30], "msg": scrub(e.get("msg", ""))[:MSG_MAX], "n": int(e.get("n", 1)),
                                   "first": str(e.get("first", ""))[:10], "last": str(e.get("last", ""))[:10],
                                   "vers": [str(v)[:20] for v in (e.get("vers") or [])][-5:], "ha": str(e.get("ha", ""))[:20],
                                   "dev": {str(a): int(b) for a, b in (e.get("dev") or {}).items() if a in ("handy", "tablet", "pc", "app")},

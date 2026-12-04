@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b31] - 2026-12-04
+
+Beta. Enthält die Korrektur aus `2026.11.5.7`.
+
+### Sicherheit
+- **Fehlerberichte:** Die Meldung eines anderen Dienstes konnte Zugangsdaten enthalten (z. B. den Anmeldeschlüssel von Tado) und so in die Fehler-Statistik gelangen. Schlüssel, Passwörter und Abfrage-Teile von Adressen werden jetzt aus Fehlerberichten, Diagnoseprotokoll, Support-Bericht und auf dem Statistik-Server entfernt. **Wer Tado nutzt und Fehlerberichte sendet, sollte Tado in Home Assistant neu anmelden.**
+
+### Behoben
+- **Modul 1:** Ist die Tado-Cloud nicht erreichbar, gilt das nicht mehr als Programmfehler. Der Befehl wird später wiederholt (Fehler-ID 17e961a1b5b3).
+
+### Geändert
+- **Modul 8:** Der Schalter „Netzstrom nur bei günstigem Preis“ heißt jetzt „Bei günstigem Preis mit Netzstrom laden“. Die Funktion ist unverändert.
+
 ## [2026.12.1b30] - 2026-12-04
 
 Dreißigste Testversion nach `2026.11.5`: Preissperre für die Wallbox (wie in `2026.11.5.6`).
