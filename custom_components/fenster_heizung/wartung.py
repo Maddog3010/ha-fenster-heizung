@@ -12,6 +12,7 @@ import calendar
 import logging
 import re
 import secrets
+from urllib.parse import quote
 from datetime import date, timedelta
 from typing import Any
 
@@ -249,6 +250,29 @@ def dev_laden(roh: Any) -> list[dict[str, Any]]:
     return dev_pruefen(app)
 
 
+LINK_SCHEMA = "hausakte"  # Links, die die Haus-Akte öffnet (App ab 0.17)
+
+
+def haus_link(ziel: str, ding: str = "", titel: str = "") -> str:
+    """Link für die App: ding (Name) oder beleg (Beleg-Scan, Ding und Titel freiwillig). Leer, wenn der Name nichts sagt."""
+    def q(t: str) -> str:
+        return quote(t.strip()[:120], safe="")
+    if ziel == "ding":
+        return f"{LINK_SCHEMA}://ding?name={q(ding)}" if ding.strip() and ding.strip() != "Ding" else ""
+    teile = [f"ding={q(ding)}" if ding.strip() and ding.strip() != "Ding" else "", f"titel={q(titel)}" if titel.strip() else ""]
+    teile = [t for t in teile if t]
+    return f"{LINK_SCHEMA}://beleg/neu" + ("?" + "&".join(teile) if teile else "")
+
+
+def dev_zu_name(name: str, devs: list[dict[str, Any]]) -> str:
+    """Welches Gerät der Haus-Akte passt zu diesem Namen (zum Beispiel ein Wartungstermin)? Nur bei genau einem Treffer, sonst leer."""
+    n = name.strip().lower()
+    if not n:
+        return ""
+    treffer = [d["name"] for d in devs if d["name"].lower() == n] or [d["name"] for d in devs if d["name"].lower() in n or n in d["name"].lower()]
+    return treffer[0] if len(treffer) == 1 else ""
+
+
 def add_years(d: date, n: int) -> date:
     try:
         return d.replace(year=d.year + n)
@@ -477,7 +501,16 @@ class WartungManager:
             t["last"] = d.isoformat()
         self._add(f"Erledigt: {t['name']}")
         self._save()
+        await self._beleg_fragen(t["name"])
         return {"ok": True, **(await self.snapshot())}
+
+    async def _beleg_fragen(self, name: str) -> None:
+        """Nach „Erledigt“ fragt eine Meldung, ob der Beleg gleich gescannt werden soll (nur mit Haus-Akte-Verbindung, Meldedienst und Max)."""
+        g = self.gar
+        if not (g["hook"] and g["notify"] and self._max()):
+            return
+        link = haus_link("beleg", dev_zu_name(name, g["devs"]), name)
+        await self._notify("Beleg gleich scannen?", f"„{name}“ ist erledigt. Den Beleg legst du in der Haus-Akte ab.", link, "Beleg scannen")
 
     async def async_undo(self, tid: str) -> dict[str, Any]:
         """Letztes „Erledigt“ zurücknehmen (zum Beispiel nach einem versehentlichen Tipp)."""
@@ -581,13 +614,22 @@ class WartungManager:
         title, text = gar_message(new, today)
         self.hass.bus.async_fire(f"{DOMAIN}_garantie_bald", {"title": title, "message": text, "anzahl": len(new)})
         self._add(f"Garantie: {title}")
-        if g["notify"]:
-            dom, _, svc = g["notify"].partition(".")
-            try:
-                await self.hass.services.async_call(dom, svc, {"title": title, "message": text}, blocking=False)
-            except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
-                _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
+        await self._notify(title, text, haus_link("ding", new[0]["name"]) if len(new) == 1 else "", "Ding öffnen")
         return len(new) + n_melder
+
+    async def _notify(self, title: str, text: str, url: str = "", button: str = "") -> None:
+        """Meldung über den gewählten Dienst. Mit Link öffnet ein Tipp die Haus-Akte (iOS-App von Home Assistant: `url` und Knopf)."""
+        g = self.gar
+        if not g["notify"]:
+            return
+        dom, _, svc = g["notify"].partition(".")
+        data: dict[str, Any] = {"title": title, "message": text}
+        if url:
+            data["data"] = {"url": url, "actions": [{"action": "URI", "title": button or "In der Haus-Akte öffnen", "uri": url}]}
+        try:
+            await self.hass.services.async_call(dom, svc, data, blocking=False)
+        except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
+            _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
 
     async def _melder_remind(self) -> int:
         """Rauchmelder ab dem 9. Jahr melden (Modul 11, Alter aus der Haus-Akte), jede Stufe nur einmal."""
@@ -602,12 +644,7 @@ class WartungManager:
         title, text = melder_message(new, today)
         self.hass.bus.async_fire(f"{DOMAIN}_melder_alt", {"title": title, "message": text, "anzahl": len(new)})
         self._add(f"Haus-Akte: {title}")
-        if g["notify"]:
-            dom, _, svc = g["notify"].partition(".")
-            try:
-                await self.hass.services.async_call(dom, svc, {"title": title, "message": text}, blocking=False)
-            except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
-                _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
+        await self._notify(title, text, haus_link("ding", new[0][0]["name"]) if len(new) == 1 else "", "Melder öffnen")
         return len(new)
 
     async def async_gar_set(self, on: bool | None = None, lead: Any = None, notify: Any = None, renew: bool = False) -> dict[str, Any]:

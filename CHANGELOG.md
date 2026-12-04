@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b28] - 2026-12-04
+
+Achtundzwanzigste Testversion nach `2026.11.5`: Meldungen öffnen die Haus-Akte (Stufe 2 der Verbindungen, App ab 0.17).
+
+### Neu
+- **Modul 15, „Beleg gleich scannen?“:** Wird ein Wartungstermin als erledigt eingetragen und die Haus-Akte ist verbunden (mit Meldedienst, Sponsor Max), kommt eine Meldung mit dem Knopf „Beleg scannen“. Ein Tipp öffnet in der App den Beleg-Scan mit dem Terminnamen als Titel. Passt der Termin eindeutig zu einem Gerät der App (zum Beispiel „Gastherme warten“ zu „Gastherme“), ist das Ding schon gewählt.
+- **Modul 11 und 15, Meldungen mit Link:** Die Meldung zu einem einzelnen Rauchmelder oder einer einzelnen Garantie hat einen Knopf, der das Ding in der Haus-Akte öffnet. Ohne Namen in der App (Einstellung „Namen senden“ aus) gibt es keinen Link.
+- **Modul 19, Steckbrief:** Neuer Knopf „In der Haus-Akte öffnen“ (auf dem iPhone mit installierter App).
+
+### Hinweise
+- Die Links haben die Form `hausakte://ding?name=…` und `hausakte://beleg/neu?ding=…&titel=…` und enthalten nur Namen. Mit Face-ID-Sperre erscheint der Inhalt erst nach dem Entsperren. Ältere App-Stände kennen die Links nicht, dann tut der Tipp nichts.
+- Ohne Verbindung zur Haus-Akte ändert sich nichts.
+
 ## [2026.12.1b27] - 2026-12-04
 
 Siebenundzwanzigste Testversion nach `2026.11.5`: Das Schild im Hausfluss sitzt gerade.

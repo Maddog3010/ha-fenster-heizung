@@ -402,6 +402,48 @@ def test_geraete_ueber_den_webhook_sicht_und_meldung():
     assert run(m2.snapshot())["gar"]["devs"] == [] and m2.gar["mdone"] == []
 
 
+def test_haus_link():
+    assert W.haus_link("ding", "Rauchmelder Flur") == "hausakte://ding?name=Rauchmelder%20Flur"
+    assert W.haus_link("ding", "Heizung & Co/Keller") == "hausakte://ding?name=Heizung%20%26%20Co%2FKeller"
+    assert W.haus_link("ding", "Ding") == "" and W.haus_link("ding", "  ") == ""   # Name von der App ausgeblendet: kein Link
+    assert W.haus_link("beleg") == "hausakte://beleg/neu"
+    assert W.haus_link("beleg", "Gastherme", "Wartung 2026") == "hausakte://beleg/neu?ding=Gastherme&titel=Wartung%202026"
+    assert W.haus_link("beleg", "Ding", "X") == "hausakte://beleg/neu?titel=X"
+    assert len(W.haus_link("beleg", titel="a" * 300)) < 200
+
+
+def test_dev_zu_name():
+    devs = W.gar_pruefen(_mit_geraeten(_melder(name="Gastherme", zuordnung="sonstiges"), _melder(name="Rauchmelder Flur"), _melder(name="Rauchmelder Keller")))["devs"]
+    assert W.dev_zu_name("gastherme", devs) == "Gastherme"
+    assert W.dev_zu_name("Gastherme warten", devs) == "Gastherme"   # Terminname enthält den Gerätenamen
+    assert W.dev_zu_name("Rauchmelder prüfen", devs) == ""          # steht nicht eindeutig im Namen
+    assert W.dev_zu_name("Rauchmelder", devs) == ""                 # zwei Treffer: unklar
+    assert W.dev_zu_name("", devs) == ""
+
+
+def test_meldungen_mit_link_und_beleg_frage():
+    m = _gmgr()
+    run(m.async_gar_set(on=True, notify="notify.mobile_app_iphone"))
+    run(m.async_gar_receive(_mit_geraeten(_melder())))
+    dom, svc, data = m.hass.services.calls[0]
+    assert (dom, svc) == ("notify", "mobile_app_iphone")
+    assert data["data"]["url"] == "hausakte://ding?name=Rauchmelder%20Flur"
+    assert data["data"]["actions"][0] == {"action": "URI", "title": "Melder öffnen", "uri": data["data"]["url"]}
+    m.hass.services.calls.clear()
+    r = run(m.async_save_task({"name": "Rauchmelder Flur prüfen", "area": "Haus", "every": 1, "unit": "y", "last": "2025-11-10", "icon": "flame"}))
+    run(m.async_done(r["id"]))
+    dom, svc, data = m.hass.services.calls[-1]
+    assert data["title"] == "Beleg gleich scannen?"
+    assert data["data"]["url"].startswith("hausakte://beleg/neu?ding=Rauchmelder%20Flur&titel=")
+
+
+def test_ohne_verbindung_keine_beleg_frage():
+    m = _gmgr()
+    r = run(m.async_save_task({"name": "Heizungswartung", "area": "Heizung", "every": 1, "unit": "y", "last": "2025-11-10", "icon": "flame"}))
+    run(m.async_done(r["id"]))
+    assert m.hass.services.calls == []
+
+
 def test_alte_tasks_bleiben_unveraendert_im_snapshot():
     snap = run(_mgr().snapshot())
     assert snap["sum"]["total"] == 0 and "gar" in snap
