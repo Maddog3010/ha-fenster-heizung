@@ -46,7 +46,7 @@ def _build():
 
     env: dict[str, Any] = {
         "Any": Any, "CMD_RETRY": (10, 60), "_LOGGER": log, "ServiceValidationError": ServiceValidationError,
-        "geraetefehler": lambda e: isinstance(e, (HomeAssistantError, TimeoutError, OSError)),
+        "geraetefehler": lambda e: isinstance(e, (HomeAssistantError, TimeoutError, OSError)), "scrub": str,
         "diag_log": lambda _h, _l, msg, **k: diag.append(msg), "diag_expect": lambda *a, **k: None, "async_call_later": later,
     }
     exec(compile(ast.fix_missing_locations(mod), "init_teil", "exec"), env)  # noqa: S102

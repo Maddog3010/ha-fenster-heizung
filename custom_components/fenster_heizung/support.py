@@ -31,6 +31,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .fehler_logic import scrub
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -243,7 +244,7 @@ class SupportChat:
                 d = r.to_dict() if hasattr(r, "to_dict") else {}
                 if "fenster_heizung" in str(d.get("name", "")):
                     msg = d.get("message") or [""]
-                    errs.append(f"{d.get('level', '')}: {str(msg[0] if isinstance(msg, list) else msg)[:240]} (×{d.get('count', 1)})")
+                    errs.append(f"{d.get('level', '')}: {scrub(msg[0] if isinstance(msg, list) else msg)[:240]} (×{d.get('count', 1)})")
         except Exception:  # noqa: BLE001
             pass
         return {

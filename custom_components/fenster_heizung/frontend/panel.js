@@ -813,9 +813,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]},{"v":"2026.11.5","d":"2026-11-30","t":["Tablet-Modus neu aufgebaut","Modul 0 · Haus & Grundriss (Beta)","Modul 0 · Sponsor Max"],"c":[]},{"v":"2026.11.4.14","d":"2026-11-30","t":["Behoben: Modul 20 Abrechnungen"],"c":[]}];
+const REL = [{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]},{"v":"2026.11.5","d":"2026-11-30","t":["Tablet-Modus neu aufgebaut","Modul 0 · Haus & Grundriss (Beta)","Modul 0 · Sponsor Max"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.11.5.6";
+const FE_VER = "2026.11.5.7";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -11073,7 +11073,7 @@ class FensterHeizungPanel extends HTMLElement {
         ${B.chg || B.dis ? `<div class="mut sm" style="margin:-2px 0 8px">Hausakku jetzt: ${B.chg ? "lädt mit " + wfmt(B.chg) : "gibt " + wfmt(B.dis) + " ab"}.</div>` : ""}
         ${sw("Hausbatterie zuerst laden", "batOn", c.batOn, "Das Auto bekommt erst Überschuss, wenn die Batterie voll genug ist (Ladestand-Sensor in Modul 1)")}
         ${c.batOn ? stp("Batterie mindestens", "batSoc", c.batSoc, "%", 5) : ""}
-        ${sw("Netzstrom nur bei günstigem Preis", "priceOn", c.priceOn, "Braucht einen Preis-Sensor (dynamischer Tarif) in Modul 1")}
+        ${sw("Bei günstigem Preis mit Netzstrom laden", "priceOn", c.priceOn, "Braucht einen Preis-Sensor (dynamischer Tarif) in Modul 1")}
         ${c.priceOn ? stp("Höchster Preis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}
         ${sw("Preissperre", "priceLock", !!c.priceLock, "Über deiner Grenze kein Netzstrom. „Voll“ und Schnellstart werden nie gesperrt.")}
         ${c.priceLock ? stp("Sperren über", "priceLockMax", c.priceLockMax || 50, "ct/kWh", 1) + sw("Ladeplan darf die Sperre durchbrechen", "priceLockPlan", !!c.priceLockPlan, "Damit das Auto sicher rechtzeitig voll ist") : ""}`;
