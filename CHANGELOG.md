@@ -7,6 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Ergänzung zu `2026.11.5.7`.
 
 ### Geändert
+- **Modul 8:** „Hausbatterie und Strompreis“ ist gegliedert in „Hausakku“, „Günstiger Strom“ und „Teurer Strom“. Zugehörige Werte sind eingerückt.
 - **Modul 8:** Die Einstellung „Höchster Preis“ unter „Bei günstigem Preis mit Netzstrom laden“ heißt jetzt „Günstig bis“. So wird sie nicht mehr mit der Preissperre verwechselt. Die Funktion ist unverändert.
 
 ## [2026.11.5.7] - 2026-12-04

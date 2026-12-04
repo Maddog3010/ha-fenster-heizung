@@ -813,7 +813,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]}];
+const REL = [{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.11.5.8";
 const CSS_MAIN = `
@@ -11068,15 +11068,18 @@ class FensterHeizungPanel extends HTMLElement {
         ${stp("Starten ab Überschuss", "startW", wfmt(c.startW), "", 100)}${stp("Start nach", "onMin", c.onMin, "Min.", 1, "Der Überschuss muss so lange da sein")}${stp("Stopp nach", "offMin", c.offMin, "Min.", 1, "Verhindert ständiges Ein- und Ausschalten bei Wolken")}
         <div class="lsec" style="margin-top:12px">${ic("car", 15)}Fahrzeug</div>
         ${stp("Laden bis Ladestand", "limit", c.limit, "%", 5, "Braucht den Ladestand-Sensor des Fahrzeugs")}<div class="vrow"><span>Akkukapazität<small class="mut" style="display:block">Für die Berechnung des Ladeplans, mit einer Nachkommastelle (z. B. 77,4)</small></span><div class="step" style="flex:none"><button data-act="wbstep" data-k="cap" data-s="-0.1" aria-label="weniger" ${adm ? "" : "disabled"}>${ic("minus", 18)}</button><span class="onum"><input type="text" inputmode="decimal" data-f="wbcap" value="${num(c.cap, 1)}" aria-label="Akkukapazität in kWh" style="width:64px;text-align:center" ${adm ? "" : "disabled"}><i>kWh</i></span><button data-act="wbstep" data-k="cap" data-s="0.1" aria-label="mehr" ${adm ? "" : "disabled"}>${ic("plus", 18)}</button></div></div>`;
-    const B = s.bat || {}, batBody = `${sw("Hausakku nicht ins Auto entladen", "batProtect", c.batProtect !== false, "Was der Hausakku gerade abgibt, zählt nicht als Überschuss. So lädt das Auto mit Sonne – nicht aus dem Akku. Braucht den Akku-Sensor unter Einstellungen → Haus.")}
+    const B = s.bat || {}, ind = (h) => `<div style="margin-left:4px;padding-left:12px;border-left:2px solid var(--teal)">${h}</div>`, batBody = `<div class="lsec">${ic("home", 15)}Hausakku</div>
+        ${sw("Hausakku nicht ins Auto entladen", "batProtect", c.batProtect !== false, "Was der Hausakku gerade abgibt, zählt nicht als Überschuss. So lädt das Auto mit Sonne – nicht aus dem Akku. Braucht den Akku-Sensor unter Einstellungen → Haus.")}
         ${sw("Auto vor dem Hausakku", "carFirst", !!c.carFirst, "Was der Hausakku gerade aus Sonne lädt, darf zuerst ins Auto. Schließt „Hausbatterie zuerst laden“ aus.")}
         ${B.chg || B.dis ? `<div class="mut sm" style="margin:-2px 0 8px">Hausakku jetzt: ${B.chg ? "lädt mit " + wfmt(B.chg) : "gibt " + wfmt(B.dis) + " ab"}.</div>` : ""}
         ${sw("Hausbatterie zuerst laden", "batOn", c.batOn, "Das Auto bekommt erst Überschuss, wenn die Batterie voll genug ist (Ladestand-Sensor in Modul 1)")}
-        ${c.batOn ? stp("Batterie mindestens", "batSoc", c.batSoc, "%", 5) : ""}
+        ${c.batOn ? ind(stp("Batterie mindestens", "batSoc", c.batSoc, "%", 5)) : ""}
+        <div class="lsec" style="margin-top:16px">${ic("bolt", 15)}Günstiger Strom</div>
         ${sw("Bei günstigem Preis mit Netzstrom laden", "priceOn", c.priceOn, "Braucht einen Preis-Sensor (dynamischer Tarif) in Modul 1")}
-        ${c.priceOn ? stp("Günstig bis", "priceMax", c.priceMax, "ct/kWh", 1) : ""}
+        ${c.priceOn ? ind(stp("Günstig bis", "priceMax", c.priceMax, "ct/kWh", 1)) : ""}
+        <div class="lsec" style="margin-top:16px">${ic("shield", 15)}Teurer Strom</div>
         ${sw("Preissperre", "priceLock", !!c.priceLock, "Über deiner Grenze kein Netzstrom. „Voll“ und Schnellstart werden nie gesperrt.")}
-        ${c.priceLock ? stp("Sperren über", "priceLockMax", c.priceLockMax || 50, "ct/kWh", 1) + sw("Ladeplan darf die Sperre durchbrechen", "priceLockPlan", !!c.priceLockPlan, "Damit das Auto sicher rechtzeitig voll ist") : ""}`;
+        ${c.priceLock ? ind(stp("Sperren über", "priceLockMax", c.priceLockMax || 50, "ct/kWh", 1) + sw("Ladeplan darf die Sperre durchbrechen", "priceLockPlan", !!c.priceLockPlan, "Damit das Auto sicher rechtzeitig voll ist")) : ""}`;
     const depCard = `<div class="card ocard"><h2>${ic("clock", 18)}Standard-Abfahrt</h2>
         <div class="mut sm" style="margin:0 0 8px">Gilt für alle Fahrzeuge ohne eigene Abfahrt, für Gäste und ohne erkannte Karte. Braucht den Ladestand-Sensor des Fahrzeugs.</div>
         ${stp("Ziel-Ladestand", "planSoc", c.planSoc, "%", 5)}
