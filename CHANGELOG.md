@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b29] - 2026-12-04
+
+Neunundzwanzigste Testversion nach `2026.11.5`: Nach dem Unwetter fragt die Meldung nach Schäden (Stufe 3 der Verbindungen, App ab 0.18).
+
+### Neu
+- **Modul 9, „Schäden dokumentieren?“:** Endet eine eigene Warnung vor Sturm, Hagel, Starkregen oder Gewitter und die Haus-Akte ist verbunden (mit Meldedienst, Sponsor Max), kommt eine Meldung mit dem Knopf „Schaden festhalten“. Ein Tipp öffnet in der App einen neuen Schadenfall mit der passenden Ereignisart. Je Warnart höchstens alle sechs Stunden. Ohne Verbindung oder ohne Max gibt es nichts Neues.
+
 ## [2026.12.1b28] - 2026-12-04
 
 Achtundzwanzigste Testversion nach `2026.11.5`: Meldungen öffnen die Haus-Akte (Stufe 2 der Verbindungen, App ab 0.17).

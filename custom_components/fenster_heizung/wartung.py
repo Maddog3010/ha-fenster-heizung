@@ -264,6 +264,15 @@ def haus_link(ziel: str, ding: str = "", titel: str = "") -> str:
     return f"{LINK_SCHEMA}://beleg/neu" + ("?" + "&".join(teile) if teile else "")
 
 
+SCHADEN_ARTEN = {"storm": ("sturm", "Sturm"), "hail": ("hagel", "Hagel"), "rain": ("starkregen", "Starkregen"), "thunder": ("sonstiges", "Gewitter")}
+SCHADEN_GAP_S = 6 * 3600  # je Warnart höchstens alle 6 Stunden
+
+
+def schaden_link(ereignis: str) -> str:
+    """Link, der in der Haus-Akte einen neuen Schadenfall öffnet (App ab 0.18)."""
+    return f"{LINK_SCHEMA}://schadenfall/neu?ereignis={quote(ereignis.strip()[:30], safe='')}"
+
+
 def dev_zu_name(name: str, devs: list[dict[str, Any]]) -> str:
     """Welches Gerät der Haus-Akte passt zu diesem Namen (zum Beispiel ein Wartungstermin)? Nur bei genau einem Treffer, sonst leer."""
     n = name.strip().lower()
@@ -391,6 +400,7 @@ class WartungManager:
         # Garantien aus der Haus-Akte (leer und aus, bis ein Administrator die Verbindung einschaltet)
         self.gar: dict[str, Any] = {"hook": "", "items": [], "total": 0, "at": "", "lead": GAR_LEAD_DEF, "notify": "", "done": [], "devs": [], "mdone": []}
         self._unsub: list[Any] = []
+        self._schaden_ts: dict[str, float] = {}
 
     # ---- Start/Stop
     async def async_start(self) -> None:
@@ -570,6 +580,31 @@ class WartungManager:
             return
         from homeassistant.helpers.event import async_track_time_change
         self._unsub.append(async_track_time_change(self.hass, self._gar_tick, hour=8, minute=15, second=0))
+        try:
+            from .wetter import EVENT_WX
+            self._unsub.append(self.hass.bus.async_listen(EVENT_WX, self._on_wetter))
+        except Exception:  # noqa: BLE001 - ohne Ereignisbus (Tests)
+            pass
+
+    async def _on_wetter(self, event: Any) -> None:
+        d = getattr(event, "data", None) or {}
+        if d.get("typ") == "ende":
+            await self.schaden_fragen(str(d.get("art") or ""))
+
+    async def schaden_fragen(self, art: str, now_ts: float | None = None) -> bool:
+        """Modul 9: Nach Ende einer Sturm-, Hagel-, Starkregen- oder Gewitterwarnung fragen, ob Schäden dokumentiert werden sollen (nur mit Verbindung, Meldedienst und Max)."""
+        import time
+        g = self.gar
+        if art not in SCHADEN_ARTEN or not (g["hook"] and g["notify"] and self._max()):
+            return False
+        t = time.time() if now_ts is None else now_ts
+        if t - self._schaden_ts.get(art, -1e12) < SCHADEN_GAP_S:
+            return False
+        self._schaden_ts[art] = t
+        ereignis, name = SCHADEN_ARTEN[art]
+        self._add(f"Haus-Akte: Schäden nach {name} dokumentieren?")
+        await self._notify(f"{name} vorbei: Schäden dokumentieren?", "Halte Schäden gleich mit Fotos in der Haus-Akte fest, bevor etwas aufgeräumt wird. Das hilft bei der Versicherung.", schaden_link(ereignis), "Schaden festhalten")
+        return True
 
     async def _gar_tick(self, _now: Any = None) -> None:
         await self.gar_remind()

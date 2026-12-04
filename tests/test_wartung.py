@@ -482,3 +482,29 @@ def test_briefing_zeile_fuer_garantien():
     assert m.briefing_line() == "🛡️ Garantie Waschmaschine endet in 2 Tagen (+1 weitere)"
     m._max = lambda: False
     assert m.briefing_line() is None
+
+
+def test_schaden_link():
+    assert W.schaden_link("sturm") == "hausakte://schadenfall/neu?ereignis=sturm"
+    assert W.schaden_link("a&b") == "hausakte://schadenfall/neu?ereignis=a%26b"
+
+
+def test_schaden_fragen_nur_mit_verbindung_und_einmal():
+    m = _mgr()
+    sent = []
+
+    async def fake(title, text, url="", button=""):
+        sent.append((title, url, button))
+    m._notify = fake
+    m._max = lambda: True
+    assert run(m.schaden_fragen("storm", 1000.0)) is False  # keine Verbindung
+    m.gar["hook"], m.gar["notify"] = "haus_akte_abcdef123456", "notify.mobile_app_x"
+    assert run(m.schaden_fragen("frost", 1000.0)) is False  # Frost: kein Schaden gefragt
+    assert run(m.schaden_fragen("storm", 1000.0)) is True
+    assert sent[0][1] == "hausakte://schadenfall/neu?ereignis=sturm" and "Sturm" in sent[0][0]
+    assert run(m.schaden_fragen("storm", 1000.0 + 3600)) is False  # binnen 6 Stunden nur einmal
+    assert run(m.schaden_fragen("hail", 1000.0 + 3600)) is True
+    assert run(m.schaden_fragen("storm", 1000.0 + 7 * 3600)) is True
+    m._max = lambda: False
+    assert run(m.schaden_fragen("rain", 99999.0)) is False  # ohne Max nichts
+    assert len(sent) == 3
