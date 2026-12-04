@@ -154,7 +154,7 @@
       pic = `${pr}<div class="efi${isHd ? " hd" : ""}" data-g="${esc(String(n.image || "").replace(/^hd:/, ""))}">${this._efxImgN(n, zs)}</div>`;
     }
     if (!hub && (n.group || []).length) pic += `<button class="efgb" data-act="efxgrp" data-k="${pos}" aria-label="${(n.group || []).length} Geräte anzeigen">×${n.group.length}</button>`;
-    if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efha" data-act="efxha" data-k="${pos}" style="right:auto;left:9%" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 12)}</button>`;
+    if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efha" data-act="efxha" data-k="${pos}" style="right:auto;bottom:auto;left:5%;top:5%" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 12)}</button>`;
     const dot = hub ? null : this._efxDot(n), dh = dot ? `<i class="efdot ${dot[0]}" title="${esc(dot[1])}" aria-label="Status: ${esc(dot[1])}"></i>` : "";
     return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : ""} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
   }
