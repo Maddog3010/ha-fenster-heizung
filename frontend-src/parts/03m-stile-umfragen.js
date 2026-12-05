@@ -29,4 +29,5 @@ const CSS_UMF = `
 .stsrows.umfmine>div{display:block}.stsrows.umfmine span{display:block;font-size:.78rem}.stsrows.umfmine b{display:block;text-align:left;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
 .umfopts{margin-top:12px}
+.umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
 `;

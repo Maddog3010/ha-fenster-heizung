@@ -17,6 +17,8 @@ POPUP_MAX = 2               # je Umfrage höchstens zwei Popups, danach nur Kart
 CARD_SNOOZE = 3 * 86400     # „Später“ auf der Karte blendet sie so lange aus
 KEEP = 400 * 86400          # eigene Zufallscodes so lange merken (zum Löschen), Server: 12 Monate nach Ende
 MAX_LIST = 10
+IMG_PER_Q = 3              # Screenshots je Frage
+IMG_MAX = 180_000          # Zeichen Base64 je Bild (wie im Worker)
 LIMITS = {"questions": 5, "options": 6, "title": 60, "question": 120, "option": 60, "text": 500}
 
 _SID_RE = re.compile(r"^[0-9a-f]{12}$")
@@ -51,6 +53,11 @@ def _question(q: Any) -> dict[str, Any] | None:
     if not isinstance(qid, str) or not _QID_RE.match(qid) or typ not in ("one", "multi", "stars", "text") or not text:
         return None
     out: dict[str, Any] = {"id": qid, "type": typ, "text": text}
+    raw = q.get("img")
+    img = [{"id": x["id"], "cap": clean_line(x.get("cap"), 80)} for x in (raw if isinstance(raw, list) else [])[:IMG_PER_Q]
+           if isinstance(x, dict) and isinstance(x.get("id"), str) and _SID_RE.match(x["id"])]
+    if img:
+        out["img"] = img
     if typ in ("one", "multi"):
         opts = q.get("options")
         if not isinstance(opts, list) or not 2 <= len(opts) <= LIMITS["options"]:
@@ -163,6 +170,16 @@ def check_answers(questions: list[dict[str, Any]], answers: Any) -> dict[str, An
                     return None
                 out[q["id"]] = sorted(v)
     return out or None
+
+
+def image_url(data: Any) -> str:
+    """Bild vom Server als data-Adresse – nur JPEG, PNG oder WebP in reinem Base64, sonst „“."""
+    if not isinstance(data, dict) or data.get("ok") is not True or data.get("mime") not in ("image/jpeg", "image/png", "image/webp"):
+        return ""
+    b = data.get("data")
+    if not isinstance(b, str) or not b or len(b) > IMG_MAX or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", b):
+        return ""
+    return f"data:{data['mime']};base64,{b}"
 
 
 def is_due(now: float, last_ok: float, last_try: float) -> bool:

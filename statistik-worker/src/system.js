@@ -37,8 +37,9 @@ export const CHECKS = [
   { b: 13, t: "System-Zähler", need: ["sys", "syskv"], file: "migrate-build13.sql" },
   { b: 14, t: "Umfragen", need: ["surveys", "answers"], file: "migrate-build14.sql" },
   { b: 15, t: "Fehlerprotokolle", need: ["err_logs"], file: "migrate-build15.sql" },
+  { b: 16, t: "Bilder in Umfragen", need: ["survey_images"], file: "migrate-build16.sql" },
 ];
-const KNOWN = ["installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs"];
+const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs"];
 /* Cloudflare D1 erlaubt pragma_table_info nur mit festem Tabellennamen (keine Verknüpfung über sqlite_master) – also je Tabelle einzeln. */
 export async function schemaCheck(DB) {
   const have = new Set();
@@ -61,7 +62,7 @@ export function warnHtml(checks) {
 }
 
 // ---------------------------------------------------------------- Laden und Darstellen
-const TABLES = ["installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs"];
+const TABLES = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs"];
 export async function sysLoad(DB, todayStr, env = {}) {
   const checks = await schemaCheck(DB);
   const have = new Set((checks || []).filter((c) => c.ok).flatMap((c) => c.need.filter((n) => !n.includes("."))));

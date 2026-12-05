@@ -75,13 +75,13 @@ assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/
   assert.equal((await post(env, "/v1/ping", { schema: 3, id: ID(), version: "2026.11.5b3", channel: "beta", modules: [], ha: "2026.11" })).status, 200, "ohne Zähler-Tabelle keine Störung");
   for (const pth of ["/", "/fehler", "/system"]) {
     const h = await (await dget(env, pth)).text();
-    assert.ok(h.includes("Datenbank unvollständig: Build 12 (Gerät, Aufrufkette), Build 13 (System-Zähler), Build 14 (Umfragen), Build 15 (Fehlerprotokolle) fehlt"), pth);
+    assert.ok(h.includes("Datenbank unvollständig: Build 12 (Gerät, Aufrufkette), Build 13 (System-Zähler), Build 14 (Umfragen), Build 15 (Fehlerprotokolle), Build 16 (Bilder in Umfragen) fehlt"), pth);
   }
   const h = await (await dget(env, "/system")).text();
   assert.ok(h.includes("--file=migrate-build12.sql") && h.includes("--file=migrate-build13.sql") && h.includes("fehlt: err_hits.dev, err_groups.chain") && h.includes("Zähler laufen ab dem Ausrollen"));
   assert.ok(!h.includes("--file=migrate-build11.sql"), "vorhandene Erweiterungen ohne Befehl");
   const C = await Y.schemaCheck(env.DB);
-  assert.deepEqual(C.filter((c) => !c.ok).map((c) => c.b), [12, 13, 14, 15]);
+  assert.deepEqual(C.filter((c) => !c.ok).map((c) => c.b), [12, 13, 14, 15, 16]);
   assert.equal(Y.warnHtml(C.map((c) => ({ ...c, ok: true }))), "");
   console.log("Build-13-Migration OK");
 }

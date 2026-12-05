@@ -199,6 +199,7 @@ Tests: zusätzlich `node --no-warnings test/test_build14.js`.
 Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die Beta 2026.12.1b5 veröffentlicht wird:
 
     npx wrangler d1 execute stats --remote --file=migrate-build15.sql
+    npx wrangler d1 execute stats --remote --file=migrate-build16.sql
     npx wrangler deploy
 
 - **Eingang** `POST /v1/errors/log` (Datei der letzten 24 Stunden, höchstens 200 Zeilen und 200 KB) und `POST /v1/errors/log/forget` (nur die Datei einer Kennung löschen; `/v1/errors/forget` löscht sie mit den Berichten). Antworten: `200` angenommen, `403` Kennung unbekannt (noch kein Fehlerbericht), `409` heute schon erhalten, `429` Speicher voll (5.000 Dateien), `400` ungültig, `503` Migration fehlt.

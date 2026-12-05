@@ -136,6 +136,7 @@ let mkenvRef;
   assert.ok(h.includes("migrate-build15.sql"), "Hinweis mit Befehl"); assert.ok(!h.includes("<script"));
   assert.ok((await Y.schemaCheck(e3.DB)).some((c) => c.b === 15 && !c.ok));
   e3.DB.exec(mig); e3.DB.exec(mig);   // mehrfach ausführen schadet nicht
+  e3.DB.exec(readFileSync(new URL("../migrate-build16.sql", import.meta.url), "utf8"));
   assert.ok((await Y.schemaCheck(e3.DB)).every((c) => c.ok));
   await report(id); assert.equal((await post(e3, "/v1/errors/log", LOG(id))).status, 200);
   console.log("Build-15-Migration OK");
