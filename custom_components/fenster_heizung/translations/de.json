@@ -95,7 +95,8 @@
     "action": {
       "options": {
         "off": "Thermostat ausschalten",
-        "setback": "Auf Absenktemperatur stellen"
+        "setback": "Auf Absenktemperatur stellen",
+        "keep": "Heizung unverändert lassen (nur melden)"
       }
     },
     "fuel": {

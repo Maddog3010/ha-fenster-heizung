@@ -54,6 +54,7 @@ from .backup import SafeStore
 from .eingabe import EingabeFehler
 from .const import (
     is_heating, heat_cool_single,
+    ACTION_KEEP,
     ACTION_OFF,
     CONF_ACTION,
     CONF_ROOM_TEMP,
@@ -698,7 +699,7 @@ class WindowController:
     def _learn_step(self) -> None:
         """Jede Minute: Aufheizphasen erkennen und ihre Dauer pro Kelvin merken."""
         now = dt_util.now()
-        temps = None if self.active else self._room_temps()
+        temps = None if self.active or (self.cfg.get(CONF_ACTION) == ACTION_KEEP and self._any_open()) else self._room_temps()
         if temps is None:
             self._phase = None
             return
@@ -867,7 +868,10 @@ class WindowController:
                     add("info", "Der Heizungs-Sensor meldet „Heizung aus“: Es wird nichts pausiert")
                 else:
                     left = max(delay - (now - min(s for _, s in opened)).total_seconds(), 0)
-                    add("info", f"Die Heizung pausiert in etwa {span(left)}" if left else "Die Heizung wird gleich pausiert")
+                    if cfg.get(CONF_ACTION) == ACTION_KEEP:
+                        add("info", "Die Heizung bleibt bei offenem Fenster unverändert (so eingestellt)")
+                    else:
+                        add("info", f"Die Heizung pausiert in etwa {span(left)}" if left else "Die Heizung wird gleich pausiert")
         else:
             add("ok", "Alle Fenster sind geschlossen")
             if self.active:
@@ -1133,6 +1137,9 @@ class WindowController:
     async def _suppress(self, _now) -> None:
         self._timer = None
         if not self.enabled or not self._any_open() or self._heating_off():
+            return
+        if self.cfg.get(CONF_ACTION, ACTION_OFF) == ACTION_KEEP:
+            self._signal()  # nur Fenstermeldung: Thermostate, Heizplan und Abwesenheit bleiben, wie sie sind
             return
         if self.heater.thermo_off_active:  # Thermostate wurden für den Elektroheizer abgestellt
             await self.heater.restore_thermostats()

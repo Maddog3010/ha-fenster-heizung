@@ -7,6 +7,7 @@ from typing import Any
 from .eingabe import EingabeFehler
 from .pvlogic import parse_steps
 from .const import (
+    ACTION_KEEP,
     ACTION_OFF,
     ACTION_SETBACK,
     CONF_ACTION,
@@ -200,7 +201,7 @@ def clean_options(raw: Any) -> dict[str, Any]:
                 CONF_DESIGN_TEMP, CONF_COP, CONF_AIR_EVERY):
         out[key] = _num(raw, key)
     action = raw.get(CONF_ACTION) or ACTION_OFF
-    if action not in (ACTION_OFF, ACTION_SETBACK):
+    if action not in (ACTION_OFF, ACTION_SETBACK, ACTION_KEEP):
         raise EingabeFehler("Ungültige Aktion")
     out[CONF_ACTION] = action
     out[CONF_HEATING_ENTITY] = _opt_entity(raw, CONF_HEATING_ENTITY, _HEATING_DOMAINS)

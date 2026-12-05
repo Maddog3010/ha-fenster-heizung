@@ -11,6 +11,7 @@ CONF_SETBACK_TEMP = "setback_temp"
 
 ACTION_OFF = "off"
 ACTION_SETBACK = "setback"
+ACTION_KEEP = "keep"  # Heizung bei offenem Fenster unverändert lassen (z. B. träge Fußbodenheizung)
 
 DEFAULT_OPEN_DELAY = 60
 DEFAULT_CLOSE_DELAY = 30
