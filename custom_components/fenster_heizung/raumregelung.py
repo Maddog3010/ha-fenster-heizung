@@ -308,6 +308,8 @@ class RoomRegulator:
                 "ausgleich": round(self.offset(eid), 1),
                 "ventil": valve,
                 "extern": self.ext_active(eid),
+                "gesendet": self.ext_sent[eid][0] if self.ext_active(eid) and eid in self.ext_sent else None,
+                "gesendet_um": dt_util.as_local(dt_util.utc_from_timestamp(self.ext_sent[eid][1])).strftime("%H:%M") if self.ext_active(eid) and eid in self.ext_sent else None,
                 "manuell": bool((self.comp_on or self.ext_active(eid)) and tgt and is_heating(st) and self.manual(eid, st)),
             })
         return {

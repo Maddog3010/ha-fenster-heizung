@@ -33,18 +33,18 @@
       const tags = [];
       if (g.satt) tags.push(`<em class="ok">aus: Ziel erreicht</em>`);
       else if (x.manuell) tags.push(`<em class="warn">von Hand geändert: Ausgleich pausiert bis zum nächsten Schaltpunkt</em>`);
-      else if (x.extern) tags.push(`<em class="ok">bekommt den Raumsensor</em>`);
+      else if (x.extern) tags.push(x.gesendet != null ? `<em class="ok">Raumtemperatur ${deg(x.gesendet)} um ${esc(x.gesendet_um)} Uhr an das Thermostat gesendet</em>` : `<em>Raumtemperatur wird beim nächsten Takt an das Thermostat gesendet</em>`);
       else if (g.ausgleich && Math.abs(x.ausgleich || 0) >= 0.1) tags.push(`<em>Ausgleich ${sg(x.ausgleich)}</em>`);
       return `<div class="rgr"><div class="rgn">${esc(name)}<span>${esc({ off: "aus", heat: "Heizen", auto: "Automatik", unavailable: "nicht erreichbar" }[x.modus] || x.modus)}</span></div>
         <div class="rgv"><div><span>Soll</span><b>${deg(x.soll)}</b></div><div><span>misst</span><b>${deg(x.ist)}</b></div><div><span>Unterschied</span><b>${live != null ? sg(live) : "–"}</b></div><div><span>Ventil</span><b>${x.ventil != null ? Math.round(x.ventil) + " %" : "–"}</b></div></div>${tags.join("")}</div>`;
     }).join("");
-    const foot = r.rtEid ? `Offset-Ausgleich ${g.ausgleich ? "an" : "aus"} · Aus bei Ziel ${g.aus_bei_ziel ? "an" : "aus"}` : "Mit einem Raumsensor kann die Integration das Thermostat korrigieren (Raumeinstellungen → Raumtemperatur-Sensor).";
+    const foot = r.rtEid ? g.geraete.every((x) => x.extern) ? `Das Thermostat regelt mit der Temperatur deines Raumsensors statt nur mit seinem eigenen Fühler am Heizkörper. Deshalb wird der Sollwert nicht verschoben. Aus bei Ziel ${g.aus_bei_ziel ? "an" : "aus"}` : `Offset-Ausgleich ${g.ausgleich ? "an" : "aus"} · Aus bei Ziel ${g.aus_bei_ziel ? "an" : "aus"}` : "Mit einem Raumsensor kann die Integration das Thermostat korrigieren (Raumeinstellungen → Raumtemperatur-Sensor).";
     return `<div class="lsec">${ic("thermo", 15)}Regelung im Detail</div><div class="rgd">${head}${rows}${tip ? `<div class="rtn">${esc(tip)}</div>` : ""}<div class="mut sm">${foot}</div></div>`;
   }
   _rtNote(rt, r) {
     const g = r && r.reg;
     if (g && g.satt) return "Ziel erreicht: Thermostate aus";
-    if (g && (g.geraete || []).length && g.geraete.every((x) => x.extern)) return "Raumsensor geht ans Thermostat";
+    if (g && (g.geraete || []).length && g.geraete.every((x) => x.extern)) return "Thermostat bekommt die Raumtemperatur";
     const base = !rt.sensor || rt.diff == null || Math.abs(rt.diff) < 0.5 ? "" : `Thermostat ${num(Math.abs(rt.diff), 1)} K ${rt.diff > 0 ? "wärmer" : "kälter"} als der Raum`;
     const comp = g && g.ausgleich && g.ziel != null && (g.geraete || []).some((x) => Math.abs(x.ausgleich || 0) >= 0.5) ? "wird ausgeglichen" : "";
     return base && comp ? base + ", " + comp : base;
