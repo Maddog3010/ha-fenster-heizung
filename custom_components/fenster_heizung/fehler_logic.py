@@ -246,7 +246,7 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
 
 
 def channel_of(version: str) -> str:
-    return "beta" if re.search(r"b\d+$", str(version or "")) else "stable"
+    return "beta" if re.search(r"[bn]\d+$", str(version or "")) else "stable"  # next (n) zählt als Testversion
 
 
 def active_mods(on: Any, addons: Any = None) -> list[str]:

@@ -367,11 +367,12 @@ const cdown = (since, need) => { const el = Math.max(0, (Date.now() - since) / 1
 /* Versionen (gleiche Sortierung wie im Backend): altes Schema 3.0.7.6, Datumsschema der Testversionen bis Oktober 2026 (2026.1030.0b5)
    und aktuelles Schema Jahr.Monat.Release (2026.11.1). Testversionen tragen die Nummer des kommenden Updates: 2026.11.2b1 < 2026.11.2.
    Schlüssel: Hauptnummer, Monat, Release, Tag, Zähler, Testversion */
-const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match(/^([\d.]+?)(?:b(\d+))?$/); const n = (m ? m[1] : "0").split(".").map((x) => parseInt(x, 10) || 0); while (n.length < 4) n.push(0); n.length = 4; const b = m && m[2] !== undefined ? parseInt(m[2], 10) : Infinity;
+const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match(/^([\d.]+?)(?:[bn](\d+))?$/); const n = (m ? m[1] : "0").split(".").map((x) => parseInt(x, 10) || 0); while (n.length < 4) n.push(0); n.length = 4; const b = m && m[2] !== undefined ? parseInt(m[2], 10) : Infinity;
   if (n[0] >= 2000 && n[1] > 12) return [n[0], Math.floor(n[1] / 100), 0, n[1] % 100, n[2], b];
   if (n[0] >= 2000) return [n[0], n[1], n[2], n[3], 0, b];   /* Korrektur (vierte Stelle): 2026.11.4 < 2026.11.4.1 */
   return [...n, 0, b]; };
 const vbeta = (a) => /^\s*v?[\d.]+b\d+\s*$/i.test(String(a || ""));
+const vnext = (a) => /^\s*v?[\d.]+n\d+\s*$/i.test(String(a || ""));   /* next: Neuaufbau, nur mit Sponsor Max (2027.1.1n1) */
 const vgt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 6; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 /* Elektroheizer mit PV-Überschuss */
 const HTR = { pv: ["Heizt mit PV-Überschuss", "green"], wartet: ["Wartet auf Überschuss", "amber"], warm: ["Raum warm genug", "slate"], fenster: ["Fenster offen", "amber"], zeit: ["Außerhalb des Zeitfensters", "gray"], aus: ["Heizer pausiert", "gray"], soc: ["Batterie lädt zuerst", "amber"], frost: ["Heizt bei Frost zu", "amber"], frost_wartet: ["Wartet auf den Heizkörper", "amber"], frost_warm: ["Raum warm genug", "slate"], frost_mild: ["Draußen nicht kalt genug", "gray"], frost_pause: ["Pause", "slate"], frost_limit: ["Tageslimit erreicht", "gray"], frost_sensor: ["Raumsensor ohne Werte", "amber"], frost_aussen: ["Keine Außentemperatur", "amber"], frost_preis: ["Strom zu teuer", "gray"], frost_netz: ["Netzgrenze erreicht", "amber"], frost_abwesend: ["Aus: abwesend", "gray"], frost_heizaus: ["Aus: Heizung aus", "gray"], frost_ok: ["Bestätigung fehlt", "amber"] };
@@ -816,7 +817,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
+const REL = [{"v":"Unveröffentlicht · next","d":"2026-12-05","t":["Kern-Dienst „kern“","Modul-Katalog","Kanäle und Stufen"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.1b36";
 const CSS_MAIN = `
@@ -4581,7 +4582,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (this._admin()) { this._stsInit(); this._errInit(); this._umfInit(); }
     try { if (this._admin() && new URLSearchParams(location.search).get("support") === "1") { history.replaceState(null, "", location.pathname); this._supOpen(); } } catch (_) { /* Link aus der Handy-Mitteilung */ }
     try { this._upd = await this._hass.callWS({ type: "fenster_heizung/get_update" }); } catch (_) { this._upd = null; }
-    if (vbeta(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
+    if (vbeta(this._ver) || vnext(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
     this._adLoad(true);
     this._render();
   }
@@ -9813,7 +9814,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (eb && eb.on && eb.last && eb.last.t && Date.now() / 1000 - eb.last.t > 8 * 86400) out.push(["wn", "Letzte Sicherung auf den Homeserver ist älter als eine Woche", "", "gen"]);
     const u = this._upd;
     if (u && this._ver && vgt(u.latest, this._ver)) out.push(["in", `Neue Version ${esc(u.latest)} verfügbar`, `Installiert ist ${esc(this._ver)}`, "mver"]);
-    if (vbeta(this._ver)) out.push(["in", `Testversion installiert: ${esc(this._ver)}`, "Änderungen unter System → Versionen", "mver"]);
+    if (vbeta(this._ver) || vnext(this._ver)) out.push(["in", `Testversion installiert: ${esc(this._ver)}`, "Änderungen unter System → Versionen", "mver"]);
     const mig = this._haus && this._haus.mig;
     if (mig && mig.conflicts && mig.conflicts.length && !mig.seen) out.push(["wn", "Haus-Werte: bitte einmal prüfen", esc(mig.conflicts[0]), "mdhsmig"]);
     else if (mig && !mig.seen) out.push(["in", "Gemeinsame Werte liegen jetzt im Haus", "Energiequellen, Preise, Ladestand und Wetterquelle an einer Stelle", "mdhsmig"]);
@@ -25593,7 +25594,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (u !== this._blU) { this._blU = u; this._blB = Number.isFinite(u.net_now) ? [u.net_now, performance.now()] : null; }
     return this._blB ? this._blB[0] + (performance.now() - this._blB[1]) : Date.now();
   }
-  _blState() {    // "" = frei · "sp" = Sponsor, noch nicht frei · "none" = ohne Sponsoring
+  _blState() {    // "" = frei · "sp" = Sponsor, noch nicht frei · "none" = ohne Sponsoring · "nx" = next ohne Sponsor Max
+    if (vnext(this._ver)) return !this._spnD || !this._blG || !this._blG.next || this._lgMax() ? "" : "nx";   // next: nur Max (Entwickler zählen als Max), nie ein Zeitfenster für Sponsoren
     if (!vbeta(this._ver) || !this._spnD || !this._blG || !this._blG.beta) return "";  // erst sperren, wenn Sponsor-Stand und Freigabe geladen sind
     if (this._lgMax()) return "";
     const s = this._spnS();
@@ -25601,7 +25603,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return "none";
   }
   _blOn() { return !!this._blState(); }
-  _blStable() { const u = { ...(this._upd || {}), ...(this._blG || {}) }; return u.stable && !vbeta(u.stable) ? u.stable : ""; }
+  _blStable() { const u = { ...(this._upd || {}), ...(this._blG || {}) }; return u.stable && !vbeta(u.stable) && !vnext(u.stable) ? u.stable : ""; }
   _blWhen(t) { const d = new Date(t); return `${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "numeric" })} um ${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`; }
   _blRender() {
     const sr = this.shadowRoot, main = sr.getElementById("main"); if (!main) return;
@@ -25609,18 +25611,19 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const hacs = this._storeRepo(), mk = this._isMkt(), f = this._blFreeAt();
     const left = f ? Math.max(0, f - this._blNow()) : 0, dd = Math.floor(left / 864e5), hh = Math.ceil((left % 864e5) / 36e5);
     const step = (n, t, sub) => `<div class="blstp"><em>${n}</em><span><b>${t}</b><small>${sub}</small></span></div>`;
-    const sp = state === "sp";
-    const head = sp ? "Diese Testversion ist bald für dich frei" : "Testversionen sind für Sponsoren";
-    const txt = sp ? (f ? `Als Sponsor kannst du Testversionen 3 Tage nach Erscheinen nutzen. <b>${esc(v)}</b> ist für dich ab <b>${esc(this._blWhen(f))}</b> frei. Mit Sponsor Max sofort.`
+    const sp = state === "sp", nx = state === "nx";
+    const head = nx ? "Diese Version ist nur für Sponsor Max" : sp ? "Diese Testversion ist bald für dich frei" : "Testversionen sind für Sponsoren";
+    const txt = nx ? `${wasMax ? "Dein Sponsor-Max-Schlüssel ist abgelaufen. " : ""}<b>${esc(v)}</b> gehört zum Neuaufbau („next“) und ist nur mit <b>Sponsor Max</b> nutzbar. Für Sponsoren gibt es hier keine Freigabe nach 3 Tagen. Bitte wechsle bis dahin zur ${st ? `letzten stabilen Version <b>${esc(st)}</b>` : "letzten stabilen Version"}.`
+      : sp ? (f ? `Als Sponsor kannst du Testversionen 3 Tage nach Erscheinen nutzen. <b>${esc(v)}</b> ist für dich ab <b>${esc(this._blWhen(f))}</b> frei. Mit Sponsor Max sofort.`
         : `Als Sponsor kannst du Testversionen 3 Tage nach Erscheinen nutzen. Bei <b>${esc(v)}</b> lässt sich der Erscheinungstag nicht prüfen. Installiere die Testversion bitte neu über ${mk ? "den Marketplace" : "HACS"} oder wechsle zur stabilen Version. Mit Sponsor Max sofort.`)
       : `${wasMax ? "Dein Sponsor-Max-Schlüssel ist abgelaufen. " : ""}Testversionen aus dem Beta-Kanal kannst du mit <b>Sponsor Max sofort</b> und als <b>Sponsor 3 Tage nach Erscheinen</b> nutzen. Bitte wechsle bis dahin zur ${st ? `letzten stabilen Version <b>${esc(st)}</b>` : "letzten stabilen Version"}.`;
     main.innerHTML = `<div class="blwrap"><div class="blcard">
-      <div class="blhead"><span class="blic">${ic("flask", 30)}</span><div><em class="lgchip bl">Testversion ${esc(v)}</em><h2>${head}</h2></div></div>
+      <div class="blhead"><span class="blic">${ic("flask", 30)}</span><div><em class="lgchip bl">${nx ? "Next-Version" : "Testversion"} ${esc(v)}</em><h2>${head}</h2></div></div>
       <p>${txt}</p>
       ${adm && !sp && this._ghS().ready && !(s.manage && s.dev_off) ? `<div class="blgh"><span class="blghi">${ic("heart", 22)}</span><span class="blght"><b>Schon Sponsor?</b><small>Mit GitHub anmelden – deine Stufe wird erkannt und die Testversion ist sofort frei, wenn sie für dich gilt.</small></span><button class="btn2 spnb pri" data-act="spngh">${ic("key", 16)} Mit GitHub freischalten</button></div>` : ""}
       ${sp && left ? `<div class="blcount"><div><b>${dd}</b><small>${dd === 1 ? "Tag" : "Tage"}</small></div><div><b>${hh}</b><small>${hh === 1 ? "Stunde" : "Stunden"}</small></div><span>bis zur Freigabe</span></div>` : ""}
       <div class="blok">${ic("check", 16)}<span>Heizung, Fenster-Automatik und alle Regeln laufen im Hintergrund normal weiter. Räume, Pläne und Einstellungen bleiben erhalten.</span></div>
-      ${adm ? `<div class="blsteps">${mk ? step(1, "Einstellungen → Marketplace", "Strom &amp; Wärme öffnen") + step(2, "Andere Version wählen", (st ? `Version ${esc(st)}` : "die oberste Version ohne „b“") + " – dafür einmal mit GitHub verbinden") : step(1, "HACS öffnen", "Strom &amp; Wärme") + step(2, `⋮ → Erneut herunterladen`, st ? `Version ${esc(st)} wählen` : "die oberste Version ohne „b“ wählen")}${step(3, "Home Assistant neu starten", "danach ist alles wieder frei")}</div>
+      ${adm ? `<div class="blsteps">${mk ? step(1, "Einstellungen → Marketplace", "Strom &amp; Wärme öffnen") + step(2, "Andere Version wählen", (st ? `Version ${esc(st)}` : "die oberste Version ohne „b“ oder „n“") + " – dafür einmal mit GitHub verbinden") : step(1, "HACS öffnen", "Strom &amp; Wärme") + step(2, `⋮ → Erneut herunterladen`, st ? `Version ${esc(st)} wählen` : "die oberste Version ohne „b“ oder „n“ wählen")}${step(3, "Home Assistant neu starten", "danach ist alles wieder frei")}</div>
       <div class="lgbtns"><a class="btn2 pri" href="${hacs}" target="${this._storeTarget()}" rel="noopener" style="text-decoration:none">${ic("download", 16)} ${st ? `Zurück zu ${esc(st)}` : `Im ${this._storeName()} öffnen`}</a><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">★ Sponsor Max · ab $3 im Monat</a></div>
       ${s.manage && s.dev_off ? `<div class="bldev">${ic("flask", 18)}<span><b>Entwickler-Zugang ist zum Testen aus.</b> Deshalb siehst du diese Sperre wie ein Nutzer ohne Sponsoring.</span><button class="btn2 pri" data-act="spndev" data-k="on">Entwickler-Zugang wieder einschalten</button><button class="lnk" data-act="spnadm">Sponsoren verwalten</button></div>` : ""}
       <div class="blfoot">${sp ? "" : `<a class="lnk" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">♥ Sponsor werden</a> · `}<button class="lnk" data-act="spnkeydlg">Ich habe einen Schlüssel</button></div>`
@@ -25710,7 +25713,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return `<div class="lgt" style="--c:#818cf8"><div class="s3h"><span class="mxk big">${ic("flask", 18)}</span><span><b>Beta-Kanal</b><small>Vorabversionen 30 statt 14 Tage früher</small></span></div>
       <div class="mxbnote"><span class="lggd">★</span><span><b>Ab Version 2026.11.2</b><small>Beta-Versionen sofort mit Sponsor Max installierbar</small></span></div>
       ${pre ? `<div class="mxprop"><span class="mxk">${ic("flask", 16)}</span><span><b>Testversion ${esc(pre.tag)}</b><small>vom ${esc(this._mxD(pre.ts))}${pre.tag === v ? " · installiert" : v ? ` · du hast ${esc(v)}` : ""}</small></span><a class="lgopen" href="${esc(pre.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Was ist neu</a></div>` : `<div class="mut sm">${R.busy ? "Lädt …" : R.err ? "GitHub gerade nicht erreichbar." : "Gerade gibt es keine Testversion."}</div>`}
-      ${(() => { const st = this._blStable(); return vbeta(v) && st ? `<div class="mxprop"><span class="mxk">${ic("shield", 16)}</span><span><b>Letzte stabile Version ${esc(st)}</b><small>Du nutzt gerade die Testversion ${esc(v)}. Zurück geht jederzeit über ${this._isMkt() ? "den Marketplace" : "HACS"}.</small></span></div>` : ""; })()}
+      ${(() => { const st = this._blStable(); return (vbeta(v) || vnext(v)) && st ? `<div class="mxprop"><span class="mxk">${ic("shield", 16)}</span><span><b>Letzte stabile Version ${esc(st)}</b><small>Du nutzt gerade die Testversion ${esc(v)}. Zurück geht jederzeit über ${this._isMkt() ? "den Marketplace" : "HACS"}.</small></span></div>` : ""; })()}
       <div class="lgbtns"><a class="btn2" href="${this._storeRepo()}" target="${this._storeTarget()}" rel="noopener" style="text-decoration:none">${ic("download", 15)} Im ${this._storeName()} öffnen</a><a class="btn2" href="https://github.com/Maddog3010/ha-fenster-heizung/issues/new?title=${encodeURIComponent("Rückmeldung " + v)}&body=${diag}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic("mail", 15)} Rückmeldung</a></div>
       <div class="lgnote2">${this._isMkt() ? "Im Marketplace bei Strom &amp; Wärme eine andere Version wählen (dafür einmal mit GitHub verbinden)." : "In HACS: ⋮ → Erneut herunterladen → Version wählen."} Zurück zur stabilen Version genauso. Ohne Freigabe (ohne Sponsoring, als Sponsor in den ersten 3 Tagen) zeigt eine Testversion nur den Weg zurück zur stabilen Version. Die Rückmeldung enthält nur Version, Module und Browser – keine Namen, keine Sensoren.</div></div>`;
   }
@@ -25850,21 +25853,21 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* Versionshinweis in der Kopfzeile: stabil „Version 2026.11.1“, Testversion „Beta 2026.11.2b1“. Tipp öffnet Versionen. */
   _verTag() {
     if (!this._ver) return "";
-    const b = vbeta(this._ver);
-    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
+    const nx = vnext(this._ver), b = vbeta(this._ver) || nx;
+    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${nx ? "Next" : b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
   }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }
   /* Einstellungen → System → Versionen: letzte 5 stabile Versionen, Beta-Hinweis, Modulversionen, Erklärung des Schemas */
   _mvModal() {
     if (this._modal && this._modal.sub === "mod") return this._mvModModal();
-    const cur = this._ver || "", beta = vbeta(cur);
+    const cur = this._ver || "", nx = vnext(cur), beta = vbeta(cur) || nx;
     const list = REL.filter((r) => !vbeta(r.v)).slice(0, 5);
     const rels = list.map((r) => `<div class="rlr"><div class="rlh"><b class="rlv">${esc(r.v)}</b>${!beta && r.v === cur ? `<em class="rlin">Installiert</em>` : ""}<span class="mut">${esc(this._relDate(r.d))}</span></div>
         <ul class="rlt">${r.t.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${r.c.length ? `<div class="rlc">${r.c.map((c) => `<em>${esc(c)}</em>`).join("")}</div>` : ""}</div>`).join("");
     const n = this._mvAll().length;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Versionen &amp; Updates</b><span>${beta ? "Beta" : "Version"} ${esc(cur || "–")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${beta ? `<div class="rlbeta">${ic("flask", 18)}<div><b>Beta installiert: ${esc(cur)}</b><span>Testversion, die Änderungen folgen mit dem nächsten stabilen Update.</span></div></div>` : ""}
+      <div class="sh"><div><b>Versionen &amp; Updates</b><span>${nx ? "Next" : beta ? "Beta" : "Version"} ${esc(cur || "–")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${beta ? `<div class="rlbeta">${ic("flask", 18)}<div><b>${nx ? "Next" : "Beta"} installiert: ${esc(cur)}</b><span>${nx ? "Testversion des Neuaufbaus, nur mit Sponsor Max." : "Testversion, die Änderungen folgen mit dem nächsten stabilen Update."}</span></div></div>` : ""}
       ${this._updBox()}
       <div class="lsec">${ic("puzzle", 15)}Integration · letzte ${list.length} Versionen</div>
       <div class="rll">${rels || `<div class="mut sm">Keine Einträge gefunden.</div>`}</div>

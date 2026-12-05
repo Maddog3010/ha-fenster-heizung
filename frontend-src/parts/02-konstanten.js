@@ -134,11 +134,12 @@ const cdown = (since, need) => { const el = Math.max(0, (Date.now() - since) / 1
 /* Versionen (gleiche Sortierung wie im Backend): altes Schema 3.0.7.6, Datumsschema der Testversionen bis Oktober 2026 (2026.1030.0b5)
    und aktuelles Schema Jahr.Monat.Release (2026.11.1). Testversionen tragen die Nummer des kommenden Updates: 2026.11.2b1 < 2026.11.2.
    Schlüssel: Hauptnummer, Monat, Release, Tag, Zähler, Testversion */
-const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match(/^([\d.]+?)(?:b(\d+))?$/); const n = (m ? m[1] : "0").split(".").map((x) => parseInt(x, 10) || 0); while (n.length < 4) n.push(0); n.length = 4; const b = m && m[2] !== undefined ? parseInt(m[2], 10) : Infinity;
+const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match(/^([\d.]+?)(?:[bn](\d+))?$/); const n = (m ? m[1] : "0").split(".").map((x) => parseInt(x, 10) || 0); while (n.length < 4) n.push(0); n.length = 4; const b = m && m[2] !== undefined ? parseInt(m[2], 10) : Infinity;
   if (n[0] >= 2000 && n[1] > 12) return [n[0], Math.floor(n[1] / 100), 0, n[1] % 100, n[2], b];
   if (n[0] >= 2000) return [n[0], n[1], n[2], n[3], 0, b];   /* Korrektur (vierte Stelle): 2026.11.4 < 2026.11.4.1 */
   return [...n, 0, b]; };
 const vbeta = (a) => /^\s*v?[\d.]+b\d+\s*$/i.test(String(a || ""));
+const vnext = (a) => /^\s*v?[\d.]+n\d+\s*$/i.test(String(a || ""));   /* next: Neuaufbau, nur mit Sponsor Max (2027.1.1n1) */
 const vgt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 6; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 /* Elektroheizer mit PV-Überschuss */
 const HTR = { pv: ["Heizt mit PV-Überschuss", "green"], wartet: ["Wartet auf Überschuss", "amber"], warm: ["Raum warm genug", "slate"], fenster: ["Fenster offen", "amber"], zeit: ["Außerhalb des Zeitfensters", "gray"], aus: ["Heizer pausiert", "gray"], soc: ["Batterie lädt zuerst", "amber"], frost: ["Heizt bei Frost zu", "amber"], frost_wartet: ["Wartet auf den Heizkörper", "amber"], frost_warm: ["Raum warm genug", "slate"], frost_mild: ["Draußen nicht kalt genug", "gray"], frost_pause: ["Pause", "slate"], frost_limit: ["Tageslimit erreicht", "gray"], frost_sensor: ["Raumsensor ohne Werte", "amber"], frost_aussen: ["Keine Außentemperatur", "amber"], frost_preis: ["Strom zu teuer", "gray"], frost_netz: ["Netzgrenze erreicht", "amber"], frost_abwesend: ["Aus: abwesend", "gray"], frost_heizaus: ["Aus: Heizung aus", "gray"], frost_ok: ["Bestätigung fehlt", "amber"] };

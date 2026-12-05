@@ -21,21 +21,21 @@
   /* Versionshinweis in der Kopfzeile: stabil „Version 2026.11.1“, Testversion „Beta 2026.11.2b1“. Tipp öffnet Versionen. */
   _verTag() {
     if (!this._ver) return "";
-    const b = vbeta(this._ver);
-    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
+    const nx = vnext(this._ver), b = vbeta(this._ver) || nx;
+    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${nx ? "Next" : b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
   }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }
   /* Einstellungen → System → Versionen: letzte 5 stabile Versionen, Beta-Hinweis, Modulversionen, Erklärung des Schemas */
   _mvModal() {
     if (this._modal && this._modal.sub === "mod") return this._mvModModal();
-    const cur = this._ver || "", beta = vbeta(cur);
+    const cur = this._ver || "", nx = vnext(cur), beta = vbeta(cur) || nx;
     const list = REL.filter((r) => !vbeta(r.v)).slice(0, 5);
     const rels = list.map((r) => `<div class="rlr"><div class="rlh"><b class="rlv">${esc(r.v)}</b>${!beta && r.v === cur ? `<em class="rlin">Installiert</em>` : ""}<span class="mut">${esc(this._relDate(r.d))}</span></div>
         <ul class="rlt">${r.t.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${r.c.length ? `<div class="rlc">${r.c.map((c) => `<em>${esc(c)}</em>`).join("")}</div>` : ""}</div>`).join("");
     const n = this._mvAll().length;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Versionen &amp; Updates</b><span>${beta ? "Beta" : "Version"} ${esc(cur || "–")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${beta ? `<div class="rlbeta">${ic("flask", 18)}<div><b>Beta installiert: ${esc(cur)}</b><span>Testversion, die Änderungen folgen mit dem nächsten stabilen Update.</span></div></div>` : ""}
+      <div class="sh"><div><b>Versionen &amp; Updates</b><span>${nx ? "Next" : beta ? "Beta" : "Version"} ${esc(cur || "–")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${beta ? `<div class="rlbeta">${ic("flask", 18)}<div><b>${nx ? "Next" : "Beta"} installiert: ${esc(cur)}</b><span>${nx ? "Testversion des Neuaufbaus, nur mit Sponsor Max." : "Testversion, die Änderungen folgen mit dem nächsten stabilen Update."}</span></div></div>` : ""}
       ${this._updBox()}
       <div class="lsec">${ic("puzzle", 15)}Integration · letzte ${list.length} Versionen</div>
       <div class="rll">${rels || `<div class="mut sm">Keine Einträge gefunden.</div>`}</div>

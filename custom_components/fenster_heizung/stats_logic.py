@@ -14,7 +14,7 @@ _ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 
 def channel_of(version: str) -> str:
     """„beta“ für Testversionen (2026.11.4b25), sonst „stable“."""
-    return "beta" if re.search(r"b\d+$", version or "") else "stable"
+    return "beta" if re.search(r"[bn]\d+$", version or "") else "stable"  # next (n) zählt als Testversion
 
 
 def active_modules(on: Any) -> list[str]:
