@@ -53,7 +53,7 @@
     const h = this._hass, m = MODE[r.mode] || MODE.regelung_aus, edit = this._edit, adm = this._admin();
     const wins = (r.windows || []).map((e) => h.states[e]).filter(Boolean), open = wins.filter((w) => ["on", "open"].includes(w.state));
     const th = (r.thermos || []).map((e) => h.states[e]).filter(Boolean), t0 = th[0], rt = this._rt(r, "show"), cur = rt.t, tgt = t0?.attributes.temperature;
-    const hv = t0 ? (t0.state === "off" ? "aus" : t0.state === "heat" ? "heizt" : t0.state === "auto" ? "Automatik" : t0.state) : "–";
+    const hv = t0 ? (t0.state === "off" ? "aus" : t0.state === "heat" || t0.state === "heat_cool" ? "heizt" : t0.state === "auto" ? "Automatik" : t0.state) : "–";
     const d = r.sc.day || { min: 0, gas: 0, kwh: 0 };
     const p0 = this._cfg.plans[r.id] || { enabled: false, entries: [] }, pts = points(p0.entries), now = nowMin(), today = Math.floor(now / 1440);
     const planOn = (r.planOn ?? p0.enabled) && !this._away() && !this._sum().active;
@@ -783,7 +783,7 @@
     const wins = (r.windows || []).map((e) => h.states[e]).filter(Boolean), open = wins.filter((w) => ["on", "open"].includes(w.state));
     const wc = open.length ? "amber" : "green", winName = (w) => w.attributes.friendly_name || w.entity_id;
     const th = (r.thermos || []).map((e) => h.states[e]).filter(Boolean), t0 = th[0], rt = this._rt(r, "show"), cur = rt.t, tgt = t0?.attributes.temperature;
-    const hv = t0 ? (t0.state === "off" ? "aus" : t0.state === "heat" ? "heizt" : t0.state === "auto" ? "Automatik" : t0.state) : "–";
+    const hv = t0 ? (t0.state === "off" ? "aus" : t0.state === "heat" || t0.state === "heat_cool" ? "heizt" : t0.state === "auto" ? "Automatik" : t0.state) : "–";
     const hc = !t0 ? "gray" : t0.state === "off" ? "slate" : "green";
     const d = r.sc.day || { min: 0, gas: 0, kwh: 0 };
     const icon = edit

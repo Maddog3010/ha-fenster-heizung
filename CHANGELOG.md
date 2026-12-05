@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b33] - 2026-12-05
+
+Beta.
+
+### Behoben
+- **Modul 1:** Thermostate im Modus „heat_cool“ (z. B. manche Tuya-Raumthermostate) wurden bei offenem Fenster nicht abgesenkt und folgten weder Zeitplan noch Abwesenheit. Sie gelten jetzt als heizend, wenn sie eine einzelne Solltemperatur haben. Geräte mit Temperaturbereich bleiben unberührt.
+
 ## [2026.12.1b32] - 2026-12-04
 
 Beta. Enthält die Änderung aus `2026.11.5.8`.

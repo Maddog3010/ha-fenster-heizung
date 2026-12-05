@@ -19,7 +19,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_THERMOSTATS, HEATING_MODES
+from .const import is_heating, CONF_THERMOSTATS, HEATING_MODES
 from .hersteller import logic as hs_logic, lookup as hs_lookup
 from .pvlogic import warm_state
 
@@ -97,7 +97,7 @@ class RoomRegulator:
         for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
             cur = st.attributes.get("current_temperature") if st else None
-            if st is None or st.state not in HEATING_MODES or not isinstance(cur, (int, float)):
+            if st is None or not is_heating(st) or not isinstance(cur, (int, float)):
                 continue
             raw = float(cur) - room
             old = self.ema.get(eid)
@@ -107,7 +107,7 @@ class RoomRegulator:
         now = dt_util.now()
         for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is None or st.state not in HEATING_MODES or self.manual(eid, st):
+            if st is None or not is_heating(st) or self.manual(eid, st):
                 continue
             last = dt_util.parse_datetime(self.when.get(eid, "")) if self.when.get(eid) else None
             if last is not None and (now - last).total_seconds() < COMP_EVERY:
@@ -137,14 +137,14 @@ class RoomRegulator:
         for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
             tgt = st.attributes.get("temperature") if st else None
-            if st is not None and st.state in HEATING_MODES and isinstance(tgt, (int, float)):
+            if st is not None and is_heating(st) and isinstance(tgt, (int, float)):
                 return float(tgt)  # ohne Heizplan wird nichts verschoben
         return None
 
     async def _cut(self) -> None:
         for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is None or st.state not in HEATING_MODES:
+            if st is None or not is_heating(st):
                 continue
             self.satt[eid] = {"hvac_mode": st.state, "temperature": st.attributes.get("temperature")}
             if "off" in (st.attributes.get("hvac_modes") or []) and not hs_logic(hs_lookup(self.hass, eid))["off_min"]:
@@ -230,7 +230,7 @@ class RoomRegulator:
                 "diff": round(self.ema[eid], 1) if eid in self.ema else None,
                 "ausgleich": round(self.offset(eid), 1),
                 "ventil": valve,
-                "manuell": bool(self.comp_on and tgt and st.state in HEATING_MODES and self.manual(eid, st)),
+                "manuell": bool(self.comp_on and tgt and is_heating(st) and self.manual(eid, st)),
             })
         return {
             "ziel": tgt[1] if tgt else None,

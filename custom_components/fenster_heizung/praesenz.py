@@ -24,7 +24,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_THERMOSTATS, HEATING_MODES, PR_KEYS  # noqa: F401
+from .const import is_heating, CONF_THERMOSTATS, HEATING_MODES, PR_KEYS  # noqa: F401
 from .eingabe import EingabeFehler
 PR_DEF = {"pr_on": "off", "pr_entity": None, "pr_temp": 21.0, "pr_mode": "min", "pr_on_delay": 2, "pr_off_delay": 15, "pr_idle": 0.0, "pr_idle_after": 60, "pr_in_away": "off", "pr_turn_on": "off"}
 ON_STATES = ("on", "home", "detected", "occupied", "present", "true", "motion", "anwesend")
@@ -139,7 +139,7 @@ class RoomPresence:
                 for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
                     st = self.hass.states.get(eid)
                     val = st.attributes.get("temperature") if st else None
-                    if st is not None and st.state in HEATING_MODES and isinstance(val, (int, float)):
+                    if st is not None and is_heating(st) and isinstance(val, (int, float)):
                         self.saved[eid] = float(val)
         elif not raw and self.present and mins >= float(self.c("pr_off_delay")):
             self.present, self.since, changed = False, now, True
@@ -151,7 +151,7 @@ class RoomPresence:
                 if not self.ctrl.active and not self.ctrl._heating_off():
                     for eid, value in self.saved.items():
                         st = self.hass.states.get(eid)
-                        if st is not None and st.state in HEATING_MODES:
+                        if st is not None and is_heating(st):
                             await self.ctrl._call("set_temperature", eid, temperature=value)
                 self.saved = {}
             await self.ctrl._plan_apply_if_due(force=True)
