@@ -138,7 +138,7 @@
       ${(() => { const ms = this._msSug(); return ms.length ? `<div class="lsec">${ic("drop", 15)}Räume nur zum Messen</div><div class="mut sm" style="margin:-2px 0 6px">Diese Bereiche haben einen Temperatur- oder Feuchtesensor, aber kein Thermostat. Als Messraum zeigen sie nur Temperatur und Luftfeuchte und steuern nichts.</div>${ms.slice(0, 8).map((x, i) => `<div class="wzs"><div><b>${esc(x.name)}</b><span>${[x.temp ? "Temperatur" : "", x.hum ? "Luftfeuchte" : ""].filter(Boolean).join(" und ")}</span></div><button class="btn2 pri" data-act="msxwz" data-i="${i}">Als Messraum</button></div>`).join("")}` : ""; })()}`;
     if (s === 2) return `<h3 class="wzt">Fenstermeldung</h3><div class="mut sm" style="margin-bottom:6px">Gilt für alle neuen Räume. Pro Raum änderst du es später in den Einstellungen.</div>
       ${num("Fenster offen nach", "So lange muss es offen sein, bevor geheizt wird.", "open_delay", "s", 0, 3600, 5)}${num("Fenster zu nach", "Wartezeit, bevor wieder geheizt wird.", "close_delay", "s", 0, 3600, 5)}
-      <div class="mut sm" style="margin:8px 0 0">Bei offenem Fenster</div><div class="seg">${[["off", "Thermostat aus"], ["setback", "Absenken"]].map(([k, l]) => `<button class="${d.action === k ? "sel" : ""}" data-act="wzact" data-k="${k}">${l}</button>`).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 0">Bei offenem Fenster</div><div class="seg">${[["off", "Thermostat aus"], ["setback", "Absenken"], ["keep", "Unverändert"]].map(([k, l]) => `<button class="${d.action === k ? "sel" : ""}" data-act="wzact" data-k="${k}">${l}</button>`).join("")}</div>
       ${d.action === "setback" ? num("Absenktemperatur", "", "setback_temp", "°C", 5, 25, 0.5) : ""}
       <div class="mut sm" style="margin:8px 0 0">Sommermodus</div><div class="seg">${[["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]].map(([k, l]) => `<button class="${d.summer === k ? "sel" : ""}" data-act="wzsum" data-k="${k}">${l}</button>`).join("")}</div>`;
     if (s === 3) return `<h3 class="wzt">Heizung &amp; Energie</h3><div class="mut sm" style="margin-bottom:6px">Für die Ersparnis im Dashboard.</div>
@@ -161,7 +161,7 @@
     const heat = d.pvon ? ok.filter((r) => r.heater).length : 0;
     return `<h3 class="wzt">Zusammenfassung</h3>
       <div class="wzsum"><div><em>${ic("home", 16)}</em><b>${ok.length} neue ${ok.length === 1 ? "Raum" : "Räume"}</b><span>${ok.map((r) => esc(r.name)).join(", ") || "keine"}${bad ? ` · ${bad} unvollständig, wird übersprungen` : ""}</span></div>
-      <div><em>${ic("window", 16)}</em><b>Fenstermeldung</b><span>offen nach ${d.open_delay} s, zu nach ${d.close_delay} s · ${d.action === "off" ? "Thermostat aus" : "Absenken auf " + num2(d.setback_temp) + " °C"}</span></div>
+      <div><em>${ic("window", 16)}</em><b>Fenstermeldung</b><span>offen nach ${d.open_delay} s, zu nach ${d.close_delay} s · ${d.action === "off" ? "Thermostat aus" : d.action === "keep" ? "Heizung unverändert" : "Absenken auf " + num2(d.setback_temp) + " °C"}</span></div>
       <div><em>${ic("sun", 16)}</em><b>Sommermodus</b><span>${{ off: "Aus", auto: "Automatisch", on: "Immer an" }[d.summer]}</span></div>
       <div><em>${ic("flame", 16)}</em><b>Heizung</b><span>${esc(d.fuel)}${d.outdoor ? " · Außensensor gewählt" : ""}${d.wx ? " · Wetter-Absenkung an" : ""}</span></div>
       <div><em>${ic("bolt", 16)}</em><b>PV-Überschuss</b><span>${d.pvon ? `${d.pv.sensor ? "Sensor gewählt" : "kein Sensor"} · ${heat} Elektroheizer` : "nicht eingerichtet"}</span></div>

@@ -95,7 +95,8 @@
     "action": {
       "options": {
         "off": "Turn thermostat off",
-        "setback": "Set to setback temperature"
+        "setback": "Set to setback temperature",
+        "keep": "Leave heating unchanged (notify only)"
       }
     },
     "fuel": {

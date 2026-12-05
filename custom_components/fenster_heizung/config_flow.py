@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
+    ACTION_KEEP,
     ACTION_OFF,
     ACTION_SETBACK,
     EXTRA_KEYS,
@@ -96,7 +97,7 @@ def _schema(hass: HomeAssistant, with_name: bool) -> vol.Schema:
             ): _delay(3600),
             vol.Required(CONF_ACTION, default=ACTION_OFF): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=[ACTION_OFF, ACTION_SETBACK],
+                    options=[ACTION_OFF, ACTION_SETBACK, ACTION_KEEP],
                     translation_key="action",
                     mode=selector.SelectSelectorMode.DROPDOWN,
                 )

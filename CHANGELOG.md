@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b34] - 2026-12-05
+
+Beta.
+
+### Neu
+- **Modul 1 · „Heizung unverändert lassen“:** Neue Wahl bei „Aktion bei offenem Fenster“, je Raum einstellbar, z. B. für eine träge Fußbodenheizung. Die Thermostate werden beim Lüften nicht verstellt, Heizplan und Abwesenheit laufen weiter, die Fenstermeldung bleibt. Bestehende Räume ändern sich nicht.
+
 ## [2026.12.1b33] - 2026-12-05
 
 Beta.

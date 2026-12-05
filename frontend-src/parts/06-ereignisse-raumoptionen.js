@@ -366,7 +366,7 @@
     const one = (k, cand, l, h) => { const c = d[k] && !cand.includes(d[k]) ? [d[k], ...cand] : cand; return row(l, h, this._wzSel(c, d[k], "oval", `data-k="${k}"`, "– keine –")); };
     const FU = { erdgas: ["Erdgas", "m³", 10], heizoel: ["Heizöl", "l", 10], fluessiggas: ["Flüssiggas", "l", 6.6], pellets: ["Pellets", "kg", 4.8], strom: ["Wärmepumpe / Strom", "kWh", 1] }, fu = FU[d.fuel] || FU.erdgas;
     const sec = (id, ic2, title, sum, body) => `<section class="osec ${m.open.has(id) ? "open" : ""}"><button class="oh" data-act="osec" data-k="${id}" aria-expanded="${m.open.has(id)}"><span class="oi">${ic(ic2, 18)}</span><div><b>${title}</b><span>${sum}</span></div>${ic("chev", 18)}</button>${m.open.has(id) ? `<div class="ob">${body}</div>` : ""}</section>`;
-    const A = d.action === "setback" ? `Absenken auf ${num0(d.setback_temp)} °C` : "Thermostat aus";
+    const A = d.action === "setback" ? `Absenken auf ${num0(d.setback_temp)} °C` : d.action === "keep" ? "Heizung unverändert" : "Thermostat aus";
     return [
       sec("dev", "window", "Fenster &amp; Thermostate", `${d.window_sensors.length ? `${d.window_sensors.length} Fenster` : `<i class="oneed">Fenstersensor fehlt</i>`} · ${d.thermostats.length ? `${d.thermostats.length} Thermostat${d.thermostats.length === 1 ? "" : "e"}` : `<i class="oneed">Thermostat fehlt</i>`}`,
         multi("window_sensors", ent("binary_sensor"), "Fenstersensoren", "", need("window_sensors", "Mindestens einen Fenstersensor wählen, sonst lässt sich der Raum nicht speichern.")) +
@@ -374,7 +374,7 @@
       sec("ctl", "radiator", "Regelung", `${d.open_delay} s auf · ${d.close_delay} s zu · ${A}`,
         num("open_delay", "s", { l: "Verzögerung nach Öffnen", h: "So lange muss das Fenster offen sein, bevor die Heizung pausiert.", min: 0, max: 3600, step: 5 }) +
         num("close_delay", "s", { l: "Verzögerung nach Schließen", min: 0, max: 3600, step: 5 }) +
-        row("Aktion bei offenem Fenster", "", seg("action", [["off", "Thermostat aus"], ["setback", "Absenken"]])) +
+        row("Aktion bei offenem Fenster", d.action === "keep" ? "Die Heizung läuft weiter, z. B. bei träger Fußbodenheizung. Die Fenstermeldung bleibt." : "", seg("action", [["off", "Thermostat aus"], ["setback", "Absenken"], ["keep", "Unverändert"]])) +
         (d.action === "setback" ? num("setback_temp", "°C", { l: "Absenktemperatur", min: 5, max: 25, step: 0.5 }) : "") +
         one("heating_entity", ent("climate").concat(ent("binary_sensor"), ent("sensor"), ent("switch"), ent("input_boolean"), ent("input_select"), ent("select")), "Heizungs-Sensor (optional)", "Steht er auf einem „Heizung aus“-Zustand, wird nicht geregelt.") +
         txt("heating_off_states", { l: "Zustände für „Heizung aus“", h: "Komma getrennt, z. B. off" })),
