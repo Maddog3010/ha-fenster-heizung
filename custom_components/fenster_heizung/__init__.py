@@ -1564,6 +1564,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             mgr = hass.data.get(DOMAIN, {}).pop("presence", None)
             if mgr is not None:
                 mgr.async_stop()
+            kern = hass.data.get(DOMAIN, {}).pop("kern", None)
+            if kern is not None:
+                kern.async_stop()
             gen = hass.data.get(DOMAIN, {}).pop("general", None)
             if gen is not None:
                 gen.async_stop()

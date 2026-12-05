@@ -2,18 +2,27 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [Unveröffentlicht · next] - 2026-12-05
+## [2026.12.1n2] - 2026-12-05
 
-Neuaufbau, Schritt 5: Speicher-Katalog. Für Nutzer keine sichtbare Änderung.
+Zweite next-Version: Überschuss-Probelauf und Speicher-Katalog, nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Überschuss-Probelauf:** Der Kern rechnet nach, wie der PV-Überschuss auf Elektroheizer und Warmwasser-Heizstab verteilt würde
+- **Diagnose:** Weicht der Probelauf vom Betrieb ab, steht eine Zeile im Diagnose-Protokoll (Raum „Kern“), nur bei Änderung
+
+### Geändert
+- **Nichts wird geschaltet:** Der Probelauf liest nur, Heizer und Heizstab arbeiten wie bisher mit ihren eigenen Regeln
 
 ### Für Entwickler
-- **Speicher-Katalog:** `kern/speicher_logic.py` erfasst alle 47 Speicher mit Art (sicher, einfach, geheim)
-- **Wächter-Test:** `tests/test_kern_speicher.py` schlägt an, wenn ein neuer Speicher fehlt oder `sponsor` und `extbak` als `SafeStore` angelegt werden
+- **Abfrage:** `fenster_heizung/kern_ueberschuss` (nur Admin, nur lesen) liefert die gedachte Verteilung
+- **Rangfolge (Vorschlag):** Warmwasser, Elektroheizer, Wallbox, Luftentfeuchter; Entfeuchter und Wallbox sind noch nicht angeschlossen
+- **Speicher-Katalog:** `kern/speicher_logic.py` erfasst alle 47 Speicher, ein Test schlägt bei neuen oder geheimen Speichern an
 - **Migration:** `migriere()` hebt Daten schrittweise auf eine neue Schema-Version und lässt sie bei Rückwechsel oder Fehler unverändert
-- **Tests:** 8 neue Tests (738 gesamt)
+- **Tests:** 746 gesamt
 
 ### Hinweise
-- **Noch kein Release:** Die Manifest-Version bleibt `2026.12.1n1`
+- **Nur in next:** Der Probelauf startet nur bei Versionen mit `n`
+- **Zurück zur stabilen Version:** jederzeit über HACS oder den Marketplace
 
 ## [2026.12.1n1] - 2026-12-05
 

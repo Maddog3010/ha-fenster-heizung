@@ -163,7 +163,7 @@ def _load_dienst():
     sub = types.ModuleType("fhk.kern")
     sub.__path__ = [str(CC / "kern")]
     sys.modules["fhk"], sys.modules["fhk.kern"] = pkg, sub
-    for rel in ("const", "kern.module_logic", "kern.stufen_logic", "kern.dienst"):
+    for rel in ("const", "kern.module_logic", "kern.stufen_logic", "kern.ueberschuss_logic", "kern.dienst"):
         _load("fhk." + rel, CC / (rel.replace(".", "/") + ".py"))
         if "." in rel:
             setattr(sys.modules["fhk.kern"], rel.split(".")[1], sys.modules["fhk." + rel])
@@ -341,3 +341,58 @@ def test_manifest_version(tmp_path):
     p.write_text("kaputt", encoding="utf-8")
     assert mod.manifest_version(p) == ""
     assert mod.manifest_version() != ""  # echte manifest.json
+
+
+# ---------- Überschuss-Probelauf: Anschluss mit Attrappen ----------
+class _St:
+    def __init__(self, state, unit=None):
+        self.state, self.attributes = state, ({"unit_of_measurement": unit} if unit else {})
+
+
+class _States:
+    def __init__(self, m):
+        self.m = m
+
+    def get(self, eid):
+        return self.m.get(eid)
+
+
+class _Gen:
+    def __init__(self, pv):
+        self.data = {"pv": pv}
+
+
+class _WW:
+    def __init__(self, rod_on, watt=2000, rod="switch.stab", pv_on=True):
+        self.cfg = {"ent": {"rod": rod}, "pv": {"on": pv_on, "watt": watt}}
+        self._on = rod_on
+
+    def _is_on(self, eid):
+        return self._on
+
+
+def _ueb_dienst(states, data):
+    mod, dom = _load_dienst()
+    h = _Hass({})
+    h.data = {dom: data}
+    h.states = _States(states)
+    return mod.KernDienst(h)
+
+
+def test_ueberschuss_rod_and_export():
+    d = _ueb_dienst({"sensor.netz": _St("1.5", "kW")}, {"general": _Gen({"sensor": "sensor.netz", "sign": "export"}), "wasser": _WW(False)})
+    p = d.ueberschuss()
+    assert p["frei"] == 1500 and p["zeilen"][0]["soll"] is False and p["konflikte"] == []   # 2000 W passen nicht in 1500 W
+    d = _ueb_dienst({"sensor.netz": _St("2500")}, {"general": _Gen({"sensor": "sensor.netz", "sign": "export"}), "wasser": _WW(False)})
+    p = d.ueberschuss()
+    assert p["zeilen"][0]["soll"] is True and [k["art"] for k in p["konflikte"]] == ["frei"]
+    assert p["angeschlossen"] == ["heizer", "ww"] and p["offen"] == ["entfeuchter", "wallbox"]
+
+
+def test_ueberschuss_without_sensor_or_modules():
+    d = _ueb_dienst({}, {})
+    assert d.ueberschuss()["frei"] is None
+    d = _ueb_dienst({"sensor.netz": _St("unavailable")}, {"general": _Gen({"sensor": "sensor.netz"}), "wasser": _WW(True)})
+    assert d.ueberschuss()["frei"] is None
+    d = _ueb_dienst({"sensor.netz": _St("100")}, {"general": _Gen({"sensor": "sensor.netz", "sign": "export"}), "wasser": _WW(True, pv_on=False)})
+    assert d.ueberschuss()["zeilen"] == []   # Heizstab ohne PV-Regel zählt nicht

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import pathlib
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -15,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from ..const import DOMAIN
 from . import module_logic as M
 from . import stufen_logic as S
+from . import ueberschuss_logic as U
 from .faehigkeiten_logic import Register
 
 MANIFEST = pathlib.Path(__file__).resolve().parent.parent / "manifest.json"
@@ -35,10 +37,22 @@ class KernDienst:
         self.hass = hass
         self.version = ""
         self.register = Register()
+        self._unsubs: list[Any] = []
+        self._ueb_last = ""
         self._eingebaut()
 
     async def async_start(self) -> None:
         self.version = await self.hass.async_add_executor_job(manifest_version)
+        if S.kanal(self.version) == "next":  # Probelauf nur in der next-Version, schaltet nichts
+            from homeassistant.helpers.event import async_call_later, async_track_time_interval  # noqa: PLC0415
+
+            self._unsubs.append(async_call_later(self.hass, 90, self._ueb_tick))
+            self._unsubs.append(async_track_time_interval(self.hass, self._ueb_tick, timedelta(minutes=2)))
+
+    def async_stop(self) -> None:
+        for u in self._unsubs:
+            u()
+        self._unsubs = []
 
     # ---- Fähigkeiten (Register): die bisherigen Dienste zuerst als Anbieter eintragen
     def _eingebaut(self) -> None:
@@ -99,3 +113,71 @@ class KernDienst:
     def zugang(self, version: str, erschienen_ms: float | None = None, jetzt_ms: float | None = None) -> str:
         tier, active = self.stufe()
         return S.zugang(version, tier, active, erschienen_ms, jetzt_ms)
+
+    # ---- Überschuss-Koordinator, Probelauf (nur Anzeige und Protokoll, schaltet nichts)
+    def _export_w(self) -> float | None:
+        """Einspeisung in W aus dem Netz-Sensor unter Haus → Energiequellen (wie Warmwasser), None ohne Sensor."""
+        from ..pvlogic import grid_to_export  # noqa: PLC0415
+
+        gen = self.hass.data.get(DOMAIN, {}).get("general")
+        pv = dict((gen.data.get("pv") if gen else None) or {})
+        st = self.hass.states.get(pv["sensor"]) if pv.get("sensor") else None
+        try:
+            val = float(st.state) if st is not None else None
+        except (TypeError, ValueError):
+            val = None
+        if val is None:
+            return None
+        if st.attributes.get("unit_of_measurement") == "kW":
+            val *= 1000
+        return grid_to_export(val, pv.get("sign", "export"))
+
+    def _verbraucher(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        store = self.hass.data.get(DOMAIN, {})
+        try:  # Elektroheizer je Raum (nur mit PV-Regel)
+            from homeassistant.config_entries import ConfigEntryState  # noqa: PLC0415
+
+            for entry in self.hass.config_entries.async_entries(DOMAIN):
+                ctrl = getattr(entry, "runtime_data", None)
+                c = ctrl.heater.cfg() if ctrl is not None and entry.state is ConfigEntryState.LOADED else None
+                if not c or c.get("mode") == "frost" or not c.get("steps"):
+                    continue
+                h = ctrl.heater
+                run = h.pv_stage > 0
+                out.append({"id": f"heizer:{entry.entry_id}", "modul": "heizer", "name": f"Heizer {entry.title}",
+                            "watt": h.power(c, h.pv_stage) if run else float(c["steps"][0]), "laeuft": run, "prio": c.get("prio", 5)})
+        except Exception:  # noqa: BLE001 - der Probelauf darf nie stören
+            _LOGGER.debug("Überschuss: Heizer nicht lesbar", exc_info=True)
+        try:  # Warmwasser-Heizstab (nur mit PV-Regel)
+            ww = store.get("wasser")
+            rod = ww.cfg["ent"].get("rod") if ww is not None else None
+            if rod and ww.cfg["pv"].get("on"):
+                out.append({"id": "ww:rod", "modul": "ww", "name": "Warmwasser-Heizstab", "watt": float(ww.cfg["pv"]["watt"]),
+                            "laeuft": ww._is_on(rod), "prio": 1})
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Überschuss: Heizstab nicht lesbar", exc_info=True)
+        return out
+
+    def ueberschuss(self) -> dict[str, Any]:
+        """Gedachte Verteilung des PV-Überschusses (Probelauf). Angeschlossen: Elektroheizer und Warmwasser-Heizstab."""
+        p = U.plan(self._export_w(), self._verbraucher())
+        p["angeschlossen"] = ["heizer", "ww"]
+        p["offen"] = ["entfeuchter", "wallbox"]
+        return p
+
+    async def _ueb_tick(self, _now: Any = None) -> None:
+        """Schreibt ins Diagnose-Protokoll, wenn sich die Abweichungen ändern (nicht bei jedem Takt)."""
+        from ..diag import diag_log  # noqa: PLC0415
+
+        try:
+            p = self.ueberschuss()
+        except Exception:  # noqa: BLE001
+            return
+        text = "; ".join(k["text"] for k in p["konflikte"])
+        if text != self._ueb_last:
+            self._ueb_last = text
+            if text:
+                diag_log(self.hass, "info", f"Überschuss-Probelauf: {text} (frei {p['frei']} W)", room="Kern")
+            elif p["zeilen"]:
+                diag_log(self.hass, "info", "Überschuss-Probelauf: Verteilung stimmt mit dem Betrieb überein", room="Kern")
