@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b35";
+const FE_VER = "2026.12.1b36";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4742,10 +4742,11 @@ class FensterHeizungPanel extends HTMLElement {
     let tip = "";
     const rows = g.geraete.map((x) => {
       const name = h.states[x.e]?.attributes.friendly_name || x.e, live = x.ist != null && g.raum != null ? x.ist - g.raum : null;
-      if (live != null && Math.abs(live) >= 1 && !g.ausgleich && !g.aus_bei_ziel) tip = `Das Thermostat misst ${num(Math.abs(live), 1)} K ${live > 0 ? "mehr" : "weniger"} als der Raum. Offset-Ausgleich oder „Aus bei Ziel“ in den Raumeinstellungen kann helfen.`;
+      if (live != null && !x.extern && Math.abs(live) >= 1 && !g.ausgleich && !g.aus_bei_ziel) tip = `Das Thermostat misst ${num(Math.abs(live), 1)} K ${live > 0 ? "mehr" : "weniger"} als der Raum. Offset-Ausgleich oder „Aus bei Ziel“ in den Raumeinstellungen kann helfen.`;
       const tags = [];
       if (g.satt) tags.push(`<em class="ok">aus: Ziel erreicht</em>`);
       else if (x.manuell) tags.push(`<em class="warn">von Hand geändert: Ausgleich pausiert bis zum nächsten Schaltpunkt</em>`);
+      else if (x.extern) tags.push(`<em class="ok">bekommt den Raumsensor</em>`);
       else if (g.ausgleich && Math.abs(x.ausgleich || 0) >= 0.1) tags.push(`<em>Ausgleich ${sg(x.ausgleich)}</em>`);
       return `<div class="rgr"><div class="rgn">${esc(name)}<span>${esc({ off: "aus", heat: "Heizen", auto: "Automatik", unavailable: "nicht erreichbar" }[x.modus] || x.modus)}</span></div>
         <div class="rgv"><div><span>Soll</span><b>${deg(x.soll)}</b></div><div><span>misst</span><b>${deg(x.ist)}</b></div><div><span>Unterschied</span><b>${live != null ? sg(live) : "–"}</b></div><div><span>Ventil</span><b>${x.ventil != null ? Math.round(x.ventil) + " %" : "–"}</b></div></div>${tags.join("")}</div>`;
@@ -4756,6 +4757,7 @@ class FensterHeizungPanel extends HTMLElement {
   _rtNote(rt, r) {
     const g = r && r.reg;
     if (g && g.satt) return "Ziel erreicht: Thermostate aus";
+    if (g && (g.geraete || []).length && g.geraete.every((x) => x.extern)) return "Raumsensor geht ans Thermostat";
     const base = !rt.sensor || rt.diff == null || Math.abs(rt.diff) < 0.5 ? "" : `Thermostat ${num(Math.abs(rt.diff), 1)} K ${rt.diff > 0 ? "wärmer" : "kälter"} als der Raum`;
     const comp = g && g.ausgleich && g.ziel != null && (g.geraete || []).some((x) => Math.abs(x.ausgleich || 0) >= 0.5) ? "wird ausgeglichen" : "";
     return base && comp ? base + ", " + comp : base;
@@ -6713,7 +6715,8 @@ class FensterHeizungPanel extends HTMLElement {
     const temps = pts.map((p) => p.t), lo = temps.length ? Math.min(...temps) : 17, hi = temps.length ? Math.max(...temps) : 21;
     const curPlan = pts.length ? at(pts, now) : null;
     const act = t0 ? t0.attributes.hvac_action : null, thOff = !t0 || t0.state === "off";
-    const heating = !thOff && r.mode !== "heizung_pausiert" && !anyOpen && (act ? act === "heating" : cur != null && ziel != null && cur < ziel - 0.3);
+    const vs = ((g && g.geraete) || []).map((x) => x.ventil).filter((v) => typeof v === "number"), ventil = vs.length ? Math.round(Math.max(...vs)) : null;
+    const heating = !thOff && r.mode !== "heizung_pausiert" && !anyOpen && (act ? act === "heating" : ventil != null ? ventil > 0 : cur != null && ziel != null && cur < ziel - 0.3);
     const prOn = !!(r.pres && r.pres.anwesend && !r.pres.gesperrt);
     const lowered = !prOn && (away || (planOn && curPlan != null && hi - lo >= 1 && curPlan <= lo + 0.05));
     const sun = h.states["sun.sun"], night = sun ? sun.state === "below_horizon" : (new Date().getHours() < 7 || new Date().getHours() >= 19);
@@ -6731,7 +6734,7 @@ class FensterHeizungPanel extends HTMLElement {
     const htr = r.htr || null, lfs = this._lfDevs().filter((d) => d.S.loc === r.id), pres = r.pres || null, here = !!(pres && pres.anwesend);
     if (here && k === "heizt") lab = "Heizt · jemand da";
     else if (here && k === "ok") lab = "Jemand da";
-    return { k, lab, col: C[k], htr, lfs, pres, here, wins, open, tilt, anyOpen, since, mins, t0, th, thOff, rt, cur, ziel, act, heating, pts, now, today, planOn, lo, hi, curPlan, night, away, summer, hum: isFinite(hum) ? hum : null };
+    return { ventil, k, lab, col: C[k], htr, lfs, pres, here, wins, open, tilt, anyOpen, since, mins, t0, th, thOff, rt, cur, ziel, act, heating, pts, now, today, planOn, lo, hi, curPlan, night, away, summer, hum: isFinite(hum) ? hum : null };
   }
 
   /* ---------- Raumbild (Vektor) ---------- */
@@ -6933,9 +6936,9 @@ class FensterHeizungPanel extends HTMLElement {
     if (!s.t0) hv = "kein Thermostat";
     else if (s.k === "pause" || (s.anyOpen && r.mode === "heizung_pausiert")) { hv = "pausiert"; const me = r.modeEid && this._hass.states[r.modeEid]; hs = me ? `seit ${tm(new Date(me.last_changed).getTime())}` : ""; }
     else if (s.thOff) { hv = "aus"; hs = r.mode === "nur_fenstermeldung" ? "nur Fenstermeldung" : ""; }
-    else if (s.heating) { hv = s.ziel != null ? `heizt auf ${num(s.ziel, 1)}°` : "heizt"; hs = nx ? `bis ${fmtT(nx.w % 1440)}` : ""; }
+    else if (s.heating) { hv = s.ziel != null ? `heizt auf ${num(s.ziel, 1)}°` : "heizt"; hs = [s.ventil != null ? `Ventil ${s.ventil} %` : "", nx ? `bis ${fmtT(nx.w % 1440)}` : ""].filter(Boolean).join(" · "); }
     else if (s.ziel != null && s.cur != null && s.cur >= s.ziel - 0.3) { hv = `Ziel ${num(s.ziel, 1)}° erreicht`; hs = nxt; }
-    else { hv = s.ziel != null ? `Ziel ${num(s.ziel, 1)}°` : "regelt"; hs = nxt; }
+    else { hv = s.ziel != null ? `Ziel ${num(s.ziel, 1)}°` : "regelt"; hs = [s.ventil === 0 ? "Ventil zu" : "", nxt].filter(Boolean).join(" · "); }
     if (s.th.length > 1) hs = (hs ? hs + " · " : "") + `${s.th.length} Thermostate`;
     const heat = line(this._gx(s.heating ? "radiator" : "thermostat", 30, { on: s.heating, t: s.ziel != null ? num(s.ziel, 0) + "°" : "–" }), "Heizung", hv, hs, s.heating ? "t-or" : s.k === "pause" ? "t-am" : "");
     let third = "";
@@ -8894,7 +8897,7 @@ class FensterHeizungPanel extends HTMLElement {
     let res;
     try { res = await this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: id }); } catch (_) { this._toast("Einstellungen konnten nicht geladen werden"); return; }
     const o = (res && res.options) || {};
-    const d = { window_sensors: [], thermostats: [], open_delay: 60, close_delay: 30, action: "off", setback_temp: 12, heating_entity: "", heating_off_states: "off", outdoor_sensor: "", outdoor_max_temp: 15, block_from: "", block_to: "", notify_service: [], notify_after: 0, notify_title: "", notify_message: "", fuel: "erdgas", energy_per_unit: "", cop: 3.5, room_area: 0, heat_load_w_m2: 60, design_temp: -12, heat_power_kw: 1, humidity_sensor: "", room_temp_sensor: "", rt_show: "on", rt_learn: "on", rt_dew: "on", rt_heater: "on", rt_comp: "off", rt_off: "off", air_hint: "on", weather_adj: "on", air_every: 8, htr_on: "off", htr_entity: "", htr_watt: 1500, htr_target: 22, htr_prio: 5, htr_steps: "", htr_thermo: "off", htr_auto: "on", htr_presets: [], htr_devtemp: "max", htr_from: "", htr_to: "", pr_on: "off", pr_entity: "", pr_temp: 21, pr_mode: "min", pr_on_delay: 2, pr_off_delay: 15, pr_idle: 0, pr_idle_after: 60, pr_in_away: "off", pr_turn_on: "off" };
+    const d = { window_sensors: [], thermostats: [], open_delay: 60, close_delay: 30, action: "off", setback_temp: 12, heating_entity: "", heating_off_states: "off", outdoor_sensor: "", outdoor_max_temp: 15, block_from: "", block_to: "", notify_service: [], notify_after: 0, notify_title: "", notify_message: "", fuel: "erdgas", energy_per_unit: "", cop: 3.5, room_area: 0, heat_load_w_m2: 60, design_temp: -12, heat_power_kw: 1, humidity_sensor: "", room_temp_sensor: "", rt_show: "on", rt_learn: "on", rt_dew: "on", rt_heater: "on", rt_comp: "off", rt_off: "off", rt_ext: "off", air_hint: "on", weather_adj: "on", air_every: 8, htr_on: "off", htr_entity: "", htr_watt: 1500, htr_target: 22, htr_prio: 5, htr_steps: "", htr_thermo: "off", htr_auto: "on", htr_presets: [], htr_devtemp: "max", htr_from: "", htr_to: "", pr_on: "off", pr_entity: "", pr_temp: 21, pr_mode: "min", pr_on_delay: 2, pr_off_delay: 15, pr_idle: 0, pr_idle_after: 60, pr_in_away: "off", pr_turn_on: "off" };
     for (const k of Object.keys(d)) if (o[k] !== undefined && o[k] !== null) d[k] = Array.isArray(o[k]) ? [...o[k]] : o[k];
     if (Array.isArray(d.htr_steps)) d.htr_steps = d.htr_steps.join(", ");
     this._modal = { type: "opt", id, name: (res && res.name) || "", draft: d, open: new Set(["dev", "ctl"]), busy: false };
@@ -8969,6 +8972,7 @@ class FensterHeizungPanel extends HTMLElement {
         row("Taupunkt und Schimmelrisiko", "Genauer, wenn Temperatur und Feuchte am selben Ort gemessen werden.", seg("rt_dew", [["on", "An"], ["off", "Aus"]])) +
         row("Elektroheizer „warm genug“", "Der Heizer schaltet nach der Raumtemperatur, nicht nach dem Thermostat.", seg("rt_heater", [["on", "An"], ["off", "Aus"]])) +
         `<div class="mut sm" style="margin:14px 0 2px"><b style="color:var(--primary-text-color)">Thermostate regeln mit</b></div>` +
+        row("Raumsensor ans Thermostat senden", "Für Thermostate mit eigenem Eingang für eine externe Temperatur, z. B. Shelly BLU TRV über Zigbee2MQTT. Sie bekommen das echte Ziel, der Offset-Ausgleich entfällt für sie. Fällt der Sensor aus, behält das Thermostat den letzten Wert.", seg("rt_ext", [["on", "An"], ["off", "Aus"]])) +
         row("Offset-Ausgleich", "Misst das Thermostat am Heizkörper mehr oder weniger als der Raum, wird sein Soll um den Unterschied verschoben (höchstens ±3 K). Wirkt mit Heizplan oder Abwesenheit, pausiert nach einer Änderung am Gerät bis zum nächsten Schaltpunkt.", seg("rt_comp", [["on", "An"], ["off", "Aus"]])) +
         row("Aus bei Ziel", "Erreicht der Raum das Ziel, gehen die Thermostate aus (ohne Aus-Zustand: kleinste Temperatur). 0,5 K darunter heizen sie wieder. Fällt der Sensor aus, regeln sie sofort wieder selbst.", seg("rt_off", [["on", "An"], ["off", "Aus"]])) : "")),
       sec("air", "drop", "Raumluft", d.humidity_sensor ? fn(d.humidity_sensor) : `ohne Sensor${Number(d.air_every) > 0 ? ` · Lüften nach ${d.air_every} Std.` : ""}`,

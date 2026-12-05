@@ -124,7 +124,7 @@ PLAN_MODES = ("keep", "heat", "auto")
 CONF_HUMIDITY = "humidity_sensor"
 CONF_ROOM_TEMP = "room_temp_sensor"  # optionaler Raumtemperatur-Sensor
 RT_USES = ("rt_show", "rt_learn", "rt_dew", "rt_heater")  # Verwenden für (je "on"/"off")
-RT_CTRL = ("rt_comp", "rt_off")  # Regelung mit Raumsensor: Offset-Ausgleich, Abschalten bei Ziel (Standard aus)
+RT_CTRL = ("rt_comp", "rt_off", "rt_ext")  # Regelung mit Raumsensor: Offset-Ausgleich, Abschalten bei Ziel, Wert ans Thermostat (Standard aus)
 CONF_AIR_HINT = "air_hint"
 CONF_WEATHER_ADJ = "weather_adj"
 CONF_AIR_EVERY = "air_every"  # Erinnerung (Std.), wenn lange nicht gelüftet; 0 = aus

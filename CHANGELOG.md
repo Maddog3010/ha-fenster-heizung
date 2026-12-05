@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b36] - 2026-12-05
+
+Sechsunddreißigste Testversion nach `2026.11.5`.
+
+### Neu
+- **Modul 1, Raumsensor ans Thermostat senden:** Thermostate mit Eingang für eine externe Temperatur (z. B. Shelly BLU TRV über Zigbee2MQTT) bekommen den Wert des Raumsensors. Im Heizplan steht dann die echte Wunschtemperatur, der Offset-Ausgleich entfällt für diese Geräte. Je Raum wählbar, Standard aus.
+- **Modul 1, echte Ventilstellung:** Liefert das Gerät eine Ventilstellung, steht sie in der Raumkarte und unter „Regelung im Detail“. „Heizt“ richtet sich dann danach.
+
 ## [2026.12.1b35] - 2026-12-05
 
 Beta.

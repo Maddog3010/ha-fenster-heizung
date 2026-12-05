@@ -60,7 +60,8 @@
     const temps = pts.map((p) => p.t), lo = temps.length ? Math.min(...temps) : 17, hi = temps.length ? Math.max(...temps) : 21;
     const curPlan = pts.length ? at(pts, now) : null;
     const act = t0 ? t0.attributes.hvac_action : null, thOff = !t0 || t0.state === "off";
-    const heating = !thOff && r.mode !== "heizung_pausiert" && !anyOpen && (act ? act === "heating" : cur != null && ziel != null && cur < ziel - 0.3);
+    const vs = ((g && g.geraete) || []).map((x) => x.ventil).filter((v) => typeof v === "number"), ventil = vs.length ? Math.round(Math.max(...vs)) : null;
+    const heating = !thOff && r.mode !== "heizung_pausiert" && !anyOpen && (act ? act === "heating" : ventil != null ? ventil > 0 : cur != null && ziel != null && cur < ziel - 0.3);
     const prOn = !!(r.pres && r.pres.anwesend && !r.pres.gesperrt);
     const lowered = !prOn && (away || (planOn && curPlan != null && hi - lo >= 1 && curPlan <= lo + 0.05));
     const sun = h.states["sun.sun"], night = sun ? sun.state === "below_horizon" : (new Date().getHours() < 7 || new Date().getHours() >= 19);
@@ -78,7 +79,7 @@
     const htr = r.htr || null, lfs = this._lfDevs().filter((d) => d.S.loc === r.id), pres = r.pres || null, here = !!(pres && pres.anwesend);
     if (here && k === "heizt") lab = "Heizt · jemand da";
     else if (here && k === "ok") lab = "Jemand da";
-    return { k, lab, col: C[k], htr, lfs, pres, here, wins, open, tilt, anyOpen, since, mins, t0, th, thOff, rt, cur, ziel, act, heating, pts, now, today, planOn, lo, hi, curPlan, night, away, summer, hum: isFinite(hum) ? hum : null };
+    return { ventil, k, lab, col: C[k], htr, lfs, pres, here, wins, open, tilt, anyOpen, since, mins, t0, th, thOff, rt, cur, ziel, act, heating, pts, now, today, planOn, lo, hi, curPlan, night, away, summer, hum: isFinite(hum) ? hum : null };
   }
 
   /* ---------- Raumbild (Vektor) ---------- */
@@ -280,9 +281,9 @@
     if (!s.t0) hv = "kein Thermostat";
     else if (s.k === "pause" || (s.anyOpen && r.mode === "heizung_pausiert")) { hv = "pausiert"; const me = r.modeEid && this._hass.states[r.modeEid]; hs = me ? `seit ${tm(new Date(me.last_changed).getTime())}` : ""; }
     else if (s.thOff) { hv = "aus"; hs = r.mode === "nur_fenstermeldung" ? "nur Fenstermeldung" : ""; }
-    else if (s.heating) { hv = s.ziel != null ? `heizt auf ${num(s.ziel, 1)}°` : "heizt"; hs = nx ? `bis ${fmtT(nx.w % 1440)}` : ""; }
+    else if (s.heating) { hv = s.ziel != null ? `heizt auf ${num(s.ziel, 1)}°` : "heizt"; hs = [s.ventil != null ? `Ventil ${s.ventil} %` : "", nx ? `bis ${fmtT(nx.w % 1440)}` : ""].filter(Boolean).join(" · "); }
     else if (s.ziel != null && s.cur != null && s.cur >= s.ziel - 0.3) { hv = `Ziel ${num(s.ziel, 1)}° erreicht`; hs = nxt; }
-    else { hv = s.ziel != null ? `Ziel ${num(s.ziel, 1)}°` : "regelt"; hs = nxt; }
+    else { hv = s.ziel != null ? `Ziel ${num(s.ziel, 1)}°` : "regelt"; hs = [s.ventil === 0 ? "Ventil zu" : "", nxt].filter(Boolean).join(" · "); }
     if (s.th.length > 1) hs = (hs ? hs + " · " : "") + `${s.th.length} Thermostate`;
     const heat = line(this._gx(s.heating ? "radiator" : "thermostat", 30, { on: s.heating, t: s.ziel != null ? num(s.ziel, 0) + "°" : "–" }), "Heizung", hv, hs, s.heating ? "t-or" : s.k === "pause" ? "t-am" : "");
     let third = "";

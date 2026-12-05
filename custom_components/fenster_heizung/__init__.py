@@ -257,10 +257,11 @@ class WindowController:
         if self.active and self._paused_since is None:
             self._paused_since = dt_util.now()
         self._roll()
-        if self.rt.comp_on != bool(self.rt.sent):
+        follow = self.rt.comp_on or self.rt.ext_on
+        if follow != bool(self.rt.sent):
             # Ausgleich gerade ein- oder ausgeschaltet: Ziel beim nächsten Takt neu setzen
             self._plan_key = None
-            if not self.rt.comp_on:
+            if not follow:
                 self.rt.sent, self.rt.when = {}, {}
         self._unsub = async_track_state_change_event(
             self.hass, self.cfg[CONF_WINDOWS], self._window_changed
@@ -898,13 +899,15 @@ class WindowController:
         if self.rt.cutting:
             add("ok", "Raumsensor hat das Ziel erreicht: Thermostate sind aus, ab 0,5 K darunter heizen sie wieder")
         if self.rt.comp_on and self.sensor_temp() is not None and not self.rt.cutting:
-            offs = [self.rt.offset(e) for e in cfg[CONF_THERMOSTATS] if e in self.rt.ema]
+            offs = [self.rt.offset(e) for e in cfg[CONF_THERMOSTATS] if e in self.rt.ema and not self.rt.ext_active(e)]
             if self._current_target() is None:
                 add("info", "Offset-Ausgleich wartet: Er wirkt nur mit Heizplan oder Abwesenheit")
             elif offs:
                 big = max(offs, key=abs)
                 add("info", f"Offset-Ausgleich: Thermostat misst {abs(big):.1f} K {'mehr' if big >= 0 else 'weniger'} als der Raum, Soll wird angepasst".replace(".", ","))
-        if (self.rt.comp_on or self.rt.cut_on) and cfg.get(CONF_ROOM_TEMP) and self.sensor_temp() is None:
+        if any(self.rt.ext_active(e) for e in cfg[CONF_THERMOSTATS]):
+            add("info", "Der Raumsensor wird an das Thermostat gesendet, es bekommt das echte Ziel")
+        if (self.rt.comp_on or self.rt.cut_on or self.rt.ext_on) and cfg.get(CONF_ROOM_TEMP) and self.sensor_temp() is None:
             add("warn", "Raumsensor liefert keinen Wert: Die Thermostate regeln wieder allein")
         if self._away_temp is not None:
             add("warn", f"Abwesenheit oder Urlaub: Absenkung auf {deg(self._away_temp)}")
