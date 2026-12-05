@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1n6","d":"2026-12-05","t":["Anpassen","Behoben: Startseite"],"c":[]},{"v":"2026.12.1n5","d":"2026-12-05","t":["Startseite · Neu","Startseite · Energie","Anpassen"],"c":[]},{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]}];
+const REL = [{"v":"2026.12.1n7","d":"2026-12-05","t":["Tablet-Modus · Startseite","Tablet-Modus · Startseite","Gilt, solange „Startseite: Neu“ gewählt ist; mit „Klassisch“ bleibt die Szene"],"c":[]},{"v":"2026.12.1n6","d":"2026-12-05","t":["Anpassen","Behoben: Startseite"],"c":[]},{"v":"2026.12.1n5","d":"2026-12-05","t":["Startseite · Neu","Startseite · Energie","Anpassen"],"c":[]},{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1n6";
+const FE_VER = "2026.12.1n7";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4457,6 +4457,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2rx{flex:1;min-width:0}.s2rx b{display:block;overflow-wrap:anywhere}.s2rx small{color:var(--mut)}.s2rv{font-weight:700;white-space:nowrap}
 @media (min-width:560px){.s2kr.n4,.s2kr.n3{grid-template-columns:repeat(4,minmax(0,1fr))}.s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.mublks.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.s2gr b{font-size:1.6rem}}
+.s2tk{flex:0 0 auto;margin-bottom:10px}.s2tk .s2hd{margin-bottom:8px}.s2tk .s2gr b{font-size:1.5rem}.s2tk .s2kr{grid-template-columns:repeat(4,minmax(0,1fr))}.s2tk .s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.s2tk .s2kr.n2,.s2tk .s2kr.n1{grid-template-columns:repeat(2,minmax(0,1fr))}.s2tk .s2kz{min-height:64px}.s2tk button.s2st{min-height:48px}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -14538,23 +14539,27 @@ class FensterHeizungPanel extends HTMLElement {
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul */
-  _s2Kz(lbl, val, unit, sub, mod, z) {
-    return `<button class="s2kz${z ? ` ${z}` : ""}" data-act="hzgo" data-k="${mod}"><small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em></button>`;
+  _s2Kz(lbl, val, unit, sub, mod, z, tab) {
+    return `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}"><small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em></button>`;
   }
-  /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe */
-  _s2Kopf(hints) {
-    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), o = this._out(), N = this._enOn() ? this._enNow() : null, tap = L.n || L.info;
-    const kz = [];
+  /* Kennzahlen-Reihe (Solar, Haus, Netz, Akku; ohne Energie-Modul die Außentemperatur) */
+  _s2KzRow(tab) {
+    const o = this._out(), N = this._enOn() ? this._enNow() : null, kz = [];
     if (N) {
-      kz.push(this._s2Kz("Solar", num(N.pv / 1000, 1), "kW", N.pv > 50 ? "erzeugt" : "keine Sonne", "en", N.pv > 50 ? "g" : ""));
-      kz.push(this._s2Kz("Haus", num(N.house / 1000, 1), "kW", "Verbrauch", "en", ""));
-      kz.push(N.exp > 0 ? this._s2Kz("Netz", num(N.exp / 1000, 1), "kW", "Einspeisung", "en", "g") : this._s2Kz("Netz", num(N.imp / 1000, 1), "kW", N.imp > 0 ? "Bezug" : "ausgeglichen", "en", N.imp > 0 ? "a" : ""));
-      if (N.soc != null) kz.push(this._s2Kz("Akku", num(N.soc, 0), "%", N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "en", ""));
+      kz.push(this._s2Kz("Solar", num(N.pv / 1000, 1), "kW", N.pv > 50 ? "erzeugt" : "keine Sonne", "en", N.pv > 50 ? "g" : "", tab));
+      kz.push(this._s2Kz("Haus", num(N.house / 1000, 1), "kW", "Verbrauch", "en", "", tab));
+      kz.push(N.exp > 0 ? this._s2Kz("Netz", num(N.exp / 1000, 1), "kW", "Einspeisung", "en", "g", tab) : this._s2Kz("Netz", num(N.imp / 1000, 1), "kW", N.imp > 0 ? "Bezug" : "ausgeglichen", "en", N.imp > 0 ? "a" : "", tab));
+      if (N.soc != null) kz.push(this._s2Kz("Akku", num(N.soc, 0), "%", N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "en", "", tab));
     }
-    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", "", o.t <= 0 ? "b" : ""));
-    return `<div class="s2kopf"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
+    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", "", o.t <= 0 ? "b" : "", tab));
+    return kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : "";
+  }
+  /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
+  _s2Kopf(hints, tab) {
+    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
+    return `<div class="s2kopf${tab ? " s2tk" : ""}"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
       <${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}></div>
-      ${kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}</div>${this._advCard ? this._advCard() : ""}`;
+      ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
   }
   /* Energie: große Kachel mit Netz, Haus, Solar, Speicher; E-Auto als eigene Zeile nur mit Modul 8 */
   _s2Energie() {
@@ -14955,7 +14960,7 @@ class FensterHeizungPanel extends HTMLElement {
     const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
     const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
     const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
-    return this._hzWrap(`${strip || this._tm2Scene(vis)}${qa}${this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
+    return this._hzWrap(`${strip || (this._s2On() ? this._s2Kopf(vis, true) : this._tm2Scene(vis))}${qa}${this._s2On() ? "" : this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
       <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
       <section class="tm2side" data-sw="hints" style="--h:${cap.h}"><div class="tm2hl">${hints}</div>${later}${this._tm2Pager("hints", ph, "")}</section></div>`);
   }

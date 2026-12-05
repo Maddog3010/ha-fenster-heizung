@@ -136,7 +136,7 @@
     const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
     const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
     const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
-    return this._hzWrap(`${strip || this._tm2Scene(vis)}${qa}${this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
+    return this._hzWrap(`${strip || (this._s2On() ? this._s2Kopf(vis, true) : this._tm2Scene(vis))}${qa}${this._s2On() ? "" : this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
       <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
       <section class="tm2side" data-sw="hints" style="--h:${cap.h}"><div class="tm2hl">${hints}</div>${later}${this._tm2Pager("hints", ph, "")}</section></div>`);
   }

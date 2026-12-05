@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n7] - 2026-12-05
+
+Siebte next-Version: neue Startseite auch im Tablet-Modus. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Tablet-Modus · Startseite:** kompakter Kopf mit Begrüßung, Statuschip und Kennzahlen-Reihe statt der Szene; Kennzahlen öffnen das Energie-Modul
+
+### Geändert
+- **Tablet-Modus · Startseite:** runde Kurzinfos (Bubbles) entfallen bei der neuen Startseite; Module und Hinweise bekommen mehr Platz
+
+### Hinweise
+- Gilt, solange „Startseite: Neu“ gewählt ist; mit „Klassisch“ bleibt die Szene
+
 ## [2026.12.1n6] - 2026-12-05
 
 Sechste next-Version: Startseite-Einstellungen bleiben erhalten, Anpassen ist schlanker. Nur mit Sponsor Max nutzbar.

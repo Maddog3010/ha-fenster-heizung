@@ -37,3 +37,10 @@ def test_anpassen_schlanker_in_neu():
     o = (PARTS / "12c2-start-optik.js").read_text(encoding="utf-8")
     assert o.index("hzv2") < o.index('"hzlook"')  # Schalter steht oben
     assert '!== "classic" && !this._s2On() ? `<div class="vrow"><span>Kopfbereich' in o
+
+
+def test_tablet_nutzt_neuen_kopf():
+    tab = (PARTS / "12d2-tablet-geruest.js").read_text(encoding="utf-8")
+    assert "this._s2Kopf(vis, true)" in tab and '${this._s2On() ? "" : this._tm2Bubbles()}' in tab
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert '"tmgo" : "hzgo"' in neu  # im Tablet-Modus öffnen die Kennzahlen über die Tablet-Navigation
