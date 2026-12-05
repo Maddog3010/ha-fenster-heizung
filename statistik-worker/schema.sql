@@ -29,3 +29,9 @@ CREATE TABLE IF NOT EXISTS surveys(id TEXT PRIMARY KEY, title TEXT NOT NULL, sta
   results INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, changed TEXT NOT NULL, ended TEXT);
 CREATE TABLE IF NOT EXISTS answers(sid TEXT NOT NULL, rid TEXT NOT NULL, day TEXT NOT NULL, ts INTEGER NOT NULL, version TEXT NOT NULL,
   channel TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(sid, rid));
+-- Build 15: komplettes Fehlerprotokoll je Nutzer (eine Datei je Kennung, höchstens einmal am Tag, 30 Tage aufbewahrt)
+CREATE TABLE IF NOT EXISTS err_logs(rid TEXT PRIMARY KEY, day TEXT NOT NULL, ts INTEGER NOT NULL, version TEXT NOT NULL, channel TEXT NOT NULL,
+  ha TEXT, n INTEGER NOT NULL, size INTEGER NOT NULL, fps TEXT, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS err_logs_day ON err_logs(day);
+-- Build 16: Screenshots in Umfragen
+CREATE TABLE IF NOT EXISTS survey_images(id TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);

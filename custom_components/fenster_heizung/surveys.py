@@ -50,6 +50,7 @@ class Surveys:
         self.err = ""
         self.code = ""            # nur Entwickler: Testcode
         self._busy: set[str] = set()
+        self._img: dict[str, str] = {}   # Screenshots, nur im Arbeitsspeicher
         self._fetching = False
         self._unsubs: list[CALLBACK_TYPE] = []
 
@@ -202,6 +203,20 @@ class Surveys:
     async def _tick(self, _now: Any = None) -> None:
         if self.on and L.is_due(time.time(), self.last_ok, self.last_try):
             await self.async_fetch()
+
+    async def async_image(self, iid: str) -> str:
+        """Screenshot einer bekannten Umfrage holen. Home Assistant lädt ihn, nicht der Browser."""
+        if not self.on or not any(x["id"] == iid for s in self.list for q in s["questions"] for x in q.get("img", [])):
+            return ""
+        if iid not in self._img:
+            status, data = await self._request("GET", f"/v1/surveys/img/{iid}", params={"test": self.code} if self.code else None)
+            url = L.image_url(data) if status == 200 else ""
+            if not url:
+                return ""
+            while len(self._img) >= 30:
+                self._img.pop(next(iter(self._img)))
+            self._img[iid] = url
+        return self._img[iid]
 
     # ------------------------------------------------------------ Einstellungen
     async def async_opts(self, on: bool | None = None, popup: bool | None = None) -> None:

@@ -17,6 +17,10 @@ const com = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
 
 export const LIMITS = { questions: 5, options: 6, title: 60, question: 120, option: 60, text: 500, texts: 2 };
 export const ANSWER_MAX_BODY = 4096;
+export const IMG_PER_Q = 3;                // Screenshots je Frage (Build 16)
+export const IMG_MAX = 180000;             // Zeichen Base64, passt in die Grenze der Integration
+const IMG_ID = /^[0-9a-f]{12}$/;
+const IMG_DATA = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
 export const ANSWER_MIN_GAP = 10;          // Sekunden zwischen zwei Meldungen desselben Zufallscodes
 export const ANSWER_CAP = 5000;            // höchstens so viele Antworten je Umfrage
 export const RESULT_MIN = 10;              // Ergebnis für Teilnehmende erst ab so vielen Antworten
@@ -73,6 +77,7 @@ const codeOk = async (DB, c) => typeof c === "string" && CODE_RE.test(c) && c ==
 /** Aufräumen: Antworten 12 Monate nach Ende löschen, ebenso Antworten ohne Umfrage */
 export async function surveyCleanup(DB, nowMs) {
   if (!(await surveysReady(DB))) return;
+  await imageCleanup(DB, nowMs);
   const old = S(nowMs - ANSWER_KEEP_DAYS * dayMs);
   await DB.batch([
     DB.prepare("DELETE FROM answers WHERE sid IN (SELECT id FROM surveys WHERE status IN ('aktiv','beendet') AND COALESCE(ended, to_day) < ?)").bind(old),
@@ -202,6 +207,11 @@ export function readForm(form, modules) {
     const q = { type, text: cut(get(`q${i}_q`), LIMITS.question), options: [], na: false };
     if (type === "one" || type === "multi") q.options = get(`q${i}_o`).split(/\r?\n/).map((x) => cut(x, LIMITS.option)).filter(Boolean).slice(0, 12);
     if (type === "stars") q.na = get(`q${i}_na`) === "1";
+    q.img = [];
+    for (let k = 0; k < IMG_PER_Q; k++) {
+      const id = get(`q${i}_i${k}`);
+      if (IMG_ID.test(id)) q.img.push({ id, cap: cut(get(`q${i}_c${k}`), 80) });
+    }
     questions.push(q);
   }
   return {
@@ -234,7 +244,7 @@ export function checkDef(def, today, dates = false) {
   }
   return err;
 }
-const withIds = (qs) => qs.map((q, i) => ({ id: `q${i + 1}`, type: q.type, text: q.text, ...(q.type === "one" || q.type === "multi" ? { options: q.options } : {}), ...(q.type === "stars" ? { na: !!q.na } : {}) }));
+const withIds = (qs) => qs.map((q, i) => ({ id: `q${i + 1}`, type: q.type, text: q.text, ...(q.img && q.img.length ? { img: q.img } : {}), ...(q.type === "one" || q.type === "multi" ? { options: q.options } : {}), ...(q.type === "stars" ? { na: !!q.na } : {}) }));
 
 /** Speichern. Geänderte Fragen: neue Revision, alte (Test-)Antworten weg. */
 async function saveSurvey(DB, old, def, status, today) {
@@ -250,7 +260,59 @@ async function saveSurvey(DB, old, def, status, today) {
   if (newRev) await DB.batch([up, DB.prepare("DELETE FROM answers WHERE sid=?").bind(old.id)]); else await up.run();
   return old.id;
 }
-const defOf = (s) => ({ title: s.title, questions: parseQ(s).map((q) => ({ type: q.type, text: q.text, options: q.options || [], na: !!q.na })), channel: s.channel, module: s.module, from_day: s.from_day || "", to_day: s.to_day || "", popup: s.popup ? 1 : 0, results: s.results ? 1 : 0 });
+const defOf = (s) => ({ title: s.title, questions: parseQ(s).map((q) => ({ type: q.type, text: q.text, options: q.options || [], na: !!q.na, img: q.img || [] })), channel: s.channel, module: s.module, from_day: s.from_day || "", to_day: s.to_day || "", popup: s.popup ? 1 : 0, results: s.results ? 1 : 0 });
+
+// ---------------------------------------------------------------- Screenshots (Build 16)
+const imagesReady = async (DB) => { try { await DB.prepare("SELECT 1 FROM survey_images LIMIT 1").first(); return true; } catch { return false; } };
+/** Neue Bilder aus dem Formular (vom Browser schon verkleinert) speichern und an die Frage hängen. → Fehlerliste */
+export async function addImages(DB, form, def, today) {
+  const err = [];
+  for (let i = 0; i < def.questions.length; i++) {
+    const raw = String(form.get(`q${i}_new`) || "");
+    if (!raw) continue;
+    const q = def.questions[i], m = IMG_DATA.exec(raw);
+    if (!(await imagesReady(DB))) return ["Für Bilder einmal ausführen: npx wrangler d1 execute stats --remote --file=migrate-build16.sql"];
+    if (!m || m[2].length > IMG_MAX) { err.push(`Frage ${i + 1}: Das Bild ist ungültig oder zu groß.`); continue; }
+    if ((q.img || []).length >= IMG_PER_Q) { err.push(`Frage ${i + 1}: höchstens ${IMG_PER_Q} Bilder.`); continue; }
+    const id = randomId();
+    await DB.prepare("INSERT INTO survey_images(id, mime, data, created) VALUES(?,?,?,?)").bind(id, m[1], m[2], today).run();
+    q.img = [...(q.img || []), { id, cap: "" }];
+  }
+  return err;
+}
+async function loadImages(DB, questions) {
+  const out = {};
+  if (!(await imagesReady(DB))) return out;
+  for (const q of questions) for (const x of q.img || []) {
+    const r = await DB.prepare("SELECT mime, data FROM survey_images WHERE id=?").bind(x.id).first();
+    if (r) out[x.id] = `data:${r.mime};base64,${r.data}`;
+  }
+  return out;
+}
+/** Öffentlich: nur Bilder aus Umfragen, die auch in der Liste stehen (Test nur mit Code) → { code, body } */
+export async function surveyImage(DB, id, today, code = "") {
+  const no = { code: 404, body: { ok: false } };
+  if (!IMG_ID.test(id) || !(await imagesReady(DB))) return no;
+  const list = await surveyList(DB, today, code);
+  if (!list.some((s) => s.questions.some((q) => (q.img || []).some((x) => x.id === id)))) return no;
+  const r = await DB.prepare("SELECT mime, data FROM survey_images WHERE id=?").bind(id).first();
+  return r ? { code: 200, body: { ok: true, mime: r.mime, data: r.data } } : no;
+}
+/** Bilder, die keine Umfrage mehr nutzt, nach einem Tag löschen */
+async function imageCleanup(DB, nowMs) {
+  if (!(await imagesReady(DB))) return;
+  const used = new Set((await DB.prepare("SELECT questions FROM surveys").all()).results.flatMap((s) => parseQ(s).flatMap((q) => (q.img || []).map((x) => x.id))));
+  for (const r of (await DB.prepare("SELECT id FROM survey_images WHERE created < ?").bind(S(nowMs - dayMs)).all()).results)
+    if (!used.has(r.id)) await DB.prepare("DELETE FROM survey_images WHERE id=?").bind(r.id).run();
+}
+const thumbs = (q, I) => (q.img || []).map((x) => (I[x.id] ? `<figure class="qim"><img src="${e(I[x.id])}" alt="${e(x.cap)}">${x.cap ? `<figcaption>${e(x.cap)}</figcaption>` : ""}</figure>` : "")).join("");
+function imageEditor(q, i, I) {
+  const have = (q.img || []).map((x, k) => `<figure class="qim">${I[x.id] ? `<img src="${e(I[x.id])}" alt="">` : ""}<input type="hidden" name="q${i}_i${k}" value="${e(x.id)}"><input class="in" name="q${i}_c${k}" value="${e(x.cap)}" maxlength="80" placeholder="Bildunterschrift" aria-label="Bildunterschrift">${btn(`imgdel:${i}:${k}`, "✕ Bild", "bs")}</figure>`).join("");
+  const add = (q.img || []).length < IMG_PER_Q ? `<label class="drop">＋ Screenshot hinzufügen (bis ${IMG_PER_Q})<input type="file" accept="image/*" data-q="${i}"></label><input type="hidden" name="q${i}_new">` : "";
+  return `<div class="qims">${have}</div>${add}`;
+}
+/* Verkleinert das Bild im Browser (höchstens 1400 px, JPEG) und lädt die Seite mit dem Bild neu */
+const IMG_JS = `<script>document.addEventListener("change",function(ev){var t=ev.target;if(t.type!=="file"||!t.files[0])return;var img=new Image(),u=URL.createObjectURL(t.files[0]);img.onload=function(){var side=1400,q=.85,d="";for(var n=0;n<8;n++){var f=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<${IMG_MAX})break;side=Math.round(side*.82);q=Math.max(.6,q-.05)}var form=t.closest("form");form.querySelector('[name="q'+t.dataset.q+'_new"]').value=d;form.querySelector(".defb").click()};img.onerror=function(){alert("Dieses Bild lässt sich nicht lesen.")};img.src=u});</script>`;
 
 // ---------------------------------------------------------------- Darstellung
 const STATE = { entwurf: ["Entwurf", "drf"], test: ["Test", "tst"], geplant: ["Geplant", "pln"], laeuft: ["Läuft", "run"], beendet: ["Beendet", "end"] };
@@ -275,18 +337,18 @@ function listHtml(rows, counts, q, code, today, modules) {
     <div class="c codec"><div><b>Testcode:</b> <span class="code">${e(code)}</span><div class="u">In der Integration im Entwickler-Bereich eintragen (ab der Beta mit Umfragen). Nur damit sind Umfragen im Status „Test“ sichtbar.</div></div>${form1("/umfragen", "newcode", "Neuer Code")}</div>`;
 }
 
-function previewHtml(def) {
+function previewHtml(def, I = {}) {
   const qs = def.questions.map((q, i) => {
     let body = "";
     if (q.type === "one" || q.type === "multi") body = q.options.map((o) => `<div class="po">${q.type === "one" ? "○" : "☐"} ${e(o)}</div>`).join("") || '<div class="u">noch keine Antworten</div>';
     if (q.type === "stars") body = `<div class="pst">★ ★ ★ ★ ★</div>${q.na ? '<div class="pna">Nutze ich nicht</div>' : ""}`;
     if (q.type === "text") body = '<div class="po pta">Antwort schreiben … (freiwillig)</div>';
-    return `<div class="pq"><div class="u">Frage ${i + 1} von ${def.questions.length}</div><b>${e(q.text || "(Fragetext)")}</b>${body}</div>`;
+    return `<div class="pq"><div class="u">Frage ${i + 1} von ${def.questions.length}</div><b>${e(q.text || "(Fragetext)")}</b>${thumbs(q, I)}${body}</div>`;
   }).join("");
   return `<div class="phone"><b class="pt">${e(def.title || "(Titel)")}</b>${qs || '<div class="empty">Noch keine Frage</div>'}</div>`;
 }
 
-function editorHtml({ s, def, today, modules, errors = [], dirty = false, ok = "", code, tests = 0 }) {
+function editorHtml({ s, def, today, modules, errors = [], dirty = false, ok = "", code, tests = 0, I = {} }) {
   const url = s ? `/umfragen/${s.id}` : "/umfragen/neu", st = s ? stateOf(s, today) : "neu";
   const radios = (name, cur, opts) => `<div class="rbs">${opts.map(([v, t]) => `<label class="rb"><input type="radio" name="${name}" value="${v}"${String(cur) === String(v) ? " checked" : ""}> ${t}</label>`).join("")}</div>`;
   const n = def.questions.length;
@@ -295,6 +357,7 @@ function editorHtml({ s, def, today, modules, errors = [], dirty = false, ok = "
       ${q.type === "one" || q.type === "multi" ? `<textarea class="in" name="q${i}_o" rows="${Math.min(Math.max(q.options.length + 1, 3), 7)}" placeholder="Eine Antwort je Zeile (2 bis ${LIMITS.options})" aria-label="Antworten ${i + 1}">${e(q.options.join("\n"))}</textarea>` : ""}
       ${q.type === "stars" ? `<label class="rb"><input type="checkbox" name="q${i}_na" value="1"${q.na ? " checked" : ""}> mit „Nutze ich nicht“</label>` : ""}
       ${q.type === "text" ? `<div class="u">freiwillig · höchstens ${LIMITS.text} Zeichen</div>` : ""}
+      ${imageEditor(q, i, I)}
       <div class="qbt">${i > 0 ? btn(`up:${i}`, "↑", "bs", ' aria-label="nach oben"') : ""}${i < n - 1 ? btn(`down:${i}`, "↓", "bs", ' aria-label="nach unten"') : ""}${btn(`del:${i}`, "✕ entfernen", "bs")}</div></fieldset>`).join("");
   const add = n < LIMITS.questions ? `<div class="adds">${Object.entries(TYPES).map(([k, t]) => btn(`add:${k}`, `+ ${t}`, "bs")).join("")}</div>` : `<div class="u">Höchstens ${LIMITS.questions} Fragen.</div>`;
   const modSel = `<select class="in" name="module" aria-label="Modul"><option value="">jedes Modul (keine Einschränkung)</option>${Object.entries(modules).map(([k, t]) => `<option value="${k}"${def.module === k ? " selected" : ""}>nur mit Modul ${e(t)}</option>`).join("")}</select>`;
@@ -311,11 +374,11 @@ function editorHtml({ s, def, today, modules, errors = [], dirty = false, ok = "
     <div class="lb">Ergebnis für Teilnehmende</div>${radios("results", def.results, [[0, "nicht zeigen"], [1, `zeigen (ab ${RESULT_MIN} Antworten)`]])}
     <div class="acts">${st === "test" ? btn("test", "Test speichern") + btn("draft", "Zurück zum Entwurf") : btn("save", "Als Entwurf speichern") + btn("test", "Testen")}${btn("publish", "Veröffentlichen …", "b1")}</div>
   </form>
-  <div><div class="c"><h2>Vorschau</h2><div class="u">So etwa sieht es beim Nutzer aus (dort eine Frage je Schritt)</div>${previewHtml(def)}<div class="acts"><span class="u">Testcode: <span class="code">${e(code)}</span></span></div></div>
-  ${s ? `<div class="c" style="margin-top:10px"><div class="acts" style="margin-top:0">${form1(url, "copy", "Kopieren")}${form1(url, "delete", "Löschen …", "bd")}</div></div>` : ""}</div></div>`;
+  <div><div class="c"><h2>Vorschau</h2><div class="u">So etwa sieht es beim Nutzer aus (dort eine Frage je Schritt)</div>${previewHtml(def, I)}<div class="acts"><span class="u">Testcode: <span class="code">${e(code)}</span></span></div></div>
+  ${s ? `<div class="c" style="margin-top:10px"><div class="acts" style="margin-top:0">${form1(url, "copy", "Kopieren")}${form1(url, "delete", "Löschen …", "bd")}</div></div>` : ""}</div></div>${IMG_JS}`;
 }
 
-function resultsHtml({ s, rows, today, modules, ok = "", error = "" }) {
+function resultsHtml({ s, rows, today, modules, ok = "", error = "", I = {} }) {
   const url = `/umfragen/${s.id}`, st = stateOf(s, today), qs = parseQ(s), A = aggregate(qs, rows);
   const pct = (n, base) => (base ? Math.round((100 * n) / base) : 0);
   const bar = (t, n, base) => `<div class="hb"><div><span>${e(t)}</span><span><b>${pct(n, base)} %</b> · ${n}</span></div><i style="width:${pct(n, base)}%"></i></div>`;
@@ -340,7 +403,7 @@ function resultsHtml({ s, rows, today, modules, ok = "", error = "" }) {
       sub = `${TYPES[q.type]}${q.type === "multi" ? " · Anteil der Antwortenden, zusammen auch über 100 %" : ""}`;
       body = q.options.map((o, k) => bar(o, x.counts[k], x.n)).join("");
     }
-    return `<div class="c"><h2>${i + 1}. ${e(q.text)}</h2><div class="u">${sub}</div>${body}</div>`;
+    return `<div class="c"><h2>${i + 1}. ${e(q.text)}</h2><div class="u">${sub}</div>${thumbs(q, I)}${body}</div>`;
   }).join("");
   const info = st === "test" ? "Testantworten – werden beim Veröffentlichen gelöscht" : st === "geplant" ? `Startet am ${dmy(s.from_day)}, läuft bis ${dmy(s.to_day)}` : st === "laeuft" ? `Läuft bis ${dmy(s.to_day)}` : `Beendet am ${dmy(endDay(s))} · Antworten werden 12 Monate danach gelöscht`;
   const change = st === "laeuft" || st === "geplant" ? `<form method="post" action="${url}" class="c sfr chg"><b>Ändern</b><label>bis <input type="date" name="to" value="${e(s.to_day)}"></label>
@@ -392,8 +455,8 @@ export async function surveyDash({ DB, id, csvOnly, form, query, nowMs, modules 
   const st = s ? stateOf(s, today) : "neu";
   const editable = st === "neu" || st === "entwurf" || st === "test";
   const count = async () => (s ? (await DB.prepare("SELECT COUNT(*) n FROM answers WHERE sid=?").bind(s.id).first()).n : 0);
-  const editor = async (def, extra = {}, code = 200) => ({ code, html: editorHtml({ s, def, today, modules, code: await testCode(DB), tests: await count(), ...extra }) });
-  const results = async (extra = {}, code = 200) => ({ code, html: resultsHtml({ s: await getSurvey(DB, s.id), rows: await answerRows(DB, s.id), today, modules, ...extra }) });
+  const editor = async (def, extra = {}, code = 200) => ({ code, html: editorHtml({ s, def, today, modules, code: await testCode(DB), tests: await count(), I: await loadImages(DB, def.questions), ...extra }) });
+  const results = async (extra = {}, code = 200) => ({ code, html: resultsHtml({ s: await getSurvey(DB, s.id), rows: await answerRows(DB, s.id), today, modules, I: await loadImages(DB, parseQ(s)), ...extra }) });
 
   if (!form) {
     if (!s) {
@@ -453,6 +516,13 @@ export async function surveyDash({ DB, id, csvOnly, form, query, nowMs, modules 
   if (!editable) return results({ error: "Fragen und Zielgruppe einer veröffentlichten Umfrage sind gesperrt." }, 409);
 
   const def = readForm(form, modules);
+  if (editable) {   /* Build 16: neue Bilder speichern, „✕ Bild“ */
+    const errors = await addImages(DB, form, def, today);
+    const x = /^imgdel:(\d):(\d)$/.exec(act);
+    if (x && def.questions[+x[1]]) def.questions[+x[1]].img.splice(+x[2], 1);
+    if (errors.length) return editor(def, { errors }, 400);
+    if (x) return editor(def, { dirty: true });
+  }
   const m = /^(up|down|del|add):([a-z0-9]+)$/.exec(act);
   if (m) {
     const i = +m[2], q = def.questions;
@@ -477,7 +547,7 @@ export async function surveyDash({ DB, id, csvOnly, form, query, nowMs, modules 
   return { code: 400 };
 }
 
-export const SURVEY_CSS = `.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}.bar2 .flt{margin:0}
+export const SURVEY_CSS = `.qims{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qim{margin:6px 0;max-width:220px}.qim img{display:block;max-width:100%;max-height:260px;border-radius:8px;border:1px solid #3a3a38;margin-bottom:4px}.qim figcaption{font-size:.78rem;color:#8d8c84}.drop{display:block;border:1.5px dashed #2dd4bf;border-radius:10px;padding:10px;margin-top:6px;font-size:.85rem;cursor:pointer}.drop input{display:block;margin-top:6px;max-width:100%}.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}.bar2 .flt{margin:0}
 .b1,.b2,.bd,.bs{display:inline-block;font:inherit;font-weight:700;border-radius:99px;padding:7px 16px;cursor:pointer;text-decoration:none;border:1px solid #3a3a38;background:none;color:#f0efec;line-height:1.3}
 .b1{background:#2dd4bf;border-color:#2dd4bf;color:#042f2e}.bd{border-color:#7f1d1d;color:#fecaca}.bs{padding:5px 12px;font-size:.82rem;color:#c3c2b7}.bl{background:none;border:0;color:#8d8c84;text-decoration:underline;cursor:pointer;font:inherit;font-size:.76rem;padding:0 4px}
 .s-run{background:#134e4a;color:#5eead4}.s-tst{background:#78350f;color:#fde68a}.s-pln{background:#1e3a8a;color:#bfdbfe}.s-drf{background:#334155;color:#cbd5e1}.s-end{background:#262624;color:#8d8c84}

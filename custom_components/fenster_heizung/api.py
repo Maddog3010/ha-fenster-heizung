@@ -2467,8 +2467,8 @@ async def ws_stats(hass: HomeAssistant, connection, msg: dict) -> None:
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "fenster_heizung/surveys",
-    vol.Required("act"): vol.In(["get", "refresh", "opts", "code", "shown", "later", "never", "answer", "send", "withdraw", "forget"]),
-    vol.Optional("sid"): vol.All(str, vol.Match(r"^[0-9a-f]{12}$")),
+    vol.Required("act"): vol.In(["get", "refresh", "opts", "code", "shown", "later", "never", "answer", "send", "withdraw", "forget", "img"]),
+    vol.Optional("sid"): vol.All(str, vol.Match(r"^[0-9a-f]{12}$")), vol.Optional("iid"): vol.All(str, vol.Match(r"^[0-9a-f]{12}$")),
     vol.Optional("answers"): dict, vol.Optional("on"): bool, vol.Optional("popup"): bool, vol.Optional("code"): vol.All(str, vol.Length(max=20)),
 })
 @websocket_api.async_response
@@ -2479,6 +2479,9 @@ async def ws_surveys(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Umfragen sind noch nicht bereit")
         return
     act, sid, res = msg["act"], msg.get("sid", ""), {}
+    if act == "img":
+        connection.send_result(msg["id"], {"src": await srv.async_image(msg.get("iid", ""))})
+        return
     if act == "refresh":
         res = await srv.async_refresh()
     elif act == "opts":

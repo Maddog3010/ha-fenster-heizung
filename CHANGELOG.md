@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.11.5.9] - 2026-12-05
+
+Ergänzung zu `2026.11.5.8`.
+
+### Neu
+- **Umfragen mit Screenshots:** Fragen können jetzt bis zu drei Bilder zeigen, z. B. von einer neuen Funktion. Antippen vergrößert das Bild. Home Assistant holt die Bilder vom Statistik-Server.
+
 ## [2026.11.5.8] - 2026-12-04
 
 Ergänzung zu `2026.11.5.7`.

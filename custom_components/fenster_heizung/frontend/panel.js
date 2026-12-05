@@ -813,9 +813,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]},{"v":"2026.11.5.1","d":"2026-11-30","t":["Behoben: Modul 20 · Abrechnungen"],"c":[]}];
+const REL = [{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]},{"v":"2026.11.5.2","d":"2026-11-30","t":["Behoben: Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.11.5.8";
+const FE_VER = "2026.11.5.9";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4411,6 +4411,7 @@ const CSS_UMF = `
 .stsrows.umfmine>div{display:block}.stsrows.umfmine span{display:block;font-size:.78rem}.stsrows.umfmine b{display:block;text-align:left;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
 .umfopts{margin-top:12px}
+.umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -17691,6 +17692,19 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return m.mode === "res" ? this._umfResHtml(s) : this._umfQHtml(s);
   }
+  /* Screenshots zur Frage: werden über Home Assistant geholt, Antippen vergrößert */
+  _umfImgs(q) {
+    const C = this._umfIC = this._umfIC || {};
+    return (q.img || []).map((x) => {
+      if (C[x.id] === undefined) {
+        C[x.id] = null;
+        const done = (src) => { C[x.id] = src; if (this._modal && this._modal.type === "umf") this._renderModal(); };
+        this._hass.callWS({ type: "fenster_heizung/surveys", act: "img", iid: x.id }).then((r) => done(r.src || "")).catch(() => done(""));
+      }
+      const src = C[x.id], big = this._modal && this._modal.zoom === x.id;
+      return `<figure class="umfimg${big ? " big" : ""}">${src ? `<button data-act="umfzoom" data-k="${x.id}" aria-label="${big ? "Bild verkleinern" : "Bild vergrößern"}"><img src="${src}" alt="${esc(x.cap || "Screenshot")}"></button>` : `<div class="mut sm">${src === "" ? "Bild nicht erreichbar" : "Bild wird geladen …"}</div>`}${x.cap ? `<figcaption class="mut sm">${esc(x.cap)}</figcaption>` : ""}</figure>`;
+    }).join("");
+  }
   _umfQHtml(s) {
     const m = this._modal, n = s.questions.length, i = Math.min(m.step, n - 1), q = s.questions[i], v = m.ans[q.id], last = i === n - 1;
     const pick = (on, round, t, val) => `<button class="ehchk${on ? " on" : ""}" data-act="umfpick" data-k="${val}" role="${round ? "radio" : "checkbox"}" aria-checked="${on}"><i class="${round ? "umfr" : ""}">${on ? ic("check", 16) : ""}</i><span>${t}</span></button>`;
@@ -17711,7 +17725,7 @@ class FensterHeizungPanel extends HTMLElement {
       : `<button class="btn2 pri" id="umfgo" data-act="umfnext"${next ? "" : " disabled"}>Weiter</button>`;
     const sub = `${s.state === "test" ? "Test · " : ""}${n > 1 ? `Frage ${i + 1} von ${n}` : "Eine Frage"}${i ? "" : ` · ${this._umfMin(s)}`}`;
     return this._umfWrap(esc(s.title), sub, `${n > 1 ? `<div class="umfprog" aria-hidden="true">${s.questions.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>` : ""}
-      <div class="umfq">${esc(q.text)}${q.type === "text" ? ` <small>(freiwillig)</small>` : q.type === "multi" ? ` <small>(mehrere möglich)</small>` : ""}</div>${body}
+      <div class="umfq">${esc(q.text)}${q.type === "text" ? ` <small>(freiwillig)</small>` : q.type === "multi" ? ` <small>(mehrere möglich)</small>` : ""}</div>${this._umfImgs(q)}${body}
       ${last ? `<div class="gbox"><b>Das wird gesendet</b><span id="umfbox">${this._umfSendBox(s, m.ans)}</span><br><span class="mut">Kein Name, keine Räume, keine Geräte, keine Messwerte.</span></div>` : ""}
       ${m.err ? `<div class="umfmsg" role="alert">${this._umfErr(m.err)}</div>` : ""}
       <div class="gbtns umffoot">${dead ? `<button class="btn2 pri" data-act="umfx">Schließen</button>` : back + go}</div>
@@ -17813,6 +17827,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "umfx") { this._umfKeep(); if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); }
     else if (a === "umflist") { this._umfList(); }
     else if (a === "umfitem") this._umfOpen(id, { from: "list" });
+    else if (a === "umfzoom") { m.zoom = m.zoom === k ? "" : k; this._renderModal(); }
     else if (a === "umfpick" && q) { const v = k === "na" ? "na" : +k; if (q.type === "multi") { const l = m.ans[q.id] || []; m.ans[q.id] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v].sort(); } else m.ans[q.id] = v; this._renderModal(); }
     else if (a === "umfstar" && q) { m.ans[q.id] = +k; this._renderModal(); }
     else if (a === "umfnext" && s) { if (this._umfDone(q, m.ans[q.id])) { m.step = Math.min(s.questions.length - 1, m.step + 1); m.err = ""; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; } }
