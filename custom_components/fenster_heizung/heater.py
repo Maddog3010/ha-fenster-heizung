@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .diag import diag_expect, diag_log
 from .const import (
+    is_heating,
     CONF_NOTIFY_SERVICE,
     CONF_ROOM_TEMP,
     CONF_THERMOSTATS,
@@ -256,7 +257,7 @@ class HeaterRoom:
             return
         for eid in ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is None or st.state not in HEATING_MODES:
+            if st is None or not is_heating(st):
                 continue
             self.saved[eid] = {"hvac_mode": st.state, "temperature": st.attributes.get("temperature")}
             if "off" in (st.attributes.get("hvac_modes") or []):

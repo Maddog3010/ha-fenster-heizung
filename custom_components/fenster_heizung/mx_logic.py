@@ -216,7 +216,7 @@ def valve(state: str | None, attrs: dict[str, Any] | None) -> float:
     act = a.get("hvac_action")
     if act is not None:
         return 1.0 if act == "heating" else 0.0
-    if state in ("heat", "auto"):
+    if state in ("heat", "auto", "heat_cool"):
         cur, tg = a.get("current_temperature"), a.get("temperature")
         if isinstance(cur, (int, float)) and isinstance(tg, (int, float)):
             return 1.0 if cur < tg - 0.2 else 0.0

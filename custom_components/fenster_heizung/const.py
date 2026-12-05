@@ -46,6 +46,20 @@ SIGNAL_UPDATE = "fenster_heizung_update_{}"
 
 HEATING_MODES = ("heat", "auto")
 
+
+def is_heating(st) -> bool:
+    """Thermostat im Heizbetrieb. „heat_cool“ (z. B. Tuya) zählt nur mit einer einzelnen Solltemperatur, nicht mit Temperaturbereich."""
+    if st.state in HEATING_MODES:
+        return True
+    t = st.attributes.get("temperature")
+    return st.state == "heat_cool" and isinstance(t, (int, float))
+
+
+def heat_cool_single(attrs) -> bool:
+    """Gerät kennt „heat_cool“ mit einer Solltemperatur (Bit 1) und ohne Bereich (Bit 2) – darf so eingeschaltet werden."""
+    f = int(attrs.get("supported_features") or 0)
+    return "heat_cool" in (attrs.get("hvac_modes") or []) and bool(f & 1) and not f & 2
+
 MODE_ACTIVE = "regelung_aktiv"
 MODE_PAUSED = "heizung_pausiert"
 MODE_WINDOW_ONLY = "nur_fenstermeldung"

@@ -30,7 +30,7 @@ def _build():
         return lambda: t.update(off=True)
 
     env: dict[str, Any] = {
-        "Any": Any, "HEATING_MODES": ("heat", "auto"), "CONF_THERMOSTATS": "thermostats", "CONF_SETBACK_TEMP": "setback", "DEFAULT_SETBACK_TEMP": 12.0,
+        "Any": Any, "HEATING_MODES": ("heat", "auto"), "is_heating": lambda st: st.state in ("heat", "auto") or (st.state == "heat_cool" and isinstance(st.attributes.get("temperature"), (int, float))), "CONF_THERMOSTATS": "thermostats", "CONF_SETBACK_TEMP": "setback", "DEFAULT_SETBACK_TEMP": 12.0,
         "PENDING_SECONDS": 60, "PENDING_TRIES": 3, "VERIFY_SECONDS": 90, "async_call_later": later,
         "hs_logic": lambda _x: {"auto_resume": False}, "hs_lookup": lambda *_a: None,
         "diag_log": lambda _h, lvl, msg, **k: diag.append((lvl, msg)),

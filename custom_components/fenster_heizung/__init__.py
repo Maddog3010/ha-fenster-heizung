@@ -53,6 +53,7 @@ from .wallbox import WallboxManager
 from .backup import SafeStore
 from .eingabe import EingabeFehler
 from .const import (
+    is_heating, heat_cool_single,
     ACTION_OFF,
     CONF_ACTION,
     CONF_ROOM_TEMP,
@@ -304,7 +305,7 @@ class WindowController:
             return MODE_WINDOW_ONLY
         for eid in self.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is not None and st.state in HEATING_MODES:
+            if st is not None and is_heating(st):
                 return MODE_ACTIVE
         return MODE_WINDOW_ONLY
 
@@ -679,7 +680,7 @@ class WindowController:
     def _room_temps(self) -> tuple[float, float] | None:
         for eid in self.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is None or st.state not in HEATING_MODES:
+            if st is None or not is_heating(st):
                 continue
             cur, tgt = st.attributes.get("current_temperature"), st.attributes.get("temperature")
             if isinstance(cur, (int, float)) and isinstance(tgt, (int, float)):
@@ -760,11 +761,13 @@ class WindowController:
             st = self.hass.states.get(eid)
             if st is None:
                 continue
-            if st.state not in HEATING_MODES:
+            if not is_heating(st):
                 if st.state != "off" or mode not in HEATING_MODES:
                     continue  # anderer Modus (z. B. cool) oder "nicht einschalten"
                 modes = st.attributes.get("hvac_modes") or []
                 target = next((m for m in (mode, "heat", "auto") if m in modes), None)
+                if target is None and heat_cool_single(st.attributes):
+                    target = "heat_cool"
                 if target is None:
                     continue
                 await self._call("set_hvac_mode", eid, hvac_mode=target)
@@ -807,7 +810,7 @@ class WindowController:
             elif not self.active and not self._heating_off():
                 for eid, value in saved.items():  # ohne Plan: vorherige Temperaturen zurück
                     st = self.hass.states.get(eid)
-                    if st is not None and st.state in HEATING_MODES:
+                    if st is not None and is_heating(st):
                         await self._call("set_temperature", eid, temperature=value)
             return
         if self._away_temp is None:  # Eintritt: aktuelle Solltemperaturen merken
@@ -815,7 +818,7 @@ class WindowController:
             for eid in self.cfg[CONF_THERMOSTATS]:
                 st = self.hass.states.get(eid)
                 value = st.attributes.get("temperature") if st else None
-                if st is not None and st.state in HEATING_MODES and isinstance(value, (int, float)):
+                if st is not None and is_heating(st) and isinstance(value, (int, float)):
                     self._away_saved[eid] = float(value)
         self._away_temp = float(temp)
         self._plan_key = None
@@ -881,7 +884,7 @@ class WindowController:
             span_txt = f"{str(cfg[CONF_BLOCK_FROM])[:5]} bis {str(cfg[CONF_BLOCK_TO])[:5]} Uhr"
             add("info", f"Sperrzeit {span_txt} ist {'aktiv' if blocked else 'nicht aktiv'}")
         states = [hass.states.get(e) for e in cfg[CONF_THERMOSTATS]]
-        heating = [s for s in states if s is not None and s.state in HEATING_MODES]
+        heating = [s for s in states if s is not None and is_heating(s)]
         if heating:
             add("info", f"{len(heating)} von {len(states)} Thermostaten im Heizbetrieb")
         elif not self.active:
@@ -1144,7 +1147,7 @@ class WindowController:
             st = self.hass.states.get(eid)
             # nur Thermostate im Heizbetrieb (heat/auto) werden angefasst;
             # "off" und alle anderen Modi bleiben unberührt
-            if st is None or st.state not in HEATING_MODES:
+            if st is None or not is_heating(st):
                 continue
             # Ein Thermostat, das vom letzten Mal noch vorgemerkt ist (war beim Zurückstellen nicht erreichbar), behält seinen echten
             # früheren Stand; sonst würde die Absenkung (z. B. 5 °C) als „früherer Stand“ gemerkt.
@@ -1236,7 +1239,7 @@ class WindowController:
         low = self.cfg.get(CONF_SETBACK_TEMP, DEFAULT_SETBACK_TEMP)
         for eid in self.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
-            if st is None or st.state not in HEATING_MODES:
+            if st is None or not is_heating(st):
                 continue
             cur, want = st.attributes.get("temperature"), self._last_restored.get(eid)
             mn = st.attributes.get("min_temp")
