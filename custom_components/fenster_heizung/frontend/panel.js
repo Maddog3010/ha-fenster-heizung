@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]}];
+const REL = [{"v":"2026.12.1n5","d":"2026-12-05","t":["Startseite · Neu","Startseite · Energie","Anpassen"],"c":[]},{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1n4";
+const FE_VER = "2026.12.1n5";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4435,6 +4435,28 @@ const CSS_UMF = `
 .umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
 .umfopts{margin-top:12px}
 .umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
+`;
+/* Startseite Neu (Next): Kopf, Kennzahlen-Reihe, Statuschip, Zeile. Farben nur aus den Theme-Variablen, dunkel und hell. */
+const CSS_S2 = `
+.s2kopf{margin-bottom:14px}
+.s2hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.s2gr{min-width:0}.s2gr b{display:block;font-size:1.35rem;font-weight:700;color:var(--primary-text-color);overflow-wrap:anywhere}.s2gr small{color:var(--mut);font-size:.85rem}
+button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.s2chip{display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:rgba(127,127,127,.08);color:var(--primary-text-color)}
+.s2chip.z-ok{background:color-mix(in srgb,var(--green) 16%,transparent);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.s2chip.z-hint{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 50%,var(--line))}
+.s2chip.z-warn{background:color-mix(in srgb,#f87171 18%,transparent);border-color:color-mix(in srgb,#f87171 55%,var(--line))}
+.s2kr{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.s2kz{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:44px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--primary-text-color);cursor:pointer;font:inherit;min-width:0}
+.s2kz small{color:var(--mut);font-size:.78rem}.s2kz b{font-size:1.5rem;font-weight:700;line-height:1.15}.s2kz b i{font-style:normal;font-size:.85rem;font-weight:500;color:var(--mut);margin-left:4px}.s2kz em{font-style:normal;font-size:.78rem;color:var(--mut)}
+.s2kz.g{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.s2kz.g b{color:var(--green)}.s2kz.a b{color:var(--amber)}.s2kz.b b{color:var(--slate)}
+.s2kz:focus-visible,.s2r:focus-visible,button.s2st:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.card.s2c{border-radius:18px}.card.s2ev{padding:6px;margin-top:10px}
+.s2r{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 10px;border:0;border-radius:14px;background:none;color:var(--primary-text-color);font:inherit;text-align:left;cursor:pointer}
+.s2ri{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(127,127,127,.12);flex:none}
+.s2rx{flex:1;min-width:0}.s2rx b{display:block;overflow-wrap:anywhere}.s2rx small{color:var(--mut)}.s2rv{font-weight:700;white-space:nowrap}
+@media (min-width:560px){.s2kr.n4,.s2kr.n3{grid-template-columns:repeat(4,minmax(0,1fr))}.s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.mublks.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.s2gr b{font-size:1.6rem}}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -8579,7 +8601,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -13625,7 +13647,7 @@ class FensterHeizungPanel extends HTMLElement {
   _hzCfg() {
     const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}, b = l.bub || {}, known = Object.keys(HZ_NAMES), o = (Array.isArray(l.order) ? l.order : []).filter((x) => known.includes(x));
     return {
-      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
+      look: l.look === "classic" ? "classic" : "new", v2: l.v2 === "classic" ? "classic" : "neu", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
       order: [...o, ...known.filter((x) => !o.includes(x))], hidden: (Array.isArray(l.hidden) ? l.hidden : []).filter((x) => known.includes(x)),
       bub: { ids: (Array.isArray(b.ids) ? b.ids : HZ_BUB_DEF).filter((x) => HZ_BUBS.includes(x)).slice(0, 8), warn: b.warn !== false, tap: b.tap === "module" ? "module" : "block" },
     };
@@ -13802,16 +13824,16 @@ class FensterHeizungPanel extends HTMLElement {
   /* Seite */
   _hzPage() {
     const adm = this._admin(), edit = this._edit && adm, c = this._hzCfg(), hints = this._hzHints();
-    const nw = this._hzNew(); if (nw) { this._hzHoldBind(); this._hzLpBind(); }
-    const B = { zuhause: this._hzZuhause(hints), wetter: nw ? this._hzWetterN() : this._hzWetter(), personen: nw ? this._hzPersonenN() : this._hzPersonen(), hinweise: this._hzHinweise(hints), alarm: nw ? this._hzAlarmN() : this._hzAlarm(), energie: this._hzEnergie(), muell: this._hzMuell() };
+    const nw = this._hzNew(), v2 = this._s2On(); if (nw) { this._hzHoldBind(); this._hzLpBind(); }
+    const B = { zuhause: this._hzZuhause(hints), wetter: nw ? this._hzWetterN() : this._hzWetter(), personen: nw ? this._hzPersonenN() : this._hzPersonen(), hinweise: this._hzHinweise(hints), alarm: nw ? this._hzAlarmN() : this._hzAlarm(), energie: v2 ? this._s2Energie() : this._hzEnergie(), muell: this._hzMuell() };
     const eb = edit ? `<div class="banner">${ic("grip", 18)}<div>Ziehe die Karten an den Griffen, um sie zu verschieben. Mit dem Auge blendest du eine Karte aus. <button class="lnk" data-act="hzreset">Zurücksetzen</button></div></div>` : "";
-    const bub = this._labOn("sb") ? (edit ? `<div class="hzbe"><div class="etag">${ic("layers", 16)}Bubbles (Lab)<button class="eyeb" data-act="hzbubopen">${ic("sliders", 16)}<span>Inhalt wählen</span></button></div>${this._hzBubs()}</div>` : this._hzBubs()) : "";
+    const bub = !v2 && this._labOn("sb") ? (edit ? `<div class="hzbe"><div class="etag">${ic("layers", 16)}Bubbles (Lab)<button class="eyeb" data-act="hzbubopen">${ic("sliders", 16)}<span>Inhalt wählen</span></button></div>${this._hzBubs()}</div>` : this._hzBubs()) : "";
     const blocks = c.order.filter((id) => B[id] && (edit || !c.hidden.includes(id))).map((id) => {
       const hid = c.hidden.includes(id);
-      return `<section class="blk mub ${HZ_WIDE.includes(id) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
+      return `<section class="blk mub ${(v2 ? id === "zuhause" : HZ_WIDE.includes(id)) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
       ${edit ? `<div class="etag"><span class="grip" data-handle title="Verschieben">${ic("grip", 18)}</span>${HZ_NAMES[id]}<button class="eyeb" data-act="hzhide" data-k="${id}" aria-pressed="${!hid}" aria-label="${HZ_NAMES[id]} ${hid ? "einblenden" : "ausblenden"}" title="${hid ? "Einblenden" : "Ausblenden"}">${ic(hid ? "eyeOff" : "eye", 18)}<span>${hid ? "Ausgeblendet" : "Sichtbar"}</span></button></div>` : ""}${B[id]}</section>`;
     }).join("");
-    const out = `${this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
+    const out = `${v2 ? this._s2Kopf(hints) : this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks${v2 ? " s2" : ""}">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
     return nw ? this._hzWrap(out) : out;
   }
   _hzAct(a, b) {
@@ -13842,6 +13864,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "hzback") { this._modal = { type: "hzset" }; this._renderModal(); return; }
     if (a === "hzhide") { const h = this._hzCfg().hidden; this._hzSave({ hidden: h.includes(k) ? h.filter((x) => x !== k) : [...h, k] }); return; }
     if (a === "hzreset") { this._hzSave({ order: Object.keys(HZ_NAMES), hidden: [] }); this._toast("Anordnung zurückgesetzt"); return; }
+    if (a === "hzv2") { this._hzSave({ v2: k === "classic" ? "classic" : "neu" }); return; }
     if (a === "hzlook") { this._hzSave({ look: k === "classic" ? "classic" : "new" }); return; }
     if (a === "hzsw") { const c = this._hzCfg(); if (k === "amp") this._hzSave({ amp: !c.amp }); else if (k === "on") this._hzSave({ on: !c.on }); else if (k === "greet") this._hzSave({ greet: !c.greet }); else if (k === "ctl") this._hzSave({ ctl: !c.ctl }); else if (k === "warn") this._hzSave({ bub: { ...c.bub, warn: !c.bub.warn } }); return; }
     if (a === "hzopenm") { this._hzSave({ open: k === "last" ? "last" : "start" }); return; }
@@ -13987,6 +14010,7 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="lsec" style="margin-top:12px">${ic("palette", 15)}Darstellung</div>
       <div class="vrow"><span>Optik<small class="mut" style="display:block">Neu: HD-Symbole, Zustandsfarben und runde Bubbles. Wie bisher: Kacheln mit einfachen Symbolen.</small></span><span class="gschs">${chip("hzlook", "new", "Neue Optik", c.look !== "classic")}${chip("hzlook", "classic", "Wie bisher", c.look === "classic")}</span></div>
       ${c.look !== "classic" ? `<div class="vrow"><span>Kachelgröße<small class="mut" style="display:block">S: nur die Zahl. M: Zahl mit Ring oder Mini-Verlauf. L: mit großem Verlauf der letzten 24 Stunden.</small></span><span class="gschs">${chip("hzksize", "s", "S", this._hzKs() === "s")}${chip("hzksize", "m", "M", this._hzKs() === "m")}${chip("hzksize", "l", "L", this._hzKs() === "l")}</span></div>` : ""}
+      ${vnext(this._ver) && c.look !== "classic" ? `<div class="vrow"><span>Startseite<small class="mut" style="display:block">Neu: Kennzahlen, Hinweise als Zeilen, auf großen Bildschirmen zwei Spalten. Nur in der Next-Version.</small></span><span class="gschs">${chip("hzv2", "neu", "Neu", c.v2 !== "classic")}${chip("hzv2", "classic", "Klassisch", c.v2 === "classic")}</span></div>` : ""}
       ${c.look !== "classic" ? this._hzLook4(chip) : ""}
       ${c.look !== "classic" ? `<div class="vrow"><span>Kopfbereich<small class="mut" style="display:block">Szene: Haus mit Tageszeit und Wetter, Gesamt-Ampel und Werten. Ampel: nur die Gesamt-Ampel als Zeile. Einfach: Kopfzeile in der Karte „Zuhause“ wie bisher.</small></span><span class="gschs">${chip("hzhead", "scene", "Szene", this._hzHead() === "scene")}${chip("hzhead", "text", "Ampel", this._hzHead() === "text")}${chip("hzhead", "simple", "Einfach", this._hzHead() === "simple")}</span></div>` : ""}`;
   }
@@ -14505,6 +14529,41 @@ class FensterHeizungPanel extends HTMLElement {
       this._hzLpT = setTimeout(() => { this._hzLpT = null; this._hzLP = Date.now(); this._modal = { type: "hzqm", k }; this._renderModal(); }, 600);
     });
     ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach((t) => sr.addEventListener(t, (ev) => { if (t !== "pointermove" || (ev.movementX * ev.movementX + ev.movementY * ev.movementY) > 16) stop(); }, true));
+  }
+  /* ================= Startseite Neu (Next, P2) =================
+     Bausteine: Kopf mit Status-Chip, Kennzahlen-Reihe, Karte mit Kopf (.s2c), Kennzahl-Kachel (.s2kz), Zeile (.s2r).
+     Die Seite nutzt die vorhandenen Datenfunktionen und Blöcke weiter (Reihenfolge, Ein- und Ausblenden bleiben).
+     Aktiv nur in der Next-Version, per Schalter „Startseite: Neu / Klassisch“ umschaltbar. Keine Bubbles. */
+  _s2On() { const c = this._hzCfg(); return vnext(this._ver) && c.look !== "classic" && c.v2 !== "classic"; }
+  /* Baustein: Chip mit Zustand (ok / hint / warn) */
+  _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
+  /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul */
+  _s2Kz(lbl, val, unit, sub, mod, z) {
+    return `<button class="s2kz${z ? ` ${z}` : ""}" data-act="hzgo" data-k="${mod}"><small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em></button>`;
+  }
+  /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe */
+  _s2Kopf(hints) {
+    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), o = this._out(), N = this._enOn() ? this._enNow() : null, tap = L.n || L.info;
+    const kz = [];
+    if (N) {
+      kz.push(this._s2Kz("Solar", num(N.pv / 1000, 1), "kW", N.pv > 50 ? "erzeugt" : "keine Sonne", "en", N.pv > 50 ? "g" : ""));
+      kz.push(this._s2Kz("Haus", num(N.house / 1000, 1), "kW", "Verbrauch", "en", ""));
+      kz.push(N.exp > 0 ? this._s2Kz("Netz", num(N.exp / 1000, 1), "kW", "Einspeisung", "en", "g") : this._s2Kz("Netz", num(N.imp / 1000, 1), "kW", N.imp > 0 ? "Bezug" : "ausgeglichen", "en", N.imp > 0 ? "a" : ""));
+      if (N.soc != null) kz.push(this._s2Kz("Akku", num(N.soc, 0), "%", N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "en", ""));
+    }
+    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", "", o.t <= 0 ? "b" : ""));
+    return `<div class="s2kopf"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
+      <${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}></div>
+      ${kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}</div>${this._advCard ? this._advCard() : ""}`;
+  }
+  /* Energie: große Kachel mit Netz, Haus, Solar, Speicher; E-Auto als eigene Zeile nur mit Modul 8 */
+  _s2Energie() {
+    if (!this._enOn()) return ""; const N = this._enNow(); if (!N) return "";
+    const E = this._mdState().on.ev ? this._evStartK() : null, mini = this._m3ScMini(N);
+    const t = (l, v, s, c) => this._labTile(l, v, s, c);
+    const net = N.exp > 0 ? t("Netz", `${num(N.exp / 1000, 1)} kW`, "Einspeisung", "green") : t("Netz", `${num(N.imp / 1000, 1)} kW`, N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "amber" : "");
+    const ev = E ? `<button class="s2r" data-act="hzgo" data-k="ev"><span class="s2ri">${ic("car", 20)}</span><span class="s2rx"><b>${esc(E.name || "E-Auto")}</b><small>${E.chg ? "lädt" : "steht"}</small></span><span class="s2rv">${E.est ? "≈ " : ""}${num(E.soc, 0)} %</span></button>` : "";
+    return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
   }
   /* ================= Tablet-Modus (3.0.2.12) =================
      Eine eigene Oberfläche für Wandtablets: große Bedienflächen, untere Knopfleiste, Ruhemodus, PIN für die Einstellungen.

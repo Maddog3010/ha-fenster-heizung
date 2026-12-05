@@ -1,0 +1,33 @@
+"""Startseite Neu (Next): Bausteine, Schalter und Einbindung stehen im Panel."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PARTS = ROOT / "frontend-src" / "parts"
+PANEL = ROOT / "custom_components" / "fenster_heizung" / "frontend" / "panel.js"
+
+
+def test_bausteine_und_einbindung():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    for fn in ("_s2On()", "_s2Chip(", "_s2Kz(", "_s2Kopf(", "_s2Energie("):
+        assert fn in neu
+    start = (PARTS / "12c-start.js").read_text(encoding="utf-8")
+    assert "this._s2On()" in start and "this._s2Kopf(hints)" in start and "this._s2Energie()" in start
+    assert 'a === "hzv2"' in start and 'v2: l.v2 === "classic"' in start
+
+
+def test_nur_in_next_und_ohne_bubbles():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "vnext(this._ver)" in neu
+    assert "!v2 && this._labOn" in (PARTS / "12c-start.js").read_text(encoding="utf-8")
+
+
+def test_e_auto_zeile_nur_mit_modul_8():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "this._mdState().on.ev ? this._evStartK() : null" in neu
+
+
+def test_css_nutzt_theme_variablen_und_zwei_spalten():
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert "var(--card)" in css and "var(--line)" in css and "min-width:900px" in css and "min-height:44px" in css
+    assert "CSS_S2" in (PARTS / "06-ereignisse-raumoptionen.js").read_text(encoding="utf-8")
+    assert ".s2kopf" in PANEL.read_text(encoding="utf-8")

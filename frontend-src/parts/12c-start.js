@@ -4,7 +4,7 @@
   _hzCfg() {
     const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}, b = l.bub || {}, known = Object.keys(HZ_NAMES), o = (Array.isArray(l.order) ? l.order : []).filter((x) => known.includes(x));
     return {
-      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
+      look: l.look === "classic" ? "classic" : "new", v2: l.v2 === "classic" ? "classic" : "neu", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
       order: [...o, ...known.filter((x) => !o.includes(x))], hidden: (Array.isArray(l.hidden) ? l.hidden : []).filter((x) => known.includes(x)),
       bub: { ids: (Array.isArray(b.ids) ? b.ids : HZ_BUB_DEF).filter((x) => HZ_BUBS.includes(x)).slice(0, 8), warn: b.warn !== false, tap: b.tap === "module" ? "module" : "block" },
     };
@@ -181,16 +181,16 @@
   /* Seite */
   _hzPage() {
     const adm = this._admin(), edit = this._edit && adm, c = this._hzCfg(), hints = this._hzHints();
-    const nw = this._hzNew(); if (nw) { this._hzHoldBind(); this._hzLpBind(); }
-    const B = { zuhause: this._hzZuhause(hints), wetter: nw ? this._hzWetterN() : this._hzWetter(), personen: nw ? this._hzPersonenN() : this._hzPersonen(), hinweise: this._hzHinweise(hints), alarm: nw ? this._hzAlarmN() : this._hzAlarm(), energie: this._hzEnergie(), muell: this._hzMuell() };
+    const nw = this._hzNew(), v2 = this._s2On(); if (nw) { this._hzHoldBind(); this._hzLpBind(); }
+    const B = { zuhause: this._hzZuhause(hints), wetter: nw ? this._hzWetterN() : this._hzWetter(), personen: nw ? this._hzPersonenN() : this._hzPersonen(), hinweise: this._hzHinweise(hints), alarm: nw ? this._hzAlarmN() : this._hzAlarm(), energie: v2 ? this._s2Energie() : this._hzEnergie(), muell: this._hzMuell() };
     const eb = edit ? `<div class="banner">${ic("grip", 18)}<div>Ziehe die Karten an den Griffen, um sie zu verschieben. Mit dem Auge blendest du eine Karte aus. <button class="lnk" data-act="hzreset">Zurücksetzen</button></div></div>` : "";
-    const bub = this._labOn("sb") ? (edit ? `<div class="hzbe"><div class="etag">${ic("layers", 16)}Bubbles (Lab)<button class="eyeb" data-act="hzbubopen">${ic("sliders", 16)}<span>Inhalt wählen</span></button></div>${this._hzBubs()}</div>` : this._hzBubs()) : "";
+    const bub = !v2 && this._labOn("sb") ? (edit ? `<div class="hzbe"><div class="etag">${ic("layers", 16)}Bubbles (Lab)<button class="eyeb" data-act="hzbubopen">${ic("sliders", 16)}<span>Inhalt wählen</span></button></div>${this._hzBubs()}</div>` : this._hzBubs()) : "";
     const blocks = c.order.filter((id) => B[id] && (edit || !c.hidden.includes(id))).map((id) => {
       const hid = c.hidden.includes(id);
-      return `<section class="blk mub ${HZ_WIDE.includes(id) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
+      return `<section class="blk mub ${(v2 ? id === "zuhause" : HZ_WIDE.includes(id)) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
       ${edit ? `<div class="etag"><span class="grip" data-handle title="Verschieben">${ic("grip", 18)}</span>${HZ_NAMES[id]}<button class="eyeb" data-act="hzhide" data-k="${id}" aria-pressed="${!hid}" aria-label="${HZ_NAMES[id]} ${hid ? "einblenden" : "ausblenden"}" title="${hid ? "Einblenden" : "Ausblenden"}">${ic(hid ? "eyeOff" : "eye", 18)}<span>${hid ? "Ausgeblendet" : "Sichtbar"}</span></button></div>` : ""}${B[id]}</section>`;
     }).join("");
-    const out = `${this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
+    const out = `${v2 ? this._s2Kopf(hints) : this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks${v2 ? " s2" : ""}">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
     return nw ? this._hzWrap(out) : out;
   }
   _hzAct(a, b) {
@@ -221,6 +221,7 @@
     if (a === "hzback") { this._modal = { type: "hzset" }; this._renderModal(); return; }
     if (a === "hzhide") { const h = this._hzCfg().hidden; this._hzSave({ hidden: h.includes(k) ? h.filter((x) => x !== k) : [...h, k] }); return; }
     if (a === "hzreset") { this._hzSave({ order: Object.keys(HZ_NAMES), hidden: [] }); this._toast("Anordnung zurückgesetzt"); return; }
+    if (a === "hzv2") { this._hzSave({ v2: k === "classic" ? "classic" : "neu" }); return; }
     if (a === "hzlook") { this._hzSave({ look: k === "classic" ? "classic" : "new" }); return; }
     if (a === "hzsw") { const c = this._hzCfg(); if (k === "amp") this._hzSave({ amp: !c.amp }); else if (k === "on") this._hzSave({ on: !c.on }); else if (k === "greet") this._hzSave({ greet: !c.greet }); else if (k === "ctl") this._hzSave({ ctl: !c.ctl }); else if (k === "warn") this._hzSave({ bub: { ...c.bub, warn: !c.bub.warn } }); return; }
     if (a === "hzopenm") { this._hzSave({ open: k === "last" ? "last" : "start" }); return; }

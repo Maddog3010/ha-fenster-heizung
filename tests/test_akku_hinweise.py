@@ -86,3 +86,6 @@ def test_server_behaelt_abgeschaltete_akkus():
     off = ["sensor.a", "sensor.a", "binary_sensor.b", "light.c", "sensor.Ä", 7, {"x": 1}]
     assert ns["clean_layout"]({"start": {"batoff": off}})["start"]["batoff"] == ["sensor.a", "binary_sensor.b"]
     assert ns["clean_layout"]({"start": {"batoff": []}})["start"]["batoff"] == []
+    assert ns["clean_layout"]({"start": {"v2": "classic"}})["start"]["v2"] == "classic"  # Schalter Startseite Neu / Klassisch
+    assert ns["clean_layout"]({"start": {"v2": "neu"}})["start"]["v2"] == "neu"
+    assert "start" not in ns["clean_layout"]({"start": {"v2": "x"}})

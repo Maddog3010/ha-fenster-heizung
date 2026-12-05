@@ -2,6 +2,26 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n5] - 2026-12-05
+
+Fünfte next-Version: neue Startseite für Handy und Desktop. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Startseite · Neu:** Kopf mit Statuschip, Kennzahlen-Reihe (Solar, Haus, Netz, Akku), Hinweise als Zeilen, ab etwa 900 px Breite zwei Spalten
+- **Startseite · Energie:** E-Auto als eigene Zeile, nur wenn Modul 8 eingeschaltet ist
+- **Anpassen:** Schalter „Startseite: Neu / Klassisch“, nur in der Next-Version sichtbar
+
+### Geändert
+- **Startseite · Neu:** runde Kurzinfos (Bubbles) entfallen; Karten bleiben ein-/ausblendbar und verschiebbar
+- **Server:** speichert den Schalter `v2` der Startseite
+
+### Für Entwickler
+- Bausteine `_s2Chip`, `_s2Kz`, `_s2Kopf`, `_s2Energie` und `CSS_S2` (Theme-Variablen, dunkel und hell)
+
+### Hinweise
+- Alarm schalten bleibt unverändert; die alte Startseite bleibt über den Schalter wählbar
+- Tablet-Modus folgt in einer späteren n-Version
+
 ## [2026.12.1n4] - 2026-12-05
 
 Vierte next-Version: Zusatzmodule können dem Kern Fähigkeiten anbieten, Pilot ist Modul 17. Nur mit Sponsor Max nutzbar.

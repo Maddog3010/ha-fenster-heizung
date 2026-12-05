@@ -313,6 +313,8 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
         sc2: dict[str, Any] = {k: start[k] for k in ("on", "greet", "ctl") if isinstance(start.get(k), bool)}
         if start.get("open") in ("start", "last"):
             sc2["open"] = start["open"]
+        if start.get("v2") in ("neu", "classic"):  # next: neue Startseite oder klassische
+            sc2["v2"] = start["v2"]
         for key in ("order", "hidden"):
             v = start.get(key)
             if isinstance(v, list):
