@@ -7,7 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Neuaufbau, Schritt 5: Speicher-Katalog. Für Nutzer keine sichtbare Änderung.
 
 ### Für Entwickler
-- **Speicher-Katalog:** `kern/speicher_logic.py` erfasst alle 52 Speicher mit Art (sicher, einfach, geheim)
+- **Speicher-Katalog:** `kern/speicher_logic.py` erfasst alle 47 Speicher mit Art (sicher, einfach, geheim)
 - **Wächter-Test:** `tests/test_kern_speicher.py` schlägt an, wenn ein neuer Speicher fehlt oder `sponsor` und `extbak` als `SafeStore` angelegt werden
 - **Migration:** `migriere()` hebt Daten schrittweise auf eine neue Schema-Version und lässt sie bei Rückwechsel oder Fehler unverändert
 - **Tests:** 8 neue Tests (738 gesamt)
