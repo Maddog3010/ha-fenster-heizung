@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n3] - 2026-12-05
+
+Dritte next-Version: Der Überschuss-Probelauf meldet sich jetzt immer im Diagnose-Protokoll, nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Überschuss-Probelauf · Protokoll:** Ohne Abweichung blieb das Diagnose-Protokoll leer, jetzt steht beim Start immer eine Statuszeile
+
+### Geändert
+- **Statuszeile:** Sie nennt, wenn der Netz-Sensor nicht lesbar ist oder kein Elektroheizer und kein Heizstab mit PV-Regel gefunden wird
+- **Wiederholung:** Eine neue Zeile gibt es nur, wenn sich Verbraucher, Sensor oder Abweichungen ändern, nicht bei jeder Wattänderung
+
+### Für Entwickler
+- **Tests:** 747 gesamt, `_ueb_tick` mit Attrappen für alle vier Fälle
+
+### Hinweise
+- **Wo:** Modul 1 → Einstellungen → Ventile & Batterien → Reiter Protokoll, Raum „Kern“, erste Zeile etwa 90 Sekunden nach dem Start
+
 ## [2026.12.1n2] - 2026-12-05
 
 Zweite next-Version: Überschuss-Probelauf und Speicher-Katalog, nur mit Sponsor Max nutzbar.

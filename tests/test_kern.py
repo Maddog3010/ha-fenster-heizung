@@ -396,3 +396,31 @@ def test_ueberschuss_without_sensor_or_modules():
     assert d.ueberschuss()["frei"] is None
     d = _ueb_dienst({"sensor.netz": _St("100")}, {"general": _Gen({"sensor": "sensor.netz", "sign": "export"}), "wasser": _WW(True, pv_on=False)})
     assert d.ueberschuss()["zeilen"] == []   # Heizstab ohne PV-Regel zählt nicht
+
+
+def test_ueberschuss_tick_always_reports_status():
+    import asyncio
+
+    msgs = []
+    fake = types.ModuleType("fhk.diag")
+    fake.diag_log = lambda hass, level, msg, entity=None, room=None: msgs.append((room, msg))
+    sys.modules["fhk.diag"] = fake
+    try:
+        d = _ueb_dienst({}, {})                        # kein Sensor
+        asyncio.run(d._ueb_tick()); asyncio.run(d._ueb_tick())
+        assert len(msgs) == 1 and "Netz-Sensor" in msgs[0][1] and msgs[0][0] == "Kern"
+        msgs.clear()
+        d = _ueb_dienst({"sensor.netz": _St("500")}, {"general": _Gen({"sensor": "sensor.netz", "sign": "export"})})   # Sensor, aber kein Verbraucher
+        asyncio.run(d._ueb_tick())
+        assert len(msgs) == 1 and "kein Elektroheizer" in msgs[0][1]
+        msgs.clear()
+        gen = _Gen({"sensor": "sensor.netz", "sign": "export"})
+        d = _ueb_dienst({"sensor.netz": _St("3000")}, {"general": gen, "wasser": _WW(True)})   # läuft und passt: stimmt überein
+        asyncio.run(d._ueb_tick()); asyncio.run(d._ueb_tick())
+        assert len(msgs) == 1 and "stimmt mit dem Betrieb überein" in msgs[0][1]
+        msgs.clear()
+        d = _ueb_dienst({"sensor.netz": _St("2500")}, {"general": gen, "wasser": _WW(False)})   # reicht, läuft aber nicht
+        asyncio.run(d._ueb_tick())
+        assert len(msgs) == 1 and "läuft nicht" in msgs[0][1]
+    finally:
+        sys.modules.pop("fhk.diag", None)

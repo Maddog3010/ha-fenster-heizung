@@ -38,7 +38,7 @@ class KernDienst:
         self.version = ""
         self.register = Register()
         self._unsubs: list[Any] = []
-        self._ueb_last = ""
+        self._ueb_last: tuple | None = None
         self._eingebaut()
 
     async def async_start(self) -> None:
@@ -175,9 +175,16 @@ class KernDienst:
         except Exception:  # noqa: BLE001
             return
         text = "; ".join(k["text"] for k in p["konflikte"])
-        if text != self._ueb_last:
-            self._ueb_last = text
-            if text:
-                diag_log(self.hass, "info", f"Überschuss-Probelauf: {text} (frei {p['frei']} W)", room="Kern")
-            elif p["zeilen"]:
-                diag_log(self.hass, "info", "Überschuss-Probelauf: Verteilung stimmt mit dem Betrieb überein", room="Kern")
+        sig = (p["frei"] is None, tuple(z["id"] for z in p["zeilen"]), text)   # Watt ändern sich ständig und zählen nicht
+        if sig == self._ueb_last:
+            return
+        self._ueb_last = sig
+        if p["frei"] is None:
+            msg = "Überschuss-Probelauf aktiv, aber der Netz-Sensor ist nicht lesbar (Haus → Energiequellen)"
+        elif not p["zeilen"]:
+            msg = f"Überschuss-Probelauf aktiv, frei {p['frei']} W, aber kein Elektroheizer und kein Heizstab mit PV-Regel gefunden"
+        elif text:
+            msg = f"Überschuss-Probelauf: {text} (frei {p['frei']} W)"
+        else:
+            msg = f"Überschuss-Probelauf: Verteilung stimmt mit dem Betrieb überein ({len(p['zeilen'])} Verbraucher, frei {p['frei']} W)"
+        diag_log(self.hass, "info", msg, room="Kern")
