@@ -310,6 +310,9 @@ class SolarManager:
         self._store.async_delay_save(lambda: {"v": SCHEMA, "cfg": self.cfg, "hist": self.hist}, 5)
 
     def active(self) -> bool:
+        kd = self.hass.data.get(DOMAIN, {}).get("kern")  # Kern-Dienst (Neuaufbau P1); ohne ihn wie bisher über Modul 2
+        if kd is not None:
+            return kd.modul_aktiv("sp")
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")
         return bool(wm is not None and wm.modules.get("on", {}).get("sp"))
 

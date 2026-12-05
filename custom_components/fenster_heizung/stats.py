@@ -97,6 +97,9 @@ class VersionStats:
 
     def _modules(self) -> list[str]:
         """Eingeschaltete Module (nur Kurzzeichen). Ohne Modul-Verwaltung: leere Liste."""
+        kd = self.hass.data.get(DOMAIN, {}).get("kern")  # Kern-Dienst (Neuaufbau P1); die Meldung filtert selbst auf MODULE_KEYS
+        if kd is not None:
+            return kd.aktive_module()
         mgr = self.hass.data.get(DOMAIN, {}).get("wasser")
         try:
             return active_modules(mgr.modules["on"]) if mgr is not None else []

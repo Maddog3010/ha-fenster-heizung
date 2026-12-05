@@ -1383,6 +1383,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_reload))
     await _async_register_panel(hass)
     store = hass.data.setdefault(DOMAIN, {})
+    if "kern" not in store:  # Neuaufbau P1: gemeinsamer Kern-Dienst (Module an/aus, Stufen); liest die bisherigen Quellen
+        from .kern.dienst import KernDienst
+        store["kern"] = KernDienst(hass)
     try:  # Elektroheizer 2.0: Geräteliste; beim ersten Start werden alle Räume übernommen, danach je Raum abgeglichen
         if "heizer" not in store:
             from .heizer import HeizerManager

@@ -1,0 +1,66 @@
+"""Kern-Dienst „kern“ in hass.data: eine Stelle für „Ist Modul X an?“ und „Welche Stufe hat der Nutzer?“.
+
+Phase P1: der Dienst liest weiter die bisherigen Quellen (Modul-Liste in wasser.py, Stufe in sponsor.py). Module fragen künftig hier an,
+statt einzeln auf den Warmwasser- oder Sponsor-Manager zuzugreifen. Fällt eine Quelle aus, antwortet der Dienst „aus“ bzw. „frei“ – nie mit einer Ausnahme.
+"""
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+from ..const import DOMAIN
+from . import module_logic as M
+from . import stufen_logic as S
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class KernDienst:
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+
+    def _mgr(self, key: str) -> Any:
+        return self.hass.data.get(DOMAIN, {}).get(key)
+
+    # ---- Module
+    def module_on(self) -> dict[str, Any]:
+        """Der Ein/Aus-Zustand je Kurzzeichen (bisher in Modul 2 abgelegt)."""
+        wm = self._mgr("wasser")
+        try:
+            on = wm.modules.get("on") if wm is not None else None
+        except AttributeError:
+            return {}
+        return on if isinstance(on, dict) else {}
+
+    def modul_aktiv(self, key: str) -> bool:
+        return M.ist_aktiv(self.module_on(), key)
+
+    def aktive_module(self) -> list[str]:
+        return M.aktive(self.module_on())
+
+    # ---- Stufen
+    def stufe(self) -> tuple[str, bool]:
+        """(tier, aktiv): tier ist "", "sponsor" oder "max"."""
+        sm = self._mgr("sponsor")
+        if sm is None:
+            return "", False
+        try:
+            snap = sm.snapshot()
+        except Exception:  # noqa: BLE001 - die Stufen-Prüfung darf nie stören
+            _LOGGER.debug("Stufe nicht lesbar", exc_info=True)
+            return "", False
+        active = bool(snap.get("active"))
+        return (snap.get("tier") or "") if active else "", active
+
+    def modul_erlaubt(self, key: str) -> bool:
+        return M.darf_nutzen(key, self.stufe()[0])
+
+    def ist_max(self) -> bool:
+        tier, active = self.stufe()
+        return bool(active and tier == "max")
+
+    def zugang(self, version: str, erschienen_ms: float | None = None, jetzt_ms: float | None = None) -> str:
+        tier, active = self.stufe()
+        return S.zugang(version, tier, active, erschienen_ms, jetzt_ms)
