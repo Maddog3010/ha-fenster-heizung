@@ -89,3 +89,5 @@ def test_server_behaelt_abgeschaltete_akkus():
     assert ns["clean_layout"]({"start": {"v2": "classic"}})["start"]["v2"] == "classic"  # Schalter Startseite Neu / Klassisch
     assert ns["clean_layout"]({"start": {"v2": "neu"}})["start"]["v2"] == "neu"
     assert "start" not in ns["clean_layout"]({"start": {"v2": "x"}})
+    st = ns["clean_layout"]({"start": {"look": "classic", "amp": False, "ksize": "l"}})["start"]
+    assert st == {"look": "classic", "amp": False, "ksize": "l"}  # blieben vorher nach dem Neuladen nicht erhalten

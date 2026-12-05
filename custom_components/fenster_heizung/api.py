@@ -310,9 +310,13 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             out["li"] = lc2
     start = raw.get("start")
     if isinstance(start, dict):
-        sc2: dict[str, Any] = {k: start[k] for k in ("on", "greet", "ctl") if isinstance(start.get(k), bool)}
+        sc2: dict[str, Any] = {k: start[k] for k in ("on", "greet", "ctl", "amp") if isinstance(start.get(k), bool)}
         if start.get("open") in ("start", "last"):
             sc2["open"] = start["open"]
+        if start.get("look") in ("new", "classic"):
+            sc2["look"] = start["look"]
+        if start.get("ksize") in ("s", "m", "l"):
+            sc2["ksize"] = start["ksize"]
         if start.get("v2") in ("neu", "classic"):  # next: neue Startseite oder klassische
             sc2["v2"] = start["v2"]
         for key in ("order", "hidden"):

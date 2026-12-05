@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n6] - 2026-12-05
+
+Sechste next-Version: Startseite-Einstellungen bleiben erhalten, Anpassen ist schlanker. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Anpassen:** Der Schalter „Startseite: Neu / Klassisch“ steht oben; der Kopfbereich (Szene, Ampel) entfällt bei der neuen Startseite
+
+### Behoben
+- **Startseite:** Optik, Kachelgröße und Ampel-Kachel wurden vom Server nicht gespeichert und waren nach dem Neuladen zurückgesetzt
+
 ## [2026.12.1n5] - 2026-12-05
 
 Fünfte next-Version: neue Startseite für Handy und Desktop. Nur mit Sponsor Max nutzbar.

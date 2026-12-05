@@ -31,3 +31,9 @@ def test_css_nutzt_theme_variablen_und_zwei_spalten():
     assert "var(--card)" in css and "var(--line)" in css and "min-width:900px" in css and "min-height:44px" in css
     assert "CSS_S2" in (PARTS / "06-ereignisse-raumoptionen.js").read_text(encoding="utf-8")
     assert ".s2kopf" in PANEL.read_text(encoding="utf-8")
+
+
+def test_anpassen_schlanker_in_neu():
+    o = (PARTS / "12c2-start-optik.js").read_text(encoding="utf-8")
+    assert o.index("hzv2") < o.index('"hzlook"')  # Schalter steht oben
+    assert '!== "classic" && !this._s2On() ? `<div class="vrow"><span>Kopfbereich' in o
