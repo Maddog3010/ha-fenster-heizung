@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unveröffentlicht · next] - 2026-12-05
+
+Neuaufbau, Phase P1 (Zweig `next`, später nur für Sponsor Max). Basis: `2026.12.1b36`, Version unverändert. Für Nutzer keine sichtbare Änderung.
+
+### Für Entwickler
+- **Kern-Dienst „kern“:** Ein gemeinsamer Dienst beantwortet „Ist Modul X an?“ und „Welche Stufe hat der Nutzer?“. Er liest vorerst die bisherigen Quellen (Modul-Liste in Modul 2, Sponsor-Stufe).
+- **Modul-Katalog:** Kurzzeichen, Nummer, Name und nötige Stufe aller Module an einer Stelle (`kern/module_logic.py`), geprüft gegen Statistik, Fehlerbericht, Oberfläche und Modul 2.
+- **Kanäle und Stufen:** `kern/stufen_logic.py` kennt stabil, beta und next. `next` ist nur mit Sponsor Max nutzbar, auch nach Wochen nie für Sponsoren.
+- **Fähigkeiten-Register:** Module bieten Fähigkeiten an (z. B. `preis.aktuell`) und fragen sie ab, statt einzeln auf andere Manager zuzugreifen. Anbieter können eine Bedingung haben (z. B. nur für next mit Sponsor Max).
+- **Umgestellt:** `solar.py` und `stats.py` lesen die Modul-Liste über den Kern-Dienst, mit Rückfall auf den alten Weg.
+- **Tests:** 31 neue Tests für Katalog, Stufen, Register und Dienst (724 gesamt).
+
+### Hinweise
+- Noch kein Release: Die Versionsnummer mit `n` wird von der Update-Prüfung und der Oberfläche noch nicht erkannt. Ein installiertes `next` würde bis dahin wie eine stabile Version behandelt.
+- `main` und `beta` sind unverändert.
+
 ## [2026.12.1b36] - 2026-12-05
 
 Sechsunddreißigste Testversion nach `2026.11.5`.

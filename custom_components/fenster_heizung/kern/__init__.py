@@ -5,5 +5,6 @@ Hier entstehen die Dienste, die alle Module gemeinsam nutzen. Sie laufen zunäch
 
   module_logic.py   Modul-Katalog (Kurzzeichen, Nummer, Name, Stufe) und Ein/Aus-Abfrage – rein, ohne Home Assistant
   stufen_logic.py   Kanäle (stabil, beta, next) und Stufen (frei, sponsor, max) – rein, ohne Home Assistant
-  dienst.py         der Home-Assistant-Teil: ein Dienst „kern“ in hass.data, den Module abfragen statt einzeln auf Modul 2 / Sponsor zuzugreifen
+  faehigkeiten_logic.py  Register: Module bieten Fähigkeiten an („preis.aktuell“) und fragen sie ab – rein, ohne Home Assistant
+  dienst.py         der Home-Assistant-Teil: ein Dienst „kern“ in hass.data (Module an/aus, Stufen, Register), den Module abfragen
 """

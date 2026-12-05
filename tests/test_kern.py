@@ -226,3 +226,118 @@ def test_dienst_sponsor_missing_or_failing_is_free_tier():
     assert _dienst({}).stufe() == ("", False)
     d = _dienst({"sponsor": _Sponsor(boom=True)})
     assert d.stufe() == ("", False) and d.modul_erlaubt("ww") and not d.modul_erlaubt("ef")
+
+
+# ---------- Fähigkeiten-Register ----------
+F = _load("fh_kern_faehigkeiten", CC / "kern" / "faehigkeiten_logic.py")
+
+
+def test_register_names():
+    assert F.gueltig("preis.aktuell") and F.gueltig("modul.aktiv") and F.gueltig("raum.flaeche_m2")
+    assert not F.gueltig("preis") and not F.gueltig("Preis.aktuell") and not F.gueltig("") and not F.gueltig(None)
+    assert F.ohne_fragezeichen("anwesenheit.personen?") == ("anwesenheit.personen", True)
+    assert F.ohne_fragezeichen("preis.aktuell") == ("preis.aktuell", False)
+
+
+def test_register_rank_and_first_value_wins():
+    r = F.Register()
+    assert r.anbieten("preis.aktuell", "tibber", lambda: 21.0, rang=5)
+    assert r.anbieten("preis.aktuell", "haus", lambda: 30.0, rang=1)
+    a = r.frage("preis.aktuell")
+    assert a.ok and a.wert == 21.0 and a.anbieter == "tibber"
+    assert r.anbieter("preis.aktuell") == ["tibber", "haus"]
+
+
+def test_register_falls_through_none_and_errors():
+    r = F.Register()
+    def boom():
+        raise RuntimeError("x")
+    r.anbieten("preis.aktuell", "a", boom, rang=9)
+    r.anbieten("preis.aktuell", "b", lambda: None, rang=5)
+    r.anbieten("preis.aktuell", "c", lambda: 28.4, rang=1)
+    a = r.frage("preis.aktuell")
+    assert a.ok and a.wert == 28.4 and a.anbieter == "c"
+    r.zurueckziehen("c")
+    a = r.frage("preis.aktuell")
+    assert not a.ok and a.fehler  # a: Fehler, b: None
+
+
+def test_register_no_provider_and_invalid():
+    r = F.Register()
+    assert not r.frage("preis.aktuell").ok and r.frage("preis.aktuell").fehler == "kein Anbieter"
+    assert not r.anbieten("falsch", "x", lambda: 1) and not r.anbieten("a.b", "", lambda: 1) and not r.anbieten("a.b", "x", 5)
+
+
+def test_register_args_passed_and_replace():
+    r = F.Register()
+    r.anbieten("preis.aktuell", "p", lambda sparte="strom": f"alt-{sparte}")
+    r.anbieten("preis.aktuell", "p", lambda sparte="strom": f"neu-{sparte}")  # ersetzt
+    assert r.anbieter("preis.aktuell") == ["p"] and r.frage("preis.aktuell", sparte="gas").wert == "neu-gas"
+
+
+def test_register_condition():
+    r = F.Register()
+    erlaubt = {"v": False}
+    r.anbieten("koordinator.verteilung", "kern", lambda: {"ok": 1}, bedingung=lambda: erlaubt["v"])
+    assert not r.vorhanden("koordinator.verteilung") and not r.frage("koordinator.verteilung").ok
+    erlaubt["v"] = True
+    assert r.frage("koordinator.verteilung").wert == {"ok": 1}
+    r.anbieten("x.y", "z", lambda: 1, bedingung=lambda: 1 / 0)  # kaputte Bedingung = nicht erlaubt
+    assert not r.vorhanden("x.y")
+
+
+def test_register_pruefe_braucht():
+    r = F.Register()
+    r.anbieten("preis.aktuell", "preisdienst", lambda: 1)
+    p = r.pruefe(["preis.aktuell", "pv.ueberschuss", "anwesenheit.personen?"])
+    assert p == {"ok": False, "fehlt": ["pv.ueberschuss"], "optional_fehlt": ["anwesenheit.personen"]}
+    assert r.pruefe(["preis.aktuell"])["ok"] and r.pruefe([])["ok"]
+
+
+def test_register_zurueckziehen_and_liste():
+    r = F.Register()
+    r.anbieten("a.b", "m1", lambda: 1)
+    r.anbieten("a.c", "m1", lambda: 1)
+    r.anbieten("a.c", "m2", lambda: 1, rang=3)
+    assert r.liste() == {"a.b": ["m1"], "a.c": ["m2", "m1"]}
+    assert r.zurueckziehen("m1") == 2 and r.liste() == {"a.c": ["m2"]}
+    assert r.zurueckziehen("unbekannt") == 0
+
+
+# ---------- Dienst: Register, Version, next ----------
+def test_dienst_builtin_capabilities():
+    d = _dienst({"wasser": _Wasser({"ww": True}), "sponsor": _Sponsor({"active": True, "tier": "sponsor"})})
+    assert d.register.frage("modul.aktiv", "ww").wert is True and d.register.frage("modul.aktiv", "ev").wert is False
+    assert d.register.frage("stufe.aktuell").wert == "sponsor"
+    assert d.register.vorhanden("preis.aktuell")
+    assert _dienst({}).register.frage("stufe.aktuell").wert == "frei"
+
+
+def test_dienst_next_erlaubt():
+    mod, _ = _load_dienst()
+    d = _dienst({"sponsor": _Sponsor({"active": True, "tier": "sponsor"})})
+    d.version = "2026.12.1b36"
+    assert d.next_erlaubt()  # kein next-Kanal: nichts zu sperren
+    d.version = "2027.1.1n1"
+    assert not d.next_erlaubt()  # Sponsor reicht nicht
+    d = _dienst({"sponsor": _Sponsor({"active": True, "tier": "max"})})
+    d.version = "2027.1.1n1"
+    assert d.next_erlaubt()
+    d.register.anbieten("koordinator.verteilung", "kern", lambda: {"x": 1}, bedingung=d.next_erlaubt)
+    assert d.register.vorhanden("koordinator.verteilung")
+    d.version = "2027.1.1n1"
+    d2 = _dienst({"sponsor": _Sponsor({"active": False, "tier": "max"})})  # Max abgelaufen
+    d2.version = "2027.1.1n1"
+    d2.register.anbieten("koordinator.verteilung", "kern", lambda: {"x": 1}, bedingung=d2.next_erlaubt)
+    assert not d2.register.vorhanden("koordinator.verteilung")
+
+
+def test_manifest_version(tmp_path):
+    mod, _ = _load_dienst()
+    p = tmp_path / "manifest.json"
+    p.write_text('{"version": "2026.12.1b36"}', encoding="utf-8")
+    assert mod.manifest_version(p) == "2026.12.1b36"
+    assert mod.manifest_version(tmp_path / "fehlt.json") == ""
+    p.write_text("kaputt", encoding="utf-8")
+    assert mod.manifest_version(p) == ""
+    assert mod.manifest_version() != ""  # echte manifest.json
