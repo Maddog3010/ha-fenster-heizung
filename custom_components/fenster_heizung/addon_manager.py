@@ -51,10 +51,16 @@ GR_EXT = ("gr_wlan", "gr_leitungen", "gr_pakete", "gr_fahrzeuge")
 
 def vkey(v: Any) -> tuple[int, ...]:
     """2026.11.1b6 → (2026, 11, 1, 6); stabile Versionen zählen als neuer als jede Beta derselben Nummer."""
-    m = re.match(r"^\s*(\d+)\.(\d+)(?:\.(\d+))?(?:b(\d+))?", str(v or ""))
+    m = re.match(r"^\s*(\d+)\.(\d+)(?:\.(\d+))?(?:[bn](\d+))?", str(v or ""))  # b = Beta, n = next: beide älter als die stabile Version
     if not m:
         return (0,)
     return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0), int(m.group(4)) if m.group(4) else 999)
+
+
+def _kern_meta(raw: Any, aid: str) -> dict[str, list[str]]:
+    from .kern.manifest_logic import bereinige  # noqa: PLC0415
+
+    return bereinige(raw, aid)
 
 
 def clean_meta(raw: Any, path: str, src: str) -> dict[str, Any] | None:
@@ -72,6 +78,7 @@ def clean_meta(raw: Any, path: str, src: str) -> dict[str, Any] | None:
         "optional": [str(x) for x in raw.get("optional") or [] if isinstance(x, str)][:12],
         "sponsor": bool(raw.get("sponsor")), "max": bool(raw.get("max")), "kind": "pack" if raw.get("kind") == "pack" else "", "community": bool(raw.get("community")), "ext": raw["ext"] if isinstance(raw.get("ext"), str) and re.match(r"^[a-z]{2,12}$", raw["ext"]) else "", "network": [str(x) for x in raw.get("network") or []][:8],
         "path": path, "src": src,
+        "kern": _kern_meta(raw.get("kern"), raw["id"]),
     }
 
 
@@ -431,13 +438,36 @@ class AddonManager:
             return False
         self.live[aid] = (core, inst)
         self.err.pop(aid, None)
+        self._kern_an(meta, inst)
         return True
+
+    def _kern_an(self, meta: dict[str, Any], inst: SWAddon) -> None:
+        """Fähigkeiten, die das Modul im Steckbrief verspricht, beim Kern anmelden. Fehler hier dürfen das Addon nie stören."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        bietet = (meta.get("kern") or {}).get("bietet") or []
+        if kern is None or not bietet:
+            return
+        try:
+            from .kern.manifest_logic import anmelden  # noqa: PLC0415
+
+            for name in anmelden(kern.register, meta["id"], bietet, inst.faehigkeiten() or {}):
+                _LOGGER.warning("Addon %s verspricht %s, liefert es aber nicht", meta["id"], name)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Addon %s: Fähigkeiten konnten nicht angemeldet werden", meta["id"])
+
+    def _kern_ab(self, aid: str) -> None:
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            from .kern.manifest_logic import abmelden  # noqa: PLC0415
+
+            abmelden(kern.register, aid)
 
     async def _unload(self, aid: str) -> None:
         x = self.live.pop(aid, None)
         if x is None:
             return
         core, inst = x
+        self._kern_ab(aid)
         try:
             await inst.async_unload()
         except Exception:  # noqa: BLE001

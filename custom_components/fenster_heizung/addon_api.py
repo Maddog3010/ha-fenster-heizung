@@ -177,6 +177,10 @@ class SWAddon:
     async def async_remove(self, keep: bool) -> None:
         """Wird beim Deinstallieren nach async_unload gerufen. Ohne keep löscht der Kern danach den Speicher."""
 
+    def faehigkeiten(self) -> dict[str, Any]:
+        """Fähigkeiten für den Kern: {"<id>.<name>": Funktion}. Nur Namen, die in addon.json unter kern → bietet stehen, werden angemeldet."""
+        return {}
+
     def messwerk(self) -> list[dict[str, Any]]:
         """Sensoren für das Messwerk: [{"id", "name", "eid", "why", "group", "unit", "where", "tab"}]. tab = Reiter der Einstellungen."""
         return []

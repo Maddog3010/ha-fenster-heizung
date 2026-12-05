@@ -22,5 +22,11 @@
     "waste_collection_schedule"
   ],
   "sponsor": false,
-  "network": []
+  "network": [],
+  "kern": {
+    "bietet": [
+      "muell.naechste_abholung"
+    ],
+    "braucht": []
+  }
 }

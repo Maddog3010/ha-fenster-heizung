@@ -2,6 +2,26 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n4] - 2026-12-05
+
+Vierte next-Version: Zusatzmodule können dem Kern Fähigkeiten anbieten, Pilot ist Modul 17. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 17 · Müllabfuhr:** bietet dem Kern die Fähigkeit `muell.naechste_abholung` (Datum, Abfallarten, Tage bis dahin) an
+
+### Geändert
+- **Steckbrief:** `addon.json` hat einen freiwilligen Abschnitt `kern` mit `bietet` und `braucht`; ohne ihn ändert sich für ein Modul nichts
+- **Add-on-Versionen:** Versionen mit `n` zählen wie Betas als älter als die stabile Version
+
+### Für Entwickler
+- **Vertrag:** Ein Modul darf nur Namen anbieten, die mit seiner Kennung beginnen (`muell.…`), Kern-Fähigkeiten wie `preis.aktuell` kann kein Zusatzmodul überschreiben
+- **Anmeldung:** Der Add-on-Manager meldet versprochene Fähigkeiten beim Start an und beim Entladen ab, Fehler stören das Modul nie (`kern/manifest_logic.py`)
+- **Tests:** 757 gesamt, `tests/test_kern_manifest.py`
+
+### Hinweise
+- **Keine sichtbare Änderung:** Noch fragt kein Modul die neue Fähigkeit ab
+- **Zurück zur stabilen Version:** jederzeit über HACS oder den Marketplace
+
 ## [2026.12.1n3] - 2026-12-05
 
 Dritte next-Version: Der Überschuss-Probelauf meldet sich jetzt immer im Diagnose-Protokoll, nur mit Sponsor Max nutzbar.
