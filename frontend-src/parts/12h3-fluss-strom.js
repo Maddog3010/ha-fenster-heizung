@@ -130,12 +130,12 @@
       ["pv", "bat", "net", "oth"].forEach((k) => { b[k] += m[k] * kwh; tot[k] += m[k] * kwh; }); b.use += use * kwh; tot.use += use * kwh; tot.gen += gen * kwh; tot.exp += exp * kwh;
       tot.imp += imp * kwh; tot.chg += chg * kwh; tot.pvBat += pvBat * kwh; tot.pvExp += pvExp * kwh; tot.netBat += netBat * kwh;
       b.gen += gen * kwh; b.exp += exp * kwh; b.imp += imp * kwh; b.chg += chg * kwh; b.pvBat += pvBat * kwh; b.pvExp += pvExp * kwh; b.netBat += netBat * kwh;
-      const fpv = use > 0 ? m.pv / use : 0;
+      const fpv = use > 0 ? m.pv / use : 0, fbat = use > 0 ? m.bat / use : 0;
       nodes.forEach(({ p, n }) => {
         if (n.flow !== "consume") return;
         const eid = this._efxEid(n), ez = eid && emap[t] && isFinite(emap[t][eid]) ? Math.max(0, emap[t][eid]) : null;  // Zähler bevorzugt, sonst aus der Leistung
-        const w = ez != null ? ez : Math.max(0, nodeW(n, t)) * kwh, o = (cons[p] = cons[p] || { kwh: 0, pv: 0, meter: 0, pow: 0 });
-        o.kwh += w; o.pv += w * fpv; if (ez != null) o.meter++; else o.pow++;
+        const w = ez != null ? ez : Math.max(0, nodeW(n, t)) * kwh, o = (cons[p] = cons[p] || { kwh: 0, pv: 0, bat: 0, net: 0, meter: 0, pow: 0 });
+        o.kwh += w; o.pv += w * fpv; o.bat += w * fbat; o.net += w * Math.max(0, 1 - fpv - fbat);   /* Herkunft je Gerät: anteilig nach der Herkunft im Haus in dieser Stunde */ if (ez != null) o.meter++; else o.pow++;
       });
     });
     return { bars, cons, tot, src, any: Object.keys(map).length > 0 };
@@ -188,11 +188,11 @@
   _efxConsList(P, R, H, c) {
     const L = this._efLkLoad(P, R), ln = (o) => o.pv + o.bat + o.net;
     return Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => {
-      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, meter: 0 }, lk = this._efLkFor(n, L);
+      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, bat: 0, net: 0, meter: 0 }, lk = this._efLkFor(n, L);
       /* Modul 4/8 erst ab dem Tag, an dem das Gerät dort eingerichtet ist – liegt der Zeitraum davor, eigene Rechnung */
       const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       if (lk.k !== "own" && lk.g.first && lk.g.first < iso(R.e)) { const g = lk.g; return { p, n, src: lk.k, kwh: ln({ pv: g.pv, bat: g.bat || 0, net: g.net }), pv: g.pv, bat: g.bat || 0, net: g.net, part: g.first > iso(R.s) }; }
-      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: null, net: null };
+      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: own.bat || 0, net: own.net != null ? own.net : Math.max(0, own.kwh - own.pv), own: true };
     }).filter((x) => x.kwh > 0.0005 || x.src === "gs" || x.src === "wb").sort((a, b) => b.kwh - a.kwh);
   }
   _efStrom(narrow) {
@@ -214,7 +214,7 @@
     /* E2 Verbraucher mit Solar-Anteil */
     const list = this._efxConsList(P, R, H, c);
     const SRC = { gs: ["Modul 4", "Werte aus Modul 4 · Gerätestrom (alle 20 s gerechnet)", "gs"], wb: ["Modul 8", "Werte aus Modul 8 · Ladestatistik", "ev"], meter: ["Zähler", "aus dem kWh-Zähler des Geräts", ""], pow: ["aus Leistung", "aus dem Leistungssensor hochgerechnet", ""] };
-    const e2 = `<div class="card"><div class="efh2">${ic("energy", 16)}Verbraucher mit Solar-Anteil</div>${list.length ? list.map((x) => {
+    const e2 = `<div class="card"><div class="efh2">${ic("energy", 16)}Woher der Strom kam · je Verbraucher</div>${list.length ? list.map((x) => {
       const col = x.n.color || EF_POS[x.p][3], s = pc(x.pv, x.kwh), S3 = SRC[x.src], three = x.bat != null;
       const tag = S3[2] ? `<button class="efsrc lnk" data-act="mdgo" data-k="${S3[2]}" title="${S3[1]}">${S3[0]} ›</button>` : `<em class="efsrc" title="${S3[1]}">${S3[0]}</em>`;
       const bar = three ? [["pv", x.pv], ["bat", x.bat], ["net", x.net]].map(([k, v]) => (v > 0 && x.kwh > 0 ? `<i class="m ${k}" style="width:${(v / x.kwh * 100).toFixed(1)}%"></i>` : "")).join("") : `<i style="width:${s}%"></i>`;
@@ -286,6 +286,7 @@
       <div class="efdn"><b style="color:${col}">${nd ? "–" : this._efxFmtW(a)}</b><small>${nd ? "" : w < -5 ? "ins Haus" : w > 5 && n.flow !== "supply" ? "zur Kachel" : ""}</small></div>
       ${row("Heute", own && own.kwh > 0.004 ? `${f1(own.kwh)} kWh` : "–")}
       ${own && own.kwh > 0.004 && own.pv != null && n.flow === "consume" ? row("Davon Solar", `${Math.round(Math.max(0, Math.min(1, own.pv / own.kwh)) * 100)} %`) : ""}
+      ${own && own.kwh > 0.004 && n.flow === "consume" && own.bat > 0.0005 ? row("Davon Akku", `${Math.round(Math.max(0, Math.min(1, own.bat / own.kwh)) * 100)} %`) : ""}${own && own.kwh > 0.004 && n.flow === "consume" && own.net > 0.0005 ? row("Davon Netz", `${Math.round(Math.max(0, Math.min(1, own.net / own.kwh)) * 100)} %`) : ""}
       ${dot ? row("Status", esc(dot[1])) : ""}
       ${(() => { const md = this._efxMode(n); return md ? row("Akku-Modus", esc(md.txt)) + (md.goal != null ? row("Ziel-Ladestand", `${md.goal} %`) : "") : ""; })()}
       ${(() => { const au = this._efxAuto(n); return au ? row("Ladeart (Modul 8)", esc(au.txt)) : ""; })()}

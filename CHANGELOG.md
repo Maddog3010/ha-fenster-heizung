@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n18] - 2026-12-06
+
+Achtzehnte next-Version: Modul 19 mit Prognose-Linie in der Zeitreise und Herkunft je Verbraucher. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Zeitreise:** Eine gepunktete „erwartet“-Linie zeigt die Solarleistung, die Modul 16 für heute vorhersagt, über deinem echten Verlauf. Beim Tippen oder Abspielen steht die erwartete Leistung der Uhrzeit in der Zeile darunter
+- **Modul 19 · Strom-Reiter:** Jeder Verbraucher zeigt jetzt einen Herkunftsbalken aus Solar, Akku und Netz (anteilig nach der Herkunft des Hausstroms in derselben Stunde), bisher gab es das nur für Geräte aus Modul 4 und 8. Die Karte heißt „Woher der Strom kam · je Verbraucher“, das Detail-Blatt zeigt zusätzlich „Davon Akku“ und „Davon Netz“
+
 ## [2026.12.1n17] - 2026-12-06
 
 Siebzehnte next- Version: Modul 19 Kompaktkarte für die Startseite und Statuszeile in der Ruhe-Ansicht. Nur mit Sponsor Max nutzbar.
