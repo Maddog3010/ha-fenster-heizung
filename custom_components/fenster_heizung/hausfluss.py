@@ -244,6 +244,7 @@ class FlussManager:
         except Exception:  # noqa: BLE001 - ein Rechenfehler darf nie bis ins Dashboard
             _LOGGER.debug("Hausfluss: Rechnen fehlgeschlagen", exc_info=True)
             return
+        snap["preis"] = self._preis(time.time())
         h = (snap.get("bilanz") or {}).get("hinweis") or {}
         fix = h.get("fix")
         if fix:  # Kachel aus den Haus-Werten: das Vorzeichen steht dort, nicht an der Kachel
@@ -253,6 +254,29 @@ class FlussManager:
             self.live = snap
             self._sent = now
             async_dispatcher_send(self.hass, SIGNAL_EF)
+
+    def _preis(self, jetzt: float) -> dict[str, Any] | None:
+        """Strompreis jetzt (Modul 14, Preisdienst) mit Stufe im Vergleich zum Tag; alle 5 Minuten neu, sonst aus dem Zwischenspeicher."""
+        zs = getattr(self, "_preis_zs", None)
+        if zs is not None and jetzt - zs[0] < 300:
+            return zs[1]
+        out = None
+        try:
+            from . import preisdienst  # noqa: PLC0415
+            from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+            nun = dt_util.now()
+            p = preisdienst.preis(self.hass, "strom", nun)
+            if p and p.get("ct") is not None:
+                tag = []
+                for h in range(24):
+                    q = preisdienst.preis(self.hass, "strom", nun.replace(hour=h, minute=30, second=0, microsecond=0))
+                    tag.append(float(q["ct"]) if q and q.get("ct") is not None else None)
+                out = {"ct": round(float(p["ct"]), 1), "stufe": L.preis_stufe(float(p["ct"]), tag), "dyn": bool(p.get("dyn"))}
+        except Exception:  # noqa: BLE001 - der Preis ist ein Zusatz, nie ein Grund für einen Fehler
+            out = None
+        self._preis_zs = (jetzt, out)
+        return out
 
     async def _tick(self, _now: Any = None) -> None:
         self.compute()

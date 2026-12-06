@@ -316,6 +316,16 @@ class Rechner:
         }
 
 
+def preis_stufe(ct: float | None, tag: list[float]) -> str | None:
+    """günstig / mittel / teuer: Rang des Preises unter den Stundenpreisen des Tages (untere / mittlere / obere Drittel).
+    Ohne schwankende Preise (weniger als 6 Werte oder fast gleich) gibt es keine Stufe – ein fester Tarif wird nicht eingefärbt."""
+    vals = sorted(v for v in tag if v is not None)
+    if ct is None or len(vals) < 6 or vals[-1] - vals[0] < 0.5:
+        return None
+    rang = sum(1 for v in vals if v < ct) / len(vals)
+    return "guenstig" if rang < 1 / 3 else "teuer" if rang >= 2 / 3 else "mittel"
+
+
 def gleich(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
     """Gleich genug, um nicht neu zu senden: Zeitstempel ignorieren, Leistungen auf 5 W gerundet verglichen."""
     if not a or not b:
@@ -325,6 +335,7 @@ def gleich(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
         return (
             s.get("ok"), round(s["hub"]["w"] / 5), tuple(sorted((p, round(v["w"] / 5), v["on"], v["nd"]) for p, v in s["n"].items())),
             tuple(round(s["mix"][k] / 5) for k in ("pv", "bat", "net", "oth")), s["bilanz"]["ok"], (s["bilanz"].get("hinweis") or {}).get("art"),
+            (s.get("preis") or {}).get("stufe"),
         )
 
     return f(a) == f(b)
