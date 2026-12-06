@@ -130,6 +130,11 @@ def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
             rw = 10.0
         out["run_w"] = round(min(5000.0, max(1.0, rw)))
         out["pct"] = r.get("pct") if r.get("pct") in PCT else ""
+        xy = r.get("xy")  # freie Lage eines Kreises in der Neuen Ansicht: Anteil von Breite und Höhe (0 bis 1)
+        try:
+            out["xy"] = [round(min(1.0, max(0.0, float(xy[0]))), 3), round(min(1.0, max(0.0, float(xy[1]))), 3)] if isinstance(xy, (list, tuple)) and len(xy) == 2 else []
+        except (TypeError, ValueError):
+            out["xy"] = []
         out["status"] = r.get("status") if isinstance(r.get("status"), str) and _ST.match(r["status"]) else ""
         # v0.9 W3 Gruppen-Kachel: mehrere Leistungssensoren als Summe
         out["group"] = list(dict.fromkeys(e for e in (_ent(x) for x in (r.get("group") or [])[:16] if isinstance(x, str)) if e))[:8]

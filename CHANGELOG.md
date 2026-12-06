@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b42] - 2026-12-06
+
+Zweiundvierzigste Beta: Korrektur zu Modul 19 – Detail-Blatt, Anordnen, Größe, freie Kreise, Banner, schnellere Tages-Statistik und Zeitreise mit Tag wählen und abspielen.
+
+### Neu
+- **Modul 19 · Zeitreise:** „Tag wählen“ (Pfeile oder Datumsfeld) zeigt jeden früheren Tag, „Tag abspielen“ lässt eine Marke in 8 Sekunden durch den Tag laufen; Tippen oder Ziehen im Verlauf wählt eine Uhrzeit und zeigt Solar und Verbrauch dazu
+
+### Behoben
+- **Modul 19 · Detail-Blatt:** Das Antippen einer Kachel brachte die Meldung „Fehler bei efxdet“; das Blatt öffnet jetzt
+- **Modul 19 · Neue Ansicht:** Karten unter dem Haus (z. B. Akku) sind schmaler und stehen mittig
+- **Modul 19 · Neue Ansicht:** „Anordnen“ bleibt jetzt in der Neuen Ansicht (Pfeile verschieben, ⇄ wechselt die Seite) und springt nicht mehr zum alten Brett zurück
+- **Modul 19 · Neue Ansicht:** „Größe“ (Auto, Klein, Mittel, Groß) skaliert jetzt die Karten und Kreise
+- **Modul 19 · Neue Ansicht:** Beim Anordnen lassen sich die Kreise oben frei an jede Stelle ziehen; ⟲ stellt einen Kreis zurück in die Reihe
+- **Modul 19 · Neue Ansicht:** Im Banner stehen keine Zusatz-Anzeigen mehr (Solar-Wert und gewählte Sensoren)
+- **Modul 19 · Tages-Statistik:** Die Statistik („Heute woher/wohin“, Zeitreise, Detail-Blatt) erscheint jetzt schon nach der schnellen Stundenabfrage und wird danach verfeinert, statt auf alle Abfragen zu warten
+
 ## [2026.12.1b41] - 2026-12-06
 
 Einundvierzigste Beta: Modul 19 Hausfluss v1.5 „Neue Ansicht“ – der Hauptbildschirm aus dem Konzept, als Auswahl.

@@ -810,7 +810,7 @@ const MV = {
   dt: { v: "0.9", b: 2, d: "2026-11-26", p: "2026.11.5b10", log: [["0.9", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Preise, Geräte, Tarif-Check), Preisgrenze der Frost-Heizer"], ["0.9", 1, "2026.11.4b38", "Vorabversion: „Lohnt sich dein Tarif?“ (Monat und Jahr gegen Festpreis), Kachel „Gespart im Monat“, Wochenansicht, Daten prüfen, Hinweis auf der Startseite bei negativen Preisen, Sensor Ersparnis Monat, Diagnose"], ["0.8", 1, "2026.11.4b1", "Bestes Fenster je Gerät, Preisalarm, Sensoren und Ereignis"], ["0.7", 1, "2026.11.4b1", "Neue Optik: Preisband-Banner, Kacheln 2.0, Heute und morgen mit Sonne"], ["0.6", 1, "2026.11.4b1", "Tarif-Dienst: Tibber direkt, Preis-Sensoren, Viertelstunden, morgen, Endpreis, Push"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   wa: { v: "0.2", b: 4, d: "2026-11-27", p: "2026.11.5b14", log: [["0.2", 4, "2026.11.5b14", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Termine, Jahr, Erledigt)"], ["0.2", 3, "2026.11.4b46", "Neues Banner: Kalenderblatt mit dem nächsten Termin und Ampel-Ringen für die wichtigsten Termine"], ["0.2", 2, "2026.11.4b40", "Termine: eigener Speicher, anlegen, bearbeiten, löschen, Abstand in Tagen bis Jahren, Vorlagen, Erledigt mit Rückgängig, Ampel mit Vorwarnung, Kosten des Jahres, Diagnose"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   sp: { v: "1.0", b: 3, d: "2026-11-26", p: "2026.11.5b10", log: [["1.0", 3, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Prognose, Treffsicherheit, Anlagen)"], ["1.0", 2, "2026.11.3b12", "Anlagen wählen: mehrere Prognose-Dienste (Forecast.Solar, Solcast, Open-Meteo) für dasselbe Dach werden nicht mehr ungefragt addiert – Auswahl je Anlage, „Nur …“-Knöpfe, Vorgabe aus dem Energie-Dashboard, Warnung auf der Seite; Korrektur lernt nach einer Änderung neu"], ["1.0", 1, "2026.11.3b8", "Stabil: Anlagen einzeln, fünf Sensoren für Automationen (heute, morgen, Rest heute, korrigiert, beste Zeit), Kachel mit Sonnenbogen auf der Startseite, Tablet-Wand, Ertragssensor aus dem Energie-Dashboard vorschlagen, Einrichtungs-Check, Lab „Lernfaktor“ fest eingebaut"], ["0.9", 5, "2026.11.3b8", "Treffsicherheit & Tipps: korrigierte Prognose (lernt aus 14 Tagen), Tage im Vergleich 7/14/30 und Treffer-Kalender mit Tag als Kurve, Empfehlungen mit Startzeit, Hinweis bei Schnee oder Störung"], ["0.9", 4, "2026.11.3b7", "Technik: Prognose über die Energie-Schnittstelle (Forecast.Solar, Solcast, Open-Meteo), Solcast-Sensoren, Ertrag je Stunde aus der Langzeitstatistik, Kurve von heute früh als Messlatte, Speicher mit Schema-Version (400 Tage), Abruf nur alle 30 Min. im Hintergrund"], ["0.9", 3, "2026.11.3b7", "Neue Optik Stufe 1: Sonnenbogen-Banner (nachts Mond und morgen), Kacheln mit HD-Bildern und Ring, Prognose und Ertrag je Stunde in einer Kurve, beste Zeit mit Geräten und Knopf ins Modul, Preisband, Verlauf mit Abweichung je Tag, Handy und Hell, Schalter „Wie bisher“"], ["0.9", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.9", 1, "3.0.6.5", "Start der Zählung"]] },
-  ef: { v: "1.5", b: 1, d: "2026-12-06", p: "2026.12.1b41", log: [["1.5", 1, "2026.12.1b41", "Neue Ansicht (Auswahl): Quellen-Kreise, Verbraucher-Karten, Jetzt-Tipp, Heute woher/wohin, Zeitreise"], ["1.4", 2, "2026.12.1b40", "Verbindungen, zweiter Teil: Ladeart am Auto-Symbol (Sonne, Sonne + Netz, Voll) aus Modul 8"], ["1.4", 1, "2026.12.1b39", "Verbindungen, erster Teil: Strompreis am Netz-Symbol (günstig/mittel/teuer), Weg ins Modul 3, Preis im Detail-Blatt"], ["1.3", 1, "2026.12.1b38", "Optik 2.0: Teilchen auf den Linien (Auswahl), ein gemeinsamer Zeichen-Takt, Muster für Farbsehschwäche, Mini-Sankey „Heute“, Detail-Blatt je Kachel"], ["1.2", 1, "2026.12.1b37", "Fundament: Fluss-Rechner im Backend (ruhiger, ohne Flackern), Glättung und Hysterese, Bilanz-Prüfung mit Vorzeichen-Tipp, Kacheln folgen den Haus-Werten, Sensoren für Automationen"], ["1.1", 3, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Strom), Ruhebild Hausfluss"], ["1.1", 2, "2026.11.3", "Bis zu vier Kacheln links und rechts und zwei unten, bis zu fünf Quellen am Handy, hellere Kacheln, Verbraucher mit Solar-Anteil genauer"], ["1.1", 1, "2026.11.3b19", "Strom-Reiter: „Woher kam der Strom?“ mit Anteil von Solar, Akku und Netz, Akku- und Netz-Bilanz und wohin der Solarstrom ging"], ["1.0", 1, "2026.11.3b6", "Stabil: Schnellstart aus den Haus-Werten, Einrichtungs-Prüfung, Kosten im Strom-Reiter und Vorteil heute auf dem Tablet, Fluss-Bild als Bild teilen, Tablet-Modus zeichnet nur alle 5 s neu, Feinschliff der Optik (Haus als freier Ring, ruhigere Kacheln, klarere Schrift)"], ["0.9", 1, "2026.11.3b5", "Vorabversion: Strom-Reiter mit Lichtsäulen und Verbrauchern mit Solar-Anteil (Tag/Woche/Monat/Jahr), Animationen „Voll“, Kacheln ziehen, Vorlagen, Gruppen-Kachel, Tageswerte-Leiste, Sponsor-Abzeichen im Banner"], ["0.8", 1, "2026.11.3b5", "Banner & Themen (Konzept Neue Optik A, F, H): Lichtband-Banner mit Herkunfts-Balken, Themen Nachtglas, Blaupause, Sternenhimmel, Haus im Garten, Kachelform Rund, Hell-Variante, Handy als Fluss-Spalte oder Kachel-Raster, Wand-Ansicht im Tablet-Modus mit Ruhebild"], ["0.7", 1, "2026.11.3b5", "Linien & Haus (Konzept Neue Optik C/D): Leuchtlinien mit Stärke nach Leistung und Verlauf als Option, Haus mit Herkunfts-Ring und wählbarem Haus-Bild, Bilder mit Zustand (Läuft ab, Ladestand-Ring), Status-Punkt, Kachel „keine Daten“"], ["0.6", 3, "2026.11.2b10", "Eigenes mdi-Symbol: „Mdi:…“ (iPhone) und „_“ werden richtig übernommen, sonst ein Hinweis"], ["0.6", 2, "2026.11.2b3", "Aktive Kacheln heben sich deutlicher von ruhenden ab"], ["0.6", 1, "2026.11.2b2", "24 HD-Bilder im Bildkatalog, alte Symbole einmalig umgestellt (Schalter „Alte Symbole behalten“), ruhige Kacheln ohne farbigen Rahmen"], ["0.5", 6, "3.0.7.6", "Fluss in den Linien richtet sich nach der Leistung: wenig Watt wenige langsame Punkte, viel Watt viele schnelle"], ["0.5", 5, "3.0.7.5", "Handy: die beiden oberen Kacheln stehen nebeneinander mittig über dem Haus"], ["0.5", 4, "3.0.7.4", "Fluss in den Linien läuft durchgängig (drei Punkte, bleibt beim Neuzeichnen im Takt, kein Punkt mehr oben links), Handy-Ansicht wie Tablet: Haus mittig, Linien wie im Vorbild"], ["0.5", 3, "3.0.7.3", "Jetzt-Ansicht flackerte bei neuen Werten: Kachelgröße und Linien stehen jetzt schon beim Neuzeichnen"], ["0.5", 2, "3.0.7.2", "Fluss-Bild passt sich Tablet und Desktop an (Kachelgröße nach der Höhe, Einstellung „Größe“), Banner bleibt oben, Umschalter „Jetzt | Strom“, Linien wie im Vorbild, Haus mittig"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
+  ef: { v: "1.5", b: 2, d: "2026-12-06", p: "2026.12.1b42", log: [["1.5", 2, "2026.12.1b42", "Detail-Blatt öffnet wieder, Karten unter dem Haus schmaler"], ["1.5", 1, "2026.12.1b41", "Neue Ansicht (Auswahl): Quellen-Kreise, Verbraucher-Karten, Jetzt-Tipp, Heute woher/wohin, Zeitreise"], ["1.4", 2, "2026.12.1b40", "Verbindungen, zweiter Teil: Ladeart am Auto-Symbol (Sonne, Sonne + Netz, Voll) aus Modul 8"], ["1.4", 1, "2026.12.1b39", "Verbindungen, erster Teil: Strompreis am Netz-Symbol (günstig/mittel/teuer), Weg ins Modul 3, Preis im Detail-Blatt"], ["1.3", 1, "2026.12.1b38", "Optik 2.0: Teilchen auf den Linien (Auswahl), ein gemeinsamer Zeichen-Takt, Muster für Farbsehschwäche, Mini-Sankey „Heute“, Detail-Blatt je Kachel"], ["1.2", 1, "2026.12.1b37", "Fundament: Fluss-Rechner im Backend (ruhiger, ohne Flackern), Glättung und Hysterese, Bilanz-Prüfung mit Vorzeichen-Tipp, Kacheln folgen den Haus-Werten, Sensoren für Automationen"], ["1.1", 3, "2026.11.5b8", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Strom), Ruhebild Hausfluss"], ["1.1", 2, "2026.11.3", "Bis zu vier Kacheln links und rechts und zwei unten, bis zu fünf Quellen am Handy, hellere Kacheln, Verbraucher mit Solar-Anteil genauer"], ["1.1", 1, "2026.11.3b19", "Strom-Reiter: „Woher kam der Strom?“ mit Anteil von Solar, Akku und Netz, Akku- und Netz-Bilanz und wohin der Solarstrom ging"], ["1.0", 1, "2026.11.3b6", "Stabil: Schnellstart aus den Haus-Werten, Einrichtungs-Prüfung, Kosten im Strom-Reiter und Vorteil heute auf dem Tablet, Fluss-Bild als Bild teilen, Tablet-Modus zeichnet nur alle 5 s neu, Feinschliff der Optik (Haus als freier Ring, ruhigere Kacheln, klarere Schrift)"], ["0.9", 1, "2026.11.3b5", "Vorabversion: Strom-Reiter mit Lichtsäulen und Verbrauchern mit Solar-Anteil (Tag/Woche/Monat/Jahr), Animationen „Voll“, Kacheln ziehen, Vorlagen, Gruppen-Kachel, Tageswerte-Leiste, Sponsor-Abzeichen im Banner"], ["0.8", 1, "2026.11.3b5", "Banner & Themen (Konzept Neue Optik A, F, H): Lichtband-Banner mit Herkunfts-Balken, Themen Nachtglas, Blaupause, Sternenhimmel, Haus im Garten, Kachelform Rund, Hell-Variante, Handy als Fluss-Spalte oder Kachel-Raster, Wand-Ansicht im Tablet-Modus mit Ruhebild"], ["0.7", 1, "2026.11.3b5", "Linien & Haus (Konzept Neue Optik C/D): Leuchtlinien mit Stärke nach Leistung und Verlauf als Option, Haus mit Herkunfts-Ring und wählbarem Haus-Bild, Bilder mit Zustand (Läuft ab, Ladestand-Ring), Status-Punkt, Kachel „keine Daten“"], ["0.6", 3, "2026.11.2b10", "Eigenes mdi-Symbol: „Mdi:…“ (iPhone) und „_“ werden richtig übernommen, sonst ein Hinweis"], ["0.6", 2, "2026.11.2b3", "Aktive Kacheln heben sich deutlicher von ruhenden ab"], ["0.6", 1, "2026.11.2b2", "24 HD-Bilder im Bildkatalog, alte Symbole einmalig umgestellt (Schalter „Alte Symbole behalten“), ruhige Kacheln ohne farbigen Rahmen"], ["0.5", 6, "3.0.7.6", "Fluss in den Linien richtet sich nach der Leistung: wenig Watt wenige langsame Punkte, viel Watt viele schnelle"], ["0.5", 5, "3.0.7.5", "Handy: die beiden oberen Kacheln stehen nebeneinander mittig über dem Haus"], ["0.5", 4, "3.0.7.4", "Fluss in den Linien läuft durchgängig (drei Punkte, bleibt beim Neuzeichnen im Takt, kein Punkt mehr oben links), Handy-Ansicht wie Tablet: Haus mittig, Linien wie im Vorbild"], ["0.5", 3, "3.0.7.3", "Jetzt-Ansicht flackerte bei neuen Werten: Kachelgröße und Linien stehen jetzt schon beim Neuzeichnen"], ["0.5", 2, "3.0.7.2", "Fluss-Bild passt sich Tablet und Desktop an (Kachelgröße nach der Höhe, Einstellung „Größe“), Banner bleibt oben, Umschalter „Jetzt | Strom“, Linien wie im Vorbild, Haus mittig"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
 };
 /* Letzter Stand von Modul 8 (Wallbox, Statistik, Vorhersage) über die Lebensdauer einer Seite hinaus: Die Home-Assistant-App baut die
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]},{"v":"2026.11.4.4","d":"2026-11-24","t":["Wohnklima-Zeugnis (Sponsor Max)","Heizkosten je Raum (Sponsor Max)","Wand-Tablet-Extras (Sponsor Max)"],"c":[]},{"v":"2026.11.4.3","d":"2026-11-24","t":["Fehlerprotokoll","Modul 0 · Heizkörper wie in echt","Einstellungen › Module"],"c":[]},{"v":"2026.11.4.2","d":"2026-11-23","t":["Behoben: Modul 1 · Elektroheizer bearbeiten, pausieren, in anderen Raum stellen, entfernen, wiederherstellen und endgültig löschen","Behoben: Modul 0 · Sonne im Raum","Behoben: Modul 0 · Keine Sonne durch die Fenster"],"c":[]},{"v":"2026.11.4.1","d":"2026-11-23","t":["Behoben: Modul 0 · Raumnamen ragten in den Nachbarraum","Behoben: Modul 8 · Ein Tag mit viel zu vielen Kilometern","Behoben: Update-Hinweis"],"c":[]},{"v":"2026.11.4","d":"2026-11-23","t":["Modul 0 · Haus & Grundriss (neu, Beta v0.10)","Modul 18 · Licht & Lampen (Addon v0.9)","Weihnachts-Theme & Adventskalender"],"c":["Modul 14 · v0.9","Modul 15 · v0.2"]},{"v":"2026.11.3.1","d":"2026-11-17","t":["Kopf, Chat und E-Mail","Kopf, Store und Labs","Behoben: E-Mail-Knopf"],"c":[]},{"v":"2026.11.3","d":"2026-11-17","t":["Startseite, Neue Optik","Modul 8 Elektroauto & Wallbox (v0.9, Vorabversion)","Modul 9 (v0.9) Wetter & Warnungen"],"c":["Modul 1 · v1.8","Modul 3 · v1.6"]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1b41";
+const FE_VER = "2026.12.1b42";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -1743,7 +1743,9 @@ button.mubin{cursor:pointer}button.mubin:hover{border-color:color-mix(in srgb,va
 .efdet .efdn{padding:6px 16px 10px}.efdet .efdn b{font-size:2.1rem;font-weight:750}.efdet .efdn small{margin-left:8px;color:var(--secondary-text-color)}.efn[data-act=efxdet]{cursor:pointer}
 .efneu{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px) minmax(0,1fr);gap:14px 22px;align-items:center;padding:18px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--primary-text-color) 3%,transparent)}
 .efneu>*:not(svg):not(canvas){position:relative;z-index:1}.efneu .nncol{display:flex;flex-direction:column;gap:12px}.efneu .nnmid{display:flex;flex-direction:column;align-items:center;gap:10px}.efneu .nnsrc{display:flex;gap:10px 14px;justify-content:center;flex-wrap:wrap}.efneu .nnhub{width:min(100%,200px)}.efneu .nnhl{font-size:12px;color:var(--secondary-text-color);text-align:center;background:var(--card-background-color,var(--card));padding:1px 8px;border-radius:8px}
-.efneu .nnbot{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:760px;margin:0 auto;width:100%}
+.efneu .nnbot{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,300px));justify-content:center;gap:12px;width:100%}
+.nnx{position:relative}.nnx.arr .nn{pointer-events:none}.nnx.arr .nns{pointer-events:none}.nnx.nnc.arr{cursor:grab;touch-action:none}.nnx.nnc.arr:active{cursor:grabbing}.nnx.fr,.efneu>.nnx.fr{position:absolute;transform:translate(-50%,-50%);z-index:2}.nnh,.nnmh{font-size:11px;color:var(--secondary-text-color)}.nnmh{padding:2px 8px;border-radius:8px;border:1px dashed var(--line)}.nnmv{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3;display:flex;gap:4px}.nnx:has(.nns) .nnmv{right:50%;top:auto;transform:translateX(50%);bottom:-10px}.nnmb{min-width:28px;height:26px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--card-background-color,var(--card));color:var(--primary-text-color);font:inherit;font-size:12px;cursor:pointer}.nnmb:disabled{opacity:.3;cursor:default}
+.nn,.nns{zoom:var(--nz,1)}
 .nn{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card-background-color,#1b2430);color:var(--primary-text-color);font:inherit;cursor:pointer}.nn:not(.on){opacity:.6}.nn.nd{opacity:.45}
 .nn .nni{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center}.nn .nni>*{max-width:100%;max-height:100%}.nn .nnt{display:flex;flex-direction:column;min-width:0}.nn .nnt small{font-size:12px;color:var(--secondary-text-color)}.nn .nnt b{font-size:1.3rem;font-weight:750;line-height:1.15}.nn .nnt em{font-style:normal;font-size:11.5px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nn .nng{position:absolute;top:8px;right:10px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}.nn .nnb{position:absolute;left:14px;right:14px;bottom:7px;height:4px;border-radius:3px;overflow:hidden;display:flex;background:var(--line)}.nn .nnb b{display:block;height:100%}
@@ -1751,7 +1753,7 @@ button.mubin{cursor:pointer}button.mubin:hover{border-color:color-mix(in srgb,va
 .nntip{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#fbbf24 40%,transparent);background:color-mix(in srgb,#fbbf24 8%,transparent);font-size:13px}.nntip>svg{flex:none;color:#fbbf24}
 .nnbx{margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--primary-text-color) 3%,transparent)}.nnbx h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--secondary-text-color);font-weight:700}
 .nnbr{display:flex;gap:3px;margin:0 0 5px}.nnbr span{display:block;height:17px;border-radius:5px;min-width:3px;position:relative;overflow:visible}.nnbr em{position:absolute;top:19px;left:0;font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--secondary-text-color)}.nnbx .nnbr+.nnbr{margin-top:22px}
-.nnzh{display:flex;align-items:center;justify-content:space-between}.nnzh h4{margin:0}.nnzb{display:flex;gap:6px}.nnzb button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--secondary-text-color);font:inherit;font-size:12px;cursor:pointer}.nnzb button.on{background:var(--primary-color);border-color:var(--primary-color);color:#fff}
+.nnzh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.nnzb{flex-wrap:wrap;align-items:center}.nnzd{position:relative;display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--primary-text-color);cursor:pointer}.nnzd input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.nnzb button[disabled]{opacity:.35;cursor:default}.nnz svg{touch-action:none;cursor:crosshair}.nnzh h4{margin:0}.nnzb{display:flex;gap:6px}.nnzb button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--secondary-text-color);font:inherit;font-size:12px;cursor:pointer}.nnzb button.on{background:var(--primary-color);border-color:var(--primary-color);color:#fff}
 .nnz svg{display:block;width:100%;height:auto;margin-top:6px}.nnz svg text{font-size:12px;fill:var(--secondary-text-color)}.nnzl{display:flex;gap:14px;align-items:center;font-size:12px;margin-top:2px}.nnzl small{margin-left:auto}
 @media(max-width:900px){.efneu{grid-template-columns:1fr}}
 .efcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.efboard[data-cvd="1"] .eftr{stroke-width:2;opacity:.55}.efboard[data-cvd="1"] .efln{stroke-linecap:butt}
@@ -9455,7 +9457,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (["spndlg", "spnadm", "spngh"].includes(m.type)) { box.innerHTML = this._spnModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["hzset", "hzbub", "hzpin", "hzlater", "hztiles", "hzqaok", "hzqm", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["efxmgr", "efxedit", "efxgrp", "efxha"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (["efxmgr", "efxedit", "efxgrp", "efxha", "efxdet"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("grx") && this._grModal) { box.innerHTML = this._grModal(m); return; }   /* Modul 0 · Haus & Grundriss */
     if (String(m.type).startsWith("lix") && this._lixModal) { box.innerHTML = this._lixModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -18951,9 +18953,10 @@ class FensterHeizungPanel extends HTMLElement {
     let hero = "";
     if (c.hero.show && !tm) {
       const pe = hub.bottom, w = pe ? this._efxToW(pe) : hubW, chips = [];
-      if (calc.src) chips.push(`Solar ${Math.round(nodes.filter((n) => n.flow === "supply").reduce((a, n) => a - this._efxNodeW(n), 0)).toLocaleString("de-DE")} W`);
-      if (hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
-      (hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
+      const neuV = L.view === "neu" && !narrow;  /* Neue Ansicht: keine Zusatz-Anzeigen im Banner */
+      if (!neuV && calc.src) chips.push(`Solar ${Math.round(nodes.filter((n) => n.flow === "supply").reduce((a, n) => a - this._efxNodeW(n), 0)).toLocaleString("de-DE")} W`);
+      if (!neuV && hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
+      (neuV ? [] : hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
       const lbl = !isNaN(w) && w < 0 ? "Einspeisung jetzt" : !pe && hub.calc === "rest" ? "Restverbrauch jetzt" : "Hausverbrauch jetzt", big = isNaN(w) ? "–" : Math.abs(Math.round(w)).toLocaleString("de-DE");
       hero = L.banner === "band" ? this._efxBand(items, { narrow, lbl, big, unit: "W", chips }) : this._modHero("ef", { icon: "energy", lbl, big, unit: "W", chips });
     }
@@ -18963,7 +18966,7 @@ class FensterHeizungPanel extends HTMLElement {
     const cls = `efx${narrow ? " nar" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}${tm ? " wall" : ""}`;
     const foot = `<div class="mut sm" style="margin:2px 4px">Modul 19 · für Sponsoren · Werte live aus deinen Entitäten · Tippe auf einen Wert für den Verlauf</div>`;
     const bil = tm ? "" : this._efxBilanzHtml(adm);
-    if (tab !== "strom" && L.view === "neu" && !narrow && !tm && !arr) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW)}${this._efxTipp(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
+    if (tab !== "strom" && L.view === "neu" && !narrow && !tm) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW, arr)}${this._efxTipp(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
     if (tab === "strom" && !this._tm2EfB) return `<div class="${cls}">${hero}${seg}${this._efStrom(narrow)}</div>`;
     if (narrow && !tm && mob === "fluss" && !arr) { setTimeout(() => this._efxColLines(), 0); return `<div class="${cls}">${hero}${seg}${bil}${this._efxCol(items, hubW)}${this._efxToday()}${foot}</div>`; }
     if (narrow && !tm && mob === "raster" && !arr) { const R = this._efxRaster(items, hubW, adm); return `<div class="${cls}">${R.card}${seg}${bil}${R.grid}${foot}</div>`; }
@@ -19233,7 +19236,11 @@ class FensterHeizungPanel extends HTMLElement {
       if (a === "efxmobd") { try { localStorage.removeItem("fh_ef_mob"); } catch (_) { /* egal */ } }
       this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return;
     }
-    if (a === "efnday") { this._efNeuDay = k === "-1" ? -1 : 0; this._render(); return; }
+    if (a === "efnmv") { const [p, t] = String(k).split("|"); if (p && t && p !== t) this._efxMove(p, t); return; }
+    if (a === "efnreset") { const c = this._efxClone(); if (c.nodes[k]) { c.nodes[k].xy = []; this._efxPut(c).then(() => this._render()); } return; }
+    if (a === "efnday") { this._efxNeuDay(Number(k) || 0); return; }
+    if (a === "efnstep") { this._efxNeuDay((Number(this._efNeuDay) || 0) + (Number(k) || 0)); return; }
+    if (a === "efnplay") { this._efxNeuPlay(!this._efNeuPlaying); return; }
     if (a === "efxview") { const c = this._efxClone(); c.view = k === "neu" ? "neu" : "brett"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxfx") { const c = this._efxClone(); c.fx = k === "teilchen" ? "teilchen" : "punkte"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxcvd") { const c = this._efxClone(); c.cvd = !c.cvd; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
@@ -19502,12 +19509,21 @@ class FensterHeizungPanel extends HTMLElement {
     const hs = new Date(); hs.setMinutes(0, 0, 0);
     const q = (s, e, period) => this._hass.callWS({ type: "recorder/statistics_during_period", start_time: s.toISOString(), end_time: e.toISOString(), statistic_ids: all, period, types: ["mean", "change"] });
     const live = R.cur && +hs < +R.end && +hs >= +R.s;
-    const coarse = () => Promise.all([q(R.s, live ? hs : R.end, per), live ? q(hs, R.end, "5minute").catch(() => ({})) : Promise.resolve({})]).then(([r, r5]) => ({ r, r5, per, res: "h" }));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null);
-    Promise.all([(fine ? q(R.s, R.end, "5minute").then((r5) => (Object.values(r5 || {}).some((l) => (l || []).length) ? { r: {}, r5, per, res: "5" } : coarse())).catch(coarse) : coarse()), eb])
-      .then(([{ r, r5, per: pp, res }, E]) => { cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res, ...this._efxStatCalc(nodes, r || {}, R, pp, P, r5 || {}) }, E, R, P); })
-      .catch(() => { cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
+    /* Schnell anzeigen statt alles abzuwarten: Stunden-Werte, Energiebuch und die feine 5-Minuten-Statistik laufen gleichzeitig;
+       jedes Ergebnis wird sofort gezeigt, die feinere Rechnung ersetzt die grobe, sobald sie da ist. */
+    let E = null, base = null, fineOk = false;
+    const publish = () => {
+      if (!base) return;
+      cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res: base.res, ...this._efxStatCalc(nodes, base.r || {}, R, base.per, P, base.r5 || {}) }, E, R, P);
+      if (this._mdSees("ef")) this._render();
+    };
+    const coarse = () => q(R.s, live ? hs : R.end, per).then((r) => { if (!fineOk) { base = { r, r5: {}, per, res: "h" }; publish(); }
+      return live ? q(hs, R.end, "5minute").catch(() => ({})).then((r5) => { if (!fineOk) { base = { r, r5, per, res: "h" }; publish(); } }) : null; });
+    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null).then((x) => { E = x; publish(); });
+    const fi = fine ? q(R.s, R.end, "5minute").then((r5) => { if (Object.values(r5 || {}).some((l) => (l || []).length)) { fineOk = true; base = { r: {}, r5, per, res: "5" }; publish(); } }).catch(() => {}) : Promise.resolve();
+    Promise.all([coarse(), fi, eb])
+      .catch(() => { if (!cache[key]) cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
       .finally(() => { if (this._efStBusy === key) this._efStBusy = null; if (this._mdSees("ef")) this._render(); });
     return h || null;
   }
@@ -19850,13 +19866,26 @@ class FensterHeizungPanel extends HTMLElement {
   /* ================= Modul 19 v1.5 – Neue Ansicht (Konzept „Hauptbildschirm“) =================
      Quellen als Kreise über dem Haus, Verbraucher als Karten links und rechts, Linien wie Strahlen zum Haus,
      darunter Jetzt-Tipp, „Heute: woher → wohin“ und die Zeitreise. Nur am Computer und Tablet quer; Handy und Wand-Ansicht bleiben wie sie sind. */
-  _efxNeu(items, hubW) {
+  _efxNeu(items, hubW, arr) {
     const c = this._efxCfg(), hub = c.hub, mix = this._efMix || { tot: 0 }, f = (w) => this._efxFmtW(Math.abs(w));
     const rank = (x) => (x.n.flow === "supply" ? 0 : 1);
     const srcs = items.filter((x) => x.src).sort((a, b) => rank(a) - rank(b) || (b.on - a.on)), circ = srcs.slice(0, 3), extra = srcs.slice(3);
     const cons = items.filter((x) => !x.src), bot = cons.filter((x) => /^bottom/.test(x.p)), side = cons.filter((x) => !/^bottom/.test(x.p));
     const left = side.filter((x) => EF_POS[x.p][0] <= 2), right = side.filter((x) => EF_POS[x.p][0] > 2);
     const bar = mix.tot > 0 ? `<i class="nnb" aria-hidden="true">${EF_MIX.map(([k, , col]) => (mix[k] > 0 ? `<b style="width:${(mix[k] / mix.tot * 100).toFixed(1)}%;background:${col}"></b>` : "")).join("")}</i>` : "";
+    const c0 = c.nodes, frei = (L) => L.find((s) => !c0[s]), fl = frei(["left_1", "left_2", "left_3", "left_4"]), fr = frei(["right_1", "right_2", "right_3", "right_4"]);
+    const mv = (x, list, i, side) => {  /* Anordnen: Pfeile tauschen mit dem Nachbarn, ⇄ wechselt die Seite */
+      if (!arr) return "";
+      const b = (t, lbl, ic2, dis) => `<button class="nnmb" data-act="efnmv" data-k="${x.p}|${t}" aria-label="${lbl}" title="${lbl}" ${t && !dis ? "" : "disabled"}>${ic2}</button>`, prev = list[i - 1], next = list[i + 1];
+      const horiz = side === "t";
+      if (horiz) return `<span class="nnmv">${xyOf(x) ? `<button class="nnmb" data-act="efnreset" data-k="${x.p}" aria-label="Zurück an den Platz in der Reihe" title="Zurück an den Platz in der Reihe">⟲</button>` : `<span class="nnmh">ziehen</span>`}</span>`;
+      return `<span class="nnmv">${b(prev && prev.p, "nach oben", "▲")}${b(next && next.p, "nach unten", "▼")}${side === "l" ? b(fr, "auf die rechte Seite", "⇄") : side === "r" ? b(fl, "auf die linke Seite", "⇄") : ""}</span>`;
+    };
+    const xyOf = (x) => { const v = x.n.xy; return Array.isArray(v) && v.length === 2 ? v : null; };
+    const wrap = (html, x, list, i, side) => {
+      const xy = side === "t" ? xyOf(x) : null;
+      return `<div class="nnx${arr ? " arr" : ""}${side === "t" ? " nnc" : ""}${xy ? " fr" : ""}" data-p="${x.p}"${xy ? ` style="left:${(xy[0] * 100).toFixed(1)}%;top:${(xy[1] * 100).toFixed(1)}%"` : ""}>${html}${mv(x, list, i, side)}</div>`;
+    };
     const card = (x, s, tag) => {
       const au = this._efxAuto(x.n), pz = this._efxPreis(x.n), t = tag || (au ? au.txt : pz ? pz.txt : "");
       const sub = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x);
@@ -19868,11 +19897,27 @@ class FensterHeizungPanel extends HTMLElement {
       return `<button class="nns${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="t" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
         <span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span></button>`;
     };
-    return `<div class="efneu" id="efneu" data-cvd="${c.cvd ? 1 : ""}"><svg class="eflines" aria-hidden="true"></svg>
-      <div class="nncol l">${left.map((x) => card(x, "l")).join("")}</div>
-      <div class="nnmid"><div class="nnsrc">${circ.map(circle).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
-      <div class="nncol r">${right.map((x) => card(x, "r")).join("")}</div>
-      ${bot.length || extra.length ? `<div class="nnbot">${extra.map((x) => card(x, "b", "QUELLE")).join("")}${bot.map((x) => card(x, "b")).join("")}</div>` : ""}</div>`;
+    const z = { klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1;
+    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
+      <div class="nncol l">${left.map((x, i) => wrap(card(x, "l"), x, left, i, "l")).join("")}</div>
+      <div class="nnmid"><div class="nnsrc">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
+      ${circ.map((x, i) => (xyOf(x) ? wrap(circle(x), x, circ, i, "t") : "")).join("")}
+      <div class="nncol r">${right.map((x, i) => wrap(card(x, "r"), x, right, i, "r")).join("")}</div>
+      ${bot.length || extra.length ? `<div class="nnbot">${[...extra.map((x) => [x, card(x, "b", "QUELLE")]), ...bot.map((x) => [x, card(x, "b")])].map(([x, h], i, a) => wrap(h, x, a.map((q) => q[0]), i, "b")).join("")}</div>` : ""}</div>`;
+  }
+  /* Anordnen: Kreise mit dem Finger oder der Maus frei verschieben; die Lage wird als Anteil von Breite und Höhe gespeichert */
+  _efxNeuDrag(b) {
+    b.querySelectorAll(".nnx.nnc.arr").forEach((w) => {
+      w.onpointerdown = (ev) => {
+        if (ev.button > 0 || ev.target.closest(".nnmb")) return;
+        ev.preventDefault(); if (w.parentElement !== b) { w.classList.add("fr"); b.appendChild(w); } const gb = b.getBoundingClientRect(), p = w.dataset.p; let xy = null; this._dragging = true;
+        try { w.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
+        const mv = (e) => { const x = Math.min(.97, Math.max(.03, (e.clientX - gb.left) / gb.width)), y = Math.min(.97, Math.max(.03, (e.clientY - gb.top) / gb.height)); xy = [+x.toFixed(3), +y.toFixed(3)]; w.classList.add("fr"); w.style.left = (x * 100).toFixed(1) + "%"; w.style.top = (y * 100).toFixed(1) + "%"; this._efxNeuLines(); };
+        const up = () => { w.removeEventListener("pointermove", mv); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up); this._dragging = false;
+          if (!xy) return; const c = this._efxClone(); if (c.nodes[p]) { c.nodes[p].xy = xy; this._efxPut(c).then(() => this._render()); } };
+        w.addEventListener("pointermove", mv); w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+      };
+    });
   }
   /* Strahlen vom Haus zu allen Karten und Kreisen; Teilchen über den gemeinsamen Zeichen-Takt */
   _efxNeuLines() {
@@ -19893,7 +19938,7 @@ class FensterHeizungPanel extends HTMLElement {
       if (an !== "aus") spec.push({ pid, n: Math.round(3 + 7 * f), dur: +(4.8 - 3.2 * f).toFixed(2), r: 1.5 + 1.2 * f, rev: w <= 0, col });
     });
     const out = off + act; if (svg.innerHTML !== out) svg.innerHTML = out;
-    this._efxCanvas(b, svg, spec, an);
+    this._efxCanvas(b, svg, spec, an); this._efxNeuDrag(b); this._efxNeuZeitBind();
   }
   /* Jetzt-Tipp: einfache Regeln aus Überschuss und Preis (ohne Prognose) */
   _efxTipp(items) {
@@ -19916,16 +19961,63 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Zeitreise: Solar und Verbrauch über den Tag aus dem Energiebuch (stündlich), heute oder gestern */
   _efxZeit() {
-    const off = this._efNeuDay === -1 ? -1 : 0, H = this._efxStatLoad({ range: "day", off });
-    const bt = (k, l) => `<button class="${off === k ? "on" : ""}" data-act="efnday" data-k="${k}" aria-pressed="${off === k}">${l}</button>`;
-    const head = `<div class="nnzh"><h4>Zeitreise</h4><span class="nnzb">${bt(-1, "gestern")}${bt(0, "heute")}</span></div>`;
+    const off = Math.min(0, Math.round(Number(this._efNeuDay) || 0)), H = this._efxStatLoad({ range: "day", off }), T = this._efNeuT;
+    const dt = new Date(); dt.setHours(0, 0, 0, 0); dt.setDate(dt.getDate() + off);
+    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const lbl = off === 0 ? "Heute" : off === -1 ? "Gestern" : dt.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+    const playing = !!this._efNeuPlaying;
+    const bt = (act, k, l, t, dis) => `<button data-act="${act}" data-k="${k}" title="${t}" aria-label="${t}"${dis ? " disabled" : ""}>${l}</button>`;
+    const head = `<div class="nnzh"><h4>Zeitreise</h4><span class="nnzb">${bt("efnstep", -1, "‹", "Einen Tag zurück")}<label class="nnzd" title="Tag wählen">${lbl}<input type="date" value="${iso}" max="${(() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })()}" aria-label="Tag wählen"></label>${bt("efnstep", 1, "›", "Einen Tag vor", off >= 0)}${off < 0 ? bt("efnday", 0, "Heute", "Zu heute springen") : ""}${bt("efnplay", 0, playing ? "❚❚ Pause" : "▶ Tag abspielen", playing ? "Anhalten" : "Den Tag abspielen")}</span></div>`;
     if (!H || H.err || !H.any || !(H.bars || []).length) return `<div class="nnbx nnz">${head}<small class="mut">${H && H.err ? "Keine Verlaufsdaten" : "Verlauf wird geladen …"}</small></div>`;
+    this._efNeuH = H;
     const Wd = 1000, Ht = 110, n = H.bars.length, X = (i) => ((i + .5) / n) * Wd, mx = Math.max(0.1, ...H.bars.map((b) => Math.max(b.gen || 0, b.use || 0))), Y = (v) => Ht - 6 - (v / mx) * (Ht - 14);
     const pts = (k) => H.bars.map((b, i) => `${X(i).toFixed(1)},${Y(b[k] || 0).toFixed(1)}`).join(" ");
-    const now = new Date(), nx = off === 0 ? ((now.getHours() + now.getMinutes() / 60) / 24) * Wd : -1;
+    const now = new Date(), nx = T != null ? (T / 24) * Wd : off === 0 ? ((now.getHours() + now.getMinutes() / 60) / 24) * Wd : -1;
     const ax = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<text x="${(h / 24 * Wd).toFixed(0)}" y="${Ht + 14}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}</text>`).join("");
-    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>${nx >= 0 ? `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"/><circle cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"/>` : ""}${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span><small class="mut">Prognose und Tag abspielen folgen</small></div></div>`;
+    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/><line class="nzl" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"${nx < 0 ? ' style="display:none"' : ""}/><circle class="nzc" cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"${nx < 0 ? ' style="display:none"' : ""}/>${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span><small class="mut nzr">${T != null ? this._efxNeuReadout(H, T) : "Tippe in den Verlauf, um eine Uhrzeit zu wählen"}</small></div></div>`;
   }
+  _efxNeuReadout(H, T) {
+    const i = Math.min(H.bars.length - 1, Math.max(0, Math.floor((T / 24) * H.bars.length))), b = H.bars[i] || {}, kw = (v) => (Math.round((v || 0) * (H.bars.length / 24) * 100) / 100).toLocaleString("de-DE") + " kW";
+    const h = Math.floor(T), m = Math.floor((T - h) * 60);
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} · Solar ${kw(b.gen)} · Verbrauch ${kw(b.use)}`;
+  }
+  /* Marke und Anzeige direkt im Bild verschieben (ohne neu zu zeichnen) */
+  _efxNeuMark() {
+    const z = this.shadowRoot && this.shadowRoot.querySelector(".nnz"), H = this._efNeuH, T = this._efNeuT;
+    if (!z || !H || T == null) { this._efNeuPlaying = false; return false; }
+    const x = ((T / 24) * 1000).toFixed(1), l = z.querySelector(".nzl"), c = z.querySelector(".nzc"), r = z.querySelector(".nzr");
+    if (l) { l.setAttribute("x1", x); l.setAttribute("x2", x); l.style.display = ""; } if (c) { c.setAttribute("cx", x); c.style.display = ""; } if (r) r.textContent = this._efxNeuReadout(H, T);
+    return true;
+  }
+  _efxNeuPlay(on) {
+    cancelAnimationFrame(this._efNeuRaf); this._efNeuPlaying = !!on;
+    if (!on) { this._render(); return; }
+    if (this._efNeuT == null || this._efNeuT >= 23.9) this._efNeuT = 0;
+    let last = performance.now();
+    const step = (t) => {
+      if (!this._efNeuPlaying) return;
+      this._efNeuT = Math.min(24, this._efNeuT + ((t - last) / 1000) * 3); last = t;  /* 3 Stunden je Sekunde: ein Tag in 8 Sekunden */
+      if (!this._efxNeuMark()) return;
+      if (this._efNeuT >= 24) { this._efNeuPlaying = false; this._render(); return; }
+      this._efNeuRaf = requestAnimationFrame(step);
+    };
+    this._efNeuRaf = requestAnimationFrame(step);
+  }
+  /* Tag wählen (Datumsfeld) und Uhrzeit antippen oder ziehen */
+  _efxNeuZeitBind() {
+    const z = this.shadowRoot && this.shadowRoot.querySelector(".nnz"); if (!z) return;
+    const d = z.querySelector('input[type="date"]');
+    if (d) d.onchange = () => { if (!d.value) return; const [y, m, dd] = d.value.split("-").map(Number), t = new Date(); t.setHours(0, 0, 0, 0);
+      this._efxNeuDay(Math.min(0, Math.round((new Date(y, m - 1, dd) - t) / 864e5))); };
+    const s = z.querySelector("svg");
+    if (s) s.onpointerdown = (ev) => {
+      const r = s.getBoundingClientRect(); let on = true; this._efNeuPlaying = false; cancelAnimationFrame(this._efNeuRaf);
+      const set = (e) => { this._efNeuT = Math.min(23.99, Math.max(0, ((e.clientX - r.left) / r.width) * 24)); this._efxNeuMark(); };
+      try { s.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
+      set(ev); s.onpointermove = (e) => { if (on) set(e); }; s.onpointerup = s.onpointercancel = () => { on = false; this._render(); };
+    };
+  }
+  _efxNeuDay(off) { cancelAnimationFrame(this._efNeuRaf); this._efNeuPlaying = false; this._efNeuT = null; this._efNeuDay = Math.min(0, off); this._render(); }
   /* ================= Einheitliches Banner für alle Module =================
      Links Titelzeile, große Zahl, Zusatzzeile und Chips, rechts ein Logo-Feld mit dem Symbol des Moduls. */
   _modLogo(id) { return `<div class="mlogo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${MOD_ART[id] || ""}</svg>${MV[id] ? `<span class="mlv">v${esc(MV[id].v)} · Build ${MV[id].b}</span>` : ""}</div>`; }
