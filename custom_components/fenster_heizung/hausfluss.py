@@ -43,6 +43,9 @@ _ENT = re.compile(r"^(sensor|number|input_number|counter)\.[a-z0-9_]+$")
 _ST = re.compile(r"^(sensor|binary_sensor|switch|select|input_select|input_boolean|climate|vacuum|water_heater|fan|light|media_player|lawn_mower)\.[a-z0-9_]+$")
 PCT = ("", "none", *("top", "bottom", "left", "right"))
 LINES = ("mono", "grad")
+MODE_SRC = ("auto", "einzel", "entity", "aus")
+_MODE_E = re.compile(r"^(sensor|number|input_number|binary_sensor|switch|input_boolean)\.[a-z0-9_]+$")
+MODES = ("pv", "halten", "haus", "netz")  # Akku-Modus: PV laden, Halten, Haus aus Batterie, Netzladen
 FX = ("punkte", "teilchen")
 VIEWS = ("brett", "neu")
 # v0.8 Banner & Themen
@@ -136,6 +139,20 @@ def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
         except (TypeError, ValueError):
             out["xy"] = []
         out["status"] = r.get("status") if isinstance(r.get("status"), str) and _ST.match(r["status"]) else ""
+        # v1.5 Akku-Modus: Entität mit dem Betriebsmodus und die Zuordnung ihrer Werte zu den vier Modi
+        out["mode"] = r.get("mode") if isinstance(r.get("mode"), str) and _ST.match(r["mode"]) else ""
+        # Quelle des Modus: auto (aus den Flüssen berechnet), einzel (je Modus ein eigener Wert), entity (eine Modus-Entität), aus
+        out["mode_src"] = r.get("mode_src") if r.get("mode_src") in MODE_SRC else ("entity" if out["mode"] else "auto")
+        me = r.get("mode_e") if isinstance(r.get("mode_e"), dict) else {}
+        out["mode_e"] = {k: me[k] for k in ("pv", "netz", "haus") if isinstance(me.get(k), str) and _MODE_E.match(me[k])}
+        try:
+            th = float(r.get("mode_th", 15))
+        except (TypeError, ValueError):
+            th = 15.0
+        out["mode_th"] = round(min(5000.0, max(1.0, th)))
+        out["mode_goal"] = _ent(r.get("mode_goal"))  # Ziel-Ladestand in % (Zahl-Entität)
+        mm = r.get("mode_map") if isinstance(r.get("mode_map"), dict) else {}
+        out["mode_map"] = {str(k)[:60]: v for k, v in list(mm.items())[:16] if isinstance(k, str) and k and v in MODES} if out["mode"] else {}
         # v0.9 W3 Gruppen-Kachel: mehrere Leistungssensoren als Summe
         out["group"] = list(dict.fromkeys(e for e in (_ent(x) for x in (r.get("group") or [])[:16] if isinstance(x, str)) if e))[:8]
         # Strom-Reiter: Werte von Modul 4/8 übernehmen ("" = automatisch, "own" = eigene Rechnung, "wb" = Modul 8, "gs:<id>" = Gerät in Modul 4)

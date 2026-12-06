@@ -287,6 +287,7 @@
       ${row("Heute", own && own.kwh > 0.004 ? `${f1(own.kwh)} kWh` : "–")}
       ${own && own.kwh > 0.004 && own.pv != null && n.flow === "consume" ? row("Davon Solar", `${Math.round(Math.max(0, Math.min(1, own.pv / own.kwh)) * 100)} %`) : ""}
       ${dot ? row("Status", esc(dot[1])) : ""}
+      ${(() => { const md = this._efxMode(n); return md ? row("Akku-Modus", esc(md.txt)) + (md.goal != null ? row("Ziel-Ladestand", `${md.goal} %`) : "") : ""; })()}
       ${(() => { const au = this._efxAuto(n); return au ? row("Ladeart (Modul 8)", esc(au.txt)) : ""; })()}
       ${(() => { const pz = this._efxPreis(n); return pz ? row("Strompreis jetzt", `<span class="efct-t ${pz.stufe}">${esc(pz.txt)}${pz.lbl ? " · " + pz.lbl : ""}</span>`) : ""; })()}
       ${n.link ? row("Sensor", "aus den Haus-Werten") : pid ? `<button class="vrow efgm" data-act="efxmore" data-e="${esc(pid)}"><span>Sensor<small class="mut" style="display:block">${esc(pid)}</small></span><b>${ic("chev", 16)}</b></button>` : ""}
