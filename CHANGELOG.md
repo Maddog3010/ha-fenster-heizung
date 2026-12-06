@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b51] - 2026-12-06
+
+Einundfünfzigste Beta: Korrekturen für die Neue Ansicht von Modul 19 auf dem Handy.
+
+### Geändert
+- **Modul 19 · Banner auf dem Handy:** Der Advents-Chip (Weihnachts-Theme) sitzt links unter dem Wert und liegt nicht mehr über dem Haus-Kreis
+- **Modul 19 · Heute: woher → wohin:** Nur noch größere Abschnitte tragen ihren Namen am Balken, kleinere stehen als Legende darunter. Nichts liegt mehr übereinander
+- **Modul 19 · Blick nach vorn:** Klarere Beschriftung („Hausverbrauch in 2 h“, „Sonne in 2 h“, „Akku entlädt · dann 6 %“ statt „Haus erwartet“ und „entlädt → 6 %“), kürzere Fußzeile mit mehr Abstand
+- **Seitenposition:** Beim Neuaufbau einer Seite merkt sich das Panel die Scrollposition und stellt sie wieder her, solange Modul, Reiter und Zeitraum gleich bleiben (gegen das Ruckeln ganz unten)
+
 ## [2026.12.1b50] - 2026-12-06
 
 Fünfzigste Beta: Die Neue Ansicht von Modul 19 gibt es jetzt auch auf dem Handy und in der Wand-Ansicht.
