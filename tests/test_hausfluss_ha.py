@@ -1,0 +1,48 @@
+"""Hausfluss (Modul 19): Feld „ha“ (Haus-Akte-Gerät) der Kachel wird geprüft."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+import types
+
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
+_SPUR = ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.helpers.dispatcher", "homeassistant.helpers.event", "fhhf", "fhhf.backup", "fhhf.const")
+
+
+def _lade():
+    alt = {n: sys.modules.get(n) for n in _SPUR}
+    try:
+        for n in _SPUR:
+            sys.modules[n] = types.ModuleType(n)
+        sys.modules["homeassistant.core"].HomeAssistant = object
+        sys.modules["homeassistant.helpers.dispatcher"].async_dispatcher_send = lambda *a, **k: None
+        sys.modules["homeassistant.helpers.event"].async_track_time_interval = lambda *a, **k: (lambda: None)
+        sys.modules["fhhf"].__path__ = [str(ROOT)]
+        sys.modules["fhhf.backup"].SafeStore = object
+        sys.modules["fhhf.const"].DOMAIN = "fenster_heizung"
+        spec = importlib.util.spec_from_file_location("fhhf.hausfluss", ROOT / "hausfluss.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        for n, v in alt.items():
+            if v is None:
+                sys.modules.pop(n, None)
+            else:
+                sys.modules[n] = v
+
+
+H = _lade()
+
+
+def test_ha_nur_bekannte_arten():
+    for art in ("solar", "speicher", "waermepumpe", "wallbox", "sonstiges"):
+        assert H.clean_node({"name": "X", "ha": art})["ha"] == art
+    for schlecht in ("rauchmelder", "Solar", "", None, 5, "<script>"):
+        assert H.clean_node({"name": "X", "ha": schlecht})["ha"] == ""
+    assert H.clean_node({"name": "X"})["ha"] == ""
+
+
+def test_ha_nicht_am_haus_in_der_mitte():
+    assert "ha" not in H.clean_node({"name": "Haus", "ha": "solar"}, hub=True)

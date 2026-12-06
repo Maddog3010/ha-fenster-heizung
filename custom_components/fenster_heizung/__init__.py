@@ -1586,7 +1586,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             tgm = hass.data.get(DOMAIN, {}).pop("tags", None)
             if tgm is not None:
                 tgm.async_stop()
-            hass.data.get(DOMAIN, {}).pop("fluss", None)
+            flm = hass.data.get(DOMAIN, {}).pop("fluss", None)
+            if flm is not None:
+                flm.async_stop()
             hzm = hass.data.get(DOMAIN, {}).pop("heizer", None)
             if hzm is not None:
                 hzm.async_stop()

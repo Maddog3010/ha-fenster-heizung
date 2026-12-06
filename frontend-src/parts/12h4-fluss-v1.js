@@ -7,12 +7,12 @@
   /* ---------------- S1 Schnellstart ---------------- */
   _efxHausPlan() {
     const E = this._enState(), g = this._enGrid(), p = this._pv(), soc = (this._haus && this._haus.soc) || p.soc_sensor || "", N = [];
-    if (E.ent.pv) N.push(["top_1", { name: E.pvn || "Solar Dach", image: "hd:pvRoof", flow: "supply", color: "#facc15", power: E.ent.pv, bottom: E.ent.pv, bottom_label: "Erzeugung", top: E.ent.pve || "", top_label: E.ent.pve ? "heute" : "" }]);
-    if (E.ent.pv2) N.push(["top_2", { name: E.pv2n || "Balkon", image: "hd:balcony", flow: "supply", color: "#fbbf24", power: E.ent.pv2, bottom: E.ent.pv2, bottom_label: "Erzeugung", top: E.ent.pve2 || "", top_label: E.ent.pve2 ? "heute" : "" }]);
-    if (g.ent) N.push(["left_1", { name: "Netz", image: "hd:grid", flow: "both", color: "#f87171", power: g.ent, invert: g.sign === "import", bottom: g.ent, bottom_label: g.sign === "import" ? "Bezug +" : "Einspeisung +", top: E.ent.imp || "", top_label: E.ent.imp ? "Bezug heute" : "" }]);
+    if (E.ent.pv) N.push(["top_1", { name: E.pvn || "Solar Dach", image: "hd:pvRoof", flow: "supply", link: "pv", color: "#facc15", power: E.ent.pv, bottom: E.ent.pv, bottom_label: "Erzeugung", top: E.ent.pve || "", top_label: E.ent.pve ? "heute" : "" }]);
+    if (E.ent.pv2) N.push(["top_2", { name: E.pv2n || "Balkon", image: "hd:balcony", flow: "supply", link: "pv2", color: "#fbbf24", power: E.ent.pv2, bottom: E.ent.pv2, bottom_label: "Erzeugung", top: E.ent.pve2 || "", top_label: E.ent.pve2 ? "heute" : "" }]);
+    if (g.ent) N.push(["left_1", { name: "Netz", image: "hd:grid", flow: "both", link: "grid", color: "#f87171", power: g.ent, invert: g.sign === "import", bottom: g.ent, bottom_label: g.sign === "import" ? "Bezug +" : "Einspeisung +", top: E.ent.imp || "", top_label: E.ent.imp ? "Bezug heute" : "" }]);
     if (E.bmode === "two" ? E.ent.bchg || E.ent.bdis : E.ent.bat) {
       const two = E.bmode === "two";
-      N.push(["left_3", { name: "Akku", image: "hd:battery", flow: two ? "split" : "both", color: "#a78bfa", power: two ? "" : E.ent.bat, power_to_node: two ? E.ent.bchg : "", power_to_house: two ? E.ent.bdis : "", invert: !two && E.bsign === "discharge", bottom: two ? "" : E.ent.bat, bottom_label: "Leistung", top: soc, top_label: soc ? "Ladestand" : "", pct: soc ? "top" : "" }]);
+      N.push(["left_3", { name: "Akku", image: "hd:battery", flow: two ? "split" : "both", link: "bat", color: "#a78bfa", power: two ? "" : E.ent.bat, power_to_node: two ? E.ent.bchg : "", power_to_house: two ? E.ent.bdis : "", invert: !two && E.bsign === "discharge", bottom: two ? "" : E.ent.bat, bottom_label: "Leistung", top: soc, top_label: soc ? "Ladestand" : "", pct: soc ? "top" : "" }]);
     }
     return N;
   }
