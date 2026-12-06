@@ -85,6 +85,13 @@
     }
     if (m.id === "bt") { const s = this._enOn() ? this._soc() : null; if (s == null) return off("Kein Ladestand"); return { ...K, v: num(s, 0), u: "%", p: s / 100, o: { lvl: s }, l1: "Ladestand Akku" }; }
     if (m.id === "dt") { const T = this._tfStartK({ ...K }); if (T) return T; const p = this._price(); if (!p) return off("Kein Preis"); return { ...K, v: num(p, 1), u: "ct", l1: "pro kWh jetzt" }; }
+    if (m.id === "ef" && this._efxD && this._efxSp() && this._tm2EfNodes().length) {   /* eigene Hausfluss-Daten: Mini-Fluss und Eigenanteil statt „PV“ aus Modul 3 */
+      const E = this._efxKompakt(), pv = E.pv, bat = E.bat, net = E.net, on = (x) => !!x && !x.nd && Math.abs(x.w) > 5, cl = { pv: "#fbbf24", net: net && net.w > 5 ? "#34d399" : "#818cf8", bat: "#a78bfa" };
+      const l = (d, c, x) => `<path d="${d}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"${on(x) ? ` stroke-dasharray="1.5 5"` : ` opacity=".25"`}/>`, dot = (x, y, c, a) => `<circle cx="${x}" cy="${y}" r="6" style="fill:color-mix(in srgb,${c} ${a ? 55 : 18}%,transparent);stroke:${c}" stroke-width="1.8"/>`;
+      const gr = `<svg viewBox="0 0 72 58" width="72" height="58" aria-hidden="true">${pv ? l("M36,22 L36,13", cl.pv, pv) + dot(36, 8, cl.pv, on(pv)) : ""}${net ? l("M27,36 L14,36", cl.net, net) + dot(9, 36, cl.net, on(net)) : ""}${bat ? l("M45,36 L58,36", cl.bat, bat) + dot(63, 36, cl.bat, on(bat)) : ""}<circle cx="36" cy="36" r="11" fill="none" stroke="#2dd4bf" stroke-width="3"/><circle cx="36" cy="36" r="3.2" fill="#2dd4bf"/></svg>`;
+      const l2 = [E.eigen != null ? `${E.eigen} % eigen` : "", E.soc != null ? `Akku ${Math.round(E.soc)} %` : ""].filter(Boolean).join(" · ");
+      return { ...K, v: num(Math.abs(E.hubW) / 1000, 1), u: "kW", l1: "Haus jetzt", l2, gr, o: { on: !!pv && pv.w < -5 } };
+    }
     if (m.id === "ef") { const N = this._enOn() ? this._enNow() : null; if (!N) return off("Keine Energiedaten"); return { ...K, v: num(N.house / 1000, 1), u: "kW", l1: "Haus jetzt", l2: `PV ${num(N.pv / 1000, 1)} kW`, o: { on: N.pv > 50 } }; }
     if (m.addon) { const t = this._adTile(m); return { ...K, v: null, l1: t.sub, z: this._hzZ(t.c) }; }
     return off(modSt(m) && STG[modSt(m)] ? STG[modSt(m)].t : "");
