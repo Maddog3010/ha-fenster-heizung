@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n16] - 2026-12-06
+
+Sechzehnte next-Version: Modul 19 mit mehr Platz oben für die Kreise und ohne Flackern in der Neuen Ansicht.
+
+### Behoben
+- **Modul 19 · Neue Ansicht:** Der Rahmen ist oben höher, sobald ein Kreis frei verschoben ist, damit die Kreise samt Werten ganz im Rahmen stehen
+- **Modul 19 · Neue Ansicht:** Ein Kreis liegt nie auf dem Haus-Ring, er rückt automatisch direkt darüber
+- **Modul 19 · Neue Ansicht:** Die frei verschobenen Kreise flackerten bei jedem Neuzeichnen, sie bleiben jetzt ruhig an ihrem Platz
+
 ## [2026.12.1n15] - 2026-12-06
 
 Fünfzehnte next-Version: Modul 19 mit Ladestand des Akkus, dazu Korrekturen an Advents-Chip und Kreisen in der Neuen Ansicht. Nur mit Sponsor Max nutzbar.
