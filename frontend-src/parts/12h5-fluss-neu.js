@@ -1,7 +1,7 @@
   /* ================= Modul 19 v1.5 – Neue Ansicht (Konzept „Hauptbildschirm“) =================
      Quellen als Kreise über dem Haus, Verbraucher als Karten links und rechts, Linien wie Strahlen zum Haus,
-     darunter Jetzt-Tipp, „Heute: woher → wohin“ und die Zeitreise. Nur am Computer und Tablet quer; Handy und Wand-Ansicht bleiben wie sie sind. */
-  _efxNeu(items, hubW, arr) {
+     darunter Jetzt-Tipp, „Heute: woher → wohin“ und die Zeitreise. Am Computer, auf dem Handy (zwei Spalten) und in der Wand-Ansicht (quer und hoch, ohne Scrollen). */
+  _efxNeu(items, hubW, arr, mode) {
     const c = this._efxCfg(), hub = c.hub, mix = this._efMix || { tot: 0 }, f = (w) => this._efxFmtW(Math.abs(w));
     const rank = (x) => (x.n.flow === "supply" ? 0 : 1);
     const srcs = items.filter((x) => x.src).sort((a, b) => rank(a) - rank(b) || (b.on - a.on)), circ = srcs.slice(0, 3), extra = srcs.slice(3);
@@ -16,7 +16,7 @@
       if (horiz) return `<span class="nnmv">${xyOf(x) ? `<button class="nnmb" data-act="efnreset" data-k="${x.p}" aria-label="Zurück an den Platz in der Reihe" title="Zurück an den Platz in der Reihe">⟲</button>` : `<span class="nnmh">ziehen</span>`}</span>`;
       return `<span class="nnmv">${b(prev && prev.p, "nach oben", "▲")}${b(next && next.p, "nach unten", "▼")}${side === "l" ? b(fr, "auf die rechte Seite", "⇄") : side === "r" ? b(fl, "auf die linke Seite", "⇄") : ""}</span>`;
     };
-    const xyOf = (x) => { const v = x.n.xy; return Array.isArray(v) && v.length === 2 ? v : null; };
+    const xyOf = (x) => { const v = mode ? null : x.n.xy; return Array.isArray(v) && v.length === 2 ? v : null; };
     const wrap = (html, x, list, i, side) => {
       const xy = side === "t" ? xyOf(x) : null;
       const fc = xy && this._efFitC && this._efFitC[x.p], key = xy ? xy.join(",") : "", pos = fc && fc.k === key ? fc : null;  /* schon eingepasste Lage gleich mitzeichnen, sonst springt der Kreis bei jedem Neuzeichnen */
@@ -33,13 +33,34 @@
       return `<button class="nns${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="t" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
         <span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span><span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span></button>`;
     };
-    const z = { klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1;
-    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}${circ.some((x) => xyOf(x)) ? " hasfr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
+    const m = mode === "m" || mode === "wh", w = mode === "w", nw = this._efNwZ && this._efNwZ.k === mode ? this._efNwZ.z : 0, z = nw || (m ? (mode === "wh" ? 1.15 : 1) : w ? .8 : ({ klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1));
+    if (m) {  /* Handy und Wand hoch: Verbraucher abwechselnd links/rechts in zwei Spalten, Lage der Kreise ignoriert */
+      const all = []; for (let i = 0; i < Math.max(left.length, right.length); i++) { if (left[i]) all.push(left[i]); if (right[i]) all.push(right[i]); }
+      all.push(...extra, ...bot); const odd = all.length % 2 === 1;
+      return `<div class="efneu mob${mode === "wh" ? " wh" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
+      <div class="nnmid"><div class="nnsrc">${circ.map((x) => circle(x)).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
+      <div class="nnmg">${all.map((x, i) => `<div class="nnx${odd && i === all.length - 1 ? " wide" : ""}" data-p="${x.p}">${card(x, "m", extra.includes(x) ? "QUELLE" : "")}</div>`).join("")}</div></div>`;
+    }
+    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${w ? " wd" : ""}${arr ? " arr" : ""}${circ.some((x) => xyOf(x)) ? " hasfr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
       <div class="nncol l">${left.map((x, i) => wrap(card(x, "l"), x, left, i, "l")).join("")}</div>
       <div class="nnmid"><div class="nnsrc">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
       ${circ.map((x, i) => (xyOf(x) ? wrap(circle(x), x, circ, i, "t") : "")).join("")}
       <div class="nncol r">${right.map((x, i) => wrap(card(x, "r"), x, right, i, "r")).join("")}</div>
       ${bot.length || extra.length ? `<div class="nnbot">${[...extra.map((x) => [x, card(x, "b", "QUELLE")]), ...bot.map((x) => [x, card(x, "b")])].map(([x, h], i, a) => wrap(h, x, a.map((q) => q[0]), i, "b")).join("")}</div>` : ""}</div>`;
+  }
+  /* Wand-Ansicht: die Neue Ansicht so skalieren, dass alles über dem Dock Platz hat (ohne Scrollen) und den Wert für das nächste Neuzeichnen merken */
+  _efxNeuWallFit() {
+    const b = this.shadowRoot && this.shadowRoot.getElementById("efneu"); if (!b || !b.closest(".wall")) return;
+    const vh = window.innerHeight || 800, dock = this.shadowRoot.querySelector(".tmdock"), lim = (dock ? dock.getBoundingClientRect().top : vh - 70) - b.getBoundingClientRect().top - 12, hoch = !!b.closest(".hoch");
+    let z = parseFloat(b.style.getPropertyValue("--nz")) || 1;
+    for (let i = 0; i < 5; i++) {
+      const h = b.getBoundingClientRect().height; if (!h || lim < 120) break;
+      if (h > lim && z > .45) z = Math.max(.45, z * Math.pow(lim / h, 1.2) * .99);
+      else if (h < lim * .86 && z < 1.6) z = Math.min(1.6, z * Math.min(1.25, Math.pow(lim / h, .8)));
+      else break;
+      b.style.setProperty("--nz", z.toFixed(3));
+    }
+    this._efNwZ = { k: hoch ? "wh" : "w", z: +z.toFixed(3) };
   }
   /* Freie Kreise samt Beschriftung ganz im Rahmen halten (die Lage ist die Mitte des Kreises samt Text) */
   _efxNeuFit(b, w) {
@@ -84,7 +105,12 @@
       const q = (el.querySelector(".nnr") || el).getBoundingClientRect(), s = el.dataset.s, w = +el.dataset.w, col = el.dataset.c, on = el.classList.contains("on"), p = el.dataset.p;
       const nx = q.left - g.left + q.width / 2, ny = q.top - g.top + q.height / 2, ang = Math.atan2(ny - hy, nx - hx), sx = hx + Math.cos(ang) * rr, sy = hy + Math.sin(ang) * rr;
       let ex = nx, ey = ny, d;
-      if (s === "l" || s === "r") { ex = s === "l" ? q.right - g.left : q.left - g.left; const k = Math.abs(ex - sx) * .5; d = `M${sx.toFixed(1)},${sy.toFixed(1)} C${(sx + (s === "l" ? -k : k)).toFixed(1)},${sy.toFixed(1)} ${(ex + (s === "l" ? k : -k)).toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`; }
+      if (s === "m") {  /* Handy/Wand hoch: ein Strang aus dem Haus nach unten, Abzweig zu jeder Karte */
+        const wide = el.closest(".nnx").classList.contains("wide"), cr = el.getBoundingClientRect(), left = cr.left - g.left + cr.width / 2 < hx, ey2 = cr.top - g.top + cr.height / 2, bx = hx, by = hb.bottom - g.top - 2;
+        if (wide) d = `M${bx.toFixed(1)},${by.toFixed(1)} L${bx.toFixed(1)},${(cr.top - g.top).toFixed(1)}`;
+        else { const exx = left ? cr.right - g.left : cr.left - g.left, r0 = 10, dir = left ? -1 : 1; d = `M${bx.toFixed(1)},${by.toFixed(1)} L${bx.toFixed(1)},${(ey2 - r0).toFixed(1)} Q${bx.toFixed(1)},${ey2.toFixed(1)} ${(bx + dir * r0).toFixed(1)},${ey2.toFixed(1)} L${exx.toFixed(1)},${ey2.toFixed(1)}`; }
+      } else
+      if (s === "l" || s === "r") { ex = s === "l" ? q.right - g.left : q.left - g.left; const dx = Math.abs(ex - sx), wd = b.classList.contains("wd"), k = dx * .5, k1 = wd ? dx * .72 : k, k2 = wd ? Math.min(34, dx * .3) : k;  /* Wand: lange waagerecht unter den Kreisen, Anstieg erst kurz vor der Karte */ d = `M${sx.toFixed(1)},${sy.toFixed(1)} C${(sx + (s === "l" ? -k1 : k1)).toFixed(1)},${sy.toFixed(1)} ${(ex + (s === "l" ? k2 : -k2)).toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`; }
       else { ey = s === "t" ? q.bottom - g.top : q.top - g.top; const k = Math.abs(ey - sy) * .5, up = ey < sy; d = `M${sx.toFixed(1)},${sy.toFixed(1)} C${sx.toFixed(1)},${(sy + (up ? -k : k)).toFixed(1)} ${ex.toFixed(1)},${(ey + (up ? k : -k)).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`; }
       const pid = `efn_${p}`, f = Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
       if (!on) { off += `<path id="${pid}" class="eftr" d="${d}" stroke="${col}"/>`; return; }
