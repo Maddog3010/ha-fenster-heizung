@@ -23,12 +23,12 @@
     };
     const card = (x, s, tag) => {
       const au = this._efxAuto(x.n), pz = this._efxPreis(x.n), t = tag || (au ? au.txt : pz ? pz.txt : "");
-      const md = this._efxMode(x.n), sub0 = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x), sub = md && !x.nd ? `${sub0} · ${md.txt}` : sub0;
+      const zs = x.nd ? null : this._efxState(x.n, x.w), lvl = zs && zs.lvl != null ? Math.max(0, Math.min(100, Math.round(zs.lvl))) : null, md = this._efxMode(x.n), sub0 = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x), sub = md && !x.nd ? `${sub0} · ${md.txt}` : sub0;
       return `<button class="nn${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="${s}" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
-        <span class="nni">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><small>${esc(x.n.name)}</small><b>${x.nd ? "–" : f(x.w)}</b><em>${esc(sub)}</em></span>${t ? `<span class="nng">${esc(t)}</span>` : ""}${x.on && !x.nd && x.n.flow === "consume" ? bar : ""}</button>`;
+        <span class="nni">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><small>${esc(x.n.name)}</small><b>${x.nd ? "–" : f(x.w)}${lvl != null ? `<span class="nnlv" title="Ladestand">${lvl} %</span>` : ""}</b><em>${esc(sub)}</em></span>${lvl != null ? `<i class="nnsoc" aria-hidden="true"><b style="width:${lvl}%"></b></i>` : ""}${t ? `<span class="nng">${esc(t)}</span>` : ""}${x.on && !x.nd && x.n.flow === "consume" ? bar : ""}</button>`;
     };
     const circle = (x) => {
-      const pz = this._efxPreis(x.n), sub = x.nd ? "keine Daten" : pz ? pz.txt : x.n.bottom_label || this._efxSub(x);
+      const pz = this._efxPreis(x.n), zs = x.nd ? null : this._efxState(x.n, x.w), lv = zs && zs.lvl != null ? ` · Ladestand ${Math.round(zs.lvl)} %` : "", sub = (x.nd ? "keine Daten" : pz ? pz.txt : x.n.bottom_label || this._efxSub(x)) + lv;
       return `<button class="nns${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="t" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
         <span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span><span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span></button>`;
     };
@@ -40,6 +40,15 @@
       <div class="nncol r">${right.map((x, i) => wrap(card(x, "r"), x, right, i, "r")).join("")}</div>
       ${bot.length || extra.length ? `<div class="nnbot">${[...extra.map((x) => [x, card(x, "b", "QUELLE")]), ...bot.map((x) => [x, card(x, "b")])].map(([x, h], i, a) => wrap(h, x, a.map((q) => q[0]), i, "b")).join("")}</div>` : ""}</div>`;
   }
+  /* Freie Kreise samt Beschriftung ganz im Rahmen halten (die Lage ist die Mitte des Kreises samt Text) */
+  _efxNeuFit(b, w) {
+    const g = b.getBoundingClientRect(), r = w.getBoundingClientRect(); if (!g.width || !r.width) return;
+    const m = 8, mb = this._efArr ? 16 : m; let dx = 0, dy = 0;
+    if (r.left < g.left + m) dx = g.left + m - r.left; else if (r.right > g.right - m) dx = g.right - m - r.right;
+    if (r.top < g.top + m) dy = g.top + m - r.top; else if (r.bottom > g.bottom - mb) dy = g.bottom - mb - r.bottom;
+    if (!dx && !dy) return;
+    w.style.left = ((parseFloat(w.style.left) / 100 * g.width + dx) / g.width * 100).toFixed(2) + "%"; w.style.top = ((parseFloat(w.style.top) / 100 * g.height + dy) / g.height * 100).toFixed(2) + "%";
+  }
   /* Anordnen: Kreise mit dem Finger oder der Maus frei verschieben; die Lage wird als Anteil von Breite und Höhe gespeichert */
   _efxNeuDrag(b) {
     b.querySelectorAll(".nnx.nnc.arr").forEach((w) => {
@@ -47,7 +56,7 @@
         if (ev.button > 0 || ev.target.closest(".nnmb")) return;
         ev.preventDefault(); if (w.parentElement !== b) { w.classList.add("fr"); b.appendChild(w); } const gb = b.getBoundingClientRect(), p = w.dataset.p; let xy = null; this._dragging = true;
         try { w.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
-        const mv = (e) => { const x = Math.min(.97, Math.max(.03, (e.clientX - gb.left) / gb.width)), y = Math.min(.97, Math.max(.03, (e.clientY - gb.top) / gb.height)); xy = [+x.toFixed(3), +y.toFixed(3)]; w.classList.add("fr"); w.style.left = (x * 100).toFixed(1) + "%"; w.style.top = (y * 100).toFixed(1) + "%"; this._efxNeuLines(); };
+        const mv = (e) => { const x = Math.min(.97, Math.max(.03, (e.clientX - gb.left) / gb.width)), y = Math.min(.97, Math.max(.03, (e.clientY - gb.top) / gb.height)); w.classList.add("fr"); w.style.left = (x * 100).toFixed(1) + "%"; w.style.top = (y * 100).toFixed(1) + "%"; this._efxNeuFit(b, w); xy = [+(parseFloat(w.style.left) / 100).toFixed(3), +(parseFloat(w.style.top) / 100).toFixed(3)]; this._efxNeuLines(); };
         const up = () => { w.removeEventListener("pointermove", mv); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up); this._dragging = false;
           if (!xy) return; const c = this._efxClone(); if (c.nodes[p]) { c.nodes[p].xy = xy; this._efxPut(c).then(() => this._render()); } };
         w.addEventListener("pointermove", mv); w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
@@ -57,6 +66,7 @@
   /* Strahlen vom Haus zu allen Karten und Kreisen; Teilchen über den gemeinsamen Zeichen-Takt */
   _efxNeuLines() {
     const r = this.shadowRoot, b = r && r.getElementById("efneu"), svg = b && b.querySelector("svg.eflines"), h = b && (b.querySelector(".efn.hub .efhr") || b.querySelector(".efn.hub")); if (!b || !svg || !h) return;
+    b.querySelectorAll(".nnx.fr").forEach((w) => this._efxNeuFit(b, w));  /* zuerst ganz in den Rahmen, dann die Linien */
     const g = b.getBoundingClientRect(), hb = h.getBoundingClientRect(), hx = hb.left - g.left + hb.width / 2, hy = hb.top - g.top + hb.height / 2, rr = hb.width / 2 - 1;
     const c = this._efxCfg(), cvd = !!c.cvd; let an = this._rkCfg().anim; try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) an = "aus"; } catch (_) { /* egal */ }
     b.dataset.an = an; let off = "", act = "", spec = [];
