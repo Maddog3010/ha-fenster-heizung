@@ -6,7 +6,7 @@
      H2 Tablet-Modus: Wand-Ansicht mit breiten Kacheln und Seitenspalte (quer) bzw. Feldern darunter (hoch), Ruhebild mit Haus. */
   _efxLook() {
     const c = this._efxCfg();
-    return { banner: c.banner === "classic" ? "classic" : "band", theme: EF_THEMES.some((t) => t[0] === c.theme) ? c.theme : "nacht", shape: c.shape === "rund" ? "rund" : "kachel", mobile: ["fluss", "raster", "brett"].includes(c.mobile) ? c.mobile : "fluss" };
+    return { view: c.view === "neu" ? "neu" : "brett", banner: c.banner === "classic" ? "classic" : "band", theme: EF_THEMES.some((t) => t[0] === c.theme) ? c.theme : "nacht", shape: c.shape === "rund" ? "rund" : "kachel", mobile: ["fluss", "raster", "brett"].includes(c.mobile) ? c.mobile : "fluss" };
   }
   /* Handy-Ansicht: Einstellung für alle, auf dem Gerät mit „Ansicht“ umschaltbar (gemerkt pro Gerät) */
   _efMob() { let v = ""; try { v = localStorage.getItem("fh_ef_mob") || ""; } catch (_) { /* egal */ } return ["fluss", "raster", "brett"].includes(v) ? v : this._efxLook().mobile; }
