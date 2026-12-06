@@ -32,6 +32,7 @@ const CSS_SAI = `
 .chip.saiC[data-act]{cursor:pointer}
 .saiB{position:relative;overflow:hidden}.saiB>.saiL{z-index:5}.saiB>.saiS{z-index:4}
 .sfbn.saiB,.efband.saiB,.grh.saiB,.l3hero.saiB{padding-top:32px}
+.efband .chips:empty{display:none}.efband .chips{margin-top:10px}.efband.saiB .efspb{top:30px}
 .saiFC{position:absolute;top:28px;right:12px;z-index:6;display:inline-flex}.saiFC .chip.saiC{font-size:.74rem;padding:3px 9px 3px 6px}
 @media(max-width:600px){.saiFC{top:26px;right:8px}}
 .advC h2 .hzrt{margin-left:auto}
