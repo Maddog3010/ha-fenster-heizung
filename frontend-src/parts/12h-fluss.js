@@ -136,6 +136,21 @@
     if (v.startsWith("mdi:")) return `<ha-icon icon="${esc(v)}"></ha-icon>`;
     return esc(v);
   }
+  /* Haus-Akte (Lab „Garantien“, ab b24): das erste Gerät der App mit der Art dieser Kachel. Nur wenn die Verbindung an ist. */
+  _efxHaDev(n) {
+    const G = this._wt && this._wt().gar;
+    if (!n || !n.ha || !G || !G.on || !this._labOn("ga")) return null;
+    return (G.devs || []).find((d) => d.kind === n.ha) || null;
+  }
+  _efxHaModal() {
+    const m = this._modal, n = this._efxCfg().nodes[m.pos], d = n && this._efxHaDev(n); if (!d) return "";
+    const age = this._wtDevAge(d), row = (k, v) => v ? `<div class="vrow"><span>${k}</span><b style="text-align:right">${esc(v)}</b></div>` : "";
+    const gar = d.gar ? (d.gar.days < 0 ? `abgelaufen am ${this._wtDay(d.end)}` : `bis ${this._wtDay(d.end)} (noch ${d.gar.days} Tage)`) : "";
+    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(d.name)}</b><span>Aus der Haus-Akte · ${esc(this._wtDevKind(d.kind))}${d.room ? " · " + esc(d.room) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${row("Hersteller", d.brand)}${row("Modell", d.model)}${row("Seriennummer", d.serial)}${row("Gekauft", d.buy ? this._wtDay(d.buy) : "")}${row("Alter", age ? age.replace(/ alt$/, "") : "")}${row("Garantie", gar)}
+      <div class="mut sm" style="margin-top:10px">Nur Anzeige. Belege, Fotos und das Handbuch bleiben in der Haus-Akte auf deinem iPhone.</div>
+      <div class="foot2" style="margin-top:12px">${d.name && d.name !== "Ding" ? `<a class="btn2" href="hausakte://ding?name=${encodeURIComponent(d.name)}" style="text-decoration:none;text-align:center">In der Haus-Akte öffnen</a>` : ""}<button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
+  }
   _efxSide(n, side, hub, hubW) {
     const id = n[side], lab = String(n[side + "_label"] || "").trim(), lr = side === "left" || side === "right";
     let html = "", calc = false;
@@ -157,8 +172,9 @@
       pic = `${pr}<div class="efi${isHd ? " hd" : ""}" data-g="${esc(String(n.image || "").replace(/^hd:/, ""))}">${this._efxImgN(n, zs)}</div>`;
     }
     if (!hub && (n.group || []).length) pic += `<button class="efgb" data-act="efxgrp" data-k="${pos}" aria-label="${(n.group || []).length} Geräte anzeigen">×${n.group.length}</button>`;
+    if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efhs" data-act="efxha" data-k="${pos}" style="right:auto;bottom:auto;left:3px;top:3px;width:15px;height:15px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 9)}</button>`;
     const dot = hub ? null : this._efxDot(n), dh = dot ? `<i class="efdot ${dot[0]}" title="${esc(dot[1])}" aria-label="Status: ${esc(dot[1])}"></i>` : "";
-    return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : ""} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
+    return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : 'data-act="efxdet" data-k="' + pos + '"'} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
   }
   /* v1.2 Bilanz-Prüfung: hält eine Abweichung länger als zwei Minuten an, kommt ein Hinweis – mit einem Tipp, welches Vorzeichen zu drehen ist */
   _efxBilanzHtml(adm) {
@@ -174,6 +190,7 @@
     if (!list.length) return `<div class="card empty">${ic("energy", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Kacheln</div>Lege Solar, Netz, Akku und Verbraucher als Kacheln um dein Haus an.${adm ? `<br><div style="margin-top:12px;text-align:left"><div class="efsec" style="margin-bottom:6px">Schnellstart mit deinen Sensoren</div>${this._efxHausHtml(adm)}<div class="efsec" style="margin:12px 0 6px">Oder eine Vorlage</div>${this._efxTplHtml(adm)}</div><button class="btn2" style="margin-top:8px" data-act="efxopen">Selbst einrichten</button>` : ""}</div>`;
     const narrow = !this._tm2EfB && (this.clientWidth || 1000) < 640, hub = c.hub, calc = this._efxCalc(nodes), hubW = hub.calc === "rest" ? calc.rest : calc.total;
     this._efMix = this._efxMix(nodes);
+    if (nodes.some((n) => n.ha) && this._wtLoad) this._wtLoad();  /* Steckbrief aus der Haus-Akte (Modul 15 Lab) */
     /* Das Haus sitzt immer genau in der Mitte: Zeilen oben und unten werden paarweise gehalten oder weggelassen, leere Gegenstücke bekommen einen unsichtbaren Platzhalter */
     const ar = !!this._efArr && adm && !narrow;  /* W1 Anordnen: alle neun Plätze sichtbar, freie als Ablagefläche */
     /* Fünf Reihen wie bisher (oben, drei Seitenreihen, unten); mit einer vierten Seitenreihe (links 4 / rechts 4) sitzt das Haus über zwei Reihen mittig. Unten sind bis zu zwei Kacheln möglich. */
@@ -237,7 +254,7 @@
     if (b.classList.contains("arr")) this._efxDragBind(b);
     /* Linien enden am Herkunfts-Ring (Feinschliff), ohne Ring wie bisher am Haus */
     const ringEl = hub.querySelector(".efhr"), g = b.getBoundingClientRect(), hb = (ringEl || hub).getBoundingClientRect(), hx = hb.left - g.left + hb.width / 2, hy = hb.top - g.top + hb.height / 2;
-    let off = "", act = "", defs = "";
+    let off = "", act = "", defs = "", spec = [];
     const c = this._efxCfg(), grad = c.lines === "grad", hubCol = (c.hub && c.hub.color) || "#2dd4bf";
     let an = this._rkCfg().anim; try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) an = "aus"; } catch (_) { /* egal */ }
     b.dataset.an = an;
@@ -256,15 +273,52 @@
          auf Wunsch Farbverlauf von der Kachelfarbe zur Hausfarbe. Punkte nur mit „Animationen“ Dezent oder Voll. */
       const pid = `efp_${el.dataset.p}`, f = Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
       if (!on) { off += `<path id="${pid}" class="eftr" d="${d}" stroke="${col}"/>`; return; }
-      const sw = (1.8 + 3.4 * f).toFixed(1), stroke = grad ? `url(#efgr_${el.dataset.p})` : col;
+      const sw = (1.8 + 3.4 * f).toFixed(1), stroke = grad ? `url(#efgr_${el.dataset.p})` : col, nd0 = c.nodes[el.dataset.p] || {};
+      /* A7 Muster statt nur Farbe: Netz gestrichelt, Akku gepunktet, alles andere durchgezogen */
+      const dash = c.cvd ? (nd0.link === "grid" || /grid/.test(nd0.image || "") ? ' stroke-dasharray="11 7"' : nd0.link === "bat" || /batt/.test(nd0.image || "") ? ' stroke-dasharray="1 7"' : "") : "";
       if (grad) defs += `<linearGradient id="efgr_${el.dataset.p}" gradientUnits="userSpaceOnUse" x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${hubCol}"/></linearGradient>`;
-      act += `<path class="efgl" d="${d}" stroke="${stroke}" stroke-width="${(+sw + 4 + 3 * f).toFixed(1)}"${an === "voll" ? ' filter="url(#efblur)"' : ""}/><path id="${pid}" class="efln" d="${d}" stroke="${stroke}" stroke-width="${sw}"/>`;
-      if (an !== "aus") {  /* Fluss nach Leistung: wenig Watt = wenige, langsame, kleine Punkte; viel Watt = viele, schnelle, größere. Phase an die Uhr gebunden, damit der Fluss beim Neuzeichnen nicht springt. */
+      act += `<path class="efgl" d="${d}" stroke="${stroke}" stroke-width="${(+sw + 4 + 3 * f).toFixed(1)}"${an === "voll" ? ' filter="url(#efblur)"' : ""}/><path id="${pid}" class="efln" d="${d}" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
+      if (an !== "aus" && c.fx === "teilchen") {  /* B4: ein gemeinsamer Zeichen-Takt auf einem Canvas statt vieler SVG-Punkte */
+        const n = Math.round(3 + 8 * f), dur = +(4.8 - 3.2 * f).toFixed(2); spec.push({ pid, n, dur, r: 1.6 + 1.3 * f, rev: w <= 0, col });
+      } else if (an !== "aus") {  /* Fluss nach Leistung: wenig Watt = wenige, langsame, kleine Punkte; viel Watt = viele, schnelle, größere. Phase an die Uhr gebunden, damit der Fluss beim Neuzeichnen nicht springt. */
         const n = Math.round(2 + 7 * f), dur = +(4.5 - 3 * f).toFixed(2), r = (1.5 + 1.1 * f).toFixed(1), ph = (Date.now() / 1000) % dur, kp = w > 0 ? "0;1" : "1;0";
         act += Array.from({ length: n }, (_, k) => `<circle r="${r}" fill="#fff" opacity="0"><set attributeName="opacity" to=".9" begin="0.12s" fill="freeze"/><animateMotion dur="${dur}s" begin="${(-ph - k * dur / n).toFixed(2)}s" repeatCount="indefinite" keyPoints="${kp}" keyTimes="0;1" calcMode="linear"><mpath href="#${pid}"/></animateMotion></circle>`).join("");
       }
     });
     const out = `<defs><filter id="efblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>${defs}</defs>` + off + act; if (svg.innerHTML !== out) svg.innerHTML = out; this._efSvg = out;
+    b.dataset.cvd = c.cvd ? "1" : ""; this._efxCanvas(b, svg, spec, an);
+  }
+  /* B4 Zeichen-Takt: ein requestAnimationFrame für alle Teilchen. Pausiert, wenn die Seite nicht sichtbar ist; Tablet und Handy höchstens 30 Bilder/s. */
+  _efxCanvas(b, svg, spec, an) {
+    let cv = b.querySelector("canvas.efcv");
+    if (!spec.length || an === "aus") { if (cv) cv.remove(); this._efB = null; return; }
+    if (!cv) { cv = document.createElement("canvas"); cv.className = "efcv"; cv.setAttribute("aria-hidden", "true"); svg.after(cv); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = b.clientWidth, h = b.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    /* Wege abtasten: so kostet ein Bild nur Rechnen, keine Layout-Abfragen */
+    const pts = spec.map((sp) => { const el = svg.querySelector("#" + sp.pid); if (!el || !el.getTotalLength) return null; const L = el.getTotalLength(), N = Math.max(8, Math.min(80, Math.round(L / 8))), a = []; for (let i = 0; i <= N; i++) { const q = el.getPointAtLength(L * i / N); a.push(q.x, q.y); } return { ...sp, a, N }; }).filter(Boolean);
+    this._efB = { b, cv, pts, dpr, light: !!b.closest(".efx.lt"), last: 0 };
+    if (!this._efRaf) { this._efRaf = requestAnimationFrame((t) => this._efxFrame(t)); }
+    if (!this._efVis) { this._efVis = () => { if (!document.hidden && this._efB && !this._efRaf) this._efRaf = requestAnimationFrame((t) => this._efxFrame(t)); }; document.addEventListener("visibilitychange", this._efVis); }
+  }
+  _efxFrame(t) {
+    this._efRaf = 0; const S = this._efB;
+    if (!S || !S.b.isConnected || document.hidden || !S.b.offsetParent) return;  /* weg oder nicht sichtbar: Takt ruht, bis neu gezeichnet wird */
+    this._efRaf = requestAnimationFrame((x) => this._efxFrame(x));
+    const small = window.innerWidth < 1100 || (this._tmOn && this._tmOn()); if (t - S.last < (small ? 33 : 16)) return; S.last = t;
+    const g = S.cv.getContext("2d"); if (!g) return;
+    g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); g.clearRect(0, 0, S.cv.width, S.cv.height);
+    const sec = Date.now() / 1000;
+    for (const sp of S.pts) {
+      for (let k = 0; k < sp.n; k++) {
+        let u = ((sec / sp.dur) + k / sp.n) % 1; if (sp.rev) u = 1 - u;
+        const x = u * sp.N, i = Math.min(sp.N - 1, Math.floor(x)), fr = x - i, X = sp.a[2 * i] + (sp.a[2 * i + 2] - sp.a[2 * i]) * fr, Y = sp.a[2 * i + 1] + (sp.a[2 * i + 3] - sp.a[2 * i + 1]) * fr;
+        const e = Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 0.5;  /* an den Enden weich ein- und ausblenden */
+        g.globalAlpha = .28 * e; g.fillStyle = sp.col; g.beginPath(); g.arc(X, Y, sp.r * 2.4, 0, 6.2832); g.fill();
+        g.globalAlpha = .95 * e; g.fillStyle = S.light ? sp.col : "#fff"; g.beginPath(); g.arc(X, Y, sp.r, 0, 6.2832); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
   }
   /* W1 Kacheln ziehen: Zeiger-Ereignisse (Maus, Finger, Stift). Kurzes Antippen wählt aus, ein zweites Antippen legt ab. */
   _efxDragBind(b) {
@@ -301,6 +355,8 @@
     const hd = (t, s, back) => `<div class="sh"><div><b>${t}</b><span>${s}</span></div><button class="ibtn" data-act="${back ? "efxback" : "close"}" aria-label="${back ? "Zurück" : "Schließen"}">${ic(back ? "back" : "close", 20)}</button></div>`;
     if (m.type === "efxedit") return this._efxEditModal(hd);
     if (m.type === "efxgrp") return this._efxGrpModal();
+    if (m.type === "efxdet") return this._efxDetModal();
+    if (m.type === "efxha") return this._efxHaModal();
     const row = (pos, n) => {
       const e = EF_POS[pos], fl = n ? EF_FLOWS.find((x) => x[0] === n.flow)[1] : "";
       return `<div class="efrow"><button class="sxrow" data-act="efxedit" data-k="${pos}"><span class="sxi">${n ? `<span class="efmini" style="--c:${n.color || e[3]}">${this._efxImgN(n)}</span>` : ic("plus", 20)}</span><span class="sxt"><b>${n ? esc(n.name) : "Kachel hinzufügen"}</b><small>${e[4]}${n ? " · " + fl : ""}</small></span></button>${n ? `<button class="sw ${n.on ? "on" : ""}" data-act="efxtog" data-k="${pos}" aria-pressed="${n.on}" aria-label="${esc(n.name)} ${n.on ? "ausblenden" : "einblenden"}" ${adm ? "" : "disabled"}></button>` : ""}</div>`;
@@ -325,6 +381,9 @@
         <div class="vrow"><span>Handy-Ansicht<small class="mut" style="display:block">Unter 640 px Breite. Auf dem Handy mit „Ansicht“ umschaltbar.</small></span>${ch("efxmobd", L.mobile, [["fluss", "Fluss-Spalte"], ["raster", "Kachel-Raster"], ["brett", "Brett"]])}</div>`; })()}
       <div class="lsec">${ic("energy", 15)}Linien</div>
       <div class="vrow"><span>Farbe der Linien<small class="mut" style="display:block">Einfarbig in der Kachelfarbe oder als Verlauf von der Kachel zum Haus. Stärke folgt immer der Leistung.</small></span><span class="gschips" style="flex:none">${[["mono", "Einfarbig"], ["grad", "Verlauf"]].map(([k, l]) => `<button class="gsch ${(c.lines || "mono") === k ? "sel" : ""}" data-act="efxlines" data-k="${k}" aria-pressed="${(c.lines || "mono") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
+      <div class="vrow"><span>Bewegung auf den Linien<small class="mut" style="display:block">„Wie bisher“ sind kleine Punkte. „Teilchen“ leuchten weich, laufen mit der Leistung und kosten das Tablet weniger Kraft.</small></span><span class="gschips" style="flex:none">${[["punkte", "Wie bisher"], ["teilchen", "Teilchen"]].map(([k, l]) => `<button class="gsch ${(c.fx || "punkte") === k ? "sel" : ""}" data-act="efxfx" data-k="${k}" aria-pressed="${(c.fx || "punkte") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
+      <div class="vrow"><span>Muster statt nur Farbe<small class="mut" style="display:block">Für Farbsehschwäche: Netz wird gestrichelt, Akku gepunktet gezeichnet. Die Werte stehen immer als Text an den Kacheln.</small></span><button class="sw ${c.cvd ? "on" : ""}" data-act="efxcvd" role="switch" aria-checked="${!!c.cvd}" aria-label="Muster statt nur Farbe" ${adm ? "" : "disabled"}></button></div>
+      <div class="vrow"><span>Mini-Sankey „Heute“<small class="mut" style="display:block">Schmales Band unter dem Bild: woher der Strom kam und wohin er heute ging.</small></span><button class="sw ${c.sankey ? "on" : ""}" data-act="efxsank" role="switch" aria-checked="${!!c.sankey}" aria-label="Mini-Sankey Heute" ${adm ? "" : "disabled"}></button></div>
       ${this._animLook()}
       <div class="lsec">${ic("sliders", 15)}Kopfbereich</div>
       <div class="vrow"><span>Hausverbrauch jetzt anzeigen<small class="mut" style="display:block">Große Zahl mit Chips oben auf der Seite</small></span><button class="sw ${c.hero.show ? "on" : ""}" data-act="efxhero" aria-pressed="${c.hero.show}" aria-label="Kopfbereich" ${adm ? "" : "disabled"}></button></div>
@@ -354,7 +413,13 @@
     const srcSec = hub || n.flow !== "consume" ? "" : `<div class="lsec">${ic("link", 15)}Werte im Strom-Reiter</div>
       <div class="mut sm" style="margin:0 0 6px">Woher „Verbraucher mit Solar-Anteil“ die kWh nimmt. Automatisch = Modul 4 oder Modul 8, wenn dort derselbe Sensor eingerichtet ist (Wallbox auch am Namen oder Auto-Bild erkannt), sonst eigene Rechnung.</div>
       <div class="gschips">${srcOpts.map(([k, l]) => chip("efxsrc", k, l, (n.src || "") === k)).join("")}</div>${this._efLk ? "" : `<div class="mut sm">Module 4 und 8 werden geladen …</div>`}`;
-    const zst = hub ? "" : `${srcSec}<div class="lsec">${ic("image", 15)}Bild mit Zustand</div>
+    const GA = this._wt && this._wt().gar;
+    if (!hub && this._wtLoad && !GA) this._wtLoad();
+    const HK = [["", "Keins"], ["solar", "Solar"], ["speicher", "Speicher"], ["waermepumpe", "Wärmepumpe"], ["wallbox", "Wallbox"], ["sonstiges", "Sonstiges"]];
+    const haSec = hub || !this._labOn("ga") || !GA || !GA.on ? "" : `<div class="lsec">${ic("shield", 15)}Gerät aus der Haus-Akte</div>
+      <div class="mut sm" style="margin:0 0 6px">Welche Art Gerät ist das? Die Kachel zeigt dann ein kleines Schild, ein Tipp öffnet den Steckbrief (Hersteller, Modell, Kaufdatum, Garantie) aus der App. Nur Anzeige.</div>
+      <div class="gschips">${HK.map(([k, l]) => chip("efxhaset", k, l, (n.ha || "") === k)).join("")}</div>${n.ha && !(GA.devs || []).some((x) => x.kind === n.ha) ? `<div class="mut sm">In der App ist noch kein Ding mit „Gehört zu: ${esc((HK.find((x) => x[0] === n.ha) || [0, n.ha])[1])}“ eingetragen.</div>` : ""}`;
+    const zst = hub ? "" : `${srcSec}${haSec}`+`<div class="lsec">${ic("image", 15)}Bild mit Zustand</div>
       <div class="vrow"><span>Läuft ab<small class="mut" style="display:block">Ab dieser Leistung zeigt das Bild „läuft“ (Trommel dreht, Lampe leuchtet)</small></span><span style="display:flex;align-items:center;gap:6px;flex:none"><input type="number" class="efli" style="width:90px" data-f="efxrun" min="1" max="5000" step="1" value="${Number(n.run_w) > 0 ? Number(n.run_w) : 10}" aria-label="Läuft ab Watt"><span class="mut">W</span></span></div>
       <div class="mut sm" style="margin:6px 0 2px">Ladestand-Ring um das Bild</div><div class="gschips">${[["", "Automatisch"], ...EF_SIDES.filter(([x]) => n[x]), ["none", "Aus"]].map(([k, l]) => chip("efxpct", k, l, (n.pct || "") === k)).join("")}</div>
       <div class="mut sm">Automatisch = der erste Wert in %, zum Beispiel Ladestand von Akku oder Auto.</div>
@@ -409,7 +474,10 @@
     if (a === "efxoff") { const P = this._efP(); P.off = Math.min(0, P.off + Number(k)); this._efSel = null; this._render(); return; }
     if (a === "efxsel") { this._efSel = this._efSel === Number(k) ? null : Number(k); this._render(); return; }
     if (a === "efxtpl") { this._efxTpl(k); return; }
+    if (a === "efxdet") { if (this._efArr || this._dragging) return; this._modal = { type: "efxdet", pos: k }; this._renderModal(); return; }
+    if (a === "efxsank") { const c = this._efxClone(); c.sankey = !c.sankey; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxgrp") { this._modal = { type: "efxgrp", pos: k }; this._renderModal(); return; }
+    if (a === "efxha") { this._modal = { type: "efxha", pos: k }; this._renderModal(); return; }
     if (a === "efxarr") { this._efArr = !this._efArr; this._efPick = null; this._render(); return; }
     if (a === "efxslot") { this._efxSlot(b.dataset.p); return; }
     if (a === "efxtoday") { const c = this._efxClone(); c.today = c.today === false; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
@@ -421,6 +489,8 @@
       if (a === "efxmobd") { try { localStorage.removeItem("fh_ef_mob"); } catch (_) { /* egal */ } }
       this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return;
     }
+    if (a === "efxfx") { const c = this._efxClone(); c.fx = k === "teilchen" ? "teilchen" : "punkte"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
+    if (a === "efxcvd") { const c = this._efxClone(); c.cvd = !c.cvd; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxlines") { const c = this._efxClone(); c.lines = k === "grad" ? "grad" : "mono"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxhero") { const c = this._efxClone(); c.hero.show = !c.hero.show; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxtog") { const c = this._efxClone(); if (c.nodes[k]) c.nodes[k].on = !c.nodes[k].on; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
@@ -440,6 +510,7 @@
     else if (a === "efxring") d.ring = d.ring === false;
     else if (a === "efxpct") d.pct = k;
     else if (a === "efxsrc") d.src = k;
+    else if (a === "efxhaset") d.ha = k;
     else if (a === "efxchipdel") d.chips = d.chips.filter((x) => x !== k);
     else if (a === "efxsave") {
       const c = this._efxClone(); d.name = (d.name || "").trim() || (m.pos === "hub" ? "Haus" : EF_POS[m.pos][4]);
