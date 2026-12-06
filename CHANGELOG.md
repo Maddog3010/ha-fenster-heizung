@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b41] - 2026-12-06
+
+Einundvierzigste Beta: Modul 19 Hausfluss v1.5 „Neue Ansicht“ – der Hauptbildschirm aus dem Konzept, als Auswahl.
+
+### Neu
+- **Modul 19 · Neue Ansicht:** Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Strahlen zum Haus mit Teilchen. Einschalten unter Einstellungen → Linien → „Ansicht am Computer“
+- **Modul 19 · Jetzt-Tipp:** Hinweis aus Überschuss und Strompreis, zum Beispiel „Strom ist gerade günstig“ (ohne Prognose)
+- **Modul 19 · Heute · woher → wohin:** Zwei Balken: Sonne, Akku und Netz oben, Haus, größte Verbraucher, Akku laden und Einspeisung unten
+- **Modul 19 · Zeitreise:** Solar und Verbrauch über den Tag, heute oder gestern, mit Marke für „jetzt“
+
+### Hinweise
+- Standard bleibt „Brett (wie bisher)“. Handy und Wand-Ansicht bleiben unverändert
+- Der Herkunftsbalken an den Karten zeigt die Herkunft des ganzen Hauses, noch nicht je Gerät
+- Noch nicht dabei: Prognose-Linie, „Tag abspielen“ und Tag wählen in der Zeitreise
+
 ## [2026.12.1b40] - 2026-12-06
 
 Vierzigste Beta: Modul 19 Hausfluss v1.4 „Verbindungen“, zweiter Teil – Ladeart am Auto-Symbol.
