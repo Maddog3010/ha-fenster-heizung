@@ -59,7 +59,7 @@
         <g transform="translate(${hx},${hy})"><circle r="56" fill="url(#efbglow)"/>${this._efxRingSvg(mix, 36, 6)}<circle r="29" fill="rgba(255,255,255,.07)"/>${house}</g>
         <defs><linearGradient id="efbfade" x1="0" x2="1"><stop offset="${narrow ? .38 : .08}" stop-color="#fff" stop-opacity="0"/><stop offset="${narrow ? .62 : .4}" stop-color="#fff"/></linearGradient><mask id="efbmask"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#efbfade)"/></mask><radialGradient id="efbglow"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient></defs></svg>
       ${this._efxBadge()}<div class="efbt"><div class="lbl">${ic("energy", 15)}${esc(o.lbl)}</div><div class="big">${esc(o.big)}<small>${esc(o.unit || "")}</small></div>${this._efxBar(mix)}
-      ${o.chips.length || !narrow ? `<div class="chips">${o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`;  /* Chip-Zeile immer da (auch leer): dort landet der Advents-Chip, links unter dem Wert */
+      <div class="chips">${narrow ? "" : o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div></div>`;  /* Chip-Zeile immer da (auch leer): dort landet der Advents-Chip, links unter dem Wert */
     this._efBandC = { k: key, h }; return h;
   }
   /* ---------------- H1 · Handy A: Fluss-Spalte ---------------- */
