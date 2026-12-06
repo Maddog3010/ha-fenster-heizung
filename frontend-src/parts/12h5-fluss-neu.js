@@ -19,7 +19,8 @@
     const xyOf = (x) => { const v = x.n.xy; return Array.isArray(v) && v.length === 2 ? v : null; };
     const wrap = (html, x, list, i, side) => {
       const xy = side === "t" ? xyOf(x) : null;
-      return `<div class="nnx${arr ? " arr" : ""}${side === "t" ? " nnc" : ""}${xy ? " fr" : ""}" data-p="${x.p}"${xy ? ` style="left:${(xy[0] * 100).toFixed(1)}%;top:${(xy[1] * 100).toFixed(1)}%"` : ""}>${html}${mv(x, list, i, side)}</div>`;
+      const fc = xy && this._efFitC && this._efFitC[x.p], key = xy ? xy.join(",") : "", pos = fc && fc.k === key ? fc : null;  /* schon eingepasste Lage gleich mitzeichnen, sonst springt der Kreis bei jedem Neuzeichnen */
+      return `<div class="nnx${arr ? " arr" : ""}${side === "t" ? " nnc" : ""}${xy ? " fr" : ""}" data-p="${x.p}"${xy ? ` style="left:${pos ? pos.l : (xy[0] * 100).toFixed(1) + "%"};top:${pos ? pos.t : (xy[1] * 100).toFixed(1) + "%"}"` : ""}>${html}${mv(x, list, i, side)}</div>`;
     };
     const card = (x, s, tag) => {
       const au = this._efxAuto(x.n), pz = this._efxPreis(x.n), t = tag || (au ? au.txt : pz ? pz.txt : "");
@@ -33,7 +34,7 @@
         <span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span><span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span></button>`;
     };
     const z = { klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1;
-    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
+    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}${circ.some((x) => xyOf(x)) ? " hasfr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
       <div class="nncol l">${left.map((x, i) => wrap(card(x, "l"), x, left, i, "l")).join("")}</div>
       <div class="nnmid"><div class="nnsrc">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
       ${circ.map((x, i) => (xyOf(x) ? wrap(circle(x), x, circ, i, "t") : "")).join("")}
@@ -42,10 +43,19 @@
   }
   /* Freie Kreise samt Beschriftung ganz im Rahmen halten (die Lage ist die Mitte des Kreises samt Text) */
   _efxNeuFit(b, w) {
+    this._efxNeuFit0(b, w);
+    if (this._dragging) return;
+    const c = this._efFitC || (this._efFitC = {}), p = w.dataset.p, o = this._efxCfg().nodes[p], xy = o && o.xy;
+    if (Array.isArray(xy) && xy.length === 2) c[p] = { k: xy.join(","), l: w.style.left, t: w.style.top };
+  }
+  _efxNeuFit0(b, w) {
     const g = b.getBoundingClientRect(), r = w.getBoundingClientRect(); if (!g.width || !r.width) return;
     const m = 8, mb = this._efArr ? 16 : m; let dx = 0, dy = 0;
     if (r.left < g.left + m) dx = g.left + m - r.left; else if (r.right > g.right - m) dx = g.right - m - r.right;
     if (r.top < g.top + m) dy = g.top + m - r.top; else if (r.bottom > g.bottom - mb) dy = g.bottom - mb - r.bottom;
+    const hb = b.querySelector(".nnhub");  /* nie über das Haus: liegt ein Kreis auf dem Haus-Ring, wandert er darüber */
+    if (hb) { const h = hb.getBoundingClientRect(), x0 = r.left + dx, x1 = r.right + dx, y1 = r.bottom + dy; if (x1 > h.left - 6 && x0 < h.right + 6 && y1 > h.top - 10 && r.top + dy < h.bottom) dy -= y1 - (h.top - 10); }
+    if (r.top + dy < g.top + m) dy = g.top + m - r.top;
     if (!dx && !dy) return;
     w.style.left = ((parseFloat(w.style.left) / 100 * g.width + dx) / g.width * 100).toFixed(2) + "%"; w.style.top = ((parseFloat(w.style.top) / 100 * g.height + dy) / g.height * 100).toFixed(2) + "%";
   }
