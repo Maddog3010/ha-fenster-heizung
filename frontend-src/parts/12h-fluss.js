@@ -173,7 +173,8 @@
     }
     if (!hub && (n.group || []).length) pic += `<button class="efgb" data-act="efxgrp" data-k="${pos}" aria-label="${(n.group || []).length} Geräte anzeigen">×${n.group.length}</button>`;
     if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efhs" data-act="efxha" data-k="${pos}" style="right:auto;bottom:auto;left:3px;top:3px;width:15px;height:15px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 9)}</button>`;
-    const pz = !hub ? this._efxPreis(n) : null;
+    const pz = !hub ? this._efxPreis(n) : null, au = !hub && !pz ? this._efxAuto(n) : null;
+    if (au) pic += `<span class="efct au-${au.art}" title="Modul 8: ${esc(au.txt)}">${esc(au.txt)}</span>`;
     if (pz) pic += `<span class="efct ${pz.stufe}" title="Strompreis jetzt: ${esc(pz.txt)}${pz.lbl ? " (" + pz.lbl + ")" : ""}">${esc(pz.txt)}</span>`;
     const dot = hub ? null : this._efxDot(n), dh = dot ? `<i class="efdot ${dot[0]}" title="${esc(dot[1])}" aria-label="Status: ${esc(dot[1])}"></i>` : "";
     return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : 'data-act="efxdet" data-k="' + pos + '"'} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
@@ -184,6 +185,13 @@
     const lv = this._efxLive(), p = lv && lv.preis; if (!p || p.ct == null) return null;
     const txt = `${p.ct.toLocaleString("de-DE", { maximumFractionDigits: 1 })} ct`, lbl = { guenstig: "günstig", mittel: "mittel", teuer: "teuer" }[p.stufe] || "";
     return { txt, lbl, stufe: p.stufe || "fest" };
+  }
+  /* v1.4 A8: Ladeart am Auto-Symbol (Modul 8): Sonne, Sonne + Netz, Voll – nur, wenn ein Auto am Kabel hängt */
+  _efxAuto(n) {
+    if (!n || !(n.ha === "wallbox" || /car|auto|ev\b/i.test(n.image || ""))) return null;
+    const lv = this._efxLive(), a = lv && lv.auto; if (!a) return null;
+    const t = a.fertig ? "Fertig" : { sonne: "Sonne", sonne_netz: "Sonne + Netz", voll: "Voll", aus: "Aus" }[a.art] || "";
+    return t ? { art: a.fertig ? "fertig" : a.art, txt: t } : null;
   }
   /* v1.2 Bilanz-Prüfung: hält eine Abweichung länger als zwei Minuten an, kommt ein Hinweis – mit einem Tipp, welches Vorzeichen zu drehen ist */
   _efxBilanzHtml(adm) {

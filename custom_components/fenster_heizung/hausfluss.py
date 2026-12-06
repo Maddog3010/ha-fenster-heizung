@@ -245,6 +245,7 @@ class FlussManager:
             _LOGGER.debug("Hausfluss: Rechnen fehlgeschlagen", exc_info=True)
             return
         snap["preis"] = self._preis(time.time())
+        snap["auto"] = self._auto()
         h = (snap.get("bilanz") or {}).get("hinweis") or {}
         fix = h.get("fix")
         if fix:  # Kachel aus den Haus-Werten: das Vorzeichen steht dort, nicht an der Kachel
@@ -254,6 +255,23 @@ class FlussManager:
             self.live = snap
             self._sent = now
             async_dispatcher_send(self.hass, SIGNAL_EF)
+
+    def _auto(self) -> dict[str, Any] | None:
+        """Ladeart am Auto-Symbol aus Modul 8: pv = nur Sonne, minpv = Sonne mit Netz-Minimum, now = Voll. Nur, wenn ein Auto angesteckt ist."""
+        wb = self.hass.data.get(DOMAIN, {}).get("wallbox")
+        try:
+            if wb is None or not wb.configured() or not wb.ok:
+                return None
+            car = (wb.info or {}).get("car")
+            if car not in (2, 3, 4):  # lädt, wartet, fertig – sonst steckt nichts an
+                return None
+            mode = (wb._eff_cfg(wb.who) or {}).get("mode")
+            q = getattr(wb, "_quick", None)
+            if q:
+                mode = "pv" if q.get("k") == "sun" else "now"
+            return L.auto_ansicht(mode, car)
+        except Exception:  # noqa: BLE001 - Zusatzanzeige, nie ein Grund für einen Fehler
+            return None
 
     def _preis(self, jetzt: float) -> dict[str, Any] | None:
         """Strompreis jetzt (Modul 14, Preisdienst) mit Stufe im Vergleich zum Tag; alle 5 Minuten neu, sonst aus dem Zwischenspeicher."""
