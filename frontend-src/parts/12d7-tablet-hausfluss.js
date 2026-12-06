@@ -82,15 +82,27 @@
       <div class="tm2rwl">${tile("pvRoof", { on: n.pv > 20 }, "Solar", wfmt(n.pv), "erzeugt", "#fbbf24")}${bat}${tile("grid", {}, n.exp > n.imp ? "Einspeisung" : "Netz", wfmt(n.exp > n.imp ? n.exp : n.imp), n.exp > n.imp ? "geht ins Netz" : n.imp > 20 ? "Bezug" : "ruht", n.exp > n.imp ? "#34d399" : "#f87171")}</div>
       <div class="tm2rwaut"><span>Autarkie heute</span><i><i style="width:${V.aut || 0}%"></i></i><b>${V.aut == null ? "–" : `${V.aut} %`}</b></div></div>`;
   }
-  _tm2RestEf() {
+  /* Kompakt-Daten (A6) für die Startseiten-Karte und das Ruhebild: je Quelle zusammengefasst, Haus, Eigenanteil und eine Statuszeile */
+  _efxKompakt() {
     const c = this._efxCfg(), list = this._tm2EfNodes(), items = this._efxItems(list), nodes = list.map((p) => c.nodes[p]), calc = this._efxCalc(nodes), hubW = c.hub.calc === "rest" ? calc.rest : calc.total, mix = this._efxMix(nodes);
-    /* je Quelle zusammengefasst: alle Solar-Kacheln, alle Akkus, das Netz */
     const sum = (kind) => { const l = items.filter((x) => x.src && x.kind === kind); return l.length ? { w: l.reduce((a, x) => a + (x.nd ? 0 : x.w), 0), it: l[0], nd: l.every((x) => x.nd) } : null; };
-    const pv = sum("pv"), bat = sum("bat"), net = sum("net");
+    const pv = sum("pv"), bat = sum("bat"), net = sum("net"), soc = bat ? this._efxState(bat.it.n, bat.it.w).lvl : null, cap = bat ? Number(bat.it.n.cap) || 0 : 0;
+    const eigen = mix.tot > 0 ? Math.max(0, Math.min(100, Math.round(100 - mix.net / mix.tot * 100))) : null, hw = this._efxFmtW(Math.abs(hubW));
+    let status = "";
+    if (bat && !bat.nd && bat.w < -5 && !(pv && pv.w < -Math.abs(hubW) * .9)) {
+      let bis = ""; const out = Math.abs(bat.w);
+      if (cap > 0 && soc != null && out > 20) { const h = soc / 100 * cap * 1000 / out; if (h > 0 && h < 72) bis = ` · reicht bis ${new Date(Date.now() + h * 3600000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`; }
+      status = `Haus läuft aus dem Akku · ${hw}${bis}`;
+    } else if (pv && !pv.nd && pv.w < -5) status = `Haus läuft mit Solar · ${hw}`;
+    else if (net && !net.nd && net.w < -5) status = `Haus läuft aus dem Netz · ${hw}`;
+    return { c, pv, bat, net, hubW, mix, soc, cap, eigen, status };
+  }
+  _tm2RestEf() {
+    const K = this._efxKompakt(), c = K.c, hubW = K.hubW, mix = K.mix, pv = K.pv, bat = K.bat, net = K.net;
     const tile = (cls, g, o, label, s, sub, color) => (s ? `<div class="tm2rwn ${cls}" style="--a:${color}">${this._gx(g, 72, o)}<small>${label}</small><b>${s.nd ? "–" : this._efxFmtW(Math.abs(s.w))}</b><em>${s.nd ? "keine Daten" : sub}</em></div>` : `<div class="tm2rwn ${cls} empty"></div>`);
-    const soc = bat ? this._efxState(bat.it.n, bat.it.w).lvl : null;
+    const soc = K.soc;
     return `<div class="tm2rwef">${tile("pv", "pvRoof", { on: !!pv && pv.w < -5 }, "Solar", pv, pv && pv.w < -5 ? "erzeugt" : "ruht", "#fbbf24")}
       <div class="tm2rwn hub"><svg viewBox="-60 -60 120 120" aria-hidden="true">${this._efxRingSvg(mix, 52, 8)}${this._gx("house", 60, { on: true }).replace("<svg ", '<svg x="-30" y="-32" ')}</svg><small>${esc(c.hub.name || "Haus")}</small><b>${this._efxFmtW(hubW)}</b><em>${esc(this._efxMixTxt(mix))}</em></div>
       ${tile("bat", "battery", { lvl: soc == null ? 60 : soc }, `Akku${soc != null ? ` ${Math.round(soc)} %` : ""}`, bat, bat && bat.w > 5 ? "lädt" : bat && bat.w < -5 ? "entlädt" : "ruht", "#a78bfa")}
-      ${tile("net", "grid", {}, "Netz", net, net && net.w > 5 ? "Einspeisung" : net && net.w < -5 ? "Bezug" : "ruht", net && net.w > 5 ? "#34d399" : "#f87171")}</div>`;
+      ${tile("net", "grid", {}, "Netz", net, net && net.w > 5 ? "Einspeisung" : net && net.w < -5 ? "Bezug" : "ruht", net && net.w > 5 ? "#34d399" : "#f87171")}</div>${K.status ? `<div class="tm2rwsl">${esc(K.status)}</div>` : ""}`;
   }

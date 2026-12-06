@@ -353,7 +353,7 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 MU_BLOCKS = {"tonnen", "next", "cal", "rem", "hint", "cost"}
-ST_BLOCKS = {"zuhause", "wetter", "personen", "hinweise", "alarm", "energie", "muell"}
+ST_BLOCKS = {"zuhause", "wetter", "personen", "hinweise", "alarm", "energie", "muell", "hausfluss"}
 ST_BUBBLES = {"wetter", "personen", "alarm", "solar", "batterie", "auto", "fenster", "muell", "warmwasser", "preis", "hinweise"}
 LAB_IDS = {"lx", "ae", "wl", "st", "vh", "dz", "ld", "mm", "sb", "li"}  # tg (Tags & Karten) seit 2026.11.1b16, lf (Lernfaktor, jetzt Modul 16) seit 2026.11.3b8 und lk (Ladeziel nach Kalender, jetzt Modul 8) seit 2026.11.3b22 fest eingebaut
 LAB_NUM = {"lx_diff", "ae_cons", "ae_share", "wl_wind", "vh_dk", "vh_max", "dz_days", "dz_lead", "ld_wait", "ld_min", "lk_hi", "lk_dur"}

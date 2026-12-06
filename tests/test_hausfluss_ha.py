@@ -66,6 +66,9 @@ def test_akku_modus_wird_bereinigt():
     assert H.clean_node({"name": "Akku", "mode_goal": "number.ziel_soc"})["mode_goal"] == "number.ziel_soc"
     assert H.clean_node({"name": "Akku", "soc": "sensor.hyper_2000_electric_level"})["soc"] == "sensor.hyper_2000_electric_level"
     assert H.clean_node({"name": "Akku", "soc": "kaputt"})["soc"] == ""
+    assert H.clean_node({"name": "Akku", "cap": "9,5"})["cap"] == 0.0
+    assert H.clean_node({"name": "Akku", "cap": 9.46})["cap"] == 9.5
+    assert H.clean_node({"name": "Akku", "cap": 9999})["cap"] == 500.0
     # Quelle: Vorgabe automatisch, mit Modus-Entität "entity"; Einzelwerte werden bereinigt
     assert H.clean_node({"name": "Akku"})["mode_src"] == "auto"
     assert H.clean_node({"name": "Akku", "mode": "select.m"})["mode_src"] == "entity"
