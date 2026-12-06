@@ -308,3 +308,10 @@ def test_preis_stufe_drittel_und_fester_tarif():
     assert H.preis_stufe(31, tag) == "teuer"
     assert H.preis_stufe(30, [30.0] * 24) is None  # fester Tarif
     assert H.preis_stufe(None, tag) is None and H.preis_stufe(20, [20, 21]) is None
+
+
+def test_auto_ansicht_ladeart():
+    assert H.auto_ansicht("pv", 2) == {"art": "sonne", "laedt": True, "fertig": False}
+    assert H.auto_ansicht("minpv", 3)["art"] == "sonne_netz" and H.auto_ansicht("now", 4)["fertig"] is True
+    assert H.auto_ansicht("off", 2)["art"] == "aus" and H.auto_ansicht(None, 2)["art"] == "aus"
+    assert H.auto_ansicht("pv", 1) is None and H.auto_ansicht("pv", None) is None
