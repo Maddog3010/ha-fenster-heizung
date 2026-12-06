@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n15] - 2026-12-06
+
+Fünfzehnte next-Version: Modul 19 mit Ladestand des Akkus, dazu Korrekturen an Advents-Chip und Kreisen in der Neuen Ansicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Ladestand:** Die Akku-Karte zeigt den aktuellen Ladestand in Prozent neben der Leistung und als Balken, der Kreis nennt ihn in der Beschriftung. Im Akku-Editor gibt es dafür das neue Feld „Ladestand“ (Entität mit dem Akku-Prozentwert)
+
+### Behoben
+- **Modul 19 · Banner:** Der Advents-Chip sitzt jetzt links unter dem Wert statt oben rechts am Haus, das Sponsor-Zeichen wird nicht mehr von der Lichterkette abgeschnitten
+- **Modul 19 · Neue Ansicht:** Frei verschobene Kreise bleiben samt Beschriftung immer ganz im Rahmen, auch wenn sie früher zu weit nach oben gezogen wurden
+
 ## [2026.12.1n14] - 2026-12-06
 
 Vierzehnte next-Version: Modul 19 mit Akku-Modus und Ziel-Ladestand, dazu Korrekturen an Kreisen und Banner in der Neuen Ansicht. Nur mit Sponsor Max nutzbar.

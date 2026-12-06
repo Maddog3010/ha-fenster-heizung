@@ -133,6 +133,7 @@ def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
             rw = 10.0
         out["run_w"] = round(min(5000.0, max(1.0, rw)))
         out["pct"] = r.get("pct") if r.get("pct") in PCT else ""
+        out["soc"] = _ent(r.get("soc"))  # Ladestand des Akkus in % (eigene Entität, hat Vorrang vor den Seiten-Feldern)
         xy = r.get("xy")  # freie Lage eines Kreises in der Neuen Ansicht: Anteil von Breite und Höhe (0 bis 1)
         try:
             out["xy"] = [round(min(1.0, max(0.0, float(xy[0]))), 3), round(min(1.0, max(0.0, float(xy[1]))), 3)] if isinstance(xy, (list, tuple)) and len(xy) == 2 else []

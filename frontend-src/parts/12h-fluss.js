@@ -71,6 +71,7 @@
      Füllstand aus dem gewählten %-Wert („pct“: leer = erster Wert in %, Seite = genau dieser, „none“ = kein Ring) */
   _efxPctId(n) {
     if (n.pct === "none") return "";
+    if (n.soc && this._hass.states[n.soc]) return n.soc;  /* eigenes Feld „Ladestand“ (Akku) */
     if (n.pct && n[n.pct]) return n[n.pct];
     const s = EF_SIDES.map(([x]) => n[x]).find((e) => e && this._hass.states[e] && (this._hass.states[e].attributes.unit_of_measurement || "") === "%");
     return s || "";
@@ -481,6 +482,7 @@
     const mids = [...ids, ...Object.keys(this._hass.states).filter((e) => /^(binary_sensor|switch|input_boolean)\./.test(e))], ME = n.mode_e || {};
     const mslot = (k, l, h) => `<div class="efside"><div class="mut sm" style="margin:8px 0 2px">${l} · ${h}</div>${this._wzSel(mids, ME[k] || "", "efxme", `data-w="${k}"`, "– nichts –")}</div>`;
     const MD = { auto: "Berechnet den Modus aus Akku, Solar und Netz. Zeigt, was der Akku gerade tut, nicht, was geplant ist.", einzel: "Je Modus ein eigener Wert (Leistung in W oder kW, oder ein Ein/Aus-Wert). Aktiv, wenn er über der Schwelle liegt oder an ist. Leere Felder zählen als „nicht aktiv“. Halten gilt, wenn keiner der anderen aktiv ist.", entity: "Eine Entität liefert den Modus (zum Beispiel ein Auswahlfeld oder ein input_select). Du ordnest ihren Werten die vier Modi zu.", aus: "Kein Modus am Akku." };
+    const socSec = hub || this._efxKind(n) !== "bat" ? "" : `<div class="lsec">${ic("energy", 15)}Ladestand</div><div class="efside"><div class="mut sm" style="margin:0 0 2px">Aktueller Ladestand des Akkus in % · erscheint in der Karte, im Kreis und im Detail-Blatt</div>${this._wzSel(ids, n.soc || "", "efxsoc", "", "– kein Ladestand –")}</div>`;
     const modeSec = hub || this._efxKind(n) !== "bat" ? "" : `<div class="lsec">${ic("energy", 15)}Akku-Modus</div>
       <div class="gschips">${MS.map(([k, l]) => chip("efxmsrc", k, l, msrc === k)).join("")}</div><div class="mut sm" style="margin:6px 0 4px">${esc(MD[msrc])} Nur Anzeige.</div>
       ${msrc === "einzel" ? `${mslot("netz", "Netzladen", "Leistung vom Netz in den Akku (zum Beispiel AC-Eingang)")}${mslot("pv", "PV laden", "Leistung von Solar in den Akku (zum Beispiel Solar-Eingang)")}${mslot("haus", "Haus aus Batterie", "Entladeleistung ins Haus")}
@@ -503,7 +505,7 @@
       ${hubImg}${flow}${pw}${warn}
       <div class="lsec">${ic("sliders", 15)}Werte auf der Kachel</div>
       ${EF_SIDES.map(([s, t]) => `<div class="efside"><div class="mut sm" style="margin:6px 0 2px">${t}${hub && s === "top" ? " · Chip „Hausverbrauch heute“" : hub && s === "bottom" ? " · leer = berechneter Hausverbrauch" : ""}</div>${sel(s, hub && s === "bottom" ? "– berechnet –" : "– nichts –")}${n[s] || (hub && s === "bottom") ? lab(s) : ""}</div>`).join("")}
-      ${zst}${modeSec}${hubx}
+      ${zst}${socSec}${modeSec}${hubx}
       <div class="foot2" style="margin-top:14px">${hub || this._modal.isNew ? "" : `<button class="btn2" data-act="efxdel" style="color:#fb7185">Entfernen</button>`}<button class="btn2" data-act="efxback">Abbrechen</button><button class="btn2 pri" data-act="efxsave" ${adm ? "" : "disabled"}>Speichern</button></div></div>`;
   }
   _efxHubInfo() {
@@ -596,6 +598,7 @@
     if (f === "efxmode") { const x = EF_ST_RE.test(v) ? v : ""; if (x !== d.mode) d.mode_map = {}; d.mode = x; this._renderModal(); return true; }
     if (f === "efxme") { d.mode_e = d.mode_e || {}; if (/^(sensor|number|input_number|binary_sensor|switch|input_boolean)\.[a-z0-9_]+$/.test(v)) d.mode_e[t.dataset.w] = v; else delete d.mode_e[t.dataset.w]; this._renderModal(); return true; }
     if (f === "efxmth") { const x = Math.round(Number(v)); if (x >= 1 && x <= 5000) d.mode_th = x; return true; }
+    if (f === "efxsoc") { d.soc = ent(v); this._renderModal(); return true; }
     if (f === "efxgoal") { d.mode_goal = ent(v); this._renderModal(); return true; }
     if (f === "efxst") { d.status = EF_ST_RE.test(v) ? v : ""; return true; }
     if (f === "efxe") { d[t.dataset.w] = ent(v); return true; }
