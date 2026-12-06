@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n19] - 2026-12-06
+
+Neunzehnte next-Version: Modul 19 mit Blick nach vorn („In 2 Stunden“) und erklärten Netzbezug-Spitzen. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Blick nach vorn (C3):** Neue Karte „In 2 Stunden“ mit den Reitern Jetzt, +1 h, +2 h und +4 h: erwartete Sonne aus Modul 16, Haus aus dem Tagesprofil der letzten drei Tage, Preis aus Modul 14 und ein gerechneter Akku-Verlauf (mit der Kapazität am Akku auch in Prozent). Dazu ein Tipp wie „Spülmaschine jetzt starten, in 2 h reicht die Sonne nicht mehr“
+- **Modul 19 · Ereignisse (C4):** Netzbezug-Spitzen ab 1 kW werden erklärt („2,8 kW aus dem Netz: Auto Wallbox + Waschmaschine“). In der Zeitreise markiert ein rotes Dreieck den Beginn, ein Tipp darauf springt zur Uhrzeit. Im Strom-Reiter listet die neue Karte „Ereignisse · Netzbezug-Spitzen“ die größten Spitzen des Tages
+
 ## [2026.12.1n18] - 2026-12-06
 
 Achtzehnte next-Version: Modul 19 mit Prognose-Linie in der Zeitreise und Herkunft je Verbraucher. Nur mit Sponsor Max nutzbar.

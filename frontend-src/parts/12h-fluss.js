@@ -268,7 +268,7 @@
     const cls = `efx${narrow ? " nar" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}${tm ? " wall" : ""}`;
     const foot = `<div class="mut sm" style="margin:2px 4px">Modul 19 · für Sponsoren · Werte live aus deinen Entitäten · Tippe auf einen Wert für den Verlauf</div>`;
     const bil = tm ? "" : this._efxBilanzHtml(adm);
-    if (tab !== "strom" && L.view === "neu" && !narrow && !tm) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW, arr)}${this._efxTipp(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
+    if (tab !== "strom" && L.view === "neu" && !narrow && !tm) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW, arr)}${this._efxTipp(items)}${this._efxVoraus(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
     if (tab === "strom" && !this._tm2EfB) return `<div class="${cls}">${hero}${seg}${this._efStrom(narrow)}</div>`;
     if (narrow && !tm && mob === "fluss" && !arr) { setTimeout(() => this._efxColLines(), 0); return `<div class="${cls}">${hero}${seg}${bil}${this._efxCol(items, hubW)}${this._efxToday()}${foot}</div>`; }
     if (narrow && !tm && mob === "raster" && !arr) { const R = this._efxRaster(items, hubW, adm); return `<div class="${cls}">${R.card}${seg}${bil}${R.grid}${foot}</div>`; }
@@ -554,6 +554,7 @@
     }
     if (a === "efnmv") { const [p, t] = String(k).split("|"); if (p && t && p !== t) this._efxMove(p, t); return; }
     if (a === "efnreset") { const c = this._efxClone(); if (c.nodes[k]) { c.nodes[k].xy = []; this._efxPut(c).then(() => this._render()); } return; }
+    if (a === "efnvor") { this._efVor = Number(k) || 0; this._render(); return; }
     if (a === "efnday") { this._efxNeuDay(Number(k) || 0); return; }
     if (a === "efnstep") { this._efxNeuDay((Number(this._efNeuDay) || 0) + (Number(k) || 0)); return; }
     if (a === "efnplay") { this._efxNeuPlay(!this._efNeuPlaying); return; }

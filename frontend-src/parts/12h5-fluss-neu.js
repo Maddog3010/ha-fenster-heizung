@@ -95,6 +95,61 @@
     const out = off + act; if (svg.innerHTML !== out) svg.innerHTML = out;
     this._efxCanvas(b, svg, spec, an); this._efxNeuDrag(b); this._efxNeuZeitBind();
   }
+  /* C3 Blick nach vorn „In 2 Stunden“: Sonne aus Modul 16, Haus aus dem Tagesprofil der letzten Tage, Preis aus Modul 14, Akku daraus gerechnet */
+  _efxVorData() {
+    const K = this._efxKompakt(), now = new Date(), nowMs = +now, c = K.c;
+    let rows = [], tm = [], hasFc = false;
+    if (this._mdState().on.sp) { if (!this._spD) this._spWantR = true; this._spLoad(); try { const C = this._spCalc(); rows = C.rows || []; tm = C.tm || []; hasFc = rows.some((r) => r[1] > .01) || tm.some((r) => r[1] > .01); } catch (_) { hasFc = false; } }
+    const rm = Object.fromEntries(rows), tmm = Object.fromEntries(tm);
+    const solar = (dh) => { if (!hasFc) return null; const t = new Date(nowMs + dh * 36e5), m = t.getDate() === now.getDate() ? rm : tmm; return m[t.getHours()] || 0; };
+    /* Haus: Mittel der Stunde aus den letzten drei Tagen (kWh je Stunde = kW) */
+    const days = [-1, -2, -3].map((o) => this._efxStatLoad({ range: "day", off: o })).filter((H) => H && !H.err && H.any && (H.bars || []).length);
+    const prof = (h) => { if (!days.length) return null; const v = days.map((H) => { const n = H.bars.length; let sum = 0; H.bars.forEach((b, i) => { if (Math.floor(i * 24 / n) === h) sum += b.use || 0; }); return sum; }); return v.reduce((a, b) => a + b, 0) / v.length; };
+    const houseNow = Math.abs(K.hubW) / 1000, house = (dh) => { if (dh === 0) return houseNow; const p = prof(new Date(nowMs + dh * 36e5).getHours()); return p == null ? houseNow : p; };
+    /* Preis */
+    let price = null; try { this._tfLoad(); const S = this._tf(); const ser = S.series || []; price = (dh) => { const t = (nowMs + dh * 36e5) / 1000; let v = null; ser.forEach((x) => { if (x.s <= t) v = x.ct; }); return v != null ? v : S.now && S.now.ct != null ? S.now.ct : null; }; if (!ser.length && !(S.now && S.now.ct != null)) price = null; } catch (_) { price = null; }
+    if (!price) { const pr = Number(this._price()) || 0; price = pr > 0 ? () => pr : () => null; }
+    const hasBat = !!K.bat && !K.bat.nd, cap = K.cap || 0, lim = cap > 0 ? cap * .5 : 2.5;
+    const out = {};
+    [0, 1, 2, 3, 4].forEach((dh) => {
+      if (dh === 0) { out[0] = { pv: K.pv && !K.pv.nd ? Math.max(0, -K.pv.w) / 1000 : 0, house: houseNow, net: K.net && !K.net.nd ? -K.net.w / 1000 : 0, bat: hasBat ? K.bat.w / 1000 : 0, soc: K.soc, ct: price(0) }; return; }
+      const pv = solar(dh), h = house(dh);
+      if (pv == null) { out[dh] = { pv: null, house: h, net: null, bat: null, soc: null, ct: price(dh) }; return; }
+      let bat = 0;
+      if (hasBat) {
+        const prev = out[dh - 1], soc0 = prev.soc == null ? null : prev.soc, sur = pv - h;
+        if (sur > 0 && (soc0 == null || soc0 < 99)) bat = Math.min(sur, lim); else if (sur < 0 && (soc0 == null || soc0 > 2)) bat = -Math.min(-sur, lim);
+      }
+      const prev = out[dh - 1], soc = hasBat && cap > 0 && prev.soc != null ? Math.max(0, Math.min(100, prev.soc + bat / cap * 100)) : null;
+      out[dh] = { pv, house: h, net: h - pv + bat, bat, soc, ct: price(dh) };
+    });
+    return { out, hasFc, c };
+  }
+  _efxVoraus(items) {
+    if (!this._efxD || !this._tm2EfNodes().length) return "";
+    const sel = [0, 1, 2, 4].includes(this._efVor) ? this._efVor : 2, V = this._efxVorData(), o = V.out[sel], f = (kw) => (Math.round(Math.abs(kw) * 10) / 10).toLocaleString("de-DE", { minimumFractionDigits: 1 }) + " kW";
+    const tabs = [[0, "Jetzt"], [1, "+1 h"], [2, "+2 h"], [4, "+4 h"]].map(([k, l]) => `<button class="${sel === k ? "on" : ""}" data-act="efnvor" data-k="${k}" aria-pressed="${sel === k}">${l}</button>`).join("");
+    const tile = (cls, g, go, big, sub, col) => `<div class="nnvt ${cls}" style="--c:${col}"><span class="nnvi">${this._gx(g, 42, go)}</span><b>${big}</b><small>${sub}</small></div>`;
+    const unk = sel !== 0 && o.pv == null, K = this._efxKompakt();
+    const t0 = sel === 0 ? "" : " erwartet";
+    const sol = tile("sun", "pvRoof", { on: (o.pv || 0) > .05 }, unk ? "–" : f(o.pv), unk ? "keine Prognose (Modul 16)" : "Solar" + t0, "#fbbf24");
+    const netv = sel === 0 ? (K.net && !K.net.nd ? -K.net.w / 1000 : 0) : o.net;
+    const net = tile("net", "grid", {}, unk || netv == null ? "–" : f(netv), (unk || netv == null ? "Netz" : netv < -.05 ? "Einspeisung" : netv > .05 ? "Bezug" : "Netz") + (o.ct != null ? ` · ${(Math.round(o.ct * 10) / 10).toLocaleString("de-DE")} ct` : ""), netv != null && netv < -.05 ? "#34d399" : "#818cf8");
+    const house = tile("house", "house", { on: true }, f(o.house), sel === 0 ? "Haus jetzt" : "Haus erwartet", "#2dd4bf");
+    const hasBat = K.bat && !K.bat.nd, bsoc = o.soc != null ? ` → ${Math.round(o.soc)} %` : K.soc != null && sel === 0 ? ` ${Math.round(K.soc)} %` : "";
+    const bat = hasBat ? tile("bat", "battery", { lvl: o.soc != null ? o.soc : K.soc == null ? 60 : K.soc }, unk || o.bat == null ? "–" : (o.bat > .02 ? "+" : o.bat < -.02 ? "−" : "") + f(o.bat), (unk ? "Akku" : o.bat > .02 ? "lädt" : o.bat < -.02 ? "entlädt" : "ruht") + bsoc, "#a78bfa") : "";
+    /* Tipp: reicht die Sonne später (nicht) mehr? */
+    let tip = "";
+    const dev = (items || []).find((x) => !x.src && !x.on && /sp[üu]l|wasch|trockn|geschirr/i.test(x.n.name || "")), dn = dev ? dev.n.name : "Ein Gerät";
+    if (V.hasFc) {
+      const s0 = V.out[0].pv - V.out[0].house;
+      if (s0 >= .3 && V.out[2].pv != null && V.out[2].pv < V.out[2].house) tip = `<b>Tipp: ${esc(dn)} jetzt starten</b><small>in 2 h reicht die Sonne nicht mehr</small>`;
+      else if (s0 < .3) { const k = [1, 2, 3, 4].find((d) => V.out[d].pv != null && V.out[d].pv - V.out[d].house >= .5); if (k) tip = `<b>Tipp: ${esc(dn)} in ${k} h starten</b><small>dann reicht die Sonne (${f(V.out[k].pv - V.out[k].house)} Überschuss erwartet)</small>`; }
+    }
+    return `<div class="nnbx nnv"><div class="nnzh"><h4>Blick nach vorn · ${sel === 0 ? "Jetzt" : `In ${sel} ${sel === 1 ? "Stunde" : "Stunden"}`}</h4><span class="nnvs" role="group" aria-label="Zeitpunkt">${tabs}</span></div>
+      <div class="nnvr">${sol}${net}${house}${bat}</div>${tip ? `<div class="nnvtip" role="status">${tip}</div>` : ""}
+      <small class="mut nnvf">Sonne aus Modul 16${V.hasFc ? "" : " (nicht eingerichtet)"} · Haus aus dem Tagesprofil der letzten Tage · Preis aus Modul 14${K.cap > 0 ? " · Akku aus der Kapazität gerechnet" : ""}</small></div>`;
+  }
   /* Jetzt-Tipp: einfache Regeln aus Überschuss und Preis (ohne Prognose) */
   _efxTipp(items) {
     const net = items.find((x) => x.kind === "net"), lv = this._efxLive(), pr = lv && lv.preis, f = (w) => this._efxFmtW(Math.abs(w));
@@ -129,17 +184,25 @@
     let fc = null;
     if (off === 0 && this._mdState().on.sp) { if (!this._spD) this._spWantR = true; this._spLoad(); try { const R = this._spCalc().rows; if (R && R.some((r) => r[1] > .01)) fc = Object.fromEntries(R); } catch (_) { fc = null; } }
     this._efNeuFc = fc;
+    const evh = this._efxEvHours(H); this._efNeuEvH = evh;
     const Wd = 1000, Ht = 110, n = H.bars.length, X = (i) => ((i + .5) / n) * Wd, kb = 24 / n, mx = Math.max(0.1, ...H.bars.map((b) => Math.max(b.gen || 0, b.use || 0)), ...(fc ? Object.values(fc).map((v) => v * kb) : [0])), Y = (v) => Ht - 6 - (v / mx) * (Ht - 14);
     const pts = (k) => H.bars.map((b, i) => `${X(i).toFixed(1)},${Y(b[k] || 0).toFixed(1)}`).join(" ");
     const now = new Date(), nx = T != null ? (T / 24) * Wd : off === 0 ? ((now.getHours() + now.getMinutes() / 60) / 24) * Wd : -1;
     const ax = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<text x="${(h / 24 * Wd).toFixed(0)}" y="${Ht + 14}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}</text>`).join("");
-    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>${fc ? `<polyline points="${Array.from({ length: 24 }, (_, h) => `${((h + .5) / 24 * Wd).toFixed(1)},${Y((fc[h] || 0) * kb).toFixed(1)}`).join(" ")}" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".95"/>` : ""}<line class="nzl" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"${nx < 0 ? ' style="display:none"' : ""}/><circle class="nzc" cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"${nx < 0 ? ' style="display:none"' : ""}/>${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span>${fc ? `<span style="color:#fcd34d" title="Prognose aus Modul 16">┅ erwartet</span>` : ""}<small class="mut nzr">${T != null ? this._efxNeuReadout(H, T) : "Tippe in den Verlauf, um eine Uhrzeit zu wählen"}</small></div></div>`;
+    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>${evh.map((x) => { const xx = x.h0 / 24 * Wd; return `<polygon class="nze" points="${(xx - 7).toFixed(1)},${Ht - 1} ${(xx + 7).toFixed(1)},${Ht - 1} ${xx.toFixed(1)},${Ht - 13}" fill="#f87171" opacity=".95"><title>${esc(this._efxEvTxt(x.ev))}</title></polygon>`; }).join("")}${fc ? `<polyline points="${Array.from({ length: 24 }, (_, h) => `${((h + .5) / 24 * Wd).toFixed(1)},${Y((fc[h] || 0) * kb).toFixed(1)}`).join(" ")}" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".95"/>` : ""}<line class="nzl" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"${nx < 0 ? ' style="display:none"' : ""}/><circle class="nzc" cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"${nx < 0 ? ' style="display:none"' : ""}/>${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span>${evh.length ? `<span style="color:#f87171" title="Netzbezug ab 1 kW, mit Begründung">▲ Netzbezug-Spitze</span>` : ""}${fc ? `<span style="color:#fcd34d" title="Prognose aus Modul 16">┅ erwartet</span>` : ""}<small class="mut nzr">${T != null ? this._efxNeuReadout(H, T) : "Tippe in den Verlauf, um eine Uhrzeit zu wählen"}</small></div></div>`;
   }
+  /* C4: Satz zu einer Netzbezug-Spitze („2,8 kW aus dem Netz: Backofen + Auto“) und die Spitzen eines Tages als Stunden-Bereiche */
+  _efxEvTxt(ev) {
+    const c = this._efxCfg(), nm = (ev.who || []).map((p) => (c.nodes[p] || {}).name || p); if (ev.bat) nm.push("Akku lädt");
+    return `${(Math.round(ev.peak / 10) / 100).toLocaleString("de-DE")} kW aus dem Netz: ${nm.length ? nm.join(" + ") : "Grundlast"}`;
+  }
+  _efxEvHours(H) { const hr = (t) => { const d = new Date(t); return d.getHours() + d.getMinutes() / 60; }; return ((H && H.events) || []).map((ev) => ({ h0: hr(ev.s), h1: Math.max(hr(ev.s) + .1, hr(ev.e) > hr(ev.s) ? hr(ev.e) : 24), ev })); }
   _efxNeuReadout(H, T) {
     const i = Math.min(H.bars.length - 1, Math.max(0, Math.floor((T / 24) * H.bars.length))), b = H.bars[i] || {}, kw = (v) => (Math.round((v || 0) * (H.bars.length / 24) * 100) / 100).toLocaleString("de-DE") + " kW";
     const h = Math.floor(T), m = Math.floor((T - h) * 60);
     const fc = this._efNeuFc, ex = fc ? ` · erwartet ${(Math.round((fc[Math.floor(T)] || 0) * 100) / 100).toLocaleString("de-DE")} kW` : "";
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} · Solar ${kw(b.gen)}${ex} · Verbrauch ${kw(b.use)}`;
+    const eh = this._efxEvHours(H).find((x) => T >= x.h0 && T < x.h1), et = eh ? ` · ▲ ${this._efxEvTxt(eh.ev)}` : "";
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} · Solar ${kw(b.gen)}${ex} · Verbrauch ${kw(b.use)}${et}`;
   }
   /* Marke und Anzeige direkt im Bild verschieben (ohne neu zu zeichnen) */
   _efxNeuMark() {
@@ -172,7 +235,7 @@
     const s = z.querySelector("svg");
     if (s) s.onpointerdown = (ev) => {
       const r = s.getBoundingClientRect(); let on = true; this._efNeuPlaying = false; cancelAnimationFrame(this._efNeuRaf);
-      const set = (e) => { this._efNeuT = Math.min(23.99, Math.max(0, ((e.clientX - r.left) / r.width) * 24)); this._efxNeuMark(); };
+      const set = (e) => { let t = Math.min(23.99, Math.max(0, ((e.clientX - r.left) / r.width) * 24)); const sn = (this._efNeuEvH || []).find((x) => Math.abs(t - x.h0) < .4); if (sn) t = Math.min(23.99, sn.h0 + .02); this._efNeuT = t; this._efxNeuMark(); };
       try { s.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
       set(ev); s.onpointermove = (e) => { if (on) set(e); }; s.onpointerup = s.onpointercancel = () => { on = false; this._render(); };
     };
