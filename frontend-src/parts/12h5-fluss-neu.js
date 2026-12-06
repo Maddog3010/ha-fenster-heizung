@@ -1,13 +1,26 @@
   /* ================= Modul 19 v1.5 – Neue Ansicht (Konzept „Hauptbildschirm“) =================
      Quellen als Kreise über dem Haus, Verbraucher als Karten links und rechts, Linien wie Strahlen zum Haus,
      darunter Jetzt-Tipp, „Heute: woher → wohin“ und die Zeitreise. Nur am Computer und Tablet quer; Handy und Wand-Ansicht bleiben wie sie sind. */
-  _efxNeu(items, hubW) {
+  _efxNeu(items, hubW, arr) {
     const c = this._efxCfg(), hub = c.hub, mix = this._efMix || { tot: 0 }, f = (w) => this._efxFmtW(Math.abs(w));
     const rank = (x) => (x.n.flow === "supply" ? 0 : 1);
     const srcs = items.filter((x) => x.src).sort((a, b) => rank(a) - rank(b) || (b.on - a.on)), circ = srcs.slice(0, 3), extra = srcs.slice(3);
     const cons = items.filter((x) => !x.src), bot = cons.filter((x) => /^bottom/.test(x.p)), side = cons.filter((x) => !/^bottom/.test(x.p));
     const left = side.filter((x) => EF_POS[x.p][0] <= 2), right = side.filter((x) => EF_POS[x.p][0] > 2);
     const bar = mix.tot > 0 ? `<i class="nnb" aria-hidden="true">${EF_MIX.map(([k, , col]) => (mix[k] > 0 ? `<b style="width:${(mix[k] / mix.tot * 100).toFixed(1)}%;background:${col}"></b>` : "")).join("")}</i>` : "";
+    const c0 = c.nodes, frei = (L) => L.find((s) => !c0[s]), fl = frei(["left_1", "left_2", "left_3", "left_4"]), fr = frei(["right_1", "right_2", "right_3", "right_4"]);
+    const mv = (x, list, i, side) => {  /* Anordnen: Pfeile tauschen mit dem Nachbarn, ⇄ wechselt die Seite */
+      if (!arr) return "";
+      const b = (t, lbl, ic2, dis) => `<button class="nnmb" data-act="efnmv" data-k="${x.p}|${t}" aria-label="${lbl}" title="${lbl}" ${t && !dis ? "" : "disabled"}>${ic2}</button>`, prev = list[i - 1], next = list[i + 1];
+      const horiz = side === "t";
+      if (horiz) return `<span class="nnmv">${xyOf(x) ? `<button class="nnmb" data-act="efnreset" data-k="${x.p}" aria-label="Zurück an den Platz in der Reihe" title="Zurück an den Platz in der Reihe">⟲</button>` : `<span class="nnmh">ziehen</span>`}</span>`;
+      return `<span class="nnmv">${b(prev && prev.p, "nach oben", "▲")}${b(next && next.p, "nach unten", "▼")}${side === "l" ? b(fr, "auf die rechte Seite", "⇄") : side === "r" ? b(fl, "auf die linke Seite", "⇄") : ""}</span>`;
+    };
+    const xyOf = (x) => { const v = x.n.xy; return Array.isArray(v) && v.length === 2 ? v : null; };
+    const wrap = (html, x, list, i, side) => {
+      const xy = side === "t" ? xyOf(x) : null;
+      return `<div class="nnx${arr ? " arr" : ""}${side === "t" ? " nnc" : ""}${xy ? " fr" : ""}" data-p="${x.p}"${xy ? ` style="left:${(xy[0] * 100).toFixed(1)}%;top:${(xy[1] * 100).toFixed(1)}%"` : ""}>${html}${mv(x, list, i, side)}</div>`;
+    };
     const card = (x, s, tag) => {
       const au = this._efxAuto(x.n), pz = this._efxPreis(x.n), t = tag || (au ? au.txt : pz ? pz.txt : "");
       const sub = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x);
@@ -19,11 +32,27 @@
       return `<button class="nns${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="t" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
         <span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span></button>`;
     };
-    return `<div class="efneu" id="efneu" data-cvd="${c.cvd ? 1 : ""}"><svg class="eflines" aria-hidden="true"></svg>
-      <div class="nncol l">${left.map((x) => card(x, "l")).join("")}</div>
-      <div class="nnmid"><div class="nnsrc">${circ.map(circle).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
-      <div class="nncol r">${right.map((x) => card(x, "r")).join("")}</div>
-      ${bot.length || extra.length ? `<div class="nnbot">${extra.map((x) => card(x, "b", "QUELLE")).join("")}${bot.map((x) => card(x, "b")).join("")}</div>` : ""}</div>`;
+    const z = { klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1;
+    return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
+      <div class="nncol l">${left.map((x, i) => wrap(card(x, "l"), x, left, i, "l")).join("")}</div>
+      <div class="nnmid"><div class="nnsrc">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
+      ${circ.map((x, i) => (xyOf(x) ? wrap(circle(x), x, circ, i, "t") : "")).join("")}
+      <div class="nncol r">${right.map((x, i) => wrap(card(x, "r"), x, right, i, "r")).join("")}</div>
+      ${bot.length || extra.length ? `<div class="nnbot">${[...extra.map((x) => [x, card(x, "b", "QUELLE")]), ...bot.map((x) => [x, card(x, "b")])].map(([x, h], i, a) => wrap(h, x, a.map((q) => q[0]), i, "b")).join("")}</div>` : ""}</div>`;
+  }
+  /* Anordnen: Kreise mit dem Finger oder der Maus frei verschieben; die Lage wird als Anteil von Breite und Höhe gespeichert */
+  _efxNeuDrag(b) {
+    b.querySelectorAll(".nnx.nnc.arr").forEach((w) => {
+      w.onpointerdown = (ev) => {
+        if (ev.button > 0 || ev.target.closest(".nnmb")) return;
+        ev.preventDefault(); if (w.parentElement !== b) { w.classList.add("fr"); b.appendChild(w); } const gb = b.getBoundingClientRect(), p = w.dataset.p; let xy = null; this._dragging = true;
+        try { w.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
+        const mv = (e) => { const x = Math.min(.97, Math.max(.03, (e.clientX - gb.left) / gb.width)), y = Math.min(.97, Math.max(.03, (e.clientY - gb.top) / gb.height)); xy = [+x.toFixed(3), +y.toFixed(3)]; w.classList.add("fr"); w.style.left = (x * 100).toFixed(1) + "%"; w.style.top = (y * 100).toFixed(1) + "%"; this._efxNeuLines(); };
+        const up = () => { w.removeEventListener("pointermove", mv); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up); this._dragging = false;
+          if (!xy) return; const c = this._efxClone(); if (c.nodes[p]) { c.nodes[p].xy = xy; this._efxPut(c).then(() => this._render()); } };
+        w.addEventListener("pointermove", mv); w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+      };
+    });
   }
   /* Strahlen vom Haus zu allen Karten und Kreisen; Teilchen über den gemeinsamen Zeichen-Takt */
   _efxNeuLines() {
@@ -44,7 +73,7 @@
       if (an !== "aus") spec.push({ pid, n: Math.round(3 + 7 * f), dur: +(4.8 - 3.2 * f).toFixed(2), r: 1.5 + 1.2 * f, rev: w <= 0, col });
     });
     const out = off + act; if (svg.innerHTML !== out) svg.innerHTML = out;
-    this._efxCanvas(b, svg, spec, an);
+    this._efxCanvas(b, svg, spec, an); this._efxNeuDrag(b); this._efxNeuZeitBind();
   }
   /* Jetzt-Tipp: einfache Regeln aus Überschuss und Preis (ohne Prognose) */
   _efxTipp(items) {
@@ -67,13 +96,60 @@
   }
   /* Zeitreise: Solar und Verbrauch über den Tag aus dem Energiebuch (stündlich), heute oder gestern */
   _efxZeit() {
-    const off = this._efNeuDay === -1 ? -1 : 0, H = this._efxStatLoad({ range: "day", off });
-    const bt = (k, l) => `<button class="${off === k ? "on" : ""}" data-act="efnday" data-k="${k}" aria-pressed="${off === k}">${l}</button>`;
-    const head = `<div class="nnzh"><h4>Zeitreise</h4><span class="nnzb">${bt(-1, "gestern")}${bt(0, "heute")}</span></div>`;
+    const off = Math.min(0, Math.round(Number(this._efNeuDay) || 0)), H = this._efxStatLoad({ range: "day", off }), T = this._efNeuT;
+    const dt = new Date(); dt.setHours(0, 0, 0, 0); dt.setDate(dt.getDate() + off);
+    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const lbl = off === 0 ? "Heute" : off === -1 ? "Gestern" : dt.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+    const playing = !!this._efNeuPlaying;
+    const bt = (act, k, l, t, dis) => `<button data-act="${act}" data-k="${k}" title="${t}" aria-label="${t}"${dis ? " disabled" : ""}>${l}</button>`;
+    const head = `<div class="nnzh"><h4>Zeitreise</h4><span class="nnzb">${bt("efnstep", -1, "‹", "Einen Tag zurück")}<label class="nnzd" title="Tag wählen">${lbl}<input type="date" value="${iso}" max="${(() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })()}" aria-label="Tag wählen"></label>${bt("efnstep", 1, "›", "Einen Tag vor", off >= 0)}${off < 0 ? bt("efnday", 0, "Heute", "Zu heute springen") : ""}${bt("efnplay", 0, playing ? "❚❚ Pause" : "▶ Tag abspielen", playing ? "Anhalten" : "Den Tag abspielen")}</span></div>`;
     if (!H || H.err || !H.any || !(H.bars || []).length) return `<div class="nnbx nnz">${head}<small class="mut">${H && H.err ? "Keine Verlaufsdaten" : "Verlauf wird geladen …"}</small></div>`;
+    this._efNeuH = H;
     const Wd = 1000, Ht = 110, n = H.bars.length, X = (i) => ((i + .5) / n) * Wd, mx = Math.max(0.1, ...H.bars.map((b) => Math.max(b.gen || 0, b.use || 0))), Y = (v) => Ht - 6 - (v / mx) * (Ht - 14);
     const pts = (k) => H.bars.map((b, i) => `${X(i).toFixed(1)},${Y(b[k] || 0).toFixed(1)}`).join(" ");
-    const now = new Date(), nx = off === 0 ? ((now.getHours() + now.getMinutes() / 60) / 24) * Wd : -1;
+    const now = new Date(), nx = T != null ? (T / 24) * Wd : off === 0 ? ((now.getHours() + now.getMinutes() / 60) / 24) * Wd : -1;
     const ax = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<text x="${(h / 24 * Wd).toFixed(0)}" y="${Ht + 14}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}</text>`).join("");
-    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>${nx >= 0 ? `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"/><circle cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"/>` : ""}${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span><small class="mut">Prognose und Tag abspielen folgen</small></div></div>`;
+    return `<div class="nnbx nnz">${head}<svg viewBox="0 0 ${Wd} ${Ht + 20}" role="img" aria-label="Solar und Verbrauch über den Tag"><polygon points="${X(0).toFixed(1)},${Ht - 6} ${pts("gen")} ${X(n - 1).toFixed(1)},${Ht - 6}" fill="#fbbf24" opacity=".22"/><polyline points="${pts("gen")}" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polyline points="${pts("use")}" fill="none" stroke="#2dd4bf" stroke-width="2.2"/><line class="nzl" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="2" y2="${Ht - 6}" stroke="#fff" stroke-width="1.5" opacity=".8"${nx < 0 ? ' style="display:none"' : ""}/><circle class="nzc" cx="${nx.toFixed(1)}" cy="4" r="4" fill="#fff"${nx < 0 ? ' style="display:none"' : ""}/>${ax}</svg><div class="nnzl"><span style="color:#fbbf24">● Solar</span><span style="color:#2dd4bf">● Verbrauch</span><small class="mut nzr">${T != null ? this._efxNeuReadout(H, T) : "Tippe in den Verlauf, um eine Uhrzeit zu wählen"}</small></div></div>`;
   }
+  _efxNeuReadout(H, T) {
+    const i = Math.min(H.bars.length - 1, Math.max(0, Math.floor((T / 24) * H.bars.length))), b = H.bars[i] || {}, kw = (v) => (Math.round((v || 0) * (H.bars.length / 24) * 100) / 100).toLocaleString("de-DE") + " kW";
+    const h = Math.floor(T), m = Math.floor((T - h) * 60);
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} · Solar ${kw(b.gen)} · Verbrauch ${kw(b.use)}`;
+  }
+  /* Marke und Anzeige direkt im Bild verschieben (ohne neu zu zeichnen) */
+  _efxNeuMark() {
+    const z = this.shadowRoot && this.shadowRoot.querySelector(".nnz"), H = this._efNeuH, T = this._efNeuT;
+    if (!z || !H || T == null) { this._efNeuPlaying = false; return false; }
+    const x = ((T / 24) * 1000).toFixed(1), l = z.querySelector(".nzl"), c = z.querySelector(".nzc"), r = z.querySelector(".nzr");
+    if (l) { l.setAttribute("x1", x); l.setAttribute("x2", x); l.style.display = ""; } if (c) { c.setAttribute("cx", x); c.style.display = ""; } if (r) r.textContent = this._efxNeuReadout(H, T);
+    return true;
+  }
+  _efxNeuPlay(on) {
+    cancelAnimationFrame(this._efNeuRaf); this._efNeuPlaying = !!on;
+    if (!on) { this._render(); return; }
+    if (this._efNeuT == null || this._efNeuT >= 23.9) this._efNeuT = 0;
+    let last = performance.now();
+    const step = (t) => {
+      if (!this._efNeuPlaying) return;
+      this._efNeuT = Math.min(24, this._efNeuT + ((t - last) / 1000) * 3); last = t;  /* 3 Stunden je Sekunde: ein Tag in 8 Sekunden */
+      if (!this._efxNeuMark()) return;
+      if (this._efNeuT >= 24) { this._efNeuPlaying = false; this._render(); return; }
+      this._efNeuRaf = requestAnimationFrame(step);
+    };
+    this._efNeuRaf = requestAnimationFrame(step);
+  }
+  /* Tag wählen (Datumsfeld) und Uhrzeit antippen oder ziehen */
+  _efxNeuZeitBind() {
+    const z = this.shadowRoot && this.shadowRoot.querySelector(".nnz"); if (!z) return;
+    const d = z.querySelector('input[type="date"]');
+    if (d) d.onchange = () => { if (!d.value) return; const [y, m, dd] = d.value.split("-").map(Number), t = new Date(); t.setHours(0, 0, 0, 0);
+      this._efxNeuDay(Math.min(0, Math.round((new Date(y, m - 1, dd) - t) / 864e5))); };
+    const s = z.querySelector("svg");
+    if (s) s.onpointerdown = (ev) => {
+      const r = s.getBoundingClientRect(); let on = true; this._efNeuPlaying = false; cancelAnimationFrame(this._efNeuRaf);
+      const set = (e) => { this._efNeuT = Math.min(23.99, Math.max(0, ((e.clientX - r.left) / r.width) * 24)); this._efxNeuMark(); };
+      try { s.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
+      set(ev); s.onpointermove = (e) => { if (on) set(e); }; s.onpointerup = s.onpointercancel = () => { on = false; this._render(); };
+    };
+  }
+  _efxNeuDay(off) { cancelAnimationFrame(this._efNeuRaf); this._efNeuPlaying = false; this._efNeuT = null; this._efNeuDay = Math.min(0, off); this._render(); }
