@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n10] - 2026-12-06
+
+Zehnte next-Version: Modul 19 Hausfluss v1.4 „Verbindungen“, erster Teil – Strompreis am Netz-Symbol und Weg in die Energie-Übersicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Strompreis am Netz:** Das Netz-Symbol zeigt den aktuellen Preis (Modul 14, sonst Preisdienst) und färbt ihn günstig, mittel oder teuer im Vergleich zum Tag; mit „Muster statt nur Farbe“ zusätzlich mit Pfeil
+- **Modul 19 · Detail-Blatt:** Zeigt den Strompreis jetzt mit Einordnung
+- **Modul 19 · Tagesband:** „Energie öffnen“ führt in Modul 3 (wenn aktiv)
+
+### Behoben
+- **Modul 19 · Mini-Sankey:** Kleine Beträge (z. B. Solar 0,1 kWh) überdecken nicht mehr die Überschrift, die Schrift ist auf großen Bildschirmen nicht mehr überdimensioniert
+
+### Hinweise
+- Bei festem Tarif (ohne Preisschwankung) wird der Preis nur angezeigt, nicht eingefärbt
+- Noch offen aus v1.4: Auto-Ladeart (Modul 8), Akku-Modus (Modul 13), Kompaktkarte für Startseite und Tablet
+
 ## [2026.12.1n9] - 2026-12-06
 
 Neunte next-Version: Modul 19 Hausfluss v1.3 „Optik 2.0“ – Teilchen, ein Zeichen-Takt, Muster für Farbsehschwäche, Mini-Sankey und Detail-Blatt. Nur mit Sponsor Max nutzbar.
