@@ -75,12 +75,21 @@
     const hs = new Date(); hs.setMinutes(0, 0, 0);
     const q = (s, e, period) => this._hass.callWS({ type: "recorder/statistics_during_period", start_time: s.toISOString(), end_time: e.toISOString(), statistic_ids: all, period, types: ["mean", "change"] });
     const live = R.cur && +hs < +R.end && +hs >= +R.s;
-    const coarse = () => Promise.all([q(R.s, live ? hs : R.end, per), live ? q(hs, R.end, "5minute").catch(() => ({})) : Promise.resolve({})]).then(([r, r5]) => ({ r, r5, per, res: "h" }));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null);
-    Promise.all([(fine ? q(R.s, R.end, "5minute").then((r5) => (Object.values(r5 || {}).some((l) => (l || []).length) ? { r: {}, r5, per, res: "5" } : coarse())).catch(coarse) : coarse()), eb])
-      .then(([{ r, r5, per: pp, res }, E]) => { cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res, ...this._efxStatCalc(nodes, r || {}, R, pp, P, r5 || {}) }, E, R, P); })
-      .catch(() => { cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
+    /* Schnell anzeigen statt alles abzuwarten: Stunden-Werte, Energiebuch und die feine 5-Minuten-Statistik laufen gleichzeitig;
+       jedes Ergebnis wird sofort gezeigt, die feinere Rechnung ersetzt die grobe, sobald sie da ist. */
+    let E = null, base = null, fineOk = false;
+    const publish = () => {
+      if (!base) return;
+      cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res: base.res, ...this._efxStatCalc(nodes, base.r || {}, R, base.per, P, base.r5 || {}) }, E, R, P);
+      if (this._mdSees("ef")) this._render();
+    };
+    const coarse = () => q(R.s, live ? hs : R.end, per).then((r) => { if (!fineOk) { base = { r, r5: {}, per, res: "h" }; publish(); }
+      return live ? q(hs, R.end, "5minute").catch(() => ({})).then((r5) => { if (!fineOk) { base = { r, r5, per, res: "h" }; publish(); } }) : null; });
+    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null).then((x) => { E = x; publish(); });
+    const fi = fine ? q(R.s, R.end, "5minute").then((r5) => { if (Object.values(r5 || {}).some((l) => (l || []).length)) { fineOk = true; base = { r: {}, r5, per, res: "5" }; publish(); } }).catch(() => {}) : Promise.resolve();
+    Promise.all([coarse(), fi, eb])
+      .catch(() => { if (!cache[key]) cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
       .finally(() => { if (this._efStBusy === key) this._efStBusy = null; if (this._mdSees("ef")) this._render(); });
     return h || null;
   }

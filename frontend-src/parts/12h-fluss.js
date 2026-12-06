@@ -226,9 +226,10 @@
     let hero = "";
     if (c.hero.show && !tm) {
       const pe = hub.bottom, w = pe ? this._efxToW(pe) : hubW, chips = [];
-      if (calc.src) chips.push(`Solar ${Math.round(nodes.filter((n) => n.flow === "supply").reduce((a, n) => a - this._efxNodeW(n), 0)).toLocaleString("de-DE")} W`);
-      if (hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
-      (hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
+      const neuV = L.view === "neu" && !narrow;  /* Neue Ansicht: keine Zusatz-Anzeigen im Banner */
+      if (!neuV && calc.src) chips.push(`Solar ${Math.round(nodes.filter((n) => n.flow === "supply").reduce((a, n) => a - this._efxNodeW(n), 0)).toLocaleString("de-DE")} W`);
+      if (!neuV && hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
+      (neuV ? [] : hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
       const lbl = !isNaN(w) && w < 0 ? "Einspeisung jetzt" : !pe && hub.calc === "rest" ? "Restverbrauch jetzt" : "Hausverbrauch jetzt", big = isNaN(w) ? "–" : Math.abs(Math.round(w)).toLocaleString("de-DE");
       hero = L.banner === "band" ? this._efxBand(items, { narrow, lbl, big, unit: "W", chips }) : this._modHero("ef", { icon: "energy", lbl, big, unit: "W", chips });
     }
@@ -238,7 +239,7 @@
     const cls = `efx${narrow ? " nar" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}${tm ? " wall" : ""}`;
     const foot = `<div class="mut sm" style="margin:2px 4px">Modul 19 · für Sponsoren · Werte live aus deinen Entitäten · Tippe auf einen Wert für den Verlauf</div>`;
     const bil = tm ? "" : this._efxBilanzHtml(adm);
-    if (tab !== "strom" && L.view === "neu" && !narrow && !tm && !arr) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW)}${this._efxTipp(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
+    if (tab !== "strom" && L.view === "neu" && !narrow && !tm) { setTimeout(() => this._efxNeuLines(), 0); return `<div class="${cls} nv">${hero}${seg}${bil}${this._efxNeu(items, hubW, arr)}${this._efxTipp(items)}${this._efxWoher()}${this._efxZeit()}${foot}</div>`; }
     if (tab === "strom" && !this._tm2EfB) return `<div class="${cls}">${hero}${seg}${this._efStrom(narrow)}</div>`;
     if (narrow && !tm && mob === "fluss" && !arr) { setTimeout(() => this._efxColLines(), 0); return `<div class="${cls}">${hero}${seg}${bil}${this._efxCol(items, hubW)}${this._efxToday()}${foot}</div>`; }
     if (narrow && !tm && mob === "raster" && !arr) { const R = this._efxRaster(items, hubW, adm); return `<div class="${cls}">${R.card}${seg}${bil}${R.grid}${foot}</div>`; }
@@ -508,7 +509,11 @@
       if (a === "efxmobd") { try { localStorage.removeItem("fh_ef_mob"); } catch (_) { /* egal */ } }
       this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return;
     }
-    if (a === "efnday") { this._efNeuDay = k === "-1" ? -1 : 0; this._render(); return; }
+    if (a === "efnmv") { const [p, t] = String(k).split("|"); if (p && t && p !== t) this._efxMove(p, t); return; }
+    if (a === "efnreset") { const c = this._efxClone(); if (c.nodes[k]) { c.nodes[k].xy = []; this._efxPut(c).then(() => this._render()); } return; }
+    if (a === "efnday") { this._efxNeuDay(Number(k) || 0); return; }
+    if (a === "efnstep") { this._efxNeuDay((Number(this._efNeuDay) || 0) + (Number(k) || 0)); return; }
+    if (a === "efnplay") { this._efxNeuPlay(!this._efNeuPlaying); return; }
     if (a === "efxview") { const c = this._efxClone(); c.view = k === "neu" ? "neu" : "brett"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxfx") { const c = this._efxClone(); c.fx = k === "teilchen" ? "teilchen" : "punkte"; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
     if (a === "efxcvd") { const c = this._efxClone(); c.cvd = !c.cvd; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }

@@ -48,6 +48,14 @@ def test_ha_nicht_am_haus_in_der_mitte():
     assert "ha" not in H.clean_node({"name": "Haus", "ha": "solar"}, hub=True)
 
 
+def test_xy_freie_lage_wird_bereinigt():
+    assert H.clean_node({"name": "X", "xy": [0.25, 0.5]})["xy"] == [0.25, 0.5]
+    assert H.clean_node({"name": "X", "xy": [-3, 9]})["xy"] == [0.0, 1.0]
+    for schlecht in (None, "a", [1], [1, 2, 3], ["a", "b"], {}):
+        assert H.clean_node({"name": "X", "xy": schlecht})["xy"] == []
+    assert "xy" not in H.clean_node({"name": "Haus", "xy": [0.5, 0.5]}, hub=True)
+
+
 def test_cfg_fx_und_cvd_werden_bereinigt():
     c = H.clean_cfg({})
     assert c["fx"] == "punkte" and c["cvd"] is False
