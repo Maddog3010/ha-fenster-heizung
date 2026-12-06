@@ -298,3 +298,4 @@ def test_haus_sensor_nur_mit_leistungseinheit():
     rc = H.Rechner()
     rc.takt(0.0, n, {"bottom": "s.house"}, L)
     assert rc.takt(300.0, n, {"bottom": "s.house"}, L)["bilanz"]["ok"] is True   # ein %-Wert ist kein Hausverbrauch
+

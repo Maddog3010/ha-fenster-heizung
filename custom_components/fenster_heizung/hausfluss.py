@@ -43,6 +43,7 @@ _ENT = re.compile(r"^(sensor|number|input_number|counter)\.[a-z0-9_]+$")
 _ST = re.compile(r"^(sensor|binary_sensor|switch|select|input_select|input_boolean|climate|vacuum|water_heater|fan|light|media_player|lawn_mower)\.[a-z0-9_]+$")
 PCT = ("", "none", *("top", "bottom", "left", "right"))
 LINES = ("mono", "grad")
+FX = ("punkte", "teilchen")
 # v0.8 Banner & Themen
 BANNERS = ("band", "classic")
 THEMES = ("nacht", "plan", "sterne", "garten")
@@ -147,6 +148,9 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
         "hero": {"show": hero.get("show") is not False},
         "keep_old": bool(r.get("keep_old", False)),
         "lines": r.get("lines") if r.get("lines") in LINES else "mono",
+        "fx": r.get("fx") if r.get("fx") in FX else "punkte",
+        "cvd": bool(r.get("cvd", False)),
+        "sankey": bool(r.get("sankey", False)),
         "banner": r.get("banner") if r.get("banner") in BANNERS else "band",
         "theme": r.get("theme") if r.get("theme") in THEMES else "nacht",
         "shape": r.get("shape") if r.get("shape") in SHAPES else "kachel",

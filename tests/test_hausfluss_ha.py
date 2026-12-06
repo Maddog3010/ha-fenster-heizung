@@ -46,3 +46,12 @@ def test_ha_nur_bekannte_arten():
 
 def test_ha_nicht_am_haus_in_der_mitte():
     assert "ha" not in H.clean_node({"name": "Haus", "ha": "solar"}, hub=True)
+
+
+def test_cfg_fx_und_cvd_werden_bereinigt():
+    c = H.clean_cfg({})
+    assert c["fx"] == "punkte" and c["cvd"] is False
+    c = H.clean_cfg({"fx": "teilchen", "cvd": 1})
+    assert c["fx"] == "teilchen" and c["cvd"] is True
+    assert H.clean_cfg({"fx": "quatsch"})["fx"] == "punkte"
+    assert H.clean_cfg({})["sankey"] is False and H.clean_cfg({"sankey": True})["sankey"] is True
