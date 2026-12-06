@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b47] - 2026-12-06
+
+Siebenundvierzigste Beta: Korrektur zu b46, die sich nicht aufbauen ließ. Der Inhalt ist der von b46 (Modul 19 Kompaktkarte, Startseiten-Kachel, Statuszeile in der Ruhe-Ansicht, Akku-Kapazität).
+
+### Behoben
+- **Startseite:** Ein beim Zusammenführen übrig gebliebener Konflikt in der Startseite machte b46 unlesbar, die Startseite lädt wieder
+
 ## [2026.12.1b46] - 2026-12-06
 
 Sechsundvierzigste Beta: Modul 19 Kompaktkarte für die Startseite und Statuszeile in der Ruhe-Ansicht.
