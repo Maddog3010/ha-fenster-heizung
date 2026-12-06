@@ -23,14 +23,14 @@
     };
     const card = (x, s, tag) => {
       const au = this._efxAuto(x.n), pz = this._efxPreis(x.n), t = tag || (au ? au.txt : pz ? pz.txt : "");
-      const sub = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x);
+      const md = this._efxMode(x.n), sub0 = x.nd ? "keine Daten" : au && x.on ? `${au.txt}${x.n.bottom_label ? " · " + x.n.bottom_label : ""}` : x.n.bottom_label || this._efxSub(x), sub = md && !x.nd ? `${sub0} · ${md.txt}` : sub0;
       return `<button class="nn${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="${s}" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
         <span class="nni">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><small>${esc(x.n.name)}</small><b>${x.nd ? "–" : f(x.w)}</b><em>${esc(sub)}</em></span>${t ? `<span class="nng">${esc(t)}</span>` : ""}${x.on && !x.nd && x.n.flow === "consume" ? bar : ""}</button>`;
     };
     const circle = (x) => {
       const pz = this._efxPreis(x.n), sub = x.nd ? "keine Daten" : pz ? pz.txt : x.n.bottom_label || this._efxSub(x);
       return `<button class="nns${x.on ? " on" : ""}${x.nd ? " nd" : ""}" data-s="t" data-act="efxdet" data-k="${x.p}" data-p="${x.p}" data-w="${Math.round(x.w)}" data-c="${x.col}" style="--c:${x.col}" aria-label="${esc(x.n.name)}: ${x.nd ? "keine Daten" : f(x.w)}">
-        <span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span><span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span></button>`;
+        <span class="nnt"><b>${x.nd ? "–" : (x.w > 5 && x.kind === "bat" ? "+" : "") + f(x.w)}</b><em>${esc(x.n.name)} · ${esc(sub)}</em></span><span class="nnr">${this._efxImgN(x.n, { on: x.on })}</span></button>`;
     };
     const z = { klein: .85, mittel: 1.1, gross: 1.3 }[this._efSize()] || 1;
     return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${arr ? " arr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>

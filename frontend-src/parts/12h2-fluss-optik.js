@@ -44,7 +44,7 @@
   _efxBand(items, o) {
     const mix = this._efMix || { tot: 0 }, night = this._efxNight(), narrow = o.narrow, key = Math.floor(Date.now() / 10000) + "|" + (this._efBandV || 0) + "|" + (narrow ? 1 : 0) + "|" + (this._efLight() ? 1 : 0);
     if (this._efBandC && this._efBandC.k === key) return this._efBandC.h;
-    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = 100, an = this._rkCfg().anim;
+    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = narrow ? 100 : 116,  /* tiefer, damit Sponsor- und Advent-Chip oben rechts den Haus-Ring nicht berühren */ an = this._rkCfg().anim;
     const f = (w) => Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
     const inn = items.filter((x) => x.on && x.w < 0), out = items.filter((x) => x.on && x.w > 0);
     const band = (x, d) => { const k = f(x.w), sw = (2 + 6 * k).toFixed(1), dur = (3.2 - 2 * k).toFixed(2);

@@ -175,6 +175,8 @@
     if (!hub && n.ha && this._efxHaDev(n)) pic += `<button class="efgb efhs" data-act="efxha" data-k="${pos}" style="right:auto;bottom:auto;left:3px;top:3px;width:15px;height:15px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1" title="Steckbrief aus der Haus-Akte" aria-label="Steckbrief aus der Haus-Akte öffnen">${ic("shield", 9)}</button>`;
     const pz = !hub ? this._efxPreis(n) : null, au = !hub && !pz ? this._efxAuto(n) : null;
     if (au) pic += `<span class="efct au-${au.art}" title="Modul 8: ${esc(au.txt)}">${esc(au.txt)}</span>`;
+    const md = !hub ? this._efxMode(n) : null;
+    if (md) pic += `<span class="efct md-${md.key || "x"}" title="Akku-Modus: ${esc(md.txt)}">${esc(md.txt)}</span>`;
     if (pz) pic += `<span class="efct ${pz.stufe}" title="Strompreis jetzt: ${esc(pz.txt)}${pz.lbl ? " (" + pz.lbl + ")" : ""}">${esc(pz.txt)}</span>`;
     const dot = hub ? null : this._efxDot(n), dh = dot ? `<i class="efdot ${dot[0]}" title="${esc(dot[1])}" aria-label="Status: ${esc(dot[1])}"></i>` : "";
     return `<div class="efn${hub ? " hub" : ""}${on ? " on" : ""}${nd ? " nd" : ""}" ${hub ? 'data-act="efxtab" data-v="strom" title="Strom öffnen"' : 'data-act="efxdet" data-k="' + pos + '"'} data-p="${pos}" data-w="${Math.round(w)}" data-c="${col}" style="--c:${col}" role="group" aria-label="${esc(n.name)}${hub && n.ring !== false ? ": " + esc(this._efxMixTxt(this._efMix || { tot: 0 })) : ""}${dot ? ", " + esc(dot[1]) : ""}">${sides}${pic}${dh}<span class="efnm">${esc(n.name)}</span></div>`;
@@ -185,6 +187,32 @@
     const lv = this._efxLive(), p = lv && lv.preis; if (!p || p.ct == null) return null;
     const txt = `${p.ct.toLocaleString("de-DE", { maximumFractionDigits: 1 })} ct`, lbl = { guenstig: "günstig", mittel: "mittel", teuer: "teuer" }[p.stufe] || "";
     return { txt, lbl, stufe: p.stufe || "fest" };
+  }
+  /* v1.5 Akku-Modus: Betriebsmodus des Speichers – automatisch aus den Flüssen, aus einzelnen Werten je Modus oder aus einer Modus-Entität */
+  _efxModeRaw(n) {
+    const st = (e) => (e && this._hass.states[e]) || null, W = (e) => { const x = st(e); if (!x) return null; const v = parseFloat(String(x.state).replace(",", ".")); if (!isFinite(v)) return String(x.state).toLowerCase() === "on" ? 1e9 : String(x.state).toLowerCase() === "off" ? 0 : null; return Math.abs(v) * (/^kW$/i.test((x.attributes || {}).unit_of_measurement || "") ? 1000 : 1); };
+    const src = n.mode_src || (n.mode ? "entity" : "auto"), th = Math.max(1, Number(n.mode_th) || 15), E = n.mode_e || {};
+    if (src === "entity") { const x = st(n.mode), v = x ? String(x.state) : ""; if (!v || /^(unknown|unavailable)$/i.test(v)) return null; const k = (n.mode_map || {})[v] || ""; return { key: k, raw: v }; }
+    if (src === "einzel" && (E.pv || E.netz || E.haus)) {
+      const on = (e) => { const w = W(e); return w != null && w >= th; };
+      if (!["pv", "netz", "haus"].some((k) => !E[k] || W(E[k]) != null)) return null;
+      return { key: on(E.netz) ? "netz" : on(E.pv) ? "pv" : on(E.haus) ? "haus" : "halten" };
+    }
+    /* automatisch: Akku-Leistung und Netz-Bezug (wie in der Tages-Rechnung) */
+    const c = this._efxCfg(), ns = Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on).map((p) => c.nodes[p]); let chg = 0, dis = 0, pv = 0, imp = 0, exp = 0;
+    ns.forEach((x) => { if (x.flow === "consume") return; const w = this._efxNodeW(x), k = this._efxKind(x); if (!isFinite(w)) return; if (k === "bat") { if (w > 0) chg += w; else dis += -w; } else if (k === "pv") pv += Math.max(0, -w); else if (k === "net") { if (w < 0) imp += -w; else exp += w; } });
+    const take = Math.min(pv, chg + exp), pvBat = Math.min(take, chg), netBat = Math.max(0, Math.min(chg - pvBat, imp));
+    return { key: chg >= th ? (netBat >= th && netBat >= chg * .5 ? "netz" : "pv") : dis >= th ? "haus" : "halten" };
+  }
+  _efxMode(n) {
+    if (!n || n.mode_src === "aus" || this._efxKind(n) !== "bat") return null;
+    const r = this._efxModeRaw(n); if (!r) return null;
+    /* ruhig bleiben: ein neuer Modus gilt erst, wenn er 20 Sekunden anhält */
+    const mem = (this._efMd = this._efMd || {}), id = n.name || "akku", m = mem[id] || (mem[id] = { shown: r.key, cand: r.key, since: Date.now() }), now = Date.now();
+    if (r.raw != null) { m.shown = r.key; m.cand = r.key; } else if (r.key !== m.cand) { m.cand = r.key; m.since = now; } else if (r.key !== m.shown && now - m.since >= 2e4) m.shown = r.key;
+    const k = r.raw != null ? r.key : m.shown, MP = { pv: "PV laden", halten: "Halten", haus: "Haus aus Batterie", netz: "Netzladen" };
+    const gs = n.mode_goal && this._hass.states[n.mode_goal], g = gs ? Math.round(parseFloat(String(gs.state).replace(",", "."))) : NaN, goal = g >= 1 && g <= 100 ? g : null;
+    return { key: k, goal, txt: (k ? MP[k] : r.raw) + (goal != null && (k === "pv" || k === "netz" || !k) ? ` bis ${goal} %` : "") };
   }
   /* v1.4 A8: Ladeart am Auto-Symbol (Modul 8): Sonne, Sonne + Netz, Voll – nur, wenn ein Auto am Kabel hängt */
   _efxAuto(n) {
@@ -448,6 +476,17 @@
       ${n.flow !== "split" && (n.group || []).length < 8 ? this._wzSel(ids, "", "efxgrpadd", "", "+ Gerät zur Gruppe") : ""}
       <div class="efside"><div class="mut sm" style="margin:8px 0 2px">Status-Punkt · grün läuft, gelb wartet, rot Störung</div>${this._wzSel(this._efxStIds(), n.status || "", "efxst", "", "– kein Punkt –")}</div>
       <div class="mut sm">Zum Beispiel der Status der Waschmaschine. Fehlen die Leistungswerte, zeigt die Kachel auch ohne Entität einen roten Punkt.</div>`;
+    const MM = [["pv", "PV laden"], ["halten", "Halten"], ["haus", "Haus aus Batterie"], ["netz", "Netzladen"]], MS = [["auto", "Automatisch"], ["einzel", "Einzelwerte"], ["entity", "Modus-Entität"], ["aus", "Aus"]], msrc = n.mode_src || (n.mode ? "entity" : "auto");
+    const mst = !hub && n.mode ? this._hass.states[n.mode] : null, mopts = mst ? [...new Set([...((mst.attributes && mst.attributes.options) || []), ...Object.keys(n.mode_map || {}), String(mst.state)])].filter((x) => x && !/^(unknown|unavailable)$/i.test(x)) : [];
+    const mids = [...ids, ...Object.keys(this._hass.states).filter((e) => /^(binary_sensor|switch|input_boolean)\./.test(e))], ME = n.mode_e || {};
+    const mslot = (k, l, h) => `<div class="efside"><div class="mut sm" style="margin:8px 0 2px">${l} · ${h}</div>${this._wzSel(mids, ME[k] || "", "efxme", `data-w="${k}"`, "– nichts –")}</div>`;
+    const MD = { auto: "Berechnet den Modus aus Akku, Solar und Netz. Zeigt, was der Akku gerade tut, nicht, was geplant ist.", einzel: "Je Modus ein eigener Wert (Leistung in W oder kW, oder ein Ein/Aus-Wert). Aktiv, wenn er über der Schwelle liegt oder an ist. Leere Felder zählen als „nicht aktiv“. Halten gilt, wenn keiner der anderen aktiv ist.", entity: "Eine Entität liefert den Modus (zum Beispiel ein Auswahlfeld oder ein input_select). Du ordnest ihren Werten die vier Modi zu.", aus: "Kein Modus am Akku." };
+    const modeSec = hub || this._efxKind(n) !== "bat" ? "" : `<div class="lsec">${ic("energy", 15)}Akku-Modus</div>
+      <div class="gschips">${MS.map(([k, l]) => chip("efxmsrc", k, l, msrc === k)).join("")}</div><div class="mut sm" style="margin:6px 0 4px">${esc(MD[msrc])} Nur Anzeige.</div>
+      ${msrc === "einzel" ? `${mslot("netz", "Netzladen", "Leistung vom Netz in den Akku (zum Beispiel AC-Eingang)")}${mslot("pv", "PV laden", "Leistung von Solar in den Akku (zum Beispiel Solar-Eingang)")}${mslot("haus", "Haus aus Batterie", "Entladeleistung ins Haus")}
+        <div class="vrow"><span>Schwelle<small class="mut" style="display:block">Ab dieser Leistung gilt ein Modus als aktiv</small></span><span style="display:flex;align-items:center;gap:6px;flex:none"><input type="number" class="efli" style="width:90px" data-f="efxmth" min="1" max="5000" step="1" value="${Number(n.mode_th) || 15}" aria-label="Schwelle in Watt"><span class="mut">W</span></span></div>` : ""}
+      ${msrc === "entity" ? `${this._wzSel(this._efxStIds(), n.mode || "", "efxmode", "", "– keine Modus-Entität –")}${n.mode ? (mopts.length ? mopts.map((o) => `<div class="efside"><div class="mut sm" style="margin:8px 0 2px">Wert „${esc(o)}“ ${o === String(mst.state) ? "· gerade aktiv" : ""} bedeutet</div><div class="gschips">${MM.map(([k, l]) => chip("efxmm", o + "\u0001" + k, l, (n.mode_map || {})[o] === k)).join("")}${chip("efxmm", o + "\u0001", "Wert anzeigen", !(n.mode_map || {})[o])}</div></div>`).join("") : `<div class="mut sm">Die Entität liefert gerade keinen Wert.</div>`) : ""}` : ""}
+      ${msrc !== "aus" ? `<div class="efside"><div class="mut sm" style="margin:8px 0 2px">Ziel-Ladestand in % (optional) · zeigt „bis 80 %“ beim Laden</div>${this._wzSel(ids, n.mode_goal || "", "efxgoal", "", "– kein Ziel –")}</div>` : ""}`;
     const hubx = !hub ? "" : `<div class="lsec">${ic("tools", 15)}So wird der Hausverbrauch berechnet</div>
       <div class="gschips">${chip("efxcalc", "total", "Gesamtverbrauch", n.calc === "total")}${chip("efxcalc", "rest", "Restverbrauch", n.calc === "rest")}</div>
       <div class="mut sm">Gesamt = Zufluss (Solar, Netzbezug, Akku entladen) minus Einspeisung und Akku laden. Rest zieht zusätzlich die Verbraucher-Kacheln ab. Wählst du bei „Unten“ einen eigenen Sensor, hat dieser Vorrang.</div>
@@ -464,7 +503,7 @@
       ${hubImg}${flow}${pw}${warn}
       <div class="lsec">${ic("sliders", 15)}Werte auf der Kachel</div>
       ${EF_SIDES.map(([s, t]) => `<div class="efside"><div class="mut sm" style="margin:6px 0 2px">${t}${hub && s === "top" ? " · Chip „Hausverbrauch heute“" : hub && s === "bottom" ? " · leer = berechneter Hausverbrauch" : ""}</div>${sel(s, hub && s === "bottom" ? "– berechnet –" : "– nichts –")}${n[s] || (hub && s === "bottom") ? lab(s) : ""}</div>`).join("")}
-      ${zst}${hubx}
+      ${zst}${modeSec}${hubx}
       <div class="foot2" style="margin-top:14px">${hub || this._modal.isNew ? "" : `<button class="btn2" data-act="efxdel" style="color:#fb7185">Entfernen</button>`}<button class="btn2" data-act="efxback">Abbrechen</button><button class="btn2 pri" data-act="efxsave" ${adm ? "" : "disabled"}>Speichern</button></div></div>`;
   }
   _efxHubInfo() {
@@ -501,6 +540,8 @@
     if (a === "efxarr") { this._efArr = !this._efArr; this._efPick = null; this._render(); return; }
     if (a === "efxslot") { this._efxSlot(b.dataset.p); return; }
     if (a === "efxtoday") { const c = this._efxClone(); c.today = c.today === false; this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return; }
+    if (a === "efxmsrc") { const m = this._modal; if (m && m.type === "efxedit") { m.draft.mode_src = k; this._renderModal(); } return; }
+    if (a === "efxmm") { const m = this._modal; if (m && m.type === "efxedit") { const [o, mk] = String(k).split("\u0001"); m.draft.mode_map = m.draft.mode_map || {}; if (mk) m.draft.mode_map[o] = mk; else delete m.draft.mode_map[o]; this._renderModal(); } return; }
     if (a === "efxgrpdel") { const m = this._modal; if (m && m.type === "efxedit") { m.draft.group = (m.draft.group || []).filter((x) => x !== k); this._renderModal(); } return; }
     if (a === "efxmob") { const o = ["fluss", "raster", "brett"]; const v = o[(o.indexOf(this._efMob()) + 1) % 3]; try { localStorage.setItem("fh_ef_mob", v); } catch (_) { /* egal */ } this._render(); return; }
     if (a === "efxall") { this._efAll = !this._efAll; this._render(); return; }
@@ -552,6 +593,10 @@
     if (f === "efxname") { d.name = v.slice(0, 30); return true; }
     if (f === "efxrun") { const x = Math.round(Number(v)); if (x >= 1 && x <= 5000) d.run_w = x; return true; }
     if (f === "efxgrpadd") { const e = ent(v); d.group = d.group || []; if (e && !d.group.includes(e) && d.group.length < 8) d.group.push(e); this._renderModal(); return true; }
+    if (f === "efxmode") { const x = EF_ST_RE.test(v) ? v : ""; if (x !== d.mode) d.mode_map = {}; d.mode = x; this._renderModal(); return true; }
+    if (f === "efxme") { d.mode_e = d.mode_e || {}; if (/^(sensor|number|input_number|binary_sensor|switch|input_boolean)\.[a-z0-9_]+$/.test(v)) d.mode_e[t.dataset.w] = v; else delete d.mode_e[t.dataset.w]; this._renderModal(); return true; }
+    if (f === "efxmth") { const x = Math.round(Number(v)); if (x >= 1 && x <= 5000) d.mode_th = x; return true; }
+    if (f === "efxgoal") { d.mode_goal = ent(v); this._renderModal(); return true; }
     if (f === "efxst") { d.status = EF_ST_RE.test(v) ? v : ""; return true; }
     if (f === "efxe") { d[t.dataset.w] = ent(v); return true; }
     if (f === "efxlab") { d[t.dataset.w + "_label"] = v.slice(0, 24); return true; }
