@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b43] - 2026-12-06
+
+Dreiundvierzigste Beta: Modul 19 mit Akku-Modus und Ziel-Ladestand, dazu Korrekturen an Kreisen und Banner in der Neuen Ansicht.
+
+### Neu
+- **Modul 19 · Akku-Modus:** Der Akku zeigt, in welchem Modus er gerade ist (PV laden, Halten, Haus aus Batterie, Netzladen), in der Neuen Ansicht unter dem Wert, im Detail-Blatt und am Bild im alten Brett. Quelle wählbar: Automatisch (aus Akku, Solar und Netz berechnet), Einzelwerte (je Modus ein eigener Wert mit Schwelle), eine Modus-Entität mit Zuordnung oder Aus. Ein neuer Modus erscheint erst nach 20 Sekunden
+- **Modul 19 · Akku-Modus:** Optionaler Ziel-Ladestand in Prozent: beim Laden steht „bis 80 %“, im Detail-Blatt eine eigene Zeile. Die Vorgabe ist „Automatisch“, wer den Modus am Akku nicht möchte, wählt „Aus“
+
+### Behoben
+- **Modul 19 · Neue Ansicht:** Die Quellen-Kreise stehen jetzt bei jeder Größe auf einer Linie, ihre Beschriftung ragt nicht mehr über den Rahmen
+- **Modul 19 · Banner:** Das Haus im Banner sitzt etwas tiefer, damit Sponsor- und Advents-Chip oben rechts es nicht mehr überdecken
+
 ## [2026.12.1b42] - 2026-12-06
 
 Zweiundvierzigste Beta: Korrektur zu Modul 19 – Detail-Blatt, Anordnen, Größe, freie Kreise, Banner, schnellere Tages-Statistik und Zeitreise mit Tag wählen und abspielen.

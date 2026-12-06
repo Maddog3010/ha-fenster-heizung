@@ -56,6 +56,23 @@ def test_xy_freie_lage_wird_bereinigt():
     assert "xy" not in H.clean_node({"name": "Haus", "xy": [0.5, 0.5]}, hub=True)
 
 
+def test_akku_modus_wird_bereinigt():
+    n = H.clean_node({"name": "Akku", "mode": "select.hyper_modus", "mode_map": {"Eco": "halten", "Laden": "netz", "x": "quatsch", 5: "pv"}})
+    assert n["mode"] == "select.hyper_modus" and n["mode_map"] == {"Eco": "halten", "Laden": "netz"}
+    n = H.clean_node({"name": "Akku", "mode": "kein entity", "mode_map": {"Eco": "halten"}})
+    assert n["mode"] == "" and n["mode_map"] == {}
+    assert H.clean_node({"name": "Akku", "mode": "select.m", "mode_goal": "number.ziel_soc"})["mode_goal"] == "number.ziel_soc"
+    assert H.clean_node({"name": "Akku", "mode": "select.m", "mode_goal": "kaputt"})["mode_goal"] == ""
+    assert H.clean_node({"name": "Akku", "mode_goal": "number.ziel_soc"})["mode_goal"] == "number.ziel_soc"
+    # Quelle: Vorgabe automatisch, mit Modus-Entität "entity"; Einzelwerte werden bereinigt
+    assert H.clean_node({"name": "Akku"})["mode_src"] == "auto"
+    assert H.clean_node({"name": "Akku", "mode": "select.m"})["mode_src"] == "entity"
+    assert H.clean_node({"name": "Akku", "mode_src": "quatsch"})["mode_src"] == "auto"
+    e = H.clean_node({"name": "Akku", "mode_src": "einzel", "mode_e": {"pv": "sensor.pv_in", "netz": "switch.ac", "haus": "select.nein", "x": "sensor.y"}, "mode_th": 99999})
+    assert e["mode_e"] == {"pv": "sensor.pv_in", "netz": "switch.ac"} and e["mode_th"] == 5000
+    assert H.clean_node({"name": "Akku", "mode_th": "x"})["mode_th"] == 15
+
+
 def test_cfg_fx_und_cvd_werden_bereinigt():
     c = H.clean_cfg({})
     assert c["fx"] == "punkte" and c["cvd"] is False
