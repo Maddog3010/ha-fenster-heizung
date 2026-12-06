@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b50] - 2026-12-06
+
+Fünfzigste Beta: Die Neue Ansicht von Modul 19 gibt es jetzt auch auf dem Handy und in der Wand-Ansicht.
+
+### Neu
+- **Modul 19 · Neue Ansicht auf dem Handy:** Quellen als Kreise oben, darunter das Haus, die Verbraucher in zwei Spalten mit einem Strang aus dem Haus. Darunter Jetzt-Tipp, Blick nach vorn, „Heute: woher → wohin“ und Zeitreise. Der Schalter „Ansicht: Fluss/Raster/Brett“ entfällt, solange die Neue Ansicht gewählt ist
+- **Modul 19 · Neue Ansicht in der Wand-Ansicht:** Quer wie am Computer, aber kompakter und ohne Scrollen (passt sich der Höhe über dem Dock an), die Linien laufen unter den Kreisen zu den Karten. Hoch wie auf dem Handy, größer, mit Kennzahlen und Jetzt-Tipp darunter
+
+### Geändert
+- Leere Textfelder am Haus werden in der Neuen Ansicht ausgeblendet (kein grauer Strich mehr unter dem Kreis)
+
 ## [2026.12.1b49] - 2026-12-06
 
 Neunundvierzigste Beta: Modul 19 mit Blick nach vorn („In 2 Stunden“) und erklärten Netzbezug-Spitzen.
