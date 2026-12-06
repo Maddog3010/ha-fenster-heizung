@@ -326,6 +326,14 @@ def preis_stufe(ct: float | None, tag: list[float]) -> str | None:
     return "guenstig" if rang < 1 / 3 else "teuer" if rang >= 2 / 3 else "mittel"
 
 
+def auto_ansicht(mode: str | None, car: int | None) -> dict[str, Any] | None:
+    """Ladeart fürs Auto-Symbol: art = sonne / sonne_netz / voll / aus, dazu laedt und fertig. Ohne Auto am Kabel (car nicht 2/3/4) nichts."""
+    if car not in (2, 3, 4):
+        return None
+    art = {"pv": "sonne", "minpv": "sonne_netz", "now": "voll"}.get(mode or "", "aus")
+    return {"art": art, "laedt": car == 2, "fertig": car == 4}
+
+
 def gleich(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
     """Gleich genug, um nicht neu zu senden: Zeitstempel ignorieren, Leistungen auf 5 W gerundet verglichen."""
     if not a or not b:
@@ -335,7 +343,7 @@ def gleich(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
         return (
             s.get("ok"), round(s["hub"]["w"] / 5), tuple(sorted((p, round(v["w"] / 5), v["on"], v["nd"]) for p, v in s["n"].items())),
             tuple(round(s["mix"][k] / 5) for k in ("pv", "bat", "net", "oth")), s["bilanz"]["ok"], (s["bilanz"].get("hinweis") or {}).get("art"),
-            (s.get("preis") or {}).get("stufe"),
+            (s.get("preis") or {}).get("stufe"), (s.get("auto") or {}).get("art"), (s.get("auto") or {}).get("laedt"),
         )
 
     return f(a) == f(b)

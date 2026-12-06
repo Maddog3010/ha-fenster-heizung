@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b40] - 2026-12-06
+
+Vierzigste Beta: Modul 19 Hausfluss v1.4 „Verbindungen“, zweiter Teil – Ladeart am Auto-Symbol.
+
+### Neu
+- **Modul 19 · Ladeart am Auto:** Das Auto-Symbol zeigt, wie Modul 8 gerade lädt: Sonne, Sonne + Netz, Voll oder Fertig; nur, wenn ein Auto am Kabel hängt
+- **Modul 19 · Detail-Blatt:** Zeigt beim Auto die Ladeart aus Modul 8
+
+### Hinweise
+- Die Anzeige erscheint an Kacheln mit der Art „Wallbox“ oder einem Auto-Bild
+- Noch offen aus v1.4: Akku-Modus (Modul 13), Kompaktkarte für die Startseite
+
 ## [2026.12.1b39] - 2026-12-06
 
 Neununddreißigste Beta: Modul 19 Hausfluss v1.4 „Verbindungen“, erster Teil – Strompreis am Netz-Symbol und Weg in die Energie-Übersicht.
