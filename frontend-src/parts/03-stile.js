@@ -942,7 +942,7 @@ button.mubin{cursor:pointer}button.mubin:hover{border-color:color-mix(in srgb,va
 .nnz svg{display:block;width:100%;height:auto;margin-top:6px}.nnz svg text{font-size:12px;fill:var(--secondary-text-color)}.nnzl{display:flex;gap:14px;align-items:center;font-size:12px;margin-top:2px}.nnzl small{margin-left:auto}
 .efneu.hasfr{padding-top:calc(40px + 118px * var(--nz,1))}
 @media(max-width:900px){.efneu{grid-template-columns:1fr}}
-.efneu .nnhub .efs:empty{display:none}
+.efneu .nnhub .efs:empty{display:none}.nnvf{display:block;margin-top:14px;line-height:1.4}.nnlg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.74rem;opacity:.85;margin:20px 0 2px}.nnlg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .efneu.mob{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 10px;border-radius:18px}.efneu.mob .nnmid{gap:8px}.efneu.mob .nnsrc{flex-wrap:nowrap;width:100%;gap:6px;align-items:flex-end}.efneu.mob .nns{min-width:0;flex:1 1 0}.efneu.mob .nns .nnt em{max-width:100%;white-space:normal;text-align:center;font-size:10.5px;line-height:1.25}.efneu.mob .nns .nnt b{font-size:1.02rem}.efneu.mob .nns .nnr{width:calc(50px*var(--nz,1));height:calc(50px*var(--nz,1))}.efneu.mob .nnhub{width:min(100%,calc(150px*var(--nz,1)))}
 .efneu.mob .nnmg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 24px;margin-top:6px;position:relative;z-index:1}.efneu.mob .nnmg .nnx.wide{grid-column:1/-1}.efneu.mob .nnmg .nnx.wide .nn{width:calc(50% - 5px);margin:0 auto}
 .efneu.mob .nn{padding:9px 10px 14px;gap:8px;border-radius:14px}.efneu.mob .nn .nni{width:26px;height:26px}.efneu.mob .nn .nng{display:none}.efneu.mob .nn .nnt b{font-size:1.1rem}.efneu.mob .nn .nnt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.efneu.mob .nn .nnlv{font-size:.7rem;padding:0 6px}.efneu.mob .nn .nnsoc,.efneu.mob .nn .nnb{left:10px;right:10px}
@@ -1008,7 +1008,7 @@ button.mubin{cursor:pointer}button.mubin:hover{border-color:color-mix(in srgb,va
 .efbar{display:flex;gap:2px;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.12);max-width:300px}.efbar i{display:block;height:100%}
 .efleg{font-size:.78rem;font-weight:650}.efband .efleg span:not([style]){opacity:.8}
 .efbt .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.efbt .chip{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:4px 10px;font-size:.75rem}
-.efband.nar{min-height:0;padding:12px 14px}.efband.nar .efbs{width:100%;opacity:.8}.efband.nar .efbt{max-width:70%}.efband.nar .efbt .big{font-size:2rem}.efband.nar .chips{display:none}
+.efband.nar{min-height:0;padding:12px 14px}.efband.nar .efbs{width:100%;opacity:.8}.efband.nar .efbt{max-width:70%}.efband.nar .efbt .big{font-size:2rem}.efband.nar .chips{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.efband .efbd{animation:none}}
 /* F · Themen fürs Brett */
 .efboard.th-nacht,.efcol.th-nacht,.efthv.th-nacht{background:radial-gradient(circle at 50% 52%,rgba(45,212,191,.16),transparent 52%),var(--card)}

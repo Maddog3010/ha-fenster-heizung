@@ -157,13 +157,13 @@
     const tabs = [[0, "Jetzt"], [1, "+1 h"], [2, "+2 h"], [4, "+4 h"]].map(([k, l]) => `<button class="${sel === k ? "on" : ""}" data-act="efnvor" data-k="${k}" aria-pressed="${sel === k}">${l}</button>`).join("");
     const tile = (cls, g, go, big, sub, col) => `<div class="nnvt ${cls}" style="--c:${col}"><span class="nnvi">${this._gx(g, 42, go)}</span><b>${big}</b><small>${sub}</small></div>`;
     const unk = sel !== 0 && o.pv == null, K = this._efxKompakt();
-    const t0 = sel === 0 ? "" : " erwartet";
-    const sol = tile("sun", "pvRoof", { on: (o.pv || 0) > .05 }, unk ? "–" : f(o.pv), unk ? "keine Prognose (Modul 16)" : "Solar" + t0, "#fbbf24");
+    const hz = sel === 0 ? "jetzt" : `in ${sel} h`;  /* klare Zeitangabe statt „erwartet“ */
+    const sol = tile("sun", "pvRoof", { on: (o.pv || 0) > .05 }, unk ? "–" : f(o.pv), unk ? "keine Prognose (Modul 16)" : "Sonne " + hz, "#fbbf24");
     const netv = sel === 0 ? (K.net && !K.net.nd ? -K.net.w / 1000 : 0) : o.net;
     const net = tile("net", "grid", {}, unk || netv == null ? "–" : f(netv), (unk || netv == null ? "Netz" : netv < -.05 ? "Einspeisung" : netv > .05 ? "Bezug" : "Netz") + (o.ct != null ? ` · ${(Math.round(o.ct * 10) / 10).toLocaleString("de-DE")} ct` : ""), netv != null && netv < -.05 ? "#34d399" : "#818cf8");
-    const house = tile("house", "house", { on: true }, f(o.house), sel === 0 ? "Haus jetzt" : "Haus erwartet", "#2dd4bf");
-    const hasBat = K.bat && !K.bat.nd, bsoc = o.soc != null ? ` → ${Math.round(o.soc)} %` : K.soc != null && sel === 0 ? ` ${Math.round(K.soc)} %` : "";
-    const bat = hasBat ? tile("bat", "battery", { lvl: o.soc != null ? o.soc : K.soc == null ? 60 : K.soc }, unk || o.bat == null ? "–" : (o.bat > .02 ? "+" : o.bat < -.02 ? "−" : "") + f(o.bat), (unk ? "Akku" : o.bat > .02 ? "lädt" : o.bat < -.02 ? "entlädt" : "ruht") + bsoc, "#a78bfa") : "";
+    const house = tile("house", "house", { on: true }, f(o.house), "Hausverbrauch " + hz, "#2dd4bf");
+    const hasBat = K.bat && !K.bat.nd, sv = o.soc != null ? Math.round(o.soc) : K.soc != null && sel === 0 ? Math.round(K.soc) : null, bsoc = sv != null ? ` · ${sel === 0 ? "" : "dann "}${sv} %` : "";
+    const bat = hasBat ? tile("bat", "battery", { lvl: o.soc != null ? o.soc : K.soc == null ? 60 : K.soc }, unk || o.bat == null ? "–" : f(o.bat), (unk ? "Akku" : o.bat > .02 ? "Akku lädt" : o.bat < -.02 ? "Akku entlädt" : "Akku ruht") + bsoc, "#a78bfa") : "";
     /* Tipp: reicht die Sonne später (nicht) mehr? */
     let tip = "";
     const dev = (items || []).find((x) => !x.src && !x.on && /sp[üu]l|wasch|trockn|geschirr/i.test(x.n.name || "")), dn = dev ? dev.n.name : "Ein Gerät";
@@ -174,7 +174,7 @@
     }
     return `<div class="nnbx nnv"><div class="nnzh"><h4>Blick nach vorn · ${sel === 0 ? "Jetzt" : `In ${sel} ${sel === 1 ? "Stunde" : "Stunden"}`}</h4><span class="nnvs" role="group" aria-label="Zeitpunkt">${tabs}</span></div>
       <div class="nnvr">${sol}${net}${house}${bat}</div>${tip ? `<div class="nnvtip" role="status">${tip}</div>` : ""}
-      <small class="mut nnvf">Sonne aus Modul 16${V.hasFc ? "" : " (nicht eingerichtet)"} · Haus aus dem Tagesprofil der letzten Tage · Preis aus Modul 14${K.cap > 0 ? " · Akku aus der Kapazität gerechnet" : ""}</small></div>`;
+      <small class="mut nnvf">Eine Schätzung: Sonnenprognose${V.hasFc ? "" : " (noch nicht eingerichtet)"}, dein Verbrauch der letzten Tage und der Strompreis${K.cap > 0 ? ", Akku nach seiner Kapazität" : ""}.</small></div>`;
   }
   /* Jetzt-Tipp: einfache Regeln aus Überschuss und Preis (ohne Prognose) */
   _efxTipp(items) {
@@ -192,7 +192,7 @@
     const src = [["Sonne", T.gen, "#fbbf24"], ["Akku", T.bat, "#4ade80"], ["Netz", T.imp, "#818cf8"]].filter(([, v]) => v > 0.05);
     const cs = Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => [c.nodes[p].name, (H.cons[p] || {}).kwh || 0, c.nodes[p].color || EF_POS[p][3]]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const rest = Math.max(0, T.use - cs.reduce((a, [, v]) => a + v, 0)), dst = [["Haus", rest, "#2dd4bf"], ...cs, ["in Akku", T.chg, "#4ade80"], ["Einspeisung", T.exp, "#d97706"]].filter(([, v]) => v > 0.05);
-    const row = (a) => { const tot = a.reduce((s, [, v]) => s + v, 0) || 1; return `<div class="nnbr">${a.map(([l, v, col]) => `<span style="flex:${v};background:${col}" title="${esc(l)} ${f1(v)} kWh">${v / tot >= .07 ? `<em>${esc(l)} ${f1(v)}</em>` : ""}</span>`).join("")}</div>`; };
+    const row = (a) => { const tot = a.reduce((s, [, v]) => s + v, 0) || 1, kl = a.filter(([, v]) => v / tot < .17); return `<div class="nnbr">${a.map(([l, v, col]) => `<span style="flex:${v};background:${col}" title="${esc(l)} ${f1(v)} kWh">${v / tot >= .17 ? `<em>${esc(l)} ${f1(v)}</em>` : ""}</span>`).join("")}</div>${kl.length ? `<div class="nnlg">${kl.map(([l, v, col]) => `<span><i style="background:${col}"></i>${esc(l)} ${f1(v)}</span>`).join("")}</div>` : ""}`; };  /* kleine Abschnitte: Beschriftung als Legende darunter, damit nichts übereinander liegt */
     return src.length && dst.length ? `<div class="nnbx"><h4>Heute · woher → wohin</h4>${row(src)}${row(dst)}</div>` : "";
   }
   /* Zeitreise: Solar und Verbrauch über den Tag aus dem Energiebuch (stündlich), heute oder gestern */
