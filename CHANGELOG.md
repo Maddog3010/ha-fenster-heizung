@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b46] - 2026-12-06
+
+Sechsundvierzigste Beta: Modul 19 Kompaktkarte für die Startseite und Statuszeile in der Ruhe-Ansicht.
+
+### Neu
+- **Modul 19 · Kompaktkarte (A6):** Neue Karte „Hausfluss“ auf der Startseite: Sonne, Netz, Haus und Akku mit laufenden Linien, darunter Eigenanteil, Ladestand und die Netzkosten von heute. Ein Tipp öffnet Modul 19, unter „Anpassen“ lässt sie sich verschieben oder ausblenden
+- **Modul 19 · Startseiten-Kachel:** Die Kachel „Hausfluss“ zeigt ein kleines Fluss-Symbol und „Haus jetzt · 99 % eigen · Akku 20 %“, die Werte kommen aus Modul 19 selbst
+- **Modul 19 · Ruhe-Ansicht:** Unter den vier Knoten steht eine Statuszeile wie „Haus läuft aus dem Akku · 340 W · reicht bis 18:24“
+- **Modul 19 · Akku:** Neues optionales Feld „Kapazität (kWh)“, damit „reicht bis …“ berechnet werden kann
+
 ## [2026.12.1b45] - 2026-12-06
 
 Fünfundvierzigste Beta: Modul 19 mit mehr Platz oben für die Kreise und ohne Flackern in der Neuen Ansicht.
