@@ -54,4 +54,5 @@ def test_cfg_fx_und_cvd_werden_bereinigt():
     c = H.clean_cfg({"fx": "teilchen", "cvd": 1})
     assert c["fx"] == "teilchen" and c["cvd"] is True
     assert H.clean_cfg({"fx": "quatsch"})["fx"] == "punkte"
+    assert H.clean_cfg({})["view"] == "brett" and H.clean_cfg({"view": "neu"})["view"] == "neu" and H.clean_cfg({"view": "x"})["view"] == "brett"
     assert H.clean_cfg({})["sankey"] is False and H.clean_cfg({"sankey": True})["sankey"] is True
