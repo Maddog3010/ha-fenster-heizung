@@ -32,6 +32,7 @@ from . import mx_ent
 SP_OWNER = "sp_sensor_owner"
 SP_KEYS = ("sp_today", "sp_tomorrow", "sp_rest", "sp_corr", "sp_best")
 EV_KEYS = ("ev_soc", "ev_done", "ev_next", "ev_sun")
+EF_KEYS = ("ef_haus", "ef_solar", "ef_netz", "ef_autarkie", "ef_eigen", "ef_bilanz")
 TF_KEYS = ("tf_price", "tf_level", "tf_next_cheap", "tf_best", "tf_avg_today", "tf_avg_tomorrow", "tf_saved_month")
 
 SCOPES = {
@@ -49,7 +50,7 @@ async def async_setup_entry(
     extra: list[SensorEntity] = []
     if store.get(SP_OWNER) in (None, entry.entry_id):  # E6/F7: Solar-Werte nur einmal, am ersten Raum
         store[SP_OWNER] = entry.entry_id
-        extra = [SolarSensor(k) for k in SP_KEYS] + [SicherheitSensor(k) for k in SF_KEYS] + [WetterSensor("wx_level")] + [WetterSensor("wx_" + k) for k in WX_KEYS] + [EvSensor(k) for k in EV_KEYS] + [TarifSensor(k) for k in TF_KEYS] + [SaisonSensor(k) for k in saison_ent.SENSORS] + [AdventSensor()]
+        extra = [SolarSensor(k) for k in SP_KEYS] + [SicherheitSensor(k) for k in SF_KEYS] + [WetterSensor("wx_level")] + [WetterSensor("wx_" + k) for k in WX_KEYS] + [EvSensor(k) for k in EV_KEYS] + [TarifSensor(k) for k in TF_KEYS] + [HausflussSensor(k) for k in EF_KEYS] + [SaisonSensor(k) for k in saison_ent.SENSORS] + [AdventSensor()]
     if store.get(SP_OWNER) == entry.entry_id:
         muell_ent.register(hass, "sensor", async_add_entities, MuellSensor, entry.async_on_unload)  # Modul 17: Entitäten entstehen mit dem Addon
         abr_ent.register(hass, async_add_entities, AbrSensor, entry.async_on_unload)  # Modul 20: Preise, Ergebnis, Termine (Addon v0.9)
@@ -301,6 +302,78 @@ class TarifSensor(SensorEntity):
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_TARIF, self._refresh))
         self.async_on_remove(async_track_time_interval(self.hass, self._refresh, timedelta(minutes=1)))
+
+    @callback
+    def _refresh(self, *_a) -> None:
+        self.async_write_ha_state()
+
+
+class HausflussSensor(SensorEntity):
+    """Modul 19 (v1.2, B7): Hausverbrauch, Solar, Netz, Autarkie, Eigenverbrauch-Quote und Bilanz jetzt – für Automationen und andere Dashboards.
+    Die Werte kommen aus dem Fluss-Rechner (geglättet). Ohne Sponsor oder ohne Kacheln ist der Sensor „nicht verfügbar“. Gerät „Hausfluss“."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, key: str) -> None:
+        self._key = key
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{DOMAIN}_hausfluss_{key[3:]}"
+        self._attr_device_info = {"identifiers": {(DOMAIN, "hausfluss")}, "name": "Strom & Wärme · Hausfluss", "manufacturer": "Strom & Wärme", "model": "Modul 19", "entry_type": "service"}
+        if key in ("ef_haus", "ef_solar", "ef_netz"):
+            self._attr_device_class = SensorDeviceClass.POWER
+            self._attr_native_unit_of_measurement = "W"
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+            self._attr_icon = {"ef_haus": "mdi:home-lightning-bolt", "ef_solar": "mdi:solar-power", "ef_netz": "mdi:transmission-tower"}[key]
+        elif key in ("ef_autarkie", "ef_eigen"):
+            self._attr_native_unit_of_measurement = "%"
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+            self._attr_suggested_display_precision = 0
+            self._attr_icon = "mdi:home-battery" if key == "ef_autarkie" else "mdi:solar-power-variant"
+        else:
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = ["ok", "pruefen"]
+            self._attr_icon = "mdi:scale-balance"
+
+    def _live(self) -> dict:
+        m = self.hass.data.get(DOMAIN, {}).get("fluss") if self.hass else None
+        try:
+            return (m.live if m is not None else None) or {}
+        except Exception:  # noqa: BLE001
+            return {}
+
+    @property
+    def available(self) -> bool:
+        return bool(self._live().get("ok"))
+
+    @property
+    def native_value(self):
+        S = self._live()
+        if not S:
+            return None
+        if self._key == "ef_haus":
+            return (S.get("hub") or {}).get("total")
+        if self._key in ("ef_autarkie", "ef_eigen"):
+            return (S.get("quote") or {}).get("autarkie" if self._key == "ef_autarkie" else "eigen")
+        if self._key == "ef_bilanz":
+            return "ok" if (S.get("bilanz") or {}).get("ok", True) else "pruefen"
+        art = "pv" if self._key == "ef_solar" else "net"
+        fl = [f for f in S.get("fluesse") or [] if f.get("art") == art]
+        if art == "pv":
+            return round(sum(f["w"] for f in fl if f["nach"] == "haus"), 1)
+        return round(sum(f["w"] for f in fl if f["nach"] == "haus") - sum(f["w"] for f in fl if f["von"] == "haus"), 1)  # + Bezug, − Einspeisung
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        if self._key == "ef_bilanz":
+            h = (self._live().get("bilanz") or {}).get("hinweis") or {}
+            return {"hinweis": h.get("text"), "abweichung_w": h.get("diff")} if h else {}
+        return {}
+
+    async def async_added_to_hass(self) -> None:
+        from .hausfluss import SIGNAL_EF
+
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_EF, self._refresh))
 
     @callback
     def _refresh(self, *_a) -> None:

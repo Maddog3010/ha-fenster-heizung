@@ -7,14 +7,24 @@ from __future__ import annotations
 
 import logging
 import re
+import time
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_time_interval
 
+from . import hausfluss_logic as L
 from .backup import SafeStore
 from .const import DOMAIN
+from .geraete_calc import watts
 
 _LOGGER = logging.getLogger(__name__)
+
+SIGNAL_EF = f"{DOMAIN}_ef_update"   # v1.2: neue Flusswerte aus dem Backend (Abo `fenster_heizung/ef_live`, Sensoren)
+TICK_S = 5
+HEARTBEAT_S = 30                    # auch ohne Änderung alle 30 s senden, damit das Dashboard weiß: der Rechner läuft
 
 # v0.6: eingebaute Symbole (svg:…) → HD-Bilder aus der Grafik-Bibliothek (hd:…). Emojis, mdi und eigene Bilder bleiben.
 HD_MAP = {
@@ -38,6 +48,7 @@ BANNERS = ("band", "classic")
 THEMES = ("nacht", "plan", "sterne", "garten")
 SHAPES = ("kachel", "rund")
 MOBILE = ("fluss", "raster", "brett")
+LINKS = L.LINKS  # v1.2 B5: Kachel „aus den Haus-Werten“ (Einstellungen → Haus → Energiequellen)
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _IMG = re.compile(r"^(svg:[a-z]{2,20}|hd:[A-Za-z]{2,24}|mdi:[a-z0-9-]{2,60}|/local/[A-Za-z0-9_./-]{1,150}|https://[^\s<>\"']{4,200})$")
 
@@ -110,6 +121,7 @@ def clean_node(raw: Any, hub: bool = False) -> dict[str, Any]:
         out["power_to_node"] = _ent(r.get("power_to_node"))
         out["power_to_house"] = _ent(r.get("power_to_house"))
         out["invert"] = bool(r.get("invert", False))
+        out["link"] = r.get("link") if r.get("link") in LINKS else ""
         try:
             rw = float(r.get("run_w", 10))
         except (TypeError, ValueError):
@@ -151,6 +163,10 @@ class FlussManager:
         self.hass = hass
         self._store = SafeStore(hass, 1, f"{DOMAIN}_hausfluss")
         self.cfg = clean_cfg({})
+        self.rechner = L.Rechner()
+        self.live: dict[str, Any] | None = None   # letzter gesendeter Stand des Fluss-Rechners
+        self._sent = 0.0
+        self._unsub: Any = None
 
     async def async_start(self) -> None:
         d = await self._store.async_load()
@@ -160,6 +176,85 @@ class FlussManager:
             await self._store.async_save(self.cfg)
             if n:
                 _LOGGER.info("Hausfluss: %s Kachel(n) einmalig auf HD-Bilder umgestellt (Original in image_alt)", n)
+        self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S))
+        self._kern_anmelden()
+
+    def async_stop(self) -> None:
+        if self._unsub is not None:
+            self._unsub()
+            self._unsub = None
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("hausfluss")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Hausfluss: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ------------------------------------------------------------------ Kern (nur in der next-Version vorhanden)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau: Fähigkeiten für andere Module anbieten (Flüsse, Bilanz, Quoten). Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("hausfluss.fluesse", "hausfluss", lambda: (self.live or {}).get("fluesse"), bedingung=bed)
+            r.anbieten("hausfluss.bilanz", "hausfluss", lambda: (self.live or {}).get("bilanz"), bedingung=bed)
+            r.anbieten("hausfluss.quote", "hausfluss", lambda: (self.live or {}).get("quote"), bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Hausfluss: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    # ------------------------------------------------------------------ Fluss-Rechner (v1.2)
+    def _energy(self) -> dict[str, Any]:
+        haus = self.hass.data.get(DOMAIN, {}).get("haus")
+        en = ((haus.data if haus is not None else {}) or {}).get("energy")
+        return en if isinstance(en, dict) else {}
+
+    def _leser(self) -> L.Leser:
+        def st(eid: str) -> Any:
+            return self.hass.states.get(eid) if eid else None
+
+        def w(eid: str) -> float | None:
+            s = st(eid)
+            return watts(s.state, s.attributes.get("unit_of_measurement")) if s is not None else None
+
+        def unit(eid: str) -> str:
+            s = st(eid)
+            return str(s.attributes.get("unit_of_measurement") or "") if s is not None else ""
+
+        return L.Leser(w, unit)
+
+    def _nodes(self) -> dict[str, dict[str, Any]]:
+        en = self._energy()
+        return {p: L.resolve_link(n, en) for p, n in self.cfg["nodes"].items() if n.get("on")}
+
+    def compute(self, force: bool = False) -> None:
+        """Ein Takt: rechnen und – nur bei Änderung, spätestens alle 30 s – an Dashboard und Sensoren melden."""
+        if not self.sponsor():
+            if self.live is not None:
+                self.live = None
+                async_dispatcher_send(self.hass, SIGNAL_EF)
+            return
+        try:
+            snap = self.rechner.takt(time.time(), self._nodes(), self.cfg["hub"], self._leser())
+        except Exception:  # noqa: BLE001 - ein Rechenfehler darf nie bis ins Dashboard
+            _LOGGER.debug("Hausfluss: Rechnen fehlgeschlagen", exc_info=True)
+            return
+        h = (snap.get("bilanz") or {}).get("hinweis") or {}
+        fix = h.get("fix")
+        if fix:  # Kachel aus den Haus-Werten: das Vorzeichen steht dort, nicht an der Kachel
+            fix["link"] = bool((self.cfg["nodes"].get(fix["pos"]) or {}).get("link"))
+        now = time.time()
+        if force or not L.gleich(self.live, snap) or now - self._sent >= HEARTBEAT_S:
+            self.live = snap
+            self._sent = now
+            async_dispatcher_send(self.hass, SIGNAL_EF)
+
+    async def _tick(self, _now: Any = None) -> None:
+        self.compute()
+
+    def live_snapshot(self) -> dict[str, Any]:
+        return self.live if self.live is not None else {"ok": False, "locked": not self.sponsor()}
 
     def sponsor(self) -> bool:
         sm = self.hass.data.get(DOMAIN, {}).get("sponsor")
@@ -179,4 +274,5 @@ class FlussManager:
         cfg["hd_mig"] = max(cfg["hd_mig"], self.cfg.get("hd_mig", 0))  # die Umstellung läuft nur einmal
         self.cfg = cfg
         await self._store.async_save(self.cfg)
+        self.compute(force=True)  # neue Kacheln sofort rechnen, das Dashboard wartet nicht auf den nächsten Takt
         return self.snapshot()

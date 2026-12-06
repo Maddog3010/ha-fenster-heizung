@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1b37] - 2026-12-06
+
+Siebenunddreißigste Beta: Modul 19 Hausfluss v1.2 „Fundament“ – der Fluss wird im Backend gerechnet.
+
+### Neu
+- **Modul 19 · Fluss-Rechner:** Die Flüsse werden jetzt im Backend gerechnet und kommen fertig ins Dashboard – ruhiger, ohne Flackern, weniger Last am Tablet
+- **Modul 19 · Glättung:** Werte werden über rund 10 Sekunden geglättet; eine Linie erscheint ab 30 W und verschwindet erst unter 15 W
+- **Modul 19 · Bilanz-Prüfung:** Geht die Rechnung länger als zwei Minuten nicht auf, kommt ein Hinweis – mit einem Knopf für das Vorzeichen, das vermutlich verdreht ist
+- **Modul 19 · Haus-Werte:** Kacheln aus dem Schnellstart folgen den Sensoren unter Einstellungen → Haus → Energiequellen; „Lösen“ macht sie wieder eigenständig
+- **Modul 19 · Sensoren für Automationen:** Hausverbrauch, Solarleistung, Netzleistung, Autarkie jetzt, Eigenverbrauch-Quote und Bilanz als Entitäten (Gerät „Hausfluss“)
+
+### Für Entwickler
+- Neu `hausfluss_logic.py` (rein, ohne Home Assistant) mit 34 Tests; Live-Abo `fenster_heizung/ef_live`
+
+### Hinweise
+- Fällt der Fluss-Rechner aus oder meldet er sich nicht mehr, rechnet das Dashboard wie bisher selbst
+- Bestehende Kacheln bleiben unverändert; verknüpft werden nur Kacheln, die der Schnellstart neu anlegt
+
 ## [2026.12.1b36] - 2026-12-05
 
 Sechsunddreißigste Testversion nach `2026.11.5`.

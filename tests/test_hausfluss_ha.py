@@ -7,15 +7,17 @@ import sys
 import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
-_SPUR = ("homeassistant", "homeassistant.core", "fhhf", "fhhf.backup", "fhhf.const")
+_SPUR = ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.helpers.dispatcher", "homeassistant.helpers.event", "fhhf", "fhhf.backup", "fhhf.const")
 
 
 def _lade():
     alt = {n: sys.modules.get(n) for n in _SPUR}
     try:
-        for n in ("homeassistant", "homeassistant.core", "fhhf", "fhhf.backup", "fhhf.const"):
+        for n in _SPUR:
             sys.modules[n] = types.ModuleType(n)
         sys.modules["homeassistant.core"].HomeAssistant = object
+        sys.modules["homeassistant.helpers.dispatcher"].async_dispatcher_send = lambda *a, **k: None
+        sys.modules["homeassistant.helpers.event"].async_track_time_interval = lambda *a, **k: (lambda: None)
         sys.modules["fhhf"].__path__ = [str(ROOT)]
         sys.modules["fhhf.backup"].SafeStore = object
         sys.modules["fhhf.const"].DOMAIN = "fenster_heizung"

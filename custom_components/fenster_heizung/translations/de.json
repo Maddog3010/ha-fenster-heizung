@@ -248,6 +248,28 @@
           "feiertage": "Feiertage",
           "ausklang": "Ausklang"
         }
+      },
+      "ef_haus": {
+        "name": "Hausverbrauch"
+      },
+      "ef_solar": {
+        "name": "Solarleistung"
+      },
+      "ef_netz": {
+        "name": "Netzleistung (Bezug positiv)"
+      },
+      "ef_autarkie": {
+        "name": "Autarkie jetzt"
+      },
+      "ef_eigen": {
+        "name": "Eigenverbrauch-Quote jetzt"
+      },
+      "ef_bilanz": {
+        "name": "Bilanz",
+        "state": {
+          "ok": "in Ordnung",
+          "pruefen": "prüfen"
+        }
       }
     }
   },

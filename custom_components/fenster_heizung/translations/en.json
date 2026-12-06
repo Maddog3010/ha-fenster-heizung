@@ -248,6 +248,28 @@
           "feiertage": "Holidays",
           "ausklang": "Wind-down"
         }
+      },
+      "ef_haus": {
+        "name": "House consumption"
+      },
+      "ef_solar": {
+        "name": "Solar power"
+      },
+      "ef_netz": {
+        "name": "Grid power (import positive)"
+      },
+      "ef_autarkie": {
+        "name": "Self-sufficiency now"
+      },
+      "ef_eigen": {
+        "name": "Self-consumption rate now"
+      },
+      "ef_bilanz": {
+        "name": "Balance",
+        "state": {
+          "ok": "ok",
+          "pruefen": "check"
+        }
       }
     }
   },
