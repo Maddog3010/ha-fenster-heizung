@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n9] - 2026-12-06
+
+Neunte next-Version: Modul 19 Hausfluss v1.3 „Optik 2.0“ – Teilchen, ein Zeichen-Takt, Muster für Farbsehschwäche, Mini-Sankey und Detail-Blatt. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Teilchen:** Neue Bewegung auf den Linien: weich leuchtende Teilchen, Anzahl und Tempo folgen der Leistung. Auswahl unter Linien → „Wie bisher“ oder „Teilchen“
+- **Modul 19 · Ein Zeichen-Takt:** Alle Teilchen laufen auf einem Canvas mit einem gemeinsamen Takt, am Tablet höchstens 30 Bilder pro Sekunde; unsichtbar oder im Hintergrund ruht alles
+- **Modul 19 · Detail-Blatt:** Eine Kachel antippen zeigt Leistung jetzt, Verbrauch heute, Solar-Anteil, Status und den Sensor
+- **Modul 19 · Mini-Sankey „Heute“:** Schmales Band unter dem Bild: woher der Strom kam und wohin er ging (Einstellungen → Linien, Standard aus)
+- **Modul 19 · Muster statt nur Farbe:** Für Farbsehschwäche wird das Netz gestrichelt und der Akku gepunktet gezeichnet (Einstellungen → Linien)
+
+### Hinweise
+- Standard bleibt „Wie bisher“, Mini-Sankey ist aus; mit Bewegung „Aus“ oder reduzierter Bewegung im System laufen keine Teilchen
+
 ## [2026.12.1n8] - 2026-12-06
 
 Achte next-Version: Modul 19 Hausfluss v1.2 „Fundament“ – der Fluss wird im Backend gerechnet. Nur mit Sponsor Max nutzbar.
