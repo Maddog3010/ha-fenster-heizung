@@ -245,7 +245,7 @@
     const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
     const T = H.tot, f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
     const sk = this._efxCfg().sankey ? this._efxSankey() : "";
-    return sk + `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#a78bfa"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}</div>`;
+    return sk + `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#a78bfa"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}${this._m3Has && this._m3Has("en") ? `<button class="efgo" data-act="mdgo" data-k="en">Energie öffnen ${ic("chev", 12)}</button>` : ""}</div>`;
   }
   /* A4 Mini-Sankey: Quellen (Solar, Netz, Akku) links, Ziele (Haus, Akku laden, Einspeisung) rechts, Tagessummen in kWh */
   _efxSankey() {
@@ -255,15 +255,15 @@
       .map(([n, col, o]) => ({ n, col, o: o.filter(([, v]) => v > 0.005) })).map((x) => ({ ...x, v: x.o.reduce((a, [, v]) => a + v, 0) })).filter((x) => x.v > 0.005);
     const tot = L.reduce((a, x) => a + x.v, 0); if (tot <= 0.01) return "";
     const R = [["Haus", "#2dd4bf"], ["Akku", "#a78bfa"], ["Netz", "#fb7185"]].map(([n, col]) => ({ n: n === "Netz" ? "Einspeisung" : n === "Akku" ? "Akku laden" : n, k: n, col, v: L.reduce((a, x) => a + x.o.filter(([t]) => t === n).reduce((b, [, v]) => b + v, 0), 0) })).filter((x) => x.v > 0.005);
-    const W = 600, H0 = 92, gap = 4, bw = 10, X0 = 74, X1 = W - 74 - bw, sc = (H0 - gap * 2) / tot;
-    let y = 0; L.forEach((x) => { x.y = y; x.h = Math.max(3, x.v * sc); y += x.h + gap; });
-    y = 0; R.forEach((x) => { x.y = y; x.h = Math.max(3, x.v * sc); y += x.h + gap; });
+    const W = 600, H0 = 96, gap = 6, bw = 10, X0 = 92, X1 = W - 92 - bw, MIN = 17, sc = (H0 - gap * 3) / tot;
+    let y = 4; L.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
+    y = 4; R.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
     const oy = {}, iy = {}; let ribbons = "";
     L.forEach((x) => { let cy = x.y; x.o.forEach(([t, v]) => { const r = R.find((q) => q.k === t); if (!r) return; const h = Math.max(1.5, v * sc), ty = (iy[t] = iy[t] == null ? r.y : iy[t]), xm = (X0 + bw + X1) / 2;
       ribbons += `<path d="M${X0 + bw},${cy.toFixed(1)} C${xm},${cy.toFixed(1)} ${xm},${ty.toFixed(1)} ${X1},${ty.toFixed(1)} L${X1},${(ty + h).toFixed(1)} C${xm},${(ty + h).toFixed(1)} ${xm},${(cy + h).toFixed(1)} ${X0 + bw},${(cy + h).toFixed(1)}Z" fill="${x.col}" opacity=".32"><title>${esc(x.n)} → ${esc(r.n)}: ${f1(v)} kWh</title></path>`; cy += h; iy[t] += h; }); });
     const nodes = L.map((x) => `<rect x="${X0}" y="${x.y.toFixed(1)}" width="${bw}" height="${x.h.toFixed(1)}" rx="3" fill="${x.col}"/><text x="${X0 - 8}" y="${(x.y + x.h / 2 + 4).toFixed(1)}" text-anchor="end">${esc(x.n)} ${f1(x.v)}</text>`).join("")
       + R.map((x) => `<rect x="${X1}" y="${x.y.toFixed(1)}" width="${bw}" height="${x.h.toFixed(1)}" rx="3" fill="${x.col}"/><text x="${X1 + bw + 8}" y="${(x.y + x.h / 2 + 4).toFixed(1)}">${esc(x.n)} ${f1(x.v)}</text>`).join("");
-    return `<div class="efsk"><b>Wohin ging der Strom heute? <small>kWh</small></b><svg viewBox="0 0 ${W} ${H0 + gap * 2}" role="img" aria-label="Tagesbilanz: Solar ${f1(T.gen)} kWh, Haus ${f1(T.use)} kWh">${ribbons}${nodes}</svg></div>`;
+    return `<div class="efsk"><b>Wohin ging der Strom heute? <small>kWh</small></b><svg viewBox="0 0 ${W} ${Math.max(y, H0) + 4}" role="img" aria-label="Tagesbilanz: Solar ${f1(T.gen)} kWh, Haus ${f1(T.use)} kWh">${ribbons}${nodes}</svg></div>`;
   }
   /* A5 Detail-Blatt je Kachel: jetzt, heute, Herkunft, Sensor */
   _efxDetModal() {
@@ -278,6 +278,7 @@
       ${row("Heute", own && own.kwh > 0.004 ? `${f1(own.kwh)} kWh` : "–")}
       ${own && own.kwh > 0.004 && own.pv != null && n.flow === "consume" ? row("Davon Solar", `${Math.round(Math.max(0, Math.min(1, own.pv / own.kwh)) * 100)} %`) : ""}
       ${dot ? row("Status", esc(dot[1])) : ""}
+      ${(() => { const pz = this._efxPreis(n); return pz ? row("Strompreis jetzt", `<span class="efct-t ${pz.stufe}">${esc(pz.txt)}${pz.lbl ? " · " + pz.lbl : ""}</span>`) : ""; })()}
       ${n.link ? row("Sensor", "aus den Haus-Werten") : pid ? `<button class="vrow efgm" data-act="efxmore" data-e="${esc(pid)}"><span>Sensor<small class="mut" style="display:block">${esc(pid)}</small></span><b>${ic("chev", 16)}</b></button>` : ""}
     </div>`;
   }

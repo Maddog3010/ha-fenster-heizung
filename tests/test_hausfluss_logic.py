@@ -299,3 +299,12 @@ def test_haus_sensor_nur_mit_leistungseinheit():
     rc.takt(0.0, n, {"bottom": "s.house"}, L)
     assert rc.takt(300.0, n, {"bottom": "s.house"}, L)["bilanz"]["ok"] is True   # ein %-Wert ist kein Hausverbrauch
 
+
+
+def test_preis_stufe_drittel_und_fester_tarif():
+    tag = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+    assert H.preis_stufe(11, tag) == "guenstig"
+    assert H.preis_stufe(21, tag) == "mittel"
+    assert H.preis_stufe(31, tag) == "teuer"
+    assert H.preis_stufe(30, [30.0] * 24) is None  # fester Tarif
+    assert H.preis_stufe(None, tag) is None and H.preis_stufe(20, [20, 21]) is None
