@@ -149,7 +149,7 @@
         N.wbOn ? this._s2Kz("Modus", N.c.enabled ? N.modeN : "aus", "", N.c.enabled ? "Regelung" : "Regelung aus", null, "") : "",
         N.sn.guard && N.sn.guard.limited ? this._s2Kz("Hausanschluss", num(N.sn.guard.total_a, 0), `von ${N.sn.guard.max_a} A`, "", null, "a") : "",
       ].filter(Boolean), pc = this._evPriceChip();
-      return this._s2Modkopf(name + (N.card ? " · " + N.card : ""), line, this._s2Chip(st[0], st[1]), kz, pc ? `<div class="s2pills">${pc}</div>` : "", big);
+      return this._s2Modkopf(name + (N.card ? " · " + N.card : ""), line, this._s2Chip(st[0], st[1]), kz, pc ? `<div class="s2pills">${pc}</div>` : "", big, "ev");
     }
     return `<div class="card hero mh a-ev evban${N.night ? " nt" : ""}">${this._evCarport(d, N, 1180, 290, { sfx: "d", sx: 1180 - 640, s: 0.9 }).replace('class="evsc"', 'class="evsc evd"')}${this._evCarport(d, N, 420, 170, { sfx: "m", sx: 40, s: 0.52 }).replace('class="evsc"', 'class="evsc evm"')}${this._modLogo("ev")}
       <div class="evbt"><div class="lbl">${this._gx("car", 18)}${esc(name)}${N.card ? " · " + esc(N.card) : ""}</div>

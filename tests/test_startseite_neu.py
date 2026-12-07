@@ -62,7 +62,7 @@ def test_modul_2_modulkopf_und_statische_kennzahl():
 
 def test_gemeinsames_modulbanner_im_neuen_stil():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
-    assert "_s2Hero(o)" in neu and "§(dev|soon|ok|warn|bad)" in neu
+    assert "_s2Hero(o, id)" in neu and "§(dev|soon|ok|warn|bad)" in neu
     ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
     assert "if (this._s2On()) return this._s2Hero(" in ban
     assert ban.index("_s2Hero(") < ban.index('class="card hero mh a-${id}')  # klassisches Banner bleibt dahinter
@@ -98,3 +98,16 @@ def test_modul_3_und_8_modulkopf():
     assert "if (this._s2On() && !tab)" in ev and "this._s2Modkopf(name" in ev  # Tablet behält die Carport-Szene
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert "_s2Kz(lbl, val, unit, sub, mod, z, tab, act)" in neu
+
+
+def test_look_der_neuen_koepfe():
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert "const S2LOOK" in css and "prefers-reduced-motion" in css and ".s2lv" in css
+    for k in ("home", "ww", "en", "ev", "mu", "wp", "bt", "sp"):
+        assert f"  {k}: [" in css
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "_s2Look(id)" in neu and "big, id)" in neu
+    ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
+    assert "this._s2Hero({ ...o, lbl: o.lbl }, id)" in ban
+    mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
+    assert '_s2Look("mu")' in mu

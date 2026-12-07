@@ -283,7 +283,7 @@
         this._s2Kz("Duschen", sh != null ? String(sh) : "–", "", sh != null ? "reicht für ca." : "kein Wert", null, ""),
         this._s2Kz("Zirkulation", E.pump ? (pumpOn ? "an" : "aus") : "–", "", E.pump ? "Pumpe" : "keine Pumpe", null, pumpOn ? "g" : ""),
         W.pv.on && pvNow != null ? this._s2Kz("PV-Überschuss", wfmt(pvNow), "", "für den Speicher", null, pvNow > 50 ? "g" : "") : this._s2Kz("Rücklauf", rv == null ? "–" : num(rv, 1), "°C", E.ret ? "Zirkulation" : "kein Sensor", null, ""),
-      ], acts);
+      ], acts, "", "ww");
     }
     const tiles = `<div class="tiles">${[
       ["flame", "Erzeuger", srcMin == null ? "–" : srcMin, "Min.", "var(--amber)", hasGen ? "Aktive Zeit, letzte 24 Std." : "Kein Erzeuger gewählt"],
@@ -783,7 +783,7 @@
         n.hasBat ? this._s2Kz("Batterie", n.soc != null ? String(Math.round(n.soc)) : "–", "%", n.bc > 20 ? "lädt" : n.dis > 20 ? "entlädt" : "bereit", null, "") : "",
       ].filter(Boolean);
       const bil = ok ? `<span>${esc(per)}: ${kwh(sum.pv)} kWh Solar · ${kwh(sum.house)} kWh verbraucht · <b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${num(Math.abs(net), 2)} € Bilanz</b></span>` : "";
-      hero = this._s2Modkopf("Energie", `${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt · Hausverbrauch jetzt`, this._s2Chip(ns[0], ns[1]), kz, bil || prC ? `<div class="s2pills">${bil}${prC}</div>` : "", big);
+      hero = this._s2Modkopf("Energie", `${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt · Hausverbrauch jetzt`, this._s2Chip(ns[0], ns[1]), kz, bil || prC ? `<div class="s2pills">${bil}${prC}</div>` : "", big, "en");
     }
     const nav = `<div class="ennav"><div class="seg wwseg enseg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${range === k ? "sel" : ""}" data-act="enrange" data-k="${k}" aria-pressed="${range === k}">${l}</button>`).join("")}</div>
       <div class="enper"><button class="ibtn" data-act="enoff" data-k="-1" aria-label="Zurück">${ic("back", 18)}</button><b>${esc(per)}</b><button class="ibtn nx${P.cur ? " dis" : ""}" data-act="enoff" data-k="1" aria-label="Weiter"${P.cur ? ' aria-disabled="true"' : ""}>${ic("back", 18)}</button>${P.cur ? "" : `<button class="lnk ennow" data-act="enoff" data-k="0">Heute</button>`}</div></div>`;

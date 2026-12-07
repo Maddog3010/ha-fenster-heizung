@@ -25,7 +25,8 @@
   /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
   _s2Kopf(hints, tab) {
     const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
-    return `<div class="s2kopf${tab ? " s2tk" : ""}"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
+    const LK = !tab ? S2LOOK.home : null;
+    return `<div class="s2kopf${tab ? " s2tk" : " s2lv"}"${LK ? ` style="--ac:${LK[0]}"` : ""}>${LK ? LK[2] : ""}<div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
       <${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}></div>
       ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
   }
@@ -59,14 +60,18 @@
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
   }
   /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, große Zahl, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
-  _s2Modkopf(titel, sub, chip, kz, acts, big) {
-    return `<div class="s2kopf s2mod"><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}</div>${big || ""}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
+  /* Look (Farbe, Symbol, Szene) eines Moduls, auch für Add-ons */
+  _s2Look(id) { return S2LOOK[id] || S2LOOK_DEF; }
+  _s2Modkopf(titel, sub, chip, kz, acts, big, id) {
+    const L = S2LOOK[id] || S2LOOK_DEF, bg = big ? `<div class="bigrow">${big}<div class="ico">${L[1]}</div></div>` : "";
+    const ic2 = big ? "" : `<div class="ico">${L[1]}</div>`;
+    return `<div class="s2kopf s2mod s2lv" style="--ac:${L[0]}">${L[2]}<div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}${ic2}</div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
   }
   /* Das gemeinsame Banner aller Module (_modHero) im neuen Stil: Titel, Zustand als Chip, große Zahl, Zusatzchips */
-  _s2Hero(o) {
+  _s2Hero(o, id) {
     const chips = (o.chips || []).filter(Boolean), Z = { ok: "ok", warn: "hint", bad: "warn", dev: "mut", soon: "mut" }, st = [], rest = [];
     chips.forEach((c) => { const m = /^§(dev|soon|ok|warn|bad)\|(.*)$/.exec(c); if (m) st.push([m[2], Z[m[1]]]); else rest.push(c); });
     const head = st.length ? this._s2Chip(st[0][0], st[0][1]) : "", more = [...st.slice(1).map((x) => x[0]), ...rest];
     const big = o.big != null && o.big !== "" ? `<div class="s2big${o.small ? " sm" : ""}"><b>${esc(o.big)}${o.unit ? `<i>${esc(o.unit)}</i>` : ""}</b></div>` : "";
-    return this._s2Modkopf(o.lbl, o.sub, head, [], more.length ? `<div class="s2pills">${more.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", big);
+    return this._s2Modkopf(o.lbl, o.sub, head, [], more.length ? `<div class="s2pills">${more.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", big, id);
   }

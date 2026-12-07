@@ -1,5 +1,8 @@
 # Modul 17 Müllabfuhr
 
+## [1.0.0] Build 5 - 2026-12-07 · Beta
+- Der Banner in der Next-Version bekommt Farbverlauf, Symbol und eine Mini-Szene mit Mülltonnen (wie die übrigen neuen Köpfe)
+
 ## [1.0.0] Build 4 - 2026-12-07 · Beta
 - In der Next-Version mit „Startseite: Neu“ zeigt der Banner oben Statuschip, Überschrift und Knöpfe im neuen Stil (ohne Szene)
 

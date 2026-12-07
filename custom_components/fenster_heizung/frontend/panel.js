@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n8","d":"2026-12-07","t":["Modul 3 · Energie","Modul 8 · Elektroauto","Der Ring in Modul 3 ist jetzt eine Kennzahl; antippen schaltet wie bisher zwischen Autarkie und „gedeckt jetzt“ um"],"c":[]},{"v":"2026.12.2n7","d":"2026-12-07","t":["Kopfleiste · Next","Behoben: Kopfleiste","Stabil und Beta zeigen die Kopfleiste unverändert"],"c":[]},{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]}];
+const REL = [{"v":"2026.12.2n9","d":"2026-12-07","t":["Alle umgestellten Köpfe · Look","Alle umgestellten Köpfe · Bewegung","Modul 3 · Energie"],"c":[]},{"v":"2026.12.2n8","d":"2026-12-07","t":["Modul 3 · Energie","Modul 8 · Elektroauto","Der Ring in Modul 3 ist jetzt eine Kennzahl; antippen schaltet wie bisher zwischen Autarkie und „gedeckt jetzt“ um"],"c":[]},{"v":"2026.12.2n7","d":"2026-12-07","t":["Kopfleiste · Next","Behoben: Kopfleiste","Stabil und Beta zeigen die Kopfleiste unverändert"],"c":[]},{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n8";
+const FE_VER = "2026.12.2n9";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4474,6 +4474,27 @@ const CSS_UMF = `
 .umfopts{margin-top:12px}
 .umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
 `;
+/* Look je Modul (Next): Farbe, Symbol, Mini-Szene. Quelle für Kopf, Banner und Müll-Banner. */
+const s2i = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const s2s = (d) => `<svg class="sz" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+const S2LOOK = {
+  home: ["#2dd4bf", s2i('<path d="M34 30A14 14 0 0 1 18 10a14 14 0 1 0 16 20z" fill="currentColor" fill-opacity=".25"/><path d="M36 8v6M33 11h6" stroke-width="2.5"/>'), s2s('<path d="M10 110h180M30 110V70l30-22 30 22v40M110 110V60h30v50M150 110V80h30v30"/><path d="M160 28a12 12 0 1 0 12 14 10 10 0 0 1-12-14z"/><circle cx="120" cy="22" r="1.5"/><circle cx="90" cy="14" r="1.5"/>')],
+  ww: ["#fb7a54", s2i('<path d="M24 6C17 16 12 22 12 29a12 12 0 0 0 24 0c0-7-5-13-12-23z" fill="currentColor" fill-opacity=".25"/><path d="M18 31a6 6 0 0 0 6 6" stroke-width="2.5"/>'), s2s('<rect x="110" y="14" width="64" height="92" rx="14"/><path d="M110 56q16-8 32 0t32 0"/><path class="fl" d="M142 106v8M60 106h50" stroke-dasharray="5 7"/><path d="M28 40c-6 10-10 14-10 20a10 10 0 0 0 20 0c0-6-4-10-10-20z"/>')],
+  en: ["#f5b73b", s2i('<circle cx="24" cy="24" r="8" fill="currentColor" fill-opacity=".25"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/>'), s2s('<path d="M20 110h160M40 110V62l50-34 50 34v48"/><path d="M150 40a26 26 0 0 1 36 0" stroke-dasharray="3 6"/><circle cx="168" cy="22" r="9"/><path class="fl" d="M90 110V86M90 86h60" stroke-dasharray="5 7"/>')],
+  ev: ["#34d399", s2i('<path d="M7 29l3-9a4 4 0 0 1 4-3h20a4 4 0 0 1 4 3l3 9v6H7z" fill="currentColor" fill-opacity=".2"/><circle cx="14" cy="35" r="3"/><circle cx="34" cy="35" r="3"/><path d="M25 21l-4 6h6l-4 6" stroke-width="2.5"/>'), s2s('<path d="M10 108h180"/><path d="M30 92l8-24a10 10 0 0 1 10-8h60a10 10 0 0 1 10 8l8 24v14H30z"/><circle cx="52" cy="106" r="7"/><circle cx="130" cy="106" r="7"/><path class="fl" d="M150 40v26M150 40h26" stroke-dasharray="5 7"/><path d="M168 30l-8 14h10l-8 14"/>')],
+  mu: ["#a3c93a", s2i('<path d="M12 14h24l-2 26H14z" fill="currentColor" fill-opacity=".2"/><path d="M9 14h30M19 14V9h10v5M20 21v13M28 21v13" stroke-width="2.5"/>'), s2s('<path d="M10 110h180"/><path d="M30 110l-3-48h34l-3 48zM24 62h46M40 62v-7h14v7"/><path d="M90 110l-3-58h34l-3 58zM84 52h46"/><path d="M150 110l-3-40h34l-3 40zM144 70h46"/>')],
+  ga: ["#4ade80", s2i('<path d="M24 41V22M24 26c0-8-6-12-14-12 0 8 5 12 14 12zM24 22c0-7 5-11 13-11 0 7-4 11-13 11z" fill="currentColor" fill-opacity=".2"/>'), s2s('<path d="M10 110h180"/><path d="M40 110V70M40 84c0-14-10-20-22-20 0 12 8 20 22 20zM40 74c0-12 8-18 20-18 0 12-6 18-20 18z"/><path d="M110 110V60M110 76c0-16-12-24-26-24 0 14 10 24 26 24zM110 64c0-14 10-22 24-22 0 14-8 22-24 22z"/><path class="fl" d="M160 20v14M150 30l10 10 10-10" stroke-dasharray="4 6"/>')],
+  wp: ["#f97316", s2i('<path d="M20 30V10a4 4 0 0 1 8 0v20a9 9 0 1 1-8 0z" fill="currentColor" fill-opacity=".2"/><path d="M24 16v18" stroke-width="2.5"/>'), s2s('<rect x="40" y="30" width="90" height="70" rx="8"/><circle cx="85" cy="65" r="22"/><path d="M85 43v44M63 65h44"/><path class="fl" d="M150 40c10 8-10 16 0 24s-10 16 0 24" stroke-dasharray="4 6"/>')],
+  lu: ["#38bdf8", s2i('<circle cx="24" cy="24" r="3" fill="currentColor"/><path d="M24 21c-1-8 2-13 7-13 4 0 5 5 1 8-2 2-5 3-8 5zM27 24c8-1 13 2 13 7 0 4-5 5-8 1-2-2-3-5-5-8zM24 27c1 8-2 13-7 13-4 0-5-5-1-8 2-2 5-3 8-5zM21 24c-8 1-13-2-13-7 0-4 5-5 8-1 2 2 3 5 5 8z" fill="currentColor" fill-opacity=".2"/>'), s2s('<circle cx="75" cy="60" r="34"/><path d="M75 26c-8 20-8 28 0 34M109 60c-20-8-28-8-34 0M75 94c8-20 8-28 0-34M41 60c20 8 28 8 34 0"/><path class="fl" d="M130 40h50M130 60h60M130 80h45" stroke-dasharray="5 7"/>')],
+  rb: ["#fbbf24", s2i('<path d="M8 8h32v6H8zM10 14v26M38 14v26M14 14v8M20 14v14M26 14v10M32 14v16" stroke-width="2.5"/><path d="M10 40h28"/>'), s2s('<rect x="40" y="16" width="80" height="88" rx="4"/><path d="M40 34h80M40 50h80M40 66h80" /><circle cx="160" cy="34" r="12"/><path class="fl" d="M160 8v6M184 34h-6M178 16l-4 4" stroke-dasharray="3 5"/>')],
+  li: ["#facc15", s2i('<path d="M17 33c-4-3-6-7-6-11a13 13 0 0 1 26 0c0 4-2 8-6 11v4H17z" fill="currentColor" fill-opacity=".2"/><path d="M18 42h12M20 37h8"/>'), s2s('<path d="M100 14v16M100 30c-18 0-30 12-30 28 0 10 6 18 14 24v10h32V82c8-6 14-14 14-24 0-16-12-28-30-28z"/><path class="fl" d="M44 60H20M180 60h-24M52 28L36 18M148 28l16-10" stroke-dasharray="4 6"/>')],
+  pl: ["#22d3ee", s2i('<path d="M6 30c4-4 8-4 12 0s8 4 12 0 8-4 12 0" /><path d="M6 38c4-4 8-4 12 0s8 4 12 0 8-4 12 0"/><path d="M16 24V10a4 4 0 0 1 8 0M30 24V10a4 4 0 0 1 8 0M16 16h22"/>'), s2s('<path d="M10 70c15-10 30-10 45 0s30 10 45 0 30-10 45 0 30 10 45 0"/><path class="fl" d="M10 92c15-10 30-10 45 0s30 10 45 0 30-10 45 0" stroke-dasharray="6 8"/><path d="M60 10v40M100 10v40M60 24h40"/>')],
+  bt: ["#a78bfa", s2i('<rect x="8" y="14" width="30" height="20" rx="4" fill="currentColor" fill-opacity=".2"/><path d="M38 20h3v8h-3M25 18l-4 6h6l-4 6" stroke-width="2.5"/>'), s2s('<rect x="40" y="30" width="110" height="60" rx="10"/><path d="M150 50h12v20h-12"/><path class="fl" d="M56 60h70" stroke-dasharray="5 7"/><path d="M92 40l-10 20h14l-10 20"/>')],
+  wa: ["#94a3b8", s2i('<path d="M31 10a9 9 0 0 0-9 12L9 35l4 4 13-13a9 9 0 0 0 12-9l-5 5-5-1-1-5z" fill="currentColor" fill-opacity=".2"/>'), s2s('<circle cx="100" cy="60" r="36"/><path d="M100 36v26l16 10"/><path class="fl" d="M30 60h20M150 60h20" stroke-dasharray="4 6"/>')],
+  sp: ["#fbbf24", s2i('<circle cx="24" cy="24" r="8" fill="currentColor" fill-opacity=".25"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/>'), s2s('<path d="M10 110h180"/><path d="M20 100c30-70 90-70 130-10" stroke-dasharray="4 6" class="fl"/><circle cx="100" cy="36" r="14"/>')],
+  ef: ["#818cf8", s2i('<path d="M26 6L12 26h10l-2 16 16-22H26z" fill="currentColor" fill-opacity=".2"/>'), s2s('<circle cx="100" cy="60" r="16"/><path class="fl" d="M84 60H30M116 60h54M100 44V14M100 76v30" stroke-dasharray="5 7"/><circle cx="24" cy="60" r="6"/><circle cx="176" cy="60" r="6"/>')],
+};
+const S2LOOK_DEF = ["#2dd4bf", s2i('<circle cx="24" cy="24" r="14" fill="currentColor" fill-opacity=".2"/><path d="M24 16v9l6 4"/>'), s2s('<circle cx="100" cy="60" r="36"/>')];
 /* Startseite Neu (Next): Kopf, Kennzahlen-Reihe, Statuschip, Zeile. Farben nur aus den Theme-Variablen, dunkel und hell. */
 const CSS_S2 = `
 .s2kopf{margin-bottom:14px}
@@ -4499,6 +4520,21 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2mu{padding:16px 18px}.s2mh{margin-bottom:8px}.s2mt{display:block;font-size:1.5rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.s2ms{display:block;color:var(--mut);margin-top:4px}.s2ms.a{font-size:.88rem}.s2mu .muchips{margin-top:10px}.s2mu .mubtns{margin-top:14px}.s2mu .mubtn,.s2mu .mubtn2{min-height:44px}
 .s2kz.stat{cursor:default}.s2mod{margin-bottom:14px}.s2mod .wwacts{margin-top:12px}.s2mod .wwa,.s2mod .wwacts .wwa{color:var(--primary-text-color);background:rgba(127,127,127,.1);border:1px solid var(--line);min-height:44px}.s2mod .wwa.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal)}.s2mod .wwa[disabled]{opacity:.5}
 .s2big{margin:2px 0 10px}.s2big b{font-size:2.4rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.s2big b i{font-style:normal;font-size:1.05rem;font-weight:500;color:var(--mut);margin-left:6px}.s2big.sm b{font-size:1.5rem}.s2pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.s2pills span{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(127,127,127,.08);font-size:.82rem;color:var(--primary-text-color)}.s2pills .chip{color:var(--primary-text-color);background:rgba(127,127,127,.08);border:1px solid var(--line)}.s2pills b.pos{color:var(--green)}.s2pills b.neg{color:var(--amber)}.s2chip.z-mut{color:var(--mut)}
+.s2lv .bigrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.s2lv .bigrow .s2big{margin:2px 0 10px}
+.s2lv{position:relative;overflow:hidden;border-radius:18px;padding:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--card)),var(--card) 68%);border:1px solid color-mix(in srgb,var(--ac) 38%,var(--line))}
+.s2lv>.s2hd,.s2lv>.bigrow,.s2lv>.s2kr,.s2lv>.s2pills,.s2lv>.wwacts,.s2lv>.s2acts,.s2lv>.s2mh,.s2lv>.s2mt,.s2lv>.s2ms,.s2lv>.muchips,.s2lv>.mubtns{position:relative;z-index:1}.s2lv>.s2mh{display:flex;align-items:center;justify-content:space-between;gap:12px}.s2lv>.s2mh .ico{width:46px;height:46px}.s2lv>.s2mh .ico svg{width:26px;height:26px}
+.s2lv .ico{display:grid;place-items:center;flex:0 0 auto;width:58px;height:58px;border-radius:50%;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 30%,transparent);position:relative}
+.s2lv .ico svg{width:34px;height:34px}.s2lv .s2hd .ico{width:46px;height:46px}.s2lv .s2hd .ico svg{width:26px;height:26px}
+.s2lv .s2kz{background:color-mix(in srgb,var(--card) 88%,transparent)}
+.s2lv .sz{position:absolute;z-index:0;top:18px;right:-8px;width:64%;color:var(--ac);opacity:.16;pointer-events:none}
+.s2lv .ico::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ac);animation:s2pu 2.4s ease-out infinite}
+.s2lv .ico svg{animation:s2br 2.4s ease-in-out infinite}.s2lv .sz .fl{animation:s2fl 1.6s linear infinite}
+.s2lv .s2chip.z-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;animation:s2bl 1.6s ease-in-out infinite}
+@keyframes s2pu{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}@keyframes s2br{50%{transform:scale(1.08)}}@keyframes s2fl{to{stroke-dashoffset:-24}}@keyframes s2bl{50%{opacity:.25}}
+.s2lv .s2kr.n3 .s2kz:last-child{grid-column:1/-1}
+@media (min-width:560px){.s2lv .s2kr.n3 .s2kz:last-child{grid-column:auto}}
+.s2lv .s2btns{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){.s2lv *{animation:none!important}}
 .s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
 /* Kopfleiste in Next: Plakette „NEXT | Version“ in eigener Zeile, Logo mit blauem Ring */
 .brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
@@ -11442,7 +11478,7 @@ class FensterHeizungPanel extends HTMLElement {
         N.wbOn ? this._s2Kz("Modus", N.c.enabled ? N.modeN : "aus", "", N.c.enabled ? "Regelung" : "Regelung aus", null, "") : "",
         N.sn.guard && N.sn.guard.limited ? this._s2Kz("Hausanschluss", num(N.sn.guard.total_a, 0), `von ${N.sn.guard.max_a} A`, "", null, "a") : "",
       ].filter(Boolean), pc = this._evPriceChip();
-      return this._s2Modkopf(name + (N.card ? " · " + N.card : ""), line, this._s2Chip(st[0], st[1]), kz, pc ? `<div class="s2pills">${pc}</div>` : "", big);
+      return this._s2Modkopf(name + (N.card ? " · " + N.card : ""), line, this._s2Chip(st[0], st[1]), kz, pc ? `<div class="s2pills">${pc}</div>` : "", big, "ev");
     }
     return `<div class="card hero mh a-ev evban${N.night ? " nt" : ""}">${this._evCarport(d, N, 1180, 290, { sfx: "d", sx: 1180 - 640, s: 0.9 }).replace('class="evsc"', 'class="evsc evd"')}${this._evCarport(d, N, 420, 170, { sfx: "m", sx: 40, s: 0.52 }).replace('class="evsc"', 'class="evsc evm"')}${this._modLogo("ev")}
       <div class="evbt"><div class="lbl">${this._gx("car", 18)}${esc(name)}${N.card ? " · " + esc(N.card) : ""}</div>
@@ -14637,7 +14673,8 @@ class FensterHeizungPanel extends HTMLElement {
   /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
   _s2Kopf(hints, tab) {
     const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
-    return `<div class="s2kopf${tab ? " s2tk" : ""}"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
+    const LK = !tab ? S2LOOK.home : null;
+    return `<div class="s2kopf${tab ? " s2tk" : " s2lv"}"${LK ? ` style="--ac:${LK[0]}"` : ""}>${LK ? LK[2] : ""}<div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
       <${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}></div>
       ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
   }
@@ -14671,16 +14708,20 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
   }
   /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, große Zahl, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
-  _s2Modkopf(titel, sub, chip, kz, acts, big) {
-    return `<div class="s2kopf s2mod"><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}</div>${big || ""}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
+  /* Look (Farbe, Symbol, Szene) eines Moduls, auch für Add-ons */
+  _s2Look(id) { return S2LOOK[id] || S2LOOK_DEF; }
+  _s2Modkopf(titel, sub, chip, kz, acts, big, id) {
+    const L = S2LOOK[id] || S2LOOK_DEF, bg = big ? `<div class="bigrow">${big}<div class="ico">${L[1]}</div></div>` : "";
+    const ic2 = big ? "" : `<div class="ico">${L[1]}</div>`;
+    return `<div class="s2kopf s2mod s2lv" style="--ac:${L[0]}">${L[2]}<div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}${ic2}</div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
   }
   /* Das gemeinsame Banner aller Module (_modHero) im neuen Stil: Titel, Zustand als Chip, große Zahl, Zusatzchips */
-  _s2Hero(o) {
+  _s2Hero(o, id) {
     const chips = (o.chips || []).filter(Boolean), Z = { ok: "ok", warn: "hint", bad: "warn", dev: "mut", soon: "mut" }, st = [], rest = [];
     chips.forEach((c) => { const m = /^§(dev|soon|ok|warn|bad)\|(.*)$/.exec(c); if (m) st.push([m[2], Z[m[1]]]); else rest.push(c); });
     const head = st.length ? this._s2Chip(st[0][0], st[0][1]) : "", more = [...st.slice(1).map((x) => x[0]), ...rest];
     const big = o.big != null && o.big !== "" ? `<div class="s2big${o.small ? " sm" : ""}"><b>${esc(o.big)}${o.unit ? `<i>${esc(o.unit)}</i>` : ""}</b></div>` : "";
-    return this._s2Modkopf(o.lbl, o.sub, head, [], more.length ? `<div class="s2pills">${more.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", big);
+    return this._s2Modkopf(o.lbl, o.sub, head, [], more.length ? `<div class="s2pills">${more.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", big, id);
   }
   /* ================= Tablet-Modus (3.0.2.12) =================
      Eine eigene Oberfläche für Wandtablets: große Bedienflächen, untere Knopfleiste, Ruhemodus, PIN für die Einstellungen.
@@ -20382,7 +20423,7 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="mring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rb"/><circle cx="60" cy="60" r="50" class="rf" stroke-dasharray="${(p * 3.1416).toFixed(1)} 314.2" transform="rotate(-90 60 60)"/></svg><div class="rv"><b>${p}<small>%</small></b><span>${esc(label)}</span></div></div>`;
   }
   _modHero(id, o) {
-    if (this._s2On()) return this._s2Hero({ ...o, lbl: o.lbl });   /* Next: neuer Stil */
+    if (this._s2On()) return this._s2Hero({ ...o, lbl: o.lbl }, id);   /* Next: neuer Stil */
     const chips = (o.chips || []).filter(Boolean), sc = o.scene && this._sbOn && this._sbOn();
     return `<div class="card hero mh a-${id}${o.cls ? " " + o.cls : ""}${sc ? " sbx" : ""}">${sc ? this._sbArt(id, o.scene) : this._modLogo(id)}<div class="lbl">${ic(o.icon || "info", 16)}${esc(o.lbl)}</div><div class="big${o.small ? " bs" : ""}">${esc(o.big)}${o.unit ? `<small>${esc(o.unit)}</small>` : ""}</div>${o.sub ? `<div class="sub">${esc(o.sub)}</div>` : ""}${chips.length ? `<div class="chips">${chips.map((c) => /^§(dev|soon|ok|warn|bad)\|/.test(c) ? `<span class="chip st${c.slice(1, c.indexOf("|"))}">${esc(c.slice(c.indexOf("|") + 1))}</span>` : `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}</div>`;
   }
@@ -29502,7 +29543,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         this._s2Kz("Duschen", sh != null ? String(sh) : "–", "", sh != null ? "reicht für ca." : "kein Wert", null, ""),
         this._s2Kz("Zirkulation", E.pump ? (pumpOn ? "an" : "aus") : "–", "", E.pump ? "Pumpe" : "keine Pumpe", null, pumpOn ? "g" : ""),
         W.pv.on && pvNow != null ? this._s2Kz("PV-Überschuss", wfmt(pvNow), "", "für den Speicher", null, pvNow > 50 ? "g" : "") : this._s2Kz("Rücklauf", rv == null ? "–" : num(rv, 1), "°C", E.ret ? "Zirkulation" : "kein Sensor", null, ""),
-      ], acts);
+      ], acts, "", "ww");
     }
     const tiles = `<div class="tiles">${[
       ["flame", "Erzeuger", srcMin == null ? "–" : srcMin, "Min.", "var(--amber)", hasGen ? "Aktive Zeit, letzte 24 Std." : "Kein Erzeuger gewählt"],
@@ -30002,7 +30043,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         n.hasBat ? this._s2Kz("Batterie", n.soc != null ? String(Math.round(n.soc)) : "–", "%", n.bc > 20 ? "lädt" : n.dis > 20 ? "entlädt" : "bereit", null, "") : "",
       ].filter(Boolean);
       const bil = ok ? `<span>${esc(per)}: ${kwh(sum.pv)} kWh Solar · ${kwh(sum.house)} kWh verbraucht · <b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${num(Math.abs(net), 2)} € Bilanz</b></span>` : "";
-      hero = this._s2Modkopf("Energie", `${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt · Hausverbrauch jetzt`, this._s2Chip(ns[0], ns[1]), kz, bil || prC ? `<div class="s2pills">${bil}${prC}</div>` : "", big);
+      hero = this._s2Modkopf("Energie", `${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt · Hausverbrauch jetzt`, this._s2Chip(ns[0], ns[1]), kz, bil || prC ? `<div class="s2pills">${bil}${prC}</div>` : "", big, "en");
     }
     const nav = `<div class="ennav"><div class="seg wwseg enseg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${range === k ? "sel" : ""}" data-act="enrange" data-k="${k}" aria-pressed="${range === k}">${l}</button>`).join("")}</div>
       <div class="enper"><button class="ibtn" data-act="enoff" data-k="-1" aria-label="Zurück">${ic("back", 18)}</button><b>${esc(per)}</b><button class="ibtn nx${P.cur ? " dis" : ""}" data-act="enoff" data-k="1" aria-label="Weiter"${P.cur ? ' aria-disabled="true"' : ""}>${ic("back", 18)}</button>${P.cur ? "" : `<button class="lnk ennow" data-act="enoff" data-k="0">Heute</button>`}</div></div>`;
