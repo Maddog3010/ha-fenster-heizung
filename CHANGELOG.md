@@ -6,8 +6,6 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
 
-Nicht enthalten (bleiben in der Beta): Modul 10 Garten & Bewässerung (b7, b9–b18), Garantien und Geräte aus der Haus-Akte (b19, b20, b22–b29) und „Raumsensor ans Thermostat senden“ (b36).
-
 ### Neu
 - **Modul 19 · Hausfluss v1.2 „Fundament“:** Die Flüsse werden im Backend gerechnet und kommen fertig ins Dashboard (ruhiger, weniger Last am Tablet). Werte werden über rund 10 Sekunden geglättet, eine Linie erscheint ab 30 W. Eine Bilanz-Prüfung meldet verdrehte Vorzeichen, Kacheln aus dem Schnellstart folgen den Haus-Werten (Einstellungen → Haus → Energiequellen), neue Sensoren für Automationen (Hausverbrauch, Solar, Netz, Autarkie, Eigenverbrauch, Bilanz). Fällt der Rechner aus, rechnet das Dashboard wie bisher selbst.
 - **Modul 19 · v1.3 „Optik 2.0“:** Teilchen auf den Linien (Anzahl und Tempo folgen der Leistung), ein gemeinsamer Zeichen-Takt, Detail-Blatt beim Antippen einer Kachel, Mini-Sankey „Heute“ und Muster statt nur Farbe für Farbsehschwäche. Standard bleibt „Wie bisher“.
@@ -29,6 +27,11 @@ Nicht enthalten (bleiben in der Beta): Modul 10 Garten & Bewässerung (b7, b9–
 ### Für Entwickler
 - Neu `hausfluss_logic.py` (ohne Home Assistant) mit Tests, Live-Abo `fenster_heizung/ef_live`.
 - Die Statistik-Worker-Teile von Build 15 und 16 sind seit `2026.11.5.9` in `main`; die Migration `migrate-build15.sql` muss vor dem Tagesprotokoll ausgeführt sein.
+
+### Hinweise
+- **Noch in der Beta:** Modul 10 Garten & Bewässerung, Garantien und Geräte aus der Haus-Akte sowie „Raumsensor ans Thermostat senden“ bleiben Testversion.
+- **Modul 19:** Die Neue Ansicht ist eine Auswahl, Standard bleibt „Brett (wie bisher)“. Modul 19 bleibt nur für Sponsoren.
+- Nach dem Update Home Assistant neu starten und die Seite neu laden.
 
 ## [2026.11.5.9] - 2026-12-05
 
