@@ -210,7 +210,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n3]
     commits:
-      next: ["HASH"]
+      next: ["e19934b"]
     braucht: [startseite-neu]
     ruhend: []
     risiko: gering
