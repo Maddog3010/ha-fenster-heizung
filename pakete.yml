@@ -258,7 +258,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n7]
     commits:
-      next: ["HASH"]
+      next: ["aaf08c1"]
     braucht: []
     ruhend: []
     risiko: gering
