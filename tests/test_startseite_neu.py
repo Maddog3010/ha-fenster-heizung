@@ -70,8 +70,8 @@ def test_gemeinsames_modulbanner_im_neuen_stil():
 
 def test_weihnachtsdesign_an_neuen_koepfen():
     sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
-    assert 'querySelectorAll("#main .s2kopf")' in sai
-    assert 'h.classList.contains("s2mod") ? "" : S' in sai  # Schnee nur auf der Startseite
+    assert 'querySelectorAll("#main .s2kopf, #main .card.s2mu")' in sai
+    assert 'h.classList.contains("s2mod") || h.classList.contains("s2mu") ? "" : S' in sai  # Schnee nur auf der Startseite
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert ".s2kopf.saiB" in css and ".s2kopf .chip.saiC" in css
 
