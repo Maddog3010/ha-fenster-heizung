@@ -268,13 +268,13 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: m3-m8-kopf-neu
-    name: Neuaufbau P3 – Modul 3 Energie und Modul 8 Elektroauto: Kopf im neuen Stil
+    name: "Neuaufbau P3 – Modul 3 Energie und Modul 8 Elektroauto, Kopf im neuen Stil"
     art: optik
     modul: 3
     kanal: next
     versionen: [2026.12.2n8]
     commits:
-      next: ["HASH"]
+      next: ["f538e44"]
     braucht: [startseite-neu]
     ruhend: []
     risiko: gering
