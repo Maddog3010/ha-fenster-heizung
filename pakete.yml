@@ -382,6 +382,11 @@ pakete:
       next: ["d75e856", "964aab7"]
     braucht: [startseite-neu]
     ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: banner-feinschliff
     name: "Neuaufbau P3 – Banner-Feinschliff, doppelter Titel und Mehrzahl in Modul 15"
@@ -391,8 +396,13 @@ pakete:
     versionen: [2026.12.2n9]
     commits:
       next: ["7d430d9"]
-    braucht: [startseite-neu]
+    braucht: [startseite-neu, modul-banner-neu]
     ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: koepfe-m1-m4-m9-m11-m14-m16
     name: "Neuaufbau P3 – Köpfe Modul 1, 4, 9, 11, 14 und 16 im neuen Stil"
@@ -404,4 +414,9 @@ pakete:
       next: ["5d1a7f5", "1fa24a3", "2fbc2ce", "76bc52e"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
