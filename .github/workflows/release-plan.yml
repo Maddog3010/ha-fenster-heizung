@@ -1,0 +1,68 @@
+# Release-Plan: Auswahl-Issue für die nächste stabile Version.
+# – Bei jedem Push auf beta oder next wird das Issue „Release-Plan …“ aktualisiert.
+# – Kommentar „/zusammenstellen“ im Issue (nur Besitzer) übernimmt die angehakten Pakete
+#   auf einen Zweig release-<Version> und öffnet einen Pull Request nach main.
+# Diese Datei liegt auf main, beta und next (gleicher Inhalt). Das Skript kommt immer aus main.
+name: Release-Plan
+
+on:
+  push:
+    branches: [beta, next]
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-plan
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: pip install pyyaml
+      - run: git fetch origin beta next main
+      - name: Issue anlegen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_plan.py issue
+
+  zusammenstellen:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      contains(github.event.issue.labels.*.name, 'release-plan') &&
+      startsWith(github.event.comment.body, '/zusammenstellen') &&
+      github.event.comment.author_association == 'OWNER'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: pip install pyyaml pytest
+      - run: |
+          git fetch origin beta next main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Rückmeldung
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body "⏳ Stelle zusammen … Lauf: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Pakete übernehmen, bauen, testen, Pull Request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_plan.py build
