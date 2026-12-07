@@ -58,3 +58,11 @@ def test_modul_2_modulkopf_und_statische_kennzahl():
     ww = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
     assert "if (this._s2On())" in ww and "this._s2Modkopf(\"Warmwasser\"" in ww
     assert 'class="card hero mh a-ww wwh' in ww  # Karte mit Speicher-Grafik bleibt für „Klassisch“
+
+
+def test_gemeinsames_modulbanner_im_neuen_stil():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "_s2Hero(o)" in neu and "§(dev|soon|ok|warn|bad)" in neu
+    ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
+    assert "if (this._s2On()) return this._s2Hero(" in ban
+    assert ban.index("_s2Hero(") < ban.index('class="card hero mh a-${id}')  # klassisches Banner bleibt dahinter

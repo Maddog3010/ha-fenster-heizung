@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n4] - 2026-12-07
+
+Vierte next-Version nach Stabil 2026.12.1: das gemeinsame Banner aller Module im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Alle Module mit gemeinsamem Banner:** Bei „Startseite: Neu“ zeigt es Titel, Zustand als Chip, große Zahl und Zusatzangaben als Pillen statt der Karte mit Logo-Feld
+
+### Für Entwickler
+- Neuer Baustein `_s2Hero()`; `_modHero()` leitet in Next dorthin um, `_s2Modkopf()` bekommt eine große Zahl
+
+### Hinweise
+- Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher
+
 ## [2026.12.2n3] - 2026-12-07
 
 Dritte next-Version nach Stabil 2026.12.1: Modul 2 im neuen Stil. Nur mit Sponsor Max nutzbar.

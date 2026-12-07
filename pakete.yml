@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n3
+next: 2026.12.2n4
 
 pakete:
 
@@ -211,6 +211,22 @@ pakete:
     versionen: [2026.12.2n3]
     commits:
       next: ["e19934b"]
+    braucht: [startseite-neu]
+    ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: modul-banner-neu
+    name: Neuaufbau P3 – gemeinsames Modul-Banner im neuen Stil (alle Module ohne eigenes Banner)
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n4]
+    commits:
+      next: ["HASH"]
     braucht: [startseite-neu]
     ruhend: []
     risiko: gering
