@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n7
+next: 2026.12.2n8
 
 pakete:
 
@@ -263,6 +263,22 @@ pakete:
     ruhend: []
     risiko: gering
     ab_werk: an  # nur in Next sichtbar
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: m3-m8-kopf-neu
+    name: Neuaufbau P3 – Modul 3 Energie und Modul 8 Elektroauto: Kopf im neuen Stil
+    art: optik
+    modul: 3
+    kanal: next
+    versionen: [2026.12.2n8]
+    commits:
+      next: ["HASH"]
+    braucht: [startseite-neu]
+    ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
     getestet: 2026-12-07
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.

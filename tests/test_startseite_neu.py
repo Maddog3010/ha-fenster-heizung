@@ -88,3 +88,13 @@ def test_kopfleiste_next_plakette_nur_in_next():
     assert '${b ? "Beta" : "Version"} ${esc(this._ver)}' in ver  # Beta und Stabil behalten den bisherigen Text
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert ".brand div span:has(.nxb)" in css and ".brand:has(.nxb) .blogo" in css
+
+
+def test_modul_3_und_8_modulkopf():
+    en = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
+    assert 'this._s2Modkopf("Energie"' in en and '"antippen: umschalten"' in en and '"enring"' in en
+    assert 'class="card hero mh hr a-en enh' in en  # klassischer Kopf bleibt für „Klassisch“
+    ev = (PARTS / "10f-modul8-optik.js").read_text(encoding="utf-8")
+    assert "if (this._s2On() && !tab)" in ev and "this._s2Modkopf(name" in ev  # Tablet behält die Carport-Szene
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "_s2Kz(lbl, val, unit, sub, mod, z, tab, act)" in neu

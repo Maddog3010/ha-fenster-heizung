@@ -140,6 +140,17 @@
     const chips = tab ? [this._evPriceChip()].filter(Boolean) : [N.wbOn && N.c.enabled ? `<span class="chip"><i class="evdot"></i>Modus ${esc(N.modeN)}</span>` : N.wbOn ? `<span class="chip">Regelung aus</span>` : "",
       N.sun != null ? `<span class="chip">${this._gx("sun", 16, { on: 1 })}${num(N.sun, 0)} % Sonne</span>` : "", this._evPriceChip(), d.range != null ? `<span class="chip">Reichweite ${num(d.range, 0)} km</span>` : "",
       N.sn.guard && N.sn.guard.limited ? `<span class="chip">Hausanschluss ${num(N.sn.guard.total_a, 0)} von ${N.sn.guard.max_a} A</span>` : ""].filter(Boolean);
+    if (this._s2On() && !tab) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Carport-Szene */
+      const st = d.charging ? ["Lädt", "ok"] : d.plugged ? [N.soc != null && N.soc >= N.goal ? "Ziel erreicht" : "Angesteckt", "ok"] : away && !away.home ? ["Unterwegs", "mut"] : ["Nicht angesteckt", "mut"];
+      const big = `<div class="s2big"><b>${N.soc != null ? (d.est ? "≈ " : "") + num(N.soc, 0) : "–"}<i>${N.soc != null ? "%" : ""}${N.soc != null && N.goal > N.soc + 0.5 ? ` → ${N.goal} %` : ""}</i></b></div>`;
+      const kz = [
+        N.sun != null ? this._s2Kz("Sonne", num(N.sun, 0), "%", "am Laden", null, N.sun >= 50 ? "g" : "") : "",
+        d.range != null ? this._s2Kz("Reichweite", num(d.range, 0), "km", "", null, "") : "",
+        N.wbOn ? this._s2Kz("Modus", N.c.enabled ? N.modeN : "aus", "", N.c.enabled ? "Regelung" : "Regelung aus", null, "") : "",
+        N.sn.guard && N.sn.guard.limited ? this._s2Kz("Hausanschluss", num(N.sn.guard.total_a, 0), `von ${N.sn.guard.max_a} A`, "", null, "a") : "",
+      ].filter(Boolean), pc = this._evPriceChip();
+      return this._s2Modkopf(name + (N.card ? " · " + N.card : ""), line, this._s2Chip(st[0], st[1]), kz, pc ? `<div class="s2pills">${pc}</div>` : "", big);
+    }
     return `<div class="card hero mh a-ev evban${N.night ? " nt" : ""}">${this._evCarport(d, N, 1180, 290, { sfx: "d", sx: 1180 - 640, s: 0.9 }).replace('class="evsc"', 'class="evsc evd"')}${this._evCarport(d, N, 420, 170, { sfx: "m", sx: 40, s: 0.52 }).replace('class="evsc"', 'class="evsc evm"')}${this._modLogo("ev")}
       <div class="evbt"><div class="lbl">${this._gx("car", 18)}${esc(name)}${N.card ? " · " + esc(N.card) : ""}</div>
         <div class="big">${N.soc != null ? (d.est ? "≈" : "") + num(N.soc, 0) + "<small>%</small>" : "–"}${N.soc != null && N.goal > N.soc + 0.5 ? `<span class="evto">→ ${N.goal} %</span>` : ""}</div>

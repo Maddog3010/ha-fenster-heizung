@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n8] - 2026-12-07
+
+Achte next-Version nach Stabil 2026.12.1: Energie und Elektroauto im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 3 · Energie:** Der Kopf zeigt bei „Startseite: Neu“ den Hausverbrauch groß, den Netzzustand als Chip und Kennzahlen für Solar, Autarkie oder Deckung und Batterie; die Bilanz steht als Zeile darunter
+- **Modul 8 · Elektroauto:** Der Kopf zeigt Ladestand mit Ziel, Zustand als Chip und Kennzahlen für Sonne, Reichweite, Modus und Hausanschluss
+
+### Hinweise
+- Der Ring in Modul 3 ist jetzt eine Kennzahl; antippen schaltet wie bisher zwischen Autarkie und „gedeckt jetzt“ um
+- Im Tablet-Modus und mit „Klassisch“ bleiben die bisherigen Köpfe mit Szene
+
 ## [2026.12.2n7] - 2026-12-07
 
 Siebte next-Version nach Stabil 2026.12.1: Kopfleiste mit Next-Plakette. Nur mit Sponsor Max nutzbar.

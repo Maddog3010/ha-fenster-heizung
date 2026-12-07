@@ -6,9 +6,9 @@
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
-  _s2Kz(lbl, val, unit, sub, mod, z, tab) {
+  _s2Kz(lbl, val, unit, sub, mod, z, tab, act) {
     const inner = `<small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em>`;
-    return mod == null ? `<div class="s2kz stat${z ? ` ${z}` : ""}">${inner}</div>` : `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}">${inner}</button>`;
+    return act ? `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${act}">${inner}</button>` : mod == null ? `<div class="s2kz stat${z ? ` ${z}` : ""}">${inner}</div>` : `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}">${inner}</button>`;
   }
   /* Kennzahlen-Reihe (Solar, Haus, Netz, Akku; ohne Energie-Modul die Außentemperatur) */
   _s2KzRow(tab) {
