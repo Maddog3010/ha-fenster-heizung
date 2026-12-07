@@ -401,6 +401,6 @@ pakete:
     kanal: next
     versionen: [2026.12.2n10]
     commits:
-      next: ["PLATZHALTER"]
+      next: ["5d1a7f5"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
