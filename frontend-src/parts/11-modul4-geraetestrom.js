@@ -185,7 +185,10 @@
     const ring = this._modRing(T.own != null ? T.own : 0, "eigener Strom");
     const hero = `${warn}<div class="card hero mh hr a-gs gshero">${this._modLogo("gs")}${ring}<div class="mut" style="opacity:.85">${ic("laundry", 16)} ${esc(per)} gespart</div><div class="gsbig">${eur(T.sv)}</div>
       <div style="opacity:.85">${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div>`;
-    const heroX = G.scene !== false && this._gsNewCards() ? `${warn}${this._gsHeroScene(devs, P, chips)}` : hero;
+    const runN = devs.filter((d) => d.running).length;
+    const heroX = this._s2On()   /* Next: neuer Stil */
+      ? `${warn}${this._s2Modkopf("Gerätestrom", `${per} gespart`, this._s2Chip(runN ? `${runN} ${runN === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Alles aus", runN ? "ok" : "mut"), [], `<div class="s2pills"><span>${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</span>${chips}</div>`, `<div class="s2big"><b>${eur(T.sv)}</b></div>`, "gs")}`
+      : G.scene !== false && this._gsNewCards() ? `${warn}${this._gsHeroScene(devs, P, chips)}` : hero;
     const nav = `<div class="ennav"><div class="seg wwseg enseg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${P.rg === k ? "sel" : ""}" data-act="gsrange" data-k="${k}" aria-pressed="${P.rg === k}">${l}</button>`).join("")}</div>
       <div class="enper"><button class="ibtn" data-act="gsoff" data-k="-1" aria-label="Zurück">${ic("back", 18)}</button><b>${esc(per)}</b><button class="ibtn nx${P.cur ? " dis" : ""}" data-act="gsoff" data-k="1" aria-label="Weiter"${P.cur ? ' aria-disabled="true"' : ""}>${ic("back", 18)}</button>${P.cur ? "" : `<button class="lnk ennow" data-act="gsoff" data-k="0">Heute</button>`}</div></div>`;
     const tl = [["saved", "total", "Gespart", eur(T.sv), "#34d399", `${eur(T.c)} Kosten`, cmp(T.sv, V && V.sv, "up")], ["cost", "bolt", "Kosten", eur(T.c), "#f87171", T.n ? `Ø ${eur(T.c / T.n)} je Durchlauf` : "kein Durchlauf", cmp(T.c, V && V.c, "down")],

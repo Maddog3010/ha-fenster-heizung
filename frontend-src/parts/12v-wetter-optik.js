@@ -81,6 +81,10 @@
     const open = (S.open || []).length && (lv > 0 || tone === "soon") ? [`${S.open.length} ${S.open.length === 1 ? "Fenster" : "Fenster"} offen`] : [];
     const chips = [...done.slice(0, 2), ...(done.length > 2 ? [`+${done.length - 2} Aktionen`] : []), ...open];
     const pill = `<span class="wxlvp" style="--wc:${col}">${lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig"}</span>`;
+    if (this._s2On()) {   /* Next: neuer Stil */
+      const z = lv >= 3 ? "warn" : lv || tone === "soon" ? "hint" : "ok", all = [...chips];
+      return this._s2Modkopf("Wetter & Warnungen", sub, this._s2Chip(lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig", z), [], all.length ? `<div class="s2pills">${all.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", `<div class="s2big sm"><b>${esc(head)}</b></div>`, "wx");
+    }
     const anim = this._rkCfg ? this._rkCfg().anim : "dezent", mv = MV.wx;
     return `<div class="card wxbn ${lv ? "on" : tone}" style="--wc:${tone === "soon" && !lv ? "#facc15" : col}">
       <div class="wxbt"><div class="wxbl">${ic("shield", 15)}Wetter &amp; Warnungen</div><div class="wxbb">${esc(head)}</div><div class="wxbs">${esc(sub)}</div><div class="wxbc">${pill}${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div></div>

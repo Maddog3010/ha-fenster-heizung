@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n9
+next: 2026.12.2n10
 
 pakete:
 
@@ -392,4 +392,15 @@ pakete:
     commits:
       next: ["7d430d9"]
     braucht: [startseite-neu]
+    ruhend: []
+
+  - id: koepfe-m1-m4-m9-m11-m14-m16
+    name: "Neuaufbau P3 – Köpfe Modul 1, 4, 9, 11, 14 und 16 im neuen Stil"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n10]
+    commits:
+      next: ["PLATZHALTER"]
+    braucht: [startseite-neu, kopf-look-neu]
     ruhend: []

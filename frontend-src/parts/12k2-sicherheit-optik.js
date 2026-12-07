@@ -63,6 +63,10 @@
     else { big = "Alles in Ordnung"; sub = `${act.length} Melder · alle erreichbar · Batterien gut${pa.length ? ` · ${pa.length} ausgeschaltet` : ""}`; }
     const chip = (ico, t, w) => `<span class="chip${w ? " st warn" : ""}">${ic(ico, 14)}${esc(t)}</span>`;
     const chips = (l.length ? chip("shield", `${act.length} Melder`) : "") + (pa.length ? chip("eyeOff", `${pa.length} ausgeschaltet`) : "") + ask.slice(0, 2).map((x) => chip("eyeOff", `${x.name} wirkt aus`, 1)).join("") + low.slice(0, 2).map((x) => chip("energy", `${x.name} ${num(x.bat, 0)} %`, 1)).join("") + off.slice(0, 2).map((x) => chip("alert", `${x.name} offline`, 1)).join("") + (due.length ? chip("clock", "Prüfung fällig", 1) : "") + (life.length ? chip("alert", `${life.length} zu tauschen`, 1) : "") + (op.length ? chip("lock", `${op.length} offen beim Gehen`, 1) : "");
+    if (this._s2On()) {   /* Next: neuer Stil */
+      const z = bad === "alarm" ? "warn" : bad === "warn" ? "hint" : "ok";
+      return this._s2Modkopf("Sicherheit im Haus", sub, this._s2Chip(bad === "alarm" ? "Alarm" : bad === "warn" ? "Hinweise" : l.length ? "Alles in Ordnung" : "Keine Melder", z), [], chips ? `<div class="s2pills">${chips}</div>` : "", `<div class="s2big sm"><b>${esc(big)}</b></div>`, "sf");
+    }
     return `<div class="card sfbn ${bad}"><div class="sfbt"><div class="sfbl">${ic(bad === "alarm" ? "alert" : "shield", 15)}${bad === "alarm" ? "ALARM" : "Sicherheit im Haus"}</div><div class="sfbb">${esc(big)}</div><div class="sfbs">${esc(sub)}</div><div class="chips">${chips}</div></div>
       <div class="sfbi" data-an="${anim}">${this._sfScene(bad, l)}</div>${mv ? `<span class="mlv">v${esc(mv.v)} · Build ${mv.b}</span>` : ""}</div>`;
   }

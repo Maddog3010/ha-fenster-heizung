@@ -118,3 +118,13 @@ def test_banner_ohne_doppelten_titel_und_mit_richtiger_mehrzahl():
     assert "const dup = o.small && o.big" in neu and "!dup && o.big" in neu
     ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
     assert '${S.total === 1 ? "Termin" : "Termine"}' in ban
+
+
+def test_weitere_koepfe_im_neuen_stil():
+    for datei, kennung in [("12v-wetter-optik.js", '"wx")'), ("12t2-tarif.js", '"dt")'), ("12k2-sicherheit-optik.js", '"sf")'),
+                           ("12s-solar.js", '"sp")'), ("11-modul4-geraetestrom.js", '"gs")'), ("05-modul1-fenster-heizung.js", '"fh")')]:
+        t = (PARTS / datei).read_text(encoding="utf-8")
+        assert "this._s2On()" in t and "_s2Modkopf(" in t and kennung in t, datei
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    for k in ("fh", "gs", "wx", "sf", "dt"):
+        assert f"  {k}: [" in css

@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n10] - 2026-12-07
+
+Zehnte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wetter, Sicherheit, Tarif und Solar-Prognose im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 1 · Fenster & Heizung:** Der Kopf zeigt die Ersparnis von heute groß, den Stand der pausierten Räume als Chip, Kennzahlen für Pausenzeit, Wärme und Messräume sowie die bisherigen Hinweise (Sommermodus, Wetter-Anpassung, Solar) als Zeile
+- **Modul 4 · Gerätestrom:** Der Kopf zeigt das Gesparte groß, laufende Geräte als Chip und darunter Durchläufe, Energie und Kosten
+- **Modul 9 · Wetter & Warnungen:** Der Kopf zeigt die Lage in einem Satz, die Warnstufe als Chip und die ausgelösten Aktionen als Zeile
+- **Modul 11 · Rauch- & Sicherheitsmelder:** Der Kopf zeigt die Lage, den Zustand als Chip und die Meldungen (Batterie, Erreichbarkeit, Prüfung) als Zeile
+- **Modul 14 · Dynamischer Stromtarif:** Der Kopf zeigt den Preis jetzt groß, die Preisstufe als Chip und das Preisband darunter
+- **Modul 16 · Solar-Prognose:** Der Kopf zeigt die erwartete Erzeugung groß, Tag oder Nacht als Chip und den Plan-Vergleich als Zeile
+- **Alle sechs Köpfe:** Eigene Farbe, Symbol und Mini-Szene wie bei den übrigen neuen Köpfen
+
+### Hinweise
+- Mit „Klassisch“ und im Tablet-Modus bleiben die bisherigen Köpfe mit Szene
+- Bei Modul 4 fällt der antippbare Ring im Kopf weg, die Zahlen stehen in den Kacheln darunter
+- Bei Modul 16 fehlt der Sonnenbogen im Kopf
+
 ## [2026.12.2n9] - 2026-12-07
 
 Neunte next-Version nach Stabil 2026.12.1: Feinschliff an den neuen Bannern. Nur mit Sponsor Max nutzbar.

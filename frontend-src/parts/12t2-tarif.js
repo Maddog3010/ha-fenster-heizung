@@ -91,6 +91,10 @@
     else if (M) chips.push(`<span class="chip">tiefster Preis morgen ${this._tfCt(M.min)} ct</span>`);
     const end = (S.series || []).length ? S.series[S.series.length - 1].s + S.series[S.series.length - 1].d : null;
     const band = this._tfBand(S, { from: Date.now() / 1000 - 2 * 3600, to: end, best, h: 132, cls: "tfbn" });
+    if (this._s2On()) {   /* Next: neuer Stil, das Preisband bleibt darunter */
+      const dz = lv === "dear" ? "hint" : lv === "neg" || lv === "cheap" ? "ok" : "mut", pl = [d != null ? `${d >= 0 ? "+" : "−"}${this._tfCt(Math.abs(d))} ct ${d >= 0 ? "über" : "unter"} Ø` : "", M ? `Morgen Ø ${this._tfCt(M.avg)} ct` : "Morgen ab ca. 13 Uhr", S.neg ? `Negativ ab ${this._tfWhen(S.neg.s)}` : M ? `tiefster Preis morgen ${this._tfCt(M.min)} ct` : ""].filter(Boolean);
+      return this._s2Modkopf("Strompreis", `${S.src_name || "–"} · ${parts.join(" · ")}`, this._s2Chip(this._tfName(lv), dz), [], `<div class="s2pills">${pl.map((c) => `<span>${esc(c)}</span>`).join("")}</div><div class="s2acts tfbi">${band}</div>`, `<div class="s2big"><b>${this._tfCt(N.ct)}<i>ct/kWh</i></b></div>`, "dt");
+    }
     return `<div class="card tfbnr" style="--lc:${col}"><div class="tfbt"><div class="tfbl">${ic("chart", 15)}Strompreis jetzt · ${esc(S.src_name || "–")}</div>
         <div class="tfbb">${this._tfCt(N.ct)}<small>ct/kWh</small></div><div class="tfbs">${esc(parts.join(" · "))}</div><div class="tfbc">${chips.join("")}</div></div>
       <div class="tfbi">${band}${mv ? `<span class="mlv">v${esc(mv.v)} · Build ${mv.b}</span>` : ""}</div></div>`;
