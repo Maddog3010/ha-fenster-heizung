@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n5] - 2026-12-07
+
+Fünfte next-Version nach Stabil 2026.12.1: Weihnachtsdesign an den neuen Köpfen. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Weihnachten · neuer Stil:** Die Köpfe der Startseite und der Module bekommen im Advent die Lichterkette und den Advents-Chip mit Countdown; Schnee nur auf der Startseite
+
+### Hinweise
+- Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher
+
 ## [2026.12.2n4] - 2026-12-07
 
 Vierte next-Version nach Stabil 2026.12.1: das gemeinsame Banner aller Module im neuen Stil. Nur mit Sponsor Max nutzbar.

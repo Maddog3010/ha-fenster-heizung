@@ -68,6 +68,15 @@
       const c = h.querySelector(":scope > .chips, :scope .chips");
       if (c && K) c.insertAdjacentHTML("afterbegin", K);
     });
+    /* Neuer Stil (Next): Köpfe der Startseite und der Module; Lichterkette, Kranz-Chip als erste Pille, Schnee nur auf der Startseite */
+    root.querySelectorAll("#main .s2kopf").forEach((h) => {
+      if (h.dataset.sai) return; h.dataset.sai = "1"; h.classList.add("saiB");
+      h.insertAdjacentHTML("afterbegin", L + (h.classList.contains("s2mod") ? "" : S));
+      if (!K) return;
+      let p = h.querySelector(":scope > .s2pills");
+      if (p) p.insertAdjacentHTML("afterbegin", K);
+      else { const hd = h.querySelector(":scope > .s2hd"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
+    });
     /* Module mit eigenem Banner (nicht „card hero mh“): 0 Haus & Grundriss, 9 Wetter, 11 Melder, 14 Stromtarif, 17 Müll, 18 Licht, 19 Hausfluss */
     root.querySelectorAll("#main .card.wxbn, #main .card.sfbn, #main .card.tfbnr, #main .card.efband, #main .card.mubn, #main .grh, #main .l3hero").forEach((h) => {
       if (h.dataset.sai || h.querySelector(":scope > .saiL, .saiC")) return;

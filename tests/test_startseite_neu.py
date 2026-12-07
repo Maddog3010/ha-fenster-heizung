@@ -66,3 +66,11 @@ def test_gemeinsames_modulbanner_im_neuen_stil():
     ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
     assert "if (this._s2On()) return this._s2Hero(" in ban
     assert ban.index("_s2Hero(") < ban.index('class="card hero mh a-${id}')  # klassisches Banner bleibt dahinter
+
+
+def test_weihnachtsdesign_an_neuen_koepfen():
+    sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
+    assert 'querySelectorAll("#main .s2kopf")' in sai
+    assert 'h.classList.contains("s2mod") ? "" : S' in sai  # Schnee nur auf der Startseite
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert ".s2kopf.saiB" in css and ".s2kopf .chip.saiC" in css
