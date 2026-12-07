@@ -390,6 +390,6 @@ pakete:
     kanal: next
     versionen: [2026.12.2n9]
     commits:
-      next: ["PLATZHALTER"]
+      next: ["7d430d9"]
     braucht: [startseite-neu]
     ruhend: []
