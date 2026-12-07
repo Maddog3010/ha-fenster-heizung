@@ -242,7 +242,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n5]
     commits:
-      next: ["HASH"]
+      next: ["47f0cd5"]
     braucht: [startseite-neu, modul-banner-neu]
     ruhend: []
     risiko: gering
