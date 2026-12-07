@@ -2,35 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.2n9] - 2026-12-07
+## [2026.12.2n8] - 2026-12-07
 
-Neunte next-Version nach Stabil 2026.12.1: Die neuen Köpfe bekommen mehr Leben. Nur mit Sponsor Max nutzbar.
+Achte next-Version nach Stabil 2026.12.1: Energie und Elektroauto im neuen Stil, dazu ein lebendiger Look für alle neuen Köpfe. Nur mit Sponsor Max nutzbar.
 
 ### Neu
-- **Alle umgestellten Köpfe · Look:** Jedes Modul hat eine eigene Farbe mit sanftem Verlauf, ein Symbol im leuchtenden Kreis und eine dezente Mini-Szene im Hintergrund (Startseite, Modul 2, 3, 8, 17 und alle Module mit gemeinsamem Banner)
-- **Alle umgestellten Köpfe · Bewegung:** Der Kreis um das Symbol pulst leise, der Statuschip bekommt einen blinkenden Punkt, Energiefluss-Linien in der Szene laufen. Bei „Bewegung reduzieren“ im System steht alles still
-
-### Geändert
-- **Modul 3 · Energie:** Die dritte Kennzahl (Batterie) läuft am Handy über die volle Breite, die Lücke in der zweiten Reihe entfällt
+- **Modul 3 · Energie:** Der Kopf zeigt bei „Startseite: Neu“ den Hausverbrauch groß, den Netzzustand als Chip und Kennzahlen für Solar, Autarkie oder Deckung und Batterie; die Bilanz steht als Zeile darunter
+- **Modul 8 · Elektroauto:** Der Kopf zeigt Ladestand mit Ziel, Zustand als Chip und Kennzahlen für Sonne, Reichweite, Modus und Hausanschluss
+- **Alle neuen Köpfe · Look:** Jedes Modul hat eine eigene Farbe mit sanftem Verlauf, ein Symbol im leuchtenden Kreis und eine dezente Mini-Szene im Hintergrund (Startseite, Modul 2, 3, 8, 17 und alle Module mit gemeinsamem Banner)
+- **Alle neuen Köpfe · Bewegung:** Der Kreis um das Symbol pulst leise, der Statuschip bekommt einen blinkenden Punkt, Energiefluss-Linien in der Szene laufen. Bei „Bewegung reduzieren“ im System steht alles still
 
 ### Für Entwickler
 - Neue Tabelle `S2LOOK` (Farbe, Symbol, Szene je Modul-Kürzel) in `03n-stile-start-neu.js`; `_s2Modkopf()` und `_s2Hero()` nehmen das Kürzel entgegen, `_s2Look()` gibt den Eintrag an Add-ons weiter
 
 ### Hinweise
-- Mit „Klassisch“ und im Tablet-Modus bleibt alles wie bisher
-- Modul 17 (Add-on, Build 5) nutzt denselben Look
-
-## [2026.12.2n8] - 2026-12-07
-
-Achte next-Version nach Stabil 2026.12.1: Energie und Elektroauto im neuen Stil. Nur mit Sponsor Max nutzbar.
-
-### Neu
-- **Modul 3 · Energie:** Der Kopf zeigt bei „Startseite: Neu“ den Hausverbrauch groß, den Netzzustand als Chip und Kennzahlen für Solar, Autarkie oder Deckung und Batterie; die Bilanz steht als Zeile darunter
-- **Modul 8 · Elektroauto:** Der Kopf zeigt Ladestand mit Ziel, Zustand als Chip und Kennzahlen für Sonne, Reichweite, Modus und Hausanschluss
-
-### Hinweise
 - Der Ring in Modul 3 ist jetzt eine Kennzahl; antippen schaltet wie bisher zwischen Autarkie und „gedeckt jetzt“ um
 - Im Tablet-Modus und mit „Klassisch“ bleiben die bisherigen Köpfe mit Szene
+- Modul 17 (Add-on, Build 5) nutzt denselben Look
 
 ## [2026.12.2n7] - 2026-12-07
 
