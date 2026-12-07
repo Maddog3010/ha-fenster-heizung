@@ -1,29 +1,45 @@
-# Release-Plan: Auswahl-Issue für die nächste stabile Version.
-# – Bei jedem Push auf beta oder next wird das Issue „Release-Plan …“ aktualisiert.
-# – Kommentar „/zusammenstellen“ im Issue (nur Besitzer) übernimmt die angehakten Pakete
-#   auf einen Zweig release-<Version> und öffnet einen Pull Request nach main.
-# Diese Datei liegt auf main, beta und next (gleicher Inhalt). Das Skript kommt immer aus main.
+# Release-Plan: die Auswahl passiert im Dashboard (dash.stromwaerme.dev → Reiter „Release“, nur für dich).
+# – Bei jedem Push auf beta oder next schickt diese Action den Paket-Katalog (pakete.yml) ans Dashboard.
+# – „Zusammenstellen“ im Dashboard startet diese Action mit mode=build: Pakete auf release-<Version>,
+#   bauen, testen, Pull Request nach main, Ergebnis zurück ans Dashboard.
+# Secret RELEASE_TOKEN: derselbe Wert wie im Worker. Diese Datei liegt auf main, beta und next.
 name: Release-Plan
 
 on:
   push:
     branches: [beta, next]
   workflow_dispatch:
-  issue_comment:
-    types: [created]
+    inputs:
+      mode:
+        description: plan oder build
+        required: true
+        default: plan
+        type: choice
+        options: [plan, build]
+      ids:
+        description: Pakete (nur build), kommagetrennt
+        required: false
+        default: ""
+      key:
+        description: Kennung des Laufs aus dem Dashboard
+        required: false
+        default: ""
 
 permissions:
   contents: write
-  issues: write
   pull-requests: write
 
 concurrency:
   group: release-plan
   cancel-in-progress: false
 
+env:
+  RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+  DASH_INGEST: https://stats.stromwaerme.dev
+
 jobs:
   plan:
-    if: github.event_name != 'issue_comment'
+    if: github.event_name == 'push' || inputs.mode == 'plan'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,17 +48,11 @@ jobs:
           fetch-depth: 0
       - run: pip install pyyaml
       - run: git fetch origin beta next main
-      - name: Issue anlegen oder aktualisieren
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/release_plan.py issue
+      - name: Katalog ans Dashboard
+        run: python3 .github/scripts/release_plan.py plan --post
 
-  zusammenstellen:
-    if: >-
-      github.event_name == 'issue_comment' &&
-      contains(github.event.issue.labels.*.name, 'release-plan') &&
-      startsWith(github.event.comment.body, '/zusammenstellen') &&
-      github.event.comment.author_association == 'OWNER'
+  build:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'build'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,18 +61,15 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: pip install pyyaml pytest
       - run: |
           git fetch origin beta next main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Rückmeldung
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue comment ${{ github.event.issue.number }} --body "⏳ Stelle zusammen … Lauf: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: Pakete übernehmen, bauen, testen, Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/release_plan.py build
+          IDS: ${{ inputs.ids }}
+          KEY: ${{ inputs.key }}
+        run: python3 .github/scripts/release_plan.py build --post

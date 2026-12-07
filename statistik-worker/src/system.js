@@ -11,7 +11,7 @@ export const SYS_KEEP_DAYS = 400;
 // ---------------------------------------------------------------- Zählen (Eingang) und nächtlicher Lauf
 /** Art der Anfrage aus Pfad und Antwort-Code, z. B. „ping:ok“, „err:429“. Unbekannte Pfade zählen als „andere:404“. */
 export function kindOf(path, status) {
-  const k = { "/v1/ping": "ping", "/v1/errors": "err", "/v1/forget": "forget", "/v1/errors/forget": "forget", "/v1/errors/log": "proto", "/v1/errors/log/forget": "forget", "/v1/surveys/answer": "umfrage", "/v1/surveys/forget": "forget" }[path] || "andere";
+  const k = { "/v1/ping": "ping", "/v1/errors": "err", "/v1/forget": "forget", "/v1/errors/forget": "forget", "/v1/errors/log": "proto", "/v1/errors/log/forget": "forget", "/v1/surveys/answer": "umfrage", "/v1/surveys/forget": "forget", "/v1/release/plan": "release", "/v1/release/result": "release" }[path] || "andere";
   return `${k}:${status >= 200 && status < 300 ? "ok" : status}`;
 }
 export async function bump(DB, day, kind) {
