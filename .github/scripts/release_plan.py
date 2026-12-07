@@ -115,7 +115,7 @@ def unpacked_commits(pk: dict[str, dict]) -> list[tuple[str, str, str]]:
         excl = [f"^{x}" for x in dict.fromkeys(seit)] + ["^origin/main"]
         for line in git("log", "--no-merges", "--format=%h|%s", "--abbrev=7", *excl, ref, check=False).splitlines():
             h, _, s = line.partition("|")
-            if h[:7] in known or any(o[0] == h[:7] for o in out) or "pakete.yml" in s or s.startswith("Release-Plan"):
+            if h[:7] in known or any(o[0] == h[:7] for o in out) or "pakete.yml" in s or s.startswith("Release-Plan") or s.startswith("Paket-Katalog"):
                 continue
             if subprocess.run(["git", "merge-base", "--is-ancestor", h, "origin/main"], cwd=ROOT).returncode == 0:
                 continue  # schon in main (gleicher Commit)

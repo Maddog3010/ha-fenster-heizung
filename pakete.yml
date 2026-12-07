@@ -242,7 +242,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n5-n6]
     commits:
-      next: ["47f0cd5", "949edf9"]
+      next: ["47f0cd5", "949edf9", "1b91c84"]
     braucht: [startseite-neu, modul-banner-neu]
     ruhend: []
     risiko: gering
@@ -370,7 +370,7 @@ pakete:
   - { id: umfragen-screenshots,  name: Umfragen mit Screenshots,             art: funktion,  modul: alle, versionen: [2026.12.1b35], commits: { beta: ["eb06f3e"], main: ["f53f8d9"] }, status: in-main (2026.11.5.9) }
 
   # Reine Versionswechsel, nie übernehmen
-  - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
+  - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, versionen: [2026.12.2b1, 2026.12.2n1], commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
 
   - id: kopf-look-neu
     name: "Neuaufbau P3 – Look der neuen Köpfe: Farbe, Symbol, Mini-Szene, Animation"
@@ -379,7 +379,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n8]
     commits:
-      next: ["d75e856"]
+      next: ["d75e856", "964aab7"]
     braucht: [startseite-neu]
     ruhend: []
 
@@ -401,6 +401,6 @@ pakete:
     kanal: next
     versionen: [2026.12.2n10]
     commits:
-      next: ["5d1a7f5"]
+      next: ["5d1a7f5", "1fa24a3", "2fbc2ce"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
