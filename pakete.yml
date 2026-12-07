@@ -226,7 +226,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n4]
     commits:
-      next: ["HASH"]
+      next: ["339b9e3"]
     braucht: [startseite-neu]
     ruhend: []
     risiko: gering
