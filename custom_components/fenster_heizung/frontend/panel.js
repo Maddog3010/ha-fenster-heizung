@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]}];
+const REL = [{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n5";
+const FE_VER = "2026.12.2n6";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4499,7 +4499,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2mu{padding:16px 18px}.s2mh{margin-bottom:8px}.s2mt{display:block;font-size:1.5rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.s2ms{display:block;color:var(--mut);margin-top:4px}.s2ms.a{font-size:.88rem}.s2mu .muchips{margin-top:10px}.s2mu .mubtns{margin-top:14px}.s2mu .mubtn,.s2mu .mubtn2{min-height:44px}
 .s2kz.stat{cursor:default}.s2mod{margin-bottom:14px}.s2mod .wwacts{margin-top:12px}.s2mod .wwa,.s2mod .wwacts .wwa{color:var(--primary-text-color);background:rgba(127,127,127,.1);border:1px solid var(--line);min-height:44px}.s2mod .wwa.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal)}.s2mod .wwa[disabled]{opacity:.5}
 .s2big{margin:2px 0 10px}.s2big b{font-size:2.4rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.s2big b i{font-style:normal;font-size:1.05rem;font-weight:500;color:var(--mut);margin-left:6px}.s2big.sm b{font-size:1.5rem}.s2pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.s2pills span{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(127,127,127,.08);font-size:.82rem;color:var(--primary-text-color)}.s2chip.z-mut{color:var(--mut)}
-.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
+.s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -28886,13 +28886,13 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       if (c && K) c.insertAdjacentHTML("afterbegin", K);
     });
     /* Neuer Stil (Next): Köpfe der Startseite und der Module; Lichterkette, Kranz-Chip als erste Pille, Schnee nur auf der Startseite */
-    root.querySelectorAll("#main .s2kopf").forEach((h) => {
+    root.querySelectorAll("#main .s2kopf, #main .card.s2mu").forEach((h) => {
       if (h.dataset.sai) return; h.dataset.sai = "1"; h.classList.add("saiB");
-      h.insertAdjacentHTML("afterbegin", L + (h.classList.contains("s2mod") ? "" : S));
+      h.insertAdjacentHTML("afterbegin", L + (h.classList.contains("s2mod") || h.classList.contains("s2mu") ? "" : S));
       if (!K) return;
       let p = h.querySelector(":scope > .s2pills");
       if (p) p.insertAdjacentHTML("afterbegin", K);
-      else { const hd = h.querySelector(":scope > .s2hd"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
+      else { const hd = h.querySelector(":scope > .s2hd, :scope > .s2mh"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
     });
     /* Module mit eigenem Banner (nicht „card hero mh“): 0 Haus & Grundriss, 9 Wetter, 11 Melder, 14 Stromtarif, 17 Müll, 18 Licht, 19 Hausfluss */
     root.querySelectorAll("#main .card.wxbn, #main .card.sfbn, #main .card.tfbnr, #main .card.efband, #main .card.mubn, #main .grh, #main .l3hero").forEach((h) => {

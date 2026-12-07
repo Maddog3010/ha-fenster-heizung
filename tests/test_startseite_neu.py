@@ -74,3 +74,9 @@ def test_weihnachtsdesign_an_neuen_koepfen():
     assert 'h.classList.contains("s2mod") ? "" : S' in sai  # Schnee nur auf der Startseite
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert ".s2kopf.saiB" in css and ".s2kopf .chip.saiC" in css
+
+
+def test_weihnachten_auch_am_modul_17_banner():
+    sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
+    assert '#main .card.s2mu' in sai and ':scope > .s2mh' in sai
+    assert ".s2mu.saiB" in (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")

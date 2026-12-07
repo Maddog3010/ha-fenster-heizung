@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n6] - 2026-12-07
+
+Sechste next-Version nach Stabil 2026.12.1: Weihnachtsdesign auch am Banner von Modul 17. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Modul 17 · Weihnachten:** Der Banner im neuen Stil zeigte keine Lichterkette und keinen Advents-Chip; beides erscheint jetzt wie an den anderen Köpfen
+
 ## [2026.12.2n5] - 2026-12-07
 
 Fünfte next-Version nach Stabil 2026.12.1: Weihnachtsdesign an den neuen Köpfen. Nur mit Sponsor Max nutzbar.
