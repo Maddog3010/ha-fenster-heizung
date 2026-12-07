@@ -56,10 +56,11 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2lv .ico svg{width:34px;height:34px}.s2lv .s2hd .ico{width:46px;height:46px}.s2lv .s2hd .ico svg{width:26px;height:26px}
 .s2lv .s2kz{background:color-mix(in srgb,var(--card) 88%,transparent)}
 .s2lv .sz{position:absolute;z-index:0;top:18px;right:-8px;width:64%;color:var(--ac);opacity:.16;pointer-events:none}
-.s2lv .ico::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ac);animation:s2pu 2.4s ease-out infinite}
-.s2lv .ico svg{animation:s2br 2.4s ease-in-out infinite}.s2lv .sz .fl{animation:s2fl 1.6s linear infinite}
-.s2lv .s2chip.z-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;animation:s2bl 1.6s ease-in-out infinite}
-@keyframes s2pu{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}@keyframes s2br{50%{transform:scale(1.08)}}@keyframes s2fl{to{stroke-dashoffset:-24}}@keyframes s2bl{50%{opacity:.25}}
+.s2lv .ico{animation:s2gl 3.2s ease-in-out infinite}
+.s2lv .ico svg{animation:s2br 3.2s ease-in-out infinite}.s2lv .sz .fl{animation:s2fl 1.6s linear infinite}
+.s2lv .s2chip.z-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;animation:s2bl 3.2s ease-in-out infinite}
+@keyframes s2gl{0%,100%{box-shadow:0 0 14px color-mix(in srgb,var(--ac) 22%,transparent);border-color:color-mix(in srgb,var(--ac) 35%,transparent)}50%{box-shadow:0 0 30px color-mix(in srgb,var(--ac) 48%,transparent);border-color:color-mix(in srgb,var(--ac) 65%,transparent)}}
+@keyframes s2br{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@keyframes s2fl{to{stroke-dashoffset:-24}}@keyframes s2bl{0%,100%{opacity:1}50%{opacity:.35}}
 .s2lv .s2kr.n3 .s2kz:last-child{grid-column:1/-1}
 @media (min-width:560px){.s2lv .s2kr.n3 .s2kz:last-child{grid-column:auto}}
 .s2lv .s2btns{display:flex;flex-wrap:wrap;gap:8px}

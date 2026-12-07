@@ -15,6 +15,9 @@ Zehnte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wett
 - **Modul 16 · Solar-Prognose:** Der Kopf zeigt die erwartete Erzeugung groß, Tag oder Nacht als Chip und den Plan-Vergleich als Zeile
 - **Alle sechs Köpfe:** Eigene Farbe, Symbol und Mini-Szene wie bei den übrigen neuen Köpfen
 
+### Behoben
+- **Alle neuen Köpfe · Animation:** Der Kreis um das Symbol pulste ungleichmäßig und wurde am Rand abgeschnitten; er leuchtet jetzt gleichmäßig auf und ab, Symbol und Statuspunkt laufen im selben Takt
+
 ### Hinweise
 - Mit „Klassisch“ und im Tablet-Modus bleiben die bisherigen Köpfe mit Szene
 - Bei Modul 4 fällt der antippbare Ring im Kopf weg, die Zahlen stehen in den Kacheln darunter
