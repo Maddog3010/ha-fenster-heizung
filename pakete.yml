@@ -401,6 +401,6 @@ pakete:
     kanal: next
     versionen: [2026.12.2n9]
     commits:
-      next: ["5d1a7f5", "1fa24a3", "2fbc2ce"]
+      next: ["5d1a7f5", "1fa24a3", "2fbc2ce", "76bc52e"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
