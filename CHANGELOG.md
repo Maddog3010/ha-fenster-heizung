@@ -2,6 +2,123 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b1] - 2026-12-07
+
+Testversion auf Basis von `2026.12.1b51`, jetzt mit dem Stand der stabilen `2026.12.1`. Inhaltlich gleich wie `2026.12.1b51`.
+
+### Geändert
+- **Versionsnummer:** Die Beta zählt ab jetzt mit `2026.12.2b…` weiter. Mit `2026.12.1b…` wurde die stabile `2026.12.1` als Update angeboten, ohne Modul 10, Haus-Akte und „Raumsensor ans Thermostat senden“.
+
+### Für Entwickler
+- `main` (stabil `2026.12.1`) in `beta` übernommen. Alle Code-Änderungen aus `main` waren schon enthalten; neu sind nur die Changelog-Einträge `2026.11.5.1` bis `2026.12.1` und die Banner in `docs/`.
+
+### Hinweise
+- Noch in der Beta und nicht in `2026.12.1`: Modul 10 Garten & Bewässerung, Garantien und Geräte aus der Haus-Akte, „Raumsensor ans Thermostat senden“.
+
+## [2026.12.1] - 2026-12-07
+
+Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
+
+### Neu
+- **Modul 19 · Hausfluss v1.2 „Fundament“:** Die Flüsse werden im Backend gerechnet und kommen fertig ins Dashboard (ruhiger, weniger Last am Tablet). Werte werden über rund 10 Sekunden geglättet, eine Linie erscheint ab 30 W. Eine Bilanz-Prüfung meldet verdrehte Vorzeichen, Kacheln aus dem Schnellstart folgen den Haus-Werten (Einstellungen → Haus → Energiequellen), neue Sensoren für Automationen (Hausverbrauch, Solar, Netz, Autarkie, Eigenverbrauch, Bilanz). Fällt der Rechner aus, rechnet das Dashboard wie bisher selbst.
+- **Modul 19 · v1.3 „Optik 2.0“:** Teilchen auf den Linien (Anzahl und Tempo folgen der Leistung), ein gemeinsamer Zeichen-Takt, Detail-Blatt beim Antippen einer Kachel, Mini-Sankey „Heute“ und Muster statt nur Farbe für Farbsehschwäche. Standard bleibt „Wie bisher“.
+- **Modul 19 · v1.4 „Verbindungen“:** Strompreis am Netz-Symbol mit Einordnung günstig/mittel/teuer, Weg in Modul 3, Ladeart aus Modul 8 am Auto-Symbol, Akku-Modus (PV laden, Halten, Haus aus Batterie, Netzladen) mit optionalem Ziel-Ladestand, Ladestand des Akkus in Prozent.
+- **Modul 19 · v1.5 „Neue Ansicht“ (zur Auswahl):** Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Jetzt-Tipp, „Heute: woher → wohin“, Zeitreise mit Tag wählen, Abspielen und Prognose-Linie aus Modul 16, „In 2 Stunden“ (Blick nach vorn) und erklärte Netzbezug-Spitzen. Auch auf dem Handy und in der Wand-Ansicht. Einschalten unter Einstellungen → Linien → „Ansicht am Computer“.
+- **Modul 19 · Startseite:** Neue Kompaktkarte „Hausfluss“ und eine Kachel mit „Haus jetzt · % eigen · Akku %“. In der Ruhe-Ansicht eine Statuszeile wie „Haus läuft aus dem Akku · reicht bis 18:24“ (neues Feld „Kapazität (kWh)“ am Akku). Im Strom-Reiter zeigt jeder Verbraucher, woher sein Strom kam.
+- **Modul 4 · Speicherkosten „Automatisch“:** Der Speicher wird nicht mehr als gratis gerechnet. Sonnenstrom zählt mit der Einspeisevergütung, Netzstrom mit dem Strompreis, dazu der Verlust (Standard 90 %). Neue Kachel „Speicher kostet aktuell“. Wer „Fester Wert“ oder „Kostenlos“ nutzt, behält seine Einstellung und bekommt nur einen Tipp.
+- **Modul 17 · Müllabfuhr:** Sensor je Abfallart (z. B. Waste Collection Schedule), Sensor-Prüfung, Einrichtungs-Hilfe, „Zustand der Quellen“, „Titel testen“ und Einstellungen in fünf Reitern. Meldung unter „Reparaturen“, wenn eine Quelle ausfällt.
+- **Modul 20 · Abrechnungen:** Weitere Positionen im Preis (Netznutzung, Anbietergebühr, Reduzierung §14a EnWG, eigene Positionen) je Tag, Monat oder Jahr. Die Summe fließt in Kosten, Hochrechnung und Rechnungsprüfung ein.
+- **Modul 1 · „Heizung unverändert lassen“:** Neue Wahl bei „Aktion bei offenem Fenster“, je Raum, z. B. für eine träge Fußbodenheizung. Bestehende Räume ändern sich nicht.
+- **Fehlerprotokoll · Tagesprotokoll:** Wer Fehlerberichte sendet, kann zusätzlich einmal am Tag ein bereinigtes Tagesprotokoll erlauben (Einstellungen → System → Fehlerprotokoll, eigene Frage, Standard aus). Auf dem Server liegt je Kennung nur eine Datei, nach 30 Tagen wird sie gelöscht.
+
+### Behoben
+- **Modul 1:** Thermostate im Modus „heat_cool“ (z. B. manche Tuya-Raumthermostate) wurden bei offenem Fenster nicht abgesenkt und folgten weder Zeitplan noch Abwesenheit.
+- **Modul 17:** Ein gemeinsamer Abholtermin wie „Papier / Gelber Sack“ gilt jetzt für alle genannten Abfallarten.
+- **Modul 19:** Kein Flackern der Kreise mehr, Kreise und Beschriftungen bleiben im Rahmen, Detail-Blatt öffnet ohne „Fehler bei efxdet“, Advents-Chip überdeckt das Haus nicht mehr.
+- **Seitenposition:** Beim Neuaufbau einer Seite bleibt die Scrollposition erhalten.
+
+### Für Entwickler
+- Neu `hausfluss_logic.py` (ohne Home Assistant) mit Tests, Live-Abo `fenster_heizung/ef_live`.
+- Die Statistik-Worker-Teile von Build 15 und 16 sind seit `2026.11.5.9` in `main`; die Migration `migrate-build15.sql` muss vor dem Tagesprotokoll ausgeführt sein.
+
+### Hinweise
+- **Noch in der Beta:** Modul 10 Garten & Bewässerung, Garantien und Geräte aus der Haus-Akte sowie „Raumsensor ans Thermostat senden“ bleiben Testversion.
+- **Modul 19:** Die Neue Ansicht ist eine Auswahl, Standard bleibt „Brett (wie bisher)“. Modul 19 bleibt nur für Sponsoren.
+- Nach dem Update Home Assistant neu starten und die Seite neu laden.
+
+## [2026.11.5.9] - 2026-12-05
+
+Ergänzung zu `2026.11.5.8`.
+
+### Neu
+- **Umfragen mit Screenshots:** Fragen können jetzt bis zu drei Bilder zeigen, z. B. von einer neuen Funktion. Antippen vergrößert das Bild. Home Assistant holt die Bilder vom Statistik-Server.
+
+## [2026.11.5.8] - 2026-12-04
+
+Ergänzung zu `2026.11.5.7`.
+
+### Geändert
+- **Modul 8:** „Hausbatterie und Strompreis“ ist gegliedert in „Hausakku“, „Günstiger Strom“ und „Teurer Strom“. Zugehörige Werte sind eingerückt.
+- **Modul 8:** Die Einstellung „Höchster Preis“ unter „Bei günstigem Preis mit Netzstrom laden“ heißt jetzt „Günstig bis“. So wird sie nicht mehr mit der Preissperre verwechselt. Die Funktion ist unverändert.
+
+## [2026.11.5.7] - 2026-12-04
+
+Korrektur zu `2026.11.5.6`.
+
+### Sicherheit
+- **Fehlerberichte:** Die Meldung eines anderen Dienstes konnte Zugangsdaten enthalten (z. B. den Anmeldeschlüssel von Tado) und so in die Fehler-Statistik gelangen. Schlüssel, Passwörter und Abfrage-Teile von Adressen werden jetzt aus Fehlerberichten, Diagnoseprotokoll, Support-Bericht und auf dem Statistik-Server entfernt. **Wer Tado nutzt und Fehlerberichte sendet, sollte Tado in Home Assistant neu anmelden.**
+
+### Behoben
+- **Modul 1:** Ist die Tado-Cloud nicht erreichbar, gilt das nicht mehr als Programmfehler. Der Befehl wird später wiederholt (Fehler-ID 17e961a1b5b3).
+
+### Geändert
+- **Modul 8:** Der Schalter „Netzstrom nur bei günstigem Preis“ heißt jetzt „Bei günstigem Preis mit Netzstrom laden“. Die Funktion ist unverändert.
+
+## [2026.11.5.6] - 2026-12-04
+
+Ergänzung zu `2026.11.5.5`.
+
+### Neu
+- **Modul 8 · Preissperre:** Über einer frei wählbaren Grenze (1 bis 200 ct/kWh) wird nicht mit Netzstrom geladen. Sonnenüberschuss lädt weiter, „Sonne + Netz“ verhält sich dann wie „Sonne“, ohne Nachlauf aus dem Netz. „Voll“ und Schnellstart werden nie gesperrt. „Trotzdem laden“ hebt die Sperre bis zum Abstecken auf. Ladeplan und Standard-Abfahrt bleiben gesperrt und warnen (Anzeige und Meldung „Ladeplan“), wenn das Ziel nicht erreicht wird; mit „Ladeplan darf die Sperre durchbrechen“ laden sie trotzdem. Ohne Strompreis greift die Sperre nicht. Standardmäßig aus: Einstellungen in Modul 8 › Hausbatterie und Strompreis.
+
+## [2026.11.5.5] - 2026-12-01
+
+Korrektur zu `2026.11.5.4`.
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Dialog konnte in seltenen Fällen „TypeError: undefined is not an object“ auftreten (Fehler-ID 5bd51e6dded3), wenn der Dialog gerade neu aufgebaut wurde oder ein Eingabefeld keinen Namen hatte. Solche Eingaben werden jetzt übergangen.
+
+### Geändert
+- **Fehlerprotokoll:** Bei Fehlern der Oberfläche bleibt der Name der fehlenden Eigenschaft in der Meldung stehen (z. B. „evaluating 'm.f'“). Das ist Programmcode und keine persönliche Angabe. Bisher wurde er zu „…“ gekürzt, und der Fehler ließ sich nicht eindeutig zuordnen. Texte, Zahlen, Adressen und Entitäten werden weiter entfernt.
+
+## [2026.11.5.4] - 2026-12-01
+
+Korrektur zu `2026.11.5.3`.
+
+### Entfernt
+- **Wunsch des Monats.** Die Karte „Wunsch des Monats“ im Sponsor-Bereich (Lounge), der Knopf „Wunsch des Monats“ / „Jetzt abstimmen“ im Kopf und der Eintrag in der Extras-Liste sind weg. Damit entfällt auch das Laden von `wunsch.json` und der GitHub-Stimmen. Energie-Coach, Monatsbericht und Abzeichen bleiben unverändert.
+
+## [2026.11.5.3] - 2026-12-01
+
+Korrektur zu `2026.11.5.2`.
+
+### Behoben
+- **Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19.** Diese Module haben eigene Banner, an die sich die Deko nicht hängte. Jetzt bekommen auch sie die Lichterkette, den Schnee (wenn eingeschaltet) und den Kranz-Chip mit Countdown. Der Chip steht in der Chip-Reihe, sonst oben rechts im Banner; ein Tipp darauf öffnet den Adventskalender.
+
+## [2026.11.5.2] - 2026-11-30
+
+Korrektur zu `2026.11.5.1`.
+
+### Behoben
+- **Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C.** Drei Ursachen sind behoben: (1) Ein Thermostat, das beim Schließen des Fensters kurz nicht erreichbar war, wurde vergessen und nie zurückgestellt; er bleibt jetzt vorgemerkt und wird jede Minute (bis zu zwei Stunden) erneut versucht. (2) Ging der Heizungs-Sensor zwischendurch auf „aus“, blieben die Thermostate auf Absenkung; sie werden jetzt trotzdem zurückgestellt. (3) Übernimmt ein Gerät den Befehl nicht (manche Homematic-, Shelly- und Danfoss-Thermostate), wird 90 Sekunden später geprüft und der Zielwert erneut gesendet; vom Nutzer verstellte Werte bleiben unberührt. Alles steht im Fehlerprotokoll.
+
+## [2026.11.5.1] - 2026-11-30
+
+Korrektur zu `2026.11.5`.
+
+### Behoben
+- **Modul 20 · Abrechnungen:** Was du im Vertragsdialog (und in den anderen Dialogen von Modul 20) gerade tippst, ging verloren, wenn sich im Hintergrund die Daten aktualisierten. Eingaben werden jetzt sofort gemerkt, und das Feld mit dem Cursor bleibt beim Neuaufbau aktiv.
+
 ## [2026.12.1b51] - 2026-12-06
 
 Einundfünfzigste Beta: Korrekturen für die Neue Ansicht von Modul 19 auf dem Handy.
