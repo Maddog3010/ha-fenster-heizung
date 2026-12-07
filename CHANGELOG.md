@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n7] - 2026-12-07
+
+Siebte next-Version nach Stabil 2026.12.1: Kopfleiste mit Next-Plakette. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Kopfleiste · Next:** Plakette „NEXT | Version“ in einer eigenen Zeile unter dem Titel, daneben „nur Sponsor Max“ und der Lab-Chip; das Logo bekommt einen blauen Ring
+
+### Behoben
+- **Kopfleiste:** Die Version war auf dem Handy abgeschnitten („Next 2026….“)
+
+### Hinweise
+- Stabil und Beta zeigen die Kopfleiste unverändert
+
 ## [2026.12.2n6] - 2026-12-07
 
 Sechste next-Version nach Stabil 2026.12.1: Weihnachtsdesign auch am Banner von Modul 17. Nur mit Sponsor Max nutzbar.

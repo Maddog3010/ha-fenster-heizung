@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]}];
+const REL = [{"v":"2026.12.2n7","d":"2026-12-07","t":["Kopfleiste · Next","Behoben: Kopfleiste","Stabil und Beta zeigen die Kopfleiste unverändert"],"c":[]},{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]},{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n6";
+const FE_VER = "2026.12.2n7";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4500,6 +4500,15 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2kz.stat{cursor:default}.s2mod{margin-bottom:14px}.s2mod .wwacts{margin-top:12px}.s2mod .wwa,.s2mod .wwacts .wwa{color:var(--primary-text-color);background:rgba(127,127,127,.1);border:1px solid var(--line);min-height:44px}.s2mod .wwa.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal)}.s2mod .wwa[disabled]{opacity:.5}
 .s2big{margin:2px 0 10px}.s2big b{font-size:2.4rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.s2big b i{font-style:normal;font-size:1.05rem;font-weight:500;color:var(--mut);margin-left:6px}.s2big.sm b{font-size:1.5rem}.s2pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.s2pills span{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(127,127,127,.08);font-size:.82rem;color:var(--primary-text-color)}.s2chip.z-mut{color:var(--mut)}
 .s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
+/* Kopfleiste in Next: Plakette „NEXT | Version“ in eigener Zeile, Logo mit blauem Ring */
+.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
+.brand:has(.nxb) .blogo{box-shadow:0 0 0 2px var(--slate),0 0 14px color-mix(in srgb,var(--slate) 35%,transparent)}
+.brand .ver.nxb{order:-1;display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--slate);background:transparent;padding:0;margin:0;cursor:pointer;color:var(--primary-text-color)}
+.brand .ver.nxb::before{content:none!important}
+.brand .nxb .nxa{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.8px;padding:3px 7px;background:var(--slate);color:#06222f}
+.brand .nxb .nxv{font-style:normal;font-size:.68rem;font-weight:600;padding:3px 7px;color:var(--primary-text-color)}
+.brand .ver.nxb:hover{text-decoration:none;border-color:var(--teal)}
+.brand .nxm{font-size:.68rem;color:var(--mut);white-space:nowrap}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -26513,7 +26522,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _verTag() {
     if (!this._ver) return "";
     const nx = vnext(this._ver), b = vbeta(this._ver) || nx;
-    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${nx ? "Next" : b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
+    if (nx) return `<em class="ver vtag vbeta nxb" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen"><i class="nxa">NEXT</i><i class="nxv">${esc(this._ver)}</i></em><em class="nxm">nur Sponsor Max</em>`;   /* Next: zweiteilige Plakette, eigene Zeile unter dem Titel */
+    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
   }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }
   /* Einstellungen → System → Versionen: letzte 5 stabile Versionen, Beta-Hinweis, Modulversionen, Erklärung des Schemas */

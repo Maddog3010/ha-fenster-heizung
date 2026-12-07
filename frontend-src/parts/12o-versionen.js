@@ -22,7 +22,8 @@
   _verTag() {
     if (!this._ver) return "";
     const nx = vnext(this._ver), b = vbeta(this._ver) || nx;
-    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${nx ? "Next" : b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
+    if (nx) return `<em class="ver vtag vbeta nxb" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen"><i class="nxa">NEXT</i><i class="nxv">${esc(this._ver)}</i></em><em class="nxm">nur Sponsor Max</em>`;   /* Next: zweiteilige Plakette, eigene Zeile unter dem Titel */
+    return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
   }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }
   /* Einstellungen → System → Versionen: letzte 5 stabile Versionen, Beta-Hinweis, Modulversionen, Erklärung des Schemas */

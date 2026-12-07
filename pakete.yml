@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n6
+next: 2026.12.2n7
 
 pakete:
 
@@ -247,6 +247,22 @@ pakete:
     ruhend: []
     risiko: gering
     ab_werk: an  # nur in der Saison, folgt den Saison-Einstellungen
+    getestet: 2026-12-07
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: kopf-next-plakette
+    name: Neuaufbau P3 – Kopfleiste mit Next-Plakette (Version nicht mehr abgeschnitten)
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n7]
+    commits:
+      next: ["HASH"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an  # nur in Next sichtbar
     getestet: 2026-12-07
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.

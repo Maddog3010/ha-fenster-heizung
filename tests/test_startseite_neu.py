@@ -80,3 +80,11 @@ def test_weihnachten_auch_am_modul_17_banner():
     sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
     assert '#main .card.s2mu' in sai and ':scope > .s2mh' in sai
     assert ".s2mu.saiB" in (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+
+
+def test_kopfleiste_next_plakette_nur_in_next():
+    ver = (PARTS / "12o-versionen.js").read_text(encoding="utf-8")
+    assert 'if (nx) return `<em class="ver vtag vbeta nxb"' in ver and "nur Sponsor Max" in ver
+    assert '${b ? "Beta" : "Version"} ${esc(this._ver)}' in ver  # Beta und Stabil behalten den bisherigen Text
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert ".brand div span:has(.nxb)" in css and ".brand:has(.nxb) .blogo" in css
