@@ -2,9 +2,9 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.2n10] - 2026-12-07
+## [2026.12.2n9] - 2026-12-07
 
-Zehnte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wetter, Sicherheit, Tarif und Solar-Prognose im neuen Stil. Nur mit Sponsor Max nutzbar.
+Neunte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wetter, Sicherheit, Tarif und Solar-Prognose im neuen Stil, dazu Feinschliff an den Bannern. Nur mit Sponsor Max nutzbar.
 
 ### Neu
 - **Modul 1 · Fenster & Heizung:** Der Kopf zeigt die Ersparnis von heute groß, den Stand der pausierten Räume als Chip, Kennzahlen für Pausenzeit, Wärme und Messräume sowie die bisherigen Hinweise (Sommermodus, Wetter-Anpassung, Solar) als Zeile
@@ -17,22 +17,16 @@ Zehnte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wett
 
 ### Behoben
 - **Alle neuen Köpfe · Animation:** Der Kreis um das Symbol pulste ungleichmäßig und wurde am Rand abgeschnitten; er leuchtet jetzt gleichmäßig auf und ab, Symbol und Statuspunkt laufen im selben Takt
-
-### Hinweise
-- Mit „Klassisch“ und im Tablet-Modus bleiben die bisherigen Köpfe mit Szene
-- Bei Modul 4 fällt der antippbare Ring im Kopf weg, die Zahlen stehen in den Kacheln darunter
-- Bei Modul 16 fehlt der Sonnenbogen im Kopf
-
-## [2026.12.2n9] - 2026-12-07
-
-Neunte next-Version nach Stabil 2026.12.1: Feinschliff an den neuen Bannern. Nur mit Sponsor Max nutzbar.
-
-### Behoben
 - **Modul 15 · Wartung:** Der Titel stand doppelt im Banner („Wartung“ als Überschrift und als große Zahl); jetzt erscheint er nur einmal
 - **Modul 15 · Wartung:** Bei genau einem Termin steht „1 Termin“ statt „1 Termine“
 
 ### Für Entwickler
 - `_s2Hero()` lässt die große Zahl weg, wenn sie nur der Anfang des Titels wäre (gilt für alle Module mit gemeinsamem Banner)
+
+### Hinweise
+- Mit „Klassisch“ und im Tablet-Modus bleiben die bisherigen Köpfe mit Szene
+- Bei Modul 4 fällt der antippbare Ring im Kopf weg, die Zahlen stehen in den Kacheln darunter
+- Bei Modul 16 fehlt der Sonnenbogen im Kopf
 
 ## [2026.12.2n8] - 2026-12-07
 
