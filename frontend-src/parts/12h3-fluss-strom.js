@@ -75,12 +75,21 @@
     const hs = new Date(); hs.setMinutes(0, 0, 0);
     const q = (s, e, period) => this._hass.callWS({ type: "recorder/statistics_during_period", start_time: s.toISOString(), end_time: e.toISOString(), statistic_ids: all, period, types: ["mean", "change"] });
     const live = R.cur && +hs < +R.end && +hs >= +R.s;
-    const coarse = () => Promise.all([q(R.s, live ? hs : R.end, per), live ? q(hs, R.end, "5minute").catch(() => ({})) : Promise.resolve({})]).then(([r, r5]) => ({ r, r5, per, res: "h" }));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null);
-    Promise.all([(fine ? q(R.s, R.end, "5minute").then((r5) => (Object.values(r5 || {}).some((l) => (l || []).length) ? { r: {}, r5, per, res: "5" } : coarse())).catch(coarse) : coarse()), eb])
-      .then(([{ r, r5, per: pp, res }, E]) => { cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res, ...this._efxStatCalc(nodes, r || {}, R, pp, P, r5 || {}) }, E, R, P); })
-      .catch(() => { cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
+    /* Schnell anzeigen statt alles abzuwarten: Stunden-Werte, Energiebuch und die feine 5-Minuten-Statistik laufen gleichzeitig;
+       jedes Ergebnis wird sofort gezeigt, die feinere Rechnung ersetzt die grobe, sobald sie da ist. */
+    let E = null, base = null, fineOk = false;
+    const publish = () => {
+      if (!base) return;
+      cache[key] = this._efxEbMerge({ ts: Date.now(), live: R.cur, res: base.res, ...this._efxStatCalc(nodes, base.r || {}, R, base.per, P, base.r5 || {}) }, E, R, P);
+      if (this._mdSees("ef")) this._render();
+    };
+    const coarse = () => q(R.s, live ? hs : R.end, per).then((r) => { if (!fineOk) { base = { r, r5: {}, per, res: "h" }; publish(); }
+      return live ? q(hs, R.end, "5minute").catch(() => ({})).then((r5) => { if (!fineOk) { base = { r, r5, per, res: "h" }; publish(); } }) : null; });
+    const eb = this._hass.callWS({ type: "fenster_heizung/ebuch", start: iso(R.s), end: iso(R.e), res: P.range === "day" ? "hour" : "day" }).catch(() => null).then((x) => { E = x; publish(); });
+    const fi = fine ? q(R.s, R.end, "5minute").then((r5) => { if (Object.values(r5 || {}).some((l) => (l || []).length)) { fineOk = true; base = { r: {}, r5, per, res: "5" }; publish(); } }).catch(() => {}) : Promise.resolve();
+    Promise.all([coarse(), fi, eb])
+      .catch(() => { if (!cache[key]) cache[key] = { ts: Date.now(), err: true, bars: [], cons: [], tot: null }; })
       .finally(() => { if (this._efStBusy === key) this._efStBusy = null; if (this._mdSees("ef")) this._render(); });
     return h || null;
   }
@@ -101,7 +110,7 @@
       const v = val(t, this._efxPid(n)); return n.flow === "supply" ? -Math.abs(v) : n.flow === "consume" ? Math.abs(v) : n.invert ? -v : v;
     };
     const bucket = (t) => { const d = new Date(t); return P.range === "day" ? d.getHours() : P.range === "year" ? d.getMonth() : Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(R.s.getFullYear(), R.s.getMonth(), R.s.getDate())) / 864e5 + .5); };
-    const bars = Array.from({ length: R.n }, () => ({ pv: 0, bat: 0, net: 0, oth: 0, use: 0, gen: 0, exp: 0, imp: 0, chg: 0, pvBat: 0, pvExp: 0, netBat: 0 })), cons = {}, src = {};
+    const bars = Array.from({ length: R.n }, () => ({ pv: 0, bat: 0, net: 0, oth: 0, use: 0, gen: 0, exp: 0, imp: 0, chg: 0, pvBat: 0, pvExp: 0, netBat: 0 })), cons = {}, src = {}, evb = [];
     /* tot: Herkunft im Haus (pv, bat, net, oth), dazu Netzbezug gesamt (imp), Einspeisung (exp), Akku geladen (chg) und wohin der Solarstrom ging (pvBat, pvExp) */
     const tot = { pv: 0, bat: 0, net: 0, oth: 0, use: 0, gen: 0, exp: 0, imp: 0, chg: 0, pvBat: 0, pvExp: 0, netBat: 0 };
     Object.keys(map).map(Number).sort((a, b) => a - b).forEach((t) => {
@@ -121,15 +130,29 @@
       ["pv", "bat", "net", "oth"].forEach((k) => { b[k] += m[k] * kwh; tot[k] += m[k] * kwh; }); b.use += use * kwh; tot.use += use * kwh; tot.gen += gen * kwh; tot.exp += exp * kwh;
       tot.imp += imp * kwh; tot.chg += chg * kwh; tot.pvBat += pvBat * kwh; tot.pvExp += pvExp * kwh; tot.netBat += netBat * kwh;
       b.gen += gen * kwh; b.exp += exp * kwh; b.imp += imp * kwh; b.chg += chg * kwh; b.pvBat += pvBat * kwh; b.pvExp += pvExp * kwh; b.netBat += netBat * kwh;
-      const fpv = use > 0 ? m.pv / use : 0;
+      const fpv = use > 0 ? m.pv / use : 0, fbat = use > 0 ? m.bat / use : 0;
+      const cw = [];
       nodes.forEach(({ p, n }) => {
         if (n.flow !== "consume") return;
         const eid = this._efxEid(n), ez = eid && emap[t] && isFinite(emap[t][eid]) ? Math.max(0, emap[t][eid]) : null;  // Zähler bevorzugt, sonst aus der Leistung
-        const w = ez != null ? ez : Math.max(0, nodeW(n, t)) * kwh, o = (cons[p] = cons[p] || { kwh: 0, pv: 0, meter: 0, pow: 0 });
-        o.kwh += w; o.pv += w * fpv; if (ez != null) o.meter++; else o.pow++;
+        const w = ez != null ? ez : Math.max(0, nodeW(n, t)) * kwh, o = (cons[p] = cons[p] || { kwh: 0, pv: 0, bat: 0, net: 0, meter: 0, pow: 0 });
+        o.kwh += w; o.pv += w * fpv; o.bat += w * fbat; o.net += w * Math.max(0, 1 - fpv - fbat);   /* Herkunft je Gerät: anteilig nach der Herkunft im Haus in dieser Stunde */ if (ez != null) o.meter++; else o.pow++;
+        cw.push([p, Math.max(0, nodeW(n, t))]);
       });
+      if (P.range === "day" && imp >= 1000) evb.push({ t, len: (stp[t] || 1) * 3600e3, gd: imp, nb: netBat, cw });   /* Netzbezug-Spitze: ab 1 kW aus dem Netz */
     });
-    return { bars, cons, tot, src, any: Object.keys(map).length > 0 };
+    /* C4 Ereignisse erklären: zusammenhängende Spitzen zu einem Ereignis, dazu die Geräte, die dabei am meisten liefen */
+    const events = [];
+    evb.sort((x, y) => x.t - y.t).forEach((b) => {
+      const wh = b.gd * b.len / 3600e3; let e = events[events.length - 1];
+      if (!e || b.t - e.e > b.len) { e = { s: b.t, e: b.t, peak: 0, wh: 0, nb: 0, cw: {} }; events.push(e); }
+      e.e = b.t + b.len; e.peak = Math.max(e.peak, b.gd); e.wh += wh; e.nb += b.nb * b.len / 3600e3; b.cw.forEach(([p, w]) => { e.cw[p] = (e.cw[p] || 0) + w * b.len / 3600e3; });
+    });
+    const ev = events.filter((e) => e.wh >= 100).map((e) => {
+      const tot = Object.values(e.cw).reduce((a, b) => a + b, 0), who = Object.entries(e.cw).filter(([, v]) => tot > 0 && v / tot >= .2 && v >= 60).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p]) => p);
+      return { s: e.s, e: e.e, peak: Math.round(e.peak), kwh: Math.round(e.wh / 10) / 100, who, bat: e.nb > e.wh * .35 };
+    });
+    return { bars, cons, tot, src, events: ev, any: Object.keys(map).length > 0 };
   }
   /* Haus-Energiebuch für alle Module: Abfrage (2 Minuten im Speicher) und Hilfen */
   _ebIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
@@ -179,12 +202,18 @@
   _efxConsList(P, R, H, c) {
     const L = this._efLkLoad(P, R), ln = (o) => o.pv + o.bat + o.net;
     return Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => {
-      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, meter: 0 }, lk = this._efLkFor(n, L);
+      const n = c.nodes[p], own = H.cons[p] || { kwh: 0, pv: 0, bat: 0, net: 0, meter: 0 }, lk = this._efLkFor(n, L);
       /* Modul 4/8 erst ab dem Tag, an dem das Gerät dort eingerichtet ist – liegt der Zeitraum davor, eigene Rechnung */
       const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       if (lk.k !== "own" && lk.g.first && lk.g.first < iso(R.e)) { const g = lk.g; return { p, n, src: lk.k, kwh: ln({ pv: g.pv, bat: g.bat || 0, net: g.net }), pv: g.pv, bat: g.bat || 0, net: g.net, part: g.first > iso(R.s) }; }
-      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: null, net: null };
+      return { p, n, src: own.meter ? "meter" : "pow", kwh: own.kwh, pv: own.pv, bat: own.bat || 0, net: own.net != null ? own.net : Math.max(0, own.kwh - own.pv), own: true };
     }).filter((x) => x.kwh > 0.0005 || x.src === "gs" || x.src === "wb").sort((a, b) => b.kwh - a.kwh);
+  }
+  /* C4 Ereignisse: Netzbezug-Spitzen des Tages mit Begründung */
+  _efxEvCard(H, P) {
+    if (P.range !== "day" || !H || H.err || !H.any) return "";
+    const L = (H.events || []).slice().sort((a, b) => b.peak - a.peak).slice(0, 6).sort((a, b) => a.s - b.s), hm = (t) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    return `<div class="card"><div class="efh2">${ic("alert", 16)}Ereignisse · Netzbezug-Spitzen</div>${L.length ? L.map((e) => `<div class="efsv" style="--c:#f87171"><span class="efsvt"><b>${hm(e.s)}${e.e - e.s > 6e5 ? ` – ${hm(e.e)}` : ""}</b><small>${esc(this._efxEvTxt(e))}</small></span><span class="efsvv"><b>${(Math.round(e.kwh * 10) / 10).toLocaleString("de-DE")} kWh</b><small class="efsvu">aus dem Netz</small></span></div>`).join("") : `<div class="mut sm">Heute gab es keine Spitze über 1 kW aus dem Netz.</div>`}<div class="efsvf">Ab 1 kW aus dem Netz. Die Geräte sind die, die in dieser Zeit am meisten liefen – gerechnet aus den Leistungswerten der Kacheln.</div></div>`;
   }
   _efStrom(narrow) {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P), RG = [["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]];
@@ -205,7 +234,7 @@
     /* E2 Verbraucher mit Solar-Anteil */
     const list = this._efxConsList(P, R, H, c);
     const SRC = { gs: ["Modul 4", "Werte aus Modul 4 · Gerätestrom (alle 20 s gerechnet)", "gs"], wb: ["Modul 8", "Werte aus Modul 8 · Ladestatistik", "ev"], meter: ["Zähler", "aus dem kWh-Zähler des Geräts", ""], pow: ["aus Leistung", "aus dem Leistungssensor hochgerechnet", ""] };
-    const e2 = `<div class="card"><div class="efh2">${ic("energy", 16)}Verbraucher mit Solar-Anteil</div>${list.length ? list.map((x) => {
+    const e2 = `<div class="card"><div class="efh2">${ic("energy", 16)}Woher der Strom kam · je Verbraucher</div>${list.length ? list.map((x) => {
       const col = x.n.color || EF_POS[x.p][3], s = pc(x.pv, x.kwh), S3 = SRC[x.src], three = x.bat != null;
       const tag = S3[2] ? `<button class="efsrc lnk" data-act="mdgo" data-k="${S3[2]}" title="${S3[1]}">${S3[0]} ›</button>` : `<em class="efsrc" title="${S3[1]}">${S3[0]}</em>`;
       const bar = three ? [["pv", x.pv], ["bat", x.bat], ["net", x.net]].map(([k, v]) => (v > 0 && x.kwh > 0 ? `<i class="m ${k}" style="width:${(v / x.kwh * 100).toFixed(1)}%"></i>` : "")).join("") : `<i style="width:${s}%"></i>`;
@@ -213,7 +242,7 @@
       return `<div class="efsv" style="--c:${col}"><span class="efq sm"><span class="efqi">${this._efxImgN(x.n, { on: x.kwh > 0 })}</span></span><span class="efsvt"><b>${esc(x.n.name)}${tag}</b><span class="efsvb${three ? " m3" : ""}">${bar}</span>${x.part ? `<small class="efsvp">erst ab Einrichtung in ${S3[0]}</small>` : ""}</span><span class="efsvv"><b>${f2(x.kwh)} kWh</b><small class="efsvu">verbraucht${three ? ` · ${s} % Solar` : ""}</small>${det}</span></div>`; }).join("") : `<div class="mut sm">Keine Verbraucher-Kacheln mit Leistungssensor.</div>`}
       ${list.length ? `<div class="efleg2 efsvl"><span><i style="background:#fbbf24"></i>Solar</span>${list.some((x) => x.bat != null) ? `<span><i style="background:#a78bfa"></i>Akku</span><span><i style="background:#f87171"></i>Netz</span>` : ""}</div>` : ""}
       <div class="efsvf">Ganzer Verbrauch des Geräts. Mit „Modul 4“ oder „Modul 8“ kommen die Werte direkt aus diesen Modulen (Solar, Akku, Netz), sonst rechnet Modul 19 selbst nach der Herkunft des Hausstroms in derselben Stunde.${H.live ? ` Stand ${new Date(H.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}.` : ""}${list.some((x) => x.src === "pow") ? " Mit kWh-Zähler an der Kachel wird die eigene Rechnung genauer." : ""} Quelle ändern: Kachel bearbeiten → „Werte im Strom-Reiter“.</div></div>`;
-    return `${nav}${sum}<div class="efsgrid${narrow ? " nar" : ""}"><div class="efsmain">${e1}${this._efxSrcCard(H, c)}</div><div class="efsside">${e2}${this._efxCost(T)}</div></div>`;
+    return `${nav}${sum}<div class="efsgrid${narrow ? " nar" : ""}"><div class="efsmain">${e1}${this._efxSrcCard(H, c)}</div><div class="efsside">${e2}${this._efxEvCard(H, P)}${this._efxCost(T)}</div></div>`;
   }
   /* ---------------- Woher kam der Strom? Anteile je Quelle, Netz- und Akku-Bilanz, wohin der Solarstrom ging ---------------- */
   _efxSrcCard(H, c) {
@@ -244,7 +273,46 @@
     if (this._efxCfg().today === false) return "";
     const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
     const T = H.tot, f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
-    return `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#a78bfa"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}</div>`;
+    const sk = this._efxCfg().sankey ? this._efxSankey() : "";
+    return sk + `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#a78bfa"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}${this._m3Has && this._m3Has("en") ? `<button class="efgo" data-act="mdgo" data-k="en">Energie öffnen ${ic("chev", 12)}</button>` : ""}</div>`;
+  }
+  /* A4 Mini-Sankey: Quellen (Solar, Netz, Akku) links, Ziele (Haus, Akku laden, Einspeisung) rechts, Tagessummen in kWh */
+  _efxSankey() {
+    const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
+    const T = H.tot, f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    const L = [["Solar", "#fbbf24", [["Haus", T.pv], ["Akku", T.pvBat], ["Netz", T.pvExp]]], ["Netz", "#f87171", [["Haus", T.net], ["Akku", T.netBat]]], ["Akku", "#a78bfa", [["Haus", T.bat]]]]
+      .map(([n, col, o]) => ({ n, col, o: o.filter(([, v]) => v > 0.005) })).map((x) => ({ ...x, v: x.o.reduce((a, [, v]) => a + v, 0) })).filter((x) => x.v > 0.005);
+    const tot = L.reduce((a, x) => a + x.v, 0); if (tot <= 0.01) return "";
+    const R = [["Haus", "#2dd4bf"], ["Akku", "#a78bfa"], ["Netz", "#fb7185"]].map(([n, col]) => ({ n: n === "Netz" ? "Einspeisung" : n === "Akku" ? "Akku laden" : n, k: n, col, v: L.reduce((a, x) => a + x.o.filter(([t]) => t === n).reduce((b, [, v]) => b + v, 0), 0) })).filter((x) => x.v > 0.005);
+    const W = 600, H0 = 96, gap = 6, bw = 10, X0 = 92, X1 = W - 92 - bw, MIN = 17, sc = (H0 - gap * 3) / tot;
+    let y = 4; L.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
+    y = 4; R.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
+    const oy = {}, iy = {}; let ribbons = "";
+    L.forEach((x) => { let cy = x.y; x.o.forEach(([t, v]) => { const r = R.find((q) => q.k === t); if (!r) return; const h = Math.max(1.5, v * sc), ty = (iy[t] = iy[t] == null ? r.y : iy[t]), xm = (X0 + bw + X1) / 2;
+      ribbons += `<path d="M${X0 + bw},${cy.toFixed(1)} C${xm},${cy.toFixed(1)} ${xm},${ty.toFixed(1)} ${X1},${ty.toFixed(1)} L${X1},${(ty + h).toFixed(1)} C${xm},${(ty + h).toFixed(1)} ${xm},${(cy + h).toFixed(1)} ${X0 + bw},${(cy + h).toFixed(1)}Z" fill="${x.col}" opacity=".32"><title>${esc(x.n)} → ${esc(r.n)}: ${f1(v)} kWh</title></path>`; cy += h; iy[t] += h; }); });
+    const nodes = L.map((x) => `<rect x="${X0}" y="${x.y.toFixed(1)}" width="${bw}" height="${x.h.toFixed(1)}" rx="3" fill="${x.col}"/><text x="${X0 - 8}" y="${(x.y + x.h / 2 + 4).toFixed(1)}" text-anchor="end">${esc(x.n)} ${f1(x.v)}</text>`).join("")
+      + R.map((x) => `<rect x="${X1}" y="${x.y.toFixed(1)}" width="${bw}" height="${x.h.toFixed(1)}" rx="3" fill="${x.col}"/><text x="${X1 + bw + 8}" y="${(x.y + x.h / 2 + 4).toFixed(1)}">${esc(x.n)} ${f1(x.v)}</text>`).join("");
+    return `<div class="efsk"><b>Wohin ging der Strom heute? <small>kWh</small></b><svg viewBox="0 0 ${W} ${Math.max(y, H0) + 4}" role="img" aria-label="Tagesbilanz: Solar ${f1(T.gen)} kWh, Haus ${f1(T.use)} kWh">${ribbons}${nodes}</svg></div>`;
+  }
+  /* A5 Detail-Blatt je Kachel: jetzt, heute, Herkunft, Sensor */
+  _efxDetModal() {
+    const m = this._modal, c = this._efxCfg(), n = c.nodes[m.pos]; if (!n) return "";
+    const nd = this._efxNoData(n), w = nd ? 0 : this._efxNodeW(n), a = Math.abs(w), col = n.color || EF_POS[m.pos][3] || "#2dd4bf", H = this._efxStatLoad({ range: "day", off: 0 });
+    const own = H && !H.err && H.any && H.cons && H.cons[m.pos], f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+    const rich = n.flow === "supply" ? "liefert Strom" : n.flow === "consume" ? "verbraucht" : w >= 0 ? "nimmt Strom auf" : "gibt Strom ins Haus";
+    const row = (l, v) => `<div class="vrow"><span>${l}</span><b>${v}</b></div>`;
+    const pid = this._efxPid(n), dot = this._efxDot(n);
+    return `<div class="ov" data-act="close"></div><div class="sheet efdet" role="dialog" aria-modal="true" style="--c:${col}"><div class="sh"><div><b>${esc(n.name)}</b><span>${nd ? "Keine Daten" : a < 5 ? "Ruht" : rich}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="efdn"><b style="color:${col}">${nd ? "–" : this._efxFmtW(a)}</b><small>${nd ? "" : w < -5 ? "ins Haus" : w > 5 && n.flow !== "supply" ? "zur Kachel" : ""}</small></div>
+      ${row("Heute", own && own.kwh > 0.004 ? `${f1(own.kwh)} kWh` : "–")}
+      ${own && own.kwh > 0.004 && own.pv != null && n.flow === "consume" ? row("Davon Solar", `${Math.round(Math.max(0, Math.min(1, own.pv / own.kwh)) * 100)} %`) : ""}
+      ${own && own.kwh > 0.004 && n.flow === "consume" && own.bat > 0.0005 ? row("Davon Akku", `${Math.round(Math.max(0, Math.min(1, own.bat / own.kwh)) * 100)} %`) : ""}${own && own.kwh > 0.004 && n.flow === "consume" && own.net > 0.0005 ? row("Davon Netz", `${Math.round(Math.max(0, Math.min(1, own.net / own.kwh)) * 100)} %`) : ""}
+      ${dot ? row("Status", esc(dot[1])) : ""}
+      ${(() => { const md = this._efxMode(n); return md ? row("Akku-Modus", esc(md.txt)) + (md.goal != null ? row("Ziel-Ladestand", `${md.goal} %`) : "") : ""; })()}
+      ${(() => { const au = this._efxAuto(n); return au ? row("Ladeart (Modul 8)", esc(au.txt)) : ""; })()}
+      ${(() => { const pz = this._efxPreis(n); return pz ? row("Strompreis jetzt", `<span class="efct-t ${pz.stufe}">${esc(pz.txt)}${pz.lbl ? " · " + pz.lbl : ""}</span>`) : ""; })()}
+      ${n.link ? row("Sensor", "aus den Haus-Werten") : pid ? `<button class="vrow efgm" data-act="efxmore" data-e="${esc(pid)}"><span>Sensor<small class="mut" style="display:block">${esc(pid)}</small></span><b>${ic("chev", 16)}</b></button>` : ""}
+    </div>`;
   }
   /* ---------------- W2 Vorlagen ---------------- */
   _efxTpl(id) {

@@ -6,7 +6,7 @@
      H2 Tablet-Modus: Wand-Ansicht mit breiten Kacheln und Seitenspalte (quer) bzw. Feldern darunter (hoch), Ruhebild mit Haus. */
   _efxLook() {
     const c = this._efxCfg();
-    return { banner: c.banner === "classic" ? "classic" : "band", theme: EF_THEMES.some((t) => t[0] === c.theme) ? c.theme : "nacht", shape: c.shape === "rund" ? "rund" : "kachel", mobile: ["fluss", "raster", "brett"].includes(c.mobile) ? c.mobile : "fluss" };
+    return { view: c.view === "neu" ? "neu" : "brett", banner: c.banner === "classic" ? "classic" : "band", theme: EF_THEMES.some((t) => t[0] === c.theme) ? c.theme : "nacht", shape: c.shape === "rund" ? "rund" : "kachel", mobile: ["fluss", "raster", "brett"].includes(c.mobile) ? c.mobile : "fluss" };
   }
   /* Handy-Ansicht: Einstellung für alle, auf dem Gerät mit „Ansicht“ umschaltbar (gemerkt pro Gerät) */
   _efMob() { let v = ""; try { v = localStorage.getItem("fh_ef_mob") || ""; } catch (_) { /* egal */ } return ["fluss", "raster", "brett"].includes(v) ? v : this._efxLook().mobile; }
@@ -44,7 +44,7 @@
   _efxBand(items, o) {
     const mix = this._efMix || { tot: 0 }, night = this._efxNight(), narrow = o.narrow, key = Math.floor(Date.now() / 10000) + "|" + (this._efBandV || 0) + "|" + (narrow ? 1 : 0) + "|" + (this._efLight() ? 1 : 0);
     if (this._efBandC && this._efBandC.k === key) return this._efBandC.h;
-    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = 100, an = this._rkCfg().anim;
+    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = narrow ? 100 : 116,  /* tiefer, damit Sponsor- und Advent-Chip oben rechts den Haus-Ring nicht berühren */ an = this._rkCfg().anim;
     const f = (w) => Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
     const inn = items.filter((x) => x.on && x.w < 0), out = items.filter((x) => x.on && x.w > 0);
     const band = (x, d) => { const k = f(x.w), sw = (2 + 6 * k).toFixed(1), dur = (3.2 - 2 * k).toFixed(2);
@@ -59,7 +59,7 @@
         <g transform="translate(${hx},${hy})"><circle r="56" fill="url(#efbglow)"/>${this._efxRingSvg(mix, 36, 6)}<circle r="29" fill="rgba(255,255,255,.07)"/>${house}</g>
         <defs><linearGradient id="efbfade" x1="0" x2="1"><stop offset="${narrow ? .38 : .08}" stop-color="#fff" stop-opacity="0"/><stop offset="${narrow ? .62 : .4}" stop-color="#fff"/></linearGradient><mask id="efbmask"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#efbfade)"/></mask><radialGradient id="efbglow"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient></defs></svg>
       ${this._efxBadge()}<div class="efbt"><div class="lbl">${ic("energy", 15)}${esc(o.lbl)}</div><div class="big">${esc(o.big)}<small>${esc(o.unit || "")}</small></div>${this._efxBar(mix)}
-      ${o.chips.length ? `<div class="chips">${o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`;
+      <div class="chips">${narrow ? "" : o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div></div>`;  /* Chip-Zeile immer da (auch leer): dort landet der Advents-Chip, links unter dem Wert */
     this._efBandC = { k: key, h }; return h;
   }
   /* ---------------- H1 · Handy A: Fluss-Spalte ---------------- */

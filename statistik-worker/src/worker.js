@@ -11,10 +11,11 @@
 import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
+import { REL_MAX_BODY, REL_CSS, relIngest, relDash } from "./release.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 16, patch: 0, date: "2026-12-05" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 17, patch: 0, date: "2026-12-07" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“
@@ -437,6 +438,14 @@ async function ingest(req, env, url) {
   if (req.method === "GET" && url.pathname === "/v1/surveys") {   /* Build 14: für alle dieselbe Liste, ohne Angaben zur Installation */
     return json(200, { ok: true, surveys: await surveyList(env.DB, S(Date.now()), url.searchParams.get("test") || "") });
   }
+  if (req.method === "POST" && (url.pathname === "/v1/release/plan" || url.pathname === "/v1/release/result")) {   /* Build 17: nur die GitHub Action mit RELEASE_TOKEN */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > REL_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    const res = await relIngest(env.DB, env, req, url.pathname, d, Date.now());
+    return json(res.code, res.body);
+  }
   if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/errors/log", "/v1/errors/log/forget", "/v1/surveys/answer", "/v1/surveys/forget"].includes(url.pathname)) return json(404, { ok: false });
   const raw = await req.arrayBuffer();
   const max = url.pathname === "/v1/errors" ? ERR_MAX_BODY : url.pathname === "/v1/errors/log" ? LOG_MAX_BODY : url.pathname === "/v1/surveys/answer" ? ANSWER_MAX_BODY : MAX_BODY;
@@ -483,7 +492,7 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>${title}</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}</style></head><body><div class="w">
 <div class="ban"><div><h1>Strom &amp; Wärme · Statistik</h1><small>${sub}</small></div>${banChips(today)}</div>${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
@@ -495,8 +504,9 @@ async function dashboard(req, env, url) {
   const xm = /^\/export\/([a-z]{2,12})\.csv$/.exec(url.pathname), sm = url.pathname === "/system";
   const lm = /^\/protokolle(?:\/([0-9a-f]{8}-[0-9a-f]{4})(\.json)?)?\/?$/.exec(url.pathname);   /* Build 15 */
   const um = /^\/umfragen(?:\/(neu|[0-9a-f]{12})(\.csv)?)?\/?$/.exec(url.pathname);   /* Build 14 */
-  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]));
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !(xm && EXPORTS.includes(xm[1])))) return json(404, { ok: false });
+  const rl = /^\/release\/?$/.test(url.pathname);   /* Build 17 */
+  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl);
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !(xm && EXPORTS.includes(xm[1])))) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   const today = S(Date.now());
   if (sm) {   /* Build 13 · Reiter System */
@@ -518,6 +528,11 @@ async function dashboard(req, env, url) {
     const origin = req.headers.get("origin"), site = req.headers.get("sec-fetch-site");
     if ((origin && origin !== `https://${env.DASH_HOST}`) || (!origin && site !== "same-origin")) return new Response("Fremde Herkunft", { status: 403, headers: { "cache-control": "no-store" } });
     try { form = await req.formData(); } catch { return json(400, { ok: false }); }
+  }
+  if (rl) {   /* Build 17 · Reiter Release */
+    const res = await relDash({ DB: env.DB, env, form, nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    return html(withWarn(page("Release · Strom &amp; Wärme", res.html, today, null, "l", "Release-Plan · was aus beta und next nach main kommt", "Nur für dich sichtbar (Cloudflare Access). Der Katalog kommt aus pakete.yml auf beta und next; „Zusammenstellen“ startet die GitHub Action."), chk));
   }
   if (um) {   /* Build 14 · Reiter Umfragen */
     const res = await surveyDash({ DB: env.DB, id: um[1] || "", csvOnly: !!um[2], form, query: Object.fromEntries(url.searchParams), nowMs: Date.now(), modules: MODULES });

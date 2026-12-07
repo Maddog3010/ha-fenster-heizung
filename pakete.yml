@@ -1,0 +1,277 @@
+# Paket-Katalog für Strom & Wärme
+# ------------------------------------------------------------------
+# Jede Änderung auf `beta` und `next` gehört zu genau einem Paket.
+# Aus dieser Datei entsteht das Auswahl-Issue „Release-Plan …“:
+# Du hakst Pakete an, die Action übernimmt sie nach `main`.
+#
+# Felder
+#   id          Kennung, auch als Zeile „Paket: <id>“ in jeder Commit-Nachricht
+#   name        Was es ist, so wie es im Release-Text steht
+#   art         korrektur | funktion | optik | technik
+#   modul       Modulnummer (0–22) oder „alle“
+#   kanal       beta | next | beide   (next = nur Sponsor Max)
+#   versionen   Testversionen, in denen das Paket steckt
+#   commits     Commits je Zweig, in dieser Reihenfolge übernehmen
+#   braucht     Pakete, ohne die es nicht läuft  → werden mit angehakt
+#   ruhend      Pakete, deren Code mitkommt, aber ohne sie unsichtbar bleibt
+#   schon_in_main  Dateien, die main schon in der fertigen Fassung hat (werden nicht angefasst)
+#   risiko      gering | mittel | hoch
+#   ab_werk     an | aus  (ist das Paket nach dem Update sofort sichtbar?)
+#   getestet    Datum der letzten Testversion
+#   status      offen | in-main (Version) | nur-next
+#   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
+# ------------------------------------------------------------------
+
+stand: 2026-12-07
+seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
+main: 2026.12.1
+beta: 2026.12.2b1
+next: 2026.12.2n1
+
+pakete:
+
+  # ================================================================
+  # OFFEN – kann in die nächste stabile Version
+  # ================================================================
+
+  - id: m10-garten
+    name: Modul 10 Garten & Bewässerung v0.2 bis Build 12
+    art: funktion
+    modul: 10
+    kanal: beide
+    versionen: [2026.12.1b7, 2026.12.1b9-b18]
+    commits:
+      beta: ["dceff37", "bd4b407", "7c34f60", "8009910", "af31204", "fc21dd7", "975e608", "cbf6289", "a84937b", "f011056", "df68988", "fc71d11"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: aus  # Modul ist „In Entwicklung“ und muss eingeschaltet werden
+    getestet: 2026-12-03
+    status: offen
+    weglassen: Modul 10 bleibt in der stabilen Version die Konzept-Seite. Nichts anderes hängt daran.
+
+  # Haus-Akte (Lab „Garantien aus der Haus-Akte“, nur Sponsor Max, ab Werk aus).
+  # Alle Teile bauen auf hausakte-garantien auf.
+  - id: hausakte-garantien
+    name: Haus-Akte – Garantien in Modul 15 und Lab-Karte (Grundlage)
+    art: funktion
+    modul: 15
+    kanal: beide
+    versionen: [2026.12.1b19, 2026.12.1b22, 2026.12.1b23]
+    commits:
+      beta: ["75ac95c", "8807587", "66c2d35"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-03
+    status: offen
+    weglassen: Kein Garantie-Lab. Alle anderen Haus-Akte-Teile fallen damit auch weg.
+
+  - id: hausakte-briefing
+    name: Haus-Akte – Garantie-Hinweis im Morgen-Briefing
+    art: funktion
+    modul: 15
+    kanal: beide
+    versionen: [2026.12.1b20]
+    commits:
+      beta: ["5cf09c6"]
+    braucht: [hausakte-garantien]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-03
+    status: offen
+    weglassen: Das Morgen-Briefing nennt keine ablaufenden Garantien.
+
+  - id: hausakte-geraete
+    name: Haus-Akte – Geräte, Rauchmelder-Alter in Modul 11 und 15, Steckbrief in Modul 19
+    art: funktion
+    modul: 15
+    kanal: beide
+    versionen: [2026.12.1b24, 2026.12.1b25-b27]
+    commits:
+      beta: ["8e100e5", "a2a0494", "173014c", "961c52a"]
+    braucht: [hausakte-garantien]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-04
+    status: offen
+    hinweis: Der Modul-19-Teil (Steckbrief-Schild) liegt seit 2026.12.1 schon ruhend auf main und wird damit sichtbar.
+    schon_in_main: [frontend-src/parts/12h-fluss.js, frontend-src/parts/07-assistent-diagnose.js, custom_components/fenster_heizung/hausfluss.py, tests/test_hausfluss_ha.py]
+    weglassen: Nur Garantien, keine Geräte. Kein Rauchmelder-Alter, kein Steckbrief in Modul 19.
+
+  - id: hausakte-meldungen
+    name: Haus-Akte – Meldungen öffnen die Haus-Akte, „Beleg scannen“
+    art: funktion
+    modul: 15
+    kanal: beide
+    versionen: [2026.12.1b28]
+    commits:
+      beta: ["9d5f724"]
+    braucht: [hausakte-geraete]
+    ruhend: []
+    schon_in_main: [frontend-src/parts/12h-fluss.js]
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-04
+    status: offen
+    weglassen: Meldungen bleiben reine Texte ohne Weg in die App.
+
+  - id: hausakte-unwetter
+    name: Haus-Akte – nach dem Unwetter fragt Modul 9 nach Schäden
+    art: funktion
+    modul: 9
+    kanal: beide
+    versionen: [2026.12.1b29]
+    commits:
+      beta: ["70f1a3f"]
+    braucht: [hausakte-meldungen]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-04
+    status: offen
+    weglassen: Nach einem Unwetter kommt keine Schadens-Frage.
+
+  - id: m1-raumsensor
+    name: Modul 1 – Raumsensor ans Thermostat senden, echte Ventilstellung
+    art: funktion
+    modul: 1
+    kanal: beide
+    versionen: [2026.12.1b36]
+    commits:
+      beta: ["09b6fde", "9f698e5", "536ab1b"]
+    braucht: []
+    ruhend: []
+    risiko: mittel  # greift in die Heizregelung ein
+    ab_werk: aus
+    getestet: 2026-12-05
+    status: offen
+    weglassen: Thermostate messen weiter selbst. Nichts anderes hängt daran.
+
+  # ================================================================
+  # NUR NEXT – Neuaufbau, nur Sponsor Max
+  # ================================================================
+
+  - id: kern-dienst
+    name: Neuaufbau P1 – Kern-Dienst, Fähigkeiten-Register, Speicher-Katalog, Kanal next
+    art: technik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.1n1-n4]
+    commits:
+      next: ["b994ffa", "7924ad8", "5d58618", "9c10221", "d9bdab3", "8bba1a1", "db64986", "d8c1007", "b32c75a"]
+    braucht: []
+    ruhend: []
+    risiko: hoch  # Grundlage des Neuaufbaus
+    ab_werk: an
+    getestet: 2026-12-05
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: startseite-neu
+    name: Neuaufbau P2 – Startseite Neu (Kopf, Kennzahlen, Zeilen, Tablet)
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.1n5-n7]
+    commits:
+      next: ["1234f68", "f681334", "161269a"]
+    braucht: [kern-dienst]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an  # Schalter Neu / Klassisch
+    getestet: 2026-12-05
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  # ================================================================
+  # SCHON IN MAIN – nur zur Übersicht, im Issue mit ✔
+  # ================================================================
+
+  - id: m19-hausfluss
+    name: Modul 19 Hausfluss v1.2 bis v1.5
+    art: funktion
+    modul: 19
+    kanal: beide
+    versionen: [2026.12.1b37-b51, 2026.12.1n8-n21]
+    commits:
+      beta: ["41ab510", "cb4b861", "1a7f8b7", "acea355", "a1c5122", "dbe388a", "0be4b09", "7c529cb", "65f4c5d", "fad5d06", "24f953a", "e9f3cd9", "0f9e881", "d4ca892", "e216238"]
+      next: ["2f8bf23", "6ead38b", "e4d89b8", "5c771ab", "9323e58", "2d3bc91", "deb6673", "2544064", "124b239", "1ec5f34", "2e23ec9", "d2d14d7", "05a3598", "f6799af"]
+      main: ["a84e264", "01bb3d7", "1ce7a9f", "633424c", "d618bb8", "c1d4594", "7f77da1", "7851d2f", "cc61bdd", "e80705c", "2138dbb", "8b8b487", "5c272a3", "cebc182", "1e6d158"]
+    braucht: []
+    ruhend: [hausakte-geraete]
+    risiko: mittel
+    ab_werk: an  # Neue Ansicht ist eine Auswahl, Standard „wie bisher“
+    getestet: 2026-12-06
+    status: in-main (2026.12.1)
+
+  - id: m4-speicherkosten
+    name: Modul 4 – Speicherkosten automatisch
+    art: funktion
+    modul: 4
+    kanal: beide
+    versionen: [2026.12.1b21]
+    commits: { beta: ["3874f29"], main: ["dfcd427"] }
+    status: in-main (2026.12.1)
+
+  - id: m17-muell
+    name: Modul 17 – Sensor je Abfallart, Einrichtungs-Hilfe, Reiter
+    art: funktion
+    modul: 17
+    kanal: beide
+    versionen: [2026.12.1b1]
+    commits: { beta: ["9d7d39e"], main: ["ee09f84"] }
+    status: in-main (2026.12.1)
+
+  - id: m20-positionen
+    name: Modul 20 – weitere Positionen im Preis
+    art: funktion
+    modul: 20
+    kanal: beide
+    versionen: [2026.12.1b3]
+    commits: { beta: ["939900a"], main: ["79c2910"] }
+    status: in-main (2026.12.1)
+
+  - id: statistik-tagesprotokoll
+    name: Fehlerprotokoll – Tagesprotokoll (Statistik Build 15)
+    art: technik
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.1b5]
+    commits: { beta: ["d76c082"], main: ["9546494"] }
+    status: in-main (2026.12.1)
+
+  - id: m1-fenster-unveraendert
+    name: Modul 1 – „Heizung unverändert lassen“ bei offenem Fenster
+    art: funktion
+    modul: 1
+    kanal: beide
+    versionen: [2026.12.1b34]
+    commits: { beta: ["51f1ef7"], main: ["45a1a92"] }
+    status: in-main (2026.12.1)
+
+  - id: fix-heatcool
+    name: Modul 1 – Thermostate im Modus heat_cool
+    art: korrektur
+    modul: 1
+    kanal: beide
+    versionen: [2026.12.1b33]
+    commits: { beta: ["0d7fe20"], main: ["c622526"] }
+    status: in-main (2026.12.1)
+
+  # Korrekturen, die als Hotfix 2026.11.5.x direkt auf main kamen
+  - { id: fix-m20-dialoge,       name: Modul 20 – Dialog-Eingaben,           art: korrektur, modul: 20, versionen: [2026.12.1b2],  commits: { beta: ["ec4e2a0"], main: ["830f19b"] }, status: in-main (2026.11.5.1) }
+  - { id: fix-thermostat-5grad,  name: Modul 1 – Thermostat nicht auf 5 °C,  art: korrektur, modul: 1,  versionen: [2026.12.1b4],  commits: { beta: ["ae09835"], main: ["d49fb3e"] }, status: in-main (2026.11.5.2) }
+  - { id: theme-weihnachten,     name: Weihnachts-Theme in allen Modulen,    art: optik,     modul: alle, versionen: [2026.12.1b5, 2026.12.1b6], commits: { beta: ["cad7551", "9ee9dca"], main: ["77e746e"] }, status: in-main (2026.11.5.3) }
+  - { id: wunsch-entfernt,       name: Wunsch des Monats entfernt,           art: technik,   modul: alle, versionen: [2026.12.1b7],  commits: { beta: ["88e9765", "a926b61", "a53594b"], main: ["9b47ead"] }, status: in-main (2026.11.5.4) }
+  - { id: fix-m20-put,           name: Modul 20 – Abrechnung put abgesichert, art: korrektur, modul: 20, versionen: [2026.12.1b8],  commits: { beta: ["bbf127b"], main: ["17edccb"] }, status: in-main (2026.11.5.5) }
+  - { id: m8-preissperre,        name: Modul 8 – Preissperre,                art: funktion,  modul: 8,  versionen: [2026.12.1b30], commits: { beta: ["30a8207"], main: ["c83d34a"] }, status: in-main (2026.11.5.6) }
+  - { id: fix-zugangsdaten,      name: Zugangsdaten aus Fehlerberichten,     art: korrektur, modul: alle, versionen: [2026.12.1b31], commits: { beta: ["c56b049"], main: ["1c03844"] }, status: in-main (2026.11.5.7) }
+  - { id: m8-guenstig-bis,       name: Modul 8 – „Günstig bis“, Einstellungen gegliedert, art: funktion, modul: 8, versionen: [2026.12.1b32], commits: { beta: ["ce287e7", "633cae7"], main: ["558a31d", "b3cb7ee"] }, status: in-main (2026.11.5.8) }
+  - { id: umfragen-screenshots,  name: Umfragen mit Screenshots,             art: funktion,  modul: alle, versionen: [2026.12.1b35], commits: { beta: ["eb06f3e"], main: ["f53f8d9"] }, status: in-main (2026.11.5.9) }
+
+  # Reine Versionswechsel, nie übernehmen
+  - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }

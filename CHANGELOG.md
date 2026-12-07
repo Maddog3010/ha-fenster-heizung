@@ -2,9 +2,9 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.1n8] - 2026-12-07
+## [2026.12.2n2] - 2026-12-07
 
-Achte next-Version: Modul 17 im neuen Stil. Nur mit Sponsor Max nutzbar.
+Zweite next-Version nach Stabil 2026.12.1: Modul 17 im neuen Stil. Nur mit Sponsor Max nutzbar.
 
 ### Neu
 - **Modul 17 · Müllabfuhr:** Der Banner oben zeigt bei „Startseite: Neu“ Statuschip, große Überschrift und Knöpfe aus den gemeinsamen Bausteinen statt der Straßenszene
@@ -14,6 +14,294 @@ Achte next-Version: Modul 17 im neuen Stil. Nur mit Sponsor Max nutzbar.
 
 ### Hinweise
 - Mit „Klassisch“ bleibt der Banner mit Szene wie bisher
+
+## [2026.12.2n1] - 2026-12-07
+
+Next-Version (nur Sponsor Max) auf Basis von `2026.12.1n21`, jetzt mit dem Stand der stabilen `2026.12.1`. Inhaltlich gleich wie `2026.12.1n21`.
+
+### Geändert
+- **Versionsnummer:** next zählt ab jetzt mit `2026.12.2n…` weiter. Mit `2026.12.1n…` wurde die stabile `2026.12.1` als Update angeboten, weil eine next-Version als älter gilt als die stabile Version mit derselben Nummer.
+
+### Für Entwickler
+- `main` (stabil `2026.12.1`) in `next` übernommen. Alle Code-Änderungen aus `main` waren schon enthalten; neu sind nur die Changelog-Einträge `2026.11.5.1` bis `2026.12.1` und die Banner in `docs/`.
+
+### Hinweise
+- Wer `2026.12.1` (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next.
+
+## [2026.12.1] - 2026-12-07
+
+Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
+
+### Neu
+- **Modul 19 · Hausfluss v1.2 „Fundament“:** Die Flüsse werden im Backend gerechnet und kommen fertig ins Dashboard (ruhiger, weniger Last am Tablet). Werte werden über rund 10 Sekunden geglättet, eine Linie erscheint ab 30 W. Eine Bilanz-Prüfung meldet verdrehte Vorzeichen, Kacheln aus dem Schnellstart folgen den Haus-Werten (Einstellungen → Haus → Energiequellen), neue Sensoren für Automationen (Hausverbrauch, Solar, Netz, Autarkie, Eigenverbrauch, Bilanz). Fällt der Rechner aus, rechnet das Dashboard wie bisher selbst.
+- **Modul 19 · v1.3 „Optik 2.0“:** Teilchen auf den Linien (Anzahl und Tempo folgen der Leistung), ein gemeinsamer Zeichen-Takt, Detail-Blatt beim Antippen einer Kachel, Mini-Sankey „Heute“ und Muster statt nur Farbe für Farbsehschwäche. Standard bleibt „Wie bisher“.
+- **Modul 19 · v1.4 „Verbindungen“:** Strompreis am Netz-Symbol mit Einordnung günstig/mittel/teuer, Weg in Modul 3, Ladeart aus Modul 8 am Auto-Symbol, Akku-Modus (PV laden, Halten, Haus aus Batterie, Netzladen) mit optionalem Ziel-Ladestand, Ladestand des Akkus in Prozent.
+- **Modul 19 · v1.5 „Neue Ansicht“ (zur Auswahl):** Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Jetzt-Tipp, „Heute: woher → wohin“, Zeitreise mit Tag wählen, Abspielen und Prognose-Linie aus Modul 16, „In 2 Stunden“ (Blick nach vorn) und erklärte Netzbezug-Spitzen. Auch auf dem Handy und in der Wand-Ansicht. Einschalten unter Einstellungen → Linien → „Ansicht am Computer“.
+- **Modul 19 · Startseite:** Neue Kompaktkarte „Hausfluss“ und eine Kachel mit „Haus jetzt · % eigen · Akku %“. In der Ruhe-Ansicht eine Statuszeile wie „Haus läuft aus dem Akku · reicht bis 18:24“ (neues Feld „Kapazität (kWh)“ am Akku). Im Strom-Reiter zeigt jeder Verbraucher, woher sein Strom kam.
+- **Modul 4 · Speicherkosten „Automatisch“:** Der Speicher wird nicht mehr als gratis gerechnet. Sonnenstrom zählt mit der Einspeisevergütung, Netzstrom mit dem Strompreis, dazu der Verlust (Standard 90 %). Neue Kachel „Speicher kostet aktuell“. Wer „Fester Wert“ oder „Kostenlos“ nutzt, behält seine Einstellung und bekommt nur einen Tipp.
+- **Modul 17 · Müllabfuhr:** Sensor je Abfallart (z. B. Waste Collection Schedule), Sensor-Prüfung, Einrichtungs-Hilfe, „Zustand der Quellen“, „Titel testen“ und Einstellungen in fünf Reitern. Meldung unter „Reparaturen“, wenn eine Quelle ausfällt.
+- **Modul 20 · Abrechnungen:** Weitere Positionen im Preis (Netznutzung, Anbietergebühr, Reduzierung §14a EnWG, eigene Positionen) je Tag, Monat oder Jahr. Die Summe fließt in Kosten, Hochrechnung und Rechnungsprüfung ein.
+- **Modul 1 · „Heizung unverändert lassen“:** Neue Wahl bei „Aktion bei offenem Fenster“, je Raum, z. B. für eine träge Fußbodenheizung. Bestehende Räume ändern sich nicht.
+- **Fehlerprotokoll · Tagesprotokoll:** Wer Fehlerberichte sendet, kann zusätzlich einmal am Tag ein bereinigtes Tagesprotokoll erlauben (Einstellungen → System → Fehlerprotokoll, eigene Frage, Standard aus). Auf dem Server liegt je Kennung nur eine Datei, nach 30 Tagen wird sie gelöscht.
+
+### Behoben
+- **Modul 1:** Thermostate im Modus „heat_cool“ (z. B. manche Tuya-Raumthermostate) wurden bei offenem Fenster nicht abgesenkt und folgten weder Zeitplan noch Abwesenheit.
+- **Modul 17:** Ein gemeinsamer Abholtermin wie „Papier / Gelber Sack“ gilt jetzt für alle genannten Abfallarten.
+- **Modul 19:** Kein Flackern der Kreise mehr, Kreise und Beschriftungen bleiben im Rahmen, Detail-Blatt öffnet ohne „Fehler bei efxdet“, Advents-Chip überdeckt das Haus nicht mehr.
+- **Seitenposition:** Beim Neuaufbau einer Seite bleibt die Scrollposition erhalten.
+
+### Für Entwickler
+- Neu `hausfluss_logic.py` (ohne Home Assistant) mit Tests, Live-Abo `fenster_heizung/ef_live`.
+- Die Statistik-Worker-Teile von Build 15 und 16 sind seit `2026.11.5.9` in `main`; die Migration `migrate-build15.sql` muss vor dem Tagesprotokoll ausgeführt sein.
+
+### Hinweise
+- **Noch in der Beta:** Modul 10 Garten & Bewässerung, Garantien und Geräte aus der Haus-Akte sowie „Raumsensor ans Thermostat senden“ bleiben Testversion.
+- **Modul 19:** Die Neue Ansicht ist eine Auswahl, Standard bleibt „Brett (wie bisher)“. Modul 19 bleibt nur für Sponsoren.
+- Nach dem Update Home Assistant neu starten und die Seite neu laden.
+
+## [2026.11.5.9] - 2026-12-05
+
+Ergänzung zu `2026.11.5.8`.
+
+### Neu
+- **Umfragen mit Screenshots:** Fragen können jetzt bis zu drei Bilder zeigen, z. B. von einer neuen Funktion. Antippen vergrößert das Bild. Home Assistant holt die Bilder vom Statistik-Server.
+
+## [2026.11.5.8] - 2026-12-04
+
+Ergänzung zu `2026.11.5.7`.
+
+### Geändert
+- **Modul 8:** „Hausbatterie und Strompreis“ ist gegliedert in „Hausakku“, „Günstiger Strom“ und „Teurer Strom“. Zugehörige Werte sind eingerückt.
+- **Modul 8:** Die Einstellung „Höchster Preis“ unter „Bei günstigem Preis mit Netzstrom laden“ heißt jetzt „Günstig bis“. So wird sie nicht mehr mit der Preissperre verwechselt. Die Funktion ist unverändert.
+
+## [2026.11.5.7] - 2026-12-04
+
+Korrektur zu `2026.11.5.6`.
+
+### Sicherheit
+- **Fehlerberichte:** Die Meldung eines anderen Dienstes konnte Zugangsdaten enthalten (z. B. den Anmeldeschlüssel von Tado) und so in die Fehler-Statistik gelangen. Schlüssel, Passwörter und Abfrage-Teile von Adressen werden jetzt aus Fehlerberichten, Diagnoseprotokoll, Support-Bericht und auf dem Statistik-Server entfernt. **Wer Tado nutzt und Fehlerberichte sendet, sollte Tado in Home Assistant neu anmelden.**
+
+### Behoben
+- **Modul 1:** Ist die Tado-Cloud nicht erreichbar, gilt das nicht mehr als Programmfehler. Der Befehl wird später wiederholt (Fehler-ID 17e961a1b5b3).
+
+### Geändert
+- **Modul 8:** Der Schalter „Netzstrom nur bei günstigem Preis“ heißt jetzt „Bei günstigem Preis mit Netzstrom laden“. Die Funktion ist unverändert.
+
+## [2026.11.5.6] - 2026-12-04
+
+Ergänzung zu `2026.11.5.5`.
+
+### Neu
+- **Modul 8 · Preissperre:** Über einer frei wählbaren Grenze (1 bis 200 ct/kWh) wird nicht mit Netzstrom geladen. Sonnenüberschuss lädt weiter, „Sonne + Netz“ verhält sich dann wie „Sonne“, ohne Nachlauf aus dem Netz. „Voll“ und Schnellstart werden nie gesperrt. „Trotzdem laden“ hebt die Sperre bis zum Abstecken auf. Ladeplan und Standard-Abfahrt bleiben gesperrt und warnen (Anzeige und Meldung „Ladeplan“), wenn das Ziel nicht erreicht wird; mit „Ladeplan darf die Sperre durchbrechen“ laden sie trotzdem. Ohne Strompreis greift die Sperre nicht. Standardmäßig aus: Einstellungen in Modul 8 › Hausbatterie und Strompreis.
+
+## [2026.11.5.5] - 2026-12-01
+
+Korrektur zu `2026.11.5.4`.
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Dialog konnte in seltenen Fällen „TypeError: undefined is not an object“ auftreten (Fehler-ID 5bd51e6dded3), wenn der Dialog gerade neu aufgebaut wurde oder ein Eingabefeld keinen Namen hatte. Solche Eingaben werden jetzt übergangen.
+
+### Geändert
+- **Fehlerprotokoll:** Bei Fehlern der Oberfläche bleibt der Name der fehlenden Eigenschaft in der Meldung stehen (z. B. „evaluating 'm.f'“). Das ist Programmcode und keine persönliche Angabe. Bisher wurde er zu „…“ gekürzt, und der Fehler ließ sich nicht eindeutig zuordnen. Texte, Zahlen, Adressen und Entitäten werden weiter entfernt.
+
+## [2026.11.5.4] - 2026-12-01
+
+Korrektur zu `2026.11.5.3`.
+
+### Entfernt
+- **Wunsch des Monats.** Die Karte „Wunsch des Monats“ im Sponsor-Bereich (Lounge), der Knopf „Wunsch des Monats“ / „Jetzt abstimmen“ im Kopf und der Eintrag in der Extras-Liste sind weg. Damit entfällt auch das Laden von `wunsch.json` und der GitHub-Stimmen. Energie-Coach, Monatsbericht und Abzeichen bleiben unverändert.
+
+## [2026.11.5.3] - 2026-12-01
+
+Korrektur zu `2026.11.5.2`.
+
+### Behoben
+- **Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19.** Diese Module haben eigene Banner, an die sich die Deko nicht hängte. Jetzt bekommen auch sie die Lichterkette, den Schnee (wenn eingeschaltet) und den Kranz-Chip mit Countdown. Der Chip steht in der Chip-Reihe, sonst oben rechts im Banner; ein Tipp darauf öffnet den Adventskalender.
+
+## [2026.11.5.2] - 2026-11-30
+
+Korrektur zu `2026.11.5.1`.
+
+### Behoben
+- **Fenster & Heizung: Thermostat blieb nach dem Lüften auf 5 °C.** Drei Ursachen sind behoben: (1) Ein Thermostat, das beim Schließen des Fensters kurz nicht erreichbar war, wurde vergessen und nie zurückgestellt; er bleibt jetzt vorgemerkt und wird jede Minute (bis zu zwei Stunden) erneut versucht. (2) Ging der Heizungs-Sensor zwischendurch auf „aus“, blieben die Thermostate auf Absenkung; sie werden jetzt trotzdem zurückgestellt. (3) Übernimmt ein Gerät den Befehl nicht (manche Homematic-, Shelly- und Danfoss-Thermostate), wird 90 Sekunden später geprüft und der Zielwert erneut gesendet; vom Nutzer verstellte Werte bleiben unberührt. Alles steht im Fehlerprotokoll.
+
+## [2026.11.5.1] - 2026-11-30
+
+Korrektur zu `2026.11.5`.
+
+### Behoben
+- **Modul 20 · Abrechnungen:** Was du im Vertragsdialog (und in den anderen Dialogen von Modul 20) gerade tippst, ging verloren, wenn sich im Hintergrund die Daten aktualisierten. Eingaben werden jetzt sofort gemerkt, und das Feld mit dem Cursor bleibt beim Neuaufbau aktiv.
+
+## [2026.12.1n21] - 2026-12-06
+
+Einundzwanzigste next-Version: Korrekturen für die Neue Ansicht von Modul 19 auf dem Handy. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Modul 19 · Banner auf dem Handy:** Der Advents-Chip (Weihnachts-Theme) sitzt links unter dem Wert und liegt nicht mehr über dem Haus-Kreis
+- **Modul 19 · Heute: woher → wohin:** Nur noch größere Abschnitte tragen ihren Namen am Balken, kleinere stehen als Legende darunter. Nichts liegt mehr übereinander
+- **Modul 19 · Blick nach vorn:** Klarere Beschriftung („Hausverbrauch in 2 h“, „Sonne in 2 h“, „Akku entlädt · dann 6 %“ statt „Haus erwartet“ und „entlädt → 6 %“), kürzere Fußzeile mit mehr Abstand
+- **Seitenposition:** Beim Neuaufbau einer Seite merkt sich das Panel die Scrollposition und stellt sie wieder her, solange Modul, Reiter und Zeitraum gleich bleiben (gegen das Ruckeln ganz unten)
+
+## [2026.12.1n20] - 2026-12-06
+
+Zwanzigste next-Version: Die Neue Ansicht von Modul 19 gibt es jetzt auch auf dem Handy und in der Wand-Ansicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Neue Ansicht auf dem Handy:** Quellen als Kreise oben, darunter das Haus, die Verbraucher in zwei Spalten mit einem Strang aus dem Haus. Darunter Jetzt-Tipp, Blick nach vorn, „Heute: woher → wohin“ und Zeitreise. Der Schalter „Ansicht: Fluss/Raster/Brett“ entfällt, solange die Neue Ansicht gewählt ist
+- **Modul 19 · Neue Ansicht in der Wand-Ansicht:** Quer wie am Computer, aber kompakter und ohne Scrollen (passt sich der Höhe über dem Dock an), die Linien laufen unter den Kreisen zu den Karten. Hoch wie auf dem Handy, größer, mit Kennzahlen und Jetzt-Tipp darunter
+
+### Geändert
+- Leere Textfelder am Haus werden in der Neuen Ansicht ausgeblendet (kein grauer Strich mehr unter dem Kreis)
+
+## [2026.12.1n19] - 2026-12-06
+
+Neunzehnte next-Version: Modul 19 mit Blick nach vorn („In 2 Stunden“) und erklärten Netzbezug-Spitzen. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Blick nach vorn (C3):** Neue Karte „In 2 Stunden“ mit den Reitern Jetzt, +1 h, +2 h und +4 h: erwartete Sonne aus Modul 16, Haus aus dem Tagesprofil der letzten drei Tage, Preis aus Modul 14 und ein gerechneter Akku-Verlauf (mit der Kapazität am Akku auch in Prozent). Dazu ein Tipp wie „Spülmaschine jetzt starten, in 2 h reicht die Sonne nicht mehr“
+- **Modul 19 · Ereignisse (C4):** Netzbezug-Spitzen ab 1 kW werden erklärt („2,8 kW aus dem Netz: Auto Wallbox + Waschmaschine“). In der Zeitreise markiert ein rotes Dreieck den Beginn, ein Tipp darauf springt zur Uhrzeit. Im Strom-Reiter listet die neue Karte „Ereignisse · Netzbezug-Spitzen“ die größten Spitzen des Tages
+
+## [2026.12.1n18] - 2026-12-06
+
+Achtzehnte next-Version: Modul 19 mit Prognose-Linie in der Zeitreise und Herkunft je Verbraucher. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Zeitreise:** Eine gepunktete „erwartet“-Linie zeigt die Solarleistung, die Modul 16 für heute vorhersagt, über deinem echten Verlauf. Beim Tippen oder Abspielen steht die erwartete Leistung der Uhrzeit in der Zeile darunter
+- **Modul 19 · Strom-Reiter:** Jeder Verbraucher zeigt jetzt einen Herkunftsbalken aus Solar, Akku und Netz (anteilig nach der Herkunft des Hausstroms in derselben Stunde), bisher gab es das nur für Geräte aus Modul 4 und 8. Die Karte heißt „Woher der Strom kam · je Verbraucher“, das Detail-Blatt zeigt zusätzlich „Davon Akku“ und „Davon Netz“
+
+## [2026.12.1n17] - 2026-12-06
+
+Siebzehnte next- Version: Modul 19 Kompaktkarte für die Startseite und Statuszeile in der Ruhe-Ansicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Kompaktkarte (A6):** Neue Karte „Hausfluss“ auf der Startseite: Sonne, Netz, Haus und Akku mit laufenden Linien, darunter Eigenanteil, Ladestand und die Netzkosten von heute. Ein Tipp öffnet Modul 19, unter „Anpassen“ lässt sie sich verschieben oder ausblenden
+- **Modul 19 · Startseiten-Kachel:** Die Kachel „Hausfluss“ zeigt ein kleines Fluss-Symbol und „Haus jetzt · 99 % eigen · Akku 20 %“, die Werte kommen aus Modul 19 selbst
+- **Modul 19 · Ruhe-Ansicht:** Unter den vier Knoten steht eine Statuszeile wie „Haus läuft aus dem Akku · 340 W · reicht bis 18:24“
+- **Modul 19 · Akku:** Neues optionales Feld „Kapazität (kWh)“, damit „reicht bis …“ berechnet werden kann
+
+## [2026.12.1n16] - 2026-12-06
+
+Sechzehnte next-Version: Modul 19 mit mehr Platz oben für die Kreise und ohne Flackern in der Neuen Ansicht.
+
+### Behoben
+- **Modul 19 · Neue Ansicht:** Der Rahmen ist oben höher, sobald ein Kreis frei verschoben ist, damit die Kreise samt Werten ganz im Rahmen stehen
+- **Modul 19 · Neue Ansicht:** Ein Kreis liegt nie auf dem Haus-Ring, er rückt automatisch direkt darüber
+- **Modul 19 · Neue Ansicht:** Die frei verschobenen Kreise flackerten bei jedem Neuzeichnen, sie bleiben jetzt ruhig an ihrem Platz
+
+## [2026.12.1n15] - 2026-12-06
+
+Fünfzehnte next-Version: Modul 19 mit Ladestand des Akkus, dazu Korrekturen an Advents-Chip und Kreisen in der Neuen Ansicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Ladestand:** Die Akku-Karte zeigt den aktuellen Ladestand in Prozent neben der Leistung und als Balken, der Kreis nennt ihn in der Beschriftung. Im Akku-Editor gibt es dafür das neue Feld „Ladestand“ (Entität mit dem Akku-Prozentwert)
+
+### Behoben
+- **Modul 19 · Banner:** Der Advents-Chip sitzt jetzt links unter dem Wert statt oben rechts am Haus, das Sponsor-Zeichen wird nicht mehr von der Lichterkette abgeschnitten
+- **Modul 19 · Neue Ansicht:** Frei verschobene Kreise bleiben samt Beschriftung immer ganz im Rahmen, auch wenn sie früher zu weit nach oben gezogen wurden
+
+## [2026.12.1n14] - 2026-12-06
+
+Vierzehnte next-Version: Modul 19 mit Akku-Modus und Ziel-Ladestand, dazu Korrekturen an Kreisen und Banner in der Neuen Ansicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Akku-Modus:** Der Akku zeigt, in welchem Modus er gerade ist (PV laden, Halten, Haus aus Batterie, Netzladen), in der Neuen Ansicht unter dem Wert, im Detail-Blatt und am Bild im alten Brett. Quelle wählbar: Automatisch (aus Akku, Solar und Netz berechnet), Einzelwerte (je Modus ein eigener Wert mit Schwelle), eine Modus-Entität mit Zuordnung oder Aus. Ein neuer Modus erscheint erst nach 20 Sekunden
+- **Modul 19 · Akku-Modus:** Optionaler Ziel-Ladestand in Prozent: beim Laden steht „bis 80 %“, im Detail-Blatt eine eigene Zeile. Die Vorgabe ist „Automatisch“, wer den Modus am Akku nicht möchte, wählt „Aus“
+
+### Behoben
+- **Modul 19 · Neue Ansicht:** Die Quellen-Kreise stehen jetzt bei jeder Größe auf einer Linie, ihre Beschriftung ragt nicht mehr über den Rahmen
+- **Modul 19 · Banner:** Das Haus im Banner sitzt etwas tiefer, damit Sponsor- und Advents-Chip oben rechts es nicht mehr überdecken
+
+## [2026.12.1n13] - 2026-12-06
+
+Dreizehnte next-Version: Korrektur zu Modul 19 – Detail-Blatt, Anordnen, Größe, freie Kreise, Banner, schnellere Tages-Statistik und Zeitreise mit Tag wählen und abspielen. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Zeitreise:** „Tag wählen“ (Pfeile oder Datumsfeld) zeigt jeden früheren Tag, „Tag abspielen“ lässt eine Marke in 8 Sekunden durch den Tag laufen; Tippen oder Ziehen im Verlauf wählt eine Uhrzeit und zeigt Solar und Verbrauch dazu
+
+### Behoben
+- **Modul 19 · Detail-Blatt:** Das Antippen einer Kachel brachte die Meldung „Fehler bei efxdet“; das Blatt öffnet jetzt
+- **Modul 19 · Neue Ansicht:** Karten unter dem Haus (z. B. Akku) sind schmaler und stehen mittig
+- **Modul 19 · Neue Ansicht:** „Anordnen“ bleibt jetzt in der Neuen Ansicht (Pfeile verschieben, ⇄ wechselt die Seite) und springt nicht mehr zum alten Brett zurück
+- **Modul 19 · Neue Ansicht:** „Größe“ (Auto, Klein, Mittel, Groß) skaliert jetzt die Karten und Kreise
+- **Modul 19 · Neue Ansicht:** Beim Anordnen lassen sich die Kreise oben frei an jede Stelle ziehen; ⟲ stellt einen Kreis zurück in die Reihe
+- **Modul 19 · Neue Ansicht:** Im Banner stehen keine Zusatz-Anzeigen mehr (Solar-Wert und gewählte Sensoren)
+- **Modul 19 · Tages-Statistik:** Die Statistik („Heute woher/wohin“, Zeitreise, Detail-Blatt) erscheint jetzt schon nach der schnellen Stundenabfrage und wird danach verfeinert, statt auf alle Abfragen zu warten
+
+## [2026.12.1n12] - 2026-12-06
+
+Zwölfte next-Version: Modul 19 Hausfluss v1.5 „Neue Ansicht“ – der Hauptbildschirm aus dem Konzept, als Auswahl. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Neue Ansicht:** Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Strahlen zum Haus mit Teilchen. Einschalten unter Einstellungen → Linien → „Ansicht am Computer“
+- **Modul 19 · Jetzt-Tipp:** Hinweis aus Überschuss und Strompreis, zum Beispiel „Strom ist gerade günstig“ (ohne Prognose)
+- **Modul 19 · Heute · woher → wohin:** Zwei Balken: Sonne, Akku und Netz oben, Haus, größte Verbraucher, Akku laden und Einspeisung unten
+- **Modul 19 · Zeitreise:** Solar und Verbrauch über den Tag, heute oder gestern, mit Marke für „jetzt“
+
+### Hinweise
+- Standard bleibt „Brett (wie bisher)“. Handy und Wand-Ansicht bleiben unverändert
+- Der Herkunftsbalken an den Karten zeigt die Herkunft des ganzen Hauses, noch nicht je Gerät
+- Noch nicht dabei: Prognose-Linie, „Tag abspielen“ und Tag wählen in der Zeitreise
+
+## [2026.12.1n11] - 2026-12-06
+
+Elfte next-Version: Modul 19 Hausfluss v1.4 „Verbindungen“, zweiter Teil – Ladeart am Auto-Symbol. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Ladeart am Auto:** Das Auto-Symbol zeigt, wie Modul 8 gerade lädt: Sonne, Sonne + Netz, Voll oder Fertig; nur, wenn ein Auto am Kabel hängt
+- **Modul 19 · Detail-Blatt:** Zeigt beim Auto die Ladeart aus Modul 8
+
+### Hinweise
+- Die Anzeige erscheint an Kacheln mit der Art „Wallbox“ oder einem Auto-Bild
+- Noch offen aus v1.4: Akku-Modus (Modul 13), Kompaktkarte für die Startseite
+
+## [2026.12.1n10] - 2026-12-06
+
+Zehnte next-Version: Modul 19 Hausfluss v1.4 „Verbindungen“, erster Teil – Strompreis am Netz-Symbol und Weg in die Energie-Übersicht. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Strompreis am Netz:** Das Netz-Symbol zeigt den aktuellen Preis (Modul 14, sonst Preisdienst) und färbt ihn günstig, mittel oder teuer im Vergleich zum Tag; mit „Muster statt nur Farbe“ zusätzlich mit Pfeil
+- **Modul 19 · Detail-Blatt:** Zeigt den Strompreis jetzt mit Einordnung
+- **Modul 19 · Tagesband:** „Energie öffnen“ führt in Modul 3 (wenn aktiv)
+
+### Behoben
+- **Modul 19 · Mini-Sankey:** Kleine Beträge (z. B. Solar 0,1 kWh) überdecken nicht mehr die Überschrift, die Schrift ist auf großen Bildschirmen nicht mehr überdimensioniert
+
+### Hinweise
+- Bei festem Tarif (ohne Preisschwankung) wird der Preis nur angezeigt, nicht eingefärbt
+- Noch offen aus v1.4: Auto-Ladeart (Modul 8), Akku-Modus (Modul 13), Kompaktkarte für Startseite und Tablet
+
+## [2026.12.1n9] - 2026-12-06
+
+Neunte next-Version: Modul 19 Hausfluss v1.3 „Optik 2.0“ – Teilchen, ein Zeichen-Takt, Muster für Farbsehschwäche, Mini-Sankey und Detail-Blatt. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Teilchen:** Neue Bewegung auf den Linien: weich leuchtende Teilchen, Anzahl und Tempo folgen der Leistung. Auswahl unter Linien → „Wie bisher“ oder „Teilchen“
+- **Modul 19 · Ein Zeichen-Takt:** Alle Teilchen laufen auf einem Canvas mit einem gemeinsamen Takt, am Tablet höchstens 30 Bilder pro Sekunde; unsichtbar oder im Hintergrund ruht alles
+- **Modul 19 · Detail-Blatt:** Eine Kachel antippen zeigt Leistung jetzt, Verbrauch heute, Solar-Anteil, Status und den Sensor
+- **Modul 19 · Mini-Sankey „Heute“:** Schmales Band unter dem Bild: woher der Strom kam und wohin er ging (Einstellungen → Linien, Standard aus)
+- **Modul 19 · Muster statt nur Farbe:** Für Farbsehschwäche wird das Netz gestrichelt und der Akku gepunktet gezeichnet (Einstellungen → Linien)
+
+### Hinweise
+- Standard bleibt „Wie bisher“, Mini-Sankey ist aus; mit Bewegung „Aus“ oder reduzierter Bewegung im System laufen keine Teilchen
+
+## [2026.12.1n8] - 2026-12-06
+
+Achte next-Version: Modul 19 Hausfluss v1.2 „Fundament“ – der Fluss wird im Backend gerechnet. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 19 · Fluss-Rechner:** Die Flüsse werden jetzt im Backend gerechnet und kommen fertig ins Dashboard – ruhiger, ohne Flackern, weniger Last am Tablet
+- **Modul 19 · Glättung:** Werte werden über rund 10 Sekunden geglättet; eine Linie erscheint ab 30 W und verschwindet erst unter 15 W
+- **Modul 19 · Bilanz-Prüfung:** Geht die Rechnung länger als zwei Minuten nicht auf, kommt ein Hinweis – mit einem Knopf für das Vorzeichen, das vermutlich verdreht ist
+- **Modul 19 · Haus-Werte:** Kacheln aus dem Schnellstart folgen den Sensoren unter Einstellungen → Haus → Energiequellen; „Lösen“ macht sie wieder eigenständig
+- **Modul 19 · Sensoren für Automationen:** Hausverbrauch, Solarleistung, Netzleistung, Autarkie jetzt, Eigenverbrauch-Quote und Bilanz als Entitäten (Gerät „Hausfluss“)
+
+### Für Entwickler
+- Neu `hausfluss_logic.py` (rein, ohne Home Assistant) mit 34 Tests; Live-Abo `fenster_heizung/ef_live`
+- Kern: Modul 19 bietet `hausfluss.fluesse`, `hausfluss.bilanz` und `hausfluss.quote` an (nur mit Sponsor Max in next)
+
+### Hinweise
+- Fällt der Fluss-Rechner aus oder meldet er sich nicht mehr, rechnet das Dashboard wie bisher selbst
+- Bestehende Kacheln bleiben unverändert; verknüpft werden nur Kacheln, die der Schnellstart neu anlegt
 
 ## [2026.12.1n7] - 2026-12-05
 
