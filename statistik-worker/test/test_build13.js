@@ -22,7 +22,7 @@ const ID = () => crypto.randomUUID();
 assert.ok(DASH.build >= 13);
 
 // Reiter-Reihenfolge wie im Konzept, sichtbar nur gebaute
-assert.deepEqual(TABS.map((t) => t[2]), ["Versionen", "Fehler", "Protokolle", "Module", "Releases", "System", "Umfragen", "Support", "Wochen"]);
+assert.deepEqual(TABS.map((t) => t[2]), ["Versionen", "Fehler", "Protokolle", "Module", "Releases", "System", "Umfragen", "Release", "Support", "Wochen"]);
 assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/v1/errors", 429), "err:429"); assert.equal(Y.kindOf("/v1/errors/forget", 200), "forget:ok"); assert.equal(Y.kindOf("/x", 404), "andere:404");
 
 // Zählen im Eingang (mit und ohne ctx.waitUntil)
