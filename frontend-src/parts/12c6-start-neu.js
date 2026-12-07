@@ -72,6 +72,7 @@
     const chips = (o.chips || []).filter(Boolean), Z = { ok: "ok", warn: "hint", bad: "warn", dev: "mut", soon: "mut" }, st = [], rest = [];
     chips.forEach((c) => { const m = /^§(dev|soon|ok|warn|bad)\|(.*)$/.exec(c); if (m) st.push([m[2], Z[m[1]]]); else rest.push(c); });
     const head = st.length ? this._s2Chip(st[0][0], st[0][1]) : "", more = [...st.slice(1).map((x) => x[0]), ...rest];
-    const big = o.big != null && o.big !== "" ? `<div class="s2big${o.small ? " sm" : ""}"><b>${esc(o.big)}${o.unit ? `<i>${esc(o.unit)}</i>` : ""}</b></div>` : "";
+    const dup = o.small && o.big && String(o.lbl || "").startsWith(String(o.big));   /* Titel nicht doppelt als große Zahl */
+    const big = !dup && o.big != null && o.big !== "" ? `<div class="s2big${o.small ? " sm" : ""}"><b>${esc(o.big)}${o.unit ? `<i>${esc(o.unit)}</i>` : ""}</b></div>` : "";
     return this._s2Modkopf(o.lbl, o.sub, head, [], more.length ? `<div class="s2pills">${more.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", big, id);
   }

@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n9] - 2026-12-07
+
+Neunte next-Version nach Stabil 2026.12.1: Feinschliff an den neuen Bannern. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Modul 15 · Wartung:** Der Titel stand doppelt im Banner („Wartung“ als Überschrift und als große Zahl); jetzt erscheint er nur einmal
+- **Modul 15 · Wartung:** Bei genau einem Termin steht „1 Termin“ statt „1 Termine“
+
+### Für Entwickler
+- `_s2Hero()` lässt die große Zahl weg, wenn sie nur der Anfang des Titels wäre (gilt für alle Module mit gemeinsamem Banner)
+
 ## [2026.12.2n8] - 2026-12-07
 
 Achte next-Version nach Stabil 2026.12.1: Energie und Elektroauto im neuen Stil, dazu ein lebendiger Look für alle neuen Köpfe. Nur mit Sponsor Max nutzbar.

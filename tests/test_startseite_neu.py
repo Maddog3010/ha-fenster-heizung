@@ -111,3 +111,10 @@ def test_look_der_neuen_koepfe():
     assert "this._s2Hero({ ...o, lbl: o.lbl }, id)" in ban
     mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
     assert '_s2Look("mu")' in mu
+
+
+def test_banner_ohne_doppelten_titel_und_mit_richtiger_mehrzahl():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "const dup = o.small && o.big" in neu and "!dup && o.big" in neu
+    ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
+    assert '${S.total === 1 ? "Termin" : "Termine"}' in ban
