@@ -207,3 +207,29 @@ Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die Be
 - **Schutz:** Nur Kennungen aus `err_reporters` dürfen ablegen (ein Geheimnis in der quelloffenen Integration wäre keins). Jedes Feld wird geprüft und neu zusammengesetzt; Adressen, Entitäten, Kennungen, Schlüssel und Pfade werden ein zweites Mal entfernt.
 - **Dashboard** `dash.…/protokolle`: gleiche Fehler aus allen Protokollen in einer Zeile (Nutzer, Treffer, Status), Dateiliste mit Kurzform der Kennung, Textansicht je Protokoll mit „neu“ / „behoben in …“ / „wieder da“ und Download `…/protokolle/<Kennung-kurz>.json`. Alles wird maskiert, der Download kommt als `application/json` mit `nosniff`.
 
+
+## Build 17: Release-Plan (Reiter „Release“)
+
+Auswählen, welche Pakete aus `beta` und `next` in die nächste stabile Version kommen – nur im Dashboard, also nur für dich sichtbar.
+Keine neue Tabelle (alles in `syskv`), aber zwei Secrets im Worker und eins im GitHub-Repo:
+
+    openssl rand -hex 32                              # zufälligen Wert erzeugen = RELEASE_TOKEN
+    npx wrangler secret put RELEASE_TOKEN             # diesen Wert einfügen
+    npx wrangler secret put GH_TOKEN                  # Fine-grained Token, siehe unten
+    npx wrangler deploy
+
+Auf GitHub: Repo → Settings → Secrets and variables → Actions → **New repository secret** `RELEASE_TOKEN` mit demselben Wert.
+
+`GH_TOKEN`: github.com → Settings → Developer settings → Fine-grained tokens → nur Repository `ha-fenster-heizung`,
+Berechtigung **Actions: Read and write** (sonst nichts), Ablauf nach Wunsch. Der Worker nutzt ihn nur für `workflow_dispatch`.
+
+- **Eingang** (`stats.…`): `POST /v1/release/plan` (Paket-Katalog aus `pakete.yml`, schickt die Action bei jedem Push auf beta/next)
+  und `POST /v1/release/result` (Ergebnis eines Laufs). Beide nur mit `Authorization: Bearer <RELEASE_TOKEN>`, ohne Secret immer 401.
+- **Dashboard** `/release`: Pakete mit Risiko, „ab Werk“, „braucht“ (wird automatisch mit angehakt), „weglassen“; Commits ohne Paket;
+  „Auswahl speichern“, „Zusammenstellen“ (startet `.github/workflows/release-plan.yml` mit `mode=build`), „Katalog neu einlesen“.
+  Unter **Läufe** Status, Pull Request, Link zum Lauf und der Release-Text zum Kopieren.
+- Die Action übernimmt die Pakete auf `release-<Version>`, baut, testet und öffnet einen Pull Request nach main
+  (dafür in GitHub unter Settings → Actions → General „Allow GitHub Actions to create and approve pull requests“ einschalten,
+  sonst kommt ein Link zum Anlegen).
+
+Tests: zusätzlich `node --no-warnings test/test_build17.js`.

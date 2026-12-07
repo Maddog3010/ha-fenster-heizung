@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Release-Plan für Strom & Wärme.
 
-  issue   Erzeugt oder aktualisiert das Auswahl-Issue „Release-Plan <Version>“ aus pakete.yml
-          (Zweige beta und next). Gesetzte Häkchen bleiben erhalten.
-  build   Liest die Häkchen aus dem Issue, ergänzt Abhängigkeiten, übernimmt die Commits
-          auf einen Zweig release-<Version> (Basis main), setzt Version und Changelog,
-          baut panel.js, lässt die Tests laufen, lädt hoch und öffnet einen Pull Request.
+  plan    Wertet pakete.yml der Zweige beta und next aus und schickt den Katalog an das Dashboard
+          (dash.stromwaerme.dev → Reiter Release). Ohne --post nur Ausgabe.
+  build   Übernimmt die gewählten Pakete (--ids oder Umgebung IDS) samt Abhängigkeiten auf einen Zweig
+          release-<Version> (Basis main), setzt Version und Changelog, baut panel.js, lässt die Tests laufen,
+          lädt hoch, öffnet einen Pull Request und meldet das Ergebnis ans Dashboard (--post).
 
-Läuft in GitHub Actions (gh CLI, GH_TOKEN) und lokal mit --dry (nichts hochladen, kein Issue).
+Die Auswahl passiert nur im Dashboard (hinter Cloudflare Access), nicht auf GitHub.
+Umgebung: RELEASE_TOKEN (gleich wie im Worker), DASH_INGEST (Standard https://stats.stromwaerme.dev), GH_TOKEN.
+Lokal: --dry (nichts hochladen) und PAKETE_FILE=… (Katalog aus einer Datei).
 """
 from __future__ import annotations
 
@@ -22,7 +24,6 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LABEL = "release-plan"
 GEN = [  # werden beim Übernehmen immer aus main genommen und am Ende neu erzeugt
     "CHANGELOG.md",
     "custom_components/fenster_heizung/manifest.json",
@@ -30,8 +31,6 @@ GEN = [  # werden beim Übernehmen immer aus main genommen und am Ende neu erzeu
     "custom_components/fenster_heizung/frontend/panel.js",
     "frontend-src/parts/02b-releases.js",
 ]
-ART_ICON = {"korrektur": "🔧", "funktion": "✨", "optik": "🎨", "technik": "⚙️"}
-RISK_ICON = {"gering": "🟢", "mittel": "🟡", "hoch": "🔴"}
 
 
 # ---------------------------------------------------------------- Hilfen
@@ -124,82 +123,43 @@ def unpacked_commits(pk: dict[str, dict]) -> list[tuple[str, str, str]]:
     return out
 
 
-# ---------------------------------------------------------------- Issue
-def issue_body(pk: dict[str, dict], checked: set[str], target: str) -> str:
-    L = [f"# Release-Plan {target}",
-         "",
-         f"Hake an, was in die stabile Version **{target}** soll, und schreibe dann einen Kommentar `/zusammenstellen`.",
-         "Abhängigkeiten („braucht“) werden automatisch mitgenommen. Diese Liste wird bei jeder neuen Beta- oder next-Version aktualisiert, deine Häkchen bleiben.",
-         "",
-         f"Stand: main `{version_of('origin/main')}` · beta `{version_of('origin/beta')}` · next `{version_of('origin/next')}`",
-         ""]
-    groups = [("Beta – wählbar", lambda p: selectable(p) and p.get("kanal") != "next"),
-              ("Nur next (Neuaufbau, nur Sponsor Max)", lambda p: selectable(p) and p.get("kanal") == "next")]
-    for title, f in groups:
-        items = [p for p in pk.values() if f(p)]
-        if not items:
-            continue
-        L += [f"## {title}", ""]
-        for p in items:
-            box = "x" if p["id"] in checked else " "
-            vs = ", ".join(str(v) for v in p.get("versionen", []))
-            meta = [f"{ART_ICON.get(p.get('art'), '')} {p.get('art', '')}",
-                    f"Modul {p.get('modul')}" if p.get("modul") not in (None, "alle") else "alle Module",
-                    f"{RISK_ICON.get(p.get('risiko'), '')} Risiko {p.get('risiko', '?')}",
-                    f"ab Werk {p.get('ab_werk', '?')}", f"getestet {p.get('getestet', '?')}"]
-            L.append(f"- [{box}] **{p['name']}** `{p['id']}` <!-- paket:{p['id']} -->")
-            L.append(f"  {' · '.join(meta)} · {vs}")
-            if p["braucht"]:
-                L.append(f"  ↳ braucht: {', '.join('`'+b+'`' for b in p['braucht'])}")
-            if p["ruhend"]:
-                L.append(f"  ↳ bringt ruhend mit: {', '.join('`'+b+'`' for b in p['ruhend'])}")
-            if p.get("hinweis"):
-                L.append(f"  ↳ {p['hinweis']}")
-            if p.get("weglassen"):
-                L.append(f"  ↳ weglassen: {p['weglassen']}")
-        L.append("")
-    loose = unpacked_commits(pk)
-    if loose:
-        L += ["## ⚠️ Ohne Paket", "", "Diese Commits stehen in keinem Paket. Bitte in `pakete.yml` eintragen, sonst können sie nicht ausgewählt werden.", ""]
-        L += [f"- `{h}` ({z}) {s}" for h, z, s in loose[:40]]
-        L.append("")
-    done = [p for p in pk.values() if str(p.get("status", "")).startswith("in-main")]
-    if done:
-        L += ["<details><summary>✔ Schon in main</summary>", ""]
-        L += [f"- {p['name']} `{p['id']}` – {p['status']}" for p in done]
-        L += ["", "</details>", ""]
-    L.append("<!-- release-plan -->")
-    return "\n".join(L)
+# ---------------------------------------------------------------- Dashboard
+def post(path: str, payload: dict) -> bool:
+    import urllib.request
+    tok = os.environ.get("RELEASE_TOKEN", "")
+    if not tok:
+        print("::warning::RELEASE_TOKEN fehlt – nichts ans Dashboard gesendet")
+        return False
+    url = os.environ.get("DASH_INGEST", "https://stats.stromwaerme.dev").rstrip("/") + path
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"content-type": "application/json", "authorization": f"Bearer {tok}", "user-agent": "strom-waerme-release-plan"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print(f"Dashboard: {r.status} {r.read()[:200]!r}")
+            return True
+    except Exception as x:  # noqa: BLE001
+        print(f"::warning::Dashboard nicht erreichbar: {x}")
+        return False
 
 
-def parse_checked(body: str) -> set[str]:
-    return set(re.findall(r"^- \[[xX]\] .*?<!-- paket:([\w.-]+) -->", body or "", re.M))
+def plan_json(pk: dict[str, dict], target: str) -> dict:
+    keys = ("name", "art", "modul", "kanal", "versionen", "braucht", "ruhend", "risiko", "ab_werk", "getestet", "status", "weglassen", "hinweis")
+    pakete = [{"id": p["id"], **{k: p.get(k) for k in keys if p.get(k) is not None}} for p in pk.values()]
+    for p in pakete:
+        p["modul"] = str(p.get("modul", ""))
+        p["getestet"] = str(p.get("getestet", ""))
+        p["versionen"] = [str(v) for v in p.get("versionen", [])]
+    return {"v": 1, "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds"),
+            "target": target, "stand": {"main": version_of("origin/main"), "beta": version_of("origin/beta"), "next": version_of("origin/next")},
+            "pakete": pakete, "ohne": [{"h": h, "zweig": z, "s": s[:200]} for h, z, s in unpacked_commits(pk)]}
 
 
-def find_issue() -> dict | None:
-    out = gh("issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title,body", "--limit", "5")
-    items = json.loads(out or "[]")
-    return items[0] if items else None
-
-
-def cmd_issue(a) -> None:
-    pk, target = catalog(), stable_target()
-    if a.dry:
-        print(issue_body(pk, set(), target))
-        return
-    gh("label", "create", LABEL, "--color", "2dd4bf", "--description", "Auswahl für die nächste stabile Version", "--force")
-    cur = find_issue()
-    if cur and cur["title"].endswith(target):
-        body = issue_body(pk, parse_checked(cur["body"]), target)
-        if body.strip() != (cur["body"] or "").strip():
-            gh("issue", "edit", str(cur["number"]), "--body-file", "-", inp=body)
-        print(f"Issue #{cur['number']} aktualisiert")
-        return
-    if cur:  # neue Runde: altes Issue schließen
-        gh("issue", "close", str(cur["number"]), "--comment", f"Neue Runde: Release-Plan {target}.")
-    url = gh("issue", "create", "--title", f"Release-Plan {target}", "--label", LABEL, "--body-file", "-",
-             inp=issue_body(pk, set(), target)).strip()
-    print(f"Issue angelegt: {url}")
+def cmd_plan(a) -> None:
+    data = plan_json(catalog(), stable_target())
+    if a.post and not a.dry:
+        post("/v1/release/plan", data)
+    else:
+        print(json.dumps(data, ensure_ascii=False, indent=1))
 
 
 # ---------------------------------------------------------------- Zusammenstellen
@@ -421,20 +381,19 @@ def release_text(pk: dict[str, dict], ids: list[str], target: str, date: str) ->
 
 def cmd_build(a) -> None:
     pk, target = catalog(), stable_target()
-    if a.ids:
-        chosen = set(a.ids.split(","))
-        issue_no = None
-    else:
-        cur = find_issue()
-        if not cur:
-            sys.exit("Kein offenes Release-Plan-Issue")
-        chosen, issue_no = parse_checked(cur["body"]), cur["number"]
+    raw = a.ids or os.environ.get("IDS", "")
+    key = a.key or os.environ.get("KEY", "")
+    run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+
+    def report(**kw) -> None:
+        if a.post and not a.dry and re.fullmatch(r"[0-9a-f]{12}", key or ""):
+            post("/v1/release/result", {"v": 1, "key": key, "target": target, "run": run, **kw})
+
+    chosen = {c for c in re.split(r"[,\s]+", raw) if re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,40}", c)}
     chosen = {c for c in chosen if c in pk and selectable(pk[c])}
     if not chosen:
-        msg = "Nichts angehakt – es gibt nichts zusammenzustellen."
-        print(msg)
-        if issue_no and not a.dry:
-            gh("issue", "comment", str(issue_no), "--body", msg)
+        print("Nichts gewählt – es gibt nichts zusammenzustellen.")
+        report(ok=False, error="Nichts gewählt (oder die Pakete sind nicht mehr offen).")
         return
     ids, added = resolve(pk, chosen)
     branch = f"release-{target}"
@@ -444,10 +403,9 @@ def cmd_build(a) -> None:
         bad = pick(h, pk[pid].get("schon_in_main"))
         if bad:
             msg = (f"❌ Zusammenstellen abgebrochen: Commit `{h[:7]}` aus Paket `{pid}` lässt sich nicht automatisch übernehmen.\n\n"
-                   f"Konflikt in:\n```\n{bad}\n```\nMeist fehlt ein Paket, auf dem es aufbaut. Ergänze `braucht` in `pakete.yml` oder lass Claude es von Hand zusammenführen.")
+                   f"Konflikt in:\n```\n{bad}\n```\nMeist fehlt ein Paket, auf dem es aufbaut.")
             print(msg)
-            if issue_no and not a.dry:
-                gh("issue", "comment", str(issue_no), "--body", msg)
+            report(ok=False, ids=ids, added=added, error=f"Commit {h[:7]} aus Paket {pid} lässt sich nicht automatisch übernehmen. Konflikt in: {bad}. Meist fehlt ein Paket, auf dem es aufbaut (braucht in pakete.yml), sonst Claude von Hand zusammenführen lassen.")
             sys.exit(1)
     # Version, Changelog, Build
     date = git("log", "-1", "--format=%cs").strip() if a.dry else __import__("datetime").date.today().isoformat()
@@ -473,24 +431,36 @@ def cmd_build(a) -> None:
         return
     git("push", "-f", "origin", branch)
     ok = tests.returncode == 0
-    body = (f"Zusammengestellt aus Release-Plan #{issue_no}.\n\n{summary}\n\n"
+    body = (f"Zusammengestellt im Release-Plan (Dashboard).\n\n{summary}\n\n"
             + ("" if ok else "⚠️ **Tests fehlgeschlagen** – nicht zusammenführen.\n\n")
             + f"Release-Text (auch in CHANGELOG.md):\n\n```\n{text}\n```\n\nNach dem Zusammenführen: Release mit Tag `{target}`, Ziel `main`, kein Pre-Release.")
     pr = gh("pr", "create", "--base", "main", "--head", branch, "--title", f"Release {target} (stabil)", "--body-file", "-", inp=body, check=False).strip()
+    if not pr.startswith("http"):  # gibt es schon einen offenen Pull Request für den Zweig?
+        pr = gh("pr", "view", branch, "--json", "url", "--jq", ".url", check=False).strip()
     if not pr.startswith("http"):
         repo = os.environ.get("GITHUB_REPOSITORY", "Maddog3010/ha-fenster-heizung")
         pr = f"https://github.com/{repo}/compare/main...{branch}?expand=1"
-    gh("issue", "comment", str(issue_no), "--body",
-       f"{'✅' if ok else '⚠️'} Zusammengestellt auf Zweig `{branch}`.\n\n{summary}\n\nPull Request: {pr}\n\nRelease-Text:\n```\n{text}\n```")
+    report(ok=ok, ids=ids, added=added, tests=t_line, commits=len(order), pr=pr, branch=branch, text=text)
+    if not ok:
+        sys.exit(1)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["issue", "build"])
+    ap.add_argument("cmd", choices=["plan", "build"])
+    ap.add_argument("--post", action="store_true", help="Katalog bzw. Ergebnis ans Dashboard senden")
+    ap.add_argument("--key", help="Kennung des Laufs aus dem Dashboard")
     ap.add_argument("--dry", action="store_true", help="nur anzeigen, nichts hochladen")
     ap.add_argument("--ids", help="Pakete ohne Issue, z. B. m10-garten,hausakte-garantien")
     a = ap.parse_args()
-    {"issue": cmd_issue, "build": cmd_build}[a.cmd](a)
+    try:
+        {"plan": cmd_plan, "build": cmd_build}[a.cmd](a)
+    except Exception as x:  # unerwarteter Fehler: im Dashboard sichtbar machen
+        key = a.key or os.environ.get("KEY", "")
+        if a.cmd == "build" and a.post and not a.dry and re.fullmatch(r"[0-9a-f]{12}", key or ""):
+            run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+            post("/v1/release/result", {"v": 1, "key": key, "run": run, "ok": False, "error": f"Unerwarteter Fehler: {str(x)[:1500]}"})
+        raise
 
 
 if __name__ == "__main__":
