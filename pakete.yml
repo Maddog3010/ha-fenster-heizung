@@ -404,3 +404,4 @@ pakete:
       next: ["5d1a7f5", "1fa24a3", "2fbc2ce", "76bc52e"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
+  - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
