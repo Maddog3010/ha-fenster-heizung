@@ -84,7 +84,22 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 ---
 
-## Neu in 2026.11.5
+## Neu in 2026.12.1
+
+**Dein Hausfluss, neu gerechnet.** Modul 19 rechnet den Fluss jetzt im Hintergrund und bekommt eine neue Ansicht mit Zeitreise und Blick nach vorn. Dazu kostet der Akku in Modul 4 endlich, was er wirklich kostet.
+
+| | Was ist neu |
+|---|---|
+| ⚡ **Modul 19 · Hausfluss** | Fluss-Rechner im Backend (ruhiger, weniger Last), Teilchen auf den Linien, Detail-Blatt, Strompreis am Netz, Ladeart am Auto, Akku-Modus und Ladestand. Neue Ansicht mit Quellen-Kreisen, „Heute: woher → wohin“, Zeitreise mit Prognose und „In 2 Stunden“, auch auf Handy und Wand. Kompaktkarte für die Startseite |
+| 🔋 **Modul 4 · Speicherkosten** | „Automatisch“: Sonnen- und Netzstrom im Akku werden getrennt gerechnet, mit Verlust. Neue Kachel „Speicher kostet aktuell“ |
+| 🗑️ **Modul 17 · Müllabfuhr** | Sensor je Abfallart, Sensor-Prüfung, Einrichtungs-Hilfe, Einstellungen in Reitern, gemeinsame Abholtermine |
+| 🧾 **Modul 20 · Abrechnungen** | Weitere Positionen im Preis, z. B. Netznutzung oder Reduzierung §14a |
+| 🔥 **Modul 1** | „Heizung unverändert lassen“ bei offenem Fenster · Thermostate im Modus „heat_cool“ werden wieder geregelt |
+| 🛠️ **Fehlerprotokoll** | Freiwilliges Tagesprotokoll, einmal am Tag und bereinigt |
+
+<details>
+<summary><b>Neu in 2026.11.5</b></summary>
+<br>
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/banner_2026.11.5.png" width="760" alt="Neu in Version 2026.11.5"></p>
 
@@ -104,6 +119,8 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 > **Hinweis:** Die Zusatzheizung bei Frost schaltet einen Elektroheizer auch ohne Aufsicht ein. Nutze nur ein Gerät, das der Hersteller dafür freigibt, und stelle an der Steckdose zusätzlich ein automatisches Aus ein.
 
 > **Noch nicht getestet:** Tablet-Modus und Zusatzheizung bei Frost wurden nicht an echter Hardware geprüft. Wenn dir etwas auffällt, melde es bitte im Fehlerprotokoll oder als [Issue](https://github.com/Maddog3010/ha-fenster-heizung/issues).
+
+</details>
 
 <details>
 <summary><b>Neu in 2026.11.4</b></summary>
@@ -542,7 +559,7 @@ Die Integration folgt dem Schema **Jahr.Monat.Release**:
 | `2026.11.4.2` | Korrektur zu `2026.11.4.1` (Elektroheizer speichern) |
 | `2026.11.4.3b1` | **Testversion** für `2026.11.4.3` (Fehler-Statistik) |
 | `2026.11.5` | Fünftes Update im November 2026 (Tablet-Modus, Haus & Grundriss, Zusatzheizung bei Frost) |
-| `2026.12.1` | Erstes Update im Dezember, mit jedem Monat beginnt der Zähler wieder bei 1 |
+| `2026.12.1` | Erstes Update im Dezember 2026 (Modul 19 Hausfluss neu, Speicherkosten, Müllabfuhr); mit jedem Monat beginnt der Zähler wieder bei 1 |
 | `2026.12.1b1` | **Testversion** (Beta) für das kommende Update `2026.12.1` |
 
 Testversionen tragen die Nummer des Updates, das sie vorbereiten: `2026.11.4b1` < `2026.11.4b59` < `2026.11.4`.

@@ -140,7 +140,7 @@
   /* Haus-Akte (Lab „Garantien“, ab b24): das erste Gerät der App mit der Art dieser Kachel. Nur wenn die Verbindung an ist. */
   _efxHaDev(n) {
     const G = this._wt && this._wt().gar;
-    if (!n || !n.ha || !G || !G.on || !this._labOn("ga")) return null;
+    if (!n || !n.ha || !G || !G.on || !this._wtDevAge || !this._labOn("ga")) return null;
     return (G.devs || []).find((d) => d.kind === n.ha) || null;
   }
   _efxHaModal() {

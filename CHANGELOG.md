@@ -2,6 +2,34 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1] - 2026-12-07
+
+Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
+
+Nicht enthalten (bleiben in der Beta): Modul 10 Garten & Bewässerung (b7, b9–b18), Garantien und Geräte aus der Haus-Akte (b19, b20, b22–b29) und „Raumsensor ans Thermostat senden“ (b36).
+
+### Neu
+- **Modul 19 · Hausfluss v1.2 „Fundament“:** Die Flüsse werden im Backend gerechnet und kommen fertig ins Dashboard (ruhiger, weniger Last am Tablet). Werte werden über rund 10 Sekunden geglättet, eine Linie erscheint ab 30 W. Eine Bilanz-Prüfung meldet verdrehte Vorzeichen, Kacheln aus dem Schnellstart folgen den Haus-Werten (Einstellungen → Haus → Energiequellen), neue Sensoren für Automationen (Hausverbrauch, Solar, Netz, Autarkie, Eigenverbrauch, Bilanz). Fällt der Rechner aus, rechnet das Dashboard wie bisher selbst.
+- **Modul 19 · v1.3 „Optik 2.0“:** Teilchen auf den Linien (Anzahl und Tempo folgen der Leistung), ein gemeinsamer Zeichen-Takt, Detail-Blatt beim Antippen einer Kachel, Mini-Sankey „Heute“ und Muster statt nur Farbe für Farbsehschwäche. Standard bleibt „Wie bisher“.
+- **Modul 19 · v1.4 „Verbindungen“:** Strompreis am Netz-Symbol mit Einordnung günstig/mittel/teuer, Weg in Modul 3, Ladeart aus Modul 8 am Auto-Symbol, Akku-Modus (PV laden, Halten, Haus aus Batterie, Netzladen) mit optionalem Ziel-Ladestand, Ladestand des Akkus in Prozent.
+- **Modul 19 · v1.5 „Neue Ansicht“ (zur Auswahl):** Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Jetzt-Tipp, „Heute: woher → wohin“, Zeitreise mit Tag wählen, Abspielen und Prognose-Linie aus Modul 16, „In 2 Stunden“ (Blick nach vorn) und erklärte Netzbezug-Spitzen. Auch auf dem Handy und in der Wand-Ansicht. Einschalten unter Einstellungen → Linien → „Ansicht am Computer“.
+- **Modul 19 · Startseite:** Neue Kompaktkarte „Hausfluss“ und eine Kachel mit „Haus jetzt · % eigen · Akku %“. In der Ruhe-Ansicht eine Statuszeile wie „Haus läuft aus dem Akku · reicht bis 18:24“ (neues Feld „Kapazität (kWh)“ am Akku). Im Strom-Reiter zeigt jeder Verbraucher, woher sein Strom kam.
+- **Modul 4 · Speicherkosten „Automatisch“:** Der Speicher wird nicht mehr als gratis gerechnet. Sonnenstrom zählt mit der Einspeisevergütung, Netzstrom mit dem Strompreis, dazu der Verlust (Standard 90 %). Neue Kachel „Speicher kostet aktuell“. Wer „Fester Wert“ oder „Kostenlos“ nutzt, behält seine Einstellung und bekommt nur einen Tipp.
+- **Modul 17 · Müllabfuhr:** Sensor je Abfallart (z. B. Waste Collection Schedule), Sensor-Prüfung, Einrichtungs-Hilfe, „Zustand der Quellen“, „Titel testen“ und Einstellungen in fünf Reitern. Meldung unter „Reparaturen“, wenn eine Quelle ausfällt.
+- **Modul 20 · Abrechnungen:** Weitere Positionen im Preis (Netznutzung, Anbietergebühr, Reduzierung §14a EnWG, eigene Positionen) je Tag, Monat oder Jahr. Die Summe fließt in Kosten, Hochrechnung und Rechnungsprüfung ein.
+- **Modul 1 · „Heizung unverändert lassen“:** Neue Wahl bei „Aktion bei offenem Fenster“, je Raum, z. B. für eine träge Fußbodenheizung. Bestehende Räume ändern sich nicht.
+- **Fehlerprotokoll · Tagesprotokoll:** Wer Fehlerberichte sendet, kann zusätzlich einmal am Tag ein bereinigtes Tagesprotokoll erlauben (Einstellungen → System → Fehlerprotokoll, eigene Frage, Standard aus). Auf dem Server liegt je Kennung nur eine Datei, nach 30 Tagen wird sie gelöscht.
+
+### Behoben
+- **Modul 1:** Thermostate im Modus „heat_cool“ (z. B. manche Tuya-Raumthermostate) wurden bei offenem Fenster nicht abgesenkt und folgten weder Zeitplan noch Abwesenheit.
+- **Modul 17:** Ein gemeinsamer Abholtermin wie „Papier / Gelber Sack“ gilt jetzt für alle genannten Abfallarten.
+- **Modul 19:** Kein Flackern der Kreise mehr, Kreise und Beschriftungen bleiben im Rahmen, Detail-Blatt öffnet ohne „Fehler bei efxdet“, Advents-Chip überdeckt das Haus nicht mehr.
+- **Seitenposition:** Beim Neuaufbau einer Seite bleibt die Scrollposition erhalten.
+
+### Für Entwickler
+- Neu `hausfluss_logic.py` (ohne Home Assistant) mit Tests, Live-Abo `fenster_heizung/ef_live`.
+- Die Statistik-Worker-Teile von Build 15 und 16 sind seit `2026.11.5.9` in `main`; die Migration `migrate-build15.sql` muss vor dem Tagesprotokoll ausgeführt sein.
+
 ## [2026.11.5.9] - 2026-12-05
 
 Ergänzung zu `2026.11.5.8`.
