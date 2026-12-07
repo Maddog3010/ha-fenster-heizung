@@ -86,6 +86,8 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 ## Neu in 2026.12.1
 
+<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/banner_2026.12.1.png" width="760" alt="Neu in Version 2026.12.1"></p>
+
 **Dein Hausfluss, neu gerechnet.** Modul 19 rechnet den Fluss jetzt im Hintergrund und bekommt eine neue Ansicht mit Zeitreise und Blick nach vorn. Dazu kostet der Akku in Modul 4 endlich, was er wirklich kostet.
 
 | | Was ist neu |
@@ -198,7 +200,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 1 | **Fenster & Heizung** | Stabil 1.9 | Pause bei offenem Fenster, Heizpläne, Anwesenheit und Urlaub, Raumsensor, Präsenzmelder, Messräume, Haus-Szene und Grundriss, Luftentfeuchter, Berichte, Elektroheizer |
 | 2 | **Warmwasser & Zirkulation** | Stabil 1.1 | Speicher, Zeitplan, Zirkulationspumpe, Legionellenschutz, Heizstab bei PV-Überschuss, Anpassen |
 | 3 | **Energie** | Stabil 1.6 | Solar, Netz, Batterie und Hausverbrauch, Tag/Woche/Monat/Jahr, Energie-Szene, Kosten und Autarkie, Gaszähler, Anpassen |
-| 4 | **Gerätestrom** | Stabil 1.5 | Geräte-Szene, Gerätekarten mit Herkunfts-Ring und Restzeit, Geräte-Seite mit Programm-Kurve, bestes Startfenster, Standby, Monatsziel, Dein Jahr, Tablet-Wand |
+| 4 | **Gerätestrom** | Stabil 1.5 | Geräte-Szene, Gerätekarten mit Herkunfts-Ring und Restzeit, Geräte-Seite mit Programm-Kurve, bestes Startfenster, Standby, Monatsziel, Dein Jahr, Speicherkosten automatisch, Tablet-Wand |
 | 5 | Lüftung & Raumluft | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Werten |
 | 6 | Rollläden & Beschattung | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Werten |
 | 7 | Wärmepumpe | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Außenwerten |
@@ -211,9 +213,9 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 14 | **Dynamischer Stromtarif** | Vorabversion 0.9 | Tibber direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
 | 15 | Wartung & Erinnerungen | In Entwicklung 0.2 | Echte Termine (Schornsteinfeger, Filter, Wartung), auf Wunsch mit den Daten aus Modul 11 |
 | 16 | **Solar-Prognose** | Stabil 1.0 | Sonnenbogen, Prognose gegen Ertrag je Stunde, korrigierte Prognose, Anlagen einzeln, Sensoren für Automationen |
-| 17 | **Müllabfuhr** | Addon · Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Diesmal nicht, Verlauf, Jahresübersicht, Sensoren |
+| 17 | **Müllabfuhr** | Addon · Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Diesmal nicht, Verlauf, Jahresübersicht, Sensor je Abfallart, Einrichtungs-Hilfe |
 | 18 | **Licht & Lampen** | Addon · Vorabversion 0.9 | Lichtkarte im Grundriss von Modul 0, Lampen selbst verwalten und Räumen zuordnen, Regeln, dimmen, Lichtfarbe, Szenenknöpfe |
-| 19 | **Hausfluss** | Stabil 1.1 · Sponsoren | Dein Haus als Fluss-Bild: Leuchtlinien, Herkunfts-Ring, bis zu 4+4+2 Kacheln, Themen, Strom-Reiter mit „Woher kam der Strom?“, Wand-Ansicht fürs Tablet |
+| 19 | **Hausfluss** | Stabil 1.5 · Sponsoren | Dein Haus als Fluss-Bild: Fluss-Rechner im Hintergrund, Teilchen und Leuchtlinien, Herkunfts-Ring, Neue Ansicht mit Quellen-Kreisen, Zeitreise und „In 2 Stunden“, Akku-Modus, Strom-Reiter, Kompaktkarte für die Startseite, Wand-Ansicht fürs Tablet |
 | 20 | **Abrechnungen** | Addon · Stabil 1.6 | „Bekomme ich Geld zurück?“: Hochrechnung mit Bandbreite, Abschläge mit Empfehlung, Rechnungsprüfung mit Beleg, Fahrtkosten für E-Auto und Verbrenner, Vorräte mit Reichweite, Preise für alle Module, Modul 3 und das Energie-Dashboard |
 | 21 | Saugroboter | Addon | Roboter-Karte, Raum-Kacheln mit Ampel, Karte, Woche, Wartung |
 
@@ -224,6 +226,7 @@ Die Module 5, 6, 7, 10, 12 und 13 zeigen **Konzeptseiten** zum Durchklicken (mit
 <br>
 
 - **Fensterregelung:** Ist ein Fenster länger als eingestellt offen, pausiert die Heizung im Raum, beim Schließen geht sie wieder an. Herstellerprofile für Tado, Homematic IP, AVM FRITZ!, Shelly TRV, Aqara und Danfoss Ally.
+- **Heizung unverändert lassen (neu in 2026.12.1):** weitere Wahl bei „Aktion bei offenem Fenster“, je Raum, z. B. für eine träge Fußbodenheizung. Thermostate im Modus „heat_cool“ werden jetzt wie heizende Thermostate geregelt.
 - **Heizplan:** Wochenplan je Raum, Sommermodus und Wetter-Anpassung.
 - **Anwesenheit und Urlaub:** Home-Zone, Personen und Urlaubsplanung senken die Temperatur.
 - **Raumsensor (optional):** Raumwert neben dem Thermostat, gelernte Aufheizzeit, Taupunkt, Offset-Ausgleich und „Aus bei Ziel“.
@@ -268,6 +271,7 @@ Solar, Netz, Batterie und Hausverbrauch für Tag, Woche, Monat und Jahr, mit ‹
 - **Startfenster aller Geräte**, **Woher der Strom kam** und **Dein Jahr** („Mit Sonne gewaschen: 19 von 24“, als Bild zum Teilen).
 - **Tablet-Modus:** quer eine Geräte-Wand mit sechs großen Kacheln, hoch die Liste. **Bewegung** Aus · Dezent · Voll. Auf dem Handy laufende Geräte oben, alle anderen als ruhige Zeilen.
 - **Anpassen:** Karten und Geräte verschieben und ausblenden.
+- **Speicherkosten (neu in 2026.12.1):** „Automatisch“ rechnet Sonnen- und Netzstrom im Akku getrennt (Einspeisevergütung bzw. Strompreis, dazu der Verlust, Standard 90 %). Kachel „Speicher kostet aktuell“ mit Mischpreis, heute und im Monat. „Fester Wert“ und „Kostenlos (0)“ bleiben wählbar.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_geraetestrom_karten.png" width="420" alt="Gerätekarten"> <img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_geraetestrom_tablet.png" width="420" alt="Tablet-Wand"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_geraet_kopf.png" width="760" alt="Geräte-Seite"></p>
@@ -332,10 +336,12 @@ go-e Charger lokal im Netzwerk **oder jede Wallbox mit Home-Assistant-Integratio
 </details>
 
 <details>
-<summary><b>19 · Hausfluss</b> (Stabil 1.1, nur für Sponsoren)</summary>
+<summary><b>19 · Hausfluss</b> (Stabil 1.5, nur für Sponsoren)</summary>
 <br>
 
 Das Haus in der Mitte, ringsum bis zu **zehn Kacheln** (links und rechts je vier, oben zwei, unten zwei) für Solar, Netz, Akku, Auto und Verbraucher. **Leuchtlinien** zeigen Richtung und Stärke, der **Herkunfts-Ring** am Haus, woher der Strom gerade kommt (Solar, Akku, Netz). Oben das **Lichtband-Banner**, dazu Themen (Nachtglas, Blaupause, Sternenhimmel, Haus im Garten), Kachelform Rund und eine helle Variante. HD-Bilder mit Zustand, Status-Punkt, Gruppen-Kacheln (z. B. alle Kühlschränke) und Anordnen per Ziehen. Der **Strom-Reiter** zeigt Tag, Woche, Monat und Jahr als Lichtsäulen nach Herkunft, Verbraucher mit Solar-Anteil und die Kosten. Auf dem Handy als Fluss-Spalte oder Kachel-Raster, im Tablet-Modus als Wand-Ansicht mit Ruhebild. **Schnellstart** aus den Haus-Werten, Einrichtungs-Prüfung und „Bild teilen“ als PNG.
+
+**Neu in 2026.12.1:** Der Fluss wird im Hintergrund gerechnet (ruhiger, weniger Last am Tablet, Bilanz-Prüfung mit Hinweis auf verdrehte Vorzeichen, Sensoren für Automationen). **Teilchen** auf den Linien, **Detail-Blatt** beim Antippen, Mini-Sankey „Heute“ und Muster für Farbsehschwäche. Strompreis am Netz-Symbol, Ladeart aus Modul 8 am Auto, **Akku-Modus** mit Ziel-Ladestand und Ladestand in Prozent. Zur Auswahl die **Neue Ansicht** (Einstellungen → Linien → „Ansicht am Computer“): Quellen als Kreise über dem Haus, Verbraucher als Karten mit Herkunftsbalken, Jetzt-Tipp, „Heute: woher → wohin“, **Zeitreise** mit Tag wählen, Abspielen und Prognose-Linie, **„In 2 Stunden“** und erklärte Netzbezug-Spitzen, auch auf Handy und Wand. Dazu eine **Kompaktkarte** für die Startseite.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_hausfluss_hd.png" width="420" alt="Hausfluss mit HD-Bildern"></p>
 </details>
@@ -388,9 +394,9 @@ Ereignis `strom_waerme_muell` mit `typ`: `erinnerung`, `draussen`, `ausgelassen`
 
 Addons installierst du unter **Einstellungen → Addons** und kannst sie dort jederzeit pausieren oder wieder deinstallieren, auf Wunsch mit oder ohne deine Daten. Neue Versionen kommen aus dem Addon-Katalog und erscheinen im Reiter **Updates**.
 
-- **Müllabfuhr (v1.0, Stabil):** siehe [Modul 17 im Detail](#modul-17-müllabfuhr).
+- **Müllabfuhr (v1.0, Stabil):** siehe [Modul 17 im Detail](#modul-17-müllabfuhr). Neu in 2026.12.1: Sensor je Abfallart (z. B. Waste Collection Schedule), Sensor-Prüfung, Einrichtungs-Hilfe, „Titel testen“, Einstellungen in fünf Reitern und gemeinsame Abholtermine wie „Papier / Gelber Sack“.
 - **Licht & Lampen:** Lampen nach Räumen, dimmen, Lichtfarbe, Szenenknöpfe.
-- **Abrechnungen (v1.5, Stabil):** Verträge für Strom, Gas, Wasser und Einspeisung mit allen Preis-Bestandteilen und Preiswechseln, Zähler mit geprüften Ablesungen. Im Banner die Antwort auf „Bekomme ich Geld zurück?“ mit Bandbreite, je Sparte ein Ring, Jahreskurve Kosten gegen Abschläge. Register **Abschläge** mit Empfehlung und gebuchten Zahlungen, **Rechnungen** mit Prüfung in fünf Punkten und Beleg, **Fahrtkosten** (€ je 100 km, Verbrauch, Vollkosten je km) für Elektroautos und Verbrenner – Ladungen kommen automatisch aus Modul 8 –, **Vorräte** (Heizöl, Pellets, Holz, Salz …) mit Reichweite und „bestellen bis“. Dynamischer Tarif mit Ø-Preis der letzten 30 Tage und Vergleich gegen festen Preis. Der Vertrag gilt in den Haus-Werten und als Gasvertrag in Modul 3; **Sensoren** liefern die Preise fürs **Energie-Dashboard**, dazu Ergebnis, Termine, Fahrtkosten und Vorräte. Tarifwechsel-Rechner für Sponsor Max. Mit „Aus den Modulen übernehmen“ kommen Zähler, Verträge und Fahrzeuge aus Modul 3, 8, 14 und den Haus-Werten mit einem Tipp; die Gas-Hochrechnung rechnet wetterbereinigt (Modul 9), „Wofür der Strom“ zeigt die Geräte aus Modul 4 und die Müllgebühren kommen aus Modul 17. Ausführlich: [Anleitung Modul 20 (PDF)](docs/Anleitung_Modul20_Abrechnungen.pdf).
+- **Abrechnungen (v1.6, Stabil):** Neu in 2026.12.1: weitere Positionen im Preis (Netznutzung, Anbietergebühr, Reduzierung §14a EnWG). Verträge für Strom, Gas, Wasser und Einspeisung mit allen Preis-Bestandteilen und Preiswechseln, Zähler mit geprüften Ablesungen. Im Banner die Antwort auf „Bekomme ich Geld zurück?“ mit Bandbreite, je Sparte ein Ring, Jahreskurve Kosten gegen Abschläge. Register **Abschläge** mit Empfehlung und gebuchten Zahlungen, **Rechnungen** mit Prüfung in fünf Punkten und Beleg, **Fahrtkosten** (€ je 100 km, Verbrauch, Vollkosten je km) für Elektroautos und Verbrenner – Ladungen kommen automatisch aus Modul 8 –, **Vorräte** (Heizöl, Pellets, Holz, Salz …) mit Reichweite und „bestellen bis“. Dynamischer Tarif mit Ø-Preis der letzten 30 Tage und Vergleich gegen festen Preis. Der Vertrag gilt in den Haus-Werten und als Gasvertrag in Modul 3; **Sensoren** liefern die Preise fürs **Energie-Dashboard**, dazu Ergebnis, Termine, Fahrtkosten und Vorräte. Tarifwechsel-Rechner für Sponsor Max. Mit „Aus den Modulen übernehmen“ kommen Zähler, Verträge und Fahrzeuge aus Modul 3, 8, 14 und den Haus-Werten mit einem Tipp; die Gas-Hochrechnung rechnet wetterbereinigt (Modul 9), „Wofür der Strom“ zeigt die Geräte aus Modul 4 und die Müllgebühren kommen aus Modul 17. Ausführlich: [Anleitung Modul 20 (PDF)](docs/Anleitung_Modul20_Abrechnungen.pdf).
 - **Saugroboter:** Roboter-Karte, Raum-Kacheln mit Ampel, Karte des Roboters (Roborock), Woche und Wartung.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul_saugroboter.png" width="640" alt="Modul 21 Saugroboter"></p>
@@ -573,6 +579,8 @@ Testversionen tragen die Nummer des Updates, das sie vorbereiten: `2026.11.4b1` 
 ### Update einspielen
 
 Im Marketplace (bis Home Assistant 2026.10: HACS) aktualisieren, Home Assistant neu starten und die Seite neu laden (Strg+F5, in der App nach unten ziehen). Deine Einstellungen bleiben erhalten.
+
+> **Update auf 2026.12.1:** Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen und neu öffnen). Deine Einstellungen bleiben erhalten. Modul 19 behält das bisherige Bild, die Neue Ansicht schaltest du selbst ein. Speicherkosten in Modul 4 werden nicht ungefragt umgestellt.
 
 > **Update auf 2026.11.5:** Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen und neu öffnen). Deine Einstellungen bleiben erhalten. Die Hintergrundbilder deines Grundrisses werden beim ersten Start automatisch in Dateien übernommen. Die vier Haus-&-Grundriss-Addons für Sponsor Max werden bei Bestandsnutzern einmal automatisch installiert.
 
@@ -761,7 +769,7 @@ Lieber ohne GitHub-Anmeldung? Dann gibt es weiter einen **Sponsor-Schlüssel**: 
 - Die technische Kennung bleibt `fenster_heizung`, nur der Anzeigename ist „Strom & Wärme“.
 - `panel.js` wird aus `frontend-src/parts` gebaut: `python3 frontend-src/build.py` (mit `--check` nur prüfen). Dabei entsteht `02b-releases.js` aus `CHANGELOG.md`.
 - **Neue Version veröffentlichen:** Eintrag `## [2026.12.1] - JJJJ-MM-TT` in `CHANGELOG.md`, `version` in `manifest.json` setzen, `build.py` ausführen, auf GitHub ein Release mit demselben Tag ohne `v` anlegen (Testversion: **Set as a pre-release**).
-- **Branches:** `main` = stabile Version (nur Hotfixes 2026.11.5.x, Release ohne pre-release, Ziel `main`). `beta` = nächste Version (2026.12.1b1, b2 …, Release mit **Set as a pre-release**, Ziel `beta`). Hotfix: Branch von `main` → Pull Request nach `main` → Release → danach `main` in `beta` übernehmen (bei Konflikten: `manifest.json` die Beta-Version behalten, `CHANGELOG.md` beide Einträge, dann `build.py`). Nie von `beta` nach `main` für einen Hotfix. Ist die Version fertig: `beta` per Pull Request nach `main`, Version ohne `b`.
+- **Branches:** `main` = stabile Version (nur Hotfixes 2026.12.1.x, Release ohne pre-release, Ziel `main`). `beta` = nächste Version (2026.12.2b1, b2 …, Release mit **Set as a pre-release**, Ziel `beta`). Hotfix: Branch von `main` → Pull Request nach `main` → Release → danach `main` in `beta` übernehmen (bei Konflikten: `manifest.json` die Beta-Version behalten, `CHANGELOG.md` beide Einträge, dann `build.py`). Nie von `beta` nach `main` für einen Hotfix. Ist die Version fertig: `beta` per Pull Request nach `main`, Version ohne `b`.
 - **Modulversionen** stehen in `MV` in `02-konstanten.js` (`v`, Build `b`, Datum, Paket, Änderungsliste). Neue Funktion: Version +0.1, Build 1. Fehlerbehebung: Build +1.
 - Schreibende WebSocket-Befehle sind Administratoren vorbehalten. WebSocket-Felder heißen nie `id` (`dev`, `entry`, `ref` stattdessen).
 - **Sponsor Max:** `coach.py` (Energie-Coach, Monatsbericht), `waechter.py` (Wächter, Woche voraus), `autopilot.py` (Haus-Autopilot, Heizplan-Assistent), `mx_extras.py`/`mx_logic.py`/`mx_ent.py` (Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras), im Dashboard `12k-sponsor-s3.js`, `12o-max.js` und `12f2-mqx.js`.
