@@ -50,3 +50,11 @@ def test_modul_17_banner_mit_bausteinen():
     mu = (ROOT / "custom_components" / "fenster_heizung" / "addons" / "muell" / "www" / "panel.js").read_text(encoding="utf-8")
     assert "this._s2On && this._s2On()" in mu and "this._s2Chip(k," in mu
     assert 'class="card mubn ${tone}' in mu  # Szene bleibt für „Klassisch“
+
+
+def test_modul_2_modulkopf_und_statische_kennzahl():
+    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    assert "_s2Modkopf(" in neu and "mod == null" in neu  # Kennzahl ohne Ziel ist eine reine Anzeige
+    ww = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
+    assert "if (this._s2On())" in ww and "this._s2Modkopf(\"Warmwasser\"" in ww
+    assert 'class="card hero mh a-ww wwh' in ww  # Karte mit Speicher-Grafik bleibt für „Klassisch“

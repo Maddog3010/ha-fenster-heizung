@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n3] - 2026-12-07
+
+Dritte next-Version nach Stabil 2026.12.1: Modul 2 im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 2 · Warmwasser:** Der Kopf zeigt bei „Startseite: Neu“ Statuschip und vier Kennzahlen (Speicher oben, Duschen, Zirkulation, PV-Überschuss oder Rücklauf); die Knöpfe Aufheizen, Zirkulation und Abwesend bleiben
+
+### Geändert
+- **Kennzahl „Außen“:** Kennzahlen ohne Modul (zum Beispiel Außentemperatur) sind reine Anzeige und öffnen nichts mehr
+
+### Für Entwickler
+- Neuer Baustein `_s2Modkopf()` für Modulköpfe; `_s2Kz()` mit `null` als Ziel zeigt nur an
+
+### Hinweise
+- Mit „Klassisch“ bleibt die Karte mit Speicher-Grafik wie bisher
+
 ## [2026.12.2n2] - 2026-12-07
 
 Zweite next-Version nach Stabil 2026.12.1: Modul 17 im neuen Stil. Nur mit Sponsor Max nutzbar.

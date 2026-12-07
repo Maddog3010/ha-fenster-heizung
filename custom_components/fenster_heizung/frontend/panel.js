@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]}];
+const REL = [{"v":"2026.12.2n3","d":"2026-12-07","t":["Modul 2 · Warmwasser","Kennzahl „Außen“","Neuer Baustein s2Modkopf() für Modulköpfe; s2Kz() mit null als Ziel zeigt nur an"],"c":[]},{"v":"2026.12.2n2","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.2n1","d":"2026-12-07","t":["Versionsnummer","Main (stabil 2026.12.1) in next übernommen","Wer 2026.12.1 (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n2";
+const FE_VER = "2026.12.2n3";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4497,6 +4497,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 @media (min-width:900px){.mublks.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.s2gr b{font-size:1.6rem}}
 .s2tk{flex:0 0 auto;margin-bottom:10px}.s2tk .s2hd{margin-bottom:8px}.s2tk .s2gr b{font-size:1.5rem}.s2tk .s2kr{grid-template-columns:repeat(4,minmax(0,1fr))}.s2tk .s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.s2tk .s2kr.n2,.s2tk .s2kr.n1{grid-template-columns:repeat(2,minmax(0,1fr))}.s2tk .s2kz{min-height:64px}.s2tk button.s2st{min-height:48px}
 .s2mu{padding:16px 18px}.s2mh{margin-bottom:8px}.s2mt{display:block;font-size:1.5rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.s2ms{display:block;color:var(--mut);margin-top:4px}.s2ms.a{font-size:.88rem}.s2mu .muchips{margin-top:10px}.s2mu .mubtns{margin-top:14px}.s2mu .mubtn,.s2mu .mubtn2{min-height:44px}
+.s2kz.stat{cursor:default}.s2mod{margin-bottom:14px}.s2mod .wwacts{margin-top:12px}.s2mod .wwa,.s2mod .wwacts .wwa{color:var(--primary-text-color);background:rgba(127,127,127,.1);border:1px solid var(--line);min-height:44px}.s2mod .wwa.on{background:color-mix(in srgb,var(--teal) 22%,transparent);border-color:var(--teal)}.s2mod .wwa[disabled]{opacity:.5}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -14594,9 +14595,10 @@ class FensterHeizungPanel extends HTMLElement {
   _s2On() { const c = this._hzCfg(); return vnext(this._ver) && c.look !== "classic" && c.v2 !== "classic"; }
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
-  /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul */
+  /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
   _s2Kz(lbl, val, unit, sub, mod, z, tab) {
-    return `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}"><small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em></button>`;
+    const inner = `<small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em>`;
+    return mod == null ? `<div class="s2kz stat${z ? ` ${z}` : ""}">${inner}</div>` : `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}">${inner}</button>`;
   }
   /* Kennzahlen-Reihe (Solar, Haus, Netz, Akku; ohne Energie-Modul die Außentemperatur) */
   _s2KzRow(tab) {
@@ -14607,7 +14609,7 @@ class FensterHeizungPanel extends HTMLElement {
       kz.push(N.exp > 0 ? this._s2Kz("Netz", num(N.exp / 1000, 1), "kW", "Einspeisung", "en", "g", tab) : this._s2Kz("Netz", num(N.imp / 1000, 1), "kW", N.imp > 0 ? "Bezug" : "ausgeglichen", "en", N.imp > 0 ? "a" : "", tab));
       if (N.soc != null) kz.push(this._s2Kz("Akku", num(N.soc, 0), "%", N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "en", "", tab));
     }
-    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", "", o.t <= 0 ? "b" : "", tab));
+    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", null, o.t <= 0 ? "b" : "", tab));
     return kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : "";
   }
   /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
@@ -14645,6 +14647,10 @@ class FensterHeizungPanel extends HTMLElement {
     const net = N.exp > 0 ? t("Netz", `${num(N.exp / 1000, 1)} kW`, "Einspeisung", "green") : t("Netz", `${num(N.imp / 1000, 1)} kW`, N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "amber" : "");
     const ev = E ? `<button class="s2r" data-act="hzgo" data-k="ev"><span class="s2ri">${ic("car", 20)}</span><span class="s2rx"><b>${esc(E.name || "E-Auto")}</b><small>${E.chg ? "lädt" : "steht"}</small></span><span class="s2rv">${E.est ? "≈ " : ""}${num(E.soc, 0)} %</span></button>` : "";
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
+  }
+  /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
+  _s2Modkopf(titel, sub, chip, kz, acts) {
+    return `<div class="s2kopf s2mod"><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}</div>${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
   }
   /* ================= Tablet-Modus (3.0.2.12) =================
      Eine eigene Oberfläche für Wandtablets: große Bedienflächen, untere Knopfleiste, Ruhemodus, PIN für die Einstellungen.
@@ -29442,12 +29448,21 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const pumpOn = this._wwIsOn(E.pump), rv = this._wwV(E.ret), legD = this._wwLegDays(), pvNow = this._pvNow(), srcMin = this._wwMinutesOn(E.src || E.rod), pumpMin = this._wwMinutesOn(E.pump);
     const circH = (W.circ[today] || []).reduce((a, x) => a + Math.max(0, wwTm(x.to) - wwTm(x.from)), 0) / 60;
     const probs = this._wwProblems(), hasGen = !!(E.src || E.rod), hasPump = !!E.pump;
-    const sbo = this._sbOn && this._sbOn(), hero = `<div class="card hero mh a-ww wwh${sbo ? " sbx" : ""}">
+    let sbo = this._sbOn && this._sbOn(), hero = `<div class="card hero mh a-ww wwh${sbo ? " sbx" : ""}">
       <div class="wwl1"><div class="lbl">${ic("drop", 16)}Warmwasser oben im Speicher</div>
       <div class="big">${t.top != null ? num(t.top, 1) : "–"}<small>°C</small></div><div class="sub">Soll ${num(want, 0)} °C · ${W.size} Liter</div></div>
       ${sbo ? this._sbArt("ww", this._sbWw(t, { want, pump: pumpOn, heat: !!W.boost || (hasGen && this._wwIsOn(E.src || E.rod)), pv: !!(W.pv.on && pvNow != null && pvNow > 50) })) : this._modLogo("ww")}
       <div class="chips"><span class="chip st ${st[2]}">${ic(st[0], 16)}${st[1]}</span>${sh != null ? `<span class="chip">${ic("shower", 16)}Reicht für ca. ${sh} ${sh === 1 ? "Dusche" : "Duschen"}</span>` : ""}${E.pump ? `<span class="chip">${ic("drop", 16)}Zirkulation ${pumpOn ? "läuft" : "aus"}</span>` : ""}${W.pv.on && pvNow != null ? `<span class="chip">${ic("bolt", 16)}PV-Überschuss ${wfmt(pvNow)}</span>` : ""}</div>
       ${adm ? `<div class="wwacts"><button class="wwa ${W.boost ? "on" : ""}" data-act="wwboost" ${hasGen || W.boost ? "" : "disabled"} title="${hasGen ? "" : "Kein Wärmeerzeuger gewählt"}">${ic("flame", 17)}<span>${W.boost ? "Aufheizen stoppen" : "Einmal aufheizen"}</span>${hasGen || W.boost ? "" : "<small>Kein Erzeuger gewählt</small>"}</button><button class="wwa ${W.circ5 ? "on" : ""}" data-act="wwcirc5" ${E.pump ? "" : "disabled"}>${ic("clock", 17)}<span>${W.circ5 ? "Zirkulation läuft 5 Min." : "Zirkulation 5 Min."}</span>${E.pump ? "" : "<small>Keine Pumpe gewählt</small>"}</button><button class="wwa ${W.away ? "on" : ""}" data-act="wwaway">${ic("suitcase", 17)}<span>${W.away ? "Abwesend: an" : "Abwesend"}</span></button></div>` : ""}</div>`;
+    if (this._s2On()) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Karte mit Speicher-Grafik */
+      const zz = st[2] === "ok" ? "ok" : st[2] === "warn" ? "hint" : "mut", i0 = hero.indexOf('<div class="wwacts">'), acts = i0 >= 0 ? hero.slice(i0, hero.length - 6) : "";
+      hero = this._s2Modkopf("Warmwasser", `Soll ${num(want, 0)} °C · ${W.size} Liter`, this._s2Chip(st[1], zz), [
+        this._s2Kz("Oben im Speicher", t.top != null ? num(t.top, 1) : "–", "°C", st[1], null, st[2] === "ok" ? "g" : st[2] === "warn" ? "a" : ""),
+        this._s2Kz("Duschen", sh != null ? String(sh) : "–", "", sh != null ? "reicht für ca." : "kein Wert", null, ""),
+        this._s2Kz("Zirkulation", E.pump ? (pumpOn ? "an" : "aus") : "–", "", E.pump ? "Pumpe" : "keine Pumpe", null, pumpOn ? "g" : ""),
+        W.pv.on && pvNow != null ? this._s2Kz("PV-Überschuss", wfmt(pvNow), "", "für den Speicher", null, pvNow > 50 ? "g" : "") : this._s2Kz("Rücklauf", rv == null ? "–" : num(rv, 1), "°C", E.ret ? "Zirkulation" : "kein Sensor", null, ""),
+      ], acts);
+    }
     const tiles = `<div class="tiles">${[
       ["flame", "Erzeuger", srcMin == null ? "–" : srcMin, "Min.", "var(--amber)", hasGen ? "Aktive Zeit, letzte 24 Std." : "Kein Erzeuger gewählt"],
       ["drop", "Zirkulation", pumpMin == null ? "–" : pumpMin, "Min.", "var(--teal)", hasPump ? `Plan: ${num(circH, 1)} Std. pro Tag` : "Keine Pumpe gewählt"],
