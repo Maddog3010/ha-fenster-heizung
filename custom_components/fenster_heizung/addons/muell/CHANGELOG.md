@@ -1,5 +1,8 @@
 # Modul 17 Müllabfuhr
 
+## [1.0.0] Build 4 - 2026-12-07 · Beta
+- In der Next-Version mit „Startseite: Neu“ zeigt der Banner oben Statuschip, Überschrift und Knöpfe im neuen Stil (ohne Szene)
+
 ## [1.0.0] Build 3 - 2026-11-30 · Beta
 - Einstellungen in fünf Reitern, „Titel testen“ (mit Erkennungswort), Einrichtungs-Hilfe, Zustand der Quellen, Diagnose zum Kopieren, Meldung unter „Reparaturen“
 - Sensoren auch mit nur dem nächsten Datum oder „Tage bis“

@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1n8] - 2026-12-07
+
+Achte next-Version: Modul 17 im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 17 · Müllabfuhr:** Der Banner oben zeigt bei „Startseite: Neu“ Statuschip, große Überschrift und Knöpfe aus den gemeinsamen Bausteinen statt der Straßenszene
+
+### Für Entwickler
+- Das Add-on nutzt `_s2On()` und `_s2Chip()` des Kerns; Build 4 von Modul 17
+
+### Hinweise
+- Mit „Klassisch“ bleibt der Banner mit Szene wie bisher
+
 ## [2026.12.1n7] - 2026-12-05
 
 Siebte next-Version: neue Startseite auch im Tablet-Modus. Nur mit Sponsor Max nutzbar.

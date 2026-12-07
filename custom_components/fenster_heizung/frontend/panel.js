@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1n7","d":"2026-12-05","t":["Tablet-Modus · Startseite","Tablet-Modus · Startseite","Gilt, solange „Startseite: Neu“ gewählt ist; mit „Klassisch“ bleibt die Szene"],"c":[]},{"v":"2026.12.1n6","d":"2026-12-05","t":["Anpassen","Behoben: Startseite"],"c":[]},{"v":"2026.12.1n5","d":"2026-12-05","t":["Startseite · Neu","Startseite · Energie","Anpassen"],"c":[]},{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]},{"v":"2026.11.4.5","d":"2026-11-24","t":["Behoben: Modul 1 · „Warum?“","Behoben: Kopieren auf iPad und iPhone","Behoben: Modul 11 · „Plan sichern“ und Modul 0 · „Datei herunterladen“"],"c":[]}];
+const REL = [{"v":"2026.12.1n8","d":"2026-12-07","t":["Modul 17 · Müllabfuhr","Das Add-on nutzt s2On() und s2Chip() des Kerns; Build 4 von Modul 17","Mit „Klassisch“ bleibt der Banner mit Szene wie bisher"],"c":[]},{"v":"2026.12.1n7","d":"2026-12-05","t":["Tablet-Modus · Startseite","Tablet-Modus · Startseite","Gilt, solange „Startseite: Neu“ gewählt ist; mit „Klassisch“ bleibt die Szene"],"c":[]},{"v":"2026.12.1n6","d":"2026-12-05","t":["Anpassen","Behoben: Startseite"],"c":[]},{"v":"2026.12.1n5","d":"2026-12-05","t":["Startseite · Neu","Startseite · Energie","Anpassen"],"c":[]},{"v":"2026.12.1n4","d":"2026-12-05","t":["Modul 17 · Müllabfuhr","Steckbrief","Add-on-Versionen"],"c":[]},{"v":"2026.12.1n3","d":"2026-12-05","t":["Behoben: Überschuss-Probelauf · Protokoll","Statuszeile","Wiederholung"],"c":[]},{"v":"2026.12.1n2","d":"2026-12-05","t":["Überschuss-Probelauf","Diagnose","Nichts wird geschaltet"],"c":[]},{"v":"2026.12.1n1","d":"2026-12-05","t":["Kanal next","Kern-Dienst","Update-Prüfung"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1n7";
+const FE_VER = "2026.12.1n8";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4458,6 +4458,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 @media (min-width:560px){.s2kr.n4,.s2kr.n3{grid-template-columns:repeat(4,minmax(0,1fr))}.s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.mublks.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.s2gr b{font-size:1.6rem}}
 .s2tk{flex:0 0 auto;margin-bottom:10px}.s2tk .s2hd{margin-bottom:8px}.s2tk .s2gr b{font-size:1.5rem}.s2tk .s2kr{grid-template-columns:repeat(4,minmax(0,1fr))}.s2tk .s2kr.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.s2tk .s2kr.n2,.s2tk .s2kr.n1{grid-template-columns:repeat(2,minmax(0,1fr))}.s2tk .s2kz{min-height:64px}.s2tk button.s2st{min-height:48px}
+.s2mu{padding:16px 18px}.s2mh{margin-bottom:8px}.s2mt{display:block;font-size:1.5rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.s2ms{display:block;color:var(--mut);margin-top:4px}.s2ms.a{font-size:.88rem}.s2mu .muchips{margin-top:10px}.s2mu .mubtns{margin-top:14px}.s2mu .mubtn,.s2mu .mubtn2{min-height:44px}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {

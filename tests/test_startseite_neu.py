@@ -44,3 +44,9 @@ def test_tablet_nutzt_neuen_kopf():
     assert "this._s2Kopf(vis, true)" in tab and '${this._s2On() ? "" : this._tm2Bubbles()}' in tab
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert '"tmgo" : "hzgo"' in neu  # im Tablet-Modus öffnen die Kennzahlen über die Tablet-Navigation
+
+
+def test_modul_17_banner_mit_bausteinen():
+    mu = (ROOT / "custom_components" / "fenster_heizung" / "addons" / "muell" / "www" / "panel.js").read_text(encoding="utf-8")
+    assert "this._s2On && this._s2On()" in mu and "this._s2Chip(k," in mu
+    assert 'class="card mubn ${tone}' in mu  # Szene bleibt für „Klassisch“
