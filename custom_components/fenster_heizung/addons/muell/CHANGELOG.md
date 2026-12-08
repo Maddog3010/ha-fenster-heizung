@@ -1,5 +1,8 @@
 # Modul 17 Müllabfuhr
 
+## [1.0.0] Build 6 - 2026-12-08
+- Der Kopf in der Next-Version zeigt die Mülltonnen als Bildstreifen oben, der Zustand steht als Chip unter dem Bild
+
 ## [1.0.0] Build 5 - 2026-12-07 · Beta
 - Der Banner in der Next-Version bekommt Farbverlauf, Symbol und eine Mini-Szene mit Mülltonnen (wie die übrigen neuen Köpfe)
 

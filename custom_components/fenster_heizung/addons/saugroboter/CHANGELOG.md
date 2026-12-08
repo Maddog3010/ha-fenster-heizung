@@ -1,5 +1,8 @@
 # Modul 21 Saugroboter
 
+## [0.1.2] Build 3 - 2026-12-08
+- Der Kopf bekommt in der Next-Version den Look mit Bildstreifen (gezeichnete Szene oben, Zustand als Chip unter dem Bild)
+
 ## [0.1.2] Build 2 - 2026-12-08
 - Der Kopf bekommt in der Next-Version den neuen Stil (Farbe, Symbol, Mini-Szene, Kennzahlen wie bei den übrigen Modulen)
 

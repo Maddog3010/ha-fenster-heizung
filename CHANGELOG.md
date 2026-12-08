@@ -14,6 +14,7 @@ Vierzehnte next-Version nach Stabil 2026.12.1: Alle Köpfe bekommen einen neuen 
 - Die Bilder bewegen sich ganz leicht; mit „Bewegung reduzieren“ im Gerät stehen sie still
 - Der Weihnachtsschmuck (Lichterkette, Schnee, Kranz-Chip) liegt auf dem Bild; das Tablet-Layout ändert sich nicht
 - Auf dem Desktop (ab 860 Pixel Breite) steht das Bild links über die ganze Höhe, Titel, Zahl und Kennzahlen rechts daneben
+- Add-ons: Müllabfuhr Build 6 und Saugroboter Build 3 bringen den neuen Kopf mit; aus dem Katalog kommt er mit dem Update dieser Add-ons
 - Mit „Klassisch“ bleiben die alten Köpfe erhalten
 
 ## [2026.12.2n13] - 2026-12-08

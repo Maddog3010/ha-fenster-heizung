@@ -7,7 +7,7 @@
   "tag": "Räume, Karte, Status und Wartung deiner Saugroboter",
   "desc": "Alle Saugroboter im Haus auf einer Seite: Status und Fortschritt, wann welcher Raum zuletzt gereinigt wurde, Raumreinigung mit einem Tipp, Karte, Woche und Verschleißteile. Zuerst für Roborock, Grundfunktionen für jeden Saugroboter.",
   "version": "0.1.2",
-  "build": 2,
+  "build": 3,
   "stage": "dev",
   "api": 1,
   "core_min": "2026.11.1b7",
