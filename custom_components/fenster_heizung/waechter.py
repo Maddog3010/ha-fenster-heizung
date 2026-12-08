@@ -141,14 +141,38 @@ class WaechterManager:
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(minutes=5)))
         if not self.found or str(d.get("day") or "") != dt_util.now().date().isoformat():
             self.hass.async_create_task(self._daily(None))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("waechter")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Wächter: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         for u in self._unsubs:
             try:
                 u()
             except Exception:  # noqa: BLE001
                 pass
         self._unsubs.clear()
+
+    # ---- Kern (nur in der next-Version vorhanden): Wächter bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die Funde des Wächters für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("waechter.funde", "waechter", self.kern_funde, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Wächter: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_funde(self) -> list[dict[str, Any]] | None:
+        """Aktuelle Funde des Wächters: [{"id", "art" (dev, pv, inv, win), "text", "eur"}]; None, wenn der Wächter aus ist oder nichts gefunden hat."""
+        out = [{"id": f["k"], "art": f.get("kind") or "", "text": f.get("t") or "", "eur": f.get("eur") or 0} for f in self.findings()]
+        return out or None
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"cfg": self.cfg, "found": self.found, "sent": self._sent, "day": dt_util.now().date().isoformat()}, 5)

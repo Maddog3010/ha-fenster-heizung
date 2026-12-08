@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n22] - 2026-12-08
+
+Zweiundzwanzigste next-Version nach Stabil 2026.12.1: Wächter, Haus-Autopilot und die Add-on-Verwaltung bieten dem Kern ihre Daten an (Neuaufbau P3e, dritter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Sponsor Max · Wächter:** Der Wächter meldet `waechter.funde` (aktuelle Funde mit Art, Text und Mehrkosten) an
+- **Sponsor Max · Haus-Autopilot:** Der Autopilot meldet `autopilot.vorschlaege` (Vorschläge mit Art, Text, Aktion und Zustand) an
+- **Add-ons:** Die Add-on-Verwaltung meldet `addons.liste` (installierte Add-ons mit Version, Build und Status: an, pausiert oder Fehler) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, bei ausgeschaltetem Dienst oder ohne Funde antworten sie mit „keine Antwort“
+
+### Hinweise
+- Coach, Briefing und Messwerk sowie weitere Add-on-Anbindungen folgen in weiteren Schritten von P3e
+- Abnehmer der Fähigkeiten folgen schrittweise
+
 ## [2026.12.2n21] - 2026-12-08
 
 Einundzwanzigste next-Version nach Stabil 2026.12.1: Die Anwesenheit und der Luftentfeuchter bieten dem Kern ihre Daten an (Neuaufbau P3e, zweiter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.

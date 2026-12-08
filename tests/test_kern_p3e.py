@@ -1,4 +1,4 @@
-"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit und Entfeuchter bieten ihre Daten an, nur lesend."""
+"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit, Entfeuchter, Wächter, Autopilot und Add-ons bieten ihre Daten an, nur lesend."""
 from __future__ import annotations
 
 import importlib.util
@@ -23,7 +23,7 @@ def _lade(datei: str):
                 del sys.modules[n]
         for n in ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.util", "homeassistant.util.dt", "homeassistant.helpers.event",
                   "homeassistant.helpers.dispatcher", "homeassistant.helpers.storage", "homeassistant.config_entries", "homeassistant.exceptions",
-                  "homeassistant.helpers.aiohttp_client", "homeassistant.const", "homeassistant.helpers.device_registry", "homeassistant.helpers.event", "homeassistant.helpers.restore_state", "homeassistant.components.persistent_notification", "homeassistant.helpers.entity_registry", "homeassistant.components", "aiohttp"):
+                  "homeassistant.helpers.aiohttp_client", "voluptuous", "homeassistant.components.http", "homeassistant.components.websocket_api", "homeassistant.const", "homeassistant.helpers.device_registry", "homeassistant.helpers.event", "homeassistant.helpers.restore_state", "homeassistant.components.persistent_notification", "homeassistant.helpers.entity_registry", "homeassistant.components", "aiohttp"):
             sys.modules[n] = MagicMock()
         sys.modules["homeassistant.util.dt"].now = lambda: NOW
         sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
@@ -172,3 +172,54 @@ def test_kern_bietet_entfeuchter():
     assert l[1]["laeuft"] is False and l[1]["an"] is None and l[1]["ort"] == ""
     m.cfg = {"devs": []}
     assert not reg.frage("entfeuchter.liste").ok
+
+
+# ---------------------------------------------------------------- Wächter, Autopilot, Add-ons
+def test_kern_bietet_waechterfunde():
+    W = _lade("waechter.py")
+    reg = _register()
+    m = W.WaechterManager.__new__(W.WaechterManager)
+    m.hass = _hass(reg)
+    m.findings = lambda: [{"k": "dev:d1", "kind": "dev", "t": "Heizer brauchte mehr", "eur": 0.8}, {"k": "inv", "kind": "inv", "t": "PV liefert nichts"}]
+    m._kern_anmelden()
+    assert reg.anbieter("waechter.funde") == ["waechter"]
+    l = reg.frage("waechter.funde").wert
+    assert l[0] == {"id": "dev:d1", "art": "dev", "text": "Heizer brauchte mehr", "eur": 0.8} and l[1]["eur"] == 0
+    m.findings = lambda: []
+    assert not reg.frage("waechter.funde").ok
+
+
+def test_kern_bietet_autopilotvorschlaege():
+    A = _lade("autopilot.py")
+    reg = _register()
+    m = A.AutopilotManager.__new__(A.AutopilotManager)
+    m.hass = _hass(reg)
+    m.allowed = lambda: True
+    m.props = {"b": {"id": "b", "kind": "car", "t": "Auto nur mit Sonne laden", "state": "new", "at": 20}, "a": {"id": "a", "kind": "ww", "t": "Warmwasser mit PV", "act": "Haken", "state": "done", "at": 10}}
+    m._kern_anmelden()
+    assert reg.anbieter("autopilot.vorschlaege") == ["autopilot"]
+    l = reg.frage("autopilot.vorschlaege").wert
+    assert [x["id"] for x in l] == ["a", "b"] and l[0]["aktion"] == "Haken" and l[1]["zustand"] == "new"
+    m.allowed = lambda: False
+    assert not reg.frage("autopilot.vorschlaege").ok
+    m.allowed = lambda: True
+    m.props = {}
+    assert not reg.frage("autopilot.vorschlaege").ok
+
+
+def test_kern_bietet_addonliste():
+    D = _lade("addon_manager.py")
+    reg = _register()
+    m = D.AddonManager.__new__(D.AddonManager)
+    m.hass = _hass(reg)
+    m.avail = {"muell": {"name": "Müllabfuhr", "version": "0.2.0", "build": 6}}
+    m.inst = {"muell": {"v": "0.2.0"}, "saug": {"v": "0.1.2", "paused": True}, "weg": {"v": "0.1.0"}}
+    m.live = {"muell": object()}
+    m._kern_anmelden()
+    assert reg.anbieter("addons.liste") == ["addons"]
+    l = reg.frage("addons.liste").wert
+    assert [x["id"] for x in l] == ["muell", "saug", "weg"]
+    assert l[0] == {"id": "muell", "name": "Müllabfuhr", "version": "0.2.0", "build": 6, "status": "on"}
+    assert l[1]["status"] == "paused" and l[1]["version"] == "0.1.2" and l[2]["status"] == "error"
+    m.inst = {}
+    assert not reg.frage("addons.liste").ok

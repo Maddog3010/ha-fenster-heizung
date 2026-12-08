@@ -134,14 +134,41 @@ class AutopilotManager:
         self.hp_done = [str(x) for x in (d.get("hp_done") or [])][-200:]
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(minutes=15)))
         self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_action))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("autopilot")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Autopilot: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         for u in self._unsubs:
             try:
                 u()
             except Exception:  # noqa: BLE001
                 pass
         self._unsubs.clear()
+
+    # ---- Kern (nur in der next-Version vorhanden): Autopilot bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die Vorschläge des Haus-Autopiloten für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("autopilot.vorschlaege", "autopilot", self.kern_vorschlaege, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Autopilot: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_vorschlaege(self) -> list[dict[str, Any]] | None:
+        """Offene Vorschläge des Autopiloten: [{"id", "art", "text", "aktion", "zustand"}] nach Zeit; None, wenn er nicht erlaubt ist oder nichts vorschlägt."""
+        if not self.allowed():
+            return None
+        out = [{"id": p.get("id") or "", "art": p.get("kind") or "", "text": p.get("t") or "", "aktion": p.get("act") or "", "zustand": p.get("state") or ""}
+               for p in sorted(self.props.values(), key=lambda p: p.get("at") or 0)]
+        return out or None
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"cfg": self.cfg, "props": self.props, "undo": self.undo, "mine": self.mine, "hp_done": self.hp_done[-200:]}, 5)

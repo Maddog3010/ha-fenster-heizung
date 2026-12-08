@@ -162,6 +162,7 @@ class AddonManager:
 
         self._unsubs.append(async_call_later(self.hass, CHECK_FIRST, self._check_cb))
         self._unsubs.append(async_track_time_interval(self.hass, self._check_cb, timedelta(seconds=CHECK_EVERY)))
+        self._kern_anmelden()
 
     def _adopt_bundled(self, aid: str) -> None:
         """Mitgeliefertes Addon kam mit einem Integrations-Update in neuerer Version und läuft schon (beim Start werden die Dateien
@@ -220,7 +221,35 @@ class AddonManager:
                 await st.async_save(lay)
         self._save()
 
+    # ---- Kern (nur in der next-Version vorhanden): Add-ons bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die installierten Add-ons für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("addons.liste", "addons", self.kern_liste, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Add-ons: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_liste(self) -> list[dict[str, Any]] | None:
+        """Installierte Add-ons: [{"id", "name", "version", "build", "status" (on, paused, error)}]; None, wenn keines installiert ist."""
+        out = []
+        for aid in sorted(self.inst):
+            m = self.avail.get(aid) or {}
+            st = self.inst[aid]
+            out.append({"id": aid, "name": str(m.get("name") or aid), "version": str(m.get("version") or st.get("v") or ""), "build": int(m.get("build") or 0),
+                        "status": "paused" if st.get("paused") else "on" if aid in self.live else "error"})
+        return out or None
+
     async def async_stop(self) -> None:
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("addons")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Add-ons: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         for u in self._unsubs:
             try:
                 u()
