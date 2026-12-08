@@ -653,7 +653,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n25]
     commits:
-      next: ["HASH"]
+      next: ["7529d8e"]
     braucht: [kern-briefing-haus-heizung, kern-dienst]
     ruhend: []
     risiko: gering
