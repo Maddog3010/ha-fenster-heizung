@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n16] - 2026-12-08
+
+Sechzehnte next-Version nach Stabil 2026.12.1: Die Add-on-Verwaltung nimmt bei gleicher Version die Kopie mit dem höheren Build. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Add-ons:** Eine mitgelieferte Add-on-Kopie mit höherem Build wird nicht mehr von der gleich nummerierten Katalog-Kopie verdrängt; bisher blieb zum Beispiel beim Saugroboter der alte Kopf, obwohl Build 3 mitgeliefert war
+
 ## [2026.12.2n15] - 2026-12-08
 
 Fünfzehnte next-Version nach Stabil 2026.12.1: Der Zustands-Chip im Kopf liegt nicht mehr auf dem Bild. Nur mit Sponsor Max nutzbar.

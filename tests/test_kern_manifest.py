@@ -93,3 +93,11 @@ def test_addon_vkey_treats_next_like_beta():
     exec("from typing import Any\n" + src[a:b], ns)
     k = ns["vkey"]
     assert k("2027.1.1n1") < k("2027.1.1") and k("2026.12.1b5") < k("2026.12.1") and k("2026.12.1n3") < k("2027.1.1")
+
+
+def test_scan_vergleicht_version_und_build():
+    """Gleiche Version, höherer Build der mitgelieferten Kopie: die externe (Katalog-)Kopie darf nicht gewinnen."""
+    src = (CC / "addon_manager.py").read_text(encoding="utf-8")
+    i = src.index("def scan(")
+    body = src[i : src.index("class AddonManager")]
+    assert 'int(m.get("build") or 0)' in body and 'int(found[k].get("build") or 0)' in body

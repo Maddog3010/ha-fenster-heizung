@@ -116,8 +116,8 @@ def _scan_dir(base: str, src: str) -> dict[str, dict[str, Any]]:
 def scan(ext_dir: str) -> dict[str, dict[str, Any]]:
     found = _scan_dir(BUNDLED_DIR, "bundled")
     for k, m in _scan_dir(ext_dir, "ext").items():
-        if k not in found or vkey(m["version"]) >= vkey(found[k]["version"]):
-            found[k] = m
+        if k not in found or (vkey(m["version"]), int(m.get("build") or 0)) >= (vkey(found[k]["version"]), int(found[k].get("build") or 0)):
+            found[k] = m  # Version, dann Build; bei Gleichstand gewinnt die externe Kopie
     return found
 
 
