@@ -188,7 +188,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: m17-banner-neu
-    name: Neuaufbau P3 – Modul 17 Banner im neuen Stil (Statuschip, Überschrift, Knöpfe)
+    name: Neuaufbau P2 · Oberfläche – Modul 17 Banner im neuen Stil (Statuschip, Überschrift, Knöpfe)
     art: optik
     modul: 17
     kanal: next
@@ -204,7 +204,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: m2-kopf-neu
-    name: Neuaufbau P3 – Modul 2 Kopf im neuen Stil (Statuschip, Kennzahlen, Knöpfe)
+    name: Neuaufbau P2 · Oberfläche – Modul 2 Kopf im neuen Stil (Statuschip, Kennzahlen, Knöpfe)
     art: optik
     modul: 2
     kanal: next
@@ -220,7 +220,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: modul-banner-neu
-    name: Neuaufbau P3 – gemeinsames Modul-Banner im neuen Stil (alle Module ohne eigenes Banner)
+    name: Neuaufbau P2 · Oberfläche – gemeinsames Modul-Banner im neuen Stil (alle Module ohne eigenes Banner)
     art: optik
     modul: alle
     kanal: next
@@ -236,7 +236,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: weihnachten-neu
-    name: Neuaufbau P3 – Weihnachtsdesign an den neuen Köpfen (Lichterkette, Advents-Chip, Schnee)
+    name: Neuaufbau P2 · Oberfläche – Weihnachtsdesign an den neuen Köpfen (Lichterkette, Advents-Chip, Schnee)
     art: optik
     modul: alle
     kanal: next
@@ -252,7 +252,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: kopf-next-plakette
-    name: Neuaufbau P3 – Kopfleiste mit Next-Plakette (Version nicht mehr abgeschnitten)
+    name: Neuaufbau P2 · Oberfläche – Kopfleiste mit Next-Plakette (Version nicht mehr abgeschnitten)
     art: optik
     modul: alle
     kanal: next
@@ -268,7 +268,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: m3-m8-kopf-neu
-    name: "Neuaufbau P3 – Modul 3 Energie und Modul 8 Elektroauto, Kopf im neuen Stil"
+    name: "Neuaufbau P2 · Oberfläche – Modul 3 Energie und Modul 8 Elektroauto, Kopf im neuen Stil"
     art: optik
     modul: 3
     kanal: next
@@ -284,7 +284,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: kopf-look-tablet
-    name: "Neuaufbau P3 – Kopf-Look auf dem Tablet: Szene nicht mehr riesig"
+    name: "Neuaufbau P2 · Oberfläche – Kopf-Look auf dem Tablet: Szene nicht mehr riesig"
     art: korrektur
     modul: alle
     kanal: next
@@ -300,7 +300,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: koepfe-m18-m20-m21
-    name: "Neuaufbau P3 – Köpfe Modul 18, 20 und 21 im neuen Stil"
+    name: "Neuaufbau P2 · Oberfläche – Köpfe Modul 18, 20 und 21 im neuen Stil"
     art: optik
     modul: alle
     kanal: next
@@ -405,7 +405,7 @@ pakete:
   - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, versionen: [2026.12.2b1, 2026.12.2n1], commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
 
   - id: kopf-look-neu
-    name: "Neuaufbau P3 – Look der neuen Köpfe: Farbe, Symbol, Mini-Szene, Animation"
+    name: "Neuaufbau P2 · Oberfläche – Look der neuen Köpfe: Farbe, Symbol, Mini-Szene, Animation"
     art: optik
     modul: alle
     kanal: next
@@ -421,7 +421,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: banner-feinschliff
-    name: "Neuaufbau P3 – Banner-Feinschliff, doppelter Titel und Mehrzahl in Modul 15"
+    name: "Neuaufbau P2 · Oberfläche – Banner-Feinschliff, doppelter Titel und Mehrzahl in Modul 15"
     art: korrektur
     modul: 15
     kanal: next
@@ -437,7 +437,7 @@ pakete:
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
 
   - id: koepfe-m1-m4-m9-m11-m14-m16
-    name: "Neuaufbau P3 – Köpfe Modul 1, 4, 9, 11, 14 und 16 im neuen Stil"
+    name: "Neuaufbau P2 · Oberfläche – Köpfe Modul 1, 4, 9, 11, 14 und 16 im neuen Stil"
     art: optik
     modul: alle
     kanal: next
@@ -452,7 +452,7 @@ pakete:
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
   - id: kopf-m19-neu
-    name: "Neuaufbau P3 – Kopf Modul 19 (Hausfluss) im neuen Stil"
+    name: "Neuaufbau P2 · Oberfläche – Kopf Modul 19 (Hausfluss) im neuen Stil"
     art: optik
     modul: "19"
     kanal: next
@@ -467,7 +467,7 @@ pakete:
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
   - id: kopf-m0-neu
-    name: "Neuaufbau P3 – Kopf Modul 0 (Haus & Grundriss) im neuen Stil"
+    name: "Neuaufbau P2 · Oberfläche – Kopf Modul 0 (Haus & Grundriss) im neuen Stil"
     art: optik
     modul: "0"
     kanal: next
@@ -488,7 +488,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n13]
     commits:
-      next: []
+      next: ["29131c2"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
