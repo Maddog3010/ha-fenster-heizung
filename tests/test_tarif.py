@@ -475,3 +475,57 @@ if __name__ == "__main__":
                 fails += 1
                 print("FEHLER", name, repr(e))
     sys.exit(1 if fails else 0)
+
+
+# ---------------------------------------------------------------- Kern (P3a): Modul 14 bietet Preis-Fähigkeiten an
+def _register():
+    spec = importlib.util.spec_from_file_location("fhtar_reg", ROOT / "kern" / "faehigkeiten_logic.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["fhtar_reg"] = mod
+    spec.loader.exec_module(mod)
+    return mod.Register()
+
+
+def test_kern_bietet_preisfaehigkeiten():
+    tib = [{"start": day0() + timedelta(minutes=15 * i), "ct": 25.0 + (10 if 68 <= i < 80 else 0) - (8 if 120 <= i < 132 else 0)} for i in range(192)]
+    h, m = _mgr(Tib(tib))
+    erlaubt = [True]
+    reg = _register()
+    h.data["fenster_heizung"]["kern"] = types.SimpleNamespace(register=reg, next_erlaubt=lambda: erlaubt[0])
+
+    async def go():
+        await m._tick(None)
+        # ohne Anmeldung: nichts angeboten
+        assert not reg.vorhanden("tarif.preis_jetzt")
+        m._kern_anmelden()
+        assert reg.anbieter("tarif.preis_jetzt") == ["tarif"] and reg.vorhanden("tarif.verlauf") and reg.vorhanden("tarif.fenster")
+        j = reg.frage("tarif.preis_jetzt")
+        assert j.ok and j.wert["ct"] == 35.0 and j.wert["stufe"] == "dear" and j.wert["quelle"] == "tibber"
+        v = reg.frage("tarif.verlauf", stunden=2)
+        assert v.ok and v.wert[0]["s"] <= NOW[0].timestamp() < v.wert[0]["s"] + v.wert[0]["d"] and v.wert[-1]["s"] < NOW[0].timestamp() + 2 * 3600
+        f = reg.frage("tarif.fenster", stunden=1)
+        assert f.ok and f.wert["e"] - f.wert["s"] == 3600 and f.wert["avg"] <= 25.0
+        assert not reg.frage("tarif.fenster", stunden=99).ok and not reg.frage("tarif.fenster", stunden="x").ok  # ungültige Dauer: keine Antwort, kein Fehler
+        erlaubt[0] = False  # next nicht erlaubt (Stufe zu niedrig): Anbieter gilt als nicht vorhanden
+        assert not reg.vorhanden("tarif.preis_jetzt")
+        erlaubt[0] = True
+        m.async_stop()
+        assert not reg.vorhanden("tarif.preis_jetzt") and not reg.vorhanden("tarif.fenster")  # beim Stoppen zurückgezogen
+    run(go())
+
+
+def test_kern_ohne_preisreihe_keine_antwort():
+    h, m = _mgr()
+    reg = _register()
+    h.data["fenster_heizung"]["kern"] = types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)
+    m._kern_anmelden()
+
+    async def go():
+        assert not reg.frage("tarif.preis_jetzt").ok and not reg.frage("tarif.verlauf").ok and not reg.frage("tarif.fenster").ok
+    run(go())
+
+
+def test_kern_ohne_kern_geschieht_nichts():
+    h, m = _mgr()
+    m._kern_anmelden()  # beta: kein Kern-Dienst vorhanden
+    m.async_stop()

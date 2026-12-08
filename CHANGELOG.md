@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n13] - 2026-12-08
+
+Dreizehnte next-Version nach Stabil 2026.12.1: Modul 14 bietet seine Preise dem Kern an (Neuaufbau P3a). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Modul 14 · Tarif:** Das Modul meldet im Kern die Fähigkeiten `tarif.preis_jetzt` (Endpreis mit Stufe und Tagesschnitt), `tarif.verlauf` (Preisreihe ab jetzt) und `tarif.fenster` (günstigstes zusammenhängendes Fenster) an und zieht sie beim Stoppen zurück; andere Module können sie künftig über das Register abfragen
+- **Kern:** Die Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, und ohne Preisreihe antworten sie mit „keine Antwort“ statt mit einem Fehler
+
+### Hinweise
+- Der Preisdienst, die Wallbox und alle Anzeigen rechnen unverändert; die Umstellung der Abnehmer (Module 16, 9 und 13) folgt in P3b
+
 ## [2026.12.2n12] - 2026-12-08
 
 Zwölfte next-Version nach Stabil 2026.12.1: Die Köpfe von Modul 0 und Modul 19 im neuen Stil. Nur mit Sponsor Max nutzbar.

@@ -520,6 +520,7 @@ class TarifManager:
                     self._schedule(str(k), float(v))
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S))
         self._listen()
+        self._kern_anmelden()
         self.hass.async_create_task(self._tick(None))
 
     def async_stop(self) -> None:
@@ -528,6 +529,53 @@ class TarifManager:
                 u()
         self._unsub = self._unsub_st = None
         self._rem_unsub = {}
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("tarif")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Tarif: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Modul 14 bietet Preis-Fähigkeiten an, andere Module fragen sie ab (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3a: Preis jetzt, Verlauf und bestes Fenster für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("tarif.preis_jetzt", "tarif", self.kern_jetzt, bedingung=bed)
+            r.anbieten("tarif.verlauf", "tarif", self.kern_verlauf, bedingung=bed)
+            r.anbieten("tarif.fenster", "tarif", self.kern_fenster, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Tarif: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_jetzt(self) -> dict[str, Any] | None:
+        """Endpreis der laufenden Zeitscheibe mit Stufe (cheap/normal/dear/neg) und Tagesschnitt; None ohne Preisreihe."""
+        nd = dt_util.now()
+        ct = self.at(nd.timestamp())
+        if ct is None:
+            return None
+        st = day_stats(self.series, nd.astimezone(dt_util.DEFAULT_TIME_ZONE).date())
+        avg = st["avg"] if st else None
+        return {"ct": round(ct, 4), "stufe": level(ct, avg, self.cfg), "schnitt": avg, "quelle": self.src, "name": self.src_name}
+
+    def kern_verlauf(self, stunden: float = 48.0) -> list[dict[str, Any]] | None:
+        """Preisreihe ab jetzt (laufende Zeitscheibe eingeschlossen) für die nächsten `stunden`; None ohne Preisreihe."""
+        now = dt_util.now().timestamp()
+        end = now + max(1.0, min(float(stunden), 96.0)) * 3600
+        rows = [{"s": int(x["s"]), "d": int(x["d"]), "ct": x["ct"]} for x in self.series if x["s"] + x["d"] > now and x["s"] < end]
+        return rows or None
+
+    def kern_fenster(self, stunden: float | None = None, bis: float | None = None) -> dict[str, Any] | None:
+        """Günstigstes zusammenhängendes Fenster ab jetzt: {"s", "e", "avg"}; `stunden` ist die Dauer (Standard: Einstellung), `bis` ein Zeitstempel als spätestes Ende."""
+        try:
+            h = float(stunden) if stunden is not None else float(self.cfg["win_h"])
+        except (TypeError, ValueError):
+            return None
+        if not 0.25 <= h <= 24:
+            return None
+        return best_window(self.series, dt_util.now().timestamp(), h, float(bis) if bis is not None else None)
 
     def _save(self) -> None:
         data = {"cfg": self.cfg, "hist": self.hist, "sent": self.sent, "alog": self.alog, "rem": self.rem}
