@@ -473,7 +473,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n12]
     commits:
-      next: []
+      next: ["d549e17"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
     risiko: gering
