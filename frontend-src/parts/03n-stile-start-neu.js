@@ -96,5 +96,11 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2j .s2pills span{background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 55%,var(--line))}
 .s2kopf.s2j.saiB,.s2mu.s2j.saiB{padding:0 0 14px;background:var(--card);border:2px solid var(--ac)}
 .s2j.saiB>.s2strip>.s2chip,.s2j.saiB>.s2strip>.s2st{top:28px}
+/* Desktop: Bild links über die ganze Höhe, Inhalt rechts daneben */
+@media (min-width:860px){.s2kopf.s2j,.s2mu.s2j{display:grid;grid-template-columns:minmax(300px,38%) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;padding:0 0 16px;column-gap:0}
+.s2j>.s2strip{grid-column:1;grid-row:1/span 14;height:auto;min-height:200px;margin:0 18px 0 0;align-self:stretch}
+.s2j>*:not(.s2strip):not(.saiL):not(.saiS){grid-column:2;margin-left:0;margin-right:18px}
+.s2j>.s2hd{margin-top:16px}.s2j>.s2mt{margin-top:16px}
+.s2j>.s2kr{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media (prefers-reduced-motion:reduce){.s2strip .s2sc{animation:none}}
 `;
