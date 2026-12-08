@@ -26,7 +26,7 @@
   _s2Kopf(hints, tab) {
     const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
     const LK = !tab ? S2LOOK.home : null, chip = `<${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}>`;
-    if (LK) return `<div class="s2kopf s2lv s2j" style="--ac:${LK[0]}"><div class="s2strip">${S2SZENE("home", LK[0])}${chip}</div><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div></div>
+    if (LK) return `<div class="s2kopf s2lv s2j" style="--ac:${LK[0]}"><div class="s2strip">${S2SZENE("home", LK[0])}</div><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>${chip}</div>
       ${this._s2KzRow(tab)}</div>${this._advCard ? this._advCard() : ""}`;
     return `<div class="s2kopf s2tk"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>${chip}</div>
       ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
@@ -67,7 +67,7 @@
   _s2Szene(id, ac) { return S2SZENE(id, ac); }
   _s2Modkopf(titel, sub, chip, kz, acts, big, id) {
     const L = S2LOOK[id] || S2LOOK_DEF, bg = big ? `<div class="bigrow">${big}</div>` : "";
-    return `<div class="s2kopf s2mod s2lv s2j" style="--ac:${L[0]}"><div class="s2strip">${S2SZENE(id, L[0])}${chip || ""}</div><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div></div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
+    return `<div class="s2kopf s2mod s2lv s2j" style="--ac:${L[0]}"><div class="s2strip">${S2SZENE(id, L[0])}</div><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}</div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
   }
   /* Das gemeinsame Banner aller Module (_modHero) im neuen Stil: Titel, Zustand als Chip, große Zahl, Zusatzchips */
   _s2Hero(o, id) {

@@ -7,7 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Vierzehnte next-Version nach Stabil 2026.12.1: Alle Köpfe bekommen einen neuen Look mit großem Bild. Nur mit Sponsor Max nutzbar.
 
 ### Geändert
-- **Startseite und Module 0 bis 21 · Köpfe:** Oben sitzt jetzt ein Bildstreifen mit einer gezeichneten Szene zum Modul (Haus mit Solardach, Wärmepumpe, Mülltonnen, Wallbox, Gewitterhimmel und so weiter), der Zustand liegt als Chip auf dem Bild. Darunter stehen Titel, die große Zahl in der Modulfarbe, Kennzahlen und Tasten auf dunklem Grund mit Rahmen in der Modulfarbe
+- **Startseite und Module 0 bis 21 · Köpfe:** Oben sitzt jetzt ein Bildstreifen mit einer gezeichneten Szene zum Modul (Haus mit Solardach, Wärmepumpe, Mülltonnen, Wallbox, Gewitterhimmel und so weiter), das Bild bleibt frei. Darunter stehen Titel mit dem Zustand als Chip, die große Zahl in der Modulfarbe, Kennzahlen und Tasten auf dunklem Grund mit Rahmen in der Modulfarbe
 - **Modul 17 · Müllabfuhr:** Der Kopf zeigt die vier Tonnen als Bild, die nächste Abholung steht groß darunter
 
 ### Hinweise
