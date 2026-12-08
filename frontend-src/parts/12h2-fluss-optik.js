@@ -40,6 +40,12 @@
       const a = `<circle cx="0" cy="0" r="${R}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${Math.max(0, f * C - (f < .999 ? 3 : 0)).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90)"/>`; off += f * C; return a;
     }).join("");
   }
+  /* Neuer Stil (next): Kopf wie in den anderen Modulen, Hausverbrauch groß, Herkunft als Balken, Sponsor-Hinweis als Chip */
+  _efxS2Kopf(o) {
+    const mix = this._efMix || { tot: 0 }, sp = this._spnS(), badge = sp.active && (!sp.prefs || sp.prefs.badge !== false) ? this._s2Chip(sp.tier === "max" ? "Sponsor Max" : "Sponsor", "mut") : "";
+    const big = `<div class="s2big"><b>${esc(o.big)}<i>${esc(o.unit || "")}</i></b></div>`, pills = (o.chips || []).length ? `<div class="s2pills">${o.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "";
+    return this._s2Modkopf(o.lbl, "Quellen, Haus und Verbraucher live", badge, [], `<div class="s2efb">${this._efxBar(mix)}</div>${pills}`, big, "ef");
+  }
   /* ---------------- A · Lichtband-Banner ---------------- */
   _efxBand(items, o) {
     const mix = this._efMix || { tot: 0 }, night = this._efxNight(), narrow = o.narrow, key = Math.floor(Date.now() / 10000) + "|" + (this._efBandV || 0) + "|" + (narrow ? 1 : 0) + "|" + (this._efLight() ? 1 : 0);

@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n11","d":"2026-12-08","t":["Modul 18 · Licht & Lampen","Modul 20 · Abrechnungen","Modul 21 · Saugroboter"],"c":[]},{"v":"2026.12.2n10","d":"2026-12-08","t":["Behoben: Alle neuen Köpfe · Tablet","Am Handy ändert sich nichts"],"c":[]},{"v":"2026.12.2n9","d":"2026-12-07","t":["Modul 1 · Fenster & Heizung","Modul 4 · Gerätestrom","Modul 9 · Wetter & Warnungen"],"c":[]},{"v":"2026.12.2n8","d":"2026-12-07","t":["Modul 3 · Energie","Modul 8 · Elektroauto","Alle neuen Köpfe · Look"],"c":[]},{"v":"2026.12.2n7","d":"2026-12-07","t":["Kopfleiste · Next","Behoben: Kopfleiste","Stabil und Beta zeigen die Kopfleiste unverändert"],"c":[]},{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]},{"v":"2026.12.2n4","d":"2026-12-07","t":["Alle Module mit gemeinsamem Banner","Neuer Baustein s2Hero(); modHero() leitet in Next dorthin um, s2Modkopf() bekommt eine große Zahl","Module mit eigenem Banner (zum Beispiel 3, 8, 17, 19) folgen einzeln; mit „Klassisch“ bleibt alles wie bisher"],"c":[]}];
+const REL = [{"v":"2026.12.2n12","d":"2026-12-08","t":["Modul 19 · Hausfluss","Das Lichtband bleibt mit „Klassisch“ erhalten; mit dem neuen Stil ersetzt der neue Kopf es, die Kacheln und das Haus darunter ändern sich …"],"c":[]},{"v":"2026.12.2n11","d":"2026-12-08","t":["Modul 18 · Licht & Lampen","Modul 20 · Abrechnungen","Modul 21 · Saugroboter"],"c":[]},{"v":"2026.12.2n10","d":"2026-12-08","t":["Behoben: Alle neuen Köpfe · Tablet","Am Handy ändert sich nichts"],"c":[]},{"v":"2026.12.2n9","d":"2026-12-07","t":["Modul 1 · Fenster & Heizung","Modul 4 · Gerätestrom","Modul 9 · Wetter & Warnungen"],"c":[]},{"v":"2026.12.2n8","d":"2026-12-07","t":["Modul 3 · Energie","Modul 8 · Elektroauto","Alle neuen Köpfe · Look"],"c":[]},{"v":"2026.12.2n7","d":"2026-12-07","t":["Kopfleiste · Next","Behoben: Kopfleiste","Stabil und Beta zeigen die Kopfleiste unverändert"],"c":[]},{"v":"2026.12.2n6","d":"2026-12-07","t":["Behoben: Modul 17 · Weihnachten"],"c":[]},{"v":"2026.12.2n5","d":"2026-12-07","t":["Weihnachten · neuer Stil","Es gelten die Saison-Einstellungen „Lichter“, „Countdown“ und die Schneestärke wie bisher"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n11";
+const FE_VER = "2026.12.2n12";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4529,7 +4529,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2big{margin:2px 0 10px}.s2big b{font-size:2.4rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.s2big b i{font-style:normal;font-size:1.05rem;font-weight:500;color:var(--mut);margin-left:6px}.s2big.sm b{font-size:1.5rem}.s2pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.s2pills span{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(127,127,127,.08);font-size:.82rem;color:var(--primary-text-color)}.s2pills .chip{color:var(--primary-text-color);background:rgba(127,127,127,.08);border:1px solid var(--line)}.s2pills b.pos{color:var(--green)}.s2pills b.neg{color:var(--amber)}.s2chip.z-mut{color:var(--mut)}
 .s2lv .bigrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.s2lv .bigrow .s2big{margin:2px 0 10px}.s2lv .bigrow{margin-bottom:10px}
 .s2lv{position:relative;overflow:hidden;border-radius:18px;padding:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--card)),var(--card) 68%);border:1px solid color-mix(in srgb,var(--ac) 38%,var(--line))}
-.s2lv>.s2hd,.s2lv>.bigrow,.s2lv>.s2kr,.s2lv>.s2pills,.s2lv>.wwacts,.s2lv>.s2acts,.s2lv>.s2mh,.s2lv>.s2mt,.s2lv>.s2ms,.s2lv>.muchips,.s2lv>.mubtns{position:relative;z-index:1}.s2lv>.s2mh{display:flex;align-items:center;justify-content:space-between;gap:12px}.s2lv>.s2mh .ico{width:46px;height:46px}.s2lv>.s2mh .ico svg{width:26px;height:26px}
+.s2lv>.s2hd,.s2lv>.bigrow,.s2lv>.s2kr,.s2lv>.s2pills,.s2lv>.wwacts,.s2lv>.s2acts,.s2lv>.s2mh,.s2lv>.s2mt,.s2lv>.s2ms,.s2lv>.s2efb,.s2lv>.muchips,.s2lv>.mubtns{position:relative;z-index:1}.s2lv>.s2mh{display:flex;align-items:center;justify-content:space-between;gap:12px}.s2lv>.s2mh .ico{width:46px;height:46px}.s2lv>.s2mh .ico svg{width:26px;height:26px}
 .s2lv .ico{display:grid;place-items:center;flex:0 0 auto;width:58px;height:58px;border-radius:50%;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 30%,transparent);position:relative}
 .s2lv .ico svg{width:34px;height:34px}.s2lv .s2hd .ico{width:46px;height:46px}.s2lv .s2hd .ico svg{width:26px;height:26px}
 .s2lv .s2kz{background:color-mix(in srgb,var(--card) 88%,transparent)}
@@ -4544,7 +4544,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 @media (min-width:560px){.s2lv .s2kr.n3 .s2kz:last-child{grid-column:auto}}
 .s2lv .s2btns{display:flex;flex-wrap:wrap;gap:8px}
 @media (prefers-reduced-motion:reduce){.s2lv *{animation:none!important}}
-.s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
+.s2efb{margin:0 0 8px}.s2efb .efbar{max-width:none;height:10px}.s2efb .efleg{margin-top:6px;font-size:.78rem;font-weight:650}.s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
 /* Kopfleiste in Next: Plakette „NEXT | Version“ in eigener Zeile, Logo mit blauem Ring */
 .brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
 .brand:has(.nxb) .blogo{box-shadow:0 0 0 2px var(--slate),0 0 14px color-mix(in srgb,var(--slate) 35%,transparent)}
@@ -19213,7 +19213,7 @@ class FensterHeizungPanel extends HTMLElement {
       if (!neuV && hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
       (neuV ? [] : hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
       const lbl = !isNaN(w) && w < 0 ? "Einspeisung jetzt" : !pe && hub.calc === "rest" ? "Restverbrauch jetzt" : "Hausverbrauch jetzt", big = isNaN(w) ? "–" : Math.abs(Math.round(w)).toLocaleString("de-DE");
-      hero = L.banner === "band" ? this._efxBand(items, { narrow, lbl, big, unit: "W", chips }) : this._modHero("ef", { icon: "energy", lbl, big, unit: "W", chips });
+      hero = this._s2On && this._s2On() ? this._efxS2Kopf({ lbl, big, unit: "W", chips }) : L.banner === "band" ? this._efxBand(items, { narrow, lbl, big, unit: "W", chips }) : this._modHero("ef", { icon: "energy", lbl, big, unit: "W", chips });
     }
     const hubCell = `<div class="efc hb${gUp ? " hu" : gDn ? " hd" : ""}" style="grid-column:${narrow ? 2 : "2/4"};grid-row:${four ? ri(3) + "/" + (ri(4) + 1) : ri(3)}">${this._efxNodeHtml("hub", hub, hubW)}</div>`;
     const tab = this._efTab(), sz = this._efSize(), SZ = { auto: "Auto", klein: "Klein", mittel: "Mittel", gross: "Groß" }, MB = { fluss: "Fluss", raster: "Raster", brett: "Brett" };
@@ -19613,6 +19613,12 @@ class FensterHeizungPanel extends HTMLElement {
       const f = mix.tot > 0 ? mix[k] / mix.tot : 0; if (f <= 0) return "";
       const a = `<circle cx="0" cy="0" r="${R}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${Math.max(0, f * C - (f < .999 ? 3 : 0)).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90)"/>`; off += f * C; return a;
     }).join("");
+  }
+  /* Neuer Stil (next): Kopf wie in den anderen Modulen, Hausverbrauch groß, Herkunft als Balken, Sponsor-Hinweis als Chip */
+  _efxS2Kopf(o) {
+    const mix = this._efMix || { tot: 0 }, sp = this._spnS(), badge = sp.active && (!sp.prefs || sp.prefs.badge !== false) ? this._s2Chip(sp.tier === "max" ? "Sponsor Max" : "Sponsor", "mut") : "";
+    const big = `<div class="s2big"><b>${esc(o.big)}<i>${esc(o.unit || "")}</i></b></div>`, pills = (o.chips || []).length ? `<div class="s2pills">${o.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "";
+    return this._s2Modkopf(o.lbl, "Quellen, Haus und Verbraucher live", badge, [], `<div class="s2efb">${this._efxBar(mix)}</div>${pills}`, big, "ef");
   }
   /* ---------------- A · Lichtband-Banner ---------------- */
   _efxBand(items, o) {

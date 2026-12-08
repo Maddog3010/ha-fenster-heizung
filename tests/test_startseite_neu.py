@@ -137,3 +137,10 @@ def test_addon_koepfe_im_neuen_stil():
         assert "_s2Modkopf" in t and kennung in t, add
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert "  ab: [" in css and "  sr: [" in css
+
+
+def test_modul_19_kopf_im_neuen_stil():
+    f = (PARTS / "12h-fluss.js").read_text(encoding="utf-8")
+    assert "this._s2On && this._s2On() ? this._efxS2Kopf(" in f
+    o = (PARTS / "12h2-fluss-optik.js").read_text(encoding="utf-8")
+    assert "_efxS2Kopf(o)" in o and "_s2Modkopf(o.lbl" in o and '"ef")' in o and "_efxBar(mix)" in o

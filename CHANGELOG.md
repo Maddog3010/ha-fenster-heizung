@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n12] - 2026-12-08
+
+Zwölfte next-Version nach Stabil 2026.12.1: Der Kopf von Modul 19 im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Modul 19 · Hausfluss:** Der Kopf zeigt den Hausverbrauch groß, die Herkunft als Balken, Solar und Tagesverbrauch als Chips und den Sponsor-Hinweis als Chip; Farbe, Symbol und Mini-Szene mit fließenden Linien wie bei den übrigen neuen Köpfen
+
+### Hinweise
+- Das Lichtband bleibt mit „Klassisch“ erhalten; mit dem neuen Stil ersetzt der neue Kopf es, die Kacheln und das Haus darunter ändern sich nicht
+
 ## [2026.12.2n11] - 2026-12-08
 
 Elfte next-Version nach Stabil 2026.12.1: Licht & Lampen, Abrechnungen und Saugroboter im neuen Stil. Nur mit Sponsor Max nutzbar.
