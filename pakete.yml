@@ -533,7 +533,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n17]
     commits:
-      next: ["HASH"]
+      next: ["fb4e4a9"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
