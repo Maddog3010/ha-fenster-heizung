@@ -404,6 +404,7 @@ class WartungManager:
 
     # ---- Start/Stop
     async def async_start(self) -> None:
+        self._kern_anmelden()
         d = await self._store.async_load()
         if not isinstance(d, dict):
             return
@@ -437,6 +438,43 @@ class WartungManager:
         self._unsub.clear()
         if self.hass is not None and self.gar.get("hook"):
             self._gar_hook_off()
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("wartung")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Wartung: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Wartung bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die Wartungstermine für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern") if self.hass is not None else None
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("wartung.termine", "wartung", self.kern_termine, bedingung=bed)
+            r.anbieten("wartung.zusammenfassung", "wartung", self.kern_zusammenfassung, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Wartung: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_termine(self, nur_faellig: bool = False) -> list[dict[str, Any]] | None:
+        """Wartungstermine (ohne ausgeschaltete): [{"id", "name", "ampel", "faellig", "tage"}] nach Fälligkeit; nur_faellig zeigt nur soon, due und over; None, wenn es keine gibt."""
+        today = self._today()
+        out = []
+        for t in self.tasks:
+            s = status(t, today)
+            if s["st"] in ("off", "new") or (nur_faellig and s["st"] == "ok"):
+                continue
+            out.append({"id": t["id"], "name": t["name"], "ampel": s["st"], "faellig": s["due"], "tage": s["days"]})
+        out.sort(key=lambda x: x["tage"])
+        return out or None
+
+    def kern_zusammenfassung(self) -> dict[str, Any] | None:
+        """Zählung der Ampel (ok, soon, due, over, off, new), Anzahl, nächster Termin und Erledigungen im Jahr; None ohne Termine."""
+        if not self.tasks:
+            return None
+        return summary(self.tasks, self._today())
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"v": SCHEMA, "tasks": self.tasks, "log": self.log, "gar": self.gar}, 2)

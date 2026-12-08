@@ -973,8 +973,17 @@ class GartenManager:
         await self._close_all("Start von Home Assistant")
         self._restore_queue(time.time())
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
+        try:
+            from .const import DOMAIN  # noqa: PLC0415
+
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("garten")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Garten: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         if self._unsub_tick is not None:
             self._unsub_tick()
             self._unsub_tick = None
@@ -996,6 +1005,39 @@ class GartenManager:
             self.hass.async_create_task(self._light_off())
         if self.runs or self._pump_is_on():
             self.hass.async_create_task(self._close_all("Entladen"))
+
+    # ---- Kern (nur in der next-Version vorhanden): Garten bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Zonen und Stand der Bewässerung für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            from .const import DOMAIN  # noqa: PLC0415
+
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("garten.zonen", "garten", self.kern_zonen, bedingung=bed)
+            r.anbieten("garten.status", "garten", self.kern_status, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Garten: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_zonen(self) -> list[dict[str, Any]] | None:
+        """Bewässerungszonen: [{"id", "name", "art", "laeuft", "rest_s", "eingereiht"}]; None, wenn es keine gibt."""
+        now = time.time()
+        out = []
+        for z in self.st["zones"]:
+            r = self.runs.get(z["id"])
+            out.append({"id": z["id"], "name": z["name"], "art": z["kind"], "laeuft": r is not None,
+                        "rest_s": max(0, int(r["until"] - now)) if r else 0, "eingereiht": any(q["zid"] == z["id"] for q in self.queue)})
+        return out or None
+
+    def kern_status(self) -> dict[str, Any] | None:
+        """Stand der Bewässerung: {"pause_bis", "winter", "liter": {"today", "week", "year"}, "regen24"}; None, solange es keine Zonen gibt."""
+        if not self.st["zones"]:
+            return None
+        nl = self._now_local()
+        return {"pause_bis": self.st["pause_until"] if self.st["pause_until"] > time.time() else None, "winter": bool(self._winter_now()),
+                "liter": liters_sum(self.st["liters"], nl.date()), "regen24": self._rain24(nl)}
 
     def _restore_queue(self, now: float) -> None:
         """Wartende Läufe nach einem Neustart: bei kurzer Pause weiterlaufen lassen, sonst mit Grund überspringen."""

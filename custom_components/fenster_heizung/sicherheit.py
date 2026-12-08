@@ -584,6 +584,7 @@ class SicherheitManager:
         if any(v.get("a") and not v.get("ack") for v in self.st.values()):
             self._fast_on()
         self.hass.async_create_task(self._tick(None))
+        self._kern_anmelden()
 
     def _gr_changed(self) -> None:
         """Plan in Modul 0 geändert (Baukasten in Modul 0): eigene Kopie nachziehen, ohne zurückzuschreiben."""
@@ -595,7 +596,32 @@ class SicherheitManager:
             self.cfg["plan"] = p
             self._save()
 
+    # ---- Kern (nur in der next-Version vorhanden): Sicherheit bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Den Stand der Rauch- und Sicherheitsmelder für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern") if self.hass is not None else None
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("sicherheit.status", "sicherheit", self.kern_status, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Sicherheit: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_status(self) -> dict[str, Any] | None:
+        """Stand der Melder: {"melder", "alarm", "alarme": [{"id", "name", "seit"}], "letzter_alarm": {...} oder None}; None, wenn Modul 11 aus ist."""
+        if not self.active():
+            return None
+        al = [{"id": k, "name": self._name(k), "seit": v.get("since") or ""} for k, v in self.st.items() if v.get("a")]
+        return {"melder": len(self._known), "alarm": bool(al), "alarme": al, "letzter_alarm": dict(self.last_alarm) or None}
+
     def async_stop(self) -> None:
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("sicherheit")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Sicherheit: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         if getattr(self, "_unsub_gr", None):
             self._unsub_gr()
             self._unsub_gr = None

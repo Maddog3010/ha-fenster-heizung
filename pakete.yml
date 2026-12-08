@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n19
+next: 2026.12.2n20
 
 pakete:
 
@@ -564,6 +564,21 @@ pakete:
     versionen: [2026.12.2n19]
     commits:
       next: ["6801192"]
+    braucht: [kern-dienst]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus  # nur im Kern, ohne sichtbare Änderung
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kern-m10-m11-m15-faehigkeiten
+    name: "Neuaufbau P3e – Garten (10), Sicherheit (11) und Wartung (15) bieten Fähigkeiten im Kern an (nur lesend)"
+    art: technik
+    modul: "10"
+    kanal: next
+    versionen: [2026.12.2n20]
+    commits:
+      next: ["HASH"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering

@@ -1,0 +1,143 @@
+"""Kern (P3e): Garten (10), Sicherheit (11) und Wartung (15) bieten ihre Daten an, nur lesend."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+import time
+import types
+from datetime import datetime, timezone
+from unittest.mock import MagicMock
+
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
+NOW = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+_FREMD = ("homeassistant", "aiohttp", "voluptuous", "yaml")
+
+
+def _lade(datei: str):
+    """Lädt ein Modul des Pakets mit Platzhaltern für Home Assistant und Fremdpakete."""
+    alt = {n: m for n, m in sys.modules.items() if n.split(".")[0] in _FREMD or n.startswith("fhp3e")}
+    try:
+        for n in list(sys.modules):
+            if n.startswith("fhp3e"):
+                del sys.modules[n]
+        for n in ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.util", "homeassistant.util.dt", "homeassistant.helpers.event",
+                  "homeassistant.helpers.dispatcher", "homeassistant.helpers.storage", "homeassistant.config_entries", "homeassistant.exceptions",
+                  "homeassistant.helpers.aiohttp_client", "homeassistant.const", "homeassistant.helpers.device_registry", "homeassistant.helpers.event", "homeassistant.helpers.restore_state", "homeassistant.components.persistent_notification", "homeassistant.helpers.entity_registry", "homeassistant.components", "aiohttp"):
+            sys.modules[n] = MagicMock()
+        sys.modules["homeassistant.util.dt"].now = lambda: NOW
+        sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
+        pkg = types.ModuleType("fhp3e")
+        pkg.__path__ = [str(ROOT)]
+        sys.modules["fhp3e"] = pkg
+        sys.modules["fhp3e.backup"] = types.SimpleNamespace(SafeStore=object)
+        const = types.ModuleType("fhp3e.const")
+        const.DOMAIN = "fenster_heizung"
+        const.__getattr__ = lambda name: name if name.isupper() else (_ for _ in ()).throw(AttributeError(name))
+        sys.modules["fhp3e.const"] = const
+        spec = importlib.util.spec_from_file_location(f"fhp3e.{datei[:-3]}", ROOT / datei)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        for n in list(sys.modules):
+            if n.split(".")[0] in _FREMD or n.startswith("fhp3e"):
+                del sys.modules[n]
+        sys.modules.update(alt)
+
+
+def _register():
+    spec = importlib.util.spec_from_file_location("fhp3e_reg", ROOT / "kern" / "faehigkeiten_logic.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["fhp3e_reg"] = mod
+    spec.loader.exec_module(mod)
+    return mod.Register()
+
+
+def _hass(reg=None):
+    d = {"kern": types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)} if reg is not None else {}
+    return types.SimpleNamespace(data={"fenster_heizung": d})
+
+
+# ---------------------------------------------------------------- Garten (Modul 10)
+def test_kern_bietet_garten():
+    G = _lade("garten.py")
+    pkg = types.ModuleType("fhp3e")  # die Kern-Anmeldung importiert DOMAIN erst beim Aufruf
+    pkg.__path__ = [str(ROOT)]
+    const = types.ModuleType("fhp3e.const")
+    const.DOMAIN = "fenster_heizung"
+    sys.modules.update({"fhp3e": pkg, "fhp3e.const": const})
+    reg = _register()
+    m = G.GartenManager.__new__(G.GartenManager)
+    m.hass = _hass(reg)
+    t = time.time()
+    m.st = {"zones": [{"id": "z1", "name": "Rasen", "kind": "lawn"}, {"id": "z2", "name": "Beet", "kind": "bed"}], "pause_until": t + 3600, "liters": {}}
+    m.runs = {"z1": {"until": t + 120, "start": t}}
+    m.queue = [{"zid": "z2"}]
+    m._now_local = lambda: NOW
+    m._winter_now = lambda: False
+    m._rain24 = lambda nl: 1.5
+    m._kern_anmelden()
+    assert reg.anbieter("garten.zonen") == ["garten"] and reg.anbieter("garten.status") == ["garten"]
+    z = reg.frage("garten.zonen").wert
+    assert z[0]["laeuft"] and 100 <= z[0]["rest_s"] <= 120 and not z[0]["eingereiht"]
+    assert not z[1]["laeuft"] and z[1]["eingereiht"]
+    s = reg.frage("garten.status").wert
+    assert s["winter"] is False and s["regen24"] == 1.5 and s["liter"]["today"] == 0 and s["pause_bis"] > t
+    m.st["pause_until"] = 0
+    assert reg.frage("garten.status").wert["pause_bis"] is None
+    m.st["zones"] = []
+    assert not reg.frage("garten.zonen").ok and not reg.frage("garten.status").ok
+    sys.modules.pop("fhp3e", None)
+    sys.modules.pop("fhp3e.const", None)
+
+
+# ---------------------------------------------------------------- Sicherheit (Modul 11)
+def test_kern_bietet_sicherheitsstatus():
+    S = _lade("sicherheit.py")
+    reg = _register()
+    m = S.SicherheitManager.__new__(S.SicherheitManager)
+    m.hass = _hass(reg)
+    m.active = lambda: True
+    m._known = {"binary_sensor.a", "binary_sensor.b"}
+    m.st = {"binary_sensor.a": {"a": True, "since": "2026-12-08T11:00"}, "binary_sensor.b": {"a": False, "since": ""}}
+    m.last_alarm = {"t": "2026-12-08T11:00", "melder": "binary_sensor.a", "name": "Flur", "raum": "Flur"}
+    m._name = lambda e: "Flur" if e.endswith("a") else "Küche"
+    m._kern_anmelden()
+    assert reg.anbieter("sicherheit.status") == ["sicherheit"]
+    s = reg.frage("sicherheit.status").wert
+    assert s["melder"] == 2 and s["alarm"] is True and s["alarme"] == [{"id": "binary_sensor.a", "name": "Flur", "seit": "2026-12-08T11:00"}]
+    assert s["letzter_alarm"]["name"] == "Flur"
+    m.last_alarm = {}
+    assert reg.frage("sicherheit.status").wert["letzter_alarm"] is None
+    m.active = lambda: False
+    assert not reg.frage("sicherheit.status").ok
+
+
+# ---------------------------------------------------------------- Wartung (Modul 15)
+def test_kern_bietet_wartungstermine():
+    W = _lade("wartung.py")
+    reg = _register()
+    m = W.WartungManager.__new__(W.WartungManager)
+    m.hass = _hass(reg)
+    m._today = lambda: NOW.date()
+    base = {"every": 1, "unit": "y", "lead": 14}
+    m.tasks = [
+        {**base, "id": "a", "name": "Heizung", "first": "2026-12-20"},   # soon
+        {**base, "id": "b", "name": "Filter", "first": "2027-06-01"},    # ok
+        {**base, "id": "c", "name": "Rauchmelder", "first": "2026-12-01"},  # überfällig
+        {**base, "id": "d", "name": "Aus", "first": "2026-12-09", "off": True},
+        {**base, "id": "e", "name": "Neu"},
+    ]
+    m._kern_anmelden()
+    assert reg.anbieter("wartung.termine") == ["wartung"] and reg.anbieter("wartung.zusammenfassung") == ["wartung"]
+    alle = reg.frage("wartung.termine").wert
+    assert [x["id"] for x in alle] == ["c", "a", "b"]
+    assert alle[0]["ampel"] in ("due", "over") and alle[0]["tage"] < 0
+    nur = reg.frage("wartung.termine", nur_faellig=True).wert
+    assert [x["id"] for x in nur] == ["c", "a"]
+    z = reg.frage("wartung.zusammenfassung").wert
+    assert z["total"] == 5 and z["off"] == 1
+    m.tasks = []
+    assert not reg.frage("wartung.termine").ok and not reg.frage("wartung.zusammenfassung").ok

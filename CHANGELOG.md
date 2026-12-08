@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n20] - 2026-12-08
+
+Zwanzigste next-Version nach Stabil 2026.12.1: Garten, Rauch- & Sicherheitsmelder und Wartung bieten dem Kern ihre Daten an (Neuaufbau P3e, erster Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Modul 10 · Garten & Bewässerung:** Das Modul meldet `garten.zonen` (Zonen mit Lauf-Status, Restzeit und Warteschlange) und `garten.status` (Pause, Winterpause, Liter heute, Woche und Jahr, Regen der letzten 24 Stunden) an
+- **Modul 11 · Rauch- & Sicherheitsmelder:** Das Modul meldet `sicherheit.status` (Anzahl der Melder, aktive Alarme, letzter Alarm) an
+- **Modul 15 · Wartung & Erinnerungen:** Das Modul meldet `wartung.termine` (Termine mit Ampel und Fälligkeit, auf Wunsch nur fällige) und `wartung.zusammenfassung` (Ampel-Zählung, nächster Termin, Erledigungen im Jahr) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, bei ausgeschaltetem Modul oder ohne Daten antworten sie mit „keine Antwort“
+
+### Hinweise
+- Die übrigen Module und die Add-ons folgen in weiteren Schritten von P3e
+- Abnehmer der Fähigkeiten folgen schrittweise
+
 ## [2026.12.2n19] - 2026-12-08
 
 Neunzehnte next-Version nach Stabil 2026.12.1: Haus, Elektroheizer, Warmwasser und Wallbox bieten dem Kern ihre Daten an (Neuaufbau P3d). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
