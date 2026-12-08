@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n10] - 2026-12-08
+
+Zehnte next-Version nach Stabil 2026.12.1: Die Bilder in den neuen Köpfen sind auf dem Tablet nicht mehr riesig. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Alle neuen Köpfe · Tablet:** Die Mini-Szene im Hintergrund füllte auf breiten Bildschirmen fast den ganzen Kopf; sie ist jetzt auf eine feste Größe begrenzt und sitzt neben dem Symbol
+
+### Hinweise
+- Am Handy ändert sich nichts
+
 ## [2026.12.2n9] - 2026-12-07
 
 Neunte next-Version nach Stabil 2026.12.1: Fenster & Heizung, Gerätestrom, Wetter, Sicherheit, Tarif und Solar-Prognose im neuen Stil, dazu Feinschliff an den Bannern. Nur mit Sponsor Max nutzbar.

@@ -55,7 +55,8 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2lv .ico{display:grid;place-items:center;flex:0 0 auto;width:58px;height:58px;border-radius:50%;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 30%,transparent);position:relative}
 .s2lv .ico svg{width:34px;height:34px}.s2lv .s2hd .ico{width:46px;height:46px}.s2lv .s2hd .ico svg{width:26px;height:26px}
 .s2lv .s2kz{background:color-mix(in srgb,var(--card) 88%,transparent)}
-.s2lv .sz{position:absolute;z-index:0;top:18px;right:-8px;width:64%;color:var(--ac);opacity:.16;pointer-events:none}
+.s2lv .sz{position:absolute;z-index:0;top:12px;right:-6px;width:64%;max-width:340px;color:var(--ac);opacity:.16;pointer-events:none}
+@media (min-width:560px){.s2lv .sz{right:84px;max-width:300px}.s2lv .ico{width:64px;height:64px}.s2lv .s2hd .ico{width:50px;height:50px}}
 .s2lv .ico{animation:s2gl 3.2s ease-in-out infinite}
 .s2lv .ico svg{animation:s2br 3.2s ease-in-out infinite}.s2lv .sz .fl{animation:s2fl 1.6s linear infinite}
 .s2lv .s2chip.z-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;animation:s2bl 3.2s ease-in-out infinite}
