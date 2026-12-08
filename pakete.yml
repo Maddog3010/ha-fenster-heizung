@@ -593,7 +593,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n21]
     commits:
-      next: ["HASH"]
+      next: ["2df5545"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
