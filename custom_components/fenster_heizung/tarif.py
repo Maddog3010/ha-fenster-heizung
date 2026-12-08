@@ -547,6 +547,7 @@ class TarifManager:
             r.anbieten("tarif.preis_jetzt", "tarif", self.kern_jetzt, bedingung=bed)
             r.anbieten("tarif.verlauf", "tarif", self.kern_verlauf, bedingung=bed)
             r.anbieten("tarif.fenster", "tarif", self.kern_fenster, bedingung=bed)
+            r.anbieten("tarif.tagestief", "tarif", self.kern_tagestief, bedingung=bed)
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Tarif: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -566,6 +567,15 @@ class TarifManager:
         end = now + max(1.0, min(float(stunden), 96.0)) * 3600
         rows = [{"s": int(x["s"]), "d": int(x["d"]), "ct": x["ct"]} for x in self.series if x["s"] + x["d"] > now and x["s"] < end]
         return rows or None
+
+    def kern_tagestief(self) -> dict[str, Any] | None:
+        """Günstigste Zeitscheibe des heutigen Tages ab einer Stunde vor jetzt: {"s", "ct", "quelle"}; None ohne Preisreihe oder wenn heute nichts mehr kommt."""
+        nd = dt_util.now()
+        today = [x for x in self.series if day_of(x["s"]) == nd.astimezone(dt_util.DEFAULT_TIME_ZONE).date() and x["s"] >= nd.timestamp() - 3600]
+        if not today:
+            return None
+        lo = min(today, key=lambda x: x["ct"])
+        return {"s": int(lo["s"]), "ct": lo["ct"], "quelle": self.src}
 
     def kern_fenster(self, stunden: float | None = None, bis: float | None = None) -> dict[str, Any] | None:
         """Günstigstes zusammenhängendes Fenster ab jetzt: {"s", "e", "avg"}; `stunden` ist die Dauer (Standard: Einstellung), `bis` ein Zeitstempel als spätestes Ende."""

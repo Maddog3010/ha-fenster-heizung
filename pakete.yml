@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n24
+next: 2026.12.2n25
 
 pakete:
 
@@ -640,6 +640,21 @@ pakete:
     commits:
       next: ["e5ca08c"]
     braucht: [kern-pilot-briefing, kern-m3-m4-m19-faehigkeiten, kern-praesenz-entfeuchter-faehigkeiten]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kern-briefing-preis-geraete
+    name: "Neuaufbau P3f – Briefing: Preis-Zeile und Geräte-Zeile über den Kern, neue Fähigkeit tarif.tagestief, Startvorschlag in geraete.uebersicht"
+    art: technik
+    modul: "14"
+    kanal: next
+    versionen: [2026.12.2n25]
+    commits:
+      next: ["HASH"]
+    braucht: [kern-briefing-haus-heizung, kern-dienst]
     ruhend: []
     risiko: gering
     ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert

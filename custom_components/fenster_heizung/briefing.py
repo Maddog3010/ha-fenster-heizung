@@ -190,13 +190,17 @@ class BriefingManager:
         return line
 
     async def _price(self, D: dict) -> str | None:
+        now = dt_util.now()
+        kt = self._kern(D, "tarif.tagestief")
+        if kt is not None and kt["quelle"] == "tibber":  # Pilot: Preisreihe über den Kern, gleiche Tibber-Preise wie im Preisdienst
+            start, ct = dt_util.as_local(dt_util.utc_from_timestamp(kt["s"])), kt["ct"]
+            return f"€ Strom am günstigsten ab {start:%H:%M} Uhr ({_num(ct)} ct)"
         tm = D.get("tibber")
         if tm is None or not getattr(tm, "connected", False):
             return None
         c = await tm.async_prices()
         if not c or not c.get("prices"):
             return None
-        now = dt_util.now()
         today = [p for p in c["prices"] if p["start"].astimezone(now.tzinfo).date() == now.date() and p["start"] >= now - timedelta(hours=1)]
         if not today:
             return None
@@ -204,11 +208,15 @@ class BriefingManager:
         return f"€ Strom am günstigsten ab {lo['start'].astimezone(now.tzinfo):%H:%M} Uhr ({_num(lo['ct'])} ct)"
 
     async def _dev(self, D: dict) -> str | None:
-        gm = D.get("geraete")
-        if gm is None or not gm.active():
-            return None
-        snap = gm.snapshot()
-        best = [(d["best"]["ts"], d["name"]) for d in snap.get("devices", []) if d.get("best") and not d.get("running")]
+        ku = self._kern(D, "geraete.uebersicht")
+        if ku is not None:  # Pilot: Geräte über den Kern
+            best = [(d["beste_start"], d["name"]) for d in ku if d.get("beste_start")]
+        else:
+            gm = D.get("geraete")
+            if gm is None or not gm.active():
+                return None
+            snap = gm.snapshot()
+            best = [(d["best"]["ts"], d["name"]) for d in snap.get("devices", []) if d.get("best") and not d.get("running")]
         if not best:
             return None
         ts, name = min(best)

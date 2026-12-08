@@ -26,6 +26,9 @@ def _lade(datei: str):
                   "homeassistant.helpers.aiohttp_client", "voluptuous", "homeassistant.components.http", "homeassistant.components.websocket_api", "homeassistant.const", "homeassistant.helpers.device_registry", "homeassistant.helpers.event", "homeassistant.helpers.restore_state", "homeassistant.components.persistent_notification", "homeassistant.helpers.entity_registry", "homeassistant.components", "aiohttp"):
             sys.modules[n] = MagicMock()
         sys.modules["homeassistant.util.dt"].now = lambda: NOW
+        sys.modules["homeassistant.util.dt"].DEFAULT_TIME_ZONE = timezone.utc
+        sys.modules["homeassistant.util.dt"].as_local = lambda d: d.astimezone(timezone.utc)
+        sys.modules["homeassistant.util.dt"].utc_from_timestamp = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc)
         sys.modules["homeassistant.util.dt"].start_of_local_day = lambda d: datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
         sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
         pkg = types.ModuleType("fhp3e")
@@ -376,3 +379,42 @@ def test_kern_bietet_energiebuch_vollstaendig():
     assert not reg.frage("energie.vollstaendig", tag="quatsch").ok
     m.ok = False
     assert not reg.frage("energie.vollstaendig", tag="2026-12-05").ok
+
+
+def test_kern_bietet_tagestief():
+    T = _lade("tarif.py")
+    reg = _register()
+    m = T.TarifManager.__new__(T.TarifManager)
+    m.hass, m.src = _hass(reg), "tibber"
+    t0 = NOW.timestamp()
+    m.series = [{"s": int(t0 - 7200), "d": 3600, "ct": 5.0}, {"s": int(t0 - 1800), "d": 3600, "ct": 20.0}, {"s": int(t0 + 3600), "d": 3600, "ct": 9.5}, {"s": int(t0 + 7200), "d": 3600, "ct": 9.5}]
+    m._kern_anmelden()
+    assert reg.anbieter("tarif.tagestief") == ["tarif"]
+    a = reg.frage("tarif.tagestief").wert
+    assert a == {"s": int(t0 + 3600), "ct": 9.5, "quelle": "tibber"}  # die Scheibe vor mehr als einer Stunde zählt nicht, bei Gleichstand die frühere
+    m.series = []
+    assert not reg.frage("tarif.tagestief").ok
+
+
+def test_briefing_preis_und_geraete_ueber_kern_wie_vorher():
+    t0 = NOW.timestamp()
+    start = datetime.fromtimestamp(t0 + 3600, tz=timezone.utc)
+    tb = types.SimpleNamespace(connected=True, async_prices=lambda: _coro({"prices": [{"start": datetime.fromtimestamp(t0 - 1800, tz=timezone.utc), "ct": 20.0}, {"start": start, "ct": 9.5}]}))
+    gm = types.SimpleNamespace(active=lambda: True, snapshot=lambda: {"devices": [{"name": "Waschmaschine", "best": {"ts": t0 + 1800}, "running": False}, {"name": "Trockner", "best": {"ts": t0 + 900}, "running": True}]})
+    reg = _register()
+    reg.anbieten("tarif.tagestief", "tarif", lambda: {"s": int(t0 + 3600), "ct": 9.5, "quelle": "tibber"})
+    reg.anbieten("geraete.uebersicht", "geraete", lambda: [{"name": "Waschmaschine", "beste_start": t0 + 1800}, {"name": "Trockner", "beste_start": None}])
+    _, neu = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    _, alt = _briefing({"tibber": tb, "geraete": gm})
+    Dn, Da = neu.hass.data["fenster_heizung"], alt.hass.data["fenster_heizung"]
+    p_neu, p_alt = _run(neu._price(Dn)), _run(alt._price(Da))
+    assert p_neu == p_alt and "9.5 ct" in p_neu.replace(",", ".")
+    d_neu, d_alt = _run(neu._dev(Dn)), _run(alt._dev(Da))
+    assert d_neu == d_alt and "Waschmaschine" in d_neu
+
+
+def test_briefing_preis_andere_quelle_bleibt_auf_dem_alten_weg():
+    reg = _register()
+    reg.anbieten("tarif.tagestief", "tarif", lambda: {"s": 1, "ct": 1.0, "quelle": "sensor"})
+    _, m = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    assert _run(m._price(m.hass.data["fenster_heizung"])) is None  # kein Tibber verbunden: wie bisher keine Zeile

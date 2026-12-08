@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n25] - 2026-12-08
+
+Fünfundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing holt auch die Preis-Zeile und die Geräte-Zeile über den Kern (Neuaufbau P3f, dritter Schritt). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.
+
+### Geändert
+- **Sponsor Max · Briefing:** Die Preis-Zeile („Strom am günstigsten ab …“) kommt über `tarif.tagestief`, wenn der Preisdienst Tibber als Quelle nutzt, die Geräte-Zeile („… am besten ab …“) über `geraete.uebersicht`; die Meldung bleibt gleich
+
+### Für Entwickler
+- **Modul 14 · Tarif:** Neue Fähigkeit `tarif.tagestief` (günstigste Zeitscheibe des heutigen Tages ab einer Stunde vor jetzt, mit Quelle), nur lesend
+- **Modul 4 · Gerätestrom:** `geraete.uebersicht` nennt je Gerät zusätzlich `beste_start` (günstigster Startzeitpunkt, leer solange das Gerät läuft)
+- **Kern:** Ohne Kern oder ohne Antwort gilt wie bisher der direkte Weg; Tests vergleichen beide Wege
+
+### Hinweise
+- Der Abend-Rückblick rechnet seine Geräte-Zeile („gespart“, „eigener Strom“) weiter direkt; dafür fehlt dem Kern noch eine Tagessumme je Gerät
+
 ## [2026.12.2n24] - 2026-12-08
 
 Vierundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing holt auch die Haus-Zeile und die Heizungs-Zeile über den Kern (Neuaufbau P3f, zweiter Schritt). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.

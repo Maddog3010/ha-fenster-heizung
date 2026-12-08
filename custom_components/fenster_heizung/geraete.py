@@ -434,7 +434,8 @@ class GeraeteManager:
             run = self._run.get(did)
             days = {k: v[did] for k, v in self.days.items() if did in v}
             out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "laeuft": run is not None, "seit": round(run["start"]) if run else None,
-                        "watt": round(sum(self._live.get(did, [0.0, 0.0, 0.0]))), "heute": period_sum(days, d0)})
+                        "watt": round(sum(self._live.get(did, [0.0, 0.0, 0.0]))), "heute": period_sum(days, d0),
+                        "beste_start": None if run else (self._best(d) or {}).get("ts")})
         return out
 
     def kern_laufend(self) -> list[dict[str, Any]] | None:
