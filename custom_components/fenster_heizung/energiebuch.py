@@ -113,6 +113,7 @@ class EnergiebuchManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("energie.summe", "energiebuch", self.kern_summe, bedingung=bed)
             r.anbieten("energie.tage", "energiebuch", self.kern_tage, bedingung=bed)
+            r.anbieten("energie.vollstaendig", "energiebuch", self.kern_vollstaendig, bedingung=bed)
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Energiebuch: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -133,6 +134,15 @@ class EnergiebuchManager:
         if a is None or b is None or not a < b or (datetime.fromisoformat(b) - datetime.fromisoformat(a)).days > KEEP_DAYS:
             return None
         return {k: round(v, 3) for k, v in self.totals(a, b).items()}
+
+    def kern_vollstaendig(self, tag: str | None = None) -> bool | None:
+        """Hat das Energiebuch den Tag (JJJJ-MM-TT, ohne Angabe heute) von Anfang an gezählt? None ohne Sensoren oder bei ungültigem Datum."""
+        if not self.ok:
+            return None
+        t = self._tag(tag) if tag is not None else dt_util.now().date().isoformat()
+        if t is None:
+            return None
+        return self.covers(dt_util.start_of_local_day(datetime.fromisoformat(t).date()).timestamp())
 
     def kern_tage(self, anzahl: int = 7) -> list[dict[str, Any]] | None:
         """Tageswerte der letzten `anzahl` Tage (1–60, heute eingeschlossen): [{"d", "v": {Name: kWh}}]; None ohne Sensoren oder ohne Werte."""

@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n24] - 2026-12-08
+
+Vierundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing holt auch die Haus-Zeile und die Heizungs-Zeile über den Kern (Neuaufbau P3f, zweiter Schritt). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.
+
+### Geändert
+- **Sponsor Max · Briefing:** Die Haus-Zeile (Verbrauch, Solaranteil, Autarkie, Einspeisung gestern und im Abend-Rückblick heute) kommt über `energie.summe` und `energie.vollstaendig`, der Anwesenheitsstand der Heizungs-Zeile über `anwesenheit.status`; die Meldung bleibt gleich
+
+### Für Entwickler
+- **Module 3 und 19 · Energiebuch:** Neue Fähigkeit `energie.vollstaendig` (hat das Energiebuch den Tag von Anfang an gezählt?), nur lesend
+- **Kern:** Ohne Kern oder ohne Antwort gilt wie bisher der direkte Weg; Tests vergleichen beide Wege
+
+### Hinweise
+- Die Preis-Zeile und die Geräte-Zeilen bleiben vorerst auf dem direkten Weg: der Kern liefert dafür noch nicht dieselben Werte (Tibber-Preise der nächsten Stunden, günstigster Startzeitpunkt je Gerät)
+
 ## [2026.12.2n23] - 2026-12-08
 
 Dreiundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing ist der erste Abnehmer des Kerns (Neuaufbau P3f, Pilot). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.

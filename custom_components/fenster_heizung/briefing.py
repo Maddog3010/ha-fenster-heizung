@@ -244,7 +244,8 @@ class BriefingManager:
         if not rooms:
             return None
         pm = D.get("presence")
-        mode = {"away": "Abwesend", "vacation": "Urlaub"}.get(pm.effective() if pm else "home", "")
+        ka = self._kern(D, "anwesenheit.status")  # Pilot: Anwesenheit über den Kern
+        mode = {"away": "Abwesend", "vacation": "Urlaub"}.get(ka["modus"] if ka is not None else (pm.effective() if pm else "home"), "")
         txt = "alle Fenster zu" if not opened else f"{opened} {'Fenster' if opened == 1 else 'Fenster'} offen"
         return f"🔥 Heizung {'· ' + mode + ' · ' if mode else 'normal, '}{txt}"
 
@@ -271,14 +272,20 @@ class BriefingManager:
 
     def _haus_line(self, D: dict, day: str, label: str) -> str | None:
         """Haus-Energiebuch: Verbrauch, Solaranteil, Autarkie und Einspeisung eines Tages."""
-        eb = D.get("ebuch")
-        if eb is None:
-            return None
         d = datetime.fromisoformat(day).date()
-        if not eb.covers(dt_util.start_of_local_day(d).timestamp()):
-            return None  # Tag nicht vollständig gezählt
         end = (d + timedelta(days=1)).isoformat()
-        t = eb.totals(day, end)
+        voll, kt = self._kern(D, "energie.vollstaendig", tag=day), self._kern(D, "energie.summe", von=day, bis=end)
+        if voll is not None and kt is not None:  # Pilot: Energiebuch über den Kern
+            if not voll:
+                return None  # Tag nicht vollständig gezählt
+            t = kt
+        else:
+            eb = D.get("ebuch")
+            if eb is None:
+                return None
+            if not eb.covers(dt_util.start_of_local_day(d).timestamp()):
+                return None  # Tag nicht vollständig gezählt
+            t = eb.totals(day, end)
         if t["use"] < 0.05:
             return None
         sol = round(t["pv"] / t["use"] * 100)

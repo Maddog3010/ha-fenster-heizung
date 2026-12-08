@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n23
+next: 2026.12.2n24
 
 pakete:
 
@@ -625,6 +625,21 @@ pakete:
     commits:
       next: ["50931f0"]
     braucht: [kern-waechter-autopilot-addons-faehigkeiten, kern-m16-m9-faehigkeiten, kern-m0-m1-m2-m8-faehigkeiten]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kern-briefing-haus-heizung
+    name: "Neuaufbau P3f – Briefing: Haus-Zeile (Energiebuch) und Heizungs-Zeile über den Kern, neue Fähigkeit energie.vollstaendig"
+    art: technik
+    modul: "19"
+    kanal: next
+    versionen: [2026.12.2n24]
+    commits:
+      next: ["HASH"]
+    braucht: [kern-pilot-briefing, kern-m3-m4-m19-faehigkeiten, kern-praesenz-entfeuchter-faehigkeiten]
     ruhend: []
     risiko: gering
     ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert

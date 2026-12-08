@@ -26,6 +26,7 @@ def _lade(datei: str):
                   "homeassistant.helpers.aiohttp_client", "voluptuous", "homeassistant.components.http", "homeassistant.components.websocket_api", "homeassistant.const", "homeassistant.helpers.device_registry", "homeassistant.helpers.event", "homeassistant.helpers.restore_state", "homeassistant.components.persistent_notification", "homeassistant.helpers.entity_registry", "homeassistant.components", "aiohttp"):
             sys.modules[n] = MagicMock()
         sys.modules["homeassistant.util.dt"].now = lambda: NOW
+        sys.modules["homeassistant.util.dt"].start_of_local_day = lambda d: datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
         sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
         pkg = types.ModuleType("fhp3e")
         pkg.__path__ = [str(ROOT)]
@@ -336,3 +337,42 @@ def test_briefing_sonne_ueber_kern_wie_vorher():
 
 async def _coro(v):
     return v
+
+
+def test_briefing_haus_zeile_und_heizung_ueber_kern_wie_vorher():
+    first = datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp()
+    tot = {"use": 12.34, "pv": 6.0, "net": 3.0, "exp": 1.25}
+    eb = types.SimpleNamespace(covers=lambda ts: first <= ts + 60, totals=lambda a, b: dict(tot))
+    pm = types.SimpleNamespace(effective=lambda: "vacation")
+    reg = _register()
+    reg.anbieten("energie.vollstaendig", "energiebuch", lambda tag=None: first <= datetime.fromisoformat(tag).replace(tzinfo=timezone.utc).timestamp() + 60)
+    reg.anbieten("energie.summe", "energiebuch", lambda von=None, bis=None: dict(tot))
+    reg.anbieten("anwesenheit.status", "anwesenheit", lambda: {"modus": "vacation"})
+    _, neu = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    _, alt = _briefing({"ebuch": eb, "presence": pm})
+    Dn, Da = neu.hass.data["fenster_heizung"], alt.hass.data["fenster_heizung"]
+    for tag in ("2026-12-05", "2026-11-20"):  # vollständig gezählt / noch nicht
+        assert neu._haus_line(Dn, tag, "Gestern") == alt._haus_line(Da, tag, "Gestern")
+    assert neu._haus_line(Dn, "2026-12-05", "Gestern").startswith("🏠 Gestern: 12.3 kWh") or "kWh verbraucht" in neu._haus_line(Dn, "2026-12-05", "Gestern")
+    assert neu._haus_line(Dn, "2026-11-20", "Gestern") is None
+
+
+def test_briefing_haus_zeile_ohne_kern_ohne_energiebuch():
+    _, m = _briefing({})
+    assert m._haus_line(m.hass.data["fenster_heizung"], "2026-12-05", "Gestern") is None
+
+
+def test_kern_bietet_energiebuch_vollstaendig():
+    E = _lade("energiebuch.py")
+    reg = _register()
+    m = E.EnergiebuchManager.__new__(E.EnergiebuchManager)
+    m.hass = _hass(reg)
+    m.ok = True
+    m.first = datetime(2026, 12, 1, 12, tzinfo=timezone.utc).timestamp()
+    m._kern_anmelden()
+    assert reg.anbieter("energie.vollstaendig") == ["energiebuch"]
+    assert reg.frage("energie.vollstaendig", tag="2026-12-05").wert is True
+    assert reg.frage("energie.vollstaendig", tag="2026-11-01").wert is False
+    assert not reg.frage("energie.vollstaendig", tag="quatsch").ok
+    m.ok = False
+    assert not reg.frage("energie.vollstaendig", tag="2026-12-05").ok
