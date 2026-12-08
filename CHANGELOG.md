@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n17] - 2026-12-08
+
+Siebzehnte next-Version nach Stabil 2026.12.1: Modul 16 und Modul 9 bieten dem Kern ihre Daten an (Neuaufbau P3b). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Modul 16 · Solar-Prognose:** Das Modul meldet im Kern die Fähigkeiten `solar.prognose` (Ertrag heute, morgen und Rest in kWh, Korrektur, bestes Drei-Stunden-Fenster) und `solar.stunden` (Erzeugung je Stunde für heute oder morgen) an und zieht sie beim Stoppen zurück
+- **Modul 9 · Wetter & Warnungen:** Das Modul meldet `wetter.stufe` (höchste Warnstufe 0 bis 4), `wetter.warnungen` (eigene und amtliche Warnungen) und `wetter.vorhersage` (Stundenvorhersage aus dem Zwischenspeicher, ohne neuen Abruf) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, und bei ausgeschaltetem Modul oder fehlenden Daten antworten sie mit „keine Antwort“ statt mit einem Fehler
+
+### Hinweise
+- Modul 13 (Batteriespeicher-Planung) hat noch keinen Datenteil, den es anbieten könnte; es folgt, sobald er steht
+- Abnehmer der Fähigkeiten (zum Beispiel Wallbox, Hausfluss, Batterieplanung) folgen mit P3c
+
 ## [2026.12.2n16] - 2026-12-08
 
 Sechzehnte next-Version nach Stabil 2026.12.1: Die Add-on-Verwaltung nimmt bei gleicher Version die Kopie mit dem höheren Build. Nur mit Sponsor Max nutzbar.

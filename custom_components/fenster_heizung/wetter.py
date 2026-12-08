@@ -606,6 +606,7 @@ class WetterManager:
                 self._save()
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
         self._listen()
+        self._kern_anmelden()
         try:
             self._unsub_ev = self.hass.bus.async_listen("mobile_app_notification_action", self._on_action)
         except Exception:  # noqa: BLE001 - ohne Ereignisbus (Tests) keine Knöpfe
@@ -622,6 +623,55 @@ class WetterManager:
         if self._unsub_st:
             self._unsub_st()
             self._unsub_st = None
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("wetter")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Wetter: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Modul 9 bietet Warnstufe, Warnungen und Vorhersage an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3b: Stufe, Warnungen und Vorhersage für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("wetter.stufe", "wetter", self.kern_stufe, bedingung=bed)
+            r.anbieten("wetter.warnungen", "wetter", self.kern_warnungen, bedingung=bed)
+            r.anbieten("wetter.vorhersage", "wetter", self.kern_vorhersage, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Wetter: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_stufe(self) -> int | None:
+        """Höchste aktuelle Warnstufe 0–4 aus eigenen und amtlichen Warnungen; None, wenn das Modul aus ist."""
+        return self.level() if self.active() else None
+
+    def kern_warnungen(self) -> list[dict[str, Any]] | None:
+        """Aktive eigene und amtliche Warnungen: [{"art", "name", "stufe", "amtlich", "seit"/"von"/"bis", "vorab", "kommt"}]; None, wenn das Modul aus ist."""
+        if not self.active():
+            return None
+        out: list[dict[str, Any]] = [
+            {"art": k, "name": NAMES.get(k, k), "stufe": int(s["lv"]), "amtlich": False, "seit": s.get("since") or ""}
+            for k, s in self.st.items() if s.get("a")
+        ]
+        for x in self._offl:
+            out.append({"art": str(x.get("art") or ""), "name": str(x.get("titel") or ""), "stufe": int(x.get("stufe") or 0), "amtlich": True,
+                        "quelle": str(x.get("quelle") or ""), "von": x.get("von"), "bis": x.get("bis"),
+                        "vorab": bool(x.get("vorab")), "kommt": bool(x.get("kommt"))})
+        return out
+
+    def kern_vorhersage(self, stunden: int = 24) -> list[dict[str, Any]] | None:
+        """Stundenvorhersage aus dem Zwischenspeicher (kein neuer Abruf): [{"t", "temp", "wind", "bedingung", "regen", "feuchte"}] für die nächsten `stunden` (1–72); None ohne Vorhersage."""
+        if not self.active() or not self._fc:
+            return None
+        try:
+            n = max(1, min(int(stunden), 72))
+        except (TypeError, ValueError):
+            return None
+        rows = [{"t": h["t"], "temp": h.get("temp"), "wind": h.get("wind"), "bedingung": h.get("cond"), "regen": h.get("p"), "feuchte": h.get("hum")} for h in self._fc[:n]]
+        return rows or None
 
     # ---- B2: schneller warnen – neue Messwerte lösen die Prüfung sofort aus
     def _listen(self) -> None:

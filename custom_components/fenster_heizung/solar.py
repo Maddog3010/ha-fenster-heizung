@@ -299,12 +299,55 @@ class SolarManager:
                 _LOGGER.info("Solar-Prognose: Speicher von Version %s auf %s umgestellt (%s Tage übernommen)", old, SCHEMA, len(self.hist))
                 self._save()
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._kern_anmelden()
         self.hass.async_create_task(self._tick(None))
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("solar")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Solar: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Modul 16 bietet die Prognose an, andere Module fragen sie ab (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3b: Prognose und Stundenwerte für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("solar.prognose", "solar", self.kern_prognose, bedingung=bed)
+            r.anbieten("solar.stunden", "solar", self.kern_stunden, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Solar: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_prognose(self) -> dict[str, Any] | None:
+        """Erwarteter Ertrag in kWh: heute, morgen, Rest von heute, mit Korrektur, bestes Drei-Stunden-Fenster und Stand des Abrufs; None, wenn das Modul aus ist oder noch keine Prognose da ist."""
+        v = self.values()
+        if not v.get("ok"):
+            return None
+        best = v.get("best")
+        return {"heute": v["today"], "morgen": v["tomorrow"], "rest": v["rest"], "korrigiert": v["corr_today"], "faktor": v["corr"],
+                "beste_stunden": dict(best) if best else None, "quelle": v["src"], "stand": v["fetched"]}
+
+    def kern_stunden(self, tag: int = 0) -> list[dict[str, Any]] | None:
+        """Erzeugung je Stunde in kWh für heute (tag 0) oder morgen (tag 1): [{"h", "kwh"}]; None ohne Prognose."""
+        if not self.active() or not self._wh:
+            return None
+        try:
+            off = int(tag)
+        except (TypeError, ValueError):
+            return None
+        if off not in (0, 1):
+            return None
+        now = dt_util.now()
+        rows = hourly(self._wh, now.tzinfo, now.date() + timedelta(days=off))
+        return [{"h": int(h), "kwh": kwh} for h, kwh in rows] or None
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"v": SCHEMA, "cfg": self.cfg, "hist": self.hist}, 5)

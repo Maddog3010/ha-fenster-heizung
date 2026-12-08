@@ -138,3 +138,51 @@ if __name__ == "__main__":
             f()
             n += 1
     print(f"{n} Tests ok")
+
+
+# ---------------------------------------------------------------- Kern (P3b): Modul 16 bietet die Prognose an
+def _kern_reg():
+    spec = importlib.util.spec_from_file_location("fhsol_reg", ROOT / "kern" / "faehigkeiten_logic.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["fhsol_reg"] = mod
+    spec.loader.exec_module(mod)
+    return mod.Register()
+
+
+def _solar_mgr(on=True, wh=True):
+    m = S.SolarManager.__new__(S.SolarManager)
+    reg = _kern_reg()
+    m.hass = types.SimpleNamespace(data={"fenster_heizung": {"kern": types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)}})
+    m.cfg, m.hist, m._per, m._sites, m._via, m._fetched = {"corr": True, "since": ""}, {}, [], ["Dach"], "energy", 123.0
+    n = S.dt_util.now()
+    m._wh = {datetime(n.year, n.month, n.day, h, tzinfo=n.tzinfo) + timedelta(days=d): 500.0 for h in range(8, 15) for d in (0, 1)} if wh else {}
+    m.active = lambda: on
+    return m, reg
+
+
+def test_kern_bietet_prognose_und_stunden():
+    m, reg = _solar_mgr()
+    assert not reg.vorhanden("solar.prognose")
+    m._kern_anmelden()
+    assert reg.anbieter("solar.prognose") == ["solar"] and reg.vorhanden("solar.stunden")
+    p = reg.frage("solar.prognose")
+    assert p.ok and p.wert["heute"] == 3.5 and p.wert["morgen"] == 3.5 and p.wert["quelle"] == "energy" and p.wert["stand"] == 123.0
+    s0, s1 = reg.frage("solar.stunden"), reg.frage("solar.stunden", tag=1)
+    assert s0.ok and len(s0.wert) == 7 and s0.wert[0] == {"h": 8, "kwh": 0.5} and s1.ok
+    assert not reg.frage("solar.stunden", tag=2).ok and not reg.frage("solar.stunden", tag="x").ok
+
+
+def test_kern_solar_ohne_modul_oder_prognose_keine_antwort():
+    m, reg = _solar_mgr(on=False)
+    m._kern_anmelden()
+    assert not reg.frage("solar.prognose").ok and not reg.frage("solar.stunden").ok
+    m2, reg2 = _solar_mgr(wh=False)
+    m2._kern_anmelden()
+    assert not reg2.frage("solar.prognose").ok and not reg2.frage("solar.stunden").ok
+
+
+def test_kern_solar_ohne_kern_geschieht_nichts():
+    m, _ = _solar_mgr()
+    m.hass = types.SimpleNamespace(data={"fenster_heizung": {}})
+    m._kern_anmelden()
+    m.async_stop() if hasattr(m, "_unsub") else None

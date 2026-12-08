@@ -657,3 +657,48 @@ if __name__ == "__main__":
                 fails += 1
                 print("FEHLER", name, repr(e))
     sys.exit(1 if fails else 0)
+
+
+# ---------------------------------------------------------------- Kern (P3b): Modul 9 bietet Stufe, Warnungen und Vorhersage an
+def _kern_reg():
+    spec = importlib.util.spec_from_file_location("fhwx_reg", ROOT / "kern" / "faehigkeiten_logic.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["fhwx_reg"] = mod
+    spec.loader.exec_module(mod)
+    return mod.Register()
+
+
+def test_kern_bietet_wetterfaehigkeiten():
+    h, m = _mgr()
+    reg = _kern_reg()
+    h.data["fenster_heizung"]["kern"] = types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)
+    assert not reg.vorhanden("wetter.stufe")
+    m._kern_anmelden()
+    assert reg.anbieter("wetter.stufe") == ["wetter"] and reg.vorhanden("wetter.warnungen") and reg.vorhanden("wetter.vorhersage")
+    assert reg.frage("wetter.stufe").wert == 0 and reg.frage("wetter.warnungen").wert == []
+    m.st["storm"].update(a=True, lv=2, since="2026-12-08T10:00")
+    m._offl = [{"art": "wind", "titel": "Sturmböen", "stufe": 3, "quelle": "DWD", "von": None, "bis": None, "vorab": False, "kommt": False}]
+    assert reg.frage("wetter.stufe").wert == 3
+    w = reg.frage("wetter.warnungen").wert
+    assert w[0] == {"art": "storm", "name": "Sturm", "stufe": 2, "amtlich": False, "seit": "2026-12-08T10:00"}
+    assert w[1]["amtlich"] and w[1]["name"] == "Sturmböen" and w[1]["quelle"] == "DWD"
+    assert not reg.frage("wetter.vorhersage").ok  # noch keine Vorhersage im Zwischenspeicher
+    m._fc = [{"t": f"2026-12-08T{10 + i}:00:00+00:00", "temp": 5.0 + i, "wind": 40, "cond": "windy", "p": 0.2, "hum": 80} for i in range(5)]
+    v = reg.frage("wetter.vorhersage", stunden=3).wert
+    assert len(v) == 3 and v[0] == {"t": "2026-12-08T10:00:00+00:00", "temp": 5.0, "wind": 40, "bedingung": "windy", "regen": 0.2, "feuchte": 80}
+    assert len(reg.frage("wetter.vorhersage").wert) == 5 and not reg.frage("wetter.vorhersage", stunden="x").ok
+
+
+def test_kern_wetter_modul_aus_keine_antwort():
+    h, m = _mgr()
+    reg = _kern_reg()
+    h.data["fenster_heizung"]["kern"] = types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)
+    h.data["fenster_heizung"]["wasser"] = types.SimpleNamespace(modules={"on": {"wx": False}})
+    m._kern_anmelden()
+    assert not reg.frage("wetter.stufe").ok and not reg.frage("wetter.warnungen").ok and not reg.frage("wetter.vorhersage").ok
+
+
+def test_kern_wetter_ohne_kern_geschieht_nichts():
+    h, m = _mgr()
+    m._kern_anmelden()
+    m.async_stop()
