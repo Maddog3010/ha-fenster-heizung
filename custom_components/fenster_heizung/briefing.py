@@ -149,17 +149,33 @@ class BriefingManager:
                 _LOGGER.debug("Briefing: Max-Extras fehlgeschlagen", exc_info=True)
         return {"title": "☀️ Guten Morgen – dein Tag", "lines": lines or ["Heute liegen keine Daten für das Briefing vor."]}
 
+    @staticmethod
+    def _kern(D: dict, name: str, **kw: Any) -> Any:
+        """Antwort einer Fähigkeit aus dem Kern (Neuaufbau P3f, Pilot); None, wenn es keinen Kern oder keine Antwort gibt. Dann gilt der bisherige Weg."""
+        kern = D.get("kern")
+        if kern is None:
+            return None
+        try:
+            a = kern.register.frage(name, **kw)
+        except Exception:  # noqa: BLE001 - der Kern darf das Briefing nie stören
+            return None
+        return a.wert if a.ok else None
+
     async def _sun(self, D: dict) -> str | None:
-        sm = D.get("solar")
-        if sm is None:
-            return None
-        wh, _ = await sm._wh()  # noqa: SLF001 - gleiche Quelle wie Modul 16
-        if not wh:
-            return None
         from .solar import best_window, day_sums, hourly
-        now = dt_util.now()
-        kwh = day_sums(wh, now.tzinfo, now.date())
-        best = best_window(hourly(wh, now.tzinfo, now.date()))
+        kp, ks = self._kern(D, "solar.prognose"), self._kern(D, "solar.stunden", tag=0)
+        if kp is not None and ks is not None:  # Pilot: die Zahlen kommen über den Kern, gleiche Quelle wie Modul 16
+            kwh, best = kp["heute"], best_window([[r["h"], r["kwh"]] for r in ks])
+        else:
+            sm = D.get("solar")
+            if sm is None:
+                return None
+            wh, _ = await sm._wh()  # noqa: SLF001 - gleiche Quelle wie Modul 16
+            if not wh:
+                return None
+            now = dt_util.now()
+            kwh = day_sums(wh, now.tzinfo, now.date())
+            best = best_window(hourly(wh, now.tzinfo, now.date()))
         if kwh <= 0:
             return None
         line = f"☀️ Sonne: {_num(kwh)} kWh erwartet" + (f", am meisten {best['from']}–{best['to']} Uhr" if best else "")
@@ -202,10 +218,14 @@ class BriefingManager:
         return f"🧺 {name} am besten ab {at:%H:%M} Uhr"
 
     async def _car(self, D: dict) -> str | None:
-        wb = D.get("wallbox")
-        if wb is None:
-            return None
-        soc = wb._soc()  # noqa: SLF001
+        ks = self._kern(D, "auto.status")
+        if ks is not None:  # Pilot: Ladestand über den Kern
+            soc = ks["ladestand"]
+        else:
+            wb = D.get("wallbox")
+            if wb is None:
+                return None
+            soc = wb._soc()  # noqa: SLF001
         if soc is None:
             return None
         return f"🚗 Auto {round(soc)} %"
@@ -230,7 +250,9 @@ class BriefingManager:
 
     async def _warn(self, D: dict) -> str | None:
         dm, wa = D.get("diag"), D.get("waechter")
-        items = [p[2] for p in (dm.problems() if dm is not None else [])] + [f["t"] for f in (wa.findings() if wa is not None else [])]
+        kf = self._kern(D, "waechter.funde")
+        funde = [f["text"] for f in kf] if kf is not None else [f["t"] for f in (wa.findings() if wa is not None else [])]  # Pilot: Funde über den Kern
+        items = [p[2] for p in (dm.problems() if dm is not None else [])] + funde
         if not items:
             return None
         return f"⚠️ {items[0]}" + (f" (+{len(items) - 1} weitere)" if len(items) > 1 else "")

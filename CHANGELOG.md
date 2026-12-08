@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n23] - 2026-12-08
+
+Dreiundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing ist der erste Abnehmer des Kerns (Neuaufbau P3f, Pilot). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.
+
+### Geändert
+- **Sponsor Max · Briefing:** Die Bausteine Sonne, Auto und Warnungen holen ihre Zahlen über `solar.prognose` und `solar.stunden`, `auto.status` und `waechter.funde` aus dem Kern; die Meldung bleibt gleich
+
+### Für Entwickler
+- **Kern:** Gibt es keinen Kern oder keine Antwort (Modul aus, nicht eingerichtet, Fehler im Anbieter), nutzt das Briefing wie bisher den direkten Weg; ein Test vergleicht beide Wege Zeile für Zeile
+
+### Hinweise
+- Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)
+
 ## [2026.12.2n22] - 2026-12-08
 
 Zweiundzwanzigste next-Version nach Stabil 2026.12.1: Wächter, Haus-Autopilot, Add-on-Verwaltung, Energie-Coach, Briefing und Messwerk bieten dem Kern ihre Daten an (Neuaufbau P3e, dritter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.

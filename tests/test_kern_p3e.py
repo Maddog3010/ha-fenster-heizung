@@ -272,3 +272,67 @@ def test_kern_bietet_messwerkzustand():
     z = reg.frage("messwerk.zustand").wert
     assert (z["sensoren"], z["aufgaben"], z["ok"], z["fehler"], z["offen"]) == (50, 41, 1, 40, 1)
     assert len(z["probleme"]) == 30 and z["probleme"][0] == {"id": "t0", "name": "Sensor 0", "status": "dead"}
+
+
+# ---------------------------------------------------------------- Pilot: das Briefing fragt den Kern (P3f)
+def _briefing(D):
+    B = _lade("briefing.py")
+    m = B.BriefingManager.__new__(B.BriefingManager)
+    m.hass = types.SimpleNamespace(data={"fenster_heizung": D})
+    return B, m
+
+
+def _run(coro):
+    import asyncio
+    return asyncio.new_event_loop().run_until_complete(coro)
+
+
+def test_briefing_auto_und_warnung_ueber_kern_wie_vorher():
+    reg = _register()
+    reg.anbieten("auto.status", "wallbox", lambda: {"ladestand": 64.4})
+    reg.anbieten("waechter.funde", "waechter", lambda: [{"id": "a", "art": "dev", "text": "Heizer brauchte mehr", "eur": 1}, {"id": "b", "art": "pv", "text": "PV schwach", "eur": 0}])
+    wb = types.SimpleNamespace(_soc=lambda: 64.4)
+    wa = types.SimpleNamespace(findings=lambda: [{"k": "a", "t": "Heizer brauchte mehr"}, {"k": "b", "t": "PV schwach"}])
+    _, neu = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    _, alt = _briefing({"wallbox": wb, "waechter": wa})
+    D_neu = neu.hass.data["fenster_heizung"]
+    assert _run(neu._car(D_neu)) == "🚗 Auto 64 %" == _run(alt._car(alt.hass.data["fenster_heizung"]))
+    assert _run(neu._warn(D_neu)) == "⚠️ Heizer brauchte mehr (+1 weitere)" == _run(alt._warn(alt.hass.data["fenster_heizung"]))
+
+
+def test_briefing_faellt_ohne_antwort_auf_den_alten_weg_zurueck():
+    reg = _register()  # kein Anbieter
+    wb = types.SimpleNamespace(_soc=lambda: 80.0)
+    _, m = _briefing({"kern": types.SimpleNamespace(register=reg), "wallbox": wb})
+    D = m.hass.data["fenster_heizung"]
+    assert _run(m._car(D)) == "🚗 Auto 80 %"
+    reg.anbieten("auto.status", "wallbox", lambda: None)  # Anbieter ohne Antwort
+    assert _run(m._car(D)) == "🚗 Auto 80 %"
+    reg.anbieten("auto.status", "kaputt", lambda: 1 / 0)  # Anbieter mit Fehler stört nicht
+    assert _run(m._car(D)) == "🚗 Auto 80 %"
+
+
+def test_briefing_sonne_ueber_kern_wie_vorher():
+    B, _ = _briefing({})
+    S = _lade("solar.py")
+    pkg = types.ModuleType("fhp3e")  # _sun importiert solar erst beim Aufruf
+    pkg.__path__ = [str(ROOT)]
+    sys.modules.update({"fhp3e": pkg, "fhp3e.solar": S})
+    wh = {datetime(2026, 12, 8, h, tzinfo=timezone.utc): 1000.0 * k for h, k in ((9, 0.5), (10, 1.0), (11, 1.5), (12, 2.0), (13, 1.5), (14, 0.5))}
+    tz = NOW.tzinfo
+    kwh = S.day_sums(wh, tz, NOW.date())
+    rows = S.hourly(wh, tz, NOW.date())
+    reg = _register()
+    reg.anbieten("solar.prognose", "solar", lambda: {"heute": kwh})
+    reg.anbieten("solar.stunden", "solar", lambda tag=0: [{"h": int(h), "kwh": k} for h, k in rows])
+    sm = types.SimpleNamespace(_wh=lambda: _coro((wh, None)))
+    _, neu = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    _, alt = _briefing({"solar": sm})
+    a, b = _run(neu._sun(neu.hass.data["fenster_heizung"])), _run(alt._sun(alt.hass.data["fenster_heizung"]))
+    sys.modules.pop("fhp3e", None)
+    sys.modules.pop("fhp3e.solar", None)
+    assert a == b and "kWh erwartet" in a and "am meisten" in a
+
+
+async def _coro(v):
+    return v
