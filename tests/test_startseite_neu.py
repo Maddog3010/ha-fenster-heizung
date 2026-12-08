@@ -1,3 +1,4 @@
+import re
 """Startseite Neu (Next): Bausteine, Schalter und Einbindung stehen im Panel."""
 from pathlib import Path
 
@@ -151,3 +152,19 @@ def test_modul_0_kopf_im_neuen_stil():
     assert "this._s2On && this._s2On()" in g and '_s2Modkopf("Haus & Grundriss"' in g and '"gr")' in g
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert "  gr: [" in css
+
+
+def test_kopf_look_j_bildstreifen():
+    kb = (PARTS / "03o-stile-kopfbilder.js").read_text(encoding="utf-8")
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    c6 = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
+    # eine Szene je Modul-Look, dazu Startseite und Rückfall
+    ids = re.findall(r"^  ([a-z]{2}): \[", css, re.M)
+    assert len(ids) >= 22
+    for i in ids:
+        assert re.search(rf"^(?:\n)?{i}:\(a,b\)=>", kb, re.M), i
+    assert "home:(a,b)=>" in kb and "def:(a,b)=>" in kb
+    assert 'class="s2strip"' in c6 and "S2SZENE(" in c6 and "_s2Szene(id, ac)" in c6
+    assert ".s2kopf.s2j.saiB" in css and ".s2strip .s2sc{animation:none}" in css
+    mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
+    assert "_s2Szene" in mu and "s2strip" in mu

@@ -25,9 +25,10 @@
   /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
   _s2Kopf(hints, tab) {
     const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
-    const LK = !tab ? S2LOOK.home : null;
-    return `<div class="s2kopf${tab ? " s2tk" : " s2lv"}"${LK ? ` style="--ac:${LK[0]}"` : ""}>${LK ? LK[2] : ""}<div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
-      <${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}></div>
+    const LK = !tab ? S2LOOK.home : null, chip = `<${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}>`;
+    if (LK) return `<div class="s2kopf s2lv s2j" style="--ac:${LK[0]}"><div class="s2strip">${S2SZENE("home", LK[0])}${chip}</div><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div></div>
+      ${this._s2KzRow(tab)}</div>${this._advCard ? this._advCard() : ""}`;
+    return `<div class="s2kopf s2tk"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>${chip}</div>
       ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
   }
   /* Energie: große Kachel mit Netz, Haus, Solar, Speicher; E-Auto als eigene Zeile nur mit Modul 8 */
@@ -62,10 +63,11 @@
   /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, große Zahl, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
   /* Look (Farbe, Symbol, Szene) eines Moduls, auch für Add-ons */
   _s2Look(id) { return S2LOOK[id] || S2LOOK_DEF; }
+  /* Bildstreifen eines Moduls (auch für Add-ons) */
+  _s2Szene(id, ac) { return S2SZENE(id, ac); }
   _s2Modkopf(titel, sub, chip, kz, acts, big, id) {
-    const L = S2LOOK[id] || S2LOOK_DEF, bg = big ? `<div class="bigrow">${big}<div class="ico">${L[1]}</div></div>` : "";
-    const ic2 = big ? "" : `<div class="ico">${L[1]}</div>`;
-    return `<div class="s2kopf s2mod s2lv" style="--ac:${L[0]}">${L[2]}<div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div>${chip || ""}${ic2}</div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
+    const L = S2LOOK[id] || S2LOOK_DEF, bg = big ? `<div class="bigrow">${big}</div>` : "";
+    return `<div class="s2kopf s2mod s2lv s2j" style="--ac:${L[0]}"><div class="s2strip">${S2SZENE(id, L[0])}${chip || ""}</div><div class="s2hd"><div class="s2gr"><b>${esc(titel)}</b><small>${esc(sub || "")}</small></div></div>${bg}${kz && kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : ""}${acts || ""}</div>`;
   }
   /* Das gemeinsame Banner aller Module (_modHero) im neuen Stil: Titel, Zustand als Chip, große Zahl, Zusatzchips */
   _s2Hero(o, id) {

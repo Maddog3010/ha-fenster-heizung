@@ -79,4 +79,22 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .brand .nxb .nxv{font-style:normal;font-size:.68rem;font-weight:600;padding:3px 7px;color:var(--primary-text-color)}
 .brand .ver.nxb:hover{text-decoration:none;border-color:var(--teal)}
 .brand .nxm{font-size:.68rem;color:var(--mut);white-space:nowrap}
+/* Look J: Bildstreifen oben mit gezeichneter Szene, darunter Titel, große Zahl in Modulfarbe, Kennzahlen */
+.s2kopf.s2j,.s2mu.s2j{padding:0 0 14px;background:var(--card);border:2px solid var(--ac);border-radius:20px}
+.s2j>.s2strip{position:relative;z-index:0;height:104px;overflow:hidden;margin:0 0 12px}
+@media (min-width:560px){.s2j>.s2strip{height:140px}}
+.s2strip .s2sc{display:block;width:100%;height:100%;transform-origin:60% 60%;animation:s2pan 24s ease-in-out infinite alternate}
+@keyframes s2pan{from{transform:scale(1)}to{transform:scale(1.06)}}
+.s2strip::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:linear-gradient(0deg,rgba(0,0,0,.14),transparent);pointer-events:none}
+.s2strip>.s2chip,.s2strip>.s2st{position:absolute;z-index:2;right:10px;top:10px}
+.s2strip .s2chip{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.6);color:#16202c;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.s2strip .s2chip.z-hint{background:#ffe9b8}.s2strip .s2chip.z-warn{background:#ffd4d4}.s2strip .s2chip.z-mut{color:#4a5565}
+.s2j>.s2hd,.s2j>.bigrow,.s2j>.s2kr,.s2j>.s2pills,.s2j>.wwacts,.s2j>.s2acts,.s2j>.s2efb,.s2j>.grcs,.s2j>.s2mt,.s2j>.s2ms,.s2j>.muchips,.s2j>.mubtns{margin-left:14px;margin-right:14px}
+.s2j>.s2hd{margin-bottom:6px}.s2j>.s2mt,.s2j>.s2ms{display:block}
+.s2j .s2big b,.s2j .s2mt{color:color-mix(in srgb,var(--ac) 76%,var(--primary-text-color))}
+.s2j .s2kz{background:color-mix(in srgb,var(--ac) 7%,var(--card))}
+.s2j .s2pills span{background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 55%,var(--line))}
+.s2kopf.s2j.saiB,.s2mu.s2j.saiB{padding:0 0 14px;background:var(--card);border:2px solid var(--ac)}
+.s2j.saiB>.s2strip>.s2chip,.s2j.saiB>.s2strip>.s2st{top:28px}
+@media (prefers-reduced-motion:reduce){.s2strip .s2sc{animation:none}}
 `;

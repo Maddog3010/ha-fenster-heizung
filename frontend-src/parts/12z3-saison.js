@@ -75,7 +75,7 @@
       if (!K) return;
       let p = h.querySelector(":scope > .s2pills");
       if (p) p.insertAdjacentHTML("afterbegin", K);
-      else { const hd = h.querySelector(":scope > .s2hd, :scope > .s2mh"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
+      else { const hd = h.querySelector(":scope > .s2hd, :scope > .s2mh, :scope > .s2strip"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
     });
     /* Module mit eigenem Banner (nicht „card hero mh“): 0 Haus & Grundriss, 9 Wetter, 11 Melder, 14 Stromtarif, 17 Müll, 18 Licht, 19 Hausfluss */
     root.querySelectorAll("#main .card.wxbn, #main .card.sfbn, #main .card.tfbnr, #main .card.efband, #main .card.mubn, #main .grh, #main .l3hero").forEach((h) => {
