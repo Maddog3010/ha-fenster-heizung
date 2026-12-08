@@ -623,7 +623,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n23]
     commits:
-      next: ["HASH"]
+      next: ["50931f0"]
     braucht: [kern-waechter-autopilot-addons-faehigkeiten, kern-m16-m9-faehigkeiten, kern-m0-m1-m2-m8-faehigkeiten]
     ruhend: []
     risiko: gering
