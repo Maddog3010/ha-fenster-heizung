@@ -306,7 +306,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n11]
     commits:
-      next: ["PLATZHALTER"]
+      next: ["098cac6"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
     risiko: gering
