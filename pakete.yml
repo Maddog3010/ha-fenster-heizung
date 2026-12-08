@@ -668,7 +668,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n26]
     commits:
-      next: ["HASH"]
+      next: ["8177f51"]
     braucht: [kern-dienst, katalog-buchungen]
     ruhend: []
     risiko: gering
