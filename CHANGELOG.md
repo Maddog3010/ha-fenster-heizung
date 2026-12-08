@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n28] - 2026-12-08
+
+Achtundzwanzigste next-Version nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite. Nur mit Sponsor Max in next sichtbar.
+
+### Neu
+- **Alle Module · Zurück zur Startseite:** Im freien Platz unter den Knöpfen des Kopfs steht ein blaues Viereck mit Haus und „Start“. Ein Tipp führt zur Startseite. Auf der Startseite selbst, bei ausgeschalteter Startseite und im Tablet-Modus erscheint es nicht
+
+### Behoben
+- **Changelog:** Die Überschrift von 2026.12.2n26 fehlte, dadurch stand n26 nicht in der Versionsliste unter Einstellungen → System → Versionen
+
 ## [2026.12.2n27] - 2026-12-08
 
 Siebenundzwanzigste next-Version nach Stabil 2026.12.1: Drei Fehler an den neuen Köpfen aus dem Alltagstest von n26 behoben. Nur mit Sponsor Max in next sichtbar.
@@ -13,7 +23,7 @@ Siebenundzwanzigste next-Version nach Stabil 2026.12.1: Drei Fehler an den neuen
 
 ### Hinweise
 - In Modul 1 lässt sich die Reihenfolge der Karten selbst festlegen; dort bleibt die Reihenfolge, wie du sie eingestellt hast
- - 2026-12-08
+## [2026.12.2n26] - 2026-12-08
 
 Sechsundzwanzigste next-Version nach Stabil 2026.12.1: Die Wallbox (Modul 8) ist der zweite Abnehmer des Kerns (Neuaufbau P3f). Nur mit Sponsor Max nutzbar, die Anzeige sieht aus wie bisher.
 
