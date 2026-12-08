@@ -2,7 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.2n26] - 2026-12-08
+## [2026.12.2n27] - 2026-12-08
+
+Siebenundzwanzigste next-Version nach Stabil 2026.12.1: Drei Fehler an den neuen Köpfen aus dem Alltagstest von n26 behoben. Nur mit Sponsor Max in next sichtbar.
+
+### Behoben
+- **Modul 1 · Fenster & Heizung:** Der Advent-Chip („2. Advent · noch 16 Tage“) erschien doppelt; der Weihnachts-Schmuck setzt ihn nur noch ein, wenn der Kopf ihn nicht schon selbst zeigt
+- **Modul 3 · Energie:** Der Preis-Chip („Strom jetzt … ct“, günstig, mittel oder teuer) zeigte die Preisskala mitten im Text; sie liegt wieder unter dem Text
+- **Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung):** Die Labs-Karte stand über dem Kopf mit dem Bild; der Kopf steht wieder ganz oben, die Karte darunter
+
+### Hinweise
+- In Modul 1 lässt sich die Reihenfolge der Karten selbst festlegen; dort bleibt die Reihenfolge, wie du sie eingestellt hast
+ - 2026-12-08
 
 Sechsundzwanzigste next-Version nach Stabil 2026.12.1: Die Wallbox (Modul 8) ist der zweite Abnehmer des Kerns (Neuaufbau P3f). Nur mit Sponsor Max nutzbar, die Anzeige sieht aus wie bisher.
 

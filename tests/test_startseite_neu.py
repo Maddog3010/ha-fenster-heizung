@@ -168,3 +168,15 @@ def test_kopf_look_j_bildstreifen():
     assert ".s2kopf.s2j.saiB" in css and ".s2strip .s2sc{animation:none}" in css
     mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
     assert "_s2Szene" in mu and "s2strip" in mu
+
+
+def test_kopf_regeln_fuer_advent_preis_und_labs():
+    """Fehler aus dem Alltagstest von n26: doppelter Advent-Chip in Modul 1, verzerrter Preis-Chip in Modul 3, Labs-Karte über dem Kopf."""
+    sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    shell = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
+    assert 'if (!K || h.querySelector(".saiC")) return;' in sai  # Kranz-Chip nicht doppelt einsetzen
+    assert ".s2pills span.m3pr .m3sc{padding:0;border:0" in css and ".s2pills span.m3pr{padding-bottom:" in css  # Preisskala wie im alten Kopf
+    assert 'wr.querySelector(":scope > .hero.mh, :scope > .s2kopf")' in shell  # der Kopf steht vor Labs-Karten und Hinweisen
+    panel = PANEL.read_text(encoding="utf-8")
+    assert ':scope > .s2kopf")' in panel and "h.querySelector(\".saiC\")" in panel

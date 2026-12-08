@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n26
+next: 2026.12.2n27
 
 pakete:
 
@@ -673,6 +673,21 @@ pakete:
     ruhend: []
     risiko: gering
     ab_werk: aus  # Anzeige unverändert; die Regelung rechnet wie bisher
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kopf-fehler-n26
+    name: "Köpfe: Advent-Chip nicht doppelt, Preis-Chip in Modul 3 wieder mit Skala, Labs-Karten unter dem Kopf"
+    art: fehler
+    modul: "alle"
+    kanal: next
+    versionen: [2026.12.2n27]
+    commits:
+      next: ["HASH"]
+    braucht: [kopf-look-bild]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
     getestet: 2026-12-08
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.

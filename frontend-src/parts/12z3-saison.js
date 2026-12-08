@@ -72,7 +72,7 @@
     root.querySelectorAll("#main .s2kopf, #main .card.s2mu").forEach((h) => {
       if (h.dataset.sai) return; h.dataset.sai = "1"; h.classList.add("saiB");
       h.insertAdjacentHTML("afterbegin", L + (h.classList.contains("s2mod") || h.classList.contains("s2mu") ? "" : S));
-      if (!K) return;
+      if (!K || h.querySelector(".saiC")) return;  // Modul 1 setzt den Kranz-Chip schon selbst in seine Pillen
       let p = h.querySelector(":scope > .s2pills");
       if (p) p.insertAdjacentHTML("afterbegin", K);
       else { const hd = h.querySelector(":scope > .s2hd, :scope > .s2mh, :scope > .s2strip"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }

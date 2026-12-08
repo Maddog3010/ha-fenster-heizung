@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]},{"v":"2026.12.2n22","d":"2026-12-08","t":["Sponsor Max · Wächter","Sponsor Max · Haus-Autopilot","Add-ons"],"c":[]},{"v":"2026.12.2n21","d":"2026-12-08","t":["Modul 1 · Anwesenheit","Modul 1 · Luftentfeuchter","Kern"],"c":[]},{"v":"2026.12.2n20","d":"2026-12-08","t":["Modul 10 · Garten & Bewässerung","Modul 11 · Rauch- & Sicherheitsmelder","Modul 15 · Wartung & Erinnerungen"],"c":[]},{"v":"2026.12.2n19","d":"2026-12-08","t":["Modul 0 · Haus & Grundriss","Modul 1 · Elektroheizer","Modul 2 · Warmwasser"],"c":[]}];
+const REL = [{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]},{"v":"2026.12.2n22","d":"2026-12-08","t":["Sponsor Max · Wächter","Sponsor Max · Haus-Autopilot","Add-ons"],"c":[]},{"v":"2026.12.2n21","d":"2026-12-08","t":["Modul 1 · Anwesenheit","Modul 1 · Luftentfeuchter","Kern"],"c":[]},{"v":"2026.12.2n20","d":"2026-12-08","t":["Modul 10 · Garten & Bewässerung","Modul 11 · Rauch- & Sicherheitsmelder","Modul 15 · Wartung & Erinnerungen"],"c":[]},{"v":"2026.12.2n19","d":"2026-12-08","t":["Modul 0 · Haus & Grundriss","Modul 1 · Elektroheizer","Modul 2 · Warmwasser"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n26";
+const FE_VER = "2026.12.2n27";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4575,6 +4575,7 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2j>.s2hd{margin-top:16px}.s2j>.s2mt{margin-top:16px}
 .s2j>.s2kr{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media (prefers-reduced-motion:reduce){.s2strip .s2sc{animation:none}}
+.s2pills span.m3pr{padding-bottom:12px}.s2pills span.m3pr .m3sc{padding:0;border:0;border-radius:2px;background:linear-gradient(90deg,#34d399,#fbbf24,#f87171)}
 `;
 /* Kopfbilder (Next, Look J): gezeichnete Szene je Modul als Bildstreifen oben im Kopf. Eigener Bereich, damit keine Namen kollidieren. */
 const S2SZENE = (() => {
@@ -29079,7 +29080,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     root.querySelectorAll("#main .s2kopf, #main .card.s2mu").forEach((h) => {
       if (h.dataset.sai) return; h.dataset.sai = "1"; h.classList.add("saiB");
       h.insertAdjacentHTML("afterbegin", L + (h.classList.contains("s2mod") || h.classList.contains("s2mu") ? "" : S));
-      if (!K) return;
+      if (!K || h.querySelector(".saiC")) return;  // Modul 1 setzt den Kranz-Chip schon selbst in seine Pillen
       let p = h.querySelector(":scope > .s2pills");
       if (p) p.insertAdjacentHTML("afterbegin", K);
       else { const hd = h.querySelector(":scope > .s2hd, :scope > .s2mh, :scope > .s2strip"); if (hd) hd.insertAdjacentHTML("afterend", `<div class="s2pills first">${K}</div>`); }
@@ -29410,7 +29411,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${m.n || m.num0 ? `<i class="mn">Modul ${m.n} – </i>` : ""}${esc(m.name)}</b><span>${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].h}</em>` : ""}${MV[a] ? this._mvChip(a) : ""}<em class="tag">${esc(m.tag)}</em>${this._labHdr(a)}${MV[a] ? this._verTag() : this._mvVer(a)}</span></div></div>${this._tmBtn()}${this._spnBtn()}${this._stoBtn()}${pills}</div>
       ${this._mdBar()}<div class="wrap">${this._mvPop(a)}${this._tmHint()}${this._labCards(a)}${body}</div>`;
     /* Das Banner steht in jedem Modul ganz oben, auch wenn davor Labs-Karten oder Hinweise erzeugt werden. */
-    const wr = sr.getElementById("main").querySelector(".wrap"), hb = wr && wr.querySelector(":scope > .hero.mh");
+    const wr = sr.getElementById("main").querySelector(".wrap"), hb = wr && wr.querySelector(":scope > .hero.mh, :scope > .s2kopf");
     if (hb && wr.firstElementChild !== hb) wr.insertBefore(hb, wr.firstChild);
   }
   _mdAct(a, b) {

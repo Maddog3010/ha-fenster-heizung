@@ -99,4 +99,5 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 .s2j>.s2hd{margin-top:16px}.s2j>.s2mt{margin-top:16px}
 .s2j>.s2kr{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media (prefers-reduced-motion:reduce){.s2strip .s2sc{animation:none}}
+.s2pills span.m3pr{padding-bottom:12px}.s2pills span.m3pr .m3sc{padding:0;border:0;border-radius:2px;background:linear-gradient(90deg,#34d399,#fbbf24,#f87171)}
 `;
