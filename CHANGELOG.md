@@ -4,9 +4,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2n12] - 2026-12-08
 
-Zwölfte next-Version nach Stabil 2026.12.1: Der Kopf von Modul 19 im neuen Stil. Nur mit Sponsor Max nutzbar.
+Zwölfte next-Version nach Stabil 2026.12.1: Die Köpfe von Modul 0 und Modul 19 im neuen Stil. Nur mit Sponsor Max nutzbar.
 
 ### Geändert
+- **Modul 0 · Haus & Grundriss:** Der Kopf zeigt die Räume groß, Etagen, Fläche und offene Fenster als Kennzahlen, darunter Lampen, Plan-Check und Wetterhinweis als Tasten; Farbe, Symbol und Mini-Szene mit Grundriss wie bei den übrigen neuen Köpfen
 - **Modul 19 · Hausfluss:** Der Kopf zeigt den Hausverbrauch groß, die Herkunft als Balken, Solar und Tagesverbrauch als Chips und den Sponsor-Hinweis als Chip; Farbe, Symbol und Mini-Szene mit fließenden Linien wie bei den übrigen neuen Köpfen
 
 ### Hinweise

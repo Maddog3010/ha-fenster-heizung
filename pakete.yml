@@ -466,4 +466,19 @@ pakete:
     getestet: 2026-12-08
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kopf-m0-neu
+    name: "Neuaufbau P3 – Kopf Modul 0 (Haus & Grundriss) im neuen Stil"
+    art: optik
+    modul: "0"
+    kanal: next
+    versionen: [2026.12.2n12]
+    commits:
+      next: []
+    braucht: [startseite-neu, kopf-look-neu]
+    ruhend: []
+    risiko: gering
+    ab_werk: an  # folgt dem Schalter Startseite Neu / Klassisch
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }

@@ -144,3 +144,10 @@ def test_modul_19_kopf_im_neuen_stil():
     assert "this._s2On && this._s2On() ? this._efxS2Kopf(" in f
     o = (PARTS / "12h2-fluss-optik.js").read_text(encoding="utf-8")
     assert "_efxS2Kopf(o)" in o and "_s2Modkopf(o.lbl" in o and '"ef")' in o and "_efxBar(mix)" in o
+
+
+def test_modul_0_kopf_im_neuen_stil():
+    g = (PARTS / "12m3c-grundriss-szene.js").read_text(encoding="utf-8")
+    assert "this._s2On && this._s2On()" in g and '_s2Modkopf("Haus & Grundriss"' in g and '"gr")' in g
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert "  gr: [" in css

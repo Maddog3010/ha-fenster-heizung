@@ -51,7 +51,7 @@
     const area = m2 >= 1 ? `${Math.round(m2)} m²` : "";
     const chip = (k, ic2, txt, cls) => `<button class="grc ${cls || ""}" data-act="grxchip" data-k="${k}">${ic2 ? ic(ic2, 13) + " " : ""}${txt}</button>`;
     const nUse = (D.users || []).length;
-    const chips = [
+    const parts = [
       chip("rooms", "home", `${rooms} ${rooms === 1 ? "Raum" : "Räume"}`),
       area ? chip("plan", "", area) : "",
       chip("win", "windowOpen", L.win ? `${L.win} Fenster offen` : "Fenster zu", L.win ? "warn" : ""),
@@ -59,8 +59,14 @@
       chip("chk", chk.n ? "alert" : "check", chk.n ? `Plan-Check · ${chk.n}` : "Plan-Check ok", chk.n ? "warn" : "ok"),
       (() => { /* v0.17 (C6): Unwetter oder Sturm und Fenster offen – Hinweis aus Modul 9 */ try { const W = this._mdList().some((m) => m.id === "wx") && this._wxWarn ? this._wxWarn() : null; const b = W && W.w && W.w.attributes && W.w.attributes.wind_bearing != null ? Number(W.w.attributes.wind_bearing) : null, n = W && this._grOpenWins ? this._grOpenWins(isFinite(b) ? b : null).length : L.win; return W && (W.storm || W.gale) && L.win ? chip("win", "alert", `${W.storm ? "Gewitter" : "Sturm"} · ${n} ${n === 1 ? "Fenster" : "Fenster"} offen${isFinite(b) && n < L.win ? " auf der Windseite" : ""}`, "warn") : ""; } catch (_) { return ""; } })(),
       nUse ? `<span class="grc dim">genutzt von ${nUse} ${nUse === 1 ? "Modul" : "Modulen"}${uTxt ? ` (${esc(uTxt)})` : ""}</span>` : "",
-    ].join("");
+        ], chips = parts.join("");
     const sub = rooms ? `Ein Bauplan für alle Module · ${nFl} ${nFl === 1 ? "Etage" : "Etagen"}${hasLot ? " · Außen" : ""}` : "Einmal zeichnen, in allen Modulen nutzen";
+    if (this._s2On && this._s2On()) {   /* Neuer Stil (next): Kopf wie in den anderen Modulen */
+      const wz = L.win ? "hint" : "", kz = [this._s2Kz("Etagen", String(nFl), "", hasLot ? "plus Außen" : "", null), this._s2Kz("Fläche", m2 >= 1 ? String(Math.round(m2)) : "–", m2 >= 1 ? "m²" : "", "im Plan", null), this._s2Kz("Fenster", String(L.win || 0), "offen", L.win ? "bitte prüfen" : "alle zu", null, wz)];
+      const big = rooms ? `<div class="s2big"><b>${rooms}<i>${rooms === 1 ? "Raum" : "Räume"}</i></b></div>` : `<div class="s2big sm"><b>Noch kein Grundriss</b></div>`;
+      const lock = D.lock && D.lock.sid !== this._grSid() ? `<div class="s2pills"><span>${esc("Wird gerade von " + D.lock.by + " bearbeitet")}</span></div>` : "";
+      return this._s2Modkopf("Haus & Grundriss", sub, "", rooms ? kz : [], `<div class="grcs">${parts.slice(3).join("")}</div>${lock}`, big, "gr");
+    }
     return `<div class="grh grh2">${this._grScene(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0</div><div class="b">Haus &amp; Grundriss</div><div class="s">${sub}</div><div class="grcs">${chips}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:#fbbf24;margin-top:6px">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}</div></div>`;
   }
   /* A6: Ebenen als wischbare Leiste (ersetzt die umbrechenden Knöpfe); gleiche Aktionen wie bisher */
