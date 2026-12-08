@@ -608,7 +608,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n22]
     commits:
-      next: ["ffb0976"]
+      next: ["ffb0976", "6b951a8"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
