@@ -669,7 +669,7 @@ pakete:
     versionen: [2026.12.2n26]
     commits:
       next: ["8177f51"]
-    braucht: [kern-dienst, katalog-buchungen]
+    braucht: [kern-dienst, kern-m14-preisfaehigkeiten, kern-m0-m1-m2-m8-faehigkeiten]
     ruhend: []
     risiko: gering
     ab_werk: aus  # Anzeige unverändert; die Regelung rechnet wie bisher
