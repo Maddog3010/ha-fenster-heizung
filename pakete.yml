@@ -698,7 +698,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2n28]
     commits:
-      next: ["HASH"]
+      next: ["51634af"]
     braucht: []
     ruhend: []
     risiko: gering
