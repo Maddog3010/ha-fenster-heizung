@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n14
+next: 2026.12.2n15
 
 pakete:
 
@@ -501,7 +501,7 @@ pakete:
     art: optik
     modul: "alle"
     kanal: next
-    versionen: [2026.12.2n14]
+    versionen: [2026.12.2n14, 2026.12.2n15]
     commits:
       next: ["b9578fd", "a63366e", "1a3cf5a", "9e7153a"]
     braucht: [startseite-neu, kopf-look-neu]

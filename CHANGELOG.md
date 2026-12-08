@@ -2,19 +2,28 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n15] - 2026-12-08
+
+Fünfzehnte next-Version nach Stabil 2026.12.1: Der Zustands-Chip im Kopf liegt nicht mehr auf dem Bild. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Startseite und Module 0 bis 21 · Köpfe:** Der Zustand steht als Chip neben dem Titel unter dem Bild und verdeckt das Motiv nicht mehr; lange Texte rutschen in eine eigene Zeile
+
+### Hinweise
+- Add-ons: Müllabfuhr Build 6 und Saugroboter Build 3 bringen den neuen Kopf mit; aus dem Katalog kommt er mit dem Update dieser Add-ons
+
 ## [2026.12.2n14] - 2026-12-08
 
 Vierzehnte next-Version nach Stabil 2026.12.1: Alle Köpfe bekommen einen neuen Look mit großem Bild. Nur mit Sponsor Max nutzbar.
 
 ### Geändert
-- **Startseite und Module 0 bis 21 · Köpfe:** Oben sitzt jetzt ein Bildstreifen mit einer gezeichneten Szene zum Modul (Haus mit Solardach, Wärmepumpe, Mülltonnen, Wallbox, Gewitterhimmel und so weiter), das Bild bleibt frei. Darunter stehen Titel mit dem Zustand als Chip, die große Zahl in der Modulfarbe, Kennzahlen und Tasten auf dunklem Grund mit Rahmen in der Modulfarbe
+- **Startseite und Module 0 bis 21 · Köpfe:** Oben sitzt jetzt ein Bildstreifen mit einer gezeichneten Szene zum Modul (Haus mit Solardach, Wärmepumpe, Mülltonnen, Wallbox, Gewitterhimmel und so weiter), der Zustand liegt als Chip auf dem Bild. Darunter stehen Titel, die große Zahl in der Modulfarbe, Kennzahlen und Tasten auf dunklem Grund mit Rahmen in der Modulfarbe
 - **Modul 17 · Müllabfuhr:** Der Kopf zeigt die vier Tonnen als Bild, die nächste Abholung steht groß darunter
 
 ### Hinweise
 - Die Bilder bewegen sich ganz leicht; mit „Bewegung reduzieren“ im Gerät stehen sie still
 - Der Weihnachtsschmuck (Lichterkette, Schnee, Kranz-Chip) liegt auf dem Bild; das Tablet-Layout ändert sich nicht
 - Auf dem Desktop (ab 860 Pixel Breite) steht das Bild links über die ganze Höhe, Titel, Zahl und Kennzahlen rechts daneben
-- Add-ons: Müllabfuhr Build 6 und Saugroboter Build 3 bringen den neuen Kopf mit; aus dem Katalog kommt er mit dem Update dieser Add-ons
 - Mit „Klassisch“ bleiben die alten Köpfe erhalten
 
 ## [2026.12.2n13] - 2026-12-08
