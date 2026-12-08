@@ -602,7 +602,7 @@ pakete:
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
   - id: kern-waechter-autopilot-addons-faehigkeiten
-    name: "Neuaufbau P3e – Wächter, Autopilot und Add-ons bieten Fähigkeiten im Kern an (nur lesend)"
+    name: "Neuaufbau P3e – Wächter, Autopilot, Add-ons, Coach, Briefing und Messwerk bieten Fähigkeiten im Kern an (nur lesend)"
     art: technik
     modul: "alle"
     kanal: next

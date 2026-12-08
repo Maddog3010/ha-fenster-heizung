@@ -127,6 +127,26 @@ class Messwerk:
             _LOGGER.info("Messwerk: %s Sensoren in %s Aufgaben übernommen", len(snap["sensors"]), len(snap["tasks"]))
         self._seen(snap)
         await self._store.async_save(self.data)
+        self._kern_anmelden()
+
+    # ---- Kern (nur in der next-Version vorhanden): Messwerk bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Den Zustand aller Sensoren der Module für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("messwerk.zustand", "messwerk", self.kern_zustand, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Messwerk: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_zustand(self) -> dict[str, Any]:
+        """Zustand der Sensoren: {"sensoren", "aufgaben", "ok", "fehler", "offen", "probleme": [{"id", "name", "status"}]} (höchstens 30 Probleme)."""
+        s = self.snapshot()
+        st = s["stats"]
+        bad = [{"id": t["id"], "name": t["n"], "status": t["st"]} for t in s["tasks"] if t["st"] not in ("ok", "open")][:30]
+        return {"sensoren": st["sensors"], "aufgaben": st["tasks"], "ok": st["ok"], "fehler": st["bad"], "offen": st["open"], "probleme": bad}
 
     def _seen(self, snap: dict[str, Any]) -> None:
         now = int(time.time())

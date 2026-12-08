@@ -65,11 +65,38 @@ class BriefingManager:
         self.cfg = clean_cfg(d.get("cfg"))
         self.last = d.get("last") if isinstance(d.get("last"), dict) else {}
         self._unsub = async_track_time_change(self.hass, self._tick, second=5)
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("briefing")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Briefing: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Briefing bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die letzte Meldung des Morgen-Briefings für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("briefing.letzte", "briefing", self.kern_letzte, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Briefing: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_letzte(self) -> dict[str, Any] | None:
+        """Letzte Meldung des Briefings: {"art" (morning, evening), "titel", "zeilen", "zeit", "gesendet", "test"}; None, wenn es nicht erlaubt ist oder noch keine gab."""
+        if not self._allowed() or not self.last:
+            return None
+        l = self.last
+        return {"art": l.get("kind") or "", "titel": l.get("title") or "", "zeilen": list(l.get("lines") or []), "zeit": l.get("ts") or "",
+                "gesendet": bool(l.get("sent")), "test": bool(l.get("test"))}
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"cfg": self.cfg, "last": self.last}, 5)

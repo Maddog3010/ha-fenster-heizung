@@ -1,4 +1,4 @@
-"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit, Entfeuchter, Wächter, Autopilot und Add-ons bieten ihre Daten an, nur lesend."""
+"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit, Entfeuchter, Wächter, Autopilot, Add-ons, Coach, Briefing und Messwerk bieten ihre Daten an, nur lesend."""
 from __future__ import annotations
 
 import importlib.util
@@ -223,3 +223,52 @@ def test_kern_bietet_addonliste():
     assert l[1]["status"] == "paused" and l[1]["version"] == "0.1.2" and l[2]["status"] == "error"
     m.inst = {}
     assert not reg.frage("addons.liste").ok
+
+
+# ---------------------------------------------------------------- Coach, Briefing, Messwerk
+def test_kern_bietet_coachtipps():
+    C = _lade("coach.py")
+    reg = _register()
+    m = C.CoachManager.__new__(C.CoachManager)
+    m.hass = _hass(reg)
+    m._allowed = lambda: True
+    m.res = {"week": 49, "from": "2026-12-01", "to": "2026-12-08", "tips": [{"k": "dev", "t": "Gerät X nachts aus", "eur": 1.5}], "eur": 1.5, "learn": False}
+    m._kern_anmelden()
+    assert reg.anbieter("coach.tipps") == ["coach"]
+    assert reg.frage("coach.tipps").wert == {"woche": 49, "von": "2026-12-01", "bis": "2026-12-08", "tipps": [{"art": "dev", "text": "Gerät X nachts aus", "eur": 1.5}], "eur": 1.5, "lernt": False}
+    m._allowed = lambda: False
+    assert not reg.frage("coach.tipps").ok
+    m._allowed = lambda: True
+    m.res = {}
+    assert not reg.frage("coach.tipps").ok
+
+
+def test_kern_bietet_briefing():
+    B = _lade("briefing.py")
+    reg = _register()
+    m = B.BriefingManager.__new__(B.BriefingManager)
+    m.hass = _hass(reg)
+    m._allowed = lambda: True
+    m.last = {"kind": "morning", "title": "Guten Morgen", "lines": ["Sonne 12 kWh"], "ts": "2026-12-08T07:00", "sent": True, "test": False}
+    m._kern_anmelden()
+    assert reg.anbieter("briefing.letzte") == ["briefing"]
+    l = reg.frage("briefing.letzte").wert
+    assert l == {"art": "morning", "titel": "Guten Morgen", "zeilen": ["Sonne 12 kWh"], "zeit": "2026-12-08T07:00", "gesendet": True, "test": False}
+    l["zeilen"].append("x")  # nur eine Kopie
+    assert m.last["lines"] == ["Sonne 12 kWh"]
+    m.last = {}
+    assert not reg.frage("briefing.letzte").ok
+
+
+def test_kern_bietet_messwerkzustand():
+    M = _lade("messwerk.py")
+    reg = _register()
+    m = M.Messwerk.__new__(M.Messwerk)
+    m.hass = _hass(reg)
+    tasks = [{"id": "t%d" % i, "n": "Sensor %d" % i, "st": "dead"} for i in range(40)] + [{"id": "ok1", "n": "Gut", "st": "ok"}, {"id": "o1", "n": "Offen", "st": "open"}]
+    m.snapshot = lambda: {"stats": {"sensors": 50, "tasks": 41, "ok": 1, "bad": 40, "open": 1}, "tasks": tasks}
+    m._kern_anmelden()
+    assert reg.anbieter("messwerk.zustand") == ["messwerk"]
+    z = reg.frage("messwerk.zustand").wert
+    assert (z["sensoren"], z["aufgaben"], z["ok"], z["fehler"], z["offen"]) == (50, 41, 1, 40, 1)
+    assert len(z["probleme"]) == 30 and z["probleme"][0] == {"id": "t0", "name": "Sensor 0", "status": "dead"}

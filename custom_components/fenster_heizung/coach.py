@@ -58,14 +58,42 @@ class CoachManager:
         # Nach dem Start einmal rechnen, wenn das Ergebnis fehlt oder älter als eine Woche ist
         if not self.res or dt_util.utcnow().timestamp() - float(self.res.get("ts_u") or 0) > 7.5 * 86400:
             self._unsubs.append(async_call_later(self.hass, 90, self._later))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("coach")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Coach: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         for u in self._unsubs:
             try:
                 u()
             except Exception:  # noqa: BLE001
                 pass
         self._unsubs.clear()
+
+    # ---- Kern (nur in der next-Version vorhanden): Coach bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die Tipps des Energie-Coachs für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("coach.tipps", "coach", self.kern_tipps, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Coach: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_tipps(self) -> dict[str, Any] | None:
+        """Ergebnis des Energie-Coachs der letzten Woche: {"woche", "von", "bis", "tipps": [{"art", "text", "eur"}], "eur", "lernt"}; None, wenn er nicht erlaubt ist oder noch nichts gerechnet hat."""
+        if not self._allowed() or not self.res:
+            return None
+        r = self.res
+        return {"woche": r.get("week"), "von": r.get("from"), "bis": r.get("to"),
+                "tipps": [{"art": t.get("k") or "", "text": t.get("t") or "", "eur": t.get("eur") or 0} for t in r.get("tips") or []],
+                "eur": r.get("eur") or 0, "lernt": bool(r.get("learn"))}
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"res": self.res}, 5)

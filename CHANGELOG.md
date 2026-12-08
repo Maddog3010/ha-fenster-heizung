@@ -4,16 +4,19 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2n22] - 2026-12-08
 
-Zweiundzwanzigste next-Version nach Stabil 2026.12.1: Wächter, Haus-Autopilot und die Add-on-Verwaltung bieten dem Kern ihre Daten an (Neuaufbau P3e, dritter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+Zweiundzwanzigste next-Version nach Stabil 2026.12.1: Wächter, Haus-Autopilot, Add-on-Verwaltung, Energie-Coach, Briefing und Messwerk bieten dem Kern ihre Daten an (Neuaufbau P3e, dritter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
 
 ### Für Entwickler
 - **Sponsor Max · Wächter:** Der Wächter meldet `waechter.funde` (aktuelle Funde mit Art, Text und Mehrkosten) an
 - **Sponsor Max · Haus-Autopilot:** Der Autopilot meldet `autopilot.vorschlaege` (Vorschläge mit Art, Text, Aktion und Zustand) an
 - **Add-ons:** Die Add-on-Verwaltung meldet `addons.liste` (installierte Add-ons mit Version, Build und Status: an, pausiert oder Fehler) an
+- **Sponsor Max · Energie-Coach:** Der Coach meldet `coach.tipps` (Tipps der letzten Woche mit Art, Text und Ersparnis, dazu die Summe) an
+- **Sponsor Max · Briefing:** Das Briefing meldet `briefing.letzte` (letzte Meldung mit Titel, Zeilen, Zeit und Sendestatus) an
+- **Messwerk:** Das Messwerk meldet `messwerk.zustand` (Zahl der Sensoren und Aufgaben, wie viele in Ordnung sind, dazu bis zu 30 Probleme) an
 - **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, bei ausgeschaltetem Dienst oder ohne Funde antworten sie mit „keine Antwort“
 
 ### Hinweise
-- Coach, Briefing und Messwerk sowie weitere Add-on-Anbindungen folgen in weiteren Schritten von P3e
+- Weitere Add-on-Anbindungen folgen in weiteren Schritten von P3e
 - Abnehmer der Fähigkeiten folgen schrittweise
 
 ## [2026.12.2n21] - 2026-12-08
