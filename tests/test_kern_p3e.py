@@ -418,3 +418,59 @@ def test_briefing_preis_andere_quelle_bleibt_auf_dem_alten_weg():
     reg.anbieten("tarif.tagestief", "tarif", lambda: {"s": 1, "ct": 1.0, "quelle": "sensor"})
     _, m = _briefing({"kern": types.SimpleNamespace(register=reg)})
     assert _run(m._price(m.hass.data["fenster_heizung"])) is None  # kein Tibber verbunden: wie bisher keine Zeile
+
+
+def _preisdienst_stub(antwort):
+    pkg = types.ModuleType("fhp3e")
+    pkg.__path__ = [str(ROOT)]
+    sys.modules.update({"fhp3e": pkg, "fhp3e.preisdienst": types.SimpleNamespace(preis=lambda hass, sparte="strom", when=None, mit=False: antwort(sparte, mit))})
+
+
+def _preisdienst_weg():
+    sys.modules.pop("fhp3e", None)
+    sys.modules.pop("fhp3e.preisdienst", None)
+
+
+def test_kern_bietet_preis_jetzt():
+    T = _lade("tarif.py")
+    _preisdienst_stub(lambda s, mit: {"ct": 31.25, "unit": "kWh", "src": "haus", "name": "Haus-Werte", "dyn": False} if s == "strom" else None)
+    try:
+        reg = _register()
+        m = T.TarifManager.__new__(T.TarifManager)
+        m.hass = _hass(reg)
+        m._kern_anmelden()
+        assert reg.anbieter("preis.jetzt") == ["tarif"]
+        assert reg.frage("preis.jetzt").wert["ct"] == 31.25
+        assert reg.frage("preis.jetzt", sparte="strom", mit_grundpreis=True).ok
+        assert not reg.frage("preis.jetzt", sparte="gas").ok  # keine Quelle: keine Antwort
+        assert not reg.frage("preis.jetzt", sparte=5).ok
+    finally:
+        _preisdienst_weg()
+
+
+def test_wallbox_preischip_ueber_kern_wie_vorher():
+    B = _lade("wallbox.py")
+    ant = {"ct": 31.25, "unit": "kWh", "src": "haus", "name": "Haus-Werte", "dyn": False}
+    dyn = {"ct": 12.04, "unit": "kWh", "src": "tibber", "name": "Tibber", "dyn": True}
+    _preisdienst_stub(lambda s, mit: ant)
+    try:
+        def baue(kern, p):
+            m = B.WallboxManager.__new__(B.WallboxManager)
+            m.hass = types.SimpleNamespace(data={"fenster_heizung": {**({"kern": kern} if kern else {}), "tibber": types.SimpleNamespace(_cache={"prices": []}, connected=False)}})
+            m.cfg = {"priceOn": False, "priceMax": 0, "planSrc": "auto"}
+            m._price_now = lambda now: None
+            sys.modules["fhp3e.preisdienst"].preis = lambda hass, sparte="strom", when=None, mit=False: p
+            return m
+        reg = _register()
+        for p in (ant, dyn):
+            reg.anbieten("preis.jetzt", "tarif", lambda sparte="strom", p=p: p)
+            neu = baue(types.SimpleNamespace(register=reg), p)._price_view()
+            alt = baue(None, p)._price_view()
+            assert neu == alt and neu is not None
+            reg = _register()
+        assert alt["src"] == "Tibber" and baue(None, ant)._price_view() == {"ct": 31.2, "lvl": "fix", "src": "Festpreis"}
+        # ohne Antwort des Kerns gilt der direkte Weg
+        leer = _register()
+        assert baue(types.SimpleNamespace(register=leer), ant)._price_view() == {"ct": 31.2, "lvl": "fix", "src": "Festpreis"}
+    finally:
+        _preisdienst_weg()

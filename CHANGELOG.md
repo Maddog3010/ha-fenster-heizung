@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n26] - 2026-12-08
+
+Sechsundzwanzigste next-Version nach Stabil 2026.12.1: Die Wallbox (Modul 8) ist der zweite Abnehmer des Kerns (Neuaufbau P3f). Nur mit Sponsor Max nutzbar, die Anzeige sieht aus wie bisher.
+
+### Geändert
+- **Modul 8 · Elektroauto & Wallbox:** Der Strompreis im Banner-Chip kommt, wenn weder Tibber noch der Preis-Sensor von Modul 1 den Preis liefern, über `preis.jetzt` aus dem Kern; die Anzeige bleibt gleich. Die Regelung (Planung, Preisgrenze, Ladeentscheidung) rechnet unverändert mit ihren eigenen Werten
+
+### Für Entwickler
+- **Modul 14 · Tarif:** Neue Fähigkeit `preis.jetzt` (Preis einer Sparte aus dem Preisdienst: Cent, Einheit, Quelle, Name, dynamisch ja oder nein; Parameter `sparte` und `mit_grundpreis`), nur lesend
+- **Kern:** Ohne Kern oder ohne Antwort gilt wie bisher der direkte Weg; ein Test vergleicht beide Wege
+
+### Hinweise
+- Die Wallbox-Regelung bleibt bewusst auf dem direkten Weg, bis die Abnehmer im Alltag bewährt sind
+
 ## [2026.12.2n25] - 2026-12-08
 
 Fünfundzwanzigste next-Version nach Stabil 2026.12.1: Das Morgen-Briefing holt auch die Preis-Zeile und die Geräte-Zeile über den Kern (Neuaufbau P3f, dritter Schritt). Nur mit Sponsor Max nutzbar, die Meldung sieht aus wie bisher.

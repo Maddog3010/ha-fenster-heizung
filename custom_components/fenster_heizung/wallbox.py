@@ -427,8 +427,13 @@ class WallboxManager:
             src = "Tibber" if self._use_tibber() and self._tibber().current_ct(now) is not None else "Preis-Sensor"
         else:
             try:
-                from .preisdienst import preis
-                p = preis(self.hass, "strom", now)
+                kern = self.hass.data.get(DOMAIN, {}).get("kern")
+                a = kern.register.frage("preis.jetzt", sparte="strom") if kern is not None else None
+                if a is not None and a.ok:  # Pilot (P3f): der Preisdienst antwortet über den Kern
+                    p = a.wert
+                else:
+                    from .preisdienst import preis
+                    p = preis(self.hass, "strom", now)
             except Exception:  # noqa: BLE001 - die Anzeige darf die Regelung nie stören
                 p = None
             if not p or p.get("ct") is None:

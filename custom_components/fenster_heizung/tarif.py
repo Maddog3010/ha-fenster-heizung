@@ -548,6 +548,7 @@ class TarifManager:
             r.anbieten("tarif.verlauf", "tarif", self.kern_verlauf, bedingung=bed)
             r.anbieten("tarif.fenster", "tarif", self.kern_fenster, bedingung=bed)
             r.anbieten("tarif.tagestief", "tarif", self.kern_tagestief, bedingung=bed)
+            r.anbieten("preis.jetzt", "tarif", self.kern_preis, bedingung=bed)
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Tarif: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -567,6 +568,11 @@ class TarifManager:
         end = now + max(1.0, min(float(stunden), 96.0)) * 3600
         rows = [{"s": int(x["s"]), "d": int(x["d"]), "ct": x["ct"]} for x in self.series if x["s"] + x["d"] > now and x["s"] < end]
         return rows or None
+
+    def kern_preis(self, sparte: str = "strom", mit_grundpreis: bool = False) -> dict[str, Any] | None:
+        """Preis der Sparte (strom, gas, wasser, einspeisung) jetzt aus dem Preisdienst: {"ct", "unit", "src", "name", "dyn"}; None, wenn keine Quelle einen Preis kennt."""
+        from .preisdienst import preis  # noqa: PLC0415
+        return preis(self.hass, sparte if isinstance(sparte, str) else "", None, bool(mit_grundpreis))
 
     def kern_tagestief(self) -> dict[str, Any] | None:
         """Günstigste Zeitscheibe des heutigen Tages ab einer Stunde vor jetzt: {"s", "ct", "quelle"}; None ohne Preisreihe oder wenn heute nichts mehr kommt."""

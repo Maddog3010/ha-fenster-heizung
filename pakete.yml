@@ -26,7 +26,7 @@ stand: 2026-12-07
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
 beta: 2026.12.2b1
-next: 2026.12.2n25
+next: 2026.12.2n26
 
 pakete:
 
@@ -658,6 +658,21 @@ pakete:
     ruhend: []
     risiko: gering
     ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert
+    getestet: 2026-12-08
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: kern-pilot-wallbox-preis
+    name: "Neuaufbau P3f – Pilot: Der Preis-Chip der Wallbox fragt den Preisdienst über den Kern, neue Fähigkeit preis.jetzt"
+    art: technik
+    modul: "8"
+    kanal: next
+    versionen: [2026.12.2n26]
+    commits:
+      next: ["HASH"]
+    braucht: [kern-dienst, katalog-buchungen]
+    ruhend: []
+    risiko: gering
+    ab_werk: aus  # Anzeige unverändert; die Regelung rechnet wie bisher
     getestet: 2026-12-08
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
