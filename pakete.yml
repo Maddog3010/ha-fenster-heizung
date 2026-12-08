@@ -503,7 +503,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n14]
     commits:
-      next: ["b9578fd"]
+      next: ["b9578fd", "a63366e"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
     risiko: gering
