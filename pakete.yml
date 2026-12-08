@@ -638,7 +638,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n24]
     commits:
-      next: ["HASH"]
+      next: ["e5ca08c"]
     braucht: [kern-pilot-briefing, kern-m3-m4-m19-faehigkeiten, kern-praesenz-entfeuchter-faehigkeiten]
     ruhend: []
     risiko: gering
