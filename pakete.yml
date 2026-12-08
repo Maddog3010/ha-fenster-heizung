@@ -280,7 +280,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2b2]
     commits:
-      beta: ["HASH"]
+      beta: ["03a1164"]
     braucht: []
     ruhend: []
     risiko: gering
@@ -295,7 +295,7 @@ pakete:
     kanal: beta
     versionen: [2026.12.2b2]
     commits:
-      beta: ["HASH"]
+      beta: ["82a39bf"]
     braucht: []
     ruhend: []
     risiko: gering
