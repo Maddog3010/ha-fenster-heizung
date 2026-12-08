@@ -548,7 +548,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n18]
     commits:
-      next: ["HASH"]
+      next: ["ecadaf3"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
