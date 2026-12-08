@@ -683,7 +683,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n27]
     commits:
-      next: ["HASH"]
+      next: ["5d4be06"]
     braucht: [kopf-look-bild]
     ruhend: []
     risiko: gering
