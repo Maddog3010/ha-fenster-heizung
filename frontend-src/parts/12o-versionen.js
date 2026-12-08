@@ -22,6 +22,7 @@
   _verTag() {
     if (!this._ver) return "";
     const b = vbeta(this._ver);
+    if (b) return `<em class="ver vtag vbeta nxb bxb" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen"><i class="nxa">BETA</i><i class="nxv">${esc(this._ver)}</i></em><em class="nxm">Testversion · für Sponsoren</em>`;   /* Beta: zweiteilige Plakette wie in Next, eigene Zeile unter dem Titel */
     return `<em class="ver vtag${b ? " vbeta" : ""}" data-act="mver" role="button" tabindex="0" title="Versionen anzeigen">${b ? "Beta" : "Version"} ${esc(this._ver)}</em>`;
   }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }

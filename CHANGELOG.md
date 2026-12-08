@@ -4,10 +4,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2b2] - 2026-12-08
 
-Zweite Testversion nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite.
+Zweite Testversion nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite, und die Kopfleiste der Beta bekommt die Plakette wie next.
 
 ### Neu
 - **Alle Module · Zurück zur Startseite:** Unter den Knöpfen der Kopfleiste steht ein blaues Viereck mit Haus und „Start“. Ein Tipp führt zur Startseite. Auf der Startseite selbst, bei ausgeschalteter Startseite und im Tablet-Modus erscheint es nicht
+
+### Geändert
+- **Kopfleiste · Beta-Plakette:** Statt „Beta 2026.12.2b2“ als Text steht die Version als Plakette „BETA | 2026.12.2b2“ in eigener Zeile (wie in next, in Bernstein), das Logo hat einen Bernstein-Ring, darunter „Testversion · für Sponsoren“
 
 ## [2026.12.2b1] - 2026-12-07
 

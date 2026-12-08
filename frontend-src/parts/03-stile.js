@@ -833,6 +833,15 @@ button.achip{border:0;cursor:pointer;font-family:inherit}.achip.red{--c:#f87171}
 .mtab span{display:block;line-height:1.15}.mtab small{display:block;font-size:.68rem;opacity:.85}.mtab b{display:block;font-size:.9rem;color:var(--primary-text-color);white-space:nowrap}
 .mtab.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 13%,var(--card));color:var(--teal)}
 .mtab.add{border-style:dashed;background:transparent}
+/* Kopfleiste in der Beta (wie Next): Plakette „BETA | Version“ in eigener Zeile, Logo mit Bernstein-Ring */
+.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
+.brand:has(.bxb) .blogo{box-shadow:0 0 0 2px var(--amber),0 0 14px color-mix(in srgb,var(--amber) 35%,transparent)}
+.brand .ver.nxb{order:-1;display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--amber);background:transparent;padding:0;margin:0;cursor:pointer;color:var(--primary-text-color)}
+.brand .ver.nxb::before{content:none!important}
+.brand .nxb .nxa{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.8px;padding:3px 7px;background:var(--amber);color:#2a1a02}
+.brand .nxb .nxv{font-style:normal;font-size:.68rem;font-weight:600;padding:3px 7px;color:var(--primary-text-color)}
+.brand .ver.nxb:hover{text-decoration:none;border-color:var(--teal)}
+.brand .nxm{font-size:.68rem;color:var(--mut);white-space:nowrap}
 /* Zurück zur Startseite: Knopf unter den Knöpfen der Kopfleiste */
 .barR{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
 .barB{display:flex;align-items:center;gap:10px}.bar:not(.nar) .barB{gap:14px}.bar.nar .barB{gap:4px}

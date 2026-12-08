@@ -20,3 +20,8 @@ def test_stil_eigener_name():
     assert css.count(".stbk{") == 1                    # alter Name gehört einem anderen Baustein
     assert ".hzbk{" in PANEL.read_text(encoding="utf-8")
 
+
+def test_beta_plakette():
+    v = (PARTS / "12o-versionen.js").read_text(encoding="utf-8")
+    assert '<i class="nxa">BETA</i>' in v and "nxb bxb" in v
+    assert ".brand:has(.bxb) .blogo" in (PARTS / "03-stile.js").read_text(encoding="utf-8")
