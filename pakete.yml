@@ -578,7 +578,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n20]
     commits:
-      next: ["HASH"]
+      next: ["bbdb7ad"]
     braucht: [kern-dienst]
     ruhend: []
     risiko: gering
