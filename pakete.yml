@@ -290,7 +290,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n10]
     commits:
-      next: ["PLATZHALTER"]
+      next: ["a90177f"]
     braucht: [kopf-look-neu]
     ruhend: []
     risiko: gering
