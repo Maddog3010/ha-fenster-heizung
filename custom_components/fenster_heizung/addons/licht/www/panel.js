@@ -274,6 +274,11 @@ export default (api) => {
     const big = !lamps.length ? "Keine Lampen" : on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an · ${roomsOn} ${roomsOn === 1 ? "Raum" : "Räume"}` : "Alles aus";
     const sub = [lamps.length ? `heute ${fmtH(todayS)} Std. Licht` : "", sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · ");
     const v = (k, t, i) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`;
+    if (this._s2On && this._s2On() && this._s2Modkopf) {   /* Next: neuer Stil */
+      const kz = lamps.length ? [this._s2Kz("Lampen an", String(on.length), `von ${lamps.length}`, "jetzt", null, ""), this._s2Kz("Räume", String(roomsOn), `von ${shown.length}`, "mit Licht", null, ""), this._s2Kz("Heute", fmtH(todayS), "Std.", "Licht gelaufen", null, "")] : [];
+      const vb = (k, t, i) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`;
+      return `<style>${CSS}</style>` + this._s2Modkopf("Licht & Lampen", [sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · "), this._s2Chip(!lamps.length ? "Keine Lampen" : on.length ? `${on.length} an` : "Alles aus", on.length ? "ok" : "mut"), kz, `<div class="s2acts l3hv">${vb("rooms", "Räume", "grid")}${vb("list", "Liste", "list")}${vb("plan", "Grundriss", "home")}</div>`, `<div class="s2big sm"><b>${esc(big)}</b></div>`, "li");
+    }
     return `<style>${CSS}</style><div class="l3hero ${this._liNight() ? "" : "day"}">${this._liHouse(rooms)}<div class="l3ht"><div class="l3hk">Modul 18 · Licht &amp; Lampen</div><div class="l3hb">${esc(big)}</div><div class="l3hsub">${esc(sub)}</div><div class="l3hv">${v("rooms", "Räume", "grid")}${v("list", "Liste", "list")}${v("plan", "Grundriss", "home")}</div></div></div>`;
   }
   _liTiles(shown, lamps, on, long) {

@@ -1,5 +1,8 @@
 # Modul 21 Saugroboter
 
+## [0.1.2] Build 2 - 2026-12-08
+- Der Kopf bekommt in der Next-Version den neuen Stil (Farbe, Symbol, Mini-Szene, Kennzahlen wie bei den übrigen Modulen)
+
 ## [0.1.2] Build 1 - 2026-11-04
 - Einstellungen auch in den Haupteinstellungen: unter Module, unter Addons und in der Suche („Saugroboter“, „Raum“, „Meldung“ …)
 - Messwerk zeigt die Sensoren der Roboter (Akku, aktueller Raum, Verschleißteile, Karte) mit „genutzt in Modul 21“

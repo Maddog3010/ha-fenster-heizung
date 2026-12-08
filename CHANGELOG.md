@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n11] - 2026-12-08
+
+Elfte next-Version nach Stabil 2026.12.1: Licht & Lampen, Abrechnungen und Saugroboter im neuen Stil. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 18 · Licht & Lampen:** Der Kopf zeigt die Lage groß (Lampen an, Räume), Kennzahlen für Lampen, Räume und Licht heute sowie die Ansichten Räume, Liste und Grundriss als Tasten
+- **Modul 20 · Abrechnungen:** Der Kopf zeigt das erwartete Jahresergebnis groß, Guthaben oder Nachzahlung als Chip, die Preise und Kosten als Zeile und die Tasten für Zählerstand und Vertrag darunter
+- **Modul 21 · Saugroboter:** Der Kopf zeigt den Zustand groß, Hinweise wie „Braucht Hilfe“ oder „fällig“ als Chip und Kennzahlen für Sauberkeit, Fahrten und Fläche
+- **Alle drei Köpfe:** Eigene Farbe, Symbol und Mini-Szene wie bei den übrigen neuen Köpfen
+
+### Hinweise
+- Die Ringe je Sparte in Modul 20 und der Ring in Modul 21 entfallen im neuen Stil, die Werte stehen als Chips und Kennzahlen
+- Mit „Klassisch“ und im Tablet-Modus bleiben die bisherigen Köpfe
+- Add-ons: Licht & Lampen Build 12, Abrechnungen Build 5, Saugroboter Build 2
+
 ## [2026.12.2n10] - 2026-12-08
 
 Zehnte next-Version nach Stabil 2026.12.1: Die Bilder in den neuen Köpfen sind auf dem Tablet nicht mehr riesig. Nur mit Sponsor Max nutzbar.

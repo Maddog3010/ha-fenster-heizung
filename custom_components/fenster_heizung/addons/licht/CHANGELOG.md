@@ -1,5 +1,8 @@
 # Modul 18 Licht & Lampen
 
+## [0.9.0] Build 12 - 2026-12-08
+- Der Kopf bekommt in der Next-Version den neuen Stil (Farbe, Symbol, Mini-Szene, Kennzahlen wie bei den übrigen Modulen)
+
 ## [0.9.0] Build 11 - 2026-11-22
 - **Lichtkarte in der Optik von Modul 0:** Böden, Wände, Türen, Fenster, Treppen und Möbel wie im Grundriss von Modul 0, im dort gewählten Stil (Modern, Bauplan, Hell)
 - Räume mit Licht leuchten in der Mischfarbe ihrer Lampen, Räume ohne Licht sind abgedunkelt, Lampen im Plan mit Schein

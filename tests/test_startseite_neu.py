@@ -128,3 +128,12 @@ def test_weitere_koepfe_im_neuen_stil():
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     for k in ("fh", "gs", "wx", "sf", "dt"):
         assert f"  {k}: [" in css
+
+
+def test_addon_koepfe_im_neuen_stil():
+    root = ROOT / "custom_components/fenster_heizung/addons"
+    for add, kennung in [("abrechnung", '"ab")'), ("licht", '"li")'), ("saugroboter", '"sr")')]:
+        t = (root / add / "www" / "panel.js").read_text(encoding="utf-8")
+        assert "_s2Modkopf" in t and kennung in t, add
+    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert "  ab: [" in css and "  sr: [" in css

@@ -154,6 +154,10 @@ export default (api) => {
     const pct = A.length ? Math.round((okN / A.length) * 100) : 0;
     const ring = A.length ? p._modRing(pct, "sauber") : "";
     const st = D.stats || {}, chips = [R.length ? `${R.length} ${R.length === 1 ? "Roboter" : "Roboter"}` : "", st.n ? `${st.n} Fahrten in 7 Tagen` : "", st.m2 ? `${num(st.m2)} m²` : ""].filter(Boolean);
+    if (p._s2On && p._s2On() && p._s2Modkopf) {   /* Next: neuer Stil */
+      const kz = [...(A.length ? [p._s2Kz("Sauber", String(pct), "%", `${okN} von ${A.length} Räumen`, null, "")] : []), ...(st.n ? [p._s2Kz("Fahrten", String(st.n), "", "in 7 Tagen", null, "")] : []), ...(st.m2 ? [p._s2Kz("Fläche", num(st.m2), "m²", "in 7 Tagen", null, "")] : [])];
+      return p._s2Modkopf("Saugroboter", sub, p._s2Chip(er.length ? "Braucht Hilfe" : cl.length ? "Reinigt" : !R.length ? "Kein Roboter" : due.length ? `${due.length} fällig` : "Alles sauber", er.length ? "warn" : due.length ? "hint" : cl.length || R.length ? "ok" : "mut"), kz, R.length ? `<div class="s2pills"><span>${R.length} ${R.length === 1 ? "Roboter" : "Roboter"}</span></div>` : "", `<div class="s2big sm"><b>${esc(big)}</b></div>`, "sr");
+    }
     return `<div class="card hero mh hr a-${ID}${er.length ? " srbad" : ""}">${p._modLogo(ID)}${ring}<div class="lbl">${ic("robot", 16)}Saugroboter</div><div class="big bs">${esc(big)}</div><div class="sub">${esc(sub)}</div>${chips.length ? `<div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}</div>`;
   };
 

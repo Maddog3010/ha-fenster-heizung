@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 5 – 2026-12-08 (Beta)
+- Der Kopf bekommt in der Next-Version den neuen Stil (Farbe, Symbol, Mini-Szene, Kennzahlen wie bei den übrigen Modulen)
+
 ## 1.6 Build 4 – 2026-12-01 (Beta)
 - **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
 
