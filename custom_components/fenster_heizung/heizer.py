@@ -310,11 +310,42 @@ class HeizerManager:
                 _LOGGER.info("Elektroheizer in die Geräteliste übernommen: %s aktiv, %s im Papierkorb", n, t)
         if changed:
             self._save()
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         for unsub in list(self._tests.values()):
             unsub()
         self._tests.clear()
+        kern = self.hass.data.get(self._domain, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("heizer")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Heizer: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Heizer bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3d: Die Liste der Elektroheizer für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(self._domain, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("heizer.liste", "heizer", self.kern_liste, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Heizer: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_liste(self) -> list[dict[str, Any]] | None:
+        """Aktive Elektroheizer: [{"id", "name", "raum", "raum_name", "watt", "stufe", "status", "heute_kwh"}] (aktuelle Leistung in W); None, wenn es keinen gibt."""
+        out: list[dict[str, Any]] = []
+        for h in self.st["heaters"]:
+            ctrl = self._ctrl(h["room"])
+            live = ctrl.heater.attrs() if ctrl is not None else None
+            e = self._entry(h["room"])
+            out.append({"id": h["id"], "name": h["name"], "raum": h["room"], "raum_name": e.title if e else "",
+                        "watt": round((live or {}).get("watt_now") or 0), "stufe": (live or {}).get("stufe"),
+                        "status": (live or {}).get("status"), "heute_kwh": (live or {}).get("heute_kwh", 0.0)})
+        return out or None
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.st, 0)

@@ -174,6 +174,7 @@ class _Entry:
 class _Hass:
     def __init__(self, entries):
         self._e = entries
+        self.data = {}
         self.config_entries = types.SimpleNamespace(
             async_entries=lambda dom: list(self._e), async_get_entry=lambda eid: next((e for e in self._e if e.entry_id == eid), None))
         self.states = types.SimpleNamespace(get=lambda eid: types.SimpleNamespace(attributes={"friendly_name": "Heizlüfter Bad"}) if eid == "climate.luefter" else None)

@@ -377,6 +377,7 @@ class HausManager:
         else:
             await self._migrate(version)
         self.ready = True
+        self._kern_anmelden()
         await self.async_mirror()
 
     async def _migrate(self, version: str) -> None:
@@ -450,6 +451,28 @@ class HausManager:
     # ---- Oberfläche
     def snapshot(self) -> dict[str, Any]:
         return {**self.data, "used": USED_BY, "schema": SCHEMA}
+
+    # ---- Kern (nur in der next-Version vorhanden): Haus bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3d: Die Haus-Werte für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("haus.werte", "haus", self.kern_werte, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Haus: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_werte(self, bereich: str | None = None) -> dict[str, Any] | None:
+        """Haus-Werte als Kopie: ohne Angabe alle Bereiche, sonst einer von energy, price, wx, gas, soc; None, solange sie nicht geladen sind oder bei unbekanntem Bereich."""
+        if not self.ready:
+            return None
+        if bereich is None:
+            return {k: copy.deepcopy(v) for k, v in self.data.items() if k != "mig"}
+        if bereich not in ("energy", "price", "wx", "gas", "soc") or bereich not in self.data:
+            return None
+        return copy.deepcopy(self.data[bereich])
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
         """Haus-Werte aus der Oberfläche. Fehlende Bereiche behalten ihren Stand."""

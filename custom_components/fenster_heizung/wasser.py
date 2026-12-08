@@ -372,6 +372,7 @@ class WasserManager:
         last = st.get("leg_last")
         self.state["leg_last"] = last if isinstance(last, dict) and isinstance(last.get("ts"), str) else None
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._kern_anmelden()
         self._watch_trigger()
 
     def async_stop(self) -> None:
@@ -380,6 +381,32 @@ class WasserManager:
             if unsub:
                 unsub()
                 setattr(self, attr, None)
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("warmwasser")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Warmwasser: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Warmwasser bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3d: Den Stand von Modul 2 für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("warmwasser.status", "warmwasser", self.kern_status, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Warmwasser: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_status(self) -> dict[str, Any] | None:
+        """Stand des Warmwassers: {"weg", "boost", "zirkulation", "legionellen_zuletzt", "legionellen_laeuft", "duschen"}; None, wenn Modul 2 aus oder nicht eingerichtet ist."""
+        if not self.active():
+            return None
+        s, now = self.state, time.time()
+        return {"weg": bool(s["away"]), "boost": s["boost_until"] > now, "zirkulation": s["circ_until"] > now,
+                "legionellen_zuletzt": s["leg_last"], "legionellen_laeuft": s["leg_run"] is not None, "duschen": self._info.get("showers")}
 
     # ---- Speichern / API
     def _save(self) -> None:

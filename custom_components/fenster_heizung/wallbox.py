@@ -203,11 +203,18 @@ class WallboxManager:
             _LOGGER.exception("Ladestatistik-Abgleich fehlgeschlagen")
             self.check = {"t": dt_util.now().isoformat(timespec="minutes"), "fixed": 0, "ok": False}
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("wallbox")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Wallbox: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         close_session(self._st)
         self.hass.async_create_task(self._st_store.async_save(self._st))
         self.hass.async_create_task(self._log_store.async_save(list(self.log)))
@@ -1506,6 +1513,27 @@ class WallboxManager:
         await self._store.async_save(self.cfg)
         self._add(txt, "card")
         return {**who, "mode": who["plug"]}
+
+    # ---- Kern (nur in der next-Version vorhanden): Wallbox bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3d: Den Stand von Modul 8 für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("auto.status", "wallbox", self.kern_status, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Wallbox: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_status(self) -> dict[str, Any] | None:
+        """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige"}; None, wenn Modul 8 nicht eingerichtet ist."""
+        if not self.configured():
+            return None
+        due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
+        return {"ok": bool(self.ok), "fahrzeug": (self.cur_vehicle() or {}).get("id") or "", "ladestand": self._soc(),
+                "ladung_faellig": bool(due[0]), "bedarf_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None,
+                "nur_anzeige": self.want.get("state") == "anzeige"}
 
     def snapshot(self) -> dict[str, Any]:
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())

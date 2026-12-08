@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n19] - 2026-12-08
+
+Neunzehnte next-Version nach Stabil 2026.12.1: Haus, Elektroheizer, Warmwasser und Wallbox bieten dem Kern ihre Daten an (Neuaufbau P3d). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Modul 0 · Haus & Grundriss:** Das Modul meldet `haus.werte` (alle Haus-Werte oder ein Bereich: `energy`, `price`, `wx`, `gas`, `soc`) als Kopie an
+- **Modul 1 · Elektroheizer:** Das Modul meldet `heizer.liste` (Heizer mit Raum, Leistung in W, Stufe, Status und Tagesverbrauch) an
+- **Modul 2 · Warmwasser:** Das Modul meldet `warmwasser.status` (Abwesenheit, Boost, Zirkulation, Legionellenlauf, mögliche Duschen) an
+- **Modul 8 · Elektroauto & Wallbox:** Das Modul meldet `auto.status` (Fahrzeug, Ladestand, ob eine Ladung fällig ist, Bedarf in kWh, Startzeit) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, bei ausgeschaltetem oder nicht eingerichtetem Modul antworten sie mit „keine Antwort“
+
+### Hinweise
+- Abnehmer der Fähigkeiten folgen schrittweise
+
 ## [2026.12.2n18] - 2026-12-08
 
 Achtzehnte next-Version nach Stabil 2026.12.1: Das Energiebuch (Module 3 und 19) und Modul 4 bieten dem Kern ihre Daten an (Neuaufbau P3c). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
