@@ -122,11 +122,18 @@ class GeraeteManager:
                 self._schedule(str(k), float(v))
         self._tick_ts = time.time()
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("geraete")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Geräte: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         for u in self._rem_unsub.values():
             u()
         self._rem_unsub.clear()
@@ -402,6 +409,38 @@ class GeraeteManager:
         if b:
             b["day"] = "today" if dt_util.as_local(dt_util.utc_from_timestamp(b["ts"])).date() == dt_util.now().date() else "tomorrow"
         return b
+
+    # ---- Kern (nur in der next-Version vorhanden): Modul 4 bietet den Stand der Geräte an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3c: Geräte-Übersicht und laufende Geräte für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("geraete.uebersicht", "geraete", self.kern_uebersicht, bedingung=bed)
+            r.anbieten("geraete.laufend", "geraete", self.kern_laufend, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Geräte: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_uebersicht(self) -> list[dict[str, Any]] | None:
+        """Alle Geräte mit Name, Typ, Lauf-Status, Leistung in W (Solar, Akku, Netz zusammen) und Tagessumme {kwh, cost, saved, runs}; None, wenn das Modul aus ist oder keine Geräte hat."""
+        if not self.active():
+            return None
+        d0 = dt_util.now().strftime("%Y-%m-%d")
+        out = []
+        for d in self._cfg()["devices"]:
+            did = d["id"]
+            run = self._run.get(did)
+            days = {k: v[did] for k, v in self.days.items() if did in v}
+            out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "laeuft": run is not None, "seit": round(run["start"]) if run else None,
+                        "watt": round(sum(self._live.get(did, [0.0, 0.0, 0.0]))), "heute": period_sum(days, d0)})
+        return out
+
+    def kern_laufend(self) -> list[dict[str, Any]] | None:
+        """Nur die Geräte, die gerade laufen (gleiche Felder wie die Übersicht); leere Liste, wenn keines läuft; None, wenn das Modul aus ist."""
+        alle = self.kern_uebersicht()
+        return None if alle is None else [g for g in alle if g["laeuft"]]
 
     # ---- Abfrage
     def snapshot(self) -> dict[str, Any]:

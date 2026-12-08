@@ -89,12 +89,63 @@ class EnergiebuchManager:
                     self.days[str(k)] = p
         self._ts = time.time()
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         for u in self._unsubs:
             u()
         self._unsubs.clear()
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is not None:
+            try:
+                kern.register.zurueckziehen("energiebuch")
+            except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+                _LOGGER.debug("Energiebuch: Kern-Abmeldung fehlgeschlagen", exc_info=True)
         self._save(now=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): das Energiebuch (Module 3 und 19) bietet Summen und Tageswerte an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3c: Summen und Tageswerte für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern")
+        if kern is None:
+            return
+        try:
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("energie.summe", "energiebuch", self.kern_summe, bedingung=bed)
+            r.anbieten("energie.tage", "energiebuch", self.kern_tage, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Energiebuch: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    @staticmethod
+    def _tag(s: Any) -> str | None:
+        try:
+            return datetime.strptime(str(s), "%Y-%m-%d").strftime("%Y-%m-%d")
+        except ValueError:
+            return None
+
+    def kern_summe(self, von: str | None = None, bis: str | None = None) -> dict[str, float] | None:
+        """Summe der Tageswerte in kWh von `von` (inklusive) bis `bis` (exklusive), JJJJ-MM-TT; ohne Angabe heute. Namen wie FIELDS plus `use` (Hausverbrauch); None ohne Sensoren, mit ungültigem Datum oder über 800 Tage."""
+        if not self.ok:
+            return None
+        heute = dt_util.now().date()
+        a = self._tag(von) if von is not None else heute.isoformat()
+        b = self._tag(bis) if bis is not None else (heute + timedelta(days=1)).isoformat()
+        if a is None or b is None or not a < b or (datetime.fromisoformat(b) - datetime.fromisoformat(a)).days > KEEP_DAYS:
+            return None
+        return {k: round(v, 3) for k, v in self.totals(a, b).items()}
+
+    def kern_tage(self, anzahl: int = 7) -> list[dict[str, Any]] | None:
+        """Tageswerte der letzten `anzahl` Tage (1–60, heute eingeschlossen): [{"d", "v": {Name: kWh}}]; None ohne Sensoren oder ohne Werte."""
+        if not self.ok:
+            return None
+        try:
+            n = max(1, min(int(anzahl), 60))
+        except (TypeError, ValueError):
+            return None
+        heute = dt_util.now().date()
+        a, b = (heute - timedelta(days=n - 1)).isoformat(), (heute + timedelta(days=1)).isoformat()
+        rows = [{"d": d, "v": {k: round(x, 3) for k, x in zip(FIELDS, v)}} for d, v in sorted(self.days.items()) if a <= d < b]
+        return rows or None
 
     def _save(self, now: bool = False) -> None:
         self._saved = time.time()

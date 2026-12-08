@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n18] - 2026-12-08
+
+Achtzehnte next-Version nach Stabil 2026.12.1: Das Energiebuch (Module 3 und 19) und Modul 4 bieten dem Kern ihre Daten an (Neuaufbau P3c). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Module 3 und 19 · Energiebuch:** Das Energiebuch meldet `energie.summe` (Solar, Netz, Akku, Einspeisung und Hausverbrauch in kWh für einen Zeitraum, ohne Angabe heute) und `energie.tage` (Tageswerte der letzten 1 bis 60 Tage) an. Modul 19 bietet `hausfluss.fluesse`, `hausfluss.bilanz` und `hausfluss.quote` weiter an
+- **Modul 4 · Gerätestrom:** Das Modul meldet `geraete.uebersicht` (Geräte mit Lauf-Status, Leistung und Tagessumme) und `geraete.laufend` (nur die laufenden) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, und bei ausgeschaltetem Modul, fehlenden Sensoren oder ungültigen Angaben antworten sie mit „keine Antwort“ statt mit einem Fehler
+
+### Hinweise
+- Modul 3 rechnet seine Anzeige weiter in der Oberfläche; eine eigene Datenquelle im Kern folgt mit P3d, zusammen mit dem Umzug der Haus-Werte
+- Abnehmer der Fähigkeiten folgen schrittweise
+
 ## [2026.12.2n17] - 2026-12-08
 
 Siebzehnte next-Version nach Stabil 2026.12.1: Modul 16 und Modul 9 bieten dem Kern ihre Daten an (Neuaufbau P3b). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
