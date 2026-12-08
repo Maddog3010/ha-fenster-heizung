@@ -403,6 +403,7 @@ class EntfeuchterManager:
                 self.st = {self.cfg["devs"][0]["id"]: load_state(d["st"])}
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
         self._unsub_ev = self.hass.bus.async_listen("mobile_app_notification_action", self._on_action)
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
@@ -411,6 +412,33 @@ class EntfeuchterManager:
         if self._unsub_ev:
             self._unsub_ev()
             self._unsub_ev = None
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("entfeuchter")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Entfeuchter: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Entfeuchter bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Die Luftentfeuchter für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("entfeuchter.liste", "entfeuchter", self.kern_liste, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Entfeuchter: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_liste(self) -> list[dict[str, Any]] | None:
+        """Luftentfeuchter: [{"id", "name", "ort", "an", "laeuft", "feuchte", "watt", "heute_min", "tank_voll"}]; None, wenn keiner eingerichtet ist."""
+        out = []
+        for d in self.cfg["devs"]:
+            lv = self.live.get(d["id"]) or {}
+            out.append({"id": d["id"], "name": d["name"], "ort": lv.get("loc_name") or "", "an": lv.get("on"), "laeuft": bool(lv.get("running")),
+                        "feuchte": lv.get("hum"), "watt": lv.get("power") or 0, "heute_min": lv.get("today_min") or 0.0, "tank_voll": bool(lv.get("full"))})
+        return out or None
 
     def _ds(self, did: str) -> dict[str, Any]:
         return self.st.setdefault(did, new_state())

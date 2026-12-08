@@ -1,4 +1,4 @@
-"""Kern (P3e): Garten (10), Sicherheit (11) und Wartung (15) bieten ihre Daten an, nur lesend."""
+"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit und Entfeuchter bieten ihre Daten an, nur lesend."""
 from __future__ import annotations
 
 import importlib.util
@@ -141,3 +141,34 @@ def test_kern_bietet_wartungstermine():
     assert z["total"] == 5 and z["off"] == 1
     m.tasks = []
     assert not reg.frage("wartung.termine").ok and not reg.frage("wartung.zusammenfassung").ok
+
+
+# ---------------------------------------------------------------- Anwesenheit
+def test_kern_bietet_anwesenheit():
+    P = _lade("presence.py")
+    reg = _register()
+    m = P.PresenceManager.__new__(P.PresenceManager)
+    m.hass = _hass(reg)
+    m.data = {"mode": "away", "origin": "auto", "since": "2026-12-08T09:00", "from": None, "to": None}
+    m.effective = lambda now=None: "away"
+    m._person_states = lambda: [(True, "x"), (False, "y"), (False, "z")]
+    m._kern_anmelden()
+    assert reg.anbieter("anwesenheit.status") == ["anwesenheit"]
+    assert reg.frage("anwesenheit.status").wert == {"modus": "away", "herkunft": "auto", "seit": "2026-12-08T09:00", "von": None, "bis": None, "personen": 3, "zuhause": 1}
+
+
+# ---------------------------------------------------------------- Entfeuchter
+def test_kern_bietet_entfeuchter():
+    E = _lade("entfeuchter.py")
+    reg = _register()
+    m = E.EntfeuchterManager.__new__(E.EntfeuchterManager)
+    m.hass = _hass(reg)
+    m.cfg = {"devs": [{"id": "d1", "name": "Keller"}, {"id": "d2", "name": "Bad"}]}
+    m.live = {"d1": {"on": True, "running": True, "hum": 61, "power": 180, "today_min": 42.5, "loc_name": "Keller", "full": False}}
+    m._kern_anmelden()
+    assert reg.anbieter("entfeuchter.liste") == ["entfeuchter"]
+    l = reg.frage("entfeuchter.liste").wert
+    assert l[0] == {"id": "d1", "name": "Keller", "ort": "Keller", "an": True, "laeuft": True, "feuchte": 61, "watt": 180, "heute_min": 42.5, "tank_voll": False}
+    assert l[1]["laeuft"] is False and l[1]["an"] is None and l[1]["ort"] == ""
+    m.cfg = {"devs": []}
+    assert not reg.frage("entfeuchter.liste").ok

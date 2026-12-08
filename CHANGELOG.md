@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n21] - 2026-12-08
+
+Einundzwanzigste next-Version nach Stabil 2026.12.1: Die Anwesenheit und der Luftentfeuchter bieten dem Kern ihre Daten an (Neuaufbau P3e, zweiter Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.
+
+### Für Entwickler
+- **Modul 1 · Anwesenheit:** Die Anwesenheit meldet `anwesenheit.status` (zu Hause, abwesend oder Urlaub, Herkunft, seit wann, Urlaubsdaten, Zahl der Personen und wie viele zu Hause sind) an
+- **Modul 1 · Luftentfeuchter:** Der Luftentfeuchter meldet `entfeuchter.liste` (Geräte mit Standort, Betrieb, Feuchte, Leistung, Laufzeit heute und Tank) an
+- **Kern:** Alle Fähigkeiten sind nur lesend und gelten nur mit Sponsor Max in next; ohne Kern (beta, stabil) geschieht nichts, bei fehlenden Geräten antworten sie mit „keine Antwort“
+
+### Hinweise
+- Die übrigen Module und die Add-ons folgen in weiteren Schritten von P3e
+- Abnehmer der Fähigkeiten folgen schrittweise
+
 ## [2026.12.2n20] - 2026-12-08
 
 Zwanzigste next-Version nach Stabil 2026.12.1: Garten, Rauch- & Sicherheitsmelder und Wartung bieten dem Kern ihre Daten an (Neuaufbau P3e, erster Teil). Nur mit Sponsor Max nutzbar, an der Oberfläche ändert sich nichts.

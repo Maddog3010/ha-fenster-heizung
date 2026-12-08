@@ -1,6 +1,7 @@
 """Anwesenheit und Urlaub: senkt alle Räume ab und gibt sie danach wieder frei."""
 from __future__ import annotations
 
+import logging
 import math
 import re
 from datetime import date, datetime, timedelta
@@ -13,6 +14,8 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 MODES = ("home", "away", "vacation")
 DEFAULT: dict[str, Any] = {
@@ -184,11 +187,37 @@ class PresenceManager:
         self.data = clean_presence(await self._store.async_load())
         self._unsub = async_track_time_change(self.hass, self._tick, second=0)
         await self._tick(dt_util.now())
+        self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is not None:
+                kern.register.zurueckziehen("anwesenheit")
+        except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
+            _LOGGER.debug("Anwesenheit: Kern-Abmeldung fehlgeschlagen", exc_info=True)
+
+    # ---- Kern (nur in der next-Version vorhanden): Anwesenheit bietet seine Daten an (nur lesend)
+    def _kern_anmelden(self) -> None:
+        """Neuaufbau P3e: Den Anwesenheitsstand (zu Hause, abwesend, Urlaub) für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            if kern is None:
+                return
+            r, bed = kern.register, kern.next_erlaubt
+            r.anbieten("anwesenheit.status", "anwesenheit", self.kern_status, bedingung=bed)
+        except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
+            _LOGGER.debug("Anwesenheit: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_status(self) -> dict[str, Any]:
+        """Anwesenheit des Hauses: {"modus" (home, away, vacation), "herkunft" (auto, manual), "seit", "von", "bis", "personen", "zuhause"}."""
+        d = self.data
+        st = self._person_states()
+        return {"modus": self.effective(), "herkunft": d["origin"], "seit": d.get("since") or "", "von": d["from"], "bis": d["to"],
+                "personen": len(st), "zuhause": sum(1 for h, _ in st if h)}
 
     def effective(self, now: datetime | None = None) -> str:
         p = self.data
