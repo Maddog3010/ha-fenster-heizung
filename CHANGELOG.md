@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b2] - 2026-12-08
+
+Zweite Testversion nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite.
+
+### Neu
+- **Alle Module · Zurück zur Startseite:** Unter den Knöpfen der Kopfleiste steht ein blaues Viereck mit Haus und „Start“. Ein Tipp führt zur Startseite. Auf der Startseite selbst, bei ausgeschalteter Startseite und im Tablet-Modus erscheint es nicht
+
 ## [2026.12.2b1] - 2026-12-07
 
 Testversion auf Basis von `2026.12.1b51`, jetzt mit dem Stand der stabilen `2026.12.1`. Inhaltlich gleich wie `2026.12.1b51`.

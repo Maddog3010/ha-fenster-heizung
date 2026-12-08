@@ -833,6 +833,14 @@ button.achip{border:0;cursor:pointer;font-family:inherit}.achip.red{--c:#f87171}
 .mtab span{display:block;line-height:1.15}.mtab small{display:block;font-size:.68rem;opacity:.85}.mtab b{display:block;font-size:.9rem;color:var(--primary-text-color);white-space:nowrap}
 .mtab.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 13%,var(--card));color:var(--teal)}
 .mtab.add{border-style:dashed;background:transparent}
+/* Zurück zur Startseite: Knopf unter den Knöpfen der Kopfleiste */
+.barR{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
+.barB{display:flex;align-items:center;gap:10px}.bar:not(.nar) .barB{gap:14px}.bar.nar .barB{gap:4px}
+.hzbk{--stk:#60a5fa;position:relative;flex:none;width:50px;height:50px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:12px;border:1px solid color-mix(in srgb,var(--stk) 70%,var(--line));background:color-mix(in srgb,var(--stk) 14%,transparent);color:var(--stk);cursor:pointer;overflow:hidden}
+.hzbk svg{width:20px;height:20px;flex:none}.hzbk span{font-size:.66rem;font-weight:700;line-height:1.1}
+.hzbk::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--stk)}
+.hzbk:hover{background:color-mix(in srgb,var(--stk) 22%,transparent)}.hzbk:focus-visible{outline:2px solid var(--stk);outline-offset:2px}
+.bar.nar .hzbk{width:46px;height:46px}
 .mdot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px var(--card)}
 .logo.ww{background:linear-gradient(135deg,#38bdf8,#1d4ed8);box-shadow:0 4px 12px rgba(56,189,248,.35)}
 .mrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0}
