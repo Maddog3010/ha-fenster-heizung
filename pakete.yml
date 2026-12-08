@@ -458,7 +458,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n12]
     commits:
-      next: []
+      next: ["bf6d9f8"]
     braucht: [startseite-neu, kopf-look-neu]
     ruhend: []
     risiko: gering
