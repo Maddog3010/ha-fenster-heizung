@@ -518,7 +518,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n16]
     commits:
-      next: ["HASH"]
+      next: ["8229f17"]
     braucht: []
     ruhend: []
     risiko: gering
