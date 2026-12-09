@@ -25,7 +25,7 @@
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
-beta: 2026.12.2b9
+beta: 2026.12.2b10
 next: 2026.12.2n32
 
 pakete:
@@ -415,3 +415,18 @@ pakete:
     status: offen
     schon_in_main: [custom_components/fenster_heizung/__init__.py]   # per Hotfix 2026.12.1.4 schon in main
     weglassen: Ein nicht mehr vorhandener Benachrichtigungsdienst im Raum erzeugt weiter „ServiceNotFound“-Fehlerberichte.
+  - id: wallbox-info
+    name: "Modul 8 – Info „Welche Wallbox passt?“ und KEBA-Hinweis"
+    art: funktion
+    modul: 8
+    kanal: beta
+    versionen: [2026.12.2b10]
+    commits:
+      beta: ["e2d27a7e"]
+    braucht: [keba-direkt]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: Keine Übersicht der unterstützten Wallboxen; die HA-Integration „KEBA KeContact“ lässt sich ohne Warnung wählen.
