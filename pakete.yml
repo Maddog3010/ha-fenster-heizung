@@ -24,9 +24,9 @@
 
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.1
-beta: 2026.12.2b4
-next: 2026.12.2n30
+main: 2026.12.1.2
+beta: 2026.12.2b5
+next: 2026.12.2n31
 
 pakete:
 
@@ -737,13 +737,13 @@ pakete:
     status: nur-next
     weglassen: Am Handy zeigt die Kopfleiste den Modulnamen doppelt (Kopfleiste und Bild-Kopf) und bleibt drei Zeilen hoch. Der Desktop ist nicht betroffen.
   - id: kopf-statusleiste
-    name: "Kopfleiste bleibt am iPhone unterhalb der Statusleiste"
+    name: "Kopfleiste am Handy: unterhalb der Statusleiste, deckend und obenauf"
     art: korrektur
     modul: "alle"
     kanal: beide
-    versionen: [2026.12.2n30]
+    versionen: [2026.12.2n30, 2026.12.2n31]
     commits:
-      next: ["1b0514a"]
+      next: ["1b0514a", "bc50799"]
     braucht: []
     ruhend: []
     risiko: gering
