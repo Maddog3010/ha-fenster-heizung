@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b4";
+const FE_VER = "2026.12.2b5";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -860,7 +860,11 @@ button{font:inherit;color:inherit}
   background:var(--app-header-background-color,var(--card));color:var(--app-header-text-color,var(--primary-text-color));border-bottom:1px solid var(--line)}
 /* 2026.12.2: In der HA-App am iPhone reicht die Seite unter die Statusleiste. Die Kopfleiste klebt deshalb unterhalb davon,
    und der Streifen darüber wird in Kopfleisten-Farbe gefüllt, damit nichts durchscheint. */
-.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
+.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--primary-background-color,#0f1419);pointer-events:none}
+/* Kopfleiste am Handy immer deckend und immer obenauf: Farbthemen (Meer, Abend) legen ihren Verlauf auf eine feste Grundfarbe,
+   und eine eigene Ebene verhindert, dass animierte Diagramme am iPhone über die klebende Leiste gezeichnet werden. */
+.bar.nar{-webkit-transform:translateZ(0);transform:translateZ(0)}
+:host(.spg-meer) .bar.nar,:host(.spg-abend) .bar.nar{background-color:var(--app-header-background-color,var(--card))}
 .bar .ib0{background:none;border:0;padding:6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;
