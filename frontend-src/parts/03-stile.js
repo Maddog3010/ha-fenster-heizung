@@ -39,7 +39,11 @@ button{font:inherit;color:inherit}
   background:var(--app-header-background-color,var(--card));color:var(--app-header-text-color,var(--primary-text-color));border-bottom:1px solid var(--line)}
 /* 2026.12.2: In der HA-App am iPhone reicht die Seite unter die Statusleiste. Die Kopfleiste klebt deshalb unterhalb davon,
    und der Streifen darüber wird in Kopfleisten-Farbe gefüllt, damit nichts durchscheint. */
-.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
+.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--primary-background-color,#0f1419);pointer-events:none}
+/* Kopfleiste am Handy immer deckend und immer obenauf: Farbthemen (Meer, Abend) legen ihren Verlauf auf eine feste Grundfarbe,
+   und eine eigene Ebene verhindert, dass animierte Diagramme am iPhone über die klebende Leiste gezeichnet werden. */
+.bar.nar{-webkit-transform:translateZ(0);transform:translateZ(0)}
+:host(.spg-meer) .bar.nar,:host(.spg-abend) .bar.nar{background-color:var(--app-header-background-color,var(--card))}
 .bar .ib0{background:none;border:0;padding:6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;
