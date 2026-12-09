@@ -24,9 +24,9 @@
 
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.1
-beta: 2026.12.2b4
-next: 2026.12.2n30
+main: 2026.12.1.2
+beta: 2026.12.2b5
+next: 2026.12.2n31
 
 pakete:
 
@@ -322,13 +322,13 @@ pakete:
   # Reine Versionswechsel, nie übernehmen
   - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
   - id: kopf-statusleiste
-    name: "Kopfleiste bleibt am iPhone unterhalb der Statusleiste"
+    name: "Kopfleiste am Handy: unterhalb der Statusleiste, deckend und obenauf"
     art: korrektur
     modul: "alle"
     kanal: beide
-    versionen: [2026.12.2b4]
+    versionen: [2026.12.2b4, 2026.12.2b5]
     commits:
-      beta: ["afb8b27"]
+      beta: ["afb8b27", "046e31b"]
     braucht: []
     ruhend: []
     risiko: gering
