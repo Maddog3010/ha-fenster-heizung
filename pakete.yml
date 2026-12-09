@@ -726,9 +726,9 @@ pakete:
     art: optik
     modul: "alle"
     kanal: next
-    versionen: [2026.12.2n29]
+    versionen: [2026.12.2n29, 2026.12.2n30]
     commits:
-      next: ["6ffdf93", "a2634b1"]
+      next: ["6ffdf93", "a2634b1", "7325d3a"]
     braucht: []
     ruhend: []
     risiko: gering
@@ -751,4 +751,19 @@ pakete:
     getestet: 2026-12-09
     status: offen
     weglassen: In der HA-App am iPhone rutscht die Kopfleiste beim Scrollen halb unter die Statusleiste.
+  - id: kachel-werte
+    name: "Startseite – Werte in Kacheln nicht mehr abgeschnitten"
+    art: korrektur
+    modul: "start"
+    kanal: beide
+    versionen: [2026.12.2n30]
+    commits:
+      next: ["45deb0d", "e83ec6e"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: Werte wie „14 Räume“ oder „0,4 kW“ werden neben einer Grafik weiter mit „…“ abgeschnitten.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
