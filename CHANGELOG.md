@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.3] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: Zeitreise in Modul 19 und Kacheln mit langem Text.
+
+### Behoben
+- **Modul 19 · Zeitreise und Neue Ansicht:** Die Knöpfe „‹“, „›“, „Heute“ und „Tag abspielen“ reagierten nicht, ebenso die Umschalter in „Blick nach vorn“ sowie Verschieben und Zurücksetzen der Kreise beim Anordnen. Die Klicks wurden nicht an Modul 19 weitergegeben – jetzt funktionieren alle
+- **Startseite · Kacheln mit langem Text:** Seit der letzten Korrektur lief ein langer Text wie „−104 € Nachzahlung erwartet“ (Abrechnung) über den Kachelrand hinaus. Die Korrektur gilt jetzt nur noch für Zahlen neben einer Grafik, lange Texte brechen wieder um
+
 ## [2026.12.1.2] - 2026-12-09
 
 Hotfix für Stabil 2026.12.1: Kopfleiste am Handy wieder deckend.
