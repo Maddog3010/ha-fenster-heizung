@@ -21,7 +21,7 @@ from .backup import SafeStore
 from .const import DOMAIN
 from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
-from .wallbox_adapter import KNOWN, WALLBOXISH, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
+from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
     CAR_CHARGING, CAR_DONE, CAR_IDLE, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
     plan_due, price_lock, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
@@ -302,7 +302,7 @@ class WallboxManager:
                              "dc": a.get("device_class") or x.original_device_class or "", "num": num, "opts": list(a.get("options") or [])[:12]})
             dev = dreg.async_get(items[0].device_id) if items[0].device_id else None
             g = guess_roles(ents)
-            out.append({"plat": plat, "name": KNOWN.get(plat) or plat.replace("_", " ").title(), "known": plat in KNOWN,
+            out.append({"plat": plat, "name": KNOWN.get(plat) or plat.replace("_", " ").title(), "known": plat in KNOWN, "direct": DIRECT.get(plat, ""),
                         "dev": re.sub(r"[<>\"'&]", "", str((dev.name_by_user or dev.name) if dev else ""))[:40],
                         "guess": g, "ctrl": bool(g.get("switch")), "ents": [{k: e[k] for k in ("eid", "name", "unit")} for e in ents]})
         out.sort(key=lambda x: (not x["known"], not x["ctrl"], x["name"]))
@@ -1548,7 +1548,7 @@ class WallboxManager:
     def snapshot(self) -> dict[str, Any]:
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
         return {
-            "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50],
+            "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50], "known": known_names(),
             "who": self.who, "soc": self._soc(), "plan": {"due": due[0], "need_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None},
             "hold": max(0, int(self._hold_until - time.time())),
             "quick": {"k": self._quick["k"], "until": self._quick["until"]} if self._quick else None, "guard": self.guard,

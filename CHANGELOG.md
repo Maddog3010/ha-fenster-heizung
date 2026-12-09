@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b10] - 2026-12-09
+
+Zehnte Testversion nach Stabil 2026.12.1: Übersicht der Wallboxen in Modul 8.
+
+### Neu
+- **Modul 8 · „Welche Wallbox passt?“ (v1.1 Build 2):** Neue Info mit drei Reitern: Übersicht (direkt angebunden: go-e und KEBA; über Home Assistant: alle Wallboxen, die der Assistent erkennt; von Hand), „Was geht wie?“ (Laden an/aus, Ladestrom, Phasen, RFID, Energie je Anschlussart) und „Meine ist nicht dabei“. Erreichbar in Modul 8 ohne Wallbox, unter Einstellungen → Modul 8 → Wallbox und Verbindung und bei den Wallbox-Kacheln im Store. Die Liste der HA-Integrationen kommt direkt aus dem Code und stimmt so auch nach Erweiterungen
+- **Modul 8 · Hinweis zur HA-Integration „KEBA KeContact“:** Wird sie im Assistenten „Andere Wallbox“ gewählt, erscheint eine Warnung, dass sie die KEBA nicht steuern kann, mit Knopf zum direkten Anschluss „KEBA KeContact“
+
+### Behoben
+- **Modul 8 · KEBA in den Einstellungen:** „Verbindung testen“ unter Wallbox und Verbindung prüfte bei einer KEBA wie bei einer go-e und meldete deshalb einen Fehler. Für die KEBA öffnet der Knopf jetzt den KEBA-Verbindungstest
+
 ## [2026.12.2b9] - 2026-12-09
 
 Neunte Testversion nach Stabil 2026.12.1: Korrektur der Fenster-offen-Benachrichtigung (auch als Hotfix 2026.12.1.4).

@@ -27,6 +27,15 @@ KNOWN = {
     "peblar": "Peblar", "nrgkick": "NRGkick", "smartevse": "SmartEVSE", "heidelberg_energy_control": "Heidelberg Energy Control",
     "tesla_wall_connector": "Tesla Wall Connector", "evcc_intg": "evcc (Ladepunkt)", "webasto_unite": "Webasto Unite", "abl_emh": "ABL eMH",
 }
+# Wallboxen mit eigenem, direktem Anschluss in Modul 8: deren HA-Integration kann nicht regeln (kein Schalter, keine Zahl)
+DIRECT = {"keba": "keba"}
+
+
+def known_names() -> list[str]:
+    """Namen der Wallboxen, die der Assistent „Andere Wallbox“ erkennt (für die Info „Welche Wallbox passt?“)."""
+    return sorted({v.replace(" (über Home Assistant)", " (über HA)") for k, v in KNOWN.items() if k not in DIRECT}, key=str.lower)
+
+
 ROLE_DOMAINS = {
     "switch": ("switch", "input_boolean"), "current": ("number", "input_number"), "power": ("sensor",), "status": ("sensor",),
     "plug": ("binary_sensor", "sensor"), "phase": ("select",), "energy": ("sensor",), "total": ("sensor",),

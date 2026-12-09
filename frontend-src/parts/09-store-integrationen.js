@@ -183,6 +183,7 @@
       ${x.on && x.st ? `<div class="mut sm" style="margin:0 0 8px">${esc(x.st)}</div>` : ""}
       <div class="stofa"><div><b>${esc(x.mods.join(", "))}</b><small>wird genutzt von</small></div><div><b>${esc(x.conn)}</b><small>Verbindung</small></div><div><b>${esc(x.src === "Direkt" ? "Direkt" : x.src)}</b><small>Quelle</small></div></div>
       <div class="lsec">${ic("check", 15)}Was du bekommst</div><ul class="stoul">${x.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+      ${x.mid === "ev" ? `<button class="btn2" data-act="igwbinfo" style="margin:4px 0 6px">${ic("info", 16)} Welche Wallbox passt?</button>` : ""}
       ${x.quirks ? `<div class="lsec">${ic("sliders", 15)}Besonderheiten dieses Herstellers</div><ul class="stoul stoq2">${x.quirks.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join("")}</ul>` : ""}
       <div class="lsec">${ic("tools", 15)}So geht es</div>${x.steps.map((t, n) => `<div class="stost"><b>${n + 1}</b><span>${esc(t)}</span></div>`).join("")}
       ${x.note ? `<div class="stowarn">${ic("info", 16)}<span>${esc(x.note)}</span></div>` : ""}
@@ -304,6 +305,41 @@
       <div class="gst">${ic("info", 15)}<span>Es werden nur Status und Ladeeinstellungen der Wallbox gelesen und gesetzt, keine Daten an Dritte. Die HA-Integration „KEBA KeContact“ muss entfernt sein (gleicher Port). Eine go-e oder „Andere Wallbox“ wird dabei ersetzt.</span></div>
       <div class="foot2" style="margin-top:14px">${this._wbKeba(c) && c.ip ? `<button class="btn2 dng" data-act="igkbrm">${ic("trash", 16)} Entfernen</button>` : `<button class="btn2" data-act="close">Abbrechen</button>`}<button class="btn2 pri" data-act="igkbsave" ${t && t.ok ? "" : "disabled"}>Speichern</button></div></div>`;
   }
+  /* Info „Welche Wallbox passt?“: unterstützte Wallboxen und was jeweils geht (Liste der HA-Integrationen kommt aus dem Backend) */
+  _igWbInfoModal() {
+    const tab = this._wbInfoTab || "all", known = (this._wbSnap().known || []);
+    const cap = (on, t) => `<span class="wbcap ${on === true ? "y" : on === false ? "n" : ""}">${esc(t)}</span>`;
+    const row = (n, d, caps) => `<div class="wbir"><div><b>${n}</b><small>${d}</small></div><div class="wbcaps">${caps}</div></div>`;
+    const lvl = (t, k) => `<span class="wblv ${k}">${t}</span>`;
+    const tabs = [["all", "Übersicht"], ["how", "Was geht wie?"], ["own", "Meine ist nicht dabei"]];
+    let body = "";
+    if (tab === "all") body = `
+      <div class="wbig"><div class="wbih"><b>Direkt im Heimnetz</b>${lvl("Voll steuerbar", "l1")}</div><div class="mut sm">Ohne Cloud und ohne weitere Integration. Einrichten im Store.</div>
+        ${row("go-e Charger", "Gemini, HOME, V3/V4 · lokale API", cap(true, "An/Aus") + cap(true, "Strom") + cap(true, "Phasen") + cap(true, "RFID") + cap(true, "Energie"))}
+        ${row("KEBA KeContact", "P20/P30 · auch SolarEdge EV Charger, BMW, Audi, Porsche · UDP, DIP-Schalter 1.3 · Beta", cap(true, "An/Aus") + cap(true, "Strom") + cap(false, "Phasen") + cap(false, "RFID") + cap(true, "Energie"))}</div>
+      <div class="wbig"><div class="wbih"><b>Über Home Assistant</b>${lvl("Je nach Integration", "l2")}</div><div class="mut sm">Die Wallbox braucht eine eigene HA-Integration. Der Assistent unter „Andere Wallbox“ erkennt diese und schlägt die Entitäten vor:</div>
+        <div class="wbnames">${known.map((n) => `<span>${esc(n)}</span>`).join("")}</div>
+        <div class="mut sm" style="margin-top:8px">Regeln geht nur, wenn die Integration einen <b>Schalter</b> (Laden an/aus) und eine <b>Zahl</b> für den Ladestrom anbietet. Sonst zeigt Modul 8 die Wallbox nur an. Die HA-Integration „KEBA KeContact“ kann das nicht – für die KEBA gibt es den direkten Anschluss.</div></div>
+      <div class="wbig"><div class="wbih"><b>Jede andere Wallbox</b>${lvl("Von Hand", "l3")}</div><div class="mut sm">Unter „Andere Wallbox“ die Entitäten selbst wählen – siehe „Meine ist nicht dabei“.</div></div>
+      <div class="mut sm" style="margin-top:6px">${cap(true, "grün")} geht · ${cap(false, "durchgestrichen")} geht nicht · „Phasen“ = automatische Umschaltung 1↔3</div>`;
+    else if (tab === "how") body = `
+      ${row("Laden an/aus", "Pflicht zum Regeln. Ohne: nur Anzeige.", cap(true, "go-e") + cap(true, "KEBA") + cap(null, "HA: Schalter"))}
+      ${row("Ladestrom", "Für „Sonne“: der Strom folgt dem Überschuss.", cap(true, "go-e") + cap(true, "KEBA") + cap(null, "HA: Zahl"))}
+      ${row("Phasen umschalten", "Laden mit Sonne schon ab etwa 1,4 kW.", cap(true, "go-e") + cap(false, "KEBA") + cap(null, "HA: Auswahl"))}
+      ${row("RFID-Karten → Fahrzeug", "Sonst wird das Fahrzeug fest zugeordnet.", cap(true, "go-e") + cap(false, "KEBA") + cap(false, "HA"))}
+      ${row("Energie je Ladung", "Für Ladestatistik und Kosten.", cap(true, "go-e") + cap(true, "KEBA") + cap(null, "HA: Sensor"))}
+      <div class="mut sm" style="margin-top:8px">Sonne, Strompreis, Preissperre, Ladeplan, Abfahrtszeit und Hausanschluss-Schutz gehen mit jeder Wallbox, die Laden an/aus und Ladestrom kann.</div>`;
+    else body = `
+      <div class="stost"><b>1</b><span>Prüfe, ob es für deine Wallbox eine Home-Assistant-Integration gibt (HACS oder Einstellungen → Geräte &amp; Dienste) und richte sie ein.</span></div>
+      <div class="stost"><b>2</b><span>Öffne im Store „Andere Wallbox“. Wird sie nicht erkannt, wähle die Entitäten selbst: einen Schalter für Laden an/aus, eine Zahl für den Ladestrom, optional Leistung, Status und Energie.</span></div>
+      <div class="stost"><b>3</b><span>Gibt es keinen Schalter oder keine Zahl, gehen auch eigene Helfer (<code>input_boolean</code> + <code>input_number</code>) mit einer Automation, die sie an die Wallbox weitergibt.</span></div>
+      <div class="stost"><b>4</b><span>Klappt es nicht oder soll deine Wallbox direkt unterstützt werden: Schreib uns über den Support im Menü, mit Hersteller, Modell und der verwendeten Integration.</span></div>`;
+    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
+      <div class="sh"><div><b>Welche Wallbox passt?</b><span>Modul 8 · Elektroauto &amp; Wallbox</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="gschips" style="margin-bottom:10px">${tabs.map(([k, t]) => `<button class="gsch ${tab === k ? "sel" : ""}" data-act="igwbitab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`).join("")}</div>
+      ${body}
+      <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Schließen</button>${this._admin() ? `<button class="btn2 pri" data-act="igopen">Zum Store</button>` : ""}</div></div>`;
+  }
   _igKbTest(free) {
     const K = this._igS.kb; K.busy = true; this._renderModal();
     this._hass.callWS({ type: "fenster_heizung/wb_keba_test", ip: (K.draft.ip || "").trim(), free: !!free }).then((r) => { K.test = r; if (free && r && r.ok) this._toast(r.ena_user === 1 ? "Freigabe gesendet" : "Freigabe gesendet – die Wallbox meldet weiter „aus“"); })
@@ -339,6 +375,7 @@
       <div class="sh"><div><b>Andere Wallbox</b><span>Über ihre Home-Assistant-Integration · Beta</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="lsec">${ic("search", 15)}1 · Wallbox wählen</div>
       ${W.busy && !W.items ? `<div class="mut sm">Suche Wallboxen in Home Assistant …</div>` : (W.items || []).length ? `<div class="igwbl">${W.items.map(card).join("")}</div>` : `<div class="gst on">${ic("info", 15)}<span>Keine Wallbox-Integration gefunden. Richte zuerst die Integration deiner Wallbox in Home Assistant ein. Du kannst die Entitäten unten auch von Hand wählen.</span></div>`}
+      ${it && it.direct === "keba" ? `<div class="stowarn" style="align-items:flex-start">${ic("alert", 16)}<span><b>Diese Integration kann die KEBA nicht steuern.</b> Die HA-Integration „KEBA KeContact“ bietet keinen Schalter und keine Zahl für den Ladestrom – Modul 8 könnte nur anzeigen. Nimm stattdessen den direkten Anschluss „KEBA KeContact“ im Store. Dafür muss diese HA-Integration entfernt werden (gleicher Port 7090).<br><button class="btn2 pri" data-act="igkeba" style="margin-top:8px">Zu „KEBA KeContact“</button></span></div>` : ""}
       <div class="lsec">${ic("sliders", 15)}2 · Entitäten prüfen</div>
       <div class="mut sm" style="margin:0 0 6px">${it ? `Vorschläge für ${esc(it.name)} sind eingetragen – bitte kurz prüfen.` : "Wähle die Entitäten deiner Wallbox."}</div>
       ${roles.map(sel).join("")}
@@ -378,6 +415,8 @@
     else if (a === "igtbsave") { this._hass.callWS({ type: "fenster_heizung/tb_set", ...(I.tb.token.trim() ? { token: I.tb.token.trim() } : {}), home: I.tb.home, res: I.tb.res || "h" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber gespeichert"); }
     else if (a === "igtbrm") { this._hass.callWS({ type: "fenster_heizung/tb_set", token: "", home: "" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber entfernt"); }
     else if (a === "igkeba") { const c = this._wb(), w = c.wbx || {}, k = w.kind === "keba"; I.kb = { draft: { ip: k ? c.ip : "", name: k ? w.name : "", ph: w.ph === 1 ? 1 : 3 }, test: null, busy: false }; this._modal = { type: "igkeba" }; this._renderModal(); }
+    else if (a === "igwbinfo") { this._wbInfoTab = "all"; this._modal = { type: "igwbinfo" }; this._renderModal(); }
+    else if (a === "igwbitab") { this._wbInfoTab = b.dataset.k; this._renderModal(); }
     else if (a === "igkbtest") this._igKbTest(false);
     else if (a === "igkbfree") this._igKbTest(true);
     else if (a === "igkbph") { I.kb.draft.ph = Number(b.dataset.k); this._renderModal(); }
