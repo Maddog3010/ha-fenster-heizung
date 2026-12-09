@@ -150,13 +150,22 @@
     return `<div class="lugrid">${this._labTile("Heute voraussichtlich", pc + " %", "aus Solar gedeckt")}${this._labTile("Prognose Solar", num(S.today, 1) + " kWh", "Modul 16")}${this._labTile("Tagesverbrauch", num(cons, 1) + " kWh", src)}</div>
       <div class="mut sm" style="margin-top:8px">Grobe Schätzung: ${Math.round(share * 100)} % des Solarstroms nutzt das Haus direkt. Für ein genaueres Muster stelle in Modul 3 den Zeitraum auf 7 oder 30 Tage.</div>`;
   }
+  /* Wäsche-Wetter: Messwerte aus Modul 9 bevorzugen (eigene Wetterstation: Wind-Sensor, Regenmesser, Regen-Melder), sonst die Wetter-Entität */
+  _wlNow(ws) {
+    if (this._wxsLoad) this._wxsLoad();
+    const N = ((this._wxs && this._wxs().state) || {}).now || {}, a = (ws && ws.attributes) || {}, cond = N.cond || (ws && ws.state);
+    const rh = N.hum != null ? Number(N.hum) : a.humidity != null ? Number(a.humidity) : null, wind = N.wind != null ? Number(N.wind) : a.wind_speed != null ? Number(a.wind_speed) : null;
+    const melder = N.wet === true, rate = N.rain != null ? Number(N.rain) : null;
+    const wet = ["rainy", "pouring", "lightning-rainy", "lightning", "snowy", "snowy-rainy", "hail"].includes(cond) || melder || (rate != null && rate > 0.05);
+    return { rh, wind, wet, why: melder ? "Regen-Melder: nass" : rate != null && rate > 0.05 ? num(rate, 1) + " mm/h" : esc(cond || "–") };
+  }
   _lab_wl() {
     const w = Object.entries(this._hass.states).find(([k]) => k.startsWith("weather."));
     if (!w) return `<div class="mut sm">Es gibt keine Wetter-Entität in Home Assistant.</div>`;
-    const a = w[1].attributes || {}, rh = a.humidity != null ? Number(a.humidity) : null, wind = a.wind_speed != null ? Number(a.wind_speed) : null, wet = ["rainy", "pouring", "lightning-rainy", "lightning", "snowy", "snowy-rainy", "hail"].includes(w[1].state), mw = this._labV("wl_wind");
+    const { rh, wind, wet, why } = this._wlNow(w[1]), mw = this._labV("wl_wind");
     let lvl = 0; if (wet || (rh != null && rh > 85)) lvl = 2; else if ((rh != null && rh > 75) || (wind != null && wind < mw)) lvl = 1;
     const T = [["Gut", "Wäsche trocknet draußen gut.", "green"], ["Geht so", "Trocknet, aber langsamer.", "amber"], ["Eher nicht", wet ? "Es regnet oder ist nass." : "Zu feucht zum Trocknen.", "red"]][lvl];
-    return `<div class="lugrid">${this._labTile("Wäsche draußen", T[0], T[1], T[2])}${this._labTile("Luftfeuchte", rh != null ? num(rh) + " %" : "–", "bis 75 % gut")}${this._labTile("Wind", wind != null ? num(wind, 0) + " km/h" : "–", `ab ${num(mw, 0)} km/h gut`)}${this._labTile("Niederschlag", wet ? "Ja" : "Nein", esc(w[1].state))}</div>`;
+    return `<div class="lugrid">${this._labTile("Wäsche draußen", T[0], T[1], T[2])}${this._labTile("Luftfeuchte", rh != null ? num(rh) + " %" : "–", "bis 75 % gut")}${this._labTile("Wind", wind != null ? num(wind, 0) + " km/h" : "–", `ab ${num(mw, 0)} km/h gut`)}${this._labTile("Niederschlag", wet ? "Ja" : "Nein", why)}</div>`;
   }
   _lab_vh() {
     const rooms = this._collect(), dk = this._labV("vh_dk"), mx = this._labV("vh_max"), rows = [];

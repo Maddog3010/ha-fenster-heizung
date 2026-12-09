@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n35] - 2026-12-10
+
+Testversion next: Wetterstation aus der Beta (2026.12.2b8 und b11) übernommen.
+
+### Neu
+- **Modul 9 · Regen-Melder und Regenmenge (v1.1):** Unter Einstellungen → Modul 9 → Warnungen → „Wetterstation (optional)“ lassen sich der Nass/Trocken-Melder (bei der WS90 „Feuchte“, `binary_sensor.…_rain_status`) und die Regenmenge in mm wählen. Bei Regenbeginn einmal Fenster-Erinnerung mit den offenen Fenstern (abschaltbar), Nässe zählt für die Glätte-Warnung
+- **Modul 10 · gemessener Regen:** „Regen der letzten 24 h“ aus der Regenmenge der Station, Regen-Melder „nass“ setzt die Bewässerung aus
+
+### Behoben
+- **Modul 9 · Lab Wäsche-Wetter:** zeigte bei Regen „Niederschlag: Nein · cloudy“, weil es nur die Wetter-Entität las. Jetzt zählen Regen-Melder, Regenmesser und Wind-Sensor aus Modul 9, auch beim Wäsche-Hinweis auf der Startseite
+
 ## [2026.12.2n34] - 2026-12-09
 
 Testversion next: Grundstein für Modul 23 Musik. Nur mit Sponsor Max in next sichtbar.
