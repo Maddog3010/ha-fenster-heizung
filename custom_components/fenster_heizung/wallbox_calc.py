@@ -42,7 +42,7 @@ SCHEMA = 3  # 2: Sensoren und Aussehen je Fahrzeug, Wallbox-Adapter · 3: Abfahr
 EV_BODIES = ("limousine", "suv", "kombi", "kompakt")
 EV_COLORS = ("blue", "red", "white", "black", "silver", "green")
 VEH_ENT = ("soc", "odo", "range")
-WBX_KINDS = ("goe", "ha")
+WBX_KINDS = ("goe", "ha", "keba")
 WBX_ENT = ("switch", "current", "power", "status", "plug", "phase", "energy", "total")
 _EID = re.compile(r"[a-z_]+\.[a-z0-9_]{1,120}")
 
@@ -165,7 +165,7 @@ def clean_wbx(raw: Any) -> dict[str, Any]:
 
 
 def wbx_ready(cfg: dict[str, Any]) -> bool:
-    """Ist eine Wallbox eingerichtet? go-e: IP-Adresse. Andere: Schalter oder Ladestrom-Entität."""
+    """Ist eine Wallbox eingerichtet? go-e und KEBA: IP-Adresse. Andere: Schalter oder Ladestrom-Entität."""
     w = cfg.get("wbx") or {}
     if w.get("kind") == "ha":
         e = w.get("ent") or {}

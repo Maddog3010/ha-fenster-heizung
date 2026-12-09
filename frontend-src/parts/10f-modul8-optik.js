@@ -84,7 +84,7 @@
     const MN = { off: "Aus", pv: "Sonne", minpv: "Sonne + Netz", now: "Voll" }, wv = who && who.kind === "vehicle" ? c.vehicles.find((x) => x.id === who.id || x.name === who.name) : null;
     const mode = who ? (wv ? wv.mode : who.kind === "guest" ? c.guest.mode : c.mode) : c.mode;
     const tm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-    const card = !who ? "" : who.set && who.card == null ? "von Hand gewählt" : who.kind === "guest" ? (who.card != null ? `Gast · Karte ${who.card}` : "Gast") : who.auto ? (this._wbHa(c) ? "fest zugeordnet" : "ohne Karte") : who.card == null ? "" : `Karte ${esc(((i.cards || []).find((x) => x.i === who.card) || {}).n || String(who.card))}`;
+    const card = !who ? "" : who.set && who.card == null ? "von Hand gewählt" : who.kind === "guest" ? (who.card != null ? `Gast · Karte ${who.card}` : "Gast") : who.auto ? (this._wbNoCard(c) ? "fest zugeordnet" : "ohne Karte") : who.card == null ? "" : `Karte ${esc(((i.cards || []).find((x) => x.i === who.card) || {}).n || String(who.card))}`;
     return { sn, c, i, w, who, v, wbOn, dep, limit, goal, cap, soc, need, pw, sun, done, doneT: done ? tm(done) : "", mode, modeN: MN[mode] || "–", MN, card, tm,
       night: ((this._hass.states["sun.sun"] || {}).state || "") === "below_horizon" };
   }

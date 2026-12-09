@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b7] - 2026-12-09
+
+Siebte Testversion nach Stabil 2026.12.1: KEBA-Wallboxen direkt im Heimnetz – auch der SolarEdge EV Charger.
+
+### Neu
+- **Modul 8 · KEBA KeContact direkt (Beta, Modul 8 v1.1):** Neue Kachel „KEBA KeContact“ im Store. Die KEBA P20/P30 wird direkt über ihre UDP-Schnittstelle (Port 7090) gelesen und gesteuert: Freigabe an/aus und Ladestrom, Leistung, Energie der Ladung und Zählerstand. Das gilt auch für Keba-Wallboxen unter anderem Namen, zum Beispiel den SolarEdge EV Charger, BMW- oder Audi-Wallboxen. Voraussetzung: DIP-Schalter 1.3 auf ON und die Home-Assistant-Integration „KEBA KeContact“ entfernt (sie belegt denselben Port). Alles aus Modul 8 gilt wie bei der go-e: Sonne, Strompreis, Preissperre, Ladeplan, Hausanschluss-Schutz und Ladestatistik. Die Phasen sind fest (1 oder 3), das Fahrzeug wird fest zugeordnet
+- **KEBA · gesperrte Wallbox freigeben:** Der Verbindungstest zeigt, wenn die KEBA über die Schnittstelle gesperrt ist (Freigabe aus) – das bleibt auch nach einem Neustart der Wallbox so. Mit „Jetzt freigeben“ wird sie mit einem Tipp wieder freigegeben. Ist die Regelung aus und die KEBA gesperrt, steht in Modul 8 ein Hinweis
+- **KEBA · zweite Steuerung erkennen:** Ändert ein anderes System (z. B. SolarEdge-App, evcc, eine Automation) die Freigabe oder den Ladestrom, steht das im Protokoll und die Regelung pausiert 30 Minuten. Passiert das dreimal an einem Tag, kommt eine Meldung
+
+### Geändert
+- **README:** KEBA steht jetzt bei den direkt angebundenen Wallboxen statt bei „Andere Wallbox“ – über die HA-Integration „KEBA KeContact“ ließ sie sich nicht regeln, weil diese keinen Schalter und keine Zahl für den Ladestrom anbietet
+
 ## [2026.12.2b6] - 2026-12-09
 
 Sechste Testversion nach Stabil 2026.12.1: Zeitreise in Modul 19 und Kacheln mit langem Text.

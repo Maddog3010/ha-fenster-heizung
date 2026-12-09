@@ -5,7 +5,10 @@
   /* Ist eine Wallbox eingerichtet? go-e: IP-Adresse · andere Wallbox über Home Assistant: Schalter oder Ladestrom */
   _wbOn(c) { c = c || this._wb(); const w = c.wbx || {}; return w.kind === "ha" ? !!((w.ent || {}).switch || (w.ent || {}).current) : !!c.ip; }
   _wbHa(c) { c = c || this._wb(); return (c.wbx || {}).kind === "ha"; }
-  _wbName() { const s = this._wbSnap(), c = s.cfg, i = s.info || {}; return this._wbHa(c) ? (c.wbx.name || i.type || "Wallbox") : (i.name || i.type || "go-e Charger"); }
+  _wbKeba(c) { c = c || this._wb(); return (c.wbx || {}).kind === "keba"; }
+  /* Wallbox ohne go-e-Karten (Home Assistant oder KEBA): Fahrzeug fest zuordnen, Phasen fest */
+  _wbNoCard(c) { return this._wbHa(c) || this._wbKeba(c); }
+  _wbName() { const s = this._wbSnap(), c = s.cfg, i = s.info || {}; return this._wbHa(c) ? (c.wbx.name || i.type || "Wallbox") : this._wbKeba(c) ? (c.wbx.name || i.type || "KEBA KeContact") : (i.name || i.type || "go-e Charger"); }
   _wbVisible() { return !this._modal && ((this._igOpen && this._admin()) || (!this._stOpen && !this._ortOpen && this._mdActive() === "ev") || !!(this._tm2Shows && this._tm2Shows("ev"))); }
   _wbLoad(force) {
     if (!this._hass || this._wbBusy) return;
@@ -30,7 +33,7 @@
         .catch(() => this._toast("Wallbox-Einstellung konnte nicht gespeichert werden"));
     }, now ? 0 : 500);
   }
-  _igChip() { const s = this._wbSnap(); this._wbLoad(); return this._wbOn() ? (s.ok ? `<em class="sxc ok">${esc(this._wbHa() ? this._wbName() : "go-e")} verbunden</em>` : `<em class="sxc">Nicht erreichbar</em>`) : `<em class="sxc">Nicht verbunden</em>`; }
+  _igChip() { const s = this._wbSnap(); this._wbLoad(); return this._wbOn() ? (s.ok ? `<em class="sxc ok">${esc(this._wbNoCard() ? this._wbName() : "go-e")} verbunden</em>` : `<em class="sxc">Nicht erreichbar</em>`) : `<em class="sxc">Nicht verbunden</em>`; }
   /* ===== Store: Katalog aller Dienste, Startseite (A) und Detailseite (C) ===== */
   _sto0() { return this._sto || (this._sto = { q: "", c: "all" }); }
   _stoCfg() { const t = (this._cfg && this._cfg.layout && this._cfg.layout.store) || {}; return { icon: t.icon !== false, tab: t.tab !== false }; }
@@ -82,7 +85,7 @@
     const H = this._hass, E = H.entities || {}, S = H.states, ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
     const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), det = this._sfList(), out = [];
     const X = { xsense: ["Cloud", "Community"], zha: ["Lokal", "Offiziell"], mqtt: ["Lokal", "Offiziell"], homematicip_cloud: ["Cloud", "Offiziell"], fritzbox: ["Lokal", "Offiziell"], zwave_js: ["Lokal", "Offiziell"], matter: ["Lokal", "Offiziell"], tuya: ["Cloud", "Offiziell"], ecowitt: ["Lokal", "Offiziell"], tempest: ["Lokal", "Offiziell"], met: ["Cloud", "Offiziell"], dwd_weather_warnings: ["Cloud", "Offiziell"], nina: ["Cloud", "Offiziell"], meteoalarm: ["Cloud", "Offiziell"] };
-    const goeOn = !!c.ip && !this._wbHa(c), haOn = this._wbHa(c) && this._wbOn(c);
+    const goeOn = !!c.ip && !this._wbNoCard(c), haOn = this._wbHa(c) && this._wbOn(c), kbOn = this._wbKeba(c) && !!c.ip;
     out.push({ id: "goe", n: "go-e Charger", sub: "Wallbox", cat: "auto", c: "#0ea5e9", i: "energy", mid: "ev", mods: ["Modul 8"], on: goeOn, bad: goeOn && !wb.ok, top: 1, act: "iggoe", conn: "Lokal", src: "Direkt",
       st: goeOn ? (wb.ok ? `${(wb.info && wb.info.type) || "go-e Charger"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "Wallbox direkt im Heimnetz lesen und steuern, ohne Cloud.",
       feats: ["Laden nach Sonne, Strompreis und Abfahrtszeit planen", "Status, Leistung und Ladestand direkt sehen", "Läuft lokal im Heimnetz, ohne Cloud"],
@@ -91,6 +94,10 @@
       st: haOn ? `${c.wbx.name || (wb.info && wb.info.type) || "Wallbox"}${wb.ok ? "" : " · " + (wb.error || "keine Antwort")}` : "", desc: "Jede Wallbox mit Home-Assistant-Integration regeln: Easee, Zaptec, Wallbox, KEBA, Alfen, openWB, OCPP und weitere.",
       feats: ["Laden mit Sonne, nach Preis und Abfahrtszeit wie bei der go-e", "Integration wird gesucht, Entitäten werden vorgeschlagen", "Ohne Kartenleser: Fahrzeug fest zuordnen"],
       steps: ["Die Integration deiner Wallbox in Home Assistant einrichten (Geräte & Dienste)", "Hier „Einrichten“ tippen und die gefundene Wallbox wählen", "Vorschläge prüfen: Schalter „Laden an/aus“ und Ladestrom sind wichtig", "Testen und speichern, dann in Modul 8 die Laderegelung einschalten"], note: "Beta: Wie schnell eine Wallbox reagiert, hängt von ihrer Integration ab. Nach jedem Befehl wartet die Regelung bis zu 90 Sekunden auf die Rückmeldung." });
+    out.push({ id: "keba", n: "KEBA KeContact", sub: "Wallbox · auch SolarEdge, BMW, Audi", cat: "auto", c: "#e11d48", i: "energy", mid: "ev", mods: ["Modul 8"], on: kbOn, bad: kbOn && !wb.ok, top: 1, act: "igkeba", conn: "Lokal", src: "Beta",
+      st: kbOn ? (wb.ok ? `${(wb.info && wb.info.type) || "KEBA"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "KEBA P20/P30 direkt im Heimnetz lesen und steuern, ohne Cloud. Gilt auch für Keba-Wallboxen unter anderem Namen (SolarEdge EV Charger, BMW, Audi, Porsche).",
+      feats: ["Freigabe und Ladestrom direkt an der Wallbox", "Laden mit Sonne, nach Preis, Abfahrtszeit, Preissperre und Hausanschluss-Schutz", "Gesperrte Wallbox erkennen und mit einem Tipp freigeben"],
+      steps: ["An der KEBA den DIP-Schalter 1.3 auf ON stellen (UDP-Schnittstelle) – nur durch eine Elektrofachkraft, Wallbox dazu stromlos schalten", "Der KEBA im Router eine feste IP-Adresse geben", "Die Home-Assistant-Integration „KEBA KeContact“ entfernen, falls vorhanden – beide brauchen denselben Port 7090 – und Home Assistant neu starten", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Beta: Nur ein System darf die KEBA steuern. Regelt zusätzlich z. B. die SolarEdge-App, evcc oder eine Automation, geben sich beide gegensätzliche Befehle." });
     out.push({ id: "tibber", n: "Tibber", sub: "Stromtarif", cat: "tarif", c: "#6366f1", i: "energy", mid: "ev", mods: ["Modul 8"], on: !!T.connected, top: 1, act: "igtb", conn: "Cloud", src: "Offiziell",
       st: T.connected ? `${T.home || "Zuhause"}${T.price_now != null ? " · jetzt " + num(T.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Stundenpreise direkt von Tibber, ohne zusätzliche Integration.",
       feats: ["Strompreise von heute und morgen (ab etwa 13 Uhr)", "Ladeplanung in Modul 8 zur günstigsten Zeit", "Preise als Stunde, Viertelstunde oder Preisstufe"],
@@ -278,6 +285,30 @@
       <div class="gst">${ic("info", 15)}Der Token wird nur in Home Assistant gespeichert und nur an api.tibber.com gesendet. Es werden ausschließlich die Strompreise abgerufen, keine Verbrauchsdaten.</div>
       <div class="foot2" style="margin-top:14px">${T.connected ? `<button class="btn2 dng" data-act="igtbrm">${ic("trash", 16)} Entfernen</button>` : `<button class="btn2" data-act="close">Abbrechen</button>`}<button class="btn2 pri" data-act="igtbsave" ${(t && t.ok) || (T.connected && !d.token) ? "" : "disabled"}>Speichern</button></div></div>`;
   }
+  /* KEBA KeContact direkt (UDP 7090): IP, Verbindung testen, gesperrte Wallbox freigeben, Phasen, speichern */
+  _igKebaModal() {
+    const K = this._igS.kb, d = K.draft, t = K.test, c = this._wb();
+    const blk = t && t.ok && t.ena_user === 0 && t.car !== 1, sys = t && t.ok && t.ena_user === 1 && t.ena_sys === 0 && t.car !== 1;
+    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
+      <div class="sh"><div><b>KEBA KeContact</b><span>Direkte Verbindung im lokalen Netzwerk (UDP 7090) · Beta</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="lsec">${ic("energy", 15)}IP-Adresse</div>
+      <input class="osel" type="text" inputmode="decimal" data-f="igkbip" maxlength="64" value="${esc(d.ip)}" placeholder="z. B. 192.168.1.57" aria-label="IP-Adresse" autocomplete="off">
+      <div class="mut sm">Die Adresse findest du in deinem Router. Voraussetzung: DIP-Schalter 1.3 der KEBA auf ON. Es sind nur Adressen im lokalen Netz erlaubt.</div>
+      <div class="foot2" style="margin:10px 0"><button class="btn2" data-act="igkbtest" ${K.busy ? "disabled" : ""}>${ic("check", 16)} ${K.busy ? "Prüfe …" : "Verbindung testen"}</button></div>
+      ${t ? `<div class="otr"><span class="oav" style="width:36px;height:36px;background:${t.ok ? "#22c55e" : "#f87171"}">${ic(t.ok ? "check" : "alert", 18)}</span><div class="opi"><b>${t.ok ? "Verbindung steht" : "Keine Antwort"}</b><small>${t.ok ? `${esc(t.type || "KEBA")} · Seriennr. ${esc(t.serial || "–")} · Firmware ${esc(t.fw || "–")}` : esc(t.error || "Prüfe IP-Adresse und DIP-Schalter 1.3.")}</small></div></div>
+      ${t.ok ? `<div class="mut sm" style="margin:4px 0 8px">${esc(t.car_text || "–")}${t.power != null ? " · " + num(t.power / 1000, 1) + " kW" : ""} · Freigabe ${t.ena_user === 1 ? "an" : "aus"}${t.set_a ? " · " + t.set_a + " A eingestellt" : ""}${t.ama ? " · höchstens " + t.ama + " A (DIP/Kabel)" : ""}</div>` : ""}` : ""}
+      ${blk ? `<div class="gst on" style="align-items:flex-start">${ic("alert", 15)}<span><b>Die Wallbox ist gesperrt.</b> Das Laden wurde über die Schnittstelle ausgeschaltet – womöglich von einer anderen Steuerung (z. B. SolarEdge-App, evcc, Automation). Ein Neustart der Wallbox hebt das nicht auf.<br><button class="btn2" data-act="igkbfree" style="margin-top:8px" ${K.busy ? "disabled" : ""}>Jetzt freigeben</button></span></div>` : ""}
+      ${sys ? `<div class="gst on" style="align-items:flex-start">${ic("info", 15)}<span>Die Freigabe ist an, die Wallbox ist aber anders gesperrt (Freigabe-Eingang X1, Karte/RFID oder Rückfall bei Funkstille). Bitte an der Wallbox bzw. in ihrer App prüfen.</span></div>` : ""}
+      <div class="vrow"><span>Die Wallbox lädt mit<small class="mut" style="display:block">Die KEBA kann die Phasen nicht selbst umschalten. Die Regelung rechnet fest mit dieser Anzahl.</small></span><div class="gschips" style="flex:none">${[1, 3].map((p) => `<button class="gsch ${d.ph === p ? "sel" : ""}" data-act="igkbph" data-k="${p}" aria-pressed="${d.ph === p}">${p} ${p === 1 ? "Phase" : "Phasen"}</button>`).join("")}</div></div>
+      <div class="mut sm" style="margin:8px 0 4px">Name in Modul 8</div><input class="otxt" type="text" maxlength="40" data-f="igkbn" value="${esc(d.name)}" placeholder="${esc((t && t.ok && t.type) || "KEBA KeContact")}" aria-label="Name der Wallbox">
+      <div class="gst">${ic("info", 15)}<span>Es werden nur Status und Ladeeinstellungen der Wallbox gelesen und gesetzt, keine Daten an Dritte. Die HA-Integration „KEBA KeContact“ muss entfernt sein (gleicher Port). Eine go-e oder „Andere Wallbox“ wird dabei ersetzt.</span></div>
+      <div class="foot2" style="margin-top:14px">${this._wbKeba(c) && c.ip ? `<button class="btn2 dng" data-act="igkbrm">${ic("trash", 16)} Entfernen</button>` : `<button class="btn2" data-act="close">Abbrechen</button>`}<button class="btn2 pri" data-act="igkbsave" ${t && t.ok ? "" : "disabled"}>Speichern</button></div></div>`;
+  }
+  _igKbTest(free) {
+    const K = this._igS.kb; K.busy = true; this._renderModal();
+    this._hass.callWS({ type: "fenster_heizung/wb_keba_test", ip: (K.draft.ip || "").trim(), free: !!free }).then((r) => { K.test = r; if (free && r && r.ok) this._toast(r.ena_user === 1 ? "Freigabe gesendet" : "Freigabe gesendet – die Wallbox meldet weiter „aus“"); })
+      .catch(() => { K.test = { ok: false, error: "Keine Antwort von Home Assistant" }; }).finally(() => { K.busy = false; if (this._modal && this._modal.type === "igkeba") this._renderModal(); });
+  }
   _igGoeModal() {
     const I = this._igS, d = I.draft, t = I.test, c = this._wb();
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
@@ -346,7 +377,13 @@
     else if (a === "igtbhome") { I.tb.home = b.dataset.k; this._renderModal(); }
     else if (a === "igtbsave") { this._hass.callWS({ type: "fenster_heizung/tb_set", ...(I.tb.token.trim() ? { token: I.tb.token.trim() } : {}), home: I.tb.home, res: I.tb.res || "h" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber gespeichert"); }
     else if (a === "igtbrm") { this._hass.callWS({ type: "fenster_heizung/tb_set", token: "", home: "" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber entfernt"); }
-    else if (a === "igsave") { this._wbSave({ ip: I.draft.ip.trim(), ...(this._wbHa() ? { wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, enabled: false } : {}) }, true); this._modal = null; this._renderModal(); this._render(); this._toast("go-e Charger gespeichert"); }
+    else if (a === "igkeba") { const c = this._wb(), w = c.wbx || {}, k = w.kind === "keba"; I.kb = { draft: { ip: k ? c.ip : "", name: k ? w.name : "", ph: w.ph === 1 ? 1 : 3 }, test: null, busy: false }; this._modal = { type: "igkeba" }; this._renderModal(); }
+    else if (a === "igkbtest") this._igKbTest(false);
+    else if (a === "igkbfree") this._igKbTest(true);
+    else if (a === "igkbph") { I.kb.draft.ph = Number(b.dataset.k); this._renderModal(); }
+    else if (a === "igkbsave") { const d = I.kb.draft; this._wbSave({ ip: d.ip.trim(), wbx: { kind: "keba", plat: "", name: (d.name || "").trim(), ent: {}, ph: d.ph }, ...(this._wbKeba() ? {} : { enabled: false }) }, true); this._modal = null; this._renderModal(); this._render(); this._toast("KEBA gespeichert"); }
+    else if (a === "igkbrm") { this._wbSave({ ip: "", wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, enabled: false, mode: "off" }, true); this._modal = null; this._renderModal(); this._render(); this._toast("KEBA entfernt"); }
+    else if (a === "igsave") { this._wbSave({ ip: I.draft.ip.trim(), ...(this._wbNoCard() ? { wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, enabled: false } : {}) }, true); this._modal = null; this._renderModal(); this._render(); this._toast("go-e Charger gespeichert"); }
     else if (a === "igrm") { this._wbSave({ ip: "", enabled: false, mode: "off" }, true); this._modal = null; this._renderModal(); this._render(); this._toast("go-e Charger entfernt"); }
     else if (a === "igwbha") { const w = this._wb().wbx || {}; I.wbha = { draft: { plat: w.kind === "ha" ? w.plat : "", name: w.kind === "ha" ? w.name : "", ent: { ...(w.kind === "ha" ? w.ent : {}) }, ph: w.ph === 1 ? 1 : 3 }, test: null, items: null, busy: false }; this._modal = { type: "igwbha" }; this._renderModal(); this._igWbScan(); }
     else if (a === "igwbplat") { this._igWbPick(b.dataset.k); this._renderModal(); }
@@ -355,6 +392,6 @@
     else if (a === "igwbsave") { const d = I.wbha.draft; this._wbSave({ wbx: { kind: "ha", plat: d.plat, name: (d.name || "").trim(), ent: d.ent, ph: d.ph }, ...(this._wb().ip ? { ip: "", enabled: false } : {}) }, true); this._modal = null; this._renderModal(); this._render(); this._toast("Wallbox gespeichert"); }
     else if (a === "igwbrm") { this._wbSave({ wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, enabled: false, mode: "off" }, true); this._modal = null; this._renderModal(); this._render(); this._toast("Wallbox entfernt"); }
   }
-  _igChange(t) { const I = this._igS; if (I && I.wbha && t.dataset.f === "igwe") { I.wbha.draft.ent = { ...I.wbha.draft.ent, [t.dataset.k]: t.value }; I.wbha.test = null; return true; } if (I && I.wbha && t.dataset.f === "igwbn") { I.wbha.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && t.dataset.f === "igip") { I.draft.ip = t.value; I.test = null; return true; } if (I && t.dataset.f === "igtbtok") { I.tb.token = t.value; I.tbTest = null; if (this._modal && this._modal.type === "igtb") this._renderModal(); return true; } return false; }
+  _igChange(t) { const I = this._igS; if (I && I.wbha && t.dataset.f === "igwe") { I.wbha.draft.ent = { ...I.wbha.draft.ent, [t.dataset.k]: t.value }; I.wbha.test = null; return true; } if (I && I.wbha && t.dataset.f === "igwbn") { I.wbha.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && I.kb && t.dataset.f === "igkbip") { I.kb.draft.ip = t.value; I.kb.test = null; return true; } if (I && I.kb && t.dataset.f === "igkbn") { I.kb.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && t.dataset.f === "igip") { I.draft.ip = t.value; I.test = null; return true; } if (I && t.dataset.f === "igtbtok") { I.tb.token = t.value; I.tbTest = null; if (this._modal && this._modal.type === "igtb") this._renderModal(); return true; } return false; }
 
   /* Modul 8: Heute, Schnellstart, Hausanschluss-Schutz, Benachrichtigungen */
