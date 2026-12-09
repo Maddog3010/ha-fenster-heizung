@@ -817,7 +817,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n30","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)"],"c":[]},{"v":"2026.12.2n29","d":"2026-12-09","t":["Kopfleiste am Handy · kein doppelter Titel","Kopfleiste am Handy · flacher","Behoben: Modul 19 · Strom-Reiter wackelt nicht mehr"],"c":[]},{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]}];
+const REL = [{"v":"2026.12.2n30","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig","Behoben: Kopfleiste am Handy · Modul 1"],"c":[]},{"v":"2026.12.2n29","d":"2026-12-09","t":["Kopfleiste am Handy · kein doppelter Titel","Kopfleiste am Handy · flacher","Behoben: Modul 19 · Strom-Reiter wackelt nicht mehr"],"c":[]},{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.2n30";
 const CSS_MAIN = `
@@ -2194,7 +2194,10 @@ button.hzr{cursor:pointer}
 .hzkv.tx{font-size:1.55rem}.hzkv.tx.sm{font-size:1.02rem;font-weight:700;white-space:normal;line-height:1.25}
 .hzks{font-size:.82rem;color:var(--mut);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hzk:not(.z-ok):not(.z-off) .hzks{color:var(--zc);font-weight:600}
-.hzkg{flex:none;line-height:0}.hzkg.l{width:100%}.hzkg.l svg{width:100%;height:44px}
+.hzkg{flex:none;line-height:0}
+/* 2026.12.2: Wert in der Kachel nie mit „…“ abschneiden – die Grafik daneben gibt Platz ab und wird kleiner, notfalls ganz ausgeblendet */
+.hzkm>.hzkv{flex:none}.hzkm>.hzkv:not(.tx){overflow:visible;text-overflow:clip}
+.hzkm>.hzkg{flex:0 1 auto;min-width:0;overflow:hidden;display:flex;justify-content:flex-end}.hzkm>.hzkg>*{max-width:100%;height:auto}.hzkg.l{width:100%}.hzkg.l svg{width:100%;height:44px}
 .hzkr .bg{fill:none;stroke:var(--line);stroke-width:5}.hzkr .fg{fill:none;stroke:var(--zc);stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .8s}
 .hzksp{width:78px;height:32px;overflow:visible}.hzksp .l{fill:none;stroke:var(--zc);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}.hzksp .a{fill:color-mix(in srgb,var(--zc) 14%,transparent)}.hzksp .d{fill:var(--zc)}
 .hzk.z-off{background:rgba(127,127,127,.05);border-color:var(--line)}.hzk.z-off .hzki{filter:grayscale(1);opacity:.5}.hzk.z-off .hzkv{color:var(--mut);font-size:1.4rem}.hzk.z-off .hzdot{opacity:.5}
@@ -14826,7 +14829,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (!sr || !vnext(this._ver)) return;
     try { if (!window.matchMedia("(max-width:600px)").matches) return; } catch (_) { return; }   /* nur am Handy, der Desktop bleibt wie bisher */
     const main = sr.getElementById("main"), b = main && main.querySelector(".bar .brand b"), mn = b && b.querySelector(".mn");
-    const kopf = main && main.querySelector(".wrap > .s2kopf.s2j");
+    const kopf = main && main.querySelector(".s2kopf.s2mod.s2j");   /* Modul-Kopf mit Bild, egal wie tief eingebettet (Modul 1 legt ihn in eigene Abschnitte) */
     if (!b || !mn || !kopf) return;
     const nr = mn.textContent.replace(/[\s–-]+$/, "").trim();
     if (!nr) return;
