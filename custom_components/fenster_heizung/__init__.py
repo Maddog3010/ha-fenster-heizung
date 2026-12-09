@@ -1120,6 +1120,11 @@ class WindowController:
             domain, _, name = service.partition(".")
             if not name:
                 domain, name = "notify", service
+            if not self.hass.services.has_service(domain, name):
+                # Dienst gibt es nicht (mehr), z. B. Handy-App neu eingerichtet: kein Fehlerbericht, nur ein Hinweis im Raum
+                _LOGGER.warning("Benachrichtigung: %s.%s gibt es nicht mehr – bitte im Raum %s neu wählen", domain, name, self.entry.title)
+                diag_log(self.hass, "warning", f"Benachrichtigungsdienst {domain}.{name} gibt es nicht mehr – bitte in den Raum-Einstellungen neu wählen", room=self.entry.title)
+                continue
             try:
                 await self.hass.services.async_call(
                     domain, name, payload, blocking=True
