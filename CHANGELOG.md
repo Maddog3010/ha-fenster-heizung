@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b4] - 2026-12-09
+
+Vierte Testversion nach Stabil 2026.12.1: Die Kopfleiste rutscht am iPhone nicht mehr unter die Statusleiste.
+
+### Behoben
+- **Kopfleiste am iPhone (HA-App):** Beim Scrollen blieb die Kopfleiste halb unter der Statusleiste (Uhrzeit, Akku) stehen, und Inhalte schienen durch. Sie bleibt jetzt unterhalb der Statusleiste stehen, der Streifen darüber ist in Kopfleisten-Farbe gefüllt. Am Desktop und in Geräten ohne Statusleisten-Rand ändert sich nichts
+
 ## [2026.12.2b3] - 2026-12-09
 
 Dritte Testversion nach Stabil 2026.12.1: Der Strom-Reiter in Modul 19 springt beim Nachladen nicht mehr.

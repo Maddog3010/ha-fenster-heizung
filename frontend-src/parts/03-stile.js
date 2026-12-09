@@ -35,8 +35,11 @@ const CSS_MAIN = `
   --green:#34d399;--amber:#f59e0b;--slate:#7dd3fc;--gray:#94a3b8;--teal:#2dd4bf;--on-acc:#042f2e}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
-.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;z-index:5;
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
   background:var(--app-header-background-color,var(--card));color:var(--app-header-text-color,var(--primary-text-color));border-bottom:1px solid var(--line)}
+/* 2026.12.2: In der HA-App am iPhone reicht die Seite unter die Statusleiste. Die Kopfleiste klebt deshalb unterhalb davon,
+   und der Streifen darüber wird in Kopfleisten-Farbe gefüllt, damit nichts durchscheint. */
+.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
 .bar .ib0{background:none;border:0;padding:6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;
