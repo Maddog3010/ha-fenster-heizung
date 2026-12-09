@@ -2202,7 +2202,10 @@ button.hzr{cursor:pointer}
 .hzkv.tx{font-size:1.55rem}.hzkv.tx.sm{font-size:1.02rem;font-weight:700;white-space:normal;line-height:1.25}
 .hzks{font-size:.82rem;color:var(--mut);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hzk:not(.z-ok):not(.z-off) .hzks{color:var(--zc);font-weight:600}
-.hzkg{flex:none;line-height:0}.hzkg.l{width:100%}.hzkg.l svg{width:100%;height:44px}
+.hzkg{flex:none;line-height:0}
+/* 2026.12.2: Wert in der Kachel nie mit „…“ abschneiden – die Grafik daneben gibt Platz ab und wird kleiner, notfalls ganz ausgeblendet */
+.hzkm>.hzkv{flex:none}.hzkm>.hzkv:not(.tx){overflow:visible;text-overflow:clip}
+.hzkm>.hzkg{flex:0 1 auto;min-width:0;overflow:hidden;display:flex;justify-content:flex-end}.hzkm>.hzkg>*{max-width:100%;height:auto}.hzkg.l{width:100%}.hzkg.l svg{width:100%;height:44px}
 .hzkr .bg{fill:none;stroke:var(--line);stroke-width:5}.hzkr .fg{fill:none;stroke:var(--zc);stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .8s}
 .hzksp{width:78px;height:32px;overflow:visible}.hzksp .l{fill:none;stroke:var(--zc);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}.hzksp .a{fill:color-mix(in srgb,var(--zc) 14%,transparent)}.hzksp .d{fill:var(--zc)}
 .hzk.z-off{background:rgba(127,127,127,.05);border-color:var(--line)}.hzk.z-off .hzki{filter:grayscale(1);opacity:.5}.hzk.z-off .hzkv{color:var(--mut);font-size:1.4rem}.hzk.z-off .hzdot{opacity:.5}

@@ -4,10 +4,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2b4] - 2026-12-09
 
-Vierte Testversion nach Stabil 2026.12.1: Die Kopfleiste rutscht am iPhone nicht mehr unter die Statusleiste.
+Vierte Testversion nach Stabil 2026.12.1: Die Kopfleiste rutscht am iPhone nicht mehr unter die Statusleiste, Werte in den Startseiten-Kacheln werden nicht mehr abgeschnitten.
 
 ### Behoben
 - **Kopfleiste am iPhone (HA-App):** Beim Scrollen blieb die Kopfleiste halb unter der Statusleiste (Uhrzeit, Akku) stehen, und Inhalte schienen durch. Sie bleibt jetzt unterhalb der Statusleiste stehen, der Streifen darüber ist in Kopfleisten-Farbe gefüllt. Am Desktop und in Geräten ohne Statusleisten-Rand ändert sich nichts
+- **Startseite · Werte in Kacheln vollständig:** Werte wie „14 Räume“, „0,4 kW“ oder „43,2 ct“ wurden neben einer Grafik mit „…“ abgeschnitten. Der Wert steht jetzt immer ganz da, die Grafik daneben wird bei Bedarf kleiner
 
 ## [2026.12.2b3] - 2026-12-09
 
