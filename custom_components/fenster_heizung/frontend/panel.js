@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n30","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig","Behoben: Kopfleiste am Handy · Modul 1"],"c":[]},{"v":"2026.12.2n29","d":"2026-12-09","t":["Kopfleiste am Handy · kein doppelter Titel","Kopfleiste am Handy · flacher","Behoben: Modul 19 · Strom-Reiter wackelt nicht mehr"],"c":[]},{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]}];
+const REL = [{"v":"2026.12.2n31","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]},{"v":"2026.12.2n30","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig","Behoben: Kopfleiste am Handy · Modul 1"],"c":[]},{"v":"2026.12.2n29","d":"2026-12-09","t":["Kopfleiste am Handy · kein doppelter Titel","Kopfleiste am Handy · flacher","Behoben: Modul 19 · Strom-Reiter wackelt nicht mehr"],"c":[]},{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n30";
+const FE_VER = "2026.12.2n31";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -861,7 +861,11 @@ button{font:inherit;color:inherit}
   background:var(--app-header-background-color,var(--card));color:var(--app-header-text-color,var(--primary-text-color));border-bottom:1px solid var(--line)}
 /* 2026.12.2: In der HA-App am iPhone reicht die Seite unter die Statusleiste. Die Kopfleiste klebt deshalb unterhalb davon,
    und der Streifen darüber wird in Kopfleisten-Farbe gefüllt, damit nichts durchscheint. */
-.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
+.bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--primary-background-color,#0f1419);pointer-events:none}
+/* Kopfleiste am Handy immer deckend und immer obenauf: Farbthemen (Meer, Abend) legen ihren Verlauf auf eine feste Grundfarbe,
+   und eine eigene Ebene verhindert, dass animierte Diagramme am iPhone über die klebende Leiste gezeichnet werden. */
+.bar.nar{-webkit-transform:translateZ(0);transform:translateZ(0)}
+:host(.spg-meer) .bar.nar,:host(.spg-abend) .bar.nar{background-color:var(--app-header-background-color,var(--card))}
 .bar .ib0{background:none;border:0;padding:6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;

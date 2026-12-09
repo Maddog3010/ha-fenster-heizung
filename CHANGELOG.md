@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n31] - 2026-12-09
+
+Einunddreißigste next-Version nach Stabil 2026.12.1: Kopfleiste am Handy wieder deckend. Nur mit Sponsor Max in next sichtbar.
+
+### Behoben
+- **Kopfleiste am Handy deckend:** Mit den Sponsor-Farbthemen „Meer“ und „Abend“ war die Kopfleiste halb durchsichtig. Seit sie unterhalb der Statusleiste stehen bleibt, schienen Inhalte beim Scrollen deutlich durch, und am iPhone wurden Diagramm-Säulen sogar darüber gezeichnet. Die Kopfleiste hat jetzt eine feste Grundfarbe unter dem Farbverlauf, liegt immer obenauf, und der Streifen unter der Statusleiste ist in Hintergrundfarbe gefüllt. Am Desktop ändert sich nichts
+
 ## [2026.12.2n30] - 2026-12-09
 
 Dreißigste next-Version nach Stabil 2026.12.1: Die Kopfleiste rutscht am iPhone nicht mehr unter die Statusleiste, Werte in den Startseiten-Kacheln werden nicht mehr abgeschnitten. Nur mit Sponsor Max in next sichtbar.
