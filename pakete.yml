@@ -24,8 +24,8 @@
 
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.3
-beta: 2026.12.2b8
+main: 2026.12.1.4
+beta: 2026.12.2b9
 next: 2026.12.2n32
 
 pakete:
@@ -399,3 +399,19 @@ pakete:
     getestet: 2026-12-09
     status: offen
     weglassen: Regen-Melder und Regenmenge einer Wetterstation lassen sich in Modul 9 nicht wählen; Modul 10 rechnet weiter mit der Regenrate.
+  - id: notify-dienst-fehlt
+    name: "Modul 1 – fehlender Benachrichtigungsdienst wird übersprungen statt Fehler"
+    art: korrektur
+    modul: 1
+    kanal: beide
+    versionen: [2026.12.2b9]
+    commits:
+      beta: ["fc1043a"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    schon_in_main: [custom_components/fenster_heizung/__init__.py]   # per Hotfix 2026.12.1.4 schon in main
+    weglassen: Ein nicht mehr vorhandener Benachrichtigungsdienst im Raum erzeugt weiter „ServiceNotFound“-Fehlerberichte.
