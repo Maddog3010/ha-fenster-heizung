@@ -71,7 +71,12 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 @media (prefers-reduced-motion:reduce){.s2lv *{animation:none!important}}
 .s2efb{margin:0 0 8px}.s2efb .efbar{max-width:none;height:10px}.s2efb .efleg{margin-top:6px;font-size:.78rem;font-weight:650}.s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
 /* Kopfleiste in Next: Plakette „NEXT | Version“ in eigener Zeile, Logo mit blauem Ring */
-.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
+.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:5px}
+/* n29: Kopfleiste geglättet – keine Trennlinie mehr, „nur Sponsor Max“ mit Trennpunkt, am Handy Plakette und Modulversion in einer Zeile */
+.brand .nxm::before{content:"·";margin-right:6px}
+@media (max-width:600px){.brand span:has(.nxb) .nxm,.brand span:has(.nxb) .tag{display:none}.brand div span:has(.nxb){margin-top:4px;gap:5px}}
+/* n29: Hat das Modul einen Kopf mit Bild (Look J), steht der Name dort groß – die Kopfleiste zeigt dann nur „Modul …“ */
+.brand b.nxkurz{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}.brand b.nxkurz .mvb{font-size:.7rem}
 .brand:has(.nxb) .blogo{box-shadow:0 0 0 2px var(--slate),0 0 14px color-mix(in srgb,var(--slate) 35%,transparent)}
 .brand .ver.nxb{order:-1;display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--slate);background:transparent;padding:0;margin:0;cursor:pointer;color:var(--primary-text-color)}
 .brand .ver.nxb::before{content:none!important}

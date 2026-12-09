@@ -60,6 +60,17 @@
     const ev = E ? `<button class="s2r" data-act="hzgo" data-k="ev"><span class="s2ri">${ic("car", 20)}</span><span class="s2rx"><b>${esc(E.name || "E-Auto")}</b><small>${E.chg ? "lädt" : "steht"}</small></span><span class="s2rv">${E.est ? "≈ " : ""}${num(E.soc, 0)} %</span></button>` : "";
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
   }
+  /* n29: Doppelten Titel vermeiden. Steht oben im Modul ein Kopf mit Bild (Look J) mit dem Modulnamen, zeigt die Kopfleiste nur noch „Modul …“. */
+  _nxKopfKurz(sr) {
+    if (!sr || !vnext(this._ver)) return;
+    const main = sr.getElementById("main"), b = main && main.querySelector(".bar .brand b"), mn = b && b.querySelector(".mn");
+    const kopf = main && main.querySelector(".wrap > .s2kopf.s2j");
+    if (!b || !mn || !kopf) return;
+    const nr = mn.textContent.replace(/[\s–-]+$/, "").trim();
+    if (!nr) return;
+    b.title = b.textContent.trim(); b.textContent = nr; b.classList.add("nxkurz");
+    const mv = main.querySelector(".bar .brand span .mvb"); if (mv) b.appendChild(mv);   /* Modulversion neben „Modul …“, die Kopfleiste wird eine Zeile flacher */
+  }
   /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, große Zahl, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
   /* Look (Farbe, Symbol, Szene) eines Moduls, auch für Add-ons */
   _s2Look(id) { return S2LOOK[id] || S2LOOK_DEF; }

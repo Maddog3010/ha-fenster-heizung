@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n29] - 2026-12-09
+
+Neunundzwanzigste next-Version nach Stabil 2026.12.1: Die Kopfleiste ist geglättet, und der Strom-Reiter in Modul 19 springt nicht mehr. Nur mit Sponsor Max in next sichtbar.
+
+### Geändert
+- **Kopfleiste · kein doppelter Titel:** Hat ein Modul oben den Kopf mit Bild, steht der Name dort groß. Die Kopfleiste zeigt dann nur noch „Modul 9“ mit der Modulversion daneben (der volle Name erscheint beim Darüberfahren). Module ohne Bild-Kopf zeigen den Namen wie bisher
+- **Kopfleiste · glatter:** Die Trennlinie unter dem Titel entfällt. Auf dem Handy stehen nur noch Titel und Plakette „NEXT | Version“ – „nur Sponsor Max“ und die Kurzbeschreibung entfallen dort, die Kopfleiste ist eine Zeile flacher. Auf dem Desktop trennt ein Punkt „nur Sponsor Max“ von der Beschreibung
+
+### Behoben
+- **Modul 19 · Strom-Reiter wackelt nicht mehr:** Die Werte kommen in mehreren Schritten. War ein Zwischenstand kürzer, schob sich die Seite auf dem Handy ganz unten einmal hoch. Die Höhe je Zeitraum wird jetzt gehalten, solange nachgeladen wird (gleiche Korrektur wie in 2026.12.2b3)
+
 ## [2026.12.2n28] - 2026-12-08
 
 Achtundzwanzigste next-Version nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite. Nur mit Sponsor Max in next sichtbar.

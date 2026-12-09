@@ -817,9 +817,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]},{"v":"2026.12.2n22","d":"2026-12-08","t":["Sponsor Max · Wächter","Sponsor Max · Haus-Autopilot","Add-ons"],"c":[]},{"v":"2026.12.2n21","d":"2026-12-08","t":["Modul 1 · Anwesenheit","Modul 1 · Luftentfeuchter","Kern"],"c":[]}];
+const REL = [{"v":"2026.12.2n29","d":"2026-12-09","t":["Kopfleiste · kein doppelter Titel","Kopfleiste · glatter","Behoben: Modul 19 · Strom-Reiter wackelt nicht mehr"],"c":[]},{"v":"2026.12.2n28","d":"2026-12-08","t":["Alle Module · Zurück zur Startseite","Behoben: Changelog"],"c":[]},{"v":"2026.12.2n27","d":"2026-12-08","t":["Behoben: Modul 1 · Fenster & Heizung","Behoben: Modul 3 · Energie","Behoben: Module mit Labs-Karten (zum Beispiel Modul 15 · Wartung)"],"c":[]},{"v":"2026.12.2n26","d":"2026-12-08","t":["Modul 8 · Elektroauto & Wallbox","Modul 14 · Tarif","Kern"],"c":[]},{"v":"2026.12.2n25","d":"2026-12-08","t":["Sponsor Max · Briefing","Modul 14 · Tarif","Modul 4 · Gerätestrom"],"c":[]},{"v":"2026.12.2n24","d":"2026-12-08","t":["Sponsor Max · Briefing","Module 3 und 19 · Energiebuch","Kern"],"c":[]},{"v":"2026.12.2n23","d":"2026-12-08","t":["Sponsor Max · Briefing","Kern","Die anderen Bausteine und weitere Abnehmer folgen schrittweise; erst wenn alle umgestellt sind, kann der alte Weg entfallen (P4)"],"c":[]},{"v":"2026.12.2n22","d":"2026-12-08","t":["Sponsor Max · Wächter","Sponsor Max · Haus-Autopilot","Add-ons"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n28";
+const FE_VER = "2026.12.2n29";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4556,7 +4556,12 @@ button.s2st{border:0;background:none;padding:0;cursor:pointer;min-height:44px;di
 @media (prefers-reduced-motion:reduce){.s2lv *{animation:none!important}}
 .s2efb{margin:0 0 8px}.s2efb .efbar{max-width:none;height:10px}.s2efb .efleg{margin-top:6px;font-size:.78rem;font-weight:650}.s2mu.saiB{padding-top:34px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,#e05a6b 30%,var(--line))}.s2mu .s2pills.first{margin:0 0 6px}.s2kopf.saiB{padding:30px 12px 12px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,#e05a6b 10%,transparent),transparent 60%);border:1px solid color-mix(in srgb,#e05a6b 30%,var(--line))}.s2pills.first{margin:0 0 10px}.s2kopf .chip.saiC,.s2mu .chip.saiC{background:rgba(127,127,127,.08);border:1px solid var(--line);color:var(--primary-text-color)}
 /* Kopfleiste in Next: Plakette „NEXT | Version“ in eigener Zeile, Logo mit blauem Ring */
-.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--teal) 22%,transparent)}
+.brand div span:has(.nxb){display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip;margin-top:5px}
+/* n29: Kopfleiste geglättet – keine Trennlinie mehr, „nur Sponsor Max“ mit Trennpunkt, am Handy Plakette und Modulversion in einer Zeile */
+.brand .nxm::before{content:"·";margin-right:6px}
+@media (max-width:600px){.brand span:has(.nxb) .nxm,.brand span:has(.nxb) .tag{display:none}.brand div span:has(.nxb){margin-top:4px;gap:5px}}
+/* n29: Hat das Modul einen Kopf mit Bild (Look J), steht der Name dort groß – die Kopfleiste zeigt dann nur „Modul …“ */
+.brand b.nxkurz{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}.brand b.nxkurz .mvb{font-size:.7rem}
 .brand:has(.nxb) .blogo{box-shadow:0 0 0 2px var(--slate),0 0 14px color-mix(in srgb,var(--slate) 35%,transparent)}
 .brand .ver.nxb{order:-1;display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--slate);background:transparent;padding:0;margin:0;cursor:pointer;color:var(--primary-text-color)}
 .brand .ver.nxb::before{content:none!important}
@@ -5765,7 +5770,7 @@ class FensterHeizungPanel extends HTMLElement {
     /* Seitenposition merken: ändert sich beim Neuaufbau die Höhe (Daten laden nach, Zeilen kommen oder gehen), schiebt der Browser die Seite sonst ein Stück – besonders ganz unten ruckt es dann einmal */
     const sc = this._scrollEl(), sy = sc ? sc.scrollTop : 0, sh = sc ? sc.scrollHeight : 0;
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
-    try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
+    try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
@@ -14814,6 +14819,17 @@ class FensterHeizungPanel extends HTMLElement {
     const net = N.exp > 0 ? t("Netz", `${num(N.exp / 1000, 1)} kW`, "Einspeisung", "green") : t("Netz", `${num(N.imp / 1000, 1)} kW`, N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "amber" : "");
     const ev = E ? `<button class="s2r" data-act="hzgo" data-k="ev"><span class="s2ri">${ic("car", 20)}</span><span class="s2rx"><b>${esc(E.name || "E-Auto")}</b><small>${E.chg ? "lädt" : "steht"}</small></span><span class="s2rv">${E.est ? "≈ " : ""}${num(E.soc, 0)} %</span></button>` : "";
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}</div>` : ""}<div class="lugrid">${net}${t("Haus", `${num(N.house / 1000, 1)} kW`, "Verbrauch", "")}${t("Solar", `${num(N.pv / 1000, 1)} kW`, N.pv > 50 ? "erzeugt" : "aus", N.pv > 50 ? "green" : "")}${N.soc != null ? t("Speicher", `${num(N.soc, 0)} %`, N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "") : ""}</div></div>${ev ? `<div class="card s2c s2ev">${ev}</div>` : ""}`;
+  }
+  /* n29: Doppelten Titel vermeiden. Steht oben im Modul ein Kopf mit Bild (Look J) mit dem Modulnamen, zeigt die Kopfleiste nur noch „Modul …“. */
+  _nxKopfKurz(sr) {
+    if (!sr || !vnext(this._ver)) return;
+    const main = sr.getElementById("main"), b = main && main.querySelector(".bar .brand b"), mn = b && b.querySelector(".mn");
+    const kopf = main && main.querySelector(".wrap > .s2kopf.s2j");
+    if (!b || !mn || !kopf) return;
+    const nr = mn.textContent.replace(/[\s–-]+$/, "").trim();
+    if (!nr) return;
+    b.title = b.textContent.trim(); b.textContent = nr; b.classList.add("nxkurz");
+    const mv = main.querySelector(".bar .brand span .mvb"); if (mv) b.appendChild(mv);   /* Modulversion neben „Modul …“, die Kopfleiste wird eine Zeile flacher */
   }
   /* Baustein: Modulkopf (Titel, Untertitel, Statuschip, große Zahl, Kennzahlen-Reihe, optional Knöpfe) für Module in Next */
   /* Look (Farbe, Symbol, Szene) eines Moduls, auch für Add-ons */
