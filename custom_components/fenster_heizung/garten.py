@@ -430,6 +430,15 @@ def rain_add(buckets: dict[str, float], now: datetime, mm: float) -> None:
         del buckets[k]
 
 
+def rain_delta(last: float | None, cur: float) -> float:
+    """Zuwachs eines Regenmengen-Sensors. Erster Wert und Rücksprung (Tageswechsel, Zähler zurückgesetzt) zählen nicht,
+    unplausible Sprünge über 50 mm in 30 Sekunden auch nicht."""
+    if last is None or cur < last:
+        return 0.0
+    d = cur - last
+    return round(d, 2) if 0 < d <= 50 else 0.0
+
+
 def rain_last(buckets: dict[str, float], now: datetime, hours: int = 24) -> float:
     """Regenmenge der letzten Stunden (aus den selbst gezählten Stunden-Werten)."""
     cut = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H")
@@ -497,7 +506,7 @@ def wx_decide(wx: dict[str, Any], zone: dict[str, Any], cur: dict[str, Any] | No
     has_soil = bool(zone.get("soil")) and soil is not None
     if not (has_soil and soil < zone.get("soil_min", SOIL_MIN_DEFAULT)):   # trockener Boden: Regen zählt nicht
         rate = cur.get("rain")
-        if wx["rain_now"] and (cur.get("cond") in WET_CONDS or (isinstance(rate, (int, float)) and rate >= 0.1)):
+        if wx["rain_now"] and (cur.get("cond") in WET_CONDS or cur.get("wet") is True or (isinstance(rate, (int, float)) and rate >= 0.1)):
             return "Regen jetzt"
         if soon_mm is not None and soon_mm > wx["rain_soon"]:
             return f"Regen bald ({_n(soon_mm)} mm)"
@@ -954,6 +963,7 @@ class GartenManager:
         self._leak_last = 0.0
         self._alert_last: dict[str, float] = {}
         self._wx_last = 0.0
+        self._rs_last: float | None = None  # letzter Stand des Regenmengen-Sensors (Modul 9)
         self._wx_saved = 0.0
         self._wx_gap_until = 0.0
         self._pump_timer = None
@@ -1441,9 +1451,17 @@ class GartenManager:
         nl = self._now_local()
         if isinstance(cur.get("temp"), (int, float)):
             tmax_add(self.st["tmax"], nl.date(), cur["temp"])
-        rate = cur.get("rain")
-        if isinstance(rate, (int, float)) and rate > 0:
-            rain_add(self.st["rain"], nl, float(rate) * min(max(now - last, 0.0), 120.0) / 3600.0)
+        rs = cur.get("rainsum")
+        if isinstance(rs, (int, float)):  # gemessene Regenmenge: Zuwachs seit der letzten Messung zählt (Zähler oder Tagessumme)
+            d = rain_delta(self._rs_last, float(rs))
+            self._rs_last = float(rs)
+            if d:
+                rain_add(self.st["rain"], nl, d)
+        else:
+            self._rs_last = None
+            rate = cur.get("rain")
+            if isinstance(rate, (int, float)) and rate > 0:
+                rain_add(self.st["rain"], nl, float(rate) * min(max(now - last, 0.0), 120.0) / 3600.0)
         if now - self._wx_saved >= WX_SAVE_S:
             self._wx_saved = now
             self._save()

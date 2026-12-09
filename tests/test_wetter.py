@@ -646,6 +646,17 @@ def test_schneller_warnen():
     run(go())
 
 
+
+def test_wetterstation_regen_melder_und_menge():
+    assert [W.wet_state(x) for x in ("Nass", "wet", "on", "Trocken", "dry", "off", "unknown", None)] == [True, True, True, False, False, False, None, None]
+    assert W.to_mm("1,5", "mm") == 1.5 and W.to_mm("1", "in") == 25.4 and W.to_mm("-1", "mm") is None and W.to_mm("x", "mm") is None
+    c = W.clean_cfg({"wet": "sensor.ws90_feuchte", "rainsum": "sensor.ws90_niederschlagsmenge", "win": {"on": True}})
+    assert c["wet"] == "sensor.ws90_feuchte" and c["rainsum"] == "sensor.ws90_niederschlagsmenge" and c["win"]["wet"] is True
+    assert W.clean_cfg({"wet": "light.x", "win": {"wet": False}})["wet"] == "" and W.clean_cfg({"win": {"wet": False}})["win"]["wet"] is False
+    c = W.clean_cfg({"warn": {"frost": {"on": True, "ice": True, "ice_temp": 1}}})
+    dry = {"temp": 0.5, "cond": "cloudy", "rain": 0, "hum": 70}
+    assert W.icy(c, dry) is False and W.icy(c, {**dry, "wet": True}) is True   # Glätte: Regen-Melder nass reicht
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

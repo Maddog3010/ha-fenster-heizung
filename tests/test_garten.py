@@ -1184,3 +1184,15 @@ def test_fehler_meldung_mit_push_und_begrenzung():
         with pytest.raises(mod.GartenFehler):
             await m.async_alert_test()
     _run(go())
+
+
+
+def test_regenmenge_sensor_zuwachs_und_nass():
+    assert g.rain_delta(None, 3.0) == 0.0          # erster Wert: nur merken
+    assert g.rain_delta(3.0, 3.4) == 0.4
+    assert g.rain_delta(3.4, 0.0) == 0.0           # Tageswechsel / Zähler zurückgesetzt
+    assert g.rain_delta(0.0, 80.0) == 0.0          # unplausibler Sprung
+    wx = dict(g.WX_DEFAULT)
+    cur = {"temp": 8.0, "wind": 5.0, "cond": "cloudy", "rain": 0.0}
+    assert g.wx_decide(wx, {}, cur, None, 0.0, None) == ""
+    assert g.wx_decide(wx, {}, {**cur, "wet": True}, None, 0.0, None) != ""   # Regen-Melder nass: aussetzen

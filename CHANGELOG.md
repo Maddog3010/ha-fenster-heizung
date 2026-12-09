@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b8] - 2026-12-09
+
+Achte Testversion nach Stabil 2026.12.1: Mehr aus der eigenen Wetterstation (z. B. Ecowitt WS90).
+
+### Neu
+- **Modul 9 · Regen-Melder (v1.1):** Unter Einstellungen → Modul 9 → Warnungen → „Wetterstation (optional)“ lässt sich der Nass/Trocken-Melder der Station wählen (bei der WS90 „Feuchte“). Springt er auf „nass“, steht „Es fängt an zu regnen“ im Protokoll, und bei eingeschalteter Fenster-Erinnerung kommt einmal eine Meldung mit den offenen Fenstern (abschaltbar unter Meldungen → „Wenn es zu regnen beginnt“). Nässe vom Melder zählt außerdem für die Glätte-Warnung
+- **Modul 9 · Regenmenge (mm):** Ebenfalls unter „Wetterstation“ wählbar: der gemessene Regen als Zähler oder Tagessumme (bei der WS90 „Niederschlagsmenge“)
+- **Modul 10 · gemessener Regen:** Ist eine Regenmenge gewählt, rechnet der Garten „Regen der letzten 24 h“ mit dem Zuwachs dieses Sensors statt mit der Regenrate. Ein Rücksprung (Tageswechsel) zählt nicht. Meldet der Regen-Melder „nass“, setzt „Regen jetzt“ die Bewässerung aus
+
 ## [2026.12.2b7] - 2026-12-09
 
 Siebte Testversion nach Stabil 2026.12.1: KEBA-Wallboxen direkt im Heimnetz – auch der SolarEdge EV Charger.
