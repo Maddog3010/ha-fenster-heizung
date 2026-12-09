@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b3] - 2026-12-09
+
+Dritte Testversion nach Stabil 2026.12.1: Der Strom-Reiter in Modul 19 springt beim Nachladen nicht mehr.
+
+### Behoben
+- **Modul 19 · Strom-Reiter wackelt nicht mehr:** Die Werte kommen in mehreren Schritten (Stunden, 5 Minuten, Haus-Energiebuch, Modul 4 und 8). War ein Zwischenstand kürzer, schob sich die Seite auf dem Handy ganz unten einmal hoch. Die Höhe je Zeitraum wird jetzt gehalten, solange nachgeladen wird – die Seite wird dabei nur länger, nie kürzer. Beim Wechsel auf einen anderen Zeitraum bleibt sie so hoch wie vorher, bis die neuen Werte da sind
+
 ## [2026.12.2b2] - 2026-12-08
 
 Zweite Testversion nach Stabil 2026.12.1: Aus jedem Modul mit einem Tipp zurück zur Startseite, und die Kopfleiste der Beta bekommt die Plakette wie next.

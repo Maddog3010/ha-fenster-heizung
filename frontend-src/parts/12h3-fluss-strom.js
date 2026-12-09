@@ -215,7 +215,28 @@
     const L = (H.events || []).slice().sort((a, b) => b.peak - a.peak).slice(0, 6).sort((a, b) => a.s - b.s), hm = (t) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     return `<div class="card"><div class="efh2">${ic("alert", 16)}Ereignisse · Netzbezug-Spitzen</div>${L.length ? L.map((e) => `<div class="efsv" style="--c:#f87171"><span class="efsvt"><b>${hm(e.s)}${e.e - e.s > 6e5 ? ` – ${hm(e.e)}` : ""}</b><small>${esc(this._efxEvTxt(e))}</small></span><span class="efsvv"><b>${(Math.round(e.kwh * 10) / 10).toLocaleString("de-DE")} kWh</b><small class="efsvu">aus dem Netz</small></span></div>`).join("") : `<div class="mut sm">Heute gab es keine Spitze über 1 kW aus dem Netz.</div>`}<div class="efsvf">Ab 1 kW aus dem Netz. Die Geräte sind die, die in dieser Zeit am meisten liefen – gerechnet aus den Leistungswerten der Kacheln.</div></div>`;
   }
+  /* Strom-Reiter ohne Wackeln (2026.12.2b3): Die Werte kommen in Schritten (Stunden, 5 Minuten, Energiebuch, Modul 4/8).
+     Jeder Schritt baut die Seite neu; war ein Zwischenstand kürzer, schob der Browser die Seite ganz unten einmal hoch.
+     Die Höhe wird je Zeitraum gemerkt und als Mindesthöhe gehalten, solange noch nachgeladen wird – die Seite wird nur länger, nie kürzer. */
   _efStrom(narrow) {
+    const P = this._efP(), k = P.range + ":" + P.off, h = this._efStrMin(k);
+    setTimeout(() => this._efStrMeasure(k), 0);
+    return `<div class="efstr"${h ? ` style="min-height:${h}px"` : ""}><div class="efstri">${this._efStrom0(narrow)}</div></div>`;
+  }
+  _efStrBusy() { return !!(this._efStBusy || this._efLkBusy); }
+  /* Mindesthöhe: was der Zeitraum schon einmal hoch war; bei einem neuen Zeitraum, solange er lädt, so hoch wie der letzte fertige */
+  _efStrMin(k) {
+    const hs = (this._efStrH = this._efStrH || { fin: {} });
+    return Math.max(hs[k] || 0, this._efStrBusy() && !hs.fin[k] ? hs._last || 0 : 0);
+  }
+  _efStrMeasure(k) {
+    const sr = this.shadowRoot, el = sr && sr.querySelector(".efstri"), P = this._efPr; if (!el || !P || P.range + ":" + P.off !== k) return;
+    const h = Math.ceil(el.offsetHeight); if (!h) return;
+    const hs = (this._efStrH = this._efStrH || { fin: {} });
+    hs[k] = Math.max(hs[k] || 0, h); if (!this._efStrBusy()) { hs.fin[k] = true; hs._last = hs[k]; }
+    const o = el.parentNode, m = this._efStrMin(k); if (o && parseInt(o.style.minHeight || "0", 10) !== m) o.style.minHeight = m + "px";
+  }
+  _efStrom0(narrow) {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P), RG = [["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]];
     const nav = `<div class="efpn"><div class="seg oseg">${RG.map(([k, l]) => `<button class="${P.range === k ? "sel" : ""}" data-act="efxrng" data-k="${k}">${l}</button>`).join("")}</div><div class="efpnv"><button class="ibtn" data-act="efxoff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(this._efPLbl(P, R))}</b><button class="ibtn" data-act="efxoff" data-k="1" ${P.off >= 0 ? "disabled" : ""} aria-label="Weiter">›</button></div></div>`;
     if (!this._efxPowIds(Object.values(c.nodes).filter((n) => n.on)).length) return `${nav}<div class="card empty">${ic("energy", 34)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Keine Leistungssensoren</div>Der Strom-Reiter rechnet mit den Leistungssensoren deiner Kacheln. Lege sie unter „Einrichten“ fest.</div>`;
