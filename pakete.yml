@@ -25,8 +25,8 @@
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
-beta: 2026.12.2b3
-next: 2026.12.2n29
+beta: 2026.12.2b4
+next: 2026.12.2n30
 
 pakete:
 
@@ -736,4 +736,19 @@ pakete:
     getestet: 2026-12-09
     status: nur-next
     weglassen: Am Handy zeigt die Kopfleiste den Modulnamen doppelt (Kopfleiste und Bild-Kopf) und bleibt drei Zeilen hoch. Der Desktop ist nicht betroffen.
+  - id: kopf-statusleiste
+    name: "Kopfleiste bleibt am iPhone unterhalb der Statusleiste"
+    art: korrektur
+    modul: "alle"
+    kanal: beide
+    versionen: [2026.12.2n30]
+    commits:
+      next: ["1b0514a"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: In der HA-App am iPhone rutscht die Kopfleiste beim Scrollen halb unter die Statusleiste.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
