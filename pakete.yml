@@ -722,18 +722,18 @@ pakete:
     status: offen
     weglassen: Auf dem Handy springt die Seite im Strom-Reiter beim Nachladen weiter einmal ganz unten.
   - id: kopf-glaetten
-    name: "Kopfleiste in next: kein doppelter Titel, keine Trennlinie, am Handy flacher"
+    name: "Kopfleiste in next am Handy: kein doppelter Titel, keine Trennlinie, eine Zeile flacher"
     art: optik
     modul: "alle"
     kanal: next
     versionen: [2026.12.2n29]
     commits:
-      next: ["6ffdf93"]
+      next: ["6ffdf93", "a2634b1"]
     braucht: []
     ruhend: []
     risiko: gering
     ab_werk: an
     getestet: 2026-12-09
     status: nur-next
-    weglassen: Die Kopfleiste zeigt den Modulnamen doppelt (Kopfleiste und Bild-Kopf) und bleibt am Handy drei Zeilen hoch.
+    weglassen: Am Handy zeigt die Kopfleiste den Modulnamen doppelt (Kopfleiste und Bild-Kopf) und bleibt drei Zeilen hoch. Der Desktop ist nicht betroffen.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
