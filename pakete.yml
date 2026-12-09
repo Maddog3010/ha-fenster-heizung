@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-07
+stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
-beta: 2026.12.2b2
+beta: 2026.12.2b3
 next: 2026.12.2n1
 
 pakete:
@@ -303,6 +303,21 @@ pakete:
     getestet: 2026-12-08
     status: nur-zweig
     weglassen: Betrifft nur die Anzeige der Beta-Version; stabile Versionen zeigen weiter „Version …“.
+  - id: m19-wackeln
+    name: "Modul 19 – Strom-Reiter wackelt beim Nachladen nicht mehr"
+    art: korrektur
+    modul: 19
+    kanal: beide
+    versionen: [2026.12.2b3]
+    commits:
+      beta: ["2d19360"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: Auf dem Handy springt die Seite im Strom-Reiter beim Nachladen weiter einmal ganz unten.
 
   # Reine Versionswechsel, nie übernehmen
   - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
