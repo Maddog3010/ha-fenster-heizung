@@ -65,7 +65,7 @@
     if (!sr || !vnext(this._ver)) return;
     try { if (!window.matchMedia("(max-width:600px)").matches) return; } catch (_) { return; }   /* nur am Handy, der Desktop bleibt wie bisher */
     const main = sr.getElementById("main"), b = main && main.querySelector(".bar .brand b"), mn = b && b.querySelector(".mn");
-    const kopf = main && main.querySelector(".wrap > .s2kopf.s2j");
+    const kopf = main && main.querySelector(".s2kopf.s2mod.s2j");   /* Modul-Kopf mit Bild, egal wie tief eingebettet (Modul 1 legt ihn in eigene Abschnitte) */
     if (!b || !mn || !kopf) return;
     const nr = mn.textContent.replace(/[\s–-]+$/, "").trim();
     if (!nr) return;
