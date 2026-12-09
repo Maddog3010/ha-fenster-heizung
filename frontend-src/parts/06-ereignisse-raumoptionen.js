@@ -128,7 +128,7 @@
     else if (a.startsWith("adx")) this._adxAct(a, b);
     else if (a.startsWith("lix")) { if (this._lixAct) this._lixAct(a, b); }
     else if (a.startsWith("tgx")) this._tgxAct(a, b);
-    else if (a.startsWith("efx")) this._efxAct(a, b);
+    else if (a.startsWith("efx") || a.startsWith("efn")) this._efxAct(a, b);   /* efn…: Neue Ansicht von Modul 19 (Zeitreise, Blick nach vorn, Anordnen) */
     else if (a.startsWith("hz")) this._hzAct(a, b);
     else if (a === "mphide" || a === "mpdhide" || a === "mpreset") this._mpAct(a, b);
     else if (a.startsWith("tm") && a !== "tmin") this._tmAct(a, b);
