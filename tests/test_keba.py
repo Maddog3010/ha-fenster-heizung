@@ -118,6 +118,12 @@ def test_config():
     assert C.wbx_ready({"wbx": w, "ip": ""}) is False
 
 
+def test_known_names_ohne_keba():
+    n = A.known_names()
+    assert "KEBA KeContact" not in n and "Easee" in n and n == sorted(n, key=str.lower)
+    assert len(n) == len(set(n)) and "go-e (über HA)" in n
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):
