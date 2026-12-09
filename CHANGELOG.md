@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.1] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: zwei Anzeigefehler am Handy.
+
+### Behoben
+- **Kopfleiste am iPhone (HA-App):** Beim Scrollen blieb die Kopfleiste halb unter der Statusleiste (Uhrzeit, Akku) stehen, und Inhalte schienen durch. Sie bleibt jetzt unterhalb der Statusleiste stehen, der Streifen darüber ist in Kopfleisten-Farbe gefüllt. Am Desktop ändert sich nichts
+- **Startseite · Werte in Kacheln vollständig:** Werte wie „14 Räume“, „0,4 kW“ oder „43,2 ct“ wurden neben einer Grafik mit „…“ abgeschnitten. Der Wert steht jetzt immer ganz da, die Grafik daneben wird bei Bedarf kleiner
+
 ## [2026.12.1] - 2026-12-07
 
 Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
