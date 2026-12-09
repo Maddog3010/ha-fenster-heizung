@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n33] - 2026-12-09
+
+Testversion next: Korrektur der Fenster-offen-Benachrichtigung (auch als Hotfix 2026.12.1.4).
+
+### Behoben
+- **Modul 1 · Fenster-offen-Benachrichtigung:** War im Raum ein Benachrichtigungsdienst gewählt, den es nicht mehr gibt (z. B. nach dem Neueinrichten der Handy-App heißt `notify.mobile_app_…` anders), brach das Senden mit „ServiceNotFound“ ab und erzeugte einen Fehlerbericht. Der fehlende Dienst wird jetzt übersprungen, die übrigen Dienste bekommen die Nachricht weiter. Im Raum erscheint ein Hinweis, den Dienst in den Raum-Einstellungen neu zu wählen
+
 ## [2026.12.2n32] - 2026-12-09
 
 Zweiunddreißigste next-Version nach Stabil 2026.12.1: Zeitreise in Modul 19 und Kacheln mit langem Text. Nur mit Sponsor Max in next sichtbar.
