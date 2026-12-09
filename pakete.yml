@@ -25,8 +25,8 @@
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1
-beta: 2026.12.2b3
-next: 2026.12.2n1
+beta: 2026.12.2b4
+next: 2026.12.2n30
 
 pakete:
 
@@ -321,3 +321,18 @@ pakete:
 
   # Reine Versionswechsel, nie übernehmen
   - { id: version-2026.12.2, name: Neue Nummern 2026.12.2b1 / 2026.12.2n1, art: technik, modul: alle, commits: { beta: ["fd76136"], next: ["0dc0ee3"] }, status: nur-zweig }
+  - id: kopf-statusleiste
+    name: "Kopfleiste bleibt am iPhone unterhalb der Statusleiste"
+    art: korrektur
+    modul: "alle"
+    kanal: beide
+    versionen: [2026.12.2b4]
+    commits:
+      beta: ["afb8b27"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: In der HA-App am iPhone rutscht die Kopfleiste beim Scrollen halb unter die Statusleiste.
