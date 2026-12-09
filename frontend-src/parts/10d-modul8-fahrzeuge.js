@@ -9,7 +9,7 @@
     const plug = (id, cur) => `<div class="mut sm" style="margin-top:8px">Beim Anstecken<small style="display:block">${(cur || "last") === "last" ? "Der zuletzt gewählte Modus bleibt." : "Jede neue Ladung startet mit diesem Modus. Umstellen während der Ladung gilt bis zum Abstecken."}</small></div><div class="gschips" style="margin:6px 0">${PLUG.map(([k, l]) => `<button class="gsch ${(cur || "last") === k ? "sel" : ""}" data-act="wbrplug" data-v="${id}" data-k="${k}" aria-pressed="${(cur || "last") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>`;
     const lim = (id, val) => `<div class="vrow"><span>Ladelimit</span><div class="step" style="flex:none"><button data-act="wbrlim" data-v="${id}" data-s="-5" aria-label="weniger" ${adm ? "" : "disabled"}>${ic("minus", 18)}</button><b>${val} %</b><button data-act="wbrlim" data-v="${id}" data-s="5" aria-label="mehr" ${adm ? "" : "disabled"}>${ic("plus", 18)}</button></div></div>`;
     const used = new Set(c.vehicles.flatMap((x) => x.ids));
-    const owner = (i) => c.vehicles.find((x) => x.ids.includes(i)), rfid = !this._wbHa(c), socs = sn.socs || {};
+    const owner = (i) => c.vehicles.find((x) => x.ids.includes(i)), rfid = !this._wbNoCard(c), socs = sn.socs || {};
     const assign = `<div class="rfa"><div class="lsec">${ic("shield", 15)}Karten zuordnen</div><div class="mut sm" style="margin:2px 0 6px">Pro Fahrzeug sind beliebig viele Karten möglich. Jede Karte gehört aber nur zu einem Fahrzeug.</div>
 
       ${cards.length ? cards.map((k) => { const o = owner(k.i), act = who && who.card === k.i; return `<div class="rfc"><div class="rfn"><b>${esc(k.n)}</b>${act ? `<span class="ost home">Aktiv</span>` : ""}<small class="mut">Karte ${k.i} · ${num(k.kwh, 0)} kWh geladen · ${o ? "gehört zu " + esc(o.name) : "keinem Fahrzeug zugeordnet (Gast)"}</small></div>
@@ -167,7 +167,7 @@
   _wbVehModal() {
     const m = this._modal, c = this._wb(), x = (c.vehicles || []).find((v) => v.id === m.id);
     if (!x) return `<div class="ov" data-act="wbrvdone"></div><div class="sheet"><div class="mut">Fahrzeug nicht gefunden.</div><div class="foot2"><button class="btn2 pri" data-act="wbrvdone">Schließen</button></div></div>`;
-    const st = this._hass.states, ks = Object.keys(st), soc = (this._wbSnap().socs || {})[x.id], L = this._evLook(x), rfid = !this._wbHa(c);
+    const st = this._hass.states, ks = Object.keys(st), soc = (this._wbSnap().socs || {})[x.id], L = this._evLook(x), rfid = !this._wbNoCard(c);
     const numS = ks.filter((e) => e.startsWith("sensor.") && !isNaN(parseFloat(st[e].state)));
     const sel = (k, h) => this._wzSel(numS, (x.ent || {})[k] || "", "wbve", `data-k="${k}" data-v="${x.id}"`, "– keiner –", h);
     const d = { soc, charging: false, plugged: false, power: null, veh: x };
