@@ -26,7 +26,7 @@ stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
 beta: 2026.12.2b10
-next: 2026.12.2n33
+next: 2026.12.2n34
 
 pakete:
 
@@ -801,3 +801,18 @@ pakete:
     schon_in_main: [custom_components/fenster_heizung/__init__.py]   # per Hotfix 2026.12.1.4 schon in main
     weglassen: Ein nicht mehr vorhandener Benachrichtigungsdienst im Raum erzeugt weiter „ServiceNotFound“-Fehlerberichte.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
+  - id: musik-v01
+    name: "Modul 23 Musik v0.1 – Musik-Kern, Musik-Backend, nur im Tablet-Modus"
+    art: funktion
+    modul: 23
+    kanal: next
+    versionen: [2026.12.2n34]
+    commits:
+      next: ["2e1fd74"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-09
+    status: nur-next
+    weglassen: Kein Modul 23 Musik und kein Musik-Backend; alles andere bleibt unverändert.
