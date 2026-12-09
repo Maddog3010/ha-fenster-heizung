@@ -336,3 +336,18 @@ pakete:
     getestet: 2026-12-09
     status: offen
     weglassen: In der HA-App am iPhone rutscht die Kopfleiste beim Scrollen halb unter die Statusleiste.
+  - id: kachel-werte
+    name: "Startseite – Werte in Kacheln nicht mehr abgeschnitten"
+    art: korrektur
+    modul: "start"
+    kanal: beide
+    versionen: [2026.12.2b4]
+    commits:
+      beta: ["68a62f6", "34557ee"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-09
+    status: offen
+    weglassen: Werte wie „14 Räume“ oder „0,4 kW“ werden neben einer Grafik weiter mit „…“ abgeschnitten.
