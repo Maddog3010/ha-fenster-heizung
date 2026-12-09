@@ -256,7 +256,7 @@
     return { w, o, wind, mx, storm, gale, frost };
   }
   /* Modul 9: Wetter & Warnungen (Regeln, Vorwarnung, Aktionen, Fenster-Erinnerung und Benachrichtigung laufen im Backend) */
-  _wxsDef() { return { warn: { storm: { on: true, kmh: 60, kmh3: 90 }, thunder: { on: true }, hail: { on: true }, rain: { on: false, mm: 10, mm3: 25 }, frost: { on: true, temp: 0, ice: true, ice_temp: 1 }, heat: { on: false, temp: 30, temp2: 35 } }, wind: "", rainrate: "", ahead: { on: true, hours: 3 }, official: { on: true, ent: "", vorab: true }, acts: [], win: { on: false, warn: ["storm", "thunder", "hail", "rain"], repeat: true }, notify: { start: true, end: false, ahead: true, to: [], stale: true, buttons: true, critical: false }, vor: { on: true, hours: 12, akku: true, akku_ent: "", akku_auto: false, car: true, car_min: 50, car_auto: false, heat: true, heat_covers: [], heat_auto: false, frost: true }, tab_lv: 3, map: { on: true, layer: "warn", zoom: "region" } }; }
+  _wxsDef() { return { warn: { storm: { on: true, kmh: 60, kmh3: 90 }, thunder: { on: true }, hail: { on: true }, rain: { on: false, mm: 10, mm3: 25 }, frost: { on: true, temp: 0, ice: true, ice_temp: 1 }, heat: { on: false, temp: 30, temp2: 35 } }, wind: "", rainrate: "", wet: "", rainsum: "", ahead: { on: true, hours: 3 }, official: { on: true, ent: "", vorab: true }, acts: [], win: { on: false, warn: ["storm", "thunder", "hail", "rain"], repeat: true, wet: true }, notify: { start: true, end: false, ahead: true, to: [], stale: true, buttons: true, critical: false }, vor: { on: true, hours: 12, akku: true, akku_ent: "", akku_auto: false, car: true, car_min: 50, car_auto: false, heat: true, heat_covers: [], heat_auto: false, frost: true }, tab_lv: 3, map: { on: true, layer: "warn", zoom: "region" } }; }
   _wxsLoad(force) {
     if (!this._hass || this._wxsBusy) return;
     if (!force && this._wxsD && Date.now() - this._wxsD.ts < 20000) return;
@@ -314,6 +314,7 @@
       else if (a === "wxsdelay") c.acts[i].delay = Math.min(60, Math.max(0, (Number(c.acts[i].delay) || 0) + s));
       else if (a === "wxsup" && i > 0) { const t = c.acts[i]; c.acts[i] = c.acts[i - 1]; c.acts[i - 1] = t; }
       else if (a === "wxswinrep") c.win.repeat = c.win.repeat === false;
+      else if (a === "wxswinwet") c.win.wet = c.win.wet === false;
       else if (a === "wxsvoron") c.vor = { ...(c.vor || {}), on: !!(c.vor && c.vor.on === false) };
       else if (a === "wxsvorx") { c.vor = c.vor || {}; const def = ["akku", "car", "heat", "frost"].includes(k); c.vor[k] = def ? c.vor[k] === false : !c.vor[k]; }
       else if (a === "wxsvorh") { c.vor = c.vor || {}; c.vor.hours = Math.min(24, Math.max(3, (Number(c.vor.hours) || 12) + s)); }
@@ -345,6 +346,8 @@
     if (f === "wxsselout") { this._cfg.layout.wx = { ...(this._cfg.layout.wx || {}), outdoor: v }; this._saveLayout(); this._render(); this._renderModal(); return true; }
     if (f === "wxsselwind") { this._wxsPatch((c) => { c.wind = v; }); return true; }
     if (f === "wxsrain") { this._wxsPatch((c) => { c.rainrate = v; }); return true; }
+    if (f === "wxswet") { this._wxsPatch((c) => { c.wet = v; }); return true; }
+    if (f === "wxsrsum") { this._wxsPatch((c) => { c.rainsum = v; }); return true; }
     if (f === "wxsvorakku") { this._wxsPatch((c) => { c.vor = { ...(c.vor || {}), akku_ent: v }; }); return true; }
     if (f === "wxsguard") { this._wxsPatch((c) => { const x = c.acts[Number(t.dataset.i)]; if (x) x.guard = v; }); return true; }
     if (f === "wxsseloff") { this._wxsPatch((c) => { c.official = v === "__off" ? { on: false, ent: "" } : { on: true, ent: v }; }); return true; }
@@ -438,6 +441,8 @@
     const sw = (act, k, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${!!on}" aria-label="${label}"></button>`;
     const lvl = (t, ctl) => `<div class="wxlv"><small>${t}</small>${ctl}</div>`, W9 = C.warn;
     const rainOpts = Object.keys(st).filter((e) => e.startsWith("sensor.") && (/(mm\/h|in\/h)$/i.test(st[e].attributes.unit_of_measurement || "") || /rain_rate|regenrate|niederschlagsintensit|precipitation_intensity/i.test(e)));
+    const wetOpts = Object.keys(st).filter((e) => (e.startsWith("binary_sensor.") && /moisture|rain|wet|nass|regen|feucht/i.test(e + " " + (st[e].attributes.device_class || ""))) || (e.startsWith("sensor.") && !st[e].attributes.unit_of_measurement && /^(nass|trocken|wet|dry)$/i.test(String(st[e].state))) || (e.startsWith("sensor.") && /rain_status|leaf_wetness|feuchte$|_wet$/i.test(e) && !st[e].attributes.unit_of_measurement));
+    const sumOpts = Object.keys(st).filter((e) => e.startsWith("sensor.") && /^(mm|in|cm)$/i.test(st[e].attributes.unit_of_measurement || "") && /rain|regen|niederschlag|precip/i.test(e + " " + (st[e].attributes.friendly_name || "")));
     const WR = [
       ["storm", "Sturm", "Wind oder Böe. Dazwischen liegt Stufe 2, ab Stufe 3 + 30 km/h Stufe 4.", lvl("Stufe 1 ab", step("wxstep", "storm", "kmh", W9.storm.kmh, "km/h", 5)) + lvl("Stufe 3 ab", step("wxstep", "storm", "kmh3", W9.storm.kmh3, "km/h", 5))],
       ["thunder", "Gewitter", "Wenn die Wetter-Entität Gewitter meldet (Stufe 2).", ""],
@@ -465,6 +470,12 @@
       ${tab === "w" ? `<div class="lsec">${ic("alert", 15)}Warnstufen</div>
       <div class="mut sm" style="margin:0 0 6px">Stufen wie beim Deutschen Wetterdienst: 1 Wetterwarnung, 2 markant, 3 Unwetter, 4 extrem. Eine Stufe steigt sofort (Sturm nach zwei Messungen) und sinkt erst nach zehn Minuten unter der Grenze.</div>
       ${WR.map(([k, t, h, ctl]) => `<div class="vrow wxvr"><span>${t}<small class="mut" style="display:block">${h}</small></span>${sw("wxsw", k, W9[k].on, t)}</div>${W9[k].on && ctl ? `<div class="wxlvs">${ctl}</div>` : ""}${k === "frost" && W9.frost.on ? `<div class="vrow wxsub"><span>Glätte<small class="mut" style="display:block">Bis zu dieser Temperatur und bei Nässe (Regen, Schnee, Nebel oder ab 90 % Luftfeuchte).</small></span>${W9.frost.ice ? step("wxstep", "frost", "ice_temp", W9.frost.ice_temp, "°C", 1) : ""}${sw("wxsice", "", W9.frost.ice, "Glätte")}</div>` : ""}${k === "rain" && W9.rain.on ? `<div class="wxsub"><div class="mut sm" style="margin:4px 0">Regenmesser (optional, mm/h)</div>${this._wzSel(rainOpts, C.rainrate, "wxsrain", "", "– Regenmenge aus der Vorhersage –", /rain|regen|niederschlag|precip/i)}</div>` : ""}`).join("")}
+      <div class="lsec" style="margin-top:12px">${ic("wave", 15)}Wetterstation (optional)</div>
+      <div class="mut sm" style="margin:0 0 6px">Messwerte einer eigenen Wetterstation, z. B. Ecowitt WS90. Sie gelten auch für Modul 10 (Garten).</div>
+      <div class="vrow wxsub"><span>Regen-Melder (nass/trocken)<small class="mut" style="display:block">Meldet Regen sofort, noch bevor er messbar ist: Fenster-Erinnerung bei Regenbeginn, Glätte, Bewässerung aussetzen.</small></span></div>
+      ${this._wzSel(wetOpts, C.wet || "", "wxswet", "", "– keiner –", /feucht|wet|nass|rain|regen|leaf|piezo/i)}
+      <div class="vrow wxsub" style="margin-top:8px"><span>Regenmenge (mm)<small class="mut" style="display:block">Gemessener Regen als Zähler oder Tagessumme. Modul 10 rechnet „Regen der letzten 24 h“ damit statt mit der Regenrate.</small></span></div>
+      ${this._wzSel(sumOpts, C.rainsum || "", "wxsrsum", "", "– keiner –", /rain|regen|niederschlag|precip/i)}
       <div class="lsec" style="margin-top:12px">${ic("shield", 15)}Amtliche Warnungen</div>
       <div class="vrow"><span>Vorabinformationen zeigen<small class="mut" style="display:block">Der DWD kündigt Unwetter oft schon Stunden oder einen Tag vorher an. Sie erscheinen als „Vorab“ und werden wie eine Vorwarnung gemeldet.</small></span>${sw("wxsvorab", "", C.official.vorab !== false, "Vorabinformationen")}</div>
       <div class="lsec" style="margin-top:12px">${ic("sliders", 15)}Datenquellen</div>
@@ -480,6 +491,7 @@
       <div class="vrow"><span>Offene Fenster melden<small class="mut" style="display:block">Nutzt die Fenster-Kontakte deiner Räume aus Modul 1.</small></span>${sw("wxswin", "", C.win.on, "Fenster-Erinnerung")}</div>
       ${C.win.on ? `<div class="vrow"><span>Alle 15 Minuten wiederholen<small class="mut" style="display:block">Bis das Fenster zu ist oder du „Verstanden“ tippst.</small></span>${sw("wxswinrep", "", C.win.repeat !== false, "Wiederholen")}</div>` : ""}
       ${C.win.on ? `<div class="gschips">${["storm", "thunder", "hail", "rain"].map((k) => chip("wxswinw", k, NM[k], C.win.warn.includes(k))).join("")}</div>` : ""}
+      ${C.win.on && C.wet ? `<div class="vrow"><span>Wenn es zu regnen beginnt<small class="mut" style="display:block">Der Regen-Melder springt auf „nass“: einmal an offene Fenster erinnern.</small></span>${sw("wxswinwet", "", C.win.wet !== false, "Bei Regenbeginn")}</div>` : ""}
       <div class="lsec" style="margin-top:12px">${ic("bell", 15)}Benachrichtigung</div>
       ${[["start", "Warnung beginnt oder steigt"], ["ahead", "Vorwarnung und Vorabinformation"], ["end", "Warnung endet"], ["stale", "Wetterquelle liefert keine Werte"]].map(([k, t]) => `<div class="vrow"><span>${t}</span>${sw("wxsn", k, C.notify[k], t)}</div>`).join("")}
       ${svc.length ? `<div class="gschips">${svc.map((n) => chip("wxsns", esc(n), esc(n), C.notify.to.includes(n))).join("")}</div>` : `<div class="mut sm">Es wurde kein Benachrichtigungsdienst (notify.*) gefunden. Die Mobile App von Home Assistant legt einen an.</div>`}
