@@ -24,7 +24,7 @@
 
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1
+main: 2026.12.1.1
 beta: 2026.12.2b4
 next: 2026.12.2n30
 
@@ -750,6 +750,7 @@ pakete:
     ab_werk: an
     getestet: 2026-12-09
     status: offen
+    schon_in_main: [frontend-src/parts/03-stile.js]   # per Hotfix 2026.12.1.1 schon in main
     weglassen: In der HA-App am iPhone rutscht die Kopfleiste beim Scrollen halb unter die Statusleiste.
   - id: kachel-werte
     name: "Startseite – Werte in Kacheln nicht mehr abgeschnitten"
@@ -765,5 +766,6 @@ pakete:
     ab_werk: an
     getestet: 2026-12-09
     status: offen
+    schon_in_main: [frontend-src/parts/03-stile.js]   # per Hotfix 2026.12.1.1 schon in main
     weglassen: Werte wie „14 Räume“ oder „0,4 kW“ werden neben einer Grafik weiter mit „…“ abgeschnitten.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
