@@ -1344,6 +1344,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
     if not store.get("api"):
         async_register_api(hass)
         async_register_addon_api(hass)
+        from .musik import async_register_musik_api  # Modul 23 · Musik (v0.1)
+        async_register_musik_api(hass)
         store["api"] = True
     path = os.path.join(os.path.dirname(__file__), "frontend")
     if not store.get("static"):
@@ -1426,6 +1428,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "wasser" not in store:
         store["wasser"] = WasserManager(hass)
         await store["wasser"].async_start()
+    if "musik" not in store:  # Modul 23 · Musik (v0.1): Datenbank, Stream-Adresse, Musik-Backend in der Seitenleiste
+        try:
+            from .musik import MusikKern
+            store["musik"] = MusikKern(hass)
+            await store["musik"].async_start()
+        except Exception:  # noqa: BLE001 – Musik ist optional, der Rest läuft weiter
+            _LOGGER.warning("Musik-Kern nicht gestartet", exc_info=True)
     if "geraete" not in store:
         store["geraete"] = GeraeteManager(hass)
         await store["geraete"].async_start()
@@ -1566,6 +1575,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not others:  # letzter Raum entfernt: Seitenleisten-Eintrag wieder löschen
             frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
             hass.data.get(DOMAIN, {}).pop("panel", None)
+            mk = hass.data.get(DOMAIN, {}).pop("musik", None)
+            if mk is not None:  # Modul 23: Datenbank schließen, Musik-Backend aus der Seitenleiste
+                await mk.async_stop()
             mgr = hass.data.get(DOMAIN, {}).pop("presence", None)
             if mgr is not None:
                 mgr.async_stop()

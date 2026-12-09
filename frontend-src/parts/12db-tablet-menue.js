@@ -66,6 +66,8 @@
       const rail = this._tm2Rail(items).map((x) => x.id), own = (c.rail || []).length > 0, hid = c.dock_hide || [];
       const chipR = (x) => { const i = rail.indexOf(x.id); return `<button class="tmxm ${i >= 0 ? "sel" : ""}" data-act="tm2rail" data-k="${x.id}" aria-pressed="${i >= 0}"${dis}>${i >= 0 ? `<em>${i + 1}</em>` : ic(x.icon, 16)}${esc(this._tm2Name(x))}</button>`; };
       body = (this._tm2On() ? card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`) : "")
+        + card("Musik · Modul 23", row("music", "Musik im Tablet", this._mdState().on.mk ? "An · nur im Tablet-Modus sichtbar, nicht in der normalen Ansicht" : "Aus · in Entwicklung (v0.1)", adm ? sw("tmmk", this._mdState().on.mk, "Musik im Tablet") : `<small class="tmxhint">nur Administratoren</small>`, true)
+          + (adm && this._mdState().on.mk ? `<div class="tmxbtns"><button class="btn2" data-act="tmmkbe"${dis}>${ic("sliders", 16)}Musik-Backend öffnen</button></div>` : ""))
         + card("Module anzeigen", `<small class="tmxhint">${this._tm2On() ? "Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“." : "Start ist immer dabei. Bei schmalen Bildschirmen steht der Rest unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
     } else if (tab === "disp") {
       const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = this._tmScreens(c.screen);
@@ -98,6 +100,12 @@
     if (a === "tmnbri") { this._tmSave({ night: { ...(c.night || {}), bri: +k } }); return true; }
     if (a === "tmrailreset") { this._tmSave({ rail: [] }); return true; }
     if (a === "tmdockall") { this._tmSave({ dock_hide: [] }); return true; }
+    if (a === "tmmk") {   /* Modul 23 · Musik: global an/aus (Administratoren), Musik-Backend erscheint dann in der Seitenleiste */
+      const s = this._mdState(); s.on.mk = !s.on.mk; this._mdSave(); this._renderModal(); this._render();
+      this._toast(s.on.mk ? "Musik ist an – das Musik-Backend steht gleich in der Seitenleiste" : "Musik ist aus");
+      return true;
+    }
+    if (a === "tmmkbe") { this._modal = null; this._renderModal(); this._nav(MK_BACKEND); return true; }
     if (a === "tmtest") {
       const me = this._tmMe();
       this._hass.callWS({ type: "fenster_heizung/tm_test", tid: me.id, ...(this._tmPin ? { pin: this._tmPin } : {}) })

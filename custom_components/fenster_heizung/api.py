@@ -1180,6 +1180,9 @@ async def ws_set_modules(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = hass.data.get(DOMAIN, {}).get("wasser")
     if mgr is not None:
         await mgr.async_set_modules(msg["modules"])
+    mk = hass.data.get(DOMAIN, {}).get("musik")
+    if mk is not None:  # Modul 23: Musik-Backend in der Seitenleiste ein- oder ausblenden
+        await mk.async_sync_panel()
     connection.send_result(msg["id"], _modules_snapshot(hass))
 
 

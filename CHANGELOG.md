@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n34] - 2026-12-09
+
+Testversion next: Grundstein für Modul 23 Musik. Nur mit Sponsor Max in next sichtbar.
+
+### Neu
+- **Modul 23 · Musik (v0.1, In Entwicklung):** Neues Modul für Musik im ganzen Haus – kompletter Neubau ohne Music Assistant. Es ist **nur im Tablet-Modus** zu sehen und ab Werk aus. Einschalten unter Tablet-Modus → Einstellungen → Module → „Musik im Tablet“ (Administratoren). Im Tablet zeigt das Modul die Reiter „Jetzt“ (Zustand des Musik-Kerns, Lautsprecher, AirPlay-Geräte), „Vorschau“ (vier Bilder aus dem Konzept mit Erklärungen) und „Fahrplan“
+- **Musik-Backend:** Eigene Seite in der Seitenleiste, nur für Administratoren und nur, wenn Musik an ist. Übersicht mit Kennzahlen, Prüfung und Ereignissen; „Lautsprecher“ mit allen Lautsprechern aus Home Assistant, erkanntem Treiber und **Testton**; **AirPlay-Suche** im Netzwerk (Bonjour) mit AirPlay 1/2 und Modell; „System & Protokoll“. Die übrigen Bereiche sind als Platzhalter mit ihrer Fahrplan-Stufe zu sehen
+- **Musik-Kern:** Eigene Datenbank `fenster_heizung_musik.db` (Schema 1) im Konfigurationsordner und eigene Stream-Adresse in Home Assistant. Lautsprecher holen den Testton über eine Adresse mit Schlüssel, der nach 3 Minuten verfällt
+
 ## [2026.12.2n33] - 2026-12-09
 
 Testversion next: Korrektur der Fenster-offen-Benachrichtigung (auch als Hotfix 2026.12.1.4).

@@ -1,6 +1,9 @@
 {
   "domain": "fenster_heizung",
   "name": "Strom & Wärme",
+  "after_dependencies": [
+    "zeroconf"
+  ],
   "codeowners": [
     "@Maddog3010"
   ],
@@ -17,5 +20,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Maddog3010/ha-fenster-heizung/issues",
   "requirements": [],
-  "version": "2026.12.2n33"
+  "version": "2026.12.2n34"
 }

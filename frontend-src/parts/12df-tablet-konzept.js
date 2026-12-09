@@ -7,10 +7,12 @@
     wp: { P: () => WP_PINS, S: () => WP_STEPS, I: () => WP_IDEAS, O: () => WP_OPEN, N: "Wärmepumpe" },
     ga: { P: () => GA_PINS, S: () => GA_STEPS, I: () => GA_IDEAS, O: () => GA_OPEN, N: "Garten & Bewässerung", live: false },
     pl: { P: () => PL_PINS, S: () => PL_STEPS, I: () => PL_IDEAS, O: () => PL_OPEN, N: "Pool & Sauna" },
-    bt: { P: () => BT_PINS, S: () => BT_STEPS, I: () => BT_IDEAS, O: () => BT_OPEN, N: "Batteriespeicher-Planung" }
+    bt: { P: () => BT_PINS, S: () => BT_STEPS, I: () => BT_IDEAS, O: () => BT_OPEN, N: "Batteriespeicher-Planung" },
+    mk: { P: () => MK_PINS, S: () => MK_STEPS, I: () => MK_IDEAS, O: () => MK_OPEN, N: "Musik" }
   };
   _tm2CsOn(v) { return !!this.constructor.TM2_CS[v]; }
   _tm2CsStatus(v) {
+    if (v === "mk") { const d = this._mkD; if (!d) return "In Entwicklung · v0.1"; const L = d.lautsprecher || []; return `In Entwicklung · ${L.filter((x) => x.online).length} von ${L.length} Lautsprechern erreichbar`; }
     if (v === "lu") { const R = this._collect(), n = R.filter((r) => this._airData(r)).length; return n ? `${n} von ${R.length} Räumen mit Luftfeuchte · in Entwicklung` : "In Entwicklung"; }
     return "In Entwicklung · Vorschau mit Beispielwerten";
   }
@@ -22,6 +24,7 @@
   /* Reiter „Jetzt“: echte Werte aus Home Assistant, groß und ohne Scrollen */
   _tm2CsTiles(v) {
     const tl = (l, val, u, sub, c) => this._tm2Tile4(l, val, u, sub, c);
+    if (v === "mk") return this._tm2MkTiles(tl);
     if (v === "lu") {
       const L = this._collect().map((r) => ({ r, a: this._airData(r) })), land = this._tm2Land(), per = land ? 8 : 6, p = this._tm2Page("cslu", L.length, per);
       if (!L.length) return { none: ["drop", "Noch keine Räume eingerichtet.", "Räume legst du in Modul 1 an."] };
@@ -84,6 +87,27 @@
       <div class="tm2csplan"><div class="card tm2csst"><h3>${ic("clock", 18)}Fahrplan</h3>${S.map(([n, t, d], i) => `<div class="tm2css"><span class="tm2cssn${i === 0 ? " d" : ""}">${esc(n)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
       <div class="tm2csrt"><div class="card"><h3>${ic("puzzle", 18)}Weitere Ideen</h3><div class="tm2cschips">${I.slice(0, 8).map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
       <div class="card"><h3>${ic("info", 18)}Noch offen</h3><ul>${O.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div></div>`;
+  }
+  /* ---------- Modul 23 · Musik (v0.1): Zustand des Musik-Kerns, eingerichtet wird im Musik-Backend ---------- */
+  _mkLoad(force) {
+    if (!this._hass || this._mkBusy || (!force && this._mkD && Date.now() - (this._mkT || 0) < 30000)) return;
+    this._mkBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/musik_status" })
+      .then((d) => { this._mkD = d; this._mkErr = ""; })
+      .catch((e) => { this._mkErr = (e && e.message) || "Musik-Kern antwortet nicht"; })
+      .finally(() => { this._mkBusy = false; this._mkT = Date.now(); if (this._tmV && this._tmV() === "mk") this._render(); });
+  }
+  _tm2MkTiles(tl) {
+    this._mkLoad();
+    const d = this._mkD;
+    if (!d) return { tiles: [tl("Musik-Kern", this._mkErr ? "Fehler" : "…", "", this._mkErr || "Wird geladen", this._mkErr ? "#f87171" : "#8e99ae")], note: "Musik ist noch in Entwicklung. Eingerichtet wird im Musik-Backend." };
+    const L = d.lautsprecher || [], on = L.filter((x) => x.online).length, ap = d.airplay, db = d.db || {};
+    return { tiles: [
+      tl("Musik-Kern", db.ok ? "bereit" : "Fehler", "", db.ok ? `Datenbank Schema ${db.schema}` : esc(db.fehler || "Datenbank nicht geöffnet"), db.ok ? "#34d399" : "#f87171"),
+      tl("Lautsprecher", `${on}`, `/ ${L.length}`, L.length ? (on === L.length ? "Alle erreichbar" : `${L.length - on} offline`) : "Keine in Home Assistant", on ? "#2dd4bf" : "#fbbf24"),
+      tl("AirPlay", ap ? `${ap.length}` : "–", "", ap ? `${ap.filter((x) => x.airplay2).length} mit AirPlay 2 · Treiber ab v0.3` : "Suche im Musik-Backend", "#a78bfa"),
+      tl("Stand", "v0.1", "", "Abspielen kommt mit v0.3", "#60a5fa")],
+      note: "Werte aus dem Musik-Kern. Lautsprecher, Testton und AirPlay-Suche findest du im Musik-Backend (Seitenleiste, nur Administratoren)." };
   }
   _tm7Act(a, b) {
     if (a === "tm2cssc") { (this._tm2CsS || (this._tm2CsS = {}))[b.dataset.m] = b.dataset.k; this._render(); return true; }
