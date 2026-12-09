@@ -87,7 +87,12 @@ def catalog() -> dict[str, dict]:
             continue
         for p in (yaml.safe_load(txt) or {}).get("pakete", []):
             p["_ref"] = ref
-            pk[p["id"]] = {**pk.get(p["id"], {}), **p}
+            old = pk.get(p["id"], {})
+            # Steht ein Paket in beiden Katalogen (z. B. Korrektur für beta und next), die Commits und Versionen
+            # beider Zweige behalten – sonst gelten die next-Commits als „ohne Paket“
+            commits = {**(old.get("commits") or {}), **(p.get("commits") or {})}
+            versionen = list(dict.fromkeys([*(old.get("versionen") or []), *(p.get("versionen") or [])]))
+            pk[p["id"]] = {**old, **p, "commits": commits, "versionen": versionen}
     for p in pk.values():
         p.setdefault("braucht", [])
         p.setdefault("ruhend", [])
@@ -115,7 +120,7 @@ def unpacked_commits(pk: dict[str, dict]) -> list[tuple[str, str, str]]:
         excl = [f"^{x}" for x in dict.fromkeys(seit)] + ["^origin/main"]
         for line in git("log", "--no-merges", "--format=%h|%s", "--abbrev=7", *excl, ref, check=False).splitlines():
             h, _, s = line.partition("|")
-            if h[:7] in known or any(o[0] == h[:7] for o in out) or "pakete.yml" in s or s.startswith("Release-Plan") or s.startswith("Paket-Katalog"):
+            if h[:7] in known or any(o[0] == h[:7] for o in out) or "pakete.yml" in s or s.startswith(("Release-Plan", "Paket-Katalog")):
                 continue
             if subprocess.run(["git", "merge-base", "--is-ancestor", h, "origin/main"], cwd=ROOT).returncode == 0:
                 continue  # schon in main (gleicher Commit)
