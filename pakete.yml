@@ -601,7 +601,7 @@ pakete:
     getestet: 2026-12-08
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
-  - id: kern-waechter-autopilot-addons-faehigkeiten
+  - id: kern-waechter-autopilot-addons
     name: "Neuaufbau P3e – Wächter, Autopilot, Add-ons, Coach, Briefing und Messwerk bieten Fähigkeiten im Kern an (nur lesend)"
     art: technik
     modul: "alle"
@@ -624,7 +624,7 @@ pakete:
     versionen: [2026.12.2n23]
     commits:
       next: ["50931f0"]
-    braucht: [kern-waechter-autopilot-addons-faehigkeiten, kern-m16-m9-faehigkeiten, kern-m0-m1-m2-m8-faehigkeiten]
+    braucht: [kern-waechter-autopilot-addons, kern-m16-m9-faehigkeiten, kern-m0-m1-m2-m8-faehigkeiten]
     ruhend: []
     risiko: gering
     ab_werk: aus  # Briefing ist Sponsor Max; Ausgabe unverändert

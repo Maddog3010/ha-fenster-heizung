@@ -7,6 +7,7 @@ Reine Buchführungs-Commits („Paket-Katalog: …“, „Release-Plan …“) z
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -43,6 +44,13 @@ def main() -> int:
             continue
         fehlt.append((h, s))
     offen = [p["id"] for p in kat["pakete"] if "PLATZHALTER" in str(p.get("commits"))]
+    # Das Dashboard (statistik-worker/src/release.js, ID_RE) lehnt den ganzen Katalog ab, wenn eine Paket-ID nicht passt
+    id_rx = re.compile(r"^[a-z0-9][a-z0-9.-]{1,40}$")
+    ids = [str(p.get("id", "")) for p in kat["pakete"]]
+    falsch = sorted({i for i in ids if not id_rx.match(i)}) + sorted({i for i in ids if ids.count(i) > 1})
+    for i in falsch:
+        print(f"Paket-ID ungültig oder doppelt (höchstens 41 Zeichen, a–z 0–9 . -): {i}")
+    offen += falsch
     for h, s in fehlt:
         print(f"ohne Paket: {h} {s}")
     for i in offen:
