@@ -22,11 +22,11 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-09
+stand: 2026-12-10
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
-beta: 2026.12.2b11
-next: 2026.12.2n36
+beta: 2026.12.2b12
+next: 2026.12.2n37
 
 pakete:
 
@@ -445,3 +445,18 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Das Lab Wäsche-Wetter liest weiter nur die Wetter-Entität und übersieht Regen der eigenen Station.
+  - id: m14-stabil
+    name: "Modul 14 Stromtarif – Stabil 1.0"
+    art: stufe
+    modul: 14
+    kanal: beide
+    versionen: [2026.12.2b12]
+    commits:
+      beta: ["9712a2a"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Modul 14 bleibt als Vorabversion (0.9) gekennzeichnet; an den Funktionen ändert sich nichts.
