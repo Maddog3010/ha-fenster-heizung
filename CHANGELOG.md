@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b11] - 2026-12-10
+
+Elfte Testversion nach Stabil 2026.12.1: Wäsche-Wetter mit der eigenen Wetterstation.
+
+### Behoben
+- **Modul 9 · Lab Wäsche-Wetter (v1.1 Build 2):** Das Lab las nur die erste Wetter-Entität und zeigte bei Regen „Niederschlag: Nein · cloudy“, obwohl der Regen-Melder der Wetterstation „nass“ meldete. Es nutzt jetzt die Messwerte aus Modul 9: Regen-Melder, Regenmesser und Wind-Sensor, sonst wie bisher die Wetter-Entität. Unter „Niederschlag“ steht, woher das „Ja“ kommt (z. B. „Regen-Melder: nass“). Das gilt auch für den Wäsche-Hinweis auf der Startseite
+
 ## [2026.12.2b10] - 2026-12-09
 
 Zehnte Testversion nach Stabil 2026.12.1: Übersicht der Wallboxen in Modul 8.
