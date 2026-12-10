@@ -26,7 +26,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .fehler_logic import scrub
-from .const import is_heating, CONF_THERMOSTATS, HEATING_MODES
+from .const import DOMAIN, is_heating, CONF_THERMOSTATS, HEATING_MODES
 from .hersteller import logic as hs_logic, lookup as hs_lookup
 from .pvlogic import warm_state
 
@@ -105,7 +105,17 @@ class RoomRegulator:
         return self.ext_on and self.ctrl.sensor_temp() is not None and self.ext_input(eid) is not None
 
     def valve_of(self, eid: str, attrs) -> float | None:
-        """Ventilöffnung in Prozent aus dem Thermostat oder einer Entität desselben Geräts."""
+        """Ventilöffnung in Prozent: selbst gewählte Entität, sonst Thermostat-Attribut oder Entität desselben Geräts."""
+        gen = self.hass.data.get(DOMAIN, {}).get("general")
+        own = (((getattr(gen, "data", None) or {}).get("valve") or {}).get("vlvsrc") or {}).get(eid)
+        if own == "none":
+            return None
+        if own:
+            st = self.hass.states.get(own)
+            try:
+                return float(st.state) if st else None
+            except (TypeError, ValueError):
+                return None
         val = next((attrs[k] for k in VALVE_ATTRS if isinstance(attrs.get(k), (int, float))), None)
         if val is not None:
             return val

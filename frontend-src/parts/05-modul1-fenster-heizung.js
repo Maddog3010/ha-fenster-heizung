@@ -144,6 +144,31 @@
     else if (a === "gdel") { L.groups = L.groups.filter((x) => x.id !== this._modal.draft.id); this._saveLayout(); this._modal = null; this._renderModal(); this._render(); }
   }
 
+  /* ---------------- Ventilöffnung ---------------- */
+  /* Ventilöffnung (%) eines Thermostats: Attribut am Thermostat oder Entität am selben Gerät (wie raumregelung.valve_of im Backend) */
+  _vlvSrc(eid) {
+    const own = ((this._vcfg().vlvsrc) || {})[eid];
+    if (own === "none") return null;
+    if (own) return { e: own, own: true };
+    const C = (this._vlvC = this._vlvC || {}), c = C[eid]; if (c && (c.v || Date.now() - c.at < 3e5)) return c.v;
+    const H = this._hass, s = H.states[eid]; if (!s) return null;
+    const A = s.attributes || {}, k = ["valve_position", "pi_heating_demand", "valve_opening", "valve", "position"].find((x) => typeof A[x] === "number");
+    let v = k ? { a: k } : null;
+    if (!v) {
+      const E = H.entities || {}, dev = (E[eid] || {}).device_id;
+      const sib = dev ? Object.keys(E).find((o) => o !== eid && E[o].device_id === dev && /^(number|sensor)\./.test(o) && /valve_position|pi_heating_demand|valve_opening|ventil(_?offnung|_?oeffnung|stellung)?$/i.test(o)) : null;
+      if (sib) v = { e: sib };
+    }
+    C[eid] = { v, at: Date.now() }; return v;
+  }
+  _vlvOf(eid) {
+    const v = this._vlvSrc(eid), S = this._hass.states; if (!v) return null;
+    const x = v.a ? (S[eid] || {}).attributes?.[v.a] : parseFloat((S[v.e] || {}).state);
+    return typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(100, x)) : null;
+  }
+  /* Ventilöffnung des Raums: Durchschnitt aller Thermostate mit Wert (null = keins meldet eine Öffnung) */
+  _vlvRoom(r) { const v = (r.thermos || []).map((e) => this._vlvOf(e)).filter((x) => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }
+
   /* ---------------- Bericht ---------------- */
   _repDays(n = 14) {
     const out = [];
@@ -256,7 +281,8 @@
     if (hit && (day !== this._isoDay(0) ? true : Date.now() - hit.at < 60000)) { m.data = hit.data; m.error = null; m.loading = false; return; }
     const tok = (this._repTok = (this._repTok || 0) + 1);
     m.loading = true; m.data = null; m.error = null; m.tok = tok;
-    const ids = [...(r.thermos || []), ...(r.rtEid ? [r.rtEid] : []), ...(r.windows || []), ...(r.modeEid ? [r.modeEid] : [])];
+    const vsib = (r.thermos || []).map((e) => (this._vlvSrc(e) || {}).e).filter(Boolean);
+    const ids = [...new Set([...(r.thermos || []), ...(r.rtEid ? [r.rtEid] : []), ...(r.windows || []), ...(r.modeEid ? [r.modeEid] : []), ...vsib])];
     try {
       const res = await this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: ids, include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false });
       if (m.tok !== tok) return;
@@ -275,6 +301,9 @@
     const at = (list, t) => { let v = null; for (const x of list) { if (x.t <= t) v = x; else break; } return v; };
     const th = (r.thermos || []).map(ser), rts = r.rtEid && !(r.rtUse && r.rtUse.rt_show === false) ? ser(r.rtEid) : [], wins = (r.windows || []).map((e) => ({ e, list: ser(e), name: this._hass.states[e]?.attributes.friendly_name || "Fenster" })), mode = r.modeEid ? ser(r.modeEid) : [];
     const num2 = (v) => (typeof v === "number" ? v : Number(v)), ok = (v) => v != null && v !== "" && Number.isFinite(num2(v));
+    const VK = ["valve_position", "pi_heating_demand", "valve_opening", "valve", "position"];
+    const vs = (r.thermos || []).map((e, i) => { const src = this._vlvSrc(e); return src && src.e ? { l: ser(src.e), st: true } : { l: th[i], st: false }; });
+    const vOf = (x, st) => { if (!x) return null; const v = st ? parseFloat(x.s) : (() => { const k = VK.find((k2) => typeof x.a[k2] === "number"); return k ? x.a[k] : NaN; })(); return isFinite(v) ? Math.max(0, Math.min(100, v)) : null; };
     const pts = []; let lastTemp = null, lastTh = null, lastRt = null, hasRt = false;
     for (let m = 0; m <= endMin; m += 5) {
       const ts = th.map((l) => at(l, m)).filter(Boolean), cs = ts.map((x) => x.a.current_temperature).filter(ok).map(num2);
@@ -284,7 +313,8 @@
       const md = at(mode, m), paused = !!md && md.s === "heizung_pausiert";
       const tg = ts.filter((x) => x.s !== "off" && x.s !== "unavailable").map((x) => x.a.temperature).filter(ok).map(num2);
       const w = wins.find((x) => at(x.list, m)?.s === "on");
-      if (lastTemp != null) pts.push({ t: m, temp: Math.round(lastTemp * 10) / 10, th: lastTh != null ? Math.round(lastTh * 10) / 10 : null, rs: lastRt != null, tgt: !paused && tg.length ? tg.reduce((a, b) => a + b, 0) / tg.length : null, paused, open: w ? w.name : null });
+      const vv = vs.map((v) => vOf(at(v.l, m), v.st)).filter((x) => x != null), vlv = vv.length ? Math.round(vv.reduce((a, b) => a + b, 0) / vv.length) : null;
+      if (lastTemp != null) pts.push({ t: m, temp: Math.round(lastTemp * 10) / 10, th: lastTh != null ? Math.round(lastTh * 10) / 10 : null, rs: lastRt != null, tgt: !paused && tg.length ? tg.reduce((a, b) => a + b, 0) / tg.length : null, paused, open: w ? w.name : null, vlv });
     }
     const intervals = (list, on) => { const out = []; let cur = null; for (const x of list) { if (on(x)) { if (!cur) cur = [x.t, endMin]; } else if (cur) { cur[1] = x.t; out.push(cur); cur = null; } } if (cur) out.push(cur); return out; };
     const pauses = intervals(mode, (x) => x.s === "heizung_pausiert").filter(([a, b]) => b > a);
@@ -300,7 +330,8 @@
     for (const p of pts) { if (p.tgt != null) { if (prev != null && Math.abs(p.tgt - prev) >= 0.25) ev.push({ t: p.t, c: "var(--teal)", x: `Solltemperatur ${num(p.tgt, 1)} °C`, y: "Heizplan oder Änderung am Thermostat" }); prev = p.tgt; } }
     ev.sort((a, b) => a.t - b.t).forEach((e) => (e.h = hh(e.t)));
     const temps = pts.map((p) => p.temp), pm = pauses.reduce((a, [x, y]) => a + (y - x), 0), openMin = opens.reduce((a, o) => a + (o.e - o.s), 0);
-    return { pts, pauses, opens, ev, hasRt, end: endMin, pm, openMin, kwh: pm / 60 * (r.kw || 0), apk: r.apk || 0.1, fuel: r.fuel || "erdgas",
+    const vl = pts.map((p) => p.vlv).filter((x) => x != null), hasVlv = vl.length > 0;
+    return { pts, pauses, opens, ev, hasRt, hasVlv, vAvg: hasVlv ? vl.reduce((a, b) => a + b, 0) / vl.length : 0, vMax: hasVlv ? Math.max(...vl) : 0, vOpen: vl.filter((x) => x > 0).length * 5, end: endMin, pm, openMin, kwh: pm / 60 * (r.kw || 0), apk: r.apk || 0.1, fuel: r.fuel || "erdgas",
       avg: temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : 0, min: temps.length ? Math.min(...temps) : 0, max: temps.length ? Math.max(...temps) : 0 };
   }
   _repHover(min) {
@@ -309,10 +340,28 @@
     const x = g.x(p.t), y = g.y(p.temp), xl = sr.getElementById("rxl"), c = sr.getElementById("rxc"), tip = sr.getElementById("rtip");
     if (xl) { xl.setAttribute("x1", x); xl.setAttribute("x2", x); }
     if (c) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
+    const vx = sr.getElementById("rvxl"); if (vx) { vx.setAttribute("x1", x); vx.setAttribute("x2", x); }
     if (!tip) return;
     const hh = `${String(Math.floor(p.t / 60)).padStart(2, "0")}:${String(p.t % 60).padStart(2, "0")}`;
     tip.style.left = Math.min(Math.max(x / g.W * 100, 17), 83) + "%";
-    tip.innerHTML = `${hh} Uhr<b>${num(p.temp, 1)} °C${d.hasRt && p.rs ? " Raum" : ""}</b>${d.hasRt && p.th != null ? `<div class="st" style="--c:#a78bfa"><i></i>Thermostat ${num(p.th, 1)} °C</div>` : ""}<div class="st" style="--c:${p.paused ? "#f59e0b" : "#34d399"}"><i></i>${p.paused ? "Heizung pausiert" : p.tgt != null ? "Ziel " + num(p.tgt, 1) + " °C" : "Thermostat aus"}</div>${p.open ? `<div class="wo">${esc(p.open)} offen</div>` : ""}`;
+    tip.innerHTML = `${hh} Uhr<b>${num(p.temp, 1)} °C${d.hasRt && p.rs ? " Raum" : ""}</b>${d.hasRt && p.th != null ? `<div class="st" style="--c:#a78bfa"><i></i>Thermostat ${num(p.th, 1)} °C</div>` : ""}<div class="st" style="--c:${p.paused ? "#f59e0b" : "#34d399"}"><i></i>${p.paused ? "Heizung pausiert" : p.tgt != null ? "Ziel " + num(p.tgt, 1) + " °C" : "Thermostat aus"}</div>${d.hasVlv && p.vlv != null ? `<div class="st" style="--c:#fb923c"><i></i>Ventil ${num(p.vlv)} %</div>` : ""}${p.open ? `<div class="wo">${esc(p.open)} offen</div>` : ""}`;
+  }
+  /* Ventilöffnung als eigene Spur unter dem Temperaturverlauf (0–100 %), gleiche Zeitachse */
+  _repVlv(d) {
+    const g = this._repGeo; if (!g || !d.hasVlv) return "";
+    const W = g.W, H = 74, T = 6, B = 6, ih = H - T - B, L = g.L, x = g.x, y = (v) => T + ih * (1 - v / 100);
+    let s = `<svg class="rchart rvlv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventilöffnung"><defs><linearGradient id="rvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c" stop-opacity=".45"/><stop offset="1" stop-color="#fb923c" stop-opacity=".06"/></linearGradient></defs>`;
+    for (const v of [0, 50, 100]) s += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mut)">${v}%</text>`;
+    let seg = [], segs = [];
+    for (const p of d.pts) { if (p.vlv == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push(p); }
+    if (seg.length) segs.push(seg);
+    for (const sg of segs) {
+      let path = "", py = null;
+      sg.forEach((p, i) => { if (!i) path += `M${x(p.t).toFixed(1)} ${y(p.vlv).toFixed(1)} `; else { if (py !== p.vlv) path += `L${x(p.t).toFixed(1)} ${y(py).toFixed(1)} `; path += `L${x(p.t).toFixed(1)} ${y(p.vlv).toFixed(1)} `; } py = p.vlv; });
+      const a = sg[0], z = sg[sg.length - 1];
+      s += `<path d="${path} L${x(z.t)} ${y(0)} L${x(a.t)} ${y(0)} Z" fill="url(#rvg)"/><path d="${path}" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }
+    return s + `<line id="rvxl" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--mut)" opacity=".7"/></svg>`;
   }
   _repChart(d) {
     const cw = this.clientWidth || 390, avail = cw >= 720 ? Math.min(780, cw * 0.94) : cw, W = Math.max(300, Math.min(748, Math.floor(avail - 32))), H = W < 500 ? 250 : 300, L = 34, R = 10, T = 12, B = 26;
@@ -355,8 +404,8 @@
         <div class="tile" style="--a:#f59e0b"><div class="t">${ic("radiator", 15)}Pausiert</div><div class="v">${num(d.pm)}<small>Min.</small></div><div class="g">${ic("flame", 13)}~${num(d.kwh * d.apk, 2)} ${F.label.split(" ")[0]}</div></div>
         <div class="tile" style="--a:#60a5fa"><div class="t">${ic("windowOpen", 15)}Fenster offen</div><div class="v">${d.opens.length}<small>×</small></div><div class="g">${num(d.openMin)} Min. gesamt</div></div>
       </div>
-      <div class="rleg"><span style="--c:var(--teal)"><i></i>${d.hasRt ? "Raum (Sensor)" : "Temperatur"}</span>${d.hasRt ? `<span style="--c:#a78bfa"><i></i>Thermostat</span>` : ""}<span style="--c:#7dd3fc"><i class="d"></i>Ziel (Thermostat)</span><span style="--c:#f59e0b"><i class="b"></i>Heizung pausiert</span><span style="--c:#60a5fa"><i class="o"></i>Fenster geöffnet</span></div>
-      <div class="rwrap" id="rwrap">${this._repChart(d)}<div class="rtip" id="rtip"></div></div>
+      <div class="rleg"><span style="--c:var(--teal)"><i></i>${d.hasRt ? "Raum (Sensor)" : "Temperatur"}</span>${d.hasRt ? `<span style="--c:#a78bfa"><i></i>Thermostat</span>` : ""}<span style="--c:#7dd3fc"><i class="d"></i>Ziel (Thermostat)</span><span style="--c:#f59e0b"><i class="b"></i>Heizung pausiert</span><span style="--c:#60a5fa"><i class="o"></i>Fenster geöffnet</span>${d.hasVlv ? `<span style="--c:#fb923c"><i></i>Ventilöffnung</span>` : ""}</div>
+      <div class="rwrap" id="rwrap">${this._repChart(d)}${d.hasVlv ? `<div class="rvh"><span>${ic("radiator", 13)}Ventilöffnung</span><small>Ø ${num(d.vAvg)} % · max. ${num(d.vMax)} % · ${d.vOpen >= 60 ? num(d.vOpen / 60, 1) + " Std." : num(d.vOpen) + " Min."} geöffnet</small></div>${this._repVlv(d)}` : ""}<div class="rtip" id="rtip"></div></div>
       <div class="rbar" aria-hidden="true">${bar.map((b) => `<i style="width:${b.n / 1440 * 100}%;background:${b.k === "p" ? "#f59e0b" : "#34d399"}"></i>`).join("")}</div>
       <div class="rleg" style="margin:6px 0 0"><span style="--c:#34d399"><i class="b" style="background:#34d399"></i>Heizung aktiv</span><span style="--c:#f59e0b"><i class="b" style="background:#f59e0b"></i>pausiert wegen Fenster</span></div>
       <div class="mut sm" style="margin:14px 0 2px"><b style="color:var(--primary-text-color)">Ereignisse</b></div>

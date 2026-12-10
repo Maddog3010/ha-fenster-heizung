@@ -261,6 +261,33 @@
     if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { u("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst erkennt die Regelung offene Fenster nicht mehr."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { u("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, s, ageC, ageU, lines: out };
   }
+  /* Ventilöffnung: Quelle automatisch erkennen oder selbst wählen (Prozent-Sensor/Number am Gerät oder beliebig) */
+  _vlvCands(eid) {
+    const H = this._hass, st = H.states || {}, E = H.entities || {}, dv = (E[eid] || {}).device_id, out = [];
+    for (const e of Object.keys(st)) {
+      if (!/^(sensor|number|input_number)\./.test(e)) continue;
+      const a = st[e].attributes || {}, same = dv && (E[e] || {}).device_id === dv;
+      if (same || (a.unit_of_measurement === "%" && /valve|ventil|heating_demand|pi_heat|öffnung|oeffnung|stellung|position/i.test(e + " " + (a.friendly_name || "")))) out.push(e);
+    }
+    const same = (e) => dv && (E[e] || {}).device_id === dv;
+    return out.sort((a, b) => same(b) - same(a) || a.localeCompare(b)).slice(0, 60);
+  }
+  _vlvRow(eid) {
+    const own = (this._vcfg().vlvsrc || {})[eid] || "", src = this._vlvSrc(eid), v = this._vlvOf(eid), open = this._modal && this._modal.vlv === eid, S = this._hass.states;
+    const nm = (e) => esc((S[e] || { attributes: {} }).attributes.friendly_name || e);
+    const val = own === "none" ? `<span class="mut">nicht anzeigen</span>` : v != null ? `<div class="batbar"><i style="width:${v}%;background:#fb923c"></i></div><b>${v} %</b>` : `<span class="mut">${src ? "meldet gerade keinen Wert" : "kein Wert gefunden"}</span>`;
+    const info = src ? `<div class="vb vbs"><span class="vsrc">${src.own ? "Quelle: " : "erkannt: "}${src.a ? `Attribut „${esc(src.a)}“` : nm(src.e)}</span></div>` : "";
+    let ed = "";
+    if (open) {
+      const c = this._vlvCands(eid), E = this._hass.entities || {}, dv = (E[eid] || {}).device_id, same = c.filter((e) => dv && (E[e] || {}).device_id === dv), other = c.filter((e) => !same.includes(e));
+      const o = (e) => `<option value="${esc(e)}" ${own === e ? "selected" : ""}>${nm(e)}${S[e] ? ` · ${esc(S[e].state)} ${esc((S[e].attributes || {}).unit_of_measurement || "")}` : ""}</option>`;
+      ed = `<div class="vbe"><select class="lsel" data-f="vvlv" data-e="${esc(eid)}"><option value="">Automatisch erkennen</option><option value="none" ${own === "none" ? "selected" : ""}>Nicht anzeigen</option>
+        ${same.length ? `<optgroup label="Am selben Gerät">${same.map(o).join("")}</optgroup>` : ""}${other.length ? `<optgroup label="Weitere Prozent-Werte">${other.map(o).join("")}</optgroup>` : ""}
+        ${own && own !== "none" && !c.includes(own) ? `<option value="${esc(own)}" selected>${esc(own)}</option>` : ""}</select>
+        <div class="mut sm">Gilt für den Bericht, den Tablet-Modus und die Regelung. Erwartet wird ein Wert von 0 bis 100 %.</div></div>`;
+    }
+    return `<div class="vb"><span class="vl">Ventilöffnung</span>${val}<button class="lnk vch" data-act="dgvlv" data-e="${esc(eid)}">${open ? "Fertig" : "Quelle"}</button></div>${info}${ed}`;
+  }
   _dgWindows(m) {
     const cfg = this._vcfg(), list = []; for (const r of this._collect()) for (const e of r.windows || []) list.push({ r, e, i: this._wInfo(e) });
     const bad = list.filter((x) => x.i.lvl === "bad").length, warn = list.filter((x) => x.i.lvl === "warn").length, rk = { bad: 0, warn: 1, ok: 2 };
@@ -298,6 +325,7 @@
       const nm = i.s ? i.s.attributes.friendly_name || e : e, rv = i.rv;
       return `<div class="vc ${i.lvl}"><div class="vh"><i class="dgd ${i.lvl}"></i><div><b>${esc(nm)}</b><span>${esc(r.name)}</span></div><em>${i.lvl === "ok" ? "In Ordnung" : i.lvl === "warn" ? "Warnung" : "Problem"}</em></div>
         ${this._batRow(e, i.bat)}
+        ${this._vlvRow(e)}
         <div class="vb"><span class="vl">Ventil</span><b>${i.cur != null ? `Ist ${num(i.cur, 1)} °C` : "keine Temperatur"}${i.tgt != null ? ` · Ziel ${num(i.tgt, 1)} °C` : ""}${i.act ? ` · ${{ heating: "heizt", idle: "ruht", off: "aus" }[i.act] || i.act}` : ""}</b></div>
         <div class="vb"><span class="vl">Letzte Meldung</span><b>${i.age != null ? this._dgAgo(i.age) : "–"}</b></div>
         ${rv ? `<div class="vb"><span class="vl">Letzter Befehl</span><b>${this._dgAgo(Date.now() - Date.parse(rv.cmd_at))}: ${rv.expect != null ? "Ziel " + num(rv.expect, 1) + " °C" : "Modus " + esc(rv.mode || "")} ${rv.ok === false ? "nicht übernommen" : rv.ok ? "übernommen" : "wird geprüft"}</b></div>` : ""}
@@ -371,6 +399,7 @@
     if (a === "dgtab") m.tab = b.dataset.k;
     else if (a === "dgonly") m.only = b.dataset.k === "1";
     else if (a === "dgbat") m.bat = m.bat === b.dataset.e ? null : b.dataset.e;
+    else if (a === "dgvlv") m.vlv = m.vlv === b.dataset.e ? null : b.dataset.e;
     else if (a === "dgre") { this._dgLoad(); return; }
     else if (a === "dgclr") { this._hass.callWS({ type: "fenster_heizung/clear_diag" }).then(() => { m.data.log = []; this._renderModal(); }).catch(() => this._toast("Protokoll konnte nicht geleert werden")); return; }
     else if (a === "dgcopy") { const t = (m.data.log || []).map((e) => `${e.t} [${e.level}] ${e.room || "Allgemein"}: ${e.msg}`).join("\n"); this._clip(t, "Protokoll kopiert"); return; }

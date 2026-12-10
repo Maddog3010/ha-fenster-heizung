@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b15";
+const FE_VER = "2026.12.2b16";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -1366,6 +1366,7 @@ button.rico::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18p
 .rleg i.o{width:10px;height:10px;border:2.2px solid var(--c);border-radius:50%;background:var(--card)}
 .rwrap{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .wwempty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 10px;border:1px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--amber) 8%,transparent)}.wwempty>svg{flex:none;color:var(--amber)}.wwempty>div{flex:1 1 200px;min-width:0}.wwempty b{display:block;font-size:14px}.wwempty span{display:block;font-size:12.5px;color:var(--secondary-text-color);margin-top:2px;line-height:1.4}.wwempty.big{flex-direction:column;text-align:center;padding:26px 16px;gap:10px}.wwempty.big>div{flex:none}.wwdim{opacity:.45;filter:saturate(.5)}.wwa{flex-wrap:wrap}.wwa small{flex-basis:100%;font-size:10.5px;opacity:.75;font-weight:500}.rchart,.wwc2{display:block;width:100%;height:auto;cursor:crosshair}
+.rvh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0 0 34px;font-size:.76rem;font-weight:700;color:#fb923c}.rvh span{display:inline-flex;align-items:center;gap:5px}.rvh small{font-weight:500;color:var(--mut)}
 .rtip{position:absolute;top:6px;transform:translateX(-50%);background:var(--primary-background-color);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;min-width:128px;font-size:.76rem;color:var(--mut)}
 .rtip b{display:block;font-size:1.25rem;color:var(--primary-text-color);margin:1px 0 3px}
 .rtip .st{display:flex;align-items:center;gap:6px;color:var(--primary-text-color);font-size:.78rem;font-weight:600}
@@ -2324,6 +2325,7 @@ button.hzr{cursor:pointer}
 .tmhint b{display:block;font-weight:600}.tmhint small{display:block;color:var(--mut)}
 .tmrooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .tmroom{border:1px solid var(--line);background:var(--card);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.tmvl{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--mut)}.tmvl i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,#fb923c 18%,transparent);overflow:hidden}.tmvl i b{display:block;height:100%;border-radius:3px;background:#fb923c}
 .tmroom.wa{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card))}
 .tmrt{display:flex;align-items:center;gap:12px}.tmrt b{font-size:1.15rem}
 .tmrt .hti{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
@@ -3976,6 +3978,7 @@ button.tm2chip{min-height:44px;cursor:pointer}.tm2chip.wa{border-color:color-mix
 .tm2rn i.b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(127,127,127,.18);color:var(--teal)}
 .tm2rv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;font-size:3rem;font-weight:700;line-height:1}
 .tm2rv small{font-size:1rem;font-weight:500;color:var(--mut);align-self:center}
+.tm2vl{flex:none;display:flex;align-items:center;gap:6px;width:100%;font-size:.76rem;color:var(--mut)}.tm2vl i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,#fb923c 18%,transparent);overflow:hidden}.tm2vl i b{display:block;height:100%;border-radius:2px;background:#fb923c}.tm2.short .tm2vl{display:none}
 .tm2rf{flex:none;display:block;width:100%;text-align:center;font-size:.82rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm2pm{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tm2pm button{display:grid;place-items:center;height:56px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.12);color:inherit;cursor:pointer}
@@ -4013,7 +4016,7 @@ button.tm2chip{min-height:44px;cursor:pointer}.tm2chip.wa{border-color:color-mix
 .tm2dial{position:relative;width:230px;max-width:100%;align-self:center}.tm2dial svg{display:block;width:100%}.tm2dial>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.tm2dial b{font-size:3.1rem;line-height:1}.tm2dial span{color:var(--mut)}
 .tm2pm.big button{height:64px}.tm2cl .tm2swr{justify-content:space-between;min-height:44px}
 .tm2cr{display:flex;flex-direction:column;gap:10px;min-width:0}
-.tm2kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tm2kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tm2kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tm2kpi{min-width:0;padding:8px 12px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--a)}.tm2kpi span,.tm2kpi small{display:block;font-size:.76rem;color:var(--mut)}.tm2kpi b{display:block;font-size:1.4rem;white-space:nowrap}
 .tm2sec .pnow{margin-top:4px}
 .tm2ev{display:flex;gap:12px;align-items:center;padding:7px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);font-size:.9rem}.tm2ev time{flex:none;color:var(--teal);font-weight:700}
@@ -4935,6 +4938,31 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "gdel") { L.groups = L.groups.filter((x) => x.id !== this._modal.draft.id); this._saveLayout(); this._modal = null; this._renderModal(); this._render(); }
   }
 
+  /* ---------------- Ventilöffnung ---------------- */
+  /* Ventilöffnung (%) eines Thermostats: Attribut am Thermostat oder Entität am selben Gerät (wie raumregelung.valve_of im Backend) */
+  _vlvSrc(eid) {
+    const own = ((this._vcfg().vlvsrc) || {})[eid];
+    if (own === "none") return null;
+    if (own) return { e: own, own: true };
+    const C = (this._vlvC = this._vlvC || {}), c = C[eid]; if (c && (c.v || Date.now() - c.at < 3e5)) return c.v;
+    const H = this._hass, s = H.states[eid]; if (!s) return null;
+    const A = s.attributes || {}, k = ["valve_position", "pi_heating_demand", "valve_opening", "valve", "position"].find((x) => typeof A[x] === "number");
+    let v = k ? { a: k } : null;
+    if (!v) {
+      const E = H.entities || {}, dev = (E[eid] || {}).device_id;
+      const sib = dev ? Object.keys(E).find((o) => o !== eid && E[o].device_id === dev && /^(number|sensor)\./.test(o) && /valve_position|pi_heating_demand|valve_opening|ventil(_?offnung|_?oeffnung|stellung)?$/i.test(o)) : null;
+      if (sib) v = { e: sib };
+    }
+    C[eid] = { v, at: Date.now() }; return v;
+  }
+  _vlvOf(eid) {
+    const v = this._vlvSrc(eid), S = this._hass.states; if (!v) return null;
+    const x = v.a ? (S[eid] || {}).attributes?.[v.a] : parseFloat((S[v.e] || {}).state);
+    return typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(100, x)) : null;
+  }
+  /* Ventilöffnung des Raums: Durchschnitt aller Thermostate mit Wert (null = keins meldet eine Öffnung) */
+  _vlvRoom(r) { const v = (r.thermos || []).map((e) => this._vlvOf(e)).filter((x) => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }
+
   /* ---------------- Bericht ---------------- */
   _repDays(n = 14) {
     const out = [];
@@ -5047,7 +5075,8 @@ class FensterHeizungPanel extends HTMLElement {
     if (hit && (day !== this._isoDay(0) ? true : Date.now() - hit.at < 60000)) { m.data = hit.data; m.error = null; m.loading = false; return; }
     const tok = (this._repTok = (this._repTok || 0) + 1);
     m.loading = true; m.data = null; m.error = null; m.tok = tok;
-    const ids = [...(r.thermos || []), ...(r.rtEid ? [r.rtEid] : []), ...(r.windows || []), ...(r.modeEid ? [r.modeEid] : [])];
+    const vsib = (r.thermos || []).map((e) => (this._vlvSrc(e) || {}).e).filter(Boolean);
+    const ids = [...new Set([...(r.thermos || []), ...(r.rtEid ? [r.rtEid] : []), ...(r.windows || []), ...(r.modeEid ? [r.modeEid] : []), ...vsib])];
     try {
       const res = await this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: ids, include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false });
       if (m.tok !== tok) return;
@@ -5066,6 +5095,9 @@ class FensterHeizungPanel extends HTMLElement {
     const at = (list, t) => { let v = null; for (const x of list) { if (x.t <= t) v = x; else break; } return v; };
     const th = (r.thermos || []).map(ser), rts = r.rtEid && !(r.rtUse && r.rtUse.rt_show === false) ? ser(r.rtEid) : [], wins = (r.windows || []).map((e) => ({ e, list: ser(e), name: this._hass.states[e]?.attributes.friendly_name || "Fenster" })), mode = r.modeEid ? ser(r.modeEid) : [];
     const num2 = (v) => (typeof v === "number" ? v : Number(v)), ok = (v) => v != null && v !== "" && Number.isFinite(num2(v));
+    const VK = ["valve_position", "pi_heating_demand", "valve_opening", "valve", "position"];
+    const vs = (r.thermos || []).map((e, i) => { const src = this._vlvSrc(e); return src && src.e ? { l: ser(src.e), st: true } : { l: th[i], st: false }; });
+    const vOf = (x, st) => { if (!x) return null; const v = st ? parseFloat(x.s) : (() => { const k = VK.find((k2) => typeof x.a[k2] === "number"); return k ? x.a[k] : NaN; })(); return isFinite(v) ? Math.max(0, Math.min(100, v)) : null; };
     const pts = []; let lastTemp = null, lastTh = null, lastRt = null, hasRt = false;
     for (let m = 0; m <= endMin; m += 5) {
       const ts = th.map((l) => at(l, m)).filter(Boolean), cs = ts.map((x) => x.a.current_temperature).filter(ok).map(num2);
@@ -5075,7 +5107,8 @@ class FensterHeizungPanel extends HTMLElement {
       const md = at(mode, m), paused = !!md && md.s === "heizung_pausiert";
       const tg = ts.filter((x) => x.s !== "off" && x.s !== "unavailable").map((x) => x.a.temperature).filter(ok).map(num2);
       const w = wins.find((x) => at(x.list, m)?.s === "on");
-      if (lastTemp != null) pts.push({ t: m, temp: Math.round(lastTemp * 10) / 10, th: lastTh != null ? Math.round(lastTh * 10) / 10 : null, rs: lastRt != null, tgt: !paused && tg.length ? tg.reduce((a, b) => a + b, 0) / tg.length : null, paused, open: w ? w.name : null });
+      const vv = vs.map((v) => vOf(at(v.l, m), v.st)).filter((x) => x != null), vlv = vv.length ? Math.round(vv.reduce((a, b) => a + b, 0) / vv.length) : null;
+      if (lastTemp != null) pts.push({ t: m, temp: Math.round(lastTemp * 10) / 10, th: lastTh != null ? Math.round(lastTh * 10) / 10 : null, rs: lastRt != null, tgt: !paused && tg.length ? tg.reduce((a, b) => a + b, 0) / tg.length : null, paused, open: w ? w.name : null, vlv });
     }
     const intervals = (list, on) => { const out = []; let cur = null; for (const x of list) { if (on(x)) { if (!cur) cur = [x.t, endMin]; } else if (cur) { cur[1] = x.t; out.push(cur); cur = null; } } if (cur) out.push(cur); return out; };
     const pauses = intervals(mode, (x) => x.s === "heizung_pausiert").filter(([a, b]) => b > a);
@@ -5091,7 +5124,8 @@ class FensterHeizungPanel extends HTMLElement {
     for (const p of pts) { if (p.tgt != null) { if (prev != null && Math.abs(p.tgt - prev) >= 0.25) ev.push({ t: p.t, c: "var(--teal)", x: `Solltemperatur ${num(p.tgt, 1)} °C`, y: "Heizplan oder Änderung am Thermostat" }); prev = p.tgt; } }
     ev.sort((a, b) => a.t - b.t).forEach((e) => (e.h = hh(e.t)));
     const temps = pts.map((p) => p.temp), pm = pauses.reduce((a, [x, y]) => a + (y - x), 0), openMin = opens.reduce((a, o) => a + (o.e - o.s), 0);
-    return { pts, pauses, opens, ev, hasRt, end: endMin, pm, openMin, kwh: pm / 60 * (r.kw || 0), apk: r.apk || 0.1, fuel: r.fuel || "erdgas",
+    const vl = pts.map((p) => p.vlv).filter((x) => x != null), hasVlv = vl.length > 0;
+    return { pts, pauses, opens, ev, hasRt, hasVlv, vAvg: hasVlv ? vl.reduce((a, b) => a + b, 0) / vl.length : 0, vMax: hasVlv ? Math.max(...vl) : 0, vOpen: vl.filter((x) => x > 0).length * 5, end: endMin, pm, openMin, kwh: pm / 60 * (r.kw || 0), apk: r.apk || 0.1, fuel: r.fuel || "erdgas",
       avg: temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : 0, min: temps.length ? Math.min(...temps) : 0, max: temps.length ? Math.max(...temps) : 0 };
   }
   _repHover(min) {
@@ -5100,10 +5134,28 @@ class FensterHeizungPanel extends HTMLElement {
     const x = g.x(p.t), y = g.y(p.temp), xl = sr.getElementById("rxl"), c = sr.getElementById("rxc"), tip = sr.getElementById("rtip");
     if (xl) { xl.setAttribute("x1", x); xl.setAttribute("x2", x); }
     if (c) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
+    const vx = sr.getElementById("rvxl"); if (vx) { vx.setAttribute("x1", x); vx.setAttribute("x2", x); }
     if (!tip) return;
     const hh = `${String(Math.floor(p.t / 60)).padStart(2, "0")}:${String(p.t % 60).padStart(2, "0")}`;
     tip.style.left = Math.min(Math.max(x / g.W * 100, 17), 83) + "%";
-    tip.innerHTML = `${hh} Uhr<b>${num(p.temp, 1)} °C${d.hasRt && p.rs ? " Raum" : ""}</b>${d.hasRt && p.th != null ? `<div class="st" style="--c:#a78bfa"><i></i>Thermostat ${num(p.th, 1)} °C</div>` : ""}<div class="st" style="--c:${p.paused ? "#f59e0b" : "#34d399"}"><i></i>${p.paused ? "Heizung pausiert" : p.tgt != null ? "Ziel " + num(p.tgt, 1) + " °C" : "Thermostat aus"}</div>${p.open ? `<div class="wo">${esc(p.open)} offen</div>` : ""}`;
+    tip.innerHTML = `${hh} Uhr<b>${num(p.temp, 1)} °C${d.hasRt && p.rs ? " Raum" : ""}</b>${d.hasRt && p.th != null ? `<div class="st" style="--c:#a78bfa"><i></i>Thermostat ${num(p.th, 1)} °C</div>` : ""}<div class="st" style="--c:${p.paused ? "#f59e0b" : "#34d399"}"><i></i>${p.paused ? "Heizung pausiert" : p.tgt != null ? "Ziel " + num(p.tgt, 1) + " °C" : "Thermostat aus"}</div>${d.hasVlv && p.vlv != null ? `<div class="st" style="--c:#fb923c"><i></i>Ventil ${num(p.vlv)} %</div>` : ""}${p.open ? `<div class="wo">${esc(p.open)} offen</div>` : ""}`;
+  }
+  /* Ventilöffnung als eigene Spur unter dem Temperaturverlauf (0–100 %), gleiche Zeitachse */
+  _repVlv(d) {
+    const g = this._repGeo; if (!g || !d.hasVlv) return "";
+    const W = g.W, H = 74, T = 6, B = 6, ih = H - T - B, L = g.L, x = g.x, y = (v) => T + ih * (1 - v / 100);
+    let s = `<svg class="rchart rvlv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventilöffnung"><defs><linearGradient id="rvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c" stop-opacity=".45"/><stop offset="1" stop-color="#fb923c" stop-opacity=".06"/></linearGradient></defs>`;
+    for (const v of [0, 50, 100]) s += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mut)">${v}%</text>`;
+    let seg = [], segs = [];
+    for (const p of d.pts) { if (p.vlv == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push(p); }
+    if (seg.length) segs.push(seg);
+    for (const sg of segs) {
+      let path = "", py = null;
+      sg.forEach((p, i) => { if (!i) path += `M${x(p.t).toFixed(1)} ${y(p.vlv).toFixed(1)} `; else { if (py !== p.vlv) path += `L${x(p.t).toFixed(1)} ${y(py).toFixed(1)} `; path += `L${x(p.t).toFixed(1)} ${y(p.vlv).toFixed(1)} `; } py = p.vlv; });
+      const a = sg[0], z = sg[sg.length - 1];
+      s += `<path d="${path} L${x(z.t)} ${y(0)} L${x(a.t)} ${y(0)} Z" fill="url(#rvg)"/><path d="${path}" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }
+    return s + `<line id="rvxl" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--mut)" opacity=".7"/></svg>`;
   }
   _repChart(d) {
     const cw = this.clientWidth || 390, avail = cw >= 720 ? Math.min(780, cw * 0.94) : cw, W = Math.max(300, Math.min(748, Math.floor(avail - 32))), H = W < 500 ? 250 : 300, L = 34, R = 10, T = 12, B = 26;
@@ -5146,8 +5198,8 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="tile" style="--a:#f59e0b"><div class="t">${ic("radiator", 15)}Pausiert</div><div class="v">${num(d.pm)}<small>Min.</small></div><div class="g">${ic("flame", 13)}~${num(d.kwh * d.apk, 2)} ${F.label.split(" ")[0]}</div></div>
         <div class="tile" style="--a:#60a5fa"><div class="t">${ic("windowOpen", 15)}Fenster offen</div><div class="v">${d.opens.length}<small>×</small></div><div class="g">${num(d.openMin)} Min. gesamt</div></div>
       </div>
-      <div class="rleg"><span style="--c:var(--teal)"><i></i>${d.hasRt ? "Raum (Sensor)" : "Temperatur"}</span>${d.hasRt ? `<span style="--c:#a78bfa"><i></i>Thermostat</span>` : ""}<span style="--c:#7dd3fc"><i class="d"></i>Ziel (Thermostat)</span><span style="--c:#f59e0b"><i class="b"></i>Heizung pausiert</span><span style="--c:#60a5fa"><i class="o"></i>Fenster geöffnet</span></div>
-      <div class="rwrap" id="rwrap">${this._repChart(d)}<div class="rtip" id="rtip"></div></div>
+      <div class="rleg"><span style="--c:var(--teal)"><i></i>${d.hasRt ? "Raum (Sensor)" : "Temperatur"}</span>${d.hasRt ? `<span style="--c:#a78bfa"><i></i>Thermostat</span>` : ""}<span style="--c:#7dd3fc"><i class="d"></i>Ziel (Thermostat)</span><span style="--c:#f59e0b"><i class="b"></i>Heizung pausiert</span><span style="--c:#60a5fa"><i class="o"></i>Fenster geöffnet</span>${d.hasVlv ? `<span style="--c:#fb923c"><i></i>Ventilöffnung</span>` : ""}</div>
+      <div class="rwrap" id="rwrap">${this._repChart(d)}${d.hasVlv ? `<div class="rvh"><span>${ic("radiator", 13)}Ventilöffnung</span><small>Ø ${num(d.vAvg)} % · max. ${num(d.vMax)} % · ${d.vOpen >= 60 ? num(d.vOpen / 60, 1) + " Std." : num(d.vOpen) + " Min."} geöffnet</small></div>${this._repVlv(d)}` : ""}<div class="rtip" id="rtip"></div></div>
       <div class="rbar" aria-hidden="true">${bar.map((b) => `<i style="width:${b.n / 1440 * 100}%;background:${b.k === "p" ? "#f59e0b" : "#34d399"}"></i>`).join("")}</div>
       <div class="rleg" style="margin:6px 0 0"><span style="--c:#34d399"><i class="b" style="background:#34d399"></i>Heizung aktiv</span><span style="--c:#f59e0b"><i class="b" style="background:#f59e0b"></i>pausiert wegen Fenster</span></div>
       <div class="mut sm" style="margin:14px 0 2px"><b style="color:var(--primary-text-color)">Ereignisse</b></div>
@@ -8823,6 +8875,7 @@ class FensterHeizungPanel extends HTMLElement {
   _onChange(t) {
     if (this._advInput && this._advInput(t)) return;
       if (t.dataset && t.dataset.f === "mwset") { this._mwAssign(t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.f === "vvlv") { const v = { ...this._vcfg() }, o = { ...(v.vlvsrc || {}) }; if (t.value) o[t.dataset.e] = t.value; else delete o[t.dataset.e]; v.vlvsrc = o; this._gen.valve = v; this._vlvC = {}; this._repCache = null; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && (t.dataset.f === "vnotify" || t.dataset.f === "vwarn" || t.dataset.f === "vdays" || t.dataset.f === "vbat" || t.dataset.f === "vbatinv")) { const v = { ...this._vcfg() }; if (t.dataset.f === "vbat" || t.dataset.f === "vbatinv") { const bs = { ...(v.batsrc || {}) }, e = t.dataset.e, cur = bs[e] || { src: "", inv: false }; if (t.dataset.f === "vbat") { if (t.value) bs[e] = { src: t.value, inv: t.value.startsWith("binary_sensor.") ? !!cur.inv : false }; else delete bs[e]; } else if (bs[e]) bs[e] = { ...bs[e], inv: t.checked }; v.batsrc = bs; } else if (t.dataset.f === "vnotify") v.notify = t.value; else if (t.dataset.f === "vdays") { const n = Number(String(t.value).replace(",", ".")); v.days = isFinite(n) ? Math.min(60, Math.max(1, Math.round(n))) : 7; } else { const n = Number(String(t.value).replace(",", ".")); v.warn = isFinite(n) ? Math.min(60, Math.max(11, Math.round(n))) : 20; } this._gen.valve = v; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("msx") && this._msChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("mqx") && this._mqChange(t)) return;
@@ -9457,6 +9510,33 @@ class FensterHeizungPanel extends HTMLElement {
     if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { u("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst erkennt die Regelung offene Fenster nicht mehr."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { u("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, s, ageC, ageU, lines: out };
   }
+  /* Ventilöffnung: Quelle automatisch erkennen oder selbst wählen (Prozent-Sensor/Number am Gerät oder beliebig) */
+  _vlvCands(eid) {
+    const H = this._hass, st = H.states || {}, E = H.entities || {}, dv = (E[eid] || {}).device_id, out = [];
+    for (const e of Object.keys(st)) {
+      if (!/^(sensor|number|input_number)\./.test(e)) continue;
+      const a = st[e].attributes || {}, same = dv && (E[e] || {}).device_id === dv;
+      if (same || (a.unit_of_measurement === "%" && /valve|ventil|heating_demand|pi_heat|öffnung|oeffnung|stellung|position/i.test(e + " " + (a.friendly_name || "")))) out.push(e);
+    }
+    const same = (e) => dv && (E[e] || {}).device_id === dv;
+    return out.sort((a, b) => same(b) - same(a) || a.localeCompare(b)).slice(0, 60);
+  }
+  _vlvRow(eid) {
+    const own = (this._vcfg().vlvsrc || {})[eid] || "", src = this._vlvSrc(eid), v = this._vlvOf(eid), open = this._modal && this._modal.vlv === eid, S = this._hass.states;
+    const nm = (e) => esc((S[e] || { attributes: {} }).attributes.friendly_name || e);
+    const val = own === "none" ? `<span class="mut">nicht anzeigen</span>` : v != null ? `<div class="batbar"><i style="width:${v}%;background:#fb923c"></i></div><b>${v} %</b>` : `<span class="mut">${src ? "meldet gerade keinen Wert" : "kein Wert gefunden"}</span>`;
+    const info = src ? `<div class="vb vbs"><span class="vsrc">${src.own ? "Quelle: " : "erkannt: "}${src.a ? `Attribut „${esc(src.a)}“` : nm(src.e)}</span></div>` : "";
+    let ed = "";
+    if (open) {
+      const c = this._vlvCands(eid), E = this._hass.entities || {}, dv = (E[eid] || {}).device_id, same = c.filter((e) => dv && (E[e] || {}).device_id === dv), other = c.filter((e) => !same.includes(e));
+      const o = (e) => `<option value="${esc(e)}" ${own === e ? "selected" : ""}>${nm(e)}${S[e] ? ` · ${esc(S[e].state)} ${esc((S[e].attributes || {}).unit_of_measurement || "")}` : ""}</option>`;
+      ed = `<div class="vbe"><select class="lsel" data-f="vvlv" data-e="${esc(eid)}"><option value="">Automatisch erkennen</option><option value="none" ${own === "none" ? "selected" : ""}>Nicht anzeigen</option>
+        ${same.length ? `<optgroup label="Am selben Gerät">${same.map(o).join("")}</optgroup>` : ""}${other.length ? `<optgroup label="Weitere Prozent-Werte">${other.map(o).join("")}</optgroup>` : ""}
+        ${own && own !== "none" && !c.includes(own) ? `<option value="${esc(own)}" selected>${esc(own)}</option>` : ""}</select>
+        <div class="mut sm">Gilt für den Bericht, den Tablet-Modus und die Regelung. Erwartet wird ein Wert von 0 bis 100 %.</div></div>`;
+    }
+    return `<div class="vb"><span class="vl">Ventilöffnung</span>${val}<button class="lnk vch" data-act="dgvlv" data-e="${esc(eid)}">${open ? "Fertig" : "Quelle"}</button></div>${info}${ed}`;
+  }
   _dgWindows(m) {
     const cfg = this._vcfg(), list = []; for (const r of this._collect()) for (const e of r.windows || []) list.push({ r, e, i: this._wInfo(e) });
     const bad = list.filter((x) => x.i.lvl === "bad").length, warn = list.filter((x) => x.i.lvl === "warn").length, rk = { bad: 0, warn: 1, ok: 2 };
@@ -9494,6 +9574,7 @@ class FensterHeizungPanel extends HTMLElement {
       const nm = i.s ? i.s.attributes.friendly_name || e : e, rv = i.rv;
       return `<div class="vc ${i.lvl}"><div class="vh"><i class="dgd ${i.lvl}"></i><div><b>${esc(nm)}</b><span>${esc(r.name)}</span></div><em>${i.lvl === "ok" ? "In Ordnung" : i.lvl === "warn" ? "Warnung" : "Problem"}</em></div>
         ${this._batRow(e, i.bat)}
+        ${this._vlvRow(e)}
         <div class="vb"><span class="vl">Ventil</span><b>${i.cur != null ? `Ist ${num(i.cur, 1)} °C` : "keine Temperatur"}${i.tgt != null ? ` · Ziel ${num(i.tgt, 1)} °C` : ""}${i.act ? ` · ${{ heating: "heizt", idle: "ruht", off: "aus" }[i.act] || i.act}` : ""}</b></div>
         <div class="vb"><span class="vl">Letzte Meldung</span><b>${i.age != null ? this._dgAgo(i.age) : "–"}</b></div>
         ${rv ? `<div class="vb"><span class="vl">Letzter Befehl</span><b>${this._dgAgo(Date.now() - Date.parse(rv.cmd_at))}: ${rv.expect != null ? "Ziel " + num(rv.expect, 1) + " °C" : "Modus " + esc(rv.mode || "")} ${rv.ok === false ? "nicht übernommen" : rv.ok ? "übernommen" : "wird geprüft"}</b></div>` : ""}
@@ -9567,6 +9648,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "dgtab") m.tab = b.dataset.k;
     else if (a === "dgonly") m.only = b.dataset.k === "1";
     else if (a === "dgbat") m.bat = m.bat === b.dataset.e ? null : b.dataset.e;
+    else if (a === "dgvlv") m.vlv = m.vlv === b.dataset.e ? null : b.dataset.e;
     else if (a === "dgre") { this._dgLoad(); return; }
     else if (a === "dgclr") { this._hass.callWS({ type: "fenster_heizung/clear_diag" }).then(() => { m.data.log = []; this._renderModal(); }).catch(() => this._toast("Protokoll konnte nicht geleert werden")); return; }
     else if (a === "dgcopy") { const t = (m.data.log || []).map((e) => `${e.t} [${e.level}] ${e.room || "Allgemein"}: ${e.msg}`).join("\n"); this._clip(t, "Protokoll kopiert"); return; }
@@ -14956,7 +15038,7 @@ class FensterHeizungPanel extends HTMLElement {
     const o = (this._tmTgt || {})[r.id], tg = o && Date.now() < o.until ? o.v : parseFloat(A.temperature), paused = r.mode === "heizung_pausiert", off = r.mode === "regelung_aus";
     const sub = paused ? "Fenster offen, Heizung pausiert" : off ? "Regelung aus" : isFinite(ist) ? `Ist ${num(ist, 1)} °C` : "Kein Messwert";
     const can = cl.length && isFinite(tg) && !paused;
-    return `<div class="tmroom ${paused ? "wa" : ""}"><div class="tmrt"><span class="hti">${ic(paused ? "windowOpen" : this._icon(r), 26)}</span><b>${esc(r.name)}</b></div><div class="tmrs">${sub}</div>
+    return `<div class="tmroom ${paused ? "wa" : ""}"><div class="tmrt"><span class="hti">${ic(paused ? "windowOpen" : this._icon(r), 26)}</span><b>${esc(r.name)}</b></div><div class="tmrs">${sub}</div>${this._tmVlv(r, "tmvl")}
       <div class="tmpm"><button class="tmb2" data-act="tmt" data-id="${esc(r.id)}" data-d="-1" ${can ? "" : "disabled"} aria-label="kälter">${ic("minus", 26)}</button><div class="tmv">${isFinite(tg) ? num(tg, 1) : "–"}<small> °C</small></div><button class="tmb2" data-act="tmt" data-id="${esc(r.id)}" data-d="1" ${can ? "" : "disabled"} aria-label="wärmer">${ic("plus", 26)}</button></div></div>`;
   }
   _tmHeiz() {
@@ -15476,8 +15558,10 @@ class FensterHeizungPanel extends HTMLElement {
     const badge = `${htrOn(s.htr) ? `<i class="b" title="Elektroheizer läuft">${ic("bolt", 14)}</i>` : ""}${s.lfs.length ? `<i class="b" title="Entfeuchter steht hier">${ic("fan", 14)}</i>` : ""}`;
     return `<div class="tm2room k-${s.k}" style="--c:${s.col}"><button class="tm2ri" data-act="tm2room" data-id="${id}" aria-label="${esc(r.name)} öffnen">
       <span class="tm2rn"><span class="hti">${ic(s.anyOpen ? "windowOpen" : this._icon(r), 24)}</span><span><b>${esc(r.name)}</b><small>${esc(s.lab)}</small></span>${badge}</span>
-      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span></button>${this._tm2PM(r, g)}</div>`;
+      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span>${this._tmVlv(r, "tm2vl")}</button>${this._tm2PM(r, g)}</div>`;
   }
+  /* Ventilöffnung als schmaler Balken in der Raumkachel (nur wenn ein Thermostat sie meldet) */
+  _tmVlv(r, cls) { const v = this._vlvRoom(r); return v == null ? "" : `<span class="${cls}" title="Ventilöffnung ${v} %"><span>Ventil ${v} %</span><i><b style="width:${v}%"></b></i></span>`; }
   _tm2MsTile(m) {
     const T = m.temp ? this._msVal(m.temp, "t", m.stale) : null, Hm = m.hum ? this._msVal(m.hum, "h", m.stale) : null, ok = (x) => x && x.st !== "none" && x.st !== "bad";
     return `<div class="tm2room ms"><div class="tm2ri"><span class="tm2rn"><span class="hti">${ic("thermo", 24)}</span><span><b>${esc(m.name)}</b><small>Messraum</small></span></span>
@@ -15524,7 +15608,7 @@ class FensterHeizungPanel extends HTMLElement {
       const ev = L.ev == null ? `<div class="tm2ev mut">Verlauf wird geladen …</div>` : L.ev.length ? [...L.ev].reverse().slice(0, window.innerHeight < 700 ? 1 : 3).map((e) => `<div class="tm2ev"><time>${tm(e.t)}</time><span>${esc(e.x)}</span></div>`).join("") : `<div class="tm2ev mut">In den letzten 12 Stunden ist nichts passiert.</div>`;
       const note = this._away() ? `Abwesend: Absenkung auf ${num(this._pres().temp, 1)} °C, der Heizplan ruht.` : s.summer ? "Sommermodus: Der Heizplan ruht." : "";
       body = `<div class="tm2ctl"><div class="tm2cl">${this._tm2Dial(s, g, off)}${this._tm2PM(r, g, "big")}${r.sw ? `<div class="tm2swr"><span>Fensterregelung ${lock}</span><button class="sw ${r.on ? "on" : ""}" data-act="tm2g" data-g="sw" data-sw="${esc(r.sw)}" aria-pressed="${!!r.on}" aria-label="Fensterregelung umschalten"></button></div>` : ""}</div>
-        <div class="tm2cr"><div class="tm2kpis">${kpi("Ist", s.cur != null ? `${num(s.cur, 1)} °C` : "–", s.rt.sensor ? "Raumsensor" : "Thermostat", "var(--amber)")}${s.hum != null ? kpi("Feuchte", `${num(s.hum)} %`, s.hum >= 60 ? "erhöht" : s.hum < 35 ? "trocken" : "gut", "#60a5fa") : kpi("Fenster", s.anyOpen ? `${s.anyOpen} offen` : s.wins.length ? "zu" : "–", s.wins.length ? `${s.wins.length} Kontakt${s.wins.length === 1 ? "" : "e"}` : "kein Kontakt", "#60a5fa")}${kpi(s.anyOpen ? "Offen seit" : "Pausiert", `${num(min)} Min.`, s.anyOpen ? `seit ${tm(s.since)}` : `heute, ${r.pauses || 0}×`, "#a78bfa")}</div>
+        <div class="tm2cr"><div class="tm2kpis${this._vlvRoom(r) != null ? " k4" : ""}">${kpi("Ist", s.cur != null ? `${num(s.cur, 1)} °C` : "–", s.rt.sensor ? "Raumsensor" : "Thermostat", "var(--amber)")}${s.hum != null ? kpi("Feuchte", `${num(s.hum)} %`, s.hum >= 60 ? "erhöht" : s.hum < 35 ? "trocken" : "gut", "#60a5fa") : kpi("Fenster", s.anyOpen ? `${s.anyOpen} offen` : s.wins.length ? "zu" : "–", s.wins.length ? `${s.wins.length} Kontakt${s.wins.length === 1 ? "" : "e"}` : "kein Kontakt", "#60a5fa")}${kpi(s.anyOpen ? "Offen seit" : "Pausiert", `${num(min)} Min.`, s.anyOpen ? `seit ${tm(s.since)}` : `heute, ${r.pauses || 0}×`, "#a78bfa")}${this._vlvRoom(r) != null ? kpi("Ventil", `${this._vlvRoom(r)} %`, this._vlvRoom(r) > 0 ? "geöffnet" : "zu", "#fb923c") : ""}</div>
         ${note ? `<div class="pnote">${ic("info", 16)}${note}</div>` : ""}
         <div class="tm2sec"><div class="tm2sh"><span>${ic("plan", 17)}Heizplan heute</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="plan" data-id="${id}">${lock || ic("pencil", 15)} Ändern</button>` : ""}</div>${plan}</div>
         <div class="tm2sec tm2whys"><div class="tm2sh"><span>${ic("info", 17)}Warum?</span><button class="tm2mini" data-act="why" data-id="${id}">Alle Gründe</button></div>${ev}</div></div></div>`;

@@ -96,7 +96,7 @@
     const o = (this._tmTgt || {})[r.id], tg = o && Date.now() < o.until ? o.v : parseFloat(A.temperature), paused = r.mode === "heizung_pausiert", off = r.mode === "regelung_aus";
     const sub = paused ? "Fenster offen, Heizung pausiert" : off ? "Regelung aus" : isFinite(ist) ? `Ist ${num(ist, 1)} °C` : "Kein Messwert";
     const can = cl.length && isFinite(tg) && !paused;
-    return `<div class="tmroom ${paused ? "wa" : ""}"><div class="tmrt"><span class="hti">${ic(paused ? "windowOpen" : this._icon(r), 26)}</span><b>${esc(r.name)}</b></div><div class="tmrs">${sub}</div>
+    return `<div class="tmroom ${paused ? "wa" : ""}"><div class="tmrt"><span class="hti">${ic(paused ? "windowOpen" : this._icon(r), 26)}</span><b>${esc(r.name)}</b></div><div class="tmrs">${sub}</div>${this._tmVlv(r, "tmvl")}
       <div class="tmpm"><button class="tmb2" data-act="tmt" data-id="${esc(r.id)}" data-d="-1" ${can ? "" : "disabled"} aria-label="kälter">${ic("minus", 26)}</button><div class="tmv">${isFinite(tg) ? num(tg, 1) : "–"}<small> °C</small></div><button class="tmb2" data-act="tmt" data-id="${esc(r.id)}" data-d="1" ${can ? "" : "disabled"} aria-label="wärmer">${ic("plus", 26)}</button></div></div>`;
   }
   _tmHeiz() {

@@ -217,6 +217,9 @@ class Messwerk:
                 s = (src or {}).get("src")
                 if isinstance(s, str) and EID.match(s):
                     add(f"bat.{th}", f"Batterie · {self._fn(th)}", "klima", "pct", s, [(1, "Batterie des Thermostats")], "Modul 1 › Diagnose", "diag")
+            for th, s in ((gen.data.get("valve") or {}).get("vlvsrc") or {}).items():
+                if isinstance(s, str) and EID.match(s):
+                    add(f"vlv.{th}", f"Ventilöffnung · {self._fn(th)}", "klima", "pct", s, [(1, "Ventilöffnung im Bericht und Tablet-Modus")], "Modul 1 › Diagnose", "diag")
         # Messräume (Modul 1)
         layout = store.get("layout") or {}
         for m in layout.get("mess") or []:

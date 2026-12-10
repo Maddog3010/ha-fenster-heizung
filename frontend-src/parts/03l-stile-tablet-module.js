@@ -39,6 +39,7 @@ button.tm2chip{min-height:44px;cursor:pointer}.tm2chip.wa{border-color:color-mix
 .tm2rn i.b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(127,127,127,.18);color:var(--teal)}
 .tm2rv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;font-size:3rem;font-weight:700;line-height:1}
 .tm2rv small{font-size:1rem;font-weight:500;color:var(--mut);align-self:center}
+.tm2vl{flex:none;display:flex;align-items:center;gap:6px;width:100%;font-size:.76rem;color:var(--mut)}.tm2vl i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,#fb923c 18%,transparent);overflow:hidden}.tm2vl i b{display:block;height:100%;border-radius:2px;background:#fb923c}.tm2.short .tm2vl{display:none}
 .tm2rf{flex:none;display:block;width:100%;text-align:center;font-size:.82rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm2pm{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tm2pm button{display:grid;place-items:center;height:56px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.12);color:inherit;cursor:pointer}
@@ -76,7 +77,7 @@ button.tm2chip{min-height:44px;cursor:pointer}.tm2chip.wa{border-color:color-mix
 .tm2dial{position:relative;width:230px;max-width:100%;align-self:center}.tm2dial svg{display:block;width:100%}.tm2dial>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.tm2dial b{font-size:3.1rem;line-height:1}.tm2dial span{color:var(--mut)}
 .tm2pm.big button{height:64px}.tm2cl .tm2swr{justify-content:space-between;min-height:44px}
 .tm2cr{display:flex;flex-direction:column;gap:10px;min-width:0}
-.tm2kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tm2kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tm2kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tm2kpi{min-width:0;padding:8px 12px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--a)}.tm2kpi span,.tm2kpi small{display:block;font-size:.76rem;color:var(--mut)}.tm2kpi b{display:block;font-size:1.4rem;white-space:nowrap}
 .tm2sec .pnow{margin-top:4px}
 .tm2ev{display:flex;gap:12px;align-items:center;padding:7px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);font-size:.9rem}.tm2ev time{flex:none;color:var(--teal);font-weight:700}
