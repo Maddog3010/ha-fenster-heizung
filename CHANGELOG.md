@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n36] - 2026-12-10
+
+Testversion next: KEBA-Anschluss und Wallbox-Übersicht aus der Beta (2026.12.2b7 und b10) übernommen.
+
+### Neu
+- **Modul 8 · KEBA KeContact direkt (Beta, v1.1):** Neue Kachel „KEBA KeContact“ im Store. KEBA P20/P30 direkt über UDP (Port 7090) lesen und steuern: Freigabe, Ladestrom, Leistung, Energie. Gilt auch für SolarEdge EV Charger, BMW-, Audi- und Porsche-Wallboxen. Voraussetzung: DIP-Schalter 1.3 auf ON, HA-Integration „KEBA KeContact“ entfernt. Gesperrte Wallbox erkennen und mit „Jetzt freigeben“ lösen, Hinweis bei einer zweiten Steuerung
+- **Modul 8 · „Welche Wallbox passt?“:** Info mit Übersicht, „Was geht wie?“ und „Meine ist nicht dabei“; Warnung im Assistenten „Andere Wallbox“ bei der HA-Integration „KEBA KeContact“
+
 ## [2026.12.2n35] - 2026-12-10
 
 Testversion next: Wetterstation aus der Beta (2026.12.2b8 und b11) übernommen.

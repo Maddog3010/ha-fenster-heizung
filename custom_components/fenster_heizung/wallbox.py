@@ -20,7 +20,8 @@ from homeassistant.util import dt as dt_util
 from .backup import SafeStore
 from .const import DOMAIN
 from .geraete_calc import grid_import_w, rate_eur, watts
-from .wallbox_adapter import KNOWN, WALLBOXISH, GoeAdapter, HaAdapter, WallboxError, guess_roles, manual_change
+from . import keba
+from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
     CAR_CHARGING, CAR_DONE, CAR_IDLE, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
     plan_due, price_lock, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
@@ -161,6 +162,8 @@ class WallboxManager:
         self._prev_car: int | None = None
         self._fail = 0
         self._n = {"start": False, "goal": False, "plan": False, "off": False, "long": False}
+        self._ext: list[float] = []  # Keba: Zeitpunkte, an denen die Freigabe von außen geändert wurde
+        self._keba: KebaAdapter | None = None  # behält report 1 (Gerät, Firmware) zwischen den Takten
         self._plug_ts: float | None = None
         self._charged = False
         self._set_ts = 0.0  # Zeit des letzten eigenen Befehls (für Wallboxen über Home Assistant)
@@ -218,6 +221,7 @@ class WallboxManager:
         close_session(self._st)
         self.hass.async_create_task(self._st_store.async_save(self._st))
         self.hass.async_create_task(self._log_store.async_save(list(self.log)))
+        keba.close(self.hass)
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
         old = self.cfg
@@ -242,10 +246,14 @@ class WallboxManager:
     def configured(self) -> bool:
         return wbx_ready(self.cfg)
 
-    def _adapter(self) -> GoeAdapter | HaAdapter:
+    def _adapter(self) -> GoeAdapter | HaAdapter | KebaAdapter:
         w = self.cfg["wbx"]
         if w["kind"] == "ha":
             return HaAdapter(self.hass, w)
+        if w["kind"] == "keba":
+            if self._keba is None or self._keba._cl.host != valid_host(self.cfg["ip"]) or self._keba.wbx != w:
+                self._keba = KebaAdapter(keba.KebaClient(self.hass, valid_host(self.cfg["ip"])), w)
+            return self._keba
         return GoeAdapter(GoeClient(self.hass, self.cfg["ip"]), summarize)
 
     async def async_ha_test(self, raw: Any) -> dict[str, Any]:
@@ -253,6 +261,23 @@ class WallboxManager:
         w = clean_wbx({**(raw if isinstance(raw, dict) else {}), "kind": "ha"})
         try:
             r = await HaAdapter(self.hass, w).read()
+        except WallboxError as err:
+            return {"ok": False, "error": str(err)}
+        return {"ok": True, **r["info"], "on": r["cur"]["frc"] == 2, "set_a": r["cur"]["amp"]}
+
+    async def async_keba_test(self, host: str, free: bool = False) -> dict[str, Any]:
+        """KEBA: einmal lesen (ohne zu speichern). free: vorher die Freigabe senden („Jetzt freigeben“)."""
+        h = valid_host(host)
+        if not h:
+            return {"ok": False, "error": "Nur Adressen im lokalen Netz sind erlaubt (zum Beispiel 192.168.1.45)."}
+        cur = self._keba if self._keba is not None and self._keba._cl.host == h else None
+        ad = cur or KebaAdapter(keba.KebaClient(self.hass, h), {**self.cfg["wbx"], "kind": "keba"})
+        try:
+            if free:
+                await ad.set({"frc": 2}, 6)
+                self._add("KEBA: Freigabe von Hand gesendet („Jetzt freigeben“).", "cmd")
+                await asyncio.sleep(1.5)
+            r = await ad.read()
         except WallboxError as err:
             return {"ok": False, "error": str(err)}
         return {"ok": True, **r["info"], "on": r["cur"]["frc"] == 2, "set_a": r["cur"]["amp"]}
@@ -284,7 +309,7 @@ class WallboxManager:
                              "dc": a.get("device_class") or x.original_device_class or "", "num": num, "opts": list(a.get("options") or [])[:12]})
             dev = dreg.async_get(items[0].device_id) if items[0].device_id else None
             g = guess_roles(ents)
-            out.append({"plat": plat, "name": KNOWN.get(plat) or plat.replace("_", " ").title(), "known": plat in KNOWN,
+            out.append({"plat": plat, "name": KNOWN.get(plat) or plat.replace("_", " ").title(), "known": plat in KNOWN, "direct": DIRECT.get(plat, ""),
                         "dev": re.sub(r"[<>\"'&]", "", str((dev.name_by_user or dev.name) if dev else ""))[:40],
                         "guess": g, "ctrl": bool(g.get("switch")), "ents": [{k: e[k] for k in ("eid", "name", "unit")} for e in ents]})
         out.sort(key=lambda x: (not x["known"], not x["ctrl"], x["name"]))
@@ -803,7 +828,7 @@ class WallboxManager:
                     self._cal_said = key
                     self._add(f"Abfahrt aus dem Kalender: „{trip['msg'] or 'Termin'}“, losfahren {trip['at'].strftime('%d.%m. %H:%M')} Uhr, Ziel {trip['soc']} %.")
         w = cfg["wbx"]
-        if w["kind"] == "ha" and not w["ent"].get("phase"):
+        if (w["kind"] == "ha" and not w["ent"].get("phase")) or w["kind"] == "keba":
             cfg = {**cfg, "ph": "1" if w["ph"] == 1 else "3"}  # diese Wallbox kann die Phasen nicht umschalten
         return cfg
 
@@ -948,7 +973,19 @@ class WallboxManager:
         if not pending and now_ts >= self._calm_until and manual_change(self._last_set, cur, cl.kind, self._set_ts, now_ts):
             self._hold_until = now_ts + EXTERN_HOLD_S
             self._last_set = {}
-            self._add("Wallbox von Hand umgestellt: Die Regelung pausiert 30 Minuten.")
+            if cl.kind == "keba":
+                self._ext = [t for t in self._ext if now_ts - t < 86400] + [now_ts]
+                if len(self._ext) == 1:
+                    self._n["ext"] = False
+                self._add("KEBA: Freigabe oder Ladestrom wurde von außen geändert. Steuert noch ein anderes System die Wallbox "
+                          "(z. B. SolarEdge-App, evcc, HA-Automation)? Die Regelung pausiert 30 Minuten.")
+                if len(self._ext) >= 3 and not self._n.get("ext"):
+                    self._n["ext"] = True
+                    await self._notify("off", "Zweite Steuerung an der Wallbox?",
+                                       "Die KEBA wurde heute dreimal von außen umgestellt. Zwei Systeme geben ihr gegensätzliche Befehle. "
+                                       "Bitte nur ein System die Wallbox steuern lassen.")
+            else:
+                self._add("Wallbox von Hand umgestellt: Die Regelung pausiert 30 Minuten.")
         if now_ts < self._hold_until:
             self.want = {"state": "pausiert", "reason": "Von Hand umgestellt. Die Regelung pausiert kurz."}
             return
@@ -1406,13 +1443,14 @@ class WallboxManager:
 
     def _cap_want(self, cl: Any) -> None:
         """Nie mehr Strom verlangen, als die go-e selbst zulässt (Höchststrom in der App, Ladekabel) – sonst kommt der Befehl nie an."""
-        cap = self._amp_cap() if cl.kind == "goe" else None
+        cap = self._amp_cap() if cl.kind in ("goe", "keba") else None
         w = self.want
         if cap is not None and isinstance(w.get("amp"), int) and w["amp"] > cap:
             w["amp"] = cap
             if not self._cap_said:
                 self._cap_said = True
-                self._add(f"Die go-e lässt höchstens {cap} A zu (Höchststrom in der go-e-App bzw. Ladekabel). Es wird mit {cap} A statt mehr geladen.")
+                self._add(f"Die KEBA lässt höchstens {cap} A zu (DIP-Schalter bzw. Ladekabel). Es wird mit {cap} A statt mehr geladen." if cl.kind == "keba"
+                          else f"Die go-e lässt höchstens {cap} A zu (Höchststrom in der go-e-App bzw. Ladekabel). Es wird mit {cap} A statt mehr geladen.")
 
     def _resend_wait(self, cmd: dict[str, int]) -> bool:
         """Derselbe Befehl kam noch nicht an: nicht in jedem Takt neu senden (vorher alle 10 s – 49 gleiche Einträge).
@@ -1484,7 +1522,7 @@ class WallboxManager:
             if p["tries"] > 1:  # nur nach einer verspäteten Bestätigung kurz Ruhe
                 self._calm_until = now_ts + 120
             return False
-        wait = CMD_WAIT_S if kind == "goe" else 45  # Werte von Wallboxen über Home Assistant kommen verzögert
+        wait = CMD_WAIT_S if kind == "goe" else 25 if kind == "keba" else 45  # Werte von Wallboxen über Home Assistant kommen verzögert
         if now_ts - p["ts"] < wait and p["tries"] < CMD_RETRIES:
             return True
         if p["tries"] >= CMD_RETRIES and now_ts - p["first"] >= 2 * wait and not p["warned"]:
@@ -1543,7 +1581,7 @@ class WallboxManager:
     def snapshot(self) -> dict[str, Any]:
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
         return {
-            "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50],
+            "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50], "known": known_names(),
             "who": self.who, "soc": self._soc(), "plan": {"due": due[0], "need_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None},
             "hold": max(0, int(self._hold_until - time.time())),
             "quick": {"k": self._quick["k"], "until": self._quick["until"]} if self._quick else None, "guard": self.guard,
