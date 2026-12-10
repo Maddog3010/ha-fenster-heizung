@@ -14,6 +14,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from ..const import DOMAIN
+from . import einstellungen_logic as E
 from . import module_logic as M
 from . import stufen_logic as S
 from . import ueberschuss_logic as U
@@ -30,6 +31,14 @@ def manifest_version(path: pathlib.Path = MANIFEST) -> str:
         return ""
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class EinstellFehler(Exception):
+    """Fehler beim gemeinsamen Speicherweg; code wird an den Browser gemeldet."""
+
+    def __init__(self, code: str, text: str, felder: list[str] | None = None) -> None:
+        super().__init__(text)
+        self.code, self.text, self.felder = code, text, felder or []
 
 
 class KernDienst:
@@ -113,6 +122,47 @@ class KernDienst:
     def zugang(self, version: str, erschienen_ms: float | None = None, jetzt_ms: float | None = None) -> str:
         tier, active = self.stufe()
         return S.zugang(version, tier, active, erschienen_ms, jetzt_ms)
+
+    # ---- Einstellungen 3.0 (E3): gemeinsamer Weg zum Lesen und Speichern (Pilot Modul 8 und 17)
+    async def _cfg_von(self, mgr: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+        snap = mgr.snapshot()
+        if hasattr(snap, "__await__"):
+            snap = await snap
+        cfg = snap.get("cfg") if isinstance(snap, dict) else None
+        return (dict(cfg) if isinstance(cfg, dict) else {}), (snap if isinstance(snap, dict) else {})
+
+    def _einst_mgr(self, modul: str) -> Any:
+        if not E.bekannt(modul):
+            raise EinstellFehler("unknown", "Dieses Modul nutzt den gemeinsamen Speicherweg noch nicht")
+        mgr = self._mgr(E.manager_key(modul))
+        if mgr is None:
+            raise EinstellFehler("not_ready", f"{E.name(modul)} ist noch nicht bereit")
+        return mgr
+
+    async def einstellungen_get(self, modul: str) -> dict[str, Any]:
+        cfg, _snap = await self._cfg_von(self._einst_mgr(modul))
+        return {"modul": modul, "name": E.name(modul), "cfg": cfg}
+
+    async def einstellungen_patch(self, modul: str, patch: Any, basis: Any = None, wer: str = "") -> dict[str, Any]:
+        mgr = self._einst_mgr(modul)
+        fehler = E.pruefe_patch(patch)
+        if fehler:
+            raise EinstellFehler("invalid", fehler)
+        alt, snap = await self._cfg_von(mgr)
+        k = E.konflikte(alt, patch, basis if isinstance(basis, dict) else None)
+        if k:
+            raise EinstellFehler("konflikt", "Inzwischen woanders geändert: " + ", ".join(k), k)
+        wirk = E.wirksam(alt, patch)
+        if wirk:
+            snap = await mgr.async_set(wirk)
+        neu = dict((snap or {}).get("cfg") or {}) if isinstance(snap, dict) else {}
+        felder = E.geaendert(alt, neu) if wirk else []
+        if felder:
+            from ..diag import diag_log  # noqa: PLC0415
+
+            diag_log(self.hass, "info", f"Einstellungen {E.name(modul)}: {len(felder)} Wert(e) gespeichert ({', '.join(felder[:8])}{' …' if len(felder) > 8 else ''})"
+                     + (f" von {wer}" if wer else ""), room="Kern")
+        return {"modul": modul, "geaendert": felder, "snap": snap}
 
     # ---- Überschuss-Koordinator, Probelauf (nur Anzeige und Protokoll, schaltet nichts)
     def _export_w(self) -> float | None:

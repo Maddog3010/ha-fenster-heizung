@@ -99,6 +99,9 @@
 
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
+    if (a === "stdrok") { this._stDrSave(); return; }
+    if (a === "stdrno") { this._stDrDrop(); return; }
+    if ((a === "close" || a === "evdone" || a === "mdsta" || a === "mdsts" || a === "mdstx" || a === "mdgo") && this._stDrGuard()) return;
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
     /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.
        Vorher wechselte nur das Modul der normalen Ansicht im Hintergrund, auf dem Tablet passierte sichtbar nichts. */

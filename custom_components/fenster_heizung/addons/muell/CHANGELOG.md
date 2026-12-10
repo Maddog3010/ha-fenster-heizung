@@ -1,5 +1,8 @@
 # Modul 17 Müllabfuhr
 
+## [1.0.0] Build 7 - 2026-12-10
+- In der Next-Version mit Einstellungen 3.0: Als Seite im Einstell-Menü werden Änderungen gesammelt und erst mit „Speichern“ in der Leiste übernommen (über den gemeinsamen Speicherweg im Kern). In älteren Versionen und über das Zahnrad im Modul speichert es wie bisher sofort
+
 ## [1.0.0] Build 6 - 2026-12-08
 - Der Kopf in der Next-Version zeigt die Mülltonnen als Bildstreifen oben, der Zustand steht als Chip unter dem Bild
 

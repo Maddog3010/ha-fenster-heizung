@@ -1,0 +1,58 @@
+  /* ================= Einstellungen 3.0 (E3): Entwurf und Speichern-Leiste =================
+     Pilot Modul 8 und Modul 17: Öffnest du ihre Einstellungen im Einstell-Menü (als Seite), werden Änderungen erst gesammelt
+     und mit „Speichern“ über den gemeinsamen Weg im Kern (settings_patch) übernommen – nur die geänderten Felder, mit dem
+     Ausgangswert. Hat jemand dasselbe Feld inzwischen woanders geändert, meldet der Kern einen Konflikt statt zu überschreiben.
+     Außerhalb des Einstell-Menüs (Zahnrad im Modul) speichern die Module wie bisher sofort. */
+  static ST_DR = { evset: "ev", muset: "mu" };
+  _stDrMod() { const m = this._modal; return m && this._stEmb && this._stEmb() ? this.constructor.ST_DR[m.type] || "" : ""; }
+  _stDrOn(mod) { return !!mod && this._stDrMod() === mod; }
+  _stDrP(mod) { const d = this._stDr; return d && d.m === mod ? d.p : null; }
+  _stDrN() { const d = this._stDr; return d ? Object.keys(d.p).length : 0; }
+  /* srv: Stand vom Server, nxt: gewünschter Stand, keys: welche Felder geprüft werden (leer = alle aus nxt) */
+  _stDrSet(mod, srv, nxt, keys) {
+    let d = this._stDr; if (!d || d.m !== mod) d = this._stDr = { m: mod, p: {}, b: {} };
+    const J = (v) => JSON.stringify(v === undefined ? null : v); srv = srv || {};
+    for (const k of keys || Object.keys(nxt || {})) {
+      if (J(nxt[k]) === J(srv[k])) { delete d.p[k]; delete d.b[k]; }
+      else { d.p[k] = nxt[k]; if (!(k in d.b)) d.b[k] = srv[k] === undefined ? null : srv[k]; }
+    }
+    this._stBar();
+  }
+  _stBarHtml() {
+    const n = this._stDrN(), busy = !!this._stDrBusy;
+    if (!n) return `<div class="stsave"><span class="stbok">${ic("check", 14)} Alles gespeichert</span><small>Änderungen werden erst mit „Speichern“ übernommen</small></div>`;
+    return `<div class="stsave on"><span class="stbd"></span><span class="stbt"><b>${n} ${n === 1 ? "Änderung" : "Änderungen"} nicht gespeichert</b><small>Erst „Speichern“ übernimmt sie</small></span>
+      <button class="btn2" data-act="stdrno"${busy ? " disabled" : ""}>Verwerfen</button><button class="btn2 pri" data-act="stdrok"${busy ? " disabled" : ""}>${busy ? "Speichert …" : "Speichern"}</button></div>`;
+  }
+  _stBar() { const b = this.shadowRoot && this.shadowRoot.querySelector("#stpage .stsave"); if (b) b.outerHTML = this._stBarHtml(); }
+  _stDrApply(m, snap) {
+    if (!snap) return;
+    if (m === "ev") { this._wbD = { snap, ts: Date.now() }; if (this._wbFcD && this._wbFcLoad) this._wbFcLoad(true); }
+    else if (m === "mu") this._muD = { d: snap, ts: Date.now() };
+  }
+  _stDrSave() {
+    const d = this._stDr; if (!d || this._stDrBusy) return;
+    this._stDrBusy = true; this._stBar();
+    this._hass.callWS({ type: "fenster_heizung/settings_patch", modul: d.m, patch: d.p, basis: d.b })
+      .then((r) => { if (this._stDr === d) this._stDr = null; this._stDrApply(d.m, r && r.snap); this._toast(r && r.geaendert && r.geaendert.length ? "Gespeichert" : "Gespeichert – es hat sich nichts geändert"); })
+      .catch((e) => this._toast(e && e.code === "konflikt" ? `${e.message}. „Verwerfen“ lädt den aktuellen Stand.` : `Speichern fehlgeschlagen${e && e.message ? `: ${e.message}` : ""}`))
+      .finally(() => { this._stDrBusy = false; this._renderModal(); });
+  }
+  _stDrDrop(quiet) {
+    const d = this._stDr; this._stDr = null;
+    if (d && d.m === "ev" && this._wbLoad) this._wbLoad(true);
+    if (d && d.m === "mu" && this._muLoad) this._muLoad(true);
+    if (!quiet) this._renderModal();
+  }
+  /* Verlassen der Seite mit offenen Änderungen: nicht still verwerfen, sondern auf die Leiste zeigen */
+  _stDrGuard() {
+    if (!this._stDrN() || !this._stDrMod()) return false;
+    this._toast("Es gibt nicht gespeicherte Änderungen – bitte erst speichern oder verwerfen");
+    const b = this.shadowRoot.querySelector("#stpage .stsave"); if (b) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+    return true;
+  }
+  /* aufgerufen bei jedem Neuaufbau: Seite auf anderem Weg verlassen (Sprung in ein Modul usw.) → Entwurf verwerfen und Bescheid geben */
+  _stDrTidy() {
+    if (this._stEmbWas && !this._stOpen && this._modal && this.constructor.ST_EMB[this._modal.type]) { this._modal = null; this._stEmbWas = false; this._renderModal0(); }
+    if (this._stDr && !this._stDrMod()) { const n = this._stDrN(); this._stDrDrop(true); if (n) this._toast("Nicht gespeicherte Änderungen wurden verworfen"); }
+  }

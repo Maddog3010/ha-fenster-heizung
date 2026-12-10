@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n44] - 2026-12-10
+
+Testversion next: Einstellungen 3.0 – Stufe E3 (gemeinsamer Speicherweg, Pilot Modul 8 und 17).
+
+### Neu
+- **Speichern-Leiste (Pilot Modul 8 und Modul 17):** Öffnest du die Einstellungen von Elektroauto & Wallbox oder Müllabfuhr im Einstell-Menü, werden Änderungen erst gesammelt. Unten steht „2 Änderungen nicht gespeichert · Verwerfen · Speichern“. Erst „Speichern“ übernimmt sie, „Verwerfen“ holt den gespeicherten Stand zurück. Willst du die Seite mit offenen Änderungen verlassen, zeigt die Leiste darauf, statt still zu verwerfen. Über das Zahnrad direkt im Modul wird wie bisher sofort gespeichert
+- **Gemeinsamer Speicherweg im Kern:** Neue Befehle `settings_get` und `settings_patch`. Gespeichert werden nur die geänderten Felder, zusammen mit dem Wert, von dem du ausgegangen bist. Hat jemand dasselbe Feld inzwischen auf einem anderen Gerät geändert, wird nicht überschrieben, sondern ein Konflikt gemeldet. Jede Speicherung steht im Diagnose-Protokoll (welche Felder, von wem)
+
+### Behoben
+- **Einstellungen 3.0 (E2):** Ein Klick links auf einen anderen Bereich ließ eine geöffnete Modul-Seite stehen; sie schließt jetzt. Nach einem Sprung aus dem Einstell-Menü in ein Modul blieb die Seite im Hintergrund offen und konnte später als Fenster auftauchen
+
 ## [2026.12.2n43] - 2026-12-10
 
 Testversion next: Einstellungen 3.0 – Stufe E2.

@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]},{"v":"2026.12.2n36","d":"2026-12-10","t":["Modul 8 · KEBA KeContact direkt (Beta, v1.1)","Modul 8 · „Welche Wallbox passt?“"],"c":[]},{"v":"2026.12.2n35","d":"2026-12-10","t":["Modul 10 · gemessener Regen","Behoben: Modul 9 · Lab Wäsche-Wetter"],"c":["Modul 9 · v1.1"]}];
+const REL = [{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]},{"v":"2026.12.2n36","d":"2026-12-10","t":["Modul 8 · KEBA KeContact direkt (Beta, v1.1)","Modul 8 · „Welche Wallbox passt?“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n43";
+const FE_VER = "2026.12.2n44";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3130,8 +3130,15 @@ const CSS_GOE = `
 .sttile{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 50%,transparent);color:inherit;font:inherit;text-align:left;padding:9px;cursor:pointer;min-width:0}.sttile .sxt{min-width:0}.sttile b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sttile small{color:var(--mut);font-size:.72rem}.sttile.off{border-style:dashed}
 .stcrumb svg,.stgob svg,.stacct>svg{transform:rotate(-90deg)}
 .sthl{display:grid;place-items:center;color:var(--c)}.st3r>.sthx{width:40px;height:40px}.mdsoff{opacity:.45;filter:grayscale(1)}
+.stsave{position:sticky;bottom:8px;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12.5px}
+.stsave small{opacity:.75}.stbok{display:inline-flex;align-items:center;gap:6px;color:#34d399;font-weight:600}
+.stsave.on{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.14),var(--card) 60%);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg,inherit)}
+.stsave.on .stbt{flex:1;min-width:150px;display:flex;flex-direction:column}.stsave.on .stbt small{font-size:11.5px}.stsave.on .btn2{flex:none;padding:10px 18px}
+.stbd{width:10px;height:10px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.2);flex:none}
+.stsave.pulse{animation:stbp .5s ease 2}@keyframes stbp{0%,100%{transform:none}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+@media(max-width:560px){.stsave.on .stbd{display:none}.stsave.on .stbt{flex-basis:100%}.stsave.on .btn2{flex:1}}
 .stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
-.stpage .sheet>.sh .ibtn[data-act="close"],.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+.stpage .sheet>.sh>.ibtn,.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}
 `;
 /* Modul 1 · Raumkarte 2.0 */
@@ -5891,6 +5898,7 @@ class FensterHeizungPanel extends HTMLElement {
       if (this._inHook !== ae0) { this._inHook = ae0; this._selT = Date.now(); const done = () => { ae0.removeEventListener("blur", done); ae0.removeEventListener("change", chg); this._inHook = null; setTimeout(() => this._render(), 0); }, chg = () => setTimeout(() => { try { ae0.blur(); } catch (_) {} if (this._inHook === ae0) done(); }, 60); ae0.addEventListener("blur", done); ae0.addEventListener("change", chg); }
       return;
     }
+    if (this._stDrTidy) this._stDrTidy();
     const bar = sr0 && sr0.querySelector(".mbar"), x = bar ? bar.scrollLeft : null, id = this._mdActive();
     /* Wischleisten (Werkzeuge im Baukasten, Ebenen, Etagen): Position merken, sonst springen sie bei jedem Neuaufbau an den Anfang zurück */
     const HS = ".grrail,.grl,.sffl", hsx = {}; if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { if (e.scrollLeft) hsx[e.className.split(" ")[0] + "|" + n] = e.scrollLeft; });
@@ -9143,6 +9151,9 @@ class FensterHeizungPanel extends HTMLElement {
 
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
+    if (a === "stdrok") { this._stDrSave(); return; }
+    if (a === "stdrno") { this._stDrDrop(); return; }
+    if ((a === "close" || a === "evdone" || a === "mdsta" || a === "mdsts" || a === "mdstx" || a === "mdgo") && this._stDrGuard()) return;
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
     /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.
        Vorher wechselte nur das Modul der normalen Ansicht im Hintergrund, auf dem Tablet passierte sichtbar nichts. */
@@ -9899,7 +9910,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
-    gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
+    gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
     tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Solar-Prognose", "forecast", "#facc15", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
@@ -9916,6 +9927,7 @@ class FensterHeizungPanel extends HTMLElement {
     while (box.firstChild) pg.appendChild(box.firstChild);
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
+    if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
   }
   _renderModal0() {
@@ -10751,9 +10763,67 @@ class FensterHeizungPanel extends HTMLElement {
     return false;
   }
   /* Integrationen: Wallbox (go-e Charger) direkt über die lokale HTTP-API verbinden. Die Daten liegen im Backend (wb_get, wb_set, wb_test). */
+  /* ================= Einstellungen 3.0 (E3): Entwurf und Speichern-Leiste =================
+     Pilot Modul 8 und Modul 17: Öffnest du ihre Einstellungen im Einstell-Menü (als Seite), werden Änderungen erst gesammelt
+     und mit „Speichern“ über den gemeinsamen Weg im Kern (settings_patch) übernommen – nur die geänderten Felder, mit dem
+     Ausgangswert. Hat jemand dasselbe Feld inzwischen woanders geändert, meldet der Kern einen Konflikt statt zu überschreiben.
+     Außerhalb des Einstell-Menüs (Zahnrad im Modul) speichern die Module wie bisher sofort. */
+  static ST_DR = { evset: "ev", muset: "mu" };
+  _stDrMod() { const m = this._modal; return m && this._stEmb && this._stEmb() ? this.constructor.ST_DR[m.type] || "" : ""; }
+  _stDrOn(mod) { return !!mod && this._stDrMod() === mod; }
+  _stDrP(mod) { const d = this._stDr; return d && d.m === mod ? d.p : null; }
+  _stDrN() { const d = this._stDr; return d ? Object.keys(d.p).length : 0; }
+  /* srv: Stand vom Server, nxt: gewünschter Stand, keys: welche Felder geprüft werden (leer = alle aus nxt) */
+  _stDrSet(mod, srv, nxt, keys) {
+    let d = this._stDr; if (!d || d.m !== mod) d = this._stDr = { m: mod, p: {}, b: {} };
+    const J = (v) => JSON.stringify(v === undefined ? null : v); srv = srv || {};
+    for (const k of keys || Object.keys(nxt || {})) {
+      if (J(nxt[k]) === J(srv[k])) { delete d.p[k]; delete d.b[k]; }
+      else { d.p[k] = nxt[k]; if (!(k in d.b)) d.b[k] = srv[k] === undefined ? null : srv[k]; }
+    }
+    this._stBar();
+  }
+  _stBarHtml() {
+    const n = this._stDrN(), busy = !!this._stDrBusy;
+    if (!n) return `<div class="stsave"><span class="stbok">${ic("check", 14)} Alles gespeichert</span><small>Änderungen werden erst mit „Speichern“ übernommen</small></div>`;
+    return `<div class="stsave on"><span class="stbd"></span><span class="stbt"><b>${n} ${n === 1 ? "Änderung" : "Änderungen"} nicht gespeichert</b><small>Erst „Speichern“ übernimmt sie</small></span>
+      <button class="btn2" data-act="stdrno"${busy ? " disabled" : ""}>Verwerfen</button><button class="btn2 pri" data-act="stdrok"${busy ? " disabled" : ""}>${busy ? "Speichert …" : "Speichern"}</button></div>`;
+  }
+  _stBar() { const b = this.shadowRoot && this.shadowRoot.querySelector("#stpage .stsave"); if (b) b.outerHTML = this._stBarHtml(); }
+  _stDrApply(m, snap) {
+    if (!snap) return;
+    if (m === "ev") { this._wbD = { snap, ts: Date.now() }; if (this._wbFcD && this._wbFcLoad) this._wbFcLoad(true); }
+    else if (m === "mu") this._muD = { d: snap, ts: Date.now() };
+  }
+  _stDrSave() {
+    const d = this._stDr; if (!d || this._stDrBusy) return;
+    this._stDrBusy = true; this._stBar();
+    this._hass.callWS({ type: "fenster_heizung/settings_patch", modul: d.m, patch: d.p, basis: d.b })
+      .then((r) => { if (this._stDr === d) this._stDr = null; this._stDrApply(d.m, r && r.snap); this._toast(r && r.geaendert && r.geaendert.length ? "Gespeichert" : "Gespeichert – es hat sich nichts geändert"); })
+      .catch((e) => this._toast(e && e.code === "konflikt" ? `${e.message}. „Verwerfen“ lädt den aktuellen Stand.` : `Speichern fehlgeschlagen${e && e.message ? `: ${e.message}` : ""}`))
+      .finally(() => { this._stDrBusy = false; this._renderModal(); });
+  }
+  _stDrDrop(quiet) {
+    const d = this._stDr; this._stDr = null;
+    if (d && d.m === "ev" && this._wbLoad) this._wbLoad(true);
+    if (d && d.m === "mu" && this._muLoad) this._muLoad(true);
+    if (!quiet) this._renderModal();
+  }
+  /* Verlassen der Seite mit offenen Änderungen: nicht still verwerfen, sondern auf die Leiste zeigen */
+  _stDrGuard() {
+    if (!this._stDrN() || !this._stDrMod()) return false;
+    this._toast("Es gibt nicht gespeicherte Änderungen – bitte erst speichern oder verwerfen");
+    const b = this.shadowRoot.querySelector("#stpage .stsave"); if (b) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+    return true;
+  }
+  /* aufgerufen bei jedem Neuaufbau: Seite auf anderem Weg verlassen (Sprung in ein Modul usw.) → Entwurf verwerfen und Bescheid geben */
+  _stDrTidy() {
+    if (this._stEmbWas && !this._stOpen && this._modal && this.constructor.ST_EMB[this._modal.type]) { this._modal = null; this._stEmbWas = false; this._renderModal0(); }
+    if (this._stDr && !this._stDrMod()) { const n = this._stDrN(); this._stDrDrop(true); if (n) this._toast("Nicht gespeicherte Änderungen wurden verworfen"); }
+  }
   _wbDef() { return { ip: "", enabled: false, mode: "off", minA: 6, maxA: 16, ph: "auto", startW: 1400, onMin: 1, offMin: 3, limit: 80, plan: false, planSoc: 80, planTime: "07:00", planDays: "all", cap: 60, batOn: true, batSoc: 30, priceOn: false, priceMax: 18, priceLock: false, priceLockMax: 50, priceLockPlan: false, lock: false, reset: true, planOn: false, planStrat: "mix", planSrc: "auto", pvSrc: "auto", baseW: 400, vs: 2, defVeh: "", look: "new", batProtect: true, carFirst: false, dim: { on: false, ent: "", kw: 4.2 }, pdf: { ct: 30, name: "" }, wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, vehicles: [], guest: { mode: "off", limit: 80 }, guard: { on: false, maxA: 35 }, notify: { start: true, goal: true, plan: true, off: true, long: false, to: [] } }; }
   _wbSnap() { if (!this._wbD && FH_CACHE.wb) this._wbD = { ...FH_CACHE.wb, ts: 0 }; /* neu erzeugte Seite: sofort den letzten Stand zeigen, dann neu laden */
-    const s = (this._wbD && this._wbD.snap) || {}; return { ...s, cfg: { ...this._wbDef(), ...(s.cfg || {}) }, info: s.info || {}, want: s.want || {}, log: s.log || [], plan: s.plan || {} }; }
+    const s = (this._wbD && this._wbD.snap) || {}; return { ...s, cfg: { ...this._wbDef(), ...(s.cfg || {}), ...(this._stDrP("ev") || {}) }, info: s.info || {}, want: s.want || {}, log: s.log || [], plan: s.plan || {} }; }
   _wb() { return this._wbSnap().cfg; }
   /* Ist eine Wallbox eingerichtet? go-e: IP-Adresse · andere Wallbox über Home Assistant: Schalter oder Ladestrom */
   _wbOn(c) { c = c || this._wb(); const w = c.wbx || {}; return w.kind === "ha" ? !!((w.ent || {}).switch || (w.ent || {}).current) : !!c.ip; }
@@ -10778,6 +10848,8 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _wbSave(patch, now) {
     if (!(this._wbD && this._wbD.snap && this._wbD.snap.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; } /* ohne geladenen Stand nicht speichern (sonst würden Standardwerte die Einstellungen überschreiben) */
+    /* Einstellungen 3.0: als Seite im Einstell-Menü erst sammeln, „Speichern“ übernimmt (über den Kern) */
+    if (this._stDrOn("ev")) { this._stDrSet("ev", this._wbD.snap.cfg, { ...this._wb(), ...patch }, Object.keys(patch)); return; }
     const sn = this._wbSnap(); this._wbD = { snap: { ...sn, cfg: { ...sn.cfg, ...patch } }, ts: Date.now() };
     clearTimeout(this._wbSaveT);
     this._wbSaveT = setTimeout(() => {
@@ -29979,7 +30051,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       this._hass.callWS({ type: "fenster_heizung/haus_set", haus: { mig_seen: true } }).then((r) => { if (r && r.haus) this._haus = r.haus; }).catch(() => {});
     }
     else if (a === "mdstgd") { this._stGd = k; this._render(); }
-    else if (a === "mdsta") { this._stA = k || ""; this._stS = ""; this._render(); const m = this.shadowRoot.getElementById("main"); if (m && m.scrollIntoView) window.scrollTo && window.scrollTo(0, 0); }
+    else if (a === "mdsta") { if (this._stEmb()) { this._modal = null; this._stEmbWas = false; this._renderModal0(); } this._stA = k || ""; this._stS = ""; this._render(); const m = this.shadowRoot.getElementById("main"); if (m && m.scrollIntoView) window.scrollTo && window.scrollTo(0, 0); }
     else if (a === "mdstoff") { this._stOffC = !(this._stOffC ?? !!this._narrow); this._render(); }
     else if (a === "mdstpv") { this._ehListOpen({ type: "fh", tab: "gr" }); }
     else if (a === "mdstx") { this._stOpen = false; this._render(); }

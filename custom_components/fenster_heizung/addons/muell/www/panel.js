@@ -223,7 +223,7 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   /* Modul 17: Müllabfuhr (Addon). Termine, Ampel, Erinnerung, Ansage und Licht laufen im Python-Teil des Addons. */
   _muDef() { return { v: 2, cals: [], cal: "", time: "18:30", kinds: KDEF.map((k) => ({ ...k })), ignore: [], snooze: 60, push: { on: false, to: [], btn: true }, morning: { on: false, time: "06:30" }, back: { on: false, time: "17:00" }, cost: { on: false, fee: 0, incl: 0, count: "cal" }, wx: true, wxmode: "hint", vac: true, ha: true, labs_auto: false, bags: { on: false, kind: "gelb", per: 1, warn: 5 }, turn: { on: false, mode: "pickup", home: true, people: [], since: "" }, tts: { on: false, ent: "", player: "", text: "Morgen wird {tonnen} abgeholt." }, light: { on: false, ent: "", bri: 60, restore: true }, look: { old: false, motion: "dezent" } }; }
   _mu() {
-    const d = (this._muD && this._muD.d) || {}, df = this._muDef(), c = d.cfg || {};
+    const d = (this._muD && this._muD.d) || {}, df = this._muDef(), c = { ...(d.cfg || {}), ...((this._stDrP && this._stDrP("mu")) || {}) }; /* Einstellungen 3.0: nicht gespeicherte Änderungen zeigen */
     return { ...d, cfg: { ...df, ...c, kinds: Array.isArray(c.kinds) && c.kinds.length ? c.kinds : df.kinds, cals: Array.isArray(c.cals) ? c.cals : df.cals, ignore: Array.isArray(c.ignore) ? c.ignore : [], push: { ...df.push, ...(c.push || {}) }, morning: { ...df.morning, ...(c.morning || {}) }, back: { ...df.back, ...(c.back || {}) }, cost: { ...df.cost, ...(c.cost || {}) }, bags: { ...df.bags, ...(c.bags || {}) }, turn: { ...df.turn, ...(c.turn || {}), people: Array.isArray((c.turn || {}).people) ? c.turn.people : [] }, tts: { ...df.tts, ...(c.tts || {}) }, light: { ...df.light, ...(c.light || {}) }, look: { ...df.look, ...(c.look || {}) } } };
   }
   _muImg(img, color, size, cls) { return muImg(img, color, size, cls); }
@@ -238,6 +238,8 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   _muHasWcs() { return Object.values(this._hass.entities || {}).some((e) => e && e.platform === "waste_collection_schedule"); }
   _muSave(cfg, quiet) {
     if (!(this._muD && this._muD.d && this._muD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    /* Einstellungen 3.0 (Kern next): als Seite im Einstell-Menü erst sammeln, „Speichern“ übernimmt über den Kern */
+    if (this._stDrOn && this._stDrOn("mu")) { this._stDrSet("mu", this._muD.d.cfg || {}, cfg); if (!quiet) this._renderModal(); return; }
     const s = this._mu(); this._muD = { d: { ...s, cfg }, ts: Date.now() };
     clearTimeout(this._muT);
     this._muT = setTimeout(() => {
