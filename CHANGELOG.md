@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n41] - 2026-12-10
+
+Testversion next: Ventilöffnung der Thermostate sichtbar. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 1 · Bericht: Ventilöffnung im Tagesverlauf:** Unter dem Temperaturverlauf zeigt eine eigene Spur, wie weit das Ventil geöffnet war (0–100 %), mit Durchschnitt, Höchstwert und Dauer geöffnet; die Infobox beim Antippen nennt den Wert („Ventil 35 %“). Bei mehreren Thermostaten im Raum der Durchschnitt. Meldet kein Thermostat eine Öffnung, bleibt die Spur weg
+- **Tablet-Modus · Ventilöffnung in den Raumkacheln:** „Ventil 38 %“ mit schmalem Balken (neue und klassische Ansicht), im Raumfenster unter „Regeln“ als vierte Kennzahl
+- **Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar:** Je Thermostat „Automatisch erkennen“ (Attribut wie `valve_position`/`pi_heating_demand` oder Entität am selben Gerät), „Nicht anzeigen“ oder eine eigene Entität (Sensor/Number am Gerät oder ein anderer %-Wert). Gilt für Bericht, Tablet-Modus und Regelung; die gewählte Entität erscheint im Messwerk
+
 ## [2026.12.2n40] - 2026-12-10
 
 Testversion next: Korrektur aus Hotfix 2026.12.1.6.

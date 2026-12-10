@@ -26,7 +26,7 @@ DEFAULTS: dict[str, Any] = {
            "soc_sensor": "", "soc_min": 80, "price": 32.0, "feed": 8.0,
            "price_mode": "fix", "price_sensor": "",
            "feed_mode": "fix", "feed_sensor": ""},
-    "valve": {"warn": 20, "days": 7, "notify": "", "batsrc": {}},
+    "valve": {"warn": 20, "days": 7, "notify": "", "batsrc": {}, "vlvsrc": {}},
 }
 _ENTITY = re.compile(r"^sensor\.[a-z0-9_]+$")
 _NOTIFY = re.compile(r"^notify\.[a-z0-9_]+$")
@@ -61,6 +61,17 @@ def _batsrc(raw: Any) -> dict[str, dict[str, Any]]:
         if src == "none" or (isinstance(src, str) and _BATSRC.match(src)):
             out[key] = {"src": src, "inv": bool(val.get("inv")) and src != "none" and src.startswith("binary_sensor.")}
     return out
+
+
+_VLVSRC = re.compile(r"^(sensor|number|input_number)\.[a-z0-9_]+$")
+
+
+def _vlvsrc(raw: Any) -> dict[str, str]:
+    """Eigene Quelle der Ventilöffnung je Thermostat: Entität oder "none" (keine Anzeige)."""
+    if not isinstance(raw, dict):
+        return {}
+    return {k: v for k, v in list(raw.items())[:300]
+            if isinstance(k, str) and _DEVICE.match(k) and isinstance(v, str) and (v == "none" or _VLVSRC.match(v))}
 
 
 def clean_general(raw: Any) -> dict[str, Any]:
@@ -114,6 +125,7 @@ def clean_general(raw: Any) -> dict[str, Any]:
             "days": int(_number(vv.get("days"), 1, 60, dv["days"])),
             "notify": vv.get("notify") if isinstance(vv.get("notify"), str) and _NOTIFY.match(vv.get("notify")) else "",
             "batsrc": _batsrc(vv.get("batsrc")),
+            "vlvsrc": _vlvsrc(vv.get("vlvsrc")),
         },
     }
 
