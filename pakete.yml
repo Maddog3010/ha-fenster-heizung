@@ -25,8 +25,8 @@
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
-beta: 2026.12.2b10
-next: 2026.12.2n34
+beta: 2026.12.2b11
+next: 2026.12.2n35
 
 pakete:
 
@@ -800,6 +800,36 @@ pakete:
     status: offen
     schon_in_main: [custom_components/fenster_heizung/__init__.py]   # per Hotfix 2026.12.1.4 schon in main
     weglassen: Ein nicht mehr vorhandener Benachrichtigungsdienst im Raum erzeugt weiter „ServiceNotFound“-Fehlerberichte.
+  - id: wetterstation-regen
+    name: "Modul 9 und 10 – Regen-Melder und Regenmenge der Wetterstation"
+    art: funktion
+    modul: 9
+    kanal: beide
+    versionen: [2026.12.2n35]
+    commits:
+      next: ["350848e"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Regen-Melder und Regenmenge einer Wetterstation lassen sich in Modul 9 nicht wählen; Modul 10 rechnet weiter mit der Regenrate.
+  - id: waesche-wetter-station
+    name: "Modul 9 – Lab Wäsche-Wetter mit Messwerten aus Modul 9"
+    art: korrektur
+    modul: 9
+    kanal: beide
+    versionen: [2026.12.2n35]
+    commits:
+      next: ["350848e"]
+    braucht: [wetterstation-regen]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Das Lab Wäsche-Wetter liest weiter nur die Wetter-Entität und übersieht Regen der eigenen Station.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
   - id: musik-v01
     name: "Modul 23 Musik v0.1 – Musik-Kern, Musik-Backend, nur im Tablet-Modus"
