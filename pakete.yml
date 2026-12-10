@@ -25,8 +25,8 @@
 stand: 2026-12-10
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.6
-beta: 2026.12.2b15
-next: 2026.12.2n40
+beta: 2026.12.2b16
+next: 2026.12.2n41
 
 pakete:
 
@@ -492,6 +492,21 @@ pakete:
     status: offen
     schon_in_main: [custom_components/fenster_heizung/messwerk.py, frontend-src/parts/09-store-integrationen.js]   # per Hotfix 2026.12.1.6 schon in main
     weglassen: Je Raum eine unverständliche Meldung „… weicht vom Haus ab“, und die Wetterquelle zeigt „Automatisch“ statt des gewählten Sensors.
+  - id: ventil-oeffnung
+    name: "Modul 1 – Ventilöffnung im Bericht, im Tablet-Modus und mit wählbarer Quelle"
+    art: funktion
+    modul: 1
+    kanal: beide
+    versionen: [2026.12.2b16]
+    commits:
+      beta: ["bc814a0"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Keine Ventilöffnung im Bericht, in den Tablet-Kacheln und in der Gerätediagnose; die Regelung erkennt die Öffnung weiter nur automatisch.
   - id: sparschwein-2
     name: "Modul 3 – Sparschwein 2.0: genauer und aufgeschlüsselt"
     art: funktion
