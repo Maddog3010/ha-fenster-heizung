@@ -243,6 +243,8 @@
     else if (a === "m3flow") { const L = this._cfg.layout; L.m3 = { ...(L.m3 || {}), flow: (L.m3 || {}).flow === false }; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "m3scene" || a === "m3tags" || a === "m3car") { const L = this._cfg.layout, k = { m3scene: "scene", m3tags: "tags", m3car: "car" }[a]; L.m3 = { ...(L.m3 || {}), [k]: (L.m3 || {})[k] === false }; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "m3cal") { this._m3CalOn = b.dataset.k === "1"; this._render(); }
+    else if (a === "m3pigtab") { this._m3PigTab = b.dataset.k; this._render(); }
+    else if (a === "enm3bat") { const L = this._cfg.layout; L.m3 = { ...(L.m3 || {}) }; if (L.m3.bat === false) delete L.m3.bat; else L.m3.bat = false; this._saveLayout(); this._render(); }
     else if (a === "m3rest") { this._m3RestOpen = !this._m3RestOpen; this._render(); }
     else if (a === "m3day") { const [y, mo, d] = b.dataset.k.split("-").map(Number), E = this._enState(), now = new Date(); E.range = "day"; E.off = Math.min(0, Math.round((new Date(y, mo - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)); this._enTipX = null; this._enSave(); this._render(); }
     else if (a === "m3fn") { this._m3Sel = this._m3Sel === b.dataset.k ? "" : b.dataset.k; this._render(); }

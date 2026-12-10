@@ -246,6 +246,27 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             mc["cost"] = round(float(m3["cost"]))
         if isinstance(m3.get("since"), str) and re.fullmatch(r"\d{4}-\d{2}", m3["since"]):
             mc["since"] = m3["since"]
+        num_ok = lambda v, hi: isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= hi  # noqa: E731
+        if num_ok(m3.get("feed"), 100):
+            mc["feed"] = round(float(m3["feed"]), 2)
+        if num_ok(m3.get("run"), 100_000):
+            mc["run"] = round(float(m3["run"]))
+        if m3.get("bat") is False:
+            mc["bat"] = False
+        if isinstance(m3.get("py"), dict):  # Sparschwein: Bezugspreis je Jahr (ct/kWh)
+            pyc = {str(y): round(float(v), 2) for y, v in list(m3["py"].items())[:40] if re.fullmatch(r"(19|20)\d{2}", str(y)) and num_ok(v, 200)}
+            if pyc:
+                mc["py"] = pyc
+        if isinstance(m3.get("pre"), dict):  # Sparschwein: Jahreswerte vor der Aufzeichnung (kWh)
+            prc = {}
+            for y, v in list(m3["pre"].items())[:40]:
+                if re.fullmatch(r"(19|20)\d{2}", str(y)) and isinstance(v, dict) and num_ok(v.get("pv"), 1_000_000):
+                    o = {"pv": round(float(v["pv"]))}
+                    if isinstance(v.get("exp"), (int, float)) and not isinstance(v.get("exp"), bool) and 0 <= v["exp"] <= 1_000_000:
+                        o["exp"] = round(float(v["exp"]))
+                    prc[str(y)] = o
+            if prc:
+                mc["pre"] = prc
         if mc:
             out["m3"] = mc
     hsx = raw.get("hsx")  # Sponsor-Extra W7: Haus-Stil und Himmel-Thema (Modul 1 und 3)
