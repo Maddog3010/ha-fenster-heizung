@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n40] - 2026-12-10
+
+Testversion next: Korrektur aus Hotfix 2026.12.1.6.
+
+### Behoben
+- **Messwerk · Außentemperatur der Räume:** Nutzten Räume einen anderen Außenfühler als das Haus, kam je Raum eine eigene Meldung „… weicht vom Haus ab“. Bei zwei gleich benannten Sensoren (z. B. eine Wetterstation über zwei Integrationen) stand dort „Ecowitt WS90 Temperatur statt Ecowitt WS90 Temperatur“, und die vielen Meldungen verdrängten andere Hinweise. Jetzt kommt ein gemeinsamer Hinweis mit den Raumnamen; gleich benannte Sensoren werden mit ihrer Entitäts-ID gezeigt
+- **Haus › Wetterquelle:** Bei Außentemperatur stand „Automatisch“, obwohl ein Sensor gewählt war, wenn dessen Name kein „Außen“, „Outdoor“ o. Ä. enthielt (z. B. „Ecowitt WS90 Temperatur“). Der gewählte Sensor steht jetzt immer in der Auswahl, angeboten werden alle Temperatursensoren (Wetterstationen zuerst); gleich benannte Sensoren tragen ihre Entitäts-ID. Beim Wind-Sensor ebenso
+
 ## [2026.12.2n39] - 2026-12-10
 
 Testversion next: Sparschwein 2.0 in Modul 3.

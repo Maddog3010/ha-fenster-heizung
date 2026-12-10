@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]},{"v":"2026.12.2n36","d":"2026-12-10","t":["Modul 8 · KEBA KeContact direkt (Beta, v1.1)","Modul 8 · „Welche Wallbox passt?“"],"c":[]},{"v":"2026.12.2n35","d":"2026-12-10","t":["Modul 10 · gemessener Regen","Behoben: Modul 9 · Lab Wäsche-Wetter"],"c":["Modul 9 · v1.1"]},{"v":"2026.12.2n34","d":"2026-12-09","t":["Modul 23 · Musik (v0.1, In Entwicklung)","Musik-Backend","Musik-Kern"],"c":[]},{"v":"2026.12.2n33","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.2n32","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]},{"v":"2026.12.2n31","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]}];
+const REL = [{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]},{"v":"2026.12.2n36","d":"2026-12-10","t":["Modul 8 · KEBA KeContact direkt (Beta, v1.1)","Modul 8 · „Welche Wallbox passt?“"],"c":[]},{"v":"2026.12.2n35","d":"2026-12-10","t":["Modul 10 · gemessener Regen","Behoben: Modul 9 · Lab Wäsche-Wetter"],"c":["Modul 9 · v1.1"]},{"v":"2026.12.2n34","d":"2026-12-09","t":["Modul 23 · Musik (v0.1, In Entwicklung)","Musik-Backend","Musik-Kern"],"c":[]},{"v":"2026.12.2n33","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.2n32","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n39";
+const FE_VER = "2026.12.2n40";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -10786,10 +10786,15 @@ class FensterHeizungPanel extends HTMLElement {
   /* Zuordnung der Wetter-Quellen: gehört zu Modul 9 und steht in dessen Einstellungen */
   _wxsAssign() {
     this._wxsLoad(); const H = this._hass, S = H.states, E = H.entities || {}, adm = this._admin(), W = this._wxs().cfg, L = this._wxCfg();
-    const nm = (id) => esc((S[id].attributes || {}).friendly_name || id), un = (id) => (S[id].attributes || {}).unit_of_measurement || "";
-    const ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
-    const weather = ids.filter((k) => k.startsWith("weather.")), wind = ids.filter((k) => k.startsWith("sensor.") && (S[k].attributes.device_class === "wind_speed" || /^(km\/h|m\/s|mph|kn)$/i.test(un(k))) && !/gust|boe|böe/i.test(k)).slice(0, 12);
-    const tmp = ids.filter((k) => k.startsWith("sensor.") && S[k].attributes.device_class === "temperature" && /au(ß|ss)en|outdoor|outside|garten|terrasse|balkon/i.test(k + " " + (S[k].attributes.friendly_name || ""))).slice(0, 12);
+    const fnm = (id) => (S[id].attributes || {}).friendly_name || id, un = (id) => (S[id].attributes || {}).unit_of_measurement || "";
+    const ids = Object.keys(S), dup = {}; ids.forEach((k) => { dup[fnm(k)] = (dup[fnm(k)] || 0) + 1; });
+    const nm = (id) => esc(dup[fnm(id)] > 1 ? `${fnm(id)} (${id})` : fnm(id)), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
+    const weather = ids.filter((k) => k.startsWith("weather.")), wind = [...new Set([...(W.wind && S[W.wind] ? [W.wind] : []), ...ids.filter((k) => k.startsWith("sensor.") && (S[k].attributes.device_class === "wind_speed" || /^(km\/h|m\/s|mph|kn)$/i.test(un(k))) && !/gust|boe|böe/i.test(k))])].slice(0, 12);
+    /* Außentemperatur: alle Temperatursensoren, Außen-/Wetterstations-Fühler zuerst; die gewählte Entität ist immer dabei
+       (sonst stand „Automatisch“ da, obwohl z. B. „Ecowitt WS90 Temperatur“ gewählt war) */
+    const outLike = (k) => /au(ß|ss)en|outdoor|outside|garten|terrasse|balkon|ecowitt|ws\d|wetter|weather|station|netatmo|tempest/i.test(k + " " + (S[k].attributes.friendly_name || "") + " " + ((E[k] || {}).platform || ""));
+    const tAll = ids.filter((k) => k.startsWith("sensor.") && S[k].attributes.device_class === "temperature");
+    const tmp = [...new Set([...(L.outdoor && S[L.outdoor] ? [L.outdoor] : []), ...tAll.filter(outLike), ...tAll.filter((k) => !outLike(k))])].slice(0, 40);
     const off = ids.filter((k) => /^(sensor|binary_sensor)\./.test(k) && ["dwd_weather_warnings", "nina", "meteoalarm"].includes((E[k] || {}).platform));
     const notify = [...new Set([...Object.keys((H.services || {}).notify || {}).filter((n) => !["send_message", "reload", "persistent_notification"].includes(n)).sort().map((n) => "notify." + n), ...W.notify.to])];
     const opt = (ids2, cur, auto, lab) => `<option value="" ${cur ? "" : "selected"}>${esc(auto)}</option>${ids2.map((id) => `<option value="${esc(id)}" ${cur === id ? "selected" : ""}>${lab(id)}</option>`).join("")}`;
