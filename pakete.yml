@@ -982,6 +982,21 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket speichern die Module wie bisher sofort.
+  - id: einstellungen-3-einfach
+    name: "Einstellungen 3.0 E5 – Einfach / Experte auf den Modul-Seiten"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n46]
+    commits:
+      next: ["089ae3f"]
+    braucht: [einstellungen-3]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket sind alle Einstellungen immer sichtbar.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
   - id: musik-v01
     name: "Modul 23 Musik v0.1 – Musik-Kern, Musik-Backend, nur im Tablet-Modus"
