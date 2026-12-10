@@ -24,9 +24,9 @@
 
 stand: 2026-12-10
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.4
-beta: 2026.12.2b12
-next: 2026.12.2n37
+main: 2026.12.1.5
+beta: 2026.12.2b13
+next: 2026.12.2n38
 
 pakete:
 
@@ -460,3 +460,19 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Modul 14 bleibt als Vorabversion (0.9) gekennzeichnet; an den Funktionen ändert sich nichts.
+  - id: energie-export-preis
+    name: "Modul 20 – Einspeisevergütung im Energie-Dashboard-Check erkannt"
+    art: korrektur
+    modul: 20
+    kanal: beide
+    versionen: [2026.12.2b13]
+    commits:
+      beta: ["4a42e68"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    schon_in_main: [custom_components/fenster_heizung/addons/abrechnung/manager.py, custom_components/fenster_heizung/addons/abrechnung/logic.py]   # per Hotfix 2026.12.1.5 schon in main
+    weglassen: Die Einspeisevergütung steht in Modul 20 weiter als „nicht genutzt“, obwohl sie im Energie-Dashboard eingetragen ist.
