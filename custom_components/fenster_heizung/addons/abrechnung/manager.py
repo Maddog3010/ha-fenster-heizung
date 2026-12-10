@@ -99,22 +99,7 @@ class Addon(SWAddon):
         except Exception:  # noqa: BLE001 - Energie-Dashboard nicht eingerichtet oder andere HA-Version
             self._energy = {"ok": False}
             return
-        used: dict[str, list[str]] = {}
-        def walk(x: Any, typ: str) -> None:
-            if isinstance(x, dict):
-                t = x.get("type") if isinstance(x.get("type"), str) else typ
-                for k, v in x.items():
-                    if k == "entity_energy_price" and isinstance(v, str) and v:
-                        used.setdefault(v, []).append(t)
-                    elif k == "number_energy_price" and v not in (None, ""):
-                        used.setdefault("#fest", []).append(t)
-                    else:
-                        walk(v, k if k in ("flow_from", "flow_to") else t)
-            elif isinstance(x, list):
-                for y in x:
-                    walk(y, typ)
-        walk(src, "")
-        self._energy = {"ok": True, "used": {k: sorted(set(v)) for k, v in used.items()}, "types": sorted({str(x.get("type")) for x in src if isinstance(x, dict)})}
+        self._energy = {"ok": True, "used": L.energy_used(src), "types": sorted({str(x.get("type")) for x in src if isinstance(x, dict)})}
 
     # ---- Preis-Anbieter für den Preisdienst des Kerns
     def _dyn_ct(self, when: datetime) -> float | None:

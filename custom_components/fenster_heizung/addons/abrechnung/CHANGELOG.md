@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 5 – 2026-12-10 (Stabil)
+- **Einspeisevergütung im Energie-Dashboard erkannt:** Die Karte „Home Assistant & Energie-Dashboard“ zeigte die Einspeisevergütung immer als „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern diesen Preis als `entity_energy_price_export` direkt am Netz-Eintrag – das wird jetzt erkannt, ebenso ein fester Einspeisepreis (`number_energy_price_export`). Danke für die Meldung samt Fundstelle!
+
 ## 1.6 Build 4 – 2026-12-07 (Stabil)
 - **Weitere Positionen im Preis:** Netznutzung, Anbietergebühr, Reduzierung §14a EnWG und eigene Positionen, je Tag, Monat oder Jahr, mit Minus für Abzüge. Die Summe steht als „Alle festen Kosten“ in der Vertragsansicht.
 

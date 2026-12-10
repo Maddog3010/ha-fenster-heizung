@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.5] - 2026-12-10
+
+Hotfix für Stabil 2026.12.1.
+
+### Behoben
+- **Modul 20 · Energie-Dashboard-Check (1.6 Build 5):** Die Einspeisevergütung (`sensor.strom_waerme_abrechnung_verguetung_einspeisung`) stand in der Karte „Home Assistant & Energie-Dashboard“ immer auf „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern den Einspeisepreis als `entity_energy_price_export` am Netz-Eintrag; das wird jetzt erkannt, ebenso ein fester Einspeisepreis
+
 ## [2026.12.1.4] - 2026-12-09
 
 Hotfix für Stabil 2026.12.1: Fenster-offen-Benachrichtigung ohne Fehlerbericht bei fehlendem Dienst.
