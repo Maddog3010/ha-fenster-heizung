@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b12] - 2026-12-10
+
+Zwölfte Testversion nach Stabil 2026.12.1: Modul 14 Stromtarif ist stabil.
+
+### Geändert
+- **Modul 14 · Stromtarif ist Stabil 1.0:** Seit der Vorabversion (2026.11.4b38) gab es viele Updates ohne gemeldeten Datenverlust oder schweren Fehler. Modul 14 trägt jetzt die Stufe „Stabil“ – Preise heute und morgen in Viertelstunden, Tibber direkt und Preis-Sensoren, bestes Fenster je Gerät, Preisalarm, Tarif-Check und Ersparnis im Monat. Keine Änderungen an den Funktionen gegenüber der Vorabversion
+
 ## [2026.12.2b11] - 2026-12-10
 
 Elfte Testversion nach Stabil 2026.12.1: Wäsche-Wetter mit der eigenen Wetterstation.
