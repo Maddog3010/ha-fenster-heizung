@@ -1570,13 +1570,14 @@ class WallboxManager:
             _LOGGER.debug("Wallbox: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
     def kern_status(self) -> dict[str, Any] | None:
-        """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige"}; None, wenn Modul 8 nicht eingerichtet ist."""
+        """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige", "an", "steckt", "modus", "schnellstart"}; None, wenn Modul 8 nicht eingerichtet ist."""
         if not self.configured():
             return None
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
         return {"ok": bool(self.ok), "fahrzeug": (self.cur_vehicle() or {}).get("id") or "", "ladestand": self._soc(),
                 "ladung_faellig": bool(due[0]), "bedarf_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None,
-                "nur_anzeige": self.want.get("state") == "anzeige"}
+                "nur_anzeige": self.want.get("state") == "anzeige",
+                "an": bool(self.cfg.get("enabled")), "steckt": (self.info or {}).get("car") not in (None, 1), "modus": self.cfg.get("mode"), "schnellstart": bool(getattr(self, "_quick", None))}
 
     def snapshot(self) -> dict[str, Any]:
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())

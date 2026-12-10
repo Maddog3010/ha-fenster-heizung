@@ -187,6 +187,18 @@ class AutopilotManager:
         except Exception:  # noqa: BLE001
             return False
 
+    @staticmethod
+    def _kern(D: dict, name: str, **kw: Any) -> Any:
+        """Antwort einer Fähigkeit aus dem Kern (Neuaufbau P3f); None, wenn es keinen Kern oder keine Antwort gibt. Dann gilt der bisherige Weg."""
+        kern = D.get("kern")
+        if kern is None:
+            return None
+        try:
+            a = kern.register.frage(name, **kw)
+        except Exception:  # noqa: BLE001 - der Kern darf den Autopiloten nie stören
+            return None
+        return a.wert if a.ok else None
+
     # ---- Plan
     async def _tick(self, _now: Any) -> None:
         if self.cfg["stage"] == "off" or not self.allowed():
@@ -198,19 +210,31 @@ class AutopilotManager:
         now = dt_util.now()
         today = now.date().isoformat()
         found: dict[str, dict[str, Any]] = {}
+        # Neuaufbau P3f: Der Autopilot liest seine Zahlen über den Kern (gleiche Quellen wie die Module);
+        # ohne Kern oder ohne Antwort gilt wie bisher der direkte Weg. Die Aktionen (_do, stop_all) bleiben direkt.
         sun_kwh = None
-        sm = D.get("solar")
-        if sm is not None:
-            try:
-                from .solar import day_sums
-                wh, _s = await sm._wh()  # noqa: SLF001
-                sun_kwh = day_sums(wh, now.tzinfo, now.date()) or None
-            except Exception:  # noqa: BLE001
-                sun_kwh = None
+        kp = self._kern(D, "solar.prognose")
+        if kp is not None:
+            sun_kwh = kp.get("heute") or None
+        else:
+            sm = D.get("solar")
+            if sm is not None:
+                try:
+                    from .solar import day_sums
+                    wh, _s = await sm._wh()  # noqa: SLF001
+                    sun_kwh = day_sums(wh, now.tzinfo, now.date()) or None
+                except Exception:  # noqa: BLE001
+                    sun_kwh = None
         # Geräte: bestes Sonnenfenster aus Modul 4
-        gm = D.get("geraete")
-        if self.cfg["parts"]["dev"] and gm is not None and gm.active() and not self._away():
-            for d in gm.snapshot().get("devices", []):
+        if self.cfg["parts"]["dev"] and not self._away():
+            ku = self._kern(D, "geraete.uebersicht")
+            if ku is not None:
+                devs = [{"id": d["id"], "name": d["name"], "running": d.get("laeuft"),
+                         "best": {"ts": d["beste_start"], "pct": d.get("beste_anteil") or 0} if d.get("beste_start") else None} for d in ku]
+            else:
+                gm = D.get("geraete")
+                devs = gm.snapshot().get("devices", []) if gm is not None and gm.active() else []
+            for d in devs:
                 b = d.get("best")
                 if not b or d.get("running"):
                     continue
@@ -221,18 +245,27 @@ class AutopilotManager:
                 found[k] = {"id": k, "kind": "dev", "dev": d["id"], "at": b["ts"],
                             "t": f"{d['name']} um {at:%H:%M} starten – dann deckt die Sonne ca. {b.get('pct', 0)} %", "act": "Erinnerung um " + at.strftime("%H:%M")}
         # Auto: steckt und lädt mit Netz, obwohl heute viel Sonne kommt
-        wb = D.get("wallbox")
-        if self.cfg["parts"]["car"] and wb is not None and wb.cfg.get("enabled") and sun_kwh and sun_kwh >= SUN_MIN_KWH and now.hour < 14:
-            info = wb.info or {}
-            mode = (wb.cfg or {}).get("mode")
-            if info.get("car") not in (None, 1) and mode in ("now", "minpv") and not getattr(wb, "_quick", None):
+        if self.cfg["parts"]["car"] and sun_kwh and sun_kwh >= SUN_MIN_KWH and now.hour < 14:
+            ks = self._kern(D, "auto.status")
+            if ks is not None:
+                car = {"an": ks.get("an"), "steckt": ks.get("steckt"), "modus": ks.get("modus"), "schnell": ks.get("schnellstart")}
+            else:
+                wb = D.get("wallbox")
+                car = None if wb is None else {"an": (wb.cfg or {}).get("enabled"), "steckt": (wb.info or {}).get("car") not in (None, 1),
+                                               "modus": (wb.cfg or {}).get("mode"), "schnell": bool(getattr(wb, "_quick", None))}
+            if car and car["an"] and car["steckt"] and car["modus"] in ("now", "minpv") and not car["schnell"]:
                 k = f"car:{today}"
                 found[k] = {"id": k, "kind": "car", "t": f"Heute kommen ca. {_n(sun_kwh)} kWh Sonne: Auto nur mit Sonne laden statt mit Netzstrom", "act": "Schnellstart „heute nur Sonne“"}
         # Warmwasser: sonniger Tag, PV-Überschuss in Modul 2 aus
-        wm = D.get("wasser")
-        if self.cfg["parts"]["ww"] and wm is not None and sun_kwh and sun_kwh >= SUN_MIN_KWH:
-            ww = wm.cfg or {}
-            if (ww.get("ent") or {}).get("rod") and not (ww.get("pv") or {}).get("on") and (wm.modules.get("on") or {}).get("ww"):
+        if self.cfg["parts"]["ww"] and sun_kwh and sun_kwh >= SUN_MIN_KWH:
+            kw = self._kern(D, "warmwasser.status")
+            if kw is not None:
+                ww = {"rod": kw.get("heizstab"), "pv": kw.get("pv_ueberschuss"), "on": True}
+            else:
+                wm = D.get("wasser")
+                c = (wm.cfg or {}) if wm is not None else {}
+                ww = None if wm is None else {"rod": (c.get("ent") or {}).get("rod"), "pv": (c.get("pv") or {}).get("on"), "on": (wm.modules.get("on") or {}).get("ww")}
+            if ww and ww["rod"] and not ww["pv"] and ww["on"]:
                 k = "ww:pv"
                 found[k] = {"id": k, "kind": "ww", "t": f"Heute ca. {_n(sun_kwh)} kWh Sonne: Warmwasser mit dem PV-Überschuss laden (Heizstab)", "act": "„PV-Überschuss nutzen“ in Modul 2 einschalten"}
         # Zustand übernehmen, Altes vom Vortag verwerfen

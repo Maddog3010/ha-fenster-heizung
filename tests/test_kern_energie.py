@@ -120,6 +120,7 @@ def test_kern_bietet_geraete():
     assert [g["id"] for g in u] == ["wm", "tr"] and u[0]["laeuft"] and u[0]["watt"] == 150 and u[0]["seit"] == 1000
     assert round(u[0]["heute"]["kwh"], 3) == 0.8 and not u[1]["laeuft"] and u[1]["heute"]["kwh"] == 0
     assert u[0]["beste_start"] is None and u[1]["beste_start"] == 5000  # läuft: kein Startvorschlag
+    assert u[0]["beste_anteil"] is None and u[1]["beste_anteil"] == 80  # Sonnenanteil im besten Fenster (für den Autopiloten)
     assert [g["id"] for g in reg.frage("geraete.laufend").wert] == ["wm"]
     m._run = {}
     assert reg.frage("geraete.laufend").ok and reg.frage("geraete.laufend").wert == []

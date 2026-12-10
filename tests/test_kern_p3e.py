@@ -474,3 +474,90 @@ def test_wallbox_preischip_ueber_kern_wie_vorher():
         assert baue(types.SimpleNamespace(register=leer), ant)._price_view() == {"ct": 31.2, "lvl": "fix", "src": "Festpreis"}
     finally:
         _preisdienst_weg()
+
+
+# ---------------------------------------------------------------- P3f: der Autopilot fragt den Kern
+def _autopilot(D, away=False):
+    A = _lade("autopilot.py")
+    m = A.AutopilotManager.__new__(A.AutopilotManager)
+    m.hass = types.SimpleNamespace(data={"fenster_heizung": D})
+    m.cfg = {"stage": "hint", "parts": {"dev": True, "car": True, "ww": True}, "notify": []}
+    m.props, m.mine = {}, {"remind": [], "quick": False}
+    m._away = lambda: away
+    m._save = lambda: None
+    m.allowed = lambda: True
+
+    async def _push(items):
+        return None
+    m._push = _push
+    return A, m
+
+
+def _ap_quellen():
+    """Gleiche Lage einmal als Module (direkter Weg) und einmal als Kern-Antworten: 20 kWh Sonne, Spülmaschine am besten um 13 Uhr,
+    Auto steckt und lädt mit Netz, Heizstab da, aber PV-Überschuss in Modul 2 aus."""
+    S = _lade("solar.py")
+    wh = {datetime(2026, 12, 8, h, tzinfo=timezone.utc): 4000.0 for h in (10, 11, 12, 13, 14)}
+    kwh = S.day_sums(wh, NOW.tzinfo, NOW.date())
+    t13 = datetime(2026, 12, 8, 13, tzinfo=timezone.utc).timestamp()
+    gm = types.SimpleNamespace(active=lambda: True, snapshot=lambda: {"devices": [
+        {"id": "sp", "name": "Spülmaschine", "running": False, "best": {"ts": t13, "pct": 70}},
+        {"id": "wm", "name": "Waschmaschine", "running": True, "best": None}]})
+    wb = types.SimpleNamespace(cfg={"enabled": True, "mode": "now"}, info={"car": 2}, _quick=None)
+    wm = types.SimpleNamespace(cfg={"ent": {"rod": "switch.heizstab"}, "pv": {"on": False}}, modules={"on": {"ww": True}})
+    sm = types.SimpleNamespace(_wh=lambda: _coro((wh, None)))
+    reg = _register()
+    reg.anbieten("solar.prognose", "solar", lambda: {"heute": kwh})
+    reg.anbieten("geraete.uebersicht", "geraete", lambda: [
+        {"id": "sp", "name": "Spülmaschine", "laeuft": False, "beste_start": t13, "beste_anteil": 70},
+        {"id": "wm", "name": "Waschmaschine", "laeuft": True, "beste_start": None, "beste_anteil": None}])
+    reg.anbieten("auto.status", "wallbox", lambda: {"an": True, "steckt": True, "modus": "now", "schnellstart": False})
+    reg.anbieten("warmwasser.status", "warmwasser", lambda: {"heizstab": True, "pv_ueberschuss": False})
+    return S, {"solar": sm, "geraete": gm, "wallbox": wb, "wasser": wm}, reg
+
+
+def _ap_plan(m, S):
+    pkg = types.ModuleType("fhp3e")  # plan importiert solar erst beim Aufruf
+    pkg.__path__ = [str(ROOT)]
+    sys.modules.update({"fhp3e": pkg, "fhp3e.solar": S})
+    try:
+        out = _run(m.plan())
+    finally:
+        sys.modules.pop("fhp3e", None)
+        sys.modules.pop("fhp3e.solar", None)
+    return {k: (v["kind"], v["t"], v.get("act")) for k, v in out.items()}
+
+
+def test_autopilot_ueber_kern_wie_vorher():
+    S, direkt, reg = _ap_quellen()
+    _, alt = _autopilot(direkt)
+    _, neu = _autopilot({"kern": types.SimpleNamespace(register=reg)})
+    a, n = _ap_plan(alt, S), _ap_plan(neu, S)
+    assert a == n
+    assert sorted(v[0] for v in n.values()) == ["car", "dev", "ww"]
+    assert "Spülmaschine um 13:00 starten – dann deckt die Sonne ca. 70 %" in [v[1] for v in n.values()]
+    assert not any("Waschmaschine" in v[1] for v in n.values())  # läuft schon: kein Vorschlag
+
+
+def test_autopilot_faellt_ohne_antwort_auf_den_alten_weg_zurueck():
+    S, direkt, _ = _ap_quellen()
+    leer = _register()  # Kern ohne Anbieter
+    _, m = _autopilot({**direkt, "kern": types.SimpleNamespace(register=leer)})
+    _, alt = _autopilot(direkt)
+    assert _ap_plan(m, S) == _ap_plan(alt, S)
+    kaputt = _register()  # Anbieter mit Fehler stören nicht
+    for f in ("solar.prognose", "geraete.uebersicht", "auto.status", "warmwasser.status"):
+        kaputt.anbieten(f, "kaputt", lambda **_: 1 / 0)
+    _, k = _autopilot({**direkt, "kern": types.SimpleNamespace(register=kaputt)})
+    assert _ap_plan(k, S) == _ap_plan(alt, S)
+
+
+def test_autopilot_kern_keine_vorschlaege_wenn_nichts_passt():
+    S, _, _ = _ap_quellen()
+    reg = _register()
+    reg.anbieten("solar.prognose", "solar", lambda: {"heute": 20.0})
+    reg.anbieten("geraete.uebersicht", "geraete", lambda: [])
+    reg.anbieten("auto.status", "wallbox", lambda: {"an": True, "steckt": True, "modus": "now", "schnellstart": True})  # Schnellstart läuft schon
+    reg.anbieten("warmwasser.status", "warmwasser", lambda: {"heizstab": True, "pv_ueberschuss": True})  # PV-Überschuss schon an
+    _, m = _autopilot({"kern": types.SimpleNamespace(register=reg)})
+    assert _ap_plan(m, S) == {}

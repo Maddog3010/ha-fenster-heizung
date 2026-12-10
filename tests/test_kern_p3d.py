@@ -116,9 +116,11 @@ def test_kern_bietet_warmwasserstatus():
     t = time.time()
     m.state = {"away": True, "boost_until": t + 600, "circ_until": t - 5, "leg_last": "2026-12-01", "leg_run": None}
     m._info = {"showers": 3}
+    m.cfg = {"ent": {"rod": "switch.heizstab"}, "pv": {"on": False}}
     m._kern_anmelden()
     assert reg.anbieter("warmwasser.status") == ["warmwasser"]
-    assert reg.frage("warmwasser.status").wert == {"weg": True, "boost": True, "zirkulation": False, "legionellen_zuletzt": "2026-12-01", "legionellen_laeuft": False, "duschen": 3}
+    assert reg.frage("warmwasser.status").wert == {"weg": True, "boost": True, "zirkulation": False, "legionellen_zuletzt": "2026-12-01", "legionellen_laeuft": False, "duschen": 3,
+                                                   "heizstab": True, "pv_ueberschuss": False}
     m.active = lambda: False
     assert not reg.frage("warmwasser.status").ok
 
@@ -128,7 +130,8 @@ def test_kern_bietet_autostatus():
     B = _lade("wallbox.py")
     reg = _register()
     m = B.WallboxManager.__new__(B.WallboxManager)
-    m.hass, m.cfg, m.ok, m.want = _hass(reg), {}, True, {"state": "anzeige"}
+    m.hass, m.cfg, m.ok, m.want = _hass(reg), {"enabled": True, "mode": "minpv"}, True, {"state": "anzeige"}
+    m.info = {"car": 2}
     m.configured = lambda: True
     m._cap = lambda: 60.0
     m._soc = lambda: 42.0
@@ -137,6 +140,7 @@ def test_kern_bietet_autostatus():
     m._kern_anmelden()
     assert reg.anbieter("auto.status") == ["wallbox"]
     s = reg.frage("auto.status").wert
-    assert s == {"ok": True, "fahrzeug": "id3", "ladestand": 42.0, "ladung_faellig": True, "bedarf_kwh": 12.3, "start": "2026-12-08T12:00+00:00", "nur_anzeige": True}
+    assert s == {"ok": True, "fahrzeug": "id3", "ladestand": 42.0, "ladung_faellig": True, "bedarf_kwh": 12.3, "start": "2026-12-08T12:00+00:00", "nur_anzeige": True,
+                 "an": True, "steckt": True, "modus": "minpv", "schnellstart": False}
     m.configured = lambda: False
     assert not reg.frage("auto.status").ok

@@ -401,12 +401,13 @@ class WasserManager:
             _LOGGER.debug("Warmwasser: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
     def kern_status(self) -> dict[str, Any] | None:
-        """Stand des Warmwassers: {"weg", "boost", "zirkulation", "legionellen_zuletzt", "legionellen_laeuft", "duschen"}; None, wenn Modul 2 aus oder nicht eingerichtet ist."""
+        """Stand des Warmwassers: {"weg", "boost", "zirkulation", "legionellen_zuletzt", "legionellen_laeuft", "duschen", "heizstab", "pv_ueberschuss"}; None, wenn Modul 2 aus oder nicht eingerichtet ist."""
         if not self.active():
             return None
         s, now = self.state, time.time()
         return {"weg": bool(s["away"]), "boost": s["boost_until"] > now, "zirkulation": s["circ_until"] > now,
-                "legionellen_zuletzt": s["leg_last"], "legionellen_laeuft": s["leg_run"] is not None, "duschen": self._info.get("showers")}
+                "legionellen_zuletzt": s["leg_last"], "legionellen_laeuft": s["leg_run"] is not None, "duschen": self._info.get("showers"),
+                "heizstab": bool((self.cfg.get("ent") or {}).get("rod")), "pv_ueberschuss": bool((self.cfg.get("pv") or {}).get("on"))}
 
     # ---- Speichern / API
     def _save(self) -> None:

@@ -424,7 +424,7 @@ class GeraeteManager:
             _LOGGER.debug("Geräte: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
     def kern_uebersicht(self) -> list[dict[str, Any]] | None:
-        """Alle Geräte mit Name, Typ, Lauf-Status, Leistung in W (Solar, Akku, Netz zusammen) und Tagessumme {kwh, cost, saved, runs}; None, wenn das Modul aus ist oder keine Geräte hat."""
+        """Alle Geräte mit Name, Typ, Lauf-Status, Leistung in W (Solar, Akku, Netz zusammen), Tagessumme {kwh, cost, saved, runs} und bestem Start (Zeit, Sonnenanteil in %); None, wenn das Modul aus ist oder keine Geräte hat."""
         if not self.active():
             return None
         d0 = dt_util.now().strftime("%Y-%m-%d")
@@ -433,9 +433,10 @@ class GeraeteManager:
             did = d["id"]
             run = self._run.get(did)
             days = {k: v[did] for k, v in self.days.items() if did in v}
+            best = None if run else (self._best(d) or {})
             out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "laeuft": run is not None, "seit": round(run["start"]) if run else None,
                         "watt": round(sum(self._live.get(did, [0.0, 0.0, 0.0]))), "heute": period_sum(days, d0),
-                        "beste_start": None if run else (self._best(d) or {}).get("ts")})
+                        "beste_start": (best or {}).get("ts"), "beste_anteil": (best or {}).get("pct")})
         return out
 
     def kern_laufend(self) -> list[dict[str, Any]] | None:
