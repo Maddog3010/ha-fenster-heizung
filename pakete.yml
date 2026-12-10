@@ -26,7 +26,7 @@ stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
 beta: 2026.12.2b11
-next: 2026.12.2n35
+next: 2026.12.2n36
 
 pakete:
 
@@ -830,6 +830,36 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Das Lab Wäsche-Wetter liest weiter nur die Wetter-Entität und übersieht Regen der eigenen Station.
+  - id: keba-direkt
+    name: "Modul 8 – KEBA KeContact direkt (auch SolarEdge EV Charger)"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2n36]
+    commits:
+      next: ["2e093e4"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: KEBA-Wallboxen (auch SolarEdge EV Charger) lassen sich weiter nicht von Modul 8 regeln.
+  - id: wallbox-info
+    name: "Modul 8 – Info „Welche Wallbox passt?“ und KEBA-Hinweis"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2n36]
+    commits:
+      next: ["2e093e4"]
+    braucht: [keba-direkt]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Keine Übersicht der unterstützten Wallboxen; die HA-Integration „KEBA KeContact“ lässt sich ohne Warnung wählen.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
   - id: musik-v01
     name: "Modul 23 Musik v0.1 – Musik-Kern, Musik-Backend, nur im Tablet-Modus"
