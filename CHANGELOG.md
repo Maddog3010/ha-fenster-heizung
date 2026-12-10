@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n39] - 2026-12-10
+
+Testversion next: Sparschwein 2.0 in Modul 3.
+
+### Neu
+- **Modul 3 · Sparschwein 2.0 (v1.7):** Genauer gerechnet und aufgeschlüsselt.
+  - **Zeit vor der Aufzeichnung:** Liegt „In Betrieb seit“ vor dem ersten Monat in der Langzeitstatistik von Home Assistant, wird die Zeit davor ergänzt – aus eigenen Jahreswerten, sonst aus dem Zählerstand der Solar- und Einspeise-Sensoren (minus dem, was die Statistik kennt), sonst geschätzt. Bisher zählte nur die Zeit ab Beginn der Aufzeichnung, und die Karte nannte deren Beginn als Inbetriebnahme
+  - **Bezugspreis je Jahr:** eigener Preis je Jahr, sonst für vergangene Jahre der Ø-Haushaltsstrompreis in Deutschland (BDEW), für das laufende Jahr der heutige Preis. Bisher galt der heutige Preis für alle Jahre
+  - **Einspeisevergütung fest eintragbar** (z. B. EEG-Satz der Anlage), **Akku-Verluste** werden abgezogen (mit getrennten Zählern für Laden/Entladen), **laufende Kosten** im Jahr eintragbar
+  - **Aufschlüsselung** in selbst verbraucht, eingespeist, Akku-Verluste und laufende Kosten; **Kennzahlen** Letzte 12 Monate, „Abbezahlt etwa“ und Rendite; Reiter **Monate** (Balken) und **Jahre** (Tabelle mit Quelle und Preis je Jahr); „Wie gerechnet?“
+  - Einstellungen unter Anpassen → Aussehen → Sparschwein
+
 ## [2026.12.2n38] - 2026-12-10
 
 Testversion next: Korrektur aus Hotfix 2026.12.1.5.
