@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n38] - 2026-12-10
+
+Testversion next: Korrektur aus Hotfix 2026.12.1.5.
+
+### Behoben
+- **Modul 20 · Energie-Dashboard-Check (1.6 Build 6):** Die Einspeisevergütung (`sensor.strom_waerme_abrechnung_verguetung_einspeisung`) stand in der Karte „Home Assistant & Energie-Dashboard“ immer auf „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern den Einspeisepreis als `entity_energy_price_export` am Netz-Eintrag; das wird jetzt erkannt, ebenso ein fester Einspeisepreis
+
 ## [2026.12.2n37] - 2026-12-10
 
 Siebenunddreißigste next-Version nach Stabil 2026.12.1: Der Haus-Autopilot ist der nächste Abnehmer des Kerns (Neuaufbau P3f), Modul 14 Stromtarif ist stabil. Nur mit Sponsor Max nutzbar.
