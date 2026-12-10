@@ -25,8 +25,8 @@
 stand: 2026-12-09
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.4
-beta: 2026.12.2b10
-next: 2026.12.2n33
+beta: 2026.12.2b11
+next: 2026.12.2n35
 
 pakete:
 
@@ -430,3 +430,18 @@ pakete:
     getestet: 2026-12-09
     status: offen
     weglassen: Keine Übersicht der unterstützten Wallboxen; die HA-Integration „KEBA KeContact“ lässt sich ohne Warnung wählen.
+  - id: waesche-wetter-station
+    name: "Modul 9 – Lab Wäsche-Wetter mit Messwerten aus Modul 9"
+    art: korrektur
+    modul: 9
+    kanal: beide
+    versionen: [2026.12.2b11]
+    commits:
+      beta: ["a3b0094"]
+    braucht: [wetterstation-regen]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Das Lab Wäsche-Wetter liest weiter nur die Wetter-Entität und übersieht Regen der eigenen Station.
