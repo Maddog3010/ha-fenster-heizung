@@ -194,7 +194,8 @@
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
     const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
-    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2></div></div>` : "";
+    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
+    if (EMB) { this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
     const content = EMB ? `${embHead}<div id="stpage" class="stpage"></div>` : head + page[area]();
     const body = wide ? `<div class="stlay"><div class="stside">${sbox}${nav}</div><div class="stmain">${res}${wrapB(content)}</div></div>`
       : EMB ? content : !A || q ? `${sbox}${res}${wrapB(`<div class="card sxl stcard">${nav}</div>`)}` : `${head}${page[area]()}`;

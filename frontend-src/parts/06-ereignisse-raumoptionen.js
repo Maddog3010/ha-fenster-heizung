@@ -101,6 +101,8 @@
   _act(a, b) {
     if (a === "stdrok") { this._stDrSave(); return; }
     if (a === "stdrno") { this._stDrDrop(); return; }
+    if (a === "stmode") { this._stModeSet(b.dataset.k); if (this._stEmb()) this._renderModal(); else this._render(); return; }
+    if (a === "stxpshow" || a === "stxphide") { this._stXpOnce = a === "stxpshow"; this._renderModal(); return; }
     if ((a === "close" || a === "evdone" || a === "mdsta" || a === "mdsts" || a === "mdstx" || a === "mdgo") && this._stDrGuard()) return;
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
     /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.

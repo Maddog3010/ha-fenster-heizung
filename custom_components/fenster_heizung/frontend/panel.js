@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]},{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]}];
+const REL = [{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]},{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n45";
+const FE_VER = "2026.12.2n46";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3138,6 +3138,11 @@ const CSS_GOE = `
 .stsave.pulse{animation:stbp .5s ease 2}@keyframes stbp{0%,100%{transform:none}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 @media(max-width:560px){.stsave.on .stbd{display:none}.stsave.on .stbt{flex-basis:100%}.stsave.on .btn2{flex:1}}
 .stpage.dr .sheet .foot2{position:static;border-top:0;padding-top:0}.stpage.dr .sheet .foot2 .btn2.pri{display:none}.stpage.dr .sheet .foot2:empty{display:none}
+.stmode{margin-left:auto;display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card);flex:none}
+.stmode button{border:0;background:none;color:var(--mut);font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;padding:8px 14px;border-radius:999px;cursor:pointer}.stmode button.on{background:var(--primary-color,#2dd4bf);color:#062a24}
+.stpage.easy .stxp{display:none!important}.stpage:not(.easy) .lsec.stxp{color:#fbbf24}
+.stxpb{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--mut);text-align:left;cursor:pointer;font:inherit}
+.stxpb span{display:flex;flex-direction:column}.stxpb b{color:var(--fg,inherit);font-size:13px}.stxpb small{font-size:11.5px}
 .stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
 .stpage .sheet>.sh>.ibtn,.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}
@@ -9154,6 +9159,8 @@ class FensterHeizungPanel extends HTMLElement {
   _act(a, b) {
     if (a === "stdrok") { this._stDrSave(); return; }
     if (a === "stdrno") { this._stDrDrop(); return; }
+    if (a === "stmode") { this._stModeSet(b.dataset.k); if (this._stEmb()) this._renderModal(); else this._render(); return; }
+    if (a === "stxpshow" || a === "stxphide") { this._stXpOnce = a === "stxpshow"; this._renderModal(); return; }
     if ((a === "close" || a === "evdone" || a === "mdsta" || a === "mdsts" || a === "mdstx" || a === "mdgo") && this._stDrGuard()) return;
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
     /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.
@@ -9929,6 +9936,7 @@ class FensterHeizungPanel extends HTMLElement {
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
     pg.classList.toggle("dr", !!this.constructor.ST_DR[this._modal.type]);
+    this._stXpApply(pg, this._modal.type);
     if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
@@ -10445,7 +10453,8 @@ class FensterHeizungPanel extends HTMLElement {
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
     const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
-    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2></div></div>` : "";
+    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
+    if (EMB) { this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
     const content = EMB ? `${embHead}<div id="stpage" class="stpage"></div>` : head + page[area]();
     const body = wide ? `<div class="stlay"><div class="stside">${sbox}${nav}</div><div class="stmain">${res}${wrapB(content)}</div></div>`
       : EMB ? content : !A || q ? `${sbox}${res}${wrapB(`<div class="card sxl stcard">${nav}</div>`)}` : `${head}${page[area]()}`;
@@ -10860,6 +10869,54 @@ class FensterHeizungPanel extends HTMLElement {
   _stDrTidy() {
     if (this._stEmbWas && !this._stOpen && this._modal && this.constructor.ST_EMB[this._modal.type]) { this._modal = null; this._stEmbWas = false; this._renderModal0(); }
     if (this._stDr && !this._stDrMod()) { const n = this._stDrN(); this._stDrDrop(true); if (n) this._toast("Nicht gespeicherte Änderungen wurden verworfen"); }
+  }
+
+  /* ================= Einstellungen 3.0 (E5): Einfach / Experte =================
+     Im Modus „Einfach“ blendet die Seite eines Moduls im Einstell-Menü die Bereiche aus, die man für den Alltag nicht braucht
+     (Feinabstimmung, Diagnose, Sonderfälle). Erkannt werden sie an ihrer Zwischenüberschrift (.lsec); die Module selbst bleiben
+     unverändert. Neue Installationen (noch kein Raum) starten mit „Einfach“, bestehende mit „Experte“. Gespeichert im Layout. */
+  static ST_XP = {
+    fh: ["Regelung im Detail", "Stufen am Gerät", "Kopfkarten-Hintergrund"],
+    wwset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
+    enset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
+    gsset: ["Startempfehlung", "Darstellung"],
+    evset: ["Phasenumschaltung", "Hausakku", "Teurer Strom"],
+    wxset: ["Wetterstation (optional)", "Amtliche Warnungen", "Datenquellen", "Vorwarnung"],
+    sfset: ["Batterie und Erreichbarkeit", "Prüf-Erinnerung"],
+    tfset: ["Endpreis für Börsenpreise", "Zeitvariables Netzentgelt", "Daten prüfen", "Tarif-Check"],
+    spset: ["Korrigierte Prognose", "Ansicht"],
+    muset: ["Zustand der Quellen", "Nicht erkannt", "Titel testen", "Labs", "Diagnose", "Vorrat Säcke"],
+  };
+  _stMode() {
+    const L = (this._cfg && this._cfg.layout) || {};
+    if (L.stmode === "einfach" || L.stmode === "experte") return L.stmode;
+    return (this._collect ? this._collect().length : 0) > 0 ? "experte" : "einfach";
+  }
+  /* beim ersten Öffnen festschreiben, sonst würde eine neue Installation mit dem ersten Raum still auf „Experte“ springen */
+  _stModeFix() {
+    const L = this._cfg && this._cfg.layout; if (!L || L.stmode || !this._cfgOk || !this._admin() || this._stModeT) return;
+    this._stModeT = true; L.stmode = this._stMode(); if (this._saveLayout) this._saveLayout();
+  }
+  _stModeSet(m) { const L = this._cfg && this._cfg.layout; if (!L || (m !== "einfach" && m !== "experte")) return; L.stmode = m; this._stXpOnce = false; if (this._saveLayout) this._saveLayout(); }
+  _stModeSw() {
+    const m = this._stMode();
+    return `<div class="stmode" role="group" aria-label="Einstellungen zeigen"><button class="${m === "einfach" ? "on" : ""}" data-act="stmode" data-k="einfach">Einfach</button><button class="${m === "experte" ? "on" : ""}" data-act="stmode" data-k="experte">Experte</button></div>`;
+  }
+  /* nach dem Füllen der Seite: Experten-Bereiche markieren und im Modus „Einfach“ ausblenden */
+  _stXpApply(pg, type) {
+    const T = this.constructor.ST_XP[type]; if (!T || !pg) return;
+    const hide = this._stMode() === "einfach" && !this._stXpOnce; let n = 0;
+    pg.querySelectorAll(".lsec").forEach((h) => {
+      const t = (h.textContent || "").trim(); if (!T.some((x) => t.startsWith(x))) return;
+      n++; h.classList.add("stxp");
+      for (let e = h.nextElementSibling; e && !e.classList.contains("lsec") && !e.classList.contains("foot2") && !e.classList.contains("stsave"); e = e.nextElementSibling) e.classList.add("stxp");
+    });
+    pg.classList.toggle("easy", hide);
+    if (!n) return;
+    const sh = pg.querySelector(".sheet") || pg, ft = sh.querySelector(":scope > .foot2");
+    (ft || sh).insertAdjacentHTML(ft ? "beforebegin" : "beforeend", hide
+      ? `<button class="stxpb" data-act="stxpshow">${ic("sliders", 15)}<span><b>${n} ${n === 1 ? "Experten-Bereich" : "Experten-Bereiche"} ausgeblendet</b><small>Modus „Einfach“ · hier antippen zum Zeigen</small></span></button>`
+      : this._stMode() === "einfach" ? `<button class="stxpb" data-act="stxphide">${ic("sliders", 15)}<span><b>Experten-Bereiche wieder ausblenden</b><small>gelb markiert</small></span></button>` : "");
   }
   _wbDef() { return { ip: "", enabled: false, mode: "off", minA: 6, maxA: 16, ph: "auto", startW: 1400, onMin: 1, offMin: 3, limit: 80, plan: false, planSoc: 80, planTime: "07:00", planDays: "all", cap: 60, batOn: true, batSoc: 30, priceOn: false, priceMax: 18, priceLock: false, priceLockMax: 50, priceLockPlan: false, lock: false, reset: true, planOn: false, planStrat: "mix", planSrc: "auto", pvSrc: "auto", baseW: 400, vs: 2, defVeh: "", look: "new", batProtect: true, carFirst: false, dim: { on: false, ent: "", kw: 4.2 }, pdf: { ct: 30, name: "" }, wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, vehicles: [], guest: { mode: "off", limit: 80 }, guard: { on: false, maxA: 35 }, notify: { start: true, goal: true, plan: true, off: true, long: false, to: [] } }; }
   _wbSnap() { if (!this._wbD && FH_CACHE.wb) this._wbD = { ...FH_CACHE.wb, ts: 0 }; /* neu erzeugte Seite: sofort den letzten Stand zeigen, dann neu laden */

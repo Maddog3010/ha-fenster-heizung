@@ -89,3 +89,51 @@
     if (this._stEmbWas && !this._stOpen && this._modal && this.constructor.ST_EMB[this._modal.type]) { this._modal = null; this._stEmbWas = false; this._renderModal0(); }
     if (this._stDr && !this._stDrMod()) { const n = this._stDrN(); this._stDrDrop(true); if (n) this._toast("Nicht gespeicherte Änderungen wurden verworfen"); }
   }
+
+  /* ================= Einstellungen 3.0 (E5): Einfach / Experte =================
+     Im Modus „Einfach“ blendet die Seite eines Moduls im Einstell-Menü die Bereiche aus, die man für den Alltag nicht braucht
+     (Feinabstimmung, Diagnose, Sonderfälle). Erkannt werden sie an ihrer Zwischenüberschrift (.lsec); die Module selbst bleiben
+     unverändert. Neue Installationen (noch kein Raum) starten mit „Einfach“, bestehende mit „Experte“. Gespeichert im Layout. */
+  static ST_XP = {
+    fh: ["Regelung im Detail", "Stufen am Gerät", "Kopfkarten-Hintergrund"],
+    wwset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
+    enset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
+    gsset: ["Startempfehlung", "Darstellung"],
+    evset: ["Phasenumschaltung", "Hausakku", "Teurer Strom"],
+    wxset: ["Wetterstation (optional)", "Amtliche Warnungen", "Datenquellen", "Vorwarnung"],
+    sfset: ["Batterie und Erreichbarkeit", "Prüf-Erinnerung"],
+    tfset: ["Endpreis für Börsenpreise", "Zeitvariables Netzentgelt", "Daten prüfen", "Tarif-Check"],
+    spset: ["Korrigierte Prognose", "Ansicht"],
+    muset: ["Zustand der Quellen", "Nicht erkannt", "Titel testen", "Labs", "Diagnose", "Vorrat Säcke"],
+  };
+  _stMode() {
+    const L = (this._cfg && this._cfg.layout) || {};
+    if (L.stmode === "einfach" || L.stmode === "experte") return L.stmode;
+    return (this._collect ? this._collect().length : 0) > 0 ? "experte" : "einfach";
+  }
+  /* beim ersten Öffnen festschreiben, sonst würde eine neue Installation mit dem ersten Raum still auf „Experte“ springen */
+  _stModeFix() {
+    const L = this._cfg && this._cfg.layout; if (!L || L.stmode || !this._cfgOk || !this._admin() || this._stModeT) return;
+    this._stModeT = true; L.stmode = this._stMode(); if (this._saveLayout) this._saveLayout();
+  }
+  _stModeSet(m) { const L = this._cfg && this._cfg.layout; if (!L || (m !== "einfach" && m !== "experte")) return; L.stmode = m; this._stXpOnce = false; if (this._saveLayout) this._saveLayout(); }
+  _stModeSw() {
+    const m = this._stMode();
+    return `<div class="stmode" role="group" aria-label="Einstellungen zeigen"><button class="${m === "einfach" ? "on" : ""}" data-act="stmode" data-k="einfach">Einfach</button><button class="${m === "experte" ? "on" : ""}" data-act="stmode" data-k="experte">Experte</button></div>`;
+  }
+  /* nach dem Füllen der Seite: Experten-Bereiche markieren und im Modus „Einfach“ ausblenden */
+  _stXpApply(pg, type) {
+    const T = this.constructor.ST_XP[type]; if (!T || !pg) return;
+    const hide = this._stMode() === "einfach" && !this._stXpOnce; let n = 0;
+    pg.querySelectorAll(".lsec").forEach((h) => {
+      const t = (h.textContent || "").trim(); if (!T.some((x) => t.startsWith(x))) return;
+      n++; h.classList.add("stxp");
+      for (let e = h.nextElementSibling; e && !e.classList.contains("lsec") && !e.classList.contains("foot2") && !e.classList.contains("stsave"); e = e.nextElementSibling) e.classList.add("stxp");
+    });
+    pg.classList.toggle("easy", hide);
+    if (!n) return;
+    const sh = pg.querySelector(".sheet") || pg, ft = sh.querySelector(":scope > .foot2");
+    (ft || sh).insertAdjacentHTML(ft ? "beforebegin" : "beforeend", hide
+      ? `<button class="stxpb" data-act="stxpshow">${ic("sliders", 15)}<span><b>${n} ${n === 1 ? "Experten-Bereich" : "Experten-Bereiche"} ausgeblendet</b><small>Modus „Einfach“ · hier antippen zum Zeigen</small></span></button>`
+      : this._stMode() === "einfach" ? `<button class="stxpb" data-act="stxphide">${ic("sliders", 15)}<span><b>Experten-Bereiche wieder ausblenden</b><small>gelb markiert</small></span></button>` : "");
+  }

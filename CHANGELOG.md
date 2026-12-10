@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n46] - 2026-12-10
+
+Testversion next: Einstellungen 3.0 – Stufe E5 (Einfach / Experte).
+
+### Neu
+- **Einfach / Experte:** Oben auf jeder Modul-Seite im Einstell-Menü sitzt ein Schalter „Einfach · Experte“. Im Modus „Einfach“ sind Bereiche für Feinabstimmung, Diagnose und Sonderfälle ausgeblendet, zum Beispiel bei Modul 9 die Wetterstation, amtliche Warnungen, Datenquellen und Vorwarnung. Unten steht, wie viele Bereiche ausgeblendet sind; ein Tipp darauf zeigt sie auf dieser Seite. Im Modus „Experte“ ist alles zu sehen, die Experten-Bereiche tragen eine gelbe Überschrift
+- Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“. Die Wahl gilt für den ganzen Haushalt und wird beim ersten Öffnen festgehalten
+- Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft
+
 ## [2026.12.2n45] - 2026-12-10
 
 Testversion next: Einstellungen 3.0 – Stufe E4 (Speichern-Leiste für weitere Module).

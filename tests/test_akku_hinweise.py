@@ -91,3 +91,6 @@ def test_server_behaelt_abgeschaltete_akkus():
     assert "start" not in ns["clean_layout"]({"start": {"v2": "x"}})
     st = ns["clean_layout"]({"start": {"look": "classic", "amp": False, "ksize": "l"}})["start"]
     assert st == {"look": "classic", "amp": False, "ksize": "l"}  # blieben vorher nach dem Neuladen nicht erhalten
+    assert ns["clean_layout"]({"stmode": "einfach"})["stmode"] == "einfach"  # Einstellungen 3.0: Einfach / Experte
+    assert ns["clean_layout"]({"stmode": "experte"})["stmode"] == "experte"
+    assert "stmode" not in ns["clean_layout"]({"stmode": "profi"})

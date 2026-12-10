@@ -2283,6 +2283,11 @@ const CSS_GOE = `
 .stsave.pulse{animation:stbp .5s ease 2}@keyframes stbp{0%,100%{transform:none}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 @media(max-width:560px){.stsave.on .stbd{display:none}.stsave.on .stbt{flex-basis:100%}.stsave.on .btn2{flex:1}}
 .stpage.dr .sheet .foot2{position:static;border-top:0;padding-top:0}.stpage.dr .sheet .foot2 .btn2.pri{display:none}.stpage.dr .sheet .foot2:empty{display:none}
+.stmode{margin-left:auto;display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card);flex:none}
+.stmode button{border:0;background:none;color:var(--mut);font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;padding:8px 14px;border-radius:999px;cursor:pointer}.stmode button.on{background:var(--primary-color,#2dd4bf);color:#062a24}
+.stpage.easy .stxp{display:none!important}.stpage:not(.easy) .lsec.stxp{color:#fbbf24}
+.stxpb{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--mut);text-align:left;cursor:pointer;font:inherit}
+.stxpb span{display:flex;flex-direction:column}.stxpb b{color:var(--fg,inherit);font-size:13px}.stxpb small{font-size:11.5px}
 .stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
 .stpage .sheet>.sh>.ibtn,.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}

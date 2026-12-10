@@ -435,6 +435,7 @@
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
     pg.classList.toggle("dr", !!this.constructor.ST_DR[this._modal.type]);
+    this._stXpApply(pg, this._modal.type);
     if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);

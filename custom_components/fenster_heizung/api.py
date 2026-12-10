@@ -207,6 +207,9 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             clean["outdoor"] = out_s
         if clean:
             out["wx"] = clean
+    # Einstellungen 3.0 (E5): Einfach / Experte für alle Seiten im Einstell-Menü
+    if raw.get("stmode") in ("einfach", "experte"):
+        out["stmode"] = raw["stmode"]
     store = raw.get("store")
     if isinstance(store, dict):
         sc = {k: store[k] for k in ("icon", "tab") if isinstance(store.get(k), bool)}
