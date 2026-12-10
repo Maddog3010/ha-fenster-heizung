@@ -625,3 +625,18 @@ def test_weitere_positionen_netznutzung_und_reduzierung():
     assert abs(L.unit_price(netto, date(2026, 9, 15), 10.0)["grund"] - 11.9) < 0.001
     wasser = L.clean_contract({"id": "cw", "sparte": "wasser", "beginn": "2026-01-01", "periods": [{"ab": "2026-01-01", "frisch": 2.0, "pos": [{"t": "x", "v": 5}]}]})
     assert "pos" not in wasser["periods"][0]
+
+
+def test_energy_used_einspeisung_export():
+    """Energie-Dashboard: Einspeisepreis als „…_export“ am Netz-Eintrag wird erkannt (Nutzermeldung 2026.12.1.4)."""
+    neu = [{"type": "grid", "stat_energy_from": "sensor.bezug", "entity_energy_price": "sensor.strom_waerme_abrechnung_preis_strom",
+            "stat_energy_to": "sensor.einspeisung", "entity_energy_price_export": "sensor.strom_waerme_abrechnung_verguetung_einspeisung"},
+           {"type": "gas", "stat_energy_from": "sensor.gas", "entity_energy_price": "sensor.strom_waerme_abrechnung_preis_gas"}]
+    u = L.energy_used(neu)
+    assert u["sensor.strom_waerme_abrechnung_verguetung_einspeisung"] == ["flow_to"]
+    assert u["sensor.strom_waerme_abrechnung_preis_strom"] == ["flow_from"] and u["sensor.strom_waerme_abrechnung_preis_gas"] == ["gas"]
+    alt = [{"type": "grid", "flow_from": [{"stat_energy_from": "sensor.b", "entity_energy_price": "sensor.p"}],
+            "flow_to": [{"stat_energy_to": "sensor.e", "entity_energy_price": "sensor.v"}]}]
+    assert L.energy_used(alt) == {"sensor.p": ["flow_from"], "sensor.v": ["flow_to"]}
+    fest = [{"type": "grid", "number_energy_price": 0.3, "number_energy_price_export": 0.08, "entity_energy_price_export": None}]
+    assert L.energy_used(fest) == {"#fest": ["flow_from", "flow_to"]}

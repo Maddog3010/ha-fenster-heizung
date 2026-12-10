@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.6 Build 5 – 2026-12-10 (Stabil)
+- **Einspeisevergütung im Energie-Dashboard erkannt:** Die Karte „Home Assistant & Energie-Dashboard“ zeigte die Einspeisevergütung immer als „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern diesen Preis als `entity_energy_price_export` direkt am Netz-Eintrag – das wird jetzt erkannt, ebenso ein fester Einspeisepreis (`number_energy_price_export`). Danke für die Meldung samt Fundstelle!
+
 ## 1.6 Build 4 – 2026-12-01 (Beta)
 - **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
 

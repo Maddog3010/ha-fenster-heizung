@@ -1795,3 +1795,35 @@ def kwh_abzug(c: dict[str, Any], s: date, e: date, t1: date) -> dict[str, Any] |
     kwh = a["abzug_kwh"] * year
     frac = max(0.0, min(1.0, (t1 - s).days / max(1, (e - s).days)))
     return {"kwh": round(kwh, 1), "kwh_jahr": a["abzug_kwh"], "ct": ct, "eur": round(kwh * ct / 100, 2), "eur_bis": round(kwh * frac * ct / 100, 2)}
+
+
+# ---- Energie-Dashboard von Home Assistant: welche Preis-Entitäten sind eingetragen? (nur lesen)
+_PRICE_KEYS = {"entity_energy_price": False, "entity_energy_price_export": True}
+_FIX_KEYS = {"number_energy_price": False, "number_energy_price_export": True}
+
+
+def energy_used(src: Any) -> dict[str, list[str]]:
+    """Preis-Entitäten aus den energy_sources: {entity_id: [Art]}, feste Preise unter „#fest“.
+    Art ist der Quelltyp (gas, water …) bzw. „flow_from“ (Netzbezug) oder „flow_to“ (Einspeisung). Kennt beide Aufbauten
+    des Netz-Eintrags: Preise in flow_from/flow_to und den neueren mit „…_export“ direkt am Netz-Eintrag."""
+    used: dict[str, list[str]] = {}
+
+    def walk(x: Any, typ: str) -> None:
+        if isinstance(x, dict):
+            t = x.get("type") if isinstance(x.get("type"), str) else typ
+            for k, v in x.items():
+                if k in _PRICE_KEYS or k in _FIX_KEYS:
+                    exp = _PRICE_KEYS.get(k, _FIX_KEYS.get(k))
+                    art = "flow_to" if exp else ("flow_from" if t == "grid" else t)
+                    if k in _PRICE_KEYS and isinstance(v, str) and v:
+                        used.setdefault(v, []).append(art)
+                    elif k in _FIX_KEYS and v not in (None, ""):
+                        used.setdefault("#fest", []).append(art)
+                else:
+                    walk(v, k if k in ("flow_from", "flow_to") else t)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y, typ)
+
+    walk(src, "")
+    return {k: sorted(set(v)) for k, v in used.items()}
