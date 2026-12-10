@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n42] - 2026-12-10
+
+Testversion next: Einstellungen 3.0 – Stufe E1 (neue Hülle).
+
+### Neu
+- **Einstellungen 3.0 · E1:** Neues Einstell-Menü in next. Sechs Bereiche in Gruppen statt zehn nebeneinander: Übersicht · Haus · Module · Geräte &amp; Dienste · Darstellung · System. Sponsor sitzt als goldene Konto-Karte oben in der Leiste. Messwerk, Addons sowie Store &amp; Labs liegen jetzt als Reiter unter „Geräte &amp; Dienste“ (Sensoren · Addons · Store &amp; Labs), „Dieses Gerät“ unter „Darstellung“. Alte Sprungziele (z. B. Hinweise, die auf Addons oder Messwerk zeigen) führen automatisch an den neuen Platz
+- **Symbole im Stil von Modul 19:** Bereiche und Module zeigen farbige HD-Bilder im runden Ring. Die Grafik-Bibliothek hat dafür zehn neue Symbole im selben Stil bekommen (Übersicht, Module, Darstellung, Sponsor, Sensor, Sichern, Tablet, Sicherung, Phasen, Weitere)
+- **Kopfbild und Brotkrumen:** gezeichnete Szene (Haus mit Solardach, Wallbox, Auto) oben auf der Startseite der Einstellungen; über jeder Seite der Weg „Einstellungen › Bereich › Unterseite“ zum Zurückspringen
+- **Übersicht neu:** Fortschrittsring, Kennzahlen (Module, Räume/Personen, Sensoren, Sicherung), „Zu erledigen“ mit Knöpfen „Beheben“, Modul-Kacheln mit Zustandspunkt, letzte Änderungen und häufig gebrauchte Einstellungen
+
+Als Nächstes: E2 (Bausteine für Feldzeilen mit Symbolen, Speichern-Leiste), E3 (Einstellungs-Katalog im Kern), E4 (alle Module, Einfach/Experte).
+
 ## [2026.12.2n41] - 2026-12-10
 
 Testversion next: Ventilöffnung der Thermostate sichtbar. Nur mit Sponsor Max nutzbar.

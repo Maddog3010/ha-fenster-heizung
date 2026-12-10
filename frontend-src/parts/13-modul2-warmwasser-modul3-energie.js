@@ -60,6 +60,7 @@
       this._render();
       this._hass.callWS({ type: "fenster_heizung/haus_set", haus: { mig_seen: true } }).then((r) => { if (r && r.haus) this._haus = r.haus; }).catch(() => {});
     }
+    else if (a === "mdstgd") { this._stGd = k; this._render(); }
     else if (a === "mdsta") { this._stA = k || ""; this._stS = ""; this._render(); const m = this.shadowRoot.getElementById("main"); if (m && m.scrollIntoView) window.scrollTo && window.scrollTo(0, 0); }
     else if (a === "mdstoff") { this._stOffC = !(this._stOffC ?? !!this._narrow); this._render(); }
     else if (a === "mdstpv") { this._ehListOpen({ type: "fh", tab: "gr" }); }

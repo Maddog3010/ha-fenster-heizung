@@ -120,30 +120,43 @@
     const P = this._ortPersons(), eb = this._stEbk && this._stEbk.cfg, lt = eb && eb.on && eb.last && eb.last.t ? new Date(eb.last.t * 1000) : null;
     const ltTxt = lt ? (lt.toDateString() === new Date().toDateString() ? "heute " : lt.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "gestern " : lt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " ") + lt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : eb && eb.on ? "noch keine" : "nur intern";
     const modChip = (m) => { if (dead[m.id]) return `<em class="sxc er">${dead[m.id].length === 1 ? "1 Sensor ohne Wert" : dead[m.id].length + " Sensoren ohne Wert"}</em>`; if (m.beta) return `<em class="sxc ${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>`; const d = this._stDone(m.id); return d ? `<em class="sxc ok">${esc(d)}</em>` : `<em class="sxc wa">Offen</em>`; };
+    /* Einstellungen 3.0 (E1): sechs Bereiche in Gruppen, HD-Symbole im Ring wie Modul 19, Sponsor als Konto-Karte.
+       Alte Bereichs-Schlüssel (Messwerk, Addons, Erweiterungen, Dieses Gerät) zeigen auf ihren neuen Platz. */
+    const ALIAS = { mw: "gd", ad: "gd", ex: "gd", dv: "lk" };
+    if (ALIAS[this._stA]) { if (this._stA !== "dv") this._stGd = this._stA; this._stA = ALIAS[this._stA]; }
+    const L0 = this._adState().addons || [], adU = L0.filter((a) => a.update).length, adE = L0.filter((a) => a.status === "error").length, mwBad = this._mwD ? this._mwD.stats.bad : 0;
     const AREAS = [
-      ["ov", "info", "Übersicht", `${done} von ${core.length} eingerichtet${nWarn ? " · " + nWarn + (nWarn === 1 ? " Hinweis" : " Hinweise") : ""}`, nWarn ? `<em class="sxc wa">${nWarn}</em>` : ""],
-      ["mw", "gauge", "Messwerk", this._mwD ? `${this._mwD.stats.sensors} Sensoren · ${this._mwD.stats.bad ? this._mwD.stats.bad + " mit Problem" : "alle liefern"}` : "Alle Sensoren aller Module", this._mwD && this._mwD.stats.bad ? `<em class="sxc wa">${this._mwD.stats.bad}</em>` : ""],
-      ["hs", "home", "Haus", "Räume, Personen, Energie, Preise", ""],
-      ["md", "puzzle", "Module", `${act.length} an · ${off.length} aus`, ""],
-      ["lk", "palette", "Darstellung", "Farben, Wetter, Raumsymbole", ""],
-      ["dv", "tablet", "Dieses Gerät", "Tablet-Modus, Zeiträume, Ansicht", ""],
-      ["ad", "package", "Addons", (() => { const L = this._adState().addons || [], n = L.filter((a) => a.installed).length; return `${n} installiert · ${L.length - n} im Katalog`; })(), (() => { const L = this._adState().addons || [], u = L.filter((a) => a.update).length, e = L.filter((a) => a.status === "error").length; return e ? `<em class="sxc er">${e}</em>` : u ? `<em class="sxc wa">${u}</em>` : ""; })()],
-      ["ex", "flask", "Erweiterungen", "Store und Labs", this._labCount() ? `<em class="sxc ok">${this._labCount()} ${this._labCount() === 1 ? "Lab" : "Labs"}</em>` : ""],
-      ["sy", "shield", "System", "Sichern, Diagnose, Versionen", adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : ""],
-      ["sp", "heart", "Sponsor", "Schlüssel und Extras", ""]];
+      ["ov", "gauge", "Übersicht", `${done} von ${core.length} eingerichtet${nWarn ? " · " + nWarn + (nWarn === 1 ? " Hinweis" : " Hinweise") : ""}`, nWarn ? `<em class="sxc wa">${nWarn}</em>` : "", "Allgemein", "#60a5fa"],
+      ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
+      ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
+      ["gd", "plug", "Geräte &amp; Dienste", `Store, Addons, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad || adE ? `<em class="sxc wa">${mwBad + adE}</em>` : adU ? `<em class="sxc ok">${adU} Update${adU === 1 ? "" : "s"}</em>` : "", "Verbinden", "#2dd4bf"],
+      ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
+      ["sy", "shield", "System", "Sichern, Verlauf, Diagnose, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
+      ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
+    const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${this._gx(k, s)}</span>`;
     const area = AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "";
     const card = (body, ttl) => `<div class="card sxl stcard">${ttl ? `<div class="stch">${ttl}</div>` : ""}${body}</div>`;
     const page = {
-      ov: () => `<div class="sxsum"><div><b>${act.length}</b><span>${act.length === 1 ? "Modul aktiv" : "Module aktiv"}</span></div><div><b>${done} / ${core.length}</b><span>Einrichtung erledigt</span></div><div><b>${this._collect().length}</b><span>Räume · ${P.length} ${P.length === 1 ? "Person" : "Personen"}</span></div><div><b>${esc(ltTxt)}</b><span>Sicherung Homeserver</span></div></div>
-        ${card(chk.map(([l, t, sub, a, k]) => `<${a ? `button class="stck" data-act="${a}"${k ? ` data-k="${esc(k)}"` : ""}` : 'div class="stck"'}><span class="stdot ${l}"></span><span class="sxt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span>${a ? `<span class="stgo">${l === "wn" ? "Beheben" : "Öffnen"} ${ic("chev", 14)}</span>` : ""}</${a ? "button" : "div"}>`).join(""), `Prüfung <small>· gerade eben</small>`)}
+      ov: () => {
+        const pct = core.length ? Math.round(done / core.length * 100) : 100, R = 40, C = 2 * Math.PI * R;
+        const kp = (k, col, t, v) => `<div class="stkp">${hx(k, col, 22)}<div><small>${t}</small><b>${v}</b></div></div>`;
+        const todo = chk.filter((x) => x[0] !== "ok"), ok = chk.find((x) => x[0] === "ok");
+        const tiles = act.map((m) => { const d = dead[m.id], st = d ? "er" : m.beta ? "bt" : this._stDone(m.id) ? "ok" : "wa";
+          return `<button class="sttile" data-act="mdgo" data-k="${esc(m.id)}"><span class="stsd ${st}"></span>${hx(this._gxAlt(m.icon) || "modules", "#60a5fa", 24)}<span class="sxt"><b>${esc(m.name)}</b><small>${d ? (d.length === 1 ? "1 Sensor ohne Wert" : d.length + " Sensoren ohne Wert") : m.beta ? STG[modSt(m)].t : esc(this._stDone(m.id) || "Offen")}</small></span></button>`; }).join("");
+        return `<div class="stovt"><svg class="string" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="${R}" class="bg"/><circle cx="48" cy="48" r="${R}" class="fg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle">${pct}%</text></svg>
+          <div><h2>${nWarn ? "Fast alles eingerichtet" : "Alles eingerichtet"}</h2><div class="mut sm">${done} von ${core.length} Modulen eingerichtet${nWarn ? ` · ${nWarn} ${nWarn === 1 ? "Hinweis" : "Hinweise"}` : ""}</div>
+          <div class="stkps">${kp("modules", "#fb923c", "Module aktiv", act.length)}${kp("house", "#34d399", "Räume · Personen", `${this._collect().length} · ${P.length}`)}${kp("sensor", "#2dd4bf", "Sensoren", this._mwD ? `${this._mwD.stats.sensors}${mwBad ? ` <span class="sm wa">· ${mwBad} ohne Wert</span>` : ` <span class="sm ok">✓</span>`}` : "–")}${kp("backup", "#818cf8", "Sicherung", esc(ltTxt))}</div></div></div>
+        ${todo.length ? card(todo.map(([l, t, sub, a, k]) => `<${a ? `button class="sttodo" data-act="${a}"${k ? ` data-k="${esc(k)}"` : ""}` : 'div class="sttodo"'}><span class="stdot ${l}"></span><span class="sxt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span>${a ? `<span class="stgob">${l === "wn" ? "Beheben" : "Öffnen"}${ic("chev", 14)}</span>` : ""}</${a ? "button" : "div"}>`).join(""), `${hx("fuse", "#fbbf24", 20)} Zu erledigen <small>· antippen springt hin</small>`) : card(`<div class="sttodo"><span class="stdot ok"></span><span class="sxt"><b>${ok ? ok[1] : "Alles eingerichtet"}</b><small>${ok ? ok[2] : ""}</small></span></div>`, "Prüfung")}
+        ${card(`<div class="sttiles">${tiles}<button class="sttile off" data-act="mdsta" data-k="md"><span class="stsd"></span>${hx("more", "#94a3b8", 24)}<span class="sxt"><b>${off.length} Module aus</b><small>einschalten</small></span></button></div>`, `${hx("modules", "#fb923c", 20)} Module <small>· Zustand auf einen Blick</small>`)}
         ${card(`${this._stLogRows(this._stLog || [], 3)}${(this._stLog || []).length > 3 ? `<button class="stck" data-act="mdstlog"><span class="sxt"><b>Alle ${this._stLog.length} Änderungen anzeigen</b></span><span class="stgo">Verlauf ${ic("chev", 14)}</span></button>` : ""}`, `Letzte Änderungen <small>· mit Rückgängig</small>`)}
         ${card(`${row("total", `Preise &amp; Tarif ${lv("all")}`, `${num(this._price(), 1)} ct Bezug · ${num(this._feed(), 1)} ct Einspeisung · Haus`, "mdsts", "pr")}
           ${row("sun", `Energiequellen ${lv("all")}`, "Solar, Netz, Batterie, Ladestand · Haus", "mdsts", "en", this._enConfigured() ? `<em class="sxc ok">Eingerichtet</em>` : `<em class="sxc wa">Offen</em>`)}
-          ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`,
+          ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`;
+      },
       hs: () => this._hsPage(row, card, lv),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
-      lk: () => card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`),
+      lk: () => `${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
       dv: () => `${card(`${row("tablet", `Tablet-Modus ${lv("dev")}`, `${this._tmOn() ? "An" : "Aus"} · PIN, Ruhemodus, Display`, "tmopen")}
           <div class="sxrow stinfo"><span class="sxi">${ic("month", 20)}</span><span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("dev")}</b><small>Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst</small></span></div>
           <div class="sxrow stinfo"><span class="sxi">${ic("grid", 20)}</span><span class="sxt"><b>Ansicht der Raumkarten ${lv("dev")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
@@ -159,13 +172,19 @@
           ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Module und Addons", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
       sp: () => card(this._spnRow()),
       ad: () => this._adSetPage(card),
+      gd: () => { const T = ["ex", "ad", "mw"].includes(this._stGd) ? this._stGd : "ex";
+        return `<div class="sttabs" role="tablist">${[["ex", "plug", "#2dd4bf", "Store &amp; Labs"], ["ad", "modules", "#fb923c", "Addons"], ["mw", "sensor", "#2dd4bf", "Sensoren"]].map(([k, g, c, t]) => `<button class="${T === k ? "sel" : ""}" data-act="mdstgd" data-k="${k}" role="tab" aria-selected="${T === k}">${hx(g, c, 18)}${t}</button>`).join("")}</div>${page[T]()}`; },
     };
     const A = AREAS.find((a) => a[0] === area);
-    const nav = `<nav class="stnav" aria-label="Bereiche der Einstellungen">${AREAS.map(([k, i, t, sub, ch]) => wide
-      ? `<button class="stni ${k === area ? "sel" : ""}" data-act="mdsta" data-k="${k}" aria-current="${k === area}"><span class="sxi">${ic(i, 18)}</span><b>${t}</b>${ch}</button>`
-      : `<button class="sxrow" data-act="mdsta" data-k="${k}"><span class="sxi">${ic(i, 20)}</span><span class="sxt"><b>${t}</b><small>${sub}</small></span>${ch}<span class="sxg">${ic("chev", 16)}</span></button>`).join("")}</nav>`;
+    const spS = this._spnS(), acct = `<button class="stacct${area === "sp" ? " sel" : ""}" data-act="mdsta" data-k="sp"><span class="sthx gold">${this._gx("star", 30)}</span><span class="sxt"><b>${spS.active ? esc(spS.name || "Sponsor") : "Sponsor werden"}</b><small>${spS.active ? (spS.bis ? "aktiv bis " + esc(this._spnDate(spS.bis)) : "aktiv") : spS.state === "expired" ? "abgelaufen · verlängern" : "Extras freischalten"}</small></span>${ic("chev", 16)}</button>`;
+    let lastG = "";
+    const nav = `<nav class="stnav st3" aria-label="Bereiche der Einstellungen">${acct}${AREAS.filter((a) => a[0] !== "sp").map(([k, i, t, sub, ch, g, col]) => { const gh = g !== lastG ? `<div class="stgrp">${g}</div>` : ""; lastG = g;
+      return gh + (wide ? `<button class="stni ${k === area ? "sel" : ""}" data-act="mdsta" data-k="${k}" aria-current="${k === area}">${hx(i, col)}<b>${t}</b>${ch}</button>`
+        : `<button class="sxrow st3r" data-act="mdsta" data-k="${k}">${hx(i, col, 30)}<span class="sxt"><b>${t}</b><small>${sub}</small></span>${ch}<span class="sxg">${ic("chev", 16)}</span></button>`); }).join("")}</nav>`;
     const SUB = { en: "Energiequellen", pr: "Preise &amp; Tarif", wx: "Wetterquelle" }, sub = area === "hs" && SUB[this._stS] ? this._stS : "";
-    const head = A ? sub ? `<div class="sthd"><button class="lnk stbk" data-act="mdsts" data-k="">‹ Haus</button><h2>${SUB[sub]}</h2></div>` : `<div class="sthd">${!wide ? `<button class="lnk stbk" data-act="mdsta" data-k="">‹ Einstellungen</button>` : `<div class="mut sm" style="margin:0">Einstellungen</div>`}<h2>${A[2]}</h2></div>` : "";
+    const GDN = { ex: "Store &amp; Labs", ad: "Addons", mw: "Sensoren" };
+    const crumb = A ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}${sub || area === "gd" ? `<button class="lnk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="${sub ? "" : area}">${A[2]}</button>${ic("chev", 12)}<b>${sub ? SUB[sub] : GDN[["ex", "ad", "mw"].includes(this._stGd) ? this._stGd : "ex"]}</b>` : `<b>${A[2]}</b>`}</div>` : "";
+    const head = A ? `<div class="sthd st3h">${!wide ? `<button class="lnk stbk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="">‹ ${sub ? "Haus" : "Einstellungen"}</button>` : crumb}<div class="st3t">${hx(A[1], A[6], 30)}<h2>${sub ? SUB[sub] : A[2]}</h2></div></div>` : "";
     /* Suche: Treffer und normaler Inhalt stehen nebeneinander im DOM, beim Tippen wird nur umgeschaltet (das Eingabefeld bleibt erhalten). */
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     const body = wide ? `<div class="stlay"><div class="stside">${sbox}${nav}</div><div class="stmain">${res}${wrapB(head + page[area]())}</div></div>`
@@ -177,8 +196,26 @@
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>Einstellungen</b><span><em class="tag">Alle Bereiche an einem Ort</em>${this._verTag()}</span></div></div>
         <button class="pillbtn pri" data-act="mdstx">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
-      <div class="wrap"><div class="sxw stw">${body}</div></div>`;
+      <div class="wrap"><div class="sxw stw">${!A || area === "ov" ? this._stHero(wide) : ""}${body}</div></div>`;
     if (foc) { const i = sr.querySelector('[data-f="stq"]'); if (i) { i.focus(); try { i.setSelectionRange(foc[0], foc[1]); } catch (_) { /* Suchfeld */ } } }
+  }
+  /* Einstellungen 3.0: Kopfbild (Vektor-Szene wie die Modul-Köpfe in next) */
+  _stHero(wide) {
+    const u = "sth" + (this._sthN = ((this._sthN || 0) + 1) % 1e6) + "_", q = (n) => u + n, P = this._ortPersons(), nR = this._collect().length;
+    return `<div class="sthero${wide ? "" : " nar"}"><svg viewBox="0 0 1200 160" preserveAspectRatio="${wide ? "xMidYMid" : "xMaxYMid"} slice" aria-hidden="true"><defs>
+      <linearGradient id="${q("s")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2a4a"/><stop offset=".6" stop-color="#14456b"/><stop offset="1" stop-color="#1f6f8b"/></linearGradient>
+      <radialGradient id="${q("u")}"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${q("r")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c2d12"/><stop offset="1" stop-color="#431407"/></linearGradient>
+      <linearGradient id="${q("p")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+      <linearGradient id="${q("c")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+      <linearGradient id="${q("f")}" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>
+      <rect width="1200" height="160" fill="url(#${q("s")})"/><circle cx="640" cy="46" r="62" fill="url(#${q("u")})" opacity=".85"/><circle cx="640" cy="46" r="17" fill="#fde68a"/>
+      <g fill="#fff" opacity=".12"><ellipse cx="220" cy="42" rx="70" ry="12"/><ellipse cx="270" cy="34" rx="40" ry="10"/><ellipse cx="900" cy="30" rx="60" ry="9"/></g>
+      <path d="M0 128 Q150 103 320 120 T640 116 T960 122 T1200 112 V160 H0z" fill="#134e4a" opacity=".7"/><path d="M0 140 Q200 120 420 136 T840 132 T1200 138 V160 H0z" fill="#0f3a37"/>
+      <g transform="translate(800 58)"><path d="M0 46 L70 6 L140 46z" fill="url(#${q("r")})"/><path d="M22 34 L70 9 L118 34 L110 40 L70 18 L30 40z" fill="url(#${q("p")})" stroke="#60a5fa" stroke-opacity=".5" stroke-width=".8"/><rect x="10" y="46" width="120" height="52" fill="#e7e2d6"/><rect x="26" y="60" width="22" height="18" rx="2" fill="#fde68a"/><rect x="92" y="60" width="22" height="18" rx="2" fill="#fde68a" opacity=".85"/><rect x="60" y="66" width="20" height="32" rx="2" fill="#7c4a2a"/></g>
+      <g transform="translate(960 110)"><rect x="0" y="-38" width="12" height="22" rx="3" fill="#1f2937" stroke="#2dd4bf" stroke-width="1.5"/><path d="M6 -28 l-3 5h4l-2 4" stroke="#2dd4bf" stroke-width="1.4" fill="none"/><path d="M12 -26 q20 0 26 14" stroke="#111" stroke-width="2.5" fill="none"/><path d="M30 -10 l10 -14 h46 l14 14 v12 h-70z" fill="url(#${q("c")})"/><path d="M44 -21 h20 v9 h-26z M68 -21 h14 l9 9 h-23z" fill="#1e3a5f"/><circle cx="44" cy="3" r="7" fill="#111"/><circle cx="88" cy="3" r="7" fill="#111"/></g>
+      <g fill="#065f46"><circle cx="740" cy="126" r="16"/><circle cx="1140" cy="122" r="20"/></g><rect width="1200" height="160" fill="url(#${q("f")})"/></svg>
+      <div class="sthero-t"><small>EINSTELLUNGEN</small><b>Alles an einem Ort</b><span>${nR} ${nR === 1 ? "Raum" : "Räume"} · ${P.length} ${P.length === 1 ? "Person" : "Personen"} · ${MODS.filter((m) => this._stIsOn(m)).length} Module an</span></div></div>`;
   }
   /* ---------------- Haus (Stufe 2): gemeinsame Werte an einer Stelle. Der Haus-Speicher im Backend ist führend und verteilt die Werte an die Module. ---------------- */
   _hsPoll() {
