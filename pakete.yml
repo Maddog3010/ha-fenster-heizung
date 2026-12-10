@@ -25,8 +25,8 @@
 stand: 2026-12-10
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.5
-beta: 2026.12.2b13
-next: 2026.12.2n38
+beta: 2026.12.2b14
+next: 2026.12.2n39
 
 pakete:
 
@@ -476,3 +476,18 @@ pakete:
     status: offen
     schon_in_main: [custom_components/fenster_heizung/addons/abrechnung/manager.py, custom_components/fenster_heizung/addons/abrechnung/logic.py]   # per Hotfix 2026.12.1.5 schon in main
     weglassen: Die Einspeisevergütung steht in Modul 20 weiter als „nicht genutzt“, obwohl sie im Energie-Dashboard eingetragen ist.
+  - id: sparschwein-2
+    name: "Modul 3 – Sparschwein 2.0: genauer und aufgeschlüsselt"
+    art: funktion
+    modul: 3
+    kanal: beide
+    versionen: [2026.12.2b14]
+    commits:
+      beta: ["f83437d"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Das Sparschwein rechnet weiter nur ab Beginn der HA-Statistik und mit dem heutigen Preis für alle Jahre.
