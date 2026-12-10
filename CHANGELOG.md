@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n37] - 2026-12-10
+
+Siebenunddreißigste next-Version nach Stabil 2026.12.1: Der Haus-Autopilot ist der nächste Abnehmer des Kerns (Neuaufbau P3f), Modul 14 Stromtarif ist stabil. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Haus-Autopilot (Sponsor Max) · über den Kern:** Der Autopilot holt Sonnenprognose, bestes Startfenster der Geräte, Stand von Auto und Wallbox sowie Heizstab und PV-Überschuss des Warmwassers jetzt über den Kern (Fähigkeiten `solar.prognose`, `geraete.uebersicht`, `auto.status`, `warmwasser.status`). Die Vorschläge bleiben genau dieselben. Was er auf „Ja, machen“ ausführt (Erinnerung, Schnellstart, PV-Überschuss einschalten) und der Not-Aus laufen bewusst weiter direkt
+- **Modul 14 · Stromtarif ist Stabil 1.0:** Seit der Vorabversion gab es viele Updates ohne gemeldeten Datenverlust oder schweren Fehler. Keine Änderungen an den Funktionen (gleich wie 2026.12.2b12)
+
+### Für Entwickler
+- **Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel):** `geraete.uebersicht` liefert zusätzlich `beste_anteil` (Sonnenanteil im besten Fenster in %), `auto.status` zusätzlich `an`, `steckt`, `modus`, `schnellstart`, `warmwasser.status` zusätzlich `heizstab`, `pv_ueberschuss`
+- **Kern:** Ohne Kern, ohne Antwort oder bei einem Fehler im Anbieter gilt wie bisher der direkte Weg; Tests vergleichen beide Wege
+
 ## [2026.12.2n36] - 2026-12-10
 
 Testversion next: KEBA-Anschluss und Wallbox-Übersicht aus der Beta (2026.12.2b7 und b10) übernommen.
