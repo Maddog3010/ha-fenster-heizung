@@ -415,7 +415,27 @@
     this._dkBusy = true;
     try { root.querySelectorAll("details").forEach((d) => { const k = this._dKey(d); if (k && k in M && d.open !== M[k]) d.open = M[k]; }); } finally { setTimeout(() => { this._dkBusy = false; }, 0); }
   }
-  _renderModal() { this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); }
+  /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
+  static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
+    gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
+    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Solar-Prognose", "forecast", "#facc15", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
+    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
+  _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
+  _renderModal() {
+    if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage")) this._stPageFill(); else this._render(); return; }
+    if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
+    this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal"));
+  }
+  _stPageFill() {
+    const sr = this.shadowRoot, box = sr.getElementById("modal"), pg = sr.getElementById("stpage");
+    if (!pg) return;
+    this._renderModal0();
+    pg.textContent = "";
+    while (box.firstChild) pg.appendChild(box.firstChild);
+    pg.querySelectorAll(".ov").forEach((e) => e.remove());
+    this._stEmbWas = true;
+    this._dkApply(pg);
+  }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
     const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;

@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n43] - 2026-12-10
+
+Testversion next: Einstellungen 3.0 – Stufe E2.
+
+### Neu
+- **Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen:** Auch die Zeilen innerhalb der Bereiche (Haus, Geräte & Dienste, Darstellung, System) und die Modul-Liste zeigen jetzt die farbigen HD-Bilder im Ring wie in Modul 19. Wo es noch kein HD-Bild gibt, steht das bisherige Symbol im farbigen Ring. Ausgeschaltete Module erscheinen grau
+- **Modul-Einstellungen als Seite:** Wer die Einstellungen eines Moduls (Modul 1, 2, 3, 4, 8, 9, 14, 15, 19) oder Darstellung, Startseite und Tablet-Modus aus dem Einstell-Menü öffnet, bekommt sie jetzt als Seite im Menü statt als Fenster darüber. Die Leiste links bleibt sichtbar, oben steht der Weg „Einstellungen › Module › Modulname“, „Fertig“ und der Brotkrumen führen zurück. Außerhalb des Einstell-Menüs (z. B. Zahnrad direkt im Modul) bleibt es beim Fenster
+
 ## [2026.12.2n42] - 2026-12-10
 
 Testversion next: Einstellungen 3.0 – Stufe E1 (neue Hülle).

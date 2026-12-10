@@ -2274,5 +2274,8 @@ const CSS_GOE = `
 .sttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .sttile{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 50%,transparent);color:inherit;font:inherit;text-align:left;padding:9px;cursor:pointer;min-width:0}.sttile .sxt{min-width:0}.sttile b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sttile small{color:var(--mut);font-size:.72rem}.sttile.off{border-style:dashed}
 .stcrumb svg,.stgob svg,.stacct>svg{transform:rotate(-90deg)}
+.sthl{display:grid;place-items:center;color:var(--c)}.st3r>.sthx{width:40px;height:40px}.mdsoff{opacity:.45;filter:grayscale(1)}
+.stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
+.stpage .sheet>.sh .ibtn[data-act="close"],.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}
 `;

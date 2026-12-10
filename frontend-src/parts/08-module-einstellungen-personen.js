@@ -111,7 +111,7 @@
   _stRender() {
     const sr = this.shadowRoot, s = this._mdState(), adm = this._admin(), wide = (this.clientWidth || window.innerWidth) >= 760;
     if (adm && !this._stEbk && this._hass) { this._stEbk = { cfg: null }; this._hass.callWS({ type: "fenster_heizung/ebk_get" }).then((r) => { this._stEbk = r || { cfg: null }; if (this._stOpen) this._render(); }).catch(() => {}); }
-    const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow" data-act="${act}"${k ? ` data-k="${k}"` : ""}><span class="sxi">${ic(icn, 20)}</span><span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
+    const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow st3r" data-act="${act}"${k ? ` data-k="${k}"` : ""}>${this._stIco(icn)}<span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
     const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
     const act = MODS.filter((m) => this._stIsOn(m)), off = MODS.filter((m) => !this._stIsOn(m)), dead = this._stDead();
     const labM = [];  // Müllabfuhr und Licht sind seit Phase 3 Addons und stehen mit den anderen Addons in der Liste
@@ -134,7 +134,8 @@
       ["sy", "shield", "System", "Sichern, Verlauf, Diagnose, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
       ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
     const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${this._gx(k, s)}</span>`;
-    const area = AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "";
+    const embA = this._stEmb() ? this.constructor.ST_EMB[this._modal.type][3] : "";
+    const area = embA || (AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "");
     const card = (body, ttl) => `<div class="card sxl stcard">${ttl ? `<div class="stch">${ttl}</div>` : ""}${body}</div>`;
     const page = {
       ov: () => {
@@ -158,8 +159,8 @@
       md: () => this._mdsPage(card),
       lk: () => `${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
       dv: () => `${card(`${row("tablet", `Tablet-Modus ${lv("dev")}`, `${this._tmOn() ? "An" : "Aus"} · PIN, Ruhemodus, Display`, "tmopen")}
-          <div class="sxrow stinfo"><span class="sxi">${ic("month", 20)}</span><span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("dev")}</b><small>Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst</small></span></div>
-          <div class="sxrow stinfo"><span class="sxi">${ic("grid", 20)}</span><span class="sxt"><b>Ansicht der Raumkarten ${lv("dev")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
+          <div class="sxrow stinfo st3r">${this._stIco("month")}<span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("dev")}</b><small>Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst</small></span></div>
+          <div class="sxrow stinfo st3r">${this._stIco("grid")}<span class="sxt"><b>Ansicht der Raumkarten ${lv("dev")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),
@@ -187,8 +188,12 @@
     const head = A ? `<div class="sthd st3h">${!wide ? `<button class="lnk stbk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="">‹ ${sub ? "Haus" : "Einstellungen"}</button>` : crumb}<div class="st3t">${hx(A[1], A[6], 30)}<h2>${sub ? SUB[sub] : A[2]}</h2></div></div>` : "";
     /* Suche: Treffer und normaler Inhalt stehen nebeneinander im DOM, beim Tippen wird nur umgeschaltet (das Eingabefeld bleibt erhalten). */
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
-    const body = wide ? `<div class="stlay"><div class="stside">${sbox}${nav}</div><div class="stmain">${res}${wrapB(head + page[area]())}</div></div>`
-      : !A || q ? `${sbox}${res}${wrapB(`<div class="card sxl stcard">${nav}</div>`)}` : `${head}${page[area]()}`;
+    /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
+    const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
+    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2></div></div>` : "";
+    const content = EMB ? `${embHead}<div id="stpage" class="stpage"></div>` : head + page[area]();
+    const body = wide ? `<div class="stlay"><div class="stside">${sbox}${nav}</div><div class="stmain">${res}${wrapB(content)}</div></div>`
+      : EMB ? content : !A || q ? `${sbox}${res}${wrapB(`<div class="card sxl stcard">${nav}</div>`)}` : `${head}${page[area]()}`;
     if (!this._stLogTs || Date.now() - this._stLogTs > 30000) { this._stLogTs = Date.now(); this._stLogLoad(); }
     this._mwLoad();
     const ae = sr.activeElement, foc = ae && ae.dataset && ae.dataset.f === "stq" ? [ae.selectionStart, ae.selectionEnd] : null;
@@ -197,7 +202,20 @@
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>Einstellungen</b><span><em class="tag">Alle Bereiche an einem Ort</em>${this._verTag()}</span></div></div>
         <button class="pillbtn pri" data-act="mdstx">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
       <div class="wrap"><div class="sxw stw">${!A || area === "ov" ? this._stHero(wide) : ""}${body}</div></div>`;
+    if (EMB) this._stPageFill();
     if (foc) { const i = sr.querySelector('[data-f="stq"]'); if (i) { i.focus(); try { i.setSelectionRange(foc[0], foc[1]); } catch (_) { /* Suchfeld */ } } }
+  }
+  /* Einstellungen 3.0 (E2): Symbol einer Zeile als HD-Bild im Ring (wie Modul 19); ohne passendes Bild das Liniensymbol im Ring */
+  _stIco(icn, s = 26) {
+    const M = { total: ["euro", "#fbbf24"], euro: ["euro", "#fbbf24"], sun: ["pvRoof", "#facc15"], sliders: ["backup", "#818cf8"], users: ["people", "#94a3b8"], tools: ["wrench", "#94a3b8"],
+      tablet: ["tablet", "#60a5fa"], shield: ["shield", "#94a3b8"], puzzle: ["plug", "#2dd4bf"], partly: ["weather", "#818cf8"], palette: ["palette", "#c084fc"], home: ["house", "#34d399"],
+      clock: ["schedule", "#60a5fa"], month: ["schedule", "#60a5fa"], chart: ["meter", "#2dd4bf"], grid: ["modules", "#fb923c"], heart: ["star", "#fbbf24"], gauge: ["sensor", "#2dd4bf"],
+      bolt: ["bolt", "#facc15"], battery: ["battery", "#a78bfa"], car: ["car", "#22d3ee"], flame: ["flame", "#fb923c"], person: ["people", "#94a3b8"], drop: ["humidity", "#38bdf8"],
+      layers: [null, "#60a5fa"], flask: [null, "#a78bfa"], nfc: [null, "#2dd4bf"], info: [null, "#60a5fa"], stats: ["meter", "#2dd4bf"],
+      alert: ["weather", "#818cf8"], blinds: ["shutter", "#94a3b8"], boiler: ["boiler", "#38bdf8"], energy: ["bolt", "#facc15"], fan: ["fan", "#38bdf8"], heatpump: ["heatpump", "#fb923c"],
+      lamp: ["lamp", "#facc15"], laundry: ["washer", "#2dd4bf"], plant: ["garden", "#84cc16"], trash: ["bin", "#84cc16"], wave: ["pool", "#38bdf8"], music: [null, "#c084fc"] };
+    const m = M[icn] || [this._gxAlt ? this._gxAlt(icn) : null, "#60a5fa"], g = m[0] && this._gx(m[0], s);
+    return `<span class="sthx sxi" style="--c:${m[1]}">${g || `<span class="sthl">${ic(icn, 18)}</span>`}</span>`;
   }
   /* Einstellungen 3.0: Kopfbild (Vektor-Szene wie die Modul-Köpfe in next) */
   _stHero(wide) {

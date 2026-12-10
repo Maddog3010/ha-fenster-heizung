@@ -14,7 +14,7 @@
     const adm = this._admin();
     /* Handy: statt Beschreibung nur „Modul N · Status“ (Klassen mdsd/mdsst, umgeschaltet per CSS) */
     const st = `<span class="mdsst">${esc(o.tag.split(" · ")[0])}${o.status ? " · " + esc(o.status) : ""}</span>`;
-    const head = `<span class="sxi${o.off ? " mdsoff" : ""}">${ic(o.icon, 20)}</span><span class="sxt"><b>${esc(o.name)} <i class="stmn mdsd">${esc(o.tag)}</i></b><small><span class="mdsd">${o.sub}</span>${st}</small></span>${o.chip || ""}`;
+    const head = `<span class="${o.off ? "mdsoff" : ""}">${this._stIco(o.icon)}</span><span class="sxt"><b>${esc(o.name)} <i class="stmn mdsd">${esc(o.tag)}</i></b><small><span class="mdsd">${o.sub}</span>${st}</small></span>${o.chip || ""}`;
     const main = o.act && !o.off ? `<button class="sxrow mdsb" data-act="${o.act}"${o.k ? ` data-k="${esc(o.k)}"` : ""}>${head}<span class="sxg">${ic("chev", 16)}</span></button>`
       : `<div class="sxrow mdsb mdsx">${head}</div>`;
     const tog = o.tog && adm ? `<span class="mdsep"></span><button class="sw ${o.on ? "on" : ""}" data-act="mdtog" data-k="${esc(o.id)}" aria-pressed="${!!o.on}" aria-label="${esc(o.tag)} ${o.on ? "ausschalten" : "einschalten"}"></button>`
