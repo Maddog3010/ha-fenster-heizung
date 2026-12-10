@@ -19,7 +19,7 @@
     if (this._modal && this._modal.type === "tfset") this._renderModal();
     if ((this._mdActive && this._mdActive() === "dt" && !this._stOpen) || (this._tm2Shows && this._tm2Shows("dt")) || this._tfWantR) { this._tfWantR = false; this._render(); }
   }
-  _tf() { const d = (this._tfD && this._tfD.d) || {}; return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
+  _tf() { const d = this._stDrOv("dt", (this._tfD && this._tfD.d) || {}); return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
   _tfAlarmCfg(a = {}) { const x = a || {}; return { to: x.to || [], below: { on: false, ct: 20, ...(x.below || {}) }, above: { on: false, ct: 40, ...(x.above || {}) }, neg: { on: true, ...(x.neg || {}) }, tomorrow: { on: false, ...(x.tomorrow || {}) }, lead: x.lead || 0, quiet: { on: true, from: 22, to: 7, ...(x.quiet || {}) } }; }
   _tfHm(ts) { return ts == null ? "–" : new Date(ts * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   _tfDayKey(ts) { const d = new Date(ts * 1000); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
@@ -233,6 +233,7 @@
   /* ---------- Einstellungen (Reiter Quelle · Preis & Stufen · Fenster & Alarm) ---------- */
   _tfSave(cfg) {
     if (!(this._tfD && this._tfD.d && this._tfD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    if (this._stDrOn("dt")) { this._stDrSet("dt", this._tfD.d.cfg, cfg, this._tf().cfg); this._renderModal(); return; }
     this._tfD = { d: { ...this._tf(), cfg }, ts: Date.now() };
     clearTimeout(this._tfT);
     this._tfT = setTimeout(() => {

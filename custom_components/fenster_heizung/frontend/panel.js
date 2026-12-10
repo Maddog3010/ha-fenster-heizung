@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]},{"v":"2026.12.2n36","d":"2026-12-10","t":["Modul 8 · KEBA KeContact direkt (Beta, v1.1)","Modul 8 · „Welche Wallbox passt?“"],"c":[]}];
+const REL = [{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]},{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]},{"v":"2026.12.2n37","d":"2026-12-10","t":["Haus-Autopilot (Sponsor Max) · über den Kern","Modul 14 · Stromtarif ist Stabil 1.0","Kern-Fähigkeiten erweitert (nur lesend, rückwärtskompatibel)"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n44";
+const FE_VER = "2026.12.2n45";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3132,11 +3132,12 @@ const CSS_GOE = `
 .sthl{display:grid;place-items:center;color:var(--c)}.st3r>.sthx{width:40px;height:40px}.mdsoff{opacity:.45;filter:grayscale(1)}
 .stsave{position:sticky;bottom:8px;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12.5px}
 .stsave small{opacity:.75}.stbok{display:inline-flex;align-items:center;gap:6px;color:#34d399;font-weight:600}
-.stsave.on{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.14),var(--card) 60%);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg,inherit)}
+.stsave.on{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,0) 60%),var(--card);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg,inherit)}
 .stsave.on .stbt{flex:1;min-width:150px;display:flex;flex-direction:column}.stsave.on .stbt small{font-size:11.5px}.stsave.on .btn2{flex:none;padding:10px 18px}
 .stbd{width:10px;height:10px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.2);flex:none}
 .stsave.pulse{animation:stbp .5s ease 2}@keyframes stbp{0%,100%{transform:none}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 @media(max-width:560px){.stsave.on .stbd{display:none}.stsave.on .stbt{flex-basis:100%}.stsave.on .btn2{flex:1}}
+.stpage.dr .sheet .foot2{position:static;border-top:0;padding-top:0}.stpage.dr .sheet .foot2 .btn2.pri{display:none}.stpage.dr .sheet .foot2:empty{display:none}
 .stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
 .stpage .sheet>.sh>.ibtn,.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}
@@ -9911,7 +9912,7 @@ class FensterHeizungPanel extends HTMLElement {
   /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
-    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Solar-Prognose", "forecast", "#facc15", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
+    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
   _renderModal() {
@@ -9927,6 +9928,8 @@ class FensterHeizungPanel extends HTMLElement {
     while (box.firstChild) pg.appendChild(box.firstChild);
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
+    pg.classList.toggle("dr", !!this.constructor.ST_DR[this._modal.type]);
+    if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
   }
@@ -10276,17 +10279,21 @@ class FensterHeizungPanel extends HTMLElement {
   _mdBackup() { const W = this._mdState().ww, ww = JSON.parse(JSON.stringify(W)); ["boost", "circ5", "away", "day", "info"].forEach((k) => delete ww[k]); delete ww.leg.last; const E = this._enState(); return { modules: { on: this._mdState().on, ext: this._mdState().ext, gs: this._gsState(), ev: this._evState(), energy: { ent: E.ent, sign: E.sign || "", bsign: E.bsign, bmode: E.bmode === "two" ? "two" : "one", pvn: E.pvn || "", pv2n: E.pv2n || "" } }, ww }; }
   _mdSave() {
     clearTimeout(this._mdT);
+    /* Einstellungen 3.0: Modul 2, 3 und 4 als Seite im Einstell-Menü – erst sammeln, „Speichern“ in der Leiste schickt ab */
+    if (this._stDrOn("md") && this._stDr && this._stDr.m === "md") { this._mdT = null; this._stMdMark(); return; }
     this._mdT = setTimeout(() => {
       this._mdT = null;
-      if (!this._hass) return;
-      /* Noch nicht vom Server geladen: nicht speichern, sonst würden leere Standardwerte die Einstellungen überschreiben */
-      if (!this._mdState().loaded) { this._toast("Einstellungen werden noch geladen, bitte gleich nochmal versuchen"); this._mdPoll(); return; }
-      const b = this._mdBackup();
-      this._hass.callWS({ type: "fenster_heizung/set_modules", modules: b.modules })
-        .then(() => this._hass.callWS({ type: "fenster_heizung/set_wasser", ww: b.ww }))
-        .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._stSaved(); })
-        .catch(() => this._toast("Modul-Einstellung konnte nicht gespeichert werden"));
+      const p = this._mdSend(); if (p) p.catch(() => this._toast("Modul-Einstellung konnte nicht gespeichert werden"));
     }, 500);
+  }
+  _mdSend() {
+    if (!this._hass) return null;
+    /* Noch nicht vom Server geladen: nicht speichern, sonst würden leere Standardwerte die Einstellungen überschreiben */
+    if (!this._mdState().loaded) { this._toast("Einstellungen werden noch geladen, bitte gleich nochmal versuchen"); this._mdPoll(); return null; }
+    const b = this._mdBackup();
+    return this._hass.callWS({ type: "fenster_heizung/set_modules", modules: b.modules })
+      .then(() => this._hass.callWS({ type: "fenster_heizung/set_wasser", ww: b.ww }))
+      .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._stSaved(); return r; });
   }
   _mdPoll(r) {
     if (!this._hass) return;
@@ -10767,18 +10774,34 @@ class FensterHeizungPanel extends HTMLElement {
      Pilot Modul 8 und Modul 17: Öffnest du ihre Einstellungen im Einstell-Menü (als Seite), werden Änderungen erst gesammelt
      und mit „Speichern“ über den gemeinsamen Weg im Kern (settings_patch) übernommen – nur die geänderten Felder, mit dem
      Ausgangswert. Hat jemand dasselbe Feld inzwischen woanders geändert, meldet der Kern einen Konflikt statt zu überschreiben.
-     Außerhalb des Einstell-Menüs (Zahnrad im Modul) speichern die Module wie bisher sofort. */
-  static ST_DR = { evset: "ev", muset: "mu" };
+     Außerhalb des Einstell-Menüs (Zahnrad im Modul) speichern die Module wie bisher sofort.
+     E4: dazu Modul 9, 11, 14, 16 (über den Kern) und Modul 2, 3, 4 („md“: gemeinsamer Speicher der Grundmodule, der Entwurf
+     liegt dort im Browser und „Speichern“ schickt ihn über den bisherigen Weg ab). */
+  static ST_DR = { evset: "ev", muset: "mu", wxset: "wx", sfset: "sf", tfset: "dt", spset: "sp", wwset: "md", enset: "md", gsset: "md" };
+  _stDrOv(mod, d) { const p = this._stDrP(mod); return p ? { ...d, cfg: { ...(d.cfg || {}), ...p } } : d; }
+  /* Grundmodule: Ausgangsstand beim Öffnen merken, Änderungen als Unterschied zählen */
+  _stMdFlat() {
+    const b = this._mdBackup(), o = {};
+    for (const [k, v] of Object.entries(b.modules || {})) o["modules." + k] = JSON.stringify(v === undefined ? null : v);
+    for (const [k, v] of Object.entries(b.ww || {})) o["ww." + k] = JSON.stringify(v === undefined ? null : v);
+    return o;
+  }
+  _stMdStart() { if (this._stDr && this._stDr.m === "md") return; if (!this._mdState().loaded) return; this._stDr = { m: "md", loc: true, o: this._stMdFlat(), p: {}, b: {} }; }
+  _stMdMark() { const d = this._stDr, f = this._stMdFlat(); d.p = {}; for (const k of new Set([...Object.keys(f), ...Object.keys(d.o)])) if (f[k] !== d.o[k]) d.p[k] = 1; this._stBar(); }
   _stDrMod() { const m = this._modal; return m && this._stEmb && this._stEmb() ? this.constructor.ST_DR[m.type] || "" : ""; }
   _stDrOn(mod) { return !!mod && this._stDrMod() === mod; }
   _stDrP(mod) { const d = this._stDr; return d && d.m === mod ? d.p : null; }
   _stDrN() { const d = this._stDr; return d ? Object.keys(d.p).length : 0; }
-  /* srv: Stand vom Server, nxt: gewünschter Stand, keys: welche Felder geprüft werden (leer = alle aus nxt) */
-  _stDrSet(mod, srv, nxt, keys) {
-    let d = this._stDr; if (!d || d.m !== mod) d = this._stDr = { m: mod, p: {}, b: {} };
-    const J = (v) => JSON.stringify(v === undefined ? null : v); srv = srv || {};
-    for (const k of keys || Object.keys(nxt || {})) {
-      if (J(nxt[k]) === J(srv[k])) { delete d.p[k]; delete d.b[k]; }
+  /* srv: Stand vom Server, nxt: gewünschter Stand, cur: Stand, den die Seite gerade zeigt (mit Standardwerten und Entwurf).
+     Gezählt werden nur Felder, die wirklich angefasst wurden; zurückgedreht auf den Ausgangswert zählen sie nicht mehr. */
+  _stDrSet(mod, srv, nxt, cur) {
+    let d = this._stDr; if (!d || d.m !== mod) d = this._stDr = { m: mod, p: {}, b: {}, f: {} };
+    const J = (v) => JSON.stringify(v === undefined ? null : v); srv = srv || {}; cur = cur || {}; nxt = nxt || {};
+    const keys = new Set([...Object.keys(d.p), ...Object.keys(nxt).filter((k) => J(nxt[k]) !== J(cur[k]))]);
+    for (const k of keys) {
+      if (!(k in nxt)) continue;
+      if (!(k in d.f)) d.f[k] = cur[k];  /* so, wie die Seite es vor der ersten Änderung zeigte */
+      if (J(nxt[k]) === J(d.f[k])) { delete d.p[k]; delete d.b[k]; }
       else { d.p[k] = nxt[k]; if (!(k in d.b)) d.b[k] = srv[k] === undefined ? null : srv[k]; }
     }
     this._stBar();
@@ -10792,12 +10815,25 @@ class FensterHeizungPanel extends HTMLElement {
   _stBar() { const b = this.shadowRoot && this.shadowRoot.querySelector("#stpage .stsave"); if (b) b.outerHTML = this._stBarHtml(); }
   _stDrApply(m, snap) {
     if (!snap) return;
-    if (m === "ev") { this._wbD = { snap, ts: Date.now() }; if (this._wbFcD && this._wbFcLoad) this._wbFcLoad(true); }
-    else if (m === "mu") this._muD = { d: snap, ts: Date.now() };
+    const t = Date.now();
+    if (m === "ev") { this._wbD = { snap, ts: t }; if (this._wbFcD && this._wbFcLoad) this._wbFcLoad(true); }
+    else if (m === "mu") this._muD = { d: snap, ts: t };
+    else if (m === "wx") { this._wxsD = { d: snap, ts: t }; if (this._hsPoll) this._hsPoll(); }
+    else if (m === "sf") { this._sfxD = { d: snap, ts: t }; if (this._grDirty) this._grDirty(); }
+    else if (m === "dt") { this._tfD = { d: snap, ts: t }; if (this._tfRedraw) this._tfRedraw(); }
+    else if (m === "sp") this._spD = { d: snap, ts: t };
   }
   _stDrSave() {
     const d = this._stDr; if (!d || this._stDrBusy) return;
     this._stDrBusy = true; this._stBar();
+    if (d.loc) {  /* Grundmodule: bisheriger Speicherweg, aber erst jetzt */
+      const p = this._mdSend();
+      if (!p) { this._stDrBusy = false; this._stBar(); return; }
+      p.then(() => { if (this._stDr === d) this._stDr = null; this._toast("Gespeichert"); })
+        .catch(() => this._toast("Speichern fehlgeschlagen"))
+        .finally(() => { this._stDrBusy = false; this._renderModal(); });
+      return;
+    }
     this._hass.callWS({ type: "fenster_heizung/settings_patch", modul: d.m, patch: d.p, basis: d.b })
       .then((r) => { if (this._stDr === d) this._stDr = null; this._stDrApply(d.m, r && r.snap); this._toast(r && r.geaendert && r.geaendert.length ? "Gespeichert" : "Gespeichert – es hat sich nichts geändert"); })
       .catch((e) => this._toast(e && e.code === "konflikt" ? `${e.message}. „Verwerfen“ lädt den aktuellen Stand.` : `Speichern fehlgeschlagen${e && e.message ? `: ${e.message}` : ""}`))
@@ -10807,6 +10843,10 @@ class FensterHeizungPanel extends HTMLElement {
     const d = this._stDr; this._stDr = null;
     if (d && d.m === "ev" && this._wbLoad) this._wbLoad(true);
     if (d && d.m === "mu" && this._muLoad) this._muLoad(true);
+    const L = { wx: "_wxsLoad", sf: "_sfxLoad", dt: "_tfLoad", sp: "_spLoad" }[d && d.m]; if (L && this[L]) this[L](true);
+    if (d && d.m === "md" && this._hass) {  /* gespeicherten Stand neu holen und übernehmen */
+      this._hass.callWS({ type: "fenster_heizung/get_modules" }).then((x) => { if (x) { this._mdApply(x); this._renderModal(); if (!this._stDrMod()) this._render(); } }).catch(() => this._toast("Gespeicherter Stand konnte nicht geladen werden"));
+    }
     if (!quiet) this._renderModal();
   }
   /* Verlassen der Seite mit offenen Änderungen: nicht still verwerfen, sondern auf die Leiste zeigen */
@@ -10849,7 +10889,7 @@ class FensterHeizungPanel extends HTMLElement {
   _wbSave(patch, now) {
     if (!(this._wbD && this._wbD.snap && this._wbD.snap.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; } /* ohne geladenen Stand nicht speichern (sonst würden Standardwerte die Einstellungen überschreiben) */
     /* Einstellungen 3.0: als Seite im Einstell-Menü erst sammeln, „Speichern“ übernimmt (über den Kern) */
-    if (this._stDrOn("ev")) { this._stDrSet("ev", this._wbD.snap.cfg, { ...this._wb(), ...patch }, Object.keys(patch)); return; }
+    if (this._stDrOn("ev")) { const cur = this._wb(); this._stDrSet("ev", this._wbD.snap.cfg, { ...cur, ...patch }, cur); return; }
     const sn = this._wbSnap(); this._wbD = { snap: { ...sn, cfg: { ...sn.cfg, ...patch } }, ts: Date.now() };
     clearTimeout(this._wbSaveT);
     this._wbSaveT = setTimeout(() => {
@@ -13567,9 +13607,10 @@ class FensterHeizungPanel extends HTMLElement {
       .finally(() => { this._spBusy = false; if (this._spWantR) { this._spWantR = false; if (!this._spVisible() && !this._modal) this._render(); } if (this._spVisible()) { this._render(); if (this._modal && this._modal.type === "spset") this._renderModal(); } });
   }
   _spVisible() { return !!(this._modal && this._modal.type === "spset") || (!!this._mdActive && this._mdActive() === "sp" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sp")); }
-  _sp() { const d = (this._spD && this._spD.d) || {}; return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", ...(d.cfg || {}) } }; }
+  _sp() { const d = this._stDrOv("sp", (this._spD && this._spD.d) || {}); return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", ...(d.cfg || {}) } }; }
   _spSave(cfg) {
     if (!(this._spD && this._spD.d && this._spD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    if (this._stDrOn("sp")) { this._stDrSet("sp", this._spD.d.cfg, cfg, this._sp().cfg); this._renderModal(); return; }
     const s = this._sp(); this._spD = { d: { ...s, cfg }, ts: Date.now() };
     this._hass.callWS({ type: "fenster_heizung/sp_set", cfg }).then((r) => { this._spD = { d: r || {}, ts: Date.now() }; if (this._spVisible()) { this._render(); if (this._modal && this._modal.type === "spset") this._renderModal(); } })
       .catch(() => this._toast("Die Einstellung konnte nicht gespeichert werden"));
@@ -13695,9 +13736,10 @@ class FensterHeizungPanel extends HTMLElement {
       .finally(() => { this._sfxBusy = false; if (this._sfxVisible()) { this._render(); if (this._modal && this._modal.type === "sfset") this._renderModal(); } });
   }
   _sfxVisible() { return !!(this._modal && (this._modal.type === "sfset" || this._modal.type === "sfdet" || this._modal.type === "sfalarm")) || (!!this._mdActive && this._mdActive() === "sf" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sf")); }
-  _sfx() { const d = (this._sfxD && this._sfxD.d) || {}, df = this._sfxDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, bat: { ...df.bat, ...(c.bat || {}) }, off: { ...df.off, ...(c.off || {}) }, test: { ...df.test, ...(c.test || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, kinds: c.kinds || df.kinds, excl: c.excl || [], acts: c.acts || [], meta: c.meta || {}, add: c.add || [], plan: { floors: c.plan && c.plan.floors && c.plan.floors.length ? c.plan.floors : df.plan.floors, items: (c.plan && c.plan.items) || [], bg: (c.plan && c.plan.bg) || {} }, quiet: { ...df.quiet, ...(c.quiet || {}) }, lead: c.lead != null ? c.lead : df.lead, depart: { ...df.depart, ...(c.depart || {}), frost: { ...df.depart.frost, ...((c.depart || {}).frost || {}) } }, proto: { ...df.proto, ...(c.proto || {}) }, stages: { s2: { ...df.stages.s2, ...((c.stages || {}).s2 || {}) }, s3: { ...df.stages.s3, ...((c.stages || {}).s3 || {}) }, s4: { ...df.stages.s4, ...((c.stages || {}).s4 || {}) } }, tts: { ...df.tts, ...(c.tts || {}) }, contact: { ...df.contact, ...(c.contact || {}) }, offask: { ...df.offask, ...(c.offask || {}) } } }; }
+  _sfx() { const d = this._stDrOv("sf", (this._sfxD && this._sfxD.d) || {}), df = this._sfxDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, bat: { ...df.bat, ...(c.bat || {}) }, off: { ...df.off, ...(c.off || {}) }, test: { ...df.test, ...(c.test || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, kinds: c.kinds || df.kinds, excl: c.excl || [], acts: c.acts || [], meta: c.meta || {}, add: c.add || [], plan: { floors: c.plan && c.plan.floors && c.plan.floors.length ? c.plan.floors : df.plan.floors, items: (c.plan && c.plan.items) || [], bg: (c.plan && c.plan.bg) || {} }, quiet: { ...df.quiet, ...(c.quiet || {}) }, lead: c.lead != null ? c.lead : df.lead, depart: { ...df.depart, ...(c.depart || {}), frost: { ...df.depart.frost, ...((c.depart || {}).frost || {}) } }, proto: { ...df.proto, ...(c.proto || {}) }, stages: { s2: { ...df.stages.s2, ...((c.stages || {}).s2 || {}) }, s3: { ...df.stages.s3, ...((c.stages || {}).s3 || {}) }, s4: { ...df.stages.s4, ...((c.stages || {}).s4 || {}) } }, tts: { ...df.tts, ...(c.tts || {}) }, contact: { ...df.contact, ...(c.contact || {}) }, offask: { ...df.offask, ...(c.offask || {}) } } }; }
   _sfxSave(cfg) {
     if (!(this._sfxD && this._sfxD.d && this._sfxD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    if (this._stDrOn("sf")) { const { plan: _p, ...c2 } = cfg, { plan: _q, ...c0 } = this._sfx().cfg; this._stDrSet("sf", this._sfxD.d.cfg, c2, c0); this._renderModal(); return; }
     const s = this._sfx(); this._sfxD = { d: { ...s, cfg }, ts: Date.now() };
     clearTimeout(this._sfxT);
     this._sfxT = setTimeout(() => {
@@ -13816,9 +13858,10 @@ class FensterHeizungPanel extends HTMLElement {
       .finally(() => { this._wxsBusy = false; if (this._wxsVisible()) { this._render(); if (this._modal && ["wxset", "hswx", "wxalarm"].includes(this._modal.type)) this._renderModal(); } });
   }
   _wxsVisible() { return !!(this._modal && ["wxset", "hswx", "wxalarm"].includes(this._modal.type)) || (this._stOpen && this._stA === "hs" && this._stS === "wx") || (!!this._mdActive && this._mdActive() === "wx" && !this._stOpen) || !!(this._tm2Shows && (this._tm2Shows("wx") || (this._tmSleep && this._tm2RestWxOn && this._tm2RestWxOn()))); }
-  _wxs() { const d = (this._wxsD && this._wxsD.d) || {}, df = this._wxsDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, warn: Object.fromEntries(Object.keys(df.warn).map((k) => [k, { ...df.warn[k], ...((c.warn || {})[k] || {}) }])), ahead: { ...df.ahead, ...(c.ahead || {}) }, official: { ...df.official, ...(c.official || {}) }, win: { ...df.win, ...(c.win || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, acts: c.acts || [] } }; }
+  _wxs() { const d = this._stDrOv("wx", (this._wxsD && this._wxsD.d) || {}), df = this._wxsDef(), c = d.cfg || {}; return { ...d, cfg: { ...df, ...c, warn: Object.fromEntries(Object.keys(df.warn).map((k) => [k, { ...df.warn[k], ...((c.warn || {})[k] || {}) }])), ahead: { ...df.ahead, ...(c.ahead || {}) }, official: { ...df.official, ...(c.official || {}) }, win: { ...df.win, ...(c.win || {}) }, notify: { ...df.notify, ...(c.notify || {}) }, acts: c.acts || [] } }; }
   _wxsSave(cfg) {
     if (!(this._wxsD && this._wxsD.d && this._wxsD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    if (this._stDrOn("wx")) { this._stDrSet("wx", this._wxsD.d.cfg, cfg, this._wxs().cfg); this._renderModal(); return; }
     const s = this._wxs(); this._wxsD = { d: { ...s, cfg }, ts: Date.now() };
     clearTimeout(this._wxsT);
     this._wxsT = setTimeout(() => {
@@ -28040,7 +28083,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (this._modal && this._modal.type === "tfset") this._renderModal();
     if ((this._mdActive && this._mdActive() === "dt" && !this._stOpen) || (this._tm2Shows && this._tm2Shows("dt")) || this._tfWantR) { this._tfWantR = false; this._render(); }
   }
-  _tf() { const d = (this._tfD && this._tfD.d) || {}; return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
+  _tf() { const d = this._stDrOv("dt", (this._tfD && this._tfD.d) || {}); return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
   _tfAlarmCfg(a = {}) { const x = a || {}; return { to: x.to || [], below: { on: false, ct: 20, ...(x.below || {}) }, above: { on: false, ct: 40, ...(x.above || {}) }, neg: { on: true, ...(x.neg || {}) }, tomorrow: { on: false, ...(x.tomorrow || {}) }, lead: x.lead || 0, quiet: { on: true, from: 22, to: 7, ...(x.quiet || {}) } }; }
   _tfHm(ts) { return ts == null ? "–" : new Date(ts * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   _tfDayKey(ts) { const d = new Date(ts * 1000); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
@@ -28254,6 +28297,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* ---------- Einstellungen (Reiter Quelle · Preis & Stufen · Fenster & Alarm) ---------- */
   _tfSave(cfg) {
     if (!(this._tfD && this._tfD.d && this._tfD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
+    if (this._stDrOn("dt")) { this._stDrSet("dt", this._tfD.d.cfg, cfg, this._tf().cfg); this._renderModal(); return; }
     this._tfD = { d: { ...this._tf(), cfg }, ts: Date.now() };
     clearTimeout(this._tfT);
     this._tfT = setTimeout(() => {

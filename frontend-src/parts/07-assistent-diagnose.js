@@ -418,7 +418,7 @@
   /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
-    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Solar-Prognose", "forecast", "#facc15", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
+    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
   _renderModal() {
@@ -434,6 +434,8 @@
     while (box.firstChild) pg.appendChild(box.firstChild);
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
+    pg.classList.toggle("dr", !!this.constructor.ST_DR[this._modal.type]);
+    if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
   }

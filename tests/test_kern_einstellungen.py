@@ -30,6 +30,8 @@ def test_katalog_pilot():
     assert E.bekannt("ev") and E.bekannt("mu") and not E.bekannt("ww")
     assert E.manager_key("ev") == "wallbox" and E.manager_key("mu") == "muell"
     assert E.name("mu") == "Müllabfuhr" and E.name("zz") == "zz"
+    assert [E.manager_key(m) for m in ("wx", "sf", "dt", "sp")] == ["wetter", "sicherheit", "tarif", "solar"]
+    assert E.gesperrt("sf", {"plan": {}, "bat": 1}) == ["plan"] and E.gesperrt("wx", {"plan": {}}) == []
 
 
 def test_norm_ignores_key_order():
@@ -164,3 +166,32 @@ def test_patch_invalid():
     with pytest.raises(m.EinstellFehler) as e:
         run(d.einstellungen_patch("ev", {}))
     assert e.value.code == "invalid"
+
+
+def test_patch_blocks_foreign_fields():
+    sf = _Muell({"plan": {"a": 1}, "bat": {"on": True}})
+    m, d, _l = _dienst({"sicherheit": sf})
+    with pytest.raises(m.EinstellFehler) as e:
+        run(d.einstellungen_patch("sf", {"plan": {}}))
+    assert e.value.code == "invalid" and sf.calls == []
+    r = run(d.einstellungen_patch("sf", {"bat": {"on": False}}, {"bat": {"on": True}}))
+    assert sf.calls == [{"bat": {"on": False}}] and r["geaendert"] == ["bat"]
+
+
+def test_inplace_change_still_detected():
+    class InPlace(_Wallbox):  # ändert verschachtelte Werte direkt im gespeicherten Objekt
+        async def async_set(self, raw):
+            self.calls.append(raw)
+            for k, v in raw.items():
+                if isinstance(self.cfg.get(k), dict):
+                    self.cfg[k].update(v)
+                else:
+                    self.cfg[k] = v
+            return {"cfg": self.cfg}
+
+        def snapshot(self):
+            return {"cfg": self.cfg}
+    wx = InPlace({"warn": {"a": 1}})
+    _m, d, _l = _dienst({"wetter": wx})
+    r = run(d.einstellungen_patch("wx", {"warn": {"a": 2}}))
+    assert r["geaendert"] == ["warn"]

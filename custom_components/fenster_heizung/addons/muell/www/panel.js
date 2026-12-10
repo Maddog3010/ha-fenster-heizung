@@ -239,7 +239,7 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   _muSave(cfg, quiet) {
     if (!(this._muD && this._muD.d && this._muD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
     /* Einstellungen 3.0 (Kern next): als Seite im Einstell-Menü erst sammeln, „Speichern“ übernimmt über den Kern */
-    if (this._stDrOn && this._stDrOn("mu")) { this._stDrSet("mu", this._muD.d.cfg || {}, cfg); if (!quiet) this._renderModal(); return; }
+    if (this._stDrOn && this._stDrOn("mu")) { this._stDrSet("mu", this._muD.d.cfg || {}, cfg, this._mu().cfg); if (!quiet) this._renderModal(); return; }
     const s = this._mu(); this._muD = { d: { ...s, cfg }, ts: Date.now() };
     clearTimeout(this._muT);
     this._muT = setTimeout(() => {

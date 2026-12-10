@@ -2277,11 +2277,12 @@ const CSS_GOE = `
 .sthl{display:grid;place-items:center;color:var(--c)}.st3r>.sthx{width:40px;height:40px}.mdsoff{opacity:.45;filter:grayscale(1)}
 .stsave{position:sticky;bottom:8px;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12.5px}
 .stsave small{opacity:.75}.stbok{display:inline-flex;align-items:center;gap:6px;color:#34d399;font-weight:600}
-.stsave.on{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.14),var(--card) 60%);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg,inherit)}
+.stsave.on{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,0) 60%),var(--card);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg,inherit)}
 .stsave.on .stbt{flex:1;min-width:150px;display:flex;flex-direction:column}.stsave.on .stbt small{font-size:11.5px}.stsave.on .btn2{flex:none;padding:10px 18px}
 .stbd{width:10px;height:10px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.2);flex:none}
 .stsave.pulse{animation:stbp .5s ease 2}@keyframes stbp{0%,100%{transform:none}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 @media(max-width:560px){.stsave.on .stbd{display:none}.stsave.on .stbt{flex-basis:100%}.stsave.on .btn2{flex:1}}
+.stpage.dr .sheet .foot2{position:static;border-top:0;padding-top:0}.stpage.dr .sheet .foot2 .btn2.pri{display:none}.stpage.dr .sheet .foot2:empty{display:none}
 .stpage .sheet{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:20px;box-shadow:none;animation:none;z-index:auto;padding:16px}
 .stpage .sheet>.sh>.ibtn,.stpage .sheet>.sh>div>b{display:none}.stpage .sheet .foot2{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
 .stsd{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%}.stsd.ok{background:#22c55e}.stsd.wa{background:#f59e0b}.stsd.er{background:#ef4444}.stsd.bt{background:#60a5fa}

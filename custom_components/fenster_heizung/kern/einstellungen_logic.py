@@ -17,6 +17,16 @@ from typing import Any
 ANBIETER: dict[str, tuple[str, str]] = {
     "ev": ("wallbox", "Elektroauto & Wallbox"),
     "mu": ("muell", "Müllabfuhr"),
+    # E4: weitere Module mit eigenem Manager, deren async_set fehlende Felder behält
+    "wx": ("wetter", "Wetter & Warnungen"),
+    "sf": ("sicherheit", "Rauch- & Sicherheitsmelder"),
+    "dt": ("tarif", "Dynamischer Stromtarif"),
+    "sp": ("solar", "Solar-Prognose"),
+}
+
+# Felder, die über diesen Weg nie geschrieben werden (gehören einem anderen Modul)
+GESPERRT: dict[str, frozenset[str]] = {
+    "sf": frozenset({"plan"}),  # den Grundriss-Plan schreibt nur der Baukasten in Modul 0
 }
 
 MAX_FELDER = 200
@@ -59,6 +69,10 @@ def pruefe_patch(patch: Any) -> str | None:
     except (TypeError, ValueError):
         return "Änderungen nicht lesbar"
     return None
+
+
+def gesperrt(modul: str, patch: dict[str, Any]) -> list[str]:
+    return sorted(k for k in patch if k in GESPERRT.get(modul, frozenset()))
 
 
 def konflikte(aktuell: dict[str, Any], patch: dict[str, Any], basis: dict[str, Any] | None) -> list[str]:

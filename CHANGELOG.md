@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n45] - 2026-12-10
+
+Testversion next: Einstellungen 3.0 – Stufe E4 (Speichern-Leiste für weitere Module).
+
+### Neu
+- **Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16:** Als Seite im Einstell-Menü werden Änderungen gesammelt und erst mit „Speichern“ übernommen, wie seit n44 bei Modul 8 und 17. Dreht man eine Änderung zurück, zählt sie nicht mehr. Der eigene „Fertig“-Knopf unten in diesen Seiten entfällt, die Leiste übernimmt
+- **Über den Kern:** Modul 9, 11, 14 und 16 speichern über den gemeinsamen Weg (nur geänderte Felder, Konflikt-Prüfung, Diagnose-Protokoll). Den Grundriss-Plan von Modul 11 kann dieser Weg nicht schreiben, der gehört dem Baukasten in Modul 0
+- **Modul 2, 3 und 4** teilen sich weiterhin einen gemeinsamen Speicher. Die Leiste sammelt hier im Browser und schickt beim Speichern über den bisherigen Weg ab (ohne Konflikt-Prüfung)
+- Noch ohne Leiste, speichern weiter sofort: Modul 1 (Einstellungen je Raum), Modul 19 Hausfluss sowie Darstellung, Startseite und Tablet-Modus
+
+### Behoben
+- **Einstellungen 3.0:** Die Seite von Modul 11 trug den Titel „Solar-Prognose“
+
 ## [2026.12.2n44] - 2026-12-10
 
 Testversion next: Einstellungen 3.0 – Stufe E3 (gemeinsamer Speicherweg, Pilot Modul 8 und 17).

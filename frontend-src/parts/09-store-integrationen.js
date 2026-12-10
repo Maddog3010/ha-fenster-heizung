@@ -26,7 +26,7 @@
   _wbSave(patch, now) {
     if (!(this._wbD && this._wbD.snap && this._wbD.snap.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; } /* ohne geladenen Stand nicht speichern (sonst würden Standardwerte die Einstellungen überschreiben) */
     /* Einstellungen 3.0: als Seite im Einstell-Menü erst sammeln, „Speichern“ übernimmt (über den Kern) */
-    if (this._stDrOn("ev")) { this._stDrSet("ev", this._wbD.snap.cfg, { ...this._wb(), ...patch }, Object.keys(patch)); return; }
+    if (this._stDrOn("ev")) { const cur = this._wb(); this._stDrSet("ev", this._wbD.snap.cfg, { ...cur, ...patch }, cur); return; }
     const sn = this._wbSnap(); this._wbD = { snap: { ...sn, cfg: { ...sn.cfg, ...patch } }, ts: Date.now() };
     clearTimeout(this._wbSaveT);
     this._wbSaveT = setTimeout(() => {

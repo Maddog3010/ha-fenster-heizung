@@ -129,7 +129,11 @@ class KernDienst:
         if hasattr(snap, "__await__"):
             snap = await snap
         cfg = snap.get("cfg") if isinstance(snap, dict) else None
-        return (dict(cfg) if isinstance(cfg, dict) else {}), (snap if isinstance(snap, dict) else {})
+        try:  # tiefe Kopie: der Manager darf seine Einstellungen beim Speichern in place ändern, der Vergleich braucht den alten Stand
+            cfg = json.loads(json.dumps(cfg, default=str)) if isinstance(cfg, dict) else {}
+        except (TypeError, ValueError):
+            cfg = dict(cfg) if isinstance(cfg, dict) else {}
+        return cfg, (snap if isinstance(snap, dict) else {})
 
     def _einst_mgr(self, modul: str) -> Any:
         if not E.bekannt(modul):
@@ -148,6 +152,9 @@ class KernDienst:
         fehler = E.pruefe_patch(patch)
         if fehler:
             raise EinstellFehler("invalid", fehler)
+        g = E.gesperrt(modul, patch)
+        if g:
+            raise EinstellFehler("invalid", "Diese Felder gehören einem anderen Modul: " + ", ".join(g), g)
         alt, snap = await self._cfg_von(mgr)
         k = E.konflikte(alt, patch, basis if isinstance(basis, dict) else None)
         if k:

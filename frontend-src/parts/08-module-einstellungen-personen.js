@@ -28,17 +28,21 @@
   _mdBackup() { const W = this._mdState().ww, ww = JSON.parse(JSON.stringify(W)); ["boost", "circ5", "away", "day", "info"].forEach((k) => delete ww[k]); delete ww.leg.last; const E = this._enState(); return { modules: { on: this._mdState().on, ext: this._mdState().ext, gs: this._gsState(), ev: this._evState(), energy: { ent: E.ent, sign: E.sign || "", bsign: E.bsign, bmode: E.bmode === "two" ? "two" : "one", pvn: E.pvn || "", pv2n: E.pv2n || "" } }, ww }; }
   _mdSave() {
     clearTimeout(this._mdT);
+    /* Einstellungen 3.0: Modul 2, 3 und 4 als Seite im Einstell-Menü – erst sammeln, „Speichern“ in der Leiste schickt ab */
+    if (this._stDrOn("md") && this._stDr && this._stDr.m === "md") { this._mdT = null; this._stMdMark(); return; }
     this._mdT = setTimeout(() => {
       this._mdT = null;
-      if (!this._hass) return;
-      /* Noch nicht vom Server geladen: nicht speichern, sonst würden leere Standardwerte die Einstellungen überschreiben */
-      if (!this._mdState().loaded) { this._toast("Einstellungen werden noch geladen, bitte gleich nochmal versuchen"); this._mdPoll(); return; }
-      const b = this._mdBackup();
-      this._hass.callWS({ type: "fenster_heizung/set_modules", modules: b.modules })
-        .then(() => this._hass.callWS({ type: "fenster_heizung/set_wasser", ww: b.ww }))
-        .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._stSaved(); })
-        .catch(() => this._toast("Modul-Einstellung konnte nicht gespeichert werden"));
+      const p = this._mdSend(); if (p) p.catch(() => this._toast("Modul-Einstellung konnte nicht gespeichert werden"));
     }, 500);
+  }
+  _mdSend() {
+    if (!this._hass) return null;
+    /* Noch nicht vom Server geladen: nicht speichern, sonst würden leere Standardwerte die Einstellungen überschreiben */
+    if (!this._mdState().loaded) { this._toast("Einstellungen werden noch geladen, bitte gleich nochmal versuchen"); this._mdPoll(); return null; }
+    const b = this._mdBackup();
+    return this._hass.callWS({ type: "fenster_heizung/set_modules", modules: b.modules })
+      .then(() => this._hass.callWS({ type: "fenster_heizung/set_wasser", ww: b.ww }))
+      .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._stSaved(); return r; });
   }
   _mdPoll(r) {
     if (!this._hass) return;
