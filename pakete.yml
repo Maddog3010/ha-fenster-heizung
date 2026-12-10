@@ -959,7 +959,7 @@ pakete:
     kanal: next
     versionen: [2026.12.2n42, 2026.12.2n43]
     commits:
-      next: ["d3e8513", "55522e7"]
+      next: ["d3e8513", "55522e7", "465cc21"]
     braucht: []
     ruhend: []
     risiko: mittel
