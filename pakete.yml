@@ -967,6 +967,21 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+  - id: einstellungen-3-speichern
+    name: "Einstellungen 3.0 E3 – gemeinsamer Speicherweg im Kern, Speichern-Leiste (Pilot Modul 8 und 17)"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n44]
+    commits:
+      next: ["3b6406b"]
+    braucht: [einstellungen-3]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket speichern Modul 8 und 17 wie bisher sofort.
   - { id: katalog-buchungen, name: Buchführung im Paket-Katalog (nur pakete.yml und Prüfskript), art: technik, modul: alle, kanal: next, commits: { next: ["be96efe", "2d65ba1", "184a2d4", "bbb0074", "a7ab79f", "73dae34", "dc3b8ec", "ffce472", "8bf241e", "8fd0364", "92e1cef", "5f6ff3d", "1354da6"] }, status: nur-zweig }
   - id: musik-v01
     name: "Modul 23 Musik v0.1 – Musik-Kern, Musik-Backend, nur im Tablet-Modus"
