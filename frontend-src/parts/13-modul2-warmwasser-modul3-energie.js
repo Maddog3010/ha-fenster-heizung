@@ -857,6 +857,14 @@
     const f = t.dataset.f, E = this._enState();
     if (f === "engas") return this._gasChange(t);
     if (f === "enent") { E.ent[t.dataset.k] = t.value; if (t.dataset.k === "grid") this._gen.pv = { ...this._pv(), sensor: t.value }; this._enSave(true); if (this._stOpen) this._render(); return true; }
+    if (f === "enm3feed" || f === "enm3run" || f === "enm3py" || f === "enm3pre") {
+      const L = this._cfg.layout, n = parseFloat(String(t.value || "").replace(",", ".")), ok = isFinite(n) && n >= 0; L.m3 = { ...(L.m3 || {}) };
+      if (f === "enm3feed") { if (ok && n > 0) L.m3.feed = Math.round(Math.min(100, n) * 100) / 100; else delete L.m3.feed; }
+      else if (f === "enm3run") { if (ok && n > 0) L.m3.run = Math.round(Math.min(100000, n)); else delete L.m3.run; }
+      else if (f === "enm3py") { const P = { ...(L.m3.py || {}) }, y = t.dataset.k; if (ok && n > 0) P[y] = Math.round(Math.min(200, n) * 100) / 100; else delete P[y]; if (Object.keys(P).length) L.m3.py = P; else delete L.m3.py; }
+      else { const P = { ...(L.m3.pre || {}) }, y = t.dataset.k, w = t.dataset.w, o = { ...(P[y] || {}) }; if (ok && (n > 0 || w === "exp")) o[w] = Math.round(Math.min(1e6, n)); else delete o[w]; if (o.pv > 0) P[y] = o; else delete P[y]; if (Object.keys(P).length) L.m3.pre = P; else delete L.m3.pre; }
+      this._saveLayout(); this._render(); return true;
+    }
     if (f === "enm3cost" || f === "enm3since") { const L = this._cfg.layout, v = String(t.value || "").trim(); L.m3 = { ...(L.m3 || {}) }; if (f === "enm3cost") { const n = parseFloat(v.replace(",", ".")); if (isFinite(n) && n > 0) L.m3.cost = Math.round(Math.min(1e6, n)); else delete L.m3.cost; } else if (/^\d{4}-\d{2}$/.test(v)) L.m3.since = v; else delete L.m3.since; this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enname") { E[t.dataset.k] = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 20); this._enSave(true); this._render(); return true; }
     return false;

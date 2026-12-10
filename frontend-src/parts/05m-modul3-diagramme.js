@@ -96,32 +96,114 @@
     });
     return `<svg class="enwf m3wf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kosten und Vorteil">${s}</svg>`;
   }
-  /* ---- E2: Sparschwein ---- */
+  /* ---- E2: Sparschwein 2.0 ----
+     Vorteil Monat für Monat: selbst verbraucht × Bezugspreis des Jahres + eingespeist × Vergütung − Akku-Verluste − laufende Kosten.
+     Vor der Aufzeichnung (Inbetriebnahme vor dem ersten Statistik-Monat): eingetragene Jahreswerte, sonst Zählerstand minus Statistik,
+     sonst Schätzung aus den aufgezeichneten Monaten. Bezugspreis je Jahr: eigener Eintrag, sonst Ø Deutschland (BDEW) für vergangene Jahre. */
   _m3PigLoad() {
     const C = this._m3PigD, td = new Date().toDateString(), m = this._cfg.layout.m3 || {}, key = td + "|" + (m.since || "");
     if (C && C.key === key) return C; if (this._m3PigBusy) return null; this._m3PigBusy = true;
     const src = this._enSrc(), need = ["pv", "exp"].every((k) => src[k] && src[k].t === "e" && !src[k].sg);
     if (!need) { this._m3PigBusy = false; return (this._m3PigD = { key, need: true }); }
-    const list = ["pv", "pv2", "exp"].map((k) => src[k] && src[k].t === "e" && !src[k].sg ? { f: k === "pv2" ? "pv" : k, ...src[k] } : null).filter(Boolean);
+    const E = this._enState(), bat = E.bmode === "two" ? [["bin", E.ent.bchg], ["bout", E.ent.bdis]].map(([f, id]) => { const k = id && this._enKind(id); return k && k.t === "e" ? { f, id, ...k } : null; }) : [];
+    const list = [...["pv", "pv2", "exp"].map((k) => src[k] && src[k].t === "e" && !src[k].sg ? { f: k === "pv2" ? "pv" : k, ...src[k] } : null), ...(bat.every(Boolean) ? bat : [])].filter(Boolean);
     const s0 = m.since && /^\d{4}-\d{2}$/.test(m.since) ? new Date(+m.since.slice(0, 4), +m.since.slice(5, 7) - 1, 1) : new Date(2010, 0, 1);
+    /* Zählerstand jetzt (für die Zeit vor der Aufzeichnung) */
+    const life = { pv: 0, exp: 0 }; let lifeOk = { pv: true, exp: true };
+    list.filter((x) => x.f === "pv" || x.f === "exp").forEach((x) => { const v = parseFloat((this._hass.states[x.id] || {}).state); if (isFinite(v) && v >= 0) life[x.f] += v * x.k; else lifeOk[x.f] = false; });
     this._hass.callWS({ type: "recorder/statistics_during_period", start_time: s0.toISOString(), end_time: new Date().toISOString(), statistic_ids: [...new Set(list.map((x) => x.id))], period: "month", types: ["change"] }).then((r) => {
-      const t = { pv: 0, exp: 0 }; let first = null;
-      list.forEach((x) => ((r || {})[x.id] || []).forEach((y) => { const v = y.change * x.k; if (!isFinite(v) || v <= 0) return; t[x.f] += v; const d = typeof y.start === "number" ? y.start : Date.parse(y.start); if (x.f === "pv" && (first == null || d < first)) first = d; }));
-      this._m3PigD = { key, pv: t.pv, exp: t.exp, first };
+      const mon = {};
+      list.forEach((x) => ((r || {})[x.id] || []).forEach((y) => { const v = y.change * x.k; if (!isFinite(v) || v <= 0) return; const d = new Date(typeof y.start === "number" ? y.start : Date.parse(y.start)), mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; const o = mon[mk] || (mon[mk] = { pv: 0, exp: 0, bin: 0, bout: 0 }); o[x.f] += v; }));
+      Object.keys(mon).forEach((k) => { if (!(mon[k].pv > 0)) delete mon[k]; });
+      this._m3PigD = { key, mon, life: { pv: lifeOk.pv ? life.pv : null, exp: lifeOk.exp ? life.exp : null }, bat: bat.every(Boolean) && bat.length === 2 };
     }).catch(() => { this._m3PigD = { key, err: true }; }).finally(() => { this._m3PigBusy = false; if (this._mdActive() === "en") this._render(); });
     return null;
   }
+  /* Rechnet aus den Monatswerten das ganze Sparschwein (rein, ohne Zugriffe außer Einstellungen und Preisen) */
+  _m3PigCalc(D) {
+    const m = this._cfg.layout.m3 || {}, now = new Date(), cy = now.getFullYear(), mkey = (y, mo) => `${y}-${String(mo + 1).padStart(2, "0")}`;
+    const PROF = [.03, .05, .08, .11, .13, .13, .13, .12, .09, .06, .04, .03];  /* Anteil am Jahresertrag je Monat (Deutschland, grob) */
+    const rec = D.mon || {}, keys = Object.keys(rec).sort(); if (!keys.length) return null;
+    const first = keys[0], since = m.since && /^\d{4}-\d{2}$/.test(m.since) && m.since < first ? m.since : null;
+    const months = {}; keys.forEach((k) => { months[k] = { ...rec[k], src: "ha" }; });
+    let pre = null;
+    if (since) {
+      const gap = []; for (let y = +since.slice(0, 4), mo = +since.slice(5, 7) - 1; mkey(y, mo) < first; mo === 11 ? (y++, mo = 0) : mo++) gap.push([y, mo]);
+      const recPv = keys.reduce((a, k) => a + rec[k].pv, 0), recEx = keys.reduce((a, k) => a + rec[k].exp, 0), recW = keys.reduce((a, k) => a + PROF[+k.slice(5, 7) - 1], 0);
+      const exQ = recPv > 0 ? Math.min(1, recEx / recPv) : .5, man = m.pre || {};
+      const lifePre = (f, r) => (D.life && D.life[f] != null && D.life[f] - r > Math.max(1, r * .05)) ? D.life[f] - r : null;
+      const cPv = lifePre("pv", recPv), cEx = lifePre("exp", recEx), gW = gap.reduce((a, [, mo]) => a + PROF[mo], 0) || 1;
+      /* Jahre mit eigenem Eintrag zuerst, der Rest per Zählerstand bzw. Schätzung */
+      const manY = new Set(Object.keys(man).filter((y) => man[y] && man[y].pv > 0).map(Number));
+      const restW = gap.filter(([y]) => !manY.has(y)).reduce((a, [, mo]) => a + PROF[mo], 0) || 1;
+      const manPv = [...manY].reduce((a, y) => a + (+man[y].pv || 0), 0), manEx = [...manY].reduce((a, y) => a + (+man[y].exp || 0), 0);
+      const how = cPv != null ? "zaehler" : "schaetzung", estYear = recW > 0 ? recPv / recW : 0;
+      gap.forEach(([y, mo]) => {
+        const k = mkey(y, mo), w = PROF[mo];
+        if (manY.has(y)) { const yw = gap.filter(([yy]) => yy === y).reduce((a, [, mm]) => a + PROF[mm], 0) || 1, M = man[y]; months[k] = { pv: +M.pv * w / yw, exp: (M.exp != null && M.exp !== "" ? +M.exp : +M.pv * exQ) * w / yw, bin: 0, bout: 0, src: "eingetragen" }; return; }
+        const pv = how === "zaehler" ? Math.max(0, cPv - manPv) * w / restW : estYear * w, ex = cEx != null ? Math.max(0, cEx - manEx) * w / restW : pv * exQ;
+        months[k] = { pv, exp: Math.min(pv, ex), bin: 0, bout: 0, src: how };
+      });
+      pre = { from: since, to: gap.length ? mkey(...gap[gap.length - 1]) : since, n: gap.length, how: manY.size && how !== "zaehler" ? "eingetragen" : how, man: manY.size, expHow: cEx != null ? "zaehler" : "anteil" };
+    }
+    const BDEW = { 2014: 29.14, 2015: 28.7, 2016: 28.8, 2017: 29.28, 2018: 29.47, 2019: 30.46, 2020: 31.81, 2021: 32.16, 2022: 37.91, 2023: 45.73, 2024: 40.92, 2025: 39.6 };
+    const py = m.py || {}, today = this._price(), feed = m.feed > 0 ? +m.feed : this._feed(), batOn = m.bat !== false && D.bat;
+    const priceOf = (y) => py[y] > 0 ? { ct: +py[y], src: "eigen" } : y >= cy ? { ct: today, src: "heute" } : BDEW[y] ? { ct: BDEW[y], src: "bdew" } : { ct: today, src: "heute" };
+    const T = { pv: 0, exp: 0, self: 0, loss: 0, eSelf: 0, eExp: 0, eLoss: 0, pre: 0 }, Y = {}, list = [];
+    Object.keys(months).sort().forEach((k) => {
+      const o = months[k], y = +k.slice(0, 4), pr = priceOf(y), loss = batOn ? Math.max(0, o.bin - o.bout) : 0, self = Math.max(0, o.pv - o.exp - loss);
+      const eS = self * pr.ct / 100, eE = o.exp * feed / 100, eL = loss * pr.ct / 100, v = eS + eE;
+      T.pv += o.pv; T.exp += o.exp; T.self += self; T.loss += loss; T.eSelf += eS; T.eExp += eE; T.eLoss += eL; if (o.src !== "ha") T.pre += v;
+      const A = Y[y] || (Y[y] = { pv: 0, exp: 0, v: 0, ct: pr.ct, psrc: pr.src, src: new Set(), n: 0 }); A.pv += o.pv; A.exp += o.exp; A.v += v; A.src.add(o.src); A.n++;
+      list.push({ k, pv: o.pv, exp: o.exp, self, v, src: o.src });
+    });
+    const start = Object.keys(months).sort()[0], s0 = new Date(+start.slice(0, 4), +start.slice(5, 7) - 1, 1), nMon = list.length;
+    const runY = m.run > 0 ? +m.run : 0, run = runY * nMon / 12, adv = T.eSelf + T.eExp - run;
+    const last12 = list.slice(-12).reduce((a, x) => a + x.v, 0) - (list.length >= 12 ? runY : runY * Math.min(12, list.length) / 12);
+    const yr = list.length >= 12 ? last12 : list.length ? last12 / list.length * 12 : 0;
+    const cost = Number(m.cost) || 0, rest = Math.max(0, cost - adv), payY = cost > 0 && yr > 0 ? rest / yr : null;
+    const payAt = payY != null && rest > 0 ? new Date(now.getFullYear(), now.getMonth() + Math.round(payY * 12), 1) : null;
+    const pAvg = T.self > 0 ? T.eSelf / T.self * 100 : today;
+    return { T, Y, list, adv, run, runY, start: s0, nMon, pre, feed, pAvg, last12: yr, cost, rest, payAt, done: cost > 0 && rest <= 0, rend: cost > 0 && yr > 0 ? yr / cost * 100 : null, batOn, batAvail: D.bat };
+  }
   _m3Pig() {
-    const D = this._m3PigLoad(), m = this._cfg.layout.m3 || {}, cost = Number(m.cost) || 0, h = `<h2>${ic("total", 18)}Sparschwein · Vorteil durch Solar</h2>`;
+    const D = this._m3PigLoad(), m = this._cfg.layout.m3 || {}, h = `<h2>${ic("total", 18)}Sparschwein · Vorteil durch Solar</h2>`;
     const pig = `<svg class="m3pig" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="59" rx="20" ry="3" fill="#000" opacity=".2"/><ellipse cx="30" cy="38" rx="21" ry="16" fill="#f9a8d4"/><ellipse cx="26" cy="32" rx="12" ry="7" fill="#fff" opacity=".35"/><circle cx="50" cy="38" r="7" fill="#f472b6"/><circle cx="48.5" cy="37" r="1.3" fill="#831843"/><circle cx="52" cy="37" r="1.3" fill="#831843"/><circle cx="42" cy="31" r="1.8" fill="#1f2937"/><path d="M36 24 l4 -6 l3 7z" fill="#f472b6"/><rect x="16" y="50" width="6" height="7" rx="2" fill="#f472b6"/><rect x="34" y="50" width="6" height="7" rx="2" fill="#f472b6"/><path d="M9 36 q-5 -2 -3 -6" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><rect x="24" y="21" width="10" height="2.4" rx="1.2" fill="#831843"/><circle cx="29" cy="12" r="7" fill="#fbbf24" stroke="#b45309" stroke-width="1.2"/><text x="29" y="15" text-anchor="middle" font-size="8" font-weight="800" fill="#92400e">€</text></svg>`;
     if (!D) return `<div class="card">${h}<div class="mut sm" style="padding:18px 0">Wird berechnet …</div></div>`;
     if (D.need) return `<div class="card">${h}<div class="m3pg">${pig}<div><b>Braucht Energiezähler</b><span class="mut sm">Für den Vorteil seit Beginn braucht es Zähler in kWh für Solar und Einspeisung (Haus → Energiequellen). Mit reinen Leistungssensoren geht es nicht über Jahre.</span></div></div></div>`;
     if (D.err) return `<div class="card">${h}<div class="mut sm">Die Langzeitstatistik konnte nicht geladen werden.</div></div>`;
-    const price = this._price(), feed = this._feed(), adv = Math.max(0, D.pv - D.exp) * price / 100 + D.exp * feed / 100, pct = cost > 0 ? Math.min(100, adv / cost * 100) : null;
-    const since = D.first ? new Date(D.first).toLocaleDateString("de-DE", { month: "long", year: "numeric" }) : "";
-    return `<div class="card">${h}<div class="m3pg">${pig}<div><div class="m3pgv">${num(adv, 0)} €</div><span class="mut">Vorteil durch Solar ${m.since ? "seit Inbetriebnahme" : "seit Beginn der Aufzeichnung"}${since ? ` (${since})` : ""}</span></div></div>
-      ${pct != null ? `<div class="m3pgb"><i style="width:${pct.toFixed(1)}%"></i></div><div class="m3pgl"><span>${num(pct, 0)} % der Anlage bezahlt</span><span>Ziel ${num(cost, 0)} €</span></div>` : `<div class="mut sm" style="margin:8px 0 0">${this._admin() ? "Trag unter Anpassen → Aussehen die Anschaffungskosten ein, dann siehst du, wie viel der Anlage schon bezahlt ist." : ""}</div>`}
-      <div class="mut sm" style="margin:6px 0 0">${num(D.pv, 0)} kWh Solar, davon ${num(D.exp, 0)} kWh eingespeist. Gerechnet mit den heutigen Preisen (${num(price, 1)} ct Bezug, ${num(feed, 1)} ct Einspeisung).</div></div>`;
+    const R = this._m3PigCalc(D);
+    if (!R) return `<div class="card">${h}<div class="mut sm">Noch keine Monatswerte in der Langzeitstatistik.</div></div>`;
+    const tab = this._m3PigTab || "all", T = R.T, mo = (d) => d.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+    const dur = (() => { const n = R.nMon, y = Math.floor(n / 12), r = n % 12; return [y ? `${y} Jahr${y === 1 ? "" : "e"}` : "", r ? `${r} Monat${r === 1 ? "" : "e"}` : ""].filter(Boolean).join(" ") || "1 Monat"; })();
+    const lbl = m.since && R.pre ? "seit Inbetriebnahme" : m.since ? "seit Inbetriebnahme" : "seit Beginn der Aufzeichnung";
+    const HOW = { zaehler: "aus dem Zählerstand", eingetragen: "eingetragen", schaetzung: "geschätzt" }, ym = (k) => { const [y, mm] = k.split("-"); return `${mm}/${y}`; };
+    const tabs = `<div class="gschips" style="margin:12px 0 8px">${[["all", "Gesamt"], ["mon", "Monate"], ["yr", "Jahre"]].map(([k, t]) => `<button class="gsch ${tab === k ? "sel" : ""}" data-act="m3pigtab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`).join("")}</div>`;
+    let body = "";
+    if (tab === "all") {
+      const ln = (c, b, sm, e, neg) => `<div class="m3pln${neg ? " neg" : ""}"><i style="background:${c}"></i><div><b>${b}</b><small>${sm}</small></div><em>${e}</em></div>`;
+      body = `${R.pre ? `<div class="m3pln pre"><i style="background:#fbbf24"></i><div><b>Davon vor der Aufzeichnung: ${num(T.pre, 0)} €</b><small>${ym(R.pre.from)} – ${ym(R.pre.to)} · ${R.pre.how === "zaehler" ? "Solar aus dem Zählerstand" : R.pre.how === "eingetragen" ? "eingetragene Jahreswerte" : "geschätzt aus den aufgezeichneten Monaten"}${R.pre.how === "schaetzung" ? " – genauer mit eigenen Jahreswerten (Anpassen → Aussehen)" : ""}</small></div></div>` : ""}
+        <div class="m3pls">${ln("#f59e0b", "Selbst verbraucht", `${num(T.self, 0)} kWh × Ø ${num(R.pAvg, 1)} ct`, num(T.eSelf, 0) + " €")}
+        ${ln("#34d399", "Eingespeist", `${num(T.exp, 0)} kWh × ${num(R.feed, 2)} ct Vergütung`, num(T.eExp, 0) + " €")}
+        ${R.batOn && T.loss > 0 ? ln("#f87171", "Akku-Verluste", `${num(T.loss, 0)} kWh rein, aber nicht wieder raus – nicht als gespart gezählt`, "−" + num(T.eLoss, 0) + " €", 1) : ""}
+        ${R.runY ? ln("#64748b", "Laufende Kosten", `${num(R.runY, 0)} € im Jahr`, "−" + num(R.run, 0) + " €", 1) : ""}
+        <div class="m3pln sum"><div><b>Vorteil</b><small>Eigenverbrauch ${T.pv > 0 ? Math.round(T.self / T.pv * 100) : 0} % · Solar ${num(T.pv, 0)} kWh</small></div><em>${num(R.adv, 0)} €</em></div></div>
+        ${R.cost > 0 ? `<div class="m3pgb"><i style="width:${Math.min(100, R.adv / R.cost * 100).toFixed(1)}%"></i></div><div class="m3pgl"><span>${num(Math.min(100, R.adv / R.cost * 100), 0)} % der Anlage bezahlt</span><span>Ziel ${num(R.cost, 0)} €</span></div>` : `<div class="mut sm" style="margin:8px 0 0">${this._admin() ? "Trag unter Anpassen → Aussehen die Anschaffungskosten ein, dann siehst du, wie viel der Anlage schon bezahlt ist." : ""}</div>`}
+        <div class="m3pk"><div><small>Letzte 12 Monate</small><b>${num(R.last12, 0)} €</b></div>${R.cost > 0 ? `<div><small>${R.done ? "Bezahlt" : "Abbezahlt etwa"}</small><b>${R.done ? "✓" : R.payAt ? R.payAt.toLocaleDateString("de-DE", { month: "short", year: "numeric" }) : "–"}</b></div><div><small>Rendite</small><b>${R.rend != null ? num(R.rend, 1) + " % / Jahr" : "–"}</b></div>` : ""}</div>`;
+    } else if (tab === "mon") {
+      const L = R.list.slice(-24), mx = Math.max(1, ...L.map((x) => x.pv)), best = R.list.reduce((a, x) => x.v > (a ? a.v : -1) ? x : a, null);
+      body = `<div class="m3pch">${L.map((x) => `<div title="${ym(x.k)}: ${num(x.pv, 0)} kWh, ${num(x.v, 0)} €${x.src !== "ha" ? " (" + HOW[x.src] + ")" : ""}" class="${x.src !== "ha" ? "pre" : ""}"><i style="height:${(x.exp / mx * 100).toFixed(1)}%;background-color:#34d399"></i><i style="height:${(x.self / mx * 100).toFixed(1)}%;background-color:#f59e0b"></i></div>`).join("")}</div>
+        <div class="m3pcx">${L.map((x, i) => `<span>${i % 3 ? "" : ym(x.k).replace("/20", "/")}</span>`).join("")}</div>
+        <div class="m3leg"><span style="--c:#f59e0b">Selbst verbraucht</span><span style="--c:#34d399">Eingespeist</span>${L.some((x) => x.src !== "ha") ? `<span style="--c:#fbbf24">gestreift: vor der Aufzeichnung</span>` : ""}</div>
+        <div class="mut sm" style="margin-top:6px">${R.list.length > 24 ? "Die letzten 24 Monate. " : ""}${best ? `Bester Monat: <b>${ym(best.k)} · ${num(best.v, 0)} €</b> (${num(best.pv, 0)} kWh).` : ""} Antippen bzw. darüberfahren zeigt die Zahlen.</div>`;
+    } else {
+      const PS = { eigen: "eigener Preis", heute: "heutiger Preis", bdew: "Ø Deutschland (BDEW)" };
+      body = `<table class="m3pt"><tr><th>Jahr</th><th>Solar</th><th>Einsp.</th><th>Bezug</th><th>Vorteil</th></tr>${Object.keys(R.Y).sort().map((y) => { const A = R.Y[y], sr = [...A.src].filter((x) => x !== "ha"); return `<tr><td>${y}${A.n < 12 ? ` <small class="mut">${A.n} Mon.</small>` : ""}${sr.length ? `<br><small class="m3pq">${sr.map((x) => HOW[x]).join(", ")}</small>` : ""}</td><td>${num(A.pv, 0)}</td><td>${num(A.exp, 0)}</td><td>${num(A.ct, 1)} ct<br><small class="mut">${PS[A.psrc]}</small></td><td><b>${num(A.v, 0)} €</b></td></tr>`; }).join("")}
+        <tr><td><b>Gesamt</b></td><td><b>${num(T.pv, 0)}</b></td><td><b>${num(T.exp, 0)}</b></td><td>Ø ${num(R.pAvg, 1)} ct</td><td><b>${num(T.eSelf + T.eExp, 0)} €</b></td></tr></table>
+        <div class="mut sm" style="margin-top:6px">kWh. ${R.batOn && T.loss > 0 ? "Akku-Verluste sind in der Spalte Vorteil schon abgezogen. " : ""}${R.runY ? `Laufende Kosten (${num(R.run, 0)} €) sind nur im Gesamtwert abgezogen. ` : ""}Eigene Preise und Jahreswerte unter Anpassen → Aussehen → Sparschwein.</div>`;
+    }
+    return `<div class="card">${h}<div class="m3pg">${pig}<div><div class="m3pgv">${num(R.adv, 0)} €</div><span class="mut">Vorteil durch Solar ${lbl} (${mo(R.start)}) · ${dur}</span></div></div>${tabs}${body}
+      <details class="m3phow"><summary>Wie gerechnet?</summary>Solar und Einspeisung kommen Monat für Monat aus der Langzeitstatistik von Home Assistant${R.pre ? `; die Zeit davor (${ym(R.pre.from)} – ${ym(R.pre.to)}) ${R.pre.how === "zaehler" ? "aus dem Zählerstand deiner Sensoren minus dem, was die Statistik kennt, nach üblichem Jahresverlauf auf die Monate verteilt" : R.pre.how === "eingetragen" ? "aus deinen eingetragenen Jahreswerten" : "geschätzt aus den aufgezeichneten Monaten"}` : ""}. Selbst verbraucht = Solar − Einspeisung${R.batOn ? " − Akku-Verluste" : ""}. Jedes Jahr wird mit seinem Bezugspreis gerechnet (eigener Eintrag, sonst für vergangene Jahre der Ø-Haushaltsstrompreis in Deutschland laut BDEW, sonst der heutige Preis), die Einspeisung mit ${num(R.feed, 2)} ct. „Abbezahlt etwa“ rechnet mit dem Vorteil der letzten 12 Monate weiter.${R.batAvail ? "" : " Akku-Verluste brauchen getrennte Energiezähler für Laden und Entladen (Haus → Energiequellen)."}</details></div>`;
   }
   /* ---- G1: Ring „Wohin der Strom geht“ ---- */
   _m3Dist(houseK, heatK, heatPv, wwK, price) {
@@ -154,8 +236,19 @@
   }
   _m3PigLook() {
     if (!this._m3On()) return "";
-    const m = this._cfg.layout.m3 || {};
+    const m = this._cfg.layout.m3 || {}, cy = new Date().getFullYear(), y0 = m.since ? +m.since.slice(0, 4) : null;
+    const BD = { 2014: 29.14, 2015: 28.7, 2016: 28.8, 2017: 29.28, 2018: 29.47, 2019: 30.46, 2020: 31.81, 2021: 32.16, 2022: 37.91, 2023: 45.73, 2024: 40.92, 2025: 39.6 };
+    const D = this._m3PigD, first = D && D.mon ? Object.keys(D.mon).sort()[0] : null, preYears = y0 && first ? Array.from({ length: +first.slice(0, 4) - y0 + 1 }, (_, i) => y0 + i) : [];
+    const years = y0 ? Array.from({ length: cy - y0 }, (_, i) => y0 + i) : [], py = m.py || {}, pre = m.pre || {};
     return `<div class="lsec">${ic("total", 15)}Sparschwein (freiwillig)</div>
-      <div class="vrow"><span>Anschaffungskosten der Anlage<small class="mut" style="display:block">In Euro. Leer: nur „Vorteil seit Beginn der Aufzeichnung“.</small></span><input class="inp" style="width:110px" type="number" min="0" step="100" data-f="enm3cost" value="${m.cost ? esc(String(m.cost)) : ""}" placeholder="z. B. 3400"></div>
-      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme, z. B. 2024-03.</small></span><input class="inp" style="width:110px" type="month" data-f="enm3since" value="${esc(m.since || "")}"></div>`;
+      <div class="vrow"><span>Anschaffungskosten der Anlage<small class="mut" style="display:block">In Euro, mit Akku und Montage. Leer: nur der Vorteil.</small></span><input class="inp" style="width:110px" type="number" min="0" step="100" data-f="enm3cost" value="${m.cost ? esc(String(m.cost)) : ""}" placeholder="z. B. 3400"></div>
+      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme. Liegt er vor der Aufzeichnung in Home Assistant, wird die Zeit davor ergänzt.</small></span><input class="inp" style="width:110px" type="month" data-f="enm3since" value="${esc(m.since || "")}"></div>
+      <div class="vrow"><span>Einspeisevergütung<small class="mut" style="display:block">ct/kWh. Bei EEG-Anlagen fest für 20 Jahre. Leer: der Wert aus den Haus-Preisen (${num(this._feed(), 2)} ct).</small></span><input class="inp" style="width:110px" type="number" min="0" max="100" step="0.01" data-f="enm3feed" value="${m.feed ? esc(String(m.feed)) : ""}" placeholder="${num(this._feed(), 2)}"></div>
+      <div class="vrow"><span>Laufende Kosten im Jahr<small class="mut" style="display:block">Euro, z. B. Versicherung, Wartung, Zählermiete. Wird abgezogen.</small></span><input class="inp" style="width:110px" type="number" min="0" step="10" data-f="enm3run" value="${m.run ? esc(String(m.run)) : ""}" placeholder="0"></div>
+      <div class="vrow"><span>Akku-Verluste abziehen<small class="mut" style="display:block">Braucht getrennte Energiezähler für Laden und Entladen.</small></span>${this._sw ? this._sw("enm3bat", "", m.bat !== false, "Akku-Verluste abziehen") : `<button class="gsch ${m.bat !== false ? "sel" : ""}" data-act="enm3bat">${m.bat !== false ? "An" : "Aus"}</button>`}</div>
+      ${years.length ? `<div class="mut sm" style="margin:10px 0 4px"><b>Bezugspreis je Jahr</b> (ct/kWh, mit Grundpreis anteilig). Leer: Ø Deutschland laut BDEW, für das laufende Jahr der heutige Preis.</div>
+      <div class="m3py">${years.map((y) => `<label><span>${y}</span><input class="inp" type="number" min="0" max="200" step="0.01" data-f="enm3py" data-k="${y}" value="${py[y] ? esc(String(py[y])) : ""}" placeholder="${BD[y] != null ? num(BD[y], 2) : num(this._price(), 1)}"></label>`).join("")}</div>` : ""}
+      ${preYears.length ? `<div class="mut sm" style="margin:12px 0 4px"><b>Jahreswerte vor der Aufzeichnung</b> (kWh, freiwillig). Home Assistant zeichnet erst ab ${first.slice(5, 7)}/${first.slice(0, 4)} auf. Aus Jahresabrechnung der Einspeisung oder Wechselrichter-App – genauer als Zählerstand oder Schätzung. Einspeisung leer: anteilig.</div>
+      <div class="m3py pre">${preYears.map((y) => `<label><span>${y}${y === +first.slice(0, 4) ? " (bis " + first.slice(5, 7) + ")" : ""}</span><input class="inp" type="number" min="0" step="1" data-f="enm3pre" data-k="${y}" data-w="pv" value="${pre[y] && pre[y].pv ? esc(String(pre[y].pv)) : ""}" placeholder="Solar"><input class="inp" type="number" min="0" step="1" data-f="enm3pre" data-k="${y}" data-w="exp" value="${pre[y] && pre[y].exp != null ? esc(String(pre[y].exp)) : ""}" placeholder="Einspeisung"></label>`).join("")}</div>` : ""}`;
   }
+
