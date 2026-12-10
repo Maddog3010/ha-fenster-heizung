@@ -220,10 +220,15 @@
   /* Zuordnung der Wetter-Quellen: gehört zu Modul 9 und steht in dessen Einstellungen */
   _wxsAssign() {
     this._wxsLoad(); const H = this._hass, S = H.states, E = H.entities || {}, adm = this._admin(), W = this._wxs().cfg, L = this._wxCfg();
-    const nm = (id) => esc((S[id].attributes || {}).friendly_name || id), un = (id) => (S[id].attributes || {}).unit_of_measurement || "";
-    const ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
-    const weather = ids.filter((k) => k.startsWith("weather.")), wind = ids.filter((k) => k.startsWith("sensor.") && (S[k].attributes.device_class === "wind_speed" || /^(km\/h|m\/s|mph|kn)$/i.test(un(k))) && !/gust|boe|böe/i.test(k)).slice(0, 12);
-    const tmp = ids.filter((k) => k.startsWith("sensor.") && S[k].attributes.device_class === "temperature" && /au(ß|ss)en|outdoor|outside|garten|terrasse|balkon/i.test(k + " " + (S[k].attributes.friendly_name || ""))).slice(0, 12);
+    const fnm = (id) => (S[id].attributes || {}).friendly_name || id, un = (id) => (S[id].attributes || {}).unit_of_measurement || "";
+    const ids = Object.keys(S), dup = {}; ids.forEach((k) => { dup[fnm(k)] = (dup[fnm(k)] || 0) + 1; });
+    const nm = (id) => esc(dup[fnm(id)] > 1 ? `${fnm(id)} (${id})` : fnm(id)), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
+    const weather = ids.filter((k) => k.startsWith("weather.")), wind = [...new Set([...(W.wind && S[W.wind] ? [W.wind] : []), ...ids.filter((k) => k.startsWith("sensor.") && (S[k].attributes.device_class === "wind_speed" || /^(km\/h|m\/s|mph|kn)$/i.test(un(k))) && !/gust|boe|böe/i.test(k))])].slice(0, 12);
+    /* Außentemperatur: alle Temperatursensoren, Außen-/Wetterstations-Fühler zuerst; die gewählte Entität ist immer dabei
+       (sonst stand „Automatisch“ da, obwohl z. B. „Ecowitt WS90 Temperatur“ gewählt war) */
+    const outLike = (k) => /au(ß|ss)en|outdoor|outside|garten|terrasse|balkon|ecowitt|ws\d|wetter|weather|station|netatmo|tempest/i.test(k + " " + (S[k].attributes.friendly_name || "") + " " + ((E[k] || {}).platform || ""));
+    const tAll = ids.filter((k) => k.startsWith("sensor.") && S[k].attributes.device_class === "temperature");
+    const tmp = [...new Set([...(L.outdoor && S[L.outdoor] ? [L.outdoor] : []), ...tAll.filter(outLike), ...tAll.filter((k) => !outLike(k))])].slice(0, 40);
     const off = ids.filter((k) => /^(sensor|binary_sensor)\./.test(k) && ["dwd_weather_warnings", "nina", "meteoalarm"].includes((E[k] || {}).platform));
     const notify = [...new Set([...Object.keys((H.services || {}).notify || {}).filter((n) => !["send_message", "reload", "persistent_notification"].includes(n)).sort().map((n) => "notify." + n), ...W.notify.to])];
     const opt = (ids2, cur, auto, lab) => `<option value="" ${cur ? "" : "selected"}>${esc(auto)}</option>${ids2.map((id) => `<option value="${esc(id)}" ${cur === id ? "selected" : ""}>${lab(id)}</option>`).join("")}`;
