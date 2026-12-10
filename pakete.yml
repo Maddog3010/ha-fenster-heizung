@@ -24,9 +24,9 @@
 
 stand: 2026-12-10
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.5
-beta: 2026.12.2b14
-next: 2026.12.2n39
+main: 2026.12.1.6
+beta: 2026.12.2b15
+next: 2026.12.2n40
 
 pakete:
 
@@ -906,6 +906,22 @@ pakete:
     status: offen
     schon_in_main: [custom_components/fenster_heizung/addons/abrechnung/manager.py, custom_components/fenster_heizung/addons/abrechnung/logic.py]   # per Hotfix 2026.12.1.5 schon in main
     weglassen: Die Einspeisevergütung steht in Modul 20 weiter als „nicht genutzt“, obwohl sie im Energie-Dashboard eingetragen ist.
+  - id: wetterquelle-aussensensor
+    name: "Messwerk & Wetterquelle – Außentemperatur-Abweichung als ein Hinweis, gewählter Sensor sichtbar"
+    art: korrektur
+    modul: 0
+    kanal: beide
+    versionen: [2026.12.2n40]
+    commits:
+      next: ["35cf1d5"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-10
+    status: offen
+    schon_in_main: [custom_components/fenster_heizung/messwerk.py, frontend-src/parts/09-store-integrationen.js]   # per Hotfix 2026.12.1.6 schon in main
+    weglassen: Je Raum eine unverständliche Meldung „… weicht vom Haus ab“, und die Wetterquelle zeigt „Automatisch“ statt des gewählten Sensors.
   - id: sparschwein-2
     name: "Modul 3 – Sparschwein 2.0: genauer und aufgeschlüsselt"
     art: funktion
