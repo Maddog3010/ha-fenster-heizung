@@ -364,9 +364,20 @@ class Messwerk:
         out: list[dict[str, str]] = []
         T = snap["tasks"]
         outdoor = (T.get("haus.wx.outdoor") or {}).get("ents") or []
-        for t in T.values():
-            if t["id"].endswith(".outdoor_sensor") and outdoor and t["ents"] and t["ents"][0] not in outdoor:
-                out.append({"t": f"{t['n']} weicht vom Haus ab", "x": f"{self._fn(t['ents'][0])} statt {self._fn(outdoor[0])}. Antippen, um den Raum im Messwerk auf einen anderen Sensor umzustellen.", "go": t["go"]})
+        dev = [t for t in T.values() if t["id"].endswith(".outdoor_sensor") and outdoor and t["ents"] and t["ents"][0] not in outdoor]
+        if dev:  # alle abweichenden Räume in EINEM Hinweis, sonst verdrängen sie die übrigen Hinweise
+            house = outdoor[0]
+            ents = list(dict.fromkeys(t["ents"][0] for t in dev))
+            rooms = [t["n"].split(" · ", 1)[-1] for t in dev]
+            def lab(e: str) -> str:  # gleich benannte Sensoren nur an der Entitäts-ID unterscheidbar
+                n = self._fn(e)
+                same = any(self._fn(o) == n for o in [house, *ents] if o != e)
+                return f"{n} ({e})" if same else n
+            src = lab(ents[0]) if len(ents) == 1 else f"{len(ents)} andere Sensoren"
+            who = rooms[0] if len(rooms) == 1 else f"{len(rooms)} Räume"
+            names = "" if len(rooms) == 1 else f" ({', '.join(rooms[:6])}{' …' if len(rooms) > 6 else ''})"
+            out.append({"t": f"Außentemperatur: {who} {'nutzt' if len(rooms) == 1 else 'nutzen'} einen anderen Sensor als das Haus",
+                        "x": f"{who}{names}: {src} · Haus: {lab(house)}. Antippen, um im Raum den Außensensor auf den des Hauses umzustellen.", "go": dev[0]["go"]})
         grid = ((T.get("haus.energy.ent.grid") or {}).get("ents") or [""])[0]
         if grid:
             for t in T.values():
