@@ -1161,3 +1161,18 @@ pakete:
     lounge_text: "Die neue Lounge mit Erfolgen, Rätseln und Mitreden"
     erfolge: keine
     weglassen: Die Sponsor-Lounge bleibt die bisherige lange Seite, ohne Erfolge, Rätsel und Mitreden.
+  - id: kopf-szene-seiten
+    name: "Kopfleiste – Szene auch in Einstellungen, Personen & Standort und Sponsor-Lounge"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n54]
+    commits:
+      next: ["5501bc7"]
+    braucht: [kopf-szene-d]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Einstellungen, Personen & Standort und Lounge behalten den Kopf ohne Szene.
