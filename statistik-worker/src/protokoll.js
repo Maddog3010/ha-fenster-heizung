@@ -12,13 +12,13 @@ export const LOG_MAX_ROWS = 5000;            // Schutz vor Überfüllung: mehr D
 const dayMs = 86400000;
 const S = (ms) => new Date(ms).toISOString().slice(0, 10);
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$/;
+const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:[bn](\d{1,3}))?$/;   /* Build 18: auch next-Versionen (n) */
 const HA_RE = /^\d{4}\.\d{1,2}(?:\.\d{1,2})?(?:b\d{1,3}|\.dev\d{0,12})?$/;
 const T_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const CHAIN_RE = /^[\w-][\w./-]{0,79}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$/;
 const SRC = ["backend", "befehl", "oberflaeche"];
 const DOM = "sensor|binary_sensor|switch|light|climate|cover|fan|input_boolean|input_number|input_select|input_text|input_datetime|number|select|button|lock|media_player|person|device_tracker|zone|weather|sun|automation|script|scene|group|timer|counter|water_heater|humidifier|vacuum|camera|alarm_control_panel|notify|update|event|todo|calendar|image|text|valve|siren";
-const channelOf = (v) => (/b\d+$/.test(v || "") ? "beta" : "stable");
+const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
 const ENT_RE = new RegExp(`\\b(${DOM})\\.[\\p{L}\\p{N}_]+`, "giu");
 /** Zweite Bereinigung auf dem Server: Adressen, Kennungen, Entitäten, Pfade, Schlüssel – falls die Integration etwas übersieht. */
 export const cleanLine = (s, max) => String(s).replace(/[\u0000-\u001f\u007f]/g, " ")
