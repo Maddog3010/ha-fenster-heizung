@@ -28,7 +28,7 @@ export const ENDED_SHOWN_DAYS = 30;        // beendete Umfragen bleiben so lange
 export const ANSWER_KEEP_DAYS = 365;       // Antworten so lange nach Ende aufbewahren
 const SID_RE = /^[0-9a-f]{12}$/;
 const RID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$/;
+const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:[bn](\d{1,3}))?$/;   /* Build 18: auch next-Versionen (n) */
 const CODE_RE = /^T-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TYPES = { one: "Eine Antwort", multi: "Mehrere Antworten", stars: "Sterne", text: "Freitext" };
@@ -166,7 +166,7 @@ export async function surveyAnswer(DB, d, nowMs) {
   if (!d || typeof d !== "object" || Array.isArray(d) || d.schema !== 1) return bad(400, "format");
   const { survey, rid, version, channel, rev } = d;
   if (typeof survey !== "string" || !SID_RE.test(survey) || typeof rid !== "string" || !RID_RE.test(rid)) return bad(400, "format");
-  if (typeof version !== "string" || !VER_RE.test(version) || channel !== (/b\d+$/.test(version) ? "beta" : "stable")) return bad(400, "version");
+  if (typeof version !== "string" || !VER_RE.test(version) || channel !== (/[bn]\d+$/.test(version) ? "beta" : "stable")) return bad(400, "version");
   if (!(await surveysReady(DB))) return bad(404, "unbekannt");
   const s = await getSurvey(DB, survey), today = S(nowMs);
   if (!s) return bad(404, "unbekannt");

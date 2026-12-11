@@ -7,7 +7,7 @@ export const ERR_MAX_BODY = 64 * 1024;
 export const ERR_MIN_GAP = 3600;      // höchstens 1 Bericht pro Kennung und Stunde
 export const ERR_KEEP_DAYS = 90;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$/;
+const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:[bn](\d{1,3}))?$/;   /* Build 18: auch next-Versionen (n) */
 const HA_RE = /^\d{4}\.\d{1,2}(?:\.\d{1,2})?(?:b\d{1,3}|\.dev\d{0,12})?$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Build 6: Kurzzeichen der Module, die man an- und ausschalten kann → Name im Fehlerbericht und Anzeige. Modul 1 und der Kern sind immer an. */
@@ -19,7 +19,7 @@ export const ALWAYS_ON = { "Modul 1": "1 Räume & Heizen", Allgemein: "Allgemein
 const SRC = { backend: "Backend", befehl: "Befehl", oberflaeche: "Oberfläche" };
 export const DEVS = { handy: "Handy", tablet: "Tablet", pc: "Computer", app: "App" };   // Build 12
 const CHAIN_RE = /^[\w-][\w./-]{0,79}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$/;
-const channelOf = (v) => (/b\d+$/.test(v || "") ? "beta" : "stable");
+const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
 /* Zugangsdaten entfernen, auch wenn eine ältere Integration sie noch mitschickt */
 export const scrub = (s) => String(s)
   .replace(/\b(with url: )\S+/gi, "$1<pfad>")
@@ -71,6 +71,15 @@ export function validErrors(d) {
 const S = (ms) => new Date(ms).toISOString().slice(0, 10);
 const dayMs = 86400000;
 
+/* Build 18: Unter welcher Version zählt ein Treffer? Die Integration schickt je Fehler die Versionen mit, in denen er wirklich
+   auftrat („vers“). Der Bericht geht nur einmal am Tag – trat ein Fehler noch in der alten Version auf und wurde danach aktualisiert,
+   trug der nächste Bericht schon die neue Version, und der Fehler galt fälschlich als „wieder da“. Jetzt zählt die neueste Version
+   aus „vers“, die nicht neuer als die Berichtsversion ist; ohne Angabe wie bisher die Berichtsversion. */
+export function hitVersion(x, reportVersion) {
+  const v = (Array.isArray(x && x.vers) ? x.vers : []).filter((y) => typeof y === "string" && VER_RE.test(y) && vcmp(y, reportVersion) <= 0).sort(vcmp);
+  return v.length ? v[v.length - 1] : reportVersion;
+}
+
 export async function dbErrors(DB, p, nowMs) {
   const now = Math.floor(nowMs / 1000), day = S(nowMs);
   const row = await DB.prepare("SELECT last_ts FROM err_reporters WHERE rid=?").bind(p.id).first();
@@ -90,10 +99,10 @@ export async function dbErrors(DB, p, nowMs) {
     b12 ? DB.prepare(
       "INSERT INTO err_hits(day, fp, rid, version, channel, ha, n, dev) VALUES(?,?,?,?,?,?,?,?) " +
       "ON CONFLICT(day, fp, rid) DO UPDATE SET n=err_hits.n+excluded.n, version=excluded.version, ha=excluded.ha, dev=COALESCE(excluded.dev, err_hits.dev)"
-    ).bind(day, x.fp, p.id, p.version, p.channel, p.ha, x.n, x.dev ?? null) : DB.prepare(
+    ).bind(day, x.fp, p.id, hitVersion(x, p.version), p.channel, p.ha, x.n, x.dev ?? null) : DB.prepare(
       "INSERT INTO err_hits(day, fp, rid, version, channel, ha, n) VALUES(?,?,?,?,?,?,?) " +
       "ON CONFLICT(day, fp, rid) DO UPDATE SET n=err_hits.n+excluded.n, version=excluded.version, ha=excluded.ha"
-    ).bind(day, x.fp, p.id, p.version, p.channel, p.ha, x.n),
+    ).bind(day, x.fp, p.id, hitVersion(x, p.version), p.channel, p.ha, x.n),
   ]);
   try { await DB.batch([...st, ...rows(true)]); }
   catch { await DB.batch([...st, ...rows(false)]); }   /* vor migrate-build12.sql: ohne Gerät und Kette – ein Bericht darf daran nie scheitern */

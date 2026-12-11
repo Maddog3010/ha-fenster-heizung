@@ -23,7 +23,7 @@ export const MODULES = { ww: "2 Warmwasser", en: "3 Energie", gs: "4 Gerätestro
 const MAX_BODY = 1024;
 const PING_MIN_GAP = 3600;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$/;
+const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:[bn](\d{1,3}))?$/;   /* Build 18: auch next-Versionen (n) */
 
 // ---------------------------------------------------------------- Versionen
 export function verKey(v) {
@@ -38,7 +38,7 @@ export function cmp(a, b) {
   return 0;
 }
 const desc = (a, b) => cmp(b, a);
-export const channelOf = (v) => (/b\d+$/.test(v || "") ? "beta" : "stable");
+export const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
 
 export function validPing(d) {
   if (!d || typeof d !== "object" || Array.isArray(d) || !SCHEMAS.includes(d.schema)) return null;
