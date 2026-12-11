@@ -1090,3 +1090,18 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Die Kopfleiste in next bleibt ohne Szene, Chat und E-Mail zeigen weiter Emoji.
+  - id: sparschwein-seit-auswahl
+    name: "Modul 3 – Sparschwein: „In Betrieb seit“ als Auswahl Monat/Jahr (Auswahl klappte immer wieder zu)"
+    art: korrektur
+    modul: 3
+    kanal: next
+    versionen: [2026.12.2n52]
+    commits:
+      next: ["25d83f5"]
+    braucht: [sparschwein-2]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Die Monatsauswahl „In Betrieb seit“ im Sparschwein schließt sich beim Bedienen immer wieder.
