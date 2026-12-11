@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b20] - 2026-12-11
+
+Zwanzigste Beta nach Stabil 2026.12.1: Korrektur im Sparschwein.
+
+### Behoben
+- **Modul 3 · Sparschwein „In Betrieb seit“:** Die Monatsauswahl klappte bei jedem neuen Wert aus Home Assistant sofort wieder zu. Statt des Monatsfelds gibt es jetzt zwei Auswahlfelder für Monat und Jahr; ohne Monat gilt Januar. Allgemein bleibt ein offenes Monatsfeld jetzt beim Neuaufbau erhalten
+
 ## [2026.12.2b19] - 2026-12-11
 
 Testversion beta: Messwerte der Wallbox als Entitäten.

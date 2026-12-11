@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b19";
+const FE_VER = "2026.12.2b20";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3352,6 +3352,7 @@ div.rk2pl{cursor:default}
 .m3leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.74rem;color:var(--mut);margin-top:6px}.m3leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
 .m3pt{width:100%;border-collapse:collapse;font-size:.82rem}.m3pt td,.m3pt th{padding:6px 4px;border-top:1px solid var(--line);text-align:right;vertical-align:top}.m3pt th{color:var(--mut);font-weight:600}.m3pt td:first-child,.m3pt th:first-child{text-align:left}.m3pq{color:#fbbf24}
 .m3phow{margin-top:10px;font-size:.8rem;color:var(--mut)}.m3phow summary{cursor:pointer;color:var(--txt,inherit);font-weight:600}
+.m3since{display:inline-flex;gap:6px;flex:none}.m3since select{width:auto;min-width:0}
 .m3py{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.m3py label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--mut)}.m3py .inp{width:100%}.m3py.pre label{flex-direction:column}
 .m3dist{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center}
 .m3dr{position:relative;width:130px;height:130px}.m3dr svg{width:100%;height:100%}.m3dr>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.m3dr b{font-size:1.7rem;line-height:1}.m3dr span{font-size:.72rem;color:var(--mut)}
@@ -5664,7 +5665,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (this._press || (this._hold && Date.now() < this._hold)) { this._prPend = true; return; }
     const sr0 = this.shadowRoot, ae0 = sr0 && sr0.activeElement;
     /* Läuft gerade eine Eingabe (Uhrzeit, Zahl, Text), wird die Seite nicht neu aufgebaut. Home Assistant meldet laufend neue Werte, das würde das Feld mitten im Tippen wegwerfen. Nach dem Verlassen des Feldes wird nachgezogen. */
-    if (ae0 && ((ae0.tagName === "INPUT" && (["time", "date", "number", "text"].includes(ae0.type) || (ae0.dataset.f === "pkq" && !this._pkForce)) && !ae0.classList.contains("stoq")) || (ae0.tagName === "TEXTAREA" && ae0.dataset.f === "kmhist")) && sr0.getElementById("main") && sr0.getElementById("main").contains(ae0)) {
+    if (ae0 && ((ae0.tagName === "INPUT" && (["time", "date", "month", "number", "text"].includes(ae0.type) || (ae0.dataset.f === "pkq" && !this._pkForce)) && !ae0.classList.contains("stoq")) || (ae0.tagName === "TEXTAREA" && ae0.dataset.f === "kmhist")) && sr0.getElementById("main") && sr0.getElementById("main").contains(ae0)) {
       if (this._inHook !== ae0) { this._inHook = ae0; ae0.addEventListener("blur", () => { this._inHook = null; setTimeout(() => this._render(), 0); }, { once: true }); }
       return;
     }
@@ -8331,6 +8332,13 @@ class FensterHeizungPanel extends HTMLElement {
       requestAnimationFrame(step);
     }));
   }
+  /* „In Betrieb seit“ als zwei Auswahlfelder (Monat, Jahr) statt Monatsfeld: Das Monatsfeld des Browsers klappte bei jedem neuen Wert aus Home Assistant wieder zu (2026.12.2b20) */
+  _m3SinceSel(since) {
+    const MN = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    const cy = new Date().getFullYear(), y = since ? +since.slice(0, 4) : 0, mo = since ? +since.slice(5, 7) : 0;
+    const ys = []; for (let k = cy; k >= 2000; k--) ys.push(k);
+    return `<span class="m3since"><select class="inp" data-f="enm3sinceM" aria-label="Monat der Inbetriebnahme"><option value="">Monat</option>${MN.map((n, i) => `<option value="${i + 1}"${mo === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select><select class="inp" data-f="enm3sinceY" aria-label="Jahr der Inbetriebnahme"><option value="">Jahr</option>${ys.map((k) => `<option value="${k}"${y === k ? " selected" : ""}>${k}</option>`).join("")}</select></span>`;
+  }
   _m3PigLook() {
     if (!this._m3On()) return "";
     const m = this._cfg.layout.m3 || {}, cy = new Date().getFullYear(), y0 = m.since ? +m.since.slice(0, 4) : null;
@@ -8339,7 +8347,7 @@ class FensterHeizungPanel extends HTMLElement {
     const years = y0 ? Array.from({ length: cy - y0 }, (_, i) => y0 + i) : [], py = m.py || {}, pre = m.pre || {};
     return `<div class="lsec">${ic("total", 15)}Sparschwein (freiwillig)</div>
       <div class="vrow"><span>Anschaffungskosten der Anlage<small class="mut" style="display:block">In Euro, mit Akku und Montage. Leer: nur der Vorteil.</small></span><input class="inp" style="width:110px" type="number" min="0" step="100" data-f="enm3cost" value="${m.cost ? esc(String(m.cost)) : ""}" placeholder="z. B. 3400"></div>
-      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme. Liegt er vor der Aufzeichnung in Home Assistant, wird die Zeit davor ergänzt.</small></span><input class="inp" style="width:110px" type="month" data-f="enm3since" value="${esc(m.since || "")}"></div>
+      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme. Liegt er vor der Aufzeichnung in Home Assistant, wird die Zeit davor ergänzt.</small></span>${this._m3SinceSel(m.since)}</div>
       <div class="vrow"><span>Einspeisevergütung<small class="mut" style="display:block">ct/kWh. Bei EEG-Anlagen fest für 20 Jahre. Leer: der Wert aus den Haus-Preisen (${num(this._feed(), 2)} ct).</small></span><input class="inp" style="width:110px" type="number" min="0" max="100" step="0.01" data-f="enm3feed" value="${m.feed ? esc(String(m.feed)) : ""}" placeholder="${num(this._feed(), 2)}"></div>
       <div class="vrow"><span>Laufende Kosten im Jahr<small class="mut" style="display:block">Euro, z. B. Versicherung, Wartung, Zählermiete. Wird abgezogen.</small></span><input class="inp" style="width:110px" type="number" min="0" step="10" data-f="enm3run" value="${m.run ? esc(String(m.run)) : ""}" placeholder="0"></div>
       <div class="vrow"><span>Akku-Verluste abziehen<small class="mut" style="display:block">Braucht getrennte Energiezähler für Laden und Entladen.</small></span>${this._sw ? this._sw("enm3bat", "", m.bat !== false, "Akku-Verluste abziehen") : `<button class="gsch ${m.bat !== false ? "sel" : ""}" data-act="enm3bat">${m.bat !== false ? "An" : "Aus"}</button>`}</div>
@@ -30365,6 +30373,10 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       else { const P = { ...(L.m3.pre || {}) }, y = t.dataset.k, w = t.dataset.w, o = { ...(P[y] || {}) }; if (ok && (n > 0 || w === "exp")) o[w] = Math.round(Math.min(1e6, n)); else delete o[w]; if (o.pv > 0) P[y] = o; else delete P[y]; if (Object.keys(P).length) L.m3.pre = P; else delete L.m3.pre; }
       this._saveLayout(); this._render(); return true;
     }
+    if (f === "enm3sinceM" || f === "enm3sinceY") { const L = this._cfg.layout, row = t.closest(".m3since"), g = (k) => { const e = row && row.querySelector(`[data-f="${k}"]`); return e ? String(e.value || "") : ""; };
+      const y = g("enm3sinceY"), mo = g("enm3sinceM") || (y ? "1" : ""); L.m3 = { ...(L.m3 || {}) };
+      if (/^\d{4}$/.test(y)) L.m3.since = `${y}-${String(mo).padStart(2, "0")}`; else delete L.m3.since;
+      this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enm3cost" || f === "enm3since") { const L = this._cfg.layout, v = String(t.value || "").trim(); L.m3 = { ...(L.m3 || {}) }; if (f === "enm3cost") { const n = parseFloat(v.replace(",", ".")); if (isFinite(n) && n > 0) L.m3.cost = Math.round(Math.min(1e6, n)); else delete L.m3.cost; } else if (/^\d{4}-\d{2}$/.test(v)) L.m3.since = v; else delete L.m3.since; this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enname") { E[t.dataset.k] = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 20); this._enSave(true); this._render(); return true; }
     return false;
