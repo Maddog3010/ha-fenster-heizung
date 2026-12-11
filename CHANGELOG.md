@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n48] - 2026-12-11
+
+Achtundvierzigste next-Version nach Stabil 2026.12.1: Ring in den Kacheln von Modul 16. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Modul 16 · Ring in den Kacheln:** Am Handy saß der Fortschrittsring in „Heute erzeugt“ und „Treffsicherheit“ zu klein und nach links oben verrutscht über dem Bild. Er umschließt das Bild jetzt sauber
+- **Statistik-Server (Build 18, im Ordner statistik-worker):** Fehler zählen unter der Version, in der sie wirklich auftraten – ein behobener Fehler galt sonst als „wieder da“, wenn er noch in der alten Version passiert war und erst der nächste Tagesbericht die neue Version trug. Außerdem nimmt der Server jetzt auch next-Versionen an (Statistik, Fehlerberichte, Fehlerprotokoll, Umfragen). Wird mit `npx wrangler deploy` veröffentlicht; an der Integration selbst ändert sich dadurch nichts
+
 ## [2026.12.2n47] - 2026-12-11
 
 Testversion next: Anwesenheit per Kalender und Automation. Nur mit Sponsor Max nutzbar.
