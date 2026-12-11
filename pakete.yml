@@ -1221,3 +1221,18 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Signatur sitzt mitten in der Zeile, Wellen laufen durch die Schrift.
+  - id: sponsor-speichern-fix
+    name: "Sponsor-Lounge – Einstellungen speichern wieder (NameError in sponsor.py), Test auf fehlende Namen"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n56]
+    commits:
+      next: ["0699b34"]
+    braucht: [lounge-2]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Speichern in der Lounge bricht mit „Unknown error“ ab.
