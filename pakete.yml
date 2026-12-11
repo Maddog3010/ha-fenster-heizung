@@ -25,7 +25,7 @@
 stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
-beta: 2026.12.2b18
+beta: 2026.12.2b19
 next: 2026.12.2n48
 
 pakete:
@@ -569,3 +569,18 @@ pakete:
     status: offen
     schon_in_main: [statistik-worker]   # gleicher Stand in main (2026.12.1.7)
     weglassen: Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht.
+  - id: wallbox-messwerte
+    name: "Modul 8 – Messwerte der Wallbox als Entitäten (Ladeleistung, Energie dieser Ladung, Zählerstand, Auto angesteckt)"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2b19]
+    commits:
+      beta: ["8323268"]
+    braucht: [keba-direkt]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Wer von einer eigenen Wallbox-Integration (z. B. „KEBA KeContact“) auf Modul 8 umsteigt, hat Ladeleistung, Session-Energie, Zählerstand und Stecker-Status nicht mehr als Entität für Dashboards und Energie-Dashboard.
