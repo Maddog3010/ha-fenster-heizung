@@ -4,13 +4,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2n54] - 2026-12-11
 
-Vierundfünfzigste next-Version nach Stabil 2026.12.1: Seiten wandern nicht mehr von selbst, Kopf-Szene auch in Einstellungen, Personen & Standort und Sponsor-Lounge. Nur mit Sponsor Max nutzbar.
+Vierundfünfzigste next-Version nach Stabil 2026.12.1: Seiten wandern nicht mehr von selbst, Bilder im Chat auch in Safari, Kopf-Szene auch in Einstellungen, Personen & Standort und Sponsor-Lounge. Nur mit Sponsor Max nutzbar.
 
 ### Geändert
 - **Kopfleiste · Szene auch auf den übrigen Seiten:** Einstellungen (Türkis, Zahnrad), Personen & Standort (Rosé, Person und Ortsmarke) und die Sponsor-Lounge (Gold, Krone) bekommen die Vektor-Szene, die Signatur und die HD-Symbole wie Start und Module. Die Szene bleibt jetzt auch erhalten, wenn sich eine Seite nach dem Laden selbst neu zeichnet
 
 ### Behoben
 - **Kopfleiste · Seite scrollte von selbst:** Seit 2026.12.2n51 wanderte jede Seite bei jedem neuen Wert aus Home Assistant ein Stück nach unten (am Tablet und Desktop gut 30 Pixel). Die Kopf-Szene machte die Kopfleiste erst nach dem Zurücksetzen der Scroll-Position höher, der Browser schob die Seite dann nach. Die Szene wird jetzt vorher aufgelegt, die Position bleibt stehen
+- **Support-Chat · Bild anhängen in Safari:** Auf iPhone, iPad und Mac öffnete sich zwar die Bildauswahl, das gewählte Bild kam aber nicht im Chat an. Das Auswahlfeld hängt jetzt kurz im Dokument, so wie Safari es braucht. Gleich behoben beim CSV-Import in Modul 8, beim Einlesen in der Lounge und bei den Grundriss-Paketen
 
 ## [2026.12.2n53] - 2026-12-11
 

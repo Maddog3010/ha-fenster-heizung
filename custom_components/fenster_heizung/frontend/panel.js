@@ -850,7 +850,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]}];
+const REL = [{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.2n54";
 const CSS_MAIN = `
@@ -13247,7 +13247,7 @@ class FensterHeizungPanel extends HTMLElement {
   _goeOn() { const c = this._wb(); return !!(c && c.ip) && !this._wbNoCard(c); }
   _goeOpen() { if (!this._goeOn()) { this._toast("Zuerst im Store einen go-e Charger verbinden"); return; } this._modal = { type: "wbgoe", step: "pick" }; this._renderModal(); }
   _goePick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
+    const inp = this._fileInp(".csv,text/csv");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const rd = new FileReader();
@@ -18569,8 +18569,20 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
   /* Foto wählen → im Browser auf max. 1280 px verkleinern → JPEG */
+  /* Dateiauswahl: Safari (iPhone, iPad, Mac) löst „change“ nur zuverlässig aus, wenn das Feld im Dokument hängt.
+     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.2n54). */
+  _fileInp(accept) {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept;
+    inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;
+    inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    (document.body || document.documentElement).appendChild(inp);
+    const gone = () => setTimeout(() => { try { inp.remove(); } catch (_) { /* egal */ } }, 0);
+    inp.addEventListener("change", gone); inp.addEventListener("cancel", gone);
+    setTimeout(() => { if (inp.isConnected && !(inp.files && inp.files.length)) inp.remove(); }, 600000);
+    return inp;
+  }
   _supPick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    const inp = this._fileInp("image/*");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const url = URL.createObjectURL(f), img = new Image();
@@ -20171,7 +20183,7 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     if (a === "lgxerfimp") {
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+      const inp = this._fileInp("application/json,.json");
       inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; f.text().then((t) => { let d; try { d = JSON.parse(t); } catch (_) { this._toast("Das ist keine Erfolge-Datei"); return; }
         this._hass.callWS({ type: "fenster_heizung/erfolge_import", daten: d }).then((r) => { this._lgErf = r; this._toast("Erfolge geladen – es zählt je Erfolg der höhere Stand"); this._render(); }).catch((e) => this._toast((e && e.message) || "Das ging nicht")); }); };
       inp.click(); return true;
@@ -27024,7 +27036,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     if (a === "grxpkdi") { const [pid, iid] = String(v).split(":"); this._hass.callWS({ type: "fenster_heizung/gr_set", pack_item_del: [pid, iid] }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
     if (a === "grxpkdel") { this._hass.callWS({ type: "fenster_heizung/gr_set", pack_del: v }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    const inp = this._fileInp(".json,application/json");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 400000) { this._toast("Die Datei ist zu groß für ein Paket."); return; }
       const rd = new FileReader();

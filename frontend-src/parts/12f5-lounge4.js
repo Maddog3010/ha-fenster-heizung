@@ -87,7 +87,7 @@
       return true;
     }
     if (a === "lgxerfimp") {
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+      const inp = this._fileInp("application/json,.json");
       inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; f.text().then((t) => { let d; try { d = JSON.parse(t); } catch (_) { this._toast("Das ist keine Erfolge-Datei"); return; }
         this._hass.callWS({ type: "fenster_heizung/erfolge_import", daten: d }).then((r) => { this._lgErf = r; this._toast("Erfolge geladen – es zählt je Erfolg der höhere Stand"); this._render(); }).catch((e) => this._toast((e && e.message) || "Das ging nicht")); }); };
       inp.click(); return true;

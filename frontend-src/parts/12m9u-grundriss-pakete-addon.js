@@ -45,7 +45,7 @@
     }
     if (a === "grxpkdi") { const [pid, iid] = String(v).split(":"); this._hass.callWS({ type: "fenster_heizung/gr_set", pack_item_del: [pid, iid] }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
     if (a === "grxpkdel") { this._hass.callWS({ type: "fenster_heizung/gr_set", pack_del: v }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    const inp = this._fileInp(".json,application/json");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 400000) { this._toast("Die Datei ist zu groß für ein Paket."); return; }
       const rd = new FileReader();
