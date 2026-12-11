@@ -11,7 +11,7 @@ Einrichtung: siehe `Anleitung_Statistik-Cloudflare-Worker.pdf`. Kurz:
     npx wrangler d1 execute stats --remote --file=schema.sql
     npx wrangler deploy                   # danach Access-Anwendung für dash.… anlegen, TEAM_DOMAIN/POLICY_AUD eintragen, erneut deploy
 
-Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js && node --no-warnings test/test_build15.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
+Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js && node --no-warnings test/test_build15.js && node --no-warnings test/test_build16.js && node --no-warnings test/test_build17.js && node --no-warnings test/test_build18.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
 
 ## Fehler-Statistik (ab 2026.11.4.3b1)
 
@@ -233,3 +233,20 @@ Berechtigung **Actions: Read and write** (sonst nichts), Ablauf nach Wunsch. Der
   sonst kommt ein Link zum Anlegen).
 
 Tests: zusätzlich `node --no-warnings test/test_build17.js`.
+
+## Build 18: richtige Version je Fehler, next-Versionen
+
+- **Fehler zählen unter der Version, in der sie wirklich auftraten.** Die Integration schickt je Fehler die Versionen mit, in denen er
+  vorkam (`vers`). Der Bericht geht nur einmal am Tag – trat ein Fehler noch in der alten Version auf und wurde danach aktualisiert,
+  trug der nächste Bericht schon die neue Version, und ein behobener Fehler galt fälschlich als „wieder da“ (z. B. f9244a9cb65d:
+  aufgetreten in 2026.12.1.3, gemeldet mit 2026.12.1.4). Jetzt zählt die neueste Version aus `vers`, die nicht neuer als die
+  Berichtsversion ist; ohne Angabe wie bisher die Berichtsversion. Die Tages-Meldung (welche Version die Installation nutzt) bleibt
+  bei der Berichtsversion.
+- **next-Versionen (`2026.12.2n47`) werden angenommen** – Versions-Statistik, Fehlerberichte, Fehlerprotokoll und Umfragen. Bisher
+  lehnte der Worker sie als ungültige Version ab: next-Installationen fehlten in der Statistik, ihre Fehler kamen nie an. `n` zählt
+  wie `b` als Vorabversion der nächsten Stabilen (Kanal „beta“, so wie die Integration ihn schickt).
+- Keine Änderung an der Datenbank nötig: einfach neu veröffentlichen (`npx wrangler deploy`).
+- Alte Treffer bleiben, wie sie gespeichert wurden. Den falsch zugeordneten Treffer von f9244a9cb65d korrigiert einmalig:
+
+      npx wrangler d1 execute stats --remote --command "UPDATE err_hits SET version='2026.12.1.3' WHERE fp='f9244a9cb65d' AND version='2026.12.1.4'"
+

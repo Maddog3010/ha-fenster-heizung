@@ -18,7 +18,9 @@ const dget = (env, path, t = tok) => worker.fetch(new Request(`https://dash.x.de
 const ID = () => crypto.randomUUID();
 const today = new Date().toISOString().slice(0, 10);
 const E = (o = {}) => ({ fp: "a1b2c3d4e5f6", src: "befehl", mod: "Modul 1", kind: "invalid_format", where: "heizer_update", msg: "expected str at 'id'. Got #", n: 3, first: today, last: today, vers: ["2026.11.4.1"], ...o });
-const R = (id, errors, o = {}) => ({ schema: 1, id, version: "2026.11.4.1", channel: "stable", ha: "2026.11.2", errors, ...o });
+/* Build 18: Wie die echte Integration – ohne eigene Angabe trat der Fehler in der Version des Berichts auf */
+const R = (id, errors, o = {}) => { const v = o.version || "2026.11.4.1";
+  return { schema: 1, id, version: v, channel: "stable", ha: "2026.11.2", errors: errors.map((x) => (x && Array.isArray(x.vers) && x.vers.length === 1 && x.vers[0] === "2026.11.4.1" && v !== "2026.11.4.1" ? { ...x, vers: ["2026.11.4.1", v] } : x)), ...o }; };
 
 // Prüfung
 const id1 = ID();

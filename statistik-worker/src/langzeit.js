@@ -5,10 +5,10 @@ const dayMs = 86400000;
 const D = (s) => Date.parse(s + "T00:00:00Z");
 const S = (ms) => new Date(ms).toISOString().slice(0, 10);
 const e = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
-const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:b(\d{1,3}))?$/;
+const VER_RE = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(?:[bn](\d{1,3}))?$/;   /* Build 18: auch next-Versionen (n) */
 const vkey = (v) => { const m = VER_RE.exec(v || "") || []; return [+m[1] || 0, +m[2] || 0, +m[3] || 0, +m[4] || 0, m[5] === undefined ? 1 : 0, +m[5] || 0]; };
 const vcmp = (a, b) => { const x = vkey(a), y = vkey(b); for (let i = 0; i < 6; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
-const isBeta = (v) => /b\d+$/.test(v || "");
+const isBeta = (v) => /[bn]\d+$/.test(v || "");
 const fd = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
 export const SNAP_KEEP_DAYS = 730;   // 2 Jahre
 
