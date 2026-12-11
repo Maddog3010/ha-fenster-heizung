@@ -898,6 +898,7 @@
     if (this._grKatApply && sr0) this._grKatApply(sr0); if (this._grFit && sr0) this._grFit(sr0); if (this._grMarkDraw && sr0) this._grMarkDraw(sr0); if (this._grMeasDraw && sr0) this._grMeasDraw(sr0); if (this._grBelDraw && sr0) this._grBelDraw(sr0); if (this._grZrDraw && sr0) this._grZrDraw(sr0); if (this._grWlDraw && sr0) this._grWlDraw(sr0); if (this._grLnDraw && sr0) this._grLnDraw(sr0); if (this._grSchDraw && sr0) this._grSchDraw(sr0); if (this._grGdDraw && sr0) this._grGdDraw(sr0); if (this._grSlDraw && sr0) this._grSlDraw(sr0); if (this._grVbDraw && sr0) this._grVbDraw(sr0);
     if (kqv && sr0) { const q = sr0.querySelector(".grkq"); if (q) { q.value = kqv; q.dispatchEvent(new Event("input", { bubbles: true })); if (kqf) q.focus(); sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; }); } }
     this._dkApply(sr0 && sr0.getElementById("main"));
+    try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene (next) ist nur Schmuck */ }
     this._umfDot();
     const nb = sr0 && sr0.querySelector(".mbar"); if (!nb) { this._mbId = id; return; }
     if (this._mbId !== id || x == null) {

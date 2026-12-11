@@ -1,0 +1,96 @@
+  /* ================= Kopfleiste Variante D (nur next, 2026.12.2n51) =================
+     Vektor-Szene je Modul hinter der Kopfleiste: Akzentfarbe (Lichtfleck, Wellen, Schriftzug, Logo-Ring, Versions-Pille),
+     leise Linienzeichnung als Motiv und große umrandete Modulnummer. Start, Labs und Store ohne Nummer, mit größerem Motiv.
+     Knöpfe der Kopfleiste bekommen Symbole aus dem HD-Symbolsatz (Stil Modul 19) statt Emoji und Strich-Symbolen.
+     Wird nach jedem Neuaufbau auf die vorhandene Kopfleiste gelegt – die Seiten selbst bleiben unverändert. */
+  static KD = {
+    st: [null, "#6f97e8", "#2dd4bf", `<path d="M6 30L32 8l26 22"/><path d="M12 25v31h40V25"/><path d="M27 56V40h10v16"/><path d="M34 16l-6 9h6l-3 7"/>`],
+    gr: [0, "#60a5fa", "#a78bfa", `<rect x="6" y="10" width="52" height="44" rx="2"/><path d="M30 10v18M30 36v18M6 32h16M38 32h20M44 32v22"/><path d="M30 28a8 8 0 0 1 8 8"/>`],
+    fh: [1, "#fb923c", "#38bdf8", `<rect x="8" y="8" width="30" height="38" rx="2"/><path d="M23 8v38M8 27h30"/><path d="M46 46c-3-4 3-6 0-10s3-6 0-10M54 46c-3-4 3-6 0-10s3-6 0-10"/>`],
+    ww: [2, "#f87171", "#38bdf8", `<path d="M26 8c-8 11-13 18-13 25a13 13 0 0 0 26 0c0-7-5-14-13-25z"/><path d="M42 44c4-3 8-3 12 0M42 52c4-3 8-3 12 0M20 34a6 6 0 0 0 6 6"/>`],
+    en: [3, "#facc15", "#22c55e", `<path d="M30 6L16 32h12l-4 24 18-30H30z"/><path d="M46 54V40M53 54V30M60 54V44"/>`],
+    gs: [4, "#fbbf24", "#a78bfa", `<circle cx="40" cy="30" r="16"/><path d="M34 26v6M46 26v6M40 38v3"/><path d="M2 54C14 54 18 44 26 44h4"/><rect x="28" y="40" width="10" height="8" rx="2"/>`],
+    lu: [5, "#67e8f9", "#a5f3fc", `<circle cx="32" cy="32" r="4"/><path d="M32 28c-2-10 4-18 12-16-2 8-6 13-12 16zM36 32c10-2 18 4 16 12-8-2-13-6-16-12zM32 36c2 10-4 18-12 16 2-8 6-13 12-16zM28 32c-10 2-18-4-16-12 8 2 13 6 16 12z"/>`],
+    rb: [6, "#c4b5fd", "#fcd34d", `<rect x="10" y="8" width="38" height="44" rx="2"/><path d="M10 16h38M10 24h38M10 32h38M10 40h38"/><circle cx="54" cy="12" r="6"/>`],
+    wp: [7, "#ef4444", "#38bdf8", `<rect x="6" y="14" width="44" height="36" rx="4"/><circle cx="24" cy="32" r="11"/><path d="M24 21v22M13 32h22M17 25l14 14M31 25L17 39"/><path d="M40 22h4M40 28h4M40 34h4"/><path d="M54 24c3 4-3 6 0 10s-3 6 0 10"/>`],
+    ev: [8, "#60a5fa", "#34d399", `<path d="M6 40l6-12c1-3 3-4 6-4h20c3 0 5 1 7 4l7 12v8H6z"/><circle cx="16" cy="48" r="5"/><circle cx="44" cy="48" r="5"/><path d="M52 40c6 0 8-6 8-14V12"/><path d="M57 12h6"/>`],
+    wx: [9, "#38bdf8", "#c7d2fe", `<path d="M14 38a9 9 0 0 1 2-17.8A13 13 0 0 1 41 17a10 10 0 0 1 9 11 8 8 0 0 1-2 10z"/><path d="M20 46l-3 7M30 46l-3 7M40 46l-3 7"/>`],
+    ga: [10, "#4ade80", "#38bdf8", `<path d="M32 54V30"/><path d="M32 36c-12 0-18-8-18-18 10 0 18 6 18 18zM32 30c0-12 7-18 18-18 0 10-6 18-18 18z"/><path d="M52 40c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z"/>`],
+    sf: [11, "#f43f5e", "#fda4af", `<path d="M32 6l20 8v14c0 14-9 22-20 28C21 50 12 42 12 28V14z"/><path d="M24 30l6 6 11-12"/>`],
+    pl: [12, "#06b6d4", "#fb923c", `<path d="M4 40c5-4 9-4 14 0s9 4 14 0 9-4 14 0 9 4 14 0M4 50c5-4 9-4 14 0s9 4 14 0 9-4 14 0 9 4 14 0"/><rect x="40" y="6" width="8" height="24" rx="4"/><circle cx="44" cy="30" r="6"/>`],
+    bt: [13, "#a78bfa", "#4ade80", `<rect x="8" y="16" width="42" height="30" rx="5"/><path d="M54 26v10"/><path d="M14 22h10v18H14zM28 22h10v18H28z"/>`],
+    dt: [14, "#e879f9", "#fbbf24", `<path d="M4 50h56"/><path d="M6 44h8v-10h8v-14h8v20h8v-8h8v12h8v-26h6"/>`],
+    wa: [15, "#94a3b8", "#fbbf24", `<path d="M40 8a12 12 0 0 0-11 16L8 45l7 7 21-21a12 12 0 0 0 16-11l-7 4-5-5z"/><rect x="40" y="38" width="20" height="18" rx="2"/><path d="M40 44h20M46 34v6M54 34v6"/>`],
+    sp: [16, "#fde047", "#fb923c", `<circle cx="20" cy="18" r="9"/><path d="M20 3v4M5 18h4M9 7l3 3M31 7l-3 3"/><path d="M22 56l6-24h30l-6 24z"/><path d="M25 44h30M40 32l-3 24"/>`],
+    mu: [17, "#84cc16", "#a3a3a3", `<path d="M14 18h36M26 18v-5h12v5"/><path d="M17 18l3 36h24l3-36"/><path d="M27 26v20M37 26v20"/>`],
+    li: [18, "#fde68a", "#fbbf24", `<path d="M22 40c-6-4-9-10-9-16a19 19 0 0 1 38 0c0 6-3 12-9 16v6H22z"/><path d="M24 52h16M27 58h10M32 24v10"/>`],
+    ef: [19, "#2dd4bf", "#fbbf24", `<circle cx="12" cy="20" r="7"/><circle cx="52" cy="20" r="7"/><circle cx="32" cy="48" r="8"/><path d="M18 24C26 32 28 36 28 41M46 24C38 32 36 36 36 41M19 20h26"/>`],
+    abrechnung: [20, "#34d399", "#fbbf24", `<path d="M14 6h36v52l-6-4-6 4-6-4-6 4-6-4-6 4z"/><path d="M22 18h20M22 26h20M22 34h12"/>`],
+    saugroboter: [21, "#c084fc", "#67e8f9", `<circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="8"/><path d="M14 22a20 20 0 0 1 32 0M50 10l6-4M54 16h8"/>`],
+    mk: [23, "#f472b6", "#a78bfa", `<path d="M22 46V12l30-6v34"/><circle cx="16" cy="46" r="6"/><circle cx="46" cy="40" r="6"/><path d="M22 22l30-6"/>`],
+    lb: [null, "#8b5cf6", "#c4b5fd", `<path d="M24 6h16M27 6v16L12 50a5 5 0 0 0 4 7h32a5 5 0 0 0 4-7L37 22V6"/><path d="M17 42h30"/><circle cx="28" cy="48" r="2"/><circle cx="38" cy="50" r="1.5"/>`],
+    so: [null, "#f59e0b", "#fde68a", `<path d="M12 20h40l-4 36H16z"/><path d="M22 26v-8a10 10 0 0 1 20 0v8"/>`],
+  };
+  _kdOn() { return vnext(this._ver) && !this._tmOn(); }
+  /* Welcher Bereich ist offen? Einstellungen, Personen und Lounge haben eigene Köpfe und bleiben ohne Szene. */
+  _kdKey() {
+    if (this._blOn && this._blOn()) return null;
+    if (this._igOpen && this._admin()) return "so";
+    if (this._ortOpen && this._admin()) return null;
+    if (this._labOpen && this._admin()) return "lb";
+    if (this._stOpen && this._admin()) return null;
+    if (this._loOpen) return null;
+    const id = this._mdActive();
+    return this.constructor.KD[id] ? id : null;
+  }
+  /* Szene in echter Pixelgröße der Kopfleiste (keine Verzerrung); zwischengespeichert, solange Bereich und Größe gleich bleiben */
+  _kdScene(k, w, h, nar) {
+    const key = `${k}|${w}|${h}|${nar ? 1 : 0}`;
+    if (this._kdC && this._kdC.k === key) return this._kdC.s;
+    const [n, a, b, mot] = this.constructor.KD[k], u = "kd" + (this.constructor._kdN = ((this.constructor._kdN || 0) + 1) % 1e6) + "_";
+    const y0 = h * 0.72, f = (v) => v.toFixed(0);
+    let waves = "";
+    for (let i = 0; i < 3; i++) { const o = i * h * 0.08;
+      waves += `<path d="M0 ${f(y0 + o)} C${f(w * .16)} ${f(y0 - h * .16 + o)} ${f(w * .3)} ${f(y0 + h * .12 + o)} ${f(w * .46)} ${f(y0 - h * .02 + o)} S${f(w * .76)} ${f(y0 - h * .18 + o)} ${f(w)} ${f(y0 - h * .06 + o)}" stroke="url(#${u}w)" stroke-width="${(1.6 - i * .45).toFixed(2)}" opacity="${(1 - i * .3).toFixed(2)}"/>`; }
+    let ms = Math.min(1.7, h / (nar ? 104 : 70)), mx = nar ? w * .4 : w * .62, my = nar ? h * .12 : 4;
+    if (n == null) { ms *= 1.25; mx += nar ? 30 : w * .08; my -= 8; }
+    const num = n == null ? "" : `<text x="${f(w - 14)}" y="${f(h - 6)}" text-anchor="end" font-weight="900" font-size="${f(nar ? h * .76 : h * 1.25)}" fill="none" stroke="${a}" stroke-opacity=".15" stroke-width="1.4">${String(n).padStart(2, "0")}</text>`;
+    const s = `<svg class="kdsc" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><defs>`
+      + `<radialGradient id="${u}g" cx=".1" cy=".65" r=".55"><stop offset="0" stop-color="${a}" stop-opacity=".22"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>`
+      + `<radialGradient id="${u}h" cx=".85" cy=".1" r=".45"><stop offset="0" stop-color="${b}" stop-opacity=".12"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`
+      + `<linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset=".4" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${b}" stop-opacity=".4"/></linearGradient></defs>`
+      + `<rect width="${w}" height="${h}" fill="url(#${u}g)"/><rect width="${w}" height="${h}" fill="url(#${u}h)"/><g fill="none">${waves}</g>`
+      + `<g transform="translate(${f(mx)} ${f(my)}) scale(${ms.toFixed(2)})" fill="none" stroke="${a}" stroke-opacity="${nar ? ".24" : ".18"}" stroke-width="${(2.2 / ms).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${mot}</g>${num}</svg>`;
+    this._kdC = { k: key, s };
+    return s;
+  }
+  /* Symbol in einem Knopf gegen ein HD-Symbol tauschen (nur einmal je Knopf) */
+  _kdIco(el, k, s = 20) { if (!el || el.dataset.kdi) return; el.dataset.kdi = "1"; el.insertAdjacentHTML("afterend", this._gx(k, s)); el.remove(); }
+  _kdApply(sr) {
+    if (!sr) return;
+    const bar = sr.querySelector("#main .bar");
+    if (!bar) return;
+    const k = this._kdOn() ? this._kdKey() : null;
+    if (!k) { bar.classList.remove("kd"); const o = bar.querySelector(":scope > .kdsz"); if (o) o.remove(); return; }
+    const [, a] = this.constructor.KD[k], nar = bar.classList.contains("nar");
+    bar.classList.add("kd"); bar.style.setProperty("--kd", a);
+    const w = Math.max(240, Math.round(bar.clientWidth)), h = Math.max(56, Math.round(bar.clientHeight));
+    let box = bar.querySelector(":scope > .kdsz");
+    if (!box) { box = document.createElement("div"); box.className = "kdsz"; bar.prepend(box); }
+    const s = this._kdScene(k, w, h, nar);
+    if (box.dataset.k !== this._kdC.k) { box.innerHTML = s; box.dataset.k = this._kdC.k; }
+    /* Knöpfe: HD-Symbole wie in Modul 19 */
+    bar.querySelectorAll('.kc[data-act="supopen"] > span[aria-hidden]').forEach((e) => this._kdIco(e, "chat"));
+    bar.querySelectorAll('.kc[data-act="supmail"] > span[aria-hidden]').forEach((e) => this._kdIco(e, "mail"));
+    bar.querySelectorAll('.pillbtn[data-act="mdst"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "tune"));
+    bar.querySelectorAll('.pillbtn[data-act="edit"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "pencil"));
+    bar.querySelectorAll('.pillbtn[data-act="tmopen"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "tablet"));
+    bar.querySelectorAll(".pillbtn.spnb .spnstar:not(.sun):not(.snow)").forEach((e) => this._kdIco(e, "star"));
+    bar.querySelectorAll(".hzbk > svg:not(.gx)").forEach((e) => this._kdIco(e, "house", 24));
+    /* Größe ändert sich (Drehen, Fenster ziehen): Szene neu zeichnen */
+    if (!this._kdRO && window.ResizeObserver) {
+      this._kdRO = new ResizeObserver(() => { const r = this.shadowRoot; if (r) { const b = r.querySelector("#main .bar.kd"); if (b && b.querySelector(".kdsz") && Math.abs(b.clientWidth - (this._kdW || 0)) > 2) { this._kdW = b.clientWidth; this._kdApply(r); } } });
+      this._kdRO.observe(this);
+    }
+    this._kdW = bar.clientWidth;
+  }

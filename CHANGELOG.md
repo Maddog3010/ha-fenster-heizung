@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n51] - 2026-12-11
+
+Einundfünfzigste next-Version nach Stabil 2026.12.1: neue Kopfleiste mit Szene je Modul. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Kopfleiste · Szene je Modul (Variante D):** Hinter der Kopfleiste liegt jetzt eine leise Vektor-Szene in der Farbe des Bereichs – Lichtfleck, Energie-Wellen, eine Linienzeichnung als Motiv (z. B. Stecker bei Gerätestrom, Wolke bei Wetter, Blätter beim Garten) und die große, nur umrandete Modulnummer. Schriftzug „Strom & Wärme“, Logo-Ring und Versions-Pille nehmen die Modulfarbe an; die NEXT-Plakette bleibt blau. Gilt für Start, Modul 0–21, Modul 23, Labs und Store, am Handy und am Desktop (dort als Karte)
+- **Kopfleiste · Symbole im Stil von Modul 19:** Chat und E-Mail zeigen keine Emoji mehr, sondern HD-Symbole; ebenso Einstellungen, Anpassen, Tablet-Modus, der Sponsor-Stern und das Haus im Start-Knopf. Fünf Symbole sind neu im HD-Symbolsatz: Chat, E-Mail, Einstellungen, Anpassen, Kopieren
+
 ## [2026.12.2n50] - 2026-12-11
 
 Fünfzigste next-Version nach Stabil 2026.12.1: Messwerte der Wallbox als Entitäten. Nur mit Sponsor Max nutzbar.
