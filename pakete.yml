@@ -26,7 +26,7 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n48
+next: 2026.12.2n49
 
 pakete:
 
@@ -972,9 +972,9 @@ pakete:
     art: optik
     modul: alle
     kanal: next
-    versionen: [2026.12.2n42, 2026.12.2n43]
+    versionen: [2026.12.2n42, 2026.12.2n43, 2026.12.2n49]
     commits:
-      next: ["d3e8513", "55522e7", "465cc21"]
+      next: ["d3e8513", "55522e7", "465cc21", "a33a860"]
     braucht: []
     ruhend: []
     risiko: mittel
