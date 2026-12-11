@@ -268,6 +268,7 @@ div.rk2pl{cursor:default}
 .m3leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.74rem;color:var(--mut);margin-top:6px}.m3leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
 .m3pt{width:100%;border-collapse:collapse;font-size:.82rem}.m3pt td,.m3pt th{padding:6px 4px;border-top:1px solid var(--line);text-align:right;vertical-align:top}.m3pt th{color:var(--mut);font-weight:600}.m3pt td:first-child,.m3pt th:first-child{text-align:left}.m3pq{color:#fbbf24}
 .m3phow{margin-top:10px;font-size:.8rem;color:var(--mut)}.m3phow summary{cursor:pointer;color:var(--txt,inherit);font-weight:600}
+.m3since{display:inline-flex;gap:6px;flex:none}.m3since select{width:auto;min-width:0}
 .m3py{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.m3py label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--mut)}.m3py .inp{width:100%}.m3py.pre label{flex-direction:column}
 .m3dist{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center}
 .m3dr{position:relative;width:130px;height:130px}.m3dr svg{width:100%;height:100%}.m3dr>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.m3dr b{font-size:1.7rem;line-height:1}.m3dr span{font-size:.72rem;color:var(--mut)}

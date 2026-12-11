@@ -234,6 +234,13 @@
       requestAnimationFrame(step);
     }));
   }
+  /* „In Betrieb seit“ als zwei Auswahlfelder (Monat, Jahr) statt Monatsfeld: Das Monatsfeld des Browsers klappte bei jedem neuen Wert aus Home Assistant wieder zu (2026.12.2b20) */
+  _m3SinceSel(since) {
+    const MN = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    const cy = new Date().getFullYear(), y = since ? +since.slice(0, 4) : 0, mo = since ? +since.slice(5, 7) : 0;
+    const ys = []; for (let k = cy; k >= 2000; k--) ys.push(k);
+    return `<span class="m3since"><select class="inp" data-f="enm3sinceM" aria-label="Monat der Inbetriebnahme"><option value="">Monat</option>${MN.map((n, i) => `<option value="${i + 1}"${mo === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select><select class="inp" data-f="enm3sinceY" aria-label="Jahr der Inbetriebnahme"><option value="">Jahr</option>${ys.map((k) => `<option value="${k}"${y === k ? " selected" : ""}>${k}</option>`).join("")}</select></span>`;
+  }
   _m3PigLook() {
     if (!this._m3On()) return "";
     const m = this._cfg.layout.m3 || {}, cy = new Date().getFullYear(), y0 = m.since ? +m.since.slice(0, 4) : null;
@@ -242,7 +249,7 @@
     const years = y0 ? Array.from({ length: cy - y0 }, (_, i) => y0 + i) : [], py = m.py || {}, pre = m.pre || {};
     return `<div class="lsec">${ic("total", 15)}Sparschwein (freiwillig)</div>
       <div class="vrow"><span>Anschaffungskosten der Anlage<small class="mut" style="display:block">In Euro, mit Akku und Montage. Leer: nur der Vorteil.</small></span><input class="inp" style="width:110px" type="number" min="0" step="100" data-f="enm3cost" value="${m.cost ? esc(String(m.cost)) : ""}" placeholder="z. B. 3400"></div>
-      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme. Liegt er vor der Aufzeichnung in Home Assistant, wird die Zeit davor ergänzt.</small></span><input class="inp" style="width:110px" type="month" data-f="enm3since" value="${esc(m.since || "")}"></div>
+      <div class="vrow"><span>In Betrieb seit<small class="mut" style="display:block">Monat der Inbetriebnahme. Liegt er vor der Aufzeichnung in Home Assistant, wird die Zeit davor ergänzt.</small></span>${this._m3SinceSel(m.since)}</div>
       <div class="vrow"><span>Einspeisevergütung<small class="mut" style="display:block">ct/kWh. Bei EEG-Anlagen fest für 20 Jahre. Leer: der Wert aus den Haus-Preisen (${num(this._feed(), 2)} ct).</small></span><input class="inp" style="width:110px" type="number" min="0" max="100" step="0.01" data-f="enm3feed" value="${m.feed ? esc(String(m.feed)) : ""}" placeholder="${num(this._feed(), 2)}"></div>
       <div class="vrow"><span>Laufende Kosten im Jahr<small class="mut" style="display:block">Euro, z. B. Versicherung, Wartung, Zählermiete. Wird abgezogen.</small></span><input class="inp" style="width:110px" type="number" min="0" step="10" data-f="enm3run" value="${m.run ? esc(String(m.run)) : ""}" placeholder="0"></div>
       <div class="vrow"><span>Akku-Verluste abziehen<small class="mut" style="display:block">Braucht getrennte Energiezähler für Laden und Entladen.</small></span>${this._sw ? this._sw("enm3bat", "", m.bat !== false, "Akku-Verluste abziehen") : `<button class="gsch ${m.bat !== false ? "sel" : ""}" data-act="enm3bat">${m.bat !== false ? "An" : "Aus"}</button>`}</div>
