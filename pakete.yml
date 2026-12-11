@@ -25,7 +25,7 @@
 stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
-beta: 2026.12.2b23
+beta: 2026.12.2b24
 next: 2026.12.2n48
 
 pakete:
@@ -34,6 +34,21 @@ pakete:
   # OFFEN – kann in die nächste stabile Version
   # ================================================================
 
+  - id: m8-kilometerstand-anpassen
+    name: "Modul 8 – Laden unterwegs mit Kilometerstand und Ändern, Statistik per „Anpassen“ ordnen"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2b24]
+    commits:
+      beta: ["e31c811"]
+    braucht: [m8-unterwegs-speicher]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Laden unterwegs fragt wieder die gefahrenen Kilometer, Einträge lassen sich nur löschen, und die Statistik hat feste Reihenfolge.
   - id: m8-unterwegs-speicher
     name: "Modul 8 – Laden unterwegs in Home Assistant speichern (gilt auf allen Geräten)"
     art: funktion
