@@ -29,7 +29,7 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n54
+next: 2026.12.2n55
 
 pakete:
 
@@ -1131,9 +1131,9 @@ pakete:
     art: technik
     modul: alle
     kanal: next
-    versionen: [2026.12.2n53]
+    versionen: [2026.12.2n53, 2026.12.2n55]
     commits:
-      next: ["8022ad7"]
+      next: ["8022ad7", "bcc2586"]
     braucht: []
     ruhend: []
     risiko: gering
@@ -1148,9 +1148,9 @@ pakete:
     art: funktion
     modul: alle
     kanal: next
-    versionen: [2026.12.2n53]
+    versionen: [2026.12.2n53, 2026.12.2n55]
     commits:
-      next: ["d06c5d9"]
+      next: ["d06c5d9", "0f74ba9"]
     braucht: [statistik-build19]
     ruhend: []
     risiko: hoch
