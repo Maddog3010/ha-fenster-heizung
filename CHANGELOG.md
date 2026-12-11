@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n60] - 2026-12-11
+
+Sechzigste next-Version nach Stabil 2026.12.1: Laden unterwegs mit Kilometerstand und Ändern, Statistik in Modul 8 anpassbar.
+
+### Neu
+- **Modul 8 · Statistik anpassen:** Im Register Statistik gibt es jetzt „Anpassen“ wie in Modul 4. Kennzahlen, Kilometer & Verbrauch, Geladen je Tag, Ladungen, Fahrzeuge & Karten und Ladung unterwegs lassen sich am Griff verschieben und mit dem Auge ausblenden. „Zurücksetzen“ stellt die Reihenfolge wieder her. Die Anordnung gilt für alle Nutzer.
+- **Modul 8 · Laden unterwegs ändern:** Jeder Eintrag hat einen Stift. Datum, Ort, kWh und Betrag lassen sich nachträglich ändern.
+
+### Geändert
+- **Modul 8 · Laden unterwegs:** Statt „Gefahrene km“ trägst du den Kilometerstand vom Auto ein. Die Strecke seit dem letzten Stand wird auf die Tage dazwischen verteilt und zählt in den Kilometer-Karten. Ein kleinerer Stand als der letzte wird abgelehnt. Fahrzeuge mit Kilometer-Sensor brauchen das Feld nicht.
+
 ## [2026.12.2n59] - 2026-12-11
 
 Neunundfünfzigste next-Version nach Stabil 2026.12.1: Die Einträge für Laden unterwegs liegen jetzt in Home Assistant.
