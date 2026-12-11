@@ -45,10 +45,10 @@ export function roadmapOf(plan) {
 
 export async function wishList(DB, rid = "") {
   if (!(await wishesReady(DB))) return { ok: true, wishes: [], roadmap: roadmapOf(await kvGet(DB, "rel_plan")), mine: [] };
-  const rows = (await DB.prepare("SELECT w.id, w.text, w.status, w.done_in, COALESCE((SELECT SUM(v.w) FROM wvotes v WHERE v.wid=w.id),0) votes FROM wishes w WHERE w.status IN ('offen','geplant','umgesetzt') ORDER BY CASE w.status WHEN 'umgesetzt' THEN 1 ELSE 0 END, votes DESC, w.created DESC LIMIT ?").bind(WISH_OPEN_CAP).all()).results;
+  const rows = (await DB.prepare("SELECT w.id, w.text, w.status, w.done_in, w.created, COALESCE((SELECT SUM(v.w) FROM wvotes v WHERE v.wid=w.id),0) votes FROM wishes w WHERE w.status IN ('offen','arbeit','geplant','umgesetzt') ORDER BY CASE w.status WHEN 'umgesetzt' THEN 1 ELSE 0 END, votes DESC, w.created DESC LIMIT ?").bind(WISH_OPEN_CAP).all()).results;
   const mine = RID_RE.test(rid) ? (await DB.prepare("SELECT wid FROM wvotes WHERE rid=?").bind(rid).all()).results.map((r) => r.wid) : [];
   const pend = RID_RE.test(rid) ? (await DB.prepare("SELECT COUNT(*) n FROM wishes WHERE rid=? AND status='neu'").bind(rid).first()).n : 0;
-  return { ok: true, wishes: rows.map((r) => ({ id: r.id, text: r.text, status: r.status, votes: r.votes, done_in: r.done_in || "" })), roadmap: roadmapOf(await kvGet(DB, "rel_plan")), mine, pending: pend };
+  return { ok: true, wishes: rows.map((r) => ({ id: r.id, text: r.text, status: r.status, votes: r.votes, done_in: r.done_in || "", ts: String(r.created || "").slice(0, 10) })), roadmap: roadmapOf(await kvGet(DB, "rel_plan")), mine, pending: pend };
 }
 
 export async function wishVote(DB, d, nowMs) {
@@ -57,7 +57,7 @@ export async function wishVote(DB, d, nowMs) {
   if (typeof d.rid !== "string" || !RID_RE.test(d.rid) || typeof d.id !== "string" || !WID_RE.test(d.id)) return bad(400, "format");
   if (!(await wishesReady(DB))) return bad(404, "unbekannt");
   const w = await DB.prepare("SELECT status FROM wishes WHERE id=?").bind(d.id).first();
-  if (!w || w.status !== "offen") return bad(404, "unbekannt");
+  if (!w || !["offen", "arbeit", "geplant"].includes(w.status)) return bad(404, "unbekannt");
   const now = Math.floor(nowMs / 1000);
   const last = await DB.prepare("SELECT MAX(ts) t FROM wvotes WHERE rid=?").bind(d.rid).first();
   if (last && last.t && now - last.t < WISH_VOTE_GAP) return bad(429, "too_many");
@@ -94,7 +94,7 @@ export async function wishDash({ DB, form }) {
   if (form) {
     const id = String(form.get("id") || ""), act = String(form.get("act") || "");
     if (!WID_RE.test(id)) return { code: 400 };
-    const map = { frei: "offen", ab: "abgelehnt", plan: "geplant", fertig: "umgesetzt", zurueck: "neu" };
+    const map = { frei: "offen", ab: "abgelehnt", plan: "geplant", arbeit: "arbeit", fertig: "umgesetzt", zurueck: "neu" };
     if (act === "del") await DB.prepare("DELETE FROM wishes WHERE id=?").bind(id).run();
     else if (map[act]) {
       const done = act === "fertig" ? clean(form.get("done_in")).slice(0, 30) : "";
@@ -107,10 +107,11 @@ export async function wishDash({ DB, form }) {
   const btn = (id, act, t, extra = "") => `<form method="post" style="display:inline"><input type="hidden" name="id" value="${e(id)}"><input type="hidden" name="act" value="${act}">${extra}<button>${t}</button></form>`;
   const card = (title, list, fn) => `<div class="c"><h2>${title} <small>${list.length}</small></h2>${list.length ? list.map(fn).join("") : `<div class="empty">Nichts.</div>`}</div>`;
   const line = (r) => `<div class="rp" style="cursor:default"><div><b>${e(r.text)}</b><br><small>${dmy(r.created)}${r.mx ? " · von Max" : ""}${r.status !== "neu" ? ` · ${r.votes} Punkte (${r.n} Stimmen)` : ""}${r.done_in ? ` · in ${e(r.done_in)}` : ""}</small></div></div>`;
-  const neu = rows.filter((r) => r.status === "neu"), off = rows.filter((r) => r.status === "offen"), pl = rows.filter((r) => r.status === "geplant"), um = rows.filter((r) => r.status === "umgesetzt");
+  const neu = rows.filter((r) => r.status === "neu"), off = rows.filter((r) => r.status === "offen"), pl = rows.filter((r) => r.status === "geplant"), ar = rows.filter((r) => r.status === "arbeit"), um = rows.filter((r) => r.status === "umgesetzt");
   const html = `${ok}${card("Neue Ideen – zur Prüfung", neu, (r) => `${line(r)}<div>${btn(r.id, "frei", "Freigeben")} ${btn(r.id, "ab", "Ablehnen")}</div>`)}
-${card("Offen – es wird abgestimmt", off, (r) => `${line(r)}<div>${btn(r.id, "plan", "Geplant")} ${btn(r.id, "fertig", "Umgesetzt", `<input name="done_in" placeholder="Version" size="10">`)} ${btn(r.id, "ab", "Ablehnen")} ${btn(r.id, "zurueck", "Zurück zur Prüfung")}</div>`)}
-${card("Geplant", pl, (r) => `${line(r)}<div>${btn(r.id, "fertig", "Umgesetzt", `<input name="done_in" placeholder="Version" size="10">`)} ${btn(r.id, "frei", "Wieder offen")}</div>`)}
+${card("Offen – es wird abgestimmt", off, (r) => `${line(r)}<div>${btn(r.id, "plan", "Geplant")} ${btn(r.id, "arbeit", "In Arbeit")} ${btn(r.id, "fertig", "Umgesetzt", `<input name="done_in" placeholder="Version" size="10">`)} ${btn(r.id, "ab", "Ablehnen")} ${btn(r.id, "zurueck", "Zurück zur Prüfung")}</div>`)}
+${card("In Arbeit", ar, (r) => `${line(r)}<div>${btn(r.id, "fertig", "Umgesetzt", `<input name="done_in" placeholder="Version" size="10">`)} ${btn(r.id, "plan", "Zurück auf geplant")} ${btn(r.id, "frei", "Wieder offen")}</div>`)}
+${card("Geplant", pl, (r) => `${line(r)}<div>${btn(r.id, "arbeit", "In Arbeit")} ${btn(r.id, "fertig", "Umgesetzt", `<input name="done_in" placeholder="Version" size="10">`)} ${btn(r.id, "frei", "Wieder offen")}</div>`)}
 ${card("Umgesetzt", um, (r) => `${line(r)}<div>${btn(r.id, "frei", "Wieder offen")} ${btn(r.id, "del", "Löschen")}</div>`)}`;
   return { html };
 }

@@ -47,6 +47,8 @@ assert.equal((await wishVote(DB, { schema: 1, rid: R2, id: id2 }, t0 + 40000)).c
 // Umgesetzt mit Version
 await wishDash({ DB, form: form({ id, act: "fertig", done_in: "2026.12.2b3" }) });
 assert.equal((await get("/v1/wishes")).wishes[0].done_in, "2026.12.2b3");
+assert.match((await get("/v1/wishes")).wishes[0].ts, /^\d{4}-\d\d-\d\d$/);
+{ const i3 = (await DB.prepare("SELECT id FROM wishes WHERE status='umgesetzt'").first()).id; await wishDash({ DB, form: form({ id: i3, act: "arbeit" }) }); assert.equal((await get("/v1/wishes")).wishes[0].status, "arbeit"); await wishDash({ DB, form: form({ id: i3, act: "fertig", done_in: "2026.12.2b3" }) }); }
 // Vergessen löscht Stimmen und trennt Ideen vom Code
 const { wishForget } = await import("../src/wuensche.js");
 await wishForget(DB, { rid: R2 });
