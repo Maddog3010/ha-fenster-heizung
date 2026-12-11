@@ -315,6 +315,28 @@
     "advent_zuruecksetzen": {
       "name": "Reset advent calendar",
       "description": "Closes all doors of this year again. Developer access only."
+    },
+    "anwesenheit_setzen": {
+      "name": "Set presence (module 1)",
+      "description": "Switches the house to home, away or vacation – e.g. from an automation with a calendar trigger.",
+      "fields": {
+        "modus": {
+          "name": "Mode",
+          "description": "zu_hause, abwesend or urlaub."
+        },
+        "von": {
+          "name": "From",
+          "description": "Vacation only: first day (empty = today)."
+        },
+        "bis": {
+          "name": "Until",
+          "description": "Vacation only: last day."
+        },
+        "temperatur": {
+          "name": "Setback temperature",
+          "description": "Optional: temperature while away or on vacation."
+        }
+      }
     }
   },
   "issues": {

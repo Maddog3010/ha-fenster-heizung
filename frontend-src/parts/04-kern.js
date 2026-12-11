@@ -266,7 +266,7 @@ class FensterHeizungPanel extends HTMLElement {
     <path d="M150 50l36 36" stroke="#ecfeff" stroke-width="4" stroke-linecap="round"/></svg>`;
   }
 
-  _pres() { return { mode: "home", temp: 16, preheat: true, preheat_time: "12:00", auto: true, persons: [], away_after: 30, ...(this._cfg.presence || {}) }; }
+  _pres() { return { mode: "home", temp: 16, preheat: true, preheat_time: "12:00", auto: true, persons: [], away_after: 30, cal: "", cal_pre: 120, cal_kw: "", ...(this._cfg.presence || {}) }; }
   _away() { const p = this._pres(); return (p.effective ?? p.mode) !== "home"; }
   _fmtD(iso) { return iso ? new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : "–"; }
 

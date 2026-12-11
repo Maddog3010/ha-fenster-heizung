@@ -111,7 +111,7 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["switch", "sensor", "binary_sensor", "button"]
+PLATFORMS = ["switch", "sensor", "binary_sensor", "button", "select"]
 RECHECK_SECONDS = 300
 PENDING_SECONDS = 60  # so oft wird ein Thermostat, das beim Zurückstellen nicht erreichbar war, erneut versucht
 PENDING_TRIES = 120  # … höchstens so oft (2 Stunden)
@@ -1410,6 +1410,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "presence" not in store:
         store["presence"] = PresenceManager(hass)
         await store["presence"].async_start()
+        try:
+            from .presence import async_register_services as pres_services
+            pres_services(hass)  # Dienst anwesenheit_setzen für eigene Automationen
+        except Exception:  # noqa: BLE001 - Dienste sind ein Zusatz, der Start darf daran nie scheitern
+            _LOGGER.warning("Dienst anwesenheit_setzen nicht angemeldet", exc_info=True)
     if "general" not in store:
         store["general"] = GeneralManager(hass)
         await store["general"].async_start()
