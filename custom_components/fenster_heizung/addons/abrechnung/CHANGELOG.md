@@ -1,5 +1,10 @@
 # Modul 20 Abrechnungen
 
+## 1.7 Build 1 – 2026-12-11 (Stabil)
+- **Alle Einträge der Fahrtkosten:** Unter „Letzte Einträge“ öffnet „Alle Einträge anzeigen“ die vollständige Liste aller Tankvorgänge, Ladungen, Kilometerstände und Fixkosten – mit Filter nach Fahrzeug, Art und Jahr, nach Monaten gruppiert und mit Summen (Betrag, Liter, Ø Preis je Liter, Ø Verbrauch bzw. kWh und Ø ct/kWh). Bei jeder Volltankung steht der Verbrauch seit der letzten Volltankung.
+- **Einträge ändern:** Der Stift öffnet „Eintrag bearbeiten“ mit allen Werten und „Löschen“ mit Rückfrage (nur Administratoren). Ladungen aus Modul 8 werden weiter in Modul 8 geändert.
+- Technik: neuer Befehl `entries` liefert alle Einträge (die Ansicht schickt weiter nur die letzten 60 je Fahrzeug).
+
 ## 1.6 Build 5 – 2026-12-10 (Stabil)
 - **Einspeisevergütung im Energie-Dashboard erkannt:** Die Karte „Home Assistant & Energie-Dashboard“ zeigte die Einspeisevergütung immer als „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern diesen Preis als `entity_energy_price_export` direkt am Netz-Eintrag – das wird jetzt erkannt, ebenso ein fester Einspeisepreis (`number_energy_price_export`). Danke für die Meldung samt Fundstelle!
 

@@ -40,7 +40,7 @@ class Addon(SWAddon):
         self._day = _now().date().isoformat()
         self._dyn: dict[str, Any] = {"t": 0.0, "res": None, "busy": False}
         for c in ("get", "contract", "contract_del", "meter", "meter_del", "check", "read", "read_del", "swap", "opts", "abplan", "pay", "pay_del", "vgl",
-                  "inv", "inv_del", "inv_learn", "beleg_get", "car", "car_del", "entry", "entry_del", "item", "item_del", "book", "book_del", "switch", "m3", "imp"):
+                  "inv", "inv_del", "inv_learn", "beleg_get", "car", "car_del", "entry", "entry_del", "item", "item_del", "book", "book_del", "switch", "m3", "imp", "entries"):
             self.core.cmd(c, getattr(self, f"_c_{c}"))
         self.core.provide("preis_anbieter", self)
         self.core.provide("abrechnung", self)  # für Tags & Karten (Zählerstand, Tankbeleg, Vorrat entnommen)
@@ -1055,6 +1055,12 @@ class Addon(SWAddon):
         v["eintraege"] = sorted([x for x in v["eintraege"] if x["id"] != e["id"]] + [e], key=lambda x: x["t"])[-600:]
         self._save()
         return {**self._view(), "saved": e["id"]}
+
+    async def _c_entries(self, data: dict[str, Any], admin: bool) -> Any:
+        """Alle Einträge je Fahrzeug (die Ansicht „get“ schickt nur die letzten 60) – für „Alle Einträge“ im Register Fahrtkosten."""
+        m8_names, m8_ses = self._m8()
+        sol = self._solar_ct(_now().date())
+        return {"fahrzeuge": [{"id": v["id"], "eintraege": self._car_entries(v, m8_ses, sol)[::-1]} for v in self.data["fahrzeuge"]]}
 
     async def _c_entry_del(self, data: dict[str, Any], admin: bool) -> Any:
         self._need_admin(admin)
