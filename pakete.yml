@@ -19,6 +19,9 @@
 #   ab_werk     an | aus  (ist das Paket nach dem Update sofort sichtbar?)
 #   getestet    Datum der letzten Testversion
 #   status      offen | in-main (Version) | nur-next
+#   lounge      ja | nein – erscheint das Paket in der Sponsor-Lounge unter „Was kommt“? (nur `ja` wird gezeigt)
+#   lounge_text Ein Satz für die Lounge, falls der Name zu technisch ist
+#   erfolge     keine | [Kennungen] – welche Erfolge dieses Paket freischaltet oder neu misst
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
@@ -26,7 +29,7 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n52
+next: 2026.12.2n53
 
 pakete:
 
@@ -1120,3 +1123,41 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Keine Signatur im Kopf, Kopf-Knöpfe mit dünnem grauem Rand.
+
+  # Sponsor-Lounge 2.0 (alle Stufen L1–L7 in einer Version, eine Fassung für beta und next).
+  # Der Statistik-Server (Build 19) muss vor der Integration veröffentlicht sein.
+  - id: statistik-build19
+    name: "Statistik-Server Build 19 – Wünsche und Abstimmung (Reiter „Wünsche“, Update-Skript)"
+    art: technik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n53]
+    commits:
+      next: ["8022ad7"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    lounge: nein
+    erfolge: keine
+    weglassen: Die Lounge zeigt unter „Mitreden“ keine Wünsche, der Server bleibt auf Build 18.
+  - id: lounge-2
+    name: "Sponsor-Lounge 2.0 – neue Seiten, Erfolge, Geheimes und Rätsel, Mitreden, Bilder, Konto"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n53]
+    commits:
+      next: ["d06c5d9"]
+    braucht: [statistik-build19]
+    ruhend: []
+    risiko: hoch
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    lounge: ja
+    lounge_text: "Die neue Lounge mit Erfolgen, Rätseln und Mitreden"
+    erfolge: keine
+    weglassen: Die Sponsor-Lounge bleibt die bisherige lange Seite, ohne Erfolge, Rätsel und Mitreden.
