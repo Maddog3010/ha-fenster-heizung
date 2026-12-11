@@ -26,7 +26,7 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n49
+next: 2026.12.2n50
 
 pakete:
 
@@ -1060,3 +1060,18 @@ pakete:
     getestet: 2026-12-09
     status: nur-next
     weglassen: Kein Modul 23 Musik und kein Musik-Backend; alles andere bleibt unverändert.
+  - id: wallbox-messwerte
+    name: "Modul 8 – Messwerte der Wallbox als Entitäten (Ladeleistung, Energie dieser Ladung, Zählerstand, Auto angesteckt)"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2n50]
+    commits:
+      next: ["a7ffb61"]
+    braucht: [keba-direkt]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Wer von einer eigenen Wallbox-Integration (z. B. „KEBA KeContact“) auf Modul 8 umsteigt, hat Ladeleistung, Session-Energie, Zählerstand und Stecker-Status nicht mehr als Entität für Dashboards und Energie-Dashboard.
