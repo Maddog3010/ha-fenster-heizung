@@ -40,7 +40,8 @@
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
     const v2 = s.active && this._lgV2();
-    mainEl.innerHTML = `${bar}${v2 ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
+    const desk = v2 && !this._narrow;
+    mainEl.innerHTML = `${bar}${v2 && !desk ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}${desk ? " lgdesk" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${desk ? (this._lgErfBesuch(), this._lgEggInit(), this._lgGeraet(), `<div class="lgshell">${this._lgSide(s)}<div class="lgmain">${this._lgIn(s, sw)}</div></div>`) : s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
     if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
   }
   /* Szene für den Kopf der Seite: Haus im Herkunfts-Ring, Flusslinien aus allen Richtungen (immer dunkel, wie im Konzept) */

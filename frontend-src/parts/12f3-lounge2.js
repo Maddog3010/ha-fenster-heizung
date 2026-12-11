@@ -23,16 +23,24 @@
     const pg = this._lgPg(), { mx, dev } = C;
     const card = (t, c, body) => `<div class="lgt" style="--c:${c}"><h4>${t}</h4>${body}</div>`;
     let body = "";
-    if (pg === "start") body = `<div class="lgtop">${C.b1}${C.b2}</div><div class="lg2">${this._lgRingCard(s, C)}${this._lgWirkung(s)}</div>${C.up}${this._lgMond()}`;
+    const desk = !this._narrow, hd = desk ? this._lgHead(s) : "";
+    if (pg === "start" && desk) body = this._lgStartP(s, C);
+    else if (pg === "extras" && desk) body = this._lgExtrasP(s, C);
+    else if (pg === "mitreden" && desk) body = this._lgMitrDesk(s, C);
+    else if (pg === "erfolge" && desk) body = this._lgErfDesk(s, C);
+    else if (pg === "start") body = `<div class="lgtop">${C.b1}${C.b2}</div><div class="lg2">${this._lgRingCard(s, C)}${this._lgWirkung(s)}</div>${C.up}${this._lgMond()}`;
+    else if (pg === "neu" && desk) body = this._lgNeuDesk(s, C);
     else if (pg === "neu") body = `${C.nAll}${this._lgZeit(s)}<div class="lg2 s3row">${C.s3}</div>`;
     else if (pg === "bilder") body = this._lgBilderPage(s, C);
     else if (pg === "erfolge") body = this._lgErfPage(s, C);
     else if (pg === "extras") body = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>${this._lgRegRows("extras", C) || C.x3.filter((r) => r[0] === "xr").map((r) => r[1]).join("")}${C.x3.filter((r) => r[0] === "x").map((r) => r[1]).join("")}</div>`;
-    else if (pg === "max") body = mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
+    else if (pg === "max" && desk && !(mx || dev)) body = this._lgMaxMuster(s, C);
+    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
     else if (pg === "mitreden") body = this._lgMitreden(s, C);
-    else if (pg === "support") body = C.sup;
-    else if (pg === "look") body = `${C.b4b}${this._lgVitrineCard(s, C)}${card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
+    else if (pg === "support") body = desk ? this._lgSupDesk(s, C) : C.sup;
+    else if (pg === "look") body = `${desk ? this._lgLookPrev(s, C) : ""}${C.b4b}${this._lgVitrineCard(s, C)}${desk ? this._lgLookKarten(C) : card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
     else if (pg === "konto") body = this._lgKonto(s, C);
+    if (desk && !["start", "extras", "erfolge", "mitreden", "neu", "support", "max"].includes(pg)) body = hd + body;
     return `<div class="lgpg" data-pg="${pg}">${body}</div>`;
   }
   /* Extras-Register aus dem Kern (lounge_get): die Seite zeichnet sich aus der Liste; ohne Antwort greift die bisherige Zeile */
@@ -72,7 +80,7 @@
     const P = s.saved_prefs || s.prefs || {}, N = (this._hass && this._hass.services && this._hass.services.notify) || {}, svcs = Object.keys(N).filter((k) => /^mobile_app_/.test(k)).slice(0, 6);
     const cur = P.remind_svc || "", chips = [["", "Nur in Home Assistant"], ...svcs.map((k) => ["notify." + k, k.replace(/^mobile_app_/, "").replace(/_/g, " ")])];
     const rem = `<div class="lgt" style="--c:#38bdf8"><h4>Erinnerung vor Ablauf</h4>${this._lgRegRows("konto", C)}${P.remind !== false ? li("Meldung auf", `<span class="gschs">${chips.map(([k, t]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="lgxsvc" data-k="${esc(k)}" ${adm ? "" : "disabled"}>${esc(t)}</button>`).join("")}</span>`, "Sie kommt 14 und 3 Tage vor dem Ablauf") : ""}</div>`;
-    return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${C.up}${this._lgFoot || ""}`;
+    return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
   _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
@@ -102,7 +110,7 @@
   }
   _lg2Act(a, b) {
     const k = b.dataset.k;
-    if (this._lg3Act(a, b) || this._lgErfAct(a, b) || this._lg5Act(a, b) || this._lg6Act(a, b)) return true;
+    if (this._lg8Act(a, b) || this._lg3Act(a, b) || this._lgErfAct(a, b) || this._lg5Act(a, b) || this._lg6Act(a, b)) return true;
     if (a === "lgxsvc") { this._spnPref({ remind_svc: k }); return true; }
     if (a === "lgxreg") { this._lgRegSet(b.dataset.e, k); return true; }
     if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }

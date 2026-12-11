@@ -47,7 +47,7 @@
     const gold = tier === "max", ac = gold ? "#fbbf24" : "#f472b6", id = "sc" + Math.random().toString(36).slice(2, 6);
     const stars = Array.from({ length: 60 }, (_, i) => { const x = (i * 137.5) % w, y = (i * 61.3) % (h * .62), r = (i % 5 === 0) ? 1.6 : .9; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#e2e8f0" opacity="${(.3 + (i % 4) * .15).toFixed(2)}"/>`; }).join("");
     const cons = gold ? [[524, 100], [518, 54], [544, 76], [566, 40], [588, 76], [614, 54], [608, 100]] : [[566, 104], [536, 76], [532, 52], [548, 38], [566, 50], [584, 38], [600, 52], [596, 76]];
-    const C2 = cons.map(([x, y]) => [x - 170, y - 22]); cons.splice(0, cons.length, ...C2);
+    const C2 = cons.map(([x, y]) => [x, y + 12]); cons.splice(0, cons.length, ...C2);
     const path = cons.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("") + "Z";
     const cdots = cons.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${ac}"/><circle cx="${x}" cy="${y}" r="8" fill="${ac}" opacity=".18"/>`).join("");
     return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid slice" style="display:block"><defs>

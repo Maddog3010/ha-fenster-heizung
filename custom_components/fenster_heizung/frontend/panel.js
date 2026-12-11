@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]}];
+const REL = [{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n54";
+const FE_VER = "2026.12.2n55";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4794,6 +4794,85 @@ const CSS_KD = `
 .bar.kd .kdsig{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.66rem;font-weight:650;color:var(--mut);white-space:nowrap}
 .bar.kd .kdsig img{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,68,68,.55)}
 `;
+/* Sponsor-Lounge 2.0 · Gestaltung nach Konzept (Fassung 4): Seitenleiste, Brotkrumen, Kachel-Seiten, Erfolge-Raster. Nur am Rechner (.lgdesk). */
+const CSS_LG8 = `
+.lgw.lgdesk{max-width:1320px}
+.lgshell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
+.lgside{position:sticky;top:8px;background:var(--card);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:14px}
+.lgacc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:14px;color:inherit;font:inherit;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 80%)}
+.lgaci{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.lgacc .n{min-width:0}.lgacc .n b{display:block;font-size:1rem}.lgacc .n small{display:block;font-size:.7rem;color:var(--mut);line-height:1.35}
+.lgsg h5{margin:0 0 4px;padding:0 10px;font-size:.6rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.lgsb{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin:1px 0;border-radius:12px;border:1px solid transparent;background:none;color:inherit;font:inherit;font-size:.88rem;cursor:pointer;text-align:left;position:relative}
+.lgsb b{font-weight:600;flex:1;min-width:0}.lgsb:hover{background:color-mix(in srgb,var(--mut) 10%,transparent)}
+.lgsb.sel{background:color-mix(in srgb,#2dd4bf 14%,transparent);border-color:color-mix(in srgb,#2dd4bf 60%,transparent)}
+.lgsb.mx.sel{background:color-mix(in srgb,#fbbf24 14%,transparent);border-color:color-mix(in srgb,#fbbf24 60%,transparent)}
+.lgsb .sdot{position:static;margin-left:auto;flex:none;background:transparent;border:1px solid #fbbf24;color:#fbbf24}
+.lgmain{min-width:0;display:flex;flex-direction:column;gap:12px}
+.lgcr{font-size:.74rem;color:var(--mut)}.lgcr b{color:inherit;font-weight:600}.lgcr .lnk{font-size:inherit}
+.lgph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lgph h2{margin:0;font-size:1.45rem}
+.lgphi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #fbbf24;background:color-mix(in srgb,#fbbf24 12%,transparent)}
+.lgphr{margin-left:auto}
+.lgchs{display:flex;gap:6px;flex-wrap:wrap}
+.lgch{border-radius:999px;border:1px solid var(--line);background:var(--card);padding:5px 13px;font:inherit;font-size:.78rem;color:inherit;cursor:pointer;white-space:nowrap}
+.lgch:hover{border-color:#2dd4bf}.lgch.sel{background:#2dd4bf;color:#06201c;border-color:#2dd4bf;font-weight:700}
+.lgh8{position:relative;border-radius:20px;overflow:hidden;min-height:200px;border:1px solid color-mix(in srgb,#f472b6 40%,transparent);background:#0b1220}
+.lgh8.mx{border-color:color-mix(in srgb,#fbbf24 45%,transparent)}
+.lgh8s{position:absolute;inset:0}.lgh8s svg{width:100%;height:100%;display:block}
+.lgh8t{position:relative;max-width:48%;padding:22px 26px;display:flex;flex-direction:column;gap:7px;color:#f8fafc}
+.lgh8t .lghi{font-size:.8rem;font-weight:700;color:#fbbf24;letter-spacing:.4px}.lgh8:not(.mx) .lghi{color:#f472b6}
+.lgh8t h2{margin:0;font-size:1.75rem;line-height:1.15}.lgh8t p{margin:0;color:#cbd5e1;font-size:.82rem}
+.lgh8t .btn2{background:rgba(15,23,42,.65);color:#f8fafc;border-color:rgba(255,255,255,.25)}.lgh8t .btn2.lgpk{background:#fbbf24;color:#1a1200;border-color:#fbbf24}.lgh8:not(.mx) .btn2.lgpk{background:#f472b6;color:#2a0617;border-color:#f472b6}
+.lgr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}.lgr3>.lgt{margin:0}
+.lgr3.e{grid-template-columns:1.35fr 1fr 1fr}.lgr3.w{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.lgr3.w:empty{display:none}
+.lgqh{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.lgqh h4{margin:0;font-size:.7rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}.lgqh .lnk{font-size:.78rem}
+.lgnk{display:flex;flex-direction:column;gap:10px}.lgnk .r{display:flex;align-items:center;gap:10px;min-width:0}.lgnk .r .n{flex:1;min-width:0}.lgnk .r .n b{display:block;font-size:.86rem}.lgnk .r .n small{display:block;font-size:.72rem;color:var(--mut)}.lgnk .lgtag{flex:none}
+.lgxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lgsw .lgtag,.lgxk .lgtag,.lgnk .lgtag{position:static;flex:none}.lgxg{margin:6px 0 0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;font-size:.66rem;letter-spacing:1.6px;text-transform:uppercase;color:#f472b6;font-weight:700}.lgxg.mx{color:#fbbf24}
+.lgxk{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;border:1px solid var(--line);min-width:0}
+.lgxk.lock{opacity:.6}
+.lgxm{display:flex;align-items:center;gap:11px;flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}span.lgxm{cursor:default}
+.lgxi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--mut) 12%,transparent);border:1px solid color-mix(in srgb,var(--mut) 28%,transparent)}
+.lgxm .n{min-width:0}.lgxm .n b{display:block;font-size:.86rem;line-height:1.25}.lgxm .n small{display:block;font-size:.72rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#64748b;margin-right:6px;vertical-align:1px}.lgdot.on{background:#34d399}.lgdot.wait{background:#fbbf24}.lgdot.lock{background:#475569}
+.lgxk .sw{flex:none}.lgxm .lgtag{margin-left:4px}
+.lgfine{display:block;margin-top:2px}
+.lgrk{display:flex;align-items:center;gap:16px}.lgrki{flex:none;cursor:pointer}.lgrk .n{flex:1;min-width:0}.lgrk .n b{display:block;font-size:1.35rem;line-height:1.2}.lgrk .n small{display:block}
+.lgrkr{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--mut)}
+.lgch8 b{display:block;font-size:1.02rem;margin-bottom:4px}
+.lgzr{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px 0;cursor:pointer}.lgzr b{font-size:.86rem}
+.lgfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lgfr{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}.lgfr .n{flex:1;min-width:0}.lgfr .n b{display:block;font-size:.86rem}.lgfr small{font-size:.72rem;color:var(--mut)}
+.lgpg8{display:flex;flex-direction:column;gap:10px}.lgkat .lgch{font-size:.76rem}.lgkat .lgch.sel{background:#fbbf24;border-color:#fbbf24;color:#1a1200}
+.lgplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.lgpl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.lgpl:hover{border-color:#fbbf24}.lgpl b{font-size:.8rem;line-height:1.2}.lgpl small{font-size:.7rem;color:var(--mut)}.lgpl.off{opacity:.62}
+.lgpl .lgpips{margin-top:2px}
+.lgmr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}.lgmrr{display:flex;flex-direction:column;gap:12px}.lgmrl>.lgt,.lgmrr>.lgt{margin:0}
+.lgwr{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.lgwr:first-of-type{border-top:0}.lgwr .n{flex:1;min-width:0}.lgwr .n b{display:block;font-size:.9rem}.lgwr .n small{font-size:.72rem;color:var(--mut)}
+.lgwv{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--mut) 10%,transparent);color:inherit;font:inherit;cursor:pointer;line-height:1.1}
+.lgwv i{font-style:normal;font-size:.6rem;color:var(--mut)}.lgwv b{font-size:1rem}.lgwv.on{border-color:#a78bfa;background:color-mix(in srgb,#a78bfa 22%,transparent)}.lgwv.on i{color:#a78bfa}.lgwv:disabled{cursor:default;opacity:.8}
+.lgst{flex:none;font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.8px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.lgst.arbeit{color:#38bdf8;border-color:#38bdf866}.lgst.geplant{color:#fbbf24;border-color:#fbbf2466}.lgst.umgesetzt{color:#34d399;border-color:#34d39966}.lgst.offen{color:#a78bfa;border-color:#a78bfa66}
+.lgwk{padding:3px 0 3px 10px;margin:6px 0;border-left:3px solid var(--b,#2dd4bf)}.lgwk b{display:block;font-size:.88rem}.lgwk small{font-size:.72rem;color:var(--mut)}
+.lgkk .r{display:flex;align-items:center;gap:12px}.lgkk .n{flex:1;min-width:0}.lgkk .n b{display:block}.lgkk .n small{display:block;font-size:.74rem;color:var(--mut)}
+.lgmr .lgtag{position:static;margin-left:6px}
+.lgdesk .lgpg[data-pg="konto"],.lgdesk .lgpg[data-pg="look"]{display:block;column-count:2;column-gap:12px}
+.lgdesk .lgpg[data-pg="konto"]>*,.lgdesk .lgpg[data-pg="look"]>*{break-inside:avoid;margin:0 0 12px}
+.lgdesk .lgpg[data-pg="konto"]>.lgcr,.lgdesk .lgpg[data-pg="konto"]>.lgph,.lgdesk .lgpg[data-pg="look"]>.lgcr,.lgdesk .lgpg[data-pg="look"]>.lgph{column-span:all}
+@media(max-width:1100px){.lgshell{grid-template-columns:200px minmax(0,1fr)}.lgxgrid,.lgfg,.lgr3{grid-template-columns:repeat(2,minmax(0,1fr))}.lgr3.e{grid-template-columns:1fr 1fr}.lgh8t{max-width:70%}}
+.lgheute{margin-left:auto;padding:5px 12px;border:1px solid #fbbf2466;border-radius:999px;color:#fbbf24;font-size:.78rem}.lgheute b{font-weight:800}
+.mxdesk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}.mxdesk>div{min-width:0}.mxdesk .lg2,.mxdesk .lg3,.mxdesk .mqrow{display:block;margin:0}.mxdesk .lgt{margin:0}
+.mxd-w,.mxd-r,.mxd-q{grid-column:1/-1}.mxd-r{display:grid!important;grid-template-columns:repeat(2,1fr);gap:12px}.mxd-q:empty{display:none}.mxd-q .mqrow{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:1100px){.mxdesk{grid-template-columns:1fr 1fr}.mxd-c{grid-column:1/-1}}
+.lgpv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#0b1220;border:1px solid var(--line);margin:6px 0 8px}.lgpvl{display:flex;flex-direction:column;gap:2px}.lgpvl b{font-size:.62rem;letter-spacing:.14em;color:#e6fffb}.lgpvl i{font-style:normal;font-weight:800;font-size:1.05rem;color:#fff}.lgpvr{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#0008;border:1px solid #fbbf2455}.lgpvr em{font-style:normal;font-weight:700;font-size:.82rem;color:#fff}
+.lgsws{display:flex;gap:10px;flex-wrap:wrap}.lgsw{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--tx);font:inherit;font-size:.78rem;cursor:pointer;padding:0}.lgsw i{display:block;width:70px;height:44px;border-radius:10px;border:2px solid var(--line);background:#0b1220}.lgsw.sel i{border-color:#2dd4bf;box-shadow:0 0 0 2px #2dd4bf55}.lgsw.lock{opacity:.55}.lgsw:disabled{cursor:default}
+.lgcks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lgck{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--tx);font:inherit;font-size:.78rem;cursor:pointer;padding:0}.lgck b{display:block;width:100%;padding:12px 0;border-radius:10px;background:#05080f;border:2px solid var(--line);font-size:1.15rem;text-align:center;color:#fff}.lgck.sel b{border-color:#2dd4bf}
+.lgcols{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.lgcols>div{min-width:0}.lgcols .lg2{display:block}.lgcols .lgt{margin-top:0}.lgcols .lgtlc{border-left:2px solid #fbbf2455;padding-left:12px}.lgnar{max-width:860px}
+.lgmup{display:flex;align-items:center;gap:12px;margin-bottom:12px}.lgmup .n{flex:1;display:flex;flex-direction:column}.lgmuster{opacity:.6;pointer-events:none;filter:saturate(.8)}.lgbars{display:flex;gap:14px;align-items:flex-end;height:110px}.lgbars span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--mut)}.lgbars i{display:block;width:34px;border-radius:5px}
+.lgdesk .lgbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+@media(max-width:1100px){.lgcols{grid-template-columns:1fr}}
+.lgmuster .mxprop{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.lgmuster .mxprop .n{flex:1;display:flex;flex-direction:column}.lgmuster .mxprop .n b{font-size:.92rem}.lgmuster .mxprop .n small{color:var(--mut)}
+`;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
     super();
@@ -7143,7 +7222,7 @@ class FensterHeizungPanel extends HTMLElement {
     const gold = tier === "max", ac = gold ? "#fbbf24" : "#f472b6", id = "sc" + Math.random().toString(36).slice(2, 6);
     const stars = Array.from({ length: 60 }, (_, i) => { const x = (i * 137.5) % w, y = (i * 61.3) % (h * .62), r = (i % 5 === 0) ? 1.6 : .9; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#e2e8f0" opacity="${(.3 + (i % 4) * .15).toFixed(2)}"/>`; }).join("");
     const cons = gold ? [[524, 100], [518, 54], [544, 76], [566, 40], [588, 76], [614, 54], [608, 100]] : [[566, 104], [536, 76], [532, 52], [548, 38], [566, 50], [584, 38], [600, 52], [596, 76]];
-    const C2 = cons.map(([x, y]) => [x - 170, y - 22]); cons.splice(0, cons.length, ...C2);
+    const C2 = cons.map(([x, y]) => [x, y + 12]); cons.splice(0, cons.length, ...C2);
     const path = cons.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("") + "Z";
     const cdots = cons.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${ac}"/><circle cx="${x}" cy="${y}" r="8" fill="${ac}" opacity=".18"/>`).join("");
     return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid slice" style="display:block"><defs>
@@ -9338,7 +9417,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_KD}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_KD}${CSS_LG8}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -19311,7 +19390,8 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
     const v2 = s.active && this._lgV2();
-    mainEl.innerHTML = `${bar}${v2 ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
+    const desk = v2 && !this._narrow;
+    mainEl.innerHTML = `${bar}${v2 && !desk ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}${desk ? " lgdesk" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${desk ? (this._lgErfBesuch(), this._lgEggInit(), this._lgGeraet(), `<div class="lgshell">${this._lgSide(s)}<div class="lgmain">${this._lgIn(s, sw)}</div></div>`) : s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
     if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
   }
   /* Szene für den Kopf der Seite: Haus im Herkunfts-Ring, Flusslinien aus allen Richtungen (immer dunkel, wie im Konzept) */
@@ -19884,16 +19964,24 @@ class FensterHeizungPanel extends HTMLElement {
     const pg = this._lgPg(), { mx, dev } = C;
     const card = (t, c, body) => `<div class="lgt" style="--c:${c}"><h4>${t}</h4>${body}</div>`;
     let body = "";
-    if (pg === "start") body = `<div class="lgtop">${C.b1}${C.b2}</div><div class="lg2">${this._lgRingCard(s, C)}${this._lgWirkung(s)}</div>${C.up}${this._lgMond()}`;
+    const desk = !this._narrow, hd = desk ? this._lgHead(s) : "";
+    if (pg === "start" && desk) body = this._lgStartP(s, C);
+    else if (pg === "extras" && desk) body = this._lgExtrasP(s, C);
+    else if (pg === "mitreden" && desk) body = this._lgMitrDesk(s, C);
+    else if (pg === "erfolge" && desk) body = this._lgErfDesk(s, C);
+    else if (pg === "start") body = `<div class="lgtop">${C.b1}${C.b2}</div><div class="lg2">${this._lgRingCard(s, C)}${this._lgWirkung(s)}</div>${C.up}${this._lgMond()}`;
+    else if (pg === "neu" && desk) body = this._lgNeuDesk(s, C);
     else if (pg === "neu") body = `${C.nAll}${this._lgZeit(s)}<div class="lg2 s3row">${C.s3}</div>`;
     else if (pg === "bilder") body = this._lgBilderPage(s, C);
     else if (pg === "erfolge") body = this._lgErfPage(s, C);
     else if (pg === "extras") body = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>${this._lgRegRows("extras", C) || C.x3.filter((r) => r[0] === "xr").map((r) => r[1]).join("")}${C.x3.filter((r) => r[0] === "x").map((r) => r[1]).join("")}</div>`;
-    else if (pg === "max") body = mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
+    else if (pg === "max" && desk && !(mx || dev)) body = this._lgMaxMuster(s, C);
+    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
     else if (pg === "mitreden") body = this._lgMitreden(s, C);
-    else if (pg === "support") body = C.sup;
-    else if (pg === "look") body = `${C.b4b}${this._lgVitrineCard(s, C)}${card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
+    else if (pg === "support") body = desk ? this._lgSupDesk(s, C) : C.sup;
+    else if (pg === "look") body = `${desk ? this._lgLookPrev(s, C) : ""}${C.b4b}${this._lgVitrineCard(s, C)}${desk ? this._lgLookKarten(C) : card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
     else if (pg === "konto") body = this._lgKonto(s, C);
+    if (desk && !["start", "extras", "erfolge", "mitreden", "neu", "support", "max"].includes(pg)) body = hd + body;
     return `<div class="lgpg" data-pg="${pg}">${body}</div>`;
   }
   /* Extras-Register aus dem Kern (lounge_get): die Seite zeichnet sich aus der Liste; ohne Antwort greift die bisherige Zeile */
@@ -19933,7 +20021,7 @@ class FensterHeizungPanel extends HTMLElement {
     const P = s.saved_prefs || s.prefs || {}, N = (this._hass && this._hass.services && this._hass.services.notify) || {}, svcs = Object.keys(N).filter((k) => /^mobile_app_/.test(k)).slice(0, 6);
     const cur = P.remind_svc || "", chips = [["", "Nur in Home Assistant"], ...svcs.map((k) => ["notify." + k, k.replace(/^mobile_app_/, "").replace(/_/g, " ")])];
     const rem = `<div class="lgt" style="--c:#38bdf8"><h4>Erinnerung vor Ablauf</h4>${this._lgRegRows("konto", C)}${P.remind !== false ? li("Meldung auf", `<span class="gschs">${chips.map(([k, t]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="lgxsvc" data-k="${esc(k)}" ${adm ? "" : "disabled"}>${esc(t)}</button>`).join("")}</span>`, "Sie kommt 14 und 3 Tage vor dem Ablauf") : ""}</div>`;
-    return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${C.up}${this._lgFoot || ""}`;
+    return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
   _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
@@ -19963,7 +20051,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _lg2Act(a, b) {
     const k = b.dataset.k;
-    if (this._lg3Act(a, b) || this._lgErfAct(a, b) || this._lg5Act(a, b) || this._lg6Act(a, b)) return true;
+    if (this._lg8Act(a, b) || this._lg3Act(a, b) || this._lgErfAct(a, b) || this._lg5Act(a, b) || this._lg6Act(a, b)) return true;
     if (a === "lgxsvc") { this._spnPref({ remind_svc: k }); return true; }
     if (a === "lgxreg") { this._lgRegSet(b.dataset.e, k); return true; }
     if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }
@@ -20389,6 +20477,215 @@ class FensterHeizungPanel extends HTMLElement {
     const cell = (v) => `<td class="${v === N ? "no" : "yes"}">${v}</td>`;
     return `<div class="lgt lgcmp" style="--c:#f472b6"><h4>Was ist wo dabei?</h4><div class="lgcmpw"><table class="lgcmpt"><thead><tr><th></th><th>Frei</th><th>♥ Sponsor</th><th class="mx">★ Max</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${cell(r[1])}${cell(r[2])}${cell(r[3])}</tr>`).join("")}</tbody></table></div>
       <small class="lgwn">Alles, was heute frei ist, bleibt frei. Max baut auf Sponsor auf.</small></div>`;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Gestaltung nach Konzept (Fassung 4) =================
+     Am Rechner: links eine gruppierte Leiste (LOUNGE · MITMACHEN · DU) mit Konto-Karte, rechts die Seite mit Brotkrumen und Seitenkopf.
+     Am Handy bleiben die Seiten Reiter oben. Start, Extras und Erfolge bekommen die Kachel-Gestaltung aus dem Konzept. */
+  static LG_GRP = [["Lounge", ["start", "neu", "extras", "max"]], ["Mitmachen", ["mitreden", "support"]], ["Du", ["erfolge", "look", "bilder", "konto"]]];
+  static LG_PGN = { start: "Start", neu: "Neu für dich", extras: "Extras", max: "Max-Cockpit", mitreden: "Mitreden", support: "Support", erfolge: "Erfolge", look: "Abzeichen & Aussehen", bilder: "Meine Bilder", konto: "Konto" };
+  /* Zahl am Menüpunkt (neue Einträge, offene Vorschläge, ungelesene Nachrichten, neue Erfolge) */
+  _lgPgDot(k) {
+    const nw = this._lgNew();
+    if (k === "neu") return nw.fresh || 0;
+    if (k === "support") return this._supS().unread || 0;
+    if (k === "erfolge") return this._lgErf && this._lgErf.neu ? this._lgErf.neu.length : 0;
+    if (k === "max") return this._lgMxOpenN ? this._lgMxOpenN() : 0;
+    if (k === "mitreden") return this._lgWishNew ? this._lgWishNew() : 0;
+    return 0;
+  }
+  _lgKontoCard(s) {
+    const mx = s.tier === "max", dev = s.state === "dev", first = dev ? "Entwickler" : (s.name || "").split(" ")[0] || "Sponsor", col = mx || dev ? "#fbbf24" : "#f472b6";
+    const D = this._lgErf, R = D && D.rang ? D.rang : null, RK = this.constructor.LG_RANKS;
+    const tier = dev ? "Entwickler-Zugang" : `${mx ? "★ Sponsor Max" : "♥ Sponsor"}${s.days != null ? ` · noch ${Math.max(0, s.days)} Tage` : ""}`;
+    const rang = R ? `Rang ${R.i + 1} · ${esc(RK[R.i][0])} · ${esc(new Intl.NumberFormat("de-DE").format(D.punkte))} P.` : "";
+    return `<button class="lgacc" style="--c:${col}" data-act="lgxpg" data-k="konto" aria-label="Konto"><span class="lgaci">${this._gx(mx || dev ? "crown" : "heartGem", 34, { on: true })}</span><span class="n"><b>${esc(first)}</b><small>${tier}</small>${rang ? `<small>${rang}</small>` : ""}</span></button>`;
+  }
+  _lgSide(s) {
+    const cur = this._lgPg(), G = this.constructor.LG_GRP, N = this.constructor.LG_PGN, pgs = Object.fromEntries(this.constructor.LG_PG.map((p) => [p[0], p]));
+    return `<aside class="lgside" aria-label="Seiten der Lounge">${this._lgKontoCard(s)}${G.map(([g, ks]) => `<div class="lgsg"><h5>${g}</h5>${ks.map((k) => {
+      const p = pgs[k]; if (!p || !p[4]) return ""; const n = this._lgPgDot(k);
+      return `<button class="lgsb ${k === cur ? "sel" : ""}${k === "max" ? " mx" : ""}" data-act="lgxpg" data-k="${k}" aria-current="${k === cur ? "page" : "false"}">${this._gx(p[3], 22, { on: true, lvl: 80 })}<b>${N[k]}</b>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    }).join("")}</div>`).join("")}</aside>`;
+  }
+  /* Seitenkopf: Brotkrumen, Symbol, Titel und (je Seite) Filter rechts */
+  _lgHead(s, right = "") {
+    const pg = this._lgPg(), p = this.constructor.LG_PG.find((x) => x[0] === pg), N = this.constructor.LG_PGN;
+    return `<div class="lgcr"><button class="lnk" data-act="lgxpg" data-k="start">Lounge</button> › <b>${N[pg]}</b></div><div class="lgph"><span class="lgphi">${this._gx(p[3], 30, { on: true, lvl: 85 })}</span><h2>${N[pg]}</h2>${right ? `<span class="lgphr">${right}</span>` : ""}</div>`;
+  }
+  /* ---- Extras als Kacheln: jedes Extra mit Zustand und Schalter, Filter Alle / An / Aus / Neu / Max ---- */
+  _lgExtraList(s, C) {
+    const { P, mx, dev, bc } = C, ok = mx || dev, RP = this._s3R && this._s3R[-1], bi = this._lgBilder && this._lgBilder.bilder ? this._lgBilder.bilder.length : null;
+    const q = this._mqx || {}, tips = this._s3C && this._s3C.tips ? this._s3C.tips.length : 0, yr = new Date().getFullYear(), dez = new Date().getMonth() === 11;
+    const on = (b, t) => ({ on: !!b, sub: (b ? "an" : "aus") + (t ? " · " + t : "") });
+    const E = [
+      { id: "ef", g: "sp", n: "Hausfluss · Modul 19", ico: "bolt", ...on(this._mdState().on.ef === true, "HD-Bilder, Themen"), sw: ["labtog", "ef"] },
+      { id: "early", g: "sp", n: "Vorabversionen zuerst", ico: "forecast", ...on(P.early, "neue Labs 14 Tage früher"), sw: ["spnearly", ""] },
+      { id: "coach", g: "sp", n: "Energie-Coach", ico: "pvRoof", ...on(P.coach !== false, tips ? `${tips} Tipps diese Woche` : "Montag 3 Tipps"), sw: ["lgxcoach", ""] },
+      { id: "report", g: "sp", n: "Monatsbericht", ico: "house", ...on(P.report !== false, RP && RP.mon ? `${RP.mon} fertig` : "Bild zum Teilen"), sw: ["lgxreport", ""] },
+      { id: "look", g: "sp", n: "Farbverlauf & Uhr-Stile", ico: "palette2", on: true, sub: `${P.grad && P.grad !== "none" ? "Verlauf " + P.grad : "ohne Verlauf"} · Uhr ${P.clock || "standard"}`, open: "look" },
+      { id: "bilder", g: "sp", n: "Meine Bilder", ico: "gallery", on: true, neu: true, sub: bi == null ? "gespeicherte Bilder" : `${bi} ${bi === 1 ? "Bild" : "Bilder"} gespeichert`, open: "bilder" },
+      { id: "brief", g: "mx", n: "Morgen-Briefing", ico: "sun", ...on(bc.on, bc.on ? `${bc.time || "06:30"}${bc.evening ? ", Abend an" : ""}` : "eine Meldung am Morgen"), sw: ["lgxbon1", ""], dis: !this._lgB || !this._lgB.cfg },
+      { id: "poster", g: "mx", n: `Jahres-Poster ${yr}`, ico: "house", on: true, sub: dez ? "fertig · Vorschau" : "ab 1. Dezember fertig", act: ["lgxposter", ""] },
+      { id: "autopilot", g: "mx", n: "Haus-Autopilot", ico: "coach", on: true, sub: q.props ? `Vorschläge · ${q.props.length || 0}` : "Vorschläge", open: "max", wait: !!(this._lgMxOpenN && this._lgMxOpenN()) },
+      { id: "waechter", g: "mx", n: "Wächter", ico: "shield", on: true, sub: "nachts Fenster-Prüfung", open: "max" },
+      { id: "woche", g: "mx", n: "Woche voraus", ico: "forecast", on: true, sub: "braucht Wetter-Entität", open: "max" },
+      { id: "heizplan", g: "mx", n: "Heizplan-Assistent", ico: "thermo", on: true, sub: "Vorschläge", open: "max" },
+      { id: "wk", g: "mx", n: "Wohnklima-Zeugnis", ico: "humidity", ...on(P.mx_wk, ""), sw: ["mqxtog", "wk"], neu: true },
+      { id: "hk", g: "mx", n: "Heizkosten je Raum", ico: "euro", ...on(P.mx_hk, ""), sw: ["mqxtog", "hk"], neu: true },
+      { id: "tb", g: "mx", n: "Wand-Tablet-Extras", ico: "tvset", ...on(P.mx_tb, ""), sw: ["mqxtog", "tb"], neu: true },
+      { id: "beta", g: "mx", n: "Beta sofort", ico: "beta", on: true, sub: "immer an für Max", info: true },
+      { id: "supp", g: "mx", n: "Support bevorzugt", ico: "chat", on: true, sub: "Antwort meist am selben Tag", open: "support" },
+      { id: "m0", g: "mx", n: "Haus & Grundriss-Addons", ico: "house", on: true, neu: true, sub: "Belegung, Zeitreise, WLAN, Leitungen", act: ["lgxex", "m0"] }];
+    return E.map((e) => ({ ...e, locked: e.g === "mx" && !ok }));
+  }
+  _lgXTile(e, C, quick) {
+    const main = e.open ? `data-act="lgxpg" data-k="${e.open}"` : e.act ? `data-act="${e.act[0]}" data-k="${e.act[1]}"` : e.sw && !e.locked && !quick ? "" : e.locked ? `data-act="lgxex" data-k="m0"` : "";
+    const dot = `<i class="lgdot ${e.locked ? "lock" : e.wait ? "wait" : e.on ? "on" : ""}"></i>`;
+    const body = `<span class="lgxi">${this._gx(e.ico, 30, { on: !e.locked, lvl: 80 })}</span><span class="n"><b>${esc(e.n)}${e.neu ? ` <em class="lgtag neu">NEU</em>` : ""}</b><small>${dot}${esc(e.locked ? "★ Sponsor Max" : e.sub)}</small></span>`;
+    const sw = !quick && e.sw && !e.locked ? C.sw(e.sw[0], e.on, e.n, e.sw[1], e.dis) : "";
+    return `<div class="lgxk${e.locked ? " lock" : ""}">${main ? `<button class="lgxm" ${main}>${body}</button>` : `<span class="lgxm">${body}</span>`}${sw}</div>`;
+  }
+  _lgExtrasP(s, C) {
+    const f = this._lgXF || "alle", L = this._lgExtraList(s, C);
+    const show = (e) => f === "alle" || (f === "an" && e.on && !e.locked) || (f === "aus" && !e.on && !e.locked) || (f === "neu" && e.neu) || (f === "max" && e.g === "mx");
+    const cnt = { alle: L.length, an: L.filter((e) => e.on && !e.locked).length, aus: L.filter((e) => !e.on && !e.locked).length, neu: L.filter((e) => e.neu).length, max: L.filter((e) => e.g === "mx").length };
+    const chips = [["alle", "Alle"], ["an", "An"], ["aus", "Aus"], ["neu", "Neu"], ["max", "★ Max"]].map(([k, t]) => `<button class="lgch ${f === k ? "sel" : ""}" data-act="lgxxf" data-k="${k}">${t} ${cnt[k]}</button>`).join("");
+    const grp = (g, t) => { const R = L.filter((e) => e.g === g && show(e)); return R.length ? `<h5 class="lgxg ${g}">${t} · ${R.length}</h5><div class="lgxgrid">${R.map((e) => this._lgXTile(e, C)).join("")}</div>` : ""; };
+    return `${this._lgHead(s, `<span class="lgchs">${chips}</span>`)}${grp("sp", "♥ Sponsor")}${grp("mx", "★ Sponsor Max")}
+      <small class="lgwn lgfine">Jedes Extra meldet sich selbst an (Extras-Register im Kern): Name, Stufe, Zustand, Schalter, „Öffnen“. Neue Extras und Addons erscheinen hier ohne Änderung an der Lounge.</small>`;
+  }
+  /* Neu für dich (kurz): die drei neuesten Versionen mit Freigabe je Stufe, dazu erfüllte Wünsche */
+  _lgNeuKurz(s) {
+    const tier = s.tier, REL_ = this._lgRelFor(tier), nw = this._lgNew(), kanal = (v) => (/n\d+$/.test(v) ? "next" : /b\d+$/.test(v) ? "beta" : "stable");
+    const add = (d, n) => { try { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
+    const dd = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
+    const rows = REL_.slice(0, 3).map((r, i) => {
+      const k = kanal(r.v), nm = k === "next" ? "next" : k === "beta" ? "Beta" : "Version", who = k === "stable" ? "für alle" : k === "next" ? "nur Sponsor Max" : tier === "max" ? `für dich sofort · Sponsoren ab ${add(r.d, 3)}` : `für dich ab ${add(r.d, 3)}`;
+      const ico = k === "next" ? "crown" : k === "beta" ? "beta" : "roadmap", tag = i === 0 && nw.fresh ? `<em class="lgtag neu">NEU</em>` : k === "next" ? `<em class="lgtag mx">MAX</em>` : "";
+      return `<div class="r">${this._gx(ico, 30, { on: true, lvl: 80 })}<span class="n"><b>${nm} ${esc(r.v)}</b><small>${dd(r.d)} · ${who}</small></span>${tag}</div>`;
+    }).join("");
+    return `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich</h4><div class="lgnk">${rows || `<small class="mut">Noch nichts Neues.</small>`}</div><button class="lnk" data-act="lgxpg" data-k="neu" style="margin-top:8px">Alle ansehen ›</button></div>`;
+  }
+  /* ---- Start: Szene mit Begrüßung, drei Karten, Schnellzugriff auf die eigenen Extras ---- */
+  _lgStartP(s, C) {
+    const { mx, dev, first, nw } = C, sup = this._supS().unread || 0, col = mx || dev ? "mx" : "";
+    const sub = [nw.fresh ? `${nw.fresh} ${nw.fresh === 1 ? "Neuheit" : "Neuheiten"} seit deinem letzten Besuch` : nw.early.length ? `${nw.early.length} ${nw.early.length === 1 ? "Vorabversion" : "Vorabversionen"} für dich vor allen anderen` : "Alles, was du nutzt, bleibt frei – deine Extras kommen obendrauf",
+      dev ? "Entwickler-Zugang: alle Extras und Max sind frei" : s.max_ended ? `Max ist am ${esc(this._spnDate(s.max_ended))} ausgelaufen, Sponsor gilt weiter` : ""].filter(Boolean).join(" · ");
+    const hero = `<div class="lgh8 ${col}"><div class="lgh8s">${this._lgScene2(mx || dev ? "max" : "sponsor", 760, 230)}</div><div class="lgh8t"><small class="lghi" data-act="lgxegg" data-k="logo7">${first ? `Hallo ${esc(first)} ` : "Hallo "}${mx || dev ? `<span class="lggd">★</span>` : "♥"}</small><h2>Danke, dass du Strom &amp; Wärme trägst.</h2><p>${sub}</p>
+      <div class="lgbtns"><button class="btn2 lgpk" data-act="lgxpg" data-k="neu">Was ist neu?</button><button class="btn2 lgsupb" data-act="lgxpg" data-k="support">${ic("chat", 16)} Support${sup ? ` <i class="supdot in">${sup}</i>` : ""}</button></div></div></div>`;
+    const L = this._lgExtraList(s, C).filter((e) => !e.locked && e.id !== "beta" && e.id !== "supp" && e.id !== "look" && e.id !== "bilder" && e.id !== "ef" && e.id !== "early").slice(0, 6);
+    const quick = `<div class="lgqh"><h4>Deine Extras – Schnellzugriff</h4><button class="lnk" data-act="lgxpg" data-k="extras">Alle Extras ›</button></div><div class="lgxgrid q">${L.map((e) => this._lgXTile(e, C, true)).join("")}</div>`;
+    return `${hero}<div class="lgr3">${this._lgRingCard(s, C)}${this._lgNeuKurz(s)}${this._lgWirkung(s)}</div>${quick}${C.up}${this._lgMond()}`;
+  }
+  /* ---- Erfolge am Rechner: Rang, Challenge und Zuletzt erreicht nebeneinander, Fast geschafft, Bereichs-Reiter, Plaketten-Raster ---- */
+  _lgErfDesk(s, C) {
+    const D = this._lgErf, adm = this._admin();
+    if (!D) { this._lgErfLoad(false); return `${this._lgHead(s)}<div class="lgt"><div class="mut sm">Lädt …</div></div>`; }
+    if (D.err && !D.liste.length) return `${this._lgHead(s)}<div class="lgt"><div class="mut sm">Die Erfolge sind gerade nicht erreichbar.</div></div>`;
+    const R = D.rang, RK = this.constructor.LG_RANKS, by = Object.fromEntries(D.liste.map((e) => [e.id, e])), f = this._lgEF || "alle", kat = this._lgEK == null ? -1 : this._lgEK;
+    const nf = new Intl.NumberFormat("de-DE"), prog = R.next ? Math.max(0, Math.min(1, (D.punkte - R.ab) / Math.max(1, R.next_ab - R.ab))) : 1;
+    const erreicht = D.liste.filter((e) => e.s > 0).length, stufen = D.liste.reduce((a, e) => a + (e.s || 0), 0), stMax = D.liste.reduce((a, e) => a + (e.stufen ? 4 : 1), 0);
+    const rank = `<div class="lgt lgrk" style="--c:${RK[R.i][2]}"><div class="lgrki" data-act="lgxegg" data-k="emb">${this._lgRank(this._lgEmbI == null ? R.i : this._lgEmbI, 92)}</div><div class="n"><small class="mut">Dein Lounge-Rang</small><b>Rang ${R.i + 1} · ${esc(RK[R.i][0])}</b>
+      <span class="lgebar"><i style="width:${Math.round(prog * 100)}%"></i></span><span class="lgrkr"><small>${nf.format(D.punkte)} Punkte</small><small>${R.next ? `${esc(R.next)} ab ${nf.format(R.next_ab)}` : "höchster Rang"}</small></span>
+      <small class="mut">${erreicht} von ${D.gesamt} Erfolgen · ${stufen} von ${stMax} Stufen</small>${D.pause ? `<small class="lgwarn">${D.pause} Punkte warten auf die Verlängerung – sie werden dann gutgeschrieben.</small>` : ""}</div></div>`;
+    const ce = D.challenge && by[D.challenge.id];
+    const chal = ce ? (() => { const n = this._lgErfNext(ce), c = D.challenge; return `<div class="lgt lgch8" style="--c:#fb7185"><h4>${this._gx("target", 16)} Challenge des Monats</h4><b>${esc(c.text || ce.name)}</b>${n ? `<span class="lgebar"><i style="width:${Math.round(n.p * 100)}%"></i></span><span class="lgrkr"><small>${esc(String(Math.floor(n.w)))} von ${esc(String(n.nx))}</small><small>${esc(ce.te || "")}</small></span>` : ""}<small class="mut">+${c.punkte || 15} Punkte bei Erreichen</small></div>`; })()
+      : `<div class="lgt lgch8" style="--c:#fb7185"><h4>${this._gx("target", 16)} Challenge des Monats</h4><small class="mut">Gerade keine Challenge aktiv.</small></div>`;
+    const nw = (D.neu || []).map((i) => by[i]).filter(Boolean).slice(0, 3);
+    const rec = `<div class="lgt lgzu" style="--c:#fbbf24"><h4>Zuletzt erreicht</h4>${nw.length ? nw.map((e) => `<button class="lgzr" data-act="lgxerf" data-k="${e.id}">${this._lgErfPlq(e, 38)}<span><b>${esc(e.name)}${e.stufen ? ` · ${esc(this.constructor.LG_TIER[this._lgErfTier(e)][0])}` : ""}</b></span></button>`).join("") : `<small class="mut">Noch nichts – dein erster Erfolg kommt bald.</small>`}</div>`;
+    const fast = D.liste.filter((e) => e.messbar && e.s > 0 && e.s < (e.stufen ? 4 : 1)).concat(D.liste.filter((e) => e.messbar && e.s === 0)).map((e) => ({ e, n: this._lgErfNext(e) })).filter((x) => x.n).sort((a, b) => b.n.p - a.n.p).slice(0, 3);
+    const fa = fast.length ? `<div class="lgt lgfa" style="--c:#fbbf24"><h4>Fast geschafft</h4><div class="lgfg">${fast.map(({ e, n }) => `<button class="lgfr" data-act="lgxerf" data-k="${e.id}">${this._lgErfPlq(e, 46)}<span class="n"><b>${esc(e.name)}${e.stufen ? ` · ${esc(this.constructor.LG_TIER[["b", "s", "g", "p"][Math.min(3, e.s)]][0])}` : ""}</b><span class="lgebar"><i style="width:${Math.round(n.p * 100)}%"></i></span><small>${esc(nf.format(Math.floor(n.w)))} von ${esc(nf.format(n.nx))}</small></span></button>`).join("")}</div></div>` : "";
+    const chips = [[-1, "Alle"], ...D.kategorien.map(([n], i) => [i, n.replace(/ &amp; /g, " & ").split(" ")[0]])].map(([k, t]) => `<button class="lgch ${kat === k ? "sel" : ""}" data-act="lgxek" data-k="${k}">${esc(t)}</button>`).join("");
+    const L = D.liste.filter((e) => (kat < 0 || e.kat === kat) && (f === "alle" || (f === "erreicht" ? e.s > 0 : e.s < (e.stufen ? 4 : 1))));
+    const plq = (e) => `<button class="lgpl${e.s ? "" : " off"}" data-act="lgxerf" data-k="${e.id}">${this._lgErfPlq(e, 64)}<b>${esc(e.name)}</b><small>${e.stufen && e.s ? esc(this.constructor.LG_TIER[this._lgErfTier(e)][0]) : e.s ? "erreicht" : e.messbar ? "offen" : "noch nicht gemessen"}</small>${e.stufen ? `<span class="lgpips">${[1, 2, 3, 4].map((i) => `<i class="${e.s >= i ? "on" : ""}"></i>`).join("")}</span>` : ""}</button>`;
+    const filt = `<span class="lgchs">${[["alle", "Alle"], ["erreicht", `Erreicht ${erreicht}`], ["offen", "Offen"]].map(([k, t]) => `<button class="lgch ${f === k ? "sel" : ""}" data-act="lgxerff" data-k="${k}">${t}</button>`).join("")}</span>`;
+    const raster = `<div class="lgpg8"><div class="lgchs lgkat">${chips}</div><div class="lgplg">${L.map(plq).join("") || `<small class="mut">Hier ist nichts.</small>`}</div></div>`;
+    const bon = D.bonus && D.bonus.punkte ? `<div class="lgt" style="--c:#fbbf24"><h4>${this._gx("hourglass", 16)} Bonus aus deiner Geschichte</h4><div class="lgli"><span><span>+${D.bonus.punkte} Punkte</span><small>einmalig aus dem vorhandenen Verlauf · nur Punkte, keine Plaketten</small></span></div></div>` : "";
+    const P = s.saved_prefs || s.prefs || {}, vi = (P.vitrine || []).map((i) => by[i]).filter((e) => e && e.s > 0);
+    const vitr = vi.length ? `<div class="lgt" style="--c:#a78bfa"><h4>Vitrine</h4><div class="lgvit">${vi.map((e) => `<button data-act="lgxerf" data-k="${e.id}" aria-label="${esc(e.name)}">${this._lgErfPlq(e, 64)}<small>${esc(e.name)}</small></button>`).join("")}</div></div>` : "";
+    return `${this._lgHead(s, filt)}<div class="lgr3 e">${rank}${chal}${rec}</div>${fa}${raster}<div class="lgr3 w">${bon}${vitr}</div>${this._lgGeheimCard(D)}<small class="lgwn lgfine">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet. ${D.messbar} von ${D.gesamt} Erfolgen werden schon gemessen.</small>`;
+  }
+  /* ---- Mitreden am Rechner: Wunsch-Board mit Stimmen und Filtern, rechts Was kommt und Idee einreichen ---- */
+  _lgMitrDesk(s, C) {
+    const W = this._lgWish;
+    if (!W) { this._lgWishLoad(false); return `${this._lgHead(s)}<div class="lgt"><div class="mut sm">Lädt …</div></div>`; }
+    const adm = this._admin(), mine = new Set(W.mine || []), mx = !!W.max, f = this._lgWF || "beliebt", open = this._lgWI || !W.wishes.length;
+    const F = [["beliebt", "Beliebt", () => true], ["neu", "Neu", () => true], ["geplant", "Geplant", (w) => w.status === "geplant" || w.status === "arbeit"], ["erschienen", "Erschienen", (w) => w.status === "umgesetzt"], ["meine", "Meine", (w) => mine.has(w.id)]];
+    const cur = F.find((x) => x[0] === f) || F[0];
+    const L = W.wishes.filter(cur[2]).slice().sort(f === "neu" ? (x, y) => String(y.ts || "").localeCompare(String(x.ts || "")) || y.votes - x.votes : (x, y) => (x.status === "umgesetzt") - (y.status === "umgesetzt") || y.votes - x.votes);
+    const lab = { offen: "OFFEN", arbeit: "IN ARBEIT", geplant: "GEPLANT", umgesetzt: "ERSCHIENEN" }, dm = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }); } catch (_) { return d; } };
+    const rows = L.map((w) => `<div class="lgwr"><button class="lgwv${mine.has(w.id) ? " on" : ""}" data-act="lgxwv" data-k="${esc(w.id)}" aria-pressed="${mine.has(w.id)}" aria-label="Dafür stimmen" ${w.status !== "umgesetzt" && adm ? "" : "disabled"}><i>▲</i><b>${w.votes}</b></button><span class="n"><b>${esc(w.text)}</b><small>${[mine.has(w.id) ? "deine Stimme" : w.votes === 1 ? "1 Punkt" : w.votes + " Punkte", f === "neu" && w.ts ? "eingereicht " + dm(w.ts) : ""].filter(Boolean).join(" · ")}</small></span><em class="lgst ${w.status}">${lab[w.status] || ""}${w.status === "umgesetzt" && w.done_in ? " " + esc(w.done_in) : ""}</em></div>`).join("");
+    const chips = F.map(([k, t]) => `<button class="lgch ${f === k ? "sel" : ""}" data-act="lgxwf2" data-k="${k}">${t}</button>`).join("");
+    const board = `<div class="lgt" style="--c:#a78bfa"><h4>${this._gx("vote", 16)} Wunsch-Board · deine Stimme zählt <em class="lgtag">${mx ? "Max zählt doppelt" : "jeder darf einreichen"}</em></h4><div class="lgchs" style="margin-bottom:8px">${chips}</div>${rows || `<small class="mut">Hier ist gerade nichts.</small>`}</div>`;
+    const stf = { da: ["Stabil", "#34d399"], beta: ["Beta", "#38bdf8"], next: ["next · nur Max", "#fbbf24"] };
+    const rm = `<div class="lgt" style="--c:#2dd4bf"><h4>${this._gx("roadmap", 16)} Was kommt</h4>${(W.roadmap || []).length ? W.roadmap.map((r) => `<div class="lgwk" style="--b:${stf[r.stufe][1]}"><b>${esc(r.name)}</b><small>${stf[r.stufe][0]}${r.stufe === "da" && r.ab ? " · " + esc(r.ab) : ""}${r.modul && r.modul !== "alle" ? " · Modul " + esc(r.modul) : ""}</small></div>`).join("") + `<small class="lgwn">nur von mir markierte Pakete · keine Termine versprochen</small>` : `<small class="mut">Hier steht, was als Nächstes erscheint – sobald der Entwickler etwas markiert.</small>`}</div>`;
+    const um = this._umfCard();
+    const idea = adm && open ? `<div class="lgt" style="--c:#a78bfa"><h4>${this._gx("vote", 16)} Deine Idee</h4><small class="mut">Ein Satz, bis 140 Zeichen. Neue Ideen erscheinen erst, wenn der Entwickler sie freigegeben hat.${W.pending ? ` ${W.pending} von dir ${W.pending === 1 ? "wird" : "werden"} gerade geprüft.` : ""}</small><div class="lgrin"><input id="lgw-in" maxlength="140" placeholder="Ich wünsche mir …" autocomplete="off"><button class="btn2 pri" data-act="lgxwi">Senden</button></div></div>` : "";
+    const err = W.err ? `<div class="lgt"><small class="lgwarn">${W.err === "offline" ? "Der Server ist gerade nicht erreichbar – gezeigt wird der letzte Stand." : "Die Liste konnte nicht geladen werden."}</small></div>` : "";
+    const btn = adm ? `<button class="btn2 lgpk" data-act="lgxwn">+ Idee einreichen</button>` : "";
+    return `${this._lgHead(s, btn)}${err}<div class="lgmr"><div class="lgmrl">${board}</div><div class="lgmrr">${rm}${um}${idea}</div></div>${adm ? this._lgWishForgetCard() : ""}`;
+  }
+  /* Konto-Karten statt kleiner Links unten: GitHub, Schlüssel, Beta, Entwickler-Zugang */
+  _lgKontoKarten(s, C) {
+    const adm = this._admin(), gh = s.source === "github", mx = C.mx, dev = C.dev;
+    const row = (ico, t, sub, ctl) => `<div class="lgt lgkk" style="--c:#a78bfa"><div class="r">${this._gx(ico, 34, { on: true, lvl: 80 })}<span class="n"><b>${t}</b><small>${sub}</small></span>${ctl}</div></div>`;
+    const b = (act, t) => `<button class="btn2" data-act="${act}" ${adm ? "" : "disabled"}>${t}</button>`;
+    return row("link", gh ? "Mit GitHub verbunden" : "GitHub-Anmeldung", gh ? `${s.login ? "@" + esc(s.login) + " · " : ""}Stufe wird jede Nacht geprüft` : "Einmal anmelden – Stufe und Laufzeit werden automatisch erkannt", b("spngh", gh ? "Neu anmelden" : "Anmelden"))
+      + row("key", "Schlüssel", gh ? "nicht nötig, solange GitHub verbunden ist" : s.active ? "Sponsor-Schlüssel ist eingetragen" : "Sponsor-Schlüssel einfügen", b("spnkeydlg", gh ? "Einfügen" : "Ändern"))
+      + row("beta", "Beta-Versionen", mx || dev ? "Max: sofort · nach Ablauf zurück auf Stabil" : "Sponsor: nach 3 Tagen · Max: sofort", "")
+      + (adm ? row("crown", s.manage ? "Sponsoren verwalten" : "Entwickler-Zugang", s.manage ? "Liste der Sponsoren pflegen" : "nur für dich als Entwickler sichtbar", b("spnadm", "Öffnen")) : "");
+  }
+  /* ---- Aktionen dieser Gestaltung ---- */
+  /* Abzeichen & Aussehen: echte Vorschau des Kopfes mit gewähltem Abzeichen, Verlauf und Namen */
+  _lgLookPrev(s, C) {
+    const P = C.P || {}, mx = C.mx, st = P.badge ? (P.badge_style === "gold" && !mx ? "heart" : P.badge_style) : "off";
+    const gr = { meer: "linear-gradient(135deg,#0f766e,#2dd4bf 55%,#38bdf8)", abend: "linear-gradient(135deg,#7f1d1d,#db2777 60%,#f9a8d4)", polar: "linear-gradient(135deg,#134e4a,#6366f1 70%,#a78bfa)", glut: "linear-gradient(135deg,#78350f,#f59e0b 70%,#fde68a)" }[P.grad] || "";
+    const med = st === "off" ? "" : this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[st] || "heart", 26);
+    const nm = esc(s.name || "du");
+    return `<div class="lgt lgprev" style="--c:#a78bfa"><h4>So sieht dein Kopf aus</h4><div class="lgpv" style="${gr ? "background:" + gr : ""}"><span class="lgpvl"><b>STROM &amp; WÄRME</b><i>Start</i></span><span class="lgpvr">${med}<em>Hallo ${nm}</em></span></div><small class="lgwn">Live-Vorschau: Abzeichen und Verlauf ändern sich sofort, wenn du sie unten wählst.</small></div>`;
+  }
+  /* Farbverlauf-Muster und Uhr-Stile mit Vorschau (Desktop) */
+  _lgLookKarten(C) {
+    const P = C.P || {}, mx = C.mx, adm = this._admin();
+    const G = [["none", "Aus", ""], ["meer", "Meer", "linear-gradient(135deg,#0f766e,#2dd4bf 55%,#38bdf8)"], ["abend", "Abend", "linear-gradient(135deg,#7f1d1d,#db2777 60%,#f9a8d4)"], ["polar", "Polarlicht", "linear-gradient(135deg,#134e4a,#6366f1 70%,#a78bfa)"], ["glut", "Glut", "linear-gradient(135deg,#78350f,#f59e0b 70%,#fde68a)"]];
+    const gr = G.map(([k, t, bg]) => { const lock = k === "glut" && !mx; return `<button class="lgsw${(P.grad || "none") === k ? " sel" : ""}${lock ? " lock" : ""}" data-act="spngrad" data-k="${k}" aria-pressed="${(P.grad || "none") === k}" ${adm && !lock ? "" : "disabled"}><i style="${bg ? "background:" + bg : ""}"></i><span>${t}${k === "polar" ? " <em class='lgtag'>NEU</em>" : ""}${lock ? " · nur Max" : ""}</span></button>`; }).join("");
+    const U = [["standard", "Standard", "font-weight:500"], ["duenn", "Dünn", "font-weight:200"], ["kraeftig", "Kräftig", "font-weight:900"], ["digital", "Digital", "font-family:ui-monospace,monospace;letter-spacing:.12em;font-weight:600"]];
+    const cl = U.map(([k, t, st]) => `<button class="lgck${(P.clock || "standard") === k ? " sel" : ""}" data-act="spnclk" data-k="${k}" aria-pressed="${(P.clock || "standard") === k}" ${adm ? "" : "disabled"}><b style="${st}">07:30</b><span>${t}</span></button>`).join("");
+    return `<div class="lgt" style="--c:#2dd4bf"><h4>Farbverlauf im Kopf</h4><div class="lgsws">${gr}</div></div><div class="lgt" style="--c:#a78bfa"><h4>Uhr im Ruhemodus</h4><div class="lgcks">${cl}</div></div>`;
+  }
+  /* Neu für dich / Support / Max-Muster (Desktop) */
+  _lgNeuDesk(s, C) {
+    return `${this._lgHead(s)}<div class="lgcols"><div class="lgtlc">${C.nAll}${this._lgZeit(s)}</div><div>${C.s3}</div></div>`;
+  }
+  _lgSupDesk(s, C) {
+    return `${this._lgHead(s)}<div class="lgnar">${C.sup}</div>`;
+  }
+  _lgMaxMuster(s, C) {
+    const bars = [["Do", 82, "#fbbf24"], ["Fr", 55, "#fbbf24"], ["Sa", 38, "#38bdf8"], ["So", 22, "#38bdf8"], ["Mo", 48, "#fbbf24"], ["Di", 90, "#fbbf24"], ["Mi", 66, "#fbbf24"]];
+    const card = (t, ic, c, inner) => `<div class="lgt" style="--c:${c}"><h4>${this._gx(ic, 16)} ${t}</h4>${inner}</div>`;
+    const prop = (a, b, v) => `<div class="mxprop"><span class="n"><b>${a}</b><small>${b}</small></span><em class="lgtag" style="position:static;color:#34d399">${v}</em><span class="lgopen">Annehmen</span></div>`;
+    const sample = `<div class="mxdesk lgmuster" aria-hidden="true">
+      <div class="mxd-a">${card("Haus-Autopilot", "house", "#2dd4bf", prop("Laden 11–14 Uhr verschieben", "Wallbox", "+1,90 €") + prop("Heizstab bei PV ab 12:30", "Warmwasser", "+0,60 €"))}</div>
+      <div class="mxd-b">${card("Wächter", "thermo", "#f87171", `<div class="s3learn"><span><b>Alles normal</b><br>7 Geräte geprüft · nachts 2 Fenster offen gemeldet</span></div>`)}</div>
+      <div class="mxd-c">${card("Beta-Kanal", "forecast", "#a78bfa", `<div class="s3learn"><span><b>2026.12.2b16</b><br>für dich sofort · Sponsoren ab Sa 13.12.</span></div>`)}</div>
+      <div class="mxd-w">${card("Woche voraus", "forecast", "#38bdf8", `<div class="lgbars">${bars.map(([d, h, c]) => `<span><i style="height:${h}px;background:${c}"></i>${d}</span>`).join("")}</div><small class="mut">Sonne in kWh · So/Sa: Wäsche und Auto auf Fr/Mo legen</small>`)}</div>
+      <div class="mxd-r">${card("Morgen-Briefing", "sun", "#fbbf24", `<small>Guten Morgen! Heute 18 kWh Sonne · günstigste Stunde 13 Uhr · Spülmaschine ab 12:30.</small>`)}${card("Jahres-Poster", "gallery", "#2dd4bf", `<small>Fertig ab 1. Dezember – mit deinen Zahlen, als Bild oder Druck.</small>`)}</div></div>`;
+    return `${this._lgHead(s, `<span class="lgheute">Muster · 2 Vorschläge · 0 Auffälligkeiten</span>`)}<div class="lgt lgmup" style="--c:#fbbf24"><span class="lgstar sm">★</span><span class="n"><b>So sieht das Max-Cockpit mit Max aus</b><small>Alle Max-Werkzeuge an einer Stelle. Die Karten unten zeigen Musterdaten, keine echten Werte aus deinem Haus.</small></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Auf Max hochstufen</a></div>${sample}`;
+  }
+  /* Max-Cockpit (Desktop): Tages-Zusammenfassung im Kopf, Werkzeuge als Kartenraster */
+  _lgMaxDesk(s) {
+    const A = this._mxA, W = this._mxW;
+    const nP = A && A.cfg && A.cfg.stage !== "off" ? (A.props || []).filter((p) => p.state === "new").length : 0, nF = W && (!W.cfg || W.cfg.on) ? (W.found || []).length : 0;
+    const chip = `<span class="lgheute"><b>Heute:</b> ${nP} ${nP === 1 ? "Vorschlag" : "Vorschläge"} · ${nF} ${nF === 1 ? "Auffälligkeit" : "Auffälligkeiten"}</span>`;
+    return `${this._lgHead(s, chip)}<div class="mxdesk"><div class="mxd-a">${this._mxAp()}</div><div class="mxd-b">${this._mxWa()}</div><div class="mxd-c">${this._mxBeta()}</div><div class="mxd-w mxweek">${this._mxWeek()}</div><div class="mxd-r">${this._mxHp()}${this._mxSimCard()}</div><div class="mxd-q">${this._mqCards()}</div></div>${this._lgMxTabCard()}`;
+  }
+  _lg8Act(a, b) {
+    const k = b.dataset.k;
+    if (a === "lgxxf") { this._lgXF = k; this._render(); return true; }
+    if (a === "lgxwf2") { this._lgWF = k; this._render(); return true; }
+    if (a === "lgxwn") { this._lgWI = !this._lgWI; this._render(); return true; }
+    if (a === "lgxek") { this._lgEK = Number(k); this._render(); return true; }
+    return false;
   }
   /* „Tags & Karten“ (fest eingebaut, bis 2026.11.1b15 ein Lab): RFID-Karten und NFC-Sticker lösen feste Aktionen aus, auch die NFC-Tags am Stellplatz des Luftentfeuchters. Die Tags und ihre Aktionen liegen im Backend (tags.py),
      hier stehen nur Anzeige und Bedienung. Es gibt keine freien Dienstaufrufe, nur die feste Liste des Backends. */

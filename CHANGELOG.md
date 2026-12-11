@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n55] - 2026-12-11
+
+Fünfundfünfzigste next-Version nach Stabil 2026.12.1: Die Sponsor-Lounge sieht am Desktop jetzt aus wie im Konzept.
+
+### Geändert
+- **Sponsor-Lounge · Desktop:** Seitenleiste mit den Gruppen Lounge, Mitmachen und Du, Kopf mit Pfad und Symbol, neue Seiten für Start, Extras (Zustand und Schalter je Extra, Filter), Erfolge (Rang, Challenge, Fast geschafft, Kategorien), Mitreden, Max-Cockpit, Abzeichen & Aussehen, Neu für dich, Support und Konto. Am Handy bleiben die Reiter oben wie bisher.
+- **Mitreden:** Wunsch-Board mit Filtern Beliebt, Neu, Geplant, Erschienen und Meine, Status „In Arbeit“ und „Was kommt“ mit Stufe und Modul; die Umfrage erscheint als Karte.
+- **Max-Cockpit:** Tages-Zusammenfassung im Kopf und Kartenraster. Ohne Sponsor Max zeigt die Seite Musterdaten und den Knopf „Auf Max hochstufen“.
+- **Abzeichen & Aussehen:** Live-Vorschau des Kopfes, Farbverläufe Meer, Abend, Polarlicht und Glut (nur Max) zum Anklicken, Uhr-Stile mit Vorschau.
+- **Statistik-Server (Build 19, Patch 1):** liefert Datum und Status „In Arbeit“ der Wünsche; im Dashboard gibt es dafür einen Knopf. Den Server vor der Integration neu einspielen (`./update-worker.sh`).
+
 ## [2026.12.2n54] - 2026-12-11
 
 Vierundfünfzigste next-Version nach Stabil 2026.12.1: Seiten wandern nicht mehr von selbst, Bilder im Chat auch in Safari, Kopf-Szene auch in Einstellungen, Personen & Standort und Sponsor-Lounge. Nur mit Sponsor Max nutzbar.
