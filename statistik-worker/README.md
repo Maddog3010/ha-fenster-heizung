@@ -270,3 +270,9 @@ Einmal ausführen, dann deployen:
 - **Dashboard:** neuer Reiter **Wünsche** (`dash.…/wuensche`, hinter Cloudflare Access wie alle Reiter): Ideen freigeben oder ablehnen, Wünsche auf „Geplant“ oder „Umgesetzt“ (mit Version) setzen.
 - **Was kommt** liest den Release-Plan (`rel_plan`): nur Pakete mit `lounge: ja` in `pakete.yml`, optional mit `lounge_text`. Der Plan wird von der GitHub-Action gesendet – nach dem ersten Eintrag `lounge: ja` den Release-Plan einmal neu erzeugen.
 - Eine Rate-Limit-Regel auf den Hostnamen `stats.…` deckt die neuen Pfade mit ab. Neue Secrets gibt es nicht.
+
+### Build 19.2 (Korrektur)
+
+Feld „behoben in Version“ im Fehler-Dashboard nimmt jetzt auch next-Versionen an (z. B. 2026.12.2n56). Der Server kannte das Format schon seit Build 18, nur die Eingabeprüfung im Browser ließ bloß `b` zu („Angefordertes Format wählen“). Nur Dashboard, keine Datenbank-Änderung:
+
+    npx wrangler deploy
