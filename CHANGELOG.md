@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b22] - 2026-12-11
+
+Zweiundzwanzigste Beta nach Stabil 2026.12.1: Modul 8 kennt jetzt Laden unterwegs, auch ohne Fahrzeug-Anbindung.
+
+### Neu
+- **Modul 8 · Laden unterwegs:** In der Ladestatistik trägst du Ladungen an fremden Säulen von Hand ein (Datum, Ort, geladene kWh, bezahlter Betrag, optional gefahrene Kilometer). Sie zählen in Geladen, Kosten, Kilometern und Verbrauch mit, erscheinen als blauer Balken im Diagramm „Geladen je Tag“, in der Liste der Ladungen („unterwegs“) und bei „Fahrzeuge & Karten“. Der Sonnenanteil rechnet nur das Laden zu Hause. Die Einträge sind eigene Angaben und bleiben vorerst in diesem Browser gespeichert.
+
 ## [2026.12.2b21] - 2026-12-11
 
 Einundzwanzigste Beta nach Stabil 2026.12.1: Bilder im Support-Chat auch in Safari.

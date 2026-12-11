@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b21";
+const FE_VER = "2026.12.2b22";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4516,6 +4516,10 @@ const CSS_UMF = `
 .umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
 .umfopts{margin-top:12px}
 .umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
+`;
+/* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
+const CSS_AW = `
+.awgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.awf{display:flex;flex-direction:column;gap:4px;font-size:.8rem}.awf input{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2,#0b1220);color:inherit;font:inherit}.awrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.awrow:first-child{border-top:0}.awrow .n{flex:1;display:flex;flex-direction:column}.awd{min-width:44px;font-weight:700;color:#38bdf8}.awe{font-variant-numeric:tabular-nums}.awh{margin:18px 0 8px;font-size:1rem}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -8819,7 +8823,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_AW}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -11397,14 +11401,15 @@ class FensterHeizungPanel extends HTMLElement {
     if (!d.any) return `${this._betaBox("Wähle in den Einstellungen die Sensoren deines Fahrzeugs und der Wallbox.")}
       <div class="card empty">${ic("car", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Fahrzeug eingerichtet</div>
       <div class="sm" style="max-width:460px;margin:0 auto 14px">Zeigt Ladestand, Reichweite und Kilometerstand. Die Wallbox ist abgebildet, das Ladekabel erscheint beim Anstecken und leuchtet beim Laden.</div>
-      ${adm ? `<button class="btn2 pri" data-act="mdevset" style="flex:none;padding:12px 22px">${ic("tools", 16)} Fahrzeug einrichten</button>` : "Ein Administrator kann das Modul einrichten."}</div>`;
+      ${adm ? `<button class="btn2 pri" data-act="mdevset" style="flex:none;padding:12px 22px">${ic("tools", 16)} Fahrzeug einrichten</button>` : "Ein Administrator kann das Modul einrichten."}</div>
+      ${this._wbAwaySec()}`;
     const stT = d.charging ? `Lädt${d.power != null ? " mit " + num(d.power / 1000, 1) + " kW" : ""}` : d.plugged ? "Angesteckt, lädt nicht" : "Nicht angesteckt";
     const tile = (ico, t, v, sub) => `<div class="luroom"><span class="mut lt"><span class="ti">${ic(ico, 15)}</span>${t}</span><span class="lv">${v}</span><span class="mut">${sub}</span></div>`;
     const bar = d.soc != null ? `<div class="gsbar" style="margin-top:6px" role="progressbar" aria-valuenow="${num(d.soc, 0)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0, Math.min(100, d.soc))}%;background:${d.soc < 20 ? "#f87171" : "#34d399"}"></i></div>` : "";
     const wbOn = this._wbOn(), wbTabs = wbOn ? this._wbTabs() + this._wbBar() : "";
     if (wbOn && this._wbStT() === "plan") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbPlan(d)}`;
     if (wbOn && this._wbStT() === "set") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbCard(d, "set")}`;
-    if (wbOn && this._wbStT() === "stat") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbStat()}`;
+    if (wbOn && this._wbStT() === "stat") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbStat()}${this._wbAwaySec()}`;
     return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}
       <div class="evtop"><div class="card evcard ${d.charging ? "chg" : d.plugged ? "plg" : ""}"><div class="evhead"><b>${ic("car", 18)}${esc(this._evTitle(d.veh))}</b><span class="gsst ${d.charging ? "on" : ""}">${stT}</span></div>${this._evScene(d)}</div>
       <div class="lugrid">${tile("energy", "Ladestand", d.soc != null ? num(d.soc, 0) + " %" : "–", bar || "kein Sensor")}${tile("car", "Reichweite", d.range != null ? num(d.range, 0) + " km" : "–", d.range != null ? "laut Fahrzeug" : "kein Sensor")}${tile("total", "Kilometerstand", d.odo != null ? num(d.odo, 0) + " km" : "–", d.odo != null ? "gesamt" : "kein Sensor")}${tile("bolt", "Ladeleistung", d.power != null ? num(d.power / 1000, 1) + " kW" : "–", stT)}</div></div>
@@ -11523,6 +11528,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a.startsWith("wbx") || a === "wbcsv") return this._wbxAct(a, b);
     if (a.startsWith("wbd")) return this._wbdAct(a, b);
     if (a === "wbtab" || a === "wbsec" || a === "wbsecall" || a === "wbgo" || a === "wbplan" || a === "wbsrc" || a === "wbpv" || a === "wbsper" || a === "wbswhat" || a === "wbsby" || a === "wbnav") return this._wbStAct(a, b);
+    if (a.startsWith("wbaw")) { this._wbAwayAct(a, b); return; }
     if (a === "wbtest") { this._wbTest = { busy: true }; this._render(); this._hass.callWS({ type: "fenster_heizung/wb_test", ip: this._wb().ip }).then((r) => { this._wbTest = r || { ok: false, error: "Keine Antwort" }; }).catch(() => { this._wbTest = { ok: false, error: "Keine Antwort von Home Assistant" }; }).finally(() => this._render()); return; }
     if (a === "wblog") { this._wbLogAll = !this._wbLogAll; if (!this._wbLogAll) this._wbLogF = ""; this._render(); return; }
     if (a === "wblogf") { this._wbLogF = b.dataset.k || ""; this._render(); return; }
@@ -11844,11 +11850,11 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _evPageNew(d) {
     const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
-    if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}`;
+    if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}${this._wbAwaySec()}`;
     const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${t === "set" ? "" : this._wbLockBox()}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;
-    if (t === "stat") return `${head}${this._evStatNew()}`;
+    if (t === "stat") return `${head}${this._evStatNew()}${this._wbAwaySec()}`;
     if (t === "veh") return `${head}${this._rfCard(false)}`;
     if (t === "set") return `${head}${this._wbCard(d, "set")}`;
     return `${head}${this._evBand(d)}${this._evSurplus(d)}${this._evTiles(d)}<div class="evcols"><div>${this._evModes(d)}${this._evToday()}</div><div>${this._evWhy()}</div></div>`;
@@ -11915,35 +11921,35 @@ class FensterHeizungPanel extends HTMLElement {
     return { d0, d1, prev };
   }
   _evAgg(days, d0, d1) {
-    const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`, a = key(d0), b = key(d1), T = { pv: 0, grid: 0, cost: 0, full: 0, km: 0, veh: {} };
-    days.filter((r) => r.d >= a && r.d < b).forEach((r) => { T.pv += r.pv; T.grid += r.grid; T.cost += r.cost; T.full += r.full || 0; T.km += r.km || 0;
+    const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`, a = key(d0), b = key(d1), T = { pv: 0, grid: 0, aw: 0, cost: 0, full: 0, km: 0, veh: {} };
+    days.filter((r) => r.d >= a && r.d < b).forEach((r) => { T.pv += r.pv; T.grid += r.grid; T.aw += r.aw || 0; T.cost += r.cost; T.full += r.full || 0; T.km += r.km || 0;
       Object.entries(r.veh || {}).forEach(([n, x]) => { const v = T.veh[n] || (T.veh[n] = { kwh: 0, cost: 0, km: 0 }); v.kwh += x.kwh; v.cost += x.cost; v.km += x.km || 0; }); });
-    T.kwh = T.pv + T.grid; return T;
+    T.kwh = T.pv + T.grid + T.aw; return T;
   }
   _evStatNew() {
     this._wbStatLoad();
     const D = (this._wbStD && this._wbStD.data) || null;
     if (!D) return `<div class="card empty">${this._gx("meter", 40)}<div class="sm" style="margin-top:8px">Statistik wird geladen …</div></div>`;
     if (D.error) return `<div class="card empty">${this._gx("meter", 40)}<div class="sm" style="margin-top:8px">Die Statistik konnte gerade nicht geladen werden. <button class="lnk" data-act="wbstretry">Nochmal versuchen</button></div></div>`;
-    const SL = this._evSel(), S = this._evSt(), R = this._evRange(S.per, S.at), days = D.days || [], T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
+    const SL = this._evSel(), S = this._evSt(), R = this._evRange(S.per, S.at), days = this._wbAwMerge(D).days, T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
     /* Vergleich fair: Läuft der Zeitraum noch, zählt beim Vorzeitraum nur derselbe Anteil (z. B. 1.–13. Oktober gegen 1.–13. November) */
     const pEnd = run && S.per !== "d" ? (() => { const t = new Date(R.prev); t.setDate(t.getDate() + Math.ceil((new Date() - R.d0) / 864e5)); return t < R.d0 ? t : R.d0; })() : R.d0, Pv = this._evAgg(days, R.prev, pEnd);
     const MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     const fd = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
     const title = S.per === "d" ? R.d0.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : S.per === "w" ? `${fd(R.d0)} – ${fd(new Date(R.d1 - 864e5))}` : S.per === "m" ? `${MONL[R.d0.getMonth()]} ${R.d0.getFullYear()}` : String(R.d0.getFullYear());
-    const inR = (iso) => { const t = new Date(iso); return t >= R.d0 && t < R.d1; }, ses = (D.sessions || []).filter((x) => inR(x.start));
-    const sh = T.kwh > 0 ? T.pv / T.kwh * 100 : 0, shP = Pv.kwh > 0 ? Pv.pv / Pv.kwh * 100 : null, d100 = T.km > 0 ? T.cost / T.km * 100 : null, k100 = T.km > 0 ? T.kwh / T.km * 100 : null;
+    const inR = (iso) => { const t = new Date(iso); return t >= R.d0 && t < R.d1; }, ses = this._wbAwMerge(D).sessions.filter((x) => inR(x.start));
+    const hk = T.kwh - T.aw, hkP = Pv.kwh - Pv.aw, sh = hk > 0 ? T.pv / hk * 100 : 0, shP = hkP > 0 ? Pv.pv / hkP * 100 : null, d100 = T.km > 0 ? T.cost / T.km * 100 : null, k100 = T.km > 0 ? T.kwh / T.km * 100 : null;
     const delta = (v, p, unit, better) => p == null || (!v && !p) ? "" : (() => { const dv = v - p, up = dv > 0.05, dn = dv < -0.05; return up || dn ? `<em class="evd ${!better ? "n" : (up ? better === "up" : better === "down") ? "g" : "b"}">${up ? "▲" : "▼"} ${num(Math.abs(dv), unit === "%" ? 0 : 2)}${unit === "%" ? " Pkt." : " " + unit}</em>` : ""; })();
     const prevN = S.per === "d" ? "Vortag" : S.per === "w" ? "Vorwoche" : S.per === "m" ? "Vormonat" : "Vorjahr";
     const k = (img, l, v, u, sub) => `<div class="evk"><div class="evkh">${img}<span>${l}</span></div><div class="evkv">${v}${u ? `<small>${u}</small>` : ""}</div><div class="evks">${sub}</div></div>`;
     // Balken: Woche = 7 Tage, Monat = Tage, Jahr = Monate, Tag = Ladungen
     let slots = [];
-    if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), b = new Date(R.d0.getFullYear(), m + 1, 1), x = this._evAgg(days, a, b); slots.push({ l: MON[m], pv: x.pv, grid: x.grid, go: a, per: "m" }); }
-    else if (S.per === "d") slots = ses.slice().reverse().map((x) => ({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.kwh - x.pv }));
-    else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); slots.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, go: new Date(t), per: "d" }); }
-    const mx = Math.max(0.5, ...slots.map((s) => s.pv + s.grid)), W = this._evNarrow() ? 440 : 1000, Hh = 190, base = 160, bw = (W - 20) / Math.max(1, slots.length), bar = Math.min(bw * 0.62, 46);
-    const bars = slots.map((s, i) => { const x = 10 + i * bw + (bw - bar) / 2, hp = s.pv / mx * (base - 14), hg = s.grid / mx * (base - 14), lab = slots.length <= 16 || i % 2 === 0 || i === slots.length - 1;
-      return `<g ${s.go ? `class="evsb" data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}"` : ""}><title>${esc(s.l)}: ${num(s.pv + s.grid, 1)} kWh · ${num(s.pv + s.grid > 0 ? s.pv / (s.pv + s.grid) * 100 : 0, 0)} % Sonne</title><rect x="${x.toFixed(1)}" y="8" width="${bar.toFixed(1)}" height="${base - 8}" fill="transparent"/>${hp > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(base - hp).toFixed(1)}" width="${bar.toFixed(1)}" height="${hp.toFixed(1)}" rx="4" fill="var(--teal)"/>` : ""}${hg > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(base - hp - hg).toFixed(1)}" width="${bar.toFixed(1)}" height="${hg.toFixed(1)}" rx="4" fill="var(--amber)"/>` : ""}${lab ? `<text x="${(x + bar / 2).toFixed(1)}" y="${base + 18}" class="evpx" text-anchor="middle">${esc(s.l)}</text>` : ""}</g>`; }).join("");
+    if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), b = new Date(R.d0.getFullYear(), m + 1, 1), x = this._evAgg(days, a, b); slots.push({ l: MON[m], pv: x.pv, grid: x.grid, aw: x.aw, go: a, per: "m" }); }
+    else if (S.per === "d") slots = ses.slice().reverse().map((x) => ({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.src === "away" ? 0 : x.kwh - x.pv, aw: x.src === "away" ? x.kwh : 0 }));
+    else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); slots.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, aw: x.aw, go: new Date(t), per: "d" }); }
+    const mx = Math.max(0.5, ...slots.map((s) => s.pv + s.grid + (s.aw || 0))), W = this._evNarrow() ? 440 : 1000, Hh = 190, base = 160, bw = (W - 20) / Math.max(1, slots.length), bar = Math.min(bw * 0.62, 46);
+    const bars = slots.map((s, i) => { const x = 10 + i * bw + (bw - bar) / 2, hp = s.pv / mx * (base - 14), hg = s.grid / mx * (base - 14), ha = (s.aw || 0) / mx * (base - 14), lab = slots.length <= 16 || i % 2 === 0 || i === slots.length - 1;
+      return `<g ${s.go ? `class="evsb" data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}"` : ""}><title>${esc(s.l)}: ${num(s.pv + s.grid + (s.aw || 0), 1)} kWh · ${num(s.pv + s.grid > 0 ? s.pv / (s.pv + s.grid) * 100 : 0, 0)} % Sonne${s.aw ? " · davon " + num(s.aw, 1) + " kWh unterwegs" : ""}</title><rect x="${x.toFixed(1)}" y="8" width="${bar.toFixed(1)}" height="${base - 8}" fill="transparent"/>${hp > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(base - hp).toFixed(1)}" width="${bar.toFixed(1)}" height="${hp.toFixed(1)}" rx="4" fill="var(--teal)"/>` : ""}${hg > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(base - hp - hg).toFixed(1)}" width="${bar.toFixed(1)}" height="${hg.toFixed(1)}" rx="4" fill="var(--amber)"/>` : ""}${ha > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(base - hp - hg - ha).toFixed(1)}" width="${bar.toFixed(1)}" height="${ha.toFixed(1)}" rx="4" fill="#38bdf8"/>` : ""}${lab ? `<text x="${(x + bar / 2).toFixed(1)}" y="${base + 18}" class="evpx" text-anchor="middle">${esc(s.l)}</text>` : ""}</g>`; }).join("");
     const vehs = Object.entries(T.veh).sort((a, b) => b[1].kwh - a[1].kwh), vmx = Math.max(0.1, ...vehs.map(([, v]) => v.kwh)), cv = this._wb().vehicles || [];
     const cards = {}; ses.forEach((x) => { if (!x.card) return; const c = cards[x.card] || (cards[x.card] = { kwh: 0, cost: 0, n: 0, veh: x.veh }); c.kwh += x.kwh; c.cost += x.cost; c.n++; });
     const seg = (p, t) => `<button class="${S.per === p ? "sel" : ""}" data-act="wbvper" data-k="${p}" aria-pressed="${S.per === p}">${t}</button>`;
@@ -11954,18 +11960,18 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="evsthd"><div class="evseg">${seg("d", "Tag")}${seg("w", "Woche")}${seg("m", "Monat")}${seg("y", "Jahr")}</div><div class="evnav"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">‹</button><b>${esc(title)}</b><button data-act="wbvnav" data-k="1" aria-label="Weiter" ${isNow ? "disabled" : ""}>›</button></div><button class="btn2 evpdfb" data-act="wbvpdf">${ic("list", 16)} Ladenachweis</button></div>
       <div class="evks5">${k(this._gx("bolt", 34), "Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} ${delta(T.kwh, Pv.kwh, "kWh", "")}`)}
         ${k(this._gx("sun", 34, { on: 1 }), "Sonnenanteil", num(sh, 0), "%", `${num(T.pv, 1)} kWh Sonne ${shP != null ? delta(sh, shP, "%", "up") : ""}`)}
-        ${k(this._gx("euro", 34), "Kosten", num(T.cost, 2), "€", `nur Netzstrom ${delta(T.cost, Pv.cost, "€", "down")}`)}
+        ${k(this._gx("euro", 34), "Kosten", num(T.cost, 2), "€", `${T.aw > 0 ? "inkl. unterwegs" : "nur Netzstrom"} ${delta(T.cost, Pv.cost, "€", "down")}`)}
         ${k(this._gx("car", 34), "Pro 100 km", d100 != null ? num(d100, 2) : "–", d100 != null ? "€" : "", k100 != null ? `${num(k100, 1)} kWh/100 km · ${num(T.km, 0)} km` : "braucht den Kilometerstand")}
         ${k(this._gx("price", 34), "Gespart", num(Math.max(0, T.full - T.cost), 2), "€", "gegenüber nur Netzstrom")}</div>
-      ${this._evKmCards(D, S, R, T, Pv, run)}
+      ${this._evKmCards(this._wbAwMerge(D), S, R, T, Pv, run)}
       <div class="evcols"><div><div class="card"><h2>${this._gx("meter", 24)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}<span class="evmr">${S.per === "y" || S.per === "m" || S.per === "w" ? "Antippen öffnet den Zeitraum" : ""}</span></h2>
         ${slots.length && T.kwh > 0 ? `<svg class="evstsvg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Geladene Energie, Sonne und Netz">${bars}<line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" class="evpd"/></svg>
-        <div class="gsleg"><span><i style="background:var(--teal)"></i>Sonne ${num(T.pv, 1)} kWh</span><span><i style="background:var(--amber)"></i>Netz ${num(T.grid, 1)} kWh</span><span class="mut">▲▼ gegenüber ${run && S.per !== "d" ? "dem gleichen Zeitraum im " + prevN : "dem " + prevN}</span></div>` : `<div class="mut sm">In diesem Zeitraum wurde nicht geladen.</div>`}</div>
+        <div class="gsleg"><span><i style="background:var(--teal)"></i>Sonne ${num(T.pv, 1)} kWh</span><span><i style="background:var(--amber)"></i>Netz ${num(T.grid, 1)} kWh</span>${T.aw > 0 ? `<span><i style="background:#38bdf8"></i>Unterwegs ${num(T.aw, 1)} kWh</span>` : ""}<span class="mut">▲▼ gegenüber ${run && S.per !== "d" ? "dem gleichen Zeitraum im " + prevN : "dem " + prevN}</span></div>` : `<div class="mut sm">In diesem Zeitraum wurde nicht geladen.</div>`}</div>
         <div class="card"><h2>${this._gx("schedule", 24)}Ladungen<span class="evmr">${this._admin() && ses.length ? `<button class="lnk" data-act="wbvselon">${SL.on ? "Fertig" : "Auswählen"}</button><span class="mut"> · </span>` : ""}${this._admin() && this._goeOn() ? `<button class="lnk" data-act="wbgoe">Aus go-e importieren</button><span class="mut"> · </span>` : ""}<button class="lnk" data-act="wbcsv">Als CSV exportieren</button></span></h2>
-          ${SL.on ? (() => { const ids = ses.filter((x) => !x.running).map((x) => x.start), sel = ids.filter((x) => SL.set.has(x)).length; return `<div class="evselbar"><button class="lnk" data-act="wbvselall" data-all="${esc(ids.join("|"))}">${sel === ids.length && ids.length ? "Keine" : `Alle ${ids.length} im Zeitraum`}</button><b>${SL.set.size} ausgewählt</b><button class="btn2 sm" data-act="wbvselveh" ${SL.set.size ? "" : "disabled"}>${ic("car", 15)} Fahrzeug</button><button class="btn2 sm dng" data-act="wbvseldel" ${SL.set.size ? "" : "disabled"}>${ic("trash", 15)} Löschen</button></div>`; })() : ""}
-          ${ses.length ? `<div class="evses">${ses.slice(0, S.all || SL.on ? ses.length : 12).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0, ed = !x.running && this._admin(), pick = SL.on && !x.running, on = pick && SL.set.has(x.start);
-          const tags = `${x.src === "goe" ? `<em class="evtag" title="Aus dem go-e-Ladelog importiert${x.pvest ? ", Sonne geschätzt" : ""}">go-e</em>` : ""}${x.biz ? `<em class="evtag">dienstlich</em>` : ""}${x.pcost || x.pct != null ? `<em class="evtag amb" title="Kosten von Hand gesetzt">Kosten geändert</em>` : ""}${x.orig != null ? `<em class="evtag amb" title="Gemessen: ${num(x.orig, 2)} kWh">Menge geändert</em>` : x.edit ? `<em class="evtag neu">bearbeitet</em>` : ""}`;
-          return `<div ${pick ? `class="evsed evpick${on ? " on" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-act="wbvsel" data-k="${esc(x.start)}"` : ed ? `class="evsed" role="button" tabindex="0" data-act="wbvses" data-k="${esc(x.start)}" aria-label="Ladung vom ${t.toLocaleDateString("de-DE")} bearbeiten"` : ""}>${pick ? `<span class="evck" aria-hidden="true">${on ? ic("check", 14) : ""}</span>` : ""}<span class="evsd"><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : x.min ? " · " + (x.min >= 60 ? num(x.min / 60, 1) + " h" : num(x.min, 0) + " Min.") : ""}</small></span><span class="evsv"><b>${esc(x.veh || "Unbekannt")}${tags}</b><small>${[x.card ? esc(x.card) : this._wbNoCard() ? "" : "ohne Karte", x.note ? esc(x.note) : ""].filter(Boolean).join(" · ")}</small></span><span class="evsbar"><i style="width:${s2}%"></i></span><span class="evsk"><b>${num(x.kwh, 1)} kWh</b><small>${x.pvest ? "≈ " : ""}${num(s2, 0)} % Sonne · ${num(x.cost, 2)} €</small></span>${ed && !pick ? `<span class="evsedi" aria-hidden="true">${ic("pencil", 15)}</span>` : ""}</div>`; }).join("")}</div>
+          ${SL.on ? (() => { const ids = ses.filter((x) => !x.running && x.src !== "away").map((x) => x.start), sel = ids.filter((x) => SL.set.has(x)).length; return `<div class="evselbar"><button class="lnk" data-act="wbvselall" data-all="${esc(ids.join("|"))}">${sel === ids.length && ids.length ? "Keine" : `Alle ${ids.length} im Zeitraum`}</button><b>${SL.set.size} ausgewählt</b><button class="btn2 sm" data-act="wbvselveh" ${SL.set.size ? "" : "disabled"}>${ic("car", 15)} Fahrzeug</button><button class="btn2 sm dng" data-act="wbvseldel" ${SL.set.size ? "" : "disabled"}>${ic("trash", 15)} Löschen</button></div>`; })() : ""}
+          ${ses.length ? `<div class="evses">${ses.slice(0, S.all || SL.on ? ses.length : 12).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0, ed = !x.running && x.src !== "away" && this._admin(), pick = SL.on && !x.running && x.src !== "away", on = pick && SL.set.has(x.start);
+          const tags = `${x.src === "away" ? `<em class="evtag neu" title="Von dir eingetragen, nicht gemessen">unterwegs</em>` : ""}${x.src === "goe" ? `<em class="evtag" title="Aus dem go-e-Ladelog importiert${x.pvest ? ", Sonne geschätzt" : ""}">go-e</em>` : ""}${x.biz ? `<em class="evtag">dienstlich</em>` : ""}${x.pcost || x.pct != null ? `<em class="evtag amb" title="Kosten von Hand gesetzt">Kosten geändert</em>` : ""}${x.orig != null ? `<em class="evtag amb" title="Gemessen: ${num(x.orig, 2)} kWh">Menge geändert</em>` : x.edit ? `<em class="evtag neu">bearbeitet</em>` : ""}`;
+          return `<div ${pick ? `class="evsed evpick${on ? " on" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-act="wbvsel" data-k="${esc(x.start)}"` : ed ? `class="evsed" role="button" tabindex="0" data-act="wbvses" data-k="${esc(x.start)}" aria-label="Ladung vom ${t.toLocaleDateString("de-DE")} bearbeiten"` : ""}>${pick ? `<span class="evck" aria-hidden="true">${on ? ic("check", 14) : ""}</span>` : ""}<span class="evsd"><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : x.min ? " · " + (x.min >= 60 ? num(x.min / 60, 1) + " h" : num(x.min, 0) + " Min.") : ""}</small></span><span class="evsv"><b>${esc(x.veh || "Unbekannt")}${tags}</b><small>${[x.card ? esc(x.card) : x.src === "away" || this._wbNoCard() ? "" : "ohne Karte", x.note ? esc(x.note) : ""].filter(Boolean).join(" · ")}</small></span><span class="evsbar"><i style="width:${s2}%"></i></span><span class="evsk"><b>${num(x.kwh, 1)} kWh</b><small>${x.src === "away" ? "unterwegs" : (x.pvest ? "≈ " : "") + num(s2, 0) + " % Sonne"} · ${num(x.cost, 2)} €</small></span>${ed && !pick ? `<span class="evsedi" aria-hidden="true">${ic("pencil", 15)}</span>` : ""}</div>`; }).join("")}</div>
           <div class="evsft">${this._admin() ? `<span class="mut sm">${SL.on ? "Antippen zum Auswählen." : "Antippen, um eine Ladung zu bearbeiten."}</span>` : ""}${ses.length > 12 && !SL.on ? `<button class="lnk" data-act="wbvall">${S.all ? "Weniger anzeigen" : `Alle ${ses.length} anzeigen`}</button>` : ""}</div>` : `<div class="mut sm">Keine Ladungen in diesem Zeitraum.</div>`}
           ${gapK > 0.3 ? `<div class="evgap">${ic("info", 15)}<span><b>${num(gapK, 1)} kWh stehen in keiner Ladung.</b> Das passiert, wenn Home Assistant während einer Ladung neu startet. Tippe auf die Ladung und trage die richtige Menge ein, die Tageswerte oben bleiben dabei gleich.</span></div>` : ""}
           ${this._admin() && ((D.sessions || []).length) ? `<div class="evclrl"><button class="lnk dngl" data-act="wbvclear">${ic("trash", 13)} Alle gespeicherten Ladungen löschen …</button></div>` : ""}</div></div>
@@ -12594,6 +12600,65 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     return false;
+  }
+  /* Modul 8 · Unterwegs geladen: eigene Einträge ohne Auto-Integration (Vorschau) */
+  _wbAwD() {
+    if (!this._wbAwayD) {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem("fh_away") || "null"); } catch (_) { /* kein Speicher */ }
+      this._wbAwayD = d && Array.isArray(d.rows) ? d : { home: 30, rows: [] };
+    }
+    return this._wbAwayD;
+  }
+  _wbAwSave() { try { localStorage.setItem("fh_away", JSON.stringify(this._wbAwD())); } catch (_) { /* kein Speicher */ } }
+  _wbAwEur(v) { return `${num(v, 2)} €`; }
+  _wbAwaySec() { return `<h3 class="awh">${ic("car", 18)} Ladung unterwegs eintragen <small class="mut">zählt in der Ladestatistik mit</small></h3>${this._wbAwayPage(true)}`; }
+  /* Eigene Einträge in die Ladestatistik einrechnen: Tage und Ladungen als Kopie, die Serverdaten bleiben unverändert */
+  _wbAwMerge(D) {
+    const rows = this._wbAwD().rows, days = (D.days || []).map((r) => ({ ...r, veh: { ...(r.veh || {}) } })), idx = {};
+    days.forEach((r) => { idx[r.d] = r; });
+    rows.forEach((w) => {
+      const r = idx[w.d] || (idx[w.d] = (days.push({ d: w.d, pv: 0, grid: 0, cost: 0, full: 0, km: 0, veh: {} }), days[days.length - 1]));
+      r.aw = (r.aw || 0) + w.kwh; r.cost += w.eur; r.full = (r.full || 0) + w.eur; r.km = (r.km || 0) + (w.km || 0);
+      const v = r.veh["Unterwegs"] || (r.veh["Unterwegs"] = { kwh: 0, cost: 0, km: 0 }); v.kwh += w.kwh; v.cost += w.eur; v.km += w.km || 0;
+    });
+    const sessions = (D.sessions || []).concat(rows.map((w) => ({ start: w.d + "T12:00:00", kwh: w.kwh, pv: 0, cost: w.eur, veh: "Unterwegs", note: w.o, src: "away", card: "" })));
+    sessions.sort((a, b) => String(b.start).localeCompare(String(a.start)));
+    return { ...D, days, sessions };
+  }
+  _wbAwayPage(compact) {
+    const D = this._wbAwD(), adm = this._admin(), now = new Date(), ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const rows = D.rows.slice().sort((a, b) => b.d.localeCompare(a.d)), mon = rows.filter((r) => r.d.startsWith(ym));
+    const sum = (L) => ({ kwh: L.reduce((s, r) => s + r.kwh, 0), eur: L.reduce((s, r) => s + r.eur, 0) });
+    const M = sum(mon), A = sum(rows), home = (M.kwh * D.home) / 100, diff = M.eur - home;
+    const dm = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
+    const tile = (t, v, sub, c = "") => `<div class="luroom"><span class="mut lt">${t}</span><span class="lv" ${c}>${v}</span><span class="mut">${sub}</span></div>`;
+    const tiles = `<div class="lugrid">${tile("Unterwegs geladen", `${num(M.kwh, 1)} kWh`, `in diesem Monat · ${mon.length} ${mon.length === 1 ? "Mal" : "Mal"}`)}${tile("Kosten", this._wbAwEur(M.eur), M.kwh ? `Ø ${num((M.eur / M.kwh) * 100, 0)} ct/kWh` : "noch nichts eingetragen")}${tile("Zu Hause wäre es günstiger um", M.kwh ? this._wbAwEur(Math.max(0, diff)) : "–", M.kwh ? `bei ${num(D.home, 0)} ct/kWh daheim` : "Dein Strompreis daheim unten eintragbar", diff > 0.005 ? `style="color:#fbbf24"` : "")}</div>`;
+    const field = (id, lab, type, ph, extra = "") => `<label class="awf"><span class="mut">${lab}</span><input id="${id}" type="${type}" placeholder="${ph}" ${extra} autocomplete="off"></label>`;
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const form = adm ? `<div class="card awform"><h2>${ic("plus", 18)}Ladevorgang eintragen</h2>
+      <div class="awgrid">${field("aw-d", "Datum", "date", "", `value="${today}"`)}${field("aw-o", "Ort oder Anbieter", "text", "z. B. Autohof A7, Ionity", 'maxlength="60"')}${field("aw-k", "Geladen (kWh)", "number", "z. B. 38,5", 'step="0.1" min="0"')}${field("aw-e", "Bezahlt (€)", "number", "z. B. 17,80", 'step="0.01" min="0"')}${field("aw-m", "Gefahrene km (optional)", "number", "seit der letzten Ladung", 'step="1" min="0"')}</div>
+      <div class="gbtns"><button class="btn2 pri" data-act="wbawadd">Speichern</button></div>
+      <div class="awerr mut sm" id="aw-err" aria-live="polite"></div></div>` : "";
+    const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
+    const homeRow = adm ? `<div class="vrow"><span>Dein Strompreis zu Hause<small class="mut" style="display:block">Für den Vergleich. Du schätzt ihn selbst, er wird nicht gemessen.</small></span><div class="step" style="flex:none"><button data-act="wbawhome" data-k="-1" aria-label="weniger">−</button><b>${num(D.home, 0)} ct</b><button data-act="wbawhome" data-k="1" aria-label="mehr">+</button></div></div>` : "";
+    return `${compact ? "" : tiles}<div class="mcols"><div>${form}</div><div class="card"><h2>${ic("list", 18)}Unterwegs geladen${rows.length ? ` <small class="mut">${rows.length} gesamt · ${this._wbAwEur(A.eur)}</small>` : ""}</h2>${list.startsWith("<div class=\"card empty") ? list : `<div class="awlist">${list}</div>`}${homeRow}<div class="mut sm" style="margin-top:8px">Alles sind deine eigenen Angaben, keine Messwerte. Sie bleiben in diesem Browser gespeichert.</div></div></div>`;
+  }
+  _wbAwayAct(a, b) {
+    const D = this._wbAwD();
+    if (a === "wbawadd") {
+      const root = this.shadowRoot, v = (id) => { const e = root.getElementById(id); return e ? e.value : ""; }, err = (t) => { const e = root.getElementById("aw-err"); if (e) { e.textContent = t; e.style.color = "#f87171"; } };
+      const km = parseFloat(String(v("aw-m")).replace(",", ".")) || 0, kwh = parseFloat(String(v("aw-k")).replace(",", ".")), eur = parseFloat(String(v("aw-e")).replace(",", ".")), d = v("aw-d");
+      if (!/^\d{4}-\d\d-\d\d$/.test(d)) return err("Bitte ein Datum wählen.");
+      if (!(kwh > 0 && kwh < 500)) return err("Bitte die geladenen kWh eintragen (größer als 0).");
+      if (!(eur >= 0 && eur < 1000)) return err("Bitte den bezahlten Betrag in Euro eintragen.");
+      if (!(km >= 0 && km < 5000)) return err("Die gefahrenen Kilometer sollten zwischen 0 und 5000 liegen.");
+      D.rows.push({ id: Date.now().toString(36), d, o: String(v("aw-o")).replace(/[<>]/g, "").trim().slice(0, 60), kwh, eur, km: Math.round(km) });
+      D.rows = D.rows.slice(-300); this._wbAwSave(); this._render();
+    } else if (a === "wbawdel") { D.rows = D.rows.filter((r) => r.id !== b.dataset.k); this._wbAwSave(); this._render(); }
+    else if (a === "wbawhome") { D.home = Math.max(5, Math.min(99, D.home + Number(b.dataset.k))); this._wbAwSave(); this._render(); }
+    else return false;
+    return true;
   }
   /* Gerätestrom: eigene Berechnung im Backend (fenster_heizung/gs_get). Solar, Netz, Batterie kommen aus Modul 3, Preise aus Modul 1. */
   _gsState() {
