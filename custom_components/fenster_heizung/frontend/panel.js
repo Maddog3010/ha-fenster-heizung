@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Sponsor-Lounge · Einstellungen speichern","Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille"],"c":[]},{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]}];
+const REL = [{"v":"2026.12.2n58","d":"2026-12-11","t":["Behoben: Kopfleiste · Farbverlauf aus der Lounge"],"c":[]},{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Sponsor-Lounge · Einstellungen speichern","Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille"],"c":[]},{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n57";
+const FE_VER = "2026.12.2n58";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4784,7 +4784,7 @@ const CSS_KD = `
 .bar.kd .pillbtn.spnb.gold svg.gx{width:18px;height:18px}
 .bar.kd .hzbk svg.gx{width:24px;height:24px}.bar.nar.kd .hzbk svg.gx{width:22px;height:22px}
 /* Desktop: Kopf als Karte mit Szene (am Handy bleibt die Leiste wie gewohnt oben kleben) */
-.bar.kd:not(.nar){position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
+.bar.kd:not(.nar){position:relative;background-color:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
 .bar.nar.kd{border-bottom-color:color-mix(in srgb,var(--kd) 30%,var(--line))}
 :host(.spg-meer) .bar.kd,:host(.spg-abend) .bar.kd{border-radius:20px}
 /* Rand der Kopf-Knöpfe kräftiger (Tablet-Modus, Einstellungen, Anpassen, Chat, E-Mail) */
@@ -4800,6 +4800,8 @@ const CSS_KD = `
 .bar.kd .mvb{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;flex:none;line-height:1.2}.bar.kd .mvb .mvbb{display:inline}
 .bar.kd:not(.nar) .brand span:has(.nxb){flex-wrap:wrap}.bar.kd:not(.nar) .brand span:has(.nxb) .tag{flex:1 1 120px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar.kd .brand b,.bar.kd .brand .pn,.bar.kd .brand span,.bar.kd .kdsig{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
+/* 2026.12.2n58: Farbverlauf aus der Lounge (Meer, Abend, Polarlicht, Glut) bleibt am Desktop/Tablet unter der Szene sichtbar – nur die Grundfarbe kommt von der Karte */
+:host(.spg-meer) .bar.kd:not(.nar),:host(.spg-abend) .bar.kd:not(.nar),:host(.spg-polar) .bar.kd:not(.nar),:host(.spg-glut) .bar.kd:not(.nar){border-radius:22px;padding-bottom:16px}
 `;
 /* Sponsor-Lounge 2.0 · Gestaltung nach Konzept (Fassung 4): Seitenleiste, Brotkrumen, Kachel-Seiten, Erfolge-Raster. Nur am Rechner (.lgdesk). */
 const CSS_LG8 = `

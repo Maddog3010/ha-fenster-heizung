@@ -15,7 +15,7 @@ const CSS_KD = `
 .bar.kd .pillbtn.spnb.gold svg.gx{width:18px;height:18px}
 .bar.kd .hzbk svg.gx{width:24px;height:24px}.bar.nar.kd .hzbk svg.gx{width:22px;height:22px}
 /* Desktop: Kopf als Karte mit Szene (am Handy bleibt die Leiste wie gewohnt oben kleben) */
-.bar.kd:not(.nar){position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
+.bar.kd:not(.nar){position:relative;background-color:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
 .bar.nar.kd{border-bottom-color:color-mix(in srgb,var(--kd) 30%,var(--line))}
 :host(.spg-meer) .bar.kd,:host(.spg-abend) .bar.kd{border-radius:20px}
 /* Rand der Kopf-Knöpfe kräftiger (Tablet-Modus, Einstellungen, Anpassen, Chat, E-Mail) */
@@ -31,4 +31,6 @@ const CSS_KD = `
 .bar.kd .mvb{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;flex:none;line-height:1.2}.bar.kd .mvb .mvbb{display:inline}
 .bar.kd:not(.nar) .brand span:has(.nxb){flex-wrap:wrap}.bar.kd:not(.nar) .brand span:has(.nxb) .tag{flex:1 1 120px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar.kd .brand b,.bar.kd .brand .pn,.bar.kd .brand span,.bar.kd .kdsig{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
+/* 2026.12.2n58: Farbverlauf aus der Lounge (Meer, Abend, Polarlicht, Glut) bleibt am Desktop/Tablet unter der Szene sichtbar – nur die Grundfarbe kommt von der Karte */
+:host(.spg-meer) .bar.kd:not(.nar),:host(.spg-abend) .bar.kd:not(.nar),:host(.spg-polar) .bar.kd:not(.nar),:host(.spg-glut) .bar.kd:not(.nar){border-radius:22px;padding-bottom:16px}
 `;

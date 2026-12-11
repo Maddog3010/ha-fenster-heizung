@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n58] - 2026-12-11
+
+Achtundfünfzigste next-Version nach Stabil 2026.12.1: Farbverlauf im Kopf wieder sichtbar. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Kopfleiste · Farbverlauf aus der Lounge:** Der unter „Abzeichen & Aussehen“ gewählte Farbverlauf (Meer, Abend, Polarlicht, Glut) war seit 2026.12.2n51 am Tablet und Desktop unter der Kopf-Szene verschwunden. Er liegt jetzt wieder unter Szene, Wellen und Motiv; am Handy war er nicht betroffen
+
 ## [2026.12.2n57] - 2026-12-11
 
 Siebenundfünfzigste next-Version nach Stabil 2026.12.1: Modul 8 kennt jetzt Laden unterwegs, auch ohne Fahrzeug-Anbindung.
