@@ -29,13 +29,29 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n60
+next: 2026.12.2n61
 
 pakete:
 
   # ================================================================
   # OFFEN – kann in die nächste stabile Version
   # ================================================================
+
+  - id: m20-alle-eintraege
+    name: "Modul 20 – Alle Einträge der Fahrtkosten (Filter, Summen, Verbrauch je Volltankung) und Einträge bearbeiten"
+    art: funktion
+    modul: 20
+    kanal: beide
+    versionen: [2026.12.2n61]
+    commits:
+      next: ["1a3fd6b"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: "Fahrtkosten zeigen weiter nur die letzten 8 Einträge, Einträge lassen sich nur löschen, nicht ändern."
 
   - id: m8-kilometerstand-anpassen
     name: "Modul 8 – Laden unterwegs mit Kilometerstand und Ändern, Statistik per „Anpassen“ ordnen"
