@@ -61,7 +61,7 @@
     const s = `<svg class="kdsc" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><defs>`
       + `<radialGradient id="${u}g" cx=".1" cy=".65" r=".55"><stop offset="0" stop-color="${a}" stop-opacity=".22"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>`
       + `<radialGradient id="${u}h" cx=".85" cy=".1" r=".45"><stop offset="0" stop-color="${b}" stop-opacity=".12"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`
-      + `<linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset=".4" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${b}" stop-opacity=".4"/></linearGradient></defs>`
+      + `<linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset="${nar ? ".35" : ".5"}" stop-color="${a}" stop-opacity="0"/><stop offset="${nar ? ".7" : ".75"}" stop-color="${a}" stop-opacity=".5"/><stop offset="1" stop-color="${b}" stop-opacity=".4"/></linearGradient></defs>`
       + `<rect width="${w}" height="${h}" fill="url(#${u}g)"/><rect width="${w}" height="${h}" fill="url(#${u}h)"/><g fill="none">${waves}</g>`
       + `<g transform="translate(${f(mx)} ${f(my)}) scale(${ms.toFixed(2)})" fill="none" stroke="${a}" stroke-opacity="${nar ? ".24" : ".18"}" stroke-width="${(2.2 / ms).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${mot}</g>${num}</svg>`;
     this._kdC = { k: key, s };
@@ -107,8 +107,9 @@
     }
     this._kdW = bar.clientWidth;
   }
-  /* Maddog3010-Logo als Signatur in der Zeile der NEXT-Plakette (Variante A, 2026.12.2n52) */
+  /* Maddog3010-Logo als Signatur: eigene Zeile unter Plakette und Beschreibung, „nur Sponsor Max“ daneben (2026.12.2n56) */
   _kdLogoApply(bar) {
     const sp = bar.querySelector(".brand .nxb");
-    if (sp && !bar.querySelector(".kdsig")) sp.insertAdjacentHTML("afterend", `<em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
+    bar.querySelectorAll(".brand span:has(.nxb) .tag:not([title])").forEach((t) => { t.title = t.textContent; });   /* gekürzte Beschreibung: voller Text beim Darüberfahren */
+    if (sp && !bar.querySelector(".kdsig")) sp.parentNode.insertAdjacentHTML("beforeend", `<i class="kdbr" aria-hidden="true"></i><em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
   }

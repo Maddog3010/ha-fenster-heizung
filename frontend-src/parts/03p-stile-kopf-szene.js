@@ -24,4 +24,11 @@ const CSS_KD = `
 /* Maddog3010-Logo als Signatur neben der Plakette */
 .bar.kd .kdsig{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.66rem;font-weight:650;color:var(--mut);white-space:nowrap}
 .bar.kd .kdsig img{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,68,68,.55)}
+/* 2026.12.2n56: Signatur immer in eigener Zeile darunter, Versions-Pille einzeilig, Schrift über der Szene gut lesbar */
+.bar.kd .brand span:has(.nxb) .kdbr{flex-basis:100%;height:0;order:98}
+.bar.kd .brand span:has(.nxb) .kdsig{order:99}
+.bar.kd .brand span:has(.nxb) .kdsig~.nxm,.bar.kd .brand span:has(.kdsig) .nxm{order:100}
+.bar.kd .mvb{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;flex:none;line-height:1.2}.bar.kd .mvb .mvbb{display:inline}
+.bar.kd:not(.nar) .brand span:has(.nxb){flex-wrap:wrap}.bar.kd:not(.nar) .brand span:has(.nxb) .tag{flex:1 1 120px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.kd .brand b,.bar.kd .brand .pn,.bar.kd .brand span,.bar.kd .kdsig{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
 `;

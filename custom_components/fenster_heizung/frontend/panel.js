@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]}];
+const REL = [{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille","Behoben: Kopfleiste · Lesbarkeit"],"c":[]},{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n55";
+const FE_VER = "2026.12.2n56";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4793,6 +4793,13 @@ const CSS_KD = `
 /* Maddog3010-Logo als Signatur neben der Plakette */
 .bar.kd .kdsig{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.66rem;font-weight:650;color:var(--mut);white-space:nowrap}
 .bar.kd .kdsig img{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,68,68,.55)}
+/* 2026.12.2n56: Signatur immer in eigener Zeile darunter, Versions-Pille einzeilig, Schrift über der Szene gut lesbar */
+.bar.kd .brand span:has(.nxb) .kdbr{flex-basis:100%;height:0;order:98}
+.bar.kd .brand span:has(.nxb) .kdsig{order:99}
+.bar.kd .brand span:has(.nxb) .kdsig~.nxm,.bar.kd .brand span:has(.kdsig) .nxm{order:100}
+.bar.kd .mvb{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;flex:none;line-height:1.2}.bar.kd .mvb .mvbb{display:inline}
+.bar.kd:not(.nar) .brand span:has(.nxb){flex-wrap:wrap}.bar.kd:not(.nar) .brand span:has(.nxb) .tag{flex:1 1 120px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.kd .brand b,.bar.kd .brand .pn,.bar.kd .brand span,.bar.kd .kdsig{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
 `;
 /* Sponsor-Lounge 2.0 · Gestaltung nach Konzept (Fassung 4): Seitenleiste, Brotkrumen, Kachel-Seiten, Erfolge-Raster. Nur am Rechner (.lgdesk). */
 const CSS_LG8 = `
@@ -7341,7 +7348,7 @@ class FensterHeizungPanel extends HTMLElement {
     const s = `<svg class="kdsc" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><defs>`
       + `<radialGradient id="${u}g" cx=".1" cy=".65" r=".55"><stop offset="0" stop-color="${a}" stop-opacity=".22"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>`
       + `<radialGradient id="${u}h" cx=".85" cy=".1" r=".45"><stop offset="0" stop-color="${b}" stop-opacity=".12"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`
-      + `<linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset=".4" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${b}" stop-opacity=".4"/></linearGradient></defs>`
+      + `<linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset="${nar ? ".35" : ".5"}" stop-color="${a}" stop-opacity="0"/><stop offset="${nar ? ".7" : ".75"}" stop-color="${a}" stop-opacity=".5"/><stop offset="1" stop-color="${b}" stop-opacity=".4"/></linearGradient></defs>`
       + `<rect width="${w}" height="${h}" fill="url(#${u}g)"/><rect width="${w}" height="${h}" fill="url(#${u}h)"/><g fill="none">${waves}</g>`
       + `<g transform="translate(${f(mx)} ${f(my)}) scale(${ms.toFixed(2)})" fill="none" stroke="${a}" stroke-opacity="${nar ? ".24" : ".18"}" stroke-width="${(2.2 / ms).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${mot}</g>${num}</svg>`;
     this._kdC = { k: key, s };
@@ -7387,10 +7394,11 @@ class FensterHeizungPanel extends HTMLElement {
     }
     this._kdW = bar.clientWidth;
   }
-  /* Maddog3010-Logo als Signatur in der Zeile der NEXT-Plakette (Variante A, 2026.12.2n52) */
+  /* Maddog3010-Logo als Signatur: eigene Zeile unter Plakette und Beschreibung, „nur Sponsor Max“ daneben (2026.12.2n56) */
   _kdLogoApply(bar) {
     const sp = bar.querySelector(".brand .nxb");
-    if (sp && !bar.querySelector(".kdsig")) sp.insertAdjacentHTML("afterend", `<em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
+    bar.querySelectorAll(".brand span:has(.nxb) .tag:not([title])").forEach((t) => { t.title = t.textContent; });   /* gekürzte Beschreibung: voller Text beim Darüberfahren */
+    if (sp && !bar.querySelector(".kdsig")) sp.parentNode.insertAdjacentHTML("beforeend", `<i class="kdbr" aria-hidden="true"></i><em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
   }
   /* ================= Modul 1 · Raumkarte 2.0 (Konzept „Neue Optik“, Teil B, D und G3) =================
      Bild oben, Zahl in der Mitte, Rest im Menü „⋯“. Raumbilder als Vektorgrafik (7 Raumtypen + Messraum),

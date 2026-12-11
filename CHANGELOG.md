@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n56] - 2026-12-11
+
+Sechsundfünfzigste next-Version nach Stabil 2026.12.1: Kopfleiste aufgeräumt und besser lesbar. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Kopfleiste · Signatur immer darunter:** „by Maddog3010“ steht jetzt überall in einer eigenen Zeile unter Plakette und Beschreibung, „nur Sponsor Max“ daneben – auch in Labs, Store, Lounge und den Modulen, wo sie bisher mitten in der Zeile saß
+- **Kopfleiste · Beschreibung und Versions-Pille:** Die Modulversion („v0.10 · Build 13“) bricht nicht mehr auf zwei Zeilen um. Eine lange Beschreibung bleibt in ihrer Zeile und wird gekürzt; der volle Text erscheint beim Darüberfahren
+- **Kopfleiste · Lesbarkeit:** Die Wellen der Szene laufen nur noch rechts hinter den Knöpfen, nicht mehr durch Titel, Plakette und Beschreibung. Die Schrift hat zusätzlich einen leichten Schatten
+
 ## [2026.12.2n55] - 2026-12-11
 
 Fünfundfünfzigste next-Version nach Stabil 2026.12.1: Die Sponsor-Lounge sieht am Desktop jetzt aus wie im Konzept.
