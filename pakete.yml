@@ -560,7 +560,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2b18]
     commits:
-      beta: ["0619d6b"]
+      beta: ["0619d6b", "4b99c7c"]
     braucht: []
     ruhend: []
     risiko: gering
