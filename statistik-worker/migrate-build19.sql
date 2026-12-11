@@ -1,0 +1,5 @@
+-- Build 19: Wünsche & Abstimmung (Sponsor-Lounge 2.0, Seite „Mitreden“)
+CREATE TABLE IF NOT EXISTS wishes(id TEXT PRIMARY KEY, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'neu', rid TEXT NOT NULL DEFAULT '', mx INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, done_in TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS wvotes(wid TEXT NOT NULL, rid TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 1, ts INTEGER NOT NULL, PRIMARY KEY(wid, rid));
+CREATE INDEX IF NOT EXISTS wishes_status ON wishes(status);
+CREATE INDEX IF NOT EXISTS wishes_rid ON wishes(rid);

@@ -38,8 +38,9 @@ export const CHECKS = [
   { b: 14, t: "Umfragen", need: ["surveys", "answers"], file: "migrate-build14.sql" },
   { b: 15, t: "Fehlerprotokolle", need: ["err_logs"], file: "migrate-build15.sql" },
   { b: 16, t: "Bilder in Umfragen", need: ["survey_images"], file: "migrate-build16.sql" },
+  { b: 19, t: "Wünsche und Abstimmung", need: ["wishes", "wvotes"], file: "migrate-build19.sql" },
 ];
-const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs"];
+const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "wishes", "wvotes"];
 /* Cloudflare D1 erlaubt pragma_table_info nur mit festem Tabellennamen (keine Verknüpfung über sqlite_master) – also je Tabelle einzeln. */
 export async function schemaCheck(DB) {
   const have = new Set();

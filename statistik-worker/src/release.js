@@ -46,7 +46,7 @@ export function validPlan(d) {
       id: p.id, name: str(p.name, 160), art: str(p.art, 20), modul: str(p.modul, 10), kanal: str(p.kanal, 10),
       versionen: arr(p.versionen, 40).map((x) => str(x, 40)), braucht: arr(p.braucht).filter((x) => ID_RE.test(String(x))),
       ruhend: arr(p.ruhend).filter((x) => ID_RE.test(String(x))), risiko: str(p.risiko, 10), ab_werk: str(p.ab_werk, 10),
-      getestet: str(p.getestet, 10), status: str(p.status, 40), weglassen: str(p.weglassen, 400), hinweis: str(p.hinweis, 400),
+      lounge: p.lounge === true || p.lounge === "ja", lounge_text: str(p.lounge_text, 120), getestet: str(p.getestet, 10), status: str(p.status, 40), weglassen: str(p.weglassen, 400), hinweis: str(p.hinweis, 400),
     });
   }
   const stand = d.stand && typeof d.stand === "object" ? d.stand : {};

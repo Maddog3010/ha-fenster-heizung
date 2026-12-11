@@ -250,3 +250,23 @@ Tests: zusätzlich `node --no-warnings test/test_build17.js`.
 
       npx wrangler d1 execute stats --remote --command "UPDATE err_hits SET version='2026.12.1.3' WHERE fp='f9244a9cb65d' AND version='2026.12.1.4'"
 
+
+## Build 19 – Wünsche und „Was kommt“ (Sponsor-Lounge 2.0, Seite „Mitreden“)
+
+Einmal ausführen, dann deployen:
+
+    npx wrangler d1 execute stats --remote --file=migrate-build19.sql
+    npx wrangler deploy
+
+(Mehrfach ausführen schadet nicht. `database_id`, `TEAM_DOMAIN` und `POLICY_AUD` in `wrangler.toml` müssen deine Werte behalten. Ohne die Migration antworten die neuen Pfade leer statt mit Fehler; im Reiter **System** steht dann „Build 19 fehlt“.)
+
+| Pfad | Zweck |
+|---|---|
+| `GET /v1/wishes[?rid=…]` | freigegebene Wünsche (offen, geplant, umgesetzt) mit Punkten, dazu „Was kommt“ und – mit `rid` – die eigenen Stimmen |
+| `POST /v1/wishes/vote` | `{schema:1, rid, id, on?, max?}` – Stimme abgeben oder zurücknehmen; Max zählt 2. Höchstens 2 KB |
+| `POST /v1/wishes/idea` | `{schema:1, rid, text, max?}` – 8 bis 140 Zeichen, erscheint erst nach Freigabe; höchstens 2 am Tag, 3 ungeprüfte je Code |
+| `POST /v1/wishes/forget` | `{rid}` – Stimmen löschen, Ideen vom Code trennen |
+
+- **Dashboard:** neuer Reiter **Wünsche** (`dash.…/wuensche`, hinter Cloudflare Access wie alle Reiter): Ideen freigeben oder ablehnen, Wünsche auf „Geplant“ oder „Umgesetzt“ (mit Version) setzen.
+- **Was kommt** liest den Release-Plan (`rel_plan`): nur Pakete mit `lounge: ja` in `pakete.yml`, optional mit `lounge_text`. Der Plan wird von der GitHub-Action gesendet – nach dem ersten Eintrag `lounge: ja` den Release-Plan einmal neu erzeugen.
+- Eine Rate-Limit-Regel auf den Hostnamen `stats.…` deckt die neuen Pfade mit ab. Neue Secrets gibt es nicht.
