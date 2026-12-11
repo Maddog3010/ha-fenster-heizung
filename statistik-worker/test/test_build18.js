@@ -1,7 +1,7 @@
 // Build 18: Treffer zählen unter der Version, in der der Fehler wirklich auftrat; next-Versionen (n) werden angenommen
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import worker, { channelOf, cmp } from "../src/worker.js";
+import worker, { channelOf, cmp, DASH } from "../src/worker.js";
 import { validErrors, hitVersion, dbErrors } from "../src/fehler.js";
 import { shim } from "./d1shim.js";
 
@@ -11,6 +11,8 @@ const post = (env, path, body) => worker.fetch(new Request(`https://stats.x.dev$
 const today = new Date().toISOString().slice(0, 10);
 const E = (o = {}) => ({ fp: "f9244a9cb65d", src: "backend", mod: "Allgemein", kind: "ServiceNotFound", where: "__init__.py:1121 _send_notify", msg: "Action notify.* not found", n: 1, first: today, last: today, vers: ["2026.12.1.3"], ...o });
 const R = (id, version, errors) => ({ schema: 2, id, version, channel: channelOf(version), ha: "2026.12.1", errors, mods: [] });
+
+assert.ok(DASH.build >= 18, "Anzeige im Dashboard: Build 18");
 
 // 1) Version je Treffer
 assert.equal(hitVersion(E(), "2026.12.1.4"), "2026.12.1.3", "trat nur in 1.3 auf, Bericht kam erst mit 1.4");
