@@ -87,10 +87,16 @@
     bar.querySelectorAll('.pillbtn[data-act="tmopen"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "tablet"));
     bar.querySelectorAll(".pillbtn.spnb .spnstar:not(.sun):not(.snow)").forEach((e) => this._kdIco(e, "star"));
     bar.querySelectorAll(".hzbk > svg:not(.gx)").forEach((e) => this._kdIco(e, "house", 24));
+    this._kdLogoApply(bar);
     /* Größe ändert sich (Drehen, Fenster ziehen): Szene neu zeichnen */
     if (!this._kdRO && window.ResizeObserver) {
       this._kdRO = new ResizeObserver(() => { const r = this.shadowRoot; if (r) { const b = r.querySelector("#main .bar.kd"); if (b && b.querySelector(".kdsz") && Math.abs(b.clientWidth - (this._kdW || 0)) > 2) { this._kdW = b.clientWidth; this._kdApply(r); } } });
       this._kdRO.observe(this);
     }
     this._kdW = bar.clientWidth;
+  }
+  /* Maddog3010-Logo als Signatur in der Zeile der NEXT-Plakette (Variante A, 2026.12.2n52) */
+  _kdLogoApply(bar) {
+    const sp = bar.querySelector(".brand .nxb");
+    if (sp && !bar.querySelector(".kdsig")) sp.insertAdjacentHTML("afterend", `<em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
   }

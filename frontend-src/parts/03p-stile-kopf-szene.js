@@ -18,4 +18,10 @@ const CSS_KD = `
 .bar.kd:not(.nar){position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
 .bar.nar.kd{border-bottom-color:color-mix(in srgb,var(--kd) 30%,var(--line))}
 :host(.spg-meer) .bar.kd,:host(.spg-abend) .bar.kd{border-radius:20px}
+/* Rand der Kopf-Knöpfe kräftiger (Tablet-Modus, Einstellungen, Anpassen, Chat, E-Mail) */
+.bar.kd .pillbtn:not(.gold):not(.pri){border:1.5px solid color-mix(in srgb,var(--kd) 45%,rgba(255,255,255,.38));background:color-mix(in srgb,var(--kd) 6%,rgba(15,19,26,.35))}
+.bar.kd .pillbtn:not(.gold):not(.pri):hover{border-color:var(--kd)}
+/* Maddog3010-Logo als Signatur neben der Plakette */
+.bar.kd .kdsig{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.66rem;font-weight:650;color:var(--mut);white-space:nowrap}
+.bar.kd .kdsig img{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,68,68,.55)}
 `;

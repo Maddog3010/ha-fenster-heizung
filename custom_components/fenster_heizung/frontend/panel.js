@@ -850,7 +850,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n52","d":"2026-12-11","t":["Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]},{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]}];
+const REL = [{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]},{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.2n52";
 const CSS_MAIN = `
@@ -4768,6 +4768,12 @@ const CSS_KD = `
 .bar.kd:not(.nar){position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--kd) 25%,var(--line));border-radius:22px;padding:16px 18px;margin:12px auto 0;max-width:1180px}
 .bar.nar.kd{border-bottom-color:color-mix(in srgb,var(--kd) 30%,var(--line))}
 :host(.spg-meer) .bar.kd,:host(.spg-abend) .bar.kd{border-radius:20px}
+/* Rand der Kopf-Knöpfe kräftiger (Tablet-Modus, Einstellungen, Anpassen, Chat, E-Mail) */
+.bar.kd .pillbtn:not(.gold):not(.pri){border:1.5px solid color-mix(in srgb,var(--kd) 45%,rgba(255,255,255,.38));background:color-mix(in srgb,var(--kd) 6%,rgba(15,19,26,.35))}
+.bar.kd .pillbtn:not(.gold):not(.pri):hover{border-color:var(--kd)}
+/* Maddog3010-Logo als Signatur neben der Plakette */
+.bar.kd .kdsig{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:.66rem;font-weight:650;color:var(--mut);white-space:nowrap}
+.bar.kd .kdsig img{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,68,68,.55)}
 `;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -7158,12 +7164,18 @@ class FensterHeizungPanel extends HTMLElement {
     bar.querySelectorAll('.pillbtn[data-act="tmopen"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "tablet"));
     bar.querySelectorAll(".pillbtn.spnb .spnstar:not(.sun):not(.snow)").forEach((e) => this._kdIco(e, "star"));
     bar.querySelectorAll(".hzbk > svg:not(.gx)").forEach((e) => this._kdIco(e, "house", 24));
+    this._kdLogoApply(bar);
     /* Größe ändert sich (Drehen, Fenster ziehen): Szene neu zeichnen */
     if (!this._kdRO && window.ResizeObserver) {
       this._kdRO = new ResizeObserver(() => { const r = this.shadowRoot; if (r) { const b = r.querySelector("#main .bar.kd"); if (b && b.querySelector(".kdsz") && Math.abs(b.clientWidth - (this._kdW || 0)) > 2) { this._kdW = b.clientWidth; this._kdApply(r); } } });
       this._kdRO.observe(this);
     }
     this._kdW = bar.clientWidth;
+  }
+  /* Maddog3010-Logo als Signatur in der Zeile der NEXT-Plakette (Variante A, 2026.12.2n52) */
+  _kdLogoApply(bar) {
+    const sp = bar.querySelector(".brand .nxb");
+    if (sp && !bar.querySelector(".kdsig")) sp.insertAdjacentHTML("afterend", `<em class="kdsig"><img src="${LOGO_URL}" alt="" draggable="false"><span>by Maddog3010</span></em>`);
   }
   /* ================= Modul 1 · Raumkarte 2.0 (Konzept „Neue Optik“, Teil B, D und G3) =================
      Bild oben, Zahl in der Mitte, Rest im Menü „⋯“. Raumbilder als Vektorgrafik (7 Raumtypen + Messraum),

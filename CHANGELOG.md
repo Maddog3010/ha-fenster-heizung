@@ -4,7 +4,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2n52] - 2026-12-11
 
-Zweiundfünfzigste next-Version nach Stabil 2026.12.1: Korrektur im Sparschwein. Nur mit Sponsor Max nutzbar.
+Zweiundfünfzigste next-Version nach Stabil 2026.12.1: Signatur und kräftigere Knöpfe in der Kopfleiste, Korrektur im Sparschwein. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Kopfleiste · Signatur und Knöpfe:** Unter der NEXT-Plakette steht jetzt das Maddog3010-Logo mit „by Maddog3010“. Die Knöpfe Tablet-Modus, Einstellungen, Anpassen, Chat und E-Mail haben einen kräftigeren Rand in der Modulfarbe
 
 ### Behoben
 - **Modul 3 · Sparschwein „In Betrieb seit“:** Die Monatsauswahl klappte bei jedem neuen Wert aus Home Assistant sofort wieder zu. Statt des Monatsfelds gibt es jetzt zwei Auswahlfelder für Monat und Jahr; ohne Monat gilt Januar. Allgemein bleibt ein offenes Monatsfeld jetzt beim Neuaufbau erhalten
