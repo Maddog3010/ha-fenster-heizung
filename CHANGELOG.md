@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n54] - 2026-12-11
+
+Vierundfünfzigste next-Version nach Stabil 2026.12.1: Kopf-Szene auch in Einstellungen, Personen & Standort und Sponsor-Lounge. Nur mit Sponsor Max nutzbar.
+
+### Geändert
+- **Kopfleiste · Szene auch auf den übrigen Seiten:** Einstellungen (Türkis, Zahnrad), Personen & Standort (Rosé, Person und Ortsmarke) und die Sponsor-Lounge (Gold, Krone) bekommen die Vektor-Szene, die Signatur und die HD-Symbole wie Start und Module. Die Szene bleibt jetzt auch erhalten, wenn sich eine Seite nach dem Laden selbst neu zeichnet
+
 ## [2026.12.2n53] - 2026-12-11
 
 Dreiundfünfzigste next-Version nach Stabil 2026.12.1: Sponsor-Lounge 2.0. Nur mit Sponsor Max nutzbar.

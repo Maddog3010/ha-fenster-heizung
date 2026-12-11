@@ -29,17 +29,20 @@
     saugroboter: [21, "#c084fc", "#67e8f9", `<circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="8"/><path d="M14 22a20 20 0 0 1 32 0M50 10l6-4M54 16h8"/>`],
     mk: [23, "#f472b6", "#a78bfa", `<path d="M22 46V12l30-6v34"/><circle cx="16" cy="46" r="6"/><circle cx="46" cy="40" r="6"/><path d="M22 22l30-6"/>`],
     lb: [null, "#8b5cf6", "#c4b5fd", `<path d="M24 6h16M27 6v16L12 50a5 5 0 0 0 4 7h32a5 5 0 0 0 4-7L37 22V6"/><path d="M17 42h30"/><circle cx="28" cy="48" r="2"/><circle cx="38" cy="50" r="1.5"/>`],
+    es: [null, "#5eead4", "#60a5fa", `<circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="18"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/>`],
+    po: [null, "#fb7185", "#60a5fa", `<circle cx="20" cy="20" r="8"/><path d="M6 54c0-10 6-17 14-17s14 7 14 17"/><path d="M48 54s-12-12-12-21a12 12 0 0 1 24 0c0 9-12 21-12 21z"/><circle cx="48" cy="33" r="4"/>`],
+    lo: [null, "#fbbf24", "#f472b6", `<path d="M8 46L12 18l12 12 8-18 8 18 12-12 4 28z"/><path d="M8 54h48"/><circle cx="32" cy="38" r="3"/>`],
     so: [null, "#f59e0b", "#fde68a", `<path d="M12 20h40l-4 36H16z"/><path d="M22 26v-8a10 10 0 0 1 20 0v8"/>`],
   };
   _kdOn() { return vnext(this._ver) && !this._tmOn(); }
-  /* Welcher Bereich ist offen? Einstellungen, Personen und Lounge haben eigene Köpfe und bleiben ohne Szene. */
+  /* Welcher Bereich ist offen? Seit 2026.12.2n54 auch Einstellungen, Personen & Standort und Sponsor-Lounge */
   _kdKey() {
     if (this._blOn && this._blOn()) return null;
     if (this._igOpen && this._admin()) return "so";
-    if (this._ortOpen && this._admin()) return null;
+    if (this._ortOpen && this._admin()) return "po";
     if (this._labOpen && this._admin()) return "lb";
-    if (this._stOpen && this._admin()) return null;
-    if (this._loOpen) return null;
+    if (this._stOpen && this._admin()) return "es";
+    if (this._loOpen) return "lo";
     const id = this._mdActive();
     return this.constructor.KD[id] ? id : null;
   }
@@ -68,6 +71,15 @@
   _kdIco(el, k, s = 20) { if (!el || el.dataset.kdi) return; el.dataset.kdi = "1"; el.insertAdjacentHTML("afterend", this._gx(k, s)); el.remove(); }
   _kdApply(sr) {
     if (!sr) return;
+    /* Einstellungen, Personen & Standort, Lounge und Store zeichnen sich nach dem Laden auch direkt neu (ohne _render):
+       ein Beobachter auf #main legt die Szene dann wieder auf (2026.12.2n54) */
+    const main = sr.getElementById("main");
+    if (main && this._kdMain !== main && window.MutationObserver) {
+      if (this._kdMO) this._kdMO.disconnect();
+      this._kdMain = main;
+      this._kdMO = new MutationObserver(() => { const b = main.querySelector(".bar"); if (b && !b.querySelector(":scope > .kdsz") && this._kdOn() && this._kdKey()) { try { this._kdApply(sr); } catch (_) { /* nur Schmuck */ } } });
+      this._kdMO.observe(main, { childList: true });
+    }
     const bar = sr.querySelector("#main .bar");
     if (!bar) return;
     const k = this._kdOn() ? this._kdKey() : null;
