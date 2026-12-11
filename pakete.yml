@@ -1236,3 +1236,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Speichern in der Lounge bricht mit „Unknown error“ ab.
+  - id: statistik-build19-2
+    name: "Statistik-Worker Build 19.2 – „behoben in Version“ nimmt next-Versionen an"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n56]
+    commits:
+      next: ["0bb1b0b"]
+    braucht: [statistik-build19]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Im Fehler-Dashboard lässt sich „behoben in“ nicht mit einer n-Version füllen.
