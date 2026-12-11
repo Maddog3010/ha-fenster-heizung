@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n59] - 2026-12-11
+
+Neunundfünfzigste next-Version nach Stabil 2026.12.1: Die Einträge für Laden unterwegs liegen jetzt in Home Assistant.
+
+### Geändert
+- **Modul 8 · Laden unterwegs:** Die von Hand eingetragenen Ladungen werden in Home Assistant gespeichert und gelten auf allen Geräten. Was du bisher im Browser eingetragen hast, wird beim ersten Öffnen der Ladestatistik einmal übernommen. Eintragen und Löschen dürfen nur Administratoren.
+
 ## [2026.12.2n58] - 2026-12-11
 
 Achtundfünfzigste next-Version nach Stabil 2026.12.1: Farbverlauf im Kopf wieder sichtbar. Nur mit Sponsor Max nutzbar.

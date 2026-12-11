@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n58","d":"2026-12-11","t":["Behoben: Kopfleiste · Farbverlauf aus der Lounge"],"c":[]},{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Sponsor-Lounge · Einstellungen speichern","Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille"],"c":[]},{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]}];
+const REL = [{"v":"2026.12.2n59","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n58","d":"2026-12-11","t":["Behoben: Kopfleiste · Farbverlauf aus der Lounge"],"c":[]},{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Sponsor-Lounge · Einstellungen speichern","Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille"],"c":[]},{"v":"2026.12.2n55","d":"2026-12-11","t":["Sponsor-Lounge · Desktop","Mitreden","Max-Cockpit"],"c":[]},{"v":"2026.12.2n54","d":"2026-12-11","t":["Kopfleiste · Szene auch auf den übrigen Seiten","Behoben: Kopfleiste · Seite scrollte von selbst","Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n58";
+const FE_VER = "2026.12.2n59";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -13455,14 +13455,26 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Modul 8 · Unterwegs geladen: eigene Einträge ohne Auto-Integration (Vorschau) */
   _wbAwD() {
-    if (!this._wbAwayD) {
-      let d = null;
-      try { d = JSON.parse(localStorage.getItem("fh_away") || "null"); } catch (_) { /* kein Speicher */ }
-      this._wbAwayD = d && Array.isArray(d.rows) ? d : { home: 30, rows: [] };
-    }
+    if (!this._wbAwayD) { this._wbAwayD = { home: 30, rows: [], loaded: false }; this._wbAwLoad(); }
     return this._wbAwayD;
   }
-  _wbAwSave() { try { localStorage.setItem("fh_away", JSON.stringify(this._wbAwD())); } catch (_) { /* kein Speicher */ } }
+  /* Einträge liegen in Home Assistant; ältere, nur im Browser gespeicherte Einträge werden einmal übernommen */
+  _wbAwLoad() {
+    if (this._wbAwBusy || !this._hass) return;
+    this._wbAwBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/away_get" }).then((r) => {
+      let d = r && r.ok ? { home: r.home, rows: r.rows || [] } : null, old = null;
+      try { old = JSON.parse(localStorage.getItem("fh_away") || "null"); } catch (_) { /* kein Speicher */ }
+      if (d && !d.rows.length && old && Array.isArray(old.rows) && old.rows.length && this._admin()) { d = { home: old.home || d.home, rows: old.rows }; this._wbAwayD = { ...d, loaded: true }; this._wbAwSave(true); }
+      else if (d) this._wbAwayD = { ...d, loaded: true };
+    }).catch(() => { /* Server nicht erreichbar: leer lassen */ }).finally(() => { this._wbAwBusy = false; this._render(); });
+  }
+  _wbAwSave(migrate) {
+    const D = this._wbAwayD;
+    this._hass.callWS({ type: "fenster_heizung/away_set", data: { home: D.home, rows: D.rows } }).then((r) => {
+      if (r && r.ok) { this._wbAwayD = { home: r.home, rows: r.rows, loaded: true }; if (migrate) { try { localStorage.removeItem("fh_away"); } catch (_) { /* kein Speicher */ } } this._render(); }
+    }).catch(() => { this._toast("Eintrag konnte nicht gespeichert werden"); this._wbAwayD = null; this._render(); });
+  }
   _wbAwEur(v) { return `${num(v, 2)} €`; }
   _wbAwaySec() { return `<h3 class="awh">${ic("car", 18)} Ladung unterwegs eintragen <small class="mut">zählt in der Ladestatistik mit</small></h3>${this._wbAwayPage(true)}`; }
   /* Eigene Einträge in die Ladestatistik einrechnen: Tage und Ladungen als Kopie, die Serverdaten bleiben unverändert */
@@ -13494,7 +13506,7 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="awerr mut sm" id="aw-err" aria-live="polite"></div></div>` : "";
     const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
     const homeRow = adm ? `<div class="vrow"><span>Dein Strompreis zu Hause<small class="mut" style="display:block">Für den Vergleich. Du schätzt ihn selbst, er wird nicht gemessen.</small></span><div class="step" style="flex:none"><button data-act="wbawhome" data-k="-1" aria-label="weniger">−</button><b>${num(D.home, 0)} ct</b><button data-act="wbawhome" data-k="1" aria-label="mehr">+</button></div></div>` : "";
-    return `${compact ? "" : tiles}<div class="mcols"><div>${form}</div><div class="card"><h2>${ic("list", 18)}Unterwegs geladen${rows.length ? ` <small class="mut">${rows.length} gesamt · ${this._wbAwEur(A.eur)}</small>` : ""}</h2>${list.startsWith("<div class=\"card empty") ? list : `<div class="awlist">${list}</div>`}${homeRow}<div class="mut sm" style="margin-top:8px">Alles sind deine eigenen Angaben, keine Messwerte. Sie bleiben in diesem Browser gespeichert.</div></div></div>`;
+    return `${compact ? "" : tiles}<div class="mcols"><div>${form}</div><div class="card"><h2>${ic("list", 18)}Unterwegs geladen${rows.length ? ` <small class="mut">${rows.length} gesamt · ${this._wbAwEur(A.eur)}</small>` : ""}</h2>${list.startsWith("<div class=\"card empty") ? list : `<div class="awlist">${list}</div>`}${homeRow}<div class="mut sm" style="margin-top:8px">Alles sind deine eigenen Angaben, keine Messwerte. Sie werden in Home Assistant gespeichert und gelten auf allen Geräten.</div></div></div>`;
   }
   _wbAwayAct(a, b) {
     const D = this._wbAwD();
