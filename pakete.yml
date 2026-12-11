@@ -584,3 +584,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Wer von einer eigenen Wallbox-Integration (z. B. „KEBA KeContact“) auf Modul 8 umsteigt, hat Ladeleistung, Session-Energie, Zählerstand und Stecker-Status nicht mehr als Entität für Dashboards und Energie-Dashboard.
+  - id: sparschwein-seit-auswahl
+    name: "Modul 3 – Sparschwein: „In Betrieb seit“ als Auswahl Monat/Jahr (Auswahl klappte immer wieder zu)"
+    art: korrektur
+    modul: 3
+    kanal: beide
+    versionen: [2026.12.2b20]
+    commits:
+      beta: ["e209ae7"]
+    braucht: [sparschwein-2]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Die Monatsauswahl „In Betrieb seit“ im Sparschwein schließt sich beim Bedienen immer wieder.
