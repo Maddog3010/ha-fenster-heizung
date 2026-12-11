@@ -1176,3 +1176,18 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Einstellungen, Personen & Standort und Lounge behalten den Kopf ohne Szene.
+  - id: kopf-scroll-fix
+    name: "Kopfleiste – Seite wandert nicht mehr von selbst (Szene vor dem Zurückscrollen)"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n54]
+    commits:
+      next: ["44e4e59"]
+    braucht: [kopf-szene-d]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Seiten scrollen bei jedem neuen Wert ein Stück nach unten.
