@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n49] - 2026-12-11
+
+Neunundvierzigste next-Version nach Stabil 2026.12.1: Anzeigefehler in den Einstellungen am Handy. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“:** Seit Einstellungen 3.0 (E2) brach die Übersicht der Einstellungen am Handy ab, solange noch kein Bereich gewählt war. Danach blieb die Ansicht hängen, und die Meldung erschien in jedem Modul. Die Übersicht zeigt jetzt wieder alle Bereiche; am Desktop war nichts betroffen
+
 ## [2026.12.2n48] - 2026-12-11
 
 Achtundvierzigste next-Version nach Stabil 2026.12.1: Ring in den Kacheln von Modul 16. Nur mit Sponsor Max nutzbar.
