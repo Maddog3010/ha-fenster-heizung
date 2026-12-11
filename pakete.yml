@@ -1206,3 +1206,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: In Safari kommt ein im Chat gewähltes Bild nicht an.
+  - id: kopf-lesbarkeit
+    name: "Kopfleiste – Signatur in eigener Zeile, Versions-Pille einzeilig, Schrift über der Szene lesbar"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n56]
+    commits:
+      next: ["69c9b95"]
+    braucht: [kopf-szene-d, kopf-logo-rand]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Signatur sitzt mitten in der Zeile, Wellen laufen durch die Schrift.
