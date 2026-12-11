@@ -315,6 +315,28 @@
     "advent_zuruecksetzen": {
       "name": "Adventskalender zurücksetzen",
       "description": "Schließt alle Türchen dieses Jahres wieder. Nur mit Entwickler-Zugang."
+    },
+    "anwesenheit_setzen": {
+      "name": "Anwesenheit setzen (Modul 1)",
+      "description": "Schaltet das Haus auf Zu Hause, Abwesend oder Urlaub – zum Beispiel aus einer Automation mit Kalender-Auslöser.",
+      "fields": {
+        "modus": {
+          "name": "Modus",
+          "description": "zu_hause, abwesend oder urlaub."
+        },
+        "von": {
+          "name": "Von",
+          "description": "Nur bei urlaub: erster Tag (leer = heute)."
+        },
+        "bis": {
+          "name": "Bis",
+          "description": "Nur bei urlaub: letzter Tag."
+        },
+        "temperatur": {
+          "name": "Absenktemperatur",
+          "description": "Optional: Temperatur bei Abwesenheit und Urlaub."
+        }
+      }
     }
   },
   "issues": {

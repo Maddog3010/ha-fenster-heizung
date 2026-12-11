@@ -64,6 +64,8 @@
   _onChange(t) {
     if (this._advInput && this._advInput(t)) return;
       if (t.dataset && t.dataset.f === "mwset") { this._mwAssign(t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.f === "vcalkw" && this._modal && this._modal.type === "pset") { this._modal.draft.cal_kw = t.value.trim(); this._renderModal(); return; }
+      if (t.dataset && t.dataset.f === "vcal" && this._modal && this._modal.type === "pset") { this._modal.draft.cal = t.value; this._renderModal(); return; }
       if (t.dataset && t.dataset.f === "vvlv") { const v = { ...this._vcfg() }, o = { ...(v.vlvsrc || {}) }; if (t.value) o[t.dataset.e] = t.value; else delete o[t.dataset.e]; v.vlvsrc = o; this._gen.valve = v; this._vlvC = {}; this._repCache = null; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && (t.dataset.f === "vnotify" || t.dataset.f === "vwarn" || t.dataset.f === "vdays" || t.dataset.f === "vbat" || t.dataset.f === "vbatinv")) { const v = { ...this._vcfg() }; if (t.dataset.f === "vbat" || t.dataset.f === "vbatinv") { const bs = { ...(v.batsrc || {}) }, e = t.dataset.e, cur = bs[e] || { src: "", inv: false }; if (t.dataset.f === "vbat") { if (t.value) bs[e] = { src: t.value, inv: t.value.startsWith("binary_sensor.") ? !!cur.inv : false }; else delete bs[e]; } else if (bs[e]) bs[e] = { ...bs[e], inv: t.checked }; v.batsrc = bs; } else if (t.dataset.f === "vnotify") v.notify = t.value; else if (t.dataset.f === "vdays") { const n = Number(String(t.value).replace(",", ".")); v.days = isFinite(n) ? Math.min(60, Math.max(1, Math.round(n))) : 7; } else { const n = Number(String(t.value).replace(",", ".")); v.warn = isFinite(n) ? Math.min(60, Math.max(11, Math.round(n))) : 20; } this._gen.valve = v; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("msx") && this._msChange(t)) return;
@@ -282,9 +284,11 @@
       else if (a === "vauto") d.auto = !d.auto;
       else if (a === "vawm") d.away_after = Math.max(15, d.away_after - 15);
       else if (a === "vawp") d.away_after = Math.min(120, d.away_after + 15);
+      else if (a === "vcpm") d.cal_pre = Math.max(0, (d.cal_pre || 0) - 30);
+      else if (a === "vcpp") d.cal_pre = Math.min(720, (d.cal_pre || 0) + 30);
       else if (a === "vper") { const e = b.dataset.e; d.persons = d.persons.includes(e) ? d.persons.filter((x) => x !== e) : [...d.persons, e]; }
       else if (a === "psetsave") {
-        this._presSend({ temp: d.temp, auto: d.auto, away_after: d.away_after, persons: d.persons, keep_mode: true }); this._modal = null; this._renderModal(); this._render(); this._toast("Einstellungen gespeichert"); return;
+        this._presSend({ temp: d.temp, auto: d.auto, away_after: d.away_after, persons: d.persons, cal: d.cal || "", cal_pre: d.cal_pre, cal_kw: d.cal_kw || "", keep_mode: true }); this._modal = null; this._renderModal(); this._render(); this._toast("Einstellungen gespeichert"); return;
       }
       else if (a === "vsave") {
         if (!d.from || !d.to || d.to < d.from) { this._toast("Bitte ein gültiges Datum wählen"); return; }

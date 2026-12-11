@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n47] - 2026-12-11
+
+Testversion next: Anwesenheit per Kalender und Automation. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Anwesenheit & Urlaub · Belegung nach Kalender:** In den Einstellungen einen Kalender wählen – läuft ein Termin, gilt „Zu Hause“, sonst „Abwesend“. „Vorheizen vor Terminbeginn“ (Standard 2 Std., bis 12 Std.) schaltet früher auf „Zu Hause“. Optional „Nur Termine mit“ Stichwort(en) im Titel (Komma-getrennt, Groß-/Kleinschreibung egal), dann geht auch ein gemischter Kalender. Umgeschaltet wird nur beim Termin-Wechsel, Umschalten von Hand bleibt bis dahin; ein geplanter Urlaub hat Vorrang, die Erkennung über Personen ruht. Ideal für Ferienhaus und Ferienwohnung (auch iCal von Airbnb/Booking über „Remote Calendar“)
+- **Auswahl-Entität `select.strom_waerme_anwesenheit`:** „Zu Hause“, „Abwesend“, „Urlaub“ – Anwesenheit aus eigenen Automationen umschalten; Attribute wirksam, Herkunft, seit, von/bis, Absenkung, Kalender, Stichwort
+- **Dienst `fenster_heizung.anwesenheit_setzen`:** modus (zu_hause, abwesend, urlaub), optional von/bis (Urlaub, ohne von = ab heute) und temperatur
+- Die Statuszeile in Modul 1 zeigt, ob Kalender oder Automation umgeschaltet hat
+
 ## [2026.12.2n46] - 2026-12-10
 
 Testversion next: Einstellungen 3.0 – Stufe E5 (Einfach / Experte).

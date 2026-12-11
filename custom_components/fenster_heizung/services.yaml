@@ -27,3 +27,30 @@ advent_tuer_oeffnen:
           max: 24
           mode: box
 advent_zuruecksetzen:
+anwesenheit_setzen:
+  fields:
+    modus:
+      required: true
+      example: abwesend
+      selector:
+        select:
+          options:
+            - zu_hause
+            - abwesend
+            - urlaub
+    von:
+      example: "2026-12-20"
+      selector:
+        date:
+    bis:
+      example: "2026-12-27"
+      selector:
+        date:
+    temperatur:
+      example: 16
+      selector:
+        number:
+          min: 5
+          max: 25
+          step: 0.5
+          unit_of_measurement: °C

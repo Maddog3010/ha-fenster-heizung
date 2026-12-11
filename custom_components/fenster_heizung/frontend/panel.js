@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]},{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.2n38","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 6)"],"c":[]}];
+const REL = [{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]},{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]},{"v":"2026.12.2n44","d":"2026-12-10","t":["Speichern-Leiste (Pilot Modul 8 und Modul 17)","Gemeinsamer Speicherweg im Kern","Behoben: Einstellungen 3.0 (E2)"],"c":[]},{"v":"2026.12.2n43","d":"2026-12-10","t":["Einstellungen 3.0 · E2 – Ring-Symbole in allen Zeilen","Modul-Einstellungen als Seite"],"c":[]},{"v":"2026.12.2n42","d":"2026-12-10","t":["Einstellungen 3.0 · E1","Symbole im Stil von Modul 19","Kopfbild und Brotkrumen"],"c":[]},{"v":"2026.12.2n41","d":"2026-12-10","t":["Modul 1 · Bericht: Ventilöffnung im Tagesverlauf","Tablet-Modus · Ventilöffnung in den Raumkacheln","Gerätediagnose › Ventile · Quelle der Ventilöffnung wählbar"],"c":[]},{"v":"2026.12.2n40","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n46";
+const FE_VER = "2026.12.2n47";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -5015,7 +5015,7 @@ class FensterHeizungPanel extends HTMLElement {
     <path d="M150 50l36 36" stroke="#ecfeff" stroke-width="4" stroke-linecap="round"/></svg>`;
   }
 
-  _pres() { return { mode: "home", temp: 16, preheat: true, preheat_time: "12:00", auto: true, persons: [], away_after: 30, ...(this._cfg.presence || {}) }; }
+  _pres() { return { mode: "home", temp: 16, preheat: true, preheat_time: "12:00", auto: true, persons: [], away_after: 30, cal: "", cal_pre: 120, cal_kw: "", ...(this._cfg.presence || {}) }; }
   _away() { const p = this._pres(); return (p.effective ?? p.mode) !== "home"; }
   _fmtD(iso) { return iso ? new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : "–"; }
 
@@ -5463,8 +5463,8 @@ class FensterHeizungPanel extends HTMLElement {
       ? `<b>Urlaub geplant:</b> ${this._fmtD(p.from)} bis ${this._fmtD(p.to)} · Absenkung ${num(p.temp, 1)} °C`
       : p.mode === "vacation"
         ? `<b>Urlaub bis ${this._fmtD(p.to)}</b> (noch ${days} Tage) · Absenkung ${num(p.temp, 1)} °C${p.preheat ? ` · Vorheizen am Rückkehrtag ab ${p.preheat_time} Uhr` : ""}`
-        : p.mode === "away" ? `<b>Abwesend:</b> Räume auf ${num(p.temp, 1)} °C abgesenkt. ${p.origin === "auto" ? "Bei Rückkehr einer Person" : "Nach dem Umschalten auf „Zu Hause“"} gilt wieder der Heizplan.`
-        : `<b>Zu Hause:</b> Alle Heizpläne laufen normal.${p.auto ? " Automatisch abwesend, wenn alle Personen " + p.away_after + " Min. unterwegs sind." : ""}`;
+        : p.mode === "away" ? `<b>Abwesend:</b> Räume auf ${num(p.temp, 1)} °C abgesenkt. ${p.cal ? "Mit dem nächsten Termin im Kalender" : p.origin === "auto" ? "Bei Rückkehr einer Person" : "Nach dem Umschalten auf „Zu Hause“"} gilt wieder der Heizplan.${p.origin === "calendar" ? " (vom Kalender umgeschaltet)" : p.origin === "automation" ? " (von einer Automation umgeschaltet)" : ""}`
+        : `<b>Zu Hause:</b> Alle Heizpläne laufen normal.${p.origin === "calendar" ? " Termin im Kalender läuft." : p.origin === "automation" ? " Von einer Automation umgeschaltet." : ""}${p.cal ? " Belegung nach Kalender ist an." : p.auto ? " Automatisch abwesend, wenn alle Personen " + p.away_after + " Min. unterwegs sind." : ""}`;
     return `<div class="card pres"><h2>${ic("home", 18)}Anwesenheit &amp; Urlaub</h2>
       <div class="seg3">${[["home", "home", "Zu Hause"], ["away", "door", "Abwesend"], ["vacation", "suitcase", "Urlaub"]].map(([k, i, l]) => `<button class="${p.mode === k ? "sel" : ""}" data-act="pm" data-k="${k}" ${adm ? "" : "disabled"}>${ic(i, 22)}${l}</button>`).join("")}</div>
       <div class="pstat">${stat}</div>
@@ -9122,6 +9122,8 @@ class FensterHeizungPanel extends HTMLElement {
   _onChange(t) {
     if (this._advInput && this._advInput(t)) return;
       if (t.dataset && t.dataset.f === "mwset") { this._mwAssign(t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.f === "vcalkw" && this._modal && this._modal.type === "pset") { this._modal.draft.cal_kw = t.value.trim(); this._renderModal(); return; }
+      if (t.dataset && t.dataset.f === "vcal" && this._modal && this._modal.type === "pset") { this._modal.draft.cal = t.value; this._renderModal(); return; }
       if (t.dataset && t.dataset.f === "vvlv") { const v = { ...this._vcfg() }, o = { ...(v.vlvsrc || {}) }; if (t.value) o[t.dataset.e] = t.value; else delete o[t.dataset.e]; v.vlvsrc = o; this._gen.valve = v; this._vlvC = {}; this._repCache = null; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && (t.dataset.f === "vnotify" || t.dataset.f === "vwarn" || t.dataset.f === "vdays" || t.dataset.f === "vbat" || t.dataset.f === "vbatinv")) { const v = { ...this._vcfg() }; if (t.dataset.f === "vbat" || t.dataset.f === "vbatinv") { const bs = { ...(v.batsrc || {}) }, e = t.dataset.e, cur = bs[e] || { src: "", inv: false }; if (t.dataset.f === "vbat") { if (t.value) bs[e] = { src: t.value, inv: t.value.startsWith("binary_sensor.") ? !!cur.inv : false }; else delete bs[e]; } else if (bs[e]) bs[e] = { ...bs[e], inv: t.checked }; v.batsrc = bs; } else if (t.dataset.f === "vnotify") v.notify = t.value; else if (t.dataset.f === "vdays") { const n = Number(String(t.value).replace(",", ".")); v.days = isFinite(n) ? Math.min(60, Math.max(1, Math.round(n))) : 7; } else { const n = Number(String(t.value).replace(",", ".")); v.warn = isFinite(n) ? Math.min(60, Math.max(11, Math.round(n))) : 20; } this._gen.valve = v; this._saveGen(); this._renderModal(); return; }
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("msx") && this._msChange(t)) return;
@@ -9340,9 +9342,11 @@ class FensterHeizungPanel extends HTMLElement {
       else if (a === "vauto") d.auto = !d.auto;
       else if (a === "vawm") d.away_after = Math.max(15, d.away_after - 15);
       else if (a === "vawp") d.away_after = Math.min(120, d.away_after + 15);
+      else if (a === "vcpm") d.cal_pre = Math.max(0, (d.cal_pre || 0) - 30);
+      else if (a === "vcpp") d.cal_pre = Math.min(720, (d.cal_pre || 0) + 30);
       else if (a === "vper") { const e = b.dataset.e; d.persons = d.persons.includes(e) ? d.persons.filter((x) => x !== e) : [...d.persons, e]; }
       else if (a === "psetsave") {
-        this._presSend({ temp: d.temp, auto: d.auto, away_after: d.away_after, persons: d.persons, keep_mode: true }); this._modal = null; this._renderModal(); this._render(); this._toast("Einstellungen gespeichert"); return;
+        this._presSend({ temp: d.temp, auto: d.auto, away_after: d.away_after, persons: d.persons, cal: d.cal || "", cal_pre: d.cal_pre, cal_kw: d.cal_kw || "", keep_mode: true }); this._modal = null; this._renderModal(); this._render(); this._toast("Einstellungen gespeichert"); return;
       }
       else if (a === "vsave") {
         if (!d.from || !d.to || d.to < d.from) { this._toast("Bitte ein gültiges Datum wählen"); return; }
@@ -10155,10 +10159,18 @@ class FensterHeizungPanel extends HTMLElement {
         <div class="sh"><div><b>Einstellungen</b><span>Anwesenheit &amp; Urlaub</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="mut sm" style="margin:0 0 4px">Absenkung</div>
         <div class="vrow"><span>Temperatur bei Abwesenheit und Urlaub</span><div class="step"><button data-act="vtm" aria-label="kälter">${ic("minus", 18)}</button><b style="color:${heat(d.temp)}">${num(d.temp, 1)} °C</b><button data-act="vtp" aria-label="wärmer">${ic("plus", 18)}</button></div></div>
+        <div class="mut sm" style="margin:14px 0 4px">Belegung nach Kalender</div>
+        <div class="vrow"><span>Kalender</span><select class="lsel" data-f="vcal" style="max-width:60%"><option value="">– keiner –</option>${Object.keys(this._hass.states).filter((e) => e.startsWith("calendar.")).sort().map((e) => `<option value="${esc(e)}" ${d.cal === e ? "selected" : ""}>${esc(this._hass.states[e].attributes.friendly_name || e)}</option>`).join("")}${d.cal && !this._hass.states[d.cal] ? `<option value="${esc(d.cal)}" selected>${esc(d.cal)} (nicht gefunden)</option>` : ""}</select></div>
+        ${d.cal ? `<div class="vrow"><span>Vorheizen vor Terminbeginn</span><div class="step"><button data-act="vcpm" aria-label="früher">${ic("minus", 18)}</button><b>${d.cal_pre ? (d.cal_pre >= 60 ? num(d.cal_pre / 60, 1) + " Std." : d.cal_pre + " Min.") : "aus"}</b><button data-act="vcpp" aria-label="später">${ic("plus", 18)}</button></div></div>
+        <div class="vrow"><span>Nur Termine mit</span><input class="lsel" type="text" value="${esc(d.cal_kw || "")}" data-f="vcalkw" placeholder="alle Termine" maxlength="60" style="max-width:60%"></div>
+        <div class="mut sm" style="margin:0 0 6px">${d.cal_kw ? `Nur Termine, deren Titel „${esc(d.cal_kw)}“ enthält (mehrere Stichwörter mit Komma, Groß-/Kleinschreibung egal). Die Termine werden alle 5 Minuten abgefragt.` : "Leer = jeder Termin zählt. Mit Stichwort (z. B. „Belegung“ oder „Gast, Familie“) geht auch ein gemischter Kalender."}</div>
+        <div class="mut sm" style="margin:2px 0 0">Läuft ein Termin (oder beginnt er innerhalb der Vorheizzeit), gilt „Zu Hause“, sonst „Abwesend“. Umgeschaltet wird nur beim Wechsel – was du dazwischen von Hand umstellst, bleibt bis zum nächsten Termin-Wechsel. Ein geplanter Urlaub hat Vorrang. Ideal für Ferienhaus und Ferienwohnung.</div>` : `<div class="mut sm" style="margin:2px 0 0">Zum Beispiel für ein Ferienhaus: Belegungen als Termine im Kalender, die Integration schaltet selbst um.</div>`}
         <div class="mut sm" style="margin:14px 0 4px">Automatisch erkennen</div>
-        <div class="vrow"><span>Abwesend, wenn niemand zu Hause ist</span><button class="sw ${d.auto ? "on" : ""}" data-act="vauto" aria-pressed="${d.auto}"></button></div>
-        ${d.auto ? `<div class="dchips">${persons.map((e) => `<button class="dc ${d.persons.includes(e) ? "sel" : ""}" data-act="vper" data-e="${esc(e)}">${esc(this._hass.states[e].attributes.friendly_name || e)}</button>`).join("")}</div>
+        ${d.cal ? `<div class="mut sm" style="margin:0 0 4px">Mit Kalender entscheidet der Kalender – die Erkennung über Personen ruht.</div>` : `<div class="vrow"><span>Abwesend, wenn niemand zu Hause ist</span><button class="sw ${d.auto ? "on" : ""}" data-act="vauto" aria-pressed="${d.auto}"></button></div>`}
+        ${d.auto && !d.cal ? `<div class="dchips">${persons.map((e) => `<button class="dc ${d.persons.includes(e) ? "sel" : ""}" data-act="vper" data-e="${esc(e)}">${esc(this._hass.states[e].attributes.friendly_name || e)}</button>`).join("")}</div>
         <div class="vrow"><span>Nach</span><div class="step"><button data-act="vawm" aria-label="weniger">${ic("minus", 18)}</button><b>${d.away_after} Min.</b><button data-act="vawp" aria-label="mehr">${ic("plus", 18)}</button></div></div>` : ""}
+        <div class="mut sm" style="margin:14px 0 4px">Für eigene Automationen</div>
+        <div class="mut sm" style="margin:0">Auswahl <code>select.strom_waerme_anwesenheit</code> (Zu Hause, Abwesend, Urlaub) und Dienst <code>fenster_heizung.anwesenheit_setzen</code> (modus, von, bis, temperatur).</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="psetsave">Speichern</button></div></div>`;
     } else {
       const d = m.draft, pts = points(d.entries), today = Math.floor(nowMin() / 1440);

@@ -9,6 +9,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
@@ -16,14 +17,16 @@ from .backup import SafeStore
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+SIGNAL_PRESENCE = "fenster_heizung_presence"
 
 MODES = ("home", "away", "vacation")
 DEFAULT: dict[str, Any] = {
     "mode": "home", "origin": "manual", "from": None, "to": None, "temp": 16.0,
     "preheat": True, "preheat_time": "12:00", "auto": True, "persons": [], "away_after": 30,
     "zone": None, "people": {}, "since": None,
+    "cal": "", "cal_pre": 120, "cal_kw": "", "cal_last": None,
 }
-KEEP = ("mode", "origin", "from", "to", "since")  # Zustand, den reine Einstellungs-Änderungen nie anfassen
+KEEP = ("mode", "origin", "from", "to", "since", "cal_last")  # Zustand, den reine Einstellungs-Änderungen nie anfassen
 
 
 def clean_zone(raw: Any) -> dict[str, Any] | None:
@@ -130,7 +133,7 @@ def clean_presence(raw: Any) -> dict[str, Any]:
     out = dict(DEFAULT)
     if raw.get("mode") in MODES:
         out["mode"] = raw["mode"]
-    out["origin"] = "auto" if raw.get("origin") == "auto" else "manual"
+    out["origin"] = raw.get("origin") if raw.get("origin") in ("auto", "calendar", "automation") else "manual"
     for key in ("from", "to"):
         try:
             out[key] = date.fromisoformat(raw[key]).isoformat() if raw.get(key) else None
@@ -155,6 +158,14 @@ def clean_presence(raw: Any) -> dict[str, Any]:
         out["since"] = datetime.fromisoformat(raw["since"]).isoformat() if raw.get("since") else None
     except (TypeError, ValueError):
         out["since"] = None
+    cal = raw.get("cal")
+    out["cal"] = cal if isinstance(cal, str) and re.fullmatch(r"calendar\.[a-z0-9_]+", cal) else ""
+    try:
+        out["cal_pre"] = min(max(int(raw.get("cal_pre", 120)), 0), 720)
+    except (TypeError, ValueError):
+        pass
+    out["cal_kw"] = re.sub(r"\s+", " ", str(raw.get("cal_kw") or "")).strip()[:60]
+    out["cal_last"] = raw.get("cal_last") if isinstance(raw.get("cal_last"), bool) else None
     if out["mode"] == "vacation" and not (out["from"] and out["to"] and out["from"] <= out["to"]):
         out["mode"] = "home"  # Urlaub ohne gültige Daten gibt es nicht
     return out
@@ -171,6 +182,51 @@ def vacation_window(p: dict[str, Any]) -> tuple[datetime, datetime]:
         h, m = (int(x) for x in p["preheat_time"].split(":"))
         return start, last.replace(hour=h, minute=m)
     return start, dt_util.start_of_local_day(date.fromisoformat(p["to"]) + timedelta(days=1))
+
+
+def calendar_busy(state: Any, now: datetime, pre_min: int) -> bool | None:
+    """Belegung aus einer Kalender-Entität: läuft ein Termin oder beginnt einer innerhalb der Vorheizzeit? None = Kalender unbekannt."""
+    if state is None or state.state not in ("on", "off"):
+        return None
+    if state.state == "on":
+        return True
+    start = (state.attributes or {}).get("start_time")
+    if not start or pre_min <= 0:
+        return False
+    try:
+        t = datetime.fromisoformat(str(start))
+    except ValueError:
+        return False
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=now.tzinfo)  # Kalender liefert Ortszeit ohne Zone
+    return now <= t <= now + timedelta(minutes=pre_min)
+
+
+def _dt(v: Any, tz) -> datetime | None:
+    """Beginn/Ende eines Termins (ISO mit Uhrzeit oder reines Datum bei ganztägigen Terminen)."""
+    try:
+        t = datetime.fromisoformat(str(v))
+    except (TypeError, ValueError):
+        return None
+    return t.replace(tzinfo=tz) if t.tzinfo is None else t
+
+
+def kw_match(summary: Any, kw: str) -> bool:
+    """Stichwörter (durch Komma getrennt): ein Treffer im Titel reicht, Groß-/Kleinschreibung egal."""
+    words = [w.strip().casefold() for w in kw.split(",") if w.strip()]
+    return not words or any(w in str(summary or "").casefold() for w in words)
+
+
+def events_busy(events: list[dict[str, Any]], now: datetime, pre_min: int, kw: str) -> bool:
+    """Belegt, wenn ein passender Termin läuft oder innerhalb der Vorheizzeit beginnt."""
+    edge = now + timedelta(minutes=max(0, pre_min))
+    for e in events or []:
+        if not isinstance(e, dict) or not kw_match(e.get("summary"), kw):
+            continue
+        a, b = _dt(e.get("start"), now.tzinfo), _dt(e.get("end"), now.tzinfo)
+        if a is not None and b is not None and a <= edge and b > now:
+            return True
+    return False
 
 
 class PresenceManager:
@@ -251,8 +307,12 @@ class PresenceManager:
             new.update({k: cur.get(k) for k in ("origin", "since")})
         else:
             new["since"] = dt_util.now().isoformat()
+        # Kalender-Stand nie durch Speichern verlieren (sonst schaltet der nächste Takt ein „Abwesend“ von Hand sofort zurück);
+        # nur ein neu gewählter Kalender übernimmt seinen aktuellen Stand einmal.
+        new["cal_last"] = None if (new.get("cal"), new.get("cal_kw")) != (cur.get("cal"), cur.get("cal_kw")) else cur.get("cal_last")
         self.data = new
         await self._store.async_save(self.data)
+        async_dispatcher_send(self.hass, SIGNAL_PRESENCE)
         await self._tick(dt_util.now(), sync=False)
         await self._sync()
         return self.snapshot()
@@ -292,13 +352,42 @@ class PresenceManager:
             t0 = None
         return any(h and (t0 is None or (t is not None and t >= t0)) for h, t in states)
 
+    async def _cal_busy(self, p: dict[str, Any], now: datetime) -> bool | None:
+        """Belegung aus dem Kalender. Mit Stichwort werden die Termine abgefragt (alle 5 Min., sonst aus dem Zwischenspeicher)."""
+        st = self.hass.states.get(p["cal"])
+        if not p.get("cal_kw"):
+            return calendar_busy(st, now, p["cal_pre"])
+        if st is None or st.state not in ("on", "off"):
+            return None
+        key = (p["cal"], p["cal_kw"], p["cal_pre"])
+        c = getattr(self, "_calc", None)
+        if c and c[0] == key and now - c[1] < timedelta(minutes=5):
+            return events_busy(c[2], now, p["cal_pre"], p["cal_kw"])
+        try:
+            res = await self.hass.services.async_call("calendar", "get_events", {"entity_id": p["cal"], "start_date_time": (now - timedelta(minutes=1)).isoformat(),
+                                                      "end_date_time": (now + timedelta(minutes=p["cal_pre"] + 10)).isoformat()}, blocking=True, return_response=True)
+            ev = ((res or {}).get(p["cal"]) or {}).get("events") or []
+        except Exception:  # noqa: BLE001 - Kalender nicht erreichbar: Stand behalten
+            _LOGGER.debug("Anwesenheit: Kalender-Termine nicht lesbar", exc_info=True)
+            return None
+        self._calc = (key, now, ev)
+        return events_busy(ev, now, p["cal_pre"], p["cal_kw"])
+
     async def _tick(self, now: datetime, sync: bool = True) -> None:
         p, changed = self.data, False
         stamp = {"since": now.isoformat()}
+        busy = await self._cal_busy(p, now) if p["cal"] else None
+        if busy is not None and busy != p.get("cal_last"):
+            # Kalender: nur beim Wechsel umschalten, damit ein Umschalten von Hand bis zum nächsten Termin-Wechsel gilt.
+            # Ein laufender Urlaub (von Hand geplant) bleibt unangetastet.
+            p = {**p, "cal_last": busy}
+            if p["mode"] != "vacation":
+                p = {**p, "mode": "home" if busy else "away", "origin": "calendar", **stamp}
+            self.data, changed = p, True
         if p["mode"] == "vacation":
             if now >= vacation_window(p)[1]:  # Urlaub vorbei: zurück auf "Zu Hause"
                 self.data, changed = {**p, "mode": "home", "origin": "auto", **stamp}, True
-        elif p["auto"]:
+        elif p["auto"] and not p["cal"]:  # mit Kalender entscheidet der Kalender, nicht die Personen
             states = self._person_states()
             if p["mode"] == "home" and states and not any(h for h, _ in states):
                 latest = max((t for _, t in states if t is not None), default=now)
@@ -315,6 +404,7 @@ class PresenceManager:
                 self.data, changed = {**p, "mode": "home", "origin": "auto", **stamp}, True
         if changed:
             await self._store.async_save(self.data)
+            async_dispatcher_send(self.hass, SIGNAL_PRESENCE)
         if sync:
             await self._sync()
 
@@ -325,3 +415,48 @@ class PresenceManager:
             ctrl = getattr(entry, "runtime_data", None)
             if ctrl is not None and entry.state is ConfigEntryState.LOADED and ctrl.away_temp != temp:
                 await ctrl.async_set_away(temp)
+
+
+MODE_IN = {"zu_hause": "home", "home": "home", "abwesend": "away", "away": "away", "urlaub": "vacation", "vacation": "vacation"}
+
+
+def service_payload(data: dict[str, Any], cur: dict[str, Any], today: date) -> dict[str, Any]:
+    """Aufruf von fenster_heizung.anwesenheit_setzen in Einstellungen übersetzen. ValueError bei ungültigen Angaben."""
+    mode = MODE_IN.get(str(data.get("modus", "")).lower())
+    if mode is None:
+        raise ValueError("modus muss zu_hause, abwesend oder urlaub sein")
+    out: dict[str, Any] = {"mode": mode}
+    if data.get("temperatur") is not None:
+        out["temp"] = data["temperatur"]
+    if mode == "vacation":
+        von = str(data.get("von") or "")[:10] or (cur.get("from") if not data.get("bis") else today.isoformat())
+        bis = str(data.get("bis") or "")[:10] or cur.get("to")
+        try:
+            a, b = date.fromisoformat(von), date.fromisoformat(bis)
+        except (TypeError, ValueError):
+            raise ValueError("Für urlaub sind von und bis nötig (Datum)") from None
+        if b < a or b < today:
+            raise ValueError("bis muss nach von und nicht in der Vergangenheit liegen")
+        out.update({"from": a.isoformat(), "to": b.isoformat()})
+    return out
+
+
+def async_register_services(hass: HomeAssistant) -> None:
+    """Dienst anwesenheit_setzen: Zu Hause, Abwesend oder Urlaub (mit von/bis) aus eigenen Automationen."""
+    import voluptuous as vol  # erst hier, damit die Tests ohne Home Assistant laufen
+    from homeassistant.exceptions import ServiceValidationError
+
+    async def setzen(call: Any) -> None:
+        m = hass.data.get(DOMAIN, {}).get("presence")
+        if m is None:
+            raise ServiceValidationError("Anwesenheit ist noch nicht gestartet")
+        try:
+            raw = service_payload(dict(call.data), m.data, dt_util.now().date())
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from None
+        await m.async_set(raw, origin="automation")
+
+    schema = vol.Schema({vol.Required("modus"): str, vol.Optional("von"): vol.Any(str, date), vol.Optional("bis"): vol.Any(str, date),
+                         vol.Optional("temperatur"): vol.Coerce(float)})
+    if not hass.services.has_service(DOMAIN, "anwesenheit_setzen"):
+        hass.services.async_register(DOMAIN, "anwesenheit_setzen", setzen, schema=schema)
