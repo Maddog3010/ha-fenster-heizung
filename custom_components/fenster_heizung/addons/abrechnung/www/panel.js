@@ -322,6 +322,48 @@ export default (api) => {
   const AN = { elektro: "Elektro", benzin: "Benzin", diesel: "Diesel", lpg: "Autogas", hybrid: "Plug-in-Hybrid" };
   const EA = { tanken: ["Tanken", "l"], laden_haus: ["Laden zuhause", "kWh"], laden_weg: ["Laden unterwegs", "kWh"], km: ["Kilometerstand", "km"], fix: ["Fixkosten", ""] };
   const FX = { vers: "Versicherung", steuer: "Kfz-Steuer", wartung: "Wartung/TÜV", reifen: "Reifen", sonst: "Sonstiges" };
+  /* Verbrauch je Volltankung wie im Backend: Liter seit der letzten Volltankung (Teiltankungen zählen mit) ÷ km dazwischen */
+  const fuelUse = (V) => { const r = {}; V.forEach((v) => { let last = null, seg = 0; v.eintraege.filter((e) => e.art === "tanken").slice().sort((a, b) => a.t.localeCompare(b.t)).forEach((e) => { if (last) seg += e.menge || 0; if (e.voll && e.km) { if (last && e.km > last.km && seg > 0) r[e.id] = seg / (e.km - last.km) * 100; last = e; seg = 0; } }); }); return r; };
+  const entIcon = (p, e, z) => (e.art === "tanken" ? PUMP(z) : e.art === "laden_haus" ? gx(p, "wallbox", z) : e.art === "laden_weg" ? gx(p, "plug", z) : e.art === "km" ? gx(p, "car", z) : gx(p, "wrench", z));
+  const entRow = (p, e, o = {}) => { const [l, u] = EA[e.art];
+    const t = e.art === "km" ? `Kilometerstand ${num(e.km, 0)} km` : e.art === "fix" ? `${FX[e.fix]}` : `${l} · ${num(e.menge || 0, 1)} ${u}${e.preis ? ` × ${num(e.preis, e.art === "tanken" ? 3 : 2)} €` : ""}`;
+    const vb = o.vb && o.vb[e.id] != null ? ` · <b class="abvbx">${num(o.vb[e.id], 1)} l/100 km</b>` : "";
+    const act = o.edit ? (e.src !== "modul8" ? `<button class="ibtn sm" data-act="adxa" data-ad="${ID}" data-a="entedit" data-k="${esc(e.v.id)}" data-v="${esc(e.id)}" aria-label="Eintrag bearbeiten">${ic("pencil", 15)}</button>` : "")
+      : o.del && e.src !== "modul8" ? `<button class="ibtn sm" data-act="adxa" data-ad="${ID}" data-a="entdel" data-k="${esc(e.v.id)}" data-v="${esc(e.id)}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : "";
+    return `<div class="row2">${entIcon(p, e, 30)}<div><b>${esc(t)}</b><small>${o.day ? deS(e.t) : de(e.t)}${o.car !== false ? ` · ${esc(e.v.name)}` : ""}${e.km && e.art !== "km" ? ` · ${num(e.km, 0)} km` : ""}${e.art === "tanken" ? (e.voll ? " · voll" : " · teilweise") : ""}${vb}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="r">${e.betrag != null ? `<b>${eur(e.betrag)}</b>` : ""}<em class="abq ${e.src === "nfc" ? "nfc" : ""}">${{ manuell: "Manuell", nfc: "NFC", modul8: "Modul 8", foto: "Foto" }[e.src]}</em></div>${act}</div>`; };
+  /* Alle Einträge: Filter Fahrzeug · Art · Jahr, nach Monat gruppiert, mit Summen; bearbeiten im gleichen Dialog wie „Erfassen“ */
+  const carsAll = (p, D, s) => {
+    const V = D.fahrzeuge || [], adm = p._admin(), f = s.fa || (s.fa = { v: "", a: "tanken", y: "" });
+    if (!s.fae || s.fae.ts !== s.ts) loadAll(p);
+    const full = s.fae && s.fae.ts === s.ts ? s.fae.d : null, E = (v) => (full && full[v.id]) || v.eintraege;
+    const all = V.flatMap((v) => E(v).map((e) => ({ ...e, v })));
+    const vs = f.v && V.some((x) => x.id === f.v) ? f.v : "", P1 = all.filter((e) => !vs || e.v.id === vs);
+    const arts = Object.keys(EA).filter((k) => P1.some((e) => e.art === k)), art = f.a && arts.includes(f.a) ? f.a : "", P2 = P1.filter((e) => !art || e.art === art);
+    const yrs = [...new Set(P2.map((e) => e.t.slice(0, 4)))].sort().reverse(), yr = f.y && yrs.includes(f.y) ? f.y : "";
+    const L = P2.filter((e) => !yr || e.t.startsWith(yr)).sort((a, b) => b.t.localeCompare(a.t)), vb = fuelUse(V.map((v) => ({ ...v, eintraege: E(v) })));
+    const sm = (X, k) => X.reduce((a, e) => a + (e[k] || 0), 0), eurS = sm(L, "betrag"), T = L.filter((e) => e.art === "tanken"), Lw = L.filter((e) => e.art.startsWith("laden"));
+    const box = (l, x, cl) => `<div${cl ? ` class="${cl}"` : ""}><small>${l}</small><b>${x}</b></div>`;
+    const vbL = T.map((e) => vb[e.id]).filter((x) => x != null);
+    const boxes = [box("Einträge", num(L.length, 0)), art === "km" ? "" : box("Betrag", eur(eurS)),
+      T.length ? box("Getankt", `${num(sm(T, "menge"), 0)} l`) : "", T.length && sm(T, "menge") ? box("Ø Preis je Liter", `${num(sm(T, "betrag") / sm(T, "menge"), 3)} €`) : "",
+      vbL.length ? box("Ø Verbrauch", `${num(vbL.reduce((a, b) => a + b, 0) / vbL.length, 1)} l/100 km`, "hl") : "",
+      Lw.length ? box("Geladen", `${num(sm(Lw, "menge"), 0)} kWh`) : "", Lw.length && sm(Lw, "menge") ? box("Ø Preis je kWh", `${num(sm(Lw, "betrag") / sm(Lw, "menge") * 100, 1)} ct`) : ""].join("");
+    const G = []; L.forEach((e) => { const k = e.t.slice(0, 7), g = G[G.length - 1]; if (g && g.k === k) g.L.push(e); else G.push({ k, L: [e] }); });
+    const mh = (g) => { const tl = g.L.filter((e) => e.art === "tanken"), b = sm(g.L, "betrag"); return `<div class="abmh"><b>${MON[+g.k.slice(5) - 1]} ${g.k.slice(0, 4)}</b><span>${g.L.length} ${g.L.length === 1 ? "Eintrag" : "Einträge"}${tl.length ? ` · ${num(sm(tl, "menge"), 0)} l` : ""}${b ? ` · ${eur(b)}` : ""}</span></div>`; };
+    const back = `<button class="btn2" data-act="adxa" data-ad="${ID}" data-a="fkall" data-k="0">${ic("back", 16)} Fahrtkosten</button>`;
+    const fchips = `${V.length > 1 ? `<div class="gschips">${chip("fav", "", "Alle Fahrzeuge", !vs)}${V.map((v) => chip("fav", v.id, esc(v.name), v.id === vs)).join("")}</div>` : ""}
+      <div class="gschips">${chip("faa", "", "Alle Arten", !art)}${arts.map((k) => chip("faa", k, EA[k][0], k === art)).join("")}</div>
+      ${yrs.length ? `<div class="gschips">${chip("fay", "", "Alle Jahre", !yr)}${yrs.map((y) => chip("fay", y, y, y === yr)).join("")}</div>` : ""}`;
+    return `<div class="abfkh"><div class="gbtns">${back}</div><div class="gbtns">${btn("entnew", "plus", art === "tanken" ? "Tanken erfassen" : "Tanken oder Laden erfassen", { pri: 1, k: vs || null, v: art && art !== "km" && art !== "fix" ? art : null })}</div></div>
+      <div class="card"><h2>${ic("list", 18)}Alle Einträge<span class="hzrt">${art ? EA[art][0] : "Tanken, Laden, Kilometer, Fixkosten"}${vs ? " · " + esc(V.find((x) => x.id === vs).name) : ""}${yr ? " · " + yr : ""}</span></h2>${fchips}
+        <div class="abfa">${boxes}</div>
+        ${G.length ? G.map((g) => mh(g) + g.L.map((e) => entRow(p, e, { vb, edit: adm, day: true, car: !vs })).join("")).join("") : `<div class="mut sm" style="margin-top:10px">Keine Einträge für diese Auswahl.</div>`}
+        ${all.some((e) => e.src === "modul8") && (!art || art === "laden_haus") ? `<div class="mut sm" style="margin-top:10px">${ic("info", 14)} Ladungen „Modul 8“ kommen automatisch aus der Ladestatistik und werden dort geändert.</div>` : ""}
+        ${!full && V.some((v) => v.n > v.eintraege.length) ? `<div class="mut sm" style="margin-top:6px">${ic("clock", 14)} Ältere Einträge werden geladen …</div>` : ""}
+        ${!adm ? `<div class="mut sm" style="margin-top:6px">${ic("info", 14)} Ändern und Löschen können nur Administratoren.</div>` : ""}</div>`;
+  };
+  const loadAll = (p) => { const s = S(p); if (s.faBusy) return; s.faBusy = true; const ts = s.ts;
+    api.call(ID, "entries", {}).then((r) => { const d = {}; ((r && r.fahrzeuge) || []).forEach((x) => { d[x.id] = x.eintraege || []; }); s.fae = { ts, d }; }).catch(() => { s.fae = { ts, d: null }; }).finally(() => { s.faBusy = false; rer(p); }); };
   const carIcon = (p, v, s) => (v.antrieb === "elektro" || v.antrieb === "hybrid" ? gx(p, "car", s) : PUMP(s));
   const lv = (x) => (x === "ok" ? `<span class="abok">${ic("check", 15)}</span>` : x === "warn" ? `<span class="abwa">${ic("alert", 15)}</span>` : `<span class="abna">–</span>`);
   const spanDe = (a, b) => `${deS(a).slice(0, 3)}${a.slice(5, 7) === "01" && b.slice(5, 7) === "12" && a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : `${a.slice(5, 7)}/${a.slice(0, 4)} – ${b.slice(5, 7)}/${b.slice(0, 4)}`}`;
@@ -349,6 +391,7 @@ export default (api) => {
   const PER = { monat: ["Monat", "monat"], jahr: ["Jahr", "jahr"], d90: ["90 Tage", "d30"] };
   const cars = (p, D, s) => {
     const V = D.fahrzeuge || [], adm = p._admin(), per = PER[s.fkp] ? s.fkp : "jahr";
+    if (s.fkall && V.length) return carsAll(p, D, s);
     if (!V.length) return `<div class="card empty">${gx(p, "car", 44)}<div style="margin:10px 0 4px;font-weight:700">Noch kein Fahrzeug</div>Lege deine Autos an – Elektro oder Verbrenner. Aus Tankbelegen, Ladungen und Kilometerstand rechnet Modul 20 die Kosten je 100 km, den Verbrauch und die Vollkosten je Kilometer.${adm ? `<div class="gbtns" style="margin-top:12px;justify-content:center">${D.imp_n ? btn("impopen", "download", "Aus Modul 8 übernehmen", { pri: 1 }) : ""}${btn("carnew", "plus", "Fahrzeug hinzufügen", { pri: !D.imp_n })}</div>` : ""}</div>`;
     const card = (v) => { const S0 = v[PER[per][1]], el = v.antrieb === "elektro", row = (l, x, cl) => `<div class="abr"><span>${l}</span><b${cl ? ` class="${cl}"` : ""}>${x}</b></div>`;
       const vb = el ? (S0.kwh100 != null ? `${num(S0.kwh100, 1)} kWh/100 km` : "–") : (S0.l100 != null ? `${num(S0.l100, 1)} l/100 km` : "nach 2 Volltankungen");
@@ -357,16 +400,14 @@ export default (api) => {
       return `<div class="card abcar" style="--c:${el ? "#5eead4" : "#fca5a5"}"><div class="abch">${carIcon(p, v, 54)}<div><b>${esc(v.name)}</b><small>${AN[v.antrieb]}${v.km_live != null ? ` · ${num(v.km_live, 0)} km` : S0.km_stand ? ` · ${num(S0.km_stand, 0)} km` : ""}</small></div><div class="abbig"><b>${S0.e100 != null ? eur(S0.e100) : "–"}</b><small>je 100 km · ${el ? "Strom" : "Kraftstoff"}</small></div>${adm ? `<button class="ibtn sm" data-act="adxa" data-ad="${ID}" data-a="caredit" data-k="${esc(v.id)}" aria-label="${esc(v.name)} bearbeiten">${ic("pencil", 15)}</button>` : ""}</div>
         <div class="abr2">${row(`Strecke · ${PER[per][0]}`, `${num(S0.km, 0)} km`)}${row("Verbrauch", vb)}${row(el ? "Geladen" : "Getankt", el ? `${num(S0.kwh, 0)} kWh` : `${num(S0.liter, 0)} l`)}${row(el ? "Stromkosten" : "Kraftstoffkosten", eur(S0.eur))}${row("Fixkosten anteilig", eur(S0.fix))}${row("Vollkosten", S0.voll_ct != null ? `${num(S0.voll_ct, 1)} ct/km` : "–", "hl")}</div>${sh}</div>`; };
     const ent = V.flatMap((v) => v.eintraege.map((e) => ({ ...e, v }))).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 8);
-    const erow = (e) => { const [l, u] = EA[e.art], ic2 = e.art === "tanken" ? PUMP(30) : e.art === "laden_haus" ? gx(p, "wallbox", 30) : e.art === "laden_weg" ? gx(p, "plug", 30) : e.art === "km" ? gx(p, "car", 30) : gx(p, "wrench", 30);
-      const t = e.art === "km" ? `Kilometerstand ${num(e.km, 0)} km` : e.art === "fix" ? `${FX[e.fix]}` : `${l} · ${num(e.menge || 0, 1)} ${u}${e.preis ? ` × ${num(e.preis, e.art === "tanken" ? 3 : 2)} €` : ""}`;
-      return `<div class="row2">${ic2}<div><b>${esc(t)}</b><small>${de(e.t)} · ${esc(e.v.name)}${e.km && e.art !== "km" ? ` · ${num(e.km, 0)} km` : ""}${e.art === "tanken" ? (e.voll ? " · voll" : " · teilweise") : ""}${e.note ? " · " + esc(e.note) : ""}</small></div><div class="r">${e.betrag != null ? `<b>${eur(e.betrag)}</b>` : ""}<em class="abq ${e.src === "nfc" ? "nfc" : ""}">${{ manuell: "Manuell", nfc: "NFC", modul8: "Modul 8", foto: "Foto" }[e.src]}</em></div>${adm && e.src !== "modul8" ? `<button class="ibtn sm" data-act="adxa" data-ad="${ID}" data-a="entdel" data-k="${esc(e.v.id)}" data-v="${esc(e.id)}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`; };
+    const nAll = V.reduce((a, v) => a + (v.n != null ? v.n : v.eintraege.length), 0), erow = (e) => entRow(p, e, { del: adm });
     const cmp = V.filter((v) => v.jahr.e100 != null || v.d30.e100 != null), mxv = Math.max(1, ...cmp.map((v) => (v.jahr.voll_ct || v.d30.voll_ct || 0)));
     const bar = (v, x, op) => `<div class="abvb"><span>${esc(v.name)}</span><i style="width:${Math.max(4, x / mxv * 100)}%;background:${v.antrieb === "elektro" ? "#5eead4" : "#fca5a5"};opacity:${op}"></i><b>${eur(x)}</b></div>`;
     const km = pn(s.trip) || 0;
     const calc = km > 0 ? V.map((v) => { const S0 = v.jahr.e100 != null ? v.jahr : v.d30; return `<div class="abr"><span>${esc(v.name)}</span><b>${S0.e100 != null ? eur(km * S0.e100 / 100) : "–"}${S0.voll_ct != null ? ` <em class="mut">· voll ${eur(km * S0.voll_ct / 100)}</em>` : ""}</b></div>`; }).join("") : `<div class="mut sm">Strecke eingeben – zum Beispiel der Weg zur Arbeit hin und zurück.</div>`;
     return `<div class="abfkh"><div class="gschips">${Object.entries(PER).map(([k, [l]]) => chip("fkp", k, l, k === per)).join("")}</div><div class="gbtns">${btn("entnew", "plus", "Tanken oder Laden erfassen", { pri: 1 })}${adm ? btn("carnew", "car", "Fahrzeug hinzufügen") : ""}</div></div>
       <div class="ab2">${V.map(card).join("")}</div>
-      <div class="ab3"><div class="card"><h2>${ic("list", 18)}Letzte Einträge<span class="hzrt">Tanken, Laden, Kilometer</span></h2>${ent.length ? ent.map(erow).join("") : `<div class="mut sm">Noch keine Einträge.</div>`}</div>
+      <div class="ab3"><div class="card"><h2>${ic("list", 18)}Letzte Einträge<span class="hzrt">Tanken, Laden, Kilometer</span></h2>${ent.length ? ent.map(erow).join("") : `<div class="mut sm">Noch keine Einträge.</div>`}${nAll ? `<button class="abmore" data-act="adxa" data-ad="${ID}" data-a="fkall" data-k="1">${ic("list", 16)} Alle Einträge anzeigen <em>${num(nAll, 0)}</em><span class="abbk" style="transform:rotate(-90deg)">${ic("chev", 14)}</span></button>` : ""}</div>
       <div class="card"><h2>${ic("chart", 18)}Vergleich je 100 km</h2>${cmp.length ? `<div class="mut sm">Nur Energie</div>${cmp.map((v) => bar(v, (v.jahr.e100 != null ? v.jahr : v.d30).e100, 1)).join("")}<div class="mut sm" style="margin-top:8px">Vollkosten mit Fixkosten</div>${cmp.map((v) => bar(v, (v.jahr.voll_ct != null ? v.jahr : v.d30).voll_ct || 0, .6)).join("")}` : `<div class="mut sm">Ab 50 gefahrenen Kilometern mit Kosten erscheint hier der Vergleich.</div>`}
         <div class="lsec">${ic("car", 15)}Fahrt-Rechner</div><div class="abfs one">${inp("trip", "Strecke", s.trip || "", { num: 1, unit: "km", ph: "z. B. 240" })}</div>${calc}</div></div>
       <div class="mut sm">${ic("info", 14)} ${V.some((v) => v.m8) ? `Laden zuhause kommt automatisch aus der Ladestatistik von Modul 8 (${V.filter((v) => v.m8).map((v) => `${esc(v.name)}: ${v.m8_n} Ladungen`).join(", ")}) – Netzanteil zum Preis aus Modul 8, Solaranteil ${{ null: "kostenlos", einsp: "mit der entgangenen Einspeisevergütung", vertrag: "zum Bezugspreis" }[D.opts.solar || "einsp"]}.` : (D.m8 || []).length ? `Verknüpfe ein Elektroauto mit seinem Fahrzeug aus Modul 8 (Fahrzeug bearbeiten) – dann kommen die Ladungen zuhause automatisch.` : `Laden zuhause trägst du von Hand ein – der Preis ist mit deinem Vertragspreis${D.home_ct != null ? ` (${num(D.home_ct, 2)} ct/kWh)` : ""} vorbelegt.`}</div>`;
@@ -782,12 +823,12 @@ export default (api) => {
     if (m.k === "ent") {
       const V = D.fahrzeuge || [], v = V.find((x) => x.id === f.vid) || V[0]; if (!v) return "";
       const arts = Object.keys(EA).filter((k) => v.antrieb === "elektro" ? k !== "tanken" : v.antrieb === "hybrid" ? true : !k.startsWith("laden")), a = f.art, u = EA[a][1];
-      return wrap(hd("Tanken oder Laden erfassen", `${esc(v.name)} · ${AN[v.antrieb]}`) + `${V.length > 1 ? `<div class="gschips">${V.map((x) => chip("evid", x.id, esc(x.name), x.id === v.id)).join("")}</div>` : ""}
+      return wrap(hd(f.id ? "Eintrag bearbeiten" : "Tanken oder Laden erfassen", `${esc(v.name)} · ${AN[v.antrieb]}${f.id ? ` · erfasst ${{ manuell: "von Hand", nfc: "per NFC", foto: "per Foto" }[m.src] || "von Hand"}` : ""}`) + `${V.length > 1 && !f.id ? `<div class="gschips">${V.map((x) => chip("evid", x.id, esc(x.name), x.id === v.id)).join("")}</div>` : ""}
         <div class="gschips">${arts.map((k) => chip("eart", k, EA[k][0], k === a)).join("")}</div>
         <div class="abfs">${inp("d", "Datum", f.d, { ph: "TT.MM.JJJJ" })}${a === "fix" ? inp("betrag", "Betrag", f.betrag, { num: 1, unit: "€" }) : a === "km" ? "" : inp("menge", a === "tanken" ? "Liter" : "Geladen", f.menge, { num: 1, unit: u }) + inp("preis", a === "tanken" ? "Preis je Liter" : "Preis je kWh", f.preis, { num: 1, unit: "€" }) + inp("betrag", "Betrag", f.betrag, { num: 1, unit: "€" })}${inp("km", "Kilometerstand", f.km, { num: 1, unit: "km", ph: a === "km" ? "" : "für den Verbrauch" })}${inp("note", "Notiz", f.note, { wide: 1, max: 60, ph: a === "laden_weg" ? "z. B. Schnelllader Autobahn" : "optional" })}</div>
         ${a === "tanken" ? `<div class="gschips">${chip("evoll", "1", "Voll getankt", f.voll !== false)}${chip("evoll", "0", "Teilweise", f.voll === false)}</div>` : ""}${a === "fix" ? `<div class="gschips">${Object.entries(FX).map(([k, l]) => chip("efix", k, l, f.fix === k)).join("")}</div>` : ""}
         <div class="mut sm">${ic("info", 14)} ${a === "km" ? "Ein Kilometerstand zwischendurch macht Strecke und Verbrauch genauer." : a === "fix" ? "Einzelne Rechnung, z. B. Inspektion. Feste Jahresbeträge stehen beim Fahrzeug." : "Zwei der drei Werte Menge, Preis und Betrag genügen – der dritte wird gerechnet."}${a === "laden_haus" && D.home_ct != null ? ` Vorbelegt mit deinem Vertragspreis ${num(D.home_ct, 2)} ct/kWh.` : ""}</div>
-        <div class="foot2" style="margin-top:14px">${btn("close2", "", "Abbrechen")}${btn("entsave", "check", "Speichern", { pri: 1 })}</div>`, true);
+        <div class="foot2" style="margin-top:14px">${!f.id ? btn("close2", "", "Abbrechen") : m.del ? btn("entdelm2", "trash", "Wirklich löschen", { dng: 1 }) : btn("entdelm", "trash", "Löschen")}${btn("entsave", "check", "Speichern", { pri: 1 })}</div>`, true);
     }
     if (m.k === "item") {
       const st = p._hass.states;
@@ -842,7 +883,9 @@ export default (api) => {
       return; }
     if (a === "isel") { s.iid = k; p._render(); return; }
     if (a === "fkp") { s.fkp = k; p._render(); return; }
-    if (a === "tab") { s.tab = k; p._render(); return; }
+    if (a === "fkall") { s.fkall = k === "1"; p._render(); const sc = p._scroller && p._scroller(); if (sc) sc.scrollTop = 0; return; }
+    if (a === "fav" || a === "faa" || a === "fay") { const f = s.fa || (s.fa = { v: "", a: "tanken", y: "" }); f[{ fav: "v", faa: "a", fay: "y" }[a]] = k; p._render(); return; }
+    if (a === "tab") { s.tab = k; s.fkall = false; p._render(); return; }
     if (a === "csel") { s.cid = k; s.tab = "con"; p._render(); return; }
     if (a === "msel") { s.mid = k; p._render(); return; }
     if (a === "ibeleg") { const r = ((D || {}).rechnungen || []).find((x) => x.id === k); if (!r) return; p._toast("Beleg wird geladen …");
@@ -862,12 +905,18 @@ export default (api) => {
     /* Fahrtkosten und Vorräte: erfassen dürfen alle */
     if (a === "entnew") { const V = D.fahrzeuge || []; if (!V.length) { s.tab = "fk"; p._render(); return; } const v = V.find((x) => x.id === k) || V[0], art = v.antrieb === "elektro" ? "laden_haus" : "tanken";
       p._modal = { type: "adx", id: ID, k: "ent", f: { vid: v.id, art: el.dataset.v && EA[el.dataset.v] && !(v.antrieb === "elektro" && el.dataset.v === "tanken") ? el.dataset.v : art, d: nowF().d, menge: "", preis: art === "laden_haus" && D.home_ct != null ? num(D.home_ct / 100, 4) : "", betrag: "", km: "", note: "", voll: true, fix: "wartung" } }; p._renderModal(); return; }
+    if (a === "entedit") { const v = (D.fahrzeuge || []).find((x) => x.id === k), e = v && (((s.fae && s.fae.d && s.fae.d[v.id]) || []).find((x) => x.id === el.dataset.v) || v.eintraege.find((x) => x.id === el.dataset.v)); if (!e || e.src === "modul8") return;
+      const n2 = (x, d) => (x == null ? "" : num(x, d));
+      p._modal = { type: "adx", id: ID, k: "ent", src: e.src, f: { id: e.id, t0: e.t, vid: v.id, art: e.art, d: de(e.t), menge: n2(e.menge, e.art === "tanken" ? 2 : 3), preis: n2(e.preis, e.art === "tanken" ? 3 : 4), betrag: n2(e.betrag, 2), km: e.km ? String(Math.round(e.km)) : "", note: e.note || "", voll: e.voll !== false, fix: e.fix || "sonst" } }; p._renderModal(); return; }
+    if (a === "entdelm") { m.del = true; p._renderModal(); return; }
+    if (a === "entdelm2") { send(p, "entry_del", { vid: m.f.vid, id: m.f.id }, "Eintrag gelöscht"); return; }
     if (a === "evid") { m.f.vid = k; const v = D.fahrzeuge.find((x) => x.id === k); if (v.antrieb === "elektro" && m.f.art === "tanken") m.f.art = "laden_haus"; if (v.antrieb !== "elektro" && v.antrieb !== "hybrid" && m.f.art.startsWith("laden")) m.f.art = "tanken"; p._renderModal(); return; }
     if (a === "eart") { m.f.art = k; if (k === "laden_haus" && !m.f.preis && D.home_ct != null) m.f.preis = num(D.home_ct / 100, 4); if (k !== "laden_haus" && m.f.preis === num((D.home_ct || 0) / 100, 4)) m.f.preis = ""; p._renderModal(); return; }
     if (a === "evoll") { m.f.voll = k === "1"; p._renderModal(); return; }
     if (a === "efix") { m.f.fix = k; p._renderModal(); return; }
     if (a === "entsave") { const f = m.f, d = iso(f.d); if (!d) { p._toast("Bitte das Datum als TT.MM.JJJJ eingeben"); return; }
-      send(p, "entry", { vid: f.vid, entry: { art: f.art, t: `${d}T12:00`, menge: pn(f.menge), preis: pn(f.preis), betrag: pn(f.betrag), km: pn(f.km), voll: f.voll !== false, fix: f.fix, note: f.note || "", src: m.src || "manuell" } }, "Eintrag gespeichert"); return; }
+      const t = f.id && f.t0 && String(f.t0).slice(0, 10) === d ? f.t0 : `${d}T12:00`;
+      send(p, "entry", { vid: f.vid, entry: { ...(f.id ? { id: f.id } : {}), art: f.art, t, menge: pn(f.menge), preis: pn(f.preis), betrag: pn(f.betrag), km: pn(f.km), voll: f.voll !== false, fix: f.fix, note: f.note || "", src: m.src || "manuell" } }, f.id ? "Eintrag geändert" : "Eintrag gespeichert"); return; }
     if (a === "bknew") { const I = D.vorraete || []; if (!I.length) { s.tab = "vr"; p._render(); return; } const it = I.find((x) => x.id === k) || I[0]; p._modal = { type: "adx", id: ID, k: "bk", f: { id: it.id, art: el.dataset.v || (adm ? "kauf" : "entnahme"), menge: "", betrag: "", liefer: "", note: "", d: nowF().d } }; p._renderModal(); return; }
     if (a === "bkid") { m.f.id = k; p._renderModal(); return; }
     if (a === "bkart") { m.f.art = k; p._renderModal(); return; }
@@ -1136,6 +1185,9 @@ export default (api) => {
 .abr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.abr2 .abr:nth-child(2){border-top:0}.abseg{display:flex;height:11px;border-radius:99px;overflow:hidden;margin:10px 0 6px;background:var(--line)}.abspk{width:100%;height:40px;margin-top:8px;display:block}
 .ab3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}@media(max-width:860px){.ab3{grid-template-columns:minmax(0,1fr)}.abr2{grid-template-columns:minmax(0,1fr)}.abr2 .abr:nth-child(2){border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}}
 .row2{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}.row2:first-of-type{border-top:0}.row2 b{display:block}.row2 small{color:var(--mut);font-size:.76rem}.row2 .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.row2 .r.bad b{color:#f87171}.row2 .r.ok b{color:#34d399}.row2 .r small.wa{color:#f59e0b}.row2[role=button]{cursor:pointer}.row2.sm{grid-template-columns:auto minmax(0,1fr) auto}
+.abmore{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);color:var(--primary-text-color);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;text-align:left}.abmore em{font-style:normal;margin-left:auto;color:var(--mut);font-weight:500}.abmore:hover{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}
+.abbk{display:inline-flex}.abfa{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0 6px}.abfa>div{padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent)}.abfa small{display:block;color:var(--mut);font-size:.74rem}.abfa b{font-size:1.05rem;white-space:nowrap}.abfa .hl b{color:#fcd34d}
+.abmh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.abmh b{font-size:.92rem}.abmh span{color:var(--mut);font-size:.78rem;text-align:right}.abmh+.row2{border-top:0}.abvbx{display:inline!important;color:#fcd34d;font-weight:600}
 .abvb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:.86rem}.abvb span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.abvb i{display:block;height:14px;border-radius:99px}.abvb b{white-space:nowrap}
 .abfs.one{grid-template-columns:minmax(0,220px)!important;display:grid;margin:6px 0}.abpg .abf input{font:inherit;font-size:.95rem;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--primary-text-color);width:100%;box-sizing:border-box}.abpg .abf{display:flex;flex-direction:column;gap:4px;font-size:.76rem;color:var(--mut)}.abpg .abf em{font-style:normal}
 .abgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1100px){.abgrid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.abgrid.g3{grid-template-columns:minmax(0,1fr)}}
