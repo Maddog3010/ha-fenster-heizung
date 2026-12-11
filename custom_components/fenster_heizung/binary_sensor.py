@@ -1,10 +1,13 @@
 """Binärsensoren: Modul 17 Müllabfuhr „Tonne rausstellen“ und „Tonne reinholen“ (entstehen erst mit dem Addon),
-Weihnachts-Theme „Weihnachtszeit“ (01.–27.12.)."""
+Weihnachts-Theme „Weihnachtszeit“ (01.–27.12.), Modul 8 „Auto angesteckt“."""
 from __future__ import annotations
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from datetime import timedelta
+
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import muell_ent
@@ -21,7 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if store.get(OWNER) in (None, entry.entry_id):
         store[OWNER] = entry.entry_id
         muell_ent.register(hass, "binary_sensor", async_add_entities, MuellBinary, entry.async_on_unload)
-        async_add_entities([SaisonBinary()])
+        async_add_entities([SaisonBinary(), EvPlugBinary()])
         gr_ent.register(hass, "binary_sensor", async_add_entities, RaumBinary, entry.async_on_unload)  # Modul 0 Build 9: Fenster offen, belegt
         mx_ent.register(hass, "binary_sensor", async_add_entities, MxBinary, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
 
@@ -73,3 +76,49 @@ class MxBinary(mx_ent.MxBase, BinarySensorEntity):
     def is_on(self) -> bool | None:
         v = self._v()
         return bool(v.get("v")) if v else None
+
+
+class EvPlugBinary(BinarySensorEntity):
+    """Modul 8: Auto an der Wallbox angesteckt (go-e, KEBA direkt, Wallbox über Home Assistant). Gerät wie die Modul-8-Sensoren."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "ev_plug"
+    _attr_device_class = BinarySensorDeviceClass.PLUG
+
+    def __init__(self) -> None:
+        self._attr_unique_id = f"{DOMAIN}_wallbox_plug"
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, "elektroauto_wallbox")},
+            "name": "Strom & Wärme · Elektroauto & Wallbox",
+            "manufacturer": "Strom & Wärme",
+            "model": "Modul 8",
+            "entry_type": "service",
+        }
+
+    def _v(self) -> dict:
+        m = self.hass.data.get(DOMAIN, {}).get("wallbox") if self.hass else None
+        try:
+            return m.meter_values() if m is not None else {}
+        except Exception:  # noqa: BLE001 - ein Fehler darf den Sensor nicht abstürzen lassen
+            return {}
+
+    @property
+    def available(self) -> bool:
+        v = self._v()
+        return bool(v.get("m_ok")) and v.get("m_plug") is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        return self._v().get("m_plug")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"status": self._v().get("m_car")}
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(async_track_time_interval(self.hass, self._refresh, timedelta(seconds=10)))
+
+    @callback
+    def _refresh(self, *_a) -> None:
+        self.async_write_ha_state()

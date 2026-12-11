@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n50] - 2026-12-11
+
+Fünfzigste next-Version nach Stabil 2026.12.1: Messwerte der Wallbox als Entitäten. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Modul 8 · Messwerte der Wallbox in Home Assistant:** Am Gerät „Strom & Wärme · Elektroauto & Wallbox“ gibt es jetzt vier weitere Entitäten – **Ladeleistung Wallbox** (W), **Energie dieser Ladung** (kWh, beginnt bei jeder Ladung neu), **Wallbox Zählerstand** (kWh, Gesamtenergie) und **Auto angesteckt** (an/aus). Damit lassen sich Werte, die vorher aus einer eigenen Wallbox-Integration kamen (z. B. „KEBA KeContact“), in eigenen Dashboards, Automationen und im HA-Energie-Dashboard weiterverwenden. Gilt für go-e, KEBA direkt (auch SolarEdge EV Charger) und Wallboxen über Home Assistant. Antwortet die Wallbox nicht, sind die Messwerte „nicht verfügbar“ statt 0 – das Energie-Dashboard bekommt so keine falschen Sprünge
+
 ## [2026.12.2n49] - 2026-12-11
 
 Neunundvierzigste next-Version nach Stabil 2026.12.1: Anzeigefehler in den Einstellungen am Handy. Nur mit Sponsor Max nutzbar.

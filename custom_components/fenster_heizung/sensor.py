@@ -31,7 +31,7 @@ from . import mx_ent
 
 SP_OWNER = "sp_sensor_owner"
 SP_KEYS = ("sp_today", "sp_tomorrow", "sp_rest", "sp_corr", "sp_best")
-EV_KEYS = ("ev_soc", "ev_done", "ev_next", "ev_sun")
+EV_KEYS = ("ev_soc", "ev_done", "ev_next", "ev_sun", "ev_power", "ev_session", "ev_total")
 EF_KEYS = ("ef_haus", "ef_solar", "ef_netz", "ef_autarkie", "ef_eigen", "ef_bilanz")
 TF_KEYS = ("tf_price", "tf_level", "tf_next_cheap", "tf_best", "tf_avg_today", "tf_avg_tomorrow", "tf_saved_month")
 
@@ -397,7 +397,16 @@ class EvSensor(SensorEntity):
             "model": "Modul 8",
             "entry_type": "service",
         }
-        if key in ("ev_done", "ev_next"):
+        if key == "ev_power":
+            self._attr_device_class, self._attr_state_class = SensorDeviceClass.POWER, SensorStateClass.MEASUREMENT
+            self._attr_native_unit_of_measurement, self._attr_icon = "W", "mdi:ev-station"
+        elif key in ("ev_session", "ev_total"):
+            # Zählerstand als total_increasing → direkt im HA-Energie-Dashboard nutzbar; Ladung setzt sich je Vorgang zurück (erkennt HA selbst)
+            self._attr_device_class, self._attr_state_class = SensorDeviceClass.ENERGY, SensorStateClass.TOTAL_INCREASING
+            self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+            self._attr_icon = "mdi:counter" if key == "ev_total" else "mdi:lightning-bolt"
+            self._attr_suggested_display_precision = 2
+        elif key in ("ev_done", "ev_next"):
             self._attr_device_class = SensorDeviceClass.TIMESTAMP
             self._attr_icon = "mdi:clock-check-outline" if key == "ev_done" else "mdi:clock-start"
         else:
@@ -416,11 +425,16 @@ class EvSensor(SensorEntity):
 
     @property
     def available(self) -> bool:
-        return bool(self._v().get("ok"))
+        v = self._v()
+        if self._key in ("ev_power", "ev_session", "ev_total"):
+            return bool(v.get("m_ok"))  # Messwerte nur, solange die Wallbox antwortet
+        return bool(v.get("ok"))
 
     @property
     def native_value(self):
         v = self._v()
+        if self._key in ("ev_power", "ev_session", "ev_total"):
+            return v.get("m_" + self._key[3:])
         return {"ev_soc": v.get("soc"), "ev_done": v.get("done"), "ev_next": v.get("next"), "ev_sun": v.get("sun")}.get(self._key) if v.get("ok") else None
 
     @property
@@ -434,6 +448,8 @@ class EvSensor(SensorEntity):
             return {"leistung_kw": v.get("power"), "fehlt_kwh": v.get("need")}
         if self._key == "ev_sun":
             return {"leistung_kw": v.get("power"), "zustand": v.get("state")}
+        if self._key == "ev_power":
+            return {"status": v.get("m_car"), "angesteckt": v.get("m_plug")}
         return {}
 
     async def async_added_to_hass(self) -> None:

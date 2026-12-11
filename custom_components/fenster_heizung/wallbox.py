@@ -23,7 +23,7 @@ from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
 from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
-    CAR_CHARGING, CAR_DONE, CAR_IDLE, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
+    CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
     plan_due, price_lock, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
     CMD_RETRIES, CMD_WAIT_S, MODE_NAMES, cmd_match, plug_target, soc_guess,
 )
@@ -1120,7 +1120,20 @@ class WallboxManager:
             nxt = next((t for t in st if t > dt_util.now()), None)
         sun = round(min(100.0, max(0.0, (w.get("surplus_w") or 0.0) / pw * 100))) if pw > 0 and w.get("surplus_w") is not None else None
         return {"ok": self.configured() or bool(v), "soc": soc, "est": self.veh_est(v) is not None, "veh": v["name"] if v else None, "goal": goal, "need": round(need, 1) if need is not None else None,
-                "done": done, "next": nxt, "sun": sun, "power": round(pw / 1000, 2), "state": w.get("state")}
+                "done": done, "next": nxt, "sun": sun, "power": round(pw / 1000, 2), "state": w.get("state"), **self.meter_values()}
+
+    def meter_values(self) -> dict[str, Any]:
+        """Messwerte der Wallbox selbst (Ladeleistung, Energie dieser Ladung, Zählerstand, Stecker) – für eigene Dashboards,
+        das Energie-Dashboard und Automationen. Gilt für go-e, KEBA direkt und Wallboxen über Home Assistant."""
+        i = self.info if self.ok else {}
+        car = i.get("car")
+        kp = i.get("plug")  # nur KEBA: 0 frei, 1/3 Kabel nur an der Wallbox, 5/7 Auto angesteckt
+        plug = (car in (CAR_CHARGING, CAR_WAIT, CAR_DONE)) if car in (CAR_IDLE, CAR_CHARGING, CAR_WAIT, CAR_DONE) else (kp >= 5 if isinstance(kp, int) else None)
+        pw, se, to = i.get("power"), i.get("session_wh"), i.get("total_wh")
+        return {"m_power": round(max(float(pw), 0.0)) if pw is not None else None,
+                "m_session": round(float(se) / 1000, 3) if se is not None else None,
+                "m_total": round(float(to) / 1000, 3) if to is not None and float(to) > 0 else None,
+                "m_plug": plug, "m_car": i.get("car_text"), "m_ok": bool(self.ok)}
 
     def stats(self) -> dict[str, Any]:
         return {**stats_view(self._st), "odoset": dict(self._st.get("odoset") or {}), "odos": {k: round(v, 1) for k, v in (self._st.get("odos") or {}).items()}}
