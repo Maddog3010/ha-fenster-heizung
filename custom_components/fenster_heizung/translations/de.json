@@ -110,6 +110,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "ev_plug": {
+        "name": "Auto angesteckt"
+      }
+    },
     "switch": {
       "enabled": {
         "name": "Fensterregelung aktiv"
@@ -193,6 +198,15 @@
       },
       "ev_sun": {
         "name": "Sonnenanteil der Ladung"
+      },
+      "ev_power": {
+        "name": "Ladeleistung Wallbox"
+      },
+      "ev_session": {
+        "name": "Energie dieser Ladung"
+      },
+      "ev_total": {
+        "name": "Wallbox Zählerstand"
       },
       "tf_price": {
         "name": "Strompreis jetzt"

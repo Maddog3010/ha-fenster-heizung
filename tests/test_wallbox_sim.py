@@ -471,6 +471,19 @@ def test_backup_roundtrip_settings_and_stats():
     assert st2["open"]["kwh"] == st["open"]["kwh"] and st2["days"] == st["days"] and st2["sessions"] == st["sessions"]
 
 
+def test_messwerte_als_entitaeten():
+    """Ladeleistung, Energie der Ladung, Zählerstand und Stecker für die HA-Entitäten von Modul 8 (Nutzerwunsch nach KEBA-Umstieg)."""
+    mv = W.WallboxManager.meter_values
+    ns = types.SimpleNamespace
+    assert mv(ns(ok=False, info={"power": 5})) == {"m_power": None, "m_session": None, "m_total": None, "m_plug": None, "m_car": None, "m_ok": False}
+    v = mv(ns(ok=True, info={"car": 2, "car_text": "Lädt", "power": 11040.4, "session_wh": 4520.0, "total_wh": 4812000.0}))
+    assert v["m_power"] == 11040 and v["m_session"] == 4.52 and v["m_total"] == 4812.0 and v["m_plug"] is True and v["m_ok"]
+    assert mv(ns(ok=True, info={"car": 1, "power": 0, "session_wh": 0, "total_wh": 0}))["m_plug"] is False
+    assert mv(ns(ok=True, info={"car": 1, "total_wh": 0}))["m_total"] is None  # 0 als Zählerstand wäre ein Rücksprung im Energie-Dashboard
+    assert mv(ns(ok=True, info={"car": 5, "plug": 7}))["m_plug"] is True  # KEBA im Fehlerzustand: Stecker aus „Plug“
+    assert mv(ns(ok=True, info={"car": 4}))["m_plug"] is True
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
