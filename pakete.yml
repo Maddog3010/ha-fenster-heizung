@@ -1105,3 +1105,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Die Monatsauswahl „In Betrieb seit“ im Sparschwein schließt sich beim Bedienen immer wieder.
+  - id: kopf-logo-rand
+    name: "Kopfleiste – Maddog3010-Signatur unter der NEXT-Plakette und kräftigerer Rand der Kopf-Knöpfe"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n52]
+    commits:
+      next: ["bab604e"]
+    braucht: [kopf-szene-d]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Keine Signatur im Kopf, Kopf-Knöpfe mit dünnem grauem Rand.
