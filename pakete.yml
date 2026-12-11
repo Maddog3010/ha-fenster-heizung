@@ -1191,3 +1191,18 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Seiten scrollen bei jedem neuen Wert ein Stück nach unten.
+  - id: datei-wahl-safari
+    name: "Dateiauswahl in Safari – Bild im Support-Chat kam nicht an (auch CSV-Import Modul 8, Lounge, Grundriss-Pakete)"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n54]
+    commits:
+      next: ["ac411e9"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: In Safari kommt ein im Chat gewähltes Bild nicht an.
