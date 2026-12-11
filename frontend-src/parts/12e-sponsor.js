@@ -12,7 +12,7 @@
   /* Aussehen: Verlauf im Kopf (Klasse am Panel, das CSS steht in den Stilen) */
   _spnApply() {
     const g = this._spnP().grad, cl = this.classList;
-    ["meer", "abend"].forEach((k) => cl.toggle("spg-" + k, g === k));
+    ["meer", "abend", "polar", "glut"].forEach((k) => cl.toggle("spg-" + k, g === k));
   }
   _spnEarlyClock() { const s = this._spnS(); return s.active && s.prefs.clock !== "standard" ? "ck-" + s.prefs.clock : ""; }
   _spnBtn() {
@@ -132,7 +132,10 @@
   _spnPref(patch) {
     const old = this._spnS().saved_prefs; if (this._spnD) this._spnD.saved_prefs = { ...old, ...patch }; if (this._spnD && this._spnD.active) this._spnD.prefs = { ...old, ...patch };
     this._spnApply(); this._renderModal(); this._render();
-    this._hass.callWS({ type: "fenster_heizung/spn_prefs", prefs: patch }).then((r) => { this._spnD = r; this._spnApply(); this._renderModal(); this._render(); }).catch(() => this._toast("Das ging nicht"));
+    /* Lounge 2.0 (L2): gemeinsamer Speicherweg im Kern (Modul „lg“); der Stand, von dem der Browser ausging, schützt vor Überschreiben */
+    this._hass.callWS({ type: "fenster_heizung/settings_patch", modul: "lg", patch, basis: Object.fromEntries(Object.keys(patch).map((k) => [k, old[k]])) })
+      .then(() => this._spnLoad()).then(() => { if (this._lgRegLoad) this._lgRegLoad(); this._spnApply(); this._renderModal(); this._render(); })
+      .catch((e) => { this._toast(e && e.code === "konflikt" ? "Wurde inzwischen woanders geändert – Stand neu geladen" : "Das ging nicht"); this._spnLoad().then(() => { this._spnApply(); this._renderModal(); this._render(); }); });
   }
   _spnAdminLoad() { this._hass.callWS({ type: "fenster_heizung/spn_admin_get" }).then((r) => { this._spnA = r; if (this._modal && this._modal.type === "spnadm") this._renderModal(); }).catch(() => this._toast("Das ging nicht")); }
   _spnAdm(msg, then) { this._hass.callWS({ type: "fenster_heizung/spn_admin_act", ...msg }).then((r) => { this._spnA = { ...this._spnA, ...r }; this._spnLoad().then(() => { then(r); this._render(); }); }).catch(() => this._toast("Das ging nicht")); }

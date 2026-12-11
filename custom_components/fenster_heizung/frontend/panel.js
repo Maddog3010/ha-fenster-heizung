@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]},{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]},{"v":"2026.12.2n45","d":"2026-12-10","t":["Speichern-Leiste jetzt auch für Modul 2, 3, 4, 9, 11, 14 und 16","Über den Kern","Modul 2, 3 und 4"],"c":[]}];
+const REL = [{"v":"2026.12.2n53","d":"2026-12-11","t":["Sponsor-Lounge 2.0","Erfolge","Geheimes und Rätsel"],"c":[]},{"v":"2026.12.2n52","d":"2026-12-11","t":["Kopfleiste · Signatur und Knöpfe","Behoben: Modul 3 · Sparschwein „In Betrieb seit“"],"c":[]},{"v":"2026.12.2n51","d":"2026-12-11","t":["Kopfleiste · Szene je Modul (Variante D)","Kopfleiste · Symbole im Stil von Modul 19"],"c":[]},{"v":"2026.12.2n50","d":"2026-12-11","t":["Modul 8 · Messwerte der Wallbox in Home Assistant"],"c":[]},{"v":"2026.12.2n49","d":"2026-12-11","t":["Behoben: Einstellungen am Handy · „Anzeigefehler: page[area] is not a function“"],"c":[]},{"v":"2026.12.2n48","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.2n47","d":"2026-12-11","t":["Anwesenheit & Urlaub · Belegung nach Kalender","Auswahl-Entität select.stromwaermeanwesenheit","Dienst fensterheizung.anwesenheitsetzen"],"c":[]},{"v":"2026.12.2n46","d":"2026-12-10","t":["Einfach / Experte","Neue Installationen (noch kein Raum angelegt) starten mit „Einfach“, bestehende mit „Experte“","Gilt für Modul 1, 2, 3, 4, 8, 9, 11, 14, 16 und 17; Werte in ausgeblendeten Bereichen bleiben unverändert in Kraft"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n52";
+const FE_VER = "2026.12.2n53";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -898,7 +898,7 @@ button{font:inherit;color:inherit}
 /* Kopfleiste am Handy immer deckend und immer obenauf: Farbthemen (Meer, Abend) legen ihren Verlauf auf eine feste Grundfarbe,
    und eine eigene Ebene verhindert, dass animierte Diagramme am iPhone über die klebende Leiste gezeichnet werden. */
 .bar.nar{-webkit-transform:translateZ(0);transform:translateZ(0)}
-:host(.spg-meer) .bar.nar,:host(.spg-abend) .bar.nar{background-color:var(--app-header-background-color,var(--card))}
+:host(.spg-meer) .bar.nar,:host(.spg-abend) .bar.nar,:host(.spg-polar) .bar.nar,:host(.spg-glut) .bar.nar{background-color:var(--app-header-background-color,var(--card))}
 .bar .ib0{background:none;border:0;padding:6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;
@@ -2404,6 +2404,8 @@ button.hzr{cursor:pointer}
 @media(max-width:520px){.spnrow{grid-template-columns:40px 1fr auto}.spnrow .spns{grid-column:2}.spnrow .spnmini{grid-column:2}.spnrow .spnmore{grid-column:3;grid-row:1}.spnperks{grid-template-columns:1fr}}
 :host(.spg-meer) .bar{background:linear-gradient(110deg,rgba(14,116,144,.38),rgba(30,58,138,.18) 60%,transparent);border-radius:20px;padding-bottom:12px}
 :host(.spg-abend) .bar{background:linear-gradient(110deg,rgba(217,119,6,.34),rgba(190,24,93,.2) 60%,transparent);border-radius:20px;padding-bottom:12px}
+:host(.spg-polar) .bar{background:linear-gradient(110deg,rgba(6,95,70,.4),rgba(124,58,237,.2) 60%,transparent);border-radius:20px;padding-bottom:12px}
+:host(.spg-glut) .bar{background:linear-gradient(110deg,rgba(180,83,9,.42),rgba(251,191,36,.2) 60%,transparent);border-radius:20px;padding-bottom:12px}
 .tmrc.ck-duenn{font-weight:100}.tmrc.ck-kraeftig{font-weight:800;color:var(--teal,#2dd4bf)}.tmrc.ck-digital{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:700;color:#f59e0b;letter-spacing:.04em}
 /* Modul 11: Reiter, Grundriss-Baukasten, Wartung */
 .sftabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.sftabs::-webkit-scrollbar{display:none}
@@ -2807,6 +2809,23 @@ a.btn2{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 .lgtag{position:absolute;top:10px;right:10px;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.5px;border-radius:99px;padding:2px 8px;color:var(--mut);background:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}.lgtag.neu{color:#d97706;background:color-mix(in srgb,#fbbf24 18%,transparent)}.lgtag.mx{color:#d97706;background:color-mix(in srgb,#fbbf24 22%,transparent)}
 .spnstar.sun{color:#f59e0b}.spnstar.snow{color:#38bdf8}
 .lgn .lgtop,.lgn .lg3,.lgn .lg2{grid-template-columns:1fr}.lgn .lghero,.lgn .lghero.out{grid-template-columns:1fr;padding:16px}.lgn .lghr{order:-1;aspect-ratio:2/1}.lgn .lghl h2{font-size:1.4rem}.lgn .lgget{grid-template-columns:repeat(2,minmax(0,1fr))}.lgn .lgtiers{grid-template-columns:1fr}
+.lgpgs{margin:0 0 6px}.lgpgs .mtab .gx{flex:none}.mtab.lgmxt{border-color:color-mix(in srgb,#fbbf24 45%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#fbbf24 16%,var(--card)),var(--card))}.mtab.lgmxt small{color:#d97706}.mtab.lgmxt.sel{border-color:#fbbf24;color:#d97706}
+.lgpg>*+*{margin-top:12px}.lgkr{display:flex;align-items:center;gap:18px}.lgkr>svg{flex:none}.lgkr .n b{display:block;font-size:1.15rem}.lgkr .n small{display:block;color:var(--mut)}.lgkr .lgbtns{margin-top:10px;display:flex}
+.lgmxpos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px}.lgmxpos small{color:var(--mut)}.lgbd svg{display:block;margin:auto;width:42px;height:42px}.lgnote2x b{display:block}.lgnote2x small{display:block;color:var(--mut);margin-top:4px}
+
+.lgwg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgwt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--mut) 9%,transparent)}.lgwt b{font-size:1.5rem;line-height:1.1}.lgwt small{color:var(--mut)}.lgwn{display:block;color:var(--mut);margin-top:10px;font-size:.78rem}
+.lgpg .lg2{align-items:start}.lgt h4 svg,.lgwi h4 svg{display:inline-block;vertical-align:middle;margin-right:6px}.lgrc .lgkr .n small{display:block}.lgrc h4{margin-bottom:8px}
+.lgzl .lgzt{display:flex;gap:12px;padding:8px 0;position:relative}.lgzt>i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}.lgzt+.lgzt::before{content:"";position:absolute;left:4px;top:-10px;height:22px;width:2px;background:color-mix(in srgb,var(--mut) 25%,transparent)}
+.lgzt b{display:block}.lgzt b em{font-style:normal;font-size:.7rem;background:var(--c);color:#06202a;border-radius:8px;padding:1px 7px;margin-left:6px}.lgzt small{display:block;color:var(--mut)}.lgzt span{display:block;font-size:.85rem;margin-top:2px}.lgzt.fresh{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent);border-radius:10px}
+.lgbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.lgbi{display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.lgbi.sel{border-color:#38bdf8}.lgbi img,.lgbi .ph{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#0b1220;display:flex;align-items:center;justify-content:center}.lgbi small{color:var(--mut)}.lgbi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn2.lgdanger{border-color:#ef4444;color:#ef4444}
+
+.lgerl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.lger{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.lger.off{opacity:.78}.lger .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lger .n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lger .n small{color:var(--mut)}.lger.sm{padding:4px 6px;border:0}
+.lgpips{display:flex;gap:3px}.lgpips i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mut) 30%,transparent)}.lgpips i.on{background:#fbbf24}
+.lgebar{display:block;height:6px;border-radius:4px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden;margin:3px 0}.lgebar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2dd4bf,#fbbf24)}
+.lgwarn{color:#f59e0b}.lgvit{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.lgvit button,.lgslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:inherit;text-align:center;min-height:88px;justify-content:center}.lgvit button{border-style:solid;cursor:pointer}.lgvit small{color:var(--mut)}
+.lgcmpw{overflow-x:auto}.lgcmpt{width:100%;border-collapse:collapse;font-size:.82rem}.lgcmpt th,.lgcmpt td{padding:7px 6px;border-top:1px solid var(--bd,#2a2a28);text-align:center}.lgcmpt thead th{border-top:0;font-size:.72rem;letter-spacing:.04em;color:var(--mut)}.lgcmpt thead th.mx{color:#fbbf24}.lgcmpt tbody th{text-align:left;font-weight:500}.lgcmpt td.yes{color:#2dd4bf;font-weight:700}.lgcmpt td.no{color:var(--mut);opacity:.5}.lgteaser .lgkr{align-items:center}.lgwish{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd,#2a2a28)}.lgwish .n{display:flex;flex-direction:column;gap:2px;min-width:0}.lgmondz{display:flex;justify-content:center;margin:26px 0 0}.lgmond{background:none;border:0;opacity:.28;cursor:pointer;padding:6px;border-radius:50%;transition:opacity .3s}.lgmond:hover,.lgmond.on{opacity:.9}.lgsec{cursor:default;background:#0f1228}.lgsecc .lger{border-color:#312e81}.lgrin{display:flex;gap:8px;align-items:center;margin:8px 0}.lgrin input{flex:1;min-width:0;font:inherit;font-size:1.1rem;letter-spacing:.3em;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd,#334);background:var(--bg2,transparent);color:inherit}.lgpop p{margin:0 0 10px}.lgpopt{display:flex;gap:14px;align-items:center;margin-bottom:8px}.lglv{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px}.lglv li{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--mut) 9%,transparent);color:var(--mut)}.lglv li.on{color:inherit;background:color-mix(in srgb,#fbbf24 16%,transparent)}
+@media(max-width:620px){.lgkr{flex-direction:column;text-align:center}}
 .msres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;padding:14px 16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,#f59e0b 45%,transparent)}.msres>div:nth-child(2){flex:1 1 260px;display:flex;flex-direction:column;gap:3px}.msres>div:nth-child(2) span{font-size:.84rem;color:var(--mut)}.msres .gico{color:#f59e0b}.msres .gbtns{margin:0}.msres .gbtns .btn2{flex:none;min-width:0}
 .s3row{margin-top:12px}.s3h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.s3h>svg{flex:none;width:34px;height:34px}.s3h>.ibtn{flex:none;margin-left:auto}.s3h>.ibtn svg{width:18px;height:18px}.s3h>span{flex:1;min-width:0;display:flex;flex-direction:column}.s3h b{font-size:.98rem}.s3h small{font-size:.74rem;color:var(--mut)}
 .s3tip{display:flex;align-items:center;gap:10px;margin-top:6px;padding:9px 12px;border-radius:12px;font-size:.84rem;line-height:1.35;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);box-shadow:inset 3px 0 0 var(--c)}.s3tip svg{flex:none;width:26px;height:26px}
@@ -7036,7 +7055,7 @@ class FensterHeizungPanel extends HTMLElement {
       kmasch: "kitchenBot", kochst: "cookStation", mikro: "microwave", kaffee: "coffee", kocher: "kettle", gefrier: "freezer", sauger: "robot",
       buegel: "iron", klima: "aircon", heiz: "heater", ebike: "ebike", aqua: "aquarium", thermomix: "kitchenBot", cookit: "cookStation",
       lamp: "lamp", drop: "humidity", suitcase: "vacation", tools: "workshop", wave: "pool", gamepad: "pc", roof: "house" };
-    return (K._GX = { L, G, A });
+    return (K._GX = { L: { ...L, ...this._gxLg() }, G: [...G, [6, "Sponsor-Lounge", "Sponsor-Lounge"]], A });
   }
   _gx(k, s = 48, o = {}) {
     const X = this._gxLib(), d = X.L[k];
@@ -7074,6 +7093,111 @@ class FensterHeizungPanel extends HTMLElement {
   _gxRest(runs, min) {
     if ((runs || 0) < 3) return `<span class="gxrest learn">lernt noch · ${runs || 0}/3 Läufe</span>`;
     return min > 0 ? `<span class="gxrest">noch ~${Math.round(min)} Min.</span>` : "";
+  }
+  /* ================= Sponsor-Lounge 2.0: Vektor-Grafiken (Gruppe 6) =================
+     Symbole im Stil der HD-Bibliothek (64 × 64), dazu Medaillen für das Abzeichen, Plaketten mit Stufen-Rahmen,
+     Rang-Embleme, Laufzeit-Ring und die Kopf-Szene der Lounge. Die Symbole kommen über _gx() („lounge“, „crown“ …). */
+  _gxLg() {
+    const X = {
+      lounge: { n: "Lounge", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbcfe8"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient><linearGradient id="${q("b")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#831843"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="23" ry="3.2" fill="#000" opacity=".22"/><rect x="13" y="16" width="38" height="22" rx="9" fill="url(#${q("a")})"/><rect x="6" y="28" width="12" height="22" rx="6" fill="url(#${q("b")})"/><rect x="46" y="28" width="12" height="22" rx="6" fill="url(#${q("b")})"/><rect x="14" y="34" width="36" height="14" rx="5" fill="url(#${q("a")})"/><rect x="10" y="50" width="4" height="6" rx="1.5" fill="#4a1630"/><rect x="50" y="50" width="4" height="6" rx="1.5" fill="#4a1630"/><path d="M32 22.5c-1.6-2.6-5.6-2-5.6 1.2 0 2.8 3.6 4.8 5.6 6.3 2-1.5 5.6-3.5 5.6-6.3 0-3.2-4-3.8-5.6-1.2z" fill="#fff" opacity=".9"/><path d="M17 20c2-2.5 5-3.5 9-3.5" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      heartGem: { n: "Sponsor", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fce7f3"/><stop offset=".45" stop-color="#f472b6"/><stop offset="1" stop-color="#be185d"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="#000" opacity=".22"/><path d="M32 53C20 44 8 36 8 23.5 8 15 14.5 9 22 9c4.6 0 8 2.4 10 6 2-3.6 5.4-6 10-6 7.5 0 14 6 14 14.5C56 36 44 44 32 53z" fill="url(#${q("a")})" stroke="#9d174d" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 20c1-4 4-6.5 8-6.5" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="19" r="2" fill="#fff" opacity=".8"/>` },
+      crown: { n: "Sponsor Max", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><path d="M8 22l11 10 13-19 13 19 11-10-5 26H13z" fill="url(#${q("a")})" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="46" width="40" height="8" rx="3" fill="url(#${q("a")})" stroke="#92400e" stroke-width="1.5"/><circle cx="32" cy="36" r="4" fill="#f472b6"/><circle cx="20" cy="40" r="2.6" fill="#38bdf8"/><circle cx="44" cy="40" r="2.6" fill="#34d399"/><circle cx="8" cy="22" r="3" fill="#fde68a"/><circle cx="32" cy="12" r="3" fill="#fde68a"/><circle cx="56" cy="22" r="3" fill="#fde68a"/><path d="M15 48h20" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>` },
+      moon: { n: "Mond", f: (q) => `<defs><radialGradient id="${q("a")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbeb"/><stop offset=".6" stop-color="#e0e7ff"/><stop offset="1" stop-color="#818cf8"/></radialGradient></defs><ellipse cx="32" cy="58.5" rx="14" ry="2.8" fill="#000" opacity=".2"/><path d="M42 8a24 24 0 1 0 14 40A20 20 0 0 1 42 8z" fill="url(#${q("a")})"/><circle cx="26" cy="30" r="3.4" fill="#a5b4fc" opacity=".55"/><circle cx="34" cy="44" r="2.4" fill="#a5b4fc" opacity=".5"/><circle cx="20" cy="42" r="1.8" fill="#a5b4fc" opacity=".45"/><path d="M18 20c2-5 6-8 10-9" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+      trophy: { n: "Pokal", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="15" ry="3" fill="#000" opacity=".22"/><path d="M18 8h28v14c0 9-6 15-14 15s-14-6-14-15z" fill="url(#${q("a")})"/><path d="M18 12h-8c0 9 4 14 10 15M46 12h8c0 9-4 14-10 15" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="29" y="37" width="6" height="11" fill="#d97706"/><rect x="21" y="48" width="22" height="7" rx="2.5" fill="url(#${q("a")})"/><path d="M23 12c0 7 2 11 6 13" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>` },
+      hourglass: { n: "Laufzeit", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient><linearGradient id="${q("s")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="${q("w")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#713f12"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="17" ry="3.2" fill="#000" opacity=".22"/><rect x="14" y="6" width="36" height="6" rx="3" fill="url(#${q("w")})"/><rect x="14" y="50" width="36" height="6" rx="3" fill="url(#${q("w")})"/><path d="M19 12h26c0 11-9 15-11 19 2 4 11 8 11 19H19c0-11 9-15 11-19-2-4-11-8-11-19z" fill="url(#${q("a")})" opacity=".85"/><path d="M23 16h18c-1 6-7 9-9 12-2-3-8-6-9-12z" fill="url(#${q("s")})"/><path d="M22 50c1-6 6-9 10-11 4 2 9 5 10 11z" fill="url(#${q("s")})"/><path d="M32 30v8" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2 2"/><path d="M22 14c0 5 2 8 4 10" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+      key: { n: "Schlüssel", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#a16207"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="#000" opacity=".22"/><circle cx="21" cy="24" r="13" fill="url(#${q("a")})" stroke="#92400e" stroke-width="1.5"/><circle cx="21" cy="24" r="5" fill="#1f2937"/><path d="M30 33l20 20m-8-8l5-5m-1 9l4-4" stroke="url(#${q("a")})" stroke-width="7" stroke-linecap="round"/><path d="M30 33l20 20" stroke="#92400e" stroke-width="1.2" stroke-linecap="round" opacity=".5"/><path d="M13 19c1.5-3 4-5 7-5.5" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      link: { n: "Konto verbinden", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient><linearGradient id="${q("b")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="#000" opacity=".22"/><rect x="6" y="20" width="30" height="20" rx="10" fill="none" stroke="url(#${q("a")})" stroke-width="7" transform="rotate(-30 21 30)"/><rect x="28" y="24" width="30" height="20" rx="10" fill="none" stroke="url(#${q("b")})" stroke-width="7" transform="rotate(-30 43 34)"/><circle cx="50" cy="12" r="7" fill="#22c55e"/><path d="M46.5 12l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+      vote: { n: "Mitreden", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><linearGradient id="${q("p")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><rect x="20" y="4" width="24" height="28" rx="3" fill="url(#${q("p")})" transform="rotate(-8 32 18)"/><path d="M25 17l5 5 9-10" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 32 18)"/><rect x="8" y="28" width="48" height="26" rx="6" fill="url(#${q("a")})"/><rect x="18" y="30" width="28" height="4" rx="2" fill="#2e1065"/><path d="M12 36c2-3 5-4 9-4" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 41c-1.3-2-4.5-1.6-4.5 1 0 2.2 2.9 3.8 4.5 5 1.6-1.2 4.5-2.8 4.5-5 0-2.6-3.2-3-4.5-1z" fill="#fbcfe8"/>` },
+      roadmap: { n: "Was kommt", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="24" ry="3.2" fill="#000" opacity=".22"/><path d="M8 54c10-2 14-8 10-14s2-12 14-12 18-6 16-14" stroke="url(#${q("a")})" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M8 54c10-2 14-8 10-14s2-12 14-12 18-6 16-14" stroke="#fde68a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/><path d="M16 40V26" stroke="#475569" stroke-width="2"/><path d="M16 26h10l-3 3 3 3H16z" fill="#2dd4bf"/><path d="M36 28V16" stroke="#475569" stroke-width="2"/><path d="M36 16h10l-3 3 3 3H36z" fill="#f472b6"/><path d="M48 14V2" stroke="#475569" stroke-width="2"/><path d="M48 2h10l-3 3 3 3H48z" fill="#fbbf24"/><circle cx="8" cy="54" r="3" fill="#22c55e"/>` },
+      poster: { n: "Jahres-Poster", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="${q("s")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="19" ry="3.2" fill="#000" opacity=".22"/><rect x="10" y="4" width="44" height="52" rx="4" fill="url(#${q("a")})"/><rect x="14" y="8" width="36" height="34" rx="2" fill="url(#${q("s")})"/><circle cx="42" cy="15" r="4" fill="#fde047"/><path d="M20 38V28l9-7 9 7v10z" fill="#e2e8f0"/><path d="M18 29l11-9 11 9" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="31" width="6" height="7" rx="1" fill="#fbbf24"/><rect x="16" y="45" width="20" height="3" rx="1.5" fill="#78350f"/><rect x="16" y="50" width="12" height="2.5" rx="1.2" fill="#92400e" opacity=".7"/><text x="45" y="52" font-size="7" font-weight="800" fill="#78350f" text-anchor="middle" font-family="Inter,sans-serif">26</text>` },
+      briefing: { n: "Morgen-Briefing", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0f172a"/></linearGradient><linearGradient id="${q("s")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset=".6" stop-color="#fcd34d"/><stop offset="1" stop-color="#fef3c7"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="15" ry="3.2" fill="#000" opacity=".22"/><rect x="17" y="3" width="30" height="53" rx="7" fill="url(#${q("a")})"/><rect x="20" y="9" width="24" height="40" rx="3" fill="url(#${q("s")})"/><circle cx="32" cy="34" r="7" fill="#fff7ed"/><path d="M20 38h24v11H20z" fill="#166534" opacity=".85"/><path d="M32 23v-3m-9 6-2-2m20 2 2-2" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/><rect x="22" y="12" width="20" height="6" rx="2" fill="#fff" opacity=".85"/><rect x="24" y="14" width="10" height="2" rx="1" fill="#64748b"/><circle cx="32" cy="52.5" r="1.4" fill="#94a3b8"/>` },
+      coach: { n: "Energie-Coach", f: (q) => `<defs><radialGradient id="${q("a")}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fef9c3"/><stop offset=".6" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></radialGradient></defs><ellipse cx="32" cy="58.5" rx="14" ry="3.2" fill="#000" opacity=".22"/><path d="M32 6C21 6 13 14 13 24c0 7 4 11 7 14 2 2 3 4 3 7h18c0-3 1-5 3-7 3-3 7-7 7-14C51 14 43 6 32 6z" fill="url(#${q("a")})"/><rect x="23" y="45" width="18" height="5" rx="2" fill="#94a3b8"/><rect x="25" y="50" width="14" height="5" rx="2" fill="#64748b"/><text x="32" y="32" font-size="18" font-weight="800" fill="#78350f" text-anchor="middle" font-family="Inter,sans-serif">€</text><path d="M19 20c1.5-5 5.5-8 10-8.5" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      report: { n: "Monatsbericht", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="#000" opacity=".22"/><rect x="8" y="10" width="48" height="44" rx="7" fill="url(#${q("a")})"/><path d="M8 17a7 7 0 0 1 7-7h34a7 7 0 0 1 7 7v5H8z" fill="#14b8a6"/><rect x="17" y="5" width="4" height="10" rx="2" fill="#334155"/><rect x="43" y="5" width="4" height="10" rx="2" fill="#334155"/><rect x="15" y="38" width="6" height="10" rx="1.5" fill="#fbbf24"/><rect x="24" y="32" width="6" height="16" rx="1.5" fill="#2dd4bf"/><rect x="33" y="35" width="6" height="13" rx="1.5" fill="#60a5fa"/><rect x="42" y="27" width="6" height="21" rx="1.5" fill="#f472b6"/><path d="M14 30l10-4 9 3 13-6" stroke="#0f766e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+      chat: { n: "Support", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#0d9488"/></linearGradient><linearGradient id="${q("b")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><path d="M8 12a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H20l-8 7v-7.5A6 6 0 0 1 8 26z" fill="url(#${q("a")})"/><circle cx="18" cy="19" r="2.4" fill="#fff"/><circle cx="26" cy="19" r="2.4" fill="#fff"/><circle cx="34" cy="19" r="2.4" fill="#fff"/><path d="M24 30a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6v6l-8-6H30a6 6 0 0 1-6-6z" fill="url(#${q("b")})"/><path d="M40 33c-1.3-2-4.5-1.6-4.5 1 0 2.2 2.9 3.8 4.5 5 1.6-1.2 4.5-2.8 4.5-5 0-2.6-3.2-3-4.5-1z" fill="#f472b6"/>` },
+      beta: { n: "Beta-Kanal", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0e7ff"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient><linearGradient id="${q("l")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="#000" opacity=".22"/><path d="M25 5h14v6h-2v12l14 24c2 4-1 8-5 8H18c-4 0-7-4-5-8l14-24V11h-2z" fill="url(#${q("a")})" opacity=".9"/><path d="M19 40h26l5 8c1 3-1 5-3 5H17c-2 0-4-2-3-5z" fill="url(#${q("l")})"/><circle cx="26" cy="46" r="2.5" fill="#ede9fe"/><circle cx="35" cy="43" r="1.8" fill="#ede9fe"/><circle cx="31" cy="34" r="1.6" fill="#c4b5fd"/><path d="M28 13v12" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="14" r="9" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/><path d="M50 9v5l3 2" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+      gallery: { n: "Meine Bilder", f: (q) => `<defs><linearGradient id="${q("s")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="22" ry="3.2" fill="#000" opacity=".22"/><rect x="16" y="6" width="38" height="30" rx="4" fill="#f9a8d4" transform="rotate(10 35 21)"/><rect x="12" y="10" width="38" height="30" rx="4" fill="#fde68a" transform="rotate(-6 31 25)"/><rect x="8" y="18" width="44" height="34" rx="4" fill="#fff"/><rect x="11" y="21" width="38" height="24" rx="2" fill="url(#${q("s")})"/><circle cx="41" cy="27" r="3.5" fill="#fde047"/><path d="M11 45l11-12 8 8 6-5 13 9z" fill="#15803d"/><rect x="13" y="47.5" width="14" height="2" rx="1" fill="#cbd5e1"/>` },
+      sprout: { n: "Deine Wirkung", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#15803d"/></linearGradient><linearGradient id="${q("p")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="16" ry="3.2" fill="#000" opacity=".22"/><path d="M18 40h28l-3 16H21z" fill="url(#${q("p")})"/><rect x="16" y="37" width="32" height="6" rx="2" fill="#c2410c"/><path d="M32 37V22" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/><path d="M32 26C24 26 16 21 15 11c9 0 16 5 17 15z" fill="url(#${q("a")})"/><path d="M32 22c1-9 8-14 17-14-1 10-8 14-17 14z" fill="url(#${q("a")})"/><path d="M38 10c-1.3-2-4.5-1.6-4.5 1 0 2.2 2.9 3.8 4.5 5 1.6-1.2 4.5-2.8 4.5-5 0-2.6-3.2-3-4.5-1z" fill="#f472b6" transform="translate(4 -4)"/><path d="M19 14c3 1 6 4 8 8" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+      palette2: { n: "Aussehen", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><rect x="6" y="10" width="52" height="38" rx="8" fill="#1e293b"/><rect x="6" y="10" width="52" height="12" rx="8" fill="url(#${q("a")})"/><rect x="6" y="18" width="52" height="4" fill="url(#${q("a")})"/><text x="32" y="40" font-size="13" font-weight="300" fill="#e2e8f0" text-anchor="middle" font-family="Inter,sans-serif">07:30</text><circle cx="14" cy="16" r="2" fill="#fff" opacity=".9"/>` },
+    };
+    X.trophy = { n: "Erfolge", f: (q) => `<defs><linearGradient id="${q("a")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#a16207"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="17" ry="3.2" fill="#000" opacity=".22"/><path d="M18 8h28v12c0 9-6 16-14 16S18 29 18 20z" fill="url(#${q("a")})" stroke="#92400e" stroke-width="1.4"/><path d="M18 12H9c0 8 4 13 10 14M46 12h9c0 8-4 13-10 14" stroke="url(#${q("a")})" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="29" y="35" width="6" height="9" fill="#d97706"/><rect x="20" y="44" width="24" height="10" rx="3" fill="#78350f"/><rect x="24" y="47" width="16" height="4" rx="1.5" fill="#fbbf24"/><path d="M32 14l2.4 4.8 5.3.8-3.8 3.7.9 5.2L32 26l-4.8 2.5.9-5.2-3.8-3.7 5.3-.8z" fill="#fff7ed"/><path d="M21 11v8c0 3 1 6 3 8" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/>` };
+    X.target = { n: "Herausforderung", f: (q) => `<defs><radialGradient id="${q("a")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fecdd3"/><stop offset="1" stop-color="#e11d48"/></radialGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="#000" opacity=".22"/><circle cx="30" cy="32" r="22" fill="url(#${q("a")})"/><circle cx="30" cy="32" r="15" fill="#fff"/><circle cx="30" cy="32" r="9" fill="#e11d48"/><circle cx="30" cy="32" r="3.5" fill="#fff"/><path d="M30 32L54 10" stroke="#334155" stroke-width="3" stroke-linecap="round"/><path d="M50 8l7-3-3 7-5 1z" fill="#2dd4bf"/>` };
+    Object.keys(X).forEach((k) => { X[k].g = 6; });
+    return X;
+  }
+  static LG_MED = {
+  heart: ["Herz", "#f472b6", "#9d174d", (c) => `<path d="M32 44c-7-5-13-9-13-15 0-4 3-7 7-7 2.6 0 4.6 1.4 6 3.5 1.4-2.1 3.4-3.5 6-3.5 4 0 7 3 7 7 0 6-6 10-13 15z" fill="${c}"/>`],
+  star: ["Goldener Stern · Max", "#fbbf24", "#92400e", (c) => `<path d="M32 19l4.3 8.7 9.6 1.4-7 6.8 1.7 9.6L32 41l-8.6 4.5 1.7-9.6-7-6.8 9.6-1.4z" fill="${c}"/>`],
+  sun: ["Sonne", "#f59e0b", "#9a3412", (c) => `<circle cx="32" cy="33" r="7" fill="${c}"/><g stroke="${c}" stroke-width="2.6" stroke-linecap="round"><path d="M32 19v4M32 43v4M18 33h4M42 33h4M22 23l3 3M39 40l3 3M42 23l-3 3M25 40l-3 3"/></g>`],
+  snow: ["Schneeflocke", "#38bdf8", "#075985", (c) => `<g stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M32 19v28M20 26l24 14M44 26L20 40"/><path d="M28 21l4 3 4-3M28 45l4-3 4 3M19 30l5 0-1-4M45 36l-5 0 1 4M45 30l-5 0 1-4M19 36l5 0-1 4"/></g>`],
+  leaf: ["Blatt", "#34d399", "#065f46", (c) => `<path d="M21 43c0-14 9-22 23-23 0 14-8 23-23 23z" fill="${c}"/><path d="M22 42c5-6 10-11 18-17" stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round"/>`],
+  bolt: ["Blitz", "#2dd4bf", "#115e59", (c) => `<path d="M35 18L23 35h8l-3 13 13-18h-8z" fill="${c}"/>`],
+  };
+  _lgMedal(k, s = 64, opt = {}) {
+    const [n, c, d, g] = this.constructor.LG_MED[k], id = "m" + Math.random().toString(36).slice(2, 8), lock = opt.lock;
+    return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-label="${n}"><defs><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><radialGradient id="${id}f" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+    <path d="M22 44l-6 17 7-3 4 6 5-16zM42 44l6 17-7-3-4 6-5-16z" fill="${c}" opacity=".85"/><path d="M22 44l-6 17 7-3 4 6 5-16z" fill="#000" opacity=".15"/>
+    <circle cx="32" cy="32" r="22" fill="url(#${id}r)"/><circle cx="32" cy="32" r="17.5" fill="url(#${id}f)"/>${g(c)}<path d="M17 24a17 17 0 0 1 11-9" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${lock ? `<circle cx="50" cy="50" r="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/><rect x="46.5" y="49" width="7" height="6" rx="1.2" fill="#94a3b8"/><path d="M47.8 49v-2a2.2 2.2 0 0 1 4.4 0v2" stroke="#94a3b8" stroke-width="1.5" fill="none"/>` : ""}</svg>`;
+  }
+  _lgScene2(tier = "max", w = 760, h = 230) {
+    const gold = tier === "max", ac = gold ? "#fbbf24" : "#f472b6", id = "sc" + Math.random().toString(36).slice(2, 6);
+    const stars = Array.from({ length: 60 }, (_, i) => { const x = (i * 137.5) % w, y = (i * 61.3) % (h * .62), r = (i % 5 === 0) ? 1.6 : .9; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#e2e8f0" opacity="${(.3 + (i % 4) * .15).toFixed(2)}"/>`; }).join("");
+    const cons = gold ? [[524, 100], [518, 54], [544, 76], [566, 40], [588, 76], [614, 54], [608, 100]] : [[566, 104], [536, 76], [532, 52], [548, 38], [566, 50], [584, 38], [600, 52], [596, 76]];
+    const C2 = cons.map(([x, y]) => [x - 170, y - 22]); cons.splice(0, cons.length, ...C2);
+    const path = cons.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("") + "Z";
+    const cdots = cons.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${ac}"/><circle cx="${x}" cy="${y}" r="8" fill="${ac}" opacity=".18"/>`).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid slice" style="display:block"><defs>
+     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold ? "#1c1406" : "#1a0b1a"}"/><stop offset=".55" stop-color="#0b1220"/><stop offset="1" stop-color="#0f1d2b"/></linearGradient>
+     <radialGradient id="${id}g" cx=".55" cy=".25" r=".55"><stop offset="0" stop-color="${ac}" stop-opacity=".28"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient>
+     <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+     <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#172554"/></linearGradient>
+     <radialGradient id="${id}w" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>
+     <rect width="${w}" height="${h}" fill="url(#${id}s)"/><rect width="${w}" height="${h}" fill="url(#${id}g)"/>${stars}
+     <path d="${path}" stroke="${ac}" stroke-width="1.6" fill="none" opacity=".75" stroke-dasharray="4 4"/>${cdots}
+     <path d="M0 ${h - 34}C${w * .25} ${h - 52} ${w * .55} ${h - 30} ${w} ${h - 46}V${h}H0z" fill="#0d2a1f"/><path d="M0 ${h - 18}C${w * .3} ${h - 30} ${w * .6} ${h - 14} ${w} ${h - 24}V${h}H0z" fill="#0a2018"/>
+     <g transform="translate(${w * .74 - 88} ${h - 165}) scale(1.25)">
+       <rect x="18" y="58" width="104" height="66" rx="3" fill="url(#${id}h)"/>
+       <path d="M8 62L70 14l62 48z" fill="#334155"/><path d="M8 62L70 14l62 48" stroke="#475569" stroke-width="3" fill="none" stroke-linejoin="round"/>
+       <path d="M24 56L60 28l5 4-35 27z" fill="url(#${id}r)" stroke="#60a5fa" stroke-width=".8"/><path d="M33 61l34-26 5 4-31 23z" fill="url(#${id}r)" stroke="#60a5fa" stroke-width=".8"/><path d="M36 46l6 4M48 37l6 4" stroke="#60a5fa" stroke-width=".8"/>
+       <rect x="30" y="72" width="22" height="18" rx="2" fill="url(#${id}w)"/><rect x="88" y="72" width="22" height="18" rx="2" fill="url(#${id}w)"/><rect x="60" y="88" width="20" height="36" rx="2" fill="#7c2d12"/><circle cx="75" cy="106" r="1.6" fill="#fde68a"/>
+       <rect x="30" y="72" width="22" height="18" rx="2" fill="none" stroke="#78350f" stroke-width="1.5"/><path d="M41 72v18M30 81h22M99 72v18M88 81h22" stroke="#78350f" stroke-width="1.2"/>
+       <ellipse cx="41" cy="128" rx="26" ry="4" fill="#fbbf24" opacity=".15"/><ellipse cx="99" cy="128" rx="26" ry="4" fill="#fbbf24" opacity=".15"/>
+     </g>
+     <g transform="translate(${w * .74 + 72} ${h - 92})"><rect x="8" y="28" width="5" height="24" fill="#3f2a1a"/><circle cx="10" cy="22" r="16" fill="#14532d"/><circle cx="4" cy="16" r="9" fill="#166534"/></g>
+     <g opacity=".9"><circle cx="${w * .74 - 108}" cy="${h - 44}" r="2" fill="#fde68a"/><circle cx="${w * .74 - 92}" cy="${h - 50}" r="2" fill="#fde68a"/><circle cx="${w * .74 - 76}" cy="${h - 46}" r="2" fill="#fde68a"/></g>
+    </svg>`;
+  }
+  _lgRing(p, s = 120, c = "#fbbf24", label = "", sub = "") {
+    const r = 46, C = 2 * Math.PI * r, d = (C * Math.max(0, Math.min(1, p))).toFixed(1);
+    return `<svg viewBox="0 0 120 120" width="${s}" height="${s}"><circle cx="60" cy="60" r="${r}" stroke="#ffffff" stroke-opacity=".08" stroke-width="10" fill="none"/><circle cx="60" cy="60" r="${r}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="${r}" stroke="${c}" stroke-opacity=".18" stroke-width="18" fill="none" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="26" font-weight="800" fill="#f8fafc" font-family="Inter,sans-serif">${label}</text><text x="60" y="78" text-anchor="middle" font-size="10.5" fill="#94a3b8" font-family="Inter,sans-serif">${sub}</text></svg>`;
+  }
+  static LG_TIER = {
+  b: ["Bronze", "#f3c79b", "#b26b2d", "#5c3512", 10],
+  s: ["Silber", "#f8fafc", "#94a3b8", "#334155", 25],
+  g: ["Gold", "#fff3b0", "#f59e0b", "#78350f", 50],
+  p: ["Platin", "#e0f2fe", "#67e8f9", "#155e75", 100],
+  x: ["Max", "#fde68a", "#f472b6", "#4c0519", 50],
+  };
+  _lgPlaque(tier, iconSvg, s = 64, opt = {}) {
+    const [n, hi, mid, lo] = this.constructor.LG_TIER[tier], id = "p" + Math.random().toString(36).slice(2, 8), lock = opt.lock, sec = opt.secret;
+    const icon = sec ? `<text x="32" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#64748b" font-family="Inter,sans-serif">?</text>` : (iconSvg || "").replace(/^<svg[^>]*>/, '<svg x="16" y="13" width="32" height="32" viewBox="0 0 64 64">');
+    const pips = { b: 1, s: 2, g: 3, p: 4, x: 3 }[tier];
+    const dots = Array.from({ length: pips }, (_, i) => `<circle cx="${32 - (pips - 1) * 3.5 + i * 7}" cy="52.5" r="2" fill="${tier === "x" ? "#fde68a" : hi}"/>`).join("");
+    const hex = "M32 3.5l24.5 14.2v28.6L32 60.5 7.5 46.3V17.7z", inner = "M32 8.5l20.2 11.7v23.6L32 55.5 11.8 43.8V20.2z";
+    return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" style="${lock ? "filter:grayscale(1);opacity:.38" : ""}"><defs>
+     <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+     <radialGradient id="${id}f" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#253045"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+     ${tier === "p" || tier === "x" ? `<path d="M14 6l4 7M50 6l-4 7M32 0v5" stroke="${hi}" stroke-width="2" stroke-linecap="round" opacity=".8"/>` : ""}
+     <path d="${hex}" fill="url(#${id}r)"/><path d="${inner}" fill="url(#${id}f)"/>${icon}${dots}
+     <path d="M11 19.5L32 7.3" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>
+     ${tier === "x" ? `<path d="M24 4l3 3 5-5 5 5 3-3-1 6H25z" fill="#fbbf24" stroke="#78350f" stroke-width=".8"/>` : ""}
+     ${lock ? `<circle cx="51" cy="51" r="7.5" fill="#0f172a" stroke="#475569" stroke-width="1.4"/><rect x="47.6" y="50" width="6.8" height="5.6" rx="1.1" fill="#94a3b8"/><path d="M48.9 50v-1.8a2.1 2.1 0 0 1 4.2 0V50" stroke="#94a3b8" stroke-width="1.4" fill="none"/>` : ""}</svg>`;
+  }
+  static LG_RANKS = [["Funke", 0, "#fb923c"], ["Glut", 250, "#f97316"], ["Flamme", 750, "#f43f5e"], ["Sonne", 1500, "#fbbf24"], ["Polarstern", 3000, "#67e8f9"], ["Supernova", 5000, "#e879f9"]];
+  _lgRank(i, s = 64) {
+    const [n, , c] = this.constructor.LG_RANKS[i], id = "r" + Math.random().toString(36).slice(2, 7), rays = 6 + i * 2;
+    const R = Array.from({ length: rays }, (_, k) => { const a = k / rays * Math.PI * 2; return `<path d="M${(32 + Math.cos(a) * 19).toFixed(1)} ${(32 + Math.sin(a) * 19).toFixed(1)}L${(32 + Math.cos(a) * (25 + (k % 2) * 4)).toFixed(1)} ${(32 + Math.sin(a) * (25 + (k % 2) * 4)).toFixed(1)}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`; }).join("");
+    return `<svg viewBox="0 0 64 64" width="${s}" height="${s}"><defs><radialGradient id="${id}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient></defs>${R}<circle cx="32" cy="32" r="15" fill="url(#${id})"/><text x="32" y="37" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a" font-family="Inter,sans-serif">${i + 1}</text></svg>`;
   }
   /* ================= Kopfleiste Variante D (nur next, 2026.12.2n51) =================
      Vektor-Szene je Modul hinter der Kopfleiste: Akzentfarbe (Lichtfleck, Wellen, Schriftzug, Logo-Ring, Versions-Pille),
@@ -10121,7 +10245,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (m.type === "sts") { box.innerHTML = this._stsModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "cliptext") { box.innerHTML = this._clipModal(); return; }
     if (String(m.type).startsWith("mqx")) { box.innerHTML = this._mqModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["lgbrief", "lgposter", "lgex"].includes(m.type)) { box.innerHTML = this._lgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (["lgbrief", "lgposter", "lgex", "lgerf", "lgerfintro", "lgkeys", "lgmond"].includes(m.type)) { box.innerHTML = this._lgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["spndlg", "spnadm", "spngh"].includes(m.type)) { box.innerHTML = this._spnModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["hzset", "hzbub", "hzpin", "hzlater", "hztiles", "hzqaok", "hzqm", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -18062,7 +18186,7 @@ class FensterHeizungPanel extends HTMLElement {
   /* Aussehen: Verlauf im Kopf (Klasse am Panel, das CSS steht in den Stilen) */
   _spnApply() {
     const g = this._spnP().grad, cl = this.classList;
-    ["meer", "abend"].forEach((k) => cl.toggle("spg-" + k, g === k));
+    ["meer", "abend", "polar", "glut"].forEach((k) => cl.toggle("spg-" + k, g === k));
   }
   _spnEarlyClock() { const s = this._spnS(); return s.active && s.prefs.clock !== "standard" ? "ck-" + s.prefs.clock : ""; }
   _spnBtn() {
@@ -18182,7 +18306,10 @@ class FensterHeizungPanel extends HTMLElement {
   _spnPref(patch) {
     const old = this._spnS().saved_prefs; if (this._spnD) this._spnD.saved_prefs = { ...old, ...patch }; if (this._spnD && this._spnD.active) this._spnD.prefs = { ...old, ...patch };
     this._spnApply(); this._renderModal(); this._render();
-    this._hass.callWS({ type: "fenster_heizung/spn_prefs", prefs: patch }).then((r) => { this._spnD = r; this._spnApply(); this._renderModal(); this._render(); }).catch(() => this._toast("Das ging nicht"));
+    /* Lounge 2.0 (L2): gemeinsamer Speicherweg im Kern (Modul „lg“); der Stand, von dem der Browser ausging, schützt vor Überschreiben */
+    this._hass.callWS({ type: "fenster_heizung/settings_patch", modul: "lg", patch, basis: Object.fromEntries(Object.keys(patch).map((k) => [k, old[k]])) })
+      .then(() => this._spnLoad()).then(() => { if (this._lgRegLoad) this._lgRegLoad(); this._spnApply(); this._renderModal(); this._render(); })
+      .catch((e) => { this._toast(e && e.code === "konflikt" ? "Wurde inzwischen woanders geändert – Stand neu geladen" : "Das ging nicht"); this._spnLoad().then(() => { this._spnApply(); this._renderModal(); this._render(); }); });
   }
   _spnAdminLoad() { this._hass.callWS({ type: "fenster_heizung/spn_admin_get" }).then((r) => { this._spnA = r; if (this._modal && this._modal.type === "spnadm") this._renderModal(); }).catch(() => this._toast("Das ging nicht")); }
   _spnAdm(msg, then) { this._hass.callWS({ type: "fenster_heizung/spn_admin_act", ...msg }).then((r) => { this._spnA = { ...this._spnA, ...r }; this._spnLoad().then(() => { then(r); this._render(); }); }).catch(() => this._toast("Das ging nicht")); }
@@ -19152,14 +19279,15 @@ class FensterHeizungPanel extends HTMLElement {
     if (s.active) this._s3Load();
     if (s.active && this._lgMax()) this._mxLoad();
     const sw = (act, on, label, k = "", dis = false) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" ${k ? `data-k="${k}"` : ""} aria-pressed="${!!on}" aria-label="${esc(label)}" ${adm && !dis ? "" : "disabled"}></button>`;
-    const foot = `<div class="lgfoot">${adm && s.active && s.source === "github" ? `<button class="lnk" data-act="spngh">GitHub-Anmeldung</button><span>·</span>` : ""}${adm && s.active ? `<button class="lnk" data-act="spnkeydlg">${s.source === "github" ? "Schlüssel" : "Schlüssel ändern"}</button>` : ""}${adm && s.manage ? `${s.active ? "<span>·</span>" : ""}<button class="lnk" data-act="spnadm">Sponsoren verwalten</button>` : ""}${adm && !s.manage ? `${s.active ? "<span>·</span>" : ""}<button class="lnk" data-act="spnadm">Entwickler-Zugang</button>` : ""}</div>`;
+    const foot = this._lgFoot = `<div class="lgfoot">${adm && s.active && s.source === "github" ? `<button class="lnk" data-act="spngh">GitHub-Anmeldung</button><span>·</span>` : ""}${adm && s.active ? `<button class="lnk" data-act="spnkeydlg">${s.source === "github" ? "Schlüssel" : "Schlüssel ändern"}</button>` : ""}${adm && s.manage ? `${s.active ? "<span>·</span>" : ""}<button class="lnk" data-act="spnadm">Sponsoren verwalten</button>` : ""}${adm && !s.manage ? `${s.active ? "<span>·</span>" : ""}<button class="lnk" data-act="spnadm">Entwickler-Zugang</button>` : ""}</div>`;
     const dev = s.state === "dev", mx = s.tier === "max";
     const chips = s.active ? `<span class="lgchips">${dev ? `<em class="lgchip pk">Entwickler-Zugang</em>` : `<em class="lgchip ${mx ? "gd" : "pk"}">${mx ? "★ Sponsor Max" : "♥ Sponsor"}${s.since ? " seit " + esc(this._spnDate(s.since)) : ""}</em>${s.source === "github" ? `<em class="lgchip gh">${ic("link", 12)} GitHub @${esc((s.gh || {}).login || "")} · ${this._ghValid((s.gh || {}).eval)}</em>` : `<em class="lgchip">Schlüssel gültig bis ${esc(this._spnDate(s.bis))}</em>`}`}</span>`
       : adm && !this._ghS().ready ? `<button class="lgchip btn" data-act="spnkeydlg">Ich habe schon einen Schlüssel</button>` : "";
     const bar = `<div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
-    mainEl.innerHTML = `${bar}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${s.active ? this._lgIn(s, sw) : this._lgOut(s)}${foot}</div></div>`;
+    const v2 = s.active && this._lgV2();
+    mainEl.innerHTML = `${bar}${v2 ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
     if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
   }
   /* Szene für den Kopf der Seite: Haus im Herkunfts-Ring, Flusslinien aus allen Richtungen (immer dunkel, wie im Konzept) */
@@ -19182,7 +19310,7 @@ class FensterHeizungPanel extends HTMLElement {
     const sub = [nw.fresh ? `${nw.fresh} ${nw.fresh === 1 ? "neue Vorabversion" : "neue Vorabversionen"} seit deinem letzten Besuch` : nw.early.length ? `${nw.early.length} ${nw.early.length === 1 ? "Vorabversion" : "Vorabversionen"} für dich vor allen anderen` : "Alles, was du nutzt, bleibt frei – deine Extras kommen obendrauf",
       dev ? "Entwickler-Zugang: alle Extras und Max sind frei" : s.max_ended ? `Max ist am ${esc(this._spnDate(s.max_ended))} ausgelaufen, Sponsor gilt weiter` : mx ? "Sponsor Max mit Morgen-Briefing und Jahres-Poster" : ""].filter(Boolean).join(" · ");
     const renew = !dev && s.days != null && s.days <= (mx ? 14 : 30) ? `<a class="btn2 ${mx ? "lggold" : "lgpk"}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${mx ? "★ Max verlängern" : "♥ Verlängern"}</a>` : "";
-    const b1 = `<div class="lghero ${mx ? "mx" : ""}"><div class="lghl"><small class="lghi">${first ? `Hallo ${esc(first)} ` : "Hallo "}${mx ? `<span class="lggd">★</span>` : "♥"}</small><h2>Danke, dass du Strom &amp; Wärme trägst.</h2><p>${sub}</p>
+    const b1 = `<div class="lghero ${mx ? "mx" : ""}"><div class="lghl"><small class="lghi" data-act="lgxegg" data-k="logo7">${first ? `Hallo ${esc(first)} ` : "Hallo "}${mx ? `<span class="lggd">★</span>` : "♥"}</small><h2>Danke, dass du Strom &amp; Wärme trägst.</h2><p>${sub}</p>
       <div class="lgbtns">${renew}<button class="btn2 lgsupb" data-act="supopen">${ic("chat", 16)} Support${this._supS().unread ? ` <i class="supdot in">${this._supS().unread}</i>` : ""}</button><button class="btn2 ${renew ? "" : "lgpk"}" data-act="lgxgo" data-k="lgnew">Was ist neu?</button></div></div><div class="lghr">${this._lgScene(mx)}</div></div>`;
     const row = (icon, t, subt, ctl) => `<div class="lgit">${icon}<span class="n">${t}<small>${subt}</small></span>${ctl}</div>`;
     const gi = (k) => `<span class="lgg">${this._gx(k, 30, { on: true, lvl: 80 })}</span>`;
@@ -19198,20 +19326,27 @@ class FensterHeizungPanel extends HTMLElement {
     const b2 = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.slice(0, 4).join("")}</div>`;
     const seg = (act, cur, opts) => `<span class="gschs">${opts.map(([k, t]) => `<button class="gsch ${String(cur) === String(k) ? "sel" : ""}" data-act="${act}" data-k="${k}">${t}</button>`).join("")}</span>`;
     const li = (t, ctl, small = "") => `<div class="lgli"><span><span>${t}</span>${small ? `<small>${small}</small>` : ""}</span>${ctl}</div>`;
+    const x3 = [
+      ["x", li("Hausfluss (Modul 19)", sw("labtog", this._mdState().on.ef === true, "Hausfluss", "ef"))],
+      ["xr", li("Vorabversionen zuerst", sw("spnearly", P.early, "Vorabversionen"))],
+      ["lk", li("Farbverlauf im Kopf", seg("spngrad", P.grad, [["none", "Aus"], ["meer", "Meer"], ["abend", "Abend"]]))],
+      ["lk", li("Uhr-Stil im Ruhemodus", seg("spnclk", P.clock, [["standard", "Std."], ["duenn", "Dünn"], ["kraeftig", "Kräftig"], ["digital", "Digital"]]))],
+      ["x", mx ? li(`Morgen-Briefing <span class="lggd">★</span>`, sw("lgxbon1", !!bc.on, "Morgen-Briefing", "", !B || !B.cfg)) : ""],
+      ["xr", li("Energie-Coach", sw("lgxcoach", P.coach !== false, "Energie-Coach")) + li("Monatsbericht", sw("lgxreport", P.report !== false, "Monatsbericht"))],
+      ["x", this._mqRows(mx || dev, P, li, sw)]];
     const b3 = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>
-      ${li("Hausfluss (Modul 19)", sw("labtog", this._mdState().on.ef === true, "Hausfluss", "ef"))}
-      ${li("Vorabversionen zuerst", sw("spnearly", P.early, "Vorabversionen"))}
-      ${li("Farbverlauf im Kopf", seg("spngrad", P.grad, [["none", "Aus"], ["meer", "Meer"], ["abend", "Abend"]]))}
-      ${li("Uhr-Stil im Ruhemodus", seg("spnclk", P.clock, [["standard", "Std."], ["duenn", "Dünn"], ["kraeftig", "Kräftig"], ["digital", "Digital"]]))}
-      ${mx ? li(`Morgen-Briefing <span class="lggd">★</span>`, sw("lgxbon1", !!bc.on, "Morgen-Briefing", "", !B || !B.cfg)) : ""}
-      ${li("Energie-Coach", sw("lgxcoach", P.coach !== false, "Energie-Coach"))}${li("Monatsbericht", sw("lgxreport", P.report !== false, "Monatsbericht"))}${this._mqRows(mx || dev, P, li, sw)}</div>`;
+      ${x3.map((r) => r[1]).join("\n      ")}</div>`;
     const st = P.badge ? (P.badge_style === "gold" && !mx ? "heart" : P.badge_style) : "off";
     const bd = [["heart", "♥", "Herz", "#f472b6"], ["gold", "★", mx ? "Goldener Stern" : "Goldener Stern · nur Max", "#fbbf24"], ["sun", "☀", "Sonne", "#fbbf24"], ["snow", "❄", "Schneeflocke", "#38bdf8"]];
-    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${g}</button>`).join("")}</div>
+    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgV2() ? this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx }) : g}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
     const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, die Haus-&-Grundriss-Addons (Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge) und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
-    return `<div class="lgtop">${b1}${b2}</div>${this._supCard(mx || dev)}<div class="lg2 s3row">${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}</div>${mx || dev ? this._mxSection() + this._mqCards() : ""}<div class="lg3">${b3}${b4b}</div>${up}`;
+    if (this._lgV2()) {
+      const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
+      return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
+        sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
+    }
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
@@ -19239,16 +19374,17 @@ class FensterHeizungPanel extends HTMLElement {
     const a4 = `<div class="lgh4" id="lgget">Was du bekommst – Auswahl</div><div class="lgget">${T.map(([k, t, sub, tg, id, c]) => `<button class="lgxt2" style="--c:${c}" data-act="lgxex" data-k="${id}">${tag(tg)}${this._gx(k, 36, { on: true, lvl: 80 })}<b>${esc(t)}</b><small>${sub}</small></button>`).join("")}</div>`;
     const tiers = `<div class="lgtiers"><div class="lgt"><b>♥ Sponsor <em class="lgprice">$1 im Monat · $5 einmalig</em></b><small>monatlich oder einmalig (1 Jahr) · alle Extras, Vorabversionen, Hausfluss</small><em class="lgbeta">Ab 2026.11.2: Beta-Versionen 3 Tage nach Erscheinen installierbar</em></div><div class="lgt mx"><b><span class="lggd">★</span> Sponsor Max <em class="lgprice">$3 im Monat · $10 einmalig</em></b><small>monatlich oder einmalig 3 Monate (danach bis 1 Jahr Sponsor) · zusätzlich Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Beta-Kanal 30 Tage</small><em class="lgbeta mx">Ab 2026.11.2: Beta-Versionen sofort installierbar</em></div></div>`;
     const ghc = adm && this._ghS().ready ? `<div class="lgt lgghc"><span class="blghi">${ic("heart", 22)}</span><span class="blght"><b>Du sponserst schon?</b><small>Einmal mit GitHub anmelden – Stufe und Laufzeit werden automatisch erkannt. Ohne Mail, ohne Schlüssel.</small></span><button class="btn2 spnb pri" data-act="spngh">${ic("key", 16)} Mit GitHub freischalten</button></div>` : "";
-    return `${hero}${adm ? this._supCard(false) : ""}${ghc}<div class="lg2">${a2}${a3}</div>${a4}${tiers}`;
+    return `${hero}${this._lgTeaser()}${adm ? this._supCard(false) : ""}${ghc}<div class="lg2">${a2}${a3}</div>${this._lgVergleich(s)}${a4}${tiers}`;
   }
   /* ---- Aktionen ---- */
   _lgAct(a, b) {
     const k = b.dataset.k, B = this._lgB;
+    if (this._lg2Act(a, b)) return;
     if (this._s3Act(a, b)) return;
     if (a === "lgxback") { this._loOpen = false; this._render(); return; }
     if (a === "lgxa2") { try { localStorage.setItem("fh_lg_a2", "1"); } catch (_) { /* egal */ } this._render(); return; }
     if (a === "lgxname") { this._spnPref({ name_head: !this._spnS().saved_prefs.name_head }); return; }
-    if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) this._spnPref({ badge: true, badge_style: k }); return; }
+    if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) { this._spnPref({ badge: true, badge_style: k }); this._lgCount("farbe:" + String(k).replace(/[^a-z0-9_]/g, "").slice(0, 12)); } return; }
     if (a === "lgxgo") { const el = this.shadowRoot.getElementById(k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("hzflash"); setTimeout(() => el.classList.remove("hzflash"), 1600); } return; }
     if (a === "lgxm0go") { this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "ad"; this._stS = ""; this._adTab = "inst"; this._render(); return; }
     if (a === "lgxex") { this._modal = { type: "lgex", k }; this._renderModal(); return; }
@@ -19284,9 +19420,11 @@ class FensterHeizungPanel extends HTMLElement {
         m0: ["house", "Haus & Grundriss ★", "Alle Addons von Modul 0: Belegung färbt jeden Raum nach der Nutzung, die Zeitreise zeigt Temperatur, Fenster und Bewegung Tag für Tag zurück, die WLAN-Karte schätzt die Funkstärke je Raum, der Leitungsplan hält Strom, Wasser und Daten in der Wand fest (mit Wandansicht). Dazu Möbel-Pakete und Fahrzeuge in echten Maßen. Schnitt, Dachschrägen, Geräte und Saugroboter bleiben für alle frei."] }[m.k] || ["plug", "Extra", ""];
       return wrap(X[1], "Beispiel mit Musterdaten", `<div class="lgexd">${this._gx(X[0], 110, { on: true, lvl: 80 })}<p>${X[2]}</p></div><div class="gbtns" style="margin-top:12px">${this._spnS().active ? "" : `<a class="btn2 spnb pri" href="${esc(this._spnS().url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">${ic("heart", 16)} Sponsor werden</a>`}${m.k === "m0" && this._lgMax() ? `<button class="btn2 pri" data-act="lgxm0go">Addons öffnen</button><button class="btn2" data-act="close">Schließen</button>` : ""}</div>`, false);
     }
+    if (m.type === "lgkeys" || m.type === "lgmond") { const [t, body] = this._lgEggModal(); return wrap(t, "", body, false); }
+    if (m.type === "lgerf" || m.type === "lgerfintro") { const [t, body] = this._lgErfModal(); return wrap(t, "", body, false); }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
-        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button><button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
+        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button>` : ""}<button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
         <div class="mut sm" style="margin-top:8px">Zahlen, die dir fehlen (zum Beispiel ohne Gerätestrom), lässt das Poster weg.${new Date().getMonth() === 11 ? "" : " Das fertige Jahres-Poster gibt es ab 1. Dezember."}</div>`);
     }
     if (m.type === "lgbrief") {
@@ -19328,6 +19466,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${inner("house", 285, 290, 270)}${["pvRoof", "battery", "washer", "car"].map((k, i) => inner(k, 180 + i * 125, 570, 100)).join("")}
       ${cells.map(([v, l], i) => { const cx = 60 + (i % 2) * (cw + 0), cy = 700 + Math.floor(i / 2) * (chh + 16); return `<rect x="${cx}" y="${cy}" width="${cw - 16}" height="${chh}" rx="18" fill="#ffffff" fill-opacity=".07"/><text x="${cx + 22}" y="${cy + 40}" font-family="Roboto,system-ui,sans-serif" font-size="21" fill="#9aa7b4">${esc(l)}</text><text x="${cx + 22}" y="${cy + 92}" font-family="Roboto,system-ui,sans-serif" font-size="44" font-weight="800" fill="#e6edf3">${esc(v)}</text>`; }).join("")}
       ${cells.length ? "" : `<text x="${W / 2}" y="820" text-anchor="middle" font-family="Roboto,system-ui,sans-serif" font-size="26" fill="#9aa7b4">Noch keine Jahreswerte – Modul 1 und Gerätestrom füllen das Poster.</text>`}
+      ${(() => { const D = this._lgErf; if (!D || !D.liste) return ""; const n = D.liste.filter((e) => e.s > 0 && String(e.am).startsWith(String(y))).length; return n ? `<text x="${W / 2}" y="${H - 96}" text-anchor="middle" font-family="Roboto,system-ui,sans-serif" font-size="24" fill="#fbbf24">★ Meine Erfolge ${y}: ${n} · Rang ${esc(D.rang.name)}</text>` : ""; })()}
       <text x="${W / 2}" y="${H - 50}" text-anchor="middle" font-family="Roboto,system-ui,sans-serif" font-size="20" fill="#9aa7b4">${esc(s.name && s.state !== "dev" ? s.name + " · " : "")}★ Sponsor Max · Strom &amp; Wärme</text></svg>`;
   }
   _lgPosterPng() {
@@ -19695,6 +19834,537 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     return false;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L1: Seiten, Reiter, Max-Cockpit als Reiter =================
+     Die Lounge ist keine lange Seite mehr, sondern hat Seiten mit einer Leiste wie die Modulleiste (Start, Neu für dich, Extras,
+     Max-Cockpit, Support, Abzeichen & Aussehen, Konto). Mitreden, Erfolge und Meine Bilder kommen mit späteren Stufen (Flag in LG_PG).
+     Schalter „wie bisher“: Layout-Feld lgnew = false zeigt die bisherige lange Seite. Der Max-Cockpit-Reiter in der Modulleiste
+     ist je Gerät einstellbar (localStorage fh_mxtab: { on, pos }); pos = first | after:<Modul> | end. */
+  static LG_PG = [
+    ["start", "Start", "Übersicht", "lounge", true], ["neu", "Neu für dich", "Frisch", "beta", true], ["extras", "Extras", "Schalter", "coach", true],
+    ["max", "Max-Cockpit", "★ Sponsor Max", "crown", true], ["mitreden", "Mitreden", "Ideen", "vote", true], ["support", "Support", "Fragen", "chat", true],
+    ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
+    ["konto", "Konto", "Sponsoring", "key", true]];
+  _lgV2() { return true; }   /* seit Lounge 2.0 gibt es nur noch die Lounge mit Seiten */
+  _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
+  _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
+  _lgTabs(s) {
+    const cur = this._lgPg(), nw = this._lgNew(), sup = this._supS().unread || 0;
+    this._lgErfBesuch(); this._lgEggInit(); this._lgGeraet();
+    return `<nav class="mbar lgpgs" aria-label="Seiten der Lounge">${this.constructor.LG_PG.filter((p) => p[4]).map(([k, n, sm, ico]) => {
+      const dot = k === "neu" && nw.fresh ? `<i class="sdot">${nw.fresh}</i>` : k === "support" && sup ? `<i class="sdot">${sup}</i>` : k === "erfolge" && this._lgErf && (this._lgErf.neu || []).length ? `<i class="sdot">${this._lgErf.neu.length}</i>` : k === "max" && this._lgMxOpenN() ? `<i class="sdot">${this._lgMxOpenN()}</i>` : "";
+      return `<button class="mtab ${k === cur ? "sel" : ""}${k === "max" ? " lgmxt" : ""}" data-act="lgxpg" data-k="${k}" aria-pressed="${k === cur}">${this._gx(ico, 22, { on: true, lvl: 80 })}<span><small>${sm}</small><b>${n}</b></span>${dot}</button>`;
+    }).join("")}</nav>`;
+  }
+  _lgPages(s, C) {
+    const pg = this._lgPg(), { mx, dev } = C;
+    const card = (t, c, body) => `<div class="lgt" style="--c:${c}"><h4>${t}</h4>${body}</div>`;
+    let body = "";
+    if (pg === "start") body = `<div class="lgtop">${C.b1}${C.b2}</div><div class="lg2">${this._lgRingCard(s, C)}${this._lgWirkung(s)}</div>${C.up}${this._lgMond()}`;
+    else if (pg === "neu") body = `${C.nAll}${this._lgZeit(s)}<div class="lg2 s3row">${C.s3}</div>`;
+    else if (pg === "bilder") body = this._lgBilderPage(s, C);
+    else if (pg === "erfolge") body = this._lgErfPage(s, C);
+    else if (pg === "extras") body = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>${this._lgRegRows("extras", C) || C.x3.filter((r) => r[0] === "xr").map((r) => r[1]).join("")}${C.x3.filter((r) => r[0] === "x").map((r) => r[1]).join("")}</div>`;
+    else if (pg === "max") body = mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
+    else if (pg === "mitreden") body = this._lgMitreden(s, C);
+    else if (pg === "support") body = C.sup;
+    else if (pg === "look") body = `${C.b4b}${this._lgVitrineCard(s, C)}${card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
+    else if (pg === "konto") body = this._lgKonto(s, C);
+    return `<div class="lgpg" data-pg="${pg}">${body}</div>`;
+  }
+  /* Extras-Register aus dem Kern (lounge_get): die Seite zeichnet sich aus der Liste; ohne Antwort greift die bisherige Zeile */
+  _lgRegLoad() {
+    if (!this._hass || this._lgRegBusy) return Promise.resolve();
+    this._lgRegBusy = true;
+    return this._hass.callWS({ type: "fenster_heizung/lounge_get" }).then((r) => { this._lgReg = r; this._lgRegBusy = false; if (this._loOpen) this._render(); }).catch(() => { this._lgRegBusy = false; });
+  }
+  _lgRegRows(seite, C) {
+    const R = this._lgReg; if (!R || !Array.isArray(R.extras)) { if (!this._lgReg) this._lgRegLoad(); return ""; }
+    const { li, sw, seg } = C, mx = C.mx || C.dev;
+    return R.extras.filter((e) => e.seite === seite).map((e) => {
+      const tag = e.ab === "max" ? ` <span class="lggd">★</span>` : "";
+      if (e.art === "wahl") {
+        const tier = R.tier, ok = (o) => !o[2] || (R.aktiv && tier === "max");
+        return li(esc(e.name), `<span class="gschs">${e.optionen.map((o) => `<button class="gsch ${String(e.wert) === String(o[0]) ? "sel" : ""}${ok(o) ? "" : " lgmxo"}" data-act="lgxreg" data-e="${e.id}" data-k="${o[0]}" ${ok(o) && this._admin() ? "" : "disabled"}>${esc(o[1])}${ok(o) ? "" : " ★"}</button>`).join("")}</span>`);
+      }
+      const off = !e.frei || !this._admin();
+      return li(esc(e.name) + tag, `<button class="sw ${e.wert ? "on" : ""}" data-act="lgxreg" data-e="${e.id}" data-k="${e.wert ? 0 : 1}" aria-pressed="${!!e.wert}" aria-label="${esc(e.name)}" ${off ? "disabled" : ""}></button>`, !e.frei ? (e.ab === "max" ? "Mit Sponsor Max" : "Mit Sponsoring") : esc(e.hinweis || ""));
+    }).join("");
+  }
+  _lgRegSet(id, val) {
+    const e = this._lgReg && this._lgReg.extras.find((x) => x.id === id); if (!e || !e.frei) return;
+    const v = e.art === "schalter" ? (val === "1" || val === 1 || val === true) : val;
+    e.wert = v; this._render();
+    this._spnPref({ [id]: v });
+  }
+  /* Konto: Stand des Sponsorings, Anmeldung, Ansicht der Lounge */
+  _lgKonto(s, C) {
+    const { mx, dev, li, seg } = C, adm = this._admin();
+    const days = s.days, ring = days != null && !dev ? this._lgRing(Math.max(0, Math.min(1, days / 365)), 120, mx ? "#fbbf24" : "#f472b6", String(Math.max(0, days)), days === 1 ? "Tag übrig" : "Tage übrig") : this._gx(mx ? "crown" : "heartGem", 96, { on: true });
+    const renew = !dev && days != null && days <= (mx ? 14 : 30) ? `<a class="btn2 ${mx ? "lggold" : "lgpk"}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${mx ? "★ Max verlängern" : "♥ Verlängern"}</a>` : "";
+    const sub = [dev ? "Entwickler-Zugang: alle Extras und Max sind frei" : mx ? "Sponsor Max" : "Sponsor", s.since ? "seit " + esc(this._spnDate(s.since)) : "", s.max_ended ? `Max ist am ${esc(this._spnDate(s.max_ended))} ausgelaufen` : "",
+      s.source === "github" ? "über GitHub" : s.source ? "mit Schlüssel" : ""].filter(Boolean).join(" · ");
+    const acc = `<div class="lgt lgkonto" style="--c:${mx ? "#fbbf24" : "#f472b6"}"><div class="lgkr"><span data-act="lgxegg" data-k="krone10">${ring}</span><span class="n"><b>${dev ? "Entwickler" : mx ? "★ Sponsor Max" : "♥ Sponsor"}</b><small>${sub}</small>${renew ? `<span class="lgbtns">${renew}</span>` : ""}</span></div></div>`;
+    /* Erinnerung vor Ablauf (Backend meldet 14 und 3 Tage vorher): Schalter aus dem Register, Ziel = Handy-Dienst oder nur Home Assistant */
+    const P = s.saved_prefs || s.prefs || {}, N = (this._hass && this._hass.services && this._hass.services.notify) || {}, svcs = Object.keys(N).filter((k) => /^mobile_app_/.test(k)).slice(0, 6);
+    const cur = P.remind_svc || "", chips = [["", "Nur in Home Assistant"], ...svcs.map((k) => ["notify." + k, k.replace(/^mobile_app_/, "").replace(/_/g, " ")])];
+    const rem = `<div class="lgt" style="--c:#38bdf8"><h4>Erinnerung vor Ablauf</h4>${this._lgRegRows("konto", C)}${P.remind !== false ? li("Meldung auf", `<span class="gschs">${chips.map(([k, t]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="lgxsvc" data-k="${esc(k)}" ${adm ? "" : "disabled"}>${esc(t)}</button>`).join("")}</span>`, "Sie kommt 14 und 3 Tage vor dem Ablauf") : ""}</div>`;
+    return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${C.up}${this._lgFoot || ""}`;
+  }
+  /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
+  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
+  _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
+  _mxTabOn() { return this._lgV2() && this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
+  _mxTabHtml() {
+    const n = this._lgMxOpenN();
+    return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+  }
+  _mxIns(arr) {
+    if (!this._mxTabOn()) return arr.join("");
+    if (this._mxLoad) this._mxLoad();
+    const ids = this._mdList().map((m) => m.id), pos = this._mxTab().pos;
+    let i = arr.length;
+    if (pos === "first") i = 0; else if (pos.startsWith("after:")) { const j = ids.indexOf(pos.slice(6)); i = j < 0 ? arr.length : j + 1; }
+    return [...arr.slice(0, i), this._mxTabHtml(), ...arr.slice(i)].join("");
+  }
+  _lgMxTabCard() {
+    const t = this._mxTab(), ml = this._mdList(), adm = this._admin();
+    const posOpts = [["first", "Ganz vorn"], ...(ml.some((m) => m.id === "st") ? [["after:st", "Nach Start"]] : []), ["end", "Am Ende"]];
+    const sw = `<button class="sw ${t.on ? "on" : ""}" data-act="lgxmxtab" aria-pressed="${t.on}" aria-label="Als Reiter in der Modulleiste" ${adm ? "" : "disabled"}></button>`;
+    const chips = ml.map((m) => `<button class="gsch ${t.pos === "after:" + m.id ? "sel" : ""}" data-act="lgxmxpos" data-k="after:${esc(m.id)}">${esc(m.short)}</button>`).join("");
+    return `<div class="lgt" style="--c:#fbbf24"><h4>Max-Cockpit als Reiter</h4>
+      <div class="lgli"><span><span>Als Reiter in der Modulleiste</span><small>Neben „Übersicht · Start“ und den Modulen – gilt nur auf diesem Gerät</small></span>${sw}</div>
+      ${t.on ? `<div class="lgli"><span><span>Position</span><small>Wo der Reiter oben steht</small></span><span class="gschs">${posOpts.map(([k, l]) => `<button class="gsch ${t.pos === k ? "sel" : ""}" data-act="lgxmxpos" data-k="${k}">${l}</button>`).join("")}</span></div>
+      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}</div>`;
+  }
+  _lg2Act(a, b) {
+    const k = b.dataset.k;
+    if (this._lg3Act(a, b) || this._lgErfAct(a, b) || this._lg5Act(a, b) || this._lg6Act(a, b)) return true;
+    if (a === "lgxsvc") { this._spnPref({ remind_svc: k }); return true; }
+    if (a === "lgxreg") { this._lgRegSet(b.dataset.e, k); return true; }
+    if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }
+    if (a === "lgxmxtab") { this._mxTabSet({ on: !this._mxTab().on }); this._render(); return true; }
+    if (a === "lgxmxpos") { this._mxTabSet({ pos: k, on: true }); this._render(); return true; }
+    if (a === "lgxmxopen") { this._loOpen = true; this._lgPage = "max"; this._labOpen = false; this._igOpen = false; this._stOpen = false; this._modal = null; this._renderModal(); this._render(); this._spnLoad().then(() => this._render()); return true; }
+    return false;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L3: Laufzeit-Ring, Zeitleiste, Deine Wirkung, Meine Bilder, Teilen-Karte ================= */
+  /* Laufzeit-Ring mit Verlängern und Erinnerung (die Erinnerung 14 und 3 Tage vorher schickt das Backend, auch ohne offenes Dashboard) */
+  _lgRingCard(s, C) {
+    const { mx, dev } = C, P = s.saved_prefs || s.prefs || {}, col = mx ? "#fbbf24" : "#f472b6";
+    if (dev) return `<div class="lgt lgrc" style="--c:${col}"><div class="lgkr">${this._gx("crown", 80, { on: true })}<span class="n"><b>Entwickler-Zugang</b><small>kein Ablauf · alle Extras und Max sind frei</small></span></div></div>`;
+    const d = s.days, total = s.monthly ? 31 : 365, soon = d != null && d <= (mx ? 14 : 30);
+    const ring = d != null ? this._lgRing(Math.max(0, Math.min(1, d / total)), 104, col, String(Math.max(0, d)), d === 1 ? "Tag übrig" : "Tage übrig") : this._gx(mx ? "crown" : "heartGem", 84, { on: true });
+    const bis = s.bis ? `bis ${esc(this._spnDate(s.bis))}${s.monthly ? " · monatlich" : ""}` : "läuft mit GitHub weiter";
+    const rem = P.remind !== false ? `Erinnerung 14 und 3 Tage vorher ✓` : "Erinnerung aus";
+    return `<div class="lgt lgrc" style="--c:${col}"><h4>Dein Sponsoring</h4><div class="lgkr">${ring}<span class="n"><b>${mx ? "★ Sponsor Max" : "♥ Sponsor"}</b><small>${bis}</small><small>${rem}</small>
+      <span class="lgbtns"><a class="btn2 ${soon ? (mx ? "lggold" : "lgpk") : ""}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${mx ? "★ Verlängern" : "♥ Verlängern"}</a><button class="btn2" data-act="lgxpg" data-k="konto">Erinnerung</button></span></span></div></div>`;
+  }
+  /* Versionen, die der Nutzer nutzen darf: stabil für alle, Beta ab Sponsor, next nur Sponsor Max */
+  _lgRelFor(tier) {
+    const R = typeof REL !== "undefined" ? REL : [];
+    return R.filter((r) => !/n\d+$/.test(r.v) || tier === "max").filter((r) => !/b\d+$/.test(r.v) || tier === "max" || tier === "sponsor");
+  }
+  /* Deine Wirkung: was durch dein Sponsoring entstanden ist – lokal gezählt aus Änderungsliste und Support */
+  _lgWirkung(s) {
+    const since = s.since || "", rel = this._lgRelFor(s.tier).filter((r) => !since || r.d >= since);
+    const days = since ? Math.max(0, Math.floor((Date.now() - new Date(since + "T12:00:00").getTime()) / 864e5)) : null;
+    const news = rel.reduce((a, r) => a + (r.t || []).length, 0), msgs = (this._supS().msgs || []).filter((m) => m.from === "me").length, wd = this._lgWishDone();
+    const tile = (ico, n, l) => `<div class="lgwt">${this._gx(ico, 26, { on: true, lvl: 80 })}<b>${n}</b><small>${l}</small></div>`;
+    return `<div class="lgt lgwi" style="--c:#34d399"><h4>${this._gx("sprout", 16)} Deine Wirkung</h4><div class="lgwg">
+      ${days != null ? tile("hourglass", days, days === 1 ? "Tag dabei" : "Tage dabei") : ""}${tile("beta", rel.length, rel.length === 1 ? "Version seit Beginn" : "Versionen seit Beginn")}
+      ${tile("roadmap", news, "Neuerungen seit Beginn")}${tile("chat", msgs, msgs === 1 ? "Nachricht an den Support" : "Nachrichten an den Support")}${wd ? tile("vote", wd, wd === 1 ? "Wunsch umgesetzt, für den du gestimmt hast" : "Wünsche umgesetzt, für die du gestimmt hast") : ""}</div>
+      <small class="lgwn">Gezählt wird nur auf diesem Gerät aus Änderungsliste, Support und deinen Stimmen – nichts wird gesendet.</small></div>`;
+  }
+  /* Neu für dich als Zeitleiste: Versionen mit Kanal und Freigabe-Datum je Stufe; „Neu“ gilt je Gerät */
+  _lgZeit(s) {
+    const tier = s.tier, REL_ = this._lgRelFor(tier), key = "fh_lg_rel";
+    let seen = ""; try { seen = localStorage.getItem(key) || ""; } catch (_) { /* egal */ }
+    const si = seen ? REL_.findIndex((r) => r.v === seen) : -1, kanal = (v) => (/n\d+$/.test(v) ? "next" : /b\d+$/.test(v) ? "beta" : "stable");
+    const add = (d, n) => { try { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
+    const rows = REL_.slice(0, 10).map((r, i) => {
+      const k = kanal(r.v), fresh = si > 0 && i < si, col = k === "next" ? "#a78bfa" : k === "beta" ? "#38bdf8" : "#2dd4bf";
+      const who = k === "stable" ? "für alle" : k === "next" ? "nur Sponsor Max" : tier === "max" ? `für dich sofort · Sponsor ab ${add(r.d, 3)}` : `für dich ab ${add(r.d, 3)}`;
+      const dd = (() => { try { return new Date(r.d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return r.d; } })();
+      return `<div class="lgzt${fresh ? " fresh" : ""}" style="--c:${col}"><i></i><div><b>${esc(r.v)}${fresh ? ` <em>Neu</em>` : ""}</b><small>${dd} · ${who}</small><span>${(r.t || []).slice(0, 2).map((t) => esc(t)).join(" · ")}</span></div></div>`;
+    }).join("");
+    if (REL_[0]) { clearTimeout(this._lgRelT); this._lgRelT = setTimeout(() => { try { localStorage.setItem(key, REL_[0].v); } catch (_) { /* egal */ } }, 4000); }
+    return `<div class="lgt lgzl" style="--c:#38bdf8"><h4>Zeitleiste</h4>${rows || `<div class="mut sm">Noch keine Einträge.</div>`}</div>`;
+  }
+  /* ---- Bilder: SVG -> PNG + kleines Vorschaubild, speichern in „Meine Bilder“ (Ordner /config/strom_waerme/bilder) ---- */
+  _lgBildPng(svg, w, h, cb) {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        const t = document.createElement("canvas"), f = 200 / Math.max(w, h); t.width = Math.round(w * f); t.height = Math.round(h * f);
+        const tc = t.getContext("2d"); tc.fillStyle = "#0b1220"; tc.fillRect(0, 0, t.width, t.height); tc.drawImage(img, 0, 0, t.width, t.height);
+        c.toBlob((bl) => (bl ? cb(bl, t.toDataURL("image/jpeg", 0.7)) : this._toast("Bild nicht möglich")), "image/png");
+      } catch (_) { this._toast("Bild nicht möglich"); }
+    };
+    img.onerror = () => this._toast("Bild nicht möglich");
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  _lgBildSave(svg, w, h, name, art) {
+    this._lgBildPng(svg, w, h, (bl, thumb) => {
+      const fr = new FileReader();
+      fr.onload = () => this._hass.callWS({ type: "fenster_heizung/bilder_save", data: String(fr.result), name, art, thumb })
+        .then((r) => { this._lgBilder = r; this._toast("In „Meine Bilder“ gespeichert"); if (this._loOpen) this._render(); })
+        .catch((e) => this._toast(e && e.code === "invalid" ? "Das Bild ist zu groß" : "Speichern in „Meine Bilder“ ging nicht"));
+      fr.readAsDataURL(bl);
+    });
+  }
+  _lgBilderLoad() {
+    if (this._lgBBusy) return; this._lgBBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/bilder_list" }).then((r) => { this._lgBilder = r; }).catch(() => { this._lgBilder = { bilder: [], max: 60, err: true }; })
+      .finally(() => { this._lgBBusy = false; if (this._loOpen) this._render(); });
+  }
+  _lgKarteSvg(s) {
+    const mx = s.tier === "max" || s.state === "dev", W = 1080, c = mx ? "#fbbf24" : "#f472b6", yr = new Date().getFullYear();
+    const med = this._lgMedal(mx ? "star" : "heart", 64).replace(/^<svg[^>]*>/, '<svg x="340" y="250" width="400" height="400" viewBox="0 0 64 64">');
+    const f = 'font-family="Roboto,system-ui,sans-serif"';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="100%" style="max-width:380px;display:block;margin:0 auto;border-radius:12px"><defs><radialGradient id="kg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="${mx ? "#3b2a0c" : "#3b0f2a"}"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+      <rect width="${W}" height="${W}" fill="url(#kg)"/>${med}
+      <text x="540" y="780" text-anchor="middle" ${f} font-size="64" font-weight="800" fill="#f1f5f9">${mx ? "Sponsor Max" : "Sponsor"}</text>
+      <text x="540" y="850" text-anchor="middle" ${f} font-size="34" fill="${c}">Ich trage Strom &amp; Wärme</text>
+      ${this._lgErf && this._lgErf.rang ? `<text x="540" y="920" text-anchor="middle" ${f} font-size="30" fill="#e2e8f0">Rang ${esc(this._lgErf.rang.name)}</text>` : ""}
+      <text x="540" y="990" text-anchor="middle" ${f} font-size="26" fill="#94a3b8">Strom &amp; Wärme · ${yr}</text></svg>`;
+  }
+  _lgBilderPage(s, C) {
+    const L = this._lgBilder, adm = this._admin();
+    if (!L && !this._lgBBusy) this._lgBilderLoad();
+    const arten = { bericht: "Monatsbericht", poster: "Jahres-Poster", zeugnis: "Zeugnis", karte: "Teilen-Karte", sonstiges: "Bild" };
+    const v = this._lgBildV, sel = v && L ? L.bilder.find((b) => b.id === v.id) : null;
+    const grid = !L ? `<div class="mut sm">Lädt …</div>` : L.err ? `<div class="mut sm">Meine Bilder sind gerade nicht erreichbar.</div>` : !L.bilder.length
+      ? `<div class="lgnote2x"><b>Noch keine Bilder</b><small>Speichere Monatsbericht oder Jahres-Poster mit „In Meine Bilder“, oder erstelle unten eine Teilen-Karte.</small></div>`
+      : `<div class="lgbg">${L.bilder.map((b) => `<button class="lgbi${v && v.id === b.id ? " sel" : ""}" data-act="lgxbopen" data-k="${b.id}">${b.thumb ? `<img src="${b.thumb}" alt="">` : `<span class="ph">${this._gx("gallery", 36, { on: true })}</span>`}<b>${esc(b.name)}</b><small>${esc(arten[b.art] || "Bild")} · ${esc(this._spnDate(b.am))}</small></button>`).join("")}</div>`;
+    const viewer = sel ? `<div class="lgt" style="--c:#38bdf8"><h4>${esc(sel.name)}</h4>${v.data ? `<div class="lgposter"><img src="${v.data}" alt="${esc(sel.name)}" style="max-width:100%;border-radius:10px;display:block;margin:0 auto"></div>` : `<div class="mut sm">Lädt …</div>`}
+      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxbdl" data-k="${sel.id}">${ic("download", 16)} Speichern</button><button class="btn2" data-act="lgxbshare" data-k="${sel.id}">${ic("image", 16)} Teilen</button>${adm ? (v.del ? `<button class="btn2 lgdanger" data-act="lgxbdel" data-k="${sel.id}">Wirklich löschen</button><button class="btn2" data-act="lgxbopen" data-k="${sel.id}">Abbrechen</button>` : `<button class="btn2" data-act="lgxbdelq" data-k="${sel.id}">Löschen</button>`) : ""}</div></div>` : "";
+    const mk = adm ? `<div class="lgt" style="--c:#f472b6"><h4>Neu erstellen</h4><div class="lgli"><span><span>Teilen-Karte</span><small>Medaille und Stufe – ohne Namen und ohne Zahlen</small></span><button class="btn2 pri" data-act="lgxbkarte" style="flex:none">Erstellen</button></div></div>` : "";
+    return `<div class="lgt" style="--c:#38bdf8"><h4>Meine Bilder${L && !L.err ? ` <small class="mut">${L.bilder.length} von ${L.max}</small>` : ""}</h4>${grid}<small class="lgwn">Liegen in deinem Home Assistant (Ordner strom_waerme/bilder), nur angemeldet abrufbar.</small></div>${viewer}${mk}`;
+  }
+  _lgBildData(id, cb) {
+    this._hass.callWS({ type: "fenster_heizung/bilder_get", bild: id }).then((r) => cb(r.data)).catch(() => this._toast("Bild nicht gefunden"));
+  }
+  _lg3Act(a, b) {
+    const k = b.dataset.k;
+    if (a === "lgxbsave") {
+      const s = this._spnS();
+      if (k === "poster") this._lgBildSave(this._lgPosterSvg().replace('width="100%" style="max-width:420px;display:block;margin:0 auto;border-radius:10px"', 'width="1680" height="2376"'), 1680, 2376, `Jahres-Poster ${new Date().getFullYear()}`, "poster");
+      else if (k === "bericht") { const R = this._s3R && this._s3R[(this._modal && this._modal.off) || 0]; if (R) this._lgBildSave(this._s3RepSvg(R).replace('width="100%" style="max-width:380px;display:block;margin:0 auto;border-radius:12px"', 'width="1080" height="1350"'), 1080, 1350, `Monatsbericht ${R.mon || R.ym}`, "bericht"); }
+      else if (k === "karte") this._lgBildSave(this._lgKarteSvg(s).replace(/width="100%" style="[^"]*"/, 'width="1080" height="1080"'), 1080, 1080, "Teilen-Karte", "karte");
+      return true;
+    }
+    if (a === "lgxbkarte") { this._lgBildSave(this._lgKarteSvg(this._spnS()).replace(/width="100%" style="[^"]*"/, 'width="1080" height="1080"'), 1080, 1080, "Teilen-Karte", "karte"); return true; }
+    if (a === "lgxbopen") { if (this._lgBildV && this._lgBildV.id === k && !this._lgBildV.del) { this._lgBildV = null; this._render(); return true; } this._lgBildV = { id: k, data: "" }; this._render(); this._lgBildData(k, (d) => { if (this._lgBildV && this._lgBildV.id === k) { this._lgBildV.data = d; this._render(); } }); return true; }
+    if (a === "lgxbdelq") { if (this._lgBildV) { this._lgBildV.del = true; this._render(); } return true; }
+    if (a === "lgxbdel") { this._hass.callWS({ type: "fenster_heizung/bilder_delete", bild: k }).then((r) => { this._lgBilder = r; this._lgBildV = null; this._toast("Gelöscht"); this._render(); }).catch(() => this._toast("Das ging nicht")); return true; }
+    if (a === "lgxbdl" || a === "lgxbshare") {
+      const go = (data) => fetch(data).then((r) => r.blob()).then((bl) => {
+        const name = ((this._lgBilder && this._lgBilder.bilder.find((x) => x.id === k)) || {}).name || "Bild", f = new File([bl], name.replace(/[^\wÄÖÜäöüß .-]/g, "") + ".png", { type: "image/png" });
+        if (a === "lgxbshare" && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: name }).then(() => this._lgCount("geteilt")).catch(() => {}); return; }
+        const l = document.createElement("a"); l.href = URL.createObjectURL(bl); l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000);
+      });
+      if (this._lgBildV && this._lgBildV.id === k && this._lgBildV.data) go(this._lgBildV.data); else this._lgBildData(k, go);
+      return true;
+    }
+    return false;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L4: Erfolge 2.0 (Rechner im Backend, Katalog, Rang, Challenge, Bonus, Vitrine, Erklär-Popups, Export/Import) ================= */
+  _lgErfLoad(besuch) {
+    if (!this._hass || this._lgEBusy) return Promise.resolve();
+    this._lgEBusy = true;
+    const gesehen = this._lgPg && this._lgPg() === "erfolge" && this._loOpen;
+    return this._hass.callWS({ type: "fenster_heizung/erfolge_get", besuch: !!besuch, gesehen }).then((r) => { this._lgErf = r; }).catch(() => { this._lgErf = this._lgErf || { err: true, liste: [], kategorien: [] }; })
+      .finally(() => { this._lgEBusy = false; if (this._loOpen) this._render(); });
+  }
+  /* beim Öffnen der Lounge: einmal je Tag als Besuch zählen (Stammgast, Feiertage) */
+  _lgErfBesuch() {
+    const d = new Date().toISOString().slice(0, 10);
+    if (this._lgEDay === d) return; this._lgEDay = d;
+    this._lgErfLoad(true);
+  }
+  _lgErfTier(e) { return e.stufen ? ["b", "s", "g", "p"][Math.max(1, Math.min(4, e.s)) - 1] : (e.tier || "b"); }
+  _lgErfPlq(e, s = 56) {
+    const lock = e.s < 1;
+    return this._lgPlaque(e.stufen ? ["b", "s", "g", "p"][Math.max(1, Math.min(4, e.s || 1)) - 1] : (e.tier || "b"), this._gx(e.icon, 40, { on: !lock, lvl: 80 }), s, { lock });
+  }
+  _lgErfNext(e) {
+    if (!e.schwellen || e.s >= e.schwellen.length) return null;
+    const nx = e.schwellen[e.s], prev = e.s ? e.schwellen[e.s - 1] : 0, w = e.wert || 0;
+    return { nx, p: Math.max(0, Math.min(1, (w - prev) / Math.max(1, nx - prev))), w };
+  }
+  _lgErfRow(e, small) {
+    const nxt = e.messbar ? this._lgErfNext(e) : null, lv = e.stufen ? `<span class="lgpips">${[1, 2, 3, 4].map((i) => `<i class="${e.s >= i ? "on" : ""}"></i>`).join("")}</span>` : "";
+    const sub = !e.messbar ? `<small class="mut">wird noch nicht gemessen</small>` : nxt ? `<span class="lgebar"><i style="width:${Math.round(nxt.p * 100)}%"></i></span><small class="mut">${esc(String(Math.floor(nxt.w)))} von ${esc(String(nxt.nx))}</small>` : e.s ? `<small class="mut">geschafft${e.am ? " · " + esc(this._spnDate(e.am)) : ""}</small>` : "";
+    return `<button class="lger${e.s ? "" : " off"}${small ? " sm" : ""}" data-act="lgxerf" data-k="${e.id}">${this._lgErfPlq(e, small ? 44 : 52)}<span class="n"><b>${esc(e.name)}</b><small>${esc(e.text)}</small>${sub}</span>${lv}</button>`;
+  }
+  _lgErfPage(s, C) {
+    const D = this._lgErf, adm = this._admin();
+    if (!D) { this._lgErfLoad(false); return `<div class="lgt"><div class="mut sm">Lädt …</div></div>`; }
+    if (D.err && !D.liste.length) return `<div class="lgt"><div class="mut sm">Die Erfolge sind gerade nicht erreichbar.</div></div>`;
+    const R = D.rang, f = this._lgEF || "alle", by = Object.fromEntries(D.liste.map((e) => [e.id, e]));
+    const prog = R.next ? Math.max(0, Math.min(1, (D.punkte - R.ab) / Math.max(1, R.next_ab - R.ab))) : 1;
+    const head = `<div class="lgt lger-head" style="--c:${this.constructor.LG_RANKS[R.i][2]}"><div class="lgkr"><span data-act="lgxegg" data-k="emb">${this._lgRank(this._lgEmbI == null ? R.i : this._lgEmbI, 96)}</span><span class="n"><b>Rang ${esc(R.name)}</b><small>${D.punkte} Punkte · ${D.erreicht} von ${D.gesamt} Erfolgen</small>
+      ${R.next ? `<span class="lgebar"><i style="width:${Math.round(prog * 100)}%"></i></span><small class="mut">noch ${R.next_ab - D.punkte} bis ${esc(R.next)}</small>` : `<small class="mut">höchster Rang erreicht</small>`}
+      ${D.pause ? `<small class="lgwarn">${D.pause} Punkte warten auf die Verlängerung – sie werden dann gutgeschrieben.</small>` : ""}</span></div></div>`;
+    const bon = D.bonus && D.bonus.punkte ? `<div class="lgt" style="--c:#fbbf24"><h4>${this._gx("hourglass", 16)} Bonus aus deiner Geschichte</h4><div class="lgli"><span><span>+${D.bonus.punkte} Punkte</span><small>einmalig aus dem vorhandenen Verlauf · nur Punkte, keine Plaketten</small></span></div></div>` : "";
+    const ch = D.challenge && by[D.challenge.id] ? (() => { const e = by[D.challenge.id], n = this._lgErfNext(e); return `<div class="lgt" style="--c:#38bdf8"><h4>${this._gx("target", 16)} Challenge des Monats</h4>${D.challenge.fertig ? `<div class="lgli"><span><span>Geschafft!</span><small>${esc(e.name)} · +15 Punkte</small></span></div>` : `<div class="lgli"><span><span>${esc(e.name)}: nächste Stufe</span><small>${esc(e.text)}${n ? ` · ${esc(String(Math.floor(n.w)))} von ${esc(String(n.nx))}` : ""} · bei Erreichen +15 Punkte</small></span></div>`}</div>`; })() : "";
+    const vit = (D.vitrine || []).length ? "" : "";
+    const P = s.saved_prefs || s.prefs || {}, vi = (P.vitrine || []).map((i) => by[i]).filter((e) => e && e.s > 0);
+    const vitr = vi.length ? `<div class="lgt" style="--c:#a78bfa"><h4>Vitrine</h4><div class="lgvit">${vi.map((e) => `<button data-act="lgxerf" data-k="${e.id}" aria-label="${esc(e.name)}">${this._lgErfPlq(e, 64)}<small>${esc(e.name)}</small></button>`).join("")}</div></div>` : "";
+    const nw = (D.neu || []).map((i) => by[i]).filter(Boolean);
+    const neu = nw.length ? `<div class="lgt lgnew" style="--c:#fbbf24"><h4>Neu erreicht</h4>${nw.slice(0, 5).map((e) => this._lgErfRow(e, true)).join("")}</div>` : "";
+    const filt = `<div class="gschs" style="margin:2px 0 10px">${[["alle", "Alle"], ["erreicht", "Erreicht"], ["offen", "Offen"]].map(([k, t]) => `<button class="gsch ${f === k ? "sel" : ""}" data-act="lgxerff" data-k="${k}">${t}</button>`).join("")}</div>`;
+    const cats = D.kategorien.map(([kn, col], ki) => {
+      const L = D.liste.filter((e) => e.kat === ki && (f === "alle" || (f === "erreicht" ? e.s > 0 : e.s < (e.stufen ? 4 : 1))));
+      if (!L.length) return "";
+      const got = D.liste.filter((e) => e.kat === ki && e.s > 0).length, all = D.liste.filter((e) => e.kat === ki).length;
+      return `<div class="lgt" style="--c:${col}"><h4>${esc(kn)} <small class="mut">${got} von ${all}</small></h4><div class="lgerl">${L.map((e) => this._lgErfRow(e)).join("")}</div></div>`;
+    }).join("");
+    const intro = (() => { let seen = ""; try { seen = localStorage.getItem("fh_lg_erf_intro") || ""; } catch (_) { /* egal */ } if (!seen && !this._modal) { setTimeout(() => { if (!this._modal && this._loOpen && this._lgPg() === "erfolge") { this._modal = { type: "lgerfintro" }; this._renderModal(); } }, 400); } return ""; })();
+    return `${head}${neu}${bon}${ch}${vitr}${this._lgGeheimCard(D)}<div class="lgt" style="--c:#fbbf24"><h4>Alle Erfolge <small class="mut">${D.messbar} von ${D.gesamt} werden schon gemessen</small></h4>${filt}<small class="lgwn" style="margin:0">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet.</small></div>${cats}${intro}`;
+  }
+  /* kleine Erklär-Popups: Einführung beim ersten Besuch und Erklärung je Erfolg */
+  _lgErfModal() {
+    const m = this._modal;
+    if (m.type === "lgerfintro") {
+      return ["Erfolge", `<div class="lgpop"><p>Hier sammelst du Plaketten für das, was dein Haus und du erreichen. Jede Plakette hat bis zu vier Stufen – Bronze, Silber, Gold, Platin.</p>
+        <p>Für jede Stufe gibt es Punkte, die Punkte ergeben deinen Rang: Funke, Glut, Flamme, Sonne, Polarstern und Supernova.</p>
+        <p>Alle starten bei null. Gezählt wird nur bei dir, nichts wird gesendet. Tippe auf einen Erfolg, dann siehst du, wie er funktioniert.</p>
+        <div class="gbtns"><button class="btn2 pri" data-act="lgxerfok">Los geht's</button></div></div>`];
+    }
+    const e = this._lgErf && this._lgErf.liste.find((x) => x.id === m.id); if (!e) return ["Erfolg", ""];
+    const lv = e.stufen ? e.stufen.map((t, i) => `<li class="${e.s > i ? "on" : ""}"><b>${["Bronze", "Silber", "Gold", "Platin"][i]}</b> · ${esc(t)} · ${[10, 25, 50, 100][i]} P.</li>`).join("") : `<li class="${e.s ? "on" : ""}"><b>${esc(this.constructor.LG_TIER[e.tier || "b"][0])}</b> · einmalig · ${this.constructor.LG_TIER[e.tier || "b"][4]} P.</li>`;
+    const n = e.messbar ? this._lgErfNext(e) : null;
+    return [esc(e.name), `<div class="lgpop"><div class="lgpopt">${this._lgErfPlq(e, 72)}<p>${esc(e.text)}</p></div><ul class="lglv">${lv}</ul>
+      ${!e.messbar ? `<p class="mut sm">Dieser Erfolg wird noch nicht gemessen – er kommt, sobald die Messung eingebaut ist.</p>` : n ? `<p class="mut sm">Du bist bei ${esc(String(Math.floor(n.w)))} von ${esc(String(n.nx))}.</p>` : `<p class="mut sm">Alle Stufen geschafft.</p>`}
+      ${e.s > 0 && this._admin() ? `<div class="gbtns"><button class="btn2" data-act="lgxvit" data-k="${e.id}">${((this._spnS().saved_prefs || {}).vitrine || []).includes(e.id) ? "Aus der Vitrine nehmen" : "In die Vitrine"}</button></div>` : ""}</div>`];
+  }
+  _lgErfAct(a, b) {
+    const k = b.dataset.k;
+    if (a === "lgxerf") { this._modal = { type: "lgerf", id: k }; this._renderModal(); return true; }
+    if (a === "lgxerff") { this._lgEF = k; this._render(); return true; }
+    if (a === "lgxerfok") { try { localStorage.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }
+    if (a === "lgxvit") {
+      const cur = ((this._spnS().saved_prefs || {}).vitrine || []).slice(), i = cur.indexOf(k);
+      if (i >= 0) cur.splice(i, 1); else if (cur.length >= 6) { this._toast("Die Vitrine hat sechs Plätze"); return true; } else cur.push(k);
+      this._spnPref({ vitrine: cur }); this._modal = null; this._renderModal(); return true;
+    }
+    if (a === "lgxerfexp") {
+      this._hass.callWS({ type: "fenster_heizung/erfolge_export" }).then((d) => {
+        const bl = new Blob([JSON.stringify(d)], { type: "application/json" }), l = document.createElement("a");
+        l.href = URL.createObjectURL(bl); l.download = `Strom-Waerme_Erfolge_${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); this._toast("Erfolge gesichert");
+      }).catch(() => this._toast("Das ging nicht"));
+      return true;
+    }
+    if (a === "lgxerfimp") {
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+      inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; f.text().then((t) => { let d; try { d = JSON.parse(t); } catch (_) { this._toast("Das ist keine Erfolge-Datei"); return; }
+        this._hass.callWS({ type: "fenster_heizung/erfolge_import", daten: d }).then((r) => { this._lgErf = r; this._toast("Erfolge geladen – es zählt je Erfolg der höhere Stand"); this._render(); }).catch((e) => this._toast((e && e.message) || "Das ging nicht")); }); };
+      inp.click(); return true;
+    }
+    return false;
+  }
+  /* Vitrine wählen (Aussehen) und Erfolge sichern (Konto) */
+  _lgVitrineCard(s, C) {
+    const D = this._lgErf; if (!D) { this._lgErfLoad(false); return ""; }
+    const P = s.saved_prefs || s.prefs || {}, by = Object.fromEntries(D.liste.map((e) => [e.id, e])), cur = (P.vitrine || []).map((i) => by[i]).filter((e) => e && e.s > 0);
+    const slots = Array.from({ length: 6 }, (_, i) => cur[i] ? `<button data-act="lgxvit" data-k="${cur[i].id}" aria-label="${esc(cur[i].name)} entfernen">${this._lgErfPlq(cur[i], 64)}<small>${esc(cur[i].name)}</small></button>` : `<span class="lgslot"><small>frei</small></span>`).join("");
+    const pick = D.liste.filter((e) => e.s > 0 && !cur.some((c) => c.id === e.id)).slice(0, 12).map((e) => `<button class="gsch" data-act="lgxvit" data-k="${e.id}">${esc(e.name)}</button>`).join("");
+    return `<div class="lgt" style="--c:#a78bfa"><h4>Vitrine · deine Lieblings-Erfolge</h4><div class="lgvit">${slots}</div>${pick ? `<div class="lgmxpos"><small>hinzufügen</small><span class="gschs">${pick}</span></div>` : `<small class="lgwn">Erreichte Erfolge kannst du hier in die Vitrine stellen (bis zu sechs).</small>`}</div>`;
+  }
+  _lgErfKonto() {
+    return `<div class="lgt" style="--c:#fbbf24"><h4>Erfolge sichern</h4><div class="lgli"><span><span>Datei speichern oder laden</span><small>Nur Stände und Daten – keine Messwerte, kein Name. Beim Laden gilt je Erfolg der höhere Stand; der Bonus wird nie doppelt vergeben.</small></span><span class="gschs"><button class="btn2" data-act="lgxerfexp">Sichern</button><button class="btn2" data-act="lgxerfimp" ${this._admin() ? "" : "disabled"}>Laden</button></span></div></div>`;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L5: Geheimes & Rätsel (Rätselkette „Nachtwache“, Easter Eggs) =================
+     Die Lösungen stehen nur im Backend. Die Oberfläche zeigt nur den Stand und schickt Eingaben dorthin. */
+  /* Zähler für Erfolge (nicht geheim): einmal je Tag und Gerätetyp, Stile und Stimmen einzeln – ohne Abruf, nur melden */
+  _lgCount(art) { if (this._hass) this._hass.callWS({ type: "fenster_heizung/erfolge_ereignis", art }).catch(() => { /* egal */ }); }
+  _lgGeraet() {
+    const d = new Date().toISOString().slice(0, 10); if (this._lgGD === d) return; this._lgGD = d;
+    if (this._narrow) this._lgCount("handy");
+    if (this._tmOn && this._tmOn()) this._lgCount("tablet");
+  }
+  _lgGeheimAn() { const D = this._lgErf; return !!(D && D.geheim && D.geheim.an); }
+  /* Karte „Geheimes“ auf der Erfolge-Seite: nur Zähler und Gefundenes – Ungefundenes bleibt verborgen */
+  _lgGeheimCard(D) {
+    const G = D.geheim; if (!G || !G.an) return "";
+    const rows = G.liste.map((g) => `<div class="lger lgsec"><span class="lgsecp">${this._lgPlaque(g.tier || "x", this._gx(g.icon, 40, { on: true, lvl: 80 }), 44, {})}</span><span class="n"><b>${esc(g.name)}</b><small>${esc(g.text)}</small><small class="mut">gefunden am ${esc(this._spnDate(g.am))}</small></span></div>`).join("");
+    return `<div class="lgt lgsecc" style="--c:#818cf8"><h4>${this._gx("moon", 16)} Geheimes <small class="mut">${G.gefunden} von ${G.gesamt} gefunden</small></h4>${rows || `<div class="mut sm">Noch nichts gefunden. Manches zeigt sich nur zu besonderer Zeit, an besonderen Orten oder nach besonderen Tipps.</div>`}</div>`;
+  }
+  /* Mond auf der Startseite: unscheinbar; tippen nur nachts wirkt, und erst mit offenem Schlüssel öffnet er die Tastatur */
+  _lgMond() {
+    if (!this._lgGeheimAn()) return "";
+    const R = this._lgErf && this._lgErf.raetsel, key = R && R.tastatur;
+    return `<div class="lgmondz"><button class="lgmond${key ? " on" : ""}" data-act="lgxmond" aria-label="Mond">${this._gx("moon", 22, { on: !!key, lvl: 60 })}</button></div>`;
+  }
+  _lgRaetselMsg(r) {
+    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt." };
+    if (r.code === "sperre" || (r.code === "falsch" && r.sperre)) { const s = r.sperre || 60; return "Falsch. Bitte warte " + (s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.ceil(s / 60) + " Min.") + "."; }
+    return m[r.code] || "";
+  }
+  _lgRa(aktion, wert) {
+    if (!this._hass) return Promise.resolve({ ok: false, code: "nicht_jetzt" });
+    return this._hass.callWS({ type: "fenster_heizung/raetsel", aktion, wert: wert || "" }).then((r) => { this._lgErfLoad(false); return r; }).catch(() => ({ ok: false, code: "nicht_jetzt" }));
+  }
+  _lgEgg(art) {
+    if (!this._hass || !this._lgGeheimAn()) return;
+    this._hass.callWS({ type: "fenster_heizung/erfolge_ereignis", art }).then((r) => { if (r && r.neu && r.neu.length) { this._toast("✦ Etwas Geheimes gefunden"); this._lgErfLoad(false); } }).catch(() => { /* egal */ });
+  }
+  /* Tipp-Zähler (Logo 7×, Krone 10×) und Tastenfolge; Geduld: 10 Minuten offen ohne Tipp */
+  _lgTap(k, n) {
+    const t = Date.now(), e = this._lgTapS && this._lgTapS.k === k && t - this._lgTapS.t < 2500 ? this._lgTapS : { k, n: 0 };
+    e.n++; e.t = t; this._lgTapS = e;
+    if (e.n >= n) { this._lgTapS = null; this._lgEgg(k); }
+  }
+  _lgEggInit() {
+    if (this._lgEggOn) return; this._lgEggOn = true;
+    const KON = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let pos = 0;
+    window.addEventListener("keydown", (ev) => { if (!this._loOpen) { pos = 0; return; } const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key; pos = key === KON[pos] ? pos + 1 : (key === KON[0] ? 1 : 0); if (pos === KON.length) { pos = 0; this._lgEgg("konami"); } });
+    this._lgIdle = Date.now();
+    ["pointerdown", "keydown", "scroll"].forEach((n) => window.addEventListener(n, () => { this._lgIdle = Date.now(); }, { passive: true, capture: true }));
+    setInterval(() => { if (this._loOpen && Date.now() - this._lgIdle >= 600000) { this._lgIdle = Date.now(); this._lgEgg("geduld"); } }, 30000);
+  }
+  /* Siegel-Karte im Konto: nur sichtbar, wenn die Kette begonnen wurde */
+  _lgSiegel() {
+    const R = this._lgErf && this._lgErf.raetsel; if (!R || R.fertig) return "";
+    let body = "";
+    if (R.siegel) body = `<div class="lgli"><span><span>Ein Siegel</span><small>Es verlangt drei Ziffern, die das Haus in der Nacht aufgeschrieben hat.</small></span></div><div class="lgrin"><input id="lgr-in" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Drei Ziffern"><button class="btn2 pri" data-act="lgxsieg" data-k="siegel">Versiegeln</button></div>`;
+    else if (R.versiegelt) body = `<div class="lgli"><span><span>Das Siegel ruht</span><small>Es öffnet sich am Tag danach.</small></span></div>`;
+    else if (R.offen && !R.schluessel) body = R.spitzen != null
+      ? `<div class="lgli"><span><span>Das Siegel ist offen</span><small>Es zeigt ${R.spitzen} Spitzen. Die Zahl öffnet etwas.</small></span></div><div class="lgrin"><input id="lgr-in" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Zahl"><button class="btn2 pri" data-act="lgxsieg" data-k="schluessel">Eingeben</button></div>`
+      : `<div class="lgli"><span><span>Das Siegel ist offen</span><small>Es spricht nur in tiefer Nacht.</small></span></div><div class="lgrin"><input id="lgr-in" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Zahl"><button class="btn2 pri" data-act="lgxsieg" data-k="schluessel">Eingeben</button></div>`;
+    else if (R.schluessel) body = `<div class="lgli"><span><span>Der Schlüssel ist gefunden</span><small>Am Mond auf der Startseite geht es weiter.</small></span></div>`;
+    else body = `<div class="lgli"><span><span>Etwas wurde beobachtet</span><small>Schau ins Protokoll unter Diagnose.</small></span></div>`;
+    return `<div class="lgt lgsiegel" style="--c:#818cf8"><h4>${this._gx("moon", 16)} Siegel</h4>${body}${R.sperre ? `<small class="lgwarn">Gesperrt – bitte etwas warten.</small>` : ""}</div>`;
+  }
+  /* Ketten R2–R4: nur der Hinweis der aktuellen Aufgabe, ein Eingabefeld, bei R2 und R4 ein Hinweis-Knopf (erster Buchstabe) */
+  _lgKetten() {
+    const K = this._lgErf && this._lgErf.ketten; if (!K || !K.length) return "";
+    const N = { r2: ["Logbuch", "report"], r3: ["Schatzkarte", "roadmap"], r4: ["Die Lange Reise", "star"] };
+    return K.map((k) => {
+      const [name, ico] = N[k.kette];
+      if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgt" style="--c:#818cf8"><h4>${this._gx(ico, 16)} ${name}</h4><div class="lgli"><span><span>Gelöst</span><small>Danke fürs Miträtseln.</small></span></div></div>`;
+      const sp = k.sperre ? `<small class="lgwarn">Gesperrt – bitte etwas warten.</small>` : "";
+      const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
+      const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
+      const frei = k.kette === "r3" ? true : k.frei;
+      const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button></div>${k.kette !== "r3" ? `<div class="gbtns"><button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis (erster Buchstabe)</button></div>` : ""}` : "";
+      return `<div class="lgt" style="--c:#818cf8"><h4>${this._gx(ico, 16)} ${name} <small class="mut">${k.kette === "r3" ? "" : Math.min(k.teil + 1, k.von) + " von " + k.von}</small></h4><div class="lgli"><span><span>${esc(k.text || "")}</span>${k.warte ? `<small class="mut">in ${k.warte >= 3600 ? Math.ceil(k.warte / 3600) + " Std." : Math.ceil(k.warte / 60) + " Min."}</small>` : ""}</span></div>${zw}${inp}${msg}${sp}</div>`;
+    }).join("");
+  }
+  _lgKeysModal() {
+    const R = (this._lgErf && this._lgErf.raetsel) || {}, msg = this._lgKMsg ? `<p class="lgwarn">${esc(this._lgKMsg)}</p>` : "";
+    const hint = R.hinweis_b ? `<p class="mut sm">Der Hinweis wurde schon einmal gezeigt.</p>` : R.hinweis_in === 0 ? `<div class="gbtns"><button class="btn2" data-act="lgxkey" data-k="hinweis">Hinweis zeigen</button></div>` : "";
+    return ["Der Mond", `<div class="lgpop"><p>Sechs Ziffern. Das Haus weiß, welche.</p><div class="lgrin"><input id="lgr-in" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Sechs Ziffern"><button class="btn2 pri" data-act="lgxkey" data-k="code">Öffnen</button></div>${msg}${hint}</div>`];
+  }
+  _lgEggModal() {
+    const m = this._modal;
+    if (m.type === "lgkeys") return this._lgKeysModal();
+    return ["Lichtmuster", `<div class="lgpop"><div class="lgpopt">${this._gx("moon", 72, { on: true, lvl: 80 })}<p>Der Mond zeigt ein Lichtmuster. Das Haus hat es gesehen – und beobachtet jetzt die Nacht.</p></div><p class="mut sm">Schau morgen früh ins Protokoll (Diagnose).</p></div>`];
+  }
+  _lg5Act(a, b) {
+    if (a === "lgxkt") {
+      const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgk-" + kk), v = i ? i.value.trim() : "", ak = b.dataset.a;
+      if (ak === "antwort" && !v) return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak, wert: v }).then((r) => {
+        this._lgKetMsg = { ...(this._lgKetMsg || {}), [kk]: r.code === "hinweis" ? "Der erste Buchstabe: " + r.buchstabe : r.ok ? "" : this._lgRaetselMsg(r) };
+        if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
+        this._lgErfLoad(false);
+      }).catch(() => { /* egal */ });
+      return true;
+    }
+    if (a === "lgxegg") { const k = b.dataset.k; if (k === "logo7") this._lgTap("logo7", 7); else if (k === "krone10") this._lgTap("krone10", 10); else if (k === "emb") { this._lgEmbI = ((this._lgEmbI == null ? 0 : this._lgEmbI) + 1) % 6; (this._lgEmbS = this._lgEmbS || new Set()).add(this._lgEmbI); if (this._lgEmbS.size >= 6) { this._lgEmbS = new Set(); this._lgEgg("embleme6"); } this._render(); } return true; }
+    if (a === "lgxmond") {
+      const R = this._lgErf && this._lgErf.raetsel;
+      if (R && R.tastatur) { this._lgKMsg = ""; this._modal = { type: "lgkeys" }; this._renderModal(); return true; }
+      this._lgRa("mond").then((r) => { if (r.code === "muster") { this._modal = { type: "lgmond" }; this._renderModal(); } else if (r.code !== "schon") this._toast(r.code === "nicht_jetzt" ? "Der Mond schweigt." : this._lgRaetselMsg(r)); });
+      return true;
+    }
+    if (a === "lgxsieg") {
+      const i = this.shadowRoot.getElementById("lgr-in"), v = i ? i.value.trim() : ""; if (!v) return true;
+      this._lgRa(b.dataset.k, v).then((r) => { this._toast(r.ok ? (r.code === "versiegelt" ? "Versiegelt" : "Das Siegel öffnet etwas") : this._lgRaetselMsg(r)); this._render(); });
+      return true;
+    }
+    if (a === "lgxkey") {
+      const i = this.shadowRoot.getElementById("lgr-in"), v = i ? i.value.trim() : "";
+      if (b.dataset.k === "hinweis") { this._lgRa("hinweis").then((r) => { this._lgKMsg = r.ok ? "Die letzten drei Ziffern: " + r.b : this._lgRaetselMsg(r); this._renderModal(); }); return true; }
+      if (!v) return true;
+      this._lgRa("code", v).then((r) => { if (r.code === "geloest") { this._modal = null; this._renderModal(); this._toast("✦ Nachtwache gelöst"); } else { this._lgKMsg = this._lgRaetselMsg(r); this._renderModal(); } });
+      return true;
+    }
+    return false;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L6: Mitreden (Wünsche abstimmen, Ideen einreichen, „Was kommt“) ================= */
+  _lgWishLoad(neu, cache) {
+    if (!this._hass || this._lgWBusy) return Promise.resolve();
+    this._lgWBusy = true;
+    return this._hass.callWS({ type: "fenster_heizung/wishes_get", neu: !!neu, cache: !!cache }).then((r) => { this._lgWish = r; }).catch(() => { this._lgWish = this._lgWish || { err: "offline", wishes: [], roadmap: [], mine: [] }; })
+      .finally(() => { this._lgWBusy = false; if (this._loOpen) this._render(); });
+  }
+  _lgWishMsg(code) {
+    return ({ sponsor: "Abstimmen können Sponsoren.", offline: "Der Server ist gerade nicht erreichbar.", text: "Bitte schreibe 8 bis 140 Zeichen.", wartet: "Deine letzten Ideen werden noch geprüft.", heute: "Heute hast du schon genug Ideen eingereicht.", too_many: "Etwas langsamer bitte.", unbekannt: "Diesen Wunsch gibt es nicht mehr." })[code] || "Das hat nicht geklappt.";
+  }
+  _lgMitreden(s, C) {
+    const W = this._lgWish;
+    if (!W) { this._lgWishLoad(false); return `<div class="lgt"><div class="mut sm">Lädt …</div></div>`; }
+    const adm = this._admin(), mine = new Set(W.mine || []), mx = !!W.max;
+    const off = W.wishes.filter((w) => w.status === "offen"), plan = W.wishes.filter((w) => w.status === "geplant"), done = W.wishes.filter((w) => w.status === "umgesetzt");
+    const vote = (w) => `<div class="lgwish"><span class="n"><b>${esc(w.text)}</b><small class="mut">${w.votes} ${w.votes === 1 ? "Punkt" : "Punkte"}${w.status === "geplant" ? " · geplant" : ""}${w.done_in ? " · umgesetzt in " + esc(w.done_in) : ""}</small></span>${w.status === "offen" && adm ? `<button class="btn2 ${mine.has(w.id) ? "pri" : ""}" data-act="lgxwv" data-k="${esc(w.id)}" aria-pressed="${mine.has(w.id)}">${mine.has(w.id) ? "Dafür ✓" : "Dafür"}</button>` : ""}</span></div>`;
+    const lst = (t, l, col, hint) => l.length ? `<div class="lgt" style="--c:${col}"><h4>${t} <small class="mut">${l.length}</small></h4>${hint ? `<small class="mut">${hint}</small>` : ""}${l.map(vote).join("")}</div>` : "";
+    const rm = (W.roadmap || []).length ? `<div class="lgt" style="--c:#2dd4bf"><h4>${this._gx("roadmap", 16)} Was kommt</h4>${W.roadmap.map((r) => `<div class="lgli"><span><span>${esc(r.name)}</span><small>${r.stufe === "da" ? "Schon da" + (r.ab ? " · " + esc(r.ab) : "") : r.stufe === "next" ? "In Vorbereitung · erst für Max" : "In der Beta"}</small></span></div>`).join("")}</div>` : `<div class="lgt" style="--c:#2dd4bf"><h4>${this._gx("roadmap", 16)} Was kommt</h4><div class="mut sm">Gerade nichts angekündigt.</div></div>`;
+    const wertet = mx ? "Als Max zählt deine Stimme doppelt." : "Eine Stimme zählt einen Punkt, bei Sponsor Max zwei.";
+    const idea = adm ? `<div class="lgt" style="--c:#a78bfa"><h4>${this._gx("vote", 16)} Deine Idee</h4><small class="mut">Ein Satz, bis 140 Zeichen. Neue Ideen erscheinen erst, wenn der Entwickler sie freigegeben hat.${W.pending ? ` ${W.pending} von dir ${W.pending === 1 ? "wird" : "werden"} gerade geprüft.` : ""}</small><div class="lgrin"><input id="lgw-in" maxlength="140" placeholder="Ich wünsche mir …" autocomplete="off" style="letter-spacing:normal;text-align:left;font-size:.95rem"><button class="btn2 pri" data-act="lgxwi">Senden</button></div></div>` : `<div class="lgt"><div class="mut sm">Ideen einreichen und abstimmen können Administratoren.</div></div>`;
+    const err = W.err ? `<div class="lgt"><small class="lgwarn">${W.err === "offline" ? "Der Server ist gerade nicht erreichbar – gezeigt wird der letzte Stand." : "Die Liste konnte nicht geladen werden."}</small></div>` : "";
+    return `${err}${rm}${lst("Wünsche zum Abstimmen", off, "#a78bfa", wertet)}${off.length ? "" : `<div class="lgt"><div class="mut sm">Gerade steht nichts zur Abstimmung. Reiche gern eine Idee ein.</div></div>`}${idea}${lst("Geplant", plan, "#fbbf24", "")}${lst("Umgesetzt – danke fürs Mitreden", done, "#34d399", "")}${adm ? this._lgWishForgetCard() : ""}`;
+  }
+  /* Umgesetzte Wünsche, für die du gestimmt hast – nur aus dem gespeicherten Stand (kein Abruf auf der Startseite) */
+  _lgWishDone() {
+    const W = this._lgWish; if (!W) { if (!this._lgWCache) { this._lgWCache = true; this._lgWishLoad(false, true); } return 0; }
+    const m = new Set(W.mine || []); return (W.wishes || []).filter((w) => w.status === "umgesetzt" && m.has(w.id)).length;
+  }
+  _lgWishForgetCard() {
+    return `<div class="lgt" style="--c:#94a3b8"><h4>Meine Stimmen</h4><div class="lgli"><span><span>Stimmen vom Server löschen</span><small>Deine Stimmen werden gelöscht, deine Ideen verlieren den Zufallscode. Danach bekommst du einen neuen.</small></span><button class="btn2${this._lgWFq ? " pri" : ""}" data-act="lgxwf">${this._lgWFq ? "Wirklich löschen?" : "Löschen"}</button></div></div>`;
+  }
+  _lg6Act(a, b) {
+    if (a === "lgxwf") {
+      if (!this._lgWFq) { this._lgWFq = true; this._render(); setTimeout(() => { if (this._lgWFq) { this._lgWFq = false; this._render(); } }, 6000); return true; }
+      this._lgWFq = false;
+      this._hass.callWS({ type: "fenster_heizung/wishes_forget" }).then((r) => { if (r.stand) this._lgWish = r.stand; this._toast(r.ok ? "Gelöscht" : this._lgWishMsg(r.code)); this._render(); }).catch(() => this._toast(this._lgWishMsg("offline")));
+      return true;
+    }
+    if (a === "lgxwv") {
+      const id = b.dataset.k, on = !((this._lgWish && this._lgWish.mine) || []).includes(id);
+      this._hass.callWS({ type: "fenster_heizung/wishes_vote", wid: id, on }).then((r) => { if (r.stand) this._lgWish = r.stand; if (!r.ok) this._toast(this._lgWishMsg(r.code)); this._render(); }).catch(() => this._toast(this._lgWishMsg("offline")));
+      return true;
+    }
+    if (a === "lgxwi") {
+      const i = this.shadowRoot.getElementById("lgw-in"), t = i ? i.value.trim() : ""; if (t.length < 8) { this._toast(this._lgWishMsg("text")); return true; }
+      this._hass.callWS({ type: "fenster_heizung/wishes_idea", text: t }).then((r) => { if (r.stand) this._lgWish = r.stand; this._toast(r.ok ? "Danke! Deine Idee wird geprüft." : this._lgWishMsg(r.code)); this._render(); }).catch(() => this._toast(this._lgWishMsg("offline")));
+      return true;
+    }
+    return false;
+  }
+  /* ================= Sponsor-Lounge 2.0 · Stufe L7: „Sponsor werden“ – Vergleich und Erfolge-Anreiz (ohne Sponsoring) ================= */
+  /* „Du hättest schon N Erfolge“: gezählt wird auch ohne Sponsoring, Punkte werden erst mit Sponsoring gutgeschrieben */
+  _lgTeaser() {
+    const D = this._lgErf;
+    if (!D) { if (!this._lgTzLoad) { this._lgTzLoad = true; this._lgErfLoad(false); } return ""; }
+    if (D.err || !D.erreicht) return "";
+    const tot = (D.punkte || 0) + (D.pause || 0), R = this.constructor.LG_RANKS; let ri = 0; R.forEach((r, i) => { if (tot >= r[1]) ri = i; });
+    return `<div class="lgt lgteaser" style="--c:${R[ri][2]}"><div class="lgkr">${this._lgRank(ri, 72)}<span class="n"><b>Du hättest schon ${D.erreicht} ${D.erreicht === 1 ? "Erfolg" : "Erfolge"}</b><small>Das wären ${tot} Punkte und der Rang ${esc(R[ri][0])}. Gezählt wird bei dir schon jetzt – mit Sponsoring werden die Punkte gutgeschrieben.</small></span></div></div>`;
+  }
+  /* drei Stufen nebeneinander: was frei bleibt und was Sponsoren bekommen */
+  _lgVergleich(s) {
+    const J = "✓", N = "–", rows = [
+      ["Alle Module, Statistik, Wetter, Wartung", J, J, J], ["Ideen einreichen", J, J, J], ["Erfolge sammeln", J, J, J], ["Punkte und Rang", N, J, J],
+      ["Vorabversionen 14 Tage früher", N, J, J], ["Hausfluss, Uhr-Stile, Verläufe", N, J, J], ["Energie-Coach, Monatsbericht", N, J, J],
+      ["Über Wünsche abstimmen", N, J, "doppelt"], ["Morgen-Briefing, Jahres-Poster", N, N, J], ["Wohnklima-Zeugnis, Heizkosten je Raum", N, N, J],
+      ["Max-Cockpit, Haus &amp; Grundriss", N, N, J], ["Next-Versionen, Glut-Verlauf", N, N, J]];
+    const cell = (v) => `<td class="${v === N ? "no" : "yes"}">${v}</td>`;
+    return `<div class="lgt lgcmp" style="--c:#f472b6"><h4>Was ist wo dabei?</h4><div class="lgcmpw"><table class="lgcmpt"><thead><tr><th></th><th>Frei</th><th>♥ Sponsor</th><th class="mx">★ Max</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${cell(r[1])}${cell(r[2])}${cell(r[3])}</tr>`).join("")}</tbody></table></div>
+      <small class="lgwn">Alles, was heute frei ist, bleibt frei. Max baut auf Sponsor auf.</small></div>`;
   }
   /* „Tags & Karten“ (fest eingebaut, bis 2026.11.1b15 ein Lab): RFID-Karten und NFC-Sticker lösen feste Aktionen aus, auch die NFC-Tags am Stellplatz des Luftentfeuchters. Die Tags und ihre Aktionen liegen im Backend (tags.py),
      hier stehen nur Anzeige und Bedienung. Es gibt keine freien Dienstaufrufe, nur die feste Liste des Backends. */
@@ -22190,7 +22860,7 @@ class FensterHeizungPanel extends HTMLElement {
   _s3RepModal() {
     const m = this._modal, R = this._s3R && this._s3R[m.off || 0], cur = (m.off || 0) === 0, close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
     const body = !R ? `<div class="mut sm">Lädt …</div>` : `<div class="lgposter">${this._s3RepSvg(R)}</div>
-      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button></div>
+      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2 && this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button>` : ""}</div>
       <div class="gbtns"><button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) - 1}">‹ Vormonat</button>${(m.off || 0) < 0 ? `<button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) + 1}">Nächster ›</button>` : ""}</div>
       <div class="mut sm" style="margin-top:8px">Geteilt wird nur dieses Bild, und nur wenn du tippst. Werte ohne Daten lässt der Bericht weg.</div>`;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Monatsbericht</b><span>${R ? `${esc(R.mon)} ${R.year}${cur ? " · bis heute" : ""}` : "Sponsor-Extra"} · nur aus deinen Daten</span></div>${close}</div>${body}</div>`;
@@ -30249,7 +30919,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   _mdBar() {
     const a = this._mdActive(), bad = this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
-    return `<nav class="mbar" aria-label="Module">${this._mdList().map((m) => `<button class="mtab ${a === m.id ? "sel" : ""}" data-act="mdgo" data-k="${m.id}" aria-pressed="${a === m.id}">${ic(m.icon, 20)}<span><small>${m.n || m.num0 ? "Modul " + m.n : m.start ? "Übersicht" : "Eigenes Modul"}${this._mvTab(m.id)[0]}</small><b>${esc(m.short)}</b></span>${m.id === "ww" && bad ? `<i class="mdot" title="Hinweise vorhanden"></i>` : this._mvTab(m.id)[1]}${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>` : ""}</button>`).join("")}${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}</nav>`;
+    return `<nav class="mbar" aria-label="Module">${this._mxIns(this._mdList().map((m) => `<button class="mtab ${a === m.id ? "sel" : ""}" data-act="mdgo" data-k="${m.id}" aria-pressed="${a === m.id}">${ic(m.icon, 20)}<span><small>${m.n || m.num0 ? "Modul " + m.n : m.start ? "Übersicht" : "Eigenes Modul"}${this._mvTab(m.id)[0]}</small><b>${esc(m.short)}</b></span>${m.id === "ww" && bad ? `<i class="mdot" title="Hinweise vorhanden"></i>` : this._mvTab(m.id)[1]}${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>` : ""}</button>`))}${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}</nav>`;
   }
   /* Zurück zur Startseite: in jedem Modul steht unter den Knöpfen der Kopfleiste ein Viereck mit Haus und „Start“ (blau abgesetzt).
      Nur wenn die Startseite eingeschaltet ist und man nicht schon auf ihr ist; der Tablet-Modus hat eine eigene Leiste. */

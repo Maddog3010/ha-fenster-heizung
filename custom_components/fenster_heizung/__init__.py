@@ -1483,6 +1483,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "sponsor" not in store:
         store["sponsor"] = SponsorManager(hass)
         await store["sponsor"].async_start()
+    if "erfolge" not in store:  # Lounge 2.0 (L4): Erfolge zählen ab dem Start, Bonus einmalig aus dem Verlauf
+        from .erfolge import ErfolgeManager
+        store["erfolge"] = ErfolgeManager(hass)
+        await store["erfolge"].async_start()
+    if "wishes" not in store:  # Lounge 2.0 (L6): Wünsche, Abstimmung, „Was kommt“ (Abruf nur beim Öffnen der Seite)
+        from .wishes import WishesManager
+        store["wishes"] = WishesManager(hass)
+        await store["wishes"].async_start()
+    if "bilder" not in store:  # Lounge 2.0 (L3): Meine Bilder (eigener Ordner, nur über angemeldete Befehle)
+        from .bilder import BilderManager
+        store["bilder"] = BilderManager(hass)
     if "ebuch" not in store:  # Haus-Energiebuch (alle 20 s), braucht die Haus-Werte
         from .energiebuch import EnergiebuchManager
         store["ebuch"] = EnergiebuchManager(hass)
@@ -1652,6 +1663,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             fhs = hass.data.get(DOMAIN, {}).pop("fehler", None)
             if fhs is not None:
                 fhs.async_stop()
+            wsh = hass.data.get(DOMAIN, {}).pop("wishes", None)
+            if wsh is not None:
+                wsh.async_stop()
+            erf = hass.data.get(DOMAIN, {}).pop("erfolge", None)
+            if erf is not None:
+                erf.async_stop()
             spn = hass.data.get(DOMAIN, {}).pop("sponsor", None)
             if spn is not None:
                 spn.async_stop()

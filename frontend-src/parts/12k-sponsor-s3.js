@@ -132,7 +132,7 @@
   _s3RepModal() {
     const m = this._modal, R = this._s3R && this._s3R[m.off || 0], cur = (m.off || 0) === 0, close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
     const body = !R ? `<div class="mut sm">Lädt …</div>` : `<div class="lgposter">${this._s3RepSvg(R)}</div>
-      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button></div>
+      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2 && this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button>` : ""}</div>
       <div class="gbtns"><button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) - 1}">‹ Vormonat</button>${(m.off || 0) < 0 ? `<button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) + 1}">Nächster ›</button>` : ""}</div>
       <div class="mut sm" style="margin-top:8px">Geteilt wird nur dieses Bild, und nur wenn du tippst. Werte ohne Daten lässt der Bericht weg.</div>`;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Monatsbericht</b><span>${R ? `${esc(R.mon)} ${R.year}${cur ? " · bis heute" : ""}` : "Sponsor-Extra"} · nur aus deinen Daten</span></div>${close}</div>${body}</div>`;

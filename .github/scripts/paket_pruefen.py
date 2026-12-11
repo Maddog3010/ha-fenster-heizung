@@ -51,6 +51,16 @@ def main() -> int:
     for i in falsch:
         print(f"Paket-ID ungültig oder doppelt (höchstens 41 Zeichen, a–z 0–9 . -): {i}")
     offen += falsch
+    # Lounge 2.0: `lounge: ja|nein` (kommt in „Was kommt“) und `erfolge: keine | [Erfolgs-Kennungen]`
+    for p in kat["pakete"]:
+        pid = str(p.get("id", ""))
+        if p.get("lounge") not in (None, "ja", "nein", True, False):
+            print(f"Paket {pid}: lounge muss ja oder nein sein")
+            offen.append(pid)
+        er = p.get("erfolge")
+        if er is not None and er != "keine" and not (isinstance(er, list) and all(isinstance(x, str) and re.match(r"^[a-z0-9_]{2,40}$", x) for x in er)):
+            print(f"Paket {pid}: erfolge muss „keine“ oder eine Liste von Kennungen sein")
+            offen.append(pid)
     for h, s in fehlt:
         print(f"ohne Paket: {h} {s}")
     for i in offen:

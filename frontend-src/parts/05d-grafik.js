@@ -430,7 +430,7 @@
       kmasch: "kitchenBot", kochst: "cookStation", mikro: "microwave", kaffee: "coffee", kocher: "kettle", gefrier: "freezer", sauger: "robot",
       buegel: "iron", klima: "aircon", heiz: "heater", ebike: "ebike", aqua: "aquarium", thermomix: "kitchenBot", cookit: "cookStation",
       lamp: "lamp", drop: "humidity", suitcase: "vacation", tools: "workshop", wave: "pool", gamepad: "pc", roof: "house" };
-    return (K._GX = { L, G, A });
+    return (K._GX = { L: { ...L, ...this._gxLg() }, G: [...G, [6, "Sponsor-Lounge", "Sponsor-Lounge"]], A });
   }
   _gx(k, s = 48, o = {}) {
     const X = this._gxLib(), d = X.L[k];

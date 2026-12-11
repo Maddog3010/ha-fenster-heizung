@@ -34,7 +34,7 @@ LABELS = {
     "wasser": "Modul 2 bis 4 (Warmwasser, Energie, Gerätestrom)", "geraete": "Modul 4 Messwerte", "energiebuch": "Haus-Energiebuch",
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "solar": "Modul 16 Solar-Prognose",
     "wetter": "Modul 9 Wetter", "entfeuchter": "Modul 1 Luftentfeuchter", "heizer": "Modul 1 Elektroheizer", "sicherheit": "Modul 11 Sicherheit", "sicherheit_plan": "Modul 11 Grundriss", "wartung": "Modul 15 Wartung", "muell": "Modul 17 Müllabfuhr",
-    "hausfluss": "Modul 19 Hausfluss", "tags": "Lab Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
+    "hausfluss": "Modul 19 Hausfluss", "erfolge": "Sponsor-Lounge: Erfolge", "tags": "Lab Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
     "tibber": "Tibber", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", "addons": "Addon-Verwaltung",
 }
 

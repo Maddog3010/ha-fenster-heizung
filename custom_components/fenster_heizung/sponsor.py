@@ -24,6 +24,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .sponsor_github import GithubLink, clean_stufen
+from .kern import lounge_logic as _LG
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ PRIV_PREFIX = "FHPRIV1-"
 KEY_MAX = 600
 ID_RE = re.compile(r"^\d{4}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-GRADS = ("none", "meer", "abend")
+GRADS = ("none", "meer", "abend", "polar", "glut")  # Lounge 2.0 (L3): Polarlicht ab Sponsor, Glut nur Sponsor Max
 CLOCKS = ("standard", "duenn", "kraeftig", "digital")
 SOON_DAYS = 30
 SOON_DAYS_MAX = 14
@@ -128,7 +129,7 @@ def priv_matches(priv: Any) -> bool:
 
 
 def default_prefs() -> dict[str, Any]:
-    return {"badge": True, "grad": "none", "clock": "standard", "early": False, "badge_style": "gold", "name_head": False, "brief": True, "poster": True, "coach": True, "report": True, "mx_wk": False, "mx_hk": False, "mx_tb": False}
+    return {"badge": True, "grad": "none", "clock": "standard", "early": False, "badge_style": "gold", "name_head": False, "brief": True, "poster": True, "coach": True, "report": True, "mx_wk": False, "mx_hk": False, "mx_tb": False, "remind": True, "remind_svc": "", "vitrine": [], "geheim": True}
 
 
 def clean_prefs(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -144,9 +145,13 @@ def clean_prefs(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
         out["clock"] = raw["clock"]
     if raw.get("badge_style") in BADGES:
         out["badge_style"] = raw["badge_style"]
-    for k in ("name_head", "brief", "poster", "coach", "report", "mx_wk", "mx_hk", "mx_tb"):
+    for k in ("name_head", "brief", "poster", "coach", "report", "mx_wk", "mx_hk", "mx_tb", "remind", "geheim"):
         if isinstance(raw.get(k), bool):
             out[k] = raw[k]
+    if isinstance(raw.get("vitrine"), list):  # Lounge 2.0 (L4): bis zu sechs Lieblings-Erfolge
+        out["vitrine"] = [x for x in dict.fromkeys(raw["vitrine"]) if isinstance(x, str) and re.fullmatch(r"[a-z0-9_]{1,40}", x)][:6]
+    if isinstance(raw.get("remind_svc"), str):
+        out["remind_svc"] = _LG.notify_dienst(raw["remind_svc"])
     for k, v in default_prefs().items():
         out.setdefault(k, v)
     return out
@@ -182,6 +187,7 @@ class SponsorManager:
         self.prefs = default_prefs()
         self.notify_soon = False  # Verwaltung: Meldung, wenn ein Schlüssel bald abläuft
         self._soon_day = ""
+        self.remind_done: list[str] = []  # schon gemeldete Erinnerungen („Ablaufdatum|Tage“)
         self.dev_off = False  # Entwickler-Zugang zum Testen aus: alles wirkt wie ohne Sponsoring, die Verwaltung bleibt erreichbar
         self._unsubs: list[CALLBACK_TYPE] = []
         self.gh = GithubLink(hass, self._save)  # Freischaltung über GitHub (Stufe 2)
@@ -195,6 +201,7 @@ class SponsorManager:
             self.prefs = clean_prefs(d.get("prefs"))
             self.dev_off = bool(d.get("dev_off", False))
             self.notify_soon = bool(d.get("notify_soon", False))
+            self.remind_done = [x for x in (d.get("remind_done") or []) if isinstance(x, str)][-12:]
             self.remote_revoked = [x for x in (d.get("remote_revoked") or []) if isinstance(x, str) and ID_RE.match(x)]
             self.remote_ts = float(d.get("remote_ts") or 0)
             self.gh.load(d.get("gh"))
@@ -220,7 +227,7 @@ class SponsorManager:
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {
             "key": self.key, "priv": self.priv, "prefs": self.prefs, "sponsors": self.sponsors,
-            "remote_revoked": self.remote_revoked, "remote_ts": self.remote_ts, "dev_off": self.dev_off, "notify_soon": self.notify_soon,
+            "remote_revoked": self.remote_revoked, "remote_ts": self.remote_ts, "dev_off": self.dev_off, "notify_soon": self.notify_soon, "remind_done": self.remind_done,
             "gh": self.gh.dump(), "gh_stufen": self.gh.stufen,
         }, 2)
 
@@ -238,11 +245,38 @@ class SponsorManager:
                 "notification_id": "fenster_heizung_sponsor_soon", "title": "Strom & Wärme: Sponsor-Schlüssel laufen bald ab",
                 "message": txt + "\n\nVerlängern: Sponsor-Lounge → Sponsoren verwalten."}, blocking=False)
 
+    async def _remind_check(self) -> None:
+        """Einmal am Tag: Erinnerung 14 und 3 Tage vor dem Ablauf des eigenen Sponsorings (läuft auch ohne geöffnetes Dashboard)."""
+        snap = self.snapshot()
+        if not (snap.get("active") and self.prefs.get("remind") and snap.get("state") != "dev" and not snap.get("monthly")):
+            return
+        faellig = _LG.erinnerung_faellig(snap.get("days"), str(snap.get("bis") or ""), self.remind_done)
+        if faellig is None:
+            return
+        titel, text = _LG.erinnerung_text(faellig, snap.get("tier", "sponsor"), int(snap["days"]), str(snap["bis"]))
+        svc = self.prefs.get("remind_svc") or ""
+        try:
+            if svc:
+                dom, name = svc.split(".", 1)
+                await self.hass.services.async_call(dom, name, {"title": titel, "message": text}, blocking=False)
+            else:
+                await self.hass.services.async_call("persistent_notification", "create", {"notification_id": "fenster_heizung_sponsor_ablauf", "title": titel, "message": text}, blocking=False)
+        except Exception:  # noqa: BLE001 - Dienst weg oder falsch: Hinweis in Home Assistant statt gar keiner
+            _LOGGER.debug("Erinnerung über %s fehlgeschlagen", svc, exc_info=True)
+            await self.hass.services.async_call("persistent_notification", "create", {"notification_id": "fenster_heizung_sponsor_ablauf", "title": titel, "message": text}, blocking=False)
+        bis = str(snap["bis"])
+        self.remind_done = (self.remind_done + [_LG.erinnerung_marke(bis, s) for s in _LG.SCHWELLEN if s >= faellig])[-12:]
+        self._save()
+
     async def _refresh_cb(self, _now: Any = None) -> None:
         try:
             await self._soon_check()
         except Exception:  # noqa: BLE001 - die Meldung ist nur ein Zusatz
             _LOGGER.debug("Ablauf-Meldung fehlgeschlagen", exc_info=True)
+        try:
+            await self._remind_check()
+        except Exception:  # noqa: BLE001 - Erinnerung ist ein Zusatz
+            _LOGGER.debug("Laufzeit-Erinnerung fehlgeschlagen", exc_info=True)
         await self.async_refresh_revoked()
         try:
             await self.gh.async_refresh()
@@ -327,8 +361,8 @@ class SponsorManager:
             "url": SPONSOR_URL, "state": st["state"], "active": active, "name": st.get("name", ""), "tier": tier,
             "since": st.get("since", ""), "max_ended": st.get("max_ended", ""), "notify_soon": self.notify_soon,
             "bis": st.get("bis", ""), "days": st.get("days"),
-            "prefs": self.prefs if active else default_prefs(),
-            "saved_prefs": self.prefs, "manage": bool(self.priv), "dev_off": bool(self.priv and self.dev_off),
+            "prefs": ({**self.prefs, "grad": self.prefs["grad"] if self.prefs.get("grad") != "glut" or tier == "max" else "none"} if active else default_prefs()),
+            "saved_prefs": self.prefs, "cfg": dict(self.prefs), "manage": bool(self.priv), "dev_off": bool(self.priv and self.dev_off),
             "source": st.get("source", ""), "monthly": bool(st.get("monthly")), "ended": st.get("ended", ""),
             "has_key": bool(self.key), "gh": self.gh.public(),
         }
@@ -382,6 +416,14 @@ class SponsorManager:
         self.prefs = clean_prefs(raw, self.prefs)
         self._save()
         return self.prefs
+
+    async def async_set(self, patch: dict[str, Any]) -> dict[str, Any]:
+        """Gemeinsamer Speicherweg des Kerns (settings_patch, Modul „lg“): nur bekannte Felder, danach Sponsor-Max-Extras abgleichen."""
+        self.set_prefs({k: v for k, v in patch.items() if k in default_prefs()})
+        mxx = self.hass.data.get(DOMAIN, {}).get("mxx")
+        if mxx is not None:
+            mxx.sync()
+        return {"cfg": dict(self.prefs)}
 
     # ------------------------------------------------------------ Änderungen (Verwaltung)
     def setup(self, priv: Any) -> bool:

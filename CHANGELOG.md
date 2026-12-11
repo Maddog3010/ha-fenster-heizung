@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n53] - 2026-12-11
+
+Dreiundfünfzigste next-Version nach Stabil 2026.12.1: Sponsor-Lounge 2.0. Nur mit Sponsor Max nutzbar.
+
+### Neu
+- **Sponsor-Lounge 2.0:** Die Lounge ist komplett neu aufgebaut, mit eigenen Seiten für Start, Erfolge, Bilder, Mitreden, Konto und „Sponsor werden“. Die alte lange Lounge ist entfernt
+- **Erfolge:** 129 Erfolge und 36 geheime mit Rängen von Funke bis Supernova. Viele werden jetzt aus echten Verlaufsdaten gemessen (zum Beispiel Rekordtage, Sonnenwochen, besondere Tage im Jahr). Geheime Erfolge lassen sich in „Konto“ ausblenden
+- **Geheimes und Rätsel:** vier Rätselketten (Nachtwache, Logbuch, Schatzkarte, Lange Reise) und versteckte Kleinigkeiten
+- **Mitreden:** Wünsche und Ideen einreichen und darüber abstimmen (Max-Stimmen zählen doppelt), „Deine Wirkung“ zeigt umgesetzte Wünsche. Es wird nur ein Zufallscode gesendet, kein Name
+- **Vergleich und Teaser:** Tabelle Frei / Sponsor / Max und der Hinweis, wie viele Erfolge ein Sponsor schon hätte
+- **Statistik-Server (Build 19, im Ordner statistik-worker):** neue Tabellen und Seiten für Wünsche und Abstimmung, Reiter „Wünsche“ im Dashboard. Vor dem Hochladen der Integration veröffentlichen: `npx wrangler d1 execute stats --remote --file=migrate-build19.sql`, danach `npx wrangler deploy` (oder `./update-worker.sh`)
+- Neue Anleitungen in `docs/`: Sponsor-Lounge und Statistik-Worker Build 19
+
 ## [2026.12.2n52] - 2026-12-11
 
 Zweiundfünfzigste next-Version nach Stabil 2026.12.1: Signatur und kräftigere Knöpfe in der Kopfleiste, Korrektur im Sparschwein. Nur mit Sponsor Max nutzbar.

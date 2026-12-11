@@ -666,6 +666,19 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_sponsor_lounge.png" width="760" alt="Sponsor-Lounge"></p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_lounge2.png" width="900" alt="Sponsor-Lounge 2.0: Start, Erfolge, Mitreden"></p>
+
+**Lounge 2.0 (Testversion):** Die Lounge hat jetzt Seiten – Start, Neu für dich, Extras, Max-Cockpit, Mitreden, Support, Erfolge, Aussehen, Meine Bilder und Konto.
+
+- **Start:** Ring mit den übrigen Tagen und „Deine Wirkung“ (Tage dabei, Versionen, Neuerungen, Nachrichten, umgesetzte Wünsche, für die du gestimmt hast – gezählt wird nur auf deinem Gerät).
+- **Erfolge:** mehr als 120 Plaketten in neun Gruppen, jede mit bis zu vier Stufen (Bronze, Silber, Gold, Platin). Die Punkte ergeben den Rang: Funke, Glut, Flamme, Sonne, Polarstern, Supernova. Alle starten bei null; wer schon länger dabei ist, bekommt einmalig einen Veteranen-Bonus (höchstens bis Rang Glut). Dazu eine Challenge des Monats, eine Vitrine mit bis zu sechs Lieblingen und eine Datei zum Sichern und Laden. Gezählt wird auch ohne Sponsoring; Punkte werden dann bei einer Verlängerung gutgeschrieben.
+- **Geheimes:** verborgene Erfolge und vier aufeinander aufbauende Rätselketten („Nachtwache“, „Logbuch“, „Schatzkarte“, „Die Lange Reise“) mit Wartezeiten und Sperren bei Fehlversuchen. Abschaltbar unter Konto › Geheimes &amp; Rätsel – dann zählt und speichert nichts.
+- **Mitreden:** Wünsche abstimmen (ein Max-Sponsor zählt doppelt), eigene Ideen einreichen (erscheinen erst nach Freigabe) und „Was kommt“ aus dem Release-Plan. Es wird nur ein Zufallscode nur für Wünsche gesendet; die Stimmen lassen sich auf dem Server löschen.
+- **Meine Bilder:** Jahres-Poster, Monatsberichte und Erfolgskarten (ohne Namen und Zahlen) in einem eigenen Ordner unter /config/strom_waerme/bilder.
+- **Konto:** Erinnerung 14 und 3 Tage vor Ablauf (Meldung auf dem Handy oder in Home Assistant).
+- **Sponsor werden:** Wer noch nicht Sponsor ist, sieht einen Vergleich Frei / Sponsor / Max und, wie viele Erfolge schon zusammengekommen wären.
+- **Max-Cockpit als Reiter** in der Modulleiste, je Gerät ein- und ausschaltbar.
+
 - **Begrüßung** mit „Sponsor seit …“ und Gültigkeit, **Neu für dich** mit den Vorabversionen und dem Datum, ab dem sie für alle kommen.
 - **Energie-Coach:** jeden Montag um 6 Uhr bis zu drei Tipps aus den letzten 7 Tagen mit Euro-Betrag, feste Regeln, keine KI.
 - **Monatsbericht:** „Dein Haus im Oktober“ mit kWh Solar, Autarkie, gespartem Heizöl und Ersparnis, als Bild teilen oder speichern.

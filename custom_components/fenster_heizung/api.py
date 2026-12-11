@@ -210,6 +210,9 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
     # Einstellungen 3.0 (E5): Einfach / Experte für alle Seiten im Einstell-Menü
     if raw.get("stmode") in ("einfach", "experte"):
         out["stmode"] = raw["stmode"]
+    # Sponsor-Lounge 2.0 (L1): neue Lounge (Seiten) oder „wie bisher“
+    if isinstance(raw.get("lgnew"), bool):
+        out["lgnew"] = raw["lgnew"]
     store = raw.get("store")
     if isinstance(store, dict):
         sc = {k: store[k] for k in ("icon", "tab") if isinstance(store.get(k), bool)}
@@ -2335,6 +2338,194 @@ async def ws_spn_get(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_result(msg["id"], mgr.snapshot(_is_admin(connection)))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/lounge_get"})
+@websocket_api.async_response
+async def ws_lounge_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Sponsor-Lounge 2.0 (L2): Extras-Register mit Stufe, Kanal und aktuellen Werten (für alle lesbar, schreiben nur über settings_patch)."""
+    kern = hass.data.get(DOMAIN, {}).get("kern")
+    if kern is None:
+        connection.send_error(msg["id"], "not_ready", "Kern ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], kern.lounge_get())
+
+
+def _bilder(hass: HomeAssistant, connection, msg: dict):
+    """Meine Bilder gehören zum Sponsoring (Sponsor oder Max, der Entwickler-Zugang zählt als Max)."""
+    kern = hass.data.get(DOMAIN, {}).get("kern")
+    mgr = hass.data.get(DOMAIN, {}).get("bilder")
+    if kern is None or mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Meine Bilder sind noch nicht bereit")
+        return None
+    if not kern.stufe()[1]:
+        connection.send_error(msg["id"], "no_sponsor", "Meine Bilder gibt es mit Sponsoring")
+        return None
+    return mgr
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/bilder_list"})
+@websocket_api.async_response
+async def ws_bilder_list(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _bilder(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.async_liste())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/bilder_get", vol.Required("bild"): vol.All(str, vol.Length(max=24))})
+@websocket_api.async_response
+async def ws_bilder_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _bilder(hass, connection, msg)
+    if mgr is not None:
+        data = await mgr.async_holen(msg["bild"])
+        if data is None:
+            connection.send_error(msg["id"], "not_found", "Bild nicht gefunden")
+            return
+        connection.send_result(msg["id"], {"bild": msg["bild"], "data": data})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/bilder_save", vol.Required("data"): vol.All(str, vol.Length(max=5_500_000)),
+                                  vol.Optional("name", default=""): vol.All(str, vol.Length(max=80)), vol.Optional("art", default="sonstiges"): str,
+                                  vol.Optional("thumb", default=""): vol.All(str, vol.Length(max=45_000))})
+@websocket_api.async_response
+async def ws_bilder_save(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _bilder(hass, connection, msg)
+    if mgr is None:
+        return
+    res = await mgr.async_speichern(msg["data"], msg["name"], msg["art"], msg["thumb"])
+    if res is None:
+        connection.send_error(msg["id"], "invalid", "Das ist kein gültiges PNG-Bild (oder zu groß)")
+        return
+    connection.send_result(msg["id"], res)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/bilder_delete", vol.Required("bild"): vol.All(str, vol.Length(max=24))})
+@websocket_api.async_response
+async def ws_bilder_delete(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _bilder(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.async_loeschen(msg["bild"]))
+
+
+def _erf(hass: HomeAssistant, connection, msg: dict):
+    mgr = hass.data.get(DOMAIN, {}).get("erfolge")
+    if mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Erfolge sind noch nicht bereit")
+    return mgr
+
+
+def _wsh(hass: HomeAssistant, connection, msg: dict):
+    mgr = hass.data.get(DOMAIN, {}).get("wishes")
+    if mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Wünsche sind noch nicht bereit")
+    return mgr
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wishes_get", vol.Optional("neu", default=False): bool, vol.Optional("cache", default=False): bool})
+@websocket_api.async_response
+async def ws_wishes_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Lounge 2.0 (L6): Wünsche und „Was kommt“ (Abruf beim Öffnen der Seite, höchstens alle 10 Minuten)."""
+    mgr = _wsh(hass, connection, msg)
+    if mgr is not None:
+        if not msg["cache"]:   # cache: nur den gespeicherten Stand zeigen, nichts abrufen
+            await mgr.async_fetch(msg["neu"])
+        connection.send_result(msg["id"], mgr.snapshot())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wishes_vote", vol.Required("wid"): vol.All(str, vol.Length(max=12)), vol.Optional("on", default=True): bool})
+@websocket_api.async_response
+async def ws_wishes_vote(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _wsh(hass, connection, msg)
+    if mgr is not None:
+        r = await mgr.vote(msg["wid"], msg["on"])
+        connection.send_result(msg["id"], {**r, "stand": mgr.snapshot()})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wishes_forget"})
+@websocket_api.async_response
+async def ws_wishes_forget(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _wsh(hass, connection, msg)
+    if mgr is not None:
+        r = await mgr.forget()
+        connection.send_result(msg["id"], {**r, "stand": mgr.snapshot()})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wishes_idea", vol.Required("text"): vol.All(str, vol.Length(max=400))})
+@websocket_api.async_response
+async def ws_wishes_idea(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _wsh(hass, connection, msg)
+    if mgr is not None:
+        r = await mgr.idea(msg["text"])
+        connection.send_result(msg["id"], {**r, "stand": mgr.snapshot()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/erfolge_get", vol.Optional("besuch", default=False): bool, vol.Optional("gesehen", default=False): bool})
+@websocket_api.async_response
+async def ws_erfolge_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Lounge 2.0 (L4): Erfolge, Punkte und Rang (zählen auch ohne Sponsoring, Punkte aber nur mit). besuch = heute in der Lounge gewesen; gesehen = Liste der neuen leeren."""
+    mgr = _erf(hass, connection, msg)
+    if mgr is None:
+        return
+    if msg["besuch"]:
+        await mgr.besuch()
+    connection.send_result(msg["id"], mgr.snapshot(msg["gesehen"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/erfolge_ereignis", vol.Required("art"): vol.All(str, vol.Length(max=24))})
+@websocket_api.async_response
+async def ws_erfolge_ereignis(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Lounge 2.0 (L5): Easter-Egg-Ereignis aus der Oberfläche (nur bekannte Arten)."""
+    mgr = _erf(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], mgr.ereignis(msg["art"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_kette", vol.Required("kette"): vol.In(["r2", "r3", "r4"]), vol.Required("aktion"): vol.In(["antwort", "hinweis"]),
+                                  vol.Optional("wert", default=""): vol.All(str, vol.Length(max=24))})
+@websocket_api.async_response
+async def ws_raetsel_kette(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Lounge 2.0 (L5-Nachtrag): Rätselketten R2–R4 – Lösungen werden nur hier im Backend geprüft."""
+    mgr = _erf(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], mgr.kette_aktion(msg["kette"], msg["aktion"], msg["wert"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel", vol.Required("aktion"): vol.In(["mond", "siegel", "schluessel", "code", "hinweis"]),
+                                  vol.Optional("wert", default=""): vol.All(str, vol.Length(max=12))})
+@websocket_api.async_response
+async def ws_raetsel(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Lounge 2.0 (L5): Rätselkette R1 – Lösungen werden nur hier im Backend geprüft."""
+    mgr = _erf(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.raetsel_aktion(msg["aktion"], msg["wert"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/erfolge_export"})
+@websocket_api.async_response
+async def ws_erfolge_export(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _erf(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], mgr.export())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/erfolge_import", vol.Required("daten"): dict})
+@websocket_api.async_response
+async def ws_erfolge_import(hass: HomeAssistant, connection, msg: dict) -> None:
+    mgr = _erf(hass, connection, msg)
+    if mgr is None:
+        return
+    fehler = await mgr.importieren(msg["daten"])
+    if fehler:
+        connection.send_error(msg["id"], "invalid", fehler)
+        return
+    connection.send_result(msg["id"], mgr.snapshot())
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/spn_redeem", vol.Required("key"): str})
 @websocket_api.async_response
@@ -3109,7 +3300,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
-        ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
+        ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,

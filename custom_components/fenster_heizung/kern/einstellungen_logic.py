@@ -22,6 +22,7 @@ ANBIETER: dict[str, tuple[str, str]] = {
     "sf": ("sicherheit", "Rauch- & Sicherheitsmelder"),
     "dt": ("tarif", "Dynamischer Stromtarif"),
     "sp": ("solar", "Solar-Prognose"),
+    "lg": ("sponsor", "Sponsor-Lounge"),  # Lounge 2.0 (L2): Extras und Aussehen
 }
 
 # Felder, die über diesen Weg nie geschrieben werden (gehören einem anderen Modul)

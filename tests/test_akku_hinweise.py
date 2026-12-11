@@ -89,6 +89,8 @@ def test_server_behaelt_abgeschaltete_akkus():
     assert ns["clean_layout"]({"start": {"v2": "classic"}})["start"]["v2"] == "classic"  # Schalter Startseite Neu / Klassisch
     assert ns["clean_layout"]({"start": {"v2": "neu"}})["start"]["v2"] == "neu"
     assert "start" not in ns["clean_layout"]({"start": {"v2": "x"}})
+    assert ns["clean_layout"]({"lgnew": False})["lgnew"] is False  # Lounge 2.0: Schalter „wie bisher“
+    assert "lgnew" not in ns["clean_layout"]({"lgnew": "x"})
     st = ns["clean_layout"]({"start": {"look": "classic", "amp": False, "ksize": "l"}})["start"]
     assert st == {"look": "classic", "amp": False, "ksize": "l"}  # blieben vorher nach dem Neuladen nicht erhalten
     assert ns["clean_layout"]({"stmode": "einfach"})["stmode"] == "einfach"  # Einstellungen 3.0: Einfach / Experte

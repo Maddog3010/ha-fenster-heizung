@@ -148,7 +148,7 @@ def post(path: str, payload: dict) -> bool:
 
 
 def plan_json(pk: dict[str, dict], target: str) -> dict:
-    keys = ("name", "art", "modul", "kanal", "versionen", "braucht", "ruhend", "risiko", "ab_werk", "getestet", "status", "weglassen", "hinweis")
+    keys = ("name", "art", "modul", "kanal", "versionen", "braucht", "ruhend", "risiko", "ab_werk", "getestet", "status", "weglassen", "hinweis", "lounge", "lounge_text")
     pakete = [{"id": p["id"], **{k: p.get(k) for k in keys if p.get(k) is not None}} for p in pk.values()]
     for p in pakete:
         p["modul"] = str(p.get("modul", ""))

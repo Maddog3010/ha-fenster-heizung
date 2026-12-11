@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 
 from ..const import DOMAIN
 from . import einstellungen_logic as E
+from . import lounge_logic as LG
 from . import module_logic as M
 from . import stufen_logic as S
 from . import ueberschuss_logic as U
@@ -118,6 +119,16 @@ class KernDienst:
     def ist_max(self) -> bool:
         tier, active = self.stufe()
         return bool(active and tier == "max")
+
+    # ---- Sponsor-Lounge 2.0 (L2): Extras-Register, Stufe und Kanal aus einer Hand
+    def lounge_get(self) -> dict[str, Any]:
+        tier, aktiv = self.stufe()
+        sm = self._mgr("sponsor")
+        try:
+            prefs = dict(sm.snapshot().get("prefs") or {}) if sm is not None else {}
+        except Exception:  # noqa: BLE001 - die Lounge darf nie an einer Prefs-Abfrage scheitern
+            prefs = {}
+        return {"tier": tier, "aktiv": aktiv, "kanal": S.kanal(self.version), "version": self.version, "extras": LG.extras(tier, aktiv, prefs)}
 
     def zugang(self, version: str, erschienen_ms: float | None = None, jetzt_ms: float | None = None) -> str:
         tier, active = self.stufe()
