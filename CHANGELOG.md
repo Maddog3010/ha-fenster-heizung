@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n52] - 2026-12-11
+
+Zweiundfünfzigste next-Version nach Stabil 2026.12.1: Korrektur im Sparschwein. Nur mit Sponsor Max nutzbar.
+
+### Behoben
+- **Modul 3 · Sparschwein „In Betrieb seit“:** Die Monatsauswahl klappte bei jedem neuen Wert aus Home Assistant sofort wieder zu. Statt des Monatsfelds gibt es jetzt zwei Auswahlfelder für Monat und Jahr; ohne Monat gilt Januar. Allgemein bleibt ein offenes Monatsfeld jetzt beim Neuaufbau erhalten
+
 ## [2026.12.2n51] - 2026-12-11
 
 Einundfünfzigste next-Version nach Stabil 2026.12.1: neue Kopfleiste mit Szene je Modul. Nur mit Sponsor Max nutzbar.
