@@ -1035,7 +1035,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2n48]
     commits:
-      next: ["4b14590"]
+      next: ["4b14590", "e26637f"]
     braucht: []
     ruhend: []
     risiko: gering
