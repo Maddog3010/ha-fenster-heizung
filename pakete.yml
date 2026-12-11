@@ -1075,3 +1075,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Wer von einer eigenen Wallbox-Integration (z. B. „KEBA KeContact“) auf Modul 8 umsteigt, hat Ladeleistung, Session-Energie, Zählerstand und Stecker-Status nicht mehr als Entität für Dashboards und Energie-Dashboard.
+  - id: kopf-szene-d
+    name: "Kopfleiste Variante D – Szene je Modul (Akzentfarbe, Motiv, Modulnummer) und HD-Symbole in den Kopf-Knöpfen"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n51]
+    commits:
+      next: ["9485855"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Die Kopfleiste in next bleibt ohne Szene, Chat und E-Mail zeigen weiter Emoji.
