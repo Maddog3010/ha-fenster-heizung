@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b23] - 2026-12-11
+
+Dreiundzwanzigste Beta nach Stabil 2026.12.1: Die Einträge für Laden unterwegs liegen jetzt in Home Assistant.
+
+### Geändert
+- **Modul 8 · Laden unterwegs:** Die von Hand eingetragenen Ladungen werden in Home Assistant gespeichert und gelten auf allen Geräten. Was du bisher im Browser eingetragen hast, wird beim ersten Öffnen der Ladestatistik einmal übernommen. Eintragen und Löschen dürfen nur Administratoren.
+
 ## [2026.12.2b22] - 2026-12-11
 
 Zweiundzwanzigste Beta nach Stabil 2026.12.1: Modul 8 kennt jetzt Laden unterwegs, auch ohne Fahrzeug-Anbindung.
