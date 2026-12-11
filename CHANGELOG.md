@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n61] - 2026-12-11
+
+Einundsechzigste next-Version nach Stabil 2026.12.1: Alle Tankvorgänge und Ladungen in Modul 20 auf einen Blick.
+
+### Neu
+- **Modul 20 · Alle Einträge (Fahrtkosten):** Im Register Fahrtkosten öffnet „Alle Einträge anzeigen“ unter „Letzte Einträge“ die vollständige Liste – bisher waren nur die letzten 8 zu sehen. Filter nach Fahrzeug, Art (Start: Tanken) und Jahr, Gruppen je Monat mit Zwischensumme, oben Summen mit Betrag, Getankt, Ø Preis je Liter und Ø Verbrauch. Jede Volltankung zeigt den Verbrauch seit der letzten Volltankung.
+- **Modul 20 · Eintrag bearbeiten:** Tankvorgänge, Ladungen unterwegs, Kilometerstände und Fixkosten lassen sich über den Stift nachträglich ändern oder mit Rückfrage löschen (nur Administratoren). Ladungen aus Modul 8 bleiben in Modul 8.
+
 ## [2026.12.2n60] - 2026-12-11
 
 Sechzigste next-Version nach Stabil 2026.12.1: Laden unterwegs mit Kilometerstand und Ändern, Statistik in Modul 8 anpassbar.
