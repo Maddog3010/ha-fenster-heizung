@@ -1266,3 +1266,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Im Fehler-Dashboard lässt sich „behoben in“ nicht mit einer n-Version füllen.
+  - id: kopf-farbverlauf
+    name: "Kopfleiste – Farbverlauf aus der Lounge am Tablet/Desktop wieder sichtbar"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n58]
+    commits:
+      next: ["5c20297"]
+    braucht: [kopf-szene-d]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: nur-next
+    weglassen: Der gewählte Farbverlauf fehlt im Kopf am Tablet und Desktop.
