@@ -22,11 +22,11 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-10
+stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.6
-beta: 2026.12.2b17
-next: 2026.12.2n47
+main: 2026.12.1.7
+beta: 2026.12.2b18
+next: 2026.12.2n48
 
 pakete:
 
@@ -537,3 +537,35 @@ pakete:
     getestet: 2026-12-10
     status: offen
     weglassen: Das Sparschwein rechnet weiter nur ab Beginn der HA-Statistik und mit dem heutigen Preis für alle Jahre.
+  - id: m16-ring
+    name: "Modul 16 – Ring in den Kacheln sitzt am Handy sauber um das Bild"
+    art: korrektur
+    modul: 16
+    kanal: beide
+    versionen: [2026.12.2b18]
+    commits:
+      beta: ["a5070ba"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    schon_in_main: [frontend-src/parts/03-stile.js]   # per Hotfix 2026.12.1.7 schon in main
+    weglassen: Am Handy sitzt der Ring in „Heute erzeugt“ und „Treffsicherheit“ weiter verrutscht über dem Bild.
+  - id: statistik-worker-18
+    name: "Statistik-Worker Build 18 – Fehler unter der echten Version, next-Versionen"
+    art: technik
+    modul: "statistik"
+    kanal: beide
+    versionen: [2026.12.2b18]
+    commits:
+      beta: ["0619d6b"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    schon_in_main: [statistik-worker]   # gleicher Stand in main (2026.12.1.7)
+    weglassen: Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht.
