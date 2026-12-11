@@ -90,6 +90,7 @@
     if (a.startsWith("wbx") || a === "wbcsv") return this._wbxAct(a, b);
     if (a.startsWith("wbd")) return this._wbdAct(a, b);
     if (a === "wbtab" || a === "wbsec" || a === "wbsecall" || a === "wbgo" || a === "wbplan" || a === "wbsrc" || a === "wbpv" || a === "wbsper" || a === "wbswhat" || a === "wbsby" || a === "wbnav") return this._wbStAct(a, b);
+    if (a.startsWith("wbaw")) { this._wbAwayAct(a, b); return; }
     if (a === "wbtest") { this._wbTest = { busy: true }; this._render(); this._hass.callWS({ type: "fenster_heizung/wb_test", ip: this._wb().ip }).then((r) => { this._wbTest = r || { ok: false, error: "Keine Antwort" }; }).catch(() => { this._wbTest = { ok: false, error: "Keine Antwort von Home Assistant" }; }).finally(() => this._render()); return; }
     if (a === "wblog") { this._wbLogAll = !this._wbLogAll; if (!this._wbLogAll) this._wbLogF = ""; this._render(); return; }
     if (a === "wblogf") { this._wbLogF = b.dataset.k || ""; this._render(); return; }
