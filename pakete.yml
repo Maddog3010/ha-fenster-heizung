@@ -25,7 +25,7 @@
 stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
-beta: 2026.12.2b20
+beta: 2026.12.2b21
 next: 2026.12.2n48
 
 pakete:
@@ -599,3 +599,18 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: Die Monatsauswahl „In Betrieb seit“ im Sparschwein schließt sich beim Bedienen immer wieder.
+  - id: datei-wahl-safari
+    name: "Dateiauswahl in Safari – Bild im Support-Chat kam nicht an (auch CSV-Import Modul 8, Grundriss-Pakete)"
+    art: korrektur
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.2b21, 2026.12.1.8]
+    commits:
+      beta: ["5475750"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: In Safari kommt ein im Chat gewähltes Bild nicht an.
