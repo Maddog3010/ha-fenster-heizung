@@ -420,7 +420,7 @@ class SponsorManager:
     async def async_set(self, patch: dict[str, Any]) -> dict[str, Any]:
         """Gemeinsamer Speicherweg des Kerns (settings_patch, Modul „lg“): nur bekannte Felder, danach Sponsor-Max-Extras abgleichen."""
         self.set_prefs({k: v for k, v in patch.items() if k in default_prefs()})
-        mxx = self.hass.data.get(DOMAIN, {}).get("mxx")
+        mxx = self.hass.data.get("fenster_heizung", {}).get("mxx") if self.hass is not None else None  # DOMAIN war hier nicht importiert (NameError bei jedem Speichern, behoben 2026.12.2n56)
         if mxx is not None:
             mxx.sync()
         return {"cfg": dict(self.prefs)}
