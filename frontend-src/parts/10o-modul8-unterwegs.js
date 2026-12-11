@@ -43,28 +43,47 @@
     const dm = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
     const tile = (t, v, sub, c = "") => `<div class="luroom"><span class="mut lt">${t}</span><span class="lv" ${c}>${v}</span><span class="mut">${sub}</span></div>`;
     const tiles = `<div class="lugrid">${tile("Unterwegs geladen", `${num(M.kwh, 1)} kWh`, `in diesem Monat · ${mon.length} ${mon.length === 1 ? "Mal" : "Mal"}`)}${tile("Kosten", this._wbAwEur(M.eur), M.kwh ? `Ø ${num((M.eur / M.kwh) * 100, 0)} ct/kWh` : "noch nichts eingetragen")}${tile("Zu Hause wäre es günstiger um", M.kwh ? this._wbAwEur(Math.max(0, diff)) : "–", M.kwh ? `bei ${num(D.home, 0)} ct/kWh daheim` : "Dein Strompreis daheim unten eintragbar", diff > 0.005 ? `style="color:#fbbf24"` : "")}</div>`;
+    const v0 = this._evVeh && this._evVeh(), SD = (this._wbStD && this._wbStD.data) || {}, last = v0 ? (SD.odoset || {})[v0.id] : null;
+    const odoField = v0 && !(v0.ent || {}).odo ? `<label class="awf"><span class="mut">Kilometerstand (optional)</span><input id="aw-m" type="number" inputmode="numeric" step="1" min="0" placeholder="aktueller Stand am Auto" autocomplete="off"><small class="mut">${esc(v0.name)}${last ? ` · zuletzt ${num(last.km, 0)} km am ${new Date(last.d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}` : " · der erste Stand ist der Startwert"}</small></label>` : v0 ? `<div class="awf mut"><small>Der Kilometerstand kommt von deinem Fahrzeug-Sensor, die gefahrenen Kilometer zählen automatisch.</small></div>` : "";
     const field = (id, lab, type, ph, extra = "") => `<label class="awf"><span class="mut">${lab}</span><input id="${id}" type="${type}" placeholder="${ph}" ${extra} autocomplete="off"></label>`;
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const form = adm ? `<div class="card awform"><h2>${ic("plus", 18)}Ladevorgang eintragen</h2>
-      <div class="awgrid">${field("aw-d", "Datum", "date", "", `value="${today}"`)}${field("aw-o", "Ort oder Anbieter", "text", "z. B. Autohof A7, Ionity", 'maxlength="60"')}${field("aw-k", "Geladen (kWh)", "number", "z. B. 38,5", 'step="0.1" min="0"')}${field("aw-e", "Bezahlt (€)", "number", "z. B. 17,80", 'step="0.01" min="0"')}${field("aw-m", "Gefahrene km (optional)", "number", "seit der letzten Ladung", 'step="1" min="0"')}</div>
-      <div class="gbtns"><button class="btn2 pri" data-act="wbawadd">Speichern</button></div>
+    const ed = D.edit ? rows.find((r) => r.id === D.edit) : null, q = (x) => esc(String(x == null ? "" : x));
+    const form = adm ? `<div class="card awform"><h2>${ic(ed ? "pencil" : "plus", 18)}${ed ? "Eintrag ändern" : "Ladevorgang eintragen"}</h2>
+      <div class="awgrid">${field("aw-d", "Datum", "date", "", `value="${ed ? q(ed.d) : today}"`)}${field("aw-o", "Ort oder Anbieter", "text", "z. B. Autohof A7, Ionity", `maxlength="60" value="${ed ? q(ed.o) : ""}"`)}${field("aw-k", "Geladen (kWh)", "number", "z. B. 38,5", `step="0.1" min="0" value="${ed ? q(ed.kwh) : ""}"`)}${field("aw-e", "Bezahlt (€)", "number", "z. B. 17,80", `step="0.01" min="0" value="${ed ? q(ed.eur) : ""}"`)}${ed ? "" : odoField}</div>
+      <div class="gbtns"><button class="btn2 pri" data-act="wbawadd">${ed ? "Änderung speichern" : "Speichern"}</button>${ed ? `<button class="btn2" data-act="wbawcancel">Abbrechen</button>` : ""}</div>
       <div class="awerr mut sm" id="aw-err" aria-live="polite"></div></div>` : "";
-    const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
+    const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawedit" data-k="${r.id}" aria-label="Eintrag ändern">${ic("pencil", 15)}</button><button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
     const homeRow = adm ? `<div class="vrow"><span>Dein Strompreis zu Hause<small class="mut" style="display:block">Für den Vergleich. Du schätzt ihn selbst, er wird nicht gemessen.</small></span><div class="step" style="flex:none"><button data-act="wbawhome" data-k="-1" aria-label="weniger">−</button><b>${num(D.home, 0)} ct</b><button data-act="wbawhome" data-k="1" aria-label="mehr">+</button></div></div>` : "";
     return `${compact ? "" : tiles}<div class="mcols"><div>${form}</div><div class="card"><h2>${ic("list", 18)}Unterwegs geladen${rows.length ? ` <small class="mut">${rows.length} gesamt · ${this._wbAwEur(A.eur)}</small>` : ""}</h2>${list.startsWith("<div class=\"card empty") ? list : `<div class="awlist">${list}</div>`}${homeRow}<div class="mut sm" style="margin-top:8px">Alles sind deine eigenen Angaben, keine Messwerte. Sie werden in Home Assistant gespeichert und gelten auf allen Geräten.</div></div></div>`;
+  }
+  /* Kilometerstand über die vorhandene Kilometer-Funktion von Modul 8: Die Strecke seit dem letzten Stand wird auf die Tage dazwischen verteilt */
+  _wbAwOdo(vid, km) {
+    this._hass.callWS({ type: "fenster_heizung/wb_odo", vid, km }).then((r) => {
+      if (!r || !r.ok) { this._toast((r && r.err) || "Kilometerstand konnte nicht gespeichert werden"); return; }
+      if (r.snap) this._wbD = { snap: r.snap, ts: Date.now() };
+      this._toast(r.base ? "Startwert gespeichert – ab dem nächsten Stand wird gezählt" : `${num(r.km, 0)} km auf ${r.days} ${r.days === 1 ? "Tag" : "Tage"} verteilt`);
+      this._wbStatLoad(true);
+    }).catch(() => this._toast("Kilometerstand konnte nicht gespeichert werden"));
   }
   _wbAwayAct(a, b) {
     const D = this._wbAwD();
     if (a === "wbawadd") {
       const root = this.shadowRoot, v = (id) => { const e = root.getElementById(id); return e ? e.value : ""; }, err = (t) => { const e = root.getElementById("aw-err"); if (e) { e.textContent = t; e.style.color = "#f87171"; } };
-      const km = parseFloat(String(v("aw-m")).replace(",", ".")) || 0, kwh = parseFloat(String(v("aw-k")).replace(",", ".")), eur = parseFloat(String(v("aw-e")).replace(",", ".")), d = v("aw-d");
+      const odoRaw = String(v("aw-m")).trim(), odo = odoRaw === "" ? null : parseFloat(odoRaw.replace(/\./g, "").replace(",", ".")), kwh = parseFloat(String(v("aw-k")).replace(",", ".")), eur = parseFloat(String(v("aw-e")).replace(",", ".")), d = v("aw-d");
       if (!/^\d{4}-\d\d-\d\d$/.test(d)) return err("Bitte ein Datum wählen.");
       if (!(kwh > 0 && kwh < 500)) return err("Bitte die geladenen kWh eintragen (größer als 0).");
       if (!(eur >= 0 && eur < 1000)) return err("Bitte den bezahlten Betrag in Euro eintragen.");
-      if (!(km >= 0 && km < 5000)) return err("Die gefahrenen Kilometer sollten zwischen 0 und 5000 liegen.");
-      D.rows.push({ id: Date.now().toString(36), d, o: String(v("aw-o")).replace(/[<>]/g, "").trim().slice(0, 60), kwh, eur, km: Math.round(km) });
+      const v0 = this._evVeh && this._evVeh(), SD = (this._wbStD && this._wbStD.data) || {}, last = v0 ? (SD.odoset || {})[v0.id] : null;
+      if (odo !== null && !(odo >= 0 && odo < 2000000)) return err("Bitte den Kilometerstand vom Auto eintragen.");
+      if (!D.edit && odo !== null && last && odo < last.km) return err(`Der Kilometerstand ist kleiner als der letzte Eintrag (${num(last.km, 0)} km).`);
+      const o = String(v("aw-o")).replace(/[<>]/g, "").trim().slice(0, 60), old = D.edit ? D.rows.find((r) => r.id === D.edit) : null;
+      if (old) { Object.assign(old, { d, o, kwh, eur }); D.edit = null; this._toast("Eintrag geändert"); }
+      else D.rows.push({ id: Date.now().toString(36), d, o, kwh, eur, km: 0 });
       D.rows = D.rows.slice(-300); this._wbAwSave(); this._render();
-    } else if (a === "wbawdel") { D.rows = D.rows.filter((r) => r.id !== b.dataset.k); this._wbAwSave(); this._render(); }
+      if (odo !== null && v0 && !(v0.ent || {}).odo) this._wbAwOdo(v0.id, odo);
+    } else if (a === "wbawedit") { D.edit = b.dataset.k; this._render(); const f = this.shadowRoot.getElementById("aw-d"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if (a === "wbawcancel") { D.edit = null; this._render(); }
+    else if (a === "wbawdel") { if (D.edit === b.dataset.k) D.edit = null; D.rows = D.rows.filter((r) => r.id !== b.dataset.k); this._wbAwSave(); this._render(); }
     else if (a === "wbawhome") { D.home = Math.max(5, Math.min(99, D.home + Number(b.dataset.k))); this._wbAwSave(); this._render(); }
     else return false;
     return true;

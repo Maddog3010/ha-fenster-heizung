@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b23";
+const FE_VER = "2026.12.2b24";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4520,7 +4520,7 @@ const CSS_UMF = `
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
 .awgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.awf{display:flex;flex-direction:column;gap:4px;font-size:.8rem}.awf input{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2,#0b1220);color:inherit;font:inherit}.awrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.awrow:first-child{border-top:0}.awrow .n{flex:1;display:flex;flex-direction:column}.awd{min-width:44px;font-weight:700;color:#38bdf8}.awe{font-variant-numeric:tabular-nums}.awh{margin:18px 0 8px;font-size:1rem}
-`;
+.mublks[data-m="ev"] .mpb>*{margin-top:0;margin-bottom:0}.evkmw{display:grid;gap:12px}.evkmw>*{margin-top:0;margin-bottom:0}.mublks[data-m="ev"] .mpb .evcols{margin:0}`;
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
     super();
@@ -11184,7 +11184,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _wbStAct(a, b) {
     const S = this._wbStS(), k = b.dataset.k;
-    if (a === "wbtab") { this._wbTab = k; FH_CACHE.tab = k; }
+    if (a === "wbtab") { this._wbTab = k; FH_CACHE.tab = k; this._edit = false; }
     else if (a === "wbsec") { this._wbSecO = { ...this._wbSecS(), [k]: !this._wbSecS()[k] }; this._wbSecSave(); }
     else if (a === "wbsecall") { this._wbSecO = Object.fromEntries(["wb", "reg", "veh", "bat", "dim", "grd", "ntf", "look"].map((x) => [x, k === "1"])); this._wbSecSave(); }
     else if (a === "wbgo" && k === "veh" && this._evNew()) this._wbTab = "veh";
@@ -11854,7 +11854,7 @@ class FensterHeizungPanel extends HTMLElement {
     const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${t === "set" ? "" : this._wbLockBox()}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;
-    if (t === "stat") return `${head}${this._evStatNew()}${this._wbAwaySec()}`;
+    if (t === "stat") { const st = this._evStatNew(); return `${head}${st}${this._evAwIn ? "" : this._wbAwaySec()}`; }
     if (t === "veh") return `${head}${this._rfCard(false)}`;
     if (t === "set") return `${head}${this._wbCard(d, "set")}`;
     return `${head}${this._evBand(d)}${this._evSurplus(d)}${this._evTiles(d)}<div class="evcols"><div>${this._evModes(d)}${this._evToday()}</div><div>${this._evWhy()}</div></div>`;
@@ -11927,6 +11927,7 @@ class FensterHeizungPanel extends HTMLElement {
     T.kwh = T.pv + T.grid + T.aw; return T;
   }
   _evStatNew() {
+    this._evAwIn = false;
     this._wbStatLoad();
     const D = (this._wbStD && this._wbStD.data) || null;
     if (!D) return `<div class="card empty">${this._gx("meter", 40)}<div class="sm" style="margin-top:8px">Statistik wird geladen …</div></div>`;
@@ -11957,28 +11958,30 @@ class FensterHeizungPanel extends HTMLElement {
     /* Energie, die der Tag zählt, aber keine Ladung enthält (z. B. Neustart von Home Assistant während der Ladung): Hinweis in der Tagesansicht.
        Läuft eine Ladung über Mitternacht, ist die Rechnung nicht eindeutig – dann kein Hinweis. */
     const gapK = S.per !== "d" || !this._admin() ? 0 : (D.sessions || []).some((x) => { const a = new Date(x.start); return a < R.d0 && new Date(a.getTime() + (x.min || 0) * 6e4) >= R.d0; }) ? 0 : Math.max(0, T.kwh - ses.reduce((a, x) => a + x.kwh, 0));
-    return `<div class="evsthd"><div class="evseg">${seg("d", "Tag")}${seg("w", "Woche")}${seg("m", "Monat")}${seg("y", "Jahr")}</div><div class="evnav"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">‹</button><b>${esc(title)}</b><button data-act="wbvnav" data-k="1" aria-label="Weiter" ${isNow ? "disabled" : ""}>›</button></div><button class="btn2 evpdfb" data-act="wbvpdf">${ic("list", 16)} Ladenachweis</button></div>
-      <div class="evks5">${k(this._gx("bolt", 34), "Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} ${delta(T.kwh, Pv.kwh, "kWh", "")}`)}
+    const hd = `<div class="evsthd"><div class="evseg">${seg("d", "Tag")}${seg("w", "Woche")}${seg("m", "Monat")}${seg("y", "Jahr")}</div><div class="evnav"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">‹</button><b>${esc(title)}</b><button data-act="wbvnav" data-k="1" aria-label="Weiter" ${isNow ? "disabled" : ""}>›</button></div><button class="btn2 evpdfb" data-act="wbvpdf">${ic("list", 16)} Ladenachweis</button></div>`;
+      const B1 = `<div class="evks5">${k(this._gx("bolt", 34), "Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} ${delta(T.kwh, Pv.kwh, "kWh", "")}`)}
         ${k(this._gx("sun", 34, { on: 1 }), "Sonnenanteil", num(sh, 0), "%", `${num(T.pv, 1)} kWh Sonne ${shP != null ? delta(sh, shP, "%", "up") : ""}`)}
         ${k(this._gx("euro", 34), "Kosten", num(T.cost, 2), "€", `${T.aw > 0 ? "inkl. unterwegs" : "nur Netzstrom"} ${delta(T.cost, Pv.cost, "€", "down")}`)}
         ${k(this._gx("car", 34), "Pro 100 km", d100 != null ? num(d100, 2) : "–", d100 != null ? "€" : "", k100 != null ? `${num(k100, 1)} kWh/100 km · ${num(T.km, 0)} km` : "braucht den Kilometerstand")}
-        ${k(this._gx("price", 34), "Gespart", num(Math.max(0, T.full - T.cost), 2), "€", "gegenüber nur Netzstrom")}</div>
-      ${this._evKmCards(this._wbAwMerge(D), S, R, T, Pv, run)}
-      <div class="evcols"><div><div class="card"><h2>${this._gx("meter", 24)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}<span class="evmr">${S.per === "y" || S.per === "m" || S.per === "w" ? "Antippen öffnet den Zeitraum" : ""}</span></h2>
+        ${k(this._gx("price", 34), "Gespart", num(Math.max(0, T.full - T.cost), 2), "€", "gegenüber nur Netzstrom")}</div>`;
+      const B2 = this._evKmCards(this._wbAwMerge(D), S, R, T, Pv, run);
+      const B3 = `<div class="card"><h2>${this._gx("meter", 24)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}<span class="evmr">${S.per === "y" || S.per === "m" || S.per === "w" ? "Antippen öffnet den Zeitraum" : ""}</span></h2>
         ${slots.length && T.kwh > 0 ? `<svg class="evstsvg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Geladene Energie, Sonne und Netz">${bars}<line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" class="evpd"/></svg>
-        <div class="gsleg"><span><i style="background:var(--teal)"></i>Sonne ${num(T.pv, 1)} kWh</span><span><i style="background:var(--amber)"></i>Netz ${num(T.grid, 1)} kWh</span>${T.aw > 0 ? `<span><i style="background:#38bdf8"></i>Unterwegs ${num(T.aw, 1)} kWh</span>` : ""}<span class="mut">▲▼ gegenüber ${run && S.per !== "d" ? "dem gleichen Zeitraum im " + prevN : "dem " + prevN}</span></div>` : `<div class="mut sm">In diesem Zeitraum wurde nicht geladen.</div>`}</div>
-        <div class="card"><h2>${this._gx("schedule", 24)}Ladungen<span class="evmr">${this._admin() && ses.length ? `<button class="lnk" data-act="wbvselon">${SL.on ? "Fertig" : "Auswählen"}</button><span class="mut"> · </span>` : ""}${this._admin() && this._goeOn() ? `<button class="lnk" data-act="wbgoe">Aus go-e importieren</button><span class="mut"> · </span>` : ""}<button class="lnk" data-act="wbcsv">Als CSV exportieren</button></span></h2>
+        <div class="gsleg"><span><i style="background:var(--teal)"></i>Sonne ${num(T.pv, 1)} kWh</span><span><i style="background:var(--amber)"></i>Netz ${num(T.grid, 1)} kWh</span>${T.aw > 0 ? `<span><i style="background:#38bdf8"></i>Unterwegs ${num(T.aw, 1)} kWh</span>` : ""}<span class="mut">▲▼ gegenüber ${run && S.per !== "d" ? "dem gleichen Zeitraum im " + prevN : "dem " + prevN}</span></div>` : `<div class="mut sm">In diesem Zeitraum wurde nicht geladen.</div>`}</div>`;
+        const B4 = `<div class="card"><h2>${this._gx("schedule", 24)}Ladungen<span class="evmr">${this._admin() && ses.length ? `<button class="lnk" data-act="wbvselon">${SL.on ? "Fertig" : "Auswählen"}</button><span class="mut"> · </span>` : ""}${this._admin() && this._goeOn() ? `<button class="lnk" data-act="wbgoe">Aus go-e importieren</button><span class="mut"> · </span>` : ""}<button class="lnk" data-act="wbcsv">Als CSV exportieren</button></span></h2>
           ${SL.on ? (() => { const ids = ses.filter((x) => !x.running && x.src !== "away").map((x) => x.start), sel = ids.filter((x) => SL.set.has(x)).length; return `<div class="evselbar"><button class="lnk" data-act="wbvselall" data-all="${esc(ids.join("|"))}">${sel === ids.length && ids.length ? "Keine" : `Alle ${ids.length} im Zeitraum`}</button><b>${SL.set.size} ausgewählt</b><button class="btn2 sm" data-act="wbvselveh" ${SL.set.size ? "" : "disabled"}>${ic("car", 15)} Fahrzeug</button><button class="btn2 sm dng" data-act="wbvseldel" ${SL.set.size ? "" : "disabled"}>${ic("trash", 15)} Löschen</button></div>`; })() : ""}
           ${ses.length ? `<div class="evses">${ses.slice(0, S.all || SL.on ? ses.length : 12).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0, ed = !x.running && x.src !== "away" && this._admin(), pick = SL.on && !x.running && x.src !== "away", on = pick && SL.set.has(x.start);
           const tags = `${x.src === "away" ? `<em class="evtag neu" title="Von dir eingetragen, nicht gemessen">unterwegs</em>` : ""}${x.src === "goe" ? `<em class="evtag" title="Aus dem go-e-Ladelog importiert${x.pvest ? ", Sonne geschätzt" : ""}">go-e</em>` : ""}${x.biz ? `<em class="evtag">dienstlich</em>` : ""}${x.pcost || x.pct != null ? `<em class="evtag amb" title="Kosten von Hand gesetzt">Kosten geändert</em>` : ""}${x.orig != null ? `<em class="evtag amb" title="Gemessen: ${num(x.orig, 2)} kWh">Menge geändert</em>` : x.edit ? `<em class="evtag neu">bearbeitet</em>` : ""}`;
           return `<div ${pick ? `class="evsed evpick${on ? " on" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-act="wbvsel" data-k="${esc(x.start)}"` : ed ? `class="evsed" role="button" tabindex="0" data-act="wbvses" data-k="${esc(x.start)}" aria-label="Ladung vom ${t.toLocaleDateString("de-DE")} bearbeiten"` : ""}>${pick ? `<span class="evck" aria-hidden="true">${on ? ic("check", 14) : ""}</span>` : ""}<span class="evsd"><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : x.min ? " · " + (x.min >= 60 ? num(x.min / 60, 1) + " h" : num(x.min, 0) + " Min.") : ""}</small></span><span class="evsv"><b>${esc(x.veh || "Unbekannt")}${tags}</b><small>${[x.card ? esc(x.card) : x.src === "away" || this._wbNoCard() ? "" : "ohne Karte", x.note ? esc(x.note) : ""].filter(Boolean).join(" · ")}</small></span><span class="evsbar"><i style="width:${s2}%"></i></span><span class="evsk"><b>${num(x.kwh, 1)} kWh</b><small>${x.src === "away" ? "unterwegs" : (x.pvest ? "≈ " : "") + num(s2, 0) + " % Sonne"} · ${num(x.cost, 2)} €</small></span>${ed && !pick ? `<span class="evsedi" aria-hidden="true">${ic("pencil", 15)}</span>` : ""}</div>`; }).join("")}</div>
           <div class="evsft">${this._admin() ? `<span class="mut sm">${SL.on ? "Antippen zum Auswählen." : "Antippen, um eine Ladung zu bearbeiten."}</span>` : ""}${ses.length > 12 && !SL.on ? `<button class="lnk" data-act="wbvall">${S.all ? "Weniger anzeigen" : `Alle ${ses.length} anzeigen`}</button>` : ""}</div>` : `<div class="mut sm">Keine Ladungen in diesem Zeitraum.</div>`}
           ${gapK > 0.3 ? `<div class="evgap">${ic("info", 15)}<span><b>${num(gapK, 1)} kWh stehen in keiner Ladung.</b> Das passiert, wenn Home Assistant während einer Ladung neu startet. Tippe auf die Ladung und trage die richtige Menge ein, die Tageswerte oben bleiben dabei gleich.</span></div>` : ""}
-          ${this._admin() && ((D.sessions || []).length) ? `<div class="evclrl"><button class="lnk dngl" data-act="wbvclear">${ic("trash", 13)} Alle gespeicherten Ladungen löschen …</button></div>` : ""}</div></div>
-      <div><div class="card"><h2>${this._gx("people", 24)}Fahrzeuge &amp; Karten</h2>${vehs.length ? vehs.map(([n, v]) => { const x = cv.find((y) => y.name === n), p100 = v.km > 0 ? v.cost / v.km * 100 : null;
+          ${this._admin() && ((D.sessions || []).length) ? `<div class="evclrl"><button class="lnk dngl" data-act="wbvclear">${ic("trash", 13)} Alle gespeicherten Ladungen löschen …</button></div>` : ""}</div>`;
+      const B5 = `<div class="card"><h2>${this._gx("people", 24)}Fahrzeuge &amp; Karten</h2>${vehs.length ? vehs.map(([n, v]) => { const x = cv.find((y) => y.name === n), p100 = v.km > 0 ? v.cost / v.km * 100 : null;
           const unk = n === "Unbekannt" && this._admin() && cv.length;
           return `<div class="evvr">${x ? `<span class="rfpic">${this._evThumb(x, 84)}</span>` : `<span class="rfpic">${this._gx("car", 30)}</span>`}<div class="evvt"><b>${esc(n)}${unk ? `<button class="btn2 sm evasg" data-act="wbvasg" data-k="${R.d0.getTime()}" data-e="${R.d1.getTime()}">${ic("car", 15)} Zuordnen</button>` : ""}</b><div class="evbb sm"><i class="f" style="width:${v.kwh / vmx * 100}%"></i></div><small>${num(v.kwh, 1)} kWh · ${num(v.cost, 2)} €${v.km > 0 ? ` · <b>${num(v.km, 0)} km</b>${v.kwh > 0 ? ` · ${num(v.kwh / v.km * 100, 1)} kWh/100 km` : ""}` : ""}${p100 != null ? ` · ${num(p100, 2)} €/100 km` : ""}${v.kwh > 0 && v.pv != null ? ` · ${num(v.pv / v.kwh * 100, 0)} % Sonne` : ""}</small></div></div>`; }).join("") : `<div class="mut sm">Noch keine Ladungen mit erkanntem Fahrzeug.</div>`}
-        ${Object.keys(cards).length ? `<div class="lsec" style="margin-top:10px">${ic("shield", 15)}Je Karte</div>${Object.entries(cards).map(([n, c]) => { const L = ses.filter((x) => !x.running && (x.card || "") === (n === "ohne Karte" ? "" : n)).map((x) => x.start); return `<div class="evcr"><span><b>${esc(n)}</b><small>${esc(c.veh)} · ${c.n} ${c.n === 1 ? "Ladung" : "Ladungen"}</small>${this._admin() && L.length ? `<button class="lnk sm" data-act="wbvcardveh" data-k="${esc(n)}" data-all="${esc(L.join("|"))}">${ic("car", 13)} Fahrzeug ändern</button>` : ""}</span><span><b>${num(c.kwh, 1)} kWh</b><small>${num(c.cost, 2)} €</small></span></div>`; }).join("")}` : ""}</div></div></div>`;
+        ${Object.keys(cards).length ? `<div class="lsec" style="margin-top:10px">${ic("shield", 15)}Je Karte</div>${Object.entries(cards).map(([n, c]) => { const L = ses.filter((x) => !x.running && (x.card || "") === (n === "ohne Karte" ? "" : n)).map((x) => x.start); return `<div class="evcr"><span><b>${esc(n)}</b><small>${esc(c.veh)} · ${c.n} ${c.n === 1 ? "Ladung" : "Ladungen"}</small>${this._admin() && L.length ? `<button class="lnk sm" data-act="wbvcardveh" data-k="${esc(n)}" data-all="${esc(L.join("|"))}">${ic("car", 13)} Fahrzeug ändern</button>` : ""}</span><span><b>${num(c.kwh, 1)} kWh</b><small>${num(c.cost, 2)} €</small></span></div>`; }).join("")}` : ""}</div>`;
+    this._evAwIn = true;
+    return `${hd}${this._mpWrap("ev", { kacheln: B1, km: B2 ? `<div class="evkmw">${B2}</div>` : "", tag: B3, ladungen: B4, fahrzeuge: B5, unterwegs: this._wbAwaySec() })}`;
   }
   _evStAct(a, b) {
     if ((a.startsWith("wbvsel") || a.startsWith("wbvbulk") || a === "wbvcardveh" || a === "wbvclear") && this._bulkAct(a, b)) return;
@@ -12646,28 +12649,47 @@ class FensterHeizungPanel extends HTMLElement {
     const dm = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
     const tile = (t, v, sub, c = "") => `<div class="luroom"><span class="mut lt">${t}</span><span class="lv" ${c}>${v}</span><span class="mut">${sub}</span></div>`;
     const tiles = `<div class="lugrid">${tile("Unterwegs geladen", `${num(M.kwh, 1)} kWh`, `in diesem Monat · ${mon.length} ${mon.length === 1 ? "Mal" : "Mal"}`)}${tile("Kosten", this._wbAwEur(M.eur), M.kwh ? `Ø ${num((M.eur / M.kwh) * 100, 0)} ct/kWh` : "noch nichts eingetragen")}${tile("Zu Hause wäre es günstiger um", M.kwh ? this._wbAwEur(Math.max(0, diff)) : "–", M.kwh ? `bei ${num(D.home, 0)} ct/kWh daheim` : "Dein Strompreis daheim unten eintragbar", diff > 0.005 ? `style="color:#fbbf24"` : "")}</div>`;
+    const v0 = this._evVeh && this._evVeh(), SD = (this._wbStD && this._wbStD.data) || {}, last = v0 ? (SD.odoset || {})[v0.id] : null;
+    const odoField = v0 && !(v0.ent || {}).odo ? `<label class="awf"><span class="mut">Kilometerstand (optional)</span><input id="aw-m" type="number" inputmode="numeric" step="1" min="0" placeholder="aktueller Stand am Auto" autocomplete="off"><small class="mut">${esc(v0.name)}${last ? ` · zuletzt ${num(last.km, 0)} km am ${new Date(last.d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}` : " · der erste Stand ist der Startwert"}</small></label>` : v0 ? `<div class="awf mut"><small>Der Kilometerstand kommt von deinem Fahrzeug-Sensor, die gefahrenen Kilometer zählen automatisch.</small></div>` : "";
     const field = (id, lab, type, ph, extra = "") => `<label class="awf"><span class="mut">${lab}</span><input id="${id}" type="${type}" placeholder="${ph}" ${extra} autocomplete="off"></label>`;
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const form = adm ? `<div class="card awform"><h2>${ic("plus", 18)}Ladevorgang eintragen</h2>
-      <div class="awgrid">${field("aw-d", "Datum", "date", "", `value="${today}"`)}${field("aw-o", "Ort oder Anbieter", "text", "z. B. Autohof A7, Ionity", 'maxlength="60"')}${field("aw-k", "Geladen (kWh)", "number", "z. B. 38,5", 'step="0.1" min="0"')}${field("aw-e", "Bezahlt (€)", "number", "z. B. 17,80", 'step="0.01" min="0"')}${field("aw-m", "Gefahrene km (optional)", "number", "seit der letzten Ladung", 'step="1" min="0"')}</div>
-      <div class="gbtns"><button class="btn2 pri" data-act="wbawadd">Speichern</button></div>
+    const ed = D.edit ? rows.find((r) => r.id === D.edit) : null, q = (x) => esc(String(x == null ? "" : x));
+    const form = adm ? `<div class="card awform"><h2>${ic(ed ? "pencil" : "plus", 18)}${ed ? "Eintrag ändern" : "Ladevorgang eintragen"}</h2>
+      <div class="awgrid">${field("aw-d", "Datum", "date", "", `value="${ed ? q(ed.d) : today}"`)}${field("aw-o", "Ort oder Anbieter", "text", "z. B. Autohof A7, Ionity", `maxlength="60" value="${ed ? q(ed.o) : ""}"`)}${field("aw-k", "Geladen (kWh)", "number", "z. B. 38,5", `step="0.1" min="0" value="${ed ? q(ed.kwh) : ""}"`)}${field("aw-e", "Bezahlt (€)", "number", "z. B. 17,80", `step="0.01" min="0" value="${ed ? q(ed.eur) : ""}"`)}${ed ? "" : odoField}</div>
+      <div class="gbtns"><button class="btn2 pri" data-act="wbawadd">${ed ? "Änderung speichern" : "Speichern"}</button>${ed ? `<button class="btn2" data-act="wbawcancel">Abbrechen</button>` : ""}</div>
       <div class="awerr mut sm" id="aw-err" aria-live="polite"></div></div>` : "";
-    const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
+    const list = rows.length ? rows.map((r) => `<div class="awrow"><span class="awd">${dm(r.d)}</span><span class="n"><b>${esc(r.o || "Unterwegs")}</b><small class="mut">${num(r.kwh, 1)} kWh · ${num((r.eur / r.kwh) * 100, 0)} ct/kWh${r.km ? " · " + num(r.km, 0) + " km" : ""}</small></span><b class="awe">${this._wbAwEur(r.eur)}</b>${adm ? `<button class="ibtn" data-act="wbawedit" data-k="${r.id}" aria-label="Eintrag ändern">${ic("pencil", 15)}</button><button class="ibtn" data-act="wbawdel" data-k="${r.id}" aria-label="Eintrag löschen">${ic("trash", 15)}</button>` : ""}</div>`).join("") : `<div class="card empty">${ic("car", 30)}<div class="sm" style="margin-top:8px">Noch kein Ladevorgang unterwegs eingetragen. Trag ein, wo du geladen hast – so siehst du, was es kostet und was es zu Hause gekostet hätte.</div></div>`;
     const homeRow = adm ? `<div class="vrow"><span>Dein Strompreis zu Hause<small class="mut" style="display:block">Für den Vergleich. Du schätzt ihn selbst, er wird nicht gemessen.</small></span><div class="step" style="flex:none"><button data-act="wbawhome" data-k="-1" aria-label="weniger">−</button><b>${num(D.home, 0)} ct</b><button data-act="wbawhome" data-k="1" aria-label="mehr">+</button></div></div>` : "";
     return `${compact ? "" : tiles}<div class="mcols"><div>${form}</div><div class="card"><h2>${ic("list", 18)}Unterwegs geladen${rows.length ? ` <small class="mut">${rows.length} gesamt · ${this._wbAwEur(A.eur)}</small>` : ""}</h2>${list.startsWith("<div class=\"card empty") ? list : `<div class="awlist">${list}</div>`}${homeRow}<div class="mut sm" style="margin-top:8px">Alles sind deine eigenen Angaben, keine Messwerte. Sie werden in Home Assistant gespeichert und gelten auf allen Geräten.</div></div></div>`;
+  }
+  /* Kilometerstand über die vorhandene Kilometer-Funktion von Modul 8: Die Strecke seit dem letzten Stand wird auf die Tage dazwischen verteilt */
+  _wbAwOdo(vid, km) {
+    this._hass.callWS({ type: "fenster_heizung/wb_odo", vid, km }).then((r) => {
+      if (!r || !r.ok) { this._toast((r && r.err) || "Kilometerstand konnte nicht gespeichert werden"); return; }
+      if (r.snap) this._wbD = { snap: r.snap, ts: Date.now() };
+      this._toast(r.base ? "Startwert gespeichert – ab dem nächsten Stand wird gezählt" : `${num(r.km, 0)} km auf ${r.days} ${r.days === 1 ? "Tag" : "Tage"} verteilt`);
+      this._wbStatLoad(true);
+    }).catch(() => this._toast("Kilometerstand konnte nicht gespeichert werden"));
   }
   _wbAwayAct(a, b) {
     const D = this._wbAwD();
     if (a === "wbawadd") {
       const root = this.shadowRoot, v = (id) => { const e = root.getElementById(id); return e ? e.value : ""; }, err = (t) => { const e = root.getElementById("aw-err"); if (e) { e.textContent = t; e.style.color = "#f87171"; } };
-      const km = parseFloat(String(v("aw-m")).replace(",", ".")) || 0, kwh = parseFloat(String(v("aw-k")).replace(",", ".")), eur = parseFloat(String(v("aw-e")).replace(",", ".")), d = v("aw-d");
+      const odoRaw = String(v("aw-m")).trim(), odo = odoRaw === "" ? null : parseFloat(odoRaw.replace(/\./g, "").replace(",", ".")), kwh = parseFloat(String(v("aw-k")).replace(",", ".")), eur = parseFloat(String(v("aw-e")).replace(",", ".")), d = v("aw-d");
       if (!/^\d{4}-\d\d-\d\d$/.test(d)) return err("Bitte ein Datum wählen.");
       if (!(kwh > 0 && kwh < 500)) return err("Bitte die geladenen kWh eintragen (größer als 0).");
       if (!(eur >= 0 && eur < 1000)) return err("Bitte den bezahlten Betrag in Euro eintragen.");
-      if (!(km >= 0 && km < 5000)) return err("Die gefahrenen Kilometer sollten zwischen 0 und 5000 liegen.");
-      D.rows.push({ id: Date.now().toString(36), d, o: String(v("aw-o")).replace(/[<>]/g, "").trim().slice(0, 60), kwh, eur, km: Math.round(km) });
+      const v0 = this._evVeh && this._evVeh(), SD = (this._wbStD && this._wbStD.data) || {}, last = v0 ? (SD.odoset || {})[v0.id] : null;
+      if (odo !== null && !(odo >= 0 && odo < 2000000)) return err("Bitte den Kilometerstand vom Auto eintragen.");
+      if (!D.edit && odo !== null && last && odo < last.km) return err(`Der Kilometerstand ist kleiner als der letzte Eintrag (${num(last.km, 0)} km).`);
+      const o = String(v("aw-o")).replace(/[<>]/g, "").trim().slice(0, 60), old = D.edit ? D.rows.find((r) => r.id === D.edit) : null;
+      if (old) { Object.assign(old, { d, o, kwh, eur }); D.edit = null; this._toast("Eintrag geändert"); }
+      else D.rows.push({ id: Date.now().toString(36), d, o, kwh, eur, km: 0 });
       D.rows = D.rows.slice(-300); this._wbAwSave(); this._render();
-    } else if (a === "wbawdel") { D.rows = D.rows.filter((r) => r.id !== b.dataset.k); this._wbAwSave(); this._render(); }
+      if (odo !== null && v0 && !(v0.ent || {}).odo) this._wbAwOdo(v0.id, odo);
+    } else if (a === "wbawedit") { D.edit = b.dataset.k; this._render(); const f = this.shadowRoot.getElementById("aw-d"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if (a === "wbawcancel") { D.edit = null; this._render(); }
+    else if (a === "wbawdel") { if (D.edit === b.dataset.k) D.edit = null; D.rows = D.rows.filter((r) => r.id !== b.dataset.k); this._wbAwSave(); this._render(); }
     else if (a === "wbawhome") { D.home = Math.max(5, Math.min(99, D.home + Number(b.dataset.k))); this._wbAwSave(); this._render(); }
     else return false;
     return true;
@@ -22481,9 +22503,10 @@ class FensterHeizungPanel extends HTMLElement {
     ww: { speicher: "Speicher & Kennzahlen", verlauf: "Verlauf 24 Stunden", zeitplan: "Warmwasser-Zeitplan", zirk: "Zirkulation", leg: "Legionellenschutz", pv: "PV-Überschuss", zustand: "Zustand" },
     en: { kacheln: "Kennzahlen", fluss: "Energiefluss", verlauf: "Verlauf", verteilung: "Verteilung", kosten: "Kosten und Vorteil", gas: "Gas", spar: "Sparschwein", heizung: "Heizung", hinweise: "Hinweise" },
     sf: { kacheln: "Kennzahlen", zustand: "Abfahrt-Prüfung", verlauf: "Letzte 30 Tage", ereignisse: "Ereignisse", naechstes: "Als Nächstes", melder: "Melder" },
+    ev: { kacheln: "Kennzahlen", km: "Kilometer & Verbrauch", tag: "Geladen je Tag", ladungen: "Ladungen", fahrzeuge: "Fahrzeuge & Karten", unterwegs: "Ladung unterwegs" },
     gs: { kacheln: "Kennzahlen", geraete: "Geräte", fenster: "Startfenster", verlauf: "Verlauf nach Quelle", jahr: "Dein Jahr" },
   };
-  static MP_WIDE = { sf: ["kacheln", "melder"], ww: ["speicher", "verlauf", "zustand"], en: ["kacheln"], gs: ["kacheln", "fenster", "geraete", "verlauf", "jahr"] };
+  static MP_WIDE = { ev: ["kacheln", "km", "unterwegs"], sf: ["kacheln", "melder"], ww: ["speicher", "verlauf", "zustand"], en: ["kacheln"], gs: ["kacheln", "fenster", "geraete", "verlauf", "jahr"] };
   _mpCfg(mod) {
     const l = ((this._cfg && this._cfg.layout && this._cfg.layout.mp) || {})[mod] || {}, known = Object.keys(this.constructor.MP_NAMES[mod] || {});
     const o = (Array.isArray(l.order) ? l.order : []).filter((x) => known.includes(x));
@@ -29620,6 +29643,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     else if (a === "en") { body = this._enPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${this._enConfigured() ? this._mpPill() : ""}` : ""; }
     else body = `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">${esc(m.name)}</div>Dieses Modul wird aus <code>${esc(m.ext.url)}</code> geladen.<br><span class="sm">Externe Module werden in einer späteren Version geladen.</span></div>`;
     if (a !== "ww" && a !== "en" && a !== "gs" && a !== "mu" && a !== "li" && a !== "st" && !m.beta && !m.addon && adm) pills = `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>`;
+    /* Modul 8: „Anpassen“ nur im Register Statistik (Karten verschieben und ausblenden) */
+    if (a === "ev" && adm && this._wbOn() && this._wbStT() === "stat") pills += this._mpPill();
     sr.getElementById("main").innerHTML = `
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${m.n || m.num0 ? `<i class="mn">Modul ${m.n} – </i>` : ""}${esc(m.name)}</b><span>${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].h}</em>` : ""}${MV[a] ? this._mvChip(a) : ""}<em class="tag">${esc(m.tag)}</em>${this._labHdr(a)}${MV[a] ? this._verTag() : this._mvVer(a)}</span></div></div>${this._barR(`${this._tmBtn()}${this._spnBtn()}${this._stoBtn()}${pills}`, a)}</div>
