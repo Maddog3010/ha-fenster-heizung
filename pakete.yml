@@ -29,7 +29,7 @@ stand: 2026-12-11
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n56
+next: 2026.12.2n57
 
 pakete:
 
@@ -37,6 +37,21 @@ pakete:
   # OFFEN – kann in die nächste stabile Version
   # ================================================================
 
+  - id: m8-unterwegs
+    name: "Modul 8 – Laden unterwegs von Hand eintragen, in der Ladestatistik mit Kilometern"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2n57]
+    commits:
+      next: ["dbe8a16"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-11
+    status: offen
+    weglassen: Laden an fremden Säulen lässt sich nicht eintragen und zählt nicht in der Ladestatistik.
   - id: m10-garten
     name: Modul 10 Garten & Bewässerung v0.2 bis Build 12
     art: funktion
