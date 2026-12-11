@@ -69,7 +69,7 @@
   _goeOn() { const c = this._wb(); return !!(c && c.ip) && !this._wbNoCard(c); }
   _goeOpen() { if (!this._goeOn()) { this._toast("Zuerst im Store einen go-e Charger verbinden"); return; } this._modal = { type: "wbgoe", step: "pick" }; this._renderModal(); }
   _goePick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
+    const inp = this._fileInp(".csv,text/csv");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const rd = new FileReader();
