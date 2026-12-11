@@ -62,8 +62,20 @@
   }
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
   /* Foto wählen → im Browser auf max. 1280 px verkleinern → JPEG */
+  /* Dateiauswahl: Safari (iPhone, iPad, Mac) löst „change“ nur zuverlässig aus, wenn das Feld im Dokument hängt.
+     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.1.8). */
+  _fileInp(accept) {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept;
+    inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;
+    inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    (document.body || document.documentElement).appendChild(inp);
+    const gone = () => setTimeout(() => { try { inp.remove(); } catch (_) { /* egal */ } }, 0);
+    inp.addEventListener("change", gone); inp.addEventListener("cancel", gone);
+    setTimeout(() => { if (inp.isConnected && !(inp.files && inp.files.length)) inp.remove(); }, 600000);
+    return inp;
+  }
   _supPick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    const inp = this._fileInp("image/*");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const url = URL.createObjectURL(f), img = new Image();

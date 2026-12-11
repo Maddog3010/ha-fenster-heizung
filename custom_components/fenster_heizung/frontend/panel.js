@@ -813,9 +813,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1.7","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.1.6","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.1.5","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 5)"],"c":[]},{"v":"2026.12.1.4","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.1.3","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]},{"v":"2026.12.1.2","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]},{"v":"2026.12.1.1","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig"],"c":[]},{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]}];
+const REL = [{"v":"2026.12.1.8","d":"2026-12-11","t":["Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.1.7","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.1.6","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.1.5","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 5)"],"c":[]},{"v":"2026.12.1.4","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.1.3","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]},{"v":"2026.12.1.2","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]},{"v":"2026.12.1.1","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1.7";
+const FE_VER = "2026.12.1.8";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -12153,7 +12153,7 @@ class FensterHeizungPanel extends HTMLElement {
   _goeOn() { const c = this._wb(); return !!(c && c.ip) && !this._wbHa(c); }
   _goeOpen() { if (!this._goeOn()) { this._toast("Zuerst im Store einen go-e Charger verbinden"); return; } this._modal = { type: "wbgoe", step: "pick" }; this._renderModal(); }
   _goePick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
+    const inp = this._fileInp(".csv,text/csv");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const rd = new FileReader();
@@ -17369,8 +17369,20 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
   /* Foto wählen → im Browser auf max. 1280 px verkleinern → JPEG */
+  /* Dateiauswahl: Safari (iPhone, iPad, Mac) löst „change“ nur zuverlässig aus, wenn das Feld im Dokument hängt.
+     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.1.8). */
+  _fileInp(accept) {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept;
+    inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;
+    inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    (document.body || document.documentElement).appendChild(inp);
+    const gone = () => setTimeout(() => { try { inp.remove(); } catch (_) { /* egal */ } }, 0);
+    inp.addEventListener("change", gone); inp.addEventListener("cancel", gone);
+    setTimeout(() => { if (inp.isConnected && !(inp.files && inp.files.length)) inp.remove(); }, 600000);
+    return inp;
+  }
   _supPick() {
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    const inp = this._fileInp("image/*");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const url = URL.createObjectURL(f), img = new Image();
@@ -25242,7 +25254,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     if (a === "grxpkdi") { const [pid, iid] = String(v).split(":"); this._hass.callWS({ type: "fenster_heizung/gr_set", pack_item_del: [pid, iid] }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
     if (a === "grxpkdel") { this._hass.callWS({ type: "fenster_heizung/gr_set", pack_del: v }).then((r) => { this._grS0().d = r; this._render(); }).catch((e) => this._toast(String((e && e.message) || e))); return true; }
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    const inp = this._fileInp(".json,application/json");
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 400000) { this._toast("Die Datei ist zu groß für ein Paket."); return; }
       const rd = new FileReader();

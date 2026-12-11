@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.8] - 2026-12-11
+
+Hotfix für Stabil 2026.12.1: Bilder im Support-Chat auch in Safari.
+
+### Behoben
+- **Support-Chat · Bild anhängen in Safari:** Auf iPhone, iPad und Mac öffnete sich zwar die Bildauswahl, das gewählte Bild kam aber nicht im Chat an. Das Auswahlfeld hängt jetzt kurz im Dokument, so wie Safari es braucht. Gleich behoben beim CSV-Import in Modul 8 und bei den Grundriss-Paketen
+
 ## [2026.12.1.7] - 2026-12-11
 
 Hotfix für Stabil 2026.12.1: Ring in den Kacheln von Modul 16.
