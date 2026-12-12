@@ -11,7 +11,7 @@ Einrichtung: siehe `Anleitung_Statistik-Cloudflare-Worker.pdf`. Kurz:
     npx wrangler d1 execute stats --remote --file=schema.sql
     npx wrangler deploy                   # danach Access-Anwendung für dash.… anlegen, TEAM_DOMAIN/POLICY_AUD eintragen, erneut deploy
 
-Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js && node --no-warnings test/test_build15.js && node --no-warnings test/test_build16.js && node --no-warnings test/test_build17.js && node --no-warnings test/test_build18.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
+Tests: `node --no-warnings test/test.js && node --no-warnings test/test_fehler.js && node --no-warnings test/test_build6.js && node --no-warnings test/test_build8.js && node --no-warnings test/test_build9.js && node --no-warnings test/test_build10.js && node --no-warnings test/test_build11.js && node --no-warnings test/test_build12.js && node --no-warnings test/test_build13.js && node --no-warnings test/test_build14.js && node --no-warnings test/test_build15.js && node --no-warnings test/test_build16.js && node --no-warnings test/test_build17.js && node --no-warnings test/test_build18.js && node --no-warnings test/test_build20.js` (Node ≥ 22.5, nutzt `node:sqlite` als D1-Ersatz).
 
 ## Fehler-Statistik (ab 2026.11.4.3b1)
 
@@ -250,3 +250,20 @@ Tests: zusätzlich `node --no-warnings test/test_build17.js`.
 
       npx wrangler d1 execute stats --remote --command "UPDATE err_hits SET version='2026.12.1.3' WHERE fp='f9244a9cb65d' AND version='2026.12.1.4'"
 
+
+## Build 20: Sponsor-Zahlen (ab Schema 4, Integration 2026.12.2b28)
+
+Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die Integration mit Schema 4 veröffentlicht wird:
+
+    npx wrangler d1 execute stats --remote --file=migrate-build20.sql
+    npx wrangler deploy
+
+(Neue Datenbanken: `schema.sql` enthält schon alles. Ohne die Spalte `tier` nimmt der Worker Meldungen weiter an, die Sponsor-Karten zeigen dann einen Hinweis; der Reiter System meldet die fehlende Erweiterung.)
+
+- **Meldung:** `POST /v1/ping` mit Schema 4 enthält zusätzlich `tier` = `none`, `sponsor` oder `max` (nur diese drei Wörter, sonst 400). Die Integration sendet die echte Stufe – ohne Adventskalender-Tagesschlüssel und ohne Entwickler-Zugang. Ältere Schemas laufen unverändert.
+- **Dashboard** (Reiter Versionen, unter den Kennzahlen): Karten „Sponsor“ und „Sponsor Max“ (aktive Installationen, 30 Tage, mit Zugängen und Abgängen der letzten 7 Tage), „Sponsor-Anteil“ (unter den Installationen mit Angabe), „Sponsor Max im Kanal next“, die Stufen-Balken inkl. „noch keine Angabe“ (ältere Versionen) und der Verlauf der letzten 12 Wochen.
+- **Zugang** = in dieser Woche die Stufe, in der Woche davor eine andere – oder eine neue Installation. Wer vorher nur noch keine Stufe meldete (älteres Update), zählt nicht. In der ersten Woche mit Angabe gibt es noch keine Zu- und Abgänge.
+- **CSV:** `/export/sponsoren.csv` – Meldungen je Tag und Stufe (365 Tage), nur Zahlen.
+- Gezählt werden **Installationen** mit Zustimmung zur Statistik, nicht Personen. Das Dashboard zeigt nie eine Kennung dazu; „Meine Daten löschen“ entfernt die Stufe mit.
+
+Tests: zusätzlich `node --no-warnings test/test_build20.js`.

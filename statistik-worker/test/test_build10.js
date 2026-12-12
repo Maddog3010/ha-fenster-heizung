@@ -60,7 +60,7 @@ assert.ok(DASH.build >= 10);
   const ids = Array.from({ length: 6 }, ID);
   ids.forEach((id, i) => {
     const v = i < 2 ? "2026.11.5b1" : "2026.11.4.5", from = i < 3 ? 40 : 12;
-    env.DB.raw.prepare("INSERT INTO installs VALUES(?,?,?,?,?,?,?,?)").run(id, day(from), today, v, /b/.test(v) ? "beta" : "stable", 0, "ev", "2026.11");
+    env.DB.raw.prepare("INSERT INTO installs(id, first_day, last_day, version, channel, last_ts, modules, ha) VALUES(?,?,?,?,?,?,?,?)").run(id, day(from), today, v, /b/.test(v) ? "beta" : "stable", 0, "ev", "2026.11");
     for (let k = from; k >= 0; k--) env.DB.raw.prepare("INSERT INTO daily(day, id, version, channel) VALUES(?,?,?,?)").run(day(k), id, v, /b/.test(v) ? "beta" : "stable");
   });
   const bf = Z.backfill((await env.DB.prepare("SELECT day, id, version FROM daily").all()).results, today);

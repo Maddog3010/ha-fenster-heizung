@@ -24,7 +24,7 @@ const R = (id, o = {}) => ({ schema: 2, id, version: "2026.11.5b1", channel: "be
 
 // ---------------------------------------------------------------- Migration auf eine Datenbank von Build 5
 {
-  const DB = shim(); DB.exec(schema.replace(", modules TEXT, ha TEXT);", ", modules TEXT);").replace(/-- Build 6[\s\S]*$/, ""));
+  const DB = shim(); DB.exec(schema.replace(", modules TEXT, ha TEXT, tier TEXT);", ", modules TEXT);").replace(/-- Build 6[\s\S]*$/, ""));
   assert.ok(!DB.raw.prepare("PRAGMA table_info(installs)").all().some((c) => c.name === "ha"));
   DB.exec(migrate);
   assert.ok(DB.raw.prepare("PRAGMA table_info(installs)").all().some((c) => c.name === "ha"), "Spalte ha ergänzt");
