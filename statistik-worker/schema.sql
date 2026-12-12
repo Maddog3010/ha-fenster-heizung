@@ -42,3 +42,6 @@ CREATE TABLE IF NOT EXISTS rang(rid TEXT PRIMARY KEY, name TEXT NOT NULL, nkey T
   erst INTEGER NOT NULL, zuletzt INTEGER NOT NULL, versteckt INTEGER NOT NULL DEFAULT 0, verdacht INTEGER NOT NULL DEFAULT 0, geprueft INTEGER NOT NULL DEFAULT 0, gesperrt INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS rang_punkte ON rang(punkte DESC);
 CREATE INDEX IF NOT EXISTS rang_nkey ON rang(nkey);
+
+-- Build 27: Wochenwerte der Rangliste (für „Aufsteiger des Monats“ und den Pfeil beim Platz; 12 Monate)
+CREATE TABLE IF NOT EXISTS rang_wk(rid TEXT NOT NULL, wk TEXT NOT NULL, p0 INTEGER NOT NULL, p1 INTEGER NOT NULL, PRIMARY KEY(rid, wk));   -- je Woche (Montag): Punkte bei der ersten und der letzten Meldung

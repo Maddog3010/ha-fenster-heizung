@@ -357,3 +357,12 @@ Die letzten 7 Tage auf einer Seite, im Vergleich zur Woche davor. Nur Dashboard,
 - **Als Text:** derselbe Bericht als kopierbarer Text.
 - Fehlt eine Tabelle (alte Datenbank), bleibt der Abschnitt leer, die Seite funktioniert trotzdem.
 - Test: `node test/test_build26.js`.
+
+### Build 27 · Rangliste: Aufsteiger des Monats und Platz-Pfeil
+
+Erweitert die Antwort von `/v1/rang/submit` und `/v1/rang/top` um zwei Felder; alte Integrationen ignorieren sie.
+
+- **Neue Tabelle `rang_wk`** (einmal `migrate-build27.sql`; der Update-Knopf macht das selbst): je Teilnehmer und Woche (Montag) die Punkte bei der ersten und der letzten Meldung. Wird mit dem Eintrag gelöscht (Austreten, Löschen im Dashboard) und nach 12 Monaten aufgeräumt. Vor der Migration läuft alles weiter, nur ohne die neuen Felder.
+- **`monat`:** „Aufsteiger des Monats“. Gewertet werden die Punkte seit dem Montag vor 28 Tagen (also 4 bis 5 Wochen). Wer neuer ist, zählt ab seiner ersten Meldung; mitgebrachte Punkte zählen nicht. Sortiert nach Zuwachs, dann Gesamtpunkten, dann Namen; nur Zuwachs über 0, nur gewertete Teilnehmer. Enthält `top` (Platz, Name, Rang, Zuwachs, `neu`, `me`), `me` (Platz, Zuwachs) und `seit`.
+- **`me.vor`:** Platz gegenüber dem Stand am Ende der Vorwoche. Positiv = aufgestiegen, negativ = abgerutscht, `null` = damals noch nicht dabei. Näherung: Wer erst diese Woche dazukam, fehlt in der Vorwoche-Liste.
+- Test: `node test/test_build27.js`.

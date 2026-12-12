@@ -88,6 +88,51 @@ async function freeName(DB, wanted, rid) {
   return wanted.slice(0, 14) + Math.floor(Math.random() * 90000 + 10000);
 }
 
+// ---------------------------------------------------------------- Wochenwerte (Build 27)
+export const MONAT_TAGE = 28;
+export const monday = (ms) => { const d = new Date(ms), k = (d.getUTCDay() + 6) % 7; return S(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - k * dayMs); };
+/** Punkte am Ende der letzten Woche vor `wk` je Teilnehmer: Map rid → Punkte. Leer, wenn die Tabelle fehlt (vor migrate-build27.sql). */
+async function lastBefore(DB, wk) {
+  try {
+    const r = (await DB.prepare("SELECT rid, p1 FROM rang_wk w WHERE wk<? AND wk=(SELECT MAX(wk) FROM rang_wk x WHERE x.rid=w.rid AND x.wk<?)").bind(wk, wk).all()).results;
+    return new Map(r.map((x) => [x.rid, x.p1]));
+  } catch { return new Map(); }
+}
+/** Erste Meldung je Teilnehmer: Map rid → { wk, p0 }. */
+async function firstRows(DB) {
+  try {
+    const r = (await DB.prepare("SELECT rid, wk, p0 FROM rang_wk w WHERE wk=(SELECT MIN(wk) FROM rang_wk x WHERE x.rid=w.rid)").all()).results;
+    return new Map(r.map((x) => [x.rid, { wk: x.wk, p0: x.p0 }]));
+  } catch { return new Map(); }
+}
+/**
+ * Aufsteiger des Monats: Punkte der letzten 4 bis 5 Wochen (ab dem Montag vor 28 Tagen). Wer neuer ist, zählt ab seiner ersten Meldung –
+ * die Punkte, die er schon mitbringt, zählen nicht. Platz = nach Zuwachs, dann nach Gesamtpunkten, dann nach Namen.
+ */
+export function monatsliste(list, vor, erste, w0, rid) {
+  const rows = [];
+  for (const x of list) {
+    const e = erste.get(x.rid), base = vor.has(x.rid) ? vor.get(x.rid) : e ? e.p0 : x.punkte;
+    const gewinn = Math.max(0, x.punkte - base);
+    if (gewinn > 0) rows.push({ x, gewinn, neu: !!e && e.wk >= w0 && !vor.has(x.rid) });
+  }
+  rows.sort((a, b) => b.gewinn - a.gewinn || b.x.punkte - a.x.punkte || (a.x.name < b.x.name ? -1 : 1));
+  const idx = rows.findIndex((r) => r.x.rid === rid);
+  return {
+    seit: w0, tage: MONAT_TAGE,
+    top: rows.slice(0, TOP).map((r, i) => ({ platz: i + 1, name: r.x.name, rang: RAENGE[rangIndex(r.x.punkte)][0], gewinn: r.gewinn, neu: r.neu, me: r.x.rid === rid })),
+    me: { platz: idx >= 0 ? idx + 1 : null, gewinn: idx >= 0 ? rows[idx].gewinn : 0 },
+  };
+}
+/** Platz gegenüber dem Stand am Ende der Vorwoche: + = aufgestiegen, − = abgerutscht, null = damals noch nicht dabei. */
+export function platzVor(list, vorwoche, rid) {
+  if (!vorwoche.has(rid)) return null;
+  const old = list.filter((x) => vorwoche.has(x.rid)).map((x) => ({ rid: x.rid, p: vorwoche.get(x.rid), erst: x.erst, name: x.name }))
+    .sort((a, b) => b.p - a.p || a.erst - b.erst || (a.name < b.name ? -1 : 1));
+  const was = old.findIndex((x) => x.rid === rid), now = list.findIndex((x) => x.rid === rid);
+  return was < 0 || now < 0 ? null : was - now;
+}
+
 const eligible = (DB, nowMs) => DB.prepare("SELECT rid, name, punkte, erfolge, erst, start, tier FROM rang WHERE tier<>'none' AND versteckt=0 AND verdacht=0 AND gesperrt=0 AND zuletzt>=? ORDER BY punkte DESC, erst ASC, name ASC LIMIT 5000").bind(nowMs - AKTIV_TAGE * dayMs).all().then((r) => r.results);
 
 async function view(DB, rid, nowMs, extra = {}) {
@@ -97,8 +142,10 @@ async function view(DB, rid, nowMs, extra = {}) {
   const top = list.slice(0, TOP).map((x, i) => ({ platz: i + 1, name: x.name, rang: RAENGE[rangIndex(x.punkte)][0], punkte: x.punkte, erfolge: x.erfolge, seit: x.start.slice(0, 7), me: x.rid === rid }));
   const status = me.tier === "none" ? "ohne_sponsor" : me.verdacht ? "pruefung" : "ok";
   const wuerde = me.tier === "none" ? list.filter((x) => x.punkte > me.punkte || (x.punkte === me.punkte && x.erst < me.erst)).length + 1 : null;
-  const mine = { name: me.name, platz: idx >= 0 ? idx + 1 : null, punkte: me.punkte, rang: RAENGE[rangIndex(me.punkte)][0], erfolge: me.erfolge, status, wuerde_platz: wuerde, zum_naechsten: idx > 0 ? list[idx - 1].punkte - me.punkte + 1 : null };
-  return { ok: true, v: 1, teilnehmer: list.length, top, me: mine, ...extra };
+  const m0 = monday(nowMs - MONAT_TAGE * dayMs), vorwoche = await lastBefore(DB, monday(nowMs));
+  const monat = monatsliste(list, await lastBefore(DB, m0), await firstRows(DB), m0, rid);
+  const mine = { name: me.name, platz: idx >= 0 ? idx + 1 : null, vor: idx >= 0 ? platzVor(list, vorwoche, rid) : null, punkte: me.punkte, rang: RAENGE[rangIndex(me.punkte)][0], erfolge: me.erfolge, status, wuerde_platz: wuerde, zum_naechsten: idx > 0 ? list[idx - 1].punkte - me.punkte + 1 : null };
+  return { ok: true, v: 1, teilnehmer: list.length, top, me: mine, monat, ...extra };
 }
 
 export async function rangIngest(DB, path, d, nowMs) {
@@ -106,6 +153,7 @@ export async function rangIngest(DB, path, d, nowMs) {
   if (path === "/v1/rang/forget") {
     if (!d || !RID_RE.test(String(d.rid || ""))) return { code: 400, body: { ok: false } };
     await DB.prepare("DELETE FROM rang WHERE rid=?").bind(d.rid).run();
+    try { await DB.prepare("DELETE FROM rang_wk WHERE rid=?").bind(d.rid).run(); } catch { /* vor migrate-build27.sql */ }
     return { code: 200, body: { ok: true } };
   }
   if (path === "/v1/rang/top") {
@@ -135,11 +183,13 @@ export async function rangIngest(DB, path, d, nowMs) {
       geheim=excluded.geheim, stufen=excluded.stufen, tier=excluded.tier, start=excluded.start, version=excluded.version, zuletzt=excluded.zuletzt, verdacht=excluded.verdacht, geprueft=excluded.geprueft,
       erst=CASE WHEN excluded.punkte>rang.punkte THEN excluded.zuletzt ELSE rang.erst END`)
     .bind(v.rid, name, name.toLowerCase(), nclient, nfix, nflag, v.punkte, v.erfolge, Object.values(v.geheim).reduce((a, b) => a + b, 0), JSON.stringify(v.stufen), v.tier, v.start, v.version, nowMs, nowMs, ver, gepr).run();
+  try { await DB.prepare("INSERT INTO rang_wk(rid, wk, p0, p1) VALUES(?,?,?,?) ON CONFLICT(rid, wk) DO UPDATE SET p1=excluded.p1").bind(v.rid, monday(nowMs), v.punkte, v.punkte).run(); } catch { /* vor migrate-build27.sql */ }
   return { code: 200, body: await view(DB, v.rid, nowMs, { name_ok: !nflag }) };
 }
 
 export async function rangCleanup(DB, nowMs) {
   try { await DB.prepare("DELETE FROM rang WHERE zuletzt<?").bind(nowMs - KEEP_DAYS * dayMs).run(); } catch { /* vor der Migration: nichts zu tun */ }
+  try { await DB.prepare("DELETE FROM rang_wk WHERE wk<? OR rid NOT IN (SELECT rid FROM rang)").bind(S(nowMs - KEEP_DAYS * dayMs)).run(); } catch { /* vor migrate-build27.sql */ }
 }
 
 // ---------------------------------------------------------------- Dashboard (Moderation)
@@ -155,7 +205,7 @@ export async function rangDash({ DB, form, query = {}, nowMs = Date.now() }) {
     if (act === "show") { await up("UPDATE rang SET versteckt=0 WHERE rid=?"); await log(`${row.name}: eingeblendet`); return back("ok", `„${row.name}“ ist wieder sichtbar.`); }
     if (act === "ban") { await up("UPDATE rang SET gesperrt=1 WHERE rid=?"); await log(`${row.name}: gesperrt`); return back("ok", `„${row.name}“ ist gesperrt. Meldungen werden angenommen, aber nicht mehr gewertet.`); }
     if (act === "unban") { await up("UPDATE rang SET gesperrt=0 WHERE rid=?"); await log(`${row.name}: entsperrt`); return back("ok", `„${row.name}“ ist entsperrt.`); }
-    if (act === "del") { await up("DELETE FROM rang WHERE rid=?"); await log(`${row.name}: gelöscht`); return back("ok", `„${row.name}“ ist gelöscht. Beim nächsten Senden entsteht ein neuer Eintrag.`); }
+    if (act === "del") { await up("DELETE FROM rang WHERE rid=?"); await DB.prepare("DELETE FROM rang_wk WHERE rid=?").bind(rid).run().catch(() => {}); await log(`${row.name}: gelöscht`); return back("ok", `„${row.name}“ ist gelöscht. Beim nächsten Senden entsteht ein neuer Eintrag.`); }
     if (act === "rename") {
       const nm = cleanName(form.get("name"));
       if (!nm || !nameOk(nm)) return back("err", "Der Name ist nicht erlaubt (3–20 Zeichen, Buchstaben, Ziffern, Leerzeichen, Bindestrich).");
