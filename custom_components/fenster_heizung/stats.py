@@ -37,6 +37,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .fernschalter import flag_off
 from .stats_logic import _ID_RE, SCHEMA, active_modules, build_payload, channel_of, is_due, next_due
 
 _LOGGER = logging.getLogger(__name__)
@@ -182,7 +183,7 @@ class VersionStats:
             return False
 
     async def async_send(self) -> bool:
-        if not self.on or self._busy:
+        if not self.on or self._busy or flag_off(self.hass, "statistik"):   # Fernschalter
             return False
         pay = build_payload(self.id, await self._version(), self._modules(), HA_VERSION, self._tier())
         if pay is None:
