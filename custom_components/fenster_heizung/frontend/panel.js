@@ -20427,8 +20427,8 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._admin()) return "";
     const R = this._lgRg, S = this._spnS();
     if (!R) { this._lgRgLoad("get"); return ""; }
-    if (R.err && !R.payload) return "";
     const c = "#22d3ee", h = `<h4>${this._gx("trophy", 16)} Rangliste der Sponsoren</h4>`;
+    if (R.err && !R.payload) return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Gerade nicht verfügbar</span><small>Nach einem Update muss Home Assistant einmal neu gestartet werden, damit die Rangliste bereit ist.</small></span></div><div class="gbtns"><button class="btn2" data-act="lgxrgretry">Noch einmal versuchen</button></div></div>`;
     if (!R.on) {
       return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Die zehn besten Sponsoren</span><small>${S.active ? "Freiwillig: nur mit deiner Zustimmung, mit Spitzname. Es werden nur deine Erfolge-Stufen gesendet, nie Strom-, Heiz- oder Zählerwerte." : "Die Rangliste ist für aktive Sponsoren. Du kannst sie ansehen, sobald du Sponsor bist."}</small></span></div>
         <div class="gbtns"><button class="btn2 pri" data-act="lgxrgjoin" ${S.active ? "" : "disabled"}>Mitmachen …</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button></div></div>`;
@@ -20473,6 +20473,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "lgxrgname") { this._modal = { type: "lgrgname" }; this._renderModal(); }
     else if (a === "lgxrgnameok") { const n = val(); this._lgRgLoad("name", n).then(() => { this._modal = null; this._renderModal(); }); }
     else if (a === "lgxrgdata") { this._modal = { type: "lgrgdata" }; this._renderModal(); }
+    else if (a === "lgxrgretry") { this._lgRg = null; this._render(); }
     else if (a === "lgxrgref") { this._lgRgLoad("refresh"); }
     else if (a === "lgxrgleave") { this._modal = { type: "lgrgleave" }; this._renderModal(); }
     else if (a === "lgxrgleaveok") { this._lgRgLoad("leave").then((r) => { this._modal = { type: "lgrgleave", done: true, gone: !r || r["server_gelöscht"] !== false }; this._renderModal(); }); }
