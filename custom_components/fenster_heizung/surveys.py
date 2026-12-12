@@ -26,6 +26,7 @@ from homeassistant.helpers.storage import Store
 
 from . import surveys_logic as L
 from .const import DOMAIN
+from .fernschalter import flag_off
 from .stats_logic import _ID_RE, active_modules, channel_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -170,7 +171,7 @@ class Surveys:
             return 0, None
 
     async def async_fetch(self) -> bool:
-        if not self.on or self._fetching:
+        if not self.on or self._fetching or flag_off(self.hass, "umfragen"):   # Fernschalter
             return False
         self._fetching = True
         try:
