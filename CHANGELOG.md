@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n63] - 2026-12-12
+
+Dreiundsechzigste next-Version nach Stabil 2026.12.1: Kilometerstand je Ladung auch in der Liste „Ladungen“.
+
+### Neu
+- **Modul 8 · Kilometerstand in „Ladungen“:** In der Liste „Ladungen“ steht der Kilometerstand jetzt auch unter dem Fahrzeug, neben Karte und Notiz. Ladungen von vor 2026.12.2n62 haben keinen Stand, er kommt ab der nächsten Ladung dazu.
+
 ## [2026.12.2n62] - 2026-12-12
 
 Zweiundsechzigste next-Version nach Stabil 2026.12.1: Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung.
