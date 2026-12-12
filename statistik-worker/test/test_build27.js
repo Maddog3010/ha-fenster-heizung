@@ -3,15 +3,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { DASH } from "../src/worker.js";
 import { RANG_KAT } from "../src/rang_katalog.js";
-import { rangIngest, rangCleanup, monday, monatsliste, platzVor, KEEP_DAYS } from "../src/rang.js";
+import { rangIngest as rangIngestRaw, rangCleanup, monday, monatsliste, platzVor, KEEP_DAYS } from "../src/rang.js";
 import { CHECKS } from "../src/system.js";
 import { shim } from "./d1shim.js";
+import { makeKey, fakeFetch, TEST_PUB } from "./rangkey.js";
+const rangIngest = (DB, p, d, t) => rangIngestRaw(DB, p, d, t, { pub: TEST_PUB, fetcher: fakeFetch() });
+const keyOf = (i, tier) => (tier === "none" ? {} : { key: makeKey({ id: String(i).padStart(4, "0"), s: tier }) });
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
 const DAY = 86400000, NOW = Date.UTC(2026, 11, 9, 12, 0, 0);          // Mittwoch, 9.12.2026
 const rid = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const staged = Object.keys(RANG_KAT).filter((k) => RANG_KAT[k][0] === 4);
-const msg = (i, { k = 3, bonus = 0, tier = "sponsor", name = "" } = {}) => ({ schema: 1, rid: rid(i), name, version: "2026.12.2", katalog: 1, start: "2026-02-01", tier, stufen: Object.fromEntries(staged.slice(0, k).map((id) => [id, 4])), geheim: {}, bonus, challenge: 0 });
+const msg = (i, { k = 3, bonus = 0, tier = "sponsor", name = "" } = {}) => ({ schema: 1, rid: rid(i), name, version: "2026.12.2", katalog: 1, start: "2026-02-01", tier, ...keyOf(i, tier), stufen: Object.fromEntries(staged.slice(0, k).map((id) => [id, 4])), geheim: {}, bonus, challenge: 0 });
 const sub = (DB, i, o, at) => rangIngest(DB, "/v1/rang/submit", msg(i, o), at);
 const top = async (DB, i, at = NOW) => (await rangIngest(DB, "/v1/rang/top", { rid: rid(i) }, at)).body;
 
