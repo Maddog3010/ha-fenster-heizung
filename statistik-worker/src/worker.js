@@ -11,16 +11,17 @@
 import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
-import { REL_MAX_BODY, REL_CSS, relIngest, relDash } from "./release.js";
+import { REL_MAX_BODY, REL_CSS, relIngest, relDash, kvGet, kvSet } from "./release.js";
+import { detCompute, detHtml, DET_CSS, ghIssue, dbErrIssue } from "./detektiv.js";
 import { radarLoad, radarHtml, RADAR_CSS } from "./radar.js";
 import { flagsPublic, flagsDash, FLAGS_CSS } from "./flags.js";
 import { UPD_MAX_BODY, UPD_CSS, updIngest, updDash, updAuto } from "./update.js";
 import { THEME_VARS, THEME_CSS, THEME_BTN, banHtml, sparkSvg, themeOf } from "./design.js";
 import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } from "./sponsor.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
-import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
+import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 23, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 24, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
@@ -524,7 +525,7 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
 ${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
@@ -610,6 +611,17 @@ async function dashboard(req, env, url) {
       if (!(await dbErrSplit(env.DB, kid))) return json(404, { ok: false });
       return new Response(null, { status: 303, headers: { location: `/fehler/${fm[1]}`, "cache-control": "no-store" } });
     }
+    if (act === "issue") {   /* Build 24: GitHub-Issue per Klick (Secret GH_TOKEN) */
+      const D = await errLoadOne(env.DB, fm[1], today);
+      if (!D) return json(404, { ok: false });
+      const to = D.redirect || fm[1], g = D.g || (await errLoadOne(env.DB, to, today)).g, back = (t, m) => kvSet(env.DB, "det_msg", { t, m, fp: to }).then(() => new Response(null, { status: 303, headers: { location: `/fehler/${to}`, "cache-control": "no-store" } }));
+      const D2 = D.redirect ? await errLoadOne(env.DB, to, today) : D;
+      if (g.issue) return back("err", `Für diesen Fehler ist schon Issue #${g.issue} eingetragen.`);
+      const res = await ghIssue(env, issueParts(D2));
+      if (res.err) return back("err", res.err + " Du kannst das Issue weiter über „GitHub-Issue anlegen (vorausgefüllt)“ erstellen.");
+      await dbErrIssue(env.DB, to, res.number);
+      return back("ok", `Issue #${res.number} wurde angelegt und beim Fehler eingetragen.`);
+    }
     const st = validStatus(form);
     if (!st) return json(400, { ok: false });
     if (!(await dbErrStatus(env.DB, fm[1], st, Date.now()))) return json(404, { ok: false });
@@ -624,13 +636,15 @@ async function dashboard(req, env, url) {
   if (fm && fm[1]) {
     const D = await errLoadOne(env.DB, fm[1], today);
     if (D && D.redirect) return new Response(null, { status: 302, headers: { location: `/fehler/${D.redirect}`, "cache-control": "no-store" } });
+    if (D && !D.redirect) { const m = await kvGet(env.DB, "det_msg"); if (m && m.fp === fm[1]) { D.msg = m; await env.DB.prepare("DELETE FROM syskv WHERE k='det_msg'").run().catch(() => {}); } }
     return D ? html(withWarn(page("Fehler · Strom &amp; Wärme", errRenderOne(D, env.GITHUB_REPO), today, (await errLoad(env.DB, today, 7)).week), chk)) : html(page("Fehler · Strom &amp; Wärme", '<div class="c"><div class="empty">Diesen Fehler gibt es nicht (mehr).</div></div>', today), 404);
   }
   if (fm) {
     const q = {}; for (const k of ["tage", "mod", "src", "neu", "alle", "ign", "ver"]) { const v = url.searchParams.get(k); if (v) q[k] = v.slice(0, 40); }
     if (q.ver && !VER_RE.test(q.ver)) delete q.ver;
-    const days = [30, 90].includes(+q.tage) ? +q.tage : 7, er = await errLoad(env.DB, today, days);
-    return html(withWarn(page("Fehler · Strom &amp; Wärme", errRender(er, q), today, er.week), chk));
+    const days = [30, 90].includes(+q.tage) ? +q.tage : 7, er = await errLoad(env.DB, today, days, true);
+    const det = q.ver ? "" : detHtml(detCompute({ rows: er.rows, dd: er.dd, today }), { canIssue: !!env.GH_TOKEN });   /* Build 24 */
+    return html(withWarn(page("Fehler · Strom &amp; Wärme", det + errRender(er, q), today, er.week), chk));
   }
   if (xm) return exportCsv(env.DB, xm[1], today);
   const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7);
