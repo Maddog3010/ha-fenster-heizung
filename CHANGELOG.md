@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.9] - 2026-12-12
+
+Ergänzung für Stabil 2026.12.1: Die Versions-Statistik meldet die Sponsor-Stufe, das Dashboard zählt Sponsoren.
+
+### Neu
+- **Versions-Statistik · Sponsor-Stufe (Schema 4):** Die anonyme Meldung enthält ein Feld mehr: `tier` mit genau einem der drei Wörter `none`, `sponsor` oder `max`. Kein Name, kein Schlüssel, kein GitHub-Konto. Tagesschlüssel aus dem Adventskalender und der Entwickler-Zugang zählen nicht mit. Der Dialog „Gesendete Daten“ und die Datenschutz-Erklärung zeigen das Feld.
+- **Statistik-Worker Build 20 · Sponsor-Zahlen:** Im Reiter Versionen stehen jetzt die Anzahl der Sponsor- und Sponsor-Max-Installationen (mit Zugängen und Abgängen der Woche), der Sponsor-Anteil, wie viele Sponsor-Max die next-Version nutzen, die Stufen-Balken inklusive „noch keine Angabe“ und ein 12-Wochen-Verlauf mit CSV-Export. Nur Zahlen, nie eine Kennung. Vor dem Veröffentlichen einmal `migrate-build20.sql` ausführen.
+
 ## [2026.12.1.8] - 2026-12-11
 
 Hotfix für Stabil 2026.12.1: Bilder im Support-Chat auch in Safari.

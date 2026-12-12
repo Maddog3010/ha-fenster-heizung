@@ -299,6 +299,16 @@ class SponsorManager:
             return st.get("tier", "sponsor")
         return "max" if self.priv and not self.dev_off else ""
 
+    def stats_tier(self) -> str:
+        """Echte Stufe für die anonyme Versions-Statistik: 'none' · 'sponsor' · 'max'.
+        Ohne Tagesschlüssel aus dem Adventskalender und ohne den Entwickler-Zugang (beide würden die Zahl verfälschen)."""
+        from .stats_logic import tier_of_status
+
+        try:
+            return tier_of_status(self.combined())
+        except Exception:  # noqa: BLE001
+            return "none"
+
     def push(self) -> None:
         """Dashboard informieren, dass sich die Stufe geändert hat (Tagesschlüssel)."""
         try:
