@@ -334,3 +334,15 @@ Oben im Reiter „Fehler“ steht eine Karte mit Hinweisen, die sonst Handarbeit
 - **Wieder da:** als behoben markiert, taucht aber in der Fix-Version oder neuer wieder auf.
 
 Für „Issue anlegen“ braucht das Worker-Secret `GH_TOKEN` zusätzlich das Recht **Issues: Read and write** für das Repo (heute reicht es nur für die Action). Ohne das Recht zeigt der Worker die GitHub-Meldung an; das vorausgefüllte „GitHub-Issue anlegen“ auf der Fehlerseite geht weiter. Ohne `GH_TOKEN` fehlt der Knopf in der Karte.
+
+### Build 25 · Rangliste der Erfolge (Reiter „Rangliste“)
+
+Server-Seite der freiwilligen Rangliste der besten 10 (Konzept: „Rangliste der Erfolge“). **Vor dem Veröffentlichen einmal ausführen:**
+`npx wrangler d1 execute stats --remote --file=migrate-build25.sql` (neue Tabelle `rang`, nichts wird verändert). Das Update-Dashboard spielt sie selbst ein.
+
+- `POST /v1/rang/submit` – Spitzname, erreichte Stufen je Erfolg, Anzahl geheimer Erfolge je Wertung, Start, Sponsor-Stufe. Der Worker **rechnet die Punkte aus den Stufen neu** (Katalog in `src/rang_katalog.js`) und prüft Stufen, Bonus (höchstens 650) und Challenge-Punkte. Antwort: Top 10, eigener Platz, Teilnehmerzahl.
+- `POST /v1/rang/top` – nur Rangliste holen (nur mit bekannter Zufallskennung). `POST /v1/rang/forget` – Eintrag löschen.
+- Gewertet werden Sponsoren, die in den letzten 90 Tagen gesendet haben. Reihenfolge: Punkte, bei Gleichstand wer sie zuerst hatte. Ohne Sponsoring: gespeichert, „du hättest Platz …“. Ohne Meldung seit 12 Monaten wird der Eintrag gelöscht.
+- Auffällig (erste Meldung mit mehr Punkten als in dieser Zeit denkbar, Sprung über 1.500 Punkte, über 19.000 Punkte) wartet im Reiter **Rangliste** auf „Freigeben“. Dort auch: verstecken, umbenennen, sperren, löschen.
+- Namen: Wunsch oder automatisch (z. B. „Sonnenfuchs“), Wortfilter, eindeutig (Sonnenfuchs2). Das Flag `rangliste` im Reiter Flags schaltet das Senden zentral ab.
+- **Katalog aktualisieren**, wenn sich die Erfolge in der Integration ändern: `python3 tools/rang_katalog_erzeugen.py <erfolge_katalog.py> <erfolge_geheim.py> > src/rang_katalog.js` (Dateien aus `custom_components/fenster_heizung/kern/` im Zweig next).

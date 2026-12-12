@@ -35,3 +35,10 @@ CREATE TABLE IF NOT EXISTS err_logs(rid TEXT PRIMARY KEY, day TEXT NOT NULL, ts 
 CREATE INDEX IF NOT EXISTS err_logs_day ON err_logs(day);
 -- Build 16: Screenshots in Umfragen
 CREATE TABLE IF NOT EXISTS survey_images(id TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
+
+-- Build 25: Rangliste der Erfolge (freiwillig, Zufallskennung nur für die Rangliste; ohne Meldung 12 Monate lang wird der Eintrag gelöscht)
+CREATE TABLE IF NOT EXISTS rang(rid TEXT PRIMARY KEY, name TEXT NOT NULL, nkey TEXT NOT NULL, nclient TEXT NOT NULL DEFAULT '', nfix INTEGER NOT NULL DEFAULT 0, nflag INTEGER NOT NULL DEFAULT 0,
+  punkte INTEGER NOT NULL, erfolge INTEGER NOT NULL, geheim INTEGER NOT NULL DEFAULT 0, stufen TEXT NOT NULL, tier TEXT NOT NULL, start TEXT NOT NULL, version TEXT NOT NULL,
+  erst INTEGER NOT NULL, zuletzt INTEGER NOT NULL, versteckt INTEGER NOT NULL DEFAULT 0, verdacht INTEGER NOT NULL DEFAULT 0, geprueft INTEGER NOT NULL DEFAULT 0, gesperrt INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rang_punkte ON rang(punkte DESC);
+CREATE INDEX IF NOT EXISTS rang_nkey ON rang(nkey);
