@@ -14,7 +14,7 @@ export const AKTIV_TAGE = 90;                  // ohne Meldung so lange fällt m
 export const KEEP_DAYS = 365;                  // ohne Meldung so lange bleibt der Eintrag, dann wird er gelöscht
 const START_MIN = "2026-01-01";
 const RID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const VER_RE = /^[0-9.b]{5,24}$/;
+const VER_RE = /^\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d{1,2})?(?:[bn]\d{1,3})?$/;   // auch Beta (b) und next (n): 2026.12.2n66
 const TIERS = ["none", "sponsor", "max"];
 const dayMs = 86400000;
 const S = (ms) => new Date(ms).toISOString().slice(0, 10);
