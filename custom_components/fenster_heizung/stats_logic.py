@@ -4,7 +4,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-SCHEMA = 3                 # Build 6: zusätzlich die Home-Assistant-Version ohne Patch-Stufe („2026.11“)
+SCHEMA = 4                 # Build 6: zusätzlich die Home-Assistant-Version ohne Patch-Stufe („2026.11“) · Build 20: dazu die Sponsor-Stufe
+TIERS = ("none", "sponsor", "max")   # echte Stufe: ohne Adventskalender-Tagesschlüssel, ohne Entwickler-Zugang
 # Module, deren Ein/Aus-Zustand gemeldet wird (Kurzzeichen wie in der Oberfläche). Eigene Erweiterungen (x…) nie.
 MODULE_KEYS = ("ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "ef")
 INTERVAL = 23 * 3600      # frühestens nach 23 Stunden wieder melden (Fehlversuche zählen mit)
@@ -29,12 +30,23 @@ def ha_minor(ha: Any) -> str:
     return f"{m.group(1)}.{int(m.group(2))}" if m else ""
 
 
-def build_payload(inst_id: str, version: str, modules: Any = None, ha: Any = "") -> dict[str, Any] | None:
+def clean_tier(tier: Any) -> str:
+    """Nur „none“, „sponsor“ oder „max“ – alles andere wird zu „none“ (nie ein Name, nie ein Schlüssel)."""
+    return tier if isinstance(tier, str) and tier in TIERS else "none"
+
+
+def tier_of_status(st: Any) -> str:
+    """Aus dem Sponsor-Status (Schlüssel/GitHub, ohne Tagesschlüssel und ohne Entwickler-Zugang) die Stufe für die Statistik.
+    Nur ein gültiger Status zählt; alles andere – auch unbekannte Werte – ist „none“."""
+    return clean_tier(st.get("tier")) if isinstance(st, dict) and st.get("ok") is True else "none"
+
+
+def build_payload(inst_id: str, version: str, modules: Any = None, ha: Any = "", tier: Any = "none") -> dict[str, Any] | None:
     """Die komplette Meldung – oder None, wenn Kennung oder Version nicht gültig sind (dann wird nichts gesendet)."""
     if not _ID_RE.match(inst_id or "") or not _VER_RE.match(version or ""):
         return None
     mods = [k for k in MODULE_KEYS if isinstance(modules, (list, tuple, set)) and k in modules]
-    return {"schema": SCHEMA, "id": inst_id, "version": version, "channel": channel_of(version), "modules": mods, "ha": ha_minor(ha)}
+    return {"schema": SCHEMA, "id": inst_id, "version": version, "channel": channel_of(version), "modules": mods, "ha": ha_minor(ha), "tier": clean_tier(tier)}
 
 
 def next_due(last_ok: float, last_try: float) -> float:

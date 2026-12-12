@@ -12,14 +12,15 @@ import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, l
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
 import { REL_MAX_BODY, REL_CSS, relIngest, relDash } from "./release.js";
+import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } from "./sponsor.js";
 import { wishList, wishVote, wishIdea, wishForget, WISH_MAX_BODY, wishDash } from "./wuensche.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 19, patch: 2, date: "2026-12-11" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 20, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
-export const SCHEMAS = [1, 2, 3];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“
+export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
 export const MODULES = { ww: "2 Warmwasser", en: "3 Energie", gs: "4 Gerätestrom", lu: "5 Lüftung", rb: "6 Rollläden", wp: "7 Wärmepumpe", ev: "8 E-Auto", wx: "9 Wetter", ga: "10 Garten", sf: "11 Sicherheit", pl: "12 Pool & Sauna", bt: "13 Batterie", dt: "14 Stromtarif", wa: "15 Wartung", sp: "16 Prognose", ef: "19 Hausfluss" };
 const MAX_BODY = 1024;
 const PING_MIN_GAP = 3600;
@@ -49,6 +50,11 @@ export function validPing(d) {
   if (channel !== channelOf(version)) return null;
   let modules = null; // null = Schema 1 / nicht gemeldet
   let ha = null;      // null = vor Schema 3 / nicht gemeldet
+  let tier = null;    // null = vor Schema 4 / nicht gemeldet; sonst none | sponsor | max (Build 20)
+  if (d.schema >= 4) {
+    if (typeof d.tier !== "string" || !TIERS.includes(d.tier)) return null;
+    tier = d.tier;
+  }
   if (d.schema >= 3) {
     if (d.ha != null && d.ha !== "" && (typeof d.ha !== "string" || !/^\d{4}\.\d{1,2}$/.test(d.ha))) return null;
     ha = d.ha ? d.ha.replace(/\.0(\d)$/, ".$1") : null;
@@ -59,7 +65,7 @@ export function validPing(d) {
     if (!Array.isArray(m) || m.length > keys.length || m.some((x) => typeof x !== "string" || !keys.includes(x))) return null;
     modules = keys.filter((k) => m.includes(k)).join(","); // feste Reihenfolge, Duplikate fallen weg
   }
-  return { id, version, channel, modules, ha };
+  return { id, version, channel, modules, ha, tier };
 }
 
 // ---------------------------------------------------------------- Datum (UTC, als Text JJJJ-MM-TT)
@@ -79,6 +85,16 @@ export async function dbPing(DB, p, nowMs) {
     "INSERT INTO installs(id, first_day, last_day, version, channel, last_ts, modules, ha) VALUES(?,?,?,?,?,?,?,?) " +
     "ON CONFLICT(id) DO UPDATE SET last_day=excluded.last_day, version=excluded.version, channel=excluded.channel, last_ts=excluded.last_ts, modules=excluded.modules, ha=excluded.ha"
   ).bind(p.id, day, day, p.version, p.channel, now, p.modules, p.ha ?? null);
+  try {   /* Build 20: dazu die Sponsor-Stufe (Spalte tier) – ohne migrate-build20.sql geht es unten wie bisher weiter */
+    await DB.batch([
+      DB.prepare(
+        "INSERT INTO installs(id, first_day, last_day, version, channel, last_ts, modules, ha, tier) VALUES(?,?,?,?,?,?,?,?,?) " +
+        "ON CONFLICT(id) DO UPDATE SET last_day=excluded.last_day, version=excluded.version, channel=excluded.channel, last_ts=excluded.last_ts, modules=excluded.modules, ha=excluded.ha, tier=excluded.tier"
+      ).bind(p.id, day, day, p.version, p.channel, now, p.modules, p.ha ?? null, p.tier ?? null),
+      DB.prepare("INSERT OR REPLACE INTO daily(day, id, version, channel, modules, tier) VALUES(?,?,?,?,?,?)").bind(day, p.id, p.version, p.channel, p.modules, p.tier ?? null),
+    ]);
+    return "ok";
+  } catch { /* Spalte fehlt noch */ }
   try {   /* Build 11: Module auch in der Tagesliste (für „Modul-Nutzung im Verlauf“) */
     await DB.batch([ins(), DB.prepare("INSERT OR REPLACE INTO daily(day, id, version, channel, modules) VALUES(?,?,?,?,?)").bind(day, p.id, p.version, p.channel, p.modules)]);
   } catch {   /* vor migrate-build11.sql: ohne Spalte – eine Meldung darf daran nie scheitern */
@@ -319,7 +335,7 @@ export function render(r, retention = "180", x = {}) {
 <div class="c"><div class="t">Neu diese Woche</div><div class="n">+${r.new7}</div><div class="s">${r.inactive} Installationen seit &gt;14 Tagen inaktiv</div></div>
 <div class="c"><div class="t">Auf neuester Version</div><div class="n">${r.newest_share} %</div><div class="s">${e(r.newest || "–")}</div></div>
 <div class="c"><div class="t">Update-Tempo</div><div class="n">${e(t50)}</div><div class="s">bis 50 % einer neuen Version nutzen</div></div></div>
-<div class="g"><div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Versionen aktuell</h2><a class="csv" href="/export/versionen.csv">CSV</a></div><div class="u">${r.a30} aktive Installationen (30 Tage)</div>${bars(r.versions.slice(0, 8), VCOL, 96, (v) => `/version/${encodeURIComponent(v)}`)}</div>
+${x.sp !== undefined ? sponsorHtml(x.sp) : ""}<div class="g"><div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Versionen aktuell</h2><a class="csv" href="/export/versionen.csv">CSV</a></div><div class="u">${r.a30} aktive Installationen (30 Tage)</div>${bars(r.versions.slice(0, 8), VCOL, 96, (v) => `/version/${encodeURIComponent(v)}`)}</div>
 <div class="c"><h2>Verlauf: Versionen pro Woche</h2><div class="u">Neueste Version je Installation und Woche</div>${columns(r.weeks, r.week_versions, r.rel, r.week_from)}<div class="l">${legend}${(r.rel || []).length ? '<span><i style="background:#d95926"></i>neue Version erschienen</span>' : ""}</div></div>
 <div class="c"><h2>Kanal &amp; Aktivität</h2><div class="u">Kanal (30 Tage)</div>${kan}<div class="u" style="margin-top:10px">Zuletzt gesehen</div>${bars(r.seen, "#3987e5", 78)}</div>
 <div class="c"><h2>Update-Tempo</h2><div class="u">Anteil auf neuer Version nach x Tagen</div>${curvesSvg(r.curves)}</div>
@@ -385,6 +401,7 @@ export async function exportCsv(DB, name, today) {
     if (name === "verloren") return csvRes(name, csv(["Version", "aktualisiert", "verstummt", "Anteil %", "jünger als 7 Tage"], B.lost.map((x) => [x.v, x.upd, x.lost, pc(x.q), x.open])));
     return csvRes(name, csv(["neu in Woche ab", "neu", ...B.coh.ks.map((k) => `aktiv nach ${k} Wo. %`)], B.coh.rows.map((x) => [x.week, x.n, ...x.ret.map(pc)])));
   }
+  if (name === "sponsoren") return csvRes(name, csv(SPONSOR_CSV_HEAD, await sponsorCsvRows(DB, today)));   /* Build 20 */
   const r = await loadAndCompute(DB, today);
   if (name === "versionen") return csvRes(name, csv(["Version", "Kanal", "Installationen 30 Tage", "Anteil %"], r.versions.map(([v, n]) => [v, channelOf(v) === "beta" ? "Beta" : "Stabil", n, r.a30 ? pc(n / r.a30) : null])));
   if (name === "ha") return csvRes(name, csv(["Home Assistant", "Installationen", "diese oder neuer %"], r.ha.rows));
@@ -591,8 +608,8 @@ async function dashboard(req, env, url) {
   if (xm) return exportCsv(env.DB, xm[1], today);
   const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7);
   await snapToday(env.DB, today, r, er.reife.list);   /* Build 10: Tageswert speichern (einmal am Tag reicht, mehrfach schadet nicht) */
-  const ex = await build10Data(env.DB, today);
-  return html(withWarn(render(r, env.RETENTION_DAYS || "180", { week: er.week, lag: laggards(er.rows, r.versions), ...ex }), chk));
+  const ex = await build10Data(env.DB, today), sp = await sponsorLoad(env.DB, today);   /* Build 20 */
+  return html(withWarn(render(r, env.RETENTION_DAYS || "180", { week: er.week, lag: laggards(er.rows, r.versions), sp, ...ex }), chk));
 }
 
 export default {
