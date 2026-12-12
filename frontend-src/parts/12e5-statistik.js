@@ -51,8 +51,8 @@
       return wrap(`${ic("chart", 18)} Hilf mit, Strom &amp; Wärme besser zu machen`, "",
         `<p class="stsp">Darf die Integration anonym mitteilen, welche Version du nutzt und welche Module eingeschaltet sind? Es werden <b>nur diese Angaben</b> erhoben – sonst nichts.</p>
          <div class="stsbox"><b class="stsh">Das wird gesendet (höchstens 1× pro Tag)</b>
-           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li></ul></div>
-         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
+           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li><li>Sponsor-Stufe: nur „none“, „sponsor“ oder „max“ – ohne Namen und ohne Schlüssel</li></ul></div>
+         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, Sponsor-Name oder -Schlüssel, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
          <div class="stslks"><button class="lnk" data-act="stsdata">Gesendete Daten ansehen</button><span>·</span>${link}</div>
          <div class="gbtns"><button class="btn2 pri" data-act="stsyes">Ja, teilnehmen</button><button class="btn2" data-act="stsno">Nein danke</button></div>
          <div class="mut sm" style="text-align:center;margin:2px 0 0">Jederzeit änderbar: Einstellungen → System → Versions-Statistik</div>`, "stsno");
@@ -65,6 +65,7 @@
          <div><span>Nächste Meldung</span><b>${esc(when(S.next, true))}</b></div>
          <div><span>Version · Kanal</span><b>${esc(S.version)} · ${S.channel === "beta" ? "Beta" : "Stabil"}</b></div>
          <div><span>Aktive Module</span><b>${esc(((S.payload && S.payload.modules) || []).join(", ") || "–")}</b></div>
+         <div><span>Sponsor-Stufe</span><b>${esc({ none: "keine", sponsor: "Sponsor", max: "Sponsor Max" }[(S.payload && S.payload.tier) || "none"] || "keine")}</b></div>
          <div><span>Kennung</span><b>${esc(S.id)}</b></div></div>
        <div class="gbtns"><button class="btn2 pri" data-act="stsdata">Gesendete Daten ansehen</button></div>
        <div class="gbtns"><button class="btn2" data-act="stssend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button><button class="btn2" data-act="stsreset">Kennung zurücksetzen</button></div>
