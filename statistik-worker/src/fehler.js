@@ -293,7 +293,7 @@ export function errDetail(g, hits, todayStr, rel = []) {
   const days = Array.from({ length: 30 }, (_, i) => { const d = S(today - (29 - i) * dayMs); const hs = hits.filter((h) => h.day === d); return { d, inst: new Set(hs.map((h) => h.rid)).size, n: hs.reduce((a, h) => a + h.n, 0) }; });
   return { rel: releaseMarks(rel, days[0].d, todayStr), g, inst: new Set(hits.map((h) => h.rid)).size, hits: hits.reduce((a, h) => a + h.n, 0), vers: cnt("version").sort((a, b) => vcmp(b.k, a.k)), ha: cnt("ha").sort((a, b) => b.inst - a.inst), ch: cnt("channel"), days };
 }
-export async function errLoad(DB, todayStr, days) {
+export async function errLoad(DB, todayStr, days, raw = false) {
   const M = applyMerges((await DB.prepare("SELECT fp, src, mod, kind, where_ AS \"where\", msg, first_day, last_day, status, fixed_in, issue, status_day FROM err_groups").all()).results,
     (await DB.prepare("SELECT day, fp, rid, version, channel, ha, n FROM err_hits").all()).results, await loadMerges(DB));   /* Build 8 */
   const groups = M.groups, hits = M.hits;
@@ -301,6 +301,7 @@ export async function errLoad(DB, todayStr, days) {
   r.reife = releaseReady(r.rows, hits, dd, await loadReleases(DB), todayStr);   /* Build 6 */
   r.mods = modErrors(r.rows, hits, dd, todayStr);
   r.ham = haMatrix(r.rows, hits, dd, todayStr);   /* Build 9 */
+  if (raw) r.dd = dd;   /* Build 24: Rohdaten für den Fehler-Detektiv */
   r.week.reife = r.reife.top ? { v: r.reife.top.v, amp: r.reife.top.amp } : null;
   return r;
 }
@@ -358,13 +359,16 @@ export function errRender(r, q = {}) {
     ${(r.intro || []).length ? `<div class="flt"><span class="u" style="margin:4px 4px 0 2px">Neu in Version:</span>${ln("ver", "", "alle", !q.ver)}${r.intro.map(([v, n]) => ln("ver", v, `${vshort(v)} · ${n}`, q.ver === v)).join("")}</div>` : ""}
     ${body}</div>${!q.ver && r.mods ? `<div class="g">${modErrHtml(r.mods)}${r.ham ? haMatrixHtml(r.ham) : ""}</div>` : ""}`;
 }
-export function issueUrl(D, repo = "Maddog3010/ha-fenster-heizung") {
+export function issueParts(D) {
   const g = D.g, src = SRC[g.src];
   const title = `[${g.mod}] ${g.kind}: ${g.msg || ""}`.slice(0, 120);
   const body = [`**${g.mod} · ${src}**`, "", "```", `${g.kind}: ${g.msg || "–"}`, g.where ? `Stelle: ${g.where}` : "", "```", "",
     `- Fehler-ID: \`${g.fp}\``, `- Zuerst ${g.first_day}, zuletzt ${g.last_day}`, `- Betroffen: ${D.inst} Installationen, ${D.hits}× (letzte 90 Tage)`,
     `- Versionen: ${D.vers.map((x) => `${x.k} (${x.inst})`).join(", ")}`, `- Home Assistant: ${D.ha.map((x) => `${x.k} (${x.inst})`).join(", ")}`, "", "_Aus der Fehler-Statistik (anonyme, bereinigte Fehlerberichte)._"].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
-  return `https://github.com/${repo}/issues/new?${new URLSearchParams({ title, body })}`;
+  return { title, body };
+}
+export function issueUrl(D, repo = "Maddog3010/ha-fenster-heizung") {
+  return `https://github.com/${repo}/issues/new?${new URLSearchParams(issueParts(D))}`;
 }
 function mergeHtml(D) {
   const g = D.g, kids = g.merged || [], c = D.cand || [];
@@ -387,7 +391,8 @@ export function errRenderOne(D, repo) {
   const xOf = (d) => { const i = D.days.findIndex((x) => x.d === d); return i < 0 ? null : i * 20 + 1; };
   const chart = `<svg viewBox="0 -14 600 104">${markSvg(D.rel || [], xOf, -4, 80, -6)}${D.days.map((x, i) => `<rect x="${i * 20 + 2}" y="${80 - (x.inst / mx) * 70}" width="16" height="${(x.inst / mx) * 70 + 1}" rx="2" fill="${x.inst ? "var(--red)" : "var(--line)"}"><title>${fd(x.d)} · ${x.inst} Installationen · ${x.n}×</title></rect>`).join("")}<text x="2" y="89" fill="var(--mut)" font-size="9">${fd(D.days[0].d)}</text><text x="598" y="89" fill="var(--mut)" font-size="9" text-anchor="end">heute</text></svg>`;
   const mini = (rows, t) => `<table class="mini">${rows.map((x) => `<tr><td>${e(t ? t(x.k) : x.k)}</td><td class="num">${x.inst} Inst.</td><td class="num">${x.n}×</td></tr>`).join("")}</table>`;
-  return `<div class="c"><div class="flt"><a href="/fehler">← alle Fehler</a></div><h2 class="m">${e(g.kind)}: ${e(g.msg || "–")}</h2><div class="u">Fehler-ID ${e(g.fp)}</div>
+  const flash = D.msg ? `<div class="c" style="border-left:4px solid ${D.msg.t === "err" ? "#f87171" : "#34d399"}">${e(D.msg.m)}</div>` : "";
+  return `${flash}<div class="c"><div class="flt"><a href="/fehler">← alle Fehler</a></div><h2 class="m">${e(g.kind)}: ${e(g.msg || "–")}</h2><div class="u">Fehler-ID ${e(g.fp)}</div>
     <div class="kv"><span>Modul · Quelle</span><b>${e(g.mod)} · ${e(SRC[g.src])}</b><span>Stelle</span>${chainHtml(g, D.chain)}${devHtml(D.dev)}<span>Zuerst · zuletzt</span><b>${e(g.first_day)} · ${e(g.last_day)}</b>
     <span>Betroffen</span><b>${D.inst} Installationen · ${D.hits}× (letzte ${ERR_KEEP_DAYS} Tage)</b><span>Kanal</span><b>${D.ch.map((x) => `${x.k === "beta" ? "Beta" : "Stabil"} ${x.inst}`).join(" · ")}</b></div></div>
     ${st}<div class="g"><div class="c"><h2>Verlauf</h2><div class="u">Installationen pro Tag, 30 Tage${(D.rel || []).length ? " · orange: neue Version erschienen" : ""}</div>${chart}</div>
