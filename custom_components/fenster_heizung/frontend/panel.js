@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]},{"v":"2026.12.2n62","d":"2026-12-12","t":["Modul 8 · Kilometerstand je Ladung","Modul 8 · Hinweis bei Kilometer-Sprung","Modul 8 · Kilometerstände nachtragen"],"c":[]},{"v":"2026.12.2n61","d":"2026-12-11","t":["Modul 20 · Alle Einträge (Fahrtkosten)","Modul 20 · Eintrag bearbeiten"],"c":[]},{"v":"2026.12.2n60","d":"2026-12-11","t":["Modul 8 · Statistik anpassen","Modul 8 · Laden unterwegs ändern","Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n59","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n58","d":"2026-12-11","t":["Behoben: Kopfleiste · Farbverlauf aus der Lounge"],"c":[]},{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n56","d":"2026-12-11","t":["Behoben: Sponsor-Lounge · Einstellungen speichern","Behoben: Kopfleiste · Signatur immer darunter","Behoben: Kopfleiste · Beschreibung und Versions-Pille"],"c":[]}];
+const REL = [{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]},{"v":"2026.12.2n62","d":"2026-12-12","t":["Modul 8 · Kilometerstand je Ladung","Modul 8 · Hinweis bei Kilometer-Sprung","Modul 8 · Kilometerstände nachtragen"],"c":[]},{"v":"2026.12.2n61","d":"2026-12-11","t":["Modul 20 · Alle Einträge (Fahrtkosten)","Modul 20 · Eintrag bearbeiten"],"c":[]},{"v":"2026.12.2n60","d":"2026-12-11","t":["Modul 8 · Statistik anpassen","Modul 8 · Laden unterwegs ändern","Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n59","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]},{"v":"2026.12.2n58","d":"2026-12-11","t":["Behoben: Kopfleiste · Farbverlauf aus der Lounge"],"c":[]},{"v":"2026.12.2n57","d":"2026-12-11","t":["Modul 8 · Laden unterwegs"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n63";
+const FE_VER = "2026.12.2n64";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -18950,8 +18950,8 @@ class FensterHeizungPanel extends HTMLElement {
       return wrap(`${ic("chart", 18)} Hilf mit, Strom &amp; Wärme besser zu machen`, "",
         `<p class="stsp">Darf die Integration anonym mitteilen, welche Version du nutzt und welche Module eingeschaltet sind? Es werden <b>nur diese Angaben</b> erhoben – sonst nichts.</p>
          <div class="stsbox"><b class="stsh">Das wird gesendet (höchstens 1× pro Tag)</b>
-           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li></ul></div>
-         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
+           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li><li>Sponsor-Stufe: nur „none“, „sponsor“ oder „max“ – ohne Namen und ohne Schlüssel</li></ul></div>
+         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, Sponsor-Name oder -Schlüssel, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
          <div class="stslks"><button class="lnk" data-act="stsdata">Gesendete Daten ansehen</button><span>·</span>${link}</div>
          <div class="gbtns"><button class="btn2 pri" data-act="stsyes">Ja, teilnehmen</button><button class="btn2" data-act="stsno">Nein danke</button></div>
          <div class="mut sm" style="text-align:center;margin:2px 0 0">Jederzeit änderbar: Einstellungen → System → Versions-Statistik</div>`, "stsno");
@@ -18964,6 +18964,7 @@ class FensterHeizungPanel extends HTMLElement {
          <div><span>Nächste Meldung</span><b>${esc(when(S.next, true))}</b></div>
          <div><span>Version · Kanal</span><b>${esc(S.version)} · ${S.channel === "beta" ? "Beta" : "Stabil"}</b></div>
          <div><span>Aktive Module</span><b>${esc(((S.payload && S.payload.modules) || []).join(", ") || "–")}</b></div>
+         <div><span>Sponsor-Stufe</span><b>${esc({ none: "keine", sponsor: "Sponsor", max: "Sponsor Max" }[(S.payload && S.payload.tier) || "none"] || "keine")}</b></div>
          <div><span>Kennung</span><b>${esc(S.id)}</b></div></div>
        <div class="gbtns"><button class="btn2 pri" data-act="stsdata">Gesendete Daten ansehen</button></div>
        <div class="gbtns"><button class="btn2" data-act="stssend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button><button class="btn2" data-act="stsreset">Kennung zurücksetzen</button></div>

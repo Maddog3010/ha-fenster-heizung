@@ -3,11 +3,14 @@
 Nach ausdrücklicher Zustimmung (Popup oder Einstellungen → System → Versions-Statistik) meldet diese Integration
 höchstens einmal pro Tag diese Werte an den Statistik-Server des Entwicklers:
 
-    {"schema": 3, "id": "<zufällige Kennung>", "version": "2026.11.4", "channel": "stable" | "beta",
-     "modules": ["ww", "en"], "ha": "2026.11"}
+    {"schema": 4, "id": "<zufällige Kennung>", "version": "2026.11.4", "channel": "stable" | "beta",
+     "modules": ["ww", "en"], "ha": "2026.11", "tier": "none"}
 
 „ha“ ist die Home-Assistant-Version ohne Patch-Stufe (Build 6): Daraus sieht der Entwickler, ab wann eine alte
 Home-Assistant-Version nicht mehr unterstützt werden muss.
+
+„tier“ (Build 20) ist die echte Sponsor-Stufe: none, sponsor oder max – nur diese drei Wörter, nie ein Name oder Schlüssel.
+Tagesschlüssel aus dem Adventskalender und der Entwickler-Zugang zählen nicht mit (sie würden die Zahl verfälschen).
 
 Nicht gesendet werden: Name, Standort, Räume, Geräte, Sensorwerte, die Home-Assistant-Instanz-ID. Die Kennung ist eine
 zufällige UUID, die erst bei „Ja“ erzeugt wird und mit nichts anderem zusammenhängt. Beim Ausschalten (und bei
@@ -106,14 +109,22 @@ class VersionStats:
         except (AttributeError, KeyError, TypeError):
             return []
 
+    def _tier(self) -> str:
+        """Echte Sponsor-Stufe (none · sponsor · max) – ohne Tagesschlüssel aus dem Adventskalender und ohne Entwickler-Zugang."""
+        spn = self.hass.data.get(DOMAIN, {}).get("sponsor")
+        try:
+            return spn.stats_tier() if spn is not None else "none"
+        except Exception:  # noqa: BLE001 - die Sponsor-Prüfung darf die Statistik nie stören
+            return "none"
+
     async def snapshot(self) -> dict[str, Any]:
         ver = await self._version()
-        pay = build_payload(self.id, ver, self._modules(), HA_VERSION) if self.on else None
+        pay = build_payload(self.id, ver, self._modules(), HA_VERSION, self._tier()) if self.on else None
         return {
             "ok": True, "asked": self.asked, "on": self.on, "version": ver, "channel": channel_of(ver),
             "id": (self.id[:4] + "…" + self.id[-4:]) if self.id else "", "last_ok": self.last_ok, "last_try": self.last_try,
             "next": next_due(self.last_ok, self.last_try) if self.on else 0, "err": self.err,
-            "url_dev": self.url_dev, "payload": pay or build_payload("7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", ver, self._modules(), HA_VERSION),
+            "url_dev": self.url_dev, "payload": pay or build_payload("7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", ver, self._modules(), HA_VERSION, self._tier()),
             "payload_real": bool(pay), "now": time.time(),
         }
 
@@ -176,7 +187,7 @@ class VersionStats:
     async def async_send(self) -> bool:
         if not self.on or self._busy:
             return False
-        pay = build_payload(self.id, await self._version(), self._modules(), HA_VERSION)
+        pay = build_payload(self.id, await self._version(), self._modules(), HA_VERSION, self._tier())
         if pay is None:
             return False
         self._busy = True

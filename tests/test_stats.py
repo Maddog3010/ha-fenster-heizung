@@ -21,9 +21,9 @@ def test_channel():
     assert L.channel_of("") == "stable"
 
 
-def test_payload_has_exactly_five_fields():
+def test_payload_has_exactly_the_known_fields():
     p = L.build_payload(GOOD_ID, "2026.11.4", ["en", "ww"])
-    assert p == {"schema": 3, "id": GOOD_ID, "version": "2026.11.4", "channel": "stable", "modules": ["ww", "en"], "ha": ""}
+    assert p == {"schema": 4, "id": GOOD_ID, "version": "2026.11.4", "channel": "stable", "modules": ["ww", "en"], "ha": "", "tier": "none"}
     assert L.build_payload(GOOD_ID, "2026.11.4")["modules"] == []
 
 
@@ -119,4 +119,31 @@ def test_ha_minor_build6():
     for bad in ("", None, "abc", "26.11", 2026.11):
         assert L.ha_minor(bad) == ""
     p = L.build_payload(GOOD_ID, "2026.11.5b1", ["ev"], "2026.11.3")
-    assert p == {"schema": 3, "id": GOOD_ID, "version": "2026.11.5b1", "channel": "beta", "modules": ["ev"], "ha": "2026.11"}
+    assert p == {"schema": 4, "id": GOOD_ID, "version": "2026.11.5b1", "channel": "beta", "modules": ["ev"], "ha": "2026.11", "tier": "none"}
+
+
+def test_tier_build20():
+    """Sponsor-Stufe: nur none/sponsor/max, nie ein Name oder Schlüssel; Tagesschlüssel und Entwickler zählen nicht."""
+    assert L.SCHEMA == 4
+    for t in ("none", "sponsor", "max"):
+        assert L.build_payload(GOOD_ID, "2026.12.2b28", [], "2026.12", t)["tier"] == t
+    for bad in ("Max", "gold", "", None, 1, ["max"], "Maddog3010", "FH1-abc.def"):
+        assert L.build_payload(GOOD_ID, "2026.12.2b28", [], "2026.12", bad)["tier"] == "none"
+    assert L.build_payload(GOOD_ID, "2026.12.2b28")["tier"] == "none"           # ohne Angabe
+    assert set(L.build_payload(GOOD_ID, "2026.12.2b28", ["ww"], "2026.12", "max")) == {"schema", "id", "version", "channel", "modules", "ha", "tier"}
+    # aus dem Sponsor-Status
+    assert L.tier_of_status({"ok": True, "tier": "max", "name": "Anna"}) == "max"
+    assert L.tier_of_status({"ok": True, "tier": "sponsor"}) == "sponsor"
+    assert L.tier_of_status({"ok": True}) == "none"                              # ohne Stufe
+    assert L.tier_of_status({"ok": False, "tier": "max"}) == "none"              # abgelaufen/ungültig
+    for bad in (None, "max", [], 5, {}, {"ok": "yes", "tier": "max"}):
+        assert L.tier_of_status(bad) == "none"
+
+
+def test_stats_tier_excludes_dev_and_day_keys():
+    """Der Entwickler-Zugang und Tagesschlüssel stehen nicht im kombinierten Status – sie können die Zahl nicht verfälschen."""
+    import pathlib
+    src = (pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "sponsor.py").read_text(encoding="utf-8")
+    body = src.split("def stats_tier", 1)[1].split("def push", 1)[0]
+    assert "tier_of_status(self.combined())" in body
+    assert "self.priv" not in body and "tag_upgrade" not in body and "_tag_stufe" not in body
