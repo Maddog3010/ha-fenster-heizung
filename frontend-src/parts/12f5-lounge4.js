@@ -71,7 +71,7 @@
   }
   _lgErfAct(a, b) {
     const k = b.dataset.k;
-    if (this._lgRgAct(a)) return true;
+    if (this._lgRgAct(a, b)) return true;
     if (a === "lgxerf") { this._modal = { type: "lgerf", id: k }; this._renderModal(); return true; }
     if (a === "lgxerff") { this._lgEF = k; this._render(); return true; }
     if (a === "lgxerfok") { try { localStorage.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }

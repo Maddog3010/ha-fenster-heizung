@@ -83,3 +83,31 @@ def test_faelligkeit():
     assert not R.ist_faellig(100000, 100000 - 3600, 0)
     assert not R.ist_faellig(100000, 0, 100000 - 60)
     assert R.ist_faellig(100000, 100000 - R.EVERY, 100000 - R.RETRY)
+
+
+def _antwort(**extra):
+    base = {"ok": True, "v": 1, "teilnehmer": 3, "name_ok": True,
+            "top": [{"platz": 1, "name": "A", "rang": "Sonne", "punkte": 2000, "erfolge": 40, "seit": "2026-01", "me": False}],
+            "me": {"name": "B", "platz": 2, "punkte": 1500, "rang": "Sonne", "erfolge": 30, "status": "ok", "wuerde_platz": None, "zum_naechsten": 501}}
+    base.update(extra)
+    return base
+
+
+def test_antwort_monat_und_pfeil():
+    v = R.clean_view(_antwort(me={**_antwort()["me"], "vor": 2},
+                              monat={"seit": "2026-11-09", "tage": 28, "top": [{"platz": 1, "name": "C<x>", "rang": "Glut", "gewinn": 210, "neu": True, "me": False}], "me": {"platz": None, "gewinn": 0}}))
+    assert v["me"]["vor"] == 2 and v["monat"]["da"] is True
+    assert v["monat"]["top"][0] == {"platz": 1, "name": "C x", "rang": "Glut", "gewinn": 210, "neu": True, "me": False}
+    assert v["monat"]["me"] == {"platz": None, "gewinn": 0}
+
+
+def test_antwort_alter_worker_ohne_monat():
+    """Worker vor Build 27: kein „monat“, kein „vor“ – die Karte zeigt nur die Gesamtwertung."""
+    v = R.clean_view(_antwort())
+    assert v["me"]["vor"] is None and v["monat"] == {"top": [], "me": {"platz": None, "gewinn": 0}, "da": False}
+    assert R.clean_view(_antwort(monat="kaputt"))["monat"]["da"] is False
+
+
+def test_antwort_unsinnige_werte():
+    v = R.clean_view(_antwort(me={**_antwort()["me"], "vor": 10**9}, monat={"top": [{"platz": "1", "gewinn": -4}] * 30, "me": {"platz": True, "gewinn": "x"}}))
+    assert v["me"]["vor"] is None and len(v["monat"]["top"]) == 10 and v["monat"]["top"][0]["gewinn"] == 0
