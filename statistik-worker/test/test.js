@@ -86,7 +86,7 @@ if (ref) {
   console.log("Vergleich mit Python OK:", mine.a30, "aktiv,", mine.curves.length, "Kurven");
   // Auch die Dashboard-Antwort über die D1-Schnittstelle
   const DB = shim(); DB.exec(schema);
-  for (const x of ins) DB.raw.prepare("INSERT INTO installs VALUES(?,?,?,?,?,0,?)").run(...x);
+  for (const x of ins) DB.raw.prepare("INSERT INTO installs(id, first_day, last_day, version, channel, last_ts, modules) VALUES(?,?,?,?,?,0,?)").run(...x);
   for (const x of dl) DB.raw.prepare("INSERT INTO daily(day, id, version, channel) VALUES(?,?,?,?)").run(...x);
   const viaD1 = await loadAndCompute(DB, today);
   assert.deepEqual(norm(viaD1.versions), py.versions);

@@ -49,7 +49,9 @@ def test_valid_ping():
         assert S.valid_ping({**ok, "schema": 2, "modules": badm}) is None
     assert S.valid_ping({**ok, "channel": "beta"}) is None            # passt nicht zur Version
     assert S.valid_ping({**ok, "version": "2026.11.4b3", "channel": "beta"})["channel"] == "beta"
-    for bad in [{**ok, "schema": 4}, {**ok, "schema": 2}, {**ok, "id": "abc"}, {**ok, "version": "x"}, {**ok, "id": i.upper()}, [], "x", None, {}]:
+        # Schema 4 (Sponsor-Stufe): wird angenommen, die Stufe selbst wird hier nicht gespeichert
+    assert S.valid_ping({**ok, "schema": 4, "modules": ["ww"], "ha": "2026.12", "tier": "max"}) == {"id": i, "version": "2026.11.4", "channel": "stable", "modules": "ww"}
+    for bad in [{**ok, "schema": 5}, {**ok, "schema": 4}, {**ok, "schema": 2}, {**ok, "id": "abc"}, {**ok, "version": "x"}, {**ok, "id": i.upper()}, [], "x", None, {}]:
         assert S.valid_ping(bad) is None
 
 

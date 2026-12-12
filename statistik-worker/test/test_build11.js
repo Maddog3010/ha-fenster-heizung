@@ -33,7 +33,7 @@ const P = (o) => ({ schema: 3, id: ID(), version: "2026.11.5b2", channel: "beta"
 }
 // Vor der Migration: Meldungen klappen weiter, Karte zeigt Hinweis; Migration ergänzt die Spalte
 {
-  const oldSchema = schema.replace("  modules TEXT, PRIMARY KEY(day, id));", "  PRIMARY KEY(day, id));");
+  const oldSchema = schema.replace("  modules TEXT, tier TEXT, PRIMARY KEY(day, id));", "  PRIMARY KEY(day, id));");
   assert.notEqual(oldSchema, schema);
   const env = mkenv(oldSchema), p = P();
   assert.equal((await post(env, p)).status, 200, "Meldung scheitert nie an der fehlenden Spalte");

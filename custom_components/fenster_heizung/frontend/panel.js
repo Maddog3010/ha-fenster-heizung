@@ -813,9 +813,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1.8","d":"2026-12-11","t":["Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.1.7","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.1.6","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.1.5","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 5)"],"c":[]},{"v":"2026.12.1.4","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.1.3","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]},{"v":"2026.12.1.2","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]},{"v":"2026.12.1.1","d":"2026-12-09","t":["Behoben: Kopfleiste am iPhone (HA-App)","Behoben: Startseite · Werte in Kacheln vollständig"],"c":[]}];
+const REL = [{"v":"2026.12.1.9","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.1.8","d":"2026-12-11","t":["Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.1.7","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.1.6","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.1.5","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 5)"],"c":[]},{"v":"2026.12.1.4","d":"2026-12-09","t":["Behoben: Modul 1 · Fenster-offen-Benachrichtigung"],"c":[]},{"v":"2026.12.1.3","d":"2026-12-09","t":["Behoben: Modul 19 · Zeitreise und Neue Ansicht","Behoben: Startseite · Kacheln mit langem Text"],"c":[]},{"v":"2026.12.1.2","d":"2026-12-09","t":["Behoben: Kopfleiste am Handy deckend"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.1.8";
+const FE_VER = "2026.12.1.9";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -17554,8 +17554,8 @@ class FensterHeizungPanel extends HTMLElement {
       return wrap(`${ic("chart", 18)} Hilf mit, Strom &amp; Wärme besser zu machen`, "",
         `<p class="stsp">Darf die Integration anonym mitteilen, welche Version du nutzt und welche Module eingeschaltet sind? Es werden <b>nur diese Angaben</b> erhoben – sonst nichts.</p>
          <div class="stsbox"><b class="stsh">Das wird gesendet (höchstens 1× pro Tag)</b>
-           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li></ul></div>
-         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
+           <ul><li>Zufällige Kennung (ohne Bezug zu dir oder Home Assistant)</li><li>Versionsnummer, z. B. ${esc(S.version || "2026.11.4")}</li><li>Kanal: Stabil oder Beta</li><li>Welche Module an sind, nur als Kurzzeichen (z. B. ww, en, gs)</li><li>Home-Assistant-Version ohne Patch-Stufe, z. B. 2026.11</li><li>Sponsor-Stufe: nur „none“, „sponsor“ oder „max“ – ohne Namen und ohne Schlüssel</li></ul></div>
+         <div class="mut sm">Nicht gesendet: Name, Standort, Räume, Geräte, Sensorwerte, Sponsor-Name oder -Schlüssel, eigene Erweiterungen. Deine IP-Adresse wird nicht gespeichert.</div>
          <div class="stslks"><button class="lnk" data-act="stsdata">Gesendete Daten ansehen</button><span>·</span>${link}</div>
          <div class="gbtns"><button class="btn2 pri" data-act="stsyes">Ja, teilnehmen</button><button class="btn2" data-act="stsno">Nein danke</button></div>
          <div class="mut sm" style="text-align:center;margin:2px 0 0">Jederzeit änderbar: Einstellungen → System → Versions-Statistik</div>`, "stsno");
@@ -17568,6 +17568,7 @@ class FensterHeizungPanel extends HTMLElement {
          <div><span>Nächste Meldung</span><b>${esc(when(S.next, true))}</b></div>
          <div><span>Version · Kanal</span><b>${esc(S.version)} · ${S.channel === "beta" ? "Beta" : "Stabil"}</b></div>
          <div><span>Aktive Module</span><b>${esc(((S.payload && S.payload.modules) || []).join(", ") || "–")}</b></div>
+         <div><span>Sponsor-Stufe</span><b>${esc({ none: "keine", sponsor: "Sponsor", max: "Sponsor Max" }[(S.payload && S.payload.tier) || "none"] || "keine")}</b></div>
          <div><span>Kennung</span><b>${esc(S.id)}</b></div></div>
        <div class="gbtns"><button class="btn2 pri" data-act="stsdata">Gesendete Daten ansehen</button></div>
        <div class="gbtns"><button class="btn2" data-act="stssend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button><button class="btn2" data-act="stsreset">Kennung zurücksetzen</button></div>
