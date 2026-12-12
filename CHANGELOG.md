@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unveröffentlicht]
+
+### Neu
+- **Fernschalter:** Der Entwickler kann eine Funktion ohne neues Release abschalten. Die Integration fragt dafür höchstens alle 6 Stunden `GET /v1/flags` ab, ohne Kennung, Version oder Module; alle bekommen dieselbe Antwort. Ist der Server nicht erreichbar oder die Antwort unbrauchbar, bleibt der zuletzt bekannte Stand gültig. Heute lassen sich zwei Funktionen abschalten: `umfragen` (Abruf der Umfragen) und `statistik` (Versions-Meldung). Ein Schalter kann auf Versionen bis zu einer genannten begrenzt sein. Gegenstück ist der Reiter „Flags“ im Statistik-Worker (Build 23).
+
 ## [2026.12.2b28] - 2026-12-12
 
 Achtundzwanzigste Beta nach Stabil 2026.12.1: Die Versions-Statistik meldet die Sponsor-Stufe, das Dashboard zählt Sponsoren.

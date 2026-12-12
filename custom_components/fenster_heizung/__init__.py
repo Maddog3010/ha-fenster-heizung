@@ -1486,6 +1486,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .stats import VersionStats
         store["stats"] = VersionStats(hass)
         await store["stats"].async_start()
+    if "fernschalter" not in store:  # Fernschalter: Funktionen ohne Release abschalten (nur Abruf, keine Kennung)
+        from .fernschalter import Fernschalter
+        store["fernschalter"] = Fernschalter(hass)
+        await store["fernschalter"].async_start()
     if "surveys" not in store:  # Umfragen (Abruf abschaltbar; Antworten nur nach „Absenden“)
         from .surveys import Surveys
         store["surveys"] = Surveys(hass)
@@ -1624,6 +1628,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             sup = hass.data.get(DOMAIN, {}).pop("support", None)
             if sup is not None:
                 sup.async_stop()
+            fsw = hass.data.get(DOMAIN, {}).pop("fernschalter", None)
+            if fsw is not None:
+                fsw.async_stop()
             srv = hass.data.get(DOMAIN, {}).pop("surveys", None)
             if srv is not None:
                 srv.async_stop()
