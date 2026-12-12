@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b26] - 2026-12-12
+
+Sechsundzwanzigste Beta nach Stabil 2026.12.1: Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung.
+
+### Neu
+- **Modul 8 · Kilometerstand je Ladung:** Hat das Fahrzeug einen Kilometer-Sensor, speichert jede Ladung den ersten und den letzten Stand (auch wenn das Auto erst nach dem Laden aufwacht). In „Letzte Ladevorgänge“ steht der Stand neben Datum und Dauer. Ohne Kilometer-Sensor ändert sich nichts.
+- **Modul 8 · Hinweis bei Kilometer-Sprung:** Springt der Kilometer-Sensor um mehr als 1500 km am Tag, wird das weiterhin nicht gezählt, aber die Statistik sagt es jetzt: „Der Kilometerstand sprang am … von … auf … km“ (60 Tage lang oder bis die Stände nachgetragen sind). Bisher fehlten die Kilometer einfach.
+- **Modul 8 · Kilometerstände nachtragen:** Der Dialog hat die Schaltfläche „Stände aus den Ladungen einfügen“ (letzter Stand je Ladetag der letzten 20 Tage).
+
 ## [2026.12.2b25] - 2026-12-11
 
 Fünfundzwanzigste Beta nach Stabil 2026.12.1: Alle Tankvorgänge und Ladungen in Modul 20 auf einen Blick.
