@@ -4,6 +4,7 @@
 // deine Freigabe. Sichtbar nur für Teilnehmer, die ihre Zufallskennung kennen. Löschen jederzeit über /v1/rang/forget.
 import { RANG_KAT, RANG_GEHEIM, PUNKTE, STUFEN_PUNKTE } from "./rang_katalog.js";
 import { kvGet, kvSet } from "./release.js";
+import { resolve, claim, kidText } from "./schluessel.js";
 
 export const RANG_MAX_BODY = 8 * 1024;
 export const RAENGE = [["Funke", 0], ["Glut", 250], ["Flamme", 750], ["Sonne", 1500], ["Polarstern", 3000], ["Supernova", 5000]];
@@ -148,12 +149,13 @@ async function view(DB, rid, nowMs, extra = {}) {
   return { ok: true, v: 1, teilnehmer: list.length, top, me: mine, monat, ...extra };
 }
 
-export async function rangIngest(DB, path, d, nowMs) {
+export async function rangIngest(DB, path, d, nowMs, x = {}) {
   const today = S(nowMs);
   if (path === "/v1/rang/forget") {
     if (!d || !RID_RE.test(String(d.rid || ""))) return { code: 400, body: { ok: false } };
     await DB.prepare("DELETE FROM rang WHERE rid=?").bind(d.rid).run();
     try { await DB.prepare("DELETE FROM rang_wk WHERE rid=?").bind(d.rid).run(); } catch { /* vor migrate-build27.sql */ }
+    try { await DB.prepare("DELETE FROM rang_k WHERE rid=?").bind(d.rid).run(); } catch { /* vor migrate-build28.sql */ }
     return { code: 200, body: { ok: true } };
   }
   if (path === "/v1/rang/top") {
@@ -174,6 +176,10 @@ export async function rangIngest(DB, path, d, nowMs) {
   else if (want && nameOk(want)) { name = want; nfix = 0; }
   else { name = old && old.nfix ? old.name : (old && !want ? old.name : autoName(v.rid)); nflag = String(v.nameIn ?? "").trim() ? 1 : 0; }
   name = await freeName(DB, name, v.rid);
+  // Build 28: Die gemeldete Stufe zählt nicht. Der Worker prüft Schlüssel oder GitHub-Sponsoring selbst.
+  let kz;
+  try { kz = await claim(DB, v.rid, await resolve(DB, v.rid, d, nowMs, x), nowMs); } catch { return { code: 503, body: { ok: false } }; }
+  v.tier = kz.tier;
   const bad = verdacht(v, old);
   const ver = bad ? 1 : old && old.verdacht && old.geprueft ? 0 : old ? old.verdacht : 0;
   const gepr = bad ? 0 : old ? old.geprueft : 0;
@@ -184,12 +190,13 @@ export async function rangIngest(DB, path, d, nowMs) {
       erst=CASE WHEN excluded.punkte>rang.punkte THEN excluded.zuletzt ELSE rang.erst END`)
     .bind(v.rid, name, name.toLowerCase(), nclient, nfix, nflag, v.punkte, v.erfolge, Object.values(v.geheim).reduce((a, b) => a + b, 0), JSON.stringify(v.stufen), v.tier, v.start, v.version, nowMs, nowMs, ver, gepr).run();
   try { await DB.prepare("INSERT INTO rang_wk(rid, wk, p0, p1) VALUES(?,?,?,?) ON CONFLICT(rid, wk) DO UPDATE SET p1=excluded.p1").bind(v.rid, monday(nowMs), v.punkte, v.punkte).run(); } catch { /* vor migrate-build27.sql */ }
-  return { code: 200, body: await view(DB, v.rid, nowMs, { name_ok: !nflag }) };
+  return { code: 200, body: await view(DB, v.rid, nowMs, { name_ok: !nflag, schluessel: { state: kz.kstate, bis: kz.kbis || "", warte_tage: kz.wartetage || 0 } }) };
 }
 
 export async function rangCleanup(DB, nowMs) {
   try { await DB.prepare("DELETE FROM rang WHERE zuletzt<?").bind(nowMs - KEEP_DAYS * dayMs).run(); } catch { /* vor der Migration: nichts zu tun */ }
   try { await DB.prepare("DELETE FROM rang_wk WHERE wk<? OR rid NOT IN (SELECT rid FROM rang)").bind(S(nowMs - KEEP_DAYS * dayMs)).run(); } catch { /* vor migrate-build27.sql */ }
+  try { await DB.prepare("DELETE FROM rang_k WHERE rid NOT IN (SELECT rid FROM rang)").run(); } catch { /* vor migrate-build28.sql */ }
 }
 
 // ---------------------------------------------------------------- Dashboard (Moderation)
@@ -205,7 +212,7 @@ export async function rangDash({ DB, form, query = {}, nowMs = Date.now() }) {
     if (act === "show") { await up("UPDATE rang SET versteckt=0 WHERE rid=?"); await log(`${row.name}: eingeblendet`); return back("ok", `„${row.name}“ ist wieder sichtbar.`); }
     if (act === "ban") { await up("UPDATE rang SET gesperrt=1 WHERE rid=?"); await log(`${row.name}: gesperrt`); return back("ok", `„${row.name}“ ist gesperrt. Meldungen werden angenommen, aber nicht mehr gewertet.`); }
     if (act === "unban") { await up("UPDATE rang SET gesperrt=0 WHERE rid=?"); await log(`${row.name}: entsperrt`); return back("ok", `„${row.name}“ ist entsperrt.`); }
-    if (act === "del") { await up("DELETE FROM rang WHERE rid=?"); await DB.prepare("DELETE FROM rang_wk WHERE rid=?").bind(rid).run().catch(() => {}); await log(`${row.name}: gelöscht`); return back("ok", `„${row.name}“ ist gelöscht. Beim nächsten Senden entsteht ein neuer Eintrag.`); }
+    if (act === "del") { await up("DELETE FROM rang WHERE rid=?"); await DB.prepare("DELETE FROM rang_wk WHERE rid=?").bind(rid).run().catch(() => {}); await DB.prepare("DELETE FROM rang_k WHERE rid=?").bind(rid).run().catch(() => {}); await log(`${row.name}: gelöscht`); return back("ok", `„${row.name}“ ist gelöscht. Beim nächsten Senden entsteht ein neuer Eintrag.`); }
     if (act === "rename") {
       const nm = cleanName(form.get("name"));
       if (!nm || !nameOk(nm)) return back("err", "Der Name ist nicht erlaubt (3–20 Zeichen, Buchstaben, Ziffern, Leerzeichen, Bindestrich).");
@@ -221,7 +228,7 @@ export async function rangDash({ DB, form, query = {}, nowMs = Date.now() }) {
   const f = ["verdacht", "namen", "versteckt", "gesperrt", "keine"].includes(query.f) ? query.f : "alle";
   let rows = [], total = 0;
   try {
-    rows = (await DB.prepare("SELECT rid, name, punkte, erfolge, geheim, tier, start, version, erst, zuletzt, versteckt, verdacht, geprueft, gesperrt, nflag FROM rang ORDER BY punkte DESC, erst ASC LIMIT 500").all()).results;
+    rows = (await DB.prepare("SELECT r.rid, r.name, r.punkte, r.erfolge, r.geheim, r.tier, r.start, r.version, r.erst, r.zuletzt, r.versteckt, r.verdacht, r.geprueft, r.gesperrt, r.nflag, COALESCE(k.kid,'') AS kid, COALESCE(k.kstate,'') AS kstate FROM rang r LEFT JOIN rang_k k ON k.rid=r.rid ORDER BY r.punkte DESC, r.erst ASC LIMIT 500").all()).results;
     total = rows.length;
   } catch { rows = []; }
   const wer = await eligible(DB, nowMs).catch(() => []);
@@ -231,6 +238,7 @@ export async function rangDash({ DB, form, query = {}, nowMs = Date.now() }) {
 
 const tg = (t, c) => `<span class="tg rg-${c}">${t}</span>`;
 const ago = (ms, now) => { const d = Math.floor((now - ms) / dayMs); return d <= 0 ? "heute" : d === 1 ? "gestern" : `vor ${d} Tagen`; };
+const KSTATE = { ok: "geprüft", abgelaufen: "abgelaufen", gesperrt: "gesperrt", ungueltig: "ungültig", fehlt: "kein Nachweis", belegt: "Nummer belegt", abgeloest: "abgelöst", kein_sponsor: "kein Sponsor", github_token: "Token ungültig", github_offline: "GitHub offline", github_alt: "Prüfung veraltet" };
 export function rangHtml({ rows, f, msg, place, log, nowMs, total, wer }) {
   const n = (fn) => rows.filter(fn).length;
   const stat = { teil: rows.length, wert: wer.length, ver: n((x) => x.verdacht), nam: n((x) => x.nflag), vers: n((x) => x.versteckt), ohne: n((x) => x.tier === "none") };
@@ -240,7 +248,7 @@ export function rangHtml({ rows, f, msg, place, log, nowMs, total, wer }) {
   const verteil = RAENGE.map(([nm], i) => [nm, wer.filter((x) => rangIndex(x.punkte) === i).length]);
   const m = msg ? `<div class="rg-msg ${msg.t === "err" ? "err" : "ok"}">${e(msg.m)}</div>` : "";
   const form = (x, act, label, cls = "") => `<form method="post" action="/rangliste${f === "alle" ? "" : "?f=" + f}" class="rg-f"><input type="hidden" name="rid" value="${x.rid}"><button class="btnl ${cls}" name="act" value="${act}">${label}</button></form>`;
-  const tr = list.map((x) => `<tr><td class="num">${place.get(x.rid) || "–"}</td><td><b>${e(x.name)}</b><small>${x.rid.slice(0, 8)} · seit ${e(x.start)} · ${e(x.version)}</small></td><td>${x.tier === "max" ? "Max" : x.tier === "sponsor" ? "Sponsor" : "ohne"}</td>
+  const tr = list.map((x) => `<tr><td class="num">${place.get(x.rid) || "–"}</td><td><b>${e(x.name)}</b><small>${x.rid.slice(0, 8)} · seit ${e(x.start)} · ${e(x.version)}</small></td><td>${x.tier === "max" ? "Max" : x.tier === "sponsor" ? "Sponsor" : "ohne"}${x.kid || x.kstate ? `<small>${e(kidText(x.kid))}${x.kid && x.kstate ? " · " : ""}${e(KSTATE[x.kstate] || x.kstate)}</small>` : ""}</td>
     <td class="num">${x.punkte}<small>${e(RAENGE[rangIndex(x.punkte)][0])}</small></td><td class="num">${x.erfolge}<small>${x.geheim} geheim</small></td><td>${ago(x.zuletzt, nowMs)}</td>
     <td>${x.verdacht ? tg("Verdacht", "bad") : x.geprueft ? tg("geprüft", "ok") : ""}${x.nflag ? tg("Name", "warn") : ""}${x.versteckt ? tg("versteckt", "mut") : ""}${x.gesperrt ? tg("gesperrt", "bad") : ""}</td>
     <td class="rg-act">${x.verdacht ? form(x, "approve", "Freigeben") : ""}${x.versteckt ? form(x, "show", "Einblenden") : form(x, "hide", "Verstecken")}${x.gesperrt ? form(x, "unban", "Entsperren") : form(x, "ban", "Sperren", "rg-del")}${form(x, "del", "Löschen", "rg-del")}

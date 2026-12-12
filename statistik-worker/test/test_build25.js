@@ -4,9 +4,12 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { RANG_KAT, RANG_GEHEIM, PUNKTE, STUFEN_PUNKTE } from "../src/rang_katalog.js";
-import { rangValid, rangIngest, rangCleanup, nameOk, cleanName, autoName, rangIndex, RANG_MAX_BODY, MIN_GAP_MS, KEEP_DAYS } from "../src/rang.js";
+import { rangValid, rangIngest as rangIngestRaw, rangCleanup, nameOk, cleanName, autoName, rangIndex, RANG_MAX_BODY, MIN_GAP_MS, KEEP_DAYS } from "../src/rang.js";
 import { TABS } from "../src/fehler.js";
 import { shim } from "./d1shim.js";
+import { makeKey, fakeFetch, TEST_PUB } from "./rangkey.js";
+const rangIngest = (DB, p, d, t) => rangIngestRaw(DB, p, d, t, { pub: TEST_PUB, fetcher: fakeFetch() });
+const keyOf = (i, tier) => (tier === "none" ? {} : { key: makeKey({ id: String(i).padStart(4, "0"), s: tier }) });
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -24,7 +27,7 @@ const rid = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const staged = Object.keys(RANG_KAT).filter((k) => RANG_KAT[k][0] === 4);
 const single = Object.keys(RANG_KAT).filter((k) => RANG_KAT[k][0] === 1);
 // Meldung mit k Erfolgen auf Stufe 4 (je 185 Punkte) plus Bonus
-const msg = (i, { k = 3, bonus = 0, tier = "sponsor", name = "", start = "2026-02-01", extra = {} } = {}) => ({ schema: 1, rid: rid(i), name, version: "2026.12.2", katalog: 1, start, tier, stufen: Object.fromEntries(staged.slice(0, k).map((id) => [id, 4])), geheim: {}, bonus, challenge: 0, ...extra });
+const msg = (i, { k = 3, bonus = 0, tier = "sponsor", name = "", start = "2026-02-01", extra = {} } = {}) => ({ schema: 1, rid: rid(i), name, version: "2026.12.2", katalog: 1, start, tier, ...keyOf(i, tier), stufen: Object.fromEntries(staged.slice(0, k).map((id) => [id, 4])), geheim: {}, bonus, challenge: 0, ...extra });
 let clock = T0;
 const sub = (i, o, path = "/v1/rang/submit") => { clock += MIN_GAP_MS + 1000; return rangIngest(DB, path, msg(i, o), clock); };
 
