@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n66] - 2026-12-12
+
+Sechsundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste der Erfolge erscheint auch in der Rechner-Ansicht.
+
+### Behoben
+- **Lounge · Rangliste in der Rechner-Ansicht:** Die Karte „Rangliste der Sponsoren“ stand nur in der Handy-Ansicht der Erfolge und fehlte am Rechner und Tablet. Sie steht jetzt unter Rang, Challenge und „Zuletzt erreicht“.
+- **Lounge · Rangliste ohne Backend:** Antwortet das Backend nicht, zeigt die Karte jetzt einen Hinweis mit „Noch einmal versuchen“, statt sich still auszublenden.
+
 ## [2026.12.2n65] - 2026-12-12
 
 Fünfundsechzigste next-Version nach Stabil 2026.12.1: Freiwillige Rangliste der Erfolge in der Lounge.
