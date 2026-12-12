@@ -333,6 +333,17 @@ class SponsorManager:
             return st.get("tier", "sponsor")
         return "max" if self.priv and not self.dev_off else ""
 
+    def nachweis(self) -> dict[str, str]:
+        """Sponsor-Nachweis für die Rangliste (nur mit Zustimmung gesendet): Schlüssel und/oder GitHub-Token (nur Lesen).
+        Der Server prüft beides selbst und speichert weder Schlüssel noch Token. Entwickler-Zugang und Tagesschlüssel zählen nicht."""
+        out: dict[str, str] = {}
+        if self.key.startswith("FH1-") and len(self.key) <= KEY_MAX:
+            out["key"] = self.key
+        tok = str(self.gh.data.get("token") or "")
+        if tok and 20 <= len(tok) <= 255:
+            out["gh"] = tok
+        return out
+
     def stats_tier(self) -> str:
         """Echte Stufe für die anonyme Versions-Statistik: 'none' · 'sponsor' · 'max'.
         Ohne Tagesschlüssel aus dem Adventskalender und ohne den Entwickler-Zugang (beide würden die Zahl verfälschen)."""

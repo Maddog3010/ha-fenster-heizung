@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]},{"v":"2026.12.2n62","d":"2026-12-12","t":["Modul 8 · Kilometerstand je Ladung","Modul 8 · Hinweis bei Kilometer-Sprung","Modul 8 · Kilometerstände nachtragen"],"c":[]},{"v":"2026.12.2n61","d":"2026-12-11","t":["Modul 20 · Alle Einträge (Fahrtkosten)","Modul 20 · Eintrag bearbeiten"],"c":[]},{"v":"2026.12.2n60","d":"2026-12-11","t":["Modul 8 · Statistik anpassen","Modul 8 · Laden unterwegs ändern","Modul 8 · Laden unterwegs"],"c":[]}];
+const REL = [{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]},{"v":"2026.12.2n62","d":"2026-12-12","t":["Modul 8 · Kilometerstand je Ladung","Modul 8 · Hinweis bei Kilometer-Sprung","Modul 8 · Kilometerstände nachtragen"],"c":[]},{"v":"2026.12.2n61","d":"2026-12-11","t":["Modul 20 · Alle Einträge (Fahrtkosten)","Modul 20 · Eintrag bearbeiten"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n67";
+const FE_VER = "2026.12.2n68";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -20422,10 +20422,10 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="lgt" style="--c:#fbbf24"><h4>Erfolge sichern</h4><div class="lgli"><span><span>Datei speichern oder laden</span><small>Nur Stände und Daten – keine Messwerte, kein Name. Beim Laden gilt je Erfolg der höhere Stand; der Bonus wird nie doppelt vergeben.</small></span><span class="gschs"><button class="btn2" data-act="lgxerfexp">Sichern</button><button class="btn2" data-act="lgxerfimp" ${this._admin() ? "" : "disabled"}>Laden</button></span></div></div>`;
   }
   /* ================= Rangliste der Erfolge (nur Zweig next): freiwillig, nur mit Zustimmung, Top 10 der Sponsoren ================= */
-  _lgRgLoad(aktion = "get", name) {
+  _lgRgLoad(aktion = "get", name, ja) {
     if (!this._hass || this._lgRgBusy) return Promise.resolve();
     this._lgRgBusy = true;
-    return this._hass.callWS({ type: "fenster_heizung/rangliste", aktion, name: name || "" }).then((r) => { this._lgRg = r; return r; }).catch(() => { this._lgRg = this._lgRg || { err: true }; this._toast("Das ging nicht"); })
+    return this._hass.callWS({ type: "fenster_heizung/rangliste", aktion, name: name || "", ja: ja === true }).then((r) => { this._lgRg = r; return r; }).catch(() => { this._lgRg = this._lgRg || { err: true }; this._toast("Das ging nicht"); })
       .finally(() => { this._lgRgBusy = false; if (this._modal && /^lgrg/.test(this._modal.type)) this._renderModal(); if (this._loOpen) this._render(); });
   }
   _lgRgCard() {
@@ -20464,15 +20464,27 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return `<div class="lgt lgrg" style="--c:${c}">${h}${tabs}${body}
       <div class="lgrgme"><span><b>${esc(R.name || "Ohne Namen")}</b>${st}</span></div>
+      ${this._lgRgProofNote(R, V)}
       ${R.name_ok === false ? `<small class="lgwarn">Dein Wunschname wurde nicht angenommen – der Server hat einen anderen vergeben.</small>` : ""}
       <div class="gbtns"><button class="btn2" data-act="lgxrgref">Aktualisieren</button><button class="btn2" data-act="lgxrgname">Name ändern</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="lgxrgleave">Austreten und löschen</button></div></div>`;
+  }
+  _lgRgProofNote(R, V) {
+    if (!R.proof) return `<small class="lgwarn">Ohne deine Erlaubnis, den Sponsor-Nachweis zu senden, zählst du nicht als Sponsor und erscheinst nicht in der Liste. <button class="btn2" data-act="lgxrgproof" data-k="1">Nachweis erlauben</button></small>`;
+    const sz = (V && V.schluessel) || {}, st = sz.state || "";
+    const T = { abgelaufen: "Dein Schlüssel oder dein Sponsoring ist abgelaufen.", gesperrt: "Dieser Schlüssel wurde gesperrt.", ungueltig: "Der Schlüssel ist ungültig.",
+      fehlt: "Es wurde kein Schlüssel und keine GitHub-Anmeldung gefunden. Trage deinen Schlüssel ein oder melde dich über GitHub an.",
+      belegt: `Dieser Nachweis wird gerade auf einer anderen Installation benutzt. Ein Wechsel ist in ${sz.warte_tage || 1} Tag(en) möglich.`,
+      abgeloest: "Dein Nachweis wird jetzt auf einer anderen Installation benutzt.", kein_sponsor: "Auf GitHub wurde kein aktives Sponsoring gefunden.",
+      github_token: "Die GitHub-Anmeldung ist abgelaufen. Bitte melde dich bei den Sponsor-Einstellungen neu an.", github_offline: "GitHub war nicht erreichbar. Es wird später erneut versucht.",
+      github_alt: "Die GitHub-Prüfung ist veraltet. Sie wird bei der nächsten Meldung erneuert." };
+    return T[st] ? `<small class="lgwarn">${esc(T[st])}</small>` : "";
   }
   _lgRgModal() {
     const m = this._modal, R = this._lgRg || {};
     if (m.type === "lgrgdata") {
       const p = R.payload ? JSON.stringify(R.payload, null, 1) : "";
       return ["Das wird gesendet", `<div class="lgpop"><p>Nur wenn du mitmachst – und höchstens alle sechs Stunden, nur bei Änderungen:</p>
-        <ul class="lglv"><li class="on">dein Spitzname</li><li class="on">welche Erfolge du auf welcher Stufe hast, wie viele geheime je Wertung (nicht welche)</li><li class="on">Startdatum der Zählung, Version, Sponsor-Stufe</li><li class="on">ein Zufallscode nur für die Rangliste</li></ul>
+        <ul class="lglv"><li class="on">dein Spitzname</li><li class="on">welche Erfolge du auf welcher Stufe hast, wie viele geheime je Wertung (nicht welche)</li><li class="on">Startdatum der Zählung, Version</li><li class="on">dein Sponsor-Nachweis: der Schlüssel und/oder das GitHub-Token (nur Lesen)${R.nachweis && Object.keys(R.nachweis).length ? ` – gekürzt: ${esc(Object.values(R.nachweis).join(" · "))}` : ""}. Der Server prüft ihn, <b>speichert ihn nicht</b> und leitet ihn nicht weiter; gespeichert wird nur die Nummer und das Ergebnis.</li><li class="on">ein Zufallscode nur für die Rangliste</li></ul>
         <p><b>Nie gesendet:</b> Strom-, Heiz-, Wasser- oder Zählerwerte, Räume, Geräte, Standort, Hausname, Konto.</p>
         <p>„Austreten und löschen“ entfernt deinen Eintrag auf dem Server sofort und alles hier.</p>
         ${p ? `<details><summary>Beispiel mit deinen Daten</summary><pre class="lgrgp">${esc(p)}</pre></details>` : ""}
@@ -20486,7 +20498,7 @@ class FensterHeizungPanel extends HTMLElement {
     const neu = m.type === "lgrgjoin";
     return [neu ? "Bei der Rangliste mitmachen" : "Name ändern", `<div class="lgpop">${neu ? `<p>Du erscheinst nur mit einem Spitznamen. Die Punkte rechnet der Server aus deinen Erfolge-Stufen nach.</p>` : ""}
       <label class="mut sm">Spitzname (3–20 Zeichen, Buchstaben, Ziffern, Leerzeichen, Bindestrich)<input data-f="rgname" maxlength="20" value="${esc(m.name != null ? m.name : (R.name || ""))}" placeholder="leer lassen = automatischer Name" autocomplete="off"></label>
-      ${neu ? `<p class="mut sm">Mit „Mitmachen“ stimmst du zu, dass die Daten unter „Das wird gesendet“ an den Server gehen. Du kannst jederzeit austreten.</p>` : ""}
+      ${neu ? `<p class="mut sm">Mit „Mitmachen“ stimmst du zu, dass die Daten unter „Das wird gesendet“ an den Server gehen, auch dein Sponsor-Nachweis (Schlüssel oder GitHub-Token). Du kannst jederzeit austreten.</p>` : ""}
       <div class="gbtns"><button class="btn2 pri" data-act="${neu ? "lgxrgjoinok" : "lgxrgnameok"}">${neu ? "Mitmachen" : "Speichern"}</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="close">Abbrechen</button></div></div>`];
   }
   _lgRgAct(a, b) {
@@ -20497,6 +20509,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "lgxrgname") { this._modal = { type: "lgrgname" }; this._renderModal(); }
     else if (a === "lgxrgnameok") { const n = val(); this._lgRgLoad("name", n).then(() => { this._modal = null; this._renderModal(); }); }
     else if (a === "lgxrgdata") { this._modal = { type: "lgrgdata" }; this._renderModal(); }
+    else if (a === "lgxrgproof") { this._lgRgLoad("nachweis", "", !!(b && b.dataset.k === "1")); }
     else if (a === "lgxrgretry") { this._lgRg = null; this._render(); }
     else if (a === "lgxrgtab") { this._lgRgTab = b && b.dataset.k === "m" ? "m" : "g"; this._render(); }
     else if (a === "lgxrgref") { this._lgRgLoad("refresh"); }

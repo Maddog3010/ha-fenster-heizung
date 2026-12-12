@@ -37,6 +37,7 @@ class Rangliste:
         self.rid = ""
         self.name = ""
         self.since = ""          # Tag der Zustimmung
+        self.proof = False       # Zustimmung, den Sponsor-Nachweis (Schlüssel/GitHub-Token) mitzusenden
         self.view: dict[str, Any] | None = None
         self.last_ok = 0.0
         self.last_try = 0.0
@@ -51,6 +52,7 @@ class Rangliste:
             self.on, self.rid = True, d["rid"]
             self.name = R.sauberer_name(d.get("name"))
             self.since = str(d.get("since") or "")[:10]
+            self.proof = d.get("proof") is True
             self.view = R.clean_view(d.get("view"))
             self.last_ok = float(d.get("last_ok") or 0)
             self.last_try = float(d.get("last_try") or 0)
@@ -63,7 +65,7 @@ class Rangliste:
         self._unsubs.clear()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: ({"on": True, "rid": self.rid, "name": self.name, "since": self.since, "view": self.view, "last_ok": self.last_ok, "last_try": self.last_try}
+        self._store.async_delay_save(lambda: ({"on": True, "rid": self.rid, "name": self.name, "since": self.since, "proof": self.proof, "view": self.view, "last_ok": self.last_ok, "last_try": self.last_try}
                                               if self.on else {"on": False}), 1)
 
     # ------------------------------------------------------------ Umgebung
@@ -85,6 +87,15 @@ class Rangliste:
             return spn.stats_tier() if spn is not None else "none"
         except Exception:  # noqa: BLE001 - die Sponsor-Prüfung darf die Rangliste nie stören
             return "none"
+
+    def _nachweis(self) -> dict[str, str]:
+        if not self.proof:
+            return {}
+        spn = self.hass.data.get(DOMAIN, {}).get("sponsor")
+        try:
+            return spn.nachweis() if spn is not None else {}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def _payload(self, rid: str, name: str, version: str) -> dict[str, Any] | None:
         erf = self.hass.data.get(DOMAIN, {}).get("erfolge")
@@ -118,10 +129,25 @@ class Rangliste:
         if pay is not None:
             pay = {**pay, "rid": rid[:4] + "…" + rid[-4:]}      # Zufallscode nur gekürzt zeigen
         return {"ok": True, "on": self.on, "name": self.name, "since": self.since, "view": self.view, "last_ok": self.last_ok, "err": self.err,
-                "tier": self._tier(), "payload": pay, "name_ok": (self.view or {}).get("name_ok", True)}
+                "tier": self._tier(), "proof": self.proof, "nachweis": R.maskiert(self._nachweis_alle()), "payload": pay, "name_ok": (self.view or {}).get("name_ok", True)}
+
+    def _nachweis_alle(self) -> dict[str, str]:
+        spn = self.hass.data.get(DOMAIN, {}).get("sponsor")
+        try:
+            return spn.nachweis() if spn is not None else {}
+        except Exception:  # noqa: BLE001
+            return {}
 
     # ------------------------------------------------------------ Aktionen
+    async def async_set_proof(self, ja: bool) -> dict[str, Any]:
+        self.proof = bool(ja)
+        self._save()
+        if self.on:
+            await self.async_send(force=True)
+        return await self.snapshot()
+
     async def async_join(self, name: str) -> dict[str, Any]:
+        self.proof = True        # „Mitmachen“ stimmt auch dem Nachweis zu (steht unter „Das wird gesendet“)
         if not self.on:
             self.on, self.rid, self.view, self.err = True, R.neue_kennung(), None, ""
             self.since = time.strftime("%Y-%m-%d")
@@ -142,7 +168,7 @@ class Rangliste:
         if self.on and self.rid:
             status, _ = await self._post("/v1/rang/forget", {"rid": self.rid})
             gone = status == 200
-        self.on, self.rid, self.name, self.since, self.view, self.err = False, "", "", "", None, ""
+        self.on, self.rid, self.name, self.since, self.view, self.err, self.proof = False, "", "", "", None, "", False
         self.last_ok = self.last_try = 0.0
         self._save()
         snap = await self.snapshot()
@@ -172,7 +198,7 @@ class Rangliste:
         self._busy = True
         try:
             self.last_try = time.time()
-            status, data = await self._post("/v1/rang/submit", pay)
+            status, data = await self._post("/v1/rang/submit", {**pay, **self._nachweis()})
             v = R.clean_view(data) if status == 200 else None
             if v is not None:
                 self.view, self.last_ok, self.err = v, self.last_try, ""

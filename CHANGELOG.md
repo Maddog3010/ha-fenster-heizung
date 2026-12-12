@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n68] - 2026-12-12
+
+Achtundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste prüft den Sponsor-Nachweis jetzt auf dem Server (Statistik-Worker ab Build 28).
+
+### Neu
+- **Lounge · Rangliste: Sponsor-Nachweis wird geprüft:** Die Stufe wird nicht mehr gemeldet, sondern vom Server geprüft. Dazu sendet die Integration mit deiner Zustimmung deinen Sponsor-Schlüssel und/oder das GitHub-Token (nur Lesen). Der Server speichert beides nicht, sondern nur die Nummer und das Ergebnis. Ein Nachweis gilt für eine Installation; ein Wechsel ist höchstens alle 7 Tage möglich.
+- **Lounge · Rangliste: Hinweise:** Die Karte sagt klar, wenn der Schlüssel abgelaufen, gesperrt oder ungültig ist, wenn er auf einer anderen Installation benutzt wird oder wenn die GitHub-Anmeldung erneuert werden muss. Wer vor dieser Version mitgemacht hat, muss „Nachweis erlauben“ einmal bestätigen.
+- „Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt.
+
+### Hinweis
+- Voraussetzung ist der Statistik-Worker ab Build 28. Ohne bestätigten Nachweis erscheint niemand in der Liste.
+
 ## [2026.12.2n67] - 2026-12-12
 
 Siebenundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste der Erfolge bekommt Aufsteiger des Monats, Abstand und Pfeil.
