@@ -195,6 +195,39 @@ def test_session_close_returns_session_with_card():
     assert done["card"] == "Karte Tobias" and abs(done["kwh"] - 7.0) < 1e-6 and st["sessions"][0] is done
 
 
+def test_session_keeps_odometer_of_first_and_last_reading():
+    st = P.clean_stats(None)
+    P.session_tick(st, NOW, True, 7000, None, 16100.0)
+    P.add_energy(st, NOW, 3600, 7000, 7000, 30.0, "Dolphin", "")
+    P.session_tick(st, NOW + timedelta(minutes=1), True, 7000, None, None)        # Sensor ohne Wert: letzter Stand bleibt
+    P.session_tick(st, NOW + timedelta(minutes=5), False, 0, None, 16105.0)       # Auto wacht nach dem Laden auf
+    done = P.session_tick(st, NOW + timedelta(minutes=11), False, 0, None, 16105.0)
+    assert done["odo0"] == 16100.0 and done["odo"] == 16105.0
+    st2 = P.clean_stats(st)  # überlebt Speichern und Laden
+    assert st2["sessions"][0]["odo"] == 16105.0 and st2["sessions"][0]["odo0"] == 16100.0
+    st3 = P.clean_stats(None)
+    P.session_tick(st3, NOW, True, 7000)           # ohne Kilometer-Sensor wie bisher
+    P.add_energy(st3, NOW, 3600, 7000, 7000, 30.0, "Dolphin", "")
+    d3 = P.session_tick(st3, NOW + timedelta(minutes=11), False, 0)
+    assert "odo" not in d3 and "odo0" not in d3
+
+
+def test_discarded_odometer_jump_is_remembered_and_cleared_by_correction():
+    st = P.clean_stats(None)
+    P.add_km(st, NOW, 3229.0, "v1", "BYD")
+    later = NOW + timedelta(days=1)
+    P.add_km(st, later, 16229.0, "v1", "BYD")                      # +13000 km an einem Tag: nicht zählen
+    assert sum(d["km"] for d in st["days"].values()) == 0
+    j = P.stats_view(st).get("odojump")
+    assert j and j["from"] == 3229.0 and j["to"] == 16229.0 and j["v"] == "BYD"
+    assert P.clean_stats(st)["odojump"] == st["odojump"]            # überlebt Speichern und Laden
+    P.add_km(st, later + timedelta(days=1), 16300.0, "v1", "BYD")  # danach wird normal weitergezählt
+    assert abs(sum(d["km"] for d in st["days"].values()) - 71.0) < 1e-6
+    rows = [(later.date() - timedelta(days=300), 88.0), (later.date(), 16229.0)]
+    assert P.odo_history(st, "BYD", rows, later.date() + timedelta(days=1), only=True)["ok"] is True
+    assert "odojump" not in st and "odojump" not in P.stats_view(st)
+
+
 def test_home_battery_is_not_surplus_for_the_car():
     assert C.surplus_adj(5000, 0, 3000, True, False) == 2000       # Akku gibt 3 kW ab: nur 2 kW echter Überschuss
     assert C.surplus_adj(5000, 0, 3000, False, False) == 5000

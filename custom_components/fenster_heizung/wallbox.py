@@ -1073,7 +1073,7 @@ class WallboxManager:
         cv = self.cur_vehicle()
         w = self.cfg["wbx"]  # Stecker nur verlässlich, wenn die Wallbox ihn meldet (go-e immer, andere mit Status- oder Stecker-Entität)
         sure = self.ok and st_car is not None and (w["kind"] != "ha" or bool(w["ent"].get("plug") or w["ent"].get("status")))
-        done = session_tick(self._st, now, charging, power, (st_car != CAR_IDLE) if sure else None)
+        done = session_tick(self._st, now, charging, power, (st_car != CAR_IDLE) if sure else None, self._odo())
         if done:
             self._fire_done(done)
         add_km(self._st, now, self._odo(), cv["id"] if cv else "", cv["name"] if cv else "")

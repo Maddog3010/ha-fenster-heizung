@@ -8,7 +8,7 @@
     const odoNow = v0 ? ((v0.ent || {}).odo ? ev.odo : (D.odos || {})[v0.id]) : ev.odo;
     const manual = adm && noSensor.length ? `<div class="evkmm">${ic("pencil", 16)}<div><b>Ohne Kilometer-Sensor?</b><small>Kilometerstand ab und zu eintragen – die Strecke seit dem letzten Eintrag wird auf die Tage dazwischen verteilt.</small>
         ${noSensor.map((x) => { const o = (D.odoset || {})[x.id]; return `<div class="evkmr"><span>${esc(x.name)}<small>${o ? `zuletzt ${num(o.km, 0)} km am ${new Date(o.d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}` : "noch kein Eintrag – der erste Stand ist der Startwert"}</small></span><input class="otxt" type="text" inputmode="numeric" data-km="${esc(x.id)}" placeholder="${o ? num(o.km, 0) : "z. B. 24.318"}" aria-label="Kilometerstand ${esc(x.name)}"><button class="btn2 pri" data-act="wbkmok" data-v="${esc(x.id)}">Eintragen</button></div>`; }).join("")}</div></div>` : "";
-    const hist = adm && cv.length ? this._evKmHistBox(cv, v0) : "";
+    const hist = adm && cv.length ? this._evKmHistBox(cv, v0, D) : "";
     if (!anyKm) return `<div class="card evkm"><h2>${this._gx("car", 24)}Kilometer &amp; Verbrauch</h2><div class="mut sm">Noch keine Kilometer. Wähle beim Fahrzeug einen Kilometerstand-Sensor${adm && noSensor.length ? " oder trage den Stand unten von Hand ein" : ""} – ab dann zählt Modul 8 die gefahrenen Kilometer je Tag.</div>${manual}${hist}</div>`;
     // Kacheln
     const sh = T.kwh > 0 ? T.pv / T.kwh : 0, k100 = T.km > 0 && T.kwh > 0 ? T.kwh / T.km * 100 : null, k100p = Pv.km > 0 && Pv.kwh > 0 ? Pv.kwh / Pv.km * 100 : null;
@@ -70,14 +70,21 @@
   }
   /* 2026.11.4.1: Kilometerstände nachtragen oder korrigieren – z. B. wenn der Sensor tagelang keinen Wert lieferte und die ganze Strecke
      auf einem Tag gelandet ist. Zwischen zwei Ständen wird gleichmäßig auf die Tage verteilt, die bisherigen km im Zeitraum werden ersetzt. */
-  _evKmHistBox(cv, v0) {
-    const H = this._kmHist || {}, vid = H.vid && cv.some((x) => x.id === H.vid) ? H.vid : (v0 || cv[0]).id;
-    if (!H.open) return `<div class="evkmm">${ic("pencil", 16)}<div><b>Kilometer stimmen nicht?</b><small>Ein Tag mit viel zu vielen Kilometern entsteht, wenn der Sensor ein paar Tage keinen Wert geliefert hat. Mit echten Kilometerständen lässt sich das korrigieren.</small>
+  _evKmHistBox(cv, v0, D) {
+    const H = (this._kmHist = this._kmHist || {}), vid = H.vid && cv.some((x) => x.id === H.vid) ? H.vid : (v0 || cv[0]).id;
+    /* Stände aus den Ladungen: je Tag der letzte gespeicherte Kilometerstand dieses Fahrzeugs (letzte 20 Tage mit Ladung) */
+    const vn = (cv.find((x) => x.id === vid) || {}).name, byDay = {};
+    ((D && D.sessions) || []).filter((r) => r.odo != null && r.start && (!vn || !r.veh || r.veh === vn)).forEach((r) => { const d = String(r.start).slice(0, 10); if (!byDay[d] || String(r.start) > byDay[d].t) byDay[d] = { t: String(r.start), km: r.odo }; });
+    H.pre = Object.keys(byDay).sort().slice(-20).map((d) => ({ d, km: Math.round(byDay[d].km) }));
+    /* Ein Sprung im Sensor, den die Zählung verworfen hat (mehr als 1500 km am Tag) – ohne diesen Hinweis fehlen die Kilometer einfach */
+    const J = D && D.odojump, jump = J ? `<div class="evkmm">${ic("pencil", 16)}<div><b>Kilometerstand-Sprung nicht gezählt</b><small>${J.v ? esc(J.v) + ": d" : "D"}er Kilometerstand sprang am ${this._evKmD(J.d)} von ${num(J.from, 0)} auf ${num(J.to, 0)} km (${J.to >= J.from ? "+" : ""}${num(J.to - J.from, 0)} km). Das ist mehr als 1.500 km am Tag und wurde deshalb nicht mitgezählt. Stimmt der neue Stand, trage unten die echten Stände ein; stimmt der alte, prüfe den Kilometer-Sensor.</small></div></div>` : "";
+    if (!H.open) return `${jump}<div class="evkmm">${ic("pencil", 16)}<div><b>Kilometer stimmen nicht?</b><small>Ein Tag mit viel zu vielen Kilometern entsteht, wenn der Sensor ein paar Tage keinen Wert geliefert hat. Mit echten Kilometerständen lässt sich das korrigieren.</small>
       <div class="evkmr"><button class="btn2" data-act="wbkmhopen">Kilometerstände nachtragen</button></div></div></div>`;
     const P = this._evKmHistParse(H.txt || "");
-    return `<div class="evkmm">${ic("pencil", 16)}<div style="flex:1;min-width:0"><b>Kilometerstände nachtragen</b><small>Ein Stand pro Zeile oder mit „/“ getrennt, Stand am Ende des Tages, z. B. <i>28.10. 13155</i>. Die Strecke zwischen zwei Ständen wird gleichmäßig auf die Tage dazwischen verteilt; was bisher in diesem Zeitraum gezählt wurde, wird ersetzt.</small>
+    return `${jump}<div class="evkmm">${ic("pencil", 16)}<div style="flex:1;min-width:0"><b>Kilometerstände nachtragen</b><small>Ein Stand pro Zeile oder mit „/“ getrennt, Stand am Ende des Tages, z. B. <i>28.10. 13155</i>. Die Strecke zwischen zwei Ständen wird gleichmäßig auf die Tage dazwischen verteilt; was bisher in diesem Zeitraum gezählt wurde, wird ersetzt.</small>
       ${cv.length > 1 ? `<div class="evkmr">${cv.map((x) => `<button class="btn2${x.id === vid ? " pri" : ""}" data-act="wbkmhveh" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
       <textarea class="osel" data-f="kmhist" rows="5" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:8px;font:inherit" placeholder="28.10. 13155&#10;29.10. 13218&#10;30.10. 13281" aria-label="Kilometerstände">${esc(H.txt || "")}</textarea>
+      ${H.pre.length ? `<div class="evkmr"><button class="btn2" data-act="wbkmhfill">Stände aus den Ladungen einfügen (${H.pre.length})</button></div>` : ""}
       <div class="mut sm" style="margin-top:4px">${P.err ? esc(P.err) : P.rows.length >= 2 ? `${P.rows.length} Stände · ${num(P.rows[P.rows.length - 1].km - P.rows[0].km, 0)} km vom ${this._evKmD(P.rows[0].d)} bis ${this._evKmD(P.rows[P.rows.length - 1].d)}` : "mindestens zwei Stände"}</div>
       <div class="evkmr"><button class="btn2 pri" data-act="wbkmhok" data-v="${esc(vid)}">Übernehmen</button><button class="btn2" data-act="wbkmhopen">Abbrechen</button></div></div></div>`;
   }
@@ -103,6 +110,7 @@
   _evKmHistAct(a, b) {
     const H = (this._kmHist = this._kmHist || {});
     if (a === "wbkmhopen") { H.open = !H.open; this._render(); return; }
+    if (a === "wbkmhfill") { H.txt = (H.pre || []).map((r) => `${this._evKmD(r.d)} ${r.km}`).join("\n"); this._render(); return; }
     if (a === "wbkmhveh") { H.vid = b.dataset.v; this._render(); return; }
     const ta = this.shadowRoot.querySelector('[data-f="kmhist"]'); if (ta) H.txt = ta.value;
     const P = this._evKmHistParse(H.txt || "");
