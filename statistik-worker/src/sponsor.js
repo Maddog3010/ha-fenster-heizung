@@ -12,7 +12,7 @@ const S = (ms) => new Date(ms).toISOString().slice(0, 10);
 const wd = (ms) => (new Date(ms).getUTCDay() + 6) % 7;   // Montag = 0
 const e = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
-export const SP_COL = { sponsor: "#2dd4bf", max: "#fbbf24", none: "#8d8c84", unknown: "#3a3a38" };
+export const SP_COL = { sponsor: "var(--acc2)", max: "var(--amb)", none: "var(--mut)", unknown: "var(--line)" };
 export const SP_WEEKS = 12;
 
 /**
@@ -122,8 +122,8 @@ function stufenSvg(sp) {
   let s = `<svg viewBox="0 0 460 ${30 * rows.length}" role="img" aria-label="Stufen der aktiven Installationen">`;
   rows.forEach(([name, v, col], i) => {
     const w = Math.max(3, (230 * v) / mx), y = i * 30;
-    s += `<text x="0" y="${y + 19}" fill="#c3c2b7" font-size="12">${e(name)}</text><rect x="120" y="${y + 5}" width="${f1(w)}" height="18" rx="4" fill="${col}"/>` +
-      `<text x="${f1(120 + w + 8)}" y="${y + 19}" fill="#f0efec" font-size="12">${v} · ${Math.round((100 * v) / tot)} %</text>`;
+    s += `<text x="0" y="${y + 19}" fill="var(--tx2)" font-size="12">${e(name)}</text><rect x="120" y="${y + 5}" width="${f1(w)}" height="18" rx="4" fill="${col}"/>` +
+      `<text x="${f1(120 + w + 8)}" y="${y + 19}" fill="var(--tx)" font-size="12">${v} · ${Math.round((100 * v) / tot)} %</text>`;
   });
   return s + "</svg>";
 }
@@ -133,14 +133,14 @@ function verlaufSvg(sp) {
   const mx = Math.max(1, ...sp.weeks.map((w) => Math.max(w.sponsor || 0, w.max || 0)));
   const X = (i) => L + ((W - L - R) * i) / Math.max(1, n - 1), Y = (v) => T + (H - T - B) * (1 - v / mx);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sponsoren pro Woche">`;
-  for (const g of [0, mx]) s += `<line x1="${L}" x2="${W - R}" y1="${f1(Y(g))}" y2="${f1(Y(g))}" stroke="#2a2a28"/><text x="${L - 4}" y="${f1(Y(g) + 4)}" fill="#8d8c84" font-size="10" text-anchor="end">${g}</text>`;
+  for (const g of [0, mx]) s += `<line x1="${L}" x2="${W - R}" y1="${f1(Y(g))}" y2="${f1(Y(g))}" stroke="var(--line2)"/><text x="${L - 4}" y="${f1(Y(g) + 4)}" fill="var(--mut)" font-size="10" text-anchor="end">${g}</text>`;
   for (const [key, col, name] of [["sponsor", SP_COL.sponsor, "Sponsor"], ["max", SP_COL.max, "Sponsor Max"]]) {
     let d = "", pen = false;
     sp.weeks.forEach((w, i) => { if (w[key] == null) { pen = false; return; } d += `${pen ? "L" : "M"}${f1(X(i))},${f1(Y(w[key]))}`; pen = true; });
     if (d) s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`;
     sp.weeks.forEach((w, i) => { if (w[key] != null) s += `<circle cx="${f1(X(i))}" cy="${f1(Y(w[key]))}" r="3" fill="${col}"><title>${e(name)} · Woche ab ${e(w.label)}: ${w[key]}</title></circle>`; });
   }
-  for (const i of [0, Math.floor((n - 1) / 2), n - 1]) s += `<text x="${f1(X(i))}" y="${H - 6}" fill="#8d8c84" font-size="10" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${e(sp.weeks[i].label)}</text>`;
+  for (const i of [0, Math.floor((n - 1) / 2), n - 1]) s += `<text x="${f1(X(i))}" y="${H - 6}" fill="var(--mut)" font-size="10" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${e(sp.weeks[i].label)}</text>`;
   return s + "</svg>";
 }
 
@@ -152,7 +152,7 @@ export function sponsorHtml(sp) {
   return `<div class="k">${kpi("Sponsor", sp.sponsor, SP_COL.sponsor, `aktive Installationen (30 Tage) · ${e(flowText(sp.flow && sp.flow.sponsor))}`)}` +
     `${kpi("Sponsor Max", sp.max, SP_COL.max, `aktive Installationen (30 Tage) · ${e(flowText(sp.flow && sp.flow.max))}`)}` +
     `<div class="c"><div class="t">Sponsor-Anteil</div><div class="n">${share}</div><div class="s">${sp.paid} von ${sp.withTier} Installationen mit Angabe</div></div>` +
-    `<div class="c"><div class="t">Sponsor Max im Kanal next</div><div class="n" style="color:${SP_COL.max}">${sp.maxNext}<span style="font-size:.9rem;color:#8d8c84"> von ${sp.max}</span></div><div class="s">nutzen die next-Version (Neuaufbau)</div></div></div>` +
+    `<div class="c"><div class="t">Sponsor Max im Kanal next</div><div class="n" style="color:${SP_COL.max}">${sp.maxNext}<span style="font-size:.9rem;color:var(--mut)"> von ${sp.max}</span></div><div class="s">nutzen die next-Version (Neuaufbau)</div></div></div>` +
     `<div class="g"><div class="c"><h2>Stufen der aktiven Installationen</h2><div class="u">30 Tage · Basis ${sp.base} · „noch keine Angabe“ = ältere Versionen ohne Schema 4</div>${stufenSvg(sp)}</div>` +
     `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Verlauf: Sponsoren pro Woche</h2><a class="csv" href="/export/sponsoren.csv">CSV</a></div><div class="u">${SP_WEEKS} Wochen · Installationen mit Angabe, höchste Stufe der Woche · Lücke = keine Angabe</div>${verlaufSvg(sp)}` +
     `<div class="l"><span><i style="background:${SP_COL.sponsor}"></i>Sponsor</span><span><i style="background:${SP_COL.max}"></i>Sponsor Max</span></div></div></div>` +

@@ -20,10 +20,10 @@ const ART = { korrektur: "🔧 Korrektur", funktion: "✨ Funktion", optik: "�
 const RISK = { gering: "🟢 gering", mittel: "🟡 mittel", hoch: "🔴 hoch" };
 
 // ---------------------------------------------------------------- Speicher (syskv)
-async function kvGet(DB, k) {
+export async function kvGet(DB, k) {
   try { const r = await DB.prepare("SELECT v FROM syskv WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; } catch { return null; }
 }
-async function kvSet(DB, k, v) {
+export async function kvSet(DB, k, v) {
   await DB.prepare("INSERT INTO syskv(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, JSON.stringify(v)).run();
 }
 
@@ -102,11 +102,11 @@ export function resolve(pakete, chosen) {
   return { ids: [...sel].sort(), added };
 }
 
-async function dispatch(env, inputs, fetcher) {
+export async function ghDispatch(env, workflow, inputs, fetcher) {
   if (!env.GH_TOKEN) return "Secret GH_TOKEN fehlt im Worker";
   const repo = env.GITHUB_REPO || "Maddog3010/ha-fenster-heizung";
   try {
-    const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/release-plan.yml/dispatches`, {
+    const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
       method: "POST",
       headers: { authorization: `Bearer ${env.GH_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
         "user-agent": "strom-waerme-dash", "content-type": "application/json" },
@@ -118,6 +118,7 @@ async function dispatch(env, inputs, fetcher) {
   }
 }
 
+const dispatch = (env, inputs, fetcher) => ghDispatch(env, "release-plan.yml", inputs, fetcher);
 const rndKey = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export async function relDash({ DB, env, form, nowMs = Date.now(), fetcher = fetch }) {
@@ -213,10 +214,10 @@ export function relHtml(plan, sel, runs, msg, env = {}) {
     </script>`;
 }
 
-export const REL_CSS = `.rp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #2a2a28;cursor:pointer}.rp input{margin-top:4px;width:18px;height:18px;flex:none}
-.rp small{display:block;color:#8d8c84;margin-top:3px}.rp code,.ro code,.rm code{color:#5eead4;font-size:.85em}h3{margin:16px 0 4px;font-size:.95rem;color:#cbd5e1}
-.rb{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.rb button,.c form button{background:#2a2a28;color:#f0efec;border:1px solid #3a3a38;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+export const REL_CSS = `.rp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line2);cursor:pointer}.rp input{margin-top:4px;width:18px;height:18px;flex:none}
+.rp small{display:block;color:var(--mut);margin-top:3px}.rp code,.ro code,.rm code{color:var(--acc);font-size:.85em}h3{margin:16px 0 4px;font-size:.95rem;color:var(--gtx)}
+.rb{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.rb button,.c form button{background:var(--line2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
 .rb .pri{background:#14b8a6;border-color:#14b8a6;color:#04201c;font-weight:700}.lnk{padding:6px 10px!important;font-size:.85rem!important}
 .rm{background:#14352f;border:1px solid #14b8a6;border-radius:12px;padding:10px 14px;margin:10px 0}.rm.bad{background:#3a1c14;border-color:#f97316}
-.rr{border-top:1px solid #2a2a28;padding:10px 0}.rr small{display:block;color:#8d8c84}.rr pre{white-space:pre-wrap;background:#111110;border:1px solid #3a3a38;border-radius:10px;padding:10px;font-size:.8rem;max-height:420px;overflow:auto}
-.rerr{color:#fdba74}.cp{margin:6px 0;background:#2a2a28;color:#f0efec;border:1px solid #3a3a38;border-radius:8px;padding:5px 10px;cursor:pointer}.ro{padding:4px 0;color:#cbd5e1}.rw{border-color:#f97316}`;
+.rr{border-top:1px solid var(--line2);padding:10px 0}.rr small{display:block;color:var(--mut)}.rr pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.8rem;max-height:420px;overflow:auto}
+.rerr{color:var(--otx)}.cp{margin:6px 0;background:var(--line2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}.ro{padding:4px 0;color:var(--gtx)}.rw{border-color:#f97316}`;
