@@ -43,9 +43,67 @@
     if (this._lgEggOn) return; this._lgEggOn = true;
     const KON = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let pos = 0;
     window.addEventListener("keydown", (ev) => { if (!this._loOpen) { pos = 0; return; } const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key; pos = key === KON[pos] ? pos + 1 : (key === KON[0] ? 1 : 0); if (pos === KON.length) { pos = 0; this._lgEgg("konami"); } });
+    window.addEventListener("input", (ev) => { const t = ev.composedPath && ev.composedPath()[0]; if (!t || !t.classList || !t.classList.contains("lgnwi")) return; t.value = t.value.replace(/\D/g, "").slice(-1); const n = t.nextElementSibling; if (t.value && n && n.classList && n.classList.contains("lgnwi")) n.focus(); }, true);
+    window.addEventListener("keydown", (ev) => { const t = ev.composedPath && ev.composedPath()[0]; if (ev.key === "Backspace" && t && t.classList && t.classList.contains("lgnwi") && !t.value) { const p = t.previousElementSibling; if (p && p.classList && p.classList.contains("lgnwi")) { p.focus(); p.value = ""; } } }, true);
     this._lgIdle = Date.now();
     ["pointerdown", "keydown", "scroll"].forEach((n) => window.addEventListener(n, () => { this._lgIdle = Date.now(); }, { passive: true, capture: true }));
     setInterval(() => { if (this._loOpen && Date.now() - this._lgIdle >= 600000) { this._lgIdle = Date.now(); this._lgEgg("geduld"); } }, 30000);
+  }
+  /* ---- n69: Bereich „Rätsel“ auf der Erfolge-Seite (über „Geheimes“): Weg, Eingabefelder und Zeiten je Kette.
+     Zeigt nur Stand und Zeiten – nie Ziffern oder Lösungen. Ketten erscheinen nacheinander (Backend entscheidet). ---- */
+  _lgNwDur(sec) { const s = Math.max(0, sec | 0); return s >= 86400 ? Math.ceil(s / 86400) + " Tage" : s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.max(1, Math.ceil(s / 60)) + " Min."; }
+  _lgNwBoxes(g, n, k, label, btn) {
+    const boxes = Array.from({ length: n }, () => `<input class="lgnwi" data-g="${g}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="${esc(label)}">`).join("");
+    return `<div class="lgnwl">${esc(label)}</div><div class="lgnwin">${boxes}<button class="btn2 pri" data-act="lgxnw" data-k="${k}" data-n="${n}">${esc(btn)}</button></div>`;
+  }
+  _lgNwGraph(S, narrow) {
+    const C = { done: ["#16a36a", "#fff", "none"], now: ["#1e293b", "#fbbf24", "#fbbf24"], wait: ["#1e293b", "#a5b4fc", "#818cf8"], lock: ["#2a3440", "#64748b", "none"] };
+    const nd = (x, y, id, lab, below, r) => { const c = C[S[id]] || C.lock, dash = S[id] === "wait" ? ' stroke-dasharray="4 3"' : "";
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c[0]}" ${c[2] !== "none" ? `stroke="${c[2]}" stroke-width="2.6"${dash}` : ""}/><text x="${x}" y="${y + 5}" text-anchor="middle" font-weight="800" font-size="${narrow ? 11 : 15}" fill="${c[1]}">${id === "6" ? "★" : id === "1" ? "1" : id}</text>${lab ? `<text x="${x}" y="${below}" text-anchor="middle" font-size="${narrow ? 9 : 12}" fill="#cbd5e1">${esc(lab)}</text>` : ""}`; };
+    const ln = (d, dash) => `<path d="${d}" fill="none" stroke="#475569" stroke-width="2.2"${dash ? ' stroke-dasharray="6 5"' : ""}/>`;
+    if (narrow) {
+      const xs = { "1": 16, "2a": 58, "2b": 100, "3": 150, "4": 200, "5": 250, "6": 300 };
+      return `<svg viewBox="0 0 316 46" class="lgnwg" role="img" aria-label="Weg der Nachtwache">${ln("M16 23H300")}${Object.entries(xs).map(([id, x]) => nd(x, 23, id, "", 0, 11)).join("")}</svg>`;
+    }
+    return `<svg viewBox="0 0 640 160" class="lgnwg" role="img" aria-label="Weg der Nachtwache">${ln("M72 80C120 80 130 34 190 34C250 34 270 80 320 80")}${ln("M72 80C120 80 130 126 190 126C250 126 270 80 320 80", 1)}${ln("M356 80H424M460 80H528M564 80H592")}
+      ${nd(54, 80, "1", "Mond", 120, 20)}${nd(190, 34, "2a", "Spur A", 8, 20)}${nd(190, 126, "2b", "Spur B", 160, 20)}${nd(338, 80, "3", "Siegel", 120, 20)}${nd(442, 80, "4", "Schlüssel", 120, 20)}${nd(546, 80, "5", "Code", 120, 20)}${nd(610, 80, "6", "", 0, 17)}</svg>`;
+  }
+  _lgNwR1(R, narrow) {
+    const Z = R.zeiten || {}, S = R.schritte || {}, nm = this._lgNwMsg ? `<small class="lgwarn">${esc(this._lgNwMsg)}</small>` : "";
+    let act = "", cap = "";
+    if (R.siegel) act = this._lgNwBoxes("siegel", 3, "siegel", "Siegel: drei Ziffern aus dem Protokoll (Diagnose)", "Versiegeln");
+    else if (R.versiegelt) cap = "Das Siegel ruht. Es öffnet sich am Tag danach.";
+    else if (R.offen && !R.schluessel) act = this._lgNwBoxes("schluessel", 1, "schluessel", R.spitzen != null ? `Das Siegel zeigt ${R.spitzen} Spitzen. Gib die Zahl ein.` : "Das Siegel spricht nur in tiefer Nacht (0–5 Uhr).", "Eingeben");
+    else if (R.tastatur) act = this._lgNwBoxes("code", 6, "code", "Code: sechs Ziffern (Spur A und Spur B)", "Öffnen") + (R.hinweis_in === 0 && !R.hinweis_b ? `<div class="gbtns"><button class="btn2" data-act="lgxnw" data-k="hinweis">Hinweis zeigen</button></div>` : "");
+    else if (!S["2a"] || S["2a"] !== "done") cap = Z.a_in ? `Das Haus beobachtet die Nacht. Spur A steht in etwa ${this._lgNwDur(Z.a_in)} im Protokoll (Diagnose).` : "Das Haus beobachtet die Nacht. Schau ins Protokoll (Diagnose).";
+    const b = Z.b_tage == null ? "Spur B steht im Protokoll (Diagnose)." : Z.b_tage === 0 ? "Spur B: heute Nacht möglich (22–5 Uhr, solange der Mond zunimmt)." : `Spur B ist erst bei zunehmendem Mond lesbar, nächstes Fenster in ${Z.b_tage} ${Z.b_tage === 1 ? "Tag" : "Tagen"}.`;
+    const sp = R.sperre ? `Gesperrt – noch ${this._lgNwDur(R.sperre)}` : "";
+    const rows = [["Nächster Versuch", R.sperre ? `in ${this._lgNwDur(R.sperre)}` : "jetzt", R.sperre ? "" : " ok", "nach einem Fehler: 1 Min. · 1 Std. · 24 Std."],
+      ["Spur A", S["2a"] === "done" ? "im Protokoll" : Z.a_in ? `in ${this._lgNwDur(Z.a_in)}` : "–", S["2a"] === "done" ? " ok" : "", "6 Std. nach dem Mond"],
+      ["Spur B", Z.b_tage == null ? "im Protokoll" : Z.b_tage === 0 ? "heute Nacht" : `in ${Z.b_tage} ${Z.b_tage === 1 ? "Tag" : "Tagen"}`, Z.b_tage == null ? " ok" : "", "nachts bei zunehmendem Mond"],
+      ["Siegel", S["3"] === "done" ? (R.offen ? "offen" : "ruht bis morgen") : S["3"] === "now" ? "wartet auf Spur A" : "–", "", "öffnet am Tag nach dem Versiegeln"],
+      ["Hinweis auf B", R.hinweis_in == null ? "gesperrt" : R.hinweis_in === 0 ? "jetzt" : `in ${this._lgNwDur(R.hinweis_in)}`, R.hinweis_in === 0 ? " ok" : "", "24 Std. nach dem Schlüssel"]]
+      .map(([n, v, c, t]) => `<div class="lgnwr"><span><b>${esc(n)}</b><small>${esc(t)}</small></span><em class="${c.trim()}">${esc(v)}</em></div>`).join("");
+    return `<div class="lgnwc"><div class="lgt lgnw" style="--c:#818cf8"><h4>${this._gx("moon", 16)} Nachtwache <small class="mut">Teil ${R.teile} von ${R.von}</small></h4>${this._lgNwGraph(S, narrow)}${act}<small class="lgnwcap">${esc(cap ? cap + " " : "")}${esc(b)}</small>${sp ? `<small class="lgwarn">${esc(sp)}</small>` : ""}${nm}</div>
+      <div class="lgt lgnwz" style="--c:#818cf8"><h4>⏳ Zeit</h4>${rows}</div></div>`;
+  }
+  _lgNwKette(k) {
+    const N = { r2: ["Logbuch", "report", "#fbbf24"], r3: ["Schatzkarte", "roadmap", "#2dd4bf"], r4: ["Die Lange Reise", "star", "#f472b6"] }, [name, ico, col] = N[k.kette] || ["Rätsel", "star", "#818cf8"];
+    if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small></div>`;
+    const von = k.von || 1, cur = Math.min(k.teil, von - 1), dots = k.kette === "r3" ? "" : `<svg viewBox="0 0 ${von * 30} 24" class="lgnwdots" aria-hidden="true">${Array.from({ length: von }, (_, i) => `<circle cx="${12 + i * 30}" cy="12" r="9" fill="${i < k.teil ? "#16a36a" : "#2a3440"}" ${i === cur && !k.fertig ? `stroke="${col}" stroke-width="2.4"` : ""}/>`).join("")}</svg>`;
+    const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
+    const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
+    const frei = k.kette === "r3" ? true : k.frei, sp = k.sperre ? `<small class="lgwarn">Gesperrt – noch ${this._lgNwDur(k.sperre)}</small>` : "";
+    const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" placeholder="Antwort" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button>${k.kette !== "r3" ? `<button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis</button>` : ""}</div>` : "";
+    const wt = k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : "";
+    return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}</span></div>${zw}${inp}${msg}${sp}</div>`;
+  }
+  _lgRaetselBereich(D) {
+    if (!D || !D.geheim || !D.geheim.an) return "";
+    const R = D.raetsel, K = D.ketten || [], narrow = !!this._narrow;
+    if (!R && !K.length) return "";
+    const r1 = R ? (R.fertig ? `<div class="lgnwdone" style="--c:#818cf8">${this._gx("moon", 16)} <b>Nachtwache</b> <small class="mut">gelöst</small></div>` : this._lgNwR1(R, narrow)) : "";
+    return `<div class="lgnwb"><div class="lgqh"><h4>Rätsel</h4></div>${r1}${K.map((k) => this._lgNwKette(k)).join("")}</div>`;
   }
   /* Siegel-Karte im Konto: nur sichtbar, wenn die Kette begonnen wurde */
   _lgSiegel() {
@@ -94,6 +152,13 @@
         if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
         this._lgErfLoad(false);
       }).catch(() => { /* egal */ });
+      return true;
+    }
+    if (a === "lgxnw") {
+      const k = b.dataset.k, n = Number(b.dataset.n || 1), v = Array.from(this.shadowRoot.querySelectorAll(`.lgnwi[data-g="${k}"]`)).map((i) => i.value).join("");
+      if (k === "hinweis") { this._lgRa("hinweis").then((r) => { this._lgNwMsg = r.ok ? "Die letzten drei Ziffern: " + r.b : this._lgRaetselMsg(r); this._render(); }); return true; }
+      if (v.length < n) return true;
+      this._lgRa(k, v).then((r) => { this._lgNwMsg = r.ok ? "" : this._lgRaetselMsg(r); if (r.code === "geloest") this._toast("✦ Nachtwache gelöst"); else if (r.ok) this._toast(r.code === "versiegelt" ? "Versiegelt" : "Das Siegel öffnet etwas"); this._render(); });
       return true;
     }
     if (a === "lgxegg") { const k = b.dataset.k; if (k === "logo7") this._lgTap("logo7", 7); else if (k === "krone10") this._lgTap("krone10", 10); else if (k === "emb") { this._lgEmbI = ((this._lgEmbI == null ? 0 : this._lgEmbI) + 1) % 6; (this._lgEmbS = this._lgEmbS || new Set()).add(this._lgEmbI); if (this._lgEmbS.size >= 6) { this._lgEmbS = new Set(); this._lgEgg("embleme6"); } this._render(); } return true; }
