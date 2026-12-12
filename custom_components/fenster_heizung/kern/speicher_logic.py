@@ -27,6 +27,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     )},
     "fehler": (EINFACH, "Fehlerprotokoll und Zustimmung, Protokoll statt Einstellungen"),
     "stats": (EINFACH, "Zustand der anonymen Versions-Statistik"),
+    "rangliste": (EINFACH, "Rangliste der Erfolge: Zustimmung, Spitzname, eigener Zufallscode, letzte Anzeige"),
     "wishes": (EINFACH, "Wünsche: eigener Zufallscode und Zwischenspeicher, vom Server nachladbar"),
     "surveys": (EINFACH, "Umfragen und Antworten, vom Server nachladbar"),
     "support": (EINFACH, "Support-Zustand"),

@@ -176,6 +176,7 @@
     }
     if (m.type === "lgkeys" || m.type === "lgmond") { const [t, body] = this._lgEggModal(); return wrap(t, "", body, false); }
     if (m.type === "lgerf" || m.type === "lgerfintro") { const [t, body] = this._lgErfModal(); return wrap(t, "", body, false); }
+    if (/^lgrg/.test(m.type)) { const [t, body] = this._lgRgModal(); return wrap(t, "", body, false); }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
         <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button>` : ""}<button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>

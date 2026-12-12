@@ -76,4 +76,11 @@ const CSS_LG8 = `
 .lgdesk .lgbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 @media(max-width:1100px){.lgcols{grid-template-columns:1fr}}
 .lgmuster .mxprop{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.lgmuster .mxprop .n{flex:1;display:flex;flex-direction:column}.lgmuster .mxprop .n b{font-size:.92rem}.lgmuster .mxprop .n small{color:var(--mut)}
+.lgrgl{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lgrgl li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+.lgrgl li.me{outline:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.lgrgl .pl{min-width:1.6em;text-align:center;color:var(--c)}.lgrgl .nm{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;text-overflow:ellipsis}.lgrgl .nm small{color:var(--mut)}.lgrgl .pt{font-variant-numeric:tabular-nums;font-weight:600}
+.lgrgme{display:flex;flex-direction:column;gap:2px;margin:6px 0}.lgrgme span{display:flex;flex-direction:column}
+.lgrgp{max-height:240px;overflow:auto;font-size:.72rem;background:color-mix(in srgb,var(--c,#22d3ee) 8%,transparent);padding:8px;border-radius:10px}
+.lgpop label input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 `;
