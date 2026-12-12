@@ -29,7 +29,7 @@ stand: 2026-12-12
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
 beta: 2026.12.2b18
-next: 2026.12.2n62
+next: 2026.12.2n63
 
 pakete:
 
@@ -42,9 +42,9 @@ pakete:
     art: funktion
     modul: 8
     kanal: beide
-    versionen: [2026.12.2n62]
+    versionen: [2026.12.2n62, 2026.12.2n63]
     commits:
-      next: ["b3971c5"]
+      next: ["b3971c5", "0ee5e01"]
     braucht: []
     ruhend: []
     risiko: gering
