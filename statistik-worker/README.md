@@ -366,3 +366,13 @@ Erweitert die Antwort von `/v1/rang/submit` und `/v1/rang/top` um zwei Felder; a
 - **`monat`:** „Aufsteiger des Monats“. Gewertet werden die Punkte seit dem Montag vor 28 Tagen (also 4 bis 5 Wochen). Wer neuer ist, zählt ab seiner ersten Meldung; mitgebrachte Punkte zählen nicht. Sortiert nach Zuwachs, dann Gesamtpunkten, dann Namen; nur Zuwachs über 0, nur gewertete Teilnehmer. Enthält `top` (Platz, Name, Rang, Zuwachs, `neu`, `me`), `me` (Platz, Zuwachs) und `seit`.
 - **`me.vor`:** Platz gegenüber dem Stand am Ende der Vorwoche. Positiv = aufgestiegen, negativ = abgerutscht, `null` = damals noch nicht dabei. Näherung: Wer erst diese Woche dazukam, fehlt in der Vorwoche-Liste.
 - Test: `node test/test_build27.js`.
+
+### Build 28 · Rangliste: Schlüssel-Zentrale
+
+Die Rangliste glaubt der gemeldeten Stufe nicht mehr. Der Worker prüft den Sponsor-Nachweis selbst; ohne bestätigten Nachweis erscheint niemand in der Liste.
+
+- **Schlüssel `FH1-…`:** Unterschrift (Ed25519) mit dem öffentlichen Schlüssel aus der Integration, Ablauf, Sperrliste `sponsor_gesperrt.json` (1 Stunde zwischengespeichert, bei Ausfall gilt der letzte Stand). „Max“ abgelaufen: bis zum Ende des Sponsor-Jahres Sponsor.
+- **GitHub-Sponsoring:** Die Integration schickt ihr Token (nur Lesen) mit der Meldung mit. Der Worker fragt GitHub und **speichert das Token nirgends**, nur das Ergebnis. Monatlich gilt die Prüfung 10 Tage, danach muss die Integration das Token neu senden. Einmal-Zahlungen bleiben bis zu ihrem Ende gültig (GitHub zeigt sie nur etwa 30 Tage).
+- **Eine Nummer, eine Installation:** Wechsel auf eine andere Installation höchstens alle 7 Tage; die frühere wird „ohne Sponsor“.
+- **Gespeichert** wird je Installation nur die Nummer (`k0042` oder `g<GitHub-Nummer>`), der Zustand und das Ablaufdatum (Tabelle `rang_k`, `migrate-build28.sql`). Nie der Schlüssel, nie das Token, nie der Name.
+- **Dashboard:** Spalte „Stufe“ zeigt Nummer und Ergebnis („Schlüssel 0042 · geprüft“). Die Antwort an die Integration enthält `schluessel: {state, bis, warte_tage}`.
