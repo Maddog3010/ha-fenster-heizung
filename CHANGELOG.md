@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unveröffentlicht]
+
+### Neu
+- **Lounge · Rangliste: Aufsteiger des Monats:** Über der Liste gibt es einen Umschalter „Gesamt“ und „Aufsteiger des Monats“. Gewertet werden die Punkte der letzten vier bis fünf Wochen; wer neu dabei ist, zählt ab seiner ersten Meldung und kann so auch oben landen. Braucht den Statistik-Worker ab Build 27, ohne ihn bleibt der Umschalter weg.
+- **Lounge · Rangliste: Abstand und Pfeil:** Unter deinem Namen steht, wie viele Punkte bis zum nächsten Platz fehlen, mit Balken. Ein Pfeil zeigt, ob du seit der Vorwoche aufgestiegen (▲) oder abgerutscht (▼) bist.
+- **Lounge · Rangliste: leere Liste:** Solange noch kein Sponsor in der Liste steht, zeigt die Karte ein leeres Podest und „Noch keine Sponsoren in der Liste“ statt einer leeren Stelle.
+
 ## [2026.12.2n66] - 2026-12-12
 
 Sechsundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste der Erfolge erscheint auch in der Rechner-Ansicht.

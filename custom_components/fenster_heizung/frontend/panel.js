@@ -4888,6 +4888,11 @@ const CSS_LG8 = `
 .lgrgme{display:flex;flex-direction:column;gap:2px;margin:6px 0}.lgrgme span{display:flex;flex-direction:column}
 .lgrgp{max-height:240px;overflow:auto;font-size:.72rem;background:color-mix(in srgb,var(--c,#22d3ee) 8%,transparent);padding:8px;border-radius:10px}
 .lgpop label input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.lgrgseg{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}.lgrgseg button{border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:600;border-radius:999px;padding:6px 12px;cursor:pointer}.lgrgseg button.on{background:var(--c);border-color:var(--c);color:#06222a}
+.lgrgpod{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:72px;margin:6px 0 8px}.lgrgpod i{width:58px;border-radius:9px 9px 3px 3px;border:1.5px dashed var(--line);display:flex;justify-content:center;padding-top:5px;font-style:normal;font-weight:700;color:var(--mut)}.lgrgpod .a{height:72px}.lgrgpod .b{height:54px}.lgrgpod .c{height:40px}
+.lgrgbig{text-align:center;font-weight:700}.lgrgsub{text-align:center;color:var(--mut);font-size:.82rem;margin-top:2px}
+.lgrgup{color:#34d399;font-weight:700;font-size:.8rem}.lgrgdn{color:#f87171;font-weight:700;font-size:.8rem}.lgrgnu{font-style:normal;font-size:.68rem;font-weight:800;background:#fbbf24;color:#3b2a00;border-radius:999px;padding:1px 7px;margin-left:4px}
+.lgrggap{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--mut);font-size:.8rem}.lgrgbar{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.lgrgbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24)}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -20381,7 +20386,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _lgErfAct(a, b) {
     const k = b.dataset.k;
-    if (this._lgRgAct(a)) return true;
+    if (this._lgRgAct(a, b)) return true;
     if (a === "lgxerf") { this._modal = { type: "lgerf", id: k }; this._renderModal(); return true; }
     if (a === "lgxerff") { this._lgEF = k; this._render(); return true; }
     if (a === "lgxerfok") { try { localStorage.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }
@@ -20433,12 +20438,31 @@ class FensterHeizungPanel extends HTMLElement {
       return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Die zehn besten Sponsoren</span><small>${S.active ? "Freiwillig: nur mit deiner Zustimmung, mit Spitzname. Es werden nur deine Erfolge-Stufen gesendet, nie Strom-, Heiz- oder Zählerwerte." : "Die Rangliste ist für aktive Sponsoren. Du kannst sie ansehen, sobald du Sponsor bist."}</small></span></div>
         <div class="gbtns"><button class="btn2 pri" data-act="lgxrgjoin" ${S.active ? "" : "disabled"}>Mitmachen …</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button></div></div>`;
     }
-    const V = R.view, me = V && V.me;
-    const rows = V ? V.top.map((x) => `<li class="${x.me ? "me" : ""}"><b class="pl">${x.platz}</b><span class="nm">${esc(x.name)}<small>${esc(x.rang)} · ${x.erfolge} Erfolge</small></span><span class="pt">${x.punkte}</span></li>`).join("") : "";
-    const st = !me ? "" : me.status === "pruefung" ? `<small class="lgwarn">Dein Eintrag wird kurz geprüft, bevor er erscheint.</small>`
-      : me.status === "ohne_sponsor" ? `<small class="lgwarn">Ohne aktives Sponsoring erscheinst du nicht in der Liste. Deine Punkte wären Platz ${me.wuerde_platz == null ? "–" : me.wuerde_platz}.</small>`
-        : me.platz ? `<small>Du bist Platz ${me.platz} von ${V.teilnehmer} · ${me.punkte} Punkte${me.zum_naechsten ? ` · noch ${me.zum_naechsten} bis zum nächsten Platz` : ""}</small>` : `<small class="mut">Noch ohne Platz</small>`;
-    return `<div class="lgt lgrg" style="--c:${c}">${h}${V ? `<ol class="lgrgl">${rows}</ol>` : `<div class="mut sm">${R.err ? "Der Server ist gerade nicht erreichbar." : "Wird geladen …"}</div>`}
+    const V = R.view, me = V && V.me, tab = this._lgRgTab === "m" && V && V.monat && V.monat.da ? "m" : "g";
+    const pfeil = (n) => (n == null || n === 0 ? "" : n > 0 ? `<span class="lgrgup">▲ ${n}</span>` : `<span class="lgrgdn">▼ ${-n}</span>`);
+    const podest = `<div class="lgrgpod" aria-hidden="true"><i class="b">2</i><i class="a">1</i><i class="c">3</i></div>`;
+    let body = "";
+    if (!V) body = `<div class="mut sm">${R.err ? "Der Server ist gerade nicht erreichbar." : "Wird geladen …"}</div>`;
+    else if (tab === "g") {
+      body = V.top.length ? `<ol class="lgrgl">${V.top.map((x) => `<li class="${x.me ? "me" : ""}"><b class="pl">${x.platz}</b><span class="nm">${esc(x.name)}<small>${esc(x.rang)} · ${x.erfolge} Erfolge</small></span>${x.me ? pfeil(me.vor) : ""}<span class="pt">${x.punkte}</span></li>`).join("")}</ol>`
+        : `${podest}<div class="lgrgbig">Noch keine Sponsoren in der Liste</div><div class="lgrgsub">Sobald Sponsoren mitmachen, erscheinen hier die zehn Besten.</div>`;
+    } else {
+      const M = V.monat;
+      body = M.top.length ? `<ol class="lgrgl">${M.top.map((x) => `<li class="${x.me ? "me" : ""}"><b class="pl">${x.platz}</b><span class="nm">${esc(x.name)}${x.neu ? ` <em class="lgrgnu">neu</em>` : ""}<small>${esc(x.rang)} · letzte Wochen</small></span><span class="pt">+${x.gewinn}</span></li>`).join("")}</ol>`
+        : `${podest}<div class="lgrgbig">Noch niemand mit Zuwachs</div><div class="lgrgsub">Gewertet werden die Punkte der letzten vier bis fünf Wochen.</div>`;
+    }
+    const tabs = V && V.monat && V.monat.da ? `<div class="lgrgseg"><button class="${tab === "g" ? "on" : ""}" data-act="lgxrgtab" data-k="g">Gesamt</button><button class="${tab === "m" ? "on" : ""}" data-act="lgxrgtab" data-k="m">Aufsteiger des Monats</button></div>` : "";
+    let st = "";
+    if (me) {
+      if (me.status === "pruefung") st = `<small class="lgwarn">Dein Eintrag wird kurz geprüft, bevor er erscheint.</small>`;
+      else if (me.status === "ohne_sponsor") st = `<small class="lgwarn">Ohne aktives Sponsoring erscheinst du nicht in der Liste. Deine Punkte wären Platz ${me.wuerde_platz == null ? "–" : me.wuerde_platz}.</small>`;
+      else if (tab === "m") st = me.platz && V.monat.me.platz ? `<small>Diesen Monat Platz ${V.monat.me.platz} · +${V.monat.me.gewinn} Punkte</small>` : `<small class="mut">Noch kein Zuwachs in den letzten Wochen.</small>`;
+      else if (me.platz) {
+        const bar = me.zum_naechsten ? `<span class="lgrggap"><span>noch ${me.zum_naechsten} Punkte bis Platz ${me.platz - 1}</span><span class="lgrgbar"><i style="width:${Math.max(4, Math.min(100, Math.round(100 * me.punkte / Math.max(1, me.punkte + me.zum_naechsten - 1))))}%"></i></span></span>` : "";
+        st = `<small>Du bist Platz ${me.platz} von ${V.teilnehmer} · ${me.punkte} Punkte ${pfeil(me.vor)}${V.teilnehmer === 1 ? " · als Erstes dabei" : ""}</small>${bar}`;
+      } else st = `<small class="mut">Noch ohne Platz</small>`;
+    }
+    return `<div class="lgt lgrg" style="--c:${c}">${h}${tabs}${body}
       <div class="lgrgme"><span><b>${esc(R.name || "Ohne Namen")}</b>${st}</span></div>
       ${R.name_ok === false ? `<small class="lgwarn">Dein Wunschname wurde nicht angenommen – der Server hat einen anderen vergeben.</small>` : ""}
       <div class="gbtns"><button class="btn2" data-act="lgxrgref">Aktualisieren</button><button class="btn2" data-act="lgxrgname">Name ändern</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="lgxrgleave">Austreten und löschen</button></div></div>`;
@@ -20465,7 +20489,7 @@ class FensterHeizungPanel extends HTMLElement {
       ${neu ? `<p class="mut sm">Mit „Mitmachen“ stimmst du zu, dass die Daten unter „Das wird gesendet“ an den Server gehen. Du kannst jederzeit austreten.</p>` : ""}
       <div class="gbtns"><button class="btn2 pri" data-act="${neu ? "lgxrgjoinok" : "lgxrgnameok"}">${neu ? "Mitmachen" : "Speichern"}</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="close">Abbrechen</button></div></div>`];
   }
-  _lgRgAct(a) {
+  _lgRgAct(a, b) {
     if (!/^lgxrg/.test(a)) return false;
     const val = () => { const el = this.shadowRoot.querySelector('[data-f="rgname"]'); return String((el && el.value) || "").slice(0, 20); };
     if (a === "lgxrgjoin") { this._modal = { type: "lgrgjoin" }; this._renderModal(); }
@@ -20474,6 +20498,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "lgxrgnameok") { const n = val(); this._lgRgLoad("name", n).then(() => { this._modal = null; this._renderModal(); }); }
     else if (a === "lgxrgdata") { this._modal = { type: "lgrgdata" }; this._renderModal(); }
     else if (a === "lgxrgretry") { this._lgRg = null; this._render(); }
+    else if (a === "lgxrgtab") { this._lgRgTab = b && b.dataset.k === "m" ? "m" : "g"; this._render(); }
     else if (a === "lgxrgref") { this._lgRgLoad("refresh"); }
     else if (a === "lgxrgleave") { this._modal = { type: "lgrgleave" }; this._renderModal(); }
     else if (a === "lgxrgleaveok") { this._lgRgLoad("leave").then((r) => { this._modal = { type: "lgrgleave", done: true, gone: !r || r["server_gelöscht"] !== false }; this._renderModal(); }); }

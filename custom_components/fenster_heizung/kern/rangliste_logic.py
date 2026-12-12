@@ -70,7 +70,19 @@ def clean_view(d: Any) -> dict[str, Any] | None:
     platz, wuerde, nxt = m.get("platz"), m.get("wuerde_platz"), m.get("zum_naechsten")
     me = {"name": txt(m.get("name"), 20), "platz": num(platz) if platz is not None else None, "punkte": num(m.get("punkte")), "rang": txt(m.get("rang"), 12), "erfolge": num(m.get("erfolge")),
           "status": m.get("status") if m.get("status") in ("ok", "pruefung", "ohne_sponsor") else "ok", "wuerde_platz": num(wuerde) if wuerde is not None else None, "zum_naechsten": num(nxt) if nxt is not None else None}
-    return {"teilnehmer": num(d.get("teilnehmer")), "top": top, "me": me, "name_ok": d.get("name_ok") is not False}
+    vor = m.get("vor")
+    me["vor"] = vor if isinstance(vor, int) and not isinstance(vor, bool) and -5000 <= vor <= 5000 else None      # Platz gegenüber der Vorwoche: + = aufgestiegen
+    return {"teilnehmer": num(d.get("teilnehmer")), "top": top, "me": me, "monat": _monat(d.get("monat"), txt, num), "name_ok": d.get("name_ok") is not False}
+
+
+def _monat(d: Any, txt: Any, num: Any) -> dict[str, Any]:
+    """„Aufsteiger des Monats“ (Worker ab Build 27). Fehlt oder ist kaputt: leere Liste, die Karte zeigt dann nur die Gesamtwertung."""
+    if not isinstance(d, dict) or not isinstance(d.get("top"), list):
+        return {"top": [], "me": {"platz": None, "gewinn": 0}, "da": False}
+    top = [{"platz": num(x.get("platz")), "name": txt(x.get("name"), 20), "rang": txt(x.get("rang"), 12), "gewinn": num(x.get("gewinn")), "neu": x.get("neu") is True, "me": x.get("me") is True}
+           for x in d["top"][:10] if isinstance(x, dict)]
+    m = d.get("me") if isinstance(d.get("me"), dict) else {}
+    return {"top": top, "me": {"platz": num(m.get("platz")) if m.get("platz") is not None else None, "gewinn": num(m.get("gewinn"))}, "da": True}
 
 
 def ist_faellig(jetzt: float, last_ok: float, last_try: float) -> bool:

@@ -83,4 +83,9 @@ const CSS_LG8 = `
 .lgrgme{display:flex;flex-direction:column;gap:2px;margin:6px 0}.lgrgme span{display:flex;flex-direction:column}
 .lgrgp{max-height:240px;overflow:auto;font-size:.72rem;background:color-mix(in srgb,var(--c,#22d3ee) 8%,transparent);padding:8px;border-radius:10px}
 .lgpop label input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.lgrgseg{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}.lgrgseg button{border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:600;border-radius:999px;padding:6px 12px;cursor:pointer}.lgrgseg button.on{background:var(--c);border-color:var(--c);color:#06222a}
+.lgrgpod{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:72px;margin:6px 0 8px}.lgrgpod i{width:58px;border-radius:9px 9px 3px 3px;border:1.5px dashed var(--line);display:flex;justify-content:center;padding-top:5px;font-style:normal;font-weight:700;color:var(--mut)}.lgrgpod .a{height:72px}.lgrgpod .b{height:54px}.lgrgpod .c{height:40px}
+.lgrgbig{text-align:center;font-weight:700}.lgrgsub{text-align:center;color:var(--mut);font-size:.82rem;margin-top:2px}
+.lgrgup{color:#34d399;font-weight:700;font-size:.8rem}.lgrgdn{color:#f87171;font-weight:700;font-size:.8rem}.lgrgnu{font-style:normal;font-size:.68rem;font-weight:800;background:#fbbf24;color:#3b2a00;border-radius:999px;padding:1px 7px;margin-left:4px}
+.lgrggap{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--mut);font-size:.8rem}.lgrgbar{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.lgrgbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24)}
 `;
