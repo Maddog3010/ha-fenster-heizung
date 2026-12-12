@@ -12,7 +12,7 @@ Fehlversuche sperren 1 Minute, 1 Stunde, danach 24 Stunden.
 from __future__ import annotations
 
 import hashlib
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 SPERREN = (60, 3600, 86400)
@@ -41,6 +41,15 @@ def mond_zunehmend(phase: float) -> bool:
 
 def vollmond(phase: float) -> bool:
     return abs(phase - 0.5) < 0.03
+
+
+def tage_bis_zunehmend(tag: date | datetime) -> int:
+    """Tage bis zur nächsten Nacht mit zunehmendem Mond (0 = heute Nacht). Nur zur Anzeige."""
+    d = tag.date() if isinstance(tag, datetime) else tag
+    for n in range(0, 31):
+        if mond_zunehmend(mondphase(d + timedelta(days=n))):
+            return n
+    return 0
 
 
 def ziffern(seed: int, name: str, n: int = 3) -> str:
@@ -173,12 +182,35 @@ def hinweis(z: dict[str, Any], jetzt: float, b: str) -> dict[str, Any]:
     return {"ok": True, "code": "hinweis", "b": b}
 
 
-def oeffentlich(z: dict[str, Any], jetzt: float, heute: str, stunde: int, k: int) -> dict[str, Any] | None:
-    """Was die Oberfläche sehen darf – ohne Ziffern und Lösungen (außer der Spitzenzahl, die nur nachts am offenen Siegel erscheint)."""
+def schritte(z: dict[str, Any], heute: str) -> dict[str, str]:
+    """Stand je Schritt für die Karte: done (geschafft) · now (jetzt dran) · wait (läuft/Zeit) · lock (noch nicht).
+    Schlüssel: 1 Mond, 2a Spur A, 2b Spur B, 3 Siegel, 4 Schlüssel, 5 Code, 6 Ziel. Keine Ziffern, keine Lösung."""
+    offen = siegel_offen(z, heute)
+    s = {"1": "done" if z["teil"] >= 1 else "lock",
+         "2a": "done" if z["a_am"] else ("wait" if z["teil"] >= 1 else "lock"),
+         "2b": "done" if z["b_am"] else ("wait" if z["teil"] >= 1 else "lock")}
+    s["3"] = "done" if z["siegel_tag"] else ("now" if z["a_am"] else "lock")
+    s["4"] = "done" if z["schluessel"] else ("now" if offen else ("wait" if z["siegel_tag"] else "lock"))
+    s["5"] = "done" if z["fertig"] else ("now" if z["schluessel"] else "lock")
+    s["6"] = "done" if z["fertig"] else "lock"
+    return s
+
+
+def teile_fertig(z: dict[str, Any]) -> int:
+    """„Teil x von 6“: Mond, Spuren (A gefunden), Siegel, Schlüssel, Code, Ziel – so viele sind geschafft."""
+    return sum(1 for ok in (z["teil"] >= 1, bool(z["a_am"]), bool(z["siegel_tag"]), bool(z["schluessel"]), bool(z["fertig"]), bool(z["fertig"])) if ok)
+
+
+def oeffentlich(z: dict[str, Any], jetzt: float, heute: str, stunde: int, k: int, b_tage: int | None = None) -> dict[str, Any] | None:
+    """Was die Oberfläche sehen darf – ohne Ziffern und Lösungen (außer der Spitzenzahl, die nur nachts am offenen Siegel erscheint).
+    b_tage: Tage bis zur nächsten Nacht mit zunehmendem Mond (nur Anzeige)."""
     if z["teil"] < 1:
         return None
     offen = siegel_offen(z, heute)
+    a_in = None if z["a_am"] else max(0, int(z["t1"] + NACHT_ENDE_6H - jetzt))
     return {"kette": "r1", "teil": z["teil"], "siegel": bool(z["a_am"]) and not z["siegel_tag"], "versiegelt": bool(z["siegel_tag"]) and not offen,
             "offen": offen, "spitzen": k if offen and not z["schluessel"] and tiefe_nacht(stunde) else None, "schluessel": z["schluessel"],
             "tastatur": z["schluessel"] and not z["fertig"], "fertig": z["fertig"], "sperre": int(gesperrt(z, jetzt)),
-            "hinweis_in": max(0, int(z["key_ts"] + HINWEIS_NACH - jetzt)) if z["schluessel"] and not z["fertig"] else None, "hinweis_b": z["hinweis_b"]}
+            "hinweis_in": max(0, int(z["key_ts"] + HINWEIS_NACH - jetzt)) if z["schluessel"] and not z["fertig"] else None, "hinweis_b": z["hinweis_b"],
+            "teile": teile_fertig(z), "von": 6, "schritte": schritte(z, heute),
+            "zeiten": {"a_in": a_in, "b_tage": None if z["b_am"] else b_tage, "sperre": int(gesperrt(z, jetzt))}}

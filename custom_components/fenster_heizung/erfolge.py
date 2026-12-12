@@ -414,7 +414,7 @@ class ErfolgeManager:
         if not self._geheim_an() or not self.seed:
             return None
         j = dt_util.now()
-        return RL.oeffentlich(self.r1, j.timestamp(), j.date().isoformat(), j.hour, RL.spitzen(self.seed))
+        return RL.oeffentlich(self.r1, j.timestamp(), j.date().isoformat(), j.hour, RL.spitzen(self.seed), RL.tage_bis_zunehmend(j))
 
     def _wert(self, metrik: str) -> float:
         if metrik == "co2_kg":

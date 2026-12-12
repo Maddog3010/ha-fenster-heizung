@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n69] - 2026-12-12
+
+Neunundsechzigste next-Version nach Stabil 2026.12.1: Die Lounge bekommt auf der Erfolge-Seite einen Bereich „Rätsel“ mit Weg, Eingabefeldern und Zeiten.
+
+### Neu
+- **Lounge · Rätsel-Bereich:** Über der Liste „Geheimes“ zeigt eine Karte, wo du bei Nachtwache stehst („Teil x von 6“), mit dem Weg (Mond, Spur A, Spur B, Siegel, Schlüssel, Code) und einem Zeit-Feld (nächster Versuch, Spur A, Spur B, Siegel, Hinweis). Sie erscheint erst, wenn der Mond angetippt wurde und „Geheimes & Rätsel“ an ist.
+- **Eingabe direkt in der Karte:** Siegel (3 Felder), Schlüssel (1 Feld) und Code (6 Felder) lassen sich dort eingeben. Die Felder sind immer leer, die Karte zeigt nie Ziffern. Konto › Siegel und der Mond auf der Startseite funktionieren weiter.
+- **Logbuch, Schatzkarte und Die Lange Reise:** Sobald sie freigeschaltet sind, erscheinen sie im selben Bereich mit Fortschritt, Hinweistext, Eingabe und Hinweis-Knopf. Gelöste Ketten werden zu einer Zeile.
+- Rechner und Handy.
+
+### Hinweis
+- Es ändert sich nichts an den Rätseln selbst: gleiche Zeiten, Sperren und Lösungen. Das Backend liefert der Karte nur den Stand und die Zeiten.
+
 ## [2026.12.2n68] - 2026-12-12
 
 Achtundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste prüft den Sponsor-Nachweis jetzt auf dem Server (Statistik-Worker ab Build 28).

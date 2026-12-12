@@ -88,4 +88,19 @@ const CSS_LG8 = `
 .lgrgbig{text-align:center;font-weight:700}.lgrgsub{text-align:center;color:var(--mut);font-size:.82rem;margin-top:2px}
 .lgrgup{color:#34d399;font-weight:700;font-size:.8rem}.lgrgdn{color:#f87171;font-weight:700;font-size:.8rem}.lgrgnu{font-style:normal;font-size:.68rem;font-weight:800;background:#fbbf24;color:#3b2a00;border-radius:999px;padding:1px 7px;margin-left:4px}
 .lgrggap{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--mut);font-size:.8rem}.lgrgbar{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.lgrgbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24)}
+/* n69 · Rätsel-Bereich auf der Erfolge-Seite */
+.lgnwb{display:flex;flex-direction:column;gap:10px}
+.lgnwc{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:start}.lgnwc>.lgt{margin:0}
+.lgn .lgnwc{grid-template-columns:minmax(0,1fr)}
+.lgnw,.lgnwz{border:1px solid color-mix(in srgb,var(--c,#818cf8) 55%,transparent)}
+.lgnwg{display:block;width:100%;height:auto;margin:4px 0 2px}
+.lgnwl{font-size:.74rem;color:var(--mut);margin-top:6px}
+.lgnwin{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.lgnwi{width:38px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:800;font-size:1.2rem;text-align:center;padding:0}.lgnwi:focus{outline:none;border-color:#818cf8}
+.lgnwin .btn2{margin-left:6px}
+.lgnwcap{display:block;font-size:.76rem;color:var(--mut);line-height:1.4;margin-top:4px}
+.lgnwr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.lgnwr:first-of-type{border-top:0}
+.lgnwr b{display:block;font-size:.84rem}.lgnwr small{display:block;font-size:.7rem;color:var(--mut)}.lgnwr em{font-style:normal;font-weight:700;color:#818cf8;white-space:nowrap;font-size:.82rem}.lgnwr em.ok{color:#34d399}
+.lgnwdone{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.88rem}.lgnwdone b{font-weight:700}
+.lgnwdots{display:block;width:100%;max-width:240px;height:auto;margin:2px 0 4px}
 `;

@@ -81,3 +81,38 @@ def test_stand_bereinigen():
     z = R.sauber({"teil": 99, "t1": "x", "schluessel": 1, "fehl": -4, "unbekannt": 5, "siegel_tag": "2026-12-12"})
     assert z["teil"] == 5 and z["t1"] == 0.0 and z["schluessel"] is False and z["fehl"] == 0 and z["siegel_tag"] == "2026-12-12" and "unbekannt" not in z
     assert R.sauber("kaputt") == R.neu() and R.oeffentlich(R.neu(), T0, "2026-12-12", 3, 5) is None
+
+
+def test_karte_schritte_zeiten_ohne_ziffern():
+    """n69: Die Karte bekommt Stand und Zeiten, aber nie Ziffern oder Lösungen."""
+    z = R.neu()
+    assert R.oeffentlich(z, T0, "2026-12-12", 23, 4) is None  # vor dem Mond keine Karte
+    R.mond(z, T0, 23)
+    pub = R.oeffentlich(z, T0 + 2 * H, "2026-12-12", 1, 4, 3)
+    assert pub["teile"] == 1 and pub["von"] == 6
+    assert pub["schritte"] == {"1": "done", "2a": "wait", "2b": "wait", "3": "lock", "4": "lock", "5": "lock", "6": "lock"}
+    assert pub["zeiten"]["a_in"] == 4 * 3600 and pub["zeiten"]["b_tage"] == 3 and pub["zeiten"]["sperre"] == 0
+    assert not ({"a", "b", "ziffern", "loesung", "code_ist"} & set(pub)) and not ({"a", "b"} & set(pub["zeiten"]))
+    R.tick(z, T0 + 7 * H, 6, False)
+    pub = R.oeffentlich(z, T0 + 7 * H, "2026-12-12", 6, 4, 3)
+    assert pub["teile"] == 2 and pub["schritte"]["2a"] == "done" and pub["schritte"]["3"] == "now" and pub["zeiten"]["a_in"] is None
+    A, B, K = R.ziffern(1, "a"), R.ziffern(1, "b"), R.spitzen(1)
+    R.tick(z, T0 + 44 * H, 23, True)
+    assert R.oeffentlich(z, T0 + 44 * H, "2026-12-13", 23, K, 0)["zeiten"]["b_tage"] is None  # Spur B ist geschrieben
+    R.siegel(z, T0 + 9 * H, "2026-12-12", A, A)
+    pub = R.oeffentlich(z, T0 + 10 * H, "2026-12-12", 12, K, 0)
+    assert pub["schritte"]["3"] == "done" and pub["schritte"]["4"] == "wait" and pub["teile"] == 3
+    pub = R.oeffentlich(z, T0 + 30 * H, "2026-12-13", 3, K, 0)
+    assert pub["schritte"]["4"] == "now"
+    R.schluessel(z, T0 + 31 * H, "2026-12-13", str(K), K)
+    assert R.oeffentlich(z, T0 + 31 * H, "2026-12-13", 3, K)["schritte"]["5"] == "now"
+    R.code(z, T0 + 32 * H, A + B, A, B)
+    pub = R.oeffentlich(z, T0 + 32 * H, "2026-12-13", 3, K)
+    assert pub["teile"] == 6 and all(v == "done" for v in pub["schritte"].values())
+
+
+def test_tage_bis_zunehmend():
+    assert R.tage_bis_zunehmend(date(2026, 12, 12)) == 0  # zunehmend nach Neumond 9.12.
+    tag = date(2026, 12, 25)  # nach Vollmond 24.12. nimmt der Mond ab
+    n = R.tage_bis_zunehmend(tag)
+    assert 1 <= n <= 20 and R.mond_zunehmend(R.mondphase(date.fromordinal(tag.toordinal() + n)))
