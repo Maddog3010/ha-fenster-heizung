@@ -12,6 +12,7 @@ import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, l
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
 import { REL_MAX_BODY, REL_CSS, relIngest, relDash } from "./release.js";
+import { UPD_MAX_BODY, UPD_CSS, updIngest, updDash, updAuto } from "./update.js";
 import { THEME_VARS, THEME_CSS, THEME_BTN, banHtml, sparkSvg, themeOf } from "./design.js";
 import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } from "./sponsor.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
@@ -464,6 +465,14 @@ async function ingest(req, env, url) {
     const res = await relIngest(env.DB, env, req, url.pathname, d, Date.now());
     return json(res.code, res.body);
   }
+  if (req.method === "POST" && (url.pathname === "/v1/update/heads" || url.pathname === "/v1/update/status")) {   /* Build 21: Rückmeldungen der Update-Action (RELEASE_TOKEN) */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > UPD_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    const res = await updIngest(env.DB, env, req, url.pathname, d, Date.now());
+    return json(res.code, res.body);
+  }
   if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/errors/log", "/v1/errors/log/forget", "/v1/surveys/answer", "/v1/surveys/forget"].includes(url.pathname)) return json(404, { ok: false });
   const raw = await req.arrayBuffer();
   const max = url.pathname === "/v1/errors" ? ERR_MAX_BODY : url.pathname === "/v1/errors/log" ? LOG_MAX_BODY : url.pathname === "/v1/surveys/answer" ? ANSWER_MAX_BODY : MAX_BODY;
@@ -510,7 +519,7 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
 ${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
@@ -523,8 +532,9 @@ async function dashboard(req, env, url) {
   const lm = /^\/protokolle(?:\/([0-9a-f]{8}-[0-9a-f]{4})(\.json)?)?\/?$/.exec(url.pathname);   /* Build 15 */
   const um = /^\/umfragen(?:\/(neu|[0-9a-f]{12})(\.csv)?)?\/?$/.exec(url.pathname);   /* Build 14 */
   const rl = /^\/release\/?$/.test(url.pathname);   /* Build 17 */
-  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl);
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
+  const ul = /^\/update\/?$/.test(url.pathname);   /* Build 21 */
+  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul);
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   if (url.pathname === "/theme") {   /* Build 21: Hell/Dunkel merken (nur Cookie, kein Skript) */
     const to = url.searchParams.get("to"), ref = req.headers.get("referer") || "";
@@ -558,6 +568,12 @@ async function dashboard(req, env, url) {
     const res = await relDash({ DB: env.DB, env, form, nowMs: Date.now() });
     if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
     return html(withWarn(page("Release · Strom &amp; Wärme", res.html, today, null, "l", "Release-Plan · was aus beta und next nach main kommt", "Nur für dich sichtbar (Cloudflare Access). Der Katalog kommt aus pakete.yml auf beta und next; „Zusammenstellen“ startet die GitHub Action."), chk));
+  }
+  if (ul) {   /* Build 21 · Reiter Update */
+    const res = await updDash({ DB: env.DB, env, form, query: Object.fromEntries(url.searchParams), cur: DASH, nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    const pg = page("Update · Strom &amp; Wärme", res.html, today, null, "a", "Update · den Worker aktualisieren, ohne Terminal", "Nur für dich sichtbar (Cloudflare Access). Die Arbeit macht die GitHub Action „worker-update.yml“; hier steht, was sie meldet.");
+    return html(withWarn(res.refresh ? pg.replace('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="8">') : pg, chk));
   }
   if (um) {   /* Build 14 · Reiter Umfragen */
     const res = await surveyDash({ DB: env.DB, id: um[1] || "", csvOnly: !!um[2], form, query: Object.fromEntries(url.searchParams), nowMs: Date.now(), modules: MODULES });
@@ -632,6 +648,7 @@ export default {
       try { const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7); snap = await snapToday(env.DB, today, r, er.reife.list); } catch (x) { msg = "Tageswert: " + String((x && x.message) || x).slice(0, 80); }
       try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now())]); }
       catch (x) { msg = (msg ? msg + " · " : "") + "Aufräumen: " + String((x && x.message) || x).slice(0, 80); }
+      try { const u = await updAuto({ DB: env.DB, env, cur: DASH }); if (u !== "aus" && u !== "nichts Neues") msg = (msg ? msg + " · " : "") + "Auto-Update: " + u; } catch (x) { msg = (msg ? msg + " · " : "") + "Auto-Update: " + String((x && x.message) || x).slice(0, 80); }
       /* Build 13: letzten Lauf merken (Reiter System) */
       await saveCron(env.DB, { day: today, time: new Date(t0).toISOString().slice(11, 19), ms: Date.now() - t0, ok: !msg, msg, snap });
     })());

@@ -277,3 +277,29 @@ Nur der Worker wird neu veröffentlicht: `npx wrangler deploy` (keine Migration)
 - Hell und Dunkel: Standard folgt dem Gerät. Die Chips „Hell“, „Dunkel“ und „Auto“ im Kopf setzen einen Cookie (`sw-theme`, Pfad `/theme`, hinter Cloudflare Access). Ein Skript braucht die Seite dafür nicht.
 - Alle Farben stehen als Variablen in `src/design.js` (Dunkel wie „next“, Hell dazu abgestimmt).
 - Kennzahl „Aktive Installationen“ mit Mini-Verlauf.
+
+### Build 21 · Update per Klick (Reiter „Update“)
+
+Der Worker lässt sich aus dem Dashboard aktualisieren, ohne Terminal. Der Knopf startet die GitHub Action `worker-update.yml`.
+Sie führt aus: Tests → Rückspul-Marke der Datenbank (Cloudflare Time Travel, 30 Tage) → Migrationen → Veröffentlichen → `/health` prüfen,
+bei falschem Build automatisch zurück auf die vorige Version. Jeder Schritt wird ans Dashboard gemeldet.
+Quellen: `main`, `beta`, `next`. „Zurückrollen“ geht per Knopf auf die Version vor dem letzten Update.
+
+Auto-Update ist **standardmäßig aus**. Wenn eingeschaltet, prüft der nächtliche Cron (03:17 UTC), ob die gewählte Quelle neuer ist, und startet dann
+einen Lauf, immer mit Tests, Sicherung und Zurückrollen und pro Stand nur einmal.
+
+**Einmal einrichten** (GitHub → Settings → Secrets and variables → Actions):
+
+| Secret | Inhalt |
+|---|---|
+| `RELEASE_TOKEN` | derselbe Wert wie im Worker (gibt es schon) |
+| `CLOUDFLARE_API_TOKEN` | Token mit „Workers Scripts: Bearbeiten“ und „D1: Bearbeiten“ |
+| `CLOUDFLARE_ACCOUNT_ID` | Konto-ID |
+| `D1_DATABASE_ID` | ID der Datenbank `stats` (`npx wrangler d1 list`) |
+| `TEAM_DOMAIN`, `POLICY_AUD` | Werte aus Cloudflare Zero Trust (wie in der lokalen `wrangler.toml`) |
+
+Im Worker braucht es nur `GH_TOKEN` (Actions: Lesen und Schreiben) und `RELEASE_TOKEN`, beides gibt es schon.
+Die Dateien `.github/workflows/worker-update.yml` und `.github/scripts/worker_update.sh` müssen auf `main` liegen.
+Nur dieser Build: einmalig `npx wrangler deploy` (keine Migration); danach geht es per Knopf.
+Rückspulen der Datenbank von Hand: `npx wrangler d1 time-travel restore stats --bookmark=<Marke aus dem Verlauf>`.
+Die Datenbank wird bewusst **nicht** als Datei in GitHub abgelegt (öffentliches Repository).

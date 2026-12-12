@@ -20,10 +20,10 @@ const ART = { korrektur: "🔧 Korrektur", funktion: "✨ Funktion", optik: "�
 const RISK = { gering: "🟢 gering", mittel: "🟡 mittel", hoch: "🔴 hoch" };
 
 // ---------------------------------------------------------------- Speicher (syskv)
-async function kvGet(DB, k) {
+export async function kvGet(DB, k) {
   try { const r = await DB.prepare("SELECT v FROM syskv WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; } catch { return null; }
 }
-async function kvSet(DB, k, v) {
+export async function kvSet(DB, k, v) {
   await DB.prepare("INSERT INTO syskv(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, JSON.stringify(v)).run();
 }
 
@@ -102,11 +102,11 @@ export function resolve(pakete, chosen) {
   return { ids: [...sel].sort(), added };
 }
 
-async function dispatch(env, inputs, fetcher) {
+export async function ghDispatch(env, workflow, inputs, fetcher) {
   if (!env.GH_TOKEN) return "Secret GH_TOKEN fehlt im Worker";
   const repo = env.GITHUB_REPO || "Maddog3010/ha-fenster-heizung";
   try {
-    const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/release-plan.yml/dispatches`, {
+    const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
       method: "POST",
       headers: { authorization: `Bearer ${env.GH_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
         "user-agent": "strom-waerme-dash", "content-type": "application/json" },
@@ -118,6 +118,7 @@ async function dispatch(env, inputs, fetcher) {
   }
 }
 
+const dispatch = (env, inputs, fetcher) => ghDispatch(env, "release-plan.yml", inputs, fetcher);
 const rndKey = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export async function relDash({ DB, env, form, nowMs = Date.now(), fetcher = fetch }) {

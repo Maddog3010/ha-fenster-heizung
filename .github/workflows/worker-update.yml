@@ -1,0 +1,125 @@
+# Worker-Update: den Statistik-Worker aktualisieren, ohne Terminal.
+# – Knopf im Dashboard (dash.stromwaerme.dev → Reiter „Update“) startet diese Action mit mode=update oder mode=rollback.
+# – Bei jedem Push auf main, beta oder next meldet sie den Stand der Zweige (mode=heads) ans Dashboard.
+# Ablauf von mode=update: Tests → Rückspul-Marke der Datenbank → Migrationen → Veröffentlichen → /health prüfen, bei Fehler zurückrollen.
+# Jeder Schritt wird ans Dashboard gemeldet (POST /v1/update/status).
+#
+# Einmal einzurichten (GitHub → Settings → Secrets and variables → Actions):
+#   RELEASE_TOKEN          derselbe Wert wie im Worker (gibt es schon für den Release-Plan)
+#   CLOUDFLARE_API_TOKEN   Cloudflare-API-Token mit „Workers Scripts: Bearbeiten“ und „D1: Bearbeiten“
+#   CLOUDFLARE_ACCOUNT_ID  Konto-ID aus Cloudflare
+#   D1_DATABASE_ID         ID der Datenbank „stats“ (npx wrangler d1 list)
+#   TEAM_DOMAIN            Team-Domain aus Cloudflare Zero Trust, z. B. dein-team.cloudflareaccess.com
+#   POLICY_AUD             „Application Audience (AUD) Tag“ der Access-Anwendung
+# Die drei letzten Werte stehen in wrangler.toml nur als Platzhalter; die Action trägt sie erst auf dem Runner ein.
+# Diese Datei und .github/scripts/worker_update.sh müssen auf main liegen (der Dashboard-Knopf startet sie dort).
+name: Worker-Update
+
+on:
+  push:
+    branches: [main, beta, next]
+    paths: ["statistik-worker/**"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: update, rollback oder heads
+        required: true
+        default: heads
+      source:
+        description: Zweig, der veröffentlicht wird (main, beta oder next)
+        required: false
+        default: beta
+      key:
+        description: Kennung des Laufs aus dem Dashboard
+        required: false
+        default: ""
+      tests:
+        description: Tests vorher laufen lassen (true oder false)
+        required: false
+        default: "true"
+      backup:
+        description: Rückspul-Marke der Datenbank setzen (true oder false)
+        required: false
+        default: "true"
+      autorollback:
+        description: Bei Fehler automatisch zurückrollen (true oder false)
+        required: false
+        default: "true"
+      version_id:
+        description: Version, auf die zurückgerollt wird (nur rollback)
+        required: false
+        default: ""
+      auto:
+        description: Vom nächtlichen Auto-Update gestartet (true oder false)
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-update
+  cancel-in-progress: false
+
+env:
+  DASH_INGEST: https://stats.stromwaerme.dev
+  STATS_URL: https://stats.stromwaerme.dev
+  RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+jobs:
+  heads:
+    if: github.event_name == 'push' || inputs.mode == 'heads'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          path: ci
+      - run: git -C ci fetch origin main beta next
+      - name: Stand der Zweige ans Dashboard
+        env:
+          MODE: heads
+          REPO: ci
+        run: bash ci/.github/scripts/worker_update.sh
+
+  update:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'heads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: ci
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.mode == 'update' && inputs.source || 'main' }}
+          path: src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aktualisieren
+        env:
+          MODE: ${{ inputs.mode }}
+          SOURCE: ${{ inputs.source }}
+          KEY: ${{ inputs.key }}
+          OPT_TESTS: ${{ inputs.tests }}
+          OPT_BACKUP: ${{ inputs.backup }}
+          OPT_ROLLBACK: ${{ inputs.autorollback }}
+          VERSION_ID: ${{ inputs.version_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WORK: src/statistik-worker
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          TEAM_DOMAIN: ${{ secrets.TEAM_DOMAIN }}
+          POLICY_AUD: ${{ secrets.POLICY_AUD }}
+        run: bash ci/.github/scripts/worker_update.sh
+      - name: Unerwarteter Abbruch melden
+        if: failure()
+        env:
+          MODE: crash
+          KEY: ${{ inputs.key }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash ci/.github/scripts/worker_update.sh
