@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-11
+stand: 2026-12-12
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.7
-beta: 2026.12.2b25
+beta: 2026.12.2b26
 next: 2026.12.2n48
 
 pakete:
@@ -33,6 +33,22 @@ pakete:
   # ================================================================
   # OFFEN – kann in die nächste stabile Version
   # ================================================================
+
+  - id: m8-kilometerstand-je-ladung
+    name: "Modul 8 – Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung und Stände aus Ladungen nachtragen"
+    art: funktion
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.2b26]
+    commits:
+      beta: ["245899c"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-12
+    status: offen
+    weglassen: "Ladungen merken sich keinen Kilometerstand, ein verworfener Kilometer-Sprung bleibt unbemerkt, und beim Nachtragen gibt es keine Stände aus den Ladungen."
 
   - id: m20-alle-eintraege
     name: "Modul 20 – Alle Einträge der Fahrtkosten (Filter, Summen, Verbrauch je Volltankung) und Einträge bearbeiten"
