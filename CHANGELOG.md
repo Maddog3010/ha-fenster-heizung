@@ -2,7 +2,9 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [Unveröffentlicht]
+## [2026.12.2n67] - 2026-12-12
+
+Siebenundsechzigste next-Version nach Stabil 2026.12.1: Die Rangliste der Erfolge bekommt Aufsteiger des Monats, Abstand und Pfeil.
 
 ### Neu
 - **Lounge · Rangliste: Aufsteiger des Monats:** Über der Liste gibt es einen Umschalter „Gesamt“ und „Aufsteiger des Monats“. Gewertet werden die Punkte der letzten vier bis fünf Wochen; wer neu dabei ist, zählt ab seiner ersten Meldung und kann so auch oben landen. Braucht den Statistik-Worker ab Build 27, ohne ihn bleibt der Umschalter weg.
