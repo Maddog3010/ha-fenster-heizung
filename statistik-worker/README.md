@@ -346,3 +346,14 @@ Server-Seite der freiwilligen Rangliste der besten 10 (Konzept: „Rangliste der
 - Auffällig (erste Meldung mit mehr Punkten als in dieser Zeit denkbar, Sprung über 1.500 Punkte, über 19.000 Punkte) wartet im Reiter **Rangliste** auf „Freigeben“. Dort auch: verstecken, umbenennen, sperren, löschen.
 - Namen: Wunsch oder automatisch (z. B. „Sonnenfuchs“), Wortfilter, eindeutig (Sonnenfuchs2). Das Flag `rangliste` im Reiter Flags schaltet das Senden zentral ab.
 - **Katalog aktualisieren**, wenn sich die Erfolge in der Integration ändern: `python3 tools/rang_katalog_erzeugen.py <erfolge_katalog.py> <erfolge_geheim.py> > src/rang_katalog.js` (Dateien aus `custom_components/fenster_heizung/kern/` im Zweig next).
+
+### Build 26 · Wochenbericht (Reiter „Bericht“)
+
+Die letzten 7 Tage auf einer Seite, im Vergleich zur Woche davor. Nur Dashboard, **keine neue Tabelle und keine Migration**; alles kommt aus den vorhandenen Tabellen.
+
+- **Kennzahlen:** aktive Installationen (mit Veränderung), neu und weg, Sponsor und Sponsor Max (mit Veränderung), Fehlerquote (nur Installationen mit Zustimmung).
+- **Zu erledigen:** automatisch aus den Zahlen. Gemeldet werden ein Einbruch der aktiven Installationen ab 20 % (erst ab 5 Installationen in der Vorwoche), eine um 5 Punkte gestiegene Fehlerquote, neue Fehler mit mindestens 3 betroffenen Installationen, Rangliste-Einträge zur Freigabe, ein fehlgeschlagener oder ausgebliebener nächtlicher Lauf und per Fernschalter abgeschaltete Funktionen. Jede Zeile führt zum passenden Reiter.
+- **Versionen, neue Fehler, Rangliste, Umfrage-Antworten** der Woche.
+- **Als Text:** derselbe Bericht als kopierbarer Text.
+- Fehlt eine Tabelle (alte Datenbank), bleibt der Abschnitt leer, die Seite funktioniert trotzdem.
+- Test: `node test/test_build26.js`.
