@@ -4881,6 +4881,13 @@ const CSS_LG8 = `
 .lgdesk .lgbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 @media(max-width:1100px){.lgcols{grid-template-columns:1fr}}
 .lgmuster .mxprop{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.lgmuster .mxprop .n{flex:1;display:flex;flex-direction:column}.lgmuster .mxprop .n b{font-size:.92rem}.lgmuster .mxprop .n small{color:var(--mut)}
+.lgrgl{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lgrgl li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+.lgrgl li.me{outline:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.lgrgl .pl{min-width:1.6em;text-align:center;color:var(--c)}.lgrgl .nm{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;text-overflow:ellipsis}.lgrgl .nm small{color:var(--mut)}.lgrgl .pt{font-variant-numeric:tabular-nums;font-weight:600}
+.lgrgme{display:flex;flex-direction:column;gap:2px;margin:6px 0}.lgrgme span{display:flex;flex-direction:column}
+.lgrgp{max-height:240px;overflow:auto;font-size:.72rem;background:color-mix(in srgb,var(--c,#22d3ee) 8%,transparent);padding:8px;border-radius:10px}
+.lgpop label input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -10350,7 +10357,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (m.type === "sts") { box.innerHTML = this._stsModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "cliptext") { box.innerHTML = this._clipModal(); return; }
     if (String(m.type).startsWith("mqx")) { box.innerHTML = this._mqModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["lgbrief", "lgposter", "lgex", "lgerf", "lgerfintro", "lgkeys", "lgmond"].includes(m.type)) { box.innerHTML = this._lgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (["lgbrief", "lgposter", "lgex", "lgerf", "lgerfintro", "lgrgjoin", "lgrgname", "lgrgdata", "lgrgleave", "lgkeys", "lgmond"].includes(m.type)) { box.innerHTML = this._lgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["spndlg", "spnadm", "spngh"].includes(m.type)) { box.innerHTML = this._spnModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["hzset", "hzbub", "hzpin", "hzlater", "hztiles", "hzqaok", "hzqm", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -19644,6 +19651,7 @@ class FensterHeizungPanel extends HTMLElement {
     }
     if (m.type === "lgkeys" || m.type === "lgmond") { const [t, body] = this._lgEggModal(); return wrap(t, "", body, false); }
     if (m.type === "lgerf" || m.type === "lgerfintro") { const [t, body] = this._lgErfModal(); return wrap(t, "", body, false); }
+    if (/^lgrg/.test(m.type)) { const [t, body] = this._lgRgModal(); return wrap(t, "", body, false); }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
         <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button>` : ""}<button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
@@ -20353,7 +20361,7 @@ class FensterHeizungPanel extends HTMLElement {
       return `<div class="lgt" style="--c:${col}"><h4>${esc(kn)} <small class="mut">${got} von ${all}</small></h4><div class="lgerl">${L.map((e) => this._lgErfRow(e)).join("")}</div></div>`;
     }).join("");
     const intro = (() => { let seen = ""; try { seen = localStorage.getItem("fh_lg_erf_intro") || ""; } catch (_) { /* egal */ } if (!seen && !this._modal) { setTimeout(() => { if (!this._modal && this._loOpen && this._lgPg() === "erfolge") { this._modal = { type: "lgerfintro" }; this._renderModal(); } }, 400); } return ""; })();
-    return `${head}${neu}${bon}${ch}${vitr}${this._lgGeheimCard(D)}<div class="lgt" style="--c:#fbbf24"><h4>Alle Erfolge <small class="mut">${D.messbar} von ${D.gesamt} werden schon gemessen</small></h4>${filt}<small class="lgwn" style="margin:0">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet.</small></div>${cats}${intro}`;
+    return `${head}${this._lgRgCard()}${neu}${bon}${ch}${vitr}${this._lgGeheimCard(D)}<div class="lgt" style="--c:#fbbf24"><h4>Alle Erfolge <small class="mut">${D.messbar} von ${D.gesamt} werden schon gemessen</small></h4>${filt}<small class="lgwn" style="margin:0">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet.</small></div>${cats}${intro}`;
   }
   /* kleine Erklär-Popups: Einführung beim ersten Besuch und Erklärung je Erfolg */
   _lgErfModal() {
@@ -20373,6 +20381,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _lgErfAct(a, b) {
     const k = b.dataset.k;
+    if (this._lgRgAct(a)) return true;
     if (a === "lgxerf") { this._modal = { type: "lgerf", id: k }; this._renderModal(); return true; }
     if (a === "lgxerff") { this._lgEF = k; this._render(); return true; }
     if (a === "lgxerfok") { try { localStorage.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }
@@ -20406,6 +20415,68 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _lgErfKonto() {
     return `<div class="lgt" style="--c:#fbbf24"><h4>Erfolge sichern</h4><div class="lgli"><span><span>Datei speichern oder laden</span><small>Nur Stände und Daten – keine Messwerte, kein Name. Beim Laden gilt je Erfolg der höhere Stand; der Bonus wird nie doppelt vergeben.</small></span><span class="gschs"><button class="btn2" data-act="lgxerfexp">Sichern</button><button class="btn2" data-act="lgxerfimp" ${this._admin() ? "" : "disabled"}>Laden</button></span></div></div>`;
+  }
+  /* ================= Rangliste der Erfolge (nur Zweig next): freiwillig, nur mit Zustimmung, Top 10 der Sponsoren ================= */
+  _lgRgLoad(aktion = "get", name) {
+    if (!this._hass || this._lgRgBusy) return Promise.resolve();
+    this._lgRgBusy = true;
+    return this._hass.callWS({ type: "fenster_heizung/rangliste", aktion, name: name || "" }).then((r) => { this._lgRg = r; return r; }).catch(() => { this._lgRg = this._lgRg || { err: true }; this._toast("Das ging nicht"); })
+      .finally(() => { this._lgRgBusy = false; if (this._modal && /^lgrg/.test(this._modal.type)) this._renderModal(); if (this._loOpen) this._render(); });
+  }
+  _lgRgCard() {
+    if (!this._admin()) return "";
+    const R = this._lgRg, S = this._spnS();
+    if (!R) { this._lgRgLoad("get"); return ""; }
+    if (R.err && !R.payload) return "";
+    const c = "#22d3ee", h = `<h4>${this._gx("trophy", 16)} Rangliste der Sponsoren</h4>`;
+    if (!R.on) {
+      return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Die zehn besten Sponsoren</span><small>${S.active ? "Freiwillig: nur mit deiner Zustimmung, mit Spitzname. Es werden nur deine Erfolge-Stufen gesendet, nie Strom-, Heiz- oder Zählerwerte." : "Die Rangliste ist für aktive Sponsoren. Du kannst sie ansehen, sobald du Sponsor bist."}</small></span></div>
+        <div class="gbtns"><button class="btn2 pri" data-act="lgxrgjoin" ${S.active ? "" : "disabled"}>Mitmachen …</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button></div></div>`;
+    }
+    const V = R.view, me = V && V.me;
+    const rows = V ? V.top.map((x) => `<li class="${x.me ? "me" : ""}"><b class="pl">${x.platz}</b><span class="nm">${esc(x.name)}<small>${esc(x.rang)} · ${x.erfolge} Erfolge</small></span><span class="pt">${x.punkte}</span></li>`).join("") : "";
+    const st = !me ? "" : me.status === "pruefung" ? `<small class="lgwarn">Dein Eintrag wird kurz geprüft, bevor er erscheint.</small>`
+      : me.status === "ohne_sponsor" ? `<small class="lgwarn">Ohne aktives Sponsoring erscheinst du nicht in der Liste. Deine Punkte wären Platz ${me.wuerde_platz == null ? "–" : me.wuerde_platz}.</small>`
+        : me.platz ? `<small>Du bist Platz ${me.platz} von ${V.teilnehmer} · ${me.punkte} Punkte${me.zum_naechsten ? ` · noch ${me.zum_naechsten} bis zum nächsten Platz` : ""}</small>` : `<small class="mut">Noch ohne Platz</small>`;
+    return `<div class="lgt lgrg" style="--c:${c}">${h}${V ? `<ol class="lgrgl">${rows}</ol>` : `<div class="mut sm">${R.err ? "Der Server ist gerade nicht erreichbar." : "Wird geladen …"}</div>`}
+      <div class="lgrgme"><span><b>${esc(R.name || "Ohne Namen")}</b>${st}</span></div>
+      ${R.name_ok === false ? `<small class="lgwarn">Dein Wunschname wurde nicht angenommen – der Server hat einen anderen vergeben.</small>` : ""}
+      <div class="gbtns"><button class="btn2" data-act="lgxrgref">Aktualisieren</button><button class="btn2" data-act="lgxrgname">Name ändern</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="lgxrgleave">Austreten und löschen</button></div></div>`;
+  }
+  _lgRgModal() {
+    const m = this._modal, R = this._lgRg || {};
+    if (m.type === "lgrgdata") {
+      const p = R.payload ? JSON.stringify(R.payload, null, 1) : "";
+      return ["Das wird gesendet", `<div class="lgpop"><p>Nur wenn du mitmachst – und höchstens alle sechs Stunden, nur bei Änderungen:</p>
+        <ul class="lglv"><li class="on">dein Spitzname</li><li class="on">welche Erfolge du auf welcher Stufe hast, wie viele geheime je Wertung (nicht welche)</li><li class="on">Startdatum der Zählung, Version, Sponsor-Stufe</li><li class="on">ein Zufallscode nur für die Rangliste</li></ul>
+        <p><b>Nie gesendet:</b> Strom-, Heiz-, Wasser- oder Zählerwerte, Räume, Geräte, Standort, Hausname, Konto.</p>
+        <p>„Austreten und löschen“ entfernt deinen Eintrag auf dem Server sofort und alles hier.</p>
+        ${p ? `<details><summary>Beispiel mit deinen Daten</summary><pre class="lgrgp">${esc(p)}</pre></details>` : ""}
+        <div class="gbtns"><button class="btn2 pri" data-act="close">Verstanden</button></div></div>`];
+    }
+    if (m.type === "lgrgleave") {
+      return ["Austreten und löschen", `<div class="lgpop"><p>Dein Eintrag wird auf dem Server gelöscht und dein Zufallscode hier entfernt. Deine Erfolge bleiben unverändert.</p>
+        ${m.done ? `<p class="mut sm">${m.gone ? "Gelöscht." : "Der Server war nicht erreichbar – hier ist alles gelöscht, der Eintrag auf dem Server verschwindet nach 12 Monaten ohne Meldung von selbst."}</p>` : ""}
+        <div class="gbtns">${m.done ? `<button class="btn2 pri" data-act="close">Fertig</button>` : `<button class="btn2 pri" data-act="lgxrgleaveok">Ja, löschen</button><button class="btn2" data-act="close">Abbrechen</button>`}</div></div>`];
+    }
+    const neu = m.type === "lgrgjoin";
+    return [neu ? "Bei der Rangliste mitmachen" : "Name ändern", `<div class="lgpop">${neu ? `<p>Du erscheinst nur mit einem Spitznamen. Die Punkte rechnet der Server aus deinen Erfolge-Stufen nach.</p>` : ""}
+      <label class="mut sm">Spitzname (3–20 Zeichen, Buchstaben, Ziffern, Leerzeichen, Bindestrich)<input data-f="rgname" maxlength="20" value="${esc(m.name != null ? m.name : (R.name || ""))}" placeholder="leer lassen = automatischer Name" autocomplete="off"></label>
+      ${neu ? `<p class="mut sm">Mit „Mitmachen“ stimmst du zu, dass die Daten unter „Das wird gesendet“ an den Server gehen. Du kannst jederzeit austreten.</p>` : ""}
+      <div class="gbtns"><button class="btn2 pri" data-act="${neu ? "lgxrgjoinok" : "lgxrgnameok"}">${neu ? "Mitmachen" : "Speichern"}</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button><button class="btn2" data-act="close">Abbrechen</button></div></div>`];
+  }
+  _lgRgAct(a) {
+    if (!/^lgxrg/.test(a)) return false;
+    const val = () => { const el = this.shadowRoot.querySelector('[data-f="rgname"]'); return String((el && el.value) || "").slice(0, 20); };
+    if (a === "lgxrgjoin") { this._modal = { type: "lgrgjoin" }; this._renderModal(); }
+    else if (a === "lgxrgjoinok") { const n = val(); this._lgRgLoad("join", n).then(() => { this._modal = null; this._renderModal(); this._toast("Du bist dabei"); }); }
+    else if (a === "lgxrgname") { this._modal = { type: "lgrgname" }; this._renderModal(); }
+    else if (a === "lgxrgnameok") { const n = val(); this._lgRgLoad("name", n).then(() => { this._modal = null; this._renderModal(); }); }
+    else if (a === "lgxrgdata") { this._modal = { type: "lgrgdata" }; this._renderModal(); }
+    else if (a === "lgxrgref") { this._lgRgLoad("refresh"); }
+    else if (a === "lgxrgleave") { this._modal = { type: "lgrgleave" }; this._renderModal(); }
+    else if (a === "lgxrgleaveok") { this._lgRgLoad("leave").then((r) => { this._modal = { type: "lgrgleave", done: true, gone: !r || r["server_gelöscht"] !== false }; this._renderModal(); }); }
+    return true;
   }
   /* ================= Sponsor-Lounge 2.0 · Stufe L5: Geheimes & Rätsel (Rätselkette „Nachtwache“, Easter Eggs) =================
      Die Lösungen stehen nur im Backend. Die Oberfläche zeigt nur den Stand und schickt Eingaben dorthin. */

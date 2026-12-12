@@ -1487,6 +1487,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .erfolge import ErfolgeManager
         store["erfolge"] = ErfolgeManager(hass)
         await store["erfolge"].async_start()
+    if "rangliste" not in store:  # Rangliste der Erfolge: nur nach ausdrücklicher Zustimmung in der Lounge
+        from .rangliste import Rangliste
+        store["rangliste"] = Rangliste(hass)
+        await store["rangliste"].async_start()
     if "wishes" not in store:  # Lounge 2.0 (L6): Wünsche, Abstimmung, „Was kommt“ (Abruf nur beim Öffnen der Seite)
         from .wishes import WishesManager
         store["wishes"] = WishesManager(hass)
@@ -1666,6 +1670,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             wsh = hass.data.get(DOMAIN, {}).pop("wishes", None)
             if wsh is not None:
                 wsh.async_stop()
+            rgl = hass.data.get(DOMAIN, {}).pop("rangliste", None)
+            if rgl is not None:
+                rgl.async_stop()
             erf = hass.data.get(DOMAIN, {}).pop("erfolge", None)
             if erf is not None:
                 erf.async_stop()
