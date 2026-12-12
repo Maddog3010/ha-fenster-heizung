@@ -323,3 +323,14 @@ Eine kaputte Funktion lässt sich ohne neues Release abschalten. Im Reiter **Fla
 
 Wichtig: Die Integration muss diesen Abruf noch einbauen und die Funktion unter dem Namen kennen. Bis dahin ist der Schalter nur die
 Server-Seite. Keine Migration (Ablage in `syskv`), bis zu 30 Schalter, die letzten 20 Änderungen stehen im Reiter.
+
+### Build 24 · Fehler-Detektiv (Reiter „Fehler“)
+
+Oben im Reiter „Fehler“ steht eine Karte mit Hinweisen, die sonst Handarbeit wären (nur Rechnung, keine Migration):
+
+- **Vermutlich behoben:** Seit der letzten Version mit dem Fehler melden mindestens 3 Installationen einer neueren Version (seit mindestens 2 Tagen live) ihn nicht mehr. Ein Klick setzt „behoben in …“.
+- **Mögliche Duplikate:** gleicher Fehlertyp an derselben Stelle im Code (ohne Zeilennummern); ein Klick führt zusammen.
+- **Ohne GitHub-Issue:** offen, mindestens 3 Installationen betroffen. **„Issue anlegen“** erstellt das Issue über die GitHub-Schnittstelle und trägt die Nummer ein.
+- **Wieder da:** als behoben markiert, taucht aber in der Fix-Version oder neuer wieder auf.
+
+Für „Issue anlegen“ braucht das Worker-Secret `GH_TOKEN` zusätzlich das Recht **Issues: Read and write** für das Repo (heute reicht es nur für die Action). Ohne das Recht zeigt der Worker die GitHub-Meldung an; das vorausgefüllte „GitHub-Issue anlegen“ auf der Fehlerseite geht weiter. Ohne `GH_TOKEN` fehlt der Knopf in der Karte.
