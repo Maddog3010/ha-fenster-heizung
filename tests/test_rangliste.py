@@ -111,3 +111,20 @@ def test_antwort_alter_worker_ohne_monat():
 def test_antwort_unsinnige_werte():
     v = R.clean_view(_antwort(me={**_antwort()["me"], "vor": 10**9}, monat={"top": [{"platz": "1", "gewinn": -4}] * 30, "me": {"platz": True, "gewinn": "x"}}))
     assert v["me"]["vor"] is None and len(v["monat"]["top"]) == 10 and v["monat"]["top"][0]["gewinn"] == 0
+
+
+def test_antwort_schluessel_zustand():
+    base = {"ok": True, "v": 1, "teilnehmer": 0, "top": [], "me": {"name": "A", "platz": None, "punkte": 1, "rang": "Funke", "erfolge": 1, "status": "ohne_sponsor"}}
+    v = R.clean_view({**base, "schluessel": {"state": "belegt", "bis": "2027-01-01", "warte_tage": 4}})
+    assert v["schluessel"] == {"state": "belegt", "bis": "2027-01-01", "warte_tage": 4}
+    assert R.clean_view(base)["schluessel"] == {"state": "", "bis": "", "warte_tage": 0}, "alter Worker: kein Zustand"
+    v = R.clean_view({**base, "schluessel": {"state": "<b>x\n", "warte_tage": -3, "bis": 5}})
+    assert "<" not in v["schluessel"]["state"] and v["schluessel"]["warte_tage"] == 0
+
+
+def test_nachweis_wird_nur_gekuerzt_gezeigt():
+    tok = "ghu_" + "a" * 36
+    key = "FH1-" + "B" * 120 + "." + "C" * 86
+    m = R.maskiert({"key": key, "gh": tok, "x": "geheim"})
+    assert set(m) == {"key", "gh"} and tok not in m["gh"] and len(m["key"]) < 20 and "geheim" not in m.values()
+    assert R.maskiert({"gh": "kurz"}) == {"gh": "…"}

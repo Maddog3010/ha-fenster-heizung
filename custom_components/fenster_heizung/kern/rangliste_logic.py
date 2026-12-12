@@ -72,7 +72,9 @@ def clean_view(d: Any) -> dict[str, Any] | None:
           "status": m.get("status") if m.get("status") in ("ok", "pruefung", "ohne_sponsor") else "ok", "wuerde_platz": num(wuerde) if wuerde is not None else None, "zum_naechsten": num(nxt) if nxt is not None else None}
     vor = m.get("vor")
     me["vor"] = vor if isinstance(vor, int) and not isinstance(vor, bool) and -5000 <= vor <= 5000 else None      # Platz gegenüber der Vorwoche: + = aufgestiegen
-    return {"teilnehmer": num(d.get("teilnehmer")), "top": top, "me": me, "monat": _monat(d.get("monat"), txt, num), "name_ok": d.get("name_ok") is not False}
+    sz = d.get("schluessel") if isinstance(d.get("schluessel"), dict) else {}
+    schluessel = {"state": txt(sz.get("state"), 20), "bis": txt(sz.get("bis"), 10), "warte_tage": num(sz.get("warte_tage"))}
+    return {"teilnehmer": num(d.get("teilnehmer")), "schluessel": schluessel, "top": top, "me": me, "monat": _monat(d.get("monat"), txt, num), "name_ok": d.get("name_ok") is not False}
 
 
 def _monat(d: Any, txt: Any, num: Any) -> dict[str, Any]:
@@ -87,3 +89,9 @@ def _monat(d: Any, txt: Any, num: Any) -> dict[str, Any]:
 
 def ist_faellig(jetzt: float, last_ok: float, last_try: float) -> bool:
     return jetzt - last_ok >= EVERY and jetzt - last_try >= RETRY
+
+
+def maskiert(nachweis: dict[str, str]) -> dict[str, str]:
+    """Für „Das wird gesendet“: Schlüssel und Token nur gekürzt zeigen."""
+    kurz = lambda x: (x[:8] + "…" + x[-4:]) if len(x) > 16 else "…"  # noqa: E731
+    return {k: kurz(v) for k, v in nachweis.items() if k in ("key", "gh")}

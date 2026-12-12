@@ -2449,8 +2449,8 @@ def _rang(hass: HomeAssistant, connection, msg: dict):
     return mgr
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/rangliste", vol.Required("aktion"): vol.In(["get", "join", "name", "leave", "refresh"]),
-                                  vol.Optional("name", default=""): vol.All(str, vol.Length(max=40))})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/rangliste", vol.Required("aktion"): vol.In(["get", "join", "name", "leave", "refresh", "nachweis"]),
+                                  vol.Optional("name", default=""): vol.All(str, vol.Length(max=40)), vol.Optional("ja", default=False): bool})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_rangliste(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -2467,6 +2467,8 @@ async def ws_rangliste(hass: HomeAssistant, connection, msg: dict) -> None:
         res = await mgr.async_leave()
     elif a == "refresh":
         res = await mgr.async_refresh()
+    elif a == "nachweis":
+        res = await mgr.async_set_proof(msg["ja"])
     else:
         res = await mgr.snapshot()
     connection.send_result(msg["id"], res)
