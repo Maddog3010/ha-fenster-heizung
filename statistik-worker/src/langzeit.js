@@ -66,14 +66,14 @@ function lineChart(rows, series, marks, { h = 150, pct = false, W = 1000 } = {})
   const lo = pct ? Math.max(0, Math.floor(Math.min(...vals) * 20) / 20 - 0.05) : 0, hi = pct ? 1 : Math.max(1, ...vals) * 1.1;
   const t0 = D(rows[0].day), t1 = D(rows[n - 1].day), X = (d) => L + ((W - L - R) * (D(d) - t0)) / Math.max(1, t1 - t0), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
   let s = `<svg viewBox="0 0 ${W} ${h}" role="img">`;
-  for (const g of [lo, (lo + hi) / 2, hi]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#3a3a38"/><text x="${L - 4}" y="${(Y(g) + 3).toFixed(1)}" fill="#8d8c84" font-size="9" text-anchor="end">${pct ? Math.round(g * 100) + " %" : Math.round(g)}</text>`;
-  for (const m of marks || []) { if (m.d < rows[0].day || m.d > rows[n - 1].day) continue; const x = X(m.d).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="${T - 4}" y2="${h - B}" stroke="#5b5a55" stroke-dasharray="2 3"><title>${e(m.v)}</title></line><text x="${(+x + 2).toFixed(1)}" y="${T - 6}" fill="#8d8c84" font-size="8">${e(m.v.replace(/^\d{4}\./, ""))}</text>`; }
+  for (const g of [lo, (lo + hi) / 2, hi]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="var(--line)"/><text x="${L - 4}" y="${(Y(g) + 3).toFixed(1)}" fill="var(--mut)" font-size="9" text-anchor="end">${pct ? Math.round(g * 100) + " %" : Math.round(g)}</text>`;
+  for (const m of marks || []) { if (m.d < rows[0].day || m.d > rows[n - 1].day) continue; const x = X(m.d).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="${T - 4}" y2="${h - B}" stroke="var(--mut2)" stroke-dasharray="2 3"><title>${e(m.v)}</title></line><text x="${(+x + 2).toFixed(1)}" y="${T - 6}" fill="var(--mut)" font-size="8">${e(m.v.replace(/^\d{4}\./, ""))}</text>`; }
   for (const sr of series) {
     let path = "", pen = false;
     for (const x of rows) { const v = x[sr.k]; if (v == null) { pen = false; continue; } path += `${pen ? "L" : "M"}${X(x.day).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; }
     if (path) s += `<path d="${path}" fill="none" stroke="${sr.c}" stroke-width="2.2"${sr.dash ? ' stroke-dasharray="4 3"' : ""}/>`;
   }
-  s += `<text x="${L}" y="${h - 4}" fill="#8d8c84" font-size="9">${fd(rows[0].day)}${rows[0].day.slice(2, 4)}</text><text x="${W - R}" y="${h - 4}" fill="#8d8c84" font-size="9" text-anchor="end">heute</text>`;
+  s += `<text x="${L}" y="${h - 4}" fill="var(--mut)" font-size="9">${fd(rows[0].day)}${rows[0].day.slice(2, 4)}</text><text x="${W - R}" y="${h - 4}" fill="var(--mut)" font-size="9" text-anchor="end">heute</text>`;
   return s + "</svg>";
 }
 export function langzeitHtml(rows, releases) {
@@ -81,7 +81,7 @@ export function langzeitHtml(rows, releases) {
   if (rows == null) return `<div class="c wide">${head}<div class="empty">Noch nicht eingerichtet: einmal <code>migrate-build10.sql</code> ausführen.</div></div>`;
   const marks = (releases || []).filter((x) => !isBeta(x.v)).sort((a, b) => (a.d < b.d ? -1 : 1));
   const a = lineChart(rows, [{ k: "a30", c: "#3987e5" }, { k: "beta", c: "#d95926" }], marks);
-  const q = lineChart(rows, [{ k: "clean", c: "#5eead4" }], [], { h: 110, pct: true });
+  const q = lineChart(rows, [{ k: "clean", c: "var(--acc)" }], [], { h: 110, pct: true });
   const rec = rows.filter((x) => x.src === "r").length;
   return `<div class="c wide"><div style="display:flex;justify-content:space-between;gap:8px">${head}<a class="csv" href="/export/verlauf.csv">CSV</a></div>
     <div class="u">bis 12 Monate · blau: aktive Installationen (30 Tage) · orange: davon Beta · Linien: stabile Versionen${rec ? ` · die ersten ${rec} Tage nachgerechnet aus der Tagesliste` : ""}</div>
@@ -112,8 +112,8 @@ export function lostAfterUpdate(daily, todayStr, maxVers = 6) {
   return [...out.values()].sort((a, b) => vcmp(b.v, a.v)).slice(0, maxVers).map((x) => ({ ...x, q: x.upd ? x.lost / x.upd : null }));
 }
 export function lostHtml(L) {
-  const col = (q) => (q == null ? "" : q >= 0.1 ? "background:#7f1d1d;color:#fecaca" : q >= 0.05 ? "background:#78350f;color:#fde68a" : "background:#134e4a;color:#5eead4");
-  const body = L.length ? `<table class="mini"><tr><th style="text-align:left">Version</th><th class="num">aktualisiert</th><th class="num">verstummt</th><th class="num">Anteil</th></tr>${L.map((x) => `<tr><td><a class="lga" href="/version/${encodeURIComponent(x.v)}">${e(x.v)}</a></td><td class="num">${x.upd}${x.open ? ` <small style="color:#8d8c84">+${x.open}</small>` : ""}</td><td class="num">${x.upd ? x.lost : "–"}</td><td class="num">${x.q == null ? "–" : `<span class="tg" style="${col(x.q)}">${Math.round(x.q * 100)} %</span>`}</td></tr>`).join("")}</table>`
+  const col = (q) => (q == null ? "" : q >= 0.1 ? "background:var(--rbg);color:var(--rtx)" : q >= 0.05 ? "background:var(--abg);color:var(--atx)" : "background:var(--accbg);color:var(--acc)");
+  const body = L.length ? `<table class="mini"><tr><th style="text-align:left">Version</th><th class="num">aktualisiert</th><th class="num">verstummt</th><th class="num">Anteil</th></tr>${L.map((x) => `<tr><td><a class="lga" href="/version/${encodeURIComponent(x.v)}">${e(x.v)}</a></td><td class="num">${x.upd}${x.open ? ` <small style="color:var(--mut)">+${x.open}</small>` : ""}</td><td class="num">${x.upd ? x.lost : "–"}</td><td class="num">${x.q == null ? "–" : `<span class="tg" style="${col(x.q)}">${Math.round(x.q * 100)} %</span>`}</td></tr>`).join("")}</table>`
     : '<div class="empty">Noch keine Updates in der Tagesliste.</div>';
   return `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Verloren nach Update</h2><a class="csv" href="/export/verloren.csv">CSV</a></div><div class="u">nach dem Update keine Meldung mehr innerhalb von 7 Tagen · +n = Update jünger als 7 Tage, zählt noch nicht</div>${body}</div>`;
 }
@@ -134,7 +134,7 @@ export function cohorts(installs, todayStr, weeks = 10, ks = [1, 4, 8]) {
 }
 export function cohortHtml(C) {
   const rows = C.rows.filter((x) => x.n);
-  const cell = (q) => (q == null ? '<td class="num" style="color:#5b5a55">–</td>' : `<td class="num"><span class="tg" style="${q >= 0.8 ? "background:#134e4a;color:#5eead4" : q >= 0.6 ? "background:#78350f;color:#fde68a" : "background:#7f1d1d;color:#fecaca"}">${Math.round(q * 100)} %</span></td>`);
+  const cell = (q) => (q == null ? '<td class="num" style="color:var(--mut2)">–</td>' : `<td class="num"><span class="tg" style="${q >= 0.8 ? "background:var(--accbg);color:var(--acc)" : q >= 0.6 ? "background:var(--abg);color:var(--atx)" : "background:var(--rbg);color:var(--rtx)"}">${Math.round(q * 100)} %</span></td>`);
   const body = rows.length ? `<table class="mini"><tr><th style="text-align:left">neu in Woche ab</th><th class="num">neu</th>${C.ks.map((k) => `<th class="num">${k} ${k === 1 ? "Woche" : "Wochen"}</th>`).join("")}</tr>${rows.map((x) => `<tr><td>${fd(x.week)}</td><td class="num">${x.n}</td>${x.ret.map(cell).join("")}</tr>`).join("")}</table>`
     : '<div class="empty">Keine neuen Installationen in den letzten Wochen.</div>';
   return `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Treue neuer Installationen</h2><a class="csv" href="/export/treue.csv">CSV</a></div><div class="u">noch aktiv nach … Wochen · „–“ = noch nicht so lange her</div>${body}</div>`;
@@ -145,7 +145,7 @@ const cv = (x) => { if (x == null) return ""; if (typeof x === "number") return 
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const csv = (head, rows) => "﻿" + [head, ...rows].map((r) => r.map(cv).join(";")).join("\r\n") + "\r\n";
 export const EXPORTS = ["versionen", "reife", "fehler", "verlauf", "verloren", "treue", "module", "ha", "modulverlauf", "sponsoren"];
-export const CSV_CSS = `.csv{color:#8d8c84;font-size:.74rem;text-decoration:none;border:1px solid #3a3a38;border-radius:99px;padding:1px 9px;align-self:flex-start;white-space:nowrap}.csv:hover{color:#5eead4;border-color:#2dd4bf}.c.wide{grid-column:1/-1}.g2m{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:4px 24px;align-items:start}`;
+export const CSV_CSS = `.csv{color:var(--mut);font-size:.74rem;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:1px 9px;align-self:flex-start;white-space:nowrap}.csv:hover{color:var(--acc);border-color:var(--acc2)}.c.wide{grid-column:1/-1}.g2m{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:4px 24px;align-items:start}`;
 
 // ---------------------------------------------------------------- Build 11 · S7 Modul-Nutzung im Verlauf
 /** Tagesliste mit Modulen (ab Build 11). null = Spalte fehlt noch (vor migrate-build11.sql). */
@@ -176,13 +176,13 @@ function spark(pts, w = 150, h = 26) {
   const P = pts.map((q, i) => [q, i]).filter(([q]) => q != null);
   if (P.length < 2) return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><circle cx="${w - 3}" cy="${h / 2}" r="2.5" fill="#3987e5"/></svg>`;
   const X = (i) => 3 + ((w - 6) * i) / (pts.length - 1), Y = (q) => h - 3 - (h - 6) * q;
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><line x1="3" x2="${w - 3}" y1="${Y(0.5)}" y2="${Y(0.5)}" stroke="#3a3a38" stroke-dasharray="2 3"/><polyline points="${P.map(([q, i]) => `${X(i).toFixed(1)},${Y(q).toFixed(1)}`).join(" ")}" fill="none" stroke="#3987e5" stroke-width="2"/><circle cx="${X(P.at(-1)[1]).toFixed(1)}" cy="${Y(P.at(-1)[0]).toFixed(1)}" r="2.5" fill="#3987e5"/></svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><line x1="3" x2="${w - 3}" y1="${Y(0.5)}" y2="${Y(0.5)}" stroke="var(--line)" stroke-dasharray="2 3"/><polyline points="${P.map(([q, i]) => `${X(i).toFixed(1)},${Y(q).toFixed(1)}`).join(" ")}" fill="none" stroke="#3987e5" stroke-width="2"/><circle cx="${X(P.at(-1)[1]).toFixed(1)}" cy="${Y(P.at(-1)[0]).toFixed(1)}" r="2.5" fill="#3987e5"/></svg>`;
 }
 export function modTrendHtml(T) {
   const head = `<div style="display:flex;justify-content:space-between;gap:8px"><h2>Modul-Nutzung im Verlauf</h2><a class="csv" href="/export/modulverlauf.csv">CSV</a></div>`;
   if (T == null) return `<div class="c wide">${head}<div class="empty">Noch nicht eingerichtet: einmal <code>migrate-build11.sql</code> ausführen.</div></div>`;
   if (!T.mods.length) return `<div class="c wide">${head}<div class="empty">Sammelt ab heute – mit jeder Versions-Meldung kommen die Module dazu. Nach ein paar Wochen stehen hier die Kurven.</div></div>`;
-  const dl = (d) => (d == null ? '<span style="color:#5b5a55">–</span>' : Math.abs(d) < 0.005 ? '<span style="color:#8d8c84">±0</span>' : `<span style="color:${d > 0 ? "#5eead4" : "#f87171"}">${d > 0 ? "+" : "−"}${Math.round(Math.abs(d) * 100)}</span>`);
+  const dl = (d) => (d == null ? '<span style="color:var(--mut2)">–</span>' : Math.abs(d) < 0.005 ? '<span style="color:var(--mut)">±0</span>' : `<span style="color:${d > 0 ? "var(--acc)" : "var(--red)"}">${d > 0 ? "+" : "−"}${Math.round(Math.abs(d) * 100)}</span>`);
   const row = (m) => `<tr><td>${e(m.label)}</td><td class="num"><b>${Math.round(m.now * 100)} %</b></td><td class="num">${dl(m.delta)}</td><td style="padding-left:14px">${spark(m.pts)}</td></tr>`;
   const used = T.mods.filter((m) => m.pts.some((q) => q)), never = T.mods.filter((m) => !m.pts.some((q) => q));
   const half = Math.ceil(used.length / 2), tbl = (L) => `<table class="mini"><tr><th style="text-align:left">Modul</th><th class="num">jetzt</th><th class="num">4 Wo.</th><th style="text-align:left;padding-left:14px">12 Wochen</th></tr>${L.map(row).join("")}</table>`;
