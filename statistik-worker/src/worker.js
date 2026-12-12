@@ -14,6 +14,7 @@ import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostH
 import { REL_MAX_BODY, REL_CSS, relIngest, relDash, kvGet, kvSet } from "./release.js";
 import { detCompute, detHtml, DET_CSS, ghIssue, dbErrIssue } from "./detektiv.js";
 import { radarLoad, radarHtml, RADAR_CSS } from "./radar.js";
+import { RANG_MAX_BODY, RANG_CSS, rangIngest, rangDash, rangCleanup } from "./rang.js";
 import { flagsPublic, flagsDash, FLAGS_CSS } from "./flags.js";
 import { UPD_MAX_BODY, UPD_CSS, updIngest, updDash, updAuto } from "./update.js";
 import { THEME_VARS, THEME_CSS, THEME_BTN, banHtml, sparkSvg, themeOf } from "./design.js";
@@ -21,7 +22,7 @@ import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } fro
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 24, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 25, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
@@ -471,6 +472,13 @@ async function ingest(req, env, url) {
     const res = await relIngest(env.DB, env, req, url.pathname, d, Date.now());
     return json(res.code, res.body);
   }
+  if (req.method === "POST" && ["/v1/rang/submit", "/v1/rang/top", "/v1/rang/forget"].includes(url.pathname)) {   /* Build 25: Rangliste, freiwillig, Zufallskennung */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > RANG_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    try { const res = await rangIngest(env.DB, url.pathname, d, Date.now()); return json(res.code, res.body); } catch { return json(503, { ok: false }); }
+  }
   if (req.method === "POST" && (url.pathname === "/v1/update/heads" || url.pathname === "/v1/update/status")) {   /* Build 21: Rückmeldungen der Update-Action (RELEASE_TOKEN) */
     const raw = await req.arrayBuffer();
     if (raw.byteLength === 0 || raw.byteLength > UPD_MAX_BODY) return json(413, { ok: false });
@@ -525,7 +533,7 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
 ${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
@@ -540,9 +548,10 @@ async function dashboard(req, env, url) {
   const rl = /^\/release\/?$/.test(url.pathname);   /* Build 17 */
   const ul = /^\/update\/?$/.test(url.pathname);   /* Build 21 */
   const fg = /^\/flags\/?$/.test(url.pathname);   /* Build 23 */
+  const rg = /^\/rangliste\/?$/.test(url.pathname);   /* Build 25 */
   const rr = req.method === "GET" && /^\/releases\/?$/.test(url.pathname);   /* Build 22 */
-  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul || fg);
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
+  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg);
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   if (url.pathname === "/theme") {   /* Build 21: Hell/Dunkel merken (nur Cookie, kein Skript) */
     const to = url.searchParams.get("to"), ref = req.headers.get("referer") || "";
@@ -576,6 +585,11 @@ async function dashboard(req, env, url) {
     const res = await relDash({ DB: env.DB, env, form, nowMs: Date.now() });
     if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
     return html(withWarn(page("Release · Strom &amp; Wärme", res.html, today, null, "l", "Release-Plan · was aus beta und next nach main kommt", "Nur für dich sichtbar (Cloudflare Access). Der Katalog kommt aus pakete.yml auf beta und next; „Zusammenstellen“ startet die GitHub Action."), chk));
+  }
+  if (rg) {   /* Build 25 · Reiter Rangliste (Moderation) */
+    const res = await rangDash({ DB: env.DB, form, query: Object.fromEntries(url.searchParams), nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    return html(withWarn(page("Rangliste · Strom &amp; Wärme", res.html, today, null, "g", "Rangliste der Erfolge · freiwillig · nur Spitznamen", "Nur für dich sichtbar (Cloudflare Access). Die Punkte rechnet der Worker aus den gemeldeten Stufen nach; gewertet werden Sponsoren, die in den letzten 90 Tagen gesendet haben."), chk));
   }
   if (fg) {   /* Build 23 · Reiter Flags (Fernschalter) */
     const res = await flagsDash({ DB: env.DB, form, nowMs: Date.now() });
@@ -676,7 +690,7 @@ export default {
       const t0 = Date.now(), today = S(t0);
       let snap = false, msg = "";
       try { const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7); snap = await snapToday(env.DB, today, r, er.reife.list); } catch (x) { msg = "Tageswert: " + String((x && x.message) || x).slice(0, 80); }
-      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now())]); }
+      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now()), rangCleanup(env.DB, Date.now())]); }
       catch (x) { msg = (msg ? msg + " · " : "") + "Aufräumen: " + String((x && x.message) || x).slice(0, 80); }
       try { const u = await updAuto({ DB: env.DB, env, cur: DASH }); if (u !== "aus" && u !== "nichts Neues") msg = (msg ? msg + " · " : "") + "Auto-Update: " + u; } catch (x) { msg = (msg ? msg + " · " : "") + "Auto-Update: " + String((x && x.message) || x).slice(0, 80); }
       /* Build 13: letzten Lauf merken (Reiter System) */
