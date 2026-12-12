@@ -303,3 +303,10 @@ Die Dateien `.github/workflows/worker-update.yml` und `.github/scripts/worker_up
 Nur dieser Build: einmalig `npx wrangler deploy` (keine Migration); danach geht es per Knopf.
 Rückspulen der Datenbank von Hand: `npx wrangler d1 time-travel restore stats --bookmark=<Marke aus dem Verlauf>`.
 Die Datenbank wird bewusst **nicht** als Datei in GitHub abgelegt (öffentliches Repository).
+
+### Build 22 · Release-Radar (Reiter „Releases“)
+
+Neuer Reiter mit der Verbreitung der letzten Versionen: Kurve „Anteil der aktiven Installationen nach Tagen seit Erscheinen“,
+Zeit bis 25, 50 und 80 %, Anteil heute, dazu Fehlerquote und Urteil aus der Release-Reife und automatische Beobachtungen
+(langsame Verbreitung, Warnungen). Die erste je gemeldete Version zählt nicht als Rollout.
+Keine Migration, keine neue Tabelle: nur `npx wrangler deploy` – oder im Dashboard Reiter „Update“.
