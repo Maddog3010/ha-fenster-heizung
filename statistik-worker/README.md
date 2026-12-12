@@ -267,3 +267,13 @@ Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die In
 - Gezählt werden **Installationen** mit Zustimmung zur Statistik, nicht Personen. Das Dashboard zeigt nie eine Kennung dazu; „Meine Daten löschen“ entfernt die Stufe mit.
 
 Tests: zusätzlich `node --no-warnings test/test_build20.js`.
+
+## Build 21: Neues Design im Look von „next“ (nur Dashboard, keine Datenbank-Änderung)
+
+Nur der Worker wird neu veröffentlicht: `npx wrangler deploy` (keine Migration).
+
+- Seitenleiste mit Symbolen und Akzentfarbe je Reiter, am Handy als Leiste unten; Kopf als Karte mit gezeichneter Szene je Reiter.
+- Alle Symbole und Szenen sind SVG (scharf in jeder Größe), keine Bilddateien.
+- Hell und Dunkel: Standard folgt dem Gerät. Die Chips „Hell“, „Dunkel“ und „Auto“ im Kopf setzen einen Cookie (`sw-theme`, Pfad `/theme`, hinter Cloudflare Access). Ein Skript braucht die Seite dafür nicht.
+- Alle Farben stehen als Variablen in `src/design.js` (Dunkel wie „next“, Hell dazu abgestimmt).
+- Kennzahl „Aktive Installationen“ mit Mini-Verlauf.
