@@ -2,7 +2,9 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [Unveröffentlicht]
+## [2026.12.2n65] - 2026-12-12
+
+Fünfundsechzigste next-Version nach Stabil 2026.12.1: Freiwillige Rangliste der Erfolge in der Lounge.
 
 ### Neu
 - **Lounge · Rangliste der Erfolge (freiwillig):** Unter „Erfolge“ gibt es eine Karte mit den zehn besten Sponsoren. Mitmachen geht nur mit deiner ausdrücklichen Zustimmung und einem Spitznamen (leer = automatischer Name). Gesendet werden Spitzname, erreichte Stufen je Erfolg, die Anzahl geheimer Erfolge je Wertung (nicht welche), Startdatum, Version, Sponsor-Stufe und ein Zufallscode nur für die Rangliste – nie Strom-, Heiz- oder Zählerwerte, Räume, Geräte oder Standort. Gesendet wird höchstens alle sechs Stunden. „Das wird gesendet“ zeigt die Daten mit deinem Beispiel, „Austreten und löschen“ entfernt den Eintrag auf dem Server und hier. Nur Administratoren. Gegenstück ist der Statistik-Worker ab Build 25.
