@@ -2,7 +2,7 @@
 // dazu Hell und Dunkel. Alles ist reines Markup und CSS ohne Bilddateien: Symbole und Szenen sind SVG und bleiben in jeder Größe scharf.
 
 /** Akzentfarbe je Reiter (wie die Modulfarben in „next“). */
-export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#fb7a54", u: "#f472b6", w: "#60a5fa" };
+export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#fb7a54", u: "#f472b6", w: "#60a5fa", a: "#34d399" };
 
 const ic = (d) => `<svg class="ti" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /** Symbole 48×48 (Linie 3, Füllung 20 %) – gleiche Bauweise wie die Modulsymbole in „next“. */
@@ -17,6 +17,7 @@ export const ICON = {
   r: ic('<path d="M24 4c7 5 10 13 8 24H16C14 17 17 9 24 4z" fill="currentColor" fill-opacity=".2"/><circle cx="24" cy="17" r="3.4"/>'),
   u: ic('<circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity=".2"/><circle cx="24" cy="24" r="7"/><path d="M11 11l8 8M37 11l-8 8M11 37l8-8M37 37l-8-8"/>'),
   w: ic('<rect x="6" y="9" width="36" height="32" rx="5" fill="currentColor" fill-opacity=".2"/><path d="M6 19h36M15 5v8M33 5v8M15 28h6M27 28h6M15 34h6"/>'),
+  a: ic('<circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity=".2"/><path d="M24 33V15M16 22l8-8 8 8"/>'),
 };
 
 const sz = (d) => `<svg class="sz" viewBox="0 0 320 130" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">` +
@@ -33,6 +34,8 @@ export const SCENE = {
   q: sz('<path d="M172 20h108a10 10 0 0 1 10 10v50a10 10 0 0 1-10 10h-52l-24 20V90h-32a10 10 0 0 1-10-10V30a10 10 0 0 1 10-10z" fill="url(#szb)"/><rect x="192" y="76" width="14" height="-0" /><path d="M192 74V58M214 74V46M236 74V54M258 74V38" stroke-width="7"/><path class="fl" d="M136 40h22M136 70h22M136 100h22" stroke-dasharray="4 6"/>'),
   l: sz('<path d="M262 14c20 14 28 40 22 70h-44c-6-30 2-56 22-70z" fill="url(#szb)"/><circle cx="262" cy="46" r="9"/><path d="M240 84l-18 16 6 12 20-8M284 84l18 16-6 12-20-8M252 96l10 22 10-22"/><path class="fl" d="M262 124v6M196 30l30 40M170 56l24 32M150 20l-8 24" stroke-dasharray="4 8" opacity=".7"/><circle cx="170" cy="30" r="2" fill="currentColor"/><circle cx="318" cy="30" r="2" fill="currentColor"/><circle cx="196" cy="110" r="2" fill="currentColor"/>'),
 };
+/* Update: Wolke mit Pfeil nach oben, darunter laufende Linien */
+SCENE.a = sz(cols([[150, 28], [182, 42], [214, 58]]) + '<path d="M200 98a22 22 0 0 1 2-44 30 30 0 0 1 58-6 26 26 0 0 1 6 50z" fill="url(#szb)"/><path d="M236 92V60M224 72l12-12 12 12" stroke-width="3.2"/><path class="fl" d="M236 112v14M206 108v14M266 108v14" stroke-dasharray="4 7"/><path class="fl" d="M150 40h30M140 70h40" stroke-dasharray="5 7" opacity=".7"/>');
 SCENE.m = SCENE.v; SCENE.r = SCENE.l; SCENE.u = SCENE.p; SCENE.w = SCENE.v;
 
 /** Kopf im Stil von „next“: Karte mit Akzentrand, Szene dahinter, Titel, Chips. */
@@ -48,7 +51,7 @@ export const sideTabs = (list, on) =>
   `<div class="tabs"><div class="tbrand">${LOGO}<div><b>Strom &amp; Wärme</b><small>Statistik</small></div></div>` +
   list.map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("") + "</div>";
 
-const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/support", w: "/wochen" };
+const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/support", w: "/wochen", a: "/update" };
 /** Symbole der Reiter als Hintergrundbild (SVG-Datenadresse, Farbe der Reiter eingebrannt, scharf in jeder Größe). */
 const TAB_ICONS = Object.keys(HREF).map((k) => {
   const svg = ICON[k].replace('class="ti" ', "").replace('viewBox="0 0 48 48"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"').replaceAll("currentColor", ACC[k]);
