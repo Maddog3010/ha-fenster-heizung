@@ -310,3 +310,16 @@ Neuer Reiter mit der Verbreitung der letzten Versionen: Kurve „Anteil der akti
 Zeit bis 25, 50 und 80 %, Anteil heute, dazu Fehlerquote und Urteil aus der Release-Reife und automatische Beobachtungen
 (langsame Verbreitung, Warnungen). Die erste je gemeldete Version zählt nicht als Rollout.
 Keine Migration, keine neue Tabelle: nur `npx wrangler deploy` – oder im Dashboard Reiter „Update“.
+
+### Build 23 · Fernschalter (Reiter „Flags“)
+
+Eine kaputte Funktion lässt sich ohne neues Release abschalten. Im Reiter **Flags** legst du einen Schalter mit Namen an
+(z. B. `wallbox_kwh`), optional mit Hinweistext und „gilt für Versionen bis …“. Abgeschaltete Schalter liefert der Worker
+öffentlich unter `GET /v1/flags` aus (ohne Kennung, 5 Minuten zwischenspeicherbar):
+
+```json
+{ "ok": true, "v": 1, "flags": { "wallbox_kwh": { "msg": "Vorübergehend aus", "until": "2026.12.2b28" } } }
+```
+
+Wichtig: Die Integration muss diesen Abruf noch einbauen und die Funktion unter dem Namen kennen. Bis dahin ist der Schalter nur die
+Server-Seite. Keine Migration (Ablage in `syskv`), bis zu 30 Schalter, die letzten 20 Änderungen stehen im Reiter.
