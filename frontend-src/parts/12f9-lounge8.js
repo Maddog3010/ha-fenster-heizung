@@ -123,7 +123,7 @@
     const bon = D.bonus && D.bonus.punkte ? `<div class="lgt" style="--c:#fbbf24"><h4>${this._gx("hourglass", 16)} Bonus aus deiner Geschichte</h4><div class="lgli"><span><span>+${D.bonus.punkte} Punkte</span><small>einmalig aus dem vorhandenen Verlauf · nur Punkte, keine Plaketten</small></span></div></div>` : "";
     const P = s.saved_prefs || s.prefs || {}, vi = (P.vitrine || []).map((i) => by[i]).filter((e) => e && e.s > 0);
     const vitr = vi.length ? `<div class="lgt" style="--c:#a78bfa"><h4>Vitrine</h4><div class="lgvit">${vi.map((e) => `<button data-act="lgxerf" data-k="${e.id}" aria-label="${esc(e.name)}">${this._lgErfPlq(e, 64)}<small>${esc(e.name)}</small></button>`).join("")}</div></div>` : "";
-    return `${this._lgHead(s, filt)}<div class="lgr3 e">${rank}${chal}${rec}</div>${fa}${raster}<div class="lgr3 w">${bon}${vitr}</div>${this._lgGeheimCard(D)}<small class="lgwn lgfine">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet. ${D.messbar} von ${D.gesamt} Erfolgen werden schon gemessen.</small>`;
+    return `${this._lgHead(s, filt)}<div class="lgr3 e">${rank}${chal}${rec}</div>${this._lgRgCard()}${fa}${raster}<div class="lgr3 w">${bon}${vitr}</div>${this._lgGeheimCard(D)}<small class="lgwn lgfine">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet. ${D.messbar} von ${D.gesamt} Erfolgen werden schon gemessen.</small>`;
   }
   /* ---- Mitreden am Rechner: Wunsch-Board mit Stimmen und Filtern, rechts Was kommt und Idee einreichen ---- */
   _lgMitrDesk(s, C) {

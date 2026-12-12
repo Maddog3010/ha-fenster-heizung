@@ -20427,8 +20427,8 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._admin()) return "";
     const R = this._lgRg, S = this._spnS();
     if (!R) { this._lgRgLoad("get"); return ""; }
-    if (R.err && !R.payload) return "";
     const c = "#22d3ee", h = `<h4>${this._gx("trophy", 16)} Rangliste der Sponsoren</h4>`;
+    if (R.err && !R.payload) return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Gerade nicht verfügbar</span><small>Nach einem Update muss Home Assistant einmal neu gestartet werden, damit die Rangliste bereit ist.</small></span></div><div class="gbtns"><button class="btn2" data-act="lgxrgretry">Noch einmal versuchen</button></div></div>`;
     if (!R.on) {
       return `<div class="lgt lgrg" style="--c:${c}">${h}<div class="lgli"><span><span>Die zehn besten Sponsoren</span><small>${S.active ? "Freiwillig: nur mit deiner Zustimmung, mit Spitzname. Es werden nur deine Erfolge-Stufen gesendet, nie Strom-, Heiz- oder Zählerwerte." : "Die Rangliste ist für aktive Sponsoren. Du kannst sie ansehen, sobald du Sponsor bist."}</small></span></div>
         <div class="gbtns"><button class="btn2 pri" data-act="lgxrgjoin" ${S.active ? "" : "disabled"}>Mitmachen …</button><button class="btn2" data-act="lgxrgdata">Das wird gesendet</button></div></div>`;
@@ -20473,6 +20473,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "lgxrgname") { this._modal = { type: "lgrgname" }; this._renderModal(); }
     else if (a === "lgxrgnameok") { const n = val(); this._lgRgLoad("name", n).then(() => { this._modal = null; this._renderModal(); }); }
     else if (a === "lgxrgdata") { this._modal = { type: "lgrgdata" }; this._renderModal(); }
+    else if (a === "lgxrgretry") { this._lgRg = null; this._render(); }
     else if (a === "lgxrgref") { this._lgRgLoad("refresh"); }
     else if (a === "lgxrgleave") { this._modal = { type: "lgrgleave" }; this._renderModal(); }
     else if (a === "lgxrgleaveok") { this._lgRgLoad("leave").then((r) => { this._modal = { type: "lgrgleave", done: true, gone: !r || r["server_gelöscht"] !== false }; this._renderModal(); }); }
@@ -20792,7 +20793,7 @@ class FensterHeizungPanel extends HTMLElement {
     const bon = D.bonus && D.bonus.punkte ? `<div class="lgt" style="--c:#fbbf24"><h4>${this._gx("hourglass", 16)} Bonus aus deiner Geschichte</h4><div class="lgli"><span><span>+${D.bonus.punkte} Punkte</span><small>einmalig aus dem vorhandenen Verlauf · nur Punkte, keine Plaketten</small></span></div></div>` : "";
     const P = s.saved_prefs || s.prefs || {}, vi = (P.vitrine || []).map((i) => by[i]).filter((e) => e && e.s > 0);
     const vitr = vi.length ? `<div class="lgt" style="--c:#a78bfa"><h4>Vitrine</h4><div class="lgvit">${vi.map((e) => `<button data-act="lgxerf" data-k="${e.id}" aria-label="${esc(e.name)}">${this._lgErfPlq(e, 64)}<small>${esc(e.name)}</small></button>`).join("")}</div></div>` : "";
-    return `${this._lgHead(s, filt)}<div class="lgr3 e">${rank}${chal}${rec}</div>${fa}${raster}<div class="lgr3 w">${bon}${vitr}</div>${this._lgGeheimCard(D)}<small class="lgwn lgfine">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet. ${D.messbar} von ${D.gesamt} Erfolgen werden schon gemessen.</small>`;
+    return `${this._lgHead(s, filt)}<div class="lgr3 e">${rank}${chal}${rec}</div>${this._lgRgCard()}${fa}${raster}<div class="lgr3 w">${bon}${vitr}</div>${this._lgGeheimCard(D)}<small class="lgwn lgfine">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet. ${D.messbar} von ${D.gesamt} Erfolgen werden schon gemessen.</small>`;
   }
   /* ---- Mitreden am Rechner: Wunsch-Board mit Stimmen und Filtern, rechts Was kommt und Idee einreichen ---- */
   _lgMitrDesk(s, C) {
