@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]},{"v":"2026.12.2n62","d":"2026-12-12","t":["Modul 8 · Kilometerstand je Ladung","Modul 8 · Hinweis bei Kilometer-Sprung","Modul 8 · Kilometerstände nachtragen"],"c":[]}];
+const REL = [{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n69";
+const FE_VER = "2026.12.2n70";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4908,6 +4908,11 @@ const CSS_LG8 = `
 .lgnwr b{display:block;font-size:.84rem}.lgnwr small{display:block;font-size:.7rem;color:var(--mut)}.lgnwr em{font-style:normal;font-weight:700;color:#818cf8;white-space:nowrap;font-size:.82rem}.lgnwr em.ok{color:#34d399}
 .lgnwdone{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.88rem}.lgnwdone b{font-weight:700}
 .lgnwdots{display:block;width:100%;max-width:240px;height:auto;margin:2px 0 4px}
+/* n70 · Wetter › Mond */
+.wxmond .wxmrow{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.wxmond .wxmrow b{display:block;font-size:1.05rem}.wxmond .wxmrow small{display:block;color:var(--mut)}
+.wxml{font-size:.78rem;color:var(--mut)}.wxml b{color:inherit;font-size:.9rem}
+.wxmdig{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.wxmdig span{display:grid;place-items:center;width:38px;height:44px;border-radius:10px;border:1px solid #818cf8;font-weight:800;font-size:1.25rem}.wxmdig small{color:var(--mut);margin-left:6px;font-size:.74rem}
+.wxmcap{display:block;font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:4px}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -14601,7 +14606,7 @@ class FensterHeizungPanel extends HTMLElement {
     const lg = (S.log || []).slice(0, 12), dd = (iso) => { const t = new Date(iso), td = new Date(); return t.toDateString() === td.toDateString() ? hm(iso) : t.toLocaleDateString("de-DE", { weekday: "short" }) + " " + hm(iso); };
     const log = this._wxLog(S, hm);
     const staleBox = stale ? `<div class="card wxstale">${ic("alert", 20)}<div><b>Wetterquelle prüfen</b><small>${esc(stale.ent || "Wetter-Entität")} ${esc(stale.why || "")}. Eigene Warnungen sind gerade unsicher, amtliche Warnungen laufen weiter.</small></div><button class="lnk" data-act="mdhsgo" data-k="wx">Zur Wetterquelle</button></div>` : "";
-    return `${this._betaBox("Die Warnungen werden im Hintergrund aus deiner Wetter-Entität oder Wetterstation berechnet, auch wenn das Dashboard geschlossen ist. Eigene Grenzwerte sind keine amtlichen Warnungen, diese kommen vom Deutschen Wetterdienst, NINA oder MeteoAlarm, wenn eingerichtet.")}${staleBox}${hero}${this._wxBar(S, hm)}${this._wxVor(S, hm)}${tiles}${(() => { const mp = this._wxMap(S); return offCard ? (mp ? `<div class="wxcols">${offCard}${mp}</div>${nextCard}` : `<div class="wxcols">${offCard}${nextCard}</div>`) : mp ? `<div class="wxcols">${nextCard}${mp}</div>` : nextCard; })()}<div class="wxcols">${acts}${log}</div>${this._wxReview(S)}`;
+    return `${this._betaBox("Die Warnungen werden im Hintergrund aus deiner Wetter-Entität oder Wetterstation berechnet, auch wenn das Dashboard geschlossen ist. Eigene Grenzwerte sind keine amtlichen Warnungen, diese kommen vom Deutschen Wetterdienst, NINA oder MeteoAlarm, wenn eingerichtet.")}${staleBox}${hero}${this._wxBar(S, hm)}${this._wxVor(S, hm)}${tiles}${this._wxMondCard()}${(() => { const mp = this._wxMap(S); return offCard ? (mp ? `<div class="wxcols">${offCard}${mp}</div>${nextCard}` : `<div class="wxcols">${offCard}${nextCard}</div>`) : mp ? `<div class="wxcols">${nextCard}${mp}</div>` : nextCard; })()}<div class="wxcols">${acts}${log}</div>${this._wxReview(S)}`;
   }
   _wxsModal() {
     const S = this._wxs(), C = S.cfg, NM = this._wxsNames(), st = this._hass.states, H = this._hass;
@@ -30088,6 +30093,26 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const R = 26, cx = 32, cy = 32, pt = (f) => { const a = Math.PI * (1 - Math.max(0, Math.min(1, f))); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; };
     const [x0, y0] = pt(0), [x1, y1] = pt(1), [xf, yf] = pt(Math.max(.02, frac)), [xm, ym] = pt(mark);
     return `<svg class="wxarc" viewBox="0 0 64 38" aria-hidden="true"><path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" class="ab"/><path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${xf.toFixed(1)} ${yf.toFixed(1)}" stroke="${col}" class="af"/><circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="3" class="am"/></svg>`;
+  }
+  /* ================= n70 · Wetter › Mond (Nachtwache, Spur B) =================
+     Erscheint nur, wenn Nachtwache gestartet ist. Ziffern liefert das Backend nur nachts bei zunehmendem Mond, sonst „Der Mond schweigt.“ */
+  _wxMondLoad() {
+    const t = Date.now(); if (!this._hass || (this._wxMondT && t - this._wxMondT < 60000)) return;
+    this._wxMondT = t;
+    this._hass.callWS({ type: "fenster_heizung/raetsel_mond" }).then((r) => { const alt = JSON.stringify(this._wxMondD || null); this._wxMondD = r || { an: false }; if (JSON.stringify(this._wxMondD) !== alt) this._render(); }).catch(() => { /* ohne Backend nichts anzeigen */ });
+  }
+  _wxMoonSvg(p) {
+    const r = 24, c = 28, k = Math.cos(2 * Math.PI * p), wax = p < 0.5, rx = Math.abs(k) * r, sw = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+    const lit = `M${c} ${c - r}A${r} ${r} 0 0 ${wax ? 1 : 0} ${c} ${c + r}A${rx.toFixed(1)} ${r} 0 0 ${sw} ${c} ${c - r}Z`;
+    return `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#1e293b" stroke="#475569" stroke-width="2"/><path d="${lit}" fill="#e2e8f0"/></svg>`;
+  }
+  _wxMondCard() {
+    this._wxMondLoad(); const M = this._wxMondD; if (!M || !M.an || M.fertig) return "";
+    const tage = M.b_tage == null ? "" : M.b_tage === 0 ? "heute Nacht" : `in ${M.b_tage} ${M.b_tage === 1 ? "Tag" : "Tagen"}`;
+    const body = M.lesbar && M.b
+      ? `<div class="wxml">Was der Mond dem Haus zeigt</div><div class="wxmdig">${String(M.b).split("").map((d) => `<span>${esc(d)}</span>`).join("")}<small>drei Ziffern · Spur B</small></div><small class="wxmcap">Gilt nur nachts (22–5 Uhr), solange der Mond zunimmt.</small>`
+      : `<div class="wxml"><b>Der Mond schweigt.</b></div><small class="wxmcap">${M.b_tage == null ? "Spur B steht schon im Protokoll (Diagnose)." : `Spur B ist nur nachts bei zunehmendem Mond lesbar. Nächstes Fenster: ${tage}.`}</small>`;
+    return `<div class="card wxmond"><h2>${ic("moon", 18)}Mond</h2><div class="wxmrow">${this._wxMoonSvg(M.phase || 0)}<div><b>${esc(M.name || "")}</b><small>Vollmond in ${M.vollmond_in} ${M.vollmond_in === 1 ? "Tag" : "Tagen"}</small></div></div>${body}</div>`;
   }
   _wxTiles(x) {
     const { S, W, C, NM, ICO, d, hm, live } = x, now = (live && S.state.now) || {};

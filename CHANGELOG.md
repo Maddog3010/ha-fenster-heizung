@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n70] - 2026-12-12
+
+Siebzigste next-Version nach Stabil 2026.12.1: Modul 9 (Wetter) bekommt eine Karte „Mond“ für Nachtwache.
+
+### Neu
+- **Wetter › Mond:** Neue Karte unter den Warnkacheln mit Mondphase und Tagen bis Vollmond. Nachts bei zunehmendem Mond zeigt sie zusätzlich die drei Ziffern von Spur B, sonst „Der Mond schweigt.“ mit dem nächsten Fenster. Sie erscheint nur, wenn „Geheimes & Rätsel“ an ist und der Mond in der Lounge angetippt wurde, und verschwindet, sobald Nachtwache gelöst ist.
+- Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond. Die Ziffern sind dieselben.
+
+### Hinweis
+- Neuer Abruf `fenster_heizung/raetsel_mond`. Ohne gestartete Nachtwache liefert er nur „aus“, Ziffern gibt es nur im Fenster.
+
 ## [2026.12.2n69] - 2026-12-12
 
 Neunundsechzigste next-Version nach Stabil 2026.12.1: Die Lounge bekommt auf der Erfolge-Seite einen Bereich „Rätsel“ mit Weg, Eingabefeldern und Zeiten.
