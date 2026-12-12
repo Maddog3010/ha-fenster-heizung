@@ -20,7 +20,7 @@ export const ALWAYS_ON = { "Modul 1": "1 Räume & Heizen", Allgemein: "Allgemein
 const SRC = { backend: "Backend", befehl: "Befehl", oberflaeche: "Oberfläche" };
 export const DEVS = { handy: "Handy", tablet: "Tablet", pc: "Computer", app: "App" };   // Build 12
 const CHAIN_RE = /^[\w-][\w./-]{0,79}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$/;
-const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
+export const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
 /* Zugangsdaten entfernen, auch wenn eine ältere Integration sie noch mitschickt */
 export const scrub = (s) => String(s)
   .replace(/\b(with url: )\S+/gi, "$1<pfad>")
@@ -338,7 +338,7 @@ export const ERR_CSS = `.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto
 const spark = (a, w = 84, h = 18) => { const mx = Math.max(1, ...a); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${a.map((v, i) => `<rect x="${(i * w) / a.length + 0.5}" y="${h - (v / mx) * (h - 2) - 1}" width="${w / a.length - 1.5}" height="${(v / mx) * (h - 2) + 1}" rx="1" fill="${v ? "var(--red)" : "var(--line)"}"/>`).join("")}</svg>`; };
 const tag = (t) => { const x = TAG[t] || TAG.bekannt; return `<span class="tg" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`; };
 /** Reiter in fester Reihenfolge (Konzept „neue Reiter“). Sichtbar sind nur die schon gebauten. */
-export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", false],
+export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", true],
   ["s", "/system", "System", true], ["q", "/umfragen", "Umfragen", true], ["l", "/release", "Release", true], ["a", "/update", "Update", true], ["u", "/support", "Support", false], ["w", "/wochen", "Wochen", false]];
 export const tabs = (on) => sideTabs(TABS.filter((t) => t[3]), on);
 const fd = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "");
@@ -397,7 +397,7 @@ export function errRenderOne(D, repo) {
 // ---------------------------------------------------------------- Build 6 · F1 Release-Reife je Version
 /** Schwellen der Ampel (Konzept: mindestens 3 Tage live und 5 Installationen) */
 export const REIFE = { minDays: 3, minInst: 5, window: 30 };
-const AMP = { bereit: ["bereit", "var(--accbg)", "var(--acc)"], gut: ["gut", "var(--accbg)", "var(--acc)"], abwarten: ["abwarten", "var(--abg)", "var(--atx)"],
+export const AMP = { bereit: ["bereit", "var(--accbg)", "var(--acc)"], gut: ["gut", "var(--accbg)", "var(--acc)"], abwarten: ["abwarten", "var(--abg)", "var(--atx)"],
   "nicht freigeben": ["nicht freigeben", "var(--rbg)", "var(--rtx)"], "Hotfix prüfen": ["Hotfix prüfen", "var(--rbg)", "var(--rtx)"],
   "Update empfehlen": ["Update empfehlen", "var(--obg)", "var(--otx)"], abgelöst: ["abgelöst", "var(--line2)", "var(--mut)"], älter: ["älter", "var(--line2)", "var(--mut)"] };
 const dOf = (s) => Date.parse(s + "T00:00:00Z");
