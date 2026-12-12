@@ -96,6 +96,26 @@
     const [x0, y0] = pt(0), [x1, y1] = pt(1), [xf, yf] = pt(Math.max(.02, frac)), [xm, ym] = pt(mark);
     return `<svg class="wxarc" viewBox="0 0 64 38" aria-hidden="true"><path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" class="ab"/><path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${xf.toFixed(1)} ${yf.toFixed(1)}" stroke="${col}" class="af"/><circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="3" class="am"/></svg>`;
   }
+  /* ================= n70 · Wetter › Mond (Nachtwache, Spur B) =================
+     Erscheint nur, wenn Nachtwache gestartet ist. Ziffern liefert das Backend nur nachts bei zunehmendem Mond, sonst „Der Mond schweigt.“ */
+  _wxMondLoad() {
+    const t = Date.now(); if (!this._hass || (this._wxMondT && t - this._wxMondT < 60000)) return;
+    this._wxMondT = t;
+    this._hass.callWS({ type: "fenster_heizung/raetsel_mond" }).then((r) => { const alt = JSON.stringify(this._wxMondD || null); this._wxMondD = r || { an: false }; if (JSON.stringify(this._wxMondD) !== alt) this._render(); }).catch(() => { /* ohne Backend nichts anzeigen */ });
+  }
+  _wxMoonSvg(p) {
+    const r = 24, c = 28, k = Math.cos(2 * Math.PI * p), wax = p < 0.5, rx = Math.abs(k) * r, sw = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+    const lit = `M${c} ${c - r}A${r} ${r} 0 0 ${wax ? 1 : 0} ${c} ${c + r}A${rx.toFixed(1)} ${r} 0 0 ${sw} ${c} ${c - r}Z`;
+    return `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#1e293b" stroke="#475569" stroke-width="2"/><path d="${lit}" fill="#e2e8f0"/></svg>`;
+  }
+  _wxMondCard() {
+    this._wxMondLoad(); const M = this._wxMondD; if (!M || !M.an || M.fertig) return "";
+    const tage = M.b_tage == null ? "" : M.b_tage === 0 ? "heute Nacht" : `in ${M.b_tage} ${M.b_tage === 1 ? "Tag" : "Tagen"}`;
+    const body = M.lesbar && M.b
+      ? `<div class="wxml">Was der Mond dem Haus zeigt</div><div class="wxmdig">${String(M.b).split("").map((d) => `<span>${esc(d)}</span>`).join("")}<small>drei Ziffern · Spur B</small></div><small class="wxmcap">Gilt nur nachts (22–5 Uhr), solange der Mond zunimmt.</small>`
+      : `<div class="wxml"><b>Der Mond schweigt.</b></div><small class="wxmcap">${M.b_tage == null ? "Spur B steht schon im Protokoll (Diagnose)." : `Spur B ist nur nachts bei zunehmendem Mond lesbar. Nächstes Fenster: ${tage}.`}</small>`;
+    return `<div class="card wxmond"><h2>${ic("moon", 18)}Mond</h2><div class="wxmrow">${this._wxMoonSvg(M.phase || 0)}<div><b>${esc(M.name || "")}</b><small>Vollmond in ${M.vollmond_in} ${M.vollmond_in === 1 ? "Tag" : "Tagen"}</small></div></div>${body}</div>`;
+  }
   _wxTiles(x) {
     const { S, W, C, NM, ICO, d, hm, live } = x, now = (live && S.state.now) || {};
     const tile = (k) => {

@@ -214,3 +214,34 @@ def oeffentlich(z: dict[str, Any], jetzt: float, heute: str, stunde: int, k: int
             "hinweis_in": max(0, int(z["key_ts"] + HINWEIS_NACH - jetzt)) if z["schluessel"] and not z["fertig"] else None, "hinweis_b": z["hinweis_b"],
             "teile": teile_fertig(z), "von": 6, "schritte": schritte(z, heute),
             "zeiten": {"a_in": a_in, "b_tage": None if z["b_am"] else b_tage, "sperre": int(gesperrt(z, jetzt))}}
+
+
+MOND_NAMEN = ((0.03, "Neumond"), (0.22, "Zunehmende Sichel"), (0.28, "Erstes Viertel"), (0.47, "Zunehmender Mond"), (0.53, "Vollmond"),
+              (0.72, "Abnehmender Mond"), (0.78, "Letztes Viertel"), (0.97, "Abnehmende Sichel"), (1.01, "Neumond"))
+
+
+def mond_name(phase: float) -> str:
+    for grenze, name in MOND_NAMEN:
+        if phase < grenze:
+            return name
+    return "Neumond"
+
+
+def tage_bis_vollmond(phase: float) -> int:
+    return int(round(((0.5 - phase) % 1.0) * 29.530588853))
+
+
+def spur_b_lesbar(z: dict[str, Any], jetzt: float, stunde: int, zunehmend: bool) -> bool:
+    """Spur B ist lesbar: Nachtwache läuft, 6 Stunden nach dem Mond-Antippen, nachts bei zunehmendem Mond (dieselbe Regel wie tick)."""
+    return z["teil"] >= 1 and jetzt >= z["t1"] + NACHT_ENDE_6H and ist_nacht(stunde) and zunehmend
+
+
+def mond_info(z: dict[str, Any], jetzt: float, stunde: int, phase: float, seed: int, b_tage: int | None = None) -> dict[str, Any] | None:
+    """Für Wetter › Mond. Ohne gestartete Nachtwache gibt es nichts zu sehen (None).
+    Die drei Ziffern von Spur B stehen nur im Fenster darin (nachts, Mond nimmt zu), sonst nur Mondphase und nächstes Fenster."""
+    if z["teil"] < 1:
+        return None
+    zun = mond_zunehmend(phase)
+    lesbar = spur_b_lesbar(z, jetzt, stunde, zun)
+    return {"name": mond_name(phase), "phase": round(phase, 3), "zunehmend": zun, "vollmond_in": tage_bis_vollmond(phase), "lesbar": lesbar,
+            "b": ziffern(seed, "b") if lesbar else None, "b_tage": b_tage, "fertig": bool(z["fertig"])}

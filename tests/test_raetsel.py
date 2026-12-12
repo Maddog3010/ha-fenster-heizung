@@ -116,3 +116,22 @@ def test_tage_bis_zunehmend():
     tag = date(2026, 12, 25)  # nach Vollmond 24.12. nimmt der Mond ab
     n = R.tage_bis_zunehmend(tag)
     assert 1 <= n <= 20 and R.mond_zunehmend(R.mondphase(date.fromordinal(tag.toordinal() + n)))
+
+
+def test_mond_info_fuer_wetter():
+    """n70: Wetter › Mond zeigt Spur B nur nachts bei zunehmendem Mond, 6 Stunden nach dem Mond-Antippen."""
+    z = R.neu()
+    assert R.mond_info(z, T0, 23, 0.25, 1) is None  # Nachtwache nicht gestartet: nichts zu sehen
+    R.mond(z, T0, 23)
+    B = R.ziffern(1, "b")
+    i = R.mond_info(z, T0 + 2 * H, 1, 0.25, 1, 3)
+    assert i["lesbar"] is False and i["b"] is None and i["b_tage"] == 3  # zu früh
+    i = R.mond_info(z, T0 + 8 * H, 12, 0.25, 1)
+    assert i["lesbar"] is False and i["b"] is None  # tagsüber
+    i = R.mond_info(z, T0 + 20 * H, 23, 0.75, 1)
+    assert i["lesbar"] is False and i["b"] is None and not i["zunehmend"]  # Mond nimmt ab
+    i = R.mond_info(z, T0 + 20 * H, 23, 0.25, 1)
+    assert i["lesbar"] is True and i["b"] == B and i["zunehmend"] and i["name"] == "Erstes Viertel"
+    assert set(i) == {"name", "phase", "zunehmend", "vollmond_in", "lesbar", "b", "b_tage", "fertig"}  # Spur A und Lösung kommen nie mit
+    assert R.mond_name(0.0) == "Neumond" and R.mond_name(0.5) == "Vollmond" and R.mond_name(0.6) == "Abnehmender Mond" and R.mond_name(0.99) == "Neumond"
+    assert R.tage_bis_vollmond(0.5) == 0 and 14 <= R.tage_bis_vollmond(0.0) <= 15

@@ -410,6 +410,18 @@ class ErfolgeManager:
         gef = [{**{k: g[k] for k in ("id", "name", "icon", "text", "tier", "art")}, "am": self.stand[g["id"]].get("am", "")} for g in GEHEIM if self.stand.get(g["id"], {}).get("s", 0) > 0]
         return {"an": self._geheim_an(), "gesamt": len(GEHEIM), "gefunden": len(gef), "messbar": sum(1 for g in GEHEIM if g["messbar"]), "liste": gef}
 
+    def mond_info(self) -> dict[str, Any]:
+        """Wetter › Mond (n70): Mondphase und – nur im Fenster – die Ziffern von Spur B. Ohne gestartete Nachtwache: nichts."""
+        if not self._geheim_an() or not self.seed:
+            return {"an": False}
+        j = dt_util.now()
+        vorher = (self.r1["a_am"], self.r1["b_am"])
+        self._r1_tick(j)  # schreibt Spur A/B ins Protokoll, falls jetzt fällig
+        if (self.r1["a_am"], self.r1["b_am"]) != vorher:
+            self._save()
+        info = RL.mond_info(self.r1, j.timestamp(), j.hour, RL.mondphase(j), self.seed, None if self.r1["b_am"] else RL.tage_bis_zunehmend(j))
+        return {"an": info is not None, **(info or {})}
+
     def _raetsel_info(self) -> dict[str, Any] | None:
         if not self._geheim_an() or not self.seed:
             return None

@@ -103,4 +103,9 @@ const CSS_LG8 = `
 .lgnwr b{display:block;font-size:.84rem}.lgnwr small{display:block;font-size:.7rem;color:var(--mut)}.lgnwr em{font-style:normal;font-weight:700;color:#818cf8;white-space:nowrap;font-size:.82rem}.lgnwr em.ok{color:#34d399}
 .lgnwdone{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.88rem}.lgnwdone b{font-weight:700}
 .lgnwdots{display:block;width:100%;max-width:240px;height:auto;margin:2px 0 4px}
+/* n70 · Wetter › Mond */
+.wxmond .wxmrow{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.wxmond .wxmrow b{display:block;font-size:1.05rem}.wxmond .wxmrow small{display:block;color:var(--mut)}
+.wxml{font-size:.78rem;color:var(--mut)}.wxml b{color:inherit;font-size:.9rem}
+.wxmdig{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.wxmdig span{display:grid;place-items:center;width:38px;height:44px;border-radius:10px;border:1px solid #818cf8;font-weight:800;font-size:1.25rem}.wxmdig small{color:var(--mut);margin-left:6px;font-size:.74rem}
+.wxmcap{display:block;font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:4px}
 `;
