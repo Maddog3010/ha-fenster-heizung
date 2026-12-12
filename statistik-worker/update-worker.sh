@@ -2,10 +2,10 @@
 # Statistik-Worker aktualisieren: Anmeldung, Migration, Deploy und Kontrolle in einem Lauf.
 #
 # Aufruf (im Ordner statistik-worker):
-#   ./update-worker.sh                 # Standard: Migration Build 19, Deploy, Kontrolle
+#   ./update-worker.sh                 # Standard: Migrationen Build 19 und 20, Deploy, Kontrolle
 #   ./update-worker.sh --nur-pruefen   # nichts ändern, nur Anmeldung und Health prüfen
 #   ./update-worker.sh --ohne-migration
-#   ./update-worker.sh --migration migrate-build19.sql [weitere.sql ...]
+#   ./update-worker.sh --migration migrate-build20.sql [weitere.sql ...]
 #   ./update-worker.sh --ja            # keine Rückfrage vor Migration/Deploy
 #
 # Die Anmeldung bei Cloudflare läuft über "wrangler login": Es öffnet sich der Browser,
@@ -14,9 +14,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 STATS_URL="${STATS_URL:-https://stats.stromwaerme.dev}"
-ERWARTET_BUILD="${ERWARTET_BUILD:-19}"
+ERWARTET_BUILD="${ERWARTET_BUILD:-20}"
 DB_NAME="stats"
-MIGRATIONEN=("migrate-build19.sql")
+MIGRATIONEN=("migrate-build19.sql" "migrate-build20.sql")
 NUR_PRUEFEN=0; OHNE_MIGRATION=0; JA=0
 
 while [ $# -gt 0 ]; do
@@ -70,12 +70,18 @@ if [ "$NUR_PRUEFEN" = 1 ]; then
   exit 0
 fi
 
-# 4) Migration (alle Befehle der Datei sind IF NOT EXISTS, also wiederholbar)
+# 4) Migration (wiederholbar: IF NOT EXISTS bzw. „duplicate column name“ heißt, dass die Spalte schon da ist)
 if [ "$OHNE_MIGRATION" = 0 ]; then
   frage "Migration ${MIGRATIONEN[*]} auf der Remote-Datenbank '$DB_NAME' ausführen?" || fehl "Abgebrochen."
   for f in "${MIGRATIONEN[@]}"; do
     info "Migration $f …"
-    $WR d1 execute "$DB_NAME" --remote --yes --file="$f" || fehl "Migration $f fehlgeschlagen."
+    if out=$($WR d1 execute "$DB_NAME" --remote --yes --file="$f" 2>&1); then
+      echo "$out"
+    elif echo "$out" | grep -qi "duplicate column name"; then
+      ok "$f war schon eingespielt (Spalte vorhanden)"
+    else
+      echo "$out"; fehl "Migration $f fehlgeschlagen."
+    fi
   done
   ok "Migration erledigt"
 fi
