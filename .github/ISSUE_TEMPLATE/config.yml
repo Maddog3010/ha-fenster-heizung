@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden
+    url: https://github.com/Maddog3010/ha-fenster-heizung/security/advisories/new
+    about: Bitte Sicherheitslücken nicht öffentlich melden, sondern privat über diesen Link.

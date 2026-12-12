@@ -1,0 +1,86 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+title: "[Fehler] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Bericht! Bitte entferne aus Logs persönliche Daten (Tokens, Schlüssel, Adressen).
+  - type: dropdown
+    id: modul
+    attributes:
+      label: Betroffenes Modul
+      options:
+        - Modul 0 · Haus & Grundriss
+        - Modul 1 · Fenster & Heizung
+        - Modul 4 · Gerätestrom
+        - Modul 8 · Elektroauto & Wallbox
+        - Modul 10 · Garten & Bewässerung
+        - Modul 11 · Rauch- & Sicherheitsmelder
+        - Modul 17 · Müllabfuhr
+        - Modul 18 · Licht & Lampen
+        - Statistik / Rangliste
+        - Anderes / unklar
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version von Strom & Wärme
+      placeholder: z. B. 2026.12.1.9 oder 2026.12.2b28
+    validations:
+      required: true
+  - type: dropdown
+    id: kanal
+    attributes:
+      label: Kanal
+      options:
+        - Stabil
+        - Beta
+        - Next
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home-Assistant-Version
+      placeholder: z. B. 2026.12.1
+    validations:
+      required: true
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du erwartet, was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. Modul öffnen
+        2. Auf ... tippen
+        3. Fehler erscheint
+  - type: dropdown
+    id: geraet
+    attributes:
+      label: Wo tritt es auf?
+      options:
+        - Browser (Desktop)
+        - Home-Assistant-App (iOS)
+        - Home-Assistant-App (Android)
+        - Wand-Tablet
+        - Weiß ich nicht
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs oder Diagnose
+      description: Auszug aus dem Home-Assistant-Protokoll oder Diagnose-Download.
+      render: shell
+  - type: textarea
+    id: screens
+    attributes:
+      label: Screenshots
+      description: Bilder einfach hier hineinziehen.

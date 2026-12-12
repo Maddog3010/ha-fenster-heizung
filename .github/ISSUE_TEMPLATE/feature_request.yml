@@ -1,0 +1,42 @@
+name: Idee oder Wunsch
+description: Eine neue Funktion oder Verbesserung vorschlagen
+title: "[Idee] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: modul
+    attributes:
+      label: Für welches Modul?
+      options:
+        - Neues Modul
+        - Modul 0 · Haus & Grundriss
+        - Modul 1 · Fenster & Heizung
+        - Modul 4 · Gerätestrom
+        - Modul 7 · Heizung & Wärmepumpe
+        - Modul 8 · Elektroauto & Wallbox
+        - Modul 10 · Garten & Bewässerung
+        - Modul 11 · Rauch- & Sicherheitsmelder
+        - Modul 17 · Müllabfuhr
+        - Modul 18 · Licht & Lampen
+        - Statistik
+        - Allgemein
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was fehlt dir heute?
+      description: Beschreibe die Situation, nicht nur die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Dein Vorschlag
+    validations:
+      required: true
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Alternativen
+      description: Wie löst du es bisher? Gibt es andere Ideen?
