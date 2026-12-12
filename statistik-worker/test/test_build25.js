@@ -49,6 +49,8 @@ assert.equal(rangValid(msg(1, { k: 0, extra: { stufen: { [ein]: 1 } } }), today)
 for (const bad of [{ extra: { stufen: { [staged[0]]: 5 } } }, { extra: { stufen: { [ein]: 2 } } }, { extra: { stufen: { [staged[0]]: -1 } } }, { extra: { stufen: { [staged[0]]: "4" } } },
   { extra: { stufen: [] } }, { extra: { geheim: { b: 8 } } }, { extra: { geheim: { b: -1 } } }, { bonus: 651 }, { extra: { challenge: 999 } }, { tier: "root" }, { start: "2025-12-31" }, { start: "2999-01-01" },
   { extra: { rid: "kein-uuid" } }, { extra: { version: "<script>" } }, { extra: { schema: 2 } }]) assert.ok(rangValid(msg(1, bad), today).err, JSON.stringify(bad));
+for (const v of ["2026.12.2", "2026.12.1.1", "2026.12.2b3", "2026.12.2n66"]) assert.ok(rangValid(msg(1, { extra: { version: v } }), today).v, "Version " + v);
+for (const v of ["2026.12.2x1", "n66", "2026.12.2n", "1.2.3.4.5"]) assert.ok(rangValid(msg(1, { extra: { version: v } }), today).err, "Version " + v);
 assert.equal(rangValid(msg(1, { extra: { stufen: { gibt_es_nicht: 3, [staged[0]]: 2 } } }), today).v.punkte, 35, "unbekannte Erfolge (neuere Version) werden ignoriert");
 assert.ok(rangValid(msg(1, { extra: { stufen: Object.fromEntries(Array.from({ length: 80 }, (_, i) => ["neu" + i, 1])) } }), today).err, "zu viele unbekannte");
 assert.ok(rangValid(null, today).err && rangValid("x", today).err);
