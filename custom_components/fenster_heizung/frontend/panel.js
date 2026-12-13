@@ -849,10 +849,12 @@ const MV = {
 /* Letzter Stand von Modul 8 (Wallbox, Statistik, Vorhersage) über die Lebensdauer einer Seite hinaus: Die Home-Assistant-App baut die
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
+/* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
+const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n76","d":"2026-12-13","t":["Der Schalter „Lounge wie bisher“ (Layout-Feld lgnew) und die Weiche für die alte lange Seite sind entfernt","Die Abfrage „gibt es die neue Lounge?“ im Code ist weg (lgV2)"],"c":[]},{"v":"2026.12.2n75","d":"2026-12-13","t":["Schatzkarte · Vitrine","Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]}];
+const REL = [{"v":"2026.12.2n77","d":"2026-12-13","t":["Wo erscheint das Cockpit?","Zusammenfassung","Dock"],"c":[]},{"v":"2026.12.2n76","d":"2026-12-13","t":["Der Schalter „Lounge wie bisher“ (Layout-Feld lgnew) und die Weiche für die alte lange Seite sind entfernt","Die Abfrage „gibt es die neue Lounge?“ im Code ist weg (lgV2)"],"c":[]},{"v":"2026.12.2n75","d":"2026-12-13","t":["Schatzkarte · Vitrine","Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n76";
+const FE_VER = "2026.12.2n77";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -15089,6 +15091,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Kachel je aktives Modul */
   _hzTile(m) {
+    if (m.mx) return this._mxTileHtml();
     if (this._hzNew()) return this._hzTile2(m);
     const st = this._hass.states; let sub = "", c = "";
     if (m.id === "fh") { const n = this._hzWin().reduce((s, w) => s + w.n, 0); sub = n ? `${n} ${n === 1 ? "Fenster" : "Fenster"} offen` : "Alle Fenster zu"; c = n ? "wa" : ""; }
@@ -15772,7 +15775,7 @@ class FensterHeizungPanel extends HTMLElement {
   _hzMods(all) {
     const T = this._hzTiles(), L = this._mdList().filter((m) => m.id !== "st"), o = T.order;
     const s = L.slice().sort((a, b) => { const i = o.indexOf(a.id), j = o.indexOf(b.id); return (i < 0 ? 999 + L.indexOf(a) : i) - (j < 0 ? 999 + L.indexOf(b) : j); });
-    return all ? s : s.filter((m) => !T.hidden.includes(m.id));
+    return all ? s : [...(this._mxTileOn() ? [{ id: "mx", n: 0, short: "Max-Cockpit", name: "Max-Cockpit", icon: "crown", mx: true }] : []), ...s.filter((m) => !T.hidden.includes(m.id))];
   }
   _hzEmpty() {
     const adm = this._admin();
@@ -16058,7 +16061,7 @@ class FensterHeizungPanel extends HTMLElement {
   _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
-    return [{ id: "st", name: "Start", icon: "home" }, ...mods].filter((x) => x.id === "st" || !hide.includes(x.id));
+    return [{ id: "st", name: "Start", icon: "home" }, ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || !hide.includes(x.id));
   }
   _tmDock() {
     const all = this._tmItems(), w = window.innerWidth, max = w < 600 ? 4 : w < 1000 ? 5 : 7, v = this._tmV();
@@ -16179,6 +16182,7 @@ class FensterHeizungPanel extends HTMLElement {
     const k = b.dataset.k, m = this._modal;
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
     if (this._tmxAct(a, b)) return;
+    if ((a === "tmgo" || a === "tmgomore") && k === "mx") { this._modal = null; this._renderModal(); this._lg2Act("lgxmxopen", { dataset: {} }); return; }
     if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }
     else if (a === "tmbub") { const d = this._hzBubDef(k) || {}; if (d.mod && this._mdList().some((x) => x.id === d.mod)) { this._tm2FullOff(); this._tmView = d.mod; this._render(); } }
     else if (a === "tmgomore") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._modal = null; this._renderModal(); this._render(); }
@@ -16262,10 +16266,11 @@ class FensterHeizungPanel extends HTMLElement {
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {
     const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
-    if (pick.length) return pick.slice(0, 4);
+    const mxI = by("mx"), mxF = (r) => (mxI ? [mxI, ...r.filter((x) => x.id !== "mx").slice(0, 3)] : r);   /* Cockpit nimmt einen der vier Plätze */
+    if (pick.length) return mxF(pick.slice(0, 4));
     const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
-    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr") r.push(x); });
-    return r;
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx") r.push(x); });
+    return mxF(r);
   }
   _tm2Nav(land) {
     const items = this._tmItems(), v = this._tmV(), cur = items.find((x) => x.id === v);
@@ -18437,7 +18442,7 @@ class FensterHeizungPanel extends HTMLElement {
   _spnBtn() {
     const s = this._spnS(), adm = this._admin();
     if (s.active && s.prefs.badge) { const gold = s.tier === "max" && s.prefs.badge_style !== "heart", lab = s.prefs.name_head && s.name && s.state !== "dev" ? "Hallo " + s.name.split(" ")[0] : gold ? "Max" : "Sponsor";
-      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="spnopen" aria-label="Sponsor-Lounge" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Chat"></i>` : ""}</button>`; }
+      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="${this._mxHeadOn() ? "lgxmxopen" : "spnopen"}" aria-label="${this._mxHeadOn() ? "Max-Cockpit" : "Sponsor-Lounge"}" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Chat"></i>` : ""}</button>`; }
     if (!adm) return "";
     return `<button class="pillbtn spnb" data-act="spnopen" aria-label="Sponsor-Lounge" title="Sponsor werden oder Schlüssel eingeben">${ic("heart", 15)}<span class="bl">Sponsor</span></button>`;
   }
@@ -20177,7 +20182,24 @@ class FensterHeizungPanel extends HTMLElement {
     return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
-  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
+  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st", tile: !!o.tile, dock: !!o.dock, head: !!o.head }; } catch (_) { return { on: false, pos: "after:st", tile: false, dock: false, head: false }; } }
+  /* Wo das Cockpit erscheint (je Gerät, nur Max und Entwickler): Reiter, Kachel auf der Startseite, Tablet-Dock, Knopf „Max“ im Kopf */
+  _mxOk() { return !!(this._lgMax() || this._spnS().state === "dev"); }
+  _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
+  _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
+  _mxHeadOn() { return this._mxOk() && this._mxTab().head; }
+  _mxSum() {
+    const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
+    return mxSummary(n, W ? W.on !== false : null, this._ver || "");
+  }
+  _mxTileHtml() {
+    if (this._mxLoad) this._mxLoad();
+    const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
+    if (!this._hzNew || !this._hzNew()) return `<button class="hzt" data-act="lgxmxopen"><span class="hti">${this._gx("crown", 22, { on: true })}</span><b>Max-Cockpit</b><small>${esc(sum)}</small>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
+      <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
+      <div class="hzks">${esc(sum)}</div></button>`;
+  }
   _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
   _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
@@ -20197,10 +20219,13 @@ class FensterHeizungPanel extends HTMLElement {
     const posOpts = [["first", "Ganz vorn"], ...(ml.some((m) => m.id === "st") ? [["after:st", "Nach Start"]] : []), ["end", "Am Ende"]];
     const sw = `<button class="sw ${t.on ? "on" : ""}" data-act="lgxmxtab" aria-pressed="${t.on}" aria-label="Als Reiter in der Modulleiste" ${adm ? "" : "disabled"}></button>`;
     const chips = ml.map((m) => `<button class="gsch ${t.pos === "after:" + m.id ? "sel" : ""}" data-act="lgxmxpos" data-k="after:${esc(m.id)}">${esc(m.short)}</button>`).join("");
-    return `<div class="lgt" style="--c:#fbbf24"><h4>Max-Cockpit als Reiter</h4>
+    const opt = (k, n, sm) => `<div class="lgli"><span><span>${n}</span><small>${sm}</small></span><button class="sw ${t[k] ? "on" : ""}" data-act="lgxmxopt" data-k="${k}" aria-pressed="${!!t[k]}" aria-label="${n}" ${adm ? "" : "disabled"}></button></div>`;
+    return `<div class="lgt" style="--c:#fbbf24"><h4>Wo erscheint das Cockpit?</h4>
+      <div class="lgli"><span><span>Heute</span><small>${esc(this._mxSum() || "Wird geladen …")}</small></span></div>
       <div class="lgli"><span><span>Als Reiter in der Modulleiste</span><small>Neben „Übersicht · Start“ und den Modulen – gilt nur auf diesem Gerät</small></span>${sw}</div>
       ${t.on ? `<div class="lgli"><span><span>Position</span><small>Wo der Reiter oben steht</small></span><span class="gschs">${posOpts.map(([k, l]) => `<button class="gsch ${t.pos === k ? "sel" : ""}" data-act="lgxmxpos" data-k="${k}">${l}</button>`).join("")}</span></div>
-      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}</div>`;
+      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}
+      ${opt("tile", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel")}${opt("dock", "Im Tablet-Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“")}${opt("head", "Knopf „Max“ im Kopf", "Öffnet direkt das Cockpit statt der Lounge")}</div>`;
   }
   _lg2Act(a, b) {
     const k = b.dataset.k;
@@ -20210,6 +20235,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }
     if (a === "lgxmxtab") { this._mxTabSet({ on: !this._mxTab().on }); this._render(); return true; }
     if (a === "lgxmxpos") { this._mxTabSet({ pos: k, on: true }); this._render(); return true; }
+    if (a === "lgxmxopt") { const k = b.dataset.k; if (["tile", "dock", "head"].includes(k) && this._admin()) { this._mxTabSet({ [k]: !this._mxTab()[k] }); this._render(); } return true; }
     if (a === "lgxmxopen") { this._loOpen = true; this._lgPage = "max"; this._labOpen = false; this._igOpen = false; this._stOpen = false; this._modal = null; this._renderModal(); this._render(); this._spnLoad().then(() => this._render()); return true; }
     return false;
   }
@@ -28701,7 +28727,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._mxBusy = true; this._mxTs = Date.now();
     Promise.all([this._hass.callWS({ type: "fenster_heizung/wa_get", week: true }).catch(() => null), this._hass.callWS({ type: "fenster_heizung/ap_get" }).catch(() => null)])
       .then(([w, a]) => { this._mxW = w; this._mxA = a; })
-      .finally(() => { this._mxBusy = false; if (this._loOpen) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
+      .finally(() => { this._mxBusy = false; if (this._loOpen || (this._mxTileOn && this._mxTileOn())) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
     if (!this._mxRel) this._mxRelLoad();
   }
   /* Beta-Kanal: Testversionen (Pre-Releases) von GitHub, öffentlich und ohne Konto */

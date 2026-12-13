@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n77] - 2026-12-13
+
+Siebenundsiebzigste next-Version nach Stabil 2026.12.1: Das Max-Cockpit lässt sich an drei weiteren Plätzen zeigen.
+
+### Neu
+- **Wo erscheint das Cockpit?** Neue Karte auf der Cockpit-Seite mit Schaltern für den Reiter in der Modulleiste (wie bisher), die **Kachel auf der Startseite**, den Punkt im **Tablet-Dock** und den **Knopf „Max“ im Kopf**. Alles gilt je Gerät und ist standardmäßig aus.
+- **Zusammenfassung:** Ein Satz aus offenen Vorschlägen, Wächter und Version („2 Vorschläge warten · Wächter an · Beta …“). Er steht oben in der Karte und in der Kachel. Die Kachel ist immer zu sehen, auch ohne offene Vorschläge.
+- **Dock:** Das Cockpit steht nach „Start“ und nimmt einen der vier Modulplätze, das letzte Modul rutscht nach „Mehr“. In „Mehr“ ist es immer zu finden.
+- **Kopf:** Der Knopf „Max“ öffnet bei „an“ direkt das Cockpit.
+- Nur für Sponsor Max und den Entwickler-Zugang. Am Backend ändert sich nichts.
+
+### Hinweis
+- Das Ziehen des Reiters unter „Anpassen“ gibt es nicht; die Position wählst du weiter per Auswahl.
+
 ## [2026.12.2n76] - 2026-12-13
 
 Sechsundsiebzigste next-Version nach Stabil 2026.12.1: Aufräumen der Sponsor-Lounge 2.0.

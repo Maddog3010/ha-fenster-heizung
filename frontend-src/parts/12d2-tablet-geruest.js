@@ -11,10 +11,11 @@
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {
     const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
-    if (pick.length) return pick.slice(0, 4);
+    const mxI = by("mx"), mxF = (r) => (mxI ? [mxI, ...r.filter((x) => x.id !== "mx").slice(0, 3)] : r);   /* Cockpit nimmt einen der vier Plätze */
+    if (pick.length) return mxF(pick.slice(0, 4));
     const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
-    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr") r.push(x); });
-    return r;
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx") r.push(x); });
+    return mxF(r);
   }
   _tm2Nav(land) {
     const items = this._tmItems(), v = this._tmV(), cur = items.find((x) => x.id === v);

@@ -78,6 +78,7 @@
   }
   /* Kachel je aktives Modul */
   _hzTile(m) {
+    if (m.mx) return this._mxTileHtml();
     if (this._hzNew()) return this._hzTile2(m);
     const st = this._hass.states; let sub = "", c = "";
     if (m.id === "fh") { const n = this._hzWin().reduce((s, w) => s + w.n, 0); sub = n ? `${n} ${n === 1 ? "Fenster" : "Fenster"} offen` : "Alle Fenster zu"; c = n ? "wa" : ""; }

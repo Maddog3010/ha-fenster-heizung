@@ -32,7 +32,7 @@
   _hzMods(all) {
     const T = this._hzTiles(), L = this._mdList().filter((m) => m.id !== "st"), o = T.order;
     const s = L.slice().sort((a, b) => { const i = o.indexOf(a.id), j = o.indexOf(b.id); return (i < 0 ? 999 + L.indexOf(a) : i) - (j < 0 ? 999 + L.indexOf(b) : j); });
-    return all ? s : s.filter((m) => !T.hidden.includes(m.id));
+    return all ? s : [...(this._mxTileOn() ? [{ id: "mx", n: 0, short: "Max-Cockpit", name: "Max-Cockpit", icon: "crown", mx: true }] : []), ...s.filter((m) => !T.hidden.includes(m.id))];
   }
   _hzEmpty() {
     const adm = this._admin();

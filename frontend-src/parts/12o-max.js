@@ -7,7 +7,7 @@
     this._mxBusy = true; this._mxTs = Date.now();
     Promise.all([this._hass.callWS({ type: "fenster_heizung/wa_get", week: true }).catch(() => null), this._hass.callWS({ type: "fenster_heizung/ap_get" }).catch(() => null)])
       .then(([w, a]) => { this._mxW = w; this._mxA = a; })
-      .finally(() => { this._mxBusy = false; if (this._loOpen) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
+      .finally(() => { this._mxBusy = false; if (this._loOpen || (this._mxTileOn && this._mxTileOn())) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
     if (!this._mxRel) this._mxRelLoad();
   }
   /* Beta-Kanal: Testversionen (Pre-Releases) von GitHub, öffentlich und ohne Konto */
