@@ -24,6 +24,7 @@ SPERREN = (60, 3600, 86400)
 ORTE = {"start": "Lounge › Start", "neu": "Neu für dich", "extras": "Extras", "mitreden": "Mitreden", "support": "Support", "erfolge": "Erfolge",
         "aussehen": "Abzeichen & Aussehen", "bilder": "Meine Bilder", "konto": "Konto", "m_wp": "Fenster & Heizung", "m_pv": "Energie-Übersicht",
         "m_auto": "Elektroauto & Wallbox", "grundriss": "Haus & Grundriss"}
+VITRINE = ["karte_gezeichnet", "dein_zweig"]   # Reihenfolge in der Vitrine: erst das Siegel der Karte, dann das des Weges
 SCHLUSS = {"k": "Das Logbuch schließt kühl und klar: Das Haus hat die Nacht überstanden.", "w": "Das Logbuch schließt warm: Im Haus bleibt ein Licht an."}
 KNAME = {"r2": "Logbuch", "r3": "Schatzkarte", "r4": "Die Lange Reise"}
 H = 3600.0
@@ -58,7 +59,7 @@ def norm(x: str) -> str:
 
 
 def neu() -> dict[str, Any]:
-    return {"teil": 0, "ts": 0.0, "fehl": 0, "sperre": 0.0, "hinweise": 0, "fertig": False, "zw": {"a": 0, "b": 0, "c": 0}, "fehler_gesamt": 0, "wk": 0, "start": 0.0, "sup": False, "weg": ""}
+    return {"teil": 0, "ts": 0.0, "fehl": 0, "sperre": 0.0, "hinweise": 0, "fertig": False, "zw": {"a": 0, "b": 0, "c": 0}, "fehler_gesamt": 0, "wk": 0, "start": 0.0, "sup": False, "weg": "", "vit": False}
 
 
 def sauber(raw: Any) -> dict[str, Any]:
@@ -72,6 +73,7 @@ def sauber(raw: Any) -> dict[str, Any]:
                 z[k] = float(raw[k])
         z["fertig"] = raw.get("fertig") is True
         z["sup"] = raw.get("sup") is True
+        z["vit"] = raw.get("vit") is True
         z["weg"] = raw.get("weg") if raw.get("weg") in ("k", "w") else ""
         zw = raw.get("zw")
         if isinstance(zw, dict):
@@ -192,6 +194,21 @@ def _final_ab(st: dict[str, Any], ctx: dict[str, Any]) -> float:
     return float(ctx.get("wstart", 0)) + 36 * H if st.get("wk") and ctx.get("wstart") else 0.0
 
 
+def _vit_ok(st: dict[str, Any]) -> bool:
+    """Die Vitrine muss geordnet sein – bei altem Stand ohne Woche nicht."""
+    return bool(st.get("vit")) or not st.get("wk")
+
+
+def vitrine_pruefen(st: dict[str, Any], vitrine: list[str]) -> dict[str, Any]:
+    """Schatzkarte Teil 4: Die ersten beiden Plätze der Vitrine müssen die Siegel in der richtigen Reihenfolge tragen."""
+    if st["fertig"] or st["teil"] < 1 or not any(v >= 2 for v in st["zw"].values()):
+        return {"ok": False, "code": "nicht_jetzt"}
+    if list(vitrine)[:2] != VITRINE:
+        return {"ok": False, "code": "falsch_vitrine"}
+    st["vit"] = True
+    return {"ok": True, "code": "vitrine"}
+
+
 def _kctx(kette: str, st: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     return {**ctx, "wk": st.get("wk", 0)} if kette == "r3" else ctx
 
@@ -212,9 +229,11 @@ def kette_info(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], j
         if not info["zweige"] and not (fertig_weg and not st["fertig"]):
             return info
         info["text"] = ("Am Ende der Wege liegt der Schatz. Schreibe das Wort deines fertigen Weges rückwärts. Im Grundriss stehen die Anfangsbuchstaben deiner Funde." if fertig_weg else "Wähle einen Weg. Jede Antwort bringt einen Weg ein Stück weiter.")
-        ab = _final_ab(st, ctx)
-        info["final"] = not st["fertig"] and fertig_weg and jetzt >= ab
-        if fertig_weg and not st["fertig"] and jetzt < ab:
+        ab, vit = _final_ab(st, ctx), _vit_ok(st)
+        info["final"] = not st["fertig"] and fertig_weg and jetzt >= ab and vit
+        if fertig_weg and not st["fertig"] and not vit:
+            info["text"] = "Dein Weg ist zu Ende. Lege in der Vitrine die Siegel der Woche in die richtige Reihenfolge (Seite „Aussehen“)."
+        elif fertig_weg and not st["fertig"] and jetzt < ab:
             info["text"] = "Dein Weg ist zu Ende. Der Schatz zeigt sich am Sonntag um 20 Uhr."
             info["final_in"] = int(ab - jetzt)
         return info
@@ -254,6 +273,9 @@ def _fund_r3(st: dict[str, Any], seed: int, ctx: dict[str, Any], ort: str) -> li
         n = st["zw"][z]
         if n < 2 and ZWEIG_ORT[z] == ort:
             out.append({"kette": "r3", "name": KNAME["r3"], "text": f"Weg „{ZWEIG_NAMEN[z]}“, Wort {n + 1} von 2: „{anagramm(zweig_wort(seed, z, n, wk), seed)}“. Die Buchstaben sind durcheinander."})
+    if ort == "aussehen" and not st["fertig"] and not _vit_ok(st) and any(st["zw"][z] >= 2 for z in fz):
+        out.append({"kette": "r3", "name": KNAME["r3"], "art": "vitrine", "aktion": "vitrine",
+                    "text": "Die Siegel dieser Woche gehören in die Vitrine, ganz nach vorn: zuerst das Siegel, das die Karte zeichnet, dann das, das den Weg geht."})
     if ort == "grundriss":
         bu = [zweig_wort(seed, z, i, wk)[0] for z in fz for i in range(st["zw"][z])]
         if bu and not st["fertig"]:
@@ -331,7 +353,7 @@ def antwort(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], jetz
                 st["ts"] = jetzt
                 return {"ok": True, "code": "weg", "neu": neu_e, "zw": dict(st["zw"])}
         if not st["fertig"] and any(v >= 2 for v in st["zw"].values()):
-            if jetzt < _final_ab(st, ctx):
+            if jetzt < _final_ab(st, ctx) or not _vit_ok(st):
                 return {"ok": False, "code": "nicht_jetzt"}
             for z in fz:
                 if st["zw"][z] >= 2 and e == zweig_wort(seed, z, 1, wk)[::-1]:

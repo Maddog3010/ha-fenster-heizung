@@ -21,7 +21,7 @@
     return `<div class="lgmondz"><button class="lgmond${key ? " on" : ""}" data-act="lgxmond" aria-label="Mond">${this._gx("moon", 22, { on: !!key, lvl: 60 })}</button></div>`;
   }
   _lgRaetselMsg(r) {
-    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt." };
+    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt.", falsch_vitrine: "Die Reihenfolge in der Vitrine stimmt noch nicht." };
     if (r.code === "sperre" || (r.code === "falsch" && r.sperre)) { const s = r.sperre || 60; return "Falsch. Bitte warte " + (s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.ceil(s / 60) + " Min.") + "."; }
     return m[r.code] || "";
   }
@@ -160,8 +160,8 @@
       if (ak === "stern") { const l = b.dataset.l, q = this._sternSeq || (this._sternSeq = []); if (!q.includes(l)) q.push(l); this._render(); return true; }
       if (ak === "sternreset") { this._sternSeq = []; this._render(); return true; }
       const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgf-" + ak), v = ak === "sternsend" ? (this._sternSeq || []).join("") : i ? i.value.trim() : "";
-      if (!v) return true;
-      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : "antwort", wert: v }).then((r) => {
+      if (!v && ak !== "vitrine") return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : ak === "vitrine" ? "vitrine" : "antwort", wert: v }).then((r) => {
         this._fundMsg = r.ok ? "" : this._lgRaetselMsg(r); this._sternSeq = []; this._fundD = {};
         if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
         this._lgErfLoad(false); this._render();
@@ -219,6 +219,7 @@
   _fundItem(f) {
     const hd = `<small>✦ ${esc(f.name)} · Fundstück</small>`;
     if (f.art === "eingabe") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><input id="lgf-${esc(f.aktion)}" maxlength="24" autocomplete="off" aria-label="Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxfund" data-a="${esc(f.aktion)}" data-k="${esc(f.kette)}">Senden</button></div></div>`;
+    if (f.art === "vitrine") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="vitrine" data-k="${esc(f.kette)}">Reihenfolge prüfen</button></div></div>`;
     if (f.art === "flacker") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgfl">${(f.teile || []).map((x, i) => `<b style="animation-delay:${i}s">${esc(x)}</b>`).join("")}</div></div>`;
     if (f.art === "versteckt") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 70" class="lgfp" aria-hidden="true"><rect width="200" height="70" rx="8" fill="#1a2129" stroke="#2a3440"/><text x="12" y="26" fill="#e6edf3" font-size="11" font-weight="700">Mein Jahr</text><text x="12" y="44" fill="#9aa7b4" font-size="7">Erfolge · Sonne · Wärme</text><text x="150" y="63" fill="#818cf8" font-size="5" opacity=".28">${esc(f.versteckt)}</text></svg></div>`;
     if (f.art === "sterne") {

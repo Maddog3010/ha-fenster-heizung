@@ -382,6 +382,10 @@ class ErfolgeManager:
             r = RK.support_frage(self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour, wert[:24]) if kette == "r2" else {"ok": False, "code": "nicht_jetzt"}
             self._save()
             return r
+        if aktion == "vitrine":
+            r = RK.vitrine_pruefen(self.ketten[kette], list(self._sponsor().get("saved_prefs", {}).get("vitrine") or [])) if kette == "r3" else {"ok": False, "code": "nicht_jetzt"}
+            self._save()
+            return r
         if aktion == "start":   # Test für den Entwickler: Reise jetzt starten
             if kette != "r4" or self._sponsor().get("state") != "dev":
                 return {"ok": False, "code": "nicht_jetzt"}

@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]}];
+const REL = [{"v":"2026.12.2n75","d":"2026-12-13","t":["Schatzkarte · Vitrine","Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n74";
+const FE_VER = "2026.12.2n75";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -20565,7 +20565,7 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="lgmondz"><button class="lgmond${key ? " on" : ""}" data-act="lgxmond" aria-label="Mond">${this._gx("moon", 22, { on: !!key, lvl: 60 })}</button></div>`;
   }
   _lgRaetselMsg(r) {
-    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt." };
+    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt.", falsch_vitrine: "Die Reihenfolge in der Vitrine stimmt noch nicht." };
     if (r.code === "sperre" || (r.code === "falsch" && r.sperre)) { const s = r.sperre || 60; return "Falsch. Bitte warte " + (s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.ceil(s / 60) + " Min.") + "."; }
     return m[r.code] || "";
   }
@@ -20704,8 +20704,8 @@ class FensterHeizungPanel extends HTMLElement {
       if (ak === "stern") { const l = b.dataset.l, q = this._sternSeq || (this._sternSeq = []); if (!q.includes(l)) q.push(l); this._render(); return true; }
       if (ak === "sternreset") { this._sternSeq = []; this._render(); return true; }
       const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgf-" + ak), v = ak === "sternsend" ? (this._sternSeq || []).join("") : i ? i.value.trim() : "";
-      if (!v) return true;
-      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : "antwort", wert: v }).then((r) => {
+      if (!v && ak !== "vitrine") return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : ak === "vitrine" ? "vitrine" : "antwort", wert: v }).then((r) => {
         this._fundMsg = r.ok ? "" : this._lgRaetselMsg(r); this._sternSeq = []; this._fundD = {};
         if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
         this._lgErfLoad(false); this._render();
@@ -20763,6 +20763,7 @@ class FensterHeizungPanel extends HTMLElement {
   _fundItem(f) {
     const hd = `<small>✦ ${esc(f.name)} · Fundstück</small>`;
     if (f.art === "eingabe") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><input id="lgf-${esc(f.aktion)}" maxlength="24" autocomplete="off" aria-label="Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxfund" data-a="${esc(f.aktion)}" data-k="${esc(f.kette)}">Senden</button></div></div>`;
+    if (f.art === "vitrine") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="vitrine" data-k="${esc(f.kette)}">Reihenfolge prüfen</button></div></div>`;
     if (f.art === "flacker") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgfl">${(f.teile || []).map((x, i) => `<b style="animation-delay:${i}s">${esc(x)}</b>`).join("")}</div></div>`;
     if (f.art === "versteckt") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 70" class="lgfp" aria-hidden="true"><rect width="200" height="70" rx="8" fill="#1a2129" stroke="#2a3440"/><text x="12" y="26" fill="#e6edf3" font-size="11" font-weight="700">Mein Jahr</text><text x="12" y="44" fill="#9aa7b4" font-size="7">Erfolge · Sonne · Wärme</text><text x="150" y="63" fill="#818cf8" font-size="5" opacity=".28">${esc(f.versteckt)}</text></svg></div>`;
     if (f.art === "sterne") {

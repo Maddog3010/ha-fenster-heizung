@@ -205,7 +205,16 @@ def test_r3_zweige_nach_haus_und_fundstuecke():
     assert r["code"] == "weg" and r["neu"] == ["dein_zweig"]
     # alle vorhandenen Wege fertig: die Karte verlangt jetzt das Schlusswort (früher blieb sie leer)
     info = K.kette_info("r3", st, SEED, ctx, T0, 12)
-    assert info["final"] is True and info["zweige"] == []
+    assert info["final"] is False and "Vitrine" in info["text"] and info["zweige"] == []     # erst die Vitrine ordnen
+    assert K.antwort("r3", st, SEED, ctx, T0, 12, w1[::-1])["code"] == "nicht_jetzt"
+    fv = K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "aussehen")
+    assert len(fv) == 1 and fv[0]["art"] == "vitrine" and K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "bilder") == []
+    assert K.vitrine_pruefen(st, ["dein_zweig", "karte_gezeichnet"])["code"] == "falsch_vitrine" and st["vit"] is False
+    assert K.vitrine_pruefen(st, ["x"])["code"] == "falsch_vitrine"
+    assert K.vitrine_pruefen(st, ["karte_gezeichnet", "dein_zweig", "x"])["code"] == "vitrine" and st["vit"] is True
+    assert K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "aussehen") == []
+    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
+    assert info["final"] is True
     assert K.antwort("r3", st, SEED, ctx, T0, 12, w1[::-1])["neu"] == ["schatz_im_haus"] and st["fertig"]
 
 
@@ -266,7 +275,7 @@ def test_r3_schatz_erst_sonntag_20_uhr():
     assert K.woche_start(datetime(2026, 12, 12, 7, 59, tzinfo=z)) == datetime(2026, 12, 5, 8, tzinfo=z).timestamp()
     assert K.woche_start(datetime(2026, 12, 12, 8, 0, tzinfo=z)) == ws
     ctx = {**CTX, "pv": False, "heiz": True, "auto": False, "wstart": ws}
-    st = K.neu(); st.update(wk=202650, teil=1, zw={"a": 0, "b": 2, "c": 0})
+    st = K.neu(); st.update(wk=202650, teil=1, zw={"a": 0, "b": 2, "c": 0}, vit=True)
     t = ws + 20 * H   # Samstag 4 Uhr nach Wochenbeginn -> Sonntag 4 Uhr
     info = K.kette_info("r3", st, SEED, ctx, t, 12)
     assert info["final"] is False and info["final_in"] == int(16 * H) and "Sonntag" in info["text"]
@@ -298,3 +307,15 @@ def test_r4_aufgabenarten():
     folge = "".join(sorted(a["antw"], key=len)[0][0] if False else "" for a in af)
     reihe = sorted(K.STERNE, key=lambda s: K._h(SEED, "r4" + s))
     assert K.antwort("r4", st, SEED, CTX, T0 + 6 * K.D + 3600, 9, "".join(x[0] for x in reihe))["code"] == "geloest"
+
+
+def test_r3_vitrine_nur_mit_weg_und_alter_stand():
+    st = K.neu(); st.update(wk=202650, teil=1)
+    assert K.vitrine_pruefen(st, K.VITRINE)["code"] == "nicht_jetzt"          # noch kein Weg zu Ende
+    alt = K.neu(); alt.update(teil=1, zw={"a": 0, "b": 2, "c": 0})
+    assert K.kette_info("r3", alt, SEED, {**CTX, "pv": False, "heiz": True, "auto": False}, T0, 12)["final"] is True   # ohne Woche keine Vitrine
+    assert K.sauber({"vit": True})["vit"] is True and K.sauber({"vit": 1})["vit"] is False
+    # Wochenwechsel: unfertig = Vitrine wieder offen
+    st.update(zw={"a": 0, "b": 2, "c": 0}, vit=True)
+    K.tick_r3(st, 202651)
+    assert st["vit"] is False and st["teil"] == 0

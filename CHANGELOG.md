@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n75] - 2026-12-13
+
+Fünfundsiebzigste next-Version nach Stabil 2026.12.1: Die Vitrine gehört jetzt zur Schatzkarte.
+
+### Neu
+- **Schatzkarte · Vitrine:** Ist ein Weg zu Ende, erscheint auf der Seite „Aussehen“ ein Fundstück: Lege in der Vitrine ganz nach vorn zuerst das Siegel „Karte gezeichnet“, dann „Dein Zweig“, und tippe auf „Reihenfolge prüfen“. Erst danach (und ab Sonntag 20 Uhr) nimmt die Karte das Schlusswort an.
+- Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht. Mit dem Wochenwechsel beginnt die Vitrine-Aufgabe von vorn.
+
 ## [2026.12.2n74] - 2026-12-13
 
 Vierundsiebzigste next-Version nach Stabil 2026.12.1: Die Rätselketten bekommen die Teile, die in n71 bis n73 noch fehlten.
