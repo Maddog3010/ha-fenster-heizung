@@ -213,8 +213,6 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
     if raw.get("stmode") in ("einfach", "experte"):
         out["stmode"] = raw["stmode"]
     # Sponsor-Lounge 2.0 (L1): neue Lounge (Seiten) oder „wie bisher“
-    if isinstance(raw.get("lgnew"), bool):
-        out["lgnew"] = raw["lgnew"]
     store = raw.get("store")
     if isinstance(store, dict):
         sc = {k: store[k] for k in ("icon", "tab") if isinstance(store.get(k), bool)}

@@ -850,9 +850,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n75","d":"2026-12-13","t":["Schatzkarte · Vitrine","Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]}];
+const REL = [{"v":"2026.12.2n76","d":"2026-12-13","t":["Der Schalter „Lounge wie bisher“ (Layout-Feld lgnew) und die Weiche für die alte lange Seite sind entfernt","Die Abfrage „gibt es die neue Lounge?“ im Code ist weg (lgV2)"],"c":[]},{"v":"2026.12.2n75","d":"2026-12-13","t":["Schatzkarte · Vitrine","Ein alter Stand ohne Wochenangabe braucht die Vitrine nicht"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Logbuch · Support","Logbuch · zwei Wege","Schatzkarte · Sonntag"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Die Woche","Sieben Orte","Test für den Entwickler"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Wochenkarte","Wege passend zum Haus","Fundstücke"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Logbuch mit Orten","Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher)","Alter Stand bleibt"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n75";
+const FE_VER = "2026.12.2n76";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -19544,7 +19544,7 @@ class FensterHeizungPanel extends HTMLElement {
     const bar = `<div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
-    const v2 = s.active && this._lgV2();
+    const v2 = !!s.active;
     const desk = v2 && !this._narrow;
     mainEl.innerHTML = `${bar}${v2 && !desk ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}${desk ? " lgdesk" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${desk ? (this._lgErfBesuch(), this._lgEggInit(), this._lgGeraet(), `<div class="lgshell">${this._lgSide(s)}<div class="lgmain">${this._lgIn(s, sw)}</div></div>`) : s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
     if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
@@ -19597,15 +19597,13 @@ class FensterHeizungPanel extends HTMLElement {
       ${x3.map((r) => r[1]).join("\n      ")}</div>`;
     const st = P.badge ? (P.badge_style === "gold" && !mx ? "heart" : P.badge_style) : "off";
     const bd = [["heart", "♥", "Herz", "#f472b6"], ["gold", "★", mx ? "Goldener Stern" : "Goldener Stern · nur Max", "#fbbf24"], ["sun", "☀", "Sonne", "#fbbf24"], ["snow", "❄", "Schneeflocke", "#38bdf8"]];
-    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgV2() ? this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx }) : g}</button>`).join("")}</div>
+    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx })}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
     const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, die Haus-&-Grundriss-Addons (Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge) und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
-    if (this._lgV2()) {
-      const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
-      return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
-        sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
-    }
+    const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
+    return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
+      sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
@@ -19684,7 +19682,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (/^lgrg/.test(m.type)) { const [t, body] = this._lgRgModal(); return wrap(t, "", body, false); }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
-        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button>` : ""}<button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
+        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button><button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button><button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
         <div class="mut sm" style="margin-top:8px">Zahlen, die dir fehlen (zum Beispiel ohne Gerätestrom), lässt das Poster weg.${new Date().getMonth() === 11 ? "" : " Das fertige Jahres-Poster gibt es ab 1. Dezember."}</div>`);
     }
     if (m.type === "lgbrief") {
@@ -20098,14 +20096,13 @@ class FensterHeizungPanel extends HTMLElement {
   /* ================= Sponsor-Lounge 2.0 · Stufe L1: Seiten, Reiter, Max-Cockpit als Reiter =================
      Die Lounge ist keine lange Seite mehr, sondern hat Seiten mit einer Leiste wie die Modulleiste (Start, Neu für dich, Extras,
      Max-Cockpit, Support, Abzeichen & Aussehen, Konto). Mitreden, Erfolge und Meine Bilder kommen mit späteren Stufen (Flag in LG_PG).
-     Schalter „wie bisher“: Layout-Feld lgnew = false zeigt die bisherige lange Seite. Der Max-Cockpit-Reiter in der Modulleiste
+     Den Schalter „wie bisher“ und die alte lange Seite gibt es nicht mehr (n76). Der Max-Cockpit-Reiter in der Modulleiste
      ist je Gerät einstellbar (localStorage fh_mxtab: { on, pos }); pos = first | after:<Modul> | end. */
   static LG_PG = [
     ["start", "Start", "Übersicht", "lounge", true], ["neu", "Neu für dich", "Frisch", "beta", true], ["extras", "Extras", "Schalter", "coach", true],
     ["max", "Max-Cockpit", "★ Sponsor Max", "crown", true], ["mitreden", "Mitreden", "Ideen", "vote", true], ["support", "Support", "Fragen", "chat", true],
     ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
     ["konto", "Konto", "Sponsoring", "key", true]];
-  _lgV2() { return true; }   /* seit Lounge 2.0 gibt es nur noch die Lounge mit Seiten */
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
   _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
   _lgTabs(s) {
@@ -20182,7 +20179,7 @@ class FensterHeizungPanel extends HTMLElement {
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
   _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
   _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
-  _mxTabOn() { return this._lgV2() && this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
+  _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();
     return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
@@ -23558,7 +23555,7 @@ class FensterHeizungPanel extends HTMLElement {
   _s3RepModal() {
     const m = this._modal, R = this._s3R && this._s3R[m.off || 0], cur = (m.off || 0) === 0, close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
     const body = !R ? `<div class="mut sm">Lädt …</div>` : `<div class="lgposter">${this._s3RepSvg(R)}</div>
-      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2 && this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button>` : ""}</div>
+      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button><button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button></div>
       <div class="gbtns"><button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) - 1}">‹ Vormonat</button>${(m.off || 0) < 0 ? `<button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) + 1}">Nächster ›</button>` : ""}</div>
       <div class="mut sm" style="margin-top:8px">Geteilt wird nur dieses Bild, und nur wenn du tippst. Werte ohne Daten lässt der Bericht weg.</div>`;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Monatsbericht</b><span>${R ? `${esc(R.mon)} ${R.year}${cur ? " · bis heute" : ""}` : "Sponsor-Extra"} · nur aus deinen Daten</span></div>${close}</div>${body}</div>`;

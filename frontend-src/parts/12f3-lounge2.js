@@ -1,14 +1,13 @@
   /* ================= Sponsor-Lounge 2.0 · Stufe L1: Seiten, Reiter, Max-Cockpit als Reiter =================
      Die Lounge ist keine lange Seite mehr, sondern hat Seiten mit einer Leiste wie die Modulleiste (Start, Neu für dich, Extras,
      Max-Cockpit, Support, Abzeichen & Aussehen, Konto). Mitreden, Erfolge und Meine Bilder kommen mit späteren Stufen (Flag in LG_PG).
-     Schalter „wie bisher“: Layout-Feld lgnew = false zeigt die bisherige lange Seite. Der Max-Cockpit-Reiter in der Modulleiste
+     Den Schalter „wie bisher“ und die alte lange Seite gibt es nicht mehr (n76). Der Max-Cockpit-Reiter in der Modulleiste
      ist je Gerät einstellbar (localStorage fh_mxtab: { on, pos }); pos = first | after:<Modul> | end. */
   static LG_PG = [
     ["start", "Start", "Übersicht", "lounge", true], ["neu", "Neu für dich", "Frisch", "beta", true], ["extras", "Extras", "Schalter", "coach", true],
     ["max", "Max-Cockpit", "★ Sponsor Max", "crown", true], ["mitreden", "Mitreden", "Ideen", "vote", true], ["support", "Support", "Fragen", "chat", true],
     ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
     ["konto", "Konto", "Sponsoring", "key", true]];
-  _lgV2() { return true; }   /* seit Lounge 2.0 gibt es nur noch die Lounge mit Seiten */
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
   _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
   _lgTabs(s) {
@@ -85,7 +84,7 @@
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
   _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
   _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
-  _mxTabOn() { return this._lgV2() && this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
+  _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();
     return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;

@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n76] - 2026-12-13
+
+Sechsundsiebzigste next-Version nach Stabil 2026.12.1: Aufräumen der Sponsor-Lounge 2.0.
+
+### Geändert
+- Der Schalter „Lounge wie bisher“ (Layout-Feld `lgnew`) und die Weiche für die alte lange Seite sind entfernt. Die Lounge mit Seiten war schon die einzige Ansicht; ein gespeichertes `lgnew` wird jetzt einfach ignoriert.
+- Die Abfrage „gibt es die neue Lounge?“ im Code ist weg (`_lgV2`). Ansicht und Funktionen bleiben gleich.
+
 ## [2026.12.2n75] - 2026-12-13
 
 Fünfundsiebzigste next-Version nach Stabil 2026.12.1: Die Vitrine gehört jetzt zur Schatzkarte.
