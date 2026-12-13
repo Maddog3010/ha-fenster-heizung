@@ -18,6 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from .verlauf import WHO
 from .away_logic import clean_away
 from .backup import SafeStore
+from .kern import raetsel_ketten as RK
 from .eingabe import EingabeFehler
 from .garten import GartenFehler
 from .const import (
@@ -212,8 +213,6 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
     if raw.get("stmode") in ("einfach", "experte"):
         out["stmode"] = raw["stmode"]
     # Sponsor-Lounge 2.0 (L1): neue Lounge (Seiten) oder „wie bisher“
-    if isinstance(raw.get("lgnew"), bool):
-        out["lgnew"] = raw["lgnew"]
     store = raw.get("store")
     if isinstance(store, dict):
         sc = {k: store[k] for k in ("icon", "tab") if isinstance(store.get(k), bool)}
@@ -2543,7 +2542,7 @@ async def ws_erfolge_ereignis(hass: HomeAssistant, connection, msg: dict) -> Non
         connection.send_result(msg["id"], mgr.ereignis(msg["art"]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_kette", vol.Required("kette"): vol.In(["r2", "r3", "r4"]), vol.Required("aktion"): vol.In(["antwort", "hinweis"]),
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_kette", vol.Required("kette"): vol.In(["r2", "r3", "r4"]), vol.Required("aktion"): vol.In(["antwort", "hinweis", "start", "support", "vitrine"]),
                                   vol.Optional("wert", default=""): vol.All(str, vol.Length(max=24))})
 @websocket_api.async_response
 async def ws_raetsel_kette(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -2561,6 +2560,15 @@ async def ws_raetsel(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = _erf(hass, connection, msg)
     if mgr is not None:
         connection.send_result(msg["id"], await mgr.raetsel_aktion(msg["aktion"], msg["wert"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_fund", vol.Required("ort"): vol.In(sorted(RK.ORTE))})
+@websocket_api.async_response
+async def ws_raetsel_fund(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Rätselketten (n71): Fundstücke eines Ortes. Ohne freigegebene Kette: leere Liste."""
+    mgr = _erf(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], mgr.fundstuecke(msg["ort"]))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_mond"})
@@ -3369,7 +3377,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
-        ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
+        ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,

@@ -2,6 +2,26 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n71] - 2026-12-13
+
+Einundsiebzigste next-Version nach Stabil 2026.12.1: Die Rätselketten führen durch das Haus, das Max-Cockpit lässt sich an mehr Plätzen zeigen und die Lounge ist aufgeräumt.
+
+### Neu – Rätselketten
+- **Fundstücke:** Die Karte nennt nur den Ort („Such in Neu für dich“). Der Text liegt als Fundstück dort und erscheint nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist. Neuer Abruf `fenster_heizung/raetsel_fund`; Lösungen bleiben im Backend.
+- **Logbuch:** Orte sind Neu für dich, Support, Abzeichen & Aussehen, Meine Bilder und Extras. Teil 2 beginnt im Support: Dort schreibst du das Wort aus Teil 1 in ein Feld, erst dann antwortet der Support mit dem Vers. Teil 3 gibt es in einer kühlen und einer warmen Fassung (eines der beiden Wörter genügt); je nach Weg endet das Logbuch mit einem anderen Schlusssatz. Ein begonnener Stand läuft mit den alten Wörtern weiter.
+- **Schatzkarte:** Jeden Samstag um 8 Uhr entsteht eine neue Karte mit neuen Wörtern (Unfertiges beginnt von vorn, Gelöstes bleibt gelöst). Es erscheinen nur Wege, die zum Haus passen: Sonne (mit PV-Daten), Wärme (immer), Auto (mit Wallbox). Die Wörter liegen in Energie-Übersicht, Fenster & Heizung und Elektroauto & Wallbox; im Grundriss stehen die Anfangsbuchstaben deiner Funde. Ist ein Weg zu Ende, lege in der Vitrine ganz nach vorn zuerst „Karte gezeichnet“, dann „Dein Zweig“ und tippe auf der Seite „Aussehen“ auf „Reihenfolge prüfen“. Der Schatz zeigt sich frühestens am Sonntag um 20 Uhr. Ein alter Stand ohne Wochenangabe braucht beides nicht.
+- **Die Lange Reise:** Sie läuft vom 1. Dezember, 8 Uhr, sieben Tage lang, jeden Tag ein Teil (der siebte bis 24 Uhr). Orte: Start, Konto, Extras, Erfolge, Meine Bilder, Mitreden, Start. Tag 3: In Extras flackert ein Stern in drei Teilen. Tag 5: Im Poster steht ein verstecktes Zeichen. Tag 7: Du tippst sieben Sterne in der Reihenfolge deiner Tage an. Außerhalb der Woche ruht die Reise, ein unfertiger Stand bleibt bis zum nächsten Jahr. Im Entwickler-Modus startet ein Test-Knopf die Reise sofort.
+
+### Neu – Max-Cockpit
+- **Wo erscheint das Cockpit?** Neue Karte auf der Cockpit-Seite mit Schaltern für den Reiter in der Modulleiste (wie bisher), eine **Kachel auf der Startseite**, einen Punkt im **Tablet-Dock** (nach „Start“, nimmt einen der vier Modulplätze, das letzte Modul rutscht nach „Mehr“) und den **Knopf „Max“ im Kopf**, der direkt das Cockpit öffnet. Alles gilt je Gerät, ist standardmäßig aus und nur für Sponsor Max und den Entwickler-Zugang sichtbar.
+- **Zusammenfassung:** Ein Satz aus offenen Vorschlägen, Wächter und Version („2 Vorschläge warten · Wächter an · Beta …“) oben in der Karte und in der Kachel. Die Kachel ist immer zu sehen.
+
+### Geändert
+- Der Schalter „Lounge wie bisher“ (Layout-Feld `lgnew`) und die Abfrage `_lgV2` sind entfernt. Die Lounge mit Seiten war schon die einzige Ansicht; ein gespeichertes `lgnew` wird ignoriert.
+
+### Hinweis
+- Nicht umgesetzt: Ziehen des Cockpit-Reiters unter „Anpassen“; die Position wählst du weiter per Auswahl.
+
 ## [2026.12.2n70] - 2026-12-12
 
 Siebzigste next-Version nach Stabil 2026.12.1: Modul 9 (Wetter) bekommt eine Karte „Mond“ für Nachtwache.

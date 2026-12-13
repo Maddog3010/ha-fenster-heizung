@@ -849,10 +849,12 @@ const MV = {
 /* Letzter Stand von Modul 8 (Wallbox, Statistik, Vorhersage) über die Lebensdauer einer Seite hinaus: Die Home-Assistant-App baut die
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
+/* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
+const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.2n63","d":"2026-12-12","t":["Modul 8 · Kilometerstand in „Ladungen“"],"c":[]}];
+const REL = [{"v":"2026.12.2n71","d":"2026-12-13","t":["Fundstücke","Logbuch","Schatzkarte"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]},{"v":"2026.12.2n64","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n70";
+const FE_VER = "2026.12.2n71";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4913,6 +4915,11 @@ const CSS_LG8 = `
 .wxml{font-size:.78rem;color:var(--mut)}.wxml b{color:inherit;font-size:.9rem}
 .wxmdig{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.wxmdig span{display:grid;place-items:center;width:38px;height:44px;border-radius:10px;border:1px solid #818cf8;font-weight:800;font-size:1.25rem}.wxmdig small{color:var(--mut);margin-left:6px;font-size:.74rem}
 .wxmcap{display:block;font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:4px}
+.lgfund{display:grid;gap:8px;margin:0 0 12px}.lgfd{background:linear-gradient(135deg,rgba(129,140,248,.14),rgba(45,212,191,.08));border:1px solid rgba(129,140,248,.5);border-radius:14px;padding:10px 14px;display:grid;gap:3px}
+.lgfd small{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#818cf8;font-weight:700}.lgfd span{font-size:.9rem;line-height:1.5}
+.lgfl{display:flex;gap:10px;min-height:2.2rem;align-items:center}.lgfl b{font-size:1.5rem;letter-spacing:.2em;opacity:0;animation:lgflk 3s infinite both}
+@keyframes lgflk{0%{opacity:0}2%,30%{opacity:1}34%,100%{opacity:0}}
+.lgfp{width:100%;max-width:340px}.lgfd .lgrin{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -6087,7 +6094,7 @@ class FensterHeizungPanel extends HTMLElement {
     /* Seitenposition merken: ändert sich beim Neuaufbau die Höhe (Daten laden nach, Zeilen kommen oder gehen), schiebt der Browser die Seite sonst ein Stück – besonders ganz unten ruckt es dann einmal */
     const sc = this._scrollEl(), sy = sc ? sc.scrollTop : 0, sh = sc ? sc.scrollHeight : 0;
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
-    try { this._render0(); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
+    try { this._render0(); this._fundApply(sr0); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
@@ -15084,6 +15091,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Kachel je aktives Modul */
   _hzTile(m) {
+    if (m.mx) return this._mxTileHtml();
     if (this._hzNew()) return this._hzTile2(m);
     const st = this._hass.states; let sub = "", c = "";
     if (m.id === "fh") { const n = this._hzWin().reduce((s, w) => s + w.n, 0); sub = n ? `${n} ${n === 1 ? "Fenster" : "Fenster"} offen` : "Alle Fenster zu"; c = n ? "wa" : ""; }
@@ -15767,7 +15775,7 @@ class FensterHeizungPanel extends HTMLElement {
   _hzMods(all) {
     const T = this._hzTiles(), L = this._mdList().filter((m) => m.id !== "st"), o = T.order;
     const s = L.slice().sort((a, b) => { const i = o.indexOf(a.id), j = o.indexOf(b.id); return (i < 0 ? 999 + L.indexOf(a) : i) - (j < 0 ? 999 + L.indexOf(b) : j); });
-    return all ? s : s.filter((m) => !T.hidden.includes(m.id));
+    return all ? s : [...(this._mxTileOn() ? [{ id: "mx", n: 0, short: "Max-Cockpit", name: "Max-Cockpit", icon: "crown", mx: true }] : []), ...s.filter((m) => !T.hidden.includes(m.id))];
   }
   _hzEmpty() {
     const adm = this._admin();
@@ -16053,7 +16061,7 @@ class FensterHeizungPanel extends HTMLElement {
   _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
-    return [{ id: "st", name: "Start", icon: "home" }, ...mods].filter((x) => x.id === "st" || !hide.includes(x.id));
+    return [{ id: "st", name: "Start", icon: "home" }, ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || !hide.includes(x.id));
   }
   _tmDock() {
     const all = this._tmItems(), w = window.innerWidth, max = w < 600 ? 4 : w < 1000 ? 5 : 7, v = this._tmV();
@@ -16174,6 +16182,7 @@ class FensterHeizungPanel extends HTMLElement {
     const k = b.dataset.k, m = this._modal;
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
     if (this._tmxAct(a, b)) return;
+    if ((a === "tmgo" || a === "tmgomore") && k === "mx") { this._modal = null; this._renderModal(); this._lg2Act("lgxmxopen", { dataset: {} }); return; }
     if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }
     else if (a === "tmbub") { const d = this._hzBubDef(k) || {}; if (d.mod && this._mdList().some((x) => x.id === d.mod)) { this._tm2FullOff(); this._tmView = d.mod; this._render(); } }
     else if (a === "tmgomore") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._modal = null; this._renderModal(); this._render(); }
@@ -16257,10 +16266,11 @@ class FensterHeizungPanel extends HTMLElement {
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {
     const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
-    if (pick.length) return pick.slice(0, 4);
+    const mxI = by("mx"), mxF = (r) => (mxI ? [mxI, ...r.filter((x) => x.id !== "mx").slice(0, 3)] : r);   /* Cockpit nimmt einen der vier Plätze */
+    if (pick.length) return mxF(pick.slice(0, 4));
     const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
-    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr") r.push(x); });
-    return r;
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx") r.push(x); });
+    return mxF(r);
   }
   _tm2Nav(land) {
     const items = this._tmItems(), v = this._tmV(), cur = items.find((x) => x.id === v);
@@ -18432,7 +18442,7 @@ class FensterHeizungPanel extends HTMLElement {
   _spnBtn() {
     const s = this._spnS(), adm = this._admin();
     if (s.active && s.prefs.badge) { const gold = s.tier === "max" && s.prefs.badge_style !== "heart", lab = s.prefs.name_head && s.name && s.state !== "dev" ? "Hallo " + s.name.split(" ")[0] : gold ? "Max" : "Sponsor";
-      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="spnopen" aria-label="Sponsor-Lounge" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Chat"></i>` : ""}</button>`; }
+      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="${this._mxHeadOn() ? "lgxmxopen" : "spnopen"}" aria-label="${this._mxHeadOn() ? "Max-Cockpit" : "Sponsor-Lounge"}" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Chat"></i>` : ""}</button>`; }
     if (!adm) return "";
     return `<button class="pillbtn spnb" data-act="spnopen" aria-label="Sponsor-Lounge" title="Sponsor werden oder Schlüssel eingeben">${ic("heart", 15)}<span class="bl">Sponsor</span></button>`;
   }
@@ -19539,7 +19549,7 @@ class FensterHeizungPanel extends HTMLElement {
     const bar = `<div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
-    const v2 = s.active && this._lgV2();
+    const v2 = !!s.active;
     const desk = v2 && !this._narrow;
     mainEl.innerHTML = `${bar}${v2 && !desk ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}${desk ? " lgdesk" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${desk ? (this._lgErfBesuch(), this._lgEggInit(), this._lgGeraet(), `<div class="lgshell">${this._lgSide(s)}<div class="lgmain">${this._lgIn(s, sw)}</div></div>`) : s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
     if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
@@ -19592,15 +19602,13 @@ class FensterHeizungPanel extends HTMLElement {
       ${x3.map((r) => r[1]).join("\n      ")}</div>`;
     const st = P.badge ? (P.badge_style === "gold" && !mx ? "heart" : P.badge_style) : "off";
     const bd = [["heart", "♥", "Herz", "#f472b6"], ["gold", "★", mx ? "Goldener Stern" : "Goldener Stern · nur Max", "#fbbf24"], ["sun", "☀", "Sonne", "#fbbf24"], ["snow", "❄", "Schneeflocke", "#38bdf8"]];
-    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgV2() ? this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx }) : g}</button>`).join("")}</div>
+    const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx })}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
     const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, die Haus-&-Grundriss-Addons (Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge) und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
-    if (this._lgV2()) {
-      const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
-      return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
-        sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
-    }
+    const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
+    return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
+      sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
@@ -19679,7 +19687,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (/^lgrg/.test(m.type)) { const [t, body] = this._lgRgModal(); return wrap(t, "", body, false); }
     if (m.type === "lgposter") {
       return wrap(`Jahres-Poster ${new Date().getFullYear()}`, "★ Sponsor Max · nur aus deinen Daten", `<div class="lgposter">${this._lgPosterSvg()}</div>
-        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button>` : ""}<button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
+        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxpng">${ic("download", 16)} Als Bild speichern</button><button class="btn2" data-act="lgxbsave" data-k="poster">${ic("gallery", 16)} In Meine Bilder</button><button class="btn2" data-act="lgxprint">${ic("image", 16)} Drucken (A3)</button></div>
         <div class="mut sm" style="margin-top:8px">Zahlen, die dir fehlen (zum Beispiel ohne Gerätestrom), lässt das Poster weg.${new Date().getMonth() === 11 ? "" : " Das fertige Jahres-Poster gibt es ab 1. Dezember."}</div>`);
     }
     if (m.type === "lgbrief") {
@@ -20093,14 +20101,13 @@ class FensterHeizungPanel extends HTMLElement {
   /* ================= Sponsor-Lounge 2.0 · Stufe L1: Seiten, Reiter, Max-Cockpit als Reiter =================
      Die Lounge ist keine lange Seite mehr, sondern hat Seiten mit einer Leiste wie die Modulleiste (Start, Neu für dich, Extras,
      Max-Cockpit, Support, Abzeichen & Aussehen, Konto). Mitreden, Erfolge und Meine Bilder kommen mit späteren Stufen (Flag in LG_PG).
-     Schalter „wie bisher“: Layout-Feld lgnew = false zeigt die bisherige lange Seite. Der Max-Cockpit-Reiter in der Modulleiste
+     Den Schalter „wie bisher“ und die alte lange Seite gibt es nicht mehr (n76). Der Max-Cockpit-Reiter in der Modulleiste
      ist je Gerät einstellbar (localStorage fh_mxtab: { on, pos }); pos = first | after:<Modul> | end. */
   static LG_PG = [
     ["start", "Start", "Übersicht", "lounge", true], ["neu", "Neu für dich", "Frisch", "beta", true], ["extras", "Extras", "Schalter", "coach", true],
     ["max", "Max-Cockpit", "★ Sponsor Max", "crown", true], ["mitreden", "Mitreden", "Ideen", "vote", true], ["support", "Support", "Fragen", "chat", true],
     ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
     ["konto", "Konto", "Sponsoring", "key", true]];
-  _lgV2() { return true; }   /* seit Lounge 2.0 gibt es nur noch die Lounge mit Seiten */
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
   _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
   _lgTabs(s) {
@@ -20175,9 +20182,26 @@ class FensterHeizungPanel extends HTMLElement {
     return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
-  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
+  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st", tile: !!o.tile, dock: !!o.dock, head: !!o.head }; } catch (_) { return { on: false, pos: "after:st", tile: false, dock: false, head: false }; } }
+  /* Wo das Cockpit erscheint (je Gerät, nur Max und Entwickler): Reiter, Kachel auf der Startseite, Tablet-Dock, Knopf „Max“ im Kopf */
+  _mxOk() { return !!(this._lgMax() || this._spnS().state === "dev"); }
+  _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
+  _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
+  _mxHeadOn() { return this._mxOk() && this._mxTab().head; }
+  _mxSum() {
+    const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
+    return mxSummary(n, W ? W.on !== false : null, this._ver || "");
+  }
+  _mxTileHtml() {
+    if (this._mxLoad) this._mxLoad();
+    const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
+    if (!this._hzNew || !this._hzNew()) return `<button class="hzt" data-act="lgxmxopen"><span class="hti">${this._gx("crown", 22, { on: true })}</span><b>Max-Cockpit</b><small>${esc(sum)}</small>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
+      <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
+      <div class="hzks">${esc(sum)}</div></button>`;
+  }
   _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
-  _mxTabOn() { return this._lgV2() && this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
+  _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();
     return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
@@ -20195,10 +20219,13 @@ class FensterHeizungPanel extends HTMLElement {
     const posOpts = [["first", "Ganz vorn"], ...(ml.some((m) => m.id === "st") ? [["after:st", "Nach Start"]] : []), ["end", "Am Ende"]];
     const sw = `<button class="sw ${t.on ? "on" : ""}" data-act="lgxmxtab" aria-pressed="${t.on}" aria-label="Als Reiter in der Modulleiste" ${adm ? "" : "disabled"}></button>`;
     const chips = ml.map((m) => `<button class="gsch ${t.pos === "after:" + m.id ? "sel" : ""}" data-act="lgxmxpos" data-k="after:${esc(m.id)}">${esc(m.short)}</button>`).join("");
-    return `<div class="lgt" style="--c:#fbbf24"><h4>Max-Cockpit als Reiter</h4>
+    const opt = (k, n, sm) => `<div class="lgli"><span><span>${n}</span><small>${sm}</small></span><button class="sw ${t[k] ? "on" : ""}" data-act="lgxmxopt" data-k="${k}" aria-pressed="${!!t[k]}" aria-label="${n}" ${adm ? "" : "disabled"}></button></div>`;
+    return `<div class="lgt" style="--c:#fbbf24"><h4>Wo erscheint das Cockpit?</h4>
+      <div class="lgli"><span><span>Heute</span><small>${esc(this._mxSum() || "Wird geladen …")}</small></span></div>
       <div class="lgli"><span><span>Als Reiter in der Modulleiste</span><small>Neben „Übersicht · Start“ und den Modulen – gilt nur auf diesem Gerät</small></span>${sw}</div>
       ${t.on ? `<div class="lgli"><span><span>Position</span><small>Wo der Reiter oben steht</small></span><span class="gschs">${posOpts.map(([k, l]) => `<button class="gsch ${t.pos === k ? "sel" : ""}" data-act="lgxmxpos" data-k="${k}">${l}</button>`).join("")}</span></div>
-      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}</div>`;
+      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}
+      ${opt("tile", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel")}${opt("dock", "Im Tablet-Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“")}${opt("head", "Knopf „Max“ im Kopf", "Öffnet direkt das Cockpit statt der Lounge")}</div>`;
   }
   _lg2Act(a, b) {
     const k = b.dataset.k;
@@ -20208,6 +20235,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }
     if (a === "lgxmxtab") { this._mxTabSet({ on: !this._mxTab().on }); this._render(); return true; }
     if (a === "lgxmxpos") { this._mxTabSet({ pos: k, on: true }); this._render(); return true; }
+    if (a === "lgxmxopt") { const k = b.dataset.k; if (["tile", "dock", "head"].includes(k) && this._admin()) { this._mxTabSet({ [k]: !this._mxTab()[k] }); this._render(); } return true; }
     if (a === "lgxmxopen") { this._loOpen = true; this._lgPage = "max"; this._labOpen = false; this._igOpen = false; this._stOpen = false; this._modal = null; this._renderModal(); this._render(); this._spnLoad().then(() => this._render()); return true; }
     return false;
   }
@@ -20560,7 +20588,7 @@ class FensterHeizungPanel extends HTMLElement {
     return `<div class="lgmondz"><button class="lgmond${key ? " on" : ""}" data-act="lgxmond" aria-label="Mond">${this._gx("moon", 22, { on: !!key, lvl: 60 })}</button></div>`;
   }
   _lgRaetselMsg(r) {
-    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt." };
+    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt.", falsch_vitrine: "Die Reihenfolge in der Vitrine stimmt noch nicht." };
     if (r.code === "sperre" || (r.code === "falsch" && r.sperre)) { const s = r.sperre || 60; return "Falsch. Bitte warte " + (s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.ceil(s / 60) + " Min.") + "."; }
     return m[r.code] || "";
   }
@@ -20628,14 +20656,15 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _lgNwKette(k) {
     const N = { r2: ["Logbuch", "report", "#fbbf24"], r3: ["Schatzkarte", "roadmap", "#2dd4bf"], r4: ["Die Lange Reise", "star", "#f472b6"] }, [name, ico, col] = N[k.kette] || ["Rätsel", "star", "#818cf8"];
-    if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small></div>`;
+    if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small>${k.schluss ? `<small class="mut" style="display:block;flex-basis:100%">${esc(k.schluss)}</small>` : ""}</div>`;
     const von = k.von || 1, cur = Math.min(k.teil, von - 1), dots = k.kette === "r3" ? "" : `<svg viewBox="0 0 ${von * 30} 24" class="lgnwdots" aria-hidden="true">${Array.from({ length: von }, (_, i) => `<circle cx="${12 + i * 30}" cy="12" r="9" fill="${i < k.teil ? "#16a36a" : "#2a3440"}" ${i === cur && !k.fertig ? `stroke="${col}" stroke-width="2.4"` : ""}/>`).join("")}</svg>`;
     const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
     const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
     const frei = k.kette === "r3" ? true : k.frei, sp = k.sperre ? `<small class="lgwarn">Gesperrt – noch ${this._lgNwDur(k.sperre)}</small>` : "";
     const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" placeholder="Antwort" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button>${k.kette !== "r3" ? `<button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis</button>` : ""}</div>` : "";
-    const wt = k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : "";
-    return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}</span></div>${zw}${inp}${msg}${sp}</div>`;
+    const wt = k.kette === "r4" && k.tag ? `<small class="mut">Tag ${k.tag} von 7${k.warte ? " · nächster Stern in " + this._lgNwDur(k.warte) : ""}</small>` : k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : k.kette === "r3" ? `<small class="mut">Neue Karte jeden Samstag um 8 Uhr.</small>` : "";
+    const tst = k.kette === "r4" && !k.tag && this._spnS().state === "dev" ? `<div class="lgrin"><button class="btn2" data-act="lgxkt" data-k="r4" data-a="start">Test: Reise jetzt starten</button></div>` : "";
+    return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}</span></div>${zw}${tst}${inp}${msg}${sp}</div>`;
   }
   _lgRaetselBereich(D) {
     if (!D || !D.geheim || !D.geheim.an) return "";
@@ -20693,6 +20722,19 @@ class FensterHeizungPanel extends HTMLElement {
       }).catch(() => { /* egal */ });
       return true;
     }
+    if (a === "lgxfund") {
+      const ak = b.dataset.a;
+      if (ak === "stern") { const l = b.dataset.l, q = this._sternSeq || (this._sternSeq = []); if (!q.includes(l)) q.push(l); this._render(); return true; }
+      if (ak === "sternreset") { this._sternSeq = []; this._render(); return true; }
+      const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgf-" + ak), v = ak === "sternsend" ? (this._sternSeq || []).join("") : i ? i.value.trim() : "";
+      if (!v && ak !== "vitrine") return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : ak === "vitrine" ? "vitrine" : "antwort", wert: v }).then((r) => {
+        this._fundMsg = r.ok ? "" : this._lgRaetselMsg(r); this._sternSeq = []; this._fundD = {};
+        if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
+        this._lgErfLoad(false); this._render();
+      }).catch(() => { /* egal */ });
+      return true;
+    }
     if (a === "lgxnw") {
       const k = b.dataset.k, n = Number(b.dataset.n || 1), v = Array.from(this.shadowRoot.querySelectorAll(`.lgnwi[data-g="${k}"]`)).map((i) => i.value).join("");
       if (k === "hinweis") { this._lgRa("hinweis").then((r) => { this._lgNwMsg = r.ok ? "Die letzten drei Ziffern: " + r.b : this._lgRaetselMsg(r); this._render(); }); return true; }
@@ -20720,6 +20762,51 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     return false;
+  }
+  /* ---- Rätselketten: Fundstücke an den Orten (n71) ----
+     Der Kern sagt, was an einem Ort liegt; die Seite zeigt es nur. Eingefügt wird nach jedem Aufbau, so muss keine Seite etwas wissen. */
+  _fundOrt() {
+    if (this._stOpen || this._igOpen || this._labOpen) return "";
+    if (this._loOpen) return { start: "start", neu: "neu", extras: "extras", support: "support", erfolge: "erfolge", look: "aussehen", bilder: "bilder", konto: "konto", mitreden: "mitreden" }[this._lgPg()] || "";
+    return { fh: "m_wp", en: "m_pv", ev: "m_auto", gr: "grundriss" }[this._mdActive && this._mdActive()] || "";
+  }
+  _fundLoad(ort) {
+    const E = this._lgErf;
+    if (!ort || !this._hass || !E || !(E.ketten || []).length) return;
+    const F = this._fundD || (this._fundD = {}), t = F[ort] || { t: 0, v: [], busy: false };
+    F[ort] = t;
+    if (t.busy || Date.now() - t.t < 45000) return;
+    t.busy = true;
+    this._hass.callWS({ type: "fenster_heizung/raetsel_fund", ort }).then((r) => {
+      const v = (r && r.funde) || [], neu = JSON.stringify(v) !== JSON.stringify(t.v);
+      t.v = v; t.t = Date.now(); t.busy = false;
+      if (neu && this._fundOrt() === ort) this._render();
+    }).catch(() => { t.t = Date.now(); t.busy = false; });
+  }
+  _fundItem(f) {
+    const hd = `<small>✦ ${esc(f.name)} · Fundstück</small>`;
+    if (f.art === "eingabe") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><input id="lgf-${esc(f.aktion)}" maxlength="24" autocomplete="off" aria-label="Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxfund" data-a="${esc(f.aktion)}" data-k="${esc(f.kette)}">Senden</button></div></div>`;
+    if (f.art === "vitrine") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="vitrine" data-k="${esc(f.kette)}">Reihenfolge prüfen</button></div></div>`;
+    if (f.art === "flacker") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgfl">${(f.teile || []).map((x, i) => `<b style="animation-delay:${i}s">${esc(x)}</b>`).join("")}</div></div>`;
+    if (f.art === "versteckt") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 70" class="lgfp" aria-hidden="true"><rect width="200" height="70" rx="8" fill="#1a2129" stroke="#2a3440"/><text x="12" y="26" fill="#e6edf3" font-size="11" font-weight="700">Mein Jahr</text><text x="12" y="44" fill="#9aa7b4" font-size="7">Erfolge · Sonne · Wärme</text><text x="150" y="63" fill="#818cf8" font-size="5" opacity=".28">${esc(f.versteckt)}</text></svg></div>`;
+    if (f.art === "sterne") {
+      const P = [[18, 62], [48, 30], [84, 52], [116, 20], [146, 48], [172, 70], [186, 28]], L = f.buchstaben || [], q = this._sternSeq || [];
+      const pos = Object.fromEntries(L.map((l, i) => [l, P[i % 7]])), lines = q.slice(1).map((l, i) => `<line x1="${pos[q[i]][0]}" y1="${pos[q[i]][1]}" x2="${pos[l][0]}" y2="${pos[l][1]}" stroke="#fbbf24" stroke-width="1.6"/>`).join("");
+      const dots = L.map((l) => `<g data-act="lgxfund" data-a="stern" data-l="${esc(l)}" style="cursor:pointer"><circle cx="${pos[l][0]}" cy="${pos[l][1]}" r="9" fill="${q.includes(l) ? "#fbbf24" : "#2a3440"}"/><text x="${pos[l][0]}" y="${pos[l][1] + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${q.includes(l) ? "#10161c" : "#e6edf3"}">${esc(l)}</text></g>`).join("");
+      return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 90" class="lgfp" role="group" aria-label="Sieben Sterne">${lines}${dots}</svg><div class="lgrin"><button class="btn2" data-act="lgxfund" data-a="sternreset">Neu beginnen</button><button class="btn2 pri" data-act="lgxfund" data-a="sternsend" data-k="${esc(f.kette)}" ${q.length === L.length ? "" : "disabled"}>Verbinden (${q.length}/${L.length})</button></div></div>`;
+    }
+    return `<div class="lgfd">${hd}<span>${esc(f.text)}</span></div>`;
+  }
+  _fundApply(sr) {
+    try {
+      const ort = this._fundOrt(); if (!sr || !ort) return;
+      this._fundLoad(ort);
+      const t = this._fundD && this._fundD[ort]; if (!t || !t.v.length) return;
+      const host = this._loOpen ? sr.querySelector(".lgpg") : sr.getElementById("main"); if (!host || host.querySelector(".lgfund")) return;
+      const box = document.createElement("div"); box.className = "lgfund";
+      box.innerHTML = t.v.map((f) => this._fundItem(f)).join("") + (this._fundMsg ? `<small class="lgwarn">${esc(this._fundMsg)}</small>` : "");
+      host.insertBefore(box, host.firstChild);
+    } catch (_) { /* ein Fundstück darf nie die Seite stören */ }
   }
   /* ================= Sponsor-Lounge 2.0 · Stufe L6: Mitreden (Wünsche abstimmen, Ideen einreichen, „Was kommt“) ================= */
   _lgWishLoad(neu, cache) {
@@ -23494,7 +23581,7 @@ class FensterHeizungPanel extends HTMLElement {
   _s3RepModal() {
     const m = this._modal, R = this._s3R && this._s3R[m.off || 0], cur = (m.off || 0) === 0, close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
     const body = !R ? `<div class="mut sm">Lädt …</div>` : `<div class="lgposter">${this._s3RepSvg(R)}</div>
-      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button>${this._lgV2 && this._lgV2() ? `<button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button>` : ""}</div>
+      <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="lgxrepshare">${ic("image", 16)} Teilen</button><button class="btn2" data-act="lgxreppng">${ic("download", 16)} Als Bild speichern</button><button class="btn2" data-act="lgxbsave" data-k="bericht">${ic("gallery", 16)} In Meine Bilder</button></div>
       <div class="gbtns"><button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) - 1}">‹ Vormonat</button>${(m.off || 0) < 0 ? `<button class="btn2" data-act="lgxrep" data-k="${(m.off || 0) + 1}">Nächster ›</button>` : ""}</div>
       <div class="mut sm" style="margin-top:8px">Geteilt wird nur dieses Bild, und nur wenn du tippst. Werte ohne Daten lässt der Bericht weg.</div>`;
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Monatsbericht</b><span>${R ? `${esc(R.mon)} ${R.year}${cur ? " · bis heute" : ""}` : "Sponsor-Extra"} · nur aus deinen Daten</span></div>${close}</div>${body}</div>`;
@@ -28640,7 +28727,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._mxBusy = true; this._mxTs = Date.now();
     Promise.all([this._hass.callWS({ type: "fenster_heizung/wa_get", week: true }).catch(() => null), this._hass.callWS({ type: "fenster_heizung/ap_get" }).catch(() => null)])
       .then(([w, a]) => { this._mxW = w; this._mxA = a; })
-      .finally(() => { this._mxBusy = false; if (this._loOpen) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
+      .finally(() => { this._mxBusy = false; if (this._loOpen || (this._mxTileOn && this._mxTileOn())) this._render(); if (this._modal && String(this._modal.type).startsWith("mx")) this._renderModal(); });
     if (!this._mxRel) this._mxRelLoad();
   }
   /* Beta-Kanal: Testversionen (Pre-Releases) von GitHub, öffentlich und ohne Konto */
