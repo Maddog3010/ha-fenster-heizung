@@ -388,6 +388,15 @@ def day_mean(rows: list[list[float]]) -> float | None:
     return sum(float(r[2]) * float(r[1]) for r in rows if len(r) >= 3) / w if w > 0 else None
 
 
+TC_MIN_DAYS = 7  # so viele Tage mit Preis und Verbrauch braucht der Tarif-Check, bevor er ein Ergebnis zeigt
+
+
+def check_ready(cmp_own: bool, have_days: int, need: int = TC_MIN_DAYS) -> bool:
+    """Der Vergleich „Lohnt sich dein Tarif?“ zeigt erst ein Ergebnis, wenn ein eigener Vergleichspreis eingetragen ist und genug Tage Daten da sind.
+    Ohne eigenen Preis würde gegen einen Standardwert aus den Haus-Werten gerechnet und schon am ersten Tag stünden „Mehrkosten“ da."""
+    return bool(cmp_own) and have_days >= need
+
+
 def tariff_check(hist: dict[str, list[Any]], ebh: dict[str, dict[str, list[float]]], ebd: dict[str, list[float]], cmp_ct: float, base_m: float,
                  d0: date, d1: date, cfg: dict[str, Any]) -> dict[str, Any]:
     """„Lohnt sich dein Tarif?“ für die Tage d0 (inkl.) bis d1 (exkl.).
@@ -890,6 +899,11 @@ class TarifManager:
         ebh, ebd, eb = self._eb()
         r = tariff_check(self.hist, ebh, ebd, self.cmp_ct(), self.cfg["cmp"]["base"], d0, min(d1, today + timedelta(days=1)), self.cfg)
         first = min(self.hist) if self.hist else ""
+        cmp_own = self.cfg["cmp"]["ct"] is not None
+        have = r["n"]
+        if have < TC_MIN_DAYS and self.hist:  # Tage mit Daten über den ganzen Verlauf zählen, nicht nur im gewählten Zeitraum
+            have = max(have, tariff_check(self.hist, ebh, ebd, 0.0, 0.0, date.fromisoformat(first), today + timedelta(days=1), self.cfg)["n"])
+        r.update(ready=check_ready(cmp_own, have), have=have, need=TC_MIN_DAYS)
         r.update(per=per, ref=d0.isoformat()[:7] if per == "m" else str(d0.year), title=(f"{MONTHS[d0.month - 1]} {d0.year}" if per == "m" else str(d0.year)),
                  first=first, eb=eb is not None and bool(getattr(eb, "ok", False) or ebd), hours_from=min(ebh) if ebh else "", cmp_own=self.cfg["cmp"]["ct"] is not None)
         if per == "y":
@@ -905,7 +919,7 @@ class TarifManager:
             return c[1]
         try:
             r = self.check("m", dt_util.now().date().isoformat())
-            v = {"save": r["save"], "paid": r["paid"], "kwh": r["kwh"], "n": r["n"], "est": r["est"]} if r["n"] else None
+            v = {"save": r["save"], "paid": r["paid"], "kwh": r["kwh"], "n": r["n"], "est": r["est"]} if r["n"] and r["ready"] else None
         except Exception as err:  # noqa: BLE001 - der Check darf die Anzeige nie stören
             _LOGGER.debug("Tarif-Check: %s", err)
             v = None
@@ -979,5 +993,6 @@ class TarifManager:
             vl.record("tarif", old, self.cfg)
         self._listen()
         self._last = ""
+        self._sm = None  # neuer Vergleichspreis: Kachel „Gespart im Monat“ sofort neu rechnen
         await self._tick(None)
         return {**self.snapshot(), "found": self.found(), "datacheck": self.datacheck()}

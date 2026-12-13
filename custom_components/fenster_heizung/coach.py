@@ -91,7 +91,7 @@ class CoachManager:
         pvc = (gen.data.get("pv") if gen is not None else None) or {}
         if gm is None:
             return float(pvc.get("price") or 0) / 100, float(pvc.get("feed") or 0) / 100
-        return gm._price(pvc, "price_mode", "price_sensor", "price"), gm._price(pvc, "feed_mode", "feed_sensor", "feed")  # noqa: SLF001
+        return gm._price(pvc, "price_mode", "price_sensor", "price", gm._dyn_price()), gm._price(pvc, "feed_mode", "feed_sensor", "feed")  # noqa: SLF001
 
     def _has_pv(self) -> bool:
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")
