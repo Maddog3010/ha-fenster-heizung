@@ -137,7 +137,7 @@
     const seg = `<div class="tm2seg tm2dseg">${[["today", "Heute"], ["tomorrow", "Morgen"]].map(([k, l]) => `<button class="${day === k ? "sel" : ""}" data-act="spxday" data-k="${k}" aria-pressed="${day === k}">${l}</button>`).join("")}</div>`;
     const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
     const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
-    const B = S.best, devs = this._spDevs(), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
+    const B = S.best, devs = this._spDevs(B ? B.kwh * C.cf : null), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
     const best = B ? `<div class="card tm2spb">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
       : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
     return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
