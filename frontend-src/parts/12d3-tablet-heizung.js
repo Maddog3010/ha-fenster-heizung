@@ -7,7 +7,7 @@
     wx: [["now", "Jetzt"], ["h48", "48 Stunden"], ["map", "Karte"]], sf: [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Grundriss"]], mu: [["now", "Abholung"], ["cal", "Kalender"], ["home", "Haushalt"]],
     li: [["rooms", "Räume"], ["map", "Lichtkarte"], ["scn", "Szenen"]], wa: [["dates", "Termine"], ["year", "Jahr"], ["done", "Erledigt"]], abrechnung: [["sp", "Sparten"], ["rd", "Zähler"], ["pay", "Abschläge"]],
     lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]], mx: [["now", "Jetzt"], ["heat", "Heizung & Klima"], ["calc", "Rechner & Beta"]] };
-  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; if (v === "mx") return this._mxDockOn();
+  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; if (v === "mx") return this._mxOk();
     return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
   /* Stufe 5: „Grundriss“ nur mit gezeichnetem Plan, „Karte“ nur, wenn die Wetterkarte an ist */
   _tm2TabList(v) {
