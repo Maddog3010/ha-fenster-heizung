@@ -122,3 +122,56 @@ def test_r2_fundstuecke_nur_am_ort_und_stand_bleibt():
     # fertige Kette zeigt nichts mehr
     st["fertig"] = True
     assert K.fundstueck(ket, SEED, CTX, T0 + 99 * H, 23, "extras") == []
+
+
+def test_r3_woche_beginnt_samstag_um_8():
+    from datetime import datetime
+    k = K.woche_key
+    fr, sa7, sa9, so, mo, nsa = (datetime(2026, 12, 11, 20), datetime(2026, 12, 12, 7, 59), datetime(2026, 12, 12, 8, 0), datetime(2026, 12, 13, 12), datetime(2026, 12, 14, 9), datetime(2026, 12, 19, 8, 0))
+    assert k(fr) == k(sa7) != k(sa9) == k(so) == k(mo) != k(nsa)
+
+
+def test_r3_zweige_nach_haus_und_fundstuecke():
+    ctx = {**CTX, "pv": False, "heiz": True, "auto": False}
+    assert K.zweige_frei(ctx) == ["b"] and K.zweige_frei({**CTX, "pv": True, "heiz": True, "auto": True}) == ["a", "b", "c"]
+    assert K.zweige_frei({"pv": False, "heiz": False, "auto": False}) == ["b"]
+    st = K.neu()
+    st["wk"] = 202650
+    # Teil 0: Text in der Karte (Ort Erfolge), Wort der Woche
+    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
+    kw = K.wort(SEED, "r3kw202650")
+    assert kw not in info["text"] and K.caesar(kw, 5) in info["text"]
+    assert K.antwort("r3", st, SEED, ctx, T0, 12, kw)["code"] == "weiter" and st["teil"] == 1
+    # nur der Weg Wärme, sein Fundstück liegt in „Fenster & Heizung“
+    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
+    assert [z["z"] for z in info["zweige"]] == ["b"] and "Fenster & Heizung" in info["zweige"][0]["hinweis"]
+    assert len(K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "m_wp")) == 1 and K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "m_pv") == []
+    w0, w1 = K.zweig_wort(SEED, "b", 0, 202650), K.zweig_wort(SEED, "b", 1, 202650)
+    assert K.antwort("r3", st, SEED, ctx, T0, 12, w0)["code"] == "weg"
+    # Grundriss: Anfangsbuchstaben der gefundenen Wörter, nie die ganzen
+    g = K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "grundriss")
+    assert len(g) == 1 and w0[0] in g[0]["text"] and w0 not in g[0]["text"]
+    r = K.antwort("r3", st, SEED, ctx, T0, 12, w1)
+    assert r["code"] == "weg" and r["neu"] == ["dein_zweig"]
+    # alle vorhandenen Wege fertig: die Karte verlangt jetzt das Schlusswort (früher blieb sie leer)
+    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
+    assert info["final"] is True and info["zweige"] == []
+    assert K.antwort("r3", st, SEED, ctx, T0, 12, w1[::-1])["neu"] == ["schatz_im_haus"] and st["fertig"]
+
+
+def test_r3_wochenwechsel():
+    st = K.neu()
+    K.tick_r3(st, 202650)
+    assert st["wk"] == 202650                      # neue Kette: Woche wird übernommen
+    st["teil"], st["zw"]["b"], st["hinweise"], st["fehler_gesamt"] = 1, 1, 2, 3
+    K.tick_r3(st, 202650)
+    assert st["teil"] == 1                         # gleiche Woche: nichts passiert
+    K.tick_r3(st, 202651)
+    assert st["wk"] == 202651 and st["teil"] == 0 and st["zw"] == {"a": 0, "b": 0, "c": 0} and st["hinweise"] == 2 and st["fehler_gesamt"] == 3
+    st["fertig"] = True
+    K.tick_r3(st, 202652)
+    assert st["fertig"] and st["wk"] == 202651     # Gelöstes bleibt gelöst
+    alt = K.neu(); alt["teil"], alt["zw"]["a"] = 1, 1   # alter Stand ohne Woche läuft mit den alten Wörtern weiter
+    K.tick_r3(alt, 202651)
+    assert alt["wk"] == 0 and alt["zw"]["a"] == 1
+    assert K.zweig_wort(SEED, "a", 0) == K.wort(SEED, "r3a0", K.WOERTER[::-1])

@@ -351,7 +351,17 @@ class ErfolgeManager:
     def _ketten_ctx(self) -> dict[str, Any]:
         erreicht = sum(1 for e in ERFOLGE if self.stand.get(e["id"], {}).get("s", 0) > 0)
         snap = self._sponsor()
-        return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max")}
+        return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max"),
+                "pv": self.zaehler.get("pv_kwh", 0.0) > 0, "heiz": True, "auto": self._hat_wallbox()}
+
+    def _hat_wallbox(self) -> bool:
+        try:
+            return any("wallbox" in s.entity_id or "wallbox" in str(s.attributes.get("friendly_name", "")).lower() for s in self.hass.states.async_all())
+        except Exception:  # noqa: BLE001 – ein Rätsel darf nie stören
+            return False
+
+    def _ketten_tick(self, j) -> None:
+        RK.tick_r3(self.ketten["r3"], RK.woche_key(j))
 
     def _kette_frei(self, kette: str) -> bool:
         vor = {"r2": bool(self.r1.get("fertig")), "r3": bool(self.ketten["r2"]["fertig"]), "r4": bool(self.ketten["r3"]["fertig"])}
@@ -364,6 +374,7 @@ class ErfolgeManager:
         if kette not in self.ketten or not self.seed or not self._kette_frei(kette):
             return {"ok": False, "code": "nicht_jetzt"}
         j = dt_util.now()
+        self._ketten_tick(j)
         ctx = self._ketten_ctx()
         if aktion == "hinweis":
             r = RK.hinweis(kette, self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour)
@@ -379,6 +390,7 @@ class ErfolgeManager:
         if not self._geheim_an() or not self.seed:
             return {"funde": []}
         j = dt_util.now()
+        self._ketten_tick(j)
         frei = {k: st for k, st in self.ketten.items() if self._kette_frei(k)}
         return {"funde": RK.fundstueck(frei, self.seed, self._ketten_ctx(), j.timestamp(), j.hour, ort)}
 
@@ -386,6 +398,7 @@ class ErfolgeManager:
         if not self._geheim_an() or not self.seed:
             return []
         j = dt_util.now()
+        self._ketten_tick(j)
         ctx = self._ketten_ctx()
         return [RK.kette_info(k, self.ketten[k], self.seed, ctx, j.timestamp(), j.hour) for k in ("r2", "r3", "r4") if self._kette_frei(k)]
 

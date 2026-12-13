@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n72] - 2026-12-13
+
+Zweiundsiebzigste next-Version nach Stabil 2026.12.1: Die Schatzkarte (Rätsel 3) entsteht jede Woche neu und passt zum Haus.
+
+### Neu
+- **Wochenkarte:** Jeden Samstag um 8 Uhr (Ortszeit) entsteht eine neue Karte mit neuen Wörtern. Eine unfertige Karte beginnt dann von vorn; Hinweise und Fehlversuche zählen weiter. Eine gelöste Schatzkarte bleibt gelöst.
+- **Wege passend zum Haus:** Sonne (nur mit PV-Daten), Wärme (immer) und Auto (nur mit Wallbox). Es erscheinen nur die Wege, die dein Haus hat. Ein Weg gibt Gold („Dein Zweig“), alle vorhandenen Wege geben Platin („Alle Zweige“).
+- **Fundstücke:** Das Wort eines Weges liegt im passenden Modul (Energie-Übersicht, Fenster & Heizung, Elektroauto & Wallbox). Im Grundriss stehen die Anfangsbuchstaben der Wörter, die du schon gefunden hast.
+- Hat dein Haus nur einen Weg, verlangt die Karte nach dessen Ende das Schlusswort (vorher blieb sie dann leer).
+
+### Hinweis
+- Noch nicht umgesetzt aus dem Konzept: Vitrine ordnen (Teil 4) und die Freigabe am Sonntag um 20 Uhr. Ein alter Stand ohne Woche läuft mit den alten Wörtern bis zum Ende weiter.
+
 ## [2026.12.2n71] - 2026-12-13
 
 Einundsiebzigste next-Version nach Stabil 2026.12.1: Das Logbuch (Rätsel 2) führt jetzt durch das Haus.

@@ -95,7 +95,7 @@
     const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
     const frei = k.kette === "r3" ? true : k.frei, sp = k.sperre ? `<small class="lgwarn">Gesperrt – noch ${this._lgNwDur(k.sperre)}</small>` : "";
     const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" placeholder="Antwort" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button>${k.kette !== "r3" ? `<button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis</button>` : ""}</div>` : "";
-    const wt = k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : "";
+    const wt = k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : k.kette === "r3" ? `<small class="mut">Neue Karte jeden Samstag um 8 Uhr.</small>` : "";
     return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}</span></div>${zw}${inp}${msg}${sp}</div>`;
   }
   _lgRaetselBereich(D) {
