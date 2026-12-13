@@ -1,14 +1,13 @@
   /* ================= Sponsor-Lounge 2.0 · Stufe L1: Seiten, Reiter, Max-Cockpit als Reiter =================
      Die Lounge ist keine lange Seite mehr, sondern hat Seiten mit einer Leiste wie die Modulleiste (Start, Neu für dich, Extras,
      Max-Cockpit, Support, Abzeichen & Aussehen, Konto). Mitreden, Erfolge und Meine Bilder kommen mit späteren Stufen (Flag in LG_PG).
-     Schalter „wie bisher“: Layout-Feld lgnew = false zeigt die bisherige lange Seite. Der Max-Cockpit-Reiter in der Modulleiste
+     Den Schalter „wie bisher“ und die alte lange Seite gibt es nicht mehr (n76). Der Max-Cockpit-Reiter in der Modulleiste
      ist je Gerät einstellbar (localStorage fh_mxtab: { on, pos }); pos = first | after:<Modul> | end. */
   static LG_PG = [
     ["start", "Start", "Übersicht", "lounge", true], ["neu", "Neu für dich", "Frisch", "beta", true], ["extras", "Extras", "Schalter", "coach", true],
     ["max", "Max-Cockpit", "★ Sponsor Max", "crown", true], ["mitreden", "Mitreden", "Ideen", "vote", true], ["support", "Support", "Fragen", "chat", true],
     ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
     ["konto", "Konto", "Sponsoring", "key", true]];
-  _lgV2() { return true; }   /* seit Lounge 2.0 gibt es nur noch die Lounge mit Seiten */
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
   _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
   _lgTabs(s) {
@@ -83,9 +82,26 @@
     return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
-  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st" }; } catch (_) { return { on: false, pos: "after:st" }; } }
+  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st", tile: !!o.tile, dock: !!o.dock, head: !!o.head }; } catch (_) { return { on: false, pos: "after:st", tile: false, dock: false, head: false }; } }
+  /* Wo das Cockpit erscheint (je Gerät, nur Max und Entwickler): Reiter, Kachel auf der Startseite, Tablet-Dock, Knopf „Max“ im Kopf */
+  _mxOk() { return !!(this._lgMax() || this._spnS().state === "dev"); }
+  _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
+  _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
+  _mxHeadOn() { return this._mxOk() && this._mxTab().head; }
+  _mxSum() {
+    const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
+    return mxSummary(n, W ? W.on !== false : null, this._ver || "");
+  }
+  _mxTileHtml() {
+    if (this._mxLoad) this._mxLoad();
+    const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
+    if (!this._hzNew || !this._hzNew()) return `<button class="hzt" data-act="lgxmxopen"><span class="hti">${this._gx("crown", 22, { on: true })}</span><b>Max-Cockpit</b><small>${esc(sum)}</small>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
+      <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
+      <div class="hzks">${esc(sum)}</div></button>`;
+  }
   _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
-  _mxTabOn() { return this._lgV2() && this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
+  _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();
     return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
@@ -103,10 +119,13 @@
     const posOpts = [["first", "Ganz vorn"], ...(ml.some((m) => m.id === "st") ? [["after:st", "Nach Start"]] : []), ["end", "Am Ende"]];
     const sw = `<button class="sw ${t.on ? "on" : ""}" data-act="lgxmxtab" aria-pressed="${t.on}" aria-label="Als Reiter in der Modulleiste" ${adm ? "" : "disabled"}></button>`;
     const chips = ml.map((m) => `<button class="gsch ${t.pos === "after:" + m.id ? "sel" : ""}" data-act="lgxmxpos" data-k="after:${esc(m.id)}">${esc(m.short)}</button>`).join("");
-    return `<div class="lgt" style="--c:#fbbf24"><h4>Max-Cockpit als Reiter</h4>
+    const opt = (k, n, sm) => `<div class="lgli"><span><span>${n}</span><small>${sm}</small></span><button class="sw ${t[k] ? "on" : ""}" data-act="lgxmxopt" data-k="${k}" aria-pressed="${!!t[k]}" aria-label="${n}" ${adm ? "" : "disabled"}></button></div>`;
+    return `<div class="lgt" style="--c:#fbbf24"><h4>Wo erscheint das Cockpit?</h4>
+      <div class="lgli"><span><span>Heute</span><small>${esc(this._mxSum() || "Wird geladen …")}</small></span></div>
       <div class="lgli"><span><span>Als Reiter in der Modulleiste</span><small>Neben „Übersicht · Start“ und den Modulen – gilt nur auf diesem Gerät</small></span>${sw}</div>
       ${t.on ? `<div class="lgli"><span><span>Position</span><small>Wo der Reiter oben steht</small></span><span class="gschs">${posOpts.map(([k, l]) => `<button class="gsch ${t.pos === k ? "sel" : ""}" data-act="lgxmxpos" data-k="${k}">${l}</button>`).join("")}</span></div>
-      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}</div>`;
+      <div class="lgmxpos"><small>oder direkt nach</small><span class="gschs">${chips}</span></div>` : ""}
+      ${opt("tile", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel")}${opt("dock", "Im Tablet-Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“")}${opt("head", "Knopf „Max“ im Kopf", "Öffnet direkt das Cockpit statt der Lounge")}</div>`;
   }
   _lg2Act(a, b) {
     const k = b.dataset.k;
@@ -116,6 +135,7 @@
     if (a === "lgxpg") { this._lgPage = k; this._render(); try { this.shadowRoot.getElementById("main").scrollTop = 0; } catch (_) { /* egal */ } return true; }
     if (a === "lgxmxtab") { this._mxTabSet({ on: !this._mxTab().on }); this._render(); return true; }
     if (a === "lgxmxpos") { this._mxTabSet({ pos: k, on: true }); this._render(); return true; }
+    if (a === "lgxmxopt") { const k = b.dataset.k; if (["tile", "dock", "head"].includes(k) && this._admin()) { this._mxTabSet({ [k]: !this._mxTab()[k] }); this._render(); } return true; }
     if (a === "lgxmxopen") { this._loOpen = true; this._lgPage = "max"; this._labOpen = false; this._igOpen = false; this._stOpen = false; this._modal = null; this._renderModal(); this._render(); this._spnLoad().then(() => this._render()); return true; }
     return false;
   }

@@ -351,7 +351,19 @@ class ErfolgeManager:
     def _ketten_ctx(self) -> dict[str, Any]:
         erreicht = sum(1 for e in ERFOLGE if self.stand.get(e["id"], {}).get("s", 0) > 0)
         snap = self._sponsor()
-        return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max")}
+        return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max"),
+                "wstart": RK.woche_start(dt_util.now()), "pv": self.zaehler.get("pv_kwh", 0.0) > 0, "heiz": True, "auto": self._hat_wallbox()}
+
+    def _hat_wallbox(self) -> bool:
+        try:
+            return any("wallbox" in s.entity_id or "wallbox" in str(s.attributes.get("friendly_name", "")).lower() for s in self.hass.states.async_all())
+        except Exception:  # noqa: BLE001 – ein Rätsel darf nie stören
+            return False
+
+    def _ketten_tick(self, j) -> None:
+        RK.tick_r3(self.ketten["r3"], RK.woche_key(j))
+        if self._kette_frei("r4"):
+            RK.tick_r4(self.ketten["r4"], j)
 
     def _kette_frei(self, kette: str) -> bool:
         vor = {"r2": bool(self.r1.get("fertig")), "r3": bool(self.ketten["r2"]["fertig"]), "r4": bool(self.ketten["r3"]["fertig"])}
@@ -364,7 +376,22 @@ class ErfolgeManager:
         if kette not in self.ketten or not self.seed or not self._kette_frei(kette):
             return {"ok": False, "code": "nicht_jetzt"}
         j = dt_util.now()
+        self._ketten_tick(j)
         ctx = self._ketten_ctx()
+        if aktion == "support":
+            r = RK.support_frage(self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour, wert[:24]) if kette == "r2" else {"ok": False, "code": "nicht_jetzt"}
+            self._save()
+            return r
+        if aktion == "vitrine":
+            r = RK.vitrine_pruefen(self.ketten[kette], list(self._sponsor().get("saved_prefs", {}).get("vitrine") or [])) if kette == "r3" else {"ok": False, "code": "nicht_jetzt"}
+            self._save()
+            return r
+        if aktion == "start":   # Test für den Entwickler: Reise jetzt starten
+            if kette != "r4" or self._sponsor().get("state") != "dev":
+                return {"ok": False, "code": "nicht_jetzt"}
+            RK.test_start(self.ketten["r4"], j)
+            self._save()
+            return {"ok": True, "code": "gestartet"}
         if aktion == "hinweis":
             r = RK.hinweis(kette, self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour)
         else:
@@ -374,10 +401,20 @@ class ErfolgeManager:
         self._save()
         return r
 
+    def fundstuecke(self, ort: str) -> dict[str, Any]:
+        """Rätselketten (n71): was an diesem Ort liegt. Nur freigegebene Ketten, nur der Text der aktuellen Aufgabe."""
+        if not self._geheim_an() or not self.seed:
+            return {"funde": []}
+        j = dt_util.now()
+        self._ketten_tick(j)
+        frei = {k: st for k, st in self.ketten.items() if self._kette_frei(k)}
+        return {"funde": RK.fundstueck(frei, self.seed, self._ketten_ctx(), j.timestamp(), j.hour, ort)}
+
     def _ketten_info(self) -> list[dict[str, Any]]:
         if not self._geheim_an() or not self.seed:
             return []
         j = dt_util.now()
+        self._ketten_tick(j)
         ctx = self._ketten_ctx()
         return [RK.kette_info(k, self.ketten[k], self.seed, ctx, j.timestamp(), j.hour) for k in ("r2", "r3", "r4") if self._kette_frei(k)]
 
