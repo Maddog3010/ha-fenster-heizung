@@ -26,6 +26,8 @@ ORTE = {"start": "Lounge › Start", "neu": "Neu für dich", "extras": "Extras",
         "m_auto": "Elektroauto & Wallbox", "grundriss": "Haus & Grundriss"}
 KNAME = {"r2": "Logbuch", "r3": "Schatzkarte", "r4": "Die Lange Reise"}
 H = 3600.0
+D = 86400.0
+REISE_ORTE = ["start", "konto", "extras", "erfolge", "bilder", "mitreden", "start"]
 
 
 def _h(seed: int, name: str) -> int:
@@ -95,7 +97,7 @@ def aufgaben(kette: str, seed: int, ctx: dict[str, Any]) -> list[dict[str, Any]]
         return out
     if kette == "r4":
         reihe = sorted(STERNE, key=lambda s: _h(seed, "r4" + s))
-        return [{"id": f"r4-{i + 1}", "text": f"Station {i + 1} von 7. Ein Stern, dessen Buchstaben nicht stimmen: „{anagramm(s, seed + i)}“. Einmal am Tag leuchtet einer.", "antw": {s}, "wartet": 20 if i else 0, "nur": None, "erfolg": None}
+        return [{"id": f"r4-{i + 1}", "text": f"Station {i + 1} von 7. Ein Stern, dessen Buchstaben nicht stimmen: „{anagramm(s, seed + i)}“. Einmal am Tag leuchtet einer.", "ort": REISE_ORTE[i], "antw": {s}, "wartet": 0, "nur": None, "erfolg": None}
                 for i, s in enumerate(reihe)]
     return []
 
@@ -136,6 +138,27 @@ def tick_r3(st: dict[str, Any], wk: int) -> None:
     st.update(n)
 
 
+def reise_fenster(j) -> float | None:
+    """Beginn der Reise dieses Jahres (1. Dezember, 8 Uhr, Ortszeit), nur solange die Woche läuft – sonst None."""
+    from datetime import datetime, timedelta
+    s = datetime(j.year, 12, 1, 8, 0, tzinfo=j.tzinfo)
+    return s.timestamp() if s <= j < s + timedelta(days=6, hours=16) else None
+
+
+def tick_r4(st: dict[str, Any], j) -> None:
+    """In der Reise-Woche beginnt der Lauf am 1. Dezember. Teil-Stand aus früheren Läufen bleibt; ein fertiger Lauf wird nicht neu gestartet."""
+    s = reise_fenster(j)
+    if s and not st["fertig"] and abs(st["start"] - s) > 1:
+        st["start"] = s
+
+
+def test_start(st: dict[str, Any], j) -> None:
+    """Nur für den Entwickler: Reise jetzt starten (Tag 1 = heute 8 Uhr)."""
+    from datetime import timedelta
+    h = j.replace(hour=8, minute=0, second=0, microsecond=0)
+    st["start"] = (h if j >= h else h - timedelta(days=1)).timestamp()
+
+
 def _kctx(kette: str, st: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     return {**ctx, "wk": st.get("wk", 0)} if kette == "r3" else ctx
 
@@ -160,6 +183,17 @@ def kette_info(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], j
     if i >= len(af):
         return info
     a = af[i]
+    if kette == "r4":   # Jeden Tag ab 8 Uhr ein Teil; Tag 7 bis 24 Uhr. Außerhalb der Woche ruht die Reise.
+        s = st["start"]
+        info["ort"], info["nur"], info["tag"] = a.get("ort"), None, 0
+        if not s or jetzt >= s + 6 * D + 16 * H:
+            info.update(frei=False, warte=0, text="Die Lange Reise öffnet einmal im Jahr: ab dem 1. Dezember, sieben Tage lang. Dein Stand bleibt erhalten.")
+            return info
+        oeffnet = s + i * D
+        info["tag"] = min(7, int((jetzt - s) // D) + 1)
+        info["frei"], info["warte"] = jetzt >= oeffnet, int(max(0, oeffnet - jetzt))
+        info["text"] = (f"Such in „{ORTE[a['ort']]}“. Dort leuchtet der Stern von Tag {i + 1}." if info["frei"] else "Der nächste Stern öffnet sich ab 8 Uhr.")
+        return info
     warte = st["ts"] + a["wartet"] * H - jetzt if st["ts"] else 0
     info["frei"] = warte <= 0 and not (a["nur"] == "nacht" and not (stunde >= 22 or stunde < 5))
     info["warte"] = int(max(0, warte))

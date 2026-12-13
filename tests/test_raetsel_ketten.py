@@ -70,13 +70,14 @@ def test_r3_wege_und_schatz():
 def test_r4_reise_und_waechter():
     def laufen(ctx, fehler=False, hinweis=False):
         st, t = K.neu(), T0
+        st["start"] = T0   # Tag 1 beginnt jetzt
         if fehler:
             assert K.antwort("r4", st, SEED, ctx, t, 12, "x")["code"] == "falsch"
-            t += 100000
+            t += 70000
         for i, a in enumerate(K.aufgaben("r4", SEED, ctx)):
-            if i:
-                assert K.antwort("r4", st, SEED, ctx, t + 3600, 12, sorted(a["antw"])[0])["code"] == "nicht_jetzt"   # erst am nächsten Tag
-                t += 21 * H
+            if i:   # Teil i öffnet erst am Tag i+1 (8 Uhr)
+                assert K.antwort("r4", st, SEED, ctx, T0 + i * K.D - 60, 12, sorted(a["antw"])[0])["code"] == "nicht_jetzt"
+            t = max(t, T0 + i * K.D)
             if hinweis and i == 0:
                 assert K.hinweis("r4", st, SEED, ctx, t, 12)["buchstabe"] == sorted(a["antw"])[0][0]
             r = K.antwort("r4", st, SEED, ctx, t, 12, sorted(a["antw"])[0])
@@ -87,6 +88,55 @@ def test_r4_reise_und_waechter():
     assert laufen(CTX, hinweis=True)["neu"] == ["sternenkarte"]
     assert laufen(CTX, fehler=True)["neu"] == ["sternenkarte"]
     assert laufen({**CTX, "max": False})["neu"] == ["sternenkarte"]
+
+
+def test_r4_woche_orte_und_ruhe():
+    from datetime import datetime, timezone
+    st = K.neu()
+    ket = {"r4": st}
+    # ohne Lauf ruht die Reise: Hinweis auf Dezember, nichts an den Orten
+    info = K.kette_info("r4", st, SEED, CTX, T0, 12)
+    assert info["frei"] is False and "Dezember" in info["text"] and K.fundstueck(ket, SEED, CTX, T0, 12, "start") == []
+    # Fenster: 1.12. 8 Uhr bis 7.12. 24 Uhr
+    z = timezone.utc
+    assert K.reise_fenster(datetime(2026, 12, 1, 7, 59, tzinfo=z)) is None
+    s = K.reise_fenster(datetime(2026, 12, 1, 8, 0, tzinfo=z))
+    assert s == datetime(2026, 12, 1, 8, 0, tzinfo=z).timestamp()
+    assert K.reise_fenster(datetime(2026, 12, 7, 23, 59, tzinfo=z)) == s and K.reise_fenster(datetime(2026, 12, 8, 0, 0, tzinfo=z)) is None
+    K.tick_r4(st, datetime(2026, 12, 3, 12, tzinfo=z))
+    assert st["start"] == s
+    # Tag 1: Teil 1 am Ort „Lounge › Start“, Tag 2 noch zu
+    j1 = s + 3600
+    f = K.fundstueck(ket, SEED, CTX, j1, 9, "start")
+    assert len(f) == 1 and "Station 1 von 7" in f[0]["text"] and K.fundstueck(ket, SEED, CTX, j1, 9, "konto") == []
+    info = K.kette_info("r4", st, SEED, CTX, j1, 9)
+    assert info["tag"] == 1 and "Lounge › Start" in info["text"]
+    w = K.aufgaben("r4", SEED, CTX)[0]["antw"]
+    assert K.antwort("r4", st, SEED, CTX, j1, 9, sorted(w)[0])["code"] == "weiter"
+    info = K.kette_info("r4", st, SEED, CTX, j1 + 3600, 10)
+    assert info["frei"] is False and info["warte"] > 0 and K.fundstueck(ket, SEED, CTX, j1 + 3600, 10, "konto") == []
+    f = K.fundstueck(ket, SEED, CTX, s + D_ + 3600, 9, "konto")
+    assert len(f) == 1 and "Station 2 von 7" in f[0]["text"]
+    # Reise vorbei, nicht fertig: ruht, Stand bleibt
+    st2 = K.neu(); st2["start"], st2["teil"] = s, 3
+    info = K.kette_info("r4", st2, SEED, CTX, s + 7 * D_, 9)
+    assert info["frei"] is False and st2["teil"] == 3
+    # nächstes Jahr: neuer Lauf, Teil-Stand bleibt
+    K.tick_r4(st2, datetime(2027, 12, 2, 9, tzinfo=z))
+    assert st2["start"] == datetime(2027, 12, 1, 8, 0, tzinfo=z).timestamp() and st2["teil"] == 3
+    # fertig: kein Neustart
+    st2["fertig"], old = True, st2["start"]
+    K.tick_r4(st2, datetime(2028, 12, 2, 9, tzinfo=z))
+    assert st2["start"] == old
+    # Test für den Entwickler: Tag 1 = heute 8 Uhr
+    st3 = K.neu()
+    K.test_start(st3, datetime(2026, 6, 10, 15, tzinfo=z))
+    assert st3["start"] == datetime(2026, 6, 10, 8, tzinfo=z).timestamp()
+    K.test_start(st3, datetime(2026, 6, 10, 5, tzinfo=z))
+    assert st3["start"] == datetime(2026, 6, 9, 8, tzinfo=z).timestamp()
+
+
+D_ = 86400.0
 
 
 def test_stand_bereinigen_und_sperren():

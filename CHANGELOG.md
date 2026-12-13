@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n73] - 2026-12-13
+
+Dreiundsiebzigste next-Version nach Stabil 2026.12.1: Die Lange Reise (Rätsel 4) läuft einmal im Jahr eine Woche lang, jeden Tag ein Stern an einem anderen Ort.
+
+### Neu
+- **Die Woche:** Die Reise läuft vom 1. Dezember, 8 Uhr, sieben Tage lang. Jeden Tag ab 8 Uhr öffnet sich ein Teil, der siebte bis 24 Uhr. Außerhalb der Woche ruht sie und die Karte sagt es. Wer eine Reise nicht beendet, macht im nächsten Jahr beim selben Teil weiter.
+- **Sieben Orte:** Start, Konto, Extras, Erfolge, Meine Bilder, Mitreden, Start. Das Fundstück des Tages liegt dort. Die Karte zeigt den Tag („Tag 3 von 7“) und die Zeit bis zum nächsten Stern.
+- **Test für den Entwickler:** Im Entwickler-Modus startet ein Knopf in der Karte die Reise sofort (Tag 1 = heute ab 8 Uhr).
+
+### Hinweis
+- „Wächter der Sterne“ (Max, ohne Hinweis und Fehlversuch) gilt wie bisher.
+- Noch nicht umgesetzt aus dem Konzept: Sterne verbinden als Zeichnung, Extras flackert dreimal, Poster mit Zeichen. Die Texte der Sterne sind die bisherigen Wort-Rätsel.
+
 ## [2026.12.2n72] - 2026-12-13
 
 Zweiundsiebzigste next-Version nach Stabil 2026.12.1: Die Schatzkarte (Rätsel 3) entsteht jede Woche neu und passt zum Haus.

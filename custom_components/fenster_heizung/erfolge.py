@@ -362,6 +362,8 @@ class ErfolgeManager:
 
     def _ketten_tick(self, j) -> None:
         RK.tick_r3(self.ketten["r3"], RK.woche_key(j))
+        if self._kette_frei("r4"):
+            RK.tick_r4(self.ketten["r4"], j)
 
     def _kette_frei(self, kette: str) -> bool:
         vor = {"r2": bool(self.r1.get("fertig")), "r3": bool(self.ketten["r2"]["fertig"]), "r4": bool(self.ketten["r3"]["fertig"])}
@@ -376,6 +378,12 @@ class ErfolgeManager:
         j = dt_util.now()
         self._ketten_tick(j)
         ctx = self._ketten_ctx()
+        if aktion == "start":   # Test für den Entwickler: Reise jetzt starten
+            if kette != "r4" or self._sponsor().get("state") != "dev":
+                return {"ok": False, "code": "nicht_jetzt"}
+            RK.test_start(self.ketten["r4"], j)
+            self._save()
+            return {"ok": True, "code": "gestartet"}
         if aktion == "hinweis":
             r = RK.hinweis(kette, self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour)
         else:
