@@ -543,4 +543,12 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2cssn{flex:none;padding:3px 10px;border-radius:999px;background:rgba(127,127,127,.2);font-weight:700;font-size:.85rem}.tm2cssn.d{background:var(--teal);color:var(--on-acc,#04201d)}
 .tm2csrt{min-height:0;display:flex;flex-direction:column;gap:12px}.tm2cschips{display:flex;flex-wrap:wrap;gap:6px}.tm2cschips span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.88rem}.tm2csrt ul{margin:0;padding-left:20px;line-height:1.5;color:var(--mut)}
 .tm2gr{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.tm2gr>.card{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}.tm2gr .grv{flex:1;min-height:0;display:flex}.tm2gr .grv svg{flex:1;min-width:0;height:100%;max-height:none}.tm2gr .grv svg.grzsvg{width:100%}.tm2gr .grchk{display:none}
+/* Max-Cockpit im Tablet: drei Reiter, jeder ohne Scrollen */
+.tm2mx{flex:1;min-height:0;display:grid;gap:10px}
+.tm2mx>.lgt,.tm2mx .tm2mxr>.lgt,.tm2mx .mqrow>.lgt{margin:0;min-width:0;min-height:0;overflow:auto}
+.tm2mxn{grid-template-rows:auto minmax(0,1fr)}.tm2mxr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+.tm2mx2{grid-template-columns:repeat(2,minmax(0,1fr))}.tm2mx3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2mx .mqrow{display:contents}
+.tm2.port .tm2mx2,.tm2.port .tm2mx3,.tm2.port .tm2mxr{grid-template-columns:minmax(0,1fr)}
+
 `;

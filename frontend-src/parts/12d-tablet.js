@@ -71,7 +71,7 @@
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
   _tmMx() { if (this._mxLoad) this._mxLoad(); return `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards ? this._mqCards() : ""}`; }
   _tmBody(id) {
-    if (id === "mx") return this._tmMx();
+    if (id === "mx") return this._tm2On() ? this._tm2Mx() : this._tmMx();
     const m = this._mdList().find((x) => x.id === id);
     if (id === "st" || !m) return this._tmStart();
     if (id === "fh") return this._tmHeiz();

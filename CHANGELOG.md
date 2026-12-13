@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n73] - 2026-12-13
+
+Dreiundsiebzigste next-Version: Das Max-Cockpit im Tablet-Modus passt ohne Scrollen auf den Bildschirm.
+
+### Geändert
+- **Tablet-Modus:** Das Cockpit hat drei Reiter in der Kopfzeile, wie die anderen Module: „Jetzt“ (Woche voraus, Haus-Autopilot, Wächter), „Heizung & Klima“ (Heizplan-Assistent, Wohnklima-Zeugnis, Heizkosten) und „Rechner & Beta“ (Was wäre, wenn …, Beta-Kanal). Hochkant stehen die Karten untereinander. Die Karte „Wo erscheint das Cockpit?“ gibt es im Tablet nur noch im Tablet-Menü unter Anzeige.
+
 ## [2026.12.2n72] - 2026-12-13
 
 Zweiundsiebzigste next-Version: Der Cockpit-Knopf im Tablet-Modus funktioniert.
