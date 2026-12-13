@@ -314,7 +314,9 @@ const modSt = (m) => (!m ? "" : m.num0 ? m.stage || "dev" : m.addon ? m.stage ||
 const STG = { dev: { t: "In Entwicklung", h: "In Entwicklung", c: "dvl" }, beta: { t: "Beta", h: "Beta-Version", c: "beta" }, vorab: { t: "Vorabversion", h: "Vorabversion", c: "vab" }, stabil: { t: "Stabil", h: "Stabil", c: "stb" } };
 const MOD_SET = { ef: { act: "efxopen", txt: "Kacheln, Entitäten, Flussarten, Bilder und Kopfbereich" }, sp: { act: "spxopen", txt: "Prognose-Quelle und Ertragssensor für den Vergleich" }, wa: { act: "mdbeta", txt: "Termine legst du direkt in Modul 15 unter „Termine“ an – Betriebsstunden und Erinnerungen folgen" }, bt: { act: "mdbeta", txt: "Modi, Zeitplan und Ladestand-Grenzen (in Entwicklung)" }, dt: { act: "tfxopen", txt: "Preisquelle, Stufen, Endpreis, Vergleichspreis, Fenster je Gerät, Preisalarm und Daten prüfen" }, sf: { act: "sfxopen", txt: "Melderarten, Alarm-Aktionen, Batterie, Prüf-Erinnerung und Meldungen (Melder und Grundriss unter Einstellungen im Modul)" }, pl: { act: "mdbeta", txt: "Pumpe und Heizung nach Überschuss und Preis (in Entwicklung)" }, wx: { act: "wxsopen", txt: "Grenzwerte, Vorwarnung, Aktionen, Fenster-Erinnerung und Meldungen" }, ga: { act: "mdbeta", txt: "Zonen, Zeitplan, Wetter-Check und Bodenfeuchte (Beta)" }, ev: { act: "mdevset", txt: "Fahrzeuge mit eigenen Sensoren, Wallbox-Sensoren" }, gs: { act: "mdgs", txt: "Geräte, Batteriekosten, Prognose und Meldungen" }, lu: { act: "mdbeta", txt: "Raumluft-Übersicht, KWL und CO₂ (in Entwicklung)" }, rb: { act: "mdbeta", txt: "Sonnenstand, Hitzeschutz und Heizbedarf (in Entwicklung)" }, wp: { act: "mdbeta", txt: "Laufzeit, Takten und Abtauen (in Entwicklung)" }, fh: { act: "fhset", txt: "Sommermodus, Wetter-Absenkung, PV-Überschuss und Preise" }, ww: { act: "mdsetup", txt: "Speicher, Wärmeerzeuger, Zirkulation, Legionellenschutz" }, en: { act: "mdensetup", txt: "Solaranlagen, Netz, Batterie, Hausverbrauch" } };
 /* Elektroauto: Marken (nur als Beschriftung), Karosserieformen und Farben der Zeichnung */
-const EV_BRANDS = ["Mercedes-Benz", "Audi", "VW", "BYD", "BMW", "Andere"];
+/* Richtwerte: üblicher Verbrauch je Lauf in kWh für die Empfehlung „Beste Zeit“ in Modul 16 */
+const SP_NEED = { washer: 1, dryer: 2, dishwasher: 1, car: 3, boiler: 1.5 };
+const EV_BRANDS = ["Mercedes-Benz", "Audi", "VW", "BYD", "BMW", "Škoda", "Tesla", "Hyundai", "Kia", "Renault", "Cupra", "Seat", "Volvo", "Polestar", "Opel", "Ford", "Porsche", "Andere"];
 const EV_BODIES = { limousine: "Limousine", suv: "SUV", kombi: "Kombi", kompakt: "Kompakt" };
 const EV_COLORS = { blue: ["Blau", "#4f86e8", "#2f5fc4", "#152f6b", "#0a1740"], red: ["Rot", "#ef5a5a", "#c62828", "#6e1212", "#3b0a0a"], white: ["Weiß", "#ffffff", "#e5e8ee", "#aab2bf", "#6b7280"], black: ["Schwarz", "#4b5563", "#1f2937", "#0b0f14", "#000000"], silver: ["Silber", "#e5e7eb", "#b6bcc7", "#7b8494", "#4b5563"], green: ["Grün", "#4fae7a", "#2a7d52", "#12402a", "#0a2619"] };
 const EV_SHAPES = {
@@ -818,7 +820,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b29";
+const FE_VER = "2026.12.2b30";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -931,7 +933,7 @@ button.rico::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18p
 .green{--c:var(--green)}.amber{--c:var(--amber)}.slate{--c:var(--slate)}.gray{--c:var(--gray)}
 .sw{width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on{background:var(--teal)}.sw.on::after{left:23px}
+.sw.on{background:var(--teal)}.sw.on::after{left:23px}.sw.dis{opacity:.45;cursor:pointer}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .box{border-radius:14px;padding:11px 12px;background:color-mix(in srgb,var(--c,var(--gray)) 12%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--gray)) 30%,transparent);min-width:0}
 .box .t{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--mut)}
@@ -11375,7 +11377,8 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="sh"><div><b>${esc(x.name)}</b><span>Fahrzeug · Modul 8</span></div><button class="ibtn" data-act="wbrvdone" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="evprev">${this._evNew() ? this._evCarport(d, this._evNow(d), 760, 250, { sfx: "sh", sx: 760 - 610, s: 0.86 }) : this._evScene(d).replace(/(id="|url\(#)ev/g, "$1evm")}</div>
       <div class="mut sm" style="margin:8px 0 4px">Name</div><input class="otxt" type="text" maxlength="30" data-f="wbvn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name des Fahrzeugs">
-      <div class="mut sm" style="margin:8px 0 4px">Marke (nur Beschriftung)</div><div class="gschips">${EV_BRANDS.map((b) => `<button class="gsch ${L.brand === b ? "sel" : ""}" data-act="wbrvbrand" data-v="${x.id}" data-k="${esc(b)}" aria-pressed="${L.brand === b}">${esc(b)}</button>`).join("")}</div>
+      <div class="mut sm" style="margin:8px 0 4px">Marke (nur Beschriftung)</div><div class="gschips">${EV_BRANDS.map((b) => { const on = L.brand === b || (b === "Andere" && L.brand && !EV_BRANDS.includes(L.brand)); return `<button class="gsch ${on ? "sel" : ""}" data-act="wbrvbrand" data-v="${x.id}" data-k="${esc(b)}" aria-pressed="${on}">${esc(b)}</button>`; }).join("")}</div>
+      ${L.brand && !EV_BRANDS.slice(0, -1).includes(L.brand) ? `<input class="otxt" type="text" maxlength="20" data-f="wbvb" data-v="${x.id}" value="${esc(L.brand === "Andere" ? "" : L.brand)}" placeholder="Eigene Marke" aria-label="Eigene Marke" style="margin-top:6px">` : ""}
       <div class="mut sm" style="margin:6px 0 4px">Modell (optional)</div><input class="otxt" type="text" maxlength="30" data-f="wbvm" data-v="${x.id}" value="${esc(x.model || "")}" placeholder="z. B. Modellname" aria-label="Modell">
       <div class="mut sm" style="margin:8px 0 4px">Form der Zeichnung</div><div class="gschips">${Object.entries(EV_BODIES).map(([k, t]) => `<button class="gsch ${L.body === k ? "sel" : ""}" data-act="wbrvbody" data-v="${x.id}" data-k="${k}" aria-pressed="${L.body === k}">${t}</button>`).join("")}</div>
       <div class="mut sm" style="margin:6px 0 4px">Farbe</div><div class="gschips">${Object.entries(EV_COLORS).map(([k, col]) => `<button class="evsw ${L.color === k ? "sel" : ""}" data-act="wbrvcol" data-v="${x.id}" data-k="${k}" style="--c:${col[2]};--c2:${col[1]}" aria-label="${col[0]}" aria-pressed="${L.color === k}" title="${col[0]}"></button>`).join("")}</div>
@@ -11571,9 +11574,9 @@ class FensterHeizungPanel extends HTMLElement {
     if (f === "wbvp") { const c = this._wb(); this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === t.dataset.v ? { ...x, person: t.value || "" } : x)) }, true); this._renderModal(); return true; }
     if (f === "wbpdfct" || f === "wbpdfname") { const c = this._wb(), p = { ...(c.pdf || { ct: 30, name: "" }) }; if (f === "wbpdfct") { const v = parseFloat(String(t.value).replace(",", ".")); if (isFinite(v)) p.ct = Math.max(0, Math.min(200, v)); } else p.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 60); this._wbSave({ pdf: p }); this._renderModal(); return true; }
     if (f === "wbvky") { const c = this._wb(), v = parseInt(String(t.value).replace(/\D/g, ""), 10); this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === t.dataset.v ? { ...x, kmYear: isFinite(v) ? Math.max(0, Math.min(200000, v)) : 0 } : x)) }, true); this._renderModal(); return true; }
-    if (f === "wbvn" || f === "wbvm" || f === "wbvc" || f === "wbve") {
+    if (f === "wbvn" || f === "wbvm" || f === "wbvb" || f === "wbvc" || f === "wbve") {
       const c = this._wb(), id = t.dataset.v, clean = (v, n) => String(v || "").replace(/[<>"'&]/g, "").slice(0, n);
-      const fn = f === "wbvn" ? (x) => ({ ...x, name: clean(t.value, 30).trim() || x.name }) : f === "wbvm" ? (x) => ({ ...x, model: clean(t.value, 30) })
+      const fn = f === "wbvn" ? (x) => ({ ...x, name: clean(t.value, 30).trim() || x.name }) : f === "wbvm" ? (x) => ({ ...x, model: clean(t.value, 30) }) : f === "wbvb" ? (x) => ({ ...x, brand: clean(t.value, 20).trim() || "Andere" })
         : f === "wbvc" ? (x) => { const v = parseFloat(String(t.value).replace(",", ".")); return { ...x, cap: isFinite(v) && v > 0 ? Math.round(Math.max(10, Math.min(150, v)) * 10) / 10 : 0 }; }
         : (x) => ({ ...x, ent: { ...(x.ent || {}), [t.dataset.k]: t.value || "" } });
       this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === id ? fn(x) : x)) }, f === "wbve");
@@ -12753,6 +12756,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "gstyp") { const d = G.devices[i]; if (d) { const old = GS_TYP[d.typ || this._gsTyp(d)], nw = GS_TYP[k]; if (old && d.thr === old.thr && d.end === old.end || d.thr === 20 && d.end === 5) { d.thr = nw.thr; d.end = nw.end; } d.typ = k; this._gsTp = -1; this._mdSave(); this._renderModal(); } }
     else if (a === "gsdopen") { const o = (this._gsOpen = this._gsOpen || new Set()); if (o.has(i)) o.delete(i); else o.add(i); this._gsTp = -1; this._renderModal(); }
     else if (a === "gstp") { this._gsTp = this._gsTp === i ? -1 : i; this._renderModal(); }
+    else if (a === "gsperm") { const d = G.devices[i]; if (d) { d.perm = !d.perm; this._mdSave(); this._renderModal(); this._gsLoad(true); } }
     else if (a === "gsrec") { const d = G.devices[i], T = d && GS_TYP[this._gsTyp(d)]; if (T) { d.thr = T.thr; d.end = T.end; this._mdSave(); this._renderModal(); } }
   }
   _gsChange(t) {
@@ -12814,6 +12818,7 @@ class FensterHeizungPanel extends HTMLElement {
         <label class="gsdl">Gerätetyp</label><button class="gstyb" data-act="gstp" data-i="${i}" aria-expanded="${this._gsTp === i}">${this._gx(hd, 34)}<span><b>${T.n}</b>${T.d ? `<small>${T.d}</small>` : ""}</span><u>${this._gsTp === i ? "Schließen" : "Ändern"}</u></button>${pick}
         <label class="gsdl">Leistungssensor</label>${this._wzSel(pw, d.ent, "gsent", `data-i="${i}" data-k="ent"`, "– Leistungssensor wählen –", /wasch|trockn|sp(ü|u)l|geschirr|thermomix|cookit|kaffee|power|leistung|verbrauch/i)}${live}
         <div class="gsnums"><label>Startschwelle<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="thr" value="${d.thr}" min="1" max="500"><u>W</u></span></label><label>Ende nach<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="end" value="${d.end}" min="1" max="120"><u>min</u></span></label></div>${rec}
+        ${(() => { const sd = ((this._gsD && this._gsD.devices) || []).find((x) => x.id === d.id); return `<div class="vrow"><span>Läuft dauerhaft, nicht verschiebbar<small class="mut" style="display:block">Für Aquarium, Pflanzenlicht und andere Dauerverbraucher. Es gibt dann keine Startzeit-Empfehlung, Verbrauch und Kosten zählen weiter.</small></span><button class="sw ${d.perm ? "on" : ""}" data-act="gsperm" data-i="${i}" aria-pressed="${!!d.perm}" aria-label="Läuft dauerhaft, nicht verschiebbar"></button></div>${!d.perm && sd && sd.perm_hint ? `<div class="gsrec">${ic("info", 14)}<span>Dieses Gerät läuft seit über 20 Stunden am Stück. Ist es ein Dauerverbraucher?</span><button class="lnk" data-act="gsperm" data-i="${i}">Ja, so einstellen</button></div>` : ""}`; })()}
         <div class="gsdft"><button class="btn2 sm" data-act="gsdel" data-i="${i}">${ic("trash", 15)} Gerät entfernen</button></div></div></div>`;
     }).join("");
   }
@@ -14120,7 +14125,7 @@ class FensterHeizungPanel extends HTMLElement {
   _hzCfg() {
     const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}, b = l.bub || {}, known = Object.keys(HZ_NAMES), o = (Array.isArray(l.order) ? l.order : []).filter((x) => known.includes(x));
     return {
-      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
+      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), batthr: l.batthr && typeof l.batthr === "object" ? Object.fromEntries(Object.entries(l.batthr).filter(([, v]) => Number.isFinite(v))) : {}, open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
       order: [...o, ...known.filter((x) => !o.includes(x))], hidden: (Array.isArray(l.hidden) ? l.hidden : []).filter((x) => known.includes(x)),
       bub: { ids: (Array.isArray(b.ids) ? b.ids : HZ_BUB_DEF).filter((x) => HZ_BUBS.includes(x)).slice(0, 8), warn: b.warn !== false, tap: b.tap === "module" ? "module" : "block" },
     };
@@ -14157,6 +14162,8 @@ class FensterHeizungPanel extends HTMLElement {
     const E = this._hass.entities || {};
     return (e) => skip.has(e) || (E[e] || {}).platform === "battery_sim";
   }
+  /* Schwelle je Akku in Prozent: Standard 15 %, einstellbar (z. B. NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen) */
+  _hzBatThr(e) { const t = (this._hzCfg().batthr || {})[e]; return typeof t === "number" ? t : 15; }
   _hzHints() {
     const H = this._hass, st = H.states, out = [], o = this._out();
     this._hzWin().forEach((w) => { const m = Math.round((Date.now() - w.since) / 60000); if (m >= 15) out.push({ k: `win:${w.name}`, since: w.since, i: "windowOpen", t: `${esc(w.name)}: Fenster seit ${this._hzSince(new Date(w.since).toISOString())} offen`, s: o.t != null ? `Außen ${num(o.t, 0)} °C` : "", r: "jetzt", c: "wa", mod: "fh" }); });
@@ -14175,7 +14182,7 @@ class FensterHeizungPanel extends HTMLElement {
       if (nb >= 3) return; const s = st[e], a = s.attributes || {};
       if (a.device_class !== "battery" || skip(e)) return;
       if (e.startsWith("binary_sensor.") && a.device_class === "battery" && s.state === "on") { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: "Batterie wechseln", r: "", c: "wa" }); }
-      else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= 15) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }
+      else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= this._hzBatThr(e)) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }
     });
     try { const sp = this._spnS(); if (this._admin() && sp.soon) out.push({ k: "spn", src: "Sponsor", i: "heart", t: sp.soon === 1 ? "Ein Sponsor-Schlüssel läuft bald ab" : `${sp.soon} Sponsor-Schlüssel laufen bald ab`, s: "Unter Einstellungen, Sponsor-Bereich verlängern", r: "bald", c: this._hzNew() ? "in" : "wa" }); } catch (_) { /* egal */ }
     this._adHints().forEach((h) => out.push(h));
@@ -14183,14 +14190,15 @@ class FensterHeizungPanel extends HTMLElement {
     if (this._hzNew()) { this._hzWarnX().forEach((h) => out.push(h)); const ff = this._hzFrostFc(); if (ff) out.push({ k: "frostfc", i: "snow", t: "Frost heute Nacht", s: `ab ${ff.at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} · bis ${num(ff.min, 0)} °C`, r: "heute", c: "wa", blk: "wetter", src: "Wetter", hd: "weather", frost: true }); }
     const rank = { bad: 0, wa: 1 }; return out.sort((a, b) => (rank[a.c] ?? 2) - (rank[b.c] ?? 2));
   }
-  _hzBatBtn(h) { return h.bat && this._admin() ? `<button class="hzzb q hzbno" data-act="hzbatoff" data-k="${esc(h.bat)}" aria-label="Diesen Akku nie melden">Nie melden</button>` : ""; }
+  _hzBatBtn(h) { return h.bat && this._admin() ? `<button class="hzzb q hzbno" data-act="hzbatoff" data-k="${esc(h.bat)}" aria-label="Diesen Akku nie melden">Nie melden</button>${h.bat.startsWith("sensor.") && this._hzBatThr(h.bat) > 5 ? `<button class="hzzb q hzbno" data-act="hzbatlow" data-k="${esc(h.bat)}" aria-label="Diesen Akku erst ab 5 Prozent melden">Erst ab 5 %</button>` : ""}` : ""; }
   /* Einstellungen der Startseite: abgeschaltete Akku-Hinweise wieder einschalten */
-  _hzBatRows(off, adm) {
+  _hzBatRows(off, adm, thr) {
     const st = this._hass.states;
+    const thrRows = Object.entries(thr || {}).map(([e, v]) => `<div class="vrow"><span>${esc(st[e] ? this._wzName(e) : e)}<small class="mut" style="display:block;overflow-wrap:anywhere">${esc(e)} · meldet ab ${v} %</small></span><span class="gschips" style="margin:0">${[5, 10, 15, 20].map((p) => `<button class="gsch ${v === p ? "sel" : ""}" data-act="hzbatthr" data-k="${esc(e)}" data-v="${p}" aria-pressed="${v === p}" ${adm ? "" : "disabled"}>${p} %</button>`).join("")}</span></div>`).join("");
     const rows = off.map((e) => `<div class="vrow"><span>${esc(st[e] ? this._wzName(e) : e)}<small class="mut" style="display:block;overflow-wrap:anywhere">${esc(e)}</small></span><button class="hzzb" data-act="hzbaton" data-k="${esc(e)}" ${adm ? "" : "disabled"}>Wieder melden</button></div>`).join("");
     return `<div class="lsec" style="margin-top:12px">${ic("alert", 15)}Akku-Hinweise</div>
-      <div class="mut sm" style="margin:0 0 4px">Gemeldet werden Batterien ab 15 % abwärts. Speicher bleiben außen vor: battery_sim und die bei Energie und E-Auto eingetragenen Ladestände.</div>
-      ${rows || `<div class="mut sm">Kein Akku abgeschaltet. Das geht mit „Nie melden“ direkt am Hinweis.</div>`}`;
+      <div class="mut sm" style="margin:0 0 4px">Gemeldet werden Batterien ab 15 % abwärts, je Akku mit eigener Schwelle (z. B. bei NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen). „Nie melden“ gilt dauerhaft für diesen Akku. Speicher bleiben außen vor: battery_sim und die bei Energie und E-Auto eingetragenen Ladestände.</div>
+      ${thrRows ? `<div class="mut sm" style="margin:8px 0 2px">Eigene Schwelle</div>${thrRows}<div class="mut sm" style="margin:8px 0 2px">Abgeschaltet</div>` : ""}${rows || `<div class="mut sm">Kein Akku abgeschaltet. Das geht mit „Nie melden“ direkt am Hinweis.</div>`}`;
   }
   /* Kachel je aktives Modul */
   _hzTile(m) {
@@ -14332,6 +14340,14 @@ class FensterHeizungPanel extends HTMLElement {
       if (this._cfgOk) this._toast(off ? "Wird nicht mehr gemeldet. Rückgängig unter Darstellung › Startseite" : "Wird wieder gemeldet");
       return;
     }
+    if (a === "hzbatlow" || a === "hzbatthr") {
+      if (!this._admin() || !k) return;
+      const v = a === "hzbatlow" ? 5 : parseInt(b.dataset.v, 10), t = { ...this._hzCfg().batthr };
+      if (!(v >= 1 && v <= 50) || v === 15) delete t[k]; else t[k] = v;
+      this._hzSave({ batthr: t });
+      if (this._cfgOk) this._toast(a === "hzbatlow" ? "Meldet erst ab 5 %. Ändern unter Darstellung › Startseite" : "Schwelle geändert");
+      return;
+    }
     if (a === "hzopen") { this._modal = { type: "hzset" }; this._renderModal(); return; }
     if (a === "hzbubopen") { this._modal = { type: "hzbub" }; this._renderModal(); return; }
     if (a === "hzback") { this._modal = { type: "hzset" }; this._renderModal(); return; }
@@ -14390,7 +14406,7 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="vrow"><span>Beim Öffnen zeigen<small class="mut" style="display:block">Gilt, wenn du das Dashboard in Home Assistant neu öffnest. Ein Direktlink mit <code>?modul=</code> öffnet sein Modul.</small></span><span class="gschs">${chip("hzopenm", "start", "Start", c.open === "start")}${chip("hzopenm", "last", "Letztes Modul", c.open === "last")}</span></div>
       <div class="vrow"><span>Begrüßung mit Namen<small class="mut" style="display:block">Vorname des angemeldeten Benutzers.</small></span>${sw("greet", c.greet, "Begrüßung mit Namen")}</div>
       ${this._hzLookRows(c, sw, chip)}
-      ${this._hzBatRows(c.batoff, adm)}
+      ${this._hzBatRows(c.batoff, adm, c.batthr)}
       <div class="lsec" style="margin-top:12px">${ic("shield", 15)}Alarm</div>
       ${alarms.length ? this._wzSel(alarms, c.alarm, "hzsel", "", "– automatisch –") : `<div class="mut sm">Keine Alarmanlage in Home Assistant gefunden. Der Block bleibt dann weg.</div>`}
       <div class="vrow"><span>Alarm schalten erlauben<small class="mut" style="display:block">Zeigt Knöpfe für Unscharf, Abwesend und Zu Hause. Jedes Schalten wird bestätigt. Das schaltet echte Geräte.</small></span>${sw("ctl", c.ctl, "Alarm schalten erlauben")}</div>
@@ -16487,7 +16503,7 @@ class FensterHeizungPanel extends HTMLElement {
     const seg = `<div class="tm2seg tm2dseg">${[["today", "Heute"], ["tomorrow", "Morgen"]].map(([k, l]) => `<button class="${day === k ? "sel" : ""}" data-act="spxday" data-k="${k}" aria-pressed="${day === k}">${l}</button>`).join("")}</div>`;
     const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
     const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
-    const B = S.best, devs = this._spDevs(), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
+    const B = S.best, devs = this._spDevs(B ? B.kwh * C.cf : null), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
     const best = B ? `<div class="card tm2spb">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
       : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
     return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
@@ -27408,15 +27424,17 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         s: C.acc == null ? "Braucht Ertragssensor und einige Tage" : `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"} · Ertrag im Mittel ${S.dev == null ? "–" : (S.dev >= 0 ? f1(S.dev) + " % über" : f1(-S.dev) + " % unter")} der Prognose` },
     ];
     if (!C.night) T.push({ g: "balcony", c: "#facc15", l: "Noch zu erwarten", v: f1(C.rest), u: "kWh", s: `bis etwa ${C.H1} Uhr` });
-    if (S.best) T.push({ g: this._spDevs()[0] ? this._spDevs()[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh · gut für Waschen und Laden` });
+    if (S.best) { const dv = this._spDevs(S.best.kwh * C.cf); T.push({ g: dv[0] ? dv[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh${dv.length ? " · gut für Waschen und Laden" : ""}` }); }
     return `<div class="sptiles">${T.map((o) => this._spTile(o)).join("")}</div>`;
   }
   /* Geräte, die sich in der besten Zeit lohnen (nur Module, die an sind) */
-  _spDevs() {
-    const out = [], seen = new Set();
-    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g)) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
-    if (this._m3Has("ev")) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
-    if (this._m3Has("ww")) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
+  /* Geräte für „Beste Zeit“. Mit kwh (erwartete Sonne im besten Fenster) zählt ein Gerät nur, wenn die Sonne mindestens die Hälfte seines
+     üblichen Verbrauchs je Lauf deckt, mindestens aber 0,5 kWh (Richtwerte in SP_NEED); sonst gäbe es bei 0,2 kWh Sonne keine Empfehlung. */
+  _spDevs(kwh) {
+    const out = [], seen = new Set(), ok = (need) => kwh == null || kwh >= Math.max(0.5, need * 0.5);
+    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g) && ok(SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
+    if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
+    if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
     return out.slice(0, 4);
   }
   /* ---------------- C · Tageskurve ---------------- */
@@ -27433,7 +27451,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const nh = C.nh, nowH = Math.floor(nh);
     let ah = "";
     if (A) { const ap = []; for (let h = h0; h <= Math.min(nowH, h1 - 1); h++) ap.push([X(h + .5), Y(A[h] || 0)]); if (ap.length > 1) { const l = smooth(ap); ah = `<path d="${l} L${ap[ap.length - 1][0].toFixed(1)},${y1} L${ap[0][0].toFixed(1)},${y1} Z" class="spaa"/><path d="${l}" class="spal"/><circle cx="${ap[ap.length - 1][0].toFixed(1)}" cy="${ap[ap.length - 1][1].toFixed(1)}" r="4.5" fill="#fff"/>`; } }
-    const bd = S.best && ((day === "today" && S.best_day === "today") || (day === "tomorrow" && S.best_day === "tomorrow")) ? S.best : null, devs = this._spDevs();
+    const bd = S.best && ((day === "today" && S.best_day === "today") || (day === "tomorrow" && S.best_day === "tomorrow")) ? S.best : null, devs = this._spDevs(bd ? bd.kwh * C.cf : null);
     const best = bd ? `<rect x="${X(bd.from).toFixed(1)}" y="${y0}" width="${(X(bd.to) - X(bd.from)).toFixed(1)}" height="${y1 - y0}" class="spbz"/><rect x="${X(bd.from).toFixed(1)}" y="${y0}" width="${(X(bd.to) - X(bd.from)).toFixed(1)}" height="3" fill="#4ade80"/>` : "";
     /* Beschriftung und Geräte über den Kurven, mit Hintergrund, damit nichts verdeckt wird */
     const bw = bd ? Math.max(nar ? 96 : 118, devs.slice(0, 3).length * 28 + 12) : 0, bx = bd ? (X(bd.from) + X(bd.to)) / 2 - bw / 2 : 0;
@@ -27707,7 +27725,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _tfIsTomorrow(ts) { const t = new Date(); t.setHours(24, 0, 0, 0); return ts * 1000 >= t.getTime(); }
   _tfWhen(ts) { return (this._tfIsTomorrow(ts) ? "morgen " : "") + this._tfHm(ts); }
   _tfLv(ct, avg, C) { if (ct == null || avg == null) return ""; if (ct < 0) return "neg"; if (ct <= avg - C.down) return "cheap"; if (ct >= avg + C.up) return "dear"; return "normal"; }
-  _tfCol(lv) { return ({ cheap: "#22c55e", normal: "#f59e0b", dear: "#ef4444", neg: "#3b82f6" })[lv] || "#64748b"; }
+  _tfCol(lv) { return ({ cheap: "#22c55e", normal: "#94a3b8", dear: "#ef4444", neg: "#3b82f6" })[lv] || "#64748b"; }
   _tfName(lv) { return ({ cheap: "Günstig", normal: "Normal", dear: "Teuer", neg: "Negativ" })[lv] || "–"; }
   _tfCt(v, d = 1) { return v == null || !isFinite(v) ? "–" : num(v, d); }
   /* Tagesschnitt je Kalendertag (gewichtet), damit morgen nach seinem eigenen Schnitt gefärbt wird */
@@ -27797,7 +27815,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _tfDays(S) {
     const res = this._tfView || S.cfg.res || "q", q = (S.series || []).some((x) => x.d < 3600), sun = !!this._tfSun(), wk = (S.week || []).length >= 2;
     const d0 = new Date(); d0.setHours(0, 0, 0, 0); const end = (S.series || []).length ? S.series[S.series.length - 1].s + S.series[S.series.length - 1].d : null;
-    const leg = [["cheap", "günstig"], ["normal", "normal"], ["dear", "teuer"], ["neg", "negativ"]].map(([k, t]) => `<span><i style="background:${this._tfCol(k)}"></i>${t}</span>`).join("") + (sun ? `<span><i class="sn"></i>Sonne (Modul 16)</span>` : "");
+    const leg = [["cheap", "günstig"], ["normal", "normal"], ["dear", "teuer"], ["neg", "negativ"]].map(([k, t]) => `<span><i style="background:${this._tfCol(k)}"></i>${t}</span>`).join("") + (sun ? `<span><i class="sn"></i>${ic("sun", 12)}Sonne (Modul 16)</span>` : "");
     const M = S.tomorrow, T = S.today;
     return `<div class="card"><div class="wxtlh"><h2>${ic("chart", 18)}Heute und morgen</h2>${q || wk ? `<div class="seg wxseg">${q ? `<button class="${res === "q" ? "sel" : ""}" data-act="tfxview" data-k="q">15 Min.</button>` : ""}<button class="${res === "h" ? "sel" : ""}" data-act="tfxview" data-k="h">Stunden</button>${wk ? `<button class="${res === "w" ? "sel" : ""}" data-act="tfxview" data-k="w">Woche</button>` : ""}</div>` : ""}</div>
       ${res === "w" && wk ? this._tfWeek(S) : this._tfBand(S, { from: d0.getTime() / 1000, to: end, res, best: S.best_tomorrow || S.best, sun: true, h: 190 })}
@@ -28682,7 +28700,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const head = `<span class="sxi${o.off ? " mdsoff" : ""}">${ic(o.icon, 20)}</span><span class="sxt"><b>${esc(o.name)} <i class="stmn mdsd">${esc(o.tag)}</i></b><small><span class="mdsd">${o.sub}</span>${st}</small></span>${o.chip || ""}`;
     const main = o.act && !o.off ? `<button class="sxrow mdsb" data-act="${o.act}"${o.k ? ` data-k="${esc(o.k)}"` : ""}>${head}<span class="sxg">${ic("chev", 16)}</span></button>`
       : `<div class="sxrow mdsb mdsx">${head}</div>`;
-    const tog = o.tog && adm ? `<span class="mdsep"></span><button class="sw ${o.on ? "on" : ""}" data-act="mdtog" data-k="${esc(o.id)}" aria-pressed="${!!o.on}" aria-label="${esc(o.tag)} ${o.on ? "ausschalten" : "einschalten"}"></button>`
+    const tog = o.tog && adm ? `<span class="mdsep"></span><button class="sw ${o.on ? "on" : ""}${o.lock ? " dis" : ""}" data-act="mdtog" data-k="${esc(o.id)}" aria-pressed="${!!o.on}" ${o.lock ? `title="Nur für Sponsoren" aria-label="${esc(o.tag)} nur für Sponsoren"` : `aria-label="${esc(o.tag)} ${o.on ? "ausschalten" : "einschalten"}"`}></button>`
       : o.tog === false ? `<span class="mdsep"></span><span class="mdsnt"></span>` : "";
     return `<div class="mdsr${o.off ? " off" : ""}">${main}${tog}</div>`;
   }
@@ -28694,12 +28712,13 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const keep = (stage, id) => !F || (F === "pr" ? !!prob[id] : F === stage);
     /* Modul 0 steht nicht in MODS */
     const gr = { n: 0, id: "gr", icon: "home", name: "Haus & Grundriss", on: s.on.gr !== false, stage: "bt", sub: "Ein Bauplan für alle Module", chip: `<em class="sxc ${STG.dev ? STG.dev.c : ""}">${STG.dev ? STG.dev.t : "In Entwicklung"}</em>`, status: "In Entwicklung" };
-    const list = [gr, ...MODS.map((m) => ({ n: m.n, id: m.id, m, icon: m.icon, name: m.name, on: this._stIsOn(m), stage: this._mdsStage(m), sub: esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act }))];
+    const lockOf = (m) => !!m.sponsor && !this._spnS().active;  /* Sponsor-Modul ohne aktiven Schlüssel: sichtbar, aber ausgegraut */
+    const list = [gr, ...MODS.map((m) => ({ n: m.n, id: m.id, m, lock: lockOf(m), icon: m.icon, name: m.name, on: this._stIsOn(m) && !lockOf(m), stage: this._mdsStage(m), sub: lockOf(m) ? (this._stIsOn(m) ? "Eingeschaltet, wartet auf Sponsor-Freischaltung" : "Nur für Sponsoren") : esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: lockOf(m) ? "Nur für Sponsoren" : statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act }))];
     gr.act = "mdgo"; gr.k = "gr";
     const ads = this._adMods().map((m) => ({ n: m.n, id: m.id, icon: m.icon, name: m.name, on: true, stage: STG[m.stage] && m.stage !== "stabil" ? "bt" : "st", sub: esc((this._adDef(m.aid) || {}).settingsTxt || m.tag || ""), chip: `<em class="sxc ${STG[m.stage] ? STG[m.stage].c : ""}">Addon</em>`, status: "Addon", act: "adxset", k: m.aid, ver: m.ad && m.ad.version, addon: true }));
     const onL = list.filter((x) => x.on).concat(ads).sort((a, b) => a.n - b.n), offL = list.filter((x) => !x.on);
     const rowOf = (x) => this._mdsRow({ id: x.id, icon: x.icon, name: x.name, tag: `Modul ${x.n}${x.ver ? " · v" + x.ver : MV[x.id] ? " · v" + MV[x.id].v : ""}`, sub: x.sub, status: x.status, chip: x.chip,
-      act: x.act, k: x.k, on: x.on, off: !x.on, tog: x.addon ? undefined : x.id === "fh" ? false : true });
+      act: x.act, k: x.k, on: x.on, off: !x.on, lock: x.lock, tog: x.addon ? undefined : x.id === "fh" ? false : true });
     const onShow = onL.filter((x) => keep(x.stage, x.id)), offShow = offL.filter((x) => keep(x.stage, x.id));
     const nPr = Object.keys(prob).length, core = MODS.filter((m) => !m.beta && this._stIsOn(m)), done = core.filter((m) => this._stDone(m.id)).length;
     const seg = [["", "Alle"], ["st", "Stabil"], ["bt", "Beta & Entwicklung"], ["pr", `Probleme${nPr ? " " + nPr : ""}`]].map(([k, t]) => `<button class="${F === k ? "sel" : ""}" data-act="mdsf" data-k="${k}" aria-pressed="${F === k}">${t}</button>`).join("");
