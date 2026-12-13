@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n76] - 2026-12-13
+
+Sechsundsiebzigste next-Version: die sechs kleinen Verbesserungen aus dem Hotfix 2026.12.1.11.
+
+### Neu
+- **Modul 8 · Automarken:** Škoda, Tesla, Hyundai, Kia, Renault, Cupra, Seat, Volvo, Polestar, Opel, Ford und Porsche stehen zusätzlich zur Auswahl. Bei „Andere“ lässt sich eine eigene Marke eintragen (bis 20 Zeichen).
+- **Modul 4 · „Läuft dauerhaft, nicht verschiebbar“:** Je Gerät einstellbar. Solche Geräte (Kühlschrank, Pumpe, Router) bekommen keine Verschiebe-Empfehlung mehr und zählen nicht in die Tarif-Fenster. Läuft ein Gerät im Schnitt länger als 20 Stunden am Stück, schlägt die App die Einstellung selbst vor.
+- **Startseite · Akku-Schwelle je Melder:** Statt der festen 15 % lässt sich je Akku eine eigene Schwelle wählen (5, 10, 15 oder 20 %), z. B. für NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen. Direkt am Hinweis gibt es „Erst ab 5 %“. „Nie melden“ gilt weiterhin dauerhaft je Akku.
+
+### Geändert
+- **Modul 16 · Startempfehlung:** Eine Empfehlung für Waschmaschine, Trockner, Spülmaschine, Auto oder Boiler erscheint nur noch, wenn die erwartete Sonnenmenge mindestens die Hälfte des Bedarfs je Lauf deckt (mindestens 0,5 kWh). Sonst entfällt der Hinweis „gut für Waschen und Laden“.
+- **Hausfluss (Modul 19):** Ohne Sponsor-Schlüssel ist der Schalter ausgegraut und mit „Nur für Sponsoren“ beschriftet. Ein Tipp öffnet weiterhin den Sponsor-Dialog.
+- **Modul 14 · Preisdiagramm:** „Normal“ ist jetzt graublau, „Sonne“ bleibt gold. Die Legende nennt „Sonne (Modul 16)“.
+
 ## [2026.12.2n75] - 2026-12-13
 
 Fünfundsiebzigste next-Version: Die drei Korrekturen aus dem Hotfix 2026.12.1.10 (Solar-Prognose, Gerätestrom-Preis, Tarif-Vergleich) gelten jetzt auch hier.
