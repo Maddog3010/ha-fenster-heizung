@@ -26,7 +26,7 @@
   _tfIsTomorrow(ts) { const t = new Date(); t.setHours(24, 0, 0, 0); return ts * 1000 >= t.getTime(); }
   _tfWhen(ts) { return (this._tfIsTomorrow(ts) ? "morgen " : "") + this._tfHm(ts); }
   _tfLv(ct, avg, C) { if (ct == null || avg == null) return ""; if (ct < 0) return "neg"; if (ct <= avg - C.down) return "cheap"; if (ct >= avg + C.up) return "dear"; return "normal"; }
-  _tfCol(lv) { return ({ cheap: "#22c55e", normal: "#f59e0b", dear: "#ef4444", neg: "#3b82f6" })[lv] || "#64748b"; }
+  _tfCol(lv) { return ({ cheap: "#22c55e", normal: "#94a3b8", dear: "#ef4444", neg: "#3b82f6" })[lv] || "#64748b"; }
   _tfName(lv) { return ({ cheap: "Günstig", normal: "Normal", dear: "Teuer", neg: "Negativ" })[lv] || "–"; }
   _tfCt(v, d = 1) { return v == null || !isFinite(v) ? "–" : num(v, d); }
   /* Tagesschnitt je Kalendertag (gewichtet), damit morgen nach seinem eigenen Schnitt gefärbt wird */
@@ -116,7 +116,7 @@
   _tfDays(S) {
     const res = this._tfView || S.cfg.res || "q", q = (S.series || []).some((x) => x.d < 3600), sun = !!this._tfSun(), wk = (S.week || []).length >= 2;
     const d0 = new Date(); d0.setHours(0, 0, 0, 0); const end = (S.series || []).length ? S.series[S.series.length - 1].s + S.series[S.series.length - 1].d : null;
-    const leg = [["cheap", "günstig"], ["normal", "normal"], ["dear", "teuer"], ["neg", "negativ"]].map(([k, t]) => `<span><i style="background:${this._tfCol(k)}"></i>${t}</span>`).join("") + (sun ? `<span><i class="sn"></i>Sonne (Modul 16)</span>` : "");
+    const leg = [["cheap", "günstig"], ["normal", "normal"], ["dear", "teuer"], ["neg", "negativ"]].map(([k, t]) => `<span><i style="background:${this._tfCol(k)}"></i>${t}</span>`).join("") + (sun ? `<span><i class="sn"></i>${ic("sun", 12)}Sonne (Modul 16)</span>` : "");
     const M = S.tomorrow, T = S.today;
     return `<div class="card"><div class="wxtlh"><h2>${ic("chart", 18)}Heute und morgen</h2>${q || wk ? `<div class="seg wxseg">${q ? `<button class="${res === "q" ? "sel" : ""}" data-act="tfxview" data-k="q">15 Min.</button>` : ""}<button class="${res === "h" ? "sel" : ""}" data-act="tfxview" data-k="h">Stunden</button>${wk ? `<button class="${res === "w" ? "sel" : ""}" data-act="tfxview" data-k="w">Woche</button>` : ""}</div>` : ""}</div>
       ${res === "w" && wk ? this._tfWeek(S) : this._tfBand(S, { from: d0.getTime() / 1000, to: end, res, best: S.best_tomorrow || S.best, sun: true, h: 190 })}

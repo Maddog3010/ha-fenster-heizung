@@ -133,9 +133,9 @@
     if (f === "wbvp") { const c = this._wb(); this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === t.dataset.v ? { ...x, person: t.value || "" } : x)) }, true); this._renderModal(); return true; }
     if (f === "wbpdfct" || f === "wbpdfname") { const c = this._wb(), p = { ...(c.pdf || { ct: 30, name: "" }) }; if (f === "wbpdfct") { const v = parseFloat(String(t.value).replace(",", ".")); if (isFinite(v)) p.ct = Math.max(0, Math.min(200, v)); } else p.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 60); this._wbSave({ pdf: p }); this._renderModal(); return true; }
     if (f === "wbvky") { const c = this._wb(), v = parseInt(String(t.value).replace(/\D/g, ""), 10); this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === t.dataset.v ? { ...x, kmYear: isFinite(v) ? Math.max(0, Math.min(200000, v)) : 0 } : x)) }, true); this._renderModal(); return true; }
-    if (f === "wbvn" || f === "wbvm" || f === "wbvc" || f === "wbve") {
+    if (f === "wbvn" || f === "wbvm" || f === "wbvb" || f === "wbvc" || f === "wbve") {
       const c = this._wb(), id = t.dataset.v, clean = (v, n) => String(v || "").replace(/[<>"'&]/g, "").slice(0, n);
-      const fn = f === "wbvn" ? (x) => ({ ...x, name: clean(t.value, 30).trim() || x.name }) : f === "wbvm" ? (x) => ({ ...x, model: clean(t.value, 30) })
+      const fn = f === "wbvn" ? (x) => ({ ...x, name: clean(t.value, 30).trim() || x.name }) : f === "wbvm" ? (x) => ({ ...x, model: clean(t.value, 30) }) : f === "wbvb" ? (x) => ({ ...x, brand: clean(t.value, 20).trim() || "Andere" })
         : f === "wbvc" ? (x) => { const v = parseFloat(String(t.value).replace(",", ".")); return { ...x, cap: isFinite(v) && v > 0 ? Math.round(Math.max(10, Math.min(150, v)) * 10) / 10 : 0 }; }
         : (x) => ({ ...x, ent: { ...(x.ent || {}), [t.dataset.k]: t.value || "" } });
       this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === id ? fn(x) : x)) }, f === "wbve");

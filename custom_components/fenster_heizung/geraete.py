@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
-    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -408,6 +408,8 @@ class GeraeteManager:
         return {"ok": True, "ts": b["ts"]}
 
     def _best(self, dev: dict[str, Any]) -> dict[str, Any] | None:
+        if dev.get("perm"):  # Dauerverbraucher lassen sich nicht verschieben
+            return None
         did = dev["id"]
         b = best_start(self._fc, time.time(), median(self.durs.get(did, [])) or 7200, self.typ.get(did) or DEFAULT_TYPICAL_W, self._px)
         if b:
@@ -439,6 +441,8 @@ class GeraeteManager:
                 "last": self.last.get(did), "cover": round(cover), "advice": advice(cover),
                 "runs": len(self.durs.get(did, [])), "med": round(median(self.durs.get(did, []))),
                 "best": None if run else self._best(d), "remind": self.remind.get(did),
+                "perm": bool(d.get("perm")),
+                "perm_hint": not d.get("perm") and looks_permanent(median(self.durs.get(did, [])), (time.time() - run["start"]) if run else None),
                 "sbw": round(self.sb[did][0] * 3600 / self.sb[did][1], 1) if did in self.sb and self.sb[did][1] >= 6 * 3600 else None,
                 "yr": self.yr.get(now.strftime("%Y"), {}).get(did),
             })
