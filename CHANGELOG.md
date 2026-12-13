@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n74] - 2026-12-13
+
+Vierundsiebzigste next-Version: Die Cockpit-Kachel öffnet auch ohne Dock-Eintrag.
+
+### Behoben
+- **Tablet-Modus:** Wenn nur „Kachel auf der Startseite“ an war und „Im Dock“ aus, öffnete die Kachel „Max-Cockpit“ nichts und der Start erschien wieder. Die Cockpit-Seite öffnet jetzt über jeden der Wege (Dock, Kachel, Kopfzeile).
+
 ## [2026.12.2n73] - 2026-12-13
 
 Dreiundsiebzigste next-Version: Das Max-Cockpit im Tablet-Modus passt ohne Scrollen auf den Bildschirm.
