@@ -853,9 +853,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n74","d":"2026-12-13","t":["Behoben: Tablet-Modus"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Tablet-Modus"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Behoben: Tablet-Modus","Tablet-Modus › Anzeige"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Fundstücke","Logbuch","Schatzkarte"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]}];
+const REL = [{"v":"2026.12.2n75","d":"2026-12-13","t":["Behoben: Modul 16 · mehrere Anlagen","Behoben: Modul 4 · Gerätestrom mit dynamischem Preis","Behoben: Modul 14 · „Lohnt sich dein Tarif?“"],"c":[]},{"v":"2026.12.2n74","d":"2026-12-13","t":["Behoben: Tablet-Modus"],"c":[]},{"v":"2026.12.2n73","d":"2026-12-13","t":["Tablet-Modus"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Behoben: Tablet-Modus","Tablet-Modus › Anzeige"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Fundstücke","Logbuch","Schatzkarte"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n74";
+const FE_VER = "2026.12.2n75";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -17379,6 +17379,10 @@ class FensterHeizungPanel extends HTMLElement {
       const why = !R.eb ? "Dafür braucht es das Haus-Energiebuch mit einem Netz-Sensor." : !R.first ? "Die Preis-Historie füllt sich ab heute jeden Tag." : `Preise sind gespeichert seit ${new Date(R.first).toLocaleDateString("de-DE")}.`;
       return `${bar}${this._tm2None("chart", "Für diesen Zeitraum gibt es noch nichts zu rechnen.", why)}`;
     }
+    if (!R.ready) {  // Kein Ergebnis gegen einen Standardwert: erst mit eigenem Vergleichspreis und genug Tagen Daten
+      const need = R.need || 7, have = Math.min(R.have || 0, need), left = need - have;
+      return `${bar}${this._tm2None("chart", R.cmp_own ? `Tag ${have} von ${need}` : "Vergleichspreis fehlt", R.cmp_own ? `Noch ${left} ${left === 1 ? "Tag" : "Tage"} Daten, dann steht hier dein Ergebnis.` : "Trage in den Einstellungen von Modul 14 deinen Vergleichspreis ein. Ohne eigenen Preis gibt es kein Ergebnis.")}`;
+    }
     const sv = R.save;
     const tiles = [
       this._tm2Tile4(`Bezahlt (${esc(S.src_name || "dynamisch")})`, `${num(R.paid, 2)} €`, "", `Ø ${this._tfCt(R.ct)} ct · ${num(R.kwh, 0)} kWh`, "#2dd4bf"),
@@ -29994,6 +29998,12 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (!R.n) {
       const why = !R.eb ? "Dafür braucht es das Haus-Energiebuch (Einstellungen → Haus → Energiequellen mit Netz-Sensor)." : !R.first ? "Die Preis-Historie ist noch leer – sie füllt sich ab heute jeden Tag." : `Für diesen Zeitraum gibt es keine Preise oder keinen Verbrauch. Preise sind gespeichert seit ${new Date(R.first).toLocaleDateString("de-DE")}.`;
       return `<div class="card">${head}${nav}<div class="mut sm" style="margin-top:6px">${why}</div></div>`;
+    }
+    if (!R.ready) {  // Kein Ergebnis gegen einen Standardwert: erst mit eigenem Vergleichspreis und genug Tagen Daten
+      const need = R.need || 7, have = Math.min(R.have || 0, need), left = need - have;
+      const msg = R.cmp_own ? `Noch ${left} ${left === 1 ? "Tag" : "Tage"} Daten, dann steht hier dein Ergebnis.` : "Trage deinen Vergleichspreis ein, zum Beispiel das Angebot deines alten Anbieters. Ohne eigenen Preis gibt es kein Ergebnis, denn ein Standardwert wäre keine faire Grundlage.";
+      const bar = `<div style="height:6px;border-radius:3px;background:rgba(128,128,128,.25);margin:10px 0 4px"><i style="display:block;height:100%;width:${(have / need * 100).toFixed(0)}%;border-radius:3px;background:#22c55e"></i></div><small class="mut">Tag ${have} von ${need}${R.cmp_own ? "" : " · Vergleichspreis fehlt"}</small>`;
+      return `<div class="card">${head}${nav}<div class="gst" style="margin-top:8px">${esc(msg)}${this._admin() && !R.cmp_own ? ` <button class="lnk" data-act="tfxopen" data-k="p">Vergleichspreis eintragen</button>` : ""}</div>${bar}</div>`;
     }
     const sv = R.save, tile = (l, v, s, c) => `<div class="tfckt"><span class="mut">${l}</span><b${c ? ` style="color:${c}"` : ""}>${v}</b><small>${s}</small></div>`;
     const tiles = `<div class="tfcks">${tile(`Bezahlt (${esc(S.src_name || "dynamisch")})`, `${num(R.paid, 2)} €`, `Ø ${this._tfCt(R.ct)} ct/kWh · ${num(R.kwh, 0)} kWh`)}

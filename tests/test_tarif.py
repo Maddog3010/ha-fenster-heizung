@@ -352,7 +352,8 @@ def test_dienst_tarif_check_und_daten_pruefen():
         await m.async_set({"cmp": {"ct": 35, "base": 0}})
         assert m.check("m", "2026-11")["cmp_ct"] == 35.0
         s = m.snapshot()
-        assert s["saved_m"]["n"] == 1 and s["week"][-1]["tomorrow"]
+        assert s["saved_m"] is None and s["week"][-1]["tomorrow"]  # nur 1 Tag Daten: noch kein Ergebnis, auch nicht mit eigenem Preis
+        assert r["ready"] is False and r["have"] == 1 and r["need"] == 7
         dc = {x["k"]: x["st"] for x in m.datacheck()}
         assert dc["src"] == "ok" and dc["tm"] == "ok" and dc["gap"] == "ok" and dc["eb"] == "ok"
         assert m.check("m", "kaputt")["per"] == "m"
@@ -393,6 +394,17 @@ def test_tarif_check_stunden_genau():
     assert r["n"] == 1 and r["kwh"] == 5.0
     assert r["paid"] == round((4 * 10 + 1 * 30) / 100, 2) and r["fix"] == 1.5 and r["save"] == 0.8
     assert r["ct"] == 14.0 and r["est"] == 0 and r["days"][0]["est"] is False
+
+
+def test_vergleich_erst_mit_eigenem_preis_und_genug_tagen():
+    """Am ersten Tag keine „Mehrkosten“ gegen den Standardwert: Ergebnis erst mit eigenem Vergleichspreis und mindestens 7 Tagen Daten."""
+    assert T.check_ready(False, 0) is False
+    assert T.check_ready(False, 30) is False   # viele Tage, aber kein eigener Preis: nur Standardwert aus den Haus-Werten
+    assert T.check_ready(True, 3) is False     # eigener Preis, aber erst Tag 3 von 7
+    assert T.check_ready(True, 6) is False
+    assert T.check_ready(True, 7) is True
+    assert T.check_ready(True, 8) is True
+    assert T.TC_MIN_DAYS == 7
 
 
 @_tz

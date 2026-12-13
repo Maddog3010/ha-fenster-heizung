@@ -301,6 +301,12 @@
       const why = !R.eb ? "Dafür braucht es das Haus-Energiebuch (Einstellungen → Haus → Energiequellen mit Netz-Sensor)." : !R.first ? "Die Preis-Historie ist noch leer – sie füllt sich ab heute jeden Tag." : `Für diesen Zeitraum gibt es keine Preise oder keinen Verbrauch. Preise sind gespeichert seit ${new Date(R.first).toLocaleDateString("de-DE")}.`;
       return `<div class="card">${head}${nav}<div class="mut sm" style="margin-top:6px">${why}</div></div>`;
     }
+    if (!R.ready) {  // Kein Ergebnis gegen einen Standardwert: erst mit eigenem Vergleichspreis und genug Tagen Daten
+      const need = R.need || 7, have = Math.min(R.have || 0, need), left = need - have;
+      const msg = R.cmp_own ? `Noch ${left} ${left === 1 ? "Tag" : "Tage"} Daten, dann steht hier dein Ergebnis.` : "Trage deinen Vergleichspreis ein, zum Beispiel das Angebot deines alten Anbieters. Ohne eigenen Preis gibt es kein Ergebnis, denn ein Standardwert wäre keine faire Grundlage.";
+      const bar = `<div style="height:6px;border-radius:3px;background:rgba(128,128,128,.25);margin:10px 0 4px"><i style="display:block;height:100%;width:${(have / need * 100).toFixed(0)}%;border-radius:3px;background:#22c55e"></i></div><small class="mut">Tag ${have} von ${need}${R.cmp_own ? "" : " · Vergleichspreis fehlt"}</small>`;
+      return `<div class="card">${head}${nav}<div class="gst" style="margin-top:8px">${esc(msg)}${this._admin() && !R.cmp_own ? ` <button class="lnk" data-act="tfxopen" data-k="p">Vergleichspreis eintragen</button>` : ""}</div>${bar}</div>`;
+    }
     const sv = R.save, tile = (l, v, s, c) => `<div class="tfckt"><span class="mut">${l}</span><b${c ? ` style="color:${c}"` : ""}>${v}</b><small>${s}</small></div>`;
     const tiles = `<div class="tfcks">${tile(`Bezahlt (${esc(S.src_name || "dynamisch")})`, `${num(R.paid, 2)} €`, `Ø ${this._tfCt(R.ct)} ct/kWh · ${num(R.kwh, 0)} kWh`)}
       ${tile("Mit Festpreis wäre", `${num(R.fix, 2)} €`, `${this._tfCt(R.cmp_ct, 2)} ct/kWh${R.cmp_own ? "" : " laut Haus-Werten"}${R.base ? ` · ${R.base > 0 ? "+" : "−"}${num(Math.abs(R.base), 2)} € Grundgebühr` : ""}`)}
