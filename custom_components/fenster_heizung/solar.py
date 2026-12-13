@@ -178,7 +178,10 @@ def pick_sites(cands: list[dict[str, Any]], manual: list[str], energy: list[str]
         return set(m), "manual"
     e = [x for x in energy if x in ids]
     if e:
-        return set(e), "energy"
+        # Weitere Anlagen desselben Dienstes (z. B. zwei Forecast.Solar-Einträge für zwei Balkonkraftwerke) zählen mit, auch wenn das
+        # Energie-Dashboard nur einen davon nennt. Nur Anlagen anderer Dienste bleiben draußen, die könnten dasselbe Dach doppelt zählen.
+        doms = {c.get("dom") for c in cands if c["id"] in e and c.get("dom")}
+        return set(e) | {c["id"] for c in cands if c.get("dom") in doms}, "energy"
     return ids, "all"
 
 

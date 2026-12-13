@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.1.10] - 2026-12-13
+
+Hotfix für Stabil 2026.12.1, nach der Rückmeldung eines Testers mit zwei Balkonkraftwerken und dynamischem Tarif.
+
+### Behoben
+- **Modul 16 · mehrere Anlagen:** Zwei Forecast.Solar-Einträge (zwei Balkonkraftwerke) zählten nur dann beide, wenn beide im Energie-Dashboard unter „Solar“ standen. Stand dort nur einer, zeigte Modul 16 nur dessen Wert (z. B. 0,3 statt etwa 0,7 kWh). Jetzt zählen weitere Anlagen desselben Dienstes mit. Anlagen anderer Dienste (z. B. Solcast) bleiben draußen, weil sie dasselbe Dach doppelt zählen könnten. Wer die Anlagen von Hand wählt, behält seine Auswahl
+- **Modul 4 · Gerätestrom mit dynamischem Preis:** Die Kosten je Gerät und die Ersparnis wurden mit dem Festpreis aus den Haus-Werten gerechnet, auch wenn in Modul 14 ein dynamischer Tarif (Tibber oder Preis-Sensor, z. B. Octopus in Viertelstunden) läuft. Jetzt gilt: ein in den Haus-Werten gewählter Preis-Sensor, sonst der aktuelle Preis aus Modul 14, sonst der Festpreis. Fehlt der Preis für eine Viertelstunde, gilt für sie der Festpreis. Auch der Speicher-Mischpreis, der Coach und der Wächter nutzen jetzt diesen Preis. Bereits gespeicherte Tageswerte bleiben unverändert
+- **Modul 14 · „Lohnt sich dein Tarif?“:** Ohne eigenen Vergleichspreis wurde gegen den Standardwert aus den Haus-Werten gerechnet, und schon am ersten Tag standen „Mehrkosten“ da. Jetzt erscheint das Ergebnis erst, wenn ein eigener Vergleichspreis eingetragen ist und mindestens 7 Tage Daten vorliegen. Davor zeigt die Karte „Tag x von 7“ und einen Hinweis. Die Kachel „Gespart im Monat“ und der Sensor „Ersparnis Monat“ bleiben bis dahin leer
+
 ## [2026.12.1.9] - 2026-12-12
 
 Ergänzung für Stabil 2026.12.1: Die Versions-Statistik meldet die Sponsor-Stufe, das Dashboard zählt Sponsoren.
