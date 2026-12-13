@@ -31,6 +31,7 @@
     const dis = lock ? " disabled" : "";
     const seg = (act, cur, opts) => `<div class="tmxseg" role="group">${opts.map(([k, t]) => `<button class="${String(cur) === String(k) ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}"${dis}>${t}</button>`).join("")}</div>`;
     const sw = (act, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"${dis}></button>`;
+    const mxsw = (k) => `<button class="sw ${this._mxTab()[k] ? "on" : ""}" data-act="tmmxopt" data-k="${k}" aria-pressed="${!!this._mxTab()[k]}" aria-label="Max-Cockpit"${dis}></button>`;
     const row = (icon, t, s, ctl, wide) => `<div class="tmxr${wide ? " wide" : ""}"><span class="tmxri">${ic(icon, 20)}</span><span class="tmxrt"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span><span class="tmxrc">${ctl}</span></div>`;
     const card = (t, inner) => `<div class="tmxc">${t ? `<div class="tmxct">${t}</div>` : ""}${inner}</div>`;
     /* Kopf */
@@ -60,6 +61,7 @@
           + (this._tm2On() ? row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true) : "")
           + (wx && this._tm2On() ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
           + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
+        + (this._mxOk() ? card("Max-Cockpit", row("crown", "Im Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“", mxsw("dock")) + row("home", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel", mxsw("tile"))) : "")
         + card("Nachtruhe", row("moon", "Nachts dunkler", "Ruhebild gedimmt, Display-Licht (Kiosk Satellite) mit weniger Helligkeit", sw("tmnight", n.on, "Nachtruhe"))
           + (n.on ? `<div class="tmxnight"><label>von <input type="time" class="osel" data-f="tmnf" value="${esc(n.from || "22:00")}"${dis}></label><label>bis <input type="time" class="osel" data-f="tmnt" value="${esc(n.to || "06:00")}"${dis}></label>${seg("tmnbri", n.bri, [[10, "10 %"], [20, "20 %"], [30, "30 %"], [50, "50 %"]])}</div><small class="tmxhint">${this._tmNight() ? "Gerade ist Nachtruhe." : "Gerade ist keine Nachtruhe."} Die Helligkeit gilt nur für einen Display-Schalter als Licht.</small>` : ""));
     } else if (tab === "mods") {
@@ -95,6 +97,7 @@
     if (a === "tmreload") { location.reload(); return true; }
     if (a === "tmsleepnow") { this._modal = null; this._renderModal(); this._tmSleep = true; this._tmGuard = Date.now() + 700; this._render(); return true; }
     if (this._tmLocked()) return false;
+    if (a === "tmmxopt") { if (["dock", "tile"].includes(k)) { this._mxTabSet({ [k]: !this._mxTab()[k] }); this._renderModal(); this._render(); } return true; }
     if (a === "tmrestwx") { this._tmSave({ rest_wx: c.rest_wx === false }); return true; }
     if (a === "tmnight") { this._tmSave({ night: { ...(c.night || {}), on: !(c.night && c.night.on) } }); return true; }
     if (a === "tmnbri") { this._tmSave({ night: { ...(c.night || {}), bri: +k } }); return true; }
