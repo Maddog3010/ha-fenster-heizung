@@ -74,6 +74,10 @@
       const why = !R.eb ? "Dafür braucht es das Haus-Energiebuch mit einem Netz-Sensor." : !R.first ? "Die Preis-Historie füllt sich ab heute jeden Tag." : `Preise sind gespeichert seit ${new Date(R.first).toLocaleDateString("de-DE")}.`;
       return `${bar}${this._tm2None("chart", "Für diesen Zeitraum gibt es noch nichts zu rechnen.", why)}`;
     }
+    if (!R.ready) {  // Kein Ergebnis gegen einen Standardwert: erst mit eigenem Vergleichspreis und genug Tagen Daten
+      const need = R.need || 7, have = Math.min(R.have || 0, need), left = need - have;
+      return `${bar}${this._tm2None("chart", R.cmp_own ? `Tag ${have} von ${need}` : "Vergleichspreis fehlt", R.cmp_own ? `Noch ${left} ${left === 1 ? "Tag" : "Tage"} Daten, dann steht hier dein Ergebnis.` : "Trage in den Einstellungen von Modul 14 deinen Vergleichspreis ein. Ohne eigenen Preis gibt es kein Ergebnis.")}`;
+    }
     const sv = R.save;
     const tiles = [
       this._tm2Tile4(`Bezahlt (${esc(S.src_name || "dynamisch")})`, `${num(R.paid, 2)} €`, "", `Ø ${this._tfCt(R.ct)} ct · ${num(R.kwh, 0)} kWh`, "#2dd4bf"),

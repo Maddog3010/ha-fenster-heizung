@@ -139,6 +139,13 @@ def bat_cost_now(mode: str, fix_eur: float, st: dict[str, float]) -> float:
     return fix_eur
 
 
+def pick_price(entity_eur: float | None, dyn_eur: float | None, fix_eur: float) -> float:
+    """Strompreis für Modul 4 in €/kWh: in den Haus-Werten gewählter Sensor, sonst dynamischer Preis aus Modul 14 (je Viertelstunde), sonst Festpreis."""
+    if entity_eur is not None:
+        return entity_eur
+    return dyn_eur if dyn_eur is not None else fix_eur
+
+
 def money(d_kwh: float, source: str, price: float, feed: float, bat_cost: float) -> tuple[float, float]:
     """Kosten und Ersparnis (in €) für d_kwh aus einer Quelle. Preise in €/kWh."""
     if source == "grid":
