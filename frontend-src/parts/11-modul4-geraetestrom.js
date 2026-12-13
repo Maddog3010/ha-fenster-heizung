@@ -49,6 +49,7 @@
     else if (a === "gstyp") { const d = G.devices[i]; if (d) { const old = GS_TYP[d.typ || this._gsTyp(d)], nw = GS_TYP[k]; if (old && d.thr === old.thr && d.end === old.end || d.thr === 20 && d.end === 5) { d.thr = nw.thr; d.end = nw.end; } d.typ = k; this._gsTp = -1; this._mdSave(); this._renderModal(); } }
     else if (a === "gsdopen") { const o = (this._gsOpen = this._gsOpen || new Set()); if (o.has(i)) o.delete(i); else o.add(i); this._gsTp = -1; this._renderModal(); }
     else if (a === "gstp") { this._gsTp = this._gsTp === i ? -1 : i; this._renderModal(); }
+    else if (a === "gsperm") { const d = G.devices[i]; if (d) { d.perm = !d.perm; this._mdSave(); this._renderModal(); this._gsLoad(true); } }
     else if (a === "gsrec") { const d = G.devices[i], T = d && GS_TYP[this._gsTyp(d)]; if (T) { d.thr = T.thr; d.end = T.end; this._mdSave(); this._renderModal(); } }
   }
   _gsChange(t) {
@@ -110,6 +111,7 @@
         <label class="gsdl">Gerätetyp</label><button class="gstyb" data-act="gstp" data-i="${i}" aria-expanded="${this._gsTp === i}">${this._gx(hd, 34)}<span><b>${T.n}</b>${T.d ? `<small>${T.d}</small>` : ""}</span><u>${this._gsTp === i ? "Schließen" : "Ändern"}</u></button>${pick}
         <label class="gsdl">Leistungssensor</label>${this._wzSel(pw, d.ent, "gsent", `data-i="${i}" data-k="ent"`, "– Leistungssensor wählen –", /wasch|trockn|sp(ü|u)l|geschirr|thermomix|cookit|kaffee|power|leistung|verbrauch/i)}${live}
         <div class="gsnums"><label>Startschwelle<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="thr" value="${d.thr}" min="1" max="500"><u>W</u></span></label><label>Ende nach<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="end" value="${d.end}" min="1" max="120"><u>min</u></span></label></div>${rec}
+        ${(() => { const sd = ((this._gsD && this._gsD.devices) || []).find((x) => x.id === d.id); return `<div class="vrow"><span>Läuft dauerhaft, nicht verschiebbar<small class="mut" style="display:block">Für Aquarium, Pflanzenlicht und andere Dauerverbraucher. Es gibt dann keine Startzeit-Empfehlung, Verbrauch und Kosten zählen weiter.</small></span><button class="sw ${d.perm ? "on" : ""}" data-act="gsperm" data-i="${i}" aria-pressed="${!!d.perm}" aria-label="Läuft dauerhaft, nicht verschiebbar"></button></div>${!d.perm && sd && sd.perm_hint ? `<div class="gsrec">${ic("info", 14)}<span>Dieses Gerät läuft seit über 20 Stunden am Stück. Ist es ein Dauerverbraucher?</span><button class="lnk" data-act="gsperm" data-i="${i}">Ja, so einstellen</button></div>` : ""}`; })()}
         <div class="gsdft"><button class="btn2 sm" data-act="gsdel" data-i="${i}">${ic("trash", 15)} Gerät entfernen</button></div></div></div>`;
     }).join("");
   }
