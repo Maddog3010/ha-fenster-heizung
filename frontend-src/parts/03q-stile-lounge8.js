@@ -108,4 +108,6 @@ const CSS_LG8 = `
 .wxml{font-size:.78rem;color:var(--mut)}.wxml b{color:inherit;font-size:.9rem}
 .wxmdig{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.wxmdig span{display:grid;place-items:center;width:38px;height:44px;border-radius:10px;border:1px solid #818cf8;font-weight:800;font-size:1.25rem}.wxmdig small{color:var(--mut);margin-left:6px;font-size:.74rem}
 .wxmcap{display:block;font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:4px}
+.lgfund{display:grid;gap:8px;margin:0 0 12px}.lgfd{background:linear-gradient(135deg,rgba(129,140,248,.14),rgba(45,212,191,.08));border:1px solid rgba(129,140,248,.5);border-radius:14px;padding:10px 14px;display:grid;gap:3px}
+.lgfd small{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#818cf8;font-weight:700}.lgfd span{font-size:.9rem;line-height:1.5}
 `;

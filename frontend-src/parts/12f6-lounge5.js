@@ -182,3 +182,34 @@
     }
     return false;
   }
+  /* ---- Rätselketten: Fundstücke an den Orten (n71) ----
+     Der Kern sagt, was an einem Ort liegt; die Seite zeigt es nur. Eingefügt wird nach jedem Aufbau, so muss keine Seite etwas wissen. */
+  _fundOrt() {
+    if (this._stOpen || this._igOpen || this._labOpen) return "";
+    if (this._loOpen) return { start: "start", neu: "neu", extras: "extras", support: "support", erfolge: "erfolge", look: "aussehen", bilder: "bilder", konto: "konto", mitreden: "mitreden" }[this._lgPg()] || "";
+    return { fh: "m_wp", en: "m_pv", ev: "m_auto", gr: "grundriss" }[this._mdActive && this._mdActive()] || "";
+  }
+  _fundLoad(ort) {
+    const E = this._lgErf;
+    if (!ort || !this._hass || !E || !(E.ketten || []).length) return;
+    const F = this._fundD || (this._fundD = {}), t = F[ort] || { t: 0, v: [], busy: false };
+    F[ort] = t;
+    if (t.busy || Date.now() - t.t < 45000) return;
+    t.busy = true;
+    this._hass.callWS({ type: "fenster_heizung/raetsel_fund", ort }).then((r) => {
+      const v = (r && r.funde) || [], neu = JSON.stringify(v) !== JSON.stringify(t.v);
+      t.v = v; t.t = Date.now(); t.busy = false;
+      if (neu && this._fundOrt() === ort) this._render();
+    }).catch(() => { t.t = Date.now(); t.busy = false; });
+  }
+  _fundApply(sr) {
+    try {
+      const ort = this._fundOrt(); if (!sr || !ort) return;
+      this._fundLoad(ort);
+      const t = this._fundD && this._fundD[ort]; if (!t || !t.v.length) return;
+      const host = this._loOpen ? sr.querySelector(".lgpg") : sr.getElementById("main"); if (!host || host.querySelector(".lgfund")) return;
+      const box = document.createElement("div"); box.className = "lgfund";
+      box.innerHTML = t.v.map((f) => `<div class="lgfd"><small>✦ ${esc(f.name)} · Fundstück</small><span>${esc(f.text)}</span></div>`).join("");
+      host.insertBefore(box, host.firstChild);
+    } catch (_) { /* ein Fundstück darf nie die Seite stören */ }
+  }

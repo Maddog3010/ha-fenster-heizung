@@ -95,3 +95,30 @@ def test_stand_bereinigen_und_sperren():
     st = K.neu()
     for i, s in enumerate((60, 3600, 86400, 86400)):
         assert K.antwort("r2", st, SEED, CTX, T0 + i * 100000, 12, "nein")["sperre"] == s
+
+
+def test_r2_fundstuecke_nur_am_ort_und_stand_bleibt():
+    st = K.neu()
+    ket = {"r2": st}
+    # Teil 1 liegt in „Neu für dich“, nirgends sonst
+    f = K.fundstueck(ket, SEED, CTX, T0, 12, "neu")
+    assert len(f) == 1 and f[0]["kette"] == "r2" and "Logbuch" in f[0]["text"]
+    assert K.fundstueck(ket, SEED, CTX, T0, 12, "support") == [] and K.fundstueck(ket, SEED, CTX, T0, 12, "gibtesnicht") == []
+    # Die Karte nennt nur den Ort, nie das Wort
+    info = K.kette_info("r2", st, SEED, CTX, T0, 12)
+    w1 = K.wort(SEED, "r2a")
+    assert info["ort"] == "neu" and "Neu für dich" in info["text"] and w1 not in info["text"] and K.caesar(w1, 4) not in info["text"]
+    # Ein alter Spielstand (Teil 2 erreicht) läuft mit den neuen Orten weiter: Teil 2 liegt jetzt im Support
+    st["teil"], st["ts"] = 1, T0
+    assert K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "neu") == []
+    f = K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "support")
+    assert len(f) == 1 and "Zweite Seite" in f[0]["text"]
+    # noch nicht frei (Wartezeit): nichts am Ort
+    assert K.fundstueck(ket, SEED, CTX, T0 + 1 * H, 12, "support") == []
+    # nachts-Teil: erst nachts sichtbar
+    st["teil"], st["ts"] = 2, T0
+    assert K.fundstueck(ket, SEED, CTX, T0 + 25 * H, 12, "aussehen") == []
+    assert len(K.fundstueck(ket, SEED, CTX, T0 + 25 * H, 23, "aussehen")) == 1
+    # fertige Kette zeigt nichts mehr
+    st["fertig"] = True
+    assert K.fundstueck(ket, SEED, CTX, T0 + 99 * H, 23, "extras") == []

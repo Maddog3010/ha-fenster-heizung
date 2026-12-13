@@ -20,6 +20,11 @@ ZEILEN = {"A": "Am Abend atmet das Haus", "B": "Bald wird es still", "C": "Ceter
           "R": "Rund um die Uhr rechnet das Haus", "S": "Still sammelt sich die Sonne", "T": "Tag um Tag wächst das Buch", "U": "Unten im Keller summt es",
           "V": "Viele kleine Schritte", "W": "Wärme wandert weiter", "X": "Xenon-hell leuchtet der Mond", "Y": "Yacht und Hafen – ein Bild", "Z": "Zuletzt zählt das Ganze"}
 SPERREN = (60, 3600, 86400)
+# Orte der Fundstücke (Seiten der Lounge und Module des Panels). Der Kern sagt nur, WO etwas liegt; die Seite zeigt den Text.
+ORTE = {"start": "Lounge › Start", "neu": "Neu für dich", "extras": "Extras", "mitreden": "Mitreden", "support": "Support", "erfolge": "Erfolge",
+        "aussehen": "Abzeichen & Aussehen", "bilder": "Meine Bilder", "konto": "Konto", "m_wp": "Fenster & Heizung", "m_pv": "Energie-Übersicht",
+        "m_auto": "Elektroauto & Wallbox", "grundriss": "Haus & Grundriss"}
+KNAME = {"r2": "Logbuch", "r3": "Schatzkarte", "r4": "Die Lange Reise"}
 H = 3600.0
 
 
@@ -78,11 +83,11 @@ def aufgaben(kette: str, seed: int, ctx: dict[str, Any]) -> list[dict[str, Any]]
         zeilen = " · ".join(ZEILEN[c] for c in w2)
         n = str(int(ctx.get("erfolge", 0)))
         return [
-            {"id": "r2-1", "text": f"Logbuch, erste Zeile: „{caesar(w1, k)}“. Das Haus hat jeden Buchstaben um die Zahl der Spitzen verschoben.", "antw": {w1}, "wartet": 0, "nur": None, "erfolg": "zeile_fuer_zeile"},
-            {"id": "r2-2", "text": f"Zweite Seite: {zeilen}. Das Haus verbirgt etwas am Anfang jeder Zeile.", "antw": {w2}, "wartet": 12, "nur": None, "erfolg": None},
-            {"id": "r2-3", "text": f"Dritte Seite, nur nachts lesbar: die Buchstaben sind durcheinander – „{anagramm(w3, seed)}“. Das fehlende Wort.", "antw": {w3}, "wartet": 24, "nur": "nacht", "erfolg": "das_fehlende_wort"},
-            {"id": "r2-4", "text": f"Vierte Seite: Wie viele Erfolge zählt dein Haus heute? Schreibe die Zahl rückwärts.", "antw": {n[::-1]}, "wartet": 24, "nur": None, "erfolg": None, "zahl": True},
-            {"id": "r2-5", "text": "Letzte Seite: Die ersten Buchstaben der drei Wörter, die du gefunden hast – in der Reihenfolge, in der du sie fandest.", "antw": {w1[0] + w2[0] + w3[0]}, "wartet": 12, "nur": None, "erfolg": "logbuch_geschlossen"}]
+            {"id": "r2-1", "ort": "neu", "text": f"Logbuch, erste Zeile: „{caesar(w1, k)}“. Das Haus hat jeden Buchstaben um die Zahl der Spitzen verschoben.", "antw": {w1}, "wartet": 0, "nur": None, "erfolg": "zeile_fuer_zeile"},
+            {"id": "r2-2", "ort": "support", "text": f"Zweite Seite: {zeilen}. Das Haus verbirgt etwas am Anfang jeder Zeile.", "antw": {w2}, "wartet": 12, "nur": None, "erfolg": None},
+            {"id": "r2-3", "ort": "aussehen", "text": f"Dritte Seite, nur nachts lesbar: die Buchstaben sind durcheinander – „{anagramm(w3, seed)}“. Das fehlende Wort.", "antw": {w3}, "wartet": 24, "nur": "nacht", "erfolg": "das_fehlende_wort"},
+            {"id": "r2-4", "ort": "bilder", "text": f"Vierte Seite: Wie viele Erfolge zählt dein Haus heute? Schreibe die Zahl rückwärts.", "antw": {n[::-1]}, "wartet": 24, "nur": None, "erfolg": None, "zahl": True},
+            {"id": "r2-5", "ort": "extras", "text": "Letzte Seite: Die ersten Buchstaben der drei Wörter, die du gefunden hast – in der Reihenfolge, in der du sie fandest.", "antw": {w1[0] + w2[0] + w3[0]}, "wartet": 12, "nur": None, "erfolg": "logbuch_geschlossen"}]
     if kette == "r3":
         out = [{"id": "r3-0", "text": "Eine Karte entsteht. Sie zeigt drei Wege: Ein Weg beginnt bei Sonne und Dach, einer bei Heizung und Wärme, einer bei Wasser und Garten. Schreibe das Wort an der Karte: „" + caesar(wort(seed, "r3k"), 5) + "“ – es ist um fünf verschoben.", "antw": {wort(seed, "r3k")}, "wartet": 0, "nur": None, "erfolg": "karte_gezeichnet"}]
         return out
@@ -121,8 +126,29 @@ def kette_info(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], j
     info["frei"] = warte <= 0 and not (a["nur"] == "nacht" and not (stunde >= 22 or stunde < 5))
     info["warte"] = int(max(0, warte))
     info["nur"] = a["nur"]
-    info["text"] = a["text"] if info["frei"] else ("Das Buch ist gerade geschlossen." if warte > 0 else "Diese Seite ist nur nachts lesbar.")
+    info["ort"] = a.get("ort")
+    if info["frei"]:
+        info["text"] = a["text"] if a.get("ort") in (None, "erfolge") else f"Such in „{ORTE[a['ort']]}“. Dort liegt die nächste Seite."
+    else:
+        info["text"] = "Das Buch ist gerade geschlossen." if warte > 0 else "Diese Seite ist nur nachts lesbar."
     return info
+
+
+def fundstueck(ketten: dict[str, dict[str, Any]], seed: int, ctx: dict[str, Any], jetzt: float, stunde: int, ort: str) -> list[dict[str, str]]:
+    """Was an einem Ort gerade liegt: nur der Text der aktuellen Aufgabe, nur wenn sie frei ist. Nichts, was eine Lösung verrät."""
+    out: list[dict[str, str]] = []
+    if ort not in ORTE:
+        return out
+    for k, st in ketten.items():
+        if st["fertig"] or k == "r3":
+            continue
+        af = aufgaben(k, seed, ctx)
+        i = st["teil"]
+        if i >= len(af) or af[i].get("ort") != ort:
+            continue
+        if kette_info(k, st, seed, ctx, jetzt, stunde).get("frei"):
+            out.append({"kette": k, "name": KNAME[k], "text": af[i]["text"]})
+    return out
 
 
 def _sperre(st: dict[str, Any], jetzt: float) -> dict[str, Any]:

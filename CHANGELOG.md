@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n71] - 2026-12-13
+
+Einundsiebzigste next-Version nach Stabil 2026.12.1: Das Logbuch (Rätsel 2) führt jetzt durch das Haus.
+
+### Neu
+- **Logbuch mit Orten:** Die Karte nennt nur noch den Ort („Such in Neu für dich“). Der Text der Seite liegt als **Fundstück** dort: Neu für dich, Support, Abzeichen & Aussehen, Meine Bilder, Extras.
+- Fundstücke erscheinen nur, wenn die Kette gerade bei diesem Ort steht und der Teil frei ist (Wartezeiten und „nur nachts“ wie bisher). Die Antwort tippst du weiter in der Karte ein.
+- **Alter Stand bleibt:** Wer das Logbuch schon begonnen hat, macht beim selben Teil weiter. Die Wörter und Antworten sind unverändert.
+
+### Hinweis
+- Neuer Abruf `fenster_heizung/raetsel_fund` (Ort → Texte). Ohne freigegebene Kette kommt eine leere Liste. Lösungen bleiben im Backend.
+- Noch nicht umgesetzt aus dem Konzept: zwei Lösungswege bei Teil 3 und ein Eingabefeld im Support-Bereich. Die Antwort steht weiter in der Karte.
+
 ## [2026.12.2n70] - 2026-12-12
 
 Siebzigste next-Version nach Stabil 2026.12.1: Modul 9 (Wetter) bekommt eine Karte „Mond“ für Nachtwache.

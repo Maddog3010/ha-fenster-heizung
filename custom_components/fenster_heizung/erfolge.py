@@ -374,6 +374,14 @@ class ErfolgeManager:
         self._save()
         return r
 
+    def fundstuecke(self, ort: str) -> dict[str, Any]:
+        """Rätselketten (n71): was an diesem Ort liegt. Nur freigegebene Ketten, nur der Text der aktuellen Aufgabe."""
+        if not self._geheim_an() or not self.seed:
+            return {"funde": []}
+        j = dt_util.now()
+        frei = {k: st for k, st in self.ketten.items() if self._kette_frei(k)}
+        return {"funde": RK.fundstueck(frei, self.seed, self._ketten_ctx(), j.timestamp(), j.hour, ort)}
+
     def _ketten_info(self) -> list[dict[str, Any]]:
         if not self._geheim_an() or not self.seed:
             return []

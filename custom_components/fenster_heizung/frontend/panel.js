@@ -4913,6 +4913,8 @@ const CSS_LG8 = `
 .wxml{font-size:.78rem;color:var(--mut)}.wxml b{color:inherit;font-size:.9rem}
 .wxmdig{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.wxmdig span{display:grid;place-items:center;width:38px;height:44px;border-radius:10px;border:1px solid #818cf8;font-weight:800;font-size:1.25rem}.wxmdig small{color:var(--mut);margin-left:6px;font-size:.74rem}
 .wxmcap{display:block;font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:4px}
+.lgfund{display:grid;gap:8px;margin:0 0 12px}.lgfd{background:linear-gradient(135deg,rgba(129,140,248,.14),rgba(45,212,191,.08));border:1px solid rgba(129,140,248,.5);border-radius:14px;padding:10px 14px;display:grid;gap:3px}
+.lgfd small{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#818cf8;font-weight:700}.lgfd span{font-size:.9rem;line-height:1.5}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -6087,7 +6089,7 @@ class FensterHeizungPanel extends HTMLElement {
     /* Seitenposition merken: ändert sich beim Neuaufbau die Höhe (Daten laden nach, Zeilen kommen oder gehen), schiebt der Browser die Seite sonst ein Stück – besonders ganz unten ruckt es dann einmal */
     const sc = this._scrollEl(), sy = sc ? sc.scrollTop : 0, sh = sc ? sc.scrollHeight : 0;
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
-    try { this._render0(); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
+    try { this._render0(); this._fundApply(sr0); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
@@ -20720,6 +20722,37 @@ class FensterHeizungPanel extends HTMLElement {
       return true;
     }
     return false;
+  }
+  /* ---- Rätselketten: Fundstücke an den Orten (n71) ----
+     Der Kern sagt, was an einem Ort liegt; die Seite zeigt es nur. Eingefügt wird nach jedem Aufbau, so muss keine Seite etwas wissen. */
+  _fundOrt() {
+    if (this._stOpen || this._igOpen || this._labOpen) return "";
+    if (this._loOpen) return { start: "start", neu: "neu", extras: "extras", support: "support", erfolge: "erfolge", look: "aussehen", bilder: "bilder", konto: "konto", mitreden: "mitreden" }[this._lgPg()] || "";
+    return { fh: "m_wp", en: "m_pv", ev: "m_auto", gr: "grundriss" }[this._mdActive && this._mdActive()] || "";
+  }
+  _fundLoad(ort) {
+    const E = this._lgErf;
+    if (!ort || !this._hass || !E || !(E.ketten || []).length) return;
+    const F = this._fundD || (this._fundD = {}), t = F[ort] || { t: 0, v: [], busy: false };
+    F[ort] = t;
+    if (t.busy || Date.now() - t.t < 45000) return;
+    t.busy = true;
+    this._hass.callWS({ type: "fenster_heizung/raetsel_fund", ort }).then((r) => {
+      const v = (r && r.funde) || [], neu = JSON.stringify(v) !== JSON.stringify(t.v);
+      t.v = v; t.t = Date.now(); t.busy = false;
+      if (neu && this._fundOrt() === ort) this._render();
+    }).catch(() => { t.t = Date.now(); t.busy = false; });
+  }
+  _fundApply(sr) {
+    try {
+      const ort = this._fundOrt(); if (!sr || !ort) return;
+      this._fundLoad(ort);
+      const t = this._fundD && this._fundD[ort]; if (!t || !t.v.length) return;
+      const host = this._loOpen ? sr.querySelector(".lgpg") : sr.getElementById("main"); if (!host || host.querySelector(".lgfund")) return;
+      const box = document.createElement("div"); box.className = "lgfund";
+      box.innerHTML = t.v.map((f) => `<div class="lgfd"><small>✦ ${esc(f.name)} · Fundstück</small><span>${esc(f.text)}</span></div>`).join("");
+      host.insertBefore(box, host.firstChild);
+    } catch (_) { /* ein Fundstück darf nie die Seite stören */ }
   }
   /* ================= Sponsor-Lounge 2.0 · Stufe L6: Mitreden (Wünsche abstimmen, Ideen einreichen, „Was kommt“) ================= */
   _lgWishLoad(neu, cache) {
