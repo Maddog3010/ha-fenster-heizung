@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n72] - 2026-12-13
+
+Zweiundsiebzigste next-Version: Der Cockpit-Knopf im Tablet-Modus funktioniert.
+
+### Behoben
+- **Tablet-Modus:** Der Knopf „Cockpit“ reagierte nicht, weil die Lounge im Tablet-Modus nie angezeigt wird. Das Cockpit öffnet jetzt als eigene Seite im Tablet. Das Symbol ist eine Krone statt einer Tür.
+
+### Neu
+- **Tablet-Modus › Anzeige:** Für Sponsor Max gibt es die Karte „Max-Cockpit“ mit den Schaltern „Im Dock“ und „Kachel auf der Startseite“ (pro Gerät).
+
 ## [2026.12.2n71] - 2026-12-13
 
 Einundsiebzigste next-Version nach Stabil 2026.12.1: Die Rätselketten führen durch das Haus, das Max-Cockpit lässt sich an mehr Plätzen zeigen und die Lounge ist aufgeräumt.

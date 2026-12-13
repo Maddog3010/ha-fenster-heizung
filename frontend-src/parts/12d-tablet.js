@@ -68,7 +68,10 @@
     const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
     return `<nav class="tmdock" aria-label="Module">${vis.map((x) => `<button class="tmdk ${v === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${ic(x.icon, 28)}<span>${esc(x.name)}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`).join("")}${more.length ? `<button class="tmdk" data-act="tmmore">${ic("sliders", 28)}<span>Mehr</span></button>` : ""}</nav>`;
   }
+  _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
+  _tmMx() { if (this._mxLoad) this._mxLoad(); return `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards ? this._mqCards() : ""}`; }
   _tmBody(id) {
+    if (id === "mx") return this._tmMx();
     const m = this._mdList().find((x) => x.id === id);
     if (id === "st" || !m) return this._tmStart();
     if (id === "fh") return this._tmHeiz();
@@ -114,7 +117,7 @@
     return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${this._tm2On() ? " tm2r" : ""}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf">${this._tm2On() && this._hzNew() ? "" : facts}</div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
   }
   _tmRender() {
-    const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" ? this._tmV() : "st", m = this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
+    const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" || (this._tmV() === "mx" && this._mxDockOn()) ? this._tmV() : "st", m = v === "mx" ? this._mxPseudo() : this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
     this._w = this.clientWidth; this._tmView = v;
     const al = this._mqAlarm ? this._mqAlarm() : null; if (al && !(Date.now() < (this._mqPlanTs || 0))) { sr.getElementById("main").innerHTML = this._mqAlarmHtml(al); return; }
     if (this._tmSleep) { sr.getElementById("main").innerHTML = this._tmSleepHtml(); return; }
@@ -180,7 +183,6 @@
     const k = b.dataset.k, m = this._modal;
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
     if (this._tmxAct(a, b)) return;
-    if ((a === "tmgo" || a === "tmgomore") && k === "mx") { this._modal = null; this._renderModal(); this._lg2Act("lgxmxopen", { dataset: {} }); return; }
     if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }
     else if (a === "tmbub") { const d = this._hzBubDef(k) || {}; if (d.mod && this._mdList().some((x) => x.id === d.mod)) { this._tm2FullOff(); this._tmView = d.mod; this._render(); } }
     else if (a === "tmgomore") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._modal = null; this._renderModal(); this._render(); }
