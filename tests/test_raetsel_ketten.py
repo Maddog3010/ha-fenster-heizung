@@ -162,7 +162,7 @@ def test_r2_fundstuecke_nur_am_ort_und_stand_bleibt():
     st["teil"], st["ts"] = 1, T0
     assert K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "neu") == []
     f = K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "support")
-    assert len(f) == 1 and "Zweite Seite" in f[0]["text"]
+    assert len(f) == 1 and f[0]["art"] == "eingabe" and "Zweite Seite" not in f[0]["text"]   # erst fragen, dann antwortet der Support
     # noch nicht frei (Wartezeit): nichts am Ort
     assert K.fundstueck(ket, SEED, CTX, T0 + 1 * H, 12, "support") == []
     # nachts-Teil: erst nachts sichtbar
@@ -225,3 +225,76 @@ def test_r3_wochenwechsel():
     K.tick_r3(alt, 202651)
     assert alt["wk"] == 0 and alt["zw"]["a"] == 1
     assert K.zweig_wort(SEED, "a", 0) == K.wort(SEED, "r3a0", K.WOERTER[::-1])
+
+
+def test_r2_support_und_zwei_wege():
+    st = K.neu(); ket = {"r2": st}
+    w1, w2, w3, w3b = K.wort(SEED, "r2a"), K.wort(SEED, "r2b"), K.wort(SEED, "r2c"), K.wort(SEED, "r2d")
+    assert K.antwort("r2", st, SEED, CTX, T0, 12, w1)["code"] == "weiter"
+    t = T0 + 13 * H
+    assert K.support_frage(st, SEED, CTX, T0 + 1 * H, 12, w1)["code"] == "nicht_jetzt"       # noch Wartezeit
+    assert K.support_frage(st, SEED, CTX, t, 12, "falsch")["code"] == "falsch" and st["sup"] is False
+    assert K.support_frage(st, SEED, CTX, t + 30, 12, w1)["code"] == "sperre"
+    t += 100000
+    assert K.support_frage(st, SEED, CTX, t, 12, w1.lower())["code"] == "antwort" and st["sup"] is True
+    f = K.fundstueck(ket, SEED, CTX, t, 12, "support")
+    assert len(f) == 1 and "Zweite Seite" in f[0]["text"] and f[0].get("art") is None
+    assert K.antwort("r2", st, SEED, CTX, t, 12, w2)["code"] == "weiter" and st["sup"] is False
+    # Teil 3: zwei Lösungen (kühl oder warm); der Weg bestimmt den Schlusssatz
+    for wort_, weg in ((w3, "k"), (w3b, "w")):
+        s2 = dict(st, zw=dict(st["zw"]))
+        t3 = t + 30 * H
+        assert K.antwort("r2", s2, SEED, CTX, t3, 23, wort_)["code"] == "weiter" and s2["weg"] == weg
+        s2["ts"] = t3
+        r = K.antwort("r2", s2, SEED, CTX, t3 + 40 * H, 12, "x")
+        assert r["code"] == "falsch"                                     # (Teil 4 ist die Zahl rückwärts)
+    s3 = K.neu(); s3.update(teil=4, weg="w", ts=T0)
+    assert K.antwort("r2", s3, SEED, CTX, T0 + 13 * H, 12, w1[0] + w2[0] + w3b[0])["code"] == "geloest"
+    info = K.kette_info("r2", s3, SEED, CTX, T0 + 99 * H, 12)
+    assert info["fertig"] and "warm" in info["schluss"]
+    s4 = K.neu(); s4.update(teil=4, weg="k", ts=T0)
+    assert K.antwort("r2", s4, SEED, CTX, T0 + 13 * H, 12, w1[0] + w2[0] + w3[0])["code"] == "geloest"
+    assert "kühl" in K.kette_info("r2", s4, SEED, CTX, T0 + 99 * H, 12)["schluss"]
+    assert K.sauber({"weg": "x", "sup": 1})["weg"] == "" and K.sauber({"sup": True, "weg": "w"})["sup"] is True
+
+
+def test_r3_schatz_erst_sonntag_20_uhr():
+    from datetime import datetime, timezone
+    z = timezone.utc
+    ws = K.woche_start(datetime(2026, 12, 14, 9, tzinfo=z))   # Montag -> Samstag davor
+    assert ws == datetime(2026, 12, 12, 8, tzinfo=z).timestamp()
+    assert K.woche_start(datetime(2026, 12, 12, 7, 59, tzinfo=z)) == datetime(2026, 12, 5, 8, tzinfo=z).timestamp()
+    assert K.woche_start(datetime(2026, 12, 12, 8, 0, tzinfo=z)) == ws
+    ctx = {**CTX, "pv": False, "heiz": True, "auto": False, "wstart": ws}
+    st = K.neu(); st.update(wk=202650, teil=1, zw={"a": 0, "b": 2, "c": 0})
+    t = ws + 20 * H   # Samstag 4 Uhr nach Wochenbeginn -> Sonntag 4 Uhr
+    info = K.kette_info("r3", st, SEED, ctx, t, 12)
+    assert info["final"] is False and info["final_in"] == int(16 * H) and "Sonntag" in info["text"]
+    w1 = K.zweig_wort(SEED, "b", 1, 202650)
+    assert K.antwort("r3", st, SEED, ctx, t, 12, w1[::-1])["code"] == "nicht_jetzt" and not st["fertig"]
+    assert K.kette_info("r3", st, SEED, ctx, ws + 36 * H, 20)["final"] is True
+    assert K.antwort("r3", st, SEED, ctx, ws + 36 * H, 20, w1[::-1])["code"] == "geloest"
+    alt = K.neu(); alt.update(teil=1, zw={"a": 0, "b": 2, "c": 0})   # alter Stand ohne Woche: keine Sperre
+    assert K.kette_info("r3", alt, SEED, ctx, ws, 12)["final"] is True
+
+
+def test_r4_aufgabenarten():
+    ket = {"r4": K.neu()}
+    st = ket["r4"]; st["start"] = T0
+    af = K.aufgaben("r4", SEED, CTX)
+    assert [a["art"] for a in af] == ["text", "text", "flacker", "text", "versteckt", "text", "sterne"]
+    # Tag 3: Flackern, die Teile ergeben den Stern
+    st["teil"] = 2
+    f = K.fundstueck(ket, SEED, CTX, T0 + 2 * K.D + 3600, 9, "extras")
+    assert f[0]["art"] == "flacker" and "".join(f[0]["teile"]) == af[2]["stern"] and len(f[0]["teile"]) <= 3
+    # Tag 5: verstecktes Zeichen im Poster
+    st["teil"] = 4
+    f = K.fundstueck(ket, SEED, CTX, T0 + 4 * K.D + 3600, 9, "bilder")
+    assert f[0]["art"] == "versteckt" and f[0]["versteckt"] == af[4]["stern"]
+    # Tag 7: Sterne verbinden – Buchstaben, Reihenfolge nur aus den Tagen
+    st["teil"] = 6
+    f = K.fundstueck(ket, SEED, CTX, T0 + 6 * K.D + 3600, 9, "start")
+    assert f[0]["art"] == "sterne" and sorted(f[0]["buchstaben"]) == sorted("".join(x[0] for x in K.STERNE))
+    folge = "".join(sorted(a["antw"], key=len)[0][0] if False else "" for a in af)
+    reihe = sorted(K.STERNE, key=lambda s: K._h(SEED, "r4" + s))
+    assert K.antwort("r4", st, SEED, CTX, T0 + 6 * K.D + 3600, 9, "".join(x[0] for x in reihe))["code"] == "geloest"

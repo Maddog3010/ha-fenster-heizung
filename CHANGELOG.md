@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n74] - 2026-12-13
+
+Vierundsiebzigste next-Version nach Stabil 2026.12.1: Die Rätselketten bekommen die Teile, die in n71 bis n73 noch fehlten.
+
+### Neu
+- **Logbuch · Support:** Teil 2 beginnt im Support. Dort schreibst du das Wort aus Teil 1 in ein Feld; erst dann antwortet der Support mit dem Vers. Ein falsches Wort sperrt wie überall (1 Minute, 1 Stunde, 24 Stunden).
+- **Logbuch · zwei Wege:** Teil 3 gibt es in einer kühlen und einer warmen Fassung. Eines der beiden Wörter genügt. Je nach Weg endet das Logbuch mit einem anderen Schlusssatz.
+- **Schatzkarte · Sonntag:** Der Schatz zeigt sich frühestens am Sonntag um 20 Uhr. Die Karte sagt, wann. Ein alter Stand ohne Wochenangabe wartet nicht.
+- **Lange Reise · Sterne:** Am siebten Tag verbindest du sieben Sterne per Tippen in der Reihenfolge deiner Tage. Tag 3: In Extras flackert ein Stern in drei Teilen. Tag 5: Im Poster steht ein verstecktes Zeichen.
+
+### Behoben
+- Der Test-Start der Langen Reise (n73) wurde vom Abruf abgelehnt. Das ist behoben (auch in n73).
+
+### Hinweis
+- Noch nicht umgesetzt: Die Vitrine ordnen (Schatzkarte Teil 4). Der Teil entfällt, die Karte geht von den Wegen direkt zum Schatz.
+
 ## [2026.12.2n73] - 2026-12-13
 
 Dreiundsiebzigste next-Version nach Stabil 2026.12.1: Die Lange Reise (Rätsel 4) läuft einmal im Jahr eine Woche lang, jeden Tag ein Stern an einem anderen Ort.

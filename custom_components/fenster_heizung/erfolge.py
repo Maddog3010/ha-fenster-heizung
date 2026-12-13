@@ -352,7 +352,7 @@ class ErfolgeManager:
         erreicht = sum(1 for e in ERFOLGE if self.stand.get(e["id"], {}).get("s", 0) > 0)
         snap = self._sponsor()
         return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max"),
-                "pv": self.zaehler.get("pv_kwh", 0.0) > 0, "heiz": True, "auto": self._hat_wallbox()}
+                "wstart": RK.woche_start(dt_util.now()), "pv": self.zaehler.get("pv_kwh", 0.0) > 0, "heiz": True, "auto": self._hat_wallbox()}
 
     def _hat_wallbox(self) -> bool:
         try:
@@ -378,6 +378,10 @@ class ErfolgeManager:
         j = dt_util.now()
         self._ketten_tick(j)
         ctx = self._ketten_ctx()
+        if aktion == "support":
+            r = RK.support_frage(self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour, wert[:24]) if kette == "r2" else {"ok": False, "code": "nicht_jetzt"}
+            self._save()
+            return r
         if aktion == "start":   # Test für den Entwickler: Reise jetzt starten
             if kette != "r4" or self._sponsor().get("state") != "dev":
                 return {"ok": False, "code": "nicht_jetzt"}

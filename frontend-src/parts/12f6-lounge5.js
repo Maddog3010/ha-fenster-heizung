@@ -89,7 +89,7 @@
   }
   _lgNwKette(k) {
     const N = { r2: ["Logbuch", "report", "#fbbf24"], r3: ["Schatzkarte", "roadmap", "#2dd4bf"], r4: ["Die Lange Reise", "star", "#f472b6"] }, [name, ico, col] = N[k.kette] || ["Rätsel", "star", "#818cf8"];
-    if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small></div>`;
+    if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small>${k.schluss ? `<small class="mut" style="display:block;flex-basis:100%">${esc(k.schluss)}</small>` : ""}</div>`;
     const von = k.von || 1, cur = Math.min(k.teil, von - 1), dots = k.kette === "r3" ? "" : `<svg viewBox="0 0 ${von * 30} 24" class="lgnwdots" aria-hidden="true">${Array.from({ length: von }, (_, i) => `<circle cx="${12 + i * 30}" cy="12" r="9" fill="${i < k.teil ? "#16a36a" : "#2a3440"}" ${i === cur && !k.fertig ? `stroke="${col}" stroke-width="2.4"` : ""}/>`).join("")}</svg>`;
     const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
     const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
@@ -155,6 +155,19 @@
       }).catch(() => { /* egal */ });
       return true;
     }
+    if (a === "lgxfund") {
+      const ak = b.dataset.a;
+      if (ak === "stern") { const l = b.dataset.l, q = this._sternSeq || (this._sternSeq = []); if (!q.includes(l)) q.push(l); this._render(); return true; }
+      if (ak === "sternreset") { this._sternSeq = []; this._render(); return true; }
+      const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgf-" + ak), v = ak === "sternsend" ? (this._sternSeq || []).join("") : i ? i.value.trim() : "";
+      if (!v) return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : "antwort", wert: v }).then((r) => {
+        this._fundMsg = r.ok ? "" : this._lgRaetselMsg(r); this._sternSeq = []; this._fundD = {};
+        if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
+        this._lgErfLoad(false); this._render();
+      }).catch(() => { /* egal */ });
+      return true;
+    }
     if (a === "lgxnw") {
       const k = b.dataset.k, n = Number(b.dataset.n || 1), v = Array.from(this.shadowRoot.querySelectorAll(`.lgnwi[data-g="${k}"]`)).map((i) => i.value).join("");
       if (k === "hinweis") { this._lgRa("hinweis").then((r) => { this._lgNwMsg = r.ok ? "Die letzten drei Ziffern: " + r.b : this._lgRaetselMsg(r); this._render(); }); return true; }
@@ -203,6 +216,19 @@
       if (neu && this._fundOrt() === ort) this._render();
     }).catch(() => { t.t = Date.now(); t.busy = false; });
   }
+  _fundItem(f) {
+    const hd = `<small>✦ ${esc(f.name)} · Fundstück</small>`;
+    if (f.art === "eingabe") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><input id="lgf-${esc(f.aktion)}" maxlength="24" autocomplete="off" aria-label="Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxfund" data-a="${esc(f.aktion)}" data-k="${esc(f.kette)}">Senden</button></div></div>`;
+    if (f.art === "flacker") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgfl">${(f.teile || []).map((x, i) => `<b style="animation-delay:${i}s">${esc(x)}</b>`).join("")}</div></div>`;
+    if (f.art === "versteckt") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 70" class="lgfp" aria-hidden="true"><rect width="200" height="70" rx="8" fill="#1a2129" stroke="#2a3440"/><text x="12" y="26" fill="#e6edf3" font-size="11" font-weight="700">Mein Jahr</text><text x="12" y="44" fill="#9aa7b4" font-size="7">Erfolge · Sonne · Wärme</text><text x="150" y="63" fill="#818cf8" font-size="5" opacity=".28">${esc(f.versteckt)}</text></svg></div>`;
+    if (f.art === "sterne") {
+      const P = [[18, 62], [48, 30], [84, 52], [116, 20], [146, 48], [172, 70], [186, 28]], L = f.buchstaben || [], q = this._sternSeq || [];
+      const pos = Object.fromEntries(L.map((l, i) => [l, P[i % 7]])), lines = q.slice(1).map((l, i) => `<line x1="${pos[q[i]][0]}" y1="${pos[q[i]][1]}" x2="${pos[l][0]}" y2="${pos[l][1]}" stroke="#fbbf24" stroke-width="1.6"/>`).join("");
+      const dots = L.map((l) => `<g data-act="lgxfund" data-a="stern" data-l="${esc(l)}" style="cursor:pointer"><circle cx="${pos[l][0]}" cy="${pos[l][1]}" r="9" fill="${q.includes(l) ? "#fbbf24" : "#2a3440"}"/><text x="${pos[l][0]}" y="${pos[l][1] + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${q.includes(l) ? "#10161c" : "#e6edf3"}">${esc(l)}</text></g>`).join("");
+      return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 90" class="lgfp" role="group" aria-label="Sieben Sterne">${lines}${dots}</svg><div class="lgrin"><button class="btn2" data-act="lgxfund" data-a="sternreset">Neu beginnen</button><button class="btn2 pri" data-act="lgxfund" data-a="sternsend" data-k="${esc(f.kette)}" ${q.length === L.length ? "" : "disabled"}>Verbinden (${q.length}/${L.length})</button></div></div>`;
+    }
+    return `<div class="lgfd">${hd}<span>${esc(f.text)}</span></div>`;
+  }
   _fundApply(sr) {
     try {
       const ort = this._fundOrt(); if (!sr || !ort) return;
@@ -210,7 +236,7 @@
       const t = this._fundD && this._fundD[ort]; if (!t || !t.v.length) return;
       const host = this._loOpen ? sr.querySelector(".lgpg") : sr.getElementById("main"); if (!host || host.querySelector(".lgfund")) return;
       const box = document.createElement("div"); box.className = "lgfund";
-      box.innerHTML = t.v.map((f) => `<div class="lgfd"><small>✦ ${esc(f.name)} · Fundstück</small><span>${esc(f.text)}</span></div>`).join("");
+      box.innerHTML = t.v.map((f) => this._fundItem(f)).join("") + (this._fundMsg ? `<small class="lgwarn">${esc(this._fundMsg)}</small>` : "");
       host.insertBefore(box, host.firstChild);
     } catch (_) { /* ein Fundstück darf nie die Seite stören */ }
   }
