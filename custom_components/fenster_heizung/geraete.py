@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
-    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -149,15 +149,26 @@ class GeraeteManager:
             return None
         return watts(st.state, st.attributes.get("unit_of_measurement"))
 
-    def _price(self, pv: dict[str, Any], mode: str, sensor: str, fix: str) -> float:
+    def _dyn_price(self) -> float | None:
+        """Aktueller Strompreis (€/kWh) aus Modul 14, wenn dort ein dynamischer Tarif läuft (Tibber oder Preis-Sensor, z. B. Octopus in
+        Viertelstunden). Ohne dynamischen Tarif oder ohne Wert für diese Viertelstunde: None, dann gilt der Festpreis."""
+        tm = self.hass.data.get(DOMAIN, {}).get("tarif")
+        if tm is None or not tm.active() or getattr(tm, "src", "") not in ("tibber", "sensor"):
+            return None
+        ct = tm.at()
+        return None if ct is None else float(ct) / 100
+
+    def _price(self, pv: dict[str, Any], mode: str, sensor: str, fix: str, dyn: float | None = None) -> float:
+        """Reihenfolge: in den Haus-Werten gewählter Preis-Sensor, sonst dynamischer Preis aus Modul 14, sonst Festpreis."""
+        ent: float | None = None
         if pv.get(mode) == "entity" and pv.get(sensor):
             st = self.hass.states.get(pv[sensor])
             if st is not None:
                 try:
-                    return rate_eur(float(str(st.state).replace(",", ".")), st.attributes.get("unit_of_measurement"))
+                    ent = rate_eur(float(str(st.state).replace(",", ".")), st.attributes.get("unit_of_measurement"))
                 except ValueError:
-                    pass
-        return float(pv.get(fix) or 0) / 100
+                    ent = None
+        return pick_price(ent, dyn, float(pv.get(fix) or 0) / 100)
 
     def _sources(self) -> tuple[float, float, float]:
         """Aktuell verfügbare Leistung (Watt): Solar fürs Haus, Batterie-Entladung, Netzbezug."""
@@ -204,7 +215,7 @@ class GeraeteManager:
                 del self.pvh[k]
         gen = self.hass.data.get(DOMAIN, {}).get("general")
         pvc = (gen.data.get("pv") if gen is not None else None) or {}
-        price = self._price(pvc, "price_mode", "price_sensor", "price")
+        price = self._price(pvc, "price_mode", "price_sensor", "price", self._dyn_price())
         feed = self._price(pvc, "feed_mode", "feed_sensor", "feed")
         chg_w, dis_w, pv_w, grid_w = self._flow
         if dt > 0 and (chg_w > 0 or dis_w > 0):  # Speicher-Mischpreis fortschreiben (Sonne = Einspeisevergütung, Netz = Strompreis, dazu Verlust)
