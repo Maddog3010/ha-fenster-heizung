@@ -853,9 +853,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2n72","d":"2026-12-13","t":["Behoben: Tablet-Modus","Tablet-Modus › Anzeige"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Fundstücke","Logbuch","Schatzkarte"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]},{"v":"2026.12.2n65","d":"2026-12-12","t":["Lounge · Rangliste der Erfolge (freiwillig)"],"c":[]}];
+const REL = [{"v":"2026.12.2n73","d":"2026-12-13","t":["Tablet-Modus"],"c":[]},{"v":"2026.12.2n72","d":"2026-12-13","t":["Behoben: Tablet-Modus","Tablet-Modus › Anzeige"],"c":[]},{"v":"2026.12.2n71","d":"2026-12-13","t":["Fundstücke","Logbuch","Schatzkarte"],"c":[]},{"v":"2026.12.2n70","d":"2026-12-12","t":["Wetter › Mond","Es gelten dieselben Regeln wie im Protokoll (Diagnose): frühestens 6 Stunden nach dem Mond-Antippen, nur 22–5 Uhr, nur bei zunehmendem Mond","Neuer Abruf fensterheizung/raetselmond"],"c":[]},{"v":"2026.12.2n69","d":"2026-12-12","t":["Lounge · Rätsel-Bereich","Eingabe direkt in der Karte","Logbuch, Schatzkarte und Die Lange Reise"],"c":[]},{"v":"2026.12.2n68","d":"2026-12-12","t":["Lounge · Rangliste: Sponsor-Nachweis wird geprüft","Lounge · Rangliste: Hinweise","„Das wird gesendet“ nennt den Nachweis und zeigt ihn nur gekürzt"],"c":[]},{"v":"2026.12.2n67","d":"2026-12-12","t":["Lounge · Rangliste: Aufsteiger des Monats","Lounge · Rangliste: Abstand und Pfeil","Lounge · Rangliste: leere Liste"],"c":[]},{"v":"2026.12.2n66","d":"2026-12-12","t":["Behoben: Lounge · Rangliste in der Rechner-Ansicht","Behoben: Lounge · Rangliste ohne Backend"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2n72";
+const FE_VER = "2026.12.2n73";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4570,6 +4570,14 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2cssn{flex:none;padding:3px 10px;border-radius:999px;background:rgba(127,127,127,.2);font-weight:700;font-size:.85rem}.tm2cssn.d{background:var(--teal);color:var(--on-acc,#04201d)}
 .tm2csrt{min-height:0;display:flex;flex-direction:column;gap:12px}.tm2cschips{display:flex;flex-wrap:wrap;gap:6px}.tm2cschips span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.88rem}.tm2csrt ul{margin:0;padding-left:20px;line-height:1.5;color:var(--mut)}
 .tm2gr{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.tm2gr>.card{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}.tm2gr .grv{flex:1;min-height:0;display:flex}.tm2gr .grv svg{flex:1;min-width:0;height:100%;max-height:none}.tm2gr .grv svg.grzsvg{width:100%}.tm2gr .grchk{display:none}
+/* Max-Cockpit im Tablet: drei Reiter, jeder ohne Scrollen */
+.tm2mx{flex:1;min-height:0;display:grid;gap:10px}
+.tm2mx>.lgt,.tm2mx .tm2mxr>.lgt,.tm2mx .mqrow>.lgt{margin:0;min-width:0;min-height:0;overflow:auto}
+.tm2mxn{grid-template-rows:auto minmax(0,1fr)}.tm2mxr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+.tm2mx2{grid-template-columns:repeat(2,minmax(0,1fr))}.tm2mx3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm2mx .mqrow{display:contents}
+.tm2.port .tm2mx2,.tm2.port .tm2mx3,.tm2.port .tm2mxr{grid-template-columns:minmax(0,1fr)}
+
 `;
 /* Umfragen: Popup, Karte auf der Startseite, Punkt am Einstellungen-Knopf */
 const CSS_UMF = `
@@ -16074,7 +16082,7 @@ class FensterHeizungPanel extends HTMLElement {
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
   _tmMx() { if (this._mxLoad) this._mxLoad(); return `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards ? this._mqCards() : ""}`; }
   _tmBody(id) {
-    if (id === "mx") return this._tmMx();
+    if (id === "mx") return this._tm2On() ? this._tm2Mx() : this._tmMx();
     const m = this._mdList().find((x) => x.id === id);
     if (id === "st" || !m) return this._tmStart();
     if (id === "fh") return this._tmHeiz();
@@ -16473,8 +16481,9 @@ class FensterHeizungPanel extends HTMLElement {
     ev: [["load", "Laden"], ["plan", "Planung"], ["stat", "Statistik"]], dt: [["price", "Preise"], ["dev", "Geräte"], ["check", "Tarif-Check"]], sp: [["now", "Prognose"], ["acc", "Treffsicherheit"], ["sites", "Anlagen"]],
     wx: [["now", "Jetzt"], ["h48", "48 Stunden"], ["map", "Karte"]], sf: [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Grundriss"]], mu: [["now", "Abholung"], ["cal", "Kalender"], ["home", "Haushalt"]],
     li: [["rooms", "Räume"], ["map", "Lichtkarte"], ["scn", "Szenen"]], wa: [["dates", "Termine"], ["year", "Jahr"], ["done", "Erledigt"]], abrechnung: [["sp", "Sparten"], ["rd", "Zähler"], ["pay", "Abschläge"]],
-    lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]] };
-  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
+    lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]], mx: [["now", "Jetzt"], ["heat", "Heizung & Klima"], ["calc", "Rechner & Beta"]] };
+  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; if (v === "mx") return this._mxDockOn();
+    return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
   /* Stufe 5: „Grundriss“ nur mit gezeichnetem Plan, „Karte“ nur, wenn die Wetterkarte an ist */
   _tm2TabList(v) {
     const T = this.constructor.TM2_TABS[v];
@@ -16504,11 +16513,19 @@ class FensterHeizungPanel extends HTMLElement {
     if (v === "li") return this._tm2LiReady();
     if (v === "wa") return this._tm2WaReady();
     if (v === "abrechnung") return this._tm2AbReady();
-    if (v === "gr" || this._tm2CsOn(v)) return true;
+    if (v === "mx" || v === "gr" || this._tm2CsOn(v)) return true;
     return !!this._efxD && this._efxSp() && !!this._tm2EfNodes().length;
   }
-  _tm2ModBody(v) { return v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "gr" ? this._tm2Gr() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
+  _tm2Mx() {
+    if (this._mxLoad) this._mxLoad();
+    const t = this._tm2Tab("mx");
+    if (t === "heat") return `<div class="tm2mx tm2mx3">${this._mxHp()}${this._mqCards()}</div>`;
+    if (t === "calc") return `<div class="tm2mx tm2mx2">${this._mxSimCard()}${this._mxBeta()}</div>`;
+    return `<div class="tm2mx tm2mxn">${this._mxWeek()}<div class="tm2mxr">${this._mxAp()}${this._mxWa()}</div></div>`;
+  }
+  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "gr" ? this._tm2Gr() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
   _tm2ModStatus(v) {
+    if (v === "mx") return "Sponsor Max";
     if (v === "ww") return this._wwConfigured() ? this._wwStatus()[1] : "Noch nicht eingerichtet";
     if (v === "en") {
       if (!this._enConfigured()) return "Noch nicht eingerichtet";
