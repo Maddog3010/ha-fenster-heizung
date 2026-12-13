@@ -119,6 +119,14 @@ def test_pick_sites():
     assert S.pick_sites(c, ["weg"], []) == ({"fs1", "fs2", "sc1"}, "all")
 
 
+def test_pick_sites_gleicher_dienst_zaehlt_mit():
+    """Zwei Forecast.Solar-Einträge, im Energie-Dashboard steht nur einer: beide zählen (0,3 + 0,4 statt nur 0,3)."""
+    c = [{"id": "fs1", "dom": "forecast_solar"}, {"id": "fs2", "dom": "forecast_solar"}, {"id": "sc1", "dom": "solcast_solar"}]
+    assert S.pick_sites(c, [], ["fs1"]) == ({"fs1", "fs2"}, "energy")  # Solcast bleibt draußen (könnte dasselbe Dach sein)
+    assert S.pick_sites(c, [], ["sc1"]) == ({"sc1"}, "energy")
+    assert S.pick_sites(c, ["fs1"], ["fs1"]) == ({"fs1"}, "manual")  # von Hand gewählt gilt unverändert
+
+
 def test_correction_since():
     h = _hist([(10, 9)] * 10)
     since = (D0 - timedelta(days=3)).isoformat()

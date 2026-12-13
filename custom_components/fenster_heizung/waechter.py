@@ -189,7 +189,7 @@ class WaechterManager:
         gen = self.hass.data.get(DOMAIN, {}).get("general")
         pvc = (gen.data.get("pv") if gen is not None else None) or {}
         try:
-            return gm._price(pvc, "price_mode", "price_sensor", "price") if gm is not None else float(pvc.get("price") or 0) / 100  # noqa: SLF001
+            return gm._price(pvc, "price_mode", "price_sensor", "price", gm._dyn_price()) if gm is not None else float(pvc.get("price") or 0) / 100  # noqa: SLF001
         except Exception:  # noqa: BLE001
             return 0.0
 
