@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n95] - 2026-12-14
+
+Fünfundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 22. Großansicht und Reiter „Verlegen“ wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Reiter Verlegen:** Er listet alle Hochbeete, Beete und Gewächshäuser im Garten und zeigt, ob und wie sie verlegt sind.
+- **Großansicht im Vollbild:** Das Objekt füllt den Bildschirm, im Schnitt mit Erde, Tropfschläuchen, Tropfern, Verteiler, Zuleitung und Sensoren. Beim Gewächshaus kommen Glas, Beete, Sprühnebel, Lüfter und Klimasensor dazu. Nummern am Bild gehören zur Legende, unten stehen Tropfschlauch und Rohr in Metern, Tropfer und Durchfluss.
+- **Reihen-Automatik:** Reihen, Tropferabstand, Tropfer-Leistung, Seite der Zuleitung und Sensor einstellen, die Leitungen zeichnen sich selbst. Beim Gewächshaus zusätzlich ein oder zwei Beete, Nebeldüsen, Lüfter und Klimasensor.
+- **Vorlagen:** Fertige Verlegungen zum Einfügen, zum Beispiel Hochbeet 120 × 240, Gemüsebeet mit vier Reihen, Erdbeerbeet und Gewächshaus 3 × 4 mit Nebel.
+- **Reihen auf der Karte:** Verlegte Beete zeigen ihre Tropfschläuche auch in der normalen Szene.
+- Neuer Befehl `garten2_gross` zeichnet die Großansicht am Server. Elemente speichern ihre Verlegung im neuen Feld `innen`, das der Server prüft.
+
+### Geändert
+- In der Zonenkarte und in der Infokarte eines Beets oder Gewächshauses gibt es den Knopf „Verlegen“.
+- Speichern mit „Fertig“ dürfen nur Admins. Den Beispielgarten kannst du nur ansehen.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2n94] - 2026-12-14
 
 Vierundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 21. Die übrigen Seiten im Stil der Karte. Die Bewässerung läuft unverändert weiter.
