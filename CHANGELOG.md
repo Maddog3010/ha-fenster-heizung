@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n83] - 2026-12-14
+
+Dreiundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 6, die neue Steuerung. Sie ist standardmäßig aus, die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Neue Steuerung (Schalter, standardmäßig aus):** Auf der Karte gibt es für Admins den Bereich „Neue Steuerung“. Eingeschaltet lassen sich Zonen direkt von der Karte wässern, stoppen und testen. Die Befehle laufen über die bewährte bisherige Steuerung, damit gelten weiter alle Schutzfunktionen (Höchstdauer, Wetter-Check, Wassermelder, Pumpe, Leck-Erkennung, Zeitplan).
+- **Zonen übernehmen:** Ein Knopf legt für jede bisherige Zone eine Zone im neuen Garten an (Name und Ventil). Die bisherigen Zonen werden dabei nur gelesen und bleiben unverändert. Zonen ohne gültiges Ventil, doppelte Ventile und mehr als 12 Zonen werden übersprungen, die Meldung nennt die Zahl. Der neue Garten wird dabei wie immer automatisch gesichert (`garten2_uebernehmen`).
+- **Einschalten mit Prüfung:** Die neue Steuerung lässt sich nur einschalten, wenn mindestens eine Zone ein Ventil hat, das die bisherige Steuerung kennt (`garten2_steuerung`). Der Schalter ändert sich nur über diesen Befehl, nicht über das Speichern des Gartens.
+- **Not-Aus:** Ein Knopf schließt alle offenen Ventile, leert die Warteschlange und schaltet die Pumpe aus (`garten2_notaus`). Er geht auch bei ausgeschalteter neuer Steuerung, solange eine Zone läuft.
+
+### Geändert
+- Zeitplan, Reiter „Jetzt“ und „Zonen“ laufen unverändert weiter. Die Berechnung von Druck und Durchfluss aus den Leitungen kommt später. Modul 10 bleibt Beta.
+
 ## [2026.12.2n82] - 2026-12-14
 
 Zweiundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 5, Verlegen in der Großansicht. Die Bewässerung läuft unverändert weiter.
