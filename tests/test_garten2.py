@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -649,3 +649,40 @@ def test_leitungspass_warnt_ueber_leitungen():
     assert [w["element"] for w in r["warnungen"]] == ["pool"]          # Haus ist der Anschluss, Beet stört nicht, oberirdisch zählt nicht
     assert r["leitungen"][0]["stoert"] == ["Pool"] and r["unter_m"] == r["leitungen"][0]["laenge"]
     assert "40 cm" in r["warnungen"][0]["text"]
+
+
+# ---- Druckverlust und Fehlersuche (Build 37) ----
+def test_druckverlust_physik():
+    hy = sys.modules["garten2_t.hydraulik"]
+    v1, v2 = hy.verlust_bar(50, 10, 0.0204), hy.verlust_bar(100, 10, 0.0204)
+    assert 0.05 < v1 < 0.2 and abs(v2 - 2 * v1) < 1e-9                       # linear in der Länge
+    assert hy.verlust_bar(50, 20, 0.0204) > 3 * v1                           # etwa quadratisch im Durchfluss
+    assert hy.verlust_bar(50, 10, 0.026) < v1 and hy.verlust_bar(0, 10, 0.02) == 0
+    prof = hy.reihe_profil(50, 166, 2.0, 3.2)
+    assert prof[0] == 3.2 and all(a >= b for a, b in zip(prof, prof[1:])) and len(prof) == 26
+    lang = hy.max_laenge(0.3, 2.0, 3.2, 1.0)
+    assert 50 < lang <= 200 and hy.reihe_profil(lang, int(lang / 0.3), 2.0, 3.2, 2)[-1] >= 1.0
+    assert hy.max_laenge(0.3, 2.0, 1.5, 1.0) < lang and hy.max_laenge(0.3, 2.0, 0.8, 1.0) == 0
+
+
+def test_hydraulik_pruefen_und_rechnen():
+    hy, inn = sys.modules["garten2_t.hydraulik"], sys.modules["garten2_t.innen"]
+    assert hy.clean_hydraulik({"druck": 2.5, "min": 0.8}) == {"druck": 2.5, "min": 0.8}
+    for bad in ({"druck": 20}, {"min": 3, "druck": 2}, {"druck": True}):
+        with pytest.raises(p.GartenFehler):
+            hy.clean_hydraulik(bad)
+    g = gut()
+    g["garten"]["hydraulik"] = {"druck": 1.2, "min": 1.0}
+    g["elemente"].append({"id": "hb", "typ": "gemuesefeld", "x": 12, "y": 1, "b": 9, "t": 5.5, "zone": "z2", "innen": {"reihen": 12, "tropfer": 0.1, "lph": 8}})
+    g["elemente"].append({"id": "rg", "typ": "rotor", "x": 1, "y": 1, "b": 0.3, "t": 0.3, "zone": "z2"})
+    out = p.clean_garten(g)
+    r = hy.rechnen(out)
+    b = next(x for x in r["beete"] if x["id"] == "hb")
+    assert r["druck"] == 1.2 and b["ok"] is False and ("kürzen" in b["text"] or "Schon am Anfang" in b["text"]) and b["max_m"] < b["reihe_m"]
+    g["garten"]["hydraulik"] = {"druck": 1.8, "min": 1.0}
+    g["elemente"][-2]["innen"] = {"reihen": 2, "tropfer": 0.1, "lph": 8}
+    b2 = next(x for x in hy.rechnen(p.clean_garten(g))["beete"] if x["id"] == "hb")
+    assert b2["start"] >= 1.0 and (b2["ok"] or "kürzen" in b2["text"])
+    soll = next(x for x in r["soll"] if x["zone"] == "z2")
+    weitere = sum(hy.REGNER_LPM.get(e["typ"], 0) for e in out["elemente"] if e.get("zone") == "z2")
+    assert abs(soll["lpm"] - (b["lpm"] + weitere)) < 0.05 and weitere >= hy.REGNER_LPM["rotor"] and soll["ventil"] == "switch.ventil_2"
