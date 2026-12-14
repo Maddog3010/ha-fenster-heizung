@@ -16,7 +16,7 @@
       .finally(() => { this._spBusy = false; if (this._spWantR) { this._spWantR = false; if (!this._spVisible() && !this._modal) this._render(); } if (this._spVisible()) { this._render(); if (this._modal && this._modal.type === "spset") this._renderModal(); } });
   }
   _spVisible() { return !!(this._modal && this._modal.type === "spset") || (!!this._mdActive && this._mdActive() === "sp" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sp")); }
-  _sp() { const d = this._stDrOv("sp", (this._spD && this._spD.d) || {}); return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", ...(d.cfg || {}) } }; }
+  _sp() { const d = this._stDrOv("sp", (this._spD && this._spD.d) || {}); return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", own: { lat: null, lon: null, albedo: .2, learn: true, plants: [] }, ...(d.cfg || {}) } }; }
   _spSave(cfg) {
     if (!(this._spD && this._spD.d && this._spD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
     if (this._stDrOn("sp")) { this._stDrSet("sp", this._spD.d.cfg, cfg, this._sp().cfg); this._renderModal(); return; }
@@ -42,12 +42,15 @@
       else c.sites = [];
       this._spSave(c); return;
     }
+    if (a === "spxoadd" || a === "spxodel" || a === "spxofadd" || a === "spxofdel" || a === "spxolearn" || a === "spxogeo") { c.own = this._spOwnAct(a, k); this._spSave(c); return; }
+    if (a === "spxsrc" && k === "own") { const o = this._spOwnCfg(); if (!o.plants.length) o.plants = [{ n: "Anlage 1", faces: [{ kwp: 5, tilt: 30, az: 0 }], loss: 14, inv_w: 0 }]; c.own = o; }
     if (a === "spxsrc") c.src = k; else if (a === "spxlook") c.look = k === "classic" ? "classic" : "new"; else if (a === "spxcorr") c.corr = !(c.corr !== false); else if (a === "spxmode") c.mode = k; else if (a === "spxm3") c.act = k || ""; else if (a === "spxep") { c.act = k || ""; c.mode = "total"; } else if (a === "spxgoig") { this._modal = null; this._renderModal(); this._sto = { q: "forecast", c: "" }; this._igOpen = true; this._render(); return; } else return;
     this._spSave(c);
   }
   _spChange(t) {
     const f = t.dataset.f, v = t.value || "", c = { ...this._sp().cfg };
     if (t.blur) t.blur();
+    if (f === "spxo" || f === "spxog") return this._spOwnChange(t);
     if (f === "spxfc") c.fc_sensor = v; else if (f === "spxact") c.act = v; else return false;
     this._spSave(c); return true;
   }
@@ -65,8 +68,8 @@
       <div class="sh"><div><b>Solar-Prognose</b><span>Einstellungen · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${this._spCheckHtml()}
       <div class="lsec" style="margin-top:12px">${ic("sun", 15)}Prognose-Quelle</div>
-      <div class="gschips">${chip("spxsrc", "forecast", "Automatisch", C.src === "forecast")}${chip("spxsrc", "sensor", "Eigener Sensor", C.src === "sensor")}</div>
-      ${C.src === "forecast" && (this._sp().cands || []).length ? this._spSiteSel() : C.src === "forecast" ? `<div class="gst">${ic("info", 15)}<span>${fsN.length ? `Gefunden: ${fsN.map(esc).join(", ")}. Mehrere Anlagen werden addiert.` : `Keine Solar-Prognose gefunden. Unterstützt werden Forecast.Solar, Solcast und Open-Meteo Solar Forecast – Forecast.Solar lässt sich im <button class="lnk" data-act="spxgoig">Store</button> finden.`}</span></div>
+      <div class="gschips">${chip("spxsrc", "forecast", "Automatisch", C.src === "forecast")}${chip("spxsrc", "sensor", "Eigener Sensor", C.src === "sensor")}${chip("spxsrc", "own", "Eigene Prognose", C.src === "own")}</div>
+      ${C.src === "own" ? this._spOwn() + this._spSrcInfo() : C.src === "forecast" && (this._sp().cands || []).length ? this._spSiteSel() : C.src === "forecast" ? `<div class="gst">${ic("info", 15)}<span>${fsN.length ? `Gefunden: ${fsN.map(esc).join(", ")}. Mehrere Anlagen werden addiert.` : `Keine Solar-Prognose gefunden. Unterstützt werden Forecast.Solar, Solcast und Open-Meteo Solar Forecast – Forecast.Solar lässt sich im <button class="lnk" data-act="spxgoig">Store</button> finden.`}</span></div>
       ${this._spSrcInfo()}`
       : sel("chart", "Prognose-Sensor", "spxfc", opt(fc, C.fc_sensor, fc.length ? "Bitte wählen" : "Keiner gefunden"), !fc.length) + `<div class="mut sm">Der Sensor braucht das Attribut <code>wh_period</code> (Wh je Stunde, wie Forecast.Solar) oder <code>detailedForecast</code> / <code>detailedHourly</code> (kW je Zeitraum, wie Solcast).</div>${this._spSrcInfo()}`}
       <div class="lsec" style="margin-top:12px">${ic("energy", 15)}Tatsächlicher Ertrag</div>

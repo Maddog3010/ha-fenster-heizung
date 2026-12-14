@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n76] - 2026-12-14
+
+Sechsundsiebzigste next-Version: Modul 16 kann die Solar-Prognose auf Wunsch selbst rechnen.
+
+### Neu
+- **Modul 16 · Eigene Prognose:** Neue Quelle in den Einstellungen, neben „Automatisch“ und „Eigener Sensor“. Das Wetter (Strahlung und Temperatur, drei Tage voraus) kommt von Open-Meteo.com, ohne Konto und ohne Schlüssel, Abruf höchstens alle 30 Minuten; gerechnet wird in Home Assistant. Du legst bis zu 8 Anlagen an, jede mit Name, Verlusten (Vorgabe 14 %) und optional einer Wechselrichter-Grenze (z. B. 800 W beim Balkonkraftwerk). Eine Anlage besteht aus bis zu 6 Flächen mit eigener Leistung, Neigung und Ausrichtung, z. B. Süd + West am selben Wechselrichter; die Grenze gilt für die Summe aller Flächen. Standort wie in Home Assistant oder eigener Standort. Banner, Kacheln, Korrektur, Sensoren, „Beste Zeit“ und Modul 10 arbeiten mit der eigenen Prognose wie mit Forecast.Solar
+- **Modul 16 · Verschattung lernen (optional, mit Ertragssensor):** Jede Stunde wird mit dem echten Ertrag verglichen, sortiert nach dem Stand der Sonne. So lernt die Prognose, bei welcher Richtung und Höhe zum Beispiel ein Baum Schatten wirft. Der allgemeine Fehler („immer 10 % zu optimistisch“) wird herausgerechnet, den lernt weiterhin die Korrektur. Es dauert Wochen bis Monate, bis die Karte voll ist. Schalter und Lernstand stehen unter der Quelle
+- Die Wetterdaten stehen unter CC BY 4.0, der Reiter nennt die Quelle. Open-Meteo ist kostenlos nur für nicht-kommerzielle Nutzung; jede Installation ruft selbst ab
+
 ## [2026.12.2n75] - 2026-12-13
 
 Fünfundsiebzigste next-Version: Die drei Korrekturen aus dem Hotfix 2026.12.1.10 (Solar-Prognose, Gerätestrom-Preis, Tarif-Vergleich) gelten jetzt auch hier.
