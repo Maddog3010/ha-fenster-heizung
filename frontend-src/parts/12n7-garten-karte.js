@@ -72,7 +72,7 @@
     const leer = !(raw.garten.elemente || []).length && !!raw.demo;
     const g = leer ? raw.demo : raw.garten, kat = {};
     (raw.katalog || []).forEach((k) => { kat[k.typ] = k; });
-    const sai = this._gaKSaison(g), sel = this._g2Sel || "", wall = !!this._g2Wall;
+    const sai = this._gaKSaison(g), sel = this._g2Sel || "", wall = !!this._g2Wall, ans = this._g2Ans === "plan" ? "plan" : "szene";
     const SN = { auto: "Auto", fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" };
     const sbar = `<div class="gakbar" role="group" aria-label="Jahreszeit">${["auto", "fruehling", "sommer", "herbst", "winter"].map((k) => `<button class="${(this._g2Sai || "auto") === k ? "on" : ""}" data-act="gaxksai" data-k="${k}">${SN[k]}</button>`).join("")}</div>`;
     const zs = g.zonen || [];
@@ -87,7 +87,7 @@
       info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${zl}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<span class="gakbar" style="margin:0" role="group" aria-label="Ansicht"><button class="${ans === "plan" ? "" : "on"}" data-act="gaxkans" data-k="szene">Szene</button><button class="${ans === "plan" ? "on" : ""}" data-act="gaxkans" data-k="plan">Plan</button></span><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${ans === "plan" ? this._gaKScene(g, kat, sai, sel) : this._gaKIsoLayout(g, kat, sai, sel)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${ans === "plan" ? zl : ""}</div>`;
   }
   _gaKWas(e) {
     const kp = this._gaPKat(), l = (e.pflanzen || []).map((x) => { const p = kp[x.pflanze]; return p ? `${p.name}${x.sorte ? " (" + x.sorte + ")" : ""} ${x.menge}×` : ""; }).filter(Boolean);
@@ -96,6 +96,7 @@
   _gaKAct(a, b) {
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
+    if (a === "gaxkans") { this._g2Ans = b.dataset.k === "plan" ? "plan" : "szene"; this._render(); return; }
     if (a === "gaxkbv") { this._g2AnV = b.dataset.k; this._render(); return; }
     if (a === "gaxkba") { this._g2AnA = b.dataset.k; this._render(); return; }
     if (a === "gaxkedit") { if (this._g2 && this._g2.garten) this._gaKStart(this._g2); return; }

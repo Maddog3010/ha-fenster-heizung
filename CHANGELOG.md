@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n87] - 2026-12-14
+
+Siebenundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 10, die Karte als Szene wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Karte als gezeichnete Szene:** Der Garten erscheint in Schrägansicht statt als flacher Grundriss: Häuser mit Dach und Fenstern, Garage, Gewächshaus, Bäume mit Früchten, Beete und Hochbeete mit Pflanzen in den Farben der eingetragenen Sorten, Rasen, Wege, Teich, Zisterne, Regner, Zaun und Erdkante. Die Elemente drehen sich mit, tippen wählt sie aus.
+- **Jahreszeiten:** Frühling, Sommer, Herbst und Winter ändern Farben, Baumkronen und Himmel. Im Winter liegt Schnee, die Bäume sind kahl und die Beete leer.
+- **Zonenringe:** An jeder Zone sitzt eine Marke mit Ring: läuft (mit Restzeit), wartet, bereit oder Störung. Leitungen liegen auf dem Boden, unterirdische gestrichelt.
+- **Zonenliste und Statusband:** Rechts stehen die Zonen als Karten mit Ring und Zustand, unten das Statusband („Alles in Ordnung“, „2 Zonen laufen“ oder „Störung“). Ein Tipp auf eine Zone wählt ihr Hauptelement.
+- **Szene und Plan:** Oben schaltest du zwischen Szene und Plan um. Der Plan ist die bisherige Ansicht von oben, der Baukasten arbeitet weiter darin.
+
+Modul 10 bleibt Beta.
+
+## [2026.12.2b40] - 2026-12-14
 ## [2026.12.2n86] - 2026-12-14
 
 Sechsundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 9, Sponsor-Prüfung am Server und Anbindung des Pflanzenkatalogs. Die Bewässerung läuft unverändert weiter.
