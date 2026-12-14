@@ -29,6 +29,14 @@
     const l = { id: this._gaKId(E.d.leitungen, "l"), art: L.art, verlegung: L.verlegung, material: L.material, tiefe: L.verlegung === "ober" ? 0 : L.tiefe, zone: L.zone, punkte: L.punkte, von: this._gaKLEnd(L.punkte[0]), nach: this._gaKLEnd(L.punkte[L.punkte.length - 1]) };
     E.d.leitungen.push(l); E.lt = null; E.lsel = l.id; this._render();
   }
+  _gaKLEnds(l) { l.von = this._gaKLEnd(l.punkte[0]); l.nach = this._gaKLEnd(l.punkte[l.punkte.length - 1]); }
+  _gaKVAct(a, b) {
+    const E = this._g2E; if (!E) return;
+    if (a === "gaxkvzoom") { E.zoom = Math.max(1, Math.min(8, (E.zoom || 1) + +b.dataset.d)); if (E.zoom === 1) { E.cx = null; } }
+    else if (a === "gaxkvpan") { const G = E.d.garten, z = E.zoom || 1; E.cx += +b.dataset.x * G.breite / z * 0.25; E.cy += +b.dataset.y * G.tiefe / z * 0.25; }
+    else if (a === "gaxkvbig") E.big = !E.big;
+    this._render();
+  }
   _gaKLSel() { const E = this._g2E; return E ? E.d.leitungen.find((l) => l.id === E.lsel) || null : null; }
   _gaKLChange(t) {
     const E = this._g2E, p = t.dataset.p, v = t.value, L = E.lt || null, tgt = L || this._gaKLSel(); if (!tgt) return true;
@@ -45,12 +53,24 @@
     const sel = (p, arr, cur, lab) => `<label>${lab}<select data-f="gaxklp" data-p="${p}">${o(arr, cur)}</select></label>`;
     const body = `<div class="gakgrid">${sel("art", [["haupt", "Hauptleitung"], ["zone", "Zonenleitung"], ["abzweig", "Abzweig"]], l.art, "Art")}${sel("verlegung", [["unter", "unter der Erde"], ["ober", "oberirdisch"]], l.verlegung, "Verlegung")}${sel("material", [["pe32", "PE 32 mm"], ["pe25", "PE 25 mm"], ["tropf16", "Tropfschlauch 16 mm"], ["schlauch", "Gartenschlauch"]], l.material, "Material")}${l.verlegung === "unter" ? sel("tiefe", [["0.2", "20 cm tief"], ["0.3", "30 cm tief"], ["0.4", "40 cm tief"], ["0.5", "50 cm tief"], ["0.8", "80 cm tief"]], String(l.tiefe), "Tiefe") : ""}${sel("zone", zo, l.zone || "", "Zone")}</div>`;
     if (L) return `<div class="gaksheet gakedit"><div><b>Neue Leitung</b><span class="mut sm">${L.punkte.length} Punkte · ${lt}. Tippe auf die Karte, um Punkte zu setzen.</span></div>${body}<div class="gakbar"><button data-act="gaxkltback"${L.punkte.length ? "" : " disabled"}>Punkt zurück</button><button class="on" data-act="gaxkltdone"${L.punkte.length >= 2 ? "" : " disabled"}>Fertig</button><button data-act="gaxkltcancel">Abbrechen</button></div></div>`;
-    return `<div class="gaksheet gakedit"><div><b>Leitung</b><span class="mut sm">${l.punkte.length} Punkte · ${lt}${l.von ? " · ab Element" : ""}${l.nach ? " · bis Element" : ""}</span></div>${body}<div class="gakbar"><button data-act="gaxkltrev">Richtung umkehren</button><button data-act="gaxkltdel">Löschen</button><button data-act="gaxklt" data-id="">Fertig</button></div></div>`;
+    return `<div class="gaksheet gakedit"><div><b>Leitung</b><span class="mut sm">${E.pi >= 0 ? `Punkt ${E.pi + 1} gewählt, mit den Pfeilen verschieben. ` : "Tippe einen Punkt an, um ihn zu verschieben. "}${l.punkte.length} Punkte · ${lt}${l.von ? " · ab Element" : ""}${l.nach ? " · bis Element" : ""}</span></div>${body}${E.pi >= 0 ? `<div class="gakpad" role="group" aria-label="Punkt verschieben"><span></span><button data-act="gaxkmv" data-x="0" data-y="-1" aria-label="nach oben">▲</button><span></span><button data-act="gaxkmv" data-x="-1" data-y="0" aria-label="nach links">◀</button><button data-act="gaxkltpins" aria-label="Punkt einfügen">+</button><button data-act="gaxkmv" data-x="1" data-y="0" aria-label="nach rechts">▶</button><span></span><button data-act="gaxkmv" data-x="0" data-y="1" aria-label="nach unten">▼</button><span></span></div>` : ""}<div class="gakbar">${E.pi >= 0 ? `<button data-act="gaxkltpins">Punkt einfügen</button><button data-act="gaxkltpdel">Punkt löschen</button>` : ""}<button data-act="gaxkltrev">Richtung umkehren</button><button data-act="gaxkltdel">Löschen</button><button data-act="gaxklt" data-id="">Fertig</button></div></div>`;
   }
   _gaKLAct(a, b) {
     const E = this._g2E; if (!E) return false;
     if (a === "gaxkltnew") this._gaKLStart();
-    else if (a === "gaxklt") { if (E.lt) { this._gaKLAdd(b); return true; } const id = b.dataset.id || ""; E.lsel = E.lsel === id ? "" : id; E.sel = ""; this._render(); }
+    else if (a === "gaxklt") { if (E.lt) { this._gaKLAdd(b); return true; } const id = b.dataset.id || ""; E.lsel = E.lsel === id ? "" : id; E.sel = ""; E.pi = -1; this._render(); }
+    else if (a === "gaxkltpt") { if (E.lt) { this._gaKLAdd(b); return true; } const i = +b.dataset.i; E.pi = E.pi === i ? -1 : i; this._render(); }
+    else if (a === "gaxkltpins") {
+      const l = this._gaKLSel(); if (!l || E.pi < 0) return true;
+      if (l.punkte.length >= GA2_MAX_PT) { this._toast("Mehr als " + GA2_MAX_PT + " Punkte gehen nicht"); return true; }
+      const i = Math.min(E.pi, l.punkte.length - 2), p = l.punkte[i], q = l.punkte[i + 1];
+      this._gaKPush(); l.punkte.splice(i + 1, 0, [this._gaKR((p[0] + q[0]) / 2), this._gaKR((p[1] + q[1]) / 2)]); E.pi = i + 1; this._render();
+    }
+    else if (a === "gaxkltpdel") {
+      const l = this._gaKLSel(); if (!l || E.pi < 0) return true;
+      if (l.punkte.length <= 2) { this._toast("Eine Leitung braucht mindestens 2 Punkte"); return true; }
+      this._gaKPush(); l.punkte.splice(E.pi, 1); E.pi = -1; this._gaKLEnds(l); this._render();
+    }
     else if (a === "gaxkltback") { if (E.lt) { E.lt.punkte.pop(); this._render(); } }
     else if (a === "gaxkltdone") this._gaKLDone();
     else if (a === "gaxkltcancel") { E.lt = null; this._render(); }
