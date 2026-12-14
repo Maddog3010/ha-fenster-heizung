@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b41] - 2026-12-14
+
+Einundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 14. Die Karte auf dem Handy wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Karte auf dem Handy:** Die Szene ist größer und näher herangezoomt, das dunkle Statusband sitzt oben. Die Zonen liegen in einem Fach unten mit Griff, das sich über die Szene schiebt.
+- **Fach mit mehr Zonen:** Das Fach zeigt die ersten drei Zonen. „Alle Zonen“ oder ein Tipp auf den Griff klappt es auf.
+
+### Geändert
+- Auf schmalen Bildschirmen zeigt das Statusband nur den Zustand, die laufenden Zonen und eine Sperre. Der Knopf „Wandtablet“ und der Hinweistext entfallen dort.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b40] - 2026-12-14
 
 Vierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 9 bis 13 in einer Version. Sponsor-Prüfung am Server, Fotos und Anbaudaten im Pflanzenkatalog, die Karte als gezeichnete Szene wie im Konzept, Kopf im Hofkarten-Stil, Zonenliste, Ringe und Statusband. Die Bewässerung läuft unverändert weiter.

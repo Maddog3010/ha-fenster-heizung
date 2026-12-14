@@ -96,6 +96,7 @@
   _gaKAct(a, b) {
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
+    if (a === "gaxkfach") { this._g2Fach = !this._g2Fach; this._render(); return; }
     if (a === "gaxkpause") { const h = +b.dataset.h; this._gaCall("garten_pause", { hours: h }, h ? "Pause für 24 Stunden" : "Pause beendet"); return; }
     if (a === "gaxkans") { this._g2Ans = b.dataset.k === "plan" ? "plan" : "szene"; this._render(); return; }
     if (a === "gaxkbv") { this._g2AnV = b.dataset.k; this._render(); return; }
