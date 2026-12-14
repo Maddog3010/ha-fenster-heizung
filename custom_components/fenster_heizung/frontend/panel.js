@@ -818,7 +818,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b29";
+const FE_VER = "2026.12.2b30";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4516,6 +4516,18 @@ const CSS_UMF = `
 .umfrows{border:1px solid var(--line);border-radius:16px;overflow:hidden}.umfrows .sxt b{overflow-wrap:anywhere}
 .umfopts{margin-top:12px}
 .umfimg{margin:0 0 10px}.umfimg button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;cursor:zoom-in}.umfimg img{display:block;width:100%;max-height:220px;object-fit:contain}.umfimg.big button{cursor:zoom-out}.umfimg.big img{max-height:none}.umfimg figcaption{margin-top:4px;overflow-wrap:anywhere}
+`;
+/* Modul 16 · Eigene Prognose: Einstellungen (Anlagen-Karten) */
+const CSS_SPO = `
+.spown{margin-top:6px}.spoc{padding:12px;margin:8px 0}.spoh{display:flex;gap:8px;align-items:center;margin-bottom:10px}.spoh .otxt{font-weight:700;flex:1;min-width:0}
+.spog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.spof{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--mut);min-width:0}
+.spof .onum input{width:100%;min-width:0}.spof .osel{width:100%}.spogeo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:4px 0 6px}
+.spov{margin-top:10px;font-size:.8rem;color:var(--mut)}.spov b{color:var(--teal)}
+.spoadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:11px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--teal) 60%,var(--line));background:transparent;color:var(--teal);font:inherit;font-weight:700;cursor:pointer}
+.spface{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:color-mix(in srgb,var(--teal) 4%,transparent)}.spfh{display:flex;justify-content:space-between;align-items:center;min-height:22px;margin-bottom:6px}.spfh b{font-size:.84rem}
+.spog3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.spog3 .spof:last-child{grid-column:1/-1}
+.spoadd.sm2{padding:8px;font-size:.84rem;margin:2px 0 10px;flex-wrap:wrap}.spoadd.sm2 small{width:100%;text-align:center;font-weight:400;color:var(--mut);font-size:.74rem}
+@media (min-width:620px){.spog3{grid-template-columns:repeat(3,minmax(0,1fr))}.spog3 .spof:last-child{grid-column:auto}}
 `;
 /* Modul 8 · Unterwegs geladen: Formular und Liste in der Ladestatistik */
 const CSS_AW = `
@@ -8823,7 +8835,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_AW}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_AW}${CSS_SPO}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -13299,7 +13311,7 @@ class FensterHeizungPanel extends HTMLElement {
       .finally(() => { this._spBusy = false; if (this._spWantR) { this._spWantR = false; if (!this._spVisible() && !this._modal) this._render(); } if (this._spVisible()) { this._render(); if (this._modal && this._modal.type === "spset") this._renderModal(); } });
   }
   _spVisible() { return !!(this._modal && this._modal.type === "spset") || (!!this._mdActive && this._mdActive() === "sp" && !this._stOpen) || !!(this._tm2Shows && this._tm2Shows("sp")); }
-  _sp() { const d = (this._spD && this._spD.d) || {}; return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", ...(d.cfg || {}) } }; }
+  _sp() { const d = (this._spD && this._spD.d) || {}; return { ...d, cfg: { src: "forecast", fc_sensor: "", act: "", mode: "day", look: "new", corr: true, sites: [], since: "", own: { lat: null, lon: null, albedo: .2, learn: true, plants: [] }, ...(d.cfg || {}) } }; }
   _spSave(cfg) {
     if (!(this._spD && this._spD.d && this._spD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
     const s = this._sp(); this._spD = { d: { ...s, cfg }, ts: Date.now() };
@@ -13324,12 +13336,15 @@ class FensterHeizungPanel extends HTMLElement {
       else c.sites = [];
       this._spSave(c); return;
     }
+    if (a === "spxoadd" || a === "spxodel" || a === "spxofadd" || a === "spxofdel" || a === "spxolearn" || a === "spxogeo") { c.own = this._spOwnAct(a, k); this._spSave(c); return; }
+    if (a === "spxsrc" && k === "own") { const o = this._spOwnCfg(); if (!o.plants.length) o.plants = [{ n: "Anlage 1", faces: [{ kwp: 5, tilt: 30, az: 0 }], loss: 14, inv_w: 0 }]; c.own = o; }
     if (a === "spxsrc") c.src = k; else if (a === "spxlook") c.look = k === "classic" ? "classic" : "new"; else if (a === "spxcorr") c.corr = !(c.corr !== false); else if (a === "spxmode") c.mode = k; else if (a === "spxm3") c.act = k || ""; else if (a === "spxep") { c.act = k || ""; c.mode = "total"; } else if (a === "spxgoig") { this._modal = null; this._renderModal(); this._sto = { q: "forecast", c: "" }; this._igOpen = true; this._render(); return; } else return;
     this._spSave(c);
   }
   _spChange(t) {
     const f = t.dataset.f, v = t.value || "", c = { ...this._sp().cfg };
     if (t.blur) t.blur();
+    if (f === "spxo" || f === "spxog") return this._spOwnChange(t);
     if (f === "spxfc") c.fc_sensor = v; else if (f === "spxact") c.act = v; else return false;
     this._spSave(c); return true;
   }
@@ -13347,8 +13362,8 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="sh"><div><b>Solar-Prognose</b><span>Einstellungen · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${this._spCheckHtml()}
       <div class="lsec" style="margin-top:12px">${ic("sun", 15)}Prognose-Quelle</div>
-      <div class="gschips">${chip("spxsrc", "forecast", "Automatisch", C.src === "forecast")}${chip("spxsrc", "sensor", "Eigener Sensor", C.src === "sensor")}</div>
-      ${C.src === "forecast" && (this._sp().cands || []).length ? this._spSiteSel() : C.src === "forecast" ? `<div class="gst">${ic("info", 15)}<span>${fsN.length ? `Gefunden: ${fsN.map(esc).join(", ")}. Mehrere Anlagen werden addiert.` : `Keine Solar-Prognose gefunden. Unterstützt werden Forecast.Solar, Solcast und Open-Meteo Solar Forecast – Forecast.Solar lässt sich im <button class="lnk" data-act="spxgoig">Store</button> finden.`}</span></div>
+      <div class="gschips">${chip("spxsrc", "forecast", "Automatisch", C.src === "forecast")}${chip("spxsrc", "sensor", "Eigener Sensor", C.src === "sensor")}${chip("spxsrc", "own", "Eigene Prognose", C.src === "own")}</div>
+      ${C.src === "own" ? this._spOwn() + this._spSrcInfo() : C.src === "forecast" && (this._sp().cands || []).length ? this._spSiteSel() : C.src === "forecast" ? `<div class="gst">${ic("info", 15)}<span>${fsN.length ? `Gefunden: ${fsN.map(esc).join(", ")}. Mehrere Anlagen werden addiert.` : `Keine Solar-Prognose gefunden. Unterstützt werden Forecast.Solar, Solcast und Open-Meteo Solar Forecast – Forecast.Solar lässt sich im <button class="lnk" data-act="spxgoig">Store</button> finden.`}</span></div>
       ${this._spSrcInfo()}`
       : sel("chart", "Prognose-Sensor", "spxfc", opt(fc, C.fc_sensor, fc.length ? "Bitte wählen" : "Keiner gefunden"), !fc.length) + `<div class="mut sm">Der Sensor braucht das Attribut <code>wh_period</code> (Wh je Stunde, wie Forecast.Solar) oder <code>detailedForecast</code> / <code>detailedHourly</code> (kW je Zeitraum, wie Solcast).</div>${this._spSrcInfo()}`}
       <div class="lsec" style="margin-top:12px">${ic("energy", 15)}Tatsächlicher Ertrag</div>
@@ -27334,7 +27349,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* Stufe 2: woher die Prognose kommt, wann zuletzt abgerufen, Stand des Speichers */
   _spSrcInfo() {
     const S = this._sp(); if (!this._spD || S.error) return "";
-    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor" }[S.via] || "noch nicht abgerufen";
+    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor", own: "mit der eigenen Rechnung (Wetter: Open-Meteo)" }[S.via] || "noch nicht abgerufen";
     const t = S.fetched ? new Date(S.fetched * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
     return `<div class="spsrc"><div><span class="mut">Prognose</span><b>${esc(via)}</b></div><div><span class="mut">Zuletzt abgerufen</span><b>${t ? t + " Uhr · alle 30 Min." : "–"}</b></div>
       <div><span class="mut">Ertrag je Stunde</span><b>${S.act_h ? "aus der Langzeitstatistik" : S.has_act ? "keine Statistik (Sensor ohne state_class?)" : "kein Ertragssensor"}</b></div><div><span class="mut">Gespeicherte Tage</span><b>${S.days != null ? S.days : "–"} von 400</b></div>
@@ -27607,7 +27622,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const S = this._sp(), C = S.cfg, st = this._hass.states, a = C.act && st[C.act], un = a ? String((a.attributes || {}).unit_of_measurement || "") : "", age = S.fetched ? (Date.now() / 1000 - S.fetched) / 60 : null;
     const ok = (t, d) => ["ok", t, d], wa = (t, d) => ["wa", t, d], no = (t, d) => ["no", t, d];
     const L = [
-      S.found ? ok("Prognose kommt an", `${{ energy: "Energie-Schnittstelle", service: "Forecast.Solar-Dienst", sensor: "eigener Sensor" }[S.via] || "Quelle"}${(S.sites || []).length ? " · " + S.sites.length + (S.sites.length === 1 ? " Anlage" : " Anlagen") : ""}`) : no("Keine Prognose", "Forecast.Solar, Solcast oder Open-Meteo einrichten oder einen eigenen Sensor wählen"),
+      S.found ? ok("Prognose kommt an", `${{ energy: "Energie-Schnittstelle", service: "Forecast.Solar-Dienst", sensor: "eigener Sensor", own: "Eigene Prognose" }[S.via] || "Quelle"}${(S.sites || []).length ? " · " + S.sites.length + (S.sites.length === 1 ? " Anlage" : " Anlagen") : ""}`) : no("Keine Prognose", "Forecast.Solar, Solcast oder Open-Meteo einrichten oder einen eigenen Sensor wählen"),
       age == null ? wa("Noch nicht abgerufen", "Der erste Abruf folgt in wenigen Minuten") : age > 90 ? wa("Abruf ist alt", `zuletzt vor ${Math.round(age)} Min. – sonst alle 30 Min.`) : ok("Abruf aktuell", `vor ${Math.max(0, Math.round(age))} Min.`),
       !C.act ? wa("Kein Ertragssensor", "Ohne ihn fehlen „vor / hinter Plan“, Treffsicherheit und Korrektur") : !a ? no("Ertragssensor fehlt", `${C.act} gibt es nicht mehr`) : !/^(Wh|kWh|MWh)$/.test(un) ? wa("Einheit prüfen", `${C.act} meldet „${un || "ohne Einheit"}“, erwartet Wh oder kWh`) : ok("Ertragssensor", `${(a.attributes || {}).friendly_name || C.act} · ${a.state} ${un}`),
       !C.act ? null : S.act_h ? ok("Ertrag je Stunde", "aus der Langzeitstatistik") : wa("Kein Stundenverlauf", "Sensor ohne state_class – die Kurve zeigt dann die Prognose-Form"),
@@ -27651,6 +27666,65 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const per = G.map((g) => `${esc(g.svc)} ${f1(g.L.filter((x) => x.on).reduce((a, x) => a + (x.m || 0), 0))}`).join(" · ");
     return `<div class="card splow spdup">${ic("alert", 20)}<div><b>Prognose vermutlich doppelt gezählt</b><span>${on.length} Anlagen aus ${G.length} Diensten werden addiert (morgen: ${per} kWh). Stehen sie für dieselben Module, ist die Summe zu hoch.</span>
       ${this._admin() ? `<div class="splowb">${G.map((g) => `<button class="btn2" data-act="spxsvc" data-k="${esc(g.dom)}">Nur ${esc(g.svc)}</button>`).join("")}<button class="btn2" data-act="spxopen">Anlagen wählen</button></div>` : ""}</div></div>`;
+  }
+  /* ================= Modul 16 · Eigene Prognose (Quelle „Eigene Prognose“, Rechnung in solar_eigen.py) =================
+     Einstellungen: Standort, Anlagen (Name, kWp, Neigung, Ausrichtung, Verluste, Wechselrichter), Verschattung lernen.
+     Ausrichtung wie bei Forecast.Solar: 0 = Süd, −90 = Ost, 90 = West. */
+  _spOwnCfg() {
+    const o = (this._sp().cfg || {}).own || {};
+    return { lat: null, lon: null, albedo: .2, learn: true, ...o, plants: (o.plants || []).map((p) => ({ ...p, faces: (p.faces || [{ kwp: p.kwp || 5, tilt: p.tilt == null ? 30 : p.tilt, az: p.az || 0 }]).map((f) => ({ ...f })) })) };
+  }
+  _spOwnDirs() { return [[0, "Süd"], [-45, "Südost"], [-90, "Ost"], [-135, "Nordost"], [180, "Nord"], [135, "Nordwest"], [90, "West"], [45, "Südwest"]]; }
+  _spOwnAct(a, k) {
+    const o = this._spOwnCfg();
+    if (a === "spxoadd") { if (o.plants.length < 8) o.plants.push({ n: `Anlage ${o.plants.length + 1}`, faces: [{ kwp: 5, tilt: 30, az: 0 }], loss: 14, inv_w: 0 }); }
+    else if (a === "spxodel") { o.plants.splice(Number(k), 1); }
+    else if (a === "spxofadd") { const p = o.plants[Number(k)]; if (p && p.faces.length < 6) { const l = p.faces[p.faces.length - 1] || { kwp: 5, tilt: 30, az: 0 }; p.faces.push({ kwp: l.kwp, tilt: l.tilt, az: l.az === 0 ? 90 : 0 }); } }
+    else if (a === "spxofdel") { const [i, j] = String(k).split(":").map(Number); const p = o.plants[i]; if (p && p.faces.length > 1) p.faces.splice(j, 1); }
+    else if (a === "spxolearn") { o.learn = !(o.learn !== false); }
+    else if (a === "spxogeo") {
+      if (o.lat == null) { const c = (this._hass && this._hass.config) || {}; o.lat = Math.round((c.latitude || 51) * 1e4) / 1e4; o.lon = Math.round((c.longitude || 10) * 1e4) / 1e4; } else { o.lat = null; o.lon = null; }
+    }
+    return o;
+  }
+  _spOwnChange(t) {
+    const c = { ...this._sp().cfg }, o = this._spOwnCfg(), p = t.dataset.p;
+    if (t.dataset.f === "spxog") { o[p] = t.value === "" ? null : Number(t.value); if (o.lat == null || o.lon == null) { o.lat = null; o.lon = null; } }
+    else { const i = Number(t.dataset.i), pl = o.plants[i]; if (!pl) return true;
+      if (t.dataset.j != null && t.dataset.j !== "") { const fc = pl.faces[Number(t.dataset.j)]; if (!fc) return true; fc[p] = Number(t.value); } else pl[p] = p === "n" ? t.value : Number(t.value); }
+    c.own = o; this._spSave(c); return true;
+  }
+  _spOwn() {
+    const S = this._sp(), O = this._spOwnCfg(), adm = this._admin(), f1 = (v) => this._spF(v), dis = adm ? "" : "disabled", cands = S.cands || [], hc = (this._hass && this._hass.config) || {};
+    const fld = (i, k, l, u, v, lo, hi, st, j) => `<label class="spof"><span>${l}</span><span class="onum"><input type="number" inputmode="decimal" data-f="spxo" data-i="${i}" ${j == null ? "" : `data-j="${j}"`} data-p="${k}" value="${v}" min="${lo}" max="${hi}" step="${st}" ${dis}><i>${u}</i></span></label>`;
+    const dirs = this._spOwnDirs();
+    const card = (p, i) => {
+      const c = cands[i], many = p.faces.length > 1, kwp = p.faces.reduce((a, f) => a + (Number(f.kwp) || 0), 0);
+      const face = (f, j) => { const known = dirs.some((d) => d[0] === f.az);
+        return `<div class="spface"><div class="spfh"><b>${many ? `Fläche ${j + 1}` : "Fläche"}</b>${adm && many ? `<button class="ibtn" data-act="spxofdel" data-k="${i}:${j}" aria-label="Fläche entfernen">${ic("close", 16)}</button>` : ""}</div>
+          <div class="spog3">${fld(i, "kwp", "Leistung", "kWp", f.kwp, .05, 500, .1, j)}${fld(i, "tilt", "Neigung", "°", f.tilt, 0, 90, 1, j)}
+          <label class="spof"><span>Ausrichtung</span><select class="osel" data-f="spxo" data-i="${i}" data-j="${j}" data-p="az" aria-label="Ausrichtung" ${dis}>${dirs.map((d) => `<option value="${d[0]}" ${d[0] === f.az ? "selected" : ""}>${d[1]}</option>`).join("")}${known ? "" : `<option value="${f.az}" selected>${f.az}°</option>`}</select></label></div></div>`; };
+      return `<div class="card spoc"><div class="spoh"><input class="otxt" data-f="spxo" data-i="${i}" data-p="n" value="${esc(p.n)}" maxlength="30" aria-label="Name der Anlage" ${dis}>
+        ${adm && O.plants.length > 1 ? `<button class="ibtn" data-act="spxodel" data-k="${i}" aria-label="Anlage entfernen">${ic("trash", 18)}</button>` : ""}</div>
+        ${p.faces.map(face).join("")}
+        ${adm && p.faces.length < 6 ? `<button class="spoadd sm2" data-act="spxofadd" data-k="${i}">${ic("plus", 14)}Fläche hinzufügen<small>${many ? "" : "z. B. Westseite am selben Wechselrichter"}</small></button>` : ""}
+        <div class="spog">${fld(i, "loss", "Verluste", "%", p.loss, 0, 60, 1)}${fld(i, "inv_w", "Wechselrichter-Grenze", "W", p.inv_w || "", 0, 1000000, 50).replace("<input ", '<input placeholder="keine" ')}</div>
+        <div class="spov">${many ? `${p.faces.length} Flächen · ${num(kwp, 1)} kWp gesamt · ` : ""}${c ? `heute <b>${f1(c.t)}</b> · morgen <b>${f1(c.m)}</b> kWh` : "wird beim nächsten Abruf berechnet"}${p.inv_w ? ` · ${many ? "alle Flächen zusammen " : ""}gedeckelt bei ${p.inv_w} W` : ""}</div></div>`;
+    };
+    const own = S.own || {}, hasAct = !!(S.cfg && S.cfg.act);
+    const lstat = !hasAct ? "Zum Lernen brauchst du unten einen Ertragssensor." : !own.days ? "Noch keine Tage ausgewertet – das erste Lernen folgt nach der nächsten Nacht."
+      : `${own.days} ${own.days === 1 ? "Tag" : "Tage"} ausgewertet · ${own.fields} Felder gelernt${own.min != null && own.min < .95 ? ` · stärkste Abschattung ×${num(own.min, 2)}` : ""}`;
+    return `<div class="spown">
+      <div class="vrow spgeo"><span>${ic("pin", 15)} Standort<small class="mut" style="display:block">${O.lat == null ? `Wie Home Assistant · ${num(hc.latitude || 0, 2)} / ${num(hc.longitude || 0, 2)}` : "Eigener Standort"}</small></span>
+        <button class="btn2" data-act="spxogeo" ${dis}>${O.lat == null ? "Ändern" : "Wie Home Assistant"}</button></div>
+      ${O.lat != null ? `<div class="spogeo"><label class="spof"><span>Breite</span><span class="onum"><input type="number" inputmode="decimal" data-f="spxog" data-p="lat" value="${O.lat}" min="-90" max="90" step="0.01" ${dis}><i>°</i></span></label>
+        <label class="spof"><span>Länge</span><span class="onum"><input type="number" inputmode="decimal" data-f="spxog" data-p="lon" value="${O.lon}" min="-180" max="180" step="0.01" ${dis}><i>°</i></span></label></div>` : ""}
+      <div class="mut sm" style="margin:10px 0 4px">${O.plants.length} ${O.plants.length === 1 ? "Anlage" : "Anlagen"} · die Summe geht in Banner, Kacheln und Sensoren</div>
+      ${O.plants.map(card).join("")}
+      ${adm && O.plants.length < 8 ? `<button class="spoadd" data-act="spxoadd">${ic("plus", 16)}Anlage hinzufügen</button>` : ""}
+      <div class="vrow" style="margin-top:8px"><span>Verschattung lernen<small class="mut" style="display:block">${lstat}</small></span>
+        <button class="sw ${O.learn !== false ? "on" : ""}" data-act="spxolearn" aria-pressed="${O.learn !== false}" aria-label="Verschattung lernen" ${dis}></button></div>
+      <div class="mut sm" style="margin-top:6px">Das Wetter kommt von <b>Open-Meteo.com</b> (CC BY 4.0), ohne Konto. Abruf höchstens alle 30 Minuten.</div></div>`;
   }
   /* ================= Modul 12: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _plTab() {

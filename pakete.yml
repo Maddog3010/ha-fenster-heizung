@@ -34,6 +34,22 @@ pakete:
   # OFFEN – kann in die nächste stabile Version
   # ================================================================
 
+  - id: m16-eigene-prognose
+    name: "Modul 16 – Eigene Solar-Prognose (Wetter von Open-Meteo, mehrere Anlagen mit mehreren Flächen, Verschattung lernen)"
+    art: funktion
+    modul: 16
+    kanal: beide
+    versionen: [2026.12.2b30]
+    commits:
+      beta: ["6093a3e"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: aus
+    getestet: 2026-12-14
+    status: offen
+    weglassen: "Modul 16 kann die Solar-Prognose nicht selbst rechnen, nur Forecast.Solar, Solcast, Open-Meteo Solar Forecast oder ein eigener Sensor bleiben als Quelle."
+
   - id: m8-kilometerstand-je-ladung
     name: "Modul 8 – Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung und Stände aus Ladungen nachtragen"
     art: funktion
