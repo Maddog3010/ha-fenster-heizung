@@ -39,9 +39,9 @@ pakete:
     art: funktion
     modul: 16
     kanal: beide
-    versionen: [2026.12.2b30]
+    versionen: [2026.12.2b30, 2026.12.2b31]
     commits:
-      beta: ["6093a3e"]
+      beta: ["6093a3e", "be34456"]
     braucht: []
     ruhend: []
     risiko: mittel
