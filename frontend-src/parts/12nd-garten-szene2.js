@@ -1,13 +1,13 @@
   /* Szene im Stil des Konzepts: der Server zeichnet mit der Konzept-Bibliothek, hier wird sie geholt, zwischengespeichert und mit Zonenringen und Auswahl ergänzt */
   _gaSzKey(g, sai, demo) {
     const lp = (g.leitungen || []).map((l) => l.id + ":" + (l.punkte || []).length + ":" + (l.verlegung || "")).join(",");
-    return [demo ? "d" : "g", sai, (g.garten || {}).breite, (g.garten || {}).tiefe, (g.elemente || []).map((e) => [e.id, e.typ, e.x, e.y, e.b, e.t, e.drehung || 0, e.zone || ""].join("|")).join(";"), lp].join("#");
+    return [demo ? "d" : "g", sai, this._gaAns4 || 0, (g.garten || {}).breite, (g.garten || {}).tiefe, (g.elemente || []).map((e) => [e.id, e.typ, e.x, e.y, e.b, e.t, e.drehung || 0, e.zone || ""].join("|")).join(";"), lp].join("#");
   }
   _gaSzLoad(key, sai, demo) {
     if (this._gaSz && this._gaSz.key === key) return;
     if (this._gaSzBusy === key || this._gaSzFail === key) return;
     this._gaSzBusy = key;
-    this._hass.callWS({ type: "fenster_heizung/garten2_szene", saison: sai, demo: !!demo })
+    this._hass.callWS({ type: "fenster_heizung/garten2_szene", saison: sai, demo: !!demo, ansicht: this._gaAns4 || 0 })
       .then((r) => { this._gaSz = { key, r }; })
       .catch(() => { this._gaSzFail = key; })
       .finally(() => { this._gaSzBusy = ""; this._render(); });
@@ -32,7 +32,10 @@
       ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${(f.l.length > 3 ? 8.5 : 9.5) * (this._g2Wall ? 1.3 : 1)}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
     });
     const j = svg.lastIndexOf("</svg>");
-    return svg.slice(0, j) + ringe + svg.slice(j);
+    const Z = this._gaZ || { s: 1, x: 0, y: 0 }, NAMEN = ["NO", "SO", "SW", "NW"], ak = this._gaAns4 || 0;
+    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
+    setTimeout(() => this._gaZBind(), 0);
+    return `<div class="gakzoom${Z.s > 1 ? " zoomed" : ""}"><div class="gakzin" style="transform:translate(${Z.x}px,${Z.y}px) scale(${Z.s})">${svg.slice(0, j) + ringe + svg.slice(j)}</div></div>${ctl}`;
   }
   /* Zustand einer Zone wie im Konzept: Läuft (Rest in %), Geplant (nächster Start), Gesperrt (❚❚), Fehler (!), Aus (–) */
   _gaKZinfo(z, st) {
@@ -107,4 +110,27 @@
     else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin im Reiter „Jetzt“.</div>`;
     const knoepfe = `<div class="gazkb">${adm ? `<button class="btn2" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button>` : ""}${alt ? `<button class="btn2" data-act="gaxtab" data-k="pl">Zeitplan</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${knoepfe}</div>`;
+  }
+  /* Zoom und Verschieben: Ziehen mit Finger oder Maus, Mausrad zoomt. Kein neues Zeichnen, nur eine Verschiebung im Browser */
+  _gaZBind() {
+    const el = this.shadowRoot && this.shadowRoot.querySelector && this.shadowRoot.querySelector(".gakzoom"); if (!el || !el.querySelector || el._zb) return; el._zb = true;
+    const inn = el.querySelector(".gakzin"), apply = () => { const Z = this._gaZ; inn.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; };
+    const clamp = () => { const Z = this._gaZ, w = el.clientWidth * (Z.s - 1) / 2, h = el.clientHeight * (Z.s - 1) / 2; Z.x = Math.max(-w, Math.min(w, Z.x)); Z.y = Math.max(-h, Math.min(h, Z.y)); };
+    let drag = null;
+    el.addEventListener("pointerdown", (e) => { const Z = this._gaZ; if (!Z || Z.s <= 1) return; drag = { x: e.clientX, y: e.clientY, m: 0, id: e.pointerId }; });
+    el.addEventListener("pointermove", (e) => {
+      if (!drag) return; const Z = this._gaZ, dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy);
+      if (drag.m > 6) { try { el.setPointerCapture(drag.id); } catch (_) {} }
+      drag.x = e.clientX; drag.y = e.clientY; Z.x += dx; Z.y += dy; clamp(); apply(); e.preventDefault();
+    });
+    const end = () => { if (drag && drag.m > 6) this._gaZmoved = Date.now(); drag = null; }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("wheel", (e) => { if (!e.ctrlKey && !(this._gaZ && this._gaZ.s > 1)) return; e.preventDefault(); this._gaZStep(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  }
+  _gaZStep(d) {
+    const Z = this._gaZ || { s: 1, x: 0, y: 0 };
+    if (!d) { this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    const s = Math.max(1, Math.min(3, Math.round((Z.s + d * 0.5) * 10) / 10)), f = s / Z.s;
+    this._gaZ = { s, x: Z.x * f, y: Z.y * f };
+    if (s === 1) this._gaZ = { s: 1, x: 0, y: 0 };
+    this._render();
   }

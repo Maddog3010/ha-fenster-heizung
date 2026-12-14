@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n90] - 2026-12-14
+
+Neunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 17. Drehen, Zoom und Verschieben wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Vier Ansichten:** Mit ↺ und ↻ dreht sich die Szene in 90-Grad-Schritten. Die Blickrichtung steht dazwischen (NO, SO, SW, NW). Der Server zeichnet den Garten dafür gedreht, Ringe und Leitungen wandern mit.
+- **Zoom und Verschieben:** Mit + und − vergrößerst du die Szene bis aufs Dreifache, ⟲ setzt sie zurück. Vergrößert lässt sie sich mit Finger oder Maus verschieben. Das Mausrad zoomt mit gedrückter Strg-Taste oder wenn schon vergrößert ist, sonst scrollt die Seite normal.
+
+### Geändert
+- Ein Tipp nach dem Verschieben öffnet keine Zonenkarte aus Versehen.
+- Im Wandtablet gibt es keine Bedienknöpfe für Drehen und Zoom.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2n89] - 2026-12-14
 
 Neunundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 16. Die Zonenkarte wie im Konzept. Die Bewässerung läuft unverändert weiter.
