@@ -28,7 +28,7 @@
     const G = E.d.garten, b = Math.min(k.b, G.breite), t = Math.min(k.t, G.tiefe);
     const x = this._gaKR(Math.max(0, Math.min(G.breite - b, pt.x - b / 2))), y = this._gaKR(Math.max(0, Math.min(G.tiefe - t, pt.y - t / 2)));
     this._gaKPush();
-    const e = { id: this._gaKId(E.d.elemente, "e"), typ, x, y, b, t, drehung: 0, zone: "", name: "" };
+    const e = { id: this._gaKId(E.d.elemente, "e"), typ, x, y, b, t, drehung: 0, zone: "", name: "", pflanzen: [] };
     E.d.elemente.push(e); E.sel = e.id; E.tool = ""; this._render();
   }
   _gaKTap(b, onEl) {
@@ -92,6 +92,7 @@
   }
   _gaKChange(f, t) {
     const E = this._g2E; if (!E) return false;
+    if (f.startsWith("gaxkp")) return this._gaKPChange(f, t);
     if (f === "gaxklp") return this._gaKLChange(t);
     if (f === "gaxkname") { const e = this._gaKSel(); if (e) { e.name = t.value.slice(0, 40); E.dirty = true; } return true; }
     if (f === "gaxkzone") { const e = this._gaKSel(); if (e) { this._gaKPush(); e.zone = t.value; this._render(); } return true; }
@@ -118,7 +119,7 @@
       sel = `<div class="gaksheet gakedit"><div><b>${esc(e.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${e.b} × ${e.t} m · ${e.drehung}° · bei ${e.x} / ${e.y} m</span></div>
         <div class="gakpad" role="group" aria-label="Verschieben"><span></span><button data-act="gaxkmv" data-x="0" data-y="-1" aria-label="nach oben">▲</button><span></span><button data-act="gaxkmv" data-x="-1" data-y="0" aria-label="nach links">◀</button><button data-act="gaxkrot" data-d="15" aria-label="drehen">⟳</button><button data-act="gaxkmv" data-x="1" data-y="0" aria-label="nach rechts">▶</button><span></span><button data-act="gaxkmv" data-x="0" data-y="1" aria-label="nach unten">▼</button><span></span></div>
         <div class="gakbar"><button data-act="gaxksz" data-b="-1" data-t="0">Breite −</button><button data-act="gaxksz" data-b="1" data-t="0">Breite +</button><button data-act="gaxksz" data-b="0" data-t="-1">Tiefe −</button><button data-act="gaxksz" data-b="0" data-t="1">Tiefe +</button><button data-act="gaxkrot" data-d="-15">Links drehen</button></div>
-        <label>Name<input data-f="gaxkname" maxlength="40" value="${esc(e.name)}" placeholder="${esc(k.name)}"></label><label>Zone<select data-f="gaxkzone">${zo}</select></label>
+        <label>Name<input data-f="gaxkname" maxlength="40" value="${esc(e.name)}" placeholder="${esc(k.name)}"></label><label>Zone<select data-f="gaxkzone">${zo}</select></label>${this._gaKPForm(e, (raw.katalog || []).find((q) => q.typ === e.typ))}
         <div class="gakbar"><button data-act="gaxkdup">Kopieren</button><button data-act="gaxkdel">Löschen</button><button data-act="gaxkel" data-id="">Fertig</button></div></div>`;
     }
     const vent = Object.keys((this._hass || {}).states || {}).filter((i) => /^(switch|valve|input_boolean)\./.test(i)).sort().slice(0, 300);
@@ -128,6 +129,7 @@
   }
   _gaKEditAct(a, b) {
     const E = this._g2E; if (!E) return false;
+    if (a.startsWith("gaxkp")) return this._gaKPAct(a, b);
     if (a.startsWith("gaxklt") && this._gaKLAct(a, b)) return true;
     if (a.startsWith("gaxkv")) { this._gaKVAct(a, b); return true; }
     if (a === "gaxkmap") this._gaKTap(b, false);
@@ -146,7 +148,7 @@
       const e = this._gaKSel(); if (!e) return true;
       if (E.d.elemente.length >= GA2_MAX_EL) { this._toast("Mehr als " + GA2_MAX_EL + " Elemente gehen nicht"); return true; }
       const G = E.d.garten; this._gaKPush();
-      const c = { ...e, id: this._gaKId(E.d.elemente, "e"), x: this._gaKR(Math.min(G.breite - e.b, e.x + 1)), y: this._gaKR(Math.min(G.tiefe - e.t, e.y + 1)) };
+      const c = { ...e, pflanzen: (e.pflanzen || []).map((x) => ({ ...x })), id: this._gaKId(E.d.elemente, "e"), x: this._gaKR(Math.min(G.breite - e.b, e.x + 1)), y: this._gaKR(Math.min(G.tiefe - e.t, e.y + 1)) };
       E.d.elemente.push(c); E.sel = c.id; this._render();
     }
     else if (a === "gaxkzadd") this._gaKZoneAdd();

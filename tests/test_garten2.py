@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pruefen", "demo", "uebernahme"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -236,3 +236,72 @@ def test_steuerung_flag_wird_geprueft_und_gelesen():
         p.clean_garten(g, strict=True)
     g["garten"]["steuerung"] = "ja"
     assert p.clean_garten(g, strict=False)["garten"]["steuerung"] is False
+
+
+pfl = sys.modules["garten2_t.pflanzen"]
+
+
+def test_pflanzenkatalog_ist_vollstaendig_und_stimmig():
+    assert len(pfl.PFLANZEN) == 55
+    assert {p["art"] for p in pfl.PFLANZEN.values()} == set(pfl.ARTEN)
+    for k, pl in pfl.PFLANZEN.items():
+        assert pl["bild"] in pfl.BILDER and pl["zehrer"] in pfl.ZEHRER and pl["licht"] in pfl.LICHT and str(pl["wasser"]) in pfl.WASSER, k
+        assert pl["sorten"] and pl["pflege"] and pl["erntehinweis"], k
+        assert pl["aussaat"] or pl["pflanzung"], k
+        assert pl["ernte"], k
+        for span in (pl["aussaat"], pl["pflanzung"], pl["ernte"]):
+            assert span is None or all(1 <= m <= 12 for m in span), k
+    assert len(pfl.PFLANZEN["tomate"]["sorten"]) >= 4
+
+
+def test_zeitraum_ueber_den_jahreswechsel():
+    lauch = pfl.PFLANZEN["lauch"]["ernte"]          # 9 bis 2
+    assert pfl.im_zeitraum(lauch, 11) and pfl.im_zeitraum(lauch, 1) and not pfl.im_zeitraum(lauch, 6)
+    assert pfl.im_zeitraum(pfl.PFLANZEN["tomate"]["ernte"], 8) and not pfl.im_zeitraum(None, 8)
+
+
+def _mit(pfl_liste, typ="hochbeet"):
+    g = gut()
+    g["elemente"] = [{"id": "e1", "typ": typ, "x": 1, "y": 1, "pflanzen": pfl_liste}]
+    g["leitungen"] = []
+    return g
+
+
+def test_pflanzen_am_element_werden_gespeichert_und_geprueft():
+    gut_eintrag = {"pflanze": "tomate", "sorte": "Eigene Sorte von Oma", "menge": 3, "gesaet": "2026-04-01", "notiz": "an der Südwand"}
+    res = p.clean_garten(_mit([gut_eintrag]), strict=True)
+    assert res["elemente"][0]["pflanzen"] == [gut_eintrag]
+    assert p.clean_garten(_mit([]), strict=True)["elemente"][0]["pflanzen"] == []
+    assert p.clean_garten(_mit([], "gewaechshaus"), strict=True)["elemente"][0]["pflanzen"] == []
+    p.clean_garten(_mit([{"pflanze": "tomate"}], "gewaechshaus"), strict=True)
+
+
+@pytest.mark.parametrize("eintrag", [
+    {"pflanze": "unkraut"}, {"pflanze": 5}, {"pflanze": "tomate", "menge": 0}, {"pflanze": "tomate", "menge": 1000},
+    {"pflanze": "tomate", "menge": 1.5}, {"pflanze": "tomate", "menge": True}, {"pflanze": "tomate", "gesaet": "morgen"},
+    {"pflanze": "tomate", "gesaet": "2026-13-45"}, {"pflanze": "tomate", "sorte": 7}, "tomate",
+])
+def test_ungueltige_pflanzen_werden_streng_abgelehnt(eintrag):
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(_mit([eintrag]), strict=True)
+
+
+def test_pflanzen_nur_wo_etwas_wachsen_kann_und_in_grenzen():
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(_mit([{"pflanze": "tomate"}], "wohnhaus"), strict=True)
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(_mit([{"pflanze": "tomate"}] * (model.MAX_PFLANZEN + 1)), strict=True)
+    p.clean_garten(_mit([{"pflanze": "tomate"}] * model.MAX_PFLANZEN), strict=True)
+
+
+def test_gespeicherte_pflanzen_lesen_nachsichtig():
+    g = _mit([{"pflanze": "tomate", "menge": 2}, {"pflanze": "gibtsnicht"}, {"pflanze": "gurke", "menge": -4}, {"pflanze": "basilikum"}])
+    res = p.clean_garten(g, strict=False)
+    assert [x["pflanze"] for x in res["elemente"][0]["pflanzen"]] == ["tomate", "basilikum"]   # das Element bleibt, Kaputtes fällt weg
+    assert p.clean_garten(_mit([{"pflanze": "tomate"}], "wohnhaus"), strict=False)["elemente"][0]["pflanzen"] == []
+
+
+def test_beispielgarten_hat_pflanzen():
+    g = p.clean_garten(sys.modules["garten2_t.demo"].beispiel_garten(), strict=True)
+    alle = [x for e in g["elemente"] for x in e["pflanzen"]]
+    assert len(alle) >= 10 and {x["pflanze"] for x in alle} >= {"tomate", "moehre", "apfelbaum"}
