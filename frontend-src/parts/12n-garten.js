@@ -208,15 +208,17 @@
     else if (t === "hl") body = this._gaHelp();
     else if (t === "pr") body = this._gaPrf();
     else if (t === "gp") body = this._gaMap();
+    else if (t === "km") body = this._gaKarte();
     return `${tabs}<div style="display:grid;gap:12px">${body}</div>
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.10)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten, und sie auf dem Gartenplan platzieren. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
+    if (a.startsWith("gaxk")) { this._gaKAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }
-    if (a === "gaxtab") { this._gaT = b.dataset.k; try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "gaxtab") { this._gaT = b.dataset.k; if (this._gaT === "km" && this._g2) { this._hass.callWS({ type: "fenster_heizung/garten2_get" }).then((r) => { this._g2 = r; this._render(); }).catch(() => {}); } try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, level: "", lv_min: 40, lv_max: 80, err: "" }; this._render(); }
     else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, level: z.level || "", lv_min: z.lv_min != null ? z.lv_min : 40, lv_max: z.lv_max != null ? z.lv_max : 80, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }
     else if (a === "gaxcancel") { this._gaF = null; this._render(); }

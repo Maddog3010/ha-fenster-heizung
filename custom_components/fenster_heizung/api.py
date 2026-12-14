@@ -3386,7 +3386,8 @@ async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
     if g is None:
         connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
         return
-    connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN})
+    from .garten2.demo import beispiel_garten
+    connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN, "demo": beispiel_garten()})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_set", vol.Required("garten"): dict})
