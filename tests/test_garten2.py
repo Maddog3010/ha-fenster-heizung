@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pruefen", "demo"):
+for _n in ("katalog", "model", "pruefen", "demo", "uebernahme"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -180,3 +180,59 @@ def test_gezeichnete_leitung_aus_dem_baukasten_ist_gueltig():
                        "punkte": [[5, 5], [5, 1], [1.5, 1]], "von": "", "nach": "e1"}]
     res = p.clean_garten(g, strict=True)
     assert res["leitungen"][0]["tiefe"] == 0.0 and res["leitungen"][0]["nach"] == "e1"
+
+
+ue = sys.modules["garten2_t.uebernahme"]
+
+
+def _alt(i, ent, name="Rasen"):
+    return {"id": i, "name": name, "entity": ent}
+
+
+def test_uebernahme_plan_nimmt_neue_zonen_und_nennt_gruende():
+    g = model.leerer_garten()
+    g["zonen"] = [{"id": "z_a", "name": "A", "ventil": "switch.a"}]
+    res = ue.plan([_alt("k1", "switch.a"), _alt("k2", "switch.b", "Beet"), _alt("k3", "light.x", "Licht"), _alt("k4", "valve.c", "")], g)
+    assert [z["ventil"] for z in res["neu"]] == ["switch.b"]
+    assert res["neu"][0]["id"] == "z_k2" and res["neu"][0]["name"] == "Beet"
+    gruende = {s["name"]: s["grund"] for s in res["uebersprungen"]}
+    assert gruende["Rasen"] == "schon im neuen Garten" and "Schalter" in gruende["Licht"]
+    assert len(res["uebersprungen"]) == 3
+
+
+def test_uebernahme_ids_sind_gueltig_und_eindeutig():
+    g = model.leerer_garten()
+    alt = [_alt("Z-1 ÄÖ/x" * 5, f"switch.s{i}", f"N{i}") for i in range(3)]
+    res = ue.plan(alt, g)
+    ids = [z["id"] for z in res["neu"]]
+    assert len(set(ids)) == 3 and all(p.ID_RE.match(i) for i in ids)
+    g["zonen"] = res["neu"]
+    assert p.clean_garten(g, strict=True)["zonen"] == res["neu"]
+
+
+def test_uebernahme_beachtet_die_zonengrenze():
+    g = model.leerer_garten()
+    res = ue.plan([_alt(f"k{i}", f"switch.s{i}", f"Z{i}") for i in range(15)], g)
+    assert len(res["neu"]) == model.MAX_ZONEN and len(res["uebersprungen"]) == 3
+
+
+def test_steuerung_einschalten_braucht_bekanntes_ventil():
+    g = model.leerer_garten()
+    with pytest.raises(p.GartenFehler):
+        ue.steuerung_pruefen(g, [_alt("k1", "switch.a")])
+    g["zonen"] = [{"id": "z1", "name": "A", "ventil": "switch.a"}]
+    ue.steuerung_pruefen(g, [_alt("k1", "switch.a")])
+    with pytest.raises(p.GartenFehler):
+        ue.steuerung_pruefen(g, [_alt("k1", "switch.andere")])
+
+
+def test_steuerung_flag_wird_geprueft_und_gelesen():
+    g = gut()
+    assert p.clean_garten(g, strict=True)["garten"]["steuerung"] is False
+    g["garten"]["steuerung"] = True
+    assert p.clean_garten(g, strict=True)["garten"]["steuerung"] is True
+    g["garten"]["steuerung"] = "ja"
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g, strict=True)
+    g["garten"]["steuerung"] = "ja"
+    assert p.clean_garten(g, strict=False)["garten"]["steuerung"] is False

@@ -1921,6 +1921,12 @@ class GartenManager:
         await self._end(z, "Gestoppt von Hand")
         return {"id": zid}
 
+    async def async_notaus(self) -> dict[str, Any]:
+        """Not-Aus von der Karte: alle offenen Ventile zu, Warteschlange leer, Pumpe aus."""
+        self.queue.clear()
+        await self._close_all("Not-Aus von Hand")
+        return {"closed": True}
+
     async def async_test(self, zid: str) -> dict[str, Any]:
         z = self._zone(zid)
         react = await self._begin(z, TEST_SECONDS, test=True)

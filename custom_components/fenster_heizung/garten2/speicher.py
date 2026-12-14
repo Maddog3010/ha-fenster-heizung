@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from ..backup import SafeStore
 from ..const import DOMAIN
+from . import uebernahme
 from .model import leerer_garten
 from .pruefen import GartenFehler, clean_garten
 
@@ -34,8 +35,27 @@ class Garten2:
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
         new = clean_garten(raw, strict=True)   # wirft GartenFehler, dann bleibt alles wie es war
+        new["garten"]["steuerung"] = self.data["garten"].get("steuerung", False)   # der Schalter ändert sich nur über async_steuerung
         self.data = new
         await self._store.async_save(copy.deepcopy(new))
+        return self.snapshot()
+
+    async def async_uebernehmen(self, alte_zonen: list[dict[str, Any]]) -> dict[str, Any]:
+        """Hängt die Zonen der bisherigen Steuerung an. Die bisherigen Zonen bleiben unverändert."""
+        res = uebernahme.plan(alte_zonen, self.data)
+        if res["neu"]:
+            raw = copy.deepcopy(self.data)
+            raw["zonen"] = raw["zonen"] + res["neu"]
+            await self.async_set(raw)
+        return {**res, "garten": self.snapshot()}
+
+    async def async_steuerung(self, an: bool, alte_zonen: list[dict[str, Any]]) -> dict[str, Any]:
+        if an:
+            uebernahme.steuerung_pruefen(self.data, alte_zonen)
+        new = copy.deepcopy(self.data)
+        new["garten"]["steuerung"] = bool(an)
+        self.data = clean_garten(new, strict=True)
+        await self._store.async_save(copy.deepcopy(self.data))
         return self.snapshot()
 
     def snapshot(self) -> dict[str, Any]:

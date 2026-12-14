@@ -79,7 +79,7 @@
     const runs = zs.filter((z) => this._gaKZstate(z).run).length;
     const L = (this._gaD || {}).liters;
     const chips = `<div class="gachips"><span class="gachip" style="--c:#4ade80"><i></i>Jahreszeit <b>${SN[sai]}</b></span><span class="gachip" style="--c:${runs ? "#38bdf8" : "#94a3b8"}"><i></i>${runs ? runs + " Zone" + (runs > 1 ? "n" : "") + " läuft" : "Alles ruhig"}</span>${L ? `<span class="gachip" style="--c:#a78bfa"><i></i>Heute <b>${Math.round(L.today)} l</b></span>` : ""}<span class="gachip" style="--c:#fbbf24"><i></i>${(g.elemente || []).length} Elemente</span></div>`;
-    const zl = zs.length ? `<div class="gakz">${zs.map((z, i) => { const st = this._gaKZstate(z), n = (g.elemente || []).filter((e) => e.zone === z.id).length; return `<div class="gakzr" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><b>${esc(z.name)}</b><span class="mut sm">${n} Element${n === 1 ? "" : "e"}</span><span class="gakzs ${st.k}">${esc(st.t)}</span></div>`; }).join("")}</div>` : "";
+    const zl = zs.length ? `<div class="gakz">${zs.map((z, i) => { const st = this._gaKZstate(z), n = (g.elemente || []).filter((e) => e.zone === z.id).length; return `<div class="gakzr" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><b>${esc(z.name)}</b><span class="mut sm">${n} Element${n === 1 ? "" : "e"}</span><span class="gakzs ${st.k}">${esc(st.t)}</span>${leer ? "" : this._gaKZctl(g, z)}</div>`; }).join("")}</div>` : "";
     let info = "";
     const se = (g.elemente || []).find((e) => e.id === sel);
     if (se) {
@@ -87,9 +87,10 @@
       info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span></div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}${info}${zl}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}${info}${leer ? "" : this._gaKSt(g)}${zl}</div>`;
   }
   _gaKAct(a, b) {
+    if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a === "gaxkedit") { if (this._g2 && this._g2.garten) this._gaKStart(this._g2); return; }
     if (this._g2E && a !== "gaxkel" && a !== "gaxksai" && a !== "gaxkwall" && this._gaKEditAct(a, b)) return;
     if (a === "gaxksai") { this._g2Sai = b.dataset.k === "auto" ? "" : b.dataset.k; this._render(); }
