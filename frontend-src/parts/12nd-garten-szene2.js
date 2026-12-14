@@ -31,9 +31,10 @@
       const f = this._gaKZinfo(z, st), r = this._g2Wall ? 23 : 17, rr = r - 3, u = 2 * Math.PI * rr;
       ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${(f.l.length > 3 ? 8.5 : 9.5) * (this._g2Wall ? 1.3 : 1)}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
     });
-    const j = svg.lastIndexOf("</svg>");
+    const j = svg.lastIndexOf("</svg>"), vb = (svg.match(/viewBox="([^"]+)"/) || [])[1], lt = this._gaLicht();
+    if (vb && lt.k !== "tag") { const [vx, vy, vw, vh] = vb.split(" ").map(Number); ringe = `<rect class="gaklicht" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${lt.c}" style="mix-blend-mode:multiply" pointer-events="none"/>` + ringe; }
     const Z = this._gaZ || { s: 1, x: 0, y: 0 }, NAMEN = ["NO", "SO", "SW", "NW"], ak = this._gaAns4 || 0;
-    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
+    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxklicht" aria-pressed="${this._gaLichtAus ? "false" : "true"}" aria-label="Licht nach Tageszeit ${this._gaLichtAus ? "einschalten" : "ausschalten"}" title="Licht nach Tageszeit">${lt.k === "nacht" ? "☾" : "☀"}</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
     setTimeout(() => this._gaZBind(), 0);
     return `<div class="gakzoom${Z.s > 1 ? " zoomed" : ""}"><div class="gakzin" style="transform:translate(${Z.x}px,${Z.y}px) scale(${Z.s})">${svg.slice(0, j) + ringe + svg.slice(j)}</div></div>${ctl}`;
   }
@@ -133,4 +134,22 @@
     this._gaZ = { s, x: Z.x * f, y: Z.y * f };
     if (s === 1) this._gaZ = { s: 1, x: 0, y: 0 };
     this._render();
+  }
+  /* Licht nach Tageszeit aus Sonnenauf- und -untergang: Tag, Morgen- und Abendlicht, Nacht */
+  _gaLicht() {
+    const sun = (this._gaD || {}).sun || {}, m = (t) => (/^\d\d:\d\d$/.test(t || "") ? +t.slice(0, 2) * 60 + +t.slice(3) : null);
+    const r = m(sun.rise), st = m(sun.set), d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+    if (this._gaLichtAus || r == null || st == null) return { k: "tag", t: "" };
+    if (n < r - 40 || n > st + 40) return { k: "nacht", t: "Nacht", c: "#6878b0" };
+    if (n < r + 45) return { k: "morgen", t: "Morgenlicht", c: "#ffd9b0" };
+    if (n > st - 60) return { k: "abend", t: "Abendlicht", c: "#ffbf8a" };
+    return { k: "tag", t: "" };
+  }
+  /* Zisterne aus dem Gartenplan: das erste Symbol „Zisterne“ mit Sensor */
+  _gaZist() {
+    const sy = ((this._gaD || {}).syms || []).find((x) => x.k === "cistern" && x.e), st = sy && this._hass && this._hass.states[sy.e];
+    if (!st) return "";
+    const v = parseFloat(st.state); if (!isFinite(v)) return "";
+    const u = (st.attributes || {}).unit_of_measurement || "";
+    return "Zisterne " + String(Math.round(v * 10) / 10).replace(".", ",") + (u ? (u === "%" ? " %" : " " + u) : "");
   }

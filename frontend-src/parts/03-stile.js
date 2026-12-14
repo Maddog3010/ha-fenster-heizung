@@ -2281,7 +2281,7 @@ const CSS_GOE = `
 .gakcard .gaisomap{border-radius:18px 18px 0 0;padding-top:46px;padding-bottom:30px;background:linear-gradient(#bfe0f5,#eaf4fa)}
 .gakcard .gaisomap .gakiso{width:130%;max-width:none;margin:-16% -15% -2%;border-radius:0;background:none}
 .gakcard .gaisobar{top:10px;bottom:auto;left:10px;right:10px;border-radius:14px;padding:7px 12px;font-size:.72rem;gap:2px 10px}
-.gakcard .gaisobar>span:not(.gaisolk):nth-of-type(n+2){display:none}
+.gakcard .gaisobar>span:not(.gaisolk):nth-of-type(n+3){display:none}
 .gakcard .gaisotab{display:none}
 .gakcard .gaisopan{position:relative;z-index:1;margin-top:-26px;border:0;border-radius:22px 22px 0 0;background:var(--card,#fff);box-shadow:0 -6px 18px #0002;padding:4px 14px 14px;gap:7px}
 .gakcard .gaisopan h3{display:none}
