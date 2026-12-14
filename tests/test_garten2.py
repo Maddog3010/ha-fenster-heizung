@@ -171,3 +171,12 @@ def test_beispielgarten_ist_gueltig():
     """Der Beispielgarten der leeren Karte besteht dieselbe strenge Prüfung wie jede Eingabe."""
     g = p.clean_garten(sys.modules["garten2_t.demo"].beispiel_garten(), strict=True)
     assert len(g["elemente"]) == 12 and len(g["leitungen"]) == 2 and len(g["zonen"]) == 3
+
+
+def test_gezeichnete_leitung_aus_dem_baukasten_ist_gueltig():
+    """Form der Leitungen, die der Baukasten speichert (oberirdisch, Tiefe 0, Anschluss am Ende)."""
+    g = gut()
+    g["leitungen"] = [{"id": "l_ab12", "art": "haupt", "verlegung": "ober", "material": "pe32", "tiefe": 0, "zone": "z2",
+                       "punkte": [[5, 5], [5, 1], [1.5, 1]], "von": "", "nach": "e1"}]
+    res = p.clean_garten(g, strict=True)
+    assert res["leitungen"][0]["tiefe"] == 0.0 and res["leitungen"][0]["nach"] == "e1"
