@@ -1,6 +1,74 @@
   /* ================= Modul 10 · Anbau (Build 21): Pflanzen, Sorten, Pflege, Bewässerung und Ernte ================= */
   _gaPMon() { return new Date().getMonth() + 1; }
   _gaPIn(sp, m) { if (!sp) return false; const a = sp[0], b = sp[1]; return a <= b ? m >= a && m <= b : m >= a || m <= b; }
+  _gaQLoad(force) {
+    if (this._g2QBusy || (this._g2Q && !force)) return;
+    this._g2QBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten2_quellen_get" })
+      .then((r) => { this._g2Q = r; })
+      .catch(() => { this._g2Q = this._g2Q || { token: {}, bilder: {}, trefle: {}, gesamt: 0 }; })
+      .finally(() => { this._g2QBusy = false; this._render(); });
+  }
+  /* Datenquellen (nur Admins): Fotos und Trefle-Token */
+  _gaQKarte() {
+    if (!this._admin()) return "";
+    const Q = this._g2Q || { token: {}, bilder: {}, trefle: {} }, kat = (this._g2 || {}).pflanzen || [], P = this._g2QP;
+    const nb = kat.filter((p) => Q.bilder && Q.bilder[p.key]).length, nt = kat.filter((p) => Q.trefle && Q.trefle[p.key]).length;
+    const lauf = P ? `<div class="mut sm" role="status">${esc(P.art === "foto" ? "Fotos" : "Trefle")}: ${P.i} von ${P.n}${P.fehl ? ` · ${P.fehl} ohne Treffer` : ""}${P.letzt ? ` · zuletzt ${esc(P.letzt)}` : ""}</div><div class="gakbar"><button data-act="gaxkqstop">Anhalten</button></div>` : "";
+    const tok = (Q.token || {}).gesetzt
+      ? `<div class="mut sm">Token gespeichert (endet auf ${esc(Q.token.ende)}). Es bleibt auf dem Server und wird nie angezeigt.</div><div class="gakbar"><button data-act="gaxkqtokdel"${P ? " disabled" : ""}>Token entfernen</button></div>`
+      : `<label>Trefle-Token (kostenlos auf trefle.io)<input id="gaq-tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="Eigenes Token einfügen"></label><div class="gakbar"><button class="on" data-act="gaxkqtok">Prüfen und speichern</button></div>`;
+    return `<div class="gapq"><h3>Datenquellen</h3>
+      <div class="gapt"><b>Fotos</b> Wikidata und Wikimedia Commons, ohne Anmeldung. Es werden nur frei lizenzierte Bilder genommen. Autor und Lizenz stehen unter dem Foto. <span class="mut">${nb} von ${kat.length} geladen.</span></div>
+      <div class="gakbar"><button class="on" data-act="gaxkqfoto"${P ? " disabled" : ""}>${nb ? "Fehlende Fotos laden" : "Fotos laden"}</button>${nb ? `<button data-act="gaxkqdel" data-k="fotos"${P ? " disabled" : ""}>Fotos löschen</button>` : ""}</div>
+      <div class="gapt"><b>Anbaudaten (Trefle)</b> Zusätzliche Werte zu Licht, Boden, pH und Frost, in der Quelle englisch. Dafür trägt jeder sein eigenes Token ein. <span class="mut">${nt} von ${kat.length} geladen.</span></div>
+      ${tok}${(Q.token || {}).gesetzt ? `<div class="gakbar"><button class="on" data-act="gaxkqtref"${P ? " disabled" : ""}>${nt ? "Fehlende Daten laden" : "Daten laden"}</button>${nt ? `<button data-act="gaxkqdel" data-k="trefle"${P ? " disabled" : ""}>Daten löschen</button>` : ""}</div>` : ""}
+      ${lauf}<div class="mut sm">Die Dienste begrenzen die Anfragen. Bei einer Fehlermeldung später fortsetzen, schon geladene Einträge bleiben.</div></div>`;
+  }
+  _gaQAct(a, b) {
+    if (!this._admin()) { this._toast("Nur für Admins"); return; }
+    const call = (o) => this._hass.callWS(o);
+    const Q = () => (this._g2Q = this._g2Q || { token: {}, bilder: {}, trefle: {}, gesamt: 0 });
+    if (a === "gaxkqstop") { if (this._g2QP) this._g2QP.stop = true; return; }
+    if (this._g2QP) return;
+    if (a === "gaxkqtok") {
+      const el = this.shadowRoot.querySelector("#gaq-tok"), v = el ? el.value.trim() : "";
+      if (!v) { this._toast("Bitte ein Token einfügen"); return; }
+      this._g2QP = { art: "tok", i: 0, n: 1 }; this._render();
+      call({ type: "fenster_heizung/garten2_quellen_token", token: v })
+        .then((r) => { Q().token = r.token; this._toast("Token geprüft und gespeichert"); })
+        .catch((e) => this._toast((e && e.message) || "Token abgelehnt"))
+        .finally(() => { this._g2QP = null; this._render(); });
+    } else if (a === "gaxkqtokdel") {
+      call({ type: "fenster_heizung/garten2_quellen_token", token: null })
+        .then((r) => { Q().token = r.token; this._toast("Token entfernt"); this._render(); })
+        .catch((e) => this._toast((e && e.message) || "Fehlgeschlagen"));
+    } else if (a === "gaxkqdel") {
+      const art = b.dataset.k === "trefle" ? "trefle" : "fotos";
+      call({ type: "fenster_heizung/garten2_quellen_loeschen", art })
+        .then(() => { Q()[art === "fotos" ? "bilder" : "trefle"] = {}; this._toast("Gelöscht"); this._render(); })
+        .catch((e) => this._toast((e && e.message) || "Fehlgeschlagen"));
+    } else if (a === "gaxkqfoto" || a === "gaxkqtref") {
+      const foto = a === "gaxkqfoto", feld = foto ? "bilder" : "trefle";
+      const todo = ((this._g2 || {}).pflanzen || []).map((p) => p.key).filter((k) => !(Q()[feld] || {})[k]);
+      if (!todo.length) { this._toast("Alles schon geladen"); return; }
+      const P = (this._g2QP = { art: foto ? "foto" : "tref", i: 0, n: todo.length, fehl: 0, letzt: "", stop: false });
+      this._render();
+      const next = () => {
+        if (P.stop || P.i >= todo.length) { this._g2QP = null; this._toast(`${foto ? "Fotos" : "Daten"}: ${P.i - P.fehl} geladen${P.fehl ? `, ${P.fehl} ohne Treffer` : ""}`); this._render(); return; }
+        const key = todo[P.i];
+        call({ type: foto ? "fenster_heizung/garten2_foto_holen" : "fenster_heizung/garten2_trefle_holen", key })
+          .then((r) => { Q()[feld][key] = r.ergebnis; P.letzt = key; })
+          .catch((e) => {
+            const m = (e && e.message) || "";
+            P.fehl++;
+            if (/Token abgelehnt|zu viele|Keine Verbindung/.test(m)) { P.stop = true; this._toast(m); }   // dann hilft Weitermachen nicht
+          })
+          .finally(() => { P.i++; this._render(); setTimeout(next, 400); });
+      };
+      next();
+    }
+  }
   _gaPKat() { const o = {}; ((this._g2 || {}).pflanzen || []).forEach((p) => { o[p.key] = p; }); return o; }
   /* Zustand einer Pflanze im aktuellen Monat */
   _gaPSt(p, m) {
@@ -15,6 +83,9 @@
   }
   /* Zeichnung statt Foto: eine einfache Vektorgrafik je Gruppe, in der Farbe der Pflanze */
   _gaPBild(p, px) {
+    this._gaQLoad();
+    const ph = ((this._g2Q || {}).bilder || {})[p.key];
+    if (ph && ph.bild) return `<img class="gapimg" src="${esc(ph.bild)}" width="${px || 44}" height="${px || 44}" alt="${esc(p.name)}" loading="lazy" decoding="async">`;
     const c = p.farbe || "#4ade80", g = "#22c55e", d = "#166534";
     const f = {
       frucht: `<circle cx="24" cy="26" r="14" fill="${c}"/><path d="M24 13l-4 4 4-1 4 1z" fill="${g}"/><ellipse cx="19" cy="22" rx="3.5" ry="2.2" fill="#fff" fill-opacity=".35"/>`,
@@ -56,11 +127,33 @@
   _gaPDetail(p, meta) {
     return `<div class="gapfakten"><span><em>Wasser</em>${this._gaPTropf(p.wasser)}</span><span><em>Nährstoffe</em>${esc((meta.zehrer || {})[p.zehrer] || p.zehrer)}</span><span><em>Licht</em>${esc((meta.licht || {})[p.licht] || p.licht)}</span><span><em>Abstand</em>${p.abstand} cm</span></div>`;
   }
+  /* Großes Foto mit Quellenangabe (Wikimedia Commons, nur frei lizenziert) */
+  _gaPFoto(p) {
+    const ph = ((this._g2Q || {}).bilder || {})[p.key];
+    if (!ph || !ph.bild) return "";
+    const link = /^https:\/\/commons\.wikimedia\.org\//.test(ph.seite || "") ? ` · <a href="${esc(ph.seite)}" target="_blank" rel="noopener noreferrer">Commons</a>` : "";
+    return `<figure class="gapfig"><img src="${esc(ph.bild)}" alt="${esc(p.name)}" loading="lazy" decoding="async"><figcaption class="mut sm">Foto: ${esc(ph.autor || "unbekannt")} · ${esc(ph.lizenz || "")}${link}</figcaption></figure>`;
+  }
+  /* Zusatzdaten von Trefle (englische Quelle, Werte 0 bis 10 sind Skalen von Trefle) */
+  _gaPTrefle(p) {
+    const t = ((this._g2Q || {}).trefle || {})[p.key];
+    if (!t) return "";
+    const z = [];
+    if (t.licht != null) z.push(`Licht ${t.licht}/10`);
+    if (t.naehrstoffe != null) z.push(`Nährstoffe im Boden ${t.naehrstoffe}/10`);
+    if (t.ph_min != null && t.ph_max != null) z.push(`pH ${t.ph_min} bis ${t.ph_max}`);
+    if (t.frost_min_c != null) z.push(`ab ${t.frost_min_c} °C`);
+    if (t.tage_bis_ernte != null) z.push(`${Math.round(t.tage_bis_ernte)} Tage bis zur Ernte`);
+    if (t.reihenabstand_cm != null) z.push(`Reihenabstand ${t.reihenabstand_cm} cm`);
+    if (t.hoehe_cm != null) z.push(`Höhe ${t.hoehe_cm} cm`);
+    if (t.aussaat) z.push(`Aussaat (englisch): ${t.aussaat}`);
+    return z.length ? `<div class="gapt"><b>Weitere Daten (Trefle)</b> ${esc(z.join(" · "))}</div>` : "";
+  }
   _gaPCard(p, meta, ex) {
     const m = this._gaPMon(), st = this._gaPSt(p, m);
     const sorten = ex ? "" : `<div class="gapsorten">${p.sorten.map((s) => `<span>${esc(s)}</span>`).join("")}</div>`;
     return `<div class="gapc" style="--c:${st.c}"><div class="gaph">${this._gaPBild(p, 48)}<div><b>${esc(p.name)}${ex && ex.sorte ? ` <span class="mut">· ${esc(ex.sorte)}</span>` : ""}</b><span class="mut sm">${esc((meta.arten || {})[p.art] || "")}${ex ? ` · ${ex.menge}× · ${esc(ex.ort)}` : ""}</span></div><span class="gapst">${esc(st.t)}</span></div>
-      ${sorten}${this._gaPKal(p)}${this._gaPDetail(p, meta)}
+      ${ex ? "" : this._gaPFoto(p)}${sorten}${this._gaPKal(p)}${this._gaPDetail(p, meta)}${this._gaPTrefle(p)}
       <div class="gapt"><b>Pflege</b> ${esc(p.pflege)}</div>
       <div class="gapt"><b>Bewässerung</b> ${esc((meta.wasser || {})[String(p.wasser)] || "")}${ex && ex.zone ? `. Zone „${esc(ex.zone)}“: ${esc(ex.zst)}.` : ""}</div>
       <div class="gapt"><b>Ernte</b> ${esc(p.erntehinweis)}${ex && ex.gesaet ? ` <span class="mut">Gesetzt am ${esc(new Date(ex.gesaet + "T12:00:00").toLocaleDateString("de-DE"))}.</span>` : ""}</div></div>`;
@@ -95,7 +188,7 @@
       const arten = Object.keys(meta.arten || {});
       const fb = `<div class="gakbar" role="group" aria-label="Art"><button class="${art ? "" : "on"}" data-act="gaxkba" data-k="">Alle</button>${arten.map((k) => `<button class="${art === k ? "on" : ""}" data-act="gaxkba" data-k="${esc(k)}">${esc(meta.arten[k])}</button>`).join("")}</div>`;
       const lst = (raw.pflanzen || []).filter((p) => !art || p.art === art);
-      body = `${fb}<div class="gapg">${lst.map((p) => this._gaPCard(p, meta, null)).join("")}</div><div class="mut sm" style="margin-top:10px">${lst.length} Pflanzen · ${lst.reduce((n, p) => n + p.sorten.length, 0)} Sorten. ${esc(meta.quelle || "")} Die Zeichnungen sind Platzhalter, echte Fotos folgen.</div>`;
+      body = `${fb}<div class="gapg">${lst.map((p) => this._gaPCard(p, meta, null)).join("")}</div><div class="mut sm" style="margin-top:10px">${lst.length} Pflanzen · ${lst.reduce((n, p) => n + p.sorten.length, 0)} Sorten. ${esc(meta.quelle || "")} Wo kein Foto geladen ist, steht eine Zeichnung.</div>${this._gaQKarte()}`;
     }
     return `<div class="card"><h2>${ic("drop", 18)}Anbau${leer ? ` <span class="gasmr">Beispiel</span>` : ""}</h2>${leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div class="mut">Das ist ein Beispielgarten. Sobald du eigene Elemente anlegst, siehst du hier deinen Anbau.</div></div>` : ""}${chips}${sw}${body}</div>`;
   }

@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -305,3 +305,174 @@ def test_beispielgarten_hat_pflanzen():
     g = p.clean_garten(sys.modules["garten2_t.demo"].beispiel_garten(), strict=True)
     alle = [x for e in g["elemente"] for x in e["pflanzen"]]
     assert len(alle) >= 10 and {x["pflanze"] for x in alle} >= {"tomate", "moehre", "apfelbaum"}
+
+
+zg = sys.modules["garten2_t.zugang"]
+
+
+def _g_mit(*typen):
+    g = model.leerer_garten()
+    g["elemente"] = [{"id": f"e{i}", "typ": t, "x": 1 + i, "y": 1, "pflanzen": []} for i, t in enumerate(typen)]
+    return p.clean_garten(g, strict=True)
+
+
+def test_zusatz_elemente_brauchen_sponsoring():
+    zusatz = next(k for k, v in katalog.KATALOG.items() if not v["basis"])
+    basis = next(k for k, v in katalog.KATALOG.items() if v["basis"])
+    leer = model.leerer_garten()
+    zg.sponsor_pruefen(leer, _g_mit(basis), False)                       # Grundangebot geht immer
+    zg.sponsor_pruefen(leer, _g_mit(zusatz), True)                        # Sponsor darf alles
+    with pytest.raises(p.GartenFehler, match="Sponsoren"):
+        zg.sponsor_pruefen(leer, _g_mit(zusatz), False)
+
+
+def test_bestehende_zusatz_elemente_bleiben_nach_ende_des_sponsorings():
+    zusatz = next(k for k, v in katalog.KATALOG.items() if not v["basis"])
+    alt = _g_mit(zusatz)
+    neu = _g_mit(zusatz)
+    neu["elemente"][0]["x"] = 5.0                                         # verschieben ist erlaubt
+    zg.sponsor_pruefen(alt, neu, False)
+    zg.sponsor_pruefen(alt, _g_mit(), False)                              # löschen ebenso
+    zweites = _g_mit(zusatz, zusatz)
+    with pytest.raises(p.GartenFehler):                                   # ein zweites dazu nicht
+        zg.sponsor_pruefen(alt, zweites, False)
+
+
+def test_typwechsel_eines_elements_zaehlt_als_neu():
+    zusatz = next(k for k, v in katalog.KATALOG.items() if not v["basis"])
+    basis = next(k for k, v in katalog.KATALOG.items() if v["basis"])
+    with pytest.raises(p.GartenFehler):
+        zg.sponsor_pruefen(_g_mit(basis), _g_mit(zusatz), False)
+
+
+def test_beispielgarten_besteht_ohne_sponsoring():
+    g = p.clean_garten(sys.modules["garten2_t.demo"].beispiel_garten(), strict=True)
+    zg.sponsor_pruefen(model.leerer_garten(), g, False)
+
+
+# ---------------------------------------------------------------- Katalog-Anbindung (Quellen)
+import asyncio
+import base64
+import json as _json
+
+qu = sys.modules["garten2_t.quellen"]
+HDR = {"User-Agent": "test"}
+PNG = b"\x89PNG" + b"0" * 50
+
+
+def _antwort(obj, status=200, ctype="application/json"):
+    return status, ctype, (obj if isinstance(obj, bytes) else _json.dumps(obj).encode())
+
+
+def _fake(routen):
+    """Fester Abruf: routen = Liste (Teilstring der Adresse + Parameter, Antwort)."""
+    calls = []
+
+    async def abruf(url, params, header):
+        calls.append((url, params, header))
+        for kennung, antwort in routen:
+            if kennung in url or (params and kennung in params.values()):
+                return antwort
+        return 404, "text/plain", b""
+    abruf.calls = calls
+    return abruf
+
+
+def _wd_routen(taxon="Solanum lycopersicum", bild="Tomato je.jpg", lizenz="CC BY-SA 3.0", extra=None):
+    meta = {"Artist": {"value": '<a href="x">Jean <b>Tosti</b></a>'}, "LicenseShortName": {"value": lizenz}}
+    meta.update(extra or {})
+    return [
+        ("wbsearchentities", _antwort({"search": [{"id": "Q1"}, {"id": "Q23501"}]})),
+        ("wbgetentities", _antwort({"entities": {
+            "Q1": {"claims": {"P225": [{"mainsnak": {"datavalue": {"value": "Andere art"}}}], "P18": [{"mainsnak": {"datavalue": {"value": "Falsch.jpg"}}}]}},
+            "Q23501": {"claims": {"P225": [{"mainsnak": {"datavalue": {"value": taxon}}}], "P18": [{"rank": "normal", "mainsnak": {"datavalue": {"value": bild}}}]}}}})),
+        ("commons.wikimedia.org/w/api.php", _antwort({"query": {"pages": {"1": {"imageinfo": [{
+            "thumburl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Tomato_je.jpg/220px-Tomato_je.jpg",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg", "extmetadata": meta}]}}}})),
+        ("upload.wikimedia.org", (200, "image/png", PNG)),
+    ]
+
+
+def test_foto_von_wikidata_und_commons():
+    res = asyncio.run(qu.foto_holen(_fake(_wd_routen()), "tomate", HDR))
+    assert res["bild"] == "data:image/png;base64," + base64.b64encode(PNG).decode()
+    assert res["autor"] == "Jean Tosti"            # HTML entfernt
+    assert res["lizenz"] == "CC BY-SA 3.0" and res["seite"].startswith("https://commons.wikimedia.org/")
+
+
+def test_foto_nur_bei_passender_art_und_freier_lizenz():
+    with pytest.raises(qu.QuellenFehler, match="kein Bild"):
+        asyncio.run(qu.foto_holen(_fake(_wd_routen(taxon="Falsche Art")), "tomate", HDR))
+    for lizenz in ("CC BY-NC 2.0", "CC BY-ND 4.0", "All rights reserved", ""):
+        with pytest.raises(qu.QuellenFehler, match="Lizenz"):
+            asyncio.run(qu.foto_holen(_fake(_wd_routen(lizenz=lizenz)), "tomate", HDR))
+    with pytest.raises(qu.QuellenFehler, match="Lizenz"):
+        asyncio.run(qu.foto_holen(_fake(_wd_routen(extra={"NonFree": {"value": "true"}})), "tomate", HDR))
+    for ok in ("Public domain", "CC0", "CC BY 2.0", "CC BY-SA 4.0"):
+        assert qu.lizenz_frei(ok)
+
+
+def test_foto_fehlerfaelle():
+    with pytest.raises(qu.QuellenFehler, match="Unbekannt"):
+        asyncio.run(qu.foto_holen(_fake([]), "gibtsnicht", HDR))
+    with pytest.raises(qu.QuellenFehler, match="429|zu viele"):
+        asyncio.run(qu.foto_holen(_fake([("wbsearchentities", (429, "", b""))]), "tomate", HDR))
+    r = _wd_routen()
+    r[3] = ("upload.wikimedia.org", (200, "text/html", b"<html>"))      # kein Bild
+    with pytest.raises(qu.QuellenFehler, match="nicht ladbar"):
+        asyncio.run(qu.foto_holen(_fake(r), "tomate", HDR))
+    r[3] = ("upload.wikimedia.org", (200, "image/png", b"0" * (qu.BILD_MAX_BYTES + 1)))
+    with pytest.raises(qu.QuellenFehler, match="zu groß"):
+        asyncio.run(qu.foto_holen(_fake(r), "tomate", HDR))
+    r = _wd_routen()
+    r[2] = ("commons.wikimedia.org/w/api.php", _antwort({"query": {"pages": {"1": {"imageinfo": [{"thumburl": "https://evil.example/x.png", "extmetadata": {
+        "LicenseShortName": {"value": "CC0"}}}]}}}}))
+    with pytest.raises(qu.QuellenFehler, match="Bildadresse"):
+        asyncio.run(qu.foto_holen(_fake(r), "tomate", HDR))
+
+
+def test_alle_pflanzen_haben_wissenschaftlichen_namen():
+    keys = {x["key"] for x in sys.modules["garten2_t.pflanzen"].pflanzen_liste()}
+    assert keys == set(qu.WISS)
+    assert set(qu.WIKIDATA_NAME) <= keys
+
+
+TREFLE_ART = {"data": {"id": 7, "common_name": "Tomato", "growth": {
+    "light": 9, "soil_nutriments": 8, "ph_minimum": 6.0, "ph_maximum": 6.8, "minimum_temperature": {"deg_c": 4},
+    "days_to_harvest": 90, "row_spacing": {"cm": 60}, "sowing": "Sow <b>indoors</b> in March", "atmospheric_humidity": 99},
+    "specifications": {"average_height": {"cm": 150}}}}
+
+
+def _tr_routen():
+    return [("species/search", _antwort({"data": [{"id": 3, "scientific_name": "Solanum lycopersicoides"},
+                                                   {"id": 7, "scientific_name": "Solanum lycopersicum"}]})),
+            ("species/7", _antwort(TREFLE_ART))]
+
+
+def test_trefle_daten_und_token_im_header():
+    f = _fake(_tr_routen())
+    res = asyncio.run(qu.trefle_holen(f, "tomate", "geheimestoken123", HDR))
+    assert res["licht"] == 9 and res["naehrstoffe"] == 8 and res["frost_min_c"] == 4 and res["tage_bis_ernte"] == 90
+    assert res["aussaat"] == "Sow indoors in March" and res["hoehe_cm"] == 150 and res["wiss"] == "Solanum lycopersicum"
+    assert "atmospheric_humidity" not in res and 99 not in res.values()      # unplausibler Wert (>10) verworfen
+    for url, params, header in f.calls:
+        assert "geheimestoken123" not in url and "geheimestoken123" not in str(params)
+        assert header["Authorization"] == "Bearer geheimestoken123"
+
+
+def test_trefle_fehler():
+    with pytest.raises(qu.QuellenFehler, match="Token abgelehnt"):
+        asyncio.run(qu.trefle_holen(_fake([("species/search", (401, "", b""))]), "tomate", "geheimestoken123", HDR))
+    with pytest.raises(qu.QuellenFehler, match="nichts gefunden"):
+        asyncio.run(qu.trefle_holen(_fake([("species/search", _antwort({"data": []}))]), "tomate", "geheimestoken123", HDR))
+    # ältere Antwortform: Daten unter main_species
+    art = {"data": {"main_species": TREFLE_ART["data"]}}
+    r = _tr_routen(); r[1] = ("species/7", _antwort(art))
+    assert asyncio.run(qu.trefle_holen(_fake(r), "tomate", "geheimestoken123", HDR))["licht"] == 9
+
+
+def test_token_pruefung():
+    assert qu.token_pruefen("  abcDEF123_-.  ") == "abcDEF123_-."
+    for schlecht in ("", "kurz", "mit leerzeichen drin", "a" * 300, "ä" * 12, None, 1234567):
+        with pytest.raises(qu.QuellenFehler):
+            qu.token_pruefen(schlecht)

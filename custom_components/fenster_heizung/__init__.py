@@ -1417,6 +1417,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await store["garten2"].async_start()
     except Exception:  # noqa: BLE001 - ohne neuen Garten läuft der Rest der Integration weiter
         _LOGGER.warning("Garten (neu) nicht gestartet", exc_info=True)
+    try:  # Katalog-Anbindung des neuen Gartens: Fotos und Trefle-Daten, nur Daten
+        if "garten2_quellen" not in store:
+            from .garten2.quellen_speicher import Quellen
+            store["garten2_quellen"] = Quellen(hass)
+            await store["garten2_quellen"].async_start()
+    except Exception:  # noqa: BLE001 - ohne Anbindung läuft der Rest der Integration weiter
+        _LOGGER.warning("Garten-Quellen nicht gestartet", exc_info=True)
     if "verlauf" not in store:
         store["verlauf"] = Verlauf(hass)
         await store["verlauf"].async_start()
@@ -1654,6 +1661,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if gtm is not None:
                 gtm.async_stop()
             hass.data.get(DOMAIN, {}).pop("garten2", None)
+            hass.data.get(DOMAIN, {}).pop("garten2_quellen", None)
             hzm = hass.data.get(DOMAIN, {}).pop("heizer", None)
             if hzm is not None:
                 hzm.async_stop()

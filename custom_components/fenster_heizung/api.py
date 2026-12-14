@@ -3377,6 +3377,15 @@ def _garten2(hass: HomeAssistant):
     return hass.data.get(DOMAIN, {}).get("garten2")
 
 
+def _sponsor_aktiv(hass: HomeAssistant) -> bool:
+    """Gilt ein Sponsoring? Ohne Sponsor-Prüfung (oder bei einem Fehler) gilt: nein."""
+    sm = hass.data.get(DOMAIN, {}).get("sponsor")
+    try:
+        return bool(sm and sm.snapshot().get("active"))
+    except Exception:  # noqa: BLE001 - ohne Prüfung bleiben die Zusatz-Elemente zu
+        return False
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_get"})
 @websocket_api.async_response
 async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -3388,7 +3397,7 @@ async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
         return
     from .garten2.demo import beispiel_garten
     from .garten2.pflanzen import ARTEN, BILDER, LICHT, QUELLE, WASSER, ZEHRER, pflanzen_liste
-    connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN, "demo": beispiel_garten(),
+    connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN, "demo": beispiel_garten(), "sponsor": _sponsor_aktiv(hass),
                                        "pflanzen": pflanzen_liste(), "pflanzen_meta": {"arten": ARTEN, "zehrer": ZEHRER, "licht": LICHT, "wasser": WASSER, "quelle": QUELLE, "bilder": list(BILDER)}})
 
 
@@ -3404,7 +3413,7 @@ async def ws_garten2_set(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
         return
     try:
-        res = await g.async_set(msg["garten"])
+        res = await g.async_set(msg["garten"], _sponsor_aktiv(hass))
     except GartenFehler as err:
         connection.send_error(msg["id"], "invalid_input", f"Garten: {err}")
         return
@@ -3454,6 +3463,73 @@ async def ws_garten2_steuerung(hass: HomeAssistant, connection, msg: dict) -> No
     connection.send_result(msg["id"], {"garten": res})
 
 
+def _quellen(hass: HomeAssistant):
+    return hass.data.get(DOMAIN, {}).get("garten2_quellen")
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_quellen_get"})
+@websocket_api.async_response
+async def ws_garten2_quellen_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Fotos und Trefle-Daten zum Pflanzenkatalog. Das Token wird nie mitgeschickt."""
+    q = _quellen(hass)
+    if q is None:
+        connection.send_result(msg["id"], {"token": {"gesetzt": False, "ende": ""}, "bilder": {}, "trefle": {}, "gesamt": 0})
+        return
+    connection.send_result(msg["id"], q.snapshot())
+
+
+async def _quellen_do(hass: HomeAssistant, connection, msg: dict, fn) -> None:
+    from .garten2.quellen import QuellenFehler
+    _who(connection)
+    q = _quellen(hass)
+    if q is None:
+        connection.send_error(msg["id"], "not_ready", "Katalog-Anbindung ist noch nicht bereit")
+        return
+    try:
+        res = await fn(q)
+    except QuellenFehler as err:
+        connection.send_error(msg["id"], "invalid_input", str(err))
+        return
+    connection.send_result(msg["id"], {"ergebnis": res, "token": q.snapshot()["token"]})   # nie alle Fotos erneut schicken
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_foto_holen", vol.Required("key"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_garten2_foto_holen(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Holt das Foto einer Pflanze (Wikidata und Wikimedia Commons, nur frei lizenziert)."""
+    await _quellen_do(hass, connection, msg, lambda q: q.async_foto(msg["key"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_trefle_holen", vol.Required("key"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_garten2_trefle_holen(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Holt Anbaudaten einer Pflanze von Trefle (mit dem eingetragenen Token)."""
+    await _quellen_do(hass, connection, msg, lambda q: q.async_trefle(msg["key"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_quellen_token", vol.Required("token"): vol.Any(str, None)})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_garten2_quellen_token(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Trefle-Token setzen (wird geprüft) oder mit leerem Wert entfernen."""
+    await _quellen_do(hass, connection, msg, lambda q: _nichts(q.async_token(msg["token"])))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_quellen_loeschen", vol.Required("art"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_garten2_quellen_loeschen(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Löscht die geladenen Fotos oder die Trefle-Daten."""
+    await _quellen_do(hass, connection, msg, lambda q: _nichts(q.async_loeschen(msg["art"])))
+
+
+async def _nichts(coro) -> None:
+    await coro
+    return None
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_notaus"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -3464,7 +3540,7 @@ async def ws_garten2_notaus(hass: HomeAssistant, connection, msg: dict) -> None:
 
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
-        ws_garten2_get, ws_garten2_set, ws_garten2_uebernehmen, ws_garten2_steuerung, ws_garten2_notaus,
+        ws_garten2_get, ws_garten2_set, ws_garten2_uebernehmen, ws_garten2_steuerung, ws_garten2_notaus, ws_garten2_quellen_get, ws_garten2_foto_holen, ws_garten2_trefle_holen, ws_garten2_quellen_token, ws_garten2_quellen_loeschen,
         ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
