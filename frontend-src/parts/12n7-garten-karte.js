@@ -29,7 +29,7 @@
     const lauf = { fruehling: "#4fae55", sommer: "#2fa04a", herbst: "#c9803a", winter: "#a9b7c4" }[sai];
     const zc = (id) => { const i = (g.zonen || []).findIndex((z) => z.id === id); return i < 0 ? "" : GA2_ZC[i % GA2_ZC.length]; };
     const zst = {}; (g.zonen || []).forEach((z) => { zst[z.id] = this._gaKZstate(z); });
-    let s = `<svg class="gakmap"${edit ? ' data-act="gaxkmap"' : ""} viewBox="0 0 ${B * f} ${T * f}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
+    let s = `<svg class="gakmap"${edit ? ' data-act="gaxkmap"' : ""} viewBox="${((ex0 || {}).view || [0, 0, B * f, T * f]).join(" ")}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
     for (let x = 10; x < B; x += 5) s += `<line x1="${x * f}" y1="0" x2="${x * f}" y2="${T * f}" stroke="#fff" stroke-opacity=".05"/>`;
     for (let y = 5; y < T; y += 5) s += `<line x1="0" y1="${y * f}" x2="${B * f}" y2="${y * f}" stroke="#fff" stroke-opacity=".05"/>`;
     const els = (g.elemente || []).slice().sort((a, b) => ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[a.typ] || {}).art] || 0) - ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[b.typ] || {}).art] || 0));
@@ -53,6 +53,10 @@
     if (ex.draw && ex.draw.length) {
       const pts = ex.draw.map((p) => `${p[0] * f},${p[1] * f}`).join(" ");
       s += `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round" pointer-events="none"/>` + ex.draw.map((p, n) => `<circle cx="${p[0] * f}" cy="${p[1] * f}" r="${n === 0 ? 4 : 3}" fill="${n === 0 ? "#4ade80" : "#fff"}" stroke="#0b1220" pointer-events="none"/>`).join("");
+    }
+    if (ex.pts && ex.pts.length) {
+      const hr = Math.max(2.2, 5 / (ex.z || 1));
+      s += ex.pts.map((p, n) => `<g data-act="gaxkltpt" data-i="${n}"><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr * 2}" fill="transparent"/><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr}" fill="${n === ex.pi ? "#fbbf24" : n === 0 ? "#4ade80" : "#fff"}" stroke="#0b1220" stroke-width="${hr / 4}"/></g>`).join("");
     }
     if (sai === "winter") s += `<rect width="${B * f}" height="${T * f}" rx="4" fill="#dbeafe" fill-opacity=".12" pointer-events="none"/>`;
     return s + "</svg>";
