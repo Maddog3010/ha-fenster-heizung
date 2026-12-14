@@ -18,7 +18,7 @@
     const zs = ((this._gaD || {}).zones) || [];
     const hit = z.ventil ? zs.find((x) => x.entity === z.ventil) : null;
     if (!z.ventil || !hit) return { k: "frei", t: z.ventil ? "kein Ventil gefunden" : "ohne Ventil", run: false, left: 0 };
-    if (hit.running) return { k: "run", t: "läuft · noch " + this._gaFmt(hit.left_s), run: true, left: hit.left_s };
+    if (hit.running) return { k: "run", t: "läuft · noch " + this._gaFmt(hit.left_s), run: true, left: hit.left_s, total: hit.total_s || 0 };
     const bad = !hit.state || hit.state === "unavailable" || hit.state === "unknown";
     return bad ? { k: "bad", t: "nicht erreichbar", run: false } : hit.queued ? { k: "wait", t: "wartet", run: false } : { k: "ok", t: "bereit", run: false };
   }

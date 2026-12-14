@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n88] - 2026-12-14
+
+Achtundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 11, der Hofkarten-Stil. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Kopf im Hofkarten-Stil:** Über den Reitern steht ein dunkler Kopf mit goldenem Rahmen, dem Namen, der Gartengröße und Chips mit dem aktuellen Zustand (läuft, wartet, Pause, Winterpause, Wasser heute).
+- **Ringe mit echtem Fortschritt:** Die Ringe an den Zonen und in der Zonenliste zeigen bei laufender Zone, wie viel der Laufzeit noch übrig ist, dazu die Restzeit in der Mitte.
+- **Wandtablet:** In der Szene steht eine Karte „Heute“ mit Sonnenauf- und -untergang, Wasser und gespartem Wasser heute und der laufenden Zone.
+
+### Geändert
+- Der Reiter **Karte** steht jetzt ganz vorn und ist der Standard. Danach folgen Anbau, Jetzt, Zonen, Zeitplan, Abrechnung, Hilfe, Prüfliste, Testlabor und der alte Reiter „Garten (alt)“. Es wurde nichts entfernt.
+- Die Szene zeigt „Heute“ richtig als Liter (Fehler in der ersten Fassung behoben).
+
+Modul 10 bleibt Beta.
+
+## [2026.12.2b41] - 2026-12-14
 ## [2026.12.2n87] - 2026-12-14
 
 Siebenundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 10, die Karte als Szene wie im Konzept. Die Bewässerung läuft unverändert weiter.
