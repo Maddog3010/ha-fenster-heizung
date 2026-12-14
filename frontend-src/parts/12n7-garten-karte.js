@@ -22,7 +22,7 @@
     const bad = !hit.state || hit.state === "unavailable" || hit.state === "unknown";
     return bad ? { k: "bad", t: "nicht erreichbar", run: false } : hit.queued ? { k: "wait", t: "wartet", run: false } : { k: "ok", t: "bereit", run: false };
   }
-  _gaKScene(g, kat, sai, sel, edit) {
+  _gaKScene(g, kat, sai, sel, edit, ex0) {
     const G = g.garten, B = G.breite, T = G.tiefe, f = 10;
     const grund = { fruehling: "#3f7d3c", sommer: "#2c6a38", herbst: "#6f6a34", winter: "#7f93a6" }[sai];
     const boden = { fruehling: "#7a5230", sommer: "#6b4627", herbst: "#5d3f25", winter: "#8b8f99" }[sai];
@@ -45,9 +45,14 @@
       const lab = e.name || k.name, fs = 7, fits = w > lab.length * 4.2 && h >= 9;
       s += `<g class="gakel${on ? " on" : ""}" data-act="gaxkel" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(lab)}" transform="rotate(${e.drehung || 0} ${cx} ${cy})">${ring}${sh}${fits ? `<text x="${cx}" y="${cy + 2.5}" text-anchor="middle" font-size="${fs}" fill="#fff" stroke="#000" stroke-opacity=".35" stroke-width=".4" paint-order="stroke">${esc(lab)}</text>` : ""}${on ? `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="8" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>` : ""}</g>`;
     }
+    const ex = ex0 || {};
     for (const l of g.leitungen || []) {
-      const pts = (l.punkte || []).map((p) => `${p[0] * f},${p[1] * f}`).join(" "), col = zc(l.zone) || (l.art === "haupt" ? "#38bdf8" : "#7dd3fc");
-      s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${l.art === "haupt" ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"${l.verlegung === "unter" ? ' stroke-dasharray="7 4"' : ""} stroke-opacity=".9"/>`;
+      const pts = (l.punkte || []).map((p) => `${p[0] * f},${p[1] * f}`).join(" "), col = zc(l.zone) || (l.art === "haupt" ? "#38bdf8" : "#7dd3fc"), on = ex.lsel === l.id;
+      s += `<g class="gaklt${on ? " on" : ""}"${edit ? ` data-act="gaxklt" data-id="${esc(l.id)}"` : ""}>${edit ? `<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="9" stroke-linecap="round"/>` : ""}${on ? `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${l.art === "haupt" ? 6 : 5}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/>` : ""}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${l.art === "haupt" ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"${l.verlegung === "unter" ? ' stroke-dasharray="7 4"' : ""} stroke-opacity=".9"/></g>`;
+    }
+    if (ex.draw && ex.draw.length) {
+      const pts = ex.draw.map((p) => `${p[0] * f},${p[1] * f}`).join(" ");
+      s += `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round" pointer-events="none"/>` + ex.draw.map((p, n) => `<circle cx="${p[0] * f}" cy="${p[1] * f}" r="${n === 0 ? 4 : 3}" fill="${n === 0 ? "#4ade80" : "#fff"}" stroke="#0b1220" pointer-events="none"/>`).join("");
     }
     if (sai === "winter") s += `<rect width="${B * f}" height="${T * f}" rx="4" fill="#dbeafe" fill-opacity=".12" pointer-events="none"/>`;
     return s + "</svg>";

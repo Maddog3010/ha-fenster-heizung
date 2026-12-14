@@ -33,8 +33,9 @@
   }
   _gaKTap(b, onEl) {
     const E = this._g2E; if (!E) return;
+    if (E.lt) { this._gaKLAdd(b); return; }
     if (E.tool) { const pt = this._gaKPoint(b); if (pt) this._gaKPlace(E.tool, pt); return; }
-    if (onEl) { const id = b.dataset.id || ""; E.sel = E.sel === id ? "" : id; this._render(); }
+    if (onEl) { const id = b.dataset.id || ""; E.sel = E.sel === id ? "" : id; E.lsel = ""; this._render(); }
     else if (E.sel) { E.sel = ""; this._render(); }
   }
   _gaKSel() { const E = this._g2E; return E ? E.d.elemente.find((e) => e.id === E.sel) || null : null; }
@@ -84,6 +85,7 @@
   }
   _gaKChange(f, t) {
     const E = this._g2E; if (!E) return false;
+    if (f === "gaxklp") return this._gaKLChange(t);
     if (f === "gaxkname") { const e = this._gaKSel(); if (e) { e.name = t.value.slice(0, 40); E.dirty = true; } return true; }
     if (f === "gaxkzone") { const e = this._gaKSel(); if (e) { this._gaKPush(); e.zone = t.value; this._render(); } return true; }
     if (f === "gaxkzname") { const z = E.d.zonen.find((x) => x.id === t.dataset.z); if (z) { z.name = t.value.slice(0, 40); E.dirty = true; } return true; }
@@ -110,10 +112,11 @@
     const vent = Object.keys((this._hass || {}).states || {}).filter((i) => /^(switch|valve|input_boolean)\./.test(i)).sort().slice(0, 300);
     const zl = `<div class="gakz"><h3 style="margin:10px 0 2px;font-size:.9rem">Zonen</h3>${d.zonen.map((z, i) => `<div class="gakzr gakzedit" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><input data-f="gaxkzname" data-z="${esc(z.id)}" maxlength="40" value="${esc(z.name)}" aria-label="Zonenname"><button class="btn2" data-act="gaxkzdel" data-z="${esc(z.id)}">Löschen</button><select data-f="gaxkzvent" data-z="${esc(z.id)}" aria-label="Ventil" style="grid-column:2/4"><option value="">ohne Ventil</option>${vent.map((v) => `<option value="${esc(v)}"${v === z.ventil ? " selected" : ""}>${esc(v)}</option>`).join("")}${z.ventil && !vent.includes(z.ventil) ? `<option value="${esc(z.ventil)}" selected>${esc(z.ventil)}</option>` : ""}</select></div>`).join("")}<div><button class="btn2" data-act="gaxkzadd"${d.zonen.length >= GA2_MAX_ZO ? " disabled" : ""}>Zone anlegen</button></div></div>`;
     const err = E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "";
-    return `<div class="card gakcard${this._g2Wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${this._gaKScene(d, kat, sai, E.sel, true)}${hint}${sel}${grp}${pal}${zl}</div>`;
+    return `<div class="card gakcard${this._g2Wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${this._gaKScene(d, kat, sai, E.sel, true, { lsel: E.lsel, draw: E.lt ? E.lt.punkte : null })}${hint}${sel}${this._gaKLForm(d)}<div class="gakbar" style="margin-top:8px"><button data-act="gaxkltnew"${E.lt ? " disabled" : ""}>Leitung zeichnen</button></div>${grp}${pal}${zl}</div>`;
   }
   _gaKEditAct(a, b) {
     const E = this._g2E; if (!E) return false;
+    if (a.startsWith("gaxklt") && this._gaKLAct(a, b)) return true;
     if (a === "gaxkmap") this._gaKTap(b, false);
     else if (a === "gaxkundo") { const s = E.undo.pop(); if (s) { E.d = JSON.parse(s); if (!E.d.elemente.some((x) => x.id === E.sel)) E.sel = ""; E.dirty = E.undo.length > 0 || E.dirty; this._render(); } }
     else if (a === "gaxkgrob") { E.grob = !E.grob; this._render(); }
@@ -121,7 +124,7 @@
     else if (a === "gaxkcancel") { if (!E.dirty) { this._g2E = null; } else E.ask = true; this._render(); }
     else if (a === "gaxkcancelok") { this._g2E = null; this._render(); }
     else if (a === "gaxkgrp") { E.grp = b.dataset.k; this._render(); }
-    else if (a === "gaxktool") { E.tool = E.tool === b.dataset.t ? "" : b.dataset.t; E.sel = ""; this._render(); }
+    else if (a === "gaxktool") { E.tool = E.tool === b.dataset.t ? "" : b.dataset.t; E.sel = ""; E.lt = null; E.lsel = ""; this._render(); }
     else if (a === "gaxkmv") this._gaKMove(+b.dataset.x, +b.dataset.y);
     else if (a === "gaxksz") this._gaKSize(+b.dataset.b, +b.dataset.t);
     else if (a === "gaxkrot") { const e = this._gaKSel(); if (e) { this._gaKPush(); e.drehung = (((e.drehung + +b.dataset.d) % 360) + 360) % 360; this._render(); } }

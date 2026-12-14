@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b35] - 2026-12-14
+
+Fünfunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 4, die Leitungen. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Leitungen zeichnen:** Im Baukasten gibt es „Leitung zeichnen“. Mit Tipps auf die Karte werden die Punkte gesetzt (bis zu 50, auf dem 10-cm-Raster), „Punkt zurück“ nimmt den letzten weg, „Fertig“ legt die Leitung an. Die Länge wird in Metern angezeigt.
+- **Eigenschaften:** Art (Hauptleitung, Zonenleitung, Abzweig), Verlegung (unter der Erde oder oberirdisch), Material (PE 32, PE 25, Tropfschlauch, Gartenschlauch), Tiefe (20 bis 80 cm) und Zone. Die Art setzt sinnvolle Vorgaben für die übrigen Werte.
+- **Anschlüsse:** Liegt der Anfang oder das Ende in einem Element mit Wasseranschluss (zum Beispiel Regentonne oder Gewächshaus), merkt sich die Leitung dieses Element.
+- **Ändern:** Eine Leitung antippen, dann Eigenschaften ändern, die Richtung umkehren oder löschen. Rückgängig und Speichern wie bei den Elementen, mit voller Prüfung.
+
+### Geändert
+- Auch die Leitungen schalten nichts. Der bisherige Gartenplan und die Zonen-Steuerung laufen unverändert weiter. Modul 10 bleibt Beta.
+
 ## [2026.12.2b34] - 2026-12-14
 
 Vierunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 3, der Baukasten. Die Bewässerung läuft unverändert weiter.
