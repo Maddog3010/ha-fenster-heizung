@@ -40,7 +40,7 @@
   /* Stufe 2: woher die Prognose kommt, wann zuletzt abgerufen, Stand des Speichers */
   _spSrcInfo() {
     const S = this._sp(); if (!this._spD || S.error) return "";
-    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor" }[S.via] || "noch nicht abgerufen";
+    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor", own: "mit der eigenen Rechnung (Wetter: Open-Meteo)" }[S.via] || "noch nicht abgerufen";
     const t = S.fetched ? new Date(S.fetched * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
     return `<div class="spsrc"><div><span class="mut">Prognose</span><b>${esc(via)}</b></div><div><span class="mut">Zuletzt abgerufen</span><b>${t ? t + " Uhr · alle 30 Min." : "–"}</b></div>
       <div><span class="mut">Ertrag je Stunde</span><b>${S.act_h ? "aus der Langzeitstatistik" : S.has_act ? "keine Statistik (Sensor ohne state_class?)" : "kein Ertragssensor"}</b></div><div><span class="mut">Gespeicherte Tage</span><b>${S.days != null ? S.days : "–"} von 400</b></div>
