@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b33] - 2026-12-14
+
+Dreiunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 2, die neue Karte. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · neue Karte:** Der neue Reiter „Karte“ zeigt den Garten aus dem neuen Datenmodell als Plan: Flächen, Gebäude, Pflanzen, Technik und Leitungen (unterirdisch gestrichelt). Jede Zone hat eine Farbe und einen Ring um ihre Elemente, eine laufende Zone pulsiert. Die Zonenliste darunter zeigt, ob eine Zone läuft, wartet, bereit oder nicht erreichbar ist. Ein Tipp auf ein Element zeigt Name, Typ, Maße, Drehung und Zone.
+- **Jahreszeiten:** Die Karte färbt sich nach Frühling, Sommer, Herbst oder Winter. „Auto“ nimmt die aktuelle Jahreszeit, die Auswahl gilt nur für diese Ansicht und wird nicht gespeichert.
+- **Wandtablet-Ansicht:** Ein Knopf zeigt die Karte vollflächig mit größerer Schrift.
+- **Beispielgarten:** Ist der neue Garten noch leer, zeigt die Karte einen Beispielgarten. Admins können ihn mit einem Tipp als Startpunkt übernehmen (`garten2_set`, mit voller Prüfung). `garten2_get` liefert dafür das Feld `demo`.
+
+### Geändert
+- Die Karte zeigt nur an und schaltet nichts. Der bisherige Gartenplan und die Zonen-Steuerung laufen unverändert weiter. Modul 10 bleibt Beta.
+
 ## [2026.12.2b32] - 2026-12-14
 
 Zweiunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 1, das Fundament. Die Bewässerung läuft unverändert weiter.
