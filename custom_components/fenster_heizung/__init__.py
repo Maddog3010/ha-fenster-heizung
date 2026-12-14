@@ -1404,6 +1404,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await store["garten"].async_start()
     except Exception:  # noqa: BLE001 - ohne Garten läuft der Rest der Integration weiter
         _LOGGER.warning("Garten & Bewässerung nicht gestartet", exc_info=True)
+    try:  # Garten neu (Modul 10, Datenmodell 2): nur Daten, schaltet nichts
+        if "garten2" not in store:
+            from .garten2.speicher import Garten2
+            store["garten2"] = Garten2(hass)
+            await store["garten2"].async_start()
+    except Exception:  # noqa: BLE001 - ohne neuen Garten läuft der Rest der Integration weiter
+        _LOGGER.warning("Garten (neu) nicht gestartet", exc_info=True)
     if "verlauf" not in store:
         store["verlauf"] = Verlauf(hass)
         await store["verlauf"].async_start()
@@ -1616,6 +1623,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             gtm = hass.data.get(DOMAIN, {}).pop("garten", None)
             if gtm is not None:
                 gtm.async_stop()
+            hass.data.get(DOMAIN, {}).pop("garten2", None)
             hzm = hass.data.get(DOMAIN, {}).pop("heizer", None)
             if hzm is not None:
                 hzm.async_stop()

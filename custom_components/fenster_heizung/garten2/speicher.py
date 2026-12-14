@@ -1,0 +1,45 @@
+"""Speicher des neuen Gartens: eigener Speicher mit Sicherung (SafeStore), Prüfung vor jedem Schreiben."""
+from __future__ import annotations
+
+import copy
+import logging
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+from ..backup import SafeStore
+from ..const import DOMAIN
+from .model import leerer_garten
+from .pruefen import GartenFehler, clean_garten
+
+_LOGGER = logging.getLogger(__name__)
+KEY = f"{DOMAIN}_garten2"
+
+
+class Garten2:
+    """Hält den Garten im Speicher. Schreiben geht nur über ``async_set`` und nur mit gültigen Daten."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self._store = SafeStore(hass, 1, KEY)
+        self.data: dict[str, Any] = leerer_garten()
+
+    async def async_start(self) -> None:
+        try:
+            raw = await self._store.async_load()
+        except Exception:  # noqa: BLE001 - ein kaputter Speicher darf den Start nicht verhindern
+            _LOGGER.exception("Garten (neu): Speicher konnte nicht gelesen werden")
+            raw = None
+        self.data = clean_garten(raw, strict=False)
+
+    async def async_set(self, raw: Any) -> dict[str, Any]:
+        new = clean_garten(raw, strict=True)   # wirft GartenFehler, dann bleibt alles wie es war
+        self.data = new
+        await self._store.async_save(copy.deepcopy(new))
+        return self.snapshot()
+
+    def snapshot(self) -> dict[str, Any]:
+        return copy.deepcopy(self.data)
+
+
+__all__ = ["Garten2", "GartenFehler", "KEY"]
