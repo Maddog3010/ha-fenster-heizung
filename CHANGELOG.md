@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n89] - 2026-12-14
+
+Neunundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 16. Die Zonenkarte wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Zonenkarte:** Ein Tipp auf einen Ring, eine Zone in der Liste oder ein Objekt der Zone öffnet über der Szene die Karte der Zone. Sie zeigt einen großen Ring, den Zustand, die Zahl der Elemente und das Ventil.
+- **Bedienen aus der Zonenkarte:** Wässern mit Dauer, Test und Stopp, wenn die neue Steuerung an ist. Ist sie aus, steht dort ein Hinweis auf den Reiter „Jetzt“. Dazu „Pause 24 h“ oder „Pause beenden“ (nur Admins) und „Zeitplan“, der direkt zum Reiter Zeitplan springt.
+- Die gewählte Zone ist in der Zonenliste blau umrandet.
+
+### Geändert
+- Objekte ohne Zone zeigen ihre Infokarte jetzt ebenfalls über der Szene statt unter der Karte. Im Wandtablet erscheint keine Karte.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2n88] - 2026-12-14
 
 Achtundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 15. Das Wandtablet wie im Konzept. Die Bewässerung läuft unverändert weiter.

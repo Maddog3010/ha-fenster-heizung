@@ -94,3 +94,17 @@
     zonen.forEach((z, i) => { if (inf[i].s === "plan" && /^\d\d:\d\d$/.test(inf[i].l) && /^Heute/.test(inf[i].sub) && (!next || inf[i].l < next.l)) next = { l: inf[i].l, n: z.name }; });
     return `<div class="gaisotab gawall"><div aria-live="polite">${temp}<div class="mut sm">${esc(wx || "Kein Wetter eingestellt")}</div></div><hr><b>Heute</b>${heute || `<div class="mut sm">Noch nichts gelaufen</div>`}${lauf.length ? `<div><b>Läuft: ${esc(lauf.join(", "))}</b></div>` : ""}${next ? `<div>Nächste: ${esc(next.l)} ${esc(next.n)}</div>` : ""}</div><div class="gawhint">${this._g2Lock ? "Gesperrt · Tippen entsperrt" : "Sperrt sich nach 10 s Ruhe, Tippen entsperrt"}</div>`;
   }
+  /* Zonenkarte wie im Konzept: ein Tipp auf Ring, Zone oder Objekt öffnet sie über der Szene */
+  _gaKZkarte(g, z, se, kat) {
+    const i = (g.zonen || []).findIndex((x) => x.id === z.id), st = this._gaKZstate(z), f = this._gaKZinfo(z, st), adm = this._admin();
+    const mine = (g.elemente || []).filter((e) => e.zone === z.id), k = kat[se.typ] || { name: se.typ };
+    const D = this._gaD || {}, paused = (D.pause_until || 0) > Date.now() / 1000, alt = this._gaKAlt(z);
+    const r = 26, u = 2 * Math.PI * (r - 4);
+    const ring = `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#fff"/><circle cx="30" cy="30" r="${r - 4}" fill="none" stroke="#e3ded0" stroke-width="6"/><circle cx="30" cy="30" r="${r - 4}" fill="none" stroke="${f.c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle" font-size="${f.l.length > 3 ? 11 : 13}" font-weight="800" fill="#17212c">${esc(f.l)}</text></svg>`;
+    const steu = !!(g.garten || {}).steuerung;
+    let ctl = "";
+    if (adm && steu) ctl = this._gaKZctl(g, z);
+    else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin im Reiter „Jetzt“.</div>`;
+    const knoepfe = `<div class="gazkb">${adm ? `<button class="btn2" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button>` : ""}${alt ? `<button class="btn2" data-act="gaxtab" data-k="pl">Zeitplan</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
+    return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${knoepfe}</div>`;
+  }
