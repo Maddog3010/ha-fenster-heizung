@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b44] - 2026-12-14
+
+Vierundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 13. Zonenliste, Ringe und Statusband wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Ringe mit fünf Zuständen:** Läuft (Rest in Prozent), Geplant (nächster Start als Uhrzeit), Gesperrt (❚❚ bei Pause, Winterpause oder Wassermelder), Fehler (!) und Aus (–). Der nächste Start kommt aus dem Wochenplan der Zone, auch bei Sonnenauf- und -untergang.
+- **Zonenliste wie im Konzept:** Ring, Name, Zustand in Worten („Heute 04:30“, „Läuft · noch 4 min“, „Pause bis 15:40“), die laufende Zone ist hervorgehoben.
+- **Alles stopp und Pause 24 h** direkt unter der Zonenliste (nur für Admins). „Pause beenden“, solange eine Pause läuft.
+
+### Geändert
+- Das Statusband zeigt „Alles in Ordnung“ oder die Störung, laufende Zonen, Regen der letzten 24 Stunden, Wasser heute und rechts in Gelb die aktuelle Sperre.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b43] - 2026-12-14
 
 Dreiundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 12. Die Szene sieht jetzt aus wie im Konzept. Die Bewässerung läuft unverändert weiter.
