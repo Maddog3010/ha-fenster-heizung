@@ -211,7 +211,7 @@
     else if (t === "gp") body = this._gaMap();
     else if (t === "km") body = this._gaKarte();
     return `${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.10)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten, und sie auf dem Gartenplan platzieren. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.17)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten. Im Reiter Karte baust du deinen Garten mit Elementen und Leitungen nach, optional mit der neuen Steuerung. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }

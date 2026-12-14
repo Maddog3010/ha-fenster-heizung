@@ -48,7 +48,7 @@
     const ex = ex0 || {};
     for (const l of g.leitungen || []) {
       const pts = (l.punkte || []).map((p) => `${p[0] * f},${p[1] * f}`).join(" "), col = zc(l.zone) || (l.art === "haupt" ? "#38bdf8" : "#7dd3fc"), on = ex.lsel === l.id;
-      s += `<g class="gaklt${on ? " on" : ""}"${edit ? ` data-act="gaxklt" data-id="${esc(l.id)}"` : ""}>${edit ? `<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="9" stroke-linecap="round"/>` : ""}${on ? `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${l.art === "haupt" ? 6 : 5}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/>` : ""}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${l.art === "haupt" ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"${l.verlegung === "unter" ? ' stroke-dasharray="7 4"' : ""} stroke-opacity=".9"/></g>`;
+      s += `<g class="gaklt${on ? " on" : ""}"${edit ? ` data-act="gaxklt" data-id="${esc(l.id)}" tabindex="0" role="button" aria-label="Leitung"` : ""}>${edit ? `<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="9" stroke-linecap="round"/>` : ""}${on ? `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${l.art === "haupt" ? 6 : 5}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/>` : ""}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${l.art === "haupt" ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"${l.verlegung === "unter" ? ' stroke-dasharray="7 4"' : ""} stroke-opacity=".9"/></g>`;
     }
     if (ex.draw && ex.draw.length) {
       const pts = ex.draw.map((p) => `${p[0] * f},${p[1] * f}`).join(" ");
@@ -56,7 +56,7 @@
     }
     if (ex.pts && ex.pts.length) {
       const hr = Math.max(2.2, 5 / (ex.z || 1));
-      s += ex.pts.map((p, n) => `<g data-act="gaxkltpt" data-i="${n}"><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr * 2}" fill="transparent"/><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr}" fill="${n === ex.pi ? "#fbbf24" : n === 0 ? "#4ade80" : "#fff"}" stroke="#0b1220" stroke-width="${hr / 4}"/></g>`).join("");
+      s += ex.pts.map((p, n) => `<g data-act="gaxkltpt" data-i="${n}" tabindex="0" role="button" aria-label="Leitungspunkt ${n + 1}"><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr * 2}" fill="transparent"/><circle cx="${p[0] * f}" cy="${p[1] * f}" r="${hr}" fill="${n === ex.pi ? "#fbbf24" : n === 0 ? "#4ade80" : "#fff"}" stroke="#0b1220" stroke-width="${hr / 4}"/></g>`).join("");
     }
     if (sai === "winter") s += `<rect width="${B * f}" height="${T * f}" rx="4" fill="#dbeafe" fill-opacity=".12" pointer-events="none"/>`;
     return s + "</svg>";
@@ -87,7 +87,7 @@
       info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span></div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}${info}${leer ? "" : this._gaKSt(g)}${zl}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${zl}</div>`;
   }
   _gaKAct(a, b) {
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
