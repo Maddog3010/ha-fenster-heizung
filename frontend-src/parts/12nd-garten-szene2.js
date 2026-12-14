@@ -23,15 +23,47 @@
       const m = `data-id="${esc(sel)}"`, i = svg.indexOf(`class="gakel gaisoel" data-act="gaxkel" ${m}`);
       if (i >= 0) svg = svg.slice(0, i) + `class="gakel gaisoel gasel" data-act="gaxkel" ${m}` + svg.slice(i + (`class="gakel gaisoel" data-act="gaxkel" ${m}`).length);
     }
-    const SC = { run: "#2f9bff", ok: "#2fbf71", wait: "#e0a82e", bad: "#ef5350", frei: "#8796a5" }, an = c.r.anker || {};
+    const an = c.r.anker || {};
     let ringe = "";
     if (sai !== "winter") (g.zonen || []).forEach((z, i) => {
       const a = an[z.id], st = sts[i];
-      if (!a || !st || st.k === "frei") return;
-      const col = SC[st.k] || SC.frei, r = 17, rr = r - 3, u = 2 * Math.PI * rr, p = st.k === "run" && st.total ? Math.max(0, Math.min(1, 1 - st.left / st.total)) : 1;
-      const txt = st.k === "run" ? this._gaIKurz(st.left) : st.k === "bad" ? "!" : st.k === "wait" ? "…" : "OK";
-      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(st.t)}" font-family="Inter,system-ui,sans-serif"><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * p).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.6}" text-anchor="middle" font-size="${txt.length > 3 ? 8 : 9.5}" font-weight="800" fill="#17212c">${esc(txt)}</text></g>`;
+      if (!a || !st) return;
+      const f = this._gaKZinfo(z, st), r = 17, rr = r - 3, u = 2 * Math.PI * rr;
+      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${f.l.length > 3 ? 8.5 : 9.5}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
     });
     const j = svg.lastIndexOf("</svg>");
     return svg.slice(0, j) + ringe + svg.slice(j);
+  }
+  /* Zustand einer Zone wie im Konzept: Läuft (Rest in %), Geplant (nächster Start), Gesperrt (❚❚), Fehler (!), Aus (–) */
+  _gaKZinfo(z, st) {
+    const D = this._gaD || {}, now = Date.now() / 1000;
+    const C = { run: "#2f9bff", plan: "#2fbf71", lock: "#e0a82e", bad: "#e0483a", off: "#b9c1c9" };
+    if (st.k === "bad") return { s: "bad", c: C.bad, l: "!", sub: "Ventil meldet nicht zurück", pct: 100 };
+    if (st.k === "frei") return { s: "off", c: C.off, l: "–", sub: st.t === "ohne Ventil" ? "Ohne Ventil" : "Ventil nicht gefunden", pct: 100 };
+    if (st.run) { const p = st.total ? Math.max(0, Math.min(100, Math.round(st.left / st.total * 100))) : 0; return { s: "run", c: C.run, l: p + "%", sub: "Läuft · noch " + Math.max(1, Math.ceil((st.left || 0) / 60)) + " min", pct: p }; }
+    const hm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const lock = (D.winter || {}).active ? "Winterpause" : (D.pause_until || 0) > now ? "Pause bis " + hm(D.pause_until) : D.melder_block ? String(D.melder_block) : "";
+    if (lock) return { s: "lock", c: C.lock, l: "❚❚", sub: lock, pct: 100, why: lock };
+    if (st.k === "wait") return { s: "plan", c: C.plan, l: "…", sub: "Wartet, startet gleich", pct: 100 };
+    const n = this._gaKNext(z);
+    if (!n) return { s: "off", c: C.off, l: "–", sub: "Kein Zeitplan", pct: 100 };
+    return { s: "plan", c: C.plan, l: n.l, sub: n.sub, pct: 100 };
+  }
+  /* nächster Start aus dem Wochenplan der bisherigen Steuerung (Uhrzeit, Sonnenaufgang, Sonnenuntergang, PV) */
+  _gaKNext(z) {
+    const D = this._gaD || {}, hit = z.ventil ? (D.zones || []).find((x) => x.entity === z.ventil) : null, pl = hit && hit.plan;
+    if (!pl || !pl.on || !(pl.days || []).length || !(pl.starts || []).length) return null;
+    const sun = D.sun || {}, now = new Date(), TG = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const mins = (s) => { if (s.mode === "pv") return null; const b = s.mode === "sunrise" ? sun.rise : s.mode === "sunset" ? sun.set : s.t; if (!b || !/^\d\d:\d\d$/.test(b)) return null; const [h, m] = b.split(":").map(Number); return h * 60 + m + (s.mode === "time" ? 0 : (s.off || 0)); };
+    const pv = pl.starts.some((s) => s.mode === "pv");
+    for (let d = 0; d < 8; d++) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), wd = (day.getDay() + 6) % 7;
+      if (!pl.days.includes(wd)) continue;
+      const nowM = d ? -1 : now.getHours() * 60 + now.getMinutes();
+      const t = pl.starts.map(mins).filter((m) => m != null && m > nowM).sort((a, b) => a - b)[0];
+      if (t == null) continue;
+      const l = String(Math.floor(t / 60) % 24).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+      return { l, sub: (d === 0 ? "Heute " : d === 1 ? "Morgen " : TG[wd] + " ") + l };
+    }
+    return pv ? { l: "PV", sub: "Bei Sonnenstrom" } : null;
   }
