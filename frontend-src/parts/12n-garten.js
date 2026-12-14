@@ -114,7 +114,7 @@
     const full = D && zs.length >= D.max_zones;
     return `<div class="card"><h2>${ic("drop", 18)}Zonen</h2>${rows || `<div class="mut">Noch keine Zone. Lege deine erste Zone an: Name, Art und das Ventil, das sie schaltet.</div>`}
       ${F ? "" : `<div class="gabtns"><button class="btn2 pri" data-act="gaxnew"${full ? " disabled" : ""}>+ Zone hinzufügen</button></div>`}
-      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}${D ? this._gaAnlage() : ""}`;
+      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}${D ? this._gaAnlage() + this._gaRegen() : ""}`;
   }
   /* Reiter „Plan“: Wochenplan je Zone, Jahreszeit-Faktor, Leck-Schutz */
   _gaDraft(z) { this._gaPl = this._gaPl || {}; if (!this._gaPl[z.id]) this._gaPl[z.id] = JSON.parse(JSON.stringify(z.plan || { on: false, days: [], starts: [], min: 15 })); return this._gaPl[z.id]; }
@@ -162,6 +162,7 @@
     if (this._gaGrChange(t)) return true;
     if (this._gaSlChange(t)) return true;
     if (this._gaHyChange(t)) return true;
+    if (this._gaRgChange(t)) return true;
     const f = t.dataset.f;
     if (f === "gaxfac") { this._gaCall("garten_opts", { factor: parseInt(t.value, 10) || 0 }, "Faktor gespeichert"); return true; }
     if (f === "gaxevap") { this._gaCall("garten_opts", { evap: !!t.checked }, t.checked ? "Verdunstungsfaktor an" : "Fester Faktor"); return true; }
@@ -246,7 +247,7 @@
     else if (t === "fs") body = this._gaFehler();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.34)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.35)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
@@ -254,6 +255,8 @@
     if (a.startsWith("gaxg")) { this._gaGrAct(a, b); return; }
     if (a.startsWith("gaxsl") || a === "gaxlppdf") { this._gaSlAct(a, b); return; }
     if (a.startsWith("gaxhy")) { this._gaHyAct(a, b); return; }
+    if (a.startsWith("gaxrg")) { this._gaRgAct(a, b); return; }
+    if (a === "gaxuzstart") { this._gaUzAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }

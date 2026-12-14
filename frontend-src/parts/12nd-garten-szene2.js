@@ -110,7 +110,7 @@
     if (adm && steu) ctl = this._gaKZctl(g, z);
     else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin unter „Anlage › Von Hand“.</div>`;
     const knoepfe = `<div class="gazkb">${adm ? `<button class="btn2" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button>` : ""}${alt ? `<button class="btn2" data-act="gaxtab" data-k="pl">Zeitplan</button>` : ""}${this._gaVerlegbar(se.typ) ? `<button class="btn2" data-act="gaxgopen" data-id="${esc(se.id)}" data-demo="${(this._g2 && !((this._g2.garten || {}).elemente || []).length) ? 1 : 0}">Verlegen</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
-    return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${knoepfe}</div>`;
+    return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${this._gaUzBlock(g, z)}${knoepfe}</div>`;
   }
   /* Zoom und Verschieben: Ziehen mit Finger oder Maus, Mausrad zoomt. Kein neues Zeichnen, nur eine Verschiebung im Browser */
   _gaZBind() {
@@ -147,6 +147,8 @@
   }
   /* Zisterne aus dem Gartenplan: das erste Symbol „Zisterne“ mit Sensor */
   _gaZist() {
+    const RG = (this._gaD || {}).regen;
+    if (RG && RG.sensor && typeof RG.level === "number") return `Zisterne ${Math.round(RG.level)} %${RG.on ? (RG.mode === "netz" ? " · Trinkwasser" : " · Regenwasser") : ""}`;
     const sy = ((this._gaD || {}).syms || []).find((x) => x.k === "cistern" && x.e), st = sy && this._hass && this._hass.states[sy.e];
     if (!st) return "";
     const v = parseFloat(st.state); if (!isFinite(v)) return "";

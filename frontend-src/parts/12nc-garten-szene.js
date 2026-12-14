@@ -216,10 +216,11 @@
     const inf = zonen.map((z, i) => this._gaKZinfo(z, sts[i])), lock = inf.find((f) => f.s === "lock"), D0 = this._gaD || {};
     const zist = this._gaZist(), r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
     const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${zist ? `<span>${esc(zist)}</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
-    const rows = zonen.map((z, i) => {
+    const ord = []; zonen.forEach((z, i) => { if (!z.teil_von || !zonen.some((x) => x.id === z.teil_von)) { ord.push(i); zonen.forEach((k, j) => { if (k.teil_von === z.id) ord.push(j); }); } });
+    const rows = ord.map((i) => [zonen[i], i]).map(([z, i]) => {
       const mine = els.filter((e) => e.zone === z.id), main = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0], f = inf[i];
       const isSel = sel && mine.some((e) => e.id === sel);
-      return `<button class="gaizr${f.s === "run" ? " on" : ""}${isSel ? " sel" : ""}" aria-pressed="${!!isSel}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
+      return `<button class="gaizr${f.s === "run" ? " on" : ""}${isSel ? " sel" : ""}${z.teil_von ? " gaizsub" : ""}" aria-pressed="${!!isSel}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
     }).join("");
     const paused = (D0.pause_until || 0) > Date.now() / 1000;
     const knoepfe = adm && zonen.length ? `<div class="gaizk"><button class="gaizstop" data-act="gaxknotaus">Alles stopp</button><button class="gaizpause" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button></div>` : "";

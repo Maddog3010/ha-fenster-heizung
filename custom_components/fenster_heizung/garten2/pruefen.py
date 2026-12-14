@@ -63,7 +63,27 @@ def clean_zone(raw: Any) -> dict[str, Any]:
     ventil = raw.get("ventil") or ""
     if ventil and (not isinstance(ventil, str) or not ENTITY_RE.match(ventil)):
         raise GartenFehler("Zone: Ventil muss ein Schalter, ein Ventil oder ein Eingabe-Schalter sein")
-    return {"id": zid, "name": name, "ventil": ventil}
+    out = {"id": zid, "name": name, "ventil": ventil}
+    teil = raw.get("teil_von") or ""
+    if teil:
+        if not isinstance(teil, str) or not ID_RE.match(teil) or teil == zid:
+            raise GartenFehler("Zone: „Teil von“ muss eine andere Zone sein")
+        out["teil_von"] = teil
+    return out
+
+
+def unterzonen_pruefen(zonen: list[dict[str, Any]], strict: bool = True) -> None:
+    """Unterzonen haben genau eine Ebene: die Hauptzone gibt es, und sie ist selbst keine Unterzone."""
+    ids = {z["id"]: z for z in zonen}
+    for z in zonen:
+        t = z.get("teil_von")
+        if not t:
+            continue
+        ok = t in ids and not ids[t].get("teil_von")
+        if not ok:
+            if strict:
+                raise GartenFehler(f"Zone {z['name']}: Hauptzone gibt es nicht oder ist selbst eine Unterzone")
+            z.pop("teil_von", None)
 
 
 DATUM_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -224,6 +244,7 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
         raise GartenFehler(f"Garten: höchstens {MAX_LEITUNGEN} Leitungen")
     zonen = [clean_zone(z) for z in zr]
     _eindeutig(zonen, "Zonen")
+    unterzonen_pruefen(zonen)
     zids = {z["id"] for z in zonen}
     elemente = [clean_element(e, breite, tiefe, zids) for e in er]
     _eindeutig(elemente, "Elemente")
@@ -279,6 +300,7 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
         return res
 
     out["zonen"] = lese("zonen", clean_zone, MAX_ZONEN)
+    unterzonen_pruefen(out["zonen"], strict=False)
     zids = {z["id"] for z in out["zonen"]}
     out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False)
     eids = {e["id"] for e in out["elemente"]}
