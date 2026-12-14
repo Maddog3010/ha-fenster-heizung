@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n89] - 2026-12-14
+
+Neunundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 12. Die Szene sieht jetzt aus wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Szene wie im Konzept:** Die Schrägansicht wird mit derselben Zeichenbibliothek gezeichnet wie das Konzept: Haus mit Dach, Fenstern und Schornstein, Garage, Gewächshaus, Bäume mit Früchten und Blüten, Beete mit Reihen, Teich, Zaun, Wege, Leitungen unter und über der Erde, Technik und rund 120 Elementtypen in vier Jahreszeiten.
+- **Zonenringe auf der Szene:** Die Ringe sitzen auf der Fläche der Zone, zeigen bei laufender Zone den Fortschritt und lassen sich antippen.
+
+### Geändert
+- Der Server zeichnet die Szene (neuer Befehl `garten2_szene`). Die Oberfläche merkt sich das Bild, bis sich der Garten oder die Jahreszeit ändert. Ist der Server nicht erreichbar, erscheint die bisherige einfache Ansicht.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2n88] - 2026-12-14
 
 Achtundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 11, der Hofkarten-Stil. Die Bewässerung läuft unverändert weiter.

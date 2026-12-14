@@ -207,7 +207,7 @@
     return s + "</svg>";
   }
   /* Szene links, Zonen rechts, Statusband unten */
-  _gaKIsoLayout(g, kat, sai, sel) {
+  _gaKIsoLayout(g, kat, sai, sel, demo) {
     const zonen = g.zonen || [], els = g.elemente || [], SC = { run: "#38bdf8", ok: "#22c55e", wait: "#f59e0b", bad: "#ef4444", frei: "#94a3b8" };
     const sts = zonen.map((z) => this._gaKZstate(z)), runs = sts.filter((s) => s.run).length, waits = sts.filter((s) => s.k === "wait").length, bads = zonen.filter((z, i) => sts[i].k === "bad");
     const L = (this._gaD || {}).liters;
@@ -221,5 +221,5 @@
     }).join("");
     const pan = `<aside class="gaisopan" aria-label="Zonen"><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}<div class="mut sm">Tippe auf eine Zone oder ein Objekt in der Szene, dann siehst du die Einzelheiten.</div></aside>`;
     const D = this._gaD || {}, sun = D.sun || {}, tab = this._g2Wall ? `<div class="gaisotab"><b>Heute</b>${sun.rise ? `<span>Sonne ${esc(sun.rise)} bis ${esc(sun.set || "")}</span>` : ""}${D.liters && D.liters.today ? `<span>Wasser heute ${Math.round(D.liters.today)} l</span>` : ""}${D.saved && D.saved.today ? `<span>Gespart heute ${Math.round(D.saved.today)} l</span>` : ""}<span>${runs ? "Läuft: " + esc(zonen.filter((z, i) => sts[i].run).map((z) => z.name).join(", ")) : "Keine Zone läuft"}</span></div>` : "";
-    return `<div class="gaiso"><div class="gaisomap">${this._gaKIso(g, kat, sai, sel)}${tab}${bar}</div>${pan}</div>`;
+    return `<div class="gaiso"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}</div>${pan}</div>`;
   }

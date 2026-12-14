@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -476,3 +476,45 @@ def test_token_pruefung():
     for schlecht in ("", "kurz", "mit leerzeichen drin", "a" * 300, "ä" * 12, None, 1234567):
         with pytest.raises(qu.QuellenFehler):
             qu.token_pruefen(schlecht)
+
+
+# ---- Szene (Build 25) ----
+def _szene_modul():
+    return sys.modules["garten2_t.szene"]
+
+
+def test_szene_alle_typen_alle_jahreszeiten():
+    katalog_liste = katalog.katalog_liste
+    sz = _szene_modul()
+    kat = {k["typ"]: k for k in katalog_liste(True)}
+    assert len(kat) >= 100
+    for sai in ("fruehling", "sommer", "herbst", "winter"):
+        els = [{"id": f"e{i}", "typ": t, "x": 3 + (i % 8) * 2.2, "y": 3 + (i // 8) * 1.9, "b": max(0.5, k["b"]), "t": max(0.5, k["t"]), "drehung": (i % 4) * 90, "zone": None, "name": "", "pflanzen": []}
+               for i, (t, k) in enumerate(kat.items())]
+        g = {"garten": {"breite": 40.0, "tiefe": 30.0}, "elemente": els, "leitungen": [], "zonen": []}
+        r = sz.render(g, kat, sai)
+        assert r["svg"].startswith("<svg") and r["svg"].count('data-act="gaxkel"') == len(els)
+        assert sz.MAP.keys() <= kat.keys() | set(sz.MAP)
+
+
+def test_szene_unbekannte_typen_und_ringe():
+    sz = _szene_modul()
+    g = {"garten": {"breite": 12.0, "tiefe": 9.0},
+         "elemente": [{"id": "a", "typ": "gibt_es_nicht", "x": 1, "y": 1, "b": 2, "t": 2, "drehung": 0, "zone": "z1", "name": "<b>x</b>", "pflanzen": []}],
+         "leitungen": [{"id": "l1", "art": "haupt", "verlegung": "unter", "punkte": [[0, 0], [5, 5]], "zone": "z1"}],
+         "zonen": [{"id": "z1", "name": "Z", "ventil": None}]}
+    r = sz.render(g, {}, "sommer", sz.zonen_sauber({"z1": {"k": "run", "pct": 250, "lbl": "12:34:56"}}))
+    assert "&lt;b&gt;x&lt;/b&gt;" in r["svg"] and "<b>x</b>" not in r["svg"]
+    assert r["anker"]["z1"]["id"] == "a" and "stroke-dasharray" in r["svg"]
+    assert sz.zonen_sauber({"z1": {"k": "boese", "pct": "x"}}) == {"z1": {"k": "frei", "pct": 100.0, "lbl": ""}}
+    assert sz.zonen_sauber("kaputt") == {}
+
+
+def test_szene_ist_deterministisch():
+    beispiel_garten = sys.modules['garten2_t.demo'].beispiel_garten
+    katalog_liste = katalog.katalog_liste
+    clean_garten = p.clean_garten
+    sz = _szene_modul()
+    kat = {k["typ"]: k for k in katalog_liste(True)}
+    g = clean_garten(beispiel_garten(), strict=False)
+    assert sz.render(g, kat, "herbst")["svg"] == sz.render(g, kat, "herbst")["svg"]
