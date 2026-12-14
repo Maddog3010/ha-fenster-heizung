@@ -1,7 +1,7 @@
   /* ================= Modul 10: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _gaTab() {
     let t = this._gaT; if (!t) { try { t = localStorage.getItem("fh_ga_tab"); } catch (_) { /* privater Modus */ } }
-    return GA_TABS.some((x) => x[0] === t) ? t : "jt";
+    return GA_TABS.some((x) => x[0] === t) ? t : "km";
   }
   /* ---- Build 3: echte Zonen (garten.py) ---- */
   async _gaLoad() {
@@ -196,6 +196,15 @@
     if (f === "gaxlmax") { F.lv_max = t.value; return true; }
     return false;
   }
+  /* Kopf im Hofkarten-Stil: Name, Lage des Gartens und Chips mit dem aktuellen Zustand */
+  _gaHead() {
+    const D = this._gaD || {}, zs = D.zones || [], runs = zs.filter((z) => z.running).length, wait = zs.filter((z) => z.queued).length;
+    const g2 = this._g2 && this._g2.garten, g = g2 && (g2.elemente || []).length ? g2 : null;
+    const sub = g ? `${g.garten.breite} × ${g.garten.tiefe} m · ${(g.elemente || []).length} Elemente · ${(g.zonen || []).length} Zonen` : "Dein Garten, deine Zonen, dein Wasser";
+    const chip = (c, txt) => `<span class="gahc" style="--c:${c}"><i></i>${txt}</span>`;
+    const chips = this._gaD ? [chip(runs ? "#38bdf8" : "#4ade80", runs ? `${runs} Zone${runs > 1 ? "n" : ""} läuft` : "Alles ruhig"), wait ? chip("#f59e0b", `${wait} wartet`) : "", D.pause_until && D.pause_until > D.now ? chip("#f59e0b", "Pause") : "", D.winter && D.winter.active ? chip("#93c5fd", "Winterpause") : "", D.liters && D.liters.today ? chip("#a78bfa", `Heute ${Math.round(D.liters.today)} l`) : ""].join("") : "";
+    return `<div class="gahead"><div><b>Garten &amp; Bewässerung</b><span class="mut sm">${esc(sub)}</span></div><div class="gahchips">${chips}</div></div>`;
+  }
   _gaPage() {
     const t = this._gaTab();
     const tabs = `<div class="sftabs gatabs" role="tablist">${GA_TABS.map(([k, l]) => `<button class="${k === t ? "on" : ""}" role="tab" aria-selected="${k === t}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>`;
@@ -211,8 +220,8 @@
     else if (t === "gp") body = this._gaMap();
     else if (t === "km") body = this._gaKarte();
     else if (t === "an") body = this._gaAnbau();
-    return `${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.18)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten. Im Reiter Karte baust du deinen Garten mit Elementen und Leitungen nach, optional mit der neuen Steuerung. Im Reiter Anbau trägst du ein, was wächst, mit Sorten, Pflege und Ernte. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
+    return `${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.21)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten. Im Reiter Karte baust du deinen Garten mit Elementen und Leitungen nach, optional mit der neuen Steuerung. Im Reiter Anbau trägst du ein, was wächst, mit Sorten, Pflege und Ernte. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }

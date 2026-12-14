@@ -5,6 +5,11 @@
     return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
   }
   _gaIKurz(sec) { const n = Math.max(0, Math.round(sec || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
+  /* Ring einer Zone: Spur plus Bogen, bei laufender Zone im Verhältnis der Restzeit */
+  _gaIRing(cx, cy, r, col, st, sw) {
+    const circ = Math.round(2 * Math.PI * r * 10) / 10, run = st.k === "run" && st.total > 0, frac = run ? Math.max(0.04, Math.min(1, st.left / st.total)) : 1;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${Math.round(circ * frac * 10) / 10} ${circ}" transform="rotate(-90 ${cx} ${cy})"${st.k === "run" && !run ? ' class="gakrun"' : ""}/>`;
+  }
   _gaIPal(sai) {
     return {
       fruehling: { gr: "#74c05f", gr2: "#62b052", krone: "#86cf72", bl: "#f9a8d4", bo: "#7a5230", sky: ["#cfe8fb", "#f2f9ff"], dach: "#6b7280" },
@@ -197,7 +202,7 @@
       const mine = els.filter((e) => e.zone === z.id); if (!mine.length) return;
       const e = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0], m = mk(e), art = (kat[e.typ] || {}).art, p = P(m.cx, m.cy, art === "pflanze" ? 6.2 : art === "flaeche" ? 1.8 : 3.4);
       const txt = st.k === "run" ? this._gaIKurz(st.left) : st.k === "bad" ? "!" : st.k === "wait" ? "…" : "";
-      s += `<g data-act="gaxkel" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(st.t)}"><circle cx="${p[0]}" cy="${p[1]}" r="12.5" fill="#fff" stroke="#0b1220" stroke-opacity=".2"/><circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="${SC[st.k] || "#94a3b8"}" stroke-width="3.2"${st.k === "run" ? ' class="gakrun" stroke-dasharray="40 24"' : ""}/>${txt ? `<text x="${p[0]}" y="${p[1] + 2.6}" text-anchor="middle" font-size="${txt.length > 3 ? 6.2 : 8}" font-weight="700" fill="#0f172a">${esc(txt)}</text>` : `<path d="M${p[0]},${p[1] - 5} c2.6,3.4 4,5 4,7 a4,4 0 0 1 -8,0 c0,-2 1.4,-3.6 4,-7z" fill="${SC[st.k] || "#94a3b8"}"/>`}</g>`;
+      s += `<g data-act="gaxkel" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(st.t)}"><circle cx="${p[0]}" cy="${p[1]}" r="12.5" fill="#fff" stroke="#0b1220" stroke-opacity=".2"/>${this._gaIRing(p[0], p[1], 10, SC[st.k] || "#94a3b8", st, 3.2)}${txt ? `<text x="${p[0]}" y="${p[1] + 2.6}" text-anchor="middle" font-size="${txt.length > 3 ? 6.2 : 8}" font-weight="700" fill="#0f172a">${esc(txt)}</text>` : `<path d="M${p[0]},${p[1] - 5} c2.6,3.4 4,5 4,7 a4,4 0 0 1 -8,0 c0,-2 1.4,-3.6 4,-7z" fill="${SC[st.k] || "#94a3b8"}"/>`}</g>`;
     });
     return s + "</svg>";
   }
@@ -208,12 +213,13 @@
     const L = (this._gaD || {}).liters;
     const dot = bads.length ? "#ef4444" : runs ? "#38bdf8" : "#4ade80";
     const head = bads.length ? `Störung: ${esc(bads[0].name)}${bads.length > 1 ? " +" + (bads.length - 1) : ""}` : runs ? `${runs} Zone${runs > 1 ? "n" : ""} läuft` : "Alles in Ordnung";
-    const bar = `<div class="gaisobar" role="status"><span><i style="background:${dot}"></i><b>${head}</b></span>${runs && !bads.length ? "" : `<span>${runs} Zone${runs === 1 ? "" : "n"} laufen</span>`}${waits ? `<span>${waits} wartet</span>` : ""}${L ? `<span>Heute ${esc(this._gaFmtL ? this._gaFmtL(L) : L + " l")}</span>` : ""}<span class="mut">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span></div>`;
+    const bar = `<div class="gaisobar" role="status"><span><i style="background:${dot}"></i><b>${head}</b></span>${runs && !bads.length ? "" : `<span>${runs} Zone${runs === 1 ? "" : "n"} laufen</span>`}${waits ? `<span>${waits} wartet</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}<span class="mut">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span></div>`;
     const rows = zonen.map((z, i) => {
       const st = sts[i], mine = els.filter((e) => e.zone === z.id), main = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0];
       const c = SC[st.k] || SC.frei, txt = st.k === "run" ? this._gaIKurz(st.left) : st.k === "bad" ? "!" : st.k === "wait" ? "…" : "";
-      return `<button class="gaizr" style="--c:${c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}"><span class="gairing"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="#fff"/><circle cx="19" cy="19" r="15" fill="none" stroke="${c}" stroke-width="4"${st.k === "run" ? ' class="gakrun" stroke-dasharray="64 30"' : ""}/>${txt ? `<text x="19" y="22" text-anchor="middle" font-size="${txt.length > 3 ? 8 : 10}" font-weight="700" fill="#0f172a">${esc(txt)}</text>` : `<path d="M19,11 c3.4,4.4 5.2,6.6 5.2,9.2 a5.2,5.2 0 0 1 -10.4,0 c0,-2.6 1.8,-4.8 5.2,-9.2z" fill="${c}"/>`}</svg></span><b>${esc(z.name)}</b><span class="mut sm">${esc(st.t)} · ${mine.length} Element${mine.length === 1 ? "" : "e"}</span></button>`;
+      return `<button class="gaizr" style="--c:${c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}"><span class="gairing"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="#fff"/>${this._gaIRing(19, 19, 15, c, st, 4)}${txt ? `<text x="19" y="22" text-anchor="middle" font-size="${txt.length > 3 ? 8 : 10}" font-weight="700" fill="#0f172a">${esc(txt)}</text>` : `<path d="M19,11 c3.4,4.4 5.2,6.6 5.2,9.2 a5.2,5.2 0 0 1 -10.4,0 c0,-2.6 1.8,-4.8 5.2,-9.2z" fill="${c}"/>`}</svg></span><b>${esc(z.name)}</b><span class="mut sm">${esc(st.t)} · ${mine.length} Element${mine.length === 1 ? "" : "e"}</span></button>`;
     }).join("");
     const pan = `<aside class="gaisopan" aria-label="Zonen"><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}<div class="mut sm">Tippe auf eine Zone oder ein Objekt in der Szene, dann siehst du die Einzelheiten.</div></aside>`;
-    return `<div class="gaiso"><div class="gaisomap">${this._gaKIso(g, kat, sai, sel)}${bar}</div>${pan}</div>`;
+    const D = this._gaD || {}, sun = D.sun || {}, tab = this._g2Wall ? `<div class="gaisotab"><b>Heute</b>${sun.rise ? `<span>Sonne ${esc(sun.rise)} bis ${esc(sun.set || "")}</span>` : ""}${D.liters && D.liters.today ? `<span>Wasser heute ${Math.round(D.liters.today)} l</span>` : ""}${D.saved && D.saved.today ? `<span>Gespart heute ${Math.round(D.saved.today)} l</span>` : ""}<span>${runs ? "Läuft: " + esc(zonen.filter((z, i) => sts[i].run).map((z) => z.name).join(", ")) : "Keine Zone läuft"}</span></div>` : "";
+    return `<div class="gaiso"><div class="gaisomap">${this._gaKIso(g, kat, sai, sel)}${tab}${bar}</div>${pan}</div>`;
   }
