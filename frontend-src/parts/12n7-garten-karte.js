@@ -99,6 +99,7 @@
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
     if (a === "gaxkdreh") { this._gaAns4 = ((this._gaAns4 || 0) + (+b.dataset.d || 1) + 4) % 4; this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    if (a === "gaxklicht") { this._gaLichtAus = !this._gaLichtAus; this._render(); return; }
     if (a === "gaxkzoom") { this._gaZStep(+b.dataset.d); return; }
     if (a === "gaxkel" && this._gaZmoved && Date.now() - this._gaZmoved < 350) return;
     if (a === "gaxkfach") { this._g2Fach = !this._g2Fach; this._render(); return; }

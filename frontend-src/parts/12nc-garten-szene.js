@@ -214,8 +214,8 @@
     const dot = bads.length ? "#ef4444" : runs ? "#38bdf8" : "#4ade80";
     const head = bads.length ? `Störung: ${esc(bads[0].name)}${bads.length > 1 ? " +" + (bads.length - 1) : ""}` : "Alles in Ordnung";
     const inf = zonen.map((z, i) => this._gaKZinfo(z, sts[i])), lock = inf.find((f) => f.s === "lock"), D0 = this._gaD || {};
-    const r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
-    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
+    const zist = this._gaZist(), r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
+    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${zist ? `<span>${esc(zist)}</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
     const rows = zonen.map((z, i) => {
       const mine = els.filter((e) => e.zone === z.id), main = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0], f = inf[i];
       const isSel = sel && mine.some((e) => e.id === sel);

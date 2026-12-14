@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b45] - 2026-12-14
+
+Fünfundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 18. Tageszeit und Zisterne wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Licht nach Tageszeit:** Die Szene folgt Sonnenauf- und -untergang. Rund um den Sonnenaufgang liegt warmes Morgenlicht über der Szene, in der letzten Stunde vor Sonnenuntergang Abendlicht, nachts ein blaues Nachtlicht. Die Ringe bleiben hell. Der Knopf ☀/☾ neben dem Drehen schaltet das Licht aus und wieder an.
+- **Zisterne im Statusband:** Hat der Gartenplan ein Symbol „Zisterne“ mit Sensor, steht dessen Füllstand im Statusband, zum Beispiel „Zisterne 62 %“. Ohne Sensor steht dort nichts.
+
+### Geändert
+- Auf dem Handy zeigt das Statusband jetzt zwei Angaben, damit die Zisterne Platz hat.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b44] - 2026-12-14
 
 Vierundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 17. Drehen, Zoom und Verschieben wie im Konzept. Die Bewässerung läuft unverändert weiter.
