@@ -203,6 +203,29 @@ def _hoehe(e: dict[str, Any], art: str) -> float:
     return 3.2
 
 
+ANSICHTEN = ("NO", "SO", "SW", "NW")
+
+
+def drehen(garten: dict[str, Any], k: int) -> dict[str, Any]:
+    """Den ganzen Garten k-mal um 90 Grad im Uhrzeigersinn drehen (für die vier Ansichten). Das Original bleibt unverändert."""
+    k = int(k) % 4
+    if not k:
+        return garten
+    g = {**garten, "garten": dict(garten["garten"]), "elemente": [dict(e) for e in garten.get("elemente") or []],
+         "leitungen": [{**ln, "punkte": [list(pt) for pt in ln.get("punkte") or []]} for ln in garten.get("leitungen") or []]}
+    for _ in range(k):
+        w, t = float(g["garten"]["breite"]), float(g["garten"]["tiefe"])
+        g["garten"]["breite"], g["garten"]["tiefe"] = t, w
+        for e in g["elemente"]:
+            cx, cy = e["x"] + e["b"] / 2, e["y"] + e["t"] / 2
+            nx, ny = t - cy, cx
+            e["x"], e["y"] = nx - e["b"] / 2, ny - e["t"] / 2
+            e["drehung"] = ((e.get("drehung") or 0) + 90) % 360
+        for ln in g["leitungen"]:
+            ln["punkte"] = [[t - float(pt[1]), float(pt[0])] for pt in ln["punkte"]]
+    return g
+
+
 def zonen_sauber(raw: Any) -> dict[str, dict[str, Any]]:
     """Zonenzustände aus einer Anfrage: nur bekannte Zustände, Prozent begrenzt, Text kurz."""
     out: dict[str, dict[str, Any]] = {}
@@ -220,8 +243,10 @@ def zonen_sauber(raw: Any) -> dict[str, dict[str, Any]]:
     return out
 
 
-def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, zonen: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
-    """Der ganze Garten als SVG. ``zonen``: Zone-Kennung -> {k: run|ok|wait|bad|frei, pct: 0-100, lbl: Text im Ring}."""
+def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, zonen: dict[str, dict[str, Any]] | None = None, ansicht: int = 0) -> dict[str, Any]:
+    """Der ganze Garten als SVG. ``zonen``: Zone-Kennung -> {k: run|ok|wait|bad|frei, pct: 0-100, lbl: Text im Ring}. ``ansicht``: 0 bis 3 (NO, SO, SW, NW)."""
+    ansicht = int(ansicht) % 4
+    garten = drehen(garten, ansicht)
     key = SEASONS.get(saison, "summer")
     s = L.SEA[key]
     g = garten["garten"]
@@ -288,4 +313,4 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
     defs = "".join(L.DEFS.values())
     svg = (f'<svg class="gakiso" xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w} {h}" role="img" aria-label="Garten als Schrägansicht" '
            f'preserveAspectRatio="xMidYMid meet"><defs>{defs}</defs>{out}</svg>')
-    return {"svg": svg, "w": w, "h": h, "saison": key, "anker": anker}
+    return {"svg": svg, "w": w, "h": h, "saison": key, "anker": anker, "ansicht": ANSICHTEN[ansicht]}

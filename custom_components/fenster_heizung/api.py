@@ -3234,7 +3234,7 @@ async def _nichts(coro) -> None:
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_szene", vol.Required("saison"): str,
-                                  vol.Optional("demo", default=False): bool})
+                                  vol.Optional("demo", default=False): bool, vol.Optional("ansicht", default=0): vol.All(int, vol.Range(min=0, max=3))})
 @websocket_api.async_response
 async def ws_garten2_szene(hass: HomeAssistant, connection, msg: dict) -> None:
     """Zeichnet den Garten (oder den Beispielgarten) als Schrägansicht mit der Konzept-Bibliothek."""
@@ -3253,7 +3253,7 @@ async def ws_garten2_szene(hass: HomeAssistant, connection, msg: dict) -> None:
     lock = hass.data.setdefault(DOMAIN, {}).setdefault("garten2_szene_lock", asyncio.Lock())   # die Bibliothek hält einen gemeinsamen Zustand
     try:
         async with lock:
-            res = await hass.async_add_executor_job(render, garten, kat, msg["saison"], None)
+            res = await hass.async_add_executor_job(render, garten, kat, msg["saison"], None, msg["ansicht"])
     except Exception:  # noqa: BLE001 - die Oberfläche zeichnet dann ihre einfache Ansicht
         _LOGGER.warning("Garten-Szene konnte nicht gezeichnet werden", exc_info=True)
         connection.send_error(msg["id"], "unknown_error", "Szene nicht verfügbar")

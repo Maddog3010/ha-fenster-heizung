@@ -518,3 +518,19 @@ def test_szene_ist_deterministisch():
     kat = {k["typ"]: k for k in katalog_liste(True)}
     g = clean_garten(beispiel_garten(), strict=False)
     assert sz.render(g, kat, "herbst")["svg"] == sz.render(g, kat, "herbst")["svg"]
+
+
+def test_szene_vier_ansichten():
+    sz = _szene_modul()
+    g = {"garten": {"breite": 20.0, "tiefe": 10.0},
+         "elemente": [{"id": "a", "typ": "hochbeet", "x": 2, "y": 1, "b": 4, "t": 2, "drehung": 0, "zone": None, "name": "", "pflanzen": []}],
+         "leitungen": [{"id": "l", "art": "haupt", "verlegung": "unter", "punkte": [[0, 0], [20, 10]], "zone": None}], "zonen": []}
+    g1 = sz.drehen(g, 1)
+    assert g1["garten"] == {"breite": 10.0, "tiefe": 20.0} and g["garten"]["breite"] == 20.0
+    e = g1["elemente"][0]
+    assert (e["x"] + e["b"] / 2, e["y"] + e["t"] / 2) == (8.0, 4.0) and e["drehung"] == 90
+    assert g1["leitungen"][0]["punkte"] == [[10.0, 0.0], [0.0, 20.0]]
+    assert sz.drehen(g, 4) is g
+    g4 = sz.drehen(sz.drehen(g, 2), 2)
+    assert abs(g4["elemente"][0]["x"] - 2) < 1e-9 and g4["elemente"][0]["drehung"] == 0
+    assert [sz.render(g, {}, "sommer", None, k)["ansicht"] for k in range(4)] == ["NO", "SO", "SW", "NW"]

@@ -98,6 +98,9 @@
     if (this._g2Wall) { if (this._g2Lock) { this._g2Lock = false; this._gaWallArm(); this._render(); return; } this._gaWallArm(); }
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
+    if (a === "gaxkdreh") { this._gaAns4 = ((this._gaAns4 || 0) + (+b.dataset.d || 1) + 4) % 4; this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    if (a === "gaxkzoom") { this._gaZStep(+b.dataset.d); return; }
+    if (a === "gaxkel" && this._gaZmoved && Date.now() - this._gaZmoved < 350) return;
     if (a === "gaxkfach") { this._g2Fach = !this._g2Fach; this._render(); return; }
     if (a === "gaxkpause") { const h = +b.dataset.h; this._gaCall("garten_pause", { hours: h }, h ? "Pause für 24 Stunden" : "Pause beendet"); return; }
     if (a === "gaxkans") { this._g2Ans = b.dataset.k === "plan" ? "plan" : "szene"; this._render(); return; }
