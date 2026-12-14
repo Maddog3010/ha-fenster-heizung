@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b42] - 2026-12-14
+
+Zweiundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 15. Das Wandtablet wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Wetter im Wandtablet:** Temperatur groß, dazu Wetterlage, Wind und Regen. Die Daten kommen aus der Wetterprüfung der Bewässerung und werden alle 10 Minuten neu geholt. Ohne Wetter-Entität steht „– °C“.
+- **Tagesplan:** Die heutigen Läufe mit Uhrzeit und Häkchen, die laufenden Zonen und der nächste Start heute.
+- **Große Ringe:** Im Wandtablet sind die Zonenringe größer.
+- **Sperre:** Nach 10 Sekunden ohne Berührung sperrt sich das Wandtablet. Ein Tipp entsperrt, ohne etwas auszulösen.
+
+### Geändert
+- Im Wandtablet stehen nur noch Szene, Wetterkarte und Statusband auf hellem Himmel. Hinweise, Chips, Jahreszeiten und Zonenliste entfallen dort.
+- Auf dem Handy bleibt im Wandtablet der Knopf „Zurück“ sichtbar.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b41] - 2026-12-14
 
 Einundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 14. Die Karte auf dem Handy wie im Konzept. Die Bewässerung läuft unverändert weiter.

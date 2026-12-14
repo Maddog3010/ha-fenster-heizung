@@ -28,8 +28,8 @@
     if (sai !== "winter") (g.zonen || []).forEach((z, i) => {
       const a = an[z.id], st = sts[i];
       if (!a || !st) return;
-      const f = this._gaKZinfo(z, st), r = 17, rr = r - 3, u = 2 * Math.PI * rr;
-      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${f.l.length > 3 ? 8.5 : 9.5}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
+      const f = this._gaKZinfo(z, st), r = this._g2Wall ? 23 : 17, rr = r - 3, u = 2 * Math.PI * rr;
+      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${(f.l.length > 3 ? 8.5 : 9.5) * (this._g2Wall ? 1.3 : 1)}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
     });
     const j = svg.lastIndexOf("</svg>");
     return svg.slice(0, j) + ringe + svg.slice(j);
@@ -66,4 +66,31 @@
       return { l, sub: (d === 0 ? "Heute " : d === 1 ? "Morgen " : TG[wd] + " ") + l };
     }
     return pv ? { l: "PV", sub: "Bei Sonnenstrom" } : null;
+  }
+  /* Wandtablet wie im Konzept: Wetter, Tagesplan, große Ringe, Sperre nach 10 s Ruhe */
+  _gaWxLoad() {
+    if (this._gaWxBusy || (this._gaWxT && Date.now() - this._gaWxT < 600000)) return;
+    this._gaWxBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten_check" })
+      .then((r) => { this._gaWx = r; })
+      .catch(() => { this._gaWx = null; })
+      .finally(() => { this._gaWxBusy = false; this._gaWxT = Date.now(); this._render(); });
+  }
+  _gaWallArm() {
+    clearTimeout(this._gaWT);
+    if (this._g2Wall && !this._g2Lock) this._gaWT = setTimeout(() => { if (this._g2Wall) { this._g2Lock = true; this._render(); } }, 10000);
+  }
+  _gaWallCard(zonen, sts, inf) {
+    this._gaWxLoad();
+    const W = this._gaWx || {}, D = this._gaD || {}, num = (v) => typeof v === "number" && isFinite(v);
+    const COND = { sunny: "Sonnig", "clear-night": "Klar", partlycloudy: "Teils bewölkt", cloudy: "Bewölkt", rainy: "Regen", pouring: "Starkregen", snowy: "Schnee", "snowy-rainy": "Schneeregen", fog: "Nebel", hail: "Hagel", lightning: "Gewitter", "lightning-rainy": "Gewitter mit Regen", windy: "Windig", "windy-variant": "Windig", exceptional: "Unwetter" };
+    const wx = [W.cond ? COND[W.cond] || String(W.cond) : "", num(W.wind) ? "Wind " + Math.round(W.wind) + " km/h" : "", num(W.rain24) ? "Regen " + String(Math.round(W.rain24 * 10) / 10).replace(".", ",") + " mm" : ""].filter(Boolean).join(" · ");
+    const temp = num(W.temp) ? `<div class="gawtemp">${Math.round(W.temp)} °C</div>` : `<div class="gawtemp mut">– °C</div>`;
+    const mid = new Date(); mid.setHours(0, 0, 0, 0);
+    const hm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const heute = (D.log || []).filter((x) => x.t * 1000 >= mid.getTime() && x.min > 0 && x.zone).slice(0, 4).reverse().map((x) => `<div>${hm(x.t)} ${esc(x.name)} <b class="gawok">✓</b></div>`).join("");
+    const lauf = zonen.filter((z, i) => sts[i].run).map((z) => z.name);
+    let next = null;
+    zonen.forEach((z, i) => { if (inf[i].s === "plan" && /^\d\d:\d\d$/.test(inf[i].l) && /^Heute/.test(inf[i].sub) && (!next || inf[i].l < next.l)) next = { l: inf[i].l, n: z.name }; });
+    return `<div class="gaisotab gawall"><div aria-live="polite">${temp}<div class="mut sm">${esc(wx || "Kein Wetter eingestellt")}</div></div><hr><b>Heute</b>${heute || `<div class="mut sm">Noch nichts gelaufen</div>`}${lauf.length ? `<div><b>Läuft: ${esc(lauf.join(", "))}</b></div>` : ""}${next ? `<div>Nächste: ${esc(next.l)} ${esc(next.n)}</div>` : ""}</div><div class="gawhint">${this._g2Lock ? "Gesperrt · Tippen entsperrt" : "Sperrt sich nach 10 s Ruhe, Tippen entsperrt"}</div>`;
   }
