@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b51] - 2026-12-14
+
+Einundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 24. Druckverlust-Rechner und Fehlersuche aus dem Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Druckverlust-Rechner:** Unter Bauen › Druck zeigt eine Kurve für jedes verlegte Beet und Gewächshaus, wie der Druck entlang der Tropfreihe fällt. Dazu kommen der Druck am letzten Tropfer und die längste mögliche Reihe. Reicht der Druck nicht, folgt ein Vorschlag: Reihe kürzen, von beiden Seiten speisen, Vordruck erhöhen oder Beet teilen.
+- **Leitungen im Rechner:** Für jede Leitung stehen Durchfluss, Druckverlust, Druck am Ende und Fließgeschwindigkeit. Über 2 m/s oder unter dem Mindestdruck kommt eine Warnung.
+- **Vordruck und Mindestdruck** lassen sich je Garten einstellen (Feld `hydraulik`, vom Server geprüft).
+- **Fehlersuche:** Unter Anlage › Fehlersuche wird der gemessene Durchfluss der letzten sieben Läufe je Zone mit dem Soll aus der Planung verglichen. Ein Abfall deutet auf einen verschmutzten Filter oder eine Verstopfung, ein Anstieg auf ein Leck. Dazu gibt es die Knöpfe „Filter gereinigt“ und „Testlauf“.
+- Neuer Befehl `garten2_hydraulik`.
+
+### Hinweise
+- Der Rechner schätzt nach Hazen-Williams für PE-Rohr. Höhenunterschiede sind nicht eingerechnet.
+- Die Fehlersuche braucht einen Zähler oder Durchfluss-Sensor an der Zone. Ohne Sensor sind die Liter geschätzt, das steht dann auch dabei.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b50] - 2026-12-14
 
 Fünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 23. Stückliste, Kosten und Leitungspass aus dem Konzept. Die Bewässerung läuft unverändert weiter.

@@ -13,6 +13,7 @@ from .katalog import KATALOG
 from .pflanzen import PFLANZEN
 from . import innen as _innen
 from . import stueckliste as _stueck
+from . import hydraulik as _hyd
 from .model import (
     DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_PFLANZEN, MENGE_MAX, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
     NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
@@ -233,6 +234,8 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     preise = _stueck.clean_preise(g.get("preise"), strict=True)
     if preise:
         out["garten"]["preise"] = preise
+    if g.get("hydraulik") not in (None, {}):
+        out["garten"]["hydraulik"] = _hyd.clean_hydraulik(g.get("hydraulik"), strict=True)
     return out
 
 
@@ -257,6 +260,8 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     preise = _stueck.clean_preise(g.get("preise"), strict=False)
     if preise:
         out["garten"]["preise"] = preise
+    if isinstance(g.get("hydraulik"), dict) and g["hydraulik"]:
+        out["garten"]["hydraulik"] = _hyd.clean_hydraulik(g["hydraulik"], strict=False)
 
     def lese(key: str, fn, limit: int, *extra) -> list[dict[str, Any]]:
         res: list[dict[str, Any]] = []
