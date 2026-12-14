@@ -136,7 +136,7 @@
   }
   _lab_ae() {
     this._spLoad(); const S = this._sp();
-    if (!S.found) return `<div class="mut sm">Braucht Modul 16 mit einer Prognose. Richte dort Forecast.Solar oder einen Prognose-Sensor ein.</div>`;
+    if (!S.found) return `<div class="mut sm">Braucht Modul 16 mit einer Prognose. Richte dort Forecast.Solar, die Eigene Prognose oder einen Prognose-Sensor ein.</div>`;
     let cons = this._labV("ae_cons"), src = "deine Angabe";
     try { const s = this._enSum(); const rg = this._enState().range, n = rg === "week" ? 7 : rg === "month" ? 30 : 0; if (s && !s.empty && n && s.house > 0) { cons = s.house / n; src = `Verbrauchsmuster der letzten ${n} Tage`; } } catch (e) { /* Angabe nutzen */ }
     const share = this._labV("ae_share") / 100, pc = Math.min(100, Math.round(S.today * share / Math.max(cons, 0.1) * 100));
