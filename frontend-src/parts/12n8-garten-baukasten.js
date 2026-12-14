@@ -15,10 +15,10 @@
   _gaKPoint(b) {
     const p = this._lpt, svg = this.shadowRoot.querySelector(".gakmap"), E = this._g2E;
     if (!svg || !E) return null;
-    const G = E.d.garten, r = svg.getBoundingClientRect(), vw = G.breite * 10, vh = G.tiefe * 10, sc = Math.min(r.width / vw, r.height / vh);
+    const G = E.d.garten, r = svg.getBoundingClientRect(), V = E.view || [0, 0, G.breite * 10, G.tiefe * 10], vw = V[2], vh = V[3], sc = Math.min(r.width / vw, r.height / vh);
     if (!p || Date.now() - p.t > 1500 || !sc) return { x: G.breite / 2, y: G.tiefe / 2 };
     const ox = (r.width - vw * sc) / 2, oy = (r.height - vh * sc) / 2;
-    return { x: (p.x - r.left - ox) / sc / 10, y: (p.y - r.top - oy) / sc / 10 };
+    return { x: ((p.x - r.left - ox) / sc + V[0]) / 10, y: ((p.y - r.top - oy) / sc + V[1]) / 10 };
   }
   _gaKPlace(typ, pt) {
     const E = this._g2E, k = ((this._g2 || {}).katalog || []).find((x) => x.typ === typ);
@@ -40,7 +40,14 @@
   }
   _gaKSel() { const E = this._g2E; return E ? E.d.elemente.find((e) => e.id === E.sel) || null : null; }
   _gaKMove(dx, dy) {
-    const E = this._g2E, e = this._gaKSel(); if (!e) return;
+    const E = this._g2E, l = this._gaKLSel();
+    if (l && !this._gaKSel() && E.pi >= 0 && l.punkte[E.pi]) {
+      const s = E.grob ? 1 : 0.1, G = E.d.garten, q = l.punkte[E.pi];
+      const x = this._gaKR(Math.max(0, Math.min(G.breite, q[0] + dx * s))), y = this._gaKR(Math.max(0, Math.min(G.tiefe, q[1] + dy * s)));
+      if (x === q[0] && y === q[1]) return;
+      this._gaKPush(); q[0] = x; q[1] = y; this._gaKLEnds(l); this._render(); return;
+    }
+    const e = this._gaKSel(); if (!e) return;
     const s = E.grob ? 1 : 0.1, G = E.d.garten;
     const x = this._gaKR(Math.max(0, Math.min(G.breite - e.b, e.x + dx * s))), y = this._gaKR(Math.max(0, Math.min(G.tiefe - e.t, e.y + dy * s)));
     if (x === e.x && y === e.y) return;
@@ -94,6 +101,11 @@
   }
   _gaKEdit(raw) {
     const E = this._g2E, d = E.d, kat = {}, sai = this._gaKSaison(d), sp = this._gaKSponsor();
+    const G = d.garten, zm = E.zoom || 1, vw = G.breite * 10 / zm, vh = G.tiefe * 10 / zm;
+    if (E.cx == null) { E.cx = G.breite / 2; E.cy = G.tiefe / 2; }
+    E.cx = Math.max(vw / 20, Math.min(G.breite - vw / 20, E.cx)); E.cy = Math.max(vh / 20, Math.min(G.tiefe - vh / 20, E.cy));
+    E.view = [E.cx * 10 - vw / 2, E.cy * 10 - vh / 2, vw, vh];
+    const lsel = this._gaKLSel(), vbar = `<div class="gakbar" role="group" aria-label="Ansicht"><button data-act="gaxkvzoom" data-d="-1"${zm <= 1 ? " disabled" : ""} aria-label="Verkleinern">−</button><span class="gachip" style="--c:#38bdf8"><i></i>Zoom <b>×${zm}</b></span><button data-act="gaxkvzoom" data-d="1"${zm >= 8 ? " disabled" : ""} aria-label="Vergrößern">+</button><button data-act="gaxkvpan" data-x="-1" data-y="0" aria-label="nach links"${zm <= 1 ? " disabled" : ""}>◀</button><button data-act="gaxkvpan" data-x="0" data-y="-1" aria-label="nach oben"${zm <= 1 ? " disabled" : ""}>▲</button><button data-act="gaxkvpan" data-x="0" data-y="1" aria-label="nach unten"${zm <= 1 ? " disabled" : ""}>▼</button><button data-act="gaxkvpan" data-x="1" data-y="0" aria-label="nach rechts"${zm <= 1 ? " disabled" : ""}>▶</button><button data-act="gaxkvbig" aria-pressed="${!!E.big}">${E.big ? "Kleiner" : "Großansicht"}</button></div>`;
     (raw.katalog || []).forEach((k) => { kat[k.typ] = k; });
     const GR = raw.gruppen || {}, e = this._gaKSel(), stp = E.grob ? "1 m" : "10 cm";
     const tb = `<div class="gakbar"><button data-act="gaxkundo"${E.undo.length ? "" : " disabled"}>Zurück</button><button class="${E.grob ? "on" : ""}" data-act="gaxkgrob" aria-pressed="${E.grob}">Schritt ${stp}</button><button class="on" data-act="gaxksave"${E.busy || !E.dirty ? " disabled" : ""}>${E.busy ? "Speichert …" : "Speichern"}</button><button data-act="${E.ask ? "gaxkcancelok" : "gaxkcancel"}">${E.ask ? "Wirklich verwerfen?" : "Abbrechen"}</button></div>`;
@@ -112,11 +124,12 @@
     const vent = Object.keys((this._hass || {}).states || {}).filter((i) => /^(switch|valve|input_boolean)\./.test(i)).sort().slice(0, 300);
     const zl = `<div class="gakz"><h3 style="margin:10px 0 2px;font-size:.9rem">Zonen</h3>${d.zonen.map((z, i) => `<div class="gakzr gakzedit" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><input data-f="gaxkzname" data-z="${esc(z.id)}" maxlength="40" value="${esc(z.name)}" aria-label="Zonenname"><button class="btn2" data-act="gaxkzdel" data-z="${esc(z.id)}">Löschen</button><select data-f="gaxkzvent" data-z="${esc(z.id)}" aria-label="Ventil" style="grid-column:2/4"><option value="">ohne Ventil</option>${vent.map((v) => `<option value="${esc(v)}"${v === z.ventil ? " selected" : ""}>${esc(v)}</option>`).join("")}${z.ventil && !vent.includes(z.ventil) ? `<option value="${esc(z.ventil)}" selected>${esc(z.ventil)}</option>` : ""}</select></div>`).join("")}<div><button class="btn2" data-act="gaxkzadd"${d.zonen.length >= GA2_MAX_ZO ? " disabled" : ""}>Zone anlegen</button></div></div>`;
     const err = E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "";
-    return `<div class="card gakcard${this._g2Wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${this._gaKScene(d, kat, sai, E.sel, true, { lsel: E.lsel, draw: E.lt ? E.lt.punkte : null })}${hint}${sel}${this._gaKLForm(d)}<div class="gakbar" style="margin-top:8px"><button data-act="gaxkltnew"${E.lt ? " disabled" : ""}>Leitung zeichnen</button></div>${grp}${pal}${zl}</div>`;
+    return `<div class="card gakcard${this._g2Wall || E.big ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${vbar}${this._gaKScene(d, kat, sai, E.sel, true, { lsel: E.lsel, draw: E.lt ? E.lt.punkte : null, view: E.view, z: zm, pts: lsel && !E.lt ? lsel.punkte : null, pi: E.pi })}${hint}${sel}${this._gaKLForm(d)}<div class="gakbar" style="margin-top:8px"><button data-act="gaxkltnew"${E.lt ? " disabled" : ""}>Leitung zeichnen</button></div>${grp}${pal}${zl}</div>`;
   }
   _gaKEditAct(a, b) {
     const E = this._g2E; if (!E) return false;
     if (a.startsWith("gaxklt") && this._gaKLAct(a, b)) return true;
+    if (a.startsWith("gaxkv")) { this._gaKVAct(a, b); return true; }
     if (a === "gaxkmap") this._gaKTap(b, false);
     else if (a === "gaxkundo") { const s = E.undo.pop(); if (s) { E.d = JSON.parse(s); if (!E.d.elemente.some((x) => x.id === E.sel)) E.sel = ""; E.dirty = E.undo.length > 0 || E.dirty; this._render(); } }
     else if (a === "gaxkgrob") { E.grob = !E.grob; this._render(); }

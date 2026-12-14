@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b36] - 2026-12-14
+
+Sechsunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 5, Verlegen in der Großansicht. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Großansicht:** Im Baukasten zeigt „Großansicht“ die Karte vollflächig. Der Zoom geht von ×1 bis ×8, mit Pfeilen wird der Ausschnitt verschoben. Taps auf die Karte setzen Elemente und Leitungspunkte auch im Zoom auf den richtigen Punkt.
+- **Leitungspunkte verlegen:** Bei einer gewählten Leitung sind die Punkte als Griffe sichtbar. Ein Punkt wird angetippt und mit den Pfeilen verschoben (10 cm oder 1 m), ein Punkt lässt sich einfügen (in der Mitte des Stücks) oder löschen (mindestens 2 bleiben). Die Anschlüsse am Anfang und Ende werden dabei neu bestimmt.
+
+### Geändert
+- Auch das Verlegen schaltet nichts. Der bisherige Gartenplan und die Zonen-Steuerung laufen unverändert weiter. Modul 10 bleibt Beta.
+
 ## [2026.12.2b35] - 2026-12-14
 
 Fünfunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 4, die Leitungen. Die Bewässerung läuft unverändert weiter.
