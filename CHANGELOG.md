@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n78] - 2026-12-14
+
+Achtundsiebzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 1, das Fundament. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · neues Datenmodell (Version 2):** Das Paket `garten2` beschreibt den Garten als Liste von Elementen, Leitungen und Zonen auf einem 10-cm-Raster. Der Katalog hat 120 Elemente in fünf Gruppen (Gebäude 14, Beete und Pflanzen 38, Wasser und Technik 34, Ausstattung 24, Wege und Boden 10); jedes trägt Maße, Wasseranschluss und die Kennzeichnung Grundangebot oder Zusatz.
+- **Prüfung aller Eingaben:** Zahlen im erlaubten Bereich, Typ aus dem Katalog, Element ganz im Grundstück, Drehung in 15-Grad-Schritten, Leitungen mit 2 bis 50 Punkten und vorhandenen Anschlüssen, Ventile nur als Schalter oder Ventil, doppelte Kennungen und zu viele Einträge werden abgelehnt. Gespeicherte Daten werden nachsichtig gelesen: Kaputtes fällt weg, der Rest bleibt.
+- **Eigener Speicher mit Sicherung:** Der neue Garten liegt in einer eigenen Datei mit der bewährten automatischen Sicherung. Die Befehle `garten2_get` (mit Katalog) und `garten2_set` (nur für Administratoren, nur mit gültigen Daten) sind neu. Der neue Garten schaltet nichts.
+
+### Geändert
+- **Modul 0:** Die Garten-Ebene im Grundriss („Garten-Zonen“, „Zonen“) entfällt, ebenso ihr Zeichencode. Das Geschoss „Grundstück“ bleibt. Der bisherige Gartenplan in Modul 10 läuft bis zur neuen Karte (Build 15) wie bisher.
+
 ## [2026.12.2n77] - 2026-12-14
 
 Siebenundsiebzigste next-Version: Feinschliff an der Eigenen Prognose in Modul 16.
