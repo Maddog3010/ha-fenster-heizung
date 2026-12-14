@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n85] - 2026-12-14
+
+Fünfundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 8, der Anbau. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Pflanzenkatalog:** 55 Pflanzen mit 164 Sorten in vier Gruppen (Gemüse 30, Kräuter 8, Beeren und Obst 8, Obstbäume 9). Zu jeder Pflanze gibt es Zeiten zum Säen, Pflanzen und Ernten, Wasserbedarf, Nährstoffbedarf, Licht, Pflanzabstand, Pflegehinweise und einen Erntehinweis. Die Werte sind eine eigene Zusammenstellung nach allgemein üblichen Anbauangaben für Mitteleuropa und gelten als Richtwerte.
+- **Das wächst hier:** Im Baukasten trägst du an Beeten, Hochbeeten, Gewächshäusern und Bäumen ein, was dort wächst: Pflanze, Sorte (frei wählbar, die Liste der Sorten ist nur ein Vorschlag, also auch eigene Sorten), Menge und Datum der Aussaat. Bis zu 20 Einträge je Element, volle Prüfung beim Speichern. Beim Kopieren eines Elements werden die Einträge mitkopiert.
+- **Reiter Anbau:** „Mein Anbau“ zeigt jeden Eintrag als Karte mit Zeichnung, Sorte, Ort und Zone, Kalender mit dem aktuellen Monat, Wasserbedarf, Pflege, Bewässerung (mit dem Zustand der Zone) und Ernte. Die Karten sind nach „Ernte jetzt“, „Jetzt säen oder pflanzen“, „Wächst“ und „Ruhezeit“ sortiert. Der „Pflanzenkatalog“ lässt sich nach Gruppe filtern.
+- **Karte:** Beim Antippen eines Elements steht, was dort wächst.
+- Die Zeichnungen sind vorerst Vektorgrafiken als Platzhalter, echte Fotos folgen.
+
+### Geändert
+- Elemente haben ein neues Feld `pflanzen`. Ältere Gärten ohne das Feld bleiben gültig. `garten2_get` liefert zusätzlich `pflanzen` und `pflanzen_meta`. Modul 10 bleibt Beta.
+
 ## [2026.12.2n84] - 2026-12-14
 
 Vierundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 7, Feinschliff. Die Bewässerung läuft unverändert weiter.
