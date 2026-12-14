@@ -42,9 +42,9 @@ pakete:
     art: funktion
     modul: 16
     kanal: beide
-    versionen: [2026.12.2b30, 2026.12.2n76]
+    versionen: [2026.12.2b30, 2026.12.2n76, 2026.12.2n77]
     commits:
-      next: ["ca021cd"]
+      next: ["ca021cd", "053926c"]
     braucht: []
     ruhend: []
     risiko: mittel
