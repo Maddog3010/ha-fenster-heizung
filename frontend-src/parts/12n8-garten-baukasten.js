@@ -86,7 +86,7 @@
     if (!this._admin()) { this._toast("Nur für Admins"); return; }
     E.busy = true; E.err = ""; this._render();
     this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: E.d })
-      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._toast("Garten gespeichert"); })
+      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._gaSl = null; this._toast("Garten gespeichert"); })
       .catch((e) => { E.err = (e && e.message) || "Speichern fehlgeschlagen"; E.busy = false; })
       .finally(() => this._render());
   }
@@ -124,7 +124,8 @@
     }
     const vent = Object.keys((this._hass || {}).states || {}).filter((i) => /^(switch|valve|input_boolean)\./.test(i)).sort().slice(0, 300);
     const zl = `<div class="gakz"><h3 style="margin:10px 0 2px;font-size:.9rem">Zonen</h3>${d.zonen.map((z, i) => `<div class="gakzr gakzedit" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><input data-f="gaxkzname" data-z="${esc(z.id)}" maxlength="40" value="${esc(z.name)}" aria-label="Zonenname"><button class="btn2" data-act="gaxkzdel" data-z="${esc(z.id)}">Löschen</button><select data-f="gaxkzvent" data-z="${esc(z.id)}" aria-label="Ventil" style="grid-column:2/4"><option value="">ohne Ventil</option>${vent.map((v) => `<option value="${esc(v)}"${v === z.ventil ? " selected" : ""}>${esc(v)}</option>`).join("")}${z.ventil && !vent.includes(z.ventil) ? `<option value="${esc(z.ventil)}" selected>${esc(z.ventil)}</option>` : ""}</select></div>`).join("")}<div><button class="btn2" data-act="gaxkzadd"${d.zonen.length >= GA2_MAX_ZO ? " disabled" : ""}>Zone anlegen</button></div></div>`;
-    const err = E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "";
+    const pw = this._gaPassWarn(E.d);
+    const err = (E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "") + (pw.length ? `<div class="gasoon" style="margin:8px 0;border-color:#e0a82e">${ic("info", 20)}<div><b>Leitung im Boden:</b> ${pw.map((w) => esc(w.txt)).join(" · ")}. Speichern geht trotzdem.</div></div>` : "");
     return `<div class="card gakcard${this._g2Wall || E.big ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${vbar}${this._gaKScene(d, kat, sai, E.sel, true, { lsel: E.lsel, draw: E.lt ? E.lt.punkte : null, view: E.view, z: zm, pts: lsel && !E.lt ? lsel.punkte : null, pi: E.pi })}${hint}${sel}${this._gaKLForm(d)}<div class="gakbar" style="margin-top:8px"><button data-act="gaxkltnew"${E.lt ? " disabled" : ""}>Leitung zeichnen</button></div>${grp}${pal}${zl}</div>`;
   }
   _gaKEditAct(a, b) {

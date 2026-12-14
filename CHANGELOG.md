@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b50] - 2026-12-14
+
+Fünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 23. Stückliste, Kosten und Leitungspass aus dem Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Stückliste und Kosten:** Unter Bauen › Stückliste steht die Einkaufsliste aus Leitungen (Rohr nach Material, Winkel, T-Stücke), Verlegung (Tropfschlauch, Verteilrohr, T-Stücke, Endstopfen, Anschluss, Sensoren, Nebeldüsen, Lüfter) und Technik-Elementen. Rohre werden mit 10 % Verschnitt gerechnet. Die Liste gibt es als PDF zum Drucken und als CSV.
+- **Eigene Preise:** Die Richtpreise lassen sich je Garten überschreiben. Sie werden im Garten gespeichert (Feld `preise`) und vom Server geprüft.
+- **Leitungspass:** Unter Bauen › Leitungspass steht jede Leitung mit Art, Zone, Länge, Material, Tiefe und Anfangs- und Endpunkt, dazu der Gesamtwert in der Erde. Auch er lässt sich als PDF drucken.
+- **Warnung beim Bauen:** Steht ein Gebäude, Pool, Teich, Baum, eine Terrasse oder Mauer über einer Leitung im Boden, warnen Leitungspass und Baukasten. Anschlüsse am Haus oder an der Zisterne zählen nicht.
+- Neuer Befehl `garten2_stueckliste`.
+
+### Geändert
+- Bauen hat jetzt die Unterreiter Baukasten, Stückliste und Leitungspass.
+- Oberirdische Leitungen werden in der Szene jetzt richtig als oberirdisch gezeichnet (vorher immer als unterirdisch).
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b49] - 2026-12-14
 
 Neunundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 22. Großansicht und Reiter „Verlegen“ wie im Konzept. Die Bewässerung läuft unverändert weiter.

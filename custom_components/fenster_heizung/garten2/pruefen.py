@@ -12,6 +12,7 @@ from typing import Any
 from .katalog import KATALOG
 from .pflanzen import PFLANZEN
 from . import innen as _innen
+from . import stueckliste as _stueck
 from .model import (
     DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_PFLANZEN, MENGE_MAX, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
     NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
@@ -228,7 +229,11 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     eids = {e["id"] for e in elemente}
     leitungen = [clean_leitung(x, breite, tiefe, zids, eids) for x in lr]
     _eindeutig(leitungen, "Leitungen")
-    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    out = {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    preise = _stueck.clean_preise(g.get("preise"), strict=True)
+    if preise:
+        out["garten"]["preise"] = preise
+    return out
 
 
 def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
@@ -249,6 +254,9 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     out = leerer_garten(breite, tiefe)
     out["garten"]["saison"] = saison
     out["garten"]["steuerung"] = g.get("steuerung") is True
+    preise = _stueck.clean_preise(g.get("preise"), strict=False)
+    if preise:
+        out["garten"]["preise"] = preise
 
     def lese(key: str, fn, limit: int, *extra) -> list[dict[str, Any]]:
         res: list[dict[str, Any]] = []
