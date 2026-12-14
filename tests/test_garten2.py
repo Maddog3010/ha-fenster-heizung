@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pruefen"):
+for _n in ("katalog", "model", "pruefen", "demo"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -165,3 +165,9 @@ def test_grundriss_hat_keine_gartenebene_mehr():
     assert not (base / "frontend-src" / "parts" / "12n5-garten-grundriss.js").exists()
     optik = (base / "frontend-src" / "parts" / "12m3-grundriss-optik.js").read_text(encoding="utf-8")
     assert "_gaPlanSvg" not in optik
+
+
+def test_beispielgarten_ist_gueltig():
+    """Der Beispielgarten der leeren Karte besteht dieselbe strenge Prüfung wie jede Eingabe."""
+    g = p.clean_garten(sys.modules["garten2_t.demo"].beispiel_garten(), strict=True)
+    assert len(g["elemente"]) == 12 and len(g["leitungen"]) == 2 and len(g["zonen"]) == 3
