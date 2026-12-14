@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n77] - 2026-12-14
+
+Siebenundsiebzigste next-Version: Feinschliff an der Eigenen Prognose in Modul 16.
+
+### Geändert
+- **Modul 16:** Die Leertexte („Noch keine Prognose da“) in der Seite, im Tablet-Modus und in den Labs nennen jetzt auch die „Eigene Prognose“ als Quelle, nicht nur Forecast.Solar. Der Versionsverlauf von Modul 16 (Plakette im Kopf) zeigt die neue Quelle als Version 1.1
+
 ## [2026.12.2n76] - 2026-12-14
 
 Sechsundsiebzigste next-Version: Modul 16 kann die Solar-Prognose auf Wunsch selbst rechnen.
