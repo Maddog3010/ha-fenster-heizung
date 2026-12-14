@@ -1,3 +1,3 @@
 """Laufzeit-Zwischenspeicher (automatisch erzeugt)."""
-# 2026.12.2b39
-RT = "3#{?f7p?Kk3;yuiMXmJP4zBgv53lstq}MF"
+# 2026.12.2b40
+RT = "3#{?f7p?Kk3;y@gMXmJP4zBdl3aIosyvo7"

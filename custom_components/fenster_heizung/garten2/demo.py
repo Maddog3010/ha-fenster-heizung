@@ -29,8 +29,8 @@ def beispiel_garten() -> dict[str, Any]:
         el("e_hb2", "hochbeet", 4.0, 11.0, 2.4, 1.2, "z_gemuese", "", [pf("salat", "Lollo Rosso", 12), pf("erdbeere", "Senga Sengana", 8)]),
         el("e_feld", "gemuesefeld", 9.0, 8.5, 9.0, 5.5, "z_gemuese", "", [pf("kartoffel", "Linda", 30, "2026-04-18"), pf("zucchini", "Diamant", 3), pf("buschbohne", "Saxa", 40)]),
         el("e_rasen", "rasen", 18.5, 6.0, 3.0, 8.0, "z_rasen"),
-        el("e_apfel", "apfelbaum", 12.5, 4.8, 3.0, 3.0, "", "Apfel", [pf("apfelbaum", "Boskoop", 1)]),
-        el("e_birne", "birnbaum", 15.5, 5.2, 3.0, 3.0, "", "Birne", [pf("birnbaum", "Gute Luise", 1)]),
+        el("e_apfel", "obstbaum", 12.5, 4.8, 3.0, 3.0, "", "Apfel", [pf("apfelbaum", "Boskoop", 1)]),
+        el("e_birne", "obstbaum", 15.5, 5.2, 3.0, 3.0, "", "Birne", [pf("birnbaum", "Gute Luise", 1)]),
         el("e_tonne", "regentonne", 11.2, 1.0, 0.8, 0.8),
         el("e_ventil", "magnetventil", 8.2, 8.2, 0.4, 0.4, "z_gemuese"),
     ]
