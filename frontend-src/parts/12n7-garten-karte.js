@@ -84,13 +84,19 @@
     const se = (g.elemente || []).find((e) => e.id === sel);
     if (se) {
       const k = kat[se.typ] || { name: se.typ, gruppe: "" }, z = zs.find((x) => x.id === se.zone);
-      info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span></div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
+      info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
     return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${zl}</div>`;
   }
+  _gaKWas(e) {
+    const kp = this._gaPKat(), l = (e.pflanzen || []).map((x) => { const p = kp[x.pflanze]; return p ? `${p.name}${x.sorte ? " (" + x.sorte + ")" : ""} ${x.menge}×` : ""; }).filter(Boolean);
+    return l.length ? `<span class="sm">Hier wächst: ${esc(l.join(", "))}</span>` : "";
+  }
   _gaKAct(a, b) {
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
+    if (a === "gaxkbv") { this._g2AnV = b.dataset.k; this._render(); return; }
+    if (a === "gaxkba") { this._g2AnA = b.dataset.k; this._render(); return; }
     if (a === "gaxkedit") { if (this._g2 && this._g2.garten) this._gaKStart(this._g2); return; }
     if (this._g2E && a !== "gaxkel" && a !== "gaxksai" && a !== "gaxkwall" && this._gaKEditAct(a, b)) return;
     if (a === "gaxksai") { this._g2Sai = b.dataset.k === "auto" ? "" : b.dataset.k; this._render(); }
