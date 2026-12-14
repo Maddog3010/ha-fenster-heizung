@@ -177,3 +177,6 @@
     });
     return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><p class="mut sm" style="margin-top:0">Die letzten ${log.length} Einträge: Läufe (grün), übersprungene Starts (gelb) und Meldungen (rot).</p>${rows}</div>`;
   }
+  /* Zustand einer Zone der bisherigen Steuerung im Stil der Karte (Ring wie in der Zonenliste) */
+  _gaZInf(z) { const g = { ventil: z.entity, id: z.id }; return this._gaKZinfo(g, this._gaKZstate(g)); }
+  _gaRingMini(z) { const f = this._gaZInf(z); return `<span class="gairing gaimini" style="--c:${f.c}" title="${esc(f.sub)}" aria-hidden="true">${esc(f.l)}</span>`; }
