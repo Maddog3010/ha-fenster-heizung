@@ -108,7 +108,7 @@
     const steu = !!(g.garten || {}).steuerung;
     let ctl = "";
     if (adm && steu) ctl = this._gaKZctl(g, z);
-    else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin im Reiter „Jetzt“.</div>`;
+    else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin unter „Anlage › Von Hand“.</div>`;
     const knoepfe = `<div class="gazkb">${adm ? `<button class="btn2" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button>` : ""}${alt ? `<button class="btn2" data-act="gaxtab" data-k="pl">Zeitplan</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${knoepfe}</div>`;
   }
@@ -152,4 +152,28 @@
     const v = parseFloat(st.state); if (!isFinite(v)) return "";
     const u = (st.attributes || {}).unit_of_measurement || "";
     return "Zisterne " + String(Math.round(v * 10) / 10).replace(".", ",") + (u ? (u === "%" ? " %" : " " + u) : "");
+  }
+  /* Reiter „Bauen“: Einstieg in den Baukasten */
+  _gaBauen() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    if (this._g2E) return this._gaKarte();
+    const raw = this._g2, adm = this._admin(), g = raw && raw.garten;
+    if (!raw) return `<div class="card"><h2>${ic("drop", 18)}Bauen</h2><div class="mut">Lade …</div></div>`;
+    const n = g ? (g.elemente || []).length : 0, l = g ? (g.leitungen || []).length : 0, z = g ? (g.zonen || []).length : 0;
+    return `<div class="card"><h2>${ic("drop", 18)}Bauen</h2><p class="mut">Im Baukasten stellst du deinen Garten aus über 100 Elementen zusammen, verlegst Leitungen und legst Zonen auf Beete, Rasen und Gebäude. Gespeichert wird erst, wenn du auf „Speichern“ tippst.</p><div class="gachips" style="margin:8px 0"><span class="gachip" style="--c:#4ade80"><i></i>${n} Element${n === 1 ? "" : "e"}</span><span class="gachip" style="--c:#38bdf8"><i></i>${l} Leitung${l === 1 ? "" : "en"}</span><span class="gachip" style="--c:#a78bfa"><i></i>${z} Zone${z === 1 ? "" : "n"}</span>${g ? `<span class="gachip" style="--c:#fbbf24"><i></i>${esc(g.garten.breite)} × ${esc(g.garten.tiefe)} m</span>` : ""}</div>${adm ? `<button class="btn2 pri" data-act="gaxkedit">Baukasten öffnen</button>` : `<div class="mut sm">Bauen dürfen nur Admins. Den Garten siehst du im Reiter Karte.</div>`}</div>`;
+  }
+  /* Reiter „Verlauf“: alle Läufe und Meldungen der letzten Zeit, nach Tagen */
+  _gaVerlauf() {
+    const D = this._gaD;
+    if (!D) return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><div class="mut">Lade …</div></div>`;
+    const log = D.log || [];
+    if (!log.length) return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><div class="mut">Noch keine Läufe. Sobald eine Zone gelaufen ist, steht sie hier.</div></div>`;
+    const tag = (t) => new Date(t * 1000).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" }), hm = (t) => new Date(t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    let last = "", rows = "";
+    log.forEach((e) => {
+      const d = tag(e.t); if (d !== last) { rows += `<h3 class="gavtag">${esc(d)}</h3>`; last = d; }
+      const ok = e.min > 0 && e.zone, why = e.why ? esc(e.why) : "";
+      rows += `<div class="gavrow"><span class="gavt">${hm(e.t)}</span><i style="background:${ok ? "#2fbf71" : e.zone ? "#e0a82e" : "#ef5350"}"></i><div><b>${esc(e.name || "Garten")}</b><span class="mut sm">${[e.min ? String(e.min).replace(".", ",") + " min" : "", e.l ? Math.round(e.l) + " l" : "", e.src ? esc(e.src) : "", why].filter(Boolean).join(" · ")}</span></div></div>`;
+    });
+    return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><p class="mut sm" style="margin-top:0">Die letzten ${log.length} Einträge: Läufe (grün), übersprungene Starts (gelb) und Meldungen (rot).</p>${rows}</div>`;
   }

@@ -51,7 +51,7 @@
     this._gaSeen = Date.now();
     const D = this._gaD || {}, S = this._gaLabScn(), R = this._gaLabRes;
     if (!this._admin()) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Das Testlabor ist nur für Admins.</div></div>`;
-    if (!(D.zones || []).length) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Lege zuerst im Reiter <b>Zonen</b> eine Zone an.</div></div>`;
+    if (!(D.zones || []).length) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Lege zuerst im Bereich <b>Anlage › Zonen</b> eine Zone an.</div></div>`;
     const num = (k, lab, mn, mx, st) => `<label>${lab}<input data-f="gaxlbn" data-k="${k}" type="number" min="${mn}" max="${mx}" step="${st}" value="${esc(String(S[k]))}"></label>`;
     const chk = (k, lab) => `<label class="gachk"><input data-f="gaxlbc" data-k="${k}" type="checkbox"${S[k] ? " checked" : ""}> ${lab}</label>`;
     const pre = [["trocken", { temp: 22, wind: 5, rain: false, rain24: 0, soon: 0, soil: "" }], ["Regen", { temp: 12, wind: 10, rain: true, rain24: 6, soon: 4, soil: "" }], ["Frost", { temp: 2, wind: 10, rain: false, rain24: 0, soon: 0, soil: "" }], ["Sturm", { temp: 15, wind: 60, rain: false, rain24: 0, soon: 0, soil: "" }], ["Hitze", { temp: 34, wind: 5, rain: false, rain24: 0, soon: 0, soil: "20" }]];

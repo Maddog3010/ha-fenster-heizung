@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b46] - 2026-12-14
+
+Sechsundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 19. Die Reiter wie im Konzept. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Reiterleiste wie im Konzept:** Eine dunkle Leiste mit „Garten“ und den Reitern Karte, Bauen, Anbau, Anlage, Zeitplan, Verlauf, Einstellungen und Hilfe. Rechts stehen Jahreszeit, Temperatur und Regen. Auf dem Handy entfällt die Wetterangabe.
+- **Bauen:** Ein eigener Reiter für den Baukasten mit einer Übersicht über Elemente, Leitungen, Zonen und Größe.
+- **Verlauf:** Alle gespeicherten Läufe nach Tagen, mit Dauer, Litern, Auslöser und Grund. Grün steht für gelaufen, gelb für übersprungen, rot für Meldungen.
+
+### Geändert
+- **Unterreiter:** Anlage umfasst Zonen und Von Hand (bisher Jetzt), Verlauf umfasst Verlauf und Abrechnung, Einstellungen umfasst Prüfliste, Testlabor und Garten (alt). Ein gespeicherter alter Reiter öffnet den passenden neuen.
+- Texte und Hilfe verweisen auf die neuen Namen. Der Hinweis unten zeigt „Beta (0.29)“.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b45] - 2026-12-14
 
 Fünfundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 18. Tageszeit und Zisterne wie im Konzept. Die Bewässerung läuft unverändert weiter.
