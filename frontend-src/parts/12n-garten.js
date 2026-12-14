@@ -172,6 +172,7 @@
       else if (f === "gaxpflex" && d.starts[i]) d.starts[i].flex = parseInt(t.value, 10) || 0;
       return true;
     }
+    if (f.startsWith("gaxk") && this._gaKChange(f, t)) return true;
     if (f.startsWith("gaxq") && this._gaMapChange(f, t)) return true;
     if (f.startsWith("gaxan") && this._gaAnChange(f, t)) return true;
     if (f.startsWith("gaxlb") && this._gaLabChange(f, t)) return true;

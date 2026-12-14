@@ -22,14 +22,14 @@
     const bad = !hit.state || hit.state === "unavailable" || hit.state === "unknown";
     return bad ? { k: "bad", t: "nicht erreichbar", run: false } : hit.queued ? { k: "wait", t: "wartet", run: false } : { k: "ok", t: "bereit", run: false };
   }
-  _gaKScene(g, kat, sai, sel) {
+  _gaKScene(g, kat, sai, sel, edit) {
     const G = g.garten, B = G.breite, T = G.tiefe, f = 10;
     const grund = { fruehling: "#3f7d3c", sommer: "#2c6a38", herbst: "#6f6a34", winter: "#7f93a6" }[sai];
     const boden = { fruehling: "#7a5230", sommer: "#6b4627", herbst: "#5d3f25", winter: "#8b8f99" }[sai];
     const lauf = { fruehling: "#4fae55", sommer: "#2fa04a", herbst: "#c9803a", winter: "#a9b7c4" }[sai];
     const zc = (id) => { const i = (g.zonen || []).findIndex((z) => z.id === id); return i < 0 ? "" : GA2_ZC[i % GA2_ZC.length]; };
     const zst = {}; (g.zonen || []).forEach((z) => { zst[z.id] = this._gaKZstate(z); });
-    let s = `<svg class="gakmap" viewBox="0 0 ${B * f} ${T * f}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
+    let s = `<svg class="gakmap"${edit ? ' data-act="gaxkmap"' : ""} viewBox="0 0 ${B * f} ${T * f}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
     for (let x = 10; x < B; x += 5) s += `<line x1="${x * f}" y1="0" x2="${x * f}" y2="${T * f}" stroke="#fff" stroke-opacity=".05"/>`;
     for (let y = 5; y < T; y += 5) s += `<line x1="0" y1="${y * f}" x2="${B * f}" y2="${y * f}" stroke="#fff" stroke-opacity=".05"/>`;
     const els = (g.elemente || []).slice().sort((a, b) => ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[a.typ] || {}).art] || 0) - ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[b.typ] || {}).art] || 0));
@@ -59,6 +59,7 @@
     const raw = this._g2, adm = this._admin();
     if (!raw) return `<div class="card"><h2>${ic("drop", 18)}Karte</h2><div class="mut">Lade …</div></div>`;
     if (raw.err || !raw.garten) return `<div class="card"><h2>${ic("drop", 18)}Karte</h2><div class="gasoon">${ic("info", 20)}<div class="mut">Der neue Garten ist gerade nicht erreichbar. Versuche es gleich noch einmal.</div></div></div>`;
+    if (this._g2E) return this._gaKEdit(raw);
     const leer = !(raw.garten.elemente || []).length && !!raw.demo;
     const g = leer ? raw.demo : raw.garten, kat = {};
     (raw.katalog || []).forEach((k) => { kat[k.typ] = k; });
@@ -77,11 +78,13 @@
       info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span></div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}${info}${zl}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${this._gaKScene(g, kat, sai, sel)}${info}${zl}</div>`;
   }
   _gaKAct(a, b) {
+    if (a === "gaxkedit") { if (this._g2 && this._g2.garten) this._gaKStart(this._g2); return; }
+    if (this._g2E && a !== "gaxkel" && a !== "gaxksai" && a !== "gaxkwall" && this._gaKEditAct(a, b)) return;
     if (a === "gaxksai") { this._g2Sai = b.dataset.k === "auto" ? "" : b.dataset.k; this._render(); }
-    else if (a === "gaxkel") { const id = b.dataset.id || ""; this._g2Sel = this._g2Sel === id ? "" : id; this._render(); }
+    else if (a === "gaxkel") { if (this._g2E) { this._gaKTap(b, true); return; } const id = b.dataset.id || ""; this._g2Sel = this._g2Sel === id ? "" : id; this._render(); }
     else if (a === "gaxkwall") { this._g2Wall = !this._g2Wall; this._render(); }
     else if (a === "gaxkdemo") {
       if (!this._admin()) { this._toast("Nur für Admins"); return; }

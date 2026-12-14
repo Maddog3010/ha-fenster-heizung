@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b34] - 2026-12-14
+
+Vierunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 3, der Baukasten. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Baukasten:** Auf der Karte gibt es für Admins den Knopf „Bearbeiten“. Elemente aus dem Katalog (fünf Gruppen) werden gewählt und mit einem Tipp auf die Karte gesetzt, auf dem 10-cm-Raster. Ein gewähltes Element lässt sich mit Pfeiltasten verschieben, in 15-Grad-Schritten drehen, in Breite und Tiefe ändern, benennen, einer Zone zuordnen, kopieren und löschen. Der Schritt ist 10 cm oder 1 m.
+- **Zonen:** Zonen anlegen, umbenennen, löschen und mit einem Ventil (Schalter, Ventil oder Eingabe-Schalter) verbinden. Wird eine Zone gelöscht, verlieren ihre Elemente nur die Zuordnung.
+- **Rückgängig, Speichern, Abbrechen:** Änderungen gelten erst nach „Speichern“ (volle Prüfung wie bei `garten2_set`). Abbrechen fragt nach, wenn etwas geändert wurde.
+- Zusatz-Elemente sind Sponsoren vorbehalten und für alle anderen gesperrt.
+
+### Geändert
+- Der Baukasten schaltet nichts. Leitungen werden in einem späteren Build gezeichnet. Der bisherige Gartenplan und die Zonen-Steuerung laufen unverändert weiter. Modul 10 bleibt Beta.
+
 ## [2026.12.2b33] - 2026-12-14
 
 Dreiunddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 2, die neue Karte. Die Bewässerung läuft unverändert weiter.
