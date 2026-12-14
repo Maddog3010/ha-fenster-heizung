@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b40] - 2026-12-14
+
+Vierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 9, Sponsor-Prüfung am Server und Anbindung des Pflanzenkatalogs. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Fotos im Pflanzenkatalog:** Auf Knopfdruck holt der Admin zu jeder der 55 Pflanzen ein Foto von Wikidata und Wikimedia Commons, ohne Anmeldung. Es werden nur frei lizenzierte Bilder genommen (gemeinfrei, CC0, CC BY, CC BY-SA). Autor, Lizenz und ein Link zur Commons-Seite stehen unter dem Foto. Wo kein Foto geladen ist, bleibt die Zeichnung.
+- **Anbaudaten von Trefle:** Jeder Admin kann sein eigenes Trefle-Token eintragen (kostenlos auf trefle.io). Das Token wird vor dem Speichern geprüft, bleibt auf dem Server und wird nie an die Oberfläche geschickt. Danach lassen sich Zusatzwerte zu Licht, Nährstoffen, pH, Frost, Tagen bis zur Ernte und Reihenabstand laden. Sie stehen als „Weitere Daten (Trefle)“ auf der Pflanzenkarte, die Quelle ist englisch.
+- **Datenquellen:** Neue Karte unten im Pflanzenkatalog (nur Admins) zum Laden, Anhalten und Löschen der Fotos und der Trefle-Daten. Das Laden geht eine Pflanze nach der anderen, schon Geladenes bleibt bei einem Abbruch erhalten.
+
+### Geändert
+- **Zusatz-Elemente nur für Sponsoren, jetzt auch am Server:** Neue Zusatz-Elemente werden beim Speichern des Gartens abgelehnt, wenn kein Sponsoring gilt, nicht mehr nur in der Oberfläche. Was schon im Garten steht, bleibt erhalten und lässt sich weiter bearbeiten, verschieben und löschen.
+- Im Beispielgarten stehen Apfel- und Birnbaum jetzt als Obstbaum aus dem Grundangebot, damit er sich auch ohne Sponsoring übernehmen lässt.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2b39] - 2026-12-14
 
 Neununddreißigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 8, der Anbau. Die Bewässerung läuft unverändert weiter.
