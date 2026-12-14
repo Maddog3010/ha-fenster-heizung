@@ -21,7 +21,7 @@
     this._gaSeen = Date.now();
     const D = this._gaD || {}, C = D.checks || [], adm = this._admin(), N = (this._gaPrN = this._gaPrN || {});
     const ok = C.filter((c) => c.s === "ok").length, bad = C.filter((c) => c.s === "fail").length;
-    const rows = C.map((c, i) => `<div class="gaprf ${c.s}"><div><b>${i + 1}  ${esc(c.t)}</b><span class="mut sm">${esc(c.e)}</span></div>
+    const rows = C.map((c, i) => `<div class="gaprf ${c.s}"><span class="gaprn" aria-hidden="true">${c.s === "ok" ? "✓" : c.s === "fail" ? "!" : i + 1}</span><div><b>${esc(c.t)}</b><span class="mut sm">${esc(c.e)}</span></div>
       <input data-f="gaxprn" data-c="${esc(c.id)}" type="text" maxlength="200" placeholder="Notiz, z. B. was nicht klappte" value="${esc(N[c.id] != null ? N[c.id] : c.n || "")}"${adm ? "" : " disabled"}>
       <div class="gabtns"><button class="btn2${c.s === "ok" ? " pri" : ""}" data-act="gaxprs" data-c="${esc(c.id)}" data-s="ok"${adm && !this._gaBusy ? "" : " disabled"}>In Ordnung</button><button class="btn2${c.s === "fail" ? " pri" : ""}" data-act="gaxprs" data-c="${esc(c.id)}" data-s="fail"${adm && !this._gaBusy ? "" : " disabled"}>Fehler</button><button class="btn2" data-act="gaxprs" data-c="${esc(c.id)}" data-s=""${adm && !this._gaBusy && c.s ? "" : " disabled"}>Offen</button></div></div>`).join("");
     return `<div class="card gazform"><h2>${ic("check", 18)}Prüfliste</h2>
