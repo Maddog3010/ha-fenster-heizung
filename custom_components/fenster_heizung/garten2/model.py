@@ -20,7 +20,7 @@ DREHUNG_SCHRITT = 15         # Grad
 
 
 def leerer_garten(breite: float = 22.0, tiefe: float = 15.0) -> dict[str, Any]:
-    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": "auto"}, "elemente": [], "leitungen": [], "zonen": []}
+    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": "auto", "steuerung": False}, "elemente": [], "leitungen": [], "zonen": []}
 
 
 def raster(v: float) -> float:
