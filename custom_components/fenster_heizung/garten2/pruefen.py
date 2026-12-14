@@ -10,8 +10,9 @@ import re
 from typing import Any
 
 from .katalog import KATALOG
+from .pflanzen import PFLANZEN
 from .model import (
-    DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
+    DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_PFLANZEN, MENGE_MAX, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
     NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
 )
 
@@ -62,7 +63,66 @@ def clean_zone(raw: Any) -> dict[str, Any]:
     return {"id": zid, "name": name, "ventil": ventil}
 
 
-def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str]) -> dict[str, Any]:
+DATUM_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ANBAU_TYPEN = ("gewaechshaus",)   # Elemente, in denen etwas wächst, obwohl sie keine Beete sind
+
+
+def darf_bepflanzt_werden(typ: str) -> bool:
+    return KATALOG[typ]["art"] in ("flaeche", "pflanze") or typ in ANBAU_TYPEN
+
+
+def _datum_ok(v: str) -> bool:
+    import datetime
+    if not DATUM_RE.match(v):
+        return False
+    try:
+        datetime.date.fromisoformat(v)
+    except ValueError:
+        return False
+    return True
+
+
+def clean_pflanzung(raw: Any) -> dict[str, Any]:
+    """Ein Eintrag „das wächst hier“: Pflanze aus dem Katalog, freie Sorte, Menge, Datum der Aussaat oder Pflanzung."""
+    if not isinstance(raw, dict):
+        raise GartenFehler("Pflanze: Objekt erwartet")
+    key = raw.get("pflanze")
+    if not isinstance(key, str) or key not in PFLANZEN:
+        raise GartenFehler("Pflanze: unbekannt")
+    menge = raw.get("menge", 1)
+    if isinstance(menge, bool) or not isinstance(menge, (int, float)) or int(menge) != menge or not 1 <= menge <= MENGE_MAX:
+        raise GartenFehler(f"Menge: ganze Zahl von 1 bis {MENGE_MAX} erwartet")
+    gesaet = raw.get("gesaet") or ""
+    if gesaet and (not isinstance(gesaet, str) or not _datum_ok(gesaet)):
+        raise GartenFehler("Datum: Format JJJJ-MM-TT erwartet")
+    return {"pflanze": key, "sorte": clean_text(raw.get("sorte"), "Sorte"), "menge": int(menge), "gesaet": gesaet,
+            "notiz": clean_text(raw.get("notiz"), "Notiz", 80)}
+
+
+def _pflanzungen(raw: Any, typ: str, strict: bool) -> list[dict[str, Any]]:
+    if raw in (None, []):
+        return []
+    if not isinstance(raw, list):
+        if strict:
+            raise GartenFehler("Pflanzen: Liste erwartet")
+        return []
+    if strict and not darf_bepflanzt_werden(typ):
+        raise GartenFehler("Hier kann nichts wachsen")
+    if strict and len(raw) > MAX_PFLANZEN:
+        raise GartenFehler(f"Pflanzen: höchstens {MAX_PFLANZEN} je Element")
+    if not darf_bepflanzt_werden(typ):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in raw[:MAX_PFLANZEN]:
+        try:
+            out.append(clean_pflanzung(item))
+        except GartenFehler:
+            if strict:
+                raise
+    return out
+
+
+def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict: bool = True) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise GartenFehler("Element: Objekt erwartet")
     eid = _id(raw.get("id"), "Element")
@@ -83,7 +143,8 @@ def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str]) -> dic
     zone = raw.get("zone") or ""
     if zone and zone not in zonen:
         raise GartenFehler("Element: Zone gibt es nicht")
-    return {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name")}
+    return {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
+            "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
 
 
 def clean_leitung(raw: Any, breite: float, tiefe: float, zonen: set[str], ids: set[str]) -> dict[str, Any]:
@@ -198,7 +259,7 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
 
     out["zonen"] = lese("zonen", clean_zone, MAX_ZONEN)
     zids = {z["id"] for z in out["zonen"]}
-    out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids)
+    out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False)
     eids = {e["id"] for e in out["elemente"]}
     out["leitungen"] = lese("leitungen", clean_leitung, MAX_LEITUNGEN, breite, tiefe, zids, eids)
     return out
