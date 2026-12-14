@@ -2,77 +2,37 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.2n90] - 2026-12-14
-
-Neunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 13. Zonenliste, Ringe und Statusband wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Ringe mit fünf Zuständen:** Läuft (Rest in Prozent), Geplant (nächster Start als Uhrzeit), Gesperrt (❚❚ bei Pause, Winterpause oder Wassermelder), Fehler (!) und Aus (–). Der nächste Start kommt aus dem Wochenplan der Zone, auch bei Sonnenauf- und -untergang.
-- **Zonenliste wie im Konzept:** Ring, Name, Zustand in Worten („Heute 04:30“, „Läuft · noch 4 min“, „Pause bis 15:40“), die laufende Zone ist hervorgehoben.
-- **Alles stopp und Pause 24 h** direkt unter der Zonenliste (nur für Admins). „Pause beenden“, solange eine Pause läuft.
-
-### Geändert
-- Das Statusband zeigt „Alles in Ordnung“ oder die Störung, laufende Zonen, Regen der letzten 24 Stunden, Wasser heute und rechts in Gelb die aktuelle Sperre.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n89] - 2026-12-14
-
-Neunundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 12. Die Szene sieht jetzt aus wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Szene wie im Konzept:** Die Schrägansicht wird mit derselben Zeichenbibliothek gezeichnet wie das Konzept: Haus mit Dach, Fenstern und Schornstein, Garage, Gewächshaus, Bäume mit Früchten und Blüten, Beete mit Reihen, Teich, Zaun, Wege, Leitungen unter und über der Erde, Technik und rund 120 Elementtypen in vier Jahreszeiten.
-- **Zonenringe auf der Szene:** Die Ringe sitzen auf der Fläche der Zone, zeigen bei laufender Zone den Fortschritt und lassen sich antippen.
-
-### Geändert
-- Der Server zeichnet die Szene (neuer Befehl `garten2_szene`). Die Oberfläche merkt sich das Bild, bis sich der Garten oder die Jahreszeit ändert. Ist der Server nicht erreichbar, erscheint die bisherige einfache Ansicht.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n88] - 2026-12-14
-
-Achtundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 11, der Hofkarten-Stil. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Kopf im Hofkarten-Stil:** Über den Reitern steht ein dunkler Kopf mit goldenem Rahmen, dem Namen, der Gartengröße und Chips mit dem aktuellen Zustand (läuft, wartet, Pause, Winterpause, Wasser heute).
-- **Ringe mit echtem Fortschritt:** Die Ringe an den Zonen und in der Zonenliste zeigen bei laufender Zone, wie viel der Laufzeit noch übrig ist, dazu die Restzeit in der Mitte.
-- **Wandtablet:** In der Szene steht eine Karte „Heute“ mit Sonnenauf- und -untergang, Wasser und gespartem Wasser heute und der laufenden Zone.
-
-### Geändert
-- Der Reiter **Karte** steht jetzt ganz vorn und ist der Standard. Danach folgen Anbau, Jetzt, Zonen, Zeitplan, Abrechnung, Hilfe, Prüfliste, Testlabor und der alte Reiter „Garten (alt)“. Es wurde nichts entfernt.
-- Die Szene zeigt „Heute“ richtig als Liter (Fehler in der ersten Fassung behoben).
-
-Modul 10 bleibt Beta.
-
-## [2026.12.2b41] - 2026-12-14
-## [2026.12.2n87] - 2026-12-14
-
-Siebenundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 10, die Karte als Szene wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Karte als gezeichnete Szene:** Der Garten erscheint in Schrägansicht statt als flacher Grundriss: Häuser mit Dach und Fenstern, Garage, Gewächshaus, Bäume mit Früchten, Beete und Hochbeete mit Pflanzen in den Farben der eingetragenen Sorten, Rasen, Wege, Teich, Zisterne, Regner, Zaun und Erdkante. Die Elemente drehen sich mit, tippen wählt sie aus.
-- **Jahreszeiten:** Frühling, Sommer, Herbst und Winter ändern Farben, Baumkronen und Himmel. Im Winter liegt Schnee, die Bäume sind kahl und die Beete leer.
-- **Zonenringe:** An jeder Zone sitzt eine Marke mit Ring: läuft (mit Restzeit), wartet, bereit oder Störung. Leitungen liegen auf dem Boden, unterirdische gestrichelt.
-- **Zonenliste und Statusband:** Rechts stehen die Zonen als Karten mit Ring und Zustand, unten das Statusband („Alles in Ordnung“, „2 Zonen laufen“ oder „Störung“). Ein Tipp auf eine Zone wählt ihr Hauptelement.
-- **Szene und Plan:** Oben schaltest du zwischen Szene und Plan um. Der Plan ist die bisherige Ansicht von oben, der Baukasten arbeitet weiter darin.
-
-Modul 10 bleibt Beta.
-
-## [2026.12.2b40] - 2026-12-14
 ## [2026.12.2n86] - 2026-12-14
 
-Sechsundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 9, Sponsor-Prüfung am Server und Anbindung des Pflanzenkatalogs. Die Bewässerung läuft unverändert weiter.
+Sechsundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 9 bis 13 in einer Version. Sponsor-Prüfung am Server, Fotos und Anbaudaten im Pflanzenkatalog, die Karte als gezeichnete Szene wie im Konzept, Kopf im Hofkarten-Stil, Zonenliste, Ringe und Statusband. Die Bewässerung läuft unverändert weiter.
 
 ### Neu
 - **Fotos im Pflanzenkatalog:** Auf Knopfdruck holt der Admin zu jeder der 55 Pflanzen ein Foto von Wikidata und Wikimedia Commons, ohne Anmeldung. Es werden nur frei lizenzierte Bilder genommen (gemeinfrei, CC0, CC BY, CC BY-SA). Autor, Lizenz und ein Link zur Commons-Seite stehen unter dem Foto. Wo kein Foto geladen ist, bleibt die Zeichnung.
 - **Anbaudaten von Trefle:** Jeder Admin kann sein eigenes Trefle-Token eintragen (kostenlos auf trefle.io). Das Token wird vor dem Speichern geprüft, bleibt auf dem Server und wird nie an die Oberfläche geschickt. Danach lassen sich Zusatzwerte zu Licht, Nährstoffen, pH, Frost, Tagen bis zur Ernte und Reihenabstand laden. Sie stehen als „Weitere Daten (Trefle)“ auf der Pflanzenkarte, die Quelle ist englisch.
 - **Datenquellen:** Neue Karte unten im Pflanzenkatalog (nur Admins) zum Laden, Anhalten und Löschen der Fotos und der Trefle-Daten. Das Laden geht eine Pflanze nach der anderen, schon Geladenes bleibt bei einem Abbruch erhalten.
+- **Karte als gezeichnete Szene:** Der Garten erscheint in Schrägansicht statt als flacher Grundriss: Häuser mit Dach und Fenstern, Garage, Gewächshaus, Bäume mit Früchten, Beete und Hochbeete mit Pflanzen in den Farben der eingetragenen Sorten, Rasen, Wege, Teich, Zisterne, Regner, Zaun und Erdkante. Die Elemente drehen sich mit, tippen wählt sie aus.
+- **Jahreszeiten:** Frühling, Sommer, Herbst und Winter ändern Farben, Baumkronen und Himmel. Im Winter liegt Schnee, die Bäume sind kahl und die Beete leer.
+- **Zonenringe:** An jeder Zone sitzt eine Marke mit Ring: läuft (mit Restzeit), wartet, bereit oder Störung. Leitungen liegen auf dem Boden, unterirdische gestrichelt.
+- **Zonenliste und Statusband:** Rechts stehen die Zonen als Karten mit Ring und Zustand, unten das Statusband („Alles in Ordnung“, „2 Zonen laufen“ oder „Störung“). Ein Tipp auf eine Zone wählt ihr Hauptelement.
+- **Szene und Plan:** Oben schaltest du zwischen Szene und Plan um. Der Plan ist die bisherige Ansicht von oben, der Baukasten arbeitet weiter darin.
+- **Kopf im Hofkarten-Stil:** Über den Reitern steht ein dunkler Kopf mit goldenem Rahmen, dem Namen, der Gartengröße und Chips mit dem aktuellen Zustand (läuft, wartet, Pause, Winterpause, Wasser heute).
+- **Ringe mit echtem Fortschritt:** Die Ringe an den Zonen und in der Zonenliste zeigen bei laufender Zone, wie viel der Laufzeit noch übrig ist, dazu die Restzeit in der Mitte.
+- **Wandtablet:** In der Szene steht eine Karte „Heute“ mit Sonnenauf- und -untergang, Wasser und gespartem Wasser heute und der laufenden Zone.
+- **Szene wie im Konzept:** Die Schrägansicht wird mit derselben Zeichenbibliothek gezeichnet wie das Konzept: Haus mit Dach, Fenstern und Schornstein, Garage, Gewächshaus, Bäume mit Früchten und Blüten, Beete mit Reihen, Teich, Zaun, Wege, Leitungen unter und über der Erde, Technik und rund 120 Elementtypen in vier Jahreszeiten.
+- **Zonenringe auf der Szene:** Die Ringe sitzen auf der Fläche der Zone, zeigen bei laufender Zone den Fortschritt und lassen sich antippen.
+- **Ringe mit fünf Zuständen:** Läuft (Rest in Prozent), Geplant (nächster Start als Uhrzeit), Gesperrt (❚❚ bei Pause, Winterpause oder Wassermelder), Fehler (!) und Aus (–). Der nächste Start kommt aus dem Wochenplan der Zone, auch bei Sonnenauf- und -untergang.
+- **Zonenliste wie im Konzept:** Ring, Name, Zustand in Worten („Heute 04:30“, „Läuft · noch 4 min“, „Pause bis 15:40“), die laufende Zone ist hervorgehoben.
+- **Alles stopp und Pause 24 h** direkt unter der Zonenliste (nur für Admins). „Pause beenden“, solange eine Pause läuft.
 
 ### Geändert
 - **Zusatz-Elemente nur für Sponsoren, jetzt auch am Server:** Neue Zusatz-Elemente werden beim Speichern des Gartens abgelehnt, wenn kein Sponsoring gilt, nicht mehr nur in der Oberfläche. Was schon im Garten steht, bleibt erhalten und lässt sich weiter bearbeiten, verschieben und löschen.
 - Im Beispielgarten stehen Apfel- und Birnbaum jetzt als Obstbaum aus dem Grundangebot, damit er sich auch ohne Sponsoring übernehmen lässt.
+- Der Reiter **Karte** steht jetzt ganz vorn und ist der Standard. Danach folgen Anbau, Jetzt, Zonen, Zeitplan, Abrechnung, Hilfe, Prüfliste, Testlabor und der alte Reiter „Garten (alt)“. Es wurde nichts entfernt.
+- Der Server zeichnet die Szene (neuer Befehl `garten2_szene`). Die Oberfläche merkt sich das Bild, bis sich der Garten oder die Jahreszeit ändert. Ist der Server nicht erreichbar, erscheint die bisherige einfache Ansicht.
+- Das Statusband zeigt „Alles in Ordnung“ oder die Störung, laufende Zonen, Regen der letzten 24 Stunden, Wasser heute und rechts in Gelb die aktuelle Sperre.
 
 Modul 10 bleibt Beta.
 
-## [2026.12.2b39] - 2026-12-14
 ## [2026.12.2n85] - 2026-12-14
 
 Fünfundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 8, der Anbau. Die Bewässerung läuft unverändert weiter.
