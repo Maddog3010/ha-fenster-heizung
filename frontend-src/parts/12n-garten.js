@@ -59,7 +59,8 @@
         const act = !adm ? "" : run
           ? `<div class="gazact"><button class="btn2" data-act="gaxstop" data-z="${esc(z.id)}"${this._gaBusy ? " disabled" : ""}>Stopp</button></div>`
           : `<div class="gazact"><select data-f="gaxmin" data-z="${esc(z.id)}" aria-label="Dauer">${this._gaOpts(z)}</select><button class="btn2 pri" data-act="gaxstart" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""}>Wässern</button><button class="btn2" data-act="gaxtest" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""} title="Ventil 10 Sekunden öffnen">Test</button></div>`;
-        return `<div class="gazc" style="--c:${c}"><div class="gazh"><i class="gazd"></i><b>${esc(z.name)}</b><span class="gazs">${st}</span></div>
+        const inf = this._gaZInf(z);
+        return `<div class="gazc gazc2" style="--c:${inf.c}"><div class="gazh">${this._gaRingMini(z)}<div class="gazht"><b>${esc(z.name)}</b><span class="mut sm">${esc(inf.sub)}</span></div><span class="gazs">${st}</span></div>
           <div class="gazm">${esc(kind)} · ${run ? "noch " + this._gaFmt(z.left_s) : "max. " + z.max_min + " min"}</div>
           <div class="gazb" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${pr}%"></i></div>${soil}${act}</div>`;
       }).join("");
@@ -237,7 +238,7 @@
     else if (t === "bk") body = this._gaBauen();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.30)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.31)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }

@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b48] - 2026-12-14
+
+Achtundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 21. Die übrigen Seiten im Stil der Karte. Die Bewässerung läuft unverändert weiter.
+
+### Geändert
+- **Von Hand:** Die Zonen-Karten zeigen den Ring wie auf der Karte, den Zustand in Worten, einen farbigen Rand nach dem Zustand und einen breiteren Fortschrittsbalken.
+- **Prüfliste:** Jeder Schritt ist eine Karte mit Nummer im Ring. Erledigte Schritte bekommen einen grünen Haken, Fehler ein rotes Ausrufezeichen, offene Schritte bleiben grau.
+- **Testlabor:** Das Ergebnis zeigt je Zone einen Ring, grün mit Haken für „würde wässern“ und gelb mit ❚❚ für „würde ausfallen“.
+- **Abrechnung und Verlauf:** Die Zeilen stehen auf hellen Karten wie die übrigen Seiten.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b47] - 2026-12-14
 
 Siebenundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 20. Anlage und Zeitplan im Stil der Karte. Die Bewässerung läuft unverändert weiter.
