@@ -2996,6 +2996,13 @@ async def ws_garten_start(hass: HomeAssistant, connection, msg: dict) -> None:
     await _garten_do(hass, connection, msg, lambda m: m.async_start_run(msg["zid"], msg.get("minutes")))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_gruppe", vol.Required("zids"): [str], vol.Optional("minutes"): list})
+@websocket_api.async_response
+async def ws_garten_gruppe(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Unterzonen nacheinander starten."""
+    await _garten_do(hass, connection, msg, lambda m: m.async_start_group(msg["zids"], msg.get("minutes")))
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_stop", vol.Required("zid"): str})
 @websocket_api.async_response
 async def ws_garten_stop(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -3034,10 +3041,11 @@ async def ws_garten_syms(hass: HomeAssistant, connection, msg: dict) -> None:
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_opts", vol.Optional("factor"): int, vol.Optional("leak"): bool, vol.Optional("evap"): bool, vol.Optional("wx"): dict,
                                 vol.Optional("pump"): dict, vol.Optional("melder"): list, vol.Optional("water"): dict, vol.Optional("warn"): int,
-                                vol.Optional("light"): dict, vol.Optional("filter_h"): int, vol.Optional("winter"): dict, vol.Optional("alerts"): dict})
+                                vol.Optional("light"): dict, vol.Optional("filter_h"): int, vol.Optional("winter"): dict, vol.Optional("alerts"): dict,
+                                vol.Optional("regen"): dict})
 @websocket_api.async_response
 async def ws_garten_opts(hass: HomeAssistant, connection, msg: dict) -> None:
-    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts")))
+    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts"), msg.get("regen")))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_remind"})
@@ -3342,7 +3350,7 @@ async def ws_garten2_notaus(hass: HomeAssistant, connection, msg: dict) -> None:
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_garten2_get, ws_garten2_set, ws_garten2_uebernehmen, ws_garten2_steuerung, ws_garten2_notaus, ws_garten2_szene, ws_garten2_gross, ws_garten2_stueckliste, ws_garten2_hydraulik, ws_garten2_quellen_get, ws_garten2_foto_holen, ws_garten2_trefle_holen, ws_garten2_quellen_token, ws_garten2_quellen_loeschen,
-        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
+        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_gruppe, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,

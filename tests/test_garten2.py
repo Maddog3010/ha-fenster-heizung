@@ -686,3 +686,21 @@ def test_hydraulik_pruefen_und_rechnen():
     soll = next(x for x in r["soll"] if x["zone"] == "z2")
     weitere = sum(hy.REGNER_LPM.get(e["typ"], 0) for e in out["elemente"] if e.get("zone") == "z2")
     assert abs(soll["lpm"] - (b["lpm"] + weitere)) < 0.05 and weitere >= hy.REGNER_LPM["rotor"] and soll["ventil"] == "switch.ventil_2"
+
+
+# ---- Unterzonen (Build 38) ----
+def test_unterzonen_im_garten():
+    g = gut()
+    g["zonen"] += [{"id": "z3", "name": "Beet links", "ventil": "switch.v3", "teil_von": "z2"}, {"id": "z4", "name": "Beet rechts", "ventil": "switch.v4", "teil_von": "z2"}]
+    out = p.clean_garten(g)
+    assert [z.get("teil_von", "") for z in out["zonen"]] == ["", "z2", "z2"]
+    g["zonen"].append({"id": "z5", "name": "Enkel", "teil_von": "z3"})
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    assert "teil_von" not in p.clean_garten(g, strict=False)["zonen"][-1]
+    g["zonen"][-1] = {"id": "z5", "name": "Selbst", "teil_von": "z5"}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    g["zonen"][-1] = {"id": "z5", "name": "Fehlt", "teil_von": "zz"}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)

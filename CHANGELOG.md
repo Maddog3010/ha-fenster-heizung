@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b52] - 2026-12-14
+
+Zweiundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 25. Unterzonen und „Regenwasser zuerst“ aus dem Konzept.
+
+### Neu
+- **Unterzonen:** Eine Zone kann im Baukasten „Unterzone von“ einer Hauptzone sein, eine Ebene tief. Jede Unterzone hat ihr eigenes Ventil und ihre eigene Dauer. In der Zonenliste der Karte stehen die Unterzonen eingerückt unter der Hauptzone.
+- **Ablauf nacheinander:** Die Zonenkarte einer Hauptzone zeigt ihre Unterzonen mit Dauer als Zeitleiste. Bei eingeschalteter neuer Steuerung startet „Alle nacheinander“ die erste Unterzone sofort, die übrigen warten wie beim Zeitplan in der Reihe. Neuer Befehl `garten_gruppe`.
+- **Regenwasser zuerst:** Unter Anlage › Zonen wählst du den Füllstand-Sensor der Zisterne, das Umschaltventil und die Schwellen. Unter dem unteren Wert schaltet die Anlage auf Trinkwasser, über dem oberen zurück auf Regenwasser. Dazwischen bleibt sie, wie sie ist. Ein Wechsel kommt als Meldung.
+- **Rückmeldung des Umschaltventils:** Meldet es nach 20 Sekunden nicht den gewünschten Zustand, wird die Bewässerung gesperrt, eine laufende Zone stoppt und du bekommst eine Meldung. Ist es nicht erreichbar, bleibt sie ebenfalls gesperrt.
+- Das Statusband zeigt den Füllstand aus „Regenwasser zuerst“ und die gerade genutzte Quelle.
+
+### Sicherheit
+- „Regenwasser zuerst“ ist ab Werk aus und lässt sich nur mit Sensor und Ventil einschalten. Das Umschaltventil darf weder ein Zonen-Ventil noch die Pumpe sein.
+- Für eine Gruppe gelten weiter die Max-Laufzeit je Zone, nur ein Lauf gleichzeitig und alle Sperren.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b51] - 2026-12-14
 
 Einundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 24. Druckverlust-Rechner und Fehlersuche aus dem Konzept. Die Bewässerung läuft unverändert weiter.
