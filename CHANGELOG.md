@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n99] - 2026-12-14
+
+Neunundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 26. Pflanzplan und Gewächshaus-Klima aus dem Konzept.
+
+### Neu
+- **Pflanzplan und Wasserbedarf:** Unter Anbau › Pflanzplan steht für jedes Beet eine Tabelle mit Pflanze, Stückzahl, Litern je Pflanze und Tag und der Summe. Je Zone folgen der Tagesbedarf und die Laufzeit beim geplanten Durchfluss. „Als Dauer übernehmen“ trägt sie in den Zeitplan der Zone ein (nur Admins, höchstens bis zur Max-Laufzeit). Die Liter sind Sommerwerte aus Pflanzabstand und Wasserbedarf, Wetter und Bodenfeuchte korrigieren wie bisher.
+- **Gewächshaus-Klima:** Unter Anlage › Gewächshaus lassen sich bis zu drei Gewächshäuser einrichten, jeweils mit Temperatur, Feuchte, Lüfter, Nebelventil und Beschattung. Die Lüftung schaltet mit Ein- und Ausschwelle. Sprühnebel läuft in kurzen Stößen mit Pause danach und nicht über der eingestellten Feuchte. Die Beschattung schließt ab der eingestellten Temperatur und öffnet darunter wieder. Live-Werte stehen oben in der Karte.
+- Neuer Befehl `garten2_pflanzplan`. `garten_opts` kennt jetzt `klima`.
+
+### Sicherheit
+- Die Klima-Steuerung ist ab Werk aus und braucht einen Temperatur-Sensor.
+- Nebel läuft nie bei Wassermelder, Umschaltfehler, Pause, Winterpause oder ohne Messwert. Neustart und Not-Aus schließen ihn.
+- Das Nebelventil darf kein Zonen-Ventil, nicht die Pumpe und nicht das Umschaltventil sein.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2n98] - 2026-12-14
 
 Achtundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 25. Unterzonen und „Regenwasser zuerst“ aus dem Konzept.

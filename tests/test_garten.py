@@ -1279,3 +1279,55 @@ def test_regen_reine_funktionen():
         except mod.GartenFehler:
             pass
     assert mod.clean_regen({"on": True}, strict=False)["on"] is False
+
+
+# ---- Build 39: Gewächshaus-Klima ----
+def test_klima_plan_reine_funktion():
+    mod = _manager()[0]
+    c = mod.clean_klima([{"on": True, "temp": "sensor.t", "feuchte": "sensor.h", "luefter": "fan.l", "nebel": "switch.n", "schatten": "cover.s"}])[0]
+    p = lambda t, h=50, la=False, na=False, bis=0, frei=0, sz=False, now=1000, g=False: mod.klima_plan(c, t, h, la, na, bis, frei, sz, now, g)
+    assert p(27)["luefter"] is True and p(25, la=True)["luefter"] is None and p(23, la=True)["luefter"] is False
+    r = p(31)
+    assert r["nebel"] is True and r["nebel_bis"] == 1000 + 4 * 60
+    assert p(31, h=90)["nebel"] is None and p(31, g=True)["nebel"] is None and p(31, frei=2000)["nebel"] is None
+    assert p(31, na=True, bis=900)["nebel"] is False and p(31, na=True, bis=2000, g=True)["nebel"] is False and p(27, na=True, bis=2000)["nebel"] is False
+    assert p(33)["schatten"] is True and p(27, sz=True)["schatten"] is False and p(30, sz=True)["schatten"] is None
+    assert mod.klima_plan(c, None, None, False, True, 2000, 0, None, 1000, False)["nebel"] is False
+    for bad in ([{"on": True}], [{"temp": "light.x"}], [{"temp": "sensor.t", "luefter_an": 20, "luefter_aus": 22}], [{}] * 4):
+        try:
+            mod.clean_klima(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+
+
+def test_klima_schaltet_und_sperrt_nebel():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        hass.st.update({"sensor.t": "31", "sensor.h": "50", "switch.l": "off", "switch.n": "off"})
+        try:
+            await m.async_opts(klima=[{"on": True, "temp": "sensor.t", "nebel": "switch.a"}])
+            raise AssertionError("Zonen-Ventil als Nebel")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(klima=[{"on": True, "name": "GH", "temp": "sensor.t", "feuchte": "sensor.h", "luefter": "switch.l", "nebel": "switch.n", "nebel_min": 2}])
+        await m._tick(None)
+        assert hass.st["switch.l"] == "on" and hass.st["switch.n"] == "on"
+        k = m._klima[m.st["klima"][0]["id"]]
+        k["bis"] = time.time() - 1
+        await m._tick(None)
+        assert hass.st["switch.n"] == "off" and k["frei"] > time.time() + 60          # Pause nach dem Stoß
+        await m._tick(None)
+        assert hass.st["switch.n"] == "off"
+        snap = m.snapshot()["klima"][0]
+        assert snap["t"] == 31.0 and snap["luefter_on"] is True and snap["nebel_on"] is False
+        # Not-Aus schließt auch den Nebel
+        k["frei"] = 0
+        await m._tick(None)
+        assert hass.st["switch.n"] == "on"
+        await m._close_all("Test")
+        assert hass.st["switch.n"] == "off"
+        await m.async_opts(klima=[])
+        assert m.st["klima"] == []
+    _run(go())

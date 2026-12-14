@@ -87,7 +87,7 @@
     if (!this._admin()) { this._toast("Nur für Admins"); return; }
     E.busy = true; E.err = ""; this._render();
     this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: E.d })
-      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._gaSl = null; this._gaHy = null; this._toast("Garten gespeichert"); })
+      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._gaSl = null; this._gaHy = null; this._gaPp = null; this._toast("Garten gespeichert"); })
       .catch((e) => { E.err = (e && e.message) || "Speichern fehlgeschlagen"; E.busy = false; })
       .finally(() => this._render());
   }
