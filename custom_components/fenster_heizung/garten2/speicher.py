@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from ..backup import SafeStore
 from ..const import DOMAIN
-from . import uebernahme
+from . import uebernahme, zugang
 from .model import leerer_garten
 from .pruefen import GartenFehler, clean_garten
 
@@ -33,8 +33,9 @@ class Garten2:
             raw = None
         self.data = clean_garten(raw, strict=False)
 
-    async def async_set(self, raw: Any) -> dict[str, Any]:
+    async def async_set(self, raw: Any, sponsor: bool = True) -> dict[str, Any]:
         new = clean_garten(raw, strict=True)   # wirft GartenFehler, dann bleibt alles wie es war
+        zugang.sponsor_pruefen(self.data, new, sponsor)   # neue Zusatz-Elemente nur mit Sponsoring
         new["garten"]["steuerung"] = self.data["garten"].get("steuerung", False)   # der Schalter ändert sich nur über async_steuerung
         self.data = new
         await self._store.async_save(copy.deepcopy(new))
