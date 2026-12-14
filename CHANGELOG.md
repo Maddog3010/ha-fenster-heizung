@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b47] - 2026-12-14
+
+Siebenundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 20. Anlage und Zeitplan im Stil der Karte. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Fahrplan heute:** Oben im Zeitplan stehen die laufende Zone und alle Starts, die heute noch kommen, nach Uhrzeit sortiert und mit Ring.
+- **Ringe in Zonen und Zeitplan:** Jede Zone zeigt denselben Ring wie die Karte (Läuft, Geplant, Gesperrt, Fehler, Aus) und ihren Zustand in Worten.
+
+### Geändert
+- Zonen erscheinen als Karten wie in der Zonenliste der Karte. Die Zeitplan-Karten haben links einen farbigen Rand nach dem Zustand, und die gewählten Wochentage sind gold markiert.
+- Die Karte „Anlage“ (Pumpe, Wassermelder, Wasserpreis, Licht, Winterpause, Meldungen, Filter) steht jetzt unter Anlage › Zonen statt im Zeitplan.
+- Im Zeitplan stehen die Zonen zuerst, Wetter-Check und Faktor folgen darunter.
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b46] - 2026-12-14
 
 Sechsundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 19. Die Reiter wie im Konzept. Die Bewässerung läuft unverändert weiter.
