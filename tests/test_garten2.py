@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -534,3 +534,69 @@ def test_szene_vier_ansichten():
     g4 = sz.drehen(sz.drehen(g, 2), 2)
     assert abs(g4["elemente"][0]["x"] - 2) < 1e-9 and g4["elemente"][0]["drehung"] == 0
     assert [sz.render(g, {}, "sommer", None, k)["ansicht"] for k in range(4)] == ["NO", "SO", "SW", "NW"]
+
+
+# ---- Verlegen und Großansicht (Build 35) ----
+def test_innen_standard_und_pruefung():
+    inn = sys.modules["garten2_t.innen"]
+    st = inn.standard("hochbeet", 2.4, 1.2)
+    assert st["reihen"] == 3 and st["zuleitung"] == "links" and st["nebel"] == 0
+    assert inn.clean_innen({"reihen": 5, "tropfer": 0.2, "nebel": 4, "luefter": True}, "hochbeet", 2.4, 1.2, strict=False)["nebel"] == 0
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 13}, "hochbeet", 2.4, 1.2)
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 5}, "gewaechshaus", 4, 3)          # im Gewächshaus höchstens 4 Reihen je Beet
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 2}, "rasen", 4, 3)
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"zuleitung": "oben"}, "hochbeet", 2.4, 1.2)
+    assert inn.clean_innen(None, "hochbeet", 2.4, 1.2) is None
+    gh = inn.clean_innen({"beete": 2, "nebel": 6, "luefter": True}, "gewaechshaus", 4, 3)
+    assert gh["beete"] == 2 and gh["nebel"] == 6 and gh["luefter"] is True
+
+
+def test_innen_kennzahlen():
+    inn = sys.modules["garten2_t.innen"]
+    k = inn.kennzahlen("hochbeet", 2.4, 1.2, {"reihen": 3, "tropfer": 0.3, "lph": 2.0, "zuleitung": "links", "beete": 1, "nebel": 0})
+    assert k["je_reihe"] == int(2.05 / 0.3) and k["tropfer"] == 3 * k["je_reihe"]
+    assert abs(k["lpm"] - k["tropfer"] * 2 / 60) < 0.01 and k["reihen_m"] == round(3 * 2.05, 1)
+    gh = inn.kennzahlen("gewaechshaus", 4, 3, {"reihen": 2, "tropfer": 0.3, "lph": 2.0, "zuleitung": "rechts", "beete": 2, "nebel": 6})
+    assert gh["nebel"] == 6 and gh["lpm"] > gh["tropfer"] * 2 / 60
+    assert {v["typ"] for v in inn.vorlagen_fuer("hochbeet")} <= set(inn.VERLEGBAR) and all(inn.VERLEGBAR[v["typ"]] == "haus" for v in inn.vorlagen_fuer("gewaechshaus"))
+    for v in inn.VORLAGEN:
+        assert inn.clean_innen(v["innen"], v["typ"], v["b"], v["t"]) is not None
+
+
+def test_element_mit_innen_im_garten():
+    g = gut()
+    g["elemente"].append({"id": "hb", "typ": "hochbeet", "x": 1, "y": 1, "b": 2.4, "t": 1.2, "innen": {"reihen": 4, "sensor": True}})
+    out = p.clean_garten(g)
+    e = next(x for x in out["elemente"] if x["id"] == "hb")
+    assert e["innen"]["reihen"] == 4 and e["innen"]["sensor"] is True
+    assert "innen" not in next(x for x in out["elemente"] if x["id"] == "e1") or out["elemente"][0]["typ"] in sys.modules["garten2_t.innen"].VERLEGBAR
+    g["elemente"][-1]["innen"] = {"reihen": 99}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+
+
+def test_grossansicht_alle_verlegbaren():
+    gr, inn = sys.modules["garten2_t.gross"], sys.modules["garten2_t.innen"]
+    for typ in inn.VERLEGBAR:
+        k = katalog.KATALOG[typ]
+        for sai in ("sommer", "winter"):
+            r = gr.render({"typ": typ, "b": k["b"], "t": k["t"]}, sai, "run")
+            assert r["svg"].startswith("<svg") and r["legende"] and r["kennzahlen"]["tropfer"] > 0
+    for v in inn.VORLAGEN:
+        r = gr.render({"typ": v["typ"], "b": v["b"], "t": v["t"], "innen": inn.clean_innen(v["innen"], v["typ"], v["b"], v["t"])}, "sommer")
+        assert len(r["legende"]) >= 3
+    with pytest.raises(ValueError):
+        gr.render({"typ": "rasen", "b": 3, "t": 3}, "sommer")
+
+
+def test_szene_zeigt_reihen_aus_der_verlegung():
+    sz, inn = _szene_modul(), sys.modules["garten2_t.innen"]
+    base = {"id": "hb", "typ": "hochbeet", "x": 2, "y": 2, "b": 2.4, "t": 1.2, "drehung": 0, "zone": None, "name": "", "pflanzen": []}
+    g = {"garten": {"breite": 10.0, "tiefe": 8.0}, "elemente": [base], "leitungen": [], "zonen": []}
+    assert "gakreihen" not in sz.render(g, {}, "sommer")["svg"]
+    g["elemente"][0] = {**base, "innen": inn.standard("hochbeet", 2.4, 1.2)}
+    assert sz.render(g, {}, "sommer")["svg"].count("gakreihen") == 1

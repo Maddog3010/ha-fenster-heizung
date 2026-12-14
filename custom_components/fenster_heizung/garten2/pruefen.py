@@ -11,6 +11,7 @@ from typing import Any
 
 from .katalog import KATALOG
 from .pflanzen import PFLANZEN
+from . import innen as _innen
 from .model import (
     DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_PFLANZEN, MENGE_MAX, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
     NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
@@ -143,8 +144,15 @@ def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict
     zone = raw.get("zone") or ""
     if zone and zone not in zonen:
         raise GartenFehler("Element: Zone gibt es nicht")
-    return {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
-            "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
+    out = {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
+           "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
+    try:
+        inn = _innen.clean_innen(raw.get("innen"), typ, b, t, strict)
+    except _innen.GartenFehler as err:
+        raise GartenFehler(str(err)) from None
+    if inn is not None:
+        out["innen"] = inn
+    return out
 
 
 def clean_leitung(raw: Any, breite: float, tiefe: float, zonen: set[str], ids: set[str]) -> dict[str, Any]:

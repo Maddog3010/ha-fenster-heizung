@@ -21,6 +21,30 @@ FLAECHEN = {"gemuesefeld", "blumenbeet", "kraeuterspirale", "rasen", "erdbeerbee
 
 Fn = Callable[[dict[str, Any], dict[str, Any]], str]
 
+# Höhe der Erde in Beeten, auf der die Tropfschläuche aus der Großansicht liegen
+INNEN_Z = {"hochbeet": 0.82, "fruehbeet": 0.5, "gemuesefeld": 0.28, "erdbeerbeet": 0.28, "kartoffelbeet": 0.28, "kraeuterbeet": 0.28,
+           "moorbeet": 0.28, "staudenbeet": 0.06, "blumenbeet": 0.06}
+
+
+def _reihen(e: dict[str, Any], s: dict[str, Any]) -> str:
+    """Tropfschläuche aus der Verlegung (``innen``) auf dem Beet in der normalen Szene."""
+    x, y, w, d, *_ = _geo(e)
+    n, z = int(e["innen"].get("reihen", 1)), INNEN_Z[e["typ"]]
+    if s.get("snow") or n < 1:
+        return ""
+    out = ""
+    for i in range(n):
+        if w >= d:
+            ly = y + d * (i + 0.5) / n
+            pts = [(x + 0.15, ly), (x + w - 0.15, ly)]
+        else:
+            lx = x + w * (i + 0.5) / n
+            pts = [(lx, y + 0.15), (lx, y + d - 0.15)]
+        sp = [L.P(px, py, z) for px, py in pts]
+        out += f'<path d="M{sp[0][0]:.1f} {sp[0][1]:.1f} L{sp[1][0]:.1f} {sp[1][1]:.1f}" stroke="#3a3f45" stroke-width="2" stroke-linecap="round" opacity=".75"/>'
+    return f'<g class="gakreihen" pointer-events="none">{out}</g>'
+
+
 
 def _wd(e: dict[str, Any]) -> tuple[float, float]:
     """Breite und Tiefe so, wie sie in der Schrägansicht liegen (bei 90/270 Grad vertauscht)."""
@@ -263,6 +287,8 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
             inner = MAP.get(e["typ"], _fallback)(e, s)
         except Exception:  # noqa: BLE001 - ein einzelnes Element darf die Szene nie verhindern
             inner = _fallback(e, s)
+        if e.get("innen") and e["typ"] in INNEN_Z:
+            inner += _reihen(e, s)
         name = html.escape(str(e.get("name") or (kat.get(e["typ"]) or {}).get("name") or e["typ"]), quote=True)
         return (f'<g class="gakel gaisoel" data-act="gaxkel" data-id="{html.escape(str(e["id"]), quote=True)}" tabindex="0" role="button" '
                 f'aria-label="{name}"><title>{name}</title>{inner}</g>')
