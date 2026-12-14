@@ -3373,8 +3373,44 @@ async def ws_garten_check(hass: HomeAssistant, connection, msg: dict) -> None:
     await _garten_do(hass, connection, msg, lambda m: m.async_check())
 
 
+def _garten2(hass: HomeAssistant):
+    return hass.data.get(DOMAIN, {}).get("garten2")
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_get"})
+@websocket_api.async_response
+async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Der neue Garten (Datenmodell 2) samt Katalog. Der Katalog ist schreibgeschützt."""
+    from .garten2.katalog import GRUPPEN, katalog_liste
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_set", vol.Required("garten"): dict})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_garten2_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Speichert den ganzen Garten, aber nur mit gültigen Daten. Ungültiges ändert nichts."""
+    from .garten2.pruefen import GartenFehler
+    _who(connection)
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    try:
+        res = await g.async_set(msg["garten"])
+    except GartenFehler as err:
+        connection.send_error(msg["id"], "invalid_input", f"Garten: {err}")
+        return
+    connection.send_result(msg["id"], {"garten": res})
+
+
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
+        ws_garten2_get, ws_garten2_set,
         ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
