@@ -1,0 +1,200 @@
+"""Prüfung aller Eingaben des neuen Gartens (Modul 10, Datenmodell 2). Ohne Home-Assistant-Importe.
+
+Streng (``strict=True``) bei Eingaben von außen: der erste Fehler wirft ``GartenFehler``, nichts wird halb übernommen.
+Nachsichtig (``strict=False``) beim Lesen gespeicherter Daten: kaputte Einträge fallen weg, der Rest bleibt.
+"""
+from __future__ import annotations
+
+import math
+import re
+from typing import Any
+
+from .katalog import KATALOG
+from .model import (
+    DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
+    NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
+)
+
+ID_RE = re.compile(r"^[a-z0-9_]{1,24}$")
+ENTITY_RE = re.compile(r"^(switch|valve|input_boolean)\.[a-z0-9_]{1,80}$")
+_CTRL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+class GartenFehler(ValueError):
+    """Eine Eingabe des Gartens ist ungültig."""
+
+
+def _zahl(v: Any, name: str, lo: float, hi: float) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise GartenFehler(f"{name}: Zahl erwartet")
+    f = float(v)
+    if not math.isfinite(f):
+        raise GartenFehler(f"{name}: keine gültige Zahl")
+    if f < lo or f > hi:
+        raise GartenFehler(f"{name}: erlaubt sind {lo:g} bis {hi:g}")
+    return f
+
+
+def clean_text(v: Any, name: str = "Text", maxlen: int = NAME_MAX) -> str:
+    if v is None:
+        return ""
+    if not isinstance(v, str):
+        raise GartenFehler(f"{name}: Text erwartet")
+    return _CTRL.sub("", v).strip()[:maxlen]
+
+
+def _id(v: Any, name: str) -> str:
+    if not isinstance(v, str) or not ID_RE.match(v):
+        raise GartenFehler(f"{name}: ungültige Kennung")
+    return v
+
+
+def clean_zone(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise GartenFehler("Zone: Objekt erwartet")
+    zid = _id(raw.get("id"), "Zone")
+    name = clean_text(raw.get("name"), "Zonenname")
+    if not name:
+        raise GartenFehler("Zone: Name fehlt")
+    ventil = raw.get("ventil") or ""
+    if ventil and (not isinstance(ventil, str) or not ENTITY_RE.match(ventil)):
+        raise GartenFehler("Zone: Ventil muss ein Schalter, ein Ventil oder ein Eingabe-Schalter sein")
+    return {"id": zid, "name": name, "ventil": ventil}
+
+
+def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str]) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise GartenFehler("Element: Objekt erwartet")
+    eid = _id(raw.get("id"), "Element")
+    typ = raw.get("typ")
+    if not isinstance(typ, str) or typ not in KATALOG:
+        raise GartenFehler("Element: unbekannter Typ")
+    kat = KATALOG[typ]
+    b = raster(_zahl(raw.get("b", kat["b"]), "Breite", 0.1, GARTEN_MAX))
+    t = raster(_zahl(raw.get("t", kat["t"]), "Tiefe", 0.1, GARTEN_MAX))
+    x = raster(_zahl(raw.get("x"), "Position x", 0.0, breite))
+    y = raster(_zahl(raw.get("y"), "Position y", 0.0, tiefe))
+    if x + b > breite + 1e-6 or y + t > tiefe + 1e-6:
+        raise GartenFehler("Element: liegt nicht ganz im Grundstück")
+    dr = raw.get("drehung", 0)
+    dr = int(_zahl(dr, "Drehung", 0, 359))
+    if dr % DREHUNG_SCHRITT:
+        raise GartenFehler(f"Drehung: nur in {DREHUNG_SCHRITT}-Grad-Schritten")
+    zone = raw.get("zone") or ""
+    if zone and zone not in zonen:
+        raise GartenFehler("Element: Zone gibt es nicht")
+    return {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name")}
+
+
+def clean_leitung(raw: Any, breite: float, tiefe: float, zonen: set[str], ids: set[str]) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise GartenFehler("Leitung: Objekt erwartet")
+    lid = _id(raw.get("id"), "Leitung")
+    art = raw.get("art")
+    if art not in LEITUNG_ARTEN:
+        raise GartenFehler("Leitung: Art muss haupt, zone oder abzweig sein")
+    verl = raw.get("verlegung", "unter")
+    if verl not in VERLEGUNG:
+        raise GartenFehler("Leitung: Verlegung muss ober oder unter sein")
+    mat = raw.get("material", "pe25")
+    if mat not in MATERIAL:
+        raise GartenFehler("Leitung: unbekanntes Material")
+    tiefe_l = 0.0 if verl == "ober" else raster(_zahl(raw.get("tiefe", 0.3), "Tiefe", 0.0, TIEFE_MAX))
+    pts = raw.get("punkte")
+    if not isinstance(pts, list) or not 2 <= len(pts) <= MAX_PUNKTE:
+        raise GartenFehler(f"Leitung: 2 bis {MAX_PUNKTE} Punkte erwartet")
+    punkte = []
+    for p in pts:
+        if not isinstance(p, (list, tuple)) or len(p) != 2:
+            raise GartenFehler("Leitung: Punkt muss [x, y] sein")
+        punkte.append([raster(_zahl(p[0], "Punkt x", 0.0, breite)), raster(_zahl(p[1], "Punkt y", 0.0, tiefe))])
+    zone = raw.get("zone") or ""
+    if zone and zone not in zonen:
+        raise GartenFehler("Leitung: Zone gibt es nicht")
+    ends = {}
+    for k in ("von", "nach"):
+        v = raw.get(k) or ""
+        if v and (not isinstance(v, str) or v not in ids):
+            raise GartenFehler(f"Leitung: {k} verweist auf kein Element")
+        ends[k] = v
+    return {"id": lid, "art": art, "verlegung": verl, "material": mat, "tiefe": tiefe_l, "zone": zone, "punkte": punkte, **ends}
+
+
+def _eindeutig(items: list[dict[str, Any]], was: str) -> None:
+    seen: set[str] = set()
+    for i in items:
+        if i["id"] in seen:
+            raise GartenFehler(f"{was}: Kennung {i['id']} kommt doppelt vor")
+        seen.add(i["id"])
+
+
+def _streng(raw: dict[str, Any]) -> dict[str, Any]:
+    if raw.get("version") != VERSION:
+        raise GartenFehler("Garten: Datenmodell Version 2 erwartet")
+    g = raw.get("garten")
+    if not isinstance(g, dict):
+        raise GartenFehler("Garten: Angaben zum Grundstück fehlen")
+    breite = raster(_zahl(g.get("breite"), "Breite des Grundstücks", GARTEN_MIN, GARTEN_MAX))
+    tiefe = raster(_zahl(g.get("tiefe"), "Tiefe des Grundstücks", GARTEN_MIN, GARTEN_MAX))
+    saison = g.get("saison", "auto")
+    if saison not in SAISONS:
+        raise GartenFehler("Garten: unbekannte Jahreszeit")
+    zr, er, lr = raw.get("zonen", []), raw.get("elemente", []), raw.get("leitungen", [])
+    if not isinstance(zr, list) or not isinstance(er, list) or not isinstance(lr, list):
+        raise GartenFehler("Garten: Listen erwartet")
+    if len(zr) > MAX_ZONEN:
+        raise GartenFehler(f"Garten: höchstens {MAX_ZONEN} Zonen")
+    if len(er) > MAX_ELEMENTE:
+        raise GartenFehler(f"Garten: höchstens {MAX_ELEMENTE} Elemente")
+    if len(lr) > MAX_LEITUNGEN:
+        raise GartenFehler(f"Garten: höchstens {MAX_LEITUNGEN} Leitungen")
+    zonen = [clean_zone(z) for z in zr]
+    _eindeutig(zonen, "Zonen")
+    zids = {z["id"] for z in zonen}
+    elemente = [clean_element(e, breite, tiefe, zids) for e in er]
+    _eindeutig(elemente, "Elemente")
+    eids = {e["id"] for e in elemente}
+    leitungen = [clean_leitung(x, breite, tiefe, zids, eids) for x in lr]
+    _eindeutig(leitungen, "Leitungen")
+    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+
+
+def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Prüft einen ganzen Garten. Streng: Fehler werfen. Nachsichtig: Kaputtes fällt weg, nie eine Ausnahme."""
+    if strict:
+        if not isinstance(raw, dict):
+            raise GartenFehler("Garten: Objekt erwartet")
+        return _streng(raw)
+    if not isinstance(raw, dict) or raw.get("version") != VERSION:
+        return leerer_garten()
+    g = raw.get("garten") if isinstance(raw.get("garten"), dict) else {}
+    try:
+        breite = raster(_zahl(g.get("breite"), "b", GARTEN_MIN, GARTEN_MAX))
+        tiefe = raster(_zahl(g.get("tiefe"), "t", GARTEN_MIN, GARTEN_MAX))
+    except GartenFehler:
+        breite, tiefe = 22.0, 15.0
+    saison = g.get("saison") if g.get("saison") in SAISONS else "auto"
+    out = leerer_garten(breite, tiefe)
+    out["garten"]["saison"] = saison
+
+    def lese(key: str, fn, limit: int, *extra) -> list[dict[str, Any]]:
+        res: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        lst = raw.get(key)
+        for item in (lst if isinstance(lst, list) else [])[:limit]:
+            try:
+                c = fn(item, *extra)
+            except GartenFehler:
+                continue
+            if c["id"] in seen:
+                continue
+            seen.add(c["id"])
+            res.append(c)
+        return res
+
+    out["zonen"] = lese("zonen", clean_zone, MAX_ZONEN)
+    zids = {z["id"] for z in out["zonen"]}
+    out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids)
+    eids = {e["id"] for e in out["elemente"]}
+    out["leitungen"] = lese("leitungen", clean_leitung, MAX_LEITUNGEN, breite, tiefe, zids, eids)
+    return out

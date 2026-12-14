@@ -1,0 +1,167 @@
+"""Tests für das neue Garten-Datenmodell (garten2: Katalog, Prüfung; Modul 10 Build 14) ohne Home Assistant."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import sys
+import types
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "garten2"
+_pkg = types.ModuleType("garten2_t")
+_pkg.__path__ = [str(ROOT)]
+sys.modules["garten2_t"] = _pkg
+for _n in ("katalog", "model", "pruefen"):
+    _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
+    _m = importlib.util.module_from_spec(_s)
+    sys.modules[f"garten2_t.{_n}"] = _m
+    _s.loader.exec_module(_m)
+katalog = sys.modules["garten2_t.katalog"]
+model = sys.modules["garten2_t.model"]
+p = sys.modules["garten2_t.pruefen"]
+
+
+def gut() -> dict:
+    return {
+        "version": 2, "garten": {"breite": 22, "tiefe": 15, "saison": "auto"},
+        "zonen": [{"id": "z2", "name": "Gemüsefeld", "ventil": "switch.ventil_2"}],
+        "elemente": [
+            {"id": "e1", "typ": "gemuesefeld", "x": 1.5, "y": 8.4, "b": 9, "t": 5.5, "zone": "z2"},
+            {"id": "e2", "typ": "getrieberegner", "x": 3.2, "y": 8.0, "zone": "z2"},
+        ],
+        "leitungen": [{"id": "l1", "art": "zone", "verlegung": "unter", "zone": "z2", "tiefe": 0.3, "material": "pe25",
+                       "punkte": [[11.2, 8], [3.2, 8]], "von": "e1", "nach": "e2"}],
+    }
+
+
+# ---- Katalog
+def test_katalog_hat_120_elemente_in_fuenf_gruppen():
+    assert len(katalog.KATALOG) == 120
+    assert katalog.gruppe_count() == {"gebaeude": 14, "pflanzen": 38, "technik": 34, "ausstattung": 24, "wege": 10}
+
+
+def test_katalog_eintraege_vollstaendig_und_sinnvoll():
+    for k, e in katalog.KATALOG.items():
+        assert e["typ"] == k and e["name"]
+        assert e["gruppe"] in katalog.GRUPPEN and e["art"] in katalog.ARTEN
+        assert 0 < e["b"] <= 12 and 0 < e["t"] <= 12
+        assert isinstance(e["basis"], bool) and isinstance(e["wasser"], bool)
+
+
+def test_katalog_liste_ohne_sponsor_nur_basis():
+    basis = katalog.katalog_liste(False)
+    assert basis and all(e["basis"] for e in basis) and len(basis) < 120
+    assert len(katalog.katalog_liste(True)) == 120
+
+
+# ---- Modell
+def test_raster_rundet_auf_zehn_zentimeter():
+    assert model.raster(1.54) == 1.5 and model.raster(1.56) == 1.6 and model.raster(0.04) == 0.0
+
+
+def test_leerer_garten_ist_gueltig():
+    assert p.clean_garten(model.leerer_garten())["elemente"] == []
+
+
+# ---- Streng
+def test_gueltiger_garten_wird_uebernommen():
+    g = p.clean_garten(gut())
+    assert g["elemente"][1]["b"] == 0.3 and g["leitungen"][0]["punkte"][0] == [11.2, 8.0]
+
+
+def test_eingabe_wird_aufs_raster_gerundet():
+    d = gut(); d["elemente"][0]["x"] = 1.54
+    assert p.clean_garten(d)["elemente"][0]["x"] == 1.5
+
+
+@pytest.mark.parametrize("aendern", [
+    lambda d: d.update(version=1),
+    lambda d: d["garten"].update(breite=2),
+    lambda d: d["garten"].update(breite=float("nan")),
+    lambda d: d["garten"].update(saison="regen"),
+    lambda d: d["elemente"][0].update(typ="ufo"),
+    lambda d: d["elemente"][0].update(x=-1),
+    lambda d: d["elemente"][0].update(x=20),               # ragt über den Rand
+    lambda d: d["elemente"][0].update(x=True),
+    lambda d: d["elemente"][0].update(drehung=10),
+    lambda d: d["elemente"][0].update(zone="z9"),
+    lambda d: d["elemente"][0].update(id="Große ID"),
+    lambda d: d["elemente"][1].update(id="e1"),            # doppelte Kennung
+    lambda d: d["zonen"][0].update(ventil="light.lampe"),
+    lambda d: d["zonen"][0].update(name="  "),
+    lambda d: d["leitungen"][0].update(art="gross"),
+    lambda d: d["leitungen"][0].update(material="gold"),
+    lambda d: d["leitungen"][0].update(punkte=[[1, 1]]),
+    lambda d: d["leitungen"][0].update(punkte=[[1, 1], [50, 1]]),
+    lambda d: d["leitungen"][0].update(tiefe=9),
+    lambda d: d["leitungen"][0].update(von="e9"),
+    lambda d: d["leitungen"][0].update(zone="z9"),
+])
+def test_streng_lehnt_falsche_eingaben_ab(aendern):
+    d = gut(); aendern(d)
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(d)
+
+
+def test_grenzen_der_anzahl():
+    d = gut(); d["elemente"] = [{"id": f"a{i}", "typ": "tropfer", "x": 1, "y": 1} for i in range(model.MAX_ELEMENTE + 1)]
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(d)
+    d = gut(); d["zonen"] = [{"id": f"z{i}", "name": "Z", "ventil": ""} for i in range(model.MAX_ZONEN + 1)]
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(d)
+
+
+@pytest.mark.parametrize("roh", [None, 5, "x", [], {}])
+def test_streng_lehnt_kein_objekt_ab(roh):
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(roh)
+
+
+def test_oberirdische_leitung_hat_keine_tiefe():
+    d = gut(); d["leitungen"][0].update(verlegung="ober", tiefe=0.5)
+    assert p.clean_garten(d)["leitungen"][0]["tiefe"] == 0.0
+
+
+def test_text_ohne_steuerzeichen_und_gekuerzt():
+    d = gut(); d["elemente"][0]["name"] = "Beet\x00\x1f " + "x" * 100
+    n = p.clean_garten(d)["elemente"][0]["name"]
+    assert "\x00" not in n and len(n) == model.NAME_MAX
+
+
+# ---- Nachsichtig (gespeicherte Daten)
+@pytest.mark.parametrize("roh", [None, 5, "x", [], {}, {"version": 1}, {"version": 2}])
+def test_nachsichtig_wirft_nie_und_liefert_leeren_garten(roh):
+    g = p.clean_garten(roh, strict=False)
+    assert g["version"] == 2 and g["elemente"] == [] and g["leitungen"] == []
+
+
+def test_nachsichtig_behaelt_gutes_und_wirft_kaputtes_weg():
+    d = gut()
+    d["elemente"].append({"id": "kaputt", "typ": "ufo", "x": 1, "y": 1})
+    d["elemente"].append("kein objekt")
+    d["elemente"].append({"id": "e1", "typ": "tropfer", "x": 1, "y": 1})      # doppelte Kennung
+    d["leitungen"].append({"id": "l2", "art": "zone", "punkte": [[1, 1]]})    # zu wenige Punkte
+    g = p.clean_garten(d, strict=False)
+    assert [e["id"] for e in g["elemente"]] == ["e1", "e2"]
+    assert [x["id"] for x in g["leitungen"]] == ["l1"]
+
+
+def test_nachsichtig_kappt_zu_viele_elemente():
+    d = gut(); d["elemente"] = [{"id": f"a{i}", "typ": "tropfer", "x": 1, "y": 1} for i in range(model.MAX_ELEMENTE + 50)]
+    assert len(p.clean_garten(d, strict=False)["elemente"]) == model.MAX_ELEMENTE
+
+
+def test_nachsichtig_kaputte_groesse_faellt_auf_standard():
+    d = gut(); d["garten"]["breite"] = "viel"
+    g = p.clean_garten(d, strict=False)
+    assert g["garten"]["breite"] == 22.0
+
+
+# ---- Verbindung zu Modul 0 ist weg
+def test_grundriss_hat_keine_gartenebene_mehr():
+    base = pathlib.Path(__file__).resolve().parents[1]
+    assert not (base / "frontend-src" / "parts" / "12n5-garten-grundriss.js").exists()
+    optik = (base / "frontend-src" / "parts" / "12m3-grundriss-optik.js").read_text(encoding="utf-8")
+    assert "_gaPlanSvg" not in optik
