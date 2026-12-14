@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik", "pflanzplan"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -704,3 +704,19 @@ def test_unterzonen_im_garten():
     g["zonen"][-1] = {"id": "z5", "name": "Fehlt", "teil_von": "zz"}
     with pytest.raises(p.GartenFehler):
         p.clean_garten(g)
+
+
+# ---- Pflanzplan (Build 39) ----
+def test_pflanzplan_bedarf_und_laufzeit():
+    pp = sys.modules["garten2_t.pflanzplan"]
+    assert pp.bedarf_je_pflanze("tomate") == 2.0 and 0.2 < pp.bedarf_je_pflanze("salat") < 0.5 and pp.bedarf_je_pflanze("gibtsnicht") == 0
+    assert pp.bedarf_je_pflanze("apfel") <= 2.0 * 8 if "apfel" in sys.modules["garten2_t.pflanzen"].PFLANZEN else True
+    g = {"garten": {"breite": 20, "tiefe": 10}, "zonen": [{"id": "z1", "name": "Beet", "ventil": "switch.v1"}],
+         "elemente": [{"id": "b", "typ": "hochbeet", "zone": "z1", "pflanzen": [{"pflanze": "tomate", "menge": 6}, {"pflanze": "salat", "menge": 9}]},
+                      {"id": "c", "typ": "hochbeet", "zone": "", "pflanzen": [{"pflanze": "tomate", "menge": 1}]}], "leitungen": []}
+    r = pp.plan(g, {"z1": 1.6})
+    b = next(x for x in r["beete"] if x["id"] == "b")
+    assert b["summe"] == round(12 + 9 * pp.bedarf_je_pflanze("salat"), 1)
+    z = r["zonen"][0]
+    assert z["zone"] == "z1" and z["minuten"] == -(-z["liter"] // 1.6) and len(r["zonen"]) == 1
+    assert pp.plan(g, {})["zonen"][0]["minuten"] is None

@@ -21,6 +21,7 @@ Oben stehen reine Rechenfunktionen ohne Home-Assistant-Importe (testbar), unten 
 from __future__ import annotations
 
 import logging
+import math
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -169,7 +170,7 @@ def empty_state() -> dict[str, Any]:
             "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {},
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
             "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {},
-            "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}, "regen": dict(REGEN_DEFAULT), "regen_mode": ""}
+            "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}, "regen": dict(REGEN_DEFAULT), "regen_mode": "", "klima": []}
 
 
 def _b36(n: int) -> str:
@@ -703,6 +704,90 @@ def clean_regen(raw: Any, strict: bool = True) -> dict[str, Any]:
     return out
 
 
+KLIMA_MAX = 3
+_TEMP = re.compile(r"^(sensor|input_number)\.[a-z0-9_]{1,200}$")
+_FAN = re.compile(r"^(switch|fan|input_boolean)\.[a-z0-9_]{1,200}$")
+_COVER = re.compile(r"^cover\.[a-z0-9_]{1,200}$")
+KLIMA_DEFAULT = {"on": False, "name": "Gewächshaus", "temp": "", "feuchte": "", "luefter": "", "nebel": "", "schatten": "",
+                 "luefter_an": 26.0, "luefter_aus": 24.0, "nebel_ab": 30.0, "nebel_min": 4, "nebel_pause": 30, "feuchte_max": 85,
+                 "schatten_zu": 32.0, "schatten_auf": 28.0}
+
+
+def clean_klima(raw: Any, strict: bool = True) -> list[dict[str, Any]]:
+    """Gewächshaus-Klima: bis zu drei Gewächshäuser mit Temperatur, Feuchte, Lüfter, Nebelventil und Beschattung."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        if strict:
+            raise GartenFehler("Klima: Liste erwartet")
+        return []
+    if len(raw) > KLIMA_MAX and strict:
+        raise GartenFehler(f"Klima: höchstens {KLIMA_MAX} Gewächshäuser")
+    out = []
+    for i, r in enumerate(raw[:KLIMA_MAX]):
+        if not isinstance(r, dict):
+            if strict:
+                raise GartenFehler("Klima: Objekt erwartet")
+            continue
+        c = dict(KLIMA_DEFAULT)
+        c["id"] = str(r.get("id") or f"k{i + 1}")[:12]
+        c["name"] = str(r.get("name") or "Gewächshaus").strip()[:40] or "Gewächshaus"
+        for key, rx, name in (("temp", _TEMP, "Temperatur-Sensor"), ("feuchte", _TEMP, "Feuchte-Sensor"), ("luefter", _FAN, "Lüfter"),
+                              ("nebel", _ENT, "Nebelventil"), ("schatten", _COVER, "Beschattung")):
+            v = str(r.get(key) or "").strip()
+            if v and not rx.match(v):
+                if strict:
+                    raise GartenFehler(f"Klima: {name} passt nicht")
+                v = ""
+            c[key] = v
+        c["luefter_an"] = _fnum(r.get("luefter_an", 26), 10, 45, "Lüfter an ab (°C)", strict, 26.0)
+        c["luefter_aus"] = _fnum(r.get("luefter_aus", 24), 5, 44, "Lüfter aus unter (°C)", strict, 24.0)
+        c["nebel_ab"] = _fnum(r.get("nebel_ab", 30), 15, 45, "Nebel ab (°C)", strict, 30.0)
+        c["nebel_min"] = int(_fnum(r.get("nebel_min", 4), 1, 15, "Nebel je Stoß (Minuten)", strict, 4))
+        c["nebel_pause"] = int(_fnum(r.get("nebel_pause", 30), 10, 240, "Nebel Pause (Minuten)", strict, 30))
+        c["feuchte_max"] = int(_fnum(r.get("feuchte_max", 85), 40, 100, "Kein Nebel über Feuchte (%)", strict, 85))
+        c["schatten_zu"] = _fnum(r.get("schatten_zu", 32), 15, 50, "Schatten zu ab (°C)", strict, 32.0)
+        c["schatten_auf"] = _fnum(r.get("schatten_auf", 28), 10, 49, "Schatten auf unter (°C)", strict, 28.0)
+        for hi, lo, txt in (("luefter_an", "luefter_aus", "Lüfter"), ("schatten_zu", "schatten_auf", "Beschattung")):
+            if c[lo] >= c[hi]:
+                if strict:
+                    raise GartenFehler(f"Klima: beim {txt} muss der Aus-Wert unter dem An-Wert liegen")
+                c[lo] = c[hi] - 1
+        c["on"] = bool(r.get("on")) and bool(c["temp"])
+        if strict and r.get("on") and not c["temp"]:
+            raise GartenFehler("Klima: ohne Temperatur-Sensor lässt es sich nicht einschalten")
+        out.append(c)
+    return out
+
+
+def klima_plan(c: dict[str, Any], t: float | None, h: float | None, luefter_an: bool, nebel_an: bool, nebel_bis: float,
+               nebel_frei_ab: float, schatten_zu: bool | None, now: float, gesperrt: bool) -> dict[str, Any]:
+    """Was das Gewächshaus jetzt tun soll. Reine Funktion; None heißt: nicht ändern."""
+    out: dict[str, Any] = {"luefter": None, "nebel": None, "schatten": None, "nebel_bis": nebel_bis}
+    if t is None:
+        if nebel_an:
+            out["nebel"] = False       # ohne Messwert nie nebeln
+        return out
+    if c["luefter"]:
+        if t >= c["luefter_an"] and not luefter_an:
+            out["luefter"] = True
+        elif t <= c["luefter_aus"] and luefter_an:
+            out["luefter"] = False
+    if c["nebel"]:
+        zu_feucht = h is not None and h >= c["feuchte_max"]
+        if nebel_an and (now >= nebel_bis or gesperrt or t < c["nebel_ab"] - 2 or zu_feucht):
+            out["nebel"] = False
+        elif not nebel_an and not gesperrt and t >= c["nebel_ab"] and not zu_feucht and now >= nebel_frei_ab:
+            out["nebel"] = True
+            out["nebel_bis"] = now + c["nebel_min"] * 60
+    if c["schatten"] and schatten_zu is not None:
+        if t >= c["schatten_zu"] and not schatten_zu:
+            out["schatten"] = True
+        elif t <= c["schatten_auf"] and schatten_zu:
+            out["schatten"] = False
+    return out
+
+
 def regen_ziel(level: float | None, mode: str, unter: float, ueber: float) -> str:
     """Welche Quelle gewählt werden soll: "netz" unter der Schwelle, "regen" darüber, dazwischen bleibt es (Hysterese)."""
     if level is None:
@@ -891,6 +976,7 @@ def clean_state(raw: Any) -> dict[str, Any]:
     st["light"] = clean_light(raw.get("light"), strict=False)
     st["regen"] = clean_regen(raw.get("regen"), strict=False)
     st["regen_mode"] = raw.get("regen_mode") if raw.get("regen_mode") in ("netz", "regen") else ""
+    st["klima"] = clean_klima(raw.get("klima"), strict=False)
     st["winter"] = clean_winter(raw.get("winter"), strict=False)
     al = raw.get("alerts")
     svc = str(al.get("svc") or "").strip() if isinstance(al, dict) else ""
@@ -1010,6 +1096,7 @@ class GartenManager:
         self._quiet_until = 0.0
         self._regen_block = ""          # Umschaltventil Zisterne/Trinkwasser hat nicht zurückgemeldet
         self._regen_pending: dict[str, Any] | None = None
+        self._klima: dict[str, dict[str, float]] = {}      # je Gewächshaus: Nebel bis, Nebel wieder frei ab
         self._leak_last = 0.0
         self._alert_last: dict[str, float] = {}
         self._wx_last = 0.0
@@ -1030,7 +1117,7 @@ class GartenManager:
         self.st = clean_state(await self._store.async_load())
         gap = time.time() - self.st["wx_t"] if self.st["wx_t"] else 0.0
         self._wx_gap_until = time.time() + 86400 if gap > WX_GAP_S else 0.0   # 24 Stunden lang auf die Lücke hinweisen
-        await self._close_all("Start von Home Assistant")
+        await self._close_all("Start von Home Assistant")          # schließt auch die Nebel im Gewächshaus
         self._restore_queue(time.time())
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
 
@@ -1182,6 +1269,13 @@ class GartenManager:
         for z in list(self.st["zones"]):
             if z["id"] in self.runs or is_on_state(self._state(z["entity"])):
                 await self._end(z, why)
+        for c in self.st.get("klima") or []:          # auch die Nebel im Gewächshaus
+            if c["nebel"] and is_on_state(self._state(c["nebel"])):
+                try:
+                    await self._schalte(c["nebel"], False)
+                except Exception:  # noqa: BLE001
+                    _LOGGER.warning("Garten: Nebel %s ließ sich nicht schließen", c["nebel"], exc_info=True)
+                self._klima.get(c["id"], {})["bis"] = 0.0
         await self._pump_off_now()
 
     # ---- Wassermelder (Not-Aus)
@@ -1229,6 +1323,47 @@ class GartenManager:
                 await self.hass.services.async_call(dom, name, {"title": title, "message": message})
             except Exception:  # noqa: BLE001 - Push ist Beigabe, ein Fehler darf nichts aufhalten
                 _LOGGER.warning("Garten: Push über %s nicht gesendet", svc, exc_info=True)
+
+    def _num(self, entity: str) -> float | None:
+        s = self.hass.states.get(entity) if entity else None
+        try:
+            v = float(s.state) if s is not None else None
+        except (TypeError, ValueError):
+            return None
+        return v if v is not None and math.isfinite(v) else None
+
+    async def _schalte(self, entity: str, on: bool) -> None:
+        if entity.startswith("cover."):
+            await self.hass.services.async_call("cover", "close_cover" if on else "open_cover", {"entity_id": entity}, blocking=True)
+            return
+        dom, svc = service_for(entity, on)
+        await self.hass.services.async_call(dom, svc, {"entity_id": entity}, blocking=True)
+
+    async def _klima_tick(self, now: float) -> None:
+        """Gewächshaus-Klima: Lüfter, Nebelstöße und Beschattung nach Temperatur und Feuchte. Nebel nie bei Sperre oder Winterpause."""
+        # ohne Nebenwirkung lesen: _melder_blocked() würde die Melder-Erkennung im selben Takt vorwegnehmen
+        gesperrt = bool(self._melder_wet) or now < self._melder_free or bool(self._regen_block) or bool(self._winter_now()) or self.st["pause_until"] > now
+        for c in self.st["klima"]:
+            k = self._klima.setdefault(c["id"], {"bis": 0.0, "frei": 0.0})
+            neb_an = bool(c["nebel"]) and is_on_state(self._state(c["nebel"]))
+            if not c["on"]:
+                if neb_an and k["bis"]:
+                    await self._schalte(c["nebel"], False)
+                k["bis"] = 0.0
+                continue
+            sch = self._state(c["schatten"]) if c["schatten"] else None
+            plan = klima_plan(c, self._num(c["temp"]), self._num(c["feuchte"]), is_on_state(self._state(c["luefter"])) if c["luefter"] else False,
+                              neb_an, k["bis"] or now, k["frei"], None if sch in (None, "unavailable", "unknown") else sch in ("closed", "closing"), now, gesperrt)
+            if plan["luefter"] is not None:
+                await self._schalte(c["luefter"], plan["luefter"])
+            if plan["nebel"] is True:
+                await self._schalte(c["nebel"], True)
+                k["bis"] = plan["nebel_bis"]
+            elif plan["nebel"] is False:
+                await self._schalte(c["nebel"], False)
+                k["bis"], k["frei"] = 0.0, now + c["nebel_pause"] * 60
+            if plan["schatten"] is not None:
+                await self._schalte(c["schatten"], plan["schatten"])
 
     async def _regen_tick(self, now: float) -> None:
         """Regenwasser zuerst: bei niedrigem Füllstand aufs Netz umschalten, darüber zurück. Prüft die Rückmeldung des Ventils."""
@@ -1479,6 +1614,10 @@ class GartenManager:
                         await self._end(z, f"Füllstand erreicht ({_n(v, 1)})")
                     except Exception:  # noqa: BLE001
                         _LOGGER.warning("Garten: Ende von %s fehlgeschlagen", zid, exc_info=True)
+        try:
+            await self._klima_tick(now)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Gewächshaus-Klima fehlgeschlagen", exc_info=True)
         try:
             await self._regen_tick(now)
         except Exception:  # noqa: BLE001
@@ -1778,7 +1917,10 @@ class GartenManager:
                 "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
                 "pump": self.st["pump"], "pump_on": self._pump_is_on(), "melder": self.st["melder"], "melder_wet": list(self._melder_wet),
                 "melder_block": self._melder_blocked(now), "regen": {**self.st["regen"], "mode": self.st["regen_mode"], "block": self._regen_block,
-                "level": self._reading(self.st["regen"]["sensor"]) if self.st["regen"]["sensor"] else None}, "water": self.st["water"], "warn": self.st["warn"],
+                "level": self._reading(self.st["regen"]["sensor"]) if self.st["regen"]["sensor"] else None},
+                "klima": [{**c, "t": self._num(c["temp"]), "h": self._num(c["feuchte"]), "luefter_on": is_on_state(self._state(c["luefter"])) if c["luefter"] else None,
+                           "nebel_on": is_on_state(self._state(c["nebel"])) if c["nebel"] else None, "schatten_state": self._state(c["schatten"]) if c["schatten"] else None,
+                           "nebel_frei": self._klima.get(c["id"], {}).get("frei", 0.0)} for c in self.st["klima"]], "water": self.st["water"], "warn": self.st["warn"],
                 "cost": money_sum(self.st["cost"], nl.date()), "flex_opts": list(FLEX_OPTS),
                 "water_src": self._price_ct("wasser"), "light": self.st["light"], "filter_h": self.st["filter_h"],
                 "hours": {"total": round(self.st["hours"]["total"], 1), "since": round(self.st["hours"]["since"], 1)},
@@ -1832,7 +1974,7 @@ class GartenManager:
 
     async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
                          melder: Any = None, water: Any = None, warn: Any = None, light: Any = None,
-                         filter_h: Any = None, winter: Any = None, alerts: Any = None, regen: Any = None) -> dict[str, Any]:
+                         filter_h: Any = None, winter: Any = None, alerts: Any = None, regen: Any = None, klima: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -1880,6 +2022,17 @@ class GartenManager:
                 raise GartenFehler("Das Umschaltventil darf kein Zonen-Ventil und nicht die Pumpe sein")
             self.st["regen"] = new
             self._regen_pending, self._regen_block = None, ""
+        if klima is not None:
+            new_k = clean_klima(klima)
+            used = {z["entity"] for z in self.st["zones"]} | {self.st["pump"]["entity"], self.st["regen"]["ventil"]}
+            for c in new_k:
+                if c["nebel"] and c["nebel"] in used:
+                    raise GartenFehler("Das Nebelventil darf kein Zonen-Ventil, nicht die Pumpe und nicht das Umschaltventil sein")
+            for c in self.st["klima"]:          # entfernte oder ausgeschaltete Nebel schließen
+                still = next((x for x in new_k if x["id"] == c["id"] and x["on"] and x["nebel"] == c["nebel"]), None)
+                if c["nebel"] and still is None and is_on_state(self._state(c["nebel"])):
+                    await self._schalte(c["nebel"], False)
+            self.st["klima"] = new_k
         if filter_h is not None:
             try:
                 fh = int(filter_h)
