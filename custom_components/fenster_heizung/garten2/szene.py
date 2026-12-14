@@ -305,7 +305,7 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
         zk = (zonen.get(ln.get("zone") or "") or {}).get("k")
         state = "winter" if winter else "run" if zk == "run" else "idle"
         kind = "haupt" if ln.get("art") == "haupt" else "zone"
-        out += L.pipe(pts, kind, ln.get("verlegung") != "ueber", state)
+        out += L.pipe(pts, kind, ln.get("verlegung") != "ober", state)
     out += "".join(draw(e) for e in rest)
     # Ringe der Zonen: der Server liefert die Ankerpunkte, die Oberfläche zeichnet die Ringe mit dem Zustand von jetzt
     anker: dict[str, dict[str, Any]] = {}

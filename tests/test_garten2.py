@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -600,3 +600,52 @@ def test_szene_zeigt_reihen_aus_der_verlegung():
     assert "gakreihen" not in sz.render(g, {}, "sommer")["svg"]
     g["elemente"][0] = {**base, "innen": inn.standard("hochbeet", 2.4, 1.2)}
     assert sz.render(g, {}, "sommer")["svg"].count("gakreihen") == 1
+
+
+# ---- Stückliste, Preise und Leitungspass (Build 36) ----
+def _sl():
+    return sys.modules["garten2_t.stueckliste"]
+
+
+def test_stueckliste_mengen_und_preise():
+    sl, inn = _sl(), sys.modules["garten2_t.innen"]
+    g = {"garten": {"breite": 20, "tiefe": 10, "preise": {"rohr_pe25": 2.0}},
+         "elemente": [{"id": "hb", "typ": "hochbeet", "x": 1, "y": 1, "b": 2.4, "t": 1.2, "innen": inn.standard("hochbeet", 2.4, 1.2)},
+                      {"id": "mv", "typ": "magnetventil", "x": 5, "y": 5, "b": 0.2, "t": 0.2}],
+         "leitungen": [{"id": "l", "art": "abzweig", "material": "pe25", "verlegung": "unter", "tiefe": 0.3, "punkte": [[0, 0], [3, 0], [3, 4]]}], "zonen": []}
+    r = sl.stueckliste(g)
+    z = {x["key"]: x for x in r["zeilen"]}
+    assert z["rohr_pe25"]["menge"] == 7.7 and z["rohr_pe25"]["preis"] == 2.0 and z["rohr_pe25"]["eigen"]
+    assert z["bogen"]["menge"] == 1 and z["t_stueck"]["menge"] == 1 + 3 and z["endstopfen"]["menge"] == 3
+    assert z["technik_magnetventil"]["summe"] == 25.0 and abs(r["summe"] - sum(x["summe"] for x in r["zeilen"])) < 0.01
+    assert any(p["key"] == "rohr_pe25" and p["preis"] == 2.0 and p["richt"] == 1.2 for p in r["preisliste"])
+
+
+def test_preise_pruefen():
+    sl = _sl()
+    assert sl.clean_preise({"rohr_pe25": 1.5, "technik_rotor": 12}) == {"rohr_pe25": 1.5, "technik_rotor": 12.0}
+    with pytest.raises(p.GartenFehler):
+        sl.clean_preise({"gibtsnicht": 1})
+    with pytest.raises(p.GartenFehler):
+        sl.clean_preise({"rohr_pe25": -1})
+    assert sl.clean_preise({"rohr_pe25": "x", "bogen": 2}, strict=False) == {"bogen": 2.0}
+    g = gut()
+    g["garten"]["preise"] = {"bogen": 3}
+    assert p.clean_garten(g)["garten"]["preise"] == {"bogen": 3.0}
+    g["garten"]["preise"] = {"bogen": True}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+
+
+def test_leitungspass_warnt_ueber_leitungen():
+    sl = _sl()
+    g = {"garten": {"breite": 20, "tiefe": 10},
+         "elemente": [{"id": "pool", "typ": "pool", "x": 4, "y": 1, "b": 3, "t": 2}, {"id": "haus", "typ": "wohnhaus", "x": 0, "y": 0, "b": 2, "t": 2},
+                      {"id": "beet", "typ": "hochbeet", "x": 10, "y": 1, "b": 2, "t": 1}],
+         "leitungen": [{"id": "a", "art": "haupt", "material": "pe32", "verlegung": "unter", "tiefe": 0.4, "punkte": [[1, 1], [15, 1.5]]},
+                       {"id": "b", "art": "zone", "material": "pe25", "verlegung": "ober", "tiefe": 0, "punkte": [[4, 0.5], [8, 2]]}],
+         "zonen": []}
+    r = sl.leitungspass(g)
+    assert [w["element"] for w in r["warnungen"]] == ["pool"]          # Haus ist der Anschluss, Beet stört nicht, oberirdisch zählt nicht
+    assert r["leitungen"][0]["stoert"] == ["Pool"] and r["unter_m"] == r["leitungen"][0]["laenge"]
+    assert "40 cm" in r["warnungen"][0]["text"]

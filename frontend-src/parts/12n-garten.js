@@ -160,6 +160,7 @@
   }
   _gaChange(t) {
     if (this._gaGrChange(t)) return true;
+    if (this._gaSlChange(t)) return true;
     const f = t.dataset.f;
     if (f === "gaxfac") { this._gaCall("garten_opts", { factor: parseInt(t.value, 10) || 0 }, "Faktor gespeichert"); return true; }
     if (f === "gaxevap") { this._gaCall("garten_opts", { evap: !!t.checked }, t.checked ? "Verdunstungsfaktor an" : "Fester Faktor"); return true; }
@@ -238,14 +239,17 @@
     else if (t === "an") body = this._gaAnbau();
     else if (t === "bk") body = this._gaBauen();
     else if (t === "vg") body = this._gaVerlegen();
+    else if (t === "sl") body = this._gaStueck();
+    else if (t === "lp") body = this._gaPass();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.32)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.33)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
     if (a.startsWith("gaxk")) { this._gaKAct(a, b); return; }
     if (a.startsWith("gaxg")) { this._gaGrAct(a, b); return; }
+    if (a.startsWith("gaxsl") || a === "gaxlppdf") { this._gaSlAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }

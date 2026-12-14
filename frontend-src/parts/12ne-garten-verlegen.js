@@ -82,7 +82,7 @@
       if (!e) { G.err = "Element nicht mehr da"; this._render(); return; }
       e.innen = G.innen; G.busy = true; this._render();
       this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: d })
-        .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._gaSz = null; G.dirty = false; this._toast("Verlegung gespeichert"); })
+        .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._gaSz = null; this._gaSl = null; G.dirty = false; this._toast("Verlegung gespeichert"); })
         .catch((e2) => { G.err = (e2 && e2.message) || "Speichern fehlgeschlagen"; })
         .finally(() => { G.busy = false; this._render(); });
     }
