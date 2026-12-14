@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n84] - 2026-12-14
+
+Vierundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 7, Feinschliff. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Modul 10 · Legende:** Unter der Karte erklärt eine Zeile die Zeichen: Ring = Zone, gestrichelt = unter der Erde, durchgezogen = oberirdisch, pulsierend = läuft gerade.
+- **Tastatur:** Elemente, Leitungen und Leitungspunkte der Karte sind mit der Tabulatortaste erreichbar und lassen sich mit Eingabe oder Leertaste auswählen. Der Fokus ist deutlich sichtbar.
+- **Hilfe:** Neue Abschnitte „Neue Karte und Baukasten“ und „Neue Steuerung“ im Reiter Hilfe, der Beta-Hinweis nennt die Karte.
+
+### Geändert
+- Die bisherigen Befehle, Reiter und der alte Gartenplan bleiben vorerst bestehen, weil die neue Steuerung standardmäßig aus ist. Sie werden erst entfernt, wenn die neue Steuerung getestet ist. Zusatz-Elemente für Sponsoren sind bisher nur in der Oberfläche gesperrt. Modul 10 bleibt Beta.
+
 ## [2026.12.2n83] - 2026-12-14
 
 Dreiundachtzigste next-Version: Modul 10 (Garten & Bewässerung), Umbau Teil 6, die neue Steuerung. Sie ist standardmäßig aus, die Bewässerung läuft unverändert weiter.
