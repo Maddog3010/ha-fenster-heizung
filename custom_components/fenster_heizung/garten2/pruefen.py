@@ -139,6 +139,9 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     saison = g.get("saison", "auto")
     if saison not in SAISONS:
         raise GartenFehler("Garten: unbekannte Jahreszeit")
+    steuerung = g.get("steuerung", False)
+    if not isinstance(steuerung, bool):
+        raise GartenFehler("Garten: Neue Steuerung muss ein/aus sein")
     zr, er, lr = raw.get("zonen", []), raw.get("elemente", []), raw.get("leitungen", [])
     if not isinstance(zr, list) or not isinstance(er, list) or not isinstance(lr, list):
         raise GartenFehler("Garten: Listen erwartet")
@@ -156,7 +159,7 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     eids = {e["id"] for e in elemente}
     leitungen = [clean_leitung(x, breite, tiefe, zids, eids) for x in lr]
     _eindeutig(leitungen, "Leitungen")
-    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
 
 
 def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
@@ -176,6 +179,7 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     saison = g.get("saison") if g.get("saison") in SAISONS else "auto"
     out = leerer_garten(breite, tiefe)
     out["garten"]["saison"] = saison
+    out["garten"]["steuerung"] = g.get("steuerung") is True
 
     def lese(key: str, fn, limit: int, *extra) -> list[dict[str, Any]]:
         res: list[dict[str, Any]] = []
