@@ -63,7 +63,7 @@
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
   /* Foto wählen → im Browser auf max. 1280 px verkleinern → JPEG */
   /* Dateiauswahl: Safari (iPhone, iPad, Mac) löst „change“ nur zuverlässig aus, wenn das Feld im Dokument hängt.
-     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.2b21). */
+     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.1.8). */
   _fileInp(accept) {
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept;
     inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;

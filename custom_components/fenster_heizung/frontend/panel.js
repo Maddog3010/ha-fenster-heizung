@@ -786,7 +786,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
+const REL = [{"v":"2026.12.2","d":"2026-12-15","t":["Modul 8 · KEBA KeContact direkt (auch SolarEdge EV Charger)","Modul 8 · Laden unterwegs","Modul 20 · Alle Einträge"],"c":[]},{"v":"2026.12.1.11","d":"2026-12-13","t":["Modul 8 · Automarken","Modul 4 · „Läuft dauerhaft, nicht verschiebbar“","Startseite · Akku-Schwelle je Melder"],"c":[]},{"v":"2026.12.1.10","d":"2026-12-13","t":["Behoben: Modul 16 · mehrere Anlagen","Behoben: Modul 4 · Gerätestrom mit dynamischem Preis","Behoben: Modul 14 · „Lohnt sich dein Tarif?“"],"c":[]},{"v":"2026.12.1.9","d":"2026-12-12","t":["Versions-Statistik · Sponsor-Stufe (Schema 4)","Statistik-Worker Build 20 · Sponsor-Zahlen"],"c":[]},{"v":"2026.12.1.8","d":"2026-12-11","t":["Behoben: Support-Chat · Bild anhängen in Safari"],"c":[]},{"v":"2026.12.1.7","d":"2026-12-11","t":["Behoben: Modul 16 · Ring in den Kacheln","Behoben: Statistik-Server (Build 18, im Ordner statistik-worker)"],"c":[]},{"v":"2026.12.1.6","d":"2026-12-10","t":["Behoben: Messwerk · Außentemperatur der Räume","Behoben: Haus › Wetterquelle"],"c":[]},{"v":"2026.12.1.5","d":"2026-12-10","t":["Behoben: Modul 20 · Energie-Dashboard-Check (1.6 Build 5)"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.2b45";
 const CSS_MAIN = `
@@ -17958,7 +17958,7 @@ class FensterHeizungPanel extends HTMLElement {
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
   /* Foto wählen → im Browser auf max. 1280 px verkleinern → JPEG */
   /* Dateiauswahl: Safari (iPhone, iPad, Mac) löst „change“ nur zuverlässig aus, wenn das Feld im Dokument hängt.
-     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.2b21). */
+     Ein nur im Speicher erzeugtes Feld öffnete zwar die Auswahl, das gewählte Bild kam aber nie an (2026.12.1.8). */
   _fileInp(accept) {
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept;
     inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;

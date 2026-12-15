@@ -8,13 +8,13 @@
 ## 1.6 Build 5 – 2026-12-10 (Stabil)
 - **Einspeisevergütung im Energie-Dashboard erkannt:** Die Karte „Home Assistant & Energie-Dashboard“ zeigte die Einspeisevergütung immer als „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern diesen Preis als `entity_energy_price_export` direkt am Netz-Eintrag – das wird jetzt erkannt, ebenso ein fester Einspeisepreis (`number_energy_price_export`). Danke für die Meldung samt Fundstelle!
 
-## 1.6 Build 4 – 2026-12-01 (Beta)
-- **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
-
-## 1.6 Build 3 – 2026-11-30 (Beta)
+## 1.6 Build 4 – 2026-12-07 (Stabil)
 - **Weitere Positionen im Preis:** Netznutzung, Anbietergebühr, Reduzierung §14a EnWG und eigene Positionen, je Tag, Monat oder Jahr, mit Minus für Abzüge. Die Summe steht als „Alle festen Kosten“ in der Vertragsansicht.
 
-## 1.6 Build 2 – 2026-11-30 (Beta)
+## 1.6 Build 3 – 2026-12-01 (Stabil)
+- **Eingaben im Dialog abgesichert:** Ein Eingabefeld ohne Namen oder ein gerade neu aufgebauter Dialog konnte beim Tippen „undefined is not an object“ auslösen (Fehler-ID 5bd51e6dded3). Solche Eingaben werden jetzt übergangen.
+
+## 1.6 Build 2 – 2026-11-30 (Stabil)
 - **Eingaben gehen nicht mehr verloren:** Getippter Text in den Dialogen (z. B. im Vertrag) verschwand, wenn sich im Hintergrund die Daten aktualisierten. Jetzt wird jede Eingabe sofort gemerkt, und das Feld mit dem Cursor bleibt aktiv.
 
 ## 1.6 Build 1 – 2026-11-20 (Stabil)
