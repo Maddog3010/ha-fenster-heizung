@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n103] - 2026-12-15
+
+Hundertdritte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 30. Parallel laufende Zonen.
+
+### Neu
+- **Parallel laufende Zonen:** Unter Anlage › Parallel lässt sich einschalten, dass mehrere Zonen zugleich laufen. Dafür trägst du die Leistung von Pumpe und Anschluss in Litern je Minute ein und wie viele Zonen höchstens (2 bis 4). Eine weitere Zone startet nur, solange die Summe der Literleistungen der laufenden Zonen unter dieser Grenze bleibt. Die Seite zeigt je Zone, mit welchen anderen sie zusammenpasst.
+- Der Zeitplan startet wartende Zonen neben den laufenden, sobald sie passen. Von Hand gilt dieselbe Regel.
+- Die Pumpe läuft, bis die letzte Zone fertig ist. Not-Aus, Wassermelder, Pause und Winterpause schließen weiterhin alle Ventile.
+- `garten_opts` kennt jetzt `parallel`.
+
+### Geändert
+- Ab Werk ist Parallel aus, es läuft wie bisher immer nur eine Zone. Ohne eingetragene Leistung lässt es sich nicht einschalten.
+- Tests und Gruppenläufe laufen immer allein. Zonen, die sich denselben Zähler oder Durchfluss-Sensor teilen, laufen nicht zusammen, weil sich der Verbrauch sonst nicht trennen lässt.
+- Der Düngerdosierer dosiert nur, wenn die Zone allein läuft.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2n102] - 2026-12-15
 
 Hundertzweite Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 29. Wasserfluss und Wetter auf der Karte.
