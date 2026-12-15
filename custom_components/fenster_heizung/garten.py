@@ -171,7 +171,7 @@ def empty_state() -> dict[str, Any]:
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
             "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {},
             "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}, "regen": dict(REGEN_DEFAULT), "regen_mode": "", "klima": [],
-            "duenger": dict(DUENGER_DEFAULT), "winterfest": {"jahr": 0, "done": {}, "na": []}}
+            "duenger": dict(DUENGER_DEFAULT), "winterfest": {"jahr": 0, "done": {}, "na": []}, "parallel": dict(PARALLEL_DEFAULT)}
 
 
 def _b36(n: int) -> str:
@@ -789,6 +789,60 @@ def klima_plan(c: dict[str, Any], t: float | None, h: float | None, luefter_an: 
     return out
 
 
+PARALLEL_DEFAULT = {"on": False, "max": 2, "lpm": 0.0}
+
+
+def clean_parallel(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Parallel laufende Zonen: aus, solange nicht eingeschaltet. Nötig ist die Leistung von Pumpe oder Anschluss in Litern je Minute."""
+    out = dict(PARALLEL_DEFAULT)
+    if not isinstance(raw, dict):
+        return out
+    out["on"] = bool(raw.get("on"))
+    try:
+        mx = int(raw.get("max", 2))
+    except (TypeError, ValueError):
+        if strict:
+            raise GartenFehler("Parallel: bitte die höchste Zahl der Zonen als Zahl angeben") from None
+        mx = 2
+    if strict and not 2 <= mx <= 4:
+        raise GartenFehler("Parallel: 2 bis 4 Zonen gleichzeitig")
+    out["max"] = max(2, min(4, mx))
+    try:
+        lpm = float(raw.get("lpm") or 0)
+    except (TypeError, ValueError):
+        if strict:
+            raise GartenFehler("Parallel: bitte die Leistung in Litern je Minute als Zahl angeben") from None
+        lpm = 0.0
+    if strict and not 0 <= lpm <= 2000:
+        raise GartenFehler("Parallel: Leistung 0 bis 2000 Liter je Minute")
+    out["lpm"] = round(max(0.0, min(2000.0, lpm)), 1)
+    if strict and out["on"] and out["lpm"] <= 0:
+        raise GartenFehler("Parallel: ohne die Leistung der Pumpe in Litern je Minute bleibt es aus")
+    return out
+
+
+def parallel_block(par: dict[str, Any], zones: list[dict[str, Any]], runs: dict[str, dict[str, Any]], zone: dict[str, Any], test: bool = False) -> str:
+    """Leer, wenn die Zone jetzt starten darf. Sonst der Grund. Ohne Freigabe läuft wie bisher immer nur eine Zone."""
+    if not runs:
+        return ""
+    names = {z["id"]: z["name"] for z in zones}
+    first = next(iter(runs))
+    if not par.get("on") or par.get("lpm", 0) <= 0:
+        return f"„{names.get(first, 'eine andere Zone')}“ läuft noch. Es läuft immer nur eine Zone"
+    if test or any(r.get("test") for r in runs.values()):
+        return "Ein Test läuft immer allein"
+    if len(runs) >= int(par.get("max", 2)):
+        return f"Es laufen schon {len(runs)} Zonen, mehr sind nicht eingestellt"
+    byid = {z["id"]: z for z in zones}
+    sens = {byid[i].get("sensor") for i in runs if i in byid and byid[i].get("src") in ("meter", "flow") and byid[i].get("sensor")}
+    if zone.get("src") in ("meter", "flow") and zone.get("sensor") in sens:
+        return "Zwei Zonen teilen sich denselben Zähler oder Durchfluss-Sensor. Dann ist keine getrennte Messung möglich"
+    need = sum(float(byid[i].get("lpm", 0)) for i in runs if i in byid) + float(zone.get("lpm", 0))
+    if need > float(par["lpm"]) + 1e-9:
+        return f"Die Pumpe schafft {_n(par['lpm'], 1)} Liter je Minute, die Zonen brauchen zusammen {_n(need, 1)}"
+    return ""
+
+
 DUENGER_DEFAULT = {"on": False, "pumpe": "", "zonen": [], "tage": [0, 1, 2, 3, 4, 5, 6], "ab_s": 60, "dauer_s": 30, "ml_s": 2.0,
                    "spuel_min": 3, "kanister_l": 10.0, "rest_l": 10.0, "sensor": ""}
 
@@ -1044,6 +1098,7 @@ def clean_state(raw: Any) -> dict[str, Any]:
     st["regen_mode"] = raw.get("regen_mode") if raw.get("regen_mode") in ("netz", "regen") else ""
     st["klima"] = clean_klima(raw.get("klima"), strict=False)
     st["duenger"] = clean_duenger(raw.get("duenger"), strict=False)
+    st["parallel"] = clean_parallel(raw.get("parallel"), strict=False)
     wf = raw.get("winterfest") if isinstance(raw.get("winterfest"), dict) else {}
     ids = {k for k, _ in WINTERFEST_SCHRITTE}
     st["winterfest"] = {"jahr": int(wf.get("jahr") or 0) if isinstance(wf.get("jahr"), int) else 0,
@@ -1454,7 +1509,7 @@ class GartenManager:
         if self._dg is not None:
             run = self.runs.get(self._dg["zid"])
             gesperrt = bool(self._melder_wet) or now < self._melder_free or bool(self._regen_block)
-            if run is None or now >= self._dg["bis"] or not D["on"] or gesperrt or run["until"] - now < D["spuel_min"] * 60:
+            if run is None or now >= self._dg["bis"] or not D["on"] or gesperrt or run["until"] - now < D["spuel_min"] * 60 or len(self.runs) > 1:
                 await self._duenger_aus("" if run is not None and now >= self._dg["bis"] else "abgebrochen")
             return
         if not D["on"]:
@@ -1463,7 +1518,7 @@ class GartenManager:
             return
         wt = self._now_local().weekday()
         for zid, run in self.runs.items():
-            if zid not in D["zonen"]:
+            if zid not in D["zonen"] or len(self.runs) > 1:     # in eine Leitung, an der noch eine Zone hängt, wird nie dosiert
                 continue
             z = next((x for x in self.st["zones"] if x["id"] == zid), None)
             fluss_ok = True
@@ -1907,6 +1962,11 @@ class GartenManager:
         soil = self._reading(z["soil"]) if z.get("soil") else None
         return wx_decide(self.st["wx"], z, ctx["cur"], ctx["soon"], ctx["rain24"], soil)
 
+    def _par_frei(self, zid: str) -> bool:
+        """Darf die Zone neben den laufenden Zonen starten?"""
+        z = next((x for x in self.st["zones"] if x["id"] == zid), None)
+        return z is not None and not parallel_block(self.st["parallel"], self.st["zones"], self.runs, z)
+
     async def _schedule(self, now: float) -> None:
         nl = self._now_local()
         rise, sset = self._sun(nl)
@@ -1974,8 +2034,8 @@ class GartenManager:
         if keep != self.st["fired"]:
             self.st["fired"] = keep[-200:]
             self._save()
-        while not self.runs:
-            q = next((x for x in self.queue if x.get("start_at", 0.0) <= now), None)
+        while True:
+            q = next((x for x in self.queue if x.get("start_at", 0.0) <= now and (not self.runs or self._par_frei(x["zid"]))), None)
             if q is None:
                 break
             self.queue.remove(q)
@@ -2070,6 +2130,7 @@ class GartenManager:
                 "melder_block": self._melder_blocked(now), "regen": {**self.st["regen"], "mode": self.st["regen_mode"], "block": self._regen_block,
                 "level": self._reading(self.st["regen"]["sensor"]) if self.st["regen"]["sensor"] else None},
                 "duenger": {**self.st["duenger"], "laeuft": self._dg is not None},
+                "parallel": {**self.st["parallel"], "laufen": len(self.runs), "summe_lpm": round(sum(float(z.get("lpm", 0)) for z in self.st["zones"] if z["id"] in self.runs), 1)},
                 "winterfest": {**self.st["winterfest"], "schritte": [{"id": k, "t": t} for k, t in WINTERFEST_SCHRITTE]},
                 "klima": [{**c, "t": self._num(c["temp"]), "h": self._num(c["feuchte"]), "luefter_on": is_on_state(self._state(c["luefter"])) if c["luefter"] else None,
                            "nebel_on": is_on_state(self._state(c["nebel"])) if c["nebel"] else None, "schatten_state": self._state(c["schatten"]) if c["schatten"] else None,
@@ -2128,7 +2189,7 @@ class GartenManager:
     async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
                          melder: Any = None, water: Any = None, warn: Any = None, light: Any = None,
                          filter_h: Any = None, winter: Any = None, alerts: Any = None, regen: Any = None, klima: Any = None,
-                         duenger: Any = None) -> dict[str, Any]:
+                         duenger: Any = None, parallel: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -2198,6 +2259,11 @@ class GartenManager:
             if self._dg is not None:
                 await self._duenger_aus("Einstellungen geändert")
             self.st["duenger"] = new_d
+        if parallel is not None:
+            new_p = clean_parallel(parallel)
+            if len(self.runs) > 1 and not new_p["on"]:
+                raise GartenFehler("Parallel lässt sich nicht ausschalten, solange mehrere Zonen laufen")
+            self.st["parallel"] = new_p
         if filter_h is not None:
             try:
                 fh = int(filter_h)
@@ -2240,10 +2306,9 @@ class GartenManager:
         block = self._melder_blocked(time.time())
         if block:
             raise GartenFehler(f"Gesperrt: {block}. Erst wenn der Melder trocken ist und 5 Minuten Ruhe sind, geht es wieder")
-        if self.runs:
-            other = next(iter(self.runs))
-            name = next((x["name"] for x in self.st["zones"] if x["id"] == other), "eine andere Zone")
-            raise GartenFehler(f"„{name}“ läuft noch. Es läuft immer nur eine Zone")
+        why = parallel_block(self.st["parallel"], self.st["zones"], self.runs, zone, test)
+        if why:
+            raise GartenFehler(why)
         st = self._state(zone["entity"])
         if st is None or st in BAD_STATES:
             raise GartenFehler("Das Ventil ist gerade nicht erreichbar")
