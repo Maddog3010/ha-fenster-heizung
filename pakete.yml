@@ -1474,7 +1474,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2n92, 2026.12.1.11]
     commits:
-      next: ["PLATZHALTER"]
+      next: ["b21de8d"]
       main: ["107934f", "4330630"]
     braucht: []
     ruhend: []
