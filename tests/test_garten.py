@@ -1502,3 +1502,33 @@ def test_bewaesserung_nach_pflanzenbedarf_nur_mit_schalter():
         assert m.snapshot()["bedarf"]["on"] is False
         assert mod.clean_bedarf({"on": "x"}, strict=False) == {"on": False}
     asyncio.run(go())
+
+
+def test_lauf_von_hand_verlaengern():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a", "lpm": 12, "max_min": 20})
+        try:
+            await m.async_extend(a["id"], 10)
+            raise AssertionError("ohne Lauf nichts zu verlängern")
+        except mod.GartenFehler as e:
+            assert "läuft nicht" in str(e)
+        await m.async_start_run(a["id"], 5)
+        until0 = m.runs[a["id"]]["until"]
+        mono0 = m.runs[a["id"]]["mono_end"]
+        assert (await m.async_extend(a["id"], 10))["min"] == 10
+        assert m.runs[a["id"]]["until"] == until0 + 600 and m.runs[a["id"]]["mono_end"] == mono0 + 600
+        for bad in (0, 61):
+            try:
+                await m.async_extend(a["id"], bad)
+                raise AssertionError("Grenze")
+            except mod.GartenFehler:
+                pass
+        try:
+            await m.async_extend(a["id"], 10)                 # 5 + 10 + 10 wäre mehr als 20 Minuten
+            raise AssertionError("Max-Laufzeit")
+        except mod.GartenFehler as e:
+            assert "Max-Laufzeit" in str(e)
+        await m.async_extend(a["id"], 5)                      # genau 20 Minuten geht
+        assert m.snapshot()["zones"][0]["total_s"] == 20 * 60
+    asyncio.run(go())

@@ -2442,6 +2442,24 @@ class GartenManager:
         await self._end(z, "Gestoppt von Hand")
         return {"id": zid}
 
+    async def async_extend(self, zid: str, minutes: int = 10) -> dict[str, Any]:
+        """Einen laufenden Lauf von Hand verlängern („10 min mehr“ auf der Karte). Die Max-Laufzeit der Zone gilt weiter."""
+        z = self._zone(zid)
+        r = self.runs.get(zid)
+        if r is None:
+            raise GartenFehler("Die Zone läuft nicht")
+        if r.get("test"):
+            raise GartenFehler("Ein Test lässt sich nicht verlängern")
+        m = int(minutes)
+        if not 1 <= m <= 60:
+            raise GartenFehler("Verlängern geht um 1 bis 60 Minuten")
+        if (r["until"] - r["start"]) + m * 60 > int(z["max_min"]) * 60 + 1:
+            raise GartenFehler(f"Mehr als die Max-Laufzeit von {z['max_min']} Minuten geht nicht")
+        r["until"] += m * 60
+        if r.get("mono_end") is not None:
+            r["mono_end"] += m * 60
+        return {"id": zid, "min": m}
+
     async def async_notaus(self) -> dict[str, Any]:
         """Not-Aus von der Karte: alle offenen Ventile zu, Warteschlange leer, Pumpe aus."""
         self.queue.clear()
