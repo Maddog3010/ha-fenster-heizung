@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n91] - 2026-12-15
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 1: die 3D-Szene. Modul 10 bleibt Beta. Es wird nichts geschaltet.
+
+### Neu
+- Garten als isometrische Vektor-Szene mit einem Beispielgarten: Haus, Hochbeete, Gewächshaus, Rasen mit Regnern, Obstbaum, Pumpe und Verteiler.
+- Wasserglas-Zisterne mit Füllstand und Anschlüssen (Tipp auf das Glas zeigt Zulauf, Entnahme und Überlauf) und Leitungen in Glasoptik.
+- Ebenen Oben, Beides (Standard, unterirdische Leitungen gestrichelt) und Unten.
+- Zonenliste mit Beispielwerten, die Schalter sind gesperrt. Alle Werte sind als „Beispiel“ gekennzeichnet.
+
 ## [2026.12.2n90] - 2026-12-15
 
 Modul 10 (Garten & Bewässerung) wird komplett neu aufgebaut. Der gesamte bisherige Inhalt ist entfernt. Modul 10 bleibt Beta.
