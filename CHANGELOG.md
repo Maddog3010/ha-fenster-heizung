@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b44] - 2026-12-15
+
+Modul 10 (Garten & Bewässerung) wird komplett neu aufgebaut. Der gesamte bisherige Inhalt ist entfernt. Modul 10 bleibt Beta.
+
+### Entfernt
+- Alle Reiter, Ansichten, Befehle und der Code von Modul 10 (Karte, Bauen, Verlegen, Anbau, Zeitplan, Zonen, Steuerung).
+- Beim ersten Start nach dem Update werden Ventile, Pumpen und Nebeldüsen, die der alte Garten kannte und die noch an sind, ausgeschaltet. Danach werden alle gespeicherten Garten-Daten einmalig gelöscht (Zonen, Pläne, Layout, Foto- und Katalog-Zugänge). Das lässt sich nicht rückgängig machen.
+- Modul 10 zeigt nur noch eine Hinweiskarte und schaltet nichts.
+
 ## [2026.12.2b43] - 2026-12-15
 
 Modul 10 (Garten & Bewässerung), Menüs wie im Konzept. Modul 10 bleibt Beta.
