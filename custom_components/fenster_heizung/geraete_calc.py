@@ -19,7 +19,7 @@ _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 _NOTIFY = re.compile(r"^notify\.[a-z0-9_]+$")
 _ID = re.compile(r"^[a-z0-9]{1,16}$")
 
-EV_BRANDS = ("Mercedes-Benz", "Audi", "VW", "BYD", "BMW", "Andere")
+EV_BRANDS = ("Mercedes-Benz", "Audi", "VW", "BYD", "BMW", "Škoda", "Tesla", "Hyundai", "Kia", "Renault", "Cupra", "Seat", "Volvo", "Polestar", "Opel", "Ford", "Porsche", "Andere")
 EV_BODIES = ("limousine", "suv", "kombi", "kompakt")
 EV_COLORS = ("blue", "red", "white", "black", "silver", "green")
 EV_KEYS = ("soc", "odo", "range", "plug", "power", "charging")
@@ -137,6 +137,14 @@ def bat_cost_now(mode: str, fix_eur: float, st: dict[str, float]) -> float:
         mix = bat_price(st)
         return mix if mix is not None else fix_eur
     return fix_eur
+
+
+PERM_RUN_S = 20 * 3600  # läuft ein Gerät so lange am Stück, ist es vermutlich ein Dauerverbraucher (Aquarium, Pflanzenlicht)
+
+
+def looks_permanent(median_run_s: float, running_for_s: float | None) -> bool:
+    """Hinweis „läuft dauerhaft“: typischer Durchlauf oder der aktuelle Lauf dauert mindestens 20 Stunden."""
+    return median_run_s >= PERM_RUN_S or (running_for_s is not None and running_for_s >= PERM_RUN_S)
 
 
 def pick_price(entity_eur: float | None, dyn_eur: float | None, fix_eur: float) -> float:
@@ -323,6 +331,7 @@ def clean_gs(raw: Any) -> dict[str, Any]:
             "id": did, "name": _text(d.get("name"), 30) or "Gerät", "ent": _entity(d.get("ent"), ("sensor",)),
             "thr": int(_num(d.get("thr"), 1, 500, 20)), "end": int(_num(d.get("end"), 1, 120, 5)),
             "typ": d.get("typ") if d.get("typ") in GS_TYPES else "",
+            "perm": bool(d.get("perm")),  # Dauerverbraucher: keine Startzeit-Empfehlung, Verbrauch und Kosten zählen weiter
         })
     notify: list[str] = []
     for n in raw.get("notify") if isinstance(raw.get("notify"), list) else []:
@@ -345,7 +354,7 @@ def clean_ev(raw: Any) -> dict[str, Any]:
     brand = raw.get("brand")
     body, color = raw.get("body"), raw.get("color")
     return {
-        "brand": brand if brand in EV_BRANDS else "",
+        "brand": _text(brand, 20),  # eine Marke aus der Liste oder eine eigene (bei „Andere“ als Freitext)
         "model": _text(raw.get("model"), 30),
         "body": body if body in EV_BODIES else "limousine",
         "color": color if color in EV_COLORS else "blue",

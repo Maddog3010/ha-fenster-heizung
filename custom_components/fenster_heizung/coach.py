@@ -119,8 +119,12 @@ class CoachManager:
         price, feed = self._prices()
         t0 = start.timestamp()
         by: dict[str, dict[str, Any]] = {}
+        try:
+            perm = {d["id"] for d in (gm._cfg().get("devices") or []) if d.get("perm")}
+        except Exception:  # noqa: BLE001
+            perm = set()
         for r in getattr(gm, "rlog", []) or []:
-            if r.get("t", 0) < t0 or not r.get("kwh"):
+            if r.get("t", 0) < t0 or not r.get("kwh") or r.get("d") in perm:
                 continue
             h = dt_util.as_local(dt_util.utc_from_timestamp(r["t"])).hour
             if not (h >= NIGHT[0] or h < NIGHT[1]) or r.get("g", 0) / r["kwh"] < GRID_SHARE:

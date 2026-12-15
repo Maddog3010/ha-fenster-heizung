@@ -344,6 +344,9 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
         off = start.get("batoff")  # Akku-Hinweise, die abgeschaltet wurden
         if isinstance(off, list):
             sc2["batoff"] = list(dict.fromkeys(x for x in off if isinstance(x, str) and BAT_ENT.match(x)))[:200]
+        thr = start.get("batthr")  # eigene Schwelle je Akku in Prozent (sonst 15 %)
+        if isinstance(thr, dict):
+            sc2["batthr"] = {k: int(v) for k, v in list(thr.items())[:200] if isinstance(k, str) and BAT_ENT.match(k) and isinstance(v, (int, float)) and not isinstance(v, bool) and 1 <= v <= 50}
         bub = start.get("bub")
         if isinstance(bub, dict):
             bc: dict[str, Any] = {}

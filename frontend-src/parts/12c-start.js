@@ -4,7 +4,7 @@
   _hzCfg() {
     const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}, b = l.bub || {}, known = Object.keys(HZ_NAMES), o = (Array.isArray(l.order) ? l.order : []).filter((x) => known.includes(x));
     return {
-      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
+      look: l.look === "classic" ? "classic" : "new", amp: l.amp !== false, on: l.on !== false, batoff: (Array.isArray(l.batoff) ? l.batoff : []).filter((x) => typeof x === "string"), batthr: l.batthr && typeof l.batthr === "object" ? Object.fromEntries(Object.entries(l.batthr).filter(([, v]) => Number.isFinite(v))) : {}, open: l.open === "last" ? "last" : "start", greet: l.greet !== false, alarm: typeof l.alarm === "string" ? l.alarm : "", ctl: l.ctl === true,
       order: [...o, ...known.filter((x) => !o.includes(x))], hidden: (Array.isArray(l.hidden) ? l.hidden : []).filter((x) => known.includes(x)),
       bub: { ids: (Array.isArray(b.ids) ? b.ids : HZ_BUB_DEF).filter((x) => HZ_BUBS.includes(x)).slice(0, 8), warn: b.warn !== false, tap: b.tap === "module" ? "module" : "block" },
     };
@@ -41,6 +41,8 @@
     const E = this._hass.entities || {};
     return (e) => skip.has(e) || (E[e] || {}).platform === "battery_sim";
   }
+  /* Schwelle je Akku in Prozent: Standard 15 %, einstellbar (z. B. NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen) */
+  _hzBatThr(e) { const t = (this._hzCfg().batthr || {})[e]; return typeof t === "number" ? t : 15; }
   _hzHints() {
     const H = this._hass, st = H.states, out = [], o = this._out();
     this._hzWin().forEach((w) => { const m = Math.round((Date.now() - w.since) / 60000); if (m >= 15) out.push({ k: `win:${w.name}`, since: w.since, i: "windowOpen", t: `${esc(w.name)}: Fenster seit ${this._hzSince(new Date(w.since).toISOString())} offen`, s: o.t != null ? `Außen ${num(o.t, 0)} °C` : "", r: "jetzt", c: "wa", mod: "fh" }); });
@@ -59,7 +61,7 @@
       if (nb >= 3) return; const s = st[e], a = s.attributes || {};
       if (a.device_class !== "battery" || skip(e)) return;
       if (e.startsWith("binary_sensor.") && a.device_class === "battery" && s.state === "on") { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: "Batterie wechseln", r: "", c: "wa" }); }
-      else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= 15) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }
+      else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= this._hzBatThr(e)) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }
     });
     try { const sp = this._spnS(); if (this._admin() && sp.soon) out.push({ k: "spn", src: "Sponsor", i: "heart", t: sp.soon === 1 ? "Ein Sponsor-Schlüssel läuft bald ab" : `${sp.soon} Sponsor-Schlüssel laufen bald ab`, s: "Unter Einstellungen, Sponsor-Bereich verlängern", r: "bald", c: this._hzNew() ? "in" : "wa" }); } catch (_) { /* egal */ }
     this._adHints().forEach((h) => out.push(h));
@@ -67,14 +69,15 @@
     if (this._hzNew()) { this._hzWarnX().forEach((h) => out.push(h)); const ff = this._hzFrostFc(); if (ff) out.push({ k: "frostfc", i: "snow", t: "Frost heute Nacht", s: `ab ${ff.at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} · bis ${num(ff.min, 0)} °C`, r: "heute", c: "wa", blk: "wetter", src: "Wetter", hd: "weather", frost: true }); }
     const rank = { bad: 0, wa: 1 }; return out.sort((a, b) => (rank[a.c] ?? 2) - (rank[b.c] ?? 2));
   }
-  _hzBatBtn(h) { return h.bat && this._admin() ? `<button class="hzzb q hzbno" data-act="hzbatoff" data-k="${esc(h.bat)}" aria-label="Diesen Akku nie melden">Nie melden</button>` : ""; }
+  _hzBatBtn(h) { return h.bat && this._admin() ? `<button class="hzzb q hzbno" data-act="hzbatoff" data-k="${esc(h.bat)}" aria-label="Diesen Akku nie melden">Nie melden</button>${h.bat.startsWith("sensor.") && this._hzBatThr(h.bat) > 5 ? `<button class="hzzb q hzbno" data-act="hzbatlow" data-k="${esc(h.bat)}" aria-label="Diesen Akku erst ab 5 Prozent melden">Erst ab 5 %</button>` : ""}` : ""; }
   /* Einstellungen der Startseite: abgeschaltete Akku-Hinweise wieder einschalten */
-  _hzBatRows(off, adm) {
+  _hzBatRows(off, adm, thr) {
     const st = this._hass.states;
+    const thrRows = Object.entries(thr || {}).map(([e, v]) => `<div class="vrow"><span>${esc(st[e] ? this._wzName(e) : e)}<small class="mut" style="display:block;overflow-wrap:anywhere">${esc(e)} · meldet ab ${v} %</small></span><span class="gschips" style="margin:0">${[5, 10, 15, 20].map((p) => `<button class="gsch ${v === p ? "sel" : ""}" data-act="hzbatthr" data-k="${esc(e)}" data-v="${p}" aria-pressed="${v === p}" ${adm ? "" : "disabled"}>${p} %</button>`).join("")}</span></div>`).join("");
     const rows = off.map((e) => `<div class="vrow"><span>${esc(st[e] ? this._wzName(e) : e)}<small class="mut" style="display:block;overflow-wrap:anywhere">${esc(e)}</small></span><button class="hzzb" data-act="hzbaton" data-k="${esc(e)}" ${adm ? "" : "disabled"}>Wieder melden</button></div>`).join("");
     return `<div class="lsec" style="margin-top:12px">${ic("alert", 15)}Akku-Hinweise</div>
-      <div class="mut sm" style="margin:0 0 4px">Gemeldet werden Batterien ab 15 % abwärts. Speicher bleiben außen vor: battery_sim und die bei Energie und E-Auto eingetragenen Ladestände.</div>
-      ${rows || `<div class="mut sm">Kein Akku abgeschaltet. Das geht mit „Nie melden“ direkt am Hinweis.</div>`}`;
+      <div class="mut sm" style="margin:0 0 4px">Gemeldet werden Batterien ab 15 % abwärts, je Akku mit eigener Schwelle (z. B. bei NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen). „Nie melden“ gilt dauerhaft für diesen Akku. Speicher bleiben außen vor: battery_sim und die bei Energie und E-Auto eingetragenen Ladestände.</div>
+      ${thrRows ? `<div class="mut sm" style="margin:8px 0 2px">Eigene Schwelle</div>${thrRows}<div class="mut sm" style="margin:8px 0 2px">Abgeschaltet</div>` : ""}${rows || `<div class="mut sm">Kein Akku abgeschaltet. Das geht mit „Nie melden“ direkt am Hinweis.</div>`}`;
   }
   /* Kachel je aktives Modul */
   _hzTile(m) {
@@ -216,6 +219,14 @@
       if (this._cfgOk) this._toast(off ? "Wird nicht mehr gemeldet. Rückgängig unter Darstellung › Startseite" : "Wird wieder gemeldet");
       return;
     }
+    if (a === "hzbatlow" || a === "hzbatthr") {
+      if (!this._admin() || !k) return;
+      const v = a === "hzbatlow" ? 5 : parseInt(b.dataset.v, 10), t = { ...this._hzCfg().batthr };
+      if (!(v >= 1 && v <= 50) || v === 15) delete t[k]; else t[k] = v;
+      this._hzSave({ batthr: t });
+      if (this._cfgOk) this._toast(a === "hzbatlow" ? "Meldet erst ab 5 %. Ändern unter Darstellung › Startseite" : "Schwelle geändert");
+      return;
+    }
     if (a === "hzopen") { this._modal = { type: "hzset" }; this._renderModal(); return; }
     if (a === "hzbubopen") { this._modal = { type: "hzbub" }; this._renderModal(); return; }
     if (a === "hzback") { this._modal = { type: "hzset" }; this._renderModal(); return; }
@@ -274,7 +285,7 @@
       <div class="vrow"><span>Beim Öffnen zeigen<small class="mut" style="display:block">Gilt, wenn du das Dashboard in Home Assistant neu öffnest. Ein Direktlink mit <code>?modul=</code> öffnet sein Modul.</small></span><span class="gschs">${chip("hzopenm", "start", "Start", c.open === "start")}${chip("hzopenm", "last", "Letztes Modul", c.open === "last")}</span></div>
       <div class="vrow"><span>Begrüßung mit Namen<small class="mut" style="display:block">Vorname des angemeldeten Benutzers.</small></span>${sw("greet", c.greet, "Begrüßung mit Namen")}</div>
       ${this._hzLookRows(c, sw, chip)}
-      ${this._hzBatRows(c.batoff, adm)}
+      ${this._hzBatRows(c.batoff, adm, c.batthr)}
       <div class="lsec" style="margin-top:12px">${ic("shield", 15)}Alarm</div>
       ${alarms.length ? this._wzSel(alarms, c.alarm, "hzsel", "", "– automatisch –") : `<div class="mut sm">Keine Alarmanlage in Home Assistant gefunden. Der Block bleibt dann weg.</div>`}
       <div class="vrow"><span>Alarm schalten erlauben<small class="mut" style="display:block">Zeigt Knöpfe für Unscharf, Abwesend und Zu Hause. Jedes Schalten wird bestätigt. Das schaltet echte Geräte.</small></span>${sw("ctl", c.ctl, "Alarm schalten erlauben")}</div>

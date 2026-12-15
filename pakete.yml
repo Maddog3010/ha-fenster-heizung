@@ -25,7 +25,7 @@
 stand: 2026-12-15
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.1.10
-beta: 2026.12.2b44
+beta: 2026.12.2b45
 next: 2026.12.2n91
 
 pakete:
@@ -829,3 +829,21 @@ pakete:
     status: offen
     hinweis: Löscht beim ersten Start die gespeicherten Garten-Daten der Beta (nicht rückgängig, Ventile werden vorher ausgeschaltet). Der Neuaufbau (3D-Szene) läuft bisher nur auf next (n91).
     weglassen: Modul 10 bleibt in Stabil die Konzept-Seite (wie bisher).
+
+  - id: hotfix-1-11-kleine-fixes
+    name: "Hotfix 2026.12.1.11: Automarken, „Läuft dauerhaft“ (Modul 4), Akku-Schwelle je Melder, Startempfehlung Modul 16, Hausfluss-Sperre, Preisdiagramm Modul 14"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.2b45, 2026.12.1.11]
+    commits:
+      beta: ["PLATZHALTER"]
+      main: ["107934f", "4330630"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-15
+    status: offen
+    hinweis: Auf main als Hotfix 2026.12.1.11 (noch nicht released), in beta ab b45, in next ab n92.
+    weglassen: Die sechs kleinen Verbesserungen fehlen in 2026.12.2.
