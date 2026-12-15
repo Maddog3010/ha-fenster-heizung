@@ -22,11 +22,11 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-12
+stand: 2026-12-15
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.7
-beta: 2026.12.2b27
-next: 2026.12.2n48
+main: 2026.12.1.11
+beta: 2026.12.2b44
+next: 2026.12.2n91
 
 pakete:
 
@@ -140,7 +140,8 @@ pakete:
     risiko: mittel
     ab_werk: aus  # Modul ist „In Entwicklung“ und muss eingeschaltet werden
     getestet: 2026-12-03
-    status: offen
+    status: ersetzt (2026.12.2b44)
+    hinweis: Der alte Garten ist in b44 komplett entfernt (Neuaufbau). Nicht übernehmen.
     weglassen: Modul 10 bleibt in der stabilen Version die Konzept-Seite. Nichts anderes hängt daran.
 
   # Haus-Akte (Lab „Garantien aus der Haus-Akte“, nur Sponsor Max, ab Werk aus).
@@ -707,3 +708,140 @@ pakete:
     getestet: 2026-12-11
     status: offen
     weglassen: In Safari kommt ein im Chat gewähltes Bild nicht an.
+
+  # ================================================================
+  # NACHTRAG 15.12.2026 – beta 2026.12.2b28 bis b44 und Hotfixes 2026.12.1.8 bis .11
+  # ================================================================
+
+  - id: release-2026-12-1-abschluss
+    name: "Release 2026.12.1 (stabil): Release-Text, README, Banner"
+    art: technik
+    modul: alle
+    kanal: beta
+    versionen: [2026.12.1]
+    commits:
+      beta: ["5e25659", "c6b330a", "dbd9c05"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-07
+    status: in-main (2026.12.1)
+
+  - id: statistik-sponsor-stufe
+    name: "Versions-Statistik meldet die Sponsor-Stufe (Schema 4), Dashboard zählt Sponsoren (Worker Build 20)"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.2b28, 2026.12.1.9]
+    commits:
+      beta: ["e35b777"]
+      main: ["c85c756"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-12
+    status: in-main (2026.12.1.9)
+    weglassen: Die anonyme Meldung enthält kein Feld „tier“, das Dashboard kann Sponsoren nicht zählen.
+
+  - id: hotfix-1-10-solar-tarif
+    name: "Hotfix 2026.12.1.10: Solar-Prognose mehrere Anlagen, Gerätestrom mit dynamischem Preis, Tarifvergleich erst mit eigenem Preis"
+    art: korrektur
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.2b29, 2026.12.1.10]
+    commits:
+      beta: ["74b1b04"]
+      main: ["583cf69"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-13
+    status: in-main (2026.12.1.10)
+
+  - id: fernschalter
+    name: "Fernschalter: Umfragen und Statistik lassen sich ohne neues Release abschalten (GET /v1/flags)"
+    art: technik
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.2b28, 2026.12.2b29]
+    commits:
+      beta: ["8b78f3a", "d210fcd"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-13
+    status: offen
+    hinweis: Gegenstück ist der Reiter „Flags“ im Statistik-Worker (Build 23, siehe statistik-worker-21-28). Ohne erreichbaren Server bleibt der zuletzt bekannte Stand gültig.
+    weglassen: Umfragen und Versions-Meldung lassen sich nicht aus der Ferne abschalten.
+
+  - id: statistik-worker-21-28
+    name: "Statistik-Worker Build 21 bis 28 – neues Dashboard, Update per Klick, Release-Radar, Flags, Fehler-Detektiv, Rangliste, Wochenbericht, Schlüssel-Zentrale"
+    art: technik
+    modul: statistik
+    kanal: beide
+    versionen: [2026.12.2b28]
+    commits:
+      beta: ["ee6d013", "a4ec89d", "80d11a1", "c70cccd", "dae0384", "f943b99", "bdd3603", "6e31a56", "a8f2c8c", "5835ac4"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-12
+    status: offen
+    schon_in_main: [.github/workflows/worker-update.yml]   # die Update-Action liegt schon auf main (d9785e6)
+    hinweis: Betrifft nur den Ordner statistik-worker; Veröffentlichen mit „npx wrangler deploy“ macht der Entwickler selbst (Migrationen je Build beachten).
+    weglassen: Der Worker bleibt auf dem Stand von Build 20; die Integration ändert sich nicht.
+
+  - id: hotfix-1-11-kleine-fixes
+    name: "Hotfix 2026.12.1.11: Automarken, „Läuft dauerhaft“ (Modul 4), Akku-Schwelle je Melder, Startempfehlung Modul 16, Hausfluss-Sperre, Preisdiagramm Modul 14"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.1.11]
+    commits:
+      main: ["107934f", "4330630"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-13
+    status: in-main (2026.12.1.11)
+    hinweis: NOCH NICHT in beta und next – vor dem nächsten Stabil-Release dorthin übernehmen, sonst fehlt es in 2026.12.2.
+
+  - id: m10-umbau-garten
+    name: "Modul 10 Garten – Umbau Teile 1 bis 34 (Karte als Szene, Baukasten, Anbau, Hydraulik, Zeitplan nach Pflanzenbedarf)"
+    art: funktion
+    modul: 10
+    kanal: beta
+    versionen: [2026.12.2b32-b43]
+    commits:
+      beta: ["1379790", "1ea27cf", "04ae067", "2673cff", "6fb3339", "f2a9782", "17a033f", "f26ed51", "7319cce", "e297706", "f327730", "868a65c", "e8a7820", "472363b", "a7faf0c", "0188ed7", "e287b08", "5172f34", "6aa300e", "7a94e7e", "a42b568", "30c3002", "cd6f710", "82c5cd5", "67a7501", "5fe3bb8", "8407f80", "21c9048", "a710375", "b177090", "24561d5", "7dadf7d", "26b83c5", "1322966", "366fd95", "63b1449", "85d7355", "bc581dd", "a06dca2", "36fc101"]
+    braucht: []
+    ruhend: []
+    risiko: hoch
+    ab_werk: aus
+    getestet: 2026-12-15
+    status: ersetzt (2026.12.2b44)
+    hinweis: In b44 wieder komplett entfernt (Neuaufbau, siehe m10-abbau-neuaufbau). Nicht übernehmen.
+    weglassen: Modul 10 bleibt in Stabil die Konzept-Seite.
+
+  - id: m10-abbau-neuaufbau
+    name: "Modul 10 Garten – bisheriger Inhalt komplett entfernt (Neuaufbau); nur noch Hinweiskarte, alte Garten-Daten werden einmalig gelöscht"
+    art: technik
+    modul: 10
+    kanal: beta
+    versionen: [2026.12.2b44]
+    commits:
+      beta: ["b80533c"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-15
+    status: offen
+    hinweis: Löscht beim ersten Start die gespeicherten Garten-Daten der Beta (nicht rückgängig, Ventile werden vorher ausgeschaltet). Der Neuaufbau (3D-Szene) läuft bisher nur auf next (n91).
+    weglassen: Modul 10 bleibt in Stabil die Konzept-Seite (wie bisher).
