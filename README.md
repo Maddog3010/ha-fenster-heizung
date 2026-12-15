@@ -87,6 +87,8 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 ## Neu in 2026.12.2
 
+<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/banner_2026.12.2.png" width="760" alt="Neu in Version 2026.12.2"></p>
+
 **Dein Auto unterwegs, deine Prognose, dein Start-Knopf.** Modul 8 spricht jetzt auch KEBA direkt an und trägt Ladungen unterwegs ein. Modul 16 rechnet eine eigene Prognose mit Wetter von Open-Meteo, Modul 3 bekommt das Sparschwein 2.0, und die Wetterstation meldet Regen an Modul 9 und 10.
 
 | | Was ist neu |
