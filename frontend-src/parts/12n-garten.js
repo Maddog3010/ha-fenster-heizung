@@ -261,7 +261,7 @@
     else if (t === "wf") body = this._gaWinterfest();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.43)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.44)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }

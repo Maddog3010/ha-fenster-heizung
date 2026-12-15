@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b61] - 2026-12-15
+
+Einundsechzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 34. Verbundene Leitungen ziehen mit.
+
+### Geändert
+- **Leitungen ziehen mit:** Verschiebst du ein Element im Baukasten (Ziehen, Pfeiltasten oder Mehrfachauswahl), wandern die Endpunkte der verbundenen Leitungen um denselben Weg mit. Liegen beide Enden an bewegten Elementen, zieht die ganze Leitung mit. Rückgängig nimmt beides zusammen zurück.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2b60] - 2026-12-15
 
 Sechzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 33. Zeitplan nach Pflanzenbedarf.

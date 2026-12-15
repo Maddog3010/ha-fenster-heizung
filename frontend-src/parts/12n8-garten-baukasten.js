@@ -57,7 +57,7 @@
     const s = E.grob ? 1 : 0.1, G = E.d.garten;
     const x = this._gaKR(Math.max(0, Math.min(G.breite - e.b, e.x + dx * s))), y = this._gaKR(Math.max(0, Math.min(G.tiefe - e.t, e.y + dy * s)));
     if (x === e.x && y === e.y) return;
-    this._gaKPush(); e.x = x; e.y = y; this._render();
+    this._gaKPush(); this._gaKFollow([e.id], this._gaKR(x - e.x), this._gaKR(y - e.y)); e.x = x; e.y = y; this._render();
   }
   _gaKSize(db, dt) {
     const E = this._g2E, e = this._gaKSel(); if (!e) return;
