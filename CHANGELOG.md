@@ -2,201 +2,87 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.2n100] - 2026-12-15
+## [2026.12.2n87] - 2026-12-15
 
-Hundertste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 27. Düngerdosierer und Winterfest-Assistent aus dem Konzept.
-
-### Neu
-- **Düngerdosierer:** Unter Anlage › Dünger lässt sich eine Dosierpumpe einrichten (Zonen, Wochentage, Start nach dem Zonenstart, Dosierdauer, Leistung in ml je Sekunde, Kanister). Dosiert wird einmal je Lauf, nur solange die Zone läuft; danach wird mit klarem Wasser nachgespült. Stoppt die Zone, geht die Pumpe sofort aus. Der Kanisterstand wird vom Verbrauch gerechnet oder von einem Sensor gelesen, bei wenig Rest kommt eine Meldung. Ausgeschaltet, bis du ihn selbst einschaltest. Bitte nur nach der Anleitung des Düngers dosieren.
-- **Winterfest-Assistent:** Unter Anlage › Winterfest führt eine Prüfliste mit zehn Schritten durch das Entleeren (Hahn, Pumpe, Entleerventile, Filter, Tropfschläuche, Regner, Zisterne, Sensoren, Winterpause). Der Stand wird gespeichert und gilt je Jahr; Schritte lassen sich als „trifft nicht zu“ markieren.
-- Neuer Befehl `garten_winterfest`. `garten_opts` kennt jetzt `duenger`.
-
-### Geändert
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n99] - 2026-12-14
-
-Neunundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 26. Pflanzplan und Gewächshaus-Klima aus dem Konzept.
+Siebenundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 14 bis 27 in einer Version. Handy- und Wandtablet-Ansicht, Zonenkarte über der Szene, Drehen und Zoomen, Tageslicht, Tabs wie im Konzept, Großansicht und Verlegen, Stückliste, Druckverlust, Unterzonen, Regenwasser zuerst, Pflanzplan, Gewächshaus-Klima, Düngerdosierer und Winterfest-Assistent. Was Hardware schaltet, ist standardmäßig aus. Die Bewässerung läuft unverändert weiter.
 
 ### Neu
-- **Pflanzplan und Wasserbedarf:** Unter Anbau › Pflanzplan steht für jedes Beet eine Tabelle mit Pflanze, Stückzahl, Litern je Pflanze und Tag und der Summe. Je Zone folgen der Tagesbedarf und die Laufzeit beim geplanten Durchfluss. „Als Dauer übernehmen“ trägt sie in den Zeitplan der Zone ein (nur Admins, höchstens bis zur Max-Laufzeit). Die Liter sind Sommerwerte aus Pflanzabstand und Wasserbedarf, Wetter und Bodenfeuchte korrigieren wie bisher.
-- **Gewächshaus-Klima:** Unter Anlage › Gewächshaus lassen sich bis zu drei Gewächshäuser einrichten, jeweils mit Temperatur, Feuchte, Lüfter, Nebelventil und Beschattung. Die Lüftung schaltet mit Ein- und Ausschwelle. Sprühnebel läuft in kurzen Stößen mit Pause danach und nicht über der eingestellten Feuchte. Die Beschattung schließt ab der eingestellten Temperatur und öffnet darunter wieder. Live-Werte stehen oben in der Karte.
-- Neuer Befehl `garten2_pflanzplan`. `garten_opts` kennt jetzt `klima`.
-
-### Sicherheit
-- Die Klima-Steuerung ist ab Werk aus und braucht einen Temperatur-Sensor.
-- Nebel läuft nie bei Wassermelder, Umschaltfehler, Pause, Winterpause oder ohne Messwert. Neustart und Not-Aus schließen ihn.
-- Das Nebelventil darf kein Zonen-Ventil, nicht die Pumpe und nicht das Umschaltventil sein.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n98] - 2026-12-14
-
-Achtundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 25. Unterzonen und „Regenwasser zuerst“ aus dem Konzept.
-
-### Neu
-- **Unterzonen:** Eine Zone kann im Baukasten „Unterzone von“ einer Hauptzone sein, eine Ebene tief. Jede Unterzone hat ihr eigenes Ventil und ihre eigene Dauer. In der Zonenliste der Karte stehen die Unterzonen eingerückt unter der Hauptzone.
-- **Ablauf nacheinander:** Die Zonenkarte einer Hauptzone zeigt ihre Unterzonen mit Dauer als Zeitleiste. Bei eingeschalteter neuer Steuerung startet „Alle nacheinander“ die erste Unterzone sofort, die übrigen warten wie beim Zeitplan in der Reihe. Neuer Befehl `garten_gruppe`.
-- **Regenwasser zuerst:** Unter Anlage › Zonen wählst du den Füllstand-Sensor der Zisterne, das Umschaltventil und die Schwellen. Unter dem unteren Wert schaltet die Anlage auf Trinkwasser, über dem oberen zurück auf Regenwasser. Dazwischen bleibt sie, wie sie ist. Ein Wechsel kommt als Meldung.
-- **Rückmeldung des Umschaltventils:** Meldet es nach 20 Sekunden nicht den gewünschten Zustand, wird die Bewässerung gesperrt, eine laufende Zone stoppt und du bekommst eine Meldung. Ist es nicht erreichbar, bleibt sie ebenfalls gesperrt.
-- Das Statusband zeigt den Füllstand aus „Regenwasser zuerst“ und die gerade genutzte Quelle.
-
-### Sicherheit
-- „Regenwasser zuerst“ ist ab Werk aus und lässt sich nur mit Sensor und Ventil einschalten. Das Umschaltventil darf weder ein Zonen-Ventil noch die Pumpe sein.
-- Für eine Gruppe gelten weiter die Max-Laufzeit je Zone, nur ein Lauf gleichzeitig und alle Sperren.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n97] - 2026-12-14
-
-Siebenundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 24. Druckverlust-Rechner und Fehlersuche aus dem Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Druckverlust-Rechner:** Unter Bauen › Druck zeigt eine Kurve für jedes verlegte Beet und Gewächshaus, wie der Druck entlang der Tropfreihe fällt. Dazu kommen der Druck am letzten Tropfer und die längste mögliche Reihe. Reicht der Druck nicht, folgt ein Vorschlag: Reihe kürzen, von beiden Seiten speisen, Vordruck erhöhen oder Beet teilen.
-- **Leitungen im Rechner:** Für jede Leitung stehen Durchfluss, Druckverlust, Druck am Ende und Fließgeschwindigkeit. Über 2 m/s oder unter dem Mindestdruck kommt eine Warnung.
-- **Vordruck und Mindestdruck** lassen sich je Garten einstellen (Feld `hydraulik`, vom Server geprüft).
-- **Fehlersuche:** Unter Anlage › Fehlersuche wird der gemessene Durchfluss der letzten sieben Läufe je Zone mit dem Soll aus der Planung verglichen. Ein Abfall deutet auf einen verschmutzten Filter oder eine Verstopfung, ein Anstieg auf ein Leck. Dazu gibt es die Knöpfe „Filter gereinigt“ und „Testlauf“.
-- Neuer Befehl `garten2_hydraulik`.
-
-### Hinweise
-- Der Rechner schätzt nach Hazen-Williams für PE-Rohr. Höhenunterschiede sind nicht eingerechnet.
-- Die Fehlersuche braucht einen Zähler oder Durchfluss-Sensor an der Zone. Ohne Sensor sind die Liter geschätzt, das steht dann auch dabei.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n96] - 2026-12-14
-
-Sechsundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 23. Stückliste, Kosten und Leitungspass aus dem Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Stückliste und Kosten:** Unter Bauen › Stückliste steht die Einkaufsliste aus Leitungen (Rohr nach Material, Winkel, T-Stücke), Verlegung (Tropfschlauch, Verteilrohr, T-Stücke, Endstopfen, Anschluss, Sensoren, Nebeldüsen, Lüfter) und Technik-Elementen. Rohre werden mit 10 % Verschnitt gerechnet. Die Liste gibt es als PDF zum Drucken und als CSV.
-- **Eigene Preise:** Die Richtpreise lassen sich je Garten überschreiben. Sie werden im Garten gespeichert (Feld `preise`) und vom Server geprüft.
-- **Leitungspass:** Unter Bauen › Leitungspass steht jede Leitung mit Art, Zone, Länge, Material, Tiefe und Anfangs- und Endpunkt, dazu der Gesamtwert in der Erde. Auch er lässt sich als PDF drucken.
-- **Warnung beim Bauen:** Steht ein Gebäude, Pool, Teich, Baum, eine Terrasse oder Mauer über einer Leitung im Boden, warnen Leitungspass und Baukasten. Anschlüsse am Haus oder an der Zisterne zählen nicht.
-- Neuer Befehl `garten2_stueckliste`.
-
-### Geändert
-- Bauen hat jetzt die Unterreiter Baukasten, Stückliste und Leitungspass.
-- Oberirdische Leitungen werden in der Szene jetzt richtig als oberirdisch gezeichnet (vorher immer als unterirdisch).
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n95] - 2026-12-14
-
-Fünfundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 22. Großansicht und Reiter „Verlegen“ wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
+- **Karte auf dem Handy:** Die Szene ist größer und näher herangezoomt, das dunkle Statusband sitzt oben. Die Zonen liegen in einem Fach unten mit Griff, das sich über die Szene schiebt.
+- **Fach mit mehr Zonen:** Das Fach zeigt die ersten drei Zonen. „Alle Zonen“ oder ein Tipp auf den Griff klappt es auf.
+- **Wetter im Wandtablet:** Temperatur groß, dazu Wetterlage, Wind und Regen. Die Daten kommen aus der Wetterprüfung der Bewässerung und werden alle 10 Minuten neu geholt. Ohne Wetter-Entität steht „– °C“.
+- **Tagesplan:** Die heutigen Läufe mit Uhrzeit und Häkchen, die laufenden Zonen und der nächste Start heute.
+- **Große Ringe:** Im Wandtablet sind die Zonenringe größer.
+- **Sperre:** Nach 10 Sekunden ohne Berührung sperrt sich das Wandtablet. Ein Tipp entsperrt, ohne etwas auszulösen.
+- **Zonenkarte:** Ein Tipp auf einen Ring, eine Zone in der Liste oder ein Objekt der Zone öffnet über der Szene die Karte der Zone. Sie zeigt einen großen Ring, den Zustand, die Zahl der Elemente und das Ventil.
+- **Bedienen aus der Zonenkarte:** Wässern mit Dauer, Test und Stopp, wenn die neue Steuerung an ist. Ist sie aus, steht dort ein Hinweis auf den Reiter „Jetzt“. Dazu „Pause 24 h“ oder „Pause beenden“ (nur Admins) und „Zeitplan“, der direkt zum Reiter Zeitplan springt.
+- Die gewählte Zone ist in der Zonenliste blau umrandet.
+- **Vier Ansichten:** Mit ↺ und ↻ dreht sich die Szene in 90-Grad-Schritten. Die Blickrichtung steht dazwischen (NO, SO, SW, NW). Der Server zeichnet den Garten dafür gedreht, Ringe und Leitungen wandern mit.
+- **Zoom und Verschieben:** Mit + und − vergrößerst du die Szene bis aufs Dreifache, ⟲ setzt sie zurück. Vergrößert lässt sie sich mit Finger oder Maus verschieben. Das Mausrad zoomt mit gedrückter Strg-Taste oder wenn schon vergrößert ist, sonst scrollt die Seite normal.
+- **Licht nach Tageszeit:** Die Szene folgt Sonnenauf- und -untergang. Rund um den Sonnenaufgang liegt warmes Morgenlicht über der Szene, in der letzten Stunde vor Sonnenuntergang Abendlicht, nachts ein blaues Nachtlicht. Die Ringe bleiben hell. Der Knopf ☀/☾ neben dem Drehen schaltet das Licht aus und wieder an.
+- **Zisterne im Statusband:** Hat der Gartenplan ein Symbol „Zisterne“ mit Sensor, steht dessen Füllstand im Statusband, zum Beispiel „Zisterne 62 %“. Ohne Sensor steht dort nichts.
+- **Reiterleiste wie im Konzept:** Eine dunkle Leiste mit „Garten“ und den Reitern Karte, Bauen, Anbau, Anlage, Zeitplan, Verlauf, Einstellungen und Hilfe. Rechts stehen Jahreszeit, Temperatur und Regen. Auf dem Handy entfällt die Wetterangabe.
+- **Bauen:** Ein eigener Reiter für den Baukasten mit einer Übersicht über Elemente, Leitungen, Zonen und Größe.
+- **Verlauf:** Alle gespeicherten Läufe nach Tagen, mit Dauer, Litern, Auslöser und Grund. Grün steht für gelaufen, gelb für übersprungen, rot für Meldungen.
+- **Fahrplan heute:** Oben im Zeitplan stehen die laufende Zone und alle Starts, die heute noch kommen, nach Uhrzeit sortiert und mit Ring.
+- **Ringe in Zonen und Zeitplan:** Jede Zone zeigt denselben Ring wie die Karte (Läuft, Geplant, Gesperrt, Fehler, Aus) und ihren Zustand in Worten.
 - **Reiter Verlegen:** Er listet alle Hochbeete, Beete und Gewächshäuser im Garten und zeigt, ob und wie sie verlegt sind.
 - **Großansicht im Vollbild:** Das Objekt füllt den Bildschirm, im Schnitt mit Erde, Tropfschläuchen, Tropfern, Verteiler, Zuleitung und Sensoren. Beim Gewächshaus kommen Glas, Beete, Sprühnebel, Lüfter und Klimasensor dazu. Nummern am Bild gehören zur Legende, unten stehen Tropfschlauch und Rohr in Metern, Tropfer und Durchfluss.
 - **Reihen-Automatik:** Reihen, Tropferabstand, Tropfer-Leistung, Seite der Zuleitung und Sensor einstellen, die Leitungen zeichnen sich selbst. Beim Gewächshaus zusätzlich ein oder zwei Beete, Nebeldüsen, Lüfter und Klimasensor.
 - **Vorlagen:** Fertige Verlegungen zum Einfügen, zum Beispiel Hochbeet 120 × 240, Gemüsebeet mit vier Reihen, Erdbeerbeet und Gewächshaus 3 × 4 mit Nebel.
 - **Reihen auf der Karte:** Verlegte Beete zeigen ihre Tropfschläuche auch in der normalen Szene.
 - Neuer Befehl `garten2_gross` zeichnet die Großansicht am Server. Elemente speichern ihre Verlegung im neuen Feld `innen`, das der Server prüft.
+- **Stückliste und Kosten:** Unter Bauen › Stückliste steht die Einkaufsliste aus Leitungen (Rohr nach Material, Winkel, T-Stücke), Verlegung (Tropfschlauch, Verteilrohr, T-Stücke, Endstopfen, Anschluss, Sensoren, Nebeldüsen, Lüfter) und Technik-Elementen. Rohre werden mit 10 % Verschnitt gerechnet. Die Liste gibt es als PDF zum Drucken und als CSV.
+- **Eigene Preise:** Die Richtpreise lassen sich je Garten überschreiben. Sie werden im Garten gespeichert (Feld `preise`) und vom Server geprüft.
+- **Leitungspass:** Unter Bauen › Leitungspass steht jede Leitung mit Art, Zone, Länge, Material, Tiefe und Anfangs- und Endpunkt, dazu der Gesamtwert in der Erde. Auch er lässt sich als PDF drucken.
+- **Warnung beim Bauen:** Steht ein Gebäude, Pool, Teich, Baum, eine Terrasse oder Mauer über einer Leitung im Boden, warnen Leitungspass und Baukasten. Anschlüsse am Haus oder an der Zisterne zählen nicht.
+- Neuer Befehl `garten2_stueckliste`.
+- **Druckverlust-Rechner:** Unter Bauen › Druck zeigt eine Kurve für jedes verlegte Beet und Gewächshaus, wie der Druck entlang der Tropfreihe fällt. Dazu kommen der Druck am letzten Tropfer und die längste mögliche Reihe. Reicht der Druck nicht, folgt ein Vorschlag: Reihe kürzen, von beiden Seiten speisen, Vordruck erhöhen oder Beet teilen.
+- **Leitungen im Rechner:** Für jede Leitung stehen Durchfluss, Druckverlust, Druck am Ende und Fließgeschwindigkeit. Über 2 m/s oder unter dem Mindestdruck kommt eine Warnung.
+- **Vordruck und Mindestdruck** lassen sich je Garten einstellen (Feld `hydraulik`, vom Server geprüft).
+- **Fehlersuche:** Unter Anlage › Fehlersuche wird der gemessene Durchfluss der letzten sieben Läufe je Zone mit dem Soll aus der Planung verglichen. Ein Abfall deutet auf einen verschmutzten Filter oder eine Verstopfung, ein Anstieg auf ein Leck. Dazu gibt es die Knöpfe „Filter gereinigt“ und „Testlauf“.
+- Neuer Befehl `garten2_hydraulik`.
+- **Unterzonen:** Eine Zone kann im Baukasten „Unterzone von“ einer Hauptzone sein, eine Ebene tief. Jede Unterzone hat ihr eigenes Ventil und ihre eigene Dauer. In der Zonenliste der Karte stehen die Unterzonen eingerückt unter der Hauptzone.
+- **Ablauf nacheinander:** Die Zonenkarte einer Hauptzone zeigt ihre Unterzonen mit Dauer als Zeitleiste. Bei eingeschalteter neuer Steuerung startet „Alle nacheinander“ die erste Unterzone sofort, die übrigen warten wie beim Zeitplan in der Reihe. Neuer Befehl `garten_gruppe`.
+- **Regenwasser zuerst:** Unter Anlage › Zonen wählst du den Füllstand-Sensor der Zisterne, das Umschaltventil und die Schwellen. Unter dem unteren Wert schaltet die Anlage auf Trinkwasser, über dem oberen zurück auf Regenwasser. Dazwischen bleibt sie, wie sie ist. Ein Wechsel kommt als Meldung.
+- **Rückmeldung des Umschaltventils:** Meldet es nach 20 Sekunden nicht den gewünschten Zustand, wird die Bewässerung gesperrt, eine laufende Zone stoppt und du bekommst eine Meldung. Ist es nicht erreichbar, bleibt sie ebenfalls gesperrt.
+- Das Statusband zeigt den Füllstand aus „Regenwasser zuerst“ und die gerade genutzte Quelle.
+- **Pflanzplan und Wasserbedarf:** Unter Anbau › Pflanzplan steht für jedes Beet eine Tabelle mit Pflanze, Stückzahl, Litern je Pflanze und Tag und der Summe. Je Zone folgen der Tagesbedarf und die Laufzeit beim geplanten Durchfluss. „Als Dauer übernehmen“ trägt sie in den Zeitplan der Zone ein (nur Admins, höchstens bis zur Max-Laufzeit). Die Liter sind Sommerwerte aus Pflanzabstand und Wasserbedarf, Wetter und Bodenfeuchte korrigieren wie bisher.
+- **Gewächshaus-Klima:** Unter Anlage › Gewächshaus lassen sich bis zu drei Gewächshäuser einrichten, jeweils mit Temperatur, Feuchte, Lüfter, Nebelventil und Beschattung. Die Lüftung schaltet mit Ein- und Ausschwelle. Sprühnebel läuft in kurzen Stößen mit Pause danach und nicht über der eingestellten Feuchte. Die Beschattung schließt ab der eingestellten Temperatur und öffnet darunter wieder. Live-Werte stehen oben in der Karte.
+- Neuer Befehl `garten2_pflanzplan`. `garten_opts` kennt jetzt `klima`.
+- **Düngerdosierer:** Unter Anlage › Dünger lässt sich eine Dosierpumpe einrichten (Zonen, Wochentage, Start nach dem Zonenstart, Dosierdauer, Leistung in ml je Sekunde, Kanister). Dosiert wird einmal je Lauf, nur solange die Zone läuft; danach wird mit klarem Wasser nachgespült. Stoppt die Zone, geht die Pumpe sofort aus. Der Kanisterstand wird vom Verbrauch gerechnet oder von einem Sensor gelesen, bei wenig Rest kommt eine Meldung. Ausgeschaltet, bis du ihn selbst einschaltest. Bitte nur nach der Anleitung des Düngers dosieren.
+- **Winterfest-Assistent:** Unter Anlage › Winterfest führt eine Prüfliste mit zehn Schritten durch das Entleeren (Hahn, Pumpe, Entleerventile, Filter, Tropfschläuche, Regner, Zisterne, Sensoren, Winterpause). Der Stand wird gespeichert und gilt je Jahr; Schritte lassen sich als „trifft nicht zu“ markieren.
+- Neuer Befehl `garten_winterfest`. `garten_opts` kennt jetzt `duenger`.
 
 ### Geändert
-- In der Zonenkarte und in der Infokarte eines Beets oder Gewächshauses gibt es den Knopf „Verlegen“.
-- Speichern mit „Fertig“ dürfen nur Admins. Den Beispielgarten kannst du nur ansehen.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n94] - 2026-12-14
-
-Vierundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 21. Die übrigen Seiten im Stil der Karte. Die Bewässerung läuft unverändert weiter.
-
-### Geändert
+- Auf schmalen Bildschirmen zeigt das Statusband nur den Zustand, die laufenden Zonen und eine Sperre. Der Knopf „Wandtablet“ und der Hinweistext entfallen dort.
+- Im Wandtablet stehen nur noch Szene, Wetterkarte und Statusband auf hellem Himmel. Hinweise, Chips, Jahreszeiten und Zonenliste entfallen dort.
+- Auf dem Handy bleibt im Wandtablet der Knopf „Zurück“ sichtbar.
+- Objekte ohne Zone zeigen ihre Infokarte jetzt ebenfalls über der Szene statt unter der Karte. Im Wandtablet erscheint keine Karte.
+- Ein Tipp nach dem Verschieben öffnet keine Zonenkarte aus Versehen.
+- Im Wandtablet gibt es keine Bedienknöpfe für Drehen und Zoom.
+- Auf dem Handy zeigt das Statusband jetzt zwei Angaben, damit die Zisterne Platz hat.
+- **Unterreiter:** Anlage umfasst Zonen und Von Hand (bisher Jetzt), Verlauf umfasst Verlauf und Abrechnung, Einstellungen umfasst Prüfliste, Testlabor und Garten (alt). Ein gespeicherter alter Reiter öffnet den passenden neuen.
+- Texte und Hilfe verweisen auf die neuen Namen. Der Hinweis unten zeigt „Beta (0.29)“.
+- Zonen erscheinen als Karten wie in der Zonenliste der Karte. Die Zeitplan-Karten haben links einen farbigen Rand nach dem Zustand, und die gewählten Wochentage sind gold markiert.
+- Die Karte „Anlage“ (Pumpe, Wassermelder, Wasserpreis, Licht, Winterpause, Meldungen, Filter) steht jetzt unter Anlage › Zonen statt im Zeitplan.
+- Im Zeitplan stehen die Zonen zuerst, Wetter-Check und Faktor folgen darunter.
 - **Von Hand:** Die Zonen-Karten zeigen den Ring wie auf der Karte, den Zustand in Worten, einen farbigen Rand nach dem Zustand und einen breiteren Fortschrittsbalken.
 - **Prüfliste:** Jeder Schritt ist eine Karte mit Nummer im Ring. Erledigte Schritte bekommen einen grünen Haken, Fehler ein rotes Ausrufezeichen, offene Schritte bleiben grau.
 - **Testlabor:** Das Ergebnis zeigt je Zone einen Ring, grün mit Haken für „würde wässern“ und gelb mit ❚❚ für „würde ausfallen“.
 - **Abrechnung und Verlauf:** Die Zeilen stehen auf hellen Karten wie die übrigen Seiten.
-- Modul 10 bleibt Beta.
+- In der Zonenkarte und in der Infokarte eines Beets oder Gewächshauses gibt es den Knopf „Verlegen“.
+- Speichern mit „Fertig“ dürfen nur Admins. Den Beispielgarten kannst du nur ansehen.
+- Bauen hat jetzt die Unterreiter Baukasten, Stückliste und Leitungspass.
+- Oberirdische Leitungen werden in der Szene jetzt richtig als oberirdisch gezeichnet (vorher immer als unterirdisch).
+- Der Rechner schätzt nach Hazen-Williams für PE-Rohr. Höhenunterschiede sind nicht eingerechnet.
+- Die Fehlersuche braucht einen Zähler oder Durchfluss-Sensor an der Zone. Ohne Sensor sind die Liter geschätzt, das steht dann auch dabei.
+- „Regenwasser zuerst“ ist ab Werk aus und lässt sich nur mit Sensor und Ventil einschalten. Das Umschaltventil darf weder ein Zonen-Ventil noch die Pumpe sein.
+- Für eine Gruppe gelten weiter die Max-Laufzeit je Zone, nur ein Lauf gleichzeitig und alle Sperren.
+- Die Klima-Steuerung ist ab Werk aus und braucht einen Temperatur-Sensor.
+- Nebel läuft nie bei Wassermelder, Umschaltfehler, Pause, Winterpause oder ohne Messwert. Neustart und Not-Aus schließen ihn.
+- Das Nebelventil darf kein Zonen-Ventil, nicht die Pumpe und nicht das Umschaltventil sein.
 
-## [2026.12.2n93] - 2026-12-14
-
-Dreiundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 20. Anlage und Zeitplan im Stil der Karte. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Fahrplan heute:** Oben im Zeitplan stehen die laufende Zone und alle Starts, die heute noch kommen, nach Uhrzeit sortiert und mit Ring.
-- **Ringe in Zonen und Zeitplan:** Jede Zone zeigt denselben Ring wie die Karte (Läuft, Geplant, Gesperrt, Fehler, Aus) und ihren Zustand in Worten.
-
-### Geändert
-- Zonen erscheinen als Karten wie in der Zonenliste der Karte. Die Zeitplan-Karten haben links einen farbigen Rand nach dem Zustand, und die gewählten Wochentage sind gold markiert.
-- Die Karte „Anlage“ (Pumpe, Wassermelder, Wasserpreis, Licht, Winterpause, Meldungen, Filter) steht jetzt unter Anlage › Zonen statt im Zeitplan.
-- Im Zeitplan stehen die Zonen zuerst, Wetter-Check und Faktor folgen darunter.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n92] - 2026-12-14
-
-Zweiundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 19. Die Reiter wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Reiterleiste wie im Konzept:** Eine dunkle Leiste mit „Garten“ und den Reitern Karte, Bauen, Anbau, Anlage, Zeitplan, Verlauf, Einstellungen und Hilfe. Rechts stehen Jahreszeit, Temperatur und Regen. Auf dem Handy entfällt die Wetterangabe.
-- **Bauen:** Ein eigener Reiter für den Baukasten mit einer Übersicht über Elemente, Leitungen, Zonen und Größe.
-- **Verlauf:** Alle gespeicherten Läufe nach Tagen, mit Dauer, Litern, Auslöser und Grund. Grün steht für gelaufen, gelb für übersprungen, rot für Meldungen.
-
-### Geändert
-- **Unterreiter:** Anlage umfasst Zonen und Von Hand (bisher Jetzt), Verlauf umfasst Verlauf und Abrechnung, Einstellungen umfasst Prüfliste, Testlabor und Garten (alt). Ein gespeicherter alter Reiter öffnet den passenden neuen.
-- Texte und Hilfe verweisen auf die neuen Namen. Der Hinweis unten zeigt „Beta (0.29)“.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n91] - 2026-12-14
-
-Einundneunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 18. Tageszeit und Zisterne wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Licht nach Tageszeit:** Die Szene folgt Sonnenauf- und -untergang. Rund um den Sonnenaufgang liegt warmes Morgenlicht über der Szene, in der letzten Stunde vor Sonnenuntergang Abendlicht, nachts ein blaues Nachtlicht. Die Ringe bleiben hell. Der Knopf ☀/☾ neben dem Drehen schaltet das Licht aus und wieder an.
-- **Zisterne im Statusband:** Hat der Gartenplan ein Symbol „Zisterne“ mit Sensor, steht dessen Füllstand im Statusband, zum Beispiel „Zisterne 62 %“. Ohne Sensor steht dort nichts.
-
-### Geändert
-- Auf dem Handy zeigt das Statusband jetzt zwei Angaben, damit die Zisterne Platz hat.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n90] - 2026-12-14
-
-Neunzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 17. Drehen, Zoom und Verschieben wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Vier Ansichten:** Mit ↺ und ↻ dreht sich die Szene in 90-Grad-Schritten. Die Blickrichtung steht dazwischen (NO, SO, SW, NW). Der Server zeichnet den Garten dafür gedreht, Ringe und Leitungen wandern mit.
-- **Zoom und Verschieben:** Mit + und − vergrößerst du die Szene bis aufs Dreifache, ⟲ setzt sie zurück. Vergrößert lässt sie sich mit Finger oder Maus verschieben. Das Mausrad zoomt mit gedrückter Strg-Taste oder wenn schon vergrößert ist, sonst scrollt die Seite normal.
-
-### Geändert
-- Ein Tipp nach dem Verschieben öffnet keine Zonenkarte aus Versehen.
-- Im Wandtablet gibt es keine Bedienknöpfe für Drehen und Zoom.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n89] - 2026-12-14
-
-Neunundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 16. Die Zonenkarte wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Zonenkarte:** Ein Tipp auf einen Ring, eine Zone in der Liste oder ein Objekt der Zone öffnet über der Szene die Karte der Zone. Sie zeigt einen großen Ring, den Zustand, die Zahl der Elemente und das Ventil.
-- **Bedienen aus der Zonenkarte:** Wässern mit Dauer, Test und Stopp, wenn die neue Steuerung an ist. Ist sie aus, steht dort ein Hinweis auf den Reiter „Jetzt“. Dazu „Pause 24 h“ oder „Pause beenden“ (nur Admins) und „Zeitplan“, der direkt zum Reiter Zeitplan springt.
-- Die gewählte Zone ist in der Zonenliste blau umrandet.
-
-### Geändert
-- Objekte ohne Zone zeigen ihre Infokarte jetzt ebenfalls über der Szene statt unter der Karte. Im Wandtablet erscheint keine Karte.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n88] - 2026-12-14
-
-Achtundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 15. Das Wandtablet wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Wetter im Wandtablet:** Temperatur groß, dazu Wetterlage, Wind und Regen. Die Daten kommen aus der Wetterprüfung der Bewässerung und werden alle 10 Minuten neu geholt. Ohne Wetter-Entität steht „– °C“.
-- **Tagesplan:** Die heutigen Läufe mit Uhrzeit und Häkchen, die laufenden Zonen und der nächste Start heute.
-- **Große Ringe:** Im Wandtablet sind die Zonenringe größer.
-- **Sperre:** Nach 10 Sekunden ohne Berührung sperrt sich das Wandtablet. Ein Tipp entsperrt, ohne etwas auszulösen.
-
-### Geändert
-- Im Wandtablet stehen nur noch Szene, Wetterkarte und Statusband auf hellem Himmel. Hinweise, Chips, Jahreszeiten und Zonenliste entfallen dort.
-- Auf dem Handy bleibt im Wandtablet der Knopf „Zurück“ sichtbar.
-- Modul 10 bleibt Beta.
-
-## [2026.12.2n87] - 2026-12-14
-
-Siebenundachtzigste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 14. Die Karte auf dem Handy wie im Konzept. Die Bewässerung läuft unverändert weiter.
-
-### Neu
-- **Karte auf dem Handy:** Die Szene ist größer und näher herangezoomt, das dunkle Statusband sitzt oben. Die Zonen liegen in einem Fach unten mit Griff, das sich über die Szene schiebt.
-- **Fach mit mehr Zonen:** Das Fach zeigt die ersten drei Zonen. „Alle Zonen“ oder ein Tipp auf den Griff klappt es auf.
-
-### Geändert
-- Auf schmalen Bildschirmen zeigt das Statusband nur den Zustand, die laufenden Zonen und eine Sperre. Der Knopf „Wandtablet“ und der Hinweistext entfallen dort.
-- Modul 10 bleibt Beta.
+Modul 10 bleibt Beta.
 
 ## [2026.12.2n86] - 2026-12-14
 
