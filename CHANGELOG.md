@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b56] - 2026-12-15
+
+Sechsundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 29. Wasserfluss und Wetter auf der Karte.
+
+### Neu
+- **Wasserfluss:** Läuft eine Zone, leuchten ihre Leitungen blau und das Wasser fließt sichtbar mit laufenden Strichen und Pfeilen. Die Hauptleitung fließt mit, sobald irgendeine Zone läuft. Der Server zeichnet die Fließ-Ebene mit der Szene, die Oberfläche blendet sie nur ein, es ist deshalb kein neues Zeichnen nötig.
+- **Wetter auf der Karte:** Die Szene zeigt die aktuelle Wetterlage aus der Wetterprüfung der Bewässerung: Regen, Starkregen, Gewitter mit Blitzen, Hagel, Schnee, Nebel sowie ziehende Wolkenschatten bei Wolken. Der Knopf mit dem Wettersymbol unter den Ansichtsknöpfen schaltet das Wetter ab.
+- Bei „Bewegung reduzieren“ im Gerät stehen Wasserfluss und Wetter still.
+
+### Geändert
+- Im Winter gibt es keine Fließ-Ebene.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2b55] - 2026-12-15
 
 Fünfundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 28. Ziehen und Mehrfachauswahl im Baukasten.

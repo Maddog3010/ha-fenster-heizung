@@ -794,6 +794,17 @@ def pipe(pts, kind='zone', under=True, state='idle'):
     sp = [P(x, y, zz) for x, y in pts]
     d = 'M' + ' L'.join(f'{a:.1f} {b:.1f}' for a, b in sp)
     return pipe_path(d, PIPE_W[kind], under, state, sp, kind)
+def pipe_flow(pts, kind='zone', under=True):
+    """Ebene für „Wasser fließt“: Leuchten, laufende Striche und Pfeile. Wird zusammen mit der Leitung gezeichnet und von der Oberfläche eingeblendet, wenn die Zone läuft."""
+    zz = .04 if under else .1
+    sp = [P(x, y, zz) for x, y in pts]
+    d = 'M' + ' L'.join(f'{a:.1f} {b:.1f}' for a, b in sp)
+    wd = PIPE_W[kind]
+    per = wd * 3.6
+    o = f'<path d="{d}" fill="none" stroke="#7fd4ff" stroke-opacity=".55" stroke-width="{wd+10}" stroke-linecap="round" stroke-linejoin="round"/>'
+    o += f'<path class="gafl" style="--p:{per:.1f}px" d="{d}" fill="none" stroke="#2eaeff" stroke-width="{wd}" stroke-dasharray="{wd*2.4:.1f} {wd*1.2:.1f}" stroke-linejoin="round"/>'
+    o += f'<path class="gafl" style="--p:12px" d="{d}" fill="none" stroke="#ffffff" stroke-width="{max(1.2, wd*.42):.1f}" stroke-dasharray="2 10" stroke-linecap="round" opacity=".95"/>'
+    return o + seg_arrows(sp)
 def node(x, y, kind='zone', under=True, state='idle'):
     a, b = P(x, y, .05)
     col = {'idle': '#7d95ad', 'run': '#2eaeff', 'winter': '#b4c4d3', 'leak': '#ef5350', 'new': '#e0a82e'}[state]
