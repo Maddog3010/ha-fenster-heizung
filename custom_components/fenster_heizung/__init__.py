@@ -1397,40 +1397,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await store["heizer"].async_sync_room(entry)
     except Exception:  # noqa: BLE001 - die Liste ist ein Verzeichnis, die Regelung läuft auch ohne sie
         _LOGGER.warning("Geräteliste der Elektroheizer nicht abgeglichen", exc_info=True)
-    try:  # Garten & Bewässerung (Modul 10): Zonen und Handbetrieb, schließt beim Start alle Ventile
-        if "garten" not in store:
-            from .garten import GartenManager
-            store["garten"] = GartenManager(hass)
-            await store["garten"].async_start()
-    except Exception:  # noqa: BLE001 - ohne Garten läuft der Rest der Integration weiter
-        _LOGGER.warning("Garten & Bewässerung nicht gestartet", exc_info=True)
-    try:  # Garten neu (Modul 10, Datenmodell 2): nur Daten, schaltet nichts
-        if "garten2" not in store:
-            from .garten2.speicher import Garten2
-            store["garten2"] = Garten2(hass)
-            await store["garten2"].async_start()
-    except Exception:  # noqa: BLE001 - ohne neuen Garten läuft der Rest der Integration weiter
-        _LOGGER.warning("Garten (neu) nicht gestartet", exc_info=True)
-    try:  # Bewässerung nach Pflanzenbedarf: die alte Steuerung fragt den neuen Garten nur, wenn der Schalter an ist
-        if "garten" in store and "garten2" in store:
-            def _bedarf_fn(_store=store) -> dict[str, int]:
-                from .garten2.hydraulik import rechnen
-                from .garten2.pflanzplan import bedarf_minuten
-                g2 = _store.get("garten2")
-                if g2 is None:
-                    return {}
-                garten = g2.snapshot()
-                return bedarf_minuten(garten, {s["zone"]: s["lpm"] for s in rechnen(garten)["soll"]})
-            store["garten"].bedarf_fn = _bedarf_fn
-    except Exception:  # noqa: BLE001
-        _LOGGER.warning("Pflanzenbedarf nicht angebunden", exc_info=True)
-    try:  # Katalog-Anbindung des neuen Gartens: Fotos und Trefle-Daten, nur Daten
-        if "garten2_quellen" not in store:
-            from .garten2.quellen_speicher import Quellen
-            store["garten2_quellen"] = Quellen(hass)
-            await store["garten2_quellen"].async_start()
-    except Exception:  # noqa: BLE001 - ohne Anbindung läuft der Rest der Integration weiter
-        _LOGGER.warning("Garten-Quellen nicht gestartet", exc_info=True)
+    from .garten_abbau import async_abbau  # Modul 10 wird neu gebaut: Ventile aus, alte Daten einmalig löschen
+    await async_abbau(hass)
     if "verlauf" not in store:
         store["verlauf"] = Verlauf(hass)
         await store["verlauf"].async_start()
@@ -1640,11 +1608,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             flm = hass.data.get(DOMAIN, {}).pop("fluss", None)
             if flm is not None:
                 flm.async_stop()
-            gtm = hass.data.get(DOMAIN, {}).pop("garten", None)
-            if gtm is not None:
-                gtm.async_stop()
-            hass.data.get(DOMAIN, {}).pop("garten2", None)
-            hass.data.get(DOMAIN, {}).pop("garten2_quellen", None)
             hzm = hass.data.get(DOMAIN, {}).pop("heizer", None)
             if hzm is not None:
                 hzm.async_stop()

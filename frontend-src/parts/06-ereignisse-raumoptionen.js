@@ -41,7 +41,6 @@
     sr.addEventListener("change", (e) => this._onChange(e.target));
     this._sfxBind(sr);
     if (this._grDragBind) this._grDragBind(sr);
-    if (this._gaKDragBind) this._gaKDragBind(sr);
     if (this._grKeyBind) this._grKeyBind();
     if (this._grZoomBind) this._grZoomBind(sr);
   }
@@ -75,7 +74,6 @@
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("mqx") && this._mqChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("lfx") && this._lfChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("ehx") && this._ehChange(t)) return;
-      if (t.dataset && t.dataset.f && t.dataset.f.startsWith("gax") && this._gaChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("wz") && this._wzChange(t)) return;
       if (t.dataset && t.dataset.f && (t.dataset.f.startsWith("md") || t.dataset.f.startsWith("ww") || t.dataset.f.startsWith("en") || t.dataset.f.startsWith("gs") || t.dataset.f.startsWith("ev")) && this._mdChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("labf_") && this._labChange(t)) return;
@@ -186,7 +184,6 @@
       if (this._admin() && this._hass) this._hass.callWS({ type: "fenster_heizung/bak_list" }).then((r) => fin((r && r.stores) || [])).catch(() => fin([]));
     }
     else if (a.startsWith("ebk")) this._ebkAct(a, b);
-    else if (a.startsWith("gax")) this._gaAct(a, b);
     else if (a.startsWith("wax")) this._waAct(a, b);
     else if (a.startsWith("lux")) this._luAct(a, b);
     else if (a.startsWith("rbx")) this._rbAct(a, b);
