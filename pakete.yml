@@ -47,7 +47,7 @@ pakete:
     risiko: mittel
     ab_werk: aus
     getestet: 2026-12-14
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: "Modul 16 kann die Solar-Prognose nicht selbst rechnen, nur Forecast.Solar, Solcast, Open-Meteo Solar Forecast oder ein eigener Sensor bleiben als Quelle."
 
   - id: m8-kilometerstand-je-ladung
@@ -63,7 +63,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-12
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: "Ladungen merken sich keinen Kilometerstand, ein verworfener Kilometer-Sprung bleibt unbemerkt, und beim Nachtragen gibt es keine Stände aus den Ladungen."
 
   - id: m20-alle-eintraege
@@ -79,7 +79,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: "Fahrtkosten zeigen weiter nur die letzten 8 Einträge, Einträge lassen sich nur löschen, nicht ändern."
 
   - id: m8-kilometerstand-anpassen
@@ -95,7 +95,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Laden unterwegs fragt wieder die gefahrenen Kilometer, Einträge lassen sich nur löschen, und die Statistik hat feste Reihenfolge.
   - id: m8-unterwegs-speicher
     name: "Modul 8 – Laden unterwegs in Home Assistant speichern (gilt auf allen Geräten)"
@@ -110,7 +110,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Die Einträge für Laden unterwegs bleiben im Browser und gelten nicht auf anderen Geräten.
   - id: m8-unterwegs
     name: "Modul 8 – Laden unterwegs von Hand eintragen, in der Ladestatistik mit Kilometern"
@@ -125,7 +125,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Laden an fremden Säulen lässt sich nicht eintragen und zählt nicht in der Ladestatistik.
   - id: m10-garten
     name: Modul 10 Garten & Bewässerung v0.2 bis Build 12
@@ -380,7 +380,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-08
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Aus einem Modul geht es wie bisher nur über die Start-Kachel in der Modulleiste zurück.
   - id: beta-plakette
     name: "Kopfleiste der Beta: Plakette „BETA | Version“ wie in next"
@@ -410,7 +410,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-09
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Auf dem Handy springt die Seite im Strom-Reiter beim Nachladen weiter einmal ganz unten.
 
   # Reine Versionswechsel, nie übernehmen
@@ -476,7 +476,7 @@ pakete:
     risiko: mittel
     ab_werk: an
     getestet: 2026-12-09
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: KEBA-Wallboxen (auch SolarEdge EV Charger) lassen sich weiter nicht von Modul 8 regeln.
   - id: wetterstation-regen
     name: "Modul 9 und 10 – Regen-Melder und Regenmenge der Wetterstation"
@@ -491,7 +491,7 @@ pakete:
     risiko: gering
     ab_werk: aus
     getestet: 2026-12-09
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Regen-Melder und Regenmenge einer Wetterstation lassen sich in Modul 9 nicht wählen; Modul 10 rechnet weiter mit der Regenrate.
   - id: notify-dienst-fehlt
     name: "Modul 1 – fehlender Benachrichtigungsdienst wird übersprungen statt Fehler"
@@ -522,7 +522,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-09
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Keine Übersicht der unterstützten Wallboxen; die HA-Integration „KEBA KeContact“ lässt sich ohne Warnung wählen.
   - id: waesche-wetter-station
     name: "Modul 9 – Lab Wäsche-Wetter mit Messwerten aus Modul 9"
@@ -537,7 +537,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-10
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Das Lab Wäsche-Wetter liest weiter nur die Wetter-Entität und übersieht Regen der eigenen Station.
   - id: m14-stabil
     name: "Modul 14 Stromtarif – Stabil 1.0"
@@ -552,7 +552,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-10
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Modul 14 bleibt als Vorabversion (0.9) gekennzeichnet; an den Funktionen ändert sich nichts.
   - id: energie-export-preis
     name: "Modul 20 – Einspeisevergütung im Energie-Dashboard-Check erkannt"
@@ -629,7 +629,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-10
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Das Sparschwein rechnet weiter nur ab Beginn der HA-Statistik und mit dem heutigen Preis für alle Jahre.
   - id: m16-ring
     name: "Modul 16 – Ring in den Kacheln sitzt am Handy sauber um das Bild"
@@ -676,7 +676,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Wer von einer eigenen Wallbox-Integration (z. B. „KEBA KeContact“) auf Modul 8 umsteigt, hat Ladeleistung, Session-Energie, Zählerstand und Stecker-Status nicht mehr als Entität für Dashboards und Energie-Dashboard.
   - id: sparschwein-seit-auswahl
     name: "Modul 3 – Sparschwein: „In Betrieb seit“ als Auswahl Monat/Jahr (Auswahl klappte immer wieder zu)"
@@ -691,7 +691,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-11
-    status: offen
+    status: in-main (2026.12.2)
     weglassen: Die Monatsauswahl „In Betrieb seit“ im Sparschwein schließt sich beim Bedienen immer wieder.
   - id: datei-wahl-safari
     name: "Dateiauswahl in Safari – Bild im Support-Chat kam nicht an (auch CSV-Import Modul 8, Grundriss-Pakete)"
@@ -774,7 +774,7 @@ pakete:
     risiko: mittel
     ab_werk: an
     getestet: 2026-12-13
-    status: offen
+    status: in-main (2026.12.2)
     hinweis: Gegenstück ist der Reiter „Flags“ im Statistik-Worker (Build 23, siehe statistik-worker-21-28). Ohne erreichbaren Server bleibt der zuletzt bekannte Stand gültig.
     weglassen: Umfragen und Versions-Meldung lassen sich nicht aus der Ferne abschalten.
 
@@ -791,7 +791,7 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-12
-    status: offen
+    status: in-main (2026.12.2)
     schon_in_main: [.github/workflows/worker-update.yml]   # die Update-Action liegt schon auf main (d9785e6)
     hinweis: Betrifft nur den Ordner statistik-worker; Veröffentlichen mit „npx wrangler deploy“ macht der Entwickler selbst (Migrationen je Build beachten).
     weglassen: Der Worker bleibt auf dem Stand von Build 20; die Integration ändert sich nicht.
@@ -844,6 +844,6 @@ pakete:
     risiko: gering
     ab_werk: an
     getestet: 2026-12-15
-    status: offen
-    hinweis: Auf main als Hotfix 2026.12.1.11 (noch nicht released), in beta ab b45, in next ab n92.
-    weglassen: Die sechs kleinen Verbesserungen fehlen in 2026.12.2.
+    status: in-main (2026.12.2)
+    hinweis: In 2026.12.2 enthalten (auf main als Hotfix 2026.12.1.11 vorbereitet, aber nicht einzeln released), in beta ab b45, in next ab n92.
+  - { id: version-2026.12.3-beta, name: Neue Nummer 2026.12.3b1, art: technik, modul: alle, commits: { beta: ["c4c5eb1"] }, status: nur-zweig }
