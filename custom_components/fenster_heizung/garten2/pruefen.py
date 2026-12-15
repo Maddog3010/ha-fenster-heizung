@@ -11,6 +11,9 @@ from typing import Any
 
 from .katalog import KATALOG
 from .pflanzen import PFLANZEN
+from . import innen as _innen
+from . import stueckliste as _stueck
+from . import hydraulik as _hyd
 from .model import (
     DREHUNG_SCHRITT, GARTEN_MAX, GARTEN_MIN, LEITUNG_ARTEN, MATERIAL, MAX_ELEMENTE, MAX_PFLANZEN, MENGE_MAX, MAX_LEITUNGEN, MAX_PUNKTE, MAX_ZONEN,
     NAME_MAX, SAISONS, TIEFE_MAX, VERLEGUNG, VERSION, leerer_garten, raster,
@@ -60,7 +63,27 @@ def clean_zone(raw: Any) -> dict[str, Any]:
     ventil = raw.get("ventil") or ""
     if ventil and (not isinstance(ventil, str) or not ENTITY_RE.match(ventil)):
         raise GartenFehler("Zone: Ventil muss ein Schalter, ein Ventil oder ein Eingabe-Schalter sein")
-    return {"id": zid, "name": name, "ventil": ventil}
+    out = {"id": zid, "name": name, "ventil": ventil}
+    teil = raw.get("teil_von") or ""
+    if teil:
+        if not isinstance(teil, str) or not ID_RE.match(teil) or teil == zid:
+            raise GartenFehler("Zone: „Teil von“ muss eine andere Zone sein")
+        out["teil_von"] = teil
+    return out
+
+
+def unterzonen_pruefen(zonen: list[dict[str, Any]], strict: bool = True) -> None:
+    """Unterzonen haben genau eine Ebene: die Hauptzone gibt es, und sie ist selbst keine Unterzone."""
+    ids = {z["id"]: z for z in zonen}
+    for z in zonen:
+        t = z.get("teil_von")
+        if not t:
+            continue
+        ok = t in ids and not ids[t].get("teil_von")
+        if not ok:
+            if strict:
+                raise GartenFehler(f"Zone {z['name']}: Hauptzone gibt es nicht oder ist selbst eine Unterzone")
+            z.pop("teil_von", None)
 
 
 DATUM_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -143,8 +166,15 @@ def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict
     zone = raw.get("zone") or ""
     if zone and zone not in zonen:
         raise GartenFehler("Element: Zone gibt es nicht")
-    return {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
-            "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
+    out = {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
+           "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
+    try:
+        inn = _innen.clean_innen(raw.get("innen"), typ, b, t, strict)
+    except _innen.GartenFehler as err:
+        raise GartenFehler(str(err)) from None
+    if inn is not None:
+        out["innen"] = inn
+    return out
 
 
 def clean_leitung(raw: Any, breite: float, tiefe: float, zonen: set[str], ids: set[str]) -> dict[str, Any]:
@@ -214,13 +244,20 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
         raise GartenFehler(f"Garten: höchstens {MAX_LEITUNGEN} Leitungen")
     zonen = [clean_zone(z) for z in zr]
     _eindeutig(zonen, "Zonen")
+    unterzonen_pruefen(zonen)
     zids = {z["id"] for z in zonen}
     elemente = [clean_element(e, breite, tiefe, zids) for e in er]
     _eindeutig(elemente, "Elemente")
     eids = {e["id"] for e in elemente}
     leitungen = [clean_leitung(x, breite, tiefe, zids, eids) for x in lr]
     _eindeutig(leitungen, "Leitungen")
-    return {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    out = {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    preise = _stueck.clean_preise(g.get("preise"), strict=True)
+    if preise:
+        out["garten"]["preise"] = preise
+    if g.get("hydraulik") not in (None, {}):
+        out["garten"]["hydraulik"] = _hyd.clean_hydraulik(g.get("hydraulik"), strict=True)
+    return out
 
 
 def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
@@ -241,6 +278,11 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     out = leerer_garten(breite, tiefe)
     out["garten"]["saison"] = saison
     out["garten"]["steuerung"] = g.get("steuerung") is True
+    preise = _stueck.clean_preise(g.get("preise"), strict=False)
+    if preise:
+        out["garten"]["preise"] = preise
+    if isinstance(g.get("hydraulik"), dict) and g["hydraulik"]:
+        out["garten"]["hydraulik"] = _hyd.clean_hydraulik(g["hydraulik"], strict=False)
 
     def lese(key: str, fn, limit: int, *extra) -> list[dict[str, Any]]:
         res: list[dict[str, Any]] = []
@@ -258,6 +300,7 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
         return res
 
     out["zonen"] = lese("zonen", clean_zone, MAX_ZONEN)
+    unterzonen_pruefen(out["zonen"], strict=False)
     zids = {z["id"] for z in out["zonen"]}
     out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False)
     eids = {e["id"] for e in out["elemente"]}

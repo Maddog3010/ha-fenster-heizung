@@ -1196,3 +1196,212 @@ def test_regenmenge_sensor_zuwachs_und_nass():
     cur = {"temp": 8.0, "wind": 5.0, "cond": "cloudy", "rain": 0.0}
     assert g.wx_decide(wx, {}, cur, None, 0.0, None) == ""
     assert g.wx_decide(wx, {}, {**cur, "wet": True}, None, 0.0, None) != ""   # Regen-Melder nass: aussetzen
+
+
+# ---- Build 38: Unterzonen nacheinander und Regenwasser zuerst ----
+def test_gruppe_startet_unterzonen_nacheinander():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b"})
+        c = await m.async_add({"name": "C", "kind": "bed", "entity": "switch.c"})
+        r = await m.async_start_group([a["id"], b["id"], c["id"]], [5, 6, 7])
+        assert r["total"] == 18 and a["id"] in m.runs and m.runs[a["id"]]["src"] == "Gruppe"
+        assert [q["zid"] for q in m.queue] == [b["id"], c["id"]] and all(q["src"] == "Gruppe" for q in m.queue)
+        m.runs[a["id"]]["until"] = 0
+        await m._tick(None)
+        assert b["id"] in m.runs and m.runs[b["id"]]["src"] == "Gruppe" and len(m.queue) == 1
+        for bad in (([], None), ([a["id"], a["id"]], None), ([a["id"]], [1, 2])):
+            try:
+                await m.async_start_group(*bad)
+                raise AssertionError("ungültige Gruppe")
+            except mod.GartenFehler:
+                pass
+        try:
+            await m.async_start_group([c["id"]], [3])
+            raise AssertionError("es läuft schon eine Zone")
+        except mod.GartenFehler as err:
+            assert "läuft schon" in str(err)
+    _run(go())
+
+
+def test_regenwasser_zuerst_mit_hysterese_und_rueckmeldung():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        hass.st.update({"sensor.zisterne": "60", "switch.umschalt": "off"})
+        try:
+            await m.async_opts(regen={"on": True, "sensor": "sensor.zisterne", "ventil": "switch.a"})
+            raise AssertionError("Zonen-Ventil darf kein Umschaltventil sein")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(regen={"on": True, "sensor": "sensor.zisterne", "ventil": "switch.umschalt", "unter": 15, "ueber": 25, "netz": "an"})
+        await m._tick(None)
+        assert m.st["regen_mode"] == "regen" and hass.st["switch.umschalt"] == "off" and m._melder_blocked(time.time()) == ""
+        hass.st["sensor.zisterne"] = "10"
+        await m._tick(None)
+        assert hass.st["switch.umschalt"] == "on" and m.st["regen_mode"] == "netz"
+        await m._tick(None)
+        assert m._regen_pending is None and m._regen_block == ""
+        hass.st["sensor.zisterne"] = "20"          # zwischen den Schwellen: bleibt beim Netz
+        await m._tick(None)
+        assert hass.st["switch.umschalt"] == "on"
+        hass.st["sensor.zisterne"] = "30"
+        await m._tick(None)
+        assert hass.st["switch.umschalt"] == "off" and m.st["regen_mode"] == "regen"
+        # Ventil meldet nicht zurück: nach 20 Sekunden gesperrt, Handlauf geht nicht
+        hass.st["sensor.zisterne"] = "5"
+        await m._tick(None)
+        hass.st["switch.umschalt"] = "off"
+        m._regen_pending["t"] -= 30
+        await m._tick(None)
+        assert "Umschaltventil" in m._regen_block and m.snapshot()["regen"]["block"]
+        try:
+            await m.async_start_run(a["id"], 5)
+            raise AssertionError("gesperrt")
+        except mod.GartenFehler as err:
+            assert "Umschaltventil" in str(err)
+        await m.async_opts(regen={"on": False, "sensor": "sensor.zisterne", "ventil": "switch.umschalt"})
+        await m._tick(None)
+        assert m._regen_block == ""
+    _run(go())
+
+
+def test_regen_reine_funktionen():
+    mod = _manager()[0]
+    assert mod.regen_ziel(10, "", 15, 25) == "netz" and mod.regen_ziel(20, "netz", 15, 25) == "netz" and mod.regen_ziel(20, "", 15, 25) == "regen"
+    assert mod.regen_ziel(None, "netz", 15, 25) == "netz" and mod.regen_ziel(26, "netz", 15, 25) == "regen"
+    assert mod.clean_regen({"on": True, "sensor": "sensor.x", "ventil": "switch.y", "unter": 20, "ueber": 22}, strict=False)["ueber"] == 25
+    for bad in ({"on": True}, {"sensor": "light.x"}, {"unter": 30, "ueber": 31}):
+        try:
+            mod.clean_regen(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+    assert mod.clean_regen({"on": True}, strict=False)["on"] is False
+
+
+# ---- Build 39: Gewächshaus-Klima ----
+def test_klima_plan_reine_funktion():
+    mod = _manager()[0]
+    c = mod.clean_klima([{"on": True, "temp": "sensor.t", "feuchte": "sensor.h", "luefter": "fan.l", "nebel": "switch.n", "schatten": "cover.s"}])[0]
+    p = lambda t, h=50, la=False, na=False, bis=0, frei=0, sz=False, now=1000, g=False: mod.klima_plan(c, t, h, la, na, bis, frei, sz, now, g)
+    assert p(27)["luefter"] is True and p(25, la=True)["luefter"] is None and p(23, la=True)["luefter"] is False
+    r = p(31)
+    assert r["nebel"] is True and r["nebel_bis"] == 1000 + 4 * 60
+    assert p(31, h=90)["nebel"] is None and p(31, g=True)["nebel"] is None and p(31, frei=2000)["nebel"] is None
+    assert p(31, na=True, bis=900)["nebel"] is False and p(31, na=True, bis=2000, g=True)["nebel"] is False and p(27, na=True, bis=2000)["nebel"] is False
+    assert p(33)["schatten"] is True and p(27, sz=True)["schatten"] is False and p(30, sz=True)["schatten"] is None
+    assert mod.klima_plan(c, None, None, False, True, 2000, 0, None, 1000, False)["nebel"] is False
+    for bad in ([{"on": True}], [{"temp": "light.x"}], [{"temp": "sensor.t", "luefter_an": 20, "luefter_aus": 22}], [{}] * 4):
+        try:
+            mod.clean_klima(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+
+
+def test_klima_schaltet_und_sperrt_nebel():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        hass.st.update({"sensor.t": "31", "sensor.h": "50", "switch.l": "off", "switch.n": "off"})
+        try:
+            await m.async_opts(klima=[{"on": True, "temp": "sensor.t", "nebel": "switch.a"}])
+            raise AssertionError("Zonen-Ventil als Nebel")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(klima=[{"on": True, "name": "GH", "temp": "sensor.t", "feuchte": "sensor.h", "luefter": "switch.l", "nebel": "switch.n", "nebel_min": 2}])
+        await m._tick(None)
+        assert hass.st["switch.l"] == "on" and hass.st["switch.n"] == "on"
+        k = m._klima[m.st["klima"][0]["id"]]
+        k["bis"] = time.time() - 1
+        await m._tick(None)
+        assert hass.st["switch.n"] == "off" and k["frei"] > time.time() + 60          # Pause nach dem Stoß
+        await m._tick(None)
+        assert hass.st["switch.n"] == "off"
+        snap = m.snapshot()["klima"][0]
+        assert snap["t"] == 31.0 and snap["luefter_on"] is True and snap["nebel_on"] is False
+        # Not-Aus schließt auch den Nebel
+        k["frei"] = 0
+        await m._tick(None)
+        assert hass.st["switch.n"] == "on"
+        await m._close_all("Test")
+        assert hass.st["switch.n"] == "off"
+        await m.async_opts(klima=[])
+        assert m.st["klima"] == []
+    _run(go())
+
+
+# ---- Build 40: Düngerdosierer und Winterfest-Assistent ----
+def test_duenger_reine_funktionen():
+    mod = _manager()[0]
+    c = mod.clean_duenger({"on": True, "pumpe": "switch.dg", "zonen": ["z1"], "ab_s": 60, "dauer_s": 30, "spuel_min": 3})
+    run = {"start": 1000, "until": 1000 + 600, "test": False}
+    assert not mod.duenger_jetzt(c, run, 1030, 0, True)                        # zu früh
+    assert mod.duenger_jetzt(c, run, 1070, 0, True)
+    assert not mod.duenger_jetzt(c, run, 1000 + 600 - 200, 0, True)            # keine Zeit mehr zum Nachspülen
+    assert not mod.duenger_jetzt(c, {**run, "dg": True}, 1070, 0, True) and not mod.duenger_jetzt(c, {**run, "test": True}, 1070, 0, True)
+    assert not mod.duenger_jetzt(c, run, 1070, 0, False)                       # Fluss stimmt nicht
+    assert not mod.duenger_jetzt({**c, "tage": [1]}, run, 1070, 0, True) and not mod.duenger_jetzt({**c, "rest_l": 0.0}, run, 1070, 0, True)
+    for bad in ({"on": True}, {"pumpe": "light.x"}, {"tage": [7]}, {"dauer_s": 2}):
+        try:
+            mod.clean_duenger(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+
+
+def test_duenger_dosiert_einmal_und_stoppt_mit_der_zone():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        hass.st["switch.dg"] = "off"
+        try:
+            await m.async_opts(duenger={"on": True, "pumpe": "switch.a", "zonen": [a["id"]]})
+            raise AssertionError("Zonen-Ventil als Dosierpumpe")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(duenger={"on": True, "pumpe": "switch.dg", "zonen": [a["id"]], "ab_s": 30, "dauer_s": 20, "ml_s": 5, "kanister_l": 5, "rest_l": 5})
+        await m.async_start_run(a["id"], 20)
+        m.runs[a["id"]]["start"] -= 40
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "on" and m._dg is not None and m.snapshot()["duenger"]["laeuft"]
+        m._dg["bis"] = time.time() - 1
+        m._dg["start"] = m._dg["bis"] - 20
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "off" and m._dg is None and abs(m.st["duenger"]["rest_l"] - 4.9) < 0.01
+        assert "Dünger 100 ml" in m.st["log"][-1]["why"]
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "off"                                   # nur einmal je Lauf
+        # neuer Lauf, Stopp der Zone schaltet die Pumpe sofort ab
+        await m.async_stop_run(a["id"])
+        await m.async_start_run(a["id"], 20)
+        m.runs[a["id"]]["start"] -= 40
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "on"
+        await m.async_stop_run(a["id"])
+        assert hass.st["switch.dg"] == "off" and m._dg is None
+    _run(go())
+
+
+def test_winterfest_assistent():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        r = await m.async_winterfest()
+        assert r["jahr"] and len(r["schritte"]) == 10 and r["done"] == {}
+        r = await m.async_winterfest("hahn", True)
+        assert "hahn" in r["done"]
+        r = await m.async_winterfest("pumpe", na=True)
+        assert r["na"] == ["pumpe"]
+        r = await m.async_winterfest("hahn", False)
+        assert "hahn" not in r["done"]
+        try:
+            await m.async_winterfest("gibtsnicht", True)
+            raise AssertionError("unbekannt")
+        except mod.GartenFehler:
+            pass
+        await m.async_winterfest("filter", True)
+        r = await m.async_winterfest(neu=True)
+        assert r["done"] == {} and r["na"] == [] and m.snapshot()["winterfest"]["schritte"][0]["id"] == "letzter"
+    _run(go())

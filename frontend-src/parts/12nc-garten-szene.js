@@ -207,22 +207,25 @@
     return s + "</svg>";
   }
   /* Szene links, Zonen rechts, Statusband unten */
-  _gaKIsoLayout(g, kat, sai, sel, demo) {
+  _gaKIsoLayout(g, kat, sai, sel, demo, info) {
     const zonen = g.zonen || [], els = g.elemente || [], SC = { run: "#38bdf8", ok: "#22c55e", wait: "#f59e0b", bad: "#ef4444", frei: "#94a3b8" };
     const sts = zonen.map((z) => this._gaKZstate(z)), runs = sts.filter((s) => s.run).length, waits = sts.filter((s) => s.k === "wait").length, bads = zonen.filter((z, i) => sts[i].k === "bad");
     const L = (this._gaD || {}).liters;
     const dot = bads.length ? "#ef4444" : runs ? "#38bdf8" : "#4ade80";
     const head = bads.length ? `Störung: ${esc(bads[0].name)}${bads.length > 1 ? " +" + (bads.length - 1) : ""}` : "Alles in Ordnung";
     const inf = zonen.map((z, i) => this._gaKZinfo(z, sts[i])), lock = inf.find((f) => f.s === "lock"), D0 = this._gaD || {};
-    const r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
-    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
-    const rows = zonen.map((z, i) => {
+    const zist = this._gaZist(), r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
+    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${zist ? `<span>${esc(zist)}</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
+    const ord = []; zonen.forEach((z, i) => { if (!z.teil_von || !zonen.some((x) => x.id === z.teil_von)) { ord.push(i); zonen.forEach((k, j) => { if (k.teil_von === z.id) ord.push(j); }); } });
+    const rows = ord.map((i) => [zonen[i], i]).map(([z, i]) => {
       const mine = els.filter((e) => e.zone === z.id), main = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0], f = inf[i];
-      return `<button class="gaizr${f.s === "run" ? " on" : ""}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
+      const isSel = sel && mine.some((e) => e.id === sel);
+      return `<button class="gaizr${f.s === "run" ? " on" : ""}${isSel ? " sel" : ""}${z.teil_von ? " gaizsub" : ""}" aria-pressed="${!!isSel}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
     }).join("");
     const paused = (D0.pause_until || 0) > Date.now() / 1000;
     const knoepfe = adm && zonen.length ? `<div class="gaizk"><button class="gaizstop" data-act="gaxknotaus">Alles stopp</button><button class="gaizpause" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button></div>` : "";
-    const pan = `<aside class="gaisopan" aria-label="Zonen"><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}${knoepfe}<div class="mut sm">Ein Tipp auf eine Zone in der Liste oder auf den Ring springt zum Objekt und öffnet seine Karte.</div></aside>`;
-    const D = this._gaD || {}, sun = D.sun || {}, tab = this._g2Wall ? `<div class="gaisotab"><b>Heute</b>${sun.rise ? `<span>Sonne ${esc(sun.rise)} bis ${esc(sun.set || "")}</span>` : ""}${D.liters && D.liters.today ? `<span>Wasser heute ${Math.round(D.liters.today)} l</span>` : ""}${D.saved && D.saved.today ? `<span>Gespart heute ${Math.round(D.saved.today)} l</span>` : ""}<span>${runs ? "Läuft: " + esc(zonen.filter((z, i) => sts[i].run).map((z) => z.name).join(", ")) : "Keine Zone läuft"}</span></div>` : "";
-    return `<div class="gaiso"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}</div>${pan}</div>`;
+    const fach = !!this._g2Fach, mehr = zonen.length > 3;
+    const pan = `<aside class="gaisopan${fach ? " auf" : ""}${mehr ? " mehr" : ""}" aria-label="Zonen"><button class="gaifach" data-act="gaxkfach" aria-expanded="${fach}" aria-label="${fach ? "Fach einklappen" : "Alle Zonen zeigen"}"><i></i></button><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}${knoepfe}${mehr ? `<button class="gaifmehr" data-act="gaxkfach">${fach ? "Weniger zeigen" : "Alle " + zonen.length + " Zonen"}</button>` : ""}<div class="mut sm gaihint">Ein Tipp auf eine Zone in der Liste oder auf den Ring springt zum Objekt und öffnet seine Karte.</div></aside>`;
+    const tab = this._g2Wall ? this._gaWallCard(zonen, sts, inf) : "";
+    return `<div class="gaiso${this._g2Wall ? " gaisow" : ""}"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}${info && !this._g2Wall ? `<div class="gaisoinfo">${info}</div>` : ""}</div>${pan}</div>`;
   }

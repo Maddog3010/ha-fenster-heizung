@@ -492,7 +492,11 @@ const MOD_ART = {
 /* Modul 10 (Konzeptseite): Reiter, Bilder und Markierungen. Positionen in Prozent des Bildes. */
 const GA_IMG = "/fenster_heizung_static/img/";
 const LAB_IMG = { lx: "Zwei Räume mit „Lüften lohnt“, einer mit „Warten“", ae: "Autarkie-Anteil für heute mit Solarertrag und Verbrauch", wl: "Ampel für Wäsche-Wetter mit Luftfeuchte, Wind und Regen", vh: "Räume mit früherem Start des Heizplans", dz: "Erkannte Duschzeiten über den Tag", ld: "Lauf wandert auf den sonnigeren Tag", lk: "Ziel-Ladestand nach langem Kalendertermin", mm: "Tonnen-Ampel mit den nächsten Abholungen", sb: "Runde Kurzinfos auf der Startseite", st: "Spartipp mit Gerät und bester Sonnenzeit", li: "Lampen nach Räumen mit Szenenknöpfen", ef: "Haus in der Mitte mit Kacheln und Flusslinien", tg: "Angelernte Tags mit Aktion und Protokoll" };
-const GA_TABS = [["km", "Karte"], ["an", "Anbau"], ["jt", "Jetzt"], ["zo", "Zonen"], ["pl", "Zeitplan"], ["ab", "Abrechnung"], ["hl", "Hilfe"], ["pr", "Prüfliste"], ["lb", "Testlabor"], ["gp", "Garten (alt)"]];
+/* Reiter wie im Konzept (Karte, Bauen, Anlage, Zeitplan, Verlauf, Einstellungen, Hilfe), dazu Anbau aus Build 21. Gruppen haben Unterreiter */
+const GA_TABS = [["km", "Karte"], ["bk", "Bauen"], ["vg", "Verlegen"], ["an", "Anbau"], ["ag", "Anlage"], ["pl", "Zeitplan"], ["vl", "Verlauf"], ["es", "Einstellungen"], ["hl", "Hilfe"]];
+/* Elemente mit Innenleben (Großansicht, Reiter Verlegen); muss zu garten2/innen.py VERLEGBAR passen */
+const GA2_VERLEGBAR = ["hochbeet", "gemuesefeld", "erdbeerbeet", "kartoffelbeet", "kraeuterbeet", "moorbeet", "staudenbeet", "blumenbeet", "fruehbeet", "gewaechshaus", "wintergarten"];
+const GA_SUB = { bk: [["bk", "Baukasten"], ["sl", "Stückliste"], ["lp", "Leitungspass"], ["dr", "Druck"]], an: [["an", "Anbau"], ["pp", "Pflanzplan"]], ag: [["zo", "Zonen"], ["jt", "Von Hand"], ["gk", "Gewächshaus"], ["dg", "Dünger"], ["wf", "Winterfest"], ["fs", "Fehlersuche"]], vl: [["vl", "Verlauf"], ["ab", "Abrechnung"]], es: [["pr", "Prüfliste"], ["lb", "Testlabor"], ["gp", "Garten (alt)"]] };
 const GA_PINS = {
   an: { img: "ga-ansicht.jpg", alt: "Gartenplan mit Karte, Zonen, Leitungen und Seitenpanel", pins: [
     [13, 21, "Zisterne mit Füllstand", "Der Füllstand steht im Tank-Symbol. Die Pumpe daneben dreht sich, solange sie läuft."],
@@ -805,7 +809,7 @@ const MV = {
   wp: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   ev: { v: "1.1", b: 3, d: "2026-12-11", p: "2026.12.2b19", log: [["1.1", 3, "2026.12.2b19", "Messwerte der Wallbox als eigene Entitäten für Dashboards und Energie-Dashboard: Ladeleistung, Energie dieser Ladung, Zählerstand, Auto angesteckt"], ["1.1", 2, "2026.12.2b10", "Info „Welche Wallbox passt?“, Warnung bei der HA-Integration „KEBA KeContact“, KEBA-Verbindungstest in den Modul-8-Einstellungen korrigiert"], ["1.1", 1, "2026.12.2b7", "KEBA KeContact direkt im Heimnetz (UDP), auch SolarEdge EV Charger, BMW, Audi: Freigabe und Ladestrom, gesperrte Wallbox erkennen und freigeben, Hinweis bei zweiter Steuerung"], ["1.0.2", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Laden, Planung, Statistik)"], ["1.0.2", 1, "2026.11.5b5", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern (auch in 2026.11.4.6)"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   wx: { v: "1.1", b: 2, d: "2026-12-10", p: "2026.12.2b11", log: [["1.1", 2, "2026.12.2b11", "Lab Wäsche-Wetter nutzt die Messwerte aus Modul 9 (Wetterstation, Regen-Melder) statt nur der Wetter-Entität"], ["1.1", 1, "2026.12.2b8", "Wetterstation: Regen-Melder (nass/trocken) für Fenster-Erinnerung bei Regenbeginn und Glätte, Regenmenge in mm für Modul 10"], ["1.0", 4, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, 48 Stunden, Karte), Wetter-Szene als Ruhebild bei einer Warnung"], ["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  ga: { v: "0.23", b: 26, d: "2026-12-14", p: "2026.12.2b40", log: [["0.23", 26, "2026.12.2b40", "Umbau, Teil 13: Zonenliste, Ringe und Statusband wie im Konzept (Läuft, Geplant, Gesperrt, Fehler, Aus), Alles stopp und Pause 24 h"], ["0.22", 25, "2026.12.2b40", "Umbau, Teil 12: die Szene wird mit der Zeichenbibliothek des Konzepts gezeichnet (Haus, Bäume, Beete, Leitungen, Technik, Jahreszeiten)"], ["0.21", 24, "2026.12.2b40", "Umbau, Teil 11: Kopf im Hofkarten-Stil, Ringe mit echtem Fortschritt, Karte als erster Reiter, Info-Karte im Wandtablet"], ["0.20", 23, "2026.12.2b40", "Umbau, Teil 10: die Karte als gezeichnete Schrägansicht mit Haus, Bäumen, Beeten, Jahreszeiten, Zonenringen, Zonenliste und Statusband; Plan-Ansicht zum Bearbeiten"], ["0.19", 22, "2026.12.2b40", "Umbau, Teil 9: Sponsor-Prüfung am Server für Zusatz-Elemente, Fotos im Pflanzenkatalog (Wikidata und Wikimedia Commons), Anbaudaten von Trefle mit eigenem Token"], ["0.18", 21, "2026.12.2b39", "Umbau, Teil 8: Anbau: Pflanzenkatalog mit 55 Pflanzen und 164 Sorten, Pflanzen und Sorten an Beeten, Hochbeeten, Gewächshäusern und Bäumen eintragen, neuer Reiter Anbau mit Kalender, Pflege, Bewässerung und Ernte"], ["0.17", 20, "2026.12.2b38", "Umbau, Teil 7: Feinschliff: Legende auf der Karte, Bedienung mit der Tastatur, Hilfe zu Karte, Baukasten und neuer Steuerung"], ["0.16", 19, "2026.12.2b37", "Umbau, Teil 6: Neue Steuerung (standardmäßig aus): Zonen der bisherigen Steuerung in den neuen Garten übernehmen, Wässern, Stopp und Test aus der Karte, Not-Aus"], ["0.15", 18, "2026.12.2b36", "Umbau, Teil 5: Großansicht mit Zoom und Verschieben der Karte; Leitungspunkte wählen, mit Pfeilen verschieben, einfügen und löschen"], ["0.14", 17, "2026.12.2b35", "Umbau, Teil 4: Leitungen im Baukasten zeichnen (Hauptleitung, Zonenleitung, Abzweig; unter der Erde oder oberirdisch; Material, Tiefe, Zone), anwählen, ändern, umkehren und löschen"], ["0.13", 16, "2026.12.2b34", "Umbau, Teil 3: Baukasten auf der Karte: Elemente aus dem Katalog setzen, verschieben, drehen, in der Größe ändern, kopieren, löschen, Zonen anlegen und mit Ventil und Elementen verbinden, mit Rückgängig und Speichern"], ["0.12", 15, "2026.12.2b33", "Umbau, Teil 2: neue Karte aus dem neuen Garten mit Jahreszeiten, Zonen-Ringen, Zonenliste, Elementinfo und Wandtablet-Ansicht; zeigt nur an und schaltet nichts"], ["0.11", 14, "2026.12.2b32", "Umbau, Teil 1: neues Datenmodell (Version 2) mit Katalog aus 120 Elementen, geprüftem Speicher und Sicherung; die Gartenebene im Grundriss von Modul 0 entfällt"], ["0.10", 13, "2026.12.2b8", "Gemessene Regenmenge der Wetterstation für „Regen der letzten 24 h“, Regen-Melder „nass“ setzt die Bewässerung aus"], ["0.10", 12, "2026.12.1b18", "Gleicher Inhalt wie 2026.12.1b17, nur unter neuer Versionsnummer veröffentlicht (b17 fehlte in der Release-Liste)"], ["0.10", 11, "2026.12.1b17", "Winterpause (von Hand oder automatisch von Monat bis Monat) mit Erinnerung zum Entleeren, Fehler-Meldungen in Home Assistant und auf dem Handy mit Test-Meldung, zwei neue Prüfschritte, Gartenplan: Titel-Symbol nicht mehr riesig, die fünf Konzept-Reiter sind entfernt"], ["0.10", 10, "2026.12.1b16", "Härtung (Laufende nach Systemuhr und gleichmäßiger Uhr, ein Fehler hält die Steuerung nicht mehr auf), Reiter Hilfe, Prüfliste im Modul mit Haken und Notiz (auch als PDF), Garten-Zonen im Grundriss von Modul 0 ein- und ausschaltbar"], ["0.9", 9, "2026.12.1b15", "0.9", 9, "2026.12.1b15", "Gartenplan mit Zoom, Verschieben und Zwei-Finger-Zoom für das Handy, Eck-Griffe zum Skalieren und Dreh-Griff, Zonen im Grundriss von Modul 0 (nur Ansicht), Start zur sonnigsten Stunde laut Solar-Prognose, wartende Läufe überstehen einen kurzen Neustart"], ["0.8", 8, "2026.12.1b14", "Start bei PV-Überschuss mit Zeitfenster, Pool und Zisterne nachfüllen nach Füllstand, Gartenlicht beim Abendlauf, Jahresabrechnung mit CSV und PDF, Pumpen-Betriebsstunden mit Filter-Erinnerung, drei Erinnerungen in Modul 15, Testlabor"], ["0.7", 7, "2026.12.1b13", "Pumpe oder Hauptventil mit Vor- und Nachlauf, Wassermelder als Not-Aus, Wasser- und Stromkosten je Lauf mit Summen für Monat und Jahr, günstige Startzeit bei dynamischem Strompreis, Warnung bei hohem Tagesverbrauch"], ["0.6", 6, "2026.12.1b12", "Gartenplan: Zonen auf dem Grundstück platzieren und ziehen (Haus-Umriss aus Modul 0), Symbole für Ventil, Zisterne, Wasserhahn, Regner und Bodenfeuchte-Sensor, Zustand live, Karte mit Stopp und Wässern, Fläche aus dem Maßstab"], ["0.5", 5, "2026.12.1b11", "Wetter-Check vor jedem Zeitplan-Start (Frost, Wind, Regen jetzt, bald und letzte 24 Stunden, Daten aus Modul 9), Bodenfeuchte-Sensor je Zone, Verdunstungsfaktor nach Temperatur (Option), Gründe im Verlauf, gesparte Liter, Taste „Jetzt prüfen“"], ["0.4", 4, "2026.12.1b10", "Zeitplan (Wochentage, bis zu 3 Startzeiten, nach Sonnenaufgang oder Sonnenuntergang), Jahreszeit-Faktor, Warteschlange, Liter je Lauf (Zähler, Durchfluss oder Schätzwert), Leck-Schutz, Verlauf mit Grund"], ["0.3", 3, "2026.12.1b9", "Zonen anlegen, bearbeiten und löschen (Ventil, Art, Max-Laufzeit), Handlauf, Test-Lauf, Pause; Sicherheit mit Max-Laufzeit, Watchdog, nur eine Zone gleichzeitig und Rückmeldung des Ventils"], ["0.2", 2, "2026.12.1b7", "Neue Optik: Reiter „Jetzt“ mit Zonen-Karten (Beispielwerte), Status-Punkt, Restzeit, Fortschritt und Bodenfeuchte, feste Plätze auch auf dem Handy"], ["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
+  ga: { v: "0.37", b: 40, d: "2026-12-15", p: "2026.12.2b41", log: [["0.37", 40, "2026.12.2b41", "Umbau, Teil 27: Düngerdosierer und Winterfest-Assistent."], ["0.36", 39, "2026.12.2b41", "Umbau, Teil 26: Pflanzplan mit Wasserbedarf und Laufzeit, Gewächshaus-Klima mit Lüfter, Nebel und Beschattung"], ["0.35", 38, "2026.12.2b41", "Umbau, Teil 25: Unterzonen nacheinander, Regenwasser zuerst mit Umschaltventil"], ["0.34", 37, "2026.12.2b41", "Umbau, Teil 24: Druckverlust-Rechner und Fehlersuche an der Leitung"], ["0.33", 36, "2026.12.2b41", "Umbau, Teil 23: Stückliste mit Kosten und eigenen Preisen, Leitungspass mit Warnung beim Bauen"], ["0.32", 35, "2026.12.2b41", "Umbau, Teil 22: Reiter Verlegen mit Großansicht, Reihen-Automatik und Vorlagen"], ["0.31", 34, "2026.12.2b41", "Umbau, Teil 21: Von Hand, Abrechnung, Prüfliste und Testlabor im Stil der Karte"], ["0.30", 33, "2026.12.2b41", "Umbau, Teil 20: Anlage und Zeitplan im Stil der Karte (Ringe, Fahrplan heute)"], ["0.29", 32, "2026.12.2b41", "Umbau, Teil 19: Reiter wie im Konzept (Karte, Bauen, Anbau, Anlage, Zeitplan, Verlauf, Einstellungen, Hilfe), neuer Verlauf"], ["0.28", 31, "2026.12.2b41", "Umbau, Teil 18: Licht nach Tageszeit, Zisterne im Statusband"], ["0.27", 30, "2026.12.2b41", "Umbau, Teil 17: Szene in vier Ansichten drehen (NO, SO, SW, NW), Zoom und Verschieben"], ["0.26", 29, "2026.12.2b41", "Umbau, Teil 16: Zonenkarte über der Szene (Wässern, Stopp, Test, Pause, Zeitplan)"], ["0.25", 28, "2026.12.2b41", "Umbau, Teil 15: Wandtablet wie im Konzept (Wetter, Tagesplan, große Ringe, Sperre nach 10 s)"], ["0.24", 27, "2026.12.2b41", "Umbau, Teil 14: Karte auf dem Handy wie im Konzept (Szene groß, Band oben, Zonen im Fach unten)"], ["0.23", 26, "2026.12.2b40", "Umbau, Teil 13: Zonenliste, Ringe und Statusband wie im Konzept (Läuft, Geplant, Gesperrt, Fehler, Aus), Alles stopp und Pause 24 h"], ["0.22", 25, "2026.12.2b40", "Umbau, Teil 12: die Szene wird mit der Zeichenbibliothek des Konzepts gezeichnet (Haus, Bäume, Beete, Leitungen, Technik, Jahreszeiten)"], ["0.21", 24, "2026.12.2b40", "Umbau, Teil 11: Kopf im Hofkarten-Stil, Ringe mit echtem Fortschritt, Karte als erster Reiter, Info-Karte im Wandtablet"], ["0.20", 23, "2026.12.2b40", "Umbau, Teil 10: die Karte als gezeichnete Schrägansicht mit Haus, Bäumen, Beeten, Jahreszeiten, Zonenringen, Zonenliste und Statusband; Plan-Ansicht zum Bearbeiten"], ["0.19", 22, "2026.12.2b40", "Umbau, Teil 9: Sponsor-Prüfung am Server für Zusatz-Elemente, Fotos im Pflanzenkatalog (Wikidata und Wikimedia Commons), Anbaudaten von Trefle mit eigenem Token"], ["0.18", 21, "2026.12.2b39", "Umbau, Teil 8: Anbau: Pflanzenkatalog mit 55 Pflanzen und 164 Sorten, Pflanzen und Sorten an Beeten, Hochbeeten, Gewächshäusern und Bäumen eintragen, neuer Reiter Anbau mit Kalender, Pflege, Bewässerung und Ernte"], ["0.17", 20, "2026.12.2b38", "Umbau, Teil 7: Feinschliff: Legende auf der Karte, Bedienung mit der Tastatur, Hilfe zu Karte, Baukasten und neuer Steuerung"], ["0.16", 19, "2026.12.2b37", "Umbau, Teil 6: Neue Steuerung (standardmäßig aus): Zonen der bisherigen Steuerung in den neuen Garten übernehmen, Wässern, Stopp und Test aus der Karte, Not-Aus"], ["0.15", 18, "2026.12.2b36", "Umbau, Teil 5: Großansicht mit Zoom und Verschieben der Karte; Leitungspunkte wählen, mit Pfeilen verschieben, einfügen und löschen"], ["0.14", 17, "2026.12.2b35", "Umbau, Teil 4: Leitungen im Baukasten zeichnen (Hauptleitung, Zonenleitung, Abzweig; unter der Erde oder oberirdisch; Material, Tiefe, Zone), anwählen, ändern, umkehren und löschen"], ["0.13", 16, "2026.12.2b34", "Umbau, Teil 3: Baukasten auf der Karte: Elemente aus dem Katalog setzen, verschieben, drehen, in der Größe ändern, kopieren, löschen, Zonen anlegen und mit Ventil und Elementen verbinden, mit Rückgängig und Speichern"], ["0.12", 15, "2026.12.2b33", "Umbau, Teil 2: neue Karte aus dem neuen Garten mit Jahreszeiten, Zonen-Ringen, Zonenliste, Elementinfo und Wandtablet-Ansicht; zeigt nur an und schaltet nichts"], ["0.11", 14, "2026.12.2b32", "Umbau, Teil 1: neues Datenmodell (Version 2) mit Katalog aus 120 Elementen, geprüftem Speicher und Sicherung; die Gartenebene im Grundriss von Modul 0 entfällt"], ["0.10", 13, "2026.12.2b8", "Gemessene Regenmenge der Wetterstation für „Regen der letzten 24 h“, Regen-Melder „nass“ setzt die Bewässerung aus"], ["0.10", 12, "2026.12.1b18", "Gleicher Inhalt wie 2026.12.1b17, nur unter neuer Versionsnummer veröffentlicht (b17 fehlte in der Release-Liste)"], ["0.10", 11, "2026.12.1b17", "Winterpause (von Hand oder automatisch von Monat bis Monat) mit Erinnerung zum Entleeren, Fehler-Meldungen in Home Assistant und auf dem Handy mit Test-Meldung, zwei neue Prüfschritte, Gartenplan: Titel-Symbol nicht mehr riesig, die fünf Konzept-Reiter sind entfernt"], ["0.10", 10, "2026.12.1b16", "Härtung (Laufende nach Systemuhr und gleichmäßiger Uhr, ein Fehler hält die Steuerung nicht mehr auf), Reiter Hilfe, Prüfliste im Modul mit Haken und Notiz (auch als PDF), Garten-Zonen im Grundriss von Modul 0 ein- und ausschaltbar"], ["0.9", 9, "2026.12.1b15", "0.9", 9, "2026.12.1b15", "Gartenplan mit Zoom, Verschieben und Zwei-Finger-Zoom für das Handy, Eck-Griffe zum Skalieren und Dreh-Griff, Zonen im Grundriss von Modul 0 (nur Ansicht), Start zur sonnigsten Stunde laut Solar-Prognose, wartende Läufe überstehen einen kurzen Neustart"], ["0.8", 8, "2026.12.1b14", "Start bei PV-Überschuss mit Zeitfenster, Pool und Zisterne nachfüllen nach Füllstand, Gartenlicht beim Abendlauf, Jahresabrechnung mit CSV und PDF, Pumpen-Betriebsstunden mit Filter-Erinnerung, drei Erinnerungen in Modul 15, Testlabor"], ["0.7", 7, "2026.12.1b13", "Pumpe oder Hauptventil mit Vor- und Nachlauf, Wassermelder als Not-Aus, Wasser- und Stromkosten je Lauf mit Summen für Monat und Jahr, günstige Startzeit bei dynamischem Strompreis, Warnung bei hohem Tagesverbrauch"], ["0.6", 6, "2026.12.1b12", "Gartenplan: Zonen auf dem Grundstück platzieren und ziehen (Haus-Umriss aus Modul 0), Symbole für Ventil, Zisterne, Wasserhahn, Regner und Bodenfeuchte-Sensor, Zustand live, Karte mit Stopp und Wässern, Fläche aus dem Maßstab"], ["0.5", 5, "2026.12.1b11", "Wetter-Check vor jedem Zeitplan-Start (Frost, Wind, Regen jetzt, bald und letzte 24 Stunden, Daten aus Modul 9), Bodenfeuchte-Sensor je Zone, Verdunstungsfaktor nach Temperatur (Option), Gründe im Verlauf, gesparte Liter, Taste „Jetzt prüfen“"], ["0.4", 4, "2026.12.1b10", "Zeitplan (Wochentage, bis zu 3 Startzeiten, nach Sonnenaufgang oder Sonnenuntergang), Jahreszeit-Faktor, Warteschlange, Liter je Lauf (Zähler, Durchfluss oder Schätzwert), Leck-Schutz, Verlauf mit Grund"], ["0.3", 3, "2026.12.1b9", "Zonen anlegen, bearbeiten und löschen (Ventil, Art, Max-Laufzeit), Handlauf, Test-Lauf, Pause; Sicherheit mit Max-Laufzeit, Watchdog, nur eine Zone gleichzeitig und Rückmeldung des Ventils"], ["0.2", 2, "2026.12.1b7", "Neue Optik: Reiter „Jetzt“ mit Zonen-Karten (Beispielwerte), Status-Punkt, Restzeit, Fortschritt und Bodenfeuchte, feste Plätze auch auf dem Handy"], ["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Beet mit dem aktuellen Wetter (Sonne, Wolken, Regen, Schnee), Hinweise zum Gießen und bei Frost"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   sf: { v: "1.0", b: 2, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 2, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Übersicht, Melder, Grundriss)"], ["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   pl: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   bt: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
@@ -820,7 +824,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.1","d":"2026-12-07","t":["Modul 19 · Hausfluss v1.2 „Fundament“","Modul 19 · v1.3 „Optik 2.0“","Modul 19 · v1.4 „Verbindungen“"],"c":[]},{"v":"2026.11.5.9","d":"2026-12-05","t":["Umfragen mit Screenshots"],"c":[]},{"v":"2026.11.5.8","d":"2026-12-04","t":["Modul 8","Modul 8"],"c":[]},{"v":"2026.11.5.7","d":"2026-12-04","t":["Fehlerberichte","Behoben: Modul 1","Modul 8"],"c":[]},{"v":"2026.11.5.6","d":"2026-12-04","t":["Modul 8 · Preissperre"],"c":[]},{"v":"2026.11.5.5","d":"2026-12-01","t":["Behoben: Modul 20 Abrechnungen","Fehlerprotokoll"],"c":[]},{"v":"2026.11.5.4","d":"2026-12-01","t":["Wunsch des Monats"],"c":[]},{"v":"2026.11.5.3","d":"2026-12-01","t":["Behoben: Weihnachts-Theme fehlte bei Modul 0, 9, 11, 14, 17, 18 und 19"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2b40";
+const FE_VER = "2026.12.2b41";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3081,14 +3085,78 @@ const CSS_GOE = `
 .gakzc{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.gakzc select{padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.gakst{margin-top:10px}.gakst .gakbar{margin:6px 0 0}.btn2.gakno{border-color:#f87171;color:#f87171}
 .gakleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0}.gakleg span{display:inline-flex;align-items:center;gap:6px}.gakleg i{display:inline-block;width:18px;height:0;border-top:2px solid #38bdf8}.gakleg i.ring{height:10px;width:14px;border:2px solid #4ade80;border-radius:4px}.gakleg i.dash{border-top-style:dashed}.gakleg i.pulse{height:10px;width:14px;border:2px solid #38bdf8;border-radius:4px;animation:gakp 1.6s ease-in-out infinite}.gaklt:focus-visible polyline:last-child,.gakel:focus-visible,g[data-act]:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 .gakiso{display:block;width:100%;height:auto;border-radius:14px;background:linear-gradient(#bfe0f5,#eaf4fa)}.gakiso .gasel{filter:drop-shadow(0 0 5px #fbbf24)}.gakiso .gaisoel{cursor:pointer}
-.gahead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:10px;padding:14px 18px;border-radius:18px;border:1px solid color-mix(in srgb,#fbbf24 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#0f1b2d 92%,transparent),color-mix(in srgb,#14532d 40%,#0f1b2d));color:#e2e8f0}.gahead>div:first-child{display:grid;gap:2px}.gahead b{font-size:1.15rem;color:#fff}.gahead .mut{color:#94a3b8}.gahchips{display:flex;flex-wrap:wrap;gap:6px}.gahc{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.76rem;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent);color:#f1f5f9}.gahc i{width:7px;height:7px;border-radius:50%;background:var(--c)}.gatabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.gatabs button{white-space:nowrap}.gatabs button.on{box-shadow:0 0 0 1.5px #fbbf24 inset}.gaisotab{position:absolute;top:12px;right:12px;display:grid;gap:3px;padding:12px 16px;border-radius:16px;background:#fffffff2;color:#0f172a;font-size:.82rem;min-width:170px;box-shadow:0 6px 24px #0003}.gaisotab b{font-size:.95rem}.gaiso{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}@media(max-width:860px){.gaiso{grid-template-columns:1fr}}.gaisomap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}.gakiso{display:block;width:100%;height:auto;max-height:72vh}.gaisoel{cursor:pointer;outline:none}.gaisoel:hover,.gaisoel:focus-visible{filter:brightness(1.1)}.gaisoel.on{filter:drop-shadow(0 0 3px #fbbf24)}.gaisobar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 16px;border-radius:999px;background:rgba(29,39,51,.94);color:#fff;font-size:.78rem;border-radius:16px}.gaisobar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.gaisobar .mut{color:#94a3b8}.gaisopan{display:grid;gap:8px;align-content:start;padding:12px;border-radius:18px;border:1px solid var(--line)}.gaisopan h3{margin:0 0 2px;font-size:1rem}.gaizr{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid #ece8dd;background:#f6f4ef;color:#17212c;font:inherit;cursor:pointer;min-height:50px;width:100%}.gaizr.on{background:#fff8e3;border:2px solid #e0a82e}.gaizr .gairing{width:34px;height:34px;flex:none;border-radius:50%;border:5px solid var(--c);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;background:#fff}.gaizt{flex:1;display:grid;min-width:0}.gaizt span{font-size:.72rem;color:#6a7683}.gaizc{font-size:1rem;color:#6a7683}.gaizk{display:flex;gap:6px}.gaizk button{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-weight:800;font-size:.75rem;cursor:pointer;min-height:40px}.gaizstop{background:#1d2733;color:#fff}.gaizpause{background:#e9e5da;color:#17212c}.gaisolk{margin-left:auto;color:#e0a82e;font-weight:800}.gaisobar .mut.gaisolk{color:#94a3b8;font-weight:400}.gaizr b{font-size:.9rem}
+.gaisoinfo{position:absolute;left:12px;top:12px;z-index:2;width:min(360px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto}.gaisoinfo .gaksheet{margin:0;background:var(--card,#fff);box-shadow:0 6px 24px #0003}
+.gazk{display:grid;gap:10px;padding:12px 14px;border-radius:18px;background:#fff;color:#17212c;box-shadow:0 6px 24px #0003;border:2px solid var(--c)}.gazkh{display:flex;gap:12px;align-items:center}.gazkh>div{display:grid;gap:1px;min-width:0}.gazkh b{font-size:1.05rem}.gazkh span{font-size:.8rem;color:#6a7683}.gazk .gakzc{display:flex;flex-wrap:wrap;gap:6px;grid-column:auto;margin-top:0}.gazk>*{min-width:0}.gazk .gakzc select{min-height:40px}.gazkb{display:flex;flex-wrap:wrap;gap:6px}.gazk .btn2{min-height:40px;white-space:nowrap;padding:8px 12px}.gazkb .btn2{flex:1}.gazk .gakzc .btn2{flex:1}.gaizr.sel{outline:3px solid #2f9bff;outline-offset:1px}
+@media(max-width:600px){.gakcard .gaisoinfo{top:52px}}
+.gakzoom{overflow:hidden;touch-action:pan-y}.gakzoom.zoomed{touch-action:none;cursor:grab}.gakzin{transform-origin:50% 50%;transition:transform .15s}.gakzoom.zoomed .gakzin{transition:none}
+.gakctl{position:absolute;right:12px;bottom:58px;z-index:2;display:flex;align-items:center;gap:2px;padding:3px;border-radius:14px;background:#ffffffeb;box-shadow:0 4px 14px #0002;color:#17212c}.gakctl button{width:38px;height:38px;border:0;border-radius:10px;background:none;font:700 1.1rem system-ui;color:inherit;cursor:pointer}.gakctl button:hover{background:#0000000d}.gakctl button:disabled{opacity:.35;cursor:default}.gakctl b{min-width:28px;text-align:center;font-size:.8rem}.gakctl i{width:1px;height:22px;background:#d6dde3;margin:0 3px}
+@media(max-width:600px){.gakcard .gakctl{bottom:36px;right:8px}}
+.gatbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;padding:8px 10px;border-radius:16px;background:#1d2733;color:#fff}.gatpill{padding:5px 12px;border-radius:999px;background:#e0a82e;color:#1d2733;font-weight:800;font-size:.8rem}.gatbar .gatabs{margin:0;flex:1;min-width:0;background:#ffffff14}.gatbar .gatabs{padding:3px;border-radius:12px;gap:2px}.gatbar .gatabs button{background:none;border:0;box-shadow:none;color:#cdd6df;padding:6px 12px;min-height:34px;border-radius:9px}.gatbar .gatabs button:hover{background:#ffffff1a}.gatbar .gatabs button.on{background:#fff;color:#1d2733;font-weight:800}.gatwx{color:#bcc7d2;font-size:.8rem;white-space:nowrap}
+.gasub{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.gasub button{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer;min-height:36px}.gasub button.on{background:#e0a82e;border-color:#e0a82e;color:#1d2733;font-weight:700}
+.gavtag{margin:14px 0 6px;font-size:.85rem;text-transform:capitalize}.gavrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.gavrow>i{width:9px;height:9px;border-radius:50%;flex:none}.gavrow>div{display:grid}.gavt{font-variant-numeric:tabular-nums;color:#6a7683;font-size:.82rem;min-width:42px}
+@media(max-width:600px){.gatwx{display:none}.gatpill{display:none}}
+.gaimini{width:34px;height:34px;flex:none;border-radius:50%;border:5px solid var(--c);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;background:#fff;color:#17212c}
+.gazrow{gap:10px;padding:9px 10px;margin-bottom:7px;border:1px solid #ece8dd;border-bottom:1px solid #ece8dd;border-radius:12px;background:color-mix(in srgb,#f6f4ef 70%,transparent);justify-content:flex-start}.gazrow .gazrt{flex:1;min-width:160px;display:grid}.gazrow .gazrb{margin-left:auto}
+.gapz{border-left:5px solid var(--c)}.gapzh{display:flex;gap:12px;align-items:center;margin-bottom:6px}.gapzh>div{display:grid}
+.gafr{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:6px;border-radius:12px;background:color-mix(in srgb,#f6f4ef 70%,transparent);border:1px solid #ece8dd}.gafr b{font-variant-numeric:tabular-nums;min-width:44px}.gafr span:nth-of-type(2){flex:1}
+.gadays .gadayb.on{background:#e0a82e;border-color:#e0a82e;color:#1d2733}
+.gazc.gazc2{border:1px solid #ece8dd;border-left:5px solid var(--c);border-radius:14px;background:color-mix(in srgb,#f6f4ef 70%,transparent);gap:8px}.gazc2 .gazht{display:grid;flex:1;min-width:0}.gazc2 .gazs{margin-left:auto;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent)}.gazc2 .gazb{height:8px;border-radius:4px;background:#e3ded0}
+.gazlist .gazrow{background:color-mix(in srgb,#f6f4ef 70%,transparent);padding:9px 12px}
+.galog>div{padding:6px 8px;border-radius:10px;background:color-mix(in srgb,#f6f4ef 60%,transparent)}
+.gaprf{position:relative;padding:10px 12px 10px 52px !important;margin-bottom:8px;border:1px solid #ece8dd !important;border-left:5px solid #b9c1c9 !important;border-radius:14px !important;background:color-mix(in srgb,#f6f4ef 70%,transparent) !important}.gaprf.ok{border-left-color:#2fbf71 !important}.gaprf.fail{border-left-color:#e0483a !important}
+.gaprf>div:nth-child(2){display:grid;gap:2px}.gaprn{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;border:4px solid #b9c1c9;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;background:#fff;color:#17212c}.gaprf.ok .gaprn{border-color:#2fbf71;color:#2fbf71}.gaprf.fail .gaprn{border-color:#e0483a;color:#e0483a}
+.galab>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.galab em{flex-basis:100%;padding-left:44px}
+.gavg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:14px;border:1px solid #ece8dd;border-left:5px solid var(--c);background:color-mix(in srgb,#f6f4ef 70%,transparent);color:inherit;font:inherit;cursor:pointer;min-height:56px}.gavgi{width:34px;height:34px;flex:none;border-radius:50%;border:4px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;background:#fff;color:#17212c;box-sizing:border-box}.gavgt{flex:1;display:grid;gap:1px;min-width:0}
+.gagross{position:fixed;inset:0;z-index:70;background:linear-gradient(#cfe6f5,#eef6fb);color:#17212c;overflow:hidden}.gagbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:auto}.gagin{width:min(100%,1100px);transform-origin:50% 45%;transition:transform .15s}.gagin svg{display:block;width:100%;height:auto;max-height:calc(100vh - 40px)}.gagload{color:#6a7683}
+.gagtitle{position:absolute;left:14px;top:14px;padding:9px 16px;border-radius:22px;background:#1d2733;color:#fff;font-weight:700;font-size:.85rem}.gagtitle .mut{color:#9fb0c0}
+.gagtop{position:absolute;right:14px;top:14px;display:flex;gap:8px;align-items:center}.gagtop button{min-height:40px;padding:8px 16px;border-radius:12px;border:0;background:#fff;color:#17212c;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #0002}.gagtop .gagdone{background:#2fbf71;color:#fff}.gagtop .gagdone:disabled{opacity:.45;cursor:default}.gagdirty{font-size:.75rem;font-weight:700;color:#b7791f;background:#fff8e3;padding:4px 10px;border-radius:999px}
+.gagtools{position:absolute;left:14px;top:64px;display:grid;gap:6px;width:250px;max-height:calc(100vh - 140px);overflow:auto;padding:10px;border-radius:16px;background:#ffffffeb;box-shadow:0 6px 18px #0002}.gagt{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.gagl{flex-basis:100%;font-size:.7rem;font-weight:800;letter-spacing:.04em;color:#8a8574;text-transform:uppercase}.gagt button,.gagtog{min-width:36px;min-height:36px;border:1px solid #e3ded0;border-radius:10px;background:#fff;color:#17212c;font:inherit;font-weight:700;cursor:pointer;padding:4px 10px}.gagt button.on,.gagtog.on{background:#fff8e3;border:2px solid #e0a82e}.gagt b{min-width:64px;text-align:center;font-size:.85rem}.gagtools select{width:100%;min-height:38px;margin-top:3px}
+.gagzoom{position:absolute;right:14px;top:66px;display:grid;gap:4px}.gagzoom button{width:40px;height:40px;border:0;border-radius:12px;background:#fff;font:700 1.1rem system-ui;cursor:pointer;box-shadow:0 3px 10px #0002}.gagzoom button:disabled{opacity:.4}
+.gagleg{position:absolute;right:14px;bottom:66px;margin:0;padding:10px 12px;list-style:none;border-radius:14px;background:#ffffffeb;box-shadow:0 6px 18px #0002;display:grid;gap:4px;font-size:.78rem;max-width:280px}.gagleg i{display:inline-flex;width:18px;height:18px;margin-right:7px;border-radius:50%;background:#17212c;color:#fff;font-style:normal;font-size:.65rem;font-weight:800;align-items:center;justify-content:center}
+.gagstats{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:4px 22px;padding:10px 16px;border-radius:14px;background:rgba(29,39,51,.94);color:#fff;font-size:.82rem}.gagstats .mut{color:#9fb0c0}.gagerr{color:#ff8a80;font-weight:700}
+@media(max-width:700px){.gagtools{top:auto;bottom:62px;left:8px;right:8px;width:auto;max-height:38vh}.gagleg{display:none}.gagtitle{font-size:.75rem}.gagtop button{padding:8px 10px}}
+.gasl{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:12px;border:1px solid #ece8dd;background:color-mix(in srgb,#f6f4ef 70%,transparent)}.gasln{flex:1;display:grid;min-width:0}.gaslm{font-variant-numeric:tabular-nums;color:#6a7683;white-space:nowrap}.gasls{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}.gaslsum{display:flex;justify-content:space-between;padding:12px 14px;margin:10px 0;border-radius:14px;background:#1d2733;color:#fff;font-size:1rem}
+.gaslp{margin-top:12px}.gaslp summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}.gaslpr{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:6px 0}
+.gapass{position:relative;padding:10px 12px 10px 52px;margin-bottom:8px;border-radius:14px;border:1px solid #ece8dd;border-left:5px solid var(--c);background:color-mix(in srgb,#f6f4ef 70%,transparent)}.gapass>div{display:grid;gap:2px}.gapass .gaprn{border-color:var(--c)}
+.gahyb{padding:12px;margin-bottom:10px;border-radius:14px;border:1px solid #ece8dd;border-left:5px solid var(--c);background:color-mix(in srgb,#f6f4ef 50%,transparent);display:grid;gap:8px}.gahyh{display:grid}.gahyc{display:block;width:100%;max-width:560px;height:auto}
+.gahyr{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:.85rem}.gahyr i{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff}.gahyr.ok{background:#2fbf7114}.gahyr.ok i{background:#2fbf71}.gahyr.wn{background:#e0a82e1f}.gahyr.wn i{background:#e0a82e}
+.gahyset{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));display:grid;gap:8px;align-items:end}
+.gaizr.gaizsub{margin-left:18px;width:calc(100% - 18px)}.gauz{display:grid;gap:6px;padding:10px;border-radius:12px;background:#f6f4ef}.gauzl{display:flex;flex-wrap:wrap;gap:4px}.gauzt{position:relative;background:#ebe6d8;border-radius:8px}.gauzb{position:absolute;height:14px;border-radius:7px;color:#fff;font-size:.6rem;font-weight:800;text-align:center;line-height:14px;overflow:hidden;white-space:nowrap}
+.gapp{display:grid;gap:2px}.gappr{display:grid;grid-template-columns:1fr 60px 80px 80px;gap:8px;padding:6px 8px;border-radius:8px;font-variant-numeric:tabular-nums}.gappr>span:not(:first-child){text-align:right}.gapph{font-size:.72rem;font-weight:800;color:#8a8574;text-transform:uppercase}.gappr:nth-child(even):not(.gapps){background:#f6f4ef}.gapps{font-weight:800;border-top:2px solid #e3ded0}
+.gaklv{display:flex;flex-wrap:wrap;gap:8px}.gaklv>span{display:grid;min-width:76px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #ece8dd}.gaklv b{font-size:1.1rem}
+.gahyr .btn2{margin-left:auto;flex:none}
+.gadgk{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:#f6f4ef}.gadgk>div:last-child{display:grid}.gadgt{width:34px;height:56px;border-radius:6px 6px 8px 8px;border:3px solid #17212c;position:relative;overflow:hidden;background:#fff;flex:none}.gadgt i{position:absolute;left:0;right:0;bottom:0}
+.gawfbar{height:8px;border-radius:4px;background:#e3ded0;overflow:hidden}.gawfbar i{display:block;height:100%;background:#2fbf71;border-radius:4px}
+.gawf{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;margin-bottom:4px}.gawf>div{flex:1;display:grid}.gawf.cur{background:#fff8e3;outline:2px solid #e0a82e}.gawf.na{opacity:.5}.gawf.na span{text-decoration:line-through}
+.gawfc{width:30px;height:30px;flex:none;border-radius:50%;border:0;background:#cfd5db;color:#fff;font-weight:800;cursor:pointer}.gawf.ok .gawfc{background:#2fbf71}.gawf.cur .gawfc{background:#e0a82e}.gawfc:disabled{cursor:default}
+.gawfn{border:0;background:none;color:#6a7683;font:inherit;font-size:.75rem;cursor:pointer;min-height:32px}
+.gahead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:10px;padding:14px 18px;border-radius:18px;border:1px solid color-mix(in srgb,#fbbf24 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#0f1b2d 92%,transparent),color-mix(in srgb,#14532d 40%,#0f1b2d));color:#e2e8f0}.gahead>div:first-child{display:grid;gap:2px}.gahead b{font-size:1.15rem;color:#fff}.gahead .mut{color:#94a3b8}.gahchips{display:flex;flex-wrap:wrap;gap:6px}.gahc{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.76rem;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent);color:#f1f5f9}.gahc i{width:7px;height:7px;border-radius:50%;background:var(--c)}.gatabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.gatabs button{white-space:nowrap}.gatabs button.on{box-shadow:0 0 0 1.5px #fbbf24 inset}.gaisotab{position:absolute;top:12px;right:12px;display:grid;gap:3px;padding:12px 16px;border-radius:16px;background:#fffffff2;color:#0f172a;font-size:.82rem;min-width:170px;box-shadow:0 6px 24px #0003}.gaisotab b{font-size:.95rem}.gaiso{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}@media(max-width:860px){.gaiso{grid-template-columns:1fr}}
+.gaifach,.gaifmehr{display:none}
+@media(max-width:600px){
+.gakcard .gaiso{gap:0}
+.gakcard .gaisomap{border-radius:18px 18px 0 0;padding-top:46px;padding-bottom:30px;background:linear-gradient(#bfe0f5,#eaf4fa)}
+.gakcard .gaisomap .gakiso{width:130%;max-width:none;margin:-16% -15% -2%;border-radius:0;background:none}
+.gakcard .gaisobar{top:10px;bottom:auto;left:10px;right:10px;border-radius:14px;padding:7px 12px;font-size:.72rem;gap:2px 10px}
+.gakcard .gaisobar>span:not(.gaisolk):nth-of-type(n+3){display:none}
+.gakcard .gaisotab{display:none}
+.gakcard .gaisopan{position:relative;z-index:1;margin-top:-26px;border:0;border-radius:22px 22px 0 0;background:var(--card,#fff);box-shadow:0 -6px 18px #0002;padding:4px 14px 14px;gap:7px}
+.gakcard .gaisopan h3{display:none}
+.gakcard .gaifach{display:block;width:100%;min-height:24px;border:0;background:none;padding:6px 0;cursor:pointer}
+.gakcard .gaifach i{display:block;width:40px;height:4px;border-radius:2px;background:#d6dde3;margin:0 auto}
+.gakcard .gaisopan.mehr:not(.auf) .gaizr:nth-of-type(n+5){display:none}
+.gakcard .gaifmehr{display:block;border:0;background:none;color:#2f9bff;font:inherit;font-weight:700;font-size:.8rem;padding:6px;cursor:pointer;min-height:36px}
+.gakcard .gaihint{display:none}
+.gakcard:not(.gakwall) .gakhd .btn2[data-act=gaxkwall]{display:none}
+.gakcard .gakhd h2 .gasmr{display:none}
+}.gaisomap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}.gakiso{display:block;width:100%;height:auto;max-height:72vh}.gaisoel{cursor:pointer;outline:none}.gaisoel:hover,.gaisoel:focus-visible{filter:brightness(1.1)}.gaisoel.on{filter:drop-shadow(0 0 3px #fbbf24)}.gaisobar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 16px;border-radius:999px;background:rgba(29,39,51,.94);color:#fff;font-size:.78rem;border-radius:16px}.gaisobar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.gaisobar .mut{color:#94a3b8}.gaisopan{display:grid;gap:8px;align-content:start;padding:12px;border-radius:18px;border:1px solid var(--line)}.gaisopan h3{margin:0 0 2px;font-size:1rem}.gaizr{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid #ece8dd;background:#f6f4ef;color:#17212c;font:inherit;cursor:pointer;min-height:50px;width:100%}.gaizr.on{background:#fff8e3;border:2px solid #e0a82e}.gaizr .gairing{width:34px;height:34px;flex:none;border-radius:50%;border:5px solid var(--c);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;background:#fff}.gaizt{flex:1;display:grid;min-width:0}.gaizt span{font-size:.72rem;color:#6a7683}.gaizc{font-size:1rem;color:#6a7683}.gaizk{display:flex;gap:6px}.gaizk button{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-weight:800;font-size:.75rem;cursor:pointer;min-height:40px}.gaizstop{background:#1d2733;color:#fff}.gaizpause{background:#e9e5da;color:#17212c}.gaisolk{margin-left:auto;color:#e0a82e;font-weight:800}.gaisobar .mut.gaisolk{color:#94a3b8;font-weight:400}.gaizr b{font-size:.9rem}
 .gapimg{border-radius:50%;object-fit:cover;flex:none;display:block}.gapfig{margin:0;display:grid;gap:3px}.gapfig img{width:100%;height:130px;object-fit:cover;border-radius:10px;display:block}.gapfig figcaption{font-size:.7rem;line-height:1.3}.gapq{margin-top:14px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;display:grid;gap:9px}.gapq h3{margin:0;font-size:1rem}.gapq label{display:grid;gap:4px;font-size:.85rem}.gapq input{min-height:44px}
 .gapg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:10px}.gapc{display:grid;gap:8px;align-content:start;padding:12px 13px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--c) 6%,transparent);min-width:0}
 .gaph{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}.gaph>div{display:grid;gap:2px;min-width:0}.gapst{font-size:.72rem;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);white-space:nowrap}
 .gapkal{width:100%;height:auto;display:block;color:var(--txt,inherit)}.gapfakten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:.8rem}.gapfakten span{display:flex;justify-content:space-between;gap:6px;align-items:center}.gapfakten em{font-style:normal;color:var(--mut)}.gadrops{display:inline-flex;gap:1px}
 .gapt{font-size:.82rem;line-height:1.4}.gapt b{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:1px}.gapsorten{display:flex;flex-wrap:wrap;gap:4px}.gapsorten span{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .gapform{display:grid;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.gapform label{display:grid;gap:3px;font-size:.78rem;color:var(--mut)}.gapform input,.gapform select{min-width:0;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.gapitem{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}
-.gakwall{position:fixed;inset:0;z-index:60;overflow:auto;border-radius:0;padding:18px;background:var(--bg,#0b1220)}.gakwall .gakmap{max-height:62vh}.gakwall .gakpad button{height:52px}.gakwall .gachip{font-size:.95rem;padding:6px 14px}.gakwall .gakbar button{font-size:.95rem;padding:8px 16px}
+.gaisow{grid-template-columns:1fr}.gaisow .gaisopan{display:none}.gawall{min-width:230px;padding:14px 16px;border-radius:18px;line-height:1.55;font-size:.85rem}.gawall hr{border:0;height:1px;background:#e3ded0;margin:8px 0;width:100%}.gawtemp{font-size:2.1rem;font-weight:800;line-height:1.1}.gawok{color:#2fbf71}.gawhint{position:absolute;left:14px;bottom:64px;padding:6px 12px;border-radius:12px;background:rgba(29,39,51,.9);color:#fff;font-size:.75rem;font-weight:700}.gaklock{position:absolute;inset:0;z-index:5;background:transparent;border:0;cursor:pointer}.gakcard{position:relative}
+.gakwall{position:fixed;inset:0;z-index:60;overflow:auto;border-radius:0;padding:14px 18px;background:linear-gradient(#cfe6f5,#eef6fb);color:#17212c}.gakwall>.gachips,.gakwall>.gakbar,.gakwall>.gasoon,.gakwall>.gakleg,.gakwall>.gaksheet{display:none}.gakwall .gakhd h2{color:#17212c}.gakwall .gaisomap{border:0;background:none}.gakwall .gaisomap .gakiso{max-height:calc(100vh - 110px);background:none}.gakwall .gakmap{max-height:62vh}.gakwall .gakpad button{height:52px}.gakwall .gachip{font-size:.95rem;padding:6px 14px}.gakwall .gakbar button{font-size:.95rem;padding:8px 16px}
 .gazg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.gazc{border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:14px;padding:11px 13px;background:color-mix(in srgb,var(--c) 7%,transparent);display:grid;gap:6px;min-width:0}
 .gazh{display:flex;align-items:center;gap:8px;min-width:0}.gazh b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gazd{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.gazs{flex:none;font-size:.7rem;font-weight:700;color:var(--c)}
 .gazm{font-size:.78rem;color:var(--mut);min-height:1.1em}.gazb{height:6px;border-radius:3px;background:color-mix(in srgb,var(--mut) 25%,transparent);overflow:hidden}.gazb i{display:block;height:100%;background:var(--c);border-radius:3px}.gazf{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut)}.gazf b{color:var(--c)}
@@ -25963,7 +26031,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   /* ================= Modul 10: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _gaTab() {
     let t = this._gaT; if (!t) { try { t = localStorage.getItem("fh_ga_tab"); } catch (_) { /* privater Modus */ } }
-    return GA_TABS.some((x) => x[0] === t) ? t : "km";
+    if (GA_TABS.some((x) => x[0] === t) && !GA_SUB[t]) return t;
+    for (const [grp, subs] of Object.entries(GA_SUB)) if (grp === t || subs.some((x) => x[0] === t)) return subs.some((x) => x[0] === t) ? t : subs[0][0];
+    return "km";
+  }
+  /* zu welchem Hauptreiter ein Unterreiter gehört */
+  _gaGrp(t) {
+    for (const [grp, subs] of Object.entries(GA_SUB)) if (subs.some((x) => x[0] === t)) return grp;
+    return t;
   }
   /* ---- Build 3: echte Zonen (garten.py) ---- */
   async _gaLoad() {
@@ -26014,7 +26089,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         const act = !adm ? "" : run
           ? `<div class="gazact"><button class="btn2" data-act="gaxstop" data-z="${esc(z.id)}"${this._gaBusy ? " disabled" : ""}>Stopp</button></div>`
           : `<div class="gazact"><select data-f="gaxmin" data-z="${esc(z.id)}" aria-label="Dauer">${this._gaOpts(z)}</select><button class="btn2 pri" data-act="gaxstart" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""}>Wässern</button><button class="btn2" data-act="gaxtest" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""} title="Ventil 10 Sekunden öffnen">Test</button></div>`;
-        return `<div class="gazc" style="--c:${c}"><div class="gazh"><i class="gazd"></i><b>${esc(z.name)}</b><span class="gazs">${st}</span></div>
+        const inf = this._gaZInf(z);
+        return `<div class="gazc gazc2" style="--c:${inf.c}"><div class="gazh">${this._gaRingMini(z)}<div class="gazht"><b>${esc(z.name)}</b><span class="mut sm">${esc(inf.sub)}</span></div><span class="gazs">${st}</span></div>
           <div class="gazm">${esc(kind)} · ${run ? "noch " + this._gaFmt(z.left_s) : "max. " + z.max_min + " min"}</div>
           <div class="gazb" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${pr}%"></i></div>${soil}${act}</div>`;
       }).join("");
@@ -26024,7 +26100,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         <div class="gazf"><span>Bodenfeuchte</span><b>${mo} %</b></div></div>`).join("");
     }
     const pu = D && D.pause_until && D.pause_until > D.now ? D.pause_until : 0;
-    const hint = real ? "" : `<div class="gasoon" style="margin-top:12px">${ic("info", 20)}<div>${!D ? "Lade …" : D.off ? "Der Garten ist gerade nicht erreichbar. Gezeigt werden Beispielwerte." : "Das sind Beispielwerte. Lege im Reiter <b>Zonen</b> deine erste Zone an, dann kannst du von Hand wässern."}</div></div>`;
+    const hint = real ? "" : `<div class="gasoon" style="margin-top:12px">${ic("info", 20)}<div>${!D ? "Lade …" : D.off ? "Der Garten ist gerade nicht erreichbar. Gezeigt werden Beispielwerte." : "Das sind Beispielwerte. Lege unter <b>Anlage › Zonen</b> deine erste Zone an, dann kannst du von Hand wässern."}</div></div>`;
     const log = real && D.log && D.log.length ? `<h3 style="margin:14px 0 6px;font-size:.9rem">Verlauf</h3><div class="galog">${D.log.slice(0, 8).map((e) => `<div><span>${new Date(e.t * 1000).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span><b>${esc(e.name)}</b><span>${e.min ? e.min + " min" : ""}${e.l ? " · " + Math.round(e.l) + " l" : ""}${e.sp ? " · " + Math.round(e.sp) + " l gespart" : ""}${e.c ? " · " + this._gaEur(e.c) : ""}${e.kwh ? " · " + e.kwh + " kWh" : ""}</span><em>${esc(e.src ? e.src + ": " : "")}${esc(e.why)}</em></div>`).join("")}</div>` : "";
     const btns = real && adm ? `<div class="gabtns"><button class="btn2" data-act="gaxpause" data-h="${pu ? 0 : 24}"${this._gaBusy ? " disabled" : ""}>${pu ? "Pause beenden" : "Pause 24 h"}</button>${pu ? `<span class="mut sm">Pause bis ${new Date(pu * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })}. Sie gilt für den Zeitplan, Handläufe gehen weiter.</span>` : ""}</div>` : "";
     const mb = D && D.melder_block ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div><b>Gesperrt: ${esc(D.melder_block)}.</b><br><span class="mut">Alle Ventile sind zu. Zeitplan und Handläufe laufen wieder, sobald der Melder trocken ist.</span></div></div>` : "";
@@ -26035,7 +26111,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const D = this._gaD, zs = D ? D.zones || [] : [], adm = this._admin(), F = this._gaF;
     if (!adm) return `<div class="card"><h2>${ic("drop", 18)}Zonen</h2><div class="mut">Zonen verwalten können nur Admins.</div></div>`;
     const kinds = D && D.kinds ? D.kinds : {};
-    const rows = zs.map((z) => `<div class="gazrow"><div><b>${esc(z.name)}</b><span class="mut sm">${esc((kinds[z.kind] || {}).name || z.kind)} · ${esc(z.entity)} · max. ${z.max_min} min${z.area ? " · " + z.area + " m²" : ""}</span></div>
+    const rows = zs.map((z) => `<div class="gazrow">${this._gaRingMini(z)}<div class="gazrt"><b>${esc(z.name)}</b><span class="mut sm">${esc(this._gaZInf(z).sub)} · ${esc((kinds[z.kind] || {}).name || z.kind)} · ${esc(z.entity)} · max. ${z.max_min} min${z.area ? " · " + z.area + " m²" : ""}</span></div>
       ${this._gaDel === z.id ? `<div class="gazrb"><span class="mut sm">Wirklich löschen?</span><button class="btn2" data-act="gaxdelok" data-z="${esc(z.id)}">Ja, löschen</button><button class="btn2" data-act="gaxdelno">Nein</button></div>`
         : `<div class="gazrb"><button class="btn2" data-act="gaxedit" data-z="${esc(z.id)}">Bearbeiten</button><button class="btn2" data-act="gaxdel" data-z="${esc(z.id)}">Löschen</button></div>`}</div>`).join("");
     let form = "";
@@ -26068,7 +26144,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const full = D && zs.length >= D.max_zones;
     return `<div class="card"><h2>${ic("drop", 18)}Zonen</h2>${rows || `<div class="mut">Noch keine Zone. Lege deine erste Zone an: Name, Art und das Ventil, das sie schaltet.</div>`}
       ${F ? "" : `<div class="gabtns"><button class="btn2 pri" data-act="gaxnew"${full ? " disabled" : ""}>+ Zone hinzufügen</button></div>`}
-      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}`;
+      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}${D ? this._gaAnlage() + this._gaRegen() : ""}`;
   }
   /* Reiter „Plan“: Wochenplan je Zone, Jahreszeit-Faktor, Leck-Schutz */
   _gaDraft(z) { this._gaPl = this._gaPl || {}; if (!this._gaPl[z.id]) this._gaPl[z.id] = JSON.parse(JSON.stringify(z.plan || { on: false, days: [], starts: [], min: 15 })); return this._gaPl[z.id]; }
@@ -26076,7 +26152,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._gaSeen = Date.now();
     const D = this._gaD, zs = D ? D.zones || [] : [];
     if (!this._admin()) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Den Zeitplan einstellen können nur Admins.</div></div>`;
-    if (!zs.length) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Lege zuerst im Reiter <b>Zonen</b> eine Zone an.</div></div>`;
+    if (!zs.length) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Lege zuerst im Bereich <b>Anlage › Zonen</b> eine Zone an.</div></div>`;
     const W = D.wx || {}, chk = this._gaChk;
     const wxf = (k, lab, step, mn, mx) => `<label>${lab}<input data-f="gaxwx" data-k="${k}" type="number" min="${mn}" max="${mx}" step="${step}" value="${esc(String(W[k]))}"></label>`;
     const cres = chk ? `<div class="galog" style="margin-top:8px">${chk.zones.map((r) => `<div><b>${esc(r.name)}</b><span>${r.go ? "würde wässern (" + r.min + " min)" : "würde ausfallen"}</span><em>${esc(r.why)}</em></div>`).join("")}</div><div class="mut sm" style="margin-top:6px">${chk.temp != null ? chk.temp + " °C" : "keine Temperatur"}${chk.wind != null ? ", Wind " + Math.round(chk.wind) + " km/h" : ""}${chk.soon != null ? ", Regen in " + W.soon_h + " h: " + chk.soon + " mm" : ", keine Vorhersage"}, Regen letzte 24 h: ${chk.rain24} mm${chk.note ? ". " + esc(chk.note) : ""}</div>` : "";
@@ -26100,16 +26176,25 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         ${st.mode === "pv" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}" aria-label="Fenster ab"><span class="mut sm">bis</span><input data-f="gaxpt2" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t2 || "17:00")}" aria-label="Fenster bis"><input data-f="gaxpwatt" data-z="${zid}" data-i="${i}" type="number" min="50" max="10000" step="50" value="${st.watt || 400}" aria-label="Überschuss mindestens (Watt)" title="Überschuss mindestens (Watt)"><span class="mut sm">W</span><select data-f="gaxppick" data-z="${zid}" data-i="${i}" aria-label="Startzeit wählen"><option value="surplus"${(st.pick || "surplus") === "surplus" ? " selected" : ""}>Start, sobald der Überschuss reicht</option><option value="sun"${st.pick === "sun" ? " selected" : ""}>Start zur sonnigsten Stunde (Prognose)</option></select><select data-f="gaxpfb" data-z="${zid}" data-i="${i}" aria-label="Bei zu wenig Überschuss"><option value="skip"${(st.fb || "skip") === "skip" ? " selected" : ""}>Zu wenig Überschuss: ausfallen</option><option value="grid"${st.fb === "grid" ? " selected" : ""}>Zu wenig Überschuss: mit Netzstrom laufen</option></select>` : st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
         ${st.mode === "pv" ? "" : `<select data-f="gaxpflex" data-z="${zid}" data-i="${i}" aria-label="Spielraum für günstigen Strom" title="Bei dynamischem Strompreis später starten, wenn es günstiger wird">${(D.flex_opts || [0]).map((x) => `<option value="${x}"${(st.flex || 0) === x ? " selected" : ""}>${x ? "bis +" + x + " min günstiger" : "genau zur Zeit"}</option>`).join("")}</select>`}
         <button class="btn2" data-act="gaxpdel" data-z="${zid}" data-i="${i}" aria-label="Startzeit entfernen">✕</button></div>`).join("");
-      return `<div class="card gazform"><h2><span class="gazd2" style="background:${d.on ? "#4ade80" : "#94a3b8"}"></span>${esc(z.name)}</h2>
+      const inf = this._gaZInf(z);
+      return `<div class="card gazform gapz" style="--c:${inf.c}"><div class="gapzh">${this._gaRingMini(z)}<div><h2 style="margin:0">${esc(z.name)}</h2><span class="mut sm">${esc(inf.sub)}</span></div></div>
         <label class="gachk"><input data-f="gaxpon" data-z="${zid}" type="checkbox"${d.on ? " checked" : ""}> Zeitplan an</label>
         <div class="gadays">${days}</div>${starts}
         <div class="gabtns"><button class="btn2" data-act="gaxpadd" data-z="${zid}"${d.starts.length >= 3 ? " disabled" : ""}>+ Startzeit</button></div>
         <label>Dauer in Minuten (Max-Laufzeit ${z.max_min})<input data-f="gaxpmin" data-z="${zid}" type="number" min="1" max="120" value="${d.min}"></label>
         <div class="gabtns"><button class="btn2 pri" data-act="gaxpsave" data-z="${zid}"${this._gaBusy ? " disabled" : ""}>Speichern</button></div></div>`;
     }).join("");
-    return `${warn}${g}${this._gaAnlage()}${cards}`;
+    const heute = zs.map((z) => ({ z, n: this._gaKNext({ ventil: z.entity }), f: this._gaZInf(z) })).filter((x) => x.f.s === "run" || (x.n && /^Heute/.test(x.n.sub))).sort((a, b) => (a.f.s === "run" ? "0" : a.n.l).localeCompare(b.f.s === "run" ? "0" : b.n.l));
+    const fahr = `<div class="card"><h2>${ic("clock", 18)}Fahrplan heute</h2>${heute.length ? heute.map((x) => `<div class="gafr">${this._gaRingMini(x.z)}<b>${esc(x.f.s === "run" ? "jetzt" : x.n.l)}</b><span>${esc(x.z.name)}</span><span class="mut sm">${esc(x.f.s === "run" ? x.f.sub : "geplant")}</span></div>`).join("") : `<div class="mut">Heute steht kein Start mehr an.</div>`}</div>`;
+    return `${fahr}${cards}${warn}${g}`;
   }
   _gaChange(t) {
+    if (this._gaGrChange(t)) return true;
+    if (this._gaSlChange(t)) return true;
+    if (this._gaHyChange(t)) return true;
+    if (this._gaRgChange(t)) return true;
+    if (this._gaKlChange(t)) return true;
+    if (this._gaDgChange(t)) return true;
     const f = t.dataset.f;
     if (f === "gaxfac") { this._gaCall("garten_opts", { factor: parseInt(t.value, 10) || 0 }, "Faktor gespeichert"); return true; }
     if (f === "gaxevap") { this._gaCall("garten_opts", { evap: !!t.checked }, t.checked ? "Verdunstungsfaktor an" : "Fester Faktor"); return true; }
@@ -26169,7 +26254,11 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   _gaPage() {
     const t = this._gaTab();
-    const tabs = `<div class="sftabs gatabs" role="tablist">${GA_TABS.map(([k, l]) => `<button class="${k === t ? "on" : ""}" role="tab" aria-selected="${k === t}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>`;
+    const grp = this._gaGrp(t), subs = GA_SUB[grp];
+    this._gaWxLoad();
+    const W = this._gaWx || {}, sai = { fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[this._g2 && this._g2.garten ? this._gaKSaison(this._g2.garten) : ""] || "";
+    const wx = [sai, typeof W.temp === "number" ? String(Math.round(W.temp * 10) / 10).replace(".", ",") + " °C" : "", typeof W.rain24 === "number" ? (W.rain24 > 0 ? String(Math.round(W.rain24 * 10) / 10).replace(".", ",") + " mm Regen" : "kein Regen") : ""].filter(Boolean).join(" · ");
+    const tabs = `<div class="gatbar"><span class="gatpill">Garten</span><div class="sftabs gatabs" role="tablist">${GA_TABS.map(([k, l]) => `<button class="${k === grp ? "on" : ""}" role="tab" aria-selected="${k === grp}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>${wx ? `<span class="gatwx">${esc(wx)}</span>` : ""}</div>${subs ? `<div class="gasub" role="tablist" aria-label="${esc((GA_TABS.find((x) => x[0] === grp) || [])[1] || "")}">${subs.map(([k, l]) => `<button class="${k === t ? "on" : ""}" role="tab" aria-selected="${k === t}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>` : ""}`;
     let body = "";
     if (!this._gaD && !this._gaBusyL) this._gaLoad();
     if (t === "jt") body = this._gaNow();
@@ -26182,16 +26271,36 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     else if (t === "gp") body = this._gaMap();
     else if (t === "km") body = this._gaKarte();
     else if (t === "an") body = this._gaAnbau();
-    return `${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.21)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten. Im Reiter Karte baust du deinen Garten mit Elementen und Leitungen nach, optional mit der neuen Steuerung. Im Reiter Anbau trägst du ein, was wächst, mit Sorten, Pflege und Ernte. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
+    else if (t === "bk") body = this._gaBauen();
+    else if (t === "vg") body = this._gaVerlegen();
+    else if (t === "sl") body = this._gaStueck();
+    else if (t === "lp") body = this._gaPass();
+    else if (t === "dr") body = this._gaDruck();
+    else if (t === "fs") body = this._gaFehler();
+    else if (t === "pp") body = this._gaPflanzplan();
+    else if (t === "gk") body = this._gaKlima();
+    else if (t === "dg") body = this._gaDuenger();
+    else if (t === "wf") body = this._gaWinterfest();
+    else if (t === "vl") body = this._gaVerlauf();
+    return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.37)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
     if (a.startsWith("gaxk")) { this._gaKAct(a, b); return; }
+    if (a.startsWith("gaxg")) { this._gaGrAct(a, b); return; }
+    if (a.startsWith("gaxsl") || a === "gaxlppdf") { this._gaSlAct(a, b); return; }
+    if (a.startsWith("gaxhy")) { this._gaHyAct(a, b); return; }
+    if (a.startsWith("gaxrg")) { this._gaRgAct(a, b); return; }
+    if (a === "gaxuzstart") { this._gaUzAct(a, b); return; }
+    if (a === "gaxppuse") { this._gaPpAct(a, b); return; }
+    if (a.startsWith("gaxwk")) { this._gaKlAct(a, b); return; }
+    if (a.startsWith("gaxdg")) { this._gaDgAct(a, b); return; }
+    if (a.startsWith("gaxwf")) { this._gaWfAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }
-    if (a === "gaxtab") { this._gaT = b.dataset.k; if (this._gaT === "km" && this._g2) { this._hass.callWS({ type: "fenster_heizung/garten2_get" }).then((r) => { this._g2 = r; this._render(); }).catch(() => {}); } try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "gaxtab") { this._gaT = b.dataset.k; if ((this._gaT === "km" || this._gaT === "bk") && this._g2) { this._hass.callWS({ type: "fenster_heizung/garten2_get" }).then((r) => { this._g2 = r; this._render(); }).catch(() => {}); } try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, level: "", lv_min: 40, lv_max: 80, err: "" }; this._render(); }
     else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, level: z.level || "", lv_min: z.lv_min != null ? z.lv_min : 40, lv_max: z.lv_max != null ? z.lv_max : 80, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }
     else if (a === "gaxcancel") { this._gaF = null; this._render(); }
@@ -26642,11 +26751,11 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._gaSeen = Date.now();
     const D = this._gaD || {}, S = this._gaLabScn(), R = this._gaLabRes;
     if (!this._admin()) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Das Testlabor ist nur für Admins.</div></div>`;
-    if (!(D.zones || []).length) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Lege zuerst im Reiter <b>Zonen</b> eine Zone an.</div></div>`;
+    if (!(D.zones || []).length) return `<div class="card"><h2>${ic("flask", 18)}Testlabor</h2><div class="mut">Lege zuerst im Bereich <b>Anlage › Zonen</b> eine Zone an.</div></div>`;
     const num = (k, lab, mn, mx, st) => `<label>${lab}<input data-f="gaxlbn" data-k="${k}" type="number" min="${mn}" max="${mx}" step="${st}" value="${esc(String(S[k]))}"></label>`;
     const chk = (k, lab) => `<label class="gachk"><input data-f="gaxlbc" data-k="${k}" type="checkbox"${S[k] ? " checked" : ""}> ${lab}</label>`;
     const pre = [["trocken", { temp: 22, wind: 5, rain: false, rain24: 0, soon: 0, soil: "" }], ["Regen", { temp: 12, wind: 10, rain: true, rain24: 6, soon: 4, soil: "" }], ["Frost", { temp: 2, wind: 10, rain: false, rain24: 0, soon: 0, soil: "" }], ["Sturm", { temp: 15, wind: 60, rain: false, rain24: 0, soon: 0, soil: "" }], ["Hitze", { temp: 34, wind: 5, rain: false, rain24: 0, soon: 0, soil: "20" }]];
-    const res = R ? `<div class="galog" style="margin-top:8px">${R.zones.map((r) => `<div><b>${esc(r.name)}</b><span>${r.go ? "würde wässern (" + r.min + " min)" : "würde ausfallen"}</span><em>${esc(r.why)}</em></div>`).join("")}</div>` : "";
+    const res = R ? `<div class="galog galab" style="margin-top:8px">${R.zones.map((r) => `<div><span class="gairing gaimini" style="--c:${r.go ? "#2fbf71" : "#e0a82e"}" aria-hidden="true">${r.go ? "✓" : "❚❚"}</span><b>${esc(r.name)}</b><span>${r.go ? "würde wässern (" + r.min + " min)" : "würde ausfallen"}</span><em>${esc(r.why)}</em></div>`).join("")}</div>` : "";
     return `<div class="card gazform"><h2>${ic("flask", 18)}Testlabor</h2>
       <div class="mut sm">Spiele ein Wetter durch und sieh, was der Zeitplan jetzt tun würde. Es wird nichts geschaltet und nichts gespeichert. Der Füllstand kommt aus den echten Sensoren.</div>
       <div class="gachips" style="margin:8px 0">${pre.map(([n]) => `<button class="btn2" data-act="gaxlbpre" data-n="${n}">${n}</button>`).join("")}</div>
@@ -26675,15 +26784,15 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _gaHelp() {
     this._gaSeen = Date.now();
     const S = [
-      ["Schnellstart", ["Im Reiter <b>Zonen</b> eine Zone anlegen: Name, Art und das Ventil (Schalter, Ventil oder Eingabe-Schalter).", "Max-Laufzeit prüfen. Sie ist die harte Grenze: länger läuft die Zone nie.", "Mit <b>Test-Lauf</b> prüfen, dass das Ventil öffnet und nach 10 Sekunden schließt.", "Im Reiter <b>Zeitplan</b> Tage, Startzeit und Dauer wählen und den Plan einschalten.", "Im <b>Testlabor</b> Frost, Regen und Sturm durchspielen, um zu sehen, was der Plan täte."]],
+      ["Schnellstart", ["Im Bereich <b>Anlage › Zonen</b> eine Zone anlegen: Name, Art und das Ventil (Schalter, Ventil oder Eingabe-Schalter).", "Max-Laufzeit prüfen. Sie ist die harte Grenze: länger läuft die Zone nie.", "Mit <b>Test-Lauf</b> prüfen, dass das Ventil öffnet und nach 10 Sekunden schließt.", "Im Reiter <b>Zeitplan</b> Tage, Startzeit und Dauer wählen und den Plan einschalten.", "Im <b>Testlabor</b> Frost, Regen und Sturm durchspielen, um zu sehen, was der Plan täte."]],
       ["Warum fällt ein Lauf aus?", ["<b>Pause</b>: Du hast die Bewässerung angehalten.", "<b>Frost, Wind</b>: Bei Frost oder starkem Wind wird nicht gewässert (Wind lässt sich je Zone ignorieren).", "<b>Regen jetzt, bald oder in den letzten 24 Stunden</b>: Der Regen reicht, Wasser wird gespart. Trockener Boden hat Vorrang.", "<b>Boden feucht</b>: Der Bodenfeuchte-Sensor der Zone meldet genug Feuchte.", "<b>Füllstand ok</b>: Pool oder Zisterne sind über der Nachfüll-Grenze.", "<b>Wassermelder</b>: Ein Melder meldet Wasser, alles bleibt gesperrt.", "<b>Zu wenig PV-Überschuss</b> oder <b>keine PV-Daten</b>: Bei der Startart „Bei PV-Überschuss“ hat der Überschuss im Fenster nicht gereicht.", "<b>Neustart, Wartezeit zu lang</b>: Ein verschobener Lauf hat den Neustart nicht überstanden."]],
       ["Sicherheit", ["<b>Max-Laufzeit</b>: Jeder Lauf endet spätestens dann, auch bei Handläufen und wenn die Uhr springt.", "<b>Watchdog</b>: Ist ein Ventil offen, ohne dass Modul 10 es gestartet hat, wird es geschlossen.", "<b>Neustart</b>: Beim Start von Home Assistant werden alle offenen Garten-Ventile geschlossen.", "<b>Ventil meldet nicht zurück</b>: Der Lauf bricht ab, Ventil und Pumpe werden geschlossen.", "<b>Leck-Schutz</b>: Läuft der Zähler ohne Lauf, kommt eine Meldung.", "Es läuft immer nur <b>eine</b> Zone. Weitere warten bis zu 30 Minuten in der Schlange."]],
       ["Pumpe und Wassermelder", ["Die <b>Pumpe</b> geht vor dem ersten Ventil an (Vorlauf) und nach dem letzten aus (Nachlauf).", "Ein <b>Wassermelder</b> schließt alles, leert die Schlange und sperrt Zeitplan, Handläufe und Test-Läufe, bis er trocken ist und 5 Minuten Ruhe sind. Eine Ausnahme gibt es nicht.", "Ist ein Melder „nicht verfügbar“, zählt das nicht als nass. Prüfe deine Melder deshalb ab und zu."]],
-      ["Winterpause und Meldungen", ["<b>Winterpause</b> (Karte „Anlage“ im Reiter Zeitplan): Der Zeitplan ruht, bis du sie ausschaltest, oder automatisch von Monat bis Monat. Handläufe und Test-Läufe gehen weiter.", "Beim Beginn kommt einmal die Erinnerung, Leitungen zu entleeren und das Wasser abzusperren.", "<b>Fehler melden</b>: Wassermelder, Leck-Verdacht, ein Ventil, das offen stand oder nicht schaltet, lösen eine Meldung in Home Assistant aus. Trägst du einen Dienst wie notify.mobile_app_dein_handy ein, kommt sie auch aufs Handy. Mit „Test-Meldung senden“ prüfst du das."]],
+      ["Winterpause und Meldungen", ["<b>Winterpause</b> (Karte „Anlage“ unter Anlage › Zonen): Der Zeitplan ruht, bis du sie ausschaltest, oder automatisch von Monat bis Monat. Handläufe und Test-Läufe gehen weiter.", "Beim Beginn kommt einmal die Erinnerung, Leitungen zu entleeren und das Wasser abzusperren.", "<b>Fehler melden</b>: Wassermelder, Leck-Verdacht, ein Ventil, das offen stand oder nicht schaltet, lösen eine Meldung in Home Assistant aus. Trägst du einen Dienst wie notify.mobile_app_dein_handy ein, kommt sie auch aufs Handy. Mit „Test-Meldung senden“ prüfst du das."]],
       ["Startarten", ["<b>Uhrzeit</b> und <b>Sonnenauf-/untergang</b> mit Versatz.", "<b>Günstige Zeit</b>: Bei dynamischem Strompreis startet der Lauf bis zu 3 Stunden später, wenn es billiger wird. Nie früher.", "<b>Bei PV-Überschuss</b>: Zeitfenster und Mindest-Watt. Reicht der Überschuss nicht, fällt der Lauf aus oder läuft mit Netzstrom, je nach Wahl. Optional erst zur sonnigsten Stunde laut Prognose."]],
       ["Kosten und Abrechnung", ["Wasserpreis aus Modul 20, sonst dein eigener Wert in der Karte <b>Anlage</b>. Abwasser nur, wenn es anfällt.", "Pumpenstrom nur mit Leistungs-Sensor an der Pumpe.", "Die <b>Abrechnung</b> zählt echte Läufe nach Jahr und exportiert CSV und PDF. Test-Läufe zählen nicht."]],
       ["Gartenplan und Grundriss", ["Zonen und Symbole auf dem Plan platzieren, verschieben, in der Größe ändern (Eck-Griffe) und drehen (Griff oben).", "Am Handy zoomst du mit + und − oder mit zwei Fingern.", "Im Grundriss von Modul 0 erscheinen die Zonen auf dem Stockwerk „Garten“, abschaltbar über „Garten-Zonen“."]],
-      ["Neue Karte und Baukasten", ["Der Reiter <b>Karte</b> zeigt deinen Garten als Plan. Jede Zone hat eine Farbe und einen Ring, eine laufende Zone pulsiert, <b>gestrichelte</b> Leitungen liegen unter der Erde.", "Als Admin tippst du auf <b>Bearbeiten</b>: Ein Element aus dem Katalog wählen und auf die Karte tippen. Mit den Pfeilen verschieben, mit dem Drehknopf in 15-Grad-Schritten drehen, Größe, Name und Zone ändern.", "<b>Leitung zeichnen</b>: Punkte auf die Karte tippen, dann <b>Fertig</b>. Art, Verlegung, Material, Tiefe und Zone wählst du dazu. Einen Punkt später antippen, um ihn zu verschieben, einzufügen oder zu löschen.", "Die <b>Großansicht</b> zoomt bis ×8. Änderungen gelten erst nach <b>Speichern</b>, <b>Zurück</b> nimmt den letzten Schritt zurück. Zusatz-Elemente sind für Sponsoren."]],
+      ["Neue Karte und Baukasten", ["Der Reiter <b>Karte</b> zeigt deinen Garten als Szene oder Plan. Jede Zone hat eine Farbe und einen Ring, eine laufende Zone pulsiert, <b>gestrichelte</b> Leitungen liegen unter der Erde.", "Als Admin tippst du auf <b>Bearbeiten</b>: Ein Element aus dem Katalog wählen und auf die Karte tippen. Mit den Pfeilen verschieben, mit dem Drehknopf in 15-Grad-Schritten drehen, Größe, Name und Zone ändern.", "<b>Leitung zeichnen</b>: Punkte auf die Karte tippen, dann <b>Fertig</b>. Art, Verlegung, Material, Tiefe und Zone wählst du dazu. Einen Punkt später antippen, um ihn zu verschieben, einzufügen oder zu löschen.", "Die <b>Großansicht</b> zoomt bis ×8. Änderungen gelten erst nach <b>Speichern</b>, <b>Zurück</b> nimmt den letzten Schritt zurück. Zusatz-Elemente sind für Sponsoren."]],
       ["Neue Steuerung", ["Sie ist standardmäßig <b>aus</b>. Mit <b>Zonen übernehmen</b> legst du für jede bisherige Zone eine Zone im neuen Garten an. Die bisherigen Zonen bleiben dabei unverändert.", "Eingeschaltet wässerst du direkt unter der Zone auf der Karte. Alle Schutzfunktionen (Höchstdauer, Wetter, Melder, Pumpe, Leck-Erkennung) gelten weiter, denn die Befehle laufen über die bisherige Steuerung.", "Der <b>Not-Aus</b> schließt alle Ventile, leert die Warteschlange und schaltet die Pumpe aus.", "Teste jede Zone zuerst mit <b>Test</b> (10 Sekunden)."]],
       ["Anbau: Pflanzen, Pflege und Ernte", ["Im Baukasten wählst du ein Beet, Hochbeet, Gewächshaus oder einen Baum und trägst unter <b>Das wächst hier</b> Pflanze, Sorte, Menge und Datum ein. Die Sorte darfst du frei schreiben, die Liste ist nur ein Vorschlag.", "Der Reiter <b>Anbau</b> zeigt deinen Anbau mit Kalender (säen, pflanzen, ernten), Pflege, Wasserbedarf und Erntehinweis. Hängt das Beet an einer Zone, siehst du auch deren Zustand.", "Der <b>Pflanzenkatalog</b> hat 55 Pflanzen mit 164 Sorten, darunter Gemüse, Kräuter, Beeren und Obstbäume.", "Die Werte sind Richtwerte für Mitteleuropa und hängen von Lage, Sorte und Wetter ab. Die Zeichnungen sind Platzhalter, echte Fotos folgen."]],
       ["Grenzen dieser Beta", ["Das Modul ist noch in der Beta. Teste jede Zone zuerst mit dem Test-Lauf und gehe die <b>Prüfliste</b> durch.", "Pumpe, Melder, PV-Start, Zwei-Finger-Zoom und Kosten sind bisher nur mit Beispieldaten geprüft.", "Parallel-Läufe gibt es bewusst nicht."]],
@@ -26694,7 +26803,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._gaSeen = Date.now();
     const D = this._gaD || {}, C = D.checks || [], adm = this._admin(), N = (this._gaPrN = this._gaPrN || {});
     const ok = C.filter((c) => c.s === "ok").length, bad = C.filter((c) => c.s === "fail").length;
-    const rows = C.map((c, i) => `<div class="gaprf ${c.s}"><div><b>${i + 1}  ${esc(c.t)}</b><span class="mut sm">${esc(c.e)}</span></div>
+    const rows = C.map((c, i) => `<div class="gaprf ${c.s}"><span class="gaprn" aria-hidden="true">${c.s === "ok" ? "✓" : c.s === "fail" ? "!" : i + 1}</span><div><b>${esc(c.t)}</b><span class="mut sm">${esc(c.e)}</span></div>
       <input data-f="gaxprn" data-c="${esc(c.id)}" type="text" maxlength="200" placeholder="Notiz, z. B. was nicht klappte" value="${esc(N[c.id] != null ? N[c.id] : c.n || "")}"${adm ? "" : " disabled"}>
       <div class="gabtns"><button class="btn2${c.s === "ok" ? " pri" : ""}" data-act="gaxprs" data-c="${esc(c.id)}" data-s="ok"${adm && !this._gaBusy ? "" : " disabled"}>In Ordnung</button><button class="btn2${c.s === "fail" ? " pri" : ""}" data-act="gaxprs" data-c="${esc(c.id)}" data-s="fail"${adm && !this._gaBusy ? "" : " disabled"}>Fehler</button><button class="btn2" data-act="gaxprs" data-c="${esc(c.id)}" data-s=""${adm && !this._gaBusy && c.s ? "" : " disabled"}>Offen</button></div></div>`).join("");
     return `<div class="card gazform"><h2>${ic("check", 18)}Prüfliste</h2>
@@ -26804,18 +26913,25 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const se = (g.elemente || []).find((e) => e.id === sel);
     if (se) {
       const k = kat[se.typ] || { name: se.typ, gruppe: "" }, z = zs.find((x) => x.id === se.zone);
-      info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
+      if (z && ans !== "plan") info = this._gaKZkarte(g, z, se, kat);
+      else info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><span style="display:flex;gap:6px">${this._gaVerlegbar(se.typ) ? `<button class="btn2" data-act="gaxgopen" data-id="${esc(se.id)}" data-demo="${leer ? 1 : 0}">Verlegen</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></span></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<span class="gakbar" style="margin:0" role="group" aria-label="Ansicht"><button class="${ans === "plan" ? "" : "on"}" data-act="gaxkans" data-k="szene">Szene</button><button class="${ans === "plan" ? "on" : ""}" data-act="gaxkans" data-k="plan">Plan</button></span><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${ans === "plan" ? this._gaKScene(g, kat, sai, sel) : this._gaKIsoLayout(g, kat, sai, sel, leer)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${ans === "plan" ? zl : ""}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}">${wall && this._g2Lock ? `<button class="gaklock" data-act="gaxkunlock" aria-label="Wandtablet entsperren"></button>` : ""}<div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<span class="gakbar" style="margin:0" role="group" aria-label="Ansicht"><button class="${ans === "plan" ? "" : "on"}" data-act="gaxkans" data-k="szene">Szene</button><button class="${ans === "plan" ? "on" : ""}" data-act="gaxkans" data-k="plan">Plan</button></span><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${ans === "plan" ? this._gaKScene(g, kat, sai, sel) : this._gaKIsoLayout(g, kat, sai, sel, leer, info)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${ans === "plan" ? info : ""}${leer ? "" : this._gaKSt(g)}${ans === "plan" ? zl : ""}</div>`;
   }
   _gaKWas(e) {
     const kp = this._gaPKat(), l = (e.pflanzen || []).map((x) => { const p = kp[x.pflanze]; return p ? `${p.name}${x.sorte ? " (" + x.sorte + ")" : ""} ${x.menge}×` : ""; }).filter(Boolean);
     return l.length ? `<span class="sm">Hier wächst: ${esc(l.join(", "))}</span>` : "";
   }
   _gaKAct(a, b) {
+    if (this._g2Wall) { if (this._g2Lock) { this._g2Lock = false; this._gaWallArm(); this._render(); return; } this._gaWallArm(); }
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
+    if (a === "gaxkdreh") { this._gaAns4 = ((this._gaAns4 || 0) + (+b.dataset.d || 1) + 4) % 4; this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    if (a === "gaxklicht") { this._gaLichtAus = !this._gaLichtAus; this._render(); return; }
+    if (a === "gaxkzoom") { this._gaZStep(+b.dataset.d); return; }
+    if (a === "gaxkel" && this._gaZmoved && Date.now() - this._gaZmoved < 350) return;
+    if (a === "gaxkfach") { this._g2Fach = !this._g2Fach; this._render(); return; }
     if (a === "gaxkpause") { const h = +b.dataset.h; this._gaCall("garten_pause", { hours: h }, h ? "Pause für 24 Stunden" : "Pause beendet"); return; }
     if (a === "gaxkans") { this._g2Ans = b.dataset.k === "plan" ? "plan" : "szene"; this._render(); return; }
     if (a === "gaxkbv") { this._g2AnV = b.dataset.k; this._render(); return; }
@@ -26824,7 +26940,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (this._g2E && a !== "gaxkel" && a !== "gaxksai" && a !== "gaxkwall" && this._gaKEditAct(a, b)) return;
     if (a === "gaxksai") { this._g2Sai = b.dataset.k === "auto" ? "" : b.dataset.k; this._render(); }
     else if (a === "gaxkel") { if (this._g2E) { this._gaKTap(b, true); return; } const id = b.dataset.id || ""; this._g2Sel = this._g2Sel === id ? "" : id; this._render(); }
-    else if (a === "gaxkwall") { this._g2Wall = !this._g2Wall; this._render(); }
+    else if (a === "gaxkwall") { this._g2Wall = !this._g2Wall; this._g2Lock = false; this._gaWallArm(); this._render(); }
     else if (a === "gaxkdemo") {
       if (!this._admin()) { this._toast("Nur für Admins"); return; }
       if (this._gaBusy || !(this._g2 && this._g2.demo)) return;
@@ -26914,6 +27030,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const E = this._g2E; if (!E) return;
     this._gaKPush();
     E.d.zonen = E.d.zonen.filter((z) => z.id !== id);
+    E.d.zonen.forEach((z) => { if (z.teil_von === id) delete z.teil_von; });
     E.d.elemente.forEach((e) => { if (e.zone === id) e.zone = ""; });
     E.d.leitungen.forEach((l) => { if (l.zone === id) l.zone = ""; });
     this._render();
@@ -26923,7 +27040,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (!this._admin()) { this._toast("Nur für Admins"); return; }
     E.busy = true; E.err = ""; this._render();
     this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: E.d })
-      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._toast("Garten gespeichert"); })
+      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._g2E = null; this._gaSl = null; this._gaHy = null; this._gaPp = null; this._toast("Garten gespeichert"); })
       .catch((e) => { E.err = (e && e.message) || "Speichern fehlgeschlagen"; E.busy = false; })
       .finally(() => this._render());
   }
@@ -26934,6 +27051,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (f === "gaxkname") { const e = this._gaKSel(); if (e) { e.name = t.value.slice(0, 40); E.dirty = true; } return true; }
     if (f === "gaxkzone") { const e = this._gaKSel(); if (e) { this._gaKPush(); e.zone = t.value; this._render(); } return true; }
     if (f === "gaxkzname") { const z = E.d.zonen.find((x) => x.id === t.dataset.z); if (z) { z.name = t.value.slice(0, 40); E.dirty = true; } return true; }
+    if (f === "gaxkzteil") { const z = E.d.zonen.find((x) => x.id === t.dataset.z); if (z) { this._gaKPush(); if (t.value) z.teil_von = t.value; else delete z.teil_von; this._render(); } return true; }
     if (f === "gaxkzvent") { const z = E.d.zonen.find((x) => x.id === t.dataset.z); if (z) { this._gaKPush(); z.ventil = t.value; this._render(); } return true; }
     return false;
   }
@@ -26960,8 +27078,9 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         <div class="gakbar"><button data-act="gaxkdup">Kopieren</button><button data-act="gaxkdel">Löschen</button><button data-act="gaxkel" data-id="">Fertig</button></div></div>`;
     }
     const vent = Object.keys((this._hass || {}).states || {}).filter((i) => /^(switch|valve|input_boolean)\./.test(i)).sort().slice(0, 300);
-    const zl = `<div class="gakz"><h3 style="margin:10px 0 2px;font-size:.9rem">Zonen</h3>${d.zonen.map((z, i) => `<div class="gakzr gakzedit" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><input data-f="gaxkzname" data-z="${esc(z.id)}" maxlength="40" value="${esc(z.name)}" aria-label="Zonenname"><button class="btn2" data-act="gaxkzdel" data-z="${esc(z.id)}">Löschen</button><select data-f="gaxkzvent" data-z="${esc(z.id)}" aria-label="Ventil" style="grid-column:2/4"><option value="">ohne Ventil</option>${vent.map((v) => `<option value="${esc(v)}"${v === z.ventil ? " selected" : ""}>${esc(v)}</option>`).join("")}${z.ventil && !vent.includes(z.ventil) ? `<option value="${esc(z.ventil)}" selected>${esc(z.ventil)}</option>` : ""}</select></div>`).join("")}<div><button class="btn2" data-act="gaxkzadd"${d.zonen.length >= GA2_MAX_ZO ? " disabled" : ""}>Zone anlegen</button></div></div>`;
-    const err = E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "";
+    const zl = `<div class="gakz"><h3 style="margin:10px 0 2px;font-size:.9rem">Zonen</h3>${d.zonen.map((z, i) => `<div class="gakzr gakzedit" style="--c:${GA2_ZC[i % GA2_ZC.length]}"><i></i><input data-f="gaxkzname" data-z="${esc(z.id)}" maxlength="40" value="${esc(z.name)}" aria-label="Zonenname"><button class="btn2" data-act="gaxkzdel" data-z="${esc(z.id)}">Löschen</button><select data-f="gaxkzvent" data-z="${esc(z.id)}" aria-label="Ventil" style="grid-column:2/4"><option value="">ohne Ventil</option>${vent.map((v) => `<option value="${esc(v)}"${v === z.ventil ? " selected" : ""}>${esc(v)}</option>`).join("")}${z.ventil && !vent.includes(z.ventil) ? `<option value="${esc(z.ventil)}" selected>${esc(z.ventil)}</option>` : ""}</select>${this._gaUzSel(d, z)}</div>`).join("")}<div><button class="btn2" data-act="gaxkzadd"${d.zonen.length >= GA2_MAX_ZO ? " disabled" : ""}>Zone anlegen</button></div></div>`;
+    const pw = this._gaPassWarn(E.d);
+    const err = (E.err ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div>${esc(E.err)}</div></div>` : "") + (pw.length ? `<div class="gasoon" style="margin:8px 0;border-color:#e0a82e">${ic("info", 20)}<div><b>Leitung im Boden:</b> ${pw.map((w) => esc(w.txt)).join(" · ")}. Speichern geht trotzdem.</div></div>` : "");
     return `<div class="card gakcard${this._g2Wall || E.big ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte bearbeiten</h2></div>${err}${tb}${vbar}${this._gaKScene(d, kat, sai, E.sel, true, { lsel: E.lsel, draw: E.lt ? E.lt.punkte : null, view: E.view, z: zm, pts: lsel && !E.lt ? lsel.punkte : null, pi: E.pi })}${hint}${sel}${this._gaKLForm(d)}<div class="gakbar" style="margin-top:8px"><button data-act="gaxkltnew"${E.lt ? " disabled" : ""}>Leitung zeichnen</button></div>${grp}${pal}${zl}</div>`;
   }
   _gaKEditAct(a, b) {
@@ -27552,35 +27671,38 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return s + "</svg>";
   }
   /* Szene links, Zonen rechts, Statusband unten */
-  _gaKIsoLayout(g, kat, sai, sel, demo) {
+  _gaKIsoLayout(g, kat, sai, sel, demo, info) {
     const zonen = g.zonen || [], els = g.elemente || [], SC = { run: "#38bdf8", ok: "#22c55e", wait: "#f59e0b", bad: "#ef4444", frei: "#94a3b8" };
     const sts = zonen.map((z) => this._gaKZstate(z)), runs = sts.filter((s) => s.run).length, waits = sts.filter((s) => s.k === "wait").length, bads = zonen.filter((z, i) => sts[i].k === "bad");
     const L = (this._gaD || {}).liters;
     const dot = bads.length ? "#ef4444" : runs ? "#38bdf8" : "#4ade80";
     const head = bads.length ? `Störung: ${esc(bads[0].name)}${bads.length > 1 ? " +" + (bads.length - 1) : ""}` : "Alles in Ordnung";
     const inf = zonen.map((z, i) => this._gaKZinfo(z, sts[i])), lock = inf.find((f) => f.s === "lock"), D0 = this._gaD || {};
-    const r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
-    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
-    const rows = zonen.map((z, i) => {
+    const zist = this._gaZist(), r24 = typeof D0.rain24 === "number" ? D0.rain24 : null, adm = this._admin();
+    const bar = `<div class="gaisobar" role="status"><b style="color:${bads.length ? "#ff8a80" : "#6fe09b"}">● ${head}</b>${runs ? `<span>${runs} Zone${runs === 1 ? " läuft" : "n laufen"}</span>` : ""}${waits ? `<span>${waits} wartet</span>` : ""}${zist ? `<span>${esc(zist)}</span>` : ""}${r24 != null ? `<span>Regen 24 h ${String(Math.round(r24 * 10) / 10).replace(".", ",")} mm</span>` : ""}${L && L.today ? `<span>Heute ${Math.round(L.today)} l</span>` : ""}${lock ? `<span class="gaisolk">${esc(lock.why)}</span>` : `<span class="mut gaisolk">${esc({ fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[sai] || "")}</span>`}</div>`;
+    const ord = []; zonen.forEach((z, i) => { if (!z.teil_von || !zonen.some((x) => x.id === z.teil_von)) { ord.push(i); zonen.forEach((k, j) => { if (k.teil_von === z.id) ord.push(j); }); } });
+    const rows = ord.map((i) => [zonen[i], i]).map(([z, i]) => {
       const mine = els.filter((e) => e.zone === z.id), main = mine.find((x) => (kat[x.typ] || {}).art === "flaeche") || mine[0], f = inf[i];
-      return `<button class="gaizr${f.s === "run" ? " on" : ""}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
+      const isSel = sel && mine.some((e) => e.id === sel);
+      return `<button class="gaizr${f.s === "run" ? " on" : ""}${isSel ? " sel" : ""}${z.teil_von ? " gaizsub" : ""}" aria-pressed="${!!isSel}" style="--c:${f.c}" data-act="gaxkel" data-id="${main ? esc(main.id) : ""}" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}"><span class="gairing" aria-hidden="true">${esc(f.l)}</span><span class="gaizt"><b>${esc(z.name)}</b><span>${esc(f.sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
     }).join("");
     const paused = (D0.pause_until || 0) > Date.now() / 1000;
     const knoepfe = adm && zonen.length ? `<div class="gaizk"><button class="gaizstop" data-act="gaxknotaus">Alles stopp</button><button class="gaizpause" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button></div>` : "";
-    const pan = `<aside class="gaisopan" aria-label="Zonen"><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}${knoepfe}<div class="mut sm">Ein Tipp auf eine Zone in der Liste oder auf den Ring springt zum Objekt und öffnet seine Karte.</div></aside>`;
-    const D = this._gaD || {}, sun = D.sun || {}, tab = this._g2Wall ? `<div class="gaisotab"><b>Heute</b>${sun.rise ? `<span>Sonne ${esc(sun.rise)} bis ${esc(sun.set || "")}</span>` : ""}${D.liters && D.liters.today ? `<span>Wasser heute ${Math.round(D.liters.today)} l</span>` : ""}${D.saved && D.saved.today ? `<span>Gespart heute ${Math.round(D.saved.today)} l</span>` : ""}<span>${runs ? "Läuft: " + esc(zonen.filter((z, i) => sts[i].run).map((z) => z.name).join(", ")) : "Keine Zone läuft"}</span></div>` : "";
-    return `<div class="gaiso"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}</div>${pan}</div>`;
+    const fach = !!this._g2Fach, mehr = zonen.length > 3;
+    const pan = `<aside class="gaisopan${fach ? " auf" : ""}${mehr ? " mehr" : ""}" aria-label="Zonen"><button class="gaifach" data-act="gaxkfach" aria-expanded="${fach}" aria-label="${fach ? "Fach einklappen" : "Alle Zonen zeigen"}"><i></i></button><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}${knoepfe}${mehr ? `<button class="gaifmehr" data-act="gaxkfach">${fach ? "Weniger zeigen" : "Alle " + zonen.length + " Zonen"}</button>` : ""}<div class="mut sm gaihint">Ein Tipp auf eine Zone in der Liste oder auf den Ring springt zum Objekt und öffnet seine Karte.</div></aside>`;
+    const tab = this._g2Wall ? this._gaWallCard(zonen, sts, inf) : "";
+    return `<div class="gaiso${this._g2Wall ? " gaisow" : ""}"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}${info && !this._g2Wall ? `<div class="gaisoinfo">${info}</div>` : ""}</div>${pan}</div>`;
   }
   /* Szene im Stil des Konzepts: der Server zeichnet mit der Konzept-Bibliothek, hier wird sie geholt, zwischengespeichert und mit Zonenringen und Auswahl ergänzt */
   _gaSzKey(g, sai, demo) {
     const lp = (g.leitungen || []).map((l) => l.id + ":" + (l.punkte || []).length + ":" + (l.verlegung || "")).join(",");
-    return [demo ? "d" : "g", sai, (g.garten || {}).breite, (g.garten || {}).tiefe, (g.elemente || []).map((e) => [e.id, e.typ, e.x, e.y, e.b, e.t, e.drehung || 0, e.zone || ""].join("|")).join(";"), lp].join("#");
+    return [demo ? "d" : "g", sai, this._gaAns4 || 0, (g.garten || {}).breite, (g.garten || {}).tiefe, (g.elemente || []).map((e) => [e.id, e.typ, e.x, e.y, e.b, e.t, e.drehung || 0, e.zone || ""].join("|")).join(";"), lp].join("#");
   }
   _gaSzLoad(key, sai, demo) {
     if (this._gaSz && this._gaSz.key === key) return;
     if (this._gaSzBusy === key || this._gaSzFail === key) return;
     this._gaSzBusy = key;
-    this._hass.callWS({ type: "fenster_heizung/garten2_szene", saison: sai, demo: !!demo })
+    this._hass.callWS({ type: "fenster_heizung/garten2_szene", saison: sai, demo: !!demo, ansicht: this._gaAns4 || 0 })
       .then((r) => { this._gaSz = { key, r }; })
       .catch(() => { this._gaSzFail = key; })
       .finally(() => { this._gaSzBusy = ""; this._render(); });
@@ -27601,11 +27723,15 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (sai !== "winter") (g.zonen || []).forEach((z, i) => {
       const a = an[z.id], st = sts[i];
       if (!a || !st) return;
-      const f = this._gaKZinfo(z, st), r = 17, rr = r - 3, u = 2 * Math.PI * rr;
-      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${f.l.length > 3 ? 8.5 : 9.5}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
+      const f = this._gaKZinfo(z, st), r = this._g2Wall ? 23 : 17, rr = r - 3, u = 2 * Math.PI * rr;
+      ringe += `<g data-act="gaxkel" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Zone ${esc(z.name)}: ${esc(f.sub)}" font-family="Inter,system-ui,sans-serif"${f.s === "run" ? ' class="gakrr"' : ""}><circle cx="${a.x}" cy="${a.y + 3}" r="${r + 3}" fill="#000" opacity=".16"/><circle cx="${a.x}" cy="${a.y}" r="${r + 2}" fill="#fff"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="#e3ded0" stroke-width="5"/><circle cx="${a.x}" cy="${a.y}" r="${rr}" fill="none" stroke="${f.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 ${a.x} ${a.y})"/><text x="${a.x}" y="${a.y + 3.4}" text-anchor="middle" font-size="${(f.l.length > 3 ? 8.5 : 9.5) * (this._g2Wall ? 1.3 : 1)}" font-weight="800" fill="#17212c">${esc(f.l)}</text></g>`;
     });
-    const j = svg.lastIndexOf("</svg>");
-    return svg.slice(0, j) + ringe + svg.slice(j);
+    const j = svg.lastIndexOf("</svg>"), vb = (svg.match(/viewBox="([^"]+)"/) || [])[1], lt = this._gaLicht();
+    if (vb && lt.k !== "tag") { const [vx, vy, vw, vh] = vb.split(" ").map(Number); ringe = `<rect class="gaklicht" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${lt.c}" style="mix-blend-mode:multiply" pointer-events="none"/>` + ringe; }
+    const Z = this._gaZ || { s: 1, x: 0, y: 0 }, NAMEN = ["NO", "SO", "SW", "NW"], ak = this._gaAns4 || 0;
+    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxklicht" aria-pressed="${this._gaLichtAus ? "false" : "true"}" aria-label="Licht nach Tageszeit ${this._gaLichtAus ? "einschalten" : "ausschalten"}" title="Licht nach Tageszeit">${lt.k === "nacht" ? "☾" : "☀"}</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
+    setTimeout(() => this._gaZBind(), 0);
+    return `<div class="gakzoom${Z.s > 1 ? " zoomed" : ""}"><div class="gakzin" style="transform:translate(${Z.x}px,${Z.y}px) scale(${Z.s})">${svg.slice(0, j) + ringe + svg.slice(j)}</div></div>${ctl}`;
   }
   /* Zustand einer Zone wie im Konzept: Läuft (Rest in %), Geplant (nächster Start), Gesperrt (❚❚), Fehler (!), Aus (–) */
   _gaKZinfo(z, st) {
@@ -27639,6 +27765,587 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       return { l, sub: (d === 0 ? "Heute " : d === 1 ? "Morgen " : TG[wd] + " ") + l };
     }
     return pv ? { l: "PV", sub: "Bei Sonnenstrom" } : null;
+  }
+  /* Wandtablet wie im Konzept: Wetter, Tagesplan, große Ringe, Sperre nach 10 s Ruhe */
+  _gaWxLoad() {
+    if (this._gaWxBusy || (this._gaWxT && Date.now() - this._gaWxT < 600000)) return;
+    this._gaWxBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten_check" })
+      .then((r) => { this._gaWx = r; })
+      .catch(() => { this._gaWx = null; })
+      .finally(() => { this._gaWxBusy = false; this._gaWxT = Date.now(); this._render(); });
+  }
+  _gaWallArm() {
+    clearTimeout(this._gaWT);
+    if (this._g2Wall && !this._g2Lock) this._gaWT = setTimeout(() => { if (this._g2Wall) { this._g2Lock = true; this._render(); } }, 10000);
+  }
+  _gaWallCard(zonen, sts, inf) {
+    this._gaWxLoad();
+    const W = this._gaWx || {}, D = this._gaD || {}, num = (v) => typeof v === "number" && isFinite(v);
+    const COND = { sunny: "Sonnig", "clear-night": "Klar", partlycloudy: "Teils bewölkt", cloudy: "Bewölkt", rainy: "Regen", pouring: "Starkregen", snowy: "Schnee", "snowy-rainy": "Schneeregen", fog: "Nebel", hail: "Hagel", lightning: "Gewitter", "lightning-rainy": "Gewitter mit Regen", windy: "Windig", "windy-variant": "Windig", exceptional: "Unwetter" };
+    const wx = [W.cond ? COND[W.cond] || String(W.cond) : "", num(W.wind) ? "Wind " + Math.round(W.wind) + " km/h" : "", num(W.rain24) ? "Regen " + String(Math.round(W.rain24 * 10) / 10).replace(".", ",") + " mm" : ""].filter(Boolean).join(" · ");
+    const temp = num(W.temp) ? `<div class="gawtemp">${Math.round(W.temp)} °C</div>` : `<div class="gawtemp mut">– °C</div>`;
+    const mid = new Date(); mid.setHours(0, 0, 0, 0);
+    const hm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const heute = (D.log || []).filter((x) => x.t * 1000 >= mid.getTime() && x.min > 0 && x.zone).slice(0, 4).reverse().map((x) => `<div>${hm(x.t)} ${esc(x.name)} <b class="gawok">✓</b></div>`).join("");
+    const lauf = zonen.filter((z, i) => sts[i].run).map((z) => z.name);
+    let next = null;
+    zonen.forEach((z, i) => { if (inf[i].s === "plan" && /^\d\d:\d\d$/.test(inf[i].l) && /^Heute/.test(inf[i].sub) && (!next || inf[i].l < next.l)) next = { l: inf[i].l, n: z.name }; });
+    return `<div class="gaisotab gawall"><div aria-live="polite">${temp}<div class="mut sm">${esc(wx || "Kein Wetter eingestellt")}</div></div><hr><b>Heute</b>${heute || `<div class="mut sm">Noch nichts gelaufen</div>`}${lauf.length ? `<div><b>Läuft: ${esc(lauf.join(", "))}</b></div>` : ""}${next ? `<div>Nächste: ${esc(next.l)} ${esc(next.n)}</div>` : ""}</div><div class="gawhint">${this._g2Lock ? "Gesperrt · Tippen entsperrt" : "Sperrt sich nach 10 s Ruhe, Tippen entsperrt"}</div>`;
+  }
+  /* Zonenkarte wie im Konzept: ein Tipp auf Ring, Zone oder Objekt öffnet sie über der Szene */
+  _gaKZkarte(g, z, se, kat) {
+    const i = (g.zonen || []).findIndex((x) => x.id === z.id), st = this._gaKZstate(z), f = this._gaKZinfo(z, st), adm = this._admin();
+    const mine = (g.elemente || []).filter((e) => e.zone === z.id), k = kat[se.typ] || { name: se.typ };
+    const D = this._gaD || {}, paused = (D.pause_until || 0) > Date.now() / 1000, alt = this._gaKAlt(z);
+    const r = 26, u = 2 * Math.PI * (r - 4);
+    const ring = `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#fff"/><circle cx="30" cy="30" r="${r - 4}" fill="none" stroke="#e3ded0" stroke-width="6"/><circle cx="30" cy="30" r="${r - 4}" fill="none" stroke="${f.c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(u * f.pct / 100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle" font-size="${f.l.length > 3 ? 11 : 13}" font-weight="800" fill="#17212c">${esc(f.l)}</text></svg>`;
+    const steu = !!(g.garten || {}).steuerung;
+    let ctl = "";
+    if (adm && steu) ctl = this._gaKZctl(g, z);
+    else if (adm && alt) ctl = `<div class="mut sm">Starten und Stoppen gehen hier, sobald die neue Steuerung an ist. Bis dahin unter „Anlage › Von Hand“.</div>`;
+    const knoepfe = `<div class="gazkb">${adm ? `<button class="btn2" data-act="gaxkpause" data-h="${paused ? 0 : 24}">${paused ? "Pause beenden" : "Pause 24 h"}</button>` : ""}${alt ? `<button class="btn2" data-act="gaxtab" data-k="pl">Zeitplan</button>` : ""}${this._gaVerlegbar(se.typ) ? `<button class="btn2" data-act="gaxgopen" data-id="${esc(se.id)}" data-demo="${(this._g2 && !((this._g2.garten || {}).elemente || []).length) ? 1 : 0}">Verlegen</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
+    return `<div class="gazk" role="dialog" aria-label="Zone ${esc(z.name)}" style="--c:${f.c}"><div class="gazkh">${ring}<div><b>${esc(z.name)}</b><span>${esc(f.sub)}</span><span class="mut sm">${mine.length} Element${mine.length === 1 ? "" : "e"} · gewählt: ${esc(se.name || k.name)}${i >= 0 && z.ventil ? " · " + esc(z.ventil) : ""}</span></div></div>${ctl}${this._gaUzBlock(g, z)}${knoepfe}</div>`;
+  }
+  /* Zoom und Verschieben: Ziehen mit Finger oder Maus, Mausrad zoomt. Kein neues Zeichnen, nur eine Verschiebung im Browser */
+  _gaZBind() {
+    const el = this.shadowRoot && this.shadowRoot.querySelector && this.shadowRoot.querySelector(".gakzoom"); if (!el || !el.querySelector || el._zb) return; el._zb = true;
+    const inn = el.querySelector(".gakzin"), apply = () => { const Z = this._gaZ; inn.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; };
+    const clamp = () => { const Z = this._gaZ, w = el.clientWidth * (Z.s - 1) / 2, h = el.clientHeight * (Z.s - 1) / 2; Z.x = Math.max(-w, Math.min(w, Z.x)); Z.y = Math.max(-h, Math.min(h, Z.y)); };
+    let drag = null;
+    el.addEventListener("pointerdown", (e) => { const Z = this._gaZ; if (!Z || Z.s <= 1) return; drag = { x: e.clientX, y: e.clientY, m: 0, id: e.pointerId }; });
+    el.addEventListener("pointermove", (e) => {
+      if (!drag) return; const Z = this._gaZ, dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy);
+      if (drag.m > 6) { try { el.setPointerCapture(drag.id); } catch (_) {} }
+      drag.x = e.clientX; drag.y = e.clientY; Z.x += dx; Z.y += dy; clamp(); apply(); e.preventDefault();
+    });
+    const end = () => { if (drag && drag.m > 6) this._gaZmoved = Date.now(); drag = null; }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("wheel", (e) => { if (!e.ctrlKey && !(this._gaZ && this._gaZ.s > 1)) return; e.preventDefault(); this._gaZStep(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  }
+  _gaZStep(d) {
+    const Z = this._gaZ || { s: 1, x: 0, y: 0 };
+    if (!d) { this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    const s = Math.max(1, Math.min(3, Math.round((Z.s + d * 0.5) * 10) / 10)), f = s / Z.s;
+    this._gaZ = { s, x: Z.x * f, y: Z.y * f };
+    if (s === 1) this._gaZ = { s: 1, x: 0, y: 0 };
+    this._render();
+  }
+  /* Licht nach Tageszeit aus Sonnenauf- und -untergang: Tag, Morgen- und Abendlicht, Nacht */
+  _gaLicht() {
+    const sun = (this._gaD || {}).sun || {}, m = (t) => (/^\d\d:\d\d$/.test(t || "") ? +t.slice(0, 2) * 60 + +t.slice(3) : null);
+    const r = m(sun.rise), st = m(sun.set), d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+    if (this._gaLichtAus || r == null || st == null) return { k: "tag", t: "" };
+    if (n < r - 40 || n > st + 40) return { k: "nacht", t: "Nacht", c: "#6878b0" };
+    if (n < r + 45) return { k: "morgen", t: "Morgenlicht", c: "#ffd9b0" };
+    if (n > st - 60) return { k: "abend", t: "Abendlicht", c: "#ffbf8a" };
+    return { k: "tag", t: "" };
+  }
+  /* Zisterne aus dem Gartenplan: das erste Symbol „Zisterne“ mit Sensor */
+  _gaZist() {
+    const RG = (this._gaD || {}).regen;
+    if (RG && RG.sensor && typeof RG.level === "number") return `Zisterne ${Math.round(RG.level)} %${RG.on ? (RG.mode === "netz" ? " · Trinkwasser" : " · Regenwasser") : ""}`;
+    const sy = ((this._gaD || {}).syms || []).find((x) => x.k === "cistern" && x.e), st = sy && this._hass && this._hass.states[sy.e];
+    if (!st) return "";
+    const v = parseFloat(st.state); if (!isFinite(v)) return "";
+    const u = (st.attributes || {}).unit_of_measurement || "";
+    return "Zisterne " + String(Math.round(v * 10) / 10).replace(".", ",") + (u ? (u === "%" ? " %" : " " + u) : "");
+  }
+  /* Reiter „Bauen“: Einstieg in den Baukasten */
+  _gaBauen() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    if (this._g2E) return this._gaKarte();
+    const raw = this._g2, adm = this._admin(), g = raw && raw.garten;
+    if (!raw) return `<div class="card"><h2>${ic("drop", 18)}Bauen</h2><div class="mut">Lade …</div></div>`;
+    const n = g ? (g.elemente || []).length : 0, l = g ? (g.leitungen || []).length : 0, z = g ? (g.zonen || []).length : 0;
+    return `<div class="card"><h2>${ic("drop", 18)}Bauen</h2><p class="mut">Im Baukasten stellst du deinen Garten aus über 100 Elementen zusammen, verlegst Leitungen und legst Zonen auf Beete, Rasen und Gebäude. Gespeichert wird erst, wenn du auf „Speichern“ tippst.</p><div class="gachips" style="margin:8px 0"><span class="gachip" style="--c:#4ade80"><i></i>${n} Element${n === 1 ? "" : "e"}</span><span class="gachip" style="--c:#38bdf8"><i></i>${l} Leitung${l === 1 ? "" : "en"}</span><span class="gachip" style="--c:#a78bfa"><i></i>${z} Zone${z === 1 ? "" : "n"}</span>${g ? `<span class="gachip" style="--c:#fbbf24"><i></i>${esc(g.garten.breite)} × ${esc(g.garten.tiefe)} m</span>` : ""}</div>${adm ? `<button class="btn2 pri" data-act="gaxkedit">Baukasten öffnen</button>` : `<div class="mut sm">Bauen dürfen nur Admins. Den Garten siehst du im Reiter Karte.</div>`}</div>`;
+  }
+  /* Reiter „Verlauf“: alle Läufe und Meldungen der letzten Zeit, nach Tagen */
+  _gaVerlauf() {
+    const D = this._gaD;
+    if (!D) return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><div class="mut">Lade …</div></div>`;
+    const log = D.log || [];
+    if (!log.length) return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><div class="mut">Noch keine Läufe. Sobald eine Zone gelaufen ist, steht sie hier.</div></div>`;
+    const tag = (t) => new Date(t * 1000).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" }), hm = (t) => new Date(t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    let last = "", rows = "";
+    log.forEach((e) => {
+      const d = tag(e.t); if (d !== last) { rows += `<h3 class="gavtag">${esc(d)}</h3>`; last = d; }
+      const ok = e.min > 0 && e.zone, why = e.why ? esc(e.why) : "";
+      rows += `<div class="gavrow"><span class="gavt">${hm(e.t)}</span><i style="background:${ok ? "#2fbf71" : e.zone ? "#e0a82e" : "#ef5350"}"></i><div><b>${esc(e.name || "Garten")}</b><span class="mut sm">${[e.min ? String(e.min).replace(".", ",") + " min" : "", e.l ? Math.round(e.l) + " l" : "", e.src ? esc(e.src) : "", why].filter(Boolean).join(" · ")}</span></div></div>`;
+    });
+    return `<div class="card"><h2>${ic("clock", 18)}Verlauf</h2><p class="mut sm" style="margin-top:0">Die letzten ${log.length} Einträge: Läufe (grün), übersprungene Starts (gelb) und Meldungen (rot).</p>${rows}</div>`;
+  }
+  /* Zustand einer Zone der bisherigen Steuerung im Stil der Karte (Ring wie in der Zonenliste) */
+  _gaZInf(z) { const g = { ventil: z.entity, id: z.id }; return this._gaKZinfo(g, this._gaKZstate(g)); }
+  _gaRingMini(z) { const f = this._gaZInf(z); return `<span class="gairing gaimini" style="--c:${f.c}" title="${esc(f.sub)}" aria-hidden="true">${esc(f.l)}</span>`; }
+  /* ================= Modul 10 · Reiter „Verlegen“ und Großansicht (Build 35) ================= */
+  _gaVerlegbar(typ) { return GA2_VERLEGBAR.includes(typ); }
+  _gaVerlegen() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    const raw = this._g2;
+    if (!raw) return `<div class="card"><h2>${ic("drop", 18)}Verlegen</h2><div class="mut">Lade …</div></div>`;
+    const leer = !((raw.garten || {}).elemente || []).length && !!raw.demo, g = leer ? raw.demo : raw.garten, kat = {};
+    (raw.katalog || []).forEach((k) => { kat[k.typ] = k; });
+    const els = (g.elemente || []).filter((e) => this._gaVerlegbar(e.typ));
+    const rows = els.map((e) => {
+      const k = kat[e.typ] || { name: e.typ }, inn = e.innen, z = (g.zonen || []).find((x) => x.id === e.zone);
+      const sub = inn ? `${inn.reihen} Reihe${inn.reihen === 1 ? "" : "n"} · Tropfer alle ${Math.round(inn.tropfer * 100)} cm${inn.nebel ? " · " + inn.nebel + " Nebeldüsen" : ""}${inn.sensor ? " · Sensor" : ""}` : "noch nicht verlegt";
+      return `<button class="gavg" data-act="gaxgopen" data-id="${esc(e.id)}" data-demo="${leer ? 1 : 0}" style="--c:${inn ? "#2fbf71" : "#b9c1c9"}"><span class="gavgi" aria-hidden="true">${inn ? "✓" : "＋"}</span><span class="gavgt"><b>${esc(e.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${e.b} × ${e.t} m${z ? " · Zone " + esc(z.name) : ""}</span><span class="sm">${esc(sub)}</span></span><span class="gaizc" aria-hidden="true">›</span></button>`;
+    }).join("");
+    return `<div class="card"><h2>${ic("drop", 18)}Verlegen</h2><p class="mut" style="margin-top:0">Hier legst du fest, was in Hochbeeten, Beeten und Gewächshäusern liegt: Reihen mit Tropfschlauch, Tropfer, Zuleitung, Sensoren und im Gewächshaus Sprühnebel und Lüfter. Die Großansicht zeigt alles im Schnitt, die Reihen erscheinen danach auch auf der Karte.</p>${leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div class="mut">Das ist der Beispielgarten. Ansehen geht, speichern erst, wenn du einen eigenen Garten hast.</div></div>` : ""}${rows || `<div class="mut">Im Garten gibt es noch kein Hochbeet, Beet oder Gewächshaus. Lege eins im Reiter Bauen an.</div>`}</div>`;
+  }
+  _gaGrOpen(id, demo) {
+    const raw = this._g2 || {}, g = demo ? raw.demo : raw.garten, e = ((g || {}).elemente || []).find((x) => x.id === id);
+    if (!e) return;
+    this._gaGr = { id, demo: !!demo, typ: e.typ, name: e.name, b: e.b, t: e.t, innen: e.innen ? { ...e.innen } : null, res: null, busy: false, dirty: false, z: 1, err: "" };
+    this._gaGrLoad();
+  }
+  _gaGrLoad() {
+    const G = this._gaGr; if (!G) return;
+    const sai = this._g2 && this._g2.garten ? this._gaKSaison(G.demo ? this._g2.demo : this._g2.garten) : "sommer";
+    const req = { type: "fenster_heizung/garten2_gross", eid: G.id, saison: sai, demo: G.demo };
+    if (G.innen) req.innen = G.innen;
+    const tok = (G.tok || 0) + 1; G.tok = tok; G.busy = true; this._render();
+    this._hass.callWS(req)
+      .then((r) => { if (this._gaGr !== G || G.tok !== tok) return; G.res = r; if (!G.innen) G.innen = { ...r.innen }; G.err = ""; })
+      .catch((e) => { if (this._gaGr === G) G.err = (e && e.message) || "Großansicht nicht verfügbar"; })
+      .finally(() => { if (this._gaGr === G && G.tok === tok) G.busy = false; this._render(); });
+  }
+  _gaGrSet(k, v) {
+    const G = this._gaGr; if (!G || !G.innen) return;
+    G.innen = { ...G.innen, [k]: v }; G.dirty = true;
+    clearTimeout(this._gaGrT); this._gaGrT = setTimeout(() => this._gaGrLoad(), 180);
+    this._render();
+  }
+  _gaGross() {
+    const G = this._gaGr; if (!G) return "";
+    const r = G.res, I = G.innen || {}, haus = /gewaechshaus|wintergarten/.test(G.typ), adm = this._admin();
+    const num = (v, d) => String(Math.round(v * 10 ** d) / 10 ** d).replace(".", ",");
+    const K = r ? r.kennzahlen : null;
+    const stats = K ? `<span><span class="mut">Tropfschlauch</span> <b>${num(K.reihen_m, 1)} m</b></span><span><span class="mut">Rohr</span> <b>${num(K.rohr_m, 1)} m</b></span><span><span class="mut">Tropfer</span> <b>${K.tropfer}</b></span>${K.nebel ? `<span><span class="mut">Düsen</span> <b>${K.nebel}</b></span>` : ""}<span><span class="mut">Durchfluss</span> <b>${num(K.lpm, 1)} l/min</b></span>` : "";
+    const step = (k, d, lab, txt) => `<div class="gagt"><span class="gagl">${lab}</span><button data-act="gaxgstep" data-k="${k}" data-d="${-d}" aria-label="${lab} weniger">−</button><b>${txt}</b><button data-act="gaxgstep" data-k="${k}" data-d="${d}" aria-label="${lab} mehr">+</button></div>`;
+    const tog = (k, lab) => `<button class="gagtog${I[k] ? " on" : ""}" data-act="gaxgtog" data-k="${k}" aria-pressed="${!!I[k]}">${lab}</button>`;
+    const tools = G.innen ? `${haus ? step("beete", 1, "Beete", I.beete || 1) : ""}${step("reihen", 1, "Reihen", I.reihen)}${step("tropfer", 0.05, "Tropfer", Math.round(I.tropfer * 100) + " cm")}${step("lph", 0.4, "Tropfer-Leistung", num(I.lph, 1) + " l/h")}${haus ? step("nebel", 1, "Nebeldüsen", I.nebel || 0) : ""}
+      <div class="gagt"><span class="gagl">Zuleitung</span><button class="${I.zuleitung === "links" ? "on" : ""}" data-act="gaxgzu" data-k="links">links</button><button class="${I.zuleitung === "rechts" ? "on" : ""}" data-act="gaxgzu" data-k="rechts">rechts</button></div>
+      <div class="gagt">${tog("sensor", "Bodensensor")}${haus ? tog("luefter", "Lüfter") + tog("klima", "Klimasensor") : ""}</div>
+      ${r && r.vorlagen && r.vorlagen.length ? `<label class="gagl">Vorlage<select data-f="gaxgvorl"><option value="">Vorlage einfügen …</option>${r.vorlagen.map((v) => `<option value="${esc(v.key)}">${esc(v.name)}</option>`).join("")}</select></label>` : ""}` : "";
+    const leg = r ? `<ol class="gagleg">${r.legende.map((x) => `<li><i>${x.n}</i>${esc(x.t)}</li>`).join("")}</ol>` : "";
+    const z = G.z || 1;
+    const save = adm && !G.demo ? `<button class="gagdone" data-act="gaxgsave"${G.busy || !G.dirty ? " disabled" : ""}>Fertig</button>` : "";
+    return `<div class="gagross" role="dialog" aria-modal="true" aria-label="Großansicht ${esc(G.name || G.typ)}">
+      <div class="gagbg">${r ? `<div class="gagin" style="transform:scale(${z})">${r.svg}</div>` : `<div class="gagload">${G.err ? esc(G.err) : "Lade …"}</div>`}</div>
+      <div class="gagtitle">${esc(G.name || ((this._g2.katalog || []).find((k) => k.typ === G.typ) || {}).name || G.typ)} · Verlegen${G.busy ? ' <span class="mut">…</span>' : ""}</div>
+      <div class="gagtop">${G.dirty ? `<span class="gagdirty">Nicht gespeichert</span>` : ""}${save}<button data-act="gaxgclose">${G.dirty ? "Verwerfen" : "Schließen"}</button></div>
+      <div class="gagtools" aria-label="Werkzeuge">${tools}</div>
+      <div class="gagzoom"><button data-act="gaxgzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxgzoom" data-d="-1" aria-label="Verkleinern"${z <= 1 ? " disabled" : ""}>−</button></div>
+      ${leg}<div class="gagstats">${stats}${G.err && r ? `<span class="gagerr">${esc(G.err)}</span>` : ""}</div></div>`;
+  }
+  _gaGrAct(a, b) {
+    const G = this._gaGr;
+    if (a === "gaxgopen") { this._gaGrOpen(b.dataset.id, b.dataset.demo === "1"); return; }
+    if (!G) return;
+    const I = G.innen || {}, haus = /gewaechshaus|wintergarten/.test(G.typ);
+    if (a === "gaxgclose") { this._gaGr = null; this._render(); return; }
+    if (a === "gaxgzoom") { G.z = Math.max(1, Math.min(3, (G.z || 1) + (+b.dataset.d) * 0.5)); this._render(); return; }
+    if (a === "gaxgzu") { this._gaGrSet("zuleitung", b.dataset.k); return; }
+    if (a === "gaxgtog") { this._gaGrSet(b.dataset.k, !I[b.dataset.k]); return; }
+    if (a === "gaxgstep") {
+      const k = b.dataset.k, d = +b.dataset.d, lim = { reihen: [1, haus ? 4 : 12, 0], tropfer: [0.1, 1, 2], lph: [0.4, 8, 1], nebel: [0, 20, 0], beete: [1, 2, 0] }[k];
+      if (!lim) return;
+      const v = Math.round(Math.max(lim[0], Math.min(lim[1], (+I[k] || 0) + d)) * 10 ** lim[2]) / 10 ** lim[2];
+      if (v !== I[k]) this._gaGrSet(k, k === "lph" ? Math.max(0.5, v) : v);
+      return;
+    }
+    if (a === "gaxgsave") {
+      if (!this._admin() || G.demo || !this._g2 || !this._g2.garten) return;
+      const d = JSON.parse(JSON.stringify(this._g2.garten)), e = (d.elemente || []).find((x) => x.id === G.id);
+      if (!e) { G.err = "Element nicht mehr da"; this._render(); return; }
+      e.innen = G.innen; G.busy = true; this._render();
+      this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: d })
+        .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._gaSz = null; this._gaSl = null; this._gaHy = null; G.dirty = false; this._toast("Verlegung gespeichert"); })
+        .catch((e2) => { G.err = (e2 && e2.message) || "Speichern fehlgeschlagen"; })
+        .finally(() => { G.busy = false; this._render(); });
+    }
+  }
+  _gaGrChange(t) {
+    if (t.dataset.f !== "gaxgvorl" || !this._gaGr || !this._gaGr.res) return false;
+    const v = (this._gaGr.res.vorlagen || []).find((x) => x.key === t.value);
+    if (v) { this._gaGr.innen = { ...this._gaGr.innen, ...v.innen }; this._gaGr.dirty = true; this._gaGrLoad(); }
+    return true;
+  }
+  /* ================= Modul 10 · Stückliste, Kosten und Leitungspass (Build 36) ================= */
+  _gaSlLoad(force) {
+    if (this._gaSlBusy || (this._gaSl && !force)) return;
+    const raw = this._g2 || {}, demo = !((raw.garten || {}).elemente || []).length && !!raw.demo;
+    this._gaSlBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten2_stueckliste", demo })
+      .then((r) => { this._gaSl = { ...r, demo }; })
+      .catch((e) => { this._gaSl = { err: (e && e.message) || "Nicht verfügbar" }; })
+      .finally(() => { this._gaSlBusy = false; this._render(); });
+  }
+  _gaEur2(v) { return (+v || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; }
+  _gaStueck() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    this._gaSlLoad();
+    const S = this._gaSl;
+    if (!S) return `<div class="card"><h2>${ic("chart", 18)}Stückliste</h2><div class="mut">Lade …</div></div>`;
+    if (S.err) return `<div class="card"><h2>${ic("chart", 18)}Stückliste</h2><div class="mut">${esc(S.err)}</div></div>`;
+    const L = S.stueckliste, adm = this._admin() && !S.demo, de1 = (v) => String(v).replace(".", ",");
+    let grp = "", rows = "";
+    L.zeilen.forEach((z) => {
+      if (z.gruppe !== grp) { rows += `<h3 class="gavtag">${esc(z.gruppe)}</h3>`; grp = z.gruppe; }
+      rows += `<div class="gasl"><span class="gasln"><b>${esc(z.name)}</b><span class="mut sm">${this._gaEur2(z.preis)} je ${esc(z.einheit)}${z.eigen ? " · eigener Preis" : ""}</span></span><span class="gaslm">${de1(z.menge)} ${esc(z.einheit === "Stück" ? "Stk." : z.einheit)}</span><b class="gasls">${this._gaEur2(z.summe)}</b></div>`;
+    });
+    const P = this._gaSlP;
+    const preise = adm ? `<details class="gaslp"${P ? " open" : ""}><summary>Preise anpassen</summary><div class="mut sm">Richtpreise aus dem Baumarkt 2026. Trage deine eigenen Preise ein, sie gelten nur für deinen Garten.</div>${L.preisliste.map((p) => `<label class="gaslpr"><span>${esc(p.name)} <span class="mut sm">je ${esc(p.einheit)}, Richtpreis ${this._gaEur2(p.richt)}</span></span><input data-f="gaxslp" data-k="${esc(p.key)}" type="number" min="0" max="100000" step="0.05" value="${esc(String(P && P[p.key] != null ? P[p.key] : p.preis))}"></label>`).join("")}<div class="gabtns"><button class="btn2 pri" data-act="gaxslsave"${P ? "" : " disabled"}>Preise speichern</button>${P ? `<button class="btn2" data-act="gaxslreset">Verwerfen</button>` : ""}</div></details>` : "";
+    return `<div class="card"><h2>${ic("chart", 18)}Stückliste und Kosten</h2><p class="mut sm" style="margin-top:0">Aus Leitungen, Technik und der Verlegung in Beeten und Gewächshäusern. Rohre mit 10 % Verschnitt.${S.demo ? " Gezeigt wird der Beispielgarten." : ""}</p>
+      ${L.zeilen.length ? rows + `<div class="gaslsum"><span>Summe (Richtpreise)</span><b>${this._gaEur2(L.summe)}</b></div>` : `<div class="mut">Noch nichts zu kaufen. Lege Leitungen, Technik oder eine Verlegung an.</div>`}
+      <div class="gabtns"><button class="btn2 pri" data-act="gaxslpdf"${L.zeilen.length ? "" : " disabled"}>Als PDF drucken</button><button class="btn2" data-act="gaxslcsv"${L.zeilen.length ? "" : " disabled"}>CSV speichern</button></div>${preise}</div>`;
+  }
+  _gaPass() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    this._gaSlLoad();
+    const S = this._gaSl;
+    if (!S) return `<div class="card"><h2>${ic("drop", 18)}Leitungspass</h2><div class="mut">Lade …</div></div>`;
+    if (S.err) return `<div class="card"><h2>${ic("drop", 18)}Leitungspass</h2><div class="mut">${esc(S.err)}</div></div>`;
+    const P = S.pass, MAT = { pe32: "PE 32 mm", pe25: "PE 25 mm", tropf16: "Tropfrohr 16 mm", schlauch: "Schlauch" }, ART = { haupt: "Hauptleitung", zone: "Zonenleitung", abzweig: "Abzweig" };
+    const de1 = (v) => String(v).replace(".", ","), pt = (p) => `${de1(p[0])} / ${de1(p[1])} m`;
+    const warn = P.warnungen.length ? `<div class="gasoon" style="border-color:#e0a82e;margin-bottom:10px">${ic("info", 20)}<div><b>Achtung beim Graben und Bauen</b>${P.warnungen.map((w) => `<div class="sm">${esc(w.text)}</div>`).join("")}</div></div>` : "";
+    const rows = P.leitungen.map((l, i) => `<div class="gapass" style="--c:${l.verlegung === "unter" ? "#3f6a96" : "#2f9e44"}"><span class="gaprn" aria-hidden="true">${i + 1}</span><div><b>${esc(ART[l.art] || l.art)}${l.zone ? " · Zone " + esc(l.zone) : ""}</b><span class="mut sm">${de1(l.laenge)} m · ${esc(MAT[l.material] || l.material)} · ${l.verlegung === "unter" ? "in " + Math.round(l.tiefe * 100) + " cm Tiefe" : "oberirdisch"} · ${l.punkte} Punkte</span><span class="sm">von ${pt(l.von)} nach ${pt(l.nach)} (von der linken oberen Ecke des Grundstücks)</span>${l.stoert.length ? `<span class="sm" style="color:#b7791f">Liegt unter: ${esc(l.stoert.join(", "))}</span>` : ""}</div></div>`).join("");
+    return `<div class="card"><h2>${ic("drop", 18)}Leitungspass</h2><p class="mut sm" style="margin-top:0">Lage, Länge, Tiefe und Material jeder Leitung. ${de1(P.unter_m)} m liegen in der Erde. Elemente, die du im Baukasten über eine Leitung im Boden stellst, werden hier gemeldet.</p>${warn}${rows || `<div class="mut">Noch keine Leitungen. Zeichne sie im Baukasten.</div>`}<div class="gabtns"><button class="btn2" data-act="gaxlppdf"${rows ? "" : " disabled"}>Als PDF drucken</button></div></div>`;
+  }
+  _gaSlAct(a) {
+    const S = this._gaSl;
+    if (a === "gaxslreset") { this._gaSlP = null; this._render(); return; }
+    if (a === "gaxslsave") {
+      if (!this._admin() || !this._gaSlP || !this._g2 || !this._g2.garten) return;
+      const d = JSON.parse(JSON.stringify(this._g2.garten)), richt = {}; ((S && S.stueckliste.preisliste) || []).forEach((p) => { richt[p.key] = p.richt; });
+      const pr = { ...(d.garten.preise || {}) };
+      Object.entries(this._gaSlP).forEach(([k, v]) => { if (v === "" || +v === richt[k]) delete pr[k]; else pr[k] = Math.max(0, Math.min(100000, +v)); });
+      d.garten.preise = pr;
+      this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: d })
+        .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._gaSlP = null; this._toast("Preise gespeichert"); this._gaSlLoad(true); })
+        .catch((e) => this._toast((e && e.message) || "Speichern fehlgeschlagen"));
+      return;
+    }
+    if (!S || S.err) return;
+    const de = (v, d) => (+v || 0).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+    if (a === "gaxslcsv") {
+      const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+      const lines = [["Gruppe", "Teil", "Menge", "Einheit", "Einzelpreis in Euro", "Summe in Euro"].join(";")].concat(S.stueckliste.zeilen.map((z) => [q(z.gruppe), q(z.name), de(z.menge, z.einheit === "m" ? 1 : 0), q(z.einheit), de(z.preis, 2), de(z.summe, 2)].join(";")));
+      const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = "Garten_Stueckliste.csv"; document.body.appendChild(el); el.click();
+      setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1000);
+      return;
+    }
+    const w = window.open("", "_blank"); if (!w) { this._toast("Das Druckfenster wurde blockiert"); return; }
+    const css = "body{font:14px/1.4 system-ui,sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}td.r,th.r{text-align:right}tfoot td{font-weight:700}";
+    if (a === "gaxslpdf") {
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Stückliste Garten</title><style>${css}</style><h1>Stückliste Gartenbewässerung</h1><small>Richtpreise, Rohre mit 10 % Verschnitt, erstellt mit Strom &amp; Wärme, Modul 10</small><table><thead><tr><th>Gruppe</th><th>Teil</th><th class="r">Menge</th><th class="r">Einzelpreis</th><th class="r">Summe</th></tr></thead><tbody>${S.stueckliste.zeilen.map((z) => `<tr><td>${esc(z.gruppe)}</td><td>${esc(z.name)}</td><td class="r">${de(z.menge, z.einheit === "m" ? 1 : 0)} ${esc(z.einheit)}</td><td class="r">${de(z.preis, 2)} €</td><td class="r">${de(z.summe, 2)} €</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="4">Summe</td><td class="r">${de(S.stueckliste.summe, 2)} €</td></tr></tfoot></table><script>window.onload=()=>window.print()<\/script>`);
+    } else if (a === "gaxlppdf") {
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Leitungspass Garten</title><style>${css}</style><h1>Leitungspass</h1><small>Lage in Metern von der linken oberen Ecke des Grundstücks, erstellt mit Strom &amp; Wärme, Modul 10</small><table><thead><tr><th>Nr.</th><th>Art</th><th>Material</th><th class="r">Länge</th><th>Tiefe</th><th>von</th><th>nach</th><th>Hinweis</th></tr></thead><tbody>${S.pass.leitungen.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.art)}${l.zone ? " (" + esc(l.zone) + ")" : ""}</td><td>${esc(l.material)}</td><td class="r">${de(l.laenge, 1)} m</td><td>${l.verlegung === "unter" ? Math.round(l.tiefe * 100) + " cm" : "oben"}</td><td>${de(l.von[0], 1)} / ${de(l.von[1], 1)}</td><td>${de(l.nach[0], 1)} / ${de(l.nach[1], 1)}</td><td>${esc(l.stoert.join(", "))}</td></tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script>`);
+    }
+    w.document.close();
+  }
+  _gaSlChange(t) {
+    if (t.dataset.f !== "gaxslp") return false;
+    this._gaSlP = { ...(this._gaSlP || {}), [t.dataset.k]: t.value === "" ? "" : +t.value };
+    return true;
+  }
+  /* Baukasten: Warnung, wenn ein Element über einer Leitung im Boden steht (wie im Leitungspass) */
+  _gaPassWarn(d) {
+    const STOERT = ["wohnhaus", "garage", "carport", "schuppen", "gartenhaus", "pavillon", "wintergarten", "gewaechshaus", "pool", "whirlpool", "teich", "obstbaum", "apfelbaum", "birnbaum", "kirschbaum", "pflaumenbaum", "laubbaum", "birke", "eiche", "weide", "nadelbaum", "palme", "terrasse", "steinmauer", "zisterne", "brunnen", "trampolin", "feuerstelle"];
+    const cut = (a, b, x0, y0, x1, y1) => { let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1]; for (const [p, q] of [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]]) { if (p === 0) { if (q < 0) return false; continue; } const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); if (t0 > t1) return false; } return true; };
+    const out = [];
+    (d.leitungen || []).filter((l) => l.verlegung === "unter").forEach((l) => {
+      const P = l.punkte || []; if (P.length < 2) return;
+      (d.elemente || []).filter((e) => STOERT.includes(e.typ)).forEach((e) => {
+        const x0 = e.x - 0.2, y0 = e.y - 0.2, x1 = e.x + e.b + 0.2, y1 = e.y + e.t + 0.2;
+        if (e.id === l.von || e.id === l.nach || [P[0], P[P.length - 1]].some((q) => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1)) return;
+        for (let i = 1; i < P.length; i++) if (cut(P[i - 1], P[i], x0, y0, x1, y1)) { out.push({ e: e.id, txt: `${e.name || e.typ} steht über einer Leitung in ${Math.round((l.tiefe || 0) * 100)} cm Tiefe` }); break; }
+      });
+    });
+    return out;
+  }
+  /* ================= Modul 10 · Druckverlust-Rechner und Fehlersuche (Build 37) ================= */
+  _gaHyLoad(force) {
+    if (this._gaHyBusy || (this._gaHy && !force)) return;
+    const raw = this._g2 || {}, demo = !((raw.garten || {}).elemente || []).length && !!raw.demo;
+    this._gaHyBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten2_hydraulik", demo })
+      .then((r) => { this._gaHy = { ...r, demo }; })
+      .catch((e) => { this._gaHy = { err: (e && e.message) || "Nicht verfügbar" }; })
+      .finally(() => { this._gaHyBusy = false; this._render(); });
+  }
+  _gaHyChart(prof, pmin, p0) {
+    const w = 460, h = 150, pl = 34, pr = 10, pt = 10, pb = 22, ymax = Math.max(1, Math.ceil(Math.max(p0, ...prof) + 0.2));
+    const X = (i) => pl + (w - pl - pr) * i / (prof.length - 1), Y = (v) => pt + (h - pt - pb) * (1 - Math.max(0, v) / ymax);
+    let o = `<svg viewBox="0 0 ${w} ${h}" class="gahyc" role="img" aria-label="Druck entlang der Reihe"><rect width="${w}" height="${h}" rx="10" fill="#f6f4ef"/>`;
+    for (let g = 0; g <= ymax; g++) o += `<line x1="${pl}" y1="${Y(g)}" x2="${w - pr}" y2="${Y(g)}" stroke="#e3ded0"/><text x="${pl - 6}" y="${Y(g) + 3}" text-anchor="end" font-size="9" fill="#8a8574">${g}</text>`;
+    o += `<line x1="${pl}" y1="${Y(pmin)}" x2="${w - pr}" y2="${Y(pmin)}" stroke="#e0483a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${w - pr - 4}" y="${Y(pmin) - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#e0483a">Mindestdruck ${String(pmin).replace(".", ",")} bar</text>`;
+    const d = prof.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+    o += `<path d="${d} L${X(prof.length - 1)} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="#2f7bd4" opacity=".15"/><path d="${d}" fill="none" stroke="#2f7bd4" stroke-width="2.4" stroke-linejoin="round"/>`;
+    return o + `<text x="${pl}" y="${h - 7}" font-size="9" fill="#8a8574">Anfang der Reihe</text><text x="${w - pr}" y="${h - 7}" text-anchor="end" font-size="9" fill="#8a8574">Ende</text></svg>`;
+  }
+  _gaDruck() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    this._gaHyLoad();
+    const H = this._gaHy;
+    if (!H) return `<div class="card"><h2>${ic("drop", 18)}Druck</h2><div class="mut">Lade …</div></div>`;
+    if (H.err) return `<div class="card"><h2>${ic("drop", 18)}Druck</h2><div class="mut">${esc(H.err)}</div></div>`;
+    const de = (v, d = 1) => (+v || 0).toLocaleString("de-DE", { maximumFractionDigits: d }), adm = this._admin() && !H.demo, F = this._gaHyF || {};
+    const set = adm ? `<div class="gazform gahyset"><label>Vordruck am Ventil (bar)<input data-f="gaxhy" data-k="druck" type="number" min="0.5" max="10" step="0.1" value="${esc(String(F.druck != null ? F.druck : H.druck))}"></label><label>Mindestdruck am letzten Tropfer (bar)<input data-f="gaxhy" data-k="min" type="number" min="0.3" max="4" step="0.1" value="${esc(String(F.min != null ? F.min : H.min))}"></label><div class="gabtns"><button class="btn2 pri" data-act="gaxhysave"${this._gaHyF ? "" : " disabled"}>Speichern</button></div></div>` : `<div class="mut sm">Vordruck ${de(H.druck)} bar, Mindestdruck ${de(H.min)} bar.</div>`;
+    const beete = H.beete.map((b) => `<div class="gahyb" style="--c:${b.ok ? "#2fbf71" : "#e0483a"}"><div class="gahyh"><b>${esc(b.name)}</b><span class="mut sm">${b.zone ? "Zone " + esc(b.zone) + " · " : ""}${b.reihen} Reihe${b.reihen === 1 ? "" : "n"} à ${de(b.reihe_m)} m · ${b.tropfer} Tropfer je Reihe · ${de(b.lpm)} l/min</span></div>${this._gaHyChart(b.profil, H.min, H.druck)}<div class="gahyr ${b.ok ? "ok" : "wn"}"><i>${b.ok ? "✓" : "!"}</i><span>${esc(b.text)}${b.start >= H.min ? ` Am Anfang ${de(b.start)} bar, höchstens ${de(b.max_m)} m je Reihe.` : ""}</span></div></div>`).join("");
+    const MAT = { pe32: "PE 32", pe25: "PE 25", tropf16: "Tropfrohr 16", schlauch: "Schlauch" };
+    const lt = H.leitungen.map((l) => `<div class="gasl" style="${l.warn ? "border-color:#e0a82e" : ""}"><span class="gasln"><b>${esc({ haupt: "Hauptleitung", zone: "Zonenleitung", abzweig: "Abzweig" }[l.art] || l.art)} · ${l.zone === "alle" ? "alle Zonen" : "Zone " + esc(l.zone)}</b><span class="mut sm">${de(l.laenge)} m ${esc(MAT[l.material] || l.material)} · ${de(l.lpm)} l/min · ${de(l.v, 2)} m/s</span>${l.warn ? `<span class="sm" style="color:#b7791f">${esc(l.warn)}</span>` : ""}</span><span class="gaslm">−${de(l.verlust, 2)} bar</span><b class="gasls">${de(l.ende, 2)} bar</b></div>`).join("");
+    return `<div class="card"><h2>${ic("drop", 18)}Druckverlust</h2><p class="mut sm" style="margin-top:0">Abschätzung nach Hazen-Williams für PE-Rohr. Der Rechner nimmt Rohr, Länge und Tropfer aus Leitungen und Verlegung. Ein Höhenunterschied ist nicht eingerechnet.${H.demo ? " Gezeigt wird der Beispielgarten." : ""}</p>${set}</div>
+      <div class="card"><h2>${ic("drop", 18)}Druck entlang der Tropfreihen</h2>${beete || `<div class="mut">Noch keine Verlegung. Lege sie im Reiter Verlegen an.</div>`}</div>
+      <div class="card"><h2>${ic("drop", 18)}Leitungen</h2>${lt || `<div class="mut">Noch keine Leitungen.</div>`}</div>`;
+  }
+  _gaFehler() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    this._gaHyLoad();
+    const D = this._gaD, H = this._gaHy || {}, zs = D ? D.zones || [] : [], adm = this._admin();
+    if (!D) return `<div class="card"><h2>${ic("info", 18)}Fehlersuche</h2><div class="mut">Lade …</div></div>`;
+    if (!zs.length) return `<div class="card"><h2>${ic("info", 18)}Fehlersuche</h2><div class="mut">Lege zuerst unter Anlage › Zonen eine Zone an.</div></div>`;
+    const de = (v, d = 1) => (+v || 0).toLocaleString("de-DE", { maximumFractionDigits: d });
+    const cards = zs.map((z) => {
+      const s2 = (H.soll || []).find((x) => x.ventil && x.ventil === z.entity), soll = s2 && s2.lpm > 0 ? s2.lpm : (z.lpm || 0);
+      const runs = (D.log || []).filter((e) => e.zone === z.id && e.min > 0 && e.l > 0).slice(0, 7).reverse().map((e) => ({ t: e.t, v: e.l / e.min }));
+      const est = !z.src || z.src === "est";
+      let bars = "", adv = "", cls = "ok";
+      if (runs.length && soll > 0) {
+        const mx = Math.max(soll * 1.3, ...runs.map((r) => r.v)), W = 400, Hh = 110, bw = Math.min(40, (W - 30) / runs.length - 12);
+        bars = `<svg viewBox="0 0 ${W} ${Hh}" class="gahyc" role="img" aria-label="Durchfluss der letzten Läufe"><rect width="${W}" height="${Hh}" rx="10" fill="#f6f4ef"/><line x1="10" x2="${W - 10}" y1="${90 - 70 * soll / mx}" y2="${90 - 70 * soll / mx}" stroke="#17212c" stroke-dasharray="4 3"/><text x="${W - 12}" y="${86 - 70 * soll / mx}" text-anchor="end" font-size="9" font-weight="700">Soll ${de(soll)}</text>` + runs.map((r, i) => { const p = r.v / soll, c = p >= 0.9 && p <= 1.25 ? "#2fbf71" : p >= 0.8 ? "#e0a82e" : "#e0483a", x = 20 + i * (bw + 12), hh = 70 * r.v / mx; return `<rect x="${x}" y="${90 - hh}" width="${bw}" height="${hh}" rx="4" fill="${c}"/><text x="${x + bw / 2}" y="${86 - hh}" text-anchor="middle" font-size="9" font-weight="700">${de(r.v)}</text><text x="${x + bw / 2}" y="104" text-anchor="middle" font-size="8.5" fill="#8a8574">${new Date(r.t * 1000).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</text>`; }).join("") + "</svg>";
+        const last = runs[runs.length - 1].v, p = last / soll, prev = runs.length > 2 ? runs.slice(0, -1).map((r) => r.v).sort((a, b) => a - b)[Math.floor((runs.length - 1) / 2)] : soll;
+        if (p < 0.8 || last < prev * 0.85) { cls = "wn"; adv = `<b>Durchfluss sinkt: zuletzt ${de(last)} l/min, ${Math.round(p * 100)} % vom Soll.</b> Wahrscheinlich ist der Filter verschmutzt oder ein Tropfer verstopft. Reinige den Filter und starte einen Testlauf.`; }
+        else if (p > 1.25) { cls = "wn"; adv = `<b>Mehr Wasser als geplant: ${de(last)} l/min, ${Math.round(p * 100)} % vom Soll.</b> Prüfe auf ein Leck, einen abgerutschten Schlauch oder einen offenen Regner.`; }
+        else adv = `Zuletzt ${de(last)} l/min, ${Math.round(p * 100)} % vom Soll. Alles im Rahmen.`;
+      } else if (!soll) adv = "Kein Soll-Wert: Lege die Verlegung oder die Regner dieser Zone im Garten an, oder trage den Durchfluss bei der Zone ein.";
+      else adv = "Noch keine gemessenen Läufe.";
+      const hint = est ? `<div class="mut sm">Diese Zone hat keinen Zähler und keinen Durchfluss-Sensor. Die Liter sind dann geschätzt und zeigen keine echte Verstopfung. Für die Fehlersuche bei der Zone einen Sensor wählen.</div>` : "";
+      return `<div class="gahyb" style="--c:${cls === "ok" ? "#2fbf71" : "#e0a82e"}"><div class="gahyh"><b>${esc(z.name)}</b><span class="mut sm">Soll ${soll ? de(soll) + " l/min" : "unbekannt"}${s2 && s2.lpm > 0 ? " (aus dem Garten)" : z.lpm ? " (bei der Zone eingetragen)" : ""}</span></div>${bars}<div class="gahyr ${cls}"><i>${cls === "ok" ? "✓" : "!"}</i><span>${adv}</span></div>${hint}${adm ? `<div class="gabtns"><button class="btn2" data-act="gaxanfilter">Filter gereinigt</button><button class="btn2" data-act="gaxtest" data-z="${esc(z.id)}">Testlauf</button></div>` : ""}</div>`;
+    }).join("");
+    return `<div class="card"><h2>${ic("info", 18)}Fehlersuche</h2><p class="mut sm" style="margin-top:0">Vergleicht den gemessenen Durchfluss der letzten sieben Läufe mit dem Soll aus der Planung. Ein Abfall deutet auf Verstopfung, ein Anstieg auf ein Leck.</p>${cards}</div>`;
+  }
+  _gaHyAct(a) {
+    if (a !== "gaxhysave" || !this._admin() || !this._gaHyF || !this._g2 || !this._g2.garten) return;
+    const d = JSON.parse(JSON.stringify(this._g2.garten)), H = this._gaHy || {};
+    d.garten.hydraulik = { druck: this._gaHyF.druck != null ? this._gaHyF.druck : H.druck, min: this._gaHyF.min != null ? this._gaHyF.min : H.min };
+    this._hass.callWS({ type: "fenster_heizung/garten2_set", garten: d })
+      .then((r) => { this._g2 = { ...(this._g2 || {}), garten: r.garten }; this._gaHyF = null; this._toast("Druck gespeichert"); this._gaHyLoad(true); })
+      .catch((e) => this._toast((e && e.message) || "Speichern fehlgeschlagen"));
+  }
+  _gaHyChange(t) {
+    if (t.dataset.f !== "gaxhy") return false;
+    this._gaHyF = { ...(this._gaHyF || {}), [t.dataset.k]: +t.value };
+    this._render();
+    return true;
+  }
+  /* ================= Modul 10 · Unterzonen und Regenwasser zuerst (Build 38) ================= */
+  /* Auswahl „Teil von“ im Baukasten: nur Hauptzonen, nie sich selbst; eine Zone mit Unterzonen kann selbst keine sein */
+  _gaUzSel(d, z) {
+    const kinder = d.zonen.some((x) => x.teil_von === z.id);
+    const opts = d.zonen.filter((x) => x.id !== z.id && !x.teil_von);
+    if (kinder) return `<span class="mut sm" style="grid-column:2/4">Hauptzone mit ${d.zonen.filter((x) => x.teil_von === z.id).length} Unterzone(n)</span>`;
+    return `<select data-f="gaxkzteil" data-z="${esc(z.id)}" aria-label="Teil von" style="grid-column:2/4"><option value="">eigenständige Zone</option>${opts.map((x) => `<option value="${esc(x.id)}"${z.teil_von === x.id ? " selected" : ""}>Unterzone von ${esc(x.name)}</option>`).join("")}</select>`;
+  }
+  _gaUzKinder(g, z) { return (g.zonen || []).filter((x) => x.teil_von === z.id); }
+  /* Block in der Zonenkarte einer Hauptzone: Unterzonen, Ablauf nacheinander, Start der Gruppe */
+  _gaUzBlock(g, z) {
+    const kids = this._gaUzKinder(g, z); if (!kids.length) return "";
+    const alt = kids.map((k) => ({ k, a: this._gaKAlt(k) }));
+    const dauer = alt.map(({ a }) => (a && a.plan && a.plan.min) || (a ? Math.min(10, a.max_min) : 0));
+    const sum = dauer.reduce((x, y) => x + y, 0) || 1, cols = ["#2fbf71", "#2f9bff", "#1f9bb3", "#a78bfa", "#e0a82e"];
+    let x = 0;
+    const bars = alt.map(({ k }, i) => { const w = dauer[i] / sum * 100, el = `<div class="gauzb" style="left:${x}%;width:${w}%;top:${4 + (i % 3) * 16}px;background:${cols[i % cols.length]}" title="${esc(k.name)}: ${dauer[i]} min">${esc(k.name)}</div>`; x += w; return el; }).join("");
+    const ok = alt.every(({ a }) => a), adm = this._admin(), steu = !!(g.garten || {}).steuerung;
+    const btn = adm && steu && ok ? `<button class="btn2 pri" data-act="gaxuzstart" data-z="${esc(alt.map(({ a }) => a.id).join(","))}" data-m="${dauer.join(",")}">Alle nacheinander (${sum} min)</button>` : adm && !ok ? `<span class="mut sm">Allen Unterzonen ein Ventil geben, dann lassen sie sich zusammen starten.</span>` : adm && !steu ? `<span class="mut sm">Zusammen starten geht, sobald die neue Steuerung an ist.</span>` : "";
+    return `<div class="gauz"><b>Unterzonen</b><div class="gauzl">${alt.map(({ k, a }, i) => `<span class="gachip" style="--c:${cols[i % cols.length]}"><i></i>${esc(k.name)} · ${dauer[i] ? dauer[i] + " min" : "ohne Ventil"}</span>`).join("")}</div><div class="gauzt" style="height:${8 + Math.min(3, alt.length) * 16}px">${bars}</div><div class="mut sm">Nacheinander, jede mit eigenem Ventil und eigener Dauer. Die Hauptzone ist die Summe.</div>${btn}</div>`;
+  }
+  _gaUzAct(a, b) {
+    if (a !== "gaxuzstart" || !this._admin()) return;
+    const zids = String(b.dataset.z || "").split(",").filter(Boolean), m = String(b.dataset.m || "").split(",").map(Number);
+    this._gaCall("garten_gruppe", { zids, minutes: m }, (r) => `${r.zones.length} Unterzonen nacheinander, zusammen ${r.total} min`);
+  }
+  /* Karte „Regenwasser zuerst“ unter Anlage › Zonen */
+  _gaRegen() {
+    const D = this._gaD || {}, R0 = D.regen; if (!R0 || !this._admin()) return "";
+    const R = this._gaRgF || R0, st = this._hass.states;
+    const nm = (e) => { const x = st[e]; return (x && x.attributes && x.attributes.friendly_name) || e; };
+    const used = new Set((D.zones || []).map((z) => z.entity).concat([(D.pump || {}).entity]).filter(Boolean));
+    const sens = Object.keys(st).filter((e) => /^(sensor|input_number)\./.test(e)).filter((e) => { const u = ((st[e].attributes || {}).unit_of_measurement || ""); return u === "%" || /zistern|tank|fuell|level/i.test(e); }).sort();
+    const vent = Object.keys(st).filter((e) => /^(switch|valve|input_boolean)\./.test(e) && !used.has(e)).sort();
+    const opt = (list, cur, leer) => `<option value="">${leer}</option>` + list.concat(cur && !list.includes(cur) ? [cur] : []).map((e) => `<option value="${esc(e)}"${e === cur ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
+    const lv = typeof R0.level === "number" ? Math.round(R0.level) : null;
+    const status = R0.on ? (R0.block ? `<div class="gahyr wn"><i>!</i><span><b>${esc(R0.block)}.</b> Die Bewässerung ist gesperrt, bis das Ventil zurückmeldet.</span></div>` : `<div class="gahyr ok"><i>✓</i><span>${lv != null ? `Zisterne ${lv} %: ` : ""}${R0.mode === "netz" ? "Es läuft Trinkwasser." : "Es läuft Regenwasser."} Unter ${R0.unter} % wird auf Trinkwasser umgeschaltet, über ${R0.ueber} % zurück.</span></div>`) : `<div class="mut sm">Aus. Ohne Umschaltung nimmt die Anlage das Wasser, das gerade am Ventil anliegt.</div>`;
+    return `<div class="card gazform"><h2>${ic("drop", 18)}Regenwasser zuerst</h2><div class="mut sm">Die Anlage nimmt zuerst Wasser aus der Zisterne und schaltet erst bei niedrigem Stand auf Trinkwasser. Das Umschaltventil muss zurückmelden, sonst stoppt die Bewässerung, und du bekommst eine Meldung.</div>${status}
+      <label>Füllstand der Zisterne (Prozent)<select data-f="gaxrg" data-k="sensor">${opt(sens, R.sensor, "Sensor wählen …")}</select></label>
+      <label>Umschaltventil<select data-f="gaxrg" data-k="ventil">${opt(vent, R.ventil, "Ventil oder Schalter wählen …")}</select></label>
+      <label>Trinkwasser fließt, wenn das Ventil<select data-f="gaxrg" data-k="netz"><option value="an"${R.netz === "an" ? " selected" : ""}>an ist</option><option value="aus"${R.netz === "aus" ? " selected" : ""}>aus ist</option></select></label>
+      <label>Auf Trinkwasser unter (Prozent)<input data-f="gaxrg" data-k="unter" type="number" min="5" max="60" value="${R.unter}"></label>
+      <label>Zurück auf Regenwasser über (Prozent)<input data-f="gaxrg" data-k="ueber" type="number" min="10" max="95" value="${R.ueber}"></label>
+      <label class="gachk"><input data-f="gaxrg" data-k="on" type="checkbox"${R.on ? " checked" : ""}> Regenwasser zuerst einschalten</label>
+      <div class="gabtns"><button class="btn2 pri" data-act="gaxrgsave"${this._gaRgF ? "" : " disabled"}>Speichern</button>${this._gaRgF ? `<button class="btn2" data-act="gaxrgreset">Verwerfen</button>` : ""}</div></div>`;
+  }
+  _gaRgChange(t) {
+    if (t.dataset.f !== "gaxrg") return false;
+    const R0 = (this._gaD || {}).regen || {}, k = t.dataset.k;
+    const F = { on: R0.on, sensor: R0.sensor, ventil: R0.ventil, unter: R0.unter, ueber: R0.ueber, netz: R0.netz, ...(this._gaRgF || {}) };
+    F[k] = k === "on" ? !!t.checked : (k === "unter" || k === "ueber") ? +t.value : t.value;
+    this._gaRgF = F; this._render();
+    return true;
+  }
+  _gaRgAct(a) {
+    if (a === "gaxrgreset") { this._gaRgF = null; this._render(); return; }
+    if (a === "gaxrgsave" && this._gaRgF) { const F = this._gaRgF; this._gaRgF = null; this._gaCall("garten_opts", { regen: F }, F.on ? "Regenwasser zuerst ist an" : "Regenwasser zuerst gespeichert"); }
+  }
+  /* ================= Modul 10 · Pflanzplan mit Wasserbedarf und Gewächshaus-Klima (Build 39) ================= */
+  _gaPpLoad(force) {
+    if (this._gaPpBusy || (this._gaPp && !force)) return;
+    const raw = this._g2 || {}, demo = !((raw.garten || {}).elemente || []).length && !!raw.demo;
+    this._gaPpBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/garten2_pflanzplan", demo })
+      .then((r) => { this._gaPp = { ...r, demo }; })
+      .catch((e) => { this._gaPp = { err: (e && e.message) || "Nicht verfügbar" }; })
+      .finally(() => { this._gaPpBusy = false; this._render(); });
+  }
+  _gaPflanzplan() {
+    if (!this._g2 && !this._g2Busy) this._gaKLoad();
+    this._gaPpLoad();
+    const P = this._gaPp, D = this._gaD || {}, adm = this._admin();
+    if (!P) return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan</h2><div class="mut">Lade …</div></div>`;
+    if (P.err) return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan</h2><div class="mut">${esc(P.err)}</div></div>`;
+    const de = (v, d = 1) => (+v || 0).toLocaleString("de-DE", { maximumFractionDigits: d });
+    const beete = P.beete.map((b) => `<div class="gahyb" style="--c:#2fbf71"><div class="gahyh"><b>${esc(b.name)}</b><span class="mut sm">${b.zone_name ? "Zone " + esc(b.zone_name) : "ohne Zone"}</span></div><div class="gapp"><div class="gappr gapph"><span>Pflanze</span><span>Stück</span><span>je Tag</span><span>Summe</span></div>${b.zeilen.map((r) => `<div class="gappr"><span>${esc(r.name)}${r.sorte ? ` <span class="mut sm">${esc(r.sorte)}</span>` : ""}</span><span>${r.menge}</span><span>${de(r.je_tag, 2)} l</span><span>${de(r.summe)} l</span></div>`).join("")}<div class="gappr gapps"><span>Bedarf pro Tag</span><span></span><span></span><span>${de(b.summe)} l</span></div></div></div>`).join("");
+    const zon = P.zonen.map((z) => {
+      const alt = (D.zones || []).find((x) => z.ventil && x.entity === z.ventil);
+      const min = z.minuten != null && alt ? Math.min(alt.max_min, Math.max(1, z.minuten)) : z.minuten;
+      const txt = z.minuten != null ? `${de(z.liter)} l pro Tag, Laufzeit ${min} min bei ${de(z.lpm)} l/min${alt && z.minuten > alt.max_min ? ` (gekürzt auf die Max-Laufzeit, gebraucht wären ${z.minuten} min)` : ""}.` : `${de(z.liter)} l pro Tag. Für die Laufzeit fehlt der Durchfluss: Lege die Verlegung im Reiter Verlegen an.`;
+      const btn = adm && alt && z.minuten != null && !P.demo ? `<button class="btn2 pri" data-act="gaxppuse" data-z="${esc(alt.id)}" data-m="${min}"${alt.plan && alt.plan.min === min ? " disabled" : ""}>${alt.plan && alt.plan.min === min ? "Schon übernommen" : "Als Dauer übernehmen"}</button>` : "";
+      return `<div class="gahyr ${z.minuten != null ? "ok" : "wn"}"><i>${z.minuten != null ? "✓" : "!"}</i><span><b>Zone ${esc(z.name)}:</b> ${txt}${alt ? ` Im Zeitplan stehen ${alt.plan ? alt.plan.min : "–"} min.` : ""}</span>${btn}</div>`;
+    }).join("");
+    return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan und Wasserbedarf</h2><p class="mut sm" style="margin-top:0">Liter je Pflanze sind Sommerwerte aus Abstand und Wasserbedarf der Pflanze (wenig ${de(P.mm[1])} mm, mittel ${de(P.mm[2])} mm, viel ${de(P.mm[3])} mm am Tag). Die Zone übernimmt den Tagesbedarf als Liter und leitet daraus die Laufzeit ab. Wetter und Bodenfeuchte korrigieren wie bisher.${P.demo ? " Gezeigt wird der Beispielgarten." : ""}</p>${zon}</div>
+      <div class="card"><h2>${ic("drop", 18)}Je Beet</h2>${beete || `<div class="mut">Noch keine Pflanzen. Setze sie im Reiter Anbau oder im Baukasten in die Beete.</div>`}</div>`;
+  }
+  _gaPpAct(a, b) {
+    if (a !== "gaxppuse" || !this._admin()) return;
+    const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (!z) return;
+    this._gaCall("garten_plan", { zid: z.id, plan: { ...(z.plan || {}), min: +b.dataset.m } }, `Dauer ${b.dataset.m} min übernommen`);
+  }
+  /* Gewächshaus-Klima unter Anlage */
+  _gaKlima() {
+    const D = this._gaD || {}, adm = this._admin(), st = this._hass.states;
+    if (!D.zones) return `<div class="card"><h2>${ic("drop", 18)}Gewächshaus-Klima</h2><div class="mut">Lade …</div></div>`;
+    const K = this._gaKlF || (D.klima || []).map((c) => ({ ...c })), de = (v) => (v == null ? "–" : (+v).toLocaleString("de-DE", { maximumFractionDigits: 1 }));
+    const nm = (e) => { const x = st[e]; return (x && x.attributes && x.attributes.friendly_name) || e; };
+    const pick = (rx, cur, leer) => `<option value="">${leer}</option>` + Object.keys(st).filter((e) => rx.test(e)).sort().concat(cur && !rx.test(cur) ? [cur] : []).map((e) => `<option value="${esc(e)}"${e === cur ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
+    const live = (D.klima || []);
+    const cards = K.map((c, i) => {
+      const L = live.find((x) => x.id === c.id) || {};
+      const sel = (k, rx, leer, lab) => `<label>${lab}<select data-f="gaxwk" data-i="${i}" data-k="${k}"${adm ? "" : " disabled"}>${pick(rx, c[k], leer)}</select></label>`;
+      const num = (k, lab, mn, mx, stp) => `<label>${lab}<input data-f="gaxwk" data-i="${i}" data-k="${k}" type="number" min="${mn}" max="${mx}" step="${stp}" value="${esc(String(c[k]))}"${adm ? "" : " disabled"}></label>`;
+      const stat = c.on ? `<div class="gaklv"><span><b>${de(L.t)} °C</b><span class="mut sm">Temperatur</span></span><span><b>${de(L.h)} %</b><span class="mut sm">Feuchte</span></span><span><b>${L.luefter_on == null ? "–" : L.luefter_on ? "an" : "aus"}</b><span class="mut sm">Lüfter</span></span><span><b>${L.nebel_on == null ? "–" : L.nebel_on ? "läuft" : "aus"}</b><span class="mut sm">Nebel</span></span><span><b>${L.schatten_state == null ? "–" : L.schatten_state === "closed" ? "zu" : L.schatten_state === "open" ? "auf" : esc(L.schatten_state)}</b><span class="mut sm">Schatten</span></span></div>` : `<div class="mut sm">Aus. Nichts wird geschaltet.</div>`;
+      return `<div class="gahyb" style="--c:${c.on ? "#2fbf71" : "#b9c1c9"}"><div class="gahyh"><b>${esc(c.name)}</b></div>${stat}<div class="gazform gahyset">
+        <label>Name<input data-f="gaxwk" data-i="${i}" data-k="name" type="text" maxlength="40" value="${esc(c.name)}"${adm ? "" : " disabled"}></label>
+        ${sel("temp", /^(sensor|input_number)\./, "Temperatur-Sensor wählen …", "Temperatur")}${sel("feuchte", /^(sensor|input_number)\./, "ohne Feuchte", "Luftfeuchte")}
+        ${sel("luefter", /^(switch|fan|input_boolean)\./, "ohne Lüfter", "Lüfter")}${sel("nebel", /^(switch|valve|input_boolean)\./, "ohne Nebel", "Nebelventil")}${sel("schatten", /^cover\./, "ohne Beschattung", "Beschattung")}
+        ${num("luefter_an", "Lüfter an ab (°C)", 10, 45, 0.5)}${num("luefter_aus", "Lüfter aus unter (°C)", 5, 44, 0.5)}
+        ${num("nebel_ab", "Nebel ab (°C)", 15, 45, 0.5)}${num("nebel_min", "Nebel je Stoß (min)", 1, 15, 1)}${num("nebel_pause", "Pause danach (min)", 10, 240, 5)}${num("feuchte_max", "Kein Nebel ab Feuchte (%)", 40, 100, 1)}
+        ${num("schatten_zu", "Schatten zu ab (°C)", 15, 50, 0.5)}${num("schatten_auf", "Schatten auf unter (°C)", 10, 49, 0.5)}
+        <label class="gachk"><input data-f="gaxwk" data-i="${i}" data-k="on" type="checkbox"${c.on ? " checked" : ""}${adm ? "" : " disabled"}> Klima-Steuerung an</label>
+        ${adm ? `<div class="gabtns"><button class="btn2" data-act="gaxwkdel" data-i="${i}">Entfernen</button></div>` : ""}</div></div>`;
+    }).join("");
+    return `<div class="card"><h2>${ic("drop", 18)}Gewächshaus-Klima</h2><p class="mut sm" style="margin-top:0">Lüftung, Sprühnebel und Beschattung nach Temperatur und Luftfeuchte. Nebel läuft in kurzen Stößen mit Pause danach, nie bei Wassermelder, Pause oder Winterpause und nie ohne Messwert. Beim Neustart und beim Not-Aus geht er zu.</p>${cards || `<div class="mut">Noch kein Gewächshaus eingerichtet.</div>`}
+      ${adm ? `<div class="gabtns">${K.length < 3 ? `<button class="btn2" data-act="gaxwkadd">+ Gewächshaus</button>` : ""}<button class="btn2 pri" data-act="gaxwksave"${this._gaKlF ? "" : " disabled"}>Speichern</button>${this._gaKlF ? `<button class="btn2" data-act="gaxwkreset">Verwerfen</button>` : ""}</div>` : ""}</div>`;
+  }
+  _gaKlAct(a, b) {
+    if (!this._admin()) return;
+    const D = this._gaD || {}, K = this._gaKlF || (D.klima || []).map((c) => { const { t, h, luefter_on, nebel_on, schatten_state, nebel_frei, ...rest } = c; return rest; });
+    if (a === "gaxwkreset") { this._gaKlF = null; this._render(); return; }
+    if (a === "gaxwkadd") { this._gaKlF = K.concat([{ id: "k" + Date.now().toString(36).slice(-6), on: false, name: "Gewächshaus", temp: "", feuchte: "", luefter: "", nebel: "", schatten: "", luefter_an: 26, luefter_aus: 24, nebel_ab: 30, nebel_min: 4, nebel_pause: 30, feuchte_max: 85, schatten_zu: 32, schatten_auf: 28 }]); this._render(); return; }
+    if (a === "gaxwkdel") { this._gaKlF = K.filter((_, i) => i !== +b.dataset.i); this._render(); return; }
+    if (a === "gaxwksave" && this._gaKlF) { const k = this._gaKlF.map((c) => { const { t, h, luefter_on, nebel_on, schatten_state, nebel_frei, ...rest } = c; return rest; }); this._gaKlF = null; this._gaCall("garten_opts", { klima: k }, "Gewächshaus-Klima gespeichert"); }
+  }
+  _gaKlChange(t) {
+    if (t.dataset.f !== "gaxwk") return false;
+    const D = this._gaD || {}, K = this._gaKlF || (D.klima || []).map((c) => { const { t: _t, h, luefter_on, nebel_on, schatten_state, nebel_frei, ...rest } = c; return rest; });
+    const i = +t.dataset.i, k = t.dataset.k; if (!K[i]) return true;
+    K[i] = { ...K[i], [k]: k === "on" ? !!t.checked : ["temp", "feuchte", "luefter", "nebel", "schatten", "name"].includes(k) ? t.value : +t.value };
+    this._gaKlF = K.slice(); this._render();
+    return true;
+  }
+  /* ================= Modul 10 · Düngerdosierer und Winterfest-Assistent (Build 40) ================= */
+  _gaDuenger() {
+    const D = this._gaD || {}, D0 = D.duenger, adm = this._admin(), st = this._hass.states;
+    if (!D0) return `<div class="card"><h2>${ic("drop", 18)}Düngerdosierer</h2><div class="mut">Lade …</div></div>`;
+    const F = this._gaDgF || { ...D0, zonen: [...(D0.zonen || [])], tage: [...(D0.tage || [])] };
+    const nm = (e) => { const x = st[e]; return (x && x.attributes && x.attributes.friendly_name) || e; };
+    const used = new Set((D.zones || []).map((z) => z.entity).concat([(D.pump || {}).entity, (D.regen || {}).ventil]).concat((D.klima || []).map((c) => c.nebel)).filter(Boolean));
+    const pumps = Object.keys(st).filter((e) => /^(switch|valve|input_boolean)\./.test(e) && !used.has(e)).sort();
+    const sens = Object.keys(st).filter((e) => /^(sensor|input_number)\./.test(e)).sort();
+    const opt = (list, cur, leer) => `<option value="">${leer}</option>` + list.concat(cur && !list.includes(cur) ? [cur] : []).map((e) => `<option value="${esc(e)}"${e === cur ? " selected" : ""}>${esc(nm(e))} (${esc(e)})</option>`).join("");
+    const dis = adm ? "" : " disabled", de = (v, d = 1) => (+v || 0).toLocaleString("de-DE", { maximumFractionDigits: d });
+    const pct = F.kanister_l ? Math.round(100 * D0.rest_l / F.kanister_l) : 0, ml = F.dauer_s * F.ml_s;
+    const TG = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const kan = `<div class="gadgk"><div class="gadgt"><i style="height:${Math.max(0, Math.min(100, pct))}%;background:${pct < 15 ? "#e0483a" : "#2fbf71"}"></i></div><div><b>${de(D0.rest_l)} l von ${de(F.kanister_l)} l</b><span class="mut sm">${D0.sensor ? "aus dem Sensor" : "vom Verbrauch gerechnet"} · je Lauf ${de(ml, 0)} ml${D0.laeuft ? " · dosiert gerade" : ""}</span></div></div>`;
+    return `<div class="card gazform"><h2>${ic("drop", 18)}Düngerdosierer</h2>
+      <div class="gahyr wn"><i>!</i><span><b>Nur nach Anleitung des Düngers dosieren.</b> Der Dosierplan rechnet nicht selbst, er folgt deinen Angaben.</span></div>
+      <div class="gahyr ok"><i>✓</i><span>Dünger läuft nur, solange die Zone läuft, einmal je Lauf und nur, wenn der Durchfluss stimmt (mit Durchfluss-Sensor). Danach wird mit klarem Wasser nachgespült. Stoppt die Zone, geht die Pumpe sofort aus.</span></div>
+      ${kan}
+      <label>Dosierpumpe<select data-f="gaxdg" data-k="pumpe"${dis}>${opt(pumps, F.pumpe, "Schalter oder Ventil wählen …")}</select></label>
+      <div class="gagl" style="margin-top:4px">Zonen</div><div class="gauzl">${(D.zones || []).map((z) => `<label class="gachk"><input type="checkbox" data-f="gaxdg" data-k="zone" data-z="${esc(z.id)}"${F.zonen.includes(z.id) ? " checked" : ""}${dis}> ${esc(z.name)}</label>`).join("")}</div>
+      <div class="gagl" style="margin-top:4px">Wochentage</div><div class="gadays">${TG.map((n, i) => `<button class="gadayb${F.tage.includes(i) ? " on" : ""}" data-act="gaxdgtag" data-d="${i}" aria-pressed="${F.tage.includes(i)}"${dis}>${n}</button>`).join("")}</div>
+      <div class="gahyset" style="display:grid">
+        <label>Start nach dem Zonenstart (Sekunden)<input data-f="gaxdg" data-k="ab_s" type="number" min="30" max="1800" step="10" value="${F.ab_s}"${dis}></label>
+        <label>Dosieren (Sekunden)<input data-f="gaxdg" data-k="dauer_s" type="number" min="5" max="600" step="5" value="${F.dauer_s}"${dis}></label>
+        <label>Leistung der Pumpe (ml je Sekunde)<input data-f="gaxdg" data-k="ml_s" type="number" min="0.1" max="100" step="0.1" value="${F.ml_s}"${dis}></label>
+        <label>Nachspülen mindestens (Minuten)<input data-f="gaxdg" data-k="spuel_min" type="number" min="1" max="30" value="${F.spuel_min}"${dis}></label>
+        <label>Kanister (Liter)<input data-f="gaxdg" data-k="kanister_l" type="number" min="0.5" max="1000" step="0.5" value="${F.kanister_l}"${dis}></label>
+        <label>Füllstand des Kanisters (optional)<select data-f="gaxdg" data-k="sensor"${dis}>${opt(sens, F.sensor, "ohne Sensor, vom Verbrauch rechnen")}</select></label></div>
+      <label class="gachk"><input data-f="gaxdg" data-k="on" type="checkbox"${F.on ? " checked" : ""}${dis}> Düngerdosierer einschalten</label>
+      ${adm ? `<div class="gabtns"><button class="btn2 pri" data-act="gaxdgsave"${this._gaDgF ? "" : " disabled"}>Speichern</button><button class="btn2" data-act="gaxdgvoll">Kanister aufgefüllt</button>${this._gaDgF ? `<button class="btn2" data-act="gaxdgreset">Verwerfen</button>` : ""}</div>` : ""}</div>`;
+  }
+  _gaDgForm() { const D0 = (this._gaD || {}).duenger || {}; return this._gaDgF || { ...D0, zonen: [...(D0.zonen || [])], tage: [...(D0.tage || [])] }; }
+  _gaDgClean(F) { const { laeuft, ...r } = F; return r; }
+  _gaDgChange(t) {
+    if (t.dataset.f !== "gaxdg") return false;
+    const F = this._gaDgForm(), k = t.dataset.k;
+    if (k === "zone") F.zonen = t.checked ? [...new Set(F.zonen.concat([t.dataset.z]))] : F.zonen.filter((z) => z !== t.dataset.z);
+    else if (k === "on") F.on = !!t.checked;
+    else if (k === "pumpe" || k === "sensor") F[k] = t.value;
+    else F[k] = +t.value;
+    this._gaDgF = F; this._render();
+    return true;
+  }
+  _gaDgAct(a, b) {
+    if (!this._admin()) return;
+    if (a === "gaxdgreset") { this._gaDgF = null; this._render(); return; }
+    if (a === "gaxdgtag") { const F = this._gaDgForm(), d = +b.dataset.d; F.tage = F.tage.includes(d) ? F.tage.filter((x) => x !== d) : F.tage.concat([d]).sort(); this._gaDgF = F; this._render(); return; }
+    if (a === "gaxdgvoll") { const F = this._gaDgClean(this._gaDgForm()); F.rest_l = F.kanister_l; this._gaDgF = null; this._gaCall("garten_opts", { duenger: F }, "Kanister als voll eingetragen"); return; }
+    if (a === "gaxdgsave" && this._gaDgF) { const F = this._gaDgClean(this._gaDgF); this._gaDgF = null; this._gaCall("garten_opts", { duenger: F }, F.on ? "Düngerdosierer ist an" : "Düngerdosierer gespeichert"); }
+  }
+  _gaWinterfest() {
+    const D = this._gaD || {}, W = D.winterfest, adm = this._admin();
+    if (!W) return `<div class="card"><h2>${ic("info", 18)}Winterfest machen</h2><div class="mut">Lade …</div></div>`;
+    const jahr = new Date().getFullYear(), alt = W.jahr && W.jahr !== jahr, done = alt ? {} : W.done || {}, na = alt ? [] : W.na || [];
+    const winterAn = !!(D.winter && D.winter.active);
+    const S = W.schritte.filter((s) => !na.includes(s.id)), ok = S.filter((s) => done[s.id] || (s.id === "pause" && winterAn)).length;
+    const next = S.find((s) => !(done[s.id] || (s.id === "pause" && winterAn)));
+    const rows = W.schritte.map((s, i) => {
+      const isNa = na.includes(s.id), isDone = !!done[s.id] || (s.id === "pause" && winterAn), cur = next && next.id === s.id;
+      const extra = s.id === "pause" ? `<span class="mut sm">${winterAn ? "Winterpause ist an." : "Die Winterpause schaltest du unter Anlage › Zonen ein."}</span>` : "";
+      return `<div class="gawf${isDone ? " ok" : ""}${cur ? " cur" : ""}${isNa ? " na" : ""}"><button class="gawfc" data-act="gaxwf" data-s="${s.id}" data-v="${isDone ? 0 : 1}" aria-pressed="${isDone}" aria-label="${esc(s.t)}"${adm && !isNa && s.id !== "pause" ? "" : " disabled"}>${isDone ? "✓" : cur ? "●" : i + 1}</button><div><span>${esc(s.t)}</span>${extra}</div>${adm && s.id !== "pause" ? `<button class="gawfn" data-act="gaxwfna" data-s="${s.id}" data-v="${isNa ? 0 : 1}">${isNa ? "doch nötig" : "trifft nicht zu"}</button>` : ""}</div>`;
+    }).join("");
+    const pct = S.length ? Math.round(100 * ok / S.length) : 0;
+    return `<div class="card"><h2>${ic("info", 18)}Winterfest machen</h2><p class="mut sm" style="margin-top:0">Schritt für Schritt durch das Entleeren. Dein Stand wird gespeichert und gilt für ${jahr}.</p>
+      <div class="gawfbar"><i style="width:${pct}%"></i></div><div class="mut sm" style="margin:4px 0 10px">${ok} von ${S.length} Schritten erledigt</div>${rows}
+      ${adm ? `<div class="gabtns">${next && next.id !== "pause" ? `<button class="btn2 pri" data-act="gaxwf" data-s="${next.id}" data-v="1">Schritt ${W.schritte.findIndex((s) => s.id === next.id) + 1} erledigt</button>` : ""}<button class="btn2" data-act="gaxwfneu">Neu beginnen</button></div>` : ""}</div>`;
+  }
+  _gaWfAct(a, b) {
+    if (!this._admin()) return;
+    if (a === "gaxwfneu") { this._gaCall("garten_winterfest", { neu: true }, "Winterfest neu begonnen"); return; }
+    if (a === "gaxwf") { this._gaCall("garten_winterfest", { schritt: b.dataset.s, erledigt: b.dataset.v === "1" }, b.dataset.v === "1" ? "Erledigt" : "Zurückgenommen"); return; }
+    if (a === "gaxwfna") this._gaCall("garten_winterfest", { schritt: b.dataset.s, na: b.dataset.v === "1" }, b.dataset.v === "1" ? "Trifft nicht zu" : "Wieder in der Liste");
   }
   /* ================= Beta-Freigabe ab 2026.11.2: Testversionen für Sponsor Max sofort, für Sponsoren 3 Tage nach Erscheinen =================
      Ist eine Testversion (z. B. 2026.12.1b1) installiert und noch nicht freigegeben, zeigt das Panel statt der Module eine Seite mit dem
