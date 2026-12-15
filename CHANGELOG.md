@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n104] - 2026-12-15
+
+Hundertvierte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 31. Eigene Pflanzen und Mischkultur.
+
+### Neu
+- **Eigene Pflanzen:** Unter Anbau › Eigene legst du Pflanzen an, die im Katalog fehlen (Name, Art, Nährstoffbedarf, Licht, Wasser, Abstand, Monate für Aussaat, Pflanzung und Ernte, Sorten, Pflege). Sie lassen sich wie Katalogpflanzen auf Beete setzen und gehen in den Pflanzplan ein. Bis zu 30 Stück, nur Admins.
+- **Mischkultur:** Am Beet und im Pflanzplan zeigt eine Liste, welche Pflanzen sich gut vertragen und welche nicht, mit kurzem Grund.
+
+### Geändert
+- Eine eigene Pflanze lässt sich nicht löschen, solange sie noch auf einem Beet steht.
+- Eigene Pflanzen zählen bei der Mischkultur als neutral.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2n103] - 2026-12-15
 
 Hundertdritte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 30. Parallel laufende Zonen.

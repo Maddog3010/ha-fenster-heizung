@@ -3412,9 +3412,10 @@ async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
         return
     from .garten2.demo import beispiel_garten
-    from .garten2.pflanzen import ARTEN, BILDER, LICHT, QUELLE, WASSER, ZEHRER, pflanzen_liste
+    from .garten2.pflanzen import ARTEN, BILDER, LICHT, MISCHKULTUR_GUT, MISCHKULTUR_SCHLECHT, QUELLE, WASSER, ZEHRER, pflanzen_liste
     connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN, "demo": beispiel_garten(), "sponsor": _sponsor_aktiv(hass),
-                                       "pflanzen": pflanzen_liste(), "pflanzen_meta": {"arten": ARTEN, "zehrer": ZEHRER, "licht": LICHT, "wasser": WASSER, "quelle": QUELLE, "bilder": list(BILDER)}})
+                                       "pflanzen": pflanzen_liste(), "pflanzen_meta": {"arten": ARTEN, "zehrer": ZEHRER, "licht": LICHT, "wasser": WASSER, "quelle": QUELLE, "bilder": list(BILDER),
+                                                         "mischkultur": {"gut": [list(x) for x in MISCHKULTUR_GUT], "schlecht": [list(x) for x in MISCHKULTUR_SCHLECHT]}}})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_set", vol.Required("garten"): dict})
