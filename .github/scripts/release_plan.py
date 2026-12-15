@@ -184,8 +184,9 @@ def ordered_commits(pk: dict[str, dict], ids: list[str]) -> list[tuple[str, str]
     """Commits der Pakete in der Reihenfolge, in der sie auf beta/next entstanden sind."""
     want: dict[str, str] = {}
     for i in ids:
-        for z in ("beta", "next"):
-            for c in pk[i]["commits"].get(z, []):
+        cm = pk[i]["commits"]
+        for z in (("beta",) if cm.get("beta") else ("next",)):   # main baut auf beta auf: dieselbe Änderung nicht noch einmal aus next holen
+            for c in cm.get(z, []):
                 want[git("rev-parse", c).strip()] = i
     order = []
     for ref in ("origin/beta", "origin/next"):
