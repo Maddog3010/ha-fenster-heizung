@@ -184,8 +184,9 @@ def ordered_commits(pk: dict[str, dict], ids: list[str]) -> list[tuple[str, str]
     """Commits der Pakete in der Reihenfolge, in der sie auf beta/next entstanden sind."""
     want: dict[str, str] = {}
     for i in ids:
-        for z in ("beta", "next"):
-            for c in pk[i]["commits"].get(z, []):
+        cm = pk[i]["commits"]
+        for z in (("beta",) if cm.get("beta") else ("next",)):   # main baut auf beta auf: dieselbe Änderung nicht noch einmal aus next holen
+            for c in cm.get(z, []):
                 want[git("rev-parse", c).strip()] = i
     order = []
     for ref in ("origin/beta", "origin/next"):
@@ -263,11 +264,27 @@ def auto_resolve(path: str) -> bool:
         if merged is None and len(base) == len(ours) == len(theirs):
             merged = []
             for b_, o_, t_ in zip(base, ours, theirs):
+                if o_ == b_ or o_ == t_:   # nur der Commit ändert diese Zeile (oder beide gleich)
+                    merged.append(t_)
+                    continue
+                if t_ == b_:               # nur main ändert diese Zeile
+                    merged.append(o_)
+                    continue
+                if re.match(r"  [a-z0-9]+: \{ v: \"", o_):  # Modulversions-Tabelle: Zeile des Moduls, das nicht (nur) von diesem Paket kommt – Stand von main behalten
+                    merged.append(o_)
+                    continue
                 tok = merge_inserts(*(re.findall(r"\"[^\"]*\"|'[^']*'|\w+|\s+|.", x) for x in (b_, o_, t_)))
                 if tok is None:
                     merged = None
                     break
                 merged.append("".join(tok))
+        if merged is None and len(base) == len(theirs) and subseq(ours, base):
+            # main hat nur Zeilen der Basis weggelassen (z. B. Tabellenzeile eines nicht übernommenen Pakets), der Commit ändert andere
+            keep, k = [], 0
+            for b_, t_ in zip(base, theirs):
+                if k < len(ours) and ours[k] == b_:
+                    keep.append(t_); k += 1
+            merged = keep
         n = len(base)
         if merged is None:  # eine Seite ändert, die andere ergänzt nur vorne oder hinten
             if theirs[:n] == base:
@@ -295,6 +312,9 @@ def pick(h: str, skip: list[str] | None = None) -> str | None:
     for line in git("status", "--porcelain").splitlines():
         if line[:2] == "AA":  # Datei von beiden angelegt: main hat die neuere Fassung
             keep.append(line[3:].strip())
+        elif line[:2] in ("DU", "UD") and line[3:].strip() == "pakete.yml":  # Katalog gibt es nur auf beta/next, nie auf main
+            git("rm", "-q", "-f", "--cached", "--", "pakete.yml", check=False)
+            (ROOT / "pakete.yml").unlink(missing_ok=True)
     for f in keep:
         if git("ls-files", "--", f).strip() or git("diff", "--cached", "--name-only", "--", f).strip():
             git("checkout", "HEAD", "--", f, check=False)  # Stand von main bzw. vom letzten übernommenen Commit
