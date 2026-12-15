@@ -5,7 +5,6 @@
     lu: { P: () => LU_PINS, S: () => LU_STEPS, I: () => LU_IDEAS, O: () => LU_OPEN, N: "Lüftung & Raumluft" },
     rb: { P: () => RB_PINS, S: () => RB_STEPS, I: () => RB_IDEAS, O: () => RB_OPEN, N: "Rollläden & Beschattung" },
     wp: { P: () => WP_PINS, S: () => WP_STEPS, I: () => WP_IDEAS, O: () => WP_OPEN, N: "Wärmepumpe" },
-    ga: { P: () => GA_PINS, S: () => GA_STEPS, I: () => GA_IDEAS, O: () => GA_OPEN, N: "Garten & Bewässerung", live: false },
     pl: { P: () => PL_PINS, S: () => PL_STEPS, I: () => PL_IDEAS, O: () => PL_OPEN, N: "Pool & Sauna" },
     bt: { P: () => BT_PINS, S: () => BT_STEPS, I: () => BT_IDEAS, O: () => BT_OPEN, N: "Batteriespeicher-Planung" },
     mk: { P: () => MK_PINS, S: () => MK_STEPS, I: () => MK_IDEAS, O: () => MK_OPEN, N: "Musik" }
