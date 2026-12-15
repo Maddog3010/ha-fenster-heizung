@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n1] - 2026-12-15
+
+Erste NEXT-Version für 2026.12.3. Der Stand entspricht 2026.12.2n92 und enthält zusätzlich die stabile Version 2026.12.2 von `main`. Neue Funktionen gibt es in dieser Version nicht.
+
+### Geändert
+- **Versionszählung:** Die NEXT-Versionen zählen ab jetzt für 2026.12.3. Eine Version 2026.12.2nNN wäre älter als die stabile 2026.12.2 und würde nicht mehr als Update angeboten
+- **Fernschalter:** Der Zwischenspeicher des Fernschalters steht im Kern-Katalog der Speicher
+
 ## [2026.12.2] - 2026-12-15
 
 Stabile Version mit den Neuerungen aus den Betas 2026.12.2b1 bis b45. Dazu gehört alles aus den Hotfixes 2026.12.1.1 bis 2026.12.1.11, die schon in Stabil stecken.
