@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3b1] - 2026-12-15
+
+Erste Testversion für 2026.12.3. Der Stand entspricht 2026.12.2b45 und enthält zusätzlich die stabile Version 2026.12.2 von `main`. Neue Funktionen gibt es in dieser Beta nicht.
+
+### Geändert
+- **Versionszählung:** Die Testversionen zählen ab jetzt für 2026.12.3. Eine Beta 2026.12.2bNN wäre älter als die stabile 2026.12.2 und würde nicht mehr als Update angeboten
+
 ## [2026.12.2] - 2026-12-15
 
 Stabile Version mit den Neuerungen aus den Betas 2026.12.2b1 bis b45. Dazu gehört alles aus den Hotfixes 2026.12.1.1 bis 2026.12.1.11, die schon in Stabil stecken.
