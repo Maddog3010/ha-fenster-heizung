@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n89] - 2026-12-15
+
+Modul 10 (Garten & Bewässerung), Menüs wie im Konzept. Modul 10 bleibt Beta.
+
+### Neu
+- Karte auf breiten Bildschirmen in drei Spalten: links die Zonenliste mit Ebenen (Zonen, Leitungen, Wetter, Sensoren), in der Mitte die Szene, rechts das Zonen-Panel mit „Jetzt“ und „Aktion“.
+- „10 min mehr“ verlängert einen laufenden Lauf (nicht über die Max-Laufzeit hinaus).
+- Großansicht: Werkzeug-Leiste links, Zoom mit Prozentanzeige und „Anpassen“, nummerierte Legende, Mini-Karte und „Details“-Leiste.
+
+### Geändert
+- Auf dem Handy bleibt die gewohnte Ansicht, die Großansicht ist dort kompakter.
+
 ## [2026.12.2n88] - 2026-12-15
 
 Zweite Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 28 bis 34 in einer Version. Ziehen und Mehrfachauswahl im Baukasten, Wasserfluss und Wetter auf der Karte, parallel laufende Zonen, eigene Pflanzen, Mischkultur, Fruchtfolge, Erntetagebuch, Erinnerungen, Zeitplan nach Pflanzenbedarf und mitziehende Leitungen. Was Hardware schaltet oder die Dauer ändert, ist standardmäßig aus. Die Bewässerung läuft unverändert weiter.

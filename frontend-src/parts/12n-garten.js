@@ -261,7 +261,7 @@
     else if (t === "wf") body = this._gaWinterfest();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.44)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.45)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
@@ -297,6 +297,7 @@
     else if (a === "gaxdelok") { const z = b.dataset.z; this._gaDel = null; this._gaCall("garten_remove", { zid: z }, "Zone gelöscht"); }
     else if (a === "gaxstart") { const z = b.dataset.z, zz = (this._gaD.zones || []).find((x) => x.id === z), m = (this._gaMin || {})[z] || Math.min(10, zz ? zz.max_min : 10); this._gaCall("garten_start", { zid: z, minutes: m }, (r) => `Läuft: ${r.minutes} Minuten`); }
     else if (a === "gaxstop") { this._gaCall("garten_stop", { zid: b.dataset.z }, "Gestoppt"); }
+    else if (a === "gaxmore") { this._gaCall("garten_more", { zid: b.dataset.z, min: 10 }, "10 Minuten länger"); }
     else if (a === "gaxtest") { this._gaCall("garten_test", { zid: b.dataset.z }, (r) => `Test läuft 10 Sekunden, Ventil meldete nach ${r.reaction_s} s`); }
     else if (a === "gaxpause") { this._gaCall("garten_pause", { hours: +b.dataset.h }, +b.dataset.h ? "Pause für 24 Stunden" : "Pause beendet"); }
     else if (a === "gaxpday" || a === "gaxpadd" || a === "gaxpdel") {
