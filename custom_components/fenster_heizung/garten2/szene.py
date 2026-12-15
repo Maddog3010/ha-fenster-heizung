@@ -306,6 +306,10 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
         state = "winter" if winter else "run" if zk == "run" else "idle"
         kind = "haupt" if ln.get("art") == "haupt" else "zone"
         out += L.pipe(pts, kind, ln.get("verlegung") != "ober", state)
+        if not winter and state != "run":
+            # Fließ-Ebene: unsichtbar, bis die Oberfläche die Zone als laufend kennt (data-z = Zone, „*“ = Hauptleitung)
+            zid = html.escape(str(ln.get("zone") or "*"), quote=True)
+            out += f'<g class="gaflow" data-z="{zid}" style="display:none" pointer-events="none">{L.pipe_flow(pts, kind, ln.get("verlegung") != "ober")}</g>'
     out += "".join(draw(e) for e in rest)
     # Ringe der Zonen: der Server liefert die Ankerpunkte, die Oberfläche zeichnet die Ringe mit dem Zustand von jetzt
     anker: dict[str, dict[str, Any]] = {}

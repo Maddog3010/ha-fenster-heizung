@@ -23,6 +23,7 @@
       const m = `data-id="${esc(sel)}"`, i = svg.indexOf(`class="gakel gaisoel" data-act="gaxkel" ${m}`);
       if (i >= 0) svg = svg.slice(0, i) + `class="gakel gaisoel gasel" data-act="gaxkel" ${m}` + svg.slice(i + (`class="gakel gaisoel" data-act="gaxkel" ${m}`).length);
     }
+    svg = this._gaFlussZeigen(svg, g, sts);
     const an = c.r.anker || {};
     let ringe = "";
     if (sai !== "winter") (g.zonen || []).forEach((z, i) => {
@@ -33,8 +34,10 @@
     });
     const j = svg.lastIndexOf("</svg>"), vb = (svg.match(/viewBox="([^"]+)"/) || [])[1], lt = this._gaLicht();
     if (vb && lt.k !== "tag") { const [vx, vy, vw, vh] = vb.split(" ").map(Number); ringe = `<rect class="gaklicht" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${lt.c}" style="mix-blend-mode:multiply" pointer-events="none"/>` + ringe; }
-    const Z = this._gaZ || { s: 1, x: 0, y: 0 }, NAMEN = ["NO", "SO", "SW", "NW"], ak = this._gaAns4 || 0;
-    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxklicht" aria-pressed="${this._gaLichtAus ? "false" : "true"}" aria-label="Licht nach Tageszeit ${this._gaLichtAus ? "einschalten" : "ausschalten"}" title="Licht nach Tageszeit">${lt.k === "nacht" ? "☾" : "☀"}</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
+    this._gaWxLoad();
+    if (vb) ringe = this._gaWxSvg(vb) + ringe;
+    const wxk = this._gaWxLage(), Z = this._gaZ || { s: 1, x: 0, y: 0 }, NAMEN = ["NO", "SO", "SW", "NW"], ak = this._gaAns4 || 0;
+    const ctl = this._g2Wall ? "" : `<div class="gakctl" role="group" aria-label="Ansicht"><button data-act="gaxkdreh" data-d="-1" aria-label="Nach links drehen">↺</button><b aria-live="polite" title="Blickrichtung">${NAMEN[ak]}</b><button data-act="gaxkdreh" data-d="1" aria-label="Nach rechts drehen">↻</button><i></i><button data-act="gaxklicht" aria-pressed="${this._gaLichtAus ? "false" : "true"}" aria-label="Licht nach Tageszeit ${this._gaLichtAus ? "einschalten" : "ausschalten"}" title="Licht nach Tageszeit">${lt.k === "nacht" ? "☾" : "☀"}</button><button data-act="gaxkwx" aria-pressed="${this._gaWxAus ? "false" : "true"}" aria-label="Wetter auf der Karte ${this._gaWxAus ? "einschalten" : "ausschalten"}" title="Wetter auf der Karte">${{ regen: "🌧", starkregen: "🌧", gewitter: "⛈", schnee: "❄", hagel: "🌨", nebel: "🌫", bewoelkt: "☁", wolkig: "⛅" }[wxk] || "☁"}</button><i></i><button data-act="gaxkzoom" data-d="1" aria-label="Vergrößern">+</button><button data-act="gaxkzoom" data-d="-1" aria-label="Verkleinern"${Z.s <= 1 ? " disabled" : ""}>−</button>${Z.s > 1 ? `<button data-act="gaxkzoom" data-d="0" aria-label="Zurücksetzen">⟲</button>` : ""}</div>`;
     setTimeout(() => this._gaZBind(), 0);
     return `<div class="gakzoom${Z.s > 1 ? " zoomed" : ""}"><div class="gakzin" style="transform:translate(${Z.x}px,${Z.y}px) scale(${Z.s})">${svg.slice(0, j) + ringe + svg.slice(j)}</div></div>${ctl}`;
   }

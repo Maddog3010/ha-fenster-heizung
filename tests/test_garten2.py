@@ -720,3 +720,20 @@ def test_pflanzplan_bedarf_und_laufzeit():
     z = r["zonen"][0]
     assert z["zone"] == "z1" and z["minuten"] == -(-z["liter"] // 1.6) and len(r["zonen"]) == 1
     assert pp.plan(g, {})["zonen"][0]["minuten"] is None
+
+
+def test_szene_fliessebene_je_leitung():
+    sz = _szene_modul()
+    g = {"garten": {"breite": 20.0, "tiefe": 10.0},
+         "elemente": [{"id": "a", "typ": "hochbeet", "x": 2, "y": 1, "b": 4, "t": 2, "drehung": 0, "zone": "z1", "name": "", "pflanzen": []}],
+         "leitungen": [{"id": "h", "art": "haupt", "verlegung": "unter", "punkte": [[0, 0], [10, 5]], "zone": ""},
+                       {"id": "l", "art": "zone", "verlegung": "ober", "punkte": [[10, 5], [18, 8]], "zone": "z1"}],
+         "zonen": [{"id": "z1", "name": "Z", "ventil": ""}]}
+    kat = {"hochbeet": {"typ": "hochbeet", "name": "Hochbeet", "art": "flaeche"}}
+    svg = sz.render(g, kat, "sommer")["svg"]
+    # je Leitung eine unsichtbare Fließ-Ebene: „*“ für die Hauptleitung, die Zone für die Zonenleitung
+    assert svg.count('class="gaflow"') == 2
+    assert 'data-z="*" style="display:none"' in svg and 'data-z="z1" style="display:none"' in svg
+    assert 'class="gafl"' in svg
+    # im Winter gibt es keine Fließ-Ebene
+    assert 'class="gaflow"' not in sz.render(g, kat, "winter")["svg"]
