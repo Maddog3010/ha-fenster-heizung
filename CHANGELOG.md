@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b54] - 2026-12-15
+
+Vierundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 27. Düngerdosierer und Winterfest-Assistent aus dem Konzept.
+
+### Neu
+- **Düngerdosierer:** Unter Anlage › Dünger lässt sich eine Dosierpumpe einrichten (Zonen, Wochentage, Start nach dem Zonenstart, Dosierdauer, Leistung in ml je Sekunde, Kanister). Dosiert wird einmal je Lauf, nur solange die Zone läuft; danach wird mit klarem Wasser nachgespült. Stoppt die Zone, geht die Pumpe sofort aus. Der Kanisterstand wird vom Verbrauch gerechnet oder von einem Sensor gelesen, bei wenig Rest kommt eine Meldung. Ausgeschaltet, bis du ihn selbst einschaltest. Bitte nur nach der Anleitung des Düngers dosieren.
+- **Winterfest-Assistent:** Unter Anlage › Winterfest führt eine Prüfliste mit zehn Schritten durch das Entleeren (Hahn, Pumpe, Entleerventile, Filter, Tropfschläuche, Regner, Zisterne, Sensoren, Winterpause). Der Stand wird gespeichert und gilt je Jahr; Schritte lassen sich als „trifft nicht zu“ markieren.
+- Neuer Befehl `garten_winterfest`. `garten_opts` kennt jetzt `duenger`.
+
+### Geändert
+- Modul 10 bleibt Beta.
+
 ## [2026.12.2b53] - 2026-12-14
 
 Dreiundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 26. Pflanzplan und Gewächshaus-Klima aus dem Konzept.
