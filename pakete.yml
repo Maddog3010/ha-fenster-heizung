@@ -24,7 +24,7 @@
 
 stand: 2026-12-15
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.11
+main: 2026.12.1.10
 beta: 2026.12.2b44
 next: 2026.12.2n91
 
@@ -795,22 +795,6 @@ pakete:
     schon_in_main: [.github/workflows/worker-update.yml]   # die Update-Action liegt schon auf main (d9785e6)
     hinweis: Betrifft nur den Ordner statistik-worker; Veröffentlichen mit „npx wrangler deploy“ macht der Entwickler selbst (Migrationen je Build beachten).
     weglassen: Der Worker bleibt auf dem Stand von Build 20; die Integration ändert sich nicht.
-
-  - id: hotfix-1-11-kleine-fixes
-    name: "Hotfix 2026.12.1.11: Automarken, „Läuft dauerhaft“ (Modul 4), Akku-Schwelle je Melder, Startempfehlung Modul 16, Hausfluss-Sperre, Preisdiagramm Modul 14"
-    art: funktion
-    modul: alle
-    kanal: beide
-    versionen: [2026.12.1.11]
-    commits:
-      main: ["107934f", "4330630"]
-    braucht: []
-    ruhend: []
-    risiko: gering
-    ab_werk: an
-    getestet: 2026-12-13
-    status: in-main (2026.12.1.11)
-    hinweis: NOCH NICHT in beta und next – vor dem nächsten Stabil-Release dorthin übernehmen, sonst fehlt es in 2026.12.2.
 
   - id: m10-umbau-garten
     name: "Modul 10 Garten – Umbau Teile 1 bis 34 (Karte als Szene, Baukasten, Anbau, Hydraulik, Zeitplan nach Pflanzenbedarf)"
