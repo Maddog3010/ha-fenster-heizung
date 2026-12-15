@@ -284,6 +284,176 @@ def im_zeitraum(span: list[int] | None, monat: int) -> bool:
     return a <= monat <= b if a <= b else monat >= a or monat <= b
 
 
+# ---- Mischkultur: gute und ungünstige Nachbarn (Richtwerte aus der Anbaupraxis, sie hängen von Boden und Sorte ab)
+MISCHKULTUR_GUT: tuple[tuple[str, str, str], ...] = (
+    ("tomate", "basilikum", "Basilikum hält Schädlinge fern und passt im Geschmack"),
+    ("tomate", "moehre", "Möhren lockern den Boden, beide nutzen verschiedene Schichten"),
+    ("tomate", "petersilie", "Petersilie schützt den Boden und stört Schädlinge"),
+    ("tomate", "knoblauch", "Knoblauch wirkt gegen Pilzkrankheiten"),
+    ("tomate", "salat", "Salat beschattet den Boden und hält ihn feucht"),
+    ("paprika", "basilikum", "Basilikum hält Blattläuse fern"),
+    ("gurke", "dill", "Dill fördert die Gurken und lockt Nützlinge an"),
+    ("gurke", "erbse", "Erbsen binden Stickstoff, die Gurken nutzen ihn"),
+    ("gurke", "zwiebel", "Zwiebeln halten Schädlinge fern"),
+    ("gurke", "salat", "Salat beschattet den Boden"),
+    ("moehre", "zwiebel", "Zwiebelgeruch vertreibt die Möhrenfliege, Möhrenduft die Zwiebelfliege"),
+    ("moehre", "lauch", "Lauch vertreibt die Möhrenfliege"),
+    ("moehre", "radieschen", "Radieschen markieren die Reihe, bis die Möhren keimen"),
+    ("moehre", "salat", "Salat beschattet den Boden"),
+    ("moehre", "schnittlauch", "Schnittlauch vertreibt Schädlinge"),
+    ("kohlrabi", "salat", "Salat deckt den Boden, beide wachsen flach"),
+    ("kohlrabi", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("weisskohl", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("weisskohl", "dill", "Dill lockt Nützlinge an"),
+    ("brokkoli", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("blumenkohl", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("rosenkohl", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("gruenkohl", "sellerie", "Sellerie hält Kohlweißlinge fern"),
+    ("erdbeere", "knoblauch", "Knoblauch wirkt gegen Grauschimmel"),
+    ("erdbeere", "schnittlauch", "Schnittlauch schützt vor Pilzkrankheiten"),
+    ("erdbeere", "salat", "Salat deckt den Boden"),
+    ("erdbeere", "spinat", "Spinat deckt den Boden"),
+    ("kartoffel", "buschbohne", "Bohnen halten den Kartoffelkäfer fern und binden Stickstoff"),
+    ("mais", "stangenbohne", "Die Bohne rankt am Mais und liefert Stickstoff"),
+    ("mais", "kuerbis", "Der Kürbis deckt den Boden zwischen den Maispflanzen"),
+    ("mais", "gurke", "Die Gurke rankt am Mais"),
+    ("salat", "radieschen", "Radieschen sind schnell fertig, bevor der Salat Platz braucht"),
+    ("spinat", "radieschen", "Radieschen sind schnell fertig"),
+    ("lauch", "sellerie", "Beide halten Schädlinge voneinander fern"),
+    ("lauch", "erdbeere", "Lauch schützt die Erdbeeren"),
+    ("aubergine", "buschbohne", "Bohnen binden Stickstoff und halten Schädlinge fern"),
+)
+MISCHKULTUR_SCHLECHT: tuple[tuple[str, str, str], ...] = (
+    ("tomate", "kartoffel", "Beide sind anfällig für Kraut- und Braunfäule und stecken sich an"),
+    ("tomate", "fenchel", "Fenchel hemmt fast alle Nachbarn im Wachstum"),
+    ("tomate", "weisskohl", "Kohl und Tomate konkurrieren um Nährstoffe"),
+    ("buschbohne", "zwiebel", "Zwiebelgewächse hemmen Bohnen"),
+    ("buschbohne", "knoblauch", "Zwiebelgewächse hemmen Bohnen"),
+    ("buschbohne", "lauch", "Zwiebelgewächse hemmen Bohnen"),
+    ("buschbohne", "fenchel", "Fenchel hemmt die Bohnen"),
+    ("stangenbohne", "zwiebel", "Zwiebelgewächse hemmen Bohnen"),
+    ("stangenbohne", "knoblauch", "Zwiebelgewächse hemmen Bohnen"),
+    ("stangenbohne", "lauch", "Zwiebelgewächse hemmen Bohnen"),
+    ("stangenbohne", "fenchel", "Fenchel hemmt die Bohnen"),
+    ("erbse", "zwiebel", "Zwiebelgewächse hemmen Erbsen"),
+    ("erbse", "knoblauch", "Zwiebelgewächse hemmen Erbsen"),
+    ("erbse", "lauch", "Zwiebelgewächse hemmen Erbsen"),
+    ("erbse", "fenchel", "Fenchel hemmt die Erbsen"),
+    ("fenchel", "dill", "Beide kreuzen sich und verlieren ihr Aroma"),
+    ("fenchel", "moehre", "Fenchel und Möhre teilen Schädlinge und Krankheiten"),
+    ("moehre", "dill", "Dill hemmt die Möhren, beide sind Doldenblütler"),
+    ("kartoffel", "gurke", "Gurke und Kartoffel teilen Krankheiten"),
+    ("kartoffel", "kuerbis", "Kürbis und Kartoffel konkurrieren stark um Nährstoffe"),
+    ("gurke", "radieschen", "Radieschen konkurrieren mit der Gurke und vertragen sich schlecht"),
+    ("salat", "petersilie", "Salat und Petersilie hemmen sich"),
+    ("weisskohl", "erdbeere", "Kohl und Erdbeere hemmen sich"),
+    ("zwiebel", "erbse", "Zwiebelgewächse hemmen Erbsen"),
+)
+
+
+def mischkultur(keys: list[str]) -> dict[str, list[dict[str, str]]]:
+    """Gute und ungünstige Nachbarn unter den Pflanzen eines Beetes. Unbekannte und eigene Pflanzen sind neutral."""
+    ks = sorted({k for k in keys if k in PFLANZEN})
+    s = set(ks)
+    out: dict[str, list[dict[str, str]]] = {"gut": [], "schlecht": []}
+    for tab, ziel in ((MISCHKULTUR_GUT, "gut"), (MISCHKULTUR_SCHLECHT, "schlecht")):
+        seen: set[tuple[str, str]] = set()
+        for a, b, why in tab:
+            if a in s and b in s and (a, b) not in seen and (b, a) not in seen:
+                seen.add((a, b))
+                out[ziel].append({"a": a, "b": b, "na": PFLANZEN[a]["name"], "nb": PFLANZEN[b]["name"], "grund": why})
+    return out
+
+
+# ---- Eigene Pflanzen: im Garten gespeichert (Feld „eigene“), Schlüssel beginnen mit „x_“
+EIGEN_MAX = 30
+_HEX = __import__("re").compile(r"^#[0-9a-fA-F]{6}$")
+_EID = __import__("re").compile(r"^x_[a-z0-9_]{1,20}$")
+
+
+def _monat_span(v: Any, name: str, strict: bool) -> list[int] | None:
+    if v in (None, "", []):
+        return None
+    try:
+        a, b = int(v[0]), int(v[1])
+        if not (1 <= a <= 12 and 1 <= b <= 12):
+            raise ValueError
+        return [a, b]
+    except (TypeError, ValueError, IndexError, KeyError):
+        if strict:
+            raise ValueError(f"{name}: zwei Monate von 1 bis 12 erwartet") from None
+        return None
+
+
+def clean_eigene_pflanze(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Eine eigene Pflanze. Fehler werden als ValueError gemeldet, der Aufrufer macht daraus die Fehlermeldung des Gartens."""
+    if not isinstance(raw, dict):
+        raise ValueError("Eigene Pflanze: Objekt erwartet")
+    key = raw.get("key")
+    if not isinstance(key, str) or not _EID.match(key):
+        raise ValueError("Eigene Pflanze: Kennung muss mit x_ beginnen (Kleinbuchstaben, Ziffern, Unterstrich)")
+    name = str(raw.get("name") or "").strip()[:40]
+    if not name:
+        raise ValueError("Eigene Pflanze: bitte einen Namen angeben")
+    art = raw.get("art") if raw.get("art") in ARTEN else "gemuese"
+    zehrer = raw.get("zehrer") if raw.get("zehrer") in ZEHRER else "mittel"
+    licht = raw.get("licht") if raw.get("licht") in LICHT else "sonne"
+    try:
+        wasser = int(raw.get("wasser", 2))
+        abstand = int(raw.get("abstand", 40))
+    except (TypeError, ValueError):
+        if strict:
+            raise ValueError("Eigene Pflanze: Wasserstufe und Abstand als Zahl angeben") from None
+        wasser, abstand = 2, 40
+    if strict and not (1 <= wasser <= 3 and 10 <= abstand <= 1000):
+        raise ValueError("Eigene Pflanze: Wasserstufe 1 bis 3, Abstand 10 bis 1000 cm")
+    bild = raw.get("bild") if raw.get("bild") in BILDER else "blatt"
+    farbe = raw.get("farbe") if isinstance(raw.get("farbe"), str) and _HEX.match(raw["farbe"]) else "#4ade80"
+    sorten = [str(s).strip()[:40] for s in (raw.get("sorten") or []) if str(s).strip()][:10] if isinstance(raw.get("sorten"), list) else []
+    return {"key": key, "name": name, "art": art, "bild": bild, "farbe": farbe, "zehrer": zehrer, "licht": licht,
+            "wasser": max(1, min(3, wasser)), "abstand": max(10, min(1000, abstand)),
+            "aussaat": _monat_span(raw.get("aussaat"), "Aussaat", strict), "pflanzung": _monat_span(raw.get("pflanzung"), "Pflanzung", strict),
+            "ernte": _monat_span(raw.get("ernte"), "Ernte", strict), "sorten": sorten,
+            "pflege": str(raw.get("pflege") or "").strip()[:300], "erntehinweis": str(raw.get("erntehinweis") or "").strip()[:200], "eigen": True}
+
+
+def clean_eigene(raw: Any, strict: bool = True) -> list[dict[str, Any]]:
+    """Liste eigener Pflanzen. Streng: Fehler werfen ValueError. Nachsichtig: Kaputtes fällt weg."""
+    if raw in (None, []):
+        return []
+    if not isinstance(raw, list):
+        if strict:
+            raise ValueError("Eigene Pflanzen: Liste erwartet")
+        return []
+    if strict and len(raw) > EIGEN_MAX:
+        raise ValueError(f"Eigene Pflanzen: höchstens {EIGEN_MAX}")
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw[:EIGEN_MAX]:
+        try:
+            c = clean_eigene_pflanze(item, strict)
+        except ValueError:
+            if strict:
+                raise
+            continue
+        if c["key"] in seen or c["key"] in PFLANZEN:
+            if strict:
+                raise ValueError("Eigene Pflanze: Kennung doppelt")
+            continue
+        seen.add(c["key"])
+        out.append(c)
+    return out
+
+
+def alle_pflanzen(garten: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """Katalog plus die eigenen Pflanzen dieses Gartens."""
+    out = dict(PFLANZEN)
+    for e in (garten or {}).get("eigene") or []:
+        if isinstance(e, dict) and e.get("key"):
+            out[e["key"]] = e
+    return out
+
+
 QUELLE = (
     "Eigene Zusammenstellung nach allgemein üblichen Anbauangaben für Mitteleuropa (Freiland). Die Werte sind Richtwerte "
     "und hängen von Lage, Sorte, Boden und Wetter ab."

@@ -69,7 +69,7 @@
       next();
     }
   }
-  _gaPKat() { const o = {}; ((this._g2 || {}).pflanzen || []).forEach((p) => { o[p.key] = p; }); return o; }
+  _gaPKat() { const o = {}; this._gaPAlle().forEach((p) => { o[p.key] = p; }); return o; }
   /* Zustand einer Pflanze im aktuellen Monat */
   _gaPSt(p, m) {
     if (this._gaPIn(p.ernte, m)) return { k: "ernte", t: "Ernte jetzt", c: "#4ade80", o: 0 };
@@ -187,21 +187,21 @@
     } else {
       const arten = Object.keys(meta.arten || {});
       const fb = `<div class="gakbar" role="group" aria-label="Art"><button class="${art ? "" : "on"}" data-act="gaxkba" data-k="">Alle</button>${arten.map((k) => `<button class="${art === k ? "on" : ""}" data-act="gaxkba" data-k="${esc(k)}">${esc(meta.arten[k])}</button>`).join("")}</div>`;
-      const lst = (raw.pflanzen || []).filter((p) => !art || p.art === art);
+      const lst = this._gaPAlle().filter((p) => !art || p.art === art);
       body = `${fb}<div class="gapg">${lst.map((p) => this._gaPCard(p, meta, null)).join("")}</div><div class="mut sm" style="margin-top:10px">${lst.length} Pflanzen · ${lst.reduce((n, p) => n + p.sorten.length, 0)} Sorten. ${esc(meta.quelle || "")} Wo kein Foto geladen ist, steht eine Zeichnung.</div>${this._gaQKarte()}`;
     }
     return `<div class="card"><h2>${ic("drop", 18)}Anbau${leer ? ` <span class="gasmr">Beispiel</span>` : ""}</h2>${leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div class="mut">Das ist ein Beispielgarten. Sobald du eigene Elemente anlegst, siehst du hier deinen Anbau.</div></div>` : ""}${chips}${sw}${body}</div>`;
   }
   /* Im Baukasten: Abschnitt „Das wächst hier“ am gewählten Element */
   _gaKPForm(e, k) {
-    const E = this._g2E, raw = this._g2 || {}, kat = raw.pflanzen || [], meta = raw.pflanzen_meta || {};
+    const E = this._g2E, raw = this._g2 || {}, kat = this._gaPAlle(), meta = raw.pflanzen_meta || {};
     if (!(k && (k.art === "flaeche" || k.art === "pflanze" || e.typ === "gewaechshaus"))) return "";
     const pf = E.pf = E.pf || { pflanze: "", sorte: "", menge: 1, gesaet: "" }, by = {};
     kat.forEach((p) => { by[p.key] = p; });
     const list = (e.pflanzen || []).map((x, i) => { const p = by[x.pflanze]; return `<div class="gapitem">${p ? this._gaPBild(p, 28) : ""}<span><b>${esc(p ? p.name : x.pflanze)}</b>${x.sorte ? ` · ${esc(x.sorte)}` : ""} <span class="mut">${x.menge}×</span></span><button class="btn2" data-act="gaxkpdel" data-i="${i}" aria-label="Entfernen">✕</button></div>`; }).join("");
     const opts = Object.keys(meta.arten || {}).map((a) => `<optgroup label="${esc(meta.arten[a])}">${kat.filter((p) => p.art === a).map((p) => `<option value="${esc(p.key)}"${p.key === pf.pflanze ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
     const cur = by[pf.pflanze], full = (e.pflanzen || []).length >= GA2_MAX_PF;
-    return `<div class="gapform"><b>Das wächst hier</b>${list || `<span class="mut sm">Noch nichts eingetragen.</span>`}
+    return `<div class="gapform"><b>Das wächst hier</b>${list || `<span class="mut sm">Noch nichts eingetragen.</span>`}${this._gaMk((e.pflanzen || []).map((x) => x.pflanze))}
       <label>Pflanze<select data-f="gaxkpsel"><option value="">Pflanze wählen …</option>${opts}</select></label>
       <label>Sorte (eigene sind erlaubt)<input data-f="gaxkpsorte" list="gapsl" maxlength="40" value="${esc(pf.sorte)}" placeholder="${cur ? esc(cur.sorten[0]) : "erst Pflanze wählen"}"><datalist id="gapsl">${cur ? cur.sorten.map((s) => `<option value="${esc(s)}"></option>`).join("") : ""}</datalist></label>
       <div class="gakgrid"><label>Menge<input data-f="gaxkpmenge" type="number" min="1" max="999" step="1" value="${esc(pf.menge)}"></label><label>Gesät oder gesetzt am<input data-f="gaxkpdat" type="date" value="${esc(pf.gesaet)}"></label></div>

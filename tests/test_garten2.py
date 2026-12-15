@@ -737,3 +737,41 @@ def test_szene_fliessebene_je_leitung():
     assert 'class="gafl"' in svg
     # im Winter gibt es keine Fließ-Ebene
     assert 'class="gaflow"' not in sz.render(g, kat, "winter")["svg"]
+
+
+def test_eigene_pflanzen_und_mischkultur():
+    pf = sys.modules["garten2_t.pflanzen"]
+    pp = sys.modules["garten2_t.pflanzplan"]
+    ok = {"key": "x_wasabi", "name": "Wasabi", "art": "gemuese", "zehrer": "mittel", "licht": "halb", "wasser": 3, "abstand": 30, "ernte": [9, 11], "pflege": "Schattig und feucht."}
+    c = pf.clean_eigene([ok])
+    assert c[0]["key"] == "x_wasabi" and c[0]["wasser"] == 3 and c[0]["ernte"] == [9, 11] and c[0]["eigen"] is True
+    for bad in ([dict(ok, key="tomate")], [dict(ok, key="x_wasabi"), dict(ok, key="x_wasabi")], [dict(ok, name="")], [dict(ok, wasser=7)], [dict(ok, ernte=[0, 13])], "x"):
+        with pytest.raises(ValueError):
+            pf.clean_eigene(bad)
+    assert pf.clean_eigene([dict(ok, wasser=7), ok], strict=False)[0]["wasser"] == 3     # beim Laden fällt Kaputtes still weg oder wird begrenzt
+    # im Garten: eigene Pflanze darf auf ein Beet, nur wenn sie im Garten angelegt ist
+    g = gut()
+    g["elemente"].append({"id": "e3", "typ": "hochbeet", "x": 1.0, "y": 1.0, "b": 2.4, "t": 1.2, "pflanzen": [{"pflanze": "x_wasabi", "menge": 2}]})
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    g["eigene"] = [ok]
+    s = p.clean_garten(g)
+    assert s["eigene"][0]["name"] == "Wasabi" and s["elemente"][-1]["pflanzen"][0]["pflanze"] == "x_wasabi"
+    assert p.clean_garten(s)["eigene"] == s["eigene"]      # nochmal prüfen ändert nichts
+    # nachsichtig: ein kaputtes Pflanzen-Objekt lässt das Beet bestehen
+    lax = p.clean_garten(dict(g, eigene=[{"key": "falsch"}]), strict=False)
+    assert "eigene" not in lax and lax["elemente"][-1]["pflanzen"] == []
+    # Wasserplan kennt die eigene Pflanze (Stufe 3 bei 30 cm: 0,3 m² x 8 mm)
+    pl = pp.plan(s)
+    z = next(b for b in pl["beete"] if b["id"] == "e3")["zeilen"][0]
+    assert z["name"] == "Wasabi" and z["stufe"] == 3 and z["summe"] == 1.4
+    # Mischkultur: nur Katalogpflanzen, eigene sind neutral
+    m = pf.mischkultur(["tomate", "basilikum", "kartoffel", "x_wasabi", "gibts_nicht"])
+    assert [(x["a"], x["b"]) for x in m["gut"]] == [("tomate", "basilikum")]
+    assert [(x["a"], x["b"]) for x in m["schlecht"]] == [("tomate", "kartoffel")]
+    assert pf.mischkultur([]) == {"gut": [], "schlecht": []}
+    # jedes Paar der Tabellen nennt nur Pflanzen des Katalogs, und kein Paar steht in beiden Listen
+    for a, b, why in pf.MISCHKULTUR_GUT + pf.MISCHKULTUR_SCHLECHT:
+        assert a in pf.PFLANZEN and b in pf.PFLANZEN and why
+    gut_s = {frozenset((a, b)) for a, b, _ in pf.MISCHKULTUR_GUT}
+    assert not any(frozenset((a, b)) in gut_s for a, b, _ in pf.MISCHKULTUR_SCHLECHT)

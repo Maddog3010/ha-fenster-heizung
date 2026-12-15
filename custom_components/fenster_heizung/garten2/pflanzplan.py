@@ -11,14 +11,14 @@ import math
 from typing import Any
 
 from .katalog import KATALOG
-from .pflanzen import PFLANZEN
+from .pflanzen import PFLANZEN, alle_pflanzen
 
 MM_JE_STUFE = {1: 2.0, 2: 5.0, 3: 8.0}       # Millimeter pro Tag im Hochsommer (1 mm = 1 l je m²)
 
 
-def bedarf_je_pflanze(key: str) -> float:
+def bedarf_je_pflanze(key: str, katalog: dict[str, dict[str, Any]] | None = None) -> float:
     """Liter pro Tag für eine Pflanze."""
-    p = PFLANZEN.get(key)
+    p = (katalog or PFLANZEN).get(key)
     if p is None:
         return 0.0
     flaeche = min(2.0, (max(10, p["abstand"]) / 100.0) ** 2)      # Bäume: nur der Wurzelbereich am Tropfring zählt
@@ -28,6 +28,7 @@ def bedarf_je_pflanze(key: str) -> float:
 def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> dict[str, Any]:
     """Je Beet die Pflanzen mit Stückzahl, Liter je Pflanze und Summe; je Zone der Tagesbedarf und die Laufzeit."""
     soll_lpm = soll_lpm or {}
+    katalog = alle_pflanzen(garten)
     zonen = {z["id"]: z for z in garten.get("zonen") or []}
     beete, je_zone = [], {}
     for e in garten.get("elemente") or []:
@@ -36,10 +37,10 @@ def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> di
             continue
         rows = []
         for item in pf:
-            p = PFLANZEN.get(item.get("pflanze"))
+            p = katalog.get(item.get("pflanze"))
             if p is None:
                 continue
-            je = bedarf_je_pflanze(p["key"])
+            je = bedarf_je_pflanze(p["key"], katalog)
             menge = int(item.get("menge", 1))
             rows.append({"pflanze": p["key"], "name": p["name"], "sorte": item.get("sorte", ""), "menge": menge, "je_tag": je,
                          "summe": round(je * menge, 1), "stufe": p["wasser"]})
