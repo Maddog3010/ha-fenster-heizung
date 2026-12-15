@@ -2,6 +2,38 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2] - 2026-12-15
+
+Stabile Version mit den Neuerungen aus den Betas 2026.12.2b1 bis b45. Dazu gehört alles aus den Hotfixes 2026.12.1.1 bis 2026.12.1.11, die schon in Stabil stecken.
+
+### Neu
+- **Modul 8 · KEBA KeContact direkt (auch SolarEdge EV Charger):** Modul 8 spricht die Wallbox direkt an, mit „Jetzt freigeben“ und einem Hinweis, die Home-Assistant-Integration „KEBA KeContact“ zu entfernen. Dazu die Info „Welche Wallbox passt?“ und vier Messwerte in Home Assistant: Ladeleistung, Energie dieser Ladung, Zählerstand und „Auto angesteckt“
+- **Modul 8 · Laden unterwegs:** Ladungen an fremden Säulen lassen sich von Hand eintragen und ändern, werden in Home Assistant gespeichert und zählen in der Ladestatistik mit. Dazu Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung und „Anpassen“ für die Statistik
+- **Modul 20 · Alle Einträge:** Die Fahrtkosten zeigen alle Einträge mit Filter nach Fahrzeug, Art und Jahr, Summen je Monat und Bearbeiten
+- **Modul 16 · Eigene Prognose:** Neue Quelle mit Wetter von Open-Meteo, bis zu 8 Anlagen mit mehreren Flächen und optional lernender Verschattung
+- **Modul 3 · Sparschwein 2.0:** Genauer gerechnet und aufgeschlüsselt, auch für die Zeit vor der Aufzeichnung in Home Assistant
+- **Modul 9 und 10 · Wetterstation:** Regen-Melder (nass/trocken) und Regenmenge in mm; Modul 10 rechnet damit den gemessenen Regen
+- **Modul 14 · Stromtarif ist Stabil 1.0**
+- **Alle Module · Start-Knopf:** Ein Tipp in der Kopfleiste führt zurück zur Startseite
+- **Fernschalter:** Umfragen und Versions-Meldung lassen sich ohne neues Release abschalten (`GET /v1/flags`). Ohne erreichbaren Server bleibt der zuletzt bekannte Stand gültig
+- **Modul 8 · Automarken:** Škoda, Tesla, Hyundai, Kia, Renault, Cupra, Seat, Volvo, Polestar, Opel, Ford und Porsche; bei „Andere“ eine eigene Marke
+- **Modul 4 · „Läuft dauerhaft, nicht verschiebbar“:** Je Gerät einstellbar, solche Geräte bekommen keine Verschiebe-Empfehlung
+- **Startseite · Akku-Schwelle je Melder:** 5, 10, 15 oder 20 % je Akku, am Hinweis auch „Erst ab 5 %“
+
+### Geändert
+- **Modul 16 · Startempfehlung:** erscheint nur, wenn die erwartete Sonnenmenge mindestens die Hälfte des Bedarfs je Lauf deckt
+- **Hausfluss (Modul 19):** Ohne Sponsor-Schlüssel ist der Schalter ausgegraut und mit „Nur für Sponsoren“ beschriftet
+- **Modul 14 · Preisdiagramm:** „Normal“ ist graublau, „Sonne“ bleibt gold
+
+### Behoben
+- **Modul 19 · Strom-Reiter:** wackelt beim Nachladen nicht mehr
+- **Modul 3 · Sparschwein:** Die Auswahl „In Betrieb seit“ klappt nicht mehr zu
+- **Modul 9 · Lab Wäsche-Wetter:** nutzt Regen-Melder, Regenmesser und Wind-Sensor aus Modul 9
+
+### Hinweise
+- **Noch in der Beta:** Haus-Akte, Raumsensor ans Thermostat und Ventilöffnung, Anwesenheit nach Kalender. Modul 10 bleibt die Konzept-Seite
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.2n92] - 2026-12-15
 
 Zweiundneunzigste Vorabversion (next) nach Stabil 2026.12.1: die kleinen Verbesserungen aus dem Hotfix 2026.12.1.11 (Automarken, Dauerverbraucher, Akku-Schwelle, Startempfehlung, Hausfluss-Sperre, Preisfarben).
@@ -1127,6 +1159,97 @@ Next-Version (nur Sponsor Max) auf Basis von `2026.12.1n21`, jetzt mit dem Stand
 ### Hinweise
 - Wer `2026.12.1` (stabil) schon eingespielt hat, kommt über dieses Update zurück zu next.
 
+## [2026.12.1.11] - 2026-12-13
+
+Hotfix für Stabil 2026.12.1: sechs kleine Verbesserungen aus der Rückmeldung eines Testers.
+
+### Neu
+- **Modul 8 · Automarken:** Škoda, Tesla, Hyundai, Kia, Renault, Cupra, Seat, Volvo, Polestar, Opel, Ford und Porsche stehen zusätzlich zur Auswahl. Bei „Andere“ lässt sich eine eigene Marke eintragen (bis 20 Zeichen).
+- **Modul 4 · „Läuft dauerhaft, nicht verschiebbar“:** Je Gerät einstellbar. Solche Geräte (Kühlschrank, Pumpe, Router) bekommen keine Verschiebe-Empfehlung mehr und zählen nicht in die Tarif-Fenster. Läuft ein Gerät im Schnitt länger als 20 Stunden am Stück, schlägt die App die Einstellung selbst vor.
+- **Startseite · Akku-Schwelle je Melder:** Statt der festen 15 % lässt sich je Akku eine eigene Schwelle wählen (5, 10, 15 oder 20 %), z. B. für NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen. Direkt am Hinweis gibt es „Erst ab 5 %“. „Nie melden“ gilt weiterhin dauerhaft je Akku.
+
+### Geändert
+- **Modul 16 · Startempfehlung:** Eine Empfehlung für Waschmaschine, Trockner, Spülmaschine, Auto oder Boiler erscheint nur noch, wenn die erwartete Sonnenmenge mindestens die Hälfte des Bedarfs je Lauf deckt (mindestens 0,5 kWh). Sonst entfällt der Hinweis „gut für Waschen und Laden“.
+- **Hausfluss (Modul 19):** Ohne Sponsor-Schlüssel ist der Schalter ausgegraut und mit „Nur für Sponsoren“ beschriftet. Ein Tipp öffnet weiterhin den Sponsor-Dialog.
+- **Modul 14 · Preisdiagramm:** „Normal“ ist jetzt graublau, „Sonne“ bleibt gold. Die Legende nennt „Sonne (Modul 16)“.
+
+## [2026.12.1.10] - 2026-12-13
+
+Hotfix für Stabil 2026.12.1, nach der Rückmeldung eines Testers mit zwei Balkonkraftwerken und dynamischem Tarif.
+
+### Behoben
+- **Modul 16 · mehrere Anlagen:** Zwei Forecast.Solar-Einträge (zwei Balkonkraftwerke) zählten nur dann beide, wenn beide im Energie-Dashboard unter „Solar“ standen. Stand dort nur einer, zeigte Modul 16 nur dessen Wert (z. B. 0,3 statt etwa 0,7 kWh). Jetzt zählen weitere Anlagen desselben Dienstes mit. Anlagen anderer Dienste (z. B. Solcast) bleiben draußen, weil sie dasselbe Dach doppelt zählen könnten. Wer die Anlagen von Hand wählt, behält seine Auswahl
+- **Modul 4 · Gerätestrom mit dynamischem Preis:** Die Kosten je Gerät und die Ersparnis wurden mit dem Festpreis aus den Haus-Werten gerechnet, auch wenn in Modul 14 ein dynamischer Tarif (Tibber oder Preis-Sensor, z. B. Octopus in Viertelstunden) läuft. Jetzt gilt: ein in den Haus-Werten gewählter Preis-Sensor, sonst der aktuelle Preis aus Modul 14, sonst der Festpreis. Fehlt der Preis für eine Viertelstunde, gilt für sie der Festpreis. Auch der Speicher-Mischpreis, der Coach und der Wächter nutzen jetzt diesen Preis. Bereits gespeicherte Tageswerte bleiben unverändert
+- **Modul 14 · „Lohnt sich dein Tarif?“:** Ohne eigenen Vergleichspreis wurde gegen den Standardwert aus den Haus-Werten gerechnet, und schon am ersten Tag standen „Mehrkosten“ da. Jetzt erscheint das Ergebnis erst, wenn ein eigener Vergleichspreis eingetragen ist und mindestens 7 Tage Daten vorliegen. Davor zeigt die Karte „Tag x von 7“ und einen Hinweis. Die Kachel „Gespart im Monat“ und der Sensor „Ersparnis Monat“ bleiben bis dahin leer
+
+## [2026.12.1.9] - 2026-12-12
+
+Ergänzung für Stabil 2026.12.1: Die Versions-Statistik meldet die Sponsor-Stufe, das Dashboard zählt Sponsoren.
+
+### Neu
+- **Versions-Statistik · Sponsor-Stufe (Schema 4):** Die anonyme Meldung enthält ein Feld mehr: `tier` mit genau einem der drei Wörter `none`, `sponsor` oder `max`. Kein Name, kein Schlüssel, kein GitHub-Konto. Tagesschlüssel aus dem Adventskalender und der Entwickler-Zugang zählen nicht mit. Der Dialog „Gesendete Daten“ und die Datenschutz-Erklärung zeigen das Feld.
+- **Statistik-Worker Build 20 · Sponsor-Zahlen:** Im Reiter Versionen stehen jetzt die Anzahl der Sponsor- und Sponsor-Max-Installationen (mit Zugängen und Abgängen der Woche), der Sponsor-Anteil, wie viele Sponsor-Max die next-Version nutzen, die Stufen-Balken inklusive „noch keine Angabe“ und ein 12-Wochen-Verlauf mit CSV-Export. Nur Zahlen, nie eine Kennung. Vor dem Veröffentlichen einmal `migrate-build20.sql` ausführen.
+
+## [2026.12.1.8] - 2026-12-11
+
+Hotfix für Stabil 2026.12.1: Bilder im Support-Chat auch in Safari.
+
+### Behoben
+- **Support-Chat · Bild anhängen in Safari:** Auf iPhone, iPad und Mac öffnete sich zwar die Bildauswahl, das gewählte Bild kam aber nicht im Chat an. Das Auswahlfeld hängt jetzt kurz im Dokument, so wie Safari es braucht. Gleich behoben beim CSV-Import in Modul 8 und bei den Grundriss-Paketen
+
+## [2026.12.1.7] - 2026-12-11
+
+Hotfix für Stabil 2026.12.1: Ring in den Kacheln von Modul 16.
+
+### Behoben
+- **Modul 16 · Ring in den Kacheln:** Am Handy saß der Fortschrittsring in „Heute erzeugt“ und „Treffsicherheit“ zu klein und nach links oben verrutscht über dem Bild. Er umschließt das Bild jetzt sauber
+- **Statistik-Server (Build 18, im Ordner statistik-worker):** Fehler zählen unter der Version, in der sie wirklich auftraten – ein behobener Fehler galt sonst als „wieder da“, wenn er noch in der alten Version passiert war und erst der nächste Tagesbericht die neue Version trug. Außerdem nimmt der Server jetzt auch next-Versionen an (Statistik, Fehlerberichte, Fehlerprotokoll, Umfragen). Wird mit `npx wrangler deploy` veröffentlicht; an der Integration selbst ändert sich dadurch nichts
+
+## [2026.12.1.6] - 2026-12-10
+
+Hotfix für Stabil 2026.12.1.
+
+### Behoben
+- **Messwerk · Außentemperatur der Räume:** Nutzten Räume einen anderen Außenfühler als das Haus, kam je Raum eine eigene Meldung „… weicht vom Haus ab“. Bei zwei gleich benannten Sensoren (z. B. eine Wetterstation über zwei Integrationen) stand dort „Ecowitt WS90 Temperatur statt Ecowitt WS90 Temperatur“, und die vielen Meldungen verdrängten andere Hinweise. Jetzt kommt ein gemeinsamer Hinweis mit den Raumnamen; gleich benannte Sensoren werden mit ihrer Entitäts-ID gezeigt
+- **Haus › Wetterquelle:** Bei Außentemperatur stand „Automatisch“, obwohl ein Sensor gewählt war, wenn dessen Name kein „Außen“, „Outdoor“ o. Ä. enthielt (z. B. „Ecowitt WS90 Temperatur“). Der gewählte Sensor steht jetzt immer in der Auswahl, angeboten werden alle Temperatursensoren (Wetterstationen zuerst); gleich benannte Sensoren tragen ihre Entitäts-ID. Beim Wind-Sensor ebenso
+
+## [2026.12.1.5] - 2026-12-10
+
+Hotfix für Stabil 2026.12.1.
+
+### Behoben
+- **Modul 20 · Energie-Dashboard-Check (1.6 Build 5):** Die Einspeisevergütung (`sensor.strom_waerme_abrechnung_verguetung_einspeisung`) stand in der Karte „Home Assistant & Energie-Dashboard“ immer auf „nicht genutzt“, obwohl sie im Energie-Dashboard als Einspeisepreis eingetragen war. Neuere Home-Assistant-Versionen speichern den Einspeisepreis als `entity_energy_price_export` am Netz-Eintrag; das wird jetzt erkannt, ebenso ein fester Einspeisepreis
+
+## [2026.12.1.4] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: Fenster-offen-Benachrichtigung ohne Fehlerbericht bei fehlendem Dienst.
+
+### Behoben
+- **Modul 1 · Fenster-offen-Benachrichtigung:** War im Raum ein Benachrichtigungsdienst gewählt, den es nicht mehr gibt (z. B. nach dem Neueinrichten der Handy-App heißt `notify.mobile_app_…` anders), brach das Senden mit „ServiceNotFound“ ab und erzeugte einen Fehlerbericht. Der fehlende Dienst wird jetzt übersprungen, die übrigen Dienste bekommen die Nachricht weiter. Im Raum erscheint ein Hinweis, den Dienst in den Raum-Einstellungen neu zu wählen
+
+## [2026.12.1.3] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: Zeitreise in Modul 19 und Kacheln mit langem Text.
+
+### Behoben
+- **Modul 19 · Zeitreise und Neue Ansicht:** Die Knöpfe „‹“, „›“, „Heute“ und „Tag abspielen“ reagierten nicht, ebenso die Umschalter in „Blick nach vorn“ sowie Verschieben und Zurücksetzen der Kreise beim Anordnen. Die Klicks wurden nicht an Modul 19 weitergegeben – jetzt funktionieren alle
+- **Startseite · Kacheln mit langem Text:** Seit der letzten Korrektur lief ein langer Text wie „−104 € Nachzahlung erwartet“ (Abrechnung) über den Kachelrand hinaus. Die Korrektur gilt jetzt nur noch für Zahlen neben einer Grafik, lange Texte brechen wieder um
+
+## [2026.12.1.2] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: Kopfleiste am Handy wieder deckend.
+
+### Behoben
+- **Kopfleiste am Handy deckend:** Mit den Sponsor-Farbthemen „Meer“ und „Abend“ war die Kopfleiste halb durchsichtig. Seit sie unterhalb der Statusleiste stehen bleibt (2026.12.1.1), schienen Inhalte beim Scrollen deutlich durch, und am iPhone wurden Diagramm-Säulen sogar darüber gezeichnet. Die Kopfleiste hat jetzt eine feste Grundfarbe unter dem Farbverlauf, liegt immer obenauf, und der Streifen unter der Statusleiste ist in Hintergrundfarbe gefüllt. Am Desktop ändert sich nichts
+
+## [2026.12.1.1] - 2026-12-09
+
+Hotfix für Stabil 2026.12.1: zwei Anzeigefehler am Handy.
+
+### Behoben
+- **Kopfleiste am iPhone (HA-App):** Beim Scrollen blieb die Kopfleiste halb unter der Statusleiste (Uhrzeit, Akku) stehen, und Inhalte schienen durch. Sie bleibt jetzt unterhalb der Statusleiste stehen, der Streifen darüber ist in Kopfleisten-Farbe gefüllt. Am Desktop ändert sich nichts
+- **Startseite · Werte in Kacheln vollständig:** Werte wie „14 Räume“, „0,4 kW“ oder „43,2 ct“ wurden neben einer Grafik mit „…“ abgeschnitten. Der Wert steht jetzt immer ganz da, die Grafik daneben wird bei Bedarf kleiner
+
 ## [2026.12.1] - 2026-12-07
 
 Erstes Update im Dezember 2026. Ausgewählte Teile aus den Testversionen `2026.12.1b1` bis `2026.12.1b51`: Modul 19 Hausfluss mit neuer Ansicht und Fluss-Rechner im Backend, Speicherkosten in Modul 4, Ausbau von Modul 17, weitere Preis-Positionen in Modul 20 und zwei Verbesserungen in Modul 1. Enthält alle Korrekturen aus `2026.11.5.1` bis `2026.11.5.9`.
@@ -1230,6 +1353,34 @@ Korrektur zu `2026.11.5`.
 
 ### Behoben
 - **Modul 20 · Abrechnungen:** Was du im Vertragsdialog (und in den anderen Dialogen von Modul 20) gerade tippst, ging verloren, wenn sich im Hintergrund die Daten aktualisierten. Eingaben werden jetzt sofort gemerkt, und das Feld mit dem Cursor bleibt beim Neuaufbau aktiv.
+
+## [2026.11.5] - 2026-11-30
+
+Die neue stabile Version nach 38 Testversionen: Tablet-Modus neu aufgebaut, Modul 0 „Haus & Grundriss“ ausgebaut, Zusatzheizung bei Frost, Rückmeldung zu gemeldeten Fehlern und Umfragen. Enthält alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.14.
+
+### Neu
+- **Tablet-Modus neu aufgebaut:** Alle Module passen ohne Scrollen auf eine Seite, mit einer Leiste an der Seite (hochkant unten), Reitern je Modul und einer Startseite. Dazu Ruhebilder (Uhr, Energie, Hausfluss, Wetter-Szene bei Warnung), Nachtruhe mit Zeitraum, wählbare Startseite, Display-Schalter auch als Licht (zum Beispiel Kiosk Satellite) und neue Tablet-Einstellungen.
+- **Modul 0 · Haus & Grundriss (Beta):** Baukasten im Vollbild mit Werkzeugleiste, Katalog mit Suche und Favoriten (96 Gegenstände), Spiegeln, Ausrichten, Material und Farbe, Hilfslinien, Böden und Raumhöhe mit Dachschräge. Vorlagen zum Start (Wohnung, Reihenhaus, Doppelhaushälfte, Bungalow), Suche „Wo ist …?“, Notfallplan zum Drucken, Nebengebäude, Keller und Dachboden, Schnitt-Ansicht, Plan-Stil „Karte“, Möbelliste mit CSV und Größen-Varianten. Der Plan verbindet sich mit Rollläden, Luft, Wartung, Gerätestrom, E-Auto, Saugroboter, Kameras und NFC-Tags.
+- **Modul 0 · Sponsor Max:** Zeitreise, Belegung, WLAN-Abdeckung, Leitungen in der Wand mit Wandansicht, Gegenstands-Pakete und Fahrzeuge. Sie sind jetzt Addons unter Einstellungen › Addons und werden bei Bestandsnutzern einmal automatisch installiert.
+- **Modul 1 · Zusatzheizung bei Frost:** Je Elektroheizer wählbar: PV-Überschuss, Frost oder beides. Mit Sicherheitsabfrage, Höchstdauer, Netzleistungs- und Preisgrenze.
+- **Fehlerprotokoll mit Rückmeldung:** Gemeldete Fehler zeigen ihren Status (offen, in Arbeit, behoben in …). Berichte enthalten Modul und Stelle im Code. Eine alte, nicht neu geladene Seite erzeugt keine falschen Berichte mehr, und nach einem Update erscheint „Neu laden“.
+- **Umfragen:** Der Entwickler kann kurze Fragen stellen. Mitmachen ist freiwillig, zwei Schalter in Einstellungen › System › Umfragen.
+- **Neues Icon „Flammen-Blitz“** und neues Banner, README neu sortiert.
+- **Hintergrundbilder als Dateien:** Die Etagenbilder von Modul 0 liegen als Dateien im Ordner `.storage/fenster_heizung_bg`. Der Plan-Speicher bleibt klein, vorhandene Bilder werden automatisch übernommen.
+
+### Geändert
+- Modul 1 ordnet Plan-Räume auch über Sensoren und Bereiche zu, wenn der Name nicht passt.
+
+### Behoben
+- **Modul 0 · Hintergrundbilder:** Ein Bild verlässt den Plan-Speicher erst, wenn seine Datei sicher geschrieben ist. Nicht mehr genutzte Dateien bleiben 30 Tage liegen.
+- **Modul 0 · Heizkörper und Fenster:** Länge und Tiefe eines Heizkörpers sowie der zweite Kontakt für die Kippstellung gehen beim Speichern nicht mehr verloren.
+- **Modul 0 · Raum-Sensoren:** Das Ein- und Ausschalten ist nur Administratoren erlaubt.
+- **Modul 20 Abrechnungen:** Absturz bei der Eingabe im Vertragsdialog (aus 2026.11.4.14).
+- Alle Korrekturen aus 2026.11.4.6 bis 2026.11.4.13 (siehe unten).
+
+### Hinweis
+- Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen). Deine Einstellungen bleiben erhalten.
+- Der Tablet-Modus und die Zusatzheizung bei Frost sind im Browser mit Beispieldaten und mit simuliertem Home Assistant getestet, noch nicht auf einem echten Tablet oder mit einem echten Heizer. Die Zusatzheizung schaltet einen Elektroheizer auch ohne Aufsicht ein: nur Geräte nutzen, die der Hersteller dafür freigibt, und an der Steckdose zusätzlich ein automatisches Aus einstellen.
 
 ## [2026.12.1n21] - 2026-12-06
 
@@ -2447,6 +2598,104 @@ Erste Testversion für 2026.11.5 (Branch `beta`). Hotfixes der stabilen Version 
 
 ### Geändert
 - Die Datenschutz-Hinweise beim Einschalten von Fehlerberichten und Versions-Statistik nennen die neuen Angaben. „Was wird gesendet?“ zeigt den Bericht genau so, auch die leere Tages-Meldung.
+
+## [2026.11.4.14] - 2026-11-30
+
+Korrektur: Absturz bei der Eingabe im Vertragsdialog von Modul 20 Abrechnungen.
+
+### Behoben
+- **Modul 20 Abrechnungen:** Beim Eingeben im Vertragsdialog (Abschläge je Jahr oder Monat, weitere Anlagen bei Einspeisung) konnte „TypeError: Cannot read properties of undefined“ auftreten, wenn der Dialog schon einen neuen Vertrag hielt, aber noch Felder des vorherigen Standes zeigte. Solche Felder werden jetzt übergangen. Gefunden über das Fehlerprotokoll (Fehler-ID 2bc327e21b6d).
+
+## [2026.11.4.13] - 2026-11-27
+
+Neuer Auftritt: neues Icon, neues Banner und ein neu sortiertes README.
+
+### Geändert
+- **Neues Icon „Flammen-Blitz“:** im Marketplace, unter Geräte & Dienste, bei Updates und im Kopf jeder Seite, auch im Tablet-Modus. Mit eigenen Dateien für das dunkle Design und neuem Logo.
+- **Neues Symbol in der Seitenleiste:** Haus mit Blitz.
+- **README und Banner:** Überblick und Installation stehen jetzt oben, Sponsor und YouTube am Ende.
+- Unter **Versionen & Updates** steht unten „Strom & Wärme · von MADDOG3010“.
+
+### Behoben
+- **Handy:** Die Punkte über dem Ä in „STROM & WÄRME“ im Seitenkopf sind nicht mehr abgeschnitten.
+
+### Hinweis
+- Nach dem Update Home Assistant neu starten und die Seite neu laden (in der App die App ganz schließen). Das Icon im Marketplace kann eine Weile brauchen, bis es sich ändert.
+
+## [2026.11.4.12] - 2026-11-27
+
+Korrektur: Alte, nicht neu geladene Seiten erzeugen keine falschen Fehlerberichte mehr.
+
+### Behoben
+- **Fehlerprotokoll:** Nach einem Update läuft eine offene Seite (Wandtablet, App, Browser-Tab) mit der alten Oberfläche weiter, bis sie neu geladen wird. Ihre Fehler, zum Beispiel „Maximum call stack size exceeded“ beim Neuaufbau, erschienen dann unter der neuen Version, obwohl sie längst behoben sind. Die Oberfläche schickt jetzt ihre eigene Version mit. Passt sie nicht zur installierten, wird die Meldung nicht eingetragen.
+
+### Neu
+- **Hinweis „Update installiert“:** Weicht die Version der geöffneten Seite von der installierten ab (beim Öffnen und nach jedem Neustart von Home Assistant geprüft), erscheint unten „Neu laden“. Im Tablet-Modus lädt die Seite einmal von selbst neu, nie während einer Eingabe oder bei offenem Fenster.
+
+### Hinweis
+- Seiten mit älterem Code (bis 2026.11.4.11) zeigen den Hinweis noch nicht. Nach diesem Update bitte einmal neu laden.
+
+## [2026.11.4.11] - 2026-11-26
+
+Korrektur: Die Einstellungen fragen bei fehlenden Messwerk-Daten nicht mehr ununterbrochen neu an.
+
+### Behoben
+- **Einstellungen / Messwerk:** Lieferte das Messwerk keine Daten (z. B. kurz nach dem Neustart), fragte die Einstellungsseite ununterbrochen neu an. Jetzt wartet sie 10 Sekunden bis zum nächsten Versuch.
+
+## [2026.11.4.10] - 2026-11-26
+
+Korrektur: Fehlt beim Speichern eines Raums etwas, zeigt Strom & Wärme jetzt, wo.
+
+### Behoben
+- **Raum-Dialog:** Fehlt ein Fenstersensor oder ein Thermostat, steht das jetzt direkt am Feld, und der Dialog springt dorthin. Vorher kam nur eine Meldung beim Speichern.
+- **Fehlerprotokoll:** Hinweise zu Eingaben (z. B. fehlendes Gerät, ungültige Uhrzeit, Raum hat schon einen Elektroheizer) zählen nicht mehr als Programmfehler.
+
+## [2026.11.4.9] - 2026-11-26
+
+Korrektur der Akku-Hinweise auf der Startseite.
+
+### Behoben
+- **Speicher werden nicht mehr als schwache Batterie gemeldet.** Ausgenommen sind Sensoren von `battery_sim` und die als Batterie-Ladestand oder beim E-Auto eingetragenen Sensoren.
+- **Auf „Später“ gestellte Akkus verdrängen keinen anderen mehr** aus den höchstens drei Akku-Hinweisen.
+
+### Neu
+- **„Nie melden“ am Akku-Hinweis** (nur Admin, gilt für alle Geräte). Wieder einschalten unter Einstellungen › Darstellung › Startseite mit „Wieder melden“.
+
+## [2026.11.4.8] - 2026-11-25
+
+Korrektur von drei gemeldeten Fehlern.
+
+### Behoben
+- **Modul 1: Lehnt ein Thermostat einen Befehl ab** (z. B. „Unable to communicate with the device“), versucht Strom & Wärme es nach 10 und nach 60 Sekunden noch einmal – nicht, wenn inzwischen ein neuer Befehl kam, das Gerät verstellt wurde oder die Heizung aus ist. Erst nach dem dritten Fehlversuch steht es in der Gerätediagnose. Als Programmfehler wird es nicht mehr gemeldet, auch beim Elektroheizer.
+- **„RangeError: Maximum call stack size exceeded“** (zwei Meldungen): Die Korrektur aus 2026.11.4.7 reichte nicht, wenn ein Zusatz außerhalb von Strom & Wärme dieselbe Befehlsfunktion ebenfalls umhüllt. Jetzt verändert das Dashboard das Home-Assistant-Objekt gar nicht mehr. Nach dem Update die Seite neu laden, auch in länger offenen Browser-Tabs.
+- **Fehlerprotokoll:** Anzeigefehler meldet jetzt immer die zuletzt aktive Seite.
+
+## [2026.11.4.7] - 2026-11-25
+
+Korrektur eines gemeldeten Fehlers und Modul 0 (v0.12 Build 4): Fenster im Grundriss genauer.
+
+### Geändert
+- **Fenster: Breite und Höhe.** Neben der Breite hat jedes Fenster jetzt auch eine Höhe (Grundriss bearbeiten → Fenster antippen). Vorgabe: 1,20 m, bodentief 2,20 m, Dachfenster 1,00 m. Breite × Höhe steht auch im Hinweis beim Darüberfahren.
+- **Rollladen bei jedem Fenster:** „Rollladen“ ist jetzt ein eigener Schalter statt einer eigenen Fensterart – also auch **bodentief mit Rollladen** oder Dachfenster mit Rollladen. Fenster, die bisher „mit Rollladen“ waren, behalten ihren Rollladen und gelten als normales Fenster.
+
+### Behoben
+- **„RangeError: Maximum call stack size exceeded“ nach längerer Laufzeit (vor allem in der App auf iPhone und iPad).** Das Fehlerprotokoll legt einen Umschlag um die Befehle des Dashboards, um fehlgeschlagene Befehle zu erkennen. Home Assistant baut sein Verbindungsobjekt aber bei jeder Zustandsänderung neu auf – dabei kam jedes Mal ein weiterer Umschlag um den vorigen dazu. Nach Stunden lagen Tausende ineinander, und ein Befehl brach mit diesem Fehler ab (z. B. beim Speichern oder Laden einer Ansicht). Jetzt gibt es genau einen Umschlag. Ein Test prüft das mit 50.000 Neuaufbauten.
+- **Modul 9 · Wetterkarte:** Ein Bild, das beim Neuzeichnen schon entfernt war, löste einen Folgefehler aus („Cannot read properties of null“).
+
+## [2026.11.4.6] - 2026-11-25
+
+Korrekturen für Modul 8 (v1.0.2) und Modul 0 (v0.12 Build 3).
+
+### Behoben
+- **Modul 8: „Wallbox reagiert nicht – der Befehl „16 A“ kam nach 3 Versuchen nicht an“ mehrmals in der Nacht.** Übernahm die go-e einen Befehl nicht sofort, wurde er in jedem Takt (alle 10 Sekunden) neu gesendet – im Verlauf standen dann Dutzende gleiche „16 A“-Einträge, und jede neue Runde schickte wieder eine Meldung aufs Handy. Jetzt:
+  - Derselbe Befehl wird erst nach 8 Sekunden wiederholt, ab dem 3. Versuch nur noch jede Minute, „Laden aus“ (z. B. am Ladelimit) weiter alle 8 Sekunden.
+  - Die Meldung aufs Handy kommt höchstens alle 3 Stunden und nennt, was die Wallbox stattdessen meldet (z. B. „meldet weiter 10 A, Höchststrom in der go-e-App 10 A“).
+  - Modul 8 verlangt nie mehr Strom, als die go-e selbst zulässt (Höchststrom in der go-e-App und Ladekabel) – ein solcher Befehl könnte nie ankommen. Steht einmal im Verlauf.
+- **Modul 8: „Wallbox von Hand umgestellt“ direkt nach „Befehl jetzt übernommen“.** Kam ein Befehl verspätet an, wurde der nächste Vergleich mit einem älteren Wunsch als Handumstellung gewertet und die Regelung pausierte 30 Minuten. Jetzt gilt der bestätigte Stand als eigener Stand, und zwei Minuten danach wird keine Handumstellung erkannt.
+- **Modul 0: Der Zaun verschob sich immer wieder.** Gedrehte Elemente (z. B. ein Zaun mit ↻ 90° am Grundstücksrand) werden um ihre Mitte gedreht; gespeichert wird aber die ungedrehte linke obere Ecke. Bei einem langen Zaun liegt die weit außerhalb des Plans – sie wurde beim Speichern auf den Rand begrenzt, und der Zaun sprang bei jedem Speichern ein Stück. Jetzt muss nur die Mitte im Plan liegen. Außerdem bleibt beim Ändern von Breite, Tiefe oder „Normgröße“ die Mitte an ihrem Platz (vorher wuchs das Element nach rechts unten und wanderte, wenn es gedreht war), und das Sichtfeld des Baukastens rechnet gedrehte Elemente richtig ein.
+  Die Markierung eines gedrehten Elements war außerdem ungedreht (ein senkrechter Zaun wurde als waagerechter Strich mit Anfasser markiert) – jetzt liegt sie genau auf dem Element; die Größe gedrehter Elemente ändert man über Breite und Tiefe.
+  Bereits verschobene Zäune bitte einmal an ihren Platz ziehen und speichern – danach bleiben sie dort.
+- **Modul 8 · „Heute“: Eine Ladung, die gestern Abend begonnen hat und noch läuft, fehlte** („0 Ladungen“, „Heute wurde noch nicht geladen“, obwohl kWh gezählt waren). Sie erscheint jetzt als „gestern 21:15 – jetzt“.
 
 ## [2026.11.4.5] - 2026-11-24
 

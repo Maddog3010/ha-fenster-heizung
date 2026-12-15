@@ -31,6 +31,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     "wishes": (EINFACH, "Wünsche: eigener Zufallscode und Zwischenspeicher, vom Server nachladbar"),
     "surveys": (EINFACH, "Umfragen und Antworten, vom Server nachladbar"),
     "support": (EINFACH, "Support-Zustand"),
+    "fernschalter": (EINFACH, "Fernschalter: zuletzt bekannter Stand der abgeschalteten Funktionen, vom Server nachladbar"),
     "verlauf": (EINFACH, "Entscheidungs-Protokoll, ändert sich ständig"),
     "wallbox_log": (EINFACH, "Protokoll der Wallbox-Entscheidungen"),
     "wasser_cfgbak": (EINFACH, "ist selbst die Sicherung von Modul 2"),
