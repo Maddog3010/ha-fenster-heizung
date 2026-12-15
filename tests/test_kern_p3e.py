@@ -1,4 +1,4 @@
-"""Kern (P3e): Garten (10), Sicherheit (11), Wartung (15), Anwesenheit, Entfeuchter, Wächter, Autopilot, Add-ons, Coach, Briefing und Messwerk bieten ihre Daten an, nur lesend."""
+"""Kern (P3e): Sicherheit (11), Wartung (15), Anwesenheit, Entfeuchter, Wächter, Autopilot, Add-ons, Coach, Briefing und Messwerk bieten ihre Daten an, nur lesend."""
 from __future__ import annotations
 
 import importlib.util
@@ -62,39 +62,6 @@ def _register():
 def _hass(reg=None):
     d = {"kern": types.SimpleNamespace(register=reg, next_erlaubt=lambda: True)} if reg is not None else {}
     return types.SimpleNamespace(data={"fenster_heizung": d})
-
-
-# ---------------------------------------------------------------- Garten (Modul 10)
-def test_kern_bietet_garten():
-    G = _lade("garten.py")
-    pkg = types.ModuleType("fhp3e")  # die Kern-Anmeldung importiert DOMAIN erst beim Aufruf
-    pkg.__path__ = [str(ROOT)]
-    const = types.ModuleType("fhp3e.const")
-    const.DOMAIN = "fenster_heizung"
-    sys.modules.update({"fhp3e": pkg, "fhp3e.const": const})
-    reg = _register()
-    m = G.GartenManager.__new__(G.GartenManager)
-    m.hass = _hass(reg)
-    t = time.time()
-    m.st = {"zones": [{"id": "z1", "name": "Rasen", "kind": "lawn"}, {"id": "z2", "name": "Beet", "kind": "bed"}], "pause_until": t + 3600, "liters": {}}
-    m.runs = {"z1": {"until": t + 120, "start": t}}
-    m.queue = [{"zid": "z2"}]
-    m._now_local = lambda: NOW
-    m._winter_now = lambda: False
-    m._rain24 = lambda nl: 1.5
-    m._kern_anmelden()
-    assert reg.anbieter("garten.zonen") == ["garten"] and reg.anbieter("garten.status") == ["garten"]
-    z = reg.frage("garten.zonen").wert
-    assert z[0]["laeuft"] and 100 <= z[0]["rest_s"] <= 120 and not z[0]["eingereiht"]
-    assert not z[1]["laeuft"] and z[1]["eingereiht"]
-    s = reg.frage("garten.status").wert
-    assert s["winter"] is False and s["regen24"] == 1.5 and s["liter"]["today"] == 0 and s["pause_bis"] > t
-    m.st["pause_until"] = 0
-    assert reg.frage("garten.status").wert["pause_bis"] is None
-    m.st["zones"] = []
-    assert not reg.frage("garten.zonen").ok and not reg.frage("garten.status").ok
-    sys.modules.pop("fhp3e", None)
-    sys.modules.pop("fhp3e.const", None)
 
 
 # ---------------------------------------------------------------- Sicherheit (Modul 11)

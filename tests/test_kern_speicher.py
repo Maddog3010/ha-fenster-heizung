@@ -26,6 +26,8 @@ _RE = re.compile(r'\b(SafeStore|Store)\(\s*[\w.]+\s*,\s*[\w.]+\s*,\s*(f?)"([^"]+
 def _gefunden():
     out = []
     for p in CC.rglob("*.py"):
+        if p.name == "garten_abbau.py":
+            continue  # räumt nur alte Speicher von Modul 10 auf, kein eigener Speicher
         for m in _RE.finditer(p.read_text(encoding="utf-8")):
             klasse, f, name = m.groups()
             if klasse == "Store" and p.name == "backup.py":

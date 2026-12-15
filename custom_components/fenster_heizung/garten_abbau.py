@@ -39,7 +39,7 @@ async def async_abbau(hass: HomeAssistant) -> None:
     try:
         if await marke.async_load():
             return
-        raw = await Store(hass, 1, f"{DOMAIN}_garten").async_load()
+        raw = await Store(hass, 1, f"{DOMAIN}_{ALT[0]}").async_load()
         for e in _entitaeten(raw):
             s = hass.states.get(e)
             if s is not None and s.state == "on":
