@@ -1331,3 +1331,77 @@ def test_klima_schaltet_und_sperrt_nebel():
         await m.async_opts(klima=[])
         assert m.st["klima"] == []
     _run(go())
+
+
+# ---- Build 40: Düngerdosierer und Winterfest-Assistent ----
+def test_duenger_reine_funktionen():
+    mod = _manager()[0]
+    c = mod.clean_duenger({"on": True, "pumpe": "switch.dg", "zonen": ["z1"], "ab_s": 60, "dauer_s": 30, "spuel_min": 3})
+    run = {"start": 1000, "until": 1000 + 600, "test": False}
+    assert not mod.duenger_jetzt(c, run, 1030, 0, True)                        # zu früh
+    assert mod.duenger_jetzt(c, run, 1070, 0, True)
+    assert not mod.duenger_jetzt(c, run, 1000 + 600 - 200, 0, True)            # keine Zeit mehr zum Nachspülen
+    assert not mod.duenger_jetzt(c, {**run, "dg": True}, 1070, 0, True) and not mod.duenger_jetzt(c, {**run, "test": True}, 1070, 0, True)
+    assert not mod.duenger_jetzt(c, run, 1070, 0, False)                       # Fluss stimmt nicht
+    assert not mod.duenger_jetzt({**c, "tage": [1]}, run, 1070, 0, True) and not mod.duenger_jetzt({**c, "rest_l": 0.0}, run, 1070, 0, True)
+    for bad in ({"on": True}, {"pumpe": "light.x"}, {"tage": [7]}, {"dauer_s": 2}):
+        try:
+            mod.clean_duenger(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+
+
+def test_duenger_dosiert_einmal_und_stoppt_mit_der_zone():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a"})
+        hass.st["switch.dg"] = "off"
+        try:
+            await m.async_opts(duenger={"on": True, "pumpe": "switch.a", "zonen": [a["id"]]})
+            raise AssertionError("Zonen-Ventil als Dosierpumpe")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(duenger={"on": True, "pumpe": "switch.dg", "zonen": [a["id"]], "ab_s": 30, "dauer_s": 20, "ml_s": 5, "kanister_l": 5, "rest_l": 5})
+        await m.async_start_run(a["id"], 20)
+        m.runs[a["id"]]["start"] -= 40
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "on" and m._dg is not None and m.snapshot()["duenger"]["laeuft"]
+        m._dg["bis"] = time.time() - 1
+        m._dg["start"] = m._dg["bis"] - 20
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "off" and m._dg is None and abs(m.st["duenger"]["rest_l"] - 4.9) < 0.01
+        assert "Dünger 100 ml" in m.st["log"][-1]["why"]
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "off"                                   # nur einmal je Lauf
+        # neuer Lauf, Stopp der Zone schaltet die Pumpe sofort ab
+        await m.async_stop_run(a["id"])
+        await m.async_start_run(a["id"], 20)
+        m.runs[a["id"]]["start"] -= 40
+        await m._tick(None)
+        assert hass.st["switch.dg"] == "on"
+        await m.async_stop_run(a["id"])
+        assert hass.st["switch.dg"] == "off" and m._dg is None
+    _run(go())
+
+
+def test_winterfest_assistent():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        r = await m.async_winterfest()
+        assert r["jahr"] and len(r["schritte"]) == 10 and r["done"] == {}
+        r = await m.async_winterfest("hahn", True)
+        assert "hahn" in r["done"]
+        r = await m.async_winterfest("pumpe", na=True)
+        assert r["na"] == ["pumpe"]
+        r = await m.async_winterfest("hahn", False)
+        assert "hahn" not in r["done"]
+        try:
+            await m.async_winterfest("gibtsnicht", True)
+            raise AssertionError("unbekannt")
+        except mod.GartenFehler:
+            pass
+        await m.async_winterfest("filter", True)
+        r = await m.async_winterfest(neu=True)
+        assert r["done"] == {} and r["na"] == [] and m.snapshot()["winterfest"]["schritte"][0]["id"] == "letzter"
+    _run(go())
