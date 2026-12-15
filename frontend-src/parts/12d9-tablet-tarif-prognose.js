@@ -112,7 +112,7 @@
     const S = this._sp(), adm = this._admin(), set = adm ? `<button class="btn2" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Quelle wählen</button>` : "";
     if (!this._spD) return this._tm2None("sun", "Prognose wird geladen …");
     if (S.error) return this._tm2None("alert", "Die Prognose konnte nicht geladen werden.");
-    if (!S.found) return `<div class="card empty tm2none">${ic("sun", 44)}<div>Noch keine Prognose da.</div><small>Wähle die Quelle, am einfachsten die Integration Forecast.Solar.</small>${set}</div>`;
+    if (!S.found) return `<div class="card empty tm2none">${ic("sun", 44)}<div>Noch keine Prognose da.</div><small>Wähle die Quelle: Forecast.Solar oder die „Eigene Prognose“ ohne Konto.</small>${set}</div>`;
     const C = this._spCalc(), t = this._tm2Tab("sp");
     return t === "acc" ? this._tm2SpAcc(C) : t === "sites" ? this._tm2SpSites(C) : this._tm2SpNow(C);
   }

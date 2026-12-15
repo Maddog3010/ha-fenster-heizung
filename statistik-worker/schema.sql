@@ -35,3 +35,17 @@ CREATE TABLE IF NOT EXISTS err_logs(rid TEXT PRIMARY KEY, day TEXT NOT NULL, ts 
 CREATE INDEX IF NOT EXISTS err_logs_day ON err_logs(day);
 -- Build 16: Screenshots in Umfragen
 CREATE TABLE IF NOT EXISTS survey_images(id TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
+
+-- Build 25: Rangliste der Erfolge (freiwillig, Zufallskennung nur für die Rangliste; ohne Meldung 12 Monate lang wird der Eintrag gelöscht)
+CREATE TABLE IF NOT EXISTS rang(rid TEXT PRIMARY KEY, name TEXT NOT NULL, nkey TEXT NOT NULL, nclient TEXT NOT NULL DEFAULT '', nfix INTEGER NOT NULL DEFAULT 0, nflag INTEGER NOT NULL DEFAULT 0,
+  punkte INTEGER NOT NULL, erfolge INTEGER NOT NULL, geheim INTEGER NOT NULL DEFAULT 0, stufen TEXT NOT NULL, tier TEXT NOT NULL, start TEXT NOT NULL, version TEXT NOT NULL,
+  erst INTEGER NOT NULL, zuletzt INTEGER NOT NULL, versteckt INTEGER NOT NULL DEFAULT 0, verdacht INTEGER NOT NULL DEFAULT 0, geprueft INTEGER NOT NULL DEFAULT 0, gesperrt INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rang_punkte ON rang(punkte DESC);
+CREATE INDEX IF NOT EXISTS rang_nkey ON rang(nkey);
+
+-- Build 27: Wochenwerte der Rangliste (für „Aufsteiger des Monats“ und den Pfeil beim Platz; 12 Monate)
+CREATE TABLE IF NOT EXISTS rang_wk(rid TEXT NOT NULL, wk TEXT NOT NULL, p0 INTEGER NOT NULL, p1 INTEGER NOT NULL, PRIMARY KEY(rid, wk));   -- je Woche (Montag): Punkte bei der ersten und der letzten Meldung
+
+-- Build 28: Schlüssel-Zentrale – geprüfter Sponsor-Nachweis je Installation (nie das Token, nie der Schlüssel; kid = "k0042" oder "g<GitHub-Nummer>")
+CREATE TABLE IF NOT EXISTS rang_k(rid TEXT PRIMARY KEY, kid TEXT NOT NULL DEFAULT '', kstate TEXT NOT NULL DEFAULT '', kinfo TEXT NOT NULL DEFAULT '', kbis TEXT NOT NULL DEFAULT '', kts INTEGER NOT NULL DEFAULT 0, kwechsel INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rang_k_kid ON rang_k(kid);

@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .verlauf import WHO
+from .away_logic import clean_away
 from .backup import SafeStore
 from .eingabe import EingabeFehler
 from .const import (
@@ -245,6 +246,27 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             mc["cost"] = round(float(m3["cost"]))
         if isinstance(m3.get("since"), str) and re.fullmatch(r"\d{4}-\d{2}", m3["since"]):
             mc["since"] = m3["since"]
+        num_ok = lambda v, hi: isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= hi  # noqa: E731
+        if num_ok(m3.get("feed"), 100):
+            mc["feed"] = round(float(m3["feed"]), 2)
+        if num_ok(m3.get("run"), 100_000):
+            mc["run"] = round(float(m3["run"]))
+        if m3.get("bat") is False:
+            mc["bat"] = False
+        if isinstance(m3.get("py"), dict):  # Sparschwein: Bezugspreis je Jahr (ct/kWh)
+            pyc = {str(y): round(float(v), 2) for y, v in list(m3["py"].items())[:40] if re.fullmatch(r"(19|20)\d{2}", str(y)) and num_ok(v, 200)}
+            if pyc:
+                mc["py"] = pyc
+        if isinstance(m3.get("pre"), dict):  # Sparschwein: Jahreswerte vor der Aufzeichnung (kWh)
+            prc = {}
+            for y, v in list(m3["pre"].items())[:40]:
+                if re.fullmatch(r"(19|20)\d{2}", str(y)) and isinstance(v, dict) and num_ok(v.get("pv"), 1_000_000):
+                    o = {"pv": round(float(v["pv"]))}
+                    if isinstance(v.get("exp"), (int, float)) and not isinstance(v.get("exp"), bool) and 0 <= v["exp"] <= 1_000_000:
+                        o["exp"] = round(float(v["exp"]))
+                    prc[str(y)] = o
+            if prc:
+                mc["pre"] = prc
         if mc:
             out["m3"] = mc
     hsx = raw.get("hsx")  # Sponsor-Extra W7: Haus-Stil und Himmel-Thema (Modul 1 und 3)
@@ -1200,6 +1222,33 @@ async def ws_wb_get(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], mgr.snapshot() if mgr is not None else {"cfg": None, "ok": False})
 
 
+async def _away_store(hass: HomeAssistant) -> tuple[Any, dict[str, Any]]:
+    store = hass.data.setdefault(DOMAIN, {})
+    if "away" not in store:
+        s = SafeStore(hass, 1, f"{DOMAIN}_away")
+        store["away_store"] = s
+        store["away"] = clean_away(await s.async_load())
+    return store["away_store"], store["away"]
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/away_get"})
+@websocket_api.async_response
+async def ws_away_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    _, data = await _away_store(hass)
+    connection.send_result(msg["id"], {"ok": True, **data})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/away_set", vol.Required("data"): dict})
+@websocket_api.async_response
+async def ws_away_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    s, _ = await _away_store(hass)
+    data = clean_away(msg["data"])
+    hass.data[DOMAIN]["away"] = data
+    await s.async_save(data)
+    connection.send_result(msg["id"], {"ok": True, **data})
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wb_set", vol.Required("cfg"): dict})
 @websocket_api.async_response
@@ -1220,6 +1269,18 @@ async def ws_wb_test(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Wallbox ist noch nicht bereit")
         return
     connection.send_result(msg["id"], await mgr.async_test(msg["ip"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wb_keba_test", vol.Required("ip"): str, vol.Optional("free", default=False): bool})
+@websocket_api.async_response
+async def ws_wb_keba_test(hass: HomeAssistant, connection, msg: dict) -> None:
+    """KEBA KeContact: Verbindung testen, auf Wunsch vorher freigeben („Jetzt freigeben“)."""
+    mgr = hass.data.get(DOMAIN, {}).get("wallbox")
+    if mgr is None:
+        connection.send_error(msg["id"], "not_ready", "Wallbox ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], await mgr.async_keba_test(msg["ip"], msg["free"]))
 
 
 @websocket_api.require_admin
@@ -2852,7 +2913,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
-        ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_wb_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
+        ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,

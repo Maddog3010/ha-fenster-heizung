@@ -110,6 +110,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "ev_plug": {
+        "name": "Car plugged in"
+      }
+    },
     "switch": {
       "enabled": {
         "name": "Window control active"
@@ -193,6 +198,15 @@
       },
       "ev_sun": {
         "name": "Solar share of charging"
+      },
+      "ev_power": {
+        "name": "Wallbox charging power"
+      },
+      "ev_session": {
+        "name": "Energy this session"
+      },
+      "ev_total": {
+        "name": "Wallbox total energy"
       },
       "tf_price": {
         "name": "Electricity price now"

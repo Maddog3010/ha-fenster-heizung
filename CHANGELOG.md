@@ -2,6 +2,38 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2] - 2026-12-15
+
+Stabile Version mit den Neuerungen aus den Betas 2026.12.2b1 bis b45. Dazu gehört alles aus den Hotfixes 2026.12.1.1 bis 2026.12.1.11, die schon in Stabil stecken.
+
+### Neu
+- **Modul 8 · KEBA KeContact direkt (auch SolarEdge EV Charger):** Modul 8 spricht die Wallbox direkt an, mit „Jetzt freigeben“ und einem Hinweis, die Home-Assistant-Integration „KEBA KeContact“ zu entfernen. Dazu die Info „Welche Wallbox passt?“ und vier Messwerte in Home Assistant: Ladeleistung, Energie dieser Ladung, Zählerstand und „Auto angesteckt“
+- **Modul 8 · Laden unterwegs:** Ladungen an fremden Säulen lassen sich von Hand eintragen und ändern, werden in Home Assistant gespeichert und zählen in der Ladestatistik mit. Dazu Kilometerstand je Ladung, Hinweis bei Kilometer-Sprung und „Anpassen“ für die Statistik
+- **Modul 20 · Alle Einträge:** Die Fahrtkosten zeigen alle Einträge mit Filter nach Fahrzeug, Art und Jahr, Summen je Monat und Bearbeiten
+- **Modul 16 · Eigene Prognose:** Neue Quelle mit Wetter von Open-Meteo, bis zu 8 Anlagen mit mehreren Flächen und optional lernender Verschattung
+- **Modul 3 · Sparschwein 2.0:** Genauer gerechnet und aufgeschlüsselt, auch für die Zeit vor der Aufzeichnung in Home Assistant
+- **Modul 9 und 10 · Wetterstation:** Regen-Melder (nass/trocken) und Regenmenge in mm; Modul 10 rechnet damit den gemessenen Regen
+- **Modul 14 · Stromtarif ist Stabil 1.0**
+- **Alle Module · Start-Knopf:** Ein Tipp in der Kopfleiste führt zurück zur Startseite
+- **Fernschalter:** Umfragen und Versions-Meldung lassen sich ohne neues Release abschalten (`GET /v1/flags`). Ohne erreichbaren Server bleibt der zuletzt bekannte Stand gültig
+- **Modul 8 · Automarken:** Škoda, Tesla, Hyundai, Kia, Renault, Cupra, Seat, Volvo, Polestar, Opel, Ford und Porsche; bei „Andere“ eine eigene Marke
+- **Modul 4 · „Läuft dauerhaft, nicht verschiebbar“:** Je Gerät einstellbar, solche Geräte bekommen keine Verschiebe-Empfehlung
+- **Startseite · Akku-Schwelle je Melder:** 5, 10, 15 oder 20 % je Akku, am Hinweis auch „Erst ab 5 %“
+
+### Geändert
+- **Modul 16 · Startempfehlung:** erscheint nur, wenn die erwartete Sonnenmenge mindestens die Hälfte des Bedarfs je Lauf deckt
+- **Hausfluss (Modul 19):** Ohne Sponsor-Schlüssel ist der Schalter ausgegraut und mit „Nur für Sponsoren“ beschriftet
+- **Modul 14 · Preisdiagramm:** „Normal“ ist graublau, „Sonne“ bleibt gold
+
+### Behoben
+- **Modul 19 · Strom-Reiter:** wackelt beim Nachladen nicht mehr
+- **Modul 3 · Sparschwein:** Die Auswahl „In Betrieb seit“ klappt nicht mehr zu
+- **Modul 9 · Lab Wäsche-Wetter:** nutzt Regen-Melder, Regenmesser und Wind-Sensor aus Modul 9
+
+### Hinweise
+- **Noch in der Beta:** Haus-Akte, Raumsensor ans Thermostat und Ventilöffnung, Anwesenheit nach Kalender. Modul 10 bleibt die Konzept-Seite
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.1.11] - 2026-12-13
 
 Hotfix für Stabil 2026.12.1: sechs kleine Verbesserungen aus der Rückmeldung eines Testers.

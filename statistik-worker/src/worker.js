@@ -11,14 +11,21 @@
 import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
-import { REL_MAX_BODY, REL_CSS, relIngest, relDash } from "./release.js";
+import { REL_MAX_BODY, REL_CSS, relIngest, relDash, kvGet, kvSet } from "./release.js";
+import { detCompute, detHtml, DET_CSS, ghIssue, dbErrIssue } from "./detektiv.js";
+import { radarLoad, radarHtml, RADAR_CSS } from "./radar.js";
+import { RANG_MAX_BODY, RANG_CSS, rangIngest, rangDash, rangCleanup } from "./rang.js";
+import { flagsPublic, flagsDash, FLAGS_CSS } from "./flags.js";
+import { berichtLoad, berichtHtml, BERICHT_CSS } from "./bericht.js";
+import { UPD_MAX_BODY, UPD_CSS, updIngest, updDash, updAuto } from "./update.js";
+import { THEME_VARS, THEME_CSS, THEME_BTN, banHtml, sparkSvg, themeOf } from "./design.js";
 import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } from "./sponsor.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
-import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
+import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 20, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 28, patch: 0, date: "2026-12-12" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
-const banChips = (today) => `<span class="chips">${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
+const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
 export const MODULES = { ww: "2 Warmwasser", en: "3 Energie", gs: "4 Gerätestrom", lu: "5 Lüftung", rb: "6 Rollläden", wp: "7 Wärmepumpe", ev: "8 E-Auto", wx: "9 Wetter", ga: "10 Garten", sf: "11 Sicherheit", pl: "12 Pool & Sauna", bt: "13 Batterie", dt: "14 Stromtarif", wa: "15 Wartung", sp: "16 Prognose", ef: "19 Hausfluss" };
 const MAX_BODY = 1024;
@@ -226,8 +233,8 @@ function haHtml(h) {
   if (!h || !h.base) return '<div class="c"><h2>Home Assistant</h2><div class="u">alle aktiven Installationen</div><div class="empty">Ab Build 6 meldet die Versions-Statistik die Home-Assistant-Version mit (ohne Patch-Stufe).</div></div>';
   const rows = h.rows.slice(0, 10), mx = Math.max(...rows.map((x) => x[1]));
   const svg = `<svg viewBox="0 0 460 ${26 * rows.length}" role="img" aria-label="Home-Assistant-Versionen">${rows.map(([v, n, c], k) => { const w = Math.max(3, (210 * n) / mx), y = k * 26;
-    return `<text x="0" y="${y + 17}" fill="#c3c2b7" font-size="12">${e(v)}</text><rect x="70" y="${y + 4}" width="${f1(w)}" height="16" rx="4" fill="#3987e5"/><text x="${f1(70 + w + 8)}" y="${y + 17}" fill="#f0efec" font-size="12">${n} · ${Math.round((100 * n) / h.base)} %</text><text x="458" y="${y + 17}" fill="#8d8c84" font-size="11" text-anchor="end">${f1(c).replace(".", ",")} % ≥</text>`; }).join("")}</svg>`;
-  return `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Home Assistant</h2><a class="csv" href="/export/ha.csv">CSV</a></div><div class="u">alle aktiven Installationen (30 Tage) · Basis ${h.base}${h.min ? ` · <b style="color:#5eead4">${h.min.p} % auf ${e(h.min.v)} oder neuer</b>` : ""}</div>${svg}<div class="l">rechts: Anteil auf dieser oder neuerer Version – Grundlage für die Mindestversion in hacs.json</div></div>`;
+    return `<text x="0" y="${y + 17}" fill="var(--tx2)" font-size="12">${e(v)}</text><rect x="70" y="${y + 4}" width="${f1(w)}" height="16" rx="4" fill="#3987e5"/><text x="${f1(70 + w + 8)}" y="${y + 17}" fill="var(--tx)" font-size="12">${n} · ${Math.round((100 * n) / h.base)} %</text><text x="458" y="${y + 17}" fill="var(--mut)" font-size="11" text-anchor="end">${f1(c).replace(".", ",")} % ≥</text>`; }).join("")}</svg>`;
+  return `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Home Assistant</h2><a class="csv" href="/export/ha.csv">CSV</a></div><div class="u">alle aktiven Installationen (30 Tage) · Basis ${h.base}${h.min ? ` · <b style="color:var(--acc)">${h.min.p} % auf ${e(h.min.v)} oder neuer</b>` : ""}</div>${svg}<div class="l">rechts: Anteil auf dieser oder neuerer Version – Grundlage für die Mindestversion in hacs.json</div></div>`;
 }
 
 export async function loadAndCompute(DB, todayStr) {
@@ -240,15 +247,15 @@ export async function loadAndCompute(DB, todayStr) {
 
 // ---------------------------------------------------------------- Darstellung (Port von server.py: render)
 const VCOL = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab"];
-const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111110;color:#f0efec;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
 .w{max-width:1100px;margin:0 auto;padding:14px}.ban{background:#0e5f59;border-radius:16px;padding:16px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ban h1{margin:0;font-size:1.35rem}.ban small{color:#bfe9e5;display:block}.chip{background:#134e4a;color:#bfe9e5;border-radius:99px;padding:4px 12px;font-size:.78rem;font-weight:700}
-.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}.c{background:#1a1a19;border:1px solid #3a3a38;border-radius:16px;padding:14px 16px}
-.c .t{color:#c3c2b7;font-size:.82rem}.c .n{font-size:1.9rem;font-weight:800;margin:2px 0}.c .s{color:#8d8c84;font-size:.74rem}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}.c h2{margin:0 0 2px;font-size:1rem}.c .u{color:#8d8c84;font-size:.78rem;margin-bottom:8px}
-.l{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:#c3c2b7;margin-top:6px}.l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.empty{color:#8d8c84;padding:20px 0;text-align:center}.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.chip.dv{background:#0b3f3b;border:1px solid #2a7d76;color:#fff}
-.vk{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}.vh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}.vh h2{margin:0;font-size:1.25rem}svg{max-width:100%;height:auto}.f{color:#8d8c84;font-size:.74rem;margin:12px 2px}`;
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.c .t{color:var(--tx2);font-size:.82rem}.c .n{font-size:1.9rem;font-weight:800;margin:2px 0}.c .s{color:var(--mut);font-size:.74rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}.c h2{margin:0 0 2px;font-size:1rem}.c .u{color:var(--mut);font-size:.78rem;margin-bottom:8px}
+.l{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--tx2);margin-top:6px}.l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.empty{color:var(--mut);padding:20px 0;text-align:center}.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.chip.dv{background:#0b3f3b;border:1px solid #2a7d76;color:#fff}
+.vk{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}.vh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}.vh h2{margin:0;font-size:1.25rem}svg{max-width:100%;height:auto}.f{color:var(--mut);font-size:.74rem;margin:12px 2px}`;
 const e = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
 
@@ -260,9 +267,9 @@ function bars(rows, colors, labelW = 96, link = null) {
   rows.forEach(([name, v], n) => {
     const col = typeof colors === "string" ? colors : colors[Math.min(n, colors.length - 1)];
     const w = Math.max(3, (250 * v) / mx), y = n * 30;
-    const lab = `<text x="0" y="${y + 19}" fill="#c3c2b7" font-size="12"${link ? ' text-decoration="underline"' : ""}>${e(name)}</text>`;
+    const lab = `<text x="0" y="${y + 19}" fill="var(--tx2)" font-size="12"${link ? ' text-decoration="underline"' : ""}>${e(name)}</text>`;
     s += `${link ? `<a href="${link(name)}">${lab}</a>` : lab}<rect x="${labelW}" y="${y + 5}" width="${f1(w)}" height="18" rx="4" fill="${col}"/>` +
-      `<text x="${f1(labelW + w + 8)}" y="${y + 19}" fill="#f0efec" font-size="12">${v} · ${Math.round((100 * v) / tot)} %</text>`;
+      `<text x="${f1(labelW + w + 8)}" y="${y + 19}" fill="var(--tx)" font-size="12">${v} · ${Math.round((100 * v) / tot)} %</text>`;
   });
   return s + "</svg>";
 }
@@ -272,8 +279,8 @@ function modBars(rows, base) {
   let s = `<svg viewBox="0 0 460 ${26 * rows.length}" role="img" aria-label="Modul-Nutzung">`;
   rows.forEach(([name, v], n) => {
     const w = Math.max(3, (240 * v) / base), y = n * 26;
-    s += `<text x="0" y="${y + 17}" fill="#c3c2b7" font-size="12">${e(name)}</text><rect x="120" y="${y + 4}" width="${f1(w)}" height="16" rx="4" fill="#3987e5"/>` +
-      `<text x="${f1(120 + w + 8)}" y="${y + 17}" fill="#f0efec" font-size="12">${Math.round((100 * v) / base)} %</text>`;
+    s += `<text x="0" y="${y + 17}" fill="var(--tx2)" font-size="12">${e(name)}</text><rect x="120" y="${y + 4}" width="${f1(w)}" height="16" rx="4" fill="#3987e5"/>` +
+      `<text x="${f1(120 + w + 8)}" y="${y + 17}" fill="var(--tx)" font-size="12">${Math.round((100 * v) / base)} %</text>`;
   });
   return s + "</svg>";
 }
@@ -288,15 +295,15 @@ function columns(weeks, vers, rel = [], from = "") {
     let y = 158;
     const stack = [];
     for (let k = vers.length - 1; k >= 0; k--) stack.push([w.counts[vers[k]] || 0, VCOL[k]]);
-    stack.push([w.other, "#5b5a55"]);
+    stack.push([w.other, "var(--mut2)"]);
     for (const [v, col] of stack) {
       if (!v) continue;
       const h = (140 * v) / mx;
       y -= h;
       s += `<rect x="${x}" y="${f1(y)}" width="${bw}" height="${f1(Math.max(h - 1.5, 1))}" rx="3" fill="${col}"/>`;
     }
-    s += `<text x="${x + bw / 2}" y="176" fill="#8d8c84" font-size="10" text-anchor="middle">${e(w.label)}</text>`;
-    if (tot[n]) s += `<text x="${x + bw / 2}" y="${f1(y - 4)}" fill="#c3c2b7" font-size="10" text-anchor="middle">${tot[n]}</text>`;
+    s += `<text x="${x + bw / 2}" y="176" fill="var(--mut)" font-size="10" text-anchor="middle">${e(w.label)}</text>`;
+    if (tot[n]) s += `<text x="${x + bw / 2}" y="${f1(y - 4)}" fill="var(--tx2)" font-size="10" text-anchor="middle">${tot[n]}</text>`;
   });
   return s + "</svg>";
 }
@@ -306,15 +313,15 @@ function curvesSvg(curves) {
   let s = '<svg viewBox="0 0 460 190" role="img" aria-label="Update-Tempo">';
   for (const p of [0, 50, 100]) {
     const y = 160 - (140 * p) / 100;
-    s += `<line x1="40" x2="400" y1="${y}" y2="${y}" stroke="#3a3a38" stroke-width="1"/><text x="34" y="${y + 4}" fill="#8d8c84" font-size="10" text-anchor="end">${p} %</text>`;
+    s += `<line x1="40" x2="400" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="34" y="${y + 4}" fill="var(--mut)" font-size="10" text-anchor="end">${p} %</text>`;
   }
   curves.forEach((c, n) => {
     const pts = c.pts.map((v, d) => `${f1(40 + (360 * d) / 14)},${f1(160 - (140 * v) / 100)}`).join(" ");
     s += `<polyline points="${pts}" fill="none" stroke="${cols[n]}" stroke-width="2.5"/>`;
     const d = c.pts.length - 1;
-    s += `<text x="${f1(Math.min(40 + (360 * d) / 14 + 6, 404))}" y="${f1(160 - (140 * c.pts[d]) / 100 + 4)}" fill="#c3c2b7" font-size="11">${e(c.v)}</text>`;
+    s += `<text x="${f1(Math.min(40 + (360 * d) / 14 + 6, 404))}" y="${f1(160 - (140 * c.pts[d]) / 100 + 4)}" fill="var(--tx2)" font-size="11">${e(c.v)}</text>`;
   });
-  for (const d of [0, 3, 7, 10, 14]) s += `<text x="${40 + (360 * d) / 14}" y="178" fill="#8d8c84" font-size="10" text-anchor="middle">${d}</text>`;
+  for (const d of [0, 3, 7, 10, 14]) s += `<text x="${40 + (360 * d) / 14}" y="178" fill="var(--mut)" font-size="10" text-anchor="middle">${d}</text>`;
   return s + "</svg>";
 }
 export function render(r, retention = "180", x = {}) {
@@ -328,9 +335,9 @@ export function render(r, retention = "180", x = {}) {
   const legend = r.week_versions.map((v, k) => `<span><i style="background:${VCOL[k]}"></i>${e(v)}</span>`).join("");
   const t50 = r.t50 !== null ? `${r.t50} Tage` : "–";
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}</style></head><body><div class="w">
-<div class="ban"><div><h1>Strom &amp; Wärme · Statistik</h1><small>Welche Version ist im Einsatz? · anonym · Version und Module</small></div>${banChips(r.today)}</div>${tabs("v")}${x.week ? weekHtml(x.week) : ""}
-<div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen</div></div>
+<meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}${THEME_CSS}</style></head><body><div class="w">
+${banHtml("v", "Welche Version ist im Einsatz? · anonym · Version und Module", banChips(r.today))}${tabs("v")}${x.week ? weekHtml(x.week) : ""}
+<div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen</div>${sparkSvg(r.weeks.map((w) => Object.values(w.counts).reduce((a, b) => a + b, 0) + w.other))}</div>
 <div class="c"><div class="t">Neu diese Woche</div><div class="n">+${r.new7}</div><div class="s">${r.inactive} Installationen seit &gt;14 Tagen inaktiv</div></div>
 <div class="c"><div class="t">Auf neuester Version</div><div class="n">${r.newest_share} %</div><div class="s">${e(r.newest || "–")}</div></div>
 <div class="c"><div class="t">Update-Tempo</div><div class="n">${e(t50)}</div><div class="s">bis 50 % einer neuen Version nutzen</div></div></div>
@@ -358,17 +365,17 @@ export async function versionReport(DB, v, todayStr) {
   return { v, ch: channelOf(v), d0, live: d0 ? diff(todayStr, d0) : null, inst, share: r.a30 ? Math.round((100 * inst) / r.a30) : 0, a30: r.a30,
     newer: i > 0 ? all.slice(0, i).filter((x) => cmp(x, v) > 0) : [], days, ha: ha.filter((x) => x.ha).sort((a, b) => b.n - a.n), P, week: er.week };
 }
-const AMPC = { bereit: "#134e4a|#5eead4", gut: "#134e4a|#5eead4", abwarten: "#78350f|#fde68a", "nicht freigeben": "#7f1d1d|#fecaca", "Hotfix prüfen": "#7f1d1d|#fecaca", "Update empfehlen": "#7c2d12|#fdba74", abgelöst: "#262624|#8d8c84", älter: "#262624|#8d8c84" };
+const AMPC = { bereit: "var(--accbg)|var(--acc)", gut: "var(--accbg)|var(--acc)", abwarten: "var(--abg)|var(--atx)", "nicht freigeben": "var(--rbg)|var(--rtx)", "Hotfix prüfen": "var(--rbg)|var(--rtx)", "Update empfehlen": "var(--obg)|var(--otx)", abgelöst: "var(--line2)|var(--mut)", älter: "var(--line2)|var(--mut)" };
 export function versionHtml(R) {
   const X = R.P.R, a = X ? (AMPC[X.amp] || AMPC.abwarten).split("|") : null, fd = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "");
   const pq = (x) => (x && x.quote != null ? `${Math.round(x.quote * 100)} %` : "–"), pcl = (x) => (x && x.clean != null ? pc1(x.clean) : "–");
   const cmpTxt = [R.P.prev && R.P.prev.quote != null ? `vorher ${e(R.P.prev.v.replace(/^\d{4}\./, ""))}: ${pq(R.P.prev)}` : "", R.P.stable && R.P.stable.quote != null && R.P.stable !== R.P.prev ? `Stabil ${e(R.P.stable.v.replace(/^\d{4}\./, ""))}: ${pq(R.P.stable)}` : ""].filter(Boolean).join(" · ");
   const mx = Math.max(1, ...R.days.map((x) => x.n)), xOf = (d) => { const k = R.days.findIndex((x) => x.d === d); return k < 0 ? null : k * 20 + 10; };
   const pts = R.days.map((x, k) => `${k * 20 + 10},${f1(80 - (x.n / mx) * 70)}`).join(" ");
-  const chart = R.days.some((x) => x.n) ? `<svg viewBox="0 -14 600 112" role="img" aria-label="Verbreitung">${R.d0 && xOf(R.d0) != null ? markSvg([{ v: R.v, d: R.d0 }], xOf, -4, 80, -6) : ""}<polyline points="${pts}" fill="none" stroke="#3987e5" stroke-width="2.5"/><text x="2" y="92" fill="#8d8c84" font-size="9">${fd(R.days[0].d)}</text><text x="598" y="92" fill="#8d8c84" font-size="9" text-anchor="end">heute · ${R.days.at(-1).n}</text></svg>` : '<div class="empty">Keine Versions-Meldungen in den letzten 30 Tagen.</div>';
+  const chart = R.days.some((x) => x.n) ? `<svg viewBox="0 -14 600 112" role="img" aria-label="Verbreitung">${R.d0 && xOf(R.d0) != null ? markSvg([{ v: R.v, d: R.d0 }], xOf, -4, 80, -6) : ""}<polyline points="${pts}" fill="none" stroke="#3987e5" stroke-width="2.5"/><text x="2" y="92" fill="var(--mut)" font-size="9">${fd(R.days[0].d)}</text><text x="598" y="92" fill="var(--mut)" font-size="9" text-anchor="end">heute · ${R.days.at(-1).n}</text></svg>` : '<div class="empty">Keine Versions-Meldungen in den letzten 30 Tagen.</div>';
   const haT = R.ha.length ? `<table class="mini">${R.ha.slice(0, 6).map((x) => `<tr><td>${e(x.ha)}</td><td class="num">${x.n} Inst.</td></tr>`).join("")}</table>` : '<div class="empty">Keine Angaben (erst ab 2026.11.5b1).</div>';
   return `<div class="c"><div class="flt"><a href="/">← Versionen</a><a href="/fehler">Fehler</a></div>
-    <div class="vh"><h2>${e(R.v)}</h2><span class="tg" style="background:${R.ch === "beta" ? "#7c2d12;color:#fdba74" : "#1e3a8a;color:#bfdbfe"}">${R.ch === "beta" ? "Beta" : "Stabil"}</span>${X ? `<span class="tg" style="background:${a[0]};color:${a[1]}">${e(X.amp)}</span><span class="u" style="margin:0">${e(X.why)}</span>` : ""}</div>
+    <div class="vh"><h2>${e(R.v)}</h2><span class="tg" style="background:${R.ch === "beta" ? "var(--obg);color:var(--otx)" : "var(--bbg);color:var(--btx)"}">${R.ch === "beta" ? "Beta" : "Stabil"}</span>${X ? `<span class="tg" style="background:${a[0]};color:${a[1]}">${e(X.amp)}</span><span class="u" style="margin:0">${e(X.why)}</span>` : ""}</div>
     <div class="u" style="margin-top:4px">${R.d0 ? `zuerst gemeldet am ${e(R.d0)} · seit ${R.live} ${R.live === 1 ? "Tag" : "Tagen"}` : "Erscheinungstag unbekannt"}${R.newer.length ? ` · neuere Versionen: ${R.newer.slice(-3).map((x) => `<a class="lga" href="/version/${encodeURIComponent(x)}">${e(x)}</a>`).join(", ")}` : " · neueste Version"}</div></div>
   <div class="vk"><div class="c"><div class="t">Installationen</div><div class="n">${R.inst}</div><div class="s">${R.share} % aller ${R.a30} aktiven (30 Tage)</div></div>
     <div class="c"><div class="t">Fehlerquote</div><div class="n">${pq(X)}</div><div class="s">${X && X.counted ? `${X.err} von ${X.inst} mit Fehler` : "erst mit Tages-Meldungen (ab 2026.11.5b1)"}${cmpTxt ? ` · ${cmpTxt}` : ""}</div></div>
@@ -450,6 +457,9 @@ const json = (code, body) =>
 
 async function ingest(req, env, url) {
   if (req.method === "GET" && url.pathname === "/health") return json(200, { ok: true, build: DASH.build, patch: DASH.patch || 0, date: DASH.date });
+  if (req.method === "GET" && url.pathname === "/v1/flags") {   /* Build 23: Fernschalter, öffentlich, kurz zwischenspeicherbar */
+    return new Response(JSON.stringify(await flagsPublic(env.DB)), { status: 200, headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+  }
   const im = req.method === "GET" && /^\/v1\/surveys\/img\/([0-9a-f]{12})$/.exec(url.pathname);   /* Build 16: Screenshot einer Umfrage */
   if (im) { const res = await surveyImage(env.DB, im[1], S(Date.now()), url.searchParams.get("test") || ""); return json(res.code, res.body); }
   if (req.method === "GET" && url.pathname === "/v1/surveys") {   /* Build 14: für alle dieselbe Liste, ohne Angaben zur Installation */
@@ -461,6 +471,21 @@ async function ingest(req, env, url) {
     let d;
     try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
     const res = await relIngest(env.DB, env, req, url.pathname, d, Date.now());
+    return json(res.code, res.body);
+  }
+  if (req.method === "POST" && ["/v1/rang/submit", "/v1/rang/top", "/v1/rang/forget"].includes(url.pathname)) {   /* Build 25: Rangliste, freiwillig, Zufallskennung */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > RANG_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    try { const res = await rangIngest(env.DB, url.pathname, d, Date.now()); return json(res.code, res.body); } catch { return json(503, { ok: false }); }
+  }
+  if (req.method === "POST" && (url.pathname === "/v1/update/heads" || url.pathname === "/v1/update/status")) {   /* Build 21: Rückmeldungen der Update-Action (RELEASE_TOKEN) */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > UPD_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    const res = await updIngest(env.DB, env, req, url.pathname, d, Date.now());
     return json(res.code, res.body);
   }
   if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/errors/log", "/v1/errors/log/forget", "/v1/surveys/answer", "/v1/surveys/forget"].includes(url.pathname)) return json(404, { ok: false });
@@ -509,8 +534,8 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}</style></head><body><div class="w">
-<div class="ban"><div><h1>Strom &amp; Wärme · Statistik</h1><small>${sub}</small></div>${banChips(today)}</div>${tabs(tab)}${weekHtml(week)}${body}
+<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${tab === "b" ? BERICHT_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
+${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
 const withWarn = (s, checks) => { const w = warnHtml(checks); return w ? s.replace('<div class="tabs">', `${w}<div class="tabs">`) : s; };
@@ -522,9 +547,21 @@ async function dashboard(req, env, url) {
   const lm = /^\/protokolle(?:\/([0-9a-f]{8}-[0-9a-f]{4})(\.json)?)?\/?$/.exec(url.pathname);   /* Build 15 */
   const um = /^\/umfragen(?:\/(neu|[0-9a-f]{12})(\.csv)?)?\/?$/.exec(url.pathname);   /* Build 14 */
   const rl = /^\/release\/?$/.test(url.pathname);   /* Build 17 */
-  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl);
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !(xm && EXPORTS.includes(xm[1])))) return json(404, { ok: false });
+  const ul = /^\/update\/?$/.test(url.pathname);   /* Build 21 */
+  const fg = /^\/flags\/?$/.test(url.pathname);   /* Build 23 */
+  const rg = /^\/rangliste\/?$/.test(url.pathname);   /* Build 25 */
+  const bb = req.method === "GET" && /^\/bericht\/?$/.test(url.pathname);   /* Build 26 */
+  const rr = req.method === "GET" && /^\/releases\/?$/.test(url.pathname);   /* Build 22 */
+  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg);
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
+  if (url.pathname === "/theme") {   /* Build 21: Hell/Dunkel merken (nur Cookie, kein Skript) */
+    const to = url.searchParams.get("to"), ref = req.headers.get("referer") || "";
+    let back = "/";
+    try { const r = new URL(ref); if (r.host === url.host && r.pathname !== "/theme") back = r.pathname + r.search; } catch { /* kein Referer */ }
+    const ck = to === "light" || to === "dark" ? `sw-theme=${to}; Path=/; Max-Age=31536000; Secure; SameSite=Lax` : "sw-theme=; Path=/; Max-Age=0; Secure; SameSite=Lax";
+    return new Response(null, { status: 302, headers: { location: back, "set-cookie": ck, "cache-control": "no-store" } });
+  }
   const today = S(Date.now());
   if (sm) {   /* Build 13 · Reiter System */
     const X = await sysLoad(env.DB, today, env), wk = (await errLoad(env.DB, today, 7)).week;
@@ -551,6 +588,30 @@ async function dashboard(req, env, url) {
     if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
     return html(withWarn(page("Release · Strom &amp; Wärme", res.html, today, null, "l", "Release-Plan · was aus beta und next nach main kommt", "Nur für dich sichtbar (Cloudflare Access). Der Katalog kommt aus pakete.yml auf beta und next; „Zusammenstellen“ startet die GitHub Action."), chk));
   }
+  if (bb) {   /* Build 26 · Reiter Bericht (Wochenbericht) */
+    const B = await berichtLoad(env.DB, today, Date.now()), wk = (await errLoad(env.DB, today, 7)).week;
+    return html(withWarn(page("Bericht · Strom &amp; Wärme", berichtHtml(B), today, wk, "b", "Wochenbericht · die letzten 7 Tage im Vergleich zur Woche davor", "Alles aus den vorhandenen Zahlen, ohne neue Daten von den Nutzern. „Zu erledigen“ zeigt nur, wo du hinschauen solltest."), chk));
+  }
+  if (rg) {   /* Build 25 · Reiter Rangliste (Moderation) */
+    const res = await rangDash({ DB: env.DB, form, query: Object.fromEntries(url.searchParams), nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    return html(withWarn(page("Rangliste · Strom &amp; Wärme", res.html, today, null, "g", "Rangliste der Erfolge · freiwillig · nur Spitznamen", "Nur für dich sichtbar (Cloudflare Access). Die Punkte rechnet der Worker aus den gemeldeten Stufen nach; gewertet werden Sponsoren, die in den letzten 90 Tagen gesendet haben."), chk));
+  }
+  if (fg) {   /* Build 23 · Reiter Flags (Fernschalter) */
+    const res = await flagsDash({ DB: env.DB, form, nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    return html(withWarn(page("Flags · Strom &amp; Wärme", res.html, today, null, "x", "Fernschalter · Funktionen ohne Release abschalten", "Nur für dich sichtbar (Cloudflare Access). Was hier abgeschaltet steht, liefert der Worker unter /v1/flags an die Integrationen aus."), chk));
+  }
+  if (rr) {   /* Build 22 · Reiter Releases (Release-Radar) */
+    const X = await radarLoad(env.DB, today), wk = (await errLoad(env.DB, today, 7)).week;
+    return html(withWarn(page("Releases · Strom &amp; Wärme", radarHtml(X), today, wk, "r", "Release-Radar · wie schnell sich Versionen verbreiten und wie gesund sie sind", "Verbreitung = Anteil der an dem Tag aktiven Installationen auf dieser Version. Fehlerquote und Urteil stammen aus der Release-Reife (nur Installationen mit Fehler-Zustimmung)."), chk));
+  }
+  if (ul) {   /* Build 21 · Reiter Update */
+    const res = await updDash({ DB: env.DB, env, form, query: Object.fromEntries(url.searchParams), cur: DASH, nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    const pg = page("Update · Strom &amp; Wärme", res.html, today, null, "a", "Update · den Worker aktualisieren, ohne Terminal", "Nur für dich sichtbar (Cloudflare Access). Die Arbeit macht die GitHub Action „worker-update.yml“; hier steht, was sie meldet.");
+    return html(withWarn(res.refresh ? pg.replace('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="8">') : pg, chk));
+  }
   if (um) {   /* Build 14 · Reiter Umfragen */
     const res = await surveyDash({ DB: env.DB, id: um[1] || "", csvOnly: !!um[2], form, query: Object.fromEntries(url.searchParams), nowMs: Date.now(), modules: MODULES });
     if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
@@ -570,6 +631,17 @@ async function dashboard(req, env, url) {
       if (!(await dbErrSplit(env.DB, kid))) return json(404, { ok: false });
       return new Response(null, { status: 303, headers: { location: `/fehler/${fm[1]}`, "cache-control": "no-store" } });
     }
+    if (act === "issue") {   /* Build 24: GitHub-Issue per Klick (Secret GH_TOKEN) */
+      const D = await errLoadOne(env.DB, fm[1], today);
+      if (!D) return json(404, { ok: false });
+      const to = D.redirect || fm[1], g = D.g || (await errLoadOne(env.DB, to, today)).g, back = (t, m) => kvSet(env.DB, "det_msg", { t, m, fp: to }).then(() => new Response(null, { status: 303, headers: { location: `/fehler/${to}`, "cache-control": "no-store" } }));
+      const D2 = D.redirect ? await errLoadOne(env.DB, to, today) : D;
+      if (g.issue) return back("err", `Für diesen Fehler ist schon Issue #${g.issue} eingetragen.`);
+      const res = await ghIssue(env, issueParts(D2));
+      if (res.err) return back("err", res.err + " Du kannst das Issue weiter über „GitHub-Issue anlegen (vorausgefüllt)“ erstellen.");
+      await dbErrIssue(env.DB, to, res.number);
+      return back("ok", `Issue #${res.number} wurde angelegt und beim Fehler eingetragen.`);
+    }
     const st = validStatus(form);
     if (!st) return json(400, { ok: false });
     if (!(await dbErrStatus(env.DB, fm[1], st, Date.now()))) return json(404, { ok: false });
@@ -584,13 +656,15 @@ async function dashboard(req, env, url) {
   if (fm && fm[1]) {
     const D = await errLoadOne(env.DB, fm[1], today);
     if (D && D.redirect) return new Response(null, { status: 302, headers: { location: `/fehler/${D.redirect}`, "cache-control": "no-store" } });
+    if (D && !D.redirect) { const m = await kvGet(env.DB, "det_msg"); if (m && m.fp === fm[1]) { D.msg = m; await env.DB.prepare("DELETE FROM syskv WHERE k='det_msg'").run().catch(() => {}); } }
     return D ? html(withWarn(page("Fehler · Strom &amp; Wärme", errRenderOne(D, env.GITHUB_REPO), today, (await errLoad(env.DB, today, 7)).week), chk)) : html(page("Fehler · Strom &amp; Wärme", '<div class="c"><div class="empty">Diesen Fehler gibt es nicht (mehr).</div></div>', today), 404);
   }
   if (fm) {
     const q = {}; for (const k of ["tage", "mod", "src", "neu", "alle", "ign", "ver"]) { const v = url.searchParams.get(k); if (v) q[k] = v.slice(0, 40); }
     if (q.ver && !VER_RE.test(q.ver)) delete q.ver;
-    const days = [30, 90].includes(+q.tage) ? +q.tage : 7, er = await errLoad(env.DB, today, days);
-    return html(withWarn(page("Fehler · Strom &amp; Wärme", errRender(er, q), today, er.week), chk));
+    const days = [30, 90].includes(+q.tage) ? +q.tage : 7, er = await errLoad(env.DB, today, days, true);
+    const det = q.ver ? "" : detHtml(detCompute({ rows: er.rows, dd: er.dd, today }), { canIssue: !!env.GH_TOKEN });   /* Build 24 */
+    return html(withWarn(page("Fehler · Strom &amp; Wärme", det + errRender(er, q), today, er.week), chk));
   }
   if (xm) return exportCsv(env.DB, xm[1], today);
   const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7);
@@ -610,7 +684,11 @@ export default {
       }
       return res;
     }
-    if (url.hostname === env.DASH_HOST) return dashboard(req, env, url);
+    if (url.hostname === env.DASH_HOST) {
+      const res = await dashboard(req, env, url), th = themeOf(req);
+      if (!th || !(res.headers.get("content-type") || "").startsWith("text/html")) return res;
+      return new Response((await res.text()).replace('<html lang="de">', `<html lang="de" data-theme="${th}">`), { status: res.status, headers: res.headers });
+    }
     return json(404, { ok: false });
   },
   async scheduled(_ev, env, ctx) {
@@ -618,8 +696,9 @@ export default {
       const t0 = Date.now(), today = S(t0);
       let snap = false, msg = "";
       try { const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7); snap = await snapToday(env.DB, today, r, er.reife.list); } catch (x) { msg = "Tageswert: " + String((x && x.message) || x).slice(0, 80); }
-      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now())]); }
+      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now()), rangCleanup(env.DB, Date.now())]); }
       catch (x) { msg = (msg ? msg + " · " : "") + "Aufräumen: " + String((x && x.message) || x).slice(0, 80); }
+      try { const u = await updAuto({ DB: env.DB, env, cur: DASH }); if (u !== "aus" && u !== "nichts Neues") msg = (msg ? msg + " · " : "") + "Auto-Update: " + u; } catch (x) { msg = (msg ? msg + " · " : "") + "Auto-Update: " + String((x && x.message) || x).slice(0, 80); }
       /* Build 13: letzten Lauf merken (Reiter System) */
       await saveCron(env.DB, { day: today, time: new Date(t0).toISOString().slice(11, 19), ms: Date.now() - t0, ok: !msg, msg, snap });
     })());

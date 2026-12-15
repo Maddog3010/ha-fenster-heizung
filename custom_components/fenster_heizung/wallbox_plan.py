@@ -250,6 +250,8 @@ def clean_stats(raw: Any) -> dict[str, Any]:
             try:
                 st["sessions"].append({"start": str(s["start"]), "min": float(s.get("min", 0)), "veh": str(s.get("veh") or "Unbekannt")[:30], "kwh": float(s.get("kwh", 0)),
                                        "pv": float(s.get("pv", 0)), "cost": float(s.get("cost", 0)), **({"card": str(s["card"])[:30]} if s.get("card") else {}),
+                                       **({"odo": float(s["odo"])} if s.get("odo") is not None and 0 <= float(s["odo"]) < 5e6 else {}),
+                                       **({"odo0": float(s["odo0"])} if s.get("odo0") is not None and 0 <= float(s["odo0"]) < 5e6 else {}),
                                        **({"note": str(s["note"])[:80]} if s.get("note") else {}), **({"biz": True} if s.get("biz") else {}),
                                        **({"edit": str(s["edit"])[:25]} if s.get("edit") else {}),
                                        **({"gid": str(s["gid"])[:20]} if s.get("gid") else {}), **({"src": "goe"} if s.get("src") == "goe" else {}),
@@ -269,6 +271,9 @@ def clean_stats(raw: Any) -> dict[str, Any]:
             st["open"] = {"start": str(o["start"])[:25], "last": str(o["last"])[:25], "kwh": max(0.0, float(o.get("kwh", 0))), "pv": max(0.0, float(o.get("pv", 0))),
                           "cost": max(0.0, float(o.get("cost", 0))), "veh": str(o.get("veh") or "Unbekannt")[:30],
                           **({"card": str(o["card"])[:30]} if o.get("card") else {})}
+            for k in ("odo", "odo0"):
+                if o.get(k) is not None and 0 <= float(o[k]) < 5e6:
+                    st["open"][k] = float(o[k])
             if isinstance(o.get("unk"), dict):
                 st["open"]["unk"] = {str(k)[:10]: [max(0.0, float(v[0])), max(0.0, float(v[1]))] for k, v in o["unk"].items() if isinstance(v, (list, tuple)) and len(v) == 2}
         except (TypeError, ValueError):
@@ -296,6 +301,12 @@ def clean_stats(raw: Any) -> dict[str, Any]:
     for k, v in (raw.get("odod") or {}).items() if isinstance(raw.get("odod"), dict) else []:
         if re.fullmatch(r"[a-z0-9_]{1,12}", str(k)) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v)):
             st["odod"][str(k)] = str(v)
+    j = raw.get("odojump")
+    if isinstance(j, dict) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(j.get("d"))):
+        try:
+            st["odojump"] = {"d": str(j["d"]), "v": str(j.get("v") or "")[:30], "from": float(j["from"]), "to": float(j["to"])}
+        except (KeyError, TypeError, ValueError):
+            pass
     for k, v in (raw.get("est") or {}).items() if isinstance(raw.get("est"), dict) else []:
         try:
             if re.fullmatch(r"[a-z0-9]{1,12}", str(k)) and isinstance(v, dict) and 0 <= float(v.get("soc")) <= 100:
@@ -311,6 +322,7 @@ def day_ok(days: str, when: datetime) -> bool:
     return not ((days == "wk" and wd > 4) or (days == "we" and wd < 5))
 
 
+KM_JUMP_SHOW_DAYS = 60  # so lange weist die Statistik auf einen verworfenen Kilometer-Sprung hin
 KM_DAY_MAX = 1500  # mehr als so viele km je Tag sind kein echter Wert (falscher Sensorwert, Tachotausch)
 
 
@@ -350,7 +362,9 @@ def add_km(st: dict[str, Any], now: datetime, odo: float | None, vid: str = "", 
         start = today
     days = [start + timedelta(days=i + 1) for i in range((today - start).days)] if start < today else [today]
     if diff / len(days) > KM_DAY_MAX:
-        return  # unplausibler Sprung: nur neu aufsetzen, nichts zählen
+        # unplausibler Sprung: nur neu aufsetzen, nichts zählen – aber merken, damit die Statistik darauf hinweisen kann
+        st["odojump"] = {"d": today.isoformat(), "v": veh[:30], "from": round(float(last), 1), "to": round(float(odo), 1)}
+        return
     lim = (today - timedelta(days=KEEP_DAYS)).isoformat()
     per = diff / len(days)
     for t in days:
@@ -401,6 +415,9 @@ def odo_history(st: dict[str, Any], veh: str, rows: list[tuple[date, float]], to
             _book_km(st, k, km, veh)
         else:
             _day(st, k)
+    j = st.get("odojump")
+    if j and (not j.get("v") or j["v"] == veh):
+        st.pop("odojump", None)  # der Nutzer hat die Stände selbst eingetragen: Hinweis erledigt
     return {"ok": True, "km": round(sum(new.values()), 1), "old": round(old, 1), "days": len(new)}
 
 
@@ -504,25 +521,38 @@ def add_energy(st: dict[str, Any], now: datetime, dt_s: float, power_w: float, s
         o["last"] = now.isoformat(timespec="seconds")
 
 
+def _odo_note(o: dict[str, Any], odo: float | None) -> None:
+    """Kilometerstand in der laufenden Ladung festhalten: erster Wert (odo0) und letzter Wert (odo)."""
+    if odo is None or odo < 0:
+        return
+    o.setdefault("odo0", float(odo))
+    o["odo"] = float(odo)
+
+
 SES_IDLE_S = 600        # ohne Stecker-Info: so lange Pause gehört noch zur selben Ladung
 SES_PLUGGED_MAX_S = 12 * 3600  # angesteckt, aber so lange nicht geladen: Ladung trotzdem abschließen
 
 
-def session_tick(st: dict[str, Any], now: datetime, charging: bool, power_w: float, plugged: bool | None = None) -> dict[str, Any] | None:
+def session_tick(st: dict[str, Any], now: datetime, charging: bool, power_w: float, plugged: bool | None = None, odo: float | None = None) -> dict[str, Any] | None:
     """Ladevorgang starten, solange geladen wird, und abschließen, wenn das Auto abgesteckt wird.
 
     Eine Ladung reicht vom ersten Strom bis zum Abstecken – Pausen dazwischen (Phasenwechsel, zu wenig Sonne, Ladeplan wartet)
     bleiben in derselben Ladung (vorher wurde nach 3 Minuten ohne Strom eine neue begonnen).
     plugged: True/False, wenn die Wallbox den Stecker meldet; None = unbekannt, dann gilt eine Pause von 10 Minuten.
+    odo: Kilometerstand des Fahrzeugs (None = kein Sensor oder kein Wert). Die Ladung merkt sich den ersten und den letzten Stand,
+    damit jede Ladung ein Messpunkt für die Kilometer ist (ein Sprung im Sensor fällt dann auf).
     """
     o = st.get("open")
     if charging and power_w > 200:
         if not o:
             st["open"] = {"start": now.isoformat(timespec="seconds"), "last": now.isoformat(timespec="seconds"), "kwh": 0.0, "pv": 0.0, "cost": 0.0, "veh": "Unbekannt"}
+            o = st["open"]
         else:
             o["last"] = now.isoformat(timespec="seconds")
+        _odo_note(o, odo)
         return None
     if o:
+        _odo_note(o, odo)
         try:
             idle = (now - datetime.fromisoformat(o["last"])).total_seconds()
         except (ValueError, TypeError):
@@ -542,7 +572,8 @@ def close_session(st: dict[str, Any]) -> dict[str, Any] | None:
         mins = (datetime.fromisoformat(o["last"]) - datetime.fromisoformat(o["start"])).total_seconds() / 60
     except (ValueError, TypeError):
         mins = 0.0
-    st["sessions"].insert(0, {"start": o["start"], "min": round(mins, 1), "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), **({"card": o["card"]} if o.get("card") else {})})
+    st["sessions"].insert(0, {"start": o["start"], "min": round(mins, 1), "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), **({"card": o["card"]} if o.get("card") else {}),
+                                **({"odo": round(o["odo"], 1)} if o.get("odo") is not None else {}), **({"odo0": round(o["odo0"], 1)} if o.get("odo0") is not None else {})})
     del st["sessions"][KEEP_SESSIONS:]
     return st["sessions"][0]
 
@@ -988,5 +1019,14 @@ def stats_view(st: dict[str, Any]) -> dict[str, Any]:
     ses = list(st["sessions"])
     o = st.get("open")
     if o and o["kwh"] >= 0.05:
-        ses.insert(0, {**({"card": o["card"]} if o.get("card") else {}), "start": o["start"], "min": 0.0, "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), "running": True})
-    return {"days": days, "sessions": ses[:KEEP_SESSIONS]}  # v0.9: alle gespeicherten Ladungen (Ladenachweis je Monat)
+        ses.insert(0, {**({"card": o["card"]} if o.get("card") else {}), "start": o["start"], "min": 0.0, "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), "running": True,
+                    **({"odo": round(o["odo"], 1)} if o.get("odo") is not None else {})})
+    out = {"days": days, "sessions": ses[:KEEP_SESSIONS]}
+    j = st.get("odojump")
+    if j:
+        try:
+            if (date.today() - date.fromisoformat(j["d"])).days <= KM_JUMP_SHOW_DAYS:
+                out["odojump"] = dict(j)
+        except (ValueError, KeyError):
+            pass
+    return out  # v0.9: alle gespeicherten Ladungen (Ladenachweis je Monat)

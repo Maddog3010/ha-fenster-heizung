@@ -2,6 +2,12 @@
     const a = this._mdActive(), bad = this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
     return `<nav class="mbar" aria-label="Module">${this._mdList().map((m) => `<button class="mtab ${a === m.id ? "sel" : ""}" data-act="mdgo" data-k="${m.id}" aria-pressed="${a === m.id}">${ic(m.icon, 20)}<span><small>${m.n || m.num0 ? "Modul " + m.n : m.start ? "Übersicht" : "Eigenes Modul"}${this._mvTab(m.id)[0]}</small><b>${esc(m.short)}</b></span>${m.id === "ww" && bad ? `<i class="mdot" title="Hinweise vorhanden"></i>` : this._mvTab(m.id)[1]}${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>` : ""}</button>`).join("")}${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}</nav>`;
   }
+  /* Zurück zur Startseite: in jedem Modul steht unter den Knöpfen der Kopfleiste ein Viereck mit Haus und „Start“ (blau abgesetzt).
+     Nur wenn die Startseite eingeschaltet ist und man nicht schon auf ihr ist; der Tablet-Modus hat eine eigene Leiste. */
+  _barR(btns, a) {
+    if (a === "st" || !this._hzOn() || !this._mdList().some((m) => m.start)) return btns;
+    return `<div class="barR"><div class="barB">${btns}</div><button class="hzbk" data-act="mdgo" data-k="st" aria-label="Zurück zur Startseite" title="Zurück zur Startseite">${ic("home", 20)}<span>Start</span></button></div>`;
+  }
   _mdRender() {
     const sr = this.shadowRoot, a = this._mdActive(), m = this._mdList().find((x) => x.id === a), adm = this._admin();
     let body = "", pills = "";
@@ -17,9 +23,11 @@
     else if (a === "en") { body = this._enPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${this._enConfigured() ? this._mpPill() : ""}` : ""; }
     else body = `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">${esc(m.name)}</div>Dieses Modul wird aus <code>${esc(m.ext.url)}</code> geladen.<br><span class="sm">Externe Module werden in einer späteren Version geladen.</span></div>`;
     if (a !== "ww" && a !== "en" && a !== "gs" && a !== "mu" && a !== "li" && a !== "st" && !m.beta && !m.addon && adm) pills = `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>`;
+    /* Modul 8: „Anpassen“ nur im Register Statistik (Karten verschieben und ausblenden) */
+    if (a === "ev" && adm && this._wbOn() && this._wbStT() === "stat") pills += this._mpPill();
     sr.getElementById("main").innerHTML = `
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
-        <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${m.n || m.num0 ? `<i class="mn">Modul ${m.n} – </i>` : ""}${esc(m.name)}</b><span>${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].h}</em>` : ""}${MV[a] ? this._mvChip(a) : ""}<em class="tag">${esc(m.tag)}</em>${this._labHdr(a)}${MV[a] ? this._verTag() : this._mvVer(a)}</span></div></div>${this._tmBtn()}${this._spnBtn()}${this._stoBtn()}${pills}</div>
+        <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${m.n || m.num0 ? `<i class="mn">Modul ${m.n} – </i>` : ""}${esc(m.name)}</b><span>${modSt(m) ? `<em class="${STG[modSt(m)].c}">${STG[modSt(m)].h}</em>` : ""}${MV[a] ? this._mvChip(a) : ""}<em class="tag">${esc(m.tag)}</em>${this._labHdr(a)}${MV[a] ? this._verTag() : this._mvVer(a)}</span></div></div>${this._barR(`${this._tmBtn()}${this._spnBtn()}${this._stoBtn()}${pills}`, a)}</div>
       ${this._mdBar()}<div class="wrap">${this._mvPop(a)}${this._tmHint()}${this._labCards(a)}${body}</div>`;
     /* Das Banner steht in jedem Modul ganz oben, auch wenn davor Labs-Karten oder Hinweise erzeugt werden. */
     const wr = sr.getElementById("main").querySelector(".wrap"), hb = wr && wr.querySelector(":scope > .hero.mh");
@@ -851,6 +859,18 @@
     const f = t.dataset.f, E = this._enState();
     if (f === "engas") return this._gasChange(t);
     if (f === "enent") { E.ent[t.dataset.k] = t.value; if (t.dataset.k === "grid") this._gen.pv = { ...this._pv(), sensor: t.value }; this._enSave(true); if (this._stOpen) this._render(); return true; }
+    if (f === "enm3feed" || f === "enm3run" || f === "enm3py" || f === "enm3pre") {
+      const L = this._cfg.layout, n = parseFloat(String(t.value || "").replace(",", ".")), ok = isFinite(n) && n >= 0; L.m3 = { ...(L.m3 || {}) };
+      if (f === "enm3feed") { if (ok && n > 0) L.m3.feed = Math.round(Math.min(100, n) * 100) / 100; else delete L.m3.feed; }
+      else if (f === "enm3run") { if (ok && n > 0) L.m3.run = Math.round(Math.min(100000, n)); else delete L.m3.run; }
+      else if (f === "enm3py") { const P = { ...(L.m3.py || {}) }, y = t.dataset.k; if (ok && n > 0) P[y] = Math.round(Math.min(200, n) * 100) / 100; else delete P[y]; if (Object.keys(P).length) L.m3.py = P; else delete L.m3.py; }
+      else { const P = { ...(L.m3.pre || {}) }, y = t.dataset.k, w = t.dataset.w, o = { ...(P[y] || {}) }; if (ok && (n > 0 || w === "exp")) o[w] = Math.round(Math.min(1e6, n)); else delete o[w]; if (o.pv > 0) P[y] = o; else delete P[y]; if (Object.keys(P).length) L.m3.pre = P; else delete L.m3.pre; }
+      this._saveLayout(); this._render(); return true;
+    }
+    if (f === "enm3sinceM" || f === "enm3sinceY") { const L = this._cfg.layout, row = t.closest(".m3since"), g = (k) => { const e = row && row.querySelector(`[data-f="${k}"]`); return e ? String(e.value || "") : ""; };
+      const y = g("enm3sinceY"), mo = g("enm3sinceM") || (y ? "1" : ""); L.m3 = { ...(L.m3 || {}) };
+      if (/^\d{4}$/.test(y)) L.m3.since = `${y}-${String(mo).padStart(2, "0")}`; else delete L.m3.since;
+      this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enm3cost" || f === "enm3since") { const L = this._cfg.layout, v = String(t.value || "").trim(); L.m3 = { ...(L.m3 || {}) }; if (f === "enm3cost") { const n = parseFloat(v.replace(",", ".")); if (isFinite(n) && n > 0) L.m3.cost = Math.round(Math.min(1e6, n)); else delete L.m3.cost; } else if (/^\d{4}-\d{2}$/.test(v)) L.m3.since = v; else delete L.m3.since; this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enname") { E[t.dataset.k] = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 20); this._enSave(true); this._render(); return true; }
     return false;

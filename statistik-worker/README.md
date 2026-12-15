@@ -267,3 +267,112 @@ Worker **und** Datenbank-Erweiterung – in dieser Reihenfolge, **bevor** die In
 - Gezählt werden **Installationen** mit Zustimmung zur Statistik, nicht Personen. Das Dashboard zeigt nie eine Kennung dazu; „Meine Daten löschen“ entfernt die Stufe mit.
 
 Tests: zusätzlich `node --no-warnings test/test_build20.js`.
+
+## Build 21: Neues Design im Look von „next“ (nur Dashboard, keine Datenbank-Änderung)
+
+Nur der Worker wird neu veröffentlicht: `npx wrangler deploy` (keine Migration).
+
+- Seitenleiste mit Symbolen und Akzentfarbe je Reiter, am Handy als Leiste unten; Kopf als Karte mit gezeichneter Szene je Reiter.
+- Alle Symbole und Szenen sind SVG (scharf in jeder Größe), keine Bilddateien.
+- Hell und Dunkel: Standard folgt dem Gerät. Die Chips „Hell“, „Dunkel“ und „Auto“ im Kopf setzen einen Cookie (`sw-theme`, Pfad `/theme`, hinter Cloudflare Access). Ein Skript braucht die Seite dafür nicht.
+- Alle Farben stehen als Variablen in `src/design.js` (Dunkel wie „next“, Hell dazu abgestimmt).
+- Kennzahl „Aktive Installationen“ mit Mini-Verlauf.
+
+### Build 21 · Update per Klick (Reiter „Update“)
+
+Der Worker lässt sich aus dem Dashboard aktualisieren, ohne Terminal. Der Knopf startet die GitHub Action `worker-update.yml`.
+Sie führt aus: Tests → Rückspul-Marke der Datenbank (Cloudflare Time Travel, 30 Tage) → Migrationen → Veröffentlichen → `/health` prüfen,
+bei falschem Build automatisch zurück auf die vorige Version. Jeder Schritt wird ans Dashboard gemeldet.
+Quellen: `main`, `beta`, `next`. „Zurückrollen“ geht per Knopf auf die Version vor dem letzten Update.
+
+Auto-Update ist **standardmäßig aus**. Wenn eingeschaltet, prüft der nächtliche Cron (03:17 UTC), ob die gewählte Quelle neuer ist, und startet dann
+einen Lauf, immer mit Tests, Sicherung und Zurückrollen und pro Stand nur einmal.
+
+**Einmal einrichten** (GitHub → Settings → Secrets and variables → Actions):
+
+| Secret | Inhalt |
+|---|---|
+| `RELEASE_TOKEN` | derselbe Wert wie im Worker (gibt es schon) |
+| `CLOUDFLARE_API_TOKEN` | Token mit „Workers Scripts: Bearbeiten“ und „D1: Bearbeiten“ |
+| `CLOUDFLARE_ACCOUNT_ID` | Konto-ID |
+| `D1_DATABASE_ID` | ID der Datenbank `stats` (`npx wrangler d1 list`) |
+| `TEAM_DOMAIN`, `POLICY_AUD` | Werte aus Cloudflare Zero Trust (wie in der lokalen `wrangler.toml`) |
+
+Im Worker braucht es nur `GH_TOKEN` (Actions: Lesen und Schreiben) und `RELEASE_TOKEN`, beides gibt es schon.
+Die Dateien `.github/workflows/worker-update.yml` und `.github/scripts/worker_update.sh` müssen auf `main` liegen.
+Nur dieser Build: einmalig `npx wrangler deploy` (keine Migration); danach geht es per Knopf.
+Rückspulen der Datenbank von Hand: `npx wrangler d1 time-travel restore stats --bookmark=<Marke aus dem Verlauf>`.
+Die Datenbank wird bewusst **nicht** als Datei in GitHub abgelegt (öffentliches Repository).
+
+### Build 22 · Release-Radar (Reiter „Releases“)
+
+Neuer Reiter mit der Verbreitung der letzten Versionen: Kurve „Anteil der aktiven Installationen nach Tagen seit Erscheinen“,
+Zeit bis 25, 50 und 80 %, Anteil heute, dazu Fehlerquote und Urteil aus der Release-Reife und automatische Beobachtungen
+(langsame Verbreitung, Warnungen). Die erste je gemeldete Version zählt nicht als Rollout.
+Keine Migration, keine neue Tabelle: nur `npx wrangler deploy` – oder im Dashboard Reiter „Update“.
+
+### Build 23 · Fernschalter (Reiter „Flags“)
+
+Eine kaputte Funktion lässt sich ohne neues Release abschalten. Im Reiter **Flags** legst du einen Schalter mit Namen an
+(z. B. `wallbox_kwh`), optional mit Hinweistext und „gilt für Versionen bis …“. Abgeschaltete Schalter liefert der Worker
+öffentlich unter `GET /v1/flags` aus (ohne Kennung, 5 Minuten zwischenspeicherbar):
+
+```json
+{ "ok": true, "v": 1, "flags": { "wallbox_kwh": { "msg": "Vorübergehend aus", "until": "2026.12.2b28" } } }
+```
+
+Wichtig: Die Integration muss diesen Abruf noch einbauen und die Funktion unter dem Namen kennen. Bis dahin ist der Schalter nur die
+Server-Seite. Keine Migration (Ablage in `syskv`), bis zu 30 Schalter, die letzten 20 Änderungen stehen im Reiter.
+
+### Build 24 · Fehler-Detektiv (Reiter „Fehler“)
+
+Oben im Reiter „Fehler“ steht eine Karte mit Hinweisen, die sonst Handarbeit wären (nur Rechnung, keine Migration):
+
+- **Vermutlich behoben:** Seit der letzten Version mit dem Fehler melden mindestens 3 Installationen einer neueren Version (seit mindestens 2 Tagen live) ihn nicht mehr. Ein Klick setzt „behoben in …“.
+- **Mögliche Duplikate:** gleicher Fehlertyp an derselben Stelle im Code (ohne Zeilennummern); ein Klick führt zusammen.
+- **Ohne GitHub-Issue:** offen, mindestens 3 Installationen betroffen. **„Issue anlegen“** erstellt das Issue über die GitHub-Schnittstelle und trägt die Nummer ein.
+- **Wieder da:** als behoben markiert, taucht aber in der Fix-Version oder neuer wieder auf.
+
+Für „Issue anlegen“ braucht das Worker-Secret `GH_TOKEN` zusätzlich das Recht **Issues: Read and write** für das Repo (heute reicht es nur für die Action). Ohne das Recht zeigt der Worker die GitHub-Meldung an; das vorausgefüllte „GitHub-Issue anlegen“ auf der Fehlerseite geht weiter. Ohne `GH_TOKEN` fehlt der Knopf in der Karte.
+
+### Build 25 · Rangliste der Erfolge (Reiter „Rangliste“)
+
+Server-Seite der freiwilligen Rangliste der besten 10 (Konzept: „Rangliste der Erfolge“). **Vor dem Veröffentlichen einmal ausführen:**
+`npx wrangler d1 execute stats --remote --file=migrate-build25.sql` (neue Tabelle `rang`, nichts wird verändert). Das Update-Dashboard spielt sie selbst ein.
+
+- `POST /v1/rang/submit` – Spitzname, erreichte Stufen je Erfolg, Anzahl geheimer Erfolge je Wertung, Start, Sponsor-Stufe. Der Worker **rechnet die Punkte aus den Stufen neu** (Katalog in `src/rang_katalog.js`) und prüft Stufen, Bonus (höchstens 650) und Challenge-Punkte. Antwort: Top 10, eigener Platz, Teilnehmerzahl.
+- `POST /v1/rang/top` – nur Rangliste holen (nur mit bekannter Zufallskennung). `POST /v1/rang/forget` – Eintrag löschen.
+- Gewertet werden Sponsoren, die in den letzten 90 Tagen gesendet haben. Reihenfolge: Punkte, bei Gleichstand wer sie zuerst hatte. Ohne Sponsoring: gespeichert, „du hättest Platz …“. Ohne Meldung seit 12 Monaten wird der Eintrag gelöscht.
+- Auffällig (erste Meldung mit mehr Punkten als in dieser Zeit denkbar, Sprung über 1.500 Punkte, über 19.000 Punkte) wartet im Reiter **Rangliste** auf „Freigeben“. Dort auch: verstecken, umbenennen, sperren, löschen.
+- Namen: Wunsch oder automatisch (z. B. „Sonnenfuchs“), Wortfilter, eindeutig (Sonnenfuchs2). Das Flag `rangliste` im Reiter Flags schaltet das Senden zentral ab.
+- **Katalog aktualisieren**, wenn sich die Erfolge in der Integration ändern: `python3 tools/rang_katalog_erzeugen.py <erfolge_katalog.py> <erfolge_geheim.py> > src/rang_katalog.js` (Dateien aus `custom_components/fenster_heizung/kern/` im Zweig next).
+
+### Build 26 · Wochenbericht (Reiter „Bericht“)
+
+Die letzten 7 Tage auf einer Seite, im Vergleich zur Woche davor. Nur Dashboard, **keine neue Tabelle und keine Migration**; alles kommt aus den vorhandenen Tabellen.
+
+- **Kennzahlen:** aktive Installationen (mit Veränderung), neu und weg, Sponsor und Sponsor Max (mit Veränderung), Fehlerquote (nur Installationen mit Zustimmung).
+- **Zu erledigen:** automatisch aus den Zahlen. Gemeldet werden ein Einbruch der aktiven Installationen ab 20 % (erst ab 5 Installationen in der Vorwoche), eine um 5 Punkte gestiegene Fehlerquote, neue Fehler mit mindestens 3 betroffenen Installationen, Rangliste-Einträge zur Freigabe, ein fehlgeschlagener oder ausgebliebener nächtlicher Lauf und per Fernschalter abgeschaltete Funktionen. Jede Zeile führt zum passenden Reiter.
+- **Versionen, neue Fehler, Rangliste, Umfrage-Antworten** der Woche.
+- **Als Text:** derselbe Bericht als kopierbarer Text.
+- Fehlt eine Tabelle (alte Datenbank), bleibt der Abschnitt leer, die Seite funktioniert trotzdem.
+- Test: `node test/test_build26.js`.
+
+### Build 27 · Rangliste: Aufsteiger des Monats und Platz-Pfeil
+
+Erweitert die Antwort von `/v1/rang/submit` und `/v1/rang/top` um zwei Felder; alte Integrationen ignorieren sie.
+
+- **Neue Tabelle `rang_wk`** (einmal `migrate-build27.sql`; der Update-Knopf macht das selbst): je Teilnehmer und Woche (Montag) die Punkte bei der ersten und der letzten Meldung. Wird mit dem Eintrag gelöscht (Austreten, Löschen im Dashboard) und nach 12 Monaten aufgeräumt. Vor der Migration läuft alles weiter, nur ohne die neuen Felder.
+- **`monat`:** „Aufsteiger des Monats“. Gewertet werden die Punkte seit dem Montag vor 28 Tagen (also 4 bis 5 Wochen). Wer neuer ist, zählt ab seiner ersten Meldung; mitgebrachte Punkte zählen nicht. Sortiert nach Zuwachs, dann Gesamtpunkten, dann Namen; nur Zuwachs über 0, nur gewertete Teilnehmer. Enthält `top` (Platz, Name, Rang, Zuwachs, `neu`, `me`), `me` (Platz, Zuwachs) und `seit`.
+- **`me.vor`:** Platz gegenüber dem Stand am Ende der Vorwoche. Positiv = aufgestiegen, negativ = abgerutscht, `null` = damals noch nicht dabei. Näherung: Wer erst diese Woche dazukam, fehlt in der Vorwoche-Liste.
+- Test: `node test/test_build27.js`.
+
+### Build 28 · Rangliste: Schlüssel-Zentrale
+
+Die Rangliste glaubt der gemeldeten Stufe nicht mehr. Der Worker prüft den Sponsor-Nachweis selbst; ohne bestätigten Nachweis erscheint niemand in der Liste.
+
+- **Schlüssel `FH1-…`:** Unterschrift (Ed25519) mit dem öffentlichen Schlüssel aus der Integration, Ablauf, Sperrliste `sponsor_gesperrt.json` (1 Stunde zwischengespeichert, bei Ausfall gilt der letzte Stand). „Max“ abgelaufen: bis zum Ende des Sponsor-Jahres Sponsor.
+- **GitHub-Sponsoring:** Die Integration schickt ihr Token (nur Lesen) mit der Meldung mit. Der Worker fragt GitHub und **speichert das Token nirgends**, nur das Ergebnis. Monatlich gilt die Prüfung 10 Tage, danach muss die Integration das Token neu senden. Einmal-Zahlungen bleiben bis zu ihrem Ende gültig (GitHub zeigt sie nur etwa 30 Tage).
+- **Eine Nummer, eine Installation:** Wechsel auf eine andere Installation höchstens alle 7 Tage; die frühere wird „ohne Sponsor“.
+- **Gespeichert** wird je Installation nur die Nummer (`k0042` oder `g<GitHub-Nummer>`), der Zustand und das Ablaufdatum (Tabelle `rang_k`, `migrate-build28.sql`). Nie der Schlüssel, nie das Token, nie der Name.
+- **Dashboard:** Spalte „Stufe“ zeigt Nummer und Ergebnis („Schlüssel 0042 · geprüft“). Die Antwort an die Integration enthält `schluessel: {state, bis, warte_tage}`.

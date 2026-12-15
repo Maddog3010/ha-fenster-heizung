@@ -28,6 +28,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from . import solar_eigen as SE
 from .backup import SafeStore
 from .const import DOMAIN
 
@@ -44,14 +45,15 @@ SIGNAL_SOLAR = f"{DOMAIN}_solar_update"
 
 
 def default_cfg() -> dict[str, Any]:
-    return {"src": "forecast", "fc_sensor": "", "act": "", "mode": "day", "look": "new", "corr": True, "sites": [], "since": ""}
+    return {"src": "forecast", "fc_sensor": "", "act": "", "mode": "day", "look": "new", "corr": True, "sites": [], "since": "", "own": SE.default_own()}
 
 
 def clean_cfg(raw: Any) -> dict[str, Any]:
     d = default_cfg()
     if isinstance(raw, dict):
-        if raw.get("src") in ("forecast", "sensor"):
+        if raw.get("src") in ("forecast", "sensor", "own"):  # „own“ = Eigene Prognose (solar_eigen.py)
             d["src"] = raw["src"]
+        d["own"] = SE.clean_own(raw.get("own"))
         for k in ("fc_sensor", "act"):
             v = str(raw.get(k) or "").strip().lower()
             d[k] = v if EID.match(v) else ""
@@ -166,7 +168,7 @@ def rest_today(rows: list[list[Any]], now: datetime) -> float:
     return round(tot, 1)
 
 
-SVC = {"forecast_solar": "Forecast.Solar", "solcast_solar": "Solcast", "open_meteo_solar_forecast": "Open-Meteo", "solarprognose": "Solarprognose"}
+SVC = {"forecast_solar": "Forecast.Solar", "solcast_solar": "Solcast", "open_meteo_solar_forecast": "Open-Meteo", "solarprognose": "Solarprognose", "eigene": "Eigene Prognose"}
 
 
 def pick_sites(cands: list[dict[str, Any]], manual: list[str], energy: list[str]) -> tuple[set[str], str]:
@@ -253,7 +255,7 @@ def upgrade(d: dict[str, Any]) -> dict[str, Any]:
             if isinstance(h, list):
                 rec[hk] = [[int(x[0]), round(float(x[1]), 3)] for x in h if isinstance(x, (list, tuple)) and len(x) == 2]
         out[str(k)] = rec
-    return {"v": SCHEMA, "cfg": d.get("cfg"), "hist": out}
+    return {"v": SCHEMA, "cfg": d.get("cfg"), "hist": out, "own": d.get("own") if isinstance(d.get("own"), dict) else {}}
 
 
 def prune(hist: dict[str, dict[str, Any]], today: date) -> None:
@@ -290,6 +292,10 @@ class SolarManager:
         self._fetch_err = ""
         self._act_h: tuple[float, dict[int, float]] | None = None
         self._unsub: CALLBACK_TYPE | None = None
+        self.own: dict[str, Any] = {"raw": {}, "pairs": {}}   # Eigene Prognose: Rohwerte von heute/gestern und gelernte Paare
+        self._shade: dict[str, dict[str, float]] = {}         # Verschattungskarte (aus den Paaren berechnet)
+        self._raw_new: dict[str, dict[str, list[float]]] = {}
+        self._own_err = ""
 
     async def async_start(self) -> None:
         d = await self._store.async_load()
@@ -298,6 +304,9 @@ class SolarManager:
             d = upgrade(d)
             self.cfg = clean_cfg(d.get("cfg"))
             self.hist = d["hist"]
+            o = d.get("own") or {}
+            self.own = {"raw": o.get("raw") if isinstance(o.get("raw"), dict) else {}, "pairs": o.get("pairs") if isinstance(o.get("pairs"), dict) else {}}
+            self._shade = SE.shade_table(self.own["pairs"])
             if old < SCHEMA:
                 _LOGGER.info("Solar-Prognose: Speicher von Version %s auf %s umgestellt (%s Tage übernommen)", old, SCHEMA, len(self.hist))
                 self._save()
@@ -310,7 +319,7 @@ class SolarManager:
             self._unsub = None
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"v": SCHEMA, "cfg": self.cfg, "hist": self.hist}, 5)
+        self._store.async_delay_save(lambda: {"v": SCHEMA, "cfg": self.cfg, "hist": self.hist, "own": self.own}, 5)
 
     def active(self) -> bool:
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")
@@ -412,6 +421,35 @@ class SolarManager:
         self._eids = await self._energy_ids()
         return self._sum_sites(cands, dt_util.now().tzinfo)
 
+    async def _via_own(self) -> tuple[dict[Any, float], list[str]]:
+        """Eigene Prognose: Wetter von Open-Meteo, Rechnung je Anlage in solar_eigen.py. Standort: Einstellung, sonst Home Assistant."""
+        o = self.cfg["own"]
+        self._own_err = ""
+        if not o["plants"]:
+            self._own_err = "Keine Anlage eingerichtet"
+            return {}, []
+        lat = o["lat"] if o["lat"] is not None else float(self.hass.config.latitude)
+        lon = o["lon"] if o["lon"] is not None else float(self.hass.config.longitude)
+        try:
+            from aiohttp import ClientTimeout
+            from homeassistant.helpers.aiohttp_client import async_get_clientsession
+            weather = await SE.fetch_weather(async_get_clientsession(self.hass), lat, lon, ClientTimeout(total=20))
+        except Exception as err:  # noqa: BLE001 - kein Netz, Open-Meteo gestört oder Abruflimit: letzten Stand behalten
+            _LOGGER.debug("Eigene Solar-Prognose: Wetter nicht abrufbar: %s", err)
+            self._own_err = "Wetterdienst nicht erreichbar"
+            return {}, []
+        tz = dt_util.now().tzinfo
+        res = SE.forecast(weather, o, lat, lon, tz, self._shade if o["learn"] else None)
+        self._raw_new = res["raw"]
+        used: list[str] = []
+        cands = []
+        for i, p in enumerate(res["plants"]):
+            n = site_name(p["n"], "Anlage", used)
+            used.append(n)
+            cands.append({"id": f"own_{i}", "n": n, "dom": "eigene", "wh": p["wh"]})
+        self._eids = []
+        return self._sum_sites(cands, tz)
+
     async def _fetch(self, force: bool = False) -> None:
         """F6: Prognose abrufen, höchstens alle 30 Min. (Forecast.Solar erlaubt kostenlos nur wenige Abrufe pro Stunde)."""
         if not force and time.time() - self._fetched < (FETCH_SECONDS if self._wh else 300):
@@ -424,6 +462,9 @@ class SolarManager:
             st = self.hass.states.get(self.cfg["fc_sensor"]) if self.cfg["fc_sensor"] else None
             if st is not None:
                 wh, via = wh_from_state(dict(st.attributes)), "sensor"
+        elif self.cfg["src"] == "own":
+            wh, sites = await self._via_own()
+            via = "own" if wh else ""
         else:
             wh, sites = await self._via_energy()
             via = "energy" if wh else ""
@@ -437,7 +478,8 @@ class SolarManager:
             self._cands, self._mode, self._cfull = self._cands_new, self._mode_new, self._cfull_new
             self._cache = None
         else:
-            self._fetch_err = "Keine Prognose gefunden" if not self._wh else "Letzter Abruf ohne Daten – zeige den vorherigen Stand"
+            own_err = self._own_err if self.cfg["src"] == "own" else ""
+            self._fetch_err = (own_err or "Keine Prognose gefunden") if not self._wh else (own_err or "Letzter Abruf ohne Daten") + " – zeige den vorherigen Stand"
 
     # ---- F2 Ertrag je Stunde aus der Langzeitstatistik
     async def _act_hours(self, day: date, tz: Any) -> dict[int, float] | None:
@@ -509,6 +551,12 @@ class SolarManager:
         if yr is not None and "ah" not in yr and self.cfg["act"] and now.hour >= 1:
             ah = await self._act_hours(now.date() - timedelta(days=1), now.tzinfo)
             yr["ah"] = [[h, v] for h, v in sorted((ah or {}).items())]
+        if self.cfg["src"] == "own":
+            SE.freeze(self.own["raw"], self._raw_new, now)
+            if self.cfg["own"]["learn"] and yr is not None and yr.get("ah") and y not in self.own["pairs"]:
+                SE.learn_day(self.own["pairs"], y, self.own["raw"].get(y), {int(h): v for h, v in yr["ah"]})
+                self.own["pairs"].setdefault(y, [])   # einmal je Tag versuchen
+                self._shade = SE.shade_table(self.own["pairs"])
         prune(self.hist, now.date())
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_SOLAR)
@@ -575,7 +623,7 @@ class SolarManager:
                 self._act_h = (ts, act_h or {})
         out = {
             "found": bool(wh),
-            "src": {"energy": "Energie-Schnittstelle", "service": "Forecast.Solar", "sensor": self.cfg["fc_sensor"] or "–"}.get(self._via, "–"),
+            "src": {"energy": "Energie-Schnittstelle", "service": "Forecast.Solar", "sensor": self.cfg["fc_sensor"] or "–", "own": "Eigene Prognose"}.get(self._via, "–"),
             "via": self._via, "sites": self._sites, "fetched": round(self._fetched) if self._fetched else None, "fetch_err": self._fetch_err,
             "today": day_sums(wh, tz, d0), "tomorrow": day_sums(wh, tz, d1),
             "today_f": rec.get("f"), "got": rec.get("a"), "has_act": bool(self.cfg["act"]),
@@ -592,6 +640,9 @@ class SolarManager:
             "cands": [{**c, "svc": SVC.get(c["dom"], c["dom"])} for c in self._cands] if self.active() else [],
             "sel_mode": self._mode, "energy_ids": self._eids, "since": self.cfg.get("since") or "",
             "dup": len({c["dom"] for c in self._cands if c.get("on")}) > 1,
+            # Eigene Prognose: wie weit das Lernen ist (Tage mit Paaren, gelernte Felder, stärkste Abschattung)
+            "own": {"days": sum(1 for r in self.own["pairs"].values() if r), "fields": len(self._shade),
+                    "min": min((v["f"] for v in self._shade.values()), default=None)} if self.cfg["src"] == "own" else None,
         }
         self._cache = (ts, out)
         return {**out, "cfg": self.cfg}
@@ -599,7 +650,7 @@ class SolarManager:
     async def async_set(self, raw: Any) -> dict[str, Any]:
         old = dict(self.cfg)
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
-        if (old["src"], old["fc_sensor"], sorted(old.get("sites") or [])) != (self.cfg["src"], self.cfg["fc_sensor"], sorted(self.cfg["sites"])):
+        if (old["src"], old["fc_sensor"], sorted(old.get("sites") or []), old.get("own")) != (self.cfg["src"], self.cfg["fc_sensor"], sorted(self.cfg["sites"]), self.cfg["own"]):
             # Andere Quelle oder andere Anlagen: Summe ändert sich. Korrektur lernt ab heute neu, Prognose von heute wird neu festgehalten.
             today = dt_util.now().date()
             self.cfg["since"] = today.isoformat()
@@ -608,7 +659,7 @@ class SolarManager:
                 rec["f"] = None
                 rec.pop("fh", None)
             self._cache = None
-            if (old["src"], old["fc_sensor"]) == (self.cfg["src"], self.cfg["fc_sensor"]) and self._cfull:
+            if (old["src"], old["fc_sensor"]) == (self.cfg["src"], self.cfg["fc_sensor"]) and old.get("own") == self.cfg["own"] and self._cfull:
                 # nur andere Anlagen: aus den vorhandenen Stundenwerten neu addieren, ohne neuen Abruf (Forecast.Solar zählt Abrufe)
                 wh, sites = self._sum_sites(self._cfull, dt_util.now().tzinfo)
                 self._wh, self._sites = wh, sites

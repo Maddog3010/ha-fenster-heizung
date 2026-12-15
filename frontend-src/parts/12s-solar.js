@@ -40,7 +40,7 @@
   /* Stufe 2: woher die Prognose kommt, wann zuletzt abgerufen, Stand des Speichers */
   _spSrcInfo() {
     const S = this._sp(); if (!this._spD || S.error) return "";
-    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor" }[S.via] || "noch nicht abgerufen";
+    const via = { energy: "über die Energie-Schnittstelle von Home Assistant", service: "über den Dienst von Forecast.Solar (Rückfall)", sensor: "aus dem eigenen Sensor", own: "mit der eigenen Rechnung (Wetter: Open-Meteo)" }[S.via] || "noch nicht abgerufen";
     const t = S.fetched ? new Date(S.fetched * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
     return `<div class="spsrc"><div><span class="mut">Prognose</span><b>${esc(via)}</b></div><div><span class="mut">Zuletzt abgerufen</span><b>${t ? t + " Uhr · alle 30 Min." : "–"}</b></div>
       <div><span class="mut">Ertrag je Stunde</span><b>${S.act_h ? "aus der Langzeitstatistik" : S.has_act ? "keine Statistik (Sensor ohne state_class?)" : "kein Ertragssensor"}</b></div><div><span class="mut">Gespeicherte Tage</span><b>${S.days != null ? S.days : "–"} von 400</b></div>
@@ -207,7 +207,7 @@
     const S = this._sp(), adm = this._admin(), vab = "";   /* v1.0: stabil, ohne Vorab-Hinweis */
     if (!this._spD) return `<div class="card empty">${ic("sun", 36)}<div style="margin-top:8px">Lade Prognose …</div></div>`;
     if (S.error) return `<div class="card empty">${ic("alert", 36)}<div style="margin-top:8px">Die Prognose konnte nicht geladen werden.</div></div>`;
-    if (!S.found) return `<div class="card empty">${this._gx("forecast", 64, { on: true })}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Prognose da</div>Wähle in den Einstellungen die Quelle. Am einfachsten geht es mit der Integration Forecast.Solar.${adm ? `<div style="margin-top:12px"><button class="btn2" data-act="spxopen">${ic("sliders", 16)}Einstellungen öffnen</button></div>` : ""}</div>${vab}`;
+    if (!S.found) return `<div class="card empty">${this._gx("forecast", 64, { on: true })}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Prognose da</div>Wähle in den Einstellungen die Quelle: die Integration Forecast.Solar oder die „Eigene Prognose“ (Wetter von Open-Meteo, ohne Konto).${adm ? `<div style="margin-top:12px"><button class="btn2" data-act="spxopen">${ic("sliders", 16)}Einstellungen öffnen</button></div>` : ""}</div>${vab}`;
     const C = this._spCalc(), day = this._spDay === "tomorrow" || (this._spDay == null && C.night) ? "tomorrow" : "today";
     if (this._tmOn && this._tmOn()) return this._spWall(C);   /* E7: Tablet-Wand */
     const seg = `<div class="spseg"><button class="${day === "today" ? "on" : ""}" data-act="spxday" data-k="today">Heute</button><button class="${day === "tomorrow" ? "on" : ""}" data-act="spxday" data-k="tomorrow">Morgen</button><span class="mut sm">kWh je Stunde</span></div>`;

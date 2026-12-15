@@ -65,7 +65,7 @@ def default_cfg() -> dict[str, Any]:
             "rain": {"on": False, "mm": 10, "mm3": 25}, "frost": {"on": True, "temp": 0, "ice": True, "ice_temp": 1},
             "heat": {"on": False, "temp": 30, "temp2": 35},
         },
-        "wind": "", "rainrate": "", "ahead": {"on": True, "hours": 3}, "official": {"on": True, "ent": "", "vorab": True}, "acts": [],
+        "wind": "", "rainrate": "", "wet": "", "rainsum": "", "ahead": {"on": True, "hours": 3}, "official": {"on": True, "ent": "", "vorab": True}, "acts": [],
         "win": {"on": False, "warn": ["storm", "thunder", "hail", "rain"], "repeat": True},
         "notify": {"start": True, "end": False, "ahead": True, "to": [], "stale": True, "buttons": True, "critical": False},
         "vor": {"on": True, "hours": 12, "akku": True, "akku_ent": "", "akku_auto": False, "car": True, "car_min": 50, "car_auto": False,
@@ -151,6 +151,8 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
     ht["temp2"] = int(_num(g("heat").get("temp2"), ht["temp"] + 1, 50, max(35, ht["temp"] + 5)))
     d["wind"] = _ent(r.get("wind"), ("sensor",))
     d["rainrate"] = _ent(r.get("rainrate"), ("sensor",))
+    d["wet"] = _ent(r.get("wet"), ("binary_sensor", "sensor"))  # Regen-Melder der Wetterstation (nass/trocken)
+    d["rainsum"] = _ent(r.get("rainsum"), ("sensor",))  # Regenmenge in mm (Zähler oder Tagessumme)
     a = r.get("ahead") if isinstance(r.get("ahead"), dict) else {}
     d["ahead"] = {"on": bool(a.get("on", True)), "hours": int(_num(a.get("hours"), 1, 12, 3))}
     o = r.get("official") if isinstance(r.get("official"), dict) else {}
@@ -170,7 +172,7 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
                      "delay": int(_num(x.get("delay"), 0, 60, 0)), "guard": guard})
     d["acts"] = acts
     wi = r.get("win") if isinstance(r.get("win"), dict) else {}
-    d["win"] = {"on": bool(wi.get("on", False)), "warn": [k for k in KEYS if k in (wi.get("warn") if isinstance(wi.get("warn"), list) else d["win"]["warn"])], "repeat": bool(wi.get("repeat", True))}
+    d["win"] = {"on": bool(wi.get("on", False)), "warn": [k for k in KEYS if k in (wi.get("warn") if isinstance(wi.get("warn"), list) else d["win"]["warn"])], "repeat": bool(wi.get("repeat", True)), "wet": bool(wi.get("wet", True))}
     n = r.get("notify") if isinstance(r.get("notify"), dict) else {}
     to = []
     for s in n.get("to") if isinstance(n.get("to"), list) else []:
@@ -217,6 +219,28 @@ def to_mmh(value: Any, unit: str | None) -> float | None:
     return v * RAIN_FACTOR.get((unit or "mm/h").strip().lower(), 1.0)
 
 
+_WET_ON = ("on", "true", "1", "nass", "wet", "rain", "raining", "regen", "yes", "ja", "detected")
+_WET_OFF = ("off", "false", "0", "trocken", "dry", "no", "nein", "clear", "not_detected")
+
+
+def wet_state(value: Any) -> bool | None:
+    """Regen-Melder (nass/trocken): True = nass, False = trocken, None = unbekannt."""
+    v = str(value if value is not None else "").strip().lower()
+    return True if v in _WET_ON else False if v in _WET_OFF else None
+
+
+def to_mm(value: Any, unit: str | None) -> float | None:
+    """Regenmenge in mm (mm, cm, in)."""
+    try:
+        v = float(str(value).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    if v != v or v < 0:
+        return None
+    u = (unit or "mm").strip().lower()
+    return v * (25.4 if u in ("in", "inch", "″") else 10.0 if u == "cm" else 1.0)
+
+
 def _steps(v: float | None, limits: list[float], margin: float = 0.0) -> int:
     """Wie viele Grenzen erreicht v (mit Spielraum nach unten)?"""
     if v is None:
@@ -231,7 +255,7 @@ def icy(cfg: dict[str, Any], m: dict[str, Any], hyst: bool = False) -> bool:
     if not f.get("ice") or t is None or t > f["ice_temp"] + (1 if hyst else 0):
         return False
     rain, hum = m.get("rain"), m.get("hum")
-    return m.get("cond") in WET_CONDS or (rain is not None and rain > 0.05) or (hum is not None and hum >= (88 if hyst else 90))
+    return m.get("cond") in WET_CONDS or m.get("wet") is True or (rain is not None and rain > 0.05) or (hum is not None and hum >= (88 if hyst else 90))
 
 
 def level_of(cfg: dict[str, Any], k: str, m: dict[str, Any], hyst: bool = False) -> int:
@@ -743,7 +767,11 @@ class WetterManager:
             hum = float(a["humidity"]) if a.get("humidity") is not None else None
         except (TypeError, ValueError):
             hum = None
-        return {"temp": temp, "wind": wind, "cond": w.state if w is not None else None, "rain": rain, "rain_src": rsrc, "hum": hum,
+        wst = self.hass.states.get(self.cfg["wet"]) if self.cfg["wet"] else None
+        wet = wet_state(wst.state) if wst is not None else None
+        ss = self.hass.states.get(self.cfg["rainsum"]) if self.cfg["rainsum"] else None
+        rsum = to_mm(ss.state, ss.attributes.get("unit_of_measurement")) if ss is not None else None
+        return {"temp": temp, "wind": wind, "cond": w.state if w is not None else None, "rain": rain, "rain_src": rsrc, "hum": hum, "wet": wet, "rainsum": rsum,
                 "unit": a.get("wind_speed_unit") or self.hass.config.units.wind_speed_unit}
 
     async def _forecast(self, force: bool = False) -> list[dict[str, Any]]:
@@ -996,6 +1024,21 @@ class WetterManager:
                     self._add(f"{(st.attributes.get('friendly_name') if st else None) or a['ent']}: wieder zurückgesetzt.", "act")
                 del self.acts[aid]
 
+    async def _wet_edge(self, wet: bool | None) -> None:
+        """Regen-Melder: Wechselt er von trocken auf nass, beginnt es zu regnen – offene Fenster melden (einmal je Schauer)."""
+        prev, self._wet_prev = getattr(self, "_wet_prev", None), wet
+        if wet is not True or prev is not False:
+            return
+        self._add("Regen-Melder: Es fängt an zu regnen.")
+        w = self.cfg["win"]
+        if not (w["on"] and w.get("wet", True)) or time.time() < self.pause_until:
+            return
+        names = self.open_windows()
+        if names:
+            txt = ", ".join(names)
+            self._add(f"Fenster-Erinnerung (Regen beginnt): {txt}.", "win")
+            await self._notify("", "Es regnet: Fenster offen", f"Es fängt an zu regnen. Noch offen: {txt}.", "wet_win", 1, False)
+
     async def _windows(self, key: str) -> None:
         w = self.cfg["win"]
         if not w["on"] or key not in w["warn"]:
@@ -1051,6 +1094,7 @@ class WetterManager:
         fc = await self._forecast() if self.cfg["ahead"]["on"] or not self.cfg["rainrate"] else self._fc
         r = self._read()
         self._now = r
+        await self._wet_edge(r.get("wet"))
         await self._check_stale(dt_util.utcnow().timestamp())
         for k in KEYS:
             s, on = self.st[k], self.cfg["warn"][k]["on"]
