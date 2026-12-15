@@ -3050,10 +3050,10 @@ async def ws_garten_syms(hass: HomeAssistant, connection, msg: dict) -> None:
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_opts", vol.Optional("factor"): int, vol.Optional("leak"): bool, vol.Optional("evap"): bool, vol.Optional("wx"): dict,
                                 vol.Optional("pump"): dict, vol.Optional("melder"): list, vol.Optional("water"): dict, vol.Optional("warn"): int,
                                 vol.Optional("light"): dict, vol.Optional("filter_h"): int, vol.Optional("winter"): dict, vol.Optional("alerts"): dict,
-                                vol.Optional("regen"): dict, vol.Optional("klima"): list, vol.Optional("duenger"): dict})
+                                vol.Optional("regen"): dict, vol.Optional("klima"): list, vol.Optional("duenger"): dict, vol.Optional("parallel"): dict, vol.Optional("bedarf"): dict})
 @websocket_api.async_response
 async def ws_garten_opts(hass: HomeAssistant, connection, msg: dict) -> None:
-    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts"), msg.get("regen"), msg.get("klima"), msg.get("duenger")))
+    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts"), msg.get("regen"), msg.get("klima"), msg.get("duenger"), msg.get("parallel"), msg.get("bedarf")))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_remind"})
@@ -3115,9 +3115,10 @@ async def ws_garten2_get(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
         return
     from .garten2.demo import beispiel_garten
-    from .garten2.pflanzen import ARTEN, BILDER, LICHT, QUELLE, WASSER, ZEHRER, pflanzen_liste
+    from .garten2.pflanzen import ARTEN, BILDER, LICHT, MISCHKULTUR_GUT, MISCHKULTUR_SCHLECHT, QUELLE, WASSER, ZEHRER, pflanzen_liste
     connection.send_result(msg["id"], {"garten": g.snapshot(), "katalog": katalog_liste(True), "gruppen": GRUPPEN, "demo": beispiel_garten(), "sponsor": _sponsor_aktiv(hass),
-                                       "pflanzen": pflanzen_liste(), "pflanzen_meta": {"arten": ARTEN, "zehrer": ZEHRER, "licht": LICHT, "wasser": WASSER, "quelle": QUELLE, "bilder": list(BILDER)}})
+                                       "pflanzen": pflanzen_liste(), "pflanzen_meta": {"arten": ARTEN, "zehrer": ZEHRER, "licht": LICHT, "wasser": WASSER, "quelle": QUELLE, "bilder": list(BILDER),
+                                                         "mischkultur": {"gut": [list(x) for x in MISCHKULTUR_GUT], "schlecht": [list(x) for x in MISCHKULTUR_SCHLECHT]}}})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_set", vol.Required("garten"): dict})

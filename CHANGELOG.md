@@ -2,6 +2,46 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b42] - 2026-12-15
+
+Zweite Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 28 bis 34 in einer Version. Ziehen und Mehrfachauswahl im Baukasten, Wasserfluss und Wetter auf der Karte, parallel laufende Zonen, eigene Pflanzen, Mischkultur, Fruchtfolge, Erntetagebuch, Erinnerungen, Zeitplan nach Pflanzenbedarf und mitziehende Leitungen. Was Hardware schaltet oder die Dauer ändert, ist standardmäßig aus. Die Bewässerung läuft unverändert weiter.
+
+### Neu
+- **Ziehen:** Elemente und Leitungspunkte lassen sich in „Karte bearbeiten“ mit Finger oder Maus verschieben. Beim Ziehen bewegt sich nur die Zeichnung, gespeichert wird beim Loslassen. Die Schrittweite folgt dem Knopf „Schritt“ (10 cm oder 1 m), nichts verlässt den Garten, „Zurück“ macht jede Verschiebung rückgängig.
+- **Mehrfachauswahl:** Der Knopf „Mehrfach“ schaltet um. Dann wählt ein Tipp Elemente an und ab, oder ein Rahmen, der auf freier Fläche aufgezogen wird, wählt alle Elemente darin. Mit Umschalt-, Strg- oder Cmd-Taste kommt in jedem Modus etwas zur Auswahl dazu.
+- **Gruppe bearbeiten:** Die Auswahl lässt sich zusammen ziehen oder mit den Pfeilen verschieben, kopieren, löschen und einer Zone zuweisen. „Alle wählen“ und „Auswahl aufheben“ gibt es auch.
+- **Wasserfluss:** Läuft eine Zone, leuchten ihre Leitungen blau und das Wasser fließt sichtbar mit laufenden Strichen und Pfeilen. Die Hauptleitung fließt mit, sobald irgendeine Zone läuft. Der Server zeichnet die Fließ-Ebene mit der Szene, die Oberfläche blendet sie nur ein, es ist deshalb kein neues Zeichnen nötig.
+- **Wetter auf der Karte:** Die Szene zeigt die aktuelle Wetterlage aus der Wetterprüfung der Bewässerung: Regen, Starkregen, Gewitter mit Blitzen, Hagel, Schnee, Nebel sowie ziehende Wolkenschatten bei Wolken. Der Knopf mit dem Wettersymbol unter den Ansichtsknöpfen schaltet das Wetter ab.
+- Bei „Bewegung reduzieren“ im Gerät stehen Wasserfluss und Wetter still.
+- **Parallel laufende Zonen:** Unter Anlage › Parallel lässt sich einschalten, dass mehrere Zonen zugleich laufen. Dafür trägst du die Leistung von Pumpe und Anschluss in Litern je Minute ein und wie viele Zonen höchstens (2 bis 4). Eine weitere Zone startet nur, solange die Summe der Literleistungen der laufenden Zonen unter dieser Grenze bleibt. Die Seite zeigt je Zone, mit welchen anderen sie zusammenpasst.
+- Der Zeitplan startet wartende Zonen neben den laufenden, sobald sie passen. Von Hand gilt dieselbe Regel.
+- Die Pumpe läuft, bis die letzte Zone fertig ist. Not-Aus, Wassermelder, Pause und Winterpause schließen weiterhin alle Ventile.
+- `garten_opts` kennt jetzt `parallel`.
+- **Eigene Pflanzen:** Unter Anbau › Eigene legst du Pflanzen an, die im Katalog fehlen (Name, Art, Nährstoffbedarf, Licht, Wasser, Abstand, Monate für Aussaat, Pflanzung und Ernte, Sorten, Pflege). Sie lassen sich wie Katalogpflanzen auf Beete setzen und gehen in den Pflanzplan ein. Bis zu 30 Stück, nur Admins.
+- **Mischkultur:** Am Beet und im Pflanzplan zeigt eine Liste, welche Pflanzen sich gut vertragen und welche nicht, mit kurzem Grund.
+- **Fruchtfolge:** Im Pflanzplan merkt „Jahr abschließen“, was dieses Jahr auf jedem Beet stand. Im nächsten Jahr warnt der Pflanzplan, wenn dieselbe Pflanzenfamilie zu früh zurückkommt (zum Beispiel Kartoffel und Tomate, Kohl erst nach vier Jahren), und bei zwei Starkzehrern nacheinander. Nach Hülsenfrüchten gibt es einen Lob-Hinweis. Mehrjährige und eigene Pflanzen sind neutral. Frühere Jahre lassen sich einzeln löschen.
+- **Erntetagebuch:** Neuer Reiter Anbau › Ernte. Du trägst Datum, Pflanze, Beet, Menge (kg oder Stück) und Notiz ein und siehst die Summen je Jahr und Pflanze.
+- **Erinnerungen:** Neuer Reiter Anbau › Erinnerung. Eine Liste, was diesen und nächsten Monat auf deinen Beeten ansteht (aussäen, pflanzen, ernten). Zum Jahreswechsel kommt der Hinweis, das Jahr abzuschließen.
+- **Zeitplan nach Pflanzenbedarf:** Im Pflanzplan gibt es einen Schalter, der die Dauer im Zeitplan durch den Pflanzenbedarf ersetzt. Die Minuten kommen aus dem Wasserbedarf der Pflanzen auf den Beeten der Zone und dem Durchfluss aus der Leitungsrechnung. Je Zone steht dort, womit sie laufen würde.
+- Die Jahreszeit, das Wetter, die Bodenfeuchte und die Max-Laufzeit gelten weiter. Zonen ohne Pflanzen oder ohne bekannten Durchfluss bleiben beim Zeitplan. Ein Rechenfehler stoppt den Zeitplan nie.
+
+### Geändert
+- Angeschlossene Leitungen bleiben beim Verschieben eines Elements stehen und müssen bei Bedarf mit ihren Punkten nachgezogen werden.
+- Ausgewählte Elemente haben auf der Karte einen weißen Rand.
+- Im Winter gibt es keine Fließ-Ebene.
+- Ab Werk ist Parallel aus, es läuft wie bisher immer nur eine Zone. Ohne eingetragene Leistung lässt es sich nicht einschalten.
+- Tests und Gruppenläufe laufen immer allein. Zonen, die sich denselben Zähler oder Durchfluss-Sensor teilen, laufen nicht zusammen, weil sich der Verbrauch sonst nicht trennen lässt.
+- Der Düngerdosierer dosiert nur, wenn die Zone allein läuft.
+- Eine eigene Pflanze lässt sich nicht löschen, solange sie noch auf einem Beet steht.
+- Eigene Pflanzen zählen bei der Mischkultur als neutral.
+- Der Garten speichert je Beet die Jahre (`historie`, bis zu 10) und die Ernte-Einträge (bis zu 800). Beides wird wie alles andere am Server geprüft.
+- Die Erinnerungen sind eine Liste zum Nachsehen. Meldungen aufs Handy gibt es dafür noch nicht.
+- Ab Werk ist der Schalter aus, der Zeitplan läuft wie bisher. Er schaltet nichts anderes ein und aus als vorher, er ändert nur die Dauer.
+- `garten_opts` kennt jetzt `bedarf`.
+- **Leitungen ziehen mit:** Verschiebst du ein Element im Baukasten (Ziehen, Pfeiltasten oder Mehrfachauswahl), wandern die Endpunkte der verbundenen Leitungen um denselben Weg mit. Liegen beide Enden an bewegten Elementen, zieht die ganze Leitung mit. Rückgängig nimmt beides zusammen zurück.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2b41] - 2026-12-15
 
 Einundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 14 bis 27 in einer Version. Handy- und Wandtablet-Ansicht, Zonenkarte über der Szene, Drehen und Zoomen, Tageslicht, Tabs wie im Konzept, Großansicht und Verlegen, Stückliste, Druckverlust, Unterzonen, Regenwasser zuerst, Pflanzplan, Gewächshaus-Klima, Düngerdosierer und Winterfest-Assistent. Was Hardware schaltet, ist standardmäßig aus. Die Bewässerung läuft unverändert weiter.

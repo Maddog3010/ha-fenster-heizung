@@ -15,7 +15,7 @@
     if (!P) return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan</h2><div class="mut">Lade …</div></div>`;
     if (P.err) return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan</h2><div class="mut">${esc(P.err)}</div></div>`;
     const de = (v, d = 1) => (+v || 0).toLocaleString("de-DE", { maximumFractionDigits: d });
-    const beete = P.beete.map((b) => `<div class="gahyb" style="--c:#2fbf71"><div class="gahyh"><b>${esc(b.name)}</b><span class="mut sm">${b.zone_name ? "Zone " + esc(b.zone_name) : "ohne Zone"}</span></div><div class="gapp"><div class="gappr gapph"><span>Pflanze</span><span>Stück</span><span>je Tag</span><span>Summe</span></div>${b.zeilen.map((r) => `<div class="gappr"><span>${esc(r.name)}${r.sorte ? ` <span class="mut sm">${esc(r.sorte)}</span>` : ""}</span><span>${r.menge}</span><span>${de(r.je_tag, 2)} l</span><span>${de(r.summe)} l</span></div>`).join("")}<div class="gappr gapps"><span>Bedarf pro Tag</span><span></span><span></span><span>${de(b.summe)} l</span></div></div></div>`).join("");
+    const beete = P.beete.map((b) => `<div class="gahyb" style="--c:#2fbf71"><div class="gahyh"><b>${esc(b.name)}</b><span class="mut sm">${b.zone_name ? "Zone " + esc(b.zone_name) : "ohne Zone"}</span></div><div class="gapp"><div class="gappr gapph"><span>Pflanze</span><span>Stück</span><span>je Tag</span><span>Summe</span></div>${b.zeilen.map((r) => `<div class="gappr"><span>${esc(r.name)}${r.sorte ? ` <span class="mut sm">${esc(r.sorte)}</span>` : ""}</span><span>${r.menge}</span><span>${de(r.je_tag, 2)} l</span><span>${de(r.summe)} l</span></div>`).join("")}<div class="gappr gapps"><span>Bedarf pro Tag</span><span></span><span></span><span>${de(b.summe)} l</span></div></div>${this._gaMk(b.zeilen.map((r) => r.pflanze))}${this._gaFfBlock(b, adm)}</div>`).join("");
     const zon = P.zonen.map((z) => {
       const alt = (D.zones || []).find((x) => z.ventil && x.entity === z.ventil);
       const min = z.minuten != null && alt ? Math.min(alt.max_min, Math.max(1, z.minuten)) : z.minuten;
@@ -24,7 +24,8 @@
       return `<div class="gahyr ${z.minuten != null ? "ok" : "wn"}"><i>${z.minuten != null ? "✓" : "!"}</i><span><b>Zone ${esc(z.name)}:</b> ${txt}${alt ? ` Im Zeitplan stehen ${alt.plan ? alt.plan.min : "–"} min.` : ""}</span>${btn}</div>`;
     }).join("");
     return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan und Wasserbedarf</h2><p class="mut sm" style="margin-top:0">Liter je Pflanze sind Sommerwerte aus Abstand und Wasserbedarf der Pflanze (wenig ${de(P.mm[1])} mm, mittel ${de(P.mm[2])} mm, viel ${de(P.mm[3])} mm am Tag). Die Zone übernimmt den Tagesbedarf als Liter und leitet daraus die Laufzeit ab. Wetter und Bodenfeuchte korrigieren wie bisher.${P.demo ? " Gezeigt wird der Beispielgarten." : ""}</p>${zon}</div>
-      <div class="card"><h2>${ic("drop", 18)}Je Beet</h2>${beete || `<div class="mut">Noch keine Pflanzen. Setze sie im Reiter Anbau oder im Baukasten in die Beete.</div>`}</div>`;
+      ${this._gaBedarfKarte(P, D, adm)}
+      <div class="card"><h2>${ic("drop", 18)}Je Beet</h2>${adm && !P.demo && P.beete.length ? `<div class="gabtns" style="margin:0 0 8px"><button class="btn2" data-act="gaxffjahr"${this._gaJBusy ? " disabled" : ""}>Jahr ${P.jahr} abschließen</button><span class="mut sm">merkt sich, was dieses Jahr auf jedem Beet steht (Fruchtfolge)</span></div>` : ""}${beete || `<div class="mut">Noch keine Pflanzen. Setze sie im Reiter Anbau oder im Baukasten in die Beete.</div>`}</div>`;
   }
   _gaPpAct(a, b) {
     if (a !== "gaxppuse" || !this._admin()) return;
