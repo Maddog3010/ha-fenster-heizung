@@ -28,6 +28,15 @@ def bedarf_je_pflanze(key: str, katalog: dict[str, dict[str, Any]] | None = None
     return round(flaeche * MM_JE_STUFE.get(int(p["wasser"]), 5.0), 2)
 
 
+def bedarf_minuten(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> dict[str, int]:
+    """Laufzeit in Minuten je Ventil (Entität), die der Pflanzenbedarf ergibt. Nur Zonen mit Ventil und bekanntem Durchfluss."""
+    out: dict[str, int] = {}
+    for z in plan(garten, soll_lpm)["zonen"]:
+        if z["ventil"] and z["minuten"]:
+            out[z["ventil"]] = int(z["minuten"])
+    return out
+
+
 def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None, jahr: int | None = None) -> dict[str, Any]:
     """Je Beet die Pflanzen mit Stückzahl, Liter je Pflanze und Summe; je Zone der Tagesbedarf und die Laufzeit."""
     soll_lpm = soll_lpm or {}

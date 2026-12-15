@@ -827,3 +827,13 @@ def test_fruchtfolge_und_erntetagebuch():
     g3 = gut(); g3["elemente"][1]["historie"] = hist                 # Regner ist kein Beet
     assert "historie" not in p.clean_garten(g3)["elemente"][1]
     assert "ernte" not in p.clean_garten(dict(g2), strict=False)          # kaputter Eintrag fällt beim Laden still weg
+
+
+def test_bedarf_minuten_je_ventil():
+    pp = sys.modules["garten2_t.pflanzplan"]
+    g = gut()
+    g["elemente"][0]["pflanzen"] = [{"pflanze": "tomate", "menge": 10}]
+    m = pp.bedarf_minuten(g, {"z2": 10.0})
+    assert m == {"switch.ventil_2": 2}                        # 10 Tomaten je 2 l = 20 l je Tag, bei 10 l/min aufgerundet 2 Minuten
+    assert pp.bedarf_minuten(g, {}) == {}                      # ohne Durchfluss keine Dauer
+    assert pp.bedarf_minuten(gut(), {"z2": 10.0}) == {}        # ohne Pflanzen auch nicht
