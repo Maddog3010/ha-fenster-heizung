@@ -25,11 +25,11 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-12
+stand: 2026-12-15
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
-main: 2026.12.1.7
-beta: 2026.12.2b18
-next: 2026.12.2n63
+main: 2026.12.1.11
+beta: 2026.12.2b44
+next: 2026.12.2n91
 
 pakete:
 
@@ -143,7 +143,8 @@ pakete:
     risiko: mittel
     ab_werk: aus  # Modul ist „In Entwicklung“ und muss eingeschaltet werden
     getestet: 2026-12-03
-    status: offen
+    status: ersetzt (2026.12.2n90)
+    hinweis: Der alte Garten ist in n90 komplett entfernt (Neuaufbau). Nicht übernehmen.
     weglassen: Modul 10 bleibt in der stabilen Version die Konzept-Seite. Nichts anderes hängt daran.
 
   # Haus-Akte (Lab „Garantien aus der Haus-Akte“, nur Sponsor Max, ab Werk aus).
@@ -1359,3 +1360,109 @@ pakete:
     getestet: 2026-12-11
     status: nur-next
     weglassen: Der gewählte Farbverlauf fehlt im Kopf am Tablet und Desktop.
+
+  # ================================================================
+  # NACHTRAG 15.12.2026 – next 2026.12.2n64 bis n91
+  # ================================================================
+
+  - id: n-statistik-sponsor-stufe
+    name: "Versions-Statistik meldet die Sponsor-Stufe, Sponsor-Zahlen im Dashboard (n64, Worker Build 20)"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n64]
+    commits:
+      next: ["4848014", "bab945e"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-15
+    status: in-main (2026.12.1.9)
+    hinweis: "Auf main als Hotfix 2026.12.1.9."
+    weglassen: "Der Teil fehlt in der übernommenen Fassung."
+
+  - id: n-rangliste
+    name: "Lounge: freiwillige Rangliste der Erfolge (Aufsteiger des Monats, Sponsor-Nachweis, Rechner-Ansicht)"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n65-n68]
+    commits:
+      next: ["9a78138", "6f7ea7d", "c7d0bb3", "ad7d6f0", "1a12697", "b47d159", "6d4e278", "3fb03d1"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-15
+    status: nur-next
+    hinweis: "Gegenstück im Statistik-Worker Build 25 bis 28."
+    weglassen: "Die Rangliste fehlt in der Lounge."
+
+  - id: n-cockpit-raetsel
+    name: "Max-Cockpit im Tablet (drei Reiter), Rätselketten mit Orten, Wetter › Mond"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n69-n74]
+    commits:
+      next: ["46f1dda", "02a3665", "5b483b0", "8792095", "af1f3a1", "6f51725"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-15
+    status: nur-next
+    hinweis: "Nur Sponsor Max."
+    weglassen: "Cockpit, Rätsel-Bereich und Mond-Karte fehlen."
+
+  - id: n-hotfix-1-10
+    name: "n75: Solar-Prognose mehrere Anlagen, Gerätestrom mit dynamischem Preis, Tarifvergleich (aus Hotfix 2026.12.1.10)"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.2n75]
+    commits:
+      next: ["245487a"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-15
+    status: in-main (2026.12.1.10)
+    hinweis: "Auf main als Hotfix 2026.12.1.10."
+    weglassen: "Der Teil fehlt in der übernommenen Fassung."
+
+  - id: n-m10-umbau-garten
+    name: "Modul 10 Garten – Umbau Teile 1 bis 34 (n78 bis n89)"
+    art: funktion
+    modul: 10
+    kanal: next
+    versionen: [2026.12.2n78-n89]
+    commits:
+      next: ["1aa55f4", "c50c72a", "b624b11", "6481133", "968fe3a", "c0cb565", "f56cfbc", "febab99", "a8d19c3", "422a8c6", "84396ec", "fceee57", "92f8ec0", "880f31e", "84d1517", "a51aaff", "ff7b07b", "47d55d6", "6723090", "eb0e689", "4c76452", "af7a00b", "59617c1", "ec29ca2", "d75f908", "67524b6", "6ab4466", "3fbe637", "97cbc76", "b773228", "c6f2c82", "933d220", "068fbeb", "ce8255a", "bc14132", "1497073", "f0010e9", "17a4992", "37c480b", "4efe38a"]
+    braucht: []
+    ruhend: []
+    risiko: hoch
+    ab_werk: aus
+    getestet: 2026-12-15
+    status: ersetzt (2026.12.2n90)
+    hinweis: "In n90 wieder komplett entfernt, Neuaufbau läuft als n91. Nicht übernehmen."
+    weglassen: "Der Teil fehlt in der übernommenen Fassung."
+
+  - id: n-m10-neuaufbau
+    name: "Modul 10 Garten – Neuaufbau: Inhalt entfernt (n90), 3D-Szene mit Beispielgarten (n91)"
+    art: funktion
+    modul: 10
+    kanal: next
+    versionen: [2026.12.2n90, 2026.12.2n91]
+    commits:
+      next: ["8c13645", "9fff0a1", "76feba9"]
+    braucht: []
+    ruhend: []
+    risiko: hoch
+    ab_werk: aus
+    getestet: 2026-12-15
+    status: nur-next
+    hinweis: "Löscht beim ersten Start die gespeicherten Garten-Daten (nicht rückgängig). Nur Vorabversion."
+    weglassen: "Der Teil fehlt in der übernommenen Fassung."
