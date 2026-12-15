@@ -29,13 +29,13 @@
     const lauf = { fruehling: "#4fae55", sommer: "#2fa04a", herbst: "#c9803a", winter: "#a9b7c4" }[sai];
     const zc = (id) => { const i = (g.zonen || []).findIndex((z) => z.id === id); return i < 0 ? "" : GA2_ZC[i % GA2_ZC.length]; };
     const zst = {}; (g.zonen || []).forEach((z) => { zst[z.id] = this._gaKZstate(z); });
-    let s = `<svg class="gakmap"${edit ? ' data-act="gaxkmap"' : ""} viewBox="${((ex0 || {}).view || [0, 0, B * f, T * f]).join(" ")}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
+    let s = `<svg class="gakmap${(ex0 || {}).mm ? " gakmm" : ""}"${edit ? ' data-act="gaxkmap"' : ""} viewBox="${((ex0 || {}).view || [0, 0, B * f, T * f]).join(" ")}" role="img" aria-label="Gartenkarte" preserveAspectRatio="xMidYMid meet"><rect width="${B * f}" height="${T * f}" fill="${grund}" rx="4"/>`;
     for (let x = 10; x < B; x += 5) s += `<line x1="${x * f}" y1="0" x2="${x * f}" y2="${T * f}" stroke="#fff" stroke-opacity=".05"/>`;
     for (let y = 5; y < T; y += 5) s += `<line x1="0" y1="${y * f}" x2="${B * f}" y2="${y * f}" stroke="#fff" stroke-opacity=".05"/>`;
     const els = (g.elemente || []).slice().sort((a, b) => ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[a.typ] || {}).art] || 0) - ({ flaeche: 0, objekt: 1, technik: 2, pflanze: 3 }[(kat[b.typ] || {}).art] || 0));
     for (const e of els) {
       const k = kat[e.typ] || { art: "objekt", name: e.typ }, x = e.x * f, y = e.y * f, w = e.b * f, h = e.t * f, cx = x + w / 2, cy = y + h / 2;
-      const col = zc(e.zone), run = e.zone && (zst[e.zone] || {}).run, on = sel === e.id;
+      const col = zc(e.zone), run = e.zone && (zst[e.zone] || {}).run, on = sel === e.id || ((ex0 || {}).multi || []).includes(e.id);
       const fill = k.art === "flaeche" ? (/rasen|wiese/.test(e.typ) ? lauf : /weg|kies|pflaster|tritt/.test(e.typ) ? "#a8a29a" : boden) : k.art === "pflanze" ? lauf : k.art === "technik" ? "#38bdf8" : /haus|garage|carport|schuppen/.test(e.typ) ? "#9aa3b2" : "#b08968";
       let sh;
       if (k.art === "pflanze" && e.typ !== "hecke" && e.typ !== "weinreben") { const r = Math.max(w, h) / 2; sh = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity=".85"/>`; }
