@@ -311,6 +311,9 @@ def pick(h: str, skip: list[str] | None = None) -> str | None:
     for line in git("status", "--porcelain").splitlines():
         if line[:2] == "AA":  # Datei von beiden angelegt: main hat die neuere Fassung
             keep.append(line[3:].strip())
+        elif line[:2] in ("DU", "UD") and line[3:].strip() == "pakete.yml":  # Katalog gibt es nur auf beta/next, nie auf main
+            git("rm", "-q", "-f", "--cached", "--", "pakete.yml", check=False)
+            (ROOT / "pakete.yml").unlink(missing_ok=True)
     for f in keep:
         if git("ls-files", "--", f).strip() or git("diff", "--cached", "--name-only", "--", f).strip():
             git("checkout", "HEAD", "--", f, check=False)  # Stand von main bzw. vom letzten übernommenen Commit
