@@ -277,6 +277,13 @@ def auto_resolve(path: str) -> bool:
                     merged = None
                     break
                 merged.append("".join(tok))
+        if merged is None and len(base) == len(theirs) and subseq(ours, base):
+            # main hat nur Zeilen der Basis weggelassen (z. B. Tabellenzeile eines nicht übernommenen Pakets), der Commit ändert andere
+            keep, k = [], 0
+            for b_, t_ in zip(base, theirs):
+                if k < len(ours) and ours[k] == b_:
+                    keep.append(t_); k += 1
+            merged = keep
         n = len(base)
         if merged is None:  # eine Seite ändert, die andere ergänzt nur vorne oder hinten
             if theirs[:n] == base:
