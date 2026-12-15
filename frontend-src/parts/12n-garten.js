@@ -167,6 +167,7 @@
     if (this._gaDgChange(t)) return true;
     if (this._gaPaChange(t)) return true;
     if (this._gaEpChange(t)) return true;
+    if (this._gaEtChange(t)) return true;
     const f = t.dataset.f;
     if (f === "gaxfac") { this._gaCall("garten_opts", { factor: parseInt(t.value, 10) || 0 }, "Faktor gespeichert"); return true; }
     if (f === "gaxevap") { this._gaCall("garten_opts", { evap: !!t.checked }, t.checked ? "Verdunstungsfaktor an" : "Fester Faktor"); return true; }
@@ -254,10 +255,12 @@
     else if (t === "dg") body = this._gaDuenger();
     else if (t === "pa") body = this._gaParallel();
     else if (t === "ep") body = this._gaEigene();
+    else if (t === "et") body = this._gaErnte();
+    else if (t === "er") body = this._gaErinn();
     else if (t === "wf") body = this._gaWinterfest();
     else if (t === "vl") body = this._gaVerlauf();
     return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.41)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.42)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
@@ -272,6 +275,9 @@
     if (a.startsWith("gaxdg")) { this._gaDgAct(a, b); return; }
     if (a.startsWith("gaxprl")) { this._gaPaAct(a); return; }
     if (a.startsWith("gaxep")) { this._gaEpAct(a, b); return; }
+    if (a.startsWith("gaxet")) { this._gaEtAct(a, b); return; }
+    if (a === "gaxffjahr") { if (this._admin()) this._gaFfAbschluss(); return; }
+    if (a === "gaxffdel") { if (this._admin()) this._gaFfDel(b.dataset.e, b.dataset.j); return; }
     if (a.startsWith("gaxwf")) { this._gaWfAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
