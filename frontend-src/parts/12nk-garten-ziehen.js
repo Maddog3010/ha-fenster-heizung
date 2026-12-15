@@ -15,11 +15,22 @@
     list.forEach((e) => { lx = Math.max(lx, -e.x); hx = Math.min(hx, G.breite - e.b - e.x); ly = Math.max(ly, -e.y); hy = Math.min(hy, G.tiefe - e.t - e.y); });
     return [Math.max(lx, Math.min(hx, dx)), Math.max(ly, Math.min(hy, dy))];
   }
+  /* Verbundene Leitungen ziehen mit: Endpunkte an bewegten Elementen wandern um denselben Weg, bei Leitungen zwischen zwei bewegten Elementen die ganze Leitung */
+  _gaKFollow(ids, dx, dy) {
+    const E = this._g2E; if (!E || (!dx && !dy)) return;
+    const set = new Set(ids), G = E.d.garten;
+    const mv = (q) => { q[0] = this._gaKR(Math.max(0, Math.min(G.breite, q[0] + dx))); q[1] = this._gaKR(Math.max(0, Math.min(G.tiefe, q[1] + dy))); };
+    (E.d.leitungen || []).forEach((l) => {
+      const a = l.von && set.has(l.von), b = l.nach && set.has(l.nach);
+      if (a && b) l.punkte.forEach(mv);
+      else { if (a) mv(l.punkte[0]); if (b) mv(l.punkte[l.punkte.length - 1]); }
+    });
+  }
   _gaKMMove(dx, dy) {
     const E = this._g2E, list = this._gaKMulti(); if (!list.length) return;
     const s = E.grob ? 1 : 0.1; let [mx, my] = this._gaKMClamp(list, dx * s, dy * s);
     mx = this._gaKR(mx); my = this._gaKR(my); if (!mx && !my) return;
-    this._gaKPush(); list.forEach((e) => { e.x = this._gaKR(e.x + mx); e.y = this._gaKR(e.y + my); }); this._render();
+    this._gaKPush(); this._gaKFollow(list.map((e) => e.id), mx, my); list.forEach((e) => { e.x = this._gaKR(e.x + mx); e.y = this._gaKR(e.y + my); }); this._render();
   }
   _gaKMSheet(kat) {
     const E = this._g2E, d = E.d, list = this._gaKMulti(); if (!list.length) return "";
@@ -121,6 +132,7 @@
       if (!dx && !dy) { D = d; clean(); D = null; return; }
       this._gaKPush();
       if (d.k === "el") {
+        this._gaKFollow(d.list.map((x) => x.id), dx, dy);
         d.list.forEach((x) => { x.x = this._gaKR(x.x + dx); x.y = this._gaKR(x.y + dy); });
         if (!E.mm) { E.sel = d.ids[0]; E.lsel = ""; }
       } else {
