@@ -201,6 +201,10 @@ MAP: dict[str, Fn] = {
 }
 
 
+# Messfühler: lassen sich über die Ebene „Sensoren“ der Karte ausblenden
+SENSOREN = frozenset({"regensensor", "frostwaechter", "durchflussmesser", "leckagesensor", "bodensensor", "wetterstation", "wasseruhr"})
+
+
 def _fallback(e: dict[str, Any], s: dict[str, Any]) -> str:
     x, y, w, d, *_ = _geo(e)
     return L.box(x, y, 0, max(0.3, w), max(0.3, d), 0.8, "#b08968")
@@ -290,7 +294,7 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
         if e.get("innen") and e["typ"] in INNEN_Z:
             inner += _reihen(e, s)
         name = html.escape(str(e.get("name") or (kat.get(e["typ"]) or {}).get("name") or e["typ"]), quote=True)
-        return (f'<g class="gakel gaisoel" data-act="gaxkel" data-id="{html.escape(str(e["id"]), quote=True)}" tabindex="0" role="button" '
+        return (f'<g class="gakel gaisoel{" gasens" if e["typ"] in SENSOREN else ""}" data-act="gaxkel" data-id="{html.escape(str(e["id"]), quote=True)}" tabindex="0" role="button" '
                 f'aria-label="{name}"><title>{name}</title>{inner}</g>')
 
     out = L.ground(gw, gd, s)
@@ -305,7 +309,7 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
         zk = (zonen.get(ln.get("zone") or "") or {}).get("k")
         state = "winter" if winter else "run" if zk == "run" else "idle"
         kind = "haupt" if ln.get("art") == "haupt" else "zone"
-        out += L.pipe(pts, kind, ln.get("verlegung") != "ober", state)
+        out += '<g class="galeit">' + L.pipe(pts, kind, ln.get("verlegung") != "ober", state) + "</g>"
         if not winter and state != "run":
             # Fließ-Ebene: unsichtbar, bis die Oberfläche die Zone als laufend kennt (data-z = Zone, „*“ = Hauptleitung)
             zid = html.escape(str(ln.get("zone") or "*"), quote=True)

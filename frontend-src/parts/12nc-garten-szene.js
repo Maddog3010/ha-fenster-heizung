@@ -227,5 +227,6 @@
     const fach = !!this._g2Fach, mehr = zonen.length > 3;
     const pan = `<aside class="gaisopan${fach ? " auf" : ""}${mehr ? " mehr" : ""}" aria-label="Zonen"><button class="gaifach" data-act="gaxkfach" aria-expanded="${fach}" aria-label="${fach ? "Fach einklappen" : "Alle Zonen zeigen"}"><i></i></button><h3>Zonen</h3>${rows || `<div class="mut sm">Noch keine Zonen. Lege sie unter Bearbeiten an.</div>`}${knoepfe}${mehr ? `<button class="gaifmehr" data-act="gaxkfach">${fach ? "Weniger zeigen" : "Alle " + zonen.length + " Zonen"}</button>` : ""}<div class="mut sm gaihint">Ein Tipp auf eine Zone in der Liste oder auf den Ring springt zum Objekt und öffnet seine Karte.</div></aside>`;
     const tab = this._g2Wall ? this._gaWallCard(zonen, sts, inf) : "";
-    return `<div class="gaiso${this._g2Wall ? " gaisow" : ""}"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}${info && !this._g2Wall ? `<div class="gaisoinfo">${info}</div>` : ""}</div>${pan}</div>`;
+    const det = this._g2Wall ? "" : this._gaKDet(g, kat, sel);
+    return `<div class="gai3w"><div class="gaiso${this._g2Wall ? " gaisow" : ""}"><div class="gaisomap">${this._gaKSzene(g, kat, sai, sel, demo, sts) || this._gaKIso(g, kat, sai, sel)}${tab}${bar}${info && !this._g2Wall ? `<div class="gaisoinfo">${info}</div>` : ""}</div>${pan}${this._g2Wall ? "" : this._gaKEben()}${det}</div></div>`;
   }
