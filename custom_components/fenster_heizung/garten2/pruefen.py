@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from .katalog import KATALOG
+from . import fruchtfolge as _ff
 from .pflanzen import PFLANZEN, clean_eigene
 from . import innen as _innen
 from . import stueckliste as _stueck
@@ -174,6 +175,13 @@ def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict
         raise GartenFehler(str(err)) from None
     if inn is not None:
         out["innen"] = inn
+    if raw.get("historie") not in (None, []) and darf_bepflanzt_werden(typ):
+        try:
+            hist = _ff.clean_historie(raw.get("historie"), set(PFLANZEN) | set(eigene or ()), strict)
+        except ValueError as err:
+            raise GartenFehler(str(err)) from None
+        if hist:
+            out["historie"] = hist
     return out
 
 
@@ -259,6 +267,12 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     out = {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
     if eigene:
         out["eigene"] = eigene
+    try:
+        ernte = _ff.clean_ernte(raw.get("ernte"), set(PFLANZEN) | ekeys, eids, strict=True)
+    except ValueError as err:
+        raise GartenFehler(str(err)) from None
+    if ernte:
+        out["ernte"] = ernte
     preise = _stueck.clean_preise(g.get("preise"), strict=True)
     if preise:
         out["garten"]["preise"] = preise
@@ -315,4 +329,7 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False, {e["key"] for e in eigene})
     eids = {e["id"] for e in out["elemente"]}
     out["leitungen"] = lese("leitungen", clean_leitung, MAX_LEITUNGEN, breite, tiefe, zids, eids)
+    ernte = _ff.clean_ernte(raw.get("ernte"), set(PFLANZEN) | {e["key"] for e in eigene}, eids, strict=False)
+    if ernte:
+        out["ernte"] = ernte
     return out

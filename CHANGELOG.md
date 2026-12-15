@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n105] - 2026-12-15
+
+Hundertfünfte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 32. Fruchtfolge, Erntetagebuch und Erinnerungen.
+
+### Neu
+- **Fruchtfolge:** Im Pflanzplan merkt „Jahr abschließen“, was dieses Jahr auf jedem Beet stand. Im nächsten Jahr warnt der Pflanzplan, wenn dieselbe Pflanzenfamilie zu früh zurückkommt (zum Beispiel Kartoffel und Tomate, Kohl erst nach vier Jahren), und bei zwei Starkzehrern nacheinander. Nach Hülsenfrüchten gibt es einen Lob-Hinweis. Mehrjährige und eigene Pflanzen sind neutral. Frühere Jahre lassen sich einzeln löschen.
+- **Erntetagebuch:** Neuer Reiter Anbau › Ernte. Du trägst Datum, Pflanze, Beet, Menge (kg oder Stück) und Notiz ein und siehst die Summen je Jahr und Pflanze.
+- **Erinnerungen:** Neuer Reiter Anbau › Erinnerung. Eine Liste, was diesen und nächsten Monat auf deinen Beeten ansteht (aussäen, pflanzen, ernten). Zum Jahreswechsel kommt der Hinweis, das Jahr abzuschließen.
+
+### Geändert
+- Der Garten speichert je Beet die Jahre (`historie`, bis zu 10) und die Ernte-Einträge (bis zu 800). Beides wird wie alles andere am Server geprüft.
+- Die Erinnerungen sind eine Liste zum Nachsehen. Meldungen aufs Handy gibt es dafür noch nicht.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2n104] - 2026-12-15
 
 Hundertvierte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 31. Eigene Pflanzen und Mischkultur.

@@ -10,6 +10,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from datetime import date
+
+from .fruchtfolge import pruefen_beet
 from .katalog import KATALOG
 from .pflanzen import PFLANZEN, alle_pflanzen
 
@@ -25,9 +28,10 @@ def bedarf_je_pflanze(key: str, katalog: dict[str, dict[str, Any]] | None = None
     return round(flaeche * MM_JE_STUFE.get(int(p["wasser"]), 5.0), 2)
 
 
-def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> dict[str, Any]:
+def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None, jahr: int | None = None) -> dict[str, Any]:
     """Je Beet die Pflanzen mit Stückzahl, Liter je Pflanze und Summe; je Zone der Tagesbedarf und die Laufzeit."""
     soll_lpm = soll_lpm or {}
+    jahr = jahr or date.today().year
     katalog = alle_pflanzen(garten)
     zonen = {z["id"]: z for z in garten.get("zonen") or []}
     beete, je_zone = [], {}
@@ -49,7 +53,8 @@ def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> di
         summe = round(sum(r["summe"] for r in rows), 1)
         z = e.get("zone") or ""
         beete.append({"id": e["id"], "name": e.get("name") or KATALOG.get(e["typ"], {}).get("name", e["typ"]), "zone": z,
-                      "zone_name": zonen.get(z, {}).get("name", ""), "zeilen": rows, "summe": summe})
+                      "zone_name": zonen.get(z, {}).get("name", ""), "zeilen": rows, "summe": summe,
+                      "historie": e.get("historie") or [], "fruchtfolge": pruefen_beet(e.get("historie") or [], [r["pflanze"] for r in rows], katalog, jahr)})
         if z:
             je_zone[z] = je_zone.get(z, 0.0) + summe
     out_z = []
@@ -58,4 +63,4 @@ def plan(garten: dict[str, Any], soll_lpm: dict[str, float] | None = None) -> di
         minuten = math.ceil(liter / lpm) if lpm > 0 else None
         out_z.append({"zone": zid, "name": zonen[zid]["name"], "ventil": zonen[zid].get("ventil") or "", "liter": round(liter, 1),
                       "lpm": round(lpm, 2), "minuten": minuten})
-    return {"beete": beete, "zonen": out_z, "mm": MM_JE_STUFE}
+    return {"beete": beete, "zonen": out_z, "mm": MM_JE_STUFE, "jahr": jahr}
