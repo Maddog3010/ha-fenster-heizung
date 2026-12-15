@@ -263,6 +263,15 @@ def auto_resolve(path: str) -> bool:
         if merged is None and len(base) == len(ours) == len(theirs):
             merged = []
             for b_, o_, t_ in zip(base, ours, theirs):
+                if o_ == b_ or o_ == t_:   # nur der Commit ändert diese Zeile (oder beide gleich)
+                    merged.append(t_)
+                    continue
+                if t_ == b_:               # nur main ändert diese Zeile
+                    merged.append(o_)
+                    continue
+                if re.match(r"  [a-z0-9]+: \{ v: \"", o_):  # Modulversions-Tabelle: Zeile des Moduls, das nicht (nur) von diesem Paket kommt – Stand von main behalten
+                    merged.append(o_)
+                    continue
                 tok = merge_inserts(*(re.findall(r"\"[^\"]*\"|'[^']*'|\w+|\s+|.", x) for x in (b_, o_, t_)))
                 if tok is None:
                     merged = None
