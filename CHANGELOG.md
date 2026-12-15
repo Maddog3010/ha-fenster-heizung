@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2b55] - 2026-12-15
+
+Fünfundfünfzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 28. Ziehen und Mehrfachauswahl im Baukasten.
+
+### Neu
+- **Ziehen:** Elemente und Leitungspunkte lassen sich in „Karte bearbeiten“ mit Finger oder Maus verschieben. Beim Ziehen bewegt sich nur die Zeichnung, gespeichert wird beim Loslassen. Die Schrittweite folgt dem Knopf „Schritt“ (10 cm oder 1 m), nichts verlässt den Garten, „Zurück“ macht jede Verschiebung rückgängig.
+- **Mehrfachauswahl:** Der Knopf „Mehrfach“ schaltet um. Dann wählt ein Tipp Elemente an und ab, oder ein Rahmen, der auf freier Fläche aufgezogen wird, wählt alle Elemente darin. Mit Umschalt-, Strg- oder Cmd-Taste kommt in jedem Modus etwas zur Auswahl dazu.
+- **Gruppe bearbeiten:** Die Auswahl lässt sich zusammen ziehen oder mit den Pfeilen verschieben, kopieren, löschen und einer Zone zuweisen. „Alle wählen“ und „Auswahl aufheben“ gibt es auch.
+
+### Geändert
+- Angeschlossene Leitungen bleiben beim Verschieben eines Elements stehen und müssen bei Bedarf mit ihren Punkten nachgezogen werden.
+- Ausgewählte Elemente haben auf der Karte einen weißen Rand.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2b41] - 2026-12-15
 
 Einundvierzigste Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile 14 bis 27 in einer Version. Handy- und Wandtablet-Ansicht, Zonenkarte über der Szene, Drehen und Zoomen, Tageslicht, Tabs wie im Konzept, Großansicht und Verlegen, Stückliste, Druckverlust, Unterzonen, Regenwasser zuerst, Pflanzplan, Gewächshaus-Klima, Düngerdosierer und Winterfest-Assistent. Was Hardware schaltet, ist standardmäßig aus. Die Bewässerung läuft unverändert weiter.

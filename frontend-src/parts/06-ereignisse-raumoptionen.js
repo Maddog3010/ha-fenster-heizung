@@ -41,6 +41,7 @@
     sr.addEventListener("change", (e) => this._onChange(e.target));
     this._sfxBind(sr);
     if (this._grDragBind) this._grDragBind(sr);
+    if (this._gaKDragBind) this._gaKDragBind(sr);
     if (this._grKeyBind) this._grKeyBind();
     if (this._grZoomBind) this._grZoomBind(sr);
   }
