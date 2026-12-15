@@ -790,6 +790,8 @@ class TarifManager:
         end = self.series[-1]["s"] + self.series[-1]["d"]
         solar, feed, out = self._solar_fn(), self._feed(), []
         for dev in devices:
+            if dev.get("perm"):  # Dauerverbraucher (Aquarium, Pflanzenlicht): nicht verschiebbar, kein Startfenster
+                continue
             did = dev.get("id")
             dc = self.cfg["devs"].get(did) or {}
             on = dc.get("on", dev.get("typ", "") in SHIFT_TYPES)

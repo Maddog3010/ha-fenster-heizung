@@ -118,15 +118,17 @@
         s: C.acc == null ? "Braucht Ertragssensor und einige Tage" : `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"} · Ertrag im Mittel ${S.dev == null ? "–" : (S.dev >= 0 ? f1(S.dev) + " % über" : f1(-S.dev) + " % unter")} der Prognose` },
     ];
     if (!C.night) T.push({ g: "balcony", c: "#facc15", l: "Noch zu erwarten", v: f1(C.rest), u: "kWh", s: `bis etwa ${C.H1} Uhr` });
-    if (S.best) T.push({ g: this._spDevs()[0] ? this._spDevs()[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh · gut für Waschen und Laden` });
+    if (S.best) { const dv = this._spDevs(S.best.kwh * C.cf); T.push({ g: dv[0] ? dv[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh${dv.length ? " · gut für Waschen und Laden" : ""}` }); }
     return `<div class="sptiles">${T.map((o) => this._spTile(o)).join("")}</div>`;
   }
   /* Geräte, die sich in der besten Zeit lohnen (nur Module, die an sind) */
-  _spDevs() {
-    const out = [], seen = new Set();
-    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g)) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
-    if (this._m3Has("ev")) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
-    if (this._m3Has("ww")) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
+  /* Geräte für „Beste Zeit“. Mit kwh (erwartete Sonne im besten Fenster) zählt ein Gerät nur, wenn die Sonne mindestens die Hälfte seines
+     üblichen Verbrauchs je Lauf deckt, mindestens aber 0,5 kWh (Richtwerte in SP_NEED); sonst gäbe es bei 0,2 kWh Sonne keine Empfehlung. */
+  _spDevs(kwh) {
+    const out = [], seen = new Set(), ok = (need) => kwh == null || kwh >= Math.max(0.5, need * 0.5);
+    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g) && ok(SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
+    if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
+    if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
     return out.slice(0, 4);
   }
   /* ---------------- C · Tageskurve ---------------- */
@@ -143,7 +145,7 @@
     const nh = C.nh, nowH = Math.floor(nh);
     let ah = "";
     if (A) { const ap = []; for (let h = h0; h <= Math.min(nowH, h1 - 1); h++) ap.push([X(h + .5), Y(A[h] || 0)]); if (ap.length > 1) { const l = smooth(ap); ah = `<path d="${l} L${ap[ap.length - 1][0].toFixed(1)},${y1} L${ap[0][0].toFixed(1)},${y1} Z" class="spaa"/><path d="${l}" class="spal"/><circle cx="${ap[ap.length - 1][0].toFixed(1)}" cy="${ap[ap.length - 1][1].toFixed(1)}" r="4.5" fill="#fff"/>`; } }
-    const bd = S.best && ((day === "today" && S.best_day === "today") || (day === "tomorrow" && S.best_day === "tomorrow")) ? S.best : null, devs = this._spDevs();
+    const bd = S.best && ((day === "today" && S.best_day === "today") || (day === "tomorrow" && S.best_day === "tomorrow")) ? S.best : null, devs = this._spDevs(bd ? bd.kwh * C.cf : null);
     const best = bd ? `<rect x="${X(bd.from).toFixed(1)}" y="${y0}" width="${(X(bd.to) - X(bd.from)).toFixed(1)}" height="${y1 - y0}" class="spbz"/><rect x="${X(bd.from).toFixed(1)}" y="${y0}" width="${(X(bd.to) - X(bd.from)).toFixed(1)}" height="3" fill="#4ade80"/>` : "";
     /* Beschriftung und Geräte über den Kurven, mit Hintergrund, damit nichts verdeckt wird */
     const bw = bd ? Math.max(nar ? 96 : 118, devs.slice(0, 3).length * 28 + 12) : 0, bx = bd ? (X(bd.from) + X(bd.to)) / 2 - bw / 2 : 0;

@@ -110,7 +110,7 @@ button.rico::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18p
 .green{--c:var(--green)}.amber{--c:var(--amber)}.slate{--c:var(--slate)}.gray{--c:var(--gray)}
 .sw{width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on{background:var(--teal)}.sw.on::after{left:23px}
+.sw.on{background:var(--teal)}.sw.on::after{left:23px}.sw.dis{opacity:.45;cursor:pointer}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .box{border-radius:14px;padding:11px 12px;background:color-mix(in srgb,var(--c,var(--gray)) 12%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--gray)) 30%,transparent);min-width:0}
 .box .t{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--mut)}

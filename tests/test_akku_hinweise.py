@@ -30,7 +30,7 @@ o._pv = () => ({ soc_sensor: arg.pv || "" });
 o._mdState = () => ({ on: { ev: false } });
 o._evState = () => ({ ent: { soc: arg.car || "" } });
 o._wb = () => ({ vehicles: (arg.vehicles || []).map((soc) => ({ ent: { soc } })) });
-o._hzCfg = () => ({ batoff: arg.off || [] });
+o._hzCfg = () => ({ batoff: arg.off || [], batthr: arg.thr || {} });
 o._hzNew = () => true;
 o._hzLaterMap = () => Object.fromEntries((arg.later || []).map((e) => [`bat:${e}`, Date.now() + 60000]));
 console.log(JSON.stringify(o._akku(o._hass, states, []).map((h) => h.bat)));
@@ -95,3 +95,28 @@ def test_server_behaelt_abgeschaltete_akkus():
     assert ns["clean_layout"]({"stmode": "einfach"})["stmode"] == "einfach"  # Einstellungen 3.0: Einfach / Experte
     assert ns["clean_layout"]({"stmode": "experte"})["stmode"] == "experte"
     assert "stmode" not in ns["clean_layout"]({"stmode": "profi"})
+
+
+def test_eigene_schwelle_je_akku():
+    """NiMH-Akkus (1,2 V) zeigen auch voll nur etwa 20 %: mit eigener Schwelle (z. B. 5 %) melden sie nicht ständig."""
+    st = {"sensor.boden": "12", "sensor.melder": "12", "sensor.leer": "3"}
+    assert _hints(states=st) == ["sensor.boden", "sensor.melder", "sensor.leer"]                       # Standard: 15 %
+    assert _hints(states=st, thr={"sensor.boden": 5}) == ["sensor.melder", "sensor.leer"]               # Boden-Sensor erst ab 5 %
+    assert _hints(states=st, thr={"sensor.boden": 5, "sensor.leer": 2}) == ["sensor.melder"]
+    assert _hints(states=st, thr={"sensor.melder": 20}) == ["sensor.boden", "sensor.melder", "sensor.leer"]  # höhere Schwelle ist ebenfalls möglich
+
+
+def test_server_behaelt_schwellen_je_akku():
+    ns: dict = {"re": __import__("re"), "Any": object}
+    nodes = [n for f in (API.with_name("const.py"), API) for n in ast.parse(f.read_text(encoding="utf-8")).body]
+    for node in nodes:
+        wanted = isinstance(node, ast.Assign) or (isinstance(node, ast.FunctionDef) and node.name in ("clean_layout", "clean_mess", "_clean_look"))
+        if not wanted:
+            continue
+        code = compile(ast.Module(body=[node], type_ignores=[]), str(API), "exec", flags=annotations.compiler_flag)
+        try:
+            exec(code, ns)  # noqa: S102 - nur Konstanten und reine Prüffunktionen aus dem eigenen Code
+        except Exception:  # noqa: BLE001
+            pass
+    thr = {"sensor.a": 5, "sensor.b": 99, "sensor.c": 0, "light.d": 10, "sensor.e": "7", "sensor.f": True, "sensor.g": 12.6, 7: 5}
+    assert ns["clean_layout"]({"start": {"batthr": thr}})["start"]["batthr"] == {"sensor.a": 5, "sensor.g": 12}
