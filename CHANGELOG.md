@@ -26,7 +26,6 @@ Zweite Beta nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teile
 - Die Jahreszeit, das Wetter, die Bodenfeuchte und die Max-Laufzeit gelten weiter. Zonen ohne Pflanzen oder ohne bekannten Durchfluss bleiben beim Zeitplan. Ein Rechenfehler stoppt den Zeitplan nie.
 
 ### Geändert
-- Beim Verschieben eines Elements ziehen die verbundenen Leitungen mit: Ihre Endpunkte wandern um denselben Weg, bei zwei bewegten Enden die ganze Leitung.
 - Ausgewählte Elemente haben auf der Karte einen weißen Rand.
 - Im Winter gibt es keine Fließ-Ebene.
 - Ab Werk ist Parallel aus, es läuft wie bisher immer nur eine Zone. Ohne eingetragene Leistung lässt es sich nicht einschalten.
