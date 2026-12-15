@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2n106] - 2026-12-15
+
+Hundertsechste Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 33. Zeitplan nach Pflanzenbedarf.
+
+### Neu
+- **Zeitplan nach Pflanzenbedarf:** Im Pflanzplan gibt es einen Schalter, der die Dauer im Zeitplan durch den Pflanzenbedarf ersetzt. Die Minuten kommen aus dem Wasserbedarf der Pflanzen auf den Beeten der Zone und dem Durchfluss aus der Leitungsrechnung. Je Zone steht dort, womit sie laufen würde.
+- Die Jahreszeit, das Wetter, die Bodenfeuchte und die Max-Laufzeit gelten weiter. Zonen ohne Pflanzen oder ohne bekannten Durchfluss bleiben beim Zeitplan. Ein Rechenfehler stoppt den Zeitplan nie.
+
+### Geändert
+- Ab Werk ist der Schalter aus, der Zeitplan läuft wie bisher. Er schaltet nichts anderes ein und aus als vorher, er ändert nur die Dauer.
+- `garten_opts` kennt jetzt `bedarf`.
+
+Modul 10 bleibt Beta.
+
 ## [2026.12.2n105] - 2026-12-15
 
 Hundertfünfte Vorabversion (next) nach Stabil 2026.12.1: Modul 10 (Garten & Bewässerung), Umbau Teil 32. Fruchtfolge, Erntetagebuch und Erinnerungen.

@@ -24,6 +24,7 @@
       return `<div class="gahyr ${z.minuten != null ? "ok" : "wn"}"><i>${z.minuten != null ? "✓" : "!"}</i><span><b>Zone ${esc(z.name)}:</b> ${txt}${alt ? ` Im Zeitplan stehen ${alt.plan ? alt.plan.min : "–"} min.` : ""}</span>${btn}</div>`;
     }).join("");
     return `<div class="card"><h2>${ic("drop", 18)}Pflanzplan und Wasserbedarf</h2><p class="mut sm" style="margin-top:0">Liter je Pflanze sind Sommerwerte aus Abstand und Wasserbedarf der Pflanze (wenig ${de(P.mm[1])} mm, mittel ${de(P.mm[2])} mm, viel ${de(P.mm[3])} mm am Tag). Die Zone übernimmt den Tagesbedarf als Liter und leitet daraus die Laufzeit ab. Wetter und Bodenfeuchte korrigieren wie bisher.${P.demo ? " Gezeigt wird der Beispielgarten." : ""}</p>${zon}</div>
+      ${this._gaBedarfKarte(P, D, adm)}
       <div class="card"><h2>${ic("drop", 18)}Je Beet</h2>${adm && !P.demo && P.beete.length ? `<div class="gabtns" style="margin:0 0 8px"><button class="btn2" data-act="gaxffjahr"${this._gaJBusy ? " disabled" : ""}>Jahr ${P.jahr} abschließen</button><span class="mut sm">merkt sich, was dieses Jahr auf jedem Beet steht (Fruchtfolge)</span></div>` : ""}${beete || `<div class="mut">Noch keine Pflanzen. Setze sie im Reiter Anbau oder im Baukasten in die Beete.</div>`}</div>`;
   }
   _gaPpAct(a, b) {

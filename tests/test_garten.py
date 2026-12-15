@@ -1469,3 +1469,36 @@ def test_zwei_zonen_laufen_parallel_nur_mit_freigabe():
         await m.async_notaus()
         assert not m.runs and hass.st["switch.a"] == "off" and hass.st["switch.b"] == "off"
     _run(go())
+
+
+def test_bewaesserung_nach_pflanzenbedarf_nur_mit_schalter():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a", "lpm": 12, "max_min": 30})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b", "lpm": 10, "max_min": 30})
+        za = m._zone(a["id"]); zb = m._zone(b["id"])
+        m.bedarf_fn = lambda: {"switch.a": 18, "switch.zz": 5}
+        assert m.snapshot()["bedarf"]["on"] is False                         # ab Werk aus
+        assert m._bedarf_min(za) is None                                      # aus: es zählt der Zeitplan
+        base = mod.scheduled_minutes(za, 100)[0]
+        await m.async_opts(bedarf={"on": True})
+        assert m._bedarf_min(za) == 18 and m._bedarf_min(zb) is None          # Zone B hat nichts gerechnet, bleibt beim Zeitplan
+        assert mod.scheduled_minutes(za, 100, 18) == (18, False)
+        assert mod.scheduled_minutes(za, 50, 18) == (9, False)                # der Jahreszeit-Faktor gilt weiter
+        assert mod.scheduled_minutes(za, 100, 99) == (30, True)               # die Max-Laufzeit kappt
+        assert mod.scheduled_minutes(zb, 100, None)[0] == mod.scheduled_minutes(zb, 100)[0]
+        assert base == mod.scheduled_minutes(za, 100, 0)[0]                   # 0 oder nichts heißt: Zeitplan
+        def kaputt():
+            raise RuntimeError("x")
+        m.bedarf_fn = kaputt
+        assert m._bedarf_min(za) is None                                      # Rechenfehler stoppt den Zeitplan nicht
+        for bad in ({"on": "ja"}, [1], 5):
+            try:
+                await m.async_opts(bedarf=bad)
+                raise AssertionError("ungültig")
+            except mod.GartenFehler:
+                pass
+        await m.async_opts(bedarf={"on": False})
+        assert m.snapshot()["bedarf"]["on"] is False
+        assert mod.clean_bedarf({"on": "x"}, strict=False) == {"on": False}
+    asyncio.run(go())

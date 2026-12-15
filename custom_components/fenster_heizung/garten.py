@@ -171,7 +171,7 @@ def empty_state() -> dict[str, Any]:
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
             "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {},
             "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}, "regen": dict(REGEN_DEFAULT), "regen_mode": "", "klima": [],
-            "duenger": dict(DUENGER_DEFAULT), "winterfest": {"jahr": 0, "done": {}, "na": []}, "parallel": dict(PARALLEL_DEFAULT)}
+            "duenger": dict(DUENGER_DEFAULT), "winterfest": {"jahr": 0, "done": {}, "na": []}, "parallel": dict(PARALLEL_DEFAULT), "bedarf": dict(BEDARF_DEFAULT)}
 
 
 def _b36(n: int) -> str:
@@ -351,9 +351,10 @@ def pv_windows(zones: list[dict[str, Any]], now: datetime, fired: set[str]) -> l
     return sorted(out, key=lambda x: x[2])
 
 
-def scheduled_minutes(zone: dict[str, Any], factor: int) -> tuple[int, bool]:
-    """Dauer eines Zeitplan-Laufs mit Jahreszeit-Faktor, gekürzt auf die Max-Laufzeit."""
-    m = max(1, round(int(zone["plan"]["min"]) * int(factor) / 100))
+def scheduled_minutes(zone: dict[str, Any], factor: int, bedarf_min: int | None = None) -> tuple[int, bool]:
+    """Dauer eines Zeitplan-Laufs mit Jahreszeit-Faktor, gekürzt auf die Max-Laufzeit. Mit `bedarf_min` (Pflanzenbedarf) statt der Dauer im Zeitplan."""
+    basis = int(bedarf_min) if bedarf_min and int(bedarf_min) > 0 else int(zone["plan"]["min"])
+    m = max(1, round(basis * int(factor) / 100))
     cap = int(zone["max_min"])
     return (cap, True) if m > cap else (m, False)
 
@@ -789,6 +790,20 @@ def klima_plan(c: dict[str, Any], t: float | None, h: float | None, luefter_an: 
     return out
 
 
+BEDARF_DEFAULT = {"on": False}
+
+
+def clean_bedarf(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Bewässerung nach Pflanzenbedarf: nur ein Schalter, ab Werk aus."""
+    if raw is None or raw == {}:
+        return dict(BEDARF_DEFAULT)
+    if not isinstance(raw, dict) or not isinstance(raw.get("on", False), bool):
+        if strict:
+            raise GartenFehler("Pflanzenbedarf: ein/aus erwartet")
+        return dict(BEDARF_DEFAULT)
+    return {"on": bool(raw.get("on", False))}
+
+
 PARALLEL_DEFAULT = {"on": False, "max": 2, "lpm": 0.0}
 
 
@@ -1099,6 +1114,7 @@ def clean_state(raw: Any) -> dict[str, Any]:
     st["klima"] = clean_klima(raw.get("klima"), strict=False)
     st["duenger"] = clean_duenger(raw.get("duenger"), strict=False)
     st["parallel"] = clean_parallel(raw.get("parallel"), strict=False)
+    st["bedarf"] = clean_bedarf(raw.get("bedarf"), strict=False)
     wf = raw.get("winterfest") if isinstance(raw.get("winterfest"), dict) else {}
     ids = {k for k, _ in WINTERFEST_SCHRITTE}
     st["winterfest"] = {"jahr": int(wf.get("jahr") or 0) if isinstance(wf.get("jahr"), int) else 0,
@@ -1362,6 +1378,19 @@ class GartenManager:
         return dt_util.now()
 
     # ---- Hilfen
+    def _bedarf_min(self, zone: dict[str, Any]) -> int | None:
+        """Minuten aus dem Pflanzenbedarf des neuen Gartens, wenn der Schalter an ist und für das Ventil etwas gerechnet wurde."""
+        if not self.st["bedarf"]["on"]:
+            return None
+        fn = getattr(self, "bedarf_fn", None)
+        if fn is None:
+            return None
+        try:
+            return (fn() or {}).get(zone["entity"])
+        except Exception:                                 # noqa: BLE001 – ein Rechenfehler darf den Zeitplan nie stoppen
+            _LOGGER.exception("Pflanzenbedarf konnte nicht gerechnet werden")
+            return None
+
     def _zone(self, zid: str) -> dict[str, Any]:
         for z in self.st["zones"]:
             if z["id"] == zid:
@@ -2051,7 +2080,7 @@ class GartenManager:
                 continue
             if ctx is None:
                 ctx = await self._wx_context(now)
-            m, capped = scheduled_minutes(z, ctx["factor"])
+            m, capped = scheduled_minutes(z, ctx["factor"], self._bedarf_min(z))
             why = self._decide(z, ctx)
             if why:
                 saved = 0.0 if why.startswith("Füllstand") else round(float(z.get("lpm", 0)) * m, 1)
@@ -2115,7 +2144,7 @@ class GartenManager:
         paused = self.st["pause_until"] > time.time()
         out = []
         for z in self.st["zones"]:
-            m, _c = scheduled_minutes(z, ctx["factor"])
+            m, _c = scheduled_minutes(z, ctx["factor"], self._bedarf_min(z))
             why = "Pause" if paused else ("Winterpause" if self._winter_now() else self._decide(z, ctx))
             out.append({"id": z["id"], "name": z["name"], "go": not why, "why": why, "min": m})
         cur = ctx["cur"] or {}
@@ -2172,6 +2201,7 @@ class GartenManager:
                 "melder_block": self._melder_blocked(now), "regen": {**self.st["regen"], "mode": self.st["regen_mode"], "block": self._regen_block,
                 "level": self._reading(self.st["regen"]["sensor"]) if self.st["regen"]["sensor"] else None},
                 "duenger": {**self.st["duenger"], "laeuft": self._dg is not None},
+                "bedarf": {**self.st["bedarf"], "min": {z["id"]: self._bedarf_min({**z, "entity": z["entity"]}) for z in self.st["zones"]} if self.st["bedarf"]["on"] else {}},
                 "parallel": {**self.st["parallel"], "laufen": len(self.runs), "summe_lpm": round(sum(float(z.get("lpm", 0)) for z in self.st["zones"] if z["id"] in self.runs), 1)},
                 "winterfest": {**self.st["winterfest"], "schritte": [{"id": k, "t": t} for k, t in WINTERFEST_SCHRITTE]},
                 "klima": [{**c, "t": self._num(c["temp"]), "h": self._num(c["feuchte"]), "luefter_on": is_on_state(self._state(c["luefter"])) if c["luefter"] else None,
@@ -2231,7 +2261,7 @@ class GartenManager:
     async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
                          melder: Any = None, water: Any = None, warn: Any = None, light: Any = None,
                          filter_h: Any = None, winter: Any = None, alerts: Any = None, regen: Any = None, klima: Any = None,
-                         duenger: Any = None, parallel: Any = None) -> dict[str, Any]:
+                         duenger: Any = None, parallel: Any = None, bedarf: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -2301,6 +2331,8 @@ class GartenManager:
             if self._dg is not None:
                 await self._duenger_aus("Einstellungen geändert")
             self.st["duenger"] = new_d
+        if bedarf is not None:
+            self.st["bedarf"] = clean_bedarf(bedarf)
         if parallel is not None:
             new_p = clean_parallel(parallel)
             if len(self.runs) > 1 and not new_p["on"]:
@@ -2530,7 +2562,7 @@ class GartenManager:
         wet = bool(scn.get("melder"))
         out = []
         for z in self.st["zones"]:
-            m, _c = scheduled_minutes(z, self.st["factor"])
+            m, _c = scheduled_minutes(z, self.st["factor"], self._bedarf_min(z))
             if wet:
                 why = "Wassermelder meldet Wasser"
             elif scn.get("pause"):
