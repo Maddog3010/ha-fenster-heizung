@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene"):
+for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik", "pflanzplan"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -518,3 +518,205 @@ def test_szene_ist_deterministisch():
     kat = {k["typ"]: k for k in katalog_liste(True)}
     g = clean_garten(beispiel_garten(), strict=False)
     assert sz.render(g, kat, "herbst")["svg"] == sz.render(g, kat, "herbst")["svg"]
+
+
+def test_szene_vier_ansichten():
+    sz = _szene_modul()
+    g = {"garten": {"breite": 20.0, "tiefe": 10.0},
+         "elemente": [{"id": "a", "typ": "hochbeet", "x": 2, "y": 1, "b": 4, "t": 2, "drehung": 0, "zone": None, "name": "", "pflanzen": []}],
+         "leitungen": [{"id": "l", "art": "haupt", "verlegung": "unter", "punkte": [[0, 0], [20, 10]], "zone": None}], "zonen": []}
+    g1 = sz.drehen(g, 1)
+    assert g1["garten"] == {"breite": 10.0, "tiefe": 20.0} and g["garten"]["breite"] == 20.0
+    e = g1["elemente"][0]
+    assert (e["x"] + e["b"] / 2, e["y"] + e["t"] / 2) == (8.0, 4.0) and e["drehung"] == 90
+    assert g1["leitungen"][0]["punkte"] == [[10.0, 0.0], [0.0, 20.0]]
+    assert sz.drehen(g, 4) is g
+    g4 = sz.drehen(sz.drehen(g, 2), 2)
+    assert abs(g4["elemente"][0]["x"] - 2) < 1e-9 and g4["elemente"][0]["drehung"] == 0
+    assert [sz.render(g, {}, "sommer", None, k)["ansicht"] for k in range(4)] == ["NO", "SO", "SW", "NW"]
+
+
+# ---- Verlegen und Großansicht (Build 35) ----
+def test_innen_standard_und_pruefung():
+    inn = sys.modules["garten2_t.innen"]
+    st = inn.standard("hochbeet", 2.4, 1.2)
+    assert st["reihen"] == 3 and st["zuleitung"] == "links" and st["nebel"] == 0
+    assert inn.clean_innen({"reihen": 5, "tropfer": 0.2, "nebel": 4, "luefter": True}, "hochbeet", 2.4, 1.2, strict=False)["nebel"] == 0
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 13}, "hochbeet", 2.4, 1.2)
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 5}, "gewaechshaus", 4, 3)          # im Gewächshaus höchstens 4 Reihen je Beet
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"reihen": 2}, "rasen", 4, 3)
+    with pytest.raises(inn.GartenFehler):
+        inn.clean_innen({"zuleitung": "oben"}, "hochbeet", 2.4, 1.2)
+    assert inn.clean_innen(None, "hochbeet", 2.4, 1.2) is None
+    gh = inn.clean_innen({"beete": 2, "nebel": 6, "luefter": True}, "gewaechshaus", 4, 3)
+    assert gh["beete"] == 2 and gh["nebel"] == 6 and gh["luefter"] is True
+
+
+def test_innen_kennzahlen():
+    inn = sys.modules["garten2_t.innen"]
+    k = inn.kennzahlen("hochbeet", 2.4, 1.2, {"reihen": 3, "tropfer": 0.3, "lph": 2.0, "zuleitung": "links", "beete": 1, "nebel": 0})
+    assert k["je_reihe"] == int(2.05 / 0.3) and k["tropfer"] == 3 * k["je_reihe"]
+    assert abs(k["lpm"] - k["tropfer"] * 2 / 60) < 0.01 and k["reihen_m"] == round(3 * 2.05, 1)
+    gh = inn.kennzahlen("gewaechshaus", 4, 3, {"reihen": 2, "tropfer": 0.3, "lph": 2.0, "zuleitung": "rechts", "beete": 2, "nebel": 6})
+    assert gh["nebel"] == 6 and gh["lpm"] > gh["tropfer"] * 2 / 60
+    assert {v["typ"] for v in inn.vorlagen_fuer("hochbeet")} <= set(inn.VERLEGBAR) and all(inn.VERLEGBAR[v["typ"]] == "haus" for v in inn.vorlagen_fuer("gewaechshaus"))
+    for v in inn.VORLAGEN:
+        assert inn.clean_innen(v["innen"], v["typ"], v["b"], v["t"]) is not None
+
+
+def test_element_mit_innen_im_garten():
+    g = gut()
+    g["elemente"].append({"id": "hb", "typ": "hochbeet", "x": 1, "y": 1, "b": 2.4, "t": 1.2, "innen": {"reihen": 4, "sensor": True}})
+    out = p.clean_garten(g)
+    e = next(x for x in out["elemente"] if x["id"] == "hb")
+    assert e["innen"]["reihen"] == 4 and e["innen"]["sensor"] is True
+    assert "innen" not in next(x for x in out["elemente"] if x["id"] == "e1") or out["elemente"][0]["typ"] in sys.modules["garten2_t.innen"].VERLEGBAR
+    g["elemente"][-1]["innen"] = {"reihen": 99}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+
+
+def test_grossansicht_alle_verlegbaren():
+    gr, inn = sys.modules["garten2_t.gross"], sys.modules["garten2_t.innen"]
+    for typ in inn.VERLEGBAR:
+        k = katalog.KATALOG[typ]
+        for sai in ("sommer", "winter"):
+            r = gr.render({"typ": typ, "b": k["b"], "t": k["t"]}, sai, "run")
+            assert r["svg"].startswith("<svg") and r["legende"] and r["kennzahlen"]["tropfer"] > 0
+    for v in inn.VORLAGEN:
+        r = gr.render({"typ": v["typ"], "b": v["b"], "t": v["t"], "innen": inn.clean_innen(v["innen"], v["typ"], v["b"], v["t"])}, "sommer")
+        assert len(r["legende"]) >= 3
+    with pytest.raises(ValueError):
+        gr.render({"typ": "rasen", "b": 3, "t": 3}, "sommer")
+
+
+def test_szene_zeigt_reihen_aus_der_verlegung():
+    sz, inn = _szene_modul(), sys.modules["garten2_t.innen"]
+    base = {"id": "hb", "typ": "hochbeet", "x": 2, "y": 2, "b": 2.4, "t": 1.2, "drehung": 0, "zone": None, "name": "", "pflanzen": []}
+    g = {"garten": {"breite": 10.0, "tiefe": 8.0}, "elemente": [base], "leitungen": [], "zonen": []}
+    assert "gakreihen" not in sz.render(g, {}, "sommer")["svg"]
+    g["elemente"][0] = {**base, "innen": inn.standard("hochbeet", 2.4, 1.2)}
+    assert sz.render(g, {}, "sommer")["svg"].count("gakreihen") == 1
+
+
+# ---- Stückliste, Preise und Leitungspass (Build 36) ----
+def _sl():
+    return sys.modules["garten2_t.stueckliste"]
+
+
+def test_stueckliste_mengen_und_preise():
+    sl, inn = _sl(), sys.modules["garten2_t.innen"]
+    g = {"garten": {"breite": 20, "tiefe": 10, "preise": {"rohr_pe25": 2.0}},
+         "elemente": [{"id": "hb", "typ": "hochbeet", "x": 1, "y": 1, "b": 2.4, "t": 1.2, "innen": inn.standard("hochbeet", 2.4, 1.2)},
+                      {"id": "mv", "typ": "magnetventil", "x": 5, "y": 5, "b": 0.2, "t": 0.2}],
+         "leitungen": [{"id": "l", "art": "abzweig", "material": "pe25", "verlegung": "unter", "tiefe": 0.3, "punkte": [[0, 0], [3, 0], [3, 4]]}], "zonen": []}
+    r = sl.stueckliste(g)
+    z = {x["key"]: x for x in r["zeilen"]}
+    assert z["rohr_pe25"]["menge"] == 7.7 and z["rohr_pe25"]["preis"] == 2.0 and z["rohr_pe25"]["eigen"]
+    assert z["bogen"]["menge"] == 1 and z["t_stueck"]["menge"] == 1 + 3 and z["endstopfen"]["menge"] == 3
+    assert z["technik_magnetventil"]["summe"] == 25.0 and abs(r["summe"] - sum(x["summe"] for x in r["zeilen"])) < 0.01
+    assert any(p["key"] == "rohr_pe25" and p["preis"] == 2.0 and p["richt"] == 1.2 for p in r["preisliste"])
+
+
+def test_preise_pruefen():
+    sl = _sl()
+    assert sl.clean_preise({"rohr_pe25": 1.5, "technik_rotor": 12}) == {"rohr_pe25": 1.5, "technik_rotor": 12.0}
+    with pytest.raises(p.GartenFehler):
+        sl.clean_preise({"gibtsnicht": 1})
+    with pytest.raises(p.GartenFehler):
+        sl.clean_preise({"rohr_pe25": -1})
+    assert sl.clean_preise({"rohr_pe25": "x", "bogen": 2}, strict=False) == {"bogen": 2.0}
+    g = gut()
+    g["garten"]["preise"] = {"bogen": 3}
+    assert p.clean_garten(g)["garten"]["preise"] == {"bogen": 3.0}
+    g["garten"]["preise"] = {"bogen": True}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+
+
+def test_leitungspass_warnt_ueber_leitungen():
+    sl = _sl()
+    g = {"garten": {"breite": 20, "tiefe": 10},
+         "elemente": [{"id": "pool", "typ": "pool", "x": 4, "y": 1, "b": 3, "t": 2}, {"id": "haus", "typ": "wohnhaus", "x": 0, "y": 0, "b": 2, "t": 2},
+                      {"id": "beet", "typ": "hochbeet", "x": 10, "y": 1, "b": 2, "t": 1}],
+         "leitungen": [{"id": "a", "art": "haupt", "material": "pe32", "verlegung": "unter", "tiefe": 0.4, "punkte": [[1, 1], [15, 1.5]]},
+                       {"id": "b", "art": "zone", "material": "pe25", "verlegung": "ober", "tiefe": 0, "punkte": [[4, 0.5], [8, 2]]}],
+         "zonen": []}
+    r = sl.leitungspass(g)
+    assert [w["element"] for w in r["warnungen"]] == ["pool"]          # Haus ist der Anschluss, Beet stört nicht, oberirdisch zählt nicht
+    assert r["leitungen"][0]["stoert"] == ["Pool"] and r["unter_m"] == r["leitungen"][0]["laenge"]
+    assert "40 cm" in r["warnungen"][0]["text"]
+
+
+# ---- Druckverlust und Fehlersuche (Build 37) ----
+def test_druckverlust_physik():
+    hy = sys.modules["garten2_t.hydraulik"]
+    v1, v2 = hy.verlust_bar(50, 10, 0.0204), hy.verlust_bar(100, 10, 0.0204)
+    assert 0.05 < v1 < 0.2 and abs(v2 - 2 * v1) < 1e-9                       # linear in der Länge
+    assert hy.verlust_bar(50, 20, 0.0204) > 3 * v1                           # etwa quadratisch im Durchfluss
+    assert hy.verlust_bar(50, 10, 0.026) < v1 and hy.verlust_bar(0, 10, 0.02) == 0
+    prof = hy.reihe_profil(50, 166, 2.0, 3.2)
+    assert prof[0] == 3.2 and all(a >= b for a, b in zip(prof, prof[1:])) and len(prof) == 26
+    lang = hy.max_laenge(0.3, 2.0, 3.2, 1.0)
+    assert 50 < lang <= 200 and hy.reihe_profil(lang, int(lang / 0.3), 2.0, 3.2, 2)[-1] >= 1.0
+    assert hy.max_laenge(0.3, 2.0, 1.5, 1.0) < lang and hy.max_laenge(0.3, 2.0, 0.8, 1.0) == 0
+
+
+def test_hydraulik_pruefen_und_rechnen():
+    hy, inn = sys.modules["garten2_t.hydraulik"], sys.modules["garten2_t.innen"]
+    assert hy.clean_hydraulik({"druck": 2.5, "min": 0.8}) == {"druck": 2.5, "min": 0.8}
+    for bad in ({"druck": 20}, {"min": 3, "druck": 2}, {"druck": True}):
+        with pytest.raises(p.GartenFehler):
+            hy.clean_hydraulik(bad)
+    g = gut()
+    g["garten"]["hydraulik"] = {"druck": 1.2, "min": 1.0}
+    g["elemente"].append({"id": "hb", "typ": "gemuesefeld", "x": 12, "y": 1, "b": 9, "t": 5.5, "zone": "z2", "innen": {"reihen": 12, "tropfer": 0.1, "lph": 8}})
+    g["elemente"].append({"id": "rg", "typ": "rotor", "x": 1, "y": 1, "b": 0.3, "t": 0.3, "zone": "z2"})
+    out = p.clean_garten(g)
+    r = hy.rechnen(out)
+    b = next(x for x in r["beete"] if x["id"] == "hb")
+    assert r["druck"] == 1.2 and b["ok"] is False and ("kürzen" in b["text"] or "Schon am Anfang" in b["text"]) and b["max_m"] < b["reihe_m"]
+    g["garten"]["hydraulik"] = {"druck": 1.8, "min": 1.0}
+    g["elemente"][-2]["innen"] = {"reihen": 2, "tropfer": 0.1, "lph": 8}
+    b2 = next(x for x in hy.rechnen(p.clean_garten(g))["beete"] if x["id"] == "hb")
+    assert b2["start"] >= 1.0 and (b2["ok"] or "kürzen" in b2["text"])
+    soll = next(x for x in r["soll"] if x["zone"] == "z2")
+    weitere = sum(hy.REGNER_LPM.get(e["typ"], 0) for e in out["elemente"] if e.get("zone") == "z2")
+    assert abs(soll["lpm"] - (b["lpm"] + weitere)) < 0.05 and weitere >= hy.REGNER_LPM["rotor"] and soll["ventil"] == "switch.ventil_2"
+
+
+# ---- Unterzonen (Build 38) ----
+def test_unterzonen_im_garten():
+    g = gut()
+    g["zonen"] += [{"id": "z3", "name": "Beet links", "ventil": "switch.v3", "teil_von": "z2"}, {"id": "z4", "name": "Beet rechts", "ventil": "switch.v4", "teil_von": "z2"}]
+    out = p.clean_garten(g)
+    assert [z.get("teil_von", "") for z in out["zonen"]] == ["", "z2", "z2"]
+    g["zonen"].append({"id": "z5", "name": "Enkel", "teil_von": "z3"})
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    assert "teil_von" not in p.clean_garten(g, strict=False)["zonen"][-1]
+    g["zonen"][-1] = {"id": "z5", "name": "Selbst", "teil_von": "z5"}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    g["zonen"][-1] = {"id": "z5", "name": "Fehlt", "teil_von": "zz"}
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+
+
+# ---- Pflanzplan (Build 39) ----
+def test_pflanzplan_bedarf_und_laufzeit():
+    pp = sys.modules["garten2_t.pflanzplan"]
+    assert pp.bedarf_je_pflanze("tomate") == 2.0 and 0.2 < pp.bedarf_je_pflanze("salat") < 0.5 and pp.bedarf_je_pflanze("gibtsnicht") == 0
+    assert pp.bedarf_je_pflanze("apfel") <= 2.0 * 8 if "apfel" in sys.modules["garten2_t.pflanzen"].PFLANZEN else True
+    g = {"garten": {"breite": 20, "tiefe": 10}, "zonen": [{"id": "z1", "name": "Beet", "ventil": "switch.v1"}],
+         "elemente": [{"id": "b", "typ": "hochbeet", "zone": "z1", "pflanzen": [{"pflanze": "tomate", "menge": 6}, {"pflanze": "salat", "menge": 9}]},
+                      {"id": "c", "typ": "hochbeet", "zone": "", "pflanzen": [{"pflanze": "tomate", "menge": 1}]}], "leitungen": []}
+    r = pp.plan(g, {"z1": 1.6})
+    b = next(x for x in r["beete"] if x["id"] == "b")
+    assert b["summe"] == round(12 + 9 * pp.bedarf_je_pflanze("salat"), 1)
+    z = r["zonen"][0]
+    assert z["zone"] == "z1" and z["minuten"] == -(-z["liter"] // 1.6) and len(r["zonen"]) == 1
+    assert pp.plan(g, {})["zonen"][0]["minuten"] is None

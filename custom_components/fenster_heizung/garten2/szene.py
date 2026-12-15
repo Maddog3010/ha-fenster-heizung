@@ -21,6 +21,30 @@ FLAECHEN = {"gemuesefeld", "blumenbeet", "kraeuterspirale", "rasen", "erdbeerbee
 
 Fn = Callable[[dict[str, Any], dict[str, Any]], str]
 
+# Höhe der Erde in Beeten, auf der die Tropfschläuche aus der Großansicht liegen
+INNEN_Z = {"hochbeet": 0.82, "fruehbeet": 0.5, "gemuesefeld": 0.28, "erdbeerbeet": 0.28, "kartoffelbeet": 0.28, "kraeuterbeet": 0.28,
+           "moorbeet": 0.28, "staudenbeet": 0.06, "blumenbeet": 0.06}
+
+
+def _reihen(e: dict[str, Any], s: dict[str, Any]) -> str:
+    """Tropfschläuche aus der Verlegung (``innen``) auf dem Beet in der normalen Szene."""
+    x, y, w, d, *_ = _geo(e)
+    n, z = int(e["innen"].get("reihen", 1)), INNEN_Z[e["typ"]]
+    if s.get("snow") or n < 1:
+        return ""
+    out = ""
+    for i in range(n):
+        if w >= d:
+            ly = y + d * (i + 0.5) / n
+            pts = [(x + 0.15, ly), (x + w - 0.15, ly)]
+        else:
+            lx = x + w * (i + 0.5) / n
+            pts = [(lx, y + 0.15), (lx, y + d - 0.15)]
+        sp = [L.P(px, py, z) for px, py in pts]
+        out += f'<path d="M{sp[0][0]:.1f} {sp[0][1]:.1f} L{sp[1][0]:.1f} {sp[1][1]:.1f}" stroke="#3a3f45" stroke-width="2" stroke-linecap="round" opacity=".75"/>'
+    return f'<g class="gakreihen" pointer-events="none">{out}</g>'
+
+
 
 def _wd(e: dict[str, Any]) -> tuple[float, float]:
     """Breite und Tiefe so, wie sie in der Schrägansicht liegen (bei 90/270 Grad vertauscht)."""
@@ -203,6 +227,29 @@ def _hoehe(e: dict[str, Any], art: str) -> float:
     return 3.2
 
 
+ANSICHTEN = ("NO", "SO", "SW", "NW")
+
+
+def drehen(garten: dict[str, Any], k: int) -> dict[str, Any]:
+    """Den ganzen Garten k-mal um 90 Grad im Uhrzeigersinn drehen (für die vier Ansichten). Das Original bleibt unverändert."""
+    k = int(k) % 4
+    if not k:
+        return garten
+    g = {**garten, "garten": dict(garten["garten"]), "elemente": [dict(e) for e in garten.get("elemente") or []],
+         "leitungen": [{**ln, "punkte": [list(pt) for pt in ln.get("punkte") or []]} for ln in garten.get("leitungen") or []]}
+    for _ in range(k):
+        w, t = float(g["garten"]["breite"]), float(g["garten"]["tiefe"])
+        g["garten"]["breite"], g["garten"]["tiefe"] = t, w
+        for e in g["elemente"]:
+            cx, cy = e["x"] + e["b"] / 2, e["y"] + e["t"] / 2
+            nx, ny = t - cy, cx
+            e["x"], e["y"] = nx - e["b"] / 2, ny - e["t"] / 2
+            e["drehung"] = ((e.get("drehung") or 0) + 90) % 360
+        for ln in g["leitungen"]:
+            ln["punkte"] = [[t - float(pt[1]), float(pt[0])] for pt in ln["punkte"]]
+    return g
+
+
 def zonen_sauber(raw: Any) -> dict[str, dict[str, Any]]:
     """Zonenzustände aus einer Anfrage: nur bekannte Zustände, Prozent begrenzt, Text kurz."""
     out: dict[str, dict[str, Any]] = {}
@@ -220,8 +267,10 @@ def zonen_sauber(raw: Any) -> dict[str, dict[str, Any]]:
     return out
 
 
-def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, zonen: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
-    """Der ganze Garten als SVG. ``zonen``: Zone-Kennung -> {k: run|ok|wait|bad|frei, pct: 0-100, lbl: Text im Ring}."""
+def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, zonen: dict[str, dict[str, Any]] | None = None, ansicht: int = 0) -> dict[str, Any]:
+    """Der ganze Garten als SVG. ``zonen``: Zone-Kennung -> {k: run|ok|wait|bad|frei, pct: 0-100, lbl: Text im Ring}. ``ansicht``: 0 bis 3 (NO, SO, SW, NW)."""
+    ansicht = int(ansicht) % 4
+    garten = drehen(garten, ansicht)
     key = SEASONS.get(saison, "summer")
     s = L.SEA[key]
     g = garten["garten"]
@@ -238,6 +287,8 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
             inner = MAP.get(e["typ"], _fallback)(e, s)
         except Exception:  # noqa: BLE001 - ein einzelnes Element darf die Szene nie verhindern
             inner = _fallback(e, s)
+        if e.get("innen") and e["typ"] in INNEN_Z:
+            inner += _reihen(e, s)
         name = html.escape(str(e.get("name") or (kat.get(e["typ"]) or {}).get("name") or e["typ"]), quote=True)
         return (f'<g class="gakel gaisoel" data-act="gaxkel" data-id="{html.escape(str(e["id"]), quote=True)}" tabindex="0" role="button" '
                 f'aria-label="{name}"><title>{name}</title>{inner}</g>')
@@ -254,7 +305,7 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
         zk = (zonen.get(ln.get("zone") or "") or {}).get("k")
         state = "winter" if winter else "run" if zk == "run" else "idle"
         kind = "haupt" if ln.get("art") == "haupt" else "zone"
-        out += L.pipe(pts, kind, ln.get("verlegung") != "ueber", state)
+        out += L.pipe(pts, kind, ln.get("verlegung") != "ober", state)
     out += "".join(draw(e) for e in rest)
     # Ringe der Zonen: der Server liefert die Ankerpunkte, die Oberfläche zeichnet die Ringe mit dem Zustand von jetzt
     anker: dict[str, dict[str, Any]] = {}
@@ -288,4 +339,4 @@ def render(garten: dict[str, Any], kat: dict[str, dict[str, Any]], saison: str, 
     defs = "".join(L.DEFS.values())
     svg = (f'<svg class="gakiso" xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w} {h}" role="img" aria-label="Garten als Schrägansicht" '
            f'preserveAspectRatio="xMidYMid meet"><defs>{defs}</defs>{out}</svg>')
-    return {"svg": svg, "w": w, "h": h, "saison": key, "anker": anker}
+    return {"svg": svg, "w": w, "h": h, "saison": key, "anker": anker, "ansicht": ANSICHTEN[ansicht]}

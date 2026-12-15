@@ -1,7 +1,14 @@
   /* ================= Modul 10: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _gaTab() {
     let t = this._gaT; if (!t) { try { t = localStorage.getItem("fh_ga_tab"); } catch (_) { /* privater Modus */ } }
-    return GA_TABS.some((x) => x[0] === t) ? t : "km";
+    if (GA_TABS.some((x) => x[0] === t) && !GA_SUB[t]) return t;
+    for (const [grp, subs] of Object.entries(GA_SUB)) if (grp === t || subs.some((x) => x[0] === t)) return subs.some((x) => x[0] === t) ? t : subs[0][0];
+    return "km";
+  }
+  /* zu welchem Hauptreiter ein Unterreiter gehört */
+  _gaGrp(t) {
+    for (const [grp, subs] of Object.entries(GA_SUB)) if (subs.some((x) => x[0] === t)) return grp;
+    return t;
   }
   /* ---- Build 3: echte Zonen (garten.py) ---- */
   async _gaLoad() {
@@ -52,7 +59,8 @@
         const act = !adm ? "" : run
           ? `<div class="gazact"><button class="btn2" data-act="gaxstop" data-z="${esc(z.id)}"${this._gaBusy ? " disabled" : ""}>Stopp</button></div>`
           : `<div class="gazact"><select data-f="gaxmin" data-z="${esc(z.id)}" aria-label="Dauer">${this._gaOpts(z)}</select><button class="btn2 pri" data-act="gaxstart" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""}>Wässern</button><button class="btn2" data-act="gaxtest" data-z="${esc(z.id)}"${this._gaBusy || bad ? " disabled" : ""} title="Ventil 10 Sekunden öffnen">Test</button></div>`;
-        return `<div class="gazc" style="--c:${c}"><div class="gazh"><i class="gazd"></i><b>${esc(z.name)}</b><span class="gazs">${st}</span></div>
+        const inf = this._gaZInf(z);
+        return `<div class="gazc gazc2" style="--c:${inf.c}"><div class="gazh">${this._gaRingMini(z)}<div class="gazht"><b>${esc(z.name)}</b><span class="mut sm">${esc(inf.sub)}</span></div><span class="gazs">${st}</span></div>
           <div class="gazm">${esc(kind)} · ${run ? "noch " + this._gaFmt(z.left_s) : "max. " + z.max_min + " min"}</div>
           <div class="gazb" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${pr}%"></i></div>${soil}${act}</div>`;
       }).join("");
@@ -62,7 +70,7 @@
         <div class="gazf"><span>Bodenfeuchte</span><b>${mo} %</b></div></div>`).join("");
     }
     const pu = D && D.pause_until && D.pause_until > D.now ? D.pause_until : 0;
-    const hint = real ? "" : `<div class="gasoon" style="margin-top:12px">${ic("info", 20)}<div>${!D ? "Lade …" : D.off ? "Der Garten ist gerade nicht erreichbar. Gezeigt werden Beispielwerte." : "Das sind Beispielwerte. Lege im Reiter <b>Zonen</b> deine erste Zone an, dann kannst du von Hand wässern."}</div></div>`;
+    const hint = real ? "" : `<div class="gasoon" style="margin-top:12px">${ic("info", 20)}<div>${!D ? "Lade …" : D.off ? "Der Garten ist gerade nicht erreichbar. Gezeigt werden Beispielwerte." : "Das sind Beispielwerte. Lege unter <b>Anlage › Zonen</b> deine erste Zone an, dann kannst du von Hand wässern."}</div></div>`;
     const log = real && D.log && D.log.length ? `<h3 style="margin:14px 0 6px;font-size:.9rem">Verlauf</h3><div class="galog">${D.log.slice(0, 8).map((e) => `<div><span>${new Date(e.t * 1000).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span><b>${esc(e.name)}</b><span>${e.min ? e.min + " min" : ""}${e.l ? " · " + Math.round(e.l) + " l" : ""}${e.sp ? " · " + Math.round(e.sp) + " l gespart" : ""}${e.c ? " · " + this._gaEur(e.c) : ""}${e.kwh ? " · " + e.kwh + " kWh" : ""}</span><em>${esc(e.src ? e.src + ": " : "")}${esc(e.why)}</em></div>`).join("")}</div>` : "";
     const btns = real && adm ? `<div class="gabtns"><button class="btn2" data-act="gaxpause" data-h="${pu ? 0 : 24}"${this._gaBusy ? " disabled" : ""}>${pu ? "Pause beenden" : "Pause 24 h"}</button>${pu ? `<span class="mut sm">Pause bis ${new Date(pu * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })}. Sie gilt für den Zeitplan, Handläufe gehen weiter.</span>` : ""}</div>` : "";
     const mb = D && D.melder_block ? `<div class="gasoon" style="margin:8px 0;border-color:#f87171">${ic("info", 20)}<div><b>Gesperrt: ${esc(D.melder_block)}.</b><br><span class="mut">Alle Ventile sind zu. Zeitplan und Handläufe laufen wieder, sobald der Melder trocken ist.</span></div></div>` : "";
@@ -73,7 +81,7 @@
     const D = this._gaD, zs = D ? D.zones || [] : [], adm = this._admin(), F = this._gaF;
     if (!adm) return `<div class="card"><h2>${ic("drop", 18)}Zonen</h2><div class="mut">Zonen verwalten können nur Admins.</div></div>`;
     const kinds = D && D.kinds ? D.kinds : {};
-    const rows = zs.map((z) => `<div class="gazrow"><div><b>${esc(z.name)}</b><span class="mut sm">${esc((kinds[z.kind] || {}).name || z.kind)} · ${esc(z.entity)} · max. ${z.max_min} min${z.area ? " · " + z.area + " m²" : ""}</span></div>
+    const rows = zs.map((z) => `<div class="gazrow">${this._gaRingMini(z)}<div class="gazrt"><b>${esc(z.name)}</b><span class="mut sm">${esc(this._gaZInf(z).sub)} · ${esc((kinds[z.kind] || {}).name || z.kind)} · ${esc(z.entity)} · max. ${z.max_min} min${z.area ? " · " + z.area + " m²" : ""}</span></div>
       ${this._gaDel === z.id ? `<div class="gazrb"><span class="mut sm">Wirklich löschen?</span><button class="btn2" data-act="gaxdelok" data-z="${esc(z.id)}">Ja, löschen</button><button class="btn2" data-act="gaxdelno">Nein</button></div>`
         : `<div class="gazrb"><button class="btn2" data-act="gaxedit" data-z="${esc(z.id)}">Bearbeiten</button><button class="btn2" data-act="gaxdel" data-z="${esc(z.id)}">Löschen</button></div>`}</div>`).join("");
     let form = "";
@@ -106,7 +114,7 @@
     const full = D && zs.length >= D.max_zones;
     return `<div class="card"><h2>${ic("drop", 18)}Zonen</h2>${rows || `<div class="mut">Noch keine Zone. Lege deine erste Zone an: Name, Art und das Ventil, das sie schaltet.</div>`}
       ${F ? "" : `<div class="gabtns"><button class="btn2 pri" data-act="gaxnew"${full ? " disabled" : ""}>+ Zone hinzufügen</button></div>`}
-      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}`;
+      <div class="mut sm" style="margin-top:10px">Sicherheit: Jeder Lauf endet spätestens nach der Max-Laufzeit, es läuft immer nur eine Zone, und ein Ventil, das ohne Lauf offen ist, wird nach höchstens 30 Sekunden geschlossen. Beim Start von Home Assistant werden alle Ventile geschlossen.</div></div>${form}${D ? this._gaAnlage() + this._gaRegen() : ""}`;
   }
   /* Reiter „Plan“: Wochenplan je Zone, Jahreszeit-Faktor, Leck-Schutz */
   _gaDraft(z) { this._gaPl = this._gaPl || {}; if (!this._gaPl[z.id]) this._gaPl[z.id] = JSON.parse(JSON.stringify(z.plan || { on: false, days: [], starts: [], min: 15 })); return this._gaPl[z.id]; }
@@ -114,7 +122,7 @@
     this._gaSeen = Date.now();
     const D = this._gaD, zs = D ? D.zones || [] : [];
     if (!this._admin()) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Den Zeitplan einstellen können nur Admins.</div></div>`;
-    if (!zs.length) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Lege zuerst im Reiter <b>Zonen</b> eine Zone an.</div></div>`;
+    if (!zs.length) return `<div class="card"><h2>${ic("clock", 18)}Plan</h2><div class="mut">Lege zuerst im Bereich <b>Anlage › Zonen</b> eine Zone an.</div></div>`;
     const W = D.wx || {}, chk = this._gaChk;
     const wxf = (k, lab, step, mn, mx) => `<label>${lab}<input data-f="gaxwx" data-k="${k}" type="number" min="${mn}" max="${mx}" step="${step}" value="${esc(String(W[k]))}"></label>`;
     const cres = chk ? `<div class="galog" style="margin-top:8px">${chk.zones.map((r) => `<div><b>${esc(r.name)}</b><span>${r.go ? "würde wässern (" + r.min + " min)" : "würde ausfallen"}</span><em>${esc(r.why)}</em></div>`).join("")}</div><div class="mut sm" style="margin-top:6px">${chk.temp != null ? chk.temp + " °C" : "keine Temperatur"}${chk.wind != null ? ", Wind " + Math.round(chk.wind) + " km/h" : ""}${chk.soon != null ? ", Regen in " + W.soon_h + " h: " + chk.soon + " mm" : ", keine Vorhersage"}, Regen letzte 24 h: ${chk.rain24} mm${chk.note ? ". " + esc(chk.note) : ""}</div>` : "";
@@ -138,16 +146,25 @@
         ${st.mode === "pv" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}" aria-label="Fenster ab"><span class="mut sm">bis</span><input data-f="gaxpt2" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t2 || "17:00")}" aria-label="Fenster bis"><input data-f="gaxpwatt" data-z="${zid}" data-i="${i}" type="number" min="50" max="10000" step="50" value="${st.watt || 400}" aria-label="Überschuss mindestens (Watt)" title="Überschuss mindestens (Watt)"><span class="mut sm">W</span><select data-f="gaxppick" data-z="${zid}" data-i="${i}" aria-label="Startzeit wählen"><option value="surplus"${(st.pick || "surplus") === "surplus" ? " selected" : ""}>Start, sobald der Überschuss reicht</option><option value="sun"${st.pick === "sun" ? " selected" : ""}>Start zur sonnigsten Stunde (Prognose)</option></select><select data-f="gaxpfb" data-z="${zid}" data-i="${i}" aria-label="Bei zu wenig Überschuss"><option value="skip"${(st.fb || "skip") === "skip" ? " selected" : ""}>Zu wenig Überschuss: ausfallen</option><option value="grid"${st.fb === "grid" ? " selected" : ""}>Zu wenig Überschuss: mit Netzstrom laufen</option></select>` : st.mode === "time" ? `<input data-f="gaxpt" data-z="${zid}" data-i="${i}" type="time" value="${esc(st.t)}">` : `<input data-f="gaxpoff" data-z="${zid}" data-i="${i}" type="number" min="-180" max="180" value="${st.off}" aria-label="Minuten Versatz"><span class="mut sm">min</span>`}
         ${st.mode === "pv" ? "" : `<select data-f="gaxpflex" data-z="${zid}" data-i="${i}" aria-label="Spielraum für günstigen Strom" title="Bei dynamischem Strompreis später starten, wenn es günstiger wird">${(D.flex_opts || [0]).map((x) => `<option value="${x}"${(st.flex || 0) === x ? " selected" : ""}>${x ? "bis +" + x + " min günstiger" : "genau zur Zeit"}</option>`).join("")}</select>`}
         <button class="btn2" data-act="gaxpdel" data-z="${zid}" data-i="${i}" aria-label="Startzeit entfernen">✕</button></div>`).join("");
-      return `<div class="card gazform"><h2><span class="gazd2" style="background:${d.on ? "#4ade80" : "#94a3b8"}"></span>${esc(z.name)}</h2>
+      const inf = this._gaZInf(z);
+      return `<div class="card gazform gapz" style="--c:${inf.c}"><div class="gapzh">${this._gaRingMini(z)}<div><h2 style="margin:0">${esc(z.name)}</h2><span class="mut sm">${esc(inf.sub)}</span></div></div>
         <label class="gachk"><input data-f="gaxpon" data-z="${zid}" type="checkbox"${d.on ? " checked" : ""}> Zeitplan an</label>
         <div class="gadays">${days}</div>${starts}
         <div class="gabtns"><button class="btn2" data-act="gaxpadd" data-z="${zid}"${d.starts.length >= 3 ? " disabled" : ""}>+ Startzeit</button></div>
         <label>Dauer in Minuten (Max-Laufzeit ${z.max_min})<input data-f="gaxpmin" data-z="${zid}" type="number" min="1" max="120" value="${d.min}"></label>
         <div class="gabtns"><button class="btn2 pri" data-act="gaxpsave" data-z="${zid}"${this._gaBusy ? " disabled" : ""}>Speichern</button></div></div>`;
     }).join("");
-    return `${warn}${g}${this._gaAnlage()}${cards}`;
+    const heute = zs.map((z) => ({ z, n: this._gaKNext({ ventil: z.entity }), f: this._gaZInf(z) })).filter((x) => x.f.s === "run" || (x.n && /^Heute/.test(x.n.sub))).sort((a, b) => (a.f.s === "run" ? "0" : a.n.l).localeCompare(b.f.s === "run" ? "0" : b.n.l));
+    const fahr = `<div class="card"><h2>${ic("clock", 18)}Fahrplan heute</h2>${heute.length ? heute.map((x) => `<div class="gafr">${this._gaRingMini(x.z)}<b>${esc(x.f.s === "run" ? "jetzt" : x.n.l)}</b><span>${esc(x.z.name)}</span><span class="mut sm">${esc(x.f.s === "run" ? x.f.sub : "geplant")}</span></div>`).join("") : `<div class="mut">Heute steht kein Start mehr an.</div>`}</div>`;
+    return `${fahr}${cards}${warn}${g}`;
   }
   _gaChange(t) {
+    if (this._gaGrChange(t)) return true;
+    if (this._gaSlChange(t)) return true;
+    if (this._gaHyChange(t)) return true;
+    if (this._gaRgChange(t)) return true;
+    if (this._gaKlChange(t)) return true;
+    if (this._gaDgChange(t)) return true;
     const f = t.dataset.f;
     if (f === "gaxfac") { this._gaCall("garten_opts", { factor: parseInt(t.value, 10) || 0 }, "Faktor gespeichert"); return true; }
     if (f === "gaxevap") { this._gaCall("garten_opts", { evap: !!t.checked }, t.checked ? "Verdunstungsfaktor an" : "Fester Faktor"); return true; }
@@ -207,7 +224,11 @@
   }
   _gaPage() {
     const t = this._gaTab();
-    const tabs = `<div class="sftabs gatabs" role="tablist">${GA_TABS.map(([k, l]) => `<button class="${k === t ? "on" : ""}" role="tab" aria-selected="${k === t}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>`;
+    const grp = this._gaGrp(t), subs = GA_SUB[grp];
+    this._gaWxLoad();
+    const W = this._gaWx || {}, sai = { fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst", winter: "Winter" }[this._g2 && this._g2.garten ? this._gaKSaison(this._g2.garten) : ""] || "";
+    const wx = [sai, typeof W.temp === "number" ? String(Math.round(W.temp * 10) / 10).replace(".", ",") + " °C" : "", typeof W.rain24 === "number" ? (W.rain24 > 0 ? String(Math.round(W.rain24 * 10) / 10).replace(".", ",") + " mm Regen" : "kein Regen") : ""].filter(Boolean).join(" · ");
+    const tabs = `<div class="gatbar"><span class="gatpill">Garten</span><div class="sftabs gatabs" role="tablist">${GA_TABS.map(([k, l]) => `<button class="${k === grp ? "on" : ""}" role="tab" aria-selected="${k === grp}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>${wx ? `<span class="gatwx">${esc(wx)}</span>` : ""}</div>${subs ? `<div class="gasub" role="tablist" aria-label="${esc((GA_TABS.find((x) => x[0] === grp) || [])[1] || "")}">${subs.map(([k, l]) => `<button class="${k === t ? "on" : ""}" role="tab" aria-selected="${k === t}" data-act="gaxtab" data-k="${k}">${l}</button>`).join("")}</div>` : ""}`;
     let body = "";
     if (!this._gaD && !this._gaBusyL) this._gaLoad();
     if (t === "jt") body = this._gaNow();
@@ -220,16 +241,36 @@
     else if (t === "gp") body = this._gaMap();
     else if (t === "km") body = this._gaKarte();
     else if (t === "an") body = this._gaAnbau();
-    return `${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.21)</b><br><span class="mut">Du kannst Zonen anlegen, von Hand und nach Zeitplan wässern, mit Wetter-Check und Bodenfeuchte, mit Pumpe, Wassermelder und Kosten. Im Reiter Karte baust du deinen Garten mit Elementen und Leitungen nach, optional mit der neuen Steuerung. Im Reiter Anbau trägst du ein, was wächst, mit Sorten, Pflege und Ernte. Hilfe und Prüfliste findest du in den Reitern.</span></div></div>`;
+    else if (t === "bk") body = this._gaBauen();
+    else if (t === "vg") body = this._gaVerlegen();
+    else if (t === "sl") body = this._gaStueck();
+    else if (t === "lp") body = this._gaPass();
+    else if (t === "dr") body = this._gaDruck();
+    else if (t === "fs") body = this._gaFehler();
+    else if (t === "pp") body = this._gaPflanzplan();
+    else if (t === "gk") body = this._gaKlima();
+    else if (t === "dg") body = this._gaDuenger();
+    else if (t === "wf") body = this._gaWinterfest();
+    else if (t === "vl") body = this._gaVerlauf();
+    return `${this._gaGross()}${this._gaHead()}${tabs}<div style="display:grid;gap:12px">${body}</div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.37)</b><br><span class="mut">Modul 10 wird neu gebaut. Die Karte, Bauen und Anbau sind neu, Anlage, Zeitplan, Verlauf und Einstellungen arbeiten noch mit der bisherigen Steuerung. Die Bewässerung läuft unverändert weiter.</span></div></div>`;
   }
   _gaAct(a, b) {
     if (a.startsWith("gaxq")) { this._gaMapAct(a, b); return; }
     if (a.startsWith("gaxk")) { this._gaKAct(a, b); return; }
+    if (a.startsWith("gaxg")) { this._gaGrAct(a, b); return; }
+    if (a.startsWith("gaxsl") || a === "gaxlppdf") { this._gaSlAct(a, b); return; }
+    if (a.startsWith("gaxhy")) { this._gaHyAct(a, b); return; }
+    if (a.startsWith("gaxrg")) { this._gaRgAct(a, b); return; }
+    if (a === "gaxuzstart") { this._gaUzAct(a, b); return; }
+    if (a === "gaxppuse") { this._gaPpAct(a, b); return; }
+    if (a.startsWith("gaxwk")) { this._gaKlAct(a, b); return; }
+    if (a.startsWith("gaxdg")) { this._gaDgAct(a, b); return; }
+    if (a.startsWith("gaxwf")) { this._gaWfAct(a, b); return; }
     if (a === "gaxansave" || a === "gaxanfilter" || a === "gaxanremind" || a === "gaxanaltest") { this._gaAnAct(a); return; }
     if (a.startsWith("gaxab") || a.startsWith("gaxlb")) { this._gaAbAct(a, b); return; }
     if (a.startsWith("gaxpr")) { this._gaPrfAct(a, b); return; }
-    if (a === "gaxtab") { this._gaT = b.dataset.k; if (this._gaT === "km" && this._g2) { this._hass.callWS({ type: "fenster_heizung/garten2_get" }).then((r) => { this._g2 = r; this._render(); }).catch(() => {}); } try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "gaxtab") { this._gaT = b.dataset.k; if ((this._gaT === "km" || this._gaT === "bk") && this._g2) { this._hass.callWS({ type: "fenster_heizung/garten2_get" }).then((r) => { this._g2 = r; this._render(); }).catch(() => {}); } try { localStorage.setItem("fh_ga_tab", this._gaT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "gaxnew") { this._gaF = { id: "", name: "", kind: "lawn", entity: "", max_min: 30, area: "", src: "est", lpm: 8, sensor: "", soil: "", soil_max: 60, soil_min: 25, wind_off: false, level: "", lv_min: 40, lv_max: 80, err: "" }; this._render(); }
     else if (a === "gaxedit") { const z = ((this._gaD || {}).zones || []).find((x) => x.id === b.dataset.z); if (z) { this._gaF = { id: z.id, name: z.name, kind: z.kind, entity: z.entity, max_min: z.max_min, area: z.area || "", src: z.src || "est", lpm: z.lpm || 8, sensor: z.sensor || "", soil: z.soil || "", soil_max: z.soil_max || 60, soil_min: z.soil_min != null ? z.soil_min : 25, wind_off: !!z.wind_off, level: z.level || "", lv_min: z.lv_min != null ? z.lv_min : 40, lv_max: z.lv_max != null ? z.lv_max : 80, err: "", touchedMax: true, touchedLpm: true }; this._render(); } }
     else if (a === "gaxcancel") { this._gaF = null; this._render(); }

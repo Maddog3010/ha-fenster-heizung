@@ -21,6 +21,7 @@ Oben stehen reine Rechenfunktionen ohne Home-Assistant-Importe (testbar), unten 
 from __future__ import annotations
 
 import logging
+import math
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -169,7 +170,8 @@ def empty_state() -> dict[str, Any]:
             "pump": dict(PUMP_DEFAULT), "melder": [], "water": dict(WATER_DEFAULT), "warn": WARN_DEFAULT, "warned": "", "cost": {},
             "light": {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}, "filter_h": FILTER_H_DEFAULT, "hours": {"total": 0.0, "since": 0.0},
             "hwarned": False, "acct": {}, "remind": [], "queue": [], "alive": 0.0, "check": {},
-            "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}}
+            "winter": dict(WINTER_DEFAULT), "alerts": {"svc": ""}, "regen": dict(REGEN_DEFAULT), "regen_mode": "", "klima": [],
+            "duenger": dict(DUENGER_DEFAULT), "winterfest": {"jahr": 0, "done": {}, "na": []}}
 
 
 def _b36(n: int) -> str:
@@ -668,6 +670,201 @@ def money_sum(days: dict[str, float], today: date) -> dict[str, float]:
     return {"month": round(sum(v for k, v in days.items() if k.startswith(ms)), 2), "year": round(sum(v for k, v in days.items() if k.startswith(ys)), 2)}
 
 
+REGEN_DEFAULT = {"on": False, "sensor": "", "ventil": "", "unter": 15, "ueber": 25, "netz": "an"}
+_LEVEL = re.compile(r"^(sensor|input_number)\.[a-z0-9_]{1,200}$")
+
+
+def clean_regen(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Regenwasser zuerst: Füllstand der Zisterne, Umschaltventil, Schwellen in Prozent und welcher Zustand Trinkwasser bedeutet."""
+    out = dict(REGEN_DEFAULT)
+    if not isinstance(raw, dict):
+        if strict and raw is not None:
+            raise GartenFehler("Regenwasser: Angaben fehlen")
+        return out
+    sensor = str(raw.get("sensor") or "").strip()
+    ventil = str(raw.get("ventil") or "").strip()
+    if sensor and not _LEVEL.match(sensor):
+        if strict:
+            raise GartenFehler("Regenwasser: bitte einen Füllstand-Sensor wählen")
+        sensor = ""
+    if ventil and not _ENT.match(ventil):
+        if strict:
+            raise GartenFehler("Regenwasser: bitte ein Ventil oder einen Schalter wählen")
+        ventil = ""
+    out["sensor"], out["ventil"] = sensor, ventil
+    out["unter"] = int(_fnum(raw.get("unter", 15), 5, 60, "Umschalten unter (Prozent)", strict, 15))
+    out["ueber"] = int(_fnum(raw.get("ueber", 25), 10, 95, "Zurück über (Prozent)", strict, 25))
+    if out["ueber"] < out["unter"] + 5:
+        if strict:
+            raise GartenFehler("Regenwasser: „Zurück über“ muss mindestens 5 Prozent über „Umschalten unter“ liegen")
+        out["ueber"] = min(95, out["unter"] + 5)
+    out["netz"] = "aus" if raw.get("netz") == "aus" else "an"
+    out["on"] = bool(raw.get("on")) and bool(sensor and ventil)
+    if strict and raw.get("on") and not (sensor and ventil):
+        raise GartenFehler("Regenwasser: Füllstand-Sensor und Umschaltventil wählen, dann einschalten")
+    return out
+
+
+KLIMA_MAX = 3
+_TEMP = re.compile(r"^(sensor|input_number)\.[a-z0-9_]{1,200}$")
+_FAN = re.compile(r"^(switch|fan|input_boolean)\.[a-z0-9_]{1,200}$")
+_COVER = re.compile(r"^cover\.[a-z0-9_]{1,200}$")
+KLIMA_DEFAULT = {"on": False, "name": "Gewächshaus", "temp": "", "feuchte": "", "luefter": "", "nebel": "", "schatten": "",
+                 "luefter_an": 26.0, "luefter_aus": 24.0, "nebel_ab": 30.0, "nebel_min": 4, "nebel_pause": 30, "feuchte_max": 85,
+                 "schatten_zu": 32.0, "schatten_auf": 28.0}
+
+
+def clean_klima(raw: Any, strict: bool = True) -> list[dict[str, Any]]:
+    """Gewächshaus-Klima: bis zu drei Gewächshäuser mit Temperatur, Feuchte, Lüfter, Nebelventil und Beschattung."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        if strict:
+            raise GartenFehler("Klima: Liste erwartet")
+        return []
+    if len(raw) > KLIMA_MAX and strict:
+        raise GartenFehler(f"Klima: höchstens {KLIMA_MAX} Gewächshäuser")
+    out = []
+    for i, r in enumerate(raw[:KLIMA_MAX]):
+        if not isinstance(r, dict):
+            if strict:
+                raise GartenFehler("Klima: Objekt erwartet")
+            continue
+        c = dict(KLIMA_DEFAULT)
+        c["id"] = str(r.get("id") or f"k{i + 1}")[:12]
+        c["name"] = str(r.get("name") or "Gewächshaus").strip()[:40] or "Gewächshaus"
+        for key, rx, name in (("temp", _TEMP, "Temperatur-Sensor"), ("feuchte", _TEMP, "Feuchte-Sensor"), ("luefter", _FAN, "Lüfter"),
+                              ("nebel", _ENT, "Nebelventil"), ("schatten", _COVER, "Beschattung")):
+            v = str(r.get(key) or "").strip()
+            if v and not rx.match(v):
+                if strict:
+                    raise GartenFehler(f"Klima: {name} passt nicht")
+                v = ""
+            c[key] = v
+        c["luefter_an"] = _fnum(r.get("luefter_an", 26), 10, 45, "Lüfter an ab (°C)", strict, 26.0)
+        c["luefter_aus"] = _fnum(r.get("luefter_aus", 24), 5, 44, "Lüfter aus unter (°C)", strict, 24.0)
+        c["nebel_ab"] = _fnum(r.get("nebel_ab", 30), 15, 45, "Nebel ab (°C)", strict, 30.0)
+        c["nebel_min"] = int(_fnum(r.get("nebel_min", 4), 1, 15, "Nebel je Stoß (Minuten)", strict, 4))
+        c["nebel_pause"] = int(_fnum(r.get("nebel_pause", 30), 10, 240, "Nebel Pause (Minuten)", strict, 30))
+        c["feuchte_max"] = int(_fnum(r.get("feuchte_max", 85), 40, 100, "Kein Nebel über Feuchte (%)", strict, 85))
+        c["schatten_zu"] = _fnum(r.get("schatten_zu", 32), 15, 50, "Schatten zu ab (°C)", strict, 32.0)
+        c["schatten_auf"] = _fnum(r.get("schatten_auf", 28), 10, 49, "Schatten auf unter (°C)", strict, 28.0)
+        for hi, lo, txt in (("luefter_an", "luefter_aus", "Lüfter"), ("schatten_zu", "schatten_auf", "Beschattung")):
+            if c[lo] >= c[hi]:
+                if strict:
+                    raise GartenFehler(f"Klima: beim {txt} muss der Aus-Wert unter dem An-Wert liegen")
+                c[lo] = c[hi] - 1
+        c["on"] = bool(r.get("on")) and bool(c["temp"])
+        if strict and r.get("on") and not c["temp"]:
+            raise GartenFehler("Klima: ohne Temperatur-Sensor lässt es sich nicht einschalten")
+        out.append(c)
+    return out
+
+
+def klima_plan(c: dict[str, Any], t: float | None, h: float | None, luefter_an: bool, nebel_an: bool, nebel_bis: float,
+               nebel_frei_ab: float, schatten_zu: bool | None, now: float, gesperrt: bool) -> dict[str, Any]:
+    """Was das Gewächshaus jetzt tun soll. Reine Funktion; None heißt: nicht ändern."""
+    out: dict[str, Any] = {"luefter": None, "nebel": None, "schatten": None, "nebel_bis": nebel_bis}
+    if t is None:
+        if nebel_an:
+            out["nebel"] = False       # ohne Messwert nie nebeln
+        return out
+    if c["luefter"]:
+        if t >= c["luefter_an"] and not luefter_an:
+            out["luefter"] = True
+        elif t <= c["luefter_aus"] and luefter_an:
+            out["luefter"] = False
+    if c["nebel"]:
+        zu_feucht = h is not None and h >= c["feuchte_max"]
+        if nebel_an and (now >= nebel_bis or gesperrt or t < c["nebel_ab"] - 2 or zu_feucht):
+            out["nebel"] = False
+        elif not nebel_an and not gesperrt and t >= c["nebel_ab"] and not zu_feucht and now >= nebel_frei_ab:
+            out["nebel"] = True
+            out["nebel_bis"] = now + c["nebel_min"] * 60
+    if c["schatten"] and schatten_zu is not None:
+        if t >= c["schatten_zu"] and not schatten_zu:
+            out["schatten"] = True
+        elif t <= c["schatten_auf"] and schatten_zu:
+            out["schatten"] = False
+    return out
+
+
+DUENGER_DEFAULT = {"on": False, "pumpe": "", "zonen": [], "tage": [0, 1, 2, 3, 4, 5, 6], "ab_s": 60, "dauer_s": 30, "ml_s": 2.0,
+                   "spuel_min": 3, "kanister_l": 10.0, "rest_l": 10.0, "sensor": ""}
+
+
+def clean_duenger(raw: Any, strict: bool = True) -> dict[str, Any]:
+    """Düngerdosierer: Dosierpumpe, Zonen, Wochentage, Start nach dem Zonenstart, Dauer, Leistung, Nachspülen und Kanister."""
+    out = dict(DUENGER_DEFAULT)
+    out["zonen"], out["tage"] = [], list(DUENGER_DEFAULT["tage"])
+    if not isinstance(raw, dict):
+        if strict and raw is not None:
+            raise GartenFehler("Dünger: Angaben fehlen")
+        return out
+    pumpe = str(raw.get("pumpe") or "").strip()
+    if pumpe and not _ENT.match(pumpe):
+        if strict:
+            raise GartenFehler("Dünger: bitte eine Dosierpumpe (Schalter oder Ventil) wählen")
+        pumpe = ""
+    sensor = str(raw.get("sensor") or "").strip()
+    if sensor and not _LEVEL.match(sensor):
+        if strict:
+            raise GartenFehler("Dünger: bitte einen Füllstand-Sensor wählen")
+        sensor = ""
+    out["pumpe"], out["sensor"] = pumpe, sensor
+    zonen = raw.get("zonen") or []
+    if not isinstance(zonen, list) or not all(isinstance(z, str) and len(z) <= 24 for z in zonen):
+        if strict:
+            raise GartenFehler("Dünger: Zonen als Liste")
+        zonen = []
+    out["zonen"] = list(dict.fromkeys(zonen))[:MAX_ZONES]
+    tage = raw.get("tage", out["tage"])
+    if not isinstance(tage, list) or not all(isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 6 for d in tage):
+        if strict:
+            raise GartenFehler("Dünger: Wochentage 0 bis 6")
+        tage = out["tage"]
+    out["tage"] = sorted(set(tage))
+    out["ab_s"] = int(_fnum(raw.get("ab_s", 60), 30, 1800, "Dünger: Start nach (Sekunden)", strict, 60))
+    out["dauer_s"] = int(_fnum(raw.get("dauer_s", 30), 5, 600, "Dünger: Dauer (Sekunden)", strict, 30))
+    out["ml_s"] = round(_fnum(raw.get("ml_s", 2.0), 0.1, 100, "Dünger: Leistung (ml je Sekunde)", strict, 2.0), 2)
+    out["spuel_min"] = int(_fnum(raw.get("spuel_min", 3), 1, 30, "Dünger: Nachspülen (Minuten)", strict, 3))
+    out["kanister_l"] = round(_fnum(raw.get("kanister_l", 10), 0.5, 1000, "Dünger: Kanister (Liter)", strict, 10.0), 2)
+    out["rest_l"] = round(min(out["kanister_l"], _fnum(raw.get("rest_l", out["kanister_l"]), 0, 1000, "Dünger: Rest (Liter)", strict, out["kanister_l"])), 3)
+    out["on"] = bool(raw.get("on")) and bool(pumpe) and bool(out["zonen"])
+    if strict and raw.get("on") and not out["on"]:
+        raise GartenFehler("Dünger: Dosierpumpe und mindestens eine Zone wählen, dann einschalten")
+    return out
+
+
+def duenger_jetzt(cfg: dict[str, Any], run: dict[str, Any], now: float, wochentag: int, fluss_ok: bool) -> bool:
+    """Darf in diesem Lauf jetzt dosiert werden? Nur einmal je Lauf, mit Zeit zum Nachspülen danach."""
+    if not cfg["on"] or run.get("test") or run.get("dg") or wochentag not in cfg["tage"] or not fluss_ok:
+        return False
+    if cfg["rest_l"] <= cfg["dauer_s"] * cfg["ml_s"] / 1000.0:
+        return False
+    return now - run["start"] >= cfg["ab_s"] and run["until"] - now >= cfg["dauer_s"] + cfg["spuel_min"] * 60
+
+
+WINTERFEST_SCHRITTE = [
+    ("letzter", "Alle Zonen zuletzt laufen lassen und das Wasser abstellen"), ("hahn", "Kugelhahn am Hausanschluss schließen"),
+    ("pumpe", "Pumpe und Druckkessel entleeren"), ("entleeren", "Entleerventile öffnen, von der letzten Zone bis zur ersten"),
+    ("filter", "Filter ausbauen und reinigen"), ("tropf", "Tropfschläuche ausblasen oder abnehmen"),
+    ("regner", "Regner einfahren, Schläuche abbauen"), ("zisterne", "Zisterne auf Frostschutz prüfen"),
+    ("sensoren", "Batterien der Sensoren prüfen"), ("pause", "Winterpause in Modul 10 einschalten"),
+]
+
+
+def regen_ziel(level: float | None, mode: str, unter: float, ueber: float) -> str:
+    """Welche Quelle gewählt werden soll: "netz" unter der Schwelle, "regen" darüber, dazwischen bleibt es (Hysterese)."""
+    if level is None:
+        return mode or "regen"
+    if level < unter:
+        return "netz"
+    if level > ueber:
+        return "regen"
+    return mode or "regen"
+
+
 def clean_light(raw: Any, strict: bool = True) -> dict[str, Any]:
     """Gartenlicht beim Abendlauf: Lampen oder Schalter, nur nach Sonnenuntergang, Nachlauf in Minuten."""
     out = {"entities": [], "after_sunset": True, "extra": LIGHT_DEFAULT["extra"]}
@@ -843,6 +1040,15 @@ def clean_state(raw: Any) -> dict[str, Any]:
         st["warn"] = WARN_DEFAULT
     st["warned"] = str(raw.get("warned") or "")[:10]
     st["light"] = clean_light(raw.get("light"), strict=False)
+    st["regen"] = clean_regen(raw.get("regen"), strict=False)
+    st["regen_mode"] = raw.get("regen_mode") if raw.get("regen_mode") in ("netz", "regen") else ""
+    st["klima"] = clean_klima(raw.get("klima"), strict=False)
+    st["duenger"] = clean_duenger(raw.get("duenger"), strict=False)
+    wf = raw.get("winterfest") if isinstance(raw.get("winterfest"), dict) else {}
+    ids = {k for k, _ in WINTERFEST_SCHRITTE}
+    st["winterfest"] = {"jahr": int(wf.get("jahr") or 0) if isinstance(wf.get("jahr"), int) else 0,
+                        "done": {k: float(v) for k, v in (wf.get("done") or {}).items() if k in ids and isinstance(v, (int, float))} if isinstance(wf.get("done"), dict) else {},
+                        "na": [k for k in (wf.get("na") or []) if k in ids] if isinstance(wf.get("na"), list) else []}
     st["winter"] = clean_winter(raw.get("winter"), strict=False)
     al = raw.get("alerts")
     svc = str(al.get("svc") or "").strip() if isinstance(al, dict) else ""
@@ -960,6 +1166,11 @@ class GartenManager:
         self._meter_prev: dict[str, float] = {}
         self._flow_hits: dict[str, int] = {}
         self._quiet_until = 0.0
+        self._regen_block = ""          # Umschaltventil Zisterne/Trinkwasser hat nicht zurückgemeldet
+        self._regen_pending: dict[str, Any] | None = None
+        self._klima: dict[str, dict[str, float]] = {}      # je Gewächshaus: Nebel bis, Nebel wieder frei ab
+        self._dg: dict[str, Any] | None = None              # laufende Dosierung: Zone, bis, Start
+        self._dg_timer = None
         self._leak_last = 0.0
         self._alert_last: dict[str, float] = {}
         self._wx_last = 0.0
@@ -980,7 +1191,7 @@ class GartenManager:
         self.st = clean_state(await self._store.async_load())
         gap = time.time() - self.st["wx_t"] if self.st["wx_t"] else 0.0
         self._wx_gap_until = time.time() + 86400 if gap > WX_GAP_S else 0.0   # 24 Stunden lang auf die Lücke hinweisen
-        await self._close_all("Start von Home Assistant")
+        await self._close_all("Start von Home Assistant")          # schließt auch die Nebel im Gewächshaus
         self._restore_queue(time.time())
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
         self._kern_anmelden()
@@ -1174,6 +1385,18 @@ class GartenManager:
         for z in list(self.st["zones"]):
             if z["id"] in self.runs or is_on_state(self._state(z["entity"])):
                 await self._end(z, why)
+        if self._dg is not None or (self.st.get("duenger", {}).get("pumpe") and is_on_state(self._state(self.st["duenger"]["pumpe"]))):
+            try:
+                await self._duenger_aus(why)
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("Garten: Dosierpumpe ließ sich nicht ausschalten", exc_info=True)
+        for c in self.st.get("klima") or []:          # auch die Nebel im Gewächshaus
+            if c["nebel"] and is_on_state(self._state(c["nebel"])):
+                try:
+                    await self._schalte(c["nebel"], False)
+                except Exception:  # noqa: BLE001
+                    _LOGGER.warning("Garten: Nebel %s ließ sich nicht schließen", c["nebel"], exc_info=True)
+                self._klima.get(c["id"], {})["bis"] = 0.0
         await self._pump_off_now()
 
     # ---- Wassermelder (Not-Aus)
@@ -1190,7 +1413,7 @@ class GartenManager:
             return "Wassermelder meldet Wasser"
         if now < self._melder_free:
             return "Wassermelder war eben noch nass (5 Minuten Ruhe)"
-        return ""
+        return self._regen_block
 
     async def _melder_check(self, now: float) -> None:
         was = bool(self._melder_wet)
@@ -1221,6 +1444,154 @@ class GartenManager:
                 await self.hass.services.async_call(dom, name, {"title": title, "message": message})
             except Exception:  # noqa: BLE001 - Push ist Beigabe, ein Fehler darf nichts aufhalten
                 _LOGGER.warning("Garten: Push über %s nicht gesendet", svc, exc_info=True)
+
+    def _num(self, entity: str) -> float | None:
+        s = self.hass.states.get(entity) if entity else None
+        try:
+            v = float(s.state) if s is not None else None
+        except (TypeError, ValueError):
+            return None
+        return v if v is not None and math.isfinite(v) else None
+
+    async def _schalte(self, entity: str, on: bool) -> None:
+        if entity.startswith("cover."):
+            await self.hass.services.async_call("cover", "close_cover" if on else "open_cover", {"entity_id": entity}, blocking=True)
+            return
+        dom, svc = service_for(entity, on)
+        await self.hass.services.async_call(dom, svc, {"entity_id": entity}, blocking=True)
+
+    async def _duenger_aus(self, why: str = "") -> None:
+        """Dosierpumpe aus, verbrauchte Menge abziehen."""
+        D, dg = self.st["duenger"], self._dg
+        self._dg = None
+        if self._dg_timer is not None:
+            try:
+                self._dg_timer()
+            except Exception:  # noqa: BLE001
+                pass
+            self._dg_timer = None
+        if D["pumpe"] and is_on_state(self._state(D["pumpe"])):
+            await self._schalte(D["pumpe"], False)
+        if dg is not None:
+            sek = max(0.0, min(time.time(), dg["bis"]) - dg["start"])
+            ml = sek * D["ml_s"]
+            if not D["sensor"]:
+                D["rest_l"] = round(max(0.0, D["rest_l"] - ml / 1000.0), 3)
+            z = next((x for x in self.st["zones"] if x["id"] == dg["zid"]), None)
+            if z is not None:
+                self._log(z, 0.0, f"Dünger {round(ml)} ml" + (f" · {why}" if why else ""), src="Dünger")
+            self._save()
+            if D["rest_l"] < D["kanister_l"] * 0.15:
+                await self._notify("fenster_heizung_garten_duenger", "Garten: Dünger fast leer",
+                                   f"Im Kanister sind noch etwa {_n(D['rest_l'], 1)} Liter. Bitte nachfüllen und den Füllstand eintragen.", push=True)
+
+    async def _duenger_tick(self, now: float) -> None:
+        """Düngerdosierer: einmal je Lauf dosieren, nur solange die Zone läuft und der Fluss stimmt, danach nachspülen."""
+        from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
+        D = self.st["duenger"]
+        if D["sensor"]:
+            v = self._num(D["sensor"])
+            if v is not None:
+                D["rest_l"] = round(max(0.0, min(D["kanister_l"], v)), 3)
+        if self._dg is not None:
+            run = self.runs.get(self._dg["zid"])
+            gesperrt = bool(self._melder_wet) or now < self._melder_free or bool(self._regen_block)
+            if run is None or now >= self._dg["bis"] or not D["on"] or gesperrt or run["until"] - now < D["spuel_min"] * 60:
+                await self._duenger_aus("" if run is not None and now >= self._dg["bis"] else "abgebrochen")
+            return
+        if not D["on"]:
+            if D["pumpe"] and is_on_state(self._state(D["pumpe"])):
+                await self._schalte(D["pumpe"], False)        # eine Dosierpumpe darf nie ohne Dosierung laufen
+            return
+        wt = self._now_local().weekday()
+        for zid, run in self.runs.items():
+            if zid not in D["zonen"]:
+                continue
+            z = next((x for x in self.st["zones"] if x["id"] == zid), None)
+            fluss_ok = True
+            if z is not None and z.get("src") == "flow" and z.get("sensor"):
+                f = self._reading(z["sensor"])
+                fluss_ok = f is not None and f >= 0.2
+            if duenger_jetzt(D, run, now, wt, fluss_ok):
+                run["dg"] = True
+                await self._schalte(D["pumpe"], True)
+                self._dg = {"zid": zid, "start": now, "bis": now + D["dauer_s"]}
+
+                async def _ende(_t: Any) -> None:
+                    if self._dg is not None and self._dg["zid"] == zid:
+                        await self._duenger_aus()
+                self._dg_timer = async_call_later(self.hass, D["dauer_s"], _ende)
+                break
+
+    async def _klima_tick(self, now: float) -> None:
+        """Gewächshaus-Klima: Lüfter, Nebelstöße und Beschattung nach Temperatur und Feuchte. Nebel nie bei Sperre oder Winterpause."""
+        # ohne Nebenwirkung lesen: _melder_blocked() würde die Melder-Erkennung im selben Takt vorwegnehmen
+        gesperrt = bool(self._melder_wet) or now < self._melder_free or bool(self._regen_block) or bool(self._winter_now()) or self.st["pause_until"] > now
+        for c in self.st["klima"]:
+            k = self._klima.setdefault(c["id"], {"bis": 0.0, "frei": 0.0})
+            neb_an = bool(c["nebel"]) and is_on_state(self._state(c["nebel"]))
+            if not c["on"]:
+                if neb_an and k["bis"]:
+                    await self._schalte(c["nebel"], False)
+                k["bis"] = 0.0
+                continue
+            sch = self._state(c["schatten"]) if c["schatten"] else None
+            plan = klima_plan(c, self._num(c["temp"]), self._num(c["feuchte"]), is_on_state(self._state(c["luefter"])) if c["luefter"] else False,
+                              neb_an, k["bis"] or now, k["frei"], None if sch in (None, "unavailable", "unknown") else sch in ("closed", "closing"), now, gesperrt)
+            if plan["luefter"] is not None:
+                await self._schalte(c["luefter"], plan["luefter"])
+            if plan["nebel"] is True:
+                await self._schalte(c["nebel"], True)
+                k["bis"] = plan["nebel_bis"]
+            elif plan["nebel"] is False:
+                await self._schalte(c["nebel"], False)
+                k["bis"], k["frei"] = 0.0, now + c["nebel_pause"] * 60
+            if plan["schatten"] is not None:
+                await self._schalte(c["schatten"], plan["schatten"])
+
+    async def _regen_tick(self, now: float) -> None:
+        """Regenwasser zuerst: bei niedrigem Füllstand aufs Netz umschalten, darüber zurück. Prüft die Rückmeldung des Ventils."""
+        R = self.st["regen"]
+        if not R["on"]:
+            self._regen_block, self._regen_pending = "", None
+            return
+        pend = self._regen_pending
+        if pend is not None:
+            ok = is_on_state(self._state(R["ventil"])) == pend["on"]
+            if ok:
+                self._regen_pending, self._regen_block = None, ""
+            elif now - pend["t"] >= 20:
+                self._regen_block = "Umschaltventil Zisterne/Trinkwasser meldet nicht zurück"
+                if self.runs:
+                    for zid in list(self.runs):
+                        z = next((x for x in self.st["zones"] if x["id"] == zid), None)
+                        if z is not None:
+                            await self._end(z, "Umschaltventil meldet nicht zurück")
+                await self._alert("regen", "Garten: Umschaltung Zisterne gescheitert",
+                                  f"Das Umschaltventil {R['ventil']} hat nicht umgeschaltet. Die Bewässerung ist gesperrt, bis es zurückmeldet.")
+                return
+            else:
+                return
+        level = self._reading(R["sensor"])
+        ziel = regen_ziel(level, self.st["regen_mode"], R["unter"], R["ueber"])
+        want_on = (ziel == "netz") == (R["netz"] == "an")
+        cur = self._state(R["ventil"])
+        if cur is None or cur in BAD_STATES:
+            self._regen_block = "Umschaltventil Zisterne/Trinkwasser ist nicht erreichbar"
+            return
+        if is_on_state(cur) != want_on:
+            dom, svc = service_for(R["ventil"], want_on)
+            await self.hass.services.async_call(dom, svc, {"entity_id": R["ventil"]}, blocking=True)
+            self._regen_pending = {"on": want_on, "t": now}
+        else:
+            self._regen_block = ""
+        if ziel != self.st["regen_mode"]:
+            alt, self.st["regen_mode"] = self.st["regen_mode"], ziel
+            self._save()
+            if alt:
+                txt = (f"Die Zisterne ist fast leer ({_n(level, 0)} %). Die Bewässerung nimmt jetzt Trinkwasser." if ziel == "netz"
+                       else f"Die Zisterne ist wieder gefüllt ({_n(level, 0)} %). Die Bewässerung nimmt wieder Regenwasser.")
+                await self._notify("fenster_heizung_garten_regen", "Garten: Wasserquelle gewechselt", txt, push=True)
 
     async def _alert(self, key: str, title: str, message: str) -> None:
         """Fehlermeldung (persistente Meldung plus Push), je Art höchstens einmal pro Stunde."""
@@ -1326,6 +1697,11 @@ class GartenManager:
         return best_delay(cands)
 
     async def _end(self, zone: dict[str, Any], why: str) -> None:
+        if self._dg is not None and self._dg["zid"] == zone["id"]:
+            try:
+                await self._duenger_aus("Zone beendet")          # nie in eine geschlossene Leitung dosieren
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("Garten: Dosierpumpe ließ sich nicht ausschalten", exc_info=True)
         run = self.runs.pop(zone["id"], None)
         unsub = self._timers.pop(zone["id"], None)
         if unsub is not None:
@@ -1427,6 +1803,18 @@ class GartenManager:
                         await self._end(z, f"Füllstand erreicht ({_n(v, 1)})")
                     except Exception:  # noqa: BLE001
                         _LOGGER.warning("Garten: Ende von %s fehlgeschlagen", zid, exc_info=True)
+        try:
+            await self._duenger_tick(now)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Düngerdosierer fehlgeschlagen", exc_info=True)
+        try:
+            await self._klima_tick(now)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Gewächshaus-Klima fehlgeschlagen", exc_info=True)
+        try:
+            await self._regen_tick(now)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Garten: Umschaltung Regenwasser fehlgeschlagen", exc_info=True)
         states = {z["entity"]: self._state(z["entity"]) for z in self.st["zones"]}
         for zid in watchdog_zones(self.st["zones"], self.runs, states):
             z = next(x for x in self.st["zones"] if x["id"] == zid)
@@ -1651,9 +2039,9 @@ class GartenManager:
                     acct_add(self.st["acct"], day[:7], z, saved=saved, skipped=1)
                     continue
             try:
-                await self._begin(z, q["minutes"] * 60, src="Zeitplan", note=q.get("note", ""))
+                await self._begin(z, q["minutes"] * 60, src=q.get("src", "Zeitplan"), note=q.get("note", ""))
             except GartenFehler as err:
-                self._log(z, 0.0, f"Zeitplan übersprungen: {err}"[:80], src="Zeitplan")
+                self._log(z, 0.0, f"{q.get('src', 'Zeitplan')} übersprungen: {err}"[:80], src=q.get("src", "Zeitplan"))
         for q in list(self.queue):
             if now > q["deadline"]:
                 self.queue.remove(q)
@@ -1721,7 +2109,13 @@ class GartenManager:
                 "saved": liters_sum(self.st["saved"], nl.date()), "syms": self.st["syms"], "sym_kinds": SYM_K, "wx": self.st["wx"], "evap": self.st["evap"],
                 "tmax3": tmax_mean(self._tmax(), nl.date()), "rain24": self._rain24(nl),
                 "pump": self.st["pump"], "pump_on": self._pump_is_on(), "melder": self.st["melder"], "melder_wet": list(self._melder_wet),
-                "melder_block": self._melder_blocked(now), "water": self.st["water"], "warn": self.st["warn"],
+                "melder_block": self._melder_blocked(now), "regen": {**self.st["regen"], "mode": self.st["regen_mode"], "block": self._regen_block,
+                "level": self._reading(self.st["regen"]["sensor"]) if self.st["regen"]["sensor"] else None},
+                "duenger": {**self.st["duenger"], "laeuft": self._dg is not None},
+                "winterfest": {**self.st["winterfest"], "schritte": [{"id": k, "t": t} for k, t in WINTERFEST_SCHRITTE]},
+                "klima": [{**c, "t": self._num(c["temp"]), "h": self._num(c["feuchte"]), "luefter_on": is_on_state(self._state(c["luefter"])) if c["luefter"] else None,
+                           "nebel_on": is_on_state(self._state(c["nebel"])) if c["nebel"] else None, "schatten_state": self._state(c["schatten"]) if c["schatten"] else None,
+                           "nebel_frei": self._klima.get(c["id"], {}).get("frei", 0.0)} for c in self.st["klima"]], "water": self.st["water"], "warn": self.st["warn"],
                 "cost": money_sum(self.st["cost"], nl.date()), "flex_opts": list(FLEX_OPTS),
                 "water_src": self._price_ct("wasser"), "light": self.st["light"], "filter_h": self.st["filter_h"],
                 "hours": {"total": round(self.st["hours"]["total"], 1), "since": round(self.st["hours"]["since"], 1)},
@@ -1775,7 +2169,8 @@ class GartenManager:
 
     async def async_opts(self, factor: Any = None, leak: Any = None, evap: Any = None, wx: Any = None, pump: Any = None,
                          melder: Any = None, water: Any = None, warn: Any = None, light: Any = None,
-                         filter_h: Any = None, winter: Any = None, alerts: Any = None) -> dict[str, Any]:
+                         filter_h: Any = None, winter: Any = None, alerts: Any = None, regen: Any = None, klima: Any = None,
+                         duenger: Any = None) -> dict[str, Any]:
         if factor is not None:
             try:
                 f = int(factor)
@@ -1816,6 +2211,35 @@ class GartenManager:
             self.st["warn"] = w
         if light is not None:
             self.st["light"] = clean_light(light)
+        if regen is not None:
+            new = clean_regen(regen)
+            used = {z["entity"] for z in self.st["zones"]} | {self.st["pump"]["entity"]}
+            if new["ventil"] and new["ventil"] in used:
+                raise GartenFehler("Das Umschaltventil darf kein Zonen-Ventil und nicht die Pumpe sein")
+            self.st["regen"] = new
+            self._regen_pending, self._regen_block = None, ""
+        if klima is not None:
+            new_k = clean_klima(klima)
+            used = {z["entity"] for z in self.st["zones"]} | {self.st["pump"]["entity"], self.st["regen"]["ventil"]}
+            for c in new_k:
+                if c["nebel"] and c["nebel"] in used:
+                    raise GartenFehler("Das Nebelventil darf kein Zonen-Ventil, nicht die Pumpe und nicht das Umschaltventil sein")
+            for c in self.st["klima"]:          # entfernte oder ausgeschaltete Nebel schließen
+                still = next((x for x in new_k if x["id"] == c["id"] and x["on"] and x["nebel"] == c["nebel"]), None)
+                if c["nebel"] and still is None and is_on_state(self._state(c["nebel"])):
+                    await self._schalte(c["nebel"], False)
+            self.st["klima"] = new_k
+        if duenger is not None:
+            new_d = clean_duenger(duenger)
+            used = {z["entity"] for z in self.st["zones"]} | {self.st["pump"]["entity"], self.st["regen"]["ventil"]} | {c["nebel"] for c in self.st["klima"]}
+            if new_d["pumpe"] and new_d["pumpe"] in used:
+                raise GartenFehler("Die Dosierpumpe darf kein Zonen-Ventil, nicht die Pumpe, nicht das Umschaltventil und kein Nebelventil sein")
+            known = {z["id"] for z in self.st["zones"]}
+            if any(z not in known for z in new_d["zonen"]):
+                raise GartenFehler("Dünger: unbekannte Zone")
+            if self._dg is not None:
+                await self._duenger_aus("Einstellungen geändert")
+            self.st["duenger"] = new_d
         if filter_h is not None:
             try:
                 fh = int(filter_h)
@@ -1907,6 +2331,48 @@ class GartenManager:
         self._timers[zone["id"]] = async_call_later(self.hass, seconds, _late)
         self._fire(zone, "test" if test else "start", "Test-Lauf" if test else src)
         return round(react, 1)
+
+    async def async_winterfest(self, schritt: Any = None, erledigt: Any = None, na: Any = None, neu: bool = False) -> dict[str, Any]:
+        """Winterfest-Assistent: Schritt abhaken, als „trifft nicht zu“ markieren oder neu beginnen."""
+        W, ids = self.st["winterfest"], {k for k, _ in WINTERFEST_SCHRITTE}
+        jahr = self._now_local().year
+        if neu or W["jahr"] != jahr:
+            W.update({"jahr": jahr, "done": {}, "na": []})
+        if schritt is not None:
+            if schritt not in ids:
+                raise GartenFehler("Winterfest: unbekannter Schritt")
+            if erledigt is not None:
+                if erledigt:
+                    W["done"][schritt] = time.time()
+                else:
+                    W["done"].pop(schritt, None)
+            if na is not None:
+                W["na"] = [k for k in W["na"] if k != schritt] + ([schritt] if na else [])
+        self._save()
+        return {**W, "schritte": [{"id": k, "t": t} for k, t in WINTERFEST_SCHRITTE]}
+
+    async def async_start_group(self, zids: Any, minutes: Any = None) -> dict[str, Any]:
+        """Unterzonen nacheinander von Hand: die erste startet sofort, die übrigen warten in der Reihe (wie beim Zeitplan)."""
+        if not isinstance(zids, list) or not 1 <= len(zids) <= MAX_ZONES or len(set(zids)) != len(zids):
+            raise GartenFehler("Gruppe: Liste von Zonen erwartet")
+        mins = minutes if isinstance(minutes, list) else [minutes] * len(zids)
+        if len(mins) != len(zids):
+            raise GartenFehler("Gruppe: je Zone eine Dauer")
+        zones = [self._zone(z) for z in zids]
+        plan = [(z, *run_minutes(z, m if m is not None else (z.get("plan") or {}).get("min", z["max_min"]))) for z, m in zip(zones, mins)]
+        block = self._melder_blocked(time.time())
+        if block:
+            raise GartenFehler(f"Gesperrt: {block}")
+        now = time.time()
+        total = sum(m for _, m, _ in plan)
+        if self.runs:
+            raise GartenFehler("Es läuft schon eine Zone. Erst stoppen, dann die Gruppe starten")
+        first, rest = plan[0], plan[1:]
+        await self._begin(first[0], first[1] * 60, src="Gruppe")
+        self.queue = [q for q in self.queue if q["zid"] not in zids]
+        for z, m, capped in rest:
+            self.queue.append({"zid": z["id"], "minutes": m, "capped": capped, "deadline": now + (total + QUEUE_MIN) * 60, "note": "Gruppe", "start_at": 0.0, "src": "Gruppe"})
+        return {"zones": [z["id"] for z, _, _ in plan], "minutes": [m for _, m, _ in plan], "total": total}
 
     async def async_start_run(self, zid: str, minutes: Any = None) -> dict[str, Any]:
         z = self._zone(zid)

@@ -3293,6 +3293,21 @@ async def ws_garten_start(hass: HomeAssistant, connection, msg: dict) -> None:
     await _garten_do(hass, connection, msg, lambda m: m.async_start_run(msg["zid"], msg.get("minutes")))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_gruppe", vol.Required("zids"): [str], vol.Optional("minutes"): list})
+@websocket_api.async_response
+async def ws_garten_gruppe(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Unterzonen nacheinander starten."""
+    await _garten_do(hass, connection, msg, lambda m: m.async_start_group(msg["zids"], msg.get("minutes")))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_winterfest", vol.Optional("schritt"): str, vol.Optional("erledigt"): bool,
+                                  vol.Optional("na"): bool, vol.Optional("neu", default=False): bool})
+@websocket_api.async_response
+async def ws_garten_winterfest(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Winterfest-Assistent: Schritte abhaken."""
+    await _garten_do(hass, connection, msg, lambda m: m.async_winterfest(msg.get("schritt"), msg.get("erledigt"), msg.get("na"), msg["neu"]))
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_stop", vol.Required("zid"): str})
 @websocket_api.async_response
 async def ws_garten_stop(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -3331,10 +3346,11 @@ async def ws_garten_syms(hass: HomeAssistant, connection, msg: dict) -> None:
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_opts", vol.Optional("factor"): int, vol.Optional("leak"): bool, vol.Optional("evap"): bool, vol.Optional("wx"): dict,
                                 vol.Optional("pump"): dict, vol.Optional("melder"): list, vol.Optional("water"): dict, vol.Optional("warn"): int,
-                                vol.Optional("light"): dict, vol.Optional("filter_h"): int, vol.Optional("winter"): dict, vol.Optional("alerts"): dict})
+                                vol.Optional("light"): dict, vol.Optional("filter_h"): int, vol.Optional("winter"): dict, vol.Optional("alerts"): dict,
+                                vol.Optional("regen"): dict, vol.Optional("klima"): list, vol.Optional("duenger"): dict})
 @websocket_api.async_response
 async def ws_garten_opts(hass: HomeAssistant, connection, msg: dict) -> None:
-    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts")))
+    await _garten_do(hass, connection, msg, lambda m: m.async_opts(msg.get("factor"), msg.get("leak"), msg.get("evap"), msg.get("wx"), msg.get("pump"), msg.get("melder"), msg.get("water"), msg.get("warn"), msg.get("light"), msg.get("filter_h"), msg.get("winter"), msg.get("alerts"), msg.get("regen"), msg.get("klima"), msg.get("duenger")))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_remind"})
@@ -3531,7 +3547,7 @@ async def _nichts(coro) -> None:
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_szene", vol.Required("saison"): str,
-                                  vol.Optional("demo", default=False): bool})
+                                  vol.Optional("demo", default=False): bool, vol.Optional("ansicht", default=0): vol.All(int, vol.Range(min=0, max=3))})
 @websocket_api.async_response
 async def ws_garten2_szene(hass: HomeAssistant, connection, msg: dict) -> None:
     """Zeichnet den Garten (oder den Beispielgarten) als Schrägansicht mit der Konzept-Bibliothek."""
@@ -3550,12 +3566,102 @@ async def ws_garten2_szene(hass: HomeAssistant, connection, msg: dict) -> None:
     lock = hass.data.setdefault(DOMAIN, {}).setdefault("garten2_szene_lock", asyncio.Lock())   # die Bibliothek hält einen gemeinsamen Zustand
     try:
         async with lock:
-            res = await hass.async_add_executor_job(render, garten, kat, msg["saison"], None)
+            res = await hass.async_add_executor_job(render, garten, kat, msg["saison"], None, msg["ansicht"])
     except Exception:  # noqa: BLE001 - die Oberfläche zeichnet dann ihre einfache Ansicht
         _LOGGER.warning("Garten-Szene konnte nicht gezeichnet werden", exc_info=True)
         connection.send_error(msg["id"], "unknown_error", "Szene nicht verfügbar")
         return
     connection.send_result(msg["id"], res)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_gross", vol.Required("eid"): str, vol.Required("saison"): str,
+                                  vol.Optional("demo", default=False): bool, vol.Optional("innen"): dict, vol.Optional("zustand", default="idle"): vol.In(["idle", "run"])})
+@websocket_api.async_response
+async def ws_garten2_gross(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Großansicht eines Hochbeets, Beets oder Gewächshauses mit seiner Verlegung (oder einer Vorschau mit ``innen``)."""
+    import asyncio
+
+    from .garten2 import innen as innen_mod
+    from .garten2.demo import beispiel_garten
+    from .garten2.gross import render as gross_render
+    from .garten2.pruefen import clean_garten
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    garten = clean_garten(beispiel_garten(), strict=False) if msg["demo"] else g.snapshot()
+    e = next((x for x in garten.get("elemente") or [] if x["id"] == msg["eid"]), None)
+    if e is None or not innen_mod.verlegbar(e["typ"]):
+        connection.send_error(msg["id"], "not_found", "Dieses Element lässt sich nicht verlegen")
+        return
+    if "innen" in msg:
+        try:
+            vorschau = innen_mod.clean_innen(msg["innen"], e["typ"], e["b"], e["t"], strict=True)
+        except innen_mod.GartenFehler as err:
+            connection.send_error(msg["id"], "invalid", str(err))
+            return
+        e = {**e, "innen": vorschau}
+    lock = hass.data.setdefault(DOMAIN, {}).setdefault("garten2_szene_lock", asyncio.Lock())
+    try:
+        async with lock:
+            res = await hass.async_add_executor_job(gross_render, e, msg["saison"], msg["zustand"])
+    except Exception:  # noqa: BLE001
+        _LOGGER.warning("Großansicht konnte nicht gezeichnet werden", exc_info=True)
+        connection.send_error(msg["id"], "unknown_error", "Großansicht nicht verfügbar")
+        return
+    res["vorlagen"] = [{"key": v["key"], "name": v["name"], "innen": v["innen"]} for v in innen_mod.vorlagen_fuer(e["typ"])]
+    res["gespeichert"] = bool(next((x for x in garten.get("elemente") or [] if x["id"] == msg["eid"]), {}).get("innen"))
+    connection.send_result(msg["id"], res)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_stueckliste", vol.Optional("demo", default=False): bool})
+@websocket_api.async_response
+async def ws_garten2_stueckliste(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Stückliste mit Richtpreisen und Leitungspass des Gartens (oder des Beispielgartens)."""
+    from .garten2.demo import beispiel_garten
+    from .garten2.pruefen import clean_garten
+    from .garten2.stueckliste import leitungspass, stueckliste
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    garten = clean_garten(beispiel_garten(), strict=False) if msg["demo"] else g.snapshot()
+    connection.send_result(msg["id"], {"stueckliste": stueckliste(garten), "pass": leitungspass(garten)})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_hydraulik", vol.Optional("demo", default=False): bool})
+@websocket_api.async_response
+async def ws_garten2_hydraulik(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Druckverlust je Verlegung und Leitung, Soll-Durchfluss je Zone (Abschätzung)."""
+    from .garten2.demo import beispiel_garten
+    from .garten2.hydraulik import rechnen
+    from .garten2.pruefen import clean_garten
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    garten = clean_garten(beispiel_garten(), strict=False) if msg["demo"] else g.snapshot()
+    connection.send_result(msg["id"], await hass.async_add_executor_job(rechnen, garten))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_pflanzplan", vol.Optional("demo", default=False): bool})
+@websocket_api.async_response
+async def ws_garten2_pflanzplan(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Wasserbedarf der Pflanzen je Beet und Zone mit der passenden Laufzeit."""
+    from .garten2.demo import beispiel_garten
+    from .garten2.hydraulik import rechnen
+    from .garten2.pflanzplan import plan
+    from .garten2.pruefen import clean_garten
+    g = _garten2(hass)
+    if g is None:
+        connection.send_error(msg["id"], "not_ready", "Garten ist noch nicht bereit")
+        return
+    garten = clean_garten(beispiel_garten(), strict=False) if msg["demo"] else g.snapshot()
+
+    def go() -> dict:
+        soll = {s["zone"]: s["lpm"] for s in rechnen(garten)["soll"]}
+        return plan(garten, soll)
+    connection.send_result(msg["id"], await hass.async_add_executor_job(go))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten2_notaus"})
@@ -3568,8 +3674,8 @@ async def ws_garten2_notaus(hass: HomeAssistant, connection, msg: dict) -> None:
 
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
-        ws_garten2_get, ws_garten2_set, ws_garten2_uebernehmen, ws_garten2_steuerung, ws_garten2_notaus, ws_garten2_szene, ws_garten2_quellen_get, ws_garten2_foto_holen, ws_garten2_trefle_holen, ws_garten2_quellen_token, ws_garten2_quellen_loeschen,
-        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
+        ws_garten2_get, ws_garten2_set, ws_garten2_uebernehmen, ws_garten2_steuerung, ws_garten2_notaus, ws_garten2_szene, ws_garten2_gross, ws_garten2_stueckliste, ws_garten2_hydraulik, ws_garten2_pflanzplan, ws_garten2_quellen_get, ws_garten2_foto_holen, ws_garten2_trefle_holen, ws_garten2_quellen_token, ws_garten2_quellen_loeschen,
+        ws_garten_get, ws_garten_add, ws_garten_update, ws_garten_remove, ws_garten_start, ws_garten_gruppe, ws_garten_winterfest, ws_garten_stop, ws_garten_test, ws_garten_pause, ws_garten_plan, ws_garten_opts, ws_garten_check, ws_garten_place, ws_garten_syms, ws_garten_remind, ws_garten_filter, ws_garten_lab, ws_garten_prf, ws_garten_alert_test,
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,

@@ -84,18 +84,25 @@
     const se = (g.elemente || []).find((e) => e.id === sel);
     if (se) {
       const k = kat[se.typ] || { name: se.typ, gruppe: "" }, z = zs.find((x) => x.id === se.zone);
-      info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><button class="btn2" data-act="gaxkel" data-id="">Schließen</button></div>`;
+      if (z && ans !== "plan") info = this._gaKZkarte(g, z, se, kat);
+      else info = `<div class="gaksheet"><div><b>${esc(se.name || k.name)}</b><span class="mut sm">${esc(k.name)} · ${se.b} × ${se.t} m${se.drehung ? " · " + se.drehung + "°" : ""}${z ? " · Zone " + esc(z.name) : ""}</span>${this._gaKWas(se)}</div><span style="display:flex;gap:6px">${this._gaVerlegbar(se.typ) ? `<button class="btn2" data-act="gaxgopen" data-id="${esc(se.id)}" data-demo="${leer ? 1 : 0}">Verlegen</button>` : ""}<button class="btn2" data-act="gaxkel" data-id="">Schließen</button></span></div>`;
     }
     const demo = leer ? `<div class="gasoon" style="margin-bottom:8px">${ic("info", 20)}<div><b>Beispielgarten.</b> <span class="mut">Dein Garten ist noch leer. Das Bearbeiten kommt mit dem Baukasten (Build 16).${adm ? " Wenn du magst, übernimmst du das Beispiel schon jetzt als Startpunkt." : ""}</span>${adm ? `<div style="margin-top:6px"><button class="btn2" data-act="gaxkdemo"${this._gaBusy ? " disabled" : ""}>Beispiel übernehmen</button></div>` : ""}</div></div>` : "";
-    return `<div class="card gakcard${wall ? " gakwall" : ""}"><div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<span class="gakbar" style="margin:0" role="group" aria-label="Ansicht"><button class="${ans === "plan" ? "" : "on"}" data-act="gaxkans" data-k="szene">Szene</button><button class="${ans === "plan" ? "on" : ""}" data-act="gaxkans" data-k="plan">Plan</button></span><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${ans === "plan" ? this._gaKScene(g, kat, sai, sel) : this._gaKIsoLayout(g, kat, sai, sel, leer)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${info}${leer ? "" : this._gaKSt(g)}${ans === "plan" ? zl : ""}</div>`;
+    return `<div class="card gakcard${wall ? " gakwall" : ""}">${wall && this._g2Lock ? `<button class="gaklock" data-act="gaxkunlock" aria-label="Wandtablet entsperren"></button>` : ""}<div class="gakhd"><h2>${ic("drop", 18)}Karte <span class="gasmr">Neu</span></h2><span style="display:flex;gap:6px">${adm && !wall ? `<button class="btn2" data-act="gaxkedit">Bearbeiten</button>` : ""}<span class="gakbar" style="margin:0" role="group" aria-label="Ansicht"><button class="${ans === "plan" ? "" : "on"}" data-act="gaxkans" data-k="szene">Szene</button><button class="${ans === "plan" ? "on" : ""}" data-act="gaxkans" data-k="plan">Plan</button></span><button class="btn2" data-act="gaxkwall" aria-pressed="${wall}">${wall ? "Zurück" : "Wandtablet"}</button></span></div>${demo}${chips}${sbar}${ans === "plan" ? this._gaKScene(g, kat, sai, sel) : this._gaKIsoLayout(g, kat, sai, sel, leer, info)}<div class="gakleg mut sm" aria-hidden="true"><span><i class="ring"></i>Ring = Zone</span><span><i class="dash"></i>unter der Erde</span><span><i class="solid"></i>oberirdisch</span><span><i class="pulse"></i>läuft gerade</span></div>${ans === "plan" ? info : ""}${leer ? "" : this._gaKSt(g)}${ans === "plan" ? zl : ""}</div>`;
   }
   _gaKWas(e) {
     const kp = this._gaPKat(), l = (e.pflanzen || []).map((x) => { const p = kp[x.pflanze]; return p ? `${p.name}${x.sorte ? " (" + x.sorte + ")" : ""} ${x.menge}×` : ""; }).filter(Boolean);
     return l.length ? `<span class="sm">Hier wächst: ${esc(l.join(", "))}</span>` : "";
   }
   _gaKAct(a, b) {
+    if (this._g2Wall) { if (this._g2Lock) { this._g2Lock = false; this._gaWallArm(); this._render(); return; } this._gaWallArm(); }
     if (a === "gaxksteu" || a === "gaxkuebern" || a === "gaxknotaus") { this._gaKStAct(a, b); return; }
     if (a.startsWith("gaxkq")) { this._gaQAct(a, b); return; }
+    if (a === "gaxkdreh") { this._gaAns4 = ((this._gaAns4 || 0) + (+b.dataset.d || 1) + 4) % 4; this._gaZ = { s: 1, x: 0, y: 0 }; this._render(); return; }
+    if (a === "gaxklicht") { this._gaLichtAus = !this._gaLichtAus; this._render(); return; }
+    if (a === "gaxkzoom") { this._gaZStep(+b.dataset.d); return; }
+    if (a === "gaxkel" && this._gaZmoved && Date.now() - this._gaZmoved < 350) return;
+    if (a === "gaxkfach") { this._g2Fach = !this._g2Fach; this._render(); return; }
     if (a === "gaxkpause") { const h = +b.dataset.h; this._gaCall("garten_pause", { hours: h }, h ? "Pause für 24 Stunden" : "Pause beendet"); return; }
     if (a === "gaxkans") { this._g2Ans = b.dataset.k === "plan" ? "plan" : "szene"; this._render(); return; }
     if (a === "gaxkbv") { this._g2AnV = b.dataset.k; this._render(); return; }
@@ -104,7 +111,7 @@
     if (this._g2E && a !== "gaxkel" && a !== "gaxksai" && a !== "gaxkwall" && this._gaKEditAct(a, b)) return;
     if (a === "gaxksai") { this._g2Sai = b.dataset.k === "auto" ? "" : b.dataset.k; this._render(); }
     else if (a === "gaxkel") { if (this._g2E) { this._gaKTap(b, true); return; } const id = b.dataset.id || ""; this._g2Sel = this._g2Sel === id ? "" : id; this._render(); }
-    else if (a === "gaxkwall") { this._g2Wall = !this._g2Wall; this._render(); }
+    else if (a === "gaxkwall") { this._g2Wall = !this._g2Wall; this._g2Lock = false; this._gaWallArm(); this._render(); }
     else if (a === "gaxkdemo") {
       if (!this._admin()) { this._toast("Nur für Admins"); return; }
       if (this._gaBusy || !(this._g2 && this._g2.demo)) return;
