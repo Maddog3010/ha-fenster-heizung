@@ -837,7 +837,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.2b45, 2026.12.1.11]
     commits:
-      beta: ["PLATZHALTER"]
+      beta: ["1634101"]
       main: ["107934f", "4330630"]
     braucht: []
     ruhend: []
