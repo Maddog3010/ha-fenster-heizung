@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n2] - 2026-12-15
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 2: Bauen in 3D. Modul 10 bleibt Beta. Es wird nichts geschaltet.
+
+### Neu
+- „Bearbeiten“ (nur Administratoren): Bausteine aus dem Baukasten hinzufügen (Haus, Hochbeet, Gewächshaus, Zisterne, Obstbaum, Regner, Tropfbeet, Pumpe, Ventil, Verteiler, Sensor), in der Szene per Ziehen im 0,1-m-Raster verschieben, drehen, in Breite, Tiefe und Höhe ändern, einer Zone zuordnen und löschen.
+- Rückgängig und Wiederholen, „Beispielgarten“ stellt die Vorlage wieder her. Gespeichert wird erst mit „Fertig“, „Abbrechen“ verwirft die Änderungen.
+- Bausteine, die sich überschneiden, werden rot markiert und lassen sich nicht speichern. Die Prüfung läuft auch im Backend (höchstens 120 Bausteine).
+- Neue Befehle `garten_get`, `garten_save` (nur Administratoren, mit Konfliktprüfung) und `garten_reset`. Die Daten liegen getrennt von den alten Gartendaten.
+
 ## [2026.12.3n1] - 2026-12-15
 
 Erste NEXT-Version für 2026.12.3. Der Stand entspricht 2026.12.2n92 und enthält zusätzlich die stabile Version 2026.12.2 von `main`. Neue Funktionen gibt es in dieser Version nicht.

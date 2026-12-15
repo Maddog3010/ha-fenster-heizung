@@ -42,6 +42,7 @@ from .const import (
     PLAN_MODES,
     ROOM_ICON_IDS,
 )
+from .garten import ws_garten_get, ws_garten_reset, ws_garten_save
 from .general import clean_general
 from .options import clean_options
 from .presence import clean_presence
@@ -3252,5 +3253,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
+        ws_garten_get, ws_garten_save, ws_garten_reset,
     ):
         websocket_api.async_register_command(hass, command)
