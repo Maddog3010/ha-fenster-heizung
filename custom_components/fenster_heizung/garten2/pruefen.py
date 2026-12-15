@@ -10,7 +10,8 @@ import re
 from typing import Any
 
 from .katalog import KATALOG
-from .pflanzen import PFLANZEN
+from . import fruchtfolge as _ff
+from .pflanzen import PFLANZEN, clean_eigene
 from . import innen as _innen
 from . import stueckliste as _stueck
 from . import hydraulik as _hyd
@@ -105,12 +106,12 @@ def _datum_ok(v: str) -> bool:
     return True
 
 
-def clean_pflanzung(raw: Any) -> dict[str, Any]:
+def clean_pflanzung(raw: Any, eigene: set[str] | None = None) -> dict[str, Any]:
     """Ein Eintrag „das wächst hier“: Pflanze aus dem Katalog, freie Sorte, Menge, Datum der Aussaat oder Pflanzung."""
     if not isinstance(raw, dict):
         raise GartenFehler("Pflanze: Objekt erwartet")
     key = raw.get("pflanze")
-    if not isinstance(key, str) or key not in PFLANZEN:
+    if not isinstance(key, str) or (key not in PFLANZEN and key not in (eigene or set())):
         raise GartenFehler("Pflanze: unbekannt")
     menge = raw.get("menge", 1)
     if isinstance(menge, bool) or not isinstance(menge, (int, float)) or int(menge) != menge or not 1 <= menge <= MENGE_MAX:
@@ -122,7 +123,7 @@ def clean_pflanzung(raw: Any) -> dict[str, Any]:
             "notiz": clean_text(raw.get("notiz"), "Notiz", 80)}
 
 
-def _pflanzungen(raw: Any, typ: str, strict: bool) -> list[dict[str, Any]]:
+def _pflanzungen(raw: Any, typ: str, strict: bool, eigene: set[str] | None = None) -> list[dict[str, Any]]:
     if raw in (None, []):
         return []
     if not isinstance(raw, list):
@@ -138,14 +139,14 @@ def _pflanzungen(raw: Any, typ: str, strict: bool) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for item in raw[:MAX_PFLANZEN]:
         try:
-            out.append(clean_pflanzung(item))
+            out.append(clean_pflanzung(item, eigene))
         except GartenFehler:
             if strict:
                 raise
     return out
 
 
-def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict: bool = True) -> dict[str, Any]:
+def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict: bool = True, eigene: set[str] | None = None) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise GartenFehler("Element: Objekt erwartet")
     eid = _id(raw.get("id"), "Element")
@@ -167,13 +168,20 @@ def clean_element(raw: Any, breite: float, tiefe: float, zonen: set[str], strict
     if zone and zone not in zonen:
         raise GartenFehler("Element: Zone gibt es nicht")
     out = {"id": eid, "typ": typ, "x": x, "y": y, "b": b, "t": t, "drehung": dr, "zone": zone, "name": clean_text(raw.get("name"), "Name"),
-           "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict)}
+           "pflanzen": _pflanzungen(raw.get("pflanzen"), typ, strict, eigene)}
     try:
         inn = _innen.clean_innen(raw.get("innen"), typ, b, t, strict)
     except _innen.GartenFehler as err:
         raise GartenFehler(str(err)) from None
     if inn is not None:
         out["innen"] = inn
+    if raw.get("historie") not in (None, []) and darf_bepflanzt_werden(typ):
+        try:
+            hist = _ff.clean_historie(raw.get("historie"), set(PFLANZEN) | set(eigene or ()), strict)
+        except ValueError as err:
+            raise GartenFehler(str(err)) from None
+        if hist:
+            out["historie"] = hist
     return out
 
 
@@ -246,12 +254,25 @@ def _streng(raw: dict[str, Any]) -> dict[str, Any]:
     _eindeutig(zonen, "Zonen")
     unterzonen_pruefen(zonen)
     zids = {z["id"] for z in zonen}
-    elemente = [clean_element(e, breite, tiefe, zids) for e in er]
+    try:
+        eigene = clean_eigene(raw.get("eigene"), strict=True)
+    except ValueError as err:
+        raise GartenFehler(str(err)) from None
+    ekeys = {e["key"] for e in eigene}
+    elemente = [clean_element(e, breite, tiefe, zids, True, ekeys) for e in er]
     _eindeutig(elemente, "Elemente")
     eids = {e["id"] for e in elemente}
     leitungen = [clean_leitung(x, breite, tiefe, zids, eids) for x in lr]
     _eindeutig(leitungen, "Leitungen")
     out = {"version": VERSION, "garten": {"breite": breite, "tiefe": tiefe, "saison": saison, "steuerung": steuerung}, "elemente": elemente, "leitungen": leitungen, "zonen": zonen}
+    if eigene:
+        out["eigene"] = eigene
+    try:
+        ernte = _ff.clean_ernte(raw.get("ernte"), set(PFLANZEN) | ekeys, eids, strict=True)
+    except ValueError as err:
+        raise GartenFehler(str(err)) from None
+    if ernte:
+        out["ernte"] = ernte
     preise = _stueck.clean_preise(g.get("preise"), strict=True)
     if preise:
         out["garten"]["preise"] = preise
@@ -302,7 +323,13 @@ def clean_garten(raw: Any, strict: bool = True) -> dict[str, Any]:
     out["zonen"] = lese("zonen", clean_zone, MAX_ZONEN)
     unterzonen_pruefen(out["zonen"], strict=False)
     zids = {z["id"] for z in out["zonen"]}
-    out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False)
+    eigene = clean_eigene(raw.get("eigene"), strict=False)
+    if eigene:
+        out["eigene"] = eigene
+    out["elemente"] = lese("elemente", clean_element, MAX_ELEMENTE, breite, tiefe, zids, False, {e["key"] for e in eigene})
     eids = {e["id"] for e in out["elemente"]}
     out["leitungen"] = lese("leitungen", clean_leitung, MAX_LEITUNGEN, breite, tiefe, zids, eids)
+    ernte = _ff.clean_ernte(raw.get("ernte"), set(PFLANZEN) | {e["key"] for e in eigene}, eids, strict=False)
+    if ernte:
+        out["ernte"] = ernte
     return out

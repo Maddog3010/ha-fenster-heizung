@@ -1405,3 +1405,100 @@ def test_winterfest_assistent():
         r = await m.async_winterfest(neu=True)
         assert r["done"] == {} and r["na"] == [] and m.snapshot()["winterfest"]["schritte"][0]["id"] == "letzter"
     _run(go())
+
+
+def test_parallel_reine_funktionen():
+    mod = g
+    assert mod.clean_parallel(None) == {"on": False, "max": 2, "lpm": 0.0}
+    for bad in ({"on": True, "lpm": 0}, {"on": True, "lpm": 30, "max": 9}, {"lpm": "x"}):
+        try:
+            mod.clean_parallel(bad)
+            raise AssertionError(bad)
+        except mod.GartenFehler:
+            pass
+    assert mod.clean_parallel({"on": True, "lpm": "30", "max": 3}) == {"on": True, "max": 3, "lpm": 30.0}
+    assert mod.clean_parallel({"on": True, "lpm": 0}, strict=False)["lpm"] == 0.0     # beim Laden nie ein Fehler
+    zs = [{"id": "a", "name": "A", "lpm": 12.0, "src": "est"}, {"id": "b", "name": "B", "lpm": 10.0, "src": "est"}, {"id": "c", "name": "C", "lpm": 20.0, "src": "est"}]
+    par = {"on": True, "max": 2, "lpm": 25.0}
+    assert mod.parallel_block(par, zs, {}, zs[0]) == ""
+    assert "immer nur eine Zone" in mod.parallel_block({"on": False, "max": 2, "lpm": 25.0}, zs, {"a": {}}, zs[1])
+    assert "immer nur eine Zone" in mod.parallel_block({"on": True, "max": 2, "lpm": 0.0}, zs, {"a": {}}, zs[1])     # ohne Leistung bleibt es bei einer
+    assert mod.parallel_block(par, zs, {"a": {}}, zs[1]) == ""
+    assert "schafft 25" in mod.parallel_block(par, zs, {"a": {}}, zs[2])
+    assert "allein" in mod.parallel_block(par, zs, {"a": {"test": True}}, zs[1])
+    assert "allein" in mod.parallel_block(par, zs, {"a": {}}, zs[1], test=True)
+    assert "schon 2 Zonen" in mod.parallel_block(par, zs, {"a": {}, "b": {}}, zs[2])
+    m1 = [dict(zs[0], src="meter", sensor="sensor.x"), dict(zs[1], src="meter", sensor="sensor.x")]
+    assert "denselben Zähler" in mod.parallel_block(par, m1, {"a": {}}, m1[1])
+
+
+def test_zwei_zonen_laufen_parallel_nur_mit_freigabe():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a", "lpm": 12})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b", "lpm": 10})
+        await m.async_start_run(a["id"], 5)
+        try:
+            await m.async_start_run(b["id"], 5)
+            raise AssertionError("ohne Freigabe nur eine Zone")
+        except mod.GartenFehler as e:
+            assert "immer nur eine Zone" in str(e)
+        try:
+            await m.async_opts(parallel={"on": True})
+            raise AssertionError("ohne Leistung keine Freigabe")
+        except mod.GartenFehler:
+            pass
+        await m.async_opts(parallel={"on": True, "lpm": 25, "max": 2})
+        await m.async_start_run(b["id"], 5)
+        assert hass.st["switch.a"] == "on" and hass.st["switch.b"] == "on"
+        s = m.snapshot()["parallel"]
+        assert s["laufen"] == 2 and s["summe_lpm"] == 22.0
+        try:
+            await m.async_opts(parallel={"on": False})
+            raise AssertionError("nicht ausschalten, solange mehrere laufen")
+        except mod.GartenFehler:
+            pass
+        # die erste Zone endet, die zweite läuft weiter; das Ventil der ersten ist zu
+        await m.async_stop_run(a["id"])
+        assert hass.st["switch.a"] == "off" and hass.st["switch.b"] == "on" and list(m.runs) == [b["id"]]
+        # Zeitplan-Schlange: eine wartende Zone startet neben der laufenden
+        m.queue.append({"zid": a["id"], "minutes": 3, "capped": False, "deadline": time.time() + 600, "note": "", "start_at": 0.0})
+        await m._schedule(time.time())
+        assert a["id"] in m.runs and not m.queue
+        # Not-Aus schließt beide
+        await m.async_notaus()
+        assert not m.runs and hass.st["switch.a"] == "off" and hass.st["switch.b"] == "off"
+    _run(go())
+
+
+def test_bewaesserung_nach_pflanzenbedarf_nur_mit_schalter():
+    async def go():
+        mod, m, hass = _plan_mgr()
+        a = await m.async_add({"name": "A", "kind": "bed", "entity": "switch.a", "lpm": 12, "max_min": 30})
+        b = await m.async_add({"name": "B", "kind": "bed", "entity": "switch.b", "lpm": 10, "max_min": 30})
+        za = m._zone(a["id"]); zb = m._zone(b["id"])
+        m.bedarf_fn = lambda: {"switch.a": 18, "switch.zz": 5}
+        assert m.snapshot()["bedarf"]["on"] is False                         # ab Werk aus
+        assert m._bedarf_min(za) is None                                      # aus: es zählt der Zeitplan
+        base = mod.scheduled_minutes(za, 100)[0]
+        await m.async_opts(bedarf={"on": True})
+        assert m._bedarf_min(za) == 18 and m._bedarf_min(zb) is None          # Zone B hat nichts gerechnet, bleibt beim Zeitplan
+        assert mod.scheduled_minutes(za, 100, 18) == (18, False)
+        assert mod.scheduled_minutes(za, 50, 18) == (9, False)                # der Jahreszeit-Faktor gilt weiter
+        assert mod.scheduled_minutes(za, 100, 99) == (30, True)               # die Max-Laufzeit kappt
+        assert mod.scheduled_minutes(zb, 100, None)[0] == mod.scheduled_minutes(zb, 100)[0]
+        assert base == mod.scheduled_minutes(za, 100, 0)[0]                   # 0 oder nichts heißt: Zeitplan
+        def kaputt():
+            raise RuntimeError("x")
+        m.bedarf_fn = kaputt
+        assert m._bedarf_min(za) is None                                      # Rechenfehler stoppt den Zeitplan nicht
+        for bad in ({"on": "ja"}, [1], 5):
+            try:
+                await m.async_opts(bedarf=bad)
+                raise AssertionError("ungültig")
+            except mod.GartenFehler:
+                pass
+        await m.async_opts(bedarf={"on": False})
+        assert m.snapshot()["bedarf"]["on"] is False
+        assert mod.clean_bedarf({"on": "x"}, strict=False) == {"on": False}
+    asyncio.run(go())

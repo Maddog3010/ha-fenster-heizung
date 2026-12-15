@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fens
 _pkg = types.ModuleType("garten2_t")
 _pkg.__path__ = [str(ROOT)]
 sys.modules["garten2_t"] = _pkg
-for _n in ("katalog", "model", "pflanzen", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik", "pflanzplan"):
+for _n in ("katalog", "model", "pflanzen", "fruchtfolge", "pruefen", "demo", "uebernahme", "zugang", "quellen", "szene_lib", "szene", "innen", "gross", "stueckliste", "hydraulik", "pflanzplan"):
     _s = importlib.util.spec_from_file_location(f"garten2_t.{_n}", ROOT / f"{_n}.py")
     _m = importlib.util.module_from_spec(_s)
     sys.modules[f"garten2_t.{_n}"] = _m
@@ -720,3 +720,120 @@ def test_pflanzplan_bedarf_und_laufzeit():
     z = r["zonen"][0]
     assert z["zone"] == "z1" and z["minuten"] == -(-z["liter"] // 1.6) and len(r["zonen"]) == 1
     assert pp.plan(g, {})["zonen"][0]["minuten"] is None
+
+
+def test_szene_fliessebene_je_leitung():
+    sz = _szene_modul()
+    g = {"garten": {"breite": 20.0, "tiefe": 10.0},
+         "elemente": [{"id": "a", "typ": "hochbeet", "x": 2, "y": 1, "b": 4, "t": 2, "drehung": 0, "zone": "z1", "name": "", "pflanzen": []}],
+         "leitungen": [{"id": "h", "art": "haupt", "verlegung": "unter", "punkte": [[0, 0], [10, 5]], "zone": ""},
+                       {"id": "l", "art": "zone", "verlegung": "ober", "punkte": [[10, 5], [18, 8]], "zone": "z1"}],
+         "zonen": [{"id": "z1", "name": "Z", "ventil": ""}]}
+    kat = {"hochbeet": {"typ": "hochbeet", "name": "Hochbeet", "art": "flaeche"}}
+    svg = sz.render(g, kat, "sommer")["svg"]
+    # je Leitung eine unsichtbare Fließ-Ebene: „*“ für die Hauptleitung, die Zone für die Zonenleitung
+    assert svg.count('class="gaflow"') == 2
+    assert 'data-z="*" style="display:none"' in svg and 'data-z="z1" style="display:none"' in svg
+    assert 'class="gafl"' in svg
+    # im Winter gibt es keine Fließ-Ebene
+    assert 'class="gaflow"' not in sz.render(g, kat, "winter")["svg"]
+
+
+def test_eigene_pflanzen_und_mischkultur():
+    pf = sys.modules["garten2_t.pflanzen"]
+    pp = sys.modules["garten2_t.pflanzplan"]
+    ok = {"key": "x_wasabi", "name": "Wasabi", "art": "gemuese", "zehrer": "mittel", "licht": "halb", "wasser": 3, "abstand": 30, "ernte": [9, 11], "pflege": "Schattig und feucht."}
+    c = pf.clean_eigene([ok])
+    assert c[0]["key"] == "x_wasabi" and c[0]["wasser"] == 3 and c[0]["ernte"] == [9, 11] and c[0]["eigen"] is True
+    for bad in ([dict(ok, key="tomate")], [dict(ok, key="x_wasabi"), dict(ok, key="x_wasabi")], [dict(ok, name="")], [dict(ok, wasser=7)], [dict(ok, ernte=[0, 13])], "x"):
+        with pytest.raises(ValueError):
+            pf.clean_eigene(bad)
+    assert pf.clean_eigene([dict(ok, wasser=7), ok], strict=False)[0]["wasser"] == 3     # beim Laden fällt Kaputtes still weg oder wird begrenzt
+    # im Garten: eigene Pflanze darf auf ein Beet, nur wenn sie im Garten angelegt ist
+    g = gut()
+    g["elemente"].append({"id": "e3", "typ": "hochbeet", "x": 1.0, "y": 1.0, "b": 2.4, "t": 1.2, "pflanzen": [{"pflanze": "x_wasabi", "menge": 2}]})
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g)
+    g["eigene"] = [ok]
+    s = p.clean_garten(g)
+    assert s["eigene"][0]["name"] == "Wasabi" and s["elemente"][-1]["pflanzen"][0]["pflanze"] == "x_wasabi"
+    assert p.clean_garten(s)["eigene"] == s["eigene"]      # nochmal prüfen ändert nichts
+    # nachsichtig: ein kaputtes Pflanzen-Objekt lässt das Beet bestehen
+    lax = p.clean_garten(dict(g, eigene=[{"key": "falsch"}]), strict=False)
+    assert "eigene" not in lax and lax["elemente"][-1]["pflanzen"] == []
+    # Wasserplan kennt die eigene Pflanze (Stufe 3 bei 30 cm: 0,3 m² x 8 mm)
+    pl = pp.plan(s)
+    z = next(b for b in pl["beete"] if b["id"] == "e3")["zeilen"][0]
+    assert z["name"] == "Wasabi" and z["stufe"] == 3 and z["summe"] == 1.4
+    # Mischkultur: nur Katalogpflanzen, eigene sind neutral
+    m = pf.mischkultur(["tomate", "basilikum", "kartoffel", "x_wasabi", "gibts_nicht"])
+    assert [(x["a"], x["b"]) for x in m["gut"]] == [("tomate", "basilikum")]
+    assert [(x["a"], x["b"]) for x in m["schlecht"]] == [("tomate", "kartoffel")]
+    assert pf.mischkultur([]) == {"gut": [], "schlecht": []}
+    # jedes Paar der Tabellen nennt nur Pflanzen des Katalogs, und kein Paar steht in beiden Listen
+    for a, b, why in pf.MISCHKULTUR_GUT + pf.MISCHKULTUR_SCHLECHT:
+        assert a in pf.PFLANZEN and b in pf.PFLANZEN and why
+    gut_s = {frozenset((a, b)) for a, b, _ in pf.MISCHKULTUR_GUT}
+    assert not any(frozenset((a, b)) in gut_s for a, b, _ in pf.MISCHKULTUR_SCHLECHT)
+
+
+def test_fruchtfolge_und_erntetagebuch():
+    ff = sys.modules["garten2_t.fruchtfolge"]
+    pf = sys.modules["garten2_t.pflanzen"]
+    pp = sys.modules["garten2_t.pflanzplan"]
+    alle = pf.PFLANZEN
+    hist = [{"jahr": 2025, "pflanzen": ["kartoffel", "buschbohne"]}, {"jahr": 2024, "pflanzen": ["weisskohl"]}]
+    # Tomate nach Kartoffel: gleiche Familie, Pause fehlt; Starkzehrer nach Starkzehrer
+    h = ff.pruefen_beet(hist, ["tomate"], alle, 2026)
+    assert [x["art"] for x in h] == ["bad", "ok"] and "Kartoffel" in h[0]["text"] and "Nachtschatten" in h[0]["text"]   # Vorjahr hatte auch Bohnen
+    wn = ff.pruefen_beet([{"jahr": 2025, "pflanzen": ["kuerbis"]}], ["tomate"], alle, 2026)
+    assert [x["art"] for x in wn] == ["wn"] and "Starkzehrer" in wn[0]["text"]
+    # Kohl: letzter Kohl 2024, Pause 4 Jahre, also noch zu früh
+    assert any("Kreuzblütler" in x["text"] for x in ff.pruefen_beet(hist, ["brokkoli"], alle, 2026))
+    assert ff.pruefen_beet(hist, ["brokkoli"], alle, 2029) == []              # fünf Jahre später passt es
+    # Nach Hülsenfrüchten ein Starkzehrer: Lob; ohne Vorjahr kein Hinweis; Zukunft zählt nicht
+    ok = ff.pruefen_beet([{"jahr": 2025, "pflanzen": ["erbse"]}], ["zucchini"], alle, 2026)
+    assert [x["art"] for x in ok] == ["ok"]
+    assert ff.pruefen_beet([], ["tomate"], alle, 2026) == []
+    assert ff.pruefen_beet([{"jahr": 2027, "pflanzen": ["kartoffel"]}], ["tomate"], alle, 2026) == []
+    assert ff.pruefen_beet(hist, ["thymian", "x_wasabi"], alle, 2026) == []   # mehrjährig und eigene Pflanzen sind neutral
+    # Prüfung der Daten
+    bek = set(alle)
+    assert ff.clean_historie([{"jahr": 2024, "pflanzen": ["tomate", "tomate"]}, {"jahr": 2025, "pflanzen": []}], bek) == [{"jahr": 2025, "pflanzen": []}, {"jahr": 2024, "pflanzen": ["tomate"]}]
+    for bad in ([{"jahr": 1999, "pflanzen": []}], [{"jahr": 2024, "pflanzen": ["gibtsnicht"]}], [{"jahr": 2024, "pflanzen": []}, {"jahr": 2024, "pflanzen": []}], "x", [{"jahr": True, "pflanzen": []}]):
+        with pytest.raises(ValueError):
+            ff.clean_historie(bad, bek)
+    assert ff.clean_historie([{"jahr": 1999, "pflanzen": []}, {"jahr": 2024, "pflanzen": ["tomate"]}], bek, strict=False) == [{"jahr": 2024, "pflanzen": ["tomate"]}]
+    e = {"id": "r1", "datum": "2026-07-14", "pflanze": "tomate", "element": "e1", "menge": 1.256, "einheit": "kg", "notiz": " Die ersten \x07 "}
+    c = ff.clean_ernte([e], bek, {"e1"})
+    assert c[0]["menge"] == 1.26 and c[0]["notiz"] == "Die ersten" and c[0]["element"] == "e1"
+    assert ff.clean_ernte([dict(e, element="weg")], bek, {"e1"})[0]["element"] == ""
+    for bad in (dict(e, datum="2026-02-30"), dict(e, datum="14.7.2026"), dict(e, menge=0), dict(e, menge=True), dict(e, einheit="l"), dict(e, pflanze="x_unbekannt"), dict(e, id="A B")):
+        with pytest.raises(ValueError):
+            ff.clean_ernte([bad], bek, {"e1"})
+    assert ff.clean_ernte([dict(e, menge=0), dict(e, id="r2")], bek, {"e1"}, strict=False)[0]["id"] == "r2"
+    # im ganzen Garten: Beet mit Historie, Ernte-Liste
+    g = gut()
+    g["elemente"][0]["pflanzen"] = [{"pflanze": "tomate", "menge": 4}]
+    g["elemente"][0]["historie"] = hist
+    g["ernte"] = [e]
+    s = p.clean_garten(g)
+    assert s["elemente"][0]["historie"][0]["jahr"] == 2025 and s["ernte"][0]["id"] == "r1"
+    plan = pp.plan(s, {}, 2026)
+    assert plan["jahr"] == 2026 and plan["beete"][0]["fruchtfolge"][0]["art"] == "bad"
+    g2 = gut(); g2["ernte"] = [dict(e, pflanze="nix")]
+    with pytest.raises(p.GartenFehler):
+        p.clean_garten(g2)
+    g3 = gut(); g3["elemente"][1]["historie"] = hist                 # Regner ist kein Beet
+    assert "historie" not in p.clean_garten(g3)["elemente"][1]
+    assert "ernte" not in p.clean_garten(dict(g2), strict=False)          # kaputter Eintrag fällt beim Laden still weg
+
+
+def test_bedarf_minuten_je_ventil():
+    pp = sys.modules["garten2_t.pflanzplan"]
+    g = gut()
+    g["elemente"][0]["pflanzen"] = [{"pflanze": "tomate", "menge": 10}]
+    m = pp.bedarf_minuten(g, {"z2": 10.0})
+    assert m == {"switch.ventil_2": 2}                        # 10 Tomaten je 2 l = 20 l je Tag, bei 10 l/min aufgerundet 2 Minuten
+    assert pp.bedarf_minuten(g, {}) == {}                      # ohne Durchfluss keine Dauer
+    assert pp.bedarf_minuten(gut(), {"z2": 10.0}) == {}        # ohne Pflanzen auch nicht
