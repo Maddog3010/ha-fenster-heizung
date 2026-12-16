@@ -6,8 +6,11 @@ globalThis.SP_NEED = { washer: 1, dryer: 2, dishwasher: 1, car: 3, boiler: 1.5 }
 const C = eval(`(class { ${src} })`);
 const a = new C();
 a._m3Has = () => true;
-a._gsState = () => ({ devices: [{ typ: "spuel", name: "Spülmaschine" }, { typ: "trockner", name: "Trockner" }] });
-a._gxAlt = (t) => ({ spuel: "dishwasher", trockner: "dryer" })[t] || "";
+a._gsState = () => ({ devices: [{ id: "s", typ: "spuel", name: "Spülmaschine" }, { id: "t", typ: "trockner", name: "Trockner" }, { id: "w", typ: "wasch", name: "Dauerwäsche", perm: true }] });
+a._gxAlt = (t) => ({ spuel: "dishwasher", trockner: "dryer", wasch: "washer" })[t] || "";
 a._mdState = () => ({ ev: { model: "Elroq" } });
 const names = (k) => a._spDevs(k).map((d) => d.n);
-console.log(JSON.stringify({ none: names(null), tiny: names(0.2), small: names(0.6), mid: names(1.2), big: names(4) }));
+let need = {};
+a._sp = () => ({ need });
+const learn = (n, k) => { need = n; const r = names(k); need = {}; return r; };
+console.log(JSON.stringify({ heat: learn({ t: 1.1 }, 0.6), eco: learn({ s: 0.7 }, 0.4), hot: learn({ s: 1.6 }, 0.6), none: names(null), tiny: names(0.2), small: names(0.6), mid: names(1.2), big: names(4) }));

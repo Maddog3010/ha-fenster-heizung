@@ -158,3 +158,27 @@ def test_texte_modul16_und_spartipp():
     assert "Aquarium" not in r["low"] + r["high"]
     assert "reicht die Sonne für Trockner nicht" in r["low"] and "Starte" not in r["low"]
     assert "Starte Trockner morgen zwischen 10:00 bis 13:00 Uhr, statt abends." in r["high"]
+
+
+def test_gelernter_bedarf(monkeypatch):
+    G, M, _t, _off = _load(monkeypatch)
+    r = [{"d": "wm", "kwh": k} for k in (9.0, 9.0, *[0.8] * 9, 2.4)]
+    assert G.learned_need(r) == 0.8                                      # nur die letzten 10, Ausreißer zählt nicht
+    assert G.learned_need(r[:2]) is None
+    m = M.GeraeteManager(_hass([_dev("wm"), _dev("aqua", True), _dev("neu")]))
+    m.rlog = [*r, *[{"d": "aqua", "kwh": 1.0}] * 5, {"d": "neu", "kwh": 1.0}]
+    assert m.needs() == {"wm": 0.8}
+
+
+def test_wochentipps_mit_untergrenze():
+    import ast
+    src = (BASE / "waechter.py").read_text(encoding="utf-8")
+    ns = {"Any": object, "_n": lambda v: f"{v:.1f}".replace(".", ",")}
+    keep = [n for n in ast.parse(src).body if getattr(n, "name", "") == "week_tips" or (isinstance(n, ast.Assign) and n.targets[0].id in ("WASH_KWH", "CAR_KWH"))]
+    exec("from __future__ import annotations\n" + "\n".join(ast.get_source_segment(src, n) for n in keep), ns)  # noqa: S102
+    tips = lambda kwh, need=None: ns["week_tips"]([{"dn": "Do", "kwh": kwh}, {"dn": "Fr", "kwh": 0.1}], False, True, need)  # noqa: E731
+    assert tips(0.4) == ["In den nächsten Tagen kaum Sonne für große Verbraucher"]
+    assert tips(1.5) == ["Bester Waschtag: Do (1,5 kWh Sonne)"]
+    assert tips(1.5, 2.0) == ["In den nächsten Tagen kaum Sonne für große Verbraucher"]
+    assert tips(0.8, 0.5) == ["In den nächsten Tagen kaum Sonne für große Verbraucher"]
+    assert tips(8) == ["Bester Waschtag: Do (8,0 kWh Sonne)", "Auto am Do mit Sonne laden"]

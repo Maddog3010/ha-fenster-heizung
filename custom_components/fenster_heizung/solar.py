@@ -621,7 +621,9 @@ class SolarManager:
             else:
                 act_h = await self._act_hours(d0, tz)
                 self._act_h = (ts, act_h or {})
+        gm = self.hass.data.get(DOMAIN, {}).get("geraete")
         out = {
+            "need": gm.needs() if gm is not None else {},  # gelernter Bedarf je Lauf aus Modul 4, sonst gelten Richtwerte
             "found": bool(wh),
             "src": {"energy": "Energie-Schnittstelle", "service": "Forecast.Solar", "sensor": self.cfg["fc_sensor"] or "–", "own": "Eigene Prognose"}.get(self._via, "–"),
             "via": self._via, "sites": self._sites, "fetched": round(self._fetched) if self._fetched else None, "fetch_err": self._fetch_err,

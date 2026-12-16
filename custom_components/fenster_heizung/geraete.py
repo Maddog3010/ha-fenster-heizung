@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
-    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent, runs_daily, no_sun_ahead, NO_SUN,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent, runs_daily, learned_need, no_sun_ahead, NO_SUN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -477,6 +477,15 @@ class GeraeteManager:
                "today": bat_period(self.bd, d0), "month": bat_period(self.bd, m0)}
         return {"ready": ready, "devices": devices, "hist": hist, "fc": fc, "fc_src": self._fc_src if fc else "", "px": px, "bat": bat}
 
+
+    def needs(self) -> dict[str, float]:
+        """Gelernter Bedarf je Lauf (kWh) aller verschiebbaren Geräte, für Modul 16 und „Woche voraus“. Ohne genug Läufe fehlt das Gerät."""
+        out = {}
+        for d in self._cfg()["devices"]:
+            n = None if d.get("perm") else learned_need([r for r in self.rlog if r.get("d") == d["id"]])
+            if n is not None:
+                out[d["id"]] = n
+        return out
 
     def runs(self, did: str) -> dict[str, Any]:
         """v1.3 Geräte-Seite: Durchlauf-Protokoll (neueste zuerst), typischer Lauf und die Kurve des laufenden Durchlaufs."""

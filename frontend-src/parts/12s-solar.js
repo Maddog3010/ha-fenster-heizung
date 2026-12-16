@@ -119,7 +119,7 @@
   }
   /* Geräte, die sich in der besten Zeit lohnen (nur Module, die an sind) */
   /* Geräte für „Beste Zeit“. Mit kwh (erwartete Sonne im besten Fenster) zählt ein Gerät nur, wenn die Sonne mindestens die Hälfte seines
-     üblichen Verbrauchs je Lauf deckt, mindestens aber 0,5 kWh (Richtwerte in SP_NEED); sonst gäbe es bei 0,2 kWh Sonne keine Empfehlung. */
+     üblichen Verbrauchs je Lauf deckt, mindestens aber 0,5 kWh (gelernter Bedarf aus Modul 4 ab 3 Läufen, sonst Richtwerte in SP_NEED); sonst gäbe es bei 0,2 kWh Sonne keine Empfehlung. */
   _spOk(kwh, need) { return kwh == null || kwh >= Math.max(0.5, need * 0.5); }
   /* „gut für Spülen und Laden“: nennt nur, wofür die Sonne reicht */
   _spFor(dv) {
@@ -127,8 +127,8 @@
     return t.length ? `gut für ${t.length > 1 ? `${t.slice(0, -1).join(", ")} und ${t[t.length - 1]}` : t[0]}` : "";
   }
   _spDevs(kwh) {
-    const out = [], seen = new Set(), ok = (need) => this._spOk(kwh, need);
-    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g) && ok(SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
+    const out = [], seen = new Set(), L = (this._sp && this._sp().need) || {}, ok = (need) => this._spOk(kwh, need);
+    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !d.perm && !seen.has(g) && ok(L[d.id] || SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4", need: L[d.id] }); } });
     if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
     if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
     return out.slice(0, 4);
@@ -163,7 +163,7 @@
     const det = sel != null ? `<div class="spdet"><b>${sel}–${sel + 1} Uhr</b> · Prognose ${num(fc[sel], 2)} kWh${A && A[sel] != null && sel <= nowH ? ` · Ertrag ${num(A[sel], 2)} kWh · <span class="${A[sel] >= fc[sel] ? "g" : "w"}">${A[sel] >= fc[sel] ? "+" : "−"}${num(Math.abs(A[sel] - fc[sel]), 2)} kWh</span>` : ""}${Pr ? ` · Strom ${num(Pr.v[Math.min(Pr.v.length - 1, Math.floor(sel * 60 / Pr.step))], 1)} ct` : ""}</div>` : `<div class="spdet mut">Tippe auf eine Stunde für die Werte</div>`;
     const leg = `<div class="spleg"><span><i class="lf"></i>Prognose${C.cf !== 1 ? ` (korrigiert ×${num(C.cf, 2)})` : ""}</span>${day === "today" ? `<span><i class="la"></i>Ertrag${A ? "" : " (braucht Langzeitstatistik)"}</span>` : ""}${bd ? `<span><i class="lb"></i>Beste Zeit</span>` : ""}${band ? `<span><i class="lp"></i>Strompreis günstig → teuer</span>` : ""}</div>`;
         const inWin = day === "today" && bd && nh >= bd.from && nh < bd.to, over = day === "today" && bd && nh >= bd.to;
-    const rec = bd && devs.length && !over ? `<div class="sprec">${ic("clock", 16)}<span>${inWin ? `<b class="g">Jetzt</b> bis ${bd.to} Uhr` : `<b>${day === "tomorrow" ? "Morgen " : ""}${bd.from}–${bd.to} Uhr</b>`} lohnt sich für</span>${devs.map((d) => `<button class="sprb" data-act="mdgo" data-k="${d.m}" title="${esc(d.ml)} öffnen">${this._gx(d.g, 24, { on: true })}<span>${esc(d.n)}<small>${inWin ? "jetzt starten" : `Start ${bd.from}:00`}</small></span></button>`).join("")}</div>` : "";
+    const rec = bd && devs.length && !over ? `<div class="sprec">${ic("clock", 16)}<span>${inWin ? `<b class="g">Jetzt</b> bis ${bd.to} Uhr` : `<b>${day === "tomorrow" ? "Morgen " : ""}${bd.from}–${bd.to} Uhr</b>`} lohnt sich für</span>${devs.map((d) => `<button class="sprb" data-act="mdgo" data-k="${d.m}" title="${esc(d.ml)} öffnen">${this._gx(d.g, 24, { on: true })}<span>${esc(d.n)}<small>${inWin ? "jetzt starten" : `Start ${bd.from}:00`}${d.need ? ` · ~${num(d.need, 1)} kWh` : ""}</small></span></button>`).join("")}</div>` : "";
     return svg + det + leg + rec;
   }
   /* ---------------- D1/D2 · Wie gut war die Prognose? (Stufe 3) ---------------- */
