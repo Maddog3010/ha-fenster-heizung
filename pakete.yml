@@ -1455,9 +1455,9 @@ pakete:
     art: funktion
     modul: 10
     kanal: next
-    versionen: [2026.12.2n90, 2026.12.2n91]
+    versionen: [2026.12.2n90, 2026.12.2n91, 2026.12.3n2]
     commits:
-      next: ["8c13645", "9fff0a1", "76feba9"]
+      next: ["8c13645", "9fff0a1", "76feba9", "0af6bef"]
     braucht: []
     ruhend: []
     risiko: hoch
