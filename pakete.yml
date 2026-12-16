@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-15
+stand: 2026-12-16
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b1
+beta: 2026.12.3b2
 next: 2026.12.2n91
 
 pakete:
@@ -847,3 +847,20 @@ pakete:
     status: in-main (2026.12.2)
     hinweis: In 2026.12.2 enthalten (auf main als Hotfix 2026.12.1.11 vorbereitet, aber nicht einzeln released), in beta ab b45, in next ab n92.
   - { id: version-2026.12.3-beta, name: Neue Nummer 2026.12.3b1, art: technik, modul: alle, commits: { beta: ["c4c5eb1"] }, status: nur-zweig }
+
+  - id: m8-ladesumme-starttag
+    name: "Modul 8 – Ladestatistik: Ladung über Mitternacht zählt am Starttag, Kacheln passen zur Liste"
+    art: korrektur
+    modul: 8
+    kanal: beide
+    versionen: [2026.12.3b2, 2026.12.2.1]
+    commits:
+      beta: ["b62ba8c"]
+      main: ["d14439e"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-16
+    status: in-main (2026.12.2.1)
+    weglassen: "Monatskacheln weichen von der Ladungsliste ab, wenn eine Ladung über den Monatswechsel läuft."
