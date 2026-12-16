@@ -9,6 +9,7 @@ Der Support-Chat ist jetzt ein Ticket-System mit geführtem Formular.
 ### Neu
 - **Support · Tickets:** Statt eines Chats legst du ein Ticket an: mit Betreff, Art (Frage, Fehler, Wunsch), Verlauf und Status (offen, in Arbeit, wartet auf dich, gelöst). Alle deine Tickets stehen in einer Liste, neue Antworten zeigt ein Punkt, dazu kommen die Meldung in Home Assistant und auf Wunsch eine Mitteilung aufs Handy
 - **Support · Geführtes Formular:** Du wählst durch Antippen: Art, betroffenes Modul und Folgefragen, die auf deine Antworten aufbauen (z. B. bei „Fehlermeldung“: wo sie erscheint). Am Ende kannst du noch einen Zusatztext schreiben, ein Bild und die Diagnose anhängen. Betreff und Text entstehen automatisch
+- **Support · Hinweis:** Auf der Startseite erscheint einmalig eine Karte „Neu: Support per Ticket“ mit drei Knöpfen (Frage, Fehler, Wunsch). Sie verschwindet mit dem ✕ oder sobald du den Support öffnest
 - **Statistik-Worker Build 29 · Tickets:** Der Entwickler beantwortet Tickets im Worker-Dashboard (Reiter „Tickets“); Telegram meldet nur noch „Neues Ticket“ bzw. „Antwort“
 
 ### Geändert
