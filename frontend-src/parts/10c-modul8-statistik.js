@@ -23,7 +23,7 @@
     const S = this._wbStS(), D = (this._wbStD && this._wbStD.data) || null;
     if (!D) return `<div class="card empty">${ic("chart", 30)}<div class="sm" style="margin-top:8px">Ladestatistik wird geladen …</div></div>`;
     if (D.error) return `<div class="card empty">${ic("chart", 30)}<div class="sm" style="margin-top:8px">Die Ladestatistik konnte nicht geladen werden.</div></div>`;
-    const days = D.days || [], pad = (v) => String(v).padStart(2, "0"), MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    const days = D.sdays || D.days || [], pad = (v) => String(v).padStart(2, "0"), MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     const kosten = S.what === "k", byV = S.by === "veh";
     let slots = [], lab = (s) => s.l;
     if (S.per === "m") { const n = new Date(S.y, S.m + 1, 0).getDate(); for (let i = 1; i <= n; i++) slots.push({ k: `${S.y}-${pad(S.m + 1)}-${pad(i)}`, l: String(i) }); }
