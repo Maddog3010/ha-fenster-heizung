@@ -23,3 +23,6 @@ def test_geraete_nur_mit_genug_sonne():
     assert r["small"] == ["Spülmaschine"]                                       # 0,6 kWh deckt mehr als die Hälfte der Spülmaschine (1 kWh), sonst nichts
     assert r["mid"] == ["Spülmaschine", "Trockner", "Heizstab"]                 # 1,2 kWh: Trockner (2 kWh, Hälfte = 1) und Heizstab (1,5) zählen, Auto (3) noch nicht
     assert r["big"] == ["Spülmaschine", "Trockner", "Elroq", "Heizstab"]
+    assert r["heat"] == ["Spülmaschine", "Trockner"]                            # gelernt: Wärmepumpentrockner braucht nur 1,1 kWh
+    assert r["eco"] == []                                                       # die 0,5-kWh-Grenze bleibt
+    assert r["hot"] == []                                                       # gelernt: Spülmaschine braucht 1,6 kWh

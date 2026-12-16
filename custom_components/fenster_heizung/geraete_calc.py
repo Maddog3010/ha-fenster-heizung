@@ -147,6 +147,15 @@ def looks_permanent(median_run_s: float, running_for_s: float | None) -> bool:
     return median_run_s >= PERM_RUN_S or (running_for_s is not None and running_for_s >= PERM_RUN_S)
 
 
+NEED_RUNS = 3  # ab so vielen Läufen gilt der Bedarf je Lauf als gelernt
+
+
+def learned_need(runs: list[dict[str, Any]]) -> float | None:
+    """Bedarf je Lauf in kWh: Median der letzten 10 Läufe (ein einzelner 90-Grad-Lauf zählt so nicht), None unter 3 Läufen."""
+    kw = sorted(float(r["kwh"]) for r in [x for x in runs if x.get("kwh")][-10:])
+    return round(median(kw), 2) if len(kw) >= NEED_RUNS else None
+
+
 DAILY_RUN_S = 8 * 3600  # läuft ein Gerät jeden Tag mindestens so lange und fast gleich lang, hängt es vermutlich an einer Zeitschaltuhr
 DAILY_RUNS = 4
 

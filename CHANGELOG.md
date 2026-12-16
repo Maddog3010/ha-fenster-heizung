@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n7] - 2026-12-16
+
+NEXT für 2026.12.3: Basis 2026.12.3n6. Empfehlungen rechnen mit dem echten Verbrauch deiner Geräte.
+
+### Neu
+- **Modul 16 · Gelernter Verbrauch:** Ob sich die beste Zeit für Waschmaschine, Trockner oder Spülmaschine lohnt, richtet sich nach dem Verbrauch je Lauf aus Modul 4 (Median der letzten 10 Läufe, ab 3 Läufen). Davor gelten weiter Richtwerte. Der Wert steht am Gerät, z. B. „~0,8 kWh“
+
+### Geändert
+- **Sponsor Max · Woche voraus:** „Bester Waschtag“ erscheint nur, wenn der Tag genug Sonne für einen Waschgang bringt (mindestens 1 kWh), „Auto mit Sonne laden“ erst ab 3 kWh. Sonst steht dort „In den nächsten Tagen kaum Sonne für große Verbraucher“. Das gilt auch im Morgen-Briefing
+
+### Behoben
+- **Modul 16 · Beste Zeit:** Geräte mit „Läuft dauerhaft, nicht verschiebbar“ werden nicht mehr vorgeschlagen
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3n6] - 2026-12-16
 
 NEXT für 2026.12.3: Basis 2026.12.3n5 mit dem Hotfix 2026.12.2.2. Start-Empfehlungen nur noch, wenn sie sich lohnen und das Gerät verschiebbar ist.

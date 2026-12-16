@@ -99,14 +99,22 @@ def sun_pct(cond: str | None, cloud: float | None) -> float:
     return max(0.05, min(1.0, 1 - 0.85 * float(c) / 100))
 
 
-def week_tips(days: list[dict[str, Any]], has_bat: bool, has_car: bool) -> list[str]:
+WASH_KWH = 1.0  # Richtwert je Waschgang, solange Modul 4 den Bedarf noch nicht gelernt hat
+CAR_KWH = 3.0  # Auto lohnt sich ab etwa so viel Sonne am Tag (wie Modul 16: halber Bedarf in der besten Zeit)
+
+
+def week_tips(days: list[dict[str, Any]], has_bat: bool, has_car: bool, wash_kwh: float | None = None) -> list[str]:
+    """Tipps für die nächsten Tage. Im besten Drei-Stunden-Fenster liegt grob die Hälfte des Tagesertrags. Damit dort der halbe Bedarf
+    (mindestens 0,5 kWh) zusammenkommt, muss der Tag mindestens den Bedarf eines Waschgangs und mindestens 1 kWh bringen."""
     tips = []
     sol = [d for d in days if d.get("kwh") is not None]
     if sol:
         best = max(sol, key=lambda d: d["kwh"])
-        if best["kwh"] > 0:
+        if best["kwh"] < max(1.0, wash_kwh or WASH_KWH):
+            tips.append("In den nächsten Tagen kaum Sonne für große Verbraucher")
+        else:
             tips.append(f"Bester Waschtag: {best['dn']} ({'≈ ' if best.get('est') else ''}{_n(best['kwh'])} kWh Sonne)")
-        if has_car and best["kwh"] > 0:
+        if has_car and best["kwh"] >= CAR_KWH:
             tips.append(f"Auto am {best['dn']} mit Sonne laden")
         if has_bat:
             ref = max(d["kwh"] for d in sol) or 1
@@ -413,7 +421,15 @@ class WaechterManager:
         wm = D.get("wasser")
         on = ((wm.modules if wm is not None else {}) or {}).get("on") or {}
         has_bat = bool(on.get("bt"))
-        out = {"days": days, "tips": week_tips(days, has_bat, has_car), "ref": ref, "ts": now.isoformat(timespec="minutes"),
+        wash = None
+        gm = D.get("geraete")
+        if gm is not None:
+            try:
+                need = gm.needs()
+                wash = min((need[d["id"]] for d in gm._cfg()["devices"] if d.get("typ") == "wasch" and d["id"] in need), default=None)  # noqa: SLF001
+            except Exception:  # noqa: BLE001 - dann gilt der Richtwert
+                _LOGGER.debug("Woche voraus: Bedarf aus Modul 4 nicht lesbar", exc_info=True)
+        out = {"days": days, "tips": week_tips(days, has_bat, has_car, wash), "ref": ref, "ts": now.isoformat(timespec="minutes"),
                "src": {"sun": "Modul 16" if sol else "", "weather": bool(fc), "price": bool(lvl)}}
         self._week = (time.time(), out)
         return out
