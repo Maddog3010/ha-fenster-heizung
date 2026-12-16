@@ -919,14 +919,15 @@ pakete:
     art: funktion
     modul: alle
     kanal: beide
-    versionen: [2026.12.3b6]
+    versionen: [2026.12.3b6, 2026.12.2.3]
     commits:
       beta: ["0792d4d7"]
+      main: ["e62fb329"]
     braucht: []
     ruhend: []
     risiko: mittel
     ab_werk: an
     getestet: 2026-12-16
-    status: offen
+    status: in-main (2026.12.2.3)
     hinweis: "Worker neu deployen und migrate-build29.sql ausführen. Der alte Chat-Verlauf wird nicht übernommen."
     weglassen: "Der Support bleibt der bisherige Chat über Telegram."
