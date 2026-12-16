@@ -300,13 +300,16 @@ class SupportChat:
             async with session.post(self.url + path, json=body, timeout=20) as r:
                 data = await r.json(content_type=None)
                 if not isinstance(data, dict):
+                    _LOGGER.warning("Support-Tickets: %s%s antwortet mit %s, aber nicht mit JSON", self.url, path, r.status)
                     return {"ok": False, "error": "bad_reply"}
                 if r.status >= 400 and "error" not in data:
                     data["error"] = f"http_{r.status}"
+                if r.status >= 400:
+                    _LOGGER.warning("Support-Tickets: %s%s antwortet mit %s (%s)", self.url, path, r.status, data.get("error"))
                 data.setdefault("ok", r.status < 400)
                 return data
         except Exception as e:  # noqa: BLE001
-            _LOGGER.debug("Support-Tickets: %s", e)
+            _LOGGER.warning("Support-Tickets: %s%s nicht erreichbar: %s", self.url, path, e)
             return {"ok": False, "error": "offline"}
 
     @staticmethod
