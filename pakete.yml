@@ -921,7 +921,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.3b6, 2026.12.2.3]
     commits:
-      beta: ["0792d4d7", "c0a45694"]
+      beta: ["0792d4d7", "c0a45694", "88bb1b08"]
       main: ["e62fb329", "fb4a972c"]
     braucht: []
     ruhend: []
