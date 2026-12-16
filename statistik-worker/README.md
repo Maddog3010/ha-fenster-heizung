@@ -376,3 +376,14 @@ Die Rangliste glaubt der gemeldeten Stufe nicht mehr. Der Worker prüft den Spon
 - **Eine Nummer, eine Installation:** Wechsel auf eine andere Installation höchstens alle 7 Tage; die frühere wird „ohne Sponsor“.
 - **Gespeichert** wird je Installation nur die Nummer (`k0042` oder `g<GitHub-Nummer>`), der Zustand und das Ablaufdatum (Tabelle `rang_k`, `migrate-build28.sql`). Nie der Schlüssel, nie das Token, nie der Name.
 - **Dashboard:** Spalte „Stufe“ zeigt Nummer und Ergebnis („Schlüssel 0042 · geprüft“). Die Antwort an die Integration enthält `schluessel: {state, bis, warte_tage}`.
+
+## Build 29: Tickets statt Support-Chat (ab Integration 2026.12.3n8, 2026.12.3b6, 2026.12.2.3)
+
+Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ticket“ bzw. „Antwort“.
+
+- **Ingest (`stats.…`):** `POST /v1/tickets/new|reply|close|poll|img|forget`, `GET /v1/tickets/away`. Zugang je Installation über `inst` und `secret` (gespeichert wird nur der Hash).
+- **Dashboard (`dash.…`):** Reiter „Tickets“ (`/tickets`): Liste mit Filtern, Ticket mit Verlauf, Diagnose, Antwort mit Bild, Status, Abwesend-Text. Max-Tickets stehen oben.
+- **Neue Tabellen** `tinst`, `tickets`, `ticket_msgs` (`migrate-build29.sql`; der Update-Knopf spielt sie selbst ein). Gelöschte Tickets und alles ab 180 Tagen räumt der nächtliche Lauf ab.
+- **Telegram (optional):** Secrets `BOT_TOKEN` und `ADMIN_CHAT_ID`; ohne sie gibt es nur das Dashboard.
+- Der alte `support-worker/` wird nicht mehr gebraucht.
+- Test: `node test/test_build29.js`.
