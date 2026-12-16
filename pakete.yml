@@ -1576,7 +1576,7 @@ pakete:
     versionen: [2026.12.3n8, 2026.12.2.3, 2026.12.3n9, 2026.12.3n10]
     commits:
       next: ["ea1694fb", "ea73adf6", "db861d6d", "270b2604", "6480adb9", "a6e5d7ca"]
-      main: ["e62fb329", "fb4a972c", "b848d2c6", "f314bd11", "e906176e"]
+      main: ["e62fb329", "fb4a972c", "b848d2c6", "f314bd11", "e906176e", "257ee6bc"]
     braucht: []
     ruhend: []
     risiko: mittel
