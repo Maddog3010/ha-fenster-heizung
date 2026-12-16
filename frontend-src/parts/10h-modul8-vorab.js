@@ -7,7 +7,12 @@
     const home = st.state === "home", nm = st.attributes.friendly_name || p.replace("person.", "");
     return { home, name: nm, zone: home ? "" : st.state === "not_home" ? "" : st.state };
   }
-  /* C7: Ladenachweis – Ladungen eines Monats je Karte oder Fahrzeug mit Erstattungsbetrag */
+  /* C7: Ladenachweis – Ladungen eines Monats je Karte oder Fahrzeug.
+     Drei Arten: cost = tatsächliche Stromkosten wie in der Ladestatistik, erst = Erstattung (kWh × fester Satz), kwh = nur die Energie */
+  _wbPdfArt(P) { const a = (this._modal || {}).art || P.art; return ["cost", "erst", "kwh"].includes(a) ? a : "cost"; }
+  _wbPdfEur(x, art, P) { return art === "erst" ? x.kwh * P.ct / 100 : art === "cost" ? x.cost || 0 : 0; }
+  _wbPdfSum(R, art, P) { const g = R.reduce((s, x) => s + Math.max(0, x.kwh - (x.pv || 0)), 0), kwh = R.reduce((s, x) => s + x.kwh, 0);
+    return { kwh, pv: kwh - g, grid: g, eur: R.reduce((s, x) => s + this._wbPdfEur(x, art, P), 0) }; }
   _wbPdfRows(o) {
     const D = (this._wbStD && this._wbStD.data) || {}, a = new Date(o.y, o.m, 1), b = new Date(o.y, o.m + 1, 1);
     return (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= a && t < b && !x.running && (o.f === "all" || (o.f === "biz" ? !!x.biz : o.f.startsWith("c:") ? x.card === o.f.slice(2) : x.veh === o.f.slice(2))); })
@@ -17,17 +22,22 @@
     this._wbStatLoad();
     const m = this._modal, c = this._wb(), P = c.pdf || { ct: 30, name: "" }, D = (this._wbStD && this._wbStD.data) || {}, MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     const vehs = [...new Set((D.sessions || []).map((x) => x.veh).filter(Boolean))], cards = [...new Set((D.sessions || []).map((x) => x.card).filter(Boolean))];
-    const R = this._wbPdfRows(m), kwh = R.reduce((s, x) => s + x.kwh, 0), eur = kwh * P.ct / 100, fd = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const R = this._wbPdfRows(m), art = this._wbPdfArt(P), Z = this._wbPdfSum(R, art, P), kwh = Z.kwh, eur = Z.eur, fd = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const chip = (f, t) => `<button class="gsch ${m.f === f ? "sel" : ""}" data-act="wbvpdff" data-k="${esc(f)}" aria-pressed="${m.f === f}">${esc(t)}</button>`;
+    const ab = (k, t) => `<button class="${art === k ? "sel" : ""}" data-act="wbvpdfart" data-k="${k}" aria-pressed="${art === k}">${t}</button>`;
+    const inM = (iso) => { const t = new Date(iso); return t.getFullYear() === m.y && t.getMonth() === m.m; }, run = (D.sessions || []).some((x) => x.running && inM(x.start)), aw = ((this._wbAwayD || {}).rows || []).some((w) => inM(w.d + "T12:00:00"));
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Ladenachweis</b><span>Ladungen eines Monats, z. B. für die Erstattung beim Arbeitgeber</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="sh"><div><b>Ladenachweis</b><span>Ladungen eines Monats als PDF oder CSV</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="evnav" style="margin:4px 0 10px"><button data-act="wbvpdfm" data-k="-1" aria-label="Vormonat">‹</button><b>${MON[m.m]} ${m.y}</b><button data-act="wbvpdfm" data-k="1" aria-label="Nächster Monat">›</button></div>
-      <div class="gschips">${chip("all", "Alle Ladungen")}${(D.sessions || []).some((x) => x.biz) ? chip("biz", "Nur dienstlich") : ""}${vehs.map((v) => chip("v:" + v, v)).join("")}${cards.map((k) => chip("c:" + k, "Karte " + k)).join("")}</div>
-      <div class="vrow"><span>Erstattung je kWh<small class="mut" style="display:block">Zum Beispiel der Satz deines Arbeitgebers.</small></span><span style="flex:none;display:flex;align-items:center;gap:6px"><input class="otxt" style="width:84px;text-align:right" type="text" inputmode="decimal" data-f="wbpdfct" value="${num(P.ct, 2)}" aria-label="Cent je kWh"> ct</span></div>
+      <div class="gschips">${chip("all", "Alle Ladungen")}${(D.sessions || []).some((x) => x.biz) ? chip("biz", "Nur dienstlich") : ""}${vehs.map((v) => chip("v:" + v, v)).join("")}${cards.map((k) => chip("c:" + k, /^karte/i.test(k) ? k : "Karte " + k)).join("")}</div>
+      <div class="mut sm" style="margin-top:12px">Was soll im Nachweis stehen?</div>
+      <div class="evseg">${ab("cost", "Stromkosten")}${ab("erst", "Erstattung")}${ab("kwh", "Nur kWh")}</div>
+      <div class="mut sm" style="margin:4px 0 6px">${art === "cost" ? "Deine tatsächlichen Kosten: Netzstrom zum Preis beim Laden, Sonne kostet nichts. Wie in der Ladestatistik." : art === "erst" ? "Geladene kWh mal fester Satz, z. B. für den Arbeitgeber." : "Nur die geladene Energie, ohne Beträge."}</div>
+      ${art === "erst" ? `<div class="vrow"><span>Erstattung je kWh<small class="mut" style="display:block">Zum Beispiel der Satz deines Arbeitgebers.</small></span><span style="flex:none;display:flex;align-items:center;gap:6px"><input class="otxt" style="width:84px;text-align:right" type="text" inputmode="decimal" data-f="wbpdfct" value="${num(P.ct, 2)}" aria-label="Cent je kWh"> ct</span></div>` : ""}
       <div class="vrow"><span>Name auf dem Nachweis<small class="mut" style="display:block">Optional.</small></span><input class="otxt" style="max-width:220px" type="text" maxlength="60" data-f="wbpdfname" value="${esc(P.name)}" placeholder="Name" aria-label="Name auf dem Nachweis"></div>
-      <div class="evpdft">${R.length ? `<table><thead><tr><th>Datum</th><th>Fahrzeug</th><th>Karte</th><th>kWh</th><th>€</th></tr></thead><tbody>${R.map((x) => `<tr><td>${fd(x.start)}</td><td>${esc(x.veh || "")}${x.biz ? `<em class="evtag">dienstlich</em>` : ""}${x.note ? `<small class="mut" style="display:block">${esc(x.note)}</small>` : ""}</td><td>${esc(x.card || "–")}</td><td>${num(x.kwh, 2)}${x.orig != null ? `<sup title="Gemessen: ${num(x.orig, 2)} kWh">*</sup>` : ""}</td><td>${num(x.kwh * P.ct / 100, 2)}</td></tr>`).join("")}</tbody>
-        <tfoot><tr><td colspan="3"><b>Summe · ${R.length} ${R.length === 1 ? "Ladung" : "Ladungen"}</b></td><td><b>${num(kwh, 2)}</b></td><td><b>${num(eur, 2)}</b></td></tr></tfoot></table>` : `<div class="mut sm">In diesem Monat gibt es keine passenden Ladungen.</div>`}</div>
-      <div class="mut sm" style="margin-top:6px">Gemessen an der Wallbox. Gespeichert werden die letzten 100 Ladungen.${R.some((x) => x.orig != null) ? " * Von Hand geändert – der gemessene Wert steht im Nachweis." : ""}</div>
+      <div class="evpdft">${R.length ? `<table><thead><tr><th>Datum</th><th>Fahrzeug</th><th>Karte</th><th>kWh</th>${art === "kwh" ? "" : "<th>€</th>"}</tr></thead><tbody>${R.map((x) => `<tr><td>${fd(x.start)}</td><td>${esc(x.veh || "")}${x.biz ? `<em class="evtag">dienstlich</em>` : ""}${x.note ? `<small class="mut" style="display:block">${esc(x.note)}</small>` : ""}</td><td>${esc(x.card || "–")}</td><td>${num(x.kwh, 2)}${x.orig != null ? `<sup title="Gemessen: ${num(x.orig, 2)} kWh">*</sup>` : ""}</td>${art === "kwh" ? "" : `<td>${num(this._wbPdfEur(x, art, P), 2)}</td>`}</tr>`).join("")}</tbody>
+        <tfoot><tr><td colspan="3"><b>Summe · ${R.length} ${R.length === 1 ? "Ladung" : "Ladungen"}</b></td><td><b>${num(kwh, 2)}</b></td>${art === "kwh" ? "" : `<td><b>${num(eur, 2)}</b></td>`}</tr></tfoot></table>` : `<div class="mut sm">In diesem Monat gibt es keine passenden Ladungen.</div>`}</div>
+      <div class="mut sm" style="margin-top:6px">${art === "cost" && R.length ? `Davon Sonne ${num(Z.pv, 1)} kWh, Netz ${num(Z.grid, 1)} kWh. ` : ""}Gemessen an der Wallbox.${run ? " Die laufende Ladung kommt dazu, sobald sie beendet ist." : ""}${aw ? " Ladungen unterwegs sind nicht enthalten." : ""}${R.some((x) => x.orig != null) ? " * Von Hand geändert – der gemessene Wert steht im Nachweis." : ""}</div>
       <div class="foot2" style="margin-top:12px"><button class="btn2" data-act="wbvpdfcsv" ${R.length ? "" : "disabled"}>${ic("check", 16)} CSV</button><button class="btn2 pri" data-act="wbvpdfprint" ${R.length ? "" : "disabled"}>${ic("check", 16)} Als PDF speichern</button></div></div>`;
   }
   _wbPdfAct(a, b) {
@@ -35,21 +45,22 @@
     if (a === "wbvpdf") { const S = this._evSt ? this._evSt() : { at: new Date() }, t = new Date(S.at); this._modal = { type: "wbpdf", y: t.getFullYear(), m: t.getMonth(), f: "all" }; this._renderModal(); return; }
     if (a === "wbvpdff") { m.f = k; this._renderModal(); return; }
     if (a === "wbvpdfm") { const t = new Date(m.y, m.m + Number(k), 1); m.y = t.getFullYear(); m.m = t.getMonth(); this._renderModal(); return; }
-    const R = this._wbPdfRows(m), MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], f2 = (v) => Number(v).toFixed(2).replace(".", ",");
-    const who = m.f === "all" ? "alle Ladungen" : m.f === "biz" ? "dienstliche Ladungen" : m.f.startsWith("c:") ? "Karte " + m.f.slice(2) : m.f.slice(2), fn = `ladenachweis-${m.y}-${String(m.m + 1).padStart(2, "0")}`;
+    if (a === "wbvpdfart") { m.art = k; if (this._admin()) this._wbSave({ pdf: { ...P, art: k } }); this._renderModal(); return; }
+    const art = this._wbPdfArt(P), R = this._wbPdfRows(m), MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], f2 = (v) => Number(v).toFixed(2).replace(".", ",");
+    const who = m.f === "all" ? "alle Ladungen" : m.f === "biz" ? "dienstliche Ladungen" : m.f.startsWith("c:") ? (/^karte/i.test(m.f.slice(2)) ? "" : "Karte ") + m.f.slice(2) : m.f.slice(2), fn = `ladenachweis-${m.y}-${String(m.m + 1).padStart(2, "0")}-${{ cost: "stromkosten", erst: "erstattung", kwh: "kwh" }[art]}`;
     const save = (blob, name) => { try { const u = URL.createObjectURL(blob), el = document.createElement("a"); el.href = u; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch (e) { this._toast("Speichern nicht möglich"); } };
     if (a === "wbvpdfcsv") {
-      const rows = [["Datum", "Uhrzeit", "Fahrzeug", "Karte", "kWh", "Cent je kWh", "Betrag EUR", "Dienstlich", "Notiz", "Gemessen kWh (falls geändert)"], ...R.map((x) => { const t = new Date(x.start); return [t.toLocaleDateString("de-DE"), t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), x.veh || "", x.card || "", f2(x.kwh), f2(P.ct), f2(x.kwh * P.ct / 100), x.biz ? "ja" : "", x.note || "", x.orig != null ? f2(x.orig) : ""]; })];
+      const rows = [["Datum", "Uhrzeit", "Fahrzeug", "Karte", "kWh", ...(art === "cost" ? ["davon Sonne kWh", "davon Netz kWh", "Stromkosten EUR"] : art === "erst" ? ["Cent je kWh", "Erstattung EUR"] : []), "Dienstlich", "Notiz", "Gemessen kWh (falls geändert)"], ...R.map((x) => { const t = new Date(x.start); return [t.toLocaleDateString("de-DE"), t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), x.veh || "", x.card || "", f2(x.kwh), ...(art === "cost" ? [f2(x.pv || 0), f2(Math.max(0, x.kwh - (x.pv || 0))), f2(x.cost || 0)] : art === "erst" ? [f2(P.ct), f2(x.kwh * P.ct / 100)] : []), x.biz ? "ja" : "", x.note || "", x.orig != null ? f2(x.orig) : ""]; })];
       save(new Blob(["﻿" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }), fn + ".csv"); this._toast("Ladenachweis als CSV gespeichert"); return;
     }
     if (a === "wbvpdfprint") {
-      const kwh = R.reduce((s, x) => s + x.kwh, 0), ch = R.filter((x) => x.orig != null);
+      const Z = this._wbPdfSum(R, art, P), ch = R.filter((x) => x.orig != null);
       const rows = R.map((x) => { const t = new Date(x.start); return { date: `${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`,
-        veh: `${x.veh || ""}${x.biz ? " · dienstlich" : ""}`, card: x.card || "–", kwh: f2(x.kwh) + (x.orig != null ? "*" : ""), eur: f2(x.kwh * P.ct / 100), note: x.note || "" }; });
+        veh: `${x.veh || ""}${x.biz ? " · dienstlich" : ""}`, card: x.card || "–", kwh: f2(x.kwh) + (x.orig != null ? "*" : ""), eur: art === "kwh" ? "" : f2(this._wbPdfEur(x, art, P)), note: x.note || "" }; });
       try {
-        const bytes = this._wbPdfDoc({ title: `Ladenachweis ${MON[m.m]} ${m.y}`, sub: `${P.name ? P.name + " · " : ""}${who} · Erstattung ${f2(P.ct)} ct/kWh`, rows,
-          sum: { label: `Summe · ${R.length} ${R.length === 1 ? "Ladung" : "Ladungen"}`, kwh: f2(kwh), eur: f2(kwh * P.ct / 100) + " €" },
-          notes: [...(ch.length ? [`* Von Hand geändert. Gemessen: ${ch.map((x) => `${new Date(x.start).toLocaleDateString("de-DE")} ${f2(x.orig)} kWh`).join(", ")}.`] : []), `Gemessen an der Wallbox, erstellt mit Strom & Wärme am ${new Date().toLocaleDateString("de-DE")}.`],
+        const bytes = this._wbPdfDoc({ title: `Ladenachweis ${MON[m.m]} ${m.y}`, sub: `${P.name ? P.name + " · " : ""}${who} · ${art === "erst" ? `Erstattung ${f2(P.ct)} ct/kWh` : art === "cost" ? "tatsächliche Stromkosten" : "geladene Energie"}`, rows, eurHead: { cost: "Kosten €", erst: "Erstattung €", kwh: "" }[art],
+          sum: { label: `Summe · ${R.length} ${R.length === 1 ? "Ladung" : "Ladungen"}`, kwh: f2(Z.kwh) + (art === "kwh" ? " kWh" : ""), eur: art === "kwh" ? "" : f2(Z.eur) + " €" },
+          notes: [...(art === "cost" ? [`Davon Sonne ${f2(Z.pv)} kWh, Netz ${f2(Z.grid)} kWh${Z.grid > 0.05 ? ` · Netzstrom im Schnitt ${f2(Z.eur / Z.grid * 100)} ct/kWh` : ""}.`, "Kosten = Netzstrom × Strompreis zum Zeitpunkt des Ladens. Eigener Sonnenstrom ist mit 0 € gerechnet."] : []), ...(ch.length ? [`* Von Hand geändert. Gemessen: ${ch.map((x) => `${new Date(x.start).toLocaleDateString("de-DE")} ${f2(x.orig)} kWh`).join(", ")}.`] : []), `Gemessen an der Wallbox, erstellt mit Strom & Wärme am ${new Date().toLocaleDateString("de-DE")}.`],
           foot: `Ladenachweis ${MON[m.m]} ${m.y}${P.name ? " · " + P.name : ""}` });
         save(new Blob([bytes], { type: "application/pdf" }), fn + ".pdf"); this._toast("Ladenachweis als PDF gespeichert");
       } catch (err) { this._toast("PDF konnte nicht erstellt werden"); }

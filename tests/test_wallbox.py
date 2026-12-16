@@ -804,3 +804,10 @@ def test_no_ws_command_uses_reserved_id():
             if _re.search(r"vol\.(Required|Optional)\(\s*[\"']id[\"']", m.group(1)):
                 bad.append(f"{f.name}: {m.group(1)[:60]}")
     assert not bad, bad
+
+
+def test_ladenachweis_art():
+    """Ladenachweis: Art bleibt gespeichert; alte Einstellung mit eigenem Satz bleibt bei der Erstattung, sonst Stromkosten."""
+    art = lambda pdf: C.clean_wb({"pdf": pdf})["pdf"]["art"]  # noqa: E731
+    assert art({"ct": 0, "name": ""}) == art({"ct": 30, "name": ""}) == art(None) == art({"ct": 0, "art": "x"}) == "cost"
+    assert art({"ct": 34.36, "name": ""}) == "erst" and art({"ct": 34.36, "art": "cost"}) == "cost" and art({"ct": 0, "art": "kwh"}) == "kwh"

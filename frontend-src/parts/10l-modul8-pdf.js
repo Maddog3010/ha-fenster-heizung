@@ -31,13 +31,13 @@
   _pdfFit(s, size, max, bold) { s = String(s); if (this._pdfW(s, size, bold) <= max) return s; while (s.length > 1 && this._pdfW(s + "…", size, bold) > max) s = s.slice(0, -1); return s + "…"; }
   /* Ladenachweis: Seiten bauen */
   _wbPdfDoc(o) {
-    const { title, sub, rows, sum, foot, notes } = o, X = [40, 132, 320, 470, 555], pages = []; let ops = [], y = 0, pno = 0;
+    const { title, sub, rows, sum, foot, notes, eurHead = "Betrag €" } = o, X = [40, 132, 320, eurHead ? 470 : 551, 555], pages = []; let ops = [], y = 0, pno = 0;
     const T = (x, yy, v, s, b, c) => ops.push({ t: "text", x, y: yy, v, s, b, c }), Tr = (xr, yy, v, s, b, c) => T(xr - this._pdfW(v, s, b), yy, v, s, b, c), L = (yy, c, w) => ops.push({ t: "line", x1: 40, x2: 555, y: yy, c, w });
     const head = () => {
       ops = []; pno++; y = 800;
       if (pno === 1) { T(40, y, title, 18, true); y -= 18; T(40, y, sub, 10, false, "0.33 0.33 0.33"); y -= 26; } else { T(40, y, title + " (Fortsetzung)", 11, true); y -= 22; }
       ops.push({ t: "rect", x: 40, y: y - 5, w: 515, h: 18, c: "0.94 0.95 0.96" });
-      [["Datum", 0], ["Fahrzeug", 1], ["Karte", 2]].forEach(([t, i]) => T(X[i] + (i ? 0 : 4), y, t, 9, true)); Tr(X[3], y, "kWh", 9, true); Tr(X[4] - 4, y, "Betrag €", 9, true); y -= 20;
+      [["Datum", 0], ["Fahrzeug", 1], ["Karte", 2]].forEach(([t, i]) => T(X[i] + (i ? 0 : 4), y, t, 9, true)); Tr(X[3], y, "kWh", 9, true); if (eurHead) Tr(X[4] - 4, y, eurHead, 9, true); y -= 20;
     };
     const end = () => { T(40, 30, foot, 8, false, "0.45 0.45 0.45"); pages.push(ops); };
     head();

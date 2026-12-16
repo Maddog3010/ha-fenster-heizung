@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3b3] - 2026-12-16
+
+Beta für 2026.12.3: Der Ladenachweis in Modul 8 geht jetzt auch mit den tatsächlichen Stromkosten.
+
+### Neu
+- **Modul 8 · Ladenachweis:** Auswahl „Stromkosten“, „Erstattung“ oder „Nur kWh“, für PDF und CSV. „Stromkosten“ nimmt die Kosten aus der Ladestatistik und nennt Sonne, Netz und den Durchschnittspreis
+
+### Geändert
+- **Modul 8 · Ladenachweis:** Das Feld „Erstattung je kWh“ erscheint nur noch bei „Erstattung“. Die Auswahl wird gespeichert. Wer einen eigenen Satz eingetragen hat, bleibt bei „Erstattung“
+
+### Behoben
+- **Modul 8 · Ladenachweis:** Der Hinweis „Gespeichert werden die letzten 100 Ladungen“ war veraltet und ist entfernt. Dafür steht dort, wenn eine laufende Ladung oder Ladungen unterwegs fehlen
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3b2] - 2026-12-16
 
 Beta für 2026.12.3: Basis 2026.12.3b1 mit der Korrektur der Ladestatistik aus dem Hotfix 2026.12.2.1.
