@@ -179,3 +179,17 @@ def test_alle_loeschen_und_alter_chat_verlauf(tmp_path):
     run(sup2.async_start())
     assert sup2.tickets == [] and sup2.inst == "0123456789abcdef" and sup2.privacy == 1
     assert "msgs" not in sup2._store.data and sup2._store.data["tickets"] == []
+
+
+def test_alte_test_adresse_wird_verworfen(tmp_path):
+    S = _load()
+    sup = S.SupportChat(Hass(tmp_path))
+    sup._store.data = {"inst": "0123456789abcdef", "secret": "s" * 24, "tickets": [], "url_dev": "https://alt.workers.dev", "privacy": 1}
+    run(sup.async_start())
+    assert sup.url_dev == "" and sup.url == S.SUPPORT_URL.rstrip("/")
+    sup.url_dev = "https://neu.example.dev"
+    sup._save()
+    sup2 = S.SupportChat(Hass(tmp_path))
+    sup2._store.data = sup._store.data
+    run(sup2.async_start())
+    assert sup2.url_dev == "https://neu.example.dev", "danach bleibt eine neu gesetzte Adresse erhalten"
