@@ -94,7 +94,7 @@
     this._render();
   }
   _wbCsv() {
-    const D = (this._wbStD && this._wbStD.data) || {}, days = D.days || [];
+    const D = (this._wbStD && this._wbStD.data) || {}, days = D.sdays || D.days || [];
     if (!days.length) return this._toast("Noch keine Ladungen zum Exportieren");
     const f = (v, n) => String(Number(v || 0).toFixed(n)).replace(".", ","), rows = [["Datum", "Sonne kWh", "Netz kWh", "Gesamt kWh", "Kosten EUR", "Kosten ohne Sonne EUR", "Kilometer"]];
     days.forEach((r) => rows.push([r.d, f(r.pv, 2), f(r.grid, 2), f(r.pv + r.grid, 2), f(r.cost, 2), f(r.full, 2), f(r.km, 1)]));

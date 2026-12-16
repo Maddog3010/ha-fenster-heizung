@@ -134,7 +134,7 @@
   }
   /* ---------- Statistik ---------- */
   _tm2EvSlots(D, S, R) {
-    const days = D.days || [], MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], out = [];
+    const days = D.sdays || D.days || [], MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], out = [];
     if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), x = this._evAgg(days, a, new Date(R.d0.getFullYear(), m + 1, 1)); out.push({ l: MON[m], pv: x.pv, grid: x.grid, go: a, per: "m" }); }
     else if (S.per === "d") (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; }).reverse().forEach((x) => out.push({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.kwh - x.pv }));
     else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); out.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, go: new Date(t), per: "d" }); }
@@ -159,7 +159,7 @@
     this._wbStatLoad();
     const D = this._wbStD && this._wbStD.data, adm = this._admin();
     if (!D || D.error) return this._tm2None("chart", D ? "Die Statistik konnte gerade nicht geladen werden." : "Statistik wird geladen …");
-    const S = this._evSt(), R = this._evRange(S.per, S.at), days = D.days || [], T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
+    const S = this._evSt(), R = this._evRange(S.per, S.at), days = D.sdays || D.days || [], T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
     const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], fd = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
     const title = S.per === "d" ? R.d0.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" }) : S.per === "w" ? `${fd(R.d0)} – ${fd(new Date(R.d1 - 864e5))}` : S.per === "m" ? `${MONL[R.d0.getMonth()]} ${R.d0.getFullYear()}` : String(R.d0.getFullYear());
     const ses = (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; });

@@ -1012,6 +1012,92 @@ def prune(st: dict[str, Any], today: date) -> None:
         del st["days"][k]
 
 
+DAY_REST_KWH = 0.1  # so wenig Energie ohne Ladung an einem Tag ist Rundung und zählt nicht
+
+
+def days_by_start(days: list[dict[str, Any]], sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Tageswerte so umrechnen, dass jede Ladung ganz an dem Tag zählt, an dem sie begonnen hat – wie in der Ladungsliste.
+
+    Gespeichert wird die Energie an dem Tag, an dem sie geflossen ist. Lädt das Auto über Mitternacht, passten die Summen eines
+    Monats dadurch nicht zur Liste: Die Ladung vom 30.11. abends zählte im Dezember. Hier wird jede Ladung aus ihren Tagen
+    herausgenommen und am Starttag eingetragen. Energie ohne Ladung (Liste gelöscht, Neustart während des Ladens) bleibt an
+    ihrem Tag. Kilometer und Temperatur bleiben unverändert, die gespeicherten Werte auch."""
+    rest = {r["d"]: {**r, "veh": {n: dict(v) for n, v in r["veh"].items()}} for r in days}
+    out = {k: {**r, "pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, "veh": {n: {"kwh": 0.0, "cost": 0.0, "km": v.get("km", 0.0)} for n, v in r["veh"].items()}} for k, r in rest.items()}
+
+    def add(k: str, pv: float, grid: float, cost: float, full: float) -> None:
+        o = out.setdefault(k, {"d": k, "pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, "km": 0.0, "veh": {}})
+        o["pv"] += pv
+        o["grid"] += grid
+        o["cost"] += cost
+        o["full"] += full
+
+    def add_veh(k: str, n: str, kwh: float, cost: float) -> None:
+        v = out[k]["veh"].setdefault(n, {"kwh": 0.0, "cost": 0.0, "km": 0.0})
+        v["kwh"] += kwh
+        v["cost"] += cost
+
+    for s in sorted(sessions, key=lambda x: _ts(x["start"]) or 0):
+        try:
+            a = datetime.fromisoformat(s["start"])
+            b = datetime.fromisoformat(s["last"]) if s.get("last") else a + timedelta(minutes=float(s.get("min") or 0))
+            n = min(60, max(0, (b.date() - a.date()).days))
+        except (TypeError, ValueError):
+            continue
+        k0 = a.date().isoformat()
+        span = [k for k in ((a.date() + timedelta(days=i)).isoformat() for i in range(n + 1)) if k in rest]
+        if not span:
+            continue  # älter als die gespeicherten Tage
+        kwh, cost = float(s["kwh"]), float(s["cost"])
+        pv = min(kwh, float(s["pv"]))
+        need, full, got = {"pv": pv, "grid": kwh - pv}, 0.0, 0.0
+        for first in (True, False):  # zweiter Durchgang: Sonnenanteil von Hand geändert, Energie steht unter der anderen Quelle
+            for k in span:
+                r = rest[k]
+                for q in ("pv", "grid"):
+                    src = q if first else ("grid" if q == "pv" else "pv")
+                    t, e = min(need[q], r[src]), r["pv"] + r["grid"]
+                    if t <= 0:
+                        continue
+                    f = r["full"] * t / e
+                    r[src] -= t
+                    r["full"] -= f
+                    need[q] -= t
+                    full += f
+                    got += t
+        left = cost
+        for k in span:
+            t = min(left, rest[k]["cost"])
+            rest[k]["cost"] -= t
+            left -= t
+        add(k0, pv, kwh - pv, cost, full * kwh / got if got > 0.001 else cost)
+        veh = s.get("veh") or UNKNOWN
+        left, left_c = kwh, cost
+        for own in (True, False):  # erst das Fahrzeug der Ladung, dann Gast/Unbekannt und andere
+            for k in span:
+                for m in sorted(rest[k]["veh"], key=lambda x: (x not in ("Gastfahrzeug", UNKNOWN), x)):
+                    if (m == veh) is not own:
+                        continue
+                    v = rest[k]["veh"][m]
+                    t = min(left, v["kwh"])
+                    if t <= 0:
+                        continue
+                    c = min(left_c, v["cost"])
+                    v["kwh"] -= t
+                    v["cost"] -= c
+                    left -= t
+                    left_c -= c
+        add_veh(k0, veh, kwh, cost)
+    for k, r in rest.items():
+        if r["pv"] + r["grid"] >= DAY_REST_KWH:
+            add(k, r["pv"], r["grid"], r["cost"], r["full"])
+            for m, v in r["veh"].items():
+                if v["kwh"] >= DAY_REST_KWH:
+                    add_veh(k, m, v["kwh"], v["cost"])
+    return [{**r, "pv": round(r["pv"], 3), "grid": round(r["grid"], 3), "cost": round(r["cost"], 4), "full": round(r["full"], 4),
+             "veh": {m: {**v, "kwh": round(v["kwh"], 3), "cost": round(v["cost"], 4)} for m, v in r["veh"].items()}} for _k, r in sorted(out.items())]
+
+
 def stats_view(st: dict[str, Any]) -> dict[str, Any]:
     days = [{"d": k, "pv": round(v["pv"], 3), "grid": round(v["grid"], 3), "cost": round(v["cost"], 4), "full": round(v["full"], 4), "km": round(v.get("km", 0.0), 1),
              **({"t": round(v["tsum"] / v["tw"], 1)} if v.get("tw") else {}),
@@ -1021,7 +1107,9 @@ def stats_view(st: dict[str, Any]) -> dict[str, Any]:
     if o and o["kwh"] >= 0.05:
         ses.insert(0, {**({"card": o["card"]} if o.get("card") else {}), "start": o["start"], "min": 0.0, "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), "running": True,
                     **({"odo": round(o["odo"], 1)} if o.get("odo") is not None else {})})
-    out = {"days": days, "sessions": ses[:KEEP_SESSIONS]}
+    # days: Energie am Tag, an dem sie geflossen ist („Heute“) · sdays: jede Ladung am Starttag (Ladestatistik, passt zur Liste)
+    run = [{**ses[0], "last": o.get("last")}, *ses[1:]] if ses and ses[0].get("running") else ses
+    out = {"days": days, "sdays": days_by_start(days, run), "sessions": ses[:KEEP_SESSIONS]}
     j = st.get("odojump")
     if j:
         try:

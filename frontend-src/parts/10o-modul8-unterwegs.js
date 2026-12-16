@@ -22,9 +22,10 @@
   }
   _wbAwEur(v) { return `${num(v, 2)} €`; }
   _wbAwaySec() { return `<h3 class="awh">${ic("car", 18)} Ladung unterwegs eintragen <small class="mut">zählt in der Ladestatistik mit</small></h3>${this._wbAwayPage(true)}`; }
-  /* Eigene Einträge in die Ladestatistik einrechnen: Tage und Ladungen als Kopie, die Serverdaten bleiben unverändert */
+  /* Eigene Einträge in die Ladestatistik einrechnen: Tage und Ladungen als Kopie, die Serverdaten bleiben unverändert.
+     sdays: jede Ladung zählt am Starttag, damit Kacheln, Balken, Karten und Liste dieselbe Summe zeigen */
   _wbAwMerge(D) {
-    const rows = this._wbAwD().rows, days = (D.days || []).map((r) => ({ ...r, veh: { ...(r.veh || {}) } })), idx = {};
+    const rows = this._wbAwD().rows, days = (D.sdays || D.days || []).map((r) => ({ ...r, veh: { ...(r.veh || {}) } })), idx = {};
     days.forEach((r) => { idx[r.d] = r; });
     rows.forEach((w) => {
       const r = idx[w.d] || (idx[w.d] = (days.push({ d: w.d, pv: 0, grid: 0, cost: 0, full: 0, km: 0, veh: {} }), days[days.length - 1]));

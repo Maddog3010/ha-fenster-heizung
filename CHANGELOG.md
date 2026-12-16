@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.1] - 2026-12-16
+
+Hotfix für Stabil 2026.12.2: Die Ladestatistik in Modul 8 zeigt in Kacheln und Liste dieselbe Summe.
+
+### Geändert
+- **Modul 8 · Ladestatistik:** Eine Ladung über Mitternacht zählt ganz an dem Tag, an dem sie begonnen hat. Das gilt für Kacheln, Balken, Fahrzeuge, Kilometer-Verbrauch, CSV-Export und Tablet-Modus. „Heute“ im Reiter Laden zählt weiter den Strom, der heute geflossen ist
+- **Modul 8 · Energie ohne Ladung:** Enthalten Woche, Monat oder Jahr Strom, der in keiner Ladung der Liste steht, nennt die Statistik jetzt die Menge
+
+### Behoben
+- **Modul 8 · Kosten und Menge im Monat:** Die Kacheln passten nicht zur Summe der Liste, wenn eine Ladung über den Monatswechsel lief. Eine Ladung vom 30.11. nachts zählte im Dezember mit
+
+### Hinweise
+- Gespeicherte Werte ändern sich nicht, auch frühere Monate werden neu dargestellt. Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.2] - 2026-12-15
 
 Stabile Version mit den Neuerungen aus den Betas 2026.12.2b1 bis b45. Dazu gehört alles aus den Hotfixes 2026.12.1.1 bis 2026.12.1.11, die schon in Stabil stecken.
