@@ -385,6 +385,87 @@ def test_ha_adapter_without_switch_cannot_stop():
         pass
 
 
+def _night(st, start, kwh, before, ct, card="", veh="BYD", pv=0.0):
+    """Ladung mit „before“ kWh vor und dem Rest nach Mitternacht buchen (Tageswerte wie add_energy, Ladung in der Liste)."""
+    a = datetime.fromisoformat(start)
+    for day, k in ((a.date(), before), (a.date() + timedelta(days=1), kwh - before)):
+        if k > 0:
+            d, g = P._day(st, day.isoformat()), k * (1 - pv)
+            d["pv"] += k * pv
+            d["grid"] += g
+            d["cost"] += g * ct / 100
+            d["full"] += k * ct / 100
+            v = d["veh"].setdefault(veh, {"kwh": 0.0, "cost": 0.0})
+            v["kwh"] += k
+            v["cost"] += g * ct / 100
+    st["sessions"].insert(0, {"start": start, "min": 500.0 if before < kwh else 60.0, "veh": veh, "kwh": kwh, "pv": round(kwh * pv, 3), "cost": round(kwh * (1 - pv) * ct / 100, 4)})
+
+
+def _msum(rows, m, f):
+    return sum(f(r) for r in rows if r["d"].startswith(m))
+
+
+def test_stats_month_matches_list_over_midnight():
+    """Meldung 16.12.2026: Kachel 79,59 €, Summe der Liste 68,89 € – die Nachtladung vom 30.11. zählte im Dezember."""
+    st = P.clean_stats({})
+    _night(st, "2026-11-30T20:40:00+01:00", 28.3, 0.0, 37.8)
+    _night(st, "2026-12-01T17:16:00+01:00", 19.9, 0.2, 37.3)
+    _night(st, "2026-12-05T13:18:00+01:00", 3.7, 3.7, 37.0, pv=0.99)
+    _night(st, "2026-12-12T10:13:00+01:00", 11.4, 11.4, 38.7, pv=0.04)
+    _night(st, "2026-12-12T21:54:00+01:00", 10.0, 1.6, 33.3)
+    _night(st, "2026-12-13T21:41:00+01:00", 13.9, 0.1, 37.2)
+    P._day(st, "2026-12-01")["km"] = 62.0
+    v = P.stats_view(st)
+    dec = [s for s in v["sessions"] if s["start"].startswith("2026-12")]
+    assert round(_msum(v["days"], "2026-12", lambda r: r["cost"]) - sum(s["cost"] for s in dec), 2) == 10.7  # so war es vorher
+    for m in ("2026-11", "2026-12"):
+        ses = [s for s in v["sessions"] if s["start"].startswith(m)]
+        assert abs(_msum(v["sdays"], m, lambda r: r["cost"]) - sum(s["cost"] for s in ses)) < 0.005
+        assert abs(_msum(v["sdays"], m, lambda r: r["pv"] + r["grid"]) - sum(s["kwh"] for s in ses)) < 0.01
+        assert abs(_msum(v["sdays"], m, lambda r: r["pv"]) - sum(s["pv"] for s in ses)) < 0.01
+        assert abs(_msum(v["sdays"], m, lambda r: r["veh"].get("BYD", {}).get("kwh", 0)) - sum(s["kwh"] for s in ses)) < 0.01
+    tot = lambda rows, f: sum(r[f] for r in rows)  # noqa: E731 – insgesamt geht nichts verloren
+    for f in ("pv", "grid", "cost", "full", "km"):
+        assert abs(tot(v["days"], f) - tot(v["sdays"], f)) < 0.02, f
+    assert next(r for r in v["sdays"] if r["d"] == "2026-12-01")["km"] == 62.0
+
+
+def test_stats_by_start_keeps_unlisted_energy_and_storage():
+    """Energie ohne Ladung bleibt an ihrem Tag; die gespeicherten Tageswerte ändern sich durch die Ansicht nicht."""
+    import copy
+    st = P.clean_stats({})
+    _night(st, "2026-12-01T21:00:00+01:00", 10.0, 3.0, 30.0)
+    d = P._day(st, "2026-12-02")
+    d["grid"] += 5.0
+    d["cost"] += 2.0
+    d["full"] += 2.0
+    d["veh"]["BYD"]["kwh"] += 5.0
+    d["veh"]["BYD"]["cost"] += 2.0
+    old = copy.deepcopy(st)
+    s = {r["d"]: r for r in P.stats_view(st)["sdays"]}
+    assert st == old
+    assert (s["2026-12-01"]["grid"], s["2026-12-01"]["cost"]) == (10.0, 3.0)
+    assert (s["2026-12-02"]["grid"], s["2026-12-02"]["cost"], s["2026-12-02"]["veh"]["BYD"]["kwh"]) == (5.0, 2.0, 5.0)
+    P.sessions_clear(st, "list")
+    v = P.stats_view(st)
+    assert [(r["pv"], r["grid"], r["cost"]) for r in v["sdays"]] == [(r["pv"], r["grid"], r["cost"]) for r in v["days"]]
+
+
+def test_stats_by_start_running_and_edited():
+    """Laufende Ladung zählt am Starttag („last“ statt Dauer), bearbeitete Kosten gelten wie in der Liste."""
+    st = P.clean_stats({})
+    _night(st, "2026-12-15T20:53:00+01:00", 12.3, 0.1, 31.2)
+    st["sessions"].clear()
+    st["open"] = {"start": "2026-12-15T20:53:00+01:00", "last": "2026-12-16T05:10:00+01:00", "kwh": 12.3, "pv": 0.0, "cost": 3.8376, "veh": "BYD"}
+    v = P.stats_view(st)
+    s = {r["d"]: r for r in v["sdays"]}
+    assert abs(s["2026-12-15"]["grid"] - 12.3) < 0.01 and s["2026-12-16"]["grid"] == 0 and s["2026-12-16"]["cost"] == 0
+    assert "last" not in v["sessions"][0]
+    P.close_session(st)
+    P.session_edit(st, "2026-12-15T20:53:00+01:00", {"cost": 1.0}, datetime.fromisoformat("2026-12-16T08:00:00+01:00"))
+    assert abs(_msum(P.stats_view(st)["sdays"], "2026-12", lambda r: r["cost"]) - 1.0) < 0.005
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
