@@ -162,7 +162,7 @@
     const gr = { meer: "linear-gradient(135deg,#0f766e,#2dd4bf 55%,#38bdf8)", abend: "linear-gradient(135deg,#7f1d1d,#db2777 60%,#f9a8d4)", polar: "linear-gradient(135deg,#134e4a,#6366f1 70%,#a78bfa)", glut: "linear-gradient(135deg,#78350f,#f59e0b 70%,#fde68a)" }[P.grad] || "";
     const med = st === "off" ? "" : this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[st] || "heart", 26);
     const nm = esc(s.name || "du");
-    return `<div class="lgt lgprev" style="--c:#a78bfa"><h4>So sieht dein Kopf aus</h4><div class="lgpv" style="${gr ? "background:" + gr : ""}"><span class="lgpvl"><b>STROM &amp; WÄRME</b><i>Start</i></span><span class="lgpvr">${med}<em>Hallo ${nm}</em></span></div><small class="lgwn">Live-Vorschau: Abzeichen und Verlauf ändern sich sofort, wenn du sie unten wählst.</small></div>`;
+    return `<div class="lgt lgprev" style="--c:#a78bfa"><h4>So sieht dein Kopf aus</h4><div class="lgpv" data-act="lgxprev" data-g="${esc(P.grad || "none")}" style="${gr ? "background:" + gr : ""}"><span class="lgpvl"><b>STROM &amp; WÄRME</b><i>Start</i></span><span class="lgpvr">${med}<em>Hallo ${nm}</em></span></div><small class="lgwn">Live-Vorschau: Abzeichen und Verlauf ändern sich sofort, wenn du sie unten wählst.</small></div>`;
   }
   /* Farbverlauf-Muster und Uhr-Stile mit Vorschau (Desktop) */
   _lgLookKarten(C) {

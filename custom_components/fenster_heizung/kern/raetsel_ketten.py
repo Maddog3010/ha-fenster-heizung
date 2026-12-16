@@ -59,7 +59,7 @@ def norm(x: str) -> str:
 
 
 def neu() -> dict[str, Any]:
-    return {"teil": 0, "ts": 0.0, "fehl": 0, "sperre": 0.0, "hinweise": 0, "fertig": False, "zw": {"a": 0, "b": 0, "c": 0}, "fehler_gesamt": 0, "wk": 0, "start": 0.0, "sup": False, "weg": "", "vit": False}
+    return {"teil": 0, "ts": 0.0, "fehl": 0, "sperre": 0.0, "hinweise": 0, "fertig": False, "zw": {"a": 0, "b": 0, "c": 0}, "fehler_gesamt": 0, "wk": 0, "start": 0.0, "sup": False, "weg": "", "vit": False, "fz": [], "bt": 0, "v": 2}
 
 
 def sauber(raw: Any) -> dict[str, Any]:
@@ -74,6 +74,10 @@ def sauber(raw: Any) -> dict[str, Any]:
         z["fertig"] = raw.get("fertig") is True
         z["sup"] = raw.get("sup") is True
         z["vit"] = raw.get("vit") is True
+        z["v"] = raw.get("v") if raw.get("v") == 2 else 0
+        z["bt"] = max(0, min(int(raw["bt"]), 10_000_000)) if isinstance(raw.get("bt"), int) and not isinstance(raw.get("bt"), bool) else 0
+        fz = raw.get("fz")
+        z["fz"] = [norm(x)[:12] for x in fz[:3] if norm(x)] if isinstance(fz, list) else []
         z["weg"] = raw.get("weg") if raw.get("weg") in ("k", "w") else ""
         zw = raw.get("zw")
         if isinstance(zw, dict):
@@ -81,23 +85,101 @@ def sauber(raw: Any) -> dict[str, Any]:
     return z
 
 
+# ------------------------------------------------------------------ Logbuch (R2) nach Konzept: sechs Teile an sechs Orten
+R2_FARBEN = {"meer": ("Türkis", "Himmelblau"), "polar": ("Indigo", "Violett"), "abend": ("Dunkelrot", "Rosa")}
+R2_KUEHL = ("meer", "polar")
+
+
+def r2_wort(seed: int) -> str:
+    """Das fehlende Wort des Logbuchs (aus der Hauszahl)."""
+    return wort(seed, "r2w")
+
+
+def r2_teile(w: str) -> tuple[str, str, str]:
+    """Das Wort in drei Stücke: eines aus dem Verlauf, eines aus dem Bild (verschlüsselt), eines aus der Fußnote."""
+    n = len(w)
+    i1 = max(1, n // 3)
+    i2 = max(i1 + 1, (2 * n) // 3)
+    return w[:i1], w[i1:i2], w[i2:]
+
+
+def r2_tagesfarben(seed: int, tag_n: int) -> tuple[str, str]:
+    """Die Tagesfarbe wechselt täglich: eine kühle und eine warme Lösung (beide gelten)."""
+    return R2_KUEHL[_h(seed, f"r2k{tag_n}") % 2], "abend"
+
+
+def r2_vers(seed: int, tag_n: int) -> str:
+    k, w = r2_tagesfarben(seed, tag_n)
+    (a, b), (c, d) = R2_FARBEN[k], R2_FARBEN[w]
+    return (f"Der Support antwortet mit einem Vers: „Zwei Wege hat die Nacht heut’ Abend. Kühl in {a} und {b}, oder warm in {c} und {d}. "
+            "Gib dem Kopf den Verlauf, den du wählst, und tippe die Vorschau an.“")
+
+
+def r2_abend(stunde: int) -> bool:
+    return 17 <= stunde < 23
+
+
+def r2_frei(st: dict[str, Any], a: dict[str, Any], ctx: dict[str, Any], jetzt: float, stunde: int) -> tuple[bool, float]:
+    """(frei, Wartezeit in Sekunden). Bild erst am Folgetag, Fußnote nur abends."""
+    if a.get("tag") and int(ctx.get("tag_n", 0)) <= int(st.get("bt", 0)):
+        return False, float(ctx.get("bis_mitternacht", 3600)) or 3600.0
+    if a.get("nur") == "abend" and not r2_abend(stunde):
+        return False, 0.0
+    return True, 0.0
+
+
+def r2_aktion(st: dict[str, Any], seed: int, ctx: dict[str, Any], jetzt: float, stunde: int, akt: str, wert: str = "") -> dict[str, Any]:
+    """Die Handlungen des Logbuchs: Support (Wort), Farbe (Vorschau), Bild (erzeugen), Notiz (ins Logbuch schreiben)."""
+    af = aufgaben("r2", seed, ctx)
+    if st["fertig"] or st["teil"] >= len(af) or af[st["teil"]]["akt"] != akt:
+        return {"ok": False, "code": "nicht_jetzt"}
+    a = af[st["teil"]]
+    if st["sperre"] > jetzt:
+        return {"ok": False, "code": "sperre", "sperre": int(st["sperre"] - jetzt)}
+    if not r2_frei(st, a, ctx, jetzt, stunde)[0]:
+        return {"ok": False, "code": "nicht_jetzt"}
+    neu_e = [a["erfolg"]] if a.get("erfolg") else []
+    ww = r2_wort(seed)
+    p1, p2, p3 = r2_teile(ww)
+    code = "weiter"
+    if akt == "support":
+        if norm(wert) != norm(wort(seed, "r2a")):
+            return _sperre(st, jetzt)
+        code = "antwort"
+    elif akt == "farbe":
+        k, w = r2_tagesfarben(seed, int(ctx.get("tag_n", 0)))
+        g = str(wert or "").strip().lower()
+        if g not in (k, w):
+            return {"ok": False, "code": "nichts"}
+        st["weg"] = "k" if g == k else "w"
+        st["fz"].append(p1)
+        code = "farbe"
+    elif akt == "bild":
+        st["bt"] = int(ctx.get("tag_n", 0))
+        code = "bild"
+    elif akt == "notiz":
+        st["fz"].append(a["zeile"])
+        code = "notiz"
+    st["teil"] += 1
+    st["sup"], st["ts"], st["fehl"] = False, jetzt, 0
+    return {"ok": True, "code": code, "neu": neu_e, "fz": list(st["fz"])}
+
+
 # ------------------------------------------------------------------ Aufgaben je Kette
 # Eine Aufgabe: dict(id, text, antworten (Menge erlaubter Wörter), wartet (Stunden nach der letzten Lösung), nur (None|"nacht"), erfolg (id|None))
 def aufgaben(kette: str, seed: int, ctx: dict[str, Any]) -> list[dict[str, Any]]:
     if kette == "r2":
-        w1, w2, w3 = wort(seed, "r2a"), wort(seed, "r2b"), wort(seed, "r2c")
-        w3b = wort(seed, "r2d")
-        if w3b == w3:
-            w3b = WOERTER[(WOERTER.index(w3) + 1) % len(WOERTER)]
+        w1, ww = wort(seed, "r2a"), r2_wort(seed)
+        p1, p2, p3 = r2_teile(ww)
         k = int(ctx.get("spitzen", 3)) or 3
-        zeilen = " · ".join(ZEILEN[c] for c in w2)
-        n = str(int(ctx.get("erfolge", 0)))
+        zeilen = " · ".join(ZEILEN[c] for c in w1)
         return [
-            {"id": "r2-1", "ort": "neu", "text": f"Logbuch, erste Zeile: „{caesar(w1, k)}“. Das Haus hat jeden Buchstaben um die Zahl der Spitzen verschoben.", "antw": {w1}, "wartet": 0, "nur": None, "erfolg": "zeile_fuer_zeile"},
-            {"id": "r2-2", "ort": "support", "text": f"Zweite Seite: {zeilen}. Das Haus verbirgt etwas am Anfang jeder Zeile.", "antw": {w2}, "wartet": 12, "nur": None, "erfolg": None},
-            {"id": "r2-3", "ort": "aussehen", "text": f"Dritte Seite, nur nachts lesbar, in zwei Fassungen. Kühl: „{anagramm(w3, seed)}“. Warm: „{anagramm(w3b, seed + 1)}“. Die Buchstaben sind durcheinander. Schreibe eines der beiden fehlenden Wörter.", "antw": {w3, w3b}, "wartet": 24, "nur": "nacht", "erfolg": "das_fehlende_wort"},
-            {"id": "r2-4", "ort": "bilder", "text": f"Vierte Seite: Wie viele Erfolge zählt dein Haus heute? Schreibe die Zahl rückwärts.", "antw": {n[::-1]}, "wartet": 24, "nur": None, "erfolg": None, "zahl": True},
-            {"id": "r2-5", "ort": "extras", "text": "Letzte Seite: Die ersten Buchstaben der drei Wörter, die du gefunden hast – in der Reihenfolge, in der du sie fandest.", "antw": {w1[0] + w2[0] + w3[0], w1[0] + w2[0] + w3b[0]}, "wartet": 12, "nur": None, "erfolg": "logbuch_geschlossen"}]
+            {"id": "r2-1", "ort": "neu", "text": f"Im Logbuch stehen Zeilen, die nicht in die Neuigkeiten gehören: {zeilen}. Das Haus verbirgt etwas am Anfang jeder Zeile. Wer das Wort kennt, sagt es dem Support.", "antw": {w1}, "wartet": 0, "nur": None, "erfolg": "zeile_fuer_zeile", "akt": "support"},
+            {"id": "r2-2", "ort": "support", "text": r2_vers(seed, int(ctx.get("tag_n", 0))), "antw": set(), "wartet": 0, "nur": None, "erfolg": None, "akt": "farbe"},
+            {"id": "r2-3", "ort": "bilder", "text": "Die Vorschau erzeugt ein Bild. Am Rand steht eine Zeile – aber sie ist erst morgen zu lesen.", "antw": set(), "wartet": 0, "nur": None, "erfolg": None, "akt": "bild"},
+            {"id": "r2-4", "ort": "bilder", "text": "Das Bild von gestern. Am Rand steht eine verschlüsselte Zeile: jeder Buchstabe ist um die Zahl der Spitzen verschoben.", "antw": set(), "wartet": 0, "nur": None, "erfolg": None, "akt": "notiz", "tag": True, "zeile": caesar(p2, k)},
+            {"id": "r2-5", "ort": "extras", "text": "Ein Extra trägt eine Fußnote, solange es „wartet“. Sie steht nur am Abend da.", "antw": set(), "wartet": 0, "nur": "abend", "erfolg": None, "akt": "notiz", "zeile": p3},
+            {"id": "r2-6", "ort": None, "text": "Letzte Seite: Im Logbuch fehlt ein Wort. Setze es aus den Teilen ein, die du notiert hast.", "antw": {ww}, "wartet": 0, "nur": None, "erfolg": "logbuch_geschlossen", "akt": "antwort", "eingabe": True}]
     if kette == "r3":
         wk = int(ctx.get("wk", 0))
         kw = wort(seed, "r3k" + (f"w{wk}" if wk else ""))
@@ -147,17 +229,8 @@ def tick_r3(st: dict[str, Any], wk: int) -> None:
 
 
 def support_frage(st: dict[str, Any], seed: int, ctx: dict[str, Any], jetzt: float, stunde: int, eingabe: str) -> dict[str, Any]:
-    """Logbuch Teil 2: Das Wort aus Teil 1 an den Support schreiben. Der Support antwortet dann mit dem Vers (Fundstück)."""
-    if st["fertig"] or st["teil"] != 1:
-        return {"ok": False, "code": "nicht_jetzt"}
-    if st["sperre"] > jetzt:
-        return {"ok": False, "code": "sperre", "sperre": int(st["sperre"] - jetzt)}
-    if not kette_info("r2", st, seed, ctx, jetzt, stunde).get("frei"):
-        return {"ok": False, "code": "nicht_jetzt"}
-    if norm(eingabe) != norm(wort(seed, "r2a")):
-        return _sperre(st, jetzt)
-    st["sup"], st["fehl"] = True, 0
-    return {"ok": True, "code": "antwort"}
+    """Logbuch Teil 1→2: Das Wort aus den Zeilen an den Support schreiben. Der Support antwortet dann mit dem Vers (Fundstück am Support)."""
+    return r2_aktion(st, seed, ctx, jetzt, stunde, "support", eingabe)
 
 
 def reise_fenster(j) -> float | None:
@@ -241,6 +314,21 @@ def kette_info(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], j
     if i >= len(af):
         return info
     a = af[i]
+    if kette == "r2":
+        frei, warte = r2_frei(st, a, ctx, jetzt, stunde)
+        info.update(frei=frei, warte=int(warte), nur=a["nur"], ort=a.get("ort"), fz=list(st["fz"]), eingabe=bool(a.get("eingabe")))
+        if a.get("eingabe"):   # Teil 6: das fehlende Wort, Hinweise nach 24 h und 72 h
+            n = st["hinweise"]
+            info["hinweis_n"] = n
+            info["hinweis_in"] = int(max(0, st["ts"] + (24 if n == 0 else 72) * H - jetzt)) if n < 2 else None
+            info["text"] = a["text"]
+        elif frei:
+            info["text"] = f"Such in „{ORTE[a['ort']]}“. Dort liegt der nächste Teil."
+        elif a.get("tag"):
+            info["text"] = "Das Bild ist noch nicht fertig. Es zeigt sich morgen."
+        else:
+            info["text"] = "Diese Fußnote zeigt sich nur am Abend (ab 17 Uhr)."
+        return info
     if kette == "r4":   # Jeden Tag ab 8 Uhr ein Teil; Tag 7 bis 24 Uhr. Außerhalb der Woche ruht die Reise.
         s = st["start"]
         info["ort"], info["nur"], info["tag"] = a.get("ort"), None, 0
@@ -283,6 +371,30 @@ def _fund_r3(st: dict[str, Any], seed: int, ctx: dict[str, Any], ort: str) -> li
     return out
 
 
+def _fund_r2(st: dict[str, Any], seed: int, ctx: dict[str, Any], jetzt: float, stunde: int, ort: str) -> list[dict[str, Any]]:
+    """Logbuch: was an diesem Ort liegt. Nur der Teil, bei dem die Kette gerade steht."""
+    af = aufgaben("r2", seed, ctx)
+    i = st["teil"]
+    if st["fertig"] or i >= len(af):
+        return []
+    a = af[i]
+    f = {"kette": "r2", "name": KNAME["r2"]}
+    frei = r2_frei(st, a, ctx, jetzt, stunde)[0]
+    if i == 0 and ort == "support":
+        return [{**f, "text": "Das Logbuch wartet auf ein Wort. Schreibe es an den Support.", "art": "eingabe", "aktion": "support"}]
+    if a.get("ort") != ort or not frei:
+        return []
+    if i == 0 or i == 1:
+        return [{**f, "text": a["text"]}]
+    if i == 2:
+        return [{**f, "text": a["text"], "art": "bild", "aktion": "bild"}]
+    if i == 3:
+        return [{**f, "text": a["text"], "art": "bildzeile", "aktion": "notiz", "zeile": a["zeile"]}]
+    if i == 4:
+        return [{**f, "text": a["text"], "art": "notiz", "aktion": "notiz", "zeile": a["zeile"]}]
+    return []
+
+
 def fundstueck(ketten: dict[str, dict[str, Any]], seed: int, ctx: dict[str, Any], jetzt: float, stunde: int, ort: str) -> list[dict[str, str]]:
     """Was an einem Ort gerade liegt: nur der Text der aktuellen Aufgabe, nur wenn sie frei ist. Nichts, was eine Lösung verrät."""
     out: list[dict[str, str]] = []
@@ -291,6 +403,9 @@ def fundstueck(ketten: dict[str, dict[str, Any]], seed: int, ctx: dict[str, Any]
     for k, st in ketten.items():
         if k == "r3":
             out += _fund_r3(st, seed, ctx, ort)
+            continue
+        if k == "r2":
+            out += _fund_r2(st, seed, ctx, jetzt, stunde, ort)
             continue
         if st["fertig"]:
             continue
@@ -364,14 +479,16 @@ def antwort(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], jetz
     if st["teil"] >= len(af) or not info.get("frei"):
         return {"ok": False, "code": "nicht_jetzt"}
     a = af[st["teil"]]
+    if kette == "r2" and not a.get("eingabe"):
+        return {"ok": False, "code": "nicht_jetzt"}
     if e not in {norm(x) for x in a["antw"]} and not (a.get("zahl") and "".join(c for c in str(eingabe) if c.isdigit()) in a["antw"]):
         return _sperre(st, jetzt)
-    if kette == "r2" and a["id"] == "r2-3":
-        st["weg"] = "k" if e == norm(wort(seed, "r2c")) else "w"
     st["teil"] += 1
     st["sup"] = False
     st["ts"], st["fehl"] = jetzt, 0
     neu_e = [a["erfolg"]] if a.get("erfolg") else []
+    if kette == "r2":
+        neu_e.insert(0, "das_fehlende_wort")
     if st["teil"] >= len(af) and kette != "r3":
         st["fertig"] = True
         if kette == "r4":
@@ -390,5 +507,12 @@ def hinweis(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], jetz
     if kette == "r3":
         return {"ok": False, "code": "kein_hinweis"}
     a = aufgaben(kette, seed, ctx)[st["teil"]]
+    if kette == "r2":
+        n = st["hinweise"]
+        if not a.get("eingabe") or n >= 2 or jetzt < st["ts"] + (24 if n == 0 else 72) * H:
+            return {"ok": False, "code": "nicht_jetzt"}
+        w = r2_wort(seed)
+        st["hinweise"] += 1
+        return {"ok": True, "code": "hinweis", "text": f"Das fehlende Wort hat {len(w)} Buchstaben." if n == 0 else f"Das fehlende Wort endet auf „{w[-1]}“."}
     st["hinweise"] += 1
     return {"ok": True, "code": "hinweis", "buchstabe": sorted(a["antw"])[0][0]}

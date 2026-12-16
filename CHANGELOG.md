@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n5] - 2026-12-16
+
+NEXT für 2026.12.3: Das Logbuch (Rätselkette) ist nach dem Konzept neu gebaut.
+
+### Geändert
+- **Logbuch · sechs Teile:** Neu für dich (auffällige Zeilen, die Anfangsbuchstaben zählen), Support (das Wort senden, Antwort als Vers, eine Antwort pro Tag), Abzeichen & Aussehen (die zwei Farben aus dem Vers im Verlauf einstellen und die Vorschau antippen), Meine Bilder (verschlüsselte Zeile im Bildrand, erst am Folgetag lesbar), Extras (Fußnote nur abends von 17 bis 23 Uhr) und zuletzt das fehlende Wort im Logbuch
+- **Logbuch · zwei Wege:** Der Vers nennt je nach Tag kühle oder warme Farben, beide Wege führen zum Ziel und enden mit einem anderen Schlusssatz
+- **Logbuch · Hinweise:** Der erste Hinweis zeigt sich nach 24 Stunden, der zweite nach 72 Stunden
+- **Logbuch · Funde:** Jeder Fund lässt sich per Knopf ins Logbuch schreiben und steht auf der Karte unter „Im Logbuch notiert“
+
+### Hinweise
+- Ein begonnenes, noch nicht gelöstes Logbuch beginnt neu. Ein gelöstes bleibt gelöst
+- Nur Sponsor Max. Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3n4] - 2026-12-16
 
 NEXT für 2026.12.3: Der Ladenachweis in Modul 8 geht jetzt auch mit den tatsächlichen Stromkosten.

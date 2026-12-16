@@ -79,6 +79,8 @@ class ErfolgeManager:
             self.max_lauf = {"tage": int(ml.get("tage", 0)), "zuletzt": str(ml.get("zuletzt") or "")[:10]} if isinstance(ml, dict) else self.max_lauf
             kt = d.get("ketten")
             self.ketten = {k: RK.sauber(kt.get(k) if isinstance(kt, dict) else None) for k in ("r2", "r3", "r4")}
+            if self.ketten["r2"]["v"] != 2 and not self.ketten["r2"]["fertig"]:   # Logbuch nach Konzept (6 Teile): ein altes, unfertiges Logbuch beginnt neu
+                self.ketten["r2"] = RK.neu()
             mg = d.get("mengen")
             self.mengen = {k: [x for x in v if isinstance(x, str)][:300] for k, v in mg.items() if k in {m[0] for m in MENGEN.values()} and isinstance(v, list)} if isinstance(mg, dict) else {}
             ev = d.get("ev_tage")
@@ -351,7 +353,9 @@ class ErfolgeManager:
     def _ketten_ctx(self) -> dict[str, Any]:
         erreicht = sum(1 for e in ERFOLGE if self.stand.get(e["id"], {}).get("s", 0) > 0)
         snap = self._sponsor()
-        return {"spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max"),
+        jetzt = dt_util.now()
+        mitternacht = (jetzt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).timestamp() - jetzt.timestamp()
+        return {"tag_n": jetzt.toordinal(), "bis_mitternacht": int(mitternacht) + 1, "spitzen": RL.spitzen(self.seed) if self.seed else 3, "erfolge": erreicht, "max": bool(snap.get("active") and snap.get("tier") == "max"),
                 "wstart": RK.woche_start(dt_util.now()), "pv": self.zaehler.get("pv_kwh", 0.0) > 0, "heiz": True, "auto": self._hat_wallbox()}
 
     def _hat_wallbox(self) -> bool:
@@ -380,6 +384,14 @@ class ErfolgeManager:
         ctx = self._ketten_ctx()
         if aktion == "support":
             r = RK.support_frage(self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour, wert[:24]) if kette == "r2" else {"ok": False, "code": "nicht_jetzt"}
+            for gid in r.get("neu", []):
+                self._finde(gid)
+            self._save()
+            return r
+        if aktion in ("farbe", "bild", "notiz"):   # Logbuch: Verlauf prüfen, Bild erzeugen, Fund ins Logbuch schreiben
+            r = RK.r2_aktion(self.ketten[kette], self.seed, ctx, j.timestamp(), j.hour, aktion, wert[:24]) if kette == "r2" else {"ok": False, "code": "nicht_jetzt"}
+            for gid in r.get("neu", []):
+                self._finde(gid)
             self._save()
             return r
         if aktion == "vitrine":

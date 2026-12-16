@@ -21,7 +21,7 @@
     return `<div class="lgmondz"><button class="lgmond${key ? " on" : ""}" data-act="lgxmond" aria-label="Mond">${this._gx("moon", 22, { on: !!key, lvl: 60 })}</button></div>`;
   }
   _lgRaetselMsg(r) {
-    const m = { nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt.", falsch_vitrine: "Die Reihenfolge in der Vitrine stimmt noch nicht." };
+    const m = { nichts: "Es leuchtet nichts auf.", nicht_jetzt: "Noch nicht.", falsch: "Das stimmt nicht.", aus: "Geheimes ist ausgeschaltet.", unbekannt: "Unbekannt.", falsch_vitrine: "Die Reihenfolge in der Vitrine stimmt noch nicht." };
     if (r.code === "sperre" || (r.code === "falsch" && r.sperre)) { const s = r.sperre || 60; return "Falsch. Bitte warte " + (s >= 3600 ? Math.ceil(s / 3600) + " Std." : Math.ceil(s / 60) + " Min.") + "."; }
     return m[r.code] || "";
   }
@@ -87,6 +87,18 @@
     return `<div class="lgnwc"><div class="lgt lgnw" style="--c:#818cf8"><h4>${this._gx("moon", 16)} Nachtwache <small class="mut">Teil ${R.teile} von ${R.von}</small></h4>${this._lgNwGraph(S, narrow)}${act}<small class="lgnwcap">${esc(cap ? cap + " " : "")}${esc(b)}</small>${sp ? `<small class="lgwarn">${esc(sp)}</small>` : ""}${nm}</div>
       <div class="lgt lgnwz" style="--c:#818cf8"><h4>⏳ Zeit</h4>${rows}</div></div>`;
   }
+  /* Logbuch (R2): Eingabe nur im letzten Teil, Hinweise gestaffelt (nach 24 h und 72 h), Notizen aus den Funden */
+  _lgR2Teile(k, breit) {
+    const fz = (k.fz || []).length ? `<small class="mut" style="display:block;margin-top:6px">Im Logbuch notiert: ${k.fz.map((x) => `<b style="letter-spacing:.12em">${esc(x)}</b>`).join(" · ")}</small>` : "";
+    let inp = "";
+    if (k.eingabe && k.frei) {
+      const h = k.hinweis_n >= 2 ? "" : k.hinweis_in === 0 ? `<button class="btn2" data-act="lgxkt" data-k="r2" data-a="hinweis">Hinweis ${(k.hinweis_n || 0) + 1} von 2</button>` : "";
+      const wt = k.hinweis_in > 0 ? `<small class="mut" style="display:block;margin-top:6px">Hinweis ${(k.hinweis_n || 0) + 1} von 2 in ${this._lgNwDur(k.hinweis_in)}</small>` : "";
+      const row = `<div class="lgrin"><input id="lgk-r2" maxlength="24" autocomplete="off" placeholder="Das fehlende Wort" aria-label="Das fehlende Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="r2" data-a="antwort">Senden</button>${breit ? "" : h}</div>`;
+      inp = row + (breit && h ? `<div class="gbtns">${h}</div>` : "") + wt;
+    }
+    return { fz, inp };
+  }
   _lgNwKette(k) {
     const N = { r2: ["Logbuch", "report", "#fbbf24"], r3: ["Schatzkarte", "roadmap", "#2dd4bf"], r4: ["Die Lange Reise", "star", "#f472b6"] }, [name, ico, col] = N[k.kette] || ["Rätsel", "star", "#818cf8"];
     if (k.fertig && !(k.zweige && k.zweige.length)) return `<div class="lgnwdone" style="--c:${col}">${this._gx(ico, 16)} <b>${esc(name)}</b> <small class="mut">gelöst</small>${k.schluss ? `<small class="mut" style="display:block;flex-basis:100%">${esc(k.schluss)}</small>` : ""}</div>`;
@@ -94,10 +106,11 @@
     const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
     const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
     const frei = k.kette === "r3" ? true : k.frei, sp = k.sperre ? `<small class="lgwarn">Gesperrt – noch ${this._lgNwDur(k.sperre)}</small>` : "";
-    const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" placeholder="Antwort" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button>${k.kette !== "r3" ? `<button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis</button>` : ""}</div>` : "";
+    const R2 = k.kette === "r2" ? this._lgR2Teile(k, false) : null;
+    const inp = R2 ? R2.inp : frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" placeholder="Antwort" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button>${k.kette !== "r3" ? `<button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis</button>` : ""}</div>` : "";
     const wt = k.kette === "r4" && k.tag ? `<small class="mut">Tag ${k.tag} von 7${k.warte ? " · nächster Stern in " + this._lgNwDur(k.warte) : ""}</small>` : k.warte ? `<small class="mut">Nächster Teil in ${this._lgNwDur(k.warte)}</small>` : k.kette === "r3" ? `<small class="mut">Neue Karte jeden Samstag um 8 Uhr.</small>` : "";
     const tst = k.kette === "r4" && !k.tag && this._spnS().state === "dev" ? `<div class="lgrin"><button class="btn2" data-act="lgxkt" data-k="r4" data-a="start">Test: Reise jetzt starten</button></div>` : "";
-    return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}</span></div>${zw}${tst}${inp}${msg}${sp}</div>`;
+    return `<div class="lgt lgnw" style="--c:${col}"><h4>${this._gx(ico, 16)} ${esc(name)} <small class="mut">${k.kette === "r3" ? "" : "Teil " + Math.min(k.teil + 1, von) + " von " + von}</small></h4>${dots}<div class="lgli"><span><span>${esc(k.text || "")}</span>${wt}${R2 ? R2.fz : ""}</span></div>${zw}${tst}${inp}${msg}${sp}</div>`;
   }
   _lgRaetselBereich(D) {
     if (!D || !D.geheim || !D.geheim.an) return "";
@@ -130,8 +143,9 @@
       const zw = (k.zweige || []).map((z) => `<div class="lgli"><span><span>Weg: ${esc(z.name)}</span><small>${esc(z.hinweis)}</small></span></div>`).join("");
       const msg = this._lgKetMsg && this._lgKetMsg[k.kette] ? `<small class="lgwarn">${esc(this._lgKetMsg[k.kette])}</small>` : "";
       const frei = k.kette === "r3" ? true : k.frei;
-      const inp = frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button></div>${k.kette !== "r3" ? `<div class="gbtns"><button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis (erster Buchstabe)</button></div>` : ""}` : "";
-      return `<div class="lgt" style="--c:#818cf8"><h4>${this._gx(ico, 16)} ${name} <small class="mut">${k.kette === "r3" ? "" : Math.min(k.teil + 1, k.von) + " von " + k.von}</small></h4><div class="lgli"><span><span>${esc(k.text || "")}</span>${k.warte ? `<small class="mut">in ${k.warte >= 3600 ? Math.ceil(k.warte / 3600) + " Std." : Math.ceil(k.warte / 60) + " Min."}</small>` : ""}</span></div>${zw}${inp}${msg}${sp}</div>`;
+      const R2 = k.kette === "r2" ? this._lgR2Teile(k, true) : null;
+      const inp = R2 ? R2.inp : frei ? `<div class="lgrin"><input id="lgk-${k.kette}" maxlength="24" autocomplete="off" aria-label="Antwort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxkt" data-k="${k.kette}" data-a="antwort">Senden</button></div>${k.kette !== "r3" ? `<div class="gbtns"><button class="btn2" data-act="lgxkt" data-k="${k.kette}" data-a="hinweis">Hinweis (erster Buchstabe)</button></div>` : ""}` : "";
+      return `<div class="lgt" style="--c:#818cf8"><h4>${this._gx(ico, 16)} ${name} <small class="mut">${k.kette === "r3" ? "" : Math.min(k.teil + 1, k.von) + " von " + k.von}</small></h4><div class="lgli"><span><span>${esc(k.text || "")}</span>${k.warte ? `<small class="mut">in ${k.warte >= 3600 ? Math.ceil(k.warte / 3600) + " Std." : Math.ceil(k.warte / 60) + " Min."}</small>` : ""}${R2 ? R2.fz : ""}</span></div>${zw}${inp}${msg}${sp}</div>`;
     }).join("");
   }
   _lgKeysModal() {
@@ -149,9 +163,17 @@
       const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgk-" + kk), v = i ? i.value.trim() : "", ak = b.dataset.a;
       if (ak === "antwort" && !v) return true;
       this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak, wert: v }).then((r) => {
-        this._lgKetMsg = { ...(this._lgKetMsg || {}), [kk]: r.code === "hinweis" ? "Der erste Buchstabe: " + r.buchstabe : r.ok ? "" : this._lgRaetselMsg(r) };
+        this._lgKetMsg = { ...(this._lgKetMsg || {}), [kk]: r.code === "hinweis" ? (r.text || "Der erste Buchstabe: " + r.buchstabe) : r.ok ? "" : this._lgRaetselMsg(r) };
         if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
         this._lgErfLoad(false);
+      }).catch(() => { /* egal */ });
+      return true;
+    }
+    if (a === "lgxprev") {   /* Logbuch Teil 2→3: Vorschau im Kopf antippen, wenn der Verlauf stimmt */
+      const k = ((this._lgErf && this._lgErf.ketten) || []).find((x) => x.kette === "r2" && !x.fertig && x.teil === 1);
+      if (!k) return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: "r2", aktion: "farbe", wert: String(b.dataset.g || "") }).then((r) => {
+        if (r.ok) { this._toast("✦ Im Verlauf leuchtet etwas auf – im Logbuch notiert"); this._fundD = {}; this._lgErfLoad(false); this._render(); }
       }).catch(() => { /* egal */ });
       return true;
     }
@@ -160,9 +182,12 @@
       if (ak === "stern") { const l = b.dataset.l, q = this._sternSeq || (this._sternSeq = []); if (!q.includes(l)) q.push(l); this._render(); return true; }
       if (ak === "sternreset") { this._sternSeq = []; this._render(); return true; }
       const kk = b.dataset.k, i = this.shadowRoot.getElementById("lgf-" + ak), v = ak === "sternsend" ? (this._sternSeq || []).join("") : i ? i.value.trim() : "";
-      if (!v && ak !== "vitrine") return true;
-      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ak === "support" ? "support" : ak === "vitrine" ? "vitrine" : "antwort", wert: v }).then((r) => {
+      if (!v && !["vitrine", "bild", "notiz"].includes(ak)) return true;
+      this._hass.callWS({ type: "fenster_heizung/raetsel_kette", kette: kk, aktion: ["support", "vitrine", "bild", "notiz"].includes(ak) ? ak : "antwort", wert: v }).then((r) => {
         this._fundMsg = r.ok ? "" : this._lgRaetselMsg(r); this._sternSeq = []; this._fundD = {};
+        if (r.ok && r.code === "bild") this._toast("Das Bild entsteht – die Zeile am Rand ist erst morgen lesbar");
+        else if (r.ok && r.code === "notiz") this._toast("✦ Im Logbuch notiert");
+        else if (r.ok && r.code === "antwort") this._toast("✦ Der Support antwortet");
         if (r.ok && (r.neu || []).length) this._toast("✦ Etwas Geheimes gefunden"); else if (r.ok && r.code === "geloest") this._toast("✦ Gelöst");
         this._lgErfLoad(false); this._render();
       }).catch(() => { /* egal */ });
@@ -219,6 +244,9 @@
   _fundItem(f) {
     const hd = `<small>✦ ${esc(f.name)} · Fundstück</small>`;
     if (f.art === "eingabe") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><input id="lgf-${esc(f.aktion)}" maxlength="24" autocomplete="off" aria-label="Wort" style="letter-spacing:.1em;font-size:1rem"><button class="btn2 pri" data-act="lgxfund" data-a="${esc(f.aktion)}" data-k="${esc(f.kette)}">Senden</button></div></div>`;
+    if (f.art === "bild") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="bild" data-k="${esc(f.kette)}">Vorschau erzeugen</button></div></div>`;
+    if (f.art === "bildzeile") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 84" class="lgfp" aria-hidden="true"><rect x="1" y="1" width="198" height="82" rx="8" fill="#1a2129" stroke="#818cf8" stroke-width="2"/><rect x="12" y="12" width="176" height="46" rx="4" fill="#10161c" stroke="#2a3440"/><circle cx="52" cy="38" r="12" fill="#fbbf24" opacity=".85"/><path d="M92 50 l22 -22 l18 16 l14 -12 l22 18z" fill="#2dd4bf" opacity=".7"/><text x="100" y="73" text-anchor="middle" fill="#a78bfa" font-size="9.5" font-weight="700" letter-spacing="3">${esc(f.zeile)}</text></svg><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="notiz" data-k="${esc(f.kette)}">Zeile ins Logbuch schreiben</button></div></div>`;
+    if (f.art === "notiz") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><small class="lgfn">¹ Zustand „wartet“: <b style="letter-spacing:.14em">${esc(f.zeile)}</b></small><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="notiz" data-k="${esc(f.kette)}">Fußnote ins Logbuch schreiben</button></div></div>`;
     if (f.art === "vitrine") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgrin"><button class="btn2 pri" data-act="lgxfund" data-a="vitrine" data-k="${esc(f.kette)}">Reihenfolge prüfen</button></div></div>`;
     if (f.art === "flacker") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><div class="lgfl">${(f.teile || []).map((x, i) => `<b style="animation-delay:${i}s">${esc(x)}</b>`).join("")}</div></div>`;
     if (f.art === "versteckt") return `<div class="lgfd">${hd}<span>${esc(f.text)}</span><svg viewBox="0 0 200 70" class="lgfp" aria-hidden="true"><rect width="200" height="70" rx="8" fill="#1a2129" stroke="#2a3440"/><text x="12" y="26" fill="#e6edf3" font-size="11" font-weight="700">Mein Jahr</text><text x="12" y="44" fill="#9aa7b4" font-size="7">Erfolge · Sonne · Wärme</text><text x="150" y="63" fill="#818cf8" font-size="5" opacity=".28">${esc(f.versteckt)}</text></svg></div>`;

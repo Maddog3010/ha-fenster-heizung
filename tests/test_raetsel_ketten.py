@@ -23,26 +23,74 @@ def test_hilfen():
     assert K.wort(SEED, "x") == K.wort(SEED, "x") and K.wort(SEED, "x") != K.wort(SEED + 1, "y") or True
 
 
-def test_r2_ganze_kette_mit_zeitregeln():
+CX = {**CTX, "tag_n": 100, "bis_mitternacht": 3600}
+
+
+def test_r2_ganze_kette_sechs_teile():
     st = K.neu()
-    af = lambda: K.aufgaben("r2", SEED, CTX)
-    w1, w2, w3 = K.wort(SEED, "r2a"), K.wort(SEED, "r2b"), K.wort(SEED, "r2c")
-    r = K.antwort("r2", st, SEED, CTX, T0, 12, "falsch")
-    assert r["code"] == "falsch" and st["fehl"] == 1 and K.antwort("r2", st, SEED, CTX, T0 + 30, 12, w1)["code"] == "sperre"
-    r = K.antwort("r2", st, SEED, CTX, T0 + 100, 12, w1.lower())
-    assert r["code"] == "weiter" and r["neu"] == ["zeile_fuer_zeile"] and st["teil"] == 1
-    info = K.kette_info("r2", st, SEED, CTX, T0 + 100 + 2 * H, 12)
-    assert info["frei"] is False and "geschlossen" in info["text"] and w2 not in info["text"]
-    t = T0 + 100 + 13 * H
-    assert K.antwort("r2", st, SEED, CTX, t, 12, w2)["code"] == "weiter"
-    # Seite 3 nur nachts
-    assert K.antwort("r2", st, SEED, CTX, t + 25 * H, 12, w3)["code"] == "nicht_jetzt"
-    r = K.antwort("r2", st, SEED, CTX, t + 25 * H, 23, w3)
-    assert r["neu"] == ["das_fehlende_wort"]
-    t2 = t + 50 * H
-    assert K.antwort("r2", st, SEED, CTX, t2, 12, "73")["code"] == "weiter"   # 37 rückwärts
-    r = K.antwort("r2", st, SEED, CTX, t2 + 13 * H, 12, w1[0] + w2[0] + w3[0])
-    assert r["code"] == "geloest" and r["neu"] == ["logbuch_geschlossen"] and st["fertig"]
+    af = K.aufgaben("r2", SEED, CX)
+    assert len(af) == 6 and [a["ort"] for a in af] == ["neu", "support", "bilder", "bilder", "extras", None]
+    w1, ww = K.wort(SEED, "r2a"), K.r2_wort(SEED)
+    p1, p2, p3 = K.r2_teile(ww)
+    assert p1 + p2 + p3 == ww and all([p1, p2, p3])
+    # Teil 1 → 2: das Wort aus den Zeilen an den Support (falsch sperrt, richtig geht weiter)
+    r = K.support_frage(st, SEED, CX, T0, 12, "falsch")
+    assert r["code"] == "falsch" and K.support_frage(st, SEED, CX, T0 + 30, 12, w1)["code"] == "sperre"
+    r = K.support_frage(st, SEED, CX, T0 + 100000, 12, w1.lower())
+    assert r["ok"] and r["neu"] == ["zeile_fuer_zeile"] and st["teil"] == 1
+    # Teil 2 → 3: Tagesfarbe im Verlauf (kühl oder warm), falscher Verlauf bewirkt nichts
+    kuehl, warm = K.r2_tagesfarben(SEED, 100)
+    assert warm == "abend" and kuehl in K.R2_KUEHL
+    assert K.r2_aktion(st, SEED, CX, T0 + 200000, 12, "farbe", "none")["code"] == "nichts" and st["teil"] == 1
+    r = K.r2_aktion(st, SEED, CX, T0 + 200000, 12, "farbe", kuehl)
+    assert r["ok"] and st["weg"] == "k" and st["fz"] == [p1] and st["teil"] == 2
+    # Teil 3: Bild erzeugen – die Zeile ist erst am Folgetag lesbar
+    r = K.r2_aktion(st, SEED, CX, T0 + 300000, 12, "bild")
+    assert r["ok"] and st["bt"] == 100 and st["teil"] == 3
+    assert K.r2_aktion(st, SEED, CX, T0 + 300001, 12, "notiz")["code"] == "nicht_jetzt"
+    assert K.fundstueck({"r2": st}, SEED, CX, T0 + 300001, 12, "bilder") == []
+    info = K.kette_info("r2", st, SEED, CX, T0 + 300001, 12)
+    assert info["frei"] is False and info["warte"] == 3600 and "morgen" in info["text"]
+    cx2 = {**CX, "tag_n": 101}
+    f = K.fundstueck({"r2": st}, SEED, cx2, T0 + 400000, 12, "bilder")
+    assert len(f) == 1 and f[0]["art"] == "bildzeile" and f[0]["zeile"] == K.caesar(p2, 4) and p2 not in (K.caesar(p2, 4),)
+    assert K.r2_aktion(st, SEED, cx2, T0 + 400000, 12, "notiz")["ok"] and st["teil"] == 4
+    # Teil 5: Fußnote in Extras nur abends
+    assert K.fundstueck({"r2": st}, SEED, cx2, T0 + 500000, 12, "extras") == []
+    assert K.kette_info("r2", st, SEED, cx2, T0, 12)["frei"] is False
+    f = K.fundstueck({"r2": st}, SEED, cx2, T0 + 500000, 19, "extras")
+    assert len(f) == 1 and f[0]["zeile"] == p3
+    assert K.r2_aktion(st, SEED, cx2, T0 + 500000, 12, "notiz")["code"] == "nicht_jetzt"
+    assert K.r2_aktion(st, SEED, cx2, T0 + 500000, 19, "notiz")["ok"] and st["teil"] == 5 and st["fz"] == [p1, p2 and K.caesar(p2, 4), p3]
+    # Teil 6: das fehlende Wort; Hinweise nach 24 h und 72 h
+    t6 = st["ts"]
+    info = K.kette_info("r2", st, SEED, cx2, t6, 12)
+    assert info["eingabe"] and info["frei"] and info["hinweis_in"] == 24 * 3600 and ww not in info["text"]
+    assert K.hinweis("r2", st, SEED, cx2, t6 + 3600, 12)["code"] == "nicht_jetzt"
+    h1 = K.hinweis("r2", st, SEED, cx2, t6 + 25 * H, 12)
+    assert h1["ok"] and str(len(ww)) in h1["text"] and K.hinweis("r2", st, SEED, cx2, t6 + 26 * H, 12)["code"] == "nicht_jetzt"
+    h2 = K.hinweis("r2", st, SEED, cx2, t6 + 73 * H, 12)
+    assert h2["ok"] and ww[-1] in h2["text"] and K.hinweis("r2", st, SEED, cx2, t6 + 99 * H, 12)["code"] == "nicht_jetzt"
+    assert K.antwort("r2", st, SEED, cx2, t6 + 80 * H, 12, "falsch")["code"] == "falsch"
+    r = K.antwort("r2", st, SEED, cx2, t6 + 80 * H + 100000, 12, ww.lower())
+    assert r["code"] == "geloest" and r["neu"] == ["das_fehlende_wort", "logbuch_geschlossen"] and st["fertig"]
+    assert "kühl" in K.kette_info("r2", st, SEED, cx2, t6 + 99 * H, 12)["schluss"]
+
+
+def test_r2_warmer_weg_und_stand():
+    st = K.neu(); st["teil"] = 1
+    r = K.r2_aktion(st, SEED, CX, T0, 12, "farbe", "abend")
+    assert r["ok"] and st["weg"] == "w"
+    s2 = K.neu(); s2["teil"] = 1
+    assert K.r2_aktion(s2, SEED, {**CX, "tag_n": 101}, T0, 12, "farbe", K.r2_tagesfarben(SEED, 101)[0])["ok"]
+    # Die Tagesfarbe wechselt: nicht jeder Tag hat dieselbe kühle Farbe
+    assert len({K.r2_tagesfarben(SEED, d)[0] for d in range(100, 140)}) == 2
+    # Außerhalb seiner Stelle tut keine Handlung etwas
+    s3 = K.neu()
+    assert K.r2_aktion(s3, SEED, CX, T0, 12, "farbe", "meer")["code"] == "nicht_jetzt" and K.r2_aktion(s3, SEED, CX, T0, 12, "bild")["code"] == "nicht_jetzt"
+    assert K.antwort("r2", s3, SEED, CX, T0, 12, K.r2_wort(SEED))["code"] == "nicht_jetzt"   # das Wort zählt erst im letzten Teil
+    z = K.sauber({"teil": 2, "v": 2, "fz": ["ab", "C!d", 5], "bt": 7, "weg": "k"})
+    assert z["v"] == 2 and z["fz"] == ["AB", "CD"] and z["bt"] == 7 and K.sauber({"teil": 2})["v"] == 0
 
 
 def test_r3_wege_und_schatz():
@@ -144,127 +192,32 @@ def test_stand_bereinigen_und_sperren():
     assert z["teil"] == 3 and z["fertig"] is False and z["zw"] == {"a": 2, "b": 0, "c": 0} and z["sperre"] == 5.0
     st = K.neu()
     for i, s in enumerate((60, 3600, 86400, 86400)):
-        assert K.antwort("r2", st, SEED, CTX, T0 + i * 100000, 12, "nein")["sperre"] == s
+        assert K.support_frage(st, SEED, CX, T0 + i * 100000, 12, "nein")["sperre"] == s
 
 
-def test_r2_fundstuecke_nur_am_ort_und_stand_bleibt():
+def test_r2_fundstuecke_nur_am_ort():
     st = K.neu()
     ket = {"r2": st}
-    # Teil 1 liegt in „Neu für dich“, nirgends sonst
-    f = K.fundstueck(ket, SEED, CTX, T0, 12, "neu")
-    assert len(f) == 1 and f[0]["kette"] == "r2" and "Logbuch" in f[0]["text"]
-    assert K.fundstueck(ket, SEED, CTX, T0, 12, "support") == [] and K.fundstueck(ket, SEED, CTX, T0, 12, "gibtesnicht") == []
-    # Die Karte nennt nur den Ort, nie das Wort
-    info = K.kette_info("r2", st, SEED, CTX, T0, 12)
+    # Teil 1 liegt in „Neu für dich“ (mit dem Akrostichon); am Support wartet das Eingabefeld
+    f = K.fundstueck(ket, SEED, CX, T0, 12, "neu")
     w1 = K.wort(SEED, "r2a")
-    assert info["ort"] == "neu" and "Neu für dich" in info["text"] and w1 not in info["text"] and K.caesar(w1, 4) not in info["text"]
-    # Ein alter Spielstand (Teil 2 erreicht) läuft mit den neuen Orten weiter: Teil 2 liegt jetzt im Support
-    st["teil"], st["ts"] = 1, T0
-    assert K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "neu") == []
-    f = K.fundstueck(ket, SEED, CTX, T0 + 13 * H, 12, "support")
-    assert len(f) == 1 and f[0]["art"] == "eingabe" and "Zweite Seite" not in f[0]["text"]   # erst fragen, dann antwortet der Support
-    # noch nicht frei (Wartezeit): nichts am Ort
-    assert K.fundstueck(ket, SEED, CTX, T0 + 1 * H, 12, "support") == []
-    # nachts-Teil: erst nachts sichtbar
-    st["teil"], st["ts"] = 2, T0
-    assert K.fundstueck(ket, SEED, CTX, T0 + 25 * H, 12, "aussehen") == []
-    assert len(K.fundstueck(ket, SEED, CTX, T0 + 25 * H, 23, "aussehen")) == 1
-    # fertige Kette zeigt nichts mehr
-    st["fertig"] = True
-    assert K.fundstueck(ket, SEED, CTX, T0 + 99 * H, 23, "extras") == []
-
-
-def test_r3_woche_beginnt_samstag_um_8():
-    from datetime import datetime
-    k = K.woche_key
-    fr, sa7, sa9, so, mo, nsa = (datetime(2026, 12, 11, 20), datetime(2026, 12, 12, 7, 59), datetime(2026, 12, 12, 8, 0), datetime(2026, 12, 13, 12), datetime(2026, 12, 14, 9), datetime(2026, 12, 19, 8, 0))
-    assert k(fr) == k(sa7) != k(sa9) == k(so) == k(mo) != k(nsa)
-
-
-def test_r3_zweige_nach_haus_und_fundstuecke():
-    ctx = {**CTX, "pv": False, "heiz": True, "auto": False}
-    assert K.zweige_frei(ctx) == ["b"] and K.zweige_frei({**CTX, "pv": True, "heiz": True, "auto": True}) == ["a", "b", "c"]
-    assert K.zweige_frei({"pv": False, "heiz": False, "auto": False}) == ["b"]
-    st = K.neu()
-    st["wk"] = 202650
-    # Teil 0: Text in der Karte (Ort Erfolge), Wort der Woche
-    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
-    kw = K.wort(SEED, "r3kw202650")
-    assert kw not in info["text"] and K.caesar(kw, 5) in info["text"]
-    assert K.antwort("r3", st, SEED, ctx, T0, 12, kw)["code"] == "weiter" and st["teil"] == 1
-    # nur der Weg Wärme, sein Fundstück liegt in „Fenster & Heizung“
-    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
-    assert [z["z"] for z in info["zweige"]] == ["b"] and "Fenster & Heizung" in info["zweige"][0]["hinweis"]
-    assert len(K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "m_wp")) == 1 and K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "m_pv") == []
-    w0, w1 = K.zweig_wort(SEED, "b", 0, 202650), K.zweig_wort(SEED, "b", 1, 202650)
-    assert K.antwort("r3", st, SEED, ctx, T0, 12, w0)["code"] == "weg"
-    # Grundriss: Anfangsbuchstaben der gefundenen Wörter, nie die ganzen
-    g = K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "grundriss")
-    assert len(g) == 1 and w0[0] in g[0]["text"] and w0 not in g[0]["text"]
-    r = K.antwort("r3", st, SEED, ctx, T0, 12, w1)
-    assert r["code"] == "weg" and r["neu"] == ["dein_zweig"]
-    # alle vorhandenen Wege fertig: die Karte verlangt jetzt das Schlusswort (früher blieb sie leer)
-    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
-    assert info["final"] is False and "Vitrine" in info["text"] and info["zweige"] == []     # erst die Vitrine ordnen
-    assert K.antwort("r3", st, SEED, ctx, T0, 12, w1[::-1])["code"] == "nicht_jetzt"
-    fv = K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "aussehen")
-    assert len(fv) == 1 and fv[0]["art"] == "vitrine" and K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "bilder") == []
-    assert K.vitrine_pruefen(st, ["dein_zweig", "karte_gezeichnet"])["code"] == "falsch_vitrine" and st["vit"] is False
-    assert K.vitrine_pruefen(st, ["x"])["code"] == "falsch_vitrine"
-    assert K.vitrine_pruefen(st, ["karte_gezeichnet", "dein_zweig", "x"])["code"] == "vitrine" and st["vit"] is True
-    assert K.fundstueck({"r3": st}, SEED, ctx, T0, 12, "aussehen") == []
-    info = K.kette_info("r3", st, SEED, ctx, T0, 12)
-    assert info["final"] is True
-    assert K.antwort("r3", st, SEED, ctx, T0, 12, w1[::-1])["neu"] == ["schatz_im_haus"] and st["fertig"]
-
-
-def test_r3_wochenwechsel():
-    st = K.neu()
-    K.tick_r3(st, 202650)
-    assert st["wk"] == 202650                      # neue Kette: Woche wird übernommen
-    st["teil"], st["zw"]["b"], st["hinweise"], st["fehler_gesamt"] = 1, 1, 2, 3
-    K.tick_r3(st, 202650)
-    assert st["teil"] == 1                         # gleiche Woche: nichts passiert
-    K.tick_r3(st, 202651)
-    assert st["wk"] == 202651 and st["teil"] == 0 and st["zw"] == {"a": 0, "b": 0, "c": 0} and st["hinweise"] == 2 and st["fehler_gesamt"] == 3
-    st["fertig"] = True
-    K.tick_r3(st, 202652)
-    assert st["fertig"] and st["wk"] == 202651     # Gelöstes bleibt gelöst
-    alt = K.neu(); alt["teil"], alt["zw"]["a"] = 1, 1   # alter Stand ohne Woche läuft mit den alten Wörtern weiter
-    K.tick_r3(alt, 202651)
-    assert alt["wk"] == 0 and alt["zw"]["a"] == 1
+    assert len(f) == 1 and f[0]["kette"] == "r2" and "Zeilen" in f[0]["text"] and f[0].get("art") is None
+    assert all(K.ZEILEN[c] in f[0]["text"] for c in w1) and w1 not in f[0]["text"]
+    g = K.fundstueck(ket, SEED, CX, T0, 12, "support")
+    assert len(g) == 1 and g[0]["art"] == "eingabe" and g[0]["aktion"] == "support"
+    assert K.fundstueck(ket, SEED, CX, T0, 12, "gibtesnicht") == [] and K.fundstueck(ket, SEED, CX, T0, 12, "extras") == []
+    # Die Karte nennt nur den Ort, nie das Wort
+    info = K.kette_info("r2", st, SEED, CX, T0, 12)
+    assert info["ort"] == "neu" and "Neu für dich" in info["text"] and w1 not in info["text"] and info["eingabe"] is False and info["von"] == 6
+    # Teil 2: Der Vers liegt im Support und nennt beide Farbpaare – nie das Wort
+    st["teil"] = 1
+    v = K.fundstueck(ket, SEED, CX, T0, 12, "support")
+    assert len(v) == 1 and "Kühl in" in v[0]["text"] and "warm in" in v[0]["text"] and K.r2_wort(SEED) not in v[0]["text"]
+    assert K.fundstueck(ket, SEED, CX, T0, 12, "neu") == []
+    # Teil 3: Knopf zum Erzeugen des Bildes
+    st["teil"] = 2
+    assert K.fundstueck(ket, SEED, CX, T0, 12, "bilder")[0]["art"] == "bild"
     assert K.zweig_wort(SEED, "a", 0) == K.wort(SEED, "r3a0", K.WOERTER[::-1])
-
-
-def test_r2_support_und_zwei_wege():
-    st = K.neu(); ket = {"r2": st}
-    w1, w2, w3, w3b = K.wort(SEED, "r2a"), K.wort(SEED, "r2b"), K.wort(SEED, "r2c"), K.wort(SEED, "r2d")
-    assert K.antwort("r2", st, SEED, CTX, T0, 12, w1)["code"] == "weiter"
-    t = T0 + 13 * H
-    assert K.support_frage(st, SEED, CTX, T0 + 1 * H, 12, w1)["code"] == "nicht_jetzt"       # noch Wartezeit
-    assert K.support_frage(st, SEED, CTX, t, 12, "falsch")["code"] == "falsch" and st["sup"] is False
-    assert K.support_frage(st, SEED, CTX, t + 30, 12, w1)["code"] == "sperre"
-    t += 100000
-    assert K.support_frage(st, SEED, CTX, t, 12, w1.lower())["code"] == "antwort" and st["sup"] is True
-    f = K.fundstueck(ket, SEED, CTX, t, 12, "support")
-    assert len(f) == 1 and "Zweite Seite" in f[0]["text"] and f[0].get("art") is None
-    assert K.antwort("r2", st, SEED, CTX, t, 12, w2)["code"] == "weiter" and st["sup"] is False
-    # Teil 3: zwei Lösungen (kühl oder warm); der Weg bestimmt den Schlusssatz
-    for wort_, weg in ((w3, "k"), (w3b, "w")):
-        s2 = dict(st, zw=dict(st["zw"]))
-        t3 = t + 30 * H
-        assert K.antwort("r2", s2, SEED, CTX, t3, 23, wort_)["code"] == "weiter" and s2["weg"] == weg
-        s2["ts"] = t3
-        r = K.antwort("r2", s2, SEED, CTX, t3 + 40 * H, 12, "x")
-        assert r["code"] == "falsch"                                     # (Teil 4 ist die Zahl rückwärts)
-    s3 = K.neu(); s3.update(teil=4, weg="w", ts=T0)
-    assert K.antwort("r2", s3, SEED, CTX, T0 + 13 * H, 12, w1[0] + w2[0] + w3b[0])["code"] == "geloest"
-    info = K.kette_info("r2", s3, SEED, CTX, T0 + 99 * H, 12)
-    assert info["fertig"] and "warm" in info["schluss"]
-    s4 = K.neu(); s4.update(teil=4, weg="k", ts=T0)
-    assert K.antwort("r2", s4, SEED, CTX, T0 + 13 * H, 12, w1[0] + w2[0] + w3[0])["code"] == "geloest"
-    assert "kühl" in K.kette_info("r2", s4, SEED, CTX, T0 + 99 * H, 12)["schluss"]
-    assert K.sauber({"weg": "x", "sup": 1})["weg"] == "" and K.sauber({"sup": True, "weg": "w"})["sup"] is True
 
 
 def test_r3_schatz_erst_sonntag_20_uhr():

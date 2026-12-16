@@ -29,7 +29,7 @@ stand: 2026-12-16
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n4
+next: 2026.12.3n5
 
 pakete:
 
@@ -1484,6 +1484,23 @@ pakete:
     status: in-main (2026.12.2)
     hinweis: In 2026.12.2 enthalten (auf main als Hotfix 2026.12.1.11 vorbereitet, aber nicht einzeln released), in beta ab b45, in next ab n92.
   - { id: version-2026.12.3-next, name: Neue Nummer 2026.12.3n1, art: technik, modul: alle, commits: { next: ["c473f2d"] }, status: nur-zweig }
+
+  - id: logbuch-nach-konzept
+    name: "Logbuch (Rätselkette) nach Konzept: sechs Teile mit Farbaufgabe, Bildzeile, Abendfußnote und gestaffelten Hinweisen"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n5]
+    commits:
+      next: ["PLATZ"]
+    braucht: [n-cockpit-raetsel]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-16
+    status: nur-next
+    hinweis: "Nur Sponsor Max. Ein begonnenes Logbuch beginnt neu."
+    weglassen: "Das Logbuch behält die fünf Teile der Fassung davor."
 
   - id: m8-ladesumme-starttag
     name: "Modul 8 – Ladestatistik: Ladung über Mitternacht zählt am Starttag, Kacheln passen zur Liste"

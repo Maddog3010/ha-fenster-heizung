@@ -2545,7 +2545,7 @@ async def ws_erfolge_ereignis(hass: HomeAssistant, connection, msg: dict) -> Non
         connection.send_result(msg["id"], mgr.ereignis(msg["art"]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_kette", vol.Required("kette"): vol.In(["r2", "r3", "r4"]), vol.Required("aktion"): vol.In(["antwort", "hinweis", "start", "support", "vitrine"]),
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raetsel_kette", vol.Required("kette"): vol.In(["r2", "r3", "r4"]), vol.Required("aktion"): vol.In(["antwort", "hinweis", "start", "support", "vitrine", "farbe", "bild", "notiz"]),
                                   vol.Optional("wert", default=""): vol.All(str, vol.Length(max=24))})
 @websocket_api.async_response
 async def ws_raetsel_kette(hass: HomeAssistant, connection, msg: dict) -> None:
