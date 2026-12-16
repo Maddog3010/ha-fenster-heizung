@@ -38,12 +38,14 @@ export const CHECKS = [
   { b: 14, t: "Umfragen", need: ["surveys", "answers"], file: "migrate-build14.sql" },
   { b: 15, t: "Fehlerprotokolle", need: ["err_logs"], file: "migrate-build15.sql" },
   { b: 16, t: "Bilder in Umfragen", need: ["survey_images"], file: "migrate-build16.sql" },
+  { b: 19, t: "Wünsche und Abstimmung", need: ["wishes", "wvotes"], file: "migrate-build19.sql" },
   { b: 20, t: "Sponsor-Stufe", need: ["installs.tier", "daily.tier"], file: "migrate-build20.sql" },
   { b: 25, t: "Rangliste", need: ["rang"], file: "migrate-build25.sql" },
   { b: 27, t: "Rangliste: Wochenwerte", need: ["rang_wk"], file: "migrate-build27.sql" },
   { b: 28, t: "Rangliste: Schlüssel-Zentrale", need: ["rang_k"], file: "migrate-build28.sql" },
+  { b: 29, t: "Tickets", need: ["tickets", "ticket_msgs", "tinst"], file: "migrate-build29.sql" },
 ];
-const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k"];
+const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst"];
 /* Cloudflare D1 erlaubt pragma_table_info nur mit festem Tabellennamen (keine Verknüpfung über sqlite_master) – also je Tabelle einzeln. */
 export async function schemaCheck(DB) {
   const have = new Set();
@@ -66,7 +68,7 @@ export function warnHtml(checks) {
 }
 
 // ---------------------------------------------------------------- Laden und Darstellen
-const TABLES = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k"];
+const TABLES = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst"];
 export async function sysLoad(DB, todayStr, env = {}) {
   const checks = await schemaCheck(DB);
   const have = new Set((checks || []).filter((c) => c.ok).flatMap((c) => c.need.filter((n) => !n.includes("."))));

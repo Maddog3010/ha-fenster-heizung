@@ -1,4 +1,4 @@
-/* Support-Chat für Sponsoren (wie WhatsApp) */
+/* Support-Tickets (Liste, Neues Ticket, Verlauf) */
 const CSS_SUP = `
 .sheet.supsh{display:flex;flex-direction:column;padding:0;overflow:hidden;height:88vh;max-height:88vh}
 @media(min-width:720px){.sheet.wide.supsh{width:min(560px,94vw);height:min(760px,88vh)}}
@@ -49,4 +49,21 @@ const CSS_SUP = `
 :host([style*="color-scheme: light"]) .supempty{color:#111b21}:host([style*="color-scheme: light"]) .supchip{background:#fff;color:#111b21;border-color:#d1d7db}
 :host([style*="color-scheme: light"]) .supta{background:#fff}:host([style*="color-scheme: light"]) .supjson{background:#f0f2f5;color:#065f46}
 .kcbar{display:inline-flex;gap:4px;align-items:center}.pillbtn.kc{position:relative;padding:5px 8px;min-width:0;line-height:1;font-size:.95rem}.pillbtn.kc .sdot{top:-6px;right:-6px}
+.suptl{display:flex;flex-direction:column}
+.suprow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:12px 14px;cursor:pointer}.suprow:active{background:color-mix(in srgb,var(--card) 70%,#000)}
+.suprow.unr .suprb b{color:#25d366}
+.suprc{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#25d366 14%,transparent);color:#25d366}
+.suprb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.suprb b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.suprb small{font-size:.76rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suprm{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.suprm small{font-size:.7rem;color:var(--mut)}
+.suprm em{font-style:normal;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:99px;color:var(--s);background:color-mix(in srgb,var(--s) 15%,transparent)}
+.supform{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.supcats{display:flex;gap:6px;flex-wrap:wrap}.supform .supta{border-radius:12px;max-height:none;background:var(--bg2,#2a3942)}.supsubj{width:100%;box-sizing:border-box}
+.supgo{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.supclose{display:flex;justify-content:center;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 80%,#000);font-size:.78rem}
+.supfl{display:flex;flex-direction:column;gap:5px}.supfl>span{font-size:.78rem;font-weight:600;color:var(--mut)}.supfl select,.supfl input{width:100%;box-sizing:border-box}
+.supform .supf.supta{min-height:0}
+.supdns{display:flex;flex-direction:column;gap:6px}
+.supdn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:color-mix(in srgb,#25d366 7%,var(--card));color:inherit;font:inherit;border-radius:12px;padding:8px 12px;cursor:pointer}
+.supdn span{flex:none;font-size:.74rem;color:var(--mut)}.supdn b{flex:1;min-width:0;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.supdn i{flex:none;font-style:normal;color:var(--mut);font-size:.8rem}
+.supq{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--card) 80%,#000);border:1px solid color-mix(in srgb,#25d366 35%,var(--line))}.supq>b{font-size:.98rem}
+.supopts{display:flex;flex-wrap:wrap;gap:7px}.supopts .gsch{white-space:normal;text-align:left}
 `;

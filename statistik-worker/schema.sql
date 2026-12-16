@@ -49,3 +49,16 @@ CREATE TABLE IF NOT EXISTS rang_wk(rid TEXT NOT NULL, wk TEXT NOT NULL, p0 INTEG
 -- Build 28: Schlüssel-Zentrale – geprüfter Sponsor-Nachweis je Installation (nie das Token, nie der Schlüssel; kid = "k0042" oder "g<GitHub-Nummer>")
 CREATE TABLE IF NOT EXISTS rang_k(rid TEXT PRIMARY KEY, kid TEXT NOT NULL DEFAULT '', kstate TEXT NOT NULL DEFAULT '', kinfo TEXT NOT NULL DEFAULT '', kbis TEXT NOT NULL DEFAULT '', kts INTEGER NOT NULL DEFAULT 0, kwechsel INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS rang_k_kid ON rang_k(kid);
+-- Build 19: Wünsche & Abstimmung (Sponsor-Lounge 2.0, Seite „Mitreden“)
+CREATE TABLE IF NOT EXISTS wishes(id TEXT PRIMARY KEY, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'neu', rid TEXT NOT NULL DEFAULT '', mx INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, done_in TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS wvotes(wid TEXT NOT NULL, rid TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 1, ts INTEGER NOT NULL, PRIMARY KEY(wid, rid));
+CREATE INDEX IF NOT EXISTS wishes_status ON wishes(status);
+CREATE INDEX IF NOT EXISTS wishes_rid ON wishes(rid);
+-- Zugang je Installation: nur der Hash des Geheimnisses
+CREATE TABLE IF NOT EXISTS tinst(inst TEXT PRIMARY KEY, sh TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, inst TEXT NOT NULL, tier TEXT NOT NULL DEFAULT 'free', name TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL, cat TEXT NOT NULL DEFAULT 'frage',
+  status TEXT NOT NULL DEFAULT 'offen', created INTEGER NOT NULL, updated INTEGER NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, last_dev INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS tickets_inst ON tickets(inst);
+CREATE INDEX IF NOT EXISTS tickets_status ON tickets(status);
+CREATE TABLE IF NOT EXISTS ticket_msgs(tid TEXT NOT NULL, n INTEGER NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, img TEXT NOT NULL DEFAULT '', diag TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY(tid, n));
