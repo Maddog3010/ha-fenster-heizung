@@ -921,7 +921,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.3b6]
     commits:
-      beta: ["COMMIT"]
+      beta: ["0792d4d7"]
     braucht: []
     ruhend: []
     risiko: mittel
