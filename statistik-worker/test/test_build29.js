@@ -108,3 +108,24 @@ await DB.prepare("UPDATE tickets SET status='geloest', updated=? WHERE inst='ccc
 await ticketCleanup(DB, NOW);
 assert.equal((await DB.prepare("SELECT COUNT(*) n FROM tickets WHERE inst='cccccccccccccccc'").first()).n, 0, "gelöst und älter als 180 Tage");
 console.log("Build 29: ok");
+
+// ---- Dashboard-Formulare (Status/Antwort) dürfen nicht an doppeltem formData() scheitern
+{
+  const { generateKeyPairSync, createSign } = await import("node:crypto");
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256", use: "sig" };
+  const b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const h = b({ alg: "RS256", kid: "k1" }), p = b({ aud: ["aud123"], iss: "https://t.cloudflareaccess.com", exp: Math.floor(Date.now() / 1000) + 600 });
+  const tok = `${h}.${p}.${createSign("RSA-SHA256").update(h + "." + p).sign(privateKey).toString("base64url")}`;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => String(u).includes("/cdn-cgi/access/certs") ? new Response(JSON.stringify({ keys: [jwk] })) : realFetch(u);
+  const env = { DB, INGEST_HOST: "stats.x.dev", DASH_HOST: "dash.x.dev", RETENTION_DAYS: "180", TEAM_DOMAIN: "t.cloudflareaccess.com", POLICY_AUD: "aud123" };
+  const t = await DB.prepare("SELECT id FROM tickets LIMIT 1").first();
+  const hd = { origin: "https://dash.x.dev", "content-type": "application/x-www-form-urlencoded", "cf-access-jwt-assertion": tok };
+  const r = await worker.fetch(new Request(`https://dash.x.dev/tickets/${t.id}`, { method: "POST", body: new URLSearchParams({ act: "status", status: "arbeit" }), headers: hd }), env);
+  assert.equal(r.status, 303, "Status ändern leitet zurück zum Ticket");
+  assert.equal((await DB.prepare("SELECT status FROM tickets WHERE id=?").bind(t.id).first()).status, "arbeit");
+  const r2 = await worker.fetch(new Request(`https://dash.x.dev/tickets/${t.id}`, { method: "POST", body: new URLSearchParams({ act: "status", status: "geloest" }), headers: { ...hd, origin: "https://boese.dev" } }), env);
+  assert.equal(r2.status, 403, "fremde Herkunft bleibt gesperrt");
+  globalThis.fetch = realFetch;
+}

@@ -39,7 +39,7 @@ assert.ok(!h.includes("GH_TOKEN</code> fehlt") && !h.includes('http-equiv="refre
 
 // ---- Stand der Zweige melden
 assert.equal((await ing("/v1/update/heads", { v: 1, heads: { beta: { sha: "ZZZ" } } })).status, 400);
-const heads = { main: { sha: "aaaaaaaaaaaa", build: DASH.build - 1, patch: 0, subject: "alt", date: "2026-12-01" }, beta: { sha: "bbbbbbbbbbbb", build: DASH.build + 1, patch: 0, subject: "Neu <b>fett</b>", date: "2026-12-13" }, next: { sha: "cccccccccccc", build: DASH.build, patch: 0, subject: "gleich", date: "2026-12-12" } };
+const heads = { main: { sha: "aaaaaaaaaaaa", build: DASH.build - 1, patch: 0, subject: "alt", date: "2026-12-01" }, beta: { sha: "bbbbbbbbbbbb", build: DASH.build + 1, patch: 0, subject: "Neu <b>fett</b>", date: "2026-12-13" }, next: { sha: "cccccccccccc", build: DASH.build, patch: DASH.patch, subject: "gleich", date: "2026-12-12" } };
 assert.equal((await ing("/v1/update/heads", { v: 1, heads })).status, 200);
 h = await page();
 assert.ok(h.includes(`Build ${DASH.build + 1}`) && h.includes("neuer") && h.includes("älter") && h.includes("gleicher Stand") && h.includes("Neu &lt;b&gt;fett&lt;/b&gt;") && !h.includes("<b>fett</b>"));
