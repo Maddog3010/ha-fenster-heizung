@@ -922,7 +922,7 @@ pakete:
     versionen: [2026.12.3b6, 2026.12.2.3, 2026.12.3b7, 2026.12.3b8]
     commits:
       beta: ["0792d4d7", "c0a45694", "88bb1b08", "b4c4cbdd", "0e441d1f"]
-      main: ["e62fb329", "fb4a972c", "b848d2c6", "f314bd11"]
+      main: ["e62fb329", "fb4a972c", "b848d2c6", "f314bd11", "e906176e"]
     braucht: []
     ruhend: []
     risiko: mittel
