@@ -111,10 +111,13 @@
         <label class="gsdl">Gerätetyp</label><button class="gstyb" data-act="gstp" data-i="${i}" aria-expanded="${this._gsTp === i}">${this._gx(hd, 34)}<span><b>${T.n}</b>${T.d ? `<small>${T.d}</small>` : ""}</span><u>${this._gsTp === i ? "Schließen" : "Ändern"}</u></button>${pick}
         <label class="gsdl">Leistungssensor</label>${this._wzSel(pw, d.ent, "gsent", `data-i="${i}" data-k="ent"`, "– Leistungssensor wählen –", /wasch|trockn|sp(ü|u)l|geschirr|thermomix|cookit|kaffee|power|leistung|verbrauch/i)}${live}
         <div class="gsnums"><label>Startschwelle<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="thr" value="${d.thr}" min="1" max="500"><u>W</u></span></label><label>Ende nach<span class="onum"><input type="number" inputmode="numeric" data-f="gsnum" data-i="${i}" data-k="end" value="${d.end}" min="1" max="120"><u>min</u></span></label></div>${rec}
-        ${(() => { const sd = ((this._gsD && this._gsD.devices) || []).find((x) => x.id === d.id); return `<div class="vrow"><span>Läuft dauerhaft, nicht verschiebbar<small class="mut" style="display:block">Für Aquarium, Pflanzenlicht und andere Dauerverbraucher. Es gibt dann keine Startzeit-Empfehlung, Verbrauch und Kosten zählen weiter.</small></span><button class="sw ${d.perm ? "on" : ""}" data-act="gsperm" data-i="${i}" aria-pressed="${!!d.perm}" aria-label="Läuft dauerhaft, nicht verschiebbar"></button></div>${!d.perm && sd && sd.perm_hint ? `<div class="gsrec">${ic("info", 14)}<span>Dieses Gerät läuft seit über 20 Stunden am Stück. Ist es ein Dauerverbraucher?</span><button class="lnk" data-act="gsperm" data-i="${i}">Ja, so einstellen</button></div>` : ""}`; })()}
+        ${(() => { const sd = ((this._gsD && this._gsD.devices) || []).find((x) => x.id === d.id); return `<div class="vrow"><span>Läuft dauerhaft, nicht verschiebbar<small class="mut" style="display:block">Für Aquarium, Pflanzenlicht und andere Dauerverbraucher. Es gibt dann keine Startzeit-Empfehlung, Verbrauch und Kosten zählen weiter.</small></span><button class="sw ${d.perm ? "on" : ""}" data-act="gsperm" data-i="${i}" aria-pressed="${!!d.perm}" aria-label="Läuft dauerhaft, nicht verschiebbar"></button></div>${!d.perm && sd && sd.perm_hint ? `<div class="gsrec">${ic("info", 14)}<span>${sd.perm_hint === "daily" ? "Dieses Gerät läuft jeden Tag etwa gleich lang, vermutlich mit Zeitschaltuhr." : "Dieses Gerät läuft seit über 20 Stunden am Stück."} Ist es ein Dauerverbraucher?</span><button class="lnk" data-act="gsperm" data-i="${i}">Ja, so einstellen</button></div>` : ""}`; })()}
         <div class="gsdft"><button class="btn2 sm" data-act="gsdel" data-i="${i}">${ic("trash", 15)} Gerät entfernen</button></div></div></div>`;
     }).join("");
   }
+  /* Geräte ohne Startzeit: Kühlschrank und Dauerverbraucher (Modul 4 → Gerät → „Läuft dauerhaft, nicht verschiebbar“) */
+  _gsFix(d) { return !!d.perm || this._gsTyp(d) === "kuehl"; }
+  _gsFixTxt(d) { return d.perm ? "Dauerverbraucher" : "läuft dauernd"; }
   _gsTyp(d) {
     if (d && GS_TYP[d.typ]) return d.typ;
     const n = String((d && d.name) || "").toLowerCase();
@@ -268,7 +271,7 @@
     const mix = tot > 0 ? { pv: base[0], bat: base[1], net: base[2] } : {};
     const R = this._gsRestInfo(d), dur = (s) => { const x = Math.round(s / 60); return x >= 60 ? `${Math.floor(x / 60)} h ${x % 60} min` : `${x} min`; };
     const none = !run && tot <= 0 && !d.last, go = m === "idle" && !none && /^Jetzt/.test(d.advice || "");
-    const pill = run ? `<span class="g2st run">läuft</span>` : m === "done" ? `<span class="g2st done">${ic("check", 12)} fertig ${hm(d.last.ts)}</span>` : none ? `<span class="g2st none">keine Daten</span>` : `<span class="g2st">bereit</span>`;
+    const pill = run ? `<span class="g2st run">läuft</span>` : m === "done" ? `<span class="g2st done">${ic("check", 12)} fertig ${hm(d.last.ts)}</span>` : none ? `<span class="g2st none">keine Daten</span>` : `<span class="g2st">${d.perm ? "Dauerverbraucher" : "bereit"}</span>`;
     const sub = run ? `${wfmt(d.w[0] + d.w[1] + d.w[2])}${R ? ` · seit ${dur(R.el)}` : ""}` : `${ty.n}${tot > 0 ? ` · ${num(a.kwh != null ? a.kwh : tot, 2)} kWh ${esc(per)}` : ""}`;
     const rest = !run || !R ? "" : R.learn ? `<div class="g2rest"><span class="gxrest learn">lernt die Laufzeit · ${R.n}/3 Läufe</span></div>`
       : `<div class="g2rest"><span class="gxrest">${R.rest < 90 ? "gleich fertig" : `noch ~${Math.round(R.rest / 60)} Min.`} · fertig ~ ${hm(R.end)} Uhr</span><div class="g2prog"><i style="width:${Math.round(R.p * 100)}%"></i></div></div>`;

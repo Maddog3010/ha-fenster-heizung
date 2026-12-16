@@ -20,11 +20,11 @@
     const cap = this._tm2RoomCap(), rk = (d) => (d.running ? 0 : this._gsMode(d) === "done" ? 1 : 2);
     const sorted = devs.map((d, i) => ({ d, i })).sort((a, b) => rk(a.d) - rk(b.d) || a.i - b.i).map((x) => x.d), p = this._tm2Page("gs", sorted.length, cap.n);
     const day = this._gsDayP(), T = this._gsAgg(devs.map((d) => d.id), day).t;
-    const idle = devs.filter((d) => !d.running && this._gsTyp(d) !== "kuehl"), now = Math.max(0, ...idle.map((d) => d.cover || 0)), next = idle.map((d) => this._tm2GsFuture(d)).filter(Boolean).sort((a, b) => a.ts - b.ts)[0];
+    const idle = devs.filter((d) => !d.running && !this._gsFix(d)), now = Math.max(0, ...idle.map((d) => d.cover || 0)), next = idle.map((d) => this._tm2GsFuture(d)).filter(Boolean).sort((a, b) => a.ts - b.ts)[0];
     const chip = !idle.length ? "" : now >= 70 ? `<span class="tm2chip go">${ic("sun", 18)}Jetzt starten lohnt sich: bis ${num(now, 0)} % Solar</span>` : next ? `<span class="tm2chip">${ic("clock", 18)}Nächstes gutes Fenster ${next.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(next.ts * 1000)}</span>` : "";
     const tile = (d) => {
-      const a = this._gsAgg([d.id], day).t, m = this._gsMode(d), run = m === "run", base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], R = this._gsRestInfo(d), ty = this._gsTyp(d), cold = ty === "kuehl";
-      const st = run ? `läuft${R && !R.learn ? ` · noch ${Math.max(1, Math.round(R.rest / 60))} Min.` : ""}` : m === "done" ? `fertig ${this._gsHm(d.last.ts)}` : cold ? "läuft dauernd" : "bereit";
+      const a = this._gsAgg([d.id], day).t, m = this._gsMode(d), run = m === "run", base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], R = this._gsRestInfo(d), ty = this._gsTyp(d), cold = this._gsFix(d);
+      const st = run ? `läuft${R && !R.learn ? ` · noch ${Math.max(1, Math.round(R.rest / 60))} Min.` : ""}` : m === "done" ? `fertig ${this._gsHm(d.last.ts)}` : cold ? this._gsFixTxt(d) : "bereit";
       const foot = run ? (R && !R.learn ? `<span class="tm2dvf"><span class="g2prog"><i style="width:${Math.round(R.p * 100)}%"></i></span></span>` : `<span class="tm2dvf">lernt die Laufzeit${R ? ` (${R.n}/3)` : ""}</span>`)
         : m === "done" && ["wasch", "trockner", "spuel"].includes(ty) ? `<span class="tm2dvf done">${ic("check", 18)}Fertig – ausräumen</span>`
         : !cold && this._tm2GsFuture(d) ? this._tm2GsRem(d) : `<span class="tm2dvf${!cold && /^Jetzt/.test(d.advice || "") ? " go" : ""}">${cold ? `${num(a.kwh, 2)} kWh heute` : d.advice ? `${esc(d.advice)} · ${num(d.cover, 0)} % Solar` : "&nbsp;"}</span>`;
@@ -38,11 +38,11 @@
       <div class="tm2swb" data-sw="gs"><div class="tm2dvs-grid r${r}" style="--c:${cap.c};--r:${r}">${sorted.slice(p.from, p.to).map(tile).join("")}</div>${this._tm2Pager("gs", p, "Geräte")}</div>`;
   }
   _tm2GsWin(devs) {
-    const rows = devs.filter((d) => !d.running && d.best && this._gsTyp(d) !== "kuehl").map((d) => ({ d, W: this._gsWinData(d) })).filter((x) => x.W).sort((a, b) => a.W.s - b.W.s);
+    const rows = devs.filter((d) => !d.running && d.best && !this._gsFix(d)).map((d) => ({ d, W: this._gsWinData(d) })).filter((x) => x.W).sort((a, b) => a.W.s - b.W.s);
     const land = this._tm2Land(), H = window.innerHeight, per = land ? (H < 640 ? 2 : H < 760 ? 3 : H < 1000 ? 5 : 7) : H < 1000 ? 4 : 6;
     if (!rows.length) {
-      const idle = devs.filter((d) => !d.running && d.advice && this._gsTyp(d) !== "kuehl"), q = this._tm2Page("gswin", idle.length, per);
-      return `<div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2sh"><span>${ic("clock", 18)}Startfenster</span></div>${idle.length ? `<div class="tm2rows">${idle.slice(q.from, q.to).map((d) => `<div class="tm2wr plain">${this._gx(this._gsHd(d), 34, { on: true, lvl: 80 })}<b>${esc(d.name)}</b><span>${esc(d.advice)}</span><strong>${num(d.cover, 0)} %</strong></div>`).join("")}</div>${this._tm2Pager("gswin", q, "Geräte")}<small class="tm2note">Zeitfenster erscheinen, sobald es eine Solar-Prognose gibt (Modul 16 oder sieben Tage Verlauf).</small>` : `<div class="tm2none"><div>Gerade gibt es kein Gerät, für das sich ein Fenster lohnt.</div></div>`}</div>`;
+      const idle = devs.filter((d) => !d.running && d.advice && !this._gsFix(d)), q = this._tm2Page("gswin", idle.length, per);
+      return `<div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2sh"><span>${ic("clock", 18)}Startfenster</span></div>${idle.length ? `<div class="tm2rows">${idle.slice(q.from, q.to).map((d) => `<div class="tm2wr plain">${this._gx(this._gsHd(d), 34, { on: true, lvl: 80 })}<b>${esc(d.name)}</b><span>${esc(d.advice)}</span><strong>${num(d.cover, 0)} %</strong></div>`).join("")}</div>${this._tm2Pager("gswin", q, "Geräte")}<small class="tm2note">${((this._gsD || {}).fc || []).length ? "Zeitfenster erscheinen, sobald die Sonne mindestens die Hälfte des Bedarfs decken kann." : "Zeitfenster erscheinen, sobald es eine Solar-Prognose gibt (Modul 16 oder sieben Tage Verlauf)."}</small>` : `<div class="tm2none"><div>Gerade gibt es kein Gerät, für das sich ein Fenster lohnt.</div></div>`}</div>`;
     }
     const p = this._tm2Page("gswin", rows.length, per), top = [...rows].sort((a, b) => b.d.best.pct - a.d.best.pct || a.W.s - b.W.s)[0], F = top.W;
     const pos = (W, t) => Math.max(0, Math.min(100, (t - W.x0) / (W.x1 - W.x0) * 100));
@@ -119,7 +119,7 @@
     const curve = shown ? `<div class="tm2sh"><span>${ic("chart", 18)}${shown.live ? "Dieser Lauf" : sel ? "Ausgewählter Lauf" : "Letzter Lauf"} <em>${sum}</em></span><span class="tm2legend">${GS_SRC.map((t, i) => `<i style="background:${GS_COL[i]}"></i>${t}`).join(" ")}</span></div><div class="tm2cv">${this._gsCurve(shown.cv, shown.t, ty)}</div>`
       : `<div class="mut tm2cv">${C.busy && !C.d ? "Lädt …" : "Noch kein Lauf aufgezeichnet. Nach dem nächsten Durchlauf steht hier seine Kurve."}</div>`;
     const chips = runs.length > 1 ? `<div class="tm2runs">${runs.slice(0, 4).map((r) => { const on = shown && shown.t === r.t; return `<button class="${on ? "sel" : ""}" data-act="tm2run" data-k="${r.t}" aria-pressed="${!!on}"><b>${this._gsWhen(r.t * 1000)}</b><small>${num(r.kwh || 0, 2)} kWh · ${num(r.c || 0, 2)} €</small></button>`; }).join("")}</div>` : "";
-    const rem = !run && ty !== "kuehl" && this._tm2GsFuture(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>Am besten ${d.best.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(d.best.ts * 1000)} starten<small>~${num(d.best.pct, 0)} % Solar erwartet</small></span>${this._tm2GsRem(d, "tm2wb")}</div>`
-      : !run && d.advice && ty !== "kuehl" ? `<div class="tm2adv">${this._gx("sun", 28)}<span>${esc(d.advice)}<small>Solardeckung jetzt ${num(d.cover, 0)} %</small></span></div>` : "";
+    const rem = !run && !this._gsFix(d) && this._tm2GsFuture(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>Am besten ${d.best.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(d.best.ts * 1000)} starten<small>~${num(d.best.pct, 0)} % Solar erwartet</small></span>${this._tm2GsRem(d, "tm2wb")}</div>`
+      : !run && d.advice && !this._gsFix(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>${esc(d.advice)}<small>Solardeckung jetzt ${num(d.cover, 0)} %</small></span></div>` : "";
     return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm" role="dialog" aria-modal="true"><div class="sh"><span class="tm2gsi">${this._gxRing(this._gsHd(d), mix, 56, { on: run })}</span><div><b>${esc(d.name)}</b><span>${st}</span></div>${close}</div>${kpis}${curve}${chips}${rem}${this._gsStandby(d)}</div>`;
   }

@@ -147,6 +147,21 @@ def looks_permanent(median_run_s: float, running_for_s: float | None) -> bool:
     return median_run_s >= PERM_RUN_S or (running_for_s is not None and running_for_s >= PERM_RUN_S)
 
 
+DAILY_RUN_S = 8 * 3600  # läuft ein Gerät jeden Tag mindestens so lange und fast gleich lang, hängt es vermutlich an einer Zeitschaltuhr
+DAILY_RUNS = 4
+
+
+def runs_daily(runs: list[dict[str, Any]]) -> bool:
+    """Hinweis „läuft täglich gleich“ (z. B. Pflanzenlicht): die letzten 4 Läufe dauern je mindestens 8 Stunden, weichen höchstens
+    1 Stunde voneinander ab und beginnen im Abstand von etwa einem Tag. runs: Läufe eines Geräts mit "t" (Start) und "dur" (s), älteste zuerst."""
+    last = [(float(r["t"]), float(r["dur"])) for r in runs if r.get("t") and r.get("dur")][-DAILY_RUNS:]
+    if len(last) < DAILY_RUNS:
+        return False
+    durs = [d for _t, d in last]
+    gaps = [b[0] - a[0] for a, b in zip(last, last[1:])]
+    return min(durs) >= DAILY_RUN_S and max(durs) - min(durs) <= 3600 and all(23 * 3600 <= g <= 25 * 3600 for g in gaps)
+
+
 def pick_price(entity_eur: float | None, dyn_eur: float | None, fix_eur: float) -> float:
     """Strompreis für Modul 4 in €/kWh: in den Haus-Werten gewählter Sensor, sonst dynamischer Preis aus Modul 14 (je Viertelstunde), sonst Festpreis."""
     if entity_eur is not None:
@@ -190,12 +205,17 @@ def median(values: list[float]) -> float:
     return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
 
 
+START_MIN_PCT = 50.0  # Startempfehlung nur, wenn die Sonne mindestens die Hälfte des Bedarfs deckt (wie Modul 16) …
+START_MIN_WH = 500.0  # … und im Fenster mindestens 0,5 kWh zu erwarten sind
+
+
 def best_start(hours: dict[int, float], now_ts: float, dur_s: float, typ_w: float, prices: dict[int, float] | None = None) -> dict[str, float] | None:
     """Beste Startzeit nach der Solarprognose: Fenster mit der höchsten Erzeugung über die Laufzeit des Geräts.
 
     hours: Stundenbeginn (Unix-Zeit) → erwartete Erzeugung in Wh in dieser Stunde. Betrachtet werden die nächsten 24 Stunden.
     prices (v1.4): Stundenbeginn → Preis in ct; bei gleichem Solar-Anteil (innerhalb von 3 %) gewinnt der günstigere Preis.
-    Rückgabe: {"ts": Startzeit, "pct": erwartete Solardeckung in %, "ct": mittlerer Preis} oder None ohne Prognose.
+    Rückgabe: {"ts": Startzeit, "pct": erwartete Solardeckung in %, "ct": mittlerer Preis} oder None ohne Prognose und bei zu wenig Sonne:
+    Wie in Modul 16 muss die Sonne mindestens die Hälfte des Bedarfs decken und mindestens 0,5 kWh liefern.
     """
     n = max(1, min(4, int(-(-max(dur_s, 1800) // 3600))))
     h0 = int(now_ts // 3600 * 3600)
@@ -212,10 +232,20 @@ def best_start(hours: dict[int, float], now_ts: float, dur_s: float, typ_w: floa
     near = [c for c in cand if c[0] >= top * 0.97]
     wh, ct, at = min(near, key=lambda c: (c[1] if c[1] is not None else 1e9, -c[0], c[2]))
     pct = min(100.0, wh / n / max(typ_w, 1.0) * 100)
+    if pct < START_MIN_PCT or wh < START_MIN_WH:
+        return None
     out = {"ts": float(max(at, now_ts)), "pct": round(pct)}
     if ct is not None:
         out["ct"] = round(ct, 1)
     return out
+
+
+NO_SUN = "Zu wenig Sonne in Sicht"
+
+
+def no_sun_ahead(hours: dict[int, float], now_ts: float, best: dict[str, Any] | None) -> bool:
+    """Reicht die Prognose weit genug (mindestens 12 Stunden) und enthält trotzdem kein lohnendes Fenster? Dann wäre „Besser warten“ falsch."""
+    return best is None and bool(hours) and max(hours) >= now_ts + 12 * 3600
 
 
 def advice(cover: float) -> str:

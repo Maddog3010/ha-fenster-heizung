@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n6] - 2026-12-16
+
+NEXT für 2026.12.3: Basis 2026.12.3n5 mit dem Hotfix 2026.12.2.2. Start-Empfehlungen nur noch, wenn sie sich lohnen und das Gerät verschiebbar ist.
+
+### Geändert
+- **Modul 4 · Startzeit nur mit genug Sonne:** Wie in Modul 16 muss die erwartete Sonne mindestens die Hälfte des Bedarfs decken und mindestens 0,5 kWh liefern. Sonst steht dort „Zu wenig Sonne in Sicht“. Das gilt auch für Morgen-Briefing und Haus-Autopilot
+- **Modul 4 · Hinweis auf Dauerverbraucher:** Er erscheint jetzt auch bei Geräten mit Zeitschaltuhr, z. B. Pflanzenlicht: vier Tage in Folge mindestens 8 Stunden und etwa gleich lang
+- **Modul 16 · Beste Zeit:** Die Kachel nennt nur noch, wofür die Sonne reicht, z. B. „gut für Spülen“ statt immer „Waschen und Laden“. Die Ansicht „wie bisher“ hat jetzt dieselbe Untergrenze
+
+### Behoben
+- **Modul 4 · Dauerverbraucher:** Geräte mit „Läuft dauerhaft, nicht verschiebbar“ zeigten im Leerlauf weiter „Jetzt starten“ oder „Besser warten“, auch im Tablet-Modus
+- **Modul 4 und 14 · Erinnerungen:** Eine offene Erinnerung wird gelöscht, wenn das Gerät auf „Läuft dauerhaft“ gestellt wird
+- **Lab „Spartipp der Woche“:** Dauerverbraucher werden nicht mehr vorgeschlagen, bei zu wenig Sonne gibt es keine Startzeit
+
+### Hinweise
+- Im Winter erscheinen dadurch deutlich weniger Startzeiten. Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3n5] - 2026-12-16
 
 NEXT für 2026.12.3: Das Logbuch (Rätselkette) ist nach dem Konzept neu gebaut.
@@ -63,6 +80,23 @@ Erste NEXT-Version für 2026.12.3. Der Stand entspricht 2026.12.2n92 und enthäl
 ### Geändert
 - **Versionszählung:** Die NEXT-Versionen zählen ab jetzt für 2026.12.3. Eine Version 2026.12.2nNN wäre älter als die stabile 2026.12.2 und würde nicht mehr als Update angeboten
 - **Fernschalter:** Der Zwischenspeicher des Fernschalters steht im Kern-Katalog der Speicher
+
+## [2026.12.2.2] - 2026-12-16
+
+Hotfix für Stabil 2026.12.2: Start-Empfehlungen nur noch, wenn sie sich lohnen und das Gerät verschiebbar ist.
+
+### Geändert
+- **Modul 4 · Startzeit nur mit genug Sonne:** Wie in Modul 16 muss die erwartete Sonne mindestens die Hälfte des Bedarfs decken und mindestens 0,5 kWh liefern. Sonst steht dort „Zu wenig Sonne in Sicht“. Das gilt auch für Morgen-Briefing und Haus-Autopilot
+- **Modul 4 · Hinweis auf Dauerverbraucher:** Er erscheint jetzt auch bei Geräten mit Zeitschaltuhr, z. B. Pflanzenlicht: vier Tage in Folge mindestens 8 Stunden und etwa gleich lang
+- **Modul 16 · Beste Zeit:** Die Kachel nennt nur noch, wofür die Sonne reicht, z. B. „gut für Spülen“ statt immer „Waschen und Laden“. Die Ansicht „wie bisher“ hat jetzt dieselbe Untergrenze
+
+### Behoben
+- **Modul 4 · Dauerverbraucher:** Geräte mit „Läuft dauerhaft, nicht verschiebbar“ zeigten im Leerlauf weiter „Jetzt starten“ oder „Besser warten“, auch im Tablet-Modus
+- **Modul 4 und 14 · Erinnerungen:** Eine offene Erinnerung wird gelöscht, wenn das Gerät auf „Läuft dauerhaft“ gestellt wird
+- **Lab „Spartipp der Woche“:** Dauerverbraucher werden nicht mehr vorgeschlagen, bei zu wenig Sonne gibt es keine Startzeit
+
+### Hinweise
+- Im Winter erscheinen dadurch deutlich weniger Startzeiten. Nach dem Update Home Assistant neu starten und die Seite neu laden
 
 ## [2026.12.2.1] - 2026-12-16
 
