@@ -727,6 +727,8 @@ class TarifManager:
         solar, feed, out = self._solar_fn(), self._feed(), []
         for dev in devices:
             if dev.get("perm"):  # Dauerverbraucher (Aquarium, Pflanzenlicht): nicht verschiebbar, kein Startfenster
+                if dev.get("id") in self.rem or dev.get("id") in self._rem_unsub:
+                    self.set_remind(dev["id"], False)  # offene Erinnerung hat keinen Sinn mehr
                 continue
             did = dev.get("id")
             dc = self.cfg["devs"].get(did) or {}

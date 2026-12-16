@@ -114,14 +114,20 @@
         s: C.acc == null ? "Braucht Ertragssensor und einige Tage" : `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"} · Ertrag im Mittel ${S.dev == null ? "–" : (S.dev >= 0 ? f1(S.dev) + " % über" : f1(-S.dev) + " % unter")} der Prognose` },
     ];
     if (!C.night) T.push({ g: "balcony", c: "#facc15", l: "Noch zu erwarten", v: f1(C.rest), u: "kWh", s: `bis etwa ${C.H1} Uhr` });
-    if (S.best) { const dv = this._spDevs(S.best.kwh * C.cf); T.push({ g: dv[0] ? dv[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh${dv.length ? " · gut für Waschen und Laden" : ""}` }); }
+    if (S.best) { const dv = this._spDevs(S.best.kwh * C.cf); T.push({ g: dv[0] ? dv[0].g : "sun", c: "#4ade80", l: S.best_day === "today" ? "Beste Zeit heute" : "Beste Zeit morgen", v: `${S.best.from}–${S.best.to}`, u: "Uhr", s: `${f1(S.best.kwh * C.cf)} kWh${dv.length ? " · " + this._spFor(dv) : ""}` }); }
     return `<div class="sptiles">${T.map((o) => this._spTile(o)).join("")}</div>`;
   }
   /* Geräte, die sich in der besten Zeit lohnen (nur Module, die an sind) */
   /* Geräte für „Beste Zeit“. Mit kwh (erwartete Sonne im besten Fenster) zählt ein Gerät nur, wenn die Sonne mindestens die Hälfte seines
      üblichen Verbrauchs je Lauf deckt, mindestens aber 0,5 kWh (Richtwerte in SP_NEED); sonst gäbe es bei 0,2 kWh Sonne keine Empfehlung. */
+  _spOk(kwh, need) { return kwh == null || kwh >= Math.max(0.5, need * 0.5); }
+  /* „gut für Spülen und Laden“: nennt nur, wofür die Sonne reicht */
+  _spFor(dv) {
+    const W = { washer: "Waschen", dryer: "Trocknen", dishwasher: "Spülen", car: "Laden", boiler: "Warmwasser" }, t = [...new Set(dv.map((d) => W[d.g]).filter(Boolean))];
+    return t.length ? `gut für ${t.length > 1 ? `${t.slice(0, -1).join(", ")} und ${t[t.length - 1]}` : t[0]}` : "";
+  }
   _spDevs(kwh) {
-    const out = [], seen = new Set(), ok = (need) => kwh == null || kwh >= Math.max(0.5, need * 0.5);
+    const out = [], seen = new Set(), ok = (need) => this._spOk(kwh, need);
     if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !seen.has(g) && ok(SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4" }); } });
     if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
     if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });

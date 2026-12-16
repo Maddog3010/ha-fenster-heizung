@@ -20,7 +20,7 @@
   _gsScene(devs) {
     const top = this._gsTop3(devs), src = this._gsSrcNow(devs), C = { pv: "#fbbf24", bat: "#a78bfa", net: "#f87171" }[src], an = this._gsAnim(), day = src === "pv" || (this._hass.states["sun.sun"] || {}).state === "above_horizon";
     const W = 640, H = 230, slot = top.length ? Math.min(150, 400 / top.length) : 150, x0 = W - 20 - slot * top.length;
-    const plq = (d) => { if (d.running) return [`${wfmt(d.w[0] + d.w[1] + d.w[2])}`, C, "run"]; if (this._gsMode(d) === "done") return [`fertig ${this._gsHm(d.last.ts)}`, "#2dd4bf", "done"]; if (d.best && d.best.ts * 1000 > Date.now()) return [`ab ${this._gsHm(d.best.ts * 1000)} ☀`, "#cbd5e1", ""]; return ["bereit", "#94a3b8", ""]; };
+    const plq = (d) => { if (d.running) return [`${wfmt(d.w[0] + d.w[1] + d.w[2])}`, C, "run"]; if (this._gsMode(d) === "done") return [`fertig ${this._gsHm(d.last.ts)}`, "#2dd4bf", "done"]; if (d.best && d.best.ts * 1000 > Date.now()) return [`ab ${this._gsHm(d.best.ts * 1000)} ☀`, "#cbd5e1", ""]; return [d.perm ? "dauerhaft" : "bereit", "#94a3b8", ""]; };
     const devsSvg = top.map((d, i) => {
       const cx = x0 + slot * i + slot / 2, [t, col, k] = plq(d), run = k === "run", img = this._gx(this._gsHd(d), 92, { on: run, lvl: 80 }).replace(/^<svg[^>]*>/, `<svg x="${(cx - 46).toFixed(1)}" y="118" width="92" height="92" viewBox="0 0 64 64">`);
       const tw = Math.max(70, t.length * 8.6 + 26);
@@ -53,7 +53,7 @@
   _gsWall(devs, P) {
     const port = window.innerHeight > window.innerWidth, T = this._gsAgg(devs.map((d) => d.id), this._gsDayP()).t;
     const rk = (d) => (d.running ? 0 : this._gsMode(d) === "done" ? 1 : 2), sorted = devs.map((d, i) => ({ d, i })).sort((a, b) => rk(a.d) - rk(b.d) || a.i - b.i).map((x) => x.d);
-    const st = (d) => { const R = this._gsRestInfo(d); return d.running ? `<small class="run">läuft · ${R && !R.learn ? `noch ${Math.max(1, Math.round(R.rest / 60))} Min.` : wfmt(d.w[0] + d.w[1] + d.w[2])}</small>` : this._gsMode(d) === "done" ? `<small class="done">fertig ${this._gsHm(d.last.ts)}</small>` : this._gsTyp(d) === "kuehl" ? `<small class="ok">läuft dauernd</small>` : `<small>${d.cover >= 70 ? `${num(d.cover, 0)} % Solar` : "aus"}</small>`; };
+    const st = (d) => { const R = this._gsRestInfo(d); return d.running ? `<small class="run">läuft · ${R && !R.learn ? `noch ${Math.max(1, Math.round(R.rest / 60))} Min.` : wfmt(d.w[0] + d.w[1] + d.w[2])}</small>` : this._gsMode(d) === "done" ? `<small class="done">fertig ${this._gsHm(d.last.ts)}</small>` : this._gsFix(d) ? `<small class="ok">${this._gsFixTxt(d)}</small>` : `<small>${d.cover >= 70 ? `${num(d.cover, 0)} % Solar` : "aus"}</small>`; };
     const fresh = (d) => this._gsMode(d) === "done" && Date.now() - new Date(d.last.ts).getTime() < 15 * 60000;
     const head = `<div class="gswh2"><span>Heute gespart <b>${num(T.sv, 2)} €</b></span><small>${T.own != null ? `${num(T.own, 0)} % eigener Strom` : ""}</small></div>`;
     if (port) return `${head}<div class="gslist big">${sorted.map((d) => { const a = this._gsAgg([d.id], this._gsDayP()).t; return `<button class="gsrow2" data-act="gsdet" data-k="${esc(d.id)}"><span class="gsrimg">${this._gxRing(this._gsHd(d), d.running ? { pv: d.w[0], bat: d.w[1], net: d.w[2] } : { pv: a.v[0], bat: a.v[1], net: a.v[2] }, 52, { on: d.running })}</span><span class="gsrt"><b>${esc(d.name)}</b>${st(d)}</span><b class="gsrc">${d.running ? wfmt(d.w[0] + d.w[1] + d.w[2]) : num(a.c, 2) + " €"}</b></button>`; }).join("")}</div>`;
