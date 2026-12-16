@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3b7] - 2026-12-16
+
+Beta für 2026.12.3: Der Support nennt jetzt den Grund, wenn ein Ticket nicht gesendet werden kann.
+
+### Behoben
+- **Support · Fehlermeldungen:** Statt „Das ging nicht.“ steht jetzt, woran es liegt (z. B. Support-Dienst noch nicht aktualisiert, Anfrage abgelehnt). Home Assistant schreibt die Antwort des Dienstes zusätzlich ins Protokoll
+
 ## [2026.12.3b6] - 2026-12-16
 
 Beta für 2026.12.3: Der Support-Chat ist jetzt ein Ticket-System mit geführtem Formular.
