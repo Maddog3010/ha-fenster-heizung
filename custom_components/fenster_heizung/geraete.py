@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
-    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent,
+    BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent, runs_daily, no_sun_ahead, NO_SUN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -120,6 +120,7 @@ class GeraeteManager:
         for k, v in rem.items():
             if isinstance(v, (int, float)) and v > time.time():
                 self._schedule(str(k), float(v))
+        self._drop_perm_reminders()
         self._tick_ts = time.time()
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
 
@@ -138,7 +139,18 @@ class GeraeteManager:
         ids = {d["id"] for d in self._cfg()["devices"]}
         for k in [k for k in self._run if k not in ids]:
             del self._run[k]
+        self._drop_perm_reminders()
         await self._tick(None)
+
+    def _drop_perm_reminders(self) -> None:
+        """Dauerverbraucher brauchen keine Startzeit: eine noch offene Erinnerung löschen."""
+        gone = [d["id"] for d in self._cfg()["devices"] if d.get("perm") and d["id"] in self.remind]
+        for did in gone:
+            if did in self._rem_unsub:
+                self._rem_unsub.pop(did)()
+            self.remind.pop(did, None)
+        if gone:
+            self._save()
 
     # ---- Messwerte
     def _w(self, entity: str) -> float | None:
@@ -376,7 +388,7 @@ class GeraeteManager:
             self.remind.pop(did, None)
             self._save()
             dev = next((d for d in self._cfg()["devices"] if d["id"] == did), None)
-            if dev is None:
+            if dev is None or dev.get("perm"):
                 return
             b = self._best(dev)
             msg = "Jetzt ist eine gute Zeit zum Starten" + (f" – etwa {b['pct']:.0f} % Solar erwartet." if b else ".")
@@ -401,7 +413,9 @@ class GeraeteManager:
         if not self._cfg().get("notify"):
             return {"ok": False, "msg": "Kein Meldedienst gewählt (Einstellungen → Modul 4 → Meldung)"}
         b = self._best(dev)
-        if not b or b["ts"] <= time.time() + 60:
+        if not b:
+            return {"ok": False, "msg": "Für dieses Gerät ist gerade kein gutes Fenster in Sicht"}
+        if b["ts"] <= time.time() + 60:
             return {"ok": False, "msg": "Gerade ist schon eine gute Zeit zum Starten"}
         self._schedule(did, b["ts"])
         self._save()
@@ -432,17 +446,23 @@ class GeraeteManager:
             others = sum(v for k, v in running_solar.items() if k != did)
             est = free_solar(self._solar_now, others)
             cover = cover_pct(est, self.typ.get(did) or DEFAULT_TYPICAL_W)
+            perm = bool(d.get("perm"))
+            best = None if run else self._best(d)
+            adv = "" if perm else advice(cover)  # Dauerverbraucher: gar keine Start-Empfehlung
+            if not perm and not run and cover < 30 and no_sun_ahead(self._fc, time.time(), best):
+                adv = NO_SUN
+            hint = "" if perm else "long" if looks_permanent(median(self.durs.get(did, [])), (time.time() - run["start"]) if run else None) \
+                else "daily" if runs_daily([r for r in self.rlog if r.get("d") == did]) else ""
             devices.append({
                 "id": did, "name": d["name"], "typ": d.get("typ", ""), "running": run is not None,
                 "since": round(run["start"]) if run else None,
                 "w": [round(x) for x in self._live.get(did, [0.0, 0.0, 0.0])],
                 "e": [round(x, 4) for x in (run["e"] if run else [0.0, 0.0, 0.0])],
                 "day": period_sum(days, d0), "month": period_sum(days, m0), "year": period_sum(days, y0), "total": period_sum(days, ""),
-                "last": self.last.get(did), "cover": round(cover), "advice": advice(cover),
+                "last": self.last.get(did), "cover": round(cover), "advice": adv,
                 "runs": len(self.durs.get(did, [])), "med": round(median(self.durs.get(did, []))),
-                "best": None if run else self._best(d), "remind": self.remind.get(did),
-                "perm": bool(d.get("perm")),
-                "perm_hint": not d.get("perm") and looks_permanent(median(self.durs.get(did, [])), (time.time() - run["start"]) if run else None),
+                "best": best, "remind": self.remind.get(did),
+                "perm": perm, "perm_hint": hint,
                 "sbw": round(self.sb[did][0] * 3600 / self.sb[did][1], 1) if did in self.sb and self.sb[did][1] >= 6 * 3600 else None,
                 "yr": self.yr.get(now.strftime("%Y"), {}).get(did),
             })

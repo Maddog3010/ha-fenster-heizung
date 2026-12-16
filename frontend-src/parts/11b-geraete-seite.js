@@ -86,7 +86,7 @@
   _gsList(devs, P, tiles) {
     const per = this._gsLabel(P), runs = devs.filter((d) => d.running), rest = devs.filter((d) => !d.running).map((d) => ({ d, a: this._gsAgg([d.id], P).t })).sort((x, y) => y.a.c - x.a.c);
     const big = runs.map((d) => { const a = this._gsAgg([d.id], P).t, R = this._gsRestInfo(d); return `<button class="card gsbigc" data-act="gsdet" data-k="${esc(d.id)}"><span class="gsrimg">${this._gxRing(this._gsHd(d), { pv: d.w[0], bat: d.w[1], net: d.w[2] }, 62, { on: true })}</span><span class="gsrt"><b>${esc(d.name)}</b><small class="run">${wfmt(d.w[0] + d.w[1] + d.w[2])}${R && !R.learn ? ` · noch ~${Math.max(1, Math.round(R.rest / 60))} Min.` : ""}</small></span><b class="gsrc">${num(a.c, 2)} €</b>${R && !R.learn ? `<span class="g2prog"><i style="width:${Math.round(R.p * 100)}%"></i></span>` : ""}</button>`; }).join("");
-    const st = (d) => { const m = this._gsMode(d), B = d.best; return m === "done" ? `<small class="done">fertig ${this._gsHm(d.last.ts)}</small>` : this._gsTyp(d) === "kuehl" ? `<small class="ok">läuft dauernd</small>` : B && B.ts * 1000 > Date.now() ? `<small>bereit · ab ${this._gsHm(B.ts * 1000)} ☀</small>` : `<small>bereit</small>`; };
+    const st = (d) => { const m = this._gsMode(d), B = d.best; return m === "done" ? `<small class="done">fertig ${this._gsHm(d.last.ts)}</small>` : this._gsFix(d) ? `<small class="ok">${this._gsFixTxt(d)}</small>` : B && B.ts * 1000 > Date.now() ? `<small>bereit · ab ${this._gsHm(B.ts * 1000)} ☀</small>` : `<small>bereit</small>`; };
     const rows = rest.map(({ d, a }) => `<button class="gsrow2" data-act="gsdet" data-k="${esc(d.id)}"><span class="gsrimg">${this._gxRing(this._gsHd(d), a.v[0] + a.v[1] + a.v[2] > 0 ? { pv: a.v[0], bat: a.v[1], net: a.v[2] } : {}, 40)}</span><span class="gsrt"><b>${esc(d.name)}</b>${st(d)}</span><b class="gsrc">${num(a.c, 2)} €</b><span class="gschev">${ic("chev", 16)}</span></button>`).join("");
     return `${runs.length ? `<div class="lgh4">Läuft jetzt</div>${big}` : ""}<div class="lgh4">Alle Geräte · ${esc(per)}</div><div class="gslist">${rows || `<div class="mut sm">Alle Geräte laufen gerade.</div>`}</div><div class="gsltiles">${tiles}</div>`;
   }
@@ -132,7 +132,7 @@
   }
   /* Für alle Geräte auf einen Blick: Startfenster als Balken auf der Tagesleiste */
   _gsWinAll(devs) {
-    const rows = devs.filter((d) => !d.running && d.best && this._gsTyp(d) !== "kuehl").map((d) => ({ d, W: this._gsWinData(d) })).filter((x) => x.W).sort((a, b) => a.W.s - b.W.s);
+    const rows = devs.filter((d) => !d.running && d.best && !this._gsFix(d)).map((d) => ({ d, W: this._gsWinData(d) })).filter((x) => x.W).sort((a, b) => a.W.s - b.W.s);
     if (!rows.length) return "";
     const pos = (W, t) => Math.max(0, Math.min(100, (t - W.x0) / (W.x1 - W.x0) * 100));
     return `<div class="card gswa"><h2>${ic("clock", 18)}Startfenster · ${rows.every((r) => r.W.tomorrow) ? "morgen" : "heute"}<span class="mut" style="font-weight:400;font-size:.78rem;margin-left:auto">6–22 Uhr</span></h2>

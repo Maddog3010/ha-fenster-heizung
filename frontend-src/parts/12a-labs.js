@@ -172,12 +172,12 @@
     if (!G.devices.length) return `<div class="mut sm">Braucht Modul 4 mit mindestens einem Gerät, zum Beispiel Waschmaschine oder Trockner.</div>`;
     if (!D || !D.hist) return `<div class="mut sm">Der Verlauf wird geladen.</div>`;
     const d0 = new Date(Date.now() - 7 * 864e5), key = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
-    const rows = (D.devices || []).map((v) => { const h = (D.hist[v.id] || []).filter((r) => r.d >= key); return { v, g: h.reduce((a, r) => a + (r.g || 0), 0), c: h.reduce((a, r) => a + (r.cost || 0), 0), n: h.length }; }).sort((a, b) => b.g - a.g);
+    const rows = (D.devices || []).filter((v) => !this._gsFix(v)).map((v) => { const h = (D.hist[v.id] || []).filter((r) => r.d >= key); return { v, g: h.reduce((a, r) => a + (r.g || 0), 0), c: h.reduce((a, r) => a + (r.cost || 0), 0), n: h.length }; }).sort((a, b) => b.g - a.g);
     const top = rows[0];
     if (!top || top.g < 0.05) return `<div class="mut sm">In den letzten 7 Tagen gab es kaum Netzbezug bei deinen Geräten. Für einen Tipp braucht es ein paar Tage mit Verlauf.</div>`;
-    const sav = top.g * Math.max(0, this._price() - this._feed()) / 100, S = this._sp(), b = S.found ? S.best : null, win = b ? `${b.from}:00 bis ${b.to}:00 Uhr` : "";
+    const sav = top.g * Math.max(0, this._price() - this._feed()) / 100, S = this._sp(), b = S.found ? S.best : null, win = b ? `${b.from}:00 bis ${b.to}:00 Uhr` : "", low = !!b && !this._spOk(b.kwh, (top.v.last || {}).kwh || 1);
     return `<div class="lugrid">${this._labTile("Größter Netzbezug", esc(top.v.name), `${num(top.g, 1)} kWh in 7 Tagen · ${num(top.c, 2)} €`, "amber")}${this._labTile("Beste Sonnenzeit", win || "–", b ? `${S.best_day === "today" ? "heute" : "morgen"}, rund ${num(b.kwh, 1)} kWh Ertrag` : "Braucht Modul 16 mit Prognose")}${this._labTile("Mögliche Ersparnis", `bis zu ${num(sav, 2)} €`, "pro Woche, wenn es mit Sonne läuft", "green")}</div>
-      <div class="mut sm" style="margin-top:8px"><b>Tipp:</b> Starte ${esc(top.v.name)}${win ? ` ${S.best_day === "today" ? "heute" : "morgen"} zwischen ${win}` : " zur sonnigsten Zeit"}, statt abends. Das ist eine Obergrenze: Nicht jeder Lauf lässt sich verschieben.</div>`;
+      <div class="mut sm" style="margin-top:8px"><b>Tipp:</b> ${low ? `${S.best_day === "today" ? "Heute" : "Morgen"} reicht die Sonne für ${esc(top.v.name)} nicht. Warte, wenn möglich, auf einen sonnigeren Tag.` : `Starte ${esc(top.v.name)}${win ? ` ${S.best_day === "today" ? "heute" : "morgen"} zwischen ${win}` : " zur sonnigsten Zeit"}, statt abends.`} Die Ersparnis ist eine Obergrenze: Nicht jeder Lauf lässt sich verschieben.</div>`;
   }
   _labLoad(force) {
     if (!this._hass || this._labBusy) return;
