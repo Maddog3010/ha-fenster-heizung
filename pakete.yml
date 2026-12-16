@@ -1575,7 +1575,7 @@ pakete:
     kanal: next
     versionen: [2026.12.3n8]
     commits:
-      next: ["COMMIT"]
+      next: ["ea1694fb"]
     braucht: []
     ruhend: []
     risiko: mittel
