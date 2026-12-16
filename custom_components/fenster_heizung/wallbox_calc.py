@@ -33,7 +33,7 @@ DEFAULT: dict[str, Any] = {
     "lock": False, "reset": True, "vehicles": [], "guest": {"mode": "off", "limit": 80, "plug": "last"}, "socAge": 45,
     "guard": {"on": False, "maxA": 35}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
     "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400,
-    "vs": 2, "defVeh": "", "look": "new", "batProtect": True, "carFirst": False, "dim": {"on": False, "ent": "", "kw": 4.2}, "pdf": {"ct": 30.0, "name": ""}, "wbx": {"kind": "goe", "plat": "", "name": "", "ent": {}, "ph": 3},
+    "vs": 2, "defVeh": "", "look": "new", "batProtect": True, "carFirst": False, "dim": {"on": False, "ent": "", "kw": 4.2}, "pdf": {"ct": 30.0, "name": "", "art": "cost"}, "wbx": {"kind": "goe", "plat": "", "name": "", "ent": {}, "ph": 3},
 }
 MAX_VEHICLES = 6
 MAX_CARDS = 10
@@ -138,7 +138,10 @@ def clean_wb(raw: Any) -> dict[str, Any]:
         ct = round(min(max(float(str(pd.get("ct", 30)).replace(",", ".")), 0.0), 200.0), 2)
     except (TypeError, ValueError):
         ct = 30.0
-    out["pdf"] = {"ct": ct, "name": re.sub(r"[<>\"'&]", "", str(pd.get("name") or "")).strip()[:60]}
+    out["pdf"] = {"ct": ct, "name": re.sub(r"[<>\"'&]", "", str(pd.get("name") or "")).strip()[:60],
+                  # Art des Ladenachweises: cost = tatsächliche Stromkosten, erst = Erstattung je kWh, kwh = nur Energie.
+                  # Ältere Einstellung ohne Art: Wer einen eigenen Satz eingetragen hat, bleibt bei der Erstattung.
+                  "art": pd["art"] if pd.get("art") in ("cost", "erst", "kwh") else ("erst" if ct > 0 and ct != 30.0 else "cost")}
     out["vs"] = _int(raw.get("vs"), 1, SCHEMA, 1)
     dv = str(raw.get("defVeh") or "")
     out["defVeh"] = dv if any(v["id"] == dv for v in out["vehicles"]) else ""
