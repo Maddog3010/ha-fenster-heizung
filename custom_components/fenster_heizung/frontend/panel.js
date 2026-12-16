@@ -823,7 +823,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Statistik-Worker Build 29 · Tickets"],"c":[]},{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]},{"v":"2026.12.3n4","d":"2026-12-16","t":["Modul 8 · Ladenachweis","Modul 8 · Ladenachweis","Behoben: Modul 8 · Ladenachweis"],"c":[]},{"v":"2026.12.3n3","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.3n2","d":"2026-12-15","t":["„Bearbeiten“ (nur Administratoren): Bausteine aus dem Baukasten hinzufügen (Haus, Hochbeet, Gewächshaus, Zisterne, Obstbaum, Regner, …","Rückgängig und Wiederholen, „Beispielgarten“ stellt die Vorlage wieder her","Bausteine, die sich überschneiden, werden rot markiert und lassen sich nicht speichern"],"c":[]},{"v":"2026.12.3n1","d":"2026-12-15","t":["Versionszählung","Fernschalter"],"c":[]}];
+const REL = [{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]},{"v":"2026.12.3n4","d":"2026-12-16","t":["Modul 8 · Ladenachweis","Modul 8 · Ladenachweis","Behoben: Modul 8 · Ladenachweis"],"c":[]},{"v":"2026.12.3n3","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.3n2","d":"2026-12-15","t":["„Bearbeiten“ (nur Administratoren): Bausteine aus dem Baukasten hinzufügen (Haus, Hochbeet, Gewächshaus, Zisterne, Obstbaum, Regner, …","Rückgängig und Wiederholen, „Beispielgarten“ stellt die Vorlage wieder her","Bausteine, die sich überschneiden, werden rot markiert und lassen sich nicht speichern"],"c":[]},{"v":"2026.12.3n1","d":"2026-12-15","t":["Versionszählung","Fernschalter"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.3n8";
 const CSS_MAIN = `
@@ -3673,6 +3673,13 @@ const CSS_SUP = `
 .supdn span{flex:none;font-size:.74rem;color:var(--mut)}.supdn b{flex:1;min-width:0;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.supdn i{flex:none;font-style:normal;color:var(--mut);font-size:.8rem}
 .supq{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--card) 80%,#000);border:1px solid color-mix(in srgb,#25d366 35%,var(--line))}.supq>b{font-size:.98rem}
 .supopts{display:flex;flex-wrap:wrap;gap:7px}.supopts .gsch{white-space:normal;text-align:left}
+.tkc{--tk:#25d366;margin:0 0 12px;padding:14px 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--tk) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--tk) 12%,var(--card,#1c1c1c)),var(--card,#1c1c1c) 70%)}
+.tkch{display:flex;align-items:center;gap:10px}.tkch b{flex:1;font-size:1.02rem}
+.tkci{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tk) 18%,transparent);color:var(--tk)}
+.tkc p{margin:8px 0 12px;font-size:.88rem;line-height:1.45;color:var(--mut)}
+.tkcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tkcb{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--card,#1c1c1c) 70%,#000);color:inherit;font:inherit;font-size:.8rem;font-weight:600;border-radius:14px;padding:10px 4px;cursor:pointer}.tkcb:active{transform:scale(.97)}
+.tkcb span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tk) 16%,transparent);color:var(--tk)}
 `;
 /* Modul 11 · Neue Optik (v0.7) */
 const CSS_SF2 = `
@@ -15521,7 +15528,7 @@ class FensterHeizungPanel extends HTMLElement {
       return `<section class="blk mub ${(v2 ? id === "zuhause" : HZ_WIDE.includes(id)) ? "wide" : ""} ${edit ? "editing" : ""} ${hid ? "hid" : ""}" data-sort="hzblk" data-id="${id}">
       ${edit ? `<div class="etag"><span class="grip" data-handle title="Verschieben">${ic("grip", 18)}</span>${HZ_NAMES[id]}<button class="eyeb" data-act="hzhide" data-k="${id}" aria-pressed="${!hid}" aria-label="${HZ_NAMES[id]} ${hid ? "einblenden" : "ausblenden"}" title="${hid ? "Einblenden" : "Ausblenden"}">${ic(hid ? "eyeOff" : "eye", 18)}<span>${hid ? "Ausgeblendet" : "Sichtbar"}</span></button></div>` : ""}${B[id]}</section>`;
     }).join("");
-    const out = `${v2 ? this._s2Kopf(hints) : this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks${v2 ? " s2" : ""}">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
+    const out = `${v2 ? this._s2Kopf(hints) : this._hzHead() === "scene" ? this._hzHeadHtml(this._hzVis(hints)) : this._hzHead() === "text" ? this._hzAmpel(this._hzVis(hints)) : ""}${this._umfCard()}${this._tkInfoCard()}${nw ? this._hzQaRow() : ""}${bub}${eb}${this._spnCard()}<div class="mublks${v2 ? " s2" : ""}">${blocks || `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch nichts zu zeigen</div>Richte ein Modul ein oder blende Karten über „Anpassen“ wieder ein.</div>`}</div>`;
     return nw ? this._hzWrap(out) : out;
   }
   _hzAct(a, b) {
@@ -19328,7 +19335,9 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _supAct(a, b) {
     const k = b.dataset.k, m = this._modal;
-    if (a === "supopen") { this._supOpen(); return; }
+    if (a === "supopen") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); return; }
+    if (a === "supnewx") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); Object.assign(this._modal, { view: "new", cat: k || "frage", f: {}, edit: "", diagAuto: false }); this._renderModal(); return; }
+    if (a === "suptkhide") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._render(); this._toast("Hinweis ausgeblendet"); return; }
     if (a === "supmail") { this._kontaktMail(); return; }
     if (a === "supurl") { const el = this.shadowRoot.querySelector('[data-f="supurl"]'); this._supWS("opts", { url_dev: String((el && el.value) || "").trim() }).then(() => { this._renderModal(); this._toast("Gespeichert"); }).catch(() => this._toast("Das ging nicht")); return; }
     if (!m || m.type !== "sup") return;
@@ -19370,6 +19379,16 @@ class FensterHeizungPanel extends HTMLElement {
     const m = this._modal, r = this.shadowRoot;
     if (m.view === "new") r.querySelectorAll(".supf").forEach((el) => { (m.f = m.f || {})[el.dataset.k] = el.value; });
     else { const ta = r.querySelector(".supta"); if (ta) this._supDraft = ta.value; }
+  }
+  /* Einmaliger Hinweis auf der Startseite: Der Support ist jetzt ein Ticket-System. Weg, sobald er ausgeblendet oder der Support geöffnet wurde. */
+  _tkInfoCard() {
+    if (!this._admin() || this._edit) return "";
+    const S = this._supS();
+    if (!S.ready || (S.tickets || []).length) return "";
+    try { if (localStorage.getItem("fh_tk_info")) return ""; } catch (_) { /* egal */ }
+    return `<div class="tkc"><div class="tkch"><span class="tkci">${ic("chat", 22)}</span><b>Neu: Support per Ticket</b><button class="ibtn" data-act="suptkhide" aria-label="Ausblenden">${ic("close", 18)}</button></div>
+      <p>Du musst nicht mehr lange tippen: Tippe an, worum es geht, und schreib nur noch ein paar Worte dazu. Die Antwort kommt in dein Ticket, den Verlauf siehst du jederzeit.</p>
+      <div class="tkcs">${[["frage", "Frage stellen"], ["fehler", "Fehler melden"], ["wunsch", "Wunsch senden"]].map(([k, t]) => `<button class="tkcb" data-act="supnewx" data-k="${k}"><span>${ic(this._supCat(k)[1], 18)}</span>${t}</button>`).join("")}</div></div>`;
   }
   /* Karte in der Sponsor-Lounge bzw. im Sponsor-Bereich (für alle) */
   _supCard(mx) {

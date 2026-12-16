@@ -66,4 +66,11 @@ const CSS_SUP = `
 .supdn span{flex:none;font-size:.74rem;color:var(--mut)}.supdn b{flex:1;min-width:0;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.supdn i{flex:none;font-style:normal;color:var(--mut);font-size:.8rem}
 .supq{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--card) 80%,#000);border:1px solid color-mix(in srgb,#25d366 35%,var(--line))}.supq>b{font-size:.98rem}
 .supopts{display:flex;flex-wrap:wrap;gap:7px}.supopts .gsch{white-space:normal;text-align:left}
+.tkc{--tk:#25d366;margin:0 0 12px;padding:14px 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--tk) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--tk) 12%,var(--card,#1c1c1c)),var(--card,#1c1c1c) 70%)}
+.tkch{display:flex;align-items:center;gap:10px}.tkch b{flex:1;font-size:1.02rem}
+.tkci{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tk) 18%,transparent);color:var(--tk)}
+.tkc p{margin:8px 0 12px;font-size:.88rem;line-height:1.45;color:var(--mut)}
+.tkcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tkcb{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--card,#1c1c1c) 70%,#000);color:inherit;font:inherit;font-size:.8rem;font-weight:600;border-radius:14px;padding:10px 4px;cursor:pointer}.tkcb:active{transform:scale(.97)}
+.tkcb span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tk) 16%,transparent);color:var(--tk)}
 `;
