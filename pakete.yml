@@ -25,7 +25,7 @@
 stand: 2026-12-16
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b5
+beta: 2026.12.3b6
 next: 2026.12.2n91
 
 pakete:
@@ -913,3 +913,20 @@ pakete:
     getestet: 2026-12-16
     status: offen
     weglassen: "Modul 16 rechnet weiter mit Richtwerten, „Bester Waschtag“ erscheint auch bei sehr wenig Sonne."
+
+  - id: support-tickets
+    name: "Support als Ticket-System mit geführtem Formular, Tickets im Statistik-Worker (Build 29)"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.3b6]
+    commits:
+      beta: ["COMMIT"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-16
+    status: offen
+    hinweis: "Worker neu deployen und migrate-build29.sql ausführen. Der alte Chat-Verlauf wird nicht übernommen."
+    weglassen: "Der Support bleibt der bisherige Chat über Telegram."
