@@ -1492,7 +1492,7 @@ pakete:
     kanal: next
     versionen: [2026.12.3n5]
     commits:
-      next: ["PLATZ"]
+      next: ["0fba8a13"]
     braucht: [n-cockpit-raetsel]
     ruhend: []
     risiko: mittel
