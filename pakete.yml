@@ -25,7 +25,7 @@
 stand: 2026-12-16
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b3
+beta: 2026.12.3b4
 next: 2026.12.2n91
 
 pakete:
@@ -880,3 +880,20 @@ pakete:
     getestet: 2026-12-16
     status: offen
     weglassen: "Der Ladenachweis rechnet nur mit einem festen Erstattungssatz je kWh."
+
+  - id: start-empfehlung
+    name: "Modul 4/14/16 – Start-Empfehlungen nur mit genug Sonne und nie für Dauerverbraucher"
+    art: korrektur
+    modul: 4
+    kanal: beide
+    versionen: [2026.12.3b4, 2026.12.2.2]
+    commits:
+      beta: ["14a7df8"]
+      main: ["9436a1f"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-16
+    status: in-main (2026.12.2.2)
+    weglassen: "Modul 4 schlägt auch bei sehr wenig Sonne und für Dauerverbraucher Startzeiten vor."
