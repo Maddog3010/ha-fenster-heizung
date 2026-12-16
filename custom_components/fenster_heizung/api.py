@@ -2809,35 +2809,35 @@ async def ws_ebuch(hass: HomeAssistant, connection, msg: dict) -> None:
 def _sup(hass: HomeAssistant, connection, msg: dict):
     sup = hass.data.get(DOMAIN, {}).get("support")
     if sup is None:
-        connection.send_error(msg["id"], "not_ready", "Support-Chat ist noch nicht bereit")
+        connection.send_error(msg["id"], "not_ready", "Support ist noch nicht bereit")
     return sup
 
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "fenster_heizung/support",
-    vol.Required("act"): vol.In(["get", "send", "poll", "read", "retry", "drop", "clear", "privacy", "diag", "opts", "img", "pushtest"]),
-    vol.Optional("text"): str, vol.Optional("diag"): bool, vol.Optional("mid"): str, vol.Optional("notify"): bool, vol.Optional("url_dev"): str,
-    vol.Optional("image"): str, vol.Optional("push"): str,
+    vol.Required("act"): vol.In(["get", "new", "reply", "close", "reopen", "poll", "read", "clear", "privacy", "diag", "opts", "img", "pushtest"]),
+    vol.Optional("text"): str, vol.Optional("subject"): str, vol.Optional("cat"): str, vol.Optional("tid"): str, vol.Optional("n"): int,
+    vol.Optional("diag"): bool, vol.Optional("notify"): bool, vol.Optional("url_dev"): str, vol.Optional("image"): str, vol.Optional("push"): str,
 })
 @websocket_api.async_response
 async def ws_support(hass: HomeAssistant, connection, msg: dict) -> None:
-    """Support-Chat: Verlauf holen, senden, Antworten abholen, gelesen, Datenschutz bestätigen, Verlauf löschen."""
+    """Support-Tickets: Liste holen, Ticket anlegen, antworten, schließen, Antworten abholen, gelesen, Datenschutz, alles löschen."""
     sup = _sup(hass, connection, msg)
     if sup is None:
         return
     act, res = msg["act"], {"ok": True}
-    if act == "send":
-        res = await sup.async_send(msg.get("text", ""), bool(msg.get("diag")), msg.get("image", ""))
+    tid = msg.get("tid", "")
+    if act == "new":
+        res = await sup.async_new(msg.get("subject", ""), msg.get("cat", "frage"), msg.get("text", ""), bool(msg.get("diag")), msg.get("image", ""))
+    elif act == "reply":
+        res = await sup.async_reply(tid, msg.get("text", ""), msg.get("image", ""))
+    elif act in ("close", "reopen"):
+        res = await sup.async_close(tid, reopen=act == "reopen")
     elif act == "poll":
         res = await sup.async_poll(opened=True)
-        sup.mark_read()
     elif act == "read":
-        sup.mark_read()
-    elif act == "retry":
-        res = await sup.async_retry(msg.get("mid", ""))
-    elif act == "drop":
-        sup.delete_failed(msg.get("mid", ""))
+        sup.mark_read(tid)
     elif act == "clear":
         res = await sup.async_clear()
     elif act == "privacy":
@@ -2846,11 +2846,11 @@ async def ws_support(hass: HomeAssistant, connection, msg: dict) -> None:
         res = {"ok": True, "diag": sup.diagnose()}
     elif act == "opts":
         sup.set_opts(msg.get("notify"), msg.get("url_dev"), msg.get("push"))
-    elif act == "img":  # einzelnes Bild nachladen (nicht im Verlauf, damit der klein bleibt)
-        connection.send_result(msg["id"], {"ok": True, "mid": msg.get("mid", ""), "img": await sup.async_img(msg.get("mid", ""))})
+    elif act == "img":  # einzelnes Bild nachladen (nicht in der Liste, damit sie klein bleibt)
+        connection.send_result(msg["id"], {"ok": True, "tid": tid, "n": msg.get("n", 0), "img": await sup.async_img(tid, int(msg.get("n", 0)))})
         return
     elif act == "pushtest":
-        res = {"ok": await sup.async_push("Strom & Wärme · Support", "So sieht eine neue Antwort im Support-Chat aus.")}
+        res = {"ok": await sup.async_push("Strom & Wärme · Support", "So sieht eine neue Antwort auf dein Ticket aus.")}
     connection.send_result(msg["id"], {**sup.snapshot(), **res})
 
 

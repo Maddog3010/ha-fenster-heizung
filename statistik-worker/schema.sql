@@ -35,8 +35,30 @@ CREATE TABLE IF NOT EXISTS err_logs(rid TEXT PRIMARY KEY, day TEXT NOT NULL, ts 
 CREATE INDEX IF NOT EXISTS err_logs_day ON err_logs(day);
 -- Build 16: Screenshots in Umfragen
 CREATE TABLE IF NOT EXISTS survey_images(id TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
+
+-- Build 25: Rangliste der Erfolge (freiwillig, Zufallskennung nur für die Rangliste; ohne Meldung 12 Monate lang wird der Eintrag gelöscht)
+CREATE TABLE IF NOT EXISTS rang(rid TEXT PRIMARY KEY, name TEXT NOT NULL, nkey TEXT NOT NULL, nclient TEXT NOT NULL DEFAULT '', nfix INTEGER NOT NULL DEFAULT 0, nflag INTEGER NOT NULL DEFAULT 0,
+  punkte INTEGER NOT NULL, erfolge INTEGER NOT NULL, geheim INTEGER NOT NULL DEFAULT 0, stufen TEXT NOT NULL, tier TEXT NOT NULL, start TEXT NOT NULL, version TEXT NOT NULL,
+  erst INTEGER NOT NULL, zuletzt INTEGER NOT NULL, versteckt INTEGER NOT NULL DEFAULT 0, verdacht INTEGER NOT NULL DEFAULT 0, geprueft INTEGER NOT NULL DEFAULT 0, gesperrt INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rang_punkte ON rang(punkte DESC);
+CREATE INDEX IF NOT EXISTS rang_nkey ON rang(nkey);
+
+-- Build 27: Wochenwerte der Rangliste (für „Aufsteiger des Monats“ und den Pfeil beim Platz; 12 Monate)
+CREATE TABLE IF NOT EXISTS rang_wk(rid TEXT NOT NULL, wk TEXT NOT NULL, p0 INTEGER NOT NULL, p1 INTEGER NOT NULL, PRIMARY KEY(rid, wk));   -- je Woche (Montag): Punkte bei der ersten und der letzten Meldung
+
+-- Build 28: Schlüssel-Zentrale – geprüfter Sponsor-Nachweis je Installation (nie das Token, nie der Schlüssel; kid = "k0042" oder "g<GitHub-Nummer>")
+CREATE TABLE IF NOT EXISTS rang_k(rid TEXT PRIMARY KEY, kid TEXT NOT NULL DEFAULT '', kstate TEXT NOT NULL DEFAULT '', kinfo TEXT NOT NULL DEFAULT '', kbis TEXT NOT NULL DEFAULT '', kts INTEGER NOT NULL DEFAULT 0, kwechsel INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rang_k_kid ON rang_k(kid);
 -- Build 19: Wünsche & Abstimmung (Sponsor-Lounge 2.0, Seite „Mitreden“)
 CREATE TABLE IF NOT EXISTS wishes(id TEXT PRIMARY KEY, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'neu', rid TEXT NOT NULL DEFAULT '', mx INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, done_in TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS wvotes(wid TEXT NOT NULL, rid TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 1, ts INTEGER NOT NULL, PRIMARY KEY(wid, rid));
 CREATE INDEX IF NOT EXISTS wishes_status ON wishes(status);
 CREATE INDEX IF NOT EXISTS wishes_rid ON wishes(rid);
+-- Zugang je Installation: nur der Hash des Geheimnisses
+CREATE TABLE IF NOT EXISTS tinst(inst TEXT PRIMARY KEY, sh TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, inst TEXT NOT NULL, tier TEXT NOT NULL DEFAULT 'free', name TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL, cat TEXT NOT NULL DEFAULT 'frage',
+  status TEXT NOT NULL DEFAULT 'offen', created INTEGER NOT NULL, updated INTEGER NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, last_dev INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS tickets_inst ON tickets(inst);
+CREATE INDEX IF NOT EXISTS tickets_status ON tickets(status);
+CREATE TABLE IF NOT EXISTS ticket_msgs(tid TEXT NOT NULL, n INTEGER NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, img TEXT NOT NULL DEFAULT '', diag TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY(tid, n));

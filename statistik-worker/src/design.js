@@ -2,7 +2,7 @@
 // dazu Hell und Dunkel. Alles ist reines Markup und CSS ohne Bilddateien: Symbole und Szenen sind SVG und bleiben in jeder Größe scharf.
 
 /** Akzentfarbe je Reiter (wie die Modulfarben in „next“). */
-export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", g: "#22d3ee", b: "#fb923c" };
+export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", y: "#facc15", g: "#22d3ee", b: "#fb923c" };
 
 const ic = (d) => `<svg class="ti" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /** Symbole 48×48 (Linie 3, Füllung 20 %) – gleiche Bauweise wie die Modulsymbole in „next“. */
@@ -21,6 +21,7 @@ export const ICON = {
   b: ic('<path d="M10 6h22l8 8v28H10z" fill="currentColor" fill-opacity=".2"/><path d="M32 6v8h8M16 34v-6M24 34v-12M32 34v-8"/>'),
   b: ic('<path d="M10 6h22l8 8v28H10z" fill="currentColor" fill-opacity=".2"/><path d="M32 6v8h8M16 34v-6M24 34v-12M32 34v-8"/>'),
   g: ic('<path d="M14 8h20v10a10 10 0 0 1-20 0z" fill="currentColor" fill-opacity=".2"/><path d="M14 12H7v3a7 7 0 0 0 7 7M34 12h7v3a7 7 0 0 1-7 7M24 28v8M16 40h16"/>'),
+  y: ic('<path d="M24 41S6 30 6 18a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 12-18 23-18 23z" fill="currentColor" fill-opacity=".2"/><path d="M24 20v10M19 25h10"/>'),
   a: ic('<circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity=".2"/><path d="M24 33V15M16 22l8-8 8 8"/>'),
 };
 
@@ -43,6 +44,7 @@ SCENE.a = sz(cols([[150, 28], [182, 42], [214, 58]]) + '<path d="M200 98a22 22 0
 /* Release-Radar: Ringe mit Suchstrahl und Messpunkten */
 SCENE.r = sz('<circle cx="236" cy="66" r="54" opacity=".35"/><circle cx="236" cy="66" r="36" opacity=".55"/><circle cx="236" cy="66" r="18"/><path d="M236 66L284 26" stroke-width="3"/><path d="M236 66l48-40a62 62 0 0 1 14 32z" fill="url(#szb)" stroke="none"/><circle cx="262" cy="86" r="4" fill="currentColor"/><circle cx="212" cy="46" r="3.5" fill="currentColor"/><circle cx="250" cy="44" r="3" fill="currentColor"/><path class="fl" d="M146 100h56M146 78h40" stroke-dasharray="5 7" opacity=".7"/>');
 /* Fernschalter: Schieber, einer aus, zwei an */
+SCENE.y = sz('<path d="M236 112S178 82 178 52a28 28 0 0 1 58-14 28 28 0 0 1 58 14c0 30-58 60-58 60z" fill="url(#szb)"/><path d="M236 56v26M223 69h26" stroke-width="3.2"/><path class="fl" d="M146 100h40M146 78h28" stroke-dasharray="5 7" opacity=".7"/>');
 SCENE.x = sz('<rect x="170" y="40" width="112" height="24" rx="12" fill="url(#szb)"/><circle cx="268" cy="52" r="9"/><rect x="170" y="70" width="112" height="24" rx="12" fill="url(#szb)"/><circle cx="184" cy="82" r="9"/><rect x="170" y="100" width="112" height="24" rx="12" fill="url(#szb)"/><circle cx="268" cy="112" r="9"/>');
 /* Rangliste: Podest mit drei Stufen und Stern */
 SCENE.g = sz('<rect x="190" y="70" width="28" height="48" rx="6" fill="url(#szb)"/><rect x="222" y="44" width="28" height="74" rx="6" fill="url(#szb)"/><rect x="254" y="86" width="28" height="32" rx="6" fill="url(#szb)"/><path d="M236 20l4 9 10 1-7 7 2 10-9-6-9 6 2-10-7-7 10-1z"/>');
@@ -63,7 +65,7 @@ export const sideTabs = (list, on) =>
   `<div class="tabs"><div class="tbrand">${LOGO}<div><b>Strom &amp; Wärme</b><small>Statistik</small></div></div>` +
   list.map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("") + "</div>";
 
-const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/support", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht" };
+const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/tickets", y: "/wuensche", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht" };
 /** Symbole der Reiter als Hintergrundbild (SVG-Datenadresse, Farbe der Reiter eingebrannt, scharf in jeder Größe). */
 const TAB_ICONS = Object.keys(HREF).map((k) => {
   const svg = ICON[k].replace('class="ti" ', "").replace('viewBox="0 0 48 48"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"').replaceAll("currentColor", ACC[k]);

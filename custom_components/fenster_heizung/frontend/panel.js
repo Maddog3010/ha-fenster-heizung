@@ -823,9 +823,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]},{"v":"2026.12.3n4","d":"2026-12-16","t":["Modul 8 · Ladenachweis","Modul 8 · Ladenachweis","Behoben: Modul 8 · Ladenachweis"],"c":[]},{"v":"2026.12.3n3","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.3n2","d":"2026-12-15","t":["„Bearbeiten“ (nur Administratoren): Bausteine aus dem Baukasten hinzufügen (Haus, Hochbeet, Gewächshaus, Zisterne, Obstbaum, Regner, …","Rückgängig und Wiederholen, „Beispielgarten“ stellt die Vorlage wieder her","Bausteine, die sich überschneiden, werden rot markiert und lassen sich nicht speichern"],"c":[]},{"v":"2026.12.3n1","d":"2026-12-15","t":["Versionszählung","Fernschalter"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]}];
+const REL = [{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Statistik-Worker Build 29 · Tickets"],"c":[]},{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]},{"v":"2026.12.3n4","d":"2026-12-16","t":["Modul 8 · Ladenachweis","Modul 8 · Ladenachweis","Behoben: Modul 8 · Ladenachweis"],"c":[]},{"v":"2026.12.3n3","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.3n2","d":"2026-12-15","t":["„Bearbeiten“ (nur Administratoren): Bausteine aus dem Baukasten hinzufügen (Haus, Hochbeet, Gewächshaus, Zisterne, Obstbaum, Regner, …","Rückgängig und Wiederholen, „Beispielgarten“ stellt die Vorlage wieder her","Bausteine, die sich überschneiden, werden rot markiert und lassen sich nicht speichern"],"c":[]},{"v":"2026.12.3n1","d":"2026-12-15","t":["Versionszählung","Fernschalter"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.3n7";
+const FE_VER = "2026.12.3n8";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -3605,7 +3605,7 @@ const CSS_GH = `
 @media(max-width:520px){.blgh .btn2,.lgghc .btn2{flex:1 1 100%}}
 .btn2.lgghb{border-color:color-mix(in srgb,#ec4899 55%,transparent)}
 `;
-/* Support-Chat für Sponsoren (wie WhatsApp) */
+/* Support-Tickets (Liste, Neues Ticket, Verlauf) */
 const CSS_SUP = `
 .sheet.supsh{display:flex;flex-direction:column;padding:0;overflow:hidden;height:88vh;max-height:88vh}
 @media(min-width:720px){.sheet.wide.supsh{width:min(560px,94vw);height:min(760px,88vh)}}
@@ -3656,6 +3656,23 @@ const CSS_SUP = `
 :host([style*="color-scheme: light"]) .supempty{color:#111b21}:host([style*="color-scheme: light"]) .supchip{background:#fff;color:#111b21;border-color:#d1d7db}
 :host([style*="color-scheme: light"]) .supta{background:#fff}:host([style*="color-scheme: light"]) .supjson{background:#f0f2f5;color:#065f46}
 .kcbar{display:inline-flex;gap:4px;align-items:center}.pillbtn.kc{position:relative;padding:5px 8px;min-width:0;line-height:1;font-size:.95rem}.pillbtn.kc .sdot{top:-6px;right:-6px}
+.suptl{display:flex;flex-direction:column}
+.suprow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:12px 14px;cursor:pointer}.suprow:active{background:color-mix(in srgb,var(--card) 70%,#000)}
+.suprow.unr .suprb b{color:#25d366}
+.suprc{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#25d366 14%,transparent);color:#25d366}
+.suprb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.suprb b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.suprb small{font-size:.76rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suprm{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.suprm small{font-size:.7rem;color:var(--mut)}
+.suprm em{font-style:normal;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:99px;color:var(--s);background:color-mix(in srgb,var(--s) 15%,transparent)}
+.supform{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.supcats{display:flex;gap:6px;flex-wrap:wrap}.supform .supta{border-radius:12px;max-height:none;background:var(--bg2,#2a3942)}.supsubj{width:100%;box-sizing:border-box}
+.supgo{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.supclose{display:flex;justify-content:center;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 80%,#000);font-size:.78rem}
+.supfl{display:flex;flex-direction:column;gap:5px}.supfl>span{font-size:.78rem;font-weight:600;color:var(--mut)}.supfl select,.supfl input{width:100%;box-sizing:border-box}
+.supform .supf.supta{min-height:0}
+.supdns{display:flex;flex-direction:column;gap:6px}
+.supdn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:color-mix(in srgb,#25d366 7%,var(--card));color:inherit;font:inherit;border-radius:12px;padding:8px 12px;cursor:pointer}
+.supdn span{flex:none;font-size:.74rem;color:var(--mut)}.supdn b{flex:1;min-width:0;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.supdn i{flex:none;font-style:normal;color:var(--mut);font-size:.8rem}
+.supq{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--card) 80%,#000);border:1px solid color-mix(in srgb,#25d366 35%,var(--line))}.supq>b{font-size:.98rem}
+.supopts{display:flex;flex-wrap:wrap;gap:7px}.supopts .gsch{white-space:normal;text-align:left}
 `;
 /* Modul 11 · Neue Optik (v0.7) */
 const CSS_SF2 = `
@@ -11755,7 +11772,7 @@ class FensterHeizungPanel extends HTMLElement {
   /* Kopf: kleine Knöpfe Chat und E-Mail (ersetzt die runden Store-/Labs-Symbole; Store und Labs liegen in der Modul-Leiste) */
   _stoBtn() {
     const n = this._supS().unread || 0;
-    return `<span class="kcbar"><button class="pillbtn kc" data-act="supopen" aria-label="Chat mit dem Entwickler" title="Chat"><span aria-hidden="true">💬</span>${n ? `<i class="sdot">${n}</i>` : ""}</button><button class="pillbtn kc" data-act="supmail" aria-label="E-Mail an support@stromwaerme.dev" title="E-Mail"><span aria-hidden="true">✉️</span></button></span>`;
+    return `<span class="kcbar"><button class="pillbtn kc" data-act="supopen" aria-label="Support-Tickets" title="Support-Tickets"><span aria-hidden="true">💬</span>${n ? `<i class="sdot">${n}</i>` : ""}</button><button class="pillbtn kc" data-act="supmail" aria-label="E-Mail an support@stromwaerme.dev" title="E-Mail"><span aria-hidden="true">✉️</span></button></span>`;
   }
   _stoCard(x) {
     return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stot"><span class="stoi" style="background:${x.c}">${ic(x.i, 24)}</span><span class="ston"><b>${esc(x.n)}</b><small>${esc(x.sub)} · ${esc(x.mods.join(", "))}</small></span></span><span class="stod">${esc(x.on ? x.st : x.desc)}</span><span class="stof">${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span><em>Ansehen</em>` : `<span class="stos wn">${esc(x.tag)}</span><em class="pri">Einrichten</em>`}</span></button>`;
@@ -18767,7 +18784,7 @@ class FensterHeizungPanel extends HTMLElement {
   _spnBtn() {
     const s = this._spnS(), adm = this._admin();
     if (s.active && s.prefs.badge) { const gold = s.tier === "max" && s.prefs.badge_style !== "heart", lab = s.prefs.name_head && s.name && s.state !== "dev" ? "Hallo " + s.name.split(" ")[0] : gold ? "Max" : "Sponsor";
-      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="${this._mxHeadOn() ? "lgxmxopen" : "spnopen"}" aria-label="${this._mxHeadOn() ? "Max-Cockpit" : "Sponsor-Lounge"}" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Chat"></i>` : ""}</button>`; }
+      return `<button class="pillbtn spnb on ${gold ? "gold" : ""}" data-act="${this._mxHeadOn() ? "lgxmxopen" : "spnopen"}" aria-label="${this._mxHeadOn() ? "Max-Cockpit" : "Sponsor-Lounge"}" title="${esc(s.name ? "Danke, " + s.name : "Sponsor")}">${gold ? `<span class="spnstar">★</span>` : s.prefs.badge_style === "sun" ? `<span class="spnstar sun">☀</span>` : s.prefs.badge_style === "snow" ? `<span class="spnstar snow">❄</span>` : ic("heart", 15)}<span class="bl">${esc(lab)}</span>${this._supS().unread ? `<i class="supdot hd" aria-label="Neue Antwort im Support-Tickets"></i>` : ""}</button>`; }
     if (!adm) return "";
     return `<button class="pillbtn spnb" data-act="spnopen" aria-label="Sponsor-Lounge" title="Sponsor werden oder Schlüssel eingeben">${ic("heart", 15)}<span class="bl">Sponsor</span></button>`;
   }
@@ -18967,9 +18984,9 @@ class FensterHeizungPanel extends HTMLElement {
       ${this._ghAdm()}
       <div class="lsec" style="margin-top:16px">${ic("flask", 15)}Zum Testen</div>
       <div class="vrow"><span>Entwickler-Zugang aktiv<small class="mut" style="display:block">Aus: Extras, Vorabversionen und Module nur für Sponsoren sind gesperrt – so wie ohne Sponsoring. Diese Verwaltung bleibt erreichbar.</small></span><button class="sw ${this._spnS().dev_off ? "" : "on"}" data-act="spndev" data-k="${this._spnS().dev_off ? "on" : "off"}" aria-pressed="${!this._spnS().dev_off}" aria-label="Entwickler-Zugang aktiv"></button></div>
-      <div class="lsec" style="margin-top:16px">${ic("chat", 15)}Support-Chat</div>
-      <div class="mut sm" style="margin:0 0 6px">${this._supS().ready && !this._supS().url_dev ? "Eingerichtet – Nachrichten kommen in deinem Telegram an." : "Test-Adresse deines Vermittlers (nur bei dir). Anleitung: Ordner support-worker im Repo."}</div>
-      <div class="gbtns"><input class="osel" data-f="supurl" placeholder="https://….workers.dev" value="${esc(this._supS().url_dev || "")}" aria-label="Test-Adresse Support-Vermittler" style="flex:1;min-width:0"><button class="btn2" data-act="supurl">Speichern</button></div>
+      <div class="lsec" style="margin-top:16px">${ic("chat", 15)}Support-Tickets</div>
+      <div class="mut sm" style="margin:0 0 6px">${this._supS().ready && !this._supS().url_dev ? "Eingerichtet – Tickets landen im Worker-Dashboard." : "Test-Adresse des Statistik-Workers für Tickets (nur bei dir)."}</div>
+      <div class="gbtns"><input class="osel" data-f="supurl" placeholder="https://….workers.dev" value="${esc(this._supS().url_dev || "")}" aria-label="Test-Adresse Support-Worker" style="flex:1;min-width:0"><button class="btn2" data-act="supurl">Speichern</button></div>
       <div class="lsec" style="margin-top:16px">${ic("chart", 15)}Versions-Statistik</div>
       <div class="mut sm" style="margin:0 0 6px">${this._stsS().url_dev ? "Test-Adresse aktiv: Meldungen gehen an diesen Server." : "Test-Adresse deines Statistik-Servers (nur bei dir). Leer = echter Server. Anleitung: Ordner statistik-server im Repo."}</div>
       <div class="gbtns"><input class="osel" data-f="stsurl" placeholder="http://192.168.1.50:8081" value="${esc(this._stsS().url_dev || "")}" aria-label="Test-Adresse Statistik-Server" style="flex:1;min-width:0"><button class="btn2" data-act="stsurl">Speichern</button></div>
@@ -19068,21 +19085,22 @@ class FensterHeizungPanel extends HTMLElement {
       <div class="spnkeybox" style="color:#9be7c4">${esc(json)}</div>
       <div class="gbtns" style="margin-top:8px"><button class="btn2" data-act="spnjson2" data-j="${esc(json)}">${ic("copy", 16)} Zeile kopieren</button></div>`;
   }
-  /* ================= Support-Chat für alle (wie WhatsApp), Sponsor Max bevorzugt =================
-     Nachrichten gehen über einen kleinen Vermittler an den Telegram-Bot des Entwicklers (support.py, support-worker/).
-     Max-Sponsoren sind dort als „bevorzugt“ markiert, Sponsoren mit ♥. Vor der ersten Nachricht: Datenschutz-Hinweis. */
-  _supS() { return this._supD || { ready: false, msgs: [], privacy: false, unread: 0, access: { active: false, tier: "" }, notify: true }; }
+  /* ================= Support als Ticket-System (ersetzt den Chat) =================
+     Ein Ticket hat Betreff, Art (Frage, Fehler, Wunsch), Verlauf und Status. Es liegt beim Statistik-Worker (support.py);
+     Antworten schreibt der Entwickler im Worker-Dashboard, Telegram gibt dort nur einen Hinweis. Vor dem ersten Ticket: Datenschutz-Hinweis. */
+  _supS() { return this._supD || { ready: false, tickets: [], msgs: [], privacy: false, unread: 0, solved: 0, access: { active: false, tier: "" }, notify: true }; }
   _supWS(act, extra = {}) {
     return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).then((r) => { this._supD = r; return r; });
   }
   _supLoad() { return this._supWS("get").catch(() => null); }
-  /* ungelesene Antworten für Kopf und Lounge: beim Start und alle 5 Minuten (lokal, der Abruf beim Vermittler läuft im Hintergrund der Integration) */
+  /* ungelesene Antworten für Kopf und Lounge: beim Start und alle 5 Minuten (lokal, der Abruf beim Worker läuft im Hintergrund der Integration) */
   _supWatch() {
     const chk = () => { const u = this._supS().unread; this._supLoad().then((r) => { if (r && r.unread !== u && !(this._modal && this._modal.type === "sup")) this._render(); }); };
     chk(); clearInterval(this._supW); this._supW = setInterval(() => { if (document.visibilityState === "visible") chk(); }, 300000);
   }
-  _supOpen() {
-    this._modal = { type: "sup", diag: false, showDiag: false, confirm: false };
+  _supOpen(tid = "") {
+    this._modal = { type: "sup", view: "list", tid: "", cat: "frage", diag: false, showDiag: false, confirm: false };
+    if (tid) { this._modal.view = "ticket"; this._modal.tid = tid; }
     this._renderModal();
     this._supWS("poll").then(() => this._supRefresh()).catch(() => this._supRefresh());
     clearInterval(this._supTimer);
@@ -19091,43 +19109,63 @@ class FensterHeizungPanel extends HTMLElement {
       if (document.visibilityState === "visible") this._supWS("poll").then(() => this._supRefresh()).catch(() => { /* nächster Versuch */ });
     }, 20000);
   }
-  /* nur die Nachrichtenliste neu zeichnen – das Eingabefeld behält Text und Fokus */
+  _supTk(id) { return (this._supS().tickets || []).find((t) => t.id === id); }
+  /* Verlauf bzw. Liste neu zeichnen – Eingabefelder behalten Text und Fokus */
   _supRefresh() {
+    const m = this._modal;
+    if (!m || m.type !== "sup") return;
     const box = this.shadowRoot.querySelector(".supmsgs");
-    if (!box || !this._modal || this._modal.type !== "sup" || this._modal.privacy || !this._supS().privacy) { if (this._modal && this._modal.type === "sup") this._renderModal(); return; }
+    if (!box || m.set || m.confirm || !this._supS().privacy || m.view === "new") { if (m.view !== "new") this._renderModal(); return; }
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-    box.innerHTML = this._supList();
-    if (atEnd) box.scrollTop = box.scrollHeight;
+    box.innerHTML = m.view === "ticket" ? this._supThread() : this._supTickets();
+    if (m.view === "ticket" && atEnd) box.scrollTop = box.scrollHeight;
+    const t = m.view === "ticket" ? this._supTk(m.tid) : null;
+    if (t && t.unread) this._supWS0("read", { tid: t.id });
   }
   _supDay(ts) {
     const d = new Date(ts * 1000), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
     const same = (a, b) => a.toDateString() === b.toDateString();
     return same(d, t) ? "Heute" : same(d, y) ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" });
   }
-  _supList() {
-    const S = this._supS(), mx = S.access.tier === "max";
-    if (!S.msgs.length) {
-      return `<div class="supempty"><span class="supwave">👋</span><b>Schreib mir direkt</b><span>Frag, was dir unklar ist, melde einen Fehler oder schick einen Wunsch. Ich antworte hier im Chat${mx ? " – als Sponsor Max kommst du zuerst dran" : ""}.</span>${S.access.active ? "" : `<span class="supup">★ Mit <button class="lnk" data-act="spnopen">Sponsor Max</button> kommen deine Nachrichten zuerst dran.</span>`}
-        <div class="supsugg">${["Ich habe eine Frage zu …", "Mir ist ein Fehler aufgefallen", "Ich wünsche mir …"].map((t) => `<button class="supchip" data-act="supsugg" data-k="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
+  _supWhen(ts) {
+    const d = new Date(ts * 1000), t = new Date();
+    return d.toDateString() === t.toDateString() ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+  }
+  _supCat(c) { return { frage: ["Frage", "chat"], fehler: ["Fehler", "alert"], wunsch: ["Wunsch", "heart"] }[c] || ["Frage", "chat"]; }
+  _supStat(s) { return { offen: ["Offen", "#38bdf8"], arbeit: ["In Arbeit", "#a78bfa"], wartet: ["Wartet auf dich", "#fbbf24"], geloest: ["Gelöst", "#34d399"] }[s] || ["Offen", "#38bdf8"]; }
+  _supTickets() {
+    const S = this._supS(), mx = S.access.tier === "max", L = [...(S.tickets || [])].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    if (!L.length) {
+      return `<div class="supempty"><span class="supwave">🎫</span><b>Noch kein Ticket</b><span>Stell eine Frage, melde einen Fehler oder schick einen Wunsch. Ich antworte im Ticket${mx ? " – als Sponsor Max kommst du zuerst dran" : ""}.</span>
+        <div class="supsugg">${[["frage", "Ich habe eine Frage"], ["fehler", "Ich habe einen Fehler gefunden"], ["wunsch", "Ich habe einen Wunsch"]].map(([k, t]) => `<button class="supchip" data-act="supnew" data-k="${k}">${esc(t)}</button>`).join("")}</div></div>`;
     }
+    return `<div class="suptl">${L.map((t) => {
+      const [cn, ci] = this._supCat(t.cat), [sn, sc] = this._supStat(t.status), last = (t.msgs || [])[(t.msgs || []).length - 1];
+      const pre = last ? (last.text || "Bild").replace(/\s+/g, " ").slice(0, 70) : "";
+      return `<button class="suprow ${t.unread ? "unr" : ""}" data-act="supticket" data-k="${esc(t.id)}"><span class="suprc">${ic(ci, 18)}</span>
+        <span class="suprb"><b>${esc(t.subject)}</b><small>${last && last.from === "dev" ? "Antwort: " : ""}${esc(pre)}</small></span>
+        <span class="suprm"><em style="--s:${sc}">${esc(sn)}</em><small>${this._supWhen(t.updated || t.created || 0)}</small>${t.unread ? `<i class="supdot">1</i>` : ""}</span><span class="sr" hidden>${esc(cn)}</span></button>`;
+    }).join("")}</div>`;
+  }
+  _supThread() {
+    const t = this._supTk(this._modal.tid);
+    if (!t) return `<div class="supempty"><span>Dieses Ticket gibt es nicht mehr.</span></div>`;
     let last = "", out = "";
-    for (const m of S.msgs) {
+    for (const m of t.msgs || []) {
       const day = this._supDay(m.ts);
       if (day !== last) { out += `<div class="supday"><span>${esc(day)}</span></div>`; last = day; }
       const me = m.from === "me", time = new Date(m.ts * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-      const tick = !me ? "" : m.state === "sending" ? `<span class="suptk" title="Wird gesendet">${ic("clock", 12)}</span>` : m.state === "failed" ? `<span class="suptk err" title="Nicht gesendet">!</span>` : m.state === "read" ? `<span class="suptk rd" title="Gelesen">✓✓</span>` : `<span class="suptk" title="Gesendet">✓</span>`;
-      const txt = esc(m.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g, "<br>");
-      const im = m.img ? this._supImgTag(m.id) : m.img_gone ? `<span class="supimgx">${ic("image", 14)} Bild nicht mehr gespeichert</span>` : "";
-      out += `<div class="supb ${me ? "me" : "dev"}${m.state === "failed" ? " fail" : ""}${m.img && !m.text ? " onlyimg" : ""}"><div class="supbt">${im}${txt}${m.diag ? `<span class="supatt">${ic("clip", 12)} Diagnose angehängt</span>` : ""}<span class="supmeta">${time}${tick}</span></div>
-        ${m.state === "failed" ? `<div class="supfail">${esc(this._supErr(m.err))} <button class="lnk" data-act="supretry" data-k="${m.id}">Erneut senden</button> · <button class="lnk" data-act="supdrop" data-k="${m.id}">Löschen</button></div>` : ""}</div>`;
+      const txt = esc(m.text || "").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g, "<br>");
+      const im = m.img ? this._supImgTag(t.id, m.n) : "";
+      out += `<div class="supb ${me ? "me" : "dev"}${m.img && !m.text ? " onlyimg" : ""}"><div class="supbt">${im}${txt}${m.diag ? `<span class="supatt">${ic("clip", 12)} Diagnose angehängt</span>` : ""}<span class="supmeta">${time}</span></div></div>`;
     }
     return out;
   }
   /* Bilder werden einzeln nachgeladen und im Speicher gehalten */
-  _supImgTag(id) {
-    const c = (this._supImgs = this._supImgs || {});
+  _supImgTag(tid, n) {
+    const id = tid + "_" + n, c = (this._supImgs = this._supImgs || {});
     if (c[id]) return `<img class="supimg" src="data:image/jpeg;base64,${c[id]}" alt="Bild" data-act="supimgbig" data-k="${esc(id)}">`;
-    if (!c["_req" + id]) { c["_req" + id] = 1; this._supWS0("img", { mid: id }).then((r) => { if (r && r.img) { c[id] = r.img; this._supRefresh(); } }); }
+    if (!c["_req" + id]) { c["_req" + id] = 1; this._supWS0("img", { tid, n }).then((r) => { if (r && r.img) { c[id] = r.img; this._supRefresh(); } }); }
     return `<span class="supimg ph">${ic("image", 22)}</span>`;
   }
   _supWS0(act, extra = {}) { return this._hass.callWS({ type: "fenster_heizung/support", act, ...extra }).catch(() => null); }
@@ -19162,68 +19200,131 @@ class FensterHeizungPanel extends HTMLElement {
     inp.click();
   }
   _supErr(e) {
-    return { too_big: "Das Bild ist zu groß.", bad_image: "Das Bild ließ sich nicht lesen.", no_sponsor: "Kein aktives Sponsoring gefunden.", offline: "Keine Verbindung.", too_many: "Zu viele Nachrichten in kurzer Zeit.", telegram: "Der Support ist gerade nicht erreichbar.", not_ready: "Chat ist noch nicht eingerichtet.", privacy: "Bitte erst den Hinweis bestätigen." }[e] || "Nicht gesendet.";
+    return { subject: "Bitte einen Betreff eingeben (mindestens 3 Zeichen).", empty: "Bitte etwas schreiben.", too_big: "Das Bild ist zu groß.", bad_image: "Das Bild ließ sich nicht lesen.", no_sponsor: "Kein aktives Sponsoring gefunden.", offline: "Keine Verbindung.", too_many: "Zu viele Tickets oder Nachrichten in kurzer Zeit.", too_many_open: "Du hast schon viele offene Tickets – bitte erst welche schließen.", not_ready: "Support ist noch nicht eingerichtet.", privacy: "Bitte erst den Hinweis bestätigen." }[e] || "Das ging nicht.";
   }
   _supModal() {
     const S = this._supS(), m = this._modal, A = S.access, mx = A.tier === "max", close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
-    const head = `<div class="suph"><img class="supav" src="${LOGO_URL}" alt=""><div class="suphn"><b>Support · Maddog3010</b><span>${mx ? `<em class="supmx">★ Bevorzugt</em> Max-Nachrichten kommen zuerst dran` : A.active ? `<em class="supsp">♥ Sponsor</em> Antwort direkt hier im Chat` : "Antwort direkt hier im Chat"}</span></div>${S.privacy && S.ready ? `<button class="ibtn" data-act="supset" aria-label="Mitteilungen" title="Mitteilungen">${ic("bell", 18)}</button>` : ""}${S.msgs.length && S.privacy ? `<button class="ibtn" data-act="supclear" aria-label="Verlauf löschen" title="Verlauf löschen">${ic("trash", 18)}</button>` : ""}${close}</div>`;
-    const wrap = (b) => `<div class="ov" data-act="close"></div><div class="sheet wide supsh" role="dialog" aria-modal="true" aria-label="Support-Chat">${head}${b}</div>`;
-    if (!S.ready) return wrap(`<div class="supgate"><span class="supgi">${ic("tools", 34)}</span><b>Der Support-Chat wird gerade eingerichtet</b><span>Er ist mit einem der nächsten Updates da. Bis dahin erreichst du mich per E-Mail an ${esc(SPN_MAIL)}.</span></div>`);
+    const t = m.view === "ticket" ? this._supTk(m.tid) : null;
+    const back = m.view !== "list" ? `<button class="ibtn" data-act="supback" aria-label="Zurück" title="Zurück"><span aria-hidden="true" style="font-size:1.5rem;line-height:1">‹</span></button>` : "";
+    const sub = m.view === "new" ? "Neues Ticket" : t ? `${esc(this._supCat(t.cat)[0])} · ${esc(this._supStat(t.status)[0])}` : mx ? `<em class="supmx">★ Bevorzugt</em> Max-Tickets kommen zuerst dran` : A.active ? `<em class="supsp">♥ Sponsor</em> Antwort direkt im Ticket` : "Antwort direkt im Ticket";
+    const ttl = t ? esc(t.subject) : "Support · Maddog3010";
+    const head = `<div class="suph">${back}${back ? "" : `<img class="supav" src="${LOGO_URL}" alt="">`}<div class="suphn"><b>${ttl}</b><span>${sub}</span></div>${S.privacy && S.ready && m.view === "list" ? `<button class="ibtn" data-act="supset" aria-label="Mitteilungen" title="Mitteilungen">${ic("bell", 18)}</button>` : ""}${S.tickets && S.tickets.length && S.privacy && m.view === "list" ? `<button class="ibtn" data-act="supclear" aria-label="Alle Tickets löschen" title="Alle Tickets löschen">${ic("trash", 18)}</button>` : ""}${close}</div>`;
+    const wrap = (b) => `<div class="ov" data-act="close"></div><div class="sheet wide supsh" role="dialog" aria-modal="true" aria-label="Support-Tickets">${head}${b}</div>`;
+    if (!S.ready) return wrap(`<div class="supgate"><span class="supgi">${ic("tools", 34)}</span><b>Der Support wird gerade eingerichtet</b><span>Er ist mit einem der nächsten Updates da. Bis dahin erreichst du mich per E-Mail an ${esc(SPN_MAIL)}.</span></div>`);
     if (!S.privacy) {
-      return wrap(`<div class="supprv"><b>${ic("lock", 16)} Bevor du schreibst</b>
-        <ul><li>Deine Nachrichten gehen über einen kleinen Vermittler (Cloudflare, EU/USA) an <b>Telegram</b> und landen dort beim Entwickler.</li>
-        <li>Mitgeschickt werden nur: deine Nachricht (und ein Bild, wenn du eins anhängst), eine zufällige Nummer dieser Installation und – falls du Sponsor bist – dein Sponsor-Name und deine Stufe. ${ic("clip", 13)} Diagnosedaten nur, wenn du sie selbst anhängst – du siehst vorher, was drinsteht.</li>
-        <li>Telegram ist ein Dienst der Telegram Group (Sitz in Dubai). Dort gelten deren Datenschutzregeln.</li>
-        <li>Der Verlauf liegt in deinem Home Assistant und beim Vermittler höchstens 180 Tage. Mit ${ic("trash", 13)} löschst du ihn jederzeit an beiden Stellen.</li>
+      return wrap(`<div class="supprv"><b>${ic("lock", 16)} Bevor du ein Ticket schreibst</b>
+        <ul><li>Dein Ticket geht an einen kleinen Dienst (Cloudflare, EU/USA) und liegt dort, bis es gelöscht wird (spätestens nach 180 Tagen). Der Entwickler liest und beantwortet es in seinem Dashboard.</li>
+        <li>Über <b>Telegram</b> bekommt er nur den Hinweis „Neues Ticket“ bzw. „Antwort“ – nicht den Inhalt.</li>
+        <li>Mitgeschickt werden nur: Betreff, Text (und ein Bild, wenn du eins anhängst), eine zufällige Nummer dieser Installation und – falls du Sponsor bist – dein Sponsor-Name und deine Stufe. ${ic("clip", 13)} Diagnosedaten nur, wenn du sie selbst anhängst.</li>
+        <li>Mit ${ic("trash", 13)} löschst du alle Tickets jederzeit hier und im Dienst.</li>
         <li>Bitte keine Passwörter, Schlüssel oder Zugangsdaten schreiben.</li></ul>
-        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="supok">${ic("check", 16)} Verstanden, Chat starten</button></div></div>`);
+        <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="supok">${ic("check", 16)} Verstanden</button></div></div>`);
     }
     if (m.set) {
-      const T = S.push_targets || [], nm = (t) => t.replace(/^mobile_app_/, "").replace(/_/g, " ");
+      const T = S.push_targets || [], nm = (x) => x.replace(/^mobile_app_/, "").replace(/_/g, " ");
       return wrap(`<div class="supprv"><b>${ic("bell", 16)} Wenn eine Antwort kommt</b>
-        <div class="vrow" style="margin-top:12px"><span>Meldung in Home Assistant<small class="mut" style="display:block">Glocke unten links in der Seitenleiste</small></span><button class="sw ${S.notify ? "on" : ""}" data-act="supnotify" aria-pressed="${!!S.notify}" aria-label="Meldung in Home Assistant"></button></div>
-        <div class="vrow"><span>Mitteilung aufs Handy<small class="mut" style="display:block">über die Home-Assistant-App · Antippen öffnet den Chat</small></span></div>
-        <div class="gschs" style="flex-wrap:wrap;margin:4px 0 0"><button class="gsch ${S.push ? "" : "sel"}" data-act="suppush" data-k="">Aus</button>${T.map((t) => `<button class="gsch ${S.push === t ? "sel" : ""}" data-act="suppush" data-k="${esc(t)}">${ic("tablet", 13)} ${esc(nm(t))}</button>`).join("")}</div>
+        <div class="vrow" style="margin-top:12px"><span>Meldung in Home Assistant<small class="mut" style="display:block">Glocke unten links in der Seitenleiste</small></span><button class="sw ${S.notify ? "on" : ""}" data-act="supnotify" aria-pressed="${!!S.notify}" aria-label="Meldung in Home Assistant"><i></i></button></div>
+        <div class="vrow"><span>Mitteilung aufs Handy<small class="mut" style="display:block">über die Home-Assistant-App · Antippen öffnet das Ticket-Fenster</small></span></div>
+        <div class="gschs" style="flex-wrap:wrap;margin:4px 0 0"><button class="gsch ${S.push ? "" : "sel"}" data-act="suppush" data-k="">Aus</button>${T.map((x) => `<button class="gsch ${S.push === x ? "sel" : ""}" data-act="suppush" data-k="${esc(x)}">${esc(nm(x))}</button>`).join("")}</div>
         ${T.length ? "" : `<div class="mut sm" style="margin-top:6px">Kein Handy gefunden. Installiere die Home-Assistant-App und melde dich dort an – dann erscheint es hier.</div>`}
         ${S.push ? `<div class="gbtns" style="margin-top:10px"><button class="btn2" data-act="suppushtest">${ic("send", 15)} Test-Mitteilung senden</button></div>` : ""}
         <div class="gbtns" style="margin-top:16px"><button class="btn2 pri" data-act="supsetok">${ic("check", 16)} Fertig</button></div></div>`);
     }
     if (m.confirm) {
-      return wrap(`<div class="supgate"><span class="supgi">${ic("trash", 30)}</span><b>Ganzen Verlauf löschen?</b><span>Die Nachrichten werden hier und beim Vermittler gelöscht. In Telegram beim Entwickler bleiben sie, bis er sie dort löscht.</span>
+      return wrap(`<div class="supgate"><span class="supgi">${ic("trash", 30)}</span><b>Alle Tickets löschen?</b><span>Sie werden hier und im Dienst gelöscht. Der Entwickler sieht sie danach nicht mehr.</span>
         <div class="gbtns" style="justify-content:center;margin-top:12px"><button class="btn2" data-act="supnoclear">Abbrechen</button><button class="btn2 pri" data-act="supdoclear">${ic("trash", 16)} Löschen</button></div></div>`);
     }
     const D = m.diagData;
-    const diagBox = m.diag ? `<div class="supdiag"><span>${ic("clip", 14)} <b>Diagnose wird angehängt:</b> Version, Home-Assistant-Version, eingeschaltete Module, letzte Fehlermeldungen von Strom &amp; Wärme. <button class="lnk" data-act="supdiagshow">${m.showDiag ? "Ausblenden" : "Ansehen"}</button></span>
+    const diagBox = m.diag ? `<div class="supdiag"><span>${ic("clip", 14)} <b>Diagnose wird angehängt:</b> Version, Home-Assistant-Version, eingeschaltete Module, letzte Fehlermeldungen von Strom &amp; Wärme. <button class="lnk" data-act="supdiagshow">${m.showDiag ? "Verbergen" : "Ansehen"}</button></span>
       ${m.showDiag ? `<pre class="supjson">${D ? esc(JSON.stringify(D, null, 2)) : "Lädt …"}</pre>` : ""}</div>` : "";
-    const away = S.away ? `<div class="supaway">🌙 <span><b>Gerade abwesend: ${esc(S.away)}</b> Deine Nachricht kommt trotzdem an – die Antwort kann etwas dauern.</span></div>` : "";
+    const away = S.away ? `<div class="supaway">🌙 <span><b>Gerade abwesend: ${esc(S.away)}</b> Dein Ticket kommt trotzdem an – die Antwort kann etwas dauern.</span></div>` : "";
     const imgPrev = m.img ? `<div class="supimgprev"><img src="${m.img}" alt="Ausgewähltes Bild"><span>Bild wird mitgeschickt</span><button class="ibtn" data-act="supimgx" aria-label="Bild entfernen">${ic("close", 16)}</button></div>` : "";
-    return wrap(`${away}<div class="supmsgs" aria-live="polite">${this._supList()}</div>${S.err === "offline" ? `<div class="supnet">${ic("alert", 14)} Keine Verbindung zum Support – neue Antworten kommen, sobald sie wieder steht.</div>` : ""}${diagBox}${imgPrev}
-      <div class="supin"><button class="supic ${m.diag ? "on" : ""}" data-act="supdiag" aria-pressed="${!!m.diag}" aria-label="Diagnose anhängen" title="Diagnose anhängen">${ic("clip", 20)}</button><button class="supic ${m.img ? "on" : ""}" data-act="supimg" aria-label="Bild anhängen" title="Bild anhängen">${ic("image", 20)}</button>
-        <textarea class="supta" rows="1" maxlength="2000" placeholder="Nachricht" aria-label="Nachricht">${esc(this._supDraft || "")}</textarea>
-        <button class="supsend" data-act="supsend" aria-label="Senden">${ic("send", 20)}</button></div>`);
+    const tools = `<button class="supic ${m.diag ? "on" : ""}" data-act="supdiag" aria-pressed="${!!m.diag}" aria-label="Diagnose anhängen" title="Diagnose anhängen">${ic("clip", 20)}</button><button class="supic ${m.img ? "on" : ""}" data-act="supimg" aria-label="Bild anhängen" title="Bild anhängen">${ic("image", 20)}</button>`;
+    const net = S.err === "offline" ? `<div class="supnet">${ic("alert", 14)} Keine Verbindung zum Support – neue Antworten kommen, sobald sie wieder steht.</div>` : "";
+    if (m.view === "new") {
+      const F = m.f || {}, c = m.cat, st = this._supSteps(), act = m.edit || (st.find((x) => !this._supAns(x)) || {}).k, fin = !act;
+      const done = st.filter((x) => this._supAns(x) && x.k !== act).map((x) => `<button class="supdn" data-act="supedit" data-k="${x.k}"><span>${esc(x.q)}</span><b>${esc([].concat(F[x.k]).join(", "))}</b><i aria-hidden="true">✎</i></button>`).join("");
+      const cur = st.find((x) => x.k === act);
+      const opts = cur ? `<div class="supq"><b>${esc(cur.q)}</b>${cur.multi ? `<small class="mut">Mehrere möglich</small>` : ""}<div class="supopts">${cur.o.map((o) => { const on = [].concat(F[cur.k] || []).includes(o); return `<button class="gsch ${on ? "sel" : ""}" data-act="suppick" data-k="${cur.k}" data-v="${esc(o)}">${esc(o)}</button>`; }).join("")}</div>${cur.multi ? `<div class="gbtns" style="margin-top:8px"><button class="btn2 pri" data-act="supmulti" data-k="${cur.k}" ${[].concat(F[cur.k] || []).length ? "" : "disabled"}>Weiter</button></div>` : ""}</div>` : "";
+      const need = this._supNeedText(), extra = fin ? `<label class="supfl"><span>Zusatztext <small class="mut">(${need ? "bitte kurz beschreiben" : "optional"})</small></span><textarea class="supta supf" data-k="extra" rows="4" maxlength="1500" placeholder="${c === "fehler" ? "Noch etwas, das ich wissen sollte? z. B. genaue Fehlermeldung" : c === "wunsch" ? "Beschreibe deinen Wunsch in eigenen Worten" : "Deine Frage in eigenen Worten"}">${esc(F.extra || "")}</textarea></label>` : "";
+      return wrap(`${away}<div class="supform"><div class="supcats" role="radiogroup" aria-label="Art">${["frage", "fehler", "wunsch"].map((k) => `<button class="gsch ${c === k ? "sel" : ""}" role="radio" aria-checked="${c === k}" data-act="supcat" data-k="${k}">${ic(this._supCat(k)[1], 15)} ${this._supCat(k)[0]}</button>`).join("")}</div>
+        ${done ? `<div class="supdns">${done}</div>` : ""}${opts}${extra}
+        ${fin ? `<div class="mut sm">Bitte keine Passwörter oder Schlüssel. Mit der Diagnose ${ic("clip", 12)} (unten) kann ich dein System besser nachvollziehen.</div>` : ""}</div>${net}${fin ? diagBox + imgPrev : ""}
+        <div class="supin">${fin ? tools : ""}<span style="flex:1"></span>${fin ? `<button class="btn2 pri supgo" data-act="supsend">${ic("send", 16)} Ticket senden</button>` : `<span class="mut sm">Antippen – am Ende kannst du noch etwas dazuschreiben.</span>`}</div>`);
+    }
+    if (m.view === "ticket") {
+      const done = t && t.status === "geloest";
+      return wrap(`${away}<div class="supmsgs" aria-live="polite">${this._supThread()}</div>${net}${diagBox}${imgPrev}
+        ${done ? `<div class="supin"><span class="mut sm" style="flex:1;padding:0 6px">Dieses Ticket ist gelöst.</span><button class="btn2" data-act="supreopen">Wieder öffnen</button></div>`
+          : `<div class="supin">${tools}<textarea class="supta" rows="1" maxlength="2000" placeholder="Antwort schreiben" aria-label="Antwort">${esc(this._supDraft || "")}</textarea><button class="supsend" data-act="supsend" aria-label="Senden">${ic("send", 20)}</button></div>
+          <div class="supclose"><button class="lnk" data-act="supclosetk">${ic("check", 13)} Ticket als gelöst schließen</button></div>`}`);
+    }
+    return wrap(`${away}<div class="supmsgs" aria-live="polite">${this._supTickets()}</div>${net}<div class="supin"><button class="btn2 pri supgo" data-act="supnew" data-k="frage" style="flex:1">${ic("plus", 16)} Neues Ticket</button></div>`);
   }
+  /* Schritte des geführten Formulars: Die Fragen hängen von den bisherigen Antworten ab */
+  _supSteps() {
+    const m = this._modal, c = m.cat, F = m.f || {}, o = (...x) => x;
+    const S = [{ k: "modul", q: "Was ist betroffen?", o: ["Allgemein / Panel", ...MODS.map((x) => x.name)] }];
+    if (c === "fehler") {
+      S.push({ k: "s1", q: "Was passiert?", o: o("Funktion tut nichts", "Falscher Wert angezeigt", "Fehlermeldung", "Panel lädt nicht oder hängt", "Geräte reagieren nicht", "Etwas anderes") });
+      if (F.s1 === "Fehlermeldung") S.push({ k: "s1b", q: "Wo erscheint die Meldung?", o: o("Im Panel", "In Home Assistant", "In der App des Geräts") });
+      if (F.s1 === "Falscher Wert angezeigt") S.push({ k: "s1b", q: "Was stimmt nicht?", o: o("Der Wert ist falsch", "Die Anzeige bleibt stehen", "Einheit oder Format") });
+      if (F.s1 === "Geräte reagieren nicht") S.push({ k: "s1b", q: "Seit wann reagieren sie nicht?", o: o("Nach einem Neustart", "Nach einer Änderung an den Geräten", "Ohne erkennbaren Anlass") });
+      S.push({ k: "s2", q: "Seit wann?", o: o("Zum ersten Mal", "Seit dem letzten Update", "Seit einer Änderung bei mir", "Schon länger") });
+      S.push({ k: "s3", q: "Wie oft?", o: o("Immer", "Manchmal", "Einmalig") });
+      S.push({ k: "s4", q: "Schon versucht:", multi: true, o: o("Home Assistant neu gestartet", "Integration neu geladen", "Einstellungen geprüft", "Noch nichts") });
+    } else if (c === "wunsch") {
+      S.push({ k: "s1", q: "Was möchtest du?", o: o("Neue Funktion", "Bestehendes verbessern", "Optik oder Bedienung", "Neues Gerät unterstützen", "Etwas anderes") });
+      if (F.s1 === "Neues Gerät unterstützen") S.push({ k: "s1b", q: "Welche Art Gerät?", o: o("Heizung oder Wärmepumpe", "Wechselrichter oder Batterie", "Wallbox oder Auto", "Zähler oder Sensor", "Etwas anderes") });
+      if (F.s1 === "Optik oder Bedienung") S.push({ k: "s1b", q: "Wo?", o: o("Handy", "Tablet-Modus", "Computer", "Überall") });
+      S.push({ k: "s2", q: "Wie wichtig ist es dir?", o: o("Nice-to-have", "Wäre hilfreich", "Brauche ich dringend") });
+    } else {
+      S.push({ k: "s1", q: "Worum geht es?", o: o("Einrichtung", "Bedienung", "Wie eine Funktion arbeitet", "Kosten und Verbrauch", "Sponsoring und Lounge", "Etwas anderes") });
+      if (F.s1 === "Einrichtung") S.push({ k: "s1b", q: "Wo hakt es?", o: o("Geräte auswählen", "Werte stimmen nicht", "Ich weiß nicht, wo ich anfangen soll") });
+      S.push({ k: "s2", q: "Schon in der Hilfe gesucht?", o: o("Ja, nichts gefunden", "Noch nicht") });
+    }
+    return S;
+  }
+  _supAns(x) { const v = (this._modal.f || {})[x.k]; return x.multi ? !!(this._modal.f || {})[x.k + "_ok"] && (v || []).length > 0 : !!v; }
+  _supNeedText() { const F = this._modal.f || {}; return ["s1", "s1b"].some((k) => /^Etwas anderes$/.test(F[k] || "")); }
   _supBind(box) {
-    const ta = box.querySelector(".supta"), list = box.querySelector(".supmsgs");
-    if (list) list.scrollTop = list.scrollHeight;
+    const m = this._modal, list = box.querySelector(".supmsgs");
+    if (list && m.view === "ticket") list.scrollTop = list.scrollHeight;
+    box.querySelectorAll(".supf").forEach((el) => { const h = () => { (m.f = m.f || {})[el.dataset.k] = el.value; }; el.addEventListener("input", h); el.addEventListener("change", h); });
+    const ta = m.view === "new" ? null : box.querySelector(".supta");
     if (!ta) return;
-    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; };
+    const fit = () => { if (m.view === "new") return; ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; };
     fit();
-    ta.addEventListener("input", () => { this._supDraft = ta.value; fit(); });
-    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !this._narrow) { e.preventDefault(); this._supSend(); } });
+    ta.addEventListener("input", () => { if (m.view === "new") m.text = ta.value; else this._supDraft = ta.value; fit(); });
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !this._narrow && m.view === "ticket") { e.preventDefault(); this._supSend(); } });
   }
   _supSend() {
-    const ta = this.shadowRoot.querySelector(".supta"), text = String((ta && ta.value) || this._supDraft || "").trim();
-    const m = this._modal, S = this._supS(), img = m.img || "";
-    if ((!text && !img) || this._supBusy) return;
+    const m = this._modal, box = this.shadowRoot, img = m.img || "";
+    if (this._supBusy) return;
+    if (m.view === "new") {
+      this._supKeep();
+      const F = m.f || {}, st = this._supSteps();
+      if (st.some((x) => !this._supAns(x))) { this._toast("Bitte erst die Fragen beantworten"); return; }
+      if (this._supNeedText() && !String(F.extra || "").trim()) { this._toast("Bitte kurz beschreiben, worum es geht"); return; }
+      const art = this._supCat(m.cat)[0], A = (x) => [].concat(F[x.k]).join(", ");
+      m.text = [`Art: ${art}`, `Betrifft: ${F.modul}`, ...st.filter((x) => x.k !== "modul").map((x) => `${x.q} ${A(x)}`)].join("\n") + (String(F.extra || "").trim() ? `\n\nZusatz:\n${String(F.extra).trim()}` : "");
+      m.subject = `${art} · ${F.modul === "Allgemein / Panel" ? "Allgemein" : F.modul}: ${F.s1 || ""}${F.s1b ? " – " + F.s1b : ""}`.slice(0, 80);
+      this._supBusy = true;
+      this._supWS("new", { subject: m.subject, cat: m.cat, text: m.text, diag: !!m.diag, ...(img ? { image: img } : {}) }).then((r) => {
+        if (!r.ok) { this._toast(this._supErr(r.error)); return; }
+        if (img) (this._supImgs = this._supImgs || {})[r.id + "_1"] = img.split(",")[1];
+        Object.assign(m, { view: "ticket", tid: r.id, subject: "", text: "", f: {}, edit: "", img: "", diag: false, showDiag: false }); this._renderModal(); this._toast("Ticket gesendet");
+      }).catch(() => this._toast("Das ging nicht")).finally(() => { this._supBusy = false; });
+      return;
+    }
+    const ta = box.querySelector(".supta"), text = String((ta && ta.value) || this._supDraft || "").trim();
+    if (!text && !img) return;
     this._supBusy = true;
-    if (img) { (this._supImgs = this._supImgs || {}).tmp = img.split(",")[1]; m.img = ""; const p = this.shadowRoot.querySelector(".supimgprev"); if (p) p.remove(); }
-    S.msgs = [...S.msgs, { id: "tmp", from: "me", text, ts: Date.now() / 1000, state: "sending", diag: !!m.diag, img: !!img }];
-    this._supDraft = ""; if (ta) { ta.value = ""; ta.style.height = "auto"; }
-    this._supRefresh(); const list = this.shadowRoot.querySelector(".supmsgs"); if (list) list.scrollTop = list.scrollHeight;
-    this._supWS("send", { text, diag: !!m.diag, ...(img ? { image: img } : {}) }).then((r) => {
-      if (img) { const mine = [...this._supS().msgs].reverse().find((x) => x.from === "me" && x.img); if (mine) this._supImgs[mine.id] = img.split(",")[1]; } if (r.ok) { m.diag = false; m.showDiag = false; this._renderModal(); } else this._supRefresh(); })
-      .catch(() => { this._toast("Das ging nicht"); this._supLoad().then(() => this._supRefresh()); })
-      .finally(() => { this._supBusy = false; });
+    this._supWS("reply", { tid: m.tid, text, ...(img ? { image: img } : {}) }).then((r) => {
+      if (!r.ok) { this._toast(this._supErr(r.error)); return; }
+      if (img) { const t = this._supTk(m.tid), n = t && (t.msgs || []).length; if (n) (this._supImgs = this._supImgs || {})[m.tid + "_" + n] = img.split(",")[1]; }
+      this._supDraft = ""; Object.assign(m, { img: "", diag: false, showDiag: false }); this._renderModal();
+    }).catch(() => this._toast("Das ging nicht")).finally(() => { this._supBusy = false; });
   }
   _supAct(a, b) {
     const k = b.dataset.k, m = this._modal;
@@ -19233,14 +19334,28 @@ class FensterHeizungPanel extends HTMLElement {
     if (!m || m.type !== "sup") return;
     if (a === "supok") { this._supWS("privacy").then(() => this._renderModal()); }
     else if (a === "supsend") this._supSend();
-    else if (a === "supsugg") { this._supDraft = k + " "; this._renderModal(); const ta = this.shadowRoot.querySelector(".supta"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
-    else if (a === "supdiag") { m.diag = !m.diag; if (!m.diag) m.showDiag = false; this._renderModal(); }
-    else if (a === "supdiagshow") { m.showDiag = !m.showDiag; this._renderModal(); if (m.showDiag && !m.diagData) this._supWS("diag").then((r) => { m.diagData = r.diag; this._renderModal(); }); }
-    else if (a === "supretry") this._supWS("retry", { mid: k }).then(() => this._supRefresh());
-    else if (a === "supdrop") this._supWS("drop", { mid: k }).then(() => this._supRefresh());
-    else if (a === "supimg") this._supPick();
+    else if (a === "supnew") { Object.assign(m, { view: "new", cat: k || "frage", f: {}, edit: "", diagAuto: false, img: "", diag: false, showDiag: false }); this._renderModal(); }
+    else if (a === "supcat") { this._supKeep(); m.cat = k; m.edit = ""; m.f = { modul: (m.f || {}).modul, extra: (m.f || {}).extra }; this._renderModal(); }
+    else if (a === "suppick") {
+      const v = b.dataset.v, F = (m.f = m.f || {}), step = this._supSteps().find((x) => x.k === k);
+      if (step && step.multi) { const cur = [].concat(F[k] || []); F[k] = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]; F[k + "_ok"] = false; }
+      else {
+        F[k] = v; m.edit = "";
+        if (k === "s1") { delete F.s1b; if (m.cat === "fehler" && ["Funktion tut nichts", "Fehlermeldung", "Panel lädt nicht oder hängt", "Geräte reagieren nicht"].includes(v) && !m.diagAuto) { m.diag = true; m.diagAuto = true; } }
+      }
+      this._supKeep(); this._renderModal();
+    }
+    else if (a === "supmulti") { (m.f = m.f || {})[k + "_ok"] = true; m.edit = ""; this._supKeep(); this._renderModal(); }
+    else if (a === "supedit") { this._supKeep(); m.edit = k; if (m.f) m.f[k + "_ok"] = false; this._renderModal(); }
+    else if (a === "supticket") { Object.assign(m, { view: "ticket", tid: k, img: "", diag: false, showDiag: false }); this._supDraft = ""; this._renderModal(); }
+    else if (a === "supback") { Object.assign(m, { view: "list", tid: "", img: "", diag: false, showDiag: false }); this._supWS("get").then(() => this._renderModal()); }
+    else if (a === "supclosetk") this._supWS("close", { tid: m.tid }).then((r) => { this._toast(r.ok ? "Ticket geschlossen" : this._supErr(r.error)); this._renderModal(); });
+    else if (a === "supreopen") this._supWS("reopen", { tid: m.tid }).then((r) => { if (!r.ok) this._toast(this._supErr(r.error)); this._renderModal(); });
+    else if (a === "supdiag") { m.diag = !m.diag; if (!m.diag) m.showDiag = false; this._supKeep(); this._renderModal(); }
+    else if (a === "supdiagshow") { m.showDiag = !m.showDiag; this._supKeep(); this._renderModal(); if (m.showDiag && !m.diagData) this._supWS("diag").then((r) => { m.diagData = r.diag; this._renderModal(); }); }
+    else if (a === "supimg") { this._supKeep(); this._supPick(); }
     else if (a === "supimgx") { m.img = ""; this._renderModal(); }
-    else if (a === "supimgbig") { const el = b; el.classList.toggle("big"); }
+    else if (a === "supimgbig") { b.classList.toggle("big"); }
     else if (a === "supset") { m.set = true; this._renderModal(); }
     else if (a === "supsetok") { m.set = false; this._renderModal(); }
     else if (a === "supnotify") this._supWS("opts", { notify: !this._supS().notify }).then(() => this._renderModal());
@@ -19248,13 +19363,19 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "suppushtest") this._supWS("pushtest").then((r) => this._toast(r.ok ? "Test-Mitteilung gesendet" : "Das ging nicht – ist die App angemeldet?"));
     else if (a === "supclear") { m.confirm = true; this._renderModal(); }
     else if (a === "supnoclear") { m.confirm = false; this._renderModal(); }
-    else if (a === "supdoclear") this._supWS("clear").then(() => { m.confirm = false; this._renderModal(); this._toast("Verlauf gelöscht"); });
+    else if (a === "supdoclear") this._supWS("clear").then(() => { Object.assign(m, { confirm: false, view: "list", tid: "" }); this._renderModal(); this._toast("Alle Tickets gelöscht"); });
+  }
+  /* getippten Text vor dem Neuzeichnen sichern */
+  _supKeep() {
+    const m = this._modal, r = this.shadowRoot;
+    if (m.view === "new") r.querySelectorAll(".supf").forEach((el) => { (m.f = m.f || {})[el.dataset.k] = el.value; });
+    else { const ta = r.querySelector(".supta"); if (ta) this._supDraft = ta.value; }
   }
   /* Karte in der Sponsor-Lounge bzw. im Sponsor-Bereich (für alle) */
   _supCard(mx) {
-    const S = this._supS(), last = [...S.msgs].reverse().find((x) => x.from === "dev");
-    const sub = S.unread ? `<b class="supnew">${S.unread} ${S.unread === 1 ? "neue Antwort" : "neue Antworten"}</b>` : last ? `Letzte Antwort: „${esc(last.text.slice(0, 60))}${last.text.length > 60 ? "…" : ""}“` : "Frag, melde Fehler oder schick Wünsche – ich antworte hier im Chat.";
-    return `<div class="lgt lgsup" style="--c:#25d366"><span class="lgsupi">${ic("chat", 26)}${S.unread ? `<i class="supdot">${S.unread}</i>` : ""}</span><span class="n"><b>Support-Chat${mx ? ` <em class="supmx">★ Bevorzugt</em>` : ""}</b><small>${sub}</small></span><button class="btn2 lgsupb" data-act="supopen">${ic("chat", 16)} Chat öffnen</button></div>`;
+    const S = this._supS(), n = (S.tickets || []).filter((t) => t.status !== "geloest").length;
+    const sub = S.unread ? `<b class="supnew">${S.unread} ${S.unread === 1 ? "neue Antwort" : "neue Antworten"}</b>` : n ? `${n} ${n === 1 ? "offenes Ticket" : "offene Tickets"}` : "Frag, melde Fehler oder schick Wünsche – als Ticket mit Verlauf.";
+    return `<div class="lgt lgsup" style="--c:#25d366"><span class="lgsupi">${ic("chat", 26)}${S.unread ? `<i class="supdot">${S.unread}</i>` : ""}</span><span class="n"><b>Support-Tickets${mx ? ` <em class="supmx">★ Bevorzugt</em>` : ""}</b><small>${sub}</small></span><button class="btn2 lgsupb" data-act="supopen">${ic("chat", 16)} Tickets öffnen</button></div>`;
   }
   /* Kontakt-Leiste unter jeder Seite (Start und alle Module): Chat und E-Mail. Wird nach dem Zeichnen angehängt, damit nicht jedes Modul sie einzeln braucht. */
   _kontaktLeiste() { /* Chat und E-Mail stehen jetzt im Kopf (siehe _stoBtn) */ }

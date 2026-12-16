@@ -2,6 +2,7 @@
 // Gleicher Fehler bei vielen Nutzern = eine Zeile (Fingerabdruck fp). Die Integration bereinigt vorher; der Worker prüft jedes
 // Feld noch einmal, schneidet Unbekanntes ab und entfernt Adressen, falls doch welche durchrutschen. Keine IP-Adressen gespeichert.
 
+import { sideTabs } from "./design.js";
 export const ERR_SCHEMAS = [1, 2, 3, 4];   // Schema 4 (Build 12): je Fehler „dev“ (Gerätearten) und „chain“ (bis 3 Stellen im eigenen Code) ·   // Schema 3 (Build 7): „known“ = schon gesendete Fehler, Antwort mit deren Status ·   // Schema 2 (Build 6): auch ohne Fehler („0 Fehler“), dazu „mods“ = aktive Module
 export const ERR_MAX_BODY = 64 * 1024;
 export const ERR_MIN_GAP = 3600;      // höchstens 1 Bericht pro Kennung und Stunde
@@ -19,7 +20,7 @@ export const ALWAYS_ON = { "Modul 1": "1 Räume & Heizen", Allgemein: "Allgemein
 const SRC = { backend: "Backend", befehl: "Befehl", oberflaeche: "Oberfläche" };
 export const DEVS = { handy: "Handy", tablet: "Tablet", pc: "Computer", app: "App" };   // Build 12
 const CHAIN_RE = /^[\w-][\w./-]{0,79}(?::\d{1,6})?(?: [A-Za-z_]\w{0,60})?$/;
-const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
+export const channelOf = (v) => (/[bn]\d+$/.test(v || "") ? "beta" : "stable");
 /* Zugangsdaten entfernen, auch wenn eine ältere Integration sie noch mitschickt */
 export const scrub = (s) => String(s)
   .replace(/\b(with url: )\S+/gi, "$1<pfad>")
@@ -238,8 +239,8 @@ export function errWeek(rows, todayStr) {
 export function weekHtml(w) {
   if (!w) return "";
   const p = (n, t, bg, fg, href) => (n ? `<a class="tg wkp" href="${href}" style="background:${bg};color:${fg}">${n} ${t}</a>` : "");
-  const items = p(w.neu, "neu", "#7f1d1d", "#fecaca", "/fehler?neu=1") + p(w.back, "wieder da", "#b91c1c", "#fff", "/fehler?alle=1") +
-    p(w.fixed, "behoben", "#134e4a", "#5eead4", "/fehler?alle=1") + p(w.stale, "in Arbeit seit über 14 Tagen", "#1e3a8a", "#bfdbfe", "/fehler?alle=1");
+  const items = p(w.neu, "neu", "var(--rbg)", "var(--rtx)", "/fehler?neu=1") + p(w.back, "wieder da", "#b91c1c", "#fff", "/fehler?alle=1") +
+    p(w.fixed, "behoben", "var(--accbg)", "var(--acc)", "/fehler?alle=1") + p(w.stale, "in Arbeit seit über 14 Tagen", "var(--bbg)", "var(--btx)", "/fehler?alle=1");
   const rf = w.reife ? (() => { const x = AMP[w.reife.amp] || AMP.abwarten; return `<a class="tg wkp" href="/version/${encodeURIComponent(w.reife.v)}" style="margin-left:auto;background:${x[1]};color:${x[2]}">${channelOf(w.reife.v) === "beta" ? "Beta" : "Stabil"} ${e(vshort(w.reife.v))} · ${e(x[0])}</a>`; })() : "";
   return `<div class="c wk"><b>Diese Woche</b>${items || '<span class="u" style="margin:0">keine neuen Fehler, nichts wieder aufgetaucht</span>'}${rf}</div>`;
 }
@@ -283,7 +284,7 @@ export function laggards(rows, versions) {
   return { total: [...hit].reduce((a, v) => a + vc.get(v), 0), list: list.slice(0, 6), any: rows.some((x) => x.status === "behoben" && x.fixed_in) };
 }
 export function lagHtml(L) {
-  const body = L.list.length ? `<table class="mini">${L.list.map((x) => `<tr><td><a href="/fehler/${x.fp}" class="lga"><b>${e(x.kind)}:</b> ${e(String(x.msg || "–").slice(0, 70))}</a><small style="display:block;color:#8d8c84">${e(x.mod)} · behoben in ${e(x.fixed_in)}${channelOf(x.fixed_in) === "beta" ? " (bisher nur Beta)" : ""} · betroffen: ${e(x.vers.map(vshort).join(", "))}</small></td><td class="num">${x.n} Inst.</td></tr>`).join("")}</table>`
+  const body = L.list.length ? `<table class="mini">${L.list.map((x) => `<tr><td><a href="/fehler/${x.fp}" class="lga"><b>${e(x.kind)}:</b> ${e(String(x.msg || "–").slice(0, 70))}</a><small style="display:block;color:var(--mut)">${e(x.mod)} · behoben in ${e(x.fixed_in)}${channelOf(x.fixed_in) === "beta" ? " (bisher nur Beta)" : ""} · betroffen: ${e(x.vers.map(vshort).join(", "))}</small></td><td class="num">${x.n} Inst.</td></tr>`).join("")}</table>`
     : `<div class="empty">${L.any ? "Keine – die behobenen Fehler stecken in keiner Version mehr, die noch genutzt wird." : "Noch kein Fehler als „behoben in …“ markiert."}</div>`;
   return `<div class="c"><h2>Nachzügler mit bekanntem Fehler</h2><div class="u">${L.total ? `${L.total} aktive Installationen laufen auf einer Version mit schon behobenem Fehler` : "Aktive Installationen (30 Tage) auf einer Version vor dem Fix"}</div>${body}</div>`;
 }
@@ -292,7 +293,7 @@ export function errDetail(g, hits, todayStr, rel = []) {
   const days = Array.from({ length: 30 }, (_, i) => { const d = S(today - (29 - i) * dayMs); const hs = hits.filter((h) => h.day === d); return { d, inst: new Set(hs.map((h) => h.rid)).size, n: hs.reduce((a, h) => a + h.n, 0) }; });
   return { rel: releaseMarks(rel, days[0].d, todayStr), g, inst: new Set(hits.map((h) => h.rid)).size, hits: hits.reduce((a, h) => a + h.n, 0), vers: cnt("version").sort((a, b) => vcmp(b.k, a.k)), ha: cnt("ha").sort((a, b) => b.inst - a.inst), ch: cnt("channel"), days };
 }
-export async function errLoad(DB, todayStr, days) {
+export async function errLoad(DB, todayStr, days, raw = false) {
   const M = applyMerges((await DB.prepare("SELECT fp, src, mod, kind, where_ AS \"where\", msg, first_day, last_day, status, fixed_in, issue, status_day FROM err_groups").all()).results,
     (await DB.prepare("SELECT day, fp, rid, version, channel, ha, n FROM err_hits").all()).results, await loadMerges(DB));   /* Build 8 */
   const groups = M.groups, hits = M.hits;
@@ -300,6 +301,7 @@ export async function errLoad(DB, todayStr, days) {
   r.reife = releaseReady(r.rows, hits, dd, await loadReleases(DB), todayStr);   /* Build 6 */
   r.mods = modErrors(r.rows, hits, dd, todayStr);
   r.ham = haMatrix(r.rows, hits, dd, todayStr);   /* Build 9 */
+  if (raw) r.dd = dd;   /* Build 24: Rohdaten für den Fehler-Detektiv */
   r.week.reife = r.reife.top ? { v: r.reife.top.v, amp: r.reife.top.amp } : null;
   return r;
 }
@@ -319,27 +321,27 @@ export async function errLoadOne(DB, fp, todayStr, rel = null) {
 
 // ---------------------------------------------------------------- Darstellung
 const e = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
-const TAG = { "wieder da": ["wieder da", "#b91c1c", "#fff"], "in Arbeit": ["in Arbeit", "#1e3a8a", "#bfdbfe"], behoben: ["behoben", "#134e4a", "#5eead4"], ignoriert: ["ignoriert", "#262624", "#8d8c84"], neu: ["neu", "#7f1d1d", "#fecaca"], steigt: ["steigt", "#78350f", "#fde68a"], bekannt: ["bekannt", "#334155", "#cbd5e1"], "behoben?": ["behoben?", "#134e4a", "#5eead4"], ruhig: ["ruhig", "#262624", "#8d8c84"] };
-export const ERR_CSS = `.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto;scrollbar-width:none}.tabs a{flex:none}.tabs a{color:#c3c2b7;text-decoration:none;border:1px solid #3a3a38;border-radius:99px;padding:5px 14px;font-weight:600}.tabs a.on{border-color:#2dd4bf;color:#5eead4}
-.flt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.flt a{color:#c3c2b7;text-decoration:none;border:1px solid #3a3a38;border-radius:99px;padding:3px 11px;font-size:.8rem}.flt a.on{border-color:#2dd4bf;color:#5eead4}
-.et{width:100%;border-collapse:collapse;font-size:.86rem}.et th{color:#5eead4;text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid #3a3a38}.et td{padding:8px;border-bottom:1px solid #262624;vertical-align:top}.et td:nth-child(3){white-space:nowrap}
-.et a{color:#f0efec;text-decoration:none}.et a:hover b{text-decoration:underline}.et small{color:#8d8c84;display:block;font-family:ui-monospace,Menlo,monospace;font-size:.74rem;margin-top:2px}
+const TAG = { "wieder da": ["wieder da", "#b91c1c", "#fff"], "in Arbeit": ["in Arbeit", "var(--bbg)", "var(--btx)"], behoben: ["behoben", "var(--accbg)", "var(--acc)"], ignoriert: ["ignoriert", "var(--line2)", "var(--mut)"], neu: ["neu", "var(--rbg)", "var(--rtx)"], steigt: ["steigt", "var(--abg)", "var(--atx)"], bekannt: ["bekannt", "var(--gbg)", "var(--gtx)"], "behoben?": ["behoben?", "var(--accbg)", "var(--acc)"], ruhig: ["ruhig", "var(--line2)", "var(--mut)"] };
+export const ERR_CSS = `.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto;scrollbar-width:none}.tabs a{flex:none}.tabs a{color:var(--tx2);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-weight:600}.tabs a.on{border-color:var(--acc2);color:var(--acc)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.flt a{color:var(--tx2);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.8rem}.flt a.on{border-color:var(--acc2);color:var(--acc)}
+.et{width:100%;border-collapse:collapse;font-size:.86rem}.et th{color:var(--acc);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}.et td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:top}.et td:nth-child(3){white-space:nowrap}
+.et a{color:var(--tx);text-decoration:none}.et a:hover b{text-decoration:underline}.et small{color:var(--mut);display:block;font-family:ui-monospace,Menlo,monospace;font-size:.74rem;margin-top:2px}
 .tg{border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700;white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums}.m{font-family:ui-monospace,Menlo,monospace;word-break:break-word}
-.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:.88rem}.kv span{color:#8d8c84}.mini{border-collapse:collapse;font-size:.84rem;width:100%}.mini td{padding:4px 6px;border-bottom:1px solid #262624}
-.rb{display:inline-flex;align-items:center;gap:5px;border:1px solid #3a3a38;border-radius:99px;padding:3px 11px;font-size:.82rem;cursor:pointer}.rb input{accent-color:#2dd4bf;margin:0}
-.sfr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.84rem;color:#c3c2b7}.sfr input{background:#111110;color:#f0efec;border:1px solid #3a3a38;border-radius:8px;padding:5px 8px;font:inherit}
-.sfr button{background:#2dd4bf;color:#042f2e;border:0;border-radius:99px;padding:6px 16px;font-weight:700;cursor:pointer}.warnb{background:#450a0a;color:#fecaca;border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:.86rem}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:.88rem}.kv span{color:var(--mut)}.mini{border-collapse:collapse;font-size:.84rem;width:100%}.mini td{padding:4px 6px;border-bottom:1px solid var(--line2)}
+.rb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.82rem;cursor:pointer}.rb input{accent-color:var(--acc2);margin:0}
+.sfr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.84rem;color:var(--tx2)}.sfr input{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.sfr button{background:var(--acc2);color:var(--onacc);border:0;border-radius:99px;padding:6px 16px;font-weight:700;cursor:pointer}.warnb{background:var(--rbg);color:var(--rtx);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:.86rem}
 .rkk{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:6px 0 12px}.rk{padding:10px 12px}.rk .n{font-size:1.5rem}
-.sfr select{background:#111110;color:#f0efec;border:1px solid #3a3a38;border-radius:8px;padding:5px 8px;font:inherit}.btnl{background:none;border:1px solid #3a3a38;color:#c3c2b7;border-radius:99px;padding:3px 11px;cursor:pointer;font:inherit;font-size:.8rem}
+.sfr select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}.btnl{background:none;border:1px solid var(--line);color:var(--tx2);border-radius:99px;padding:3px 11px;cursor:pointer;font:inherit;font-size:.8rem}
 .hm td{padding:4px 6px}.hmc{display:inline-block;min-width:46px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700}.vb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.lga{color:#f0efec;text-decoration:none;font-size:.84rem;word-break:break-word}.lga:hover{text-decoration:underline}.wk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;margin:0 0 10px}.wkp{text-decoration:none}
+.lga{color:var(--tx);text-decoration:none;font-size:.84rem;word-break:break-word}.lga:hover{text-decoration:underline}.wk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;margin:0 0 10px}.wkp{text-decoration:none}
 @media(max-width:700px){.et .hide{display:none}.kv{grid-template-columns:1fr}}`;
-const spark = (a, w = 84, h = 18) => { const mx = Math.max(1, ...a); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${a.map((v, i) => `<rect x="${(i * w) / a.length + 0.5}" y="${h - (v / mx) * (h - 2) - 1}" width="${w / a.length - 1.5}" height="${(v / mx) * (h - 2) + 1}" rx="1" fill="${v ? "#f87171" : "#3a3a38"}"/>`).join("")}</svg>`; };
+const spark = (a, w = 84, h = 18) => { const mx = Math.max(1, ...a); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${a.map((v, i) => `<rect x="${(i * w) / a.length + 0.5}" y="${h - (v / mx) * (h - 2) - 1}" width="${w / a.length - 1.5}" height="${(v / mx) * (h - 2) + 1}" rx="1" fill="${v ? "var(--red)" : "var(--line)"}"/>`).join("")}</svg>`; };
 const tag = (t) => { const x = TAG[t] || TAG.bekannt; return `<span class="tg" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`; };
 /** Reiter in fester Reihenfolge (Konzept „neue Reiter“). Sichtbar sind nur die schon gebauten. */
-export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", false],
-  ["s", "/system", "System", true], ["q", "/umfragen", "Umfragen", true], ["l", "/release", "Release", true], ["x", "/wuensche", "Wünsche", true], ["u", "/support", "Support", false], ["w", "/wochen", "Wochen", false]];
-export const tabs = (on) => `<div class="tabs">${TABS.filter((t) => t[3]).map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("")}</div>`;
+export const TABS = [["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", true],
+  ["s", "/system", "System", true], ["q", "/umfragen", "Umfragen", true], ["l", "/release", "Release", true], ["a", "/update", "Update", true], ["x", "/flags", "Flags", true], ["g", "/rangliste", "Rangliste", true], ["b", "/bericht", "Bericht", true], ["y", "/wuensche", "Wünsche", true], ["u", "/tickets", "Tickets", true], ["w", "/wochen", "Wochen", false]];
+export const tabs = (on) => sideTabs(TABS.filter((t) => t[3]), on);
 const fd = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "");
 
 export function errRender(r, q = {}) {
@@ -357,18 +359,21 @@ export function errRender(r, q = {}) {
     ${(r.intro || []).length ? `<div class="flt"><span class="u" style="margin:4px 4px 0 2px">Neu in Version:</span>${ln("ver", "", "alle", !q.ver)}${r.intro.map(([v, n]) => ln("ver", v, `${vshort(v)} · ${n}`, q.ver === v)).join("")}</div>` : ""}
     ${body}</div>${!q.ver && r.mods ? `<div class="g">${modErrHtml(r.mods)}${r.ham ? haMatrixHtml(r.ham) : ""}</div>` : ""}`;
 }
-export function issueUrl(D, repo = "Maddog3010/ha-fenster-heizung") {
+export function issueParts(D) {
   const g = D.g, src = SRC[g.src];
   const title = `[${g.mod}] ${g.kind}: ${g.msg || ""}`.slice(0, 120);
   const body = [`**${g.mod} · ${src}**`, "", "```", `${g.kind}: ${g.msg || "–"}`, g.where ? `Stelle: ${g.where}` : "", "```", "",
     `- Fehler-ID: \`${g.fp}\``, `- Zuerst ${g.first_day}, zuletzt ${g.last_day}`, `- Betroffen: ${D.inst} Installationen, ${D.hits}× (letzte 90 Tage)`,
     `- Versionen: ${D.vers.map((x) => `${x.k} (${x.inst})`).join(", ")}`, `- Home Assistant: ${D.ha.map((x) => `${x.k} (${x.inst})`).join(", ")}`, "", "_Aus der Fehler-Statistik (anonyme, bereinigte Fehlerberichte)._"].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
-  return `https://github.com/${repo}/issues/new?${new URLSearchParams({ title, body })}`;
+  return { title, body };
+}
+export function issueUrl(D, repo = "Maddog3010/ha-fenster-heizung") {
+  return `https://github.com/${repo}/issues/new?${new URLSearchParams(issueParts(D))}`;
 }
 function mergeHtml(D) {
   const g = D.g, kids = g.merged || [], c = D.cand || [];
   const one = (x) => `${e(x.kind)}: ${e(String(x.msg || "–").slice(0, 60))}${x.where ? ` · ${e(x.where)}` : ""}`;
-  const list = kids.length ? `<div class="u" style="margin:12px 0 4px">Zusammengeführt – Zahlen, Verlauf und Status laufen hier:</div><table class="mini">${kids.map((x) => `<tr><td class="m" style="font-size:.78rem">${one(x)}<small style="display:block;color:#8d8c84">${e(x.mod)} · ${e(x.fp)}</small></td><td style="text-align:right"><form method="post" action="/fehler/${g.fp}" style="margin:0"><input type="hidden" name="act" value="split"><input type="hidden" name="fp" value="${e(x.fp)}"><button type="submit" class="btnl">Trennen</button></form></td></tr>`).join("")}</table>` : "";
+  const list = kids.length ? `<div class="u" style="margin:12px 0 4px">Zusammengeführt – Zahlen, Verlauf und Status laufen hier:</div><table class="mini">${kids.map((x) => `<tr><td class="m" style="font-size:.78rem">${one(x)}<small style="display:block;color:var(--mut)">${e(x.mod)} · ${e(x.fp)}</small></td><td style="text-align:right"><form method="post" action="/fehler/${g.fp}" style="margin:0"><input type="hidden" name="act" value="split"><input type="hidden" name="fp" value="${e(x.fp)}"><button type="submit" class="btnl">Trennen</button></form></td></tr>`).join("")}</table>` : "";
   const sel = c.length ? `<form method="post" action="/fehler/${g.fp}" class="sfr" style="margin-top:12px"><input type="hidden" name="act" value="merge"><label style="flex:1;min-width:220px">Mit … zusammenführen <select name="into" required style="width:100%;margin-top:4px"><option value="">Fehler wählen</option>${c.map((x) => `<option value="${e(x.fp)}">${x.s >= 4 ? "★ " : ""}${e(x.mod)} · ${one(x)}</option>`).join("")}</select></label><button type="submit">Zusammenführen</button></form>
     <div class="u" style="margin-top:4px">Dieser Fehler wird Teil des gewählten. ★ = gleiche Stelle im Code. Trennen geht jederzeit auf der Seite des anderen Fehlers.</div>` : "";
   return list + sel;
@@ -379,14 +384,15 @@ export function errRenderOne(D, repo) {
   const st = `<div class="c"><h2>Status</h2><div class="u">${g.status_day ? `geändert am ${e(g.status_day)}` : "noch nicht bearbeitet"}${g.status === "behoben" && g.fixed_in ? ` · behoben in ${e(g.fixed_in)}` : ""} · Betroffene sehen „offen“, „in Arbeit“ oder „behoben in …“ in ihrem Fehlerprotokoll (ab 2026.11.5b2), „ignorieren“ nicht</div>
     ${back.length ? `<div class="warnb">Wieder da: ${back.map((x) => `${e(x.k)} (${x.inst} Inst.)`).join(", ")} – obwohl als behoben in ${e(g.fixed_in)} markiert.</div>` : ""}
     <form method="post" action="/fehler/${g.fp}" class="sf"><div class="flt">${Object.entries(STATUS).map(([k, t]) => `<label class="rb"><input type="radio" name="status" value="${k}"${(g.status || "offen") === k ? " checked" : ""}><span>${e(t)}</span></label>`).join("")}</div>
-    <div class="sfr"><label>behoben in Version <input name="fixed_in" list="vl" value="${e(g.fixed_in || "")}" placeholder="z. B. 2026.11.4.2 oder 2026.12.2n56" pattern="\\d{4}\\.\\d{1,2}\\.\\d{1,2}(\\.\\d{1,2})?([bn]\\d{1,3})?" title="z. B. 2026.11.4.2, 2026.12.2b21 oder 2026.12.2n56"></label><datalist id="vl">${vs.map((v) => `<option value="${e(v)}">`).join("")}</datalist>
+    <div class="sfr"><label>behoben in Version <input name="fixed_in" list="vl" value="${e(g.fixed_in || "")}" placeholder="z. B. 2026.11.4.2" pattern="\\d{4}\\.\\d{1,2}\\.\\d{1,2}(\\.\\d{1,2})?(b\\d{1,3})?"></label><datalist id="vl">${vs.map((v) => `<option value="${e(v)}">`).join("")}</datalist>
     <label>GitHub-Issue # <input name="issue" value="${g.issue || ""}" inputmode="numeric" size="6"></label><button type="submit">Speichern</button></div></form>
     ${mergeHtml(D)}
     <div class="flt" style="margin-top:10px"><a href="${e(issueUrl(D, repo))}" target="_blank" rel="noopener">GitHub-Issue anlegen (vorausgefüllt)</a>${g.issue ? `<a href="https://github.com/${e(repo || "Maddog3010/ha-fenster-heizung")}/issues/${g.issue}" target="_blank" rel="noopener">Issue #${g.issue} öffnen</a>` : ""}</div></div>`;
   const xOf = (d) => { const i = D.days.findIndex((x) => x.d === d); return i < 0 ? null : i * 20 + 1; };
-  const chart = `<svg viewBox="0 -14 600 104">${markSvg(D.rel || [], xOf, -4, 80, -6)}${D.days.map((x, i) => `<rect x="${i * 20 + 2}" y="${80 - (x.inst / mx) * 70}" width="16" height="${(x.inst / mx) * 70 + 1}" rx="2" fill="${x.inst ? "#f87171" : "#3a3a38"}"><title>${fd(x.d)} · ${x.inst} Installationen · ${x.n}×</title></rect>`).join("")}<text x="2" y="89" fill="#8d8c84" font-size="9">${fd(D.days[0].d)}</text><text x="598" y="89" fill="#8d8c84" font-size="9" text-anchor="end">heute</text></svg>`;
+  const chart = `<svg viewBox="0 -14 600 104">${markSvg(D.rel || [], xOf, -4, 80, -6)}${D.days.map((x, i) => `<rect x="${i * 20 + 2}" y="${80 - (x.inst / mx) * 70}" width="16" height="${(x.inst / mx) * 70 + 1}" rx="2" fill="${x.inst ? "var(--red)" : "var(--line)"}"><title>${fd(x.d)} · ${x.inst} Installationen · ${x.n}×</title></rect>`).join("")}<text x="2" y="89" fill="var(--mut)" font-size="9">${fd(D.days[0].d)}</text><text x="598" y="89" fill="var(--mut)" font-size="9" text-anchor="end">heute</text></svg>`;
   const mini = (rows, t) => `<table class="mini">${rows.map((x) => `<tr><td>${e(t ? t(x.k) : x.k)}</td><td class="num">${x.inst} Inst.</td><td class="num">${x.n}×</td></tr>`).join("")}</table>`;
-  return `<div class="c"><div class="flt"><a href="/fehler">← alle Fehler</a></div><h2 class="m">${e(g.kind)}: ${e(g.msg || "–")}</h2><div class="u">Fehler-ID ${e(g.fp)}</div>
+  const flash = D.msg ? `<div class="c" style="border-left:4px solid ${D.msg.t === "err" ? "#f87171" : "#34d399"}">${e(D.msg.m)}</div>` : "";
+  return `${flash}<div class="c"><div class="flt"><a href="/fehler">← alle Fehler</a></div><h2 class="m">${e(g.kind)}: ${e(g.msg || "–")}</h2><div class="u">Fehler-ID ${e(g.fp)}</div>
     <div class="kv"><span>Modul · Quelle</span><b>${e(g.mod)} · ${e(SRC[g.src])}</b><span>Stelle</span>${chainHtml(g, D.chain)}${devHtml(D.dev)}<span>Zuerst · zuletzt</span><b>${e(g.first_day)} · ${e(g.last_day)}</b>
     <span>Betroffen</span><b>${D.inst} Installationen · ${D.hits}× (letzte ${ERR_KEEP_DAYS} Tage)</b><span>Kanal</span><b>${D.ch.map((x) => `${x.k === "beta" ? "Beta" : "Stabil"} ${x.inst}`).join(" · ")}</b></div></div>
     ${st}<div class="g"><div class="c"><h2>Verlauf</h2><div class="u">Installationen pro Tag, 30 Tage${(D.rel || []).length ? " · orange: neue Version erschienen" : ""}</div>${chart}</div>
@@ -396,9 +402,9 @@ export function errRenderOne(D, repo) {
 // ---------------------------------------------------------------- Build 6 · F1 Release-Reife je Version
 /** Schwellen der Ampel (Konzept: mindestens 3 Tage live und 5 Installationen) */
 export const REIFE = { minDays: 3, minInst: 5, window: 30 };
-const AMP = { bereit: ["bereit", "#134e4a", "#5eead4"], gut: ["gut", "#134e4a", "#5eead4"], abwarten: ["abwarten", "#78350f", "#fde68a"],
-  "nicht freigeben": ["nicht freigeben", "#7f1d1d", "#fecaca"], "Hotfix prüfen": ["Hotfix prüfen", "#7f1d1d", "#fecaca"],
-  "Update empfehlen": ["Update empfehlen", "#7c2d12", "#fdba74"], abgelöst: ["abgelöst", "#262624", "#8d8c84"], älter: ["älter", "#262624", "#8d8c84"] };
+export const AMP = { bereit: ["bereit", "var(--accbg)", "var(--acc)"], gut: ["gut", "var(--accbg)", "var(--acc)"], abwarten: ["abwarten", "var(--abg)", "var(--atx)"],
+  "nicht freigeben": ["nicht freigeben", "var(--rbg)", "var(--rtx)"], "Hotfix prüfen": ["Hotfix prüfen", "var(--rbg)", "var(--rtx)"],
+  "Update empfehlen": ["Update empfehlen", "var(--obg)", "var(--otx)"], abgelöst: ["abgelöst", "var(--line2)", "var(--mut)"], älter: ["älter", "var(--line2)", "var(--mut)"] };
 const dOf = (s) => Date.parse(s + "T00:00:00Z");
 
 /**
@@ -462,7 +468,7 @@ export function reifeHtml(R) {
   if (!R || !R.list.length) return `<div class="c"><h2>Release-Reife</h2><div class="empty">Noch keine Berichte in den letzten ${REIFE.window} Tagen.</div></div>`;
   const tile = (x, t) => `<div class="c rk"><div class="t"><a class="lga" href="/version/${encodeURIComponent(x.v)}">${e(t)} ${e(vshort(x.v))}</a></div><div class="n">${pq(x)}</div><div class="s">${x.counted ? `${x.err} von ${x.inst} Installationen mit Fehler · ${pcl(x)} fehlerfreie Tage` : `${x.err} mit Fehler · Quote ab Tages-Meldungen`}</div><div style="margin-top:6px">${amp(x.amp)}</div></div>`;
   const heroes = R.hero.map((x, i) => tile(x, x.ch === "stable" ? "Stabil" : i === 0 ? "Beta" : "vorher")).join("");
-  const rows = R.list.slice(0, 8).map((x) => `<tr><td><a href="/version/${encodeURIComponent(x.v)}" class="lga"><b>${e(x.v)}</b></a></td><td>${x.ch === "beta" ? "Beta" : "Stabil"}</td><td class="num">${x.inst}</td><td class="num">${x.err}</td><td class="num">${pq(x)}</td><td class="num hide">${pcl(x)}</td><td class="num">${x.neu ? `<a class="lga" href="/fehler?ver=${encodeURIComponent(x.v)}">${x.neu}</a>` : 0}</td><td class="num hide">${x.live}</td><td class="num hide">${x.quiet}</td><td>${amp(x.amp)}<small style="display:block;color:#8d8c84;font-family:inherit">${e(x.why)}</small></td></tr>`).join("");
+  const rows = R.list.slice(0, 8).map((x) => `<tr><td><a href="/version/${encodeURIComponent(x.v)}" class="lga"><b>${e(x.v)}</b></a></td><td>${x.ch === "beta" ? "Beta" : "Stabil"}</td><td class="num">${x.inst}</td><td class="num">${x.err}</td><td class="num">${pq(x)}</td><td class="num hide">${pcl(x)}</td><td class="num">${x.neu ? `<a class="lga" href="/fehler?ver=${encodeURIComponent(x.v)}">${x.neu}</a>` : 0}</td><td class="num hide">${x.live}</td><td class="num hide">${x.quiet}</td><td>${amp(x.amp)}<small style="display:block;color:var(--mut);font-family:inherit">${e(x.why)}</small></td></tr>`).join("");
   return `<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Release-Reife</h2><a class="csv" href="/export/reife.csv">CSV</a></div><div class="u">Installationen mit Fehler-Zustimmung · letzte ${R.o.window} Tage · Ampel: mindestens ${R.o.minDays} Tage live, ${R.o.minInst} Installationen, keine neuen offenen Fehler, Quote nicht höher als die letzte stabile Version</div>
     <div class="k rkk">${heroes}</div>
     <table class="et"><tr><th>Version</th><th>Kanal</th><th class="num">Installationen</th><th class="num">mit Fehler</th><th class="num">Quote</th><th class="num hide">fehlerfreie Tage</th><th class="num">neue Fehler</th><th class="num hide">Tage live</th><th class="num hide">ohne neuen Fehler</th><th>Ampel</th></tr>${rows}</table></div>`;
@@ -499,8 +505,8 @@ export function modErrHtml(M) {
   if (!M || !M.base) return `<div class="c"><h2>Fehler je Modul</h2><div class="empty">Sobald Installationen ab Build 6 ihre Tages-Meldung schicken, steht hier die Fehlerquote je Modul.</div></div>`;
   const L = M.list.filter((x) => x.aff || x.k === "Modul 1").slice(0, 14), Z = M.list.filter((x) => !x.aff && x.k !== "Modul 1"), mx = Math.max(0.01, ...L.map((x) => x.q));
   const svg = `<svg viewBox="0 0 460 ${26 * L.length}" role="img" aria-label="Fehler je Modul">${L.map((x, n) => { const w = Math.max(3, (200 * x.q) / mx), y = n * 26;
-    return `<text x="0" y="${y + 17}" fill="#c3c2b7" font-size="12">${e(x.label)}${x.always ? " *" : ""}</text><rect x="140" y="${y + 4}" width="${w.toFixed(1)}" height="16" rx="4" fill="${x.aff ? "#f87171" : "#3a3a38"}"/>` +
-      `<text x="${(140 + w + 8).toFixed(1)}" y="${y + 17}" fill="#f0efec" font-size="12">${Math.round(x.q * 100)} % · ${x.aff} von ${x.on}</text>`; }).join("")}</svg>`;
+    return `<text x="0" y="${y + 17}" fill="var(--tx2)" font-size="12">${e(x.label)}${x.always ? " *" : ""}</text><rect x="140" y="${y + 4}" width="${w.toFixed(1)}" height="16" rx="4" fill="${x.aff ? "var(--red)" : "var(--line)"}"/>` +
+      `<text x="${(140 + w + 8).toFixed(1)}" y="${y + 17}" fill="var(--tx)" font-size="12">${Math.round(x.q * 100)} % · ${x.aff} von ${x.on}</text>`; }).join("")}</svg>`;
   const zero = Z.length ? `<div class="u" style="margin:8px 0 0">Ohne Fehler: ${Z.map((x) => `${e(x.label)} (${x.on})`).join(" · ")}</div>` : "";
   return `<div class="c"><h2>Fehler je Modul</h2><div class="u">betroffene Installationen ÷ Installationen mit Modul an · 30 Tage · Basis ${M.base} Installationen${L.some((x) => x.always) ? " · * immer an" : ""}</div><div style="max-width:620px">${svg}</div>${zero}</div>`;
 }
@@ -545,7 +551,7 @@ export function haMatrix(rows, hits, days, todayStr, { window = 30, cols = 4, mi
 }
 export function haMatrixHtml(M) {
   if (!M || !M.vers.length) return `<div class="c"><h2>Home Assistant × Version</h2><div class="empty">Sobald Installationen ab 2026.11.5b1 ihre Tages-Meldung schicken, steht hier die Fehlerquote je Home-Assistant-Version.</div></div>`;
-  const col = (q) => (q == null ? "color:#5b5a55" : q >= 0.15 ? "background:#7f1d1d;color:#fecaca" : q >= 0.08 ? "background:#78350f;color:#fde68a" : "background:#134e4a;color:#5eead4");
+  const col = (q) => (q == null ? "color:var(--mut2)" : q >= 0.15 ? "background:var(--rbg);color:var(--rtx)" : q >= 0.08 ? "background:var(--abg);color:var(--atx)" : "background:var(--accbg);color:var(--acc)");
   return `<div class="c"><h2>Home Assistant × Version</h2><div class="u">Installationen mit Fehler ÷ Installationen · 30 Tage · Feld erst ab ${M.minN} Installationen</div>
     <table class="et hm"><tr><th>Home Assistant</th>${M.vers.map((v) => `<th class="num"><a class="lga" href="/version/${encodeURIComponent(v)}">${e(vshort(v))}</a></th>`).join("")}</tr>
     ${M.has.map((ha, i) => `<tr><td>${e(ha)}</td>${M.cells[i].map((c) => `<td class="num"><span class="hmc" style="${col(c.q)}" title="${c.err} von ${c.n}">${c.q == null ? (c.n ? `(${c.n})` : "–") : `${Math.round(c.q * 100)} %`}</span></td>`).join("")}</tr>`).join("")}</table></div>`;
@@ -562,7 +568,7 @@ export function versionErrPart(er, v) {
 }
 export function versionErrHtml(P, v) {
   const tag2 = (x) => x.tag === "wieder da" ? tag("wieder da") : x.status === "arbeit" ? tag("in Arbeit") : x.status === "behoben" ? tag("behoben") : tag(x.tag === "neu" ? "neu" : "bekannt");
-  const li = (L, empty) => L.length ? `<table class="mini">${L.slice(0, 10).map((x) => `<tr><td><a class="lga" href="/fehler/${x.fp}"><b>${e(x.kind)}:</b> ${e(String(x.msg || "–").slice(0, 70))}</a><small style="display:block;color:#8d8c84">${e(x.mod)} · ${x.inst_all} Inst.</small></td><td style="text-align:right">${tag2(x)}</td></tr>`).join("")}</table>` : `<div class="empty">${empty}</div>`;
+  const li = (L, empty) => L.length ? `<table class="mini">${L.slice(0, 10).map((x) => `<tr><td><a class="lga" href="/fehler/${x.fp}"><b>${e(x.kind)}:</b> ${e(String(x.msg || "–").slice(0, 70))}</a><small style="display:block;color:var(--mut)">${e(x.mod)} · ${x.inst_all} Inst.</small></td><td style="text-align:right">${tag2(x)}</td></tr>`).join("")}</table>` : `<div class="empty">${empty}</div>`;
   return `<div class="g"><div class="c"><h2>Neu in dieser Version</h2><div class="u">erst mit ${e(vshort(v))} aufgetaucht${P.neu.length ? ` · <a class="lga" href="/fehler?ver=${encodeURIComponent(v)}">alle in der Fehlerliste</a>` : ""}</div>${li(P.neu, "Keine neuen Fehler.")}</div>
     <div class="c"><h2>In dieser Version behoben</h2><div class="u">als „behoben in ${e(vshort(v))}“ markiert</div>${li(P.fixed, "Noch kein Fehler als behoben in dieser Version markiert.")}</div></div>`;
 }
@@ -587,9 +593,9 @@ export async function loadB12(DB, D, fam) {
 export function devHtml(dev) {
   if (!dev || !dev.base) return "";
   const only = dev.kinds.length === 1 && dev.kinds[0].n === dev.base;
-  return `<span>Gerät</span><b>${only ? `<span class="tg" style="background:#78350f;color:#fde68a">nur ${e(DEVS[dev.kinds[0].k])}</span> ` : ""}${dev.kinds.map((x) => `${e(DEVS[x.k])} ${x.n}`).join(" · ")} <small style="color:#8d8c84;font-weight:400">von ${dev.base} ${dev.base === 1 ? "Installation" : "Installationen"} mit Angabe</small></b>`;
+  return `<span>Gerät</span><b>${only ? `<span class="tg" style="background:var(--abg);color:var(--atx)">nur ${e(DEVS[dev.kinds[0].k])}</span> ` : ""}${dev.kinds.map((x) => `${e(DEVS[x.k])} ${x.n}`).join(" · ")} <small style="color:var(--mut);font-weight:400">von ${dev.base} ${dev.base === 1 ? "Installation" : "Installationen"} mit Angabe</small></b>`;
 }
 export function chainHtml(g, chain) {
   if (!chain || chain.length < 2) return `<b class="m">${e(g.where || "–")}</b>`;
-  return `<b class="m">${chain.map((c, i) => `<div>${i ? '<span style="color:#8d8c84;font-family:inherit;font-weight:400">aufgerufen von </span>' : ""}${e(c)}</div>`).join("")}</b>`;
+  return `<b class="m">${chain.map((c, i) => `<div>${i ? '<span style="color:var(--mut);font-family:inherit;font-weight:400">aufgerufen von </span>' : ""}${e(c)}</div>`).join("")}</b>`;
 }

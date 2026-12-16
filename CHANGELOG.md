@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n8] - 2026-12-16
+
+NEXT für 2026.12.3: Der Support-Chat ist jetzt ein Ticket-System mit geführtem Formular.
+
+### Neu
+- **Support · Tickets:** Statt eines Chats legst du ein Ticket an: mit Betreff, Art (Frage, Fehler, Wunsch), Verlauf und Status (offen, in Arbeit, wartet auf dich, gelöst). Alle deine Tickets stehen in einer Liste, neue Antworten zeigt ein Punkt, dazu kommen die Meldung in Home Assistant und auf Wunsch eine Mitteilung aufs Handy
+- **Support · Geführtes Formular:** Du wählst durch Antippen: Art, betroffenes Modul und Folgefragen, die auf deine Antworten aufbauen (z. B. bei „Fehlermeldung“: wo sie erscheint). Am Ende kannst du noch einen Zusatztext schreiben, ein Bild und die Diagnose anhängen. Betreff und Text entstehen automatisch
+- **Statistik-Worker Build 29 · Tickets:** Der Entwickler beantwortet Tickets im Worker-Dashboard (Reiter „Tickets“); Telegram meldet nur noch „Neues Ticket“ bzw. „Antwort“
+
+### Geändert
+- **Support:** Der bisherige Chat-Verlauf wird nicht übernommen. Mit dem Papierkorb löschst du alle Tickets hier und im Worker
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+- Für den Entwickler: Worker neu deployen und `migrate-build29.sql` ausführen
+
 ## [2026.12.3n7] - 2026-12-16
 
 NEXT für 2026.12.3: Basis 2026.12.3n6. Empfehlungen rechnen mit dem echten Verbrauch deiner Geräte.
