@@ -81,7 +81,8 @@ class SupportChat:
             self.tickets = [t for t in (d.get("tickets") or []) if isinstance(t, dict) and _TID_RE.match(str(t.get("id") or ""))][:MAX_TICKETS]
             self.since = int(d.get("since") or 0)
             self.privacy = int(d.get("privacy") or 0)
-            self.url_dev = str(d.get("url_dev") or "")[:200]
+            # Die Test-Adresse aus der Chat-Zeit zeigt auf den alten Telegram-Vermittler und kennt keine Tickets: einmal verwerfen
+            self.url_dev = str(d.get("url_dev") or "")[:200] if d.get("tk") else ""
             self.notify = bool(d.get("notify", True))
             self.push = str(d.get("push") or "")[:80]
             self.away = str(d.get("away") or "")[:200]
@@ -103,7 +104,7 @@ class SupportChat:
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {
             "inst": self.inst, "secret": self.secret, "tickets": self.tickets[:MAX_TICKETS], "since": self.since, "privacy": self.privacy,
-            "url_dev": self.url_dev, "notify": self.notify, "push": self.push, "away": self.away,
+            "url_dev": self.url_dev, "notify": self.notify, "push": self.push, "away": self.away, "tk": 1,
         }, 2)
 
     @property

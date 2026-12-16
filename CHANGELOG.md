@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.5] - 2026-12-16
+
+Tickets lassen sich wieder senden, wenn früher eine Test-Adresse für den Chat eingetragen war.
+
+### Behoben
+- **Support · Test-Adresse:** Eine früher für den Chat eingetragene Test-Adresse zeigte auf den alten Vermittler, der keine Tickets kennt („Das ging nicht (unknown)“). Sie wird beim Start einmal verworfen, danach gilt wieder der normale Support-Dienst
+
 ## [2026.12.2.4] - 2026-12-16
 
 Der Support nennt jetzt den Grund, wenn ein Ticket nicht gesendet werden kann.
