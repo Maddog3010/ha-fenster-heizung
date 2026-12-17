@@ -259,7 +259,10 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     r += `<clipPath id="ga_pc"><polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}"/></clipPath><g clip-path="url(#ga_pc)" pointer-events="none">${gaGitter(o.grid === undefined ? 1 : o.grid, vis, bb)}</g>`;
   }
   if (fe) for (const i of fe.bad) r += `<polyline points="${gaPt([[pts[i][0], pts[i][1], 0.03], [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0.03]])}" fill="none" stroke="#ef4444" stroke-width="${4 * sc}" stroke-linecap="round" pointer-events="none"/>`;
+  const pipes = o.pipes || [], pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, edit && o.psel === q.id, sc, edit)).join("");
+  r += `<g class="gaug">${pg("unten")}</g>`;
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
+  r += '<g class="gaog">';
   for (const e of sorted) {
     const bad = edit && gaKonflikt(els, e, pl), on = edit && e.id === sel;
     r += `<g data-gid="${e.id}" ${edit ? 'data-handle="1" style="cursor:grab"' : ""}>`;
@@ -267,6 +270,28 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     r += gaZeichne(e);
     if (on || bad) r += gaFuss(e, 0.03, bad ? "#ef4444" : "#fff", on ? 'stroke-dasharray="6 3"' : "") + gaFuss(e, e.h, bad ? "#ef4444" : "#2dd4bf");
     r += "</g>";
+  }
+  r += pg("oben") + "</g>";
+  if (edit && o.psel) {
+    const q = pipes.find((x) => x.id === o.psel);
+    if (q) {
+      const pts = gaPipePts(q, els), z = q.lage === "oben" ? GA_ZO : GA_ZU;
+      for (let i = 0; i + 1 < pts.length && pts.length < GA_MAXPT; i++) { const [X, Y] = gaP((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2, z); r += `<g data-pi="${q.id}|${i}" data-handle="1" style="cursor:copy"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#0b1220" stroke="#2dd4bf" stroke-width="${(1.6 * sc).toFixed(1)}"/><path d="M${(X - 2.4 * sc).toFixed(1)} ${Y.toFixed(1)}h${(4.8 * sc).toFixed(1)}M${X.toFixed(1)} ${(Y - 2.4 * sc).toFixed(1)}v${(4.8 * sc).toFixed(1)}" stroke="#2dd4bf" stroke-width="${(1.6 * sc).toFixed(1)}"/></g>`; }
+      for (let i = 1; i + 1 < pts.length; i++) { const [X, Y] = gaP(pts[i][0], pts[i][1], z), on = o.pq === i; r += `<circle data-pq="${q.id}|${i}" data-handle="1" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${((on ? 8 : 6.5) * sc).toFixed(1)}" fill="${on ? "#2dd4bf" : "#fff"}" stroke="${on ? "#fff" : "#2dd4bf"}" stroke-width="${(2.2 * sc).toFixed(1)}" style="cursor:pointer"/>`; }
+    }
+  }
+  if (edit && o.tool === "l") {
+    const pd = o.pd;
+    for (const e of els) for (const po of gaPorts(e)) {
+      const own = pd && pd.a && pd.a.el === po.el && pd.a.p === po.id, used = gaPortUsed(pipes, po.el, po.id);
+      r += gaRing(po, own ? "start" : used ? "belegt" : pd && !po.arts.includes(pd.art) ? "no" : "frei", sc);
+    }
+    if (pd) {
+      const pts = pd.pts.concat(pd.cur ? [pd.cur] : []), z = pd.lage === "oben" ? GA_ZO : GA_ZU;
+      if (pts.length > 1) r += `<polyline points="${gaPt(pts.map((q) => [q[0], q[1], z]))}" fill="none" stroke="#fbbf24" stroke-width="${(3 * sc).toFixed(1)}" stroke-dasharray="${(7 * sc).toFixed(1)} ${(4 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      for (const q of pd.pts.slice(1)) { const [X, Y] = gaP(q[0], q[1], z); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(4.5 * sc).toFixed(1)}" fill="#fbbf24" pointer-events="none"/>`; }
+      if (pd.cur && pts.length > 1) { const a = pts[pts.length - 2], b = pts[pts.length - 1], [X, Y] = gaP((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + 0.1); r += gaPill(X, Y - 14 * sc, gaFm(Math.hypot(b[0] - a[0], b[1] - a[1])) + " m", "#fbbf24", sc, 'pointer-events="none"'); }
+    }
   }
   if (edit && sel === "plot") {
     if (gaIsRect(pts) && !o.ecken) {
@@ -305,4 +330,80 @@ const gaFrei = (els, t, pl) => {
   const s = GA_T[t], [w, d] = s.std, p = pl || GA_PLOT0;
   for (let y = p.y; y + d <= p.y + p.d + 1e-6; y += 0.5) for (let x = p.x; x + w <= p.x + p.w + 1e-6; x += 0.5) { const c = { x, y, w, d, t, id: "", a: 0 }; if (!gaKonflikt(els, c, p)) return [gaRd(x), gaRd(y)]; }
   return [p.x, p.y];
+};
+/* ---- Leitungen (Build 6): Anschlüsse, Glas-Optik, Zeichnung. Die Leitungen schalten nichts. ---- */
+const GA_ARTEN = { regen: ["Regenwasser", "#38bdf8"], druck: ["Druck", "#2dd4bf"], tropf: ["Tropf", "#a78bfa"], ueberlauf: ["Überlauf", "#fb923c"] };
+const GA_DN = [16, 20, 25, 32], GA_MAXPIPE = 200, GA_MAXPT = 40, GA_MINLEN = 0.3, GA_ZU = -0.22, GA_ZO = 0.3, GA_RUND = { zisterne: 1, ventil: 1, regner: 1 };
+/* Spiegel von ANSCHLUESSE in garten_logic.py: [Kennung, Name, Kante (E = x+w, S = y+d, N = y, W = x), Anteil entlang der Kante, erlaubte Arten (erste = Voreinstellung)] */
+const GA_PORTS = {
+  haus: [["regenrohr", "Regenrohr", "E", 0.7, ["regen"]]],
+  zisterne: [["zulauf", "Zulauf", "W", 0.5, ["regen"]], ["entnahme", "Entnahme", "E", 0.5, ["druck", "regen"]], ["ueberlauf", "Überlauf", "S", 0.5, ["ueberlauf"]]],
+  pumpe: [["saug", "Saugseite", "W", 0.5, ["regen", "druck"]], ["druck", "Druckseite", "E", 0.5, ["druck"]]],
+  ventil: [["ein", "Eingang", "W", 0.5, ["druck", "tropf"]], ["aus", "Ausgang", "E", 0.5, ["druck", "tropf"]]],
+  verteiler: [["ein", "Eingang", "W", 0.5, ["druck", "tropf"]], ["aus1", "Ausgang 1", "S", 0.125, ["tropf"]], ["aus2", "Ausgang 2", "S", 0.375, ["tropf"]], ["aus3", "Ausgang 3", "S", 0.625, ["tropf"]], ["aus4", "Ausgang 4", "S", 0.875, ["tropf"]]],
+  regner: [["ein", "Eingang", "S", 0.5, ["tropf"]]],
+  tropfbeet: [["ein", "Eingang", "W", 0.5, ["tropf"]], ["ende", "Ende", "E", 0.5, ["tropf"]]],
+};
+/* Anschlüsse eines Bausteins in Weltkoordinaten (mit Drehung); dx, dy zeigt vom Baustein weg */
+const gaPorts = (e) => (GA_PORTS[e.t] || []).map(([id, name, kante, f, arts]) => {
+  const cx = e.x + e.w / 2, cy = e.y + e.d / 2, r = Math.min(e.w, e.d) / 2, dx = kante === "E" ? 1 : kante === "W" ? -1 : 0, dy = kante === "S" ? 1 : kante === "N" ? -1 : 0;
+  let lx, ly;
+  if (GA_RUND[e.t]) { lx = cx + dx * r; ly = cy + dy * r; } else if (dx) { lx = dx > 0 ? e.x + e.w : e.x; ly = e.y + e.d * f; } else { lx = e.x + e.w * f; ly = dy > 0 ? e.y + e.d : e.y; }
+  const a = ((e.a || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), px = lx - cx, py = ly - cy;
+  return { id, name, arts, el: e.id, x: gaRd(cx + px * c - py * s), y: gaRd(cy + px * s + py * c), dx: dx * c - dy * s, dy: dx * s + dy * c };
+});
+const gaPortOf = (els, el, pid) => { const e = els.find((o) => o.id === el); return e ? gaPorts(e).find((p) => p.id === pid) || null : null; };
+const gaPortUsed = (pipes, el, pid, skip) => pipes.some((q) => q.id !== skip && [q.a, q.b].some((x) => x && x.el === el && x.p === pid));
+/* Linienzug einer Leitung: die Enden folgen immer ihren Anschlüssen */
+const gaPipePts = (p, els) => {
+  const pts = p.pts.map((q) => [q[0], q[1]]), pa = p.a && gaPortOf(els, p.a.el, p.a.p), pb = p.b && gaPortOf(els, p.b.el, p.b.p);
+  if (pa) pts[0] = [pa.x, pa.y]; if (pb) pts[pts.length - 1] = [pb.x, pb.y];
+  return pts;
+};
+const gaPipeLen = (pts) => pts.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0), 0);
+/* Prüfung einer Leitung: Liste der Hinweise (leer = in Ordnung). Offene Enden sind erlaubt, werden aber orange gezeigt. */
+const gaPipeFehler = (p, els) => {
+  const f = [];
+  if (!p.a || !gaPortOf(els, p.a.el, p.a.p)) f.push("Anfang offen");
+  if (!p.b || !gaPortOf(els, p.b.el, p.b.p)) f.push("Ende offen");
+  if (gaPipeLen(gaPipePts(p, els)) < GA_MINLEN - 1e-9) f.push("zu kurz");
+  return f;
+};
+/* Stückliste: Anzahl und Länge je Art */
+const gaStueck = (pipes, els) => {
+  const o = {};
+  for (const p of pipes) { const k = (o[p.art] = o[p.art] || { n: 0, l: 0, off: 0 }); k.n++; k.l += gaPipeLen(gaPipePts(p, els)); if (gaPipeFehler(p, els).length) k.off++; }
+  return o;
+};
+/* Glasleitung: Glasmantel mit Glanzlicht, Wasserfüllung in der Farbe der Art. pts: [[x, y, z], …] */
+const gaGlas = (pts3, art, dn, under, o = {}) => {
+  const k = GA_U / 46, w = ({ 16: 0.72, 20: 0.86, 25: 1, 32: 1.2 }[dn] || 1) * 7.2, P = pts3.map((q) => gaP(q[0], q[1], q[2])), col = (GA_ARTEN[art] || GA_ARTEN.druck)[1];
+  const dd = (Q) => "M" + Q.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L");
+  const L = (Q, c, op, sw, ex = "") => `<path d="${dd(Q)}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+  let r = "";
+  if (under) r += L(P, "#000", 0.3, w + 9 * k) + L(P, "#c9a46b", 0.22, w + 5 * k, `stroke-dasharray="${(3 * k).toFixed(1)} ${(5 * k).toFixed(1)}"`);
+  else r += L(P.map((q) => [q[0] + 2.5 * k, q[1] + 4 * k]), "#000", 0.28, w + k);
+  if (o.sel) r += L(P, "#2dd4bf", 0.55, w + 9 * k);
+  r += L(P, "#e3f6ff", 0.9, w + 3.2 * k) + L(P, "#243447", 0.92, w + 1.4 * k) + L(P.map((q) => [q[0], q[1] + w * 0.22]), col, 0.8, w * 0.62);
+  r += L(P.map((q) => [q[0] - w * 0.18, q[1] - w * 0.22]), "#fff", 0.6, Math.max(1, w * 0.13));
+  return r;
+};
+/* Eine Leitung als Ganzes (Enden steigen am Anschluss aus der Erde bzw. aus der Wand) */
+const gaPipeSvg = (p, els, sel, sc, edit) => {
+  const pts = gaPipePts(p, els), z = p.lage === "oben" ? GA_ZO : GA_ZU, p3 = [];
+  const a = p.a && gaPortOf(els, p.a.el, p.a.p), b = p.b && gaPortOf(els, p.b.el, p.b.p);
+  if (a) p3.push([pts[0][0], pts[0][1], 0.02]);
+  for (const q of pts) p3.push([q[0], q[1], z]);
+  if (b) p3.push([pts[pts.length - 1][0], pts[pts.length - 1][1], 0.02]);
+  let r = `<g data-pg="${p.id}">` + gaGlas(p3, p.art, p.dn, p.lage !== "oben", { sel });
+  if (edit) r += `<polyline points="${gaPt(p3)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
+  for (const [i, q] of [[0, a], [pts.length - 1, b]]) if (!q) { const [X, Y] = gaP(pts[i][0], pts[i][1], z); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#0b1220" stroke="#fb923c" stroke-width="${(2.2 * sc).toFixed(1)}" pointer-events="none"/>`; }
+  return r + "</g>";
+};
+/* Anschluss-Ring: Zustand frei, belegt, passt nicht, Start; Anschlüsse auf der abgewandten Seite sind gestrichelt */
+const gaRing = (po, st, sc) => {
+  const col = { frei: "#2dd4bf", belegt: "#64748b", no: "#475569", start: "#fbbf24" }[st] || "#2dd4bf", hid = po.dx + po.dy <= 0.01, [X, Y] = gaP(po.x, po.y, 0.04);
+  return `<g data-port="${po.el}|${po.id}" data-handle="1" style="cursor:${st === "frei" || st === "start" ? "pointer" : "not-allowed"}"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(11 * sc).toFixed(1)}" fill="transparent"/>` +
+    gaEll(po.x, po.y, 0.04, 0.2, "#0b1220", `fill-opacity=".85" stroke="${col}" stroke-width="${(2 * sc).toFixed(1)}" ${hid ? `stroke-dasharray="${(3 * sc).toFixed(1)} ${(2 * sc).toFixed(1)}"` : ""}`) +
+    `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${((st === "belegt" ? 3.4 : 2.4) * sc).toFixed(1)}" fill="${col}"/></g>`;
 };
