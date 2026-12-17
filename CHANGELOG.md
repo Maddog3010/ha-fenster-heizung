@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2026.12.3n14] - 2026-12-17
+## [2026.12.3n15] - 2026-12-17
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 7: Wasserfluss, Leck, Frost, Tag und Nacht, dazu Touch-Bedienung am Tablet. Modul 10 bleibt Beta. Es wird nichts geschaltet, der Probelauf ist nur eine Zeichnung.
 
