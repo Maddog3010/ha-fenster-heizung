@@ -1,80 +1,224 @@
-  /* Modul 10 (Garten & Bewässerung) · Build 2: 3D-Szene und Bauen in 3D. Schaltet nichts. */
+  /* Modul 10 (Garten & Bewässerung) · Build 2 bis 5: 3D-Szene, Bauen in 3D, Grundstück als Vieleck, Zeichenhilfen. Schaltet nichts. */
   _gaLoad() {
     if (this._gaLd || !this._hass || !this._hass.callWS) return;
     this._gaLd = true;
     this._hass.callWS({ type: "fenster_heizung/garten_get" }).then((r) => { this._gaSaved = r || null; this._render(); }).catch(() => { this._gaSaved = null; });
   }
   _gaEls() { return this._gaDr ? this._gaDr.els : (this._gaSaved && this._gaSaved.els) || null; }
-  _gaR1(v) { return Math.round(v * 10) / 10; }
-  _gaF(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
-  _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot) || GA_PLOT0; }
-  _gaClamp(e) {
-    const s = GA_T[e.t], pl = this._gaPl();
-    e.w = this._gaR1(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = this._gaR1(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = this._gaR1(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
-    e.x = this._gaR1(Math.min(pl.x + pl.w - e.w, Math.max(pl.x, e.x))); e.y = this._gaR1(Math.min(pl.y + pl.d - e.d, Math.max(pl.y, e.y)));
+  _gaR1(v) { return gaRd(v); }
+  _gaF(v) { return gaFm(v); }
+  _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot && this._gaSaved.plot.pts ? gaPlotMk(this._gaSaved.plot.pts) : GA_PLOT0); }
+  _gaPrefGet(k, d) { try { const v = window.localStorage.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
+  _gaPrefSet(k, v) { try { window.localStorage.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }
+  _gaGridChoice() { if (this._gaGridV === undefined) this._gaGridV = this._gaPrefGet("grid", "auto"); return this._gaGridV; }
+  _gaOn(k) { if (this["_gaT_" + k] === undefined) this["_gaT_" + k] = this._gaPrefGet(k, "1") !== "0"; return this["_gaT_" + k]; }
+  _gaZ() { return (this._gaV && this._gaV.z) || 1; }
+  /* Rasterstufe zum Zeichnen: Auto nach Zoom; „aus“ zeichnet nichts, gerastet wird dann auf 1 cm */
+  _gaStep() { const c = this._gaGridChoice(); if (c === "aus") return 0.01; if (c === "auto") { const z = this._gaZ(); return z < 1.5 ? 0.5 : z < 4 ? 0.1 : 0.05; } return +c || 0.5; }
+  _gaDrawStep() { return this._gaGridChoice() === "aus" ? 0 : this._gaStep(); }
+  _gaQ(v, st) { return gaRd(Math.round(v / st) * st); }
+  _gaRad() { return 0.4 / this._gaZ(); }
+  _gaVb(edit = true) {
+    const base = gaVB(this._gaPl(), edit ? 8 : 0.6), v = this._gaV || { z: 1, px: 0, py: 0 }, w = base[2] / v.z, h = base[3] / v.z, cx = base[0] + base[2] / 2 + v.px, cy = base[1] + base[3] / 2 + v.py;
+    return [cx - w / 2, cy - h / 2, w, h];
   }
-  _gaSnap() { const D = this._gaDr; D.hist.push(JSON.stringify({ els: D.els, plot: D.plot })); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
-  _gaRedraw() { const svg = this.shadowRoot && this.shadowRoot.querySelector(".gasv"); if (svg && this._gaDr) svg.innerHTML = gaSzene(this._gaDr.els, this._gaDr.sel, true, this._gaDr.plot, 8); }
+  _gaOpts() { const D = this._gaDr; return { vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
+  _gaClamp(e) {
+    const s = GA_T[e.t], bb = this._gaPl();
+    e.w = gaRd(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = gaRd(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = gaRd(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
+    const f = gaFp(e), x0 = Math.min(...f.map((p) => p[0])), x1 = Math.max(...f.map((p) => p[0])), y0 = Math.min(...f.map((p) => p[1])), y1 = Math.max(...f.map((p) => p[1]));
+    e.x += Math.max(0, bb.x - x0) - Math.max(0, x1 - (bb.x + bb.w)); e.y += Math.max(0, bb.y - y0) - Math.max(0, y1 - (bb.y + bb.d));
+    e.x = gaRd(e.x); e.y = gaRd(e.y);
+  }
+  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot }); }
+  _gaPush(t) { const D = this._gaDr; D.hist.push(t); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
+  _gaSnap() { this._gaPush(this._gaState()); }
+  _gaSet(pts) { Object.assign(this._gaDr.plot, gaPlotMk(pts)); }
+  _gaRedraw() {
+    const D = this._gaDr, root = this.shadowRoot, svg = root && root.querySelector(".gasv");
+    if (svg && D) { if (svg.setAttribute) svg.setAttribute("viewBox", this._gaVb().map((v) => v.toFixed(1)).join(" ")); svg.innerHTML = gaSzene(D.els, D.sel, true, D.plot, 8, this._gaOpts()); }
+    const inf = root && root.querySelector(".gainfo"); if (inf && D) inf.textContent = D.info || "";
+  }
   _gaGround(e) {
     const svg = this.shadowRoot.querySelector(".gasv"), m = svg && svg.getScreenCTM && svg.getScreenCTM();
     if (!m) return null;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const q = pt.matrixTransform(m.inverse()), a = (q.x - GA_OX) / (GA_C * GA_U), b = (q.y - GA_OY) / (0.5 * GA_U);
-    return { x: (a + b) / 2, y: (b - a) / 2 };
+    const q = pt.matrixTransform(m.inverse()), g = gaGroundOf(q.x, q.y);
+    return { x: g[0], y: g[1] };
   }
-  /* Zeiger: Baustein oder Grundstück antippen wählt es, Ziehen verschiebt im 0,1-m-Raster, die Griffe ändern die Größe */
+  /* Rahmen um alle Bausteine (mit Drehung) */
   _gaBox(D) {
     if (!D.els.length) return null;
-    return { x0: Math.min(...D.els.map((e) => e.x)), y0: Math.min(...D.els.map((e) => e.y)), x1: Math.max(...D.els.map((e) => e.x + e.w)), y1: Math.max(...D.els.map((e) => e.y + e.d)) };
+    const f = D.els.flatMap((e) => gaFp(e));
+    return { x0: Math.min(...f.map((p) => p[0])), y0: Math.min(...f.map((p) => p[1])), x1: Math.max(...f.map((p) => p[0])), y1: Math.max(...f.map((p) => p[1])) };
   }
+  /* Fangpunkte: Ecken und Kantenmitten des Grundstücks, Ecken und Mitten der Bausteine */
+  _gaTargets(skipId) {
+    const D = this._gaDr, out = [], p = D.plot.pts, n = p.length;
+    p.forEach((q, i) => { out.push(q); const r = p[(i + 1) % n]; out.push([(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]); });
+    for (const o of D.els) if (o.id !== skipId) out.push(...gaFp(o), [o.x + o.w / 2, o.y + o.d / 2]);
+    return out;
+  }
+  _gaGuides(A, T) {
+    const D = this._gaDr; D.guides = [];
+    if (!this._gaOn("hilf")) return;
+    for (const a of A) for (const t of T) {
+      if (Math.abs(a[0] - t[0]) < 0.006 && !D.guides.some((g) => g.ax === "x" && Math.abs(g.v - t[0]) < 1e-6)) D.guides.push({ ax: "x", v: t[0] });
+      if (Math.abs(a[1] - t[1]) < 0.006 && !D.guides.some((g) => g.ax === "y" && Math.abs(g.v - t[1]) < 1e-6)) D.guides.push({ ax: "y", v: t[1] });
+    }
+    D.guides = D.guides.slice(0, 4);
+  }
+  /* Baustein beim Ziehen: erst Raster, dann Fangpunkte (Ecken und Mitten) in der Nähe */
+  _gaSnapEl(el, nx, ny) {
+    const D = this._gaDr, st = this._gaStep(); let x = this._gaQ(nx, st), y = this._gaQ(ny, st); D.dot = null; D.guides = [];
+    const T = this._gaTargets(el.id), anchors = (q) => [...gaFp(q), [q.x + q.w / 2, q.y + q.d / 2]];
+    if (this._gaOn("fang")) {
+      const r = this._gaRad(); let best = null;
+      for (const a of anchors({ ...el, x, y })) for (const t of T) { const d = Math.hypot(a[0] - t[0], a[1] - t[1]); if (d < r && (!best || d < best.d)) best = { d, dx: t[0] - a[0], dy: t[1] - a[1], t }; }
+      if (best) { x = gaRd(x + best.dx); y = gaRd(y + best.dy); D.dot = best.t; }
+    }
+    this._gaGuides(anchors({ ...el, x, y }), T);
+    return [x, y];
+  }
+  /* Punkt (Ecke, Messpunkt): Raster, dann Fangpunkte; skip = Ecke, die gerade gezogen wird */
+  _gaSnapPt(p, skip) {
+    const D = this._gaDr, st = this._gaStep(); let q = [this._gaQ(p.x, st), this._gaQ(p.y, st)]; D.dot = null; D.guides = [];
+    const T = this._gaTargets(null).filter((t) => !(skip >= 0 && D.plot.pts[skip] && t === D.plot.pts[skip]));
+    if (this._gaOn("fang")) { const r = this._gaRad(); let best = null; for (const t of T) { const d = Math.hypot(q[0] - t[0], q[1] - t[1]); if (d < r && (!best || d < best.d)) best = { d, t }; } if (best) { q = [gaRd(best.t[0]), gaRd(best.t[1])]; D.dot = best.t; } }
+    this._gaGuides([q], T);
+    return q;
+  }
+  _gaDistSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  _gaDistPoly(P, Q) {
+    let m = Infinity;
+    for (const [A, B] of [[P, Q], [Q, P]]) for (const p of A) for (let i = 0; i < B.length; i++) m = Math.min(m, this._gaDistSeg(p, B[i], B[(i + 1) % B.length]));
+    return m;
+  }
+  /* Maße beim Ziehen: Abstand zur Grundstücksgrenze und zum nächsten Baustein */
+  _gaMsg(el) {
+    const D = this._gaDr, f = gaFp(el), r = this._gaDistPoly(f, D.plot.pts); let nb = Infinity;
+    for (const o of D.els) if (o.id !== el.id) nb = Math.min(nb, this._gaDistPoly(f, gaFp(o)));
+    D.info = "Abstand zum Rand " + gaFm(r) + " m" + (nb < Infinity ? " · zum nächsten Baustein " + gaFm(nb) + " m" : "");
+  }
+  _gaMessInfo() {
+    const m = (this._gaDr && this._gaDr.mess) || [];
+    if (!m.length) return "Tippe Punkte in die Szene, um zu messen.";
+    const len = m.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - m[i - 1][0], p[1] - m[i - 1][1]) : 0), 0);
+    if (this._gaDr.messZu && m.length > 2) return "Fläche " + gaFm(Math.round(gaFlaeche(m) * 100) / 100) + " m² · Umfang " + gaFm(gaUmfang(m)) + " m";
+    return m.length + (m.length === 1 ? " Punkt" : " Punkte") + " · Länge " + gaFm(len) + " m";
+  }
+  /* Zeiger: Baustein, Ecke oder Grundstück antippen wählt es, Ziehen verschiebt (gerastet), Griffe ändern Größe und Form */
   _gaPtr(e, kind) {
     const D = this._gaDr; if (!D) return;
     if (kind === "d") {
       const svg = this.shadowRoot.querySelector(".gasv"); if (!svg || !svg.contains(e.target)) return;
-      const t = e.target, ph = t.closest && t.closest("[data-ph]"), g = t.closest && t.closest("[data-gid]"), pm = t.closest && t.closest("[data-pm]"), p = this._gaGround(e);
+      const t = e.target, q = (s) => (t.closest && t.closest(s)), ph = q("[data-ph]"), pcn = q("[data-pc]"), pe = q("[data-pe]"), pln = q("[data-pl]"), g = q("[data-gid]"), pm = q("[data-pm]"), p = this._gaGround(e);
       e.preventDefault();
       try { svg.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
-      if (ph && p) { this._gaDrag = { mode: "h", k: ph.dataset.ph, p, plot0: { ...D.plot }, moved: false }; return; }
+      if (D.tool === "h") { this._gaDrag = { mode: "p", cx: e.clientX, cy: e.clientY, v0: { ...(this._gaV || { z: 1, px: 0, py: 0 }) } }; return; }
+      if (D.tool === "m") { if (p) { if (D.messZu) { D.mess = []; D.messZu = false; } D.mess = D.mess || []; D.mess.push(this._gaSnapPt(p, -1)); D.info = this._gaMessInfo(); this._render(); } return; }
+      if (ph && p) { this._gaDrag = { mode: "h", k: ph.dataset.ph, p, plot0: JSON.parse(JSON.stringify(D.plot)), s0: this._gaState(), moved: false }; return; }
+      if (pe && D.plot.pts.length < GA_ECKEN[1]) {
+        const i = +pe.dataset.pe, pts = D.plot.pts, a = pts[i], b = pts[(i + 1) % pts.length];
+        this._gaSnap(); pts.splice(i + 1, 0, [gaRd((a[0] + b[0]) / 2), gaRd((a[1] + b[1]) / 2)]); this._gaSet(pts); D.pc = i + 1; D.ecken = true;
+        this._gaDrag = { mode: "c", i: i + 1, s0: null, moved: true }; this._gaRedraw(); return;
+      }
+      if (pcn) { D.pc = +pcn.dataset.pc; this._gaDrag = { mode: "c", i: D.pc, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      if (pln) { this._gaDrag = { mode: "l", i: +pln.dataset.pl }; return; }
       const el = g && D.els.find((o) => o.id === g.dataset.gid);
-      if (el) { D.sel = el.id; this._gaDrag = p ? { mode: "e", id: el.id, p, x: el.x, y: el.y, moved: false } : null; this._gaRedraw(); return; }
-      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: { ...D.plot }, pos0: D.els.map((o) => [o.id, o.x, o.y]), mit: D.mit !== !!e.shiftKey, moved: false }; this._gaRedraw(); return; }
-      D.sel = null; this._render(); return;
+      if (el) { D.sel = el.id; this._gaDrag = p ? { mode: "e", id: el.id, p, x: el.x, y: el.y, s0: this._gaState(), moved: false } : null; this._gaRedraw(); return; }
+      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: JSON.parse(JSON.stringify(D.plot)), pos0: D.els.map((o) => [o.id, o.x, o.y]), mit: D.mit !== !!e.shiftKey, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      D.sel = null; D.pc = null; this._render(); return;
     }
     const dr = this._gaDrag; if (!dr) return;
-    if (kind === "u" || kind === "c") { this._gaDrag = null; this._render(); return; }
+    if (kind === "u" || kind === "c") { this._gaDrag = null; D.guides = []; D.dot = null; if (dr.mode === "l" && kind === "u") this._gaEdgeLen(dr.i); else this._render(); return; }
     if (kind !== "m") return;
+    if (dr.mode === "p") {
+      const svg = this.shadowRoot.querySelector(".gasv"), m = svg && svg.getScreenCTM && svg.getScreenCTM(), k = m && m.a ? m.a : 1;
+      this._gaV = { z: dr.v0.z, px: dr.v0.px - (e.clientX - dr.cx) / k, py: dr.v0.py - (e.clientY - dr.cy) / k }; this._gaRedraw(); return;
+    }
     const p = this._gaGround(e); if (!p) return;
     if (dr.mode === "e") {
       const el = D.els.find((o) => o.id === dr.id); if (!el) return;
-      const nx = this._gaR1(dr.x + p.x - dr.p.x), ny = this._gaR1(dr.y + p.y - dr.p.y);
-      if (!dr.moved) { if (Math.abs(nx - el.x) < 0.1 && Math.abs(ny - el.y) < 0.1) return; dr.moved = true; const keep = { x: el.x, y: el.y }; el.x = dr.x; el.y = dr.y; this._gaSnap(); el.x = keep.x; el.y = keep.y; }
-      el.x = nx; el.y = ny; this._gaClamp(el); this._gaRedraw();
+      const [nx, ny] = this._gaSnapEl(el, dr.x + p.x - dr.p.x, dr.y + p.y - dr.p.y);
+      if (!dr.moved) { if (Math.abs(nx - el.x) < 1e-9 && Math.abs(ny - el.y) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      el.x = nx; el.y = ny; this._gaClamp(el); this._gaMsg(el); this._gaRedraw();
     } else if (dr.mode === "m") {
-      const dx = this._gaR1(p.x - dr.p.x), dy = this._gaR1(p.y - dr.p.y);
-      if (!dr.moved) { if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) return; dr.moved = true; this._gaSnapMit(dr); }
-      const nx = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(dr.plot0.x + dx))), ny = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(dr.plot0.y + dy))), ax = this._gaR1(nx - dr.plot0.x), ay = this._gaR1(ny - dr.plot0.y);
-      D.plot.x = nx; D.plot.y = ny;
-      if (dr.mit) for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = this._gaR1(x + ax); o.y = this._gaR1(y + ay); } }
+      const st = this._gaStep(), bb = dr.plot0, ax0 = this._gaQ(p.x - dr.p.x, st), ay0 = this._gaQ(p.y - dr.p.y, st);
+      const ax = gaRd(Math.min(GA_PPOS - (bb.x + bb.w), Math.max(-GA_PPOS - bb.x, ax0))), ay = gaRd(Math.min(GA_PPOS - (bb.y + bb.d), Math.max(-GA_PPOS - bb.y, ay0)));
+      if (!dr.moved) { if (Math.abs(ax) < 1e-9 && Math.abs(ay) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      this._gaSet(bb.pts.map((q) => [q[0] + ax, q[1] + ay]));
+      if (dr.mit) for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = gaRd(x + ax); o.y = gaRd(y + ay); } }
       this._gaRedraw();
     } else if (dr.mode === "h") {
-      if (!dr.moved) { dr.moved = true; const keep = { ...D.plot }; Object.assign(D.plot, dr.plot0); this._gaSnap(); Object.assign(D.plot, keep); }
+      if (!dr.moved) { dr.moved = true; this._gaPush(dr.s0); }
       this._gaHandle(dr, p); this._gaRedraw();
+    } else if (dr.mode === "c") {
+      const q = this._gaSnapPt(p, dr.i), pts = D.plot.pts, c = [Math.min(GA_PPOS, Math.max(-GA_PPOS, q[0])), Math.min(GA_PPOS, Math.max(-GA_PPOS, q[1]))];
+      if (!dr.moved) { if (Math.abs(c[0] - pts[dr.i][0]) < 1e-9 && Math.abs(c[1] - pts[dr.i][1]) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      pts[dr.i] = c; this._gaSet(pts); this._gaRedraw();
     }
   }
-  _gaSnapMit(dr) { const D = this._gaDr, keep = D.els.map((o) => [o.id, o.x, o.y]), kp = { ...D.plot }; Object.assign(D.plot, dr.plot0); for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = x; o.y = y; } } this._gaSnap(); Object.assign(D.plot, kp); for (const [id, x, y] of keep) { const o = D.els.find((q) => q.id === id); if (o) { o.x = x; o.y = y; } } }
-  /* Griff ziehen: Kanten im 0,5-m-Raster, nie kleiner als 5 m und nie über Bausteine hinaus */
+  /* Rechteck-Griff ziehen: Kanten im Raster, nie kleiner als 5 m und nie über Bausteine hinaus */
   _gaHandle(dr, p) {
-    const D = this._gaDr, o = dr.plot0, k = dr.k, r5 = (v) => Math.round(v * 2) / 2, bx = this._gaBox(D);
+    const D = this._gaDr, o = dr.plot0, k = dr.k, st = this._gaStep(), rs = (v) => this._gaQ(v, st), bx = this._gaBox(D);
     let x0 = o.x, x1 = o.x + o.w, y0 = o.y, y1 = o.y + o.d, hint = null;
-    if (k.includes("w")) x0 = r5(p.x); if (k.includes("e")) x1 = r5(p.x);
-    if (k.includes("n")) y0 = r5(p.y); if (k.includes("s")) y1 = r5(p.y);
+    if (k.includes("w")) x0 = rs(p.x); if (k.includes("e")) x1 = rs(p.x);
+    if (k.includes("n")) y0 = rs(p.y); if (k.includes("s")) y1 = rs(p.y);
     if (bx) {
-      if (x0 > bx.x0) { x0 = Math.floor(bx.x0 * 10) / 10; hint = 1; } if (x1 < bx.x1) { x1 = Math.ceil(bx.x1 * 10) / 10; hint = 1; }
-      if (y0 > bx.y0) { y0 = Math.floor(bx.y0 * 10) / 10; hint = 1; } if (y1 < bx.y1) { y1 = Math.ceil(bx.y1 * 10) / 10; hint = 1; }
+      if (x0 > bx.x0) { x0 = Math.floor(bx.x0 * 100) / 100; hint = 1; } if (x1 < bx.x1) { x1 = Math.ceil(bx.x1 * 100) / 100; hint = 1; }
+      if (y0 > bx.y0) { y0 = Math.floor(bx.y0 * 100) / 100; hint = 1; } if (y1 < bx.y1) { y1 = Math.ceil(bx.y1 * 100) / 100; hint = 1; }
     }
     const lim = (a, b, mn, mx, lo) => { if (b - a < mn) { if (lo) a = b - mn; else b = a + mn; } if (b - a > mx) { if (lo) a = b - mx; else b = a + mx; } return [a, b]; };
     [x0, x1] = lim(x0, x1, GA_PMIN[0], GA_PMAX[0], k.includes("w")); [y0, y1] = lim(y0, y1, GA_PMIN[1], GA_PMAX[1], k.includes("n"));
-    D.plot.x = this._gaR1(x0); D.plot.y = this._gaR1(y0); D.plot.w = this._gaR1(x1 - x0); D.plot.d = this._gaR1(y1 - y0); D.hint = hint ? "Ein Baustein ist im Weg, die Grenze geht nicht weiter." : null;
+    this._gaSet(gaRect(x0, y0, x1, y1)); D.hint = hint ? "Ein Baustein ist im Weg, die Grenze geht nicht weiter." : null;
+  }
+  /* Länge einer Kante eintippen: die hintere Ecke wandert entlang der Kante */
+  _gaEdgeLen(i) {
+    const D = this._gaDr, pts = D.plot.pts, n = pts.length, a = pts[i], b = pts[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const v = window.prompt("Länge der Kante in Metern", gaFm(len)); if (v === null || v === undefined) return;
+    const L = parseFloat(String(v).replace(",", "."));
+    if (!(L >= GA_KANTE) || L > 200 || !(len > 0)) { this._toast("Bitte eine Länge ab 0,5 m eingeben"); return; }
+    this._gaSnap(); pts[(i + 1) % n] = [gaRd(a[0] + ((b[0] - a[0]) * L) / len), gaRd(a[1] + ((b[1] - a[1]) * L) / len)]; this._gaSet(pts); D.pc = (i + 1) % n; D.ecken = true; this._render();
+  }
+  _gaZoom(f, qx, qy) {
+    const base = gaVB(this._gaPl(), 8), v = this._gaV || (this._gaV = { z: 1, px: 0, py: 0 }), vb0 = this._gaVb(), z1 = Math.min(40, Math.max(1, v.z * f));
+    if (z1 === v.z) return;
+    const w1 = base[2] / z1, h1 = base[3] / z1;
+    if (qx === undefined || qx === null) { qx = vb0[0] + vb0[2] / 2; qy = vb0[1] + vb0[3] / 2; }
+    const ox = qx - (qx - vb0[0]) * (w1 / vb0[2]), oy = qy - (qy - vb0[1]) * (h1 / vb0[3]);
+    v.z = z1; v.px = ox + w1 / 2 - (base[0] + base[2] / 2); v.py = oy + h1 / 2 - (base[1] + base[3] / 2);
+    this._gaRedraw();
+  }
+  _gaWheel(e) {
+    const D = this._gaDr, svg = this.shadowRoot && this.shadowRoot.querySelector(".gasv"); if (!D || !svg || !e.target || !svg.contains || !svg.contains(e.target)) return;
+    e.preventDefault();
+    const m = svg.getScreenCTM && svg.getScreenCTM(); let q = [undefined, undefined];
+    if (m && svg.createSVGPoint) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(m.inverse()); q = [r.x, r.y]; }
+    this._gaZoom(e.deltaY < 0 ? 1.25 : 0.8, q[0], q[1]);
+  }
+  /* Vorlagen der Grundstücksform, im Rahmen des bisherigen Grundstücks */
+  _gaTpl(k) {
+    const D = this._gaDr, b = gaBB(D.plot.pts), x = b.x, y = b.y, w = b.w, d = b.d;
+    const T = { rect: gaRect(x, y, x + w, y + d), l: [[x, y], [x + w, y], [x + w, y + d / 2], [x + w / 2, y + d / 2], [x + w / 2, y + d], [x, y + d]], trap: [[x + 0.15 * w, y], [x + 0.85 * w, y], [x + w, y + d], [x, y + d]], tri: [[x, y + d], [x + w / 2, y], [x + w, y + d]] }[k];
+    if (!T) return;
+    this._gaSnap(); this._gaSet(T); D.pc = null; D.ecken = k !== "rect" && false; D.hint = null; this._render();
+  }
+  _gaPlRot(deg) {
+    const D = this._gaDr, pts = D.plot.pts, b = gaBB(pts), cx = b.x + b.w / 2, cy = b.y + b.d / 2, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), rot = (px, py) => [cx + (px - cx) * c - (py - cy) * s, cy + (px - cx) * s + (py - cy) * c];
+    this._gaSnap(); D.hint = null;
+    this._gaSet(pts.map((p) => rot(p[0], p[1])));
+    if (D.mit) for (const e of D.els) { const q = rot(e.x + e.w / 2, e.y + e.d / 2); e.x = gaRd(q[0] - e.w / 2); e.y = gaRd(q[1] - e.d / 2); e.a = gaRd((((e.a || 0) + deg) % 360 + 360) % 360); }
+    this._render();
+  }
+  /* Baustein parallel zur nächsten Grundstückskante ausrichten */
+  _gaAlign(sel) {
+    const pts = this._gaDr.plot.pts, n = pts.length, c = [sel.x + sel.w / 2, sel.y + sel.d / 2]; let best = null;
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], d = this._gaDistSeg(c, a, b); if (!best || d < best.d) best = { d, th: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI }; }
+    if (!best) return;
+    const cur = sel.a || 0; let pick = null;
+    for (let k = 0; k < 4; k++) { const cand = (((best.th + k * 90) % 360) + 360) % 360, df = Math.abs(((cand - cur + 540) % 360) - 180); if (!pick || df < pick.df) pick = { df, cand }; }
+    this._gaSnap(); sel.a = Math.round(pick.cand * 10) / 10 % 360; this._gaClamp(sel); this._render();
   }
   _gaPage() {
     this._gaLoad();
@@ -91,44 +235,67 @@
     /* Werkzeugleiste und rechte Spalte im Bearbeiten-Modus */
     let bar = "", side = "";
     if (edit) {
-      const bad = D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), F = (v) => this._gaF(v);
-      bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>${bad ? '<div class="gawarn">Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks (rot). Verschiebe ihn, dann geht „Fertig“.</div>' : ""}${D.hint ? `<div class="gawarn">${D.hint}</div>` : ""}<div class="gasum">Grundstück ${F(D.plot.w)} × ${F(D.plot.d)} m · ${F(Math.round(D.plot.w * D.plot.d * 10) / 10)} m²</div>`;
+      const F = (v) => gaFm(v), pts = D.plot.pts, fe = gaPlotFehler(pts), bad = !!fe || D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), rect = gaIsRect(pts), tool = D.tool || "w", gc = this._gaGridChoice();
+      const tg = (act, on, t) => `<button type="button" class="gab ${on ? "pri" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
+      const grid = [["auto", "Auto"], ["1", "1 m"], ["0.5", "0,5 m"], ["0.1", "10 cm"], ["0.05", "5 cm"], ["aus", "Aus"]].map(([k, t]) => `<button type="button" class="${gc === k ? "on" : ""}" data-act="gaxgrid" data-k="${k}" aria-pressed="${gc === k}">${t}</button>`).join("");
+      const tools = [["w", "Wählen"], ["m", "Messen"], ["h", "Hand"]].map(([k, t]) => `<button type="button" class="${tool === k ? "on" : ""}" data-act="gaxtool" data-k="${k}" aria-pressed="${tool === k}">${t}</button>`).join("");
+      const fl = Math.round(gaFlaeche(pts) * 100) / 100;
+      bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>
+        <div class="gabar"><div class="gaseg" role="group" aria-label="Werkzeug">${tools}</div><button type="button" class="gab" data-act="gaxzoom" data-k="-" aria-label="Verkleinern">−</button><button type="button" class="gab" data-act="gaxzoom" data-k="+" aria-label="Vergrößern">+</button><button type="button" class="gab" data-act="gaxzoom" data-k="0">Alles zeigen</button>
+        <div class="gaseg" role="group" aria-label="Raster">${grid}</div>${tg("gaxfang", this._gaOn("fang"), "Fangen")}${tg("gaxhilf", this._gaOn("hilf"), "Hilfslinien")}</div>
+        ${fe ? `<div class="gawarn">${fe.msg}</div>` : D.els.some((e) => gaKonflikt(D.els, e, D.plot)) ? '<div class="gawarn">Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks (rot). Verschiebe ihn, dann geht „Fertig“.</div>' : ""}${D.hint ? `<div class="gawarn">${D.hint}</div>` : ""}
+        <div class="gasum">Grundstück ${rect ? F(D.plot.w) + " × " + F(D.plot.d) + " m · " : ""}${F(fl)} m² · Umfang ${F(Math.round(gaUmfang(pts) * 100) / 100)} m</div><div class="gainfo mut" style="font-size:.8rem;min-height:1.2em" aria-live="polite">${D.info || ""}</div>`;
       const kk = Object.keys(GA_T).map((t) => `<button type="button" class="gab" data-act="gaxadd" data-k="${t}">${GA_T[t].n}</button>`).join("");
       const st = (lbl, key) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxdim" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${String(sel[key]).replace(".", ",")} m</b><button type="button" class="gab" data-act="gaxdim" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
       const sp = (lbl, key, val) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxpl" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${F(val)} m</b><button type="button" class="gab" data-act="gaxpl" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
-      const pp = D.sel === "plot" ? `<div class="gast"><b style="font-size:1rem">Grundstück</b><span style="margin-left:auto">${F(D.plot.w * D.plot.d)} m²</span></div>${sp("Breite", "w", D.plot.w)}${sp("Tiefe", "d", D.plot.d)}${sp("Lage x", "x", D.plot.x)}${sp("Lage y", "y", D.plot.y)}
+      const eckenMode = !rect || D.ecken, pcv = D.pc !== null && D.pc !== undefined && pts[D.pc] ? D.pc : null;
+      const pp = D.sel === "plot" ? `<div class="gast"><b style="font-size:1rem">Grundstück</b><span style="margin-left:auto">${F(fl)} m²</span></div>
+        <div class="gast"><span>Form</span>${[["rect", "Rechteck"], ["l", "L-Form"], ["trap", "Trapez"], ["tri", "Dreieck"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxtpl" data-k="${k}">${t}</button>`).join("")}</div>
+        ${rect && !D.ecken ? sp("Breite", "w", D.plot.w) + sp("Tiefe", "d", D.plot.d) : `<div class="gast"><span>${pts.length} Ecken</span><span class="mut" style="font-size:.8rem">Plus auf der Kante fügt eine Ecke hinzu.</span></div>`}
+        ${rect ? `<div class="gast">${tg("gaxecken", D.ecken, "Ecken bearbeiten")}</div>` : ""}
+        ${eckenMode && pcv !== null ? `<div class="gast"><span>Ecke ${pcv + 1}</span><b>${F(pts[pcv][0])} / ${F(pts[pcv][1])} m</b><span>${F(Math.round(gaInnenwinkel(pts, pcv) * 10) / 10)}°</span></div><div class="gast"><button type="button" class="gab" data-act="gaxcdel" ${pts.length > GA_ECKEN[0] ? "" : "disabled"}>Ecke löschen</button></div>` : eckenMode ? '<div class="mut" style="font-size:.8rem">Tippe eine Ecke an, um sie zu wählen.</div>' : ""}
+        ${sp("Lage x", "x", D.plot.x)}${sp("Lage y", "y", D.plot.y)}
+        <div class="gast"><span>Drehen</span>${[["-15", "−15°"], ["-1", "−1°"], ["1", "+1°"], ["15", "+15°"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxprot" data-k="${k}">${t}</button>`).join("")}</div>
         <div class="gast"><button type="button" class="gab ${D.mit ? "pri" : ""}" data-act="gaxmit" aria-pressed="${!!D.mit}">Inhalt mitnehmen: ${D.mit ? "an" : "aus"}</button></div>
-        <div class="mut" style="font-size:.78rem;margin-top:6px">Ziehe die weißen Griffe an Kanten und Ecken oder das Grundstück selbst. Mit Umschalt kehrt sich „Inhalt mitnehmen“ um. Kleiner als 5 × 5 m oder über einen Baustein hinaus geht nicht.</div>` : "";
-      const props = pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${String(sel.x).replace(".", ",")} / ${String(sel.y).replace(".", ",")} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
+        <div class="mut" style="font-size:.78rem;margin-top:6px">Ziehe Ecken oder Griffe, oder das Grundstück selbst. Tippe eine Kantenlänge an, um sie einzutippen. Mit Umschalt kehrt sich „Inhalt mitnehmen“ um. Zwischen 5 × 5 und 60 × 40 m, 25 bis 2.400 m².</div>` : "";
+      const ang = sel ? gaRd(sel.a || 0) : 0;
+      const props = tool === "m" ? `<div class="gast"><b style="font-size:1rem">Messen</b></div><div class="gainfo2" style="font-size:1.05rem;font-weight:700;color:#38bdf8;margin:6px 0">${this._gaMessInfo()}</div><div class="gast"><button type="button" class="gab" data-act="gaxmclose" ${(D.mess || []).length > 2 ? "" : "disabled"}>${D.messZu ? "Öffnen" : "Schließen"}</button><button type="button" class="gab" data-act="gaxmclr" ${(D.mess || []).length ? "" : "disabled"}>Messung löschen</button></div><div class="mut" style="font-size:.78rem">Messungen werden nicht gespeichert.</div>`
+        : tool === "h" ? '<div class="mut" style="font-size:.84rem">Ziehe die Szene, um die Ansicht zu verschieben. Zoomen mit Mausrad oder Plus und Minus. Der Garten ändert sich dabei nicht.</div>'
+        : pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${F(sel.x)} / ${F(sel.y)} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
+        <div class="gast"><span>Winkel</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}<b>${F(ang)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}</div>
+        <div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
         <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>
-        <div class="gast"><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
-      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
+        <div class="gast"><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
+      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
     }
     const head = edit ? "Garten bauen" : "Garten in 3D";
     const tool = edit ? "" : `${dyn ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>`}${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
-    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8) : GA_SCENE, vb = dyn ? gaVBs(plot, edit ? 8 : 0.6) : "0 0 560 480";
-    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, drehen und anpassen. Das Raster ist 0,1 m. Auch das Grundstück lässt sich vergrößern, verkleinern und verschieben. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 3."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : {}) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
+    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 5."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
       <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
         <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
         <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.49)</b><br><span class="mut">Neuaufbau, Build 3 · Grundstück, Stand 16.12.2026.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.51)</b><br><span class="mut">Neuaufbau, Build 5 · Grundstück als Vieleck, Drehen und Zeichenhilfen, Stand 17.12.2026.</span></div></div>`;
   }
-  /* Grundstück per Plus und Minus: Größe in 0,5-m-Schritten, Lage verschiebt (mit oder ohne Inhalt) */
+  /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
-    const D = this._gaDr, key = k[0], dir = k[1] === "+" ? 1 : -1, pl = D.plot, bx = this._gaBox(D);
-    this._gaSnap(); D.hint = null;
+    const D = this._gaDr, key = k[0], dir = k[1] === "+" ? 1 : -1, pts = D.plot.pts, b = gaBB(pts), bx = this._gaBox(D);
+    D.hint = null;
     if (key === "x" || key === "y") {
-      const nv = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(pl[key] + dir * 0.5))), dl = this._gaR1(nv - pl[key]);
-      pl[key] = nv; if (D.mit) for (const e of D.els) e[key] = this._gaR1(e[key] + dl);
+      const lo = -GA_PPOS - b[key], hi = GA_PPOS - (b[key] + (key === "x" ? b.w : b.d)), dl = gaRd(Math.min(hi, Math.max(lo, dir * 0.5)));
+      if (!dl) return;
+      this._gaSnap(); this._gaSet(pts.map((p) => (key === "x" ? [p[0] + dl, p[1]] : [p[0], p[1] + dl])));
+      if (D.mit) for (const e of D.els) e[key] = gaRd(e[key] + dl);
     } else {
+      if (!gaIsRect(pts)) { D.hint = "Breite und Tiefe gelten nur für ein Rechteck. Ziehe bei anderen Formen die Ecken."; this._render(); return; }
       const lo = key === "w" ? GA_PMIN[0] : GA_PMIN[1], hi = key === "w" ? GA_PMAX[0] : GA_PMAX[1];
-      let nv = Math.min(hi, Math.max(lo, this._gaR1(pl[key] + dir * 0.5)));
-      if (bx && dir < 0) { const need = key === "w" ? bx.x1 - pl.x : bx.y1 - pl.y; if (nv < need) { nv = Math.min(pl[key], Math.ceil(need * 10) / 10); D.hint = "Ein Baustein ist im Weg, die Grenze geht nicht weiter."; } }
-      pl[key] = nv;
+      let nv = Math.min(hi, Math.max(lo, gaRd(b[key] + dir * 0.5)));
+      if (bx && dir < 0) { const need = key === "w" ? bx.x1 - b.x : bx.y1 - b.y; if (nv < need) { nv = Math.min(b[key], Math.ceil(need * 100) / 100); D.hint = "Ein Baustein ist im Weg, die Grenze geht nicht weiter."; } }
+      this._gaSnap(); this._gaSet(key === "w" ? gaRect(b.x, b.y, b.x + nv, b.y + b.d) : gaRect(b.x, b.y, b.x + b.w, b.y + nv));
     }
     this._render();
   }
@@ -138,46 +305,62 @@
     if (a === "gaxglas") { this._gaGlas = !this._gaGlas; this._render(); return; }
     if (a === "gaxedit") {
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }
-      const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL;
-      this._gaDr = { els: JSON.parse(JSON.stringify(src)), plot: { ...((this._gaSaved && this._gaSaved.plot) || GA_PLOT0) }, sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null }; this._render(); return;
+      const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL, sp = this._gaSaved && this._gaSaved.plot;
+      this._gaV = { z: 1, px: 0, py: 0 };
+      this._gaDr = { els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
     }
     if (!D) return;
     const sel = D.els.find((e) => e.id === D.sel);
-    if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._render(); return; }
+    if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._gaV = null; this._render(); return; }
     if (a === "gaxok") {
-      if (D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks"); return; }
-      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: D.plot, ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
-        .then((r) => { this._gaSaved = r; this._gaDr = null; this._render(); })
+      if (gaPlotFehler(D.plot.pts) || D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Das Grundstück oder ein Baustein ist noch nicht in Ordnung (rot)"); return; }
+      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
+        .then((r) => { this._gaSaved = r; this._gaDr = null; this._gaV = null; this._render(); })
         .catch((err) => this._toast("Speichern nicht möglich: " + ((err && err.message) || err)));
       return;
     }
     if (a === "gaxundo" || a === "gaxredo") {
       const from = a === "gaxundo" ? D.hist : D.fut, to = a === "gaxundo" ? D.fut : D.hist;
       if (!from.length) return;
-      to.push(JSON.stringify({ els: D.els, plot: D.plot })); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel)) D.sel = null; D.hint = null; this._render(); return;
+      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
     }
     if (a === "gaxreset") {
       if (!window.confirm("Den Garten auf den Beispielgarten zurücksetzen? Dein gespeicherter Garten wird dabei gelöscht.")) return;
-      this._hass.callWS({ type: "fenster_heizung/garten_reset" }).then(() => { this._gaSaved = null; this._gaDr = null; this._render(); }).catch((err) => this._toast("Zurücksetzen nicht möglich: " + ((err && err.message) || err)));
+      this._hass.callWS({ type: "fenster_heizung/garten_reset" }).then(() => { this._gaSaved = null; this._gaDr = null; this._gaV = null; this._render(); }).catch((err) => this._toast("Zurücksetzen nicht möglich: " + ((err && err.message) || err)));
       return;
     }
+    if (a === "gaxtool") { D.tool = k; D.guides = []; D.dot = null; D.info = k === "m" ? this._gaMessInfo() : ""; this._render(); return; }
+    if (a === "gaxzoom") { if (k === "0") { this._gaV = { z: 1, px: 0, py: 0 }; this._gaRedraw(); } else this._gaZoom(k === "+" ? 1.4 : 1 / 1.4); return; }
+    if (a === "gaxgrid") { this._gaGridV = k; this._gaPrefSet("grid", k); this._render(); return; }
+    if (a === "gaxfang" || a === "gaxhilf") { const key = a === "gaxfang" ? "fang" : "hilf"; this["_gaT_" + key] = !this._gaOn(key); this._gaPrefSet(key, this["_gaT_" + key] ? "1" : "0"); this._render(); return; }
+    if (a === "gaxmclr") { D.mess = []; D.messZu = false; D.info = this._gaMessInfo(); this._render(); return; }
+    if (a === "gaxmclose") { if ((D.mess || []).length > 2) D.messZu = !D.messZu; D.info = this._gaMessInfo(); this._render(); return; }
     if (a === "gaxadd") {
       if (!GA_T[k]) return;
       if (D.els.length >= GA_MAXEL) { this._toast("Es sind höchstens " + GA_MAXEL + " Bausteine möglich"); return; }
       this._gaSnap();
       let id; do { id = "n" + Math.floor(Math.random() * 1e9).toString(36); } while (D.els.some((e) => e.id === id));
       const s = GA_T[k], [x, y] = gaFrei(D.els, k, D.plot);
-      D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], rot: 0, z: 0 }); D.sel = id; this._render(); return;
+      D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], a: 0, z: 0 }); D.sel = id; D.tool = "w"; this._render(); return;
     }
     if (a === "gaxplot") { D.sel = "plot"; this._render(); return; }
     if (a === "gaxmit") { D.mit = !D.mit; this._render(); return; }
     if (a === "gaxpl") { this._gaPlStep(k); return; }
+    if (a === "gaxtpl") { this._gaTpl(k); return; }
+    if (a === "gaxecken") { D.ecken = !D.ecken; D.pc = null; this._render(); return; }
+    if (a === "gaxcdel") {
+      if (D.pc === null || D.pc === undefined || D.plot.pts.length <= GA_ECKEN[0]) return;
+      this._gaSnap(); const pts = D.plot.pts; pts.splice(D.pc, 1); this._gaSet(pts); D.pc = null; this._render(); return;
+    }
+    if (a === "gaxprot") { this._gaPlRot(+k); return; }
     if (!sel) return;
     if (a === "gaxdim") {
       const key = k[0], dir = k[1] === "+" ? 1 : -1, step = key === "h" ? 0.1 : 0.5, old = sel[key];
-      this._gaSnap(); sel[key] = this._gaR1(old + dir * step); this._gaClamp(sel); this._render(); return;
+      this._gaSnap(); sel[key] = gaRd(old + dir * step); this._gaClamp(sel); this._render(); return;
     }
-    if (a === "gaxrot") { this._gaSnap(); const w = sel.w; sel.w = sel.d; sel.d = w; sel.rot = sel.rot === 90 ? 0 : 90; this._gaClamp(sel); this._render(); return; }
+    if (a === "gaxang") { const dl = +k; this._gaSnap(); const v = Math.abs(dl) === 15 ? Math.round(((sel.a || 0) + dl) / 15) * 15 : (sel.a || 0) + dl; sel.a = gaRd((((v % 360) + 360) % 360)); this._gaClamp(sel); this._render(); return; }
+    if (a === "gaxalign") { this._gaAlign(sel); return; }
+    if (a === "gaxrot") { this._gaSnap(); sel.a = gaRd((((sel.a || 0) + 90) % 360)); this._gaClamp(sel); this._render(); return; }
     if (a === "gaxzone") { this._gaSnap(); sel.z = +k; this._render(); return; }
     if (a === "gaxdel") { this._gaSnap(); D.els = D.els.filter((e) => e.id !== sel.id); D.sel = null; this._render(); }
   }

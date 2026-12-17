@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 
 from .backup import SafeStore
 from .const import DOMAIN
-from .garten_logic import GartenFehler, clean_garten, pruefe_speichern
+from .garten_logic import VERSION, GartenFehler, clean_garten, pruefe_speichern
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
     if alt is not None and msg.get("rev") is not None and msg["rev"] != alt["rev"]:
         connection.send_error(msg["id"], "konflikt", "Der Garten wurde inzwischen woanders geändert")
         return
-    neu = {"v": 2, "rev": (alt["rev"] if alt else 0) + 1, "plot": plot, "els": els}
+    neu = {"v": VERSION, "rev": (alt["rev"] if alt else 0) + 1, "plot": plot, "els": els}
     await _store(hass).async_save(neu)
     connection.send_result(msg["id"], neu)
 
@@ -60,5 +60,5 @@ async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
 async def ws_garten_reset(hass: HomeAssistant, connection, msg: dict) -> None:
     """Zurücksetzen auf den Beispielgarten. Der Speicher bleibt bestehen (leer), damit die Sicherung ihn nicht wiederherstellt."""
     alt = await _laden(hass)
-    await _store(hass).async_save({"v": 2, "rev": (alt["rev"] if alt else 0) + 1, "els": None})
+    await _store(hass).async_save({"v": VERSION, "rev": (alt["rev"] if alt else 0) + 1, "els": None})
     connection.send_result(msg["id"], None)

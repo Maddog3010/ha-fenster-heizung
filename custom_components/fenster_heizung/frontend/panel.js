@@ -808,7 +808,7 @@ const MV = {
   wp: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   ev: { v: "1.1", b: 5, d: "2026-12-16", p: "2026.12.3n4", log: [["1.1", 5, "2026.12.3n4", "Ladenachweis wahlweise mit tatsächlichen Stromkosten, mit Erstattung je kWh oder nur mit kWh, als PDF und CSV"], ["1.1", 4, "2026.12.3n3", "Ladestatistik: Eine Ladung über Mitternacht zählt ganz an dem Tag, an dem sie begonnen hat. Kacheln, Balken und Liste zeigen dieselbe Summe"], ["1.1", 3, "2026.12.2n50", "Messwerte der Wallbox als eigene Entitäten für Dashboards und Energie-Dashboard: Ladeleistung, Energie dieser Ladung, Zählerstand, Auto angesteckt"], ["1.1", 2, "2026.12.2n36", "Info „Welche Wallbox passt?“, Warnung bei der HA-Integration „KEBA KeContact“, KEBA-Verbindungstest in den Modul-8-Einstellungen"], ["1.1", 1, "2026.12.2n36", "KEBA KeContact direkt im Heimnetz (UDP), auch SolarEdge EV Charger, BMW, Audi: Freigabe und Ladestrom, gesperrte Wallbox erkennen und freigeben, Hinweis bei zweiter Steuerung"], ["1.0.2", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Laden, Planung, Statistik)"], ["1.0.2", 1, "2026.11.5b5", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern (auch in 2026.11.4.6)"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   wx: { v: "1.1", b: 2, d: "2026-12-10", p: "2026.12.2n35", log: [["1.1", 2, "2026.12.2n35", "Lab Wäsche-Wetter nutzt die Messwerte aus Modul 9 (Wetterstation, Regen-Melder)"], ["1.1", 1, "2026.12.2n35", "Wetterstation: Regen-Melder (nass/trocken) für Fenster-Erinnerung bei Regenbeginn und Glätte, Regenmenge in mm für Modul 10"], ["1.0", 4, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, 48 Stunden, Karte), Wetter-Szene als Ruhebild bei einer Warnung"], ["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  ga: { v: "0.49", b: 52, d: "2026-12-16", p: "2026.12.3n11", log: [["0.49", 52, "2026.12.3n11", "Neuaufbau Build 3: Grundstück. Größe (5 × 5 bis 60 × 40 m) und Lage frei änderbar, per Griffen, Plus/Minus oder Ziehen, mit oder ohne Inhalt. Schaltet nichts."], ["0.48", 51, "2026.12.3n2", "Neuaufbau Build 2: Bauen in 3D. Bausteine setzen, verschieben, drehen, anpassen und speichern (nur Administratoren). Schaltet nichts."], ["0.47", 50, "2026.12.2n91", "Neuaufbau Build 1: 3D-Szene mit Beispielgarten, Wasserglas-Zisterne, Glas-Leitungen und Ebenen Oben/Beides/Unten. Schaltet nichts."], ["0.46", 49, "2026.12.2n90", "Neuaufbau: Inhalt von Modul 10 komplett entfernt."]] },
+  ga: { v: "0.51", b: 54, d: "2026-12-17", p: "2026.12.3n12", log: [["0.51", 54, "2026.12.3n12", "Neuaufbau Build 4 und 5: Grundstück als Vieleck (Ecken ziehen, hinzufügen, löschen, Vorlagen), Bausteine und Grundstück in jedem Winkel drehen, An Kante ausrichten. Dazu Raster bis 5 cm, Zoom, Fangen, Hilfslinien und Messen. Schaltet nichts."], ["0.49", 52, "2026.12.3n11", "Neuaufbau Build 3: Grundstück. Größe (5 × 5 bis 60 × 40 m) und Lage frei änderbar, per Griffen, Plus/Minus oder Ziehen, mit oder ohne Inhalt. Schaltet nichts."], ["0.48", 51, "2026.12.3n2", "Neuaufbau Build 2: Bauen in 3D. Bausteine setzen, verschieben, drehen, anpassen und speichern (nur Administratoren). Schaltet nichts."], ["0.47", 50, "2026.12.2n91", "Neuaufbau Build 1: 3D-Szene mit Beispielgarten, Wasserglas-Zisterne, Glas-Leitungen und Ebenen Oben/Beides/Unten. Schaltet nichts."], ["0.46", 49, "2026.12.2n90", "Neuaufbau: Inhalt von Modul 10 komplett entfernt."]] },
   sf: { v: "1.0", b: 2, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 2, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Übersicht, Melder, Grundriss)"], ["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   pl: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   bt: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
@@ -823,9 +823,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n11","d":"2026-12-16","t":["Das Grundstück ist ein eigenes Objekt mit Größe und Lage","Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt …","Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern"],"c":[]},{"v":"2026.12.3n10","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.3n9","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]},{"v":"2026.12.3n4","d":"2026-12-16","t":["Modul 8 · Ladenachweis","Modul 8 · Ladenachweis","Behoben: Modul 8 · Ladenachweis"],"c":[]}];
+const REL = [{"v":"2026.12.3n12","d":"2026-12-17","t":["Modul 10 · Form des Grundstücks","Modul 10 · Drehen","Modul 10 · Zeichenhilfen"],"c":[]},{"v":"2026.12.3n11","d":"2026-12-16","t":["Das Grundstück ist ein eigenes Objekt mit Größe und Lage","Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt …","Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern"],"c":[]},{"v":"2026.12.3n10","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.3n9","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.3n7","d":"2026-12-16","t":["Modul 16 · Gelernter Verbrauch","Sponsor Max · Woche voraus","Behoben: Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n6","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.3n5","d":"2026-12-16","t":["Logbuch · sechs Teile","Logbuch · zwei Wege","Logbuch · Hinweise"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.3n11";
+const FE_VER = "2026.12.3n12";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -5084,8 +5084,8 @@ const CSS_GA2 = `
 .gagl .pc{font-size:2.2rem;font-weight:800;color:#38bdf8;line-height:1}.gagl .pc small{font-size:1rem}
 .gapt{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}.gapt i{width:10px;height:10px;border-radius:50%;flex:none}.gapt span{margin-left:auto;color:var(--mut,#9aa7b4);font-size:.78rem}
 `;
-/* Modul 10 (Garten & Bewässerung) · Build 2: isometrische Zeichnung des Gartens aus Bausteinen (Bauen in 3D). Reine Zeichenfunktionen, schaltet nichts. */
-const GA_PLOT0 = { x: 0, y: 0, w: 12, d: 8.2 }, GA_PMIN = [5, 5], GA_PMAX = [60, 40], GA_PPOS = 200, GA_U = 30, GA_OX = 230, GA_OY = 100, GA_C = 0.8660254, GA_ZC = { 1: "#a78bfa", 2: "#2dd4bf", 3: "#38bdf8", 4: "#f472b6" };
+/* Modul 10 (Garten & Bewässerung) · Build 2 bis 5: isometrische Zeichnung des Gartens aus Bausteinen (Bauen in 3D). Reine Zeichenfunktionen, schaltet nichts. */
+const GA_PLOT0 = { pts: [[0, 0], [12, 0], [12, 8.2], [0, 8.2]], x: 0, y: 0, w: 12, d: 8.2 }, GA_PMIN = [5, 5], GA_PMAX = [60, 40], GA_PPOS = 200, GA_ECKEN = [3, 24], GA_KANTE = 0.5, GA_FLAECHE = [25, 2400], GA_U = 30, GA_OX = 230, GA_OY = 100, GA_C = 0.8660254, GA_ZC = { 1: "#a78bfa", 2: "#2dd4bf", 3: "#38bdf8", 4: "#f472b6" };
 /* Spiegel der Prüfung im Backend (garten_logic.py): Voreinstellung, Minimum, Maximum, blockierend, Name */
 const GA_T = {
   haus: { n: "Haus", std: [3, 2.7, 2.6], mn: [1, 1, 1], mx: [8, 8, 8], b: 1 },
@@ -5107,16 +5107,30 @@ const GA_BEISPIEL = [
   ["hochbeet", 7.1, 0.5, 3.4, 1.2, 0.7, 1], ["hochbeet", 7.1, 2.1, 3.4, 1.2, 0.7, 1], ["gewaechshaus", 8.2, 4.2, 3, 2.9, 2.4, 2],
   ["obstbaum", 5.6, 5.6, 1.6, 1.6, 2.6, 3], ["regner", 1.5, 5.4, 0.3, 0.3, 0.2, 3], ["regner", 3.2, 5.4, 0.3, 0.3, 0.2, 3], ["regner", 3.2, 6.9, 0.3, 0.3, 0.2, 3],
   ["tropfbeet", 1, 3.6, 3, 1, 0.1, 4], ["sensor", 10.1, 3.4, 0.2, 0.2, 0.6, 0],
-].map((a, i) => ({ id: "b" + (i + 1), t: a[0], x: a[1], y: a[2], w: a[3], d: a[4], h: a[5], rot: 0, z: a[6] }));
+].map((a, i) => ({ id: "b" + (i + 1), t: a[0], x: a[1], y: a[2], w: a[3], d: a[4], h: a[5], a: 0, z: a[6] }));
 
-const gaP = (x, y, z = 0) => [GA_OX + (x - y) * GA_C * GA_U, GA_OY + (x + y) * 0.5 * GA_U - z * GA_U];
+/* Dreht ein Baustein, ist beim Zeichnen GA_RC gesetzt: gaP dreht dann jeden Bodenpunkt um die Mitte des Bausteins */
+let GA_RC = null;
+const gaR = (x, y) => { if (!GA_RC) return [x, y]; const dx = x - GA_RC.cx, dy = y - GA_RC.cy; return [GA_RC.cx + dx * GA_RC.c - dy * GA_RC.s, GA_RC.cy + dx * GA_RC.s + dy * GA_RC.c]; };
+const gaP = (x, y, z = 0) => { const r = gaR(x, y); return [GA_OX + (r[0] - r[1]) * GA_C * GA_U, GA_OY + (r[0] + r[1]) * 0.5 * GA_U - z * GA_U]; };
 const gaPt = (pts) => pts.map((p) => { const q = gaP(...p); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
 const gaPoly = (pts, fill, extra = "") => `<polygon points="${gaPt(pts)}" fill="${fill}" ${extra}/>`;
-/* Quader: Deckfläche und die beiden sichtbaren Seiten (an y1 und an x1) */
-const gaBox = (x0, y0, x1, y1, z0, z1, c, st = "#0f1824", op = 1) =>
-  gaPoly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], c.r, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`) +
-  gaPoly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], c.l, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`) +
-  gaPoly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], c.t, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`);
+/* Fläche zeichnen, wenn sie zur Kamera zeigt (Kamera blickt aus Richtung +x, +y, +z). ref ist ein Punkt im Inneren des Körpers; fill darf eine Funktion der Flächennormale sein. */
+const gaFace = (pts, fill, extra, ref) => {
+  const q = pts.slice(0, 3).map((p) => { const r = gaR(p[0], p[1]); return [r[0], r[1], p[2]]; }), rr = gaR(ref[0], ref[1]);
+  const u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+  let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  if (n[0] * (q[0][0] - rr[0]) + n[1] * (q[0][1] - rr[1]) + n[2] * (q[0][2] - ref[2]) < 0) n = n.map((t) => -t);
+  if (n[0] + n[1] + n[2] <= 1e-9) return "";
+  return gaPoly(pts, typeof fill === "function" ? fill(n) : fill, extra);
+};
+/* Quader: die sichtbaren Seiten und die Deckfläche (auch wenn der Baustein gedreht ist) */
+const gaBox = (x0, y0, x1, y1, z0, z1, c, st = "#0f1824", op = 1) => {
+  const ex = `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`, ref = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], col = (n) => (n[0] > n[1] ? c.r : c.l);
+  return gaFace([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], col, ex, ref) + gaFace([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], col, ex, ref) +
+    gaFace([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], col, ex, ref) + gaFace([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], col, ex, ref) +
+    gaPoly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], c.t, ex);
+};
 const gaEll = (cx, cy, z, r, fill, extra = "") => { const [X, Y] = gaP(cx, cy, z); return `<ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${(1.2247 * GA_U * r).toFixed(1)}" ry="${(0.7071 * GA_U * r).toFixed(1)}" fill="${fill}" ${extra}/>`; };
 const gaCyl = (cx, cy, r, z0, z1, fill, top, extra = "") => {
   const [X, Yb] = gaP(cx, cy, z0), Yt = gaP(cx, cy, z1)[1], rx = 1.2247 * GA_U * r;
@@ -5125,10 +5139,9 @@ const gaCyl = (cx, cy, r, z0, z1, fill, top, extra = "") => {
 const gaShade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = (s) => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f))); return "#" + [16, 8, 0].map((s) => c(s).toString(16).padStart(2, "0")).join(""); };
 const gaCol = (t) => ({ t, l: gaShade(t, 0.82), r: gaShade(t, 0.64) });
 const gaGable = (x0, y0, x1, y1, zw, zr, cw, cr, op = 1, st = "#0f1824") => {
-  const ym = (y0 + y1) / 2;
-  return gaPoly([[x1, y0, zw], [x1, y1, zw], [x1, ym, zr]], cw.r, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`) +
-    gaPoly([[x0, y0, zw], [x1, y0, zw], [x1, ym, zr], [x0, ym, zr]], cr.l, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`) +
-    gaPoly([[x0, y1, zw], [x1, y1, zw], [x1, ym, zr], [x0, ym, zr]], cr.t, `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`);
+  const ym = (y0 + y1) / 2, ex = `stroke="${st}" stroke-width=".7" stroke-opacity=".6" fill-opacity="${op}"`, ref = [(x0 + x1) / 2, ym, zw + (zr - zw) * 0.3], sl = (n) => (n[0] + n[1] > 0 ? cr.t : cr.l);
+  return gaFace([[x1, y0, zw], [x1, y1, zw], [x1, ym, zr]], cw.r, ex, ref) + gaFace([[x0, y0, zw], [x0, y1, zw], [x0, ym, zr]], cw.r, ex, ref) +
+    gaFace([[x0, y0, zw], [x1, y0, zw], [x1, ym, zr], [x0, ym, zr]], sl, ex, ref) + gaFace([[x0, y1, zw], [x1, y1, zw], [x1, ym, zr], [x0, ym, zr]], sl, ex, ref);
 };
 const gaPlants = (e, z0, n) => {
   let o = ""; const lang = e.w >= e.d, L = lang ? e.w : e.d, k = Math.max(1, Math.round(L / 0.55));
@@ -5138,7 +5151,7 @@ const gaPlants = (e, z0, n) => {
   }
   return o;
 };
-const gaZeichne = (e) => {
+const gaZ0 = (e) => {
   const x0 = e.x, y0 = e.y, x1 = e.x + e.w, y1 = e.y + e.d, h = e.h, cx = e.x + e.w / 2, cy = e.y + e.d / 2;
   switch (e.t) {
     case "haus": {
@@ -5191,10 +5204,94 @@ const gaZeichne = (e) => {
   }
   return "";
 };
-const gaUeber = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.d - 1e-6 && b.y < a.y + a.d - 1e-6;
-const gaDrin = (e, pl) => !pl || (e.x >= pl.x - 1e-6 && e.y >= pl.y - 1e-6 && e.x + e.w <= pl.x + pl.w + 1e-6 && e.y + e.d <= pl.y + pl.d + 1e-6);
+const gaZeichne = (e) => {
+  const a = ((e.a || 0) * Math.PI) / 180;
+  GA_RC = a ? { cx: e.x + e.w / 2, cy: e.y + e.d / 2, c: Math.cos(a), s: Math.sin(a) } : null;
+  try { return gaZ0(e); } finally { GA_RC = null; }
+};
+/* ---- Geometrie: Grundfläche eines Bausteins, Überschneidung, Vieleck-Grundstück (Spiegel von garten_logic.py) ---- */
+const gaRd = (v) => Math.round(v * 100) / 100;
+const gaFm = (v) => String(gaRd(v)).replace(".", ",");
+const gaFp = (e) => {
+  const cx = e.x + e.w / 2, cy = e.y + e.d / 2, a = ((e.a || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return [[e.x, e.y], [e.x + e.w, e.y], [e.x + e.w, e.y + e.d], [e.x, e.y + e.d]].map(([px, py]) => { const dx = px - cx, dy = py - cy; return [cx + dx * c - dy * s, cy + dx * s + dy * c]; });
+};
+const gaSat = (p, q) => {
+  for (const poly of [p, q]) {
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ax = -(b[1] - a[1]), ay = b[0] - a[0], tol = 1e-6 * Math.hypot(ax, ay);
+      let pm = Infinity, pM = -Infinity, qm = Infinity, qM = -Infinity;
+      for (const v of p) { const t = ax * v[0] + ay * v[1]; pm = Math.min(pm, t); pM = Math.max(pM, t); }
+      for (const v of q) { const t = ax * v[0] + ay * v[1]; qm = Math.min(qm, t); qM = Math.max(qM, t); }
+      if (pM <= qm + tol || qM <= pm + tol) return false;
+    }
+  }
+  return true;
+};
+const gaUeber = (a, b) => gaSat(gaFp(a), gaFp(b));
+const gaCross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+const gaOnSeg = (p, a, b, eps = 1e-6) => Math.abs(gaCross(a, b, p)) <= eps * Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])) && p[0] >= Math.min(a[0], b[0]) - eps && p[0] <= Math.max(a[0], b[0]) + eps && p[1] >= Math.min(a[1], b[1]) - eps && p[1] <= Math.max(a[1], b[1]) + eps;
+const gaIn = (p, pts) => {
+  let ins = false;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (gaOnSeg(p, a, b)) return true;
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) ins = !ins;
+  }
+  return ins;
+};
+const gaDrin = (e, pl) => !pl || !pl.pts || gaFp(e).every((p) => gaIn(p, pl.pts));
 const gaKonflikt = (els, e, pl) => !gaDrin(e, pl) || !!(GA_T[e.t].b && els.some((o) => o.id !== e.id && GA_T[o.t].b && gaUeber(e, o)));
-const gaFuss = (e, z, col, extra = "") => `<polygon points="${gaPt([[e.x, e.y, z], [e.x + e.w, e.y, z], [e.x + e.w, e.y + e.d, z], [e.x, e.y + e.d, z]])}" fill="none" stroke="${col}" stroke-width="2" ${extra}/>`;
+const gaBB = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: gaRd(Math.max(...xs) - x), d: gaRd(Math.max(...ys) - y) }; };
+const gaPlotMk = (pts) => { const q = pts.map((p) => [gaRd(p[0]), gaRd(p[1])]); return { pts: q, ...gaBB(q) }; };
+const gaRect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const gaIsRect = (pts) => pts.length === 4 && Math.abs(pts[0][1] - pts[1][1]) < 1e-6 && Math.abs(pts[1][0] - pts[2][0]) < 1e-6 && Math.abs(pts[2][1] - pts[3][1]) < 1e-6 && Math.abs(pts[3][0] - pts[0][0]) < 1e-6 && pts[0][0] < pts[1][0] && pts[0][1] < pts[2][1];
+const gaFlaeche = (pts) => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+const gaUmfang = (pts) => pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + Math.hypot(q[0] - p[0], q[1] - p[1]); }, 0);
+const gaSegX = (a, b, c, d) => {
+  const d1 = gaCross(c, d, a), d2 = gaCross(c, d, b), d3 = gaCross(a, b, c), d4 = gaCross(a, b, d);
+  if (((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9))) return true;
+  return gaOnSeg(a, c, d) || gaOnSeg(b, c, d) || gaOnSeg(c, a, b) || gaOnSeg(d, a, b);
+};
+/* Kantenpaare, die sich kreuzen, berühren oder auf sich zurückfalten */
+const gaKreuz = (pts) => {
+  const n = pts.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    for (let j = i + 1; j < n; j++) {
+      const c = pts[j], d = pts[(j + 1) % n];
+      if (j === i + 1 || (i === 0 && j === n - 1)) {
+        const [o, e1, e2] = j === i + 1 ? [b, a, d] : [a, b, c];
+        if (Math.abs(gaCross(o, e1, e2)) < 1e-9 && (e1[0] - o[0]) * (e2[0] - o[0]) + (e1[1] - o[1]) * (e2[1] - o[1]) > 0) out.push([i, j]);
+        continue;
+      }
+      if (gaSegX(a, b, c, d)) out.push([i, j]);
+    }
+  }
+  return out;
+};
+/* Prüfung der Form (wie im Backend): null, wenn in Ordnung, sonst { msg, bad: Kantennummern } */
+const gaPlotFehler = (pts) => {
+  const n = pts.length;
+  if (n < GA_ECKEN[0] || n > GA_ECKEN[1]) return { msg: "Das Grundstück braucht " + GA_ECKEN[0] + " bis " + GA_ECKEN[1] + " Ecken.", bad: [] };
+  if (pts.some((p) => Math.abs(p[0]) > GA_PPOS || Math.abs(p[1]) > GA_PPOS)) return { msg: "Das Grundstück liegt zu weit außerhalb der Karte (höchstens 200 m vom Nullpunkt).", bad: [] };
+  const kurz = pts.map((p, i) => [i, Math.hypot(pts[(i + 1) % n][0] - p[0], pts[(i + 1) % n][1] - p[1])]).filter(([, l]) => l < GA_KANTE - 1e-9).map(([i]) => i);
+  if (kurz.length) return { msg: "Eine Kante ist kürzer als 0,5 m.", bad: kurz };
+  const kr = gaKreuz(pts);
+  if (kr.length) return { msg: "Die Kanten des Grundstücks kreuzen sich.", bad: [...new Set(kr.flat())] };
+  const bb = gaBB(pts), fl = gaFlaeche(pts);
+  if (bb.w < GA_PMIN[0] - 1e-9 || bb.d < GA_PMIN[1] - 1e-9 || bb.w > GA_PMAX[0] + 1e-9 || bb.d > GA_PMAX[1] + 1e-9) return { msg: "Das Grundstück muss zwischen 5 × 5 m und 60 × 40 m groß sein.", bad: [] };
+  if (fl < GA_FLAECHE[0] - 1e-9 || fl > GA_FLAECHE[1] + 1e-9) return { msg: "Die Fläche muss zwischen 25 und 2.400 m² liegen.", bad: [] };
+  return null;
+};
+const gaInnenwinkel = (pts, i) => {
+  const n = pts.length, a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+  let w = Math.atan2(v2[1], v2[0]) - Math.atan2(v1[1], v1[0]);
+  w = ((w * 180) / Math.PI + 360) % 360;
+  const sA = pts.reduce((s, p, k) => { const q = pts[(k + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  return sA > 0 ? (360 - w) % 360 : w;   // Innenwinkel unabhängig von der Umlaufrichtung
+};
+const gaFuss = (e, z, col, extra = "") => `<polygon points="${gaPt(gaFp(e).map(([x, y]) => [x, y, z]))}" fill="none" stroke="${col}" stroke-width="2" ${extra}/>`;
 /* Ausschnitt (viewBox) um das Grundstück: pad = Rand in Metern */
 const gaVB = (pl, pad) => {
   const xs = [], ys = [];
@@ -5203,43 +5300,96 @@ const gaVB = (pl, pad) => {
   return [x0, y0, x1 - x0, y1 - y0];
 };
 const gaVBs = (pl, pad) => gaVB(pl, pad).map((v) => v.toFixed(1)).join(" ");
+const gaGroundOf = (X, Y) => { const a = (X - GA_OX) / (GA_C * GA_U), b = (Y - GA_OY) / (0.5 * GA_U); return [(a + b) / 2, (b - a) / 2]; };
+/* Sichtbarer Bereich auf dem Boden (Rechteck) zu einem Ausschnitt */
+const gaVis = (vb) => { const q = [[vb[0], vb[1]], [vb[0] + vb[2], vb[1]], [vb[0] + vb[2], vb[1] + vb[3]], [vb[0], vb[1] + vb[3]]].map((p) => gaGroundOf(p[0], p[1])); return { x0: Math.min(...q.map((p) => p[0])), x1: Math.max(...q.map((p) => p[0])), y0: Math.min(...q.map((p) => p[1])), y1: Math.max(...q.map((p) => p[1])) }; };
 const GA_GRIFF = [["nw", 0, 0], ["n", 0.5, 0], ["ne", 1, 0], ["e", 1, 0.5], ["se", 1, 1], ["s", 0.5, 1], ["sw", 0, 1], ["w", 0, 0.5]];
-/* Ganze Szene: Boden des Grundstücks, im Bearbeiten-Modus Umgebung und Raster, Bausteine von hinten nach vorn */
-const gaSzene = (els, sel, edit, plot, pad) => {
-  const pl = plot || GA_PLOT0, S = 1.9, X0 = pl.x, Y0 = pl.y, X1 = pl.x + pl.w, Y1 = pl.y + pl.d, pm = pad || 8, sc = Math.max(1, gaVB(pl, pm)[2] / 640);
-  let o = "";
+const gaPill = (X, Y, t, col = "#e6edf3", sc = 1, attr = "") => {
+  const w = (7.4 * t.length + 12) * sc;
+  return `<g ${attr}><rect x="${(X - w / 2).toFixed(1)}" y="${(Y - 10 * sc).toFixed(1)}" width="${w.toFixed(1)}" height="${(20 * sc).toFixed(1)}" rx="${(10 * sc).toFixed(1)}" fill="#0b1220" stroke="${col}" stroke-opacity=".7" stroke-width="${sc}"/><text x="${X.toFixed(1)}" y="${(Y + 4.2 * sc).toFixed(1)}" text-anchor="middle" font-size="${(12 * sc).toFixed(1)}" font-weight="700" fill="${col}">${t}</text></g>`;
+};
+/* Gitterlinien im sichtbaren Bereich (nie mehr als 600 je Richtung) */
+const gaGitter = (step, vis, bb) => {
+  if (!step) return "";
+  const x0 = Math.max(bb.x, vis.x0), x1 = Math.min(bb.x + bb.w, vis.x1), y0 = Math.max(bb.y, vis.y0), y1 = Math.min(bb.y + bb.d, vis.y1);
+  if (x1 <= x0 || y1 <= y0 || (x1 - x0) / step > 600 || (y1 - y0) / step > 600) return "";
+  let mi = "", ma = "";
+  for (let k = Math.ceil(x0 / step - 1e-9); k * step <= x1 + 1e-9; k++) { const x = k * step, l = `<polyline points="${gaPt([[x, y0, 0], [x, y1, 0]])}"/>`; if (Math.abs(x - Math.round(x)) < 1e-6) ma += l; else mi += l; }
+  for (let k = Math.ceil(y0 / step - 1e-9); k * step <= y1 + 1e-9; k++) { const y = k * step, l = `<polyline points="${gaPt([[x0, y, 0], [x1, y, 0]])}"/>`; if (Math.abs(y - Math.round(y)) < 1e-6) ma += l; else mi += l; }
+  return `<g fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="${(vis.sc || 1).toFixed(2)}">${mi}</g><g fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="${(vis.sc || 1).toFixed(2)}">${ma}</g>`;
+};
+/* Ganze Szene: Boden (Vieleck), im Bearbeiten-Modus Umgebung, Raster, Griffe; Bausteine von hinten nach vorn.
+   o: { vb, grid (Meter, 0 = aus), ecken, pc (gewählte Ecke), guides [{ax, v}], dot [x,y], mess [[x,y]], messZu } */
+const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
+  const pl = plot || GA_PLOT0, pts = pl.pts || gaRect(pl.x, pl.y, pl.x + pl.w, pl.y + pl.d), n = pts.length, S = 1.9, pm = pad || 8, vb = o.vb || gaVB(pl, pm), sc = o.vb ? vb[2] / 640 : Math.max(1, vb[2] / 640), bb = gaBB(pts);
+  const sA = pts.reduce((s, p, i) => { const q = pts[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), fe = edit ? gaPlotFehler(pts) : null;
+  let r = "";
   if (edit) {
-    const ex = Math.floor((pl.x - pm) / 2) * 2, ey = Math.floor((pl.y - pm) / 2) * 2, fx = Math.ceil((pl.x + pl.w + pm) / 2) * 2, fy = Math.ceil((pl.y + pl.d + pm) / 2) * 2;
-    o += gaPoly([[ex, ey, 0], [fx, ey, 0], [fx, fy, 0], [ex, fy, 0]], "#2b3846", 'stroke="#3a4a5c" stroke-width="1"');
-    let g = ""; for (let x = ex + 2; x < fx; x += 2) g += `<polyline points="${gaPt([[x, ey, 0], [x, fy, 0]])}"/>`; for (let y = ey + 2; y < fy; y += 2) g += `<polyline points="${gaPt([[ex, y, 0], [fx, y, 0]])}"/>`;
-    o += `<g fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="${sc}">${g}</g>`;
+    const ex = Math.floor((bb.x - pm) / 2) * 2, ey = Math.floor((bb.y - pm) / 2) * 2, fx = Math.ceil((bb.x + bb.w + pm) / 2) * 2, fy = Math.ceil((bb.y + bb.d + pm) / 2) * 2;
+    r += gaPoly([[ex, ey, 0], [fx, ey, 0], [fx, fy, 0], [ex, fy, 0]], "#2b3846", 'stroke="#3a4a5c" stroke-width="1"');
+    const vis = gaVis(vb); let g = "";
+    if ((vis.x1 - vis.x0) / 2 < 120) { for (let x = Math.max(ex, Math.ceil(vis.x0 / 2) * 2); x <= Math.min(fx, vis.x1); x += 2) g += `<polyline points="${gaPt([[x, ey, 0], [x, fy, 0]])}"/>`; for (let y = Math.max(ey, Math.ceil(vis.y0 / 2) * 2); y <= Math.min(fy, vis.y1); y += 2) g += `<polyline points="${gaPt([[ex, y, 0], [fx, y, 0]])}"/>`; }
+    r += `<g fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="${sc}">${g}</g>`;
   }
-  o += gaPoly([[X1, Y0, 0], [X1, Y1, 0], [X1, Y1, -S], [X1, Y0, -S]], "#3a2519") + gaPoly([[X0, Y1, 0], [X1, Y1, 0], [X1, Y1, -S], [X0, Y1, -S]], "#5e3f2a");
-  o += `<polygon points="${gaPt([[X0, Y0, 0], [X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]])}" fill="#5aa84b" stroke="${edit && sel === "plot" ? "#2dd4bf" : "#2f6a30"}" stroke-width="${edit && sel === "plot" ? 2.5 * sc : 1}" ${edit ? 'data-pm="1" data-handle="1" style="cursor:move"' : ""}/>`;
-  if (edit) {
-    let g = ""; for (let x = Math.ceil(X0) ; x < X1; x++) g += `<polyline points="${gaPt([[x, Y0, 0], [x, Y1, 0]])}"/>`; for (let y = Math.ceil(Y0); y < Y1; y++) g += `<polyline points="${gaPt([[X0, y, 0], [X1, y, 0]])}"/>`;
-    o += `<g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="${sc}" pointer-events="none">${g}</g>`;
+  const walls = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], nx = sA > 0 ? dy : -dy, ny = sA > 0 ? -dx : dx;
+    if (nx + ny > 1e-9) walls.push([a[0] + b[0] + a[1] + b[1], a, b, nx > ny]);
   }
+  walls.sort((p, q) => p[0] - q[0]);
+  for (const [, a, b, xs] of walls) r += gaPoly([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], -S], [a[0], a[1], -S]], xs ? "#3a2519" : "#5e3f2a");
+  const pc = fe ? "#ef4444" : edit && sel === "plot" ? "#2dd4bf" : "#2f6a30";
+  r += `<polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}" fill="#5aa84b" stroke="${pc}" stroke-width="${edit && (sel === "plot" || fe) ? 2.5 * sc : 1}" ${edit ? 'data-pm="1" data-handle="1" style="cursor:move"' : ""}/>`;
+  if (edit && o.grid !== 0) {
+    const vis = gaVis(vb); vis.sc = sc;
+    r += `<clipPath id="ga_pc"><polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}"/></clipPath><g clip-path="url(#ga_pc)" pointer-events="none">${gaGitter(o.grid === undefined ? 1 : o.grid, vis, bb)}</g>`;
+  }
+  if (fe) for (const i of fe.bad) r += `<polyline points="${gaPt([[pts[i][0], pts[i][1], 0.03], [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0.03]])}" fill="none" stroke="#ef4444" stroke-width="${4 * sc}" stroke-linecap="round" pointer-events="none"/>`;
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
   for (const e of sorted) {
     const bad = edit && gaKonflikt(els, e, pl), on = edit && e.id === sel;
-    o += `<g data-gid="${e.id}" ${edit ? 'data-handle="1" style="cursor:grab"' : ""}>`;
-    if (e.z) o += gaFuss(e, 0.02, GA_ZC[e.z], 'stroke-dasharray="5 4" stroke-opacity=".9"');
-    o += gaZeichne(e);
-    if (on || bad) o += gaFuss(e, 0.03, bad ? "#ef4444" : "#fff", on ? 'stroke-dasharray="6 3"' : "") + gaFuss(e, e.h, bad ? "#ef4444" : "#2dd4bf");
-    o += "</g>";
+    r += `<g data-gid="${e.id}" ${edit ? 'data-handle="1" style="cursor:grab"' : ""}>`;
+    if (e.z) r += gaFuss(e, 0.02, GA_ZC[e.z], 'stroke-dasharray="5 4" stroke-opacity=".9"');
+    r += gaZeichne(e);
+    if (on || bad) r += gaFuss(e, 0.03, bad ? "#ef4444" : "#fff", on ? 'stroke-dasharray="6 3"' : "") + gaFuss(e, e.h, bad ? "#ef4444" : "#2dd4bf");
+    r += "</g>";
   }
   if (edit && sel === "plot") {
-    for (const [k, fx, fy] of GA_GRIFF) {
-      const [X, Y] = gaP(X0 + fx * pl.w, Y0 + fy * pl.d, 0.03), r = (k.length === 2 ? 7 : 6) * sc;
-      o += `<rect data-ph="${k}" data-handle="1" x="${(X - r).toFixed(1)}" y="${(Y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" rx="${(3 * sc).toFixed(1)}" fill="#fff" stroke="#2dd4bf" stroke-width="${2.2 * sc}" style="cursor:pointer"/>`;
+    if (gaIsRect(pts) && !o.ecken) {
+      for (const [k, fx, fy] of GA_GRIFF) {
+        const [X, Y] = gaP(bb.x + fx * bb.w, bb.y + fy * bb.d, 0.03), rr = (k.length === 2 ? 7 : 6) * sc;
+        r += `<rect data-ph="${k}" data-handle="1" x="${(X - rr).toFixed(1)}" y="${(Y - rr).toFixed(1)}" width="${(2 * rr).toFixed(1)}" height="${(2 * rr).toFixed(1)}" rx="${(3 * sc).toFixed(1)}" fill="#fff" stroke="#2dd4bf" stroke-width="${2.2 * sc}" style="cursor:pointer"/>`;
+      }
+    } else {
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = sA > 0 ? (b[1] - a[1]) / (len || 1) : -(b[1] - a[1]) / (len || 1), ny = sA > 0 ? -(b[0] - a[0]) / (len || 1) : (b[0] - a[0]) / (len || 1);
+        const [LX, LY] = gaP(mx + nx * 1.1, my + ny * 1.1, 0.05);
+        r += gaPill(LX, LY, gaFm(len) + " m", fe && fe.bad.includes(i) ? "#f87171" : "#e6edf3", sc, `data-pl="${i}" data-handle="1" style="cursor:text"`);
+        if (n < GA_ECKEN[1]) { const [X, Y] = gaP(mx, my, 0.05); r += `<g data-pe="${i}" data-handle="1" style="cursor:copy"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5.5 * sc).toFixed(1)}" fill="#0b1220" stroke="#2dd4bf" stroke-width="${1.6 * sc}"/><path d="M${(X - 2.6 * sc).toFixed(1)} ${Y.toFixed(1)}h${(5.2 * sc).toFixed(1)}M${X.toFixed(1)} ${(Y - 2.6 * sc).toFixed(1)}v${(5.2 * sc).toFixed(1)}" stroke="#2dd4bf" stroke-width="${1.5 * sc}"/></g>`; }
+      }
+      for (let i = 0; i < n; i++) {
+        const [X, Y] = gaP(pts[i][0], pts[i][1], 0.05), on = o.pc === i;
+        r += `<circle data-pc="${i}" data-handle="1" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${((on ? 8.5 : 7) * sc).toFixed(1)}" fill="${on ? "#2dd4bf" : "#fff"}" stroke="${on ? "#fff" : "#2dd4bf"}" stroke-width="${2.2 * sc}" style="cursor:pointer"/>`;
+      }
     }
   }
-  return o;
+  for (const g of o.guides || []) {
+    const a = g.ax === "x" ? [[g.v, bb.y - 1.5, 0.04], [g.v, bb.y + bb.d + 1.5, 0.04]] : [[bb.x - 1.5, g.v, 0.04], [bb.x + bb.w + 1.5, g.v, 0.04]];
+    r += `<polyline points="${gaPt(a)}" fill="none" stroke="#fbbf24" stroke-width="${1.6 * sc}" stroke-dasharray="${6 * sc} ${4 * sc}" pointer-events="none"/>`;
+  }
+  if (o.dot) { const [X, Y] = gaP(o.dot[0], o.dot[1], 0.06); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(6 * sc).toFixed(1)}" fill="#fbbf24" fill-opacity=".3" stroke="#fbbf24" stroke-width="${2 * sc}" pointer-events="none"/>`; }
+  const ms = o.mess || [];
+  if (ms.length) {
+    const L = o.messZu && ms.length > 2 ? [...ms, ms[0]] : ms;
+    r += `<polyline points="${gaPt(L.map((p) => [p[0], p[1], 0.06]))}" fill="${o.messZu && ms.length > 2 ? "#38bdf8" : "none"}" fill-opacity=".18" stroke="#38bdf8" stroke-width="${2.6 * sc}" stroke-linejoin="round" pointer-events="none"/>`;
+    for (let i = 1; i < L.length; i++) { const [X, Y] = gaP((L[i - 1][0] + L[i][0]) / 2, (L[i - 1][1] + L[i][1]) / 2, 0.1); r += gaPill(X, Y - 14 * sc, gaFm(Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])) + " m", "#38bdf8", sc, 'pointer-events="none"'); }
+    for (const p of ms) { const [X, Y] = gaP(p[0], p[1], 0.07); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#38bdf8" fill-opacity=".3" stroke="#38bdf8" stroke-width="${2 * sc}" pointer-events="none"/>`; }
+  }
+  return r;
 };
 const gaFrei = (els, t, pl) => {
   const s = GA_T[t], [w, d] = s.std, p = pl || GA_PLOT0;
-  for (let y = p.y; y + d <= p.y + p.d + 1e-6; y += 0.5) for (let x = p.x; x + w <= p.x + p.w + 1e-6; x += 0.5) { const c = { x, y, w, d, t, id: "" }; if (!gaKonflikt(els, c, p)) return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; }
+  for (let y = p.y; y + d <= p.y + p.d + 1e-6; y += 0.5) for (let x = p.x; x + w <= p.x + p.w + 1e-6; x += 0.5) { const c = { x, y, w, d, t, id: "", a: 0 }; if (!gaKonflikt(els, c, p)) return [gaRd(x), gaRd(y)]; }
   return [p.x, p.y];
 };
 class FensterHeizungPanel extends HTMLElement {
@@ -9795,6 +9945,7 @@ class FensterHeizungPanel extends HTMLElement {
     const sig = (b) => `${b.dataset.act}|${b.dataset.k || ""}|${b.dataset.id || ""}|${b.dataset.i || ""}`;
     /* Modul 10 · Bauen in 3D: Ziehen in der Szene (nur im Bearbeiten-Modus) */
     for (const [ev, k] of [["pointerdown", "d"], ["pointermove", "m"], ["pointerup", "u"], ["pointercancel", "c"]]) sr.addEventListener(ev, (e) => { if (this._gaDr && this._gaPtr) this._gaPtr(e, k); });
+    sr.addEventListener("wheel", (e) => { if (this._gaDr && this._gaWheel) this._gaWheel(e); }, { passive: false });
     sr.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("[data-act]"); this._pd = b ? { s: sig(b), t: Date.now() } : null; }, true);
     /* Solange ein Finger oder die Maus auf einer Schaltfläche liegt, wird die Seite nicht neu aufgebaut. Sonst verschwindet die Schaltfläche zwischen Aufsetzen und Loslassen, wenn Home Assistant gerade einen Wert meldet, und der Tipp geht verloren. Danach wird nachgezogen. */
     const rel = () => { clearTimeout(this._prT); this._prT = setTimeout(() => { this._press = false; if (this._prPend) { this._prPend = false; this._render(); } }, 60); };
@@ -28423,83 +28574,227 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const ed = this._sfEd, cur = ed && ed.plan.items.find((x) => x.id === ed.sel); if (!cur) return true; this._sfSnap();
     const k = { grxrc: "rc", grxwt: "wt", grxmv: "mv" }[f]; if (t.value) cur[k] = t.value; else delete cur[k]; this._render(); return true;
   }
-  /* Modul 10 (Garten & Bewässerung) · Build 2: 3D-Szene und Bauen in 3D. Schaltet nichts. */
+  /* Modul 10 (Garten & Bewässerung) · Build 2 bis 5: 3D-Szene, Bauen in 3D, Grundstück als Vieleck, Zeichenhilfen. Schaltet nichts. */
   _gaLoad() {
     if (this._gaLd || !this._hass || !this._hass.callWS) return;
     this._gaLd = true;
     this._hass.callWS({ type: "fenster_heizung/garten_get" }).then((r) => { this._gaSaved = r || null; this._render(); }).catch(() => { this._gaSaved = null; });
   }
   _gaEls() { return this._gaDr ? this._gaDr.els : (this._gaSaved && this._gaSaved.els) || null; }
-  _gaR1(v) { return Math.round(v * 10) / 10; }
-  _gaF(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
-  _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot) || GA_PLOT0; }
-  _gaClamp(e) {
-    const s = GA_T[e.t], pl = this._gaPl();
-    e.w = this._gaR1(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = this._gaR1(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = this._gaR1(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
-    e.x = this._gaR1(Math.min(pl.x + pl.w - e.w, Math.max(pl.x, e.x))); e.y = this._gaR1(Math.min(pl.y + pl.d - e.d, Math.max(pl.y, e.y)));
+  _gaR1(v) { return gaRd(v); }
+  _gaF(v) { return gaFm(v); }
+  _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot && this._gaSaved.plot.pts ? gaPlotMk(this._gaSaved.plot.pts) : GA_PLOT0); }
+  _gaPrefGet(k, d) { try { const v = window.localStorage.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
+  _gaPrefSet(k, v) { try { window.localStorage.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }
+  _gaGridChoice() { if (this._gaGridV === undefined) this._gaGridV = this._gaPrefGet("grid", "auto"); return this._gaGridV; }
+  _gaOn(k) { if (this["_gaT_" + k] === undefined) this["_gaT_" + k] = this._gaPrefGet(k, "1") !== "0"; return this["_gaT_" + k]; }
+  _gaZ() { return (this._gaV && this._gaV.z) || 1; }
+  /* Rasterstufe zum Zeichnen: Auto nach Zoom; „aus“ zeichnet nichts, gerastet wird dann auf 1 cm */
+  _gaStep() { const c = this._gaGridChoice(); if (c === "aus") return 0.01; if (c === "auto") { const z = this._gaZ(); return z < 1.5 ? 0.5 : z < 4 ? 0.1 : 0.05; } return +c || 0.5; }
+  _gaDrawStep() { return this._gaGridChoice() === "aus" ? 0 : this._gaStep(); }
+  _gaQ(v, st) { return gaRd(Math.round(v / st) * st); }
+  _gaRad() { return 0.4 / this._gaZ(); }
+  _gaVb(edit = true) {
+    const base = gaVB(this._gaPl(), edit ? 8 : 0.6), v = this._gaV || { z: 1, px: 0, py: 0 }, w = base[2] / v.z, h = base[3] / v.z, cx = base[0] + base[2] / 2 + v.px, cy = base[1] + base[3] / 2 + v.py;
+    return [cx - w / 2, cy - h / 2, w, h];
   }
-  _gaSnap() { const D = this._gaDr; D.hist.push(JSON.stringify({ els: D.els, plot: D.plot })); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
-  _gaRedraw() { const svg = this.shadowRoot && this.shadowRoot.querySelector(".gasv"); if (svg && this._gaDr) svg.innerHTML = gaSzene(this._gaDr.els, this._gaDr.sel, true, this._gaDr.plot, 8); }
+  _gaOpts() { const D = this._gaDr; return { vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
+  _gaClamp(e) {
+    const s = GA_T[e.t], bb = this._gaPl();
+    e.w = gaRd(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = gaRd(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = gaRd(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
+    const f = gaFp(e), x0 = Math.min(...f.map((p) => p[0])), x1 = Math.max(...f.map((p) => p[0])), y0 = Math.min(...f.map((p) => p[1])), y1 = Math.max(...f.map((p) => p[1]));
+    e.x += Math.max(0, bb.x - x0) - Math.max(0, x1 - (bb.x + bb.w)); e.y += Math.max(0, bb.y - y0) - Math.max(0, y1 - (bb.y + bb.d));
+    e.x = gaRd(e.x); e.y = gaRd(e.y);
+  }
+  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot }); }
+  _gaPush(t) { const D = this._gaDr; D.hist.push(t); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
+  _gaSnap() { this._gaPush(this._gaState()); }
+  _gaSet(pts) { Object.assign(this._gaDr.plot, gaPlotMk(pts)); }
+  _gaRedraw() {
+    const D = this._gaDr, root = this.shadowRoot, svg = root && root.querySelector(".gasv");
+    if (svg && D) { if (svg.setAttribute) svg.setAttribute("viewBox", this._gaVb().map((v) => v.toFixed(1)).join(" ")); svg.innerHTML = gaSzene(D.els, D.sel, true, D.plot, 8, this._gaOpts()); }
+    const inf = root && root.querySelector(".gainfo"); if (inf && D) inf.textContent = D.info || "";
+  }
   _gaGround(e) {
     const svg = this.shadowRoot.querySelector(".gasv"), m = svg && svg.getScreenCTM && svg.getScreenCTM();
     if (!m) return null;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const q = pt.matrixTransform(m.inverse()), a = (q.x - GA_OX) / (GA_C * GA_U), b = (q.y - GA_OY) / (0.5 * GA_U);
-    return { x: (a + b) / 2, y: (b - a) / 2 };
+    const q = pt.matrixTransform(m.inverse()), g = gaGroundOf(q.x, q.y);
+    return { x: g[0], y: g[1] };
   }
-  /* Zeiger: Baustein oder Grundstück antippen wählt es, Ziehen verschiebt im 0,1-m-Raster, die Griffe ändern die Größe */
+  /* Rahmen um alle Bausteine (mit Drehung) */
   _gaBox(D) {
     if (!D.els.length) return null;
-    return { x0: Math.min(...D.els.map((e) => e.x)), y0: Math.min(...D.els.map((e) => e.y)), x1: Math.max(...D.els.map((e) => e.x + e.w)), y1: Math.max(...D.els.map((e) => e.y + e.d)) };
+    const f = D.els.flatMap((e) => gaFp(e));
+    return { x0: Math.min(...f.map((p) => p[0])), y0: Math.min(...f.map((p) => p[1])), x1: Math.max(...f.map((p) => p[0])), y1: Math.max(...f.map((p) => p[1])) };
   }
+  /* Fangpunkte: Ecken und Kantenmitten des Grundstücks, Ecken und Mitten der Bausteine */
+  _gaTargets(skipId) {
+    const D = this._gaDr, out = [], p = D.plot.pts, n = p.length;
+    p.forEach((q, i) => { out.push(q); const r = p[(i + 1) % n]; out.push([(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]); });
+    for (const o of D.els) if (o.id !== skipId) out.push(...gaFp(o), [o.x + o.w / 2, o.y + o.d / 2]);
+    return out;
+  }
+  _gaGuides(A, T) {
+    const D = this._gaDr; D.guides = [];
+    if (!this._gaOn("hilf")) return;
+    for (const a of A) for (const t of T) {
+      if (Math.abs(a[0] - t[0]) < 0.006 && !D.guides.some((g) => g.ax === "x" && Math.abs(g.v - t[0]) < 1e-6)) D.guides.push({ ax: "x", v: t[0] });
+      if (Math.abs(a[1] - t[1]) < 0.006 && !D.guides.some((g) => g.ax === "y" && Math.abs(g.v - t[1]) < 1e-6)) D.guides.push({ ax: "y", v: t[1] });
+    }
+    D.guides = D.guides.slice(0, 4);
+  }
+  /* Baustein beim Ziehen: erst Raster, dann Fangpunkte (Ecken und Mitten) in der Nähe */
+  _gaSnapEl(el, nx, ny) {
+    const D = this._gaDr, st = this._gaStep(); let x = this._gaQ(nx, st), y = this._gaQ(ny, st); D.dot = null; D.guides = [];
+    const T = this._gaTargets(el.id), anchors = (q) => [...gaFp(q), [q.x + q.w / 2, q.y + q.d / 2]];
+    if (this._gaOn("fang")) {
+      const r = this._gaRad(); let best = null;
+      for (const a of anchors({ ...el, x, y })) for (const t of T) { const d = Math.hypot(a[0] - t[0], a[1] - t[1]); if (d < r && (!best || d < best.d)) best = { d, dx: t[0] - a[0], dy: t[1] - a[1], t }; }
+      if (best) { x = gaRd(x + best.dx); y = gaRd(y + best.dy); D.dot = best.t; }
+    }
+    this._gaGuides(anchors({ ...el, x, y }), T);
+    return [x, y];
+  }
+  /* Punkt (Ecke, Messpunkt): Raster, dann Fangpunkte; skip = Ecke, die gerade gezogen wird */
+  _gaSnapPt(p, skip) {
+    const D = this._gaDr, st = this._gaStep(); let q = [this._gaQ(p.x, st), this._gaQ(p.y, st)]; D.dot = null; D.guides = [];
+    const T = this._gaTargets(null).filter((t) => !(skip >= 0 && D.plot.pts[skip] && t === D.plot.pts[skip]));
+    if (this._gaOn("fang")) { const r = this._gaRad(); let best = null; for (const t of T) { const d = Math.hypot(q[0] - t[0], q[1] - t[1]); if (d < r && (!best || d < best.d)) best = { d, t }; } if (best) { q = [gaRd(best.t[0]), gaRd(best.t[1])]; D.dot = best.t; } }
+    this._gaGuides([q], T);
+    return q;
+  }
+  _gaDistSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  _gaDistPoly(P, Q) {
+    let m = Infinity;
+    for (const [A, B] of [[P, Q], [Q, P]]) for (const p of A) for (let i = 0; i < B.length; i++) m = Math.min(m, this._gaDistSeg(p, B[i], B[(i + 1) % B.length]));
+    return m;
+  }
+  /* Maße beim Ziehen: Abstand zur Grundstücksgrenze und zum nächsten Baustein */
+  _gaMsg(el) {
+    const D = this._gaDr, f = gaFp(el), r = this._gaDistPoly(f, D.plot.pts); let nb = Infinity;
+    for (const o of D.els) if (o.id !== el.id) nb = Math.min(nb, this._gaDistPoly(f, gaFp(o)));
+    D.info = "Abstand zum Rand " + gaFm(r) + " m" + (nb < Infinity ? " · zum nächsten Baustein " + gaFm(nb) + " m" : "");
+  }
+  _gaMessInfo() {
+    const m = (this._gaDr && this._gaDr.mess) || [];
+    if (!m.length) return "Tippe Punkte in die Szene, um zu messen.";
+    const len = m.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - m[i - 1][0], p[1] - m[i - 1][1]) : 0), 0);
+    if (this._gaDr.messZu && m.length > 2) return "Fläche " + gaFm(Math.round(gaFlaeche(m) * 100) / 100) + " m² · Umfang " + gaFm(gaUmfang(m)) + " m";
+    return m.length + (m.length === 1 ? " Punkt" : " Punkte") + " · Länge " + gaFm(len) + " m";
+  }
+  /* Zeiger: Baustein, Ecke oder Grundstück antippen wählt es, Ziehen verschiebt (gerastet), Griffe ändern Größe und Form */
   _gaPtr(e, kind) {
     const D = this._gaDr; if (!D) return;
     if (kind === "d") {
       const svg = this.shadowRoot.querySelector(".gasv"); if (!svg || !svg.contains(e.target)) return;
-      const t = e.target, ph = t.closest && t.closest("[data-ph]"), g = t.closest && t.closest("[data-gid]"), pm = t.closest && t.closest("[data-pm]"), p = this._gaGround(e);
+      const t = e.target, q = (s) => (t.closest && t.closest(s)), ph = q("[data-ph]"), pcn = q("[data-pc]"), pe = q("[data-pe]"), pln = q("[data-pl]"), g = q("[data-gid]"), pm = q("[data-pm]"), p = this._gaGround(e);
       e.preventDefault();
       try { svg.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
-      if (ph && p) { this._gaDrag = { mode: "h", k: ph.dataset.ph, p, plot0: { ...D.plot }, moved: false }; return; }
+      if (D.tool === "h") { this._gaDrag = { mode: "p", cx: e.clientX, cy: e.clientY, v0: { ...(this._gaV || { z: 1, px: 0, py: 0 }) } }; return; }
+      if (D.tool === "m") { if (p) { if (D.messZu) { D.mess = []; D.messZu = false; } D.mess = D.mess || []; D.mess.push(this._gaSnapPt(p, -1)); D.info = this._gaMessInfo(); this._render(); } return; }
+      if (ph && p) { this._gaDrag = { mode: "h", k: ph.dataset.ph, p, plot0: JSON.parse(JSON.stringify(D.plot)), s0: this._gaState(), moved: false }; return; }
+      if (pe && D.plot.pts.length < GA_ECKEN[1]) {
+        const i = +pe.dataset.pe, pts = D.plot.pts, a = pts[i], b = pts[(i + 1) % pts.length];
+        this._gaSnap(); pts.splice(i + 1, 0, [gaRd((a[0] + b[0]) / 2), gaRd((a[1] + b[1]) / 2)]); this._gaSet(pts); D.pc = i + 1; D.ecken = true;
+        this._gaDrag = { mode: "c", i: i + 1, s0: null, moved: true }; this._gaRedraw(); return;
+      }
+      if (pcn) { D.pc = +pcn.dataset.pc; this._gaDrag = { mode: "c", i: D.pc, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      if (pln) { this._gaDrag = { mode: "l", i: +pln.dataset.pl }; return; }
       const el = g && D.els.find((o) => o.id === g.dataset.gid);
-      if (el) { D.sel = el.id; this._gaDrag = p ? { mode: "e", id: el.id, p, x: el.x, y: el.y, moved: false } : null; this._gaRedraw(); return; }
-      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: { ...D.plot }, pos0: D.els.map((o) => [o.id, o.x, o.y]), mit: D.mit !== !!e.shiftKey, moved: false }; this._gaRedraw(); return; }
-      D.sel = null; this._render(); return;
+      if (el) { D.sel = el.id; this._gaDrag = p ? { mode: "e", id: el.id, p, x: el.x, y: el.y, s0: this._gaState(), moved: false } : null; this._gaRedraw(); return; }
+      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: JSON.parse(JSON.stringify(D.plot)), pos0: D.els.map((o) => [o.id, o.x, o.y]), mit: D.mit !== !!e.shiftKey, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      D.sel = null; D.pc = null; this._render(); return;
     }
     const dr = this._gaDrag; if (!dr) return;
-    if (kind === "u" || kind === "c") { this._gaDrag = null; this._render(); return; }
+    if (kind === "u" || kind === "c") { this._gaDrag = null; D.guides = []; D.dot = null; if (dr.mode === "l" && kind === "u") this._gaEdgeLen(dr.i); else this._render(); return; }
     if (kind !== "m") return;
+    if (dr.mode === "p") {
+      const svg = this.shadowRoot.querySelector(".gasv"), m = svg && svg.getScreenCTM && svg.getScreenCTM(), k = m && m.a ? m.a : 1;
+      this._gaV = { z: dr.v0.z, px: dr.v0.px - (e.clientX - dr.cx) / k, py: dr.v0.py - (e.clientY - dr.cy) / k }; this._gaRedraw(); return;
+    }
     const p = this._gaGround(e); if (!p) return;
     if (dr.mode === "e") {
       const el = D.els.find((o) => o.id === dr.id); if (!el) return;
-      const nx = this._gaR1(dr.x + p.x - dr.p.x), ny = this._gaR1(dr.y + p.y - dr.p.y);
-      if (!dr.moved) { if (Math.abs(nx - el.x) < 0.1 && Math.abs(ny - el.y) < 0.1) return; dr.moved = true; const keep = { x: el.x, y: el.y }; el.x = dr.x; el.y = dr.y; this._gaSnap(); el.x = keep.x; el.y = keep.y; }
-      el.x = nx; el.y = ny; this._gaClamp(el); this._gaRedraw();
+      const [nx, ny] = this._gaSnapEl(el, dr.x + p.x - dr.p.x, dr.y + p.y - dr.p.y);
+      if (!dr.moved) { if (Math.abs(nx - el.x) < 1e-9 && Math.abs(ny - el.y) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      el.x = nx; el.y = ny; this._gaClamp(el); this._gaMsg(el); this._gaRedraw();
     } else if (dr.mode === "m") {
-      const dx = this._gaR1(p.x - dr.p.x), dy = this._gaR1(p.y - dr.p.y);
-      if (!dr.moved) { if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) return; dr.moved = true; this._gaSnapMit(dr); }
-      const nx = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(dr.plot0.x + dx))), ny = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(dr.plot0.y + dy))), ax = this._gaR1(nx - dr.plot0.x), ay = this._gaR1(ny - dr.plot0.y);
-      D.plot.x = nx; D.plot.y = ny;
-      if (dr.mit) for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = this._gaR1(x + ax); o.y = this._gaR1(y + ay); } }
+      const st = this._gaStep(), bb = dr.plot0, ax0 = this._gaQ(p.x - dr.p.x, st), ay0 = this._gaQ(p.y - dr.p.y, st);
+      const ax = gaRd(Math.min(GA_PPOS - (bb.x + bb.w), Math.max(-GA_PPOS - bb.x, ax0))), ay = gaRd(Math.min(GA_PPOS - (bb.y + bb.d), Math.max(-GA_PPOS - bb.y, ay0)));
+      if (!dr.moved) { if (Math.abs(ax) < 1e-9 && Math.abs(ay) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      this._gaSet(bb.pts.map((q) => [q[0] + ax, q[1] + ay]));
+      if (dr.mit) for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = gaRd(x + ax); o.y = gaRd(y + ay); } }
       this._gaRedraw();
     } else if (dr.mode === "h") {
-      if (!dr.moved) { dr.moved = true; const keep = { ...D.plot }; Object.assign(D.plot, dr.plot0); this._gaSnap(); Object.assign(D.plot, keep); }
+      if (!dr.moved) { dr.moved = true; this._gaPush(dr.s0); }
       this._gaHandle(dr, p); this._gaRedraw();
+    } else if (dr.mode === "c") {
+      const q = this._gaSnapPt(p, dr.i), pts = D.plot.pts, c = [Math.min(GA_PPOS, Math.max(-GA_PPOS, q[0])), Math.min(GA_PPOS, Math.max(-GA_PPOS, q[1]))];
+      if (!dr.moved) { if (Math.abs(c[0] - pts[dr.i][0]) < 1e-9 && Math.abs(c[1] - pts[dr.i][1]) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      pts[dr.i] = c; this._gaSet(pts); this._gaRedraw();
     }
   }
-  _gaSnapMit(dr) { const D = this._gaDr, keep = D.els.map((o) => [o.id, o.x, o.y]), kp = { ...D.plot }; Object.assign(D.plot, dr.plot0); for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = x; o.y = y; } } this._gaSnap(); Object.assign(D.plot, kp); for (const [id, x, y] of keep) { const o = D.els.find((q) => q.id === id); if (o) { o.x = x; o.y = y; } } }
-  /* Griff ziehen: Kanten im 0,5-m-Raster, nie kleiner als 5 m und nie über Bausteine hinaus */
+  /* Rechteck-Griff ziehen: Kanten im Raster, nie kleiner als 5 m und nie über Bausteine hinaus */
   _gaHandle(dr, p) {
-    const D = this._gaDr, o = dr.plot0, k = dr.k, r5 = (v) => Math.round(v * 2) / 2, bx = this._gaBox(D);
+    const D = this._gaDr, o = dr.plot0, k = dr.k, st = this._gaStep(), rs = (v) => this._gaQ(v, st), bx = this._gaBox(D);
     let x0 = o.x, x1 = o.x + o.w, y0 = o.y, y1 = o.y + o.d, hint = null;
-    if (k.includes("w")) x0 = r5(p.x); if (k.includes("e")) x1 = r5(p.x);
-    if (k.includes("n")) y0 = r5(p.y); if (k.includes("s")) y1 = r5(p.y);
+    if (k.includes("w")) x0 = rs(p.x); if (k.includes("e")) x1 = rs(p.x);
+    if (k.includes("n")) y0 = rs(p.y); if (k.includes("s")) y1 = rs(p.y);
     if (bx) {
-      if (x0 > bx.x0) { x0 = Math.floor(bx.x0 * 10) / 10; hint = 1; } if (x1 < bx.x1) { x1 = Math.ceil(bx.x1 * 10) / 10; hint = 1; }
-      if (y0 > bx.y0) { y0 = Math.floor(bx.y0 * 10) / 10; hint = 1; } if (y1 < bx.y1) { y1 = Math.ceil(bx.y1 * 10) / 10; hint = 1; }
+      if (x0 > bx.x0) { x0 = Math.floor(bx.x0 * 100) / 100; hint = 1; } if (x1 < bx.x1) { x1 = Math.ceil(bx.x1 * 100) / 100; hint = 1; }
+      if (y0 > bx.y0) { y0 = Math.floor(bx.y0 * 100) / 100; hint = 1; } if (y1 < bx.y1) { y1 = Math.ceil(bx.y1 * 100) / 100; hint = 1; }
     }
     const lim = (a, b, mn, mx, lo) => { if (b - a < mn) { if (lo) a = b - mn; else b = a + mn; } if (b - a > mx) { if (lo) a = b - mx; else b = a + mx; } return [a, b]; };
     [x0, x1] = lim(x0, x1, GA_PMIN[0], GA_PMAX[0], k.includes("w")); [y0, y1] = lim(y0, y1, GA_PMIN[1], GA_PMAX[1], k.includes("n"));
-    D.plot.x = this._gaR1(x0); D.plot.y = this._gaR1(y0); D.plot.w = this._gaR1(x1 - x0); D.plot.d = this._gaR1(y1 - y0); D.hint = hint ? "Ein Baustein ist im Weg, die Grenze geht nicht weiter." : null;
+    this._gaSet(gaRect(x0, y0, x1, y1)); D.hint = hint ? "Ein Baustein ist im Weg, die Grenze geht nicht weiter." : null;
+  }
+  /* Länge einer Kante eintippen: die hintere Ecke wandert entlang der Kante */
+  _gaEdgeLen(i) {
+    const D = this._gaDr, pts = D.plot.pts, n = pts.length, a = pts[i], b = pts[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const v = window.prompt("Länge der Kante in Metern", gaFm(len)); if (v === null || v === undefined) return;
+    const L = parseFloat(String(v).replace(",", "."));
+    if (!(L >= GA_KANTE) || L > 200 || !(len > 0)) { this._toast("Bitte eine Länge ab 0,5 m eingeben"); return; }
+    this._gaSnap(); pts[(i + 1) % n] = [gaRd(a[0] + ((b[0] - a[0]) * L) / len), gaRd(a[1] + ((b[1] - a[1]) * L) / len)]; this._gaSet(pts); D.pc = (i + 1) % n; D.ecken = true; this._render();
+  }
+  _gaZoom(f, qx, qy) {
+    const base = gaVB(this._gaPl(), 8), v = this._gaV || (this._gaV = { z: 1, px: 0, py: 0 }), vb0 = this._gaVb(), z1 = Math.min(40, Math.max(1, v.z * f));
+    if (z1 === v.z) return;
+    const w1 = base[2] / z1, h1 = base[3] / z1;
+    if (qx === undefined || qx === null) { qx = vb0[0] + vb0[2] / 2; qy = vb0[1] + vb0[3] / 2; }
+    const ox = qx - (qx - vb0[0]) * (w1 / vb0[2]), oy = qy - (qy - vb0[1]) * (h1 / vb0[3]);
+    v.z = z1; v.px = ox + w1 / 2 - (base[0] + base[2] / 2); v.py = oy + h1 / 2 - (base[1] + base[3] / 2);
+    this._gaRedraw();
+  }
+  _gaWheel(e) {
+    const D = this._gaDr, svg = this.shadowRoot && this.shadowRoot.querySelector(".gasv"); if (!D || !svg || !e.target || !svg.contains || !svg.contains(e.target)) return;
+    e.preventDefault();
+    const m = svg.getScreenCTM && svg.getScreenCTM(); let q = [undefined, undefined];
+    if (m && svg.createSVGPoint) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(m.inverse()); q = [r.x, r.y]; }
+    this._gaZoom(e.deltaY < 0 ? 1.25 : 0.8, q[0], q[1]);
+  }
+  /* Vorlagen der Grundstücksform, im Rahmen des bisherigen Grundstücks */
+  _gaTpl(k) {
+    const D = this._gaDr, b = gaBB(D.plot.pts), x = b.x, y = b.y, w = b.w, d = b.d;
+    const T = { rect: gaRect(x, y, x + w, y + d), l: [[x, y], [x + w, y], [x + w, y + d / 2], [x + w / 2, y + d / 2], [x + w / 2, y + d], [x, y + d]], trap: [[x + 0.15 * w, y], [x + 0.85 * w, y], [x + w, y + d], [x, y + d]], tri: [[x, y + d], [x + w / 2, y], [x + w, y + d]] }[k];
+    if (!T) return;
+    this._gaSnap(); this._gaSet(T); D.pc = null; D.ecken = k !== "rect" && false; D.hint = null; this._render();
+  }
+  _gaPlRot(deg) {
+    const D = this._gaDr, pts = D.plot.pts, b = gaBB(pts), cx = b.x + b.w / 2, cy = b.y + b.d / 2, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), rot = (px, py) => [cx + (px - cx) * c - (py - cy) * s, cy + (px - cx) * s + (py - cy) * c];
+    this._gaSnap(); D.hint = null;
+    this._gaSet(pts.map((p) => rot(p[0], p[1])));
+    if (D.mit) for (const e of D.els) { const q = rot(e.x + e.w / 2, e.y + e.d / 2); e.x = gaRd(q[0] - e.w / 2); e.y = gaRd(q[1] - e.d / 2); e.a = gaRd((((e.a || 0) + deg) % 360 + 360) % 360); }
+    this._render();
+  }
+  /* Baustein parallel zur nächsten Grundstückskante ausrichten */
+  _gaAlign(sel) {
+    const pts = this._gaDr.plot.pts, n = pts.length, c = [sel.x + sel.w / 2, sel.y + sel.d / 2]; let best = null;
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], d = this._gaDistSeg(c, a, b); if (!best || d < best.d) best = { d, th: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI }; }
+    if (!best) return;
+    const cur = sel.a || 0; let pick = null;
+    for (let k = 0; k < 4; k++) { const cand = (((best.th + k * 90) % 360) + 360) % 360, df = Math.abs(((cand - cur + 540) % 360) - 180); if (!pick || df < pick.df) pick = { df, cand }; }
+    this._gaSnap(); sel.a = Math.round(pick.cand * 10) / 10 % 360; this._gaClamp(sel); this._render();
   }
   _gaPage() {
     this._gaLoad();
@@ -28516,44 +28811,67 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     /* Werkzeugleiste und rechte Spalte im Bearbeiten-Modus */
     let bar = "", side = "";
     if (edit) {
-      const bad = D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), F = (v) => this._gaF(v);
-      bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>${bad ? '<div class="gawarn">Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks (rot). Verschiebe ihn, dann geht „Fertig“.</div>' : ""}${D.hint ? `<div class="gawarn">${D.hint}</div>` : ""}<div class="gasum">Grundstück ${F(D.plot.w)} × ${F(D.plot.d)} m · ${F(Math.round(D.plot.w * D.plot.d * 10) / 10)} m²</div>`;
+      const F = (v) => gaFm(v), pts = D.plot.pts, fe = gaPlotFehler(pts), bad = !!fe || D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), rect = gaIsRect(pts), tool = D.tool || "w", gc = this._gaGridChoice();
+      const tg = (act, on, t) => `<button type="button" class="gab ${on ? "pri" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
+      const grid = [["auto", "Auto"], ["1", "1 m"], ["0.5", "0,5 m"], ["0.1", "10 cm"], ["0.05", "5 cm"], ["aus", "Aus"]].map(([k, t]) => `<button type="button" class="${gc === k ? "on" : ""}" data-act="gaxgrid" data-k="${k}" aria-pressed="${gc === k}">${t}</button>`).join("");
+      const tools = [["w", "Wählen"], ["m", "Messen"], ["h", "Hand"]].map(([k, t]) => `<button type="button" class="${tool === k ? "on" : ""}" data-act="gaxtool" data-k="${k}" aria-pressed="${tool === k}">${t}</button>`).join("");
+      const fl = Math.round(gaFlaeche(pts) * 100) / 100;
+      bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>
+        <div class="gabar"><div class="gaseg" role="group" aria-label="Werkzeug">${tools}</div><button type="button" class="gab" data-act="gaxzoom" data-k="-" aria-label="Verkleinern">−</button><button type="button" class="gab" data-act="gaxzoom" data-k="+" aria-label="Vergrößern">+</button><button type="button" class="gab" data-act="gaxzoom" data-k="0">Alles zeigen</button>
+        <div class="gaseg" role="group" aria-label="Raster">${grid}</div>${tg("gaxfang", this._gaOn("fang"), "Fangen")}${tg("gaxhilf", this._gaOn("hilf"), "Hilfslinien")}</div>
+        ${fe ? `<div class="gawarn">${fe.msg}</div>` : D.els.some((e) => gaKonflikt(D.els, e, D.plot)) ? '<div class="gawarn">Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks (rot). Verschiebe ihn, dann geht „Fertig“.</div>' : ""}${D.hint ? `<div class="gawarn">${D.hint}</div>` : ""}
+        <div class="gasum">Grundstück ${rect ? F(D.plot.w) + " × " + F(D.plot.d) + " m · " : ""}${F(fl)} m² · Umfang ${F(Math.round(gaUmfang(pts) * 100) / 100)} m</div><div class="gainfo mut" style="font-size:.8rem;min-height:1.2em" aria-live="polite">${D.info || ""}</div>`;
       const kk = Object.keys(GA_T).map((t) => `<button type="button" class="gab" data-act="gaxadd" data-k="${t}">${GA_T[t].n}</button>`).join("");
       const st = (lbl, key) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxdim" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${String(sel[key]).replace(".", ",")} m</b><button type="button" class="gab" data-act="gaxdim" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
       const sp = (lbl, key, val) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxpl" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${F(val)} m</b><button type="button" class="gab" data-act="gaxpl" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
-      const pp = D.sel === "plot" ? `<div class="gast"><b style="font-size:1rem">Grundstück</b><span style="margin-left:auto">${F(D.plot.w * D.plot.d)} m²</span></div>${sp("Breite", "w", D.plot.w)}${sp("Tiefe", "d", D.plot.d)}${sp("Lage x", "x", D.plot.x)}${sp("Lage y", "y", D.plot.y)}
+      const eckenMode = !rect || D.ecken, pcv = D.pc !== null && D.pc !== undefined && pts[D.pc] ? D.pc : null;
+      const pp = D.sel === "plot" ? `<div class="gast"><b style="font-size:1rem">Grundstück</b><span style="margin-left:auto">${F(fl)} m²</span></div>
+        <div class="gast"><span>Form</span>${[["rect", "Rechteck"], ["l", "L-Form"], ["trap", "Trapez"], ["tri", "Dreieck"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxtpl" data-k="${k}">${t}</button>`).join("")}</div>
+        ${rect && !D.ecken ? sp("Breite", "w", D.plot.w) + sp("Tiefe", "d", D.plot.d) : `<div class="gast"><span>${pts.length} Ecken</span><span class="mut" style="font-size:.8rem">Plus auf der Kante fügt eine Ecke hinzu.</span></div>`}
+        ${rect ? `<div class="gast">${tg("gaxecken", D.ecken, "Ecken bearbeiten")}</div>` : ""}
+        ${eckenMode && pcv !== null ? `<div class="gast"><span>Ecke ${pcv + 1}</span><b>${F(pts[pcv][0])} / ${F(pts[pcv][1])} m</b><span>${F(Math.round(gaInnenwinkel(pts, pcv) * 10) / 10)}°</span></div><div class="gast"><button type="button" class="gab" data-act="gaxcdel" ${pts.length > GA_ECKEN[0] ? "" : "disabled"}>Ecke löschen</button></div>` : eckenMode ? '<div class="mut" style="font-size:.8rem">Tippe eine Ecke an, um sie zu wählen.</div>' : ""}
+        ${sp("Lage x", "x", D.plot.x)}${sp("Lage y", "y", D.plot.y)}
+        <div class="gast"><span>Drehen</span>${[["-15", "−15°"], ["-1", "−1°"], ["1", "+1°"], ["15", "+15°"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxprot" data-k="${k}">${t}</button>`).join("")}</div>
         <div class="gast"><button type="button" class="gab ${D.mit ? "pri" : ""}" data-act="gaxmit" aria-pressed="${!!D.mit}">Inhalt mitnehmen: ${D.mit ? "an" : "aus"}</button></div>
-        <div class="mut" style="font-size:.78rem;margin-top:6px">Ziehe die weißen Griffe an Kanten und Ecken oder das Grundstück selbst. Mit Umschalt kehrt sich „Inhalt mitnehmen“ um. Kleiner als 5 × 5 m oder über einen Baustein hinaus geht nicht.</div>` : "";
-      const props = pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${String(sel.x).replace(".", ",")} / ${String(sel.y).replace(".", ",")} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
+        <div class="mut" style="font-size:.78rem;margin-top:6px">Ziehe Ecken oder Griffe, oder das Grundstück selbst. Tippe eine Kantenlänge an, um sie einzutippen. Mit Umschalt kehrt sich „Inhalt mitnehmen“ um. Zwischen 5 × 5 und 60 × 40 m, 25 bis 2.400 m².</div>` : "";
+      const ang = sel ? gaRd(sel.a || 0) : 0;
+      const props = tool === "m" ? `<div class="gast"><b style="font-size:1rem">Messen</b></div><div class="gainfo2" style="font-size:1.05rem;font-weight:700;color:#38bdf8;margin:6px 0">${this._gaMessInfo()}</div><div class="gast"><button type="button" class="gab" data-act="gaxmclose" ${(D.mess || []).length > 2 ? "" : "disabled"}>${D.messZu ? "Öffnen" : "Schließen"}</button><button type="button" class="gab" data-act="gaxmclr" ${(D.mess || []).length ? "" : "disabled"}>Messung löschen</button></div><div class="mut" style="font-size:.78rem">Messungen werden nicht gespeichert.</div>`
+        : tool === "h" ? '<div class="mut" style="font-size:.84rem">Ziehe die Szene, um die Ansicht zu verschieben. Zoomen mit Mausrad oder Plus und Minus. Der Garten ändert sich dabei nicht.</div>'
+        : pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${F(sel.x)} / ${F(sel.y)} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
+        <div class="gast"><span>Winkel</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}<b>${F(ang)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}</div>
+        <div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
         <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>
-        <div class="gast"><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
-      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
+        <div class="gast"><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
+      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
     }
     const head = edit ? "Garten bauen" : "Garten in 3D";
     const tool = edit ? "" : `${dyn ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>`}${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
-    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8) : GA_SCENE, vb = dyn ? gaVBs(plot, edit ? 8 : 0.6) : "0 0 560 480";
-    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, drehen und anpassen. Das Raster ist 0,1 m. Auch das Grundstück lässt sich vergrößern, verkleinern und verschieben. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 3."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : {}) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
+    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 5."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
       <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
         <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
         <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.49)</b><br><span class="mut">Neuaufbau, Build 3 · Grundstück, Stand 16.12.2026.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.51)</b><br><span class="mut">Neuaufbau, Build 5 · Grundstück als Vieleck, Drehen und Zeichenhilfen, Stand 17.12.2026.</span></div></div>`;
   }
-  /* Grundstück per Plus und Minus: Größe in 0,5-m-Schritten, Lage verschiebt (mit oder ohne Inhalt) */
+  /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
-    const D = this._gaDr, key = k[0], dir = k[1] === "+" ? 1 : -1, pl = D.plot, bx = this._gaBox(D);
-    this._gaSnap(); D.hint = null;
+    const D = this._gaDr, key = k[0], dir = k[1] === "+" ? 1 : -1, pts = D.plot.pts, b = gaBB(pts), bx = this._gaBox(D);
+    D.hint = null;
     if (key === "x" || key === "y") {
-      const nv = Math.min(GA_PPOS, Math.max(-GA_PPOS, this._gaR1(pl[key] + dir * 0.5))), dl = this._gaR1(nv - pl[key]);
-      pl[key] = nv; if (D.mit) for (const e of D.els) e[key] = this._gaR1(e[key] + dl);
+      const lo = -GA_PPOS - b[key], hi = GA_PPOS - (b[key] + (key === "x" ? b.w : b.d)), dl = gaRd(Math.min(hi, Math.max(lo, dir * 0.5)));
+      if (!dl) return;
+      this._gaSnap(); this._gaSet(pts.map((p) => (key === "x" ? [p[0] + dl, p[1]] : [p[0], p[1] + dl])));
+      if (D.mit) for (const e of D.els) e[key] = gaRd(e[key] + dl);
     } else {
+      if (!gaIsRect(pts)) { D.hint = "Breite und Tiefe gelten nur für ein Rechteck. Ziehe bei anderen Formen die Ecken."; this._render(); return; }
       const lo = key === "w" ? GA_PMIN[0] : GA_PMIN[1], hi = key === "w" ? GA_PMAX[0] : GA_PMAX[1];
-      let nv = Math.min(hi, Math.max(lo, this._gaR1(pl[key] + dir * 0.5)));
-      if (bx && dir < 0) { const need = key === "w" ? bx.x1 - pl.x : bx.y1 - pl.y; if (nv < need) { nv = Math.min(pl[key], Math.ceil(need * 10) / 10); D.hint = "Ein Baustein ist im Weg, die Grenze geht nicht weiter."; } }
-      pl[key] = nv;
+      let nv = Math.min(hi, Math.max(lo, gaRd(b[key] + dir * 0.5)));
+      if (bx && dir < 0) { const need = key === "w" ? bx.x1 - b.x : bx.y1 - b.y; if (nv < need) { nv = Math.min(b[key], Math.ceil(need * 100) / 100); D.hint = "Ein Baustein ist im Weg, die Grenze geht nicht weiter."; } }
+      this._gaSnap(); this._gaSet(key === "w" ? gaRect(b.x, b.y, b.x + nv, b.y + b.d) : gaRect(b.x, b.y, b.x + b.w, b.y + nv));
     }
     this._render();
   }
@@ -28563,46 +28881,62 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "gaxglas") { this._gaGlas = !this._gaGlas; this._render(); return; }
     if (a === "gaxedit") {
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }
-      const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL;
-      this._gaDr = { els: JSON.parse(JSON.stringify(src)), plot: { ...((this._gaSaved && this._gaSaved.plot) || GA_PLOT0) }, sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null }; this._render(); return;
+      const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL, sp = this._gaSaved && this._gaSaved.plot;
+      this._gaV = { z: 1, px: 0, py: 0 };
+      this._gaDr = { els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
     }
     if (!D) return;
     const sel = D.els.find((e) => e.id === D.sel);
-    if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._render(); return; }
+    if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._gaV = null; this._render(); return; }
     if (a === "gaxok") {
-      if (D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks"); return; }
-      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: D.plot, ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
-        .then((r) => { this._gaSaved = r; this._gaDr = null; this._render(); })
+      if (gaPlotFehler(D.plot.pts) || D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Das Grundstück oder ein Baustein ist noch nicht in Ordnung (rot)"); return; }
+      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
+        .then((r) => { this._gaSaved = r; this._gaDr = null; this._gaV = null; this._render(); })
         .catch((err) => this._toast("Speichern nicht möglich: " + ((err && err.message) || err)));
       return;
     }
     if (a === "gaxundo" || a === "gaxredo") {
       const from = a === "gaxundo" ? D.hist : D.fut, to = a === "gaxundo" ? D.fut : D.hist;
       if (!from.length) return;
-      to.push(JSON.stringify({ els: D.els, plot: D.plot })); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel)) D.sel = null; D.hint = null; this._render(); return;
+      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
     }
     if (a === "gaxreset") {
       if (!window.confirm("Den Garten auf den Beispielgarten zurücksetzen? Dein gespeicherter Garten wird dabei gelöscht.")) return;
-      this._hass.callWS({ type: "fenster_heizung/garten_reset" }).then(() => { this._gaSaved = null; this._gaDr = null; this._render(); }).catch((err) => this._toast("Zurücksetzen nicht möglich: " + ((err && err.message) || err)));
+      this._hass.callWS({ type: "fenster_heizung/garten_reset" }).then(() => { this._gaSaved = null; this._gaDr = null; this._gaV = null; this._render(); }).catch((err) => this._toast("Zurücksetzen nicht möglich: " + ((err && err.message) || err)));
       return;
     }
+    if (a === "gaxtool") { D.tool = k; D.guides = []; D.dot = null; D.info = k === "m" ? this._gaMessInfo() : ""; this._render(); return; }
+    if (a === "gaxzoom") { if (k === "0") { this._gaV = { z: 1, px: 0, py: 0 }; this._gaRedraw(); } else this._gaZoom(k === "+" ? 1.4 : 1 / 1.4); return; }
+    if (a === "gaxgrid") { this._gaGridV = k; this._gaPrefSet("grid", k); this._render(); return; }
+    if (a === "gaxfang" || a === "gaxhilf") { const key = a === "gaxfang" ? "fang" : "hilf"; this["_gaT_" + key] = !this._gaOn(key); this._gaPrefSet(key, this["_gaT_" + key] ? "1" : "0"); this._render(); return; }
+    if (a === "gaxmclr") { D.mess = []; D.messZu = false; D.info = this._gaMessInfo(); this._render(); return; }
+    if (a === "gaxmclose") { if ((D.mess || []).length > 2) D.messZu = !D.messZu; D.info = this._gaMessInfo(); this._render(); return; }
     if (a === "gaxadd") {
       if (!GA_T[k]) return;
       if (D.els.length >= GA_MAXEL) { this._toast("Es sind höchstens " + GA_MAXEL + " Bausteine möglich"); return; }
       this._gaSnap();
       let id; do { id = "n" + Math.floor(Math.random() * 1e9).toString(36); } while (D.els.some((e) => e.id === id));
       const s = GA_T[k], [x, y] = gaFrei(D.els, k, D.plot);
-      D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], rot: 0, z: 0 }); D.sel = id; this._render(); return;
+      D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], a: 0, z: 0 }); D.sel = id; D.tool = "w"; this._render(); return;
     }
     if (a === "gaxplot") { D.sel = "plot"; this._render(); return; }
     if (a === "gaxmit") { D.mit = !D.mit; this._render(); return; }
     if (a === "gaxpl") { this._gaPlStep(k); return; }
+    if (a === "gaxtpl") { this._gaTpl(k); return; }
+    if (a === "gaxecken") { D.ecken = !D.ecken; D.pc = null; this._render(); return; }
+    if (a === "gaxcdel") {
+      if (D.pc === null || D.pc === undefined || D.plot.pts.length <= GA_ECKEN[0]) return;
+      this._gaSnap(); const pts = D.plot.pts; pts.splice(D.pc, 1); this._gaSet(pts); D.pc = null; this._render(); return;
+    }
+    if (a === "gaxprot") { this._gaPlRot(+k); return; }
     if (!sel) return;
     if (a === "gaxdim") {
       const key = k[0], dir = k[1] === "+" ? 1 : -1, step = key === "h" ? 0.1 : 0.5, old = sel[key];
-      this._gaSnap(); sel[key] = this._gaR1(old + dir * step); this._gaClamp(sel); this._render(); return;
+      this._gaSnap(); sel[key] = gaRd(old + dir * step); this._gaClamp(sel); this._render(); return;
     }
-    if (a === "gaxrot") { this._gaSnap(); const w = sel.w; sel.w = sel.d; sel.d = w; sel.rot = sel.rot === 90 ? 0 : 90; this._gaClamp(sel); this._render(); return; }
+    if (a === "gaxang") { const dl = +k; this._gaSnap(); const v = Math.abs(dl) === 15 ? Math.round(((sel.a || 0) + dl) / 15) * 15 : (sel.a || 0) + dl; sel.a = gaRd((((v % 360) + 360) % 360)); this._gaClamp(sel); this._render(); return; }
+    if (a === "gaxalign") { this._gaAlign(sel); return; }
+    if (a === "gaxrot") { this._gaSnap(); sel.a = gaRd((((sel.a || 0) + 90) % 360)); this._gaClamp(sel); this._render(); return; }
     if (a === "gaxzone") { this._gaSnap(); sel.z = +k; this._render(); return; }
     if (a === "gaxdel") { this._gaSnap(); D.els = D.els.filter((e) => e.id !== sel.id); D.sel = null; this._render(); }
   }
