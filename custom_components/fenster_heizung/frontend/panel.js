@@ -808,7 +808,7 @@ const MV = {
   wp: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b47", "Neues Banner: Außengerät mit drehendem Lüfter und Thermometer, bei Frost Reif und Schnee, Hinweis auf Abtauen"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   ev: { v: "1.1", b: 6, d: "2026-12-17", p: "2026.12.3n14", log: [["1.1", 6, "2026.12.3n14", "Überschuss und „ab Ladestand“ berücksichtigen mehrere Hausspeicher"], ["1.1", 5, "2026.12.3n4", "Ladenachweis wahlweise mit tatsächlichen Stromkosten, mit Erstattung je kWh oder nur mit kWh, als PDF und CSV"], ["1.1", 4, "2026.12.3n3", "Ladestatistik: Eine Ladung über Mitternacht zählt ganz an dem Tag, an dem sie begonnen hat. Kacheln, Balken und Liste zeigen dieselbe Summe"], ["1.1", 3, "2026.12.2n50", "Messwerte der Wallbox als eigene Entitäten für Dashboards und Energie-Dashboard: Ladeleistung, Energie dieser Ladung, Zählerstand, Auto angesteckt"], ["1.1", 2, "2026.12.2n36", "Info „Welche Wallbox passt?“, Warnung bei der HA-Integration „KEBA KeContact“, KEBA-Verbindungstest in den Modul-8-Einstellungen"], ["1.1", 1, "2026.12.2n36", "KEBA KeContact direkt im Heimnetz (UDP), auch SolarEdge EV Charger, BMW, Audi: Freigabe und Ladestrom, gesperrte Wallbox erkennen und freigeben, Hinweis bei zweiter Steuerung"], ["1.0.2", 2, "2026.11.5b10", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Laden, Planung, Statistik)"], ["1.0.2", 1, "2026.11.5b5", "Nicht angekommene Befehle nicht mehr alle 10 s neu senden, Höchststrom der go-e beachten, kein falsches „von Hand umgestellt“, höchstens alle 3 h eine Meldung; „Heute“ zeigt auch Nachtladungen ab gestern (auch in 2026.11.4.6)"], ["1.0.1", 2, "2026.11.4.1", "Kilometer je Tag ohne Sprünge: Lieferte der Kilometer-Sensor tagelang keinen Wert, landete die ganze Strecke auf einem Tag – jetzt wird sie auf die Tage verteilt. Neu: Kilometerstände nachtragen (Statistik › Kilometer & Verbrauch)"], ["1.0", 1, "2026.11.4", "Stabil: Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, go-e und andere Wallboxen, mehrere Fahrzeuge und Gastfahrzeug, Modus beim Anstecken – keine Änderungen gegenüber dem Release-Kandidaten"], ["0.9", 10, "2026.11.4b37", "Release-Kandidat: Modus beim Anstecken je Fahrzeug, Befehls-Rückmeldung (kein „von Hand umgestellt“ mehr bei nicht angekommenem Befehl), veralteter Ladestand mit Schätzung, Diagnose, Einrichtungs-Check erweitert, Entscheidungen bleiben nach Neustart"], ["0.9", 9, "2026.11.4b36", "„Wer lädt gerade?“: Gastfahrzeug oder ein Fahrzeug von Hand wählen (bis zum Abstecken); Gastfahrzeug auch beim Bearbeiten von Ladungen"], ["0.9", 8, "2026.11.4b23", "„Nur mit Karte“ bei offener Zugangskontrolle der go-e: Ladelimit gilt trotzdem (vorher lud die Wallbox ohne Karte ungeregelt bis 100 %); nachts keine Sonne mehr in der Statistik, Sonnenanteil von Hand änderbar"], ["0.9", 7, "2026.11.3", "Laufende Ladung überlebt einen Neustart von Home Assistant, fehlende kWh zuerst der Ladung zurechnen, Hinweis in der Tagesansicht; go-e-Import, mehrere Ladungen bearbeiten, Kosten ändern, Kilometer-Statistik"], ["0.9", 6, "2026.11.3b24", "Carport-Szene näher an der Wirklichkeit: Kabelkanal am Träger, Wechselrichter an der Hauswand, Netzstrom aus dem Haus, Ladekabel vor dem Auto mit Typ-2-Stecker in der Ladeklappe; nach dem Zurückwechseln in die App keine leeren Werte mehr; „Heute“ übersichtlicher"], ["0.9", 5, "2026.11.3b23", "Eine Ladung reicht bis zum Abstecken (kein neuer Eintrag nach Phasenwechsel), getrennte Teile zusammenführen, Ladenachweis als echte PDF-Datei"], ["0.9", 4, "2026.11.3b22", "Überschuss-Balken mit eingestellter Leistung, Start/Stopp mit Restzeit, Überschuss-Vorschau, Abfahrt aus dem Kalender je Fahrzeug (Lab übernommen), Tablet-Wandansicht, Strompreis-Chip, Kilometer & Verbrauch in der Statistik"], ["0.9", 3, "2026.11.3b20", "Laden startete nach einem Stopp nicht wieder (Wallbox meldete „fertig“); Ziel-Etikett bleibt in der Karte"], ["0.9", 2, "2026.11.3b18", "Ladungen bearbeiten: Fahrzeug-Werte rechnen mit, jede Änderung wird angezeigt, „Unbekannt“ zuordnen"], ["0.9", 1, "2026.11.3b17", "Vorabversion: Hausakku nicht ins Auto entladen, Auto vor dem Hausakku, § 14a Dimmen, Anwesenheit, Ladenachweis, Ladungen bearbeiten, Startseite, robuster bei Funkstille und alten Werten"], ["0.8", 1, "2026.11.3b16", "Planung als ein Band mit Satz, Statistik mit Tag/Woche/Monat/Jahr, pro 100 km und je Karte, geschätzter Ladestand ohne Sensor, Sensoren und Ereignis „Ladung beendet“"], ["0.7", 2, "2026.11.3b16", "Autos realistischer gezeichnet: echte Proportionen, Radläufe, Aero-Felgen, LED-Licht, Spiegelungen, Ladeklappe mit Stecker"], ["0.7", 1, "2026.11.3b16", "Neue Optik: Carport-Szene als Banner, Satz-Zeile, Ladeband bis zum Ziel, Kacheln 2.0, Modus-Karten, Heute-Zeitleiste, „Warum gerade so?“, Register „Fahrzeuge“, Handy und Hell"], ["0.6", 1, "2026.11.3b16", "Technik-Stufe: ein Ladeplan aus dem Backend, Sensoren und Aussehen je Fahrzeug, Quellen aus Haus-Werten und Modul 16, andere Wallboxen über Home Assistant, Tests"], ["0.5", 3, "2026.11.2b10", "Nach dem Umschalten der Phasen gilt „fertig“ kurz als Pause, die Ladung läuft weiter; Akkukapazität mit einer Nachkommastelle"], ["0.5", 2, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   wx: { v: "1.1", b: 3, d: "2026-12-17", p: "2026.12.3n14", log: [["1.1", 3, "2026.12.3n14", "Unwetter-Vorsorge nennt den gemeinsamen Ladestand mehrerer Speicher"], ["1.1", 2, "2026.12.2n35", "Lab Wäsche-Wetter nutzt die Messwerte aus Modul 9 (Wetterstation, Regen-Melder)"], ["1.1", 1, "2026.12.2n35", "Wetterstation: Regen-Melder (nass/trocken) für Fenster-Erinnerung bei Regenbeginn und Glätte, Regenmenge in mm für Modul 10"], ["1.0", 4, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, 48 Stunden, Karte), Wetter-Szene als Ruhebild bei einer Warnung"], ["1.0", 3, "2026.11.4b3", "Wetterkarte zeigt Warnungen und Regen wieder"], ["1.0", 2, "2026.11.4b2", "Wetterkarte flackert nicht mehr"], ["1.0", 1, "2026.11.4b1", "Stabil: DWD-Wetterkarte (Warnungen und Regenradar), Rückblick, schneller warnen, Speichern nur bei Änderung, Änderungsverlauf mit Rückgängig, Feinschliff"], ["0.9", 1, "2026.11.3b11", "Vorabversion: Vorsorge (Akku, Auto, Hitzeschutz, Frost), Alarm auf dem Wandtablet, Startseite mit amtlichen Warnungen und Stufen, Sensoren und Ereignis für Automationen, Verlauf mit Filter"], ["0.8", 1, "2026.11.3b11", "48-Stunden-Zeitleiste, Aktionen als Ablaufkarten mit Stufe, Bedingung, Verzögerung und Aussperrschutz, Quittieren, Aussetzen, Knöpfe in der Meldung, Einstellungen mit Reitern"], ["0.7", 1, "2026.11.3b11", "Neue Optik Stufe 1: Wetter-Szene als Banner, Warnkacheln 2.0 mit Bogen, Stufenfarben wie beim DWD, Handy-Ansicht"], ["0.6", 1, "2026.11.3b11", "Stufe 1 der Fertigstellung: alle amtlichen Warnungen mit Vorabinformation, Stufen 1–4, Hagel getrennt, Starkregen in mm/h, Glätte, Wetterquelle wird geprüft"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
-  ga: { v: "0.53", b: 56, d: "2026-12-17", p: "2026.12.3n15", log: [["0.53", 56, "2026.12.3n15", "Neuaufbau Build 7: Wasserfluss durch die Leitungen, Leck, Frost, Tag und Nacht (Probelauf mit Beispielwerten, schaltet nichts). Dazu Zoomen und Verschieben mit zwei Fingern am Tablet und Handy."], ["0.52", 55, "2026.12.3n13", "Neuaufbau Build 6: Leitungen. Bausteine haben benannte Anschlüsse, Leitungen aus Glas werden von Anschluss zu Anschluss gezogen (Regenwasser, Druck, Tropf, Überlauf, DN 16 bis 32, unter oder über der Erde). Prüfung, Stückliste mit Längen und Ebenen Oben/Beides/Unten auch für den eigenen Garten. Schaltet nichts."], ["0.51", 54, "2026.12.3n12", "Neuaufbau Build 4 und 5: Grundstück als Vieleck (Ecken ziehen, hinzufügen, löschen, Vorlagen), Bausteine und Grundstück in jedem Winkel drehen, An Kante ausrichten. Dazu Raster bis 5 cm, Zoom, Fangen, Hilfslinien und Messen. Schaltet nichts."], ["0.49", 52, "2026.12.3n11", "Neuaufbau Build 3: Grundstück. Größe (5 × 5 bis 60 × 40 m) und Lage frei änderbar, per Griffen, Plus/Minus oder Ziehen, mit oder ohne Inhalt. Schaltet nichts."], ["0.48", 51, "2026.12.3n2", "Neuaufbau Build 2: Bauen in 3D. Bausteine setzen, verschieben, drehen, anpassen und speichern (nur Administratoren). Schaltet nichts."], ["0.47", 50, "2026.12.2n91", "Neuaufbau Build 1: 3D-Szene mit Beispielgarten, Wasserglas-Zisterne, Glas-Leitungen und Ebenen Oben/Beides/Unten. Schaltet nichts."], ["0.46", 49, "2026.12.2n90", "Neuaufbau: Inhalt von Modul 10 komplett entfernt."]] },
+  ga: { v: "0.54", b: 57, d: "2026-12-17", p: "2026.12.3n16", log: [["0.54", 57, "2026.12.3n16", "Neuaufbau Build 8: Planbild unterlegen (Foto oder Zeichnung, Maßstab per zwei Punkte, Deckkraft, Drehen, Sperren) und Kreuzungen von Leitungen (Brücke oder tiefer, Prüfung). Datenversion 5. Schaltet nichts."], ["0.53", 56, "2026.12.3n15", "Neuaufbau Build 7: Wasserfluss durch die Leitungen, Leck, Frost, Tag und Nacht (Probelauf mit Beispielwerten, schaltet nichts). Dazu Zoomen und Verschieben mit zwei Fingern am Tablet und Handy."], ["0.52", 55, "2026.12.3n13", "Neuaufbau Build 6: Leitungen. Bausteine haben benannte Anschlüsse, Leitungen aus Glas werden von Anschluss zu Anschluss gezogen (Regenwasser, Druck, Tropf, Überlauf, DN 16 bis 32, unter oder über der Erde). Prüfung, Stückliste mit Längen und Ebenen Oben/Beides/Unten auch für den eigenen Garten. Schaltet nichts."], ["0.51", 54, "2026.12.3n12", "Neuaufbau Build 4 und 5: Grundstück als Vieleck (Ecken ziehen, hinzufügen, löschen, Vorlagen), Bausteine und Grundstück in jedem Winkel drehen, An Kante ausrichten. Dazu Raster bis 5 cm, Zoom, Fangen, Hilfslinien und Messen. Schaltet nichts."], ["0.49", 52, "2026.12.3n11", "Neuaufbau Build 3: Grundstück. Größe (5 × 5 bis 60 × 40 m) und Lage frei änderbar, per Griffen, Plus/Minus oder Ziehen, mit oder ohne Inhalt. Schaltet nichts."], ["0.48", 51, "2026.12.3n2", "Neuaufbau Build 2: Bauen in 3D. Bausteine setzen, verschieben, drehen, anpassen und speichern (nur Administratoren). Schaltet nichts."], ["0.47", 50, "2026.12.2n91", "Neuaufbau Build 1: 3D-Szene mit Beispielgarten, Wasserglas-Zisterne, Glas-Leitungen und Ebenen Oben/Beides/Unten. Schaltet nichts."], ["0.46", 49, "2026.12.2n90", "Neuaufbau: Inhalt von Modul 10 komplett entfernt."]] },
   sf: { v: "1.0", b: 2, d: "2026-11-27", p: "2026.11.5b13", log: [["1.0", 2, "2026.11.5b13", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Übersicht, Melder, Grundriss)"], ["1.0", 1, "2026.11.4", "Stabil: Alarm mit Stufen und „Verstanden“, Melder-Übersicht mit Batterien und Prüfungen, Test am Melder wird erkannt, Grundriss mit Ausgängen, Diagnose und Anleitung – keine Änderungen gegenüber der Testwoche"], ["0.9", 12, "2026.11.4b39", "Testwoche: Stufen mit eigener Melderart, Fehlalarm zählt nicht als Prüfung, Mitteilungen verschwinden am Alarmende, Kontaktperson bekommt Entwarnung, Selbsttest in der Ruhezeit, Diagnose, Anleitung"], ["0.9", 11, "2026.11.4b39", "Quellen-Wächter (eine Meldung, wenn alle Melder einer Quelle ausfallen), Wochen-Selbsttest, Sensoren „nicht erreichbar“ und „Letzter Alarm“, Dienste für Automationen, Abzeichen „Vorab“"], ["0.9", 10, "2026.11.4b21", "Anpassen in der Übersicht, Ereignisse kompakt"], ["0.9", 9, "2026.11.4b20", "Grundriss: Durchgang und Räume mit gestricheltem Rand"], ["0.9", 8, "2026.11.4b19", "Ausgänge im Grundriss selbst markieren: Außentür oder Treppe nach unten"], ["0.9", 7, "2026.11.4b18", "Test per Testknopf wird automatisch eingetragen (Test-Entität oder kurzer Alarm)"], ["0.9", 6, "2026.11.4b17", "Test per Testknopf wird sofort erkannt und eingetragen"], ["0.9", 5, "2026.11.4b16", "Räume im Grundriss mit freier Form: L, T, U und beliebige Ecken"], ["0.9", 4, "2026.11.4b15", "Grundriss-Bearbeiten-Feld und Batterie-Verlauf auf dem Tablet korrigiert"], ["0.9", 3, "2026.11.4b14", "Batterie-Verlauf mit festem Maximum, Einbaudatum als Kalender-Karte statt Monatsrad"], ["0.9", 2, "2026.11.4b13", "Neue Menüstruktur: Reiter Melder, Melder-Seite, Einstellungen mit Bereichs-Reitern, Auswahl-Seiten statt Aufklappmenüs"], ["0.9", 1, "2026.11.4b12", "Vorabversion: Einstellungsfenster und Auswahlmenüs in der neuen Optik"], ["0.8", 5, "2026.11.4b11", "Kein roter Alarm mehr beim Zurückwechseln in die App (Warndienste, Ladephase)"], ["0.8", 4, "2026.11.4b10", "Warndienst-Sensoren (z. B. NINA) lösen keinen Alarm mehr aus"], ["0.8", 3, "2026.11.4b9", "Grundriss 2.0 (Fluchtweg um Wände herum, Maßstab, Abdeckung, Halos, Rückgängig, Mehrfachauswahl), PDF-Dateien über das Teilen-Menü, Anwesenheit wie Modul 6"], ["0.8", 2, "2026.11.4b8", "Alle Reiter in der neuen Optik: Übersicht mit „Als Nächstes“, Grundriss mit Kacheln, Legende und Melderliste, Wartung mit Kennzahlen und Lebensdauer-Karten, Einstellungen mit Sprungleiste"], ["0.8", 1, "2026.11.4b7", "Ausgeschaltete Melder ohne Warnungen (Frage nach langer Funkstille), Alarm mit Stufen und „Verstanden“, Alarm-Ansicht für Handy und Wandtablet, Fehlalarm-Hilfe, Fluchtweg im Grundriss, Sensoren und Ereignis für Automationen"], ["0.7", 1, "2026.11.4b5", "Neue Optik: Haus-Szene im Banner, Kennzahl-Kacheln, Zeitleiste, Melder-Karten 2.0 mit Detailblatt, Wartung mit Jahresband und Batterie-Prognose; Schalter „Karten wie bisher“"], ["0.6", 1, "2026.11.4b5", "Technik: Melder-Ausfall in Sekunden erkannt, Plan und Hintergrundbild in eigenem Speicher, Batterie-Prognose seit dem letzten Tausch mit früher Erinnerung, Schema-Version, Tests"], ["0.5", 4, "2026.11.1b16", "Neue Tag-Aktion „Melder geprüft“ für ein NFC-Tag neben dem Melder"], ["0.5", 3, "2026.11.1b15", "Uhrzeit-Felder aus Stunde und Minute statt Auswahlrad: kein Absturz mehr in der Mac-App von Home Assistant"], ["0.5", 2, "3.0.7.0", "Auswahlfelder klappen nicht mehr von selbst zu, wenn Home Assistant neue Werte meldet"], ["0.5", 1, "3.0.6.5", "Start der Zählung"]] },
   pl: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Pool mit Wellen und Saunahütte, Außentemperatur, PV-Überschuss und Strompreis"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
   bt: { v: "0.1", b: 3, d: "2026-11-27", p: "2026.11.5b15", log: [["0.1", 3, "2026.11.5b15", "Tablet-Modus: passt ohne Scrollen auf eine Seite (Reiter Jetzt, Vorschau, Fahrplan)"], ["0.1", 2, "2026.11.4b48", "Neues Banner: Akku mit Füllstand und PV-Dach, Fluss bei PV-Überschuss, Untergrenze aus Modul 1"], ["0.1", 1, "3.0.6.5", "Start der Zählung"]] },
@@ -823,9 +823,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n15","d":"2026-12-17","t":["Modul 10 · Zwei Finger","Modul 10 · Wasserfluss","Modul 10 · Probelauf"],"c":[]},{"v":"2026.12.3n14","d":"2026-12-17","t":["Haus · Zweiter Speicher","Haus · Gemeinsamer Ladestand","Modul 3 · Batterie"],"c":[]},{"v":"2026.12.3n13","d":"2026-12-17","t":["Modul 10 · Anschlüsse","Modul 10 · Werkzeug „Leitung“","Modul 10 · Leitungsarten"],"c":[]},{"v":"2026.12.3n12","d":"2026-12-17","t":["Modul 10 · Form des Grundstücks","Modul 10 · Drehen","Modul 10 · Zeichenhilfen"],"c":[]},{"v":"2026.12.3n11","d":"2026-12-16","t":["Das Grundstück ist ein eigenes Objekt mit Größe und Lage","Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt …","Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern"],"c":[]},{"v":"2026.12.3n10","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.3n9","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.3n8","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]}];
+const REL = [{"v":"2026.12.3n16","d":"2026-12-17","t":["Modul 10 · Planbild","Modul 10 · Kreuzungen","Datenversion 5"],"c":[]},{"v":"2026.12.3n15","d":"2026-12-17","t":["Modul 10 · Zwei Finger","Modul 10 · Wasserfluss","Modul 10 · Probelauf"],"c":[]},{"v":"2026.12.3n14","d":"2026-12-17","t":["Haus · Zweiter Speicher","Haus · Gemeinsamer Ladestand","Modul 3 · Batterie"],"c":[]},{"v":"2026.12.3n13","d":"2026-12-17","t":["Modul 10 · Anschlüsse","Modul 10 · Werkzeug „Leitung“","Modul 10 · Leitungsarten"],"c":[]},{"v":"2026.12.3n12","d":"2026-12-17","t":["Modul 10 · Form des Grundstücks","Modul 10 · Drehen","Modul 10 · Zeichenhilfen"],"c":[]},{"v":"2026.12.3n11","d":"2026-12-16","t":["Das Grundstück ist ein eigenes Objekt mit Größe und Lage","Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt …","Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern"],"c":[]},{"v":"2026.12.3n10","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.3n9","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.3n15";
+const FE_VER = "2026.12.3n16";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -5346,7 +5346,9 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     r += `<clipPath id="ga_pc"><polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}"/></clipPath><g clip-path="url(#ga_pc)" pointer-events="none">${gaGitter(o.grid === undefined ? 1 : o.grid, vis, bb)}</g>`;
   }
   if (fe) for (const i of fe.bad) r += `<polyline points="${gaPt([[pts[i][0], pts[i][1], 0.03], [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0.03]])}" fill="none" stroke="#ef4444" stroke-width="${4 * sc}" stroke-linecap="round" pointer-events="none"/>`;
-  const pipes = o.pipes || [], pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, o.psel === q.id, sc, edit, o.st && o.st[q.id])).join("");
+  if (o.plan && !o.plan.ue) r += gaPlanSvg(o.plan);
+  if (o.ps && o.ps.length) r += gaMassPunkte(o.ps, sc);
+  const pipes = o.pipes || [], kxs = gaKreuzungen(pipes, els), pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, o.psel === q.id, sc, edit, o.st && o.st[q.id], kxs.filter((k) => k.ueber === q.id))).join("");
   r += `<g class="gaug">${pg("unten")}</g>`;
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
   r += '<g class="gaog">';
@@ -5359,7 +5361,10 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     if (e.t === "haus") r += gaFenster(e, false);
     r += "</g>";
   }
-  r += pg("oben") + "</g>";
+  r += pg("oben");
+  if (o.plan && o.plan.ue) r += gaPlanSvg(o.plan);
+  if (edit) for (const k of kxs) if (!k.ueber) { const [X, Y] = gaP(k.x, k.y, 0.35); r += `<g pointer-events="none"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(8 * sc).toFixed(1)}" fill="#0b1220" fill-opacity=".85" stroke="#fb923c" stroke-width="${(2 * sc).toFixed(1)}"/><text x="${X.toFixed(1)}" y="${(Y + 4 * sc).toFixed(1)}" font-size="${(11 * sc).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fb923c">!</text></g>`; }
+  r += "</g>";
   if (o.dunkel > 0) {
     const v = o.vb || [-300, -300, 2000, 2000];
     r += `<rect x="${(v[0] - 20).toFixed(1)}" y="${(v[1] - 20).toFixed(1)}" width="${(v[2] + 40).toFixed(1)}" height="${(v[3] + 40).toFixed(1)}" fill="#060c2a" fill-opacity="${o.dunkel}" style="mix-blend-mode:multiply" pointer-events="none"/><g class="gaug" pointer-events="none">${pg("unten")}</g>` + els.filter((e) => e.t === "haus").map((e) => gaFenster(e, true)).join("");
@@ -5486,20 +5491,21 @@ const gaGlas = (pts3, art, dn, under, o = {}) => {
   return r;
 };
 /* Eine Leitung als Ganzes (Enden steigen am Anschluss aus der Erde bzw. aus der Wand) */
-const gaPipeSvg = (p, els, sel, sc, edit, fl) => {
+const gaPipeSvg = (p, els, sel, sc, edit, fl, kx) => {
   const pts = gaPipePts(p, els), z = p.lage === "oben" ? GA_ZO : GA_ZU, p3 = [];
   const a = p.a && gaPortOf(els, p.a.el, p.a.p), b = p.b && gaPortOf(els, p.b.el, p.b.p);
   if (a) p3.push([pts[0][0], pts[0][1], 0.02]);
   for (const q of pts) p3.push([q[0], q[1], z]);
   if (b) p3.push([pts[pts.length - 1][0], pts[pts.length - 1][1], 0.02]);
-  let r = `<g data-pg="${p.id}">` + gaGlas(p3, p.art, p.dn, p.lage !== "oben", { sel, st: fl && fl.s, rev: fl && fl.rev });
+  const pb = kx && kx.length ? gaBruecke(p3, kx, p.lage === "oben") : p3;
+  let r = `<g data-pg="${p.id}">` + gaGlas(pb, p.art, p.dn, p.lage !== "oben", { sel, st: fl && fl.s, rev: fl && fl.rev });
   if (fl && (fl.s === "leak" || fl.s === "frost")) {
     let tot = gaPipeLen(pts), h = tot / 2, mx = pts[0][0], my = pts[0][1];
     for (let i = 1; i < pts.length; i++) { const sl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (h <= sl) { const t = sl ? h / sl : 0; mx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t; my = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t; break; } h -= sl; }
     if (fl.s === "leak") { const [X, Y] = gaP(mx, my, 0.02); r += gaEll(mx, my, 0.03, 0.55, "#38bdf8", 'fill-opacity=".6" stroke="#7dd3fc" stroke-opacity=".9" stroke-width="1"') + `<circle cx="${X.toFixed(1)}" cy="${(Y - 8 * sc).toFixed(1)}" r="${(2.4 * sc).toFixed(1)}" fill="#e0f5ff"/><circle cx="${(X + 4 * sc).toFixed(1)}" cy="${(Y - 15 * sc).toFixed(1)}" r="${(1.8 * sc).toFixed(1)}" fill="#e0f5ff"/>`; }
     else { const [X, Y] = gaP(mx, my, p.lage === "oben" ? GA_ZO + 0.3 : 0.3); r += `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="${(15 * sc).toFixed(1)}" text-anchor="middle" fill="#bfe6fb" pointer-events="none">❄</text>`; }
   }
-  if (edit) r += `<polyline points="${gaPt(p3)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
+  if (edit) r += `<polyline points="${gaPt(pb)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
   for (const [i, q] of [[0, a], [pts.length - 1, b]]) if (!q) { const [X, Y] = gaP(pts[i][0], pts[i][1], z); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#0b1220" stroke="#fb923c" stroke-width="${(2.2 * sc).toFixed(1)}" pointer-events="none"/>`; }
   return r + "</g>";
 };
@@ -5556,6 +5562,76 @@ const gaDunkel = (modus, sun, now) => {
   if (modus === "tag") return 0; if (modus === "abend") return 0.28; if (modus === "nacht") return 0.55;
   if (sun && sun.attributes && isFinite(+sun.attributes.elevation)) { const h = +sun.attributes.elevation; return h >= 4 ? 0 : h >= -4 ? 0.28 : 0.55; }
   const h = now.getHours() + now.getMinutes() / 60; return h >= 7.5 && h < 18 ? 0 : (h >= 6 && h < 7.5) || (h >= 18 && h < 20.5) ? 0.28 : 0.55;
+};
+
+/* Build 8: Kreuzungen von Leitungen und Planbild */
+const GA_KREUZ = [["auto", "Automatisch"], ["bruecke", "Brücke"], ["tief", "Tiefer"], ["aus", "Aus"]];
+const GA_PLAN_MAX = 400000;
+const gaSchnitt = (a, b, c, d) => {
+  const rx = b[0] - a[0], ry = b[1] - a[1], qx = d[0] - c[0], qy = d[1] - c[1], det = rx * qy - ry * qx;
+  if (Math.abs(det) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * qy - (c[1] - a[1]) * qx) / det, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / det;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return [a[0] + t * rx, a[1] + t * ry];
+};
+/* Alle Kreuzungen von Leitungen gleicher Lage (wie in garten_logic.py): ueber = Leitung, die drüber oder drunter geht, null = ungelöst */
+const gaKreuzungen = (pipes, els) => {
+  const out = [], P = pipes.map((q) => gaPipePts(q, els));
+  for (let i = 0; i < pipes.length; i++) for (let j = i + 1; j < pipes.length; j++) {
+    const p = pipes[i], q = pipes[j];
+    if ((p.lage === "oben") !== (q.lage === "oben")) continue;
+    const A = P[i], B = P[j], ends = [A[0], A[A.length - 1], B[0], B[B.length - 1]];
+    for (let s = 0; s < A.length - 1; s++) for (let t = 0; t < B.length - 1; t++) {
+      const x = gaSchnitt(A[s], A[s + 1], B[t], B[t + 1]);
+      if (!x || ends.some((e) => Math.hypot(e[0] - x[0], e[1] - x[1]) < 0.05)) continue;
+      let wer = null, mod = p.lage === "oben" ? "bruecke" : "tief";
+      for (const z of [q, p]) { const kr = z.kr || "auto"; if (kr !== "aus") { wer = z.id; if (kr === "bruecke" || kr === "tief") mod = kr; break; } }
+      out.push({ x: Math.round(x[0] * 100) / 100, y: Math.round(x[1] * 100) / 100, a: p.id, b: q.id, ueber: wer, mod });
+    }
+  }
+  return out;
+};
+/* Brücke: die Leitung hebt sich (oder senkt sich) in einem Bogen über die Kreuzung */
+const gaBruecke = (p3, ks, oben) => {
+  let q = p3.slice();
+  for (const k of ks) {
+    const out = [];
+    for (let i = 0; i < q.length; i++) {
+      out.push(q[i]); if (i === q.length - 1) break;
+      const a = q[i], b = q[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      if (L < 1e-6) continue;
+      const t = ((k.x - a[0]) * dx + (k.y - a[1]) * dy) / (L * L), cx = a[0] + dx * t, cy = a[1] + dy * t;
+      if (t <= 0.001 || t >= 0.999 || Math.hypot(k.x - cx, k.y - cy) > 0.06) continue;
+      const w = Math.min(0.55, t * L * 0.9, (1 - t) * L * 0.9), z0 = a[2] + (b[2] - a[2]) * t, dz = k.mod === "tief" ? -0.4 : oben ? 0.5 : 0.3;
+      const at = (u, zz) => [a[0] + (dx / L) * (t * L + u), a[1] + (dy / L) * (t * L + u), zz];
+      out.push(at(-w, z0), at(-w * 0.45, z0 + dz), at(0, z0 + dz), at(w * 0.45, z0 + dz), at(w, z0));
+    }
+    q = out;
+  }
+  return q;
+};
+/* Planbild flach auf dem Boden (Bild 0..1 wird auf die Bodenebene abgebildet) */
+const gaPlanSvg = (pl) => {
+  if (!pl || !pl.img) return "";
+  const a = ((pl.rot || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = pl.w, h = pl.w * (pl.r || 0.75);
+  const W = (u, v) => { const px = (u - 0.5) * w, py = (v - 0.5) * h; return gaP(pl.x + px * c - py * s, pl.y + px * s + py * c, 0.012); };
+  const o = W(0, 0), ux = W(1, 0), uy = W(0, 1);
+  const m = [ux[0] - o[0], ux[1] - o[1], uy[0] - o[0], uy[1] - o[1], o[0], o[1]].map((v) => v.toFixed(3)).join(" ");
+  return `<image href="${pl.img}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" opacity="${pl.op}" transform="matrix(${m})" pointer-events="none"/>`;
+};
+/* Maßstab: zwei Punkte und die echte Länge ergeben die neue Breite; Punkt A bleibt stehen */
+const gaPlanMass = (pl, a, b, real) => {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (!(d > 0.01) || !(real >= 0.1 && real <= 500)) return null;
+  const f = real / d, w = pl.w * f;
+  if (w < 1 || w > 200) return null;
+  return { ...pl, w: Math.round(w * 100) / 100, x: Math.round((a[0] + (pl.x - a[0]) * f) * 100) / 100, y: Math.round((a[1] + (pl.y - a[1]) * f) * 100) / 100 };
+};
+const gaMassPunkte = (ps, sc) => {
+  let r = "";
+  if (ps.length === 2) { const [X1, Y1] = gaP(ps[0][0], ps[0][1], 0.05), [X2, Y2] = gaP(ps[1][0], ps[1][1], 0.05); r += `<line x1="${X1.toFixed(1)}" y1="${Y1.toFixed(1)}" x2="${X2.toFixed(1)}" y2="${Y2.toFixed(1)}" stroke="#fbbf24" stroke-width="${(2.4 * sc).toFixed(1)}" stroke-dasharray="${(6 * sc).toFixed(1)} ${(4 * sc).toFixed(1)}" pointer-events="none"/>`; }
+  ps.forEach((q, i) => { const [X, Y] = gaP(q[0], q[1], 0.05); r += `<g pointer-events="none"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(7 * sc).toFixed(1)}" fill="#0b1220" stroke="#fbbf24" stroke-width="${(2.2 * sc).toFixed(1)}"/><text x="${X.toFixed(1)}" y="${(Y + 3.6 * sc).toFixed(1)}" font-size="${(10 * sc).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fbbf24">${i ? "B" : "A"}</text></g>`; });
+  return r;
 };
 class FensterHeizungPanel extends HTMLElement {
   constructor() {
@@ -10150,6 +10226,7 @@ class FensterHeizungPanel extends HTMLElement {
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.tin) { e.stopImmediatePropagation(); this._tInDone(t); } }, true);
     sr.addEventListener("keydown", (e) => { const t = e.target; if (t && t.dataset && t.dataset.tin && e.key === "Enter") { e.preventDefault(); t.blur(); }
       else if (t && t.getAttribute && t.getAttribute("role") === "button" && t.dataset && t.dataset.act && t.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); } });
+    sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.gapf) { const f = t.files && t.files[0]; t.value = ""; this._gaPlanLoad(f); return; } });
     sr.addEventListener("change", (e) => this._onChange(e.target));
     this._sfxBind(sr);
     if (this._grDragBind) this._grDragBind(sr);
@@ -28784,7 +28861,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const base = gaVB(this._gaPl(), edit ? 8 : 0.6), v = this._gaV || { z: 1, px: 0, py: 0 }, w = base[2] / v.z, h = base[3] / v.z, cx = base[0] + base[2] / 2 + v.px, cy = base[1] + base[3] / 2 + v.py;
     return [cx - w / 2, cy - h / 2, w, h];
   }
-  _gaOpts() { const D = this._gaDr; return { pipes: D.pipes, st: gaFluss(D.els, D.pipes, this._gaSimV()).st, psel: D.sel && String(D.sel).startsWith("p:") ? D.sel.slice(2) : null, pq: D.pq, tool: D.tool, pd: D.pd || null, vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
+  _gaOpts() { const D = this._gaDr; return { pipes: D.pipes, st: gaFluss(D.els, D.pipes, this._gaSimV()).st, psel: D.sel && String(D.sel).startsWith("p:") ? D.sel.slice(2) : null, pq: D.pq, tool: D.tool, pd: D.pd || null, plan: D.plan || null, ps: D.ps || null, vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
   _gaClamp(e) {
     const s = GA_T[e.t], bb = this._gaPl();
     e.w = gaRd(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = gaRd(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = gaRd(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
@@ -28792,7 +28869,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     e.x += Math.max(0, bb.x - x0) - Math.max(0, x1 - (bb.x + bb.w)); e.y += Math.max(0, bb.y - y0) - Math.max(0, y1 - (bb.y + bb.d));
     e.x = gaRd(e.x); e.y = gaRd(e.y);
   }
-  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot, pipes: D.pipes }); }
+  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot, pipes: D.pipes, plan: D.plan ? { ...D.plan, img: undefined } : null }); }
   _gaPush(t) { const D = this._gaDr; D.hist.push(t); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
   _gaSnap() { this._gaPush(this._gaState()); }
   _gaSet(pts) { Object.assign(this._gaDr.plot, gaPlotMk(pts)); }
@@ -28881,6 +28958,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       if (D.tool === "h") { this._gaDrag = { mode: "p", cx: e.clientX, cy: e.clientY, v0: { ...(this._gaV || { z: 1, px: 0, py: 0 }) } }; return; }
       if (D.tool === "m") { if (p) { if (D.messZu) { D.mess = []; D.messZu = false; } D.mess = D.mess || []; D.mess.push(this._gaSnapPt(p, -1)); D.info = this._gaMessInfo(); this._render(); } return; }
       if (D.tool === "l") { this._gaPipeDown(q("[data-port]"), p, e.shiftKey); return; }
+      if (D.ps && p && D.tool === "w") { if (D.ps.length >= 2) D.ps = []; D.ps.push([gaRd(p.x), gaRd(p.y)]); D.info = D.ps.length === 1 ? "Punkt A gesetzt, jetzt Punkt B" : "Echte Länge A bis B eintippen"; this._render(); return; }
+      if (D.pm && D.plan && !D.plan.lock && p && D.tool === "w") { this._gaDrag = { mode: "pn", p, x: D.plan.x, y: D.plan.y, s0: this._gaState(), moved: false }; return; }
       const pqn = q("[data-pq]"), pin = q("[data-pi]"), pgn = q("[data-pipe]");
       if (pqn && p) { const [pid, i] = pqn.dataset.pq.split("|"); D.pq = +i; D.sel = "p:" + pid; this._gaDrag = { mode: "q", id: pid, i: +i, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
       if (pin) { const [pid, i] = pin.dataset.pi.split("|"), pp = D.pipes.find((o) => o.id === pid); if (pp && pp.pts.length < GA_MAXPT) { this._gaSnap(); const pts = gaPipePts(pp, D.els); pp.pts = pts; pp.pts.splice(+i + 1, 0, [gaRd((pts[+i][0] + pts[+i + 1][0]) / 2), gaRd((pts[+i][1] + pts[+i + 1][1]) / 2)]); D.pq = +i + 1; this._gaDrag = { mode: "q", id: pid, i: +i + 1, s0: null, moved: true }; this._gaRedraw(); } return; }
@@ -28912,6 +28991,10 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       const [nx, ny] = this._gaSnapEl(el, dr.x + p.x - dr.p.x, dr.y + p.y - dr.p.y);
       if (!dr.moved) { if (Math.abs(nx - el.x) < 1e-9 && Math.abs(ny - el.y) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
       el.x = nx; el.y = ny; this._gaClamp(el); this._gaMsg(el); this._gaRedraw();
+    } else if (dr.mode === "pn") {
+      if (!D.plan) return; const nx = gaRd(dr.x + p.x - dr.p.x), ny = gaRd(dr.y + p.y - dr.p.y);
+      if (!dr.moved) { if (Math.abs(nx - D.plan.x) < 1e-9 && Math.abs(ny - D.plan.y) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      D.plan.x = Math.min(GA_PPOS, Math.max(-GA_PPOS, nx)); D.plan.y = Math.min(GA_PPOS, Math.max(-GA_PPOS, ny)); this._gaRedraw();
     } else if (dr.mode === "m") {
       const st = this._gaStep(), bb = dr.plot0, ax0 = this._gaQ(p.x - dr.p.x, st), ay0 = this._gaQ(p.y - dr.p.y, st);
       const ax = gaRd(Math.min(GA_PPOS - (bb.x + bb.w), Math.max(-GA_PPOS - bb.x, ax0))), ay = gaRd(Math.min(GA_PPOS - (bb.y + bb.d), Math.max(-GA_PPOS - bb.y, ay0)));
@@ -29028,7 +29111,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _gaSimV() { return this._gaSim || (this._gaSim = { ...GA_SIM0 }); }
   _gaViewOpts(els, pipes) {
     const fl = gaFluss(els, pipes, this._gaSimV()), sun = this._hass && this._hass.states && this._hass.states["sun.sun"];
-    return { pipes, st: fl.st, dunkel: gaDunkel(this._gaTagM || "auto", sun, new Date()), psel: this._gaHi || null };
+    return { pipes, plan: (this._gaSaved && this._gaSaved.plan) || null, st: fl.st, dunkel: gaDunkel(this._gaTagM || "auto", sun, new Date()), psel: this._gaHi || null };
   }
   _gaSimAct(a, k) {
     const m = this._gaSimV();
@@ -29086,7 +29169,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _gaPipeFinish(b, pos) {
     const D = this._gaDr, pd = D.pd; let id; do { id = "l" + Math.floor(Math.random() * 1e9).toString(36); } while (D.pipes.some((q) => q.id === id));
     this._gaSnap(); const pts = pd.pts.map((q) => [gaRd(q[0]), gaRd(q[1])]); if (pos) pts.push([gaRd(pos[0]), gaRd(pos[1])]);
-    D.pipes.push({ id, art: pd.art, dn: pd.dn, lage: pd.lage, pts, a: pd.a, b }); D.pd = null; D.tool = "w"; D.sel = "p:" + id; D.pq = null; D.info = ""; this._render();
+    D.pipes.push({ id, art: pd.art, dn: pd.dn, lage: pd.lage, kr: pd.kr || "auto", pts, a: pd.a, b }); D.pd = null; D.tool = "w"; D.sel = "p:" + id; D.pq = null; D.info = ""; this._render();
   }
   _gaPipeAct(a, k) {
     const D = this._gaDr, c = this._gaPipeCur();
@@ -29105,6 +29188,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     if (a === "gaxpdn") { if (!D.pd) this._gaSnap(); c.dn = +k; this._render(); return true; }
     if (a === "gaxplage") { if (!D.pd) this._gaSnap(); c.lage = k; this._render(); return true; }
+    if (a === "gaxpkr") { if (!D.pd) this._gaSnap(); c.kr = k; this._render(); return true; }
     if (a === "gaxpdel" && !D.pd) { this._gaSnap(); D.pipes = D.pipes.filter((q) => q !== c); D.sel = null; D.pq = null; this._render(); return true; }
     if (a === "gaxpqdel" && !D.pd) { if (D.pq && D.pq > 0 && D.pq < c.pts.length - 1) { this._gaSnap(); c.pts = gaPipePts(c, D.els); c.pts.splice(D.pq, 1); D.pq = null; this._render(); } return true; }
     return true;
@@ -29117,14 +29201,83 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const row = (lbl, act, items, cur) => `<div class="gast"><span>${lbl}</span><div class="gaseg" role="group" aria-label="${lbl}">${items.map(([k, t, en]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" ${en === false ? "disabled" : ""} data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div></div>`;
     const pts = draft ? D.pd.pts : gaPipePts(c, D.els), fe = draft ? [] : gaPipeFehler(c, D.els);
     return `<div class="gast"><b style="font-size:1rem">${draft ? "Leitung ziehen" : "Leitung"}</b><span style="margin-left:auto">${F(Math.round(gaPipeLen(pts) * 100) / 100)} m</span></div>
-      ${row("Art", "gaxpart", Object.keys(GA_ARTEN).map((k) => [k, GA_ARTEN[k][0], ok(k)]), c.art)}${row("Nennweite", "gaxpdn", GA_DN.map((n) => [n, "DN " + n]), c.dn)}${row("Lage", "gaxplage", [["unten", "Unter der Erde"], ["oben", "Oberirdisch"]], c.lage)}
+      ${row("Art", "gaxpart", Object.keys(GA_ARTEN).map((k) => [k, GA_ARTEN[k][0], ok(k)]), c.art)}${row("Nennweite", "gaxpdn", GA_DN.map((n) => [n, "DN " + n]), c.dn)}${row("Lage", "gaxplage", [["unten", "Unter der Erde"], ["oben", "Oberirdisch"]], c.lage)}${row("Kreuzung", "gaxpkr", GA_KREUZ.map(([k, t]) => [k, t]), c.kr || "auto")}
       ${fe.length ? `<div class="gawarn">${fe.join(" · ")}</div>` : ""}
       <div class="gast">${draft ? `<button type="button" class="gab pri" data-act="gaxpend">Ende offen lassen</button><button type="button" class="gab" data-act="gaxpback" ${D.pd.pts.length > 1 ? "" : "disabled"}>Letzter Punkt zurück</button><button type="button" class="gab" data-act="gaxpcancel">Abbrechen</button>` : `<button type="button" class="gab" data-act="gaxpqdel" ${D.pq > 0 && D.pq < c.pts.length - 1 ? "" : "disabled"}>Punkt löschen</button><button type="button" class="gab" data-act="gaxpdel">Leitung löschen</button>`}</div>
       <div class="mut" style="font-size:.78rem;margin-top:6px">${draft ? "Rechtwinklig ist Standard, mit Umschalt geht jeder Winkel." : "Ziehe weiße Punkte, tippe auf ein Plus für einen neuen Punkt."}</div>`;
   }
+  _gaKreuzHinweis(pipes, els) {
+    const ks = gaKreuzungen(pipes, els), bad = ks.filter((k) => !k.ueber).length;
+    return ks.length ? `<div class="gapt" style="margin-top:6px"><span style="margin-left:0">${ks.length} ${ks.length === 1 ? "Kreuzung" : "Kreuzungen"}${bad ? ' · <b style="color:#fb923c">' + bad + " ohne Brücke</b>" : " · alle mit Brücke oder tiefer"}</span></div>` : "";
+  }
+  /* Prüfung: Kreuzungen im Entwurf, ungelöste mit Ort */
+  _gaKreuzCard(D) {
+    const ks = gaKreuzungen(D.pipes, D.els); if (!ks.length) return "";
+    const bad = ks.filter((k) => !k.ueber), F = gaFm;
+    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Kreuzungen</h2><span class="gatag">${ks.length}</span></div><div style="margin-top:8px">${bad.length ? bad.map((k) => `<div class="gawarn">Kreuzung ohne Lösung bei ${F(k.x)} / ${F(k.y)} m. Stelle bei einer der beiden Leitungen „Kreuzung“ auf Automatisch, Brücke oder Tiefer.</div>`).join("") : '<div class="mut" style="font-size:.84rem">Alle Kreuzungen sind gelöst: oberirdisch geht eine Leitung in einem Bogen drüber, unterirdisch tiefer.</div>'}</div></div>`;
+  }
+  /* Karte Planbild (Bearbeiten): Bild wählen, Maßstab, Deckkraft, Drehen, Sperren */
+  _gaPlanCard(D) {
+    const pl = D.plan, F = gaFm, ps = D.ps;
+    const seg2 = (act, items, cur) => `<div class="gaseg" role="group">${items.map(([k, t]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div>`;
+    let h = `<input type="file" accept="image/*" data-gapf="1" style="display:none"><div class="gast"><button type="button" class="gab pri" data-act="gaxbfile">${pl ? "Anderes Bild" : "Bild wählen"}</button>${pl ? '<button type="button" class="gab" data-act="gaxbclr">Entfernen</button>' : ""}</div>`;
+    if (!pl) return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Planbild</h2></div><div style="margin-top:8px">${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Ein Foto oder eine Zeichnung liegt halbtransparent unter dem Garten, zum Nachzeichnen. Es wird verkleinert und mit dem Garten gespeichert.</div></div></div>`;
+    h += `<div class="gast"><span>Breite</span><b>${F(pl.w)} m</b><span style="margin-left:auto">Höhe</span><b>${F(Math.round(pl.w * pl.r * 100) / 100)} m</b></div>
+      <div class="gast"><button type="button" class="gab ${D.pm ? "pri" : ""}" data-act="gaxbm" ${pl.lock ? "disabled" : ""}>Verschieben</button><button type="button" class="gab ${ps ? "pri" : ""}" data-act="gaxbs">Maßstab</button><button type="button" class="gab ${pl.lock ? "pri" : ""}" data-act="gaxblock">Sperren</button><button type="button" class="gab ${pl.ue ? "pri" : ""}" data-act="gaxbue">${pl.ue ? "Über Bausteinen" : "Unter Bausteinen"}</button></div>
+      <div class="gast"><span>Deckkraft</span>${seg2("gaxbop", [[0.2, "20"], [0.4, "40"], [0.55, "55"], [0.75, "75"], [1, "100"]], pl.op)}</div>
+      <div class="gast"><span>Drehen</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxbrot" data-k="${k}">${t}</button>`).join("")}<b>${F(pl.rot || 0)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxbrot" data-k="${k}">${t}</button>`).join("")}</div>`;
+    if (ps) h += `<div class="gast"><span>${ps.length < 2 ? "Setze Punkt " + (ps.length ? "B" : "A") + " in der Szene" : "Länge A–B"}</span>${ps.length === 2 ? `<input type="text" inputmode="decimal" data-gapl="1" placeholder="m" style="width:5.5rem"><button type="button" class="gab pri" data-act="gaxbapply">Übernehmen</button>` : ""}</div>`;
+    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Planbild</h2></div><div style="margin-top:8px">${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Der Plan ist nur eine Hilfe zum Nachzeichnen. Er ändert keine Bausteine.</div></div></div>`;
+  }
+  _gaPlanAct(a, k) {
+    const D = this._gaDr, pl = D.plan;
+    if (a === "gaxbfile") { const f = this.shadowRoot.querySelector("[data-gapf]"); if (f) f.click(); return; }
+    if (a === "gaxbclr") { this._gaSnap(); D.plan = null; D.pm = false; D.ps = null; this._render(); return; }
+    if (!pl) return;
+    if (a === "gaxbm") { D.pm = !D.pm; D.ps = null; D.tool = "w"; D.info = D.pm ? "Plan mit Finger oder Maus verschieben" : ""; this._render(); return; }
+    if (a === "gaxbs") { D.ps = D.ps ? null : []; D.pm = false; D.tool = "w"; D.info = D.ps ? "Zwei Punkte auf eine bekannte Strecke setzen" : ""; this._render(); return; }
+    if (a === "gaxblock") { this._gaSnap(); pl.lock = !pl.lock; if (pl.lock) D.pm = false; this._render(); return; }
+    if (a === "gaxbue") { this._gaSnap(); pl.ue = !pl.ue; this._render(); return; }
+    if (a === "gaxbop") { this._gaSnap(); pl.op = +k; this._render(); return; }
+    if (a === "gaxbrot") { if (pl.lock) return; this._gaSnap(); let r = (pl.rot || 0) + +k; r = ((((r + 180) % 360) + 360) % 360) - 180; pl.rot = Math.round(r * 100) / 100; this._render(); return; }
+    if (a === "gaxbapply") {
+      const inp = this.shadowRoot.querySelector("[data-gapl]"), L = inp ? parseFloat(String(inp.value).replace(",", ".")) : NaN, ps = D.ps;
+      if (!ps || ps.length < 2) return;
+      const n = gaPlanMass(pl, ps[0], ps[1], L);
+      if (!n) { this._toast("Bitte eine Länge zwischen 0,1 und 500 m eingeben. Die Breite des Plans muss danach 1 bis 200 m sein"); return; }
+      this._gaSnap(); D.plan = n; D.ps = null; D.info = ""; this._render();
+    }
+  }
+  /* Bild laden: auf höchstens 1600 Pixel verkleinern und als JPEG so lange schärfen, bis es unter dem Limit liegt */
+  _gaPlanLoad(file) {
+    const D = this._gaDr; if (!D || !file) return;
+    if (!/^image\//.test(file.type || "")) { this._toast("Bitte ein Bild wählen"); return; }
+    const fr = new FileReader();
+    fr.onerror = () => this._toast("Das Bild konnte nicht gelesen werden");
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => this._toast("Das Bild konnte nicht geöffnet werden");
+      im.onload = () => {
+        const W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height; if (!(W0 > 0 && H0 > 0)) { this._toast("Das Bild ist leer"); return; }
+        let mx = 1600, q = 0.8, url = "";
+        for (let i = 0; i < 12; i++) {
+          const k = Math.min(1, mx / Math.max(W0, H0)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(W0 * k)); c.height = Math.max(1, Math.round(H0 * k));
+          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          url = c.toDataURL("image/jpeg", q);
+          if (url.length <= GA_PLAN_MAX - 1000) break;
+          if (q > 0.5) q -= 0.15; else mx = Math.round(mx * 0.8);
+        }
+        if (!url || url.length > GA_PLAN_MAX) { this._toast("Das Bild ist zu groß, auch verkleinert"); return; }
+        const bb = gaBB(D.plot.pts), w = Math.min(200, Math.max(1, gaRd(Math.max(bb.w, 5))));
+        this._gaSnap(); D.planImg = url; D.plan = { img: url, x: gaRd(bb.x + bb.w / 2), y: gaRd(bb.y + bb.d / 2), w, r: Math.round((H0 / W0) * 1000) / 1000, rot: 0, op: 0.55, lock: false, ue: false }; D.ps = []; D.pm = false; D.info = "Maßstab setzen: zwei Punkte auf eine bekannte Strecke"; this._render();
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
   _gaStueckCard(pipes, els) {
     const st = gaStueck(pipes, els), ks = Object.keys(GA_ARTEN).filter((k) => st[k]);
-    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Leitungen</h2><span class="gatag">${pipes.length}</span></div><div style="margin-top:8px">${ks.length ? ks.map((k) => `<div class="gapt"><i style="background:${GA_ARTEN[k][1]}"></i>${GA_ARTEN[k][0]} · ${st[k].n}<span>${gaFm(Math.round(st[k].l * 10) / 10)} m${st[k].off ? " · " + st[k].off + " offen" : ""}</span></div>`).join("") : '<div class="mut" style="font-size:.84rem">Noch keine Leitungen. Mit „Bearbeiten“ und dem Werkzeug „Leitung“ ziehst du welche. Sie schalten nichts.</div>'}</div></div>`;
+    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Leitungen</h2><span class="gatag">${pipes.length}</span></div><div style="margin-top:8px">${ks.length ? ks.map((k) => `<div class="gapt"><i style="background:${GA_ARTEN[k][1]}"></i>${GA_ARTEN[k][0]} · ${st[k].n}<span>${gaFm(Math.round(st[k].l * 10) / 10)} m${st[k].off ? " · " + st[k].off + " offen" : ""}</span></div>`).join("") + this._gaKreuzHinweis(pipes, els) : '<div class="mut" style="font-size:.84rem">Noch keine Leitungen. Mit „Bearbeiten“ und dem Werkzeug „Leitung“ ziehst du welche. Sie schalten nichts.</div>'}</div></div>`;
   }
   _gaPage() {
     this._gaLoad();
@@ -29172,20 +29325,20 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
         <div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
         <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>
         <div class="gast"><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
-      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
+      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>${this._gaPlanCard(D)}${this._gaKreuzCard(D)}`;
     }
     const head = edit ? "Garten bauen" : "Garten in 3D";
     const tool = edit ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
     const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : this._gaViewOpts(els, (sv && sv.pipes) || [])) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
-    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Mit dem Werkzeug „Leitung“ verbindest du Anschlüsse mit Glasleitungen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 7."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Mit dem Werkzeug „Leitung“ verbindest du Anschlüsse mit Glasleitungen. Ein Planbild darunter hilft beim Nachzeichnen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 8."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
       <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
         <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
         <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${dyn ? this._gaStueckCard(sv && sv.pipes || [], els) + this._gaSimCard(els, (sv && sv.pipes) || []) : ""}${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.53)</b><br><span class="mut">Neuaufbau, Build 7 · Wasserfluss, Leck, Frost, Tag und Nacht, Stand 17.12.2026.</span></div></div>`;
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.54)</b><br><span class="mut">Neuaufbau, Build 8 · Planbild und Kreuzungen, Stand 17.12.2026.</span></div></div>`;
   }
   /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
@@ -29210,12 +29363,13 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const D = this._gaDr, k = b.dataset.k;
     if (a === "gaxeb") { this._gaEb = k; this._render(); return; }
     if (a === "gaxsim" || a === "gaxtag" || a === "gaxwarn") { this._gaSimAct(a, k); return; }
+    if (a.startsWith("gaxb") && ["gaxbfile", "gaxbclr", "gaxbm", "gaxbs", "gaxblock", "gaxbue", "gaxbop", "gaxbrot", "gaxbapply"].includes(a)) { if (!D) return; this._gaPlanAct(a, k); return; }
     if (a === "gaxglas") { this._gaGlas = !this._gaGlas; this._render(); return; }
     if (a === "gaxedit") {
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }
       const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL, sp = this._gaSaved && this._gaSaved.plot;
       this._gaV = { z: 1, px: 0, py: 0 };
-      this._gaDr = { pipes: JSON.parse(JSON.stringify((this._gaSaved && this._gaSaved.pipes) || [])), pd: null, pq: null, els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
+      this._gaDr = { plan: this._gaSaved && this._gaSaved.plan ? { ...this._gaSaved.plan } : null, planImg: this._gaSaved && this._gaSaved.plan ? this._gaSaved.plan.img : null, pm: false, ps: null, pipes: JSON.parse(JSON.stringify((this._gaSaved && this._gaSaved.pipes) || [])), pd: null, pq: null, els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
     }
     if (!D) return;
     const sel = D.els.find((e) => e.id === D.sel);
@@ -29223,7 +29377,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "gaxok") {
       if (D.pd) { this._toast("Beende erst die Leitung (Ende offen lassen oder Abbrechen)"); return; }
       if (gaPlotFehler(D.plot.pts) || D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Das Grundstück oder ein Baustein ist noch nicht in Ordnung (rot)"); return; }
-      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, pipes: D.pipes.map((q) => ({ ...q, pts: gaPipePts(q, D.els).map((c) => [gaRd(c[0]), gaRd(c[1])]) })), ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
+      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, plan: D.plan || null, pipes: D.pipes.map((q) => ({ ...q, kr: q.kr || "auto", pts: gaPipePts(q, D.els).map((c) => [gaRd(c[0]), gaRd(c[1])]) })), ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
         .then((r) => { this._gaSaved = r; this._gaDr = null; this._gaV = null; this._render(); })
         .catch((err) => this._toast("Speichern nicht möglich: " + ((err && err.message) || err)));
       return;
@@ -29231,7 +29385,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "gaxundo" || a === "gaxredo") {
       const from = a === "gaxundo" ? D.hist : D.fut, to = a === "gaxundo" ? D.fut : D.hist;
       if (!from.length) return;
-      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; D.pipes = z.pipes || []; D.pd = null; D.pq = null; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel) && !D.pipes.some((q) => "p:" + q.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
+      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; D.pipes = z.pipes || []; D.plan = z.plan ? { ...z.plan, img: (D.plan && D.plan.img) || D.planImg } : null; if (D.plan && !D.plan.img) D.plan = null; D.ps = null; D.pd = null; D.pq = null; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel) && !D.pipes.some((q) => "p:" + q.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
     }
     if (a === "gaxreset") {
       if (!window.confirm("Den Garten auf den Beispielgarten zurücksetzen? Dein gespeicherter Garten wird dabei gelöscht.")) return;
@@ -29252,7 +29406,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       const s = GA_T[k], [x, y] = gaFrei(D.els, k, D.plot);
       D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], a: 0, z: 0 }); D.sel = id; D.tool = "w"; this._render(); return;
     }
-    if (a.startsWith("gaxp") && ["gaxpart", "gaxpdn", "gaxplage", "gaxpdel", "gaxpqdel", "gaxpend", "gaxpback", "gaxpcancel"].includes(a)) { this._gaPipeAct(a, k); return; }
+    if (a.startsWith("gaxp") && ["gaxpart", "gaxpdn", "gaxplage", "gaxpkr", "gaxpdel", "gaxpqdel", "gaxpend", "gaxpback", "gaxpcancel"].includes(a)) { this._gaPipeAct(a, k); return; }
     if (a === "gaxplot") { D.sel = "plot"; this._render(); return; }
     if (a === "gaxmit") { D.mit = !D.mit; this._render(); return; }
     if (a === "gaxpl") { this._gaPlStep(k); return; }

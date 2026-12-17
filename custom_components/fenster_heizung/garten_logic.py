@@ -18,7 +18,7 @@ MIN_ECKEN = 3
 MIN_KANTE = 0.5           # kürzeste Kante in Metern
 FLAECHE_MIN = 25.0        # m²
 FLAECHE_MAX = 2400.0
-VERSION = 4               # Datenversion (4: Leitungen)
+VERSION = 5               # Datenversion (5: Planbild und Kreuzungen)
 
 # Typ: (Breite, Tiefe, Höhe) als Voreinstellung, Minimum und Maximum je Maß, blockierend (darf sich nicht mit anderen überschneiden)
 TYPEN: dict[str, dict[str, Any]] = {
@@ -41,6 +41,10 @@ LAGEN = ("unten", "oben")
 MAX_LEITUNGEN = 200
 MAX_PUNKTE = 40
 MIN_LAENGE = 0.3
+KREUZ = ("auto", "bruecke", "tief", "aus")   # Kreuzung: auto = oberirdisch Brücke, unterirdisch tiefer; aus = nichts, die Prüfung meldet sie
+PLAN_MAX_ZEICHEN = 400_000                   # Planbild als Data-URL, höchstens etwa 300 kB Bild
+PLAN_FORMATE = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")
+BRUECKE_HOEHE = 0.6                          # größte Höhe einer Brücke in Metern
 ANSCHLUESSE: dict[str, dict[str, tuple[str, ...]]] = {
     "haus": {"regenrohr": ("regen",)},
     "zisterne": {"zulauf": ("regen",), "entnahme": ("regen", "druck"), "ueberlauf": ("ueberlauf",)},
@@ -260,6 +264,7 @@ def clean_leitung(raw: Any, els: dict[str, dict[str, Any]]) -> dict[str, Any] | 
     dn = raw.get("dn")
     dn = dn if isinstance(dn, int) and not isinstance(dn, bool) and dn in DN else 25
     lage = raw.get("lage") if raw.get("lage") in LAGEN else "unten"
+    kr = raw.get("kr") if raw.get("kr") in KREUZ else "auto"
     pr = raw.get("pts")
     if not isinstance(pr, list) or not (2 <= len(pr) <= MAX_PUNKTE):
         return None
@@ -268,7 +273,7 @@ def clean_leitung(raw: Any, els: dict[str, dict[str, Any]]) -> dict[str, Any] | 
         if not (isinstance(p, (list, tuple)) and len(p) == 2 and _num(p[0]) is not None and _num(p[1]) is not None):
             return None
         pts.append([_r(p[0], -PLOT_POS, PLOT_POS, 0.0), _r(p[1], -PLOT_POS, PLOT_POS, 0.0)])
-    return {"id": lid, "art": art, "dn": dn, "lage": lage, "pts": pts, "a": _ende(raw.get("a"), els, art), "b": _ende(raw.get("b"), els, art)}
+    return {"id": lid, "art": art, "dn": dn, "lage": lage, "kr": kr, "pts": pts, "a": _ende(raw.get("a"), els, art), "b": _ende(raw.get("b"), els, art)}
 
 
 def clean_leitungen(raw: Any, els: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -293,6 +298,87 @@ def clean_leitungen(raw: Any, els: list[dict[str, Any]]) -> list[dict[str, Any]]
     return out
 
 
+def clean_plan(raw: Any) -> dict[str, Any] | None:
+    """Planbild säubern (Laden, tolerant): ungültig wird zu None. img = Data-URL (JPEG, PNG oder WebP), x/y = Mitte in m, w = Breite in m, r = Höhe/Breite, rot in Grad, op = Deckkraft, lock = gesperrt, ue = über den Bausteinen."""
+    if not isinstance(raw, dict):
+        return None
+    img = raw.get("img")
+    if not isinstance(img, str) or len(img) > PLAN_MAX_ZEICHEN or not img.startswith(PLAN_FORMATE):
+        return None
+    kopf = next(f for f in PLAN_FORMATE if img.startswith(f))
+    if not re.fullmatch(r"[A-Za-z0-9+/=]+", img[len(kopf):]) or len(img) <= len(kopf):
+        return None
+    for k in ("x", "y", "w", "r"):
+        if _num(raw.get(k)) is None:
+            return None
+    rot = _num(raw.get("rot"))
+    op = _num(raw.get("op"))
+    return {
+        "img": img,
+        "x": _r(raw["x"], -PLOT_POS, PLOT_POS, 0.0),
+        "y": _r(raw["y"], -PLOT_POS, PLOT_POS, 0.0),
+        "w": _r(raw["w"], 1.0, 200.0, 20.0),
+        "r": _r(raw["r"], 0.05, 20.0, 0.75),
+        "rot": _r(rot if rot is not None else 0.0, -180.0, 180.0, 0.0),
+        "op": _r(op if op is not None else 0.55, 0.1, 1.0, 0.55),
+        "lock": raw.get("lock") is True,
+        "ue": raw.get("ue") is True,
+    }
+
+
+def pruefe_plan(raw: Any) -> dict[str, Any] | None:
+    """Beim Speichern streng: ein vorhandenes Planbild muss gültig sein und unverändert durch die Säuberung kommen (bis auf Rundung)."""
+    if raw is None:
+        return None
+    c = clean_plan(raw)
+    if c is None:
+        raise GartenFehler("plan", "Das Planbild ist ungültig oder größer als erlaubt")
+    for k in ("x", "y", "w", "r", "rot", "op"):
+        if abs(float(raw[k]) - c[k]) > 0.011 and k not in ("rot", "op"):
+            raise GartenFehler("plan", "Lage oder Größe des Planbilds ist ungültig")
+    return c
+
+
+def _schnitt(a: list[float], b: list[float], c: list[float], d: list[float]) -> list[float] | None:
+    """Schnittpunkt zweier Strecken (echtes Kreuzen), sonst None."""
+    r = (b[0] - a[0], b[1] - a[1])
+    q = (d[0] - c[0], d[1] - c[1])
+    det = r[0] * q[1] - r[1] * q[0]
+    if abs(det) < 1e-9:
+        return None
+    t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / det
+    u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / det
+    if not (0.0 <= t <= 1.0 and 0.0 <= u <= 1.0):
+        return None
+    return [a[0] + t * r[0], a[1] + t * r[1]]
+
+
+def leitungs_kreuzungen(pipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Alle Kreuzungen zwischen Leitungen gleicher Lage. Je Kreuzung: x, y, a, b (Leitungs-IDs, a ist die früher gezeichnete), ueber (ID der Leitung, die drüber oder drunter geht, sonst None = ungelöst) und mod ("bruecke" oder "tief")."""
+    out: list[dict[str, Any]] = []
+    for i, p in enumerate(pipes):
+        for q in pipes[i + 1:]:
+            if p["lage"] != q["lage"]:
+                continue
+            for s in range(len(p["pts"]) - 1):
+                for t in range(len(q["pts"]) - 1):
+                    x = _schnitt(p["pts"][s], p["pts"][s + 1], q["pts"][t], q["pts"][t + 1])
+                    if x is None:
+                        continue
+                    ende = any(math.dist(x, e) < 0.05 for e in (p["pts"][0], p["pts"][-1], q["pts"][0], q["pts"][-1]))
+                    if ende:   # gemeinsamer Endpunkt (Abzweig am Anschluss) ist keine Kreuzung
+                        continue
+                    wer, mod = None, ("bruecke" if p["lage"] == "oben" else "tief")
+                    for z in (q, p):   # die später gezeichnete Leitung quert, sonst die frühere
+                        if z["kr"] != "aus":
+                            wer = z["id"]
+                            if z["kr"] in ("bruecke", "tief"):
+                                mod = z["kr"]
+                            break
+                    out.append({"x": round(x[0], 2), "y": round(x[1], 2), "a": p["id"], "b": q["id"], "ueber": wer, "mod": mod})
+    return out
+
+
 def clean_garten(raw: Any) -> dict[str, Any]:
     """Gespeicherte oder gesendete Gartendaten säubern (für das Laden). Alte Daten ohne Grundstück bekommen 12 × 8,2 m bei (0, 0), alte Rechtecke werden zu vier Ecken."""
     plot = clean_plot(raw.get("plot") if isinstance(raw, dict) else None)
@@ -305,7 +391,8 @@ def clean_garten(raw: Any) -> dict[str, Any]:
             els.append(c)
     rev = raw.get("rev") if isinstance(raw, dict) else 0
     pipes = clean_leitungen(raw.get("pipes") if isinstance(raw, dict) else None, els)
-    return {"v": VERSION, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els, "pipes": pipes}
+    plan = clean_plan(raw.get("plan") if isinstance(raw, dict) else None)
+    return {"v": VERSION, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els, "pipes": pipes, "plan": plan}
 
 
 def pruefe_plot(raw: Any) -> dict[str, Any]:
@@ -358,8 +445,8 @@ def pruefe_leitungen(raw: Any, els: list[dict[str, Any]]) -> list[dict[str, Any]
         c = clean_leitung(r, m)
         if c is None or any(c["id"] == o["id"] for o in out):
             raise GartenFehler("ungueltig", "Eine Leitung ist ungültig oder kommt doppelt vor")
-        if r.get("dn") != c["dn"] or r.get("lage", "unten") != c["lage"]:
-            raise GartenFehler("ungueltig", "Nennweite oder Lage einer Leitung ist ungültig")
+        if r.get("dn") != c["dn"] or r.get("lage", "unten") != c["lage"] or r.get("kr", "auto") != c["kr"]:
+            raise GartenFehler("ungueltig", "Nennweite, Lage oder Kreuzung einer Leitung ist ungültig")
         for k in ("a", "b"):
             if r.get(k) is not None and r[k] != c[k]:
                 raise GartenFehler("anschluss", "Eine Leitung hängt an einem Anschluss, der nicht existiert oder nicht zur Art passt")

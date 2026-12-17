@@ -4,7 +4,7 @@ const dir = process.argv[2];
 const rd = (n) => fs.readFileSync(dir + "/" + n, "utf8");
 const ic = () => "";
 const C = eval(`${rd("03s-garten-szene.js")}\n${rd("03u-garten-3d.js")}\n(class { ${rd("12n-garten.js")} })`);
-const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis, gaPorts, gaPortOf, gaPipePts, gaPipeLen, gaPipeFehler, gaStueck, gaPortUsed, GA_PORTS, gaFluss, gaDunkel, gaFenster, GA_SIM0 })`);
+const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis, gaPorts, gaPortOf, gaPipePts, gaPipeLen, gaPipeFehler, gaStueck, gaPortUsed, GA_PORTS, gaFluss, gaDunkel, gaFenster, GA_SIM0, gaKreuzungen, gaBruecke, gaPlanSvg, gaPlanMass, GA_KREUZ })`);
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const calls = [];
 global.window = { prompt: () => null, confirm: () => true };
@@ -280,7 +280,56 @@ z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0
   w._gaAct("gaxwarn", btn("d")); ok(w._gaHi === "d", "Warnung antippen hebt die Leitung hervor");
 }
 
-// Build 4 bis 7 schalten nichts
+// ===== Build 8: Planbild und Kreuzungen
+{
+  const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
+  const L = (id, pts, lage, kr) => ({ id, art: "druck", dn: 25, lage: lage || "unten", ...(kr ? { kr } : {}), pts, a: null, b: null });
+  let k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]]), L("b", [[3, 0], [3, 5]])], []);
+  ok(k.length === 1 && k[0].x === 3 && k[0].y === 2 && k[0].ueber === "b" && k[0].mod === "tief", "Kreuzung unterirdisch: die spätere geht tiefer");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]], "oben"), L("b", [[3, 0], [3, 5]], "oben")], []); ok(k[0].mod === "bruecke", "oberirdisch: Brücke");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]], "unten", "aus"), L("b", [[3, 0], [3, 5]], "unten", "aus")], []); ok(k.length === 1 && k[0].ueber === null, "beide aus: ungelöst");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]]), L("b", [[3, 0], [3, 5]], "unten", "aus")], []); ok(k[0].ueber === "a", "die frühere übernimmt, wenn die spätere aus ist");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]], "oben"), L("b", [[3, 0], [3, 5]])], []); ok(k.length === 0, "verschiedene Lage kreuzt nicht");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]]), L("b", [[6, 2], [6, 5]])], []); ok(k.length === 0, "gemeinsamer Endpunkt ist keine Kreuzung");
+  k = G.gaKreuzungen([L("a", [[0, 2], [6, 2]]), L("b", [[3, 0], [3, 5]], "unten", "bruecke")], []); ok(k[0].mod === "bruecke", "Kreuz-Vorgabe Brücke gilt");
+  const p3 = [[3, 0, 0.3], [3, 5, 0.3]], up = G.gaBruecke(p3, [{ x: 3, y: 2, mod: "bruecke" }], true), dn = G.gaBruecke(p3, [{ x: 3, y: 2, mod: "tief" }], true);
+  ok(up.length === 7 && Math.max(...up.map((q) => q[2])) >= 0.75 && Math.max(...up.map((q) => q[2])) <= 0.9, "Brücke hebt sich um 0,5 m");
+  ok(Math.min(...dn.map((q) => q[2])) <= -0.05, "tief senkt sich"); ok(!/NaN/.test(JSON.stringify(up)), "Brücke ohne NaN");
+  ok(G.gaBruecke(p3, [{ x: 9, y: 9, mod: "tief" }], true).length === 2, "weit entfernte Kreuzung ändert nichts");
+  const E0 = [], PP = [L("a", [[1, 2], [6, 2]], "oben"), L("b", [[3, 0], [3, 5]], "oben")];
+  const s1 = G.gaSzene(E0, null, true, G.GA_PLOT0, 2, { pipes: PP }); ok(!/NaN|undefined/.test(s1) && !s1.includes(">!<"), "Szene mit Brücke, nichts ungelöst");
+  PP[0].kr = "aus"; PP[1].kr = "aus"; ok(G.gaSzene(E0, null, true, G.GA_PLOT0, 2, { pipes: PP }).includes(">!<"), "ungelöste Kreuzung zeigt ein Ausrufezeichen");
+  ok(!G.gaSzene(E0, null, false, G.GA_PLOT0, 2, { pipes: PP }).includes(">!<"), "Ansicht ohne Marker");
+  // Planbild
+  const pl = { img: IMG, x: 6, y: 4, w: 10, r: 0.75, rot: 20, op: 0.55, lock: false, ue: false }, sv = G.gaPlanSvg(pl);
+  ok(sv.includes("<image") && sv.includes(IMG) && /matrix\(/.test(sv) && !/NaN/.test(sv), "Planbild als Bild mit Matrix"); ok(G.gaPlanSvg(null) === "" && G.gaPlanSvg({ ...pl, img: "" }) === "", "ohne Bild nichts");
+  const u0 = G.gaSzene(E0, null, false, G.GA_PLOT0, 2, { plan: pl, pipes: PP }), u1 = G.gaSzene(E0, null, false, G.GA_PLOT0, 2, { plan: { ...pl, ue: true }, pipes: PP });
+  ok(u0.includes("<image") && u0.indexOf("<image") < u0.indexOf('class="gaug"'), "Plan unter den Bausteinen"); ok(u1.indexOf("<image") > u1.indexOf('class="gaog"'), "Plan über den Bausteinen");
+  ok(G.gaSzene(E0, null, false, G.GA_PLOT0, 2, { plan: pl, ps: [[1, 1], [3, 1]] }).includes(">A<"), "Maßstabspunkte gezeichnet");
+  let n2 = G.gaPlanMass(pl, [0, 0], [4, 0], 8); ok(n2 && n2.w === 20 && n2.x === 12 && n2.y === 8, "Maßstab verdoppelt die Breite, Punkt A bleibt");
+  ok(G.gaPlanMass(pl, [0, 0], [0, 0], 8) === null && G.gaPlanMass(pl, [0, 0], [4, 0], 0) === null && G.gaPlanMass(pl, [0, 0], [0.5, 0], 500) === null, "ungültiger Maßstab abgelehnt");
+  // Oberfläche
+  const b = mk(true); b._gaAct("gaxedit", btn()); const D = b._gaDr;
+  ok(D.plan === null && b._gaPage().includes("Bild wählen") && b._gaPage().includes("Planbild"), "Karte Planbild ohne Bild");
+  D.plan = { ...pl }; D.planImg = IMG; let hh = b._gaPage(); ok(hh.includes("Maßstab") && hh.includes("Verschieben") && hh.includes("Sperren") && hh.includes("Deckkraft"), "Karte Planbild mit Bild");
+  ok(b._gaPage().includes("<image"), "Plan in der Bearbeiten-Szene");
+  b._gaAct("gaxbs", btn()); ok(Array.isArray(D.ps) && D.ps.length === 0 && D.pm === false, "Maßstab-Modus an"); D.ps = [[0, 0], [4, 0]];
+  ok(b._gaPage().includes("data-gapl"), "Eingabe der Länge erscheint"); b.shadowRoot = { querySelector: (q) => (q.includes("gapl") ? { value: "8,0" } : null) };
+  b._gaAct("gaxbapply", btn()); ok(D.plan.w === 20 && D.ps === null, "Maßstab übernommen");
+  b._gaAct("gaxundo", btn()); ok(D.plan && D.plan.w === 10 && D.plan.img === IMG, "Maßstab rückgängig, Bild bleibt");
+  b._gaAct("gaxbop", btn("0.2")); ok(D.plan.op === 0.2, "Deckkraft"); b._gaAct("gaxbrot", btn("15")); ok(D.plan.rot === 35, "Plan drehen");
+  b._gaAct("gaxbrot", btn("150")); ok(D.plan.rot === -175, "Drehung bleibt im Bereich");
+  b._gaAct("gaxbm", btn()); ok(D.pm === true, "Verschieben an"); b._gaAct("gaxblock", btn()); ok(D.plan.lock === true && D.pm === false, "Sperren schaltet Verschieben ab");
+  b._gaAct("gaxbrot", btn("15")); ok(D.plan.rot === -175, "gesperrt dreht nicht"); b._gaAct("gaxblock", btn()); b._gaAct("gaxbue", btn()); ok(D.plan.ue === true, "über Bausteinen");
+  D.pipes = PP.map((q) => ({ ...q, kr: "auto" })); ok(b._gaPage().includes("Kreuzung") , "Kreuzung im Leitungspanel/Hinweis");
+  D.sel = "p:a"; ok(b._gaPage().includes('data-act="gaxpkr"') && b._gaPage().includes("Brücke"), "Leitungspanel mit Kreuzung"); b._gaAct("gaxpkr", btn("tief")); ok(D.pipes[0].kr === "tief", "Kreuzung einstellen");
+  calls.length = 0; b._gaAct("gaxok", btn()); const sv2 = calls.find((c) => /garten_save$/.test(c.type));
+  ok(sv2 && sv2.plan && sv2.plan.img === IMG && sv2.pipes.every((q) => q.kr), "Speichern sendet Plan und Kreuz-Feld");
+  b._gaAct("gaxedit", btn()); b._gaDr.plan = { ...pl }; b._gaDr.planImg = IMG; b._gaAct("gaxbclr", btn()); ok(b._gaDr.plan === null, "Plan entfernen"); b._gaAct("gaxundo", btn()); ok(b._gaDr.plan && b._gaDr.plan.w === 10, "Entfernen rückgängig");
+  const c2 = mk(true); c2._gaSaved = { rev: 1, els: [], plot: null, pipes: PP, plan: pl }; ok(c2._gaPage().includes("<image") && c2._gaPage().includes("Kreuzung"), "Ansicht zeigt gespeicherten Plan und Kreuzungshinweis");
+}
+
+// Build 4 bis 8 schalten nichts
 for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Modul 10 darf nichts schalten");
 ok(calls.every((c) => /garten_(get|save|reset)$/.test(c.type)), "nur Garten-Befehle");
 console.log("ok");

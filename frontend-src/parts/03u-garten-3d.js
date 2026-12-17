@@ -259,7 +259,9 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     r += `<clipPath id="ga_pc"><polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}"/></clipPath><g clip-path="url(#ga_pc)" pointer-events="none">${gaGitter(o.grid === undefined ? 1 : o.grid, vis, bb)}</g>`;
   }
   if (fe) for (const i of fe.bad) r += `<polyline points="${gaPt([[pts[i][0], pts[i][1], 0.03], [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0.03]])}" fill="none" stroke="#ef4444" stroke-width="${4 * sc}" stroke-linecap="round" pointer-events="none"/>`;
-  const pipes = o.pipes || [], pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, o.psel === q.id, sc, edit, o.st && o.st[q.id])).join("");
+  if (o.plan && !o.plan.ue) r += gaPlanSvg(o.plan);
+  if (o.ps && o.ps.length) r += gaMassPunkte(o.ps, sc);
+  const pipes = o.pipes || [], kxs = gaKreuzungen(pipes, els), pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, o.psel === q.id, sc, edit, o.st && o.st[q.id], kxs.filter((k) => k.ueber === q.id))).join("");
   r += `<g class="gaug">${pg("unten")}</g>`;
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
   r += '<g class="gaog">';
@@ -272,7 +274,10 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     if (e.t === "haus") r += gaFenster(e, false);
     r += "</g>";
   }
-  r += pg("oben") + "</g>";
+  r += pg("oben");
+  if (o.plan && o.plan.ue) r += gaPlanSvg(o.plan);
+  if (edit) for (const k of kxs) if (!k.ueber) { const [X, Y] = gaP(k.x, k.y, 0.35); r += `<g pointer-events="none"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(8 * sc).toFixed(1)}" fill="#0b1220" fill-opacity=".85" stroke="#fb923c" stroke-width="${(2 * sc).toFixed(1)}"/><text x="${X.toFixed(1)}" y="${(Y + 4 * sc).toFixed(1)}" font-size="${(11 * sc).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fb923c">!</text></g>`; }
+  r += "</g>";
   if (o.dunkel > 0) {
     const v = o.vb || [-300, -300, 2000, 2000];
     r += `<rect x="${(v[0] - 20).toFixed(1)}" y="${(v[1] - 20).toFixed(1)}" width="${(v[2] + 40).toFixed(1)}" height="${(v[3] + 40).toFixed(1)}" fill="#060c2a" fill-opacity="${o.dunkel}" style="mix-blend-mode:multiply" pointer-events="none"/><g class="gaug" pointer-events="none">${pg("unten")}</g>` + els.filter((e) => e.t === "haus").map((e) => gaFenster(e, true)).join("");
@@ -399,20 +404,21 @@ const gaGlas = (pts3, art, dn, under, o = {}) => {
   return r;
 };
 /* Eine Leitung als Ganzes (Enden steigen am Anschluss aus der Erde bzw. aus der Wand) */
-const gaPipeSvg = (p, els, sel, sc, edit, fl) => {
+const gaPipeSvg = (p, els, sel, sc, edit, fl, kx) => {
   const pts = gaPipePts(p, els), z = p.lage === "oben" ? GA_ZO : GA_ZU, p3 = [];
   const a = p.a && gaPortOf(els, p.a.el, p.a.p), b = p.b && gaPortOf(els, p.b.el, p.b.p);
   if (a) p3.push([pts[0][0], pts[0][1], 0.02]);
   for (const q of pts) p3.push([q[0], q[1], z]);
   if (b) p3.push([pts[pts.length - 1][0], pts[pts.length - 1][1], 0.02]);
-  let r = `<g data-pg="${p.id}">` + gaGlas(p3, p.art, p.dn, p.lage !== "oben", { sel, st: fl && fl.s, rev: fl && fl.rev });
+  const pb = kx && kx.length ? gaBruecke(p3, kx, p.lage === "oben") : p3;
+  let r = `<g data-pg="${p.id}">` + gaGlas(pb, p.art, p.dn, p.lage !== "oben", { sel, st: fl && fl.s, rev: fl && fl.rev });
   if (fl && (fl.s === "leak" || fl.s === "frost")) {
     let tot = gaPipeLen(pts), h = tot / 2, mx = pts[0][0], my = pts[0][1];
     for (let i = 1; i < pts.length; i++) { const sl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (h <= sl) { const t = sl ? h / sl : 0; mx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t; my = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t; break; } h -= sl; }
     if (fl.s === "leak") { const [X, Y] = gaP(mx, my, 0.02); r += gaEll(mx, my, 0.03, 0.55, "#38bdf8", 'fill-opacity=".6" stroke="#7dd3fc" stroke-opacity=".9" stroke-width="1"') + `<circle cx="${X.toFixed(1)}" cy="${(Y - 8 * sc).toFixed(1)}" r="${(2.4 * sc).toFixed(1)}" fill="#e0f5ff"/><circle cx="${(X + 4 * sc).toFixed(1)}" cy="${(Y - 15 * sc).toFixed(1)}" r="${(1.8 * sc).toFixed(1)}" fill="#e0f5ff"/>`; }
     else { const [X, Y] = gaP(mx, my, p.lage === "oben" ? GA_ZO + 0.3 : 0.3); r += `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="${(15 * sc).toFixed(1)}" text-anchor="middle" fill="#bfe6fb" pointer-events="none">❄</text>`; }
   }
-  if (edit) r += `<polyline points="${gaPt(p3)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
+  if (edit) r += `<polyline points="${gaPt(pb)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
   for (const [i, q] of [[0, a], [pts.length - 1, b]]) if (!q) { const [X, Y] = gaP(pts[i][0], pts[i][1], z); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#0b1220" stroke="#fb923c" stroke-width="${(2.2 * sc).toFixed(1)}" pointer-events="none"/>`; }
   return r + "</g>";
 };
@@ -469,4 +475,74 @@ const gaDunkel = (modus, sun, now) => {
   if (modus === "tag") return 0; if (modus === "abend") return 0.28; if (modus === "nacht") return 0.55;
   if (sun && sun.attributes && isFinite(+sun.attributes.elevation)) { const h = +sun.attributes.elevation; return h >= 4 ? 0 : h >= -4 ? 0.28 : 0.55; }
   const h = now.getHours() + now.getMinutes() / 60; return h >= 7.5 && h < 18 ? 0 : (h >= 6 && h < 7.5) || (h >= 18 && h < 20.5) ? 0.28 : 0.55;
+};
+
+/* Build 8: Kreuzungen von Leitungen und Planbild */
+const GA_KREUZ = [["auto", "Automatisch"], ["bruecke", "Brücke"], ["tief", "Tiefer"], ["aus", "Aus"]];
+const GA_PLAN_MAX = 400000;
+const gaSchnitt = (a, b, c, d) => {
+  const rx = b[0] - a[0], ry = b[1] - a[1], qx = d[0] - c[0], qy = d[1] - c[1], det = rx * qy - ry * qx;
+  if (Math.abs(det) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * qy - (c[1] - a[1]) * qx) / det, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / det;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return [a[0] + t * rx, a[1] + t * ry];
+};
+/* Alle Kreuzungen von Leitungen gleicher Lage (wie in garten_logic.py): ueber = Leitung, die drüber oder drunter geht, null = ungelöst */
+const gaKreuzungen = (pipes, els) => {
+  const out = [], P = pipes.map((q) => gaPipePts(q, els));
+  for (let i = 0; i < pipes.length; i++) for (let j = i + 1; j < pipes.length; j++) {
+    const p = pipes[i], q = pipes[j];
+    if ((p.lage === "oben") !== (q.lage === "oben")) continue;
+    const A = P[i], B = P[j], ends = [A[0], A[A.length - 1], B[0], B[B.length - 1]];
+    for (let s = 0; s < A.length - 1; s++) for (let t = 0; t < B.length - 1; t++) {
+      const x = gaSchnitt(A[s], A[s + 1], B[t], B[t + 1]);
+      if (!x || ends.some((e) => Math.hypot(e[0] - x[0], e[1] - x[1]) < 0.05)) continue;
+      let wer = null, mod = p.lage === "oben" ? "bruecke" : "tief";
+      for (const z of [q, p]) { const kr = z.kr || "auto"; if (kr !== "aus") { wer = z.id; if (kr === "bruecke" || kr === "tief") mod = kr; break; } }
+      out.push({ x: Math.round(x[0] * 100) / 100, y: Math.round(x[1] * 100) / 100, a: p.id, b: q.id, ueber: wer, mod });
+    }
+  }
+  return out;
+};
+/* Brücke: die Leitung hebt sich (oder senkt sich) in einem Bogen über die Kreuzung */
+const gaBruecke = (p3, ks, oben) => {
+  let q = p3.slice();
+  for (const k of ks) {
+    const out = [];
+    for (let i = 0; i < q.length; i++) {
+      out.push(q[i]); if (i === q.length - 1) break;
+      const a = q[i], b = q[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      if (L < 1e-6) continue;
+      const t = ((k.x - a[0]) * dx + (k.y - a[1]) * dy) / (L * L), cx = a[0] + dx * t, cy = a[1] + dy * t;
+      if (t <= 0.001 || t >= 0.999 || Math.hypot(k.x - cx, k.y - cy) > 0.06) continue;
+      const w = Math.min(0.55, t * L * 0.9, (1 - t) * L * 0.9), z0 = a[2] + (b[2] - a[2]) * t, dz = k.mod === "tief" ? -0.4 : oben ? 0.5 : 0.3;
+      const at = (u, zz) => [a[0] + (dx / L) * (t * L + u), a[1] + (dy / L) * (t * L + u), zz];
+      out.push(at(-w, z0), at(-w * 0.45, z0 + dz), at(0, z0 + dz), at(w * 0.45, z0 + dz), at(w, z0));
+    }
+    q = out;
+  }
+  return q;
+};
+/* Planbild flach auf dem Boden (Bild 0..1 wird auf die Bodenebene abgebildet) */
+const gaPlanSvg = (pl) => {
+  if (!pl || !pl.img) return "";
+  const a = ((pl.rot || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = pl.w, h = pl.w * (pl.r || 0.75);
+  const W = (u, v) => { const px = (u - 0.5) * w, py = (v - 0.5) * h; return gaP(pl.x + px * c - py * s, pl.y + px * s + py * c, 0.012); };
+  const o = W(0, 0), ux = W(1, 0), uy = W(0, 1);
+  const m = [ux[0] - o[0], ux[1] - o[1], uy[0] - o[0], uy[1] - o[1], o[0], o[1]].map((v) => v.toFixed(3)).join(" ");
+  return `<image href="${pl.img}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" opacity="${pl.op}" transform="matrix(${m})" pointer-events="none"/>`;
+};
+/* Maßstab: zwei Punkte und die echte Länge ergeben die neue Breite; Punkt A bleibt stehen */
+const gaPlanMass = (pl, a, b, real) => {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (!(d > 0.01) || !(real >= 0.1 && real <= 500)) return null;
+  const f = real / d, w = pl.w * f;
+  if (w < 1 || w > 200) return null;
+  return { ...pl, w: Math.round(w * 100) / 100, x: Math.round((a[0] + (pl.x - a[0]) * f) * 100) / 100, y: Math.round((a[1] + (pl.y - a[1]) * f) * 100) / 100 };
+};
+const gaMassPunkte = (ps, sc) => {
+  let r = "";
+  if (ps.length === 2) { const [X1, Y1] = gaP(ps[0][0], ps[0][1], 0.05), [X2, Y2] = gaP(ps[1][0], ps[1][1], 0.05); r += `<line x1="${X1.toFixed(1)}" y1="${Y1.toFixed(1)}" x2="${X2.toFixed(1)}" y2="${Y2.toFixed(1)}" stroke="#fbbf24" stroke-width="${(2.4 * sc).toFixed(1)}" stroke-dasharray="${(6 * sc).toFixed(1)} ${(4 * sc).toFixed(1)}" pointer-events="none"/>`; }
+  ps.forEach((q, i) => { const [X, Y] = gaP(q[0], q[1], 0.05); r += `<g pointer-events="none"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(7 * sc).toFixed(1)}" fill="#0b1220" stroke="#fbbf24" stroke-width="${(2.2 * sc).toFixed(1)}"/><text x="${X.toFixed(1)}" y="${(Y + 3.6 * sc).toFixed(1)}" font-size="${(10 * sc).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fbbf24">${i ? "B" : "A"}</text></g>`; });
+  return r;
 };

@@ -52,7 +52,7 @@ def test_laden_ist_tolerant():
     g = clean_garten({"rev": 3, "els": [el("a"), el("a"), "mist", el("b", t="x")]})
     assert [e["id"] for e in g["els"]] == ["a"] and g["rev"] == 3
     n = clean_garten(None)
-    assert n["v"] == 4 and n["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and n["els"] == []
+    assert n["v"] == 5 and n["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and n["els"] == []
 
 
 def test_speichern_streng():
@@ -165,10 +165,10 @@ def test_ueberlappung_mit_winkel():
 
 def test_alte_daten_werden_umgewandelt():
     g = clean_garten({"v": 2, "rev": 2, "plot": {"x": 3, "y": 4, "w": 20, "d": 10}, "els": [el("a", x=4, y=5, rot=90)]})
-    assert g["v"] == 4 and g["plot"]["pts"] == [[3.0, 4.0], [23.0, 4.0], [23.0, 14.0], [3.0, 14.0]]
+    assert g["v"] == 5 and g["plot"]["pts"] == [[3.0, 4.0], [23.0, 4.0], [23.0, 14.0], [3.0, 14.0]]
     assert g["els"][0]["a"] == 0.0 and g["els"][0]["x"] == 4.0   # Breite und Tiefe waren schon getauscht, der Winkel bleibt 0
     g = clean_garten({"v": 1, "rev": 2, "els": [el("a", x=1, y=1)]})
-    assert g["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and g["v"] == 4 and g["els"][0]["x"] == 1.0
+    assert g["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and g["v"] == 5 and g["els"][0]["x"] == 1.0
     g = clean_garten({"plot": {"pts": FUENFECK}, "els": []})
     assert len(g["plot"]["pts"]) == 5 and g["plot"]["w"] == 18.0
 
@@ -251,9 +251,89 @@ def test_laden_ist_tolerant_bei_leitungen():
     g = clean_garten({"els": ELS, "pipes": [lt("a"), lt("a"), "mist", lt("b", a={"el": "weg", "p": "x"}), lt("c", art="ufo")]})
     assert [p["id"] for p in g["pipes"]] == ["a", "b"] and g["pipes"][1]["a"] is None and g["pipes"][1]["b"] is None   # Zulauf schon belegt: wird offen
     g = clean_garten({"v": 3, "rev": 4, "els": ELS})
-    assert g["v"] == 4 and g["pipes"] == []   # alte Gärten bekommen eine leere Liste
+    assert g["v"] == 5 and g["pipes"] == []   # alte Gärten bekommen eine leere Liste
     assert clean_garten({"els": ELS, "pipes": "x"})["pipes"] == []
 
 
 def test_elementdaten_unveraendert_durch_pipes():
     assert _pruefe(ELS, None)[1]["w"] == 12.0 and _m.laenge([[0, 0], [3, 4]]) == 5.0
+
+
+# ===== Build 8: Planbild und Kreuzungen
+IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ=="
+PLAN = {"img": IMG, "x": 5, "y": 4, "w": 10, "r": 0.75, "rot": 0, "op": 0.55, "lock": False, "ue": False}
+
+
+def _lt(i, art, pts, lage="unten", kr=None):
+    d = {"id": i, "art": art, "dn": 25, "lage": lage, "pts": pts, "a": None, "b": None}
+    if kr:
+        d["kr"] = kr
+    return d
+
+
+def test_datenversion_fuenf():
+    assert _m.VERSION == 5 and _m.clean_garten({"els": ELS})["plan"] is None
+
+
+def test_plan_wird_gesaeubert():
+    c = _m.clean_plan(PLAN)
+    assert c["w"] == 10.0 and c["op"] == 0.55 and c["lock"] is False and c["img"] == IMG
+    assert _m.clean_plan({**PLAN, "op": 9, "rot": 500})["op"] == 1.0
+    assert _m.clean_plan({**PLAN, "rot": 500})["rot"] == 180.0
+
+
+@pytest.mark.parametrize("bad", [None, "x", {}, {**PLAN, "img": "http://x/a.jpg"}, {**PLAN, "img": "data:image/gif;base64,AAAA"}, {**PLAN, "img": "data:image/jpeg;base64,"}, {**PLAN, "img": "data:image/jpeg;base64,<script>"}, {**PLAN, "w": "a"}, {**PLAN, "img": IMG + "A" * 400_000}])
+def test_plan_ungueltig_wird_none(bad):
+    assert _m.clean_plan(bad) is None
+
+
+def test_plan_speichern_streng():
+    assert _m.pruefe_plan(None) is None and _m.pruefe_plan(PLAN)["x"] == 5.0
+    with pytest.raises(_m.GartenFehler) as e:
+        _m.pruefe_plan({**PLAN, "img": "x"})
+    assert e.value.code == "plan"
+
+
+def test_plan_wird_geladen_und_zu_gross_verworfen():
+    assert _m.clean_garten({"els": ELS, "plan": PLAN})["plan"]["w"] == 10.0
+    assert _m.clean_garten({"els": ELS, "plan": {**PLAN, "img": IMG + "A" * 400_000}})["plan"] is None
+
+
+def test_kreuz_feld():
+    els = ELS
+    assert _m.clean_garten({"els": els, "pipes": [_lt("a", "druck", [[0, 0], [3, 0]])]})["pipes"][0]["kr"] == "auto"
+    assert _m.clean_garten({"els": els, "pipes": [_lt("a", "druck", [[0, 0], [3, 0]], kr="tief")]})["pipes"][0]["kr"] == "tief"
+    assert _m.clean_garten({"els": els, "pipes": [_lt("a", "druck", [[0, 0], [3, 0]], kr="quatsch")]})["pipes"][0]["kr"] == "auto"
+    with pytest.raises(_m.GartenFehler):
+        _m.pruefe_leitungen([_lt("a", "druck", [[0, 0], [3, 0]], kr="quatsch")], _pruefe(els, None)[0])
+
+
+def test_kreuzungen_finden():
+    a = _m.clean_leitung(_lt("a", "druck", [[0, 2], [6, 2]]), {})
+    b = _m.clean_leitung(_lt("b", "tropf", [[3, 0], [3, 5]]), {})
+    k = _m.leitungs_kreuzungen([a, b])
+    assert len(k) == 1 and k[0]["x"] == 3.0 and k[0]["y"] == 2.0
+    assert k[0]["ueber"] == "b" and k[0]["mod"] == "tief"          # unterirdisch: querende Leitung geht tiefer
+
+
+def test_kreuzung_oberirdisch_bruecke():
+    a = _m.clean_leitung(_lt("a", "druck", [[0, 2], [6, 2]], "oben"), {})
+    b = _m.clean_leitung(_lt("b", "tropf", [[3, 0], [3, 5]], "oben"), {})
+    assert _m.leitungs_kreuzungen([a, b])[0]["mod"] == "bruecke"
+
+
+def test_kreuzung_aus_bleibt_ungeloest():
+    a = _m.clean_leitung(_lt("a", "druck", [[0, 2], [6, 2]], kr="aus"), {})
+    b = _m.clean_leitung(_lt("b", "tropf", [[3, 0], [3, 5]], kr="aus"), {})
+    assert _m.leitungs_kreuzungen([a, b])[0]["ueber"] is None
+    a2 = _m.clean_leitung(_lt("a", "druck", [[0, 2], [6, 2]]), {})
+    assert _m.leitungs_kreuzungen([a2, b])[0]["ueber"] == "a"       # die frühere übernimmt, wenn die spätere „aus“ ist
+
+
+def test_keine_kreuzung_bei_verschiedener_lage_oder_endpunkt():
+    a = _m.clean_leitung(_lt("a", "druck", [[0, 2], [6, 2]], "oben"), {})
+    b = _m.clean_leitung(_lt("b", "tropf", [[3, 0], [3, 5]]), {})
+    assert _m.leitungs_kreuzungen([a, b]) == []
+    c = _m.clean_leitung(_lt("c", "druck", [[0, 2], [6, 2]]), {})
+    d = _m.clean_leitung(_lt("d", "tropf", [[6, 2], [6, 5]]), {})
+    assert _m.leitungs_kreuzungen([c, d]) == []
