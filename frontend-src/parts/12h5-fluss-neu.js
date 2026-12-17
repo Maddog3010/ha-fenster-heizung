@@ -4,7 +4,7 @@
   _efxNeu(items, hubW, arr, mode) {
     const c = this._efxCfg(), hub = c.hub, mix = this._efMix || { tot: 0 }, f = (w) => this._efxFmtW(Math.abs(w));
     const rank = (x) => (x.n.flow === "supply" ? 0 : 1);
-    const srcs = items.filter((x) => x.src).sort((a, b) => rank(a) - rank(b) || (b.on - a.on)), circ = srcs.slice(0, 3), extra = srcs.slice(3);
+    const srcs = items.filter((x) => x.src).sort((a, b) => rank(a) - rank(b) || (b.on - a.on)), nc = srcs.filter((x) => x.kind === "bat").length > 1 ? 4 : 3, circ = srcs.slice(0, nc), extra = srcs.slice(nc);  /* zwei Speicher: vier Kreise, damit beide oben stehen */
     const cons = items.filter((x) => !x.src), bot = cons.filter((x) => /^bottom/.test(x.p)), side = cons.filter((x) => !/^bottom/.test(x.p));
     const left = side.filter((x) => EF_POS[x.p][0] <= 2), right = side.filter((x) => EF_POS[x.p][0] > 2);
     const bar = mix.tot > 0 ? `<i class="nnb" aria-hidden="true">${EF_MIX.map(([k, , col]) => (mix[k] > 0 ? `<b style="width:${(mix[k] / mix.tot * 100).toFixed(1)}%;background:${col}"></b>` : "")).join("")}</i>` : "";
@@ -38,12 +38,12 @@
       const all = []; for (let i = 0; i < Math.max(left.length, right.length); i++) { if (left[i]) all.push(left[i]); if (right[i]) all.push(right[i]); }
       all.push(...extra, ...bot); const odd = all.length % 2 === 1;
       return `<div class="efneu mob${mode === "wh" ? " wh" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
-      <div class="nnmid"><div class="nnsrc">${circ.map((x) => circle(x)).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
+      <div class="nnmid"><div class="nnsrc${circ.length > 3 ? " vier" : ""}">${circ.map((x) => circle(x)).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
       <div class="nnmg">${all.map((x, i) => `<div class="nnx${odd && i === all.length - 1 ? " wide" : ""}" data-p="${x.p}">${card(x, "m", extra.includes(x) ? "QUELLE" : "")}</div>`).join("")}</div></div>`;
     }
     return `${arr ? `<div class="stowarn" style="margin:0 0 8px">${ic("info", 16)}<span>Anordnen: Pfeile verschieben eine Karte, ⇄ wechselt die Seite. Die Kreise oben ziehst du frei an jede Stelle, ⟲ stellt sie zurück in die Reihe.</span></div>` : ""}<div class="efneu${w ? " wd" : ""}${arr ? " arr" : ""}${circ.some((x) => xyOf(x)) ? " hasfr" : ""}" id="efneu" data-cvd="${c.cvd ? 1 : ""}" style="--nz:${z}"><svg class="eflines" aria-hidden="true"></svg>
       <div class="nncol l">${left.map((x, i) => wrap(card(x, "l"), x, left, i, "l")).join("")}</div>
-      <div class="nnmid"><div class="nnsrc">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
+      <div class="nnmid"><div class="nnsrc${circ.length > 3 ? " vier" : ""}">${circ.map((x, i) => (xyOf(x) ? "" : wrap(circle(x), x, circ, i, "t"))).join("")}</div><div class="nnhub">${this._efxNodeHtml("hub", hub, hubW)}</div><div class="nnhl">${esc(hub.name || "Haus")}${mix.tot > 0 ? " · " + esc(this._efxMixTxt(mix)) : ""}</div></div>
       ${circ.map((x, i) => (xyOf(x) ? wrap(circle(x), x, circ, i, "t") : "")).join("")}
       <div class="nncol r">${right.map((x, i) => wrap(card(x, "r"), x, right, i, "r")).join("")}</div>
       ${bot.length || extra.length ? `<div class="nnbot">${[...extra.map((x) => [x, card(x, "b", "QUELLE")]), ...bot.map((x) => [x, card(x, "b")])].map(([x, h], i, a) => wrap(h, x, a.map((q) => q[0]), i, "b")).join("")}</div>` : ""}</div>`;

@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .speicher import clean_bats, clean_cap, soc_jetzt, soc_sensoren
 from .diag import diag_log
 from .geraete_calc import clean_ev, clean_gs
 from .pvlogic import grid_to_export, soc_allows
@@ -187,6 +188,10 @@ def clean_energy(raw: Any) -> dict[str, Any]:
         "bmode": "two" if raw.get("bmode") == "two" else "one",
         "pvn": _name(raw.get("pvn")),
         "pv2n": _name(raw.get("pv2n")),
+        # Speicher nur, wenn mitgeschickt: ein älteres Fenster kennt sie nicht und darf sie nicht löschen
+        **({"batn": _name(raw["batn"])} if "batn" in raw else {}),
+        **({"bcap": clean_cap(raw["bcap"])} if "bcap" in raw else {}),
+        **({"bats": clean_bats(raw["bats"])} if "bats" in raw else {}),
     }
 
 
@@ -517,12 +522,17 @@ class WasserManager:
         if st.attributes.get("unit_of_measurement") == "kW":
             val *= 1000
         export = grid_to_export(val, pv.get("sign", "export"))
-        soc_st = self.hass.states.get(pv["soc_sensor"]) if pv.get("soc_sensor") else None
-        try:
-            soc = float(soc_st.state) if soc_st is not None else None
-        except (TypeError, ValueError):
-            soc = None
-        soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if pv.get("soc_sensor") else 0, rod_on)
+
+        def num(eid: str) -> float | None:
+            s = self.hass.states.get(eid) if eid else None
+            try:
+                return float(s.state) if s is not None else None
+            except (TypeError, ValueError):
+                return None
+
+        en = (getattr(self.hass.data.get(DOMAIN, {}).get("haus"), "data", None) or {}).get("energy")
+        soc = soc_jetzt(en, pv.get("soc_sensor") or "", num)
+        soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if soc_sensoren(en, pv.get("soc_sensor") or "") else 0, rod_on)
         return export + (self.cfg["pv"]["watt"] if rod_on else 0.0), soc_ok
 
     # ---- Schalten

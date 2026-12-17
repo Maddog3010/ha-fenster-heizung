@@ -37,7 +37,7 @@
     const EB = await this._ebQ(s, e, "hour"), F = (EB && EB.fields) || [], g = (v, k) => v[F.indexOf(k)] || 0;
     ((EB && EB.rows) || []).forEach((r) => { const [y, m, d] = r.d.split("-").map(Number), t = +new Date(y, m - 1, d, r.h), u = g(r.v, "pv") + g(r.v, "bat") + g(r.v, "net"); if (u > 0.01) sh[t] = { f: (g(r.v, "pv") + g(r.v, "bat")) / u, src: "eb" }; });
     const E = this._enState ? this._enState() : null, en = (E && E.ent) || {}, gr = this._enGrid ? this._enGrid() : { ent: "", sign: "export" };
-    const ids = [en.pv, en.pv2, gr.ent, en.bat, en.bchg, en.bdis].filter(Boolean);
+    const ids = [en.pv, en.pv2, gr.ent, ...this._enBatIds()].filter(Boolean);
     if (ids.length && gr.ent && (en.pv || en.pv2)) {
       const r = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: s.toISOString(), end_time: e.toISOString(), statistic_ids: [...new Set(ids)], period: "hour", types: ["mean"] }).catch(() => ({}));
       const kf = (id) => (/^kW$/i.test(((this._hass.states[id] || {}).attributes || {}).unit_of_measurement || "") ? 1000 : 1), T = {};
@@ -45,7 +45,7 @@
       Object.entries(T).forEach(([t, v]) => {
         if (sh[t]) return;
         const pv = Math.max(0, v[en.pv] || 0) + Math.max(0, v[en.pv2] || 0), gv = v[gr.ent] || 0, imp = Math.max(0, gr.sign === "import" ? gv : -gv), exp = Math.max(0, gr.sign === "import" ? -gv : gv);
-        let chg = 0, dis = 0; if (E.bmode === "two") { chg = Math.max(0, v[en.bchg] || 0); dis = Math.max(0, v[en.bdis] || 0); } else { let bb = v[en.bat] || 0; if (E.bsign === "discharge") bb = -bb; chg = Math.max(0, bb); dis = Math.max(0, -bb); }
+        const S = this._enBatSig(), one = this._enBats().length < 2; let chg = 0, dis = 0; S.forEach((x) => { const w = (x.two ? Math.max(0, v[x.id] || 0) : v[x.id] || 0) * x.k; if (w > 0) chg += w; else dis -= w; }); if (!one) { const nt = chg - dis; chg = Math.max(0, nt); dis = Math.max(0, -nt); }
         const pvh = Math.max(0, pv - exp - chg), use = pvh + dis + Math.max(0, imp - Math.max(0, chg - Math.max(0, pv - exp)));
         if (use > 10) sh[t] = { f: Math.min(1, (pvh + dis) / use), src: "st" };
       });

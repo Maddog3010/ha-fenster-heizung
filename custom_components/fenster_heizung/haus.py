@@ -29,6 +29,7 @@ from homeassistant.core import HomeAssistant
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .speicher import clean_bats, clean_cap
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ def _name(v: Any) -> str:
 def default() -> dict[str, Any]:
     return {
         "v": SCHEMA,
-        "energy": {"ent": {k: "" for k in EN_KEYS}, "sign": "export", "bsign": "charge", "bmode": "one", "pvn": "", "pv2n": ""},
+        "energy": {"ent": {k: "" for k in EN_KEYS}, "sign": "export", "bsign": "charge", "bmode": "one", "pvn": "", "pv2n": "", "batn": "", "bcap": 0.0, "bats": []},
         "soc": "",
         "price": {"price": 32.0, "feed": 8.0, "price_mode": "fix", "price_sensor": "", "feed_mode": "fix", "feed_sensor": ""},
         "wx": {"entity": "", "outdoor": "", "wind": "", "official": ""},
@@ -94,6 +95,9 @@ def clean(raw: Any) -> dict[str, Any]:
         "bmode": "two" if e.get("bmode") == "two" else "one",
         "pvn": _name(e.get("pvn")),
         "pv2n": _name(e.get("pv2n")),
+        "batn": _name(e.get("batn")),  # Name und Kapazität (kWh) des ersten Speichers
+        "bcap": clean_cap(e.get("bcap")),
+        "bats": clean_bats(e.get("bats")),  # weitere Speicher, siehe speicher.py
     }
     d["soc"] = _s(r.get("soc"))
     p = r.get("price") if isinstance(r.get("price"), dict) else {}
@@ -313,6 +317,10 @@ def adopt_energy(h: dict[str, Any], en: dict[str, Any]) -> list[str]:
     for k, ok in (("bsign", ("charge", "discharge")), ("bmode", ("one", "two"))):
         if en.get(k) in ok and en[k] != h["energy"][k]:
             h["energy"][k] = en[k]
+            ch.append(k)
+    for k, fn in (("batn", _name), ("bcap", clean_cap), ("bats", clean_bats)):
+        if k in en and fn(en[k]) != h["energy"][k]:  # fehlt der Schlüssel (älteres Fenster), bleiben die Speicher unverändert
+            h["energy"][k] = fn(en[k])
             ch.append(k)
     for k in ("pvn", "pv2n"):
         if k in en and _name(en[k]) != h["energy"][k]:

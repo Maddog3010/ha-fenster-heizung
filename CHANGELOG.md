@@ -2,6 +2,29 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3b9] - 2026-12-17
+
+Beta für 2026.12.3: Zwei Batteriespeicher lassen sich gemeinsam einbinden, zum Beispiel ein DC-Speicher am Hybridwechselrichter und ein AC-gekoppelter.
+
+### Neu
+- **Haus · Zweiter Speicher:** Unter Einstellungen → Haus → Energiequellen gibt es „Zweiten Speicher hinzufügen“ mit Name, Kapazität, Leistung (ein Sensor oder Laden und Entladen getrennt) und Ladestand. Auch der erste Speicher bekommt Name und Kapazität
+- **Haus · Gemeinsamer Ladestand:** Er wird nach Kapazität gewichtet. Fehlt eine Kapazität, gilt der einfache Mittelwert
+- **Modul 3 · Batterie:** Die Übersicht rechnet mit allen Speichern zusammen. Ein Tipp auf die Batterie zeigt jeden Speicher einzeln mit Ladestand, Leistung, geladen und entladen
+- **Modul 19 · Zwei Akkus:** Der Schnellstart legt beide Speicher an, der Akku-Modus gilt je Speicher (neu: „Lädt aus Akku“), der Strom-Reiter nennt die Entladung je Speicher, die Neue Ansicht zeigt vier Kreise
+- **Haus-Energiebuch:** Zählt bei mehreren Speichern geladen und entladen zusätzlich je Speicher
+
+### Geändert
+- **Modul 1, 2, 4, 8 und 9:** Elektroheizer, Luftentfeuchter, Heizstab, Gerätestrom, Wallbox und Unwetter-Vorsorge rechnen mit allen Speichern zusammen. Schwellen wie „erst ab Ladestand“ gelten für den gemeinsamen Ladestand
+- **Messwerk und Coach:** Die Sensoren weiterer Speicher stehen im Messwerk. Der Coach meldet „Akku früh voll“ nur, wenn alle Speicher voll waren
+- **Modul 19 · Akku mit getrennten Sensoren:** Die Kachel zeigt die Leistung auch dann, wenn für „Unten“ nichts gewählt ist
+
+### Behoben
+- **Modul 19 · Herkunft beim Umladen:** Lädt ein Speicher den anderen, zählt dieser Teil nicht mehr als Strom aus dem Akku fürs Haus
+
+### Hinweise
+- Mit nur einem Speicher ändert sich an der Rechnung nichts. Einzelwerte je Speicher gibt es ab der Einrichtung, nicht rückwirkend
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3b8] - 2026-12-16
 
 Beta für 2026.12.3: Tickets lassen sich wieder senden, wenn früher eine Test-Adresse für den Chat eingetragen war.

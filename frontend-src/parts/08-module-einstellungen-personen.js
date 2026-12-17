@@ -15,7 +15,7 @@
       const en = r.modules.energy, E = this._enState(); E.on = s.on.en !== false;
       if (en) {
         const has = Object.values(en.ent || {}).some(Boolean); let mig = false; try { mig = localStorage.getItem("fh_energy_mig") === "1"; } catch (_) { /* Speicher gesperrt */ }
-        if (has || mig) { E.ent = { ...E.ent, ...(en.ent || {}) }; E.sign = en.sign || ""; E.bsign = en.bsign || "charge"; E.bmode = en.bmode === "two" ? "two" : "one"; E.pvn = en.pvn || ""; E.pv2n = en.pv2n || ""; }
+        if (has || mig) { E.ent = { ...E.ent, ...(en.ent || {}) }; E.sign = en.sign || ""; E.bsign = en.bsign || "charge"; E.bmode = en.bmode === "two" ? "two" : "one"; E.pvn = en.pvn || ""; E.pv2n = en.pv2n || ""; E.batn = en.batn || ""; E.bcap = Number(en.bcap) || 0; E.bats = Array.isArray(en.bats) ? en.bats.map((b) => ({ ...b })) : []; }
         else if (Object.values(E.ent).some(Boolean) && this._admin()) { try { localStorage.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } this._mdSave(); }
         else { try { localStorage.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } }
       }
@@ -25,7 +25,7 @@
     s.ww = { ...d, ...c, ent: { ...d.ent, ...(c.ent || {}) }, heat: { ...d.heat, ...(c.heat || {}) }, circ: { ...d.circ, ...(c.circ || {}) }, leg: { ...d.leg, ...(c.leg || {}), last: st.leg_last || null }, pv: { ...d.pv, ...(c.pv || {}) }, boost: !!st.boost, circ5: !!st.circ5, away: !!st.away, info: { want: st.want, leg: !!st.leg_running }, ...keep };
     s.loaded = true;
   }
-  _mdBackup() { const W = this._mdState().ww, ww = JSON.parse(JSON.stringify(W)); ["boost", "circ5", "away", "day", "info"].forEach((k) => delete ww[k]); delete ww.leg.last; const E = this._enState(); return { modules: { on: this._mdState().on, ext: this._mdState().ext, gs: this._gsState(), ev: this._evState(), energy: { ent: E.ent, sign: E.sign || "", bsign: E.bsign, bmode: E.bmode === "two" ? "two" : "one", pvn: E.pvn || "", pv2n: E.pv2n || "" } }, ww }; }
+  _mdBackup() { const W = this._mdState().ww, ww = JSON.parse(JSON.stringify(W)); ["boost", "circ5", "away", "day", "info"].forEach((k) => delete ww[k]); delete ww.leg.last; const E = this._enState(); return { modules: { on: this._mdState().on, ext: this._mdState().ext, gs: this._gsState(), ev: this._evState(), energy: { ent: E.ent, sign: E.sign || "", bsign: E.bsign, bmode: E.bmode === "two" ? "two" : "one", pvn: E.pvn || "", pv2n: E.pv2n || "", batn: E.batn || "", bcap: E.bcap || 0, bats: E.bats || [] } }, ww }; }
   _mdSave() {
     clearTimeout(this._mdT);
     this._mdT = setTimeout(() => {
@@ -84,7 +84,7 @@
     const p = this._pv() || {};
     add("fh", [p.sensor, p.soc_sensor, p.price_mode === "entity" ? p.price_sensor : "", p.feed_mode === "entity" ? p.feed_sensor : ""]);
     if (s.on.ww) add("ww", Object.values(s.ww.ent || {}));
-    if (this._enOn()) { const E = this._enState().ent || {}; add("en", Object.entries(E).filter(([k]) => !["pv", "pv2", "pve", "pve2"].includes(k)).map(([, v]) => v)); }
+    if (this._enOn()) { const E = this._enState().ent || {}; add("en", Object.entries(E).filter(([k]) => !["pv", "pv2", "pve", "pve2"].includes(k)).map(([, v]) => v).concat((this._enState().bats || []).flatMap((b) => (b.mode === "two" ? [b.bchg, b.bdis, b.soc] : [b.bat, b.soc])))); }
     if (s.on.gs !== false) add("gs", (this._gsState().devices || []).map((d) => d.ent));
     return out;
   }
@@ -203,7 +203,7 @@
     return `<div class="sxrow stinfo hsr"><span class="sxi">${ic(icn, 20)}</span><span class="sxt"><b>${ttl}${cid ? this._stHelpBtn(cid) : ""}</b><small>${id ? esc(id) + (note ? " · " + note : "") : esc(empty || "nicht gewählt")}</small></span>${this._hsVal(id, sign)}</div>`;
   }
   _hsEnCheck() {
-    const E = this._enState(), g = this._enGrid(), st = this._hass.states, ids = [E.ent.pv, E.ent.pv2, g.ent, E.ent.house, E.ent.bat, E.ent.bchg, E.ent.bdis, this._pv().soc_sensor].filter(Boolean);
+    const E = this._enState(), g = this._enGrid(), st = this._hass.states, ids = [E.ent.pv, E.ent.pv2, g.ent, E.ent.house, ...this._enBats().flatMap((b) => [b.bat, b.bchg, b.bdis, b.soc]), this._pv().soc_sensor].filter(Boolean);
     const dead = ids.filter((x) => !st[x] || ["unavailable", "unknown"].includes(String(st[x].state)) && !(x === E.ent.pv || x === E.ent.pv2));
     if (!E.ent.pv || !g.ent) return ["wn", "Solar und Netz fehlen noch", "Ohne diese beiden Sensoren rechnen Modul 3, 4 und 8 nicht."];
     if (dead.length) return ["wn", dead.length === 1 ? "1 Sensor liefert keinen Wert" : `${dead.length} Sensoren liefern keinen Wert`, dead.map((x) => esc(this._wzName(x))).join(", ")];
@@ -223,8 +223,10 @@
       return `${use("energy")}${card(`${this._hsRow("sun", esc(nm[0]), E.ent.pv, "", false, "", "haus.energy.ent.pv")}
         ${E.ent.pv2 ? this._hsRow("sun", `Zweite Anlage „${esc(nm[1])}“`, E.ent.pv2, "", false) : ""}
         ${this._hsRow("bolt", "Netz", g.ent, g.sign === "import" ? "Bezug positiv" : "Einspeisung positiv", true, "", "haus.energy.ent.grid")}
-        ${E.bmode === "two" ? this._hsRow("energy", "Batterie lädt", E.ent.bchg, "", false) + this._hsRow("energy", "Batterie entlädt", E.ent.bdis, "", false) : this._hsRow("energy", "Batterie", E.ent.bat, E.bsign === "discharge" ? "Entladen positiv" : "Laden positiv", true, "keine Batterie")}
-        ${this._hsRow("energy", "Ladestand", p.soc_sensor, "", false, "kein Ladestand", "general.pv.soc_sensor")}
+        ${E.bmode === "two" ? this._hsRow("energy", `${esc(this._enBatNm(0))} lädt`, E.ent.bchg, "", false) + this._hsRow("energy", `${esc(this._enBatNm(0))} entlädt`, E.ent.bdis, "", false) : this._hsRow("energy", esc(this._enBatNm(0)), E.ent.bat, E.bsign === "discharge" ? "Entladen positiv" : "Laden positiv", true, "keine Batterie")}
+        ${this._hsRow("energy", (E.bats || []).length ? `Ladestand ${esc(this._enBatNm(0))}` : "Ladestand", p.soc_sensor, (E.bats || []).length && E.bcap ? `${num(E.bcap, 1)} kWh` : "", false, "kein Ladestand", "general.pv.soc_sensor")}
+        ${(E.bats || []).map((b, i) => { const nb = esc(this._enBatNm(i + 1)); return (b.mode === "two" ? this._hsRow("energy", `${nb} lädt`, b.bchg, "", false) + this._hsRow("energy", `${nb} entlädt`, b.bdis, "", false) : this._hsRow("energy", nb, b.bat, b.sign === "discharge" ? "Entladen positiv" : "Laden positiv", true)) + this._hsRow("energy", `Ladestand ${nb}`, b.soc, b.cap ? `${num(b.cap, 1)} kWh` : "", false, "kein Ladestand"); }).join("")}
+        ${(E.bats || []).length && this._enSocAll() != null ? `<div class="sxrow stinfo hsr"><span class="sxi">${ic("total", 20)}</span><span class="sxt"><b>Ladestand gesamt</b><small>${this._enBats().every((b) => b.cap > 0) ? "nach Kapazität gewichtet" : "einfacher Mittelwert, Kapazität fehlt noch"}</small></span><em class="hsv">${num(this._enSocAll(), 0)} %</em></div>` : ""}
         ${this._hsRow("home", "Hausverbrauch", E.ent.house, "", false, "wird aus Solar, Netz und Batterie berechnet", "haus.energy.ent.house")}
         <div class="sxrow stinfo"><span class="sxi">${ic("chart", 20)}</span><span class="sxt"><b>Zähler für Tagessummen</b><small>${cnt ? `${cnt} ${cnt === 1 ? "Zähler" : "Zähler"} gewählt` : "keine, Woche, Monat und Jahr werden aus der Leistung berechnet"}</small></span></div>`)}
         <div class="stck hsck ${ck[0]}"><span class="stdot ${ck[0]}"></span><span class="sxt"><b>${ck[1]}</b>${ck[2] ? `<small>${ck[2]}</small>` : ""}</span></div>

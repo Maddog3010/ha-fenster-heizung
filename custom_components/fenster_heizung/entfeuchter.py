@@ -338,6 +338,7 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 
 from .backup import SafeStore  # noqa: E402
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN, PANEL_URL  # noqa: E402
+from .speicher import gesamt, leistung, liste, soc_jetzt
 
 
 def _fnum(st: Any) -> float | None:
@@ -627,11 +628,9 @@ class EntfeuchterManager:
         if not dev.get("pv_soc"):
             return 0.0
         h = self._haus()
-        soc = _fnum(self.hass.states.get(h.get("soc") or "")) if h.get("soc") else None
+        soc = soc_jetzt(h.get("energy"), h.get("soc") or "", lambda e: _fnum(self.hass.states.get(e)))
         if soc is None or soc < dev["pv_soc"]:
             return 0.0
-        e = h.get("energy") or {}
-        ent = e.get("ent") or {}
 
         def w(eid: str) -> float | None:
             st = self.hass.states.get(eid) if eid else None
@@ -639,13 +638,9 @@ class EntfeuchterManager:
             if v is not None and str((st.attributes or {}).get("unit_of_measurement") or "").lower() == "kw":
                 v *= 1000
             return v
-        if e.get("bmode") == "two":
-            c = w(ent.get("bchg") or "")
-            return max(0.0, c or 0.0)
-        b = w(ent.get("bat") or "")
-        if b is None:
-            return 0.0
-        return max(0.0, -b if e.get("bsign") == "discharge" else b)
+
+        bats = liste(h.get("energy"))
+        return gesamt([leistung(b, w) for b in bats])[0] if bats else 0.0
 
     def _has_action(self, dev: dict[str, Any]) -> bool:
         st = self.hass.states.get(dev["ent"]) if dev["ent"] else None

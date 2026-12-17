@@ -35,7 +35,7 @@
      Energiequellen und E-Auto eingetragenen Ladestände und alle Sensoren, die über „Nie melden“ abgeschaltet wurden. */
   _hzBatSkip() {
     const skip = new Set(this._hzCfg().batoff), add = (e) => { if (e) skip.add(e); };
-    add(this._pv().soc_sensor); add((this._haus || {}).soc);
+    add(this._pv().soc_sensor); add((this._haus || {}).soc); (((this._haus || {}).energy || {}).bats || []).forEach((b) => add(b.soc));
     if (this._mdState().on.ev && !this._wbD) this._wbLoad();
     add((this._evState().ent || {}).soc); (this._wb().vehicles || []).forEach((v) => add((v.ent || {}).soc));
     const E = this._hass.entities || {};

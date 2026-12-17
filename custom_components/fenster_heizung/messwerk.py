@@ -199,6 +199,15 @@ class Messwerk:
                     if sg:
                         t["sug"] = sg  # in Modul 19 schon eingerichtet: im Messwerk mit einem Tipp übernehmen
                     tasks[f"haus.{path}"] = t
+            for b in (hd.get("energy") or {}).get("bats") or []:  # weitere Hausspeicher, gleiche Verwendung wie beim ersten
+                nm = b.get("n") or f"Speicher {b['id'][1:]}"
+                for key in (("bchg", "bdis") if b.get("mode") == "two" else ("bat",)):
+                    if b.get(key):
+                        name, g, unit, uses = HAUS[f"energy.ent.{key}"]
+                        add(f"haus.bats.{b['id']}.{key}", f"{name} · {nm}", g, unit, b[key], uses, "Haus › Energiequellen", "hs:en")
+                if b.get("soc"):
+                    name, g, unit, uses = HAUS["soc"]
+                    add(f"haus.bats.{b['id']}.soc", f"{name} · {nm}", g, unit, b["soc"], uses, "Haus › Energiequellen", "hs:en")
         # Räume (Modul 1)
         for entry in self.hass.config_entries.async_entries(DOMAIN):
             cfg = {**entry.data, **entry.options}

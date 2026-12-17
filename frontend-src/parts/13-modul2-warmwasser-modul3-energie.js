@@ -458,19 +458,26 @@
     const exp = g.sign === "import" ? -gr : gr, bc = b == null ? 0 : b;
     const house = E.ent.house && this._enW(E.ent.house) != null ? this._enW(E.ent.house) : Math.max(0, pv - exp - bc);
     const e = Math.max(0, exp), imp = Math.max(0, -exp), c = Math.max(0, bc), dis = Math.max(0, -bc);
-    const pp = this._enPvParts(); return { pv, pva: pp ? pp.a : pv, pvb: pp && pp.has2 ? pp.b : null, exp: e, imp, house, bc: c, dis, pv2h: Math.min(house, Math.max(0, pv - e - c)), pv2b: c, b2h: dis, g2h: imp, soc: this._soc(), hasBat: b != null };
+    const pp = this._enPvParts(); return { pv, pva: pp ? pp.a : pv, pvb: pp && pp.has2 ? pp.b : null, exp: e, imp, house, bc: c, dis, pv2h: Math.min(house, Math.max(0, pv - e - c)), pv2b: c, b2h: dis, g2h: imp, soc: this._enSocAll(), hasBat: b != null };
   }
-  /* Batterie-Leistung, Laden positiv: ein Sensor mit Vorzeichen oder zwei Sensoren (Laden / Entladen) */
-  _enBatIds() { const E = this._enState(); return E.bmode === "two" ? [E.ent.bchg, E.ent.bdis].filter(Boolean) : [E.ent.bat].filter(Boolean); }
-  _enBatW() {
-    const E = this._enState();
-    if (E.bmode === "two") { const c = E.ent.bchg ? this._enW(E.ent.bchg) : null, d = E.ent.bdis ? this._enW(E.ent.bdis) : null; return c == null && d == null ? null : Math.max(0, c || 0) - Math.max(0, d || 0); }
-    const b = this._enW(E.ent.bat); return b == null ? null : E.bsign === "discharge" ? -b : b;
+  /* Speicher: der erste steht in E.ent (bat/bchg/bdis), weitere in E.bats. Nur Speicher mit Leistungssensor zählen. */
+  _enBats() {
+    const E = this._enState(), f = { id: "b1", mode: E.bmode === "two" ? "two" : "one", sign: E.bsign, bat: E.ent.bat, bchg: E.ent.bchg, bdis: E.ent.bdis, soc: this._pv().soc_sensor || "", cap: Number(E.bcap) || 0 };
+    return [f, ...(E.bats || [])].map((b, i) => ({ ...b, n: this._enBatNm(i) })).filter((b) => (b.mode === "two" ? b.bchg || b.bdis : b.bat));
   }
-  _enBatAt(sb, at, m) {
-    const E = this._enState(); if (E.bmode === "two") { const v = sb.map((l) => at(l, m)); if (v.every((x) => x == null)) return null; const c = E.ent.bchg ? v[0] : 0, d = E.ent.bdis ? v[E.ent.bchg ? 1 : 0] : 0; return Math.max(0, c || 0) - Math.max(0, d || 0); }
-    const b = at(sb[0], m); return b == null ? null : E.bsign === "discharge" ? -b : b;
-  }
+  _enBatNm(i) { const E = this._enState(), multi = (E.bats || []).length > 0; return i ? (E.bats[i - 1] || {}).n || `Speicher ${i + 1}` : E.batn || (multi ? "Speicher 1" : "Batterie"); }
+  /* Leistungssensoren aller Speicher mit Richtung: +1 = positiver Wert lädt, −1 = positiver Wert entlädt; two = eigener Sensor je Richtung */
+  _enBatSig() { return this._enBats().flatMap((b) => (b.mode === "two" ? [b.bchg && { id: b.bchg, k: 1, two: true }, b.bdis && { id: b.bdis, k: -1, two: true }].filter(Boolean) : [{ id: b.bat, k: b.sign === "discharge" ? -1 : 1 }])); }
+  _enBatIds() { return this._enBatSig().map((x) => x.id); }
+  _enBatSum(sig, v) { if (!v.length || v.every((x) => x == null)) return null; return sig.reduce((a, x, i) => a + (x.two ? Math.max(0, v[i] || 0) : v[i] || 0) * x.k, 0); }
+  /* Batterie-Leistung in W, Laden positiv. Alle Speicher zusammen; lädt einer den anderen, hebt sich das auf. */
+  _enBatW() { const s = this._enBatSig(); return this._enBatSum(s, s.map((x) => this._enW(x.id))); }
+  _enBat1W(b) { const s = b.mode === "two" ? [b.bchg && { id: b.bchg, k: 1, two: true }, b.bdis && { id: b.bdis, k: -1, two: true }].filter(Boolean) : [{ id: b.bat, k: b.sign === "discharge" ? -1 : 1 }]; return this._enBatSum(s, s.map((x) => this._enW(x.id))); }
+  _enBatAt(sb, at, m) { const s = this._enBatSig(); return this._enBatSum(s, sb.map((l) => at(l, m))); }
+  _enPct(id) { const st = id && this._hass.states[id], v = st ? parseFloat(st.state) : NaN; return isFinite(v) ? v : null; }
+  /* Gemeinsamer Ladestand: nach Kapazität gewichtet, ohne Kapazitäten einfacher Mittelwert (wie speicher.py) */
+  _enSocOf(l) { if (!l.length || l.some((x) => x[0] == null)) return null; const w = l.every((x) => x[1] > 0), t = w ? l.reduce((a, x) => a + x[1], 0) : l.length; return l.reduce((a, x) => a + x[0] * (w ? x[1] : 1), 0) / t; }
+  _enSocAll() { const E = this._enState(), X = (E.bats || []).filter((b) => b.soc), s1 = this._pv().soc_sensor; return !X.length ? this._soc1() : this._enSocOf([...(s1 ? [[this._enPct(s1), Number(E.bcap) || 0]] : []), ...X.map((b) => [this._enPct(b.soc), Number(b.cap) || 0])]); }
   /* ---- Zeitraum ---- */
   _enPer(shift = 0) {
     const E = this._enState(), now = new Date(), o = (E.off || 0) + shift, y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
@@ -588,7 +595,7 @@
     if (out.imp && !E.ent.imp) out.imp.sg = g.sign;
     if (out.exp && !E.ent.exp) out.exp.sg = g.sign;
     /* Batterie nur aus Leistungs-Mittelwerten (für „aus Batterie“ im Balkendiagramm) */
-    this._enBatIds().forEach((id, i) => { const k = this._enKind(id); if (k && k.t === "p") out["bat" + i] = { id, ...k, part: "bat", bi: i }; });
+    this._enBatSig().forEach((x, i) => { const k = this._enKind(x.id); if (k && k.t === "p") out["bat" + i] = { id: x.id, ...k, part: "bat", dir: x.k, two: !!x.two }; });
     return out;
   }
   _enNote() {
@@ -603,7 +610,7 @@
   }
   /* Summen je Abschnitt (Stunde, Tag oder Monat) aus der Langzeitstatistik */
   _enBk(R0) {
-    const H = this._enH, R = R0 || H.res || {}, n = R0 ? R0.n : H.n, u = R0 ? R0.u : H.u, st = R0 ? R0.start : H.start, src = this._enSrc(), E = this._enState();
+    const H = this._enH, R = R0 || H.res || {}, n = R0 ? R0.n : H.n, u = R0 ? R0.u : H.u, st = R0 ? R0.start : H.start, src = this._enSrc();
     const hp = (R.pw === "day" ? 24 : 1), d0 = new Date(st), out = [];
     const ix = (ts) => { const d = new Date(typeof ts === "number" ? ts : Date.parse(ts)); return u === "m" ? (d.getFullYear() - d0.getFullYear()) * 12 + d.getMonth() - d0.getMonth() : u === "h" ? Math.floor((d - d0) / 36e5) : Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d0.getFullYear(), d0.getMonth(), d0.getDate())) / 864e5); };
     this._enEbN = 0;
@@ -615,8 +622,7 @@
         const i = u === "h" || hp === 1 ? ix(x.start) : ix(x.start); if (!out[i] || !isFinite(x.mean)) return;
         let w = x.mean * s.k, kwh;
         if (s.part === "bat") {
-          if (E.bmode === "two") { kwh = Math.max(0, w) * hp / 1000; if (s.bi === 0 && E.ent.bchg) out[i].bchg += kwh; else out[i].bdis += kwh; }
-          else { if (E.bsign === "discharge") w = -w; kwh = Math.abs(w) * hp / 1000; if (w > 0) out[i].bchg += kwh; else out[i].bdis += kwh; }
+          w = (s.two ? Math.max(0, w) : w) * s.dir; kwh = Math.abs(w) * hp / 1000; if (w > 0) out[i].bchg += kwh; else out[i].bdis += kwh;
           return;
         }
         if (s.sg) w = s.part === "exp" ? (s.sg === "import" ? -w : w) : (s.sg === "import" ? w : -w);
@@ -852,6 +858,9 @@
     else if (a === "ensok") { this._enChk = { ...(this._enChk || {}), [k]: Date.now() }; this._renderModal(); }
     else if (a === "ensbm") { E.bmode = k === "two" ? "two" : "one"; this._pkId = null; this._enH = null; this._enSave(true); this._renderModal(); }
     else if (a === "ensbs") { E.bsign = k; this._enSave(true); this._renderModal(); }
+    else if (a === "ensbadd") { const B = E.bats || [], id = ["b2", "b3", "b4"].find((x) => !B.some((b) => b.id === x)); if (!id) return; E.bats = [...B, { id, n: "", mode: "one", sign: "charge", bat: "", bchg: "", bdis: "", soc: "", cap: 0 }]; this._pkId = null; this._enSave(true); this._renderModal(); }
+    else if (a === "ensbdel") { if (this._enBDel !== k) { this._enBDel = k; this._renderModal(); return; } this._enBDel = null; E.bats = (E.bats || []).filter((x) => x.id !== k); this._pkId = null; this._enH = null; this._enSave(true); this._renderModal(); }
+    else if (a === "ensbx") { const x = (E.bats || []).find((y) => y.id === b.dataset.b); if (!x) return; x[b.dataset.f2] = k; this._pkId = null; this._enH = null; this._enSave(true); this._renderModal(); }
     else if (a === "ensring") { E.ring = k === "now" ? "now" : "aut"; this._enSave(); this._renderModal(); this._render(); }
     else if (a === "enscmp") { E.cmp = k === "off" ? "off" : "prev"; this._enH = null; this._enSave(); this._renderModal(); this._render(); }
   }
@@ -872,6 +881,12 @@
       if (/^\d{4}$/.test(y)) L.m3.since = `${y}-${String(mo).padStart(2, "0")}`; else delete L.m3.since;
       this._m3PigD = null; this._saveLayout(); this._render(); return true; }
     if (f === "enm3cost" || f === "enm3since") { const L = this._cfg.layout, v = String(t.value || "").trim(); L.m3 = { ...(L.m3 || {}) }; if (f === "enm3cost") { const n = parseFloat(v.replace(",", ".")); if (isFinite(n) && n > 0) L.m3.cost = Math.round(Math.min(1e6, n)); else delete L.m3.cost; } else if (/^\d{4}-\d{2}$/.test(v)) L.m3.since = v; else delete L.m3.since; this._m3PigD = null; this._saveLayout(); this._render(); return true; }
+    if (f === "enbat") { const x = (E.bats || []).find((y) => y.id === t.dataset.b); if (x) { x[t.dataset.k] = t.value; this._enH = null; this._enSave(true); if (this._stOpen) this._render(); } return true; }
+    if (f === "enbatn" || f === "enbatc") {
+      const x = (E.bats || []).find((y) => y.id === t.dataset.b), c = parseFloat(String(t.value || "").replace(",", ".")), v = f === "enbatn" ? String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 20) : isFinite(c) && c > 0 ? Math.min(1000, Math.round(c * 100) / 100) : 0;
+      if (x) x[f === "enbatn" ? "n" : "cap"] = v; else E[f === "enbatn" ? "batn" : "bcap"] = v;
+      this._enSave(true); this._render(); return true;
+    }
     if (f === "enname") { E[t.dataset.k] = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 20); this._enSave(true); this._render(); return true; }
     return false;
   }
@@ -886,7 +901,7 @@
     out.push(`<div class="enchk ${gBad ? "warn" : "ok"}"><b>${ic(gBad ? "alert" : "check", 16)}${gBad ? "Vorzeichen prüfen: Netz" : "Netz"}</b><span>${gTxt}${gBad ? (pv < 30 && exp > 80 ? " Ohne Sonne kann aber nichts eingespeist werden." : " Dann wäre der Hausverbrauch negativ.") : ""}</span>
       <div class="enlive"><div>Solar<b>${wfmt(pv)}</b></div><div>Netz<b>${sgn(gr)}</b></div><div>Haus berechnet<b>${house < 0 ? "−" + wfmt(-house) : wfmt(house)}</b></div></div>
       ${Math.abs(gr) < 30 ? `<span class="mut sm">Prüfen geht, sobald Strom bezogen oder eingespeist wird.</span>` : gBad ? `<div class="gbtns"><button class="btn2 pri" data-act="ensflip">Umdrehen</button><button class="btn2" data-act="ensok" data-k="g">Stimmt so</button></div>` : !ok("g") ? `<div class="gbtns"><button class="btn2" data-act="ensok" data-k="g">Stimmt</button><button class="btn2" data-act="ensflip">Umdrehen</button></div>` : `<span class="mut sm">Bestätigt.</span>`}</div>`);
-    if (b != null && E.bmode !== "two" && Math.abs(b) >= 30) {
+    if (b != null && this._enBats().length < 2 && E.bmode !== "two" && Math.abs(b) >= 30) {
       const soc = this._soc(), last = this._enSoc0, trend = soc != null && last && Date.now() - last.t > 6e4 ? Math.sign(soc - last.v) : 0;
       if (soc != null && (!last || Date.now() - last.t > 6e5)) this._enSoc0 = { v: soc, t: Date.now() };
       const bBad = trend !== 0 && trend !== Math.sign(b);
@@ -895,13 +910,29 @@
     }
     return `<div class="lsec">${ic("check", 15)}Vorzeichen prüfen</div>${out.join("")}<div class="mut sm" style="margin:4px 0 0">Live-Werte. Geändert wird nur, wenn du „Umdrehen“ tippst.</div>`;
   }
+  /* Name und Kapazität, dazu der zweite Speicher (gespeichert wird eine Liste, angeboten werden zunächst zwei) */
+  _enBatSet(pw) {
+    const E = this._enState(), B = E.bats || [], st = this._hass.states; if (!B.length && !this._enBats().length) return "";
+    const pc = Object.keys(st).filter((e) => e.startsWith("sensor.") && (st[e].attributes.device_class === "battery" || st[e].attributes.unit_of_measurement === "%"));
+    const nc = (id, n, c, ph) => `<div class="mut sm" style="margin:0">Name und nutzbare Kapazität in kWh</div><div class="enn"><input class="otxt" type="text" maxlength="20" placeholder="${ph}" value="${esc(n || "")}" data-f="enbatn" data-b="${id}" aria-label="Name ${ph}"><input class="otxt" type="text" inputmode="decimal" placeholder="z. B. 10" value="${c ? num(c, 2).replace(/,00$/, "") : ""}" data-f="enbatc" data-b="${id}" aria-label="Kapazität ${ph} in kWh"></div>`;
+    const seg = (b, f, L, cur) => `<div class="seg">${L.map(([k, l]) => `<button class="${cur === k ? "sel" : ""}" data-act="ensbx" data-b="${b.id}" data-f2="${f}" data-k="${k}">${l}</button>`).join("")}</div>`;
+    const sel = (b, k, o, hint) => this._wzSel(o, b[k], "enbat", `data-b="${b.id}" data-k="${k}"`, "– keiner –", hint);
+    const one = (b, i) => `<div class="lsec">${ic("energy", 15)}${["Zweiter", "Dritter", "Vierter"][i]} Speicher</div>${nc(b.id, b.n, b.cap, `Speicher ${i + 2}`)}
+      <div class="mut sm" style="margin:8px 0 0">Leistung</div>${seg(b, "mode", [["one", "Ein Sensor"], ["two", "Zwei Sensoren (Laden / Entladen)"]], b.mode)}
+      ${b.mode === "two" ? `<div class="mut sm" style="margin:0">Lädt (Watt, positiver Wert)</div>${sel(b, "bchg", pw)}<div class="mut sm" style="margin:0">Entlädt (Watt, positiver Wert)</div>${sel(b, "bdis", pw)}` : `${sel(b, "bat", pw)}${b.bat ? seg(b, "sign", [["charge", "Laden positiv"], ["discharge", "Entladen positiv"]], b.sign) : ""}`}
+      <div class="mut sm" style="margin:0">Ladestand in %</div>${sel(b, "soc", pc, PK_HINT.bat)}
+      <div class="gbtns"><button class="btn2" data-act="ensbdel" data-k="${b.id}">${ic("trash", 15)} ${this._enBDel === b.id ? "Wirklich entfernen?" : "Speicher entfernen"}</button></div>`;
+    const A = this._enBats(), soc = B.length && A.length > 1 ? this._enSocAll() : null, w = soc != null ? this._enBatW() : null;
+    return `${nc("b1", E.batn, E.bcap, "Speicher 1")}${B.map(one).join("")}${B.length ? "" : `<div class="gbtns"><button class="btn2" data-act="ensbadd">${ic("plus", 15)} Zweiten Speicher hinzufügen</button></div>`}
+      ${soc != null ? `<div class="enchk ok"><b>${ic("check", 16)}Alle Speicher zusammen</b><span>${A.every((b) => b.cap > 0) ? "Ladestand nach Kapazität gewichtet." : "Einfacher Mittelwert. Trag die Kapazitäten ein, dann wird gewichtet."}</span><div class="enlive"><div>Ladestand<b>${num(soc, 0)} %</b></div><div>${w > 20 ? "Lädt" : w < -20 ? "Entlädt" : "Leistung"}<b>${wfmt(Math.abs(w || 0))}</b></div>${A.every((b) => b.cap > 0) ? `<div>Kapazität<b>${num(A.reduce((a, b) => a + b.cap, 0), 1)} kWh</b></div>` : ""}</div></div>` : ""}`;
+  }
   _enSetModal() {
     const E = this._enState(), st = this._hass.states, ks = Object.keys(st), p = this._pv();
     const pw = ks.filter((e) => e.startsWith("sensor.") && (st[e].attributes.device_class === "power" || /^k?W$/.test(st[e].attributes.unit_of_measurement || "")));
     const en = ks.filter((e) => e.startsWith("sensor.") && (["energy", "power"].includes(st[e].attributes.device_class) || /^[kM]?Wh?$/.test(st[e].attributes.unit_of_measurement || "")));
     const sel = (k, o, none) => this._wzSel(o, E.ent[k], "enent", `data-k="${k}"`, none || "– keiner –"), chk = this._enCheck();
     const haus = !!(this._modal && this._modal.haus), g = this._gasCfg(), cnt = (l) => l.filter((k) => E.ent[k]).length;
-    const TABS = [["strom", "Strom", "sun", `${cnt(["pv", "pv2", "grid", "house", "bat", "bchg", "bdis"])}`], ["zaehler", "Zähler", "chart", `${cnt(["pve", "pve2", "imp", "exp"])}`], ["gas", "Gas", "flame", g.ent ? "an" : ""], ...(haus ? [] : [["anzeige", "Anzeige", "eye", ""]])];
+    const TABS = [["strom", "Strom", "sun", `${cnt(["pv", "pv2", "grid", "house", "bat", "bchg", "bdis"]) + (E.bats || []).reduce((a, b) => a + (b.mode === "two" ? !!b.bchg + !!b.bdis : !!b.bat), 0)}`], ["zaehler", "Zähler", "chart", `${cnt(["pve", "pve2", "imp", "exp"])}`], ["gas", "Gas", "flame", g.ent ? "an" : ""], ...(haus ? [] : [["anzeige", "Anzeige", "eye", ""]])];
     const tab = TABS.some((x) => x[0] === (this._modal || {}).tab) ? this._modal.tab : "strom";
     return `<div class="ov" data-act="ensdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Haus › Energiequellen</b><span>Gilt für ${this._hsUsed("energy")} · für alle</span></div><button class="ibtn" data-act="ensdone" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -915,10 +946,11 @@
       <div class="mut sm" style="margin:0">Netz (Einspeisung und Bezug, auch für den PV-Überschuss in Modul 1)</div>${sel("grid", pw)}
       <div class="seg">${[["export", "Einspeisung positiv"], ["import", "Bezug positiv"]].map(([k, l]) => `<button class="${(this._enGrid().sign || "export") === k ? "sel" : ""}" data-act="enssign" data-k="${k}">${l}</button>`).join("")}</div>
       <div class="mut sm" style="margin:0">Hausverbrauch (optional, sonst berechnet)</div>${sel("house", pw)}
-      <div class="mut sm" style="margin:0">Batterie-Leistung (optional)</div>
+      ${(E.bats || []).length ? `<div class="lsec">${ic("energy", 15)}Erster Speicher</div>` : ""}<div class="mut sm" style="margin:0">Batterie-Leistung (optional)</div>
       <div class="seg">${[["one", "Ein Sensor"], ["two", "Zwei Sensoren (Laden / Entladen)"]].map(([k, l]) => `<button class="${E.bmode === k ? "sel" : ""}" data-act="ensbm" data-k="${k}">${l}</button>`).join("")}</div>
       ${E.bmode === "two" ? `<div class="mut sm" style="margin:0">Batterie lädt (Watt, positiver Wert)</div>${sel("bchg", pw)}<div class="mut sm" style="margin:0">Batterie entlädt (Watt, positiver Wert)</div>${sel("bdis", pw)}` : `${sel("bat", pw)}${E.ent.bat ? `<div class="seg">${[["charge", "Laden positiv"], ["discharge", "Entladen positiv"]].map(([k, l]) => `<button class="${E.bsign === k ? "sel" : ""}" data-act="ensbs" data-k="${k}">${l}</button>`).join("")}</div>` : ""}`}
       <div class="mut sm" style="margin:0">Batterie-Ladestand in % (optional)</div>${this._wzSel(ks.filter((e) => e.startsWith("sensor.") && (st[e].attributes.device_class === "battery" || st[e].attributes.unit_of_measurement === "%")), p.soc_sensor, "gpvb", "", "– keiner –", PK_HINT.bat)}
+      ${this._enBatSet(pw)}
       ` : ""}
       ${tab === "zaehler" ? `
       <div class="lsec">${ic("chart", 15)}Tagessummen für Woche, Monat und Jahr</div>

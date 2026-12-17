@@ -26,6 +26,7 @@ from .const import (
     HEATING_MODES,
     PV_TICK_SECONDS,
 )
+from .speicher import soc_jetzt, soc_sensoren
 from .preisdienst import preis
 from .pvlogic import (
     FROST_AWAY,
@@ -662,7 +663,9 @@ class PvManager:
         pv = self._cfg()
         grid = self._number(pv.get("sensor"))
         export = grid_to_export(grid, pv.get("sign", "export")) if grid is not None else None
-        soc = self._number(pv.get("soc_sensor"))
+        en = (getattr(self.hass.data.get(DOMAIN, {}).get("haus"), "data", None) or {}).get("energy")
+        has_soc = bool(soc_sensoren(en, pv.get("soc_sensor") or ""))
+        soc = soc_jetzt(en, pv.get("soc_sensor") or "", self._number)  # mehrere Speicher: gemeinsamer Ladestand
         reserve = float(pv.get("reserve", 200))
         delay = float(pv.get("delay", 3)) * 60
         minrun = float(pv.get("minrun", 10)) * 60
@@ -700,7 +703,7 @@ class PvManager:
                         h.started = now if real > 0 else None
                         h.pending = None
             h.update_warm(c)
-            soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if pv.get("soc_sensor") else 0, h.pv_stage > 0)
+            soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if has_soc else 0, h.pv_stage > 0)
             if c["mode"] == "frost":  # keine PV-Regel; Fenster und Schalter gelten trotzdem sofort
                 blocked = STATUS_OFF if not h.manual_on else STATUS_WINDOW if ctrl.active or ctrl.window_open() else None
             else:

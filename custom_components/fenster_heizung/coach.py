@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import CONF_WINDOWS, DOMAIN
+from .speicher import soc_sensoren
 from .geraete_calc import bat_period
 
 _LOGGER = logging.getLogger(__name__)
@@ -168,17 +169,23 @@ class CoachManager:
     async def _rule_bat(self, start: datetime, end: datetime) -> list[dict[str, Any]]:
         gen = self.hass.data.get(DOMAIN, {}).get("general")
         eid = ((gen.data.get("pv") if gen is not None else None) or {}).get("soc_sensor")
-        if not eid:
+        en = (getattr(self.hass.data.get(DOMAIN, {}).get("haus"), "data", None) or {}).get("energy")
+        ents = [e for e, _ in soc_sensoren(en, eid or "")]
+        if not ents:
             return []
-        days: set[str] = set()
-        for st in await self._hist(eid, start, end):
-            try:
-                v = float(st.state)
-            except (TypeError, ValueError):
-                continue
-            loc = dt_util.as_local(st.last_changed)
-            if v >= BAT_FULL and 6 <= loc.hour < BAT_HOUR:
-                days.add(loc.date().isoformat())
+        full: list[set[str]] = []
+        for e in ents:
+            ds: set[str] = set()
+            for st in await self._hist(e, start, end):
+                try:
+                    v = float(st.state)
+                except (TypeError, ValueError):
+                    continue
+                loc = dt_util.as_local(st.last_changed)
+                if v >= BAT_FULL and 6 <= loc.hour < BAT_HOUR:
+                    ds.add(loc.date().isoformat())
+            full.append(ds)
+        days = set.intersection(*full)  # bei mehreren Speichern zählt nur ein Tag, an dem alle voll waren
         if len(days) < BAT_DAYS:
             return []
         return [{"k": "bat", "t": f"Akku war {len(days)} Tage schon vor {BAT_HOUR} Uhr voll – Heizstab oder große Geräte in den Mittag legen.", "eur": 0}]
