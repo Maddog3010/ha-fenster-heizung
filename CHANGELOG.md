@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n12] - 2026-12-17
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 4 und 5: das Grundstück als Vieleck, Drehen in jedem Winkel und Zeichenhilfen. Modul 10 bleibt Beta. Es wird nichts geschaltet.
+
+### Neu
+- **Modul 10 · Form des Grundstücks:** Das Grundstück ist ein Vieleck mit 3 bis 24 Ecken. Vorlagen Rechteck, L-Form, Trapez und Dreieck, Ecken ziehen, über das Plus auf einer Kante eine Ecke hinzufügen, Ecke löschen. Jede Kante zeigt ihre Länge und lässt sich eintippen, Fläche und Umfang stehen über der Szene. Ein Rechteck behält die acht Griffe
+- **Modul 10 · Drehen:** Bausteine lassen sich in jedem Winkel drehen (±1° und ±15°, 90°) und mit „An Kante ausrichten“ parallel zur nächsten Grundstückskante stellen. Das ganze Grundstück dreht um seine Mitte, wahlweise samt Inhalt. Überschneidungen und „im Grundstück“ werden für gedrehte Bausteine genau geprüft
+- **Modul 10 · Zeichenhilfen:** Raster 1 m, 0,5 m, 10 cm, 5 cm, Auto nach Zoom oder aus (gilt pro Gerät), Zoomen (Mausrad, Plus und Minus) und Verschieben der Ansicht (Werkzeug „Hand“), Fangen an Grundstücksecken, Kantenmitten und Bausteinen, gelbe Hilfslinien beim Ziehen, Abstand zum Rand und zum nächsten Baustein, Messen von Strecken, Fläche und Umfang
+- Kreuzende oder zu kurze Kanten werden rot markiert, „Fertig“ geht erst, wenn Grundstück und Bausteine in Ordnung sind
+- Backend: `garten_save` nimmt die Ecken des Grundstücks (`plot.pts`) und den Winkel `a` der Bausteine, prüft Vieleck, Größe (5 × 5 bis 60 × 40 m, 25 bis 2.400 m²), Kantenlänge ab 0,5 m und Kreuzungen und speichert auf 1 cm genau. Datenversion 3: Alte Gärten (Rechteck mit Lage und Größe) werden beim Laden in vier Ecken umgewandelt
+
 ## [2026.12.3n11] - 2026-12-16
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 3: das Grundstück. Modul 10 bleibt Beta. Es wird nichts geschaltet.

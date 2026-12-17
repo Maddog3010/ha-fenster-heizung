@@ -1,12 +1,13 @@
-// 2026.12.3n2: Modul 10 Build 2 – Szene rendert, Ebenen/Wasserglas schalten um, Bauen: hinzufügen, verschieben, drehen, rückgängig, speichern. Schaltet nichts.
+// 2026.12.3n12: Modul 10 Build 2 bis 5 – Szene rendert, Ebenen/Wasserglas schalten um, Bauen: hinzufügen, verschieben, drehen, rückgängig, speichern. Schaltet nichts.
 const fs = require("fs");
 const dir = process.argv[2];
 const rd = (n) => fs.readFileSync(dir + "/" + n, "utf8");
 const ic = () => "";
 const C = eval(`${rd("03s-garten-szene.js")}\n${rd("03u-garten-3d.js")}\n(class { ${rd("12n-garten.js")} })`);
-const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB })`);
+const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis })`);
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const calls = [];
+global.window = { prompt: () => null, confirm: () => true };
 const mk = (admin) => {
   const a = new C(); a._render = () => {}; a._toast = (t) => { a._last = t; };
   a._hass = { user: { is_admin: admin }, callWS: (m) => { calls.push(m); return Promise.resolve(m.type.endsWith("garten_get") ? null : m.type.endsWith("save") ? { rev: 1, els: m.els } : null); } };
@@ -42,7 +43,7 @@ const D = a._gaDr, neu = D.els[D.els.length - 1];
 ok(D.els.length === G.GA_BEISPIEL.length + 1 && D.sel === neu.id && !G.gaKonflikt(D.els, neu, D.plot), "Hochbeet an freier Stelle");
 a._gaAct("gaxdim", btn("w+")); ok(neu.w === 3.9, "breiter " + neu.w);
 a._gaAct("gaxdim", btn("h-")); ok(neu.h === 0.6, "niedriger " + neu.h);
-a._gaAct("gaxrot", btn()); ok(neu.w === 1.2 && neu.d === 3 && neu.rot === 90, "gedreht (Breite und Tiefe getauscht, Tiefe auf Maximum)");
+a._gaAct("gaxrot", btn()); ok(neu.w === 3.9 && neu.d === 1.2 && neu.a === 90, "um 90° gedreht, Maße bleiben");
 a._gaAct("gaxzone", btn("2")); ok(neu.z === 2, "Zone");
 // Überschneidung sperrt „Fertig“
 neu.x = D.els[0].x; neu.y = D.els[0].y; ok(G.gaKonflikt(D.els, neu, D.plot), "Überschneidung erkannt");
@@ -56,7 +57,7 @@ const l = a._gaDr.els.length; a._gaDr.sel = a._gaDr.els[a._gaDr.els.length - 1].
 a._gaAct("gaxok", btn());
 const sv = calls.find((c) => c.type.endsWith("garten_save")); ok(sv && Array.isArray(sv.els) && sv.els.length === l - 1, "Speichern sendet die Bausteine");
 // Grenze: höchstens 120 Bausteine
-a._gaAct("gaxedit", btn()); while (a._gaDr.els.length < 120) a._gaDr.els.push({ id: "q" + a._gaDr.els.length, t: "regner", x: 0, y: 0, w: 0.3, d: 0.3, h: 0.2, rot: 0, z: 0 });
+a._gaAct("gaxedit", btn()); while (a._gaDr.els.length < 120) a._gaDr.els.push({ id: "q" + a._gaDr.els.length, t: "regner", x: 0, y: 0, w: 0.3, d: 0.3, h: 0.2, a: 0, z: 0 });
 a._gaAct("gaxadd", btn("sensor")); ok(a._gaDr.els.length === 120, "Obergrenze");
 // Abbrechen verwirft
 a._gaAct("gaxcancel", btn()); ok(!a._gaDr, "Abbrechen");
@@ -90,10 +91,94 @@ hh._gaPtr({}, "u");
 // Grundstück ziehen mit Inhalt
 const x0 = H.els[0].x, px0 = H.plot.x;
 hh._gaPtr({ target: tgt({ "[data-pm]": {} }), p: { x: 5, y: 5 }, shiftKey: false, preventDefault() {} }, "d");
-hh._gaPtr({ p: { x: 7.3, y: 6 }, shiftKey: false }, "m"); ok(Math.abs(H.plot.x - (px0 + 2.3)) < 1e-6 && Math.abs(H.els[0].x - (x0 + 2.3)) < 1e-6, "Grundstück wandert samt Inhalt");
+hh._gaPtr({ p: { x: 7.3, y: 6 }, shiftKey: false }, "m"); ok(Math.abs(H.plot.x - (px0 + 2.5)) < 1e-6 && Math.abs(H.els[0].x - (x0 + 2.5)) < 1e-6, "Grundstück wandert samt Inhalt (Raster 0,5 m): " + H.plot.x);
 hh._gaPtr({}, "u");
 ok(/viewBox="[-\d. ]+"/.test(hh._gaPage()), "viewBox gesetzt");
-// Build 2 schaltet nichts
-for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Build 2 darf nichts schalten");
+// 5) Build 4: Grundstück als Vieleck
+const gaIsRectX = G.gaIsRect; const v = mk(true); v._gaAct("gaxedit", btn()); const V = v._gaDr; v._gaAct("gaxplot", btn());
+ok(G.gaIsRect(V.plot.pts) && V.plot.pts.length === 4, "Start: Rechteck mit vier Ecken");
+v._gaAct("gaxtpl", btn("l")); ok(V.plot.pts.length === 6 && !G.gaPlotFehler(V.plot.pts) && !G.gaIsRect(V.plot.pts), "L-Form");
+ok(v._gaPage().includes("6 Ecken") && v._gaPage().includes("Ecke löschen") === false, "Ecken-Anzeige");
+v._gaAct("gaxundo", btn()); ok(G.gaIsRect(V.plot.pts), "Rückgängig stellt das Rechteck wieder her");
+v._gaAct("gaxtpl", btn("tri")); ok(V.plot.pts.length === 3, "Dreieck"); v._gaAct("gaxundo", btn());
+const svg5 = { contains: () => true, setPointerCapture() {} }; v.shadowRoot = { querySelector: () => svg5 }; v._gaGround = (e) => e.p;
+const tg5 = (m) => ({ closest: (q) => (m[q] ? { dataset: m[q] } : null) });
+// Ecke hinzufügen (Plus auf der Kante 0), ziehen, wieder löschen
+v._gaPtr({ target: tg5({ "[data-pe]": { pe: "0" } }), p: { x: 6, y: 0 }, preventDefault() {} }, "d");
+ok(V.plot.pts.length === 5 && V.pc === 1 && V.ecken, "Ecke eingefügt und gewählt");
+v._gaPtr({ p: { x: 6, y: -1.2 } }, "m"); ok(V.plot.pts[1][1] === -1 && V.plot.pts[1][0] === 6, "Ecke gezogen (Raster 0,5 m): " + V.plot.pts[1]);
+v._gaPtr({}, "u"); ok(V.hist.length >= 1 && !G.gaPlotFehler(V.plot.pts), "gültiges Fünfeck, Verlauf gespeichert");
+ok(v._gaPage().includes("Ecke 2") && v._gaPage().includes("Innenwinkel") === false, "Eckenanzeige");
+v._gaAct("gaxcdel", btn()); ok(V.plot.pts.length === 4, "Ecke gelöscht");
+v._gaAct("gaxcdel", btn()); ok(V.plot.pts.length === 4, "ohne gewählte Ecke passiert nichts");
+V.pc = 0; v._gaAct("gaxcdel", btn()); ok(V.plot.pts.length === 3, "bis drei Ecken"); V.pc = 0; v._gaAct("gaxcdel", btn()); ok(V.plot.pts.length === 3, "weniger als drei geht nicht");
+for (let i = 0; i < 4; i++) v._gaAct("gaxundo", btn());
+// Kreuzung sperrt „Fertig“
+const alt = JSON.stringify(V.plot.pts); V.plot.pts = [[0, 0], [10, 8], [10, 0], [0, 8]]; Object.assign(V.plot, G.gaPlotMk(V.plot.pts));
+ok(G.gaPlotFehler(V.plot.pts) && /kreuzen/.test(G.gaPlotFehler(V.plot.pts).msg), "Kreuzung erkannt");
+ok(/data-act="gaxok" disabled/.test(v._gaPage()) && v._gaPage().includes("kreuzen"), "Fertig gesperrt bei Kreuzung");
+const sz2 = G.gaSzene(V.els, "plot", true, V.plot, 8, {}); ok(sz2.includes('stroke="#ef4444"') && !/NaN|undefined/.test(sz2), "Kreuzung rot gezeichnet");
+V.plot.pts = JSON.parse(alt); Object.assign(V.plot, G.gaPlotMk(V.plot.pts));
+ok(G.gaPlotFehler([[0, 0], [10, 0], [10, 0.2], [0, 8]]), "zu kurze Kante"); ok(G.gaPlotFehler([[0, 0], [3, 0], [3, 3]]) && /groß|Fläche/.test(G.gaPlotFehler([[0, 0], [3, 0], [3, 3]]).msg), "zu klein");
+// Kantenlänge eintippen
+v._gaAct("gaxecken", btn()); window.prompt = () => "10,5"; v._gaEdgeLen(0); ok(V.plot.pts[1][0] === 10.5 && V.plot.pts[1][1] === 0 && !gaIsRectX(V.plot.pts), "Kantenlänge eingetippt: " + V.plot.pts[1]);
+window.prompt = () => "0,1"; const vor5 = JSON.stringify(V.plot.pts); v._gaEdgeLen(0); ok(JSON.stringify(V.plot.pts) === vor5 && /ab 0,5/.test(v._last), "zu kurze Länge abgelehnt");
+// Innenwinkel und Fläche
+const qd = G.gaPlotMk([[0, 0], [10, 0], [10, 8], [0, 8]]); ok(Math.abs(G.gaInnenwinkel(qd.pts, 0) - 90) < 1e-6 && G.gaFlaeche(qd.pts) === 80 && G.gaUmfang(qd.pts) === 36, "Winkel, Fläche, Umfang");
+// Grundstück drehen mit Inhalt
+const w0 = JSON.stringify(V.els.map((e) => [e.x, e.y])), pre0 = JSON.stringify(V.plot.pts); v._gaAct("gaxprot", btn("15")); ok(V.els.every((e) => e.a === 15), "Inhalt dreht mit"); ok(!G.gaIsRect(V.plot.pts), "Grundstück schräg");
+for (let i = 0; i < 1; i++) v._gaAct("gaxundo", btn()); ok(JSON.stringify(V.plot.pts) === pre0 && JSON.stringify(V.els.map((e) => [e.x, e.y])) === w0 && V.els.every((e) => e.a === 0), "Drehen rückgängig");
+// Bausteine drehen und ausrichten
+V.tool = "w"; V.sel = V.els[0].id; const he = V.els[0]; v._gaAct("gaxang", btn("15")); ok(he.a === 15, "+15°"); v._gaAct("gaxang", btn("1")); ok(he.a === 16, "+1°"); v._gaAct("gaxang", btn("-15")); ok(he.a === 0 || he.a === 15, "−15° rastet: " + he.a);
+v._gaAct("gaxplot", btn()); v._gaAct("gaxtpl", btn("trap")); V.sel = V.els[0].id; v._gaAct("gaxalign", btn()); ok(Number.isFinite(he.a) && he.a >= 0 && he.a < 360, "An Kante ausrichten: " + he.a);
+const fp = G.gaFp({ x: 0, y: 0, w: 2, d: 1, a: 90 }); ok(Math.abs(fp[0][0] - 1.5) < 1e-9 && Math.abs(fp[0][1] + 0.5) < 1e-9, "Grundfläche gedreht");
+ok(G.gaKonflikt([], { id: "q", t: "hochbeet", x: 0, y: 0, w: 3.4, d: 1.2, a: 45 }, G.GA_PLOT0), "um 45° gedreht ragt über die Ecke des Grundstücks hinaus (rot)");
+const rt = [{ id: "r1", t: "hochbeet", x: 0, y: 0, w: 3, d: 1, h: 0.5, a: 0, z: 0 }, { id: "r2", t: "hochbeet", x: 2.4, y: 2, w: 3, d: 1, h: 0.5, a: 90, z: 0 }];
+ok(!G.gaKonflikt([rt[0], { ...rt[1], x: 3.4, y: -1, a: 90 }], { ...rt[1], x: 3.4, y: -1, a: 90 }, G.gaPlotMk([[-5, -5], [20, -5], [20, 20], [-5, 20]])), "gedrehtes Beet daneben ist frei");
+ok(G.gaKonflikt([rt[0], { ...rt[1], x: 1.5, y: -1, a: 90 }], { ...rt[1], x: 1.5, y: -1, a: 90 }, G.gaPlotMk([[-5, -5], [20, -5], [20, 20], [-5, 20]])), "gedrehtes Beet berührt anderes");
+const szr = G.gaSzene([{ ...rt[0], a: 33.3 }, { id: "h1", t: "haus", x: 5, y: 3, w: 3, d: 2.7, h: 2.6, a: 123, z: 0 }, { id: "g1", t: "gewaechshaus", x: 8, y: 5, w: 3, d: 2.9, h: 2.4, a: 200, z: 1 }], null, false, G.GA_PLOT0); ok(!/NaN|undefined/.test(szr) && szr.includes('data-gid="h1"'), "gedrehte Bausteine zeichnen ohne Fehler");
+// 6) Build 5: Raster, Zoom, Fangen, Hilfslinien, Messen
+const z = mk(true); z._gaAct("gaxedit", btn()); const Z = z._gaDr; z.shadowRoot = { querySelector: () => svg5 }; z._gaGround = (e) => e.p;
+ok(z._gaStep() === 0.5, "Auto: grob bei Zoom 1"); z._gaZoom(2); ok(z._gaV.z === 2 && z._gaStep() === 0.1, "Zoom 2: 10 cm"); z._gaZoom(2); ok(z._gaStep() === 0.05, "Zoom 4: 5 cm"); z._gaAct("gaxzoom", btn("0")); ok(z._gaV.z === 1, "Alles zeigen");
+for (let i = 0; i < 40; i++) z._gaAct("gaxzoom", btn("+")); ok(z._gaV.z === 40, "Zoom bis 40"); for (let i = 0; i < 60; i++) z._gaAct("gaxzoom", btn("-")); ok(z._gaV.z === 1, "Zoom nicht unter 1");
+const vb1 = z._gaVb(); z._gaZoom(2); const vb2 = z._gaVb(); ok(Math.abs(vb2[2] - vb1[2] / 2) < 1e-6, "Ausschnitt halbiert"); ok(Math.abs((vb2[0] + vb2[2] / 2) - (vb1[0] + vb1[2] / 2)) < 1e-6, "Zoom um die Mitte");
+z._gaZoom(1.5, vb2[0], vb2[1]); ok(Math.abs(z._gaVb()[0] - vb2[0]) < 1e-6, "Zoom um den Zeiger hält den Punkt");
+z._gaAct("gaxzoom", btn("0"));
+for (const [k, st] of [["1", 1], ["0.5", 0.5], ["0.1", 0.1], ["0.05", 0.05], ["aus", 0.01], ["auto", 0.5]]) { z._gaAct("gaxgrid", btn(k)); ok(z._gaStep() === st, "Raster " + k); }
+z._gaAct("gaxgrid", btn("0.05")); ok(z._gaDrawStep() === 0.05 && z._gaPage().includes('data-k="0.05"'), "Raster 5 cm einstellbar");
+const big = G.gaPlotMk([[0, 0], [60, 0], [60, 40], [0, 40]]), vis = G.gaVis(G.gaVB(big, 8)); ok(G.gaGitter(0.05, vis, big) === "" && G.gaGitter(1, vis, big).includes("polyline"), "Zu dichtes Raster wird nicht gezeichnet (Weitwinkel)");
+const gz = G.gaGitter(0.5, G.gaVis(z._gaVb()), G.gaPlotMk(G.GA_PLOT0.pts)); ok(gz.includes("polyline"), "Raster 0,5 m gezeichnet");
+z._gaAct("gaxgrid", btn("aus")); ok(!G.gaSzene(Z.els, null, true, Z.plot, 8, z._gaOpts()).includes("ga_pc"), "Raster aus: kein Gitter");
+z._gaAct("gaxgrid", btn("0.5"));
+ok(G.gaSzene(Z.els, null, true, Z.plot, 8, z._gaOpts()).includes('clipPath id="ga_pc"'), "Raster im Grundstück ausgeschnitten");
+// Fangen: Baustein rastet an einer Ecke ein, Hilfslinie erscheint
+const A = Z.els.find((e) => e.t === "hochbeet"), B = Z.els.find((e) => e.id !== A.id && e.t === "haus");
+const [sx, sy] = z._gaSnapEl(A, B.x + B.w + 0.1, B.y + 0.12); ok(Z.dot && [...G.gaFp({ ...A, x: sx, y: sy }), [sx + A.w / 2, sy + A.d / 2]].some((q) => Math.abs(q[0] - Z.dot[0]) < 1e-9 && Math.abs(q[1] - Z.dot[1]) < 1e-9), "rastet an einem Fangpunkt ein: " + sx + "/" + sy);
+ok(Z.guides.length > 0 && Z.guides.every((g) => g.ax === "x" || g.ax === "y"), "Hilfslinien beim Ziehen");
+ok(G.gaSzene(Z.els, A.id, true, Z.plot, 8, z._gaOpts()).includes('stroke="#fbbf24"'), "Hilfslinie gezeichnet");
+z._gaAct("gaxfang", btn()); const [fx, fy] = z._gaSnapEl(A, B.x + B.w + 0.1, B.y + 0.12); ok(!Z.dot && fx === 3.5 && fy === 0.5, "Fangen aus: nur Raster " + fx + "/" + fy);
+z._gaAct("gaxhilf", btn()); z._gaSnapEl(A, 5, 5); ok(Z.guides.length === 0, "Hilfslinien aus");
+z._gaAct("gaxfang", btn()); z._gaAct("gaxhilf", btn());
+// Maße beim Ziehen
+z._gaMsg(A); ok(/Abstand zum Rand [\d,]+ m · zum nächsten Baustein/.test(Z.info), "Abstände: " + Z.info);
+// Baustein per Zeiger ziehen, Verlauf nur einmal
+const h0 = Z.hist.length, ax = A.x; z._gaPtr({ target: tg5({ "[data-gid]": { gid: A.id } }), p: { x: 0, y: 0 }, preventDefault() {} }, "d"); z._gaPtr({ p: { x: 0, y: 3 } }, "m"); z._gaPtr({ p: { x: 0.1, y: 3.1 } }, "m"); z._gaPtr({}, "u");
+ok(Z.hist.length === h0 + 1, "ein Verlaufseintrag pro Zug"); ok(!/NaN/.test(JSON.stringify(Z.els)), "gültige Zahlen");
+// Messen
+z._gaAct("gaxtool", btn("m")); ok(Z.tool === "m" && z._gaPage().includes("Messen"), "Messwerkzeug");
+const t0 = JSON.stringify(Z.els); z._gaPtr({ target: tg5({}), p: { x: 1, y: 1 }, preventDefault() {} }, "d"); z._gaPtr({}, "u"); z._gaPtr({ target: tg5({}), p: { x: 4, y: 5 }, preventDefault() {} }, "d"); z._gaPtr({}, "u");
+ok(Z.mess.length === 2 && /Länge 5 m/.test(z._gaMessInfo()), "Strecke 3-4-5: " + z._gaMessInfo()); ok(JSON.stringify(Z.els) === t0 && Z.hist.length === h0 + 1, "Messen ändert nichts");
+z._gaPtr({ target: tg5({}), p: { x: 4, y: 1 }, preventDefault() {} }, "d"); z._gaPtr({}, "u"); z._gaAct("gaxmclose", btn()); ok(Z.messZu && /Fläche 6 m² · Umfang 12 m/.test(z._gaMessInfo()), "Fläche und Umfang: " + z._gaMessInfo());
+ok(G.gaSzene(Z.els, null, true, Z.plot, 8, z._gaOpts()).includes('stroke="#38bdf8"'), "Messung gezeichnet"); z._gaAct("gaxmclr", btn()); ok(!Z.mess.length, "Messung löschen");
+// Hand: Ansicht verschieben, Garten bleibt
+z._gaAct("gaxtool", btn("h")); const els0 = JSON.stringify(Z.els), pl0 = JSON.stringify(Z.plot); z._gaZoom(4); const v0 = { ...z._gaV };
+z._gaPtr({ target: tg5({}), clientX: 100, clientY: 100, preventDefault() {} }, "d"); z._gaPtr({ clientX: 140, clientY: 120 }, "m"); z._gaPtr({}, "u");
+ok(z._gaV.px === v0.px - 40 && z._gaV.py === v0.py - 20, "Ansicht verschoben"); ok(JSON.stringify(Z.els) === els0 && JSON.stringify(Z.plot) === pl0, "Garten unverändert");
+// Rad zoomt
+z._gaAct("gaxtool", btn("w")); const zz = z._gaV.z; z._gaWheel({ target: {}, deltaY: -100, preventDefault() {} }); ok(z._gaV.z > zz, "Mausrad zoomt"); z._gaWheel({ target: {}, deltaY: 100, preventDefault() {} }); ok(Math.abs(z._gaV.z - zz) < 1e-9, "Mausrad zurück");
+// Speichern sendet Ecken
+z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0, 9]]); z._gaAct("gaxok", btn()); const sv2 = calls.filter((c) => c.type.endsWith("garten_save")).pop(); ok(sv2 && Array.isArray(sv2.plot.pts) && sv2.plot.pts.length === 4, "Speichern sendet die Ecken");
+// Build 4 und 5 schalten nichts
+for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Modul 10 darf nichts schalten");
 ok(calls.every((c) => /garten_(get|save|reset)$/.test(c.type)), "nur Garten-Befehle");
 console.log("ok");

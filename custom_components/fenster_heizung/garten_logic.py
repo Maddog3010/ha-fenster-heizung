@@ -1,6 +1,7 @@
-"""Modul 10 (Garten & Bewässerung) · Build 2: Bauen in 3D. Prüfen und Aufräumen der Gartendaten (reine Rechenlogik, schaltet nichts)."""
+"""Modul 10 (Garten & Bewässerung) · Build 2 bis 5: Prüfen und Aufräumen der Gartendaten (Grundstück als Vieleck, Bausteine mit Winkel). Reine Rechenlogik, schaltet nichts."""
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -11,7 +12,13 @@ PLOT_MAX = (60.0, 40.0)   # größte Größe
 PLOT_POS = 200.0          # Lage des Grundstücks auf der Karte: -200 bis 200 m
 PLOT_STD = {"x": 0.0, "y": 0.0, "w": BREITE, "d": TIEFE}
 MAX_EL = 120
-RASTER = 0.1
+RASTER = 0.01             # gespeichert wird auf 1 cm genau
+MAX_ECKEN = 24            # Ecken des Grundstücks (Vieleck)
+MIN_ECKEN = 3
+MIN_KANTE = 0.5           # kürzeste Kante in Metern
+FLAECHE_MIN = 25.0        # m²
+FLAECHE_MAX = 2400.0
+VERSION = 3               # Datenversion
 
 # Typ: (Breite, Tiefe, Höhe) als Voreinstellung, Minimum und Maximum je Maß, blockierend (darf sich nicht mit anderen überschneiden)
 TYPEN: dict[str, dict[str, Any]] = {
@@ -43,22 +50,129 @@ def _r(v: Any, lo: float, hi: float, std: float) -> float:
         f = float(v)
     except (TypeError, ValueError):
         return std
-    if f != f:   # NaN
+    if f != f or f in (float("inf"), float("-inf")):   # NaN, unendlich
         return std
-    return round(round(min(hi, max(lo, f)) / RASTER) * RASTER, 1)
+    return round(round(min(hi, max(lo, f)) / RASTER) * RASTER, 2)
 
 
-def clean_plot(raw: Any) -> dict[str, float]:
-    """Grundstück (Lage und Größe) säubern: ins 0,1-m-Raster und in die Grenzen setzen, Fehlendes aus der Voreinstellung."""
+def _num(v: Any) -> float | None:
+    if isinstance(v, bool):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def _rect(x: float, y: float, w: float, d: float) -> list[list[float]]:
+    return [[x, y], [round(x + w, 2), y], [round(x + w, 2), round(y + d, 2)], [x, round(y + d, 2)]]
+
+
+def bbox(pts: list[list[float]]) -> dict[str, float]:
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return {"x": min(xs), "y": min(ys), "w": round(max(xs) - min(xs), 2), "d": round(max(ys) - min(ys), 2)}
+
+
+def _plot_von_pts(pts: list[list[float]]) -> dict[str, Any]:
+    return {"pts": pts, **bbox(pts)}
+
+
+def flaeche(pts: list[list[float]]) -> float:
+    s = 0.0
+    for i, p in enumerate(pts):
+        q = pts[(i + 1) % len(pts)]
+        s += p[0] * q[1] - q[0] * p[1]
+    return abs(s) / 2
+
+
+def umfang(pts: list[list[float]]) -> float:
+    return sum(math.dist(p, pts[(i + 1) % len(pts)]) for i, p in enumerate(pts))
+
+
+def _cross(o: list[float], a: list[float], b: list[float]) -> float:
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def _on_seg(p: list[float], a: list[float], b: list[float], eps: float = 1e-6) -> bool:
+    if abs(_cross(a, b, p)) > eps * max(1.0, math.dist(a, b)):
+        return False
+    return min(a[0], b[0]) - eps <= p[0] <= max(a[0], b[0]) + eps and min(a[1], b[1]) - eps <= p[1] <= max(a[1], b[1]) + eps
+
+
+def _seg_schneidet(a: list[float], b: list[float], c: list[float], d: list[float]) -> bool:
+    """Schneiden oder berühren sich die Strecken ab und cd?"""
+    d1, d2, d3, d4 = _cross(c, d, a), _cross(c, d, b), _cross(a, b, c), _cross(a, b, d)
+    if ((d1 > 1e-9 and d2 < -1e-9) or (d1 < -1e-9 and d2 > 1e-9)) and ((d3 > 1e-9 and d4 < -1e-9) or (d3 < -1e-9 and d4 > 1e-9)):
+        return True
+    return _on_seg(a, c, d) or _on_seg(b, c, d) or _on_seg(c, a, b) or _on_seg(d, a, b)
+
+
+def kreuzungen(pts: list[list[float]]) -> list[tuple[int, int]]:
+    """Paare von Kanten, die sich kreuzen oder berühren (nicht benachbarte), und Kanten die auf sich zurückfalten."""
+    n = len(pts)
+    out: list[tuple[int, int]] = []
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        for j in range(i + 1, n):
+            c, d = pts[j], pts[(j + 1) % n]
+            if j == i + 1 or (i == 0 and j == n - 1):   # benachbart: nur Zurückfalten prüfen
+                o, e1, e2 = (b, a, d) if j == i + 1 else (a, b, c)
+                if abs(_cross(o, e1, e2)) < 1e-9 and ((e1[0] - o[0]) * (e2[0] - o[0]) + (e1[1] - o[1]) * (e2[1] - o[1])) > 0:
+                    out.append((i, j))
+                continue
+            if _seg_schneidet(a, b, c, d):
+                out.append((i, j))
+    return out
+
+
+def im_vieleck(p: list[float], pts: list[list[float]]) -> bool:
+    """Punkt im Vieleck, der Rand zählt dazu."""
+    n = len(pts)
+    inside = False
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        if _on_seg(p, a, b):
+            return True
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]:
+            inside = not inside
+    return inside
+
+
+def clean_plot(raw: Any) -> dict[str, Any]:
+    """Grundstück säubern (für das Laden, tolerant): Eckenliste auf 1 cm gerundet, alte Rechtecke (x, y, w, d) werden zu vier Ecken."""
     r = raw if isinstance(raw, dict) else {}
+    pts_raw = r.get("pts")
+    if isinstance(pts_raw, list) and MIN_ECKEN <= len(pts_raw) <= MAX_ECKEN:
+        pts: list[list[float]] = []
+        for p in pts_raw:
+            if isinstance(p, (list, tuple)) and len(p) == 2 and _num(p[0]) is not None and _num(p[1]) is not None:
+                pts.append([_r(p[0], -PLOT_POS, PLOT_POS, 0.0), _r(p[1], -PLOT_POS, PLOT_POS, 0.0)])
+        if len(pts) == len(pts_raw):
+            return _plot_von_pts(pts)
     w = _r(r.get("w"), PLOT_MIN[0], PLOT_MAX[0], PLOT_STD["w"])
     d = _r(r.get("d"), PLOT_MIN[1], PLOT_MAX[1], PLOT_STD["d"])
-    return {"x": _r(r.get("x"), -PLOT_POS, PLOT_POS, 0.0), "y": _r(r.get("y"), -PLOT_POS, PLOT_POS, 0.0), "w": w, "d": d}
+    x = _r(r.get("x"), -PLOT_POS, PLOT_POS, 0.0)
+    y = _r(r.get("y"), -PLOT_POS, PLOT_POS, 0.0)
+    return _plot_von_pts(_rect(x, y, w, d))
 
 
-def clean_el(raw: Any, plot: dict[str, float] | None = None) -> dict[str, Any] | None:
-    """Ein Element prüfen: unbekannte Typen fliegen raus, Maße werden ins Raster und in die Grenzen (des Grundstücks) gesetzt."""
-    pl = plot or PLOT_STD
+def fuss(e: dict[str, Any]) -> list[list[float]]:
+    """Die vier Ecken des Bausteins auf dem Boden, um die Mitte um den Winkel a gedreht."""
+    cx, cy = e["x"] + e["w"] / 2, e["y"] + e["d"] / 2
+    a = math.radians(e.get("a", 0.0))
+    c, s = math.cos(a), math.sin(a)
+    out = []
+    for px, py in ((e["x"], e["y"]), (e["x"] + e["w"], e["y"]), (e["x"] + e["w"], e["y"] + e["d"]), (e["x"], e["y"] + e["d"])):
+        dx, dy = px - cx, py - cy
+        out.append([cx + dx * c - dy * s, cy + dx * s + dy * c])
+    return out
+
+
+def clean_el(raw: Any, plot: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Ein Element prüfen: unbekannte Typen fliegen raus, Maße werden ins Raster und in die Grenzen gesetzt, die Mitte bleibt im Rahmen des Grundstücks."""
+    pl = plot or _plot_von_pts(_rect(0.0, 0.0, PLOT_STD["w"], PLOT_STD["d"]))
     if not isinstance(raw, dict):
         return None
     t = raw.get("t")
@@ -69,20 +183,41 @@ def clean_el(raw: Any, plot: dict[str, float] | None = None) -> dict[str, Any] |
     w = _r(raw.get("w"), spec["mn"][0], spec["mx"][0], spec["std"][0])
     d = _r(raw.get("d"), spec["mn"][1], spec["mx"][1], spec["std"][1])
     h = _r(raw.get("h"), spec["mn"][2], spec["mx"][2], spec["std"][2])
-    x = _r(raw.get("x"), pl["x"], max(pl["x"], pl["x"] + pl["w"] - w), pl["x"])
-    y = _r(raw.get("y"), pl["y"], max(pl["y"], pl["y"] + pl["d"] - d), pl["y"])
+    x = _r(raw.get("x"), pl["x"] - w / 2, pl["x"] + pl["w"] - w / 2, pl["x"])
+    y = _r(raw.get("y"), pl["y"] - d / 2, pl["y"] + pl["d"] - d / 2, pl["y"])
     z = raw.get("z")
     z = z if isinstance(z, int) and not isinstance(z, bool) and z in ZONEN else 0
-    rot = 90 if raw.get("rot") == 90 else 0
-    return {"id": eid, "t": t, "x": x, "y": y, "w": w, "d": d, "h": h, "rot": rot, "z": z}
+    a = _num(raw.get("a"))
+    a = round(a % 360, 1) if a is not None else 0.0
+    if a >= 360:
+        a = 0.0
+    return {"id": eid, "t": t, "x": x, "y": y, "w": w, "d": d, "h": h, "a": a, "z": z}
+
+
+def _sat_getrennt(p: list[list[float]], q: list[list[float]]) -> bool:
+    for poly in (p, q):
+        n = len(poly)
+        for i in range(n):
+            ex, ey = poly[(i + 1) % n][0] - poly[i][0], poly[(i + 1) % n][1] - poly[i][1]
+            ax, ay = -ey, ex
+            pa = [ax * v[0] + ay * v[1] for v in p]
+            qa = [ax * v[0] + ay * v[1] for v in q]
+            tol = 1e-6 * math.hypot(ax, ay)
+            if max(pa) <= min(qa) + tol or max(qa) <= min(pa) + tol:
+                return True
+    return False
 
 
 def ueberlappt(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    return a["x"] < b["x"] + b["w"] - 1e-6 and b["x"] < a["x"] + a["w"] - 1e-6 and a["y"] < b["y"] + b["d"] - 1e-6 and b["y"] < a["y"] + a["d"] - 1e-6
+    return not _sat_getrennt(fuss(a), fuss(b))
+
+
+def drin(e: dict[str, Any], plot: dict[str, Any]) -> bool:
+    return all(im_vieleck(p, plot["pts"]) for p in fuss(e))
 
 
 def clean_garten(raw: Any) -> dict[str, Any]:
-    """Gespeicherte oder gesendete Gartendaten säubern (ohne Überschneidungsprüfung, für das Laden). Alte Daten ohne Grundstück bekommen 12 × 8,2 m bei (0, 0)."""
+    """Gespeicherte oder gesendete Gartendaten säubern (für das Laden). Alte Daten ohne Grundstück bekommen 12 × 8,2 m bei (0, 0), alte Rechtecke werden zu vier Ecken."""
     plot = clean_plot(raw.get("plot") if isinstance(raw, dict) else None)
     els: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -92,29 +227,43 @@ def clean_garten(raw: Any) -> dict[str, Any]:
             seen.add(c["id"])
             els.append(c)
     rev = raw.get("rev") if isinstance(raw, dict) else 0
-    return {"v": 2, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els}
+    return {"v": VERSION, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els}
 
 
-def pruefe_plot(raw: Any) -> dict[str, float]:
-    """Beim Speichern streng: Größe und Lage müssen im erlaubten Bereich liegen (sonst Fehler statt stilles Zurechtrücken)."""
+def pruefe_plot(raw: Any) -> dict[str, Any]:
+    """Beim Speichern streng: Eckenliste (oder altes Rechteck) muss ein einfaches Vieleck im erlaubten Bereich sein, sonst Fehler statt stilles Zurechtrücken."""
     if raw is None:
-        return dict(PLOT_STD)
+        return clean_plot(None)
     if not isinstance(raw, dict):
         raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
-    try:
-        v = {k: float(raw[k]) for k in ("x", "y", "w", "d")}
-    except (KeyError, TypeError, ValueError) as e:
-        raise GartenFehler("ungueltig", "Das Grundstück ist ungültig") from e
-    if any(f != f for f in v.values()):
-        raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
-    if not (PLOT_MIN[0] <= v["w"] <= PLOT_MAX[0] and PLOT_MIN[1] <= v["d"] <= PLOT_MAX[1]):
-        raise GartenFehler("groesse", f"Das Grundstück muss zwischen {PLOT_MIN[0]:g} × {PLOT_MIN[1]:g} m und {PLOT_MAX[0]:g} × {PLOT_MAX[1]:g} m groß sein")
-    if abs(v["x"]) > PLOT_POS or abs(v["y"]) > PLOT_POS:
+    if "pts" in raw:
+        pr = raw["pts"]
+        if not isinstance(pr, list) or not all(isinstance(p, (list, tuple)) and len(p) == 2 and _num(p[0]) is not None and _num(p[1]) is not None for p in pr):
+            raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
+        if not MIN_ECKEN <= len(pr) <= MAX_ECKEN:
+            raise GartenFehler("form", f"Das Grundstück braucht {MIN_ECKEN} bis {MAX_ECKEN} Ecken")
+        pts = [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in pr]
+    else:
+        v = {k: _num(raw.get(k)) for k in ("x", "y", "w", "d")}
+        if any(f is None for f in v.values()):
+            raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
+        pts = _rect(round(v["x"], 2), round(v["y"], 2), round(v["w"], 2), round(v["d"], 2))
+    if any(abs(c) > PLOT_POS for p in pts for c in p):
         raise GartenFehler("lage", "Das Grundstück liegt zu weit außerhalb der Karte")
-    return clean_plot(v)
+    bb = bbox(pts)
+    if not (PLOT_MIN[0] <= bb["w"] <= PLOT_MAX[0] and PLOT_MIN[1] <= bb["d"] <= PLOT_MAX[1]):
+        raise GartenFehler("groesse", f"Das Grundstück muss zwischen {PLOT_MIN[0]:g} × {PLOT_MIN[1]:g} m und {PLOT_MAX[0]:g} × {PLOT_MAX[1]:g} m groß sein")
+    if any(math.dist(p, pts[(i + 1) % len(pts)]) < MIN_KANTE - 1e-9 for i, p in enumerate(pts)):
+        raise GartenFehler("form", f"Jede Kante muss mindestens {MIN_KANTE:g} m lang sein")
+    if kreuzungen(pts):
+        raise GartenFehler("form", "Die Kanten des Grundstücks dürfen sich nicht kreuzen")
+    fl = flaeche(pts)
+    if not FLAECHE_MIN - 1e-9 <= fl <= FLAECHE_MAX + 1e-9:
+        raise GartenFehler("groesse", f"Die Fläche muss zwischen {FLAECHE_MIN:g} und {FLAECHE_MAX:g} m² liegen")
+    return _plot_von_pts(pts)
 
 
-def pruefe_speichern(raw_els: Any, raw_plot: Any = None) -> tuple[list[dict[str, Any]], dict[str, float]]:
+def pruefe_speichern(raw_els: Any, raw_plot: Any = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Beim Speichern streng: zu viele Elemente, ungültige Einträge, Bausteine außerhalb des Grundstücks und Überschneidungen werden abgelehnt."""
     plot = pruefe_plot(raw_plot)
     if not isinstance(raw_els, list):
@@ -128,11 +277,8 @@ def pruefe_speichern(raw_els: Any, raw_plot: Any = None) -> tuple[list[dict[str,
             raise GartenFehler("ungueltig", "Ein Baustein ist ungültig")
         if any(c["id"] == o["id"] for o in els):
             raise GartenFehler("doppelt", "Ein Baustein kommt doppelt vor")
-        try:
-            gx, gy = float(e.get("x")), float(e.get("y"))
-        except (TypeError, ValueError):
-            gx, gy = c["x"], c["y"]
-        if abs(gx - c["x"]) > 0.05 or abs(gy - c["y"]) > 0.05:
+        gx, gy = _num(e.get("x")), _num(e.get("y"))
+        if gx is None or gy is None or abs(gx - c["x"]) > 0.05 or abs(gy - c["y"]) > 0.05 or not drin(c, plot):
             raise GartenFehler("ausserhalb", "Ein Baustein liegt außerhalb des Grundstücks")
         els.append(c)
     blk = [e for e in els if TYPEN[e["t"]]["block"]]
