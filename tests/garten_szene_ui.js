@@ -1,10 +1,10 @@
-// 2026.12.3n12: Modul 10 Build 2 bis 5 – Szene rendert, Ebenen/Wasserglas schalten um, Bauen: hinzufügen, verschieben, drehen, rückgängig, speichern. Schaltet nichts.
+// 2026.12.3n13: Modul 10 Build 2 bis 6 – Szene rendert, Ebenen/Wasserglas schalten um, Bauen: hinzufügen, verschieben, drehen, rückgängig, speichern. Schaltet nichts.
 const fs = require("fs");
 const dir = process.argv[2];
 const rd = (n) => fs.readFileSync(dir + "/" + n, "utf8");
 const ic = () => "";
 const C = eval(`${rd("03s-garten-szene.js")}\n${rd("03u-garten-3d.js")}\n(class { ${rd("12n-garten.js")} })`);
-const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis })`);
+const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis, gaPorts, gaPortOf, gaPipePts, gaPipeLen, gaPipeFehler, gaStueck, gaPortUsed, GA_PORTS })`);
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const calls = [];
 global.window = { prompt: () => null, confirm: () => true };
@@ -178,7 +178,53 @@ ok(z._gaV.px === v0.px - 40 && z._gaV.py === v0.py - 20, "Ansicht verschoben"); 
 z._gaAct("gaxtool", btn("w")); const zz = z._gaV.z; z._gaWheel({ target: {}, deltaY: -100, preventDefault() {} }); ok(z._gaV.z > zz, "Mausrad zoomt"); z._gaWheel({ target: {}, deltaY: 100, preventDefault() {} }); ok(Math.abs(z._gaV.z - zz) < 1e-9, "Mausrad zurück");
 // Speichern sendet Ecken
 z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0, 9]]); z._gaAct("gaxok", btn()); const sv2 = calls.filter((c) => c.type.endsWith("garten_save")).pop(); ok(sv2 && Array.isArray(sv2.plot.pts) && sv2.plot.pts.length === 4, "Speichern sendet die Ecken");
-// Build 4 und 5 schalten nichts
+
+// ===== Build 6: Leitungen
+{
+  const q = mk(true); q._gaAct("gaxedit", btn()); const P = q._gaDr; ok(Array.isArray(P.pipes) && P.pipes.length === 0, "Entwurf ohne Leitungen");
+  P.els = [{ id: "h", t: "haus", x: 0, y: 0, w: 3, d: 3, h: 2.6, a: 0, z: 0 }, { id: "z", t: "zisterne", x: 6, y: 0, w: 1.4, d: 1.4, h: 2.4, a: 0, z: 0 }, { id: "p", t: "pumpe", x: 6, y: 4, w: 0.7, d: 0.5, h: 0.5, a: 0, z: 0 }, { id: "r", t: "regner", x: 2, y: 6, w: 0.3, d: 0.3, h: 0.2, a: 0, z: 0 }];
+  // Anschlüsse: Lage und Drehung
+  const ph = G.gaPortOf(P.els, "h", "regenrohr"); ok(ph && ph.x === 3 && Math.abs(ph.y - 2.1) < 1e-9 && ph.dx === 1, "Regenrohr an der Ostwand");
+  P.els[0].a = 90; const ph2 = G.gaPortOf(P.els, "h", "regenrohr"); ok(Math.abs(ph2.dy - 1) < 1e-9 && Math.abs(ph2.dx) < 1e-9, "Anschluss dreht mit"); P.els[0].a = 0;
+  for (const t of Object.keys(G.GA_PORTS)) ok(G.GA_T[t], "Anschlusstyp bekannt " + t);
+  ok(G.gaSzene(P.els, null, true, P.plot, 8, { tool: "l", pipes: [] }).includes('data-port="h|regenrohr"'), "Ringe im Werkzeug Leitung");
+  // Werkzeug Leitung: Anschluss antippen, Punkt setzen, zweiten Anschluss antippen
+  q._gaAct("gaxtool", btn("l")); ok(P.tool === "l", "Werkzeug Leitung");
+  const port = (el, p) => ({ dataset: { port: el + "|" + p } });
+  q._gaPipeDown(port("h", "regenrohr"), null, false); ok(P.pd && P.pd.art === "regen" && P.pd.pts.length === 1, "Leitung begonnen, Art vom Anschluss");
+  q._gaPipeDown(null, { x: 4.5, y: 2.1 }, false); ok(P.pd.pts.length === 2, "Knickpunkt gesetzt");
+  q._gaPipeDown(port("p", "druck"), null, false); ok(P.pd && !P.pipes.length && /nimmt keine/.test(q._last), "Falsche Art abgelehnt");
+  q._gaPipeDown(port("z", "zulauf"), null, false); ok(!P.pd && P.pipes.length === 1, "Leitung fertig");
+  const L = P.pipes[0]; ok(L.a.el === "h" && L.b.el === "z" && L.b.p === "zulauf" && L.lage === "unten" && L.dn === 25 && L.pts.length === 3, "Leitung verbindet Haus und Zisterne");
+  ok(P.tool === "w" && P.sel === "p:" + L.id, "Leitung ist gewählt");
+  ok(G.gaPortUsed(P.pipes, "z", "zulauf"), "Anschluss belegt");
+  q._gaAct("gaxtool", btn("l")); q._gaPipeDown(port("z", "zulauf"), null, false); ok(!P.pd && /schon eine Leitung/.test(q._last), "Belegter Anschluss gesperrt");
+  // Enden folgen dem Baustein
+  P.els[1].x = 8; const pp = G.gaPipePts(L, P.els); ok(pp[pp.length - 1][0] === 8 - 0 + 0 || Math.abs(pp[pp.length - 1][0] - 8) < 1e-9, "Ende folgt dem Anschluss"); P.els[1].x = 6;
+  // Eigenschaften
+  q._gaAct("gaxpart", btn("druck")); ok(L.art === "regen" && /nimmt keine/.test(q._last), "Art passt nicht zum Anschluss");
+  q._gaAct("gaxpdn", btn("32")); ok(L.dn === 32, "Nennweite"); q._gaAct("gaxplage", btn("oben")); ok(L.lage === "oben", "Lage");
+  const h2 = q._gaPage(); ok(h2.includes("DN 32") && h2.includes("Leitung löschen") && h2.includes("Regenwasser"), "Panel der Leitung");
+  ok(G.gaSzene(P.els, null, true, P.plot, 8, { pipes: P.pipes, psel: L.id }).includes("data-pipe=\"" + L.id + "\""), "Leitung antippbar");
+  ok(!/NaN|undefined/.test(G.gaSzene(P.els, null, true, P.plot, 8, { pipes: P.pipes, psel: L.id, tool: "l", pd: { art: "druck", dn: 25, lage: "unten", a: { el: "p", p: "druck" }, pts: [[6.3, 4.2], [6.3, 5]], cur: [7, 5] } })), "keine NaN in der Zeichnung");
+  // Offenes Ende: Leitung ab Pumpe, Ende offen
+  q._gaAct("gaxtool", btn("l")); q._gaPipeDown(port("p", "druck"), null, false); q._gaPipeDown(null, { x: 5, y: 4.25 }, false); q._gaAct("gaxpend", btn());
+  const O = P.pipes[1]; ok(O && O.b === null && O.art === "druck" && G.gaPipeFehler(O, P.els).includes("Ende offen"), "Offenes Ende erlaubt und gemeldet");
+  ok(Object.keys(G.gaStueck(P.pipes, P.els)).length === 2, "Stückliste je Art");
+  // zu kurz
+  q._gaAct("gaxtool", btn("l")); q._gaPipeDown(port("r", "ein"), null, false); q._gaAct("gaxpend", btn()); ok(P.pd && /kürzer/.test(q._last), "Zu kurze Leitung wird nicht gesetzt"); q._gaAct("gaxpcancel", btn()); ok(!P.pd, "Abbrechen");
+  // Punkt einfügen und löschen, Rückgängig
+  const n0 = JSON.stringify(P.pipes); P.sel = "p:" + L.id; L.pts = G.gaPipePts(L, P.els); q._gaAct("gaxpdel", btn()); ok(P.pipes.length === 1, "Leitung gelöscht"); q._gaAct("gaxundo", btn()); ok(P.pipes.length === 2, "Rückgängig bringt die Leitung zurück");
+  // Baustein löschen löscht seine Leitungen
+  P.sel = "h"; q._gaAct("gaxdel", btn()); ok(P.pipes.every((x) => ![x.a, x.b].some((e) => e && e.el === "h")), "Leitung am gelöschten Baustein entfernt"); ok(/mit gelöscht/.test(q._last), "Hinweis beim Löschen");
+  // Speichern sendet die Leitungen
+  P.els.push({ id: "h2", t: "haus", x: 0, y: 0, w: 3, d: 3, h: 2.6, a: 0, z: 0 }); q._gaAct("gaxok", btn());
+  const sv3 = calls.filter((c) => c.type.endsWith("garten_save")).pop(); ok(sv3 && Array.isArray(sv3.pipes) && sv3.pipes.length === P.pipes.length, "Speichern sendet pipes");
+  // Ansicht zeigt Stückliste und Ebenen
+  const v = mk(true); v._gaSaved = { rev: 1, plot: { pts: [[0, 0], [12, 0], [12, 8.2], [0, 8.2]] }, els: P.els, pipes: [{ id: "x1", art: "tropf", dn: 20, lage: "unten", pts: [[1, 6], [3, 6]], a: null, b: null }] };
+  const vh = v._gaPage(); ok(vh.includes("Leitungen</h2>") && vh.includes("Tropf") && vh.includes('data-act="gaxeb"') && vh.includes("gaug"), "Ansicht: Stückliste, Ebenen, Leitungsebene");
+}
+// Build 4 bis 6 schalten nichts
 for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Modul 10 darf nichts schalten");
 ok(calls.every((c) => /garten_(get|save|reset)$/.test(c.type)), "nur Garten-Befehle");
 console.log("ok");

@@ -1,4 +1,4 @@
-  /* Modul 10 (Garten & Bewässerung) · Build 2 bis 5: 3D-Szene, Bauen in 3D, Grundstück als Vieleck, Zeichenhilfen. Schaltet nichts. */
+  /* Modul 10 (Garten & Bewässerung) · Build 2 bis 6: 3D-Szene, Bauen in 3D, Grundstück als Vieleck, Zeichenhilfen, Leitungen. Schaltet nichts. */
   _gaLoad() {
     if (this._gaLd || !this._hass || !this._hass.callWS) return;
     this._gaLd = true;
@@ -22,7 +22,7 @@
     const base = gaVB(this._gaPl(), edit ? 8 : 0.6), v = this._gaV || { z: 1, px: 0, py: 0 }, w = base[2] / v.z, h = base[3] / v.z, cx = base[0] + base[2] / 2 + v.px, cy = base[1] + base[3] / 2 + v.py;
     return [cx - w / 2, cy - h / 2, w, h];
   }
-  _gaOpts() { const D = this._gaDr; return { vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
+  _gaOpts() { const D = this._gaDr; return { pipes: D.pipes, psel: D.sel && String(D.sel).startsWith("p:") ? D.sel.slice(2) : null, pq: D.pq, tool: D.tool, pd: D.pd || null, vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
   _gaClamp(e) {
     const s = GA_T[e.t], bb = this._gaPl();
     e.w = gaRd(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = gaRd(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = gaRd(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
@@ -30,7 +30,7 @@
     e.x += Math.max(0, bb.x - x0) - Math.max(0, x1 - (bb.x + bb.w)); e.y += Math.max(0, bb.y - y0) - Math.max(0, y1 - (bb.y + bb.d));
     e.x = gaRd(e.x); e.y = gaRd(e.y);
   }
-  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot }); }
+  _gaState() { const D = this._gaDr; return JSON.stringify({ els: D.els, plot: D.plot, pipes: D.pipes }); }
   _gaPush(t) { const D = this._gaDr; D.hist.push(t); if (D.hist.length > 50) D.hist.shift(); D.fut = []; D.dirty = true; }
   _gaSnap() { this._gaPush(this._gaState()); }
   _gaSet(pts) { Object.assign(this._gaDr.plot, gaPlotMk(pts)); }
@@ -117,6 +117,11 @@
       try { svg.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
       if (D.tool === "h") { this._gaDrag = { mode: "p", cx: e.clientX, cy: e.clientY, v0: { ...(this._gaV || { z: 1, px: 0, py: 0 }) } }; return; }
       if (D.tool === "m") { if (p) { if (D.messZu) { D.mess = []; D.messZu = false; } D.mess = D.mess || []; D.mess.push(this._gaSnapPt(p, -1)); D.info = this._gaMessInfo(); this._render(); } return; }
+      if (D.tool === "l") { this._gaPipeDown(q("[data-port]"), p, e.shiftKey); return; }
+      const pqn = q("[data-pq]"), pin = q("[data-pi]"), pgn = q("[data-pipe]");
+      if (pqn && p) { const [pid, i] = pqn.dataset.pq.split("|"); D.pq = +i; D.sel = "p:" + pid; this._gaDrag = { mode: "q", id: pid, i: +i, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      if (pin) { const [pid, i] = pin.dataset.pi.split("|"), pp = D.pipes.find((o) => o.id === pid); if (pp && pp.pts.length < GA_MAXPT) { this._gaSnap(); const pts = gaPipePts(pp, D.els); pp.pts = pts; pp.pts.splice(+i + 1, 0, [gaRd((pts[+i][0] + pts[+i + 1][0]) / 2), gaRd((pts[+i][1] + pts[+i + 1][1]) / 2)]); D.pq = +i + 1; this._gaDrag = { mode: "q", id: pid, i: +i + 1, s0: null, moved: true }; this._gaRedraw(); } return; }
+      if (pgn && !g) { D.sel = "p:" + pgn.dataset.pipe; D.pq = null; this._render(); return; }
       if (ph && p) { this._gaDrag = { mode: "h", k: ph.dataset.ph, p, plot0: JSON.parse(JSON.stringify(D.plot)), s0: this._gaState(), moved: false }; return; }
       if (pe && D.plot.pts.length < GA_ECKEN[1]) {
         const i = +pe.dataset.pe, pts = D.plot.pts, a = pts[i], b = pts[(i + 1) % pts.length];
@@ -127,9 +132,10 @@
       if (pln) { this._gaDrag = { mode: "l", i: +pln.dataset.pl }; return; }
       const el = g && D.els.find((o) => o.id === g.dataset.gid);
       if (el) { D.sel = el.id; this._gaDrag = p ? { mode: "e", id: el.id, p, x: el.x, y: el.y, s0: this._gaState(), moved: false } : null; this._gaRedraw(); return; }
-      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: JSON.parse(JSON.stringify(D.plot)), pos0: D.els.map((o) => [o.id, o.x, o.y]), mit: D.mit !== !!e.shiftKey, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
+      if (pm && p) { D.sel = "plot"; this._gaDrag = { mode: "m", p, plot0: JSON.parse(JSON.stringify(D.plot)), pos0: D.els.map((o) => [o.id, o.x, o.y]), pip0: D.pipes.map((q) => [q.id, q.pts.map((c) => [c[0], c[1]])]), mit: D.mit !== !!e.shiftKey, s0: this._gaState(), moved: false }; this._gaRedraw(); return; }
       D.sel = null; D.pc = null; this._render(); return;
     }
+    if (kind === "m" && D.tool === "l" && D.pd && !this._gaDrag) { const hp = this._gaGround(e); if (hp) { D.pd.cur = this._gaPipeSnap(hp, e.shiftKey); const pts = D.pd.pts.concat([D.pd.cur]); D.info = "Leitung " + gaFm(gaPipeLen(pts)) + " m · Anschluss antippen oder Punkte setzen"; this._gaRedraw(); } return; }
     const dr = this._gaDrag; if (!dr) return;
     if (kind === "u" || kind === "c") { this._gaDrag = null; D.guides = []; D.dot = null; if (dr.mode === "l" && kind === "u") this._gaEdgeLen(dr.i); else this._render(); return; }
     if (kind !== "m") return;
@@ -148,11 +154,16 @@
       const ax = gaRd(Math.min(GA_PPOS - (bb.x + bb.w), Math.max(-GA_PPOS - bb.x, ax0))), ay = gaRd(Math.min(GA_PPOS - (bb.y + bb.d), Math.max(-GA_PPOS - bb.y, ay0)));
       if (!dr.moved) { if (Math.abs(ax) < 1e-9 && Math.abs(ay) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
       this._gaSet(bb.pts.map((q) => [q[0] + ax, q[1] + ay]));
+      if (dr.mit) for (const [id, pp] of dr.pip0) { const q = D.pipes.find((o) => o.id === id); if (q) q.pts = pp.map((c) => [gaRd(c[0] + ax), gaRd(c[1] + ay)]); }
       if (dr.mit) for (const [id, x, y] of dr.pos0) { const o = D.els.find((q) => q.id === id); if (o) { o.x = gaRd(x + ax); o.y = gaRd(y + ay); } }
       this._gaRedraw();
     } else if (dr.mode === "h") {
       if (!dr.moved) { dr.moved = true; this._gaPush(dr.s0); }
       this._gaHandle(dr, p); this._gaRedraw();
+    } else if (dr.mode === "q") {
+      const pp = D.pipes.find((o) => o.id === dr.id); if (!pp) return;
+      const c = this._gaSnapPt(p, -1); if (!dr.moved) { if (Math.abs(c[0] - pp.pts[dr.i][0]) < 1e-9 && Math.abs(c[1] - pp.pts[dr.i][1]) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
+      pp.pts = gaPipePts(pp, D.els); pp.pts[dr.i] = [Math.min(GA_PPOS, Math.max(-GA_PPOS, c[0])), Math.min(GA_PPOS, Math.max(-GA_PPOS, c[1]))]; this._gaRedraw();
     } else if (dr.mode === "c") {
       const q = this._gaSnapPt(p, dr.i), pts = D.plot.pts, c = [Math.min(GA_PPOS, Math.max(-GA_PPOS, q[0])), Math.min(GA_PPOS, Math.max(-GA_PPOS, q[1]))];
       if (!dr.moved) { if (Math.abs(c[0] - pts[dr.i][0]) < 1e-9 && Math.abs(c[1] - pts[dr.i][1]) < 1e-9) return; dr.moved = true; this._gaPush(dr.s0); }
@@ -208,6 +219,7 @@
     const D = this._gaDr, pts = D.plot.pts, b = gaBB(pts), cx = b.x + b.w / 2, cy = b.y + b.d / 2, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), rot = (px, py) => [cx + (px - cx) * c - (py - cy) * s, cy + (px - cx) * s + (py - cy) * c];
     this._gaSnap(); D.hint = null;
     this._gaSet(pts.map((p) => rot(p[0], p[1])));
+    if (D.mit) for (const q of D.pipes) q.pts = q.pts.map((c) => { const r = rot(c[0], c[1]); return [gaRd(r[0]), gaRd(r[1])]; });
     if (D.mit) for (const e of D.els) { const q = rot(e.x + e.w / 2, e.y + e.d / 2); e.x = gaRd(q[0] - e.w / 2); e.y = gaRd(q[1] - e.d / 2); e.a = gaRd((((e.a || 0) + deg) % 360 + 360) % 360); }
     this._render();
   }
@@ -219,6 +231,78 @@
     const cur = sel.a || 0; let pick = null;
     for (let k = 0; k < 4; k++) { const cand = (((best.th + k * 90) % 360) + 360) % 360, df = Math.abs(((cand - cur + 540) % 360) - 180); if (!pick || df < pick.df) pick = { df, cand }; }
     this._gaSnap(); sel.a = Math.round(pick.cand * 10) / 10 % 360; this._gaClamp(sel); this._render();
+  }
+  /* ---- Leitungen ---- */
+  _gaPipeSnap(p, frei) {
+    const D = this._gaDr, q = this._gaSnapPt(p, -1), l = D.pd && D.pd.pts[D.pd.pts.length - 1];
+    if (l && !frei) { if (Math.abs(q[0] - l[0]) >= Math.abs(q[1] - l[1])) q[1] = l[1]; else q[0] = l[0]; }
+    return q;
+  }
+  _gaPipeCur() { const D = this._gaDr; return D.pd || (D.sel && String(D.sel).startsWith("p:") ? D.pipes.find((q) => "p:" + q.id === D.sel) : null) || null; }
+  _gaPipeDown(portEl, p, frei) {
+    const D = this._gaDr;
+    if (portEl) {
+      const [el, pid] = portEl.dataset.port.split("|"), po = gaPortOf(D.els, el, pid); if (!po) return;
+      if (!D.pd) {
+        if (gaPortUsed(D.pipes, el, pid)) { this._toast("Dieser Anschluss hat schon eine Leitung"); return; }
+        if (D.pipes.length >= GA_MAXPIPE) { this._toast("Es sind höchstens " + GA_MAXPIPE + " Leitungen möglich"); return; }
+        D.pd = { art: po.arts[0], dn: 25, lage: "unten", a: { el, p: pid }, pts: [[po.x, po.y]], cur: null }; D.sel = null; D.info = "Leitung ab " + po.name + ": Punkte setzen oder den zweiten Anschluss antippen"; this._render(); return;
+      }
+      if (D.pd.a.el === el && D.pd.a.p === pid) { this._toast("Wähle einen anderen Anschluss als Ziel"); return; }
+      if (gaPortUsed(D.pipes, el, pid)) { this._toast("Dieser Anschluss hat schon eine Leitung"); return; }
+      if (!po.arts.includes(D.pd.art)) { this._toast(po.name + " nimmt keine Leitung der Art " + GA_ARTEN[D.pd.art][0] + " auf"); return; }
+      if (gaPipeLen(D.pd.pts.concat([[po.x, po.y]])) < GA_MINLEN) { this._toast("Die Leitung ist kürzer als 0,3 m"); return; }
+      this._gaPipeFinish({ el, p: pid }, [po.x, po.y]); return;
+    }
+    if (D.pd && p) {
+      if (D.pd.pts.length >= GA_MAXPT - 1) { this._toast("Eine Leitung hat höchstens " + GA_MAXPT + " Punkte"); return; }
+      const q = this._gaPipeSnap(p, frei), l = D.pd.pts[D.pd.pts.length - 1];
+      if (Math.abs(q[0] - l[0]) < 1e-9 && Math.abs(q[1] - l[1]) < 1e-9) return;
+      D.pd.pts.push(q); D.pd.cur = null; this._render();
+    }
+  }
+  _gaPipeFinish(b, pos) {
+    const D = this._gaDr, pd = D.pd; let id; do { id = "l" + Math.floor(Math.random() * 1e9).toString(36); } while (D.pipes.some((q) => q.id === id));
+    this._gaSnap(); const pts = pd.pts.map((q) => [gaRd(q[0]), gaRd(q[1])]); if (pos) pts.push([gaRd(pos[0]), gaRd(pos[1])]);
+    D.pipes.push({ id, art: pd.art, dn: pd.dn, lage: pd.lage, pts, a: pd.a, b }); D.pd = null; D.tool = "w"; D.sel = "p:" + id; D.pq = null; D.info = ""; this._render();
+  }
+  _gaPipeAct(a, k) {
+    const D = this._gaDr, c = this._gaPipeCur();
+    if (a === "gaxpcancel") { D.pd = null; D.info = ""; this._render(); return true; }
+    if (a === "gaxpback") { if (D.pd && D.pd.pts.length > 1) { D.pd.pts.pop(); D.pd.cur = null; this._render(); } return true; }
+    if (a === "gaxpend") {
+      if (!D.pd) return true;
+      if (gaPipeLen(D.pd.pts) < GA_MINLEN) { this._toast("Die Leitung ist kürzer als 0,3 m. Setze weitere Punkte."); return true; }
+      this._gaPipeFinish(null, null); return true;
+    }
+    if (!c) return true;
+    if (a === "gaxpart") {
+      const ends = D.pd ? [D.pd.a] : [c.a, c.b].filter(Boolean);
+      for (const x of ends) { const po = gaPortOf(D.els, x.el, x.p); if (po && !po.arts.includes(k)) { this._toast(po.name + " nimmt keine Leitung der Art " + GA_ARTEN[k][0] + " auf"); return true; } }
+      if (!D.pd) this._gaSnap(); c.art = k; this._render(); return true;
+    }
+    if (a === "gaxpdn") { if (!D.pd) this._gaSnap(); c.dn = +k; this._render(); return true; }
+    if (a === "gaxplage") { if (!D.pd) this._gaSnap(); c.lage = k; this._render(); return true; }
+    if (a === "gaxpdel" && !D.pd) { this._gaSnap(); D.pipes = D.pipes.filter((q) => q !== c); D.sel = null; D.pq = null; this._render(); return true; }
+    if (a === "gaxpqdel" && !D.pd) { if (D.pq && D.pq > 0 && D.pq < c.pts.length - 1) { this._gaSnap(); c.pts = gaPipePts(c, D.els); c.pts.splice(D.pq, 1); D.pq = null; this._render(); } return true; }
+    return true;
+  }
+  _gaPipePanel(D) {
+    const c = this._gaPipeCur(), F = gaFm;
+    if (!c) return `<div class="gast"><b style="font-size:1rem">Leitung</b></div><div class="mut" style="font-size:.84rem;margin-top:6px">Tippe einen freien Anschluss (Ring) an, setze Knickpunkte und tippe zum Schluss einen zweiten Anschluss an. Offene Ringe sind frei, gefüllte belegt. Gestrichelte Ringe liegen auf der abgewandten Seite eines Bausteins.</div>`;
+    const draft = !!D.pd, ends = draft ? [D.pd.a] : [c.a, c.b].filter(Boolean);
+    const ok = (k) => ends.every((x) => { const po = gaPortOf(D.els, x.el, x.p); return !po || po.arts.includes(k); });
+    const row = (lbl, act, items, cur) => `<div class="gast"><span>${lbl}</span><div class="gaseg" role="group" aria-label="${lbl}">${items.map(([k, t, en]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" ${en === false ? "disabled" : ""} data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div></div>`;
+    const pts = draft ? D.pd.pts : gaPipePts(c, D.els), fe = draft ? [] : gaPipeFehler(c, D.els);
+    return `<div class="gast"><b style="font-size:1rem">${draft ? "Leitung ziehen" : "Leitung"}</b><span style="margin-left:auto">${F(Math.round(gaPipeLen(pts) * 100) / 100)} m</span></div>
+      ${row("Art", "gaxpart", Object.keys(GA_ARTEN).map((k) => [k, GA_ARTEN[k][0], ok(k)]), c.art)}${row("Nennweite", "gaxpdn", GA_DN.map((n) => [n, "DN " + n]), c.dn)}${row("Lage", "gaxplage", [["unten", "Unter der Erde"], ["oben", "Oberirdisch"]], c.lage)}
+      ${fe.length ? `<div class="gawarn">${fe.join(" · ")}</div>` : ""}
+      <div class="gast">${draft ? `<button type="button" class="gab pri" data-act="gaxpend">Ende offen lassen</button><button type="button" class="gab" data-act="gaxpback" ${D.pd.pts.length > 1 ? "" : "disabled"}>Letzter Punkt zurück</button><button type="button" class="gab" data-act="gaxpcancel">Abbrechen</button>` : `<button type="button" class="gab" data-act="gaxpqdel" ${D.pq > 0 && D.pq < c.pts.length - 1 ? "" : "disabled"}>Punkt löschen</button><button type="button" class="gab" data-act="gaxpdel">Leitung löschen</button>`}</div>
+      <div class="mut" style="font-size:.78rem;margin-top:6px">${draft ? "Rechtwinklig ist Standard, mit Umschalt geht jeder Winkel." : "Ziehe weiße Punkte, tippe auf ein Plus für einen neuen Punkt."}</div>`;
+  }
+  _gaStueckCard(pipes, els) {
+    const st = gaStueck(pipes, els), ks = Object.keys(GA_ARTEN).filter((k) => st[k]);
+    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Leitungen</h2><span class="gatag">${pipes.length}</span></div><div style="margin-top:8px">${ks.length ? ks.map((k) => `<div class="gapt"><i style="background:${GA_ARTEN[k][1]}"></i>${GA_ARTEN[k][0]} · ${st[k].n}<span>${gaFm(Math.round(st[k].l * 10) / 10)} m${st[k].off ? " · " + st[k].off + " offen" : ""}</span></div>`).join("") : '<div class="mut" style="font-size:.84rem">Noch keine Leitungen. Mit „Bearbeiten“ und dem Werkzeug „Leitung“ ziehst du welche. Sie schalten nichts.</div>'}</div></div>`;
   }
   _gaPage() {
     this._gaLoad();
@@ -238,7 +322,7 @@
       const F = (v) => gaFm(v), pts = D.plot.pts, fe = gaPlotFehler(pts), bad = !!fe || D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), rect = gaIsRect(pts), tool = D.tool || "w", gc = this._gaGridChoice();
       const tg = (act, on, t) => `<button type="button" class="gab ${on ? "pri" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
       const grid = [["auto", "Auto"], ["1", "1 m"], ["0.5", "0,5 m"], ["0.1", "10 cm"], ["0.05", "5 cm"], ["aus", "Aus"]].map(([k, t]) => `<button type="button" class="${gc === k ? "on" : ""}" data-act="gaxgrid" data-k="${k}" aria-pressed="${gc === k}">${t}</button>`).join("");
-      const tools = [["w", "Wählen"], ["m", "Messen"], ["h", "Hand"]].map(([k, t]) => `<button type="button" class="${tool === k ? "on" : ""}" data-act="gaxtool" data-k="${k}" aria-pressed="${tool === k}">${t}</button>`).join("");
+      const tools = [["w", "Wählen"], ["l", "Leitung"], ["m", "Messen"], ["h", "Hand"]].map(([k, t]) => `<button type="button" class="${tool === k ? "on" : ""}" data-act="gaxtool" data-k="${k}" aria-pressed="${tool === k}">${t}</button>`).join("");
       const fl = Math.round(gaFlaeche(pts) * 100) / 100;
       bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>
         <div class="gabar"><div class="gaseg" role="group" aria-label="Werkzeug">${tools}</div><button type="button" class="gab" data-act="gaxzoom" data-k="-" aria-label="Verkleinern">−</button><button type="button" class="gab" data-act="gaxzoom" data-k="+" aria-label="Vergrößern">+</button><button type="button" class="gab" data-act="gaxzoom" data-k="0">Alles zeigen</button>
@@ -258,10 +342,10 @@
         <div class="gast"><span>Drehen</span>${[["-15", "−15°"], ["-1", "−1°"], ["1", "+1°"], ["15", "+15°"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxprot" data-k="${k}">${t}</button>`).join("")}</div>
         <div class="gast"><button type="button" class="gab ${D.mit ? "pri" : ""}" data-act="gaxmit" aria-pressed="${!!D.mit}">Inhalt mitnehmen: ${D.mit ? "an" : "aus"}</button></div>
         <div class="mut" style="font-size:.78rem;margin-top:6px">Ziehe Ecken oder Griffe, oder das Grundstück selbst. Tippe eine Kantenlänge an, um sie einzutippen. Mit Umschalt kehrt sich „Inhalt mitnehmen“ um. Zwischen 5 × 5 und 60 × 40 m, 25 bis 2.400 m².</div>` : "";
-      const ang = sel ? gaRd(sel.a || 0) : 0;
+      const ang = sel ? gaRd(sel.a || 0) : 0, selPipe = D.sel && String(D.sel).startsWith("p:") ? D.pipes.find((q) => "p:" + q.id === D.sel) : null;
       const props = tool === "m" ? `<div class="gast"><b style="font-size:1rem">Messen</b></div><div class="gainfo2" style="font-size:1.05rem;font-weight:700;color:#38bdf8;margin:6px 0">${this._gaMessInfo()}</div><div class="gast"><button type="button" class="gab" data-act="gaxmclose" ${(D.mess || []).length > 2 ? "" : "disabled"}>${D.messZu ? "Öffnen" : "Schließen"}</button><button type="button" class="gab" data-act="gaxmclr" ${(D.mess || []).length ? "" : "disabled"}>Messung löschen</button></div><div class="mut" style="font-size:.78rem">Messungen werden nicht gespeichert.</div>`
         : tool === "h" ? '<div class="mut" style="font-size:.84rem">Ziehe die Szene, um die Ansicht zu verschieben. Zoomen mit Mausrad oder Plus und Minus. Der Garten ändert sich dabei nicht.</div>'
-        : pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${F(sel.x)} / ${F(sel.y)} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
+        : tool === "l" ? this._gaPipePanel(D) : selPipe ? this._gaPipePanel(D) : pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${F(sel.x)} / ${F(sel.y)} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
         <div class="gast"><span>Winkel</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}<b>${F(ang)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}</div>
         <div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
         <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>
@@ -269,17 +353,17 @@
       side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>`;
     }
     const head = edit ? "Garten bauen" : "Garten in 3D";
-    const tool = edit ? "" : `${dyn ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>`}${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
-    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : {}) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
-    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 5."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+    const tool = edit ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
+    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : { pipes: (sv && sv.pipes) || [] }) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
+    const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Mit dem Werkzeug „Leitung“ verbindest du Anschlüsse mit Glasleitungen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 6."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
       <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
         <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
-        <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.51)</b><br><span class="mut">Neuaufbau, Build 5 · Grundstück als Vieleck, Drehen und Zeichenhilfen, Stand 17.12.2026.</span></div></div>`;
+        <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${dyn ? this._gaStueckCard(sv && sv.pipes || [], els) : ""}${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.52)</b><br><span class="mut">Neuaufbau, Build 6 · Leitungen aus Glas mit Anschlüssen, Stand 17.12.2026.</span></div></div>`;
   }
   /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
@@ -290,6 +374,7 @@
       if (!dl) return;
       this._gaSnap(); this._gaSet(pts.map((p) => (key === "x" ? [p[0] + dl, p[1]] : [p[0], p[1] + dl])));
       if (D.mit) for (const e of D.els) e[key] = gaRd(e[key] + dl);
+      if (D.mit) { const i = key === "x" ? 0 : 1; for (const q of D.pipes) q.pts = q.pts.map((c) => { const r = [c[0], c[1]]; r[i] = gaRd(r[i] + dl); return r; }); }
     } else {
       if (!gaIsRect(pts)) { D.hint = "Breite und Tiefe gelten nur für ein Rechteck. Ziehe bei anderen Formen die Ecken."; this._render(); return; }
       const lo = key === "w" ? GA_PMIN[0] : GA_PMIN[1], hi = key === "w" ? GA_PMAX[0] : GA_PMAX[1];
@@ -307,14 +392,15 @@
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }
       const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL, sp = this._gaSaved && this._gaSaved.plot;
       this._gaV = { z: 1, px: 0, py: 0 };
-      this._gaDr = { els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
+      this._gaDr = { pipes: JSON.parse(JSON.stringify((this._gaSaved && this._gaSaved.pipes) || [])), pd: null, pq: null, els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
     }
     if (!D) return;
     const sel = D.els.find((e) => e.id === D.sel);
     if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._gaV = null; this._render(); return; }
     if (a === "gaxok") {
+      if (D.pd) { this._toast("Beende erst die Leitung (Ende offen lassen oder Abbrechen)"); return; }
       if (gaPlotFehler(D.plot.pts) || D.els.some((e) => gaKonflikt(D.els, e, D.plot))) { this._toast("Das Grundstück oder ein Baustein ist noch nicht in Ordnung (rot)"); return; }
-      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
+      this._hass.callWS({ type: "fenster_heizung/garten_save", els: D.els, plot: { pts: D.plot.pts }, pipes: D.pipes.map((q) => ({ ...q, pts: gaPipePts(q, D.els).map((c) => [gaRd(c[0]), gaRd(c[1])]) })), ...(this._gaSaved ? { rev: this._gaSaved.rev } : {}) })
         .then((r) => { this._gaSaved = r; this._gaDr = null; this._gaV = null; this._render(); })
         .catch((err) => this._toast("Speichern nicht möglich: " + ((err && err.message) || err)));
       return;
@@ -322,14 +408,14 @@
     if (a === "gaxundo" || a === "gaxredo") {
       const from = a === "gaxundo" ? D.hist : D.fut, to = a === "gaxundo" ? D.fut : D.hist;
       if (!from.length) return;
-      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
+      to.push(this._gaState()); const z = JSON.parse(from.pop()); D.els = z.els; D.plot = z.plot; D.pipes = z.pipes || []; D.pd = null; D.pq = null; if (D.sel !== "plot" && !D.els.some((e) => e.id === D.sel) && !D.pipes.some((q) => "p:" + q.id === D.sel)) D.sel = null; if (D.pc !== null && !D.plot.pts[D.pc]) D.pc = null; D.hint = null; this._render(); return;
     }
     if (a === "gaxreset") {
       if (!window.confirm("Den Garten auf den Beispielgarten zurücksetzen? Dein gespeicherter Garten wird dabei gelöscht.")) return;
       this._hass.callWS({ type: "fenster_heizung/garten_reset" }).then(() => { this._gaSaved = null; this._gaDr = null; this._gaV = null; this._render(); }).catch((err) => this._toast("Zurücksetzen nicht möglich: " + ((err && err.message) || err)));
       return;
     }
-    if (a === "gaxtool") { D.tool = k; D.guides = []; D.dot = null; D.info = k === "m" ? this._gaMessInfo() : ""; this._render(); return; }
+    if (a === "gaxtool") { D.tool = k; if (k !== "l") D.pd = null; D.guides = []; D.dot = null; D.info = k === "m" ? this._gaMessInfo() : ""; this._render(); return; }
     if (a === "gaxzoom") { if (k === "0") { this._gaV = { z: 1, px: 0, py: 0 }; this._gaRedraw(); } else this._gaZoom(k === "+" ? 1.4 : 1 / 1.4); return; }
     if (a === "gaxgrid") { this._gaGridV = k; this._gaPrefSet("grid", k); this._render(); return; }
     if (a === "gaxfang" || a === "gaxhilf") { const key = a === "gaxfang" ? "fang" : "hilf"; this["_gaT_" + key] = !this._gaOn(key); this._gaPrefSet(key, this["_gaT_" + key] ? "1" : "0"); this._render(); return; }
@@ -343,6 +429,7 @@
       const s = GA_T[k], [x, y] = gaFrei(D.els, k, D.plot);
       D.els.push({ id, t: k, x, y, w: s.std[0], d: s.std[1], h: s.std[2], a: 0, z: 0 }); D.sel = id; D.tool = "w"; this._render(); return;
     }
+    if (a.startsWith("gaxp") && ["gaxpart", "gaxpdn", "gaxplage", "gaxpdel", "gaxpqdel", "gaxpend", "gaxpback", "gaxpcancel"].includes(a)) { this._gaPipeAct(a, k); return; }
     if (a === "gaxplot") { D.sel = "plot"; this._render(); return; }
     if (a === "gaxmit") { D.mit = !D.mit; this._render(); return; }
     if (a === "gaxpl") { this._gaPlStep(k); return; }
@@ -362,5 +449,9 @@
     if (a === "gaxalign") { this._gaAlign(sel); return; }
     if (a === "gaxrot") { this._gaSnap(); sel.a = gaRd((((sel.a || 0) + 90) % 360)); this._gaClamp(sel); this._render(); return; }
     if (a === "gaxzone") { this._gaSnap(); sel.z = +k; this._render(); return; }
-    if (a === "gaxdel") { this._gaSnap(); D.els = D.els.filter((e) => e.id !== sel.id); D.sel = null; this._render(); }
+    if (a === "gaxdel") {
+      this._gaSnap(); const n0 = D.pipes.length; D.pipes = D.pipes.filter((q) => ![q.a, q.b].some((x) => x && x.el === sel.id)); D.els = D.els.filter((e) => e.id !== sel.id); D.sel = null;
+      if (n0 > D.pipes.length) this._toast((n0 - D.pipes.length) + (n0 - D.pipes.length === 1 ? " Leitung" : " Leitungen") + " mit gelöscht");
+      this._render();
+    }
   }

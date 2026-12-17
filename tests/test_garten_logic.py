@@ -1,4 +1,4 @@
-"""2026.12.3n12: Modul 10 Build 2 bis 5 – Prüfung der Gartendaten (Raster, Grenzen, Überschneidung, Vieleck-Grundstück, Winkel)."""
+"""2026.12.3n13: Modul 10 Build 2 bis 6 – Prüfung der Gartendaten (Raster, Grenzen, Überschneidung, Vieleck-Grundstück, Winkel, Leitungen)."""
 from __future__ import annotations
 
 import importlib.util
@@ -52,7 +52,7 @@ def test_laden_ist_tolerant():
     g = clean_garten({"rev": 3, "els": [el("a"), el("a"), "mist", el("b", t="x")]})
     assert [e["id"] for e in g["els"]] == ["a"] and g["rev"] == 3
     n = clean_garten(None)
-    assert n["v"] == 3 and n["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and n["els"] == []
+    assert n["v"] == 4 and n["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and n["els"] == []
 
 
 def test_speichern_streng():
@@ -165,10 +165,10 @@ def test_ueberlappung_mit_winkel():
 
 def test_alte_daten_werden_umgewandelt():
     g = clean_garten({"v": 2, "rev": 2, "plot": {"x": 3, "y": 4, "w": 20, "d": 10}, "els": [el("a", x=4, y=5, rot=90)]})
-    assert g["v"] == 3 and g["plot"]["pts"] == [[3.0, 4.0], [23.0, 4.0], [23.0, 14.0], [3.0, 14.0]]
+    assert g["v"] == 4 and g["plot"]["pts"] == [[3.0, 4.0], [23.0, 4.0], [23.0, 14.0], [3.0, 14.0]]
     assert g["els"][0]["a"] == 0.0 and g["els"][0]["x"] == 4.0   # Breite und Tiefe waren schon getauscht, der Winkel bleibt 0
     g = clean_garten({"v": 1, "rev": 2, "els": [el("a", x=1, y=1)]})
-    assert g["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and g["v"] == 3 and g["els"][0]["x"] == 1.0
+    assert g["plot"]["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and g["v"] == 4 and g["els"][0]["x"] == 1.0
     g = clean_garten({"plot": {"pts": FUENFECK}, "els": []})
     assert len(g["plot"]["pts"]) == 5 and g["plot"]["w"] == 18.0
 
@@ -176,3 +176,84 @@ def test_alte_daten_werden_umgewandelt():
 def test_speichern_alter_client_mit_rechteck():
     els, plot = _pruefe([el("a", x=1, y=1)], {"x": 0, "y": 0, "w": 12, "d": 8.2})
     assert plot["pts"] == [[0.0, 0.0], [12.0, 0.0], [12.0, 8.2], [0.0, 8.2]] and len(els) == 1
+
+
+# ===== Build 6: Leitungen
+def pr(pipes, els=None):
+    return _m.pruefe_leitungen(pipes, els if els is not None else ELS)
+
+
+ELS = [
+    {"id": "h", "t": "haus", "x": 0.0, "y": 0.0, "w": 3.0, "d": 3.0, "h": 2.6, "a": 0.0, "z": 0},
+    {"id": "z", "t": "zisterne", "x": 6.0, "y": 0.0, "w": 1.4, "d": 1.4, "h": 2.4, "a": 0.0, "z": 0},
+    {"id": "p", "t": "pumpe", "x": 6.0, "y": 4.0, "w": 0.7, "d": 0.5, "h": 0.5, "a": 0.0, "z": 0},
+    {"id": "v", "t": "verteiler", "x": 9.0, "y": 4.0, "w": 1.5, "d": 0.55, "h": 0.42, "a": 0.0, "z": 0},
+]
+
+
+def lt(i="l1", **k):
+    d = {"id": i, "art": "regen", "dn": 25, "lage": "unten", "pts": [[3, 2], [5, 2], [6, 0.7]], "a": {"el": "h", "p": "regenrohr"}, "b": {"el": "z", "p": "zulauf"}}
+    d.update(k)
+    return d
+
+
+def test_anschluesse_passen_zu_den_typen():
+    assert set(_m.ANSCHLUESSE) <= set(_m.TYPEN)
+    assert set(_m.ANSCHLUESSE["verteiler"]) == {"ein", "aus1", "aus2", "aus3", "aus4"}
+    assert all(set(a) <= set(_m.ARTEN) for t in _m.ANSCHLUESSE.values() for a in t.values())
+
+
+def test_leitung_gueltig_und_offene_enden():
+    r = pr([lt()])
+    assert r[0]["a"] == {"el": "h", "p": "regenrohr"} and r[0]["b"] == {"el": "z", "p": "zulauf"} and r[0]["dn"] == 25
+    r = pr([lt(b=None)])
+    assert r[0]["b"] is None   # offenes Ende ist erlaubt
+    assert pr(None) == [] and pr([]) == []
+
+
+@pytest.mark.parametrize("pipe,code", [
+    (lt(art="druck"), "anschluss"),                                   # Art passt nicht zum Anschluss
+    (lt(b={"el": "z", "p": "gibtsnicht"}), "anschluss"),
+    (lt(b={"el": "nix", "p": "zulauf"}), "anschluss"),
+    (lt(art="ufo"), "ungueltig"),
+    (lt(dn=40), "ungueltig"),
+    (lt(lage="mitte"), "ungueltig"),
+    (lt(pts=[[3, 2]]), "ungueltig"),
+    (lt(pts=[[3, 2]] * 41), "ungueltig"),
+    (lt(pts=[[3, 2], ["x", 1]]), "ungueltig"),
+    (lt(pts=[[3, 2], [3.1, 2.1]]), "zu_kurz"),
+    ("mist", "ungueltig"),
+    (lt("bad id!"), "ungueltig"),
+])
+def test_leitung_fehler(pipe, code):
+    with pytest.raises(GartenFehler) as e:
+        pr([pipe])
+    assert e.value.code == code
+
+
+def test_anschluss_nur_einmal_und_ids_einmalig():
+    with pytest.raises(GartenFehler) as e:
+        pr([lt("a"), lt("b", a={"el": "p", "p": "saug"}, art="regen")])   # Zulauf der Zisterne doppelt
+    assert e.value.code == "belegt"
+    with pytest.raises(GartenFehler) as e:
+        pr([lt("a"), lt("a", a=None, b=None)])
+    assert e.value.code == "ungueltig"
+    assert len(pr([lt("a"), lt("b", a={"el": "p", "p": "saug"}, b={"el": "z", "p": "entnahme"})])) == 2
+
+
+def test_zu_viele_leitungen():
+    with pytest.raises(GartenFehler) as e:
+        pr([lt(f"l{i}", a=None, b=None) for i in range(201)])
+    assert e.value.code == "zu_viele"
+
+
+def test_laden_ist_tolerant_bei_leitungen():
+    g = clean_garten({"els": ELS, "pipes": [lt("a"), lt("a"), "mist", lt("b", a={"el": "weg", "p": "x"}), lt("c", art="ufo")]})
+    assert [p["id"] for p in g["pipes"]] == ["a", "b"] and g["pipes"][1]["a"] is None and g["pipes"][1]["b"] is None   # Zulauf schon belegt: wird offen
+    g = clean_garten({"v": 3, "rev": 4, "els": ELS})
+    assert g["v"] == 4 and g["pipes"] == []   # alte Gärten bekommen eine leere Liste
+    assert clean_garten({"els": ELS, "pipes": "x"})["pipes"] == []
+
+
+def test_elementdaten_unveraendert_durch_pipes():
+    assert _pruefe(ELS, None)[1]["w"] == 12.0 and _m.laenge([[0, 0], [3, 4]]) == 5.0

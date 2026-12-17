@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n13] - 2026-12-17
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 6: Leitungen bauen. Modul 10 bleibt Beta. Die Leitungen sind Zeichnung und Stückliste, es wird nichts geschaltet.
+
+### Neu
+- **Modul 10 · Anschlüsse:** Haus (Regenrohr), Zisterne (Zulauf, Entnahme, Überlauf), Pumpe (Saug- und Druckseite), Ventil, Verteiler (Eingang, vier Ausgänge), Regner und Tropfbeet haben benannte Anschlüsse, die mit dem Baustein wandern und sich mitdrehen.
+- **Modul 10 · Werkzeug „Leitung“:** Anschluss antippen, Knickpunkte setzen (gerastet, rechtwinklig, mit Umschalt jeder Winkel), zweiten Anschluss antippen. Alternativ „Ende offen lassen“. Ein Anschluss nimmt genau eine Leitung auf, die Art muss zum Anschluss passen.
+- **Modul 10 · Leitungsarten:** Regenwasser, Druck, Tropf und Überlauf, Nennweite DN 16, 20, 25 oder 32, unter der Erde (Röntgen-Optik) oder oberirdisch (mit Schatten). Gezeichnet als Glasleitung mit Wasserfüllung in der Farbe der Art.
+- **Modul 10 · Bearbeiten:** Leitung antippen wählt sie, Punkte ziehen, über das Plus einen Punkt einfügen, Punkt oder Leitung löschen, Art, Nennweite und Lage ändern. Die Enden folgen ihren Anschlüssen. Wird ein Baustein gelöscht, gehen seine Leitungen mit (mit Hinweis). Rückgängig und Wiederholen gelten auch für Leitungen, das Grundstück nimmt sie bei „Inhalt mitnehmen“ mit.
+- **Modul 10 · Ansicht:** Die Ebenen Oben, Beides und Unten gelten jetzt auch für den eigenen Garten. Karte „Leitungen“ mit Anzahl und Länge je Art. Offene Enden sind orange markiert.
+- Backend: `garten_save` nimmt zusätzlich `pipes` und prüft Art, Nennweite, Lage, 2 bis 40 Punkte, Länge ab 0,3 m, Anschlüsse (muss existieren und zur Art passen) und doppelt belegte Anschlüsse, höchstens 200 Leitungen. Datenversion 4: Alte Gärten bekommen eine leere Leitungsliste.
+
+### Hinweise
+- Noch nicht dabei: Wasserfluss und Füllstand in der Leitung, Leck- und Frostwarnung, Tag und Nacht (Build 7) sowie Brücken an Kreuzungen.
+
 ## [2026.12.3n12] - 2026-12-17
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 4 und 5: das Grundstück als Vieleck, Drehen in jedem Winkel und Zeichenhilfen. Modul 10 bleibt Beta. Es wird nichts geschaltet.

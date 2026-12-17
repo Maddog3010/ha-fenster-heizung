@@ -18,7 +18,7 @@ MIN_ECKEN = 3
 MIN_KANTE = 0.5           # kürzeste Kante in Metern
 FLAECHE_MIN = 25.0        # m²
 FLAECHE_MAX = 2400.0
-VERSION = 3               # Datenversion
+VERSION = 4               # Datenversion (4: Leitungen)
 
 # Typ: (Breite, Tiefe, Höhe) als Voreinstellung, Minimum und Maximum je Maß, blockierend (darf sich nicht mit anderen überschneiden)
 TYPEN: dict[str, dict[str, Any]] = {
@@ -33,6 +33,22 @@ TYPEN: dict[str, dict[str, Any]] = {
     "ventil": {"std": (0.3, 0.3, 0.3), "mn": (0.2, 0.2, 0.2), "mx": (0.6, 0.6, 0.6), "block": False},
     "verteiler": {"std": (1.5, 0.55, 0.42), "mn": (0.5, 0.3, 0.2), "mx": (3.0, 1.0, 1.0), "block": True},
     "sensor": {"std": (0.2, 0.2, 0.6), "mn": (0.1, 0.1, 0.2), "mx": (0.5, 0.5, 1.5), "block": False},
+}
+# Leitungen (Build 6): Anschlüsse je Baustein (Name, erlaubte Arten), Arten, Nennweiten, Lagen
+ARTEN = ("regen", "druck", "tropf", "ueberlauf")
+DN = (16, 20, 25, 32)
+LAGEN = ("unten", "oben")
+MAX_LEITUNGEN = 200
+MAX_PUNKTE = 40
+MIN_LAENGE = 0.3
+ANSCHLUESSE: dict[str, dict[str, tuple[str, ...]]] = {
+    "haus": {"regenrohr": ("regen",)},
+    "zisterne": {"zulauf": ("regen",), "entnahme": ("regen", "druck"), "ueberlauf": ("ueberlauf",)},
+    "pumpe": {"saug": ("regen", "druck"), "druck": ("druck",)},
+    "ventil": {"ein": ("druck", "tropf"), "aus": ("druck", "tropf")},
+    "verteiler": {"ein": ("druck", "tropf"), "aus1": ("tropf",), "aus2": ("tropf",), "aus3": ("tropf",), "aus4": ("tropf",)},
+    "regner": {"ein": ("tropf",)},
+    "tropfbeet": {"ein": ("tropf",), "ende": ("tropf",)},
 }
 ZONEN = (0, 1, 2, 3, 4)   # 0 = keine Zone
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,16}$")
@@ -216,6 +232,67 @@ def drin(e: dict[str, Any], plot: dict[str, Any]) -> bool:
     return all(im_vieleck(p, plot["pts"]) for p in fuss(e))
 
 
+def _ende(raw: Any, els: dict[str, dict[str, Any]], art: str) -> dict[str, str] | None:
+    """Ein Leitungsende: {el, p} auf einen vorhandenen Anschluss, sonst None (offenes Ende)."""
+    if not isinstance(raw, dict):
+        return None
+    eid, p = raw.get("el"), raw.get("p")
+    e = els.get(eid) if isinstance(eid, str) else None
+    if e is None or not isinstance(p, str):
+        return None
+    erlaubt = ANSCHLUESSE.get(e["t"], {}).get(p)
+    if erlaubt is None or art not in erlaubt:
+        return None
+    return {"el": eid, "p": p}
+
+
+def laenge(pts: list[list[float]]) -> float:
+    return sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+
+def clean_leitung(raw: Any, els: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    """Eine Leitung säubern (Laden, tolerant): ungültige Leitungen fliegen raus, Enden an fehlenden oder unpassenden Anschlüssen werden offen."""
+    if not isinstance(raw, dict):
+        return None
+    lid, art = raw.get("id"), raw.get("art")
+    if not isinstance(lid, str) or not _ID.match(lid) or art not in ARTEN:
+        return None
+    dn = raw.get("dn")
+    dn = dn if isinstance(dn, int) and not isinstance(dn, bool) and dn in DN else 25
+    lage = raw.get("lage") if raw.get("lage") in LAGEN else "unten"
+    pr = raw.get("pts")
+    if not isinstance(pr, list) or not (2 <= len(pr) <= MAX_PUNKTE):
+        return None
+    pts: list[list[float]] = []
+    for p in pr:
+        if not (isinstance(p, (list, tuple)) and len(p) == 2 and _num(p[0]) is not None and _num(p[1]) is not None):
+            return None
+        pts.append([_r(p[0], -PLOT_POS, PLOT_POS, 0.0), _r(p[1], -PLOT_POS, PLOT_POS, 0.0)])
+    return {"id": lid, "art": art, "dn": dn, "lage": lage, "pts": pts, "a": _ende(raw.get("a"), els, art), "b": _ende(raw.get("b"), els, art)}
+
+
+def clean_leitungen(raw: Any, els: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    m = {e["id"]: e for e in els}
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    belegt: set[tuple[str, str]] = set()
+    for r in raw if isinstance(raw, list) else []:
+        c = clean_leitung(r, m)
+        if c is None or c["id"] in seen or len(out) >= MAX_LEITUNGEN:
+            continue
+        for k in ("a", "b"):    # ein Anschluss nimmt genau eine Leitung auf: der zweite Zugriff wird zum offenen Ende
+            e = c[k]
+            if e is not None:
+                key = (e["el"], e["p"])
+                if key in belegt:
+                    c[k] = None
+                else:
+                    belegt.add(key)
+        seen.add(c["id"])
+        out.append(c)
+    return out
+
+
 def clean_garten(raw: Any) -> dict[str, Any]:
     """Gespeicherte oder gesendete Gartendaten säubern (für das Laden). Alte Daten ohne Grundstück bekommen 12 × 8,2 m bei (0, 0), alte Rechtecke werden zu vier Ecken."""
     plot = clean_plot(raw.get("plot") if isinstance(raw, dict) else None)
@@ -227,7 +304,8 @@ def clean_garten(raw: Any) -> dict[str, Any]:
             seen.add(c["id"])
             els.append(c)
     rev = raw.get("rev") if isinstance(raw, dict) else 0
-    return {"v": VERSION, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els}
+    pipes = clean_leitungen(raw.get("pipes") if isinstance(raw, dict) else None, els)
+    return {"v": VERSION, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els, "pipes": pipes}
 
 
 def pruefe_plot(raw: Any) -> dict[str, Any]:
@@ -261,6 +339,39 @@ def pruefe_plot(raw: Any) -> dict[str, Any]:
     if not FLAECHE_MIN - 1e-9 <= fl <= FLAECHE_MAX + 1e-9:
         raise GartenFehler("groesse", f"Die Fläche muss zwischen {FLAECHE_MIN:g} und {FLAECHE_MAX:g} m² liegen")
     return _plot_von_pts(pts)
+
+
+def pruefe_leitungen(raw: Any, els: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Beim Speichern streng: ungültige Leitungen, falsche Arten an Anschlüssen, doppelt belegte Anschlüsse und zu kurze Leitungen werden abgelehnt. Offene Enden sind erlaubt."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise GartenFehler("ungueltig", "Die Leitungen sind keine Liste")
+    if len(raw) > MAX_LEITUNGEN:
+        raise GartenFehler("zu_viele", f"Es sind höchstens {MAX_LEITUNGEN} Leitungen möglich")
+    m = {e["id"]: e for e in els}
+    out: list[dict[str, Any]] = []
+    belegt: set[tuple[str, str]] = set()
+    for r in raw:
+        if not isinstance(r, dict):
+            raise GartenFehler("ungueltig", "Eine Leitung ist ungültig")
+        c = clean_leitung(r, m)
+        if c is None or any(c["id"] == o["id"] for o in out):
+            raise GartenFehler("ungueltig", "Eine Leitung ist ungültig oder kommt doppelt vor")
+        if r.get("dn") != c["dn"] or r.get("lage", "unten") != c["lage"]:
+            raise GartenFehler("ungueltig", "Nennweite oder Lage einer Leitung ist ungültig")
+        for k in ("a", "b"):
+            if r.get(k) is not None and r[k] != c[k]:
+                raise GartenFehler("anschluss", "Eine Leitung hängt an einem Anschluss, der nicht existiert oder nicht zur Art passt")
+            if c[k] is not None:
+                key = (c[k]["el"], c[k]["p"])
+                if key in belegt:
+                    raise GartenFehler("belegt", "Ein Anschluss hat mehr als eine Leitung")
+                belegt.add(key)
+        if laenge(c["pts"]) < MIN_LAENGE:
+            raise GartenFehler("zu_kurz", f"Eine Leitung ist kürzer als {MIN_LAENGE:g} m")
+        out.append(c)
+    return out
 
 
 def pruefe_speichern(raw_els: Any, raw_plot: Any = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
