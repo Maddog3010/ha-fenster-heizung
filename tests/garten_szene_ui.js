@@ -4,7 +4,7 @@ const dir = process.argv[2];
 const rd = (n) => fs.readFileSync(dir + "/" + n, "utf8");
 const ic = () => "";
 const C = eval(`${rd("03s-garten-szene.js")}\n${rd("03u-garten-3d.js")}\n(class { ${rd("12n-garten.js")} })`);
-const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis, gaPorts, gaPortOf, gaPipePts, gaPipeLen, gaPipeFehler, gaStueck, gaPortUsed, GA_PORTS })`);
+const G = eval(`${rd("03u-garten-3d.js")}\n({ GA_T, GA_BEISPIEL, GA_PLOT0, gaSzene, gaKonflikt, gaFrei, gaVB, gaFp, gaPlotFehler, gaPlotMk, gaIsRect, gaFlaeche, gaUmfang, gaInnenwinkel, gaGitter, gaVis, gaPorts, gaPortOf, gaPipePts, gaPipeLen, gaPipeFehler, gaStueck, gaPortUsed, GA_PORTS, gaFluss, gaDunkel, gaFenster, GA_SIM0 })`);
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const calls = [];
 global.window = { prompt: () => null, confirm: () => true };
@@ -224,7 +224,63 @@ z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0
   const v = mk(true); v._gaSaved = { rev: 1, plot: { pts: [[0, 0], [12, 0], [12, 8.2], [0, 8.2]] }, els: P.els, pipes: [{ id: "x1", art: "tropf", dn: 20, lage: "unten", pts: [[1, 6], [3, 6]], a: null, b: null }] };
   const vh = v._gaPage(); ok(vh.includes("Leitungen</h2>") && vh.includes("Tropf") && vh.includes('data-act="gaxeb"') && vh.includes("gaug"), "Ansicht: Stückliste, Ebenen, Leitungsebene");
 }
-// Build 4 bis 6 schalten nichts
+// ===== Build 7: Zwei Finger (Tablet)
+{
+  const t = mk(true); t._gaAct("gaxedit", btn()); const T = t._gaDr;
+  const sv = { contains: () => true, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 500 }) };
+  t.shadowRoot = { querySelector: () => sv }; t._gaGround = (e) => e.p || { x: 5, y: 5 };
+  const ev = (id, x, y, ty = "touch") => ({ pointerId: id, clientX: x, clientY: y, pointerType: ty, target: {}, preventDefault() {} });
+  t._gaPtr(ev(1, 300, 250), "d"); ok(!t._gaPinch, "Ein Finger startet keinen Zoom");
+  t._gaPtr(ev(2, 500, 250), "d"); ok(t._gaPinch && !t._gaDrag, "Zwei Finger starten Zoom und brechen das Ziehen ab");
+  const vb0 = t._gaVb(), wx = vb0[0] + (400 / 800) * vb0[2];
+  t._gaPtr(ev(1, 200, 250), "m"); t._gaPtr(ev(2, 600, 250), "m"); ok(Math.abs(t._gaV.z - 2) < 1e-9, "Spreizen verdoppelt den Zoom");
+  const vb1 = t._gaVb(); ok(Math.abs(vb1[0] + (400 / 800) * vb1[2] - wx) < 1e-6, "Punkt zwischen den Fingern bleibt stehen");
+  t._gaPtr(ev(1, 260, 300), "m"); t._gaPtr(ev(2, 660, 300), "m"); const vb2 = t._gaVb(); ok(vb2[1] < vb1[1] - 1e-9 && vb2[0] < vb1[0] - 1e-9, "Beide Finger nach rechts unten verschieben die Ansicht");
+  ok(Math.abs(t._gaV.z - 2) < 1e-9, "Gleich bleibender Abstand ändert den Zoom nicht");
+  t._gaPtr(ev(1, 330, 300), "m"); t._gaPtr(ev(2, 530, 300), "m"); ok(t._gaV.z >= 1 && t._gaV.z < 2, "Zusammenziehen verkleinert");
+  for (let i = 0; i < 3; i++) { t._gaPtr(ev(1, 400, 300), "m"); t._gaPtr(ev(2, 405, 300), "m"); } ok(t._gaV.z >= 1, "Zoom nicht unter 1");
+  t._gaPtr(ev(2, 405, 300), "u"); ok(!t._gaPinch, "Zweiter Finger weg beendet den Zoom");
+  t._gaPtr(ev(1, 400, 300), "m"); t._gaPtr(ev(1, 400, 300), "u"); ok(!t._gaDrag && t._gaPtrs.size === 0, "Der übrige Finger zieht danach nichts");
+  const z0 = t._gaV.z; t._gaPtr(ev(5, 100, 100, "mouse"), "d"); ok(!t._gaPinch && t._gaV.z === z0, "Maus läuft wie bisher");
+}
+
+// ===== Build 7: Wasserfluss, Leck, Frost, Tag und Nacht
+{
+  const E = [{ id: "h", t: "haus", x: 0, y: 0, w: 3, d: 3, h: 2.6, a: 0, z: 0 }, { id: "z", t: "zisterne", x: 6, y: 0, w: 1.4, d: 1.4, h: 2.4, a: 0, z: 0 }, { id: "p", t: "pumpe", x: 6, y: 4, w: 0.7, d: 0.5, h: 0.5, a: 0, z: 0 }, { id: "v", t: "ventil", x: 8, y: 4, w: 0.3, d: 0.3, h: 0.3, a: 0, z: 0 }, { id: "t", t: "tropfbeet", x: 10, y: 4, w: 3, d: 1, h: 0.1, a: 0, z: 0 }];
+  const pp = (id, art, a, b) => ({ id, art, dn: 25, lage: "unten", pts: [[0, 0], [1, 1]], a, b });
+  const PI = [pp("r", "regen", { el: "h", p: "regenrohr" }, { el: "z", p: "zulauf" }), pp("e", "regen", { el: "z", p: "entnahme" }, { el: "p", p: "saug" }), pp("d", "druck", { el: "p", p: "druck" }, { el: "v", p: "ein" }), pp("t", "tropf", { el: "v", p: "aus" }, { el: "t", p: "ein" })];
+  const S = (o) => G.gaFluss(E, PI, { ...G.GA_SIM0, ...o });
+  let f = S({}); ok(f.st.e.s === "flow" && f.st.d.s === "flow" && f.st.t.s === "flow" && f.st.r.s === "idle", "Pumpe an, Ventil auf: Wasser bis zum Beet, ohne Regen steht das Regenrohr");
+  ok(f.st.e.rev === false && f.st.d.rev === false, "Richtung von der Zisterne weg");
+  f = S({ pumpe: false }); ok(f.st.e.s === "flow" && f.st.d.s === "idle" && f.st.t.s === "idle", "Pumpe aus: Wasser nur bis zur Pumpe");
+  f = S({ ventil: false }); ok(f.st.d.s === "flow" && f.st.t.s === "idle", "Ventil zu: Wasser bis zum Ventil");
+  f = S({ fuell: 10 }); ok(f.st.e.s === "flow" && f.st.d.s === "idle", "Unter 15 %: Pumpe sperrt");
+  f = S({ fuell: 0 }); ok(Object.values(f.st).every((x) => x.s === "idle"), "Zisterne leer: nichts fließt");
+  f = S({ regen: true }); ok(f.st.r.s === "flow", "Regen füllt über das Regenrohr");
+  f = S({ leak: "d" }); ok(f.st.d.s === "leak" && f.warn.length === 1 && f.warn[0].k === "leck" && f.warn[0].t.includes("Pumpe"), "Leck markiert und gemeldet");
+  f = S({ temp: -3 }); ok(Object.values(f.st).every((x) => x.s === "idle" || x.s === "flow") && f.warn.length === 0, "Unterirdisch frostfrei bei −3 °C");
+  PI[2].lage = "oben"; f = S({ temp: -3 }); ok(f.st.d.s === "frost" && f.st.t.s === "idle" && f.warn.some((w) => w.k === "frost"), "Oberirdisch Frost: Leitung vereist und blockiert");
+  f = S({ temp: -12 }); ok(PI.every((q) => f.st[q.id].s === "frost") && f.warn.length === 4, "Bei −12 °C frieren alle"); PI[2].lage = "unten";
+  PI[3].b = null; f = S({}); ok(f.st.t.s === "flow", "Offenes Ende führt Wasser"); PI[3].b = { el: "t", p: "ein" };
+  // Zeichnung
+  const g = G.gaSzene(E, null, false, G.GA_PLOT0, 2, { pipes: PI, st: S({}).st, dunkel: 0.55 }); ok(g.includes("<animate") && g.includes("mix-blend-mode:multiply") && !/NaN|undefined/.test(g), "Fluss animiert, Nacht dunkel, keine NaN");
+  PI[2].lage = "oben"; ok(G.gaSzene(E, null, false, G.GA_PLOT0, 2, { pipes: PI, st: S({ temp: -3 }).st }).includes("❄"), "Frost zeigt die Schneeflocke");
+  ok(G.gaSzene(E, null, false, G.GA_PLOT0, 2, { pipes: PI, st: S({ leak: "d" }).st }).includes("#fb923c"), "Leck orange");
+  ok(G.gaFenster(E[0], true).includes("#fde68a") && G.gaFenster(E[0], false).includes("<polygon"), "Fenster am Haus");
+  // Tageszeit
+  ok(G.gaDunkel("tag") === 0 && G.gaDunkel("abend") === 0.28 && G.gaDunkel("nacht") === 0.55, "Modus von Hand");
+  ok(G.gaDunkel("auto", { attributes: { elevation: 30 } }) === 0 && G.gaDunkel("auto", { attributes: { elevation: 0 } }) === 0.28 && G.gaDunkel("auto", { attributes: { elevation: -20 } }) === 0.55, "Auto nach Sonnenstand");
+  ok(G.gaDunkel("auto", null, new Date(2026, 11, 17, 12, 0)) === 0 && G.gaDunkel("auto", null, new Date(2026, 11, 17, 23, 0)) === 0.55 && G.gaDunkel("auto", null, new Date(2026, 11, 17, 19, 0)) === 0.28, "Auto nach Uhr");
+  // Oberfläche
+  const w = mk(true); w._gaSaved = { rev: 1, plot: { pts: [[0, 0], [14, 0], [14, 9], [0, 9]] }, els: E, pipes: PI }; w._hass.states = { "sun.sun": { state: "below_horizon", attributes: { elevation: -20 } } };
+  let wh = w._gaPage(); ok(wh.includes("Probelauf") && wh.includes("Warnungen") && wh.includes("Tageszeit") && wh.includes("mix-blend-mode"), "Ansicht: Probelauf, Warnungen, Tageszeit, Nacht nach Sonnenstand");
+  w._gaAct("gaxsim", btn("pumpe:0")); ok(w._gaSim.pumpe === false, "Pumpe aus"); w._gaAct("gaxsim", btn("fuell:40")); ok(w._gaSim.fuell === 40, "Füllstand");
+  w._gaAct("gaxsim", btn("leak:d")); ok(w._gaSim.leak === "d" && w._gaPage().includes("Leck markiert"), "Leck gewählt, Warnung steht"); w._gaAct("gaxsim", btn("leak:")); ok(w._gaSim.leak === null, "Leck aus");
+  w._gaAct("gaxsim", btn("temp:-12")); ok(w._gaPage().includes("Frostgefahr"), "Frostwarnung"); w._gaAct("gaxtag", btn("tag")); ok(!w._gaPage().includes("mix-blend-mode"), "Tag: keine Abdunklung");
+  w._gaAct("gaxwarn", btn("d")); ok(w._gaHi === "d", "Warnung antippen hebt die Leitung hervor");
+}
+
+// Build 4 bis 7 schalten nichts
 for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Modul 10 darf nichts schalten");
 ok(calls.every((c) => /garten_(get|save|reset)$/.test(c.type)), "nur Garten-Befehle");
 console.log("ok");
