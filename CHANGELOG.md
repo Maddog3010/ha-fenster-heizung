@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n11] - 2026-12-16
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 3: das Grundstück. Modul 10 bleibt Beta. Es wird nichts geschaltet.
+
+### Neu
+- Das Grundstück ist ein eigenes Objekt mit Größe und Lage. Im Bearbeiten-Modus auf den Boden tippen, dann lässt es sich auf 5 × 5 bis 60 × 40 m vergrößern oder verkleinern: per Griffe an den vier Kanten und Ecken (0,5-m-Raster), mit Plus und Minus oder durch Ziehen.
+- Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt umgekehrt) oder nur die Grenzen. Bausteine außerhalb werden rot markiert, „Fertig“ geht dann nicht.
+- Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern. Im Bearbeiten-Modus zeigt die Szene die Umgebung mit einem 2-m-Raster, Fläche und Maße stehen über der Szene.
+- Backend: `garten_save` nimmt das Grundstück mit und prüft Größe, Lage und dass alle Bausteine darin liegen. Alte Gärten bekommen beim Laden 12 × 8,2 m bei (0, 0). Die Daten haben jetzt Version 2.
+
 ## [2026.12.3n10] - 2026-12-16
 
 NEXT für 2026.12.3: Tickets lassen sich wieder senden, wenn früher eine Test-Adresse für den Chat eingetragen war.

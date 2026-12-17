@@ -4,8 +4,12 @@ from __future__ import annotations
 import re
 from typing import Any
 
-BREITE = 12.0   # Länge des Grundstücks in Metern (x)
-TIEFE = 8.2     # Tiefe des Grundstücks in Metern (y)
+BREITE = 12.0   # bisherige feste Länge des Grundstücks in Metern (x), Voreinstellung
+TIEFE = 8.2     # bisherige feste Tiefe (y), Voreinstellung
+PLOT_MIN = (5.0, 5.0)     # kleinste Größe des Grundstücks (Breite, Tiefe)
+PLOT_MAX = (60.0, 40.0)   # größte Größe
+PLOT_POS = 200.0          # Lage des Grundstücks auf der Karte: -200 bis 200 m
+PLOT_STD = {"x": 0.0, "y": 0.0, "w": BREITE, "d": TIEFE}
 MAX_EL = 120
 RASTER = 0.1
 
@@ -44,8 +48,17 @@ def _r(v: Any, lo: float, hi: float, std: float) -> float:
     return round(round(min(hi, max(lo, f)) / RASTER) * RASTER, 1)
 
 
-def clean_el(raw: Any) -> dict[str, Any] | None:
-    """Ein Element prüfen: unbekannte Typen fliegen raus, Maße werden ins Raster und in die Grenzen gesetzt."""
+def clean_plot(raw: Any) -> dict[str, float]:
+    """Grundstück (Lage und Größe) säubern: ins 0,1-m-Raster und in die Grenzen setzen, Fehlendes aus der Voreinstellung."""
+    r = raw if isinstance(raw, dict) else {}
+    w = _r(r.get("w"), PLOT_MIN[0], PLOT_MAX[0], PLOT_STD["w"])
+    d = _r(r.get("d"), PLOT_MIN[1], PLOT_MAX[1], PLOT_STD["d"])
+    return {"x": _r(r.get("x"), -PLOT_POS, PLOT_POS, 0.0), "y": _r(r.get("y"), -PLOT_POS, PLOT_POS, 0.0), "w": w, "d": d}
+
+
+def clean_el(raw: Any, plot: dict[str, float] | None = None) -> dict[str, Any] | None:
+    """Ein Element prüfen: unbekannte Typen fliegen raus, Maße werden ins Raster und in die Grenzen (des Grundstücks) gesetzt."""
+    pl = plot or PLOT_STD
     if not isinstance(raw, dict):
         return None
     t = raw.get("t")
@@ -56,8 +69,8 @@ def clean_el(raw: Any) -> dict[str, Any] | None:
     w = _r(raw.get("w"), spec["mn"][0], spec["mx"][0], spec["std"][0])
     d = _r(raw.get("d"), spec["mn"][1], spec["mx"][1], spec["std"][1])
     h = _r(raw.get("h"), spec["mn"][2], spec["mx"][2], spec["std"][2])
-    x = _r(raw.get("x"), 0.0, max(0.0, BREITE - w), 0.0)
-    y = _r(raw.get("y"), 0.0, max(0.0, TIEFE - d), 0.0)
+    x = _r(raw.get("x"), pl["x"], max(pl["x"], pl["x"] + pl["w"] - w), pl["x"])
+    y = _r(raw.get("y"), pl["y"], max(pl["y"], pl["y"] + pl["d"] - d), pl["y"])
     z = raw.get("z")
     z = z if isinstance(z, int) and not isinstance(z, bool) and z in ZONEN else 0
     rot = 90 if raw.get("rot") == 90 else 0
@@ -69,35 +82,62 @@ def ueberlappt(a: dict[str, Any], b: dict[str, Any]) -> bool:
 
 
 def clean_garten(raw: Any) -> dict[str, Any]:
-    """Gespeicherte oder gesendete Gartendaten säubern (ohne Überschneidungsprüfung, für das Laden)."""
+    """Gespeicherte oder gesendete Gartendaten säubern (ohne Überschneidungsprüfung, für das Laden). Alte Daten ohne Grundstück bekommen 12 × 8,2 m bei (0, 0)."""
+    plot = clean_plot(raw.get("plot") if isinstance(raw, dict) else None)
     els: list[dict[str, Any]] = []
     seen: set[str] = set()
     for e in (raw.get("els") if isinstance(raw, dict) else None) or []:
-        c = clean_el(e)
+        c = clean_el(e, plot)
         if c and c["id"] not in seen and len(els) < MAX_EL:
             seen.add(c["id"])
             els.append(c)
     rev = raw.get("rev") if isinstance(raw, dict) else 0
-    return {"v": 1, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "els": els}
+    return {"v": 2, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) and rev >= 0 else 0, "plot": plot, "els": els}
 
 
-def pruefe_speichern(raw_els: Any) -> list[dict[str, Any]]:
-    """Beim Speichern streng: zu viele Elemente, ungültige Einträge und Überschneidungen werden abgelehnt."""
+def pruefe_plot(raw: Any) -> dict[str, float]:
+    """Beim Speichern streng: Größe und Lage müssen im erlaubten Bereich liegen (sonst Fehler statt stilles Zurechtrücken)."""
+    if raw is None:
+        return dict(PLOT_STD)
+    if not isinstance(raw, dict):
+        raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
+    try:
+        v = {k: float(raw[k]) for k in ("x", "y", "w", "d")}
+    except (KeyError, TypeError, ValueError) as e:
+        raise GartenFehler("ungueltig", "Das Grundstück ist ungültig") from e
+    if any(f != f for f in v.values()):
+        raise GartenFehler("ungueltig", "Das Grundstück ist ungültig")
+    if not (PLOT_MIN[0] <= v["w"] <= PLOT_MAX[0] and PLOT_MIN[1] <= v["d"] <= PLOT_MAX[1]):
+        raise GartenFehler("groesse", f"Das Grundstück muss zwischen {PLOT_MIN[0]:g} × {PLOT_MIN[1]:g} m und {PLOT_MAX[0]:g} × {PLOT_MAX[1]:g} m groß sein")
+    if abs(v["x"]) > PLOT_POS or abs(v["y"]) > PLOT_POS:
+        raise GartenFehler("lage", "Das Grundstück liegt zu weit außerhalb der Karte")
+    return clean_plot(v)
+
+
+def pruefe_speichern(raw_els: Any, raw_plot: Any = None) -> tuple[list[dict[str, Any]], dict[str, float]]:
+    """Beim Speichern streng: zu viele Elemente, ungültige Einträge, Bausteine außerhalb des Grundstücks und Überschneidungen werden abgelehnt."""
+    plot = pruefe_plot(raw_plot)
     if not isinstance(raw_els, list):
         raise GartenFehler("ungueltig", "Die Gartendaten sind keine Liste")
     if len(raw_els) > MAX_EL:
         raise GartenFehler("zu_viele", f"Es sind höchstens {MAX_EL} Bausteine möglich")
     els: list[dict[str, Any]] = []
     for e in raw_els:
-        c = clean_el(e)
+        c = clean_el(e, plot)
         if c is None:
             raise GartenFehler("ungueltig", "Ein Baustein ist ungültig")
         if any(c["id"] == o["id"] for o in els):
             raise GartenFehler("doppelt", "Ein Baustein kommt doppelt vor")
+        try:
+            gx, gy = float(e.get("x")), float(e.get("y"))
+        except (TypeError, ValueError):
+            gx, gy = c["x"], c["y"]
+        if abs(gx - c["x"]) > 0.05 or abs(gy - c["y"]) > 0.05:
+            raise GartenFehler("ausserhalb", "Ein Baustein liegt außerhalb des Grundstücks")
         els.append(c)
     blk = [e for e in els if TYPEN[e["t"]]["block"]]
     for i, a in enumerate(blk):
         for b in blk[i + 1:]:
             if ueberlappt(a, b):
                 raise GartenFehler("ueberlappt", "Zwei Bausteine überschneiden sich")
-    return els
+    return els, plot

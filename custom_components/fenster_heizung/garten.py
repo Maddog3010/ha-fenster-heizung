@@ -36,12 +36,12 @@ async def ws_garten_get(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_save", vol.Required("els"): list, vol.Optional("rev"): int})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_save", vol.Required("els"): list, vol.Optional("plot"): dict, vol.Optional("rev"): int})
 @websocket_api.async_response
 async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
     """Garten speichern (nur Administratoren). Meldet einen Konflikt, wenn er inzwischen woanders geändert wurde."""
     try:
-        els = pruefe_speichern(msg["els"])
+        els, plot = pruefe_speichern(msg["els"], msg.get("plot"))
     except GartenFehler as e:
         connection.send_error(msg["id"], e.code, e.text)
         return
@@ -49,7 +49,7 @@ async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
     if alt is not None and msg.get("rev") is not None and msg["rev"] != alt["rev"]:
         connection.send_error(msg["id"], "konflikt", "Der Garten wurde inzwischen woanders geändert")
         return
-    neu = {"v": 1, "rev": (alt["rev"] if alt else 0) + 1, "els": els}
+    neu = {"v": 2, "rev": (alt["rev"] if alt else 0) + 1, "plot": plot, "els": els}
     await _store(hass).async_save(neu)
     connection.send_result(msg["id"], neu)
 
@@ -60,5 +60,5 @@ async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
 async def ws_garten_reset(hass: HomeAssistant, connection, msg: dict) -> None:
     """Zurücksetzen auf den Beispielgarten. Der Speicher bleibt bestehen (leer), damit die Sicherung ihn nicht wiederherstellt."""
     alt = await _laden(hass)
-    await _store(hass).async_save({"v": 1, "rev": (alt["rev"] if alt else 0) + 1, "els": None})
+    await _store(hass).async_save({"v": 2, "rev": (alt["rev"] if alt else 0) + 1, "els": None})
     connection.send_result(msg["id"], None)

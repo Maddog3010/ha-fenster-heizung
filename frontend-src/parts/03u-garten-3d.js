@@ -1,5 +1,5 @@
 /* Modul 10 (Garten & Bewässerung) · Build 2: isometrische Zeichnung des Gartens aus Bausteinen (Bauen in 3D). Reine Zeichenfunktionen, schaltet nichts. */
-const GA_W = 12, GA_D = 8.2, GA_U = 30, GA_OX = 230, GA_OY = 100, GA_C = 0.8660254, GA_ZC = { 1: "#a78bfa", 2: "#2dd4bf", 3: "#38bdf8", 4: "#f472b6" };
+const GA_PLOT0 = { x: 0, y: 0, w: 12, d: 8.2 }, GA_PMIN = [5, 5], GA_PMAX = [60, 40], GA_PPOS = 200, GA_U = 30, GA_OX = 230, GA_OY = 100, GA_C = 0.8660254, GA_ZC = { 1: "#a78bfa", 2: "#2dd4bf", 3: "#38bdf8", 4: "#f472b6" };
 /* Spiegel der Prüfung im Backend (garten_logic.py): Voreinstellung, Minimum, Maximum, blockierend, Name */
 const GA_T = {
   haus: { n: "Haus", std: [3, 2.7, 2.6], mn: [1, 1, 1], mx: [8, 8, 8], b: 1 },
@@ -106,30 +106,53 @@ const gaZeichne = (e) => {
   return "";
 };
 const gaUeber = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.d - 1e-6 && b.y < a.y + a.d - 1e-6;
-const gaKonflikt = (els, e) => !!(GA_T[e.t].b && els.some((o) => o.id !== e.id && GA_T[o.t].b && gaUeber(e, o)));
+const gaDrin = (e, pl) => !pl || (e.x >= pl.x - 1e-6 && e.y >= pl.y - 1e-6 && e.x + e.w <= pl.x + pl.w + 1e-6 && e.y + e.d <= pl.y + pl.d + 1e-6);
+const gaKonflikt = (els, e, pl) => !gaDrin(e, pl) || !!(GA_T[e.t].b && els.some((o) => o.id !== e.id && GA_T[o.t].b && gaUeber(e, o)));
 const gaFuss = (e, z, col, extra = "") => `<polygon points="${gaPt([[e.x, e.y, z], [e.x + e.w, e.y, z], [e.x + e.w, e.y + e.d, z], [e.x, e.y + e.d, z]])}" fill="none" stroke="${col}" stroke-width="2" ${extra}/>`;
-/* Ganze Szene: Boden, optional Raster, Bausteine von hinten nach vorn */
-const gaSzene = (els, sel, edit) => {
-  let o = `<ellipse cx="${GA_OX + 40}" cy="${GA_OY + 340}" rx="330" ry="120" fill="#000" fill-opacity=".28"/>`;
-  const S = 1.9;
-  o += gaPoly([[GA_W, 0, 0], [GA_W, GA_D, 0], [GA_W, GA_D, -S], [GA_W, 0, -S]], "#3a2519") + gaPoly([[0, GA_D, 0], [GA_W, GA_D, 0], [GA_W, GA_D, -S], [0, GA_D, -S]], "#5e3f2a") + gaPoly([[0, 0, 0], [GA_W, 0, 0], [GA_W, GA_D, 0], [0, GA_D, 0]], "#5aa84b", 'stroke="#2f6a30" stroke-width="1"');
+/* Ausschnitt (viewBox) um das Grundstück: pad = Rand in Metern */
+const gaVB = (pl, pad) => {
+  const xs = [], ys = [];
+  for (const [x, y] of [[pl.x - pad, pl.y - pad], [pl.x + pl.w + pad, pl.y - pad], [pl.x + pl.w + pad, pl.y + pl.d + pad], [pl.x - pad, pl.y + pl.d + pad]]) { xs.push(gaP(x, y, 0)[0]); ys.push(gaP(x, y, 6.5)[1], gaP(x, y, -2.2)[1]); }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return [x0, y0, x1 - x0, y1 - y0];
+};
+const gaVBs = (pl, pad) => gaVB(pl, pad).map((v) => v.toFixed(1)).join(" ");
+const GA_GRIFF = [["nw", 0, 0], ["n", 0.5, 0], ["ne", 1, 0], ["e", 1, 0.5], ["se", 1, 1], ["s", 0.5, 1], ["sw", 0, 1], ["w", 0, 0.5]];
+/* Ganze Szene: Boden des Grundstücks, im Bearbeiten-Modus Umgebung und Raster, Bausteine von hinten nach vorn */
+const gaSzene = (els, sel, edit, plot, pad) => {
+  const pl = plot || GA_PLOT0, S = 1.9, X0 = pl.x, Y0 = pl.y, X1 = pl.x + pl.w, Y1 = pl.y + pl.d, pm = pad || 8, sc = Math.max(1, gaVB(pl, pm)[2] / 640);
+  let o = "";
   if (edit) {
-    let g = ""; for (let x = 1; x < GA_W; x++) g += `<polyline points="${gaPt([[x, 0, 0], [x, GA_D, 0]])}"/>`; for (let y = 1; y < GA_D; y++) g += `<polyline points="${gaPt([[0, y, 0], [GA_W, y, 0]])}"/>`;
-    o += `<g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1">${g}</g>`;
+    const ex = Math.floor((pl.x - pm) / 2) * 2, ey = Math.floor((pl.y - pm) / 2) * 2, fx = Math.ceil((pl.x + pl.w + pm) / 2) * 2, fy = Math.ceil((pl.y + pl.d + pm) / 2) * 2;
+    o += gaPoly([[ex, ey, 0], [fx, ey, 0], [fx, fy, 0], [ex, fy, 0]], "#2b3846", 'stroke="#3a4a5c" stroke-width="1"');
+    let g = ""; for (let x = ex + 2; x < fx; x += 2) g += `<polyline points="${gaPt([[x, ey, 0], [x, fy, 0]])}"/>`; for (let y = ey + 2; y < fy; y += 2) g += `<polyline points="${gaPt([[ex, y, 0], [fx, y, 0]])}"/>`;
+    o += `<g fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="${sc}">${g}</g>`;
+  }
+  o += gaPoly([[X1, Y0, 0], [X1, Y1, 0], [X1, Y1, -S], [X1, Y0, -S]], "#3a2519") + gaPoly([[X0, Y1, 0], [X1, Y1, 0], [X1, Y1, -S], [X0, Y1, -S]], "#5e3f2a");
+  o += `<polygon points="${gaPt([[X0, Y0, 0], [X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]])}" fill="#5aa84b" stroke="${edit && sel === "plot" ? "#2dd4bf" : "#2f6a30"}" stroke-width="${edit && sel === "plot" ? 2.5 * sc : 1}" ${edit ? 'data-pm="1" data-handle="1" style="cursor:move"' : ""}/>`;
+  if (edit) {
+    let g = ""; for (let x = Math.ceil(X0) ; x < X1; x++) g += `<polyline points="${gaPt([[x, Y0, 0], [x, Y1, 0]])}"/>`; for (let y = Math.ceil(Y0); y < Y1; y++) g += `<polyline points="${gaPt([[X0, y, 0], [X1, y, 0]])}"/>`;
+    o += `<g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="${sc}" pointer-events="none">${g}</g>`;
   }
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
   for (const e of sorted) {
-    const bad = edit && gaKonflikt(els, e), on = edit && e.id === sel;
+    const bad = edit && gaKonflikt(els, e, pl), on = edit && e.id === sel;
     o += `<g data-gid="${e.id}" ${edit ? 'data-handle="1" style="cursor:grab"' : ""}>`;
     if (e.z) o += gaFuss(e, 0.02, GA_ZC[e.z], 'stroke-dasharray="5 4" stroke-opacity=".9"');
     o += gaZeichne(e);
     if (on || bad) o += gaFuss(e, 0.03, bad ? "#ef4444" : "#fff", on ? 'stroke-dasharray="6 3"' : "") + gaFuss(e, e.h, bad ? "#ef4444" : "#2dd4bf");
     o += "</g>";
   }
+  if (edit && sel === "plot") {
+    for (const [k, fx, fy] of GA_GRIFF) {
+      const [X, Y] = gaP(X0 + fx * pl.w, Y0 + fy * pl.d, 0.03), r = (k.length === 2 ? 7 : 6) * sc;
+      o += `<rect data-ph="${k}" data-handle="1" x="${(X - r).toFixed(1)}" y="${(Y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" rx="${(3 * sc).toFixed(1)}" fill="#fff" stroke="#2dd4bf" stroke-width="${2.2 * sc}" style="cursor:pointer"/>`;
+    }
+  }
   return o;
 };
-const gaFrei = (els, t) => {
-  const s = GA_T[t], [w, d] = s.std;
-  for (let y = 0; y + d <= GA_D + 1e-6; y += 0.5) for (let x = 0; x + w <= GA_W + 1e-6; x += 0.5) { const c = { x, y, w, d, t, id: "" }; if (!gaKonflikt(els, c)) return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; }
-  return [0, 0];
+const gaFrei = (els, t, pl) => {
+  const s = GA_T[t], [w, d] = s.std, p = pl || GA_PLOT0;
+  for (let y = p.y; y + d <= p.y + p.d + 1e-6; y += 0.5) for (let x = p.x; x + w <= p.x + p.w + 1e-6; x += 0.5) { const c = { x, y, w, d, t, id: "" }; if (!gaKonflikt(els, c, p)) return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; }
+  return [p.x, p.y];
 };
