@@ -101,6 +101,7 @@
     const P = { power: [sen((e) => dc(e) === "power" || /^k?W$/.test(un(e))), null], energy: [sen((e) => dc(e) === "energy" || /^[kM]?Wh$/.test(un(e))), null], pct: [sen((e) => dc(e) === "battery" || un(e) === "%"), PK_HINT.bat], temp: [sen((e) => dc(e) === "temperature" || /°[CF]/.test(un(e))), PK_HINT.outdoor], price: [sen((e) => dc(e) === "monetary" || /(ct|€|eur|cent)/i.test(un(e))), /preis|price|tarif|tibber|awattar/i] };
     if (id === "haus.energy.ent.grid") return [P.power[0], PK_HINT.grid];
     if (id === "haus.energy.ent.pv" || id === "haus.energy.ent.pv2") return [P.power[0], /solar|pv|fronius|wechselrichter|inverter|sma|kostal|huawei|balkon/i];
+    if (/^haus\.bats\./.test(id)) return key === "soc" ? [P.pct[0], /soc|ladestand|batter|akku/i] : [P.power[0], /batter|akku|speicher|zendure|hyper/i];
     if (id === "haus.energy.ent.bat" || id === "haus.energy.ent.bchg" || id === "haus.energy.ent.bdis") return [P.power[0], /batter|akku|speicher|zendure|hyper/i];
     if (id === "haus.energy.ent.house") return [P.power[0], /haus|verbrauch|house|load/i];
     if (/^haus\.energy\.ent\.(pve|pve2)$/.test(id)) return [P.energy[0], /solar|pv|ertrag|yield|produc/i];
@@ -144,6 +145,7 @@
     const old = m.e || t.ents[0] || "", E = this._enState(), id = t.id, key = id.split(".").pop(), H = this._hass;
     try {
       if (/^haus\.energy\.ent\./.test(id)) { E.ent[key] = eid; if (key === "grid") this._gen.pv = { ...this._pv(), sensor: eid }; this._enSave(true); }
+      else if (/^haus\.bats\./.test(id)) { const b = (E.bats || []).find((x) => x.id === id.split(".")[2]); if (!b) return; b[key] = eid; this._enSave(true); }
       else if (id === "haus.soc") { this._gen.pv = { ...this._pv(), soc_sensor: eid }; this._saveGen(); }
       else if (/^haus\.price\./.test(id)) { const k = key.replace("_sensor", ""); this._gen.pv = { ...this._pv(), [key]: eid, [k + "_mode"]: eid ? "entity" : "fix" }; this._saveGen(); }
       else if (id === "haus.wx.entity" || id === "haus.wx.outdoor") { this._cfg.layout.wx = { ...(this._cfg.layout.wx || {}), [key]: eid }; this._saveLayout(); }

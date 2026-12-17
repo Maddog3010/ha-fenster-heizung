@@ -86,7 +86,7 @@
   _efxKompakt() {
     const c = this._efxCfg(), list = this._tm2EfNodes(), items = this._efxItems(list), nodes = list.map((p) => c.nodes[p]), calc = this._efxCalc(nodes), hubW = c.hub.calc === "rest" ? calc.rest : calc.total, mix = this._efxMix(nodes);
     const sum = (kind) => { const l = items.filter((x) => x.src && x.kind === kind); return l.length ? { w: l.reduce((a, x) => a + (x.nd ? 0 : x.w), 0), it: l[0], nd: l.every((x) => x.nd) } : null; };
-    const pv = sum("pv"), bat = sum("bat"), net = sum("net"), soc = bat ? this._efxState(bat.it.n, bat.it.w).lvl : null, cap = bat ? Number(bat.it.n.cap) || 0 : 0;
+    const pv = sum("pv"), bat = sum("bat"), net = sum("net"), BT = items.filter((x) => x.src && x.kind === "bat"), bl = BT.map((x) => [this._efxState(x.n, x.w).lvl ?? null, Number(x.n.cap) || 0]), soc = this._enSocOf(bl), cap = bl.every((x) => x[1] > 0) ? bl.reduce((a, x) => a + x[1], 0) : 0;  /* mehrere Speicher: zusammen */
     const eigen = mix.tot > 0 ? Math.max(0, Math.min(100, Math.round(100 - mix.net / mix.tot * 100))) : null, hw = this._efxFmtW(Math.abs(hubW));
     let status = "";
     if (bat && !bat.nd && bat.w < -5 && !(pv && pv.w < -Math.abs(hubW) * .9)) {

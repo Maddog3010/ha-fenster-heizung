@@ -313,6 +313,10 @@ class DiagManager:
         for role, key in (("pv", "sensor"), ("soc", "soc_sensor"), ("price", "price_sensor"), ("feed", "feed_sensor")):
             if pv.get(key) and (role in ("pv", "soc") or pv.get(f"{role}_mode") == "entity"):
                 devices.append({"room": "", "entry_id": "", "role": role, "entity": pv[key]})
+        en = (getattr(self.hass.data.get(DOMAIN, {}).get("haus"), "data", None) or {}).get("energy") or {}
+        for b in en.get("bats") or []:  # weitere Hausspeicher
+            if b.get("soc"):
+                devices.append({"room": "", "entry_id": "", "role": "soc", "entity": b["soc"]})
         if (g.get("valve") or {}).get("notify"):
             notify.append({"room": "", "service": g["valve"]["notify"]})
         seen: set[str] = set()

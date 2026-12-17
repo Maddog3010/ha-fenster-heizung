@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 from .backup import SafeStore
 from .const import DOMAIN
 from .geraete_calc import watts
+from .speicher import gesamt, leistung, liste
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,6 +74,8 @@ class EnergiebuchManager:
         self.first = 0.0                                     # Zeitpunkt des ersten gezählten Abschnitts
         self.ok = False                                      # Sensoren vorhanden?
         self.last_err = ""
+        self.bdays: dict[str, dict[str, list[float]]] = {}   # je Speicher: "JJJJ-MM-TT" → {"b1": [geladen, entladen]}, nur bei mehreren Speichern
+        self._bat_now: dict[str, tuple[float, float]] = {}
         self._ts = 0.0
         self._saved = 0.0
         self._unsubs: list[CALLBACK_TYPE] = []
@@ -87,6 +90,9 @@ class EnergiebuchManager:
             for k, v in (d.get("days") or {}).items():
                 if (p := _pad(v)) is not None:
                     self.days[str(k)] = p
+            for k, v in (d.get("bdays") or {}).items():
+                if isinstance(v, dict):
+                    self.bdays[str(k)] = {str(b): [float(r[0]), float(r[1])] for b, r in v.items() if isinstance(r, list) and len(r) == 2}
         self._ts = time.time()
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))
         self._kern_anmelden()
@@ -159,7 +165,7 @@ class EnergiebuchManager:
 
     def _save(self, now: bool = False) -> None:
         self._saved = time.time()
-        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days}, 1 if now else 10)
+        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays}, 1 if now else 10)
 
     # ------------------------------------------------------------ Sensoren lesen (Einstellungen → Haus → Energiequellen)
     def _w(self, eid: str) -> float | None:
@@ -177,12 +183,9 @@ class EnergiebuchManager:
         if (pv1 is None and pv2 is None) or g is None:
             return None  # ohne Solar- und Netzleistung lässt sich nichts zuordnen
         grid_import = g if en.get("sign") == "import" else -g
-        if en.get("bmode") == "two":
-            chg, dis = max(self._w(ent.get("bchg", "")) or 0.0, 0.0), max(self._w(ent.get("bdis", "")) or 0.0, 0.0)
-        else:
-            b = self._w(ent.get("bat", "")) or 0.0
-            b = b if en.get("bsign", "charge") == "charge" else -b
-            chg, dis = max(b, 0.0), max(-b, 0.0)
+        bats = liste(en)
+        self._bat_now = {b["id"]: leistung(b, self._w) for b in bats}
+        chg, dis = gesamt(list(self._bat_now.values())) if bats else (0.0, 0.0)
         return (pv1 or 0.0) + (pv2 or 0.0), grid_import, chg, dis, (pv2 or 0.0)
 
     # ------------------------------------------------------------ Takt
@@ -203,6 +206,12 @@ class EnergiebuchManager:
             kwh = w * dt / 3_600_000
             hrow[i] += kwh
             drow[i] += kwh
+        if len(self._bat_now) > 1:
+            brow = self.bdays.setdefault(day, {})
+            for bid, (c, d) in self._bat_now.items():
+                r = brow.setdefault(bid, [0.0, 0.0])
+                r[0] += c * dt / 3_600_000
+                r[1] += d * dt / 3_600_000
         if not self.first:
             self.first = now - dt
         self._prune(ln)
@@ -216,6 +225,8 @@ class EnergiebuchManager:
             del self.hours[k]
         for k in [k for k in self.days if k < cut_d]:
             del self.days[k]
+        for k in [k for k in self.bdays if k < cut_d]:
+            del self.bdays[k]
 
     # ------------------------------------------------------------ Abfrage
     def covers(self, start_ts: float) -> bool:
@@ -243,4 +254,12 @@ class EnergiebuchManager:
         else:
             for day in sorted(k for k in self.days if start <= k < end):
                 rows.append({"d": day, "v": [round(x, 5) for x in self.days[day]]})
-        return {"ok": self.ok, "first": self.first, "fields": list(FIELDS), "rows": rows, "hours_from": min(self.hours) if self.hours else ""}
+        bats: dict[str, list[float]] = {}
+        for day, v in self.bdays.items():
+            if start <= day < end:
+                for bid, r in v.items():
+                    t = bats.setdefault(bid, [0.0, 0.0])
+                    t[0] += r[0]
+                    t[1] += r[1]
+        bats = {k: [round(x, 3) for x in v] for k, v in bats.items()}
+        return {"ok": self.ok, "bats": bats, "bats_first": min(self.bdays) if self.bdays else "", "first": self.first, "fields": list(FIELDS), "rows": rows, "hours_from": min(self.hours) if self.hours else ""}

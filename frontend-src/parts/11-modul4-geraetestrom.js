@@ -229,7 +229,7 @@
   }
   _gsBatCard(D, G, adm) {
     const B = D && D.bat, E = this._enState(), ent = (E && E.ent) || {};
-    if (!B || !(ent.bat || ent.bchg || ent.bdis)) return "";
+    if (!B || !(ent.bat || ent.bchg || ent.bdis || ((E && E.bats) || []).length)) return "";
     const fixct = num(B.fix || 0, 1) + " ct/kWh";
     if (B.mode === "auto") {
       if (B.ct == null) return `<div class="card gsbat"><div class="t">${ic("bolt", 16)}Speicher</div><div class="sm mut">Der Mischpreis entsteht, sobald der Speicher geladen wurde. Bis dahin gilt ${fixct}.</div></div>`;

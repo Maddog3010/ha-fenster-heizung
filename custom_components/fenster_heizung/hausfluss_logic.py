@@ -102,7 +102,7 @@ def kind(n: dict[str, Any]) -> str:
 
 
 # --------------------------------------------------------------------------- Verknüpfung mit den Haus-Werten (B5)
-LINKS = ("pv", "pv2", "grid", "bat")
+LINKS = ("pv", "pv2", "grid", "bat", "bat2", "bat3", "bat4")  # bat2 … = weitere Speicher (energy.bats, Kennung b2 …)
 
 
 def resolve_link(n: dict[str, Any], en: dict[str, Any]) -> dict[str, Any]:
@@ -125,6 +125,13 @@ def resolve_link(n: dict[str, Any], en: dict[str, Any]) -> dict[str, Any]:
                 out.update({"flow": "split", "power": "", "power_to_node": ent.get("bchg", ""), "power_to_house": ent.get("bdis", "")})
         elif ent.get("bat"):
             out.update({"flow": "both", "power": ent["bat"], "invert": en.get("bsign", "charge") != "charge"})
+    else:  # bat2 bis bat4
+        b = next((x for x in en.get("bats") or [] if isinstance(x, dict) and x.get("id") == "b" + link[-1]), None)
+        if b and b.get("mode") == "two":
+            if b.get("bchg") or b.get("bdis"):
+                out.update({"flow": "split", "power": "", "power_to_node": b.get("bchg", ""), "power_to_house": b.get("bdis", "")})
+        elif b and b.get("bat"):
+            out.update({"flow": "both", "power": b["bat"], "invert": b.get("sign", "charge") != "charge"})
     return out
 
 
@@ -158,6 +165,11 @@ def mix(ws: dict[str, float], nodes: dict[str, dict[str, Any]]) -> dict[str, flo
             m[kind(n)] += -w
         else:
             out += w
+    # Mehrere Speicher: Lädt einer den anderen, kommt dieser Teil nicht im Haus an
+    lad = sum(w for p, n in nodes.items() if n.get("flow") != "consume" and kind(n) == "bat" and (w := ws.get(p, 0.0)) > 0)
+    um = min(m["bat"], lad)
+    m["bat"] -= um
+    out -= um
     take = min(m["pv"], out)
     m["pv"] -= take
     out -= take

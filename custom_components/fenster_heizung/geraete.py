@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .speicher import gesamt, leistung, liste
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
     period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
@@ -200,13 +201,8 @@ class GeraeteManager:
         pv = (self._w(ent.get("pv")) or 0.0) + (self._w(ent.get("pv2")) or 0.0)
         grid_v = self._w(ent.get("grid") or pvc.get("sensor"))
         grid = grid_import_w(grid_v, sign) if grid_v is not None else 0.0
-        if en.get("bmode") == "two":
-            charge = max(self._w(ent.get("bchg")) or 0.0, 0.0)
-            dis = max(self._w(ent.get("bdis")) or 0.0, 0.0)
-        else:
-            b = self._w(ent.get("bat")) or 0.0
-            b = b if en.get("bsign", "charge") == "charge" else -b
-            charge, dis = max(b, 0.0), max(-b, 0.0)
+        bats = liste(en)
+        charge, dis = gesamt([leistung(b, self._w) for b in bats]) if bats else (0.0, 0.0)
         solar = solar_for_house(pv, charge, max(-grid, 0.0))
         self._flow = (charge, dis, pv, max(grid, 0.0))
         return solar, dis, max(grid, 0.0)

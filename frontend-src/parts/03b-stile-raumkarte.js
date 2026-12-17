@@ -225,6 +225,7 @@ div.rk2pl{cursor:default}
 .m3fn1{font-size:12px;font-weight:700;text-anchor:middle;fill:var(--primary-text-color)}.m3fn2{font-size:11.5px;font-weight:700;text-anchor:middle}
 .m3fd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
 .m3fd>b{font-size:.95rem}.m3fd span{display:flex;flex-direction:column;font-weight:700;font-size:.88rem}.m3fd small{font-weight:500;color:var(--mut);font-size:.7rem}
+.m3fd .m3bl{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}.m3b1{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.m3b1 .gx{flex:none;width:30px;height:30px}.m3fd .m3bt{flex:1;min-width:0;gap:1px}.m3fd .m3bv{flex:none;text-align:right}.m3b1 b{font-size:.9rem}
 .m3fd .m3go{flex:none;padding:6px 12px;margin-left:auto}.m3fd .m3fx{flex:none}.m3fd em{flex:1 1 100%;font-style:normal}
 .m3hl{display:flex;flex-direction:column;gap:8px}
 .m3hn{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:10px 12px 10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--card));border:1px solid var(--line);border-left:4px solid var(--c)}
