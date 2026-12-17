@@ -22,7 +22,7 @@
     const base = gaVB(this._gaPl(), edit ? 8 : 0.6), v = this._gaV || { z: 1, px: 0, py: 0 }, w = base[2] / v.z, h = base[3] / v.z, cx = base[0] + base[2] / 2 + v.px, cy = base[1] + base[3] / 2 + v.py;
     return [cx - w / 2, cy - h / 2, w, h];
   }
-  _gaOpts() { const D = this._gaDr; return { pipes: D.pipes, psel: D.sel && String(D.sel).startsWith("p:") ? D.sel.slice(2) : null, pq: D.pq, tool: D.tool, pd: D.pd || null, vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
+  _gaOpts() { const D = this._gaDr; return { pipes: D.pipes, st: gaFluss(D.els, D.pipes, this._gaSimV()).st, psel: D.sel && String(D.sel).startsWith("p:") ? D.sel.slice(2) : null, pq: D.pq, tool: D.tool, pd: D.pd || null, vb: this._gaVb(), grid: this._gaDrawStep(), ecken: !!D.ecken, pc: D.pc, guides: D.guides || [], dot: D.dot || null, mess: D.mess || [], messZu: !!D.messZu }; }
   _gaClamp(e) {
     const s = GA_T[e.t], bb = this._gaPl();
     e.w = gaRd(Math.min(s.mx[0], Math.max(s.mn[0], e.w))); e.d = gaRd(Math.min(s.mx[1], Math.max(s.mn[1], e.d))); e.h = gaRd(Math.min(s.mx[2], Math.max(s.mn[2], e.h)));
@@ -110,6 +110,7 @@
   /* Zeiger: Baustein, Ecke oder Grundstück antippen wählt es, Ziehen verschiebt (gerastet), Griffe ändern Größe und Form */
   _gaPtr(e, kind) {
     const D = this._gaDr; if (!D) return;
+    if (this._gaMulti(e, kind)) return;
     if (kind === "d") {
       const svg = this.shadowRoot.querySelector(".gasv"); if (!svg || !svg.contains(e.target)) return;
       const t = e.target, q = (s) => (t.closest && t.closest(s)), ph = q("[data-ph]"), pcn = q("[data-pc]"), pe = q("[data-pe]"), pln = q("[data-pl]"), g = q("[data-gid]"), pm = q("[data-pm]"), p = this._gaGround(e);
@@ -208,6 +209,35 @@
     if (m && svg.createSVGPoint) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(m.inverse()); q = [r.x, r.y]; }
     this._gaZoom(e.deltaY < 0 ? 1.25 : 0.8, q[0], q[1]);
   }
+  /* Zwei Finger (Tablet, Handy): Zusammenziehen und Spreizen zoomt, beide Finger zusammen bewegt verschiebt die Ansicht. Ein einzelner Finger zeichnet wie bisher. */
+  _gaMulti(e, kind) {
+    const P = this._gaPtrs || (this._gaPtrs = new Map()), svg = this.shadowRoot && this.shadowRoot.querySelector(".gasv"), id = e.pointerId;
+    if (kind === "d") {
+      if (!svg || !e.target || !svg.contains || !svg.contains(e.target) || e.pointerType === "mouse") return false;
+      P.set(id, { x: e.clientX, y: e.clientY, pin: false });
+      if (P.size < 2) return false;
+      e.preventDefault(); try { svg.setPointerCapture(id); } catch (_) { /* egal */ }
+      const f = [...P.values()].slice(0, 2), r = svg.getBoundingClientRect(), vb = this._gaVb(), v = this._gaV || (this._gaV = { z: 1, px: 0, py: 0 }), mx = (f[0].x + f[1].x) / 2, my = (f[0].y + f[1].y) / 2;
+      for (const q of P.values()) q.pin = true;
+      const D = this._gaDr; D.guides = []; D.dot = null; this._gaDrag = null;
+      this._gaPinch = { d0: Math.max(8, Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y)), z0: v.z, wx: vb[0] + ((mx - r.left) / (r.width || 1)) * vb[2], wy: vb[1] + ((my - r.top) / (r.height || 1)) * vb[3] };
+      return true;
+    }
+    const t = P.get(id);
+    if (kind === "m") {
+      if (!t) return false;
+      t.x = e.clientX; t.y = e.clientY;
+      const pn = this._gaPinch; if (!pn) return false;
+      const f = [...P.values()].filter((q) => q.pin).slice(0, 2); if (f.length < 2) return true;
+      e.preventDefault();
+      const r = svg.getBoundingClientRect(), base = gaVB(this._gaPl(), 8), v = this._gaV, z1 = Math.min(40, Math.max(1, pn.z0 * Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y) / pn.d0)), w1 = base[2] / z1, h1 = base[3] / z1, mx = (f[0].x + f[1].x) / 2, my = (f[0].y + f[1].y) / 2;
+      const x0 = pn.wx - ((mx - r.left) / (r.width || 1)) * w1, y0 = pn.wy - ((my - r.top) / (r.height || 1)) * h1;
+      v.z = z1; v.px = x0 + w1 / 2 - (base[0] + base[2] / 2); v.py = y0 + h1 / 2 - (base[1] + base[3] / 2);
+      this._gaRedraw(); return true;
+    }
+    if (kind === "u" || kind === "c") { P.delete(id); if (!t) return false; if (t.pin) { if ([...P.values()].filter((q) => q.pin).length < 2) this._gaPinch = null; return true; } return false; }
+    return false;
+  }
   /* Vorlagen der Grundstücksform, im Rahmen des bisherigen Grundstücks */
   _gaTpl(k) {
     const D = this._gaDr, b = gaBB(D.plot.pts), x = b.x, y = b.y, w = b.w, d = b.d;
@@ -231,6 +261,36 @@
     const cur = sel.a || 0; let pick = null;
     for (let k = 0; k < 4; k++) { const cand = (((best.th + k * 90) % 360) + 360) % 360, df = Math.abs(((cand - cur + 540) % 360) - 180); if (!pick || df < pick.df) pick = { df, cand }; }
     this._gaSnap(); sel.a = Math.round(pick.cand * 10) / 10 % 360; this._gaClamp(sel); this._render();
+  }
+  /* ---- Wasserfluss, Leck, Frost, Tag und Nacht (nur Zeichnung, Probelauf mit Beispielwerten) ---- */
+  _gaSimV() { return this._gaSim || (this._gaSim = { ...GA_SIM0 }); }
+  _gaViewOpts(els, pipes) {
+    const fl = gaFluss(els, pipes, this._gaSimV()), sun = this._hass && this._hass.states && this._hass.states["sun.sun"];
+    return { pipes, st: fl.st, dunkel: gaDunkel(this._gaTagM || "auto", sun, new Date()), psel: this._gaHi || null };
+  }
+  _gaSimAct(a, k) {
+    const m = this._gaSimV();
+    if (a === "gaxtag") { this._gaTagM = k; this._render(); return; }
+    if (a === "gaxwarn") { this._gaHi = this._gaHi === k ? null : k; this._render(); return; }
+    const [n, v] = String(k).split(":");
+    if (n === "pumpe" || n === "ventil" || n === "regen") m[n] = v === "1";
+    else if (n === "fuell" || n === "temp") m[n] = +v;
+    else if (n === "leak") m.leak = v === "" ? null : v;
+    this._render();
+  }
+  _gaSimCard(els, pipes) {
+    const m = this._gaSimV(), fl = gaFluss(els, pipes, m), tag = this._gaTagM || "auto";
+    const seg = (act, items, cur) => `<div class="gaseg" role="group">${items.map(([k, t]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div>`;
+    const row = (l, b) => `<div class="gast"><span>${l}</span>${b}</div>`;
+    const lk = [["leak:", "Aus"]].concat(pipes.slice(0, 6).map((p, i) => ["leak:" + p.id, "L" + (i + 1)]));
+    const w = fl.warn.length ? fl.warn.map((x) => `<button type="button" class="gapt" style="width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer" data-act="gaxwarn" data-k="${x.id}"><i style="background:${x.k === "leck" ? "#fb923c" : "#bfe6fb"}"></i>${x.t}</button>`).join("") : '<div class="mut" style="font-size:.84rem">Keine Warnungen.</div>';
+    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Probelauf</h2><span class="gatag">BEISPIELWERTE</span></div><div style="margin-top:8px">
+      ${row("Pumpe", seg("gaxsim", [["pumpe:1", "An"], ["pumpe:0", "Aus"]], "pumpe:" + (m.pumpe ? 1 : 0)))}${row("Ventile", seg("gaxsim", [["ventil:1", "Auf"], ["ventil:0", "Zu"]], "ventil:" + (m.ventil ? 1 : 0)))}${row("Regen", seg("gaxsim", [["regen:0", "Kein"], ["regen:1", "Regen"]], "regen:" + (m.regen ? 1 : 0)))}
+      ${row("Füllstand", seg("gaxsim", [["fuell:10", "10 %"], ["fuell:40", "40 %"], ["fuell:72", "72 %"], ["fuell:100", "100 %"]], "fuell:" + m.fuell))}${row("Außentemperatur", seg("gaxsim", [["temp:-12", "−12"], ["temp:-3", "−3"], ["temp:1", "1"], ["temp:12", "12 °C"]], "temp:" + m.temp))}
+      ${pipes.length ? row("Leck an", seg("gaxsim", lk, "leak:" + (m.leak || ""))) : ""}
+      <div class="mut" style="font-size:.78rem;margin-top:6px">Der Probelauf ist nur eine Zeichnung. Er schaltet nichts und wird nicht gespeichert.</div></div></div>
+      <div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Warnungen</h2><span class="gatag">${fl.warn.length}</span></div><div style="margin-top:8px">${w}</div></div>
+      <div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Tageszeit</h2></div><div style="margin-top:8px">${row("Modus", seg("gaxtag", [["auto", "Auto"], ["tag", "Tag"], ["abend", "Abend"], ["nacht", "Nacht"]], tag))}<div class="mut" style="font-size:.78rem;margin-top:6px">Auto folgt dem Sonnenstand aus Home Assistant (nur lesen), ohne Sonnenstand der Uhr dieses Geräts.</div></div></div>`;
   }
   /* ---- Leitungen ---- */
   _gaPipeSnap(p, frei) {
@@ -354,16 +414,16 @@
     }
     const head = edit ? "Garten bauen" : "Garten in 3D";
     const tool = edit ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
-    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : { pipes: (sv && sv.pipes) || [] }) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
+    const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : this._gaViewOpts(els, (sv && sv.pipes) || [])) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
     const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Mit dem Werkzeug „Leitung“ verbindest du Anschlüsse mit Glasleitungen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 6."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 7."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
       <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
         <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
-        <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${dyn ? this._gaStueckCard(sv && sv.pipes || [], els) : ""}${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.52)</b><br><span class="mut">Neuaufbau, Build 6 · Leitungen aus Glas mit Anschlüssen, Stand 17.12.2026.</span></div></div>`;
+        <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${dyn ? this._gaStueckCard(sv && sv.pipes || [], els) + this._gaSimCard(els, (sv && sv.pipes) || []) : ""}${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.53)</b><br><span class="mut">Neuaufbau, Build 7 · Wasserfluss, Leck, Frost, Tag und Nacht, Stand 17.12.2026.</span></div></div>`;
   }
   /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
@@ -387,6 +447,7 @@
   _gaAct(a, b) {
     const D = this._gaDr, k = b.dataset.k;
     if (a === "gaxeb") { this._gaEb = k; this._render(); return; }
+    if (a === "gaxsim" || a === "gaxtag" || a === "gaxwarn") { this._gaSimAct(a, k); return; }
     if (a === "gaxglas") { this._gaGlas = !this._gaGlas; this._render(); return; }
     if (a === "gaxedit") {
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }

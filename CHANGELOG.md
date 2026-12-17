@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n14] - 2026-12-17
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 7: Wasserfluss, Leck, Frost, Tag und Nacht, dazu Touch-Bedienung am Tablet. Modul 10 bleibt Beta. Es wird nichts geschaltet, der Probelauf ist nur eine Zeichnung.
+
+### Neu
+- **Modul 10 · Zwei Finger:** In der Szene zoomt Zusammenziehen und Spreizen, beide Finger zusammen verschieben die Ansicht. Ein Finger zeichnet wie bisher. Die Szene sperrt dafür das Scrollen der Seite und den Browser-Zoom.
+- **Modul 10 · Wasserfluss:** Die Glasleitungen zeigen, wo Wasser läuft: laufende Tropfen in Flussrichtung, ruhende Leitungen mit Wasserlinie. Der Fluss geht von der Zisterne (und vom Regenrohr bei Regen) Anschluss für Anschluss durch Pumpe, Ventil, Verteiler und Tropfbeet. Pumpe aus, Ventil zu oder Füllstand unter 15 % unterbrechen ihn.
+- **Modul 10 · Probelauf:** Pumpe, Ventile, Regen, Füllstand, Außentemperatur und eine Leck-Markierung als Beispielwerte. Gespeichert wird nichts.
+- **Modul 10 · Leck und Frost:** Eine markierte Leitung wird orange mit Pfütze. Bei 2 °C oder kälter vereisen oberirdische Leitungen, bei −10 °C oder kälter auch unterirdische. Die Karte „Warnungen“ listet sie, Antippen hebt die Leitung hervor.
+- **Modul 10 · Tag und Nacht:** Modus Auto, Tag, Abend oder Nacht. Auto folgt dem Sonnenstand aus Home Assistant (nur lesen), ohne `sun.sun` der Uhr des Geräts. Nachts wird die Szene dunkel, Fenster und Leitungen leuchten. Das Haus hat jetzt Fenster.
+
+### Hinweise
+- Noch nicht dabei: Uhrzeit-Regler, Wasserglas-Glimmen, echte Sensoren und Leckerkennung, Schalten.
+
 ## [2026.12.3n13] - 2026-12-17
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 6: Leitungen bauen. Modul 10 bleibt Beta. Die Leitungen sind Zeichnung und Stückliste, es wird nichts geschaltet.

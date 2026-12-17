@@ -259,7 +259,7 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     r += `<clipPath id="ga_pc"><polygon points="${gaPt(pts.map((p) => [p[0], p[1], 0]))}"/></clipPath><g clip-path="url(#ga_pc)" pointer-events="none">${gaGitter(o.grid === undefined ? 1 : o.grid, vis, bb)}</g>`;
   }
   if (fe) for (const i of fe.bad) r += `<polyline points="${gaPt([[pts[i][0], pts[i][1], 0.03], [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0.03]])}" fill="none" stroke="#ef4444" stroke-width="${4 * sc}" stroke-linecap="round" pointer-events="none"/>`;
-  const pipes = o.pipes || [], pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, edit && o.psel === q.id, sc, edit)).join("");
+  const pipes = o.pipes || [], pg = (lage) => pipes.filter((q) => (q.lage === "oben") === (lage === "oben")).map((q) => gaPipeSvg(q, els, o.psel === q.id, sc, edit, o.st && o.st[q.id])).join("");
   r += `<g class="gaug">${pg("unten")}</g>`;
   const sorted = els.slice().sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2 + (a.h < 0.3 ? -9 : 0)) - (b.x + b.w / 2 + b.y + b.d / 2 + (b.h < 0.3 ? -9 : 0)));
   r += '<g class="gaog">';
@@ -269,9 +269,14 @@ const gaSzene = (els, sel, edit, plot, pad, o = {}) => {
     if (e.z) r += gaFuss(e, 0.02, GA_ZC[e.z], 'stroke-dasharray="5 4" stroke-opacity=".9"');
     r += gaZeichne(e);
     if (on || bad) r += gaFuss(e, 0.03, bad ? "#ef4444" : "#fff", on ? 'stroke-dasharray="6 3"' : "") + gaFuss(e, e.h, bad ? "#ef4444" : "#2dd4bf");
+    if (e.t === "haus") r += gaFenster(e, false);
     r += "</g>";
   }
   r += pg("oben") + "</g>";
+  if (o.dunkel > 0) {
+    const v = o.vb || [-300, -300, 2000, 2000];
+    r += `<rect x="${(v[0] - 20).toFixed(1)}" y="${(v[1] - 20).toFixed(1)}" width="${(v[2] + 40).toFixed(1)}" height="${(v[3] + 40).toFixed(1)}" fill="#060c2a" fill-opacity="${o.dunkel}" style="mix-blend-mode:multiply" pointer-events="none"/><g class="gaug" pointer-events="none">${pg("unten")}</g>` + els.filter((e) => e.t === "haus").map((e) => gaFenster(e, true)).join("");
+  }
   if (edit && o.psel) {
     const q = pipes.find((x) => x.id === o.psel);
     if (q) {
@@ -377,6 +382,7 @@ const gaStueck = (pipes, els) => {
 };
 /* Glasleitung: Glasmantel mit Glanzlicht, Wasserfüllung in der Farbe der Art. pts: [[x, y, z], …] */
 const gaGlas = (pts3, art, dn, under, o = {}) => {
+  const zs = o.st || "";
   const k = GA_U / 46, w = ({ 16: 0.72, 20: 0.86, 25: 1, 32: 1.2 }[dn] || 1) * 7.2, P = pts3.map((q) => gaP(q[0], q[1], q[2])), col = (GA_ARTEN[art] || GA_ARTEN.druck)[1];
   const dd = (Q) => "M" + Q.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L");
   const L = (Q, c, op, sw, ex = "") => `<path d="${dd(Q)}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
@@ -384,18 +390,28 @@ const gaGlas = (pts3, art, dn, under, o = {}) => {
   if (under) r += L(P, "#000", 0.3, w + 9 * k) + L(P, "#c9a46b", 0.22, w + 5 * k, `stroke-dasharray="${(3 * k).toFixed(1)} ${(5 * k).toFixed(1)}"`);
   else r += L(P.map((q) => [q[0] + 2.5 * k, q[1] + 4 * k]), "#000", 0.28, w + k);
   if (o.sel) r += L(P, "#2dd4bf", 0.55, w + 9 * k);
-  r += L(P, "#e3f6ff", 0.9, w + 3.2 * k) + L(P, "#243447", 0.92, w + 1.4 * k) + L(P.map((q) => [q[0], q[1] + w * 0.22]), col, 0.8, w * 0.62);
+  const fc = zs === "leak" ? "#fb923c" : zs === "frost" ? "#e8f6ff" : col;
+  if (zs === "leak") r += L(P, "#fb923c", 0.38, w + 8 * k);
+  r += L(P, zs === "frost" ? "#ffffff" : "#e3f6ff", 0.9, w + 3.2 * k) + L(P, "#243447", 0.92, w + 1.4 * k) + L(P.map((q) => [q[0], q[1] + w * (zs === "idle" ? 0.3 : 0.22)]), fc, zs === "idle" ? 0.4 : zs === "frost" ? 0.95 : 0.8, w * (zs === "idle" ? 0.34 : 0.62));
   r += L(P.map((q) => [q[0] - w * 0.18, q[1] - w * 0.22]), "#fff", 0.6, Math.max(1, w * 0.13));
+  if (zs === "flow") { const per = 8.6 * k; r += `<path d="${dd(P)}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${Math.max(1.4, w * 0.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${(0.1).toFixed(1)} ${per.toFixed(1)}"><animate attributeName="stroke-dashoffset" from="0" to="${o.rev ? "" : "-"}${per.toFixed(1)}" dur="1.1s" repeatCount="indefinite"/></path>`; }
+  if (zs === "frost") r += L(P, "#fff", 0.9, Math.max(1, w * 0.12), `stroke-dasharray="${(1.5 * k).toFixed(1)} ${(3 * k).toFixed(1)}"`);
   return r;
 };
 /* Eine Leitung als Ganzes (Enden steigen am Anschluss aus der Erde bzw. aus der Wand) */
-const gaPipeSvg = (p, els, sel, sc, edit) => {
+const gaPipeSvg = (p, els, sel, sc, edit, fl) => {
   const pts = gaPipePts(p, els), z = p.lage === "oben" ? GA_ZO : GA_ZU, p3 = [];
   const a = p.a && gaPortOf(els, p.a.el, p.a.p), b = p.b && gaPortOf(els, p.b.el, p.b.p);
   if (a) p3.push([pts[0][0], pts[0][1], 0.02]);
   for (const q of pts) p3.push([q[0], q[1], z]);
   if (b) p3.push([pts[pts.length - 1][0], pts[pts.length - 1][1], 0.02]);
-  let r = `<g data-pg="${p.id}">` + gaGlas(p3, p.art, p.dn, p.lage !== "oben", { sel });
+  let r = `<g data-pg="${p.id}">` + gaGlas(p3, p.art, p.dn, p.lage !== "oben", { sel, st: fl && fl.s, rev: fl && fl.rev });
+  if (fl && (fl.s === "leak" || fl.s === "frost")) {
+    let tot = gaPipeLen(pts), h = tot / 2, mx = pts[0][0], my = pts[0][1];
+    for (let i = 1; i < pts.length; i++) { const sl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (h <= sl) { const t = sl ? h / sl : 0; mx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t; my = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t; break; } h -= sl; }
+    if (fl.s === "leak") { const [X, Y] = gaP(mx, my, 0.02); r += gaEll(mx, my, 0.03, 0.55, "#38bdf8", 'fill-opacity=".6" stroke="#7dd3fc" stroke-opacity=".9" stroke-width="1"') + `<circle cx="${X.toFixed(1)}" cy="${(Y - 8 * sc).toFixed(1)}" r="${(2.4 * sc).toFixed(1)}" fill="#e0f5ff"/><circle cx="${(X + 4 * sc).toFixed(1)}" cy="${(Y - 15 * sc).toFixed(1)}" r="${(1.8 * sc).toFixed(1)}" fill="#e0f5ff"/>`; }
+    else { const [X, Y] = gaP(mx, my, p.lage === "oben" ? GA_ZO + 0.3 : 0.3); r += `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="${(15 * sc).toFixed(1)}" text-anchor="middle" fill="#bfe6fb" pointer-events="none">❄</text>`; }
+  }
   if (edit) r += `<polyline points="${gaPt(p3)}" fill="none" stroke="transparent" stroke-width="${(14 * sc).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" data-pipe="${p.id}" data-handle="1" style="cursor:pointer"/>`;
   for (const [i, q] of [[0, a], [pts.length - 1, b]]) if (!q) { const [X, Y] = gaP(pts[i][0], pts[i][1], z); r += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(5 * sc).toFixed(1)}" fill="#0b1220" stroke="#fb923c" stroke-width="${(2.2 * sc).toFixed(1)}" pointer-events="none"/>`; }
   return r + "</g>";
@@ -406,4 +422,51 @@ const gaRing = (po, st, sc) => {
   return `<g data-port="${po.el}|${po.id}" data-handle="1" style="cursor:${st === "frei" || st === "start" ? "pointer" : "not-allowed"}"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(11 * sc).toFixed(1)}" fill="transparent"/>` +
     gaEll(po.x, po.y, 0.04, 0.2, "#0b1220", `fill-opacity=".85" stroke="${col}" stroke-width="${(2 * sc).toFixed(1)}" ${hid ? `stroke-dasharray="${(3 * sc).toFixed(1)} ${(2 * sc).toFixed(1)}"` : ""}`) +
     `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${((st === "belegt" ? 3.4 : 2.4) * sc).toFixed(1)}" fill="${col}"/></g>`;
+};
+
+/* Fenster des Hauses auf den sichtbaren Wänden; nachts leuchten sie */
+const gaFenster = (e, lit) => {
+  const cx = e.x + e.w / 2, cy = e.y + e.d / 2, a = ((e.a || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  const R = (x, y) => { const px = x - cx, py = y - cy; return [cx + px * c - py * s, cy + px * s + py * c]; };
+  let r = "";
+  for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    if (dx * c - dy * s + dx * s + dy * c <= 0.05) continue;
+    const L = dx ? e.d : e.w, n = L > 2.4 ? 2 : 1, ww = Math.min(0.7, L * 0.18), z0 = 0.8 * Math.min(1, e.h / 2.4), z1 = z0 + Math.min(0.7, e.h * 0.26), fx = dx ? (dx > 0 ? e.x + e.w : e.x) : 0, fy = dy ? (dy > 0 ? e.y + e.d : e.y) : 0;
+    for (let i = 0; i < n; i++) {
+      const f = n === 1 ? 0.5 : 0.3 + i * 0.4, t0 = f * L - ww / 2, t1 = f * L + ww / 2;
+      const A = dx ? R(fx, e.y + t0) : R(e.x + t0, fy), B = dx ? R(fx, e.y + t1) : R(e.x + t1, fy);
+      r += `<polygon points="${gaPt([[A[0], A[1], z0], [B[0], B[1], z0], [B[0], B[1], z1], [A[0], A[1], z1]])}" fill="${lit ? "#fde68a" : "#9db0c4"}" fill-opacity="${lit ? 1 : 0.5}" stroke="#3a2f1a" stroke-opacity=".7" stroke-width=".6" pointer-events="none"/>`;
+    }
+  }
+  return r;
+};
+/* Wasserfluss durch das Leitungsnetz (nur Zeichnung). sim: pumpe, ventil (offen), regen, fuell (%), temp (°C), leak (Leitungs-Id oder null) */
+const GA_SIM0 = { pumpe: true, ventil: true, regen: false, fuell: 72, temp: 12, leak: null };
+const gaFluss = (els, pipes, sim) => {
+  const st = {}, warn = [], byEl = (id) => els.find((x) => x.id === id), frost = (p) => sim.temp <= (p.lage === "oben" ? 2 : -10);
+  for (const p of pipes) st[p.id] = { s: "idle", rev: false };
+  const seen = new Set(), queue = [], pipeAt = (el, pt) => pipes.find((p) => [p.a, p.b].some((x) => x && x.el === el && x.p === pt));
+  const feed = (el, pt) => { const k = el + "|" + pt; if (!seen.has(k)) { seen.add(k); queue.push([el, pt]); } };
+  const outs = (e, pt) => e.t === "pumpe" ? (pt === "saug" && sim.pumpe && sim.fuell >= 15 ? ["druck"] : []) : e.t === "ventil" ? (sim.ventil ? [pt === "ein" ? "aus" : "ein"] : []) : e.t === "verteiler" ? (pt === "ein" ? ["aus1", "aus2", "aus3", "aus4"] : []) : e.t === "tropfbeet" ? (pt === "ein" ? ["ende"] : []) : [];
+  for (const e of els) { if (e.t === "zisterne" && sim.fuell > 0) { feed(e.id, "entnahme"); if (sim.fuell >= 95) feed(e.id, "ueberlauf"); } if (e.t === "haus" && sim.regen) feed(e.id, "regenrohr"); }
+  while (queue.length) {
+    const [el, pt] = queue.shift(), p = pipeAt(el, pt); if (!p || frost(p) || st[p.id].s === "flow") continue;
+    const at = p.a && p.a.el === el && p.a.p === pt; st[p.id] = { s: "flow", rev: !at };
+    const far = at ? p.b : p.a, e2 = far && byEl(far.el); if (!e2) continue;
+    seen.add(far.el + "|" + far.p);
+    for (const o of outs(e2, far.p)) feed(far.el, o);
+  }
+  const nm = (x) => { const e = x && byEl(x.el); return e ? GA_T[e.t].n : "offen"; };
+  pipes.forEach((p, i) => {
+    const w = "Leitung " + (i + 1) + " (" + nm(p.a) + " → " + nm(p.b) + ")";
+    if (sim.leak === p.id) { st[p.id] = { s: "leak", rev: st[p.id].rev }; warn.push({ k: "leck", id: p.id, t: "Leck markiert: " + w }); }
+    if (frost(p)) { st[p.id] = { s: "frost", rev: false }; warn.push({ k: "frost", id: p.id, t: "Frostgefahr: " + w + (p.lage === "oben" ? ", oberirdisch" : ", unterirdisch") }); }
+  });
+  return { st, warn };
+};
+/* Wie dunkel die Szene ist (0 bis 0,55): von Hand oder nach dem Sonnenstand aus Home Assistant, sonst nach der Uhr */
+const gaDunkel = (modus, sun, now) => {
+  if (modus === "tag") return 0; if (modus === "abend") return 0.28; if (modus === "nacht") return 0.55;
+  if (sun && sun.attributes && isFinite(+sun.attributes.elevation)) { const h = +sun.attributes.elevation; return h >= 4 ? 0 : h >= -4 ? 0.28 : 0.55; }
+  const h = now.getHours() + now.getMinutes() / 60; return h >= 7.5 && h < 18 ? 0 : (h >= 6 && h < 7.5) || (h >= 18 && h < 20.5) ? 0.28 : 0.55;
 };
