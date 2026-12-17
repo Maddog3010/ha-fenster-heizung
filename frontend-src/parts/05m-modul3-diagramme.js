@@ -105,7 +105,7 @@
     if (C && C.key === key) return C; if (this._m3PigBusy) return null; this._m3PigBusy = true;
     const src = this._enSrc(), need = ["pv", "exp"].every((k) => src[k] && src[k].t === "e" && !src[k].sg);
     if (!need) { this._m3PigBusy = false; return (this._m3PigD = { key, need: true }); }
-    const E = this._enState(), bat = E.bmode === "two" ? [["bin", E.ent.bchg], ["bout", E.ent.bdis]].map(([f, id]) => { const k = id && this._enKind(id); return k && k.t === "e" ? { f, id, ...k } : null; }) : [];
+    const E = this._enState(), B = this._enBats(), bat = B.length ? B.flatMap((b) => (b.mode === "two" ? [["bin", b.bchg], ["bout", b.bdis]] : B.length > 1 ? [["", ""]] : [])).map(([f, id]) => { const k = id && this._enKind(id); return k && k.t === "e" ? { f, id, ...k } : null; }) : [];
     const list = [...["pv", "pv2", "exp"].map((k) => src[k] && src[k].t === "e" && !src[k].sg ? { f: k === "pv2" ? "pv" : k, ...src[k] } : null), ...(bat.every(Boolean) ? bat : [])].filter(Boolean);
     const s0 = m.since && /^\d{4}-\d{2}$/.test(m.since) ? new Date(+m.since.slice(0, 4), +m.since.slice(5, 7) - 1, 1) : new Date(2010, 0, 1);
     /* Zählerstand jetzt (für die Zeit vor der Aufzeichnung) */
@@ -115,7 +115,7 @@
       const mon = {};
       list.forEach((x) => ((r || {})[x.id] || []).forEach((y) => { const v = y.change * x.k; if (!isFinite(v) || v <= 0) return; const d = new Date(typeof y.start === "number" ? y.start : Date.parse(y.start)), mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; const o = mon[mk] || (mon[mk] = { pv: 0, exp: 0, bin: 0, bout: 0 }); o[x.f] += v; }));
       Object.keys(mon).forEach((k) => { if (!(mon[k].pv > 0)) delete mon[k]; });
-      this._m3PigD = { key, mon, life: { pv: lifeOk.pv ? life.pv : null, exp: lifeOk.exp ? life.exp : null }, bat: bat.every(Boolean) && bat.length === 2 };
+      this._m3PigD = { key, mon, life: { pv: lifeOk.pv ? life.pv : null, exp: lifeOk.exp ? life.exp : null }, bat: bat.every(Boolean) && bat.length >= 2 };
     }).catch(() => { this._m3PigD = { key, err: true }; }).finally(() => { this._m3PigBusy = false; if (this._mdActive() === "en") this._render(); });
     return null;
   }

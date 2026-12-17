@@ -118,7 +118,7 @@
   _efxFacts(items, hubW) {
     const mix = this._efMix || { tot: 0 }, hub = this._efxCfg().hub, kwh = (id) => { const st = id && this._hass.states[id]; return st && /^kWh$/i.test(st.attributes.unit_of_measurement || "") ? parseFloat(st.state) : NaN; };
     const pvToday = items.filter((x) => x.kind === "pv").map((x) => EF_SIDES.map(([s]) => kwh(x.n[s])).find((v) => !isNaN(v))).filter((v) => v != null && !isNaN(v));
-    const pvNow = items.filter((x) => x.kind === "pv" && x.w < 0).reduce((a, x) => a - x.w, 0), bat = items.find((x) => x.kind === "bat"), soc = bat ? this._efxState(bat.n, bat.w).lvl : undefined, use = kwh(hub.top);
+    const pvNow = items.filter((x) => x.kind === "pv" && x.w < 0).reduce((a, x) => a - x.w, 0), soc = this._enSocOf(items.filter((x) => x.kind === "bat").map((x) => [this._efxState(x.n, x.w).lvl ?? null, Number(x.n.cap) || 0])), use = kwh(hub.top);
     const F = [["Solar jetzt", this._efxFmtW(pvNow), "#fbbf24"], ["Haus jetzt", this._efxFmtW(hubW), "#2dd4bf"], ["Autarkie jetzt", mix.tot ? Math.round(100 - mix.net / mix.tot * 100) + " %" : "–", "#4ade80"]];
     if (pvToday.length) F.push(["Solar heute", pvToday.reduce((a, b) => a + b, 0).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " kWh", "#fbbf24"]);
     if (!isNaN(use)) F.push(["Verbrauch heute", use.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " kWh", "#e5e7eb"]);

@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .speicher import soc_jetzt
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1361,12 +1362,16 @@ class WetterManager:
                     frost_soon, frost_at = True, hm(h["t"])
                     break
         haus = self.hass.data.get(DOMAIN, {}).get("haus")
-        soc_ent = ((getattr(haus, "data", None) or {}).get("soc") or "") if haus is not None else ""
-        st = self.hass.states.get(soc_ent) if soc_ent else None
-        try:
-            soc = float(st.state) if st is not None else None
-        except (TypeError, ValueError):
-            soc = None
+        hd = getattr(haus, "data", None) or {}
+
+        def num(eid: str) -> float | None:
+            s = self.hass.states.get(eid) if eid else None
+            try:
+                return float(s.state) if s is not None else None
+            except (TypeError, ValueError):
+                return None
+
+        soc = soc_jetzt(hd.get("energy"), hd.get("soc") or "", num)
         wb = self.hass.data.get(DOMAIN, {}).get("wallbox")
         car_soc, plugged = None, False
         if wb is not None:

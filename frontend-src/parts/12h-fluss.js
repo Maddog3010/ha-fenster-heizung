@@ -111,6 +111,7 @@
   _efxMix(nodes) {
     const m = { pv: 0, bat: 0, net: 0, oth: 0 }; let out = 0;
     nodes.forEach((n) => { if (n.flow === "consume") return; const w = this._efxNodeW(n); if (w < 0) m[this._efxKind(n)] += -w; else out += w; });
+    const um = Math.min(m.bat, nodes.reduce((a, n) => a + (n.flow !== "consume" && this._efxKind(n) === "bat" ? Math.max(0, this._efxNodeW(n)) : 0), 0)); m.bat -= um; out -= um;  /* ein Speicher lädt den anderen: kommt nicht im Haus an */
     const take = Math.min(m.pv, out); m.pv -= take; out -= take; if (out > 0) m.oth = Math.max(0, m.oth - out);
     const tot = m.pv + m.bat + m.net + m.oth; return { ...m, tot };
   }
@@ -157,6 +158,7 @@
     let html = "", calc = false;
     if (id) { const [v, u, l] = this._efxFmt(id); html = lr ? `${v}<i>${esc(lab || u)}</i>` : `${v} ${esc(u)}<i>${esc(lab || l)}</i>`; }
     else if (!hub && side === "bottom" && (n.group || []).length) { calc = true; html = `${this._efxFmtW(Math.abs(this._efxNodeW(n)))}<i>${esc(lab || n.group.length + " Geräte zusammen")}</i>`; }
+    else if (!hub && side === "bottom" && n.flow === "split" && this._efxKind(n) === "bat") { const w = this._efxNodeW(n); calc = true; html = `${this._efxFmtW(Math.abs(w))}<i>${esc(lab || (w > 5 ? "lädt" : w < -5 ? "entlädt" : "ruht"))}</i>`; }  /* Laden und Entladen getrennt gemessen */
     else if (hub && side === "bottom") { calc = true; html = `${this._efxFmtW(hubW)}<i>${esc(lab || (n.calc === "rest" ? "Restverbrauch" : "Hausverbrauch"))}</i>`; }
     return { id, html, calc };
   }
@@ -203,15 +205,17 @@
     const c = this._efxCfg(), ns = Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on).map((p) => c.nodes[p]); let chg = 0, dis = 0, pv = 0, imp = 0, exp = 0;
     ns.forEach((x) => { if (x.flow === "consume") return; const w = this._efxNodeW(x), k = this._efxKind(x); if (!isFinite(w)) return; if (k === "bat") { if (w > 0) chg += w; else dis += -w; } else if (k === "pv") pv += Math.max(0, -w); else if (k === "net") { if (w < 0) imp += -w; else exp += w; } });
     const take = Math.min(pv, chg + exp), pvBat = Math.min(take, chg), netBat = Math.max(0, Math.min(chg - pvBat, imp));
-    return { key: chg >= th ? (netBat >= th && netBat >= chg * .5 ? "netz" : "pv") : dis >= th ? "haus" : "halten" };
+    const me = this._efxNodeW(n), mc = Math.max(0, me), q = chg > 0 ? mc / chg : 0;  /* nur dieser Speicher; bei mehreren anteilig nach Ladeleistung */
+    const um = Math.max(0, Math.min(chg - pvBat - netBat, dis)) * q;
+    return { key: mc >= th ? (um >= th && um >= mc * .5 ? "akku" : netBat * q >= th && netBat * q >= mc * .5 ? "netz" : "pv") : -me >= th ? "haus" : "halten" };
   }
   _efxMode(n) {
     if (!n || n.mode_src === "aus" || this._efxKind(n) !== "bat") return null;
     const r = this._efxModeRaw(n); if (!r) return null;
     /* ruhig bleiben: ein neuer Modus gilt erst, wenn er 20 Sekunden anhält */
-    const mem = (this._efMd = this._efMd || {}), id = n.name || "akku", m = mem[id] || (mem[id] = { shown: r.key, cand: r.key, since: Date.now() }), now = Date.now();
+    const mem = (this._efMd = this._efMd || {}), id = n._p || n.name || "akku", m = mem[id] || (mem[id] = { shown: r.key, cand: r.key, since: Date.now() }), now = Date.now();
     if (r.raw != null) { m.shown = r.key; m.cand = r.key; } else if (r.key !== m.cand) { m.cand = r.key; m.since = now; } else if (r.key !== m.shown && now - m.since >= 2e4) m.shown = r.key;
-    const k = r.raw != null ? r.key : m.shown, MP = { pv: "PV laden", halten: "Halten", haus: "Haus aus Batterie", netz: "Netzladen" };
+    const k = r.raw != null ? r.key : m.shown, MP = { pv: "PV laden", halten: "Halten", haus: "Haus aus Batterie", netz: "Netzladen", akku: "Lädt aus Akku" };
     const gs = n.mode_goal && this._hass.states[n.mode_goal], g = gs ? Math.round(parseFloat(String(gs.state).replace(",", "."))) : NaN, goal = g >= 1 && g <= 100 ? g : null;
     return { key: k, goal, txt: (k ? MP[k] : r.raw) + (goal != null && (k === "pv" || k === "netz" || !k) ? ` bis ${goal} %` : "") };
   }
@@ -451,7 +455,7 @@
       <div class="efgal">${hdi.map((x) => `<button class="efpi hd ${n.image === "hd:" + x[0] ? "sel" : ""}" data-act="efximg" data-k="hd:${x[0]}" title="${esc(x[1])}">${this._gx(x[0], 40, { on: true, lvl: 80 })}</button>`).join("")}${imgs.map((x) => `<button class="efpi ${n.image === "svg:" + x.id ? "sel" : ""}" data-act="efximg" data-k="svg:${x.id}" title="${esc(x.n)}"><svg viewBox="0 0 64 64">${x.s}</svg></button>`).join("")}${emo.map((x) => `<button class="efpi ${n.image === x[0] ? "sel" : ""}" data-act="efximg" data-k="${esc(x[0])}" title="${esc(x[1])}"><span>${x[0]}</span></button>`).join("")}</div>
       <input type="text" class="efli" data-f="efximgc" value="${/^(mdi:|\/local\/|https:)/.test(n.image) ? esc(n.image) : ""}" placeholder="Eigenes: mdi:flash oder /local/bild.png" aria-label="Eigenes Bild" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>` : "";
     const flow = hub ? "" : `<div class="lsec">${ic("energy", 15)}Flussart</div><div class="gschips">${EF_FLOWS.map((f) => chip("efxflow", f[0], f[1], n.flow === f[0])).join("")}</div><div class="mut sm">${esc(EF_FLOWS.find((f) => f[0] === n.flow)[2])}</div>`;
-    const LKN = { pv: "Solar", pv2: "Zweite Anlage", grid: "Netz", bat: "Akku" };
+    const LKN = { pv: "Solar", pv2: "Zweite Anlage", grid: "Netz", bat: this._enBatNm(0), bat2: this._enBatNm(1), bat3: "Speicher 3", bat4: "Speicher 4" };
     const lnk = hub || !n.link ? "" : `<div class="vrow efv"><span>Sensor aus den Haus-Werten<small class="mut" style="display:block">${esc(LKN[n.link] || "")}: folgt Einstellungen → Haus → Energiequellen. Ändert sich dort etwas, folgt diese Kachel von selbst.</small></span><button class="btn2" data-act="efxunlink">Lösen</button></div>`;
     const pw = hub ? "" : n.link ? lnk : n.flow === "split" ? `<div class="vrow efv"><span>Leistung zur Kachel<small class="mut" style="display:block">zum Beispiel Einspeisung</small></span>${sel("power_to_node")}</div><div class="vrow efv"><span>Leistung ins Haus<small class="mut" style="display:block">zum Beispiel Netzbezug</small></span>${sel("power_to_house")}</div>`
       : `<div class="vrow efv"><span>Leistung (W oder kW)<small class="mut" style="display:block">Steuert die Linie. Leer = „Unten“, wenn es eine Leistung ist</small></span>${sel("power")}</div>${n.flow === "both" ? `<div class="vrow"><span>Vorzeichen umkehren<small class="mut" style="display:block">Positiv = zur Kachel. Liefert dein Sensor es umgekehrt, einschalten</small></span><button class="sw ${n.invert ? "on" : ""}" data-act="efxinv" aria-pressed="${n.invert}" aria-label="Vorzeichen umkehren"></button></div>` : ""}`;

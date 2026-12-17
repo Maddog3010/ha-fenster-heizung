@@ -12,8 +12,12 @@
     if (g.ent) N.push(["left_1", { name: "Netz", image: "hd:grid", flow: "both", link: "grid", color: "#f87171", power: g.ent, invert: g.sign === "import", bottom: g.ent, bottom_label: g.sign === "import" ? "Bezug +" : "Einspeisung +", top: E.ent.imp || "", top_label: E.ent.imp ? "Bezug heute" : "" }]);
     if (E.bmode === "two" ? E.ent.bchg || E.ent.bdis : E.ent.bat) {
       const two = E.bmode === "two";
-      N.push(["left_3", { name: "Akku", image: "hd:battery", flow: two ? "split" : "both", link: "bat", color: "#a78bfa", power: two ? "" : E.ent.bat, power_to_node: two ? E.ent.bchg : "", power_to_house: two ? E.ent.bdis : "", invert: !two && E.bsign === "discharge", bottom: two ? "" : E.ent.bat, bottom_label: "Leistung", top: soc, top_label: soc ? "Ladestand" : "", pct: soc ? "top" : "" }]);
+      N.push(["left_3", { name: (E.bats || []).length ? this._enBatNm(0) : "Akku", soc, cap: Number(E.bcap) || 0, image: "hd:battery", flow: two ? "split" : "both", link: "bat", color: "#a78bfa", power: two ? "" : E.ent.bat, power_to_node: two ? E.ent.bchg : "", power_to_house: two ? E.ent.bdis : "", invert: !two && E.bsign === "discharge", bottom: two ? "" : E.ent.bat, bottom_label: "Leistung", top: soc, top_label: soc ? "Ladestand" : "", pct: soc ? "top" : "" }]);
     }
+    (E.bats || []).forEach((b, i) => {
+      const two = b.mode === "two", P = ["left_4", "bottom_2", "right_4"][i]; if (!P || !(two ? b.bchg || b.bdis : b.bat)) return;
+      N.push([P, { name: this._enBatNm(i + 1), soc: b.soc, cap: b.cap || 0, image: "hd:battery", flow: two ? "split" : "both", link: "bat" + (i + 2), color: "#c084fc", power: two ? "" : b.bat, power_to_node: two ? b.bchg : "", power_to_house: two ? b.bdis : "", invert: !two && b.sign === "discharge", bottom: two ? "" : b.bat, bottom_label: two ? "" : "Leistung", top: b.soc, top_label: b.soc ? "Ladestand" : "", pct: b.soc ? "top" : "" }]);
+    });
     return N;
   }
   _efxHausHtml(adm) {

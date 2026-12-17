@@ -122,6 +122,7 @@
         const parts = n.flow === "split" ? [-Math.abs(val(t, n.power_to_house)), Math.abs(val(t, n.power_to_node))] : [nodeW(n, t)];
         parts.forEach((w) => { if (w < 0) { m[k] += -w; (src[p] = src[p] || { kwh: 0, k }).kwh += -w * kwh; } else if (w > 0) { out += w; if (k === "net") exp += w; if (k === "bat") chg += w; } if (k === "pv") gen += Math.abs(w); });
       });
+      if (nodes.filter(({ n }) => this._efxKind(n) === "bat").length > 1) { const um = Math.min(m.bat, chg); m.bat -= um; chg -= um; out -= um; }  /* mehrere Speicher: Umladen kommt nicht im Haus an */
       const imp = m.net, take = Math.min(m.pv, out); m.pv -= take; out -= take; if (out > 0) m.oth = Math.max(0, m.oth - out);
       /* Solar-Überschuss geht zuerst in den Akku, der Rest ins Netz; was der Akku darüber hinaus lädt, kam aus dem Netz */
       const pvBat = Math.min(take, chg), pvExp = Math.min(Math.max(0, take - pvBat), exp), netBat = Math.max(0, Math.min(chg - pvBat, imp));
@@ -187,6 +188,9 @@
       const T = { pv: 0, bat: 0, net: 0, oth: 0, use: 0, gen: 0, exp: 0, imp: 0, chg: 0, pvBat: 0, pvExp: 0, netBat: 0 };
       H.bars.forEach((b) => Object.keys(T).forEach((k) => { T[k] += b[k] || 0; }));
       H.tot = T; H.any = true;
+      /* mehrere Speicher aus den Haus-Werten: Entladen je Speicher ebenfalls aus dem Energiebuch, wenn es den ganzen Zeitraum je Speicher gezählt hat */
+      const c = this._efxCfg(), bn = Object.keys(c.nodes).filter((p) => c.nodes[p].on && /^bat/.test(c.nodes[p].link || "")), bid = (p) => "b" + (c.nodes[p].link.slice(3) || "1");
+      if (bn.length > 1 && E.bats && E.bats_first && d0(E.bats_first) < R.s && bn.every((p) => E.bats[bid(p)])) { H.src = { ...(H.src || {}) }; bn.forEach((p) => { H.src[p] = { kwh: E.bats[bid(p)][1], k: "bat" }; }); }
     }
     return H;
   }

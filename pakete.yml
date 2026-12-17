@@ -25,7 +25,7 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-16
+stand: 2026-12-17
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
@@ -1455,9 +1455,9 @@ pakete:
     art: funktion
     modul: 10
     kanal: next
-    versionen: [2026.12.2n90, 2026.12.2n91, 2026.12.3n2]
+    versionen: [2026.12.2n90, 2026.12.2n91, 2026.12.3n2, 2026.12.3n11, 2026.12.3n12, 2026.12.3n13]
     commits:
-      next: ["8c13645", "9fff0a1", "76feba9", "0af6bef"]
+      next: ["8c13645", "9fff0a1", "76feba9", "0af6bef", "752a53d", "a9ed7df", "8ebbaa8"]
     braucht: []
     ruhend: []
     risiko: hoch
@@ -1585,3 +1585,22 @@ pakete:
     status: in-main (2026.12.2.3)
     hinweis: "Worker neu deployen und migrate-build29.sql ausführen. Der alte Chat-Verlauf wird nicht übernommen."
     weglassen: "Der Support bleibt der bisherige Chat über Telegram."
+
+  - id: mehrere-speicher
+    name: "Haus-Werte – Zweiter Batteriespeicher, gemeinsam gerechnet in Modul 1, 2, 3, 4, 8, 9 und 19"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.3n14]
+    commits:
+      next: ["662e6ca1"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-17
+    status: offen
+    hinweis: "Ohne zweiten Speicher bleibt die Rechnung gleich. Schwellen „ab Ladestand“ gelten bei zwei Speichern für den gemeinsamen Ladestand."
+    weglassen: "In den Haus-Werten lässt sich nur ein Batteriespeicher eintragen."
+    lounge: ja
+    lounge_text: "Zwei Batteriespeicher gemeinsam einbinden"

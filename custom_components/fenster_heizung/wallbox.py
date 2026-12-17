@@ -19,12 +19,13 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .speicher import gesamt, leistung, liste, soc_jetzt
 from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
 from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
     CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
-    plan_due, price_lock, resolve_who, valid_host, wbx_ready, bat_split, dim_amp, surplus_adj,
+    plan_due, price_lock, resolve_who, valid_host, wbx_ready, dim_amp, surplus_adj,
     CMD_RETRIES, CMD_WAIT_S, MODE_NAMES, cmd_match, plug_target, soc_guess,
 )
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
@@ -378,11 +379,11 @@ class WallboxManager:
         return None if w is None else grid_import_w(w, sign)
 
     def _bat(self) -> tuple[float, float]:
-        """Hausakku (Laden W, Entladen W) aus den Haus-Werten bzw. Modul 3."""
+        """Hausakku (Laden W, Entladen W) aus den Haus-Werten bzw. Modul 3. Mehrere Speicher zusammen."""
         en = self._haus().get("energy") or self._modules().get("energy") or {}
-        e = en.get("ent") or {}
-        w = lambda k: (lambda st: watts(st.state, st.attributes.get("unit_of_measurement")) if st is not None else None)(self.hass.states.get(e[k]) if e.get(k) else None)  # noqa: E731
-        return bat_split(en.get("bmode") or "one", en.get("bsign") or "charge", w("bat"), w("bchg"), w("bdis"))
+        w = lambda eid: (lambda st: watts(st.state, st.attributes.get("unit_of_measurement")) if st is not None else None)(self.hass.states.get(eid) if eid else None)  # noqa: E731
+        bats = liste(en)
+        return gesamt([leistung(b, w) for b in bats]) if bats else (0.0, 0.0)
 
     def _pv_w(self) -> float | None:
         """Solarleistung jetzt (W) aus den Haus-Werten (eine oder zwei Anlagen). None = kein Sensor gewählt."""
@@ -767,8 +768,8 @@ class WallboxManager:
     def _bat_ok(self) -> bool:
         if not self.cfg["batOn"]:
             return True
-        soc_ent = self._haus().get("soc") or self._pv_cfg().get("soc_sensor")
-        v = self._num(soc_ent)
+        h = self._haus()
+        v = soc_jetzt(h.get("energy"), h.get("soc") or self._pv_cfg().get("soc_sensor") or "", self._num)
         return v is None or v >= self.cfg["batSoc"]
 
     # ---- Abfahrt aus dem Kalender (v0.9 Build 4, vorher Lab „Ladeziel nach Kalender“)

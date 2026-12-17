@@ -85,7 +85,7 @@
     if (v === "ef") {
       if (!this._tm2Ready("ef")) return "Für Sponsoren";
       const c = this._efxCfg(), list = this._tm2EfNodes(), nodes = list.map((p) => c.nodes[p]), calc = this._efxCalc(nodes);
-      const bat = this._efxItems(list).find((x) => x.kind === "bat"), soc = bat ? this._efxState(bat.n, bat.w).lvl : null;   /* Akkustand: stand bisher in der Seitenspalte */
+      const bl = this._efxItems(list).filter((x) => x.kind === "bat"), soc = this._enSocOf(bl.map((x) => [this._efxState(x.n, x.w).lvl ?? null, Number(x.n.cap) || 0]));   /* Akkustand: stand bisher in der Seitenspalte */
       return `Haus ${this._efxFmtW(c.hub.calc === "rest" ? calc.rest : calc.total)} · ${esc(this._efxMixTxt(this._efxMix(nodes)))}${soc != null ? ` · Akku ${Math.round(soc)} %` : ""}`;
     }
     const rooms = this._collect(); if (!rooms.length) return "Noch keine Räume";

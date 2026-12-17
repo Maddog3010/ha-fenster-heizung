@@ -546,7 +546,8 @@
     if (p.sign === "import") v = -v;
     return Math.max(0, v) + this._htrTotal();   // Leistung der Heizer wird hinzugerechnet
   }
-  _soc() { const p = this._pv(), st = p.soc_sensor && this._hass.states[p.soc_sensor], v = st && parseFloat(st.state); return isFinite(v) ? v : null; }
+  _soc() { return this._enSocAll(); }  /* Hausakku: mehrere Speicher zusammen, nach Kapazität gewichtet */
+  _soc1() { const p = this._pv(), st = p.soc_sensor && this._hass.states[p.soc_sensor], v = st && parseFloat(st.state); return isFinite(v) ? v : null; }
   _pvChip() { if (!this._htrRooms().length) return ""; const w = this._pvNow(); return w == null ? "" : `<span class="chip">${ic("bolt", 16)}PV-Überschuss ${wfmt(w)}</span>`; }
   _htrBox(r) {
     const h = r.htr; if (!h) return "";
