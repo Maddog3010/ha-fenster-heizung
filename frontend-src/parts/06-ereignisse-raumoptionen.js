@@ -12,7 +12,14 @@
     /* Auf der Szene gehört jede Fingerbewegung der Szene: kein Seitenscrollen, kein Browser-Zoom (iPad und Handy brauchen das zusätzlich zu touch-action) */
     const gsz = (e) => this._gaDr && e.target && e.target.closest && e.target.closest(".gascn[data-edit]");
     sr.addEventListener("touchmove", (e) => { if (gsz(e) && e.cancelable) e.preventDefault(); }, { passive: false });
-    sr.addEventListener("touchstart", (e) => { if (e.touches && e.touches.length > 1 && gsz(e) && e.cancelable) e.preventDefault(); }, { passive: false });
+    /* Die Szene wird beim Ziehen neu gezeichnet, das berührte Element ist dann aus der Seite entfernt. Seine Touch-Ereignisse erreichen den Listener oben nicht mehr (sie sprudeln nicht nach oben), der Browser würde das Ziehen als Seitenwischen übernehmen und abbrechen. Darum hängt der Listener direkt am berührten Element. */
+    sr.addEventListener("touchstart", (e) => {
+      if (!gsz(e)) return;
+      const t = e.target, pd = (ev) => { if (ev.cancelable) ev.preventDefault(); };
+      const off = () => { t.removeEventListener("touchmove", pd); t.removeEventListener("touchend", off); t.removeEventListener("touchcancel", off); };
+      t.addEventListener("touchmove", pd, { passive: false }); t.addEventListener("touchend", off); t.addEventListener("touchcancel", off);
+      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+    }, { passive: false });
     sr.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("[data-act]"); this._pd = b ? { s: sig(b), t: Date.now() } : null; }, true);
     /* Solange ein Finger oder die Maus auf einer Schaltfläche liegt, wird die Seite nicht neu aufgebaut. Sonst verschwindet die Schaltfläche zwischen Aufsetzen und Loslassen, wenn Home Assistant gerade einen Wert meldet, und der Tipp geht verloren. Danach wird nachgezogen. */
     const rel = () => { clearTimeout(this._prT); this._prT = setTimeout(() => { this._press = false; if (this._prPend) { this._prPend = false; this._render(); } }, 60); };
