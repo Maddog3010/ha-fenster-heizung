@@ -20,7 +20,7 @@
     if (this._wbStatLoad) this._wbStatLoad();
     const r = T && (T.days || []).find((x) => x.d === td); return r ? { kwh: (r.pv || 0) + (r.grid || 0), pv: r.pv || 0 } : null;
   }
-  _m3Flow(n) {
+  _m3Flow(n, tm2) {
     const E = this._enState(), an = this._rkCfg().anim, kw = (w) => (w >= 1000 ? num(w / 1000, 2) + " kW" : Math.round(w) + " W");
     const heat = this._htrTotal(), ws = this._mdState().ww, hasWw = !!(ws.ent.rod || this._m3Has("ww")), ww = this._wwIsOn(ws.ent.rod) ? ws.pv.watt : 0, car = this._m3Car();
     const col = { pv: "#fbbf24", grid: "#60a5fa", exp: "#34d399", bat: n.soc != null && n.soc < 20 ? "#f87171" : "#a78bfa", house: "#2dd4bf", heat: "#f97316", ww: "#38bdf8", car: "#22d3ee" };
@@ -38,9 +38,15 @@
         : lblPos === "side" ? `<text x="${x + r + 10}" y="${y - 3}" class="m3fn1" style="text-anchor:start">${t1}</text><text x="${x + r + 10}" y="${y + 12}" class="m3fn2" style="text-anchor:start;${fc}">${t2}</text>`
         : `<text x="${x}" y="${y + r + 15}" class="m3fn1">${t1}</text><text x="${x}" y="${y + r + 29}" class="m3fn2" style="fill:${act ? c : "var(--mut)"}">${t2}</text>`;
       K.push(k + (act ? 1 : 0));
+      let pic = "";  /* Tablet, neue Optik: runde Bildscheibe statt Symbol */
+      if (tm2) {
+        const art = { pvRoof: "solar", balcony: "solar", grid: "netz", battery: "akku", radiator: "heiz", boiler: "ww", car: "auto" }[gx], R = r + 3, sz = (R * 2 * 1.04).toFixed(1), pos = `x="${(x - R * 1.04).toFixed(1)}" y="${(y - R * 1.04).toFixed(1)}"`;
+        const d = gx === "house" ? this._tm2House(+sz) : art ? this._tm2Disc(art, act ? c : "#64748b", art === "akku" && o && o.lvl != null ? o.lvl : null, +sz) : "";
+        if (d) pic = d.replace("<svg ", `<svg ${pos} `);
+      }
       return `<g class="m3nd${act ? " on" : ""}${sel === k ? " sel" : ""}" data-act="m3fn" data-k="${k}" role="button" tabindex="0" aria-label="${esc(String(t1).replace(/<[^>]+>/g, ""))}: ${esc(String(t2).replace(/<[^>]+>/g, ""))}, antippen für Details" style="--c:${c}">
-        ${act ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="${c}" opacity=".28" filter="url(#${id}b)"/>` : ""}<circle cx="${x}" cy="${y}" r="${r}" class="m3pq" style="stroke:${act ? c : "var(--line)"}"/>
-        ${this._gx(gx, s, o).replace("<svg ", `<svg x="${(x - s / 2).toFixed(1)}" y="${(y - s / 2 - 1).toFixed(1)}" `)}${lab}</g>`;
+        ${act ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="${c}" opacity=".28" filter="url(#${id}b)"/>` : ""}${pic ? "" : `<circle cx="${x}" cy="${y}" r="${r}" class="m3pq" style="stroke:${act ? c : 'var(--line)'}"/>`}
+        ${pic || this._gx(gx, s, o).replace("<svg ", `<svg x="${(x - s / 2).toFixed(1)}" y="${(y - s / 2 - 1).toFixed(1)}" `)}${lab}</g>`;
     };
     const B = [["heat", "radiator", { on: heat > 20 }, col.heat, "Heizung", heat > 20 ? kw(heat) : "aus", heat > 20], ...(hasWw ? [["ww", "boiler", { on: ww > 0 }, col.ww, "Warmwasser", ww ? kw(ww) : "aus", ww > 0]] : []), ...(car ? [["car", "car", { on: car.w > 20 }, col.car, car.w > 20 ? "Auto lädt" : "Auto", car.w > 20 ? kw(car.w) : "lädt nicht", car.w > 20]] : [])];
     const bx = B.length === 3 ? [96, 200, 304] : B.length === 2 ? [140, 260] : [200], bw = { heat: Math.min(heat, n.house), ww: Math.min(ww, n.house), car: car ? Math.min(car.w, n.house) : 0 };

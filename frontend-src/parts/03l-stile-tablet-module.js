@@ -551,4 +551,19 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2mx .mqrow{display:contents}
 .tm2.port .tm2mx2,.tm2.port .tm2mx3,.tm2.port .tm2mxr{grid-template-columns:minmax(0,1fr)}
 
+
+/* Neue Optik Tablet: runde Bilder, Vollbild-Kacheln, Skala (Modul 1, 3 und 19) */
+.tm2dsc{display:block;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.tm2sum{position:relative}.tm2sum.wi{padding-right:76px}.tm2ti{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:block;line-height:0}
+.tm2aut{position:relative;padding-right:96px!important}.tm2aut .tm2ti{right:14px}
+.tm2sum.d{overflow:hidden;background:#16181c;border-color:color-mix(in srgb,var(--a) 45%,#23262b)}
+.tm2sum .tm2sbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0}
+.tm2sum.d>span,.tm2sum.d>b,.tm2sum.d>em{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.55)}.tm2sum.d>b,.tm2sum.d>span,.tm2sum.d>em{color:#fff}
+.nn.d{overflow:hidden;background:#16181c;border-color:color-mix(in srgb,var(--c) 45%,#23262b)}
+.nn.d .nni{display:none}.nn .tm2bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0;border-radius:inherit}
+.nn.d .nnt,.nn.d .nnsoc,.nn.d .nng{position:relative;z-index:1}.nn.d .nnt small,.nn.d .nnt b,.nn.d .nnt em{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}.nn.d .nnsoc{position:absolute}
+.tm2neu{width:100%}.tm2efb .tm2neu .efneu{width:100%;margin:0 auto}
+.tm2sc{position:relative;display:block;height:14px;margin-top:6px}.tm2sc .tr{position:absolute;left:0;right:0;top:5px;height:4px;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#38bdf8 17%,#2dd4bf 33%,#fbbf24 50%,#fb923c 67%,#ef4444);opacity:.85}
+.tm2sc .zt{position:absolute;top:0;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;opacity:.9}
+.tm2sc .is{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 0 8px var(--k)}
 `;
