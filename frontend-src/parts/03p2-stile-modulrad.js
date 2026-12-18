@@ -1,0 +1,38 @@
+/* Modul-Rad (nur next, 2026.12.3n31): flaches Drehrad statt Modul-Leiste, nur Desktop-Ansicht. Farben je Modul wie die Kopfleiste (KD). */
+const CSS_MR = `
+.mrw{max-width:1180px;margin:10px auto 0;padding:0 14px;display:flex;align-items:flex-start;gap:12px}
+.mrl{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px;padding-top:6px;align-items:flex-start}
+.mrr2{display:flex;gap:8px}
+.mrg{border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border-radius:16px;padding:5px 9px 4px}
+.mrg.st{border-color:color-mix(in srgb,#4da3ff 55%,transparent);background:color-mix(in srgb,#4da3ff 12%,transparent)}
+.mrgl{font-size:.6rem;letter-spacing:.14em;font-weight:800;color:var(--mut);margin-bottom:3px}.mrg.st .mrgl{color:#4da3ff}
+.mrgm{display:flex;gap:8px}
+.mrm{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;background:none;border:0;padding:0;cursor:pointer;color:var(--primary-text-color);font-size:.64rem;font-weight:700}
+.mrm>span:last-child{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrd{display:grid;place-items:center;flex:none;border-radius:50%;border:3px solid var(--c,#60a5fa);background:color-mix(in srgb,var(--c,#60a5fa) 18%,var(--card));overflow:hidden;box-sizing:border-box}
+.mrd svg{display:block}
+.mrc{position:relative;flex:none;width:640px;height:178px;overflow:hidden}
+.mrsv{position:absolute;left:0;top:0}
+.mrring{fill:none;stroke:color-mix(in srgb,var(--card) 60%,#000);stroke-width:96}
+.mrol{fill:none;stroke:var(--line);stroke-width:1.5}
+.mri{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:var(--mut)}
+.mri.on .mrd{border-color:#fff}
+.mrn{margin-top:3px;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;font-weight:700}
+.mra{position:absolute;width:34px;height:34px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--primary-text-color) 35%,transparent);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--primary-text-color);cursor:pointer;display:grid;place-items:center;padding:0}
+.mrchip{position:absolute;left:50%;transform:translateX(-50%);top:140px;white-space:nowrap;font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#0b1214;background:var(--c);padding:3px 14px;border-radius:999px}
+.mrx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.mrall{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card));color:var(--primary-text-color);font-weight:800;cursor:pointer}
+.mrall.on{background:color-mix(in srgb,var(--teal) 28%,var(--card))}
+.mrex{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.mrp{max-width:1180px;margin:10px auto 0;padding:14px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.mrph{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mrph b{font-size:1rem;color:var(--primary-text-color)}.mrph span{flex:1;font-size:.8rem;color:var(--mut)}
+.mrcols{display:flex;gap:14px;flex-wrap:wrap}
+.mrcol{flex:1 1 170px;min-width:0}
+.mrch{display:flex;align-items:center;gap:7px;font-size:.7rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase;color:var(--mut);margin-bottom:6px}.mrch i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.mrrow{display:flex;align-items:center;gap:4px;margin-bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent)}
+.mrrow.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.mrrb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:2px 6px 2px 2px;cursor:pointer;text-align:left;color:var(--primary-text-color)}
+.mrrb span{display:block;min-width:0;line-height:1.15}.mrrb b{display:block;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrrb small{display:block;font-size:.64rem;color:var(--mut)}
+.mrst{flex:none;background:none;border:0;padding:4px 8px;cursor:pointer;display:grid;place-items:center}
+@media (max-width:1000px){.mrl{display:none}.mrw{justify-content:center}}
+`;

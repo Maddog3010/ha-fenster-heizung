@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n31] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Die Modul-Leiste wird zum Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Desktop · Modul-Rad:** Statt der Kachel-Leiste steht unter der Kopfleiste ein flaches Drehrad. Das aktive Modul ist groß in der Mitte, drei Nachbarn je Seite zeigen Bild und Namen, ein Chip nennt Nummer und Kategorie („MODUL 16 · ENERGIE“). Pfeile, Wischen (Touch) und ein Tipp auf ein Bild drehen weiter. Die Farben je Modul sind die der Kopfleiste.
+- **Desktop · Start, Zuletzt, Favoriten:** Links neben dem Rad stehen in durchsichtigen Rahmen die Startseite, die beiden zuletzt geöffneten Module und bis zu drei Favoriten (vorbelegt mit Energie, Auto und Fenster & Heizung; wird im Browser gemerkt).
+- **Desktop · „Alle“:** Der Knopf rechts öffnet die Übersicht aller Module nach Kategorien. Mit dem Stern setzt man Favoriten. Labs und Store bleiben als Kacheln rechts. „Leiste wie bisher“ schaltet auf die alte Leiste zurück (dort steht dann „Modul-Rad“ zum Zurückschalten).
+
 ## [2026.12.3n30] - 2026-12-18
 
 Tablet-Modus, neue Optik: Modul 19 Hausfluss auf Fire-Tablets. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
