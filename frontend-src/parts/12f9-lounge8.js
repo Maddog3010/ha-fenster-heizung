@@ -62,9 +62,9 @@
   _lgXTile(e, C, quick) {
     const main = e.open ? `data-act="lgxpg" data-k="${e.open}"` : e.act ? `data-act="${e.act[0]}" data-k="${e.act[1]}"` : e.sw && !e.locked && !quick ? "" : e.locked ? `data-act="lgxex" data-k="m0"` : "";
     const dot = `<i class="lgdot ${e.locked ? "lock" : e.wait ? "wait" : e.on ? "on" : ""}"></i>`;
-    const body = `<span class="lgxi">${this._gx(e.ico, 30, { on: !e.locked, lvl: 80 })}</span><span class="n"><b>${esc(e.n)}${e.neu ? ` <em class="lgtag neu">NEU</em>` : ""}</b><small>${dot}${esc(e.locked ? "★ Sponsor Max" : e.sub)}</small></span>`;
+    const body = `<span class="lgxi">${this._tm2LgFlag ? this._tm2WaDisc(this._tm2LgXD(e.id, e.ico), 40) : this._gx(e.ico, 30, { on: !e.locked, lvl: 80 })}</span><span class="n"><b>${esc(e.n)}${e.neu ? ` <em class="lgtag neu">NEU</em>` : ""}</b><small>${dot}${esc(e.locked ? "★ Sponsor Max" : e.sub)}</small></span>`;
     const sw = !quick && e.sw && !e.locked ? C.sw(e.sw[0], e.on, e.n, e.sw[1], e.dis) : "";
-    return `<div class="lgxk${e.locked ? " lock" : ""}">${main ? `<button class="lgxm" ${main}>${body}</button>` : `<span class="lgxm">${body}</span>`}${sw}</div>`;
+    return `<div class="lgxk${e.locked ? " lock" : ""}"${this._tm2LgFlag ? ` style="--c:${this._tm2LgXC(e.id)}"` : ""}>${main ? `<button class="lgxm" ${main}>${body}</button>` : `<span class="lgxm">${body}</span>`}${sw}</div>`;
   }
   _lgExtrasP(s, C) {
     const f = this._lgXF || "alle", L = this._lgExtraList(s, C);

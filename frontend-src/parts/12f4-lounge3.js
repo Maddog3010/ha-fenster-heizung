@@ -36,7 +36,7 @@
       const k = kanal(r.v), fresh = si > 0 && i < si, col = k === "next" ? "#a78bfa" : k === "beta" ? "#38bdf8" : "#2dd4bf";
       const who = k === "stable" ? "für alle" : k === "next" ? "nur Sponsor Max" : tier === "max" ? `für dich sofort · Sponsor ab ${add(r.d, 3)}` : `für dich ab ${add(r.d, 3)}`;
       const dd = (() => { try { return new Date(r.d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return r.d; } })();
-      return `<div class="lgzt${fresh ? " fresh" : ""}" style="--c:${col}"><i></i><div><b>${esc(r.v)}${fresh ? ` <em>Neu</em>` : ""}</b><small>${dd} · ${who}</small><span>${(r.t || []).slice(0, 2).map((t) => esc(t)).join(" · ")}</span></div></div>`;
+      return `<div class="lgzt${fresh ? " fresh" : ""}" style="--c:${col}">${this._tm2LgFlag ? this._tm2WaDisc(k === "next" ? "crown" : k === "beta" ? "beta" : "road", 40) : "<i></i>"}<div><b>${esc(r.v)}${fresh ? ` <em>Neu</em>` : ""}</b><small>${dd} · ${who}</small><span>${(r.t || []).slice(0, 2).map((t) => esc(t)).join(" · ")}</span></div></div>`;
     }).join("");
     if (REL_[0]) { clearTimeout(this._lgRelT); this._lgRelT = setTimeout(() => { try { localStorage.setItem(key, REL_[0].v); } catch (_) { /* egal */ } }, 4000); }
     return `<div class="lgt lgzl" style="--c:#38bdf8"><h4>Zeitleiste</h4>${rows || `<div class="mut sm">Noch keine Einträge.</div>`}</div>`;
