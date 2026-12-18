@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n18] - 2026-12-18
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 9: neues Menü im Stil der 3D-Szene, ruhiger und weniger voll. Alle Funktionen und die Speicherung bleiben gleich. Es wird nichts geschaltet.
+
+### Geändert
+- **Modul 10 · Bearbeiten:** Die zwei Leisten mit 16 Knöpfen sind eine schlanke Kopfzeile mit Symbolen (Schließen, Rückgängig, Wiederholen, „Mehr“, Fertig). „Beispielgarten laden“ und „Alles zeigen“ stehen unter „Mehr“.
+- **Modul 10 · Werkzeuge in der Szene:** Wählen, Leitung, Messen und Hand schweben links in der Szene, Zoom, „Alles zeigen“ und das Raster unten rechts. Raster, Fangen und Hilfslinien liegen in einem Popover.
+- **Modul 10 · Vier Reiter:** Bauen (Kacheln in Gruppen), Auswahl (Maße, unter „Mehr“ Ausrichten, 90°, Zone), Leitungen (mit Kreuzungen und Plakette bei Kreuzungen ohne Lösung) und Plan. Der passende Reiter öffnet sich beim Wählen eines Bausteins oder Werkzeugs, der zuletzt gewählte wird im Browser gemerkt.
+- **Modul 10 · Handy und Tablet hochkant:** Die Seitenspalte wird zu einer Schublade unten, die sich über den Griff ein- und ausklappen lässt.
+- **Modul 10 · Ansicht:** Warnungen als eine Zeile, Leitungen, Probelauf, Tageszeit und Zonen als einklappbare Abschnitte.
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite neu laden.
+
 ## [2026.12.3n17] - 2026-12-18
 
 Modul 10 (Garten & Bewässerung), Fix für die Bedienung mit dem Finger am Tablet.

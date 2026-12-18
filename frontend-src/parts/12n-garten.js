@@ -284,19 +284,19 @@
     else if (n === "leak") m.leak = v === "" ? null : v;
     this._render();
   }
-  _gaSimCard(els, pipes) {
+  _gaSimCard(els, pipes, stueck, zonen) {
     const m = this._gaSimV(), fl = gaFluss(els, pipes, m), tag = this._gaTagM || "auto";
     const seg = (act, items, cur) => `<div class="gaseg" role="group">${items.map(([k, t]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div>`;
     const row = (l, b) => `<div class="gast"><span>${l}</span>${b}</div>`;
     const lk = [["leak:", "Aus"]].concat(pipes.slice(0, 6).map((p, i) => ["leak:" + p.id, "L" + (i + 1)]));
     const w = fl.warn.length ? fl.warn.map((x) => `<button type="button" class="gapt" style="width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer" data-act="gaxwarn" data-k="${x.id}"><i style="background:${x.k === "leck" ? "#fb923c" : "#bfe6fb"}"></i>${x.t}</button>`).join("") : '<div class="mut" style="font-size:.84rem">Keine Warnungen.</div>';
-    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Probelauf</h2><span class="gatag">BEISPIELWERTE</span></div><div style="margin-top:8px">
-      ${row("Pumpe", seg("gaxsim", [["pumpe:1", "An"], ["pumpe:0", "Aus"]], "pumpe:" + (m.pumpe ? 1 : 0)))}${row("Ventile", seg("gaxsim", [["ventil:1", "Auf"], ["ventil:0", "Zu"]], "ventil:" + (m.ventil ? 1 : 0)))}${row("Regen", seg("gaxsim", [["regen:0", "Kein"], ["regen:1", "Regen"]], "regen:" + (m.regen ? 1 : 0)))}
+    const wl = fl.warn.length ? `<div class="gawl" role="status"><b>${fl.warn.length}</b><div><span class="gasech" style="margin:0">Warnungen</span>${w}</div></div>` : `<div class="mut" style="font-size:.8rem;margin-bottom:6px" role="status">${w}</div>`;
+    const probe = `${row("Pumpe", seg("gaxsim", [["pumpe:1", "An"], ["pumpe:0", "Aus"]], "pumpe:" + (m.pumpe ? 1 : 0)))}${row("Ventile", seg("gaxsim", [["ventil:1", "Auf"], ["ventil:0", "Zu"]], "ventil:" + (m.ventil ? 1 : 0)))}${row("Regen", seg("gaxsim", [["regen:0", "Kein"], ["regen:1", "Regen"]], "regen:" + (m.regen ? 1 : 0)))}
       ${row("Füllstand", seg("gaxsim", [["fuell:10", "10 %"], ["fuell:40", "40 %"], ["fuell:72", "72 %"], ["fuell:100", "100 %"]], "fuell:" + m.fuell))}${row("Außentemperatur", seg("gaxsim", [["temp:-12", "−12"], ["temp:-3", "−3"], ["temp:1", "1"], ["temp:12", "12 °C"]], "temp:" + m.temp))}
       ${pipes.length ? row("Leck an", seg("gaxsim", lk, "leak:" + (m.leak || ""))) : ""}
-      <div class="mut" style="font-size:.78rem;margin-top:6px">Der Probelauf ist nur eine Zeichnung. Er schaltet nichts und wird nicht gespeichert.</div></div></div>
-      <div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Warnungen</h2><span class="gatag">${fl.warn.length}</span></div><div style="margin-top:8px">${w}</div></div>
-      <div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Tageszeit</h2></div><div style="margin-top:8px">${row("Modus", seg("gaxtag", [["auto", "Auto"], ["tag", "Tag"], ["abend", "Abend"], ["nacht", "Nacht"]], tag))}<div class="mut" style="font-size:.78rem;margin-top:6px">Auto folgt dem Sonnenstand aus Home Assistant (nur lesen), ohne Sonnenstand der Uhr dieses Geräts.</div></div></div>`;
+      <div class="mut" style="font-size:.78rem;margin-top:6px">Der Probelauf ist nur eine Zeichnung. Er schaltet nichts und wird nicht gespeichert.</div>`;
+    const tg = `${row("Modus", seg("gaxtag", [["auto", "Auto"], ["tag", "Tag"], ["abend", "Abend"], ["nacht", "Nacht"]], tag))}<div class="mut" style="font-size:.78rem;margin-top:6px">Auto folgt dem Sonnenstand aus Home Assistant (nur lesen), ohne Sonnenstand der Uhr dieses Geräts.</div>`;
+    return `${wl}${this._gaAccSec("leit", "Leitungen", stueck, String(pipes.length))}${this._gaAccSec("probe", "Probelauf", probe, "BEISPIELWERTE")}${this._gaAccSec("tag", "Tageszeit", tg)}${this._gaAccSec("zonen", "Zonen", zonen)}`;
   }
   /* ---- Leitungen ---- */
   _gaPipeSnap(p, frei) {
@@ -375,20 +375,20 @@
   _gaKreuzCard(D) {
     const ks = gaKreuzungen(D.pipes, D.els); if (!ks.length) return "";
     const bad = ks.filter((k) => !k.ueber), F = gaFm;
-    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Kreuzungen</h2><span class="gatag">${ks.length}</span></div><div style="margin-top:8px">${bad.length ? bad.map((k) => `<div class="gawarn">Kreuzung ohne Lösung bei ${F(k.x)} / ${F(k.y)} m. Stelle bei einer der beiden Leitungen „Kreuzung“ auf Automatisch, Brücke oder Tiefer.</div>`).join("") : '<div class="mut" style="font-size:.84rem">Alle Kreuzungen sind gelöst: oberirdisch geht eine Leitung in einem Bogen drüber, unterirdisch tiefer.</div>'}</div></div>`;
+    return `<div class="gasec"><div class="gasech"><span>Kreuzungen</span><span class="gatag">${ks.length}</span></div><div>${bad.length ? bad.map((k) => `<div class="gawarn">Kreuzung ohne Lösung bei ${F(k.x)} / ${F(k.y)} m. Stelle bei einer der beiden Leitungen „Kreuzung“ auf Automatisch, Brücke oder Tiefer.</div>`).join("") : '<div class="mut" style="font-size:.84rem">Alle Kreuzungen sind gelöst: oberirdisch geht eine Leitung in einem Bogen drüber, unterirdisch tiefer.</div>'}</div></div>`;
   }
   /* Karte Planbild (Bearbeiten): Bild wählen, Maßstab, Deckkraft, Drehen, Sperren */
   _gaPlanCard(D) {
     const pl = D.plan, F = gaFm, ps = D.ps;
     const seg2 = (act, items, cur) => `<div class="gaseg" role="group">${items.map(([k, t]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div>`;
     let h = `<input type="file" accept="image/*" data-gapf="1" style="display:none"><div class="gast"><button type="button" class="gab pri" data-act="gaxbfile">${pl ? "Anderes Bild" : "Bild wählen"}</button>${pl ? '<button type="button" class="gab" data-act="gaxbclr">Entfernen</button>' : ""}</div>`;
-    if (!pl) return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Planbild</h2></div><div style="margin-top:8px">${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Ein Foto oder eine Zeichnung liegt halbtransparent unter dem Garten, zum Nachzeichnen. Es wird verkleinert und mit dem Garten gespeichert.</div></div></div>`;
+    if (!pl) return `<div class="gasec" style="border:0;padding-top:0"><div>${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Ein Foto oder eine Zeichnung liegt halbtransparent unter dem Garten, zum Nachzeichnen. Es wird verkleinert und mit dem Garten gespeichert.</div></div></div>`;
     h += `<div class="gast"><span>Breite</span><b>${F(pl.w)} m</b><span style="margin-left:auto">Höhe</span><b>${F(Math.round(pl.w * pl.r * 100) / 100)} m</b></div>
       <div class="gast"><button type="button" class="gab ${D.pm ? "pri" : ""}" data-act="gaxbm" ${pl.lock ? "disabled" : ""}>Verschieben</button><button type="button" class="gab ${ps ? "pri" : ""}" data-act="gaxbs">Maßstab</button><button type="button" class="gab ${pl.lock ? "pri" : ""}" data-act="gaxblock">Sperren</button><button type="button" class="gab ${pl.ue ? "pri" : ""}" data-act="gaxbue">${pl.ue ? "Über Bausteinen" : "Unter Bausteinen"}</button></div>
       <div class="gast"><span>Deckkraft</span>${seg2("gaxbop", [[0.2, "20"], [0.4, "40"], [0.55, "55"], [0.75, "75"], [1, "100"]], pl.op)}</div>
       <div class="gast"><span>Drehen</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxbrot" data-k="${k}">${t}</button>`).join("")}<b>${F(pl.rot || 0)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxbrot" data-k="${k}">${t}</button>`).join("")}</div>`;
     if (ps) h += `<div class="gast"><span>${ps.length < 2 ? "Setze Punkt " + (ps.length ? "B" : "A") + " in der Szene" : "Länge A–B"}</span>${ps.length === 2 ? `<input type="text" inputmode="decimal" data-gapl="1" placeholder="m" style="width:5.5rem"><button type="button" class="gab pri" data-act="gaxbapply">Übernehmen</button>` : ""}</div>`;
-    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Planbild</h2></div><div style="margin-top:8px">${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Der Plan ist nur eine Hilfe zum Nachzeichnen. Er ändert keine Bausteine.</div></div></div>`;
+    return `<div class="gasec" style="border:0;padding-top:0"><div>${h}<div class="mut" style="font-size:.78rem;margin-top:6px">Der Plan ist nur eine Hilfe zum Nachzeichnen. Er ändert keine Bausteine.</div></div></div>`;
   }
   _gaPlanAct(a, k) {
     const D = this._gaDr, pl = D.plan;
@@ -438,7 +438,27 @@
   }
   _gaStueckCard(pipes, els) {
     const st = gaStueck(pipes, els), ks = Object.keys(GA_ARTEN).filter((k) => st[k]);
-    return `<div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Leitungen</h2><span class="gatag">${pipes.length}</span></div><div style="margin-top:8px">${ks.length ? ks.map((k) => `<div class="gapt"><i style="background:${GA_ARTEN[k][1]}"></i>${GA_ARTEN[k][0]} · ${st[k].n}<span>${gaFm(Math.round(st[k].l * 10) / 10)} m${st[k].off ? " · " + st[k].off + " offen" : ""}</span></div>`).join("") + this._gaKreuzHinweis(pipes, els) : '<div class="mut" style="font-size:.84rem">Noch keine Leitungen. Mit „Bearbeiten“ und dem Werkzeug „Leitung“ ziehst du welche. Sie schalten nichts.</div>'}</div></div>`;
+    return `<div style="margin-top:2px">${ks.length ? ks.map((k) => `<div class="gapt"><i style="background:${GA_ARTEN[k][1]}"></i>${GA_ARTEN[k][0]} · ${st[k].n}<span>${gaFm(Math.round(st[k].l * 10) / 10)} m${st[k].off ? " · " + st[k].off + " offen" : ""}</span></div>`).join("") + this._gaKreuzHinweis(pipes, els) : '<div class="mut" style="font-size:.84rem">Noch keine Leitungen. Mit „Bearbeiten“ und dem Werkzeug „Leitung“ ziehst du welche. Sie schalten nichts.</div>'}</div>`;
+  }
+  /* Symbole und Bausteine der neuen Menü-Optik (Build 9: ruhiger, ein Reiter nach dem anderen) */
+  _gaIco(k, s) {
+    const P = { sel: '<path d="M5 3l12 8-5.5 1.2L9 18z"/>', pipe: '<path d="M3 15h6v-8h8"/><circle cx="3" cy="15" r="1.6"/><circle cx="17" cy="7" r="1.6"/>', mess: '<path d="M3 14L14 3l3 3L6 17z"/><path d="M7 10l2 2M10 7l2 2"/>', hand: '<path d="M7 10V4.5a1.2 1.2 0 012.4 0V9m0-1.5a1.2 1.2 0 012.4 0V9m0-.8a1.2 1.2 0 012.4 0V13a5 5 0 01-5 5h-.4a5 5 0 01-4-2L3 12.5a1.2 1.2 0 012-1.2L7 13"/>', undo: '<path d="M7 5L3 9l4 4"/><path d="M3 9h8a5 5 0 010 10H8"/>', redo: '<path d="M13 5l4 4-4 4"/><path d="M17 9H9a5 5 0 000 10h3"/>', x: '<path d="M5 5l10 10M15 5L5 15"/>', plus: '<path d="M10 4v12M4 10h12"/>', minus: '<path d="M4 10h12"/>', fit: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>', more: '<circle cx="4" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="16" cy="10" r="1.4"/>', grid: '<path d="M3 3h14v14H3zM3 8h14M3 13h14M8 3v14M13 3v14"/>', build: '<path d="M3 17V9l7-6 7 6v8z"/><path d="M8 17v-5h4v5"/>', obj: '<rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 10h6M10 7v6"/>', plan: '<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="M3 14l4-3 3 2 3-3 4 3"/>', wave: '<path d="M3 8c2-2 3 2 5 0s3 2 5 0 3 2 4 0M3 13c2-2 3 2 5 0s3 2 5 0 3 2 4 0"/>' };
+    return `<svg width="${s || 18}" height="${s || 18}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || ""}</svg>`;
+  }
+  _gaIb(act, ico, label, o) { o = o || {}; return `<button type="button" class="gaib ${o.on ? "on" : ""}" data-act="${act}" ${o.k !== undefined ? `data-k="${o.k}"` : ""} aria-label="${label}" title="${label}" ${o.on !== undefined ? `aria-pressed="${!!o.on}"` : ""} ${o.dis ? "disabled" : ""}>${this._gaIco(ico, 18)}</button>`; }
+  _gaTabsBar(D, bad) {
+    const T = [["bauen", "build", "Bauen", 0], ["auswahl", "obj", "Auswahl", 0], ["leitungen", "wave", "Leitungen", bad], ["plan", "plan", "Plan", 0]];
+    return `<div class="gatabs" role="tablist">${T.map(([k, i, t, b]) => `<button type="button" role="tab" class="${D.tab === k ? "on" : ""}" aria-selected="${D.tab === k}" data-act="gaxtab" data-k="${k}">${this._gaIco(i, 17)}<span>${t}</span>${b ? `<em>${b}</em>` : ""}</button>`).join("")}</div>`;
+  }
+  _gaKacheln(D) {
+    const G = [["Wasser", ["zisterne", "pumpe", "ventil", "verteiler", "regner", "tropfbeet"]], ["Garten", ["haus", "hochbeet", "gewaechshaus", "obstbaum"]], ["Technik", ["sensor"]]];
+    const used = G.flatMap((g) => g[1]), rest = Object.keys(GA_T).filter((t) => !used.includes(t)); if (rest.length) G.push(["Sonstiges", rest]);
+    const col = { zisterne: "#38bdf8", pumpe: "#a78bfa", ventil: "#2dd4bf", verteiler: "#14b8a6", regner: "#60a5fa", tropfbeet: "#34d399", haus: "#e9d5a6", hochbeet: "#b7835a", gewaechshaus: "#99f6e4", obstbaum: "#86efac", sensor: "#fbbf24" };
+    return G.map(([n, ts]) => { const ts2 = ts.filter((t) => GA_T[t]); if (!ts2.length) return ""; const cl = !!D.cg[n]; return `<div class="gagrp"><button type="button" class="gagh" data-act="gaxgrp" data-k="${n}" aria-expanded="${!cl}"><span>${n}</span><span>${cl ? "▸" : "▾"}</span></button>${cl ? "" : `<div class="gatiles">${ts2.map((t) => `<button type="button" class="gatile" data-act="gaxadd" data-k="${t}"><i style="--c:${col[t] || "#94a3b8"}"></i><span>${GA_T[t].n}</span></button>`).join("")}</div>`}</div>`; }).join("");
+  }
+  _gaAccSec(key, title, inner, tag) {
+    const A = this._gaAcc || (this._gaAcc = {}), open = !!A[key];
+    return `<div class="gaacc" data-open="${open ? 1 : 0}"><button type="button" class="gagh" data-act="gaxacc" data-k="${key}" aria-expanded="${open}"><span>${title}${tag ? ` <b class="gatag">${tag}</b>` : ""}</span><span>${open ? "▾" : "▸"}</span></button><div class="gaacb">${inner}</div></div>`;
   }
   _gaPage() {
     this._gaLoad();
@@ -453,19 +473,18 @@
       <div class="gagl" style="margin-top:8px"><svg viewBox="0 -30 260 230" role="img" aria-label="Wasserglas-Zisterne, 72 Prozent gefüllt">${GA_TANK}</svg><div><div class="pc">72<small> %</small></div><div class="mut" style="font-size:.82rem;margin:4px 0 8px">2.300 von 3.200 l · Beispielwert</div>
       <div class="gapt"><i style="background:#38bdf8"></i>Zulauf · Regenwasser<span>fließt</span></div><div class="gapt"><i style="background:#2dd4bf"></i>Entnahme · Pumpe<span>läuft</span></div><div class="gapt"><i style="background:#fb923c"></i>Überlauf<span>trocken</span></div></div></div></div>` : "";
     /* Werkzeugleiste und rechte Spalte im Bearbeiten-Modus */
-    let bar = "", side = "";
+    let bar = "", side = "", ovl = "";
     if (edit) {
       const F = (v) => gaFm(v), pts = D.plot.pts, fe = gaPlotFehler(pts), bad = !!fe || D.els.some((e) => gaKonflikt(D.els, e, D.plot)), sel = D.els.find((e) => e.id === D.sel), rect = gaIsRect(pts), tool = D.tool || "w", gc = this._gaGridChoice();
       const tg = (act, on, t) => `<button type="button" class="gab ${on ? "pri" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
       const grid = [["auto", "Auto"], ["1", "1 m"], ["0.5", "0,5 m"], ["0.1", "10 cm"], ["0.05", "5 cm"], ["aus", "Aus"]].map(([k, t]) => `<button type="button" class="${gc === k ? "on" : ""}" data-act="gaxgrid" data-k="${k}" aria-pressed="${gc === k}">${t}</button>`).join("");
-      const tools = [["w", "Wählen"], ["l", "Leitung"], ["m", "Messen"], ["h", "Hand"]].map(([k, t]) => `<button type="button" class="${tool === k ? "on" : ""}" data-act="gaxtool" data-k="${k}" aria-pressed="${tool === k}">${t}</button>`).join("");
-      const fl = Math.round(gaFlaeche(pts) * 100) / 100;
-      bar = `<div class="gabar"><button type="button" class="gab" data-act="gaxundo" ${D.hist.length ? "" : "disabled"}>Rückgängig</button><button type="button" class="gab" data-act="gaxredo" ${D.fut.length ? "" : "disabled"}>Wiederholen</button><button type="button" class="gab" data-act="gaxreset">Beispielgarten</button><span style="flex:1"></span><button type="button" class="gab" data-act="gaxcancel">Abbrechen</button><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>
-        <div class="gabar"><div class="gaseg" role="group" aria-label="Werkzeug">${tools}</div><button type="button" class="gab" data-act="gaxzoom" data-k="-" aria-label="Verkleinern">−</button><button type="button" class="gab" data-act="gaxzoom" data-k="+" aria-label="Vergrößern">+</button><button type="button" class="gab" data-act="gaxzoom" data-k="0">Alles zeigen</button>
-        <div class="gaseg" role="group" aria-label="Raster">${grid}</div>${tg("gaxfang", this._gaOn("fang"), "Fangen")}${tg("gaxhilf", this._gaOn("hilf"), "Hilfslinien")}</div>
+            const fl = Math.round(gaFlaeche(pts) * 100) / 100;
+      const pop = (D.menu ? `<div class="gapop gapop-r" role="menu"><button type="button" class="gab" data-act="gaxreset">Beispielgarten laden</button><button type="button" class="gab" data-act="gaxzoom" data-k="0">Alles zeigen</button></div>` : "");
+      bar = `<div class="gatb">${this._gaIb("gaxcancel", "x", "Abbrechen")}${this._gaIb("gaxundo", "undo", "Rückgängig", { dis: !D.hist.length })}${this._gaIb("gaxredo", "redo", "Wiederholen", { dis: !D.fut.length })}<span class="gatt">Garten bearbeiten</span><span style="flex:1"></span><span class="gapw">${this._gaIb("gaxmore", "more", "Mehr", { on: !!D.menu })}${pop}</span><button type="button" class="gab pri" data-act="gaxok" ${bad ? "disabled" : ""}>Fertig</button></div>
         ${fe ? `<div class="gawarn">${fe.msg}</div>` : D.els.some((e) => gaKonflikt(D.els, e, D.plot)) ? '<div class="gawarn">Ein Baustein überschneidet sich oder liegt außerhalb des Grundstücks (rot). Verschiebe ihn, dann geht „Fertig“.</div>' : ""}${D.hint ? `<div class="gawarn">${D.hint}</div>` : ""}
         <div class="gasum">Grundstück ${rect ? F(D.plot.w) + " × " + F(D.plot.d) + " m · " : ""}${F(fl)} m² · Umfang ${F(Math.round(gaUmfang(pts) * 100) / 100)} m</div><div class="gainfo mut" style="font-size:.8rem;min-height:1.2em" aria-live="polite">${D.info || ""}</div>`;
-      const kk = Object.keys(GA_T).map((t) => `<button type="button" class="gab" data-act="gaxadd" data-k="${t}">${GA_T[t].n}</button>`).join("");
+      const rp = D.rp ? `<div class="gapop gapop-u" role="dialog" aria-label="Raster"><div class="gaseg" role="group" aria-label="Raster">${grid}</div><div style="display:flex;gap:6px;margin-top:8px">${tg("gaxfang", this._gaOn("fang"), "Fangen")}${tg("gaxhilf", this._gaOn("hilf"), "Hilfslinien")}</div></div>` : "";
+      ovl = `<div class="garail" role="toolbar" aria-label="Werkzeug">${[["w", "sel", "Wählen"], ["l", "pipe", "Leitung"], ["m", "mess", "Messen"], ["h", "hand", "Hand"]].map(([k, i, t]) => this._gaIb("gaxtool", i, t, { k, on: tool === k })).join("")}</div><div class="gazoom">${rp}${this._gaIb("gaxzoom", "minus", "Verkleinern", { k: "-" })}${this._gaIb("gaxzoom", "plus", "Vergrößern", { k: "+" })}${this._gaIb("gaxzoom", "fit", "Alles zeigen", { k: "0" })}${this._gaIb("gaxrp", "grid", "Raster", { on: !!D.rp })}</div>`;
       const st = (lbl, key) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxdim" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${String(sel[key]).replace(".", ",")} m</b><button type="button" class="gab" data-act="gaxdim" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
       const sp = (lbl, key, val) => `<div class="gast"><span>${lbl}</span><button type="button" class="gab" data-act="gaxpl" data-k="${key}-" aria-label="${lbl} kleiner">−</button><b>${F(val)} m</b><button type="button" class="gab" data-act="gaxpl" data-k="${key}+" aria-label="${lbl} größer">+</button></div>`;
       const eckenMode = !rect || D.ecken, pcv = D.pc !== null && D.pc !== undefined && pts[D.pc] ? D.pc : null;
@@ -483,23 +502,27 @@
         : tool === "h" ? '<div class="mut" style="font-size:.84rem">Ziehe die Szene, um die Ansicht zu verschieben. Zoomen mit Mausrad oder Plus und Minus. Der Garten ändert sich dabei nicht.</div>'
         : tool === "l" ? this._gaPipePanel(D) : selPipe ? this._gaPipePanel(D) : pp ? pp : sel ? `<div class="gast"><b style="font-size:1rem">${GA_T[sel.t].n}</b><span style="margin-left:auto">${F(sel.x)} / ${F(sel.y)} m</span></div>${st("Breite", "w")}${st("Tiefe", "d")}${st("Höhe", "h")}
         <div class="gast"><span>Winkel</span>${[["-15", "−15"], ["-1", "−1"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}<b>${F(ang)}°</b>${[["1", "+1"], ["15", "+15"]].map(([k, t]) => `<button type="button" class="gab" data-act="gaxang" data-k="${k}">${t}</button>`).join("")}</div>
-        <div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
-        <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>
+        <button type="button" class="gagh" data-act="gaxmo" aria-expanded="${!!D.mo}"><span>Mehr</span><span>${D.mo ? "▾" : "▸"}</span></button>${D.mo ? `<div class="gast"><button type="button" class="gab" data-act="gaxalign">An Kante ausrichten</button><button type="button" class="gab" data-act="gaxrot">Drehen 90°</button></div>
+        <div class="gast"><span>Zone</span>${[0, 1, 2, 3, 4].map((n) => `<button type="button" class="gab ${sel.z === n ? "pri" : ""}" data-act="gaxzone" data-k="${n}">${n ? "Z" + n : "–"}</button>`).join("")}</div>` : ""}
         <div class="gast"><button type="button" class="gab" data-act="gaxdel">Löschen</button></div>` : '<div class="mut" style="font-size:.84rem">Tippe einen Baustein in der Szene an, um ihn zu verschieben, zu drehen oder zu ändern. Tippe auf den Boden, um das Grundstück zu ändern.</div>';
-      side = `<div class="card gabox"><div class="gahd"><h2>Baukasten</h2></div><div class="gabk">${kk}</div></div><div class="card gabox" style="margin-top:12px"><div class="gahd"><h2>Eigenschaften</h2>${D.sel === "plot" || tool !== "w" ? "" : `<button type="button" class="gab" data-act="gaxplot">Grundstück</button>`}</div><div style="margin-top:8px">${props}</div></div>${this._gaPlanCard(D)}${this._gaKreuzCard(D)}`;
+      const au = tool === "l" || selPipe ? "leitungen" : tool === "m" || tool === "h" || D.sel ? "auswahl" : null, sig = tool + "|" + (D.sel || "");
+      if (D.tsig !== sig) { D.tsig = sig; if (au) D.tab = au; }
+      const nbad = gaKreuzungen(D.pipes, D.els).filter((k) => !k.ueber).length, tp = (k, h) => `<div class="gatp" role="tabpanel" ${D.tab === k ? "" : "hidden"}>${h}</div>`;
+      const pl = tool === "l" || selPipe ? props : `<div class="mut" style="font-size:.84rem;margin-bottom:6px">Wähle das Werkzeug „Leitung“ links in der Szene, oder tippe eine Leitung an.</div>`;
+      side = `<div class="gapanel">${this._gaTabsBar(D, nbad)}<div class="gasheet-b">${tp("bauen", `<div class="gakacheln">${this._gaKacheln(D)}</div><div class="mut" style="font-size:.78rem;margin-top:8px">Antippen setzt den Baustein in die Mitte der Szene.</div>`)}${tp("auswahl", `${D.sel === "plot" || tool !== "w" || !sel ? "" : `<div class="gast" style="border:0"><button type="button" class="gab" data-act="gaxplot">Grundstück</button></div>`}${tool === "l" || selPipe ? '<div class="mut" style="font-size:.84rem">Die Leitung bearbeitest du im Reiter „Leitungen“.</div>' : props}${!D.sel && tool === "w" ? '<div class="gast" style="border:0"><button type="button" class="gab" data-act="gaxplot">Grundstück bearbeiten</button></div>' : ""}`)}${tp("leitungen", `${pl}${this._gaKreuzCard(D)}`)}${tp("plan", this._gaPlanCard(D))}</div></div>`;
     }
-    const head = edit ? "Garten bauen" : "Garten in 3D";
+    const head = "Garten in 3D";
     const tool = edit ? "" : `<div class="gaseg" role="group" aria-label="Ebene">${seg}</div>${adm && (dyn || sv === null) ? `<button type="button" class="gab" data-act="gaxedit">${ic("pencil", 15)} Bearbeiten</button>` : ""}`;
     const scene = dyn ? gaSzene(els, edit ? D.sel : null, edit, plot, 8, edit ? this._gaOpts() : this._gaViewOpts(els, (sv && sv.pipes) || [])) : GA_SCENE, vb = dyn ? this._gaVb(edit).map((v) => v.toFixed(1)).join(" ") : "0 0 560 480";
     const info = edit ? `<b>Bauen in 3D.</b> Bausteine hinzufügen, per Ziehen verschieben, in jedem Winkel drehen und anpassen. Das Grundstück hat beliebige Ecken und lässt sich verschieben und drehen. Raster, Fangen und Messen helfen beim genauen Zeichnen. Mit dem Werkzeug „Leitung“ verbindest du Anschlüsse mit Glasleitungen. Ein Planbild darunter hilft beim Nachzeichnen. Gespeichert wird erst mit „Fertig“. Es wird nichts geschaltet.`
-      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 8."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
+      : `<b>${dyn ? "Dein Garten." : "Neuaufbau, Build 9."}</b> ${dyn ? "Du kannst ihn mit „Bearbeiten“ umbauen. Es wird nichts geschaltet." : "Du siehst einen Beispielgarten mit Beispielwerten. Es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn selbst um (nur Administratoren)."}`;
     return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${GA_DEFS}</svg>
       <div class="banner" style="margin:0 0 12px">${ic("info", 18)}<div>${info}</div></div>
-      <div class="gagrid"><div class="card gabox"><div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>${bar}
-        <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
+      <div class="gagrid" ${edit ? 'data-edit="1"' : ""}><div class="card gabox">${edit ? "" : `<div class="gahd"><h2>${ic("drop", 18)}${head}</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tool}</div></div>`}${bar}
+        <div class="gascn" data-eb="${eb}" ${edit ? 'data-edit="1"' : ""}><svg class="gasv" viewBox="${vb}" role="img" aria-label="Garten in 3D: ${dyn ? els.length + " Bausteine" : "Beispielgarten mit Haus, Hochbeeten, Gewächshaus, Rasen und Wasserglas-Zisterne"}">${scene}</svg>${ovl}${dyn ? "" : '<button type="button" class="gaglbtn" data-act="gaxglas" aria-label="Wasserglas anzeigen"></button>'}</div>
         <div class="galeg"><span><i></i>oberirdisch</span>${dyn ? "" : '<span><i class="d"></i>unterirdisch</span><span>Tipp auf das Wasserglas zeigt Füllstand und Anschlüsse</span>'}${edit ? "<span>Gestrichelt: Zone</span>" : ""}</div></div>
-        <div>${edit ? side : `<div class="card gabox"><div class="gahd"><h2>Zonen</h2>${dyn ? "" : '<span class="gatag">BEISPIEL</span>'}</div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">${dyn ? "Zonen bekommen ihre Schalter in einem späteren Build." : "Die Schalter sind gesperrt."}</div></div>${dyn ? this._gaStueckCard(sv && sv.pipes || [], els) + this._gaSimCard(els, (sv && sv.pipes) || []) : ""}${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
-      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.54)</b><br><span class="mut">Neuaufbau, Build 8 · Planbild und Kreuzungen, Stand 17.12.2026.</span></div></div>`;
+        <div class="gaside" ${edit ? `data-edit="1" data-sheet="${D.sheet || "mid"}"` : ""}>${edit ? `<button type="button" class="gagrip" data-act="gaxsheet" aria-label="Menü ein- oder ausklappen"></button>${side}` : `<div class="card gabox">${dyn ? this._gaSimCard(els, (sv && sv.pipes) || [], this._gaStueckCard(sv && sv.pipes || [], els), `<div style="margin-top:6px">${zr}</div><div class="mut" style="font-size:.78rem">Zonen bekommen ihre Schalter in einem späteren Build.</div>`) : `<div class="gahd"><h2>Zonen</h2><span class="gatag">BEISPIEL</span></div><div style="margin-top:10px">${zr}</div><div class="mut" style="font-size:.78rem">Die Schalter sind gesperrt.</div>`}</div>${glas ? `<div style="margin-top:12px">${glas}</div>` : ""}`}</div></div>
+      <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Beta (0.55)</b><br><span class="mut">Neuaufbau, Build 9 · neues Menü, Stand 18.12.2026.</span></div></div>`;
   }
   /* Grundstück per Plus und Minus: Lage in 0,5-m-Schritten (mit oder ohne Inhalt), Größe nur beim Rechteck */
   _gaPlStep(k) {
@@ -525,14 +548,22 @@
     if (a === "gaxeb") { this._gaEb = k; this._render(); return; }
     if (a === "gaxsim" || a === "gaxtag" || a === "gaxwarn") { this._gaSimAct(a, k); return; }
     if (a.startsWith("gaxb") && ["gaxbfile", "gaxbclr", "gaxbm", "gaxbs", "gaxblock", "gaxbue", "gaxbop", "gaxbrot", "gaxbapply"].includes(a)) { if (!D) return; this._gaPlanAct(a, k); return; }
+    if (a === "gaxacc") { const A = this._gaAcc || (this._gaAcc = {}); A[k] = !A[k]; this._render(); return; }
     if (a === "gaxglas") { this._gaGlas = !this._gaGlas; this._render(); return; }
     if (a === "gaxedit") {
       if (!this._admin()) { this._toast("Bearbeiten dürfen nur Administratoren"); return; }
       const src = this._gaSaved && this._gaSaved.els ? this._gaSaved.els : GA_BEISPIEL, sp = this._gaSaved && this._gaSaved.plot;
       this._gaV = { z: 1, px: 0, py: 0 };
-      this._gaDr = { plan: this._gaSaved && this._gaSaved.plan ? { ...this._gaSaved.plan } : null, planImg: this._gaSaved && this._gaSaved.plan ? this._gaSaved.plan.img : null, pm: false, ps: null, pipes: JSON.parse(JSON.stringify((this._gaSaved && this._gaSaved.pipes) || [])), pd: null, pq: null, els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "" }; this._render(); return;
+      this._gaDr = { plan: this._gaSaved && this._gaSaved.plan ? { ...this._gaSaved.plan } : null, planImg: this._gaSaved && this._gaSaved.plan ? this._gaSaved.plan.img : null, pm: false, ps: null, pipes: JSON.parse(JSON.stringify((this._gaSaved && this._gaSaved.pipes) || [])), pd: null, pq: null, els: JSON.parse(JSON.stringify(src)), plot: gaPlotMk(sp && sp.pts ? sp.pts : GA_PLOT0.pts), sel: null, hist: [], fut: [], dirty: false, mit: true, hint: null, tool: "w", ecken: false, pc: null, mess: [], messZu: false, guides: [], dot: null, info: "", tab: ["bauen", "auswahl", "leitungen", "plan"].includes(this._gaPrefGet("tab", "bauen")) ? this._gaPrefGet("tab", "bauen") : "bauen", tsig: null, cg: {}, mo: false, menu: false, rp: false }; this._render(); return;
     }
     if (!D) return;
+    if (!["gaxmore", "gaxrp", "gaxgrid", "gaxfang", "gaxhilf"].includes(a) && (D.menu || D.rp)) { D.menu = false; D.rp = false; }
+    if (a === "gaxsheet") { D.sheet = D.sheet === "min" ? "mid" : "min"; this._render(); return; }
+    if (a === "gaxmore") { D.menu = !D.menu; D.rp = false; this._render(); return; }
+    if (a === "gaxrp") { D.rp = !D.rp; D.menu = false; this._render(); return; }
+    if (a === "gaxtab") { if (["bauen", "auswahl", "leitungen", "plan"].includes(k)) { D.tab = k; this._gaPrefSet("tab", k); this._render(); } return; }
+    if (a === "gaxgrp") { D.cg[k] = !D.cg[k]; this._render(); return; }
+    if (a === "gaxmo") { D.mo = !D.mo; this._render(); return; }
     const sel = D.els.find((e) => e.id === D.sel);
     if (a === "gaxcancel") { this._gaDr = null; this._gaDrag = null; this._gaV = null; this._render(); return; }
     if (a === "gaxok") {
