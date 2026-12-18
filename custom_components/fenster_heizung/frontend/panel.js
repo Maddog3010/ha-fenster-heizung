@@ -823,7 +823,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n27","d":"2026-12-18","t":["Tablet · Sponsor-Lounge, Start","Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]},{"v":"2026.12.3n20","d":"2026-12-18","t":["Tablet · Modul 3 Energie (Jetzt)","Tablet · Modul 19 Hausfluss (Jetzt)","Tablet · Modul 1 Fenster & Heizung"],"c":[]}];
+const REL = [{"v":"2026.12.3n27","d":"2026-12-18","t":["Behoben: Tablet · Modul 19 Hausfluss","Tablet · Sponsor-Lounge, Start","Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]},{"v":"2026.12.3n20","d":"2026-12-18","t":["Tablet · Modul 3 Energie (Jetzt)","Tablet · Modul 19 Hausfluss (Jetzt)","Tablet · Modul 1 Fenster & Heizung"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.3n27";
 /* Bilder für den Tablet-Modus (neue Optik): runde Scheiben, Vollbild-Szenen, Summen-Szenen und Haus.
@@ -18395,7 +18395,10 @@ class FensterHeizungPanel extends HTMLElement {
       const over = b.offsetHeight - H; if (over <= 0 || w <= 70) break;
       w = Math.max(70, Math.floor(w * H / b.offsetHeight) - 2);
     }
-    this._efW = w; b.style.minHeight = H + "px";
+    /* Ruhe statt Flackern: passt die zuletzt gewählte Größe noch und weicht nur wenig ab, bleibt sie */
+    const pw = this._efW;
+    if (pw && pw !== w && Math.abs(pw - w) <= 10) { b.style.setProperty("--eft", pw + "px"); if (b.offsetHeight <= H) w = pw; else b.style.setProperty("--eft", w + "px"); }
+    this._efW = w; this._efH = H; b.style.minHeight = H + "px";
   }
   _tm2EfStrom() {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P);
@@ -23247,7 +23250,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (narrow && !tm && mob === "fluss" && !arr) { setTimeout(() => this._efxColLines(), 0); return `<div class="${cls}">${hero}${seg}${bil}${this._efxCol(items, hubW)}${this._efxToday()}${foot}</div>`; }
     if (narrow && !tm && mob === "raster" && !arr) { const R = this._efxRaster(items, hubW, adm); return `<div class="${cls}">${R.card}${seg}${bil}${R.grid}${foot}</div>`; }
     setTimeout(() => this._efxLines(), 0);
-    const board = `${arr && !narrow ? `<div class="stowarn" style="margin:0">${ic("info", 16)}<span>Anordnen: Kachel auf einen anderen Platz ziehen – oder antippen und dann den Ziel-Platz antippen. Belegte Plätze werden getauscht.</span></div>` : ""}<div class="efboard th-${L.theme}${arr && !narrow ? " arr" : ""}" id="efboard" data-rows="${rows}"${!narrow && this._efW ? ` style="--eft:${this._efW}px"` : ""}><svg class="eflines" aria-hidden="true">${this._efSvg || ""}</svg><div class="efgrid">${cells}${slots}${hubCell}</div></div>`;
+    const board = `${arr && !narrow ? `<div class="stowarn" style="margin:0">${ic("info", 16)}<span>Anordnen: Kachel auf einen anderen Platz ziehen – oder antippen und dann den Ziel-Platz antippen. Belegte Plätze werden getauscht.</span></div>` : ""}<div class="efboard th-${L.theme}${arr && !narrow ? " arr" : ""}" id="efboard" data-rows="${rows}"${!narrow && this._efW ? ` style="--eft:${this._efW}px${this._tm2EfB && this._efH ? `;min-height:${this._efH}px` : ""}"` : ""}><svg class="eflines" aria-hidden="true">${this._efSvg || ""}</svg><div class="efgrid">${cells}${slots}${hubCell}</div></div>`;
     if (this._tm2EfB && this._tm2EfN) { setTimeout(() => this._tm2EfNeuFit(), 0); return `<div class="${cls} nv tm2efx tm2neu">${this._efxNeu(items, hubW, false, "w")}</div>`; }  /* Tablet, neue Optik: das Brett der Computer-Ansicht */
     if (this._tm2EfB) return `<div class="${cls} tm2efx">${board}</div>`;
     if (tm) { const ck = Math.floor(Date.now() / 5000) + "|" + (this._efBandV || 0) + "|" + (window.innerWidth >= window.innerHeight); if (this._efTmC && this._efTmC.k === ck) return this._efTmC.h; }

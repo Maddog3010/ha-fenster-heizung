@@ -6,6 +6,9 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Sponsor-Lounge im Tablet-Modus: Seiten näher an der Vorschau. Gilt nur im Tablet-Modus mit neuer Optik. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
 
+### Behoben
+- **Tablet · Modul 19 Hausfluss:** Die Anzeige flackerte zwischen groß und klein, weil das Brett bei jedem Neuzeichnen kurz ohne die gemerkte Größe und Höhe erschien und die Kachelgröße um wenige Pixel hin und her sprang. Größe und Höhe werden jetzt gleich mitgezeichnet, kleine Abweichungen ändern die Größe nicht mehr.
+
 ### Geändert
 - **Tablet · Sponsor-Lounge, Start:** Szene und Laufzeit-Ring nebeneinander, darunter „Neu für dich“, „Deine Wirkung“ und neu „Dein Rang“, darunter drei Schnellzugriffe.
 - **Tablet · Sponsor-Lounge:** Extras als farbige Kacheln mit eigenem Bild je Extra (drei Spalten bei Sponsor, vier bei Max), Zeitleiste mit Bildern je Kanal, „Deine Wirkung“ in einer Reihe, Erfolge als Raster mit sechs Spalten, Wunsch-Board und Wünsche als Karten, Meine Bilder mit Raster links und Ansicht rechts, rundere Auswahl-Knöpfe und Filter in Rosé und Gold, größere Tippflächen.

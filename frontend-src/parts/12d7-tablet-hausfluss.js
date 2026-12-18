@@ -32,7 +32,10 @@
       const over = b.offsetHeight - H; if (over <= 0 || w <= 70) break;
       w = Math.max(70, Math.floor(w * H / b.offsetHeight) - 2);
     }
-    this._efW = w; b.style.minHeight = H + "px";
+    /* Ruhe statt Flackern: passt die zuletzt gewählte Größe noch und weicht nur wenig ab, bleibt sie */
+    const pw = this._efW;
+    if (pw && pw !== w && Math.abs(pw - w) <= 10) { b.style.setProperty("--eft", pw + "px"); if (b.offsetHeight <= H) w = pw; else b.style.setProperty("--eft", w + "px"); }
+    this._efW = w; this._efH = H; b.style.minHeight = H + "px";
   }
   _tm2EfStrom() {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P);
