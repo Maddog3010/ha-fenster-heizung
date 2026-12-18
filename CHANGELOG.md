@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n35] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Korrekturen am Modul-Rad im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Wischen am Rad:** Wischen mit dem Finger dreht das Rad jetzt auch auf dem iPad (Zeiger-Ereignisse statt Touch, Rad meldet „nur senkrecht scrollen“ ans System).
+- **Banner bleibt stehen:** Banner und Rad scrollen nicht mehr weg, sondern bleiben beim Scrollen im Modul oben stehen (wie die Leiste bisher).
+
+### Geändert
+- **Niedrigerer Banner:** Das Rad und die Gruppen links sind etwas kleiner, die ganze Leiste ist dadurch niedriger.
+- **Doppelter Start-Knopf weg:** Der Start-Knopf rechts oben entfällt bei Rad, weil „Start“ links neben dem Rad steht.
+
 ## [2026.12.3n34] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Kopfleiste und Modul-Rad bilden eine gemeinsame Fläche. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
