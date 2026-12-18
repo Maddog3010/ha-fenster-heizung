@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n34] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Kopfleiste und Modul-Rad bilden eine gemeinsame Fläche. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Desktop · Kopfleiste mit Modul-Rad:** Das Rad sitzt jetzt im Banner unter Titel und Beschreibung, die Szene des Moduls läuft dahinter durch. „Alle N“ steht in der Knopfreihe oben neben den anderen Knöpfen, rechts neben dem Rad bleiben die Meldungen. Der Banner scrollt mit der Seite weg (bisher blieb die Leiste oben stehen), damit das Rad nicht dauernd Platz braucht.
+- Ohne Kopf-Szene (zum Beispiel in manchen Verwaltungsseiten) bleibt das Rad wie bisher unter der Leiste.
+
 ## [2026.12.3n33] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Favoriten sortieren und Karte beim langen Drücken am Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
