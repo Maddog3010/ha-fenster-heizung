@@ -18,13 +18,22 @@
     return mxF(r);
   }
   _tm2Nav(land) {
-    const items = this._tmItems(), v = this._tmV(), cur = items.find((x) => x.id === v);
+    const items = this._tmItems(), v = this._loOpen && items.some((x) => x.id === "lg") ? "lg" : this._tmV(), cur = items.find((x) => x.id === v);
     let r = this._tm2Rail(items);
     /* Ein anderes Modul ist offen: es rückt auf den letzten Platz */
     if (cur && v !== "st" && !r.some((x) => x.id === v)) r = [...r.slice(0, 3), cur];
     const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
-    const btn = (x) => `<button class="tmdk ${v === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${ic(x.icon, 28)}<span>${esc(this._tm2Name(x))}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`;
-    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk" data-act="tmmore">${ic("grid", 28)}<span>Mehr</span></button>`;
+    const nk = this._hzNew && this._hzNew(), L = this._mdList();
+    /* Neue Optik: farbige Glas-Kacheln mit Bild, Farben je Modul wie in „Mehr“ */
+    const pic = (x) => {
+      if (x.id === "lg") return this._tm2WaDisc("heart", 38);
+      if (x.id === "mx") return this._tm2WaDisc("crown", 38);
+      const m = L.find((y) => y.id === x.id) || { id: x.id, icon: x.icon }, hd = this._hzHdFor(m);
+      return hd ? this._gx(hd, 36, {}) : ic(x.icon, 28);
+    };
+    const btn = (x) => { const cc = nk ? this._tm2Col(L.find((y) => y.id === x.id) || { id: x.id }) : null, lc = x.id === "lg" ? ["#ec4899", "#fbbf24"] : x.id === "mx" ? ["#f59e0b", "#a78bfa"] : x.id === "st" ? ["#2dd4bf", "#38bdf8"] : cc;
+      return `<button class="tmdk${nk ? " nk" : ""} ${v === x.id ? "sel" : ""}"${nk && lc ? ` style="--c1:${lc[0]};--c2:${lc[1]}"` : ""} data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${nk ? pic(x) : ic(x.icon, 28)}<span>${esc(this._tm2Name(x))}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`; };
+    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk${nk ? " nk" : ""}"${nk ? ` style="--c1:#94a3b8;--c2:#64748b"` : ""} data-act="tmmore">${ic("grid", nk ? 30 : 28)}<span>Mehr</span></button>`;
     return land ? `<nav class="tm2rail" aria-label="Module"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div class="tm2rl">${list}</div>${this._tm2Lock()}</nav>` : `<nav class="tmdock tm2dock" aria-label="Module">${list}</nav>`;
   }
   _tm2Lock() { const me = this._tmMe(); return `<button class="tmgear" data-act="tmlock" aria-label="${me.has_pin ? "Einstellungen (PIN)" : "Einstellungen"}">${ic(me.has_pin ? "lock" : "sliders", 22)}</button>`; }

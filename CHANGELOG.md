@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n29] - 2026-12-18
+
+Tablet-Modus, neue Optik: Die linke Leiste im neuen Design, und sie bleibt in der Sponsor-Lounge sichtbar. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Tablet · linke Leiste:** farbige Glas-Kacheln mit Bild und Farbband je Modul (Farben wie in „Mehr“), Lounge und Cockpit mit runden Scheiben, die offene Seite leuchtet in ihrer Farbe, der Einstellungs-Knopf als runder Farbring.
+
+### Behoben
+- **Tablet · Sponsor-Lounge:** Die Leiste verschwand beim Öffnen der Lounge. Sie bleibt jetzt links stehen, die Lounge ist dort markiert, und ein Tipp auf ein anderes Modul verlässt die Lounge.
+
 ## [2026.12.3n28] - 2026-12-18
 
 Sponsor-Lounge im Tablet-Modus: Die Lounge in der neuen Optik war bisher im Tablet-Modus gar nicht erreichbar und wurde nie angezeigt. Gilt nur im Tablet-Modus mit neuer Optik. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.

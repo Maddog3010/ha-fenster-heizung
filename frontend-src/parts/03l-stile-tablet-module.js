@@ -760,4 +760,13 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2lgw .lgrkb{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:4px 0;min-height:48px}.tm2lgw .lgrkb .n{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 .tm2lgw .lgxgrid.q{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tm2.port .tm2lgw .tm2lgtop,.tm2.port .tm2lgw .tm2lgmid{grid-template-columns:1fr}
+/* Linke Leiste in der neuen Optik (n29): Glas-Kacheln mit Farbe und Bild je Modul */
+.tm2rail{width:112px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#7c3aed 8%),var(--card));gap:9px}
+.tm2rail .tmdk.nk,.tm2dock .tmdk.nk{gap:3px;border-radius:20px;color:var(--primary-text-color);font-weight:600;background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 26%,transparent),color-mix(in srgb,var(--c2) 8%,transparent) 70%),var(--card);border:1px solid color-mix(in srgb,var(--c1) 38%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.tm2rail .tmdk.nk::before,.tm2dock .tmdk.nk::before{content:"";position:absolute;left:14px;right:14px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.8}
+.tm2rail .tmdk.nk.sel,.tm2dock .tmdk.nk.sel{color:#fff;background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 55%,transparent),color-mix(in srgb,var(--c2) 28%,transparent)),var(--card);border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 8px 20px color-mix(in srgb,var(--c1) 38%,transparent)}
+.tm2rail .tmdk.nk>svg{flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}.tm2rail .tmdk.nk span.tm2dsc,.tm2rail .tmdk.nk .tm2dsc{flex:none}
+.tm2rail .tmdk.nk>svg:not(.tm2dsc){color:#fff}
+.tm2rail .tmgear{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,#a78bfa 30%,transparent),color-mix(in srgb,#2dd4bf 18%,transparent));border:1px solid color-mix(in srgb,#a78bfa 40%,var(--line))}
+.tm2rail .blogo{border-radius:15px;box-shadow:0 4px 14px rgba(251,146,60,.28)}
 `;
