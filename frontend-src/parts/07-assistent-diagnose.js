@@ -421,6 +421,7 @@
     const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;
     if (!m) { box.innerHTML = ""; return; }
     const r = this._collect().find((x) => x.id === m.id) || this._msList().find((x) => x.id === m.id) || { name: "" };
+    if (String(m.type).startsWith("mk")) { box.innerHTML = this._mkModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "advent") { box.innerHTML = this._advModal(); return; }
     if (m.type === "tm2room") { box.innerHTML = this._tm2RoomModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; this._tm2Charts(); return; }
     if (m.type === "tm2x") { box.innerHTML = m.k === "gs" ? this._tm2GsModal(m) : m.k === "ev" ? this._tm2EvModal() : m.k === "sp" ? this._tm2SpModal(m) : this._tm2EnModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -716,7 +717,7 @@
     d.t = best; if (!best) return;
     const r = best.getBoundingClientRect(), cols = getComputedStyle(d.container).gridTemplateColumns.split(" ").length;
     const sameRow = Math.abs(r.top + r.height / 2 - d.y) < r.height / 2;
-    d.after = (d.group === "room" || d.group === "mublk" || d.group === "hzblk" || d.group === "mpblk" || d.group === "gsdv") && cols > 1 && sameRow ? d.x > r.left + r.width / 2 : d.y > r.top + r.height / 2;
+    d.after = (d.group === "room" || d.group === "mublk" || d.group === "hzblk" || d.group === "mktile" || d.group === "mpblk" || d.group === "gsdv") && cols > 1 && sameRow ? d.x > r.left + r.width / 2 : d.y > r.top + r.height / 2;
     best.classList.add(d.after ? "drop-after" : "drop-before");
   }
   _dragEnd(commit) {
@@ -734,6 +735,7 @@
       else if (d.group === "hzblk") { const h = this._hzCfg(); this._cfg.layout.start = { ...(this._cfg.layout.start || {}), order: [...ids, ...h.order.filter((x) => !ids.includes(x))] }; }
       else if (d.group === "mpblk") { const m = d.container.dataset.m, c = this._mpCfg(m); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), [m]: { ...((this._cfg.layout.mp || {})[m] || {}), order: [...ids, ...c.order.filter((x) => !ids.includes(x))] } }; }
       else if (d.group === "gsdv") { const c = this._mpCfg("gs"); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), gs: { ...((this._cfg.layout.mp || {}).gs || {}), dev: [...ids, ...c.dev.filter((x) => !ids.includes(x))] } }; }
+      else if (d.group === "mktile") this._mkReorder(d.container.dataset.s, ids);
       else this._cfg.layout.blocks = ids;
       this._saveLayout();
     }

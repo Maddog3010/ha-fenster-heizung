@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3b10] - 2026-12-18
+
+Beta für 2026.12.3: Neue Seite „Mosaik“ (Beta). Hier zeigst du beliebige Teile aus allen Modulen auf einer eigenen Seite, den Platz im Modulreiter wählst du selbst.
+
+### Neu
+- **Mosaik · Eigene Seite:** Neuer Reiter „Mosaik“ mit Beta-Marke. Standardplatz hinter Start. Unter Einstellungen wählst du Namen, Platz (ganz vorn, hinter Start, hinter einem Modul, ganz hinten) und ob der Reiter sichtbar ist. Bearbeiten dürfen nur Administratoren, ansehen alle
+- **Mosaik · Kacheln:** „Kachel hinzufügen“ in drei Schritten (Modul, Baustein, Größe und Farbe). Bausteine: Wert, Ampel und Balken, für Sponsoren zusätzlich Verlauf 24 Std. Die Kacheln tragen die Farbe und die Grafik ihres Moduls, Tipp öffnet das Modul. Im Anpassen-Modus verschiebst du Kacheln per Griff, änderst Größe, Farbe und Abschnitt oder entfernst sie. Abschnitte (bis 8) haben Name und Farbe
+- **Mosaik · Kopfband:** Begrüßung mit vier Live-Werten aus deinen Modulen und den Schnellaktionen aus Telegram (Basis bis 2, Sponsor bis 8)
+- **Mosaik · Vorlage „Morgens“:** Legt mit einem Tipp einen Abschnitt aus Haus, Warmwasser, Energie und Gerätestrom an
+- **Mosaik · Stufen:** Basis bis 6 Kacheln mit Wert, Ampel und Balken. Sponsoren bis 40 Kacheln, Verlauf 24 Std., freie Farben und die Stile Verlauf, Voll und Rahmen. Fällt ein Sponsor zurück auf Basis, bleibt sein Layout erhalten, es lässt sich nur nichts Neues hinzufügen. Der Server prüft die Grenzen beim Speichern
+
+### Hinweise
+- Im Tablet-Modus ist Mosaik noch nicht dabei (ein Raster für das Wand-Tablet folgt)
+- Mosaik ist Beta: Aussehen und Bausteine können sich noch ändern. Gespeichert wird das Layout mit Versionsnummer, damit spätere Änderungen es mitnehmen
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+
 ## [2026.12.3b9] - 2026-12-17
 
 Beta für 2026.12.3: Zwei Batteriespeicher lassen sich gemeinsam einbinden, zum Beispiel ein DC-Speicher am Hybridwechselrichter und ein AC-gekoppelter.

@@ -42,6 +42,7 @@ from .const import (
     ROOM_ICON_IDS,
 )
 from .general import clean_general
+from .mosaik_logic import clean_mosaik, enforce as mosaik_enforce
 from .options import clean_options
 from .presence import clean_presence
 from .wasser import clean_modules, clean_wasser
@@ -374,6 +375,8 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             if isinstance(cal, str) and re.match(r"^calendar\.[a-z0-9_]+$", cal):
                 lc["cfg"]["lk_cal"] = cal
         out["labs"] = lc
+    if isinstance(raw.get("mosaik"), dict):  # Mosaik: eigene Seite mit Kacheln aus allen Modulen (mosaik_logic.py)
+        out["mosaik"] = clean_mosaik(raw["mosaik"])
     return out
 
 
@@ -629,6 +632,8 @@ async def ws_set_layout(hass: HomeAssistant, connection, msg: dict) -> None:
     # Gelöscht wird nur, was ausdrücklich leer geschickt wird (z. B. "mess": [] nach dem Löschen des letzten Messraums).
     raw = {**{k: v for k, v in (cur or {}).items() if k not in msg["layout"]}, **msg["layout"]}
     store["layout"] = clean_layout(raw)
+    if isinstance(store["layout"].get("mosaik"), dict):  # Mosaik: Grenzen der Stufe (Basis 6 Kacheln) beim Speichern
+        store["layout"]["mosaik"] = mosaik_enforce(store["layout"]["mosaik"], (cur or {}).get("mosaik"), _is_sponsor(hass))
     if len(store["layout"].get("mess") or []) < len((cur or {}).get("mess") or []):
         _LOGGER.info("Layout: Messräume %s -> %s", len((cur or {}).get("mess") or []), len(store["layout"].get("mess") or []))
     await store["layout_store"].async_save(store["layout"])
@@ -2014,6 +2019,15 @@ async def ws_gr_lock(hass: HomeAssistant, connection, msg: dict) -> None:
         hs.lock_release(sid)
         ok = True
     connection.send_result(msg["id"], {"ok": ok, "lock": hs.lock_public()})
+
+
+def _is_sponsor(hass: HomeAssistant) -> bool:
+    """Sponsor oder Sponsor Max (aktiv, auch Entwickler-Zugang): für die Grenzen von Mosaik."""
+    sm = hass.data.get(DOMAIN, {}).get("sponsor")
+    try:
+        return bool(sm and sm.snapshot().get("active"))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _gr_max(hass: HomeAssistant) -> bool:

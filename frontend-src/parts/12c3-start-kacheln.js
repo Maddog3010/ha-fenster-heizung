@@ -106,7 +106,7 @@
       this._hass.callWS({ type: "history/history_during_period", start_time: new Date(Date.now() - 864e5).toISOString(), entity_ids: [e], minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => { const a = (r && r[e]) || [], v = a.map((x) => parseFloat(String(x.s ?? x.state).replace(",", "."))).filter((x) => isFinite(x)); H[e] = { v: v.length > 1 ? v : [], ts: Date.now() }; })
         .catch(() => { H[e] = { v: [], ts: Date.now() }; })
-        .finally(() => { if (this._mdActive() === "st" && !this._modal && !this._dragging) this._render(); });
+        .finally(() => { if ((this._mdActive() === "st" || this._mdActive() === "mk") && !this._modal && !this._dragging) this._render(); });
     }
     return h ? h.v : null;
   }

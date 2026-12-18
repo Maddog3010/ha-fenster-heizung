@@ -64,6 +64,7 @@
     this._onInput(hid); this._onChange(hid);
   }
   _onChange(t) {
+    if (t.dataset && t.dataset.f && t.dataset.f.startsWith("mk") && this._mkChange(t)) return;
     if (this._advInput && this._advInput(t)) return;
       if (t.dataset && t.dataset.f === "mwset") { this._mwAssign(t.dataset.k, t.value); return; }
       if (t.dataset && t.dataset.f === "vcalkw" && this._modal && this._modal.type === "pset") { this._modal.draft.cal_kw = t.value.trim(); this._renderModal(); return; }
@@ -135,6 +136,7 @@
     else if (a.startsWith("tgx")) this._tgxAct(a, b);
     else if (a.startsWith("efx") || a.startsWith("efn")) this._efxAct(a, b);   /* efn…: Neue Ansicht von Modul 19 (Zeitreise, Blick nach vorn, Anordnen) */
     else if (a.startsWith("hz")) this._hzAct(a, b);
+    else if (a.startsWith("mk")) this._mkAct(a, b);
     else if (a === "mphide" || a === "mpdhide" || a === "mpreset") this._mpAct(a, b);
     else if (a.startsWith("tm") && a !== "tmin") this._tmAct(a, b);
     else if (a.startsWith("spn")) this._spnAct(a, b);

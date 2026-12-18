@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-17
+stand: 2026-12-18
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b9
+beta: 2026.12.3b10
 next: 2026.12.2n91
 
 pakete:
@@ -948,3 +948,20 @@ pakete:
     status: offen
     hinweis: "Ohne zweiten Speicher bleibt die Rechnung gleich. Schwellen „ab Ladestand“ gelten bei zwei Speichern für den gemeinsamen Ladestand."
     weglassen: "In den Haus-Werten lässt sich nur ein Batteriespeicher eintragen."
+
+  - id: mosaik
+    name: "Mosaik – Eigene Seite mit Kacheln aus allen Modulen, frei wählbarer Platz im Modulreiter, Kopfband und Vorlage Morgens (Beta)"
+    art: funktion
+    modul: alle
+    kanal: beide
+    versionen: [2026.12.3b10]
+    commits:
+      beta: []
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-18
+    status: offen
+    hinweis: "Basis bis 6 Kacheln, Sponsoren bis 40. Im Tablet-Modus noch nicht dabei."
+    weglassen: "Es gibt keinen Reiter „Mosaik“. Der Layout-Schlüssel mosaik wird dann nicht gelesen."
