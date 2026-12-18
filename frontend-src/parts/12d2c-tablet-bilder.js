@@ -45,6 +45,30 @@
     return `<svg class="tm2dsc" viewBox="195 0 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(s.replace(/@C@/g, c))}${ring}</svg>`;
   }
   _tm2GsTall(d) { const k = this._tm2GsKey(d); return `<svg class="tm2bg tm2gbg" viewBox="0 0 262 215" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2GS.tall[k].replace(/@C@/g, TM2GS.col[k]))}</svg>`; }
+  /* Modul 16: Himmel-Szene für die Zahlen, Scheiben (treff, korr, gest) und Dach der Anlage */
+  _tm2SpSky(k) { return `<svg class="tm2bg tm2sky" viewBox="0 0 300 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2SP.sky[k])}</svg>`; }
+  _tm2SpDisc(k, c, size = 56) {
+    const C = 2 * Math.PI * 27.6;
+    return `<svg class="tm2dsc" viewBox="195 0 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(TM2SP.disc[k].replace(/@C@/g, c))}<g transform="translate(226,31)"><circle r="27.6" fill="none" stroke="${c}" stroke-width="3.4" opacity=".85"/></g></svg>`;
+  }
+  _tm2SpRoof(name) {
+    const t = String(name || "").toLowerCase(), k = /flach|garage|carport|balkon/.test(t) ? "flat" : /west/.test(t) ? "west" : /ost|east/.test(t) ? "ost" : "sued";
+    return `<svg class="tm2roof" viewBox="0 0 300 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${this._tm2Uid(TM2SP.roof[k])}</svg>`;
+  }
+  /* Modul 17: Art der Tonne aus Bild und Name; Scheibe, hohe Kachel-Szene und Straßen-Szene */
+  _tm2MuKey(img, name) {
+    if (img === "tonne") { const t = String(name || "").toLowerCase(); return /bio|gr[üu]n.?tonne|k[üu]che/.test(t) ? "tonneb" : /papier|pappe|karton/.test(t) ? "tonnep" : "tonne"; }
+    return TM2MU.obj[img] ? img : "tonne";
+  }
+  _tm2MuDisc(img, name, c, size = 48) {
+    const k = this._tm2MuKey(img, name), col = c || "#78716c";
+    return `<svg class="tm2dsc" viewBox="195 0 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(TM2MU.disc[k].replace(/@C@/g, col))}<g transform="translate(226,31)"><circle r="27.6" fill="none" stroke="${col}" stroke-width="3.4" opacity=".9"/></g></svg>`;
+  }
+  _tm2MuTall(img, name, c) { const k = this._tm2MuKey(img, name); return `<svg class="tm2bg tm2gbg" viewBox="0 0 262 215" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2MU.tall[k].replace(/@C@/g, c || "#78716c"))}</svg>`; }
+  _tm2MuStreet(items) {
+    const objs = items.slice(0, 3).map((x, i) => `<g transform="translate(${720 + i * 100},96) scale(2.1)">${TM2MU.obj[this._tm2MuKey(x.img, x.name)].replace(/@C@/g, x.color || "#78716c")}</g>`).join("");
+    return `<svg class="tm2bg tm2street" viewBox="0 0 1100 176" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2MU.street)}${objs}${this._tm2Uid(TM2MU.streetR)}</svg>`;
+  }
   _tm2Tod() { const h = new Date().getHours(); return h >= 7 && h < 18 ? "day" : h >= 18 && h < 22 || h === 6 ? "eve" : "night"; }
   _tm2House(size = 64) { return `<svg class="tm2dsc" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(TM2IMG.house[this._tm2Tod()])}</svg>`; }
   /* Marken mit Live-Werten im Kopfband (Modul 1 und 3, nur querformat und neue Optik) */
@@ -60,6 +84,16 @@
       out.push(mk("Heute gespart", `${num(T.sv, 2)} €`));
       if (T.own != null) out.push(mk("Eigener Strom", `${num(T.own, 0)} %`));
       out.push(mk("Läuft", `${run} von ${devs.length}`));
+    } else if (v === "sp" && this._tm2SpReady()) {
+      const C = this._spCalc(), f1 = (x) => this._spF(x);
+      out.push(mk(C.night ? "Morgen" : "Heute erwartet", `${f1(C.night ? C.tmr : C.base)} kWh`));
+      if (!C.night) out.push(mk("Morgen", `${f1(C.tmr)} kWh`));
+      if (C.acc != null) out.push(mk("Treffsicherheit", `${C.acc} %`));
+    } else if (v === "mu" && this._tm2MuReady()) {
+      const S = this._mu(), R = S.bins || [], A = R.filter((x) => x.days === 0 && x.next), B = R.filter((x) => x.days === 1 && x.next);
+      if (A.length) out.push(mk("Heute", this._muNames(A)));
+      if (B.length) out.push(mk("Morgen", this._muNames(B)));
+      if (S.cfg && S.cfg.bags && S.cfg.bags.on && S.bags != null) out.push(mk("Säcke", `${S.bags} übrig`));
     } else if (v === "en" && this._enConfigured()) {
       const n = this._enNow();
       if (n) { out.push(mk("Solar", wfmt(n.pv)), mk("Haus", wfmt(n.house))); if (n.imp > 20 || n.exp > 20) out.push(mk(n.exp > 20 ? "Einspeisung" : "Netz", wfmt(n.exp > 20 ? n.exp : n.imp))); if (n.hasBat && n.soc != null) out.push(mk("Akku", `${Math.round(n.soc)} %`)); }

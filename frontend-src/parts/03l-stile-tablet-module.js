@@ -590,4 +590,30 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2dv.gt .tm2dvb.rem{background:color-mix(in srgb,#fbbf24 25%,rgba(10,12,16,.6));border-color:#fbbf24}.tm2dv.gt .tm2dvb.rem.on{background:color-mix(in srgb,#fbbf24 38%,rgba(10,12,16,.6))}
 .tm2.short .tm2dv.gt .tm2dvv{font-size:1.5rem}
 .tm2gsw .tm2wt i{background:linear-gradient(90deg,#4ade80,#22d3ee)}
+/* ---------- Modul 16 und 17 in der neuen Optik ---------- */
+.tm2h[data-v="sp"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.34),transparent 40%),linear-gradient(135deg,#b45309,#fbbf24)!important;color:#fff}
+.tm2h[data-v="mu"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.3),transparent 40%),linear-gradient(135deg,#166534,#84cc16)!important;color:#fff}
+.tm2h[data-v="sp"] .tmht b,.tm2h[data-v="mu"] .tmht b,.tm2h[data-v="sp"] .tmht span,.tm2h[data-v="mu"] .tmht span,.tm2h[data-v="sp"] .tmclk,.tm2h[data-v="mu"] .tmclk,.tm2h[data-v="sp"] .tmclk small,.tm2h[data-v="mu"] .tmclk small{color:#fff}
+.tm2big4.sk{position:relative;overflow:hidden;align-items:flex-start;text-align:left;justify-content:flex-start;padding:11px 14px;border-color:color-mix(in srgb,var(--a) 55%,#23262b);border-top-width:1px;background:#0f1115}
+.tm2big4.sk .tm2sky{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0}
+.tm2big4.sk>*:not(svg){position:relative;z-index:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}.tm2big4.sk b small{color:#fde68a}.tm2big4.sk em{margin-top:auto;color:#e5e7eb}
+.tm2spb.nw{background:linear-gradient(110deg,rgba(74,222,128,.22),var(--card) 70%);border-color:rgba(74,222,128,.5)}
+.tm2.tm2 .card.tm2site.nw{position:relative;overflow:hidden}
+.tm2site.nw .tm2roof{position:absolute;left:0;top:0;width:100%;height:46%;display:block;z-index:0}
+.tm2site.nw::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.1),var(--card))}
+.tm2site.nw>*:not(svg){position:relative;z-index:1}.tm2site.nw .h{text-shadow:0 1px 6px rgba(0,0,0,.7);color:#fff}.tm2site.nw .h em{color:#fde68a}
+.tm2mut.nw{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,58%) 1fr;grid-template-rows:1fr auto;gap:8px 0;min-height:176px;padding:16px 22px;border:1px solid rgba(251,191,36,.6);box-shadow:0 0 22px rgba(251,191,36,.16)}
+.tm2mut.nw .tm2street{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0}
+.tm2mut.nw>*:not(svg){position:relative;z-index:1}.tm2mut.nw .tm2mutx{grid-area:1/1;justify-content:center}.tm2mut.nw .tm2mubs{grid-area:2/1;flex-direction:row}
+.tm2mut.nw .tm2mutx>b,.tm2mut.nw .tm2mutx>small,.tm2mut.nw .tm2wxk{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.65)}.tm2mut.nw .tm2wxk{color:#fde68a}
+.tm2mub1.gt{position:relative;align-items:flex-start;justify-content:flex-start;text-align:left;padding:11px 13px 10px;border-color:color-mix(in srgb,var(--c) 60%,transparent);border-bottom-width:1px;background:#0f1115}
+.tm2mub1.gt .tm2gbg{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;display:block;z-index:0}
+.tm2mub1.gt>*:not(svg){position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.75);color:#fff}
+.tm2mub1.gt em{align-self:flex-start;padding:3px 10px;border-radius:999px;background:rgba(10,12,16,.6);border:1px solid var(--c);color:#fff}
+.tm2mub1.gt small{margin-top:auto;color:#f1f5f9}
+.tm2mub1.gt.s-out,.tm2mub1.gt.s-today{border-color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.35);background:#0f1115}.tm2mub1.gt.s-out em,.tm2mub1.gt.s-today em{background:#f59e0b;border-color:#f59e0b;color:#451a03;text-shadow:none}
+.tm2mub1.gt.s-done em{background:rgba(52,211,153,.35);border-color:#34d399;color:#fff}.tm2mub1.gt.s-done,.tm2mub1.gt.s-soon,.tm2mub1.gt.s-back{background:#0f1115}
+.tm2mub1.gt svg.tm2gbg{width:100%;height:100%}
+.tm2spb.nw .tm2spdv{flex:none;display:flex}.tm2spb.nw .tm2spdv svg{margin-left:-8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.tm2spb.nw .tm2spdv svg:first-child{margin-left:0}
+.tm2mucal .mucd2 span{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.tm2mucal .mucd2 span svg{width:24px;height:24px;flex:none}
 `;
