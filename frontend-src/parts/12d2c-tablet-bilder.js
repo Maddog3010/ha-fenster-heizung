@@ -37,7 +37,7 @@
     return `<svg class="tm2sbg" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${this._tm2Uid(s)}</svg>`;
   }
   /* Modul 4: Art des Geräts aus seinem Typ, Scheibe (pct = Fortschritt als Ring, sonst voller Ring) und hohe Kachel-Szene */
-  _tm2GsKey(d) { return { wasch: "wm", trockner: "tr", spuel: "sp", kuehl: "kue", ofen: "of", kmasch: "of", kochst: "of", mikro: "of", kocher: "of", airfryer: "of", kaffee: "of", gefrier: "kue", pool: "pool", pc: "pc", tv: "tv", werk: "werk" }[this._gsTyp(d)] || "sonst"; }
+  _tm2GsKey(d) { const t = this._gsTyp(d); return { wasch: "wm", trockner: "tr", spuel: "sp", kuehl: "kue", ofen: "of" }[t] || (TM2GS.disc[t] ? t : "sonst"); }
   _tm2GsCol(d) { return TM2GS.col[this._tm2GsKey(d)]; }
   _tm2GsDisc(d, size = 48, pct = null) {
     const k = this._tm2GsKey(d), s = TM2GS.disc[k], c = TM2GS.col[k], C = 2 * Math.PI * 27.6;
