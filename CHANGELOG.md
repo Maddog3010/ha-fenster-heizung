@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n38] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Rad klappt beim Scrollen ein. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Geändert
+- **Rad klappt beim Scrollen ein:** Scrollst du im Modul nach unten, bleibt nur die Kopfzeile oben stehen. Das Rad mit Start, Zuletzt, Favoriten und Meldungen kommt zurück, sobald du wieder nach oben scrollst. „Alle N“ bleibt in der Kopfzeile erreichbar.
+
 ## [2026.12.3n37] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Rad im Banner sauberer eingepasst. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
