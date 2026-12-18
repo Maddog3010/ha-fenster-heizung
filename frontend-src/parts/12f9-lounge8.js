@@ -29,6 +29,7 @@
   }
   /* Seitenkopf: Brotkrumen, Symbol, Titel und (je Seite) Filter rechts */
   _lgHead(s, right = "") {
+    if (this._tm2LgFlag) return right ? `<div class="tm2lgbar">${right}</div>` : "";
     const pg = this._lgPg(), p = this.constructor.LG_PG.find((x) => x[0] === pg), N = this.constructor.LG_PGN;
     return `<div class="lgcr"><button class="lnk" data-act="lgxpg" data-k="start">Lounge</button> › <b>${N[pg]}</b></div><div class="lgph"><span class="lgphi">${this._gx(p[3], 30, { on: true, lvl: 85 })}</span><h2>${N[pg]}</h2>${right ? `<span class="lgphr">${right}</span>` : ""}</div>`;
   }
