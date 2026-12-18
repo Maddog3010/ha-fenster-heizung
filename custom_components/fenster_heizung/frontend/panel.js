@@ -823,9 +823,9 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n18","d":"2026-12-18","t":["Modul 10 · Bearbeiten","Modul 10 · Werkzeuge in der Szene","Modul 10 · Vier Reiter"],"c":[]},{"v":"2026.12.3n17","d":"2026-12-18","t":["Behoben: Modul 10 · Finger am Tablet","Zwei-Finger-Wischen kann in der Home-Assistant-App eine eigene App-Geste auslösen (zum Beispiel „App-Einstellungen öffnen“), die kein …"],"c":[]},{"v":"2026.12.3n16","d":"2026-12-17","t":["Modul 10 · Planbild","Modul 10 · Kreuzungen","Datenversion 5"],"c":[]},{"v":"2026.12.3n15","d":"2026-12-17","t":["Modul 10 · Zwei Finger","Modul 10 · Wasserfluss","Modul 10 · Probelauf"],"c":[]},{"v":"2026.12.3n14","d":"2026-12-17","t":["Haus · Zweiter Speicher","Haus · Gemeinsamer Ladestand","Modul 3 · Batterie"],"c":[]},{"v":"2026.12.3n13","d":"2026-12-17","t":["Modul 10 · Anschlüsse","Modul 10 · Werkzeug „Leitung“","Modul 10 · Leitungsarten"],"c":[]},{"v":"2026.12.3n12","d":"2026-12-17","t":["Modul 10 · Form des Grundstücks","Modul 10 · Drehen","Modul 10 · Zeichenhilfen"],"c":[]},{"v":"2026.12.3n11","d":"2026-12-16","t":["Das Grundstück ist ein eigenes Objekt mit Größe und Lage","Das Grundstück lässt sich auf der Karte verschieben (Lage von −200 bis 200 m), wahlweise samt Inhalt („Inhalt mitnehmen“, mit Umschalt …","Die Grenze lässt sich nicht über einen Baustein hinaus verkleinern"],"c":[]}];
+const REL = [{"v":"2026.12.3n19","d":"2026-12-18","t":["Tablet · Modulkacheln","Tablet · Räume oben (Sponsor Max)","Tablet · Hinweise"],"c":[]},{"v":"2026.12.3n18","d":"2026-12-18","t":["Modul 10 · Bearbeiten","Modul 10 · Werkzeuge in der Szene","Modul 10 · Vier Reiter"],"c":[]},{"v":"2026.12.3n17","d":"2026-12-18","t":["Behoben: Modul 10 · Finger am Tablet","Zwei-Finger-Wischen kann in der Home-Assistant-App eine eigene App-Geste auslösen (zum Beispiel „App-Einstellungen öffnen“), die kein …"],"c":[]},{"v":"2026.12.3n16","d":"2026-12-17","t":["Modul 10 · Planbild","Modul 10 · Kreuzungen","Datenversion 5"],"c":[]},{"v":"2026.12.3n15","d":"2026-12-17","t":["Modul 10 · Zwei Finger","Modul 10 · Wasserfluss","Modul 10 · Probelauf"],"c":[]},{"v":"2026.12.3n14","d":"2026-12-17","t":["Haus · Zweiter Speicher","Haus · Gemeinsamer Ladestand","Modul 3 · Batterie"],"c":[]},{"v":"2026.12.3n13","d":"2026-12-17","t":["Modul 10 · Anschlüsse","Modul 10 · Werkzeug „Leitung“","Modul 10 · Leitungsarten"],"c":[]},{"v":"2026.12.3n12","d":"2026-12-17","t":["Modul 10 · Form des Grundstücks","Modul 10 · Drehen","Modul 10 · Zeichenhilfen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.3n18";
+const FE_VER = "2026.12.3n19";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -4137,6 +4137,70 @@ const CSS_TM2 = `
 .tmrest .tm2rh{order:3}.tm2rh{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px;padding:0 20px;max-width:1100px}
 .tm2rh>div{display:flex;align-items:center;gap:10px;max-width:340px;padding:10px 16px;border-radius:14px;background:rgba(13,19,27,.88);border:1px solid rgba(255,255,255,.1);text-align:left;color:#d7dde4}
 .tm2rh i{width:10px;height:10px;border-radius:50%;background:var(--zc);flex:none}.tm2rh b{display:block;font-size:.98rem;font-weight:600}.tm2rh small{display:block;font-size:.8rem;color:#98a4af}
+`;
+/* Tablet-Startseite · Farb-Kacheln (Variante A „Szene + Daten“): Modulkacheln, Räume nach Temperatur, Hinweise mit Restzeit, „Mehr“-Karten.
+   Gilt nur im Tablet-Modus und in der neuen Optik (Klassen nk, tc). Hochkant und auf kleinen Bildschirmen (.port, .short) kompakt. */
+const CSS_TM2K = `
+/* Modulkachel: Szene oben, Inhalt unten, Leuchtstrich */
+.tm2t.nk{padding:0;gap:0;justify-content:flex-start;align-items:stretch;border:1px solid color-mix(in srgb,var(--c1) 42%,var(--line));box-shadow:0 8px 22px -10px color-mix(in srgb,var(--c1) 60%,transparent)}
+.tm2t.nk.z-warn,.tm2t.nk.z-hint{border-color:color-mix(in srgb,var(--zc) 70%,transparent)}
+.tm2tb{position:relative;flex:0 0 40%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 84% 14%,rgba(255,255,255,.38),transparent 42%),radial-gradient(circle at 8% 120%,rgba(0,0,0,.28),transparent 58%),linear-gradient(135deg,var(--c1),var(--c2))}
+.tm2t.nk .tm2tp{position:relative;z-index:1;height:78%;max-height:88px;aspect-ratio:1;display:grid;place-items:center;padding:6px;border-radius:20px;background:rgba(10,12,16,.26);border:1px solid rgba(255,255,255,.28);color:#fff;flex:none}
+.tm2t.nk .tm2tp svg{display:block;width:100%;height:100%;max-height:none}
+.tm2w{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:28%}.tm2w path{fill:var(--card)}
+.tm2zd{position:absolute;z-index:2;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--zc);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 12px var(--zc)}
+.tm2t.nk.z-off .tm2zd{display:none}
+.tm2t.nk .tm2tb em{z-index:2;top:9px;right:10px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;letter-spacing:.1em}
+.tm2tx{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 14px 10px}
+.tm2t.nk .tm2tx b{font-size:.95rem;font-weight:600;opacity:.9}
+.tm2tv{flex:none;font-size:clamp(1.7rem,2.6vw,2.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2t.nk .tm2tv small{display:inline;margin-left:.3em;font-size:.5em;font-weight:600;letter-spacing:0;color:color-mix(in srgb,var(--c1) 78%,currentColor);-webkit-line-clamp:unset}
+.tm2tv.tx{font-size:clamp(1.05rem,1.7vw,1.4rem);font-weight:700;letter-spacing:0;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tm2t.nk:not(.z-off) .tm2tx>small{font-size:.82rem;color:var(--zc)}
+.tm2g{flex:none;margin-top:auto;height:8px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}
+.tm2g i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.tm2sp{flex:none;margin-top:auto;height:26px;display:flex;align-items:flex-end;gap:4px}
+.tm2sp i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--c1),var(--c2));opacity:.9}
+.tm2ts{flex:none;height:5px;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 0 14px color-mix(in srgb,var(--c1) 70%,transparent)}
+.tm2t.nk.z-off{filter:saturate(.55)}
+.tm2t.nk.dev{filter:saturate(.62)}
+.tm2t.nk.dev .tm2tb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.14) 0 6px,transparent 6px 12px)}
+/* Hochkant und kleine Bildschirme: Symbol links auf Farbfläche, Text rechts */
+.tm2.port .tm2t.nk,.tm2.short .tm2t.nk{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:stretch;column-gap:0}
+.tm2.port .tm2t.nk .tm2tb,.tm2.short .tm2t.nk .tm2tb{grid-row:1;width:84px;flex:none}
+.tm2.port .tm2t.nk .tm2tp,.tm2.short .tm2t.nk .tm2tp{grid-row:auto;height:58px;width:58px;max-height:none;padding:4px}
+.tm2.port .tm2t.nk .tm2tx,.tm2.short .tm2t.nk .tm2tx{grid-row:1;justify-content:center;padding:6px 12px}
+.tm2.port .tm2t.nk .tm2ts,.tm2.short .tm2t.nk .tm2ts{grid-column:1/-1;grid-row:2}
+.tm2.port .tm2t.nk .tm2tb em,.tm2.short .tm2t.nk .tm2tb em{top:auto;bottom:5px;left:4px;right:4px;padding:2px 0;text-align:center;font-size:.54rem;letter-spacing:.03em}
+.tm2.port .tm2w,.tm2.short .tm2w,.tm2.port .tm2g,.tm2.short .tm2g,.tm2.port .tm2sp,.tm2.short .tm2sp{display:none}
+.tm2.port .tm2tv,.tm2.short .tm2tv{font-size:1.45rem}.tm2.port .tm2tv.tx,.tm2.short .tm2tv.tx{font-size:1rem}
+.tm2.sz-large .tm2t.nk .tm2tx b{font-size:1.15rem}.tm2.sz-xl .tm2t.nk .tm2tx b{font-size:1.3rem}
+
+/* Räume oben: Farbe nach Temperatur */
+.mqhb{display:none}
+.mqstrip .mqtile.tc{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--t) 38%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--t) 24%,var(--card)),var(--card) 78%)}
+.mqstrip .mqtile.tc::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--t),transparent)}
+.mqstrip .mqtile.tc small{color:color-mix(in srgb,var(--t) 60%,var(--mut))}
+.mqstrip .mqtile.tc b{color:var(--t);text-shadow:0 0 18px color-mix(in srgb,var(--t) 45%,transparent)}
+.mqstrip .mqtile.own.tc{box-shadow:0 0 0 1px color-mix(in srgb,var(--t) 70%,transparent)}
+.mqstrip .mqtile.tc>span{display:flex;align-items:center;gap:7px}
+.mqstrip .mqhb{display:block;flex:0 1 84px;height:4px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden}
+.mqstrip .mqhb u{display:block;height:100%;border-radius:999px;background:#60a5fa;text-decoration:none}
+.mqstrip .mqtile.tc em{position:absolute;top:10px;right:10px;min-height:0;padding:2px 9px;border-radius:999px;font-weight:700;color:#fff;box-shadow:0 0 12px rgba(251,146,60,.5)}
+.mqstrip .mqtile.tc em.tl{background:#fb923c}.mqstrip .mqtile.tc em.pk{background:#f472b6;box-shadow:0 0 12px rgba(244,114,182,.5)}
+.mqstrip .mqtile.tc em:empty{display:none}
+
+/* Hinweise: Farbfläche nach Zustand, Restzeit bei amtlichen Warnungen */
+.tm2h1.nk{background:linear-gradient(135deg,color-mix(in srgb,var(--zc) 14%,var(--card)),var(--card) 80%);border-color:color-mix(in srgb,var(--zc) 32%,var(--line))}
+.tm2h1.nk.z-hint,.tm2h1.nk.z-warn{background:linear-gradient(135deg,color-mix(in srgb,var(--zc) 24%,var(--card)),var(--card) 82%);border-color:color-mix(in srgb,var(--zc) 58%,var(--line))}
+.tm2h1.nk .tm2hp{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--zc) 24%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--zc) 32%,transparent)}
+.tm2hr{display:block;height:5px;margin:7px 0 3px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}
+.tm2hr i{display:block;height:100%;border-radius:999px;background:var(--zc)}
+.tm2hx small.tm2hl2{display:block;font-size:.76rem}
+
+/* „Mehr“: Symbol auf Farbfläche */
+.tm2m.nk>svg{box-sizing:content-box;padding:7px;border-radius:15px;background:linear-gradient(135deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.3);color:#fff}
+.tm2m.nk{border-color:color-mix(in srgb,var(--c1) 30%,var(--line))}
 `;
 /* Tablet-Modus · Modulseiten ohne Scrollen (Stufe 2: Modul 1 und 2, Stufe 3: Modul 3, 4 und 19) */
 const CSS_TM2M = `
@@ -10198,7 +10262,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _build() {
     const sr = this.shadowRoot;
-    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_KD}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
+    sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_TM2K}${CSS_KD}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}</style><div id="main"></div><div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);
@@ -17143,6 +17207,7 @@ class FensterHeizungPanel extends HTMLElement {
   _tm2Tile(m) {
     let K = { z: "off", v: null, u: "", l1: "", o: {} };
     try { K = this._hzK(m) || K; } catch (_) { /* Modul noch nicht geladen */ }
+    if (this._hzNew()) return this._tm2TileNk(m, K);   /* Farb-Kachel (12d2b) */
     const hd = K.hd || (this._hzNew() ? this._hzHdFor(m) : "");
     const pic = this._hzNew() && K.pic ? K.pic : hd && this._hzNew() ? this._gx(hd, 52, K.o || {}) : ic(m.icon, 40);
     const val = K.v == null || K.z === "off" ? "" : `${esc(String(K.v))}${K.u ? ` ${esc(K.u)}` : ""}`;
@@ -17160,8 +17225,9 @@ class FensterHeizungPanel extends HTMLElement {
       const back = h.k === "mu:back", ok = back || this._hzMu().some((x) => ["out", "today"].includes(x.state));
       if (ok) act = `<button class="tm2hb" data-act="${back ? "muxinall" : "muxdoneall"}">${ic("check", 18)}<span>${back ? "Wieder drin" : "Steht draußen"}</span></button>`;
     }
-    const tag = h.mod ? "button" : "div";
-    return `<div class="tm2h1 z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></${tag}>${act}</div>`;
+    const tag = h.mod ? "button" : "div", nw = this._hzNew(), L = nw ? this._tm2Left(h) : null;
+    const left = L ? `<span class="tm2hr" aria-hidden="true"><i style="width:${(L[1] * 100).toFixed(0)}%"></i></span><small class="tm2hl2">${this._tm2LeftTxt(L[0])}</small>` : "";
+    return `<div class="tm2h1${nw ? " nk" : ""} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
   }
   _tm2Start() {
     const nw = this._hzNew(), all = this._hzHints(), vis = nw ? this._hzVis(all) : all, cap = this._tm2Cap();
@@ -17185,7 +17251,8 @@ class FensterHeizungPanel extends HTMLElement {
     const per = land ? (window.innerHeight < 720 ? 12 : 16) : window.innerHeight < 1000 ? 8 : 12, p = this._tm2Page("more", items.length, per);
     const card = (x) => {
       const m = L.find((y) => y.id === x.id) || {}, hd = this._hzNew() ? this._hzHdFor(m) : "", num0 = m.n || m.num0;
-      return `<button class="tm2m ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}" data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
+      const cc = this._hzNew() ? this._tm2Col(x.id === m.id ? m : { id: x.id }) : null;
+      return `<button class="tm2m${cc ? " nk" : ""} ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}"${cc ? ` style="--c1:${cc[0]};--c2:${cc[1]}"` : ""} data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
     };
     return `<div class="ov" data-act="close"></div><div class="sheet wide tm2all" role="dialog" aria-modal="true"><div class="sh"><div><b>Alle Module</b><span>Antippen zum Öffnen</span></div><button class="btn2 tm2ed" data-act="tmlock">${ic(this._tmMe().has_pin ? "lock" : "sliders", 18)} Leiste anpassen</button><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div data-sw="more"><div class="tm2mg">${items.slice(p.from, p.to).map(card).join("")}</div>${this._tm2Pager("more", p, "Module")}</div></div>`;
@@ -17245,6 +17312,62 @@ class FensterHeizungPanel extends HTMLElement {
     }
     return false;
   }
+  /* ================= Tablet-Startseite · Farb-Kacheln (Variante A „Szene + Daten“, Konzept „Tablet-Startseite: mehr Farbe“) =================
+     Nur im Tablet-Modus und nur in der neuen Optik (_hzNew). Die Handy-Startseite und „wie bisher“ bleiben unverändert.
+     Jede Modulkachel: Szene oben (Symbol auf Farbverlauf in der Modulfarbe, Welle zum Inhalt), großer Wert, Zeile darunter,
+     Mini-Grafik (Balken bei Anteilen, Verlauf der letzten 24 Stunden sonst) und ein Leuchtstrich unten. Der Zustand (gut, aktiv,
+     Hinweis, Warnung) steht als Punkt in der Szene und als Farbe der Zeile. Räume oben färben sich nach Temperatur (_tm2TC),
+     Hinweise zeigen bei amtlichen Warnungen die Restzeit. Hochkant und auf kleinen Bildschirmen bleibt die Kachel kompakt. */
+  static TM2_COL = {
+    mx: ["#f5b942", "#a855f7"], gr: ["#14b8a6", "#0ea5e9"], fh: ["#fb923c", "#ef4444"], ww: ["#fb7185", "#f97316"], en: ["#facc15", "#22c55e"],
+    gs: ["#22c55e", "#14b8a6"], lu: ["#38bdf8", "#6366f1"], rb: ["#a78bfa", "#ec4899"], ev: ["#34d399", "#06b6d4"], wx: ["#3b82f6", "#06b6d4"],
+    sf: ["#f87171", "#f59e0b"], mu: ["#84cc16", "#eab308"], li: ["#fbbf24", "#f472b6"], ef: ["#2dd4bf", "#6366f1"], dt: ["#f59e0b", "#ef4444"],
+    wa: ["#94a3b8", "#6366f1"], sp: ["#fde047", "#fb923c"], mk: ["#ec4899", "#8b5cf6"], ga: ["#4ade80", "#16a34a"], pl: ["#22d3ee", "#3b82f6"],
+    bt: ["#a3e635", "#22c55e"], wp: ["#f97316", "#e11d48"], abrechnung: ["#94a3b8", "#14b8a6"], saugroboter: ["#818cf8", "#14b8a6"],
+  };
+  static TM2_PAL = [["#14b8a6", "#0ea5e9"], ["#a78bfa", "#ec4899"], ["#fb923c", "#ef4444"], ["#22c55e", "#14b8a6"], ["#38bdf8", "#6366f1"], ["#facc15", "#f97316"], ["#f472b6", "#a855f7"], ["#34d399", "#3b82f6"]];
+  static TM2_WAVE = ["M0 13Q20 2 42 10T100 7V20H0Z", "M0 8Q25 17 50 9T100 12V20H0Z", "M0 11Q30 3 55 11T100 5V20H0Z"];
+  /* Modulfarbe (zwei Töne für den Verlauf); Module ohne eigene Farbe bekommen eine feste aus der Palette */
+  _tm2Col(m) {
+    const C = this.constructor, id = String(m.id || ""); if (C.TM2_COL[id]) return C.TM2_COL[id];
+    let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return C.TM2_PAL[h % C.TM2_PAL.length];
+  }
+  /* Temperaturfarbe: 14 ° blau, 16 ° hellblau, 18 ° türkis, 20 ° bernstein, 22 ° und mehr orange, dazwischen fließend */
+  _tm2TC(t) {
+    const S = [[14, [96, 165, 250]], [16, [56, 189, 248]], [18, [45, 212, 191]], [20, [251, 191, 36]], [22, [251, 146, 60]]];
+    let c = S[S.length - 1][1];
+    if (t <= S[0][0]) c = S[0][1];
+    else for (let i = 0; i < S.length - 1; i++) if (t >= S[i][0] && t <= S[i + 1][0]) { const f = (t - S[i][0]) / (S[i + 1][0] - S[i][0]); c = S[i][1].map((x, j) => Math.round(x + (S[i + 1][1][j] - x) * f)); break; }
+    return "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  /* Mini-Grafik: Balken bei Anteilen (p), sonst Verlauf der letzten 24 Stunden in zwölf Säulen */
+  _tm2Viz(K) {
+    if (K.z === "off") return "";
+    if (K.p != null && isFinite(K.p)) return `<span class="tm2g" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, K.p)) * 100).toFixed(0)}%"></i></span>`;
+    const hv = K.ent ? this._hzHist(K.ent) : null;
+    if (!hv || hv.length < 3) return "";
+    const n = 12, b = Array.from({ length: n }, (_, i) => { const a = Math.floor(i * hv.length / n), z = Math.max(a + 1, Math.floor((i + 1) * hv.length / n)), s = hv.slice(a, z); return s.reduce((x, y) => x + y, 0) / s.length; });
+    const lo = Math.min(...b), d = (Math.max(...b) - lo) || 1;
+    return `<span class="tm2sp" aria-hidden="true">${b.map((v) => `<i style="height:${(18 + 82 * (v - lo) / d).toFixed(0)}%"></i>`).join("")}</span>`;
+  }
+  _tm2TileNk(m, K) {
+    const [c1, c2] = this._tm2Col(m), hd = K.hd || this._hzHdFor(m), s = modSt(m), id = String(m.id || "");
+    const pic = K.pic ? K.pic : hd ? this._gx(hd, 64, K.o || {}) : ic(m.icon, 44);
+    const tag = s && s !== "stabil" && STG[s] ? ({ dev: "Entwicklung", vorab: "Vorab" })[s] || STG[s].t : "";
+    const off = K.v == null || K.z === "off", wave = this.constructor.TM2_WAVE[(id.charCodeAt(0) + (id.charCodeAt(1) || 0)) % 3];
+    const big = off ? (K.l1 || "") : `${esc(String(K.v))}${K.u ? `<small>${esc(K.u)}</small>` : ""}`;
+    const tx = off || K.tx || String(K.v).length > 6 ? " tx" : "";
+    return `<button class="tm2t nk z-${K.z}${s === "dev" ? " dev" : ""}" style="--c1:${c1};--c2:${c2}" data-act="tmgo" data-k="${m.id}" aria-label="${esc(m.short)}: ${esc(this.constructor.HZ_ZT[K.z] || "")}"><span class="tm2tb"><span class="tm2tp">${pic}</span><i class="tm2zd" aria-hidden="true"></i>${tag ? `<em>${tag}</em>` : ""}<svg class="tm2w" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="${wave}"/></svg></span><span class="tm2tx"><b>${esc(m.short)}</b><span class="tm2tv${tx}">${big}</span>${!off && K.l1 ? `<small>${K.l1}</small>` : ""}${this._tm2Viz(K)}</span><i class="tm2ts" aria-hidden="true"></i></button>`;
+  }
+  /* Restzeit einer amtlichen Warnung aus „bis 10:00“ in der Quellenzeile: [Minuten, Anteil 0–1 von 12 Stunden] oder null */
+  _tm2Left(h) {
+    const m = /bis\s+(\d{1,2}):(\d{2})/.exec(String(h.s || "").replace(/<[^>]*>/g, "")); if (!m || h.mod !== "wx") return null;
+    const now = new Date(), end = new Date(now); end.setHours(+m[1], +m[2], 0, 0); if (end <= now) end.setDate(end.getDate() + 1);
+    const min = Math.round((end - now) / 60000); if (min > 24 * 60) return null;
+    return [min, Math.max(0.04, Math.min(1, min / 720))];
+  }
+  _tm2LeftTxt(min) { return min >= 60 ? `noch ${Math.floor(min / 60)} h ${min % 60} min` : `noch ${min} min`; }
   /* ================= Tablet-Modus · Stufe 2: gemeinsames für Modulseiten ohne Scrollen =================
      Reiter in der Kopfzeile, Inhalt füllt genau die Resthöhe. Modul 1 (hier), 2 (12d4), 3 (12d5), 4 (12d6), 19 (12d7), 8 (12d8) sowie 14 und 16 (12d9).
      Anzeigen geht immer. Einstellungen ändern fragt nach der PIN, wenn das Tablet eine hat (2 Minuten frei). */
@@ -20973,7 +21096,8 @@ class FensterHeizungPanel extends HTMLElement {
       const th = (r.thermos || []).map((e) => st[e]).filter(Boolean), cur = th.map((x) => parseFloat(x.attributes.current_temperature)).filter(isFinite);
       const rt = this._rt(r, "show"), t = rt.sensor ? rt.t : cur.length ? cur.reduce((a, b) => a + b, 0) / cur.length : NaN, h = r.humEid && st[r.humEid] ? parseFloat(st[r.humEid].state) : NaN;
       const open = r.mode === "heizung_pausiert" || (r.windows || []).some((e) => st[e] && ["on", "open"].includes(st[e].state)), heat = th.some((x) => x.attributes.hvac_action === "heating");
-      return `<div class="mqtile ${r.id === T.room ? "own" : ""}"><small>${esc(r.name)}</small><b>${isFinite(t) ? num(t, 1) + "°" : "–"}</b>${isFinite(h) ? `<span class="${h > 70 ? "warn" : ""}">${num(h, 0)} %</span>` : ""}<em class="${open ? "pk" : heat ? "tl" : ""}">${open ? "🪟 offen" : heat ? "heizt" : ""}</em></div>`;
+      const hz = this._hzNew() && isFinite(t);   /* neue Optik: Kachel in Temperaturfarbe (12d2b) */
+      return `<div class="mqtile ${r.id === T.room ? "own" : ""}${hz ? " tc" : ""}"${hz ? ` style="--t:${this._tm2TC(t)}"` : ""}><small>${esc(r.name)}</small><b>${isFinite(t) ? num(t, 1) + "°" : "–"}</b>${isFinite(h) ? `<span class="${h > 70 ? "warn" : ""}"><i class="mqhb"><u style="width:${Math.max(0, Math.min(100, h)).toFixed(0)}%"></u></i>${num(h, 0)} %</span>` : ""}<em class="${open ? "pk" : heat ? "tl" : ""}">${open ? "🪟 offen" : heat ? "heizt" : ""}</em></div>`;
     };
     const extra = [];
     if (this._mqOn("hk") && S.hk && this._mqScope === "day") extra.push(`<div class="mqtile"><small>Heizung heute</small><b>${this._mqEur(S.hk.eur)}</b></div>`);

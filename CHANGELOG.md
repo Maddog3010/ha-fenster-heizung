@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n19] - 2026-12-18
+
+Tablet-Startseite in der neuen Optik: mehr Farbe und mehr Inhalt (Variante A „Szene + Daten“). Gilt für alle Module, nur im Tablet-Modus und nur in der neuen Optik. Die Handy-Startseite und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
+
+### Geändert
+- **Tablet · Modulkacheln:** Jede Kachel hat ihre Modulfarbe mit Szene oben (Symbol auf Farbverlauf mit Welle), großem Wert, Zeile darunter, Mini-Grafik (Balken bei Anteilen, sonst der Verlauf der letzten 24 Stunden) und einem Leuchtstrich unten. Der Zustand (gut, aktiv, Hinweis, Warnung) steht als Punkt in der Szene und als Farbe der Zeile. Module in Entwicklung sind gedämpft und gestreift. Module ohne eigene Farbe bekommen eine feste Farbe aus der Palette.
+- **Tablet · Räume oben (Sponsor Max):** Die Raumkacheln färben sich nach Temperatur (14 ° blau bis 22 ° orange), mit Feuchte-Balken und „heizt“ als Marke.
+- **Tablet · Hinweise:** Farbfläche nach Zustand, größeres Symbol. Bei amtlichen Warnungen zeigt ein Balken die Restzeit („noch 4 h 17 min“), wenn die Quelle ein „bis“-Ende nennt.
+- **Tablet · Mehr:** Die Modulkarten tragen ihr Symbol auf der Modulfarbe.
+- **Hochkant und kleine Bildschirme:** Die Kachel bleibt kompakt, Symbol links auf der Farbfläche, Text rechts.
+
+### Hinweise
+- Nach dem Update die Seite neu laden. Der Tagesbogen der Sonne aus der Vorschau ist noch nicht dabei.
+
 ## [2026.12.3n18] - 2026-12-18
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 9: neues Menü im Stil der 3D-Szene, ruhiger und weniger voll. Alle Funktionen und die Speicherung bleiben gleich. Es wird nichts geschaltet.

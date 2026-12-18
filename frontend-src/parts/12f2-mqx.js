@@ -307,7 +307,8 @@
       const th = (r.thermos || []).map((e) => st[e]).filter(Boolean), cur = th.map((x) => parseFloat(x.attributes.current_temperature)).filter(isFinite);
       const rt = this._rt(r, "show"), t = rt.sensor ? rt.t : cur.length ? cur.reduce((a, b) => a + b, 0) / cur.length : NaN, h = r.humEid && st[r.humEid] ? parseFloat(st[r.humEid].state) : NaN;
       const open = r.mode === "heizung_pausiert" || (r.windows || []).some((e) => st[e] && ["on", "open"].includes(st[e].state)), heat = th.some((x) => x.attributes.hvac_action === "heating");
-      return `<div class="mqtile ${r.id === T.room ? "own" : ""}"><small>${esc(r.name)}</small><b>${isFinite(t) ? num(t, 1) + "°" : "–"}</b>${isFinite(h) ? `<span class="${h > 70 ? "warn" : ""}">${num(h, 0)} %</span>` : ""}<em class="${open ? "pk" : heat ? "tl" : ""}">${open ? "🪟 offen" : heat ? "heizt" : ""}</em></div>`;
+      const hz = this._hzNew() && isFinite(t);   /* neue Optik: Kachel in Temperaturfarbe (12d2b) */
+      return `<div class="mqtile ${r.id === T.room ? "own" : ""}${hz ? " tc" : ""}"${hz ? ` style="--t:${this._tm2TC(t)}"` : ""}><small>${esc(r.name)}</small><b>${isFinite(t) ? num(t, 1) + "°" : "–"}</b>${isFinite(h) ? `<span class="${h > 70 ? "warn" : ""}"><i class="mqhb"><u style="width:${Math.max(0, Math.min(100, h)).toFixed(0)}%"></u></i>${num(h, 0)} %</span>` : ""}<em class="${open ? "pk" : heat ? "tl" : ""}">${open ? "🪟 offen" : heat ? "heizt" : ""}</em></div>`;
     };
     const extra = [];
     if (this._mqOn("hk") && S.hk && this._mqScope === "day") extra.push(`<div class="mqtile"><small>Heizung heute</small><b>${this._mqEur(S.hk.eur)}</b></div>`);
