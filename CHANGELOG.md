@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n36] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Wischen am Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Wischen am Rad:** Ein Wisch über das Rad öffnete die Seitenleiste von Home Assistant, statt das Rad zu drehen. Das Rad steht jetzt wie die Modulleiste auf der Ausnahmeliste, damit der Wisch beim Rad bleibt.
+
 ## [2026.12.3n35] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Korrekturen am Modul-Rad im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
