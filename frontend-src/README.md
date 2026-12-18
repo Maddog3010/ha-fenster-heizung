@@ -29,6 +29,7 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 05f-haus-szene, 05g-grundriss, 05h-zeitleiste | Modul 1: Haus-Szene, Grundriss & Bewegung, „Warum?“ als Zeitleiste |
 | 12m3b-grundriss-handy | Modul 0 · Handy-Ansicht (2026.11.4.1): Status-Leiste je Raum (Temperatur, Geräte, Melder, Lampen), Sonderfälle für kleine Räume; Werkzeugleiste fürs Handy steht in 12m2 (`_grNav`) |
 | 05i-modul3-optik, 05j-modul3-fluss, 05k-modul3-szene, 05m-modul3-diagramme | Modul 3 Neue Optik: Stufe 1 (Kacheln 2.0, Doppelring, Preis-Skala), Stufe 2 (Energiefluss HD, Hinweise mit Bild und Knopf), Stufe 3 (Energie-Szene im Banner, Mini-Szene Startseite), Stufe 4 (Preisband, gespiegelte Balken, Solar-Kalender, Kosten-Treppe, Sparschwein, Verteilungs-Ring) |
+| 03k2-stile-tablet-kacheln, 12d2b-tablet-kacheln | Tablet-Startseite Farb-Kacheln (nur next, 2026.12.3n19): Modulfarbe, Szene, Wert und Mini-Grafik je Kachel, Räume nach Temperatur (`_tm2TC`), Hinweise mit Restzeit; nur Tablet-Modus und neue Optik |
 | 05l-szenen-stile | Sponsor-Extra W7: Haus-Stile und Himmel-Themen für die Szenen in Modul 1 und 3 |
 | 06-ereignisse-raumoptionen | Ereignisse, Aktionen, Raumeinstellungen |
 | 07-assistent-diagnose | Einrichtungsassistent, Diagnose, Berichte |

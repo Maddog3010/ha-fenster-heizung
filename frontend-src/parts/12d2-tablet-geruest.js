@@ -105,6 +105,7 @@
   _tm2Tile(m) {
     let K = { z: "off", v: null, u: "", l1: "", o: {} };
     try { K = this._hzK(m) || K; } catch (_) { /* Modul noch nicht geladen */ }
+    if (this._hzNew()) return this._tm2TileNk(m, K);   /* Farb-Kachel (12d2b) */
     const hd = K.hd || (this._hzNew() ? this._hzHdFor(m) : "");
     const pic = this._hzNew() && K.pic ? K.pic : hd && this._hzNew() ? this._gx(hd, 52, K.o || {}) : ic(m.icon, 40);
     const val = K.v == null || K.z === "off" ? "" : `${esc(String(K.v))}${K.u ? ` ${esc(K.u)}` : ""}`;
@@ -122,8 +123,9 @@
       const back = h.k === "mu:back", ok = back || this._hzMu().some((x) => ["out", "today"].includes(x.state));
       if (ok) act = `<button class="tm2hb" data-act="${back ? "muxinall" : "muxdoneall"}">${ic("check", 18)}<span>${back ? "Wieder drin" : "Steht draußen"}</span></button>`;
     }
-    const tag = h.mod ? "button" : "div";
-    return `<div class="tm2h1 z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></${tag}>${act}</div>`;
+    const tag = h.mod ? "button" : "div", nw = this._hzNew(), L = nw ? this._tm2Left(h) : null;
+    const left = L ? `<span class="tm2hr" aria-hidden="true"><i style="width:${(L[1] * 100).toFixed(0)}%"></i></span><small class="tm2hl2">${this._tm2LeftTxt(L[0])}</small>` : "";
+    return `<div class="tm2h1${nw ? " nk" : ""} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
   }
   _tm2Start() {
     const nw = this._hzNew(), all = this._hzHints(), vis = nw ? this._hzVis(all) : all, cap = this._tm2Cap();
@@ -135,7 +137,7 @@
     /* Passen alle Module auf eine Seite, nutzen sie den Platz ganz */
     const cols = pt.pages > 1 ? cap.cols : Math.min(cap.cols, Math.max(2, Math.ceil(mods.length / (this._tm2Land() ? 2 : cap.rows)))), rows = pt.pages > 1 ? cap.rows : Math.max(1, Math.ceil(mods.length / cols));
     const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
-    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
+    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") + (nw && ph.pages < 2 && vis.length < cap.h ? this._tm2SunCard(vis) : "") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
     const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
     return this._hzWrap(`${strip || (this._s2On() ? this._s2Kopf(vis, true) : this._tm2Scene(vis))}${qa}${this._s2On() ? "" : this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
       <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
@@ -147,7 +149,8 @@
     const per = land ? (window.innerHeight < 720 ? 12 : 16) : window.innerHeight < 1000 ? 8 : 12, p = this._tm2Page("more", items.length, per);
     const card = (x) => {
       const m = L.find((y) => y.id === x.id) || {}, hd = this._hzNew() ? this._hzHdFor(m) : "", num0 = m.n || m.num0;
-      return `<button class="tm2m ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}" data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
+      const cc = this._hzNew() ? this._tm2Col(x.id === m.id ? m : { id: x.id }) : null;
+      return `<button class="tm2m${cc ? " nk" : ""} ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}"${cc ? ` style="--c1:${cc[0]};--c2:${cc[1]}"` : ""} data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
     };
     return `<div class="ov" data-act="close"></div><div class="sheet wide tm2all" role="dialog" aria-modal="true"><div class="sh"><div><b>Alle Module</b><span>Antippen zum Öffnen</span></div><button class="btn2 tm2ed" data-act="tmlock">${ic(this._tmMe().has_pin ? "lock" : "sliders", 18)} Leiste anpassen</button><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div data-sw="more"><div class="tm2mg">${items.slice(p.from, p.to).map(card).join("")}</div>${this._tm2Pager("more", p, "Module")}</div></div>`;
