@@ -182,6 +182,7 @@
   _tmAct(a, b) {
     const k = b.dataset.k, m = this._modal;
     if ((a === "tmgo" || a === "tmgomore") && k === "lg") { this._tm2FullOff(); this._modal = null; this._renderModal(); this._loOpen = true; this._lgPage = "start"; this._render(); this._spnLoad().then(() => this._render()); return; }
+    if (this._loOpen && (a === "tmgo" || a === "tmgomore" || a === "tmmore")) this._loOpen = false;
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
     if (this._tmxAct(a, b)) return;
     if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }

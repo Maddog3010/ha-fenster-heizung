@@ -65,9 +65,10 @@
       }).join("")}</nav>`;
     } finally { this._tm2LgFlag = false; }
     const mx = s.tier === "max", dev = s.state === "dev", land = this._tm2Land();
+    const nav = this._tm2Nav(land);   /* Leiste bleibt sichtbar, Lounge ist dort markiert */
     const sub = dev ? "Entwickler-Zugang · alle Extras und Max sind frei" : [mx ? "Sponsor Max" : "Sponsor", s.since ? "seit " + this._spnDate(s.since) : "", s.days != null ? `noch ${Math.max(0, s.days)} Tage` : ""].filter(Boolean).join(" · ");
     this._tm2LgFlag = true; const dsc = this._tm2WaDisc("heart", 46); this._tm2LgFlag = false;
-    return `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} tm2lg sz-${esc(this._tmC().size)}"><div class="tm2main">
+    return `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} tm2lg sz-${esc(this._tmC().size)}">${land ? nav : ""}<div class="tm2main">
       <header class="tmh tm2h tm2lgh${mx || dev ? " mx" : ""}" data-v="lg"><span class="tm2lgd">${dsc}</span><div class="tmht"><b>Sponsor-Lounge</b><span>${esc(sub)}</span></div>${this._tm2LgChips(s)}<button class="tm2lgdone" data-act="lgxback">${ic("check", 18)}<span>Fertig</span></button></header>
-      ${tabs}<div class="tmbody tm2lgb"><div class="sxw stow lgw lgv2 lgdesk tm2lgw">${inner}</div></div></div></div>`;
+      ${tabs}<div class="tmbody tm2lgb"><div class="sxw stow lgw lgv2 lgdesk tm2lgw">${inner}</div></div></div>${land ? "" : nav}</div>`;
   }
