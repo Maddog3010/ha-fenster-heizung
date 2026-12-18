@@ -20,6 +20,16 @@
     return `<span class="mrd" style="--c:${this._mrCol(m.id)};width:${sz}px;height:${sz}px">${x || ic(m.icon, Math.round(sz * .5))}</span>`;
   }
   _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
+  /* Meldungen rechts: die Hinweise der Startseite (_hzHints), wichtigste zuerst; zwei Rahmen, der Rest als „+ n weitere“ */
+  _mrMsgs(list) {
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const col = { bad: ["#ff6b5e", "255,107,94"], wa: ["#ffb020", "255,176,32"], in: ["#4da3ff", "77,163,255"] };
+    const fr = (h) => { const [c, rgb] = col[h.c] || ["#3ddc97", "61,220,151"], m = h.mod && list.find((x) => x.id === h.mod), lab = h.src || (m ? m.short : "Hinweis");
+      return `<button class="mrmf" style="--c:${c};--rgb:${rgb}" data-act="mdgo" data-k="${esc(m ? m.id : "st")}" title="${esc(String(h.t || "").replace(/<[^>]*>/g, ""))}"><span class="mrml">${esc(lab)}</span><span class="mrmt">${h.t || ""}</span></button>`; };
+    if (!H.length) return `<div class="mrok"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#3ddc97" stroke-width="2"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles ok</div>`;
+    const more = H.length > 2 ? `<button class="mrmore" data-act="mdgo" data-k="st">+ ${H.length - 2} weitere<svg width="9" height="12" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 2 L8 7 L2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
+    return H.slice(0, 2).map(fr).join("") + more;
+  }
   _mrOnBtn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
     return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
@@ -35,6 +45,12 @@
     const sr = this.shadowRoot; if (this._mrB || !sr) return; this._mrB = true;
     let x0 = null, y0 = 0;
     sr.addEventListener("touchstart", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+    sr.addEventListener("input", (e) => {
+      const t = e.target; if (!t || !t.classList || !t.classList.contains("mrq")) return;
+      this._mrQ = t.value; const q = t.value.trim().toLowerCase(), p = t.closest(".mrp"); if (!p) return;
+      p.querySelectorAll(".mrrow").forEach((r) => { r.hidden = !!q && !(r.dataset.s || "").includes(q) || (this._mrF === "fav" && !r.querySelector('.mrst[aria-pressed="true"]')); });
+      p.querySelectorAll(".mrcol").forEach((c) => { c.hidden = !c.querySelector(".mrrow:not([hidden])"); });
+    });
     sr.addEventListener("touchend", (e) => {
       if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
       if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.5) this._mrStep(dx < 0 ? 1 : -1);
@@ -48,17 +64,21 @@
       f = f.includes(k) ? f.filter((x) => x !== k) : [...f, k].slice(-3);
       this._mrSet("fh_mr_fav", f); this._render(); return true;
     }
+    if (a === "mdrflt") { this._mrF = b.dataset.k || "all"; this._render(); return true; }
     if (a === "mdroff") { try { localStorage.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
     if (a === "mdron") { try { localStorage.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
     return false;
   }
   _mrPanel(list, a) {
-    const C = this.constructor.MR_CATS, fav = this._mrFavs(list.map((m) => m.id)), by = {};
+    const C = this.constructor.MR_CATS, fav = this._mrFavs(list.map((m) => m.id)), by = {}, q = (this._mrQ || "").trim().toLowerCase(), F = this._mrF || "all";
+    let msg = []; try { msg = (this._hzHints() || []).map((h) => h.mod).filter(Boolean); } catch (_) { /* Hinweise noch nicht bereit */ }
+    const keep = (m) => (!q || (m.name + " " + m.short + " modul " + m.n).toLowerCase().includes(q)) && (F === "fav" ? fav.includes(m.id) : F === "msg" ? msg.includes(m.id) : true);
     list.forEach((m) => { const c = this._mrCat(m.id); (by[c] = by[c] || []).push(m); });
     const star = (on) => `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#f6c453" : "none"}" stroke="#f6c453" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-    const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}"><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n || m.num0 ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
-    const col = (c) => by[c] ? `<div class="mrcol" style="--c:${C[c][1]}"><div class="mrch"><i></i>${C[c][0]}</div>${by[c].map(row).join("")}</div>` : "";
-    return `<div class="mrp"><div class="mrph"><b>Alle Module</b><span>Stern setzt bis zu drei Favoriten, sie stehen links neben dem Rad.</span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div><div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div></div>`;
+    const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" data-s="${esc((m.name + " " + m.short + " modul " + m.n).toLowerCase())}" style="--c:${this._mrCol(m.id)}"${keep(m) ? "" : " hidden"}><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n || m.num0 ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
+    const col = (c) => by[c] ? `<div class="mrcol" style="--c:${C[c][1]}"${by[c].some(keep) ? "" : " hidden"}><div class="mrch"><i></i>${C[c][0]}</div>${by[c].map(row).join("")}</div>` : "";
+    const chip = (k, t) => `<button class="mrchp${F === k ? " on" : ""}" data-act="mdrflt" data-k="${k}" aria-pressed="${F === k}">${t}</button>`;
+    return `<div class="mrp"><div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div><div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
   }
   _mrBar() {
     const all = this._mdList(), list = all.filter((m) => !m.start), ids = list.map((m) => m.id), a = this._mdActive();
@@ -86,6 +106,6 @@
     const grp = (t, inner, cls) => inner ? `<div class="mrg ${cls || ""}"><div class="mrgl">${t}</div><div class="mrgm">${inner}</div></div>` : "";
     const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
     const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
-    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button><div class="mrex">${this._mrExtra()}</div></div>`;
+    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button>${this._mrMsgs(list)}</div>`;
     return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
   }
