@@ -9,7 +9,8 @@
     else if (this._tm2EnKeep) { Object.assign(E, this._tm2EnKeep); this._tm2EnKeep = null; }
   }
   _tm2Kwh(v) { return v == null ? "–" : num(v, v >= 100 ? 0 : v >= 10 ? 1 : 2); }
-  _tm2Tile4(label, value, unit, sub, color) { return `<div class="tm2sum" style="--a:${color}"><span>${label}</span><b>${value}${unit ? ` <small>${unit}</small>` : ""}</b><em>${sub || "&nbsp;"}</em></div>`; }
+  /* img: runde Scheibe rechts in der Kachel; bg: Szene über die ganze Kachel (Hausfluss, unten) */
+  _tm2Tile4(label, value, unit, sub, color, img, bg) { return `<div class="tm2sum${img ? " wi" : ""}${bg ? " d" : ""}" style="--a:${color}">${bg || ""}<span>${label}</span><b>${value}${unit ? ` <small>${unit}</small>` : ""}</b><em>${sub || "&nbsp;"}</em>${img ? `<span class="tm2ti">${img}</span>` : ""}</div>`; }
   _tm2Ring(pct, color = "#2dd4bf") {
     const r = 42, C = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
     return `<svg class="tm2ring" viewBox="0 0 100 100" role="img" aria-label="${pct == null ? "unbekannt" : `${Math.round(p)} Prozent`}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>${p > 0 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(p / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ""}<text x="50" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct == null ? "–" : `${Math.round(p)} %`}</text></svg>`;
@@ -40,17 +41,17 @@
     return `${this._tm2EnBar()}${tab === "hist" ? this._tm2EnHist() : this._tm2EnCost()}`;
   }
   _tm2EnNow(n) {
-    const V = this._tm2EnVals(), F = this._m3FlowOn() ? this._m3Flow(n) : null, big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
+    const V = this._tm2EnVals(), F = this._m3FlowOn() ? this._m3Flow(n, this._tm2On()) : null, big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
     const gas = this._gasOn() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="gas">${ic("flame", 16)}Gas</button>` : "";
     const s = V.sum || {}, kw = (x) => this._tm2Kwh(V.ok ? x : null);
     const tiles = [
-      this._tm2Tile4("Solar heute", kw(s.pv), "kWh", V.evq != null ? `${V.evq} % selbst genutzt` : "", "#fbbf24"),
-      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok ? `${num(V.buy, 2)} € Kosten` : "", "#f87171"),
-      this._tm2Tile4("Einspeisung", kw(s.exp), "kWh", V.ok ? `${num(V.sell, 2)} € Vergütung` : "", "#34d399"),
-      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok ? "heute im Haus" : "wird geladen", "#2dd4bf")].join("");
+      this._tm2Tile4("Solar heute", kw(s.pv), "kWh", V.evq != null ? `${V.evq} % selbst genutzt` : "", "#fbbf24", this._tm2Disc("solar", "#fbbf24", null, 58)),
+      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok ? `${num(V.buy, 2)} € Kosten` : "", "#f87171", this._tm2Disc("netz", "#f87171", null, 58)),
+      this._tm2Tile4("Einspeisung", kw(s.exp), "kWh", V.ok ? `${num(V.sell, 2)} € Vergütung` : "", "#34d399", this._tm2Disc("netz", "#34d399", null, 58)),
+      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok ? "heute im Haus" : "wird geladen", "#2dd4bf", this._tm2House(58))].join("");
     return `<div class="tm2enn"><div class="card tm2cc tm2flc"><div class="tm2sh"><span>${ic("sun", 18)}Energiefluss jetzt</span><span class="tm2shr">${gas}<button class="tm2mini" data-act="tm2x" data-k="en" data-s="tips">${ic("info", 16)}Hinweise</button>${big}</span></div>
       <div class="tm2flow">${F ? `${F.svg}${F.det}` : this._enFlow(n)}</div></div>
-      <div class="tm2ens"><div class="tm2sums two">${tiles}</div><div class="card tm2aut">${this._tm2Ring(V.aut)}<div><b>Autarkie heute</b><small>${V.ok && s.house > 0 ? `${this._tm2Kwh(Math.max(0, s.house - s.imp))} von ${this._tm2Kwh(s.house)} kWh ohne Netzbezug` : "wird berechnet"}</small>${V.ok ? `<em>+${num(V.saved, 2)} € gespart durch Solar</em>` : ""}</div></div></div></div>`;
+      <div class="tm2ens"><div class="tm2sums two">${tiles}</div><div class="card tm2aut">${this._tm2Ring(V.aut)}<div><b>Autarkie heute</b><small>${V.ok && s.house > 0 ? `${this._tm2Kwh(Math.max(0, s.house - s.imp))} von ${this._tm2Kwh(s.house)} kWh ohne Netzbezug` : "wird berechnet"}</small>${V.ok ? `<em>+${num(V.saved, 2)} € gespart durch Solar</em>` : ""}</div><span class="tm2ti">${this._tm2House(72)}</span></div></div></div>`;
   }
   _tm2EnBar() {
     const E = this._enState(), P = this._enPer();
@@ -63,10 +64,10 @@
     const pa = on && prev.house > 0 ? Math.round(Math.min(100, Math.max(0, (1 - prev.imp / prev.house) * 100))) : null;
     const kw = (x) => this._tm2Kwh(V.ok ? x : null);
     const tiles = [
-      this._tm2Tile4("Solar", kw(s.pv), "kWh", V.ok && prev ? cmp(s.pv, prev.pv) : "", "#fbbf24"),
-      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok && prev ? cmp(s.imp, prev.imp) : "", "#f87171"),
-      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok && prev ? cmp(s.house, prev.house) : "", "#2dd4bf"),
-      this._tm2Tile4("Autarkie", V.aut == null ? "–" : V.aut, "%", pa != null && V.aut != null ? `${V.aut >= pa ? "▲" : "▼"} ${Math.abs(V.aut - pa)} Punkte ${cl}` : "", "#a78bfa")].join("");
+      this._tm2Tile4("Solar", kw(s.pv), "kWh", V.ok && prev ? cmp(s.pv, prev.pv) : "", "#fbbf24", this._tm2Disc("solar", "#fbbf24", null, 52)),
+      this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok && prev ? cmp(s.imp, prev.imp) : "", "#f87171", this._tm2Disc("netz", "#f87171", null, 52)),
+      this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok && prev ? cmp(s.house, prev.house) : "", "#2dd4bf", this._tm2House(52)),
+      this._tm2Tile4("Autarkie", V.aut == null ? "–" : V.aut, "%", pa != null && V.aut != null ? `${V.aut >= pa ? "▲" : "▼"} ${Math.abs(V.aut - pa)} Punkte ${cl}` : "", "#a78bfa", this._tm2Disc("akku", "#a78bfa", V.aut == null ? null : V.aut, 52))].join("");
     const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? (this._m3On() && this._m3CalOn ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
     return `<div class="tm2stat tm2enh"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${title}</span></div><div class="tm2ch" data-tm2ch="en"></div></div><div class="tm2side4">${tiles}</div></div>`;
   }
@@ -101,7 +102,8 @@
         <small class="tm2note">Die Aufteilung auf Heizung und Warmwasser gibt es nur für heute.</small>`;
     }
     const pig = this._m3On() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>` : "";
-    return `<div class="tm2cost"><div class="card tm2cc"><div class="tm2sh"><span>${ic("total", 18)}Kosten und Vorteil</span>${pig}</div><div class="tm2water">${water}</div>
+    const gain = V.net >= 0, net = this._tm2On() ? `<div class="tm2net ${gain ? "g" : "r"}"><span>Unterm Strich${today ? " heute" : ""}</span><b>${gain ? "+" : "−"}${num(Math.abs(V.net), 2)} €</b><small>${gain ? "Vorteil durch Solar und Einspeisung" : "Mehrkosten durch Netzbezug"}</small></div>` : "";
+    return `<div class="tm2cost"><div class="card tm2cc"><div class="tm2sh"><span>${ic("total", 18)}Kosten und Vorteil</span>${pig}</div>${net}<div class="tm2water">${water}</div>
       <small class="tm2note">${num(V.price, 1)} ct/kWh Bezug · ${num(V.feed, 1)} ct/kWh Einspeisung${rm.length ? ` · Wärme gespart: ${num(dayK, 1)} kWh heute, ${num(monK, 1)} kWh im Monat` : ""}</small></div><div class="card tm2cc">${right}</div></div>`;
   }
   /* Fenster: Hinweise, Gas, Sparschwein */

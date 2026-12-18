@@ -2,6 +2,25 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n21] - 2026-12-18
+
+Weiter mit der neuen Optik im Tablet-Modus (Module 1, 3 und 19). Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
+
+### Geändert
+- **Tablet · Modul 19 Hausfluss:** Wallbox und Kühlschrank bekommen auch ein Bild (Ladesäule mit Leuchtring und Kabel, Kühlschrank mit kühlem Schein). Der Balken am unteren Kachelrand entfällt, der Stand steht in der Zeile.
+- **Tablet · Kopfband:** In Modul 1 zeigt das Band Ø innen, wie viele Räume heizen und offene Fenster, in Modul 3 Solar, Haus, Netz oder Einspeisung und den Akku (nur im Querformat).
+- **Tablet · Modul 3 Verlauf und Kosten:** Die Vergleichswerte tragen runde Scheiben. Bei den Kosten steht „Unterm Strich“ als große Karte oben, grün bei Vorteil, rot bei Mehrkosten.
+- **Tablet · Modul 1:** Das Raum-Fenster hat sein Kopfband in der Raumfarbe, die Summen in der Statistik tragen einen Farbverlauf.
+
+## [2026.12.3n20] - 2026-12-18
+
+Neue Optik im Tablet-Modus für die Module 1, 3 und 19: runde Bildscheiben, Bilder über die ganze Kachel und eine Temperaturskala. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
+
+### Geändert
+- **Tablet · Modul 3 Energie (Jetzt):** Im Energiefluss tragen Solar, Netz oder Einspeisung, Haus, Batterie, Heizung, Warmwasser und Auto runde Bildscheiben statt Symbolen (Ring bei der Batterie = Ladestand). Die vier Tageswerte haben je eine runde Scheibe, die Autarkie-Karte das Haus als Bild (Tag, Abend oder Nacht nach Uhrzeit).
+- **Tablet · Modul 19 Hausfluss (Jetzt):** Das Brett ist das der Computer-Ansicht (Quellen als Kreise, Verbraucher links und rechts, Leuchtlinien zum Haus). Jede Kachel mit bekannter Art (Solar, Netz, Akku, Auto, Waschmaschine, Boiler, Heizung, Wärmepumpe, Steckdose) hat ein Bild über die ganze Kachel, Auto, Akku und Waschmaschine mit passendem Füllstand. Die vier Summen unten tragen ein Bild (Sonne mit Modulen, Strommast, Haus am Abend, Münzen) und keine Mini-Diagramme mehr.
+- **Tablet · Modul 1 Fenster & Heizung:** Die Raumkacheln zeigen eine Skala von 14 bis 26 °C mit Ziel (Strich) und Ist (Punkt).
+
 ## [2026.12.3n19] - 2026-12-18
 
 Tablet-Startseite in der neuen Optik: mehr Farbe und mehr Inhalt (Variante A „Szene + Daten“). Gilt für alle Module, nur im Tablet-Modus und nur in der neuen Optik. Die Handy-Startseite und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.

@@ -159,13 +159,18 @@
     const id = esc(r.id);
     return `<div class="tm2pm ${cls}"><button data-act="tmt" data-id="${id}" data-d="-1" ${g.can ? "" : "disabled"} aria-label="${esc(r.name)} kälter">${ic("minus", 28)}</button><button data-act="tmt" data-id="${id}" data-d="1" ${g.can ? "" : "disabled"} aria-label="${esc(r.name)} wärmer">${ic("plus", 28)}</button></div>`;
   }
+  /* Skala 14 bis 26 °C: weißer Strich = Ziel, Punkt = Ist (neue Optik) */
+  _tm2Scale(cur, tgt, col) {
+    const p = (v) => (Math.min(26, Math.max(14, v)) - 14) / 12 * 100;
+    return `<span class="tm2sc" aria-hidden="true"><i class="tr"></i>${tgt != null ? `<i class="zt" style="left:${p(tgt).toFixed(0)}%"></i>` : ""}${cur != null ? `<i class="is" style="left:${p(cur).toFixed(0)}%;--k:${col}"></i>` : ""}</span>`;
+  }
   _tm2RoomTile(r) {
     const s = this._rkState(r), g = this._tm2Tgt(r), off = r.mode === "regelung_aus", id = esc(r.id);
     const facts = [s.cur != null ? `Ist ${num(s.cur, 1)} °C` : "", s.hum != null ? `${num(s.hum)} % Feuchte` : ""].filter(Boolean).join(" · ") || "Kein Messwert";
     const badge = `${htrOn(s.htr) ? `<i class="b" title="Elektroheizer läuft">${ic("bolt", 14)}</i>` : ""}${s.lfs.length ? `<i class="b" title="Entfeuchter steht hier">${ic("fan", 14)}</i>` : ""}`;
     return `<div class="tm2room k-${s.k}" style="--c:${s.col}"><button class="tm2ri" data-act="tm2room" data-id="${id}" aria-label="${esc(r.name)} öffnen">
       <span class="tm2rn"><span class="hti">${ic(s.anyOpen ? "windowOpen" : this._icon(r), 24)}</span><span><b>${esc(r.name)}</b><small>${esc(s.lab)}</small></span>${badge}</span>
-      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span>${this._tmVlv(r, "tm2vl")}</button>${this._tm2PM(r, g)}</div>`;
+      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span>${this._tm2On() && !off ? this._tm2Scale(s.cur, g.t, s.col) : ""}${this._tmVlv(r, "tm2vl")}</button>${this._tm2PM(r, g)}</div>`;
   }
   /* Ventilöffnung als schmaler Balken in der Raumkachel (nur wenn ein Thermostat sie meldet) */
   _tmVlv(r, cls) { const v = this._vlvRoom(r); return v == null ? "" : `<span class="${cls}" title="Ventilöffnung ${v} %"><span>Ventil ${v} %</span><i><b style="width:${v}%"></b></i></span>`; }
@@ -220,5 +225,5 @@
         <div class="tm2sec"><div class="tm2sh"><span>${ic("plan", 17)}Heizplan heute</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="plan" data-id="${id}">${lock || ic("pencil", 15)} Ändern</button>` : ""}</div>${plan}</div>
         <div class="tm2sec tm2whys"><div class="tm2sh"><span>${ic("info", 17)}Warum?</span><button class="tm2mini" data-act="why" data-id="${id}">Alle Gründe</button></div>${ev}</div></div></div>`;
     }
-    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm" role="dialog" aria-modal="true"><div class="sh"><span class="hti" style="color:${s.col}">${ic(this._icon(r), 30)}</span><div><b>${esc(r.name)}</b><span style="color:${s.col}">${esc(s.lab)}</span></div><div class="tm2tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="tm2rtab" data-k="${k}">${l}</button>`).join("")}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 22)}</button></div>${body}</div>`;
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm${this._tm2On() ? " nw" : ""}" style="--c:${s.col}" role="dialog" aria-modal="true"><div class="sh"><span class="hti" style="color:${s.col}">${ic(this._icon(r), 30)}</span><div><b>${esc(r.name)}</b><span style="color:${s.col}">${esc(s.lab)}</span></div><div class="tm2tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="tm2rtab" data-k="${k}">${l}</button>`).join("")}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 22)}</button></div>${body}</div>`;
   }
