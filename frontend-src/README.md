@@ -33,6 +33,7 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 02d-tablet-bilder-geraete | Tablet-Bilder für Modul 4 (nur next, 2026.12.3n22): Scheiben und hohe Kachel-Szenen je Geräteart (TM2GS), Hilfen `_tm2GsKey`, `_tm2GsDisc`, `_tm2GsTall` in 12d2c. |
 | 02e-tablet-bilder-solar-muell | Tablet-Bilder für Modul 16 und 17 (nur next, 2026.12.3n23): Himmel, Scheiben und Dächer (TM2SP), Tonnen, Scheiben und Straße (TM2MU), Hilfen in 12d2c. |
 | 02f-tablet-bilder-auto | Tablet-Bilder für Modul 8 (nur next, 2026.12.3n24): Scheiben und Szenen der Lademodi (TM2EV), Hilfen in 12d8. |
+| 02g-tablet-bilder-wetter-abrechnung | Tablet-Bilder für Modul 9 und 20 (nur next, 2026.12.3n25): Scheiben (TM2WA.disc), Warnkacheln (tile) und Spartenszenen (scn), Hilfen in 12da. |
 | 03k2-stile-tablet-kacheln, 12d2b-tablet-kacheln | Tablet-Startseite Farb-Kacheln (nur next, 2026.12.3n19): Modulfarbe, Szene, Wert und Mini-Grafik je Kachel, Räume nach Temperatur (`_tm2TC`), Hinweise mit Restzeit; nur Tablet-Modus und neue Optik |
 | 05l-szenen-stile | Sponsor-Extra W7: Haus-Stile und Himmel-Themen für die Szenen in Modul 1 und 3 |
 | 06-ereignisse-raumoptionen | Ereignisse, Aktionen, Raumeinstellungen |
