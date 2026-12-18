@@ -5,6 +5,10 @@
      im Glas-Stil der anderen Module. Handy, Rechner und „wie bisher“ bleiben unverändert; ohne Schlüssel bleibt der Sponsor-Bereich wie er ist. */
   static TM2LG_D = { lounge: "heart", heartGem: "heart", beta: "spark", coach: "sliders", crown: "crown", vote: "vote", chat: "chat", trophy: "trophy", palette2: "palette", gallery: "gallery", key: "key",
     bolt: "strom", forecast: "fc", pvRoof: "einsp", house: "house", sun: "sunrise", shield: "shield", thermo: "thermo", humidity: "wasser", euro: "euro", tvset: "tab", hourglass: "hourglass", roadmap: "road", sprout: "sprout", target: "target", link: "link" };
+  static TM2LG_XD = { ef: "strom", early: "fc", coach: "einsp", report: "doc", look: "palette", bilder: "gallery", brief: "sunrise", poster: "house", autopilot: "zaehler", waechter: "shield", woche: "fc", heizplan: "thermo", wk: "wasser", hk: "euro", tb: "tab", beta: "beta", supp: "chat", m0: "house" };
+  static TM2LG_XC = { ef: "#fbbf24", early: "#60a5fa", coach: "#34d399", report: "#2dd4bf", look: "#e879f9", bilder: "#38bdf8", brief: "#fbbf24", poster: "#f472b6", autopilot: "#2dd4bf", waechter: "#f87171", woche: "#60a5fa", heizplan: "#fb923c", wk: "#38bdf8", hk: "#fbbf24", tb: "#a78bfa", beta: "#34d399", supp: "#38bdf8", m0: "#2dd4bf" };
+  _tm2LgXD(id, ico) { return this.constructor.TM2LG_XD[id] || this.constructor.TM2LG_D[ico] || "sliders"; }
+  _tm2LgXC(id) { return this.constructor.TM2LG_XC[id] || "#a78bfa"; }
   _tm2LgOn(s) { return !!(s && s.active && this._tmOn() && this._tm2On()); }
   /* Während die Lounge im Tablet-Rahmen gezeichnet wird, kommen die Symbole der Lounge als runde Scheiben */
   _tm2LgGx(k, s) { const d = this._tm2LgFlag && this.constructor.TM2LG_D[k]; return d ? this._tm2WaDisc(d, Math.round(Math.max(26, s * 1.2))) : null; }

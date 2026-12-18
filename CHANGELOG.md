@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n27] - 2026-12-18
+
+Sponsor-Lounge im Tablet-Modus: Seiten näher an der Vorschau. Gilt nur im Tablet-Modus mit neuer Optik. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Tablet · Sponsor-Lounge:** Extras als farbige Kacheln mit eigenem Bild je Extra (drei Spalten bei Sponsor, vier bei Max), Zeitleiste mit Bildern je Kanal, „Deine Wirkung“ in einer Reihe, Erfolge als Raster mit sechs Spalten, Wunsch-Board und Wünsche als Karten, Meine Bilder mit Raster links und Ansicht rechts, rundere Auswahl-Knöpfe und Filter in Rosé und Gold, größere Tippflächen.
+
 ## [2026.12.3n26] - 2026-12-18
 
 Sponsor-Lounge als Tablet-Modul in der neuen Optik. Gilt nur im Tablet-Modus mit neuer Optik und nur mit freigeschalteter Lounge. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
