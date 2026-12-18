@@ -111,17 +111,19 @@
       e.preventDefault(); const k = t.dataset.k; this._mrMove(k, e.key === "ArrowLeft" ? -1 : 1);
       requestAnimationFrame(() => { const n = this.shadowRoot && this.shadowRoot.querySelector(`.mrfv[data-k="${k}"]`); if (n) n.focus(); });
     });
-    sr.addEventListener("touchstart", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+    /* Wischen über das Rad: Zeiger-Ereignisse statt Touch (auf dem iPad meldet Safari sonst touchcancel). Der Klick danach wird geschluckt. */
+    sr.addEventListener("pointerdown", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.isPrimary ? e.clientX : null; y0 = e.clientY; });
     sr.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList || !t.classList.contains("mrq")) return;
       this._mrQ = t.value; const q = t.value.trim().toLowerCase(), p = t.closest(".mrp"); if (!p) return;
       p.querySelectorAll(".mrrow").forEach((r) => { r.hidden = !!q && !(r.dataset.s || "").includes(q) || (this._mrF === "fav" && !r.querySelector('.mrst[aria-pressed="true"]')); });
       p.querySelectorAll(".mrcol").forEach((c) => { c.hidden = !c.querySelector(".mrrow:not([hidden])"); });
     });
-    sr.addEventListener("touchend", (e) => {
-      if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.5) this._mrStep(dx < 0 ? 1 : -1);
-    }, { passive: true });
+    const swEnd = (e) => {
+      if (x0 == null) return; const dx = e.clientX - x0, dy = Math.abs(e.clientY - y0); x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.5) { this._mrLPt = Date.now(); this._mrStep(dx < 0 ? 1 : -1); }
+    };
+    sr.addEventListener("pointerup", swEnd); sr.addEventListener("pointercancel", () => { x0 = null; });
   }
   _mrAct(a, b) {
     if (a === "mdrall") { this._mrAllOpen = !this._mrAllOpen; this._render(); return true; }

@@ -62,8 +62,11 @@ const CSS_MR = `
 .mrc1,.mrc2{height:36px;padding:0 16px;border-radius:999px;font-weight:800;font-size:.8rem;cursor:pointer}
 .mrc1{border:0;background:var(--c);color:#0b1214}.mrc2{border:1.5px solid var(--line);background:none;color:var(--primary-text-color)}
 .mri,.mrm,.mrrb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.bar.mrin{flex-wrap:wrap;position:relative;padding-bottom:4px}
-.bar.mrin>.mrw{flex:0 0 100%;max-width:none;margin:2px 0 0;padding:0}
+.bar.mrin{flex-wrap:wrap;padding-bottom:2px}
+.bar.mrin .hzbk{display:none}
+.bar.mrin .mrc{zoom:.82;touch-action:pan-y}
+.bar.mrin .mrl{zoom:.9}
+.bar.mrin>.mrw{flex:0 0 100%;max-width:none;margin:0;padding:0}
 .bar.mrin .mrx{padding-top:2px}
 .bar .mrall.mrhd2{height:auto;border-width:1.5px}
 @media (max-width:1000px){.mrl{display:none}.mrw{justify-content:center}}
