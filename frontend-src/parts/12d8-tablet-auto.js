@@ -4,6 +4,15 @@
   _tm2Shows(id) { return !!(this._tmOn && this._tmOn() && this._tm2On() && !this._tmSleep && this._tmV() === id); }
   /* Ganze Modulseite (mit Scrollen) wieder schließen, sobald man das Modul verlässt – danach gilt wieder die PIN */
   _tm2FullOff() { if (this._tm2On()) { this._evWallFull = false; this._tm2AbExit(); } }
+  /* Scheiben und Szenen (Bilder in TM2EV, 02f) */
+  _tm2EvDisc(k, size = 52) {
+    const c = TM2EV.col[k] || "#60a5fa", b = TM2EV.bg[k] || TM2EV.bg.car;
+    return `<svg class="tm2dsc" viewBox="-31 -31 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(`<defs><linearGradient id="eb§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b[0]}"/><stop offset="1" stop-color="${b[1]}"/></linearGradient><clipPath id="ec§"><circle r="26"/></clipPath></defs><circle r="26" fill="url(#eb§)"/><g clip-path="url(#ec§)"><g transform="scale(.95)">${TM2EV.ic[k]}</g></g><circle r="27.6" fill="none" stroke="${c}" stroke-width="3.4" opacity=".9"/>`)}</svg>`;
+  }
+  _tm2EvScn(k) {
+    const sk = TM2EV.sky[k];
+    return `<svg class="tm2evs" viewBox="0 0 300 124" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(`<defs><linearGradient id="ms§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient><linearGradient id="ml§" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#080a0e" stop-opacity=".9"/><stop offset=".5" stop-color="#080a0e" stop-opacity=".5"/><stop offset=".85" stop-color="#080a0e" stop-opacity="0"/></linearGradient></defs><rect width="300" height="124" fill="url(#ms§)"/>${TM2EV.scn[k]}<path d="M0 112 H300 V124 H0Z" fill="#0f172a" opacity=".6"/><rect width="300" height="124" fill="url(#ml§)"/>`)}</svg>`;
+  }
   _tm2EvLine(d, N) {
     if (!N.wbOn) return d.charging ? `Lädt${d.power != null ? ` mit ${num(d.power / 1000, 1)} kW` : ""}` : d.plugged ? "Angesteckt" : d.range != null ? `Reichweite ${num(d.range, 0)} km` : "Nicht angesteckt";
     if (!N.sn.ok) return this._wbD ? "Wallbox nicht erreichbar" : "Wird geladen";
@@ -60,15 +69,15 @@
   }
   _tm2EvCharge(d) {
     const N = this._evNow(d), c = N.c, sn = N.sn, adm = this._admin(), q = sn.quick && sn.quick.k;
-    const M = [["off", "Aus", "plug"], ["pv", "Sonne", "sun"], ["minpv", "Sonne + Netz", "grid"], ["now", "Voll", "bolt"]];
-    const Q = [["h1", "1 Stunde voll", "bolt"], ["goal", "Bis zum Ziel", "battery"], ["sun", "Heute nur Sonne", "sun"]];
+    const M = [["off", "Aus", "off", "lädt nicht", "#94a3b8"], ["pv", "Sonne", "sun", "nur Überschuss", "#fbbf24"], ["minpv", "Sonne + Netz", "mix", "Rest aus dem Netz", "#2dd4bf"], ["now", "Voll", "full", "so schnell es geht", "#f97316"]];
+    const Q = [["h1", "1 Stunde voll", "h1"], ["goal", "Bis zum Ziel", "goal"], ["sun", "Heute nur Sonne", "sonly"]];
     const can = adm && c.enabled && !c.planOn, vs = c.vehicles || [], warn = this._tm2EvWarn(d, N), price = this._evPriceChip();
     const who = vs.length > 1 || sn.who_set ? `<button class="tm2mini" data-act="tm2x" data-k="ev" data-id="who">${ic("car", 16)}${esc(sn.who_set === "guest" ? "Gastfahrzeug" : sn.who && sn.who.kind === "guest" ? "Gast lädt" : d.veh ? d.veh.name : "Wer lädt?")}</button>` : "";
     const over = `${warn ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(warn)}</span></div>` : ""}<div class="tm2evtr">${price}${who}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="set" aria-label="Fahrzeuge und Wallbox">${ic("lock", 16)}Fahrzeuge &amp; Wallbox</button>` : ""}</div>`;
-    const modes = `<div class="tm2evm">${M.map(([k, t, g]) => `<button class="${N.mode === k ? "sel" : ""}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${can ? "" : "disabled"}>${this._gx(g, 40, { on: N.mode === k ? 1 : 0 })}<b>${t}</b></button>`).join("")}</div>`;
+    const modes = `<div class="tm2evm">${M.map(([k, t, g, sub, kc]) => `<button class="${N.mode === k ? "sel" : ""}" style="--k:${kc}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${can ? "" : "disabled"}>${this._tm2EvScn(g)}<b>${t}</b><small>${sub}</small>${this._tm2EvDisc(g, 52)}</button>`).join("")}</div>`;
     const min = sn.quick && sn.quick.until ? Math.max(1, Math.ceil((sn.quick.until * 1000 - Date.now()) / 6e4)) : 0;
-    const quick = q ? `<div class="tm2evq on">${this._gx("bolt", 30, { on: 1 })}<span><b>Schnellstart läuft: ${esc((Q.find((x) => x[0] === q) || ["", ""])[1])}</b><small>${q === "h1" ? `noch ${min} Minuten` : q === "goal" ? "bis zum Ladelimit oder zum Abstecken" : "bis Mitternacht, nur mit Überschuss"}</small></span><button class="stop" data-act="wbxq" data-k="" ${adm ? "" : "disabled"}>Stopp</button></div>`
-      : `<div class="tm2evq">${Q.map(([k, t, g]) => `<button data-act="wbxq" data-k="${k}" ${adm && c.enabled ? "" : "disabled"}>${this._gx(g, 28)}<b>${t}</b></button>`).join("")}</div>`;
+    const quick = q ? `<div class="tm2evq on">${this._tm2EvDisc(q === "h1" ? "h1" : q === "goal" ? "goal" : "sonly", 40)}<span><b>Schnellstart läuft: ${esc((Q.find((x) => x[0] === q) || ["", ""])[1])}</b><small>${q === "h1" ? `noch ${min} Minuten` : q === "goal" ? "bis zum Ladelimit oder zum Abstecken" : "bis Mitternacht, nur mit Überschuss"}</small></span><button class="stop" data-act="wbxq" data-k="" ${adm ? "" : "disabled"}>Stopp</button></div>`
+      : `<div class="tm2evq">${Q.map(([k, t, g]) => `<button style="--k:${TM2EV.col[g]}" data-act="wbxq" data-k="${k}" ${adm && c.enabled ? "" : "disabled"}>${this._tm2EvDisc(g, 36)}<b>${t}</b></button>`).join("")}</div>`;
     const why = c.planOn ? "Die Planung steuert gerade die Wallbox" : "";
     return `${this._tm2EvScene(d, N, over)}${this._tm2EvSur(d, N)}
       <div class="tm2lbl">Wie soll geladen werden?${why ? `<em>${why}</em>` : ""}</div>${modes}
@@ -78,10 +87,10 @@
   _tm2EvPlain(d) {
     const N = this._evNow(d);
     const tiles = [
-      this._tm2Tile4("Ladestand", N.soc != null ? num(N.soc, 0) : "–", N.soc != null ? "%" : "", N.soc != null ? (d.est ? "geschätzt" : "laut Fahrzeug") : "kein Sensor", "#34d399"),
-      this._tm2Tile4("Reichweite", d.range != null ? num(d.range, 0) : "–", d.range != null ? "km" : "", d.range != null ? "laut Fahrzeug" : "kein Sensor", "#60a5fa"),
-      this._tm2Tile4("Kilometerstand", d.odo != null ? num(d.odo, 0) : "–", d.odo != null ? "km" : "", d.odo != null ? "gesamt" : "kein Sensor", "#a78bfa"),
-      this._tm2Tile4("Ladeleistung", d.power != null ? num(d.power / 1000, 1) : "–", d.power != null ? "kW" : "", esc(this._tm2EvLine(d, N)), "#fbbf24")].join("");
+      this._tm2Tile4("Ladestand", N.soc != null ? num(N.soc, 0) : "–", N.soc != null ? "%" : "", N.soc != null ? (d.est ? "geschätzt" : "laut Fahrzeug") : "kein Sensor", "#34d399", this._tm2EvDisc("goal", 58)),
+      this._tm2Tile4("Reichweite", d.range != null ? num(d.range, 0) : "–", d.range != null ? "km" : "", d.range != null ? "laut Fahrzeug" : "kein Sensor", "#60a5fa", this._tm2EvDisc("road", 58)),
+      this._tm2Tile4("Kilometerstand", d.odo != null ? num(d.odo, 0) : "–", d.odo != null ? "km" : "", d.odo != null ? "gesamt" : "kein Sensor", "#a78bfa", this._tm2EvDisc("car", 58)),
+      this._tm2Tile4("Ladeleistung", d.power != null ? num(d.power / 1000, 1) : "–", d.power != null ? "kW" : "", esc(this._tm2EvLine(d, N)), "#fbbf24", this._tm2EvDisc("full", 58))].join("");
     return `${this._tm2EvScene(d, N)}<div class="tm2sums">${tiles}</div>`;
   }
   /* ---------- Planung ---------- */
@@ -98,20 +107,50 @@
     return bins;
   }
   _tm2EvPlanChart(box, w, h) {
-    const bins = this._tm2EvHours(), PL = ((this._wbFcD && this._wbFcD.data) || {}).plan || {};
-    const mx = Math.max(1, ...bins.map((b) => b.sun + b.net)) * 1.15, step = enStep(mx), top = Math.ceil(mx / step) * step;
-    const x0 = 40, x1 = w - 6, y0 = 22, y1 = h - 22, bw = (x1 - x0) / 24, bar = Math.max(4, Math.min(30, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
-    let g = `<text x="${x0 - 8}" y="12" class="tm2ax" text-anchor="end">kWh</text>`;
+    const bins = this._tm2EvHours(), F = (this._wbFcD && this._wbFcD.data) || {}, PL = F.plan || {}, H = F.hours || [];
+    const mx = Math.max(1, ...bins.map((b) => b.sun + b.net)) * 1.2, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const rich = h >= 210, bw0 = (w - 40 - 64) / 24, wide = bw0 >= 22;
+    const x0 = 44, x1 = w - 64, y0 = rich ? 30 : 22, y1 = h - (rich ? (wide ? 62 : 40) : 22), bw = (x1 - x0) / 24, bar = Math.max(4, Math.min(28, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
+    const hp = {}; H.forEach((x) => { const t = new Date(x.t), k = Math.floor((t.getTime() - bins[0].t.getTime()) / 36e5); if (k >= 0 && k < 24 && x.price != null && hp[k] == null) hp[k] = x.price; });
+    const pv = {}; H.forEach((x) => { const k = Math.floor((new Date(x.t).getTime() - bins[0].t.getTime()) / 36e5); if (k >= 0 && k < 24) pv[k] = Math.max(pv[k] || 0, x.pv || 0); });
+    const pr = Object.values(hp), lo = Math.min(...pr), hi = Math.max(...pr), pcol = (v) => { const q = hi - lo < 0.5 ? 0.5 : (v - lo) / (hi - lo); return q < 0.34 ? "#34d399" : q < 0.67 ? "#fbbf24" : "#f87171"; };
+    let g = `<defs><linearGradient id="cs§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient><linearGradient id="cn§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient><pattern id="hp§" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V6" stroke="#042f2e" stroke-opacity=".35" stroke-width="2"/></pattern><filter id="cg§" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs>`;
+    /* Tag und Nacht */
+    if (rich) bins.forEach((b, i) => { const hr = b.t.getHours(), day = (pv[i] || 0) > 0.05, night = !day && (hr >= 21 || hr < 6); if (day || night) g += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0 - 8}" width="${bw.toFixed(1)}" height="${y1 - y0 + 8}" fill="${day ? "#fbbf24" : "#6366f1"}" opacity="${day ? 0.09 : 0.14}"/>`; });
+    g += `<text x="${x0 - 8}" y="${rich ? y0 - 14 : 12}" class="tm2ax" text-anchor="end">kWh</text>`;
     for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
-    const every = bw < 24 ? 6 : 3;
+    const every = bw < 24 ? 6 : 3, soc0 = PL.soc, soc1 = PL.target, haveSoc = rich && PL.ok && PL.plan && PL.plan.kwh > 0 && soc0 != null && soc1 != null && soc1 > soc0;
+    const SOC = (p) => y1 - (p - soc0) / (soc1 - soc0) * (y1 - y0);
+    let cum = 0, last = -1, pts = [], peak = -1, pk = 0;
     const bars = bins.map((b, i) => {
-      const x = x0 + i * bw + (bw - bar) / 2, tot = b.sun + b.net, hr = b.t.getHours();
-      const r = (from, to, col) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="4" fill="${col}"><title>${hr} Uhr · ${num(tot, 1)} kWh</title></rect>` : "");
-      return r(0, b.sun, "#fbbf24") + r(b.sun, tot, "#2dd4bf") + (hr % every === 0 ? `<text x="${(x0 + i * bw + bw / 2).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${String(hr).padStart(2, "0")}</text>` : "");
+      const cx = x0 + i * bw + bw / 2, x = cx - bar / 2, tot = b.sun + b.net, hr = b.t.getHours();
+      if (tot > pk) { pk = tot; peak = i; }
+      cum += tot; if (tot > 0.01) last = i; if (haveSoc) pts.push([cx, SOC(Math.min(soc1, soc0 + cum / PL.plan.kwh * (soc1 - soc0))), tot > 0.01]);
+      const r = (from, to, fill, hatch) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="5" fill="${rich ? `url(#${fill}§)` : fill}"><title>${hr} Uhr · ${num(tot, 1)} kWh</title></rect>${rich && hatch ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="5" fill="url(#hp§)"/>` : ""}` : "");
+      let o = rich && tot > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(tot).toFixed(1)}" width="${bar.toFixed(1)}" height="${(Y(0) - Y(tot)).toFixed(1)}" rx="5" fill="${b.sun >= b.net ? "#fbbf24" : "#2dd4bf"}" opacity=".35" filter="url(#cg§)"/>` : "";
+      o += r(0, b.sun, rich ? "cs" : "#fbbf24", false) + r(b.sun, tot, rich ? "cn" : "#2dd4bf", true);
+      if (rich && tot > 0.01 && wide) o += `<text x="${cx.toFixed(1)}" y="${(Y(tot) - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${num(tot, 1)}</text>`;
+      if (rich && wide) o += b.sun > 0.01 ? `<circle cx="${cx.toFixed(1)}" cy="${y1 + 12}" r="3.4" fill="#fbbf24"/>` : b.net > 0.01 ? `<path transform="translate(${cx.toFixed(1)},${y1 + 12}) scale(.5)" d="M3 -9 L-6 2 H-1 L-3 9 L6 -2 H1Z" fill="#2dd4bf"/>` : "";
+      if (hr % every === 0 || (rich && wide)) o += `<text x="${cx.toFixed(1)}" y="${rich ? y1 + 28 : h - 5}" class="tm2ax" text-anchor="middle">${String(hr).padStart(2, "0")}</text>`;
+      if (rich && wide && hp[i] != null) { const c = pcol(hp[i]); o += `<rect x="${x.toFixed(1)}" y="${y1 + 36}" width="${bar.toFixed(1)}" height="17" rx="5" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".7"/><text x="${cx.toFixed(1)}" y="${y1 + 48}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${c}">${Math.round(hp[i])}</text>`; }
+      return o;
     }).join("");
+    if (rich && wide) g += `<text x="${x0 - 8}" y="${y1 + 48}" class="tm2ax" text-anchor="end">ct</text>`;
+    const pill = (x, y, t, bg, fg, anchor = "middle") => { const wd = t.length * 6.3 + 18, xl = Math.max(2, Math.min(w - wd - 2, anchor === "end" ? x - wd : anchor === "start" ? x : x - wd / 2)); return `<rect x="${xl.toFixed(1)}" y="${y}" width="${wd.toFixed(1)}" height="17" rx="8.5" fill="${bg}"/><text x="${(xl + wd / 2).toFixed(1)}" y="${y + 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${fg}">${t}</text>`; };
+    let line = "";
+    if (haveSoc && pts.length) {
+      for (let p = Math.ceil(soc0 / 4) * 4; p <= soc1 + 0.01; p += 4) line += `<text x="${x1 + 8}" y="${(SOC(p) + 4).toFixed(1)}" font-size="10.5" fill="#34d399">${p} %</text>`;
+      line += `<text x="${x1 + 8}" y="${y0 - 14}" font-size="10" fill="#34d399">Ladestand</text><polyline points="${[[x0, SOC(soc0)]].concat(pts.map((q) => [q[0], q[1]])).map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ")}" fill="none" stroke="#34d399" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` + pts.filter((q) => q[2]).map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.4" fill="#052e16" stroke="#6ee7b7" stroke-width="2"/>`).join("");
+      if (last >= 0 && !(PL.left > 0.05)) line += pill(pts[last][0], pts[last][1] + 10, `Ziel ${soc1} % erreicht`, "#064e3b", "#a7f3d0");
+    }
+    let marks = "";
+    if (rich) {
+      marks += `<line x1="${x0 + 2}" x2="${x0 + 2}" y1="${y0 - 4}" y2="${y1}" stroke="#60a5fa" stroke-width="2"/>` + pill(x0 - 2, y0 - 22, "jetzt", "#1d4ed8", "#dbeafe", "start");
+      if (peak >= 0 && pk > 0.05 && wide) marks += pill(x0 + peak * bw + bw / 2, Math.max(2, Y(pk) - 32), `Spitze ${num(pk, 1)} kWh`, "#78350f", "#fde68a");
+    }
     const dl = PL.deadline ? new Date(PL.deadline) : null, k = dl ? (dl.getTime() - bins[0].t.getTime()) / 36e5 : -1, dx = k > 0 && k < 24 ? x0 + k * bw : null;
-    const dep = dx != null ? `<line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="${y0 - 6}" y2="${y1}" class="tm2dl"/><text x="${(dx + (dx > w - 120 ? -6 : 6)).toFixed(1)}" y="${y0 + 6}" class="tm2ax b" text-anchor="${dx > w - 120 ? "end" : "start"}">Abfahrt ${dl.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</text>` : "";
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geplante Ladung je Stunde, Sonne und günstiges Netz">${g}${bars}${dep}</svg>`;
+    const dep = dx != null ? `<line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="${y0 - 6}" y2="${y1}" ${rich ? 'stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"' : 'class="tm2dl"'}/>` + (rich ? pill(dx + 4, y0 - 24, `Abfahrt ${dl.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`, "#7f1d1d", "#fecaca", dx > w - 150 ? "end" : "start") : `<text x="${(dx + (dx > w - 120 ? -6 : 6)).toFixed(1)}" y="${y0 + 6}" class="tm2ax b" text-anchor="${dx > w - 120 ? "end" : "start"}">Abfahrt ${dl.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</text>`) : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geplante Ladung je Stunde, Sonne und günstiges Netz">${this._tm2Uid(g + bars + line + marks + dep)}</svg>`;
   }
   _tm2EvPlan(d) {
     this._wbFcLoad();
@@ -125,11 +164,11 @@
     const sh = PL.plan.kwh > 0 ? PL.plan.pv / PL.plan.kwh * 100 : 0, none = PL.need <= 0.05;
     const note = PL.day_ok === false ? "An diesem Tag gilt keine Abfahrt" : c.planOn ? "Planung steuert die Wallbox" : PL.cal ? "Planung steuert für den Termin" : "Plan wird nur angezeigt";
     const tiles = [
-      this._tm2Tile4("Bis zum Ziel", num(PL.plan.kwh, 1), "kWh", none ? "Ziel schon erreicht" : PL.left > 0.05 ? `${num(PL.left, 1)} kWh fehlen im Plan` : `von ${num(PL.soc, 0)} auf ${PL.target} %`, "#34d399"),
-      this._tm2Tile4("Abfahrt", esc(PL.until || c.planTime || "–"), "", PL.cal ? "aus dem Kalender" : PL.own ? `${esc(PL.veh)}` : "eingestellt", "#60a5fa"),
-      this._tm2Tile4("Davon Sonne", num(PL.plan.pv, 1), "kWh", `${num(sh, 0)} %`, "#fbbf24"),
-      this._tm2Tile4("Kosten", `ca. ${num(PL.plan.cost, 2)} €`, "", strat, "#f87171")].join("");
-    return `<div class="card tm2cc tm2evpl"><div class="tm2sh"><span>${ic("plan", 18)}Plan für die nächsten 24 Stunden</span><span class="tm2shr"><span class="tm2legend"><i style="background:#fbbf24"></i>Sonne <i style="background:#2dd4bf"></i>günstiges Netz</span>${edit}</span></div>
+      this._tm2Tile4("Bis zum Ziel", num(PL.plan.kwh, 1), "kWh", none ? "Ziel schon erreicht" : PL.left > 0.05 ? `${num(PL.left, 1)} kWh fehlen im Plan` : `von ${num(PL.soc, 0)} auf ${PL.target} %`, "#34d399", this._tm2EvDisc("goal", 58)),
+      this._tm2Tile4("Abfahrt", esc(PL.until || c.planTime || "–"), "", PL.cal ? "aus dem Kalender" : PL.own ? `${esc(PL.veh)}` : "eingestellt", "#60a5fa", this._tm2EvDisc("car", 58)),
+      this._tm2Tile4("Davon Sonne", num(PL.plan.pv, 1), "kWh", `${num(sh, 0)} %`, "#fbbf24", this._tm2EvDisc("sun", 58)),
+      this._tm2Tile4("Kosten", `ca. ${num(PL.plan.cost, 2)} €`, "", strat, "#f87171", this._tm2EvDisc("euro", 58))].join("");
+    return `<div class="card tm2cc tm2evpl"><div class="tm2sh"><span>${ic("plan", 18)}Plan für die nächsten 24 Stunden</span><span class="tm2shr"><span class="tm2legend"><i style="background:#fbbf24"></i>Sonne <i style="background:#2dd4bf"></i>günstiges Netz <i style="background:#34d399"></i>Ladestand</span>${edit}</span></div>
       <small class="tm2note">${esc(note)}${PL.veh ? ` · ${esc(PL.veh)}` : ""}</small><div class="tm2ch" data-tm2ch="evplan"></div></div><div class="tm2sums">${tiles}</div>`;
   }
   /* ---------- Statistik ---------- */
@@ -143,17 +182,28 @@
   _tm2EvStatChart(box, w, h) {
     const D = (this._wbStD && this._wbStD.data) || {}, S = this._evSt(), R = this._evRange(S.per, S.at), slots = this._tm2EvSlots(D, S, R);
     if (!slots.some((s) => s.pv + s.grid > 0.05)) { box.innerHTML = `<div class="tm2none">${ic("car", 40)}<div>In diesem Zeitraum wurde nicht geladen.</div></div>`; return; }
-    const mx = Math.max(1, ...slots.map((s) => s.pv + s.grid)) * 1.1, step = enStep(mx), top = Math.ceil(mx / step) * step;
-    const x0 = 40, x1 = w - 6, y0 = 18, y1 = h - 22, bw = (x1 - x0) / slots.length, bar = Math.max(4, Math.min(46, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
-    let g = `<text x="${x0 - 8}" y="11" class="tm2ax" text-anchor="end">kWh</text>`;
+    const mx = Math.max(1, ...slots.map((s) => s.pv + s.grid)) * 1.18, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const rich = h >= 210, x0 = 44, x1 = w - 8, y0 = rich ? 30 : 18, y1 = h - (rich ? 50 : 22), bw = (x1 - x0) / slots.length, bar = Math.max(4, Math.min(46, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
+    const tots = slots.map((s) => s.pv + s.grid), act = tots.filter((t) => t > 0.05), avg = act.reduce((a, b) => a + b, 0) / (act.length || 1), best = Math.max(...tots), today = new Date(); today.setHours(0, 0, 0, 0);
+    let g = `<defs><linearGradient id="ss§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient><linearGradient id="sn§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><text x="${x0 - 8}" y="${rich ? y0 - 14 : 11}" class="tm2ax" text-anchor="end">kWh</text>`;
     for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
-    const every = Math.max(1, Math.ceil(26 / bw));
+    const every = Math.max(1, Math.ceil(26 / bw)), WD = ["S", "M", "D", "M", "D", "F", "S"], lab = bw >= 20;
     const bars = slots.map((s, i) => {
-      const x = x0 + i * bw + (bw - bar) / 2, tot = s.pv + s.grid;
-      const r = (from, to, col) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="4" fill="${col}"/>` : "");
-      return `<g ${s.go ? `data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}" style="cursor:pointer"` : ""}><title>${esc(s.l)}: ${num(tot, 1)} kWh</title><rect x="${(x0 + i * bw).toFixed(1)}" y="${y0}" width="${bw.toFixed(1)}" height="${y1 - y0}" fill="transparent"/>${r(0, s.pv, "#2dd4bf")}${r(s.pv, tot, "#f59e0b")}${i % every === 0 ? `<text x="${(x + bar / 2).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${esc(s.l)}</text>` : ""}</g>`;
+      const cx = x0 + i * bw + bw / 2, x = cx - bar / 2, tot = s.pv + s.grid, we = s.go && s.per === "d" && (s.go.getDay() === 0 || s.go.getDay() === 6), isT = s.go && s.per === "d" && s.go.getTime() === today.getTime();
+      const r = (from, to, fill) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="${rich ? 5 : 4}" fill="${rich ? `url(#${fill}§)` : fill === "ss" ? "#2dd4bf" : "#f59e0b"}"/>` : "");
+      let o = `<g ${s.go ? `data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}" style="cursor:pointer"` : ""}><title>${esc(s.l)}: ${num(tot, 1)} kWh</title>`;
+      if (rich && we) o += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0 - 6}" width="${bw.toFixed(1)}" height="${y1 - y0 + 6}" fill="currentColor" opacity=".06"/>`;
+      o += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0}" width="${bw.toFixed(1)}" height="${y1 - y0}" fill="transparent"/>${r(0, s.pv, "ss")}${r(s.pv, tot, "sn")}`;
+      if (rich && lab && tot > 0.05) o += `<text x="${cx.toFixed(1)}" y="${(Y(tot) - (tot === best ? 18 : 6)).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(tot, tot >= 10 ? 0 : 1)}</text>`;
+      if (rich && tot === best && tot > 0.05 && bw >= 14) o += `<path transform="translate(${cx.toFixed(1)},${(Y(tot) - 9).toFixed(1)}) scale(.85)" d="M0 -8 L2.4 -2.4 L8 -2 L3.6 1.6 L5 7.4 L0 4.2 L-5 7.4 L-3.6 1.6 L-8 -2 L-2.4 -2.4Z" fill="#fde047" stroke="#a16207" stroke-width=".8"/>`;
+      if (i % every === 0) o += `<text x="${cx.toFixed(1)}" y="${rich && s.go && s.per === "d" && S.per === "m" ? y1 + 26 : rich ? y1 + 16 : h - 5}" class="tm2ax" text-anchor="middle"${isT ? ' font-weight="700" fill="#fbbf24"' : ""}>${esc(s.l)}</text>`;
+      if (rich && s.go && s.per === "d" && S.per === "m" && i % every === 0 && bw >= 14) o += `<text x="${cx.toFixed(1)}" y="${y1 + 13}" class="tm2ax" text-anchor="middle" font-size="9">${WD[s.go.getDay()]}</text>`;
+      if (rich && tot > 0.05 && bw >= 12 && i % every === 0) { const q = s.pv / tot, c = q >= 0.8 ? "#34d399" : q >= 0.6 ? "#fbbf24" : "#f87171"; o += `<circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="5" fill="${c}" opacity=".25"/><circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="3.3" fill="${c}"/>`; }
+      return o + "</g>";
     }).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geladene Energie, Sonne und Netz">${g}${bars}</svg>`;
+    const avgl = rich && act.length > 1 ? `<line x1="${x0}" x2="${x1}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${x1 - 92}" y="${y0 - 24}" width="90" height="17" rx="8.5" fill="#4c1d95"/><text x="${x1 - 47}" y="${y0 - 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ddd6fe">Ø ${num(avg, 1)} kWh</text>` : "";
+    const sl = rich ? `<text x="${x0 - 8}" y="${y1 + 43}" class="tm2ax" text-anchor="end" font-size="9">Sonne</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geladene Energie, Sonne und Netz">${this._tm2Uid(g + bars + avgl + sl)}</svg>`;
   }
   _tm2EvStat() {
     this._wbStatLoad();
@@ -165,17 +215,17 @@
     const ses = (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; });
     const sh = T.kwh > 0 ? T.pv / T.kwh * 100 : 0, d100 = T.km > 0 ? T.cost / T.km * 100 : null;
     const tiles = [
-      this._tm2Tile4("Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} · ${num(sh, 0)} % Sonne`, "#2dd4bf"),
-      this._tm2Tile4("Kosten", `${num(T.cost, 2)} €`, "", "nur Netzstrom", "#f87171"),
-      this._tm2Tile4("Kilometer", T.km > 0 ? num(T.km, 0) : "–", T.km > 0 ? "km" : "", d100 != null ? `${num(d100, 2)} € je 100 km` : "braucht den Kilometerstand", "#60a5fa"),
-      this._tm2Tile4("Gespart", `${num(Math.max(0, T.full - T.cost), 2)} €`, "", "gegenüber nur Netzstrom", "#34d399")].join("");
+      this._tm2Tile4("Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} · ${num(sh, 0)} % Sonne`, "#2dd4bf", this._tm2EvDisc("kwh", 58)),
+      this._tm2Tile4("Kosten", `${num(T.cost, 2)} €`, "", "nur Netzstrom", "#f87171", this._tm2EvDisc("euro", 58)),
+      this._tm2Tile4("Kilometer", T.km > 0 ? num(T.km, 0) : "–", T.km > 0 ? "km" : "", d100 != null ? `${num(d100, 2)} € je 100 km` : "braucht den Kilometerstand", "#60a5fa", this._tm2EvDisc("road", 58)),
+      this._tm2Tile4("Gespart", `${num(Math.max(0, T.full - T.cost), 2)} €`, "", "gegenüber nur Netzstrom", "#34d399", this._tm2EvDisc("save", 58))].join("");
     const seg = [["d", "Tag"], ["w", "Woche"], ["m", "Monat"], ["y", "Jahr"]].map(([k, l]) => `<button class="${S.per === k ? "sel" : ""}" data-act="wbvper" data-k="${k}" aria-pressed="${S.per === k}">${l}</button>`).join("");
     const per = this._tm2Land() ? (window.innerHeight < 700 ? 3 : window.innerHeight < 760 ? 5 : 8) : window.innerHeight < 1100 ? 2 : 4, p = this._tm2Page("evses", ses.length, per);
     const rows = ses.slice(p.from, p.to).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0;
-      return `<div class="tm2ses"><span><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : ""}</small></span><span class="n"><b>${esc(x.veh || "Unbekannt")}</b><small>${num(s2, 0)} % Sonne</small></span><span class="v"><b>${num(x.kwh, 1)} kWh</b><small>${x.cost != null ? `${num(x.cost, 2)} €` : "&nbsp;"}</small></span></div>`; }).join("");
+      return `<div class="tm2ses">${this._tm2EvDisc("car", 38)}<span><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : ""}</small></span><span class="n"><b>${esc(x.veh || "Unbekannt")}</b><small>${num(s2, 0)} % Sonne</small></span><span class="v"><b>${num(x.kwh, 1)} kWh</b><small>${x.cost != null ? `${num(x.cost, 2)} €` : "&nbsp;"}</small></span></div>`; }).join("");
     return `<div class="tm2bar"><div class="tm2seg">${seg}</div><div class="tm2per"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(title)}</b><button class="nx" data-act="wbvnav" data-k="1" aria-label="Weiter" ${run ? "disabled" : ""}>${ic("back", 20)}</button></div></div>
       <div class="tm2sums">${tiles}</div>
-      <div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}</span><span class="tm2legend"><i style="background:#2dd4bf"></i>Sonne <i style="background:#f59e0b"></i>Netz</span></div><div class="tm2ch" data-tm2ch="evst"></div></div>
+      <div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}</span><span class="tm2legend"><i style="background:#2dd4bf"></i>Sonne <i style="background:#f59e0b"></i>Netz <i style="background:#34d399"></i>ab 80 % Sonne <i style="background:#f87171"></i>unter 60 %</span></div><div class="tm2ch" data-tm2ch="evst"></div></div>
         <div class="card tm2cc tm2sesc" data-sw="evses"><div class="tm2sh"><span>${ic("list", 18)}Ladungen</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="stat">${ic("lock", 16)}Bearbeiten</button>` : ""}</div>
           ${rows ? `<div class="tm2sesl">${rows}</div>${this._tm2Pager("evses", p, "")}` : `<div class="mut tm2nox">Keine Ladungen in diesem Zeitraum.</div>`}</div></div>`;
   }

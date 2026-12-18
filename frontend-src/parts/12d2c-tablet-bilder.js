@@ -94,6 +94,10 @@
       if (A.length) out.push(mk("Heute", this._muNames(A)));
       if (B.length) out.push(mk("Morgen", this._muNames(B)));
       if (S.cfg && S.cfg.bags && S.cfg.bags.on && S.bags != null) out.push(mk("Säcke", `${S.bags} übrig`));
+    } else if (v === "ev" && this._evData().any) {
+      const d = this._evData(), N = this._evNow(d), w = (N.sn && N.sn.want) || {};
+      if (N.soc != null) out.push(mk("Ladestand", `${d.est ? "≈ " : ""}${num(N.soc, 0)} %`));
+      if (this._wbOn()) { out.push(mk("Modus", N.c.enabled ? N.modeN : "Aus")); if (w.surplus_w != null) out.push(mk("Überschuss", `${num(Math.max(0, w.surplus_w) / 1000, 1)} kW`)); }
     } else if (v === "en" && this._enConfigured()) {
       const n = this._enNow();
       if (n) { out.push(mk("Solar", wfmt(n.pv)), mk("Haus", wfmt(n.house))); if (n.imp > 20 || n.exp > 20) out.push(mk(n.exp > 20 ? "Einspeisung" : "Netz", wfmt(n.exp > 20 ? n.exp : n.imp))); if (n.hasBat && n.soc != null) out.push(mk("Akku", `${Math.round(n.soc)} %`)); }
