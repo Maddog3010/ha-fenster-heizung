@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n32] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Meldungen und Suche beim Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Desktop · Modul-Rad, Meldungen:** Rechts neben dem Rad stehen die wichtigsten Hinweise der Startseite als getönte Rahmen (rot Alarm, gelb Warnung, blau Info), zwei Stück und der Rest als „+ n weitere“. Ein Tipp springt ins passende Modul, „+ n weitere“ zur Startseite. Ohne Hinweise steht dort nur „Alles ok“.
+- **Desktop · „Alle“:** Suchfeld und Filter (Alle, Favoriten, Mit Meldung). Labs und Store stehen jetzt unten in der Übersicht.
+
 ## [2026.12.3n31] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Die Modul-Leiste wird zum Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
