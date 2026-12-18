@@ -25,6 +25,9 @@
   _tm2EfFit(b) {
     const box = b.closest(".tm2efb"); if (!box) return;
     const H = box.clientHeight, W = box.clientWidth; if (!H || !W) return;
+    /* Gleiche Platzgröße und gleich viele Kacheln: die gemerkte Größe ohne Neumessen übernehmen (Fire-Tablets schwanken um wenige Pixel und sprangen sonst zwischen zwei Größen) */
+    const nN = b.querySelectorAll(".efn").length, K = this._efFK;
+    if (K && this._efW && K.n === nN && Math.abs(K.W - W) <= 16 && Math.abs(K.H - H) <= 16) { b.style.setProperty("--eft", this._efW + "px"); b.style.minHeight = (this._efH || H) + "px"; return; }
     b.style.minHeight = "0px";
     let w = Math.max(80, Math.min(250, Math.floor((W - 64) / 4)));
     for (let i = 0; i < 8; i++) {
@@ -35,7 +38,7 @@
     /* Ruhe statt Flackern: passt die zuletzt gewählte Größe noch und weicht nur wenig ab, bleibt sie */
     const pw = this._efW;
     if (pw && pw !== w && Math.abs(pw - w) <= 10) { b.style.setProperty("--eft", pw + "px"); if (b.offsetHeight <= H) w = pw; else b.style.setProperty("--eft", w + "px"); }
-    this._efW = w; this._efH = H; b.style.minHeight = H + "px";
+    this._efW = w; this._efH = H; this._efFK = { W, H, n: nN }; b.style.minHeight = H + "px";
   }
   _tm2EfStrom() {
     const P = this._efP(), R = this._efPer(P), c = this._efxCfg(), H = this._efxStatLoad(P);
