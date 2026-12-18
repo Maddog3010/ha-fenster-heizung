@@ -31,6 +31,7 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 05i-modul3-optik, 05j-modul3-fluss, 05k-modul3-szene, 05m-modul3-diagramme | Modul 3 Neue Optik: Stufe 1 (Kacheln 2.0, Doppelring, Preis-Skala), Stufe 2 (Energiefluss HD, Hinweise mit Bild und Knopf), Stufe 3 (Energie-Szene im Banner, Mini-Szene Startseite), Stufe 4 (Preisband, gespiegelte Balken, Solar-Kalender, Kosten-Treppe, Sparschwein, Verteilungs-Ring) |
 | 02c-tablet-bilder, 12d2c-tablet-bilder | Tablet-Bilder (nur next, 2026.12.3n20): runde Scheiben, Vollbild-Szenen und Summen-Szenen als Zeichnungen (TM2IMG), Hilfen `_tm2Disc`, `_tm2Bleed`, `_tm2SumImg`, `_tm2House` für Modul 1, 3 und 19 |
 | 02d-tablet-bilder-geraete | Tablet-Bilder für Modul 4 (nur next, 2026.12.3n22): Scheiben und hohe Kachel-Szenen je Geräteart (TM2GS), Hilfen `_tm2GsKey`, `_tm2GsDisc`, `_tm2GsTall` in 12d2c. |
+| 02e-tablet-bilder-solar-muell | Tablet-Bilder für Modul 16 und 17 (nur next, 2026.12.3n23): Himmel, Scheiben und Dächer (TM2SP), Tonnen, Scheiben und Straße (TM2MU), Hilfen in 12d2c. |
 | 03k2-stile-tablet-kacheln, 12d2b-tablet-kacheln | Tablet-Startseite Farb-Kacheln (nur next, 2026.12.3n19): Modulfarbe, Szene, Wert und Mini-Grafik je Kachel, Räume nach Temperatur (`_tm2TC`), Hinweise mit Restzeit; nur Tablet-Modus und neue Optik |
 | 05l-szenen-stile | Sponsor-Extra W7: Haus-Stile und Himmel-Themen für die Szenen in Modul 1 und 3 |
 | 06-ereignisse-raumoptionen | Ereignisse, Aktionen, Raumeinstellungen |

@@ -123,22 +123,24 @@
     const L = S.low; if (!L || C.night) return "";
     return `<div class="tm2warn">${ic("alert", 18)}<span>Anlage liefert deutlich weniger als erwartet: ${L.from}–${L.to} Uhr ${f1(L.a)} statt ${f1(L.f * C.cf)} kWh.</span></div>`;
   }
-  _tm2SpBig(l, v, u, s, c) { return `<div class="tm2big4" style="--a:${c}"><span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`; }
+  _tm2SpBig(l, v, u, s, c, sk) {
+    if (sk && this._tm2On()) return `<div class="tm2big4 sk" style="--a:${c}">${this._tm2SpSky(sk)}<span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`;
+    return `<div class="tm2big4" style="--a:${c}"><span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`; }
   _tm2SpNow(C) {
     const S = C.S, f1 = (v) => this._spF(v), day = this._tm2SpDay(C), dp = S.today > 0 ? Math.round((S.tomorrow - S.today) / S.today * 100) : null;
     const cmp = dp == null ? "" : dp === 0 ? "wie heute" : `${Math.abs(dp)} % ${dp < 0 ? "weniger" : "mehr"} als heute`;
     const acc = C.acc != null ? `${C.acc}` : "–";
     const nums = C.night
-      ? [this._tm2SpBig("Morgen erwartet", f1(C.tmr), "kWh", cmp, "#60a5fa"), this._tm2SpBig(S.got != null ? "Heute erzeugt" : "Heute erwartet", f1(S.got != null ? S.got : C.base), "kWh", C.base > 0 && S.got != null ? `${Math.round(S.got / C.base * 100)} % der Prognose` : "", "#facc15"),
-        this._tm2SpBig("Prognose heute früh", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "", "#f59e0b"), this._tm2SpBig("Treffsicherheit", acc, C.acc != null ? "%" : "", C.nAcc ? `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399")]
-      : [this._tm2SpBig("Heute erwartet", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "Prognose von heute früh", "#f59e0b"),
-        this._tm2SpBig("Bisher", f1(S.got), S.got != null ? "kWh" : "", C.vor == null ? "kein Ertragssensor" : Math.abs(C.vor) < 0.1 ? "genau im Plan" : C.vor > 0 ? `${f1(C.vor)} kWh vor Plan` : `${f1(-C.vor)} kWh hinter Plan`, "#facc15"),
-        this._tm2SpBig("Noch zu erwarten", f1(C.rest), "kWh", `bis etwa ${C.H1} Uhr`, "#fde047"), this._tm2SpBig("Morgen", f1(C.tmr), "kWh", cmp, "#60a5fa")];
+      ? [this._tm2SpBig("Morgen erwartet", f1(C.tmr), "kWh", cmp, "#60a5fa", "morgen"), this._tm2SpBig(S.got != null ? "Heute erzeugt" : "Heute erwartet", f1(S.got != null ? S.got : C.base), "kWh", C.base > 0 && S.got != null ? `${Math.round(S.got / C.base * 100)} % der Prognose` : "", "#facc15", "bisher"),
+        this._tm2SpBig("Prognose heute früh", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "", "#f59e0b", "heute"), this._tm2SpBig("Treffsicherheit", acc, C.acc != null ? "%" : "", C.nAcc ? `${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399")]
+      : [this._tm2SpBig("Heute erwartet", f1(C.base), "kWh", C.cf !== 1 ? `korrigiert × ${num(C.cf, 2)}` : "Prognose von heute früh", "#f59e0b", "heute"),
+        this._tm2SpBig("Bisher", f1(S.got), S.got != null ? "kWh" : "", C.vor == null ? "kein Ertragssensor" : Math.abs(C.vor) < 0.1 ? "genau im Plan" : C.vor > 0 ? `${f1(C.vor)} kWh vor Plan` : `${f1(-C.vor)} kWh hinter Plan`, "#facc15", "bisher"),
+        this._tm2SpBig("Noch zu erwarten", f1(C.rest), "kWh", `bis etwa ${C.H1} Uhr`, "#fde047", "rest"), this._tm2SpBig("Morgen", f1(C.tmr), "kWh", cmp, "#60a5fa", "morgen")];
     const seg = `<div class="tm2seg tm2dseg">${[["today", "Heute"], ["tomorrow", "Morgen"]].map(([k, l]) => `<button class="${day === k ? "sel" : ""}" data-act="spxday" data-k="${k}" aria-pressed="${day === k}">${l}</button>`).join("")}</div>`;
     const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
     const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
     const B = S.best, devs = this._spDevs(B ? B.kwh * C.cf : null), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
-    const best = B ? `<div class="card tm2spb">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
+    const best = B ? `<div class="card tm2spb${this._tm2On() ? " nw" : ""}">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
       : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
     return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
       <div class="card tm2cc tm2spc"><div class="tm2sh"><span>${ic("chart", 18)}kWh je Stunde</span><span class="tm2shr">${det}<span class="tm2legend"><i style="background:#f59e0b"></i>Prognose${day === "today" ? ` <i style="background:#34d399"></i>Ertrag` : ""}${B && S.best_day === day ? ` <i style="background:rgba(52,211,153,.35)"></i>beste Zeit` : ""}</span>${seg}</span></div><div class="tm2ch" data-tm2ch="sp"></div></div>
@@ -169,13 +171,13 @@
   _tm2SpHit(x) { return x && x.a != null && x.f > 0 ? Math.round(100 - Math.min(100, Math.abs(x.a - x.f) / x.f * 100)) : null; }
   _tm2SpDays(S) { return S.hist30 && S.hist30.length ? S.hist30 : S.hist || []; }
   _tm2SpAcc(C) {
-    const S = C.S, f1 = (v) => this._spF(v), all = this._tm2SpDays(S), y = new Date(); y.setDate(y.getDate() - 1);
+    const S = C.S, f1 = (v) => this._spF(v), all = this._tm2SpDays(S), nw = this._tm2On(), y = new Date(); y.setDate(y.getDate() - 1);
     const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const last = all.find((x) => x.d === key(y)), dv = last && last.a != null && last.f > 0 ? Math.round((last.a - last.f) / last.f * 100) : null;
     const tiles = [
-      this._tm2Tile4("Treffsicherheit", C.acc != null ? C.acc : "–", C.acc != null ? "%" : "", C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399"),
-      this._tm2Tile4("Gelernte Korrektur", S.corr != null && S.corr > 0 ? `× ${num(S.corr, 2)}` : "–", "", S.corr != null && S.corr > 0 ? `aus ${S.corr_n} Tagen` : S.cfg.corr === false ? "ausgeschaltet" : S.corr_n != null && S.corr_n < 7 ? `lernt (${S.corr_n} von 7 Tagen)` : "noch keine", "#2dd4bf"),
-      this._tm2Tile4("Gestern", dv != null ? `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv)} %` : "–", "", last && last.a != null ? `${f1(last.a)} statt ${f1(last.f)} kWh` : "kein Wert", "#f59e0b")].join("");
+      this._tm2Tile4("Treffsicherheit", C.acc != null ? C.acc : "–", C.acc != null ? "%" : "", C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399", nw ? this._tm2SpDisc("treff", "#34d399", 58) : ""),
+      this._tm2Tile4("Gelernte Korrektur", S.corr != null && S.corr > 0 ? `× ${num(S.corr, 2)}` : "–", "", S.corr != null && S.corr > 0 ? `aus ${S.corr_n} Tagen` : S.cfg.corr === false ? "ausgeschaltet" : S.corr_n != null && S.corr_n < 7 ? `lernt (${S.corr_n} von 7 Tagen)` : "noch keine", "#2dd4bf", nw ? this._tm2SpDisc("korr", "#2dd4bf", 58) : ""),
+      this._tm2Tile4("Gestern", dv != null ? `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv)} %` : "–", "", last && last.a != null ? `${f1(last.a)} statt ${f1(last.f)} kWh` : "kein Wert", "#f59e0b", nw ? this._tm2SpDisc("gest", "#f59e0b", 58) : "")].join("");
     const byd = Object.fromEntries(all.map((x) => [x.d, x])), today = new Date(); today.setHours(12, 0, 0, 0);
     const st = new Date(today); st.setDate(st.getDate() - ((st.getDay() + 6) % 7) - 21);
     let cells = "";
@@ -204,13 +206,13 @@
   }
   _tm2SpSites(C) {
     const S = C.S, adm = this._admin(), f1 = (v) => this._spF(v), L = (S.site_sums || []).filter((x) => x && x.n), cols = ["#f59e0b", "#38bdf8", "#4ade80", "#c084fc", "#f472b6", "#facc15"];
-    const one = !L.length, list = one ? [{ n: (S.sites || [])[0] || S.src || "Deine Anlage", t: S.today, m: S.tomorrow, h: S.hours }] : L;
+    const nw = this._tm2On(), one = !L.length, list = one ? [{ n: (S.sites || [])[0] || S.src || "Deine Anlage", t: S.today, m: S.tomorrow, h: S.hours }] : L;
     const tot = list.reduce((a, x) => a + (x.t || 0), 0) || 1, land = this._tm2Land(), per = land ? 6 : 4, p = this._tm2Page("spsite", list.length, per);
     const spark = (h, c) => { if (!h || h.length < 2) return `<span class="sl"></span>`; const mx = Math.max(0.1, ...h.map((x) => x[1])), h0 = h[0][0], sp = Math.max(1, h[h.length - 1][0] - h0);
       const pt = h.map(([t, v]) => `${((t - h0) / sp * 96 + 2).toFixed(1)},${(38 - v / mx * 34).toFixed(1)}`).join(" ");
       return `<svg class="sl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,38 ${pt} 98,38" fill="${c}" fill-opacity=".18" stroke="none"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
     const cards = list.slice(p.from, p.to).map((x, i) => { const c = cols[(p.from + i) % cols.length], pc = Math.round((x.t || 0) / tot * 100);
-      return `<div class="card tm2site" style="--a:${c}"><div class="h"><b>${esc(x.n)}</b>${list.length > 1 ? `<em>${pc} %</em>` : ""}</div><div class="v"><b>${f1((x.t || 0) * C.cf)}<small>kWh heute</small></b><span>morgen ${f1((x.m || 0) * C.cf)} kWh</span></div>${spark(x.h, c)}</div>`; }).join("");
+      return `<div class="card tm2site${nw ? " nw" : ""}" style="--a:${c}">${nw ? this._tm2SpRoof(x.n) : ""}<div class="h"><b>${esc(x.n)}</b>${list.length > 1 ? `<em>${pc} %</em>` : ""}</div><div class="v"><b>${f1((x.t || 0) * C.cf)}<small>kWh heute</small></b><span>morgen ${f1((x.m || 0) * C.cf)} kWh</span></div>${spark(x.h, c)}</div>`; }).join("");
     const cnt = Math.max(1, p.to - p.from), c = land ? Math.min(3, cnt) : cnt > 2 ? 2 : 1, r = Math.max(1, Math.ceil(cnt / c));
     return `<div class="tm2gsh"><span>Alle Anlagen heute <b>${f1(tot * C.cf)} kWh</b></span><small>morgen ${f1(list.reduce((a, x) => a + (x.m || 0), 0) * C.cf)} kWh${C.cf !== 1 ? ` · korrigiert × ${num(C.cf, 2)}` : ""}${list.length < 2 ? " · einzeln ab zwei Anlagen" : ""}</small>${adm ? `<button class="tm2mini end" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Quellen &amp; Sensoren</button>` : ""}</div>
       <div class="tm2swb" data-sw="spsite"><div class="tm2sites" style="--c:${c};--r:${r}">${cards}</div>${this._tm2Pager("spsite", p, "Anlagen")}</div>`;
