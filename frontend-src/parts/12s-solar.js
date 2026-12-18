@@ -132,7 +132,7 @@
   }
   _spDevs(kwh) {
     const out = [], seen = new Set(), L = (this._sp && this._sp().need) || {}, ok = (need) => this._spOk(kwh, need);
-    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !d.perm && !seen.has(g) && ok(L[d.id] || SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4", need: L[d.id] }); } });
+    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !d.perm && !seen.has(g) && ok(L[d.id] || SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4", need: L[d.id], d }); } });
     if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
     if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
     return out.slice(0, 4);

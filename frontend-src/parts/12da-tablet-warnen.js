@@ -279,7 +279,8 @@
   }
   _tm2MuCal(S) {
     const C = S.cfg, land = this._tm2Land(), rows = S.bins || [];
-    const cal = this._muCal2 ? this._muCal2(S) : "";
+    let cal = this._muCal2 ? this._muCal2(S) : "";
+    if (this._tm2On()) cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
     let side;
     if (C.turn && C.turn.on && (C.turn.people || []).length) {
       const P = C.turn.people, K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), T = (S.turn || []).slice(0, land ? 5 : 3);

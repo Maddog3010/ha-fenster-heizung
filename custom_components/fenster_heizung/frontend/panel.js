@@ -4848,6 +4848,8 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2mub1.gt.s-out,.tm2mub1.gt.s-today{border-color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.35);background:#0f1115}.tm2mub1.gt.s-out em,.tm2mub1.gt.s-today em{background:#f59e0b;border-color:#f59e0b;color:#451a03;text-shadow:none}
 .tm2mub1.gt.s-done em{background:rgba(52,211,153,.35);border-color:#34d399;color:#fff}.tm2mub1.gt.s-done,.tm2mub1.gt.s-soon,.tm2mub1.gt.s-back{background:#0f1115}
 .tm2mub1.gt svg.tm2gbg{width:100%;height:100%}
+.tm2spb.nw .tm2spdv{flex:none;display:flex}.tm2spb.nw .tm2spdv svg{margin-left:-8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.tm2spb.nw .tm2spdv svg:first-child{margin-left:0}
+.tm2mucal .mucd2 span{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.tm2mucal .mucd2 span svg{width:24px;height:24px;flex:none}
 `;
 /* Umfragen: Popup, Karte auf der Startseite, Punkt am Einstellungen-Knopf */
 const CSS_UMF = `
@@ -18598,7 +18600,7 @@ class FensterHeizungPanel extends HTMLElement {
     const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
     const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
     const B = S.best, devs = this._spDevs(B ? B.kwh * C.cf : null), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
-    const best = B ? `<div class="card tm2spb${this._tm2On() ? " nw" : ""}">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
+    const best = B ? `<div class="card tm2spb${this._tm2On() ? " nw" : ""}">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${this._tm2On() && devs.length ? `<span class="tm2spdv">${devs.slice(0, 3).map((x) => (x.d ? this._tm2GsDisc(x.d, 44) : this._tm2Disc(x.m === "ev" ? "auto" : "ww", "#34d399", null, 44))).join("")}</span>` : ""}${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
       : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
     return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
       <div class="card tm2cc tm2spc"><div class="tm2sh"><span>${ic("chart", 18)}kWh je Stunde</span><span class="tm2shr">${det}<span class="tm2legend"><i style="background:#f59e0b"></i>Prognose${day === "today" ? ` <i style="background:#34d399"></i>Ertrag` : ""}${B && S.best_day === day ? ` <i style="background:rgba(52,211,153,.35)"></i>beste Zeit` : ""}</span>${seg}</span></div><div class="tm2ch" data-tm2ch="sp"></div></div>
@@ -18961,7 +18963,8 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _tm2MuCal(S) {
     const C = S.cfg, land = this._tm2Land(), rows = S.bins || [];
-    const cal = this._muCal2 ? this._muCal2(S) : "";
+    let cal = this._muCal2 ? this._muCal2(S) : "";
+    if (this._tm2On()) cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
     let side;
     if (C.turn && C.turn.on && (C.turn.people || []).length) {
       const P = C.turn.people, K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), T = (S.turn || []).slice(0, land ? 5 : 3);
@@ -30617,7 +30620,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   _spDevs(kwh) {
     const out = [], seen = new Set(), L = (this._sp && this._sp().need) || {}, ok = (need) => this._spOk(kwh, need);
-    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !d.perm && !seen.has(g) && ok(L[d.id] || SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4", need: L[d.id] }); } });
+    if (this._m3Has("gs")) (this._gsState().devices || []).forEach((d) => { const g = this._gxAlt(d.typ || "") || ""; if (["washer", "dryer", "dishwasher"].includes(g) && !d.perm && !seen.has(g) && ok(L[d.id] || SP_NEED[g])) { seen.add(g); out.push({ g, n: d.name || GS_TYP[d.typ]?.n || "Gerät", m: "gs", ml: "Modul 4", need: L[d.id], d }); } });
     if (this._m3Has("ev") && ok(SP_NEED.car)) out.push({ g: "car", n: (this._mdState().ev || {}).model || "Auto laden", m: "ev", ml: "Modul 8" });
     if (this._m3Has("ww") && ok(SP_NEED.boiler)) out.push({ g: "boiler", n: "Heizstab", m: "ww", ml: "Modul 2" });
     return out.slice(0, 4);

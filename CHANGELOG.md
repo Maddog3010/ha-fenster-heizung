@@ -7,8 +7,8 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Modul 16 Solar-Prognose und Modul 17 Müllabfuhr in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
 
 ### Geändert
-- **Tablet · Modul 16 Solar-Prognose:** Kopfband in Sonnenfarben mit heute erwartet, morgen und Treffsicherheit (nur im Querformat). Die vier Zahlen tragen eine Himmel-Szene (Mittag, Vormittag, Abend, Wolken) über die ganze Kachel. In „Treffsicherheit“ haben die Kacheln runde Scheiben (Zielscheibe, Regler, Kalender). Die Anlagen zeigen ein Dach mit Modulen, die „Beste Zeit“ eine grüne Fläche.
-- **Tablet · Modul 17 Müllabfuhr:** Kopfband in Grün mit heute, morgen und Säcken. Oben steht eine Straßen-Szene mit den Tonnen, die dran sind. Jede Tonne in „Alle Tonnen“ hat eine eigene Szene in ihrer Farbe. Es gibt Bilder für Tonne (mit Symbol für Rest, Bio und Papier), Sack, Glas, Grünschnitt, Sperrmüll, Schadstoffe und Weihnachtsbaum. Die Listen, Kennzahlen, der Verlauf und das Jahr tragen runde Scheiben.
+- **Tablet · Modul 16 Solar-Prognose:** Kopfband in Sonnenfarben mit heute erwartet, morgen und Treffsicherheit (nur im Querformat). Die vier Zahlen tragen eine Himmel-Szene (Mittag, Vormittag, Abend, Wolken) über die ganze Kachel. In „Treffsicherheit“ haben die Kacheln runde Scheiben (Zielscheibe, Regler, Kalender). Die Anlagen zeigen ein Dach mit Modulen, die „Beste Zeit“ eine grüne Fläche mit den Scheiben der passenden Geräte aus Modul 4.
+- **Tablet · Modul 17 Müllabfuhr:** Kopfband in Grün mit heute, morgen und Säcken. Oben steht eine Straßen-Szene mit den Tonnen, die dran sind. Jede Tonne in „Alle Tonnen“ hat eine eigene Szene in ihrer Farbe. Es gibt Bilder für Tonne (mit Symbol für Rest, Bio und Papier), Sack, Glas, Grünschnitt, Sperrmüll, Schadstoffe und Weihnachtsbaum. Die Listen, Kennzahlen, der Verlauf und das Jahr tragen runde Scheiben. Im Monatskalender stehen die Tonnen als kleine Scheiben in den Tagen.
 
 ## [2026.12.3n22] - 2026-12-18
 
