@@ -37,7 +37,7 @@ const n = mk(false); n._gaAct("gaxedit", btn()); ok(!n._gaDr, "Nicht-Admin kann 
 // 3) Bauen
 a._gaAct("gaxedit", btn());
 ok(a._gaDr && a._gaDr.els.length === G.GA_BEISPIEL.length, "Entwurf aus Beispielgarten");
-h = a._gaPage(); ok(h.includes('data-edit="1"') && h.includes("Baukasten") && h.includes("gaxok"), "Bearbeiten-Ansicht");
+h = a._gaPage(); ok(h.includes('data-edit="1"') && h.includes("Bauen") && h.includes("gatabs") && h.includes("gaxok"), "Bearbeiten-Ansicht");
 a._gaAct("gaxadd", btn("hochbeet"));
 const D = a._gaDr, neu = D.els[D.els.length - 1];
 ok(D.els.length === G.GA_BEISPIEL.length + 1 && D.sel === neu.id && !G.gaKonflikt(D.els, neu, D.plot), "Hochbeet an freier Stelle");
@@ -145,7 +145,7 @@ const vb1 = z._gaVb(); z._gaZoom(2); const vb2 = z._gaVb(); ok(Math.abs(vb2[2] -
 z._gaZoom(1.5, vb2[0], vb2[1]); ok(Math.abs(z._gaVb()[0] - vb2[0]) < 1e-6, "Zoom um den Zeiger hält den Punkt");
 z._gaAct("gaxzoom", btn("0"));
 for (const [k, st] of [["1", 1], ["0.5", 0.5], ["0.1", 0.1], ["0.05", 0.05], ["aus", 0.01], ["auto", 0.5]]) { z._gaAct("gaxgrid", btn(k)); ok(z._gaStep() === st, "Raster " + k); }
-z._gaAct("gaxgrid", btn("0.05")); ok(z._gaDrawStep() === 0.05 && z._gaPage().includes('data-k="0.05"'), "Raster 5 cm einstellbar");
+z._gaAct("gaxgrid", btn("0.05")); z._gaAct("gaxrp", btn()); ok(z._gaDrawStep() === 0.05 && z._gaPage().includes('data-k="0.05"'), "Raster 5 cm einstellbar");
 const big = G.gaPlotMk([[0, 0], [60, 0], [60, 40], [0, 40]]), vis = G.gaVis(G.gaVB(big, 8)); ok(G.gaGitter(0.05, vis, big) === "" && G.gaGitter(1, vis, big).includes("polyline"), "Zu dichtes Raster wird nicht gezeichnet (Weitwinkel)");
 const gz = G.gaGitter(0.5, G.gaVis(z._gaVb()), G.gaPlotMk(G.GA_PLOT0.pts)); ok(gz.includes("polyline"), "Raster 0,5 m gezeichnet");
 z._gaAct("gaxgrid", btn("aus")); ok(!G.gaSzene(Z.els, null, true, Z.plot, 8, z._gaOpts()).includes("ga_pc"), "Raster aus: kein Gitter");
@@ -222,7 +222,7 @@ z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0
   const sv3 = calls.filter((c) => c.type.endsWith("garten_save")).pop(); ok(sv3 && Array.isArray(sv3.pipes) && sv3.pipes.length === P.pipes.length, "Speichern sendet pipes");
   // Ansicht zeigt Stückliste und Ebenen
   const v = mk(true); v._gaSaved = { rev: 1, plot: { pts: [[0, 0], [12, 0], [12, 8.2], [0, 8.2]] }, els: P.els, pipes: [{ id: "x1", art: "tropf", dn: 20, lage: "unten", pts: [[1, 6], [3, 6]], a: null, b: null }] };
-  const vh = v._gaPage(); ok(vh.includes("Leitungen</h2>") && vh.includes("Tropf") && vh.includes('data-act="gaxeb"') && vh.includes("gaug"), "Ansicht: Stückliste, Ebenen, Leitungsebene");
+  const vh = v._gaPage(); ok(vh.includes('data-k="leit"') && vh.includes("Tropf") && vh.includes('data-act="gaxeb"') && vh.includes("gaug"), "Ansicht: Stückliste, Ebenen, Leitungsebene");
 }
 // ===== Build 7: Zwei Finger (Tablet)
 {
@@ -329,7 +329,39 @@ z._gaAct("gaxzoom", btn("0")); Z.plot = G.gaPlotMk([[0, 0], [14, 0], [14, 9], [0
   const c2 = mk(true); c2._gaSaved = { rev: 1, els: [], plot: null, pipes: PP, plan: pl }; ok(c2._gaPage().includes("<image") && c2._gaPage().includes("Kreuzung"), "Ansicht zeigt gespeicherten Plan und Kreuzungshinweis");
 }
 
-// Build 4 bis 8 schalten nichts
+// ===== Build 9: neues Menü (Reiter, Symbole, Popover, Schublade, Ansicht)
+{
+  const m = mk(true); m._gaAct("gaxedit", btn()); const D = m._gaDr; let h = m._gaPage();
+  ok(h.includes('class="gatb"') && h.includes('class="garail"') && h.includes('class="gazoom"') && h.includes('class="gatabs"'), "Kopfzeile, Werkzeug-Leiste, Zoom und Reiter da");
+  ok(!h.includes("Baukasten</h2>") && !h.includes("Eigenschaften</h2>") && !h.includes(">Beispielgarten<"), "alte Karten und Knöpfe weg, Beispielgarten im Menü");
+  ok(D.tab === "bauen" && /data-act="gaxadd" data-k="zisterne"/.test(h) && h.includes("gatile"), "Reiter Bauen mit Kacheln");
+  for (const t of ["pumpe", "ventil", "verteiler", "regner", "tropfbeet", "haus", "hochbeet", "gewaechshaus", "obstbaum", "sensor"]) ok(h.includes(`data-act="gaxadd" data-k="${t}"`), "Kachel " + t);
+  m._gaAct("gaxgrp", btn("Wasser")); ok(!m._gaPage().includes('data-act="gaxadd" data-k="pumpe"') && m._gaPage().includes('data-act="gaxadd" data-k="haus"'), "Gruppe einklappen"); m._gaAct("gaxgrp", btn("Wasser"));
+  m._gaAct("gaxmore", btn()); ok(m._gaPage().includes('data-act="gaxreset"') && D.menu, "Mehr-Menü zeigt Beispielgarten"); m._gaAct("gaxrp", btn()); ok(D.rp && !D.menu && m._gaPage().includes('data-act="gaxfang"'), "Raster-Popover zeigt Fangen"); m._gaAct("gaxtab", btn("plan")); ok(!D.rp && D.tab === "plan", "Reiterwechsel schließt Popover");
+  // Reiter wählen und merken
+  const saved = []; m._gaPrefSet = (k, v) => saved.push([k, v]); m._gaAct("gaxtab", btn("leitungen")); ok(D.tab === "leitungen" && saved.some((x) => x[0] === "tab" && x[1] === "leitungen"), "Reiter gemerkt"); m._gaAct("gaxtab", btn("quatsch")); ok(D.tab === "leitungen", "unbekannter Reiter ignoriert");
+  ok((m._gaPage().match(/role="tabpanel"/g) || []).length === 4 && (m._gaPage().match(/role="tabpanel" hidden/g) || []).length === 3, "genau ein Reiter sichtbar");
+  // Auto-Wechsel bei Auswahl und Werkzeug
+  m._gaAct("gaxtab", btn("bauen")); D.sel = D.els[0].id; m._gaPage(); ok(D.tab === "auswahl", "Baustein gewählt: Reiter Auswahl");
+  m._gaAct("gaxtab", btn("bauen")); m._gaPage(); ok(D.tab === "bauen", "gleicher Zustand wechselt nicht erneut");
+  D.tool = "l"; m._gaPage(); ok(D.tab === "leitungen", "Werkzeug Leitung: Reiter Leitungen"); D.tool = "m"; m._gaPage(); ok(D.tab === "auswahl", "Messen: Reiter Auswahl"); D.tool = "w";
+  // Auswahl: Mehr
+  D.sel = D.els[0].id; D.tool = "w"; m._gaPage(); h = m._gaPage(); ok(h.includes('data-act="gaxdim"') && h.includes('data-act="gaxdel"') && !h.includes('data-act="gaxalign"'), "Auswahl: Maße sichtbar, Mehr zu"); m._gaAct("gaxmo", btn()); ok(m._gaPage().includes('data-act="gaxalign"') && m._gaPage().includes('data-act="gaxzone"'), "Mehr öffnet Ausrichten und Zone");
+  // Leitungsreiter mit Plakette bei Kreuzung ohne Lösung
+  D.pipes = [{ id: "a", art: "druck", dn: 25, lage: "unten", kr: "aus", pts: [[1, 2], [6, 2]], a: null, b: null }, { id: "b", art: "tropf", dn: 25, lage: "unten", kr: "aus", pts: [[3, 0], [3, 5]], a: null, b: null }];
+  h = m._gaPage(); ok(/<em>1<\/em>/.test(h) && h.includes("Kreuzung ohne Lösung"), "Plakette und Hinweis bei ungelöster Kreuzung");
+  // Schublade
+  ok(h.includes('data-sheet="mid"') && h.includes('data-act="gaxsheet"'), "Schublade offen"); m._gaAct("gaxsheet", btn()); ok(D.sheet === "min" && m._gaPage().includes('data-sheet="min"'), "Schublade eingeklappt"); m._gaAct("gaxsheet", btn()); ok(D.sheet === "mid", "Schublade wieder offen");
+  // Kopfzeile: Fertig gesperrt bei Fehler, Rückgängig nur mit Verlauf
+  ok(/data-act="gaxundo"[^>]*disabled/.test(m._gaPage()) === (D.hist.length === 0), "Rückgängig nach Verlauf");
+  // Ansicht: Abschnitte einklappbar, Inhalt bleibt im Dokument
+  const v = mk(true); v._gaSaved = { rev: 1, plot: { pts: [[0, 0], [12, 0], [12, 8.2], [0, 8.2]] }, els: G.GA_BEISPIEL, pipes: [] };
+  let vh = v._gaPage(); ok(["leit", "probe", "tag", "zonen"].every((k) => vh.includes(`data-act="gaxacc" data-k="${k}"`)) && (vh.match(/class="gaacc" data-open="0"/g) || []).length === 4, "Ansicht: vier Abschnitte zu");
+  v._gaAct("gaxacc", btn("probe")); vh = v._gaPage(); ok(/class="gaacc" data-open="1"[^]*?data-k="probe"/.test(vh) && vh.includes('data-act="gaxsim"'), "Probelauf aufgeklappt"); v._gaAct("gaxacc", btn("probe")); ok(v._gaPage().includes('class="gaacc" data-open="0"'), "Probelauf wieder zu");
+  ok(vh.includes("Keine Warnungen"), "Warnzeile ohne Warnung");
+}
+
+// Build 4 bis 9 schalten nichts
 for (const f of ["12n-garten.js", "03u-garten-3d.js"]) ok(!/callService|turn_on|turn_off|homeassistant\./.test(rd(f)), "Modul 10 darf nichts schalten");
 ok(calls.every((c) => /garten_(get|save|reset)$/.test(c.type)), "nur Garten-Befehle");
 console.log("ok");

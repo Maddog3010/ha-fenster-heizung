@@ -29,7 +29,7 @@ stand: 2026-12-17
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n17
+next: 2026.12.3n18
 
 pakete:
 
