@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n24] - 2026-12-18
+
+Modul 8 Auto laden in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Tablet · Modul 8 Auto laden:** Kopfband in Blau mit Ladestand, Modus und Überschuss (nur im Querformat). Der Carport mit dem echten Auto, der Wallbox und dem Ladekabel bleibt. Die vier Lademodi (Aus, Sonne, Sonne + Netz, Voll) tragen je eine Szene und eine runde Scheibe. Der Schnellstart und die Kennzahlen in Planung und Statistik haben Scheiben, jede Ladung in der Liste ein Auto. Der Überschuss-Balken hat einen Verlauf.
+- **Tablet · Planung:** Das Diagramm zeigt Sonne (gestreift) und günstiges Netz (schraffiert) mit Werten, Tag und Nacht, der Preisleiste in ct/kWh, der Ladestand-Linie bis zum Ziel sowie den Marken jetzt, Spitze und Abfahrt.
+- **Tablet · Statistik:** Das Diagramm hat Verläufe, Werte über den Balken, Wochenenden, heute, einen Stern am besten Tag, die Ø-Linie und einen Punkt je Tag für den Sonnenanteil.
+
 ## [2026.12.3n23] - 2026-12-18
 
 Modul 16 Solar-Prognose und Modul 17 Müllabfuhr in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.

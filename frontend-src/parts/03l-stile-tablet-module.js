@@ -616,4 +616,20 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2mub1.gt svg.tm2gbg{width:100%;height:100%}
 .tm2spb.nw .tm2spdv{flex:none;display:flex}.tm2spb.nw .tm2spdv svg{margin-left:-8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.tm2spb.nw .tm2spdv svg:first-child{margin-left:0}
 .tm2mucal .mucd2 span{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.tm2mucal .mucd2 span svg{width:24px;height:24px;flex:none}
+
+/* Modul 8 (Auto laden) in der neuen Optik */
+.tm2h[data-v="ev"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.34),transparent 40%),linear-gradient(135deg,#1d4ed8,#22d3ee)!important;color:#fff}
+.tm2h[data-v="ev"] .tmht b,.tm2h[data-v="ev"] .tmht span,.tm2h[data-v="ev"] .tmclk,.tm2h[data-v="ev"] .tmclk small{color:#fff}
+.tm2evm button{position:relative;overflow:hidden;align-items:flex-start;justify-content:flex-start;padding:11px 13px;text-align:left;border-radius:18px;background:#0f1115;color:#fff;border:1px solid color-mix(in srgb,var(--k) 55%,#23262b);height:104px;gap:2px}
+.tm2evm button>b,.tm2evm button>small{position:relative;z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.8)}.tm2evm button>small{font-size:.76rem;color:#e5e7eb}
+.tm2evs{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tm2evm button>.tm2dsc{position:absolute;right:10px;bottom:8px;z-index:2}
+.tm2evm button.sel{border:2px solid var(--k);background:#0f1115;color:#fff;box-shadow:0 0 18px color-mix(in srgb,var(--k) 55%,transparent)}
+.tm2evm button.sel::after{content:"";position:absolute;right:12px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--k);z-index:3}
+.tm2evq button{background:linear-gradient(110deg,color-mix(in srgb,var(--k) 22%,var(--card)),var(--card) 75%);border-color:color-mix(in srgb,var(--k) 55%,var(--line))}
+.tm2evq.on .tm2dsc{flex:none}
+.tm2surb{height:16px}.tm2surb i.s{background:linear-gradient(90deg,#f59e0b,#fde047)}
+.tm2ses .tm2dsc{flex:none}
+.tm2.port .tm2evm button{height:96px}
+.tm2.short .tm2evm button{height:70px;padding:7px 11px}.tm2.short .tm2evm button>small{display:none}.tm2.short .tm2evm button>.tm2dsc{width:40px;height:40px;right:8px;bottom:6px}.tm2.short .tm2evq button>.tm2dsc{width:30px;height:30px}
 `;
