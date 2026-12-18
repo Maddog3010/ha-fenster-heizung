@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n33] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Favoriten sortieren und Karte beim langen Drücken am Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Desktop · Modul-Rad, Favoriten:** In „Alle“ stehen die Favoriten oben als Reihe mit den Plätzen 1 bis 3. Halten und Ziehen ändert die Reihenfolge, mit der Tastatur geht es mit den Pfeiltasten. Links neben dem Rad gilt die neue Reihenfolge sofort.
+- **Desktop · Modul-Rad, lange drücken:** Ein langes Drücken auf ein Bild (Rad, Zuletzt, Favoriten, Übersicht) zeigt eine Karte mit Status, Version, Beschreibung und, wenn vorhanden, dem aktuellen Stand. Dazu die Knöpfe Öffnen, Favorit und Schließen. Das Loslassen öffnet das Modul nicht.
+
 ## [2026.12.3n32] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Meldungen und Suche beim Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.

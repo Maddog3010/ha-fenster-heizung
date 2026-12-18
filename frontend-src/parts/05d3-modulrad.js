@@ -34,6 +34,21 @@
   _mrExtra() {
     return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
   }
+  /* Favorit k um d Plätze verschieben und merken */
+  _mrMove(k, d) {
+    const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), f = this._mrFavs(ids), i = f.indexOf(k), j = Math.max(0, Math.min(f.length - 1, i + d));
+    if (i < 0 || i === j) return;
+    f.splice(j, 0, f.splice(i, 1)[0]); this._mrSet("fh_mr_fav", f); this._render();
+  }
+  /* Karte zu einem Modul (langes Drücken auf ein Bild): Status, Version, Beschreibung, aktueller Stand, Öffnen und Favorit */
+  _mrCardHtml(list) {
+    const m = list.find((x) => x.id === this._mrCard); if (!m) return "";
+    const st = typeof modSt === "function" ? modSt(m) : null, S = st && STG[st] ? `<span class="mrcs ${STG[st].c}">${STG[st].t}</span>` : "";
+    const v = typeof MV !== "undefined" && MV[m.id] ? `<span class="mrcv">v${esc(MV[m.id].v)}${MV[m.id].b ? " · Build " + MV[m.id].b : ""}</span>` : "";
+    let now = ""; try { now = this._stDone(m.id) || ""; } catch (_) { /* kein Stand verfügbar */ }
+    const fav = this._mrFavs(list.map((x) => x.id)).includes(m.id), cat = this.constructor.MR_CATS[this._mrCat(m.id)][0];
+    return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 56)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(now)}</strong></div>` : ""}${m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : ""}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button><button class="mrc2" data-act="mdrcx">Schließen</button></div></div>`;
+  }
   _mrStep(d) {
     const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), a = this._mdActive();
     let i = ids.indexOf(a); if (i < 0) i = Math.max(0, ids.indexOf(this._mrLast));
@@ -44,6 +59,44 @@
   _mrBind() {
     const sr = this.shadowRoot; if (this._mrB || !sr) return; this._mrB = true;
     let x0 = null, y0 = 0;
+    /* Klick nach langem Drücken schlucken (sonst öffnet das Modul sofort) */
+    sr.addEventListener("click", (e) => { if (this._mrLPt && Date.now() - this._mrLPt < 800) { e.stopPropagation(); e.preventDefault(); } }, true);
+    sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrm,.mrrb,.mrfv")) e.preventDefault(); });
+    /* Langes Drücken auf ein Bild: Karte; Ziehen eines Favoriten: Reihenfolge */
+    let lp = null, d0 = null;
+    const stop = () => { if (lp) { clearTimeout(lp); lp = null; } };
+    sr.addEventListener("pointerdown", (e) => {
+      const t = e.target.closest ? e.target.closest(".mri,.mrm,.mrrb,.mrfv") : null; if (!t || e.button > 0) return;
+      if (t.classList.contains("mrfv")) {
+        const row = t.parentNode, k = t.dataset.k, cells = [...row.querySelectorAll(".mrfv")]; d0 = { t, row, k, x: e.clientX, i: cells.indexOf(t), cells, id: e.pointerId, moved: false };
+        try { t.setPointerCapture(e.pointerId); } catch (_) { /* nicht möglich */ }
+        this._dragging = true; return;
+      }
+      const k = t.dataset.k; if (!k || k === "st") return;
+      stop(); lp = setTimeout(() => { lp = null; this._mrCard = k; this._mrLPt = Date.now(); this._render(); }, 550);
+      d0 = { lx: e.clientX, ly: e.clientY, press: true };
+    });
+    sr.addEventListener("pointermove", (e) => {
+      if (!d0) return;
+      if (d0.press) { if (Math.abs(e.clientX - d0.lx) > 8 || Math.abs(e.clientY - d0.ly) > 8) { stop(); d0 = null; } return; }
+      const dx = e.clientX - d0.x; if (Math.abs(dx) > 4) d0.moved = true; if (!d0.moved) return;
+      d0.t.classList.add("drag"); d0.t.style.transform = `translateX(${dx}px)`;
+      const c = d0.t.getBoundingClientRect(), mid = c.left + c.width / 2; let j = d0.i;
+      d0.cells.forEach((o, n) => { if (o === d0.t) return; const r = o.getBoundingClientRect(), m2 = r.left + r.width / 2; if ((n > d0.i && mid > m2) || (n < d0.i && mid < m2)) j = n; });
+      d0.j = j;
+    });
+    const up = () => {
+      stop(); const d = d0; d0 = null; if (!d || d.press) return;
+      this._dragging = false;
+      if (d.t) { d.t.classList.remove("drag"); d.t.style.transform = ""; }
+      if (d.moved && d.j != null && d.j !== d.i) { this._mrMove(d.k, d.j - d.i); this._mrLPt = Date.now(); } else this._render();
+    };
+    sr.addEventListener("pointerup", up); sr.addEventListener("pointercancel", () => { stop(); if (d0 && !d0.press) { this._dragging = false; if (d0.t) { d0.t.classList.remove("drag"); d0.t.style.transform = ""; } } d0 = null; });
+    sr.addEventListener("keydown", (e) => {
+      const t = e.target; if (!t || !t.classList || !t.classList.contains("mrfv") || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      e.preventDefault(); const k = t.dataset.k; this._mrMove(k, e.key === "ArrowLeft" ? -1 : 1);
+      requestAnimationFrame(() => { const n = this.shadowRoot && this.shadowRoot.querySelector(`.mrfv[data-k="${k}"]`); if (n) n.focus(); });
+    });
     sr.addEventListener("touchstart", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
     sr.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList || !t.classList.contains("mrq")) return;
@@ -65,6 +118,8 @@
       this._mrSet("fh_mr_fav", f); this._render(); return true;
     }
     if (a === "mdrflt") { this._mrF = b.dataset.k || "all"; this._render(); return true; }
+    if (a === "mdrcx") { this._mrCard = null; this._render(); return true; }
+    if (a === "mdrfmv") { this._mrMove(b.dataset.k, +b.dataset.d || 0); return true; }
     if (a === "mdroff") { try { localStorage.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
     if (a === "mdron") { try { localStorage.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
     return false;
@@ -77,8 +132,11 @@
     const star = (on) => `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#f6c453" : "none"}" stroke="#f6c453" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
     const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" data-s="${esc((m.name + " " + m.short + " modul " + m.n).toLowerCase())}" style="--c:${this._mrCol(m.id)}"${keep(m) ? "" : " hidden"}><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n || m.num0 ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
     const col = (c) => by[c] ? `<div class="mrcol" style="--c:${C[c][1]}"${by[c].some(keep) ? "" : " hidden"}><div class="mrch"><i></i>${C[c][0]}</div>${by[c].map(row).join("")}</div>` : "";
+    const dots = Array.from({ length: 6 }, (_, i) => `<circle cx="${i % 2 ? 11 : 3}" cy="${4 + Math.floor(i / 2) * 7}" r="2" fill="currentColor"/>`).join("");
+    const favs = fav.map((k) => list.find((m) => m.id === k)).filter(Boolean);
+    const favRow = favs.length ? `<div class="mrfh">FAVORITEN <span>· halten und ziehen zum Sortieren (oder Pfeiltasten)</span></div><div class="mrfr">${favs.map((m, i) => `<div class="mrfv" tabindex="0" role="button" data-k="${esc(m.id)}" aria-label="${esc(m.name)}, Platz ${i + 1}, mit Pfeiltasten verschieben" style="--c:${this._mrCol(m.id)}"><svg class="mrhd" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${dots}</svg><b class="mrfn">${i + 1}</b>${this._mrDisc(m, 36)}<span>${esc(m.short)}</span></div>`).join("")}</div>` : "";
     const chip = (k, t) => `<button class="mrchp${F === k ? " on" : ""}" data-act="mdrflt" data-k="${k}" aria-pressed="${F === k}">${t}</button>`;
-    return `<div class="mrp"><div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div><div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
+    return `<div class="mrp"><div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div>${favRow}<div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
   }
   _mrBar() {
     const all = this._mdList(), list = all.filter((m) => !m.start), ids = list.map((m) => m.id), a = this._mdActive();
@@ -107,5 +165,5 @@
     const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
     const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
     const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button>${this._mrMsgs(list)}</div>`;
-    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
+    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
   }
