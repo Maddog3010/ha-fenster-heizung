@@ -58,6 +58,16 @@ const CSS_TM2K = `
 .tm2hr i{display:block;height:100%;border-radius:999px;background:var(--zc)}
 .tm2hx small.tm2hl2{display:block;font-size:.76rem}
 
+/* Tagesbogen der Sonne (Schnee in Hellblau); hochkant und auf kleinen Bildschirmen ausgeblendet */
+.tm2sun{--sc:#fbbf24;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:10px 14px 8px;border-radius:18px;border:1px solid color-mix(in srgb,var(--sc) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 20%,var(--card)),var(--card) 82%)}
+.tm2sun.snow{--sc:#7dd3fc}
+.tm2sun .sh{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.95rem}
+.tm2sun .sh em{font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--sc);color:#10131a}
+.tm2sun svg.arc{flex:1;min-height:0;width:100%;color:inherit}
+.tm2sun .mid{text-align:center;font-size:.8rem;font-weight:600;color:var(--sc)}
+.tm2sun .ft{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut)}
+.tm2.port .tm2sun,.tm2.short .tm2sun{display:none}
+
 /* „Mehr“: Symbol auf Farbfläche */
 .tm2m.nk>svg{box-sizing:content-box;padding:7px;border-radius:15px;background:linear-gradient(135deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.3);color:#fff}
 .tm2m.nk{border-color:color-mix(in srgb,var(--c1) 30%,var(--line))}

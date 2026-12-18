@@ -54,3 +54,26 @@
     return [min, Math.max(0.04, Math.min(1, min / 720))];
   }
   _tm2LeftTxt(min) { return min >= 60 ? `noch ${Math.floor(min / 60)} h ${min % 60} min` : `noch ${min} min`; }
+  /* ---------- Tagesbogen der Sonne (Karte unter den Hinweisen, wenn Platz ist) ----------
+     Quelle: sun.sun (nächster Aufgang und Untergang). Der Aufgang von heute wird aus dem von morgen zurückgerechnet, das stimmt auf wenige Minuten.
+     Schnee: schneit es (Wetterquelle) oder gilt eine Glätte-Warnung, zeigt der Bogen eine Schneeflocke statt der Sonne, in Hellblau. */
+  _tm2SunCard(vis) {
+    const s = this._hass && this._hass.states["sun.sun"]; if (!s || !s.attributes) return "";
+    const nr = new Date(s.attributes.next_rising), ns = new Date(s.attributes.next_setting), now = new Date(); if (isNaN(nr) || isNaN(ns)) return "";
+    const D = 864e5, above = s.state === "above_horizon"; let rise, set;
+    if (above) { set = ns; rise = new Date(nr - D); }
+    else if (nr.toDateString() === now.toDateString()) { rise = nr; set = ns; }
+    else { rise = new Date(nr - D); set = new Date(ns - D); }
+    const p = Math.max(0, Math.min(1, (now - rise) / (set - rise))), w = (this._out() || {}).w, snowing = w === "snowy" || w === "snowy-rainy";
+    const ice = !snowing && (vis || []).some((h) => h.i === "snow"), snow = snowing || ice, day = above;
+    const x = 110 - 94 * Math.cos(Math.PI * p), y = 78 - 62 * Math.sin(Math.PI * p), f = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const col = snow ? "#7dd3fc" : "#fbbf24", left = above ? Math.max(0, Math.round((set - now) / 60000)) : 0;
+    const body = snow
+      ? `<g stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0-9V9M-7.8-4.5l15.6 9M-7.8 4.5l15.6-9"/></g>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${day ? "#fde047" : "#94a3b8"}"${day ? ` style="filter:drop-shadow(0 0 6px #fde047)"` : ""}/>`;
+    const flakes = snowing ? [[18, 14], [52, 30], [88, 12], [134, 26], [172, 10], [202, 32]].map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" fill="#e0f2fe" opacity=".7"/>`).join("") : "";
+    const chip = snowing ? "Schnee" : ice ? "Glätte" : "", mid = day ? `noch ${Math.floor(left / 60)} h ${left % 60} min Licht` : p <= 0 ? "Noch dunkel" : "Sonne ist weg";
+    return `<div class="tm2sun${snow ? " snow" : ""}" aria-label="Tagesbogen der Sonne"><div class="sh"><span>Tagesbogen</span>${chip ? `<em>${chip}</em>` : ""}</div>
+      <svg class="arc" viewBox="0 0 220 88" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M16 78A94 62 0 0 1 204 78" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="4" stroke-dasharray="3 6" stroke-linecap="round"/>${p > 0.01 ? `<path d="M16 78A94 62 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>` : ""}<line x1="8" y1="78" x2="212" y2="78" stroke="currentColor" stroke-opacity=".2"/>${flakes}${body}</svg>
+      <div class="mid">${mid}</div><div class="ft"><span>Aufgang ${f(rise)}</span><span>Untergang ${f(set)}</span></div></div>`;
+  }

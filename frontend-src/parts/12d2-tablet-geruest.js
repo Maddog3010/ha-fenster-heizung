@@ -137,7 +137,7 @@
     /* Passen alle Module auf eine Seite, nutzen sie den Platz ganz */
     const cols = pt.pages > 1 ? cap.cols : Math.min(cap.cols, Math.max(2, Math.ceil(mods.length / (this._tm2Land() ? 2 : cap.rows)))), rows = pt.pages > 1 ? cap.rows : Math.max(1, Math.ceil(mods.length / cols));
     const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
-    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
+    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") + (nw && ph.pages < 2 && vis.length < cap.h ? this._tm2SunCard(vis) : "") : `<div class="tm2ok">${nw ? this._gx("shield", 56, { k: "ok" }) : ic("check", 40)}<b>Keine offenen Hinweise</b></div>`;
     const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
     return this._hzWrap(`${strip || (this._s2On() ? this._s2Kopf(vis, true) : this._tm2Scene(vis))}${qa}${this._s2On() ? "" : this._tm2Bubbles()}<div class="tm2low${vis.length ? "" : " nohint"}">
       <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
