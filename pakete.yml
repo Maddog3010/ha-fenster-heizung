@@ -956,7 +956,7 @@ pakete:
     kanal: beide
     versionen: [2026.12.3b10]
     commits:
-      beta: []
+      beta: ["b29ce4e5"]
     braucht: []
     ruhend: []
     risiko: gering
