@@ -916,6 +916,7 @@
     this.style.colorScheme = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) < 140 ? "dark" : "light";
     this._applyLook();
     if (this._blOn()) { this._blRender(); return; }  /* Testversion ohne Freigabe (Max sofort, Sponsor nach 3 Tagen): nur der Weg zurück zur stabilen Version */
+    if (this._loOpen && this._tmOn() && this._tm2On() && this._spnS().active) { this._lgRender(); return; }  /* Sponsor-Lounge im Tablet-Rahmen (neue Optik) */
     if (this._tmOn()) { this._tmRender(); return; }
     if (this._igOpen && this._admin()) { this._igRender(); return; }
     if (this._ortOpen && this._admin()) { this._ortRender(); return; }
