@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n16] - 2026-12-17
+
+Modul 10 (Garten & Bewässerung), Neuaufbau Build 8: Planbild und Kreuzungen. Modul 10 bleibt Beta. Es wird nichts geschaltet.
+
+### Neu
+- **Modul 10 · Planbild:** Im Bearbeiten-Modus legst du ein Foto oder eine Zeichnung halbtransparent unter den Garten, zum Nachzeichnen. Zwei Punkte auf eine bekannte Strecke und die echte Länge stellen den Maßstab ein. Verschieben, Drehen, Deckkraft, Sperren und „über oder unter den Bausteinen“ sind möglich. Das Bild wird auf höchstens 1600 Pixel verkleinert, ist höchstens etwa 400 kB groß und wird mit dem Garten gespeichert.
+- **Modul 10 · Kreuzungen:** Kreuzen sich zwei Leitungen gleicher Lage, geht oberirdisch eine in einem Bogen darüber, unterirdisch tiefer. Je Leitung stellst du „Kreuzung“ auf Automatisch, Brücke, Tiefer oder Aus. Kreuzungen ohne Lösung (beide Aus) zeigt die Szene mit einem Ausrufezeichen, die Karte „Kreuzungen“ nennt den Ort.
+
+### Hinweise
+- Datenversion 5. Gespeicherte Gärten aus Build 6 und 7 bleiben nutzbar, sie bekommen kein Planbild und „Kreuzung: Automatisch“.
+- Das Planbild ist nur eine Zeichenhilfe. Es ändert keine Bausteine und wird nicht ausgewertet.
+- Nach dem Update Home Assistant neu starten und die Seite neu laden.
+
 ## [2026.12.3n15] - 2026-12-17
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 7: Wasserfluss, Leck, Frost, Tag und Nacht, dazu Touch-Bedienung am Tablet. Modul 10 bleibt Beta. Es wird nichts geschaltet, der Probelauf ist nur eine Zeichnung.

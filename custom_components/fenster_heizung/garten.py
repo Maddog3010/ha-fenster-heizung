@@ -1,4 +1,4 @@
-"""Modul 10 (Garten & Bewässerung) · Build 2 bis 6: Gartendaten speichern und laden. Schaltet nichts."""
+"""Modul 10 (Garten & Bewässerung) · Build 2 bis 8: Gartendaten speichern und laden. Schaltet nichts."""
 from __future__ import annotations
 
 import logging
@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 
 from .backup import SafeStore
 from .const import DOMAIN
-from .garten_logic import VERSION, GartenFehler, clean_garten, pruefe_leitungen, pruefe_speichern
+from .garten_logic import VERSION, GartenFehler, clean_garten, pruefe_leitungen, pruefe_plan, pruefe_speichern
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,13 +36,14 @@ async def ws_garten_get(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_save", vol.Required("els"): list, vol.Optional("plot"): dict, vol.Optional("pipes"): list, vol.Optional("rev"): int})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/garten_save", vol.Required("els"): list, vol.Optional("plot"): dict, vol.Optional("pipes"): list, vol.Optional("plan"): vol.Any(dict, None), vol.Optional("rev"): int})
 @websocket_api.async_response
 async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
     """Garten speichern (nur Administratoren). Meldet einen Konflikt, wenn er inzwischen woanders geändert wurde."""
     try:
         els, plot = pruefe_speichern(msg["els"], msg.get("plot"))
         pipes = pruefe_leitungen(msg.get("pipes"), els)
+        plan = pruefe_plan(msg.get("plan"))
     except GartenFehler as e:
         connection.send_error(msg["id"], e.code, e.text)
         return
@@ -50,7 +51,7 @@ async def ws_garten_save(hass: HomeAssistant, connection, msg: dict) -> None:
     if alt is not None and msg.get("rev") is not None and msg["rev"] != alt["rev"]:
         connection.send_error(msg["id"], "konflikt", "Der Garten wurde inzwischen woanders geändert")
         return
-    neu = {"v": VERSION, "rev": (alt["rev"] if alt else 0) + 1, "plot": plot, "els": els, "pipes": pipes}
+    neu = {"v": VERSION, "rev": (alt["rev"] if alt else 0) + 1, "plot": plot, "els": els, "pipes": pipes, "plan": plan}
     await _store(hass).async_save(neu)
     connection.send_result(msg["id"], neu)
 
