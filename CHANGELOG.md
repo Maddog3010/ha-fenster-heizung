@@ -7,6 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Sponsor-Lounge im Tablet-Modus: Die Lounge in der neuen Optik war bisher im Tablet-Modus gar nicht erreichbar und wurde nie angezeigt. Gilt nur im Tablet-Modus mit neuer Optik. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
 
 ### Behoben
+- **Tablet · Modul 19 Hausfluss:** Restliches Aufblitzen: Eine unveränderte Seite wird nicht mehr neu gezeichnet, und bei neuen Werten werden die Linien sofort mitgezeichnet statt einen Augenblick später.
 - **Tablet · Sponsor-Lounge:** Der Tablet-Rahmen zeichnete immer zuerst sich selbst, daher kam die Lounge nie an die Reihe. Jetzt hat die Lounge im Tablet-Modus ihren eigenen Platz in der Leiste (neben dem Cockpit) und in „Mehr“. Antippen öffnet die Lounge mit Kopfband, Reiterleiste und den Seiten der Vorschau; „Fertig“ führt zurück. Nach der Ruhezeit kehrt das Tablet wie bei den Modulen zur Startseite zurück.
 
 ## [2026.12.3n27] - 2026-12-18

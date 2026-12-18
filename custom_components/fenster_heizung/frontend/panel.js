@@ -823,7 +823,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n28","d":"2026-12-18","t":["Behoben: Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n27","d":"2026-12-18","t":["Behoben: Tablet · Modul 19 Hausfluss","Tablet · Sponsor-Lounge, Start","Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]}];
+const REL = [{"v":"2026.12.3n28","d":"2026-12-18","t":["Behoben: Tablet · Modul 19 Hausfluss","Behoben: Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n27","d":"2026-12-18","t":["Behoben: Tablet · Modul 19 Hausfluss","Tablet · Sponsor-Lounge, Start","Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.3n28";
 /* Bilder für den Tablet-Modus (neue Optik): runde Scheiben, Vollbild-Szenen, Summen-Szenen und Haus.
@@ -17438,11 +17438,17 @@ class FensterHeizungPanel extends HTMLElement {
     const tabs = mod ? this._tm2Tabs(v) : "";
     const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
     const d = new Date(), nav = this._tm2Nav(land);
-    sr.getElementById("main").innerHTML = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
+    const html = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
       <header class="tmh tm2h"${land && mod && this._tm2On() ? ` data-v="${v}"` : ""}>${land ? "" : `<img class="blogo" src="${ICON_URL}" alt="" draggable="false">`}<div class="tmht"><b>${title}</b><span>${sub}</span></div>${land && mod && this._tm2On() ? this._tm2HdChips(v) : ""}${land ? tabs : ""}
       <div class="tmclk"><span data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>${land ? "" : this._tm2Lock()}</header>
       ${land || !tabs ? "" : `<div class="tm2tr">${tabs}</div>`}
       <div class="tmbody${fit ? " tm2fit" : ""}${mod ? ` tm2mod tm2-${v}` : ""}"${fit ? "" : ` style="zoom:${zoom}"`}>${mod ? this._tm2ModBody(v) : `${v === "ev" && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("back", 18)}Zurück zur Tablet-Seite</button>` : ""}${this._tmBody(v)}`}</div></div>${land ? "" : nav}</div>`;
+    /* Hausfluss: unveränderte Seite nicht neu zeichnen (sonst blitzt das Brett kurz auf), geänderte Seite sofort mit Linien */
+    const main = sr.getElementById("main");
+    if (v === "ef" && this._tm2EfLast === html && main.firstChild) return;
+    this._tm2EfLast = v === "ef" ? html : "";
+    main.innerHTML = html;
+    if (v === "ef") { try { this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }
     const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
     this._tm2Bind();
     if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
