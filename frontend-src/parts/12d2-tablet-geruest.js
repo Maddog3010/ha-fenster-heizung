@@ -11,10 +11,10 @@
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {
     const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
-    const mxI = by("mx"), mxF = (r) => (mxI ? [mxI, ...r.filter((x) => x.id !== "mx").slice(0, 3)] : r);   /* Cockpit nimmt einen der vier Plätze */
+    const lead = [by("lg"), by("mx")].filter(Boolean), mxF = (r) => (lead.length ? [...lead, ...r.filter((x) => x.id !== "mx" && x.id !== "lg").slice(0, 4 - lead.length)] : r);   /* Lounge und Cockpit nehmen Plätze der vier */
     if (pick.length) return mxF(pick.slice(0, 4));
     const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
-    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx") r.push(x); });
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx" && x.id !== "lg") r.push(x); });
     return mxF(r);
   }
   _tm2Nav(land) {
@@ -50,11 +50,17 @@
     const tabs = mod ? this._tm2Tabs(v) : "";
     const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
     const d = new Date(), nav = this._tm2Nav(land);
-    sr.getElementById("main").innerHTML = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
+    const html = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
       <header class="tmh tm2h"${land && mod && this._tm2On() ? ` data-v="${v}"` : ""}>${land ? "" : `<img class="blogo" src="${ICON_URL}" alt="" draggable="false">`}<div class="tmht"><b>${title}</b><span>${sub}</span></div>${land && mod && this._tm2On() ? this._tm2HdChips(v) : ""}${land ? tabs : ""}
       <div class="tmclk"><span data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>${land ? "" : this._tm2Lock()}</header>
       ${land || !tabs ? "" : `<div class="tm2tr">${tabs}</div>`}
       <div class="tmbody${fit ? " tm2fit" : ""}${mod ? ` tm2mod tm2-${v}` : ""}"${fit ? "" : ` style="zoom:${zoom}"`}>${mod ? this._tm2ModBody(v) : `${v === "ev" && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("back", 18)}Zurück zur Tablet-Seite</button>` : ""}${this._tmBody(v)}`}</div></div>${land ? "" : nav}</div>`;
+    /* Hausfluss: unveränderte Seite nicht neu zeichnen (sonst blitzt das Brett kurz auf), geänderte Seite sofort mit Linien */
+    const main = sr.getElementById("main");
+    if (v === "ef" && this._tm2EfLast === html && main.firstChild) return;
+    this._tm2EfLast = v === "ef" ? html : "";
+    main.innerHTML = html;
+    if (v === "ef") { try { this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }
     const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
     this._tm2Bind();
     if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }

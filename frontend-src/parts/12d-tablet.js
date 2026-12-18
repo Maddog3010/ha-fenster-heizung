@@ -54,12 +54,12 @@
     if (this._tmSleep) { if (moved || newWarn) this._tmWake(); return; }
     if (newWarn && !this._modal) { this._tmView = "st"; this._tmLast = Date.now(); this._render(); return; }
     if (c.sleep && idle >= c.sleep * 60000) { this._tmSleep = true; this._modal = null; this._renderModal(); this._render(); return; }
-    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; this._tm2Unl = 0; const full = this._tm2On() && (!!this._evWallFull || !!this._tm2AbFull) && !this._modal; if (full) this._tm2FullOff(); const paged = full || Object.values(this._tmPg || {}).some(Boolean) || Object.keys(this._tm2T || {}).length > 0; if (!this._modal) { this._tmPg = {}; this._tm2T = {}; } if ((this._tmV() !== this._tmHome() || paged) && !this._modal) { this._tmView = this._tmHome(); this._render(); } }
+    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; this._tm2Unl = 0; this._loOpen = false; const full = this._tm2On() && (!!this._evWallFull || !!this._tm2AbFull) && !this._modal; if (full) this._tm2FullOff(); const paged = full || Object.values(this._tmPg || {}).some(Boolean) || Object.keys(this._tm2T || {}).length > 0; if (!this._modal) { this._tmPg = {}; this._tm2T = {}; } if ((this._tmV() !== this._tmHome() || paged) && !this._modal) { this._tmView = this._tmHome(); this._render(); } }
   }
   _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
-    return [{ id: "st", name: "Start", icon: "home" }, ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || !hide.includes(x.id));
+    return [{ id: "st", name: "Start", icon: "home" }, ...(this._tm2On() && this._spnS().active ? [{ id: "lg", name: "Lounge", icon: "heart" }] : []), ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || x.id === "lg" || !hide.includes(x.id));
   }
   _tmDock() {
     const all = this._tmItems(), w = window.innerWidth, max = w < 600 ? 4 : w < 1000 ? 5 : 7, v = this._tmV();
@@ -181,6 +181,7 @@
   _tmStartNow() { const me = this._tmMe(); if (!me.has_pin) { this._tmPinOpen("new", "start"); return; } this._tmModeSet("on"); this._tmView = "st"; this._modal = null; this._renderModal(); this._render(); }
   _tmAct(a, b) {
     const k = b.dataset.k, m = this._modal;
+    if ((a === "tmgo" || a === "tmgomore") && k === "lg") { this._tm2FullOff(); this._modal = null; this._renderModal(); this._loOpen = true; this._lgPage = "start"; this._render(); this._spnLoad().then(() => this._render()); return; }
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }
     if (this._tmxAct(a, b)) return;
     if (a === "tmgo") { this._tm2FullOff(); this._tmPg = {}; this._tm2T = {}; this._tmView = k; this._tmHomed = false; this._render(); }
