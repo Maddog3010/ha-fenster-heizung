@@ -8,7 +8,9 @@
     if (/waschmasch|washer/.test(t)) return "wm";
     if (/warmwasser|boiler|heizstab/.test(t)) return "ww";
     if (/w[aä]rmepumpe|waermepumpe|heatpump/.test(t)) return "wp";
-    if (/auto|wallbox|ladestation|\bev\b|fahrzeug|\bcar\b/.test(t)) return "auto";
+    if (/wallbox|ladestation|ladepunkt/.test(t)) return "wb";
+    if (/k[üu]hlschrank|fridge|k[üu]hltruhe|gefrier/.test(t)) return "kue";
+    if (/auto|\bev\b|fahrzeug|\bcar\b/.test(t)) return "auto";
     if (/akku|batter|speicher|🔋/.test(t)) return "akku";
     if (/netz|grid|strommast|bezug|einspeis/.test(t)) return "netz";
     if (/pvroof|balcony|sonne|solar|\bpv\b|balkon|photovolt|☀/.test(t)) return "solar";
@@ -36,6 +38,20 @@
   }
   _tm2Tod() { const h = new Date().getHours(); return h >= 7 && h < 18 ? "day" : h >= 18 && h < 22 || h === 6 ? "eve" : "night"; }
   _tm2House(size = 64) { return `<svg class="tm2dsc" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(TM2IMG.house[this._tm2Tod()])}</svg>`; }
+  /* Marken mit Live-Werten im Kopfband (Modul 1 und 3, nur querformat und neue Optik) */
+  _tm2HdChips(v) {
+    const mk = (a, b) => `<i><u>${a}</u>${b}</i>`; let out = [];
+    if (v === "fh") {
+      const rs = this._collect(), st = rs.map((r) => this._rkState(r)), cur = st.map((x) => x.cur).filter((x) => x != null), heat = st.filter((x) => x.heating).length, open = st.reduce((a, x) => a + x.anyOpen, 0);
+      if (cur.length) out.push(mk("Ø innen", `${num(cur.reduce((a, b) => a + b, 0) / cur.length, 1)} °C`));
+      if (rs.length) out.push(mk("Heizt", `${heat} von ${rs.length}`));
+      if (open) out.push(mk("Offen", String(open)));
+    } else if (v === "en" && this._enConfigured()) {
+      const n = this._enNow();
+      if (n) { out.push(mk("Solar", wfmt(n.pv)), mk("Haus", wfmt(n.house))); if (n.imp > 20 || n.exp > 20) out.push(mk(n.exp > 20 ? "Einspeisung" : "Netz", wfmt(n.exp > 20 ? n.exp : n.imp))); if (n.hasBat && n.soc != null) out.push(mk("Akku", `${Math.round(n.soc)} %`)); }
+    }
+    return out.length ? `<span class="tm2hc">${out.join("")}</span>` : "";
+  }
   /* Hausfluss-Brett im Tablet auf die freie Höhe skalieren */
   _tm2EfNeuFit() {
     const b = this.shadowRoot && this.shadowRoot.getElementById("efneu"), box = b && b.closest(".tm2efb"); if (!b || !box) return;

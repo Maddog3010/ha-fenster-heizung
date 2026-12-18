@@ -566,4 +566,13 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2sc{position:relative;display:block;height:14px;margin-top:6px}.tm2sc .tr{position:absolute;left:0;right:0;top:5px;height:4px;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#38bdf8 17%,#2dd4bf 33%,#fbbf24 50%,#fb923c 67%,#ef4444);opacity:.85}
 .tm2sc .zt{position:absolute;top:0;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;opacity:.9}
 .tm2sc .is{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 0 8px var(--k)}
+
+/* Version n21: Kopfband mit Werten, Unterm Strich, Dialog in Raumfarbe, Balken am Kachelrand entfallen */
+.nn.d .nnsoc{display:none!important}
+.tm2hc{flex:1;min-width:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:nowrap;overflow:hidden;margin:0 12px}.tm2hc i{font-style:normal;flex:none;background:rgba(0,0,0,.28);border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:700;color:#fff;white-space:nowrap}.tm2hc i u{text-decoration:none;opacity:.8;font-weight:500;margin-right:5px}
+.tm2.port .tm2hc{display:none}
+.tm2net{border-radius:16px;padding:12px 16px;margin:2px 0 10px;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}.tm2net span{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9}.tm2net b{font-size:2.1rem;line-height:1.1}.tm2net small{opacity:.85}
+.tm2net.g{background:linear-gradient(135deg,rgba(45,212,191,.38),rgba(52,211,153,.12));border-color:rgba(45,212,191,.5);color:#d1fae5}.tm2net.r{background:linear-gradient(135deg,rgba(248,113,113,.38),rgba(248,113,113,.1));border-color:rgba(248,113,113,.5);color:#fee2e2}
+.sheet.tm2rm.nw .sh{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 55%,#10131a),color-mix(in srgb,var(--c) 88%,#10131a));border-radius:16px;padding:12px 16px;color:#fff}.sheet.tm2rm.nw .sh span,.sheet.tm2rm.nw .sh small{color:rgba(255,255,255,.92)!important}
+.tm2sums .tm2sum{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 20%,var(--card)),var(--card))}
 `;
