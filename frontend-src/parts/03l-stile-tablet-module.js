@@ -575,4 +575,19 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2net.g{background:linear-gradient(135deg,rgba(45,212,191,.38),rgba(52,211,153,.12));border-color:rgba(45,212,191,.5);color:#d1fae5}.tm2net.r{background:linear-gradient(135deg,rgba(248,113,113,.38),rgba(248,113,113,.1));border-color:rgba(248,113,113,.5);color:#fee2e2}
 .sheet.tm2rm.nw .sh{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 55%,#10131a),color-mix(in srgb,var(--c) 88%,#10131a));border-radius:16px;padding:12px 16px;color:#fff}.sheet.tm2rm.nw .sh span,.sheet.tm2rm.nw .sh small{color:rgba(255,255,255,.92)!important}
 .tm2sums .tm2sum{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 20%,var(--card)),var(--card))}
+/* ---------- Modul 4 in der neuen Optik: Bild über die ganze Kachel ---------- */
+.tm2dv.gt{position:relative;padding:11px 13px 10px;border-color:color-mix(in srgb,var(--k) 55%,transparent);background:#0f1115;gap:4px}
+.tm2dv.gt .tm2gbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:0;border-radius:inherit}
+.tm2dv.gt>*:not(svg){position:relative;z-index:1}
+.tm2dv.gt.k-run{box-shadow:0 0 18px color-mix(in srgb,var(--k) 35%,transparent);border-color:var(--k)}
+.tm2dv.gt .tm2dvh b{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65)}.tm2dv.gt .tm2dvh small{color:var(--k);font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.tm2dv.gt .tm2dvv{flex:1;align-items:flex-end;justify-content:flex-start;color:#fff;font-size:2rem;text-shadow:0 2px 8px rgba(0,0,0,.65)}.tm2dv.gt .tm2dvv small{color:#d7dae0}
+.tm2dv.gt .tm2dvmeta{flex:none;display:block;margin-top:2px;font-size:.78rem;color:#e1e4ea;text-shadow:0 1px 6px rgba(0,0,0,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2dv.gt .tm2dvf,.tm2dv.gt .tm2dvb{background:rgba(10,12,16,.58);border:1px solid rgba(255,255,255,.2);color:#fff;position:relative;overflow:hidden;font-weight:700}
+.tm2dv.gt .tm2dvf.run{border-color:var(--k)}.tm2dv.gt .tm2dvf.run i{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:color-mix(in srgb,var(--k) 55%,transparent)}.tm2dv.gt .tm2dvf.run span{position:relative}
+.tm2dv.gt .tm2dvf.done{background:color-mix(in srgb,#34d399 35%,rgba(10,12,16,.6));border-color:#34d399;color:#fff}
+.tm2dv.gt .tm2dvf.go{background:color-mix(in srgb,#22c55e 30%,rgba(10,12,16,.6));border-color:#22c55e;color:#fff}
+.tm2dv.gt .tm2dvb.rem{background:color-mix(in srgb,#fbbf24 25%,rgba(10,12,16,.6));border-color:#fbbf24}.tm2dv.gt .tm2dvb.rem.on{background:color-mix(in srgb,#fbbf24 38%,rgba(10,12,16,.6))}
+.tm2.short .tm2dv.gt .tm2dvv{font-size:1.5rem}
+.tm2gsw .tm2wt i{background:linear-gradient(90deg,#4ade80,#22d3ee)}
 `;
