@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n22] - 2026-12-18
+
+Modul 4 Geräte in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
+
+### Geändert
+- **Tablet · Modul 4 Geräte-Wand:** Jede Kachel trägt ein Bild über die ganze Fläche (Waschmaschine, Trockner, Spülmaschine, Kühlschrank, Herd, Pool, Computer, Fernseher, Küchenmaschine, Kochstation, Mikrowelle, Kaffeemaschine, Wasserkocher, Heißluftfritteuse, Gefriergerät, Saugroboter, Bügeleisen, Klimagerät, Heizlüfter, E-Bike-Akku, Aquarium, Werkstatt, Steckdose für andere Geräte). Der Wert steht groß davor, darunter der Anteil eigener Strom als Text. Die Fußzeile zeigt den Lauf als gefüllte Leiste, „Fertig – ausräumen“, „Erinnern“ oder „Jetzt lohnt sich“. Der Quellenbalken am Kachelrand entfällt.
+- **Tablet · Kopfband:** Modul 4 zeigt heute gespart, Anteil eigener Strom und wie viele Geräte laufen (nur im Querformat).
+- **Tablet · Startfenster und Statistik:** Die Geräte tragen runde Bildscheiben, auch in „Verbrauch je Gerät“ und „Größte Ersparnis“. Die vier Summen oben zeigen die Scheibe des Geräts mit dem größten Wert.
+- **Tablet · Gerätefenster:** Der Kopf hat die Farbe des Geräts und trägt seine Bildscheibe, mit Fortschrittsring während des Laufs.
+
 ## [2026.12.3n21] - 2026-12-18
 
 Weiter mit der neuen Optik im Tablet-Modus (Module 1, 3 und 19). Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts geschaltet.
