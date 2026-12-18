@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n39] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Banner bleibt oben, Wischen am Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Banner bleibt oben stehen:** Die Kopfleiste war in der breiten Ansicht nie fest, sie scrollte immer mit weg. Mit dem Rad bleibt sie jetzt oben stehen. Beim Scrollen klappt das Rad ein, und die Kopfzeile bleibt sichtbar.
+- **Wischen am Rad mit dem Finger:** Touch-Ereignisse hängen jetzt direkt am berührten Element (wie in der 3D-Szene). Eine waagerechte Bewegung auf dem Rad dreht das Rad und wird nicht mehr von Seitenscrollen oder Home-Assistant-Wischgesten übernommen. Maus und Stift laufen weiter über Zeiger-Ereignisse.
+
 ## [2026.12.3n38] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Rad klappt beim Scrollen ein. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

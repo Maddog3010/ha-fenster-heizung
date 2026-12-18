@@ -126,7 +126,17 @@
       requestAnimationFrame(() => { const n = this.shadowRoot && this.shadowRoot.querySelector(`.mrfv[data-k="${k}"]`); if (n) n.focus(); });
     });
     /* Wischen über das Rad: Zeiger-Ereignisse statt Touch (auf dem iPad meldet Safari sonst touchcancel). Der Klick danach wird geschluckt. */
-    sr.addEventListener("pointerdown", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.isPrimary ? e.clientX : null; y0 = e.clientY; });
+    sr.addEventListener("pointerdown", (e) => { x0 = e.pointerType !== "touch" && e.target.closest && e.target.closest(".mrc") && e.isPrimary ? e.clientX : null; y0 = e.clientY; });
+    /* Finger: Touch-Ereignisse hängen direkt am berührten Element (wird die Leiste neu gezeichnet, erreichen sie den Listener oben nicht mehr).
+       Waagerechte Bewegung auf dem Rad gehört dem Rad: kein Seitenscrollen, keine Home-Assistant-Wischgeste. */
+    sr.addEventListener("touchstart", (e) => {
+      const t = e.target; if (!t.closest || !t.closest(".mrc") || e.touches.length !== 1) return;
+      const sx = e.touches[0].clientX, sy = e.touches[0].clientY; let dx = 0, hz = false;
+      const mv = (ev) => { const q = ev.touches[0]; if (!q) return; dx = q.clientX - sx; const dy = q.clientY - sy; if (!hz && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) hz = true; if (hz && ev.cancelable) ev.preventDefault(); };
+      const off = () => { t.removeEventListener("touchmove", mv); t.removeEventListener("touchend", en); t.removeEventListener("touchcancel", off); };
+      const en = () => { off(); if (hz && Math.abs(dx) > 40) { this._mrLPt = Date.now(); this._mrStep(dx < 0 ? 1 : -1); } };
+      t.addEventListener("touchmove", mv, { passive: false }); t.addEventListener("touchend", en); t.addEventListener("touchcancel", off);
+    }, { passive: true });
     sr.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList || !t.classList.contains("mrq")) return;
       this._mrQ = t.value; const q = t.value.trim().toLowerCase(), p = t.closest(".mrp"); if (!p) return;
