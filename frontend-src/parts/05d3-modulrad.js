@@ -1,0 +1,91 @@
+  /* ================= Modul-Rad (nur next, 2026.12.3n31, nur Desktop-Ansicht) =================
+     Ersetzt die Modul-Leiste (.mbar) durch ein flaches Drehrad: aktives Modul groß in der Mitte, drei Nachbarn je Seite mit Namen,
+     Pfeile und Wischen zum Weiterdrehen, Kategorie-Chip, links Start / Zuletzt / Favoriten, rechts „Alle“ (Übersicht mit Stern).
+     Nicht im Tablet-Modus (eigene Leiste) und nicht auf dem Handy. „Leiste wie bisher“ steht in der Übersicht. Es wird nichts geschaltet. */
+  static MR_CAT = { gr: "haus", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
+  static MR_CATS = { haus: ["Haus", "#2fd4b8"], energie: ["Energie", "#8f86ff"], mobil: ["Mobil", "#ff7ab8"], draussen: ["Draußen", "#8be05a"], sicher: ["Sicherheit", "#ff6b5e"], mehr: ["Mehr", "#5cc8ff"] };
+  _mrOff() { try { return localStorage.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
+  _mrOn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
+  _mrGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return Array.isArray(v) ? v : d; } catch (_) { return d; } }
+  _mrSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* Speicher gesperrt */ } }
+  _mrFavs(ids) { return this._mrGet("fh_mr_fav", ["en", "ev", "fh"]).filter((x) => ids.includes(x)).slice(0, 3); }
+  _mrNote(prev, next) {
+    if (!prev || prev === "st" || prev === next) return;
+    this._mrSet("fh_mr_recent", [prev, ...this._mrGet("fh_mr_recent", []).filter((x) => x !== prev)].slice(0, 6));
+  }
+  _mrCol(id) { const k = this.constructor.KD && this.constructor.KD[id]; return k ? k[1] : "#60a5fa"; }
+  _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
+  _mrDisc(m, sz) {
+    const g = this._gxAlt ? this._gxAlt(m.icon) : null, x = g ? this._gx(g, sz - 12) : "";
+    return `<span class="mrd" style="--c:${this._mrCol(m.id)};width:${sz}px;height:${sz}px">${x || ic(m.icon, Math.round(sz * .5))}</span>`;
+  }
+  _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
+  _mrOnBtn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
+  _mrExtra() {
+    return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
+  }
+  _mrStep(d) {
+    const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), a = this._mdActive();
+    let i = ids.indexOf(a); if (i < 0) i = Math.max(0, ids.indexOf(this._mrLast));
+    const n = ids[Math.max(0, Math.min(ids.length - 1, i + d))];
+    if (!n || n === a) return;
+    this._stOpen = false; this._edit = false; this._mdActiveSet(n); this._render();
+  }
+  _mrBind() {
+    const sr = this.shadowRoot; if (this._mrB || !sr) return; this._mrB = true;
+    let x0 = null, y0 = 0;
+    sr.addEventListener("touchstart", (e) => { x0 = e.target.closest && e.target.closest(".mrc") && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+    sr.addEventListener("touchend", (e) => {
+      if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.5) this._mrStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  _mrAct(a, b) {
+    if (a === "mdrall") { this._mrAllOpen = !this._mrAllOpen; this._render(); return true; }
+    if (a === "mdrstep") { this._mrStep(+b.dataset.d || 0); return true; }
+    if (a === "mdrfav") {
+      const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), k = b.dataset.k; let f = this._mrFavs(ids);
+      f = f.includes(k) ? f.filter((x) => x !== k) : [...f, k].slice(-3);
+      this._mrSet("fh_mr_fav", f); this._render(); return true;
+    }
+    if (a === "mdroff") { try { localStorage.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
+    if (a === "mdron") { try { localStorage.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
+    return false;
+  }
+  _mrPanel(list, a) {
+    const C = this.constructor.MR_CATS, fav = this._mrFavs(list.map((m) => m.id)), by = {};
+    list.forEach((m) => { const c = this._mrCat(m.id); (by[c] = by[c] || []).push(m); });
+    const star = (on) => `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#f6c453" : "none"}" stroke="#f6c453" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+    const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}"><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n || m.num0 ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
+    const col = (c) => by[c] ? `<div class="mrcol" style="--c:${C[c][1]}"><div class="mrch"><i></i>${C[c][0]}</div>${by[c].map(row).join("")}</div>` : "";
+    return `<div class="mrp"><div class="mrph"><b>Alle Module</b><span>Stern setzt bis zu drei Favoriten, sie stehen links neben dem Rad.</span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div><div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div></div>`;
+  }
+  _mrBar() {
+    const all = this._mdList(), list = all.filter((m) => !m.start), ids = list.map((m) => m.id), a = this._mdActive();
+    if (!list.length) return "";
+    this._mrBind();
+    let ai = ids.indexOf(a); const on = ai >= 0;
+    if (on) this._mrLast = a; else ai = Math.max(0, ids.indexOf(this._mrLast));
+    const cur = list[ai], cx = 320, R = 420, cy = 62 + R, step = 9, P = (g, r) => [cx + r * Math.sin(g * Math.PI / 180), cy - r * Math.cos(g * Math.PI / 180)];
+    const acc = this._mrCol(cur.id);
+    let arcs = "";
+    list.forEach((m, i) => { const g = (i - ai) * step; if (Math.abs(g) > 40) return; const p0 = P(g - step * .45, R + 42), p1 = P(g + step * .45, R + 42); arcs += `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R + 42},${R + 42} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}" fill="none" stroke="${this._mrCol(m.id)}" stroke-width="5" stroke-linecap="round"/>`; });
+    const svg = `<svg class="mrsv" width="640" height="176" viewBox="0 0 640 176" aria-hidden="true"><circle class="mrring" cx="${cx}" cy="${cy}" r="${R}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R + 48}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R - 48}"/>${arcs}<path d="M${cx - 9},0 h18 l-9,10z" fill="${acc}"/></svg>`;
+    let items = "";
+    list.forEach((m, i) => {
+      const d = i - ai; if (Math.abs(d) > 3) return;
+      const sz = d === 0 && on ? 84 : d === 0 ? 56 : Math.abs(d) <= 2 ? 56 : 48, p = P(d * step, R);
+      items += `<button class="mri${d === 0 && on ? " on" : ""}" style="left:${p[0].toFixed(0)}px;top:${(p[1] - sz / 2).toFixed(0)}px" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, d === 0 && on ? 84 : sz)}${d === 0 && on ? "" : `<span class="mrn">${esc(m.short)}</span>`}</button>`;
+    });
+    const arr = (d, g) => { const p = P(g, R); return `<button class="mra" style="left:${(p[0] - 17).toFixed(0)}px;top:${(p[1] - 17).toFixed(0)}px" data-act="mdrstep" data-d="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Modul"><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="${d < 0 ? "M8 2 L3 8 L8 14" : "M4 2 L9 8 L4 14"}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; };
+    const catN = this.constructor.MR_CATS[this._mrCat(cur.id)][0].toUpperCase();
+    const chip = `<span class="mrchip" style="--c:${acc}">${on ? `${cur.n || cur.num0 ? "MODUL " + cur.n : "EIGENES MODUL"} · ${esc(catN)}` : "MODUL WÄHLEN"}</span>`;
+    const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
+    const rec = this._mrGet("fh_mr_recent", []).map((k) => list.find((m) => m.id === k)).filter((m) => m && m.id !== a).slice(0, 2);
+    const hasSt = all.some((m) => m.start) && this._hzOn();
+    const grp = (t, inner, cls) => inner ? `<div class="mrg ${cls || ""}"><div class="mrgl">${t}</div><div class="mrgm">${inner}</div></div>` : "";
+    const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
+    const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
+    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button><div class="mrex">${this._mrExtra()}</div></div>`;
+    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
+  }
