@@ -49,6 +49,20 @@
     const fav = this._mrFavs(list.map((x) => x.id)).includes(m.id), cat = this.constructor.MR_CATS[this._mrCat(m.id)][0];
     return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 56)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(now)}</strong></div>` : ""}${m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : ""}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button><button class="mrc2" data-act="mdrcx">Schließen</button></div></div>`;
   }
+  /* Kopfleiste und Rad bilden eine Fläche (wie im Entwurf): das Rad zieht in die Leiste, „Alle N“ wandert in die Knopfreihe oben.
+     Wird nach jedem Neuaufbau von _kdApply aufgerufen; ohne Kopf-Szene bleibt das Rad unter der Leiste. */
+  _mrDock(bar) {
+    if (!bar) return;
+    const nav = bar.nextElementSibling && bar.nextElementSibling.classList.contains("mrw") ? bar.nextElementSibling : bar.querySelector(":scope > .mrw");
+    if (!nav || !this._mrOn()) { bar.classList.remove("mrin"); return; }
+    if (nav.parentNode !== bar) bar.appendChild(nav);
+    bar.classList.add("mrin");
+    const all = nav.querySelector(".mrall");
+    if (all && !all.classList.contains("pillbtn")) {
+      const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");
+      if (ref && ref.parentNode) { all.classList.add("pillbtn", "mrhd2"); ref.parentNode.insertBefore(all, ref); }
+    }
+  }
   _mrStep(d) {
     const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), a = this._mdActive();
     let i = ids.indexOf(a); if (i < 0) i = Math.max(0, ids.indexOf(this._mrLast));
