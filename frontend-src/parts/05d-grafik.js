@@ -433,6 +433,7 @@
     return (K._GX = { L: { ...L, ...this._gxLg() }, G: [...G, [6, "Sponsor-Lounge", "Sponsor-Lounge"]], A });
   }
   _gx(k, s = 48, o = {}) {
+    if (this._tm2LgFlag) { const t = this._tm2LgGx(k, s); if (t) return t; }
     const X = this._gxLib(), d = X.L[k];
     if (!d) return "";
     const u = "gx" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_";

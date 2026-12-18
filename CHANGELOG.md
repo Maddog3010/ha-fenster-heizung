@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n26] - 2026-12-18
+
+Sponsor-Lounge als Tablet-Modul in der neuen Optik. Gilt nur im Tablet-Modus mit neuer Optik und nur mit freigeschalteter Lounge. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Tablet · Sponsor-Lounge:** Neues Kopfband in Rosé bis Gold mit Rang, Laufzeit und Neuheiten. Statt der Seitenleiste gibt es eine Reiterleiste mit allen zehn Seiten und runden Bildern im Stil von Modul 19 (Start, Neu für dich, Extras, Max-Cockpit, Mitreden, Support, Erfolge, Aussehen, Meine Bilder, Konto). Die Symbole auf den Seiten sind runde Bilder, die Karten haben den Glas-Stil der anderen Module und größere Tippflächen. Inhalte, Schalter, Abstimmen, Erfolge, Konto, GitHub und Schlüssel sind unverändert.
+
 ## [2026.12.3n25] - 2026-12-18
 
 Modul 9 Wetter und Modul 20 Abrechnungen in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.

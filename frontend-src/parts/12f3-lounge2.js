@@ -19,6 +19,7 @@
     }).join("")}</nav>`;
   }
   _lgPages(s, C) {
+    if (this._tm2LgFlag) return `<div class="lgpg" data-pg="${this._lgPg()}">${this._tm2LgPg(s, C)}</div>`;
     const pg = this._lgPg(), { mx, dev } = C;
     const card = (t, c, body) => `<div class="lgt" style="--c:${c}"><h4>${t}</h4>${body}</div>`;
     let body = "";
