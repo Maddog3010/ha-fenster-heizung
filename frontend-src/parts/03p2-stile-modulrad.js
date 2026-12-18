@@ -65,8 +65,8 @@ const CSS_MR = `
 .bar.mrin{flex-wrap:wrap;padding-bottom:0}
 .bar.mrin .hzbk{display:none}
 .mrsn{display:block;height:1px;margin:0 0 -1px;pointer-events:none}
-.bar.mrin.mrcol>.mrw{display:none}
-.bar.mrin.mrcol{padding-bottom:10px}
+.bar.mrin.mrfold>.mrw{display:none}
+.bar.mrin.mrfold{padding-bottom:10px}
 .bar.mrin .mrc{zoom:.82;touch-action:pan-y;align-self:flex-end}
 .bar.mrin .mrsv{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
 .bar.mrin .mrring{stroke:rgba(6,12,16,.45)}

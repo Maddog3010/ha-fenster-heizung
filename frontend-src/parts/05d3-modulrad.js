@@ -58,7 +58,7 @@
     if (nav.parentNode !== bar) bar.appendChild(nav);
     bar.classList.add("mrin");
     /* Rad beim Scrollen einklappen: ein Marker über dem Banner zeigt, ob die Seite nach oben weggescrollt ist (funktioniert mit jedem Scroll-Container) */
-    bar.classList.toggle("mrcol", !!this._mrCol);
+    bar.classList.toggle("mrfold", !!this._mrFold);
     let sn = bar.previousElementSibling && bar.previousElementSibling.classList.contains("mrsn") ? bar.previousElementSibling : null;
     if (!sn && bar.parentNode) { sn = document.createElement("i"); sn.className = "mrsn"; sn.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(sn, bar); }
     if (sn && window.IntersectionObserver && this._mrSn !== sn) {
@@ -66,8 +66,8 @@
       this._mrSn = sn;
       this._mrIO = new IntersectionObserver((es) => {
         const out = !es[es.length - 1].isIntersecting, b = this.shadowRoot && this.shadowRoot.querySelector("#main .bar.mrin");
-        if (!b || out === !!this._mrCol || Date.now() - (this._mrCT || 0) < 350) return;   /* kurze Sperre gegen Hin- und Herspringen */
-        this._mrCol = out; this._mrCT = Date.now(); b.classList.toggle("mrcol", out);
+        if (!b || out === !!this._mrFold || Date.now() - (this._mrCT || 0) < 350) return;   /* kurze Sperre gegen Hin- und Herspringen */
+        this._mrFold = out; this._mrCT = Date.now(); b.classList.toggle("mrfold", out);
       });
       this._mrIO.observe(sn);
     }
