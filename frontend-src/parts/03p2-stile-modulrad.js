@@ -46,5 +46,21 @@ const CSS_MR = `
 .mrpx{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .mrph{flex-wrap:wrap}.mrph>*{flex:none}.mrph>.mrq{flex:1 1 200px}
 [hidden].mrrow,[hidden].mrcol{display:none!important}
+.mrfh{margin:12px 0 6px;font-size:.62rem;letter-spacing:.14em;font-weight:800;color:#f6c453}.mrfh span{letter-spacing:0;font-weight:600;color:var(--mut);font-size:.72rem}
+.mrfr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mrfv{display:flex;align-items:center;gap:9px;height:52px;padding:0 16px 0 10px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--primary-text-color) 20%,transparent);background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);color:var(--primary-text-color);font-weight:800;font-size:.85rem;min-width:190px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.mrfv .mrhd{color:var(--mut);flex:none}.mrfn{width:20px;height:20px;border-radius:50%;background:#f6c453;color:#2a1c00;font-size:.7rem;display:grid;place-items:center;flex:none}
+.mrfv.drag{z-index:5;border-color:#f6c453;background:color-mix(in srgb,#f6c453 18%,var(--card));cursor:grabbing}
+.mrfv:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mrcard{max-width:520px;margin:10px auto 0;padding:12px 16px;border:2px solid var(--c);border-radius:22px;background:var(--card)}
+.mrct{display:flex;align-items:center;gap:12px}.mrct b{display:block;font-size:1rem;color:var(--primary-text-color)}.mrct span{font-size:.78rem;color:var(--mut)}
+.mrcc{margin-left:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.mrcv{font-size:.7rem;font-weight:700;color:var(--mut)}
+.mrcn{margin-top:8px}.mrcn small{display:block;font-size:.6rem;letter-spacing:.14em;font-weight:800;color:var(--mut)}.mrcn strong{font-size:1.4rem;color:var(--primary-text-color)}
+.mrcd{margin-top:6px;font-size:.8rem;color:var(--mut)}
+.mrcb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mrc1,.mrc2{height:36px;padding:0 16px;border-radius:999px;font-weight:800;font-size:.8rem;cursor:pointer}
+.mrc1{border:0;background:var(--c);color:#0b1214}.mrc2{border:1.5px solid var(--line);background:none;color:var(--primary-text-color)}
+.mri,.mrm,.mrrb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (max-width:1000px){.mrl{display:none}.mrw{justify-content:center}}
 `;
