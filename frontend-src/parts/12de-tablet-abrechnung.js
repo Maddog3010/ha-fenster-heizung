@@ -4,6 +4,9 @@
      Beträge stehen erst nach dem Antippen von „Beträge zeigen“ da (2 Minuten). Zählerstände eintragen geht ohne PIN,
      Verträge, Rechnungen, Fahrtkosten und Vorräte öffnen nach der PIN die ganze Seite des Moduls. Die Daten holt die Seite selbst über das Addon. */
   static TM2_AB_SP = { strom: ["Strom", "energy", "#fbbf24", "kWh"], gas: ["Gas", "flame", "#fb923c", "kWh"], wasser: ["Wasser", "drop", "#38bdf8", "m³"], einspeisung: ["Einspeisung", "sun", "#34d399", "kWh"] };
+  _tm2AbScn(k) { return `<svg class="tm2abscn" viewBox="0 0 300 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2WA.scn[k] || "")}</svg>`; }
+  _tm2AbDk(k) { return k === "einspeisung" ? "einsp" : TM2WA.disc[k] ? k : "zaehler"; }
+  _tm2AbMk(m) { const t = `${m.name || ""} ${m.kind || ""} ${m.typ || ""}`.toLowerCase(); return /gas/.test(t) ? "gas" : /wasser|water/.test(t) ? "wasser" : /einsp|pv|solar|erzeug/.test(t) ? "einsp" : /strom|elektr|kwh/.test(t) || String(m.unit || "") === "kWh" ? "strom" : /m³/.test(String(m.unit || "")) ? "wasser" : "zaehler"; }
   _tm2AbOn() { return this._adOn("abrechnung"); }
   _tm2AbS() { return this._tm2AbSt || (this._tm2AbSt = { d: null, ts: 0, err: "" }); }
   _tm2AbLoad(force) {
@@ -70,15 +73,15 @@
         else { cap = k === "einspeisung" ? "Vergütung bis Jahresende" : "Kosten bis Jahresende"; big = this._tm2AbEur(f.total); }
       }
       const pc = f && f.total > 0 ? Math.min(100, Math.round(((f.bisher || 0) / f.total) * 100)) : 0, pz = f && f.total > 0 ? Math.min(100, Math.round(((f.gezahlt || 0) / f.total) * 100)) : 0;
-      const E = f && f.empf, ab = E && E.show && E.neu ? `<em class="rec">${ic("up", 15)}Abschlag auf ${this._tm2AbEur(E.neu)} ändern<small>statt ${this._tm2AbEur(E.alt)}</small></em>` : E && E.alt ? `<em>Abschlag ${this._tm2AbEur(E.alt)}</em>` : f && f.zahl === "monat" ? `<em>monatlich abgerechnet</em>` : `<em>&nbsp;</em>`;
+      const E = f && f.empf, ab = E && E.show && E.neu ? `<em class="rec">${this._tm2WaDisc("up", 26)}Abschlag auf ${this._tm2AbEur(E.neu)} ändern<small>statt ${this._tm2AbEur(E.alt)}</small></em>` : E && E.alt ? `<em>Abschlag ${this._tm2AbEur(E.alt)}</em>` : f && f.zahl === "monat" ? `<em>monatlich abgerechnet</em>` : `<em>&nbsp;</em>`;
       const px = c.u && c.u.ct != null && unit === "kWh" ? `${num(c.u.ct, 1)} ct/kWh` : "";
-      return `<div class="tm2abc ${tone}" style="--a:${col}"><div class="tm2abh"><span class="i">${ic(ico, 22)}</span><span class="t"><b>${name}</b><small>${esc(sub) || "&nbsp;"}</small></span></div>
+      return `<div class="tm2abc ${tone}" style="--a:${col}"><div class="tm2abhd">${this._tm2AbScn(k)}<span class="t"><b>${name}</b><small>${esc(sub) || "&nbsp;"}</small></span></div><div class="tm2abb">
         ${this._tm2AbSpark(f, col)}<div class="tm2abk"><small>${cap}</small><b>${big}</b></div>
         <div class="tm2abp" role="img" aria-label="Kosten bisher ${pc} Prozent, Abschläge gezahlt ${pz} Prozent"><i class="k" style="width:${pc}%"></i><i class="z" style="left:${pz}%"></i></div>
-        <div class="tm2abl"><span>bisher ${this._tm2AbEur(f ? f.bisher : null)}</span><span>${f ? `Abschläge ${this._tm2AbEur(f.gezahlt)}` : ""}</span></div>${ab}<small class="tm2abx">${esc([f ? `Jahr bis ${this._wtDay(f.ende)}` : "", px].filter(Boolean).join(" · "))}</small></div>`;
+        <div class="tm2abl"><span>bisher ${this._tm2AbEur(f ? f.bisher : null)}</span><span>${f ? `Abschläge ${this._tm2AbEur(f.gezahlt)}` : ""}</span></div>${ab}<small class="tm2abx">${esc([f ? `Jahr bis ${this._wtDay(f.ende)}` : "", px].filter(Boolean).join(" · "))}</small></div></div>`;
     };
     const todo = this._tm2AbTodo(d).slice(0, land ? 3 : 2);
-    const td = `<div class="card tm2cc tm2abt"><div class="tm2sh"><span>${ic("check", 18)}Was zu tun ist</span>${this._tm2AbBar(d, this._admin())}</div>${todo.length ? `<div class="tm2abtl">${todo.map((x) => `<div class="${x.w ? "w" : ""}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join("")}</div>` : `<div class="tm2note" style="margin:6px 0 2px">Gerade ist nichts zu tun.</div>`}</div>`;
+    const td = `<div class="card tm2cc tm2abt"><div class="tm2sh"><span>${this._tm2WaDisc("ok", 32)}Was zu tun ist</span>${this._tm2AbBar(d, this._admin())}</div>${todo.length ? `<div class="tm2abtl">${todo.map((x) => `<div class="${x.w ? "w" : ""}">${this._tm2WaDisc(x.w ? "clock" : "cal", 40)}<span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join("")}</div>` : `<div class="tm2note" style="margin:6px 0 2px">Gerade ist nichts zu tun.</div>`}</div>`;
     const cols = land ? list.length : 2;
     return `<div class="tm2ab"><div class="tm2abg" style="--c:${Math.max(1, cols)}">${list.map(card).join("")}</div>${td}</div>`;
   }
@@ -96,14 +99,17 @@
     if (!ms.some((m) => m.id === K.mid)) { K.mid = ms[0].id; K.v = ""; K.chk = null; }
     const m = ms.find((x) => x.id === K.mid), dec = Math.max(0, m.dec | 0), f = (v) => (v == null ? "–" : num(v, dec));
     const lt = m.last ? new Date(m.last.t) : null, when = lt && isFinite(lt) ? `${lt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${lt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : "";
-    const chips = `<div class="tm2abms">${ms.map((x) => `<button class="${x.id === K.mid ? "sel" : ""}" data-act="tm2abm" data-k="${esc(x.id)}" aria-pressed="${x.id === K.mid}"><b>${esc(x.name)}</b><small>${x.last ? `${num(x.last.v, Math.max(0, x.dec | 0))} ${esc(x.unit)}` : "kein Stand"}</small></button>`).join("")}</div>`;
-    const info = `<div class="card tm2cc tm2abi"><div class="tm2sh"><span>${ic("gauge", 18)}${esc(m.name)}</span>${m.sensor ? `<em>automatisch</em>` : ""}</div>
-      <div class="tm2abkv"><div><small>Letzter Stand</small><b>${f(m.last && m.last.v)} <small>${esc(m.unit)}</small></b><small>${esc(when) || "noch nie abgelesen"}</small></div>
-      ${m.expect != null ? `<div><small>Erwartet jetzt</small><b>${f(m.expect)} <small>${esc(m.unit)}</small></b><small>nach deinem Verbrauch</small></div>` : ""}
-      ${m.rate != null ? `<div><small>Verbrauch je Tag</small><b>${num(m.rate, m.rate < 10 ? 1 : 0)} <small>${esc(m.unit)}</small></b><small>Durchschnitt der letzten Wochen</small></div>` : ""}
-      ${lt && isFinite(lt) ? `<div><small>Zuletzt abgelesen</small><b>vor ${Math.max(0, Math.floor((Date.now() - lt.getTime()) / 864e5))} <small>Tagen</small></b><small>${m.last && m.last.src === "sensor" ? "automatisch" : "von Hand"}</small></div>` : ""}
-      ${m.sensor && m.live != null ? `<div><small>Aktuell (Sensor)</small><b>${f(m.live)} <small>${esc(m.unit)}</small></b><small>wird automatisch gespeichert</small></div>` : ""}
-      ${m.nr ? `<div><small>Zählernummer</small><b class="nr">${esc(m.nr)}</b></div>` : ""}</div></div>`;
+    const chips = `<div class="tm2abms">${ms.map((x) => `<button class="${x.id === K.mid ? "sel" : ""}" data-act="tm2abm" data-k="${esc(x.id)}" aria-pressed="${x.id === K.mid}">${this._tm2WaDisc(this._tm2AbMk(x), 38)}<span><b>${esc(x.name)}</b><small>${x.last ? `${num(x.last.v, Math.max(0, x.dec | 0))} ${esc(x.unit)}` : "kein Stand"}</small></span></button>`).join("")}</div>`;
+    const roll = (str) => { const t = String(str).replace(/\./g, ""), [a, b] = t.split(","); return `<span class="tm2abrl">${[...a].map((c) => `<i>${c}</i>`).join("")}${b != null ? `<u>,</u>${[...b].map((c) => `<i class="r">${c}</i>`).join("")}` : ""}</span>`; };
+    const kvt = (dk, lab, val, sub) => `<div class="tm2abkt">${this._tm2WaDisc(dk, 40)}<small>${lab}</small><b>${val}</b><small>${sub}</small></div>`;
+    const info = `<div class="card tm2cc tm2abi"><div class="tm2sh"><span>${this._tm2WaDisc(this._tm2AbMk(m), 32)}${esc(m.name)}</span>${m.sensor ? `<em>automatisch</em>` : ""}</div>
+      <div class="tm2abdial">${m.last ? roll(f(m.last.v)) : `<span class="tm2abrl"><i>–</i></span>`}<span class="tm2abdu"><b>${esc(m.unit)}</b><small>Letzter Stand${when ? ` · ${esc(when)}` : " · noch nie abgelesen"}</small></span></div>
+      <div class="tm2abkv">
+      ${m.expect != null ? kvt("eye", "Erwartet jetzt", `${f(m.expect)} <small>${esc(m.unit)}</small>`, "nach deinem Verbrauch") : ""}
+      ${m.rate != null ? kvt("up", "Verbrauch je Tag", `${num(m.rate, m.rate < 10 ? 1 : 0)} <small>${esc(m.unit)}</small>`, "Durchschnitt der letzten Wochen") : ""}
+      ${lt && isFinite(lt) ? kvt("cal", "Zuletzt abgelesen", `vor ${Math.max(0, Math.floor((Date.now() - lt.getTime()) / 864e5))} <small>Tagen</small>`, m.last && m.last.src === "sensor" ? "automatisch" : "von Hand") : ""}
+      ${m.sensor && m.live != null ? kvt("zaehler", "Aktuell (Sensor)", `${f(m.live)} <small>${esc(m.unit)}</small>`, "wird automatisch gespeichert") : ""}
+      ${m.nr ? kvt("zaehler", "Zählernummer", `<span class="nr">${esc(m.nr)}</span>`, "am Zähler") : ""}</div></div>`;
     const v = this._tm2AbNum(K.v), chk = K.chk, lvl = chk ? chk.level : "";
     const msg = v == null ? "Stand eintippen, die Prüfung läuft von selbst." : chk ? chk.msg : "Wird geprüft …";
     const can = v != null && chk && lvl !== "bad" && !K.busy, key = (k, l, cls = "") => `<button class="tm2abkey ${cls}" data-act="tm2abk" data-k="${k}" ${k === "," && dec < 1 ? "disabled" : ""} aria-label="${k === "bk" ? "Zeichen löschen" : k === "clr" ? "Alles löschen" : l}">${l}</button>`;
@@ -120,7 +126,7 @@
     const row = (k) => {
       const [name, ico, col] = K[k], f = C[k].fc, E = f.empf, on = k === sel;
       const rec = f.zahl === "monat" ? `<em>monatlich abgerechnet</em>` : E && E.show && E.neu ? `<em class="rec">Empfehlung ${this._tm2AbEur(E.neu)}${E.ab ? `<small>ab ${this._wtDay(E.ab)}</small>` : ""}</em>` : E && E.next ? `<em>fürs nächste Jahr ${this._tm2AbEur(E.next)}</em>` : `<em class="ok">${ic("check", 14)}passt</em>`;
-      return `<button class="tm2abrw${on ? " sel" : ""}" data-act="tm2absel" data-k="${k}" style="--a:${col}" aria-pressed="${on}"><span class="i">${ic(ico, 20)}</span><span class="t"><b>${name}</b><small>${f.deckung != null ? `${f.deckung} % gedeckt` : "ohne Abschlag"}</small></span><span class="v"><b>${E && E.alt ? this._tm2AbEur(E.alt) : "–"}</b><small>Abschlag</small></span>${rec}</button>`;
+      return `<button class="tm2abrw${on ? " sel" : ""}" data-act="tm2absel" data-k="${k}" style="--a:${col}" aria-pressed="${on}"><span class="i">${this._tm2WaDisc(this._tm2AbDk(k), 46)}</span><span class="t"><b>${name}</b><small>${f.deckung != null ? `${f.deckung} % gedeckt` : "ohne Abschlag"}</small></span><span class="v"><b>${E && E.alt ? this._tm2AbEur(E.alt) : "–"}</b><small>Abschlag</small></span>${rec}</button>`;
     };
     const [sn, , sc] = K[sel];
     return `<div class="tm2abpy${land ? "" : " port"}"><div class="tm2abrs">${list.map(row).join("")}</div><div class="card tm2cc tm2abch"><div class="tm2sh"><span>${ic("chart", 18)}Kosten gegen Abschläge · ${sn}</span><span class="tm2legend"><i style="background:#f59e0b"></i>Kosten<i style="background:${sc === "#60a5fa" ? "#a78bfa" : "#60a5fa"}"></i>Abschläge</span></div>
@@ -131,11 +137,19 @@
     if (!M || M.length < 2) { box.innerHTML = ""; return; }
     const amt = this._tm2AbAmt(), padL = amt ? 58 : 14, padR = 14, padT = 14, padB = 26, pw = w - padL - padR, ph = h - padT - padB, n = M.length;
     const top = Math.max(1, ...M.map((x) => Math.max(x.cum_k || 0, x.cum_z || 0))) * 1.08, X = (i) => padL + (pw * i) / (n - 1), Y = (v) => padT + ph - (ph * v) / top;
-    const line = (key, col, dash) => `<polyline points="${M.map((x, i) => `${X(i).toFixed(1)},${Y(x[key] || 0).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    const zc = (K[sel] || [])[2] === "#60a5fa" ? "#a78bfa" : "#60a5fa", kc = "#f59e0b", last = M[n - 1], vk = last.cum_k || 0, vz = last.cum_z || 0;
+    const pts = (key) => M.map((x, i) => `${X(i).toFixed(1)},${Y(x[key] || 0).toFixed(1)}`).join(" ");
+    const line = (key, col) => `<polyline points="${pts(key)}" fill="none" stroke="${col}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".2"/><polyline points="${pts(key)}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     const todayM = (d.today || "").slice(0, 7), ti = M.findIndex((x) => x.m === todayM), ticks = [0, 0.5, 1].map((q) => { const v = top * q; return `<line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2abgl"/>${amt ? `<text x="${padL - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="tm2abax">${num(v, 0)} €</text>` : ""}`; }).join("");
     const xs = M.map((x, i) => (n <= 13 || i % 2 === 0 ? `<text x="${X(i).toFixed(1)}" y="${h - 6}" text-anchor="middle" class="tm2abax">${esc(String(x.l || "").slice(0, 3))}</text>` : "")).join("");
-    const now = ti >= 0 ? `<line x1="${X(ti).toFixed(1)}" x2="${X(ti).toFixed(1)}" y1="${padT}" y2="${padT + ph}" class="tm2abnow"/><text x="${X(ti).toFixed(1)}" y="${padT - 3}" text-anchor="middle" class="tm2abax">heute</text>` : "";
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Kosten und Abschläge im Abrechnungsjahr">${ticks}${now}${line("cum_k", "#f59e0b")}${line("cum_z", (K[sel] || [])[2] === "#60a5fa" ? "#a78bfa" : "#60a5fa", "")}${xs}</svg>`;
+    const pill = (x, y, t, c) => { const wd = t.length * 6.8 + 18, px = Math.max(padL + wd / 2, Math.min(w - padR - wd / 2, x)); return `<g><rect x="${(px - wd / 2).toFixed(1)}" y="${(y - 11).toFixed(1)}" width="${wd.toFixed(1)}" height="22" rx="11" class="tm2abpl" stroke="${c}"/><text x="${px.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" class="tm2abpt">${esc(t)}</text></g>`; };
+    const now = ti >= 0 ? `<line x1="${X(ti).toFixed(1)}" x2="${X(ti).toFixed(1)}" y1="${padT + 12}" y2="${padT + ph}" class="tm2abnow"/>${pill(X(ti), padT, "heute", "#a78bfa")}` : "";
+    const xe = X(n - 1), yk = Y(vk), yz = Y(vz), kUp = vk >= vz;
+    const dot = (y, c) => `<circle cx="${xe.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${c}" stroke="#0b1220" stroke-width="2.4"/>`;
+    const gap = amt && Math.abs(vk - vz) >= 1 ? `<line x1="${(xe - 14).toFixed(1)}" x2="${(xe - 14).toFixed(1)}" y1="${yk.toFixed(1)}" y2="${yz.toFixed(1)}" class="tm2abgap"/>${pill(xe - 70, (yk + yz) / 2, `${vk > vz ? "Lücke" : "Guthaben"} ${num(Math.abs(vk - vz), 0)} €`, vk > vz ? "#f87171" : "#34d399")}` : "";
+    const ends = `${dot(yk, kc)}${dot(yz, zc)}${amt ? pill(xe - 38, kUp ? yk - 20 : yk + 20, `Kosten ${num(vk, 0)} €`, kc) + pill(xe - 38, kUp ? yz + 20 : yz - 20, `Abschläge ${num(vz, 0)} €`, zc) : ""}`;
+    const area = `<path d="M${X(0).toFixed(1)} ${(padT + ph).toFixed(1)} L${pts("cum_k").replace(/ /g, " L")} L${X(n - 1).toFixed(1)} ${(padT + ph).toFixed(1)}Z" fill="url(#tm2abga)"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Kosten und Abschläge im Abrechnungsjahr"><defs><linearGradient id="tm2abga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${kc}" stop-opacity=".4"/><stop offset="1" stop-color="${kc}" stop-opacity="0"/></linearGradient></defs>${ticks}${area}${now}${line("cum_z", zc)}${line("cum_k", kc)}${gap}${ends}${xs}</svg>`;
   }
   _tm2AbAct(a, b) {
     const k = b.dataset.k, S = this._tm2AbS();

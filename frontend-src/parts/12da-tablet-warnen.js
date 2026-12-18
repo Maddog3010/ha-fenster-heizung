@@ -12,6 +12,30 @@
     return `${n === 0 ? "" : n === 1 ? "morgen " : n === -1 ? "gestern " : t.toLocaleDateString("de-DE", { weekday: "short" }) + " "}${this._tm2Hm(iso)}`;
   }
 
+  /* Scheibe im Stil von Modul 19 und Szenen (Bilder in TM2WA, 02g) */
+  _tm2WaDisc(k, size = 48) {
+    const s = TM2WA.disc[k]; if (!s) return "";
+    return `<svg class="tm2dsc" viewBox="-31 -31 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(`<defs><clipPath id="wc§"><circle r="24.5"/></clipPath><filter id="wb§" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle r="29" cy="1.6" fill="#000" opacity=".5" filter="url(#wb§)"/><circle r="27.6" fill="none" stroke="@C@" stroke-width="3.4" opacity=".95"/><g clip-path="url(#wc§)">${s}</g><circle r="24.5" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>`.replace(/@C@/g, TM2WA.col[k]))}</svg>`;
+  }
+  _tm2WxTileScn(k) { return `<svg class="tm2wxts" viewBox="0 0 270 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2WA.tile[k] || "")}</svg>`; }
+  /* Sechs Warnkacheln: ganze Kachel als Szene, Zahlen und Grenzen wie bei _wxTiles */
+  _tm2WxTiles(x) {
+    const { S, W, C, NM, d, hm, live } = x, now = (live && S.state.now) || {};
+    const tile = (k) => {
+      const c = C.warn[k] || {}, w = W[k] || {}, on = !!c.on, a = on && w.a, lv = a ? Math.max(1, w.lv || 1) : 0, ah = on && !a && w.ahead;
+      let val = "", unit = "", line = "";
+      if (k === "storm") { const v = w.v != null ? w.v : d.mx > 0 ? d.mx : null; if (v != null) { val = num(v, 0); unit = "km/h"; } line = `Warnung ab ${c.kmh} km/h`; }
+      else if (k === "rain") { const v = w.v; if (v != null && isFinite(v)) { val = num(v, 1); unit = "mm/h"; } line = `ab ${c.mm} mm/h${now.rain_src === "forecast" ? " · Vorhersage" : ""}`; }
+      else if (k === "frost") { const v = w.v != null ? w.v : d.o.t; if (v != null) { val = num(v, 1); unit = "°C"; } line = `Frost ab ${c.temp} °C${c.ice ? ` · Glätte bis ${c.ice_temp} °C` : ""}`; }
+      else if (k === "heat") { const v = w.v != null ? w.v : d.o.t; if (v != null) { val = num(v, 1); unit = "°C"; } line = `Warnung ab ${c.temp} °C`; }
+      else { val = a ? "aktiv" : ah ? `ab ${hm(w.ahead)}` : "kein"; line = a || ah ? (k === "hail" ? "Hagel gemeldet" : "Gewitter gemeldet") : "nichts in Sicht"; }
+      const tone = !on ? "off" : a ? "hot" : ah ? "soon" : "ok", col = !on ? "#64748b" : a ? this._wxLvCol(lv) : ah ? "#fb923c" : "#2dd4bf";
+      const st = !on ? "Aus" : a ? `Stufe ${lv}${w.since ? ` · seit ${hm(w.since)}` : ""}` : ah ? `Vorwarnung${w.ahead_lv ? ` · Stufe ${w.ahead_lv}` : ""}` : "Ruhig";
+      const name = a && k === "frost" && w.kind === "ice" ? "Glätte" : NM[k];
+      return `<div class="tm2wxtl ${tone}" style="--tc:${col}">${this._tm2WxTileScn(k)}<span class="st">${esc(st)}</span><span class="nm">${esc(name)}</span><b>${on ? esc(val || "–") : "Aus"}${on && unit && val ? `<small>${unit}</small>` : ""}</b><em>${on ? esc(line) : "ausgeschaltet"}</em></div>`;
+    };
+    return `<div class="tm2wxtiles">${Object.keys(NM).map(tile).join("")}</div>`;
+  }
   /* ---------- Modul 9 · Wetter & Warnungen ---------- */
   _tm2WxReady() { return !!(this._wxsD && this._wxsD.d && this._wxsD.d.cfg); }
   _tm2WxMapOn() { const M = (this._wxs().cfg || {}).map; return !M || M.on !== false; }
@@ -56,13 +80,13 @@
     const sc = this._wxScSvg(this._wxScState(S, W, X.lv));
     const lage = `<div class="card tm2wxl ${X.lv ? "on" : X.tone}" style="--wc:${X.tone === "soon" && !X.lv ? "#facc15" : col}"><div class="tm2wxlt"><span class="tm2wxk">${ic("shield", 15)}Lage</span><b>${esc(X.head)}</b><small>${esc(X.sub)}</small>
       <div class="tm2wxln">${pill}${now}</div>${btns ? `<div class="tm2wxlb">${btns}</div>` : ""}</div><div class="tm2wxsc">${sc}</div></div>`;
-    const tiles = `<div class="tm2wxt">${this._wxTiles({ S, W, C, NM, ICO, d, hm, live })}</div>`;
+    const tiles = `<div class="tm2wxt">${this._tm2WxTiles({ S, W, C, NM, d, hm, live })}</div>`;
     /* Rechts: amtliche Warnungen und Vorsorge */
     const offOn = C.official.on;
     const offRows = X.OL.slice(0, land ? 2 : 1).map((x) => `<div class="tm2wxo" style="--wc:${this._wxLvCol(x.stufe)}"><i></i><span><b>${esc(x.titel)}</b><small>${x.vorab ? "Vorab" : x.kommt ? "Kommt" : `Stufe ${x.stufe}`}${x.bis ? ` · bis ${this._tm2When(x.bis)} Uhr` : ""} · ${esc(String(x.quelle || "").split(" · ")[0])}</small></span></div>`).join("");
-    const off = offOn ? `<div class="card tm2cc tm2wxoc"><div class="tm2sh"><span>${ic("shield", 18)}Amtlich</span>${X.OL.length > (land ? 2 : 1) ? `<em>+${X.OL.length - (land ? 2 : 1)} weitere</em>` : ""}</div>${offRows || `<div class="tm2wxo ok"><i></i><span><b>Keine amtliche Warnung</b><small>Deutscher Wetterdienst</small></span></div>`}</div>` : "";
-    const V = S.vor || [], per = land ? (window.innerHeight < 760 ? 2 : 3) : 2, p = this._tm2Page("wxvor", V.length, per), ico = { battery: "energy", car: "car", sun: "sun", window: "window", snow: "snow" };
-    const vrow = (x) => `<div class="tm2wxv ${x.done ? "done" : ""}"><span class="i">${ic(ico[x.icon] || "info", 22)}</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></span>${x.done ? `<em>${ic("check", 16)}${hm(x.done)}</em>` : x.btn && this._admin() ? `<button class="btn2" data-act="tm2g" data-g="wxsvor" data-k="${esc(x.id)}">${esc(x.btn)}</button>` : x.auto ? `<em>automatisch</em>` : ""}</div>`;
+    const off = offOn ? `<div class="card tm2cc tm2wxoc"><div class="tm2sh"><span>${this._tm2WaDisc("shield", 32)}Amtlich</span>${X.OL.length > (land ? 2 : 1) ? `<em>+${X.OL.length - (land ? 2 : 1)} weitere</em>` : ""}</div>${offRows || `<div class="tm2wxo ok"><i></i><span><b>Keine amtliche Warnung</b><small>Deutscher Wetterdienst</small></span></div>`}</div>` : "";
+    const V = S.vor || [], per = land ? (window.innerHeight < 760 ? 2 : 3) : 2, p = this._tm2Page("wxvor", V.length, per), ico = { battery: "bat", car: "wcar", sun: "awn", window: "cloud", snow: "frost" };
+    const vrow = (x) => `<div class="tm2wxv ${x.done ? "done" : ""}"><span class="i">${this._tm2WaDisc(ico[x.icon] || "shield", 46)}</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></span>${x.done ? `<em>${ic("check", 16)}${hm(x.done)}</em>` : x.btn && this._admin() ? `<button class="btn2" data-act="tm2g" data-g="wxsvor" data-k="${esc(x.id)}">${esc(x.btn)}</button>` : x.auto ? `<em>automatisch</em>` : ""}</div>`;
     const vor = `<div class="card tm2cc tm2wxvc" data-sw="wxvor"><div class="tm2sh"><span>${ic("list", 18)}Vorsorge</span>${this._tm2Set("wxsopen", "Einstellungen")}</div>${V.length ? `<div class="tm2wxvl" style="--n:${per}">${V.slice(p.from, p.to).map(vrow).join("")}</div>${this._tm2Pager("wxvor", p, "")}` : `<small class="tm2note">Gerade gibt es nichts vorzubereiten. Bei Frost, Sturm oder Hitze steht hier, was du tun kannst.</small>`}</div>`;
     return `<div class="tm2wxn">${lage}${tiles}<div class="tm2wxr">${off}${vor}</div></div>`;
   }
@@ -82,10 +106,10 @@
     const own = (S.tl || {}).own || {}, first = (() => { for (let i = 0; i < n; i++) { const k = Object.keys(own).find((q) => (own[q] || [])[i] > 0); if (k) return [k, i, own[k][i]]; } return null; })();
     const at = (i) => `${this._tm2When(R.t[i])} Uhr`;
     const tiles = [
-      this._tm2Tile4("Tiefstwert", lo ? num(lo[0], 1) : "–", lo ? "°C" : "", lo ? at(lo[1]) : "", lo && fr.on && lo[0] <= fr.temp ? "#60a5fa" : "#2dd4bf"),
-      this._tm2Tile4("Stärkster Wind", hi ? num(hi[0], 0) : "–", hi ? "km/h" : "", hi ? at(hi[1]) : "", hi && st.on && hi[0] >= st.kmh ? this._wxLvCol(hi[0] >= (st.kmh3 || 90) ? 3 : 1) : "#2dd4bf"),
-      this._tm2Tile4("Frost", frost ? this._tm2When(R.t[frost[1]]) : fr.on ? "keiner" : "aus", "", frost ? `ab ${fr.temp} °C` : fr.on ? `in ${n} Stunden` : "Warnung ausgeschaltet", frost ? "#60a5fa" : "#64748b"),
-      this._tm2Tile4("Nächste Warnung", first ? this._tm2When(R.t[first[1]]) : "keine", "", first ? `${this._wxsNames()[first[0]]} · Stufe ${first[2]}` : storm ? `Sturm ab ${at(storm[1])}` : `in ${n} Stunden`, first ? this._wxLvCol(first[2]) : "#34d399")].join("");
+      this._tm2Tile4("Tiefstwert", lo ? num(lo[0], 1) : "–", lo ? "°C" : "", lo ? at(lo[1]) : "", lo && fr.on && lo[0] <= fr.temp ? "#60a5fa" : "#2dd4bf", this._tm2WaDisc("thermo", 54)),
+      this._tm2Tile4("Stärkster Wind", hi ? num(hi[0], 0) : "–", hi ? "km/h" : "", hi ? at(hi[1]) : "", hi && st.on && hi[0] >= st.kmh ? this._wxLvCol(hi[0] >= (st.kmh3 || 90) ? 3 : 1) : "#2dd4bf", this._tm2WaDisc("storm", 54)),
+      this._tm2Tile4("Frost", frost ? this._tm2When(R.t[frost[1]]) : fr.on ? "keiner" : "aus", "", frost ? `ab ${fr.temp} °C` : fr.on ? `in ${n} Stunden` : "Warnung ausgeschaltet", frost ? "#60a5fa" : "#64748b", this._tm2WaDisc("frost", 54)),
+      this._tm2Tile4("Nächste Warnung", first ? this._tm2When(R.t[first[1]]) : "keine", "", first ? `${this._wxsNames()[first[0]]} · Stufe ${first[2]}` : storm ? `Sturm ab ${at(storm[1])}` : `in ${n} Stunden`, first ? this._wxLvCol(first[2]) : "#34d399", this._tm2WaDisc("shield", 54))].join("");
     return `<div class="tm2sums">${tiles}</div><div class="card tm2cc tm2wx48"><div class="tm2sh"><span>${ic("chart", 18)}Nächste ${n} Stunden</span><span class="tm2legend"><i style="background:#60a5fa"></i>Temperatur<i style="background:#2dd4bf"></i>Wind${st.on ? `<i class="ln" style="background:${this._wxLvCol(1)}"></i>Sturmgrenze` : ""}</span></div><div class="tm2ch" data-tm2ch="wx48"></div></div>`;
   }
   _tm2WxChart(box, w, h) {
@@ -93,30 +117,40 @@
     const padL = 44, padR = 12, gap = 26, axis = 22, ph = Math.max(50, (h - gap - axis) / 2), cw = (w - padL - padR) / n, X = (i) => padL + cw * (i + 0.5);
     const t0 = new Date(R.t[0]).getTime(), mid = new Date(t0); mid.setHours(24, 0, 0, 0);
     const iOf = (ms) => (ms - t0) / 3600e3, xm0 = padL + cw * (iOf(mid.getTime()) + 0.5 - 0.5), xm1 = padL + cw * (iOf(mid.getTime() + 864e5) + 0.5 - 0.5);
-    const panel = (vals, y0, lo, hi, color, unit, lines, shade) => {
-      const Y = (v) => y0 + ph - ((v - lo) / Math.max(1e-6, hi - lo)) * ph;
-      let path = "", start = true;
-      vals.forEach((v, i) => { if (v == null || !isFinite(v)) { start = true; return; } path += `${start ? "M" : "L"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; start = false; });
+    const panel = (vals, y0, lo, hi, color, unit, lines, shade, gid) => {
+      const Y = (v) => y0 + ph - ((v - lo) / Math.max(1e-6, hi - lo)) * ph, base = y0 + ph;
+      let path = "", area = "", seg = [];
+      const flush = () => { if (seg.length > 1) area += `M${seg[0][0]} ${base}L${seg.map(([x, y]) => `${x} ${y}`).join("L")}L${seg[seg.length - 1][0]} ${base}Z`; seg = []; };
+      let start = true;
+      vals.forEach((v, i) => { if (v == null || !isFinite(v)) { start = true; flush(); return; } const x = X(i).toFixed(1), y = Y(v).toFixed(1); path += `${start ? "M" : "L"}${x} ${y}`; seg.push([x, y]); start = false; });
+      flush();
       const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="tm2wxax">${num(v, 0)}</text><line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2wxg"/>`).join("");
       const ls = lines.map(([v, c, t]) => (v >= lo && v <= hi ? `<line x1="${padL}" x2="${w - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${c}" class="tm2wxlim"/><text x="${w - padR - 4}" y="${(Y(v) - 5).toFixed(1)}" text-anchor="end" fill="${c}" class="tm2wxlt">${t}</text>` : "")).join("");
       const sh = shade ? vals.map((v, i) => (v != null && isFinite(v) && shade(v) ? `<rect x="${(X(i) - cw / 2).toFixed(1)}" y="${y0}" width="${cw.toFixed(1)}" height="${ph}" fill="${shade(v)}" opacity=".18"/>` : "")).join("") : "";
-      return `${sh}${ticks}${ls}<path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="${padL}" y="${y0 - 6}" class="tm2wxax">${unit}</text>`;
+      const defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".42"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
+      return { Y, defs, svg: `${sh}${ticks}${ls}<path d="${area}" fill="url(#${gid})"/><path d="${path}" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".22"/><path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="${padL}" y="${y0 - 6}" class="tm2wxax">${unit}</text>` };
     };
     const tv = R.temp.filter((v) => v != null && isFinite(v)), wv = R.wind.filter((v) => v != null && isFinite(v)), fr = C.warn.frost, st = C.warn.storm;
     const tlo = Math.floor(Math.min(...tv, fr.on ? fr.temp - 2 : Infinity) - 1), thi = Math.ceil(Math.max(...tv, fr.on ? fr.temp + 2 : -Infinity) + 1);
     const whi = Math.ceil(Math.max(...wv, st.on ? st.kmh * 1.15 : 0, 20) / 10) * 10;
-    const tp = panel(R.temp, 18, tlo, thi, "#60a5fa", "°C", fr.on ? [[fr.temp, "#93c5fd", `Frost ab ${fr.temp} °C`]] : [], fr.on ? (v) => (v <= fr.temp ? "#60a5fa" : "") : null);
-    const wp = panel(R.wind, 18 + ph + gap, 0, whi, "#2dd4bf", "km/h", st.on ? [[st.kmh, this._wxLvCol(1), `Sturm ab ${st.kmh}`], ...(st.kmh3 && st.kmh3 <= whi ? [[st.kmh3, this._wxLvCol(3), `Stufe 3 ab ${st.kmh3}`]] : [])] : [], st.on ? (v) => (v >= st.kmh ? this._wxLvCol(v >= (st.kmh3 || 999) ? 3 : 1) : "") : null);
+    const tp = panel(R.temp, 18, tlo, thi, "#60a5fa", "°C", fr.on ? [[fr.temp, "#93c5fd", `Frost ab ${fr.temp} °C`]] : [], fr.on ? (v) => (v <= fr.temp ? "#60a5fa" : "") : null, "tm2wxga");
+    const wp = panel(R.wind, 18 + ph + gap, 0, whi, "#2dd4bf", "km/h", st.on ? [[st.kmh, this._wxLvCol(1), `Sturm ab ${st.kmh}`], ...(st.kmh3 && st.kmh3 <= whi ? [[st.kmh3, this._wxLvCol(3), `Stufe 3 ab ${st.kmh3}`]] : [])] : [], st.on ? (v) => (v >= st.kmh ? this._wxLvCol(v >= (st.kmh3 || 999) ? 3 : 1) : "") : null, "tm2wxgb");
+    /* Nacht abdunkeln, Marken für jetzt, Tiefstwert und stärksten Wind */
+    const night = R.t.map((t, i) => { const hh = new Date(t).getHours(); return hh < 6 || hh >= 21 ? `<rect x="${(X(i) - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h - axis}" class="tm2wxnt"/>` : ""; }).join("");
+    const pill = (x, y, t, c) => { const wd = t.length * 6.8 + 18, px = Math.max(padL + wd / 2, Math.min(w - padR - wd / 2, x)); return `<g><rect x="${(px - wd / 2).toFixed(1)}" y="${(y - 11).toFixed(1)}" width="${wd.toFixed(1)}" height="22" rx="11" class="tm2wxpl" stroke="${c}"/><text x="${px.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" class="tm2wxpt">${esc(t)}</text></g>`; };
+    const tmin = R.temp.reduce((b, v, i) => (v != null && isFinite(v) && (b < 0 || v < R.temp[b]) ? i : b), -1), wmax = R.wind.reduce((b, v, i) => (v != null && isFinite(v) && (b < 0 || v > R.wind[b]) ? i : b), -1);
+    const dot = (x, y, c) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${c}" stroke="#0b1220" stroke-width="2"/>`;
+    const marks = `${tmin >= 0 ? dot(X(tmin), tp.Y(R.temp[tmin]), "#60a5fa") + pill(X(tmin), tp.Y(R.temp[tmin]) - 18, `Tief ${num(R.temp[tmin], 1)} °C`, "#60a5fa") : ""}${wmax >= 0 ? dot(X(wmax), wp.Y(R.wind[wmax]), "#2dd4bf") + pill(X(wmax), wp.Y(R.wind[wmax]) - 18, `Spitze ${num(R.wind[wmax], 0)} km/h`, "#2dd4bf") : ""}<line x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}" y1="26" y2="${h - axis}" class="tm2abnow"/>${pill(X(0) + 14, 12, "jetzt", "#a78bfa")}`;
     const ticks = R.t.map((t, i) => { const d = new Date(t); return d.getHours() % 6 === 0 ? `<text x="${X(i).toFixed(1)}" y="${h - 5}" text-anchor="middle" class="tm2wxax">${d.getHours() === 0 ? d.toLocaleDateString("de-DE", { weekday: "short" }) : `${d.getHours()} Uhr`}</text>` : ""; }).join("");
     const tom = xm0 < w - padR ? `<rect x="${Math.max(padL, xm0).toFixed(1)}" y="0" width="${(Math.min(w - padR, xm1) - Math.max(padL, xm0)).toFixed(1)}" height="${h - axis}" class="tm2wxtm"/><text x="${(Math.max(padL, xm0) + 6).toFixed(1)}" y="12" class="tm2wxax">Morgen</text>` : "";
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Temperatur und Wind der nächsten ${n} Stunden">${tom}${tp}${wp}${ticks}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Temperatur und Wind der nächsten ${n} Stunden"><defs>${tp.defs}${wp.defs}</defs>${night}${tom}${tp.svg}${wp.svg}${ticks}${marks}</svg>`;
   }
   /* Karte: DWD-Warnkarte oder Regenradar, so groß wie der Platz */
   _tm2WxMap() {
     const S = this._wxs(), M = (S.cfg && S.cfg.map) || {}, layer = this._wxMapL || M.layer || "warn", zoom = this._wxMapZ || M.zoom || "region", Z = this.constructor.WX_MAP_Z;
     const legend = layer === "radar" ? `<span class="wxmlg rad">leicht<i class="grad"></i>stark</span>` : `<span class="wxmlg">${[1, 2, 3, 4].map((l) => `<i style="background:${this._wxLvCol(l)}"></i>${l}`).join("")}<em>Stufe</em></span>`;
-    const seg = (act, cur, L) => `<div class="tm2seg">${L.map(([k, t]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>`;
-    return `<div class="card tm2cc tm2wxm"><div class="tm2sh">${seg("wxsmapl", layer, [["warn", "Warnungen"], ["radar", "Regenradar"]])}${seg("wxsmapz", zoom, Object.entries(Z).map(([k, [, t]]) => [k, t]))}</div>
+    const seg = (act, cur, L, D = {}) => `<div class="tm2seg">${L.map(([k, t]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${D[k] ? this._tm2WaDisc(D[k], 30) : ""}${t}</button>`).join("")}</div>`;
+    return `<div class="card tm2cc tm2wxm"><div class="tm2sh">${seg("wxsmapl", layer, [["warn", "Warnungen"], ["radar", "Regenradar"]], { warn: "shield", radar: "rain" })}${seg("wxsmapz", zoom, Object.entries(Z).map(([k, [, t]]) => [k, t]))}</div>
       <div class="tm2wxmb" data-tm2ch="wxmap"></div><div class="tm2wxmf">${legend}<small class="tm2note">Deutscher Wetterdienst · neu alle 5 Minuten</small></div></div>`;
   }
   _tm2WxMapDraw(box, w, h) {

@@ -632,4 +632,71 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2ses .tm2dsc{flex:none}
 .tm2.port .tm2evm button{height:96px}
 .tm2.short .tm2evm button{height:70px;padding:7px 11px}.tm2.short .tm2evm button>small{display:none}.tm2.short .tm2evm button>.tm2dsc{width:40px;height:40px;right:8px;bottom:6px}.tm2.short .tm2evq button>.tm2dsc{width:30px;height:30px}
+/* ===== Modul 9 Wetter + Modul 20 Abrechnungen · neue Optik (n25) ===== */
+.tm2h[data-v="wx"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.34),transparent 40%),linear-gradient(135deg,#3730a3,#38bdf8)!important;color:#fff}
+.tm2h[data-v="abrechnung"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.34),transparent 40%),linear-gradient(135deg,#6d28d9,#e879f9)!important;color:#fff}
+.tm2h[data-v="wx"] .tmht b,.tm2h[data-v="wx"] .tmht span,.tm2h[data-v="wx"] .tmclk,.tm2h[data-v="wx"] .tmclk small,.tm2h[data-v="abrechnung"] .tmht b,.tm2h[data-v="abrechnung"] .tmht span,.tm2h[data-v="abrechnung"] .tmclk,.tm2h[data-v="abrechnung"] .tmclk small{color:#fff}
+/* Warnkacheln als Szene */
+.tm2wxtiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tm2wxtl{position:relative;min-height:0;overflow:hidden;border-radius:18px;border:2px solid color-mix(in srgb,var(--tc) 55%,var(--line));background:#0b1220;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.tm2wxts{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tm2wxtl::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,12,24,.82) 0%,rgba(8,12,24,.55) 48%,rgba(8,12,24,0) 85%)}
+.tm2wxtl>*:not(svg){position:relative;z-index:2}
+.tm2wxtl .st{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--tc)}
+.tm2wxtl .nm{font-size:.95rem;font-weight:700;color:#e5edf9}
+.tm2wxtl b{font-size:2rem;line-height:1.15;color:#fff}.tm2wxtl b small{font-size:.9rem;font-weight:600;margin-left:3px;color:#cbd5e1}
+.tm2wxtl em{font-style:normal;font-size:.85rem;color:#cbd5e1}
+.tm2wxtl.soon{box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 40%,transparent),0 6px 16px rgba(0,0,0,.28)}
+.tm2wxtl.hot{border-color:var(--tc);box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 55%,transparent),0 0 24px color-mix(in srgb,var(--tc) 55%,transparent)}
+.tm2.port .tm2wxtiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.tm2.port .tm2wxtl b{font-size:1.5rem}.tm2.short .tm2wxtl em{display:none}
+/* Lage, Amtlich, Vorsorge */
+.tm2wxl{background:linear-gradient(110deg,color-mix(in srgb,var(--wc) 20%,var(--card)),var(--card) 70%);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tm2wxoc,.tm2wxvc{border:1px solid color-mix(in srgb,var(--wc,var(--teal)) 40%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--wc,var(--teal)) 12%,var(--card)),var(--card) 60%)}
+.tm2wxoc .tm2sh>span,.tm2wxvc .tm2sh>span{display:inline-flex;align-items:center;gap:10px}
+.tm2wxo{border:1px solid color-mix(in srgb,var(--wc,var(--teal)) 35%,transparent)}
+.tm2wxv{background:linear-gradient(100deg,color-mix(in srgb,var(--teal) 10%,var(--card)),var(--card) 80%)}
+.tm2wxv .i{width:auto;height:auto;background:none;border-radius:0}
+/* 48-Stunden-Diagramm */
+.tm2wxnt{fill:rgba(15,23,42,.22)}.tm2wxpl{fill:#0f172a;stroke-width:1.6}.tm2wxpt{font-size:12px;font-weight:700;fill:#f1f5f9}
+.tm2wx48 .tm2sum .tm2dsc{flex:none}
+/* Karte */
+.tm2wxm{position:relative;padding:0;gap:0;overflow:hidden;border:2px solid color-mix(in srgb,#818cf8 55%,var(--line));box-shadow:0 0 22px rgba(99,102,241,.3)}
+.tm2wxm .tm2wxmb{position:absolute;inset:0;flex:none}
+.tm2wxm .tm2sh,.tm2wxm .tm2wxmf{position:absolute;left:12px;right:12px;z-index:3;padding:8px 12px;border-radius:16px;background:rgba(12,18,34,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);color:#fff}
+.tm2wxm .tm2sh{top:12px}.tm2wxm .tm2wxmf{bottom:12px}
+.tm2wxm .tm2seg button{display:inline-flex;align-items:center;gap:8px;color:#fff}
+.tm2wxm .tm2seg button .tm2dsc{width:30px;height:30px}
+.tm2wxm .tm2wxmf,.tm2wxm .tm2legend,.tm2wxm .tm2sh small{color:#e2e8f0}
+/* Modul 20: Sparten */
+.tm2abc{padding:0;gap:0;border-top:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.tm2abhd{position:relative;height:84px;flex:none;overflow:hidden;background:#0b1220;display:flex;align-items:flex-end;padding:10px 14px}
+.tm2abhd::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,12,24,.78),rgba(8,12,24,.25) 70%,transparent)}
+.tm2abscn{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tm2abhd .t{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;color:#fff}.tm2abhd .t b{font-size:1.2rem}.tm2abhd .t small{color:#dbe5f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm2abb{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;border-top:3px solid var(--a)}
+.tm2abt .tm2sh>span{display:inline-flex;align-items:center;gap:10px}
+.tm2abtl>div{flex-direction:row;align-items:center;gap:10px;background:linear-gradient(100deg,color-mix(in srgb,#a78bfa 12%,var(--card)),var(--card) 80%)}
+.tm2abtl>div.w{background:linear-gradient(100deg,color-mix(in srgb,#fbbf24 18%,var(--card)),var(--card) 80%)}
+.tm2abtl>div>span{display:flex;flex-direction:column;min-width:0}
+/* Zähler */
+.tm2abms button{flex-direction:row;align-items:center;gap:10px;padding:6px 14px 6px 8px}.tm2abms button>span{display:flex;flex-direction:column}
+.tm2abms button.sel{border-color:#a78bfa;background:linear-gradient(110deg,color-mix(in srgb,#a78bfa 24%,var(--card)),var(--card))}
+.tm2abi .tm2sh>span{display:inline-flex;align-items:center;gap:10px}
+.tm2abdial{display:flex;align-items:center;gap:16px;margin-top:6px;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#0b1220,#1e293b);border:1px solid rgba(255,255,255,.12);color:#fff}
+.tm2abrl{display:inline-flex;align-items:center;gap:4px}
+.tm2abrl i{font-style:normal;font-weight:800;font-family:ui-monospace,Menlo,monospace;font-size:2.1rem;line-height:1;min-width:1.5rem;text-align:center;padding:6px 4px;border-radius:8px;background:linear-gradient(180deg,#1f2937 48%,#0f172a 52%);color:#f8fafc;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.tm2abrl i.r{background:linear-gradient(180deg,#7f1d1d 48%,#450a0a 52%);color:#fecaca}.tm2abrl u{text-decoration:none;font-size:2rem;font-weight:800}
+.tm2abdu{display:flex;flex-direction:column}.tm2abdu b{font-size:1.2rem}.tm2abdu small{color:#cbd5e1}
+.tm2abkv{gap:10px}
+.tm2abkt{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);position:relative;background:linear-gradient(135deg,color-mix(in srgb,#a78bfa 14%,var(--card)),var(--card) 75%)}
+.tm2abkt .tm2dsc{position:absolute;right:8px;top:8px}
+.tm2abkt:nth-child(2){background:linear-gradient(135deg,color-mix(in srgb,#34d399 14%,var(--card)),var(--card) 75%)}.tm2abkt:nth-child(3){background:linear-gradient(135deg,color-mix(in srgb,#fbbf24 14%,var(--card)),var(--card) 75%)}.tm2abkt:nth-child(4){background:linear-gradient(135deg,color-mix(in srgb,#38bdf8 14%,var(--card)),var(--card) 75%)}
+.tm2abkt small{color:var(--mut)}.tm2abkt b{font-size:1.7rem;line-height:1.2}.tm2abkt b small{font-size:.9rem;font-weight:500}.tm2abkt b.nr,.tm2abkt .nr{font-size:1.2rem}
+.tm2abkey{background:linear-gradient(180deg,color-mix(in srgb,#a78bfa 20%,var(--card)),color-mix(in srgb,#a78bfa 8%,var(--card)));border-color:color-mix(in srgb,#a78bfa 40%,var(--line))}
+.tm2abgo .btn2.pri{background:linear-gradient(135deg,#7c3aed,#d946ef);color:#fff;border:0}
+/* Abschläge */
+.tm2abrw .i{display:grid;place-items:center}.tm2abrw em.rec{align-items:center}
+.tm2abrw.sel{box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 50%,transparent)}
+.tm2abpl{fill:#0f172a;stroke-width:1.6}.tm2abpt{font-size:12px;font-weight:700;fill:#f1f5f9}.tm2abgap{stroke:#94a3b8;stroke-width:2;stroke-dasharray:4 4}
 `;

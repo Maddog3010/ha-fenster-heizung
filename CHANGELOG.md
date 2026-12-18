@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n25] - 2026-12-18
+
+Modul 9 Wetter und Modul 20 Abrechnungen in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
+
+### Geändert
+- **Tablet · Modul 9 Wetter:** Kopfband in Indigo bis Himmelblau mit Temperatur, Wind und Warnung. Die sechs Warnkacheln (Sturm, Gewitter, Hagel, Frost, Hitze, Regen) sind als ganze Szene gezeichnet, Ruhig, Vorwarnung und Warnung sind farblich klar. Amtlich, Vorsorge und die vier Kacheln der 48 Stunden haben runde Bilder im Stil von Modul 19.
+- **Tablet · Wetter 48 Stunden:** Das Diagramm hat Verläufe, abgedunkelte Nacht, eine Marke für jetzt, den Tiefstwert und die Windspitze sowie Linien für Frost und Sturm.
+- **Tablet · Wetter Karte:** Neuer Rahmen mit Glas-Leisten über der Karte (Umschalter, Zoom, Legende). Das Kartenbild des DWD bleibt unverändert.
+- **Tablet · Modul 20 Abrechnungen:** Kopfband in Violett. Jede Sparte hat eine gezeichnete Szene im Kopf, „Was zu tun ist“ mit Bildern. Beim Zähler gibt es Auswahl mit Bildern, ein Zählwerk für den letzten Stand, bunte Kacheln, farbige Tasten und einen violetten Speichern-Knopf. Die Abschläge haben Bilder und ein Diagramm mit Verlauf, Heute-Marke und Lücke. Beträge bleiben hinter „Beträge zeigen“, PIN und Speichern sind unverändert.
+
 ## [2026.12.3n24] - 2026-12-18
 
 Modul 8 Auto laden in der neuen Optik im Tablet-Modus. Gilt nur im Tablet-Modus und nur in der neuen Optik. Handy und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
