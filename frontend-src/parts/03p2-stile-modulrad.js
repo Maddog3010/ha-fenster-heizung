@@ -64,15 +64,20 @@ const CSS_MR = `
 .mri,.mrm,.mrrb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .bar.mrin{flex-wrap:wrap;padding-bottom:0}
 .bar.mrin .hzbk{display:none}
-.mrsn{display:block;height:1px;margin:0 0 -1px;pointer-events:none}
-.bar.mrin.mrfold>.mrw{display:none}
-.bar.mrin.mrfold{padding-bottom:10px}
-.bar.mrin .mrc{zoom:.82;touch-action:pan-y;align-self:flex-end}
 .bar.kd.mrin:not(.nar){position:sticky;top:6px;z-index:5}
-.bar.mrin .mrsv{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
-.bar.mrin .mrring{stroke:rgba(6,12,16,.45)}
-.bar.mrin>.mrw{flex:0 0 100%;max-width:none;margin:0;padding:0}
-.bar.mrin .mrx{padding-top:2px}
+.bar.mrin>.mrw{flex:0 0 100%;max-width:none;min-width:0;padding:0}
+.bar.mrin>.mrw{align-items:center;gap:10px;margin:2px 0 0}
+.mrsc{flex:1 1 0;min-width:0;overflow:hidden;position:relative;display:flex;align-items:center}
+.mrsl{position:relative;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 30px 6px;width:100%;box-sizing:border-box;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
+.mrsl::-webkit-scrollbar{display:none}
+.mrs{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;background:none;border:0;padding:2px 0 7px;cursor:pointer;color:var(--mut);font-size:.66rem;font-weight:700;position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mrs>span:last-child{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrs.on{color:var(--primary-text-color)}.mrs.on .mrd{border-color:#fff}
+.mrs.on::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:2px;background:var(--c)}
+.mrsa{position:absolute;top:50%;margin-top:-17px;z-index:2;width:30px;height:30px}.mrsa.l{left:0}.mrsa.r{right:0}
+.bar.mrin .mrx{flex:0 0 236px;padding-top:0;gap:6px}
+@media (max-width:1000px){.mrfg{display:none}}
+
 .bar .mrall.mrhd2{height:auto;border-width:1.5px}
 @media (max-width:1000px){.mrl{display:none}.mrw{justify-content:center}}
 `;

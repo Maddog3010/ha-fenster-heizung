@@ -21,14 +21,14 @@
   }
   _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
   /* Meldungen rechts: die Hinweise der Startseite (_hzHints), wichtigste zuerst; zwei Rahmen, der Rest als „+ n weitere“ */
-  _mrMsgs(list) {
+  _mrMsgs(list, max = 2) {
     let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
     const col = { bad: ["#ff6b5e", "255,107,94"], wa: ["#ffb020", "255,176,32"], in: ["#4da3ff", "77,163,255"] };
     const fr = (h) => { const [c, rgb] = col[h.c] || ["#3ddc97", "61,220,151"], m = h.mod && list.find((x) => x.id === h.mod), lab = h.src || (m ? m.short : "Hinweis");
       return `<button class="mrmf" style="--c:${c};--rgb:${rgb}" data-act="mdgo" data-k="${esc(m ? m.id : "st")}" title="${esc(String(h.t || "").replace(/<[^>]*>/g, ""))}"><span class="mrml">${esc(lab)}</span><span class="mrmt">${h.t || ""}</span></button>`; };
     if (!H.length) return `<div class="mrok"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#3ddc97" stroke-width="2"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles ok</div>`;
-    const more = H.length > 2 ? `<button class="mrmore" data-act="mdgo" data-k="st">+ ${H.length - 2} weitere<svg width="9" height="12" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 2 L8 7 L2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
-    return H.slice(0, 2).map(fr).join("") + more;
+    const more = H.length > max ? `<button class="mrmore" data-act="mdgo" data-k="st">+ ${H.length - max} weitere<svg width="9" height="12" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 2 L8 7 L2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
+    return H.slice(0, max).map(fr).join("") + more;
   }
   _mrOnBtn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
@@ -57,19 +57,13 @@
     if (!nav || !this._mrOn()) { bar.classList.remove("mrin"); return; }
     if (nav.parentNode !== bar) bar.appendChild(nav);
     bar.classList.add("mrin");
-    /* Rad beim Scrollen einklappen: ein Marker über dem Banner zeigt, ob die Seite nach oben weggescrollt ist (funktioniert mit jedem Scroll-Container) */
-    bar.classList.toggle("mrfold", !!this._mrFold);
-    let sn = bar.previousElementSibling && bar.previousElementSibling.classList.contains("mrsn") ? bar.previousElementSibling : null;
-    if (!sn && bar.parentNode) { sn = document.createElement("i"); sn.className = "mrsn"; sn.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(sn, bar); }
-    if (sn && window.IntersectionObserver && this._mrSn !== sn) {
-      if (this._mrIO) this._mrIO.disconnect();
-      this._mrSn = sn;
-      this._mrIO = new IntersectionObserver((es) => {
-        const out = !es[es.length - 1].isIntersecting, b = this.shadowRoot && this.shadowRoot.querySelector("#main .bar.mrin");
-        if (!b || out === !!this._mrFold || Date.now() - (this._mrCT || 0) < 350) return;   /* kurze Sperre gegen Hin- und Herspringen */
-        this._mrFold = out; this._mrCT = Date.now(); b.classList.toggle("mrfold", out);
-      });
-      this._mrIO.observe(sn);
+    /* Streifen: Scroll-Stand halten (die Leiste wird bei jeder Änderung neu gezeichnet), bei neuem aktiven Modul dieses in die Mitte holen */
+    const sl = bar.querySelector(".mrsl");
+    if (sl) {
+      const on = sl.querySelector(".mrs.on");
+      if (on && this._mrSA !== on.dataset.k) { this._mrSA = on.dataset.k; sl.scrollLeft = Math.max(0, on.offsetLeft - (sl.clientWidth - on.offsetWidth) / 2); }
+      else sl.scrollLeft = this._mrSL || 0;
+      this._mrSL = sl.scrollLeft;
     }
     const all = nav.querySelector(".mrall");
     if (all && !all.classList.contains("pillbtn")) {
@@ -86,15 +80,14 @@
   }
   _mrBind() {
     const sr = this.shadowRoot; if (this._mrB || !sr) return; this._mrB = true;
-    let x0 = null, y0 = 0;
     /* Klick nach langem Drücken schlucken (sonst öffnet das Modul sofort) */
     sr.addEventListener("click", (e) => { if (this._mrLPt && Date.now() - this._mrLPt < 800) { e.stopPropagation(); e.preventDefault(); } }, true);
-    sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrm,.mrrb,.mrfv")) e.preventDefault(); });
+    sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrs,.mrm,.mrrb,.mrfv")) e.preventDefault(); });
     /* Langes Drücken auf ein Bild: Karte; Ziehen eines Favoriten: Reihenfolge */
     let lp = null, d0 = null;
     const stop = () => { if (lp) { clearTimeout(lp); lp = null; } };
     sr.addEventListener("pointerdown", (e) => {
-      const t = e.target.closest ? e.target.closest(".mri,.mrm,.mrrb,.mrfv") : null; if (!t || e.button > 0) return;
+      const t = e.target.closest ? e.target.closest(".mri,.mrs,.mrm,.mrrb,.mrfv") : null; if (!t || e.button > 0) return;
       if (t.classList.contains("mrfv")) {
         const row = t.parentNode, k = t.dataset.k, cells = [...row.querySelectorAll(".mrfv")]; d0 = { t, row, k, x: e.clientX, i: cells.indexOf(t), cells, id: e.pointerId, moved: false };
         try { t.setPointerCapture(e.pointerId); } catch (_) { /* nicht möglich */ }
@@ -125,33 +118,18 @@
       e.preventDefault(); const k = t.dataset.k; this._mrMove(k, e.key === "ArrowLeft" ? -1 : 1);
       requestAnimationFrame(() => { const n = this.shadowRoot && this.shadowRoot.querySelector(`.mrfv[data-k="${k}"]`); if (n) n.focus(); });
     });
-    /* Wischen über das Rad: Zeiger-Ereignisse statt Touch (auf dem iPad meldet Safari sonst touchcancel). Der Klick danach wird geschluckt. */
-    sr.addEventListener("pointerdown", (e) => { x0 = e.pointerType !== "touch" && e.target.closest && e.target.closest(".mrc") && e.isPrimary ? e.clientX : null; y0 = e.clientY; });
-    /* Finger: Touch-Ereignisse hängen direkt am berührten Element (wird die Leiste neu gezeichnet, erreichen sie den Listener oben nicht mehr).
-       Waagerechte Bewegung auf dem Rad gehört dem Rad: kein Seitenscrollen, keine Home-Assistant-Wischgeste. */
-    sr.addEventListener("touchstart", (e) => {
-      const t = e.target; if (!t.closest || !t.closest(".mrc") || e.touches.length !== 1) return;
-      const sx = e.touches[0].clientX, sy = e.touches[0].clientY; let dx = 0, hz = false;
-      const mv = (ev) => { const q = ev.touches[0]; if (!q) return; dx = q.clientX - sx; const dy = q.clientY - sy; if (!hz && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) hz = true; if (hz && ev.cancelable) ev.preventDefault(); };
-      const off = () => { t.removeEventListener("touchmove", mv); t.removeEventListener("touchend", en); t.removeEventListener("touchcancel", off); };
-      const en = () => { off(); if (hz && Math.abs(dx) > 40) { this._mrLPt = Date.now(); this._mrStep(dx < 0 ? 1 : -1); } };
-      t.addEventListener("touchmove", mv, { passive: false }); t.addEventListener("touchend", en); t.addEventListener("touchcancel", off);
-    }, { passive: true });
+    /* Streifen: Scroll-Stand merken (scroll sprudelt nicht, daher in der Fangphase) */
+    sr.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("mrsl")) this._mrSL = t.scrollLeft; }, true);
     sr.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList || !t.classList.contains("mrq")) return;
       this._mrQ = t.value; const q = t.value.trim().toLowerCase(), p = t.closest(".mrp"); if (!p) return;
       p.querySelectorAll(".mrrow").forEach((r) => { r.hidden = !!q && !(r.dataset.s || "").includes(q) || (this._mrF === "fav" && !r.querySelector('.mrst[aria-pressed="true"]')); });
       p.querySelectorAll(".mrcol").forEach((c) => { c.hidden = !c.querySelector(".mrrow:not([hidden])"); });
     });
-    const swEnd = (e) => {
-      if (x0 == null) return; const dx = e.clientX - x0, dy = Math.abs(e.clientY - y0); x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.5) { this._mrLPt = Date.now(); this._mrStep(dx < 0 ? 1 : -1); }
-    };
-    sr.addEventListener("pointerup", swEnd); sr.addEventListener("pointercancel", () => { x0 = null; });
   }
   _mrAct(a, b) {
     if (a === "mdrall") { this._mrAllOpen = !this._mrAllOpen; this._render(); return true; }
-    if (a === "mdrstep") { this._mrStep(+b.dataset.d || 0); return true; }
+    if (a === "mdrscroll") { const sl = this.shadowRoot && this.shadowRoot.querySelector(".mrsl"); if (sl) sl.scrollBy({ left: (+b.dataset.d || 0) * Math.max(240, sl.clientWidth * 0.7), behavior: "smooth" }); return true; }
     if (a === "mdrfav") {
       const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), k = b.dataset.k; let f = this._mrFavs(ids);
       f = f.includes(k) ? f.filter((x) => x !== k) : [...f, k].slice(-3);
@@ -182,28 +160,13 @@
     const all = this._mdList(), list = all.filter((m) => !m.start), ids = list.map((m) => m.id), a = this._mdActive();
     if (!list.length) return "";
     this._mrBind();
-    let ai = ids.indexOf(a); const on = ai >= 0;
-    if (on) this._mrLast = a; else ai = Math.max(0, ids.indexOf(this._mrLast));
-    const cur = list[ai], cx = 320, R = 420, cy = 62 + R, step = 9, P = (g, r) => [cx + r * Math.sin(g * Math.PI / 180), cy - r * Math.cos(g * Math.PI / 180)];
-    const acc = this._mrCol(cur.id);
-    let arcs = "";
-    list.forEach((m, i) => { const g = (i - ai) * step; if (Math.abs(g) > 40) return; const p0 = P(g - step * .45, R + 42), p1 = P(g + step * .45, R + 42); arcs += `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R + 42},${R + 42} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}" fill="none" stroke="${this._mrCol(m.id)}" stroke-width="5" stroke-linecap="round"/>`; });
-    const svg = `<svg class="mrsv" width="640" height="176" viewBox="0 0 640 176" aria-hidden="true"><circle class="mrring" cx="${cx}" cy="${cy}" r="${R}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R + 48}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R - 48}"/>${arcs}<path d="M${cx - 9},0 h18 l-9,10z" fill="${acc}"/></svg>`;
-    let items = "";
-    list.forEach((m, i) => {
-      const d = i - ai; if (Math.abs(d) > 3) return;
-      const sz = d === 0 && on ? 84 : d === 0 ? 56 : Math.abs(d) <= 2 ? 56 : 48, p = P(d * step, R);
-      items += `<button class="mri${d === 0 && on ? " on" : ""}" style="left:${p[0].toFixed(0)}px;top:${(p[1] - sz / 2).toFixed(0)}px" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, d === 0 && on ? 84 : sz)}${d === 0 && on ? "" : `<span class="mrn">${esc(m.short)}</span>`}</button>`;
-    });
-    const arr = (d, g) => { const p = P(g, R); return `<button class="mra" style="left:${(p[0] - 17).toFixed(0)}px;top:${(p[1] - 17).toFixed(0)}px" data-act="mdrstep" data-d="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Modul"><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="${d < 0 ? "M8 2 L3 8 L8 14" : "M4 2 L9 8 L4 14"}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; };
-    const catN = this.constructor.MR_CATS[this._mrCat(cur.id)][0].toUpperCase();
-    const chip = `<span class="mrchip" style="--c:${acc}">${on ? `${cur.n || cur.num0 ? "MODUL " + cur.n : "EIGENES MODUL"} · ${esc(catN)}` : "MODUL WÄHLEN"}</span>`;
-    const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
-    const rec = this._mrGet("fh_mr_recent", []).map((k) => list.find((m) => m.id === k)).filter((m) => m && m.id !== a).slice(0, 2);
     const hasSt = all.some((m) => m.start) && this._hzOn();
-    const grp = (t, inner, cls) => inner ? `<div class="mrg ${cls || ""}"><div class="mrgl">${t}</div><div class="mrgm">${inner}</div></div>` : "";
-    const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
-    const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
-    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button>${this._mrMsgs(list)}</div>`;
-    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
+    const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
+    const startB = hasSt ? `<div class="mrg st${a === "st" ? " on" : ""}"><button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:38px;height:38px">${this._gx("house", 24) || ic("home", 20)}</span><span>Start</span></button></div>` : "";
+    const favG = fav.length ? `<div class="mrg mrfg"><div class="mrgl">★ FAVORITEN</div><div class="mrgm">${fav.map((m) => this._mrMini(m)).join("")}</div></div>` : "";
+    const items = list.map((m) => `<button class="mrs${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}" role="listitem">${this._mrDisc(m, 44)}<span>${esc(m.short)}</span></button>`).join("");
+    const arr = (d) => `<button class="mra mrsa ${d < 0 ? "l" : "r"}" data-act="mdrscroll" data-d="${d}" aria-label="${d < 0 ? "Nach links" : "Nach rechts"} blättern"><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="${d < 0 ? "M9 2 L3 8 L9 14" : "M3 2 L9 8 L3 14"}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    const strip = `<div class="mrsc">${arr(-1)}<div class="mrsl" role="list">${items}</div>${arr(1)}</div>`;
+    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button>${this._mrMsgs(list, 1)}</div>`;
+    return `<nav class="mrw" aria-label="Module">${startB}${favG}${strip}${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
   }

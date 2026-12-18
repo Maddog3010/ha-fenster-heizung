@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n40] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): gerader Modul-Streifen statt Drehrad, Leiste niedriger. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Geändert
+- **Gerader Modul-Streifen:** Das Drehrad entfällt. Unter dem Titel steht eine Reihe: Start, die drei Favoriten, ein seitlich scrollbarer Streifen mit allen Modulen und rechts die erste Meldung. Das aktive Modul ist hell umrandet und unterstrichen. Mit dem Finger wischst du den Streifen direkt, mit der Maus blätterst du über die Pfeile am Rand.
+- **Niedrigere Leiste:** Der Banner ist etwa halb so hoch wie mit dem Rad und bleibt beim Scrollen oben stehen.
+- **Alle, Suche, Favoriten sortieren, Karte beim langen Drücken** bleiben wie in n39. Das Langdrücken geht jetzt auch auf die Symbole im Streifen.
+
+### Entfernt
+- Das Einklappen des Rades beim Scrollen und das Wischen am Rad.
+
 ## [2026.12.3n39] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Banner bleibt oben, Wischen am Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
