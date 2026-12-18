@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n37] - 2026-12-18
+
+Desktop-Ansicht, neue Optik (nur `next`): Rad im Banner sauberer eingepasst. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Rad „in der Luft“:** Das dunkle Band des Rades endete links und rechts hart in einem Kasten. Es läuft jetzt an den Rändern weich aus und ist etwas durchsichtiger, sodass die Szene des Moduls durchscheint. Unten schließt das Rad bündig mit dem Banner ab.
+- **Linke Gruppen:** Start, Zuletzt und Favoriten haben wieder ihre normale Größe (n35 hatte sie verkleinert).
+
 ## [2026.12.3n36] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Wischen am Modul-Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
