@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n17] - 2026-12-18
+
+Modul 10 (Garten & Bewässerung), Fix für die Bedienung mit dem Finger am Tablet.
+
+### Behoben
+- **Modul 10 · Finger am Tablet:** Beim Ziehen mit dem Finger (Bausteine, Grundstück, Planbild, Zoomen, Verschieben) wurde die Szene schon beim ersten Zug neu gezeichnet. Das berührte Element war dann nicht mehr da, der Browser hielt die Bewegung für Seitenwischen und brach das Ziehen ab. Die Szene hält die Berührung jetzt direkt am berührten Element fest, und alle Teile der Szene sind für den Browser als „nicht wischbar“ markiert.
+
+### Hinweise
+- Zwei-Finger-Wischen kann in der Home-Assistant-App eine eigene App-Geste auslösen (zum Beispiel „App-Einstellungen öffnen“), die kein Web-Inhalt verhindern kann. Dann in der App unter Einstellungen, Companion-App, Gesten die Geste auf „Keine“ stellen. Alternativ in der Szene die Knöpfe „+“ und „−“ sowie das Werkzeug „Hand“ benutzen.
+
 ## [2026.12.3n16] - 2026-12-17
 
 Modul 10 (Garten & Bewässerung), Neuaufbau Build 8: Planbild und Kreuzungen. Modul 10 bleibt Beta. Es wird nichts geschaltet.

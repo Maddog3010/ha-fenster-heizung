@@ -7,7 +7,7 @@ const CSS_GA2 = `
 .gab{border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:6px 11px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.gab:hover{border-color:var(--teal,#2dd4bf)}.gab.pri{background:var(--teal,#2dd4bf);color:var(--on-acc,#042f2e);border-color:transparent}.gab:disabled{opacity:.4;cursor:default}
 .gasum{margin-top:8px;font-size:.84rem;color:var(--mut,#9aa7b4)}.gabar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gawarn{margin-top:8px;font-size:.82rem;color:#fca5a5}.gabk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.gabk .gab{justify-content:center}
 .gast{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.86rem;flex-wrap:wrap}.gast>span:first-child{min-width:56px;color:var(--mut,#9aa7b4)}.gast b{min-width:64px;text-align:center}
-.gascn[data-edit="1"],.gascn[data-edit="1"] .gasv{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gascn[data-edit="1"],.gascn[data-edit="1"] .gasv,.gascn[data-edit="1"] .gasv *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
 .gabox{padding:14px 16px}.gahd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.gahd h2{margin:0}
 .gaseg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.gaseg button{border:0;background:none;color:var(--mut,#9aa7b4);padding:6px 13px;border-radius:99px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.gaseg button.on{background:var(--teal,#2dd4bf);color:var(--on-acc,#042f2e)}
