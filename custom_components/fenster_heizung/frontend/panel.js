@@ -823,7 +823,7 @@ const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.3n27","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]},{"v":"2026.12.3n20","d":"2026-12-18","t":["Tablet · Modul 3 Energie (Jetzt)","Tablet · Modul 19 Hausfluss (Jetzt)","Tablet · Modul 1 Fenster & Heizung"],"c":[]}];
+const REL = [{"v":"2026.12.3n27","d":"2026-12-18","t":["Tablet · Sponsor-Lounge, Start","Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n26","d":"2026-12-18","t":["Tablet · Sponsor-Lounge"],"c":[]},{"v":"2026.12.3n25","d":"2026-12-18","t":["Tablet · Modul 9 Wetter","Tablet · Wetter 48 Stunden","Tablet · Wetter Karte"],"c":[]},{"v":"2026.12.3n24","d":"2026-12-18","t":["Tablet · Modul 8 Auto laden","Tablet · Planung","Tablet · Statistik"],"c":[]},{"v":"2026.12.3n23","d":"2026-12-18","t":["Tablet · Modul 16 Solar-Prognose","Tablet · Modul 17 Müllabfuhr"],"c":[]},{"v":"2026.12.3n22","d":"2026-12-18","t":["Tablet · Modul 4 Geräte-Wand","Tablet · Kopfband","Tablet · Startfenster und Statistik"],"c":[]},{"v":"2026.12.3n21","d":"2026-12-18","t":["Tablet · Modul 19 Hausfluss","Tablet · Kopfband","Tablet · Modul 3 Verlauf und Kosten"],"c":[]},{"v":"2026.12.3n20","d":"2026-12-18","t":["Tablet · Modul 3 Energie (Jetzt)","Tablet · Modul 19 Hausfluss (Jetzt)","Tablet · Modul 1 Fenster & Heizung"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.3n27";
 /* Bilder für den Tablet-Modus (neue Optik): runde Scheiben, Vollbild-Szenen, Summen-Szenen und Haus.
@@ -5024,6 +5024,14 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2lgw .lgsw.sel i,.tm2lgw .lgck.sel b{border-color:#f472b6}
 .tm2lgw .mxdesk{align-items:stretch}
 .tm2.port .tm2lgw .lgxgrid,.tm2.port .tm2lgw .lgxg.mx+.lgxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tm2.port .tm2lgw .lgwg{grid-template-columns:repeat(3,minmax(0,1fr))}.tm2.port .tm2lgw .lgplg{grid-template-columns:repeat(3,minmax(0,1fr))}.tm2.port .tm2lgw .lgpg[data-pg="bilder"]{grid-template-columns:1fr}
+/* Start wie in der Vorschau (n27) */
+.tm2lgw .tm2lgtop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}.tm2lgw .tm2lgtop>.lgt{margin:0}.tm2lgw .tm2lgtop .lgh8{min-height:200px;height:100%}
+.tm2lgw .tm2lgtop .lgrc .lgkr{flex-direction:column;align-items:center;text-align:center;gap:10px}.tm2lgw .tm2lgtop .lgrc .lgbtns{justify-content:center}
+.tm2lgw .tm2lgmid{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1fr)}
+.tm2lgw .tm2lgmid .lgwg{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tm2lgw .tm2lgmid .lgwt{padding:8px 3px}.tm2lgw .tm2lgmid .lgwt b{font-size:1.15rem}.tm2lgw .tm2lgmid .lgwt small{font-size:.62rem}
+.tm2lgw .lgrkb{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:4px 0;min-height:48px}.tm2lgw .lgrkb .n{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.tm2lgw .lgxgrid.q{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tm2.port .tm2lgw .tm2lgtop,.tm2.port .tm2lgw .tm2lgmid{grid-template-columns:1fr}
 `;
 /* Umfragen: Popup, Karte auf der Startseite, Punkt am Einstellungen-Knopf */
 const CSS_UMF = `
@@ -22724,7 +22732,7 @@ class FensterHeizungPanel extends HTMLElement {
   _tm2LgGx(k, s) { const d = this._tm2LgFlag && this.constructor.TM2LG_D[k]; return d ? this._tm2WaDisc(d, Math.round(Math.max(26, s * 1.2))) : null; }
   _tm2LgPg(s, C) {
     const pg = this._lgPg(), { mx, dev } = C;
-    if (pg === "start") return this._lgStartP(s, C);
+    if (pg === "start") return this._tm2LgStart(s, C);
     if (pg === "extras") return this._lgExtrasP(s, C);
     if (pg === "neu") return this._lgNeuDesk(s, C);
     if (pg === "mitreden") return this._lgMitrDesk(s, C);
@@ -22734,6 +22742,25 @@ class FensterHeizungPanel extends HTMLElement {
     if (pg === "max") return mx || dev ? this._lgMaxDesk(s) : this._lgMaxMuster(s, C);
     if (pg === "look") return `${this._lgLookPrev(s, C)}${C.b4b}${this._lgVitrineCard(s, C)}${this._lgLookKarten(C)}`;
     return this._lgKonto(s, C);
+  }
+  /* Start wie in der Vorschau: oben Szene und Laufzeit-Ring nebeneinander, darunter Neu für dich, Deine Wirkung und Dein Rang, darunter der Schnellzugriff */
+  _tm2LgRang() {
+    const D = this._lgErf;
+    if (!D) { this._lgErfLoad(false); return `<div class="lgt lgrkc" style="--c:#fbbf24"><h4>Dein Rang</h4><small class="mut">Lädt …</small></div>`; }
+    const R = D.rang, RK = this.constructor.LG_RANKS;
+    if (!R || !RK[R.i]) return `<div class="lgt lgrkc" style="--c:#fbbf24"><h4>Dein Rang</h4><small class="mut">Gerade nicht erreichbar.</small></div>`;
+    const nf = new Intl.NumberFormat("de-DE"), prog = R.next ? Math.max(0, Math.min(1, (D.punkte - R.ab) / Math.max(1, R.next_ab - R.ab))) : 1;
+    return `<div class="lgt lgrkc" style="--c:${RK[R.i][2]}"><h4>Dein Rang</h4><button class="lgrkb" data-act="lgxpg" data-k="erfolge"><span class="lgrki">${this._lgRank(R.i, 76)}</span><span class="n"><b>Rang ${R.i + 1} · ${esc(RK[R.i][0])}</b><span class="lgebar"><i style="width:${Math.round(prog * 100)}%"></i></span><small>${nf.format(D.punkte)} Punkte${R.next ? ` · ${esc(R.next)} ab ${nf.format(R.next_ab)}` : " · höchster Rang"}</small></span></button></div>`;
+  }
+  _tm2LgStart(s, C) {
+    const { mx, dev, first, nw } = C, sup = this._supS().unread || 0, col = mx || dev ? "mx" : "";
+    const sub = [nw.fresh ? `${nw.fresh} ${nw.fresh === 1 ? "Neuheit" : "Neuheiten"} seit deinem letzten Besuch` : nw.early.length ? `${nw.early.length} ${nw.early.length === 1 ? "Vorabversion" : "Vorabversionen"} für dich vor allen anderen` : "Alles, was du nutzt, bleibt frei – deine Extras kommen obendrauf",
+      dev ? "Entwickler-Zugang: alle Extras und Max sind frei" : s.max_ended ? `Max ist am ${esc(this._spnDate(s.max_ended))} ausgelaufen, Sponsor gilt weiter` : ""].filter(Boolean).join(" · ");
+    const hero = `<div class="lgh8 ${col}"><div class="lgh8s">${this._lgScene2(mx || dev ? "max" : "sponsor", 760, 230)}</div><div class="lgh8t"><small class="lghi" data-act="lgxegg" data-k="logo7">${first ? `Hallo ${esc(first)} ` : "Hallo "}${mx || dev ? `<span class="lggd">★</span>` : "♥"}</small><h2>Danke, dass du Strom &amp; Wärme trägst.</h2><p>${esc(sub)}</p>
+      <div class="lgbtns"><button class="btn2 lgpk" data-act="lgxpg" data-k="neu">Was ist neu?</button><button class="btn2 lgsupb" data-act="lgxpg" data-k="support">${ic("chat", 16)} Support${sup ? ` <i class="supdot in">${sup}</i>` : ""}</button></div></div></div>`;
+    const L = this._lgExtraList(s, C).filter((e) => !e.locked && !["beta", "supp", "look", "bilder", "ef", "early"].includes(e.id)).slice(0, 3);
+    const quick = `<div class="lgqh"><h4>Deine Extras – Schnellzugriff</h4><button class="lnk" data-act="lgxpg" data-k="extras">Alle Extras ›</button></div><div class="lgxgrid q">${L.map((e) => this._lgXTile(e, C, true)).join("")}</div>`;
+    return `<div class="tm2lgtop">${hero}${this._lgRingCard(s, C)}</div><div class="lgr3 tm2lgmid">${this._lgNeuKurz(s)}${this._lgWirkung(s)}${this._tm2LgRang()}</div>${quick}${C.up}`;
   }
   _tm2LgChips(s) {
     const mk = (a, b) => `<i><u>${a}</u>${b}</i>`, D = this._lgErf, R = D && D.rang ? D.rang : null, RK = this.constructor.LG_RANKS, nw = this._lgNew(), out = [];
