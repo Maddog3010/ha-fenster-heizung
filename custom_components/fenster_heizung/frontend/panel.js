@@ -18417,7 +18417,7 @@ class FensterHeizungPanel extends HTMLElement {
     const H = box.clientHeight, W = box.clientWidth; if (!H || !W) return;
     /* Gleiche Platzgröße und gleich viele Kacheln: die gemerkte Größe ohne Neumessen übernehmen (Fire-Tablets schwanken um wenige Pixel und sprangen sonst zwischen zwei Größen) */
     const nN = b.querySelectorAll(".efn").length, K = this._efFK;
-    if (K && this._efW && K.n === nN && Math.abs(K.W - W) <= 16 && Math.abs(K.H - H) <= 16) { b.style.setProperty("--eft", this._efW + "px"); b.style.minHeight = (this._efH || H) + "px"; return; }
+    if (K && this._efW && K.n === nN && Math.abs(K.W - W) <= 48 && Math.abs(K.H - H) <= 48) { b.style.setProperty("--eft", this._efW + "px"); b.style.minHeight = (this._efH || H) + "px"; return; }
     b.style.minHeight = "0px";
     let w = Math.max(80, Math.min(250, Math.floor((W - 64) / 4)));
     for (let i = 0; i < 8; i++) {

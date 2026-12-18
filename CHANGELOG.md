@@ -7,7 +7,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 Tablet-Modus, neue Optik: Modul 19 Hausfluss auf Fire-Tablets. Handy, Rechner und „wie bisher“ bleiben unverändert. Es wird nichts anders geschaltet oder gesteuert.
 
 ### Behoben
-- **Tablet · Modul 19 Hausfluss:** Auf Fire-Tablets sprang die Anzeige zwischen zwei Größen, weil die Platzgröße um wenige Pixel schwankt und die Kachelgröße jedes Mal neu berechnet wurde. Bei gleichem Platz und gleich vielen Kacheln bleibt die gemerkte Größe jetzt stehen.
+- **Tablet · Modul 19 Hausfluss:** Auf Fire-Tablets sprang die Anzeige zwischen zwei Größen, weil die Platzgröße um wenige Pixel schwankt und die Kachelgröße jedes Mal neu berechnet wurde. Bei gleichem Platz und gleich vielen Kacheln bleibt die gemerkte Größe jetzt stehen (bis 48 Pixel Abweichung, etwa wenn eine Leiste im Kiosk-Browser ein- oder ausblendet).
 
 ## [2026.12.3n29] - 2026-12-18
 
