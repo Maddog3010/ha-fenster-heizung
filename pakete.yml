@@ -1684,3 +1684,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Im Hausfluss-Brett des Tablet-Modus verschwinden die Linien bei jeder Aktualisierung kurz.
+
+  - id: banner-leiste-scrollt
+    name: "Banner – Modulleiste scrollt wieder, Banner klappt nicht mehr zusammen"
+    art: korrektur
+    modul: 0
+    kanal: next
+    versionen: [2026.12.3n45]
+    commits:
+      next: ["75e31fab"]
+    braucht: [banner-ohne-rad]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Die Modulleiste im flachen Banner ist zu breit und scrollt nicht; der Banner klappt beim Scrollen zusammen.
