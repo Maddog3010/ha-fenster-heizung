@@ -116,4 +116,33 @@ const CSS_MR = `
 .mrcb{flex-wrap:nowrap}.mrc1,.mrc2{flex:1;padding:0 6px}
 .mrcf{margin-top:8px;display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:6px}.mrcf button{display:inline-flex;gap:4px;align-items:center;border:0;background:none;color:var(--mut);font-size:.7rem;cursor:pointer;padding:4px 2px}.mrcf button:hover{color:var(--primary-text-color)}
 .mrhn{font-size:.8rem;color:var(--mut);margin:0 0 8px}.mrhn button{border:0;background:none;color:var(--primary-text-color);font-weight:700;text-decoration:underline;cursor:pointer;font-size:inherit}
+/* Handy (n51): Kopf mit Glocke und „⋯“, Reiter, Leiste zum Wischen, Wasserzeichen, „Mehr“-Kacheln */
+.bar.mrmob{flex-wrap:wrap;align-items:center;row-gap:0;padding:10px 12px 0;border-radius:0 0 22px 22px;border-bottom:1px solid color-mix(in srgb,var(--kd,#2dd4bf) 35%,transparent)}
+.bar.mrmob>*:not(.kdsz):not(.ib0):not(.brand):not(.mrhb):not(.mrfm),.bar.mrmob .brand .pn,.bar.mrmob .brand .mn,.bar.mrmob .brand>div:not(.mrlgw)>span{display:none!important}
+.bar.mrmob .brand{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px}
+.bar.mrmob .brand>div:not(.mrlgw){display:flex;flex-direction:column;min-width:0}
+.bar.mrmob .brand b{font-size:1.06rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar.mrmob .mrsub{display:block;font-size:.72rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.bar.mrmob .mrlgw .blogo{width:40px!important;height:40px!important}
+.bar.mrmob>.mrhb{flex:none;display:flex;gap:8px;align-items:center}
+.bar.mrmob .mrhb .pillbtn{width:38px;height:38px;min-width:38px;padding:0!important;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.bar.mrmob .mrhb .pillbtn svg{width:21px!important;height:21px!important}
+.bar.mrmob .mrmo b{font:900 17px/1 Roboto,Arial;color:var(--primary-text-color);letter-spacing:.02em}
+.bar.mrmob .mrmo.on{background:color-mix(in srgb,var(--teal) 28%,transparent);border-color:var(--teal)}
+.bar.mrmob>.mrfm{flex:0 0 100%;width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0}
+.mrtabs{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto;scrollbar-width:none}.mrtabs::-webkit-scrollbar{display:none}
+.mrtb{flex:none;height:30px;padding:0 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);background:color-mix(in srgb,#000 20%,transparent);color:var(--mut);font:700 .74rem Roboto,Arial;cursor:pointer}
+.mrtb.on{background:var(--teal);border-color:var(--teal);color:#06231f}
+.mrfm .mrsc{gap:2px;padding-top:8px;min-height:96px}
+.mrfm .mrb{width:70px;padding-bottom:8px}.mrfm .mrb>span:last-child{max-width:70px;font-size:.66rem}
+.mrfm .mrb.on:after{left:16px;right:16px}
+.mrfm .mrsp{margin:6px 4px 26px}
+.mrem{align-self:center;font-size:.74rem;color:var(--mut);padding:0 10px 18px;white-space:normal;max-width:220px}
+.mrwm{display:flex;justify-content:center;margin:2px 0 8px;opacity:.8;pointer-events:none}.mrwm svg{display:block}
+.mrmore2{margin:10px 12px 0;padding:12px;border-radius:22px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:color-mix(in srgb,var(--card) 92%,#000);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.mrmore2 h4{margin:0 0 10px;font:800 .66rem Roboto,Arial;letter-spacing:.12em;color:var(--mut)}
+.mrmg{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px}
+.mrmk{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:16px;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--primary-text-color);font:700 .66rem Roboto,Arial;cursor:pointer;text-align:center}
+.mrmk.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1200;border-color:#fbbf24}
+.mrmk .sdot{position:absolute;top:-5px;right:-3px}
 `;

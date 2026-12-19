@@ -85,6 +85,7 @@
     const k = this._kdOn() ? this._kdKey() : null;
     if (!k) { bar.classList.remove("kd"); const o = bar.querySelector(":scope > .kdsz"); if (o) o.remove(); return; }
     try { this._mrDock(bar); } catch (_) { /* nur Optik */ }
+    try { this._mrMobDock(bar); } catch (_) { /* nur Optik */ }
     const [, a] = this.constructor.KD[k], nar = bar.classList.contains("nar");
     bar.classList.add("kd"); bar.style.setProperty("--kd", a);
     const w = Math.max(240, Math.round(bar.clientWidth)), h = Math.max(56, Math.round(bar.clientHeight));

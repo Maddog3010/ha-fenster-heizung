@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n51] - 2026-12-19
+
+Handy, neue Optik (nur `next`): erste Fassung des neuen Banners in der Handy-Ansicht. Desktop, Tablet-Modus und „wie bisher“ bleiben unverändert.
+
+### Geändert
+- **Neues Banner auf dem Handy:** Kopf und Modulleiste bilden wie am Desktop eine Fläche über der Kopf-Szene. Oben stehen Logo mit „N“-Punkt (tippen: Info), Modulname mit „Modul 19 · Beschreibung“ und rechts nur noch Glocke und „⋯“.
+- **Reiter für die Leiste:** „★ Favoriten“ (Start und deine Favoriten, meist ohne Wischen), „Zuletzt“ (zuletzt geöffnete Module) und „Alle“ (alle Module zum Wischen, das aktive in der Mitte). Die Wahl bleibt gespeichert.
+- **„⋯“ Mehr:** öffnet unter dem Banner eine Kachelfläche mit Einstellungen, Sponsor, Labs, Store, Support, E-Mail und – auf der Startseite – Anpassen, samt Zählern.
+- **Wasserzeichen** „STROM & WÄRME“ als ruhiger Abschluss unten im Banner.
+
 ## [2026.12.3n50] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Korrektur an den Kopf-Knöpfen. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

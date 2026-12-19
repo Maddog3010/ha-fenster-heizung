@@ -208,6 +208,7 @@
     sr.addEventListener("pointerup", swEnd); sr.addEventListener("pointercancel", () => { x0 = null; });
   }
   _mrAct(a, b) {
+    if (this._mrMobAct && this._mrMobAct(a, b)) return true;
     if (a === "mdrall") { this._mrAllOpen = !this._mrAllOpen; this._render(); return true; }
     if (a === "mdrstep") { this._mrStep(+b.dataset.d || 0); return true; }
     if (a === "mdrfav") {
