@@ -1700,3 +1700,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Die Modulleiste im flachen Banner ist zu breit und scrollt nicht; der Banner klappt beim Scrollen zusammen.
+
+  - id: banner-fenster-pfeile
+    name: "Banner – Halten-Fenster unter dem Modul, Randpfeile, Namen ohne Trennung"
+    art: korrektur
+    modul: 0
+    kanal: next
+    versionen: [2026.12.3n46]
+    commits:
+      next: ["3da63598"]
+    braucht: [banner-leiste-scrollt]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Das Halten-Fenster erscheint am linken Rand statt unter dem Modul; Namen in der Leiste werden mit Silbentrennung umbrochen.
