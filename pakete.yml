@@ -1620,3 +1620,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: halten-fenster
+    name: "Neuaufbau P2 · Oberfläche – Halten auf ein Modul: kleines Fenster unter dem Symbol, Module in der Leiste ausblenden"
+    art: funktion
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n41]
+    commits:
+      next: ["dcf21c11"]
+    braucht: [startseite-neu, modul-banner-neu]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
