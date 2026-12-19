@@ -106,6 +106,7 @@ class FensterHeizungPanel extends HTMLElement {
       try { h.connection.addEventListener("ready", () => { if (this._hass && this._hass.connection === h.connection) setTimeout(() => this._resume(), 300); }); } catch (_) { /* ältere Home-Assistant-Version */ }
     }
     this._hass = this._errWrap(h);
+    try { if (globalThis.swNext2 && globalThis.swNext2.daten) globalThis.swNext2.daten.setHass(h); } catch (_) { /* next2-Daten-Schicht: nur geänderte Entitäten wecken */ }
     try { this.toggleAttribute("hell", !!(h && h.themes && h.themes.darkMode === false)); } catch (_) { /* next2-Tokens: helles Thema */ }   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
     /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */

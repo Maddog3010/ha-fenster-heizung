@@ -13,7 +13,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
 from .verlauf import WHO
 from .away_logic import clean_away
@@ -1596,6 +1596,7 @@ async def ws_mu_set(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Müllabfuhr ist noch nicht bereit")
         return
     connection.send_result(msg["id"], await mgr.async_set(msg["cfg"]))
+    _abo_melden(hass, "muell")
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/mu_act", vol.Required("act"): vol.In(["done", "undo", "snooze", "in", "doneall", "skip", "unskip", "take", "bags"]), vol.Optional("bin"): str, vol.Optional("d"): str, vol.Optional("pid"): str, vol.Optional("n"): vol.Coerce(int)})
@@ -1626,6 +1627,66 @@ async def ws_mu_act(hass: HomeAssistant, connection, msg: dict) -> None:
     else:
         res = await (mgr.async_undo(k) if act == "undo" else mgr.async_in(k) if act == "in" else mgr.async_snooze())
     connection.send_result(msg["id"], res)
+    _abo_melden(hass, "muell")
+
+
+def _abo_melden(hass: HomeAssistant, modul: str) -> None:
+    """next2 N1.5: Abonnenten eines Moduls benachrichtigen (gebündelt im Abo selbst)."""
+    from .kern.abo_logic import signal
+    async_dispatcher_send(hass, signal(modul))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/abo", vol.Required("modul"): str})
+@callback
+def ws_abo(hass: HomeAssistant, connection, msg: dict) -> None:
+    """next2 N1.5: Abo je Modul. Erst der aktuelle Stand, danach nur noch Änderungen – gebündelt und ohne Wiederholungen."""
+    from homeassistant.helpers.event import async_call_later
+    from .kern.abo_logic import QUELLEN, WARTEN, Drossel, signal
+    modul = msg["modul"]
+    if modul not in QUELLEN:
+        connection.send_error(msg["id"], "not_supported", f"Kein Abo für „{modul}“")
+        return
+    key, meth, sig = QUELLEN[modul]
+    dr = Drossel()
+    halt: list = []
+
+    async def schicken() -> None:
+        mgr = hass.data.get(DOMAIN, {}).get(key)
+        if mgr is None:
+            return
+        try:
+            daten = await getattr(mgr, meth)()
+        except Exception:  # noqa: BLE001 - ein Fehler im Modul beendet das Abo nicht
+            return
+        nachricht = dr.senden(modul, daten)
+        if nachricht is not None:
+            connection.send_message(websocket_api.event_message(msg["id"], nachricht))
+
+    @callback
+    def faellig(_now=None) -> None:
+        dr.faellig()
+        hass.async_create_task(schicken())
+
+    @callback
+    def melden(*_a) -> None:
+        if dr.melden():
+            halt.append(async_call_later(hass, WARTEN, faellig))
+
+    abmelden = [async_dispatcher_connect(hass, signal(modul), melden)]
+    if sig:
+        abmelden.append(async_dispatcher_connect(hass, sig, melden))
+
+    @callback
+    def ende() -> None:
+        for f in abmelden + halt:
+            try:
+                f()
+            except Exception:  # noqa: BLE001
+                pass
+
+    connection.subscriptions[msg["id"]] = ende
+    connection.send_result(msg["id"])
+    hass.async_create_task(schicken())
 
 
 @websocket_api.require_admin
@@ -3249,7 +3310,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
-        ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
+        ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,

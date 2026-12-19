@@ -85,6 +85,22 @@ def neuaufbau(browser, modul: str, drossel: int) -> dict:
     return r
 
 
+def neuaufbau_next2(browser, drossel: int) -> dict:
+    """Dasselbe mit einem Baustein der neuen Daten-Schicht (Testmodul Müllabfuhr, N1.5) neben dem alten Panel."""
+    ctx, pg, fehler = U.neue_seite(browser, "imac")
+    if drossel > 1:
+        ctx.new_cdp_session(pg).send("Emulation.setCPUThrottlingRate", {"rate": drossel})
+    pg.evaluate("""() => { const w = document.createElement('sw-wurzel'); w.innerHTML = '<sw-test-muell></sw-test-muell>'; document.body.append(w);
+      el._render = () => {}; }""")   # nur den neuen Baustein messen
+    pg.wait_for_timeout(300)
+    pg.evaluate("""() => { const m = document.querySelector('sw-test-muell'); window.__r = { n: 0, ms: 0, nodes: 0, start: m.aufbauten };
+      new MutationObserver((ms) => { for (const x of ms) window.__r.nodes += x.addedNodes.length; }).observe(m.shadowRoot, { childList: true, subtree: true }); }""")
+    r = pg.evaluate(WERTE_JS, [50, 200])
+    r["n"] = pg.evaluate("() => document.querySelector('sw-test-muell').aufbauten") - r["start"]
+    ctx.close()
+    return r
+
+
 def mb(n: int) -> str:
     return f"{n / 1e6:.2f} MB".replace(".", ",")
 
@@ -105,6 +121,8 @@ def main() -> None:
         for modul, name in (("st", "Start"), ("en", "Energie"), ("ef", "Hausfluss")):
             a, c = neuaufbau(b, modul, 1), neuaufbau(b, modul, 4)
             zeilen.append(f"| {name}: Neuaufbauten bei 50 fremden Werten (10 s) | {a['n']} × · {de(a['ms'])} ms Rechenzeit · {de(a['nodes'])} eingefügte Knoten | {c['n']} × · {de(c['ms'])} ms Rechenzeit |")
+        a, c = neuaufbau_next2(b, 1), neuaufbau_next2(b, 4)
+        zeilen.append(f"| next2-Testmodul Müllabfuhr (Daten-Schicht N1.5): Neuaufbauten bei 50 fremden Werten | {a['n']} × · {de(a['nodes'])} eingefügte Knoten | {c['n']} × |")
         b.close()
     zeilen += ["", "„Fremde Werte“: Eine Entität, die das Modul nicht nutzt, ändert sich 5-mal pro Sekunde – wie ein Sensor irgendwo im Haus.",
                "Ziel für next2 (N1.5 ff.): 0 Neuaufbauten bei fremden Werten; Laden der Startseite deutlich schneller (N6.1).", ""]

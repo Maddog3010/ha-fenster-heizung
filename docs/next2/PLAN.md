@@ -49,7 +49,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Baustein-Seite + Bild-Tests
 - [x] **N1.4 Blatt & Rückmeldung** (M) – Seitenblatt (Desktop) / Blatt von unten (Handy), Rückmeldung mit Rückgängig, Speichern-Leiste  
   _Fertig, wenn:_ Blatt auf allen drei Größen bedienbar, Tastatur inklusive
-- [ ] **N1.5 Daten-Schicht** (L) – Store mit gezielter Entitäts-Beobachtung; Backend: Abo-Befehl je Modul (`subscribe`) als Grundlage; Zwischenspeicher  
+- [x] **N1.5 Daten-Schicht** (L) – Store mit gezielter Entitäts-Beobachtung; Backend: Abo-Befehl je Modul (`subscribe`) als Grundlage; Zwischenspeicher  
   _Fertig, wenn:_ ein Testmodul aktualisiert nur seine Zahl – Neuaufbauten messbar weniger
 - [ ] **N1.6 Fehlergrenze & Messung** (S) – Fehlerfläche je Modul, Anbindung ans Fehlerprotokoll; Messpunkte in die Versions-Statistik  
   _Fertig, wenn:_ absichtlicher Fehler legt nur ein Modul lahm

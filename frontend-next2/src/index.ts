@@ -7,7 +7,8 @@ import "./wurzel";
 import "./token-tafel";
 import "./bausteine";
 import { rueckmeldung } from "./bausteine";
+import { daten } from "./daten";
 import { NAMEN, TOKENS_CSS } from "./tokens";
 
-export const NEXT2 = { stufe: "N1.4", tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung } as const;
+export const NEXT2 = { stufe: "N1.5", tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung, daten } as const;
 (globalThis as unknown as { swNext2?: typeof NEXT2 }).swNext2 = NEXT2;

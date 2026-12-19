@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.5 – Daten-Schicht (2026.12.3x8)
+- Neue Bausteine melden, welche Entitäten sie brauchen, und werden nur geweckt, wenn sich genau diese ändern. Messung: 50 fremde Werte → **0 Neuaufbauten** (alte Oberfläche: 50 bis 56).
+- Backend: Abo-Befehl `fenster_heizung/abo` je Modul (zuerst Müllabfuhr). Erst der aktuelle Stand, danach nur Änderungen – nach Bedienung (abgeholt, Einstellungen) und bei neuen Werten, gebündelt (250 ms) und ohne Wiederholung unveränderter Stände.
+- Zwischenspeicher: Der letzte Stand bleibt beim Seitenwechsel erhalten (Abo läuft 5 s nach), nach Neuladen wird er sofort gezeigt und als „wird aktualisiert“ markiert.
+- Älteres Backend ohne Abo: einmalige Abfrage wie bisher.
+- Testmodul `<sw-test-muell>` zeigt nächste Abholung (Abo) und „Tonne rausstellen“ (Entität). Sichtbar im Alltag: noch nichts.
+
 ### N1.4 – Blatt und Rückmeldung (2026.12.3x7)
 - `<sw-blatt>`: am Desktop als Seitenblatt von rechts, am Handy (bis 640 px oder Attribut `unten`) als Blatt von unten mit Griff zum Wegwischen.
   Schließen mit ✕, Escape, Tippen daneben oder Wischen (ab 80 px). Der Fokus bleibt im Blatt (Tab läuft im Kreis) und kehrt beim Schließen zum auslösenden Knopf zurück. Ereignis `sw-schliessen`.
