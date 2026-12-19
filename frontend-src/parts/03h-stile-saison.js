@@ -30,6 +30,9 @@ const CSS_SAI = `
 @keyframes saiF{0%{transform:translate(0,-10px)}100%{transform:translate(var(--w),260px)}}
 @media(prefers-reduced-motion:reduce){.saiS{display:none}}
 .chip.saiC[data-act]{cursor:pointer}
+.s2kopf>.s2pills{z-index:6}
+.s2kopf .chip.saiC{position:relative;z-index:6;background:var(--card);backdrop-filter:none}
+.s2kopf .saiL::before{top:-12px}
 .saiB{position:relative;overflow:hidden}.saiB>.saiL{z-index:5}.saiB>.saiS{z-index:4}
 .sfbn.saiB,.efband.saiB,.grh.saiB,.l3hero.saiB{padding-top:32px}
 .efband .chips:empty{display:none}.efband .chips{margin-top:10px}.efband.saiB .efspb{top:30px}

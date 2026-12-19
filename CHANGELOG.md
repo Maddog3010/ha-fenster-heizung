@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n40] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): kleine Korrektur an der Weihnachts-Lichterkette. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Advent-Chip im Modul-Banner:** Die Lichterkette lief quer durch den Chip „3. Advent · noch 6 Tage“ und machte den Text schwer lesbar. Der Chip liegt jetzt vor der Kette und hat einen ruhigen, vollflächigen Hintergrund.
+
 ## [2026.12.3n39] - 2026-12-18
 
 Desktop-Ansicht, neue Optik (nur `next`): Banner bleibt oben, Wischen am Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
