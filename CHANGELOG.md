@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.1 – Design-Tokens (2026.12.3x4)
+- Eine Quelle für Farben, Schrift, Abstände, Rundungen, Schatten und Bewegung (`frontend-next2/src/tokens.ts`), als CSS-Variablen `--sw-…`: Flächen und Text, Bedeutungsfarben (Akzent, Sonne, gut, schlecht, Info, Warnung), 24 Modulfarben, sechs Schriftstufen, Abstände im 4er-Raster, vier Rundungen, zwei Schattenebenen, drei Tempi.
+- Dunkel und hell (Attribut `hell`); das bestehende Panel bekommt die Tokens auf seinen Host und schaltet bei hellem Home-Assistant-Thema auf hell.
+- Jeder Wert lässt sich über ein Home-Assistant-Thema überschreiben (`sw-thema-<name>`, z. B. `sw-thema-akzent`).
+- „Bewegung reduzieren“ des Geräts setzt alle Tempi auf 0.
+- Neue Elemente `<sw-wurzel>` (setzt die Tokens) und `<sw-token-tafel>` (Übersicht, Bild-Test dunkel und hell). Sichtbar im Alltag: noch nichts.
+
 ### N0.3 – Testgerüst und Ausgangswerte (2026.12.3x3)
 - Testumgebung im echten Browser (`tests/ui/umgebung.py`): panel.js mit nachgebautem Home Assistant, feste Uhrzeit, Größen iMac, iPad, iPhone, Fire-Tablet.
 - Bild-Tests (`tests/test_ui_bilder.py`): Start (iMac, iPad), Energie (iMac), Hausfluss (iPhone) gegen Referenzbilder, höchstens 0,5 % Abweichung; Abweichungen landen in `tests/ui/abweichung/`. WebKit wird mitgeprüft, sobald es installiert ist.

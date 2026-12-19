@@ -41,7 +41,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N1 Fundament
 
-- [ ] **N1.1 Design-Tokens** (M) – `--sw-*`-Variablen: Flächen, Bedeutungs- und Modulfarben, Schrift (6 Stufen), Abstände, Rundungen, Schatten, Bewegung; hell/dunkel; HA-Themen dürfen überschreiben  
+- [x] **N1.1 Design-Tokens** (M) – `--sw-*`-Variablen: Flächen, Bedeutungs- und Modulfarben, Schrift (6 Stufen), Abstände, Rundungen, Schatten, Bewegung; hell/dunkel; HA-Themen dürfen überschreiben  
   _Fertig, wenn:_ Token-Übersicht als Testseite, hell und dunkel
 - [ ] **N1.2 Bausteine I** (M) – Kennzahl (4 Zustände), Chip, Knopf, Umschalter, Schalter, Etikett, Symbol (nutzt `_gx`)  
   _Fertig, wenn:_ Baustein-Seite + Bild-Tests
