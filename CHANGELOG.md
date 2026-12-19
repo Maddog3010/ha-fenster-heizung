@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n42] - 2026-12-19
+
+Tablet-Modus (nur `next`): Korrektur an der Seite Hausfluss. Desktop, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Tablet · Hausfluss flackert:** Bei jeder Aktualisierung eines Wertes sprang das ganze Brett kurz auf eine kleine Größe und danach wieder zurück, sodass die Seite ständig zuckte. Die zuletzt passende Größe wird jetzt gemerkt und beim Neuzeichnen sofort verwendet.
+
 ## [2026.12.3n41] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Halten auf ein Modul öffnet ein kleines Fenster. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

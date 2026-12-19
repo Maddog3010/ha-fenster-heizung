@@ -127,5 +127,6 @@
       else break;
       b.style.setProperty("--nz", z.toFixed(3));
     }
+    this._efNwZ = { k: "w", z: +z.toFixed(3) };   /* fürs nächste Neuzeichnen merken: sonst startet das Brett jedes Mal klein (.8) und springt erst danach auf die richtige Größe */
     this._efxNeuLines();
   }
