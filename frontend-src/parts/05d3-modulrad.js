@@ -40,14 +40,48 @@
     if (i < 0 || i === j) return;
     f.splice(j, 0, f.splice(i, 1)[0]); this._mrSet("fh_mr_fav", f); this._render();
   }
-  /* Karte zu einem Modul (langes Drücken auf ein Bild): Status, Version, Beschreibung, aktueller Stand, Öffnen und Favorit */
+  /* Live-Zeile und Kennzahlen eines Moduls für das Halten-Fenster; ohne Messwerte bleibt nur der Einrichtungsstand */
+  _mrLive(id) {
+    const kw = (w) => (Math.abs(w) / 1000).toFixed(1).replace(".", ",") + " kW", out = { now: "", sub: "", kz: [] };
+    try {
+      if (id === "en") {
+        const n = this._enNow();
+        if (n) {
+          out.now = `PV ${kw(n.pv)} · Haus ${kw(n.house)}`;
+          out.kz = [["PV", kw(n.pv)], [n.imp > 0 ? "BEZUG" : "EINSPEISUNG", kw(n.imp > 0 ? n.imp : n.exp)], ["AKKU", n.hasBat && n.soc != null ? Math.round(n.soc) + " %" : "–"]];
+        }
+      } else if (id === "ev") {
+        const d = this._evData(), N = this._evNow(d);
+        if (d && N) {
+          const soc = N.soc != null ? Math.round(N.soc) + " %" : "";
+          out.now = d.charging ? `Lädt mit ${kw(N.pw)}${soc ? " · " + soc : ""}` : soc ? `Steht · ${soc}` : "Bereit";
+          if (N.doneT) out.sub = `Fertig um ${N.doneT}`;
+        }
+      }
+    } catch (_) { /* kein Messwert verfügbar */ }
+    if (!out.now) { try { out.now = this._stDone(id) || ""; } catch (_) { /* kein Stand */ } }
+    return out;
+  }
+  _mrHidden() { return this._mrGet("fh_mr_hide", []); }
+  /* Fenster zu einem Modul (langes Drücken auf ein Symbol, nicht auf Start): schwebt unter dem Symbol, schiebt nichts weg */
   _mrCardHtml(list) {
     const m = list.find((x) => x.id === this._mrCard); if (!m) return "";
     const st = typeof modSt === "function" ? modSt(m) : null, S = st && STG[st] ? `<span class="mrcs ${STG[st].c}">${STG[st].t}</span>` : "";
     const v = typeof MV !== "undefined" && MV[m.id] ? `<span class="mrcv">v${esc(MV[m.id].v)}${MV[m.id].b ? " · Build " + MV[m.id].b : ""}</span>` : "";
-    let now = ""; try { now = this._stDone(m.id) || ""; } catch (_) { /* kein Stand verfügbar */ }
-    const fav = this._mrFavs(list.map((x) => x.id)).includes(m.id), cat = this.constructor.MR_CATS[this._mrCat(m.id)][0];
-    return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 56)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(now)}</strong></div>` : ""}${m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : ""}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button><button class="mrc2" data-act="mdrcx">Schließen</button></div></div>`;
+    const L = this._mrLive(m.id), fav = this._mrFavs(list.map((x) => x.id)).includes(m.id), cat = this.constructor.MR_CATS[this._mrCat(m.id)][0];
+    let msg = ""; try { const h = (this._hzHints() || []).find((x) => x.mod === m.id); if (h) msg = String(h.t || "").replace(/<[^>]*>/g, ""); } catch (_) { /* keine Hinweise */ }
+    const kz = L.kz.length ? `<div class="mrckz">${L.kz.map((k) => `<div><small>${esc(k[0])}</small><strong>${esc(k[1])}</strong></div>`).join("")}</div>` : "";
+    const ds = !msg && m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : "";
+    return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 44)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${L.now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(L.now)}</strong>${L.sub ? `<span class="mrcsub">${esc(L.sub)}</span>` : ""}</div>` : ""}${kz}${msg ? `<div class="mrcm"><i></i><span>${esc(msg)}</span></div>` : ""}${ds}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button></div><div class="mrcf"><button data-act="mdrcset" data-k="${esc(m.id)}">${ic("sliders", 14)}Einstellungen</button><button data-act="mdrctm">${ic("tablet", 14)}Im Tablet-Modus</button><button data-act="mdrhide" data-k="${esc(m.id)}">${ic("eye", 14)}Ausblenden</button></div></div>`;
+  }
+  /* Fenster unter das gehaltene Symbol setzen (fest, am Rand nach innen geschoben, Pfeil bleibt am Symbol) */
+  _mrPlace() {
+    const sr = this.shadowRoot, c = sr && sr.querySelector(".mrcard"); if (!c) return;
+    const k = this._mrCard, t = [...sr.querySelectorAll(".mri,.mrm,.mrfv")].find((e) => e.dataset.k === k && e.getBoundingClientRect().width); if (!t) { c.style.visibility = "hidden"; return; }
+    c.style.cssText += ";left:0;top:0;visibility:hidden";
+    const o = c.getBoundingClientRect(), r = t.getBoundingClientRect(), W = window.innerWidth, w = c.offsetWidth, cx = r.left + r.width / 2;
+    const left = Math.max(8, Math.min(W - w - 8, cx - 60)), top = r.bottom + 10;
+    c.style.left = (left - o.left) + "px"; c.style.top = (top - o.top) + "px"; c.style.setProperty("--ax", Math.max(14, Math.min(w - 28, cx - left - 7)) + "px"); c.style.visibility = "visible";
   }
   /* Kopfleiste und Rad bilden eine Fläche (wie im Entwurf): das Rad zieht in die Leiste, „Alle N“ wandert in die Knopfreihe oben.
      Wird nach jedem Neuaufbau von _kdApply aufgerufen; ohne Kopf-Szene bleibt das Rad unter der Leiste. */
@@ -71,6 +105,7 @@
       });
       this._mrIO.observe(sn);
     }
+    this._mrPlace();
     const all = nav.querySelector(".mrall");
     if (all && !all.classList.contains("pillbtn")) {
       const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");
@@ -78,7 +113,7 @@
     }
   }
   _mrStep(d) {
-    const ids = this._mdList().filter((m) => !m.start).map((m) => m.id), a = this._mdActive();
+    const hid = this._mrHidden(), a = this._mdActive(), ids = this._mdList().filter((m) => !m.start && (!hid.includes(m.id) || m.id === a)).map((m) => m.id);
     let i = ids.indexOf(a); if (i < 0) i = Math.max(0, ids.indexOf(this._mrLast));
     const n = ids[Math.max(0, Math.min(ids.length - 1, i + d))];
     if (!n || n === a) return;
@@ -89,6 +124,9 @@
     let x0 = null, y0 = 0;
     /* Klick nach langem Drücken schlucken (sonst öffnet das Modul sofort) */
     sr.addEventListener("click", (e) => { if (this._mrLPt && Date.now() - this._mrLPt < 800) { e.stopPropagation(); e.preventDefault(); } }, true);
+    sr.addEventListener("click", (e) => { if (this._mrCard && Date.now() - (this._mrLPt || 0) > 800 && !(e.target.closest && e.target.closest(".mrcard"))) { this._mrCard = null; this._render(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this._mrCard) { this._mrCard = null; this._render(); } });
+    window.addEventListener("scroll", () => { if (this._mrCard && Date.now() - (this._mrLPt || 0) > 800) { this._mrCard = null; this._render(); } }, { passive: true });
     sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrm,.mrrb,.mrfv")) e.preventDefault(); });
     /* Langes Drücken auf ein Bild: Karte; Ziehen eines Favoriten: Reihenfolge */
     let lp = null, d0 = null;
@@ -159,6 +197,10 @@
     }
     if (a === "mdrflt") { this._mrF = b.dataset.k || "all"; this._render(); return true; }
     if (a === "mdrcx") { this._mrCard = null; this._render(); return true; }
+    if (a === "mdrcset") { this._mrCard = null; this._stOpen = true; this._stA = b.dataset.k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return true; }
+    if (a === "mdrctm") { this._mrCard = null; this._modal = { type: this._tmOn() ? "tmset" : "tmnorm" }; this._renderModal(); if (this._modal.type === "tmnorm" && this._admin()) this._tmAdminList(); this._render(); return true; }
+    if (a === "mdrhide") { const k = b.dataset.k; this._mrCard = null; this._mrSet("fh_mr_hide", [...this._mrHidden().filter((x) => x !== k), k]); this._render(); return true; }
+    if (a === "mdrshow") { this._mrSet("fh_mr_hide", []); this._render(); return true; }
     if (a === "mdrfmv") { this._mrMove(b.dataset.k, +b.dataset.d || 0); return true; }
     if (a === "mdroff") { try { localStorage.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
     if (a === "mdron") { try { localStorage.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
@@ -176,10 +218,11 @@
     const favs = fav.map((k) => list.find((m) => m.id === k)).filter(Boolean);
     const favRow = favs.length ? `<div class="mrfh">FAVORITEN <span>· halten und ziehen zum Sortieren (oder Pfeiltasten)</span></div><div class="mrfr">${favs.map((m, i) => `<div class="mrfv" tabindex="0" role="button" data-k="${esc(m.id)}" aria-label="${esc(m.name)}, Platz ${i + 1}, mit Pfeiltasten verschieben" style="--c:${this._mrCol(m.id)}"><svg class="mrhd" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${dots}</svg><b class="mrfn">${i + 1}</b>${this._mrDisc(m, 36)}<span>${esc(m.short)}</span></div>`).join("")}</div>` : "";
     const chip = (k, t) => `<button class="mrchp${F === k ? " on" : ""}" data-act="mdrflt" data-k="${k}" aria-pressed="${F === k}">${t}</button>`;
-    return `<div class="mrp"><div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div>${favRow}<div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
+    const hidN = this._mrHidden().filter((k) => list.some((m) => m.id === k)).length;
+    return `<div class="mrp">${hidN ? `<div class="mrhn">${hidN} ${hidN === 1 ? "Modul ist" : "Module sind"} in der Leiste ausgeblendet · <button data-act="mdrshow">Alle einblenden</button></div>` : ""}<div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div>${favRow}<div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
   }
   _mrBar() {
-    const all = this._mdList(), list = all.filter((m) => !m.start), ids = list.map((m) => m.id), a = this._mdActive();
+    const all = this._mdList(), a = this._mdActive(), hid = this._mrHidden(), full = all.filter((m) => !m.start), list = full.filter((m) => !hid.includes(m.id) || m.id === a), ids = list.map((m) => m.id);
     if (!list.length) return "";
     this._mrBind();
     let ai = ids.indexOf(a); const on = ai >= 0;
@@ -204,6 +247,6 @@
     const grp = (t, inner, cls) => inner ? `<div class="mrg ${cls || ""}"><div class="mrgl">${t}</div><div class="mrgm">${inner}</div></div>` : "";
     const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
     const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
-    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${list.length}</span></button>${this._mrMsgs(list)}</div>`;
-    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(list, a) : ""}`;
+    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${full.length}</span></button>${this._mrMsgs(list)}</div>`;
+    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
   }

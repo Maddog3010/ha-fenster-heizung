@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n41] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Halten auf ein Modul öffnet ein kleines Fenster. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Neu
+- **Halten auf ein Modul:** Das Fenster schwebt direkt unter dem Symbol und schiebt die Seite nicht mehr nach unten. Es zeigt Name, Status und Version, die Zeile „JETZT“, bei Energie PV, Netz und Akku, eine Meldung zum Modul, Öffnen und Favorit.
+- **Fußzeile im Fenster:** Einstellungen des Moduls, Im Tablet-Modus und Ausblenden. Es schließt per Tippen daneben, Esc oder Scrollen.
+- **Module ausblenden:** Ausgeblendete Module fehlen im Rad, bleiben aber unter „Alle“ sichtbar. Dort bringt „Alle einblenden“ sie zurück.
+
+### Geändert
+- Die breite Karte unter dem Rad entfällt. Auf „Start“ gibt es kein Fenster.
+
 ## [2026.12.3n40] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): kleine Korrektur an der Weihnachts-Lichterkette. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
