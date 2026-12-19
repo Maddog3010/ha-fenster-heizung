@@ -1797,3 +1797,24 @@ pakete:
     getestet: 2026-12-19
     status: offen
     weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket zeigt das Handy den bisherigen Kopf mit den alten Modul-Reitern."
+
+  # ================================================================
+  # next2 – Neuaufbau (Plan docs/next2/PLAN.md), kein Release bis N6.6
+  # ================================================================
+
+  - id: n2-zweig-buchfuehrung
+    name: "next2 N0.1 – Zweig, Versionszeichen x, Buchführung und Plan im Repo"
+    art: technik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x1]
+    commits:
+      next2: ["ec6c668f"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Grundlage für alle next2-Schritte; ohne sie kennt die Update-Prüfung die x-Stände nicht."

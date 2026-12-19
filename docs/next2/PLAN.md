@@ -170,4 +170,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 | Schritt | Version | Paket | Commit |
 |---|---|---|---|
-| N0.1 | 2026.12.3x1 | n2-zweig-buchfuehrung | (dieser Commit) |
+| N0.1 | 2026.12.3x1 | n2-zweig-buchfuehrung | ec6c668 |
