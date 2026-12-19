@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N3.3 – Tagesplan und Startseite am Handy (2026.12.3x20)
+- Neuer Baustein `<sw-tagesplan>`: breit als Zeitachse mit einer Zeile je Bereich (Sonne, Akku, Auto, Geräte, Strompreis, Wetter, Rollläden), Zeiträume als Balken, Zeitpunkte als Punkte, „Jetzt“-Linie, Nacht dunkler, Vergangenes blasser, Folgetag unter „Danach“; schmal als Liste mit Zeitstrahl, „jetzt“ und „morgen“.
+- Antippen eines Eintrags öffnet das zugehörige Modul (nur wenn es aktiv ist). Heute/Morgen umschaltbar.
+- Startseite auch am Handy und am Tablet hochkant: eine Spalte, Hinweise zuerst, Kennzahlen 2×2, Schnellaktionen seitlich wischbar, Begrüßung ohne Hausbild. Der Tablet-Modus bleibt unverändert.
+
 ### N3.2 – Startseite am Desktop (2026.12.3x19)
 - Neue Startseite „Heute“ ab 1 000 px Breite mit Seitenleiste: Begrüßung mit Lage-Satz aus `plan.heute` (wichtige Mengen und Uhrzeiten hervorgehoben), Status-Chip, Saison-Chip und Hausbild.
 - Links: vier Kennzahlen (Solar, Haus, Akku, Netz – Antippen öffnet das Modul), „Heute geplant“ mit Umschalter Heute/Morgen („jetzt“ bei laufenden Einträgen, „morgen“ bei Einträgen vom Folgetag), darunter „Räume“ und „Läuft gerade“.

@@ -59,4 +59,18 @@ const CSS_N2H = `
 .n2aus{opacity:.45}
 .n2rm>span:first-child{grid-row:1/3}.n2rm .t{justify-self:end}.n2rm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n2rm small{grid-column:2/4;justify-self:start;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .n2h .r .hzz{flex-wrap:wrap}.n2h .r .hzzbs{width:100%;justify-content:flex-end}
+.n2h.n2s{grid-template-columns:minmax(0,1fr);gap:14px}
+.n2s .n2two{grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){
+.n2hero{grid-template-columns:minmax(0,1fr);padding:16px 16px 18px;border-radius:18px}
+.n2hero .sz{display:none}
+.n2hero h1{font-size:24px}
+.n2hero p{font-size:14px}
+.n2kz{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.n2s .n2two{grid-template-columns:1fr}
+.n2qa{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.n2qa::-webkit-scrollbar{display:none}
+.n2qa>button{flex:0 0 112px;scroll-snap-align:start}
+.n2k{padding:14px 14px 10px}
+}
 `;

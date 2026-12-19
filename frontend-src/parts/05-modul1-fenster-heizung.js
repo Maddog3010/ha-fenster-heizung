@@ -904,7 +904,7 @@
     this._dkApply(sr0 && sr0.getElementById("main"));
     try { this._n2Sync(); } catch (e) { console.error("[next2] Router", e); }
     try { if (this._mdState().loaded) this._n2Leiste(); } catch (e) { console.error("[next2] Seitenleiste", e); }
-    try { if (this._n2H() && this._mdState().loaded) this._n2ReiterLernen(); } catch (_) { /* Suche: Reiter merken */ }
+    try { if (this._n2H() && this._mdState().loaded) this._n2ReiterLernen(); if (this._n2HNach) this._n2HNach(); } catch (_) { /* Suche: Reiter merken */ }
     try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene (next) ist nur Schmuck */ }
     this._umfDot();
     const nb = sr0 && sr0.querySelector(".mbar"); if (!nb) { this._mbId = id; return; }

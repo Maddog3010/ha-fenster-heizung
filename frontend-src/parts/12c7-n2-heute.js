@@ -5,9 +5,9 @@
      Karten ein/aus und verschiebbar über „Anpassen“ (Profil-Menü), gespeichert je Gerät. */
   _n2HeuteAn() {
     if (!(globalThis.swNext2 && globalThis.swNext2.huelle) || (this._tmOn && this._tmOn())) return false;
-    const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle");
-    return !!(hu && hu.hasAttribute("breit"));
+    return !!(this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"));   /* N3.3: auch schmal (Handy, Tablet hochkant) – einspaltig */
   }
+  _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
     const D = { l: ["kennzahlen", "plan", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
     let c = null; try { c = JSON.parse(localStorage.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
@@ -29,7 +29,8 @@
   }
   _n2Uhr(iso) { const d = new Date(iso); return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   _n2Heute() {
-    this.setAttribute("n2start", "");   /* breiter als die übrigen Seiten (zwei Spalten) */
+    const breit = this._n2Breit();
+    if (breit) this.setAttribute("n2start", "");   /* breiter als die übrigen Seiten (zwei Spalten) */
     const adm = this._admin(), edit = this._edit && adm, K = this._n2HK(), hints = this._hzVis(this._hzHints()), list = this._mdList();
     const tag = this._n2HTag || 0, P = this._n2Lade("plan", tag), P0 = tag ? this._n2Lade("plan", 0) : P;
     const bad = hints.filter((h) => h.c === "bad").length, wa = hints.length - bad;
@@ -57,6 +58,10 @@
     };
     const spalte = (L) => L.map((id) => (C[id] ? C[id]() : "")).join("");
     const kopf = edit ? `<div class="banner">${ic("grip", 18)}<div>Mit ↑ ↓ ordnest du die Karten, ⇄ wechselt die Spalte. Gilt für dieses Gerät. <button class="lnk" data-act="n2hreset">Zurücksetzen</button></div></div>` : "";
+    if (!breit) {   /* schmal: eine Spalte – Hinweise zuerst, dann die gewohnte Reihenfolge */
+      const R = [...K.l, ...K.r], ord = [...R.filter((x) => x === "hinweise"), ...R.filter((x) => x !== "hinweise")];
+      return `${this._umfCard ? this._umfCard() : ""}${kopf}${hero}<div class="n2h n2s">${spalte(ord)}</div>`;
+    }
     return `${this._umfCard ? this._umfCard() : ""}${kopf}${hero}<div class="n2h"><div class="l">${spalte(K.l)}</div><div class="r">${spalte(K.r)}</div></div>`;
   }
   _n2HKz() {
@@ -75,6 +80,10 @@
   }
   _n2HPlan(P, tag, list) {
     if (P === undefined) return `<div class="n2leer">Wird zusammengestellt …</div>`;
+    if (customElements.get("sw-tagesplan") && P && !P.fehler) {   /* N3.3: Tagesplan-Baustein (Zeitachse breit, Liste schmal) */
+      this._n2TP = { ev: P.ereignisse || [], tag, module: list.map((m) => m.id) };
+      return `<sw-tagesplan tag="${tag}"></sw-tagesplan>`;
+    }
     if (!P || P.fehler) return `<div class="n2leer" title="${esc((P && P.fehler) || "")}">Der Tagesplan ist gerade nicht verfügbar. Er erscheint, sobald Wetter, Solar-Prognose, Tarif oder Wallbox Daten liefern.</div>`;
     const G = { warnung: "shield", laden: "car", abfahrt: "car", akku: "battery", sonne: "sun", preis: "price", wetter: "weather", geraet: "washer", rollladen: "shutter" };
     const jetzt = Date.now(), ev = (P.ereignisse || []).slice(0, 9);
@@ -118,6 +127,12 @@
     const sum = rows.reduce((a, r) => a + r.gen, 0), aut = rows.length ? rows.reduce((a, r) => a + r.aut, 0) / rows.length : 0;
     return `<div class="n2wo">${rows.map((r) => `<div class="${r.d === heute ? "h" : ""}" title="${num(r.gen, 1)} kWh · Autarkie ${Math.round(r.aut * 100)} %"><i style="height:${Math.max(3, Math.round(r.gen / mx * 84))}px"></i><span>${new Date(r.d + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2)}</span></div>`).join("")}</div>
       <div class="n2wf"><span>Solar <b>${num(sum, 1)} kWh</b></span><span>Autarkie <b>${Math.round(aut * 100)} %</b></span></div>`;
+  }
+  /* nach dem Zeichnen: Daten in den Tagesplan-Baustein (Eigenschaften gehen nicht über HTML-Text) */
+  _n2HNach() {
+    const tp = this.shadowRoot && this.shadowRoot.querySelector("#main sw-tagesplan");
+    if (!tp || !this._n2TP) return;
+    tp.ereignisse = this._n2TP.ev; tp.module = this._n2TP.module; tp.tag = this._n2TP.tag;
   }
   _n2HAct(a, b) {
     if (a === "n2htag") { this._n2HTag = +b.dataset.k || 0; this._render(); return true; }

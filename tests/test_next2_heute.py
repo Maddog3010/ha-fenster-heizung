@@ -65,7 +65,7 @@ def test_startseite_desktop_aufbau(browser):
     assert _q(pg, "#main .n2hero") == 1 and _q(pg, "#main .n2h") == 1
     assert "etwa 18 kWh" in pg.evaluate("() => el.shadowRoot.querySelector('.n2hero p').textContent")
     assert _q(pg, ".n2kz sw-kennzahl") >= 3, "Kennzahlen Solar, Haus, (Akku), Netz"
-    assert _q(pg, ".n2pr") == 3 and _q(pg, ".n2rm") >= 2
+    assert _q(pg, "[data-n2k=plan] sw-tagesplan") == 1 and _q(pg, ".n2rm") >= 2
     assert _q(pg, ".n2qa button[data-act='n2suche']") == 1, "Schnellaktionen mit „Befehl eingeben“"
     assert _q(pg, ".n2wo > div") == 7, "Diese Woche: sieben Tage"
     assert pg.evaluate("() => el.hasAttribute('n2start')")
@@ -79,8 +79,8 @@ def test_laeuft_gerade_und_planzeile_oeffnet_modul(browser):
     ctx, pg, fehler = _start(browser)
     txt = pg.evaluate("() => el.shadowRoot.querySelector('[data-n2k=unten]').textContent")
     assert "Waschmaschine" in txt
-    m = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2pr')].map((b) => b.dataset.k || '')")
-    assert all(k in ("", *pg.evaluate("() => el._mdList().map((x) => x.id)")) for k in m), "nur vorhandene Module verlinkt"
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-tagesplan').module.includes('ev')"), "Modulliste an den Tagesplan übergeben"
     assert not fehler, fehler
     ctx.close()
 
@@ -91,7 +91,9 @@ def test_morgen_umschalten(browser):
     pg.wait_for_timeout(400)
     assert pg.evaluate("() => window.__ws.some((m) => m.type === 'fenster_heizung/plan_heute' && m.tag === 1)")
     assert "Morgen geplant" in pg.evaluate("() => el.shadowRoot.querySelector('[data-n2k=plan] h2').textContent")
-    assert "Abfahrt" in pg.evaluate("() => el.shadowRoot.querySelector('.n2pl').textContent")
+    pg.wait_for_timeout(200)
+    assert "Abfahrt" in pg.evaluate("() => el.shadowRoot.querySelector('sw-tagesplan').shadowRoot.textContent")
+    assert not pg.evaluate("() => !!el.shadowRoot.querySelector('sw-tagesplan').shadowRoot.querySelector('.jz')"), "morgen keine Jetzt-Linie"
     assert not fehler, fehler
     ctx.close()
 
@@ -119,9 +121,34 @@ def test_karten_verschieben_ausblenden_zuruecksetzen(browser):
     ctx.close()
 
 
-def test_handy_behaelt_alte_startseite_und_attribut_faellt_weg(browser):
+def test_handy_einspaltig_mit_tagesplan_liste(browser):
     ctx, pg, fehler = _start(browser, "iphone")
-    assert _q(pg, ".n2hero") == 0, "Handy: neue Startseite erst mit N3.3"
+    assert _q(pg, ".n2hero") == 1 and _q(pg, ".n2h.n2s") == 1, "Handy: neue Startseite, eine Spalte"
+    assert not pg.evaluate("() => el.hasAttribute('n2start')")
+    reihe = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2s > [data-n2k]')].map((x) => x.dataset.n2k)")
+    assert reihe[0] == "hinweise", reihe
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-tagesplan').darstellung") == "liste"
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-tagesplan').shadowRoot.querySelectorAll('.z').length") == 3
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_tagesplan_zeitachse_am_desktop(browser):
+    ctx, pg, fehler = _start(browser)
+    pg.wait_for_timeout(300)
+    tp = "el.shadowRoot.querySelector('sw-tagesplan')"
+    assert pg.evaluate(f"() => {tp}.darstellung") == "achse"
+    zeilen = pg.evaluate(f"() => [...{tp}.shadowRoot.querySelectorAll('.zk')].map((z) => z.textContent.trim())")
+    assert zeilen == ["Auto", "Geräte", "Wetter"], zeilen
+    assert pg.evaluate(f"() => !!{tp}.shadowRoot.querySelector('.jz')"), "Jetzt-Linie am heutigen Tag"
+    assert pg.evaluate(f"() => {tp}.shadowRoot.querySelector('[data-id=g]').textContent").count("seit 9:03") == 1
+    assert not pg.evaluate(f"() => {tp}.shadowRoot.querySelector('[data-id=g]').classList.contains('alt')"), "läuft noch – nicht blass"
+    # Antippen öffnet das Modul
+    pg.evaluate("() => { window.__auf = []; const o = el._act.bind(el); el._act = (a, b) => { window.__auf.push([a, b.dataset.k]); return o(a, b); }; }")
+    pg.evaluate(f"() => {tp}.shadowRoot.querySelector('[data-id=l]').click()")
+    assert pg.evaluate("() => window.__auf") == [["hzgo", "ev"]]
+    assert not fehler, fehler
     ctx.close()
     ctx, pg, fehler = _start(browser)
     ziel = pg.evaluate("() => el._mdList().map((m) => m.id).find((i) => i !== 'st')")

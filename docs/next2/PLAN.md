@@ -81,7 +81,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Plan liefert echte Ereignisse aus deiner Anlage; Tests
 - [x] **N3.2 Startseite Desktop** (M) – Lage-Satz, 4 Kennzahlen, Hinweise mit Aktion, Schnellaktionen, Räume, Läuft gerade, Woche; Karten ein/aus und verschiebbar  
   _Fertig, wenn:_ Startseite nach Entwurf, alte Kachelwand entfällt
-- [ ] **N3.3 Tagesplan & Handy** (M) – Tagesplan-Baustein (Zeitachse Desktop, Liste Handy), Heute/Morgen, Antippen öffnet Modul; Startseite am Handy  
+- [x] **N3.3 Tagesplan & Handy** (M) – Tagesplan-Baustein (Zeitachse Desktop, Liste Handy), Heute/Morgen, Antippen öffnet Modul; Startseite am Handy  
   _Fertig, wenn:_ Tagesplan auf allen Größen
 
 ## N4 Modulseiten · Wellen A und B
@@ -190,3 +190,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | H2 | 2026.12.3x17 | n2-h2-vorschau | 52e706c |
 | N3.1 | 2026.12.3x18 | n2-plan-heute | 89f2181 |
 | N3.2 | 2026.12.3x19 | n2-heute-desktop | 44bc856 |
+| N3.3 | 2026.12.3x20 | n2-tagesplan-handy | (folgt) |
