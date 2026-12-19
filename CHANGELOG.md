@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n44] - 2026-12-19
+
+Tablet-Modus (nur `next`): zweite Korrektur an der Seite Hausfluss. Desktop, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Tablet · Hausfluss, Linien fehlen kurz:** Bei jeder Aktualisierung wurde das Brett neu gezeichnet und die Linien kamen erst einen Moment später. Dabei verschwanden sie kurz und tauchten dann wieder auf. Größe und Linien werden jetzt sofort beim Zeichnen gesetzt.
+
 ## [2026.12.3n43] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): neuer, flacher Banner ohne Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

@@ -69,7 +69,7 @@
     if (v === "ef" && this._tm2EfLast === html && main.firstChild) return;
     this._tm2EfLast = v === "ef" ? html : "";
     main.innerHTML = html;
-    if (v === "ef") { try { this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }
+    if (v === "ef") { try { if (sr.getElementById("efneu")) this._tm2EfNeuFit(); else this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }   /* neues Brett: Größe und Linien gleich jetzt, nicht erst nach dem ersten Bild (sonst fehlen die Linien bei jedem Neuzeichnen kurz) */
     const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
     this._tm2Bind();
     if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
