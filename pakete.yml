@@ -2090,3 +2090,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket findet die Suche nur Seiten und Einstellungen; „Auto bis 7 Uhr laden“ gibt es dann nicht."
+
+  - id: n2-h2-vorschau
+    name: "next2 H2 – Vorschau nach N2 (PDF, Messung)"
+    art: technik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x17]
+    commits:
+      next2: ["52e706c"]
+    braucht: [n2-befehle]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Nur Dokumentation – ohne das Paket fehlen Vorschau-PDF und Messung zu N2."
