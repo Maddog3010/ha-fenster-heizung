@@ -50,3 +50,20 @@ def test_nur_rechnen_aendert_nichts_und_aufheben():
     assert m._once is not None
     run(m.async_once(off=True))
     assert m._once is None and m.snapshot()["once"] is None
+
+
+def test_kern_plan_mit_zeiten():
+    """N3.1: Ladeplan als Fähigkeit „wallbox.plan“ – Ladefenster mit echten Uhrzeiten aus den Zeitscheiben."""
+    CLOCK[0] = datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc)
+    m, box, hass = make(planOn=True, planSoc=80, planTime="07:00")
+    _ohne_prognose(m)
+    assert m.kern_plan() is None or m.kern_plan()["fenster"] == [], "ohne Zeitscheiben kein Fenster"
+    t0 = CLOCK[0].replace(minute=0)
+    m._slots = [{"t": t0 + timedelta(hours=i), "h": 1.0, "pv": 0.0, "price": 30.0 if i < 5 else 15.0, "level": "normal"} for i in range(12)]
+    m._slot_res = "price"
+    p = m.kern_plan()
+    assert p is not None and p["deadline"] == "2026-12-20T07:00+00:00" and p["target"] == 80
+    assert p["fenster"] and all(f["s"] < f["e"] for f in p["fenster"])
+    assert p["fenster"][0]["s"] >= "2026-12-20T01:00+00:00", "günstige Stunden zuerst (ab 1 Uhr 15 ct)"
+    run(m.async_once("06:00", 70))
+    assert m.kern_plan()["deadline"] == "2026-12-20T06:00+00:00" and m.kern_plan()["once"]["soc"] == 70

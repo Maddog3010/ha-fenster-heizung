@@ -77,7 +77,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N3 Heute 2.0
 
-- [ ] **N3.1 Kern-Fähigkeit plan.heute** (L) – Backend: Module 4, 6, 8, 9, 13, 14, 16 melden geplante Ereignisse (Start, Ende, Art, Modul); Lage-Satz aus Fähigkeiten  
+- [x] **N3.1 Kern-Fähigkeit plan.heute** (L) – Backend: Module 4, 6, 8, 9, 13, 14, 16 melden geplante Ereignisse (Start, Ende, Art, Modul); Lage-Satz aus Fähigkeiten  
   _Fertig, wenn:_ Plan liefert echte Ereignisse aus deiner Anlage; Tests
 - [ ] **N3.2 Startseite Desktop** (M) – Lage-Satz, 4 Kennzahlen, Hinweise mit Aktion, Schnellaktionen, Räume, Läuft gerade, Woche; Karten ein/aus und verschiebbar  
   _Fertig, wenn:_ Startseite nach Entwurf, alte Kachelwand entfällt

@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N3.1 – Kern-Fähigkeit „plan.heute“ (2026.12.3x18)
+- Neue Fähigkeit `plan.heute` im Kern und Befehl `fenster_heizung/plan_heute` (tag 0 = heute, 1 = morgen): die Ereignisse des Tages mit Start, Ende, Art, Modul und Text, dazu ein Lage-Satz.
+- Quellen über die Fähigkeiten der Module: Solar-Prognose (Modul 16: „Sonne am stärksten 11–14 Uhr“), Stromtarif (Modul 14: „22 Uhr am günstigsten“, günstigstes Fenster), Wetter (Modul 9: „17 Uhr Regen“, Warnungen als wichtig), Gerätestrom (Modul 4: laufende Geräte, beste Startzeit mit Sonnenanteil), Wallbox (Modul 8: „Auto lädt 11–14 Uhr aus Sonne“, Abfahrt mit Ziel), Speicher (Haus → Energiequellen: „Akku voll ~14:30“).
+- Modul 8 bietet dafür neu `wallbox.plan` an (Ladefenster mit echten Uhrzeiten, auch mit einmaliger Abfahrt).
+- Lage-Satz: „Die Sonne liefert heute etwa 16 kWh. Die beste Zeit für große Verbraucher ist 11–14 Uhr. Das Auto ist bis 07:00 auf 80 % geplant. Ab 17 Uhr regnet es.“ – Warnungen zuerst; ohne Sonne der günstigste Strompreis.
+- Fehlt ein Modul oder ist es kaputt, fehlen nur seine Ereignisse; `quellen` zeigt, wer geantwortet hat. Rollläden (Modul 6) folgen, sobald das Modul ein Backend hat (Welle D).
+
 ### H2 – Vorschau nach N2 (2026.12.3x17)
 - Vorschau-PDF `docs/next2/Vorschau_H2.pdf`: neue Hülle in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, vorher/nachher, Mitteilungszentrale, Ruhiger Modus, Suche, Befehle, Messwerte, Befunde und Ausblick auf N3. Neue Messung in `docs/next2/MESSWERTE.md`.
 

@@ -70,6 +70,7 @@ class KernDienst:
         r.anbieten("modul.aktiv", "kern", self.modul_aktiv)
         r.anbieten("stufe.aktuell", "kern", lambda: self.stufe()[0] or "frei")
         r.anbieten("preis.aktuell", "preisdienst", self._preis, rang=10)
+        r.anbieten("plan.heute", "kern", self.plan_heute, bedingung=self.next_erlaubt)   # next2 N3.1
 
     def _preis(self, sparte: str = "strom", when: Any = None) -> Any:
         from .. import preisdienst  # noqa: PLC0415 - erst bei Bedarf, der Dienst gehört zum bisherigen Code
@@ -225,6 +226,63 @@ class KernDienst:
                             "laeuft": ww._is_on(rod), "prio": 1})
         except Exception:  # noqa: BLE001
             _LOGGER.debug("Überschuss: Heizstab nicht lesbar", exc_info=True)
+        return out
+
+    # ---- next2 N3.1: Kern-Fähigkeit „plan.heute“ – der Tag des Hauses aus den Fähigkeiten der Module
+    def _akku(self) -> tuple[float | None, float, float | None]:
+        """(Ladestand %, Laden W, Kapazität kWh) aller Speicher aus Haus → Energiequellen; (None, 0, None) ohne Speicher."""
+        from ..geraete_calc import watts  # noqa: PLC0415
+        from ..speicher import gesamt, leistung, liste, soc_jetzt  # noqa: PLC0415
+
+        hw = self.register.frage("haus.werte")
+        d = hw.wert if hw.ok and isinstance(hw.wert, dict) else {}
+        en, soc_ent = d.get("energy") or {}, d.get("soc") or ""
+        speicher = liste(en, soc_ent)
+        if not speicher:
+            return None, 0.0, None
+
+        def w(eid: str) -> float | None:
+            st = self.hass.states.get(eid) if eid else None
+            return watts(st.state, st.attributes.get("unit_of_measurement")) if st is not None else None
+
+        def num(eid: str) -> float | None:
+            st = self.hass.states.get(eid) if eid else None
+            try:
+                return float(st.state) if st is not None else None
+            except (TypeError, ValueError):
+                return None
+
+        laden, _ = gesamt([leistung(b, w) for b in speicher])
+        caps = [b.get("cap") for b in speicher if b.get("cap")]
+        return soc_jetzt(en, soc_ent, num), laden, (sum(float(c) for c in caps) if caps else None)
+
+    def plan_heute(self, tag: int = 0) -> dict[str, Any]:
+        """Ereignisse des Tages (heute 0, morgen 1) aus Solar, Tarif, Wetter, Geräten, Wallbox und Speicher, dazu der Lage-Satz.
+        Fehlt ein Modul, fehlen nur seine Ereignisse; `quellen` sagt, wer geantwortet hat."""
+        from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+        from . import plan_logic as PL  # noqa: PLC0415
+
+        now, r, quellen = dt_util.now(), self.register, {}
+
+        def q(name: str, *a: Any) -> Any:
+            ant = r.frage(name, *a)
+            quellen[name] = ant.ok
+            return ant.wert if ant.ok else None
+
+        tz = now.tzinfo
+        tag = 1 if tag == 1 else 0
+        teile = [PL.aus_solar(q("solar.stunden", tag), now, tag), PL.aus_wetter(q("wetter.vorhersage", 48), q("wetter.warnungen"), now), PL.aus_wallbox(q("wallbox.plan"))]
+        if tag == 0:
+            teile += [PL.aus_tarif(q("tarif.tagestief"), q("tarif.fenster"), tz), PL.aus_geraete(q("geraete.uebersicht"), now, tz)]
+            try:
+                teile.append(PL.aus_akku(*self._akku(), now))
+                quellen["speicher"] = True
+            except Exception:  # noqa: BLE001 - ohne Speicher eben ohne
+                _LOGGER.debug("plan.heute: Speicher nicht lesbar", exc_info=True)
+                quellen["speicher"] = False
+        out = PL.sammeln(teile, now, tag)
+        out["quellen"] = quellen
         return out
 
     def ueberschuss(self) -> dict[str, Any]:

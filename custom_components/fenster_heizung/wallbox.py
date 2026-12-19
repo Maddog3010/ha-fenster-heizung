@@ -1616,8 +1616,27 @@ class WallboxManager:
         try:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("auto.status", "wallbox", self.kern_status, bedingung=bed)
+            r.anbieten("wallbox.plan", "wallbox", self.kern_plan, bedingung=bed)   # next2 N3.1: für den Tagesplan
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Wallbox: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_plan(self) -> dict[str, Any] | None:
+        """next2 N3.1: Ladeplan mit Zeiten: {"veh", "soc", "target", "deadline", "fenster": [{"s", "e", "kwh", "share", "cost"}], "once"}; None ohne Wallbox, ohne Plan oder ohne aktive Abfahrt."""
+        if not self.configured() or not self.cfg["enabled"]:
+            return None
+        cfg = self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))
+        if not (cfg.get("planOn") or cfg.get("plan")):
+            return None
+        pv = self.plan_view()
+        if not pv.get("ok"):
+            return None
+        sl, h = self._slots or [], (self._slots[0]["h"] if self._slots else 1.0)
+        fenster = []
+        for w in pv.get("wins") or []:
+            if 0 <= w["s"] < len(sl) and 0 < w["e"] <= len(sl):
+                fenster.append({"s": sl[w["s"]]["t"].isoformat(timespec="minutes"), "e": (sl[w["e"] - 1]["t"] + timedelta(hours=h)).isoformat(timespec="minutes"),
+                                "kwh": w["kwh"], "share": w["share"], "cost": w["cost"]})
+        return {"veh": pv.get("veh") or "", "soc": pv.get("soc"), "target": pv.get("target"), "deadline": pv.get("deadline"), "fenster": fenster, "once": pv.get("once")}
 
     def kern_status(self) -> dict[str, Any] | None:
         """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige", "an", "steckt", "modus", "schnellstart"}; None, wenn Modul 8 nicht eingerichtet ist."""
