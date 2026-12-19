@@ -1636,3 +1636,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: tablet-hausfluss-flackern
+    name: "Tablet-Modus – Hausfluss: Brett springt bei jeder Aktualisierung kurz auf kleine Größe (Flackern)"
+    art: korrektur
+    modul: 19
+    kanal: next
+    versionen: [2026.12.3n42]
+    commits:
+      next: ["1358a23a"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Das Hausfluss-Brett im Tablet-Modus flackert bei jeder Wertänderung.
