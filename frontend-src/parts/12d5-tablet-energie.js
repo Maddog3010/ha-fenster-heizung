@@ -31,6 +31,7 @@
     return { heat, heatPv, ww, car: cd ? cd.kwh : null };
   }
   _tm2En() {
+    if (this._n2EnAn && this._n2EnAn()) { this._n2EnD = this._n2EnDaten(); queueMicrotask(() => this._n2EnNach()); return `<sw-energie data-wand style="height:100%"></sw-energie>`; }   /* next2 N4.1: Tablet-Wand aus denselben Teilen */
     if (!this._enConfigured()) return this._tm2None("energy", "Die Energie-Übersicht ist noch nicht eingerichtet.", "Die Sensoren wählst du in der normalen Ansicht.");
     const tab = this._tm2Tab("en");
     this._tm2EnRange(tab === "now");

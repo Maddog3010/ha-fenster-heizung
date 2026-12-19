@@ -47,8 +47,10 @@ export class SwBilanz extends LitElement {
   constructor() { super(); this.werte = []; this._sp = 4; }
   connectedCallback() {
     super.connectedCallback();
-    this._ro = new ResizeObserver((e) => { const w = e[0].contentRect.width, n = (this.werte || []).length || 4; const s = w >= 150 * n ? n : w >= 300 ? 2 : 1; if (s !== this._sp) this._sp = s; });
+    const sp = (w: number) => { const n = (this.werte || []).length || 4; return w >= 150 * n ? n : w >= 300 ? 2 : 1; };
+    this._ro = new ResizeObserver((e) => { const s = sp(e[0].contentRect.width); if (s !== this._sp) this._sp = s; });
     this._ro.observe(this);
+    const w0 = this.getBoundingClientRect().width; if (w0) this._sp = sp(w0);
   }
   disconnectedCallback() { super.disconnectedCallback(); this._ro?.disconnect(); }
   get spalten() { return this._sp; }

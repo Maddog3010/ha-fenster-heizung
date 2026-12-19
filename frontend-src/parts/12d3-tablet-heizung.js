@@ -19,6 +19,7 @@
   }
   _tm2Tab(v) { const T = this._tm2TabList(v), cur = (this._tm2T || {})[v]; return T.some((t) => t[0] === cur) ? cur : T[0][0]; }
   _tm2Tabs(v) {
+    if (v === "en" && this._n2EnAn && this._n2EnAn()) return "";   /* next2: Zeitraum steckt in der Seite selbst */
     if (!this._tm2Ready(v) || this._tm2TabList(v).length < 2) return "";
     const cur = this._tm2Tab(v);
     return `<div class="tm2tabs" role="tablist">${this._tm2TabList(v).map(([k, l]) => `<button role="tab" class="${cur === k ? "sel" : ""}" aria-selected="${cur === k}" data-act="tm2tab" data-v="${v}" data-k="${k}">${l}</button>`).join("")}</div>`;

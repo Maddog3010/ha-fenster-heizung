@@ -769,6 +769,7 @@
     return `<svg class="enwf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kosten und Vorteil">${s}</svg>`;
   }
   _enPage() {
+    if (this._n2EnAn && this._n2EnAn()) return this._n2EnPage();   /* next2 N4.1: Energie in der Schablone */
     const E = this._enState(), adm = this._admin();
     if (!this._enConfigured()) return `<div class="card empty wwe">${ic("energy", 40)}<div class="t1">Energie-Übersicht einrichten</div>
       <div class="sm" style="max-width:480px;margin:0 auto 14px">Wähle den Sensor für die Solar-Leistung. Der Netz-Sensor kommt aus den PV-Einstellungen in Modul 1, du kannst ihn hier ändern. Danach siehst du Fluss, Verlauf, Kosten und Heizung auf einer Seite.</div>

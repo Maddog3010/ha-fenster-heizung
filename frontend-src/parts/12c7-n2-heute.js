@@ -130,6 +130,7 @@
   }
   /* nach dem Zeichnen: Daten in den Tagesplan-Baustein (Eigenschaften gehen nicht über HTML-Text) */
   _n2HNach() {
+    if (this._n2EnNach) this._n2EnNach();   /* N4.1 Energie */
     const tp = this.shadowRoot && this.shadowRoot.querySelector("#main sw-tagesplan");
     if (!tp || !this._n2TP) return;
     tp.ereignisse = this._n2TP.ev; tp.module = this._n2TP.module; tp.tag = this._n2TP.tag;

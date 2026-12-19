@@ -19,10 +19,10 @@ export type Anordnung = "auto" | "wand";
 export class SwModulseite extends LitElement {
   static properties = {
     modul: { type: String }, symbol: { type: String }, titel: { type: String }, satz: { type: String },
-    einstellungen: { type: Boolean }, anordnung: { type: String, reflect: true }, _form: { state: true },
+    einstellungen: { type: Boolean }, anordnung: { type: String, reflect: true }, ohneTitel: { type: Boolean, attribute: "ohne-titel", reflect: true }, _form: { state: true },
   };
   declare modul: string; declare symbol: string; declare titel: string; declare satz: string; declare einstellungen: boolean;
-  declare anordnung: Anordnung; declare _form: "breit" | "mittel" | "schmal";
+  declare anordnung: Anordnung; declare ohneTitel: boolean; declare _form: "breit" | "mittel" | "schmal";
   private _ro?: ResizeObserver;
   static styles = [fokus, css`
     :host { display: block; container-type: inline-size; --mf: var(--sw-modul-st); color: var(--sw-text); font: var(--sw-schrift-text); }
@@ -63,11 +63,14 @@ export class SwModulseite extends LitElement {
     :host([anordnung="wand"]) .haupt { grid-template-rows: minmax(0, 1fr) auto; }
     :host([anordnung="wand"]) .det { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     :host([anordnung="wand"]) .kopf { margin-bottom: 12px; }
+    /* Titel steht schon in der Kopfzeile drumherum (Tablet-Modus): nur die Steuerung bleibt */
+    :host([ohne-titel]) .sym, :host([ohne-titel]) .tt { display: none; }
+    :host([ohne-titel]) .st { flex: 1; justify-content: flex-start; }
   `];
 
   constructor() {
     super();
-    this.modul = ""; this.symbol = ""; this.titel = ""; this.satz = ""; this.einstellungen = false; this.anordnung = "auto"; this._form = "breit";
+    this.modul = ""; this.symbol = ""; this.titel = ""; this.satz = ""; this.einstellungen = false; this.anordnung = "auto"; this.ohneTitel = false; this._form = "breit";
   }
   connectedCallback() {
     super.connectedCallback();
@@ -76,6 +79,8 @@ export class SwModulseite extends LitElement {
       if (f !== this._form) this._form = f;
     });
     this._ro.observe(this);
+    const w0 = this.getBoundingClientRect().width;   /* gleich richtig zeichnen, nicht erst nach dem ersten Messen (kein Springen) */
+    if (w0) this._form = w0 >= 1100 ? "breit" : w0 >= 640 ? "mittel" : "schmal";
   }
   disconnectedCallback() { super.disconnectedCallback(); this._ro?.disconnect(); }
   /** Gilt gerade: breit · mittel · schmal · wand (für Tests und Module) */

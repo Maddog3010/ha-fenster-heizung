@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.1 – Energie (Modul 3) in der Schablone (2026.12.3x22)
+- Neue Seite `<sw-energie>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Erzeugt, Verbraucht, Autarkie, Vorteil in € mit Vergleich zur Vorperiode).
+- Hauptbild: Verbrauch je Stunde, Tag oder Monat nach Herkunft (Sonne direkt · Akku · Netz).
+- Details: Kosten-Treppe (ohne Anlage → Eigenverbrauch → Vergütung → bezahlt) und „Wohin der Strom geht“ (heute Heizung, Warmwasser, Rest; sonst wohin der Solarstrom ging).
+- Seitenspalte: Herkunft mit Autarkie-Ring, „Verbunden mit“ (nur Module mit echten Werten), Tipp aus den Werten von jetzt.
+- Tablet-Modus: dieselben Teile als Wand ohne Scrollen, die alten Reiter Jetzt/Verlauf/Kosten entfallen. Die alte Seite („wie bisher“) wird mit next2 nicht mehr gezeigt.
+- Werte und Bedienung kommen aus der bisherigen Quelle (Langzeitstatistik, Haus-Energiebuch; Aktionen enrange, enoff, mdst) – eine Wahrheit, keine zweite Rechnung.
+
 ### N4.0 – Modul-Schablone (2026.12.3x21)
 - Neue Schablone `<sw-modulseite>` für alle Modulseiten: Kopf (Symbol in Modulfarbe, Name, ein Satz; rechts Zeitraum, Blättern, Einstellungen), Bilanz, Hauptbild, Details (zwei Karten in der Breite), Seitenspalte.
 - Ordnet sich nach eigener Breite: zweispaltig ab 1 100 px, darunter eine Spalte (Seitenspalte zweispaltig), unter 640 px gestapelt mit kompaktem Kopf; `anordnung="wand"` für den Tablet-Modus mit drei Spalten ohne Scrollen.

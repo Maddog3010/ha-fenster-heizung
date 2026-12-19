@@ -7,6 +7,7 @@ import "./wurzel";
 import "./token-tafel";
 import "./bausteine";
 import "./vorlage";
+import "./module";
 import { rueckmeldung } from "./bausteine";
 import { daten } from "./daten";
 import { router, seiteAusPfad } from "./huelle";
@@ -14,6 +15,6 @@ import { uhrzeit, prozent, zahl, enthaelt, norm } from "./befehle";
 import { SwModul, fehlerMelden, messung, bildFertig, senden as messSenden, starten } from "./kern";
 import { NAMEN, TOKENS_CSS } from "./tokens";
 
-export const NEXT2 = { stufe: "N4.0", befehle: { uhrzeit, prozent, zahl, enthaelt, norm }, huelle: { router, seiteAusPfad }, tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung, daten, SwModul, fehlerMelden, messung, bildFertig, messSenden } as const;
+export const NEXT2 = { stufe: "N4.1", befehle: { uhrzeit, prozent, zahl, enthaelt, norm }, huelle: { router, seiteAusPfad }, tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung, daten, SwModul, fehlerMelden, messung, bildFertig, messSenden } as const;
 (globalThis as unknown as { swNext2?: typeof NEXT2 }).swNext2 = NEXT2;
 starten();
