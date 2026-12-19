@@ -152,6 +152,7 @@ class FensterHeizungPanel extends HTMLElement {
     else { const j = this._n2Seite(); if (j) H.router.melde(this._route.prefix, j, true); }   /* unbekannte Seite: Adresse auf das Gezeigte zurück */
   }
   _n2Sync() {
+    if (this.hasAttribute("n2start") && !(this._mdActive() === "st" && this._n2HeuteAn && this._n2HeuteAn() && !this._stOpen && !this._igOpen)) this.removeAttribute("n2start");
     const H = this._n2H();
     if (!H || !this._route || !this._n2Bereit()) return;
     try { const hu = this.shadowRoot.querySelector("sw-huelle"); if (hu) hu.toggleAttribute("ohne-rahmen", !this._n2Seite()); } catch (_) { /* egal */ }   /* Tablet-Modus, Sperrseite: nur Inhalt */

@@ -185,6 +185,7 @@
   }
   /* Seite */
   _hzPage() {
+    if (this._n2HeuteAn && this._n2HeuteAn()) return this._n2Heute();   /* next2 N3.2: neue Startseite am Desktop */
     const adm = this._admin(), edit = this._edit && adm, c = this._hzCfg(), hints = this._hzHints();
     const nw = this._hzNew(), v2 = this._s2On(); if (nw) { this._hzHoldBind(); this._hzLpBind(); }
     const B = { zuhause: this._hzZuhause(hints), wetter: nw ? this._hzWetterN() : this._hzWetter(), personen: nw ? this._hzPersonenN() : this._hzPersonen(), hinweise: this._hzHinweise(hints), alarm: nw ? this._hzAlarmN() : this._hzAlarm(), energie: v2 ? this._s2Energie() : this._hzEnergie(), hausfluss: this._hzHausfluss(), muell: this._hzMuell() };

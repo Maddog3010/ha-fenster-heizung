@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N3.2 – Startseite am Desktop (2026.12.3x19)
+- Neue Startseite „Heute“ ab 1 000 px Breite mit Seitenleiste: Begrüßung mit Lage-Satz aus `plan.heute` (wichtige Mengen und Uhrzeiten hervorgehoben), Status-Chip, Saison-Chip und Hausbild.
+- Links: vier Kennzahlen (Solar, Haus, Akku, Netz – Antippen öffnet das Modul), „Heute geplant“ mit Umschalter Heute/Morgen („jetzt“ bei laufenden Einträgen, „morgen“ bei Einträgen vom Folgetag), darunter „Räume“ und „Läuft gerade“.
+- Rechts: Hinweise mit „Ansehen“ und „Später“, Schnellaktionen (Auto voll laden, Ich bin weg/da, Warmwasser jetzt, Auto nur Sonne, Befehl eingeben, Anpassen) und „Diese Woche“ (Solar je Tag, Autarkie).
+- Anpassen: jede Karte nach oben/unten, in die andere Spalte, aus- und einblenden; je Gerät gespeichert, „Zurücksetzen“.
+- Neuer Befehl `fenster_heizung/eb_tage` (Tageswerte aus dem Energiebuch). Die bisherige Kachelwand entfällt am Desktop; Handy und Tablet-Modus folgen mit N3.3.
+
 ### N3.1 – Kern-Fähigkeit „plan.heute“ (2026.12.3x18)
 - Neue Fähigkeit `plan.heute` im Kern und Befehl `fenster_heizung/plan_heute` (tag 0 = heute, 1 = morgen): die Ereignisse des Tages mit Start, Ende, Art, Modul und Text, dazu ein Lage-Satz.
 - Quellen über die Fähigkeiten der Module: Solar-Prognose (Modul 16: „Sonne am stärksten 11–14 Uhr“), Stromtarif (Modul 14: „22 Uhr am günstigsten“, günstigstes Fenster), Wetter (Modul 9: „17 Uhr Regen“, Warnungen als wichtig), Gerätestrom (Modul 4: laufende Geräte, beste Startzeit mit Sonnenanteil), Wallbox (Modul 8: „Auto lädt 11–14 Uhr aus Sonne“, Abfahrt mit Ziel), Speicher (Haus → Energiequellen: „Akku voll ~14:30“).

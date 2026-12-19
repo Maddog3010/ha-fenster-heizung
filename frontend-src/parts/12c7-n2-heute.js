@@ -1,0 +1,134 @@
+  /* ================= next2 N3.2: Startseite „Heute“ 2.0 am Desktop =================
+     Wie steht es? Was passiert heute? Was muss ich tun? – Begrüßung mit Lage-Satz (plan.heute), vier Kennzahlen, Tagesplan,
+     Räume, „Läuft gerade“; rechts Hinweise mit Aktion, Schnellaktionen (Befehle) und „Diese Woche“.
+     Gilt am Desktop mit Seitenleiste (ab 1 000 px); darunter bleibt die bisherige Startseite (Handy folgt in N3.3).
+     Karten ein/aus und verschiebbar über „Anpassen“ (Profil-Menü), gespeichert je Gerät. */
+  _n2HeuteAn() {
+    if (!(globalThis.swNext2 && globalThis.swNext2.huelle) || (this._tmOn && this._tmOn())) return false;
+    const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle");
+    return !!(hu && hu.hasAttribute("breit"));
+  }
+  _n2HK() {
+    const D = { l: ["kennzahlen", "plan", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
+    let c = null; try { c = JSON.parse(localStorage.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
+    if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
+    const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
+    alle.forEach((x) => { if (!l.includes(x) && !r.includes(x)) (D.l.includes(x) ? l : r).push(x); });   /* neue Karten nach einem Update */
+    return { l, r, aus: Array.isArray(c.aus) ? c.aus.filter((x) => alle.includes(x)) : [] };
+  }
+  _n2HKSetze(c) { try { localStorage.setItem("sw_n2_heute", JSON.stringify(c)); } catch (_) { /* egal */ } this._render(); }
+  /* Tagesplan und Woche: über die Kern-Fähigkeiten, höchstens jede Minute neu */
+  _n2Lade(art, tag = 0) {
+    const k = art + tag, C = this._n2HD || (this._n2HD = {}), x = C[k];
+    if (x && (x.busy || Date.now() - x.ts < 60000)) return x.v;
+    C[k] = { v: x ? x.v : undefined, ts: x ? x.ts : 0, busy: true };
+    const msg = art === "plan" ? { type: "fenster_heizung/plan_heute", tag } : { type: "fenster_heizung/eb_tage", anzahl: 7 };
+    this._hass.callWS(msg).then((r) => { C[k] = { v: r, ts: Date.now() }; }).catch((e) => { C[k] = { v: { fehler: (e && e.message) || "nicht verfügbar" }, ts: Date.now() }; })
+      .finally(() => { if (this._mdActive() === "st" && !this._modal) this._render(); });
+    return C[k].v;
+  }
+  _n2Uhr(iso) { const d = new Date(iso); return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
+  _n2Heute() {
+    this.setAttribute("n2start", "");   /* breiter als die übrigen Seiten (zwei Spalten) */
+    const adm = this._admin(), edit = this._edit && adm, K = this._n2HK(), hints = this._hzVis(this._hzHints()), list = this._mdList();
+    const tag = this._n2HTag || 0, P = this._n2Lade("plan", tag), P0 = tag ? this._n2Lade("plan", 0) : P;
+    const bad = hints.filter((h) => h.c === "bad").length, wa = hints.length - bad;
+    const status = bad ? [`${bad} ${bad === 1 ? "Warnung" : "Warnungen"}`, "var(--sw-schlecht,#f87171)"] : wa ? [`${wa} ${wa === 1 ? "Hinweis" : "Hinweise"}`, "var(--sw-warnung,#fb923c)"] : ["Alles in Ordnung", "var(--sw-gut,#34d399)"];
+    const greet = this._hzGreet().split(" · ")[0], datum = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const satz = P0 && P0.satz ? esc(P0.satz).replace(/(etwa [\d,]+ kWh|\d{1,2}(?::\d{2})?–\d{1,2}(?::\d{2})? Uhr)/g, "<b>$1</b>") : P0 && P0.fehler ? "" : "Der Tag wird zusammengestellt …";
+    let sz = ""; try { sz = this._hzScSvg(); } catch (_) { sz = ""; }
+    const sai = this._saiChip ? this._saiChip() : "";
+    const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i></i>${status[0]}</span>${sai}</div>
+      <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz" aria-hidden="true">${sz}</div>` : ""}</section>`;
+    const karte = (id, titel, inner, extra = "") => {
+      const aus = K.aus.includes(id);
+      if (aus && !edit) return "";
+      const seite = K.l.includes(id) ? "l" : "r", L = K[seite], i = L.indexOf(id);
+      const ed = edit ? `<div class="n2ed"><b>${titel}</b><button data-act="n2hk" data-k="${id}:auf" ${i ? "" : "disabled"} aria-label="nach oben">↑</button><button data-act="n2hk" data-k="${id}:ab" ${i < L.length - 1 ? "" : "disabled"} aria-label="nach unten">↓</button><button data-act="n2hk" data-k="${id}:seite" aria-label="andere Spalte">⇄</button><button data-act="n2hk" data-k="${id}:aus" aria-pressed="${!aus}">${aus ? "Einblenden" : "Ausblenden"}</button></div>` : "";
+      return id === "kennzahlen" || id === "unten" || id === "hinweise" ? `<div class="${aus ? "n2aus" : ""}" data-n2k="${id}">${ed}${inner}</div>` : `<section class="card n2k ${aus ? "n2aus" : ""}" data-n2k="${id}">${ed}<h2>${titel}${extra}</h2>${inner}</section>`;
+    };
+    const C = {
+      kennzahlen: () => karte("kennzahlen", "Kennzahlen", this._n2HKz()),
+      plan: () => karte("plan", tag ? "Morgen geplant" : "Heute geplant", this._n2HPlan(P, tag, list), `<span class="rt"><button class="${tag ? "" : "on"}" data-act="n2htag" data-k="0">Heute</button><button class="${tag ? "on" : ""}" data-act="n2htag" data-k="1">Morgen</button></span>`),
+      unten: () => karte("unten", "Räume · Läuft gerade", `<div class="n2two"><section class="card n2k"><h2>Räume</h2>${this._n2HRaeume()}</section><section class="card n2k"><h2>Läuft gerade</h2>${this._n2HLaeuft(P0, list)}</section></div>`),
+      hinweise: () => karte("hinweise", "Hinweise", this._hzZentrale(this._hzHints())),
+      schnell: () => karte("schnell", "Schnellaktionen", this._n2HSchnell()),
+      woche: () => karte("woche", "Diese Woche", this._n2HWoche()),
+    };
+    const spalte = (L) => L.map((id) => (C[id] ? C[id]() : "")).join("");
+    const kopf = edit ? `<div class="banner">${ic("grip", 18)}<div>Mit ↑ ↓ ordnest du die Karten, ⇄ wechselt die Spalte. Gilt für dieses Gerät. <button class="lnk" data-act="n2hreset">Zurücksetzen</button></div></div>` : "";
+    return `${this._umfCard ? this._umfCard() : ""}${kopf}${hero}<div class="n2h"><div class="l">${spalte(K.l)}</div><div class="r">${spalte(K.r)}</div></div>`;
+  }
+  _n2HKz() {
+    if (!this._enOn || !this._enOn()) return `<div class="n2kz"><sw-kennzahl titel="Energie" symbol="energyMix" zustand="leer" hinweis="Solar, Netz und Akku einrichten – dann stehen hier die Werte von jetzt." aktion="Einrichten" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
+    const N = this._enNow(), E = this._enState(), kw = (w) => num(w / 1000, 1);
+    if (!N) return `<div class="n2kz"><sw-kennzahl titel="Energie" symbol="energyMix" zustand="leer" hinweis="Noch keine aktuellen Werte von Solar, Netz und Akku." aktion="Ansehen" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
+    const sp = (e) => { const v = this._hzHist(e); return v && v.length > 1 ? `<span slot="verlauf">${this._hzSpark(v, 120, 30)}</span>` : ""; };
+    let soc = null; try { const s = E.soc || (this._pv && this._pv().soc_sensor); const st = s && this._hass.states[s]; soc = st && isFinite(parseFloat(st.state)) ? parseFloat(st.state) : null; } catch (_) { soc = null; }
+    const akku = N.bc > 50 ? `lädt ${kw(N.bc)} kW` : N.dis > 50 ? `gibt ${kw(N.dis)} kW ab` : "ruht";
+    const netz = N.exp > 0 ? ["−" + kw(N.exp), "Einspeisung", "gut"] : [kw(N.imp), N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "warnung" : "neutral"];
+    return `<div class="n2kz">
+      <sw-kennzahl titel="Solar jetzt" symbol="pvRoof" art="sonne" wert="${kw(N.pv)}" einheit="kW" data-act="hzgo" data-k="en">${sp(E.ent && E.ent.pv)}</sw-kennzahl>
+      <sw-kennzahl titel="Haus" symbol="house" art="info" wert="${kw(N.house)}" einheit="kW" unter="${N.house > 0 ? Math.round(Math.min(100, (N.pv2h + N.b2h) / N.house * 100)) : 100} % aus Solar und Akku" data-act="hzgo" data-k="ef"></sw-kennzahl>
+      ${soc != null || (E.ent && E.ent.bat) ? `<sw-kennzahl titel="Akku" symbol="battery" art="gut" wert="${soc != null ? num(soc, 0) : "–"}" einheit="${soc != null ? "%" : ""}" unter="${akku}" data-act="hzgo" data-k="${this._mdList().some((m) => m.id === "bt") ? "bt" : "en"}"></sw-kennzahl>` : ""}
+      <sw-kennzahl titel="Netz" symbol="grid" art="${netz[2]}" wert="${netz[0]}" einheit="kW" unter="${netz[1]}" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
+  }
+  _n2HPlan(P, tag, list) {
+    if (P === undefined) return `<div class="n2leer">Wird zusammengestellt …</div>`;
+    if (!P || P.fehler) return `<div class="n2leer" title="${esc((P && P.fehler) || "")}">Der Tagesplan ist gerade nicht verfügbar. Er erscheint, sobald Wetter, Solar-Prognose, Tarif oder Wallbox Daten liefern.</div>`;
+    const G = { warnung: "shield", laden: "car", abfahrt: "car", akku: "battery", sonne: "sun", preis: "price", wetter: "weather", geraet: "washer", rollladen: "shutter" };
+    const jetzt = Date.now(), ev = (P.ereignisse || []).slice(0, 9);
+    if (!ev.length) return `<div class="n2leer">${tag ? "Für morgen ist noch nichts geplant." : "Heute ist nichts Besonderes geplant."}</div>`;
+    return `<div class="n2pl">${ev.map((e) => {
+      const a = new Date(e.start).getTime(), b = e.ende ? new Date(e.ende).getTime() : a, laeuft = a <= jetzt && jetzt <= b && e.ende;
+      const tg = new Date(e.start).toDateString() !== new Date(jetzt + tag * 864e5).toDateString() ? (new Date(e.start) > new Date(jetzt) ? "morgen " : "") : "";
+      const zeit = tg + (e.ende ? `${this._n2Uhr(e.start)}–${this._n2Uhr(e.ende)}` : this._n2Uhr(e.start));
+      const m = list.some((x) => x.id === e.modul) ? e.modul : "";
+      return `<button class="n2pr${e.wichtig ? " w" : ""}${laeuft ? " jetzt" : ""}" ${m ? `data-act="hzgo" data-k="${m}"` : ""}><time>${laeuft ? "jetzt" : zeit}</time><span class="s" aria-hidden="true">${this._gx(G[e.art] || "schedule", 26) || ""}</span><span><b>${esc(e.titel)}</b>${e.text ? `<small>${esc(e.text)}</small>` : ""}</span></button>`;
+    }).join("")}</div>`;
+  }
+  _n2HRaeume() {
+    let R = []; try { R = this._collect(); } catch (_) { R = []; }
+    if (!R.length) return `<div class="n2leer">Noch keine Räume. <button class="lnk" data-act="wz">Einrichten</button></div>`;
+    return R.slice(0, 6).map((r) => { let s = null; try { s = this._rkState(r); } catch (_) { s = null; }
+      return `<button class="n2rm" data-act="hzgo" data-k="fh" style="--c:${s && s.col ? s.col : "var(--sw-leise)"}"><span aria-hidden="true">${this._gx(s && s.anyOpen ? "windowOpen" : "thermostat", 26)}</span><b>${esc(r.name)}</b><span class="t">${s && s.cur != null ? num(s.cur, 1) + "°" : "–"}</span><small>${s ? esc(s.lab) + (s.ziel != null && !s.anyOpen ? ` · Ziel ${num(s.ziel, 0)}°` : "") : ""}</small></button>`; }).join("");
+  }
+  _n2HLaeuft(P, list) {
+    const jetzt = Date.now(), ev = ((P && P.ereignisse) || []).filter((e) => (/läuft$/.test(e.titel)) || (e.art === "laden" && e.ende && new Date(e.start).getTime() <= jetzt && jetzt <= new Date(e.ende).getTime()));
+    if (!ev.length) return `<div class="n2leer">Gerade läuft nichts Besonderes.</div>`;
+    const G = { laden: "car", geraet: "washer" };
+    return ev.slice(0, 5).map((e) => `<button class="n2rm" ${list.some((x) => x.id === e.modul) ? `data-act="hzgo" data-k="${e.modul}"` : ""}><span aria-hidden="true">${this._gx(G[e.art] || "plug", 26)}</span><b>${esc(e.titel.replace(/ läuft$/, ""))}</b><span class="t"></span><small>${esc(e.art === "laden" ? "lädt" : e.text || "läuft")}</small></button>`).join("");
+  }
+  _n2HSchnell() {
+    let B = []; try { B = this._n2Befehle(); } catch (_) { B = []; }
+    const pres = this._pres ? this._pres().mode : "home";
+    const want = ["ev_voll", pres === "away" ? "da" : "weg", "ww_jetzt", "ev_sonne"];
+    const T = { ev_voll: "Auto voll laden", weg: "Ich bin weg", da: "Ich bin da", ww_jetzt: "Warmwasser jetzt", ev_sonne: "Auto nur Sonne" };
+    const tiles = want.map((id) => B.find((c) => c.id === id)).filter(Boolean).map((c) => `<button data-act="n2befehl" data-k="${esc(JSON.stringify({ id: c.id, p: {} }))}">${c.symbol}<span>${T[c.id] || esc(c.titel({}))}</span></button>`);
+    tiles.push(`<button data-act="n2suche">${this._gx("chat", 30)}<span>Befehl eingeben …</span></button>`);
+    if (this._admin()) tiles.push(`<button data-act="edit">${this._gx("pencil", 30)}<span>Anpassen</span></button>`);
+    return `<div class="n2qa">${tiles.join("")}</div>`;
+  }
+  _n2HWoche() {
+    const W = this._n2Lade("woche"), T = (W && W.tage) || [];
+    if (W === undefined) return `<div class="n2leer">Wird geladen …</div>`;
+    if (!T.length) return `<div class="n2leer">Noch keine Tageswerte – das Energiebuch zählt, sobald Solar, Netz und Akku unter Haus → Energiequellen eingerichtet sind.</div>`;
+    const rows = T.slice(-7).map((t) => { const v = t.v || {}, quelle = (v.pv || 0) + (v.bat || 0), verbr = quelle + (v.net || 0); return { d: t.d, gen: v.gen || 0, aut: verbr > 0 ? quelle / verbr : 0 }; });
+    const mx = Math.max(...rows.map((r) => r.gen), 0.1), heute = new Date().toISOString().slice(0, 10);
+    const sum = rows.reduce((a, r) => a + r.gen, 0), aut = rows.length ? rows.reduce((a, r) => a + r.aut, 0) / rows.length : 0;
+    return `<div class="n2wo">${rows.map((r) => `<div class="${r.d === heute ? "h" : ""}" title="${num(r.gen, 1)} kWh · Autarkie ${Math.round(r.aut * 100)} %"><i style="height:${Math.max(3, Math.round(r.gen / mx * 84))}px"></i><span>${new Date(r.d + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2)}</span></div>`).join("")}</div>
+      <div class="n2wf"><span>Solar <b>${num(sum, 1)} kWh</b></span><span>Autarkie <b>${Math.round(aut * 100)} %</b></span></div>`;
+  }
+  _n2HAct(a, b) {
+    if (a === "n2htag") { this._n2HTag = +b.dataset.k || 0; this._render(); return true; }
+    if (a === "n2hreset") { try { localStorage.removeItem("sw_n2_heute"); } catch (_) { /* egal */ } this._render(); return true; }
+    if (a === "n2hk") {
+      const [id, w] = String(b.dataset.k || "").split(":"), K = this._n2HK(), s = K.l.includes(id) ? "l" : "r", L = K[s], i = L.indexOf(id);
+      if (w === "auf" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+      else if (w === "ab" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+      else if (w === "seite") { L.splice(i, 1); K[s === "l" ? "r" : "l"].push(id); }
+      else if (w === "aus") K.aus = K.aus.includes(id) ? K.aus.filter((x) => x !== id) : [...K.aus, id];
+      this._n2HKSetze(K); return true;
+    }
+    return false;
+  }
