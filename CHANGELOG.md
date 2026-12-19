@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N0.3 – Testgerüst und Ausgangswerte (2026.12.3x3)
+- Testumgebung im echten Browser (`tests/ui/umgebung.py`): panel.js mit nachgebautem Home Assistant, feste Uhrzeit, Größen iMac, iPad, iPhone, Fire-Tablet.
+- Bild-Tests (`tests/test_ui_bilder.py`): Start (iMac, iPad), Energie (iMac), Hausfluss (iPhone) gegen Referenzbilder, höchstens 0,5 % Abweichung; Abweichungen landen in `tests/ui/abweichung/`. WebKit wird mitgeprüft, sobald es installiert ist.
+- Messung (`tests/ui/messen.py` → `docs/next2/MESSWERTE.md`): Ausgangslage festgehalten – u. a. 50 Neuaufbauten bei 50 fremden Werten, auf Tablet-Tempo bis 8,7 s Rechenzeit in 10 s (Startseite).
+- Behoben (gefunden durch die Bild-Tests): Handy-Leiste, Reiter „Alle“ – das aktive Modul wurde nicht in den sichtbaren Bereich gerollt, weil ein Neuaufbau vor dem Scroll-Ereignis die Stelle auf 0 zurücksetzte.
+
 ### N0.2 – Werkzeug: Lit, TypeScript, esbuild (2026.12.3x2)
 - Neuer Ordner `frontend-next2/` für die neue Oberfläche: Lit 3, TypeScript (strenge Prüfung), esbuild; Lockfile im Repo.
 - `build.py` baut daraus `frontend-src/parts/zz-next2.js` (am Ende von panel.js, außerhalb der Panel-Klasse) und prüft die Typen. Ohne installierte Node-Pakete wird die Datei aus dem Repo verwendet.

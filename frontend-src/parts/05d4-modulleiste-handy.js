@@ -67,7 +67,7 @@
     /* Leiste: aktives Modul beim Wechsel in die Mitte rollen, sonst die Stelle behalten */
     const sc = nav.querySelector(".mrsc"), onb = sc && sc.querySelector(".mrb.on");
     if (sc) {
-      if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrCt = this._mdActive(); } else sc.scrollLeft = this._mrSL || 0;
+      if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrSL = sc.scrollLeft; this._mrCt = this._mdActive(); }   /* Stelle gleich merken: ein Neuaufbau vor dem Scroll-Ereignis setzte sie sonst auf 0 zurück */ else sc.scrollLeft = this._mrSL || 0;
       sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; }, { passive: true });
     }
     /* „Mehr“: Kachelfläche unter dem Kopf mit den übrigen Kopf-Knöpfen */

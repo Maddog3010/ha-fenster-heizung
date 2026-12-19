@@ -1,0 +1,85 @@
+"""next2 N0.3: Testumgebung für die Oberfläche im echten Browser (Playwright).
+
+Lädt panel.js in eine leere Seite und gibt dem Panel ein nachgebautes `hass` – ohne Home Assistant.
+Wird von den Bild-Tests (tests/test_ui_bilder.py) und der Messung (tests/ui/messen.py) genutzt.
+
+- feste Uhrzeit (Sa 19.12.2026, 9:41), damit Begrüßung und Datum gleich bleiben
+- Bewegung reduziert, Animationen beim Foto angehalten
+- Browser: Chromium; WebKit (Safari-Technik), wenn installiert (`python3 -m playwright install webkit`)
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PANEL = ROOT / "custom_components" / "fenster_heizung" / "frontend" / "panel.js"
+VERSION = json.loads((ROOT / "custom_components" / "fenster_heizung" / "manifest.json").read_text(encoding="utf-8"))["version"]
+ZEIT = "2026-12-19T09:41:00+01:00"
+
+GROESSEN = {
+    "imac": {"width": 1280, "height": 800, "narrow": False},
+    "ipad": {"width": 1024, "height": 768, "narrow": False},
+    "iphone": {"width": 390, "height": 844, "narrow": True},
+    "fire": {"width": 1280, "height": 800, "narrow": False},
+}
+
+HTML = ('<html><head><meta charset="utf-8"><style>body{margin:0;background:#141414;--primary-text-color:#e8eef7;'
+        "--secondary-text-color:#93a4ba;--primary-background-color:#141414;--card-background-color:#1c1c1c;"
+        "--divider-color:#2a3850;--primary-color:#2dd4bf;font-family:Roboto,Arial,sans-serif}</style></head><body></body></html>")
+
+# Alle Module an, Sponsor Max aktiv: so sieht der Zugang zu next/next2 aus.
+HASS_JS = """([ver]) => {
+  const on = {}; ['ww','en','gs','lu','rb','wp','ev','wx','ga','sf','pl','bt','dt','wa','sp','ef','mu','gr','mk','li'].forEach(k => on[k] = true);
+  const mods = { on, ev: {}, energy: { ent: {} }, gs: { devices: [] } };
+  window.__ws = 0;
+  const ws = async (m) => { window.__ws++; const t = m.type.replace('fenster_heizung/', '');
+    if (t === 'get_state') return { layout: {}, plans: {}, presence: { mode: 'home' }, version: ver, modules: mods, wasser: { ww: {}, status: {} }, general: {} };
+    if (t === 'get_modules') return { modules: mods, wasser: { ww: {}, status: {} } };
+    if (t === 'spn_get') return { url: '', state: 'ok', active: true, tier: 'max', name: '', bis: '', prefs: { badge: true, grad: 'none', clock: 'standard', early: false }, saved_prefs: { badge: true }, manage: false };
+    throw new Error('n/a'); };
+  const st = (id, v, u) => ({ entity_id: id, state: String(v), attributes: { unit_of_measurement: u, friendly_name: id }, last_changed: '2026-12-19T08:00:00Z', last_updated: '2026-12-19T08:00:00Z' });
+  const states = {}; for (let i = 0; i < 40; i++) states['sensor.test_' + i] = st('sensor.test_' + i, i, 'W');
+  window.__mkHass = (s) => ({ callWS: ws, callService: async () => {}, user: { is_admin: true, id: 'u', name: 'T' }, entities: {}, devices: {}, areas: {},
+    states: s, services: { notify: {} }, language: 'de', locale: { language: 'de' }, themes: { darkMode: true },
+    connection: { addEventListener() {}, subscribeEvents: async () => () => {}, subscribeMessage: async () => () => {} } });
+  window.__states = states;
+  const el = document.createElement('fenster-heizung-panel'); el.style.display = 'block'; document.body.append(el); window.el = el;
+  el.hass = window.__mkHass(states);
+}"""
+
+
+def browser_typen(p: Any) -> list[tuple[str, Any]]:
+    """Chromium immer; WebKit nur, wenn es installiert ist."""
+    out = [("chromium", p.chromium)]
+    try:
+        b = p.webkit.launch()
+        b.close()
+        out.append(("webkit", p.webkit))
+    except Exception:  # noqa: BLE001 – WebKit nicht installiert
+        pass
+    return out
+
+
+def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1):
+    g = GROESSEN[groesse]
+    ctx = browser.new_context(viewport={"width": g["width"], "height": g["height"]}, device_scale_factor=scale,
+                              reduced_motion="reduce", locale="de-DE", timezone_id="Europe/Berlin")
+    pg = ctx.new_page()
+    fehler: list[str] = []
+    pg.on("pageerror", lambda e: fehler.append(str(e)[:300]))
+    pg.clock.set_fixed_time(ZEIT)
+    pg.route("http://sw.test/**", lambda r: r.fulfill(content_type="text/html", body=HTML))
+    pg.goto("http://sw.test/")
+    pg.add_script_tag(path=str(PANEL))
+    pg.evaluate(HASS_JS, [VERSION])
+    pg.wait_for_timeout(1500)
+    pg.evaluate(f"() => {{ el._ver = {json.dumps(VERSION)}; el.narrow = {str(g['narrow']).lower()}; }}")
+    return ctx, pg, fehler
+
+
+def zeige(pg: Any, modul: str, extra: str = "") -> None:
+    """Modul öffnen und neu zeichnen (Kopf-Szene inklusive)."""
+    pg.evaluate(f"() => {{ el._stOpen = false; el._mrAllOpen = false; el._mrBell = false; el._mrMore = false; el._mdActiveSet({json.dumps(modul)}); {extra}; el._render(); el._kdApply && el._kdApply(el.shadowRoot); }}")
+    pg.wait_for_timeout(900)
