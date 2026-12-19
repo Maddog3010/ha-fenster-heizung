@@ -192,4 +192,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N3.2 | 2026.12.3x19 | n2-heute-desktop | 44bc856 |
 | N3.3 | 2026.12.3x20 | n2-tagesplan-handy | 14c4455 |
 | N4.0 | 2026.12.3x21 | n2-schablone | 01d5223 |
-| N4.1 | 2026.12.3x22 | n2-energie | (folgt) |
+| N4.1 | 2026.12.3x22 | n2-energie | c82527c |

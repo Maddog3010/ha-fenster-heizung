@@ -2175,3 +2175,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket fehlt die gemeinsame Grundform – die Modul-Wellen N4.1 bis N4.15 bauen darauf auf."
+
+  - id: n2-energie
+    name: "next2 N4.1 – Energie (Modul 3) in der Schablone, Tablet-Wand, „wie bisher“ entfällt"
+    art: funktion
+    modul: "3"
+    kanal: next2
+    versionen: [2026.12.3x22]
+    commits:
+      next2: ["c82527c"]
+    braucht: [n2-schablone]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket zeigt Modul 3 in next2 weiter die alte Seite."
