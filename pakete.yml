@@ -29,7 +29,7 @@ stand: 2026-12-17
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n48
+next: 2026.12.3n49
 
 pakete:
 
@@ -1748,3 +1748,19 @@ pakete:
     getestet: 2026-12-19
     status: offen
     weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket bleiben Pfeile, kleine Symbole und Linien-Symbole."
+
+  - id: banner-wasserzeichen
+    name: "Banner – „Strom & Wärme“ als Wasserzeichen unter der Knopfreihe, Labs und Addons als Kopf-Knöpfe"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n49]
+    commits:
+      next: ["5e76539"]
+    braucht: [leiste-hd-symbole]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket fehlen Wasserzeichen sowie die Knöpfe Labs und Addons im Kopf."
