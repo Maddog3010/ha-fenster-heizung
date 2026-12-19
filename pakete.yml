@@ -1604,3 +1604,19 @@ pakete:
     weglassen: "In den Haus-Werten lässt sich nur ein Batteriespeicher eintragen."
     lounge: ja
     lounge_text: "Zwei Batteriespeicher gemeinsam einbinden"
+
+  - id: advent-chip-frei
+    name: "Neuaufbau P2 · Oberfläche – Advent-Chip im Modul-Banner nicht mehr von der Lichterkette durchkreuzt"
+    art: korrektur
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n40]
+    commits:
+      next: ["68beadb6"]
+    braucht: [startseite-neu, modul-banner-neu]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
