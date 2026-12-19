@@ -1652,3 +1652,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Das Hausfluss-Brett im Tablet-Modus flackert bei jeder Wertänderung.
+
+  - id: banner-ohne-rad
+    name: "Neuaufbau P2 · Oberfläche – Flacher Banner ohne Rad: Modulleiste, Info am Logo, Glocke, kompakt beim Scrollen"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n43]
+    commits:
+      next: ["c0b659c0"]
+    braucht: [startseite-neu, modul-banner-neu, halten-fenster]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
