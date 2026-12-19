@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.4 – Blatt und Rückmeldung (2026.12.3x7)
+- `<sw-blatt>`: am Desktop als Seitenblatt von rechts, am Handy (bis 640 px oder Attribut `unten`) als Blatt von unten mit Griff zum Wegwischen.
+  Schließen mit ✕, Escape, Tippen daneben oder Wischen (ab 80 px). Der Fokus bleibt im Blatt (Tab läuft im Kreis) und kehrt beim Schließen zum auslösenden Knopf zurück. Ereignis `sw-schliessen`.
+- `<sw-speichern-leiste>`: erscheint bei ungespeicherten Änderungen („2 Änderungen nicht gespeichert“, am Handy kurz „2 Änderungen“) mit Verwerfen und Speichern. Ereignisse `sw-verwerfen`, `sw-speichern`.
+- Rückmeldung `rueckmeldung("Gespeichert", { rueckgaengig })`: unten am Rand (Desktop rechts unten), verdeckt keinen Inhalt in der Mitte, verschwindet nach 4 s, optional mit „Rückgängig“.
+- Bild-Tests Desktop dunkel und Handy hell, Bedienung (Tastatur, Wischen, Daneben-Tippen, Zeitablauf) getestet. Sichtbar im Alltag: noch nichts.
+
 ### N1.3 – Bausteine II (2026.12.3x6)
 - `<sw-diagramm>`: Linie (mit Fläche) und Balken, auch nebeneinander oder gestapelt; Achse mit „schönen“ Werten, Beschriftung unter den Punkten.
   Antippen (oder Maus darüber) zeigt die Werte des Tages im Fenster; mit der Tastatur Pfeil links/rechts, Escape schließt. Ereignis `sw-auswahl`. Passt sich der Breite an.

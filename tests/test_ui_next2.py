@@ -221,3 +221,89 @@ def test_ring_zeile_bereich(browser):
     finally:
         ctx.close()
 
+
+
+# ---------------------------------------------------------------- N1.4 Blatt, Rückmeldung, Speichern-Leiste
+
+BLATT = """<sw-wurzel style='min-height:100vh;box-sizing:border-box;display:block;padding:24px'{hell}>
+  <sw-knopf id='auf'>Einstellungen öffnen</sw-knopf>
+  <sw-blatt id='b' titel='Energie einstellen' {offen}>
+    <sw-symbol slot='symbol' name='tune' groesse='28'></sw-symbol>
+    <sw-liste><sw-zeile titel='Ziel Autarkie' unter='Zeigt ✓ im Kopf, wenn erreicht' wert='70 %'></sw-zeile>
+      <sw-zeile titel='Kosten zeigen' unter='mit Preis aus „Stromtarif“'><sw-schalter id='s' slot='ende' an beschriftung='Kosten zeigen'></sw-schalter></sw-zeile>
+      <sw-zeile titel='Zeitraum beim Öffnen' unter='Tag · Woche · Monat · Jahr' wert='Monat'></sw-zeile>
+      <sw-zeile symbol='house' titel='Energiequellen' unter='gemeinsam für alle Module · Haus' oeffnen></sw-zeile></sw-liste>
+    <sw-speichern-leiste id='l' slot='fuss' anzahl='2'></sw-speichern-leiste>
+  </sw-blatt></sw-wurzel>"""
+
+
+@pytest.mark.parametrize("groesse,hell", [("imac", False), ("iphone", True)], ids=["desktop-dunkel", "handy-hell"])
+def test_blatt_bild(browser, tmp_path, groesse, hell):
+    g = U.GROESSEN[groesse]
+    ctx, pg, fehler = _testseite(browser, BLATT.format(hell=" hell" if hell else "", offen="offen"), w=g["width"], h=g["height"], motion="reduce")
+    try:
+        pg.wait_for_timeout(400)
+        assert not fehler, fehler
+        _vergleich(pg, tmp_path, f"n2-blatt-{groesse}-{'hell' if hell else 'dunkel'}")
+    finally:
+        ctx.close()
+
+
+def test_blatt_fokus_escape_und_zurueck(browser):
+    ctx, pg, _ = _testseite(browser, BLATT.format(hell="", offen=""), motion="reduce")
+    try:
+        pg.evaluate("""() => { const b = document.getElementById('b'); window.__z = 0; b.addEventListener('sw-schliessen', () => window.__z++);
+          const k = document.getElementById('auf'); k.shadowRoot.querySelector('button').focus(); b.offen = true; }""")
+        pg.wait_for_timeout(200)
+        drin = """() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+          const b = document.getElementById('b'); let n = a; while (n) { if (n === b) return a.tagName.toLowerCase(); n = n.parentNode || n.host; } return 'DRAUSSEN:' + (a && a.tagName); }"""
+        gesehen = set()
+        for _ in range(12):
+            w = pg.evaluate(drin)
+            assert not w.startswith("DRAUSSEN"), w
+            gesehen.add(w)
+            pg.keyboard.press("Tab")
+        assert {"button", "div"} <= gesehen, gesehen      # Knöpfe und die antippbare Zeile werden erreicht
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(100)
+        assert pg.evaluate("() => [document.getElementById('b').offen, window.__z, document.activeElement.id]") == [False, 1, "auf"]
+    finally:
+        ctx.close()
+
+
+def test_blatt_handy_wischen_und_daneben(browser):
+    g = U.GROESSEN["iphone"]
+    ctx, pg, _ = _testseite(browser, BLATT.format(hell="", offen="offen"), w=g["width"], h=g["height"], motion="reduce")
+    try:
+        pg.wait_for_timeout(200)
+        assert pg.evaluate("() => !!document.getElementById('b').shadowRoot.querySelector('.b.unten .griff')")
+        box = pg.evaluate("() => { const r = document.getElementById('b').shadowRoot.querySelector('.griff').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")
+        pg.mouse.move(*box); pg.mouse.down(); pg.mouse.move(box[0], box[1] + 40, steps=4); pg.mouse.up()
+        assert pg.evaluate("() => document.getElementById('b').offen") is True      # zu wenig gewischt
+        pg.mouse.move(*box); pg.mouse.down(); pg.mouse.move(box[0], box[1] + 140, steps=6); pg.mouse.up()
+        assert pg.evaluate("() => document.getElementById('b').offen") is False
+        pg.evaluate("() => { document.getElementById('b').offen = true; }"); pg.wait_for_timeout(150)
+        pg.mouse.click(20, 20)                                                     # daneben tippen
+        assert pg.evaluate("() => document.getElementById('b').offen") is False
+    finally:
+        ctx.close()
+
+
+def test_speichern_leiste_und_rueckmeldung(browser):
+    ctx, pg, _ = _testseite(browser, "<sw-wurzel><sw-speichern-leiste id='l'></sw-speichern-leiste></sw-wurzel>", motion="reduce")
+    try:
+        r = pg.evaluate("""async () => { const l = document.getElementById('l'); await l.updateComplete;
+          const unsichtbar = getComputedStyle(l).display === 'none'; l.anzahl = 1; await l.updateComplete;
+          const text = l.shadowRoot.querySelector('span').textContent.replace(/\\s+/g, ' '); const log = [];
+          l.addEventListener('sw-speichern', () => log.push('s')); l.addEventListener('sw-verwerfen', () => log.push('v'));
+          for (const k of l.shadowRoot.querySelectorAll('sw-knopf')) { await k.updateComplete; k.shadowRoot.querySelector('button').click(); }
+          let zurueck = 0; const r = window.swNext2.rueckmeldung('Gespeichert', { dauer: 300, rueckgaengig: () => zurueck++ });
+          await r.updateComplete; const an = r.shadowRoot.querySelector('.r').classList.contains('an');
+          r.shadowRoot.querySelector('button').click(); await r.updateComplete;
+          const r2 = window.swNext2.rueckmeldung('Nochmal', { dauer: 300 }); await r2.updateComplete;
+          const gleich = r === r2, ohneKnopf = !r2.shadowRoot.querySelector('button');
+          await new Promise((ok) => setTimeout(ok, 450)); await r2.updateComplete;
+          return { unsichtbar, text, log, an, zurueck, gleich, ohneKnopf, weg: !r2.shadowRoot.querySelector('.r').classList.contains('an') }; }""")
+        assert r == {"unsichtbar": True, "text": "1 Änderung nicht gespeichert", "log": ["v", "s"], "an": True, "zurueck": 1, "gleich": True, "ohneKnopf": True, "weg": True}, r
+    finally:
+        ctx.close()
