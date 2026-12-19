@@ -1668,3 +1668,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next.
+
+  - id: tablet-hausfluss-linien
+    name: "Tablet-Modus – Hausfluss: Linien fehlen bei jedem Neuzeichnen kurz"
+    art: korrektur
+    modul: 19
+    kanal: next
+    versionen: [2026.12.3n44]
+    commits:
+      next: ["4e2dbe03"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Im Hausfluss-Brett des Tablet-Modus verschwinden die Linien bei jeder Aktualisierung kurz.
