@@ -70,7 +70,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Tabelle aus dem Konzept vollständig umgesetzt
 - [x] **N2.6 Suche** (M) – ⌘K / Strg+K, am Handy im „⋯“; findet Module, Reiter, Einstellungen, Sensoren (Messwerk „genutzt in“)  
   _Fertig, wenn:_ Suche findet jede Einstellungszeile
-- [ ] **N2.7 Befehle** (M) – Befehlslisten je Modul; Muster für Uhrzeit, Prozent, Ziffern; Bestätigung mit Zeitraum/Kosten  
+- [x] **N2.7 Befehle** (M) – Befehlslisten je Modul; Muster für Uhrzeit, Prozent, Ziffern; Bestätigung mit Zeitraum/Kosten  
   _Fertig, wenn:_ „Auto bis 7 Uhr laden“, „Ich bin weg“, „Warmwasser jetzt“ funktionieren
 
 > **H2 · Vorschau nach N2.7: Bilder und Bildfolgen von Rahmen, Glocke, Ruhigem Modus und Suche**

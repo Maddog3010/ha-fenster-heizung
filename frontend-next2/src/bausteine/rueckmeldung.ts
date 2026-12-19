@@ -40,8 +40,9 @@ export class SwRueckmeldung extends LitElement {
 define("sw-rueckmeldung", SwRueckmeldung);
 
 /** Eine gemeinsame Rückmeldung je Wurzel (oder Dokument). */
-export function rueckmeldung(text: string, o: RueckmeldungOptionen = {}, ort: Element | null = null): SwRueckmeldung {
-  const ziel = ort?.closest?.("sw-wurzel") || document.querySelector("sw-wurzel") || document.body;
+export function rueckmeldung(text: string, o: RueckmeldungOptionen = {}, ort: Element | ShadowRoot | null = null): SwRueckmeldung {
+  /* eine Schatten-Wurzel (z. B. die des Panels) trägt die Tokens selbst – dort hinein, sonst zur nächsten <sw-wurzel> */
+  const ziel: Element | ShadowRoot = (ort instanceof ShadowRoot ? ort : null) || (ort as Element | null)?.closest?.("sw-wurzel") || document.querySelector("sw-wurzel") || document.body;
   let r = ziel.querySelector(":scope > sw-rueckmeldung") as SwRueckmeldung | null;
   if (!r) { r = document.createElement("sw-rueckmeldung") as SwRueckmeldung; ziel.append(r); }
   r.zeige(text, o);

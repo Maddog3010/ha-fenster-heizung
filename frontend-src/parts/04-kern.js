@@ -226,14 +226,96 @@ class FensterHeizungPanel extends HTMLElement {
     const S = [["Einstellungen", "einstellungen alle bereiche", "mdst", "tune", "sliders", adm], ["Store", "store integrationen dienste", "igopen", "store", "puzzle", adm], ["Labs", "labs experimentell", "labopen", "labs", "flask", adm],
       ["Sponsor-Lounge", "sponsor lounge max", "spnopen", "crown", "heart", true], ["Alle Module", "alle module übersicht", "mdrall", "modules", "puzzle", true], ["Tablet-Modus", "tablet wand vollbild kiosk", "tmopen", "tablet", "tablet", true]];
     const seiten = S.filter((x) => x[5] && (!w.length || passt(x[0] + " " + x[1]))).map(([t, , act, g, fb]) => ({ text: t, unter: "Seite", symbol: gx(g, fb), act, k: "", seite: act !== "tmopen" }));
-    if (!w.length) return [{ titel: "Module", treffer: mods.slice(0, 8) }, { titel: "Seiten", treffer: seiten }];
+    let BF = []; try { BF = this._n2Befehle(); } catch (_) { BF = []; }
+    if (!w.length) return [{ titel: "Befehle – zum Beispiel", treffer: BF.filter((c) => c.beispiel).map((c) => ({ text: `„${c.beispiel}“`, unter: "eintippen und Enter", symbol: c.symbol, act: "n2bsp", k: c.beispiel })) }, { titel: "Module", treffer: mods.slice(0, 8) }, { titel: "Seiten", treffer: seiten }];
+    const mname = (id) => (list.find((m) => m.id === id) || {}).name || "";
+    const befehle = BF.map((c) => { let p = null; try { p = c.passt(q); } catch (_) { p = null; } return p ? { text: c.titel(p), unter: "Befehl · " + mname(c.modul), symbol: c.symbol, act: "n2befehl", k: JSON.stringify({ id: c.id, p }) } : null; }).filter(Boolean);
     let R = []; try { R = JSON.parse(localStorage.getItem("sw_n2_reiter") || "[]"); } catch (_) { R = []; }
     const reiter = R.filter((r) => list.some((m) => m.id === r.m) && passt(`${r.text} ${(list.find((m) => m.id === r.m) || {}).name || ""}`) && w.some((x) => N(r.text).includes(x))).slice(0, 8)   /* mindestens ein Wort im Reiternamen, sonst listet „batterie“ alle Reiter des Batteriemoduls */
       .map((r) => { const m = list.find((x) => x.id === r.m); return { text: r.text, unter: `Reiter in ${m.name}`, symbol: msym(m), act: "n2reiter", k: JSON.stringify(r) }; });
     const ein = this._stFind(q).map((e) => { const v = this._stVal(e); return { text: e.t, unter: [String(e.p || "").replace(/&amp;/g, "&"), v && v !== "–" ? v : ""].filter(Boolean).join(" · "), symbol: ic("sliders", 18), act: "n2st", k: e.id }; });
     const D = this._mwD, mn = (D && D.mods) || {};
     const sens = this._mwFind(q).map((t) => ({ text: t.n, unter: [t.ents.map((e) => this._wzName(e)).join(", "), (t.uses || []).length ? "genutzt in " + [...new Set(t.uses.map((u) => mn[u.m] || "Modul " + u.m))].join(", ") : ""].filter(Boolean).join(" · "), symbol: ic(this._mwIcon(t.g), 18), act: "mdmwd", k: t.id }));
-    return [{ titel: "Module", treffer: mods.slice(0, 5) }, { titel: "Seiten", treffer: seiten }, { titel: "Reiter", treffer: reiter }, { titel: "Einstellungen", treffer: ein.slice(0, 8) }, { titel: "Sensoren", treffer: sens.slice(0, 6) }];
+    return [{ titel: "Befehle", treffer: befehle }, { titel: "Module", treffer: mods.slice(0, 5) }, { titel: "Seiten", treffer: seiten }, { titel: "Reiter", treffer: reiter }, { titel: "Einstellungen", treffer: ein.slice(0, 8) }, { titel: "Sensoren", treffer: sens.slice(0, 6) }];
+  }
+  /* next2 N2.7: Befehle je Modul – feste Muster (Uhrzeit, Prozent, Zahl), Bestätigung mit Zeitraum und Kosten */
+  _n2Befehle() {
+    const B = globalThis.swNext2 && globalThis.swNext2.befehle; if (!B) return [];
+    const list = this._mdList(), has = (id) => list.some((m) => m.id === id), adm = this._admin(), C = [];
+    const sym = (g, fb) => this._gx(g, 28) || ic(fb, 22), ws = (msg) => this._hass.callWS(msg);
+    const uhr = (iso) => { const d = new Date(iso); return d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"; };
+    const hm = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const wb = has("ev") ? this._wbSnap() : null;
+    if (adm && wb && wb.cfg && wb.cfg.enabled) {
+      const lad = ["auto", "wagen", "fahrzeug", "lad", "e-auto"];
+      C.push({ id: "ev_bis", modul: "ev", symbol: sym("car", "car"), knopf: "Laden planen", beispiel: "Auto bis 7 Uhr laden",
+        passt: (t) => { const at = B.uhrzeit(t); return at && B.enthaelt(t, lad) && B.enthaelt(t, ["bis", "um", "fertig", "lad"]) ? { at, soc: B.prozent(t) } : null; },
+        titel: (p) => `Auto bis ${p.at} Uhr laden${p.soc ? ` auf ${p.soc} %` : ""}`,
+        vorschau: async (p) => {
+          const r = await ws({ type: "fenster_heizung/wb_once", at: p.at, dry: true, ...(p.soc ? { soc: p.soc } : {}) }), P = r.plan || {};
+          const z = [["Abfahrt", uhr(r.at)], ["Ziel", `${r.soc} %${P.soc != null ? ` (jetzt ${num(P.soc, 0)} %)` : ""}`]];
+          if (!P.ok) return { zeilen: z, hinweis: P.why === "soc" ? "Der Ladestand des Autos ist gerade unbekannt. Zeitraum und Kosten rechnet die Regelung, sobald er bekannt ist." : "Ohne Preis- und Solarprognose lädt die Regelung rechtzeitig vor der Abfahrt." };
+          const T = r.t || [], sm = r.slot_min || 60, f = (i) => new Date(T[i]);
+          const fenster = (P.wins || []).map((w) => `${hm(f(w.s))}–${hm(new Date(f(w.e - 1).getTime() + sm * 60000))}`);
+          const kwh = (P.wins || []).reduce((a, w) => a + w.kwh, 0), eur = (P.wins || []).reduce((a, w) => a + w.cost, 0), sonne = kwh ? Math.round((P.wins || []).reduce((a, w) => a + w.kwh * w.share, 0) / kwh) : 0;
+          z.push(["Benötigt", `${num(P.need, 1)} kWh`], ["Zeitraum", fenster.length ? fenster.join(", ") : "keine Ladung nötig"], ["Kosten", `≈ ${num(eur, 2)} €${kwh ? ` · ${sonne} % Sonne` : ""}`]);
+          return { zeilen: z, hinweis: P.left > 0.5 ? `Bis ${p.at} Uhr fehlen voraussichtlich ${num(P.left, 1)} kWh – das Ziel wird eventuell nicht ganz erreicht.` : "Gilt einmal; danach lädt das Auto wieder nach deinen Einstellungen." };
+        },
+        aus: async (p) => { await ws({ type: "fenster_heizung/wb_once", at: p.at, ...(p.soc ? { soc: p.soc } : {}) }); this._n2WbNeu(); return `Geplant: Auto bis ${p.at} Uhr geladen`; },
+        zurueck: async () => { await ws({ type: "fenster_heizung/wb_once", off: true }); this._n2WbNeu(); } });
+      const quick = (id, kind, titel, woerter, zeilen, beispiel) => C.push({ id, modul: "ev", symbol: sym("car", "car"), knopf: "Starten", beispiel,
+        passt: (t) => (B.enthaelt(t, lad) && woerter(t) && !B.uhrzeit(t) ? {} : null), titel: () => titel, vorschau: async () => ({ zeilen, hinweis: "Endet von selbst; „Schnellstart beenden“ hält ihn früher an." }),
+        aus: async () => { await ws({ type: "fenster_heizung/wb_quick", kind }); this._n2WbNeu(); return titel; },
+        zurueck: kind ? async () => { await ws({ type: "fenster_heizung/wb_quick", kind: "" }); this._n2WbNeu(); } : null });
+      quick("ev_voll", "goal", "Auto jetzt voll laden", (t) => B.enthaelt(t, ["voll", "jetzt", "sofort"]) && !B.enthaelt(t, ["stunde", "sonne"]), [["Was", "sofort mit voller Leistung"], ["Bis", "zum Ladeziel"]], "Auto jetzt voll laden");
+      quick("ev_h1", "h1", "Auto 1 Stunde voll laden", (t) => B.enthaelt(t, ["stunde"]), [["Was", "sofort mit voller Leistung"], ["Dauer", "1 Stunde"]]);
+      quick("ev_sonne", "sun", "Auto heute nur mit Sonne laden", (t) => B.enthaelt(t, ["sonne", "solar", "pv"]), [["Was", "nur mit Solarüberschuss"], ["Bis", "heute 23:59 Uhr"]]);
+      quick("ev_stopp", "", "Schnellstart beenden", (t) => B.enthaelt(t, ["stopp", "stop", "beend", "abbrech", "halt"]), [["Was", "zurück zur normalen Regelung"]]);
+    }
+    if (adm && this._presOk && this._presOk()) {
+      const p0 = this._pres();
+      C.push({ id: "weg", modul: "fh", symbol: sym("door", "door"), knopf: "Abwesend", beispiel: "Ich bin weg",
+        passt: (t) => (B.enthaelt(t, [["bin weg"], ["abwesend"], ["ich geh"], ["wir gehen"], ["wir sind weg"]].flat()) ? {} : null),
+        titel: () => "Ich bin weg", vorschau: async () => ({ zeilen: [["Räume", `auf ${num(p0.temp, 1)} °C abgesenkt`], ["Bis", "du wieder da bist"], ...(p0.preheat ? [["Vorheizen", "vor der Rückkehr, wenn sie bekannt ist"]] : [])] }),
+        aus: async () => { this._n2PresVor = this._pres().mode; this._presSend({ mode: "away" }); this._render(); return "Abwesend: Räume werden abgesenkt"; },
+        zurueck: async () => { this._presSend({ mode: this._n2PresVor || "home" }); this._render(); } });
+      C.push({ id: "da", modul: "fh", symbol: sym("house", "home"), knopf: "Zu Hause",
+        passt: (t) => (B.enthaelt(t, [["bin da"], ["wieder da"], ["zu hause"], ["zuhause"], ["bin zuruck"], ["sind da"]].flat()) ? {} : null),
+        titel: () => "Ich bin wieder da", vorschau: async () => ({ zeilen: [["Räume", "zurück zum normalen Heizplan"]] }),
+        aus: async () => { this._n2PresVor = this._pres().mode; this._presSend({ mode: "home" }); this._render(); return "Zu Hause: normaler Heizplan"; },
+        zurueck: async () => { this._presSend({ mode: this._n2PresVor || "away" }); this._render(); } });
+    }
+    if (adm && has("ww")) {
+      const W = this._mdState().ww || {}, wasser = ["warmwasser", "wasser", "speicher", "boiler", "dusch"];
+      const cmd = async (c, v) => { const r = await ws({ type: "fenster_heizung/wasser_cmd", cmd: c, value: v }); this._mdT = null; this._mdApply(r); this._render(); };
+      C.push({ id: "ww_jetzt", modul: "ww", symbol: sym("boiler", "drop"), knopf: "Aufheizen", beispiel: "Warmwasser jetzt",
+        passt: (t) => (B.enthaelt(t, wasser) && B.enthaelt(t, ["jetzt", "sofort", "aufheiz", "heiz", "boost", "warm machen", "mach"]) ? {} : null),
+        titel: () => "Warmwasser jetzt aufheizen", vorschau: async () => ({ zeilen: [["Ziel", `einmal auf ${num((W.leg || {}).temp || 60, 0)} °C`], ["Danach", "wieder nach Plan"]], hinweis: "Dauer und Kosten hängen vom Speicher und vom Wärmeerzeuger ab." }),
+        aus: async () => { await cmd("boost", true); return "Warmwasser wird aufgeheizt"; }, zurueck: async () => { await cmd("boost", false); } });
+      C.push({ id: "ww_zirk", modul: "ww", symbol: sym("boiler", "drop"), knopf: "Starten",
+        passt: (t) => (B.enthaelt(t, ["zirkulation", "pumpe"]) ? {} : null), titel: () => "Zirkulation 5 Minuten",
+        vorschau: async () => ({ zeilen: [["Was", "Zirkulationspumpe läuft 5 Minuten"]] }), aus: async () => { await cmd("circ5", true); return "Zirkulationspumpe läuft 5 Minuten"; }, zurueck: async () => { await cmd("circ5", false); } });
+    }
+    return C;
+  }
+  _n2WbNeu() { try { this._wbLoad(true); } catch (_) { /* egal */ } }
+  async _n2Befehl(k) {
+    let x = null; try { x = JSON.parse(k); } catch (_) { return; }
+    const c = this._n2Befehle().find((y) => y.id === x.id), el = this.shadowRoot && this.shadowRoot.querySelector("sw-befehl");
+    if (!c || !el) { this._toast("Dieser Befehl ist gerade nicht verfügbar"); return; }
+    const p = x.p || {}, basis = { titel: c.titel(p), symbol: c.symbol, knopf: c.knopf, zeilen: [] };
+    el.daten = { ...basis, laedt: true }; el.laeuft = false; el.offen = true;
+    el.onausfuehren = async () => {
+      el.laeuft = true;
+      try {
+        const t = await c.aus(p);
+        el.offen = false; el.laeuft = false;
+        const rm = globalThis.swNext2 && globalThis.swNext2.rueckmeldung;
+        if (rm) rm(t, { art: "gut", rueckgaengig: c.zurueck ? () => { c.zurueck(p).then(() => this._toast("Rückgängig gemacht")).catch(() => this._toast("Rückgängig ging nicht")); } : undefined }, this.shadowRoot); else this._toast(t);
+      } catch (e) { el.laeuft = false; el.daten = { ...el.daten, fehler: "Das hat nicht geklappt: " + ((e && e.message) || e) }; }
+    };
+    try { el.daten = { ...basis, ...(await c.vorschau(p)) }; }
+    catch (e) { el.daten = { ...basis, zeilen: [], fehler: "Vorschau nicht möglich: " + ((e && e.message) || e), gesperrt: false }; }
   }
   /* Reiter der Module lernen: nach jedem Zeichnen die Reiter der offenen Modulseite merken (für die Suche) */
   _n2ReiterLernen() {
@@ -249,6 +331,8 @@ class FensterHeizungPanel extends HTMLElement {
   }
   _n2ZAct(a, k) {
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
+    if (a === "n2befehl") { this._n2Befehl(k); return true; }
+    if (a === "n2bsp") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(k); return true; }
     if (a === "n2st") { this._igOpen = this._ortOpen = this._labOpen = this._loOpen = false; this._mrAllOpen = false; this._stGo(k); return true; }
     if (a === "n2reiter") {
       let r = null; try { r = JSON.parse(k); } catch (_) { return true; }

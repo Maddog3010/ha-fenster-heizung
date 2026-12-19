@@ -92,7 +92,7 @@ export class SwSuche extends LitElement {
     return html`<div class="hg" @click=${() => this.zu()}></div>
       <div class="f" role="dialog" aria-modal="true" aria-label="Suche">
         <div class="k"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="text" .value=${this.q} placeholder="Module, Einstellungen, Sensoren …" aria-label="Suchen" autocomplete="off" enterkeyhint="search"
+          <input type="text" .value=${this.q} placeholder="Suchen oder Befehl … z. B. „Auto bis 7 Uhr laden“" aria-label="Suchen" autocomplete="off" enterkeyhint="search"
             role="combobox" aria-expanded="true" aria-controls="ergebnis" aria-activedescendant=${alle.length ? `t${this.wahl}` : ""}
             @input=${(e: Event) => { this.q = (e.target as HTMLInputElement).value; this.wahl = 0; }} @keydown=${(e: KeyboardEvent) => this.taste(e, alle)}>
           <button @click=${() => this.zu()}>Esc</button></div>

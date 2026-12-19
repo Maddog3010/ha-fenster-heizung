@@ -157,7 +157,7 @@ export class SwKopf extends LitElement {
       <div class="t">${d.symbol ? html`<span class="s" aria-hidden="true">${unsafeHTML(d.symbol)}</span>` : nothing}<div><b>${d.titel}</b>${d.unter ? html`<small>${d.unter}</small>` : nothing}</div></div>
       <button class="such" @click=${() => this.geh("n2suche", "", true)} aria-label="Suchen (Strg+K)">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        Suchen …<kbd>Strg K</kbd></button>
+        Suchen oder Befehl …<kbd>Strg K</kbd></button>
       <div class="r">
         ${d.aktionen.map((a) => html`<button class="akt ${a.haupt ? "haupt" : ""}" @click=${() => this.geh(a.act, a.k || "")}>${a.text}</button>`)}
         ${d.chip ? html`<button class="chip" @click=${() => this.geh(d.chip!.act, d.chip!.k)} title="Jetzt neu laden">↻ ${d.chip.text}</button>` : nothing}

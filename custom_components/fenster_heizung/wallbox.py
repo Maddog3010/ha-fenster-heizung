@@ -30,7 +30,7 @@ from .wallbox_calc import (
 )
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
 from .wallbox_plan import (
-    add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, est_add, est_set, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
+    add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, einmal_gueltig, est_add, est_set, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
     stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days,
 )
 
@@ -175,6 +175,7 @@ class WallboxManager:
         self._last_veh = ""  # zuletzt erkanntes Fahrzeug (für die Anzeige nach dem Abstecken)
         self._cal: dict[str, tuple[float, list[dict[str, Any]]]] = {}  # Kalender-Termine je Kalender (5 Minuten zwischengespeichert)
         self._cal_said = ""
+        self._once: dict[str, Any] | None = None  # next2 N2.7: „Auto bis 7 Uhr laden“ – einmalige Abfahrt {"at": ISO, "soc": %}
         self._who_seen = False
         self._calm_until = 0.0  # kurz nach einer verspäteten Bestätigung nicht „von Hand umgestellt“ melden
         self._cmd_note_ts = 0.0  # letzte Handy-Meldung „Wallbox reagiert nicht“
@@ -828,6 +829,12 @@ class WallboxManager:
                 if key != self._cal_said:
                     self._cal_said = key
                     self._add(f"Abfahrt aus dem Kalender: „{trip['msg'] or 'Termin'}“, losfahren {trip['at'].strftime('%d.%m. %H:%M')} Uhr, Ziel {trip['soc']} %.")
+        if self._once is not None:  # einmalige Abfahrt aus einem Befehl: gilt vor Kalender und fester Abfahrt, bis sie vorbei ist
+            if not einmal_gueltig(self._once, dt_util.now()):
+                self._once = None
+            else:
+                at = self._once["at"]
+                cfg = {**cfg, "planOn": True, "planSoc": self._once["soc"], "planTime": datetime.fromisoformat(at).strftime("%H:%M"), "planAt": at, "planDays": "all", "planOnce": dict(self._once)}
         w = cfg["wbx"]
         if (w["kind"] == "ha" and not w["ent"].get("phase")) or w["kind"] == "keba":
             cfg = {**cfg, "ph": "1" if w["ph"] == 1 else "3"}  # diese Wallbox kann die Phasen nicht umschalten
@@ -1247,7 +1254,7 @@ class WallboxManager:
         v = self.cur_vehicle()
         own = bool(who and who.get("kind") == "vehicle" and (who.get("dep") or {}).get("on"))
         base = {"veh": v["name"] if v else "", "vid": v["id"] if v else "", "own": own, "est": self.veh_est(v) is not None, "target": cfg["planSoc"], "until": cfg["planTime"],
-                "days": cfg["planDays"], "strat": cfg["planStrat"], "cap": cfg["cap"], "cal": cfg.get("planCal")}
+                "days": cfg["planDays"], "strat": cfg["planStrat"], "cap": cfg["cap"], "cal": cfg.get("planCal"), "once": cfg.get("planOnce")}
         soc = self._soc()
         if soc is None:
             return {"ok": False, "why": "soc", **base}
@@ -1393,6 +1400,35 @@ class WallboxManager:
         elif self._quick:
             self._quick = None
             self._add("Schnellstart gestoppt.")
+        self._hold_until = 0.0
+        await self._tick(None)
+        return self.snapshot()
+
+    async def async_once(self, at: str = "", soc: int | None = None, dry: bool = False, off: bool = False) -> dict[str, Any]:
+        """next2 N2.7: einmalige Abfahrt („Auto bis 7 Uhr laden“). dry = nur rechnen (Bestätigung mit Zeitraum und Kosten), off = aufheben."""
+        if off:
+            if self._once is not None:
+                self._once = None
+                self._add("Einmalige Abfahrt aufgehoben.")
+            self._hold_until = 0.0
+            await self._tick(None)
+            return self.snapshot()
+        now = dt_util.now()
+        ziel = deadline(now, at)
+        neu = {"at": ziel.isoformat(timespec="minutes"), "soc": int(max(10, min(100, soc if soc is not None else self.cfg["planSoc"])))}
+        if dry:
+            alt = self._once
+            self._once = neu
+            try:
+                await self.forecast()
+                pv = self.plan_view()
+            finally:
+                self._once = alt
+            slots = self._slots or []
+            return {"plan": pv, **neu, "enabled": bool(self.cfg["enabled"]), "t": [x["t"].isoformat(timespec="minutes") for x in slots],
+                    "slot_min": round(slots[0]["h"] * 60) if slots else 60}   # Ladefenster: plan.wins[].s/.e zeigen auf diese Zeiten
+        self._once = neu
+        self._add(f"Einmal laden: bis {ziel.strftime('%d.%m. %H:%M')} Uhr auf {neu['soc']} %.")
         self._hold_until = 0.0
         await self._tick(None)
         return self.snapshot()
@@ -1599,7 +1635,7 @@ class WallboxManager:
             "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50], "known": known_names(),
             "who": self.who, "soc": self._soc(), "plan": {"due": due[0], "need_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None},
             "hold": max(0, int(self._hold_until - time.time())),
-            "quick": {"k": self._quick["k"], "until": self._quick["until"]} if self._quick else None, "guard": self.guard,
+            "quick": {"k": self._quick["k"], "until": self._quick["until"]} if self._quick else None, "guard": self.guard, "once": self._once,
             "veh": (self.cur_vehicle() or {}).get("id") or "", "socs": {v["id"]: self.veh_soc(v) for v in self.cfg["vehicles"]},
             "est": {v["id"]: self.veh_est(v) for v in self.cfg["vehicles"] if self.veh_est(v)},
             "price": self._price_view(), "eff": self._eff_view(),

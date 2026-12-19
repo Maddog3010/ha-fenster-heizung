@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.7 – Befehle (2026.12.3x17)
+- In der Suche lassen sich Befehle eintippen; Enter öffnet eine Bestätigung im Blatt, „Ausführen“ führt aus, die Rückmeldung bietet „Rückgängig“.
+- E-Auto: „Auto bis 7 Uhr laden“ (auch „bis 6:30 auf 90 %“, „bis halb 8“) – Bestätigung mit Abfahrt, Ziel, benötigten kWh, Ladezeiten, Kosten und Sonnenanteil aus der echten Ladeplanung. Dazu „Auto jetzt voll laden“, „Auto 1 Stunde laden“, „Auto nur mit Sonne“, „Laden stoppen“.
+- Anwesenheit: „Ich bin weg“, „Ich bin wieder da“. Warmwasser: „Warmwasser jetzt“, „Zirkulation“.
+- Muster für Uhrzeit (7 Uhr, 7:30, halb 8, viertel vor 7), Prozent und Zahlen; Befehle nur für eingeschaltete Module und Administratoren. Ohne Eingabe zeigt die Suche Beispiele.
+- Backend Modul 8: einmalige Abfahrt (`fenster_heizung/wb_once`) – gilt vor Kalender und fester Abfahrt, verfällt danach; „nur rechnen“ für die Bestätigung, ohne zu speichern. Liegt nur im Speicher (nach einem Neustart gilt wieder die normale Abfahrt).
+- Die Rückmeldung kann jetzt auch im Panel selbst erscheinen (mit dessen Farben).
+
 ### N2.6 – Suche (2026.12.3x16)
 - Strg+K / ⌘K oder „Suchen …“ im Kopf öffnet die Suche, am Handy über „⋯“ › Suchen (ganze Seite). Pfeiltasten, Enter, Escape.
 - Findet Module (Treffer im Namen zuerst), Seiten (Einstellungen, Store, Labs, Lounge, Alle Module, Tablet-Modus), Reiter der Module, Einstellungen mit aktuellem Wert und Sensoren aus dem Messwerk mit „genutzt in …“.

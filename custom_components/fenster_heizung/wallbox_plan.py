@@ -73,6 +73,22 @@ def deadline(now: datetime, until: str) -> datetime:
     return dl
 
 
+def einmal_gueltig(once: dict[str, Any] | None, now: datetime) -> bool:
+    """next2 N2.7: Eine einmalige Abfahrt gilt, bis ihr Zeitpunkt vorbei ist."""
+    if not once or not once.get("at"):
+        return False
+    try:
+        at = datetime.fromisoformat(str(once["at"]))
+    except ValueError:
+        return False
+    if at.tzinfo and now.tzinfo:
+        at = at.astimezone(now.tzinfo)
+    elif at.tzinfo or now.tzinfo:
+        at = at.replace(tzinfo=None)
+        now = now.replace(tzinfo=None)
+    return at > now
+
+
 def _cost(slots: list[dict[str, Any]], sel: dict[int, float]) -> dict[str, float]:
     kwh = pv = cost = 0.0
     for i, e in sel.items():

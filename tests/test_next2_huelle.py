@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N2.6"
+    assert pg.evaluate("() => swNext2.stufe") == "N2.7"
     assert not fehler, fehler
     ctx.close()
 
@@ -418,7 +418,7 @@ def test_suche_tastatur_und_module(browser):
     ctx, pg, fehler = _seite(browser)
     pg.keyboard.press("Control+k"); pg.wait_for_timeout(200)
     t = _treffer(pg)
-    assert t[0] == "# Module" and t[1].startswith("Heute") and "# Seiten" in t
+    assert t[0] == "# Befehle – zum Beispiel" and "# Module" in t and t[t.index("# Module") + 1].startswith("Heute") and "# Seiten" in t
     pg.keyboard.type("waerme"); pg.wait_for_timeout(150)
     assert _treffer(pg)[1].startswith("Wärmepumpe"), "Umlaute: „waerme“ findet „Wärme…“"
     pg.keyboard.press("Enter"); pg.wait_for_timeout(250)
@@ -480,4 +480,103 @@ def test_suche_am_handy_im_mehr_menue(browser):
     assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.mrmore2 .mrmk span')].map((s) => s.textContent)")[0] == "Suchen"
     pg.evaluate("() => el.shadowRoot.querySelector('.mrmore2 [data-act=n2suche]').click()"); pg.wait_for_timeout(250)
     assert pg.evaluate(f"() => [{SUCHE}.offen, {SUCHE}.shadowRoot.querySelector('.f').getBoundingClientRect().width]") == [True, 390]
+    ctx.close()
+
+
+# ---------------------------------------------------------------- N2.7 Befehle
+BEFEHL_MOCK = """() => {
+  el._wbD = { snap: { cfg: { enabled: true, planSoc: 80 } }, ts: Date.now() + 1e9 };
+  el._cfg.presence = { mode: 'home', temp: 16, people: [], preheat: true, persons: [] };
+  el._presSend = (p) => { window.__pres.push(p.mode); el._cfg.presence.mode = p.mode; };
+  window.__pres = []; window.__calls = [];
+  const T = []; const t0 = new Date('2026-12-19T20:00:00+01:00').getTime(); for (let i = 0; i < 24; i++) T.push(new Date(t0 + i * 3600e3).toISOString());
+  const orig = el._hass.callWS.bind(el._hass);
+  el._hass.callWS = async (m) => { window.__calls.push(m);
+    if (m.type === 'fenster_heizung/wb_once' && m.dry) return { at: '2026-12-20T07:00+01:00', soc: m.soc || 80, t: T, slot_min: 60, enabled: true,
+      plan: { ok: true, soc: 42, need: 15.2, left: 0, wins: [{ s: 6, e: 9, kwh: 11.2, share: 0, cost: 2.46 }, { s: 10, e: 11, kwh: 4.0, share: 50, cost: 0.92 }] } };
+    if (/wb_once|wb_quick|wb_get/.test(m.type)) return { cfg: { enabled: true } };
+    if (m.type === 'fenster_heizung/wasser_cmd') return null;
+    return orig(m); };
+}"""
+BF = "el.shadowRoot.querySelector('sw-befehl')"
+
+
+def test_befehl_muster(browser):
+    ctx, pg, fehler = _seite(browser)
+    r = pg.evaluate("""() => { const B = swNext2.befehle;
+      return [['7 Uhr', '7:30', '07.30 Uhr', '19 uhr 30', 'halb 8', 'viertel nach 6', 'viertel vor 7', 'um 6h', '25 Uhr', 'morgen'].map(B.uhrzeit),
+              ['auf 90 %', '80%', '70 prozent', 'auf 85', 'auf 7 uhr', '5 %'].map(B.prozent),
+              ['5 minuten', 'eine stunde', 'zwei'].map(B.zahl),
+              [B.enthaelt('Auto bis 7 laden', ['auto'], ['lad']), B.enthaelt('Wärmepumpe', ['warme']), B.enthaelt('ich bin weg', ['bin weg']), B.enthaelt('auto', ['lad'])]]; }""")
+    assert r[0] == ["07:00", "07:30", "07:30", "19:30", "07:30", "06:15", "06:45", "06:00", None, None]
+    assert r[1] == [90, 80, 70, 85, None, None]
+    assert r[2] == [5, 1, 2]
+    assert r[3] == [True, True, True, False]
+    ctx.close()
+
+
+def _befehl(pg, text):
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type(text); pg.wait_for_timeout(150)
+    t = _treffer(pg)
+    assert t[0] == "# Befehle", t
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+    return t[1]
+
+
+def _ausfuehren(pg):
+    pg.evaluate(f"() => {BF}.shadowRoot.querySelectorAll('sw-knopf')[1].click()"); pg.wait_for_timeout(400)
+
+
+def _zeilen(pg):
+    return pg.evaluate(f"() => [...{BF}.shadowRoot.querySelectorAll('.z span, .z b')].map((x) => x.textContent)")
+
+
+def test_befehl_auto_bis_7_uhr(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(BEFEHL_MOCK)
+    assert _befehl(pg, "auto bis 7 uhr laden auf 90 %").startswith("Auto bis 07:00 Uhr laden auf 90 % | Befehl · ")
+    z = _zeilen(pg)
+    assert z[:2] == ["Abfahrt", "So., 20.12. 07:00 Uhr"] and "Zeitraum" in z and z[z.index("Zeitraum") + 1] == "02:00–05:00, 06:00–07:00"
+    assert z[z.index("Kosten") + 1] == "≈ 3,38 € · 13 % Sonne"
+    _ausfuehren(pg)
+    calls = [c for c in pg.evaluate("() => window.__calls") if c["type"] == "fenster_heizung/wb_once"]
+    assert calls == [{"type": "fenster_heizung/wb_once", "at": "07:00", "dry": True, "soc": 90}, {"type": "fenster_heizung/wb_once", "at": "07:00", "soc": 90}]
+    assert pg.evaluate(f"() => {BF}.offen") is False
+    # Rückgängig in der Rückmeldung hebt die Abfahrt wieder auf
+    pg.evaluate("() => el.shadowRoot.querySelector('sw-rueckmeldung').shadowRoot.querySelector('button').click()"); pg.wait_for_timeout(300)
+    assert {"type": "fenster_heizung/wb_once", "off": True} in pg.evaluate("() => window.__calls")
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_befehl_ich_bin_weg_und_zurueck(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(BEFEHL_MOCK)
+    assert _befehl(pg, "ich bin weg").startswith("Ich bin weg")
+    assert _zeilen(pg)[:2] == ["Räume", "auf 16,0 °C abgesenkt"]
+    _ausfuehren(pg)
+    assert pg.evaluate("() => window.__pres") == ["away"]
+    pg.evaluate("() => el.shadowRoot.querySelector('sw-rueckmeldung').shadowRoot.querySelector('button').click()"); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => window.__pres") == ["away", "home"]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_befehl_warmwasser_jetzt(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(BEFEHL_MOCK)
+    assert _befehl(pg, "warmwasser jetzt").startswith("Warmwasser jetzt aufheizen")
+    _ausfuehren(pg)
+    assert {"type": "fenster_heizung/wasser_cmd", "cmd": "boost", "value": True} in pg.evaluate("() => window.__calls")
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_befehle_nur_wenn_moeglich(browser):
+    ctx, pg, fehler = _seite(browser)
+    # ohne eingeschaltete Wallbox kein Auto-Befehl, ohne Admin gar keiner
+    pg.evaluate("() => { el._wbD = { snap: { cfg: { enabled: false } }, ts: Date.now() + 1e9 }; }")
+    assert "ev_bis" not in pg.evaluate("() => el._n2Befehle().map((c) => c.id)")
+    pg.evaluate("() => { el._admin = () => false; }")
+    assert pg.evaluate("() => el._n2Befehle().length") == 0
     ctx.close()
