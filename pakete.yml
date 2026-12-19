@@ -1716,3 +1716,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Das Halten-Fenster erscheint am linken Rand statt unter dem Modul; Namen in der Leiste werden mit Silbentrennung umbrochen.
+
+  - id: banner-ueber-inhalt
+    name: "Banner – Chips und Bilder aus dem Modul liegen beim Scrollen nicht mehr darüber"
+    art: korrektur
+    modul: 0
+    kanal: next
+    versionen: [2026.12.3n47]
+    commits:
+      next: ["e69370ed"]
+    braucht: [banner-fenster-pfeile]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: nur-next
+    weglassen: Beim Scrollen schieben sich Chips aus dem Modulkopf über die Modulleiste im Banner.
