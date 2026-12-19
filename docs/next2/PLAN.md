@@ -180,3 +180,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N1.5 | 2026.12.3x8 | n2-daten-schicht | dbcb4e6 |
 | N1.6 | 2026.12.3x9 | n2-fehlergrenze-messung | 6c7ceea |
 | H1 | 2026.12.3x10 | n2-h1-vorschau | d839caf |
+| N2.1 | 2026.12.3x11 | n2-huelle-router | af7d9e4 |
