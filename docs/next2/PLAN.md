@@ -188,3 +188,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N2.6 | 2026.12.3x16 | n2-suche | 7e6ca8e |
 | N2.7 | 2026.12.3x17 | n2-befehle | 390d3ed |
 | H2 | 2026.12.3x17 | n2-h2-vorschau | 52e706c |
+| N3.1 | 2026.12.3x18 | n2-plan-heute | 89f2181 |
