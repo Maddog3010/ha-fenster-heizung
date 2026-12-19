@@ -173,3 +173,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N0.1 | 2026.12.3x1 | n2-zweig-buchfuehrung | ec6c668 |
 | N0.2 | 2026.12.3x2 | n2-werkzeug | 3b99cc6 |
 | N0.3 | 2026.12.3x3 | n2-testgeruest | 95c45cd |
+| N1.1 | 2026.12.3x4 | n2-tokens | 8a41a73 |

@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x3   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x4   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -1852,3 +1852,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket fehlen Bild-Tests und Messwerte, mit denen jeder weitere next2-Schritt geprüft wird."
+
+  - id: n2-tokens
+    name: "next2 N1.1 – Design-Tokens: Farben, Schrift, Abstände, Rundungen, Schatten, Bewegung (dunkel/hell)"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x4]
+    commits:
+      next2: ["8a41a73"]
+    braucht: [n2-werkzeug]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket haben die Bausteine der neuen Oberfläche (N1.2 ff.) keine gemeinsamen Werte."
