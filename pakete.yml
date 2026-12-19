@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x2   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x3   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -1835,3 +1835,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket gibt es keine Grundlage für die Bausteine der neuen Oberfläche (N1 ff.)."
+
+  - id: n2-testgeruest
+    name: "next2 N0.3 – Testgerüst im Browser, Bild-Tests und Ausgangswerte; Handy-Leiste rollt aktives Modul ins Bild"
+    art: technik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x3]
+    commits:
+      next2: ["95c45cd"]
+    braucht: [n2-werkzeug]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket fehlen Bild-Tests und Messwerte, mit denen jeder weitere next2-Schritt geprüft wird."
