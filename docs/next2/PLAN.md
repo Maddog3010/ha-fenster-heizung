@@ -186,3 +186,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N2.4 | 2026.12.3x14 | n2-mitteilungen | d0c435a |
 | N2.5 | 2026.12.3x15 | n2-ruhiger-modus | 2f8e2f0 |
 | N2.6 | 2026.12.3x16 | n2-suche | 7e6ca8e |
+| N2.7 | 2026.12.3x17 | n2-befehle | 390d3ed |
