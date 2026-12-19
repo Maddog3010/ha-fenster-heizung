@@ -60,7 +60,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 - [x] **N2.1 Hülle & Router** (L) – Grundgerüst der neuen Hülle; Seitenwechsel ohne Neuaufbau; alte Module laufen im Inhaltsbereich (Insel)  
   _Fertig, wenn:_ alle Module erreichbar wie vorher
-- [ ] **N2.2 Seitenleiste Desktop** (M) – Heute, Favoriten (mit Meldungspunkt), Alle N; unten Labs, Store, Einstellungen, Sponsor; Logo mit „N“ → Info; einklappbar  
+- [x] **N2.2 Seitenleiste Desktop** (M) – Heute, Favoriten (mit Meldungspunkt), Alle N; unten Labs, Store, Einstellungen, Sponsor; Logo mit „N“ → Info; einklappbar  
   _Fertig, wenn:_ Seitenleiste ab 1024 px, Favoriten synchron mit Banner
 - [ ] **N2.3 Kopf & Handy-Banner** (M) – Schlanker Kopf (Titel, Suche, Wetter-Chip, Glocke, Profil); n51-Banner in die Hülle übernommen; Tablet-Modus und Anpassen ins Profil-Menü  
   _Fertig, wenn:_ Kopf am Desktop ≤ 64 px; Handy wie n51

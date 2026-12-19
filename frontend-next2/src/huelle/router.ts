@@ -1,12 +1,12 @@
 /**
- * next2 N2.1 – Router: jede Seite hat eine eigene Adresse unter dem Panel (…/strom-waerme/m/en), Zurück im Browser
+ * next2 N2.1 – Router: jede Seite hat eine eigene Adresse unter dem Panel (…/strom-waerme/m/en, Start: …/m/st), Zurück im Browser
  * funktioniert, ein Link öffnet direkt die richtige Seite. Home Assistant reicht die Adresse als `route` an das Panel.
  */
-export type Art = "start" | "modul" | "labs" | "lounge" | "ideen" | "ort";
+export type Art = "einstellungen" | "modul" | "labs" | "lounge" | "store" | "ort";
 export interface Seite { art: Art; id?: string }
 export interface Route { prefix: string; path: string }
 
-const ARTEN: Art[] = ["start", "labs", "lounge", "ideen", "ort"];
+const ARTEN: Art[] = ["einstellungen", "labs", "lounge", "store", "ort"];
 const ID = /^[a-z][a-z0-9_]{0,31}$/;
 
 export function seiteAusPfad(path: string | undefined): Seite | null {

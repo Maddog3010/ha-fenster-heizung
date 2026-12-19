@@ -125,20 +125,20 @@ class FensterHeizungPanel extends HTMLElement {
   _n2Seite() {
     if ((this._blOn && this._blOn()) || (this._tmOn && this._tmOn())) return null;
     const a = this._admin();
-    if (this._igOpen && a) return { art: "ideen" };
+    if (this._igOpen && a) return { art: "store" };
     if (this._ortOpen && a) return { art: "ort" };
     if (this._labOpen && a) return { art: "labs" };
-    if (this._stOpen && a) return { art: "start" };
+    if (this._stOpen && a) return { art: "einstellungen" };
     if (this._loOpen) return { art: "lounge" };
     return { art: "modul", id: this._mdActive() };
   }
   _n2Setze(s) {
     if (!s) return false;
     if (s.art === "modul" && !this._mdList().some((m) => m.id === s.id)) return false;   /* unbekanntes oder ausgeschaltetes Modul: bleiben, wo wir sind */
-    if (["ideen", "ort", "labs", "start"].includes(s.art) && !this._admin()) return false;
+    if (["store", "ort", "labs", "einstellungen"].includes(s.art) && !this._admin()) return false;
     this._igOpen = this._ortOpen = this._labOpen = this._stOpen = this._loOpen = false;
     if (s.art === "modul") this._mdActiveSet(s.id);
-    else this[{ ideen: "_igOpen", ort: "_ortOpen", labs: "_labOpen", start: "_stOpen", lounge: "_loOpen" }[s.art]] = true;
+    else this[{ store: "_igOpen", ort: "_ortOpen", labs: "_labOpen", einstellungen: "_stOpen", lounge: "_loOpen" }[s.art]] = true;
     this._edit = false;
     return true;
   }
@@ -159,6 +159,40 @@ class FensterHeizungPanel extends HTMLElement {
     if (!this._n2Ok) { this._n2Ok = erst = true; const s = H.seiteAusPfad(this._route.path); if (s && this._n2Setze(s)) { H.router.aktuell = s; setTimeout(() => this._render(), 0); return; } }   /* Link mit Seite: erst nach dem Laden möglich */
     const s = this._n2Seite();
     if (s) H.router.melde(this._route.prefix, s, erst);
+  }
+  /* next2 N2.2: Seitenleiste am Desktop – dieselben Favoriten und Meldungspunkte wie die Modulleiste im Banner */
+  _n2LeisteDaten() {
+    const all = this._mdList(), a = this._mdActive(), full = all.filter((m) => !m.start), ids = full.map((m) => m.id), adm = this._admin();
+    const seite = this._n2Seite(), modulSeite = !!seite && seite.art === "modul";
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const dot = {}; H.forEach((h) => { if (h.mod && !dot[h.mod]) dot[h.mod] = h.c === "bad" ? "#ff6b5e" : h.c === "wa" ? "#ffb020" : "#4da3ff"; });
+    const gx = (g, fb) => this._gx(g, 30) || ic(fb || "puzzle", 22);
+    const ein = (m) => ({ id: m.id, name: m.name, kurz: m.short, farbe: this._mrCol(m.id), symbol: (this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 30)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 30)) || ic(m.icon, 22), punkt: dot[m.id] || "", aktiv: modulSeite && m.id === a && !this._mrAllOpen });
+    const fav = this._mrFavs(ids).map((k) => full.find((m) => m.id === k)).filter(Boolean);
+    const cur = full.find((m) => m.id === a);
+    const s = this._spnS(), gold = s.active && s.tier === "max" && s.prefs.badge_style !== "heart";
+    const unten = [];
+    if (adm) unten.push({ id: "labopen", name: "Labs: experimentelle Funktionen", kurz: "Labs", farbe: "#a78bfa", symbol: gx("labs", "flask"), aktiv: !!seite && seite.art === "labs" });
+    if (adm) unten.push({ id: "igopen", name: "Store: Integrationen und Dienste", kurz: "Store", farbe: "#2dd4bf", symbol: gx("store", "puzzle"), punkt: this._stoTodo && this._stoTodo() ? "#ffb020" : "", aktiv: !!seite && seite.art === "store" });
+    if (adm) unten.push({ id: "mdst", name: "Einstellungen", kurz: "Einstell.", farbe: "#94a3b8", symbol: gx("tune", "sliders"), aktiv: !!seite && seite.art === "einstellungen" });
+    if (s.active || adm) unten.push({ id: s.active && this._mxHeadOn && this._mxHeadOn() ? "lgxmxopen" : "spnopen", name: s.active ? "Sponsor-Lounge" : "Sponsor werden", kurz: gold ? "Max" : "Sponsor", farbe: "#fbbf24", symbol: gold ? gx("crown", "heart") : ic("heart", 22), aktiv: !!seite && seite.art === "lounge" });
+    return {
+      logo: ICON_URL, version: String(this._ver || FE_VER),
+      heute: all.some((m) => m.start) && this._hzOn() ? { id: "st", name: "Startseite", kurz: "Heute", farbe: "#4da3ff", symbol: gx("house", "home"), punkt: "", aktiv: modulSeite && a === "st" && !this._mrAllOpen } : undefined,
+      favoriten: fav.map(ein),
+      aktuell: cur && !fav.includes(cur) ? ein(cur) : undefined,
+      alle: { anzahl: full.length, offen: !!this._mrAllOpen, symbol: gx("modules", "puzzle") },
+      unten,
+    };
+  }
+  _n2Leiste() {
+    const sr = this.shadowRoot, L = sr && sr.querySelector("sw-seitenleiste"), hu = sr && sr.querySelector("sw-huelle");
+    if (!L || !hu) return;
+    const an = hu.hasAttribute("breit") && !hu.hasAttribute("ohne-rahmen");
+    this.toggleAttribute("n2leiste", an);   /* Banner am Desktop ohne Modulleiste und ohne die Knöpfe, die jetzt links stehen */
+    if (!an) return;
+    const d = this._n2LeisteDaten(), j = JSON.stringify(d);
+    if (j !== this._n2LJ) { this._n2LJ = j; L.daten = d; }
   }
 
   async _load() {

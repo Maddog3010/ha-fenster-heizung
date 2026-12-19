@@ -6,9 +6,16 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.2 – Seitenleiste am Desktop (2026.12.3x12)
+- Ab 1 000 px Panelbreite steht links die Seitenleiste: Logo mit „N“ (Info), Heute, Favoriten mit Meldungspunkt (dieselben wie im Banner), das offene Modul, wenn es kein Favorit ist, „Alle N“; unten Labs, Store, Einstellungen, Max bzw. Sponsor. Einklappbar auf 64 px (nur Symbole), bleibt gespeichert.
+- Der Banner am Desktop zeigt bis zum neuen Kopf (N2.3) nur noch Titel, Tablet-Modus, Support, Glocke und „Anpassen“ – Modulleiste und die Knöpfe, die jetzt links stehen, sind ausgeblendet. Unter 1 000 px und am Handy alles wie bisher.
+- Seitenwechsel aus der Leiste schließt die vorige Seite (Store, Labs, Einstellungen lagen im Banner nie übereinander); „Alle N“ funktioniert von jeder Seite aus.
+- Adressen korrigiert: `…/einstellungen` (vorher fälschlich `…/start`) und `…/store` (vorher `…/ideen`); die Startseite „Heute“ ist `…/m/st`.
+- Referenzbilder der Desktop-Ansichten (iMac, iPad quer) zeigen jetzt die Leiste.
+
 ### N2.1 – Hülle und Router (2026.12.3x11)
 - Neue Hülle `<sw-huelle>` um alle Seiten: Bereiche für Seitenleiste (N2.2), Kopf (N2.3) und Inhalt. Die bisherigen Module laufen unverändert im Inhaltsbereich („Insel“); der Rahmen bleibt beim Seitenwechsel stehen. Im Tablet-Modus und auf der Sperrseite nur der Inhalt.
-- Jede Seite hat eine eigene Adresse: `…/m/en` (Modul), `…/start`, `…/labs`, `…/lounge`, `…/ideen`, `…/ort`. Zurück und Vor im Browser wechseln die Seite, ein Link öffnet sie direkt (auch als Lesezeichen). Die erste Seite ersetzt den Verlaufseintrag statt einen neuen anzulegen; eine unbekannte Adresse wird still auf die gezeigte Seite korrigiert.
+- Jede Seite hat eine eigene Adresse: `…/m/en` (Modul), `…/einstellungen`, `…/labs`, `…/lounge`, `…/store`, `…/ort` (in N2.2 berichtigt). Zurück und Vor im Browser wechseln die Seite, ein Link öffnet sie direkt (auch als Lesezeichen). Die erste Seite ersetzt den Verlaufseintrag statt einen neuen anzulegen; eine unbekannte Adresse wird still auf die gezeigte Seite korrigiert.
 - Optisch noch unverändert – die Bild-Tests der alten Oberfläche sind gleich geblieben.
 
 ### H1 – Vorschau nach N1 (2026.12.3x10)
