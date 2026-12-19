@@ -103,11 +103,11 @@
     if (all && !all.classList.contains("pillbtn")) {
       const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");
       if (ref && ref.parentNode) { all.classList.add("pillbtn", "mrhd2"); ref.parentNode.insertBefore(all, ref); if (bell) ref.parentNode.insertBefore(bell, all);
-        /* n49: Labs und Addons als eigene Kopf-Knöpfe (nur für Administratoren), vor der Glocke */
+        /* n49/n50: Labs und Store als eigene Kopf-Knöpfe (nur für Administratoren), vor der Glocke */
         if (this._admin() && !bar.querySelector(".mrlab")) {
           const mk = (cls, act, lab, gx, n) => { const x = document.createElement("button"); x.className = `pillbtn kc ${cls}`; x.setAttribute("data-act", act); x.setAttribute("aria-label", lab); x.title = lab; x.innerHTML = this._gx(gx, 20) + (n ? `<i class="sdot">${n}</i>` : ""); return x; };
-          const nl = this._labCount ? this._labCount() : 0, L = (this._adState ? this._adState().addons : []) || [], nu = L.filter((x) => x.update).length;
-          const at = bell || all; at.parentNode.insertBefore(mk("mrlab", "labopen", "Labs: experimentelle Funktionen", "labs", nl), at); at.parentNode.insertBefore(mk("mradd", "mdradd", "Addons verwalten", "addon", nu), at);
+          const nl = this._labCount ? this._labCount() : 0;
+          const at = bell || all; at.parentNode.insertBefore(mk("mrlab", "labopen", "Labs: experimentelle Funktionen", "labs", nl), at); at.parentNode.insertBefore(mk("mrsto", "igopen", "Store: Integrationen und Dienste", "store", this._stoTodo ? this._stoTodo() : 0), at);
         }
       }
     }
@@ -208,7 +208,6 @@
     sr.addEventListener("pointerup", swEnd); sr.addEventListener("pointercancel", () => { x0 = null; });
   }
   _mrAct(a, b) {
-    if (a === "mdradd") { this._mrAllOpen = false; this._stOpen = true; this._stA = "gd"; this._stGd = "ad"; this._stS = ""; this._render(); window.scrollTo && window.scrollTo(0, 0); return true; }
     if (a === "mdrall") { this._mrAllOpen = !this._mrAllOpen; this._render(); return true; }
     if (a === "mdrstep") { this._mrStep(+b.dataset.d || 0); return true; }
     if (a === "mdrfav") {

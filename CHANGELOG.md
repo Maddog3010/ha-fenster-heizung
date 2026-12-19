@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n50] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Korrektur an den Kopf-Knöpfen. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Geändert
+- **Store statt Addons im Kopf:** Der Knopf neben Labs öffnet jetzt den Store (Integrationen und Dienste) statt der Addon-Verwaltung. Er zeigt ein neues HD-Bild – ein Laden mit gestreifter Markise – und als Zähler, wie viele Einträge im Store noch etwas brauchen. Die Addons bleiben unter Einstellungen › Geräte & Dienste.
+
 ## [2026.12.3n49] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Name der Integration im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

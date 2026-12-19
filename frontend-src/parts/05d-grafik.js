@@ -203,6 +203,11 @@
       addon: { n: "Addons", g: 5, f: (q) => lg(q("a"), [[0, "#c4b5fd"], [.5, "#8b5cf6"], [1, "#5b21b6"]], 0, 0, 1, 1) + lg(q("b"), [[0, "#93c5fd"], [.5, "#3b82f6"], [1, "#1e40af"]], 0, 0, 1, 1) + sh(20) +
         `<path d="M8 22 h10 a6 6 0 1 1 12 0 h10 v10 a6 6 0 1 0 0 12 v10 H8z" fill="url(#${q("b")})" stroke="#1e3a8a" stroke-opacity=".5"/>` +
         `<path d="M30 8 h22 v22 h-8 a6 6 0 1 0 -12 0 h-2z" fill="url(#${q("a")})" stroke="#4c1d95" stroke-opacity=".5"/>` + gl("M11 25 h5 v26 h-5z") + gl("M33 11 h4 v14 h-4z") },
+      store: { n: "Store", g: 5, f: (q) => lg(q("w"), M.white, 0, 0, 1, 1) + lg(q("r"), [[0, "#5eead4"], [.5, "#14b8a6"], [1, "#0f766e"]]) + lg(q("d"), M.glass, 0, 0, 1, 1) + sh(22) +
+        `<rect x="12" y="26" width="40" height="29" rx="3" fill="url(#${q("w")})" stroke="#94a3b8" stroke-opacity=".6"/>` +
+        `<path d="M8 14 l4 -7 h40 l4 7 v6 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0z" fill="url(#${q("r")})"/>` +
+        `<path d="M20 14 v6 a6 6 0 0 1 -12 0 v-6z M44 14 v6 a6 6 0 0 1 -12 0 v-6z" fill="#fff" opacity=".85"/><path d="M8 14 h48" stroke="#0f766e" stroke-width="1"/>` +
+        `<rect x="17" y="32" width="14" height="12" rx="2" fill="url(#${q("d")})"/><rect x="36" y="32" width="11" height="23" rx="1.5" fill="#8a5a2b"/><circle cx="44" cy="44" r="1.2" fill="#fde68a"/>` + gl("M10 13 l3 -5 h6 l-3 5z") },
       bell: { n: "Meldungen", g: 5, f: (q) => lg(q("b"), M.gold, 0, 0, 1, 1) + sh(16) +
         `<path d="M32 6 a4 4 0 0 1 4 4 v1.6 a17 17 0 0 1 13 16.4 v10 l5 7 a2 2 0 0 1 -1.6 3.2 H11.6 a2 2 0 0 1 -1.6 -3.2 l5 -7 v-10 a17 17 0 0 1 13 -16.4 V10 a4 4 0 0 1 4 -4z" fill="url(#${q("b")})" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>` +
         `<path d="M25 51 a7 7 0 0 0 14 0z" fill="#92400e"/><rect x="12" y="44" width="40" height="3" rx="1.5" fill="#000" opacity=".12"/>` + gl("M24 20 a12 12 0 0 1 6-5 l1 3 a9 9 0 0 0-4.5 4z M19 26 h3 v14 h-3z") },
