@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x5   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x6   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -1886,3 +1886,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket fehlen die Grundbausteine für Hülle, Startseite und Modulseiten."
+
+  - id: n2-bausteine2
+    name: "next2 N1.3 – Bausteine II: Diagramm zum Antippen, Liste und Zeile, Ring, Zustände leer/lädt/Fehler"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x6]
+    commits:
+      next2: ["5be3a90"]
+    braucht: [n2-bausteine1]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket fehlen Diagramme, Listen und Ringe für Startseite und Modulseiten."
