@@ -29,7 +29,7 @@ stand: 2026-12-17
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n50
+next: 2026.12.3n51
 
 pakete:
 
@@ -1780,3 +1780,19 @@ pakete:
     getestet: 2026-12-19
     status: offen
     weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket öffnet der Knopf die Addon-Verwaltung."
+
+  - id: banner-handy
+    name: "Banner auf dem Handy – Kopf mit Glocke und Mehr, Reiter Favoriten/Zuletzt/Alle, Wasserzeichen"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n51]
+    commits:
+      next: ["9d81e392"]
+    braucht: [banner-wasserzeichen, kopf-store-knopf]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket zeigt das Handy den bisherigen Kopf mit den alten Modul-Reitern."
