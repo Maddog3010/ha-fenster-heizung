@@ -177,3 +177,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N1.2 | 2026.12.3x5 | n2-bausteine1 | 7810d65 |
 | N1.3 | 2026.12.3x6 | n2-bausteine2 | 5be3a90 |
 | N1.4 | 2026.12.3x7 | n2-blatt-rueckmeldung | 753fe0f |
+| N1.5 | 2026.12.3x8 | n2-daten-schicht | dbcb4e6 |

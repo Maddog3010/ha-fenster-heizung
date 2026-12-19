@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x7   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x8   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -1920,3 +1920,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket fehlen Blatt und Speichern-Leiste für „Einstellungen am Ort“ (N5.3)."
+
+  - id: n2-daten-schicht
+    name: "next2 N1.5 – Daten-Schicht: nur geänderte Entitäten wecken, Abo je Modul, Zwischenspeicher"
+    art: technik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x8]
+    commits:
+      next2: ["dbcb4e6"]
+    braucht: [n2-blatt-rueckmeldung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket zeichnen neue Bausteine bei jeder Änderung im Haus neu; Grundlage für alle neuen Seiten ab N2."
