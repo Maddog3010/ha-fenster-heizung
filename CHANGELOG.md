@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.1 – Hülle und Router (2026.12.3x11)
+- Neue Hülle `<sw-huelle>` um alle Seiten: Bereiche für Seitenleiste (N2.2), Kopf (N2.3) und Inhalt. Die bisherigen Module laufen unverändert im Inhaltsbereich („Insel“); der Rahmen bleibt beim Seitenwechsel stehen. Im Tablet-Modus und auf der Sperrseite nur der Inhalt.
+- Jede Seite hat eine eigene Adresse: `…/m/en` (Modul), `…/start`, `…/labs`, `…/lounge`, `…/ideen`, `…/ort`. Zurück und Vor im Browser wechseln die Seite, ein Link öffnet sie direkt (auch als Lesezeichen). Die erste Seite ersetzt den Verlaufseintrag statt einen neuen anzulegen; eine unbekannte Adresse wird still auf die gezeigte Seite korrigiert.
+- Optisch noch unverändert – die Bild-Tests der alten Oberfläche sind gleich geblieben.
+
 ### H1 – Vorschau nach N1 (2026.12.3x10)
 - Vorschau-PDF `docs/next2/Vorschau_H1.pdf`: alle Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, dunkel und hell, Messwerte vorher/nachher, Befunde.
 - Behoben: Vorschau-Tafeln der Bausteine am Handy zu breit (Raster stapeln sich jetzt unter 700 px), Ringe am Fire-Tablet hochkant liefen in die Nachbarkarte.

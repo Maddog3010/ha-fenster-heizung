@@ -8,9 +8,10 @@ import "./token-tafel";
 import "./bausteine";
 import { rueckmeldung } from "./bausteine";
 import { daten } from "./daten";
+import { router, seiteAusPfad } from "./huelle";
 import { SwModul, fehlerMelden, messung, bildFertig, senden as messSenden, starten } from "./kern";
 import { NAMEN, TOKENS_CSS } from "./tokens";
 
-export const NEXT2 = { stufe: "N1.6", tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung, daten, SwModul, fehlerMelden, messung, bildFertig, messSenden } as const;
+export const NEXT2 = { stufe: "N2.1", huelle: { router, seiteAusPfad }, tokensCss: TOKENS_CSS, tokenNamen: NAMEN, rueckmeldung, daten, SwModul, fehlerMelden, messung, bildFertig, messSenden } as const;
 (globalThis as unknown as { swNext2?: typeof NEXT2 }).swNext2 = NEXT2;
 starten();

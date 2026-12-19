@@ -117,7 +117,49 @@ class FensterHeizungPanel extends HTMLElement {
   }
   set narrow(v) { this._narrow = v; this._render(); }
   set panel(_) {}
-  set route(_) {}
+  /* next2 N2.1: Home Assistant reicht die Adresse herein (…/m/en, …/start). Zurück im Browser und Links öffnen die passende Seite. */
+  set route(r) { this._route = r; try { this._n2Route(); } catch (e) { console.error("[next2] Router", e); } }
+  _n2H() { return (globalThis.swNext2 && globalThis.swNext2.huelle) || null; }
+  /* Welche Seite gerade zu sehen ist – in derselben Reihenfolge wie _render0. Tablet-Modus und Sperrseite haben keine eigene Adresse. */
+  _n2Bereit() { return !!(this._hass && this._cfg && this._mdState().loaded); }
+  _n2Seite() {
+    if ((this._blOn && this._blOn()) || (this._tmOn && this._tmOn())) return null;
+    const a = this._admin();
+    if (this._igOpen && a) return { art: "ideen" };
+    if (this._ortOpen && a) return { art: "ort" };
+    if (this._labOpen && a) return { art: "labs" };
+    if (this._stOpen && a) return { art: "start" };
+    if (this._loOpen) return { art: "lounge" };
+    return { art: "modul", id: this._mdActive() };
+  }
+  _n2Setze(s) {
+    if (!s) return false;
+    if (s.art === "modul" && !this._mdList().some((m) => m.id === s.id)) return false;   /* unbekanntes oder ausgeschaltetes Modul: bleiben, wo wir sind */
+    if (["ideen", "ort", "labs", "start"].includes(s.art) && !this._admin()) return false;
+    this._igOpen = this._ortOpen = this._labOpen = this._stOpen = this._loOpen = false;
+    if (s.art === "modul") this._mdActiveSet(s.id);
+    else this[{ ideen: "_igOpen", ort: "_ortOpen", labs: "_labOpen", start: "_stOpen", lounge: "_loOpen" }[s.art]] = true;
+    this._edit = false;
+    return true;
+  }
+  _n2Route() {
+    const H = this._n2H();
+    if (!H || !this._route || !this._n2Bereit()) return;   /* vor dem Laden: wird nach dem ersten Bild nachgeholt */
+    if (!this._n2Ok) { this._n2Sync(); return; }   /* erste Adresse: über den Erststart (ersetzt statt neuer Eintrag) */
+    const s = H.router.ausRoute(this._route);
+    if (!s) return;
+    if (this._n2Setze(s)) { this._render(); try { const sc = this._scrollEl(); if (sc) sc.scrollTop = 0; } catch (_) { /* egal */ } }
+    else { const j = this._n2Seite(); if (j) H.router.melde(this._route.prefix, j, true); }   /* unbekannte Seite: Adresse auf das Gezeigte zurück */
+  }
+  _n2Sync() {
+    const H = this._n2H();
+    if (!H || !this._route || !this._n2Bereit()) return;
+    try { const hu = this.shadowRoot.querySelector("sw-huelle"); if (hu) hu.toggleAttribute("ohne-rahmen", !this._n2Seite()); } catch (_) { /* egal */ }   /* Tablet-Modus, Sperrseite: nur Inhalt */
+    let erst = false;
+    if (!this._n2Ok) { this._n2Ok = erst = true; const s = H.seiteAusPfad(this._route.path); if (s && this._n2Setze(s)) { H.router.aktuell = s; setTimeout(() => this._render(), 0); return; } }   /* Link mit Seite: erst nach dem Laden möglich */
+    const s = this._n2Seite();
+    if (s) H.router.melde(this._route.prefix, s, erst);
+  }
 
   async _load() {
     try {
