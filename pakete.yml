@@ -2124,3 +2124,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket hat die neue Startseite (N3.2, N3.3) keinen Tagesplan und keinen Lage-Satz."
+
+  - id: n2-heute-desktop
+    name: "next2 N3.2 – Startseite am Desktop: Lage-Satz, Kennzahlen, Tagesplan, Räume, Läuft gerade, Hinweise, Schnellaktionen, Woche"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x19]
+    commits:
+      next2: ["44bc856"]
+    braucht: [n2-plan-heute]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket bleibt am Desktop die alte Kachelwand als Startseite."
