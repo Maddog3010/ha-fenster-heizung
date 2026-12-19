@@ -26,7 +26,7 @@ export class SwSeitenleiste extends LitElement {
   declare klein: boolean;
   static styles = [fokus, css`
     :host { display: block; position: sticky; top: 0; height: 100vh; height: 100dvh; box-sizing: border-box; width: 88px;
-      background: var(--sw-flaeche1); border-right: 1px solid var(--sw-linie); transition: width var(--sw-tempo-normal) ease; }
+      background: var(--sw-flaeche1); border-right: 1px solid var(--sw-linie); transition: width var(--sw-zeit-normal) ease; }
     :host([klein]) { width: 64px; }
     nav { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 10px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
@@ -38,7 +38,7 @@ export class SwSeitenleiste extends LitElement {
     :host([klein]) .logo { width: 40px; height: 40px; border-radius: 12px; }
     .e { position: relative; width: 70px; min-height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; padding: 5px 2px; color: var(--sw-leise); font: 600 10.5px/1.15 var(--sw-schrift-familie); text-align: center; flex: none;
-      transition: background var(--sw-tempo-schnell), color var(--sw-tempo-schnell); }
+      transition: background var(--sw-zeit-schnell), color var(--sw-zeit-schnell); }
     .e:hover { background: var(--sw-flaeche2); color: var(--sw-text); }
     .e.on { background: color-mix(in srgb, var(--c, var(--sw-akzent)) 16%, transparent); color: var(--sw-text); }
     .e.on::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c, var(--sw-akzent)); }
@@ -56,7 +56,7 @@ export class SwSeitenleiste extends LitElement {
     .luft { flex: 1; min-height: 12px; }
     .zu { width: 36px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--sw-leiser); flex: none; margin-top: 4px; }
     .zu:hover { background: var(--sw-flaeche2); color: var(--sw-text); }
-    .zu svg { transition: transform var(--sw-tempo-normal); }
+    .zu svg { transition: transform var(--sw-zeit-normal); }
     :host([klein]) .zu svg { transform: rotate(180deg); }
   `];
 

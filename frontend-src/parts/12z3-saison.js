@@ -26,7 +26,11 @@
     const anim = ((this._cfg.layout.rk || {}).anim) !== "aus";
     return { ph, vis, kz, tage, mv: vis && c.modus !== "akzente" && anim, key: `${ph}|${vis}|${kz}|${tage}|${c.modus}`, day };
   }
-  _sai() { return this._saiState(this._saiNow()); }
+  _sai() {
+    const s = this._saiState(this._saiNow()), r = this._n2Ruhe ? this._n2Ruhe() : "lebendig";
+    if (s.vis && (r === "wichtig" || (r === "ruhig" && !this._n2AufStart()))) return { ...s, vis: false, mv: false };   /* next2 N2.5: Ruhig = Schmuck nur auf der Startseite */
+    return s;
+  }
   /* Jede Sekunde aus _tick: nur neu zeichnen, wenn sich am Theme etwas ändert (Tageswechsel, Ende der Simulation) */
   _saiTick() {
     if (!this._saiD) return;

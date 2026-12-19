@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.5 – Ruhiger Modus (2026.12.3x15)
+- Drei Stufen im Profil-Menü, je Gerät gespeichert: **Lebendig** · **Ruhig** (Standard) · **Nur Wichtiges**.
+- Lebendig: Advent und Saison-Schmuck überall, Umfrage, Update-Hinweis und erste Fragen (Statistik, Fehlerberichte) wie bisher als Fenster, Sponsor-Karte auf der Startseite.
+- Ruhig: Neues sammelt sich in der Glocke, Schmuck nur auf der Startseite, kein Schneefall und ruhige Lichterkette, Sponsor-Hinweise nur in der Lounge, erste Fragen frühestens nach drei Tagen in der Glocke. „Update installiert“ wird ein Chip im Kopf; die Seite lädt beim nächsten Öffnen selbst neu (nie mitten in einer Eingabe oder einem offenen Fenster).
+- Nur Wichtiges: nur Warnungen und Alarme – keine Hinweise (auch nicht auf der Startseite und als Punkt in der Leiste), keine Neuigkeiten, kein Schmuck, keine Bewegung.
+- Alarme (Rauchmelder, Unwetter) erscheinen in jeder Stufe sofort.
+- Behoben: Die Seitenleiste nutzte falsche Namen für die Bewegungs-Tempi.
+
 ### N2.4 – Mitteilungszentrale (2026.12.3x14)
 - Die Glocke im Kopf hat vier Reiter: **Wichtig** (Meldungen der Stufe „schlecht“, Zähler dann rot), **Hinweise** (Startseite und Module), **Neuigkeiten** (Update installiert · Neu laden, Frage zur Versions-Statistik, Frage zu Fehlerberichten, offene Umfrage, „Neu in dieser Version“) und **Verlauf** (letzte 20 Meldungen mit Uhrzeit, Erledigtes durchgestrichen). Sie öffnet auf dem ersten Reiter mit Inhalt.
 - Keine Fenster mehr, die von selbst aufgehen: Statistik-Frage, Fehlerbericht-Frage, Umfrage und die Leiste „Update installiert“ stehen nur noch in der Glocke – am Handy in der Glocke des Banners, wichtigste Meldungen zuerst.

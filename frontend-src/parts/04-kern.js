@@ -191,13 +191,14 @@ class FensterHeizungPanel extends HTMLElement {
     const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" }, list = this._mdList(), adm = this._admin();
     const kurz = (t) => String(t || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
     const hw = H.map((h) => { const mm = h.mod && list.find((x) => x.id === h.mod), text = kurz(h.t); return { key: "h:" + (h.mod || "") + ":" + text.slice(0, 60), text, quelle: String(h.src || (mm ? mm.short : "Hinweis")), farbe: col[h.c] || "#3ddc97", act: "mdgo", k: mm ? mm.id : "st", wichtig: h.c === "bad" }; });
-    const neu = [];
-    if (this._feNew && this._feHide !== this._feNew) neu.push({ key: "fe:" + this._feNew, text: `Neu laden, damit ${this._feNew} auch hier läuft.`, quelle: "Update installiert", farbe: "#2dd4bf", act: "n2reload", k: "", knopf: "Neu laden" });
-    try { const S = this._stsD; if (adm && S && !S.asked && !(this._tmOn && this._tmOn())) neu.push({ key: "sts", text: "Darf Strom & Wärme anonym melden, welche Version läuft? Eine Frage, jederzeit änderbar.", quelle: "Versions-Statistik", farbe: "#a78bfa", act: "n2sts", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
-    try { const C = (this._errD && this._errD.cfg) || null; if (adm && C && !C.asked && (C.stats_on || C.channel === "beta") && this._stsS().asked) neu.push({ key: "err", text: "Sollen Programmfehler anonym an den Entwickler gehen?", quelle: "Fehlerberichte", farbe: "#a78bfa", act: "n2err", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
-    try { const S = this._umfS(), s = S.prompt && this._umfFind(S.prompt); if (adm && s && s.status === "open" && !this._umfAsked) neu.push({ key: "umf:" + s.id, text: s.title, quelle: "Umfrage", farbe: "#38bdf8", act: "n2umf", k: s.id, knopf: "Mitmachen" }); } catch (_) { /* egal */ }
+    if (this._n2Ruhe() === "wichtig") hw.splice(0, hw.length, ...hw.filter((x) => x.wichtig));   /* Nur Wichtiges */
+    const neu = [], ruhe = this._n2Ruhe(), fragen = ruhe === "lebendig" || (ruhe === "ruhig" && Date.now() - this._n2Seit() >= 3 * 864e5);
+    if (this._feNew && this._feHide !== this._feNew && ruhe !== "wichtig") neu.push({ key: "fe:" + this._feNew, text: `Neu laden, damit ${this._feNew} auch hier läuft.`, quelle: "Update installiert", farbe: "#2dd4bf", act: "n2reload", k: "", knopf: "Neu laden" });
+    try { const S = this._stsD; if (fragen && adm && S && !S.asked && !(this._tmOn && this._tmOn())) neu.push({ key: "sts", text: "Darf Strom & Wärme anonym melden, welche Version läuft? Eine Frage, jederzeit änderbar.", quelle: "Versions-Statistik", farbe: "#a78bfa", act: "n2sts", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
+    try { const C = (this._errD && this._errD.cfg) || null; if (fragen && adm && C && !C.asked && (C.stats_on || C.channel === "beta") && this._stsS().asked) neu.push({ key: "err", text: "Sollen Programmfehler anonym an den Entwickler gehen?", quelle: "Fehlerberichte", farbe: "#a78bfa", act: "n2err", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
+    try { const S = this._umfS(), s = S.prompt && this._umfFind(S.prompt); if (ruhe !== "wichtig" && adm && s && s.status === "open" && !this._umfAsked) neu.push({ key: "umf:" + s.id, text: s.title, quelle: "Umfrage", farbe: "#38bdf8", act: "n2umf", k: s.id, knopf: "Mitmachen" }); } catch (_) { /* egal */ }
     try { const r = typeof REL !== "undefined" && REL[0]; let g = ""; try { g = localStorage.getItem("sw_n2_neu_gelesen") || ""; } catch (_) { /* egal */ }
-      if (r && r.v !== g) neu.push({ key: "rel:" + r.v, text: (r.t || []).slice(0, 3).join(" · "), quelle: "Neu in " + r.v, farbe: "#2dd4bf", act: "n2rel", k: r.v, knopf: "Ansehen" }); } catch (_) { /* egal */ }
+      if (r && r.v !== g && ruhe !== "wichtig") neu.push({ key: "rel:" + r.v, text: (r.t || []).slice(0, 3).join(" · "), quelle: "Neu in " + r.v, farbe: "#2dd4bf", act: "n2rel", k: r.v, knopf: "Ansehen" }); } catch (_) { /* egal */ }
     /* Verlauf: was einmal da war, mit Uhrzeit; erledigt, wenn es nicht mehr ansteht */
     let V = []; try { V = JSON.parse(localStorage.getItem("sw_n2_verlauf") || "[]"); } catch (_) { V = []; }
     const jetzt = Date.now(), alle = [...hw, ...neu], an = new Set(alle.map((x) => x.key));
@@ -214,14 +215,21 @@ class FensterHeizungPanel extends HTMLElement {
   _n2Extra() { if (!this._n2Leise()) return []; try { return this._n2Zentrale().neu; } catch (_) { return []; } }
   _n2ZAct(a, k) {
     if (a === "n2reload") { location.reload(); return true; }
+    if (a === "n2ruhe") { this._n2RuheSetze(k); return true; }
     if (a === "n2sts") { this._askShown = true; this._modal = { type: "sts", mode: "ask", first: true }; this._renderModal(); return true; }
     if (a === "n2err") { this._askShown = true; this._modal = { type: "errlog", mode: "ask", first: true }; this._renderModal(); return true; }
     if (a === "n2umf") { this._umfAsked = true; this._umfOpen(k, { popup: true }); try { this._umfWS("shown", { sid: k }).catch(() => {}); } catch (_) { /* egal */ } this._render(); return true; }
     if (a === "n2rel") { try { localStorage.setItem("sw_n2_neu_gelesen", k); } catch (_) { /* egal */ } this._act("mver", document.createElement("button")); this._render(); return true; }
     return false;
   }
-  /* Fenster, die sich früher von selbst geöffnet haben, gehen mit next2 in die Glocke (Alarme bleiben Fenster) */
-  _n2Leise() { return !!(globalThis.swNext2 && globalThis.swNext2.huelle); }
+  /* next2 N2.5: Ruhiger Modus – Lebendig · Ruhig (Standard) · Nur Wichtiges; je Gerät gespeichert */
+  _n2Ruhe() { if (!(globalThis.swNext2 && globalThis.swNext2.huelle)) return "lebendig"; let r = ""; try { r = localStorage.getItem("sw_n2_ruhe") || ""; } catch (_) { /* egal */ } return ["lebendig", "ruhig", "wichtig"].includes(r) ? r : "ruhig"; }
+  _n2RuheSetze(r) { try { localStorage.setItem("sw_n2_ruhe", r); } catch (_) { /* egal */ } this.setAttribute("n2ruhe", r); this._toast({ lebendig: "Lebendig: alles an", ruhig: "Ruhig: Neues sammelt sich in der Glocke", wichtig: "Nur Wichtiges: nur Warnungen und Alarme" }[r] || ""); this._render(); }
+  /* Seit wann läuft next2 auf diesem Gerät – erste Fragen kommen im Ruhigen Modus erst nach drei Tagen */
+  _n2Seit() { let t = 0; try { t = +localStorage.getItem("sw_n2_seit") || 0; if (!t) { t = Date.now(); localStorage.setItem("sw_n2_seit", String(t)); } } catch (_) { t = Date.now(); } return t; }
+  _n2AufStart() { const s = this._n2Seite(); return !!s && s.art === "modul" && this._mdActive() === "st"; }
+  /* Fenster, die sich früher von selbst geöffnet haben, gehen mit next2 in die Glocke – nur im Modus „Lebendig“ wie bisher als Fenster (Alarme bleiben immer Fenster) */
+  _n2Leise() { return !!(globalThis.swNext2 && globalThis.swNext2.huelle) && this._n2Ruhe() !== "lebendig"; }
   /* next2 N2.3: schlanker Kopf am Desktop – Inhalte aus dem (ausgeblendeten) Banner der Seite */
   _n2KopfDaten() {
     const sr = this.shadowRoot, bar = sr && sr.querySelector("#main .bar"), q = (s) => bar && bar.querySelector(s);
@@ -240,6 +248,7 @@ class FensterHeizungPanel extends HTMLElement {
     });
     const mb = (act, text) => { const x = bar && bar.querySelector(`[data-act="${act}"]`); if (x) menue.push({ act, k: x.dataset.k || "", text, symbol: sym(x) }); };
     mb("edit", "Anpassen"); mb("tmopen", "Tablet-Modus"); mb("supopen", "Support-Chat"); mb("supmail", "Nachricht an den Entwickler");
+    const ruhe = this._n2Ruhe(), chip = this._feNew && this._feHide !== this._feNew && ruhe === "ruhig" ? { text: "Neue Version · beim nächsten Öffnen", act: "n2reload", k: "" } : undefined;
     let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
     const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" }, list = this._mdList();
     const zentrale = this._n2Zentrale();
@@ -251,13 +260,14 @@ class FensterHeizungPanel extends HTMLElement {
     } catch (_) { /* ohne Wetter */ }
     const info = [["Version", txt(q(".nxv")) ? "NEXT " + txt(q(".nxv")) : String(this._ver || FE_VER)], ["Modul", [txt(q(".mvb")).replace("▾", "").trim(), txt(q(".stb"))].filter(Boolean).join(" · ")], ["Zugang", txt(q(".nxm"))], ["Entwickler", txt(q(".kdsig")).replace(/^by\s*/, "")]].filter((r) => r[1]);
     const u = this._hass && this._hass.user;
-    return { titel, unter, symbol: m ? ((this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 34)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 34)) || ic(m.icon, 26)) : a === "st" && seite && seite.art === "modul" ? this._gx("house", 34) : "", farbe: m ? this._mrCol(m.id) : "", aktionen, wetter, zentrale, profil: { name: (u && u.name) || "Profil", menue, info } };
+    return { titel, unter, symbol: m ? ((this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 34)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 34)) || ic(m.icon, 26)) : a === "st" && seite && seite.art === "modul" ? this._gx("house", 34) : "", farbe: m ? this._mrCol(m.id) : "", aktionen, wetter, zentrale, ruhe, chip, profil: { name: (u && u.name) || "Profil", menue, info } };
   }
   _n2Leiste() {
     const sr = this.shadowRoot, L = sr && sr.querySelector("sw-seitenleiste"), hu = sr && sr.querySelector("sw-huelle");
     if (!L || !hu) return;
     const an = hu.hasAttribute("breit") && !hu.hasAttribute("ohne-rahmen");
-    this.toggleAttribute("n2leiste", an);   /* Banner am Desktop ohne Modulleiste und ohne die Knöpfe, die jetzt links stehen */
+    this.toggleAttribute("n2leiste", an);
+    const ru = this._n2Ruhe(); if (this.getAttribute("n2ruhe") !== ru) this.setAttribute("n2ruhe", ru);   /* Banner am Desktop ohne Modulleiste und ohne die Knöpfe, die jetzt links stehen */
     if (!an) return;
     const d = this._n2LeisteDaten(), j = JSON.stringify(d);
     if (j !== this._n2LJ) { this._n2LJ = j; L.daten = d; }

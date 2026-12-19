@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N2.4"
+    assert pg.evaluate("() => swNext2.stufe") == "N2.5"
     assert not fehler, fehler
     ctx.close()
 
@@ -282,6 +282,7 @@ ZENTRALE = """() => {
   el._umfD = { ok: true, on: true, popup: true, prompt: 'u1', surveys: [{ id: 'u1', title: 'Seitenleiste?', status: 'open', questions: [{ id: 'q', type: 'single', options: ['gut'] }], dot: true }], mine: 0 };
   localStorage.setItem('sw_n2_neu_gelesen', typeof REL !== 'undefined' && REL[0] ? REL[0].v : '');
   el._stsD = { ok: true, asked: false, on: false };
+  localStorage.setItem('sw_n2_seit', String(Date.now() - 4 * 864e5));   /* erste Fragen kommen im Ruhigen Modus nach drei Tagen */
   el._render(); }"""
 
 
@@ -337,4 +338,67 @@ def test_handy_glocke_mit_neuigkeiten(browser):
     pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .mrbp .mrms')].find((b) => b.dataset.act === 'n2sts').click()"); pg.wait_for_timeout(300)
     assert pg.evaluate("() => el._modal && el._modal.type") == "sts"
     assert not fehler, fehler
+    ctx.close()
+
+
+# ---------------------------------------------------------------- N2.5 Ruhiger Modus
+def _ruhe(pg, r):
+    pg.evaluate("(r) => el._n2RuheSetze(r)", r); pg.wait_for_timeout(150)
+
+
+def test_ruhe_standard_und_umschalter(browser):
+    ctx, pg, fehler = _seite(browser)
+    assert pg.evaluate("() => [el._n2Ruhe(), el.getAttribute('n2ruhe')]") == ["ruhig", "ruhig"]
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.av').click()"); pg.wait_for_timeout(150)
+    assert _kopf(pg, ".ru .w button") == ["Lebendig", "Ruhig", "Nur Wichtiges"] and _kopf(pg, ".ru .w button.on") == ["Ruhig"]
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelectorAll('.ru .w button')[2].click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => [localStorage.getItem('sw_n2_ruhe'), el.getAttribute('n2ruhe')]") == ["wichtig", "wichtig"]
+    assert pg.evaluate("() => getComputedStyle(el).getPropertyValue('--sw-zeit-normal').trim()") == "0ms", "Nur Wichtiges: keine Bewegung"
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_ruhe_saison_nur_start(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("() => { el._saiD = { cfg: { modus: 'an', lichter: true } }; }")
+    erg = {}
+    for r in ("lebendig", "ruhig", "wichtig"):
+        _ruhe(pg, r)
+        for m in ("st", "en"):
+            U.zeige(pg, m); erg[(r, m)] = pg.evaluate("() => el._sai().vis")
+    assert erg == {("lebendig", "st"): True, ("lebendig", "en"): True, ("ruhig", "st"): True, ("ruhig", "en"): False, ("wichtig", "st"): False, ("wichtig", "en"): False}
+    ctx.close()
+
+
+def test_ruhe_fenster_und_fragen(browser):
+    ctx, pg, fehler = _seite(browser)
+    # Ruhig, frisch: Statistik-Frage noch nicht (erst nach drei Tagen), kein Fenster
+    pg.evaluate("() => { localStorage.removeItem('sw_n2_seit'); el._stsD = { ok: true, asked: false, on: false }; el._stsTry(0); }"); pg.wait_for_timeout(2800)
+    assert pg.evaluate("() => [el._modal, el._n2Zentrale().neu.some((x) => x.key === 'sts')]") == [None, False]
+    # Lebendig: wie bisher als Fenster
+    _ruhe(pg, "lebendig")
+    pg.evaluate("() => el._stsTry(0)"); pg.wait_for_timeout(2800)
+    assert pg.evaluate("() => el._modal && el._modal.type") == "sts"
+    ctx.close()
+
+
+def test_ruhe_nur_wichtiges(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(ZENTRALE); _ruhe(pg, "wichtig"); U.zeige(pg, "en")
+    z = pg.evaluate("() => { const z = el._n2Zentrale(); return [z.wichtig.length, z.hinweise.length, z.neu.length]; }")
+    assert z == [1, 0, 0]
+    pg.evaluate("() => { delete el._hzHints; el._hzHints0 = () => [{ mod: 'sf', c: 'bad', t: 'x' }, { mod: 'fh', c: 'wa', t: 'y' }]; }")
+    assert pg.evaluate("() => el._hzHints().map((h) => h.c)") == ["bad"], "auch Startseite und Punkte in der Leiste: nur Wichtiges"
+    assert _kopf(pg, ".ib em") == ["1"] and _kopf(pg, ".chip") == []
+    _ruhe(pg, "ruhig")
+    assert _kopf(pg, ".chip") == ["↻ Neue Version · beim nächsten Öffnen"]
+    ctx.close()
+
+
+def test_ruhe_sponsor_karte_nur_lebendig(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("() => { el._spnS = () => ({ active: false, prefs: {}, tier: 'none' }); }")
+    assert pg.evaluate("() => el._spnCard()") == ""
+    _ruhe(pg, "lebendig")
+    assert pg.evaluate("() => typeof el._spnCard()") == "string"
     ctx.close()

@@ -9,6 +9,10 @@
   _feChk(v) {
     if (!v || typeof FE_VER === "undefined" || !FE_VER || v === FE_VER) return;
     this._feNew = v;
+    if (this._n2Leise && this._n2Leise() && !this._feVis) {   /* next2 N2.5: lädt beim nächsten Öffnen von selbst neu */
+      this._feVis = () => { if (document.visibilityState !== "visible" || !this._feNew) return; const ae = this.shadowRoot && this.shadowRoot.activeElement; if (this._modal || this._edit || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) return; let d = ""; try { d = sessionStorage.getItem("fh_fe_reload") || ""; } catch (_) { return; } if (d === this._feNew) return; try { sessionStorage.setItem("fh_fe_reload", this._feNew); } catch (_) { return; } location.reload(); };
+      document.addEventListener("visibilitychange", this._feVis);
+    }
     this._feShow();
     if (this._tmOn && this._tmOn()) this._feAuto(0);
   }

@@ -43,7 +43,8 @@
   }
   /* Schwelle je Akku in Prozent: Standard 15 %, einstellbar (z. B. NiMH-Akkus mit 1,2 V, die auch voll nur wenig anzeigen) */
   _hzBatThr(e) { const t = (this._hzCfg().batthr || {})[e]; return typeof t === "number" ? t : 15; }
-  _hzHints() {
+  _hzHints() { const H = this._hzHints0() || []; return this._n2Ruhe && this._n2Ruhe() === "wichtig" ? H.filter((h) => h.c === "bad") : H; }   /* next2 N2.5: Nur Wichtiges */
+  _hzHints0() {
     const H = this._hass, st = H.states, out = [], o = this._out();
     this._hzWin().forEach((w) => { const m = Math.round((Date.now() - w.since) / 60000); if (m >= 15) out.push({ k: `win:${w.name}`, since: w.since, i: "windowOpen", t: `${esc(w.name)}: Fenster seit ${this._hzSince(new Date(w.since).toISOString())} offen`, s: o.t != null ? `Außen ${num(o.t, 0)} °C` : "", r: "jetzt", c: "wa", mod: "fh" }); });
     if (this._mdState().on.ww && this._wwConfigured()) this._wwProblems().filter((p) => p[0] === "bad" || p[0] === "warn").slice(0, 2).forEach((p) => out.push({ k: `ww:${String(p[2]).replace(/[\d.,()°C ]+/g, "")}`, i: "drop", t: esc(p[2]), s: esc(p[3]), r: "", c: p[0] === "bad" ? "bad" : "wa", mod: "ww" }));

@@ -8,6 +8,11 @@ export interface KopfHinweis { text: string; quelle: string; farbe: string; act:
 export interface KopfVerlauf { text: string; quelle: string; farbe: string; zeit: string; offen: boolean }
 export interface Zentrale { wichtig: KopfHinweis[]; hinweise: KopfHinweis[]; neu: KopfHinweis[]; verlauf: KopfVerlauf[] }
 type Reiter = "wichtig" | "hinweise" | "neu" | "verlauf";
+const RUHE: [KopfDaten["ruhe"], string, string][] = [
+  ["lebendig", "Lebendig", "Alles an: Advent und Schmuck überall, Neuigkeiten und erste Fragen als Fenster, Sponsor-Hinweise."],
+  ["ruhig", "Ruhig", "Neues sammelt sich in der Glocke, Schmuck nur auf der Startseite, Bewegung dezent, erste Fragen nach drei Tagen."],
+  ["wichtig", "Nur Wichtiges", "Nur Warnungen und Alarme. Keine Hinweise, keine Neuigkeiten, keine Bewegung."],
+];
 export interface KopfDaten {
   titel: string;
   unter: string;
@@ -16,6 +21,8 @@ export interface KopfDaten {
   aktionen: KopfAktion[];                // Seitenknöpfe, die nur hier vorkommen (Fertig, Anzeige, …)
   wetter?: { text: string; symbol: string; act: string; k: string };
   zentrale: Zentrale;
+  ruhe: "lebendig" | "ruhig" | "wichtig";
+  chip?: { text: string; act: string; k: string };   // z. B. „Neue Version · beim nächsten Öffnen“
   profil: { name: string; menue: (KopfAktion & { symbol?: string })[]; info: [string, string][] };
 }
 
@@ -90,6 +97,14 @@ export class SwKopf extends LitElement {
     .mz { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; border-radius: 10px; font: 600 13.5px var(--sw-schrift-familie); }
     .mz .s { width: 22px; height: 22px; display: grid; place-items: center; }
     .mz .s svg { width: 22px; height: 22px; }
+    .chip { height: 32px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font: 600 12.5px var(--sw-schrift-familie);
+      color: var(--sw-info); background: color-mix(in srgb, var(--sw-info) 14%, transparent); border: 1px solid color-mix(in srgb, var(--sw-info) 40%, transparent); white-space: nowrap; }
+    .ru { margin: 6px 0 2px; padding: 8px 6px 4px; border-top: 1px solid var(--sw-linie); }
+    .ru h5 { margin: 0 2px 6px; font: 700 10.5px/1 var(--sw-schrift-familie); letter-spacing: .12em; color: var(--sw-leise); }
+    .ru .w { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 11px; background: var(--sw-flaeche2); }
+    .ru .w button { text-align: center; padding: 7px 4px; border-radius: 8px; font: 600 12px var(--sw-schrift-familie); color: var(--sw-leise); }
+    .ru .w button.on { background: var(--sw-flaeche1); color: var(--sw-text); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    .ru p { margin: 6px 2px 0; font: 500 12px/1.4 var(--sw-schrift-familie); color: var(--sw-leise); }
     .info { margin-top: 6px; padding: 8px; border-top: 1px solid var(--sw-linie); display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font: 500 12.5px var(--sw-schrift-familie); }
     .info span { color: var(--sw-leise); }
     .info b { text-align: right; font-weight: 600; }
@@ -146,6 +161,7 @@ export class SwKopf extends LitElement {
         Module suchen …<kbd>Strg K</kbd></button>
       <div class="r">
         ${d.aktionen.map((a) => html`<button class="akt ${a.haupt ? "haupt" : ""}" @click=${() => this.geh(a.act, a.k || "")}>${a.text}</button>`)}
+        ${d.chip ? html`<button class="chip" @click=${() => this.geh(d.chip!.act, d.chip!.k)} title="Jetzt neu laden">↻ ${d.chip.text}</button>` : nothing}
         ${d.wetter ? html`<button class="wx" @click=${() => this.geh(d.wetter!.act, d.wetter!.k, true)} aria-label=${"Wetter: " + d.wetter.text}>${unsafeHTML(d.wetter.symbol)}${d.wetter.text}</button>` : nothing}
         <button class="ib ${this.offen === "glocke" ? "auf" : ""}" @click=${() => { this.offen = this.offen === "glocke" ? "" : "glocke"; this.reiter = ""; }} aria-label=${"Meldungen" + (n ? ": " + n : "")} aria-expanded=${this.offen === "glocke"} style=${w ? "--sw-warnung: var(--sw-schlecht)" : ""}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${n ? html`<em>${n}</em>` : nothing}</button>
@@ -155,6 +171,8 @@ export class SwKopf extends LitElement {
       ${this.offen === "profil" ? html`<div class="pop" role="dialog" aria-label="Profil und Info">
         <div class="wer"><span class="av" aria-hidden="true">${(d.profil.name || "?").trim().charAt(0).toUpperCase()}</span>${d.profil.name}</div>
         ${d.profil.menue.map((m) => html`<button class="mz" @click=${() => this.geh(m.act, m.k || "")}><span class="s" aria-hidden="true">${unsafeHTML(m.symbol || "")}</span>${m.text}</button>`)}
+        <div class="ru"><h5>RUHIGER MODUS</h5><div class="w" role="radiogroup" aria-label="Ruhiger Modus">${RUHE.map(([k, t]) => html`<button role="radio" aria-checked=${d.ruhe === k} class=${d.ruhe === k ? "on" : ""} @click=${() => melde(this, "sw-navigiere", { act: "n2ruhe", k })}>${t}</button>`)}</div>
+          <p>${RUHE.find((r) => r[0] === d.ruhe)?.[2] || ""}</p></div>
         <div class="info">${d.profil.info.map(([a, b]) => html`<span>${a}</span><b>${b}</b>`)}</div>
         <button class="lnk" @click=${() => this.geh("mver")}>Änderungen ansehen ›</button></div>` : nothing}
     </header>`;
