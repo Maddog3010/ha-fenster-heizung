@@ -51,7 +51,7 @@ GR_EXT = ("gr_wlan", "gr_leitungen", "gr_pakete", "gr_fahrzeuge")
 
 def vkey(v: Any) -> tuple[int, ...]:
     """2026.11.1b6 → (2026, 11, 1, 6); stabile Versionen zählen als neuer als jede Beta derselben Nummer."""
-    m = re.match(r"^\s*(\d+)\.(\d+)(?:\.(\d+))?(?:[bn](\d+))?", str(v or ""))  # b = Beta, n = next: beide älter als die stabile Version
+    m = re.match(r"^\s*(\d+)\.(\d+)(?:\.(\d+))?(?:[bnx](\d+))?", str(v or ""))  # b = Beta, n = next, x = next2: beide älter als die stabile Version
     if not m:
         return (0,)
     return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0), int(m.group(4)) if m.group(4) else 999)

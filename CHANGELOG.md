@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## next2 (unveröffentlicht)
+
+Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
+
+### N0.1 – Zweig und Buchführung (2026.12.3x1)
+- Zweig `next2` von next 2026.12.3n51 abgezweigt.
+- Versionszeichen **x** für interne next2-Stände: Update-Prüfung, Kanal (zählt wie next, nur Sponsor Max), Fehler- und Nutzungsstatistik, Addon-Versionen und Oberfläche kennen es.
+- `pakete.yml`: next2-Version, Kanal `next2`, Prüfung zählt auf next2 nur Commits ab dem Abzweig.
+- `docs/next2/PLAN.md` (Arbeitsliste mit Häkchen), `docs/next2/Plan_next2.pdf`, `docs/next2/NACHHER.md`.
+
 ## [2026.12.3n51] - 2026-12-19
 
 Handy, neue Optik (nur `next`): erste Fassung des neuen Banners in der Handy-Ansicht. Desktop, Tablet-Modus und „wie bisher“ bleiben unverändert.

@@ -172,7 +172,7 @@ def parse_notes(body: str) -> list[list[str]]:
     return out
 
 
-_TAG_RE = re.compile(r"^(\d{1,4}\.\d{1,4}\.\d{1,3}(?:\.\d{1,3})?)(?:b(\d{1,3})|n(\d{1,3}))?$")  # b = Beta, n = next (Neuaufbau, nur Sponsor Max)
+_TAG_RE = re.compile(r"^(\d{1,4}\.\d{1,4}\.\d{1,3}(?:\.\d{1,3})?)(?:b(\d{1,3})|[nx](\d{1,3}))?$")  # b = Beta, n = next (Neuaufbau, nur Sponsor Max), x = next2 (Neuaufbau-Zweig, intern, zählt als next)
 
 
 def _vkey(tag: str) -> tuple[float, ...]:

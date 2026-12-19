@@ -14,7 +14,7 @@ from typing import Any
 
 SPONSOR_TAGE = 3
 _BETA = re.compile(r"b\d+$")
-_NEXT = re.compile(r"n\d+$")
+_NEXT = re.compile(r"[nx]\d+$")  # x = next2 (Neuaufbau-Zweig, intern) zählt wie next
 
 
 def kanal(version: Any) -> str:

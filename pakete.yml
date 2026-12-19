@@ -9,7 +9,7 @@
 #   name        Was es ist, so wie es im Release-Text steht
 #   art         korrektur | funktion | optik | technik
 #   modul       Modulnummer (0–22) oder „alle“
-#   kanal       beta | next | beide   (next = nur Sponsor Max)
+#   kanal       beta | next | beide | next2   (next = nur Sponsor Max; next2 = Neuaufbau-Zweig, Pakete-IDs mit „n2-“)
 #   versionen   Testversionen, in denen das Paket steckt
 #   commits     Commits je Zweig, in dieser Reihenfolge übernehmen
 #   braucht     Pakete, ohne die es nicht läuft  → werden mit angehakt
@@ -26,10 +26,11 @@
 # ------------------------------------------------------------------
 
 stand: 2026-12-17
-seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
+seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüft; d9b76aa = Abzweig von next2 (next 2026.12.3n51): auf next2 zählen nur eigene Commits
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
+next2: 2026.12.3x1   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 

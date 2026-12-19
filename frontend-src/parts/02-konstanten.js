@@ -144,7 +144,7 @@ const vnum = (a) => { const m = String(a || "0").trim().replace(/^v/i, "").match
   if (n[0] >= 2000) return [n[0], n[1], n[2], n[3], 0, b];   /* Korrektur (vierte Stelle): 2026.11.4 < 2026.11.4.1 */
   return [...n, 0, b]; };
 const vbeta = (a) => /^\s*v?[\d.]+b\d+\s*$/i.test(String(a || ""));
-const vnext = (a) => /^\s*v?[\d.]+n\d+\s*$/i.test(String(a || ""));   /* next: Neuaufbau, nur mit Sponsor Max (2027.1.1n1) */
+const vnext = (a) => /^\s*v?[\d.]+[nx]\d+\s*$/i.test(String(a || ""));   /* next: Neuaufbau, nur mit Sponsor Max (2027.1.1n1); x = next2 (Neuaufbau-Zweig, intern) zählt wie next */
 const vgt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 6; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 /* Elektroheizer mit PV-Überschuss */
 const HTR = { pv: ["Heizt mit PV-Überschuss", "green"], wartet: ["Wartet auf Überschuss", "amber"], warm: ["Raum warm genug", "slate"], fenster: ["Fenster offen", "amber"], zeit: ["Außerhalb des Zeitfensters", "gray"], aus: ["Heizer pausiert", "gray"], soc: ["Batterie lädt zuerst", "amber"], frost: ["Heizt bei Frost zu", "amber"], frost_wartet: ["Wartet auf den Heizkörper", "amber"], frost_warm: ["Raum warm genug", "slate"], frost_mild: ["Draußen nicht kalt genug", "gray"], frost_pause: ["Pause", "slate"], frost_limit: ["Tageslimit erreicht", "gray"], frost_sensor: ["Raumsensor ohne Werte", "amber"], frost_aussen: ["Keine Außentemperatur", "amber"], frost_preis: ["Strom zu teuer", "gray"], frost_netz: ["Netzgrenze erreicht", "amber"], frost_abwesend: ["Aus: abwesend", "gray"], frost_heizaus: ["Aus: Heizung aus", "gray"], frost_ok: ["Bestätigung fehlt", "amber"] };

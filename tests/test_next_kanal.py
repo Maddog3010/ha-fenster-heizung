@@ -37,7 +37,8 @@ G = _general_tags()
 
 def test_tag_regex_accepts_n():
     assert G["_TAG_RE"].match("2027.1.1n1") and G["_TAG_RE"].match("2026.12.1.1n3")
-    assert not G["_TAG_RE"].match("2027.1.1x1")
+    assert G["_TAG_RE"].match("2027.1.1x1")  # seit next2: x = interner Neuaufbau-Zweig, zählt wie next
+    assert not G["_TAG_RE"].match("2027.1.1y1")
 
 
 def test_is_next_and_beta_are_separate():
