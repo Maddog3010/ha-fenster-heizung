@@ -142,6 +142,7 @@ let mkenvRef;
   e3.DB.exec(readFileSync(new URL("../migrate-build27.sql", import.meta.url), "utf8"));
   e3.DB.exec(readFileSync(new URL("../migrate-build28.sql", import.meta.url), "utf8"));
   e3.DB.exec(readFileSync(new URL("../migrate-build29.sql", import.meta.url), "utf8"));
+  e3.DB.exec(readFileSync(new URL("../migrate-build30.sql", import.meta.url), "utf8"));
   assert.ok((await Y.schemaCheck(e3.DB)).every((c) => c.ok));
   await report(id); assert.equal((await post(e3, "/v1/errors/log", LOG(id))).status, 200);
   console.log("Build-15-Migration OK");

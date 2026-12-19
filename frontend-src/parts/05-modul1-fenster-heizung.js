@@ -868,6 +868,7 @@
   }
   /* Die Modulleiste behält beim Neuzeichnen ihre Scrollposition. Beim Wechsel des Moduls wird das gewählte Tab in die Mitte geholt. */
   _render() {
+    try { if (globalThis.swNext2) globalThis.swNext2.messung.alt++; } catch (_) { /* next2-Messpunkt: Neuaufbauten */ }
     if (this._press || (this._hold && Date.now() < this._hold)) { this._prPend = true; return; }
     const sr0 = this.shadowRoot, ae0 = sr0 && sr0.activeElement;
     /* Läuft gerade eine Eingabe (Uhrzeit, Zahl, Text), wird die Seite nicht neu aufgebaut. Home Assistant meldet laufend neue Werte, das würde das Feld mitten im Tippen wegwerfen. Nach dem Verlassen des Feldes wird nachgezogen. */

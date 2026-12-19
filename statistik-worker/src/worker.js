@@ -73,8 +73,18 @@ export function validPing(d) {
     if (!Array.isArray(m) || m.length > keys.length || m.some((x) => typeof x !== "string" || !keys.includes(x))) return null;
     modules = keys.filter((k) => m.includes(k)).join(","); // feste Reihenfolge, Duplikate fallen weg
   }
-  return { id, version, channel, modules, ha, tier };
+  // next2 N1.6: optionale Messpunkte je Gerät (Schema bleibt 4). Ungültig → nur die Messpunkte fallen weg, die Meldung zählt.
+  let mess = null;
+  if (Array.isArray(d.mess) && d.mess.length <= 3) {
+    const ok = (v, hi) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= hi;
+    const m = d.mess.filter((x) => x && typeof x === "object" && MESS_DEVS.includes(x.dev) && ok(x.laden, 60000) && ok(x.neu_alt, 10000) && ok(x.neu_n2, 10000) && ok(x.fehler, 99));
+    const seen = new Set();
+    mess = m.filter((x) => !seen.has(x.dev) && seen.add(x.dev)).map((x) => ({ dev: x.dev, laden: Math.round(x.laden), neu_alt: x.neu_alt, neu_n2: x.neu_n2, fehler: Math.round(x.fehler) }));
+    if (!mess.length) mess = null;
+  }
+  return { id, version, channel, modules, ha, tier, mess };
 }
+const MESS_DEVS = ["pc", "tablet", "handy"];
 
 // ---------------------------------------------------------------- Datum (UTC, als Text JJJJ-MM-TT)
 const dayMs = 86400000;
@@ -84,6 +94,15 @@ const wd = (ms) => (new Date(ms).getUTCDay() + 6) % 7; // Montag = 0
 const diff = (a, b) => Math.round((D(a) - D(b)) / dayMs);
 
 // ---------------------------------------------------------------- Datenbank
+/** next2 N1.6: Messpunkte (erstes Bild, Neuaufbauten pro Minute, Fehler) je Tag, Installation und Gerät. Ohne Tabelle: still weglassen. */
+export async function dbMess(DB, p, day) {
+  if (!p.mess) return;
+  try {
+    await DB.batch(p.mess.map((m) => DB.prepare("INSERT OR REPLACE INTO mess(day, id, version, dev, laden, neu_alt, neu_n2, fehler) VALUES(?,?,?,?,?,?,?,?)")
+      .bind(day, p.id, p.version, m.dev, m.laden, m.neu_alt, m.neu_n2, m.fehler)));
+  } catch { /* vor migrate-build30.sql */ }
+}
+
 export async function dbPing(DB, p, nowMs) {
   const now = Math.floor(nowMs / 1000);
   const day = S(nowMs);
@@ -101,6 +120,7 @@ export async function dbPing(DB, p, nowMs) {
       ).bind(p.id, day, day, p.version, p.channel, now, p.modules, p.ha ?? null, p.tier ?? null),
       DB.prepare("INSERT OR REPLACE INTO daily(day, id, version, channel, modules, tier) VALUES(?,?,?,?,?,?)").bind(day, p.id, p.version, p.channel, p.modules, p.tier ?? null),
     ]);
+    await dbMess(DB, p, day);
     return "ok";
   } catch { /* Spalte fehlt noch */ }
   try {   /* Build 11: Module auch in der Tagesliste (für „Modul-Nutzung im Verlauf“) */
@@ -112,6 +132,7 @@ export async function dbPing(DB, p, nowMs) {
 }
 export async function dbForget(DB, id) {
   await DB.batch([DB.prepare("DELETE FROM installs WHERE id=?").bind(id), DB.prepare("DELETE FROM daily WHERE id=?").bind(id)]);
+  try { await DB.prepare("DELETE FROM mess WHERE id=?").bind(id).run(); } catch { /* vor migrate-build30.sql */ }
 }
 export async function dbCleanup(DB, keepDays, todayMs) {
   const cut = S(todayMs - keepDays * dayMs);
@@ -120,6 +141,7 @@ export async function dbCleanup(DB, keepDays, todayMs) {
     DB.prepare("DELETE FROM installs WHERE last_day<?").bind(cut),
     DB.prepare("DELETE FROM daily WHERE day<?").bind(S(todayMs - 400 * dayMs)),
   ]);
+  try { await DB.prepare("DELETE FROM mess WHERE day<?").bind(cut).run(); } catch { /* vor migrate-build30.sql */ }
 }
 
 // ---------------------------------------------------------------- Auswertung (Port von server.py: compute)

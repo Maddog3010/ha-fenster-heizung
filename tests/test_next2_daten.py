@@ -136,3 +136,85 @@ def test_altes_panel_reicht_hass_weiter(browser):
     assert pg.evaluate("() => swNext2.daten.zaehler.hass") == n + 1
     assert pg.evaluate("() => !!swNext2.daten.zustand(Object.keys(window.__states)[0])")
     ctx.close()
+
+
+# ---------------------------------------------------------------- N1.6 Fehlergrenze und Messpunkte
+GRENZE = """<sw-wurzel style='display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;min-height:100vh;box-sizing:border-box'>
+  <sw-fehlergrenze name="Müllabfuhr"><sw-test-muell></sw-test-muell></sw-fehlergrenze>
+  <sw-fehlergrenze name="Testmodul"><sw-boese></sw-boese></sw-fehlergrenze></sw-wurzel>"""
+BOESE = """() => {
+  window.__boese = true;
+  class Boese extends swNext2.SwModul {
+    constructor() { super(); this.modul = 'tb'; }
+    zeichne() { if (window.__boese) throw new TypeError('absichtlicher Fehler'); return document.createTextNode('wieder heil'); }
+  }
+  customElements.define('sw-boese', Boese);
+  window.__gemeldet = [];
+  const P = customElements.get('fenster-heizung-panel'); P._errInst = { _errSend: (p) => window.__gemeldet.push(p) };
+}"""
+
+
+def test_fehlergrenze_legt_nur_ein_modul_lahm(browser, tmp_path):
+    ctx = browser.new_context(viewport={"width": 1000, "height": 420}, reduced_motion="reduce")
+    ctx2, pg, fehler = _seite(browser, ctx=ctx)
+    pg.evaluate(BOESE)
+    pg.evaluate("(h) => { document.body.innerHTML = h; }", GRENZE)
+    pg.evaluate("(d) => window.__abo.senden(d)", BINS)
+    pg.wait_for_timeout(200)
+    # Das kaputte Modul zeigt die Fehlerfläche, das andere läuft weiter
+    z = pg.evaluate("""() => [...document.querySelectorAll('sw-fehlergrenze')].map((g) => g.shadowRoot.querySelector('sw-bereich')?.getAttribute('titel') || 'ok')""")
+    assert z == ["ok", "Testmodul hat gerade ein Problem"]
+    assert _texte(pg)[0] == "normal|Gelbe Tonne|morgen"
+    # Andere Werte kommen weiter an
+    pg.evaluate("""() => { window.__st = Object.assign({}, window.__st, { 'binary_sensor.strom_waerme_muell_rausstellen':
+        { state: 'on', attributes: { arten: ['Gelbe Tonne'] }, last_updated: 't1' } }); swNext2.daten.setHass(window.__h(window.__st)); }""")
+    pg.wait_for_timeout(50)
+    assert _texte(pg)[1] == "normal|Ja|Gelbe Tonne"
+    # Ins Fehlerprotokoll, genau einmal, mit Modul
+    g = pg.evaluate("() => window.__gemeldet")
+    assert len(g) == 1 and g[0]["src"] == "oberflaeche" and g[0]["kind"] == "TypeError" and g[0]["where"] == "next2 · tb · sw-boese" and g[0]["msg"] == "absichtlicher Fehler"
+    assert pg.evaluate("() => swNext2.messung.fehler") == 1
+    _vergleich(pg, tmp_path, "n2-fehlergrenze")
+    # Neu laden, nachdem der Fehler weg ist
+    pg.evaluate("() => { window.__boese = false; }")
+    pg.evaluate("() => document.querySelectorAll('sw-fehlergrenze')[1].shadowRoot.querySelector('sw-bereich').shadowRoot.querySelector('sw-knopf').click()")
+    pg.wait_for_timeout(100)
+    assert pg.evaluate("() => document.querySelector('sw-boese').shadowRoot.textContent") == "wieder heil"
+    assert pg.evaluate("() => !document.querySelectorAll('sw-fehlergrenze')[1].shadowRoot.querySelector('sw-bereich')")
+    assert not [f for f in fehler if "absichtlicher" not in f], fehler
+    ctx.close()
+
+
+def test_ohne_fehlergrenze_meldet_das_modul_selbst(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(BOESE)
+    pg.evaluate("() => { document.body.innerHTML = '<sw-boese></sw-boese>'; }")
+    pg.wait_for_timeout(100)
+    assert [x["where"] for x in pg.evaluate("() => window.__gemeldet")] == ["next2 · tb · sw-boese"]
+    ctx.close()
+
+
+def test_messpunkte_werden_gesendet(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("(d) => window.__abo.senden(d)", BINS)
+    pg.wait_for_timeout(100)
+    assert pg.evaluate("() => swNext2.messung.n2") >= 1, "Neuaufbauten neuer Module werden gezählt"
+    r = pg.evaluate("""async () => {
+      const M = swNext2.messung; M.erstesBild = 512; M.alt = 30; M.n2 = 2; M.fehler = 1;
+      const frueh = await swNext2.messSenden(M.seit + 30000);          // unter einer Minute: nichts
+      const ok = await swNext2.messSenden(M.seit + 120000);           // nach zwei Minuten
+      return { frueh, ok, msg: window.__abo.ws.at(-1), rest: [M.alt, M.n2, M.fehler] };
+    }""")
+    assert r["frueh"] is False and r["ok"] is True
+    assert r["msg"] == {"type": "fenster_heizung/mess", "dev": "tablet", "laden": 512, "neu_alt": 15, "neu_n2": 1, "fehler": 1}
+    assert r["rest"] == [0, 0, 0]
+    ctx.close()
+
+
+def test_altes_panel_zaehlt_neuaufbauten_und_erstes_bild(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac")
+    m = pg.evaluate("() => [swNext2.messung.erstesBild, swNext2.messung.alt]")
+    assert m[0] > 0 and m[1] > 0
+    pg.evaluate("() => el._render()")
+    assert pg.evaluate("() => swNext2.messung.alt") == m[1] + 1
+    ctx.close()

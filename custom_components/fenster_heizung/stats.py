@@ -38,7 +38,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
 from .fernschalter import flag_off
-from .stats_logic import _ID_RE, SCHEMA, active_modules, build_payload, channel_of, is_due, next_due
+from .stats_logic import _ID_RE, SCHEMA, active_modules, build_payload, channel_of, clean_mess, is_due, next_due
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +59,7 @@ class VersionStats:
         self.last_try = 0.0
         self.err = ""
         self.url_dev = ""      # nur Entwickler: anderer Server zum Testen
+        self.mess: dict[str, dict[str, Any]] = {}   # next2 N1.6: letzte Messpunkte je Gerät (nur im Speicher)
         self._busy = False
         self._unsubs: list[CALLBACK_TYPE] = []
 
@@ -120,12 +121,12 @@ class VersionStats:
 
     async def snapshot(self) -> dict[str, Any]:
         ver = await self._version()
-        pay = build_payload(self.id, ver, self._modules(), HA_VERSION, self._tier()) if self.on else None
+        pay = build_payload(self.id, ver, self._modules(), HA_VERSION, self._tier(), list(self.mess.values())) if self.on else None
         return {
             "ok": True, "asked": self.asked, "on": self.on, "version": ver, "channel": channel_of(ver),
             "id": (self.id[:4] + "…" + self.id[-4:]) if self.id else "", "last_ok": self.last_ok, "last_try": self.last_try,
             "next": next_due(self.last_ok, self.last_try) if self.on else 0, "err": self.err,
-            "url_dev": self.url_dev, "payload": pay or build_payload("7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", ver, self._modules(), HA_VERSION, self._tier()),
+            "url_dev": self.url_dev, "payload": pay or build_payload("7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41", ver, self._modules(), HA_VERSION, self._tier(), list(self.mess.values())),
             "payload_real": bool(pay), "now": time.time(),
         }
 
@@ -170,6 +171,16 @@ class VersionStats:
         self._save()
         return {"forgotten": ok}
 
+    def messung(self, dev: str, werte: dict[str, Any]) -> bool:
+        """next2 N1.6: Messpunkte aus der Oberfläche merken – nur mit eingeschalteter Statistik, nur geprüfte Zahlen."""
+        if not self.on:
+            return False
+        m = clean_mess(dev, werte)
+        if m is None:
+            return False
+        self.mess[dev] = m
+        return True
+
     def set_dev(self, url_dev: str | None) -> None:
         if url_dev is not None:
             u = str(url_dev).strip()[:200]
@@ -188,7 +199,7 @@ class VersionStats:
     async def async_send(self) -> bool:
         if not self.on or self._busy or flag_off(self.hass, "statistik"):   # Fernschalter
             return False
-        pay = build_payload(self.id, await self._version(), self._modules(), HA_VERSION, self._tier())
+        pay = build_payload(self.id, await self._version(), self._modules(), HA_VERSION, self._tier(), list(self.mess.values()))
         if pay is None:
             return False
         self._busy = True
@@ -198,6 +209,7 @@ class VersionStats:
             if ok:
                 self.last_ok = self.last_try
                 self.err = ""
+                self.mess.clear()   # gemeldet: beim nächsten Mal nur neue Messpunkte
             else:
                 self.err = "offline"
             self._save()

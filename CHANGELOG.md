@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.6 – Fehlergrenze und Messung (2026.12.3x9)
+- Neue Module bauen auf `SwModul` auf. Geht beim Zeichnen etwas kaputt, zeigt nur dieses Modul in seiner `<sw-fehlergrenze>` die Fläche „… hat gerade ein Problem“ mit „Neu laden“ – alles daneben läuft weiter, Werte kommen weiter an.
+- Der Fehler landet einmal im Fehlerprotokoll (Quelle Oberfläche, Ort „next2 · Modul · Element“), über dieselbe Drossel wie bisher.
+- Messpunkte: Zeit bis zum ersten Bild, Neuaufbauten pro Minute (alte Oberfläche und neue Module getrennt) und Fehler in neuen Modulen. Die Oberfläche meldet sie höchstens alle 15 Minuten ans eigene Backend (`fenster_heizung/mess`); gemerkt und mit der Versions-Statistik gesendet wird nur bei eingeschalteter Statistik, nur geprüfte Zahlen, je Gerät (PC, Tablet, Handy). In „Versions-Statistik“ als Zeile „Messwerte“ sichtbar.
+- Statistik-Server (Build 30, geht erst mit dem Release live): nimmt die Messpunkte optional an (Schema bleibt 4), speichert sie je Tag und Gerät, löscht sie mit „Meine Daten löschen“ und nach der Aufbewahrungszeit. Ohne Migration läuft alles wie bisher.
+
 ### N1.5 – Daten-Schicht (2026.12.3x8)
 - Neue Bausteine melden, welche Entitäten sie brauchen, und werden nur geweckt, wenn sich genau diese ändern. Messung: 50 fremde Werte → **0 Neuaufbauten** (alte Oberfläche: 50 bis 56).
 - Backend: Abo-Befehl `fenster_heizung/abo` je Modul (zuerst Müllabfuhr). Erst der aktuelle Stand, danach nur Änderungen – nach Bedienung (abgeholt, Einstellungen) und bei neuen Werten, gebündelt (250 ms) und ohne Wiederholung unveränderter Stände.

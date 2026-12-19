@@ -41,12 +41,38 @@ def tier_of_status(st: Any) -> str:
     return clean_tier(st.get("tier")) if isinstance(st, dict) and st.get("ok") is True else "none"
 
 
-def build_payload(inst_id: str, version: str, modules: Any = None, ha: Any = "", tier: Any = "none") -> dict[str, Any] | None:
+DEVS = ("pc", "tablet", "handy")
+
+
+def _zahl(v: Any, hoch: float) -> float | None:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v < 0:
+        return None
+    return round(min(float(v), hoch), 1)
+
+
+def clean_mess(dev: Any, werte: dict[str, Any]) -> dict[str, Any] | None:
+    """next2 N1.6: Messpunkte eines Geräts – nur Zahlen in festen Grenzen, sonst nichts."""
+    if dev not in DEVS or not isinstance(werte, dict):
+        return None
+    out: dict[str, Any] = {"dev": dev}
+    for k, hoch in (("laden", 60000), ("neu_alt", 10000), ("neu_n2", 10000), ("fehler", 99)):
+        z = _zahl(werte.get(k), hoch)
+        if z is None:
+            return None
+        out[k] = int(z) if k in ("laden", "fehler") else z
+    return out
+
+
+def build_payload(inst_id: str, version: str, modules: Any = None, ha: Any = "", tier: Any = "none", mess: Any = None) -> dict[str, Any] | None:
     """Die komplette Meldung – oder None, wenn Kennung oder Version nicht gültig sind (dann wird nichts gesendet)."""
     if not _ID_RE.match(inst_id or "") or not _VER_RE.match(version or ""):
         return None
     mods = [k for k in MODULE_KEYS if isinstance(modules, (list, tuple, set)) and k in modules]
-    return {"schema": SCHEMA, "id": inst_id, "version": version, "channel": channel_of(version), "modules": mods, "ha": ha_minor(ha), "tier": clean_tier(tier)}
+    out = {"schema": SCHEMA, "id": inst_id, "version": version, "channel": channel_of(version), "modules": mods, "ha": ha_minor(ha), "tier": clean_tier(tier)}
+    m = [x for x in (clean_mess(d.get("dev"), d) for d in (mess or []) if isinstance(d, dict)) if x] if isinstance(mess, (list, tuple)) else []
+    if m:
+        out["mess"] = sorted(m, key=lambda x: DEVS.index(x["dev"]))[:3]   # optional, Schema bleibt 4: ältere Server lassen es weg
+    return out
 
 
 def next_due(last_ok: float, last_try: float) -> float:

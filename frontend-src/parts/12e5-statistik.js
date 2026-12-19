@@ -66,6 +66,7 @@
          <div><span>Version · Kanal</span><b>${esc(S.version)} · ${S.channel === "beta" ? "Beta" : "Stabil"}</b></div>
          <div><span>Aktive Module</span><b>${esc(((S.payload && S.payload.modules) || []).join(", ") || "–")}</b></div>
          <div><span>Sponsor-Stufe</span><b>${esc({ none: "keine", sponsor: "Sponsor", max: "Sponsor Max" }[(S.payload && S.payload.tier) || "none"] || "keine")}</b></div>
+         ${((S.payload && S.payload.mess) || []).map((x) => `<div><span>Messwerte ${esc({ pc: "PC", tablet: "Tablet", handy: "Handy" }[x.dev] || x.dev)}</span><b>${esc(`erstes Bild ${String((x.laden / 1000).toFixed(1)).replace(".", ",")} s · ${String(x.neu_alt).replace(".", ",")} + ${String(x.neu_n2).replace(".", ",")} Neuaufbauten/min${x.fehler ? ` · ${x.fehler} Fehler` : ""}`)}</b></div>`).join("")}
          <div><span>Kennung</span><b>${esc(S.id)}</b></div></div>
        <div class="gbtns"><button class="btn2 pri" data-act="stsdata">Gesendete Daten ansehen</button></div>
        <div class="gbtns"><button class="btn2" data-act="stssend"${m.busy ? " disabled" : ""}>${m.busy ? "Sendet …" : "Jetzt senden"}</button><button class="btn2" data-act="stsreset">Kennung zurücksetzen</button></div>
