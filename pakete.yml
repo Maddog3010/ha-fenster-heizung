@@ -2158,3 +2158,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket zeigt die Startseite den Tagesplan nur als einfache Liste und am Handy die alte Startseite."
+
+  - id: n2-schablone
+    name: "next2 N4.0 – Modul-Schablone mit Teilen (Karte, Bilanz, Verbunden mit, Tipp, Blättern) und Testmodul"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x21]
+    commits:
+      next2: ["01d5223"]
+    braucht: [n2-tagesplan-handy]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket fehlt die gemeinsame Grundform – die Modul-Wellen N4.1 bis N4.15 bauen darauf auf."
