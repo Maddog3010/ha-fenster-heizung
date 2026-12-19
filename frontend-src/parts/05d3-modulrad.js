@@ -74,20 +74,22 @@
     const ds = !msg && m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : "";
     return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 44)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${L.now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(L.now)}</strong>${L.sub ? `<span class="mrcsub">${esc(L.sub)}</span>` : ""}</div>` : ""}${kz}${msg ? `<div class="mrcm"><i></i><span>${esc(msg)}</span></div>` : ""}${ds}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button></div><div class="mrcf"><button data-act="mdrcset" data-k="${esc(m.id)}">${ic("sliders", 14)}Einstellungen</button><button data-act="mdrctm">${ic("tablet", 14)}Im Tablet-Modus</button><button data-act="mdrhide" data-k="${esc(m.id)}">${ic("eye", 14)}Ausblenden</button></div></div>`;
   }
-  /* Fenster unter das gehaltene Symbol setzen (fest, am Rand nach innen geschoben, Pfeil bleibt am Symbol) */
+  /* Fenster unter das Symbol setzen (fest, am Rand nach innen geschoben, Pfeil bleibt am Symbol): Halten-Fenster, Meldungen, Info */
   _mrPlace() {
     const sr = this.shadowRoot, c = sr && sr.querySelector(".mrcard"); if (!c) return;
-    const k = this._mrCard, t = [...sr.querySelectorAll(".mri,.mrm,.mrfv")].find((e) => e.dataset.k === k && e.getBoundingClientRect().width); if (!t) { c.style.visibility = "hidden"; return; }
+    const f = c.dataset.for, k = this._mrCard;
+    const t = f === "bell" ? sr.querySelector(".mrbell") : f === "info" ? sr.querySelector(".mrlgw") : [...sr.querySelectorAll(".mri,.mrm,.mrfv,.mrb")].find((e) => e.dataset.k === k && e.getBoundingClientRect().width);
+    if (!t || !t.getBoundingClientRect().width) { c.style.visibility = "hidden"; return; }
     c.style.cssText += ";left:0;top:0;visibility:hidden";
     const o = c.getBoundingClientRect(), r = t.getBoundingClientRect(), W = window.innerWidth, w = c.offsetWidth, cx = r.left + r.width / 2;
-    const left = Math.max(8, Math.min(W - w - 8, cx - 60)), top = r.bottom + 10;
+    const left = f === "bell" ? Math.max(8, Math.min(W - w - 8, r.right - w)) : Math.max(8, Math.min(W - w - 8, cx - 60)), top = r.bottom + 10;
     c.style.left = (left - o.left) + "px"; c.style.top = (top - o.top) + "px"; c.style.setProperty("--ax", Math.max(14, Math.min(w - 28, cx - left - 7)) + "px"); c.style.visibility = "visible";
   }
   /* Kopfleiste und Rad bilden eine Fläche (wie im Entwurf): das Rad zieht in die Leiste, „Alle N“ wandert in die Knopfreihe oben.
      Wird nach jedem Neuaufbau von _kdApply aufgerufen; ohne Kopf-Szene bleibt das Rad unter der Leiste. */
   _mrDock(bar) {
     if (!bar) return;
-    const nav = bar.nextElementSibling && bar.nextElementSibling.classList.contains("mrw") ? bar.nextElementSibling : bar.querySelector(":scope > .mrw");
+    const nav = bar.nextElementSibling && bar.nextElementSibling.classList.contains("mrf") ? bar.nextElementSibling : bar.querySelector(":scope > .mrf");
     if (!nav || !this._mrOn()) { bar.classList.remove("mrin"); return; }
     if (nav.parentNode !== bar) bar.appendChild(nav);
     bar.classList.add("mrin");
@@ -106,10 +108,27 @@
       this._mrIO.observe(sn);
     }
     this._mrPlace();
-    const all = nav.querySelector(".mrall");
+    const all = nav.querySelector(".mrall"), bell = nav.querySelector(".mrbell");
     if (all && !all.classList.contains("pillbtn")) {
       const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");
-      if (ref && ref.parentNode) { all.classList.add("pillbtn", "mrhd2"); ref.parentNode.insertBefore(all, ref); }
+      if (ref && ref.parentNode) { all.classList.add("pillbtn", "mrhd2"); ref.parentNode.insertBefore(all, ref); if (bell) ref.parentNode.insertBefore(bell, all); }
+    }
+    /* Leiste: aktives Modul in die Mitte rollen (beim Wechsel), sonst die bisherige Stelle behalten */
+    const sc = nav.querySelector(".mrsc"), onb = sc && sc.querySelector(".mrb.on");
+    if (sc) {
+      if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrCt = this._mdActive(); } else sc.scrollLeft = this._mrSL || 0;
+      sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; }, { passive: true });
+    }
+    /* Logo mit „N“-Punkt (tippen: Info), Pfeile und Kategorie in der kompakten Leiste */
+    const lg = bar.querySelector(".brand > .blogo");
+    if (lg) { const w = document.createElement("button"); w.className = "mrlgw"; w.setAttribute("data-act", "mdrinfo"); w.setAttribute("aria-label", "Info zu Strom & Wärme"); lg.replaceWith(w); w.appendChild(lg); const i = document.createElement("i"); i.textContent = "N"; w.appendChild(i); }
+    const bt = bar.querySelector(".brand > div:not(.mrlgw) > b");
+    if (bt && !bar.querySelector(".mrar")) {
+      const row = document.createElement("div"); row.className = "mrtr"; bt.replaceWith(row);
+      const ar = (d) => { const x = document.createElement("button"); x.className = "mrar"; x.setAttribute("data-act", "mdrstep"); x.setAttribute("data-d", String(d)); x.setAttribute("aria-label", d < 0 ? "Vorheriges Modul" : "Nächstes Modul"); x.textContent = d < 0 ? "‹" : "›"; return x; };
+      const c = document.createElement("span"); c.className = "mrcat"; const cur = this._mdList().find((m) => m.id === this._mdActive());
+      c.textContent = cur && !cur.start ? `Modul ${cur.n} · ${this.constructor.MR_CATS[this._mrCat(cur.id)][0]}` : "";
+      row.append(ar(-1), bt, ar(1), c);
     }
   }
   _mrStep(d) {
@@ -124,15 +143,16 @@
     let x0 = null, y0 = 0;
     /* Klick nach langem Drücken schlucken (sonst öffnet das Modul sofort) */
     sr.addEventListener("click", (e) => { if (this._mrLPt && Date.now() - this._mrLPt < 800) { e.stopPropagation(); e.preventDefault(); } }, true);
-    sr.addEventListener("click", (e) => { if (this._mrCard && Date.now() - (this._mrLPt || 0) > 800 && !(e.target.closest && e.target.closest(".mrcard"))) { this._mrCard = null; this._render(); } });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this._mrCard) { this._mrCard = null; this._render(); } });
-    window.addEventListener("scroll", () => { if (this._mrCard && Date.now() - (this._mrLPt || 0) > 800) { this._mrCard = null; this._render(); } }, { passive: true });
-    sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrm,.mrrb,.mrfv")) e.preventDefault(); });
+    const shut = () => { this._mrCard = null; this._mrBell = false; this._mrInfo = false; this._render(); }, opn = () => this._mrCard || this._mrBell || this._mrInfo;
+    sr.addEventListener("click", (e) => { if (opn() && Date.now() - (this._mrLPt || 0) > 800 && !(e.target.closest && e.target.closest(".mrcard,.mrbell,.mrlgw"))) shut(); else if (this._mrBell || this._mrInfo) { const g = e.target.closest && e.target.closest("[data-act=mdgo],[data-act=mver]"); if (g && e.target.closest(".mrcard")) { this._mrBell = false; this._mrInfo = false; } } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && opn()) shut(); });
+    window.addEventListener("scroll", () => { if (opn() && Date.now() - (this._mrLPt || 0) > 800) shut(); }, { passive: true });
+    sr.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".mri,.mrm,.mrrb,.mrfv,.mrb")) e.preventDefault(); });
     /* Langes Drücken auf ein Bild: Karte; Ziehen eines Favoriten: Reihenfolge */
     let lp = null, d0 = null;
     const stop = () => { if (lp) { clearTimeout(lp); lp = null; } };
     sr.addEventListener("pointerdown", (e) => {
-      const t = e.target.closest ? e.target.closest(".mri,.mrm,.mrrb,.mrfv") : null; if (!t || e.button > 0) return;
+      const t = e.target.closest ? e.target.closest(".mri,.mrm,.mrrb,.mrfv,.mrb") : null; if (!t || e.button > 0) return;
       if (t.classList.contains("mrfv")) {
         const row = t.parentNode, k = t.dataset.k, cells = [...row.querySelectorAll(".mrfv")]; d0 = { t, row, k, x: e.clientX, i: cells.indexOf(t), cells, id: e.pointerId, moved: false };
         try { t.setPointerCapture(e.pointerId); } catch (_) { /* nicht möglich */ }
@@ -197,6 +217,8 @@
     }
     if (a === "mdrflt") { this._mrF = b.dataset.k || "all"; this._render(); return true; }
     if (a === "mdrcx") { this._mrCard = null; this._render(); return true; }
+    if (a === "mdrbell") { this._mrBell = !this._mrBell; this._mrInfo = false; this._mrCard = null; this._mrLPt = Date.now() - 600; this._render(); return true; }
+    if (a === "mdrinfo") { this._mrInfo = !this._mrInfo; this._mrBell = false; this._mrCard = null; this._mrLPt = Date.now() - 600; this._render(); return true; }
     if (a === "mdrcset") { this._mrCard = null; this._stOpen = true; this._stA = b.dataset.k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return true; }
     if (a === "mdrctm") { this._mrCard = null; this._modal = { type: this._tmOn() ? "tmset" : "tmnorm" }; this._renderModal(); if (this._modal.type === "tmnorm" && this._admin()) this._tmAdminList(); this._render(); return true; }
     if (a === "mdrhide") { const k = b.dataset.k; this._mrCard = null; this._mrSet("fh_mr_hide", [...this._mrHidden().filter((x) => x !== k), k]); this._render(); return true; }
@@ -221,32 +243,30 @@
     const hidN = this._mrHidden().filter((k) => list.some((m) => m.id === k)).length;
     return `<div class="mrp">${hidN ? `<div class="mrhn">${hidN} ${hidN === 1 ? "Modul ist" : "Module sind"} in der Leiste ausgeblendet · <button data-act="mdrshow">Alle einblenden</button></div>` : ""}<div class="mrph"><input class="mrq" type="search" placeholder="Modul suchen …" value="${esc(this._mrQ || "")}" aria-label="Modul suchen" autocomplete="off">${chip("all", "Alle")}${chip("fav", "★ Favoriten")}${chip("msg", "Mit Meldung")}<span class="mrsp"></span><button class="btn2" data-act="mdroff">Leiste wie bisher</button></div>${favRow}<div class="mrcols">${["haus", "energie", "mobil", "draussen", "sicher", "mehr"].map(col).join("")}</div><div class="mrpx">${this._mrExtra()}</div></div>`;
   }
+  /* Flache Modulleiste (ab 2026.12.3n43, ersetzt das Rad): Start, Favoriten mit Stern und alle Module nebeneinander; Namen bis zu zwei Zeilen */
   _mrBar() {
     const all = this._mdList(), a = this._mdActive(), hid = this._mrHidden(), full = all.filter((m) => !m.start), list = full.filter((m) => !hid.includes(m.id) || m.id === a), ids = list.map((m) => m.id);
     if (!list.length) return "";
     this._mrBind();
-    let ai = ids.indexOf(a); const on = ai >= 0;
-    if (on) this._mrLast = a; else ai = Math.max(0, ids.indexOf(this._mrLast));
-    const cur = list[ai], cx = 320, R = 420, cy = 62 + R, step = 9, P = (g, r) => [cx + r * Math.sin(g * Math.PI / 180), cy - r * Math.cos(g * Math.PI / 180)];
-    const acc = this._mrCol(cur.id);
-    let arcs = "";
-    list.forEach((m, i) => { const g = (i - ai) * step; if (Math.abs(g) > 40) return; const p0 = P(g - step * .45, R + 42), p1 = P(g + step * .45, R + 42); arcs += `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R + 42},${R + 42} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}" fill="none" stroke="${this._mrCol(m.id)}" stroke-width="5" stroke-linecap="round"/>`; });
-    const svg = `<svg class="mrsv" width="640" height="176" viewBox="0 0 640 176" aria-hidden="true"><circle class="mrring" cx="${cx}" cy="${cy}" r="${R}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R + 48}"/><circle class="mrol" cx="${cx}" cy="${cy}" r="${R - 48}"/>${arcs}<path d="M${cx - 9},0 h18 l-9,10z" fill="${acc}"/></svg>`;
-    let items = "";
-    list.forEach((m, i) => {
-      const d = i - ai; if (Math.abs(d) > 3) return;
-      const sz = d === 0 && on ? 84 : d === 0 ? 56 : Math.abs(d) <= 2 ? 56 : 48, p = P(d * step, R);
-      items += `<button class="mri${d === 0 && on ? " on" : ""}" style="left:${p[0].toFixed(0)}px;top:${(p[1] - sz / 2).toFixed(0)}px" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, d === 0 && on ? 84 : sz)}${d === 0 && on ? "" : `<span class="mrn">${esc(m.short)}</span>`}</button>`;
-    });
-    const arr = (d, g) => { const p = P(g, R); return `<button class="mra" style="left:${(p[0] - 17).toFixed(0)}px;top:${(p[1] - 17).toFixed(0)}px" data-act="mdrstep" data-d="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Modul"><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="${d < 0 ? "M8 2 L3 8 L8 14" : "M4 2 L9 8 L4 14"}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; };
-    const catN = this.constructor.MR_CATS[this._mrCat(cur.id)][0].toUpperCase();
-    const chip = `<span class="mrchip" style="--c:${acc}">${on ? `${cur.n || cur.num0 ? "MODUL " + cur.n : "EIGENES MODUL"} · ${esc(catN)}` : "MODUL WÄHLEN"}</span>`;
-    const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
-    const rec = this._mrGet("fh_mr_recent", []).map((k) => list.find((m) => m.id === k)).filter((m) => m && m.id !== a).slice(0, 2);
+    const on = ids.indexOf(a) >= 0; if (on) this._mrLast = a;
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const dot = {}; H.forEach((h) => { if (h.mod && !dot[h.mod]) dot[h.mod] = h.c === "bad" ? "#ff6b5e" : h.c === "wa" ? "#ffb020" : "#4da3ff"; });
+    const b = (m, sz, star) => `<button class="mrb${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, m.id === a ? 48 : sz)}${dot[m.id] ? `<i class="mrdt" style="background:${dot[m.id]}"></i>` : ""}<span>${star ? "★ " : ""}${esc(m.short)}</span></button>`;
     const hasSt = all.some((m) => m.start) && this._hzOn();
-    const grp = (t, inner, cls) => inner ? `<div class="mrg ${cls || ""}"><div class="mrgl">${t}</div><div class="mrgm">${inner}</div></div>` : "";
-    const startB = hasSt ? `<button class="mrm" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:34px;height:34px">${this._gx("house", 22) || ic("home", 18)}</span><span>Start</span></button>` : "";
-    const left = `<div class="mrl"><div class="mrr2">${grp("START", startB, "st")}${grp("ZULETZT", rec.map((m) => this._mrMini(m)).join(""))}</div>${grp("FAVORITEN", fav.map((m) => this._mrMini(m)).join(""))}</div>`;
-    const right = `<div class="mrx"><button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${full.length}</span></button>${this._mrMsgs(list)}</div>`;
-    return `<nav class="mrw" aria-label="Module">${left}<div class="mrc">${svg}${items}${arr(-1, -4.3 * step)}${arr(1, 4.3 * step)}${chip}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
+    const startB = hasSt ? `<button class="mrb st${a === "st" ? " on" : ""}" style="--c:#4da3ff" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:${a === "st" ? 48 : 40}px;height:${a === "st" ? 48 : 40}px">${this._gx("house", a === "st" ? 30 : 24) || ic("home", 18)}</span><span>Start</span></button><i class="mrsp"></i>` : "";
+    const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
+    const favB = fav.length ? `<span class="mrfl">FAVORITEN</span>${fav.map((m) => b(m, 34, true)).join("")}<i class="mrsp"></i>` : "";
+    const bell = `<button class="pillbtn kc mrbell${this._mrBell ? " on" : ""}" data-act="mdrbell" aria-label="Meldungen${H.length ? ": " + H.length : ""}" aria-expanded="${!!this._mrBell}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${H.length ? `<em>${H.length}</em>` : ""}</button>`;
+    const right = `<div class="mrx">${bell}<button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${full.length}</span></button></div>`;
+    return `<nav class="mrf" aria-label="Module">${startB}${favB}<div class="mrsc">${list.map((m) => b(m, 40)).join("")}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrBell ? this._mrBellHtml(H, list) : ""}${this._mrInfo ? this._mrInfoHtml() : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
+  }
+  _mrBellHtml(H, list) {
+    const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" };
+    const rows = H.slice(0, 6).map((h) => { const m = h.mod && list.find((x) => x.id === h.mod), c = col[h.c] || "#3ddc97"; return `<button class="mrms" style="--c:${c}" data-act="mdgo" data-k="${esc(m ? m.id : "st")}"><b>${esc(String(h.src || (m ? m.short : "Hinweis")).toUpperCase())}</b><span>${String(h.t || "").replace(/<[^>]*>/g, "")}</span></button>`; }).join("");
+    return `<div class="mrcard mrpop mrbp" data-for="bell" style="--c:#ffb020" role="dialog" aria-label="Meldungen"><h4>${H.length ? "MELDUNGEN · " + H.length : "MELDUNGEN"}</h4>${rows || `<div class="mrcd">Alles in Ordnung, keine Meldung.</div>`}${H.length ? `<button class="mrmlnk" data-act="mdgo" data-k="st">Alle Hinweise auf der Startseite ›</button>` : ""}</div>`;
+  }
+  _mrInfoHtml() {
+    const sr = this.shadowRoot, br = sr && sr.querySelector("#main .bar .brand"), t = (q) => { const e = br && br.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
+    const rows = [["Version", t(".nxv") ? "NEXT " + t(".nxv") : ""], ["Modul", [t(".mvb").replace("▾", "").trim(), t(".stb")].filter(Boolean).join(" · ")], ["Zugang", t(".nxm")], ["Entwickler", t(".kdsig")]].filter((r) => r[1]);
+    return `<div class="mrcard mrpop mrip" data-for="info" style="--c:#4da3ff" role="dialog" aria-label="Info"><h4>STROM &amp; WÄRME</h4>${rows.map((r) => `<div class="mrir"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}<button class="mrmlnk" data-act="mver" data-k="">Änderungen ansehen ›</button></div>`;
   }

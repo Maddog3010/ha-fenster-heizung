@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n43] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): neuer, flacher Banner ohne Rad. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Neu
+- **Flache Modulleiste statt Rad:** Start, Favoriten und alle Module stehen nebeneinander, Namen bis zu zwei Zeilen lang, nichts mehr abgeschnitten. Der Banner ist offen etwa 168 statt 308 Pixel hoch (bei 1440 Pixel Breite).
+- **Beim Scrollen kompakt:** Es bleibt eine schmale Zeile mit Pfeilen ‹ › zum Blättern durch die Module und der Kategorie. Nach oben scrollen bringt die volle Leiste zurück.
+- **Info am Logo:** Tippen auf das Logo zeigt NEXT-Version, Modulversion, Zugang und Entwickler. NEXT, Version und Build stehen nicht mehr dauerhaft im Kopf.
+- **Meldungen an der Glocke:** Die Zahl zeigt, wie viele Hinweise vorliegen. Ein Punkt am Modul zeigt, zu welchem Modul sie gehören.
+- **Favoriten mit Stern:** Beschriftet mit „FAVORITEN“. „Zuletzt“ entfällt.
+
+### Geändert
+- Das Rad, seine Pfeile und das Wischen am Rad entfallen. Das Halten-Fenster (n41) hängt jetzt an der flachen Leiste.
+
 ## [2026.12.3n42] - 2026-12-19
 
 Tablet-Modus (nur `next`): Korrektur an der Seite Hausfluss. Desktop, Handy und „wie bisher“ bleiben unverändert.
