@@ -73,7 +73,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 - [x] **N2.7 Befehle** (M) – Befehlslisten je Modul; Muster für Uhrzeit, Prozent, Ziffern; Bestätigung mit Zeitraum/Kosten  
   _Fertig, wenn:_ „Auto bis 7 Uhr laden“, „Ich bin weg“, „Warmwasser jetzt“ funktionieren
 
-> **H2 · Vorschau nach N2.7: Bilder und Bildfolgen von Rahmen, Glocke, Ruhigem Modus und Suche**
+> **H2 · Vorschau nach N2.7: Bilder und Bildfolgen von Rahmen, Glocke, Ruhigem Modus und Suche** – ✓ erledigt (2026.12.3x17, `docs/next2/Vorschau_H2.pdf`)
 
 ## N3 Heute 2.0
 

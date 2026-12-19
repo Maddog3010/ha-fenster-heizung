@@ -6,6 +6,9 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### H2 – Vorschau nach N2 (2026.12.3x17)
+- Vorschau-PDF `docs/next2/Vorschau_H2.pdf`: neue Hülle in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, vorher/nachher, Mitteilungszentrale, Ruhiger Modus, Suche, Befehle, Messwerte, Befunde und Ausblick auf N3. Neue Messung in `docs/next2/MESSWERTE.md`.
+
 ### N2.7 – Befehle (2026.12.3x17)
 - In der Suche lassen sich Befehle eintippen; Enter öffnet eine Bestätigung im Blatt, „Ausführen“ führt aus, die Rückmeldung bietet „Rückgängig“.
 - E-Auto: „Auto bis 7 Uhr laden“ (auch „bis 6:30 auf 90 %“, „bis halb 8“) – Bestätigung mit Abfahrt, Ziel, benötigten kWh, Ladezeiten, Kosten und Sonnenanteil aus der echten Ladeplanung. Dazu „Auto jetzt voll laden“, „Auto 1 Stunde laden“, „Auto nur mit Sonne“, „Laden stoppen“.
