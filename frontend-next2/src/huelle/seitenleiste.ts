@@ -67,7 +67,7 @@ export class SwSeitenleiste extends LitElement {
     this.klein = k;
   }
 
-  private geh(act: string, k = ""): void { melde(this, "sw-navigiere", { act, k }); }
+  private geh(act: string, k = ""): void { melde(this, "sw-navigiere", { act, k, seite: act !== "n2info" }); }
 
   private umschalten(): void {
     this.klein = !this.klein;
@@ -84,7 +84,7 @@ export class SwSeitenleiste extends LitElement {
     const d = this.daten;
     if (!d) return nothing;
     return html`<nav aria-label="Seiten">
-      <button class="logo" @click=${() => this.geh("mdrinfo")} title=${"Strom & Wärme · " + d.version} aria-label="Info zu Strom &amp; Wärme"><img src=${d.logo} alt="" draggable="false"><i>N</i></button>
+      <button class="logo" @click=${() => this.geh("n2info")} title=${"Strom & Wärme · " + d.version} aria-label="Info zu Strom &amp; Wärme"><img src=${d.logo} alt="" draggable="false"><i>N</i></button>
       ${d.heute ? this.eintrag(d.heute, "mdgo", "st") : nothing}
       <div class="trenn"></div>
       ${d.favoriten.length ? html`<div class="tag">FAVORITEN</div>` : nothing}

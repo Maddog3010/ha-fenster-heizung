@@ -19,7 +19,7 @@ export class SwHuelle extends LitElement {
     .leiste { grid-area: leiste; min-width: 0; }
     .kopf { grid-area: kopf; min-width: 0; }
     .inhalt { grid-area: inhalt; min-width: 0; display: block; }
-    :host([ohne-rahmen]) .leiste, :host([ohne-rahmen]) .kopf, :host(:not([breit])) .leiste { display: none; }
+    :host([ohne-rahmen]) .leiste, :host([ohne-rahmen]) .kopf, :host(:not([breit])) .leiste, :host(:not([breit])) .kopf { display: none; }
   `;
   constructor() { super(); this.ohneRahmen = false; this.breit = false; }
   connectedCallback(): void {

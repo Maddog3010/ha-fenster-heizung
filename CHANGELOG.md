@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.3 – Kopf am Desktop (2026.12.3x13)
+- Am Desktop (ab 1 000 px) ersetzt ein schlanker Kopf (64 px) den Banner: Symbol, Titel und Unterzeile der Seite, „Module suchen …“ (auch Strg+K / ⌘K; öffnet vorerst die Übersicht „Alle“ mit Suchfeld, die volle Suche folgt in N2.6), Wetter-Chip, Glocke mit Meldungen und Profil.
+- Profil-Menü: Anpassen (wo es das gibt), Tablet-Modus, Support-Chat, Nachricht an den Entwickler und die Info (Version, Modul-Version, Zugang, „Änderungen ansehen“). Das Logo in der Seitenleiste öffnet die Info.
+- Seitenknöpfe, die nur auf einer Seite vorkommen („Fertig“, „Anzeige“ …), stehen automatisch im Kopf.
+- Unter 1 000 px und am Handy bleibt der Banner (n51) wie bisher. Die Kopf-Szene erscheint am Desktop wieder in der Begrüßungskarte der neuen Startseite (N3).
+
 ### N2.2 – Seitenleiste am Desktop (2026.12.3x12)
 - Ab 1 000 px Panelbreite steht links die Seitenleiste: Logo mit „N“ (Info), Heute, Favoriten mit Meldungspunkt (dieselben wie im Banner), das offene Modul, wenn es kein Favorit ist, „Alle N“; unten Labs, Store, Einstellungen, Max bzw. Sponsor. Einklappbar auf 64 px (nur Symbole), bleibt gespeichert.
 - Der Banner am Desktop zeigt bis zum neuen Kopf (N2.3) nur noch Titel, Tablet-Modus, Support, Glocke und „Anpassen“ – Modulleiste und die Knöpfe, die jetzt links stehen, sind ausgeblendet. Unter 1 000 px und am Handy alles wie bisher.

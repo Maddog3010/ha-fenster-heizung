@@ -185,6 +185,37 @@ class FensterHeizungPanel extends HTMLElement {
       unten,
     };
   }
+  /* next2 N2.3: schlanker Kopf am Desktop – Inhalte aus dem (ausgeblendeten) Banner der Seite */
+  _n2KopfDaten() {
+    const sr = this.shadowRoot, bar = sr && sr.querySelector("#main .bar"), q = (s) => bar && bar.querySelector(s);
+    const txt = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+    let titel = "", unter = "";
+    const b = q(".brand b"); if (b) { const c = b.cloneNode(true); c.querySelectorAll(".mn").forEach((x) => x.remove()); titel = txt(c); }
+    unter = txt(q(".brand .mrcat")) || txt(q(".brand .tag"));
+    const seite = this._n2Seite(), a = this._mdActive(), m = seite && seite.art === "modul" ? this._mdList().find((x) => x.id === a) : null;
+    if (!titel) titel = m ? m.name : "Strom & Wärme";
+    const sym = (e) => { const s = e && e.querySelector("svg, img"); return s ? s.outerHTML : ""; };
+    const NAV = ["tmopen", "spnopen", "lgxmxopen", "supopen", "supmail", "labopen", "igopen", "mdrbell", "mdrall", "mdst", "mver", "mdrstep", "mdrinfo", "mdgo", "mvx", "edit"];
+    const aktionen = [], menue = [];
+    if (bar) bar.querySelectorAll("button[data-act]").forEach((x) => {
+      const act = x.dataset.act, t = txt(x) || x.getAttribute("aria-label") || "";
+      if (!NAV.includes(act) && t && !aktionen.some((y) => y.act === act)) aktionen.push({ act, k: x.dataset.k || "", text: t.slice(0, 28), haupt: x.classList.contains("pri") });
+    });
+    const mb = (act, text) => { const x = bar && bar.querySelector(`[data-act="${act}"]`); if (x) menue.push({ act, k: x.dataset.k || "", text, symbol: sym(x) }); };
+    mb("edit", "Anpassen"); mb("tmopen", "Tablet-Modus"); mb("supopen", "Support-Chat"); mb("supmail", "Nachricht an den Entwickler");
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" }, list = this._mdList();
+    const hinweise = H.map((h) => { const mm = h.mod && list.find((x) => x.id === h.mod); return { text: String(h.t || "").replace(/<[^>]*>/g, ""), quelle: String(h.src || (mm ? mm.short : "Hinweis")), farbe: col[h.c] || "#3ddc97", act: "mdgo", k: mm ? mm.id : "st" }; });
+    let wetter;
+    try {
+      const c = this._wxCfg(), st = this._hass.states, wid = this._hzWxId && this._hzWxId(), w = wid ? st[wid] : null, o = c.outdoor ? st[c.outdoor] : null;
+      const ov = o && isFinite(parseFloat(o.state)) ? parseFloat(o.state) : null, wv = w && w.attributes.temperature != null ? Number(w.attributes.temperature) : null, t = ov ?? wv;
+      if (c.on && t != null) { const lab = w ? ((WX[w.state] || ["cloud", w.state])[1]) : ""; wetter = { text: `${num(t, 0)}°${lab ? " · " + lab : ""}`, symbol: this._gx("weather", 24) || ic("cloud", 18), act: "mdgo", k: list.some((x) => x.id === "wx") ? "wx" : "st" }; }
+    } catch (_) { /* ohne Wetter */ }
+    const info = [["Version", txt(q(".nxv")) ? "NEXT " + txt(q(".nxv")) : String(this._ver || FE_VER)], ["Modul", [txt(q(".mvb")).replace("▾", "").trim(), txt(q(".stb"))].filter(Boolean).join(" · ")], ["Zugang", txt(q(".nxm"))], ["Entwickler", txt(q(".kdsig")).replace(/^by\s*/, "")]].filter((r) => r[1]);
+    const u = this._hass && this._hass.user;
+    return { titel, unter, symbol: m ? ((this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 34)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 34)) || ic(m.icon, 26)) : a === "st" && seite && seite.art === "modul" ? this._gx("house", 34) : "", farbe: m ? this._mrCol(m.id) : "", aktionen, wetter, hinweise, profil: { name: (u && u.name) || "Profil", menue, info } };
+  }
   _n2Leiste() {
     const sr = this.shadowRoot, L = sr && sr.querySelector("sw-seitenleiste"), hu = sr && sr.querySelector("sw-huelle");
     if (!L || !hu) return;
@@ -193,6 +224,8 @@ class FensterHeizungPanel extends HTMLElement {
     if (!an) return;
     const d = this._n2LeisteDaten(), j = JSON.stringify(d);
     if (j !== this._n2LJ) { this._n2LJ = j; L.daten = d; }
+    const Kf = sr.querySelector("sw-kopf");
+    if (Kf) { const k = this._n2KopfDaten(), kj = JSON.stringify(k); if (kj !== this._n2KJ) { this._n2KJ = kj; Kf.daten = k; } }
   }
 
   async _load() {

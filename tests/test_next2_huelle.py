@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N2.2"
+    assert pg.evaluate("() => swNext2.stufe") == "N2.3"
     assert not fehler, fehler
     ctx.close()
 
@@ -131,7 +131,7 @@ def _eintraege(pg):
     return pg.evaluate(f"""() => [...{LEISTE}.shadowRoot.querySelectorAll('.e')].map((e) => e.querySelector('.t').textContent + (e.classList.contains('on') ? '*' : '') + (e.querySelector('em') ? '•' : ''))""")
 
 
-def test_leiste_ab_1000_px_und_banner_verschlankt(browser):
+def test_leiste_ab_1000_px_und_banner_weg(browser):
     ctx, pg, fehler = _seite(browser)
     U.zeige(pg, "en")
     assert pg.evaluate("() => el.hasAttribute('n2leiste')") is True
@@ -142,8 +142,8 @@ def test_leiste_ab_1000_px_und_banner_verschlankt(browser):
     assert len([x for x in e if x.rstrip("*•") in pg.evaluate("(f) => f.map((k) => el._mdList().find((m) => m.id === k).short)", fav)]) == len(fav), "dieselben Favoriten wie im Banner"
     # Banner: Modulleiste und die Knöpfe der Leiste ausgeblendet, Tablet-Modus und Glocke bleiben
     sichtbar = pg.evaluate("""() => Object.fromEntries(['.mrf', '.bar .mrlab', '.bar .mrsto', '.bar .mrall', '.bar [data-act=mdst]', '.bar .spnb', '.bar [data-act=tmopen]', '.bar .mrbell']
-      .map((q) => { const x = el.shadowRoot.querySelector('#main ' + q); return [q, !!x && getComputedStyle(x).display !== 'none']; }))""")
-    assert sichtbar == {".mrf": False, ".bar .mrlab": False, ".bar .mrsto": False, ".bar .mrall": False, ".bar [data-act=mdst]": False, ".bar .spnb": False, ".bar [data-act=tmopen]": True, ".bar .mrbell": True}
+      .map((q) => { const x = el.shadowRoot.querySelector('#main ' + q); return [q, !!x && x.getClientRects().length > 0]; }))""")
+    assert not any(sichtbar.values()), sichtbar   # ab N2.3 ersetzt der neue Kopf den ganzen Banner
     assert not fehler, fehler
     ctx.close()
 
@@ -203,4 +203,72 @@ def test_leiste_meldungspunkt(browser):
     ctx, pg, fehler = _seite(browser)
     pg.evaluate("() => { el._hzHints = () => [{ mod: 'ev', c: 'wa', t: 'Auto lädt nicht' }]; el._render(); }"); pg.wait_for_timeout(200)
     assert "E-Auto•" in _eintraege(pg)
+    ctx.close()
+
+
+# ---------------------------------------------------------------- N2.3 Kopf am Desktop
+KOPF = "el.shadowRoot.querySelector('sw-kopf')"
+WETTER_HINWEISE = """() => { const s = Object.assign({}, window.__states, { 'weather.home': { entity_id: 'weather.home', state: 'cloudy', attributes: { temperature: 7 }, last_updated: 'x' } });
+  window.__states = s; el._wxCfg = () => ({ on: true, entity: 'weather.home' });
+  el._hzHints = () => [{ mod: 'fh', c: 'wa', src: 'Bad', t: 'Fenster seit 25 min offen' }, { mod: 'sf', c: 'in', src: 'Rauchmelder', t: 'Flur prüfen' }];
+  el.hass = window.__mkHass(s); }"""
+
+
+def _kopf(pg, q):
+    return pg.evaluate(f"(q) => {{ const k = {KOPF}.shadowRoot; return [...k.querySelectorAll(q)].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()); }}", q)
+
+
+def test_kopf_64px_mit_titel_wetter_glocke(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(WETTER_HINWEISE)
+    U.zeige(pg, "en")
+    assert pg.evaluate(f"() => {KOPF}.getBoundingClientRect().height") <= 64
+    assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar')).display") == "none"
+    assert _kopf(pg, ".t b") == ["Energie-Übersicht"] and _kopf(pg, ".t small") == ["Modul 3 · Energie"]
+    assert _kopf(pg, ".wx")[0].startswith("7° · ")
+    assert _kopf(pg, ".ib em") == ["2"]
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.ib').click()"); pg.wait_for_timeout(150)
+    assert len(_kopf(pg, ".hw")) == 2
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.hw').click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._mdActive()") == "fh" and _kopf(pg, ".pop") == [], "Meldung öffnet das Modul, Glocke schließt"
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.wx').click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._mdActive()") == "wx"
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_kopf_profil_info_und_tablet(browser):
+    ctx, pg, fehler = _seite(browser)
+    U.zeige(pg, "st")
+    pg.evaluate(f"() => {LEISTE}.shadowRoot.querySelector('.logo').click()"); pg.wait_for_timeout(150)
+    menue = _kopf(pg, ".mz")
+    assert menue[:2] == ["Anpassen", "Tablet-Modus"] and "Support-Chat" in menue
+    info = _kopf(pg, ".info")[0]
+    assert "Version" in info and "2026.12.3x" in info
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    assert _kopf(pg, ".pop") == []
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.av').click()"); pg.wait_for_timeout(100)
+    pg.evaluate(f"() => [...{KOPF}.shadowRoot.querySelectorAll('.mz')].find((b) => b.textContent.includes('Anpassen')).click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._edit") is True
+    assert "Fertig" in " ".join(_kopf(pg, ".akt")), "im Anpassen-Modus steht „Fertig“ im Kopf"
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_kopf_seitenknoepfe_und_suche(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(f"() => [...{LEISTE}.shadowRoot.querySelectorAll('.e')].find((e) => e.textContent.includes('Store')).click()"); pg.wait_for_timeout(200)
+    assert _kopf(pg, ".t b") == ["Store"] and {"Anzeige", "Fertig"} <= set(_kopf(pg, ".akt"))
+    pg.evaluate(f"() => [...{KOPF}.shadowRoot.querySelectorAll('.akt')].find((b) => b.textContent.includes('Fertig')).click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._igOpen") is False
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(250)
+    assert pg.evaluate("() => [el._mrAllOpen, el.shadowRoot.activeElement && el.shadowRoot.activeElement.classList.contains('mrq')]") == [True, True]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_kopf_nur_am_desktop(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "iphone")
+    assert pg.evaluate(f"() => {KOPF}.getBoundingClientRect().height") == 0
+    assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar')).display") != "none"
     ctx.close()
