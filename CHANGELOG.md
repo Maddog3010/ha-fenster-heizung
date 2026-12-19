@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.0 – Modul-Schablone (2026.12.3x21)
+- Neue Schablone `<sw-modulseite>` für alle Modulseiten: Kopf (Symbol in Modulfarbe, Name, ein Satz; rechts Zeitraum, Blättern, Einstellungen), Bilanz, Hauptbild, Details (zwei Karten in der Breite), Seitenspalte.
+- Ordnet sich nach eigener Breite: zweispaltig ab 1 100 px, darunter eine Spalte (Seitenspalte zweispaltig), unter 640 px gestapelt mit kompaktem Kopf; `anordnung="wand"` für den Tablet-Modus mit drei Spalten ohne Scrollen.
+- Neue Teile: `<sw-karte>`, `<sw-bilanz>` (4 · 2×2 · untereinander), `<sw-verbunden>` („Verbunden mit“ – liefert/nutzt mit Zahl, öffnet aktive Module), `<sw-tipp>`, `<sw-blaettern>`.
+- „Einstellungen“ meldet `sw-einstellungen`; das Modul öffnet sein Blatt am Ort, die Seite bleibt dahinter sichtbar.
+- Testmodul `<sw-schablone-test>` (Energie mit Beispielwerten) für Tests und Vorschau; die echten Module folgen ab N4.1.
+
 ### N3.3 – Tagesplan und Startseite am Handy (2026.12.3x20)
 - Neuer Baustein `<sw-tagesplan>`: breit als Zeitachse mit einer Zeile je Bereich (Sonne, Akku, Auto, Geräte, Strompreis, Wetter, Rollläden), Zeiträume als Balken, Zeitpunkte als Punkte, „Jetzt“-Linie, Nacht dunkler, Vergangenes blasser, Folgetag unter „Danach“; schmal als Liste mit Zeitstrahl, „jetzt“ und „morgen“.
 - Antippen eines Eintrags öffnet das zugehörige Modul (nur wenn es aktiv ist). Heute/Morgen umschaltbar.

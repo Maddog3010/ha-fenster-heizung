@@ -86,7 +86,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N4 Modulseiten · Wellen A und B
 
-- [ ] **N4.0 Modul-Schablone** (L) – Kopf, Bilanz, Hauptbild, Details, Seitenspalte „Verbunden mit“; Tablet-Anordnung derselben Teile; Einstellungen-Knopf öffnet Blatt  
+- [x] **N4.0 Modul-Schablone** (L) – Kopf, Bilanz, Hauptbild, Details, Seitenspalte „Verbunden mit“; Tablet-Anordnung derselben Teile; Einstellungen-Knopf öffnet Blatt  
   _Fertig, wenn:_ Schablone mit Testmodul auf drei Größen
 - [ ] **N4.1 Energie · 3** (L) – Bilanz, Tagesverlauf, Herkunft, Kosten-Treppe, Verbraucher, Verbunden mit; Tablet-Teil; „wie bisher“ entfällt  
   _Fertig, wenn:_ Modul 3 komplett in neuer Technik
@@ -191,3 +191,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N3.1 | 2026.12.3x18 | n2-plan-heute | 89f2181 |
 | N3.2 | 2026.12.3x19 | n2-heute-desktop | 44bc856 |
 | N3.3 | 2026.12.3x20 | n2-tagesplan-handy | 14c4455 |
+| N4.0 | 2026.12.3x21 | n2-schablone | (folgt) |
