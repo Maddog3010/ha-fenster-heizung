@@ -26,6 +26,16 @@
       { id: "messwerk", t: "Messwerk", p: "Einstellungen", k: "sensoren sensor entität alle genutzt module ausfall messwerk", go: ["mdsta", "mw"], v: () => (this._mwD ? `${this._mwD.stats.sensors} Sensoren` : ""), h: "Alle Sensoren, die in einem Modul eingestellt sind, an einer Stelle. Zu jedem Sensor siehst du, in welchen Modulen er wofür genutzt wird und ob er liefert." },
       { id: "tags", t: "Tags & Karten", p: H, k: "tag tags nfc rfid karte sticker aufkleber scannen anlernen entfeuchter stellplatz melder", go: ["tgxopen"], v: () => (this._tgxD ? `${Object.keys(this._tgxD.cfg.tags || {}).length} Tags` : ""), h: "RFID-Karten und NFC-Sticker lösen feste Aktionen aus, zum Beispiel Abwesend, Warmwasser, Entfeuchter steht hier oder Melder geprüft." },
       { id: "rooms", t: "Räume", p: H, k: "raum räume assistent thermostat fenster", go: ["wz"], v: () => `${this._collect().length}`, h: "Räume mit Thermostaten und Fenstern. Der Einrichtungsassistent ordnet sie zu." },
+      // Bereiche der Einstellungsseite (next2 N2.6: die Suche findet jede Zeile)
+      { id: "haus.energy", t: "Energiequellen", p: H, k: "energie quellen solar netz batterie ladestand sensoren pv", go: ["mdsts", "en"], h: "Solar, Netz, Batterie und Ladestand – gemeinsam für alle Module." },
+      { id: "haus.price", t: "Preise & Tarif", p: H, k: "preis preise tarif strompreis bezug einspeisung ct", go: ["mdsts", "pr"], v: () => `${num(this._rate("price"), 1)} ct Bezug · ${num(this._rate("feed"), 1)} ct Einspeisung` },
+      { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
+      { id: "modules.gr", t: "Modul 0 Haus & Grundriss", p: "Module", k: "haus grundriss bauplan etage räume modul 0", go: ["mdgo", "gr"] },
+      { id: "layout.look", t: "Darstellung", p: "Einstellungen", k: "darstellung akzentfarbe wetter raumsymbole aussehen", go: ["look"] },
+      { id: "layout.zeitraum34", t: "Zeitraum Modul 3 und 4", p: "Darstellung", k: "zeitraum tag woche monat jahr modul 3 4 energie gerätestrom", lv: "dev", go: ["mdsta", "lk"], h: "Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst." },
+      { id: "layout.view", t: "Ansicht der Raumkarten", p: "Darstellung", k: "ansicht kompakt detail raumkarten modul 1", lv: "dev", go: ["mdsta", "lk"], h: "Kompakt oder Detail – umschalten in Modul 1." },
+      { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog addons", go: ["mver"] },
+      { id: "sponsor", t: "Sponsor-Lounge", p: "Sponsor", k: "sponsor lounge freischalten schlüssel max extras", go: ["spnopen"] },
       // Modul 1
       { id: "general.summer.mode", t: "Sommermodus", p: `${M1} › Regeln`, k: "sommer heizplan pause warm", go: ["fhset"], tab: "rg", v: () => ({ off: "Aus", auto: "Automatisch", on: "Immer an" }[g().summer.mode]), h: "Wenn es draußen warm genug ist, ruhen die Heizpläne. Die Fenstermeldung bleibt aktiv." },
       { id: "general.summer.temp", t: "Sommermodus ab", p: `${M1} › Regeln`, k: "sommer schwelle außentemperatur", go: ["fhset"], tab: "rg", v: () => `${num(g().summer.temp, 1)} °C`, n: "°C", h: "Außentemperatur, gemittelt über die gewählten Tage, ab der der Sommermodus gilt." },
@@ -78,7 +88,7 @@
     const parts = path.split("."), A = { general: "Allgemeine Einstellungen", haus: "Haus", modules: "Module", ww: "Modul 2 Warmwasser" }[parts[0]] || parts[0];
     return parts.length > 1 ? `${A}: ${parts.slice(1).join(" › ")}` : A;
   }
-  _stNorm(s) { return String(s || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/&amp;/g, "&"); }
+  _stNorm(s) { return String(s || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/&amp;/g, "&").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"); }   /* „waerme“ findet „Wärme“ */
   _stFind(q) {
     const w = this._stNorm(q).split(/\s+/).filter(Boolean); if (!w.length) return [];
     return this._cat().map((e) => { const t = this._stNorm(e.t), all = `${t} ${this._stNorm(e.p)} ${this._stNorm(e.k)}`; if (!w.every((x) => all.includes(x))) return null; return [w.every((x) => t.includes(x)) ? (t.startsWith(w[0]) ? 0 : 1) : 2, e]; })

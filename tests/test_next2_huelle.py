@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N2.5"
+    assert pg.evaluate("() => swNext2.stufe") == "N2.6"
     assert not fehler, fehler
     ctx.close()
 
@@ -263,7 +263,7 @@ def test_kopf_seitenknoepfe_und_suche(browser):
     pg.evaluate(f"() => [...{KOPF}.shadowRoot.querySelectorAll('.akt')].find((b) => b.textContent.includes('Fertig')).click()"); pg.wait_for_timeout(200)
     assert pg.evaluate("() => el._igOpen") is False
     pg.keyboard.press("Control+k"); pg.wait_for_timeout(250)
-    assert pg.evaluate("() => [el._mrAllOpen, el.shadowRoot.activeElement && el.shadowRoot.activeElement.classList.contains('mrq')]") == [True, True]
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-suche').offen") is True   # ab N2.6 die echte Suche
     assert not fehler, fehler
     ctx.close()
 
@@ -401,4 +401,83 @@ def test_ruhe_sponsor_karte_nur_lebendig(browser):
     assert pg.evaluate("() => el._spnCard()") == ""
     _ruhe(pg, "lebendig")
     assert pg.evaluate("() => typeof el._spnCard()") == "string"
+    ctx.close()
+
+
+# ---------------------------------------------------------------- N2.6 Suche
+SUCHE = "el.shadowRoot.querySelector('sw-suche')"
+MESSWERK = """() => { el._mwD = { ready: true, mods: { 3: 'Energie-Übersicht', 13: 'Batteriespeicher-Planung' }, stats: { sensors: 1 },
+  tasks: [{ id: 'haus.energy.ent.bat', n: 'Batterie-Leistung', g: 'energie', ents: ['sensor.zendure_leistung'], uses: [{ m: 3 }, { m: 13 }], st: 'ok', chk: [] }] }; el._mwTs = Date.now(); }"""
+
+
+def _treffer(pg):
+    return pg.evaluate(f"""() => {{ const r = {SUCHE}.shadowRoot; return [...r.querySelectorAll('h5, .t')].map((x) => x.tagName === 'H5' ? '# ' + x.textContent : x.querySelector('b').textContent + ' | ' + ((x.querySelector('small') || {{}}).textContent || '')); }}""")
+
+
+def test_suche_tastatur_und_module(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(200)
+    t = _treffer(pg)
+    assert t[0] == "# Module" and t[1].startswith("Heute") and "# Seiten" in t
+    pg.keyboard.type("waerme"); pg.wait_for_timeout(150)
+    assert _treffer(pg)[1].startswith("Wärmepumpe"), "Umlaute: „waerme“ findet „Wärme…“"
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(250)
+    assert pg.evaluate(f"() => [el._mdActive(), {SUCHE}.offen, location.pathname]") == ["wp", False, f"{PREFIX}/m/wp"]
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("einstell"); pg.wait_for_timeout(150)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    assert pg.evaluate(f"() => {SUCHE}.offen") is False
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_suche_findet_jede_einstellungszeile(browser):
+    ctx, pg, fehler = _seite(browser)
+    fehlt = pg.evaluate("""async () => { const out = []; const W = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (const a of ['ov', 'hs', 'md', 'gd', 'lk', 'sy', 'sp', 'ad', 'mw']) {
+        el._stOpen = true; el._stA = a; el._stS = ''; el._render(); await W(120);
+        [...el.shadowRoot.querySelectorAll('#main .sxrow')].forEach((r) => { const b = r.querySelector('b'); const t = b ? ((b.childNodes[0] && b.childNodes[0].textContent.trim()) || b.textContent.trim()) : '';
+          if (t && !el._n2Suche(t).some((g) => g.treffer.some((x) => el._stNorm(x.text).includes(el._stNorm(t))))) out.push(a + ': ' + t); });
+      } return out; }""")
+    assert fehlt == [], fehlt
+    ctx.close()
+
+
+def test_suche_einstellung_springt_an_die_stelle(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("preise tarif"); pg.wait_for_timeout(150)
+    t = _treffer(pg)
+    i = [x for x in t if not x.startswith("#")].index(next(x for x in t if x.startswith("Preise & Tarif")))
+    for _ in range(i): pg.keyboard.press("ArrowDown")
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => [el._stOpen, el._stA, el._stS, location.pathname]") == [True, "hs", "pr", f"{PREFIX}/einstellungen"]
+    ctx.close()
+
+
+def test_suche_sensor_genutzt_in(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(MESSWERK)
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("zendure"); pg.wait_for_timeout(150)
+    t = _treffer(pg)
+    assert "# Sensoren" in t and any(x.startswith("Batterie-Leistung") and "genutzt in Energie-Übersicht, Batteriespeicher-Planung" in x for x in t), t
+    ctx.close()
+
+
+def test_suche_reiter_gelernt_und_geoeffnet(browser):
+    ctx, pg, fehler = _seite(browser)
+    U.zeige(pg, "wp"); U.zeige(pg, "en")
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("effizienz"); pg.wait_for_timeout(150)
+    assert _treffer(pg)[:2] == ["# Reiter", "Effizienz | Reiter in Wärmepumpe"]
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+    assert pg.evaluate("() => [el._mdActive(), (el.shadowRoot.querySelector('#main [role=tab][aria-selected=true]') || {}).textContent]") == ["wp", "Effizienz"]
+    pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("batterie"); pg.wait_for_timeout(150)
+    assert "# Reiter" not in _treffer(pg), "Reiter nur, wenn das Wort im Reiternamen steht"
+    ctx.close()
+
+
+def test_suche_am_handy_im_mehr_menue(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "iphone")
+    pg.evaluate("() => { el._mrMore = true; el._render(); }"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.mrmore2 .mrmk span')].map((s) => s.textContent)")[0] == "Suchen"
+    pg.evaluate("() => el.shadowRoot.querySelector('.mrmore2 [data-act=n2suche]').click()"); pg.wait_for_timeout(250)
+    assert pg.evaluate(f"() => [{SUCHE}.offen, {SUCHE}.shadowRoot.querySelector('.f').getBoundingClientRect().width]") == [True, 390]
     ctx.close()

@@ -68,7 +68,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ keine Hinweis-Fenster mehr außerhalb der Glocke
 - [x] **N2.5 Ruhiger Modus** (M) – Lebendig / Ruhig / Nur Wichtiges; Advent, Sponsor-Hinweise, Telemetrie- und Assistent-Frage danach steuern; „Update installiert“ als Chip  
   _Fertig, wenn:_ Tabelle aus dem Konzept vollständig umgesetzt
-- [ ] **N2.6 Suche** (M) – ⌘K / Strg+K, am Handy im „⋯“; findet Module, Reiter, Einstellungen, Sensoren (Messwerk „genutzt in“)  
+- [x] **N2.6 Suche** (M) – ⌘K / Strg+K, am Handy im „⋯“; findet Module, Reiter, Einstellungen, Sensoren (Messwerk „genutzt in“)  
   _Fertig, wenn:_ Suche findet jede Einstellungszeile
 - [ ] **N2.7 Befehle** (M) – Befehlslisten je Modul; Muster für Uhrzeit, Prozent, Ziffern; Bestätigung mit Zeitraum/Kosten  
   _Fertig, wenn:_ „Auto bis 7 Uhr laden“, „Ich bin weg“, „Warmwasser jetzt“ funktionieren

@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.6 – Suche (2026.12.3x16)
+- Strg+K / ⌘K oder „Suchen …“ im Kopf öffnet die Suche, am Handy über „⋯“ › Suchen (ganze Seite). Pfeiltasten, Enter, Escape.
+- Findet Module (Treffer im Namen zuerst), Seiten (Einstellungen, Store, Labs, Lounge, Alle Module, Tablet-Modus), Reiter der Module, Einstellungen mit aktuellem Wert und Sensoren aus dem Messwerk mit „genutzt in …“.
+- Ein Treffer springt an die Stelle: Modul, Reiter im Modul, Bereich der Einstellungsseite oder Sensor-Details.
+- Reiter merkt sich die Suche, sobald ein Modul einmal geöffnet war (je Gerät); sie erscheinen nur, wenn ein Suchwort im Reiternamen steht.
+- Neun Zeilen der Einstellungsseite fehlten im Suchverzeichnis (u. a. Energiequellen, Preise & Tarif, Darstellung, Versionen & Updates, Sponsor-Lounge) – ein Test prüft jetzt, dass jede Zeile gefunden wird.
+- „ae/oe/ue“ gilt wie „ä/ö/ü“: „waerme“ findet „Wärmepumpe“ (auch in der Einstellungssuche).
+
 ### N2.5 – Ruhiger Modus (2026.12.3x15)
 - Drei Stufen im Profil-Menü, je Gerät gespeichert: **Lebendig** · **Ruhig** (Standard) · **Nur Wichtiges**.
 - Lebendig: Advent und Saison-Schmuck überall, Umfrage, Update-Hinweis und erste Fragen (Statistik, Fehlerberichte) wie bisher als Fenster, Sponsor-Karte auf der Startseite.

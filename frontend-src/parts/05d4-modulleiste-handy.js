@@ -76,6 +76,7 @@
     const T = [];
     const add = (act, gx, lab, n, cls) => { if (!T.some((x) => x[0] === act)) T.push([act, gx, lab, n || 0, cls || ""]); };
     const has = (act) => [...bar.querySelectorAll(`[data-act="${act}"]`)].find((e) => !e.closest(".mrfm,.mrhb,.brand"));   /* Kopf-Knöpfe: in .barR oder (Startseite) direkt im Kopf */
+    if (this._n2H && this._n2H()) add("n2suche", "search", "Suchen");   /* next2 N2.6 */
     if (has("mdst")) add("mdst", "tune", "Einstellungen");
     if (has("tmopen")) add("tmopen", "tablet", "Tablet-Modus");
     const sp = has("spnopen"); if (sp) { const bl = sp.querySelector(".bl"); add("spnopen", "star", "Sponsor" + (bl && bl.textContent.trim() ? " " + bl.textContent.trim() : ""), 0, sp.classList.contains("gold") ? "gold" : ""); }
@@ -84,7 +85,7 @@
     if (has("supmail")) add("supmail", "mail", "E-Mail");
     if (has("edit")) add("edit", "pencil", "Anpassen");
     const sh = document.createElement("div"); sh.className = "mrmore2"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Mehr");
-    sh.innerHTML = `<h4>MEHR</h4><div class="mrmg" style="--n:${T.length <= 6 ? 3 : 4}">${T.map(([act, gx, lab, n, cls]) => `<button class="mrmk ${cls}" data-act="${act}">${this._gx(gx, 30)}<span>${esc(lab)}</span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`).join("")}</div>`;
+    sh.innerHTML = `<h4>MEHR</h4><div class="mrmg" style="--n:${T.length <= 6 ? 3 : 4}">${T.map(([act, gx, lab, n, cls]) => `<button class="mrmk ${cls}" data-act="${act}">${this._gx(gx, 30) || ic(gx, 26)}<span>${esc(lab)}</span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`).join("")}</div>`;
     sh.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-act]")) this._mrMore = false; });
     bar.after(sh);
   }

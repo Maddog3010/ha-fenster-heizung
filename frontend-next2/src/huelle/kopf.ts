@@ -116,7 +116,6 @@ export class SwKopf extends LitElement {
     this._zu = (e: Event) => { if (this.offen && !e.composedPath().includes(this)) this.offen = ""; };
     this._esc = (e: KeyboardEvent) => {
       if (e.key === "Escape" && this.offen) { this.offen = ""; }
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k" && this.offsetParent !== null) { e.preventDefault(); this.geh("n2suche", "", true); }   /* nur, wenn der Kopf zu sehen ist */
     };
     document.addEventListener("pointerdown", this._zu, true);
     document.addEventListener("keydown", this._esc);
@@ -156,9 +155,9 @@ export class SwKopf extends LitElement {
     const reiter: Reiter = this.reiter || (z.wichtig.length ? "wichtig" : z.hinweise.length ? "hinweise" : z.neu.length ? "neu" : "verlauf");
     return html`<header>
       <div class="t">${d.symbol ? html`<span class="s" aria-hidden="true">${unsafeHTML(d.symbol)}</span>` : nothing}<div><b>${d.titel}</b>${d.unter ? html`<small>${d.unter}</small>` : nothing}</div></div>
-      <button class="such" @click=${() => this.geh("n2suche", "", true)} aria-label="Module suchen">
+      <button class="such" @click=${() => this.geh("n2suche", "", true)} aria-label="Suchen (Strg+K)">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        Module suchen …<kbd>Strg K</kbd></button>
+        Suchen …<kbd>Strg K</kbd></button>
       <div class="r">
         ${d.aktionen.map((a) => html`<button class="akt ${a.haupt ? "haupt" : ""}" @click=${() => this.geh(a.act, a.k || "")}>${a.text}</button>`)}
         ${d.chip ? html`<button class="chip" @click=${() => this.geh(d.chip!.act, d.chip!.k)} title="Jetzt neu laden">↻ ${d.chip.text}</button>` : nothing}

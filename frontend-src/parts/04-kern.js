@@ -213,7 +213,49 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Handy und schmale Fenster: dieselben Neuigkeiten in der Glocke des Banners */
   _n2Extra() { if (!this._n2Leise()) return []; try { return this._n2Zentrale().neu; } catch (_) { return []; } }
+  /* next2 N2.6: Suche – Module, Seiten, Reiter, Einstellungen (Katalog) und Sensoren (Messwerk, „genutzt in“) */
+  _n2Suche(q) {
+    const N = (s) => this._stNorm(s), w = N(q).split(/\s+/).filter(Boolean), passt = (s) => w.every((x) => N(s).includes(x));
+    const list = this._mdList(), adm = this._admin(), gx = (g, fb) => this._gx(g, 26) || ic(fb || "puzzle", 20);
+    const msym = (m) => (this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 26)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 26)) || ic(m.icon, 20);
+    if (!this._mwD) try { this._mwLoad(); } catch (_) { /* Messwerk optional */ }
+    const nah = (m) => (passt(`${m.name} ${m.short} ${m.start ? "heute startseite" : ""}`) ? 0 : 1);   /* Treffer im Namen zuerst, dann in der Beschreibung */
+    const mods = list.filter((m) => !w.length || passt(`${m.name} ${m.short} ${m.start ? "start heute startseite" : "modul " + m.n} ${m.tag || ""}`))
+      .sort((a, b) => (w.length ? nah(a) - nah(b) : 0))
+      .map((m) => ({ text: m.start ? "Heute" : m.name, unter: m.start ? "Startseite" : `Modul ${m.n}`, symbol: m.start ? gx("house", "home") : msym(m), act: "mdgo", k: m.id, seite: true }));
+    const S = [["Einstellungen", "einstellungen alle bereiche", "mdst", "tune", "sliders", adm], ["Store", "store integrationen dienste", "igopen", "store", "puzzle", adm], ["Labs", "labs experimentell", "labopen", "labs", "flask", adm],
+      ["Sponsor-Lounge", "sponsor lounge max", "spnopen", "crown", "heart", true], ["Alle Module", "alle module übersicht", "mdrall", "modules", "puzzle", true], ["Tablet-Modus", "tablet wand vollbild kiosk", "tmopen", "tablet", "tablet", true]];
+    const seiten = S.filter((x) => x[5] && (!w.length || passt(x[0] + " " + x[1]))).map(([t, , act, g, fb]) => ({ text: t, unter: "Seite", symbol: gx(g, fb), act, k: "", seite: act !== "tmopen" }));
+    if (!w.length) return [{ titel: "Module", treffer: mods.slice(0, 8) }, { titel: "Seiten", treffer: seiten }];
+    let R = []; try { R = JSON.parse(localStorage.getItem("sw_n2_reiter") || "[]"); } catch (_) { R = []; }
+    const reiter = R.filter((r) => list.some((m) => m.id === r.m) && passt(`${r.text} ${(list.find((m) => m.id === r.m) || {}).name || ""}`) && w.some((x) => N(r.text).includes(x))).slice(0, 8)   /* mindestens ein Wort im Reiternamen, sonst listet „batterie“ alle Reiter des Batteriemoduls */
+      .map((r) => { const m = list.find((x) => x.id === r.m); return { text: r.text, unter: `Reiter in ${m.name}`, symbol: msym(m), act: "n2reiter", k: JSON.stringify(r) }; });
+    const ein = this._stFind(q).map((e) => { const v = this._stVal(e); return { text: e.t, unter: [String(e.p || "").replace(/&amp;/g, "&"), v && v !== "–" ? v : ""].filter(Boolean).join(" · "), symbol: ic("sliders", 18), act: "n2st", k: e.id }; });
+    const D = this._mwD, mn = (D && D.mods) || {};
+    const sens = this._mwFind(q).map((t) => ({ text: t.n, unter: [t.ents.map((e) => this._wzName(e)).join(", "), (t.uses || []).length ? "genutzt in " + [...new Set(t.uses.map((u) => mn[u.m] || "Modul " + u.m))].join(", ") : ""].filter(Boolean).join(" · "), symbol: ic(this._mwIcon(t.g), 18), act: "mdmwd", k: t.id }));
+    return [{ titel: "Module", treffer: mods.slice(0, 5) }, { titel: "Seiten", treffer: seiten }, { titel: "Reiter", treffer: reiter }, { titel: "Einstellungen", treffer: ein.slice(0, 8) }, { titel: "Sensoren", treffer: sens.slice(0, 6) }];
+  }
+  /* Reiter der Module lernen: nach jedem Zeichnen die Reiter der offenen Modulseite merken (für die Suche) */
+  _n2ReiterLernen() {
+    const s = this._n2Seite(); if (!s || s.art !== "modul") return;
+    const m = this._mdActive(), tabs = [...this.shadowRoot.querySelectorAll('#main [role="tab"][data-act]')].filter((b) => !b.closest(".mrf,.bar,.mrmore2"));
+    const neu = tabs.map((b) => ({ m, text: b.textContent.replace(/\s+/g, " ").trim().slice(0, 40), act: b.dataset.act, v: b.dataset.v || "", k: b.dataset.k || "" })).filter((x) => x.text);
+    if (!neu.length) return;
+    let R = []; try { R = JSON.parse(localStorage.getItem("sw_n2_reiter") || "[]"); } catch (_) { R = []; }
+    const alt = JSON.stringify(R.filter((r) => r.m === m)), jetzt = JSON.stringify(neu);
+    if (alt === jetzt) return;
+    R = [...R.filter((r) => r.m !== m), ...neu].slice(-300);
+    try { localStorage.setItem("sw_n2_reiter", JSON.stringify(R)); } catch (_) { /* egal */ }
+  }
   _n2ZAct(a, k) {
+    if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
+    if (a === "n2st") { this._igOpen = this._ortOpen = this._labOpen = this._loOpen = false; this._mrAllOpen = false; this._stGo(k); return true; }
+    if (a === "n2reiter") {
+      let r = null; try { r = JSON.parse(k); } catch (_) { return true; }
+      this._igOpen = this._ortOpen = this._labOpen = this._stOpen = this._loOpen = false; this._mrAllOpen = false; this._mdActiveSet(r.m); this._render();
+      setTimeout(() => { const b = [...this.shadowRoot.querySelectorAll(`#main [role="tab"][data-act="${r.act}"]`)].find((x) => (x.dataset.v || "") === r.v && (x.dataset.k || "") === r.k); if (b) { try { this._act(r.act, b); } catch (e) { console.error("[next2] Reiter", e); } } }, 30);
+      return true;
+    }
     if (a === "n2reload") { location.reload(); return true; }
     if (a === "n2ruhe") { this._n2RuheSetze(k); return true; }
     if (a === "n2sts") { this._askShown = true; this._modal = { type: "sts", mode: "ask", first: true }; this._renderModal(); return true; }
