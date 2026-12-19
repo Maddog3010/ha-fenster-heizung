@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n48] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Modulleiste im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Geändert
+- **Keine Pfeile mehr am Rand der Modulleiste:** ‹ und › aus n46 sind wieder weg. Die Leiste lässt sich wie gewohnt wischen oder mit dem Mausrad bzw. Trackpad seitlich bewegen.
+- **Größere Symbole:** Die Kreise der Module sind von 40 auf 50 Pixel gewachsen, das aktive Modul auf 58 und die Favoriten auf 44. Die Bilder füllen den Kreis besser aus, die Namen sind etwas größer.
+- **HD-Bilder für alle Module:** Energie, Batterie, Hausfluss, Rollläden, Wetter, Garten, Stromtarif, Müllabfuhr, Haus & Grundriss und Musik zeigten noch ein einfaches Linien-Symbol. Sie haben jetzt farbige Vektor-Bilder im Stil von Modul 19. Neu gezeichnet sind „Energie-Übersicht“ (Ring mit Solar, Akku und Netz), „Hausfluss“ (Haus mit Energielinien) und „Musik“. Das gilt auch für die Übersicht „Alle“.
+- **Glocke und „Alle“ im Kopf:** Die Glocke zeigt ein HD-Bild statt des Linien-Symbols, „Alle“ ein buntes Modul-Raster. „Alle“ war flacher als die übrigen Knöpfe und ist jetzt so hoch wie „Einstellungen“.
+
 ## [2026.12.3n47] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Korrektur am Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

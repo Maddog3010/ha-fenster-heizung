@@ -13,10 +13,12 @@
     if (!prev || prev === "st" || prev === next) return;
     this._mrSet("fh_mr_recent", [prev, ...this._mrGet("fh_mr_recent", []).filter((x) => x !== prev)].slice(0, 6));
   }
+  /* HD-Bild je Modul in der Modulleiste (n48): auch für Module, deren Symbol keinen HD-Namen hat */
+  static MR_GX = { en: "energyMix", ef: "flow", bt: "battery", rb: "shutter", wx: "weather", ga: "garden", dt: "price", wa: "wrench", mu: "bin", gr: "houseGarage", mk: "music", lu: "fan", sp: "sun", pl: "pool" };
   _mrCol(id) { const k = this.constructor.KD && this.constructor.KD[id]; return k ? k[1] : "#60a5fa"; }
   _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
   _mrDisc(m, sz) {
-    const g = this._gxAlt ? this._gxAlt(m.icon) : null, x = g ? this._gx(g, sz - 12) : "";
+    const cl = this._gxCfg && this._gxCfg().classic, g = (!cl && this.constructor.MR_GX[m.id]) || (this._gxAlt ? this._gxAlt(m.icon) : null), x = g ? this._gx(g, Math.round(sz * .78)) : "";
     return `<span class="mrd" style="--c:${this._mrCol(m.id)};width:${sz}px;height:${sz}px">${x || ic(m.icon, Math.round(sz * .5))}</span>`;
   }
   _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
@@ -106,7 +108,7 @@
     const sc = nav.querySelector(".mrsc"), onb = sc && sc.querySelector(".mrb.on");
     if (sc) {
       if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrCt = this._mdActive(); } else sc.scrollLeft = this._mrSL || 0;
-      const av = () => { const l = nav.querySelector(".mrav.l"), r = nav.querySelector(".mrav.r"); if (l) l.hidden = sc.scrollLeft < 4; if (r) r.hidden = sc.scrollLeft > sc.scrollWidth - sc.clientWidth - 4; };
+      const av = () => {};   /* Pfeile am Rand entfallen seit n48: Wischen und Mausrad reichen */
       sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; av(); }, { passive: true });
       av(); setTimeout(av, 60); if (window.ResizeObserver) { if (this._mrRO) this._mrRO.disconnect(); this._mrRO = new ResizeObserver(av); this._mrRO.observe(sc); }
     }
@@ -243,14 +245,14 @@
     const on = ids.indexOf(a) >= 0; if (on) this._mrLast = a;
     let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
     const dot = {}; H.forEach((h) => { if (h.mod && !dot[h.mod]) dot[h.mod] = h.c === "bad" ? "#ff6b5e" : h.c === "wa" ? "#ffb020" : "#4da3ff"; });
-    const b = (m, sz, star) => `<button class="mrb${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, m.id === a ? 48 : sz)}${dot[m.id] ? `<i class="mrdt" style="background:${dot[m.id]}"></i>` : ""}<span>${star ? "★ " : ""}${esc(m.short)}</span></button>`;
+    const b = (m, sz, star) => `<button class="mrb${m.id === a ? " on" : ""}" style="--c:${this._mrCol(m.id)}" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, m.id === a ? 58 : sz)}${dot[m.id] ? `<i class="mrdt" style="background:${dot[m.id]}"></i>` : ""}<span>${star ? "★ " : ""}${esc(m.short)}</span></button>`;
     const hasSt = all.some((m) => m.start) && this._hzOn();
-    const startB = hasSt ? `<button class="mrb st${a === "st" ? " on" : ""}" style="--c:#4da3ff" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:${a === "st" ? 48 : 40}px;height:${a === "st" ? 48 : 40}px">${this._gx("house", a === "st" ? 30 : 24) || ic("home", 18)}</span><span>Start</span></button><i class="mrsp"></i>` : "";
+    const startB = hasSt ? `<button class="mrb st${a === "st" ? " on" : ""}" style="--c:#4da3ff" data-act="mdgo" data-k="st" title="Startseite"><span class="mrd" style="--c:#4da3ff;width:${a === "st" ? 58 : 50}px;height:${a === "st" ? 58 : 50}px">${this._gx("house", a === "st" ? 45 : 39) || ic("home", 18)}</span><span>Start</span></button><i class="mrsp"></i>` : "";
     const fav = this._mrFavs(ids).map((k) => list.find((m) => m.id === k)).filter(Boolean);
-    const favB = fav.length ? `<span class="mrfl">FAVORITEN</span>${fav.map((m) => b(m, 34, true)).join("")}<i class="mrsp"></i>` : "";
+    const favB = fav.length ? `<span class="mrfl">FAVORITEN</span>${fav.map((m) => b(m, 44, true)).join("")}<i class="mrsp"></i>` : "";
     const bell = `<button class="pillbtn kc mrbell${this._mrBell ? " on" : ""}" data-act="mdrbell" aria-label="Meldungen${H.length ? ": " + H.length : ""}" aria-expanded="${!!this._mrBell}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${H.length ? `<em>${H.length}</em>` : ""}</button>`;
     const right = `<div class="mrx">${bell}<button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${full.length}</span></button></div>`;
-    return `<nav class="mrf" aria-label="Module">${startB}${favB}<div class="mrscw"><button class="mrav l" data-act="mdrsc" data-d="-1" aria-label="Nach links" hidden>‹</button><div class="mrsc">${list.map((m) => b(m, 40)).join("")}</div><button class="mrav r" data-act="mdrsc" data-d="1" aria-label="Nach rechts" hidden>›</button></div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrBell ? this._mrBellHtml(H, list) : ""}${this._mrInfo ? this._mrInfoHtml() : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
+    return `<nav class="mrf" aria-label="Module">${startB}${favB}<div class="mrscw"><div class="mrsc">${list.map((m) => b(m, 50)).join("")}</div></div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrBell ? this._mrBellHtml(H, list) : ""}${this._mrInfo ? this._mrInfoHtml() : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
   }
   _mrBellHtml(H, list) {
     const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" };

@@ -99,6 +99,8 @@
     bar.querySelectorAll('.pillbtn[data-act="edit"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "pencil"));
     bar.querySelectorAll('.pillbtn[data-act="tmopen"] > svg:not(.gx)').forEach((e) => this._kdIco(e, "tablet"));
     bar.querySelectorAll(".pillbtn.spnb .spnstar:not(.sun):not(.snow)").forEach((e) => this._kdIco(e, "star"));
+    bar.querySelectorAll(".mrbell > svg:not(.gx)").forEach((e) => this._kdIco(e, "bell"));   /* n49: Glocke und „Alle“ mit HD-Bild */
+    bar.querySelectorAll(".mrall > svg:not(.gx)").forEach((e) => this._kdIco(e, "modules"));
     bar.querySelectorAll(".hzbk > svg:not(.gx)").forEach((e) => this._kdIco(e, "house", 24));
     this._kdLogoApply(bar);
     /* Größe ändert sich (Drehen, Fenster ziehen): Szene neu zeichnen */
