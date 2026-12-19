@@ -79,9 +79,14 @@ const CSS_MR = `
 .mrtr{display:flex;align-items:center;gap:8px}.mrtr b{display:block}
 .mrar,.bar.mrin .brand span.mrcat{display:none}
 .bar.mrin>.mrf{flex:0 0 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:flex-end;gap:2px;margin:0 -16px;padding:4px 16px 0;position:relative;z-index:1}
+.mrscw{flex:1 1 0;min-width:0;position:relative;display:flex}
+.mrscw .mrav{position:absolute;top:18px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--primary-text-color) 30%,transparent);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--primary-text-color);font:700 20px/26px Roboto,Arial;padding:0;cursor:pointer;backdrop-filter:blur(4px)}
+.mrscw .mrav[hidden]{display:none}
+.mrscw .mrav.l{left:2px}
+.mrscw .mrav.r{right:2px}
 .mrsc{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;padding-top:6px;mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent 100%)}.mrsc::-webkit-scrollbar{display:none}
 .mrb{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:74px;padding:0 0 9px;background:none;border:0;cursor:pointer;color:var(--mut);font:700 .66rem Roboto,Arial;position:relative;-webkit-touch-callout:none;user-select:none}
-.mrb>span:last-child{max-width:74px;line-height:1.15;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em;hyphens:auto}
+.mrb>span:last-child{max-width:74px;line-height:1.15;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em;hyphens:none;overflow-wrap:normal;word-break:normal}
 .mrb.on{color:var(--primary-text-color)}
 .mrb.on .mrd{border-color:#fff;box-shadow:0 0 0 3px var(--c),0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
 .mrb.on:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c)}

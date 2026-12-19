@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n46] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): weitere Korrekturen am flachen Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Halten-Fenster sitzt wieder unter dem Modul:** Das Fenster erschien nach n45 am linken Rand statt unter dem gedrückten Modul (die Positionierung wurde versehentlich mit entfernt). Es öffnet jetzt wieder direkt darunter, der Pfeil zeigt auf das Modul.
+
+### Geändert
+- **Pfeile am Rand der Modulleiste:** Reicht die Leiste über den Rand, erscheinen ‹ und › zum seitlichen Blättern.
+- **Modulnamen ohne Silbentrennung:** „Fenster & Heizung“ bricht nach dem „&“ um und wird nicht mehr als „Hei-zung“ getrennt.
+
 ## [2026.12.3n45] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Korrekturen am flachen Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

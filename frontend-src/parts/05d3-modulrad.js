@@ -96,6 +96,7 @@
     bar.classList.remove("mrfold");   /* der Banner klappt nicht mehr zusammen (ab 2026.12.3n45) */
     const sn0 = bar.previousElementSibling && bar.previousElementSibling.classList.contains("mrsn") ? bar.previousElementSibling : null; if (sn0) sn0.remove();
     if (this._mrIO) { this._mrIO.disconnect(); this._mrIO = null; this._mrSn = null; }
+    this._mrPlace();
     const all = nav.querySelector(".mrall"), bell = nav.querySelector(".mrbell");
     if (all && !all.classList.contains("pillbtn")) {
       const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");
@@ -105,7 +106,9 @@
     const sc = nav.querySelector(".mrsc"), onb = sc && sc.querySelector(".mrb.on");
     if (sc) {
       if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrCt = this._mdActive(); } else sc.scrollLeft = this._mrSL || 0;
-      sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; }, { passive: true });
+      const av = () => { const l = nav.querySelector(".mrav.l"), r = nav.querySelector(".mrav.r"); if (l) l.hidden = sc.scrollLeft < 4; if (r) r.hidden = sc.scrollLeft > sc.scrollWidth - sc.clientWidth - 4; };
+      sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; av(); }, { passive: true });
+      av(); setTimeout(av, 60); if (window.ResizeObserver) { if (this._mrRO) this._mrRO.disconnect(); this._mrRO = new ResizeObserver(av); this._mrRO.observe(sc); }
     }
     /* Logo mit „N“-Punkt (tippen: Info), Pfeile und Kategorie in der kompakten Leiste */
     const lg = bar.querySelector(".brand > .blogo");
@@ -204,6 +207,7 @@
       this._mrSet("fh_mr_fav", f); this._render(); return true;
     }
     if (a === "mdrflt") { this._mrF = b.dataset.k || "all"; this._render(); return true; }
+    if (a === "mdrsc") { const sc = this.shadowRoot.querySelector(".mrsc"); if (sc) sc.scrollBy({ left: (+b.dataset.d || 1) * sc.clientWidth * 0.7, behavior: "smooth" }); return true; }
     if (a === "mdrcx") { this._mrCard = null; this._render(); return true; }
     if (a === "mdrbell") { this._mrBell = !this._mrBell; this._mrInfo = false; this._mrCard = null; this._mrLPt = Date.now() - 600; this._render(); return true; }
     if (a === "mdrinfo") { this._mrInfo = !this._mrInfo; this._mrBell = false; this._mrCard = null; this._mrLPt = Date.now() - 600; this._render(); return true; }
@@ -246,7 +250,7 @@
     const favB = fav.length ? `<span class="mrfl">FAVORITEN</span>${fav.map((m) => b(m, 34, true)).join("")}<i class="mrsp"></i>` : "";
     const bell = `<button class="pillbtn kc mrbell${this._mrBell ? " on" : ""}" data-act="mdrbell" aria-label="Meldungen${H.length ? ": " + H.length : ""}" aria-expanded="${!!this._mrBell}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${H.length ? `<em>${H.length}</em>` : ""}</button>`;
     const right = `<div class="mrx">${bell}<button class="mrall${this._mrAllOpen ? " on" : ""}" data-act="mdrall" aria-expanded="${!!this._mrAllOpen}">${ic("puzzle", 16)}<span>Alle ${full.length}</span></button></div>`;
-    return `<nav class="mrf" aria-label="Module">${startB}${favB}<div class="mrsc">${list.map((m) => b(m, 40)).join("")}</div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrBell ? this._mrBellHtml(H, list) : ""}${this._mrInfo ? this._mrInfoHtml() : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
+    return `<nav class="mrf" aria-label="Module">${startB}${favB}<div class="mrscw"><button class="mrav l" data-act="mdrsc" data-d="-1" aria-label="Nach links" hidden>‹</button><div class="mrsc">${list.map((m) => b(m, 40)).join("")}</div><button class="mrav r" data-act="mdrsc" data-d="1" aria-label="Nach rechts" hidden>›</button></div>${right}</nav>${this._mrCard ? this._mrCardHtml(list) : ""}${this._mrBell ? this._mrBellHtml(H, list) : ""}${this._mrInfo ? this._mrInfoHtml() : ""}${this._mrAllOpen ? this._mrPanel(full, a) : ""}`;
   }
   _mrBellHtml(H, list) {
     const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" };
