@@ -183,3 +183,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N2.1 | 2026.12.3x11 | n2-huelle-router | af7d9e4 |
 | N2.2 | 2026.12.3x12 | n2-seitenleiste | d34e94f |
 | N2.3 | 2026.12.3x13 | n2-kopf | 9c1aba5 |
+| N2.4 | 2026.12.3x14 | n2-mitteilungen | d0c435a |
