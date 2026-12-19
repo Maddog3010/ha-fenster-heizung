@@ -93,21 +93,9 @@
     if (!nav || !this._mrOn()) { bar.classList.remove("mrin"); return; }
     if (nav.parentNode !== bar) bar.appendChild(nav);
     bar.classList.add("mrin");
-    /* Rad beim Scrollen einklappen: ein Marker über dem Banner zeigt, ob die Seite nach oben weggescrollt ist (funktioniert mit jedem Scroll-Container) */
-    bar.classList.toggle("mrfold", !!this._mrFold);
-    let sn = bar.previousElementSibling && bar.previousElementSibling.classList.contains("mrsn") ? bar.previousElementSibling : null;
-    if (!sn && bar.parentNode) { sn = document.createElement("i"); sn.className = "mrsn"; sn.setAttribute("aria-hidden", "true"); bar.parentNode.insertBefore(sn, bar); }
-    if (sn && window.IntersectionObserver && this._mrSn !== sn) {
-      if (this._mrIO) this._mrIO.disconnect();
-      this._mrSn = sn;
-      this._mrIO = new IntersectionObserver((es) => {
-        const out = !es[es.length - 1].isIntersecting, b = this.shadowRoot && this.shadowRoot.querySelector("#main .bar.mrin");
-        if (!b || out === !!this._mrFold || Date.now() - (this._mrCT || 0) < 350) return;   /* kurze Sperre gegen Hin- und Herspringen */
-        this._mrFold = out; this._mrCT = Date.now(); b.classList.toggle("mrfold", out);
-      });
-      this._mrIO.observe(sn);
-    }
-    this._mrPlace();
+    bar.classList.remove("mrfold");   /* der Banner klappt nicht mehr zusammen (ab 2026.12.3n45) */
+    const sn0 = bar.previousElementSibling && bar.previousElementSibling.classList.contains("mrsn") ? bar.previousElementSibling : null; if (sn0) sn0.remove();
+    if (this._mrIO) { this._mrIO.disconnect(); this._mrIO = null; this._mrSn = null; }
     const all = nav.querySelector(".mrall"), bell = nav.querySelector(".mrbell");
     if (all && !all.classList.contains("pillbtn")) {
       const ref = bar.querySelector('.pillbtn[data-act="mdst"]') || bar.querySelector(".pillbtn[data-act]");

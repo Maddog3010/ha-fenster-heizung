@@ -63,7 +63,7 @@ const CSS_MR = `
 .mrc1,.mrc2{height:36px;padding:0 16px;border-radius:999px;font-weight:800;font-size:.8rem;cursor:pointer}
 .mrc1{border:0;background:var(--c);color:#0b1214}.mrc2{border:1.5px solid var(--line);background:none;color:var(--primary-text-color)}
 .mri,.mrm,.mrrb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.bar.mrin{flex-wrap:wrap;padding-bottom:0}
+.bar.mrin{flex-wrap:wrap;padding-bottom:0;min-width:0;max-width:100%}
 .bar.mrin .hzbk{display:none}
 .mrsn{display:block;height:1px;margin:0 0 -1px;pointer-events:none}
 .bar.kd.mrin:not(.nar){position:sticky;top:6px;z-index:5;padding:10px 16px 0}
@@ -78,8 +78,8 @@ const CSS_MR = `
 .mrlgw i{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#4da3ff;border:2px solid var(--card);font:800 9px/12px Roboto,Arial;color:#06121f;font-style:normal;text-align:center}
 .mrtr{display:flex;align-items:center;gap:8px}.mrtr b{display:block}
 .mrar,.bar.mrin .brand span.mrcat{display:none}
-.bar.mrin>.mrf{flex:0 0 100%;max-width:none;display:flex;align-items:flex-end;gap:2px;margin:0 -16px;padding:4px 16px 0;position:relative;z-index:1}
-.mrsc{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;scrollbar-width:none;padding-top:6px;mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent 100%)}.mrsc::-webkit-scrollbar{display:none}
+.bar.mrin>.mrf{flex:0 0 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:flex-end;gap:2px;margin:0 -16px;padding:4px 16px 0;position:relative;z-index:1}
+.mrsc{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;padding-top:6px;mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent 100%)}.mrsc::-webkit-scrollbar{display:none}
 .mrb{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:74px;padding:0 0 9px;background:none;border:0;cursor:pointer;color:var(--mut);font:700 .66rem Roboto,Arial;position:relative;-webkit-touch-callout:none;user-select:none}
 .mrb>span:last-child{max-width:74px;line-height:1.15;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em;hyphens:auto}
 .mrb.on{color:var(--primary-text-color)}

@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n45] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Korrekturen am flachen Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Modulleiste scrollt wieder:** Die Leiste war breiter als der Banner und weitete die ganze Seite nach rechts auf. Der Banner wirkte abgeschnitten, und die Leiste ließ sich nicht wischen. Sie bleibt jetzt in der Breite des Banners und scrollt seitlich.
+
+### Geändert
+- **Banner klappt nicht mehr zusammen:** Beim Scrollen bleibt die volle Leiste mit Favoriten und allen Modulen stehen. Die kompakte Zeile mit Pfeilen entfällt.
+
 ## [2026.12.3n44] - 2026-12-19
 
 Tablet-Modus (nur `next`): zweite Korrektur an der Seite Hausfluss. Desktop, Handy und „wie bisher“ bleiben unverändert.
