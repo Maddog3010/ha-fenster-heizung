@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.2 – Bausteine I (2026.12.3x5)
+- `<sw-kennzahl>` mit vier Zuständen in gleicher Größe: normal (Wert, Einheit, Verlauf), lädt (Platzhalter statt Springen), Fehler (sagt, was fehlt, mit Knopf), leer (ein Satz, ein Schritt). Ereignis `sw-aktion`.
+- `<sw-knopf>` (haupt, normal, leise, gefahr; gesperrt; klein; mit Symbol), `<sw-umschalter>` (Segmente, Pfeiltasten), `<sw-schalter>` (Ein/Aus, Leertaste), `<sw-chip>` (Punkt + Wort, nie nur Farbe), `<sw-etikett>`.
+- `<sw-symbol>` nutzt die vorhandenen HD-Bilder (eine Quelle mit dem bestehenden Panel).
+- Alles nur über Tokens, dunkel und hell; sichtbarer Tastatur-Fokus; Bedienung per Tastatur getestet. Testseite `<sw-bausteine-tafel>`. Sichtbar im Alltag: noch nichts.
+
 ### N1.1 – Design-Tokens (2026.12.3x4)
 - Eine Quelle für Farben, Schrift, Abstände, Rundungen, Schatten und Bewegung (`frontend-next2/src/tokens.ts`), als CSS-Variablen `--sw-…`: Flächen und Text, Bedeutungsfarben (Akzent, Sonne, gut, schlecht, Info, Warnung), 24 Modulfarben, sechs Schriftstufen, Abstände im 4er-Raster, vier Rundungen, zwei Schattenebenen, drei Tempi.
 - Dunkel und hell (Attribut `hell`); das bestehende Panel bekommt die Tokens auf seinen Host und schaltet bei hellem Home-Assistant-Thema auf hell.
