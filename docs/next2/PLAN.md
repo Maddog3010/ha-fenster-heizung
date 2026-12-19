@@ -64,7 +64,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Seitenleiste ab 1024 px, Favoriten synchron mit Banner
 - [x] **N2.3 Kopf & Handy-Banner** (M) – Schlanker Kopf (Titel, Suche, Wetter-Chip, Glocke, Profil); n51-Banner in die Hülle übernommen; Tablet-Modus und Anpassen ins Profil-Menü  
   _Fertig, wenn:_ Kopf am Desktop ≤ 64 px; Handy wie n51
-- [ ] **N2.4 Mitteilungszentrale** (M) – Glocke mit Reitern Wichtig · Hinweise · Neuigkeiten · Verlauf; alle Hinweisquellen (`_hzHints`, Module, Update, Umfrage) sammeln  
+- [x] **N2.4 Mitteilungszentrale** (M) – Glocke mit Reitern Wichtig · Hinweise · Neuigkeiten · Verlauf; alle Hinweisquellen (`_hzHints`, Module, Update, Umfrage) sammeln  
   _Fertig, wenn:_ keine Hinweis-Fenster mehr außerhalb der Glocke
 - [ ] **N2.5 Ruhiger Modus** (M) – Lebendig / Ruhig / Nur Wichtiges; Advent, Sponsor-Hinweise, Telemetrie- und Assistent-Frage danach steuern; „Update installiert“ als Chip  
   _Fertig, wenn:_ Tabelle aus dem Konzept vollständig umgesetzt

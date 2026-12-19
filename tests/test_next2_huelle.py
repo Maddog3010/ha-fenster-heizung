@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N2.3"
+    assert pg.evaluate("() => swNext2.stufe") == "N2.4"
     assert not fehler, fehler
     ctx.close()
 
@@ -226,10 +226,11 @@ def test_kopf_64px_mit_titel_wetter_glocke(browser):
     assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar')).display") == "none"
     assert _kopf(pg, ".t b") == ["Energie-Übersicht"] and _kopf(pg, ".t small") == ["Modul 3 · Energie"]
     assert _kopf(pg, ".wx")[0].startswith("7° · ")
-    assert _kopf(pg, ".ib em") == ["2"]
+    n = int(_kopf(pg, ".ib em")[0])
+    assert n >= 2   # 2 Hinweise + ggf. „Neu in dieser Version“
     pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.ib').click()"); pg.wait_for_timeout(150)
-    assert len(_kopf(pg, ".hw")) == 2
-    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.hw').click()"); pg.wait_for_timeout(200)
+    assert len(_kopf(pg, ".zr")) == 2, "Reiter „Hinweise“ (nichts Wichtiges) mit beiden Hinweisen"
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.zr .tx').click()"); pg.wait_for_timeout(200)
     assert pg.evaluate("() => el._mdActive()") == "fh" and _kopf(pg, ".pop") == [], "Meldung öffnet das Modul, Glocke schließt"
     pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.wx').click()"); pg.wait_for_timeout(200)
     assert pg.evaluate("() => el._mdActive()") == "wx"
@@ -271,4 +272,69 @@ def test_kopf_nur_am_desktop(browser):
     ctx, pg, fehler = U.neue_seite(browser, "iphone")
     assert pg.evaluate(f"() => {KOPF}.getBoundingClientRect().height") == 0
     assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar')).display") != "none"
+    ctx.close()
+
+
+# ---------------------------------------------------------------- N2.4 Mitteilungszentrale
+ZENTRALE = """() => {
+  el._hzHints = () => [{ mod: 'sf', c: 'bad', src: 'Rauchmelder', t: 'Batterie leer' }, { mod: 'fh', c: 'wa', src: 'Bad', t: 'Fenster offen' }];
+  el._feNew = '2026.12.3x99';
+  el._umfD = { ok: true, on: true, popup: true, prompt: 'u1', surveys: [{ id: 'u1', title: 'Seitenleiste?', status: 'open', questions: [{ id: 'q', type: 'single', options: ['gut'] }], dot: true }], mine: 0 };
+  localStorage.setItem('sw_n2_neu_gelesen', typeof REL !== 'undefined' && REL[0] ? REL[0].v : '');
+  el._stsD = { ok: true, asked: false, on: false };
+  el._render(); }"""
+
+
+def _reiter(pg):
+    return _kopf(pg, ".rt button")
+
+
+def test_zentrale_reiter_und_zaehler(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(ZENTRALE); pg.wait_for_timeout(200)
+    assert _kopf(pg, ".ib em") == ["5"]
+    assert pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.ib').getAttribute('style')").startswith("--sw-warnung: var(--sw-schlecht)"), "Wichtiges färbt den Zähler rot"
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.ib').click()"); pg.wait_for_timeout(150)
+    assert _reiter(pg) == ["Wichtig1", "Hinweise1", "Neuigkeiten3", "Verlauf"]
+    assert _kopf(pg, ".rt button.on") == ["Wichtig1"] and _kopf(pg, ".zr .tx b") == ["Rauchmelder"]
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelectorAll('.rt button')[2].click()"); pg.wait_for_timeout(150)
+    assert _kopf(pg, ".zr .tx b") == ["Update installiert", "Versions-Statistik", "Umfrage"]
+    assert _kopf(pg, ".zr .kn") == ["Neu laden", "Ansehen", "Mitmachen"]
+    # Statistik-Frage aus der Glocke öffnen
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelectorAll('.zr .kn')[1].click()"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._modal && [el._modal.type, el._modal.mode]") == ["sts", "ask"]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_zentrale_verlauf_erledigt(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(ZENTRALE); pg.wait_for_timeout(200)
+    pg.evaluate("() => { el._hzHints = () => []; el._render(); }"); pg.wait_for_timeout(200)
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.ib').click()"); pg.wait_for_timeout(150)
+    pg.evaluate(f"() => {KOPF}.shadowRoot.querySelectorAll('.rt button')[3].click()"); pg.wait_for_timeout(150)
+    erl = _kopf(pg, ".zr.erl .tx b")
+    assert "Rauchmelder · erledigt" in erl and "Bad · erledigt" in erl
+    assert "Update installiert" in _kopf(pg, ".zr:not(.erl) .tx b")
+    ctx.close()
+
+
+def test_keine_fenster_von_selbst(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("() => { el._stsD = { ok: true, asked: false, on: false }; el._stsTry(0); el._feChk('2026.12.3x99'); el._umfD = { ok: true, on: true, popup: true, prompt: 'u1', surveys: [{ id: 'u1', title: 'x', status: 'open', questions: [], dot: true }] }; el._umfTry(5); }")
+    pg.wait_for_timeout(3200)
+    assert pg.evaluate("() => [el._modal, !!el.shadowRoot.getElementById('festale')]") == [None, False]
+    assert "Update installiert" in " ".join(pg.evaluate("() => el._n2Zentrale().neu.map((x) => x.quelle)"))
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_handy_glocke_mit_neuigkeiten(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "iphone")
+    pg.evaluate(ZENTRALE); pg.evaluate("() => { el._mrBell = true; el._render(); }"); pg.wait_for_timeout(300)
+    t = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .mrbp .mrms b')].map((b) => b.textContent)")
+    assert t[0] == "RAUCHMELDER" and "UPDATE INSTALLIERT" in t and "UMFRAGE" in t
+    pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .mrbp .mrms')].find((b) => b.dataset.act === 'n2sts').click()"); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => el._modal && el._modal.type") == "sts"
+    assert not fehler, fehler
     ctx.close()

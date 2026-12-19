@@ -185,6 +185,43 @@ class FensterHeizungPanel extends HTMLElement {
       unten,
     };
   }
+  /* next2 N2.4: Mitteilungszentrale – alles, was sich von selbst meldet, an einer Stelle (Glocke) statt in Fenstern */
+  _n2Zentrale() {
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" }, list = this._mdList(), adm = this._admin();
+    const kurz = (t) => String(t || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    const hw = H.map((h) => { const mm = h.mod && list.find((x) => x.id === h.mod), text = kurz(h.t); return { key: "h:" + (h.mod || "") + ":" + text.slice(0, 60), text, quelle: String(h.src || (mm ? mm.short : "Hinweis")), farbe: col[h.c] || "#3ddc97", act: "mdgo", k: mm ? mm.id : "st", wichtig: h.c === "bad" }; });
+    const neu = [];
+    if (this._feNew && this._feHide !== this._feNew) neu.push({ key: "fe:" + this._feNew, text: `Neu laden, damit ${this._feNew} auch hier läuft.`, quelle: "Update installiert", farbe: "#2dd4bf", act: "n2reload", k: "", knopf: "Neu laden" });
+    try { const S = this._stsD; if (adm && S && !S.asked && !(this._tmOn && this._tmOn())) neu.push({ key: "sts", text: "Darf Strom & Wärme anonym melden, welche Version läuft? Eine Frage, jederzeit änderbar.", quelle: "Versions-Statistik", farbe: "#a78bfa", act: "n2sts", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
+    try { const C = (this._errD && this._errD.cfg) || null; if (adm && C && !C.asked && (C.stats_on || C.channel === "beta") && this._stsS().asked) neu.push({ key: "err", text: "Sollen Programmfehler anonym an den Entwickler gehen?", quelle: "Fehlerberichte", farbe: "#a78bfa", act: "n2err", k: "", knopf: "Ansehen" }); } catch (_) { /* egal */ }
+    try { const S = this._umfS(), s = S.prompt && this._umfFind(S.prompt); if (adm && s && s.status === "open" && !this._umfAsked) neu.push({ key: "umf:" + s.id, text: s.title, quelle: "Umfrage", farbe: "#38bdf8", act: "n2umf", k: s.id, knopf: "Mitmachen" }); } catch (_) { /* egal */ }
+    try { const r = typeof REL !== "undefined" && REL[0]; let g = ""; try { g = localStorage.getItem("sw_n2_neu_gelesen") || ""; } catch (_) { /* egal */ }
+      if (r && r.v !== g) neu.push({ key: "rel:" + r.v, text: (r.t || []).slice(0, 3).join(" · "), quelle: "Neu in " + r.v, farbe: "#2dd4bf", act: "n2rel", k: r.v, knopf: "Ansehen" }); } catch (_) { /* egal */ }
+    /* Verlauf: was einmal da war, mit Uhrzeit; erledigt, wenn es nicht mehr ansteht */
+    let V = []; try { V = JSON.parse(localStorage.getItem("sw_n2_verlauf") || "[]"); } catch (_) { V = []; }
+    const jetzt = Date.now(), alle = [...hw, ...neu], an = new Set(alle.map((x) => x.key));
+    let neuV = false;
+    alle.forEach((x) => { if (!V.some((v) => v.key === x.key)) { V.unshift({ key: x.key, text: x.text.slice(0, 160), quelle: x.quelle, farbe: x.farbe, t: jetzt }); neuV = true; } });
+    if (neuV) { V = V.slice(0, 40); try { localStorage.setItem("sw_n2_verlauf", JSON.stringify(V)); } catch (_) { /* egal */ } }
+    const zeit = (t) => { const d = new Date(t), h = new Date(); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }); };
+    return {
+      wichtig: hw.filter((x) => x.wichtig), hinweise: hw.filter((x) => !x.wichtig), neu,
+      verlauf: V.slice(0, 20).map((v) => ({ text: v.text, quelle: v.quelle, farbe: v.farbe, zeit: zeit(v.t), offen: an.has(v.key) })),
+    };
+  }
+  /* Handy und schmale Fenster: dieselben Neuigkeiten in der Glocke des Banners */
+  _n2Extra() { if (!this._n2Leise()) return []; try { return this._n2Zentrale().neu; } catch (_) { return []; } }
+  _n2ZAct(a, k) {
+    if (a === "n2reload") { location.reload(); return true; }
+    if (a === "n2sts") { this._askShown = true; this._modal = { type: "sts", mode: "ask", first: true }; this._renderModal(); return true; }
+    if (a === "n2err") { this._askShown = true; this._modal = { type: "errlog", mode: "ask", first: true }; this._renderModal(); return true; }
+    if (a === "n2umf") { this._umfAsked = true; this._umfOpen(k, { popup: true }); try { this._umfWS("shown", { sid: k }).catch(() => {}); } catch (_) { /* egal */ } this._render(); return true; }
+    if (a === "n2rel") { try { localStorage.setItem("sw_n2_neu_gelesen", k); } catch (_) { /* egal */ } this._act("mver", document.createElement("button")); this._render(); return true; }
+    return false;
+  }
+  /* Fenster, die sich früher von selbst geöffnet haben, gehen mit next2 in die Glocke (Alarme bleiben Fenster) */
+  _n2Leise() { return !!(globalThis.swNext2 && globalThis.swNext2.huelle); }
   /* next2 N2.3: schlanker Kopf am Desktop – Inhalte aus dem (ausgeblendeten) Banner der Seite */
   _n2KopfDaten() {
     const sr = this.shadowRoot, bar = sr && sr.querySelector("#main .bar"), q = (s) => bar && bar.querySelector(s);
@@ -205,7 +242,7 @@ class FensterHeizungPanel extends HTMLElement {
     mb("edit", "Anpassen"); mb("tmopen", "Tablet-Modus"); mb("supopen", "Support-Chat"); mb("supmail", "Nachricht an den Entwickler");
     let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
     const col = { bad: "#ff6b5e", wa: "#ffb020", in: "#4da3ff" }, list = this._mdList();
-    const hinweise = H.map((h) => { const mm = h.mod && list.find((x) => x.id === h.mod); return { text: String(h.t || "").replace(/<[^>]*>/g, ""), quelle: String(h.src || (mm ? mm.short : "Hinweis")), farbe: col[h.c] || "#3ddc97", act: "mdgo", k: mm ? mm.id : "st" }; });
+    const zentrale = this._n2Zentrale();
     let wetter;
     try {
       const c = this._wxCfg(), st = this._hass.states, wid = this._hzWxId && this._hzWxId(), w = wid ? st[wid] : null, o = c.outdoor ? st[c.outdoor] : null;
@@ -214,7 +251,7 @@ class FensterHeizungPanel extends HTMLElement {
     } catch (_) { /* ohne Wetter */ }
     const info = [["Version", txt(q(".nxv")) ? "NEXT " + txt(q(".nxv")) : String(this._ver || FE_VER)], ["Modul", [txt(q(".mvb")).replace("▾", "").trim(), txt(q(".stb"))].filter(Boolean).join(" · ")], ["Zugang", txt(q(".nxm"))], ["Entwickler", txt(q(".kdsig")).replace(/^by\s*/, "")]].filter((r) => r[1]);
     const u = this._hass && this._hass.user;
-    return { titel, unter, symbol: m ? ((this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 34)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 34)) || ic(m.icon, 26)) : a === "st" && seite && seite.art === "modul" ? this._gx("house", 34) : "", farbe: m ? this._mrCol(m.id) : "", aktionen, wetter, hinweise, profil: { name: (u && u.name) || "Profil", menue, info } };
+    return { titel, unter, symbol: m ? ((this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 34)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 34)) || ic(m.icon, 26)) : a === "st" && seite && seite.art === "modul" ? this._gx("house", 34) : "", farbe: m ? this._mrCol(m.id) : "", aktionen, wetter, zentrale, profil: { name: (u && u.name) || "Profil", menue, info } };
   }
   _n2Leiste() {
     const sr = this.shadowRoot, L = sr && sr.querySelector("sw-seitenleiste"), hu = sr && sr.querySelector("sw-huelle");

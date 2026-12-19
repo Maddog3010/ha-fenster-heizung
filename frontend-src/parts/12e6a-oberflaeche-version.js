@@ -23,6 +23,7 @@
   }
   _feShow() {
     const sr = this.shadowRoot;
+    if (this._n2Leise && this._n2Leise()) { if (sr) { const e = sr.getElementById("festale"); if (e) e.remove(); } if (this._feSeen !== this._feNew) { this._feSeen = this._feNew; setTimeout(() => this._render(), 0); } return; }   /* next2: steht in der Glocke */
     if (!this._feNew || !sr || !this._built) return;
     let el = sr.getElementById("festale");
     if (this._feHide === this._feNew) { if (el) el.remove(); return; }

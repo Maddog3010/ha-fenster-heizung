@@ -3,7 +3,8 @@
     sr.innerHTML = `<style>${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${CSS_MQX}${CSS_TM2}${CSS_TM2M}${CSS_TM2K}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}</style>${globalThis.swNext2 && globalThis.swNext2.huelle ? `<sw-huelle><sw-seitenleiste slot="leiste"></sw-seitenleiste><sw-kopf slot="kopf"></sw-kopf><div id="main"></div></sw-huelle>` : `<div id="main"></div>`}<div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
     /* next2 N2.2: Seitenleiste → dieselben Aktionen wie die Knöpfe im Banner; Breite der Hülle → Banner verschlanken */
-    sr.addEventListener("sw-navigiere", (e) => { const d = e.detail || {}; if (d.act === "n2info") { const k = sr.querySelector("sw-kopf"); if (k) k.zeigeInfo(); return; }
+    sr.addEventListener("sw-navigiere", (e) => { const d = e.detail || {}; if (this._n2ZAct(d.act, d.k || "")) return;
+      if (d.act === "n2info") { const k = sr.querySelector("sw-kopf"); if (k) k.zeigeInfo(); return; }
       if (d.act === "n2suche") { this._igOpen = this._ortOpen = this._labOpen = this._stOpen = this._loOpen = false; this._mrAllOpen = true; this._render(); setTimeout(() => { const q = sr.querySelector("#main .mrq"); if (q) q.focus(); }, 30); return; }
       if (d.seite) { this._igOpen = this._ortOpen = this._labOpen = this._stOpen = this._loOpen = false; this._mrInfo = false; if (d.act !== "mdrall") this._mrAllOpen = false; }   /* Seitenwechsel aus der Leiste: andere Seiten schließen (im Banner lagen sie nie übereinander) */
       const b = document.createElement("button"); b.dataset.act = d.act; b.dataset.k = d.k || ""; try { this._act(d.act, b); } catch (err) { console.error("fenster_heizung", d.act, err); } });
@@ -123,6 +124,7 @@
 
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
+    if (a && a.startsWith("n2") && this._n2ZAct && this._n2ZAct(a, (b && b.dataset && b.dataset.k) || "")) { this._mrBell = false; return; }   /* next2: Neuigkeiten aus der Glocke */
     if (a === "stdrok") { this._stDrSave(); return; }
     if (a === "stdrno") { this._stDrDrop(); return; }
     if (a === "stmode") { this._stModeSet(b.dataset.k); if (this._stEmb()) this._renderModal(); else this._render(); return; }

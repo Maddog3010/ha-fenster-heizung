@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N2.4 – Mitteilungszentrale (2026.12.3x14)
+- Die Glocke im Kopf hat vier Reiter: **Wichtig** (Meldungen der Stufe „schlecht“, Zähler dann rot), **Hinweise** (Startseite und Module), **Neuigkeiten** (Update installiert · Neu laden, Frage zur Versions-Statistik, Frage zu Fehlerberichten, offene Umfrage, „Neu in dieser Version“) und **Verlauf** (letzte 20 Meldungen mit Uhrzeit, Erledigtes durchgestrichen). Sie öffnet auf dem ersten Reiter mit Inhalt.
+- Keine Fenster mehr, die von selbst aufgehen: Statistik-Frage, Fehlerbericht-Frage, Umfrage und die Leiste „Update installiert“ stehen nur noch in der Glocke – am Handy in der Glocke des Banners, wichtigste Meldungen zuerst.
+- Ausgenommen sind Alarme: Rauchmelder-Alarm und Unwetterwarnung öffnen weiter sofort ihr Fenster. Im Tablet-Modus lädt die Seite nach einem Update weiter von selbst neu.
+
 ### N2.3 – Kopf am Desktop (2026.12.3x13)
 - Am Desktop (ab 1 000 px) ersetzt ein schlanker Kopf (64 px) den Banner: Symbol, Titel und Unterzeile der Seite, „Module suchen …“ (auch Strg+K / ⌘K; öffnet vorerst die Übersicht „Alle“ mit Suchfeld, die volle Suche folgt in N2.6), Wetter-Chip, Glocke mit Meldungen und Profil.
 - Profil-Menü: Anpassen (wo es das gibt), Tablet-Modus, Support-Chat, Nachricht an den Entwickler und die Info (Version, Modul-Version, Zugang, „Änderungen ansehen“). Das Logo in der Seitenleiste öffnet die Info.

@@ -12,6 +12,7 @@
   _stsTry(n) {
     const S = this._stsS();
     if (S.asked || n > 12) return;
+    if (this._n2Leise && this._n2Leise()) { this._render(); return; }   /* next2: steht in der Glocke (Neuigkeiten) */
     const busy = this._modal || this._blOn() || this._tmOn();
     if (this._tmOn()) return;  // an der Wandtafel nicht fragen; es kommt beim nächsten Öffnen am Handy oder Computer
     if (busy) { setTimeout(() => this._stsTry(n + 1), 15000); return; }

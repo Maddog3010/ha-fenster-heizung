@@ -21,6 +21,7 @@
   _umfTry(n) {
     const S = this._umfS(), id = S.prompt;
     if (!id || n > 12 || this._umfAsked || this._askShown || !this._admin() || this._tmOn()) return;
+    if (this._n2Leise && this._n2Leise()) { this._render(); return; }   /* next2: steht in der Glocke (Neuigkeiten) */
     const sts = this._stsD, C = (this._errD && this._errD.cfg) || null;
     if (sts && !sts.asked) return;   /* erst die Statistik-Frage; die Umfrage kommt beim nächsten Öffnen */
     if (C && !C.asked && (C.stats_on || C.channel === "beta")) return;
