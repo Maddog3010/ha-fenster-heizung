@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x11   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x12   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -1988,3 +1988,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket fehlen Rahmen für Seitenleiste und Kopf (N2.2, N2.3) sowie Adressen je Seite und Zurück im Browser."
+
+  - id: n2-seitenleiste
+    name: "next2 N2.2 – Seitenleiste am Desktop (Heute, Favoriten, Alle, Labs, Store, Einstellungen, Sponsor), Banner verschlankt"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x12]
+    commits:
+      next2: ["d34e94f"]
+    braucht: [n2-huelle-router]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket bleibt am Desktop der Banner mit Modulleiste; der neue Kopf (N2.3) setzt die Leiste voraus."
