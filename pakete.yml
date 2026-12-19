@@ -2141,3 +2141,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket bleibt am Desktop die alte Kachelwand als Startseite."
+
+  - id: n2-tagesplan-handy
+    name: "next2 N3.3 – Tagesplan-Baustein (Zeitachse/Liste, Heute/Morgen, Modul öffnen) und Startseite am Handy"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x20]
+    commits:
+      next2: ["14c4455"]
+    braucht: [n2-heute-desktop]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket zeigt die Startseite den Tagesplan nur als einfache Liste und am Handy die alte Startseite."
