@@ -29,7 +29,7 @@ stand: 2026-12-17
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n18
+next: 2026.12.3n48
 
 pakete:
 
@@ -1732,3 +1732,19 @@ pakete:
     getestet: 2026-12-19
     status: nur-next
     weglassen: Beim Scrollen schieben sich Chips aus dem Modulkopf über die Modulleiste im Banner.
+
+  - id: leiste-hd-symbole
+    name: "Modulleiste im Banner – keine Pfeile, größere Symbole, HD-Bilder für alle Module, Glocke und „Alle“ wie die übrigen Kopf-Knöpfe"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n48]
+    commits:
+      next: ["23dd198"]
+    braucht: [banner-fenster-pfeile]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket bleiben Pfeile, kleine Symbole und Linien-Symbole."
