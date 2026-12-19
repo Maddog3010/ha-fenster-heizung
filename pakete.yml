@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n51
-next2: 2026.12.3x15   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x16   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2056,3 +2056,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket gibt es nur eine Stufe: alles in der Glocke, Schmuck überall, keine Wahl."
+
+  - id: n2-suche
+    name: "next2 N2.6 – Suche: Module, Seiten, Reiter, jede Einstellung, Sensoren mit „genutzt in“"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x16]
+    commits:
+      next2: ["7e6ca8e"]
+    braucht: [n2-ruhiger-modus]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-19
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket gibt es nur die Einstellungssuche und das Suchfeld in „Alle“; Befehle (N2.7) bauen auf der Suche auf."
