@@ -34,7 +34,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 - [x] **N0.1 Zweig & Buchführung** (S) – Zweig next2 von next anlegen; Versionsschema (Vorschlag `…x1, x2`) in Update-Prüfung bekannt machen; `pakete.yml`-Bereich next2; Prüfskript kennt next2; CHANGELOG-Abschnitt; `docs/next2/PLAN.md`  
   _Fertig, wenn:_ Zweig auf GitHub, Prüfskript grün, Plan mit Häkchen im Repo
-- [ ] **N0.2 Werkzeug: TypeScript, Lit, esbuild** (M) – Ordner `frontend-next2/`; `build.py` ruft esbuild; fertige Datei liegt weiter in `frontend/` (HACS braucht sie gebaut); `--check` für CI  
+- [x] **N0.2 Werkzeug: TypeScript, Lit, esbuild** (M) – Ordner `frontend-next2/`; `build.py` ruft esbuild; fertige Datei liegt weiter in `frontend/` (HACS braucht sie gebaut); `--check` für CI  
   _Fertig, wenn:_ ein „Hallo“-Element erscheint in panel.js; Build-Prüfung grün
 - [ ] **N0.3 Testgerüst & Ausgangswerte** (M) – Playwright-Testumgebung aus den Vorschau-Skripten als festen Test; Bild-Vergleich für 4 Seiten; Ist-Werte messen: Ladezeit, Neuaufbauten je Minute  
   _Fertig, wenn:_ Messbericht Ist; Bild-Tests laufen mit pytest

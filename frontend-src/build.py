@@ -70,7 +70,31 @@ def rel_part() -> bytes:
             f"const FE_VER = {fe};\n").encode("utf-8")
 
 
+NEXT2 = ROOT.parent / "frontend-next2"   # neue Oberfläche (next2): Lit + TypeScript, esbuild → parts/zz-next2.js
+
+
+def next2() -> None:
+    """Baut (oder prüft mit --check) parts/zz-next2.js aus frontend-next2/src. Ohne installierte Node-Pakete
+    (npm install in frontend-next2) bleibt die Datei im Repo unverändert, damit panel.js trotzdem vollständig ist."""
+    if not (NEXT2 / "package.json").exists():
+        return
+    if not (NEXT2 / "node_modules" / "esbuild").exists():
+        if not (ROOT / "parts" / "zz-next2.js").exists():
+            sys.exit("parts/zz-next2.js fehlt. Bitte in frontend-next2 „npm install“ ausführen und build.py erneut starten.")
+        print("Hinweis: frontend-next2 ohne Node-Pakete – zz-next2.js aus dem Repo verwendet")
+        return
+    args = ["node", "build.mjs"] + (["--check"] if "--check" in sys.argv else [])
+    r = subprocess.run(args, cwd=NEXT2, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit((r.stderr or r.stdout).strip())
+    if "--check" not in sys.argv:
+        t = subprocess.run(["npx", "--no-install", "tsc", "--noEmit"], cwd=NEXT2, capture_output=True, text=True)
+        if t.returncode:
+            sys.exit("TypeScript-Prüfung fehlgeschlagen:\n" + (t.stdout or t.stderr))
+
+
 def build() -> bytes:
+    next2()
     rp = rel_part()
     if "--check" not in sys.argv:
         REL_PART.write_bytes(rp)

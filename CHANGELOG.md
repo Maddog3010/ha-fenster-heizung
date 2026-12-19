@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N0.2 – Werkzeug: Lit, TypeScript, esbuild (2026.12.3x2)
+- Neuer Ordner `frontend-next2/` für die neue Oberfläche: Lit 3, TypeScript (strenge Prüfung), esbuild; Lockfile im Repo.
+- `build.py` baut daraus `frontend-src/parts/zz-next2.js` (am Ende von panel.js, außerhalb der Panel-Klasse) und prüft die Typen. Ohne installierte Node-Pakete wird die Datei aus dem Repo verwendet.
+- Erstes Element `<sw-hallo>` (noch nirgends sichtbar); eigene Elemente heißen `sw-…` und werden nur einmal angemeldet.
+- Größe: panel.js +16 KB (Lit).
+
 ### N0.1 – Zweig und Buchführung (2026.12.3x1)
 - Zweig `next2` von next 2026.12.3n51 abgezweigt.
 - Versionszeichen **x** für interne next2-Stände: Update-Prüfung, Kanal (zählt wie next, nur Sponsor Max), Fehler- und Nutzungsstatistik, Addon-Versionen und Oberfläche kennen es.
