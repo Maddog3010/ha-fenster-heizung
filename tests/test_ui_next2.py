@@ -166,3 +166,58 @@ def test_knopf_gesperrt_und_kennzahl_aktion(browser):
         assert r["n"] == 0 and r["a"] == {"titel": "Akku", "zustand": "fehler"}
     finally:
         ctx.close()
+
+
+# ---------------------------------------------------------------- N1.3 Bausteine II
+
+@pytest.mark.parametrize("hell", [False, True], ids=["dunkel", "hell"])
+def test_bausteine2_tafel(browser, tmp_path, hell):
+    ctx, pg, fehler = _testseite(browser, f"<sw-wurzel style='min-height:100vh'{' hell' if hell else ''}><sw-bausteine-tafel2></sw-bausteine-tafel2></sw-wurzel>", motion="reduce")
+    try:
+        pg.wait_for_timeout(400)
+        assert not fehler, fehler
+        _vergleich(pg, tmp_path, f"n2-bausteine2-{'hell' if hell else 'dunkel'}")
+    finally:
+        ctx.close()
+
+
+def test_diagramm_antippen_und_tastatur(browser):
+    ctx, pg, fehler = _testseite(browser, "<sw-wurzel style='display:block;width:600px'><sw-diagramm id='d' einheit='kWh'></sw-diagramm></sw-wurzel>")
+    try:
+        pg.evaluate("""async () => { const d = document.getElementById('d'); d.beschriftungen = ['Mo','Di','Mi','Do'];
+          d.reihen = [{name:'Sonne',art:'sonne',werte:[1,2.5,null,4]},{name:'Netz',art:'schlecht',werte:[2,1,3,0]}]; d.gestapelt = true;
+          window.__a = []; d.addEventListener('sw-auswahl', (e) => window.__a.push(e.detail.index)); await d.updateComplete; }""")
+        # Spalte „Di“ antippen
+        pg.evaluate("() => document.getElementById('d').shadowRoot.querySelectorAll('rect.f')[1].dispatchEvent(new MouseEvent('click', {bubbles:true}))")
+        tip = pg.evaluate("async () => { const d = document.getElementById('d'); await d.updateComplete; return d.shadowRoot.querySelector('.tip').textContent.replace(/\\s+/g,' ').trim(); }")
+        assert tip.startswith("Di") and "Sonne: 2,5 kWh" in tip and "Netz: 1 kWh" in tip, tip
+        pg.evaluate("() => document.getElementById('d').shadowRoot.querySelector('.d').focus()")
+        pg.keyboard.press("ArrowRight")
+        tip = pg.evaluate("async () => { const d = document.getElementById('d'); await d.updateComplete; return d.shadowRoot.querySelector('.tip').textContent.replace(/\\s+/g,' '); }")
+        assert "Mi" in tip and "Sonne: –" in tip, tip
+        pg.keyboard.press("Escape")
+        assert pg.evaluate("async () => { const d = document.getElementById('d'); await d.updateComplete; return !d.shadowRoot.querySelector('.tip'); }")
+        assert pg.evaluate("() => window.__a") == [1, 2, -1]
+        # gestapelt: Achse richtet sich nach der höchsten Summe (Do: 4 + 0, Mi: 3) → 5
+        assert pg.evaluate("() => [...document.getElementById('d').shadowRoot.querySelectorAll('.y')].map((e) => e.textContent)") == ["0", "2,5", "5"]
+        assert not fehler, fehler
+    finally:
+        ctx.close()
+
+
+def test_ring_zeile_bereich(browser):
+    ctx, pg, _ = _testseite(browser, "<sw-wurzel><sw-ring id='r' wert='150' beschriftung='Autarkie'></sw-ring><sw-zeile id='z' titel='Waschmaschine' oeffnen></sw-zeile>"
+                                     "<sw-zeile id='n' titel='Nur Text'></sw-zeile><sw-bereich id='b' zustand='fehler' aktion='Nochmal'></sw-bereich></sw-wurzel>")
+    try:
+        r = pg.evaluate("""async () => { const r = document.getElementById('r'); await r.updateComplete;
+          const c = r.shadowRoot.querySelectorAll('circle')[1], l = parseFloat(c.getAttribute('stroke-dasharray').split(' ')[0]), u = parseFloat(c.getAttribute('stroke-dasharray').split(' ')[1]);
+          const log = []; document.addEventListener('sw-oeffnen', (e) => log.push('o:' + e.detail.titel)); document.addEventListener('sw-aktion', (e) => log.push('a:' + e.detail.zustand));
+          const z = document.getElementById('z'); await z.updateComplete; const zz = z.shadowRoot.querySelector('.z'); zz.focus();
+          zz.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+          const n = document.getElementById('n'); await n.updateComplete; n.shadowRoot.querySelector('.z').click();
+          const b = document.getElementById('b'); await b.updateComplete; const k = b.shadowRoot.querySelector('sw-knopf'); await k.updateComplete; k.shadowRoot.querySelector('button').click();
+          return { voll: Math.abs(l - u) < 0.01, label: r.shadowRoot.querySelector('svg').getAttribute('aria-label'), rolle: b.shadowRoot.querySelector('.b').getAttribute('role'), log }; }""")
+        assert r == {"voll": True, "label": "Autarkie", "rolle": "alert", "log": ["o:Waschmaschine", "a:fehler"]}, r
+    finally:
+        ctx.close()
+

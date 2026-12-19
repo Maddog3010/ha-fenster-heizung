@@ -45,7 +45,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Token-Übersicht als Testseite, hell und dunkel
 - [x] **N1.2 Bausteine I** (M) – Kennzahl (4 Zustände), Chip, Knopf, Umschalter, Schalter, Etikett, Symbol (nutzt `_gx`)  
   _Fertig, wenn:_ Baustein-Seite + Bild-Tests
-- [ ] **N1.3 Bausteine II** (L) – Liste/Listenzeile, Ring, Diagramm Linie und Balken mit Antippen, Leerzustand, Lädt, Fehler  
+- [x] **N1.3 Bausteine II** (L) – Liste/Listenzeile, Ring, Diagramm Linie und Balken mit Antippen, Leerzustand, Lädt, Fehler  
   _Fertig, wenn:_ Baustein-Seite + Bild-Tests
 - [ ] **N1.4 Blatt & Rückmeldung** (M) – Seitenblatt (Desktop) / Blatt von unten (Handy), Rückmeldung mit Rückgängig, Speichern-Leiste  
   _Fertig, wenn:_ Blatt auf allen drei Größen bedienbar, Tastatur inklusive

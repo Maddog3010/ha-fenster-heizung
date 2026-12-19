@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N1.3 – Bausteine II (2026.12.3x6)
+- `<sw-diagramm>`: Linie (mit Fläche) und Balken, auch nebeneinander oder gestapelt; Achse mit „schönen“ Werten, Beschriftung unter den Punkten.
+  Antippen (oder Maus darüber) zeigt die Werte des Tages im Fenster; mit der Tastatur Pfeil links/rechts, Escape schließt. Ereignis `sw-auswahl`. Passt sich der Breite an.
+- `<sw-zeile>` und `<sw-liste>`: Symbol, zwei Zeilen, Wert oder Chip/Knopf rechts, optional als Ganzes antippbar (Enter/Leertaste, Ereignis `sw-oeffnen`).
+- `<sw-ring>`: Fortschritt 0–100, immer mittig um Zahl oder Symbol.
+- `<sw-bereich>`: Zustand für ganze Bereiche – leer (ein Satz, ein Schritt), lädt, Fehler (mit „Nochmal versuchen“). Ereignis `sw-aktion`.
+- Testseite `<sw-bausteine-tafel2>`, Bild-Tests dunkel und hell, Bedienung getestet. Sichtbar im Alltag: noch nichts.
+
 ### N1.2 – Bausteine I (2026.12.3x5)
 - `<sw-kennzahl>` mit vier Zuständen in gleicher Größe: normal (Wert, Einheit, Verlauf), lädt (Platzhalter statt Springen), Fehler (sagt, was fehlt, mit Knopf), leer (ein Satz, ein Schritt). Ereignis `sw-aktion`.
 - `<sw-knopf>` (haupt, normal, leise, gefahr; gesperrt; klein; mit Symbol), `<sw-umschalter>` (Segmente, Pfeiltasten), `<sw-schalter>` (Ein/Aus, Leertaste), `<sw-chip>` (Punkt + Wort, nie nur Farbe), `<sw-etikett>`.

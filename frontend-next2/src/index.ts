@@ -8,5 +8,5 @@ import "./token-tafel";
 import "./bausteine";
 import { NAMEN, TOKENS_CSS } from "./tokens";
 
-export const NEXT2 = { stufe: "N1.2", tokensCss: TOKENS_CSS, tokenNamen: NAMEN } as const;
+export const NEXT2 = { stufe: "N1.3", tokensCss: TOKENS_CSS, tokenNamen: NAMEN } as const;
 (globalThis as unknown as { swNext2?: typeof NEXT2 }).swNext2 = NEXT2;
