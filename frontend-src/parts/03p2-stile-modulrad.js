@@ -107,8 +107,7 @@ const CSS_MR = `
 .mrir{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.8rem}.mrir span{color:var(--mut)}.mrir b{text-align:right;font-weight:600}
 .mrms{display:block;width:100%;text-align:left;font:inherit;font-size:.78rem;color:var(--primary-text-color);cursor:pointer;margin-bottom:6px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}.mrms b{display:block;font-size:.6rem;letter-spacing:.12em;color:var(--c)}
 .mrmlnk{display:block;margin-top:6px;border:0;background:none;color:#4da3ff;font:700 .74rem Roboto,Arial;cursor:pointer;padding:2px 0}
-.bar .mrall.mrhd2{height:auto;min-height:36px;padding:4px 14px;gap:7px;border-width:1.5px;align-self:stretch;box-sizing:border-box}
-.bar.mrin .barB{align-items:stretch}
+.bar .mrall.mrhd2{height:36px;min-height:36px;padding:0 14px;gap:7px;border-width:1.5px;align-self:center;box-sizing:border-box}
 .bar .mrbell.pillbtn{display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:1000px){.mrl{display:none}.mrw{justify-content:center}}
 .mrckz{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mrckz div{background:color-mix(in srgb,var(--c) 11%,transparent);border-radius:12px;padding:6px 8px;text-align:center}.mrckz small{display:block;font-size:.56rem;letter-spacing:.1em;color:var(--mut);font-weight:800}.mrckz strong{font-size:1rem;color:var(--primary-text-color)}

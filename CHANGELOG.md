@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n49] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Name der Integration im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Neu
+- **„Strom & Wärme“ als Wasserzeichen:** Rechts im Banner, zwischen den Kopf-Knöpfen und der Modulleiste, steht der Name der Integration als feine Wortmarke: weit gesperrte Großbuchstaben mit Verlauf von Gold zu Rot, links und rechts eine lange, auslaufende Linie, die fast über die ganze Knopfreihe reicht. Klein und halbtransparent, verdrängt nichts und passt sich der Breite der Knopfreihe an. Gilt auf der Startseite, in allen Modulen und den übrigen Seiten mit Kopf-Szene.
+- **Labs und Addons im Kopf:** Zwei neue Knöpfe vor der Glocke (nur für Administratoren). Labs öffnet die Labs-Seite, Addons die Addon-Verwaltung unter Einstellungen › Geräte & Dienste. Beide mit HD-Bild (Messkolben, Puzzleteile) und einem Zähler für aktive Labs bzw. verfügbare Addon-Updates.
+
 ## [2026.12.3n48] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): Modulleiste im Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

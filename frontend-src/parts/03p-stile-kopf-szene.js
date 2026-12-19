@@ -5,6 +5,8 @@ const CSS_KD = `
 .bar.kd{--kd:#60a5fa}
 .bar.kd>.kdsz{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
 .bar.kd>.kdsz svg{position:absolute;left:0;top:0;display:block}
+.bar.kd>.kdsz>.kdwm{position:absolute;pointer-events:none;opacity:.7}
+.bar.kd>.kdsz>.kdwm svg{position:static;display:block}
 .bar.kd>*:not(.kdsz){position:relative;z-index:1}
 .bar.kd .brand .pn{color:var(--kd)}
 .bar.kd .blogo,.bar.kd .brand:has(.nxb) .blogo{box-shadow:0 0 0 2px var(--kd),0 0 14px color-mix(in srgb,var(--kd) 40%,transparent)}

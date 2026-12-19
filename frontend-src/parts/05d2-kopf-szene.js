@@ -103,6 +103,7 @@
     bar.querySelectorAll(".mrall > svg:not(.gx)").forEach((e) => this._kdIco(e, "modules"));
     bar.querySelectorAll(".hzbk > svg:not(.gx)").forEach((e) => this._kdIco(e, "house", 24));
     this._kdLogoApply(bar);
+    this._kdMark(bar);
     /* Größe ändert sich (Drehen, Fenster ziehen): Szene neu zeichnen */
     if (!this._kdRO && window.ResizeObserver) {
       this._kdRO = new ResizeObserver(() => { const r = this.shadowRoot; if (r) { const b = r.querySelector("#main .bar.kd"); if (b && b.querySelector(".kdsz") && Math.abs(b.clientWidth - (this._kdW || 0)) > 2) { this._kdW = b.clientWidth; this._kdApply(r); } } });
@@ -111,6 +112,48 @@
     this._kdW = bar.clientWidth;
   }
   /* Maddog3010-Logo als Signatur: eigene Zeile unter Plakette und Beschreibung, „nur Sponsor Max“ daneben (2026.12.2n56) */
+  /* Name der Integration als Wasserzeichen in der Szene (n49): im freien Raum zwischen Titel und Kopf-Knöpfen, Schrift passt sich der Lücke an.
+     Nur Desktop/Tablet-Breite; ist die Lücke kleiner als 170 Pixel, entfällt es. Liegt in .kdsz und nimmt keine Klicks an. */
+  _kdMark(bar) {
+    const box = bar && bar.querySelector(":scope > .kdsz"); if (!box) return;
+    let m = box.querySelector(":scope > .kdwm");
+    if (bar.classList.contains("nar")) { if (m) m.remove(); return; }
+    if (!m) {
+      /* Wortmarke als SVG (n49 Build 2): feine Verlaufs-Kontur, zart gefüllt, weit gesperrt, links und rechts eine auslaufende Linie */
+      const u = "kdwm" + Math.random().toString(36).slice(2, 7);
+      m = document.createElement("div"); m.className = "kdwm"; m.setAttribute("aria-hidden", "true");
+      m.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset=".62" stop-color="#fb923c"/><stop offset="1" stop-color="#f87171"/></linearGradient>
+        <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbbf24" stop-opacity="0"/><stop offset="1" stop-color="#fbbf24" stop-opacity=".9"/></linearGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f87171" stop-opacity=".9"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/></linearGradient></defs>
+        <rect class="ll" fill="url(#${u}l)"/><rect class="lr" fill="url(#${u}r)"/>
+        <text x="0" y="0" font-family="Roboto,Arial,sans-serif" font-weight="600" font-size="100" letter-spacing="30" fill="url(#${u}g)" fill-opacity=".55" stroke="url(#${u}g)" stroke-width="1.2" paint-order="stroke">STROM <tspan font-weight="300">&amp;</tspan> WÄRME</text></svg>`;
+      box.appendChild(m);
+    }
+    const fit = () => {
+      /* Platz: rechts unter der Knopfreihe, zwischen Knöpfen und Modulleiste – dort ist immer frei, nichts wird verdrängt (n49 Build 3) */
+      /* Knopfreihe = Hülle aller Kopf-Knöpfe (auf der Startseite gibt es keinen gemeinsamen Kasten) */
+      const bs = [...bar.querySelectorAll(".pillbtn")].filter((e) => !e.closest(".mrf") && e.getBoundingClientRect().width).map((e) => e.getBoundingClientRect());
+      if (!bs.length || !m.isConnected) return;
+      const o = bar.getBoundingClientRect(), l = Math.min(...bs.map((g) => g.left)), rr = Math.max(...bs.map((g) => g.right)), bo = Math.max(...bs.map((g) => g.bottom));
+      const r2 = { left: l, right: rr, bottom: bo, width: rr - l };
+      const ds = [...bar.querySelectorAll(".mrf .mrd")].map((e) => e.getBoundingClientRect()).filter((g) => g.top > r2.bottom && g.right > r2.left && g.left < r2.right).map((g) => g.top);   /* nur Kreise unter der Knopfreihe */
+      const yb = ds.length ? Math.min(...ds) : r2.bottom + 30, room = yb - r2.bottom;
+      const sv = m.querySelector("svg"), t = sv.querySelector("text"); m.style.display = "block"; t.setAttribute("x", 0); t.setAttribute("y", 0);
+      const bb = t.getBBox(), tw = bb.width, th = bb.height, pad = 40;
+      const fs = Math.min(18, (r2.width * .6) / (tw + 2 * pad) * 100, (room + 2) / th * 100);   /* Schrift klein und dezent */
+      if (fs < 8) { m.style.display = "none"; return; }
+      /* n49 Build 4: die Linien laufen bis fast an die Enden der Knopfreihe – das Wasserzeichen wird so lang wie die Reihe */
+      const lw = Math.max(tw * .2, ((r2.width * .97) * 100 / fs - tw - 2 * pad) / 2), vw = tw + 2 * (lw + pad);
+      t.setAttribute("x", lw + pad); t.setAttribute("y", -bb.y);
+      const cy = th * .5, L = sv.querySelector(".ll"), R = sv.querySelector(".lr");
+      const lh = 100 / Math.max(fs, 1) * 1.1;   /* Linie etwa 1 Pixel dick */
+      for (const [E, x] of [[L, 0], [R, vw - lw]]) { E.setAttribute("x", x); E.setAttribute("y", cy - lh / 2); E.setAttribute("width", lw); E.setAttribute("height", lh); }
+      sv.setAttribute("viewBox", `0 0 ${vw} ${th}`);
+      const w = vw * fs / 100, h = th * fs / 100;
+      sv.setAttribute("width", w); sv.setAttribute("height", h);
+      m.style.cssText = `display:block;left:${r2.left - o.left + (r2.width - w) / 2}px;top:${r2.bottom - o.top + (room - h) / 2}px`;
+    };
+    fit(); requestAnimationFrame(fit);
+  }
   _kdLogoApply(bar) {
     const sp = bar.querySelector(".brand .nxb");
     bar.querySelectorAll(".brand span:has(.nxb) .tag:not([title])").forEach((t) => { t.title = t.textContent; });   /* gekürzte Beschreibung: voller Text beim Darüberfahren */

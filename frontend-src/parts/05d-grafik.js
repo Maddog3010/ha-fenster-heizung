@@ -197,6 +197,12 @@
       energyMix: { n: "Energie-Übersicht", g: 2, f: (q) => rg(q("c"), [[0, "#334155"], [1, "#0f172a"]], .4, .35, .9) + lg(q("b"), [[0, "#fef08a"], [.5, "#facc15"], [1, "#ca8a04"]], 0, 0, 1, 1) + sh(18) +
         `<circle cx="32" cy="32" r="23" fill="url(#${q("c")})"/><g fill="none" stroke-width="7" stroke-linecap="butt"><path d="M32 13a19 19 0 0 1 17.8 25.6" stroke="#fbbf24"/><path d="M48.6 41.9A19 19 0 0 1 20.4 47" stroke="#a78bfa"/><path d="M17.6 44.2A19 19 0 0 1 30.2 13.1" stroke="#f87171"/></g>` +
         `<path d="M34.5 20 L24 35 H31 L29 45 L40 30 H33z" fill="url(#${q("b")})" stroke="#a16207" stroke-width=".9" stroke-linejoin="round"/>` + gl("M15 26a18 18 0 0 1 12-12.5l1 3a15 15 0 0 0-10 10.5z") },
+      labs: { n: "Labs", g: 5, f: (q) => lg(q("g"), M.glass, 0, 0, 1, 1) + lg(q("l"), [[0, "#a7f3d0"], [.5, "#34d399"], [1, "#059669"]]) + sh(16) +
+        `<path d="M25 6 h14 v4 h-2 v13 l13 23 a5 5 0 0 1 -4.4 7.4 H18.4 a5 5 0 0 1 -4.4 -7.4 l13 -23 V10 h-2z" fill="#e0f2fe" fill-opacity=".55" stroke="#94a3b8" stroke-width="1.4" stroke-linejoin="round"/>` +
+        `<path d="M20.5 38 h23 l6.5 11.5 a3 3 0 0 1 -2.6 4.5 H16.6 a3 3 0 0 1 -2.6 -4.5z" fill="url(#${q("l")})"/><circle cx="28" cy="45" r="2.4" fill="#ecfdf5" opacity=".85"/><circle cx="36" cy="48.5" r="1.6" fill="#ecfdf5" opacity=".7"/><circle cx="33" cy="31" r="1.8" fill="#a7f3d0"/><circle cx="30" cy="24" r="1.2" fill="#a7f3d0" opacity=".8"/>` + gl("M29 12 h2 v12 l-8 14 h-2.6 l8.6 -15z") },
+      addon: { n: "Addons", g: 5, f: (q) => lg(q("a"), [[0, "#c4b5fd"], [.5, "#8b5cf6"], [1, "#5b21b6"]], 0, 0, 1, 1) + lg(q("b"), [[0, "#93c5fd"], [.5, "#3b82f6"], [1, "#1e40af"]], 0, 0, 1, 1) + sh(20) +
+        `<path d="M8 22 h10 a6 6 0 1 1 12 0 h10 v10 a6 6 0 1 0 0 12 v10 H8z" fill="url(#${q("b")})" stroke="#1e3a8a" stroke-opacity=".5"/>` +
+        `<path d="M30 8 h22 v22 h-8 a6 6 0 1 0 -12 0 h-2z" fill="url(#${q("a")})" stroke="#4c1d95" stroke-opacity=".5"/>` + gl("M11 25 h5 v26 h-5z") + gl("M33 11 h4 v14 h-4z") },
       bell: { n: "Meldungen", g: 5, f: (q) => lg(q("b"), M.gold, 0, 0, 1, 1) + sh(16) +
         `<path d="M32 6 a4 4 0 0 1 4 4 v1.6 a17 17 0 0 1 13 16.4 v10 l5 7 a2 2 0 0 1 -1.6 3.2 H11.6 a2 2 0 0 1 -1.6 -3.2 l5 -7 v-10 a17 17 0 0 1 13 -16.4 V10 a4 4 0 0 1 4 -4z" fill="url(#${q("b")})" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>` +
         `<path d="M25 51 a7 7 0 0 0 14 0z" fill="#92400e"/><rect x="12" y="44" width="40" height="3" rx="1.5" fill="#000" opacity=".12"/>` + gl("M24 20 a12 12 0 0 1 6-5 l1 3 a9 9 0 0 0-4.5 4z M19 26 h3 v14 h-3z") },
