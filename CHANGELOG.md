@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n47] - 2026-12-19
+
+Desktop-Ansicht, neue Optik (nur `next`): Korrektur am Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.
+
+### Behoben
+- **Chips legen sich beim Scrollen nicht mehr über den Banner:** In Modulen mit Chips im Modulkopf (z. B. Abrechnungen: „Strom Ø …“, „Gas …“, Adventszeile) schoben sich diese beim Scrollen über die Modulleiste und verdeckten die Symbole. Der Banner liegt jetzt über allen Inhalten des Moduls.
+
 ## [2026.12.3n46] - 2026-12-19
 
 Desktop-Ansicht, neue Optik (nur `next`): weitere Korrekturen am flachen Banner. Tablet-Modus, Handy und „wie bisher“ bleiben unverändert.

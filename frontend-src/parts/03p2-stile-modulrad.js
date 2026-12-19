@@ -66,7 +66,7 @@ const CSS_MR = `
 .bar.mrin{flex-wrap:wrap;padding-bottom:0;min-width:0;max-width:100%}
 .bar.mrin .hzbk{display:none}
 .mrsn{display:block;height:1px;margin:0 0 -1px;pointer-events:none}
-.bar.kd.mrin:not(.nar){position:sticky;top:6px;z-index:5;padding:10px 16px 0}
+.bar.kd.mrin:not(.nar){position:sticky;top:6px;z-index:8;padding:10px 16px 0}
 .bar.mrin .brand{align-items:center;gap:12px}
 .bar.mrin .brand>div:not(.mrlgw){display:flex;flex-direction:column;gap:1px;min-width:0}
 .bar.mrin .brand .pn{display:none}
