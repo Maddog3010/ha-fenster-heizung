@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### H1 – Vorschau nach N1 (2026.12.3x10)
+- Vorschau-PDF `docs/next2/Vorschau_H1.pdf`: alle Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, dunkel und hell, Messwerte vorher/nachher, Befunde.
+- Behoben: Vorschau-Tafeln der Bausteine am Handy zu breit (Raster stapeln sich jetzt unter 700 px), Ringe am Fire-Tablet hochkant liefen in die Nachbarkarte.
+- Neue Messung in `docs/next2/MESSWERTE.md`.
+
 ### N1.6 – Fehlergrenze und Messung (2026.12.3x9)
 - Neue Module bauen auf `SwModul` auf. Geht beim Zeichnen etwas kaputt, zeigt nur dieses Modul in seiner `<sw-fehlergrenze>` die Fläche „… hat gerade ein Problem“ mit „Neu laden“ – alles daneben läuft weiter, Werte kommen weiter an.
 - Der Fehler landet einmal im Fehlerprotokoll (Quelle Oberfläche, Ort „next2 · Modul · Element“), über dieselbe Drossel wie bisher.

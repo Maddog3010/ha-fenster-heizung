@@ -19,6 +19,7 @@ export class SwTokenTafel extends LitElement {
     .ab { background: color-mix(in srgb, var(--sw-akzent) 35%, transparent); border: 1px solid var(--sw-akzent); }
     .rund { width: 84px; height: 44px; border: 1.5px solid var(--sw-akzent); display: grid; place-items: center; font: var(--sw-schrift-klein); color: var(--sw-akzent); }
     .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sw-abstand-4); }
+    @media (max-width: 700px) { .zwei { grid-template-columns: minmax(0, 1fr); } .schrift code { width: 80px; } }
   `;
   render() {
     const feld = (n: string) => html`<div class="feld"><i style="background:var(--sw-${n})"></i><b>${n}</b><small>--sw-${n}</small></div>`;

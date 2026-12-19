@@ -14,8 +14,9 @@ export class SwBausteineTafel2 extends LitElement {
     .g { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--sw-abstand-4); }
     .k { min-width: 0; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 16px 18px; }
     sw-etikett { margin-bottom: var(--sw-abstand-3); }
-    .r { display: flex; gap: var(--sw-abstand-6); align-items: center; }
+    .r { display: flex; flex-wrap: wrap; gap: var(--sw-abstand-6); align-items: center; }
     .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sw-abstand-4); margin-top: var(--sw-abstand-4); }
+    @media (max-width: 700px) { .g, .g3 { grid-template-columns: minmax(0, 1fr); } .r { flex-wrap: wrap; gap: var(--sw-abstand-4); } }
   `;
   render() {
     return html`

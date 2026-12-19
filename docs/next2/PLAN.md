@@ -54,7 +54,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 - [x] **N1.6 Fehlergrenze & Messung** (S) – Fehlerfläche je Modul, Anbindung ans Fehlerprotokoll; Messpunkte in die Versions-Statistik  
   _Fertig, wenn:_ absichtlicher Fehler legt nur ein Modul lahm
 
-> **H1 · Vorschau nach N1.6: Bilder aller Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe; Messwerte vorher/nachher**
+> **H1 · Vorschau nach N1.6: Bilder aller Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe; Messwerte vorher/nachher** – ✓ erledigt (2026.12.3x10, `docs/next2/Vorschau_H1.pdf`)
 
 ## N2 Neue Hülle
 

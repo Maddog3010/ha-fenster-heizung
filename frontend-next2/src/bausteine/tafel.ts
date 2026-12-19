@@ -7,6 +7,7 @@ export class SwBausteineTafel extends LitElement {
   static styles = css`
     :host { display: block; padding: var(--sw-abstand-6); }
     .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sw-abstand-4); }
+    @media (max-width: 700px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     sw-etikett { margin: var(--sw-abstand-6) 0 var(--sw-abstand-3); }
     sw-etikett:first-child { margin-top: 0; }
     .r { display: flex; flex-wrap: wrap; gap: var(--sw-abstand-3); align-items: center; }
