@@ -199,5 +199,5 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
 | H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
 | N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
-| N4.5a | 2026.12.3x29 | n2-eauto-a | (Commit folgt) |
+| N4.5a | 2026.12.3x29 | n2-eauto-a | bc3356ab |
 | N4.4b | 2026.12.3x28 | n2-fenster-b | 166cd498 |

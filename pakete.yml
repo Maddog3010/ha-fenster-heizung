@@ -2326,3 +2326,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt fehlen Heizer-Bericht und Entfeuchter-Karte auf der neuen Modul-1-Seite."
+  - id: n2-eauto-a
+    name: "next2 – Elektroauto & Wallbox (Modul 8) in der Schablone, Teil a: Register Laden"
+    art: umbau
+    modul: "8"
+    kanal: next2
+    versionen: [2026.12.3x29]
+    commits:
+      next2: ["bc3356ab"]
+    braucht: [n2-fenster-b]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 8 in der alten Seite; der Neuaufbau ist nicht vollständig."
