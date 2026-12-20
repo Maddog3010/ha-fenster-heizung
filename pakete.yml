@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x44   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x45   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2576,3 +2576,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt haben sechs Module keinen Einstellungen-Knopf und das Menü meldet nur „noch keine Einstellungen“."
+
+  - id: n2-sensorvorschlag
+    name: "next2 – Einrichtung I: Sensor-Vorschläge je Rolle mit Sicherheit"
+    art: umbau
+    modul: "Einstellungen, Einrichtung"
+    kanal: next2
+    versionen: [2026.12.3x45]
+    commits:
+      next2: ["80fca2b"]
+    braucht: [n2-einstellungen-am-ort]
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt muss jeder Sensor von Hand aus der langen Liste gesucht werden."
