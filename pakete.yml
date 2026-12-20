@@ -2209,3 +2209,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket zeigt Modul 4 in next2 weiter die alte Seite, die Einstellungen ohne Reiter."
+
+  - id: n2-hausfluss
+    name: "next2 N4.3 – Hausfluss (Modul 19) in der Schablone, Zeitreise, Strom-Reiter, Anordnung breitbild"
+    art: funktion
+    modul: "19"
+    kanal: next2
+    versionen: [2026.12.3x24]
+    commits:
+      next2: ["16ad8dc"]
+    braucht: [n2-geraetestrom]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket zeigt Modul 19 in next2 weiter die alte Seite mit eigenem Banner."

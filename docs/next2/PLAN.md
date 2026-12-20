@@ -194,4 +194,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.0 | 2026.12.3x21 | n2-schablone | 01d5223 |
 | N4.1 | 2026.12.3x22 | n2-energie | c82527c |
 | N4.2 | 2026.12.3x23 | n2-geraetestrom | 04b5632 |
-| N4.3 | 2026.12.3x24 | n2-hausfluss | (folgt) |
+| N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
