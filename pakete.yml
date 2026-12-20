@@ -2192,3 +2192,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket zeigt Modul 3 in next2 weiter die alte Seite."
+
+  - id: n2-geraetestrom
+    name: "next2 N4.2 – Gerätestrom (Modul 4) in der Schablone, Einstellungen mit Reitern, Tablet-Wand"
+    art: funktion
+    modul: "4"
+    kanal: next2
+    versionen: [2026.12.3x23]
+    commits:
+      next2: ["04b5632"]
+    braucht: [n2-energie]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket zeigt Modul 4 in next2 weiter die alte Seite, die Einstellungen ohne Reiter."
