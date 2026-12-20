@@ -20,6 +20,7 @@
   _gsAct(a, b) {
     const G = this._gsState(), k = b.dataset.k, i = +b.dataset.i;
     if (a === "gsset") { this._modal = { type: "gsset" }; this._renderModal(); }
+    else if (a === "gsstab") { this._gsSetTab = k; this._renderModal(); const sh = this.shadowRoot.querySelector(".sheet"); if (sh) sh.scrollTop = 0; }
     else if (a === "gsdone") { this._pkId = null; this._modal = null; this._renderModal(); this._gsLoad(true); this._render(); }
     else if (a === "gsadd") { if (G.devices.length < GS_MAX) { G.devices.push({ id: "g" + Date.now().toString(36), name: "", ent: "", thr: 20, end: 5, typ: "" }); (this._gsOpen = this._gsOpen || new Set()).add(G.devices.length - 1); this._gsTp = G.devices.length - 1; this._mdSave(); this._renderModal(); } }
     else if (a === "gsdel") { G.devices.splice(i, 1); this._pkId = null; this._gsTp = -1; this._gsOpen = new Set([...(this._gsOpen || [])].filter((x) => x !== i).map((x) => (x > i ? x - 1 : x))); this._mdSave(); this._renderModal(); }
@@ -62,7 +63,20 @@
     if (f === "gsfc") { G.forecast = t.value; this._mdSave(); return true; }
     return false;
   }
+  /* next2 N4.2: Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen (aus denselben Abschnitten) */
   _gsSetModal() {
+    const h = this._gsSetModal0();
+    if (!globalThis.swNext2) return h;
+    const parts = h.split('<div class="lsec">'), kopf = parts.shift(), last = parts.pop() || "", fi = last.indexOf('<div class="foot2">');
+    parts.push(fi >= 0 ? last.slice(0, fi) : last); const fuss = fi >= 0 ? last.slice(fi) : "</div>";
+    const R = [["geraete", "Geräte", [0]], ["preise", "Preise", [1, 3]], ["akku", "Akku-Kosten", [2]], ["darst", "Darstellung", [4]], ["meld", "Meldungen", [5]]];
+    const t = R.some((r) => r[0] === this._gsSetTab) ? this._gsSetTab : "geraete", cur = R.find((r) => r[0] === t);
+    const weg = /Karten wie bisher|Geräte-Szene im Banner|<span>Bewegung</;   /* betreffen nur die alte Seite */
+    const inhalt = cur[2].map((i) => parts[i] ? '<div class="lsec">' + parts[i].split("\n").filter((z) => !weg.test(z)).join("\n") : "").join("");
+    const leiste = `<div class="seg wwseg gsstabs" role="tablist" aria-label="Bereiche">${R.map(([k, l]) => `<button role="tab" class="${k === t ? "sel" : ""}" aria-selected="${k === t}" data-act="gsstab" data-k="${k}">${l}</button>`).join("")}</div>`;
+    return kopf + leiste + inhalt + fuss;
+  }
+  _gsSetModal0() {
     const G = this._gsState(), st = this._hass.states, ks = Object.keys(st), p = this._pv(), E = this._enState(), g = this._enGrid();
     const pw = ks.filter((e) => e.startsWith("sensor.") && (st[e].attributes.device_class === "power" || /^k?W$/.test(st[e].attributes.unit_of_measurement || "")));
     const nm = (e) => (e ? esc(this._wzName(e)) : "–");
@@ -170,6 +184,7 @@
     return `<svg class="gssp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L100 28L0 28Z" fill="#2dd4bf" opacity=".12"/><path d="${d}" fill="none" stroke="#2dd4bf" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
   }
   _gsPage() {
+    if (this._n2GsAn && this._n2GsAn() && !this._gsDet) return this._n2GsPage();   /* next2 N4.2: Gerätestrom in der Schablone */
     const adm = this._admin(), G = this._gsState();
     this._gsLoad();
     const D = this._gsD, eur = (v) => num(v, 2) + " €";

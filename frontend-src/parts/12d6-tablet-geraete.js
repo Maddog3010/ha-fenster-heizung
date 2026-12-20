@@ -3,6 +3,7 @@
      Statistik. Antippen eines Geräts öffnet das Gerätefenster mit Programm-Kurve. Erinnern braucht keine PIN. */
   _tm2GsDevs() { return this._mpDevs(((this._gsD || {}).devices) || []); }
   _tm2Gs() {
+    if (this._n2GsAn && this._n2GsAn()) { this._n2GsD = this._n2GsDaten(); queueMicrotask(() => this._n2GsNach()); return `<sw-geraete data-wand style="height:100%"></sw-geraete>`; }   /* next2 N4.2: Tablet-Wand */
     if (!this._gsState().devices.length) return this._tm2None("laundry", "Noch kein Gerät eingerichtet.", "Geräte legst du in der normalen Ansicht an.");
     this._gsLoad(); this._gsTipBind();
     const D = this._gsD;

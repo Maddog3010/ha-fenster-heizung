@@ -10,7 +10,7 @@ export class SwKarte extends LitElement {
   static styles = css`
     :host { display: block; min-width: 0; }
     .k { background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 14px 16px 16px; box-sizing: border-box; height: 100%; }
-    :host([fuellen]) .k { display: flex; flex-direction: column; } :host([fuellen]) .i { flex: 1; min-height: 0; }
+    :host([fuellen]) .k { display: flex; flex-direction: column; } :host([fuellen]) .i { flex: 1; min-height: 0; overflow: auto; }
     .h { display: flex; align-items: center; gap: 10px; min-height: 24px; margin-bottom: 10px; }
     .e { flex: 1; font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); }
   `;

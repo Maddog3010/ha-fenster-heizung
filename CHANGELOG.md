@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.2 – Gerätestrom (Modul 4) in der Schablone (2026.12.3x23)
+- Neue Seite `<sw-geraete>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Gespart mit Monatsziel, Kosten Ø je Durchlauf, Energie mit Durchläufen, Eigener Strom mit Vergleich).
+- Hauptbild: Geräte als Karten – läuft, fertig, bereit, Dauerverbraucher; Leistung, Restzeit mit Balken, Herkunft Sonne · Akku · Netz, kWh, Kosten, Ersparnis. Antippen öffnet die Geräte-Seite.
+- Details: „Woher der Strom kam“ (am Tag je Gerät, sonst je Tag/Monat) und „Bestes Startfenster“ auf der Leiste 6–22 Uhr mit „Erinnern“.
+- Seitenspalte: Herkunft mit Ring, Kosten einer kWh Akku-Strom, „Verbunden mit“, Tipp.
+- Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen; Schalter, die nur die alte Seite betrafen, sind ausgeblendet.
+- Tablet-Modus: Wand aus denselben Teilen, Geräteliste scrollt in ihrer Karte, alte Reiter entfallen. „Verbunden mit“ ist jetzt eine gemeinsame Hilfe für alle Modulseiten.
+
 ### N4.1 – Energie (Modul 3) in der Schablone (2026.12.3x22)
 - Neue Seite `<sw-energie>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Erzeugt, Verbraucht, Autarkie, Vorteil in € mit Vergleich zur Vorperiode).
 - Hauptbild: Verbrauch je Stunde, Tag oder Monat nach Herkunft (Sonne direkt · Akku · Netz).

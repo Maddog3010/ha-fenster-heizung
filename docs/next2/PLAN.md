@@ -90,7 +90,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Schablone mit Testmodul auf drei Größen
 - [x] **N4.1 Energie · 3** (L) – Bilanz, Tagesverlauf, Herkunft, Kosten-Treppe, Verbraucher, Verbunden mit; Tablet-Teil; „wie bisher“ entfällt  
   _Fertig, wenn:_ Modul 3 komplett in neuer Technik
-- [ ] **N4.2 Gerätestrom · 4** (L) – Geräte, Läufe, bestes Fenster; Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen  
+- [x] **N4.2 Gerätestrom · 4** (L) – Geräte, Läufe, bestes Fenster; Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen  
   _Fertig, wenn:_ langer Dialog ersetzt
 - [ ] **N4.3 Hausfluss · 19** (L) – Fluss-Bild als Hauptbild (Bewegung bleibt durchgehend), Zeitreise, Strom-Reiter; Tablet-Wand  
   _Fertig, wenn:_ kein Flackern, Linien stabil
@@ -193,3 +193,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N3.3 | 2026.12.3x20 | n2-tagesplan-handy | 14c4455 |
 | N4.0 | 2026.12.3x21 | n2-schablone | 01d5223 |
 | N4.1 | 2026.12.3x22 | n2-energie | c82527c |
+| N4.2 | 2026.12.3x23 | n2-geraetestrom | (folgt) |

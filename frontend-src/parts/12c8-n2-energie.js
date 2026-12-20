@@ -9,6 +9,19 @@
     const ids = this._mdList().map((m) => m.id);
     sr.querySelectorAll("sw-energie").forEach((el) => { el.daten = this._n2EnD; el.module = ids; el.anordnung = el.hasAttribute("data-wand") ? "wand" : "auto"; });
   }
+  /* „Verbunden mit“ für jede Modulseite: nur aktive Module mit echtem Wert (aus der Start-Kennzahl des anderen Moduls) */
+  _n2Verbunden(REL) {
+    const L = this._mdList(), verbunden = [];
+    REL.forEach(([id, symbol, richtung]) => {
+      const m = L.find((x) => x.id === id); if (!m) return;
+      let wert = "", text = "", aus = false;
+      try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
+      if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
+      if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
+      verbunden.push({ modul: id, symbol, titel: m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
+    });
+    return verbunden;
+  }
   _n2EnTxt(h) { return String(h || "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
   _n2EnDaten() {
     const E = this._enState(), adm = this._admin();
@@ -72,17 +85,7 @@
       vtitel = "Wohin der Solarstrom geht";
     }
     /* Verbunden mit: wer Energie nutzt oder Werte liefert – mit dem Wert aus dem anderen Modul */
-    const REL = [["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["fh", "radiator", "nutzt"], ["ww", "boiler", "nutzt"], ["wp", "heatpump", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["ef", "flow", ""]];
-    const L = this._mdList(), verbunden = [];
-    REL.forEach(([id, symbol, richtung]) => {
-      const m = L.find((x) => x.id === id); if (!m) return;
-      let wert = "", text = "";
-      let aus = false;
-      try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
-      if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
-      if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
-      verbunden.push({ modul: id, symbol, titel: m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
-    });
+    const verbunden = this._n2Verbunden([["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["fh", "radiator", "nutzt"], ["ww", "boiler", "nutzt"], ["wp", "heatpump", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["ef", "flow", ""]]);
     /* Satz und Tipp aus den Werten von jetzt */
     let satz;
     if (!n) satz = "Solar- oder Netz-Sensor liefern gerade keinen Wert.";
