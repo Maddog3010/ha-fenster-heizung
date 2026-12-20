@@ -4,6 +4,10 @@ const CSS_N2H = `
 .n2h>.l,.n2h>.r{display:flex;flex-direction:column;gap:18px;min-width:0}
 @media(max-width:1180px){.n2h{grid-template-columns:minmax(0,1fr) 320px}}
 :host([n2start]) #main .wrap{max-width:1500px}
+:host([n2mod]) #main .wrap{max-width:1400px}
+:host([n2schmal]) #main .bar .kdsz,:host([n2schmal]) #main .bar nav.mrf{display:none}
+:host([n2schmal]) #main .bar{min-height:0;height:auto;padding:10px 12px;border-radius:0 0 18px 18px;background:var(--sw-flaeche1,#111827);border-bottom:1px solid var(--sw-linie,#1f2937)}
+:host([n2schmal]) #main .bar .brand .mrsub{display:none}
 .n2hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:center;
   background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.22),transparent 55%),linear-gradient(135deg,#132235,#0f1a26 60%,#0f1720);border:1px solid var(--sw-linie,rgba(255,255,255,.08))}
 :host([hell]) .n2hero{background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.25),transparent 55%),linear-gradient(135deg,#eef6ff,#f8fafc)}

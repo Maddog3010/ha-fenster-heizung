@@ -39,7 +39,7 @@
       const R = this._gsRestInfo(d);
       const zustand = run ? "laeuft" : m === "done" ? "fertig" : none ? "leer" : fix ? "dauer" : "bereit";
       const zul = d.last && d.last.ts ? `zuletzt ${new Date(d.last.ts).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} · ${num(d.last.share, 0)} % eigen` : "";
-      const jetzt = run ? `${wfmt(d.w[0] + d.w[1] + d.w[2])}${R ? ` · seit ${dur(R.el)}` : ""}` : m === "done" ? `um ${hm(d.last.ts)} · ${num(d.last.share, 0)} % eigen` : fix ? GS_TYP[typ].n : zul || "noch kein Lauf";
+      const jetzt = run ? `${wfmt(d.w[0] + d.w[1] + d.w[2])}${R ? ` · seit ${dur(R.el)}` : ""}` : m === "done" ? `um ${hm(d.last.ts)} · ${num(d.last.share, 0)} % eigen` : fix ? zul || "läuft rund um die Uhr" : zul || "noch kein Lauf";
       const rest = !run || !R ? null : R.learn ? { text: `lernt die Laufzeit · ${R.n}/3 Läufe`, anteil: 0 } : { text: `${R.rest < 90 ? "gleich fertig" : `noch ~${Math.round(R.rest / 60)} Min.`} · fertig ~ ${hm(R.end)} Uhr`, anteil: R.p };
       const B = d.best;
       let fenster = null;

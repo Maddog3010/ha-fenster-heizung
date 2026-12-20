@@ -1124,8 +1124,8 @@ button.mubin{cursor:pointer}button.mubin:hover{border-color:color-mix(in srgb,va
 .efsvf{font-size:.74rem;color:var(--mut);line-height:1.4;margin-top:8px}
 .efsres{display:flex;gap:6px;align-items:flex-start;font-size:.72rem;color:var(--mut);line-height:1.4;margin:8px 0 2px}.efsres .ic{flex:none;margin-top:1px}
 .efsvt b button.efsrc{cursor:pointer;color:#5eead4;border-color:color-mix(in srgb,#2dd4bf 45%,transparent);font-family:inherit}
-.efsvb.m3{display:flex;gap:2px}.efsvb.m3 i.m{flex:none;border-radius:99px}.efsvb.m3 i.pv{background:#fbbf24}.efsvb.m3 i.bat{background:#a78bfa}.efsvb.m3 i.net{background:#f87171}
-.efsvp{font-size:.66rem;color:var(--mut)}.efsvv .c-pv{color:#fbbf24}.efsvv .c-bat{color:#a78bfa}.efsvv .c-net{color:#f87171}.efsvl{margin-top:10px}
+.efsvb.m3{display:flex;gap:2px}.efsvb.m3 i.m{flex:none;border-radius:99px}.efsvb.m3 i.pv{background:#fbbf24}.efsvb.m3 i.bat{background:#34d399}.efsvb.m3 i.net{background:#f87171}
+.efsvp{font-size:.66rem;color:var(--mut)}.efsvv .c-pv{color:#fbbf24}.efsvv .c-bat{color:#34d399}.efsvv .c-net{color:#f87171}.efsvl{margin-top:10px}
 /* Modul 19 v1.0: Prüfung, Schnellstart, Kosten */
 .efbil{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#fbbf24 45%,transparent);background:color-mix(in srgb,#fbbf24 8%,transparent)}.efbil>svg{flex:none;color:#fbbf24;margin-top:1px}.efbil b{display:block;font-size:13px;color:var(--primary-text-color)}.efbil span{display:block;font-size:12px;color:var(--secondary-text-color);margin:2px 0 6px}.efbil .btn2{margin-top:2px}
 .efckl{display:flex;flex-direction:column;gap:6px}.efck{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--primary-text-color);font:inherit;font-size:.84rem;text-align:left;cursor:pointer}.efck span{flex:1}.efck>svg:last-child{transform:rotate(-90deg);opacity:.5;flex:none;align-self:center}.efck b{display:block;font-size:.85rem}

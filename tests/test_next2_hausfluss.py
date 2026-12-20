@@ -105,3 +105,13 @@ def test_tablet_behaelt_eigene_wand(browser):
     assert pg.evaluate("() => !el.shadowRoot.querySelector('sw-modulseite.n2ef')"), "Tablet: bisherige Hausfluss-Wand"
     assert not fehler, fehler
     ctx.close()
+
+
+def test_knoepfe_im_neuen_stil_loesen_aktion_aus(browser):
+    ctx, pg, fehler = _seite(browser)
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2ef sw-knopf[data-act]').length") == 2
+    pg.evaluate("() => { window.__a = []; const o = el._act.bind(el); el._act = (a, b) => { window.__a.push(a); }; }")
+    pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ef sw-knopf[data-act=efxarr]').shadowRoot.querySelector('button').click()")
+    assert pg.evaluate("() => window.__a") == ["efxarr"]
+    assert not fehler, fehler
+    ctx.close()

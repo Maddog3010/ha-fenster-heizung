@@ -224,7 +224,7 @@ def test_kopf_64px_mit_titel_wetter_glocke(browser):
     U.zeige(pg, "en")
     assert pg.evaluate(f"() => {KOPF}.getBoundingClientRect().height") <= 64
     assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar')).display") == "none"
-    assert _kopf(pg, ".t b") == ["Energie-Übersicht"] and _kopf(pg, ".t small") == ["Modul 3 · Energie"]
+    assert _kopf(pg, ".t b") == ["Energie"] and _kopf(pg, ".t small") == ["Modul 3 · Energie"]
     assert _kopf(pg, ".wx")[0].startswith("7° · ")
     n = int(_kopf(pg, ".ib em")[0])
     assert n >= 2   # 2 Hinweise + ggf. „Neu in dieser Version“

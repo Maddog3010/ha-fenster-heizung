@@ -18,7 +18,7 @@
     const tippH = this._efxTipp(items), tipp = tippH ? this._n2EnTxt(tippH).replace(/^Jetzt-Tipp:\s*/, "") : "";
     const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["wp", "heatpump", "nutzt"]]);
     const cls = `efx nv${narrow ? " nvm" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}`;
-    const knoepfe = tab === "now" && !narrow ? `<span slot="aktion" class="n2efk"><button class="efszb efsh" data-act="efxshare" aria-label="Fluss-Bild als Bild teilen">${ic("download", 14)} Bild</button>${adm ? `<button class="efszb efab${arr ? " on" : ""}" data-act="efxarr" aria-pressed="${arr}">${arr ? "Fertig" : "Anordnen"}</button>` : ""}</span>` : "";
+    const knoepfe = tab === "now" && !narrow ? `<span slot="aktion" class="n2efk"><sw-knopf art="leise" klein data-act="efxshare" aria-label="Fluss-Bild als Bild teilen">Bild teilen</sw-knopf>${adm ? `<sw-knopf art="${arr ? "haupt" : "leise"}" klein data-act="efxarr" aria-pressed="${arr}">${arr ? "Fertig" : "Anordnen"}</sw-knopf>` : ""}</span>` : "";
     let haupt, details = "";
     if (tab === "strom") haupt = `<sw-karte titel="Strom · Verlauf und Anteile"><div class="efx">${this._efStrom(narrow)}</div></sw-karte>`;
     else {

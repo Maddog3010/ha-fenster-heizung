@@ -59,7 +59,7 @@ const GS_TYP = { wasch: { n: "Waschmaschine", i: "laundry", thr: 5, end: 15 }, t
   ebike: { n: "E-Bike-Akku", i: "bike", thr: 10, end: 5 }, aqua: { n: "Aquarium", i: "fish", thr: 5, end: 30 } };
 /* Gruppen im Typ-Wähler (Modul 4 → Geräte) */
 const GS_GRP = [["Waschen & Pflege", ["wasch", "trockner", "buegel", "sauger"]], ["Küche", ["kmasch", "kochst", "ofen", "mikro", "airfryer", "kaffee", "kocher", "spuel"]], ["Kühlen", ["kuehl", "gefrier"]], ["Haus & Klima", ["klima", "heiz", "pool", "aqua"]], ["Technik & Freizeit", ["pc", "tv", "ebike", "werk"]], ["Sonstiges", ["sonst"]]];
-const GS_COL = ["#fbbf24", "#a78bfa", "#f87171"], GS_SRC = ["Solar", "Batterie", "Netz"], GS_RANGES = ["day", "week", "month", "year"];
+const GS_COL = ["#fbbf24", "#34d399", "#f87171"], GS_SRC = ["Solar", "Batterie", "Netz"], GS_RANGES = ["day", "week", "month", "year"];
 const EN_RANGES = ["day", "week", "month", "year"];
 const EN_DEF = { on: true, range: "day", sign: "", bsign: "charge", bmode: "one", pvn: "", pv2n: "", batn: "", bcap: 0, bats: [], ent: { pv: "", grid: "", house: "", bat: "", bchg: "", bdis: "", pve: "", pv2: "", pve2: "", imp: "", exp: "" } };
 /* Einstellungen je Modul: neue Module tragen sich hier ein und erscheinen automatisch auf der Einstellungsseite */
@@ -238,7 +238,7 @@ const EF_COLORS = ["#facc15", "#f97316", "#38bdf8", "#a78bfa", "#2dd4bf", "#f472
 const EF_ST_RE = /^(sensor|binary_sensor|switch|select|input_select|input_boolean|climate|vacuum|water_heater|fan|light|media_player|lawn_mower)\.[a-z0-9_]+$/;  /* Status-Punkt */
 const EF_THEMES = [["nacht", "Nachtglas", "Türkiser Schimmer hinter dem Haus"], ["plan", "Blaupause", "Raster wie ein Bauplan"], ["sterne", "Sternenhimmel", "Für die Nacht und das Ruhebild"], ["garten", "Haus im Garten", "Himmel und Wiese wie in Modul 1/3"]];
 const EF_TPL = [["efh", "house", "Einfamilienhaus mit PV und Akku", "Solar, Netz, Akku, Warmwasser, Waschmaschine"], ["flat", "flat", "Wohnung mit Balkonkraftwerk", "Balkon, Netz, Kühlschrank, PC, Steckdose"], ["ev", "car", "Mit E-Auto", "Solar, Netz, Akku, Wallbox, Auto"]];  /* W2 Vorlagen */
-const EF_MIX = [["pv", "Solar", "#fbbf24"], ["bat", "Akku", "#a78bfa"], ["net", "Netz", "#f87171"], ["oth", "Sonstige", "#94a3b8"]];
+const EF_MIX = [["pv", "Solar", "#fbbf24"], ["bat", "Akku", "#34d399"], ["net", "Netz", "#f87171"], ["oth", "Sonstige", "#94a3b8"]];
 const EF_FLOWS = [["consume", "Verbraucht", "Energie fließt vom Haus zur Kachel"], ["supply", "Liefert", "Energie fließt von der Kachel ins Haus, zum Beispiel Solar"], ["both", "Beides, ein Sensor", "Netz oder Akku mit Vorzeichen: positiv = zur Kachel"], ["split", "Beides, zwei Sensoren", "Zum Beispiel Bezug und Einspeisung getrennt"]];
 /* Logos der Modul-Banner: Linien-Symbole, class="f" füllt halbtransparent */
 const MOD_ART = {

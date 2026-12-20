@@ -265,7 +265,7 @@
       const bar = three ? [["pv", x.pv], ["bat", x.bat], ["net", x.net]].map(([k, v]) => (v > 0 && x.kwh > 0 ? `<i class="m ${k}" style="width:${(v / x.kwh * 100).toFixed(1)}%"></i>` : "")).join("") : `<i style="width:${s}%"></i>`;
       const det = three ? `<small><span class="c-pv">Solar ${f2(x.pv)}</span>${x.bat > 0.0005 ? ` · <span class="c-bat">Akku ${f2(x.bat)}</span>` : ""}${x.net > 0.0005 ? ` · <span class="c-net">Netz ${f2(x.net)}</span>` : ""}</small>` : `<small>davon ${f2(x.pv)} kWh Solar · ${s} %</small>`;
       return `<div class="efsv" style="--c:${col}"><span class="efq sm"><span class="efqi">${this._efxImgN(x.n, { on: x.kwh > 0 })}</span></span><span class="efsvt"><b>${esc(x.n.name)}${tag}</b><span class="efsvb${three ? " m3" : ""}">${bar}</span>${x.part ? `<small class="efsvp">erst ab Einrichtung in ${S3[0]}</small>` : ""}</span><span class="efsvv"><b>${f2(x.kwh)} kWh</b><small class="efsvu">verbraucht${three ? ` · ${s} % Solar` : ""}</small>${det}</span></div>`; }).join("") : `<div class="mut sm">Keine Verbraucher-Kacheln mit Leistungssensor.</div>`}
-      ${list.length ? `<div class="efleg2 efsvl"><span><i style="background:#fbbf24"></i>Solar</span>${list.some((x) => x.bat != null) ? `<span><i style="background:#a78bfa"></i>Akku</span><span><i style="background:#f87171"></i>Netz</span>` : ""}</div>` : ""}
+      ${list.length ? `<div class="efleg2 efsvl"><span><i style="background:#fbbf24"></i>Solar</span>${list.some((x) => x.bat != null) ? `<span><i style="background:#34d399"></i>Akku</span><span><i style="background:#f87171"></i>Netz</span>` : ""}</div>` : ""}
       <div class="efsvf">Ganzer Verbrauch des Geräts. Mit „Modul 4“ oder „Modul 8“ kommen die Werte direkt aus diesen Modulen (Solar, Akku, Netz), sonst rechnet Modul 19 selbst nach der Herkunft des Hausstroms in derselben Stunde.${H.live ? ` Stand ${new Date(H.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}.` : ""}${list.some((x) => x.src === "pow") ? " Mit kWh-Zähler an der Kachel wird die eigene Rechnung genauer." : ""} Quelle ändern: Kachel bearbeiten → „Werte im Strom-Reiter“.</div></div>`;
     return `${nav}${sum}<div class="efsgrid${narrow ? " nar" : ""}"><div class="efsmain">${e1}${this._efxSrcCard(H, c)}</div><div class="efsside">${e2}${this._efxEvCard(H, P)}${this._efxCost(T)}</div></div>`;
   }
@@ -299,16 +299,16 @@
     const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
     const T = H.tot, f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
     const sk = this._efxCfg().sankey ? this._efxSankey() : "";
-    return sk + `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#a78bfa"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}${this._m3Has && this._m3Has("en") ? `<button class="efgo" data-act="mdgo" data-k="en">Energie öffnen ${ic("chev", 12)}</button>` : ""}</div>`;
+    return sk + `<div class="eftd"><b>heute</b><span><i style="background:#fbbf24"></i>${f1(T.gen)} kWh Solar</span><span><i style="background:#2dd4bf"></i>${f1(T.use)} kWh Verbrauch</span><span><i style="background:#4ade80"></i>${T.use > 0 ? Math.round(100 - T.net / T.use * 100) : 0} % Autarkie</span>${T.exp > 0.05 ? `<span><i style="background:#34d399"></i>${f1(T.exp)} kWh eingespeist</span>` : ""}${this._m3Has && this._m3Has("en") ? `<button class="efgo" data-act="mdgo" data-k="en">Energie öffnen ${ic("chev", 12)}</button>` : ""}</div>`;
   }
   /* A4 Mini-Sankey: Quellen (Solar, Netz, Akku) links, Ziele (Haus, Akku laden, Einspeisung) rechts, Tagessummen in kWh */
   _efxSankey() {
     const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
     const T = H.tot, f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
-    const L = [["Solar", "#fbbf24", [["Haus", T.pv], ["Akku", T.pvBat], ["Netz", T.pvExp]]], ["Netz", "#f87171", [["Haus", T.net], ["Akku", T.netBat]]], ["Akku", "#a78bfa", [["Haus", T.bat]]]]
+    const L = [["Solar", "#fbbf24", [["Haus", T.pv], ["Akku", T.pvBat], ["Netz", T.pvExp]]], ["Netz", "#f87171", [["Haus", T.net], ["Akku", T.netBat]]], ["Akku", "#34d399", [["Haus", T.bat]]]]
       .map(([n, col, o]) => ({ n, col, o: o.filter(([, v]) => v > 0.005) })).map((x) => ({ ...x, v: x.o.reduce((a, [, v]) => a + v, 0) })).filter((x) => x.v > 0.005);
     const tot = L.reduce((a, x) => a + x.v, 0); if (tot <= 0.01) return "";
-    const R = [["Haus", "#2dd4bf"], ["Akku", "#a78bfa"], ["Netz", "#fb7185"]].map(([n, col]) => ({ n: n === "Netz" ? "Einspeisung" : n === "Akku" ? "Akku laden" : n, k: n, col, v: L.reduce((a, x) => a + x.o.filter(([t]) => t === n).reduce((b, [, v]) => b + v, 0), 0) })).filter((x) => x.v > 0.005);
+    const R = [["Haus", "#2dd4bf"], ["Akku", "#34d399"], ["Netz", "#fb7185"]].map(([n, col]) => ({ n: n === "Netz" ? "Einspeisung" : n === "Akku" ? "Akku laden" : n, k: n, col, v: L.reduce((a, x) => a + x.o.filter(([t]) => t === n).reduce((b, [, v]) => b + v, 0), 0) })).filter((x) => x.v > 0.005);
     const W = 600, H0 = 96, gap = 6, bw = 10, X0 = 92, X1 = W - 92 - bw, MIN = 17, sc = (H0 - gap * 3) / tot;
     let y = 4; L.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
     y = 4; R.forEach((x) => { x.y = y; x.h = Math.max(MIN, x.v * sc); y += x.h + gap; });
@@ -343,9 +343,9 @@
   _efxTpl(id) {
     const mk = (p, o) => ({ ...this._efxBlank(p), ...o });
     const T = {
-      efh: { top_1: { name: "Solar Dach", image: "hd:pvRoof", flow: "supply", color: "#facc15" }, left_1: { name: "Netz", image: "hd:grid", flow: "split", color: "#f87171" }, left_3: { name: "Akku", image: "hd:battery", flow: "both", color: "#a78bfa" }, right_1: { name: "Warmwasser", image: "hd:boiler", flow: "consume", color: "#38bdf8" }, bottom: { name: "Waschmaschine", image: "hd:washer", flow: "consume", color: "#f97316" } },
+      efh: { top_1: { name: "Solar Dach", image: "hd:pvRoof", flow: "supply", color: "#facc15" }, left_1: { name: "Netz", image: "hd:grid", flow: "split", color: "#f87171" }, left_3: { name: "Akku", image: "hd:battery", flow: "both", color: "#34d399" }, right_1: { name: "Warmwasser", image: "hd:boiler", flow: "consume", color: "#38bdf8" }, bottom: { name: "Waschmaschine", image: "hd:washer", flow: "consume", color: "#f97316" } },
       flat: { top_1: { name: "Balkon", image: "hd:balcony", flow: "supply", color: "#fbbf24" }, left_1: { name: "Netz", image: "hd:grid", flow: "split", color: "#f87171" }, right_1: { name: "Kühlschrank", image: "hd:fridge", flow: "consume", color: "#38bdf8" }, right_3: { name: "PC", image: "hd:pc", flow: "consume", color: "#2dd4bf" }, bottom: { name: "Steckdose", image: "hd:plug", flow: "consume", color: "#f97316" } },
-      ev: { top_1: { name: "Solar Dach", image: "hd:pvRoof", flow: "supply", color: "#facc15" }, left_1: { name: "Netz", image: "hd:grid", flow: "split", color: "#f87171" }, left_3: { name: "Akku", image: "hd:battery", flow: "both", color: "#a78bfa" }, right_1: { name: "Wallbox", image: "hd:wallbox", flow: "consume", color: "#22d3ee" }, right_3: { name: "Auto", image: "hd:car", flow: "consume", color: "#f472b6", run_w: 100 } },
+      ev: { top_1: { name: "Solar Dach", image: "hd:pvRoof", flow: "supply", color: "#facc15" }, left_1: { name: "Netz", image: "hd:grid", flow: "split", color: "#f87171" }, left_3: { name: "Akku", image: "hd:battery", flow: "both", color: "#34d399" }, right_1: { name: "Wallbox", image: "hd:wallbox", flow: "consume", color: "#22d3ee" }, right_3: { name: "Auto", image: "hd:car", flow: "consume", color: "#f472b6", run_w: 100 } },
     }[id];
     if (!T) return;
     const c = this._efxClone(); let n = 0;

@@ -18,7 +18,8 @@
       try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
       if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
       if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
-      verbunden.push({ modul: id, symbol, titel: m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
+      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss" };   /* H3: derselbe Name wie im Seitenkopf */
+      verbunden.push({ modul: id, symbol, titel: KURZ[id] || m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
     });
     return verbunden;
   }
@@ -67,7 +68,9 @@
         verlauf = { titel: `Verbrauch je ${range === "year" ? "Monat" : "Tag"} · Woher`, einheit: "kWh", beschriftungen: lab, reihen: [{ name: "Sonne", art: "sonne", werte: S }, { name: "Akku", art: "gut", werte: A }, { name: "Netz", art: "schlecht", werte: G }] };
       }
     }
-    const herkunft = ok ? { titel: `Herkunft · ${range === "day" ? (P.cur ? "heute" : this._enLabel(P, true)) : per}`, autarkie: aut, sonne: H.s || Math.max(0, sum.house - sum.imp), akku: H.a, netz: H.g || sum.imp } : null;
+    /* H3: Netz-Anteil aus derselben Summe wie die Autarkie; nur Sonne und Akku werden nach dem Verlauf aufgeteilt */
+    const eig = ok ? Math.max(0, sum.house - sum.imp) : 0, sa = H.s + H.a, akk = sa > 0 ? eig * H.a / sa : 0;
+    const herkunft = ok ? { titel: `Herkunft · ${range === "day" ? (P.cur ? "heute" : this._enLabel(P, true)) : per}`, autarkie: aut, sonne: eig - akk, akku: akk, netz: Math.min(sum.imp, sum.house) } : null;
     const kosten = ok ? { ohne, eigen, verguetung: sell, netto: buy - sell, preis: `Bezug ${num(price, 1)} ct/kWh · Einspeisung ${num(feed, 1)} ct/kWh (Einstellungen › Haus)` } : null;
     /* Wohin der Strom geht – Heizer und Heizstab zählen nur Tageswerte */
     let verbraucher = null, vh = "Die Aufteilung gibt es für heute – Heizer und Heizstab zählen nur Tageswerte.";

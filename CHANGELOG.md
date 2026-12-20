@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### H3.1 – Nacharbeit nach der Vorschau der Welle A (2026.12.3x25)
+- Farben einheitlich: Sonne gelb · Akku grün · Netz rot auch im Hausfluss (woher → wohin, Strom-Reiter, Vorlagen) und in Gerätestrom.
+- Energie: der Netz-Anteil der Herkunft kommt aus derselben Summe wie die Autarkie (vorher konnten sich beide widersprechen); nur Sonne und Akku werden nach dem Verlauf aufgeteilt.
+- Modulseiten der Schablone bis 1 400 px breit; Kopfzeile und „Verbunden mit“ nennen dieselben kurzen Namen wie der Seitenkopf („Energie“ statt „Energie-Übersicht“, „Heute“ statt „Start“).
+- Handy: auf Energie, Gerätestrom und Hausfluss nur noch eine schmale Kopfzeile (Menü, Name, Glocke, mehr); das Modul-Karussell bleibt der Startseite und den übrigen Modulen.
+- Hausfluss: „Bild teilen“ und „Anordnen“ als neue Knöpfe; Gerätestrom: Dauerverbraucher ohne doppelte Angabe.
+
 ### N4.3 – Hausfluss (Modul 19) in der Schablone (2026.12.3x24)
 - Hausfluss-Seite in `<sw-modulseite breitbild>`: Kopf mit Lage-Satz, Reiter Jetzt · Strom und Einstellungen; Bilanz Sonne, Haus (Anteil aus Sonne und Akku), Netz, Akku.
 - Hauptbild: das Fluss-Bild der neuen Ansicht in voller Breite, Bewegung läuft weiter; „Bild“ und „Anordnen“ an der Karte.

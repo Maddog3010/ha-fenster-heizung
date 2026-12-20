@@ -122,7 +122,7 @@
     const F = [["Solar jetzt", this._efxFmtW(pvNow), "#fbbf24"], ["Haus jetzt", this._efxFmtW(hubW), "#2dd4bf"], ["Autarkie jetzt", mix.tot ? Math.round(100 - mix.net / mix.tot * 100) + " %" : "–", "#4ade80"]];
     if (pvToday.length) F.push(["Solar heute", pvToday.reduce((a, b) => a + b, 0).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " kWh", "#fbbf24"]);
     if (!isNaN(use)) F.push(["Verbrauch heute", use.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " kWh", "#e5e7eb"]);
-    if (soc != null) F.push(["Akku", Math.round(soc) + " %", "#a78bfa"]);
+    if (soc != null) F.push(["Akku", Math.round(soc) + " %", "#34d399"]);
     const D = this._efxStatLoad && this._efxStatLoad({ range: "day", off: 0 }), pr = Number(this._price()) || 0;  /* v1.0: Vorteil heute mit den Haus-Preisen */
     if (D && D.any && pr) { const T = D.tot, v = (T.exp * (Number(this._feed()) || 0) + Math.max(0, T.use - T.net) * pr) / 100; F.push(["Vorteil heute", (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("de-DE", { style: "currency", currency: "EUR" }), v >= 0 ? "#4ade80" : "#f87171"]); }
     return F;

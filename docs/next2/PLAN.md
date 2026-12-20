@@ -101,7 +101,8 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 - [ ] **N4.6 Warmwasser · 2** (M) – Speicher, Zirkulation, Legionellen, Verlauf  
   _Fertig, wenn:_ Modul 2 komplett
 
-> **H3 · Vorschau nach N4.3: Welle A mit realistischen Testdaten – Schablone prüfen, bevor 15 Module folgen**
+> **H3 · Vorschau nach N4.3: Welle A mit realistischen Testdaten – Schablone prüfen, bevor 15 Module folgen** ✓ (docs/next2/Vorschau_H3.pdf)
+> Entscheidungen zu H3: Nacharbeit vor N4.4 (H3.1) · schmale Kopfzeile am Handy · gemeinsames Einstellungen-Blatt als eigener Schritt (H3.2) vor N4.4
 
 ## N4 Modulseiten · Wellen C und D
 
@@ -195,3 +196,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.1 | 2026.12.3x22 | n2-energie | c82527c |
 | N4.2 | 2026.12.3x23 | n2-geraetestrom | 04b5632 |
 | N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
+| H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | (folgt) |

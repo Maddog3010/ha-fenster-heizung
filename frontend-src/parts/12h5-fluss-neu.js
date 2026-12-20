@@ -164,7 +164,7 @@
     const net = tile("net", "grid", {}, unk || netv == null ? "–" : f(netv), (unk || netv == null ? "Netz" : netv < -.05 ? "Einspeisung" : netv > .05 ? "Bezug" : "Netz") + (o.ct != null ? ` · ${(Math.round(o.ct * 10) / 10).toLocaleString("de-DE")} ct` : ""), netv != null && netv < -.05 ? "#34d399" : "#818cf8");
     const house = tile("house", "house", { on: true }, f(o.house), "Hausverbrauch " + hz, "#2dd4bf");
     const hasBat = K.bat && !K.bat.nd, sv = o.soc != null ? Math.round(o.soc) : K.soc != null && sel === 0 ? Math.round(K.soc) : null, bsoc = sv != null ? ` · ${sel === 0 ? "" : "dann "}${sv} %` : "";
-    const bat = hasBat ? tile("bat", "battery", { lvl: o.soc != null ? o.soc : K.soc == null ? 60 : K.soc }, unk || o.bat == null ? "–" : f(o.bat), (unk ? "Akku" : o.bat > .02 ? "Akku lädt" : o.bat < -.02 ? "Akku entlädt" : "Akku ruht") + bsoc, "#a78bfa") : "";
+    const bat = hasBat ? tile("bat", "battery", { lvl: o.soc != null ? o.soc : K.soc == null ? 60 : K.soc }, unk || o.bat == null ? "–" : f(o.bat), (unk ? "Akku" : o.bat > .02 ? "Akku lädt" : o.bat < -.02 ? "Akku entlädt" : "Akku ruht") + bsoc, "#34d399") : "";
     /* Tipp: reicht die Sonne später (nicht) mehr? */
     let tip = "";
     const dev = (items || []).find((x) => !x.src && !x.on && /sp[üu]l|wasch|trockn|geschirr/i.test(x.n.name || "")), dn = dev ? dev.n.name : "Ein Gerät";
@@ -190,7 +190,7 @@
   _efxWoher() {
     const H = this._efxStatLoad({ range: "day", off: 0 }); if (!H || H.err || !H.any) return "";
     const T = H.tot, c = this._efxCfg(), f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
-    const src = [["Sonne", T.gen, "#fbbf24"], ["Akku", T.bat, "#4ade80"], ["Netz", T.imp, "#818cf8"]].filter(([, v]) => v > 0.05);
+    const src = [["Sonne", T.gen, "#fbbf24"], ["Akku", T.bat, "#4ade80"], ["Netz", T.imp, "#f87171"]].filter(([, v]) => v > 0.05);
     const cs = Object.keys(EF_POS).filter((p) => c.nodes[p] && c.nodes[p].on && c.nodes[p].flow === "consume").map((p) => [c.nodes[p].name, (H.cons[p] || {}).kwh || 0, c.nodes[p].color || EF_POS[p][3]]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const rest = Math.max(0, T.use - cs.reduce((a, [, v]) => a + v, 0)), dst = [["Haus", rest, "#2dd4bf"], ...cs, ["in Akku", T.chg, "#4ade80"], ["Einspeisung", T.exp, "#d97706"]].filter(([, v]) => v > 0.05);
     const row = (a) => { const tot = a.reduce((s, [, v]) => s + v, 0) || 1, kl = a.filter(([, v]) => v / tot < .17); return `<div class="nnbr">${a.map(([l, v, col]) => `<span style="flex:${v};background:${col}" title="${esc(l)} ${f1(v)} kWh">${v / tot >= .17 ? `<em>${esc(l)} ${f1(v)}</em>` : ""}</span>`).join("")}</div>${kl.length ? `<div class="nnlg">${kl.map(([l, v, col]) => `<span><i style="background:${col}"></i>${esc(l)} ${f1(v)}</span>`).join("")}</div>` : ""}`; };  /* kleine Abschnitte: Beschriftung als Legende darunter, damit nichts übereinander liegt */
