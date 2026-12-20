@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.8 – Stromtarif (Modul 14) in der Schablone (2026.12.3x33)
+- Kopf mit Lage-Satz („Strompreis jetzt 28,6 ct/kWh, normal bis 12:15 · günstigste 3 Std. …“); Bilanz: Jetzt, Nächste Stunde, Bestes Fenster, Morgen. Der alte Banner entfällt.
+- Hauptbild: Preiskurve heute und morgen (15 Min., Stunden, Woche); darunter Bestes Fenster je Gerät, Tarif-Check und Woher die Preise kommen.
+- Seitenspalte: günstigste Stunden, Preisalarm, „Verbunden mit“ und Hinweis bei negativem oder teurem Preis.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus unverändert.
+
 ### N4.7 – Wetter & Warnungen (Modul 9) in der Schablone (2026.12.3x32)
 - Kopf mit Lage-Satz („Sturm wird erwartet. Ab etwa 18:41 Uhr, 3 Stunden Vorlauf.“); Bilanz: Warnstufe, Amtlich, Draußen, Vorwarnung. Der alte Banner entfällt.
 - Hauptbild: Zeitleiste der nächsten 48 Stunden (umschaltbar auf Wind); darunter Eigene Warnungen, Amtliche Warnungen, Was passiert, Verlauf und Rückblick.

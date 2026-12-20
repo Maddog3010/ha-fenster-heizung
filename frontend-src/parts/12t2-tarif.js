@@ -149,13 +149,15 @@
   _dtPage() {
     this._tfLoad();
     const S = this._tf(), adm = this._hass.user && this._hass.user.is_admin;
-    if (!this._tfD) return `<div class="card empty">${ic("chart", 30)}<div style="margin-top:8px">Preise werden geladen …</div></div>`;
-    if (S.error || !S.src) return `${this._betaBox("Modul 14 holt die Preise jetzt selbst – direkt von Tibber oder aus einem Preis-Sensor.")}<div class="card empty">${ic("chart", 30)}
+    const n2 = !!(this._n2TfAn && this._n2TfAn()), W = (h) => (n2 ? this._n2TfPage({ S, adm, leer: h }) : h);
+    if (!this._tfD) return W(`<div class="card empty">${ic("chart", 30)}<div style="margin-top:8px">Preise werden geladen …</div></div>`);
+    if (S.error || !S.src) return W(`${this._betaBox("Modul 14 holt die Preise jetzt selbst – direkt von Tibber oder aus einem Preis-Sensor.")}<div class="card empty">${ic("chart", 30)}
       <div style="margin-top:8px"><b>Noch keine Strompreise.</b><br>Verbinde Tibber unter Einstellungen → Integrationen oder wähle einen Preis-Sensor mit Preisliste (Tibber, Nord Pool, EPEX Spot, aWATTar, Octopus …). Ohne beides gilt der Festpreis aus den Haus-Werten.</div>
-      ${adm ? `<button class="btn2 pri" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>`;
-    if (S.src === "fix") return `${this._betaBox("Mit einem Festpreis gibt es keine günstigen Zeiten. Verbinde Tibber oder wähle einen Preis-Sensor.")}
+      ${adm ? `<button class="btn2 pri" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>`);
+    if (S.src === "fix") return W(`${this._betaBox("Mit einem Festpreis gibt es keine günstigen Zeiten. Verbinde Tibber oder wähle einen Preis-Sensor.")}
       <div class="card"><h2>${ic("bolt", 18)}Festpreis</h2><div class="wxtiles tftiles"><div class="wxtl" style="--tc:#2dd4bf"><div class="wxtn">Arbeitspreis</div><div class="wxtv">${this._tfCt(S.now.ct)}<small>ct/kWh</small></div><div class="wxts">aus den Haus-Werten</div></div></div>
-      ${adm ? `<button class="btn2" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>${this._tfSrcCard(S)}`;
+      ${adm ? `<button class="btn2" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>${this._tfSrcCard(S)}`);
+    if (n2) return this._n2TfPage({ S, adm });
     return `${this._tfBanner(S)}${this._tfTiles(S)}${this._betaBox("Neu in v0.9: „Lohnt sich dein Tarif?“, Wochenansicht und „Daten prüfen“ in den Einstellungen.")}
       ${this._ehTarifCard(S)}${this._tfDevCard(S)}${this._tfDays(S)}${this._tfCheckCard(S)}<div class="wxcols">${this._tfSlots(S)}${this._tfAlarmCard(S)}</div>${this._tfSrcCard(S)}`;
   }

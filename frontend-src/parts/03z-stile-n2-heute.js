@@ -129,4 +129,7 @@ const CSS_N2H = `
 
 .n2wx .n2wxk>.card,.n2wx .n2wxk>.wxbar{margin:0}.n2wx .n2wxk .wxcols{grid-template-columns:minmax(0,1fr)}.n2wx>.card{margin:0}
 .n2wx [slot=seite] .wxmap img,.n2wx [slot=seite] img{max-width:100%;height:auto}
+.n2tf .n2tfk>.card{margin:0}.n2tf .n2tfk .wxcols{grid-template-columns:minmax(0,1fr)}.n2tf>.card{margin:0}.n2tf .tfband,.n2tf .tfckc,.n2tf .tfwkc{max-width:100%}
+.n2tf .n2tfk.breit{grid-column:1/-1}.n2tf .n2tfk.breit .tfdev{grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center}.n2tf .n2tfk.breit .tfdev .tfdw{grid-column:auto;text-align:right}.n2tf .n2tfk.breit .tfdev .tfbadge{grid-column:auto;justify-self:end}
+@media(max-width:700px){.n2tf .n2tfk.breit .tfdev{grid-template-columns:36px minmax(0,1fr);align-items:start}.n2tf .n2tfk.breit .tfdev .tfdw{grid-column:2;text-align:left}.n2tf .n2tfk.breit .tfdev .tfbadge{grid-column:2;justify-self:start}}
 `;
