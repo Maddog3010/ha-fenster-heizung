@@ -18,4 +18,5 @@ def test_stil_eigener_name():
     css = (PARTS / "03-stile.js").read_text(encoding="utf-8")
     assert ".hzbk{--stk:#60a5fa" in css and ".barR{" in css and ".hzbk::after" in css
     assert css.count(".stbk{") == 1                    # alter Name gehört einem anderen Baustein
-    assert ".hzbk{" in PANEL.read_text(encoding="utf-8")
+    gebaut = PANEL.read_text(encoding="utf-8") + "".join(x.read_text(encoding="utf-8") for x in sorted((PANEL.parent / "lazy").glob("*.js")))
+    assert ".hzbk{" in gebaut                          # in panel.js oder im Nachladepaket (N6.1c)
