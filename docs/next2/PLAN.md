@@ -149,7 +149,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 - [ ] **N6.1 Laden nach Bedarf** (L) – esbuild teilt Hülle und Modul-Pakete; Bilder als Dateien mit Versionsnamen; Update ohne „Neu laden“  
   _Fertig, wenn:_ Startseite ≤ 0,2 MB gepackt (Ziel)
   - [x] **N6.1a** Nachladepakete einführen, Tablet-Bilder und -Stile ausgelagert (Hash im Dateinamen, Wiederholung bei Fehler)
-  - [ ] **N6.1b** Modul-Methoden je Gruppe in Nachladepakete teilen (Test: jede Methode genau einmal)
+  - [x] **N6.1b** Methoden-Nachladepaket: Kern nur mit Startmethoden, Rest nachgeladen, Platzhalter als Sicherheitsnetz (Test: jede Methode genau einmal)
   - [ ] **N6.1c** Messung der Startseite (Ziel ≤ 0,2 MB gepackt), Update ohne „Neu laden“
 - [ ] **N6.2 Altcode entfernen** (M) – `vnext()`, „wie bisher“-Zweige, alte Render-Pfade und Kniffe löschen  
   _Fertig, wenn:_ panel.js deutlich kleiner, alle Tests grün
@@ -210,6 +210,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
 | N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N6.1b | 2026.12.3x49 | n2-nachladen-methoden | 37819cd |
 | N6.1a | 2026.12.3x48 | n2-nachladen-tablet | 09a107b |
 | N5.6 | 2026.12.3x47 | n2-assistent-bausteine | 01f0527 |
 | N5.5 | 2026.12.3x46 | n2-einrichtung-fluss | 6f58a8c |

@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x48   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x49   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2632,3 +2632,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt lädt jede Seite auch die Tablet-Bilder, die nur der Tablet-Modus braucht."
+
+  - id: n2-nachladen-methoden
+    name: "next2 – Nachladen: Methoden-Paket, Start nur mit den Startmethoden"
+    art: umbau
+    modul: "Oberfläche"
+    kanal: next2
+    versionen: [2026.12.3x49]
+    commits:
+      next2: ["37819cd"]
+    braucht: [n2-nachladen-tablet]
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt lädt jede Seite den gesamten alten Code, obwohl der Start nur einen kleinen Teil braucht."
