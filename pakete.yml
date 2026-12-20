@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x40   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x41   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2518,3 +2518,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Modul 21 und 23 in der alten Seite; Addons haben keine Vorlage für die Schablone."
+  - id: n2-sonderseiten
+    name: "next2 – Store, Labs, Personen & Standort und Sponsor-Lounge in der Schablone"
+    art: umbau
+    modul: "Store, Labs, Personen, Lounge"
+    kanal: next2
+    versionen: [2026.12.3x41]
+    commits:
+      next2: ["7d20c4d"]
+    braucht: [n2-addon-vertrag]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Store, Labs, Personen & Standort und die Lounge im alten Rahmen."
