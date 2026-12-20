@@ -28,7 +28,7 @@ export interface BilanzWert { titel: string; wert: string; einheit?: string; ver
  * <sw-bilanz .werte=${[{titel:"Erzeugt", wert:"412", einheit:"kWh", vergleich:"+18 % zum Vormonat", art:"sonne", trend:"auf", gut:true}]}></sw-bilanz>
  */
 export class SwBilanz extends LitElement {
-  static properties = { werte: { attribute: false }, _sp: { state: true } };
+  static properties = { werte: { type: Array }, _sp: { state: true } };   /* als Eigenschaft oder als JSON-Attribut (Seiten aus dem Panel) */
   declare werte: BilanzWert[]; declare _sp: number;
   private _ro?: ResizeObserver;
   static styles = css`
@@ -72,7 +72,7 @@ export interface Verbindung { modul: string; symbol: string; titel: string; text
  * Antippen öffnet das Modul („sw-navigiere“ act hzgo). Module, die nicht aktiv sind (Eigenschaft module), sind nicht anklickbar.
  */
 export class SwVerbunden extends LitElement {
-  static properties = { eintraege: { attribute: false }, module: { attribute: false }, titel: { type: String } };
+  static properties = { eintraege: { type: Array }, module: { type: Array }, titel: { type: String } };
   declare eintraege: Verbindung[]; declare module: string[] | null; declare titel: string;
   static styles = [fokus, css`
     :host { display: block; }

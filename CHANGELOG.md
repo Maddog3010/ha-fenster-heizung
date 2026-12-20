@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.3 – Hausfluss (Modul 19) in der Schablone (2026.12.3x24)
+- Hausfluss-Seite in `<sw-modulseite breitbild>`: Kopf mit Lage-Satz, Reiter Jetzt · Strom und Einstellungen; Bilanz Sonne, Haus (Anteil aus Sonne und Akku), Netz, Akku.
+- Hauptbild: das Fluss-Bild der neuen Ansicht in voller Breite, Bewegung läuft weiter; „Bild“ und „Anordnen“ an der Karte.
+- Details: Zeitreise und „Heute · woher → wohin“; darunter Blick nach vorn, „Verbunden mit“, Tipp. Reiter Strom: der bisherige Strom-Bereich in der Schablone.
+- Schablone: neue Anordnung `breitbild` (Seitenspalte unter dem Hauptbild in drei Spalten). Bausteine `sw-bilanz`, `sw-verbunden` nehmen Werte auch als JSON-Attribut; Panel-Seiten melden Wechsel und Einstellungen über `data-n2act`.
+- Tablet-Modus: die bisherige Hausfluss-Wand bleibt (ohne Scrollen, eigene Kachelgrößen).
+
 ### N4.2 – Gerätestrom (Modul 4) in der Schablone (2026.12.3x23)
 - Neue Seite `<sw-geraete>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Gespart mit Monatsziel, Kosten Ø je Durchlauf, Energie mit Durchläufen, Eigener Strom mit Vergleich).
 - Hauptbild: Geräte als Karten – läuft, fertig, bereit, Dauerverbraucher; Leistung, Restzeit mit Balken, Herkunft Sonne · Akku · Netz, kWh, Kosten, Ersparnis. Antippen öffnet die Geräte-Seite.

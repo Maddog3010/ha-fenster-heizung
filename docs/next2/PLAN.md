@@ -92,7 +92,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Modul 3 komplett in neuer Technik
 - [x] **N4.2 Gerätestrom · 4** (L) – Geräte, Läufe, bestes Fenster; Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen  
   _Fertig, wenn:_ langer Dialog ersetzt
-- [ ] **N4.3 Hausfluss · 19** (L) – Fluss-Bild als Hauptbild (Bewegung bleibt durchgehend), Zeitreise, Strom-Reiter; Tablet-Wand  
+- [x] **N4.3 Hausfluss · 19** (L) – Fluss-Bild als Hauptbild (Bewegung bleibt durchgehend), Zeitreise, Strom-Reiter; Tablet-Wand  
   _Fertig, wenn:_ kein Flackern, Linien stabil
 - [ ] **N4.4 Fenster & Heizung · 1** (L) – Räume, Warum-Zeitleiste, Zeitplan, Grundriss, Bericht, Entfeuchter, Messräume (zwei Sitzungen)  
   _Fertig, wenn:_ Modul 1 komplett
@@ -194,3 +194,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.0 | 2026.12.3x21 | n2-schablone | 01d5223 |
 | N4.1 | 2026.12.3x22 | n2-energie | c82527c |
 | N4.2 | 2026.12.3x23 | n2-geraetestrom | 04b5632 |
+| N4.3 | 2026.12.3x24 | n2-hausfluss | (folgt) |

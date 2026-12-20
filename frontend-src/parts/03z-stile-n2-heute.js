@@ -73,4 +73,9 @@ const CSS_N2H = `
 .n2qa>button{flex:0 0 112px;scroll-snap-align:start}
 .n2k{padding:14px 14px 10px}
 }
+/* N4.3 Hausfluss in der Schablone: alte Fluss-Teile in Karten */
+.n2ef .efx{max-width:none;margin:0;gap:12px}
+.n2ef .nnbx{margin-top:0;height:100%;box-sizing:border-box;background:var(--sw-flaeche1,#111827);border-color:var(--sw-linie,#1f2937)}
+.n2ef .nntip{display:none}
+.n2efk{display:flex;gap:8px;align-items:center}
 `;

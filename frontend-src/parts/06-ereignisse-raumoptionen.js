@@ -9,6 +9,9 @@
       const b = document.createElement("button"); b.dataset.act = d.act; b.dataset.k = d.k || ""; try { this._act(d.act, b); } catch (err) { console.error("fenster_heizung", d.act, err); } });
     { const su = sr.querySelector("sw-suche"); if (su) su.quelle = (q) => this._n2Suche(q); }   /* next2 N2.6 */
     { const bf = sr.querySelector("sw-befehl"); if (bf) bf.addEventListener("sw-ausfuehren", () => { if (bf.onausfuehren) bf.onausfuehren(); }); }   /* next2 N2.7 */
+    /* next2: Bausteine direkt im Panel (z. B. Hausfluss-Seite) melden Wechsel und Einstellungen über data-n2act */
+    sr.addEventListener("sw-wechsel", (e) => { const t = e.target; if (!t || !t.dataset || !t.dataset.n2act) return; const b = document.createElement("button"); b.dataset.k = b.dataset.v = String((e.detail || {}).wert); this._act(t.dataset.n2act, b); });
+    sr.addEventListener("sw-einstellungen", (e) => { const t = e.target; if (t && t.dataset && t.dataset.n2act) this._act(t.dataset.n2act, t); });
     sr.addEventListener("sw-breite", () => { try { this._n2Leiste(); } catch (_) { /* egal */ } });
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);

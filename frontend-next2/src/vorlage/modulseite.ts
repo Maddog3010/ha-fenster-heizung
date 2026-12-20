@@ -19,10 +19,10 @@ export type Anordnung = "auto" | "wand";
 export class SwModulseite extends LitElement {
   static properties = {
     modul: { type: String }, symbol: { type: String }, titel: { type: String }, satz: { type: String },
-    einstellungen: { type: Boolean }, anordnung: { type: String, reflect: true }, ohneTitel: { type: Boolean, attribute: "ohne-titel", reflect: true }, _form: { state: true },
+    einstellungen: { type: Boolean }, anordnung: { type: String, reflect: true }, ohneTitel: { type: Boolean, attribute: "ohne-titel", reflect: true }, breitbild: { type: Boolean, reflect: true }, _form: { state: true },
   };
   declare modul: string; declare symbol: string; declare titel: string; declare satz: string; declare einstellungen: boolean;
-  declare anordnung: Anordnung; declare ohneTitel: boolean; declare _form: "breit" | "mittel" | "schmal";
+  declare anordnung: Anordnung; declare ohneTitel: boolean; declare breitbild: boolean; declare _form: "breit" | "mittel" | "schmal";
   private _ro?: ResizeObserver;
   static styles = [fokus, css`
     :host { display: block; container-type: inline-size; --mf: var(--sw-modul-st); color: var(--sw-text); font: var(--sw-schrift-text); }
@@ -43,9 +43,13 @@ export class SwModulseite extends LitElement {
     ::slotted(*) { min-width: 0; }
     /* breit: zweispaltig */
     :host([data-form="breit"]) .g { grid-template-columns: minmax(0, 1fr) 340px; }
+    /* breitbild: das Hauptbild braucht die volle Breite (Hausfluss) – die Seitenspalte steht darunter in drei Spalten */
+    :host([breitbild][data-form="breit"]) .g { grid-template-columns: minmax(0, 1fr); }
+    :host([breitbild][data-form="breit"]) .seite { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
     /* mittel: eine Spalte, die Seitenspalte darunter zweispaltig */
     :host([data-form="mittel"]) .seite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     :host([data-form="mittel"]) .seite ::slotted(sw-tipp) { grid-column: 1 / -1; }
+    :host([breitbild][data-form="breit"]) .seite ::slotted(sw-tipp) { grid-column: auto; }
     /* schmal: gestapelt, Kopf kompakt */
     :host([data-form="schmal"]) .kopf { gap: 10px; margin-bottom: 12px; }
     :host([data-form="schmal"]) .sym { width: 42px; height: 42px; border-radius: 13px; }
@@ -70,7 +74,7 @@ export class SwModulseite extends LitElement {
 
   constructor() {
     super();
-    this.modul = ""; this.symbol = ""; this.titel = ""; this.satz = ""; this.einstellungen = false; this.anordnung = "auto"; this.ohneTitel = false; this._form = "breit";
+    this.modul = ""; this.symbol = ""; this.titel = ""; this.satz = ""; this.einstellungen = false; this.anordnung = "auto"; this.ohneTitel = false; this.breitbild = false; this._form = "breit";
   }
   connectedCallback() {
     super.connectedCallback();

@@ -346,7 +346,7 @@
     .jl span { font: var(--sw-schrift-etikett); color: var(--sw-akzent); }
     .jl i { height: 2px; grid-column: 2 / 4; background: linear-gradient(90deg, var(--sw-akzent), transparent); border-radius: 2px; }
     @media (prefers-reduced-motion: reduce) { .it { transition: none; } }
-  `];c("sw-tagesplan",Ce);var Te=class extends p{constructor(){super(),this.modul="",this.symbol="",this.titel="",this.satz="",this.einstellungen=!1,this.anordnung="auto",this.ohneTitel=!1,this._form="breit"}connectedCallback(){super.connectedCallback(),this._ro=new ResizeObserver(t=>{let s=t[0].contentRect.width,r=s>=1100?"breit":s>=640?"mittel":"schmal";r!==this._form&&(this._form=r)}),this._ro.observe(this);let e=this.getBoundingClientRect().width;e&&(this._form=e>=1100?"breit":e>=640?"mittel":"schmal")}disconnectedCallback(){super.disconnectedCallback(),this._ro?.disconnect()}get form(){return this.anordnung==="wand"?"wand":this._form}updated(){this.dataset.form=this.anordnung==="wand"?"wand":this._form,this.modul&&this.style.setProperty("--mf",`var(--sw-modul-${this.modul})`)}_einst(){v(this,"sw-einstellungen",{modul:this.modul})}render(){let e=this.anordnung==="wand",t=n`<header class="kopf">
+  `];c("sw-tagesplan",Ce);var Te=class extends p{constructor(){super(),this.modul="",this.symbol="",this.titel="",this.satz="",this.einstellungen=!1,this.anordnung="auto",this.ohneTitel=!1,this.breitbild=!1,this._form="breit"}connectedCallback(){super.connectedCallback(),this._ro=new ResizeObserver(t=>{let s=t[0].contentRect.width,r=s>=1100?"breit":s>=640?"mittel":"schmal";r!==this._form&&(this._form=r)}),this._ro.observe(this);let e=this.getBoundingClientRect().width;e&&(this._form=e>=1100?"breit":e>=640?"mittel":"schmal")}disconnectedCallback(){super.disconnectedCallback(),this._ro?.disconnect()}get form(){return this.anordnung==="wand"?"wand":this._form}updated(){this.dataset.form=this.anordnung==="wand"?"wand":this._form,this.modul&&this.style.setProperty("--mf",`var(--sw-modul-${this.modul})`)}_einst(){v(this,"sw-einstellungen",{modul:this.modul})}render(){let e=this.anordnung==="wand",t=n`<header class="kopf">
         ${this.symbol?n`<div class="sym" aria-hidden="true"><sw-symbol name=${this.symbol} groesse=${this._form==="schmal"?30:36}></sw-symbol></div>`:d}
         <div class="tt"><h1>${this.titel}</h1>${this.satz?n`<p class="satz">${this.satz}</p>`:d}</div>
         <div class="st"><slot name="steuerung"></slot>
@@ -357,7 +357,7 @@
         <div class="haupt"><slot></slot><div class="det"><slot name="details"></slot></div></div>
         <aside class="seite" aria-label="Zusammenhang"><slot name="seite"></slot></aside></div></div>`:n`${t}<div class="g">
         <div class="haupt"><slot name="bilanz"></slot><slot></slot><div class="det"><slot name="details"></slot></div></div>
-        <aside class="seite" aria-label="Zusammenhang"><slot name="seite"></slot></aside></div>`}};Te.properties={modul:{type:String},symbol:{type:String},titel:{type:String},satz:{type:String},einstellungen:{type:Boolean},anordnung:{type:String,reflect:!0},ohneTitel:{type:Boolean,attribute:"ohne-titel",reflect:!0},_form:{state:!0}},Te.styles=[k,h`
+        <aside class="seite" aria-label="Zusammenhang"><slot name="seite"></slot></aside></div>`}};Te.properties={modul:{type:String},symbol:{type:String},titel:{type:String},satz:{type:String},einstellungen:{type:Boolean},anordnung:{type:String,reflect:!0},ohneTitel:{type:Boolean,attribute:"ohne-titel",reflect:!0},breitbild:{type:Boolean,reflect:!0},_form:{state:!0}},Te.styles=[k,h`
     :host { display: block; container-type: inline-size; --mf: var(--sw-modul-st); color: var(--sw-text); font: var(--sw-schrift-text); }
     .kopf { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
     .sym { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none;
@@ -376,9 +376,13 @@
     ::slotted(*) { min-width: 0; }
     /* breit: zweispaltig */
     :host([data-form="breit"]) .g { grid-template-columns: minmax(0, 1fr) 340px; }
+    /* breitbild: das Hauptbild braucht die volle Breite (Hausfluss) – die Seitenspalte steht darunter in drei Spalten */
+    :host([breitbild][data-form="breit"]) .g { grid-template-columns: minmax(0, 1fr); }
+    :host([breitbild][data-form="breit"]) .seite { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
     /* mittel: eine Spalte, die Seitenspalte darunter zweispaltig */
     :host([data-form="mittel"]) .seite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     :host([data-form="mittel"]) .seite ::slotted(sw-tipp) { grid-column: 1 / -1; }
+    :host([breitbild][data-form="breit"]) .seite ::slotted(sw-tipp) { grid-column: auto; }
     /* schmal: gestapelt, Kopf kompakt */
     :host([data-form="schmal"]) .kopf { gap: 10px; margin-bottom: 12px; }
     :host([data-form="schmal"]) .sym { width: 42px; height: 42px; border-radius: 13px; }
@@ -406,7 +410,7 @@
     .h { display: flex; align-items: center; gap: 10px; min-height: 24px; margin-bottom: 10px; }
     .e { flex: 1; font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); }
   `;c("sw-karte",Le);var Ne=class extends p{constructor(){super(),this.werte=[],this._sp=4}connectedCallback(){super.connectedCallback();let e=s=>{let r=(this.werte||[]).length||4;return s>=150*r?r:s>=300?2:1};this._ro=new ResizeObserver(s=>{let r=e(s[0].contentRect.width);r!==this._sp&&(this._sp=r)}),this._ro.observe(this);let t=this.getBoundingClientRect().width;t&&(this._sp=e(t))}disconnectedCallback(){super.disconnectedCallback(),this._ro?.disconnect()}get spalten(){return this._sp}render(){let e=(this.werte||[]).slice(0,4),t=Math.min(this._sp,e.length||1);return n`<div class="b s${t}" role="group" aria-label="Bilanz" style="grid-template-columns:repeat(${t},minmax(0,1fr))">${e.map(s=>{let r=s.trend==="auf"?"↑ ":s.trend==="ab"?"↓ ":"",a=s.gut===!0?"gut":s.gut===!1?"schlecht":"";return n`<div class="z"><div class="t">${s.titel}</div><div class="w" style="color:${M(s.art)}">${s.wert}${s.einheit?n`<small>${s.einheit}</small>`:d}</div>
-        ${s.vergleich?n`<div class="v ${a}">${r}${s.vergleich}</div>`:d}</div>`})}</div>`}};Ne.properties={werte:{attribute:!1},_sp:{state:!0}},Ne.styles=h`
+        ${s.vergleich?n`<div class="v ${a}">${r}${s.vergleich}</div>`:d}</div>`})}</div>`}};Ne.properties={werte:{type:Array},_sp:{state:!0}},Ne.styles=h`
     :host { display: block; min-width: 0; }
     .b { display: grid; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); overflow: hidden; }
     .z { padding: 14px 18px; min-width: 0; }
@@ -423,7 +427,7 @@
         @click=${()=>this._darf(t)&&v(this,"sw-navigiere",{act:"hzgo",k:t.modul})}>
         <span class="s" aria-hidden="true"><sw-symbol name=${t.symbol} groesse="24"></sw-symbol></span>
         <span><b>${t.titel}</b><small>${t.richtung==="nutzt"?"nutzt · ":t.richtung==="liefert"?"liefert · ":""}${t.text||""}</small></span>
-        <span class="w">${t.wert||""}</span><span class="r" aria-hidden="true">${this._darf(t)?"›":""}</span></button>`)}</section>`:d}};He.properties={eintraege:{attribute:!1},module:{attribute:!1},titel:{type:String}},He.styles=[k,h`
+        <span class="w">${t.wert||""}</span><span class="r" aria-hidden="true">${this._darf(t)?"›":""}</span></button>`)}</section>`:d}};He.properties={eintraege:{type:Array},module:{type:Array},titel:{type:String}},He.styles=[k,h`
     :host { display: block; }
     .k { background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 12px 10px 6px; }
     .e { font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); margin: 2px 6px 6px; }
@@ -844,7 +848,7 @@
       ${e?n`<small>${e.slice(0,160)}</small>`:d}`}};ne.properties={name:{type:String},fehler:{state:!0}},ne.styles=h`
     :host { display: block; }
     small { display: block; margin-top: 8px; font: var(--sw-schrift-klein); color: var(--sw-leise); text-align: center; overflow-wrap: anywhere; }
-  `;c("sw-fehlergrenze",ne);var lr={stufe:"N4.2",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
+  `;c("sw-fehlergrenze",ne);var lr={stufe:"N4.3",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:
