@@ -198,4 +198,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
 | H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
-| N4.4a | 2026.12.3x27 | n2-fenster-a | (Commit folgt) |
+| N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
