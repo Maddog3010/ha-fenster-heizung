@@ -148,4 +148,5 @@ const CSS_N2H = `
 .n2li .l3tiles{display:none}
 .n2ad .n2adk{min-width:0;display:grid;gap:12px}.n2ad .n2adk>.card,.n2ad .n2adk>.stleg{margin:0}.n2ad .n2adst{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.n2ad .n2adst .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .n2so .n2sok{min-width:0}.n2so .n2sok>.sxw{padding:0;margin:0;max-width:none}.n2so .n2sok>.sxw>.card:first-child{margin-top:0}
+.stlv.l2{background:color-mix(in srgb,#818cf8 16%,transparent);color:#a5b4fc}
 `;

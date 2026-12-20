@@ -15,6 +15,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
+from .benutzer import apply_change, clean_user
 from .verlauf import WHO
 from .away_logic import clean_away
 from .backup import SafeStore
@@ -434,6 +435,38 @@ def _general_snapshot(hass: HomeAssistant) -> dict[str, Any]:
     if mgr is None:
         return {"general": clean_general({}), "status": None}
     return {"general": mgr.data, "status": mgr.status()}
+
+
+async def _n2_user_store(hass: HomeAssistant) -> tuple[Any, dict[str, Any]]:
+    store = hass.data.setdefault(DOMAIN, {})
+    if "n2_user" not in store:
+        s = SafeStore(hass, 1, f"{DOMAIN}_n2_user")
+        raw = await s.async_load()
+        store["n2_user_store"] = s
+        store["n2_user"] = raw.get("users", {}) if isinstance(raw, dict) and isinstance(raw.get("users"), dict) else {}
+    return store["n2_user_store"], store["n2_user"]
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/n2_user_get"})
+@websocket_api.async_response
+async def ws_n2_user_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Die Einstellungen der angemeldeten Person (neu = es gibt noch nichts, das Panel lädt dann seine Browser-Werte hoch)."""
+    _s, users = await _n2_user_store(hass)
+    uid = connection.user.id
+    cur = users.get(uid)
+    connection.send_result(msg["id"], {**clean_user(cur), "neu": cur is None})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/n2_user_set", vol.Optional("set"): dict, vol.Optional("remove"): list})
+@websocket_api.async_response
+async def ws_n2_user_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    s, users = await _n2_user_store(hass)
+    uid = connection.user.id
+    new = apply_change(users.get(uid) or {}, msg.get("set"), msg.get("remove"))
+    if users.get(uid) != new:
+        users[uid] = new
+        s.async_delay_save(lambda: {"users": users}, 2)
+    connection.send_result(msg["id"], {**new, "neu": False})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/get_general"})
@@ -3368,6 +3401,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
-        ws_garten_get, ws_garten_save, ws_garten_reset,
+        ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
     ):
         websocket_api.async_register_command(hass, command)

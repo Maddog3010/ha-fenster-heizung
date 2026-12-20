@@ -3,8 +3,8 @@
      Teppich, Pflaster draußen), Türen mit Türblatt und Schwenkbogen, Fenster mit Rahmen und Glas (offen = gelb, aus dem Kontakt),
      Treppen mit Stufen und Laufrichtung, Raumnamen mit Symbol und Fläche in m², Maßketten, Nordpfeil und Maßstab. Drei Stile:
      „Modern“ (dunkel), „Bauplan“ (blau mit weißen Linien) und „Hell“ (Papier). Stil und „Maße“ merkt sich der Browser. */
-  _grStyle() { let s = this._grSty; if (!s) { try { s = localStorage.getItem("fh_gr_style"); } catch (_) { /* privater Modus */ } } return ["modern", "bauplan", "hell", "karte"].includes(s) ? s : "modern"; }
-  _grDimsOn() { if (this._grDim == null) { try { this._grDim = localStorage.getItem("fh_gr_dims") === "1"; } catch (_) { this._grDim = false; } } return this._grDim; }
+  _grStyle() { let s = this._grSty; if (!s) { try { s = swLS.getItem("fh_gr_style"); } catch (_) { /* privater Modus */ } } return ["modern", "bauplan", "hell", "karte"].includes(s) ? s : "modern"; }
+  _grDimsOn() { if (this._grDim == null) { try { this._grDim = swLS.getItem("fh_gr_dims") === "1"; } catch (_) { this._grDim = false; } } return this._grDim; }
   _grTheme(s) {
     return {
       modern: { bg: "#0d1524", grid: "#ffffff0d", gridDot: true, wall: "#d7dee8", wallIn: "#b9c3d1", shadow: true, text: "#f1f5f9", sub: "#94a3b8", leaf: "#e2e8f0", arc: "#64748b", glass: "#7dd3fc", frame: "#e2e8f0", open: "#fbbf24", dim: "#64748b", stair: "#94a3b8", accent: "#2dd4bf",

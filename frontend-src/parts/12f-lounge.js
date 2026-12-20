@@ -22,7 +22,7 @@
   _lgNew() {
     /* nur echte Labs: was inzwischen ein Addon oder fest eingebaut ist (LAB_GONE, z. B. Licht & Lampen), gehört nicht hierher */
     const cat = (this._labCat0 ? this._labCat0() : []).filter((x) => this._labIsEarly(x) && !LAB_GONE.includes(x.id));
-    let seen = 0; try { seen = +localStorage.getItem("fh_lg_seen") || 0; } catch (_) { /* egal */ }
+    let seen = 0; try { seen = +swLS.getItem("fh_lg_seen") || 0; } catch (_) { /* egal */ }
     return { early: cat, fresh: seen ? cat.filter((x) => this._labEarlyTs(x) - 14 * 864e5 > seen).length : 0 };
   }
   _lgRender() {
@@ -39,11 +39,11 @@
     const bar = `<div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>${s.active ? "Sponsor-Lounge" : "Sponsor-Bereich"}</b><span>${this._verTag()}</span></div></div>
         ${this._narrow ? "" : chips}<button class="pillbtn pri" data-act="lgxback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>`;
-    if (this._tm2LgOn(s)) { mainEl.innerHTML = this._tm2LgHtml(s, sw); try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } return; }
+    if (this._tm2LgOn(s)) { mainEl.innerHTML = this._tm2LgHtml(s, sw); try { swLS.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } return; }
     const v2 = !!s.active;
     const desk = v2 && !this._narrow;
     mainEl.innerHTML = `${bar}${v2 && !desk ? this._lgTabs(s) : ""}<div class="wrap"><div class="sxw stow lgw${this._narrow ? " lgn" : ""}${v2 ? " lgv2" : ""}${desk ? " lgdesk" : ""}">${this._narrow && chips ? `<div class="lgchipsn">${chips}</div>` : ""}${desk ? (this._lgErfBesuch(), this._lgEggInit(), this._lgGeraet(), `<div class="lgshell">${this._lgSide(s)}<div class="lgmain">${this._lgIn(s, sw)}</div></div>`) : s.active ? this._lgIn(s, sw) : this._lgOut(s)}${v2 ? "" : foot}</div></div>`;
-    if (s.active) { try { localStorage.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
+    if (s.active) { try { swLS.setItem("fh_lg_seen", String(Date.now())); } catch (_) { /* egal */ } }
   }
   /* Szene für den Kopf der Seite: Haus im Herkunfts-Ring, Flusslinien aus allen Richtungen (immer dunkel, wie im Konzept) */
   _lgScene(gold) {
@@ -103,7 +103,7 @@
   }
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
-    const N = this._lgNums(), hide = (() => { try { return localStorage.getItem("fh_lg_a2") === "1"; } catch (_) { return false; } })(), adm = this._admin();
+    const N = this._lgNums(), hide = (() => { try { return swLS.getItem("fh_lg_a2") === "1"; } catch (_) { return false; } })(), adm = this._admin();
     const nums = [N.rooms && N.gas > 0 ? ["eco", `${num(N.gas, N.gas >= 100 ? 0 : 1)} ${esc(unitOf(N.F))}`, `${esc(N.F.short)} gespart`] : null, N.sv > 0 ? ["euro", `${num(N.sv, N.sv >= 100 ? 0 : 2)} €`, "Vorteil durch Solar"] : null, N.rooms && N.min > 0 ? ["windowOpen", `${num(N.min / 60, 0)} h`, "Pausen beim Lüften"] : null].filter(Boolean);
     const mail = `mailto:${SPN_MAIL}?subject=${encodeURIComponent("Sponsor-Schlüssel Strom & Wärme")}&body=${encodeURIComponent("Hallo, ich habe auf GitHub gesponsert.\nMein GitHub-Name: \nStufe: Sponsor / Sponsor Max\n\nDanke!")}`;
     const hero = `<div class="lghero out"><div class="lghl"><em class="lgchip pk">♥ Strom &amp; Wärme bleibt kostenlos</em><h2>Mit dir wird es schneller besser.</h2><p>Alles, was heute frei ist, bleibt frei. Sponsoren bekommen Extras obendrauf – und bestimmen mit, was als Nächstes kommt.</p>
@@ -135,7 +135,7 @@
     if (this._lg2Act(a, b)) return;
     if (this._s3Act(a, b)) return;
     if (a === "lgxback") { this._loOpen = false; this._render(); return; }
-    if (a === "lgxa2") { try { localStorage.setItem("fh_lg_a2", "1"); } catch (_) { /* egal */ } this._render(); return; }
+    if (a === "lgxa2") { try { swLS.setItem("fh_lg_a2", "1"); } catch (_) { /* egal */ } this._render(); return; }
     if (a === "lgxname") { this._spnPref({ name_head: !this._spnS().saved_prefs.name_head }); return; }
     if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) { this._spnPref({ badge: true, badge_style: k }); this._lgCount("farbe:" + String(k).replace(/[^a-z0-9_]/g, "").slice(0, 12)); } return; }
     if (a === "lgxgo") { const el = this.shadowRoot.getElementById(k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("hzflash"); setTimeout(() => el.classList.remove("hzflash"), 1600); } return; }

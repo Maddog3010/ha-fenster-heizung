@@ -83,7 +83,7 @@
     return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
   /* Max-Cockpit als Reiter in der Modulleiste (je Gerät) */
-  _mxTab() { try { const o = JSON.parse(localStorage.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st", tile: !!o.tile, dock: !!o.dock, head: !!o.head }; } catch (_) { return { on: false, pos: "after:st", tile: false, dock: false, head: false }; } }
+  _mxTab() { try { const o = JSON.parse(swLS.getItem("fh_mxtab") || "{}"); return { on: !!o.on, pos: typeof o.pos === "string" ? o.pos : "after:st", tile: !!o.tile, dock: !!o.dock, head: !!o.head }; } catch (_) { return { on: false, pos: "after:st", tile: false, dock: false, head: false }; } }
   /* Wo das Cockpit erscheint (je Gerät, nur Max und Entwickler): Reiter, Kachel auf der Startseite, Tablet-Dock, Knopf „Max“ im Kopf */
   _mxOk() { return !!(this._lgMax() || this._spnS().state === "dev"); }
   _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
@@ -101,7 +101,7 @@
       <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
       <div class="hzks">${esc(sum)}</div></button>`;
   }
-  _mxTabSet(o) { try { localStorage.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
+  _mxTabSet(o) { try { swLS.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
   _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();

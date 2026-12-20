@@ -1,6 +1,6 @@
   /* ================= Modul 6: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _rbTab() {
-    let t = this._rbT; if (!t) { try { t = localStorage.getItem("fh_rb_tab"); } catch (_) { /* privater Modus */ } }
+    let t = this._rbT; if (!t) { try { t = swLS.getItem("fh_rb_tab"); } catch (_) { /* privater Modus */ } }
     return RB_TABS.some((x) => x[0] === t) ? t : "j";
   }
   _rbSel(k) { const s = (this._rbP || {})[k], n = RB_PINS[k].pins.length; return Number.isInteger(s) && s >= 0 && s < n ? s : 0; }
@@ -22,6 +22,6 @@
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Coming soon …</b><br><span class="mut">Dieses Modul ist in Entwicklung. Der Reiter „Jetzt“ zeigt den echten Sonnenstand. Alles andere sind Entwürfe mit Beispielwerten, Rollläden werden noch nicht gesteuert.</span></div></div>`;
   }
   _rbAct(a, b) {
-    if (a === "rbxtab") { this._rbT = b.dataset.k; try { localStorage.setItem("fh_rb_tab", this._rbT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "rbxtab") { this._rbT = b.dataset.k; try { swLS.setItem("fh_rb_tab", this._rbT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "rbxpin") { this._rbP = { ...(this._rbP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
   }

@@ -129,6 +129,7 @@
   /* ---------------- Aktionen ---------------- */
   _act(a, b) {
     if (a === "fhwahl") { this._n2FhR = b.dataset.k; this._render(); return; }   /* next2 N4.4a: Raum für „Warum gerade so?“ */
+    if (a === "usnow" && this._usAct(a)) return;
     if (a && a.startsWith("n2h") && this._n2HAct && this._n2HAct(a, b)) return;   /* next2 N3.2: Startseite */
     if (a && a.startsWith("n2") && this._n2ZAct && this._n2ZAct(a, (b && b.dataset && b.dataset.k) || "")) { this._mrBell = false; return; }   /* next2: Neuigkeiten aus der Glocke */
     if (a === "stdrok") { this._stDrSave(); return; }
@@ -198,7 +199,7 @@
     else if (a === "sw") this._hass.callService("switch", "toggle", { entity_id: b.dataset.sw });
     else if (a === "edit") { this._edit = true; this._render(); }
     else if (a === "done") { this._edit = false; this._render(); }
-    else if (a === "view") { try { localStorage.setItem("fh_view", b.dataset.k); } catch (_) { /* Speicher gesperrt */ } this._render(); }
+    else if (a === "view") { try { swLS.setItem("fh_view", b.dataset.k); } catch (_) { /* Speicher gesperrt */ } this._render(); }
     else if (a === "plan") this._openPlan(id);
     else if (a === "icon") { this._modal = { type: "icon", id }; this._renderModal(); }
     else if (a === "airsetup") { this._optOpen(id).then(() => { if (this._modal && this._modal.type === "opt") { this._modal.open.add("air"); this._renderModal(); } }); }
@@ -211,7 +212,7 @@
     else if (a === "mvsub") { if (this._modal && this._modal.type === "mver") { this._modal.sub = b.dataset.k || null; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; } }
     else if (a === "fhset") { this._modal = { type: "fh", tab: b.dataset.k || "" }; this._renderModal(); }
     else if (a === "fhtab") { if (this._modal) { this._modal.tab = b.dataset.k; this._pkId = null; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; } }
-    else if (a === "fhsec") { const s = this._fhOpenSet(); s.has(b.dataset.k) ? s.delete(b.dataset.k) : s.add(b.dataset.k); try { localStorage.setItem("fh-open", JSON.stringify([...s])); } catch (_) {} this._renderModal(); }
+    else if (a === "fhsec") { const s = this._fhOpenSet(); s.has(b.dataset.k) ? s.delete(b.dataset.k) : s.add(b.dataset.k); try { swLS.setItem("fh-open", JSON.stringify([...s])); } catch (_) {} this._renderModal(); }
     else if (a === "gen") {
       this._modal = { type: "gen", restore: null, baks: null, bakAsk: null }; this._renderModal();
       const fin = (l) => { if (this._modal && this._modal.type === "gen") { this._modal.baks = l; this._renderModal(); } };
@@ -238,8 +239,8 @@
         .catch(() => this._toast("Das hat nicht geklappt"));
     }
     else if (a === "news") { this._modal = { type: "news" }; this._renderModal(); }
-    else if (a === "updx") { try { localStorage.setItem("fh_upd_skip", this._upd.latest); } catch (_) { /* egal */ } this._render(); this._toast("Hinweis ausgeblendet bis zur nächsten Version"); }
-    else if (a === "skipv") { try { localStorage.setItem("fh_upd_skip", this._upd.latest); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); this._render(); }
+    else if (a === "updx") { try { swLS.setItem("fh_upd_skip", this._upd.latest); } catch (_) { /* egal */ } this._render(); this._toast("Hinweis ausgeblendet bis zur nächsten Version"); }
+    else if (a === "skipv") { try { swLS.setItem("fh_upd_skip", this._upd.latest); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); this._render(); }
     else if (a === "hacs") { this._modal = null; this._renderModal(); this._storeOpen(true); }
     else if (a === "chk") {
       this._toast("Prüfe auf neue Version …");

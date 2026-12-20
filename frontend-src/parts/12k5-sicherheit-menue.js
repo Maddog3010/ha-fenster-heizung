@@ -121,8 +121,8 @@
     if (a === "sfxback") { const V = this._sfV; this._sfV = (V && V.back) || null; this._render(); return true; }
     if (a === "sfxtab") { this._sfV = null; return false; }
     if ((a === "sfxopen" || a === "sfxsecgo") && this._n2SfAn && this._n2SfAn()) { if (a === "sfxsecgo") this._sfSec = k; this._sfV = null; this._sfxLoad(true); this._modal = { type: "sfset" }; this._renderModal(); return true; }   /* next2: Einstellungen im Blatt */
-    if (a === "sfxopen" && this._sfNew()) { this._sfV = null; this._sfT = "se"; try { localStorage.setItem("fh_sf_tab", "se"); } catch (_) { /* privater Modus */ } this._sfxLoad(true); this._render(); return true; }
-    if (a === "sfxsecgo") { this._sfSec = k; this._sfV = null; this._sfT = "se"; try { localStorage.setItem("fh_sf_tab", "se"); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "sfxopen" && this._sfNew()) { this._sfV = null; this._sfT = "se"; try { swLS.setItem("fh_sf_tab", "se"); } catch (_) { /* privater Modus */ } this._sfxLoad(true); this._render(); return true; }
+    if (a === "sfxsecgo") { this._sfSec = k; this._sfV = null; this._sfT = "se"; try { swLS.setItem("fh_sf_tab", "se"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "sfxsec") { this._sfSec = k; this._render(); if (this._modal && this._modal.type === "sfset") this._renderModal(); return true; }
     if (a === "sfxrmdet") { this._sfV = null; return false; }
     if (a === "sfxpick") { const r = (this._sfPkReg || {})[b.dataset.pid]; if (r) this._sfGo({ t: "pick", ...r, back: this._sfV }); return true; }

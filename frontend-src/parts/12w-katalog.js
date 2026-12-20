@@ -32,8 +32,9 @@
       { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
       { id: "modules.gr", t: "Modul 0 Haus & Grundriss", p: "Module", k: "haus grundriss bauplan etage räume modul 0", go: ["mdgo", "gr"] },
       { id: "layout.look", t: "Darstellung", p: "Einstellungen", k: "darstellung akzentfarbe wetter raumsymbole aussehen", go: ["look"] },
-      { id: "layout.zeitraum34", t: "Zeitraum Modul 3 und 4", p: "Darstellung", k: "zeitraum tag woche monat jahr modul 3 4 energie gerätestrom", lv: "dev", go: ["mdsta", "lk"], h: "Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst." },
-      { id: "layout.view", t: "Ansicht der Raumkarten", p: "Darstellung", k: "ansicht kompakt detail raumkarten modul 1", lv: "dev", go: ["mdsta", "lk"], h: "Kompakt oder Detail – umschalten in Modul 1." },
+      { id: "layout.nutzer", t: "Deine Einstellungen", p: "Darstellung", k: "einstellungen abgleich abgleichen geräte favoriten reiter ansichten benutzer konto synchron ipad imac", lv: "usr", go: ["mdsta", "lk"], h: "Favoriten, Reiter und Ansichten sind auf allen deinen Geräten gleich." },
+      { id: "layout.zeitraum34", t: "Zeitraum Modul 3 und 4", p: "Darstellung", k: "zeitraum tag woche monat jahr modul 3 4 energie gerätestrom", lv: "usr", go: ["mdsta", "lk"], h: "Wird für dich auf allen Geräten gemerkt, wenn du ihn im Modul wechselst." },
+      { id: "layout.view", t: "Ansicht der Raumkarten", p: "Darstellung", k: "ansicht kompakt detail raumkarten modul 1", lv: "usr", go: ["mdsta", "lk"], h: "Kompakt oder Detail – umschalten in Modul 1." },
       { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog addons", go: ["mver"] },
       { id: "sponsor", t: "Sponsor-Lounge", p: "Sponsor", k: "sponsor lounge freischalten schlüssel max extras", go: ["spnopen"] },
       // Modul 1
@@ -96,7 +97,7 @@
   }
   _stVal(e) { try { return e.v ? e.v() : ""; } catch (_) { return ""; } }
   _stResults() {
-    const q = this._stQ || "", r = this._stFind(q), mw = this._mwFind(q), lv = (k) => k === "dev" ? `<em class="stlv l3">📱</em>` : `<em class="stlv l1">🏠</em>`;
+    const q = this._stQ || "", r = this._stFind(q), mw = this._mwFind(q), lv = (k) => k === "usr" ? `<em class="stlv l2">👤</em>` : k === "dev" ? `<em class="stlv l3">📱</em>` : `<em class="stlv l1">🏠</em>`;
     const mwc = mw.length ? `<div class="card sxl stcard"><div class="stch">Sensoren im Messwerk <small>· ${mw.length}</small></div>${mw.map((t) => `<button class="sxrow" data-act="mdmwd" data-k="${esc(t.id)}"><span class="sxi">${ic(this._mwIcon(t.g), 18)}</span><span class="sxt"><b>${esc(t.n)}</b><small>${esc(t.ents.map((e) => this._wzName(e)).join(", "))}</small></span>${this._mwChips(t.uses)}<span class="sxg">${ic("chev", 16)}</span></button>`).join("")}</div>` : "";
     if (!r.length && mw.length) return mwc;
     if (!r.length) return `<div class="card stcard"><div class="stck"><span class="stdot in"></span><span class="sxt"><b>Nichts gefunden für „${esc(q)}“</b><small>Versuch es mit einem anderen Wort, zum Beispiel Preis, Batterie, Wetter oder Sommer.</small></span></div></div>`;

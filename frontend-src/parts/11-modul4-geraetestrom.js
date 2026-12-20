@@ -25,7 +25,7 @@
     else if (a === "gsadd") { if (G.devices.length < GS_MAX) { G.devices.push({ id: "g" + Date.now().toString(36), name: "", ent: "", thr: 20, end: 5, typ: "" }); (this._gsOpen = this._gsOpen || new Set()).add(G.devices.length - 1); this._gsTp = G.devices.length - 1; this._mdSave(); this._renderModal(); } }
     else if (a === "gsdel") { G.devices.splice(i, 1); this._pkId = null; this._gsTp = -1; this._gsOpen = new Set([...(this._gsOpen || [])].filter((x) => x !== i).map((x) => (x > i ? x - 1 : x))); this._mdSave(); this._renderModal(); }
     else if (a === "gsnot") { const n = new Set(G.notify); if (n.has(k)) n.delete(k); else n.add(k); G.notify = [...n]; this._mdSave(); this._renderModal(); }
-    else if (a === "gsrange") { if (this._gsRg !== k) { this._gsRg = k; this._gsOff = 0; this._gsTipX = null; try { localStorage.setItem("fh_gs_range", k); } catch (_) { /* Speicher gesperrt */ } } this._render(); }
+    else if (a === "gsrange") { if (this._gsRg !== k) { this._gsRg = k; this._gsOff = 0; this._gsTipX = null; try { swLS.setItem("fh_gs_range", k); } catch (_) { /* Speicher gesperrt */ } } this._render(); }
     else if (a === "gsoff") { const v = Number(k); this._gsOff = v === 0 ? 0 : Math.min(0, (this._gsOff || 0) + v); this._gsTipX = null; this._render(); }
     else if (a === "gspick") {
       const P = this._gsPer(), i = Number(k) || 0, now = new Date();
@@ -142,7 +142,7 @@
       : /wasch/.test(n) ? "wasch" : /trock/.test(n) ? "trockner" : /sp(ü|u)l|geschirr/.test(n) ? "spuel" : /k(ü|u)hl/.test(n) ? "kuehl" : /ofen|herd|koch|backofen/.test(n) ? "ofen" : /pool|pumpe/.test(n) ? "pool" : /pc|computer|rechner|server|nas\b|konsole/.test(n) ? "pc" : /tv|fernseh/.test(n) ? "tv" : /werk|s(ä|a)ge|kompressor/.test(n) ? "werk" : "sonst";
   }
   _gsPer(shift = 0) {
-    if (this._gsRg === undefined) { try { this._gsRg = localStorage.getItem("fh_gs_range") || "day"; } catch (_) { this._gsRg = "day"; } }
+    if (this._gsRg === undefined) { try { this._gsRg = swLS.getItem("fh_gs_range") || "day"; } catch (_) { this._gsRg = "day"; } }
     const rg = GS_RANGES.includes(this._gsRg) ? this._gsRg : "day", o = (this._gsOff || 0) + shift, now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
     let s, e, n, u;
     if (rg === "week") { const wd = (now.getDay() + 6) % 7; s = new Date(y, m, d - wd + 7 * o); e = new Date(y, m, d - wd + 7 * o + 7); n = 7; u = "d"; }

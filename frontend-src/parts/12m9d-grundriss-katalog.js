@@ -2,8 +2,8 @@
      E2  ein Katalog mit Suche, „Zuletzt genutzt“, Favoriten ★ und Kategorien (statt getrennter Listen). Gilt im Werkzeug „Möbel“ und beim Ändern.
          Zuletzt und Favoriten merkt sich jeder Browser (localStorage).
      E5  Spiegeln an der Achse der Auswahl, E6 Ausrichten & Verteilen für mehrere ausgewählte Gegenstände. */
-  _grKatLs(k) { try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch (_) { return []; } }
-  _grKatSv(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) { /* privater Modus */ } }
+  _grKatLs(k) { try { const a = JSON.parse(swLS.getItem(k) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch (_) { return []; } }
+  _grKatSv(k, a) { try { swLS.setItem(k, JSON.stringify(a)); } catch (_) { /* privater Modus */ } }
   _grRecAdd(id) { if (!id) return; this._grKatSv("fh_gr_rec", [id, ...this._grKatLs("fh_gr_rec").filter((x) => x !== id)].slice(0, 8)); }
   _grMobCat(cur, act, onlyOut) {
     const K = this._grMK(), rec = this._grKatLs("fh_gr_rec"), fav = this._grKatLs("fh_gr_fav"), ct = this._grCT || "";

@@ -9,7 +9,7 @@
     this._wbAwBusy = true;
     this._hass.callWS({ type: "fenster_heizung/away_get" }).then((r) => {
       let d = r && r.ok ? { home: r.home, rows: r.rows || [] } : null, old = null;
-      try { old = JSON.parse(localStorage.getItem("fh_away") || "null"); } catch (_) { /* kein Speicher */ }
+      try { old = JSON.parse(swLS.getItem("fh_away") || "null"); } catch (_) { /* kein Speicher */ }
       if (d && !d.rows.length && old && Array.isArray(old.rows) && old.rows.length && this._admin()) { d = { home: old.home || d.home, rows: old.rows }; this._wbAwayD = { ...d, loaded: true }; this._wbAwSave(true); }
       else if (d) this._wbAwayD = { ...d, loaded: true };
     }).catch(() => { /* Server nicht erreichbar: leer lassen */ }).finally(() => { this._wbAwBusy = false; this._render(); });
@@ -17,7 +17,7 @@
   _wbAwSave(migrate) {
     const D = this._wbAwayD;
     this._hass.callWS({ type: "fenster_heizung/away_set", data: { home: D.home, rows: D.rows } }).then((r) => {
-      if (r && r.ok) { this._wbAwayD = { home: r.home, rows: r.rows, loaded: true }; if (migrate) { try { localStorage.removeItem("fh_away"); } catch (_) { /* kein Speicher */ } } this._render(); }
+      if (r && r.ok) { this._wbAwayD = { home: r.home, rows: r.rows, loaded: true }; if (migrate) { try { swLS.removeItem("fh_away"); } catch (_) { /* kein Speicher */ } } this._render(); }
     }).catch(() => { this._toast("Eintrag konnte nicht gespeichert werden"); this._wbAwayD = null; this._render(); });
   }
   _wbAwEur(v) { return `${num(v, 2)} €`; }

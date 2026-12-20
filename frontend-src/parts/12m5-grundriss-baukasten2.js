@@ -5,7 +5,7 @@
      Abstand zur Ecke wird angezeigt, beim Verschieben eines Raums wandern seine Türen und Fenster mit.
      Plan-Check (Räume ohne Tür, Fenster neben der Wand, Überlappungen, ohne Namen/Bereich, kein Ausgang) mit Beheben per Tipp.
      Maßstab messen: zwei Punkte im Plan (z. B. auf dem Bauplan-Foto) und die echte Länge eingeben. Etage kopieren. Tastatur am PC. */
-  _grGridCm() { let v = 25; try { v = Number(localStorage.getItem("fh_gr_grid")) || 25; } catch (_) { /* privater Modus */ } return [5, 10, 25, 50].includes(v) ? v : 25; }
+  _grGridCm() { let v = 25; try { v = Number(swLS.getItem("fh_gr_grid")) || 25; } catch (_) { /* privater Modus */ } return [5, 10, 25, 50].includes(v) ? v : 25; }
   _grStep() { return Math.max(1, (this._grGridCm() * this._sfScale()) / 100); }
   _grHw(i, sc) { return ((i.b || (i.t === "f" ? 90 : i.t === "a" ? 400 : 80)) / 100) * (sc || this._sfScale()) / 2; }
   _grM(px, sc) { return num(px / (sc || this._sfScale()), 2) + " m"; }
@@ -188,7 +188,7 @@
       else if (it) { if (k === "snap") snap(it); this._sfFlId = it.fl; E.sel = it.id; E.tool = "select"; E.multi = []; if (k === "exit") this._toast("Tür wählen und „Außentür“ setzen"); }
       this._modal = null; this._renderModal(); this._render(); return true;
     }
-    if (a === "grxgrid") { const c = Number(k) || ({ 5: 10, 10: 25, 25: 50, 50: 5 })[this._grGridCm()]; try { localStorage.setItem("fh_gr_grid", String(c)); } catch (_) { /* egal */ } this._render(); return true; }
+    if (a === "grxgrid") { const c = Number(k) || ({ 5: 10, 10: 25, 25: 50, 50: 5 })[this._grGridCm()]; try { swLS.setItem("fh_gr_grid", String(c)); } catch (_) { /* egal */ } this._render(); return true; }
     if (!ed) return false;
     const P = ed.plan, cur = P.items.find((x) => x.id === ed.sel);
     if (a === "grxcal") { ed.cal = ed.cal ? null : { p: [] }; ed.sel = ""; ed.tool = "select"; if (ed.cal) this._toast("Tippe auf den Anfang der Strecke"); this._render(); return true; }

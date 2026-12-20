@@ -1,6 +1,6 @@
   /* ================= Modul 15: Termine (ab v0.2 Build 2) und Konzept zum Durchklicken ================= */
   _waTab() {
-    let t = this._waT; if (!t) { try { t = localStorage.getItem("fh_wa_tab"); } catch (_) { /* privater Modus */ } }
+    let t = this._waT; if (!t) { try { t = swLS.getItem("fh_wa_tab"); } catch (_) { /* privater Modus */ } }
     return WA_TABS.some((x) => x[0] === t) ? t : "t";
   }
   _waSel(k) { const s = (this._waP || {})[k], n = WA_PINS[k].pins.length; return Number.isInteger(s) && s >= 0 && s < n ? s : 0; }
@@ -25,7 +25,7 @@
   _waAct(a, b) {
     if (a.startsWith("waxg")) { this._wtGarAct(a, b); return; }
     if (a.startsWith("waxt") && a !== "waxtab") { this._wtAct(a, b); return; }
-    if (a === "waxtab") { this._waT = b.dataset.k; try { localStorage.setItem("fh_wa_tab", this._waT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "waxtab") { this._waT = b.dataset.k; try { swLS.setItem("fh_wa_tab", this._waT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "waxpin") { this._waP = { ...(this._waP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
   }
 
@@ -156,7 +156,7 @@
   }
   _wtGarAct(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
-    if (a === "waxgjump") { if (this._waTab() !== "t") { this._waT = "t"; try { localStorage.setItem("fh_wa_tab", "t"); } catch (_) { /* privater Modus */ } this._render(); } setTimeout(() => { const e = this.shadowRoot.querySelector(".wtg"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
+    if (a === "waxgjump") { if (this._waTab() !== "t") { this._waT = "t"; try { swLS.setItem("fh_wa_tab", "t"); } catch (_) { /* privater Modus */ } this._render(); } setTimeout(() => { const e = this.shadowRoot.querySelector(".wtg"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
     if (a === "waxgall") { this._wtGall = !this._wtGall; this._render(); }
     else if (a === "waxgon") call({ on: true }, (r) => { this._wtGa = { url: r.url, path: r.path }; this._toast("Verbindung eingeschaltet – Adresse unten"); });
     else if (a === "waxgoff") { if (!this._wtGoff) { this._wtGoff = true; this._render(); return; } this._wtGoff = false; call({ on: false }, () => { this._wtGa = null; this._toast("Verbindung aus, Garantien gelöscht"); }); }

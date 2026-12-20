@@ -241,9 +241,9 @@
   }
   _supAct(a, b) {
     const k = b.dataset.k, m = this._modal;
-    if (a === "supopen") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); return; }
-    if (a === "supnewx") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); Object.assign(this._modal, { view: "new", cat: k || "frage", f: {}, edit: "", diagAuto: false }); this._renderModal(); return; }
-    if (a === "suptkhide") { try { localStorage.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._render(); this._toast("Hinweis ausgeblendet"); return; }
+    if (a === "supopen") { try { swLS.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); return; }
+    if (a === "supnewx") { try { swLS.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); Object.assign(this._modal, { view: "new", cat: k || "frage", f: {}, edit: "", diagAuto: false }); this._renderModal(); return; }
+    if (a === "suptkhide") { try { swLS.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._render(); this._toast("Hinweis ausgeblendet"); return; }
     if (a === "supmail") { this._kontaktMail(); return; }
     if (a === "supurl") { const el = this.shadowRoot.querySelector('[data-f="supurl"]'); this._supWS("opts", { url_dev: String((el && el.value) || "").trim() }).then(() => { this._renderModal(); this._toast("Gespeichert"); }).catch(() => this._toast("Das ging nicht")); return; }
     if (!m || m.type !== "sup") return;
@@ -291,7 +291,7 @@
     if (!this._admin() || this._edit) return "";
     const S = this._supS();
     if (!S.ready || (S.tickets || []).length) return "";
-    try { if (localStorage.getItem("fh_tk_info")) return ""; } catch (_) { /* egal */ }
+    try { if (swLS.getItem("fh_tk_info")) return ""; } catch (_) { /* egal */ }
     return `<div class="tkc"><div class="tkch"><span class="tkci">${ic("chat", 22)}</span><b>Neu: Support per Ticket</b><button class="ibtn" data-act="suptkhide" aria-label="Ausblenden">${ic("close", 18)}</button></div>
       <p>Du musst nicht mehr lange tippen: Tippe an, worum es geht, und schreib nur noch ein paar Worte dazu. Die Antwort kommt in dein Ticket, den Verlauf siehst du jederzeit.</p>
       <div class="tkcs">${[["frage", "Frage stellen"], ["fehler", "Fehler melden"], ["wunsch", "Wunsch senden"]].map(([k, t]) => `<button class="tkcb" data-act="supnewx" data-k="${k}"><span>${ic(this._supCat(k)[1], 18)}</span>${t}</button>`).join("")}</div></div>`;

@@ -1,6 +1,6 @@
   /* ================= Modul 13: Konzept zum Durchklicken (In Entwicklung, Coming soon) ================= */
   _btTab() {
-    let t = this._btT; if (!t) { try { t = localStorage.getItem("fh_bt_tab"); } catch (_) { /* privater Modus */ } }
+    let t = this._btT; if (!t) { try { t = swLS.getItem("fh_bt_tab"); } catch (_) { /* privater Modus */ } }
     return BT_TABS.some((x) => x[0] === t) ? t : "j";
   }
   _btSel(k) { const s = (this._btP || {})[k], n = BT_PINS[k].pins.length; return Number.isInteger(s) && s >= 0 && s < n ? s : 0; }
@@ -22,6 +22,6 @@
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Coming soon …</b><br><span class="mut">Dieses Modul ist in Entwicklung. Der Reiter „Jetzt“ zeigt den echten Speicher. Alles andere sind Entwürfe mit Beispielwerten, an der Batterie wird nichts geschaltet.</span></div></div>`;
   }
   _btAct(a, b) {
-    if (a === "btxtab") { this._btT = b.dataset.k; try { localStorage.setItem("fh_bt_tab", this._btT); } catch (_) { /* privater Modus */ } this._render(); }
+    if (a === "btxtab") { this._btT = b.dataset.k; try { swLS.setItem("fh_bt_tab", this._btT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "btxpin") { this._btP = { ...(this._btP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
   }

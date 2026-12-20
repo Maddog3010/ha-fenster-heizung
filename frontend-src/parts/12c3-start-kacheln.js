@@ -138,11 +138,11 @@
       <div class="hzkm">${val}${sz === "l" ? "" : gr}</div>${sz === "l" ? gr : ""}${line ? `<div class="hzks">${line}</div>` : ""}</button>`;
   }
   /* ---------- Hinweise-Zentrale ---------- */
-  _hzLaterMap() { if (!this._hzLM) { try { this._hzLM = JSON.parse(localStorage.getItem("fh_hz_later") || "{}") || {}; } catch (_) { this._hzLM = {}; } } return this._hzLM; }
+  _hzLaterMap() { if (!this._hzLM) { try { this._hzLM = JSON.parse(swLS.getItem("fh_hz_later") || "{}") || {}; } catch (_) { this._hzLM = {}; } } return this._hzLM; }
   _hzLaterSet(k, until) {
     const M = this._hzLaterMap(); if (until) M[k] = until; else delete M[k];
     Object.keys(M).forEach((x) => { if (M[x] < Date.now()) delete M[x]; });
-    try { localStorage.setItem("fh_hz_later", JSON.stringify(M)); } catch (_) { /* Speicher gesperrt */ }
+    try { swLS.setItem("fh_hz_later", JSON.stringify(M)); } catch (_) { /* Speicher gesperrt */ }
   }
   _hzKey(h) { return h.k || `${h.mod || h.blk || "x"}:${String(h.t || "").replace(/<[^>]*>/g, "").replace(/[\d.,]+/g, "#").slice(0, 60)}`; }
   /* Sichtbare Hinweise: ohne die auf „Später“ gestellten. Ein Alarm lässt sich nicht verschieben. */
@@ -181,7 +181,7 @@
     const k = b.dataset.k;
     if (a === "hzlater") { this._modal = { type: "hzlater", k }; this._renderModal(); return true; }
     if (a === "hzlaterset") { this._hzLaterSet(k, Number(b.dataset.t) || 0); this._modal = null; this._renderModal(); this._render(); this._toast("Hinweis kommt später wieder"); return true; }
-    if (a === "hzlaterclr") { this._hzLM = {}; try { localStorage.removeItem("fh_hz_later"); } catch (_) { /* egal */ } this._render(); return true; }
+    if (a === "hzlaterclr") { this._hzLM = {}; try { swLS.removeItem("fh_hz_later"); } catch (_) { /* egal */ } this._render(); return true; }
     if (a === "hzall") { this._hzAll = !this._hzAll; this._render(); return true; }
     if (a === "hzmuin") { this._muxAct("muxinall", { dataset: {} }); return true; }
     if (a === "hzmudone") { this._hzMu().filter((x) => ["out", "today", "soon"].includes(x.state)).forEach((x) => this._muxAct("muxdone", { dataset: { k: x.k } })); return true; }

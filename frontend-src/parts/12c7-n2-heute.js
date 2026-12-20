@@ -10,13 +10,13 @@
   _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
     const D = { l: ["kennzahlen", "plan", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
-    let c = null; try { c = JSON.parse(localStorage.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
+    let c = null; try { c = JSON.parse(swLS.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
     if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
     const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
     alle.forEach((x) => { if (!l.includes(x) && !r.includes(x)) (D.l.includes(x) ? l : r).push(x); });   /* neue Karten nach einem Update */
     return { l, r, aus: Array.isArray(c.aus) ? c.aus.filter((x) => alle.includes(x)) : [] };
   }
-  _n2HKSetze(c) { try { localStorage.setItem("sw_n2_heute", JSON.stringify(c)); } catch (_) { /* egal */ } this._render(); }
+  _n2HKSetze(c) { try { swLS.setItem("sw_n2_heute", JSON.stringify(c)); } catch (_) { /* egal */ } this._render(); }
   /* Tagesplan und Woche: über die Kern-Fähigkeiten, höchstens jede Minute neu */
   _n2Lade(art, tag = 0) {
     const k = art + tag, C = this._n2HD || (this._n2HD = {}), x = C[k];
@@ -138,7 +138,7 @@
   }
   _n2HAct(a, b) {
     if (a === "n2htag") { this._n2HTag = +b.dataset.k || 0; this._render(); return true; }
-    if (a === "n2hreset") { try { localStorage.removeItem("sw_n2_heute"); } catch (_) { /* egal */ } this._render(); return true; }
+    if (a === "n2hreset") { try { swLS.removeItem("sw_n2_heute"); } catch (_) { /* egal */ } this._render(); return true; }
     if (a === "n2hk") {
       const [id, w] = String(b.dataset.k || "").split(":"), K = this._n2HK(), s = K.l.includes(id) ? "l" : "r", L = K[s], i = L.indexOf(id);
       if (w === "auf" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];

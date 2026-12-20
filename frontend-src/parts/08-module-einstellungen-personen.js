@@ -1,7 +1,7 @@
   /* ================= Module (Modul 2: Warmwasser & Zirkulation, weitere Module) ================= */
   _mdState() {
     if (!this._mds) {
-      let act = "fh"; try { act = localStorage.getItem("fh_mod_active") || "fh"; } catch (_) { /* Speicher gesperrt */ }
+      let act = "fh"; try { act = swLS.getItem("fh_mod_active") || "fh"; } catch (_) { /* Speicher gesperrt */ }
       this._mds = { active: act, on: { ww: true, en: true, gs: true, lu: false, rb: false, wp: false, ev: false, wx: false, ga: false, sf: false, pl: false, bt: false, dt: false, wa: false, sp: false, ef: false }, ext: [], ww: JSON.parse(JSON.stringify(WW_DEF)), loaded: false };
     }
     return this._mds;
@@ -14,10 +14,10 @@
       if (r.modules.ev) { const ev = this._mdState().ev = { brand: "", model: "", body: "limousine", color: "blue", ...r.modules.ev }; ev.ent = { soc: "", odo: "", range: "", plug: "", power: "", charging: "", ...(r.modules.ev.ent || {}) }; }
       const en = r.modules.energy, E = this._enState(); E.on = s.on.en !== false;
       if (en) {
-        const has = Object.values(en.ent || {}).some(Boolean); let mig = false; try { mig = localStorage.getItem("fh_energy_mig") === "1"; } catch (_) { /* Speicher gesperrt */ }
+        const has = Object.values(en.ent || {}).some(Boolean); let mig = false; try { mig = swLS.getItem("fh_energy_mig") === "1"; } catch (_) { /* Speicher gesperrt */ }
         if (has || mig) { E.ent = { ...E.ent, ...(en.ent || {}) }; E.sign = en.sign || ""; E.bsign = en.bsign || "charge"; E.bmode = en.bmode === "two" ? "two" : "one"; E.pvn = en.pvn || ""; E.pv2n = en.pv2n || ""; E.batn = en.batn || ""; E.bcap = Number(en.bcap) || 0; E.bats = Array.isArray(en.bats) ? en.bats.map((b) => ({ ...b })) : []; }
-        else if (Object.values(E.ent).some(Boolean) && this._admin()) { try { localStorage.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } this._mdSave(); }
-        else { try { localStorage.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } }
+        else if (Object.values(E.ent).some(Boolean) && this._admin()) { try { swLS.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } this._mdSave(); }
+        else { try { swLS.setItem("fh_energy_mig", "1"); } catch (_) { /* Speicher gesperrt */ } }
       }
     }
     const w = r && r.wasser; if (!w) return;
@@ -52,7 +52,7 @@
   }
   /* Ist dieses Modul gerade zu sehen? Im Tablet-Modus zählt die Tablet-Ansicht (auch das Ruhebild). */
   _mdSees(id) { return this._tmOn && this._tmOn() ? !!this._tmSleep || this._tmV() === id : this._mdActive() === id; }
-  _mdActiveSet(id) { const s = this._mdState(); if (this._mrNote) { this._mrNote(s.active, id); this._mrAllOpen = false; this._mrCard = null; this._mrBell = false; this._mrInfo = false; this._mrMore = false; } s.active = id; this._loOpen = false; try { localStorage.setItem("fh_mod_active", id); } catch (_) { /* Speicher gesperrt */ } }
+  _mdActiveSet(id) { const s = this._mdState(); if (this._mrNote) { this._mrNote(s.active, id); this._mrAllOpen = false; this._mrCard = null; this._mrBell = false; this._mrInfo = false; this._mrMore = false; } s.active = id; this._loOpen = false; try { swLS.setItem("fh_mod_active", id); } catch (_) { /* Speicher gesperrt */ } }
   _mdList() {
     const s = this._mdState(), home = this._hzOn() ? [{ ...MOD_HOME, tag: this._hzGreet() }] : [];
     const rest = [MODS[0], ...(s.on.ww ? [MODS[1]] : []), ...(this._enOn() ? [MODS[2]] : []), ...(s.on.gs !== false ? [MODS[3]] : []), ...MODS.filter((m) => m.beta && s.on[m.id] === true && (!m.sponsor || this._spnS().active)), ...this._adMods()];
@@ -77,7 +77,7 @@
     return Object.values(E).some((v) => v) ? "Eingerichtet" : "";
   }
   _fhOpenSet() {
-    if (!this._fhOpen) { let a = null; try { a = JSON.parse(localStorage.getItem("fh-open") || "null"); } catch (_) {} this._fhOpen = new Set(Array.isArray(a) ? a : [this._pv().sensor ? "sum" : "pv"]); }
+    if (!this._fhOpen) { let a = null; try { a = JSON.parse(swLS.getItem("fh-open") || "null"); } catch (_) {} this._fhOpen = new Set(Array.isArray(a) ? a : [this._pv().sensor ? "sum" : "pv"]); }
     return this._fhOpen;
   }
   /* ---------------- Einstellungen (Stufe 1): Bereiche, Übersicht mit Prüfung, zwei Spalten / Unterseiten ---------------- */
@@ -116,7 +116,7 @@
     const sr = this.shadowRoot, s = this._mdState(), adm = this._admin(), wide = (this.clientWidth || window.innerWidth) >= 760;
     if (adm && !this._stEbk && this._hass) { this._stEbk = { cfg: null }; this._hass.callWS({ type: "fenster_heizung/ebk_get" }).then((r) => { this._stEbk = r || { cfg: null }; if (this._stOpen) this._render(); }).catch(() => {}); }
     const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow st3r" data-act="${act}"${k ? ` data-k="${k}"` : ""}>${this._stIco(icn)}<span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
-    const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
+    const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : k === "usr" ? `<em class="stlv l2" title="Gilt für dich auf allen Geräten">👤 für dich, alle Geräte</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
     const act = MODS.filter((m) => this._stIsOn(m)), off = MODS.filter((m) => !this._stIsOn(m)), dead = this._stDead();
     const labM = [];  // Müllabfuhr und Licht sind seit Phase 3 Addons und stehen mit den anderen Addons in der Liste
     const chk = this._stChecks(), nWarn = chk.filter((x) => x[0] === "wn").length;
@@ -161,10 +161,10 @@
       hs: () => this._hsPage(row, card, lv),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
-      lk: () => `${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
+      lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
       dv: () => `${card(`${row("tablet", `Tablet-Modus ${lv("dev")}`, `${this._tmOn() ? "An" : "Aus"} · PIN, Ruhemodus, Display`, "tmopen")}
-          <div class="sxrow stinfo st3r">${this._stIco("month")}<span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("dev")}</b><small>Wird in diesem Browser gemerkt, wenn du ihn im Modul wechselst</small></span></div>
-          <div class="sxrow stinfo st3r">${this._stIco("grid")}<span class="sxt"><b>Ansicht der Raumkarten ${lv("dev")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
+          <div class="sxrow stinfo st3r">${this._stIco("month")}<span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("usr")}</b><small>Wird für dich auf allen Geräten gemerkt, wenn du ihn im Modul wechselst</small></span></div>
+          <div class="sxrow stinfo st3r">${this._stIco("grid")}<span class="sxt"><b>Ansicht der Raumkarten ${lv("usr")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),

@@ -49,7 +49,7 @@
     });
     return s + `<rect x="0" y="${H0 + H}" width="248" height="14" fill="#06101a" opacity=".55"/></svg>`;
   }
-  _grBigOn() { if (this._grBig == null) { try { this._grBig = localStorage.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
+  _grBigOn() { if (this._grBig == null) { try { this._grBig = swLS.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
   _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false, wl: false, ln: false, sch: false, gd: false, sl: true, ro: false, lu: false, wt: true }); }
   _grPage() {
     const n2 = !!(this._n2GrAn && this._n2GrAn());
@@ -429,9 +429,9 @@
       if (k === "chk") { this._modal = { type: "grxchk" }; this._renderModal(); return true; }
       this._grMenu = ""; this._render(); return true;
     }
-    if (a === "grxlook") { this._grLookV = k === "classic" ? "classic" : "new"; try { localStorage.setItem("fh_gr_look", this._grLookV); } catch (_) { /* privater Modus */ } this._render(); return true; }
-    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell", "karte"].includes(k) ? k : "modern"; try { localStorage.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
-    if (a === "grxdims") { this._grDim = !this._grDimsOn(); try { localStorage.setItem("fh_gr_dims", this._grDim ? "1" : "0"); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxlook") { this._grLookV = k === "classic" ? "classic" : "new"; try { swLS.setItem("fh_gr_look", this._grLookV); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell", "karte"].includes(k) ? k : "modern"; try { swLS.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "grxdims") { this._grDim = !this._grDimsOn(); try { swLS.setItem("fh_gr_dims", this._grDim ? "1" : "0"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxedit") { this._grEdit((b && b.dataset && b.dataset.k) || "gr", (b && b.dataset && b.dataset.t) || ""); return true; }
     if (a === "grxlockgo") { const m = this._modal || {}; this._modal = null; this._renderModal(); this._grEdit(m.from, m.tool, true); return true; }
     if (a === "grxeditgo") { const m = this._modal || {}, s = this._mdState(); s.on.gr = true; this._mdSave(); this._modal = null; this._grEdit(m.from, m.tool); return true; }

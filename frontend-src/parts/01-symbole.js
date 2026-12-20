@@ -1,4 +1,21 @@
 /* Strom & Wärme – Dashboard-Panel 2.0 (ohne externe Abhängigkeiten) */
+/* next2 N5.1: Einstellungen je Benutzer. `swLS` ersetzt localStorage im ganzen Panel: gleiche Aufrufe, aber die Werte, die zur Person gehören
+   (Favoriten, Reiter, Ansichten – Liste SW_SYNC), gehen zusätzlich gebündelt ins Backend und kommen auf jedem Gerät derselben Person an.
+   Geräte-Werte (Tablet-Kennung, zuletzt gelesen, Update überspringen …) bleiben im Browser. */
+const SW_SYNC = /^(sw_n2_[a-z_]+|fh_mr_(fav|hide|recent|off)|fh_gr_(fav|rec|style|look|grid|dims|big)|fh_ef_(size|rng|mob)|fh_gs_range|fh_view|fh_my|fh_collapsed|fh_lg_(erf_intro|rel)|fh_spn_hide|fh_sf_beta)$/;
+const swLS = {
+  _p: { set: {}, remove: new Set() }, _cb: null,
+  getItem(k) { return localStorage.getItem(k); },
+  setItem(k, v) { localStorage.setItem(k, v); if (SW_SYNC.test(k)) { this._p.set[k] = String(v); this._p.remove.delete(k); this._cb && this._cb(); } },
+  removeItem(k) { localStorage.removeItem(k); if (SW_SYNC.test(k)) { delete this._p.set[k]; this._p.remove.add(k); this._cb && this._cb(); } },
+  /* alle abgleichbaren Werte dieses Browsers */
+  snapshot() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SW_SYNC.test(k)) o[k] = localStorage.getItem(k); } } catch (_) { /* gesperrt */ } return o; },
+  /* Werte aus dem Backend einlesen, ohne sie zurückzuschicken; true, wenn sich etwas geändert hat */
+  hydrate(v) { let ch = false; for (const [k, val] of Object.entries(v || {})) { if (!SW_SYNC.test(k)) continue; try { if (localStorage.getItem(k) !== val) { localStorage.setItem(k, val); ch = true; } } catch (_) { /* gesperrt */ } } return ch; },
+  /* wartende Änderungen holen und leeren */
+  take() { const o = { set: this._p.set, remove: [...this._p.remove] }; this._p = { set: {}, remove: new Set() }; return o; },
+  back(o) { Object.assign(this._p.set, o.set, this._p.set); o.remove.forEach((k) => { if (!(k in this._p.set)) this._p.remove.add(k); }); },
+};
 const ICONS = {
   poll: '<path d="M4 20V11M10 20V4M16 20v-6M2 20h20"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',

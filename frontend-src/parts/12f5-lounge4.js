@@ -50,7 +50,7 @@
       const got = D.liste.filter((e) => e.kat === ki && e.s > 0).length, all = D.liste.filter((e) => e.kat === ki).length;
       return `<div class="lgt" style="--c:${col}"><h4>${esc(kn)} <small class="mut">${got} von ${all}</small></h4><div class="lgerl">${L.map((e) => this._lgErfRow(e)).join("")}</div></div>`;
     }).join("");
-    const intro = (() => { let seen = ""; try { seen = localStorage.getItem("fh_lg_erf_intro") || ""; } catch (_) { /* egal */ } if (!seen && !this._modal) { setTimeout(() => { if (!this._modal && this._loOpen && this._lgPg() === "erfolge") { this._modal = { type: "lgerfintro" }; this._renderModal(); } }, 400); } return ""; })();
+    const intro = (() => { let seen = ""; try { seen = swLS.getItem("fh_lg_erf_intro") || ""; } catch (_) { /* egal */ } if (!seen && !this._modal) { setTimeout(() => { if (!this._modal && this._loOpen && this._lgPg() === "erfolge") { this._modal = { type: "lgerfintro" }; this._renderModal(); } }, 400); } return ""; })();
     return `${head}${this._lgRgCard()}${neu}${bon}${ch}${vitr}${this._lgRaetselBereich(D)}${this._lgGeheimCard(D)}<div class="lgt" style="--c:#fbbf24"><h4>Alle Erfolge <small class="mut">${D.messbar} von ${D.gesamt} werden schon gemessen</small></h4>${filt}<small class="lgwn" style="margin:0">Gezählt wird ab ${esc(D.start ? this._spnDate(D.start) : "heute")} aus deinen eigenen Daten – nichts wird gesendet.</small></div>${cats}${intro}`;
   }
   /* kleine Erklär-Popups: Einführung beim ersten Besuch und Erklärung je Erfolg */
@@ -74,7 +74,7 @@
     if (this._lgRgAct(a, b)) return true;
     if (a === "lgxerf") { this._modal = { type: "lgerf", id: k }; this._renderModal(); return true; }
     if (a === "lgxerff") { this._lgEF = k; this._render(); return true; }
-    if (a === "lgxerfok") { try { localStorage.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }
+    if (a === "lgxerfok") { try { swLS.setItem("fh_lg_erf_intro", "1"); } catch (_) { /* egal */ } this._modal = null; this._renderModal(); return true; }
     if (a === "lgxvit") {
       const cur = ((this._spnS().saved_prefs || {}).vitrine || []).slice(), i = cur.indexOf(k);
       if (i >= 0) cur.splice(i, 1); else if (cur.length >= 6) { this._toast("Die Vitrine hat sechs Plätze"); return true; } else cur.push(k);

@@ -72,7 +72,7 @@
   }
   /* Beta-Hinweis als schmale Zeile, bis zur nächsten Version weggetippt */
   _sfBetaLine() {
-    let seen = ""; try { seen = localStorage.getItem("fh_sf_beta") || ""; } catch (_) { /* privater Modus */ }
+    let seen = ""; try { seen = swLS.getItem("fh_sf_beta") || ""; } catch (_) { /* privater Modus */ }
     if (seen === (this._ver || "-")) return "";
     return `<div class="sfbeta"><span>Beta · ersetzt keine zertifizierte Anlage · <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler melden</a></span><button class="ibtn" data-act="sfxbeta" aria-label="Hinweis ausblenden">${ic("close", 14)}</button></div>`;
   }
@@ -253,7 +253,7 @@
       return true;
     }
     if (a === "sfxold") { this._sfxPatch((c) => { c.ui = { old: !(c.ui && c.ui.old) }; }); return true; }
-    if (a === "sfxbeta") { try { localStorage.setItem("fh_sf_beta", this._ver || "-"); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "sfxbeta") { try { swLS.setItem("fh_sf_beta", this._ver || "-"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "sfxscroll") { const el = (this.shadowRoot || this).querySelector(".sfmel"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); return true; }
     if (a === "sfxeditdet" && this._modal && this._modal.type === "sfdet") this._modal = null, this._renderModal();
     return this._sfxNewOld(a, b);

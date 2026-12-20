@@ -26,8 +26,8 @@
     this._efL = null;  /* der Rechner meldet die neuen Kacheln gleich selbst */
     return this._hass.callWS({ type: "fenster_heizung/ef_set", cfg }).then((r) => { this._efxD = r; }).catch(() => this._toast("Das hat nicht geklappt"));
   }
-  _efTab() { if (!this._efT) { try { this._efT = localStorage.getItem("fh_ef_tab") === "strom" ? "strom" : "now"; } catch (e) { this._efT = "now"; } } return this._efT; }
-  _efSize() { if (!this._efS) { try { this._efS = localStorage.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }
+  _efTab() { if (!this._efT) { try { this._efT = swLS.getItem("fh_ef_tab") === "strom" ? "strom" : "now"; } catch (e) { this._efT = "now"; } } return this._efT; }
+  _efSize() { if (!this._efS) { try { this._efS = swLS.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }
   _efxSp() { return !!this._spnS().active; }
   _efxCfg() { const c = this._efxCfgRaw(); if (c && c.nodes && !c.__s) { Object.keys(c.nodes).forEach((p) => Object.defineProperty(c.nodes[p], "_p", { value: p, enumerable: false, configurable: true })); Object.defineProperty(c, "__s", { value: 1, enumerable: false, configurable: true }); } return c; }
   _efxCfgRaw() { return (this._efxD && this._efxD.cfg) || { hero: { show: true }, banner: "band", theme: "nacht", shape: "kachel", mobile: "fluss", hub: { on: true, name: "Haus", image: "hd:house", color: "", ring: true, top: "", bottom: "", left: "", right: "", top_label: "", bottom_label: "", left_label: "", right_label: "", calc: "total", chips: [] }, nodes: {} }; }
@@ -532,14 +532,14 @@
       c.nodes = { top_1: mk("top_1", { name: "PV Dach", image: "hd:pvRoof", flow: "supply" }), left_1: mk("left_1", { name: "Netz", image: "hd:grid", flow: "split", color: "#a78bfa" }), left_2: mk("left_2", { name: "Steckdose", image: "hd:plug", flow: "consume", color: "#f97316" }), right_1: mk("right_1", { name: "Auto", image: "hd:car", flow: "consume", color: "#f472b6" }), bottom: mk("bottom", { name: "Akku", image: "hd:battery", flow: "both" }) };
       this._efxPut(c).then(() => { this._render(); this._toast("Beispiel-Kacheln angelegt, jetzt Entitäten zuordnen"); this._modal = { type: "efxmgr" }; this._renderModal(); }); return;
     }
-    if (a === "efxtab") { this._efT = b.dataset.v === "strom" ? "strom" : "now"; try { localStorage.setItem("fh_ef_tab", this._efT); } catch (e) { /* egal */ } this._render(); return; }
-    if (a === "efxsize") { const o = ["auto", "klein", "mittel", "gross"]; this._efS = o[(o.indexOf(this._efSize()) + 1) % 4]; try { localStorage.setItem("fh_ef_size", this._efS); } catch (e) { /* egal */ } this._render(); return; }
+    if (a === "efxtab") { this._efT = b.dataset.v === "strom" ? "strom" : "now"; try { swLS.setItem("fh_ef_tab", this._efT); } catch (e) { /* egal */ } this._render(); return; }
+    if (a === "efxsize") { const o = ["auto", "klein", "mittel", "gross"]; this._efS = o[(o.indexOf(this._efSize()) + 1) % 4]; try { swLS.setItem("fh_ef_size", this._efS); } catch (e) { /* egal */ } this._render(); return; }
     if (a === "efxback") { this._modal = { type: "efxmgr" }; this._renderModal(); return; }
     if (a === "efxkeep") { const c = this._efxClone(); c.keep_old = !c.keep_old; this._efxPut(c).then(() => { this._renderModal(); this._render(); this._toast(c.keep_old ? "Alte Symbole werden angezeigt" : "HD-Bilder werden angezeigt"); }); return; }
     if (a === "efxshare") { this._efxShare(); return; }
     if (a === "efxfix") { const c = this._efxClone(), n = c.nodes[k]; if (!n) return; n.invert = !n.invert; this._efxPut(c).then(() => { this._render(); this._toast(`Vorzeichen bei „${n.name}“ umgekehrt`); }); return; }
     if (a === "efxhaus") { this._efxHausApply(); return; }
-    if (a === "efxrng") { this._efPr = { range: k, off: 0 }; this._efSel = null; try { localStorage.setItem("fh_ef_rng", k); } catch (_) { /* egal */ } this._render(); return; }
+    if (a === "efxrng") { this._efPr = { range: k, off: 0 }; this._efSel = null; try { swLS.setItem("fh_ef_rng", k); } catch (_) { /* egal */ } this._render(); return; }
     if (a === "efxoff") { const P = this._efP(); P.off = Math.min(0, P.off + Number(k)); this._efSel = null; this._render(); return; }
     if (a === "efxsel") { this._efSel = this._efSel === Number(k) ? null : Number(k); this._render(); return; }
     if (a === "efxtpl") { this._efxTpl(k); return; }
@@ -553,11 +553,11 @@
     if (a === "efxmsrc") { const m = this._modal; if (m && m.type === "efxedit") { m.draft.mode_src = k; this._renderModal(); } return; }
     if (a === "efxmm") { const m = this._modal; if (m && m.type === "efxedit") { const [o, mk] = String(k).split("\u0001"); m.draft.mode_map = m.draft.mode_map || {}; if (mk) m.draft.mode_map[o] = mk; else delete m.draft.mode_map[o]; this._renderModal(); } return; }
     if (a === "efxgrpdel") { const m = this._modal; if (m && m.type === "efxedit") { m.draft.group = (m.draft.group || []).filter((x) => x !== k); this._renderModal(); } return; }
-    if (a === "efxmob") { const o = ["fluss", "raster", "brett"]; const v = o[(o.indexOf(this._efMob()) + 1) % 3]; try { localStorage.setItem("fh_ef_mob", v); } catch (_) { /* egal */ } this._render(); return; }
+    if (a === "efxmob") { const o = ["fluss", "raster", "brett"]; const v = o[(o.indexOf(this._efMob()) + 1) % 3]; try { swLS.setItem("fh_ef_mob", v); } catch (_) { /* egal */ } this._render(); return; }
     if (a === "efxall") { this._efAll = !this._efAll; this._render(); return; }
     if (["efxbanner", "efxtheme", "efxshape", "efxmobd"].includes(a)) {
       const c = this._efxClone(), f = { efxbanner: "banner", efxtheme: "theme", efxshape: "shape", efxmobd: "mobile" }[a]; c[f] = k;
-      if (a === "efxmobd") { try { localStorage.removeItem("fh_ef_mob"); } catch (_) { /* egal */ } }
+      if (a === "efxmobd") { try { swLS.removeItem("fh_ef_mob"); } catch (_) { /* egal */ } }
       this._efxPut(c).then(() => { this._renderModal(); this._render(); }); return;
     }
     if (a === "efnmv") { const [p, t] = String(k).split("|"); if (p && t && p !== t) this._efxMove(p, t); return; }

@@ -8,8 +8,8 @@
   _gaR1(v) { return gaRd(v); }
   _gaF(v) { return gaFm(v); }
   _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot && this._gaSaved.plot.pts ? gaPlotMk(this._gaSaved.plot.pts) : GA_PLOT0); }
-  _gaPrefGet(k, d) { try { const v = window.localStorage.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
-  _gaPrefSet(k, v) { try { window.localStorage.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }
+  _gaPrefGet(k, d) { try { const v = window.swLS.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
+  _gaPrefSet(k, v) { try { window.swLS.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }
   _gaGridChoice() { if (this._gaGridV === undefined) this._gaGridV = this._gaPrefGet("grid", "auto"); return this._gaGridV; }
   _gaOn(k) { if (this["_gaT_" + k] === undefined) this["_gaT_" + k] = this._gaPrefGet(k, "1") !== "0"; return this["_gaT_" + k]; }
   _gaZ() { return (this._gaV && this._gaV.z) || 1; }

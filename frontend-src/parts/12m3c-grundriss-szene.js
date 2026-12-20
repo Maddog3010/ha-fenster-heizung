@@ -5,7 +5,7 @@
      A2 eine Kopfleiste: Etagen, Ansicht ▾, Bearbeiten und ⋯ (die Reiter kommen in das ⋯-Menü) – dieselbe Leiste wie auf dem Handy, jetzt in jeder Breite.
      A6 Ebenen als wischbare Leiste über dem Plan.
      Schalter „Wie bisher“ in Einstellungen (pro Browser). Nur Darstellung – Daten und Plan bleiben unberührt. */
-  _grLook() { if (this._grLookV == null) { try { this._grLookV = localStorage.getItem("fh_gr_look") === "classic" ? "classic" : "new"; } catch (_) { this._grLookV = "new"; } } return this._grLookV; }
+  _grLook() { if (this._grLookV == null) { try { this._grLookV = swLS.getItem("fh_gr_look") === "classic" ? "classic" : "new"; } catch (_) { this._grLookV = "new"; } } return this._grLookV; }
   _grLookNew() { return this._grLook() !== "classic" && !this._grTv; }
   /* Kennzahlen aus Home Assistant: offene Fenster (alle Räume von Modul 1), Lampen an (Modul 18) */
   _grLive() {

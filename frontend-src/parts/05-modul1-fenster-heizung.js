@@ -1,11 +1,11 @@
-  _setCollapsed(set) { try { localStorage.setItem("fh_collapsed", JSON.stringify([...set])); } catch (_) { /* Speicher gesperrt */ } }
+  _setCollapsed(set) { try { swLS.setItem("fh_collapsed", JSON.stringify([...set])); } catch (_) { /* Speicher gesperrt */ } }
   _updBanner() {
     const u = this._upd, g = this._gen || {};
     if (!this._admin() || !u || g.updates === false || !vgt(u.latest, this._ver)) return "";
-    try { if (localStorage.getItem("fh_upd_skip") === u.latest) return ""; } catch (_) { /* egal */ }
+    try { if (swLS.getItem("fh_upd_skip") === u.latest) return ""; } catch (_) { /* egal */ }
     return `<div class="upd">${ic("bell", 22)}<div><b>Neue Version ${esc(u.latest)} verfügbar</b><span>Installiert ist ${esc(this._ver)}${u.date ? " · veröffentlicht am " + esc(new Date(u.date + "T12:00:00").toLocaleDateString("de-DE")) : ""}</span>${this._spnLine()}</div><button class="lnk" data-act="news">Das ist neu</button><button class="ibtn" data-act="updx" aria-label="Ausblenden">${ic("close", 18)}</button></div>`;
   }
-  _view() { try { const v = localStorage.getItem("fh_view"); return v === "compact" ? "compact" : v === "plan" && this._rkOn() ? "plan" : "detail"; } catch (_) { return "detail"; } }
+  _view() { try { const v = swLS.getItem("fh_view"); return v === "compact" ? "compact" : v === "plan" && this._rkOn() ? "plan" : "detail"; } catch (_) { return "detail"; } }
   _viewBar() {
     const v = this._view();
     return `<div class="vbar"><button class="myb ${this._my().on ? "on" : ""}" data-act="my">${ic("user", 15)}Meine Ansicht</button><div class="vseg" role="group" aria-label="Ansicht der Raumkarten">${[["compact", "list", "Kompakt"], ["detail", "grid", "Detail"], ...(this._rkOn() ? [["plan", "home", "Grundriss"]] : [])].map(([k, i, l]) => `<button class="${v === k ? "sel" : ""}" data-act="view" data-k="${k}" aria-pressed="${v === k}">${ic(i, 16)}${l}</button>`).join("")}</div></div>`;

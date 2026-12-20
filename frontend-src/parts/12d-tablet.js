@@ -3,8 +3,8 @@
      Was zum Gerät gehört (an/aus, Kennung) liegt im Browser, alles andere pro Tablet im Home Assistant (tablet.py). */
   _tmId() {
     try {
-      let i = localStorage.getItem("fh_tm_id");
-      if (!/^[a-z0-9]{6,20}$/.test(i || "")) { i = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join(""); localStorage.setItem("fh_tm_id", i); }
+      let i = swLS.getItem("fh_tm_id");
+      if (!/^[a-z0-9]{6,20}$/.test(i || "")) { i = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join(""); swLS.setItem("fh_tm_id", i); }
       return i;
     } catch (_) { return this._tmMem || (this._tmMem = Math.random().toString(36).slice(2, 10).padEnd(8, "x")); }
   }
@@ -17,11 +17,11 @@
   _tmMode() {
     if (!this._tmUrl) {
       this._tmUrl = true;
-      try { const q = new URLSearchParams(location.search).get("tablet"); if (q === "1" || q === "0") localStorage.setItem("fh_tm_mode", q === "1" ? "on" : "off"); } catch (_) { /* kein Zugriff */ }
+      try { const q = new URLSearchParams(location.search).get("tablet"); if (q === "1" || q === "0") swLS.setItem("fh_tm_mode", q === "1" ? "on" : "off"); } catch (_) { /* kein Zugriff */ }
     }
-    try { const m = localStorage.getItem("fh_tm_mode"); return m === "on" || m === "auto" ? m : "off"; } catch (_) { return "off"; }
+    try { const m = swLS.getItem("fh_tm_mode"); return m === "on" || m === "auto" ? m : "off"; } catch (_) { return "off"; }
   }
-  _tmModeSet(m) { try { localStorage.setItem("fh_tm_mode", m); } catch (_) { /* privater Modus */ } this._tmSleep = false; this._tmLast = Date.now(); }
+  _tmModeSet(m) { try { swLS.setItem("fh_tm_mode", m); } catch (_) { /* privater Modus */ } this._tmSleep = false; this._tmLast = Date.now(); }
   _tmOn() { const m = this._tmMode(); return m === "on" || (m === "auto" && this._tmTouch() && window.innerWidth >= 600); }
   _tmMe() { const id = this._tmId(), t = ((this._tm && this._tm.tablets) || []).find((x) => x.id === id); return t || { id, name: "Tablet", has_pin: false, cfg: {} }; }
   _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
@@ -134,7 +134,7 @@
   /* Hinweis und Knopf in der normalen Ansicht */
   _tmBtn() { return window.innerWidth >= 600 ? `<button class="pillbtn" data-act="tmopen" aria-label="Tablet-Modus">${ic("tablet", 16)}<span class="bl">Tablet-Modus</span></button>` : ""; }
   _tmHint() {
-    let no = false; try { no = localStorage.getItem("fh_tm_nohint") === "1"; } catch (_) { /* egal */ }
+    let no = false; try { no = swLS.getItem("fh_tm_nohint") === "1"; } catch (_) { /* egal */ }
     if (no || this._tmHintHide || this._tmMode() !== "off" || !this._tmTouch() || window.innerWidth < 600) return "";
     return `<div class="tmbn">${ic("tablet", 26)}<div class="tmbt"><b>Dieses Gerät sieht aus wie ein Tablet.</b><span>Tablet-Modus einschalten? Große Bedienflächen, untere Leiste, Ruhemodus.</span></div><button class="pillbtn pri" data-act="tmstart">Einschalten</button><button class="pillbtn" data-act="tmno">Nicht mehr fragen</button></div>`;
   }
@@ -192,7 +192,7 @@
     else if (a === "tmlock") { this._tmPin = ""; this._tmPinThen = ""; this._tm2Back = null; const me = this._tmMe(); if (me.has_pin) this._tmPinOpen("unlock"); else this._tmPinOpen("new"); }
     else if (a === "tmopen") { this._modal = { type: "tmnorm" }; this._renderModal(); if (this._admin()) this._tmAdminList(); }
     else if (a === "tmstart") this._tmStartNow();
-    else if (a === "tmno") { try { localStorage.setItem("fh_tm_nohint", "1"); } catch (_) { /* egal */ } this._tmHintHide = true; this._render(); }
+    else if (a === "tmno") { try { swLS.setItem("fh_tm_nohint", "1"); } catch (_) { /* egal */ } this._tmHintHide = true; this._render(); }
     else if (a === "tmkey") {
       if (!m || m.type !== "tmpin") return; if (k === "back") m.buf = m.buf.slice(0, -1); else if (m.buf.length < 6) m.buf += k;
       m.err = m.buf.length ? "" : m.err; this._renderModal(); if (m.buf.length === 6) this._tmKeyDone();

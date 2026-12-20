@@ -3,7 +3,7 @@
      E2 Verbraucher mit Solar-Anteil. Rechnung aus der Langzeitstatistik der Kachel-Entitäten (Stunden-Mittelwerte der
         Leistung, im Jahr Tages-Mittelwerte), gleiche Regeln wie das Fluss-Bild: Einspeisung und Akku-Laden zuerst vom Solar.
      Zeitraum Tag · Woche · Monat · Jahr mit ‹ › wie in Modul 3. Kein Sankey (gefiel nicht). */
-  _efP() { if (!this._efPr) { let r = "day"; try { r = localStorage.getItem("fh_ef_rng") || "day"; } catch (_) { /* egal */ } this._efPr = { range: ["day", "week", "month", "year"].includes(r) ? r : "day", off: 0 }; } return this._efPr; }
+  _efP() { if (!this._efPr) { let r = "day"; try { r = swLS.getItem("fh_ef_rng") || "day"; } catch (_) { /* egal */ } this._efPr = { range: ["day", "week", "month", "year"].includes(r) ? r : "day", off: 0 }; } return this._efPr; }
   _efPer(P) {
     const now = new Date(), o = P.off, y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
     let s, e, n, u;

@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N5.1 – Einstellungen je Benutzer (2026.12.3x42)
+- Deine Ansichten und Favoriten (Raumkarten-Ansicht, Zeitraum, Favoriten, Reiter, Größen) werden jetzt je Benutzer im Server gespeichert und auf allen deinen Geräten gleich gehalten. Geräte-Dinge (Tablet-Wand, Update-Hinweise) bleiben im Browser.
+- Neuer Speicher `n2_user` mit den Befehlen `n2_user_get` und `n2_user_set`; beim ersten Start werden die Werte des Browsers übernommen, danach gilt der Server.
+- Einstellungen → Darstellung: Karte „Deine Einstellungen“ mit „Jetzt abgleichen“; neue Kennzeichnung 👤 „für dich, alle Geräte“.
+
 ### N4.16 – Seiten außerhalb der Module in der Schablone (2026.12.3x41)
 - Store, Labs, Personen & Standort und Sponsor-Lounge bekommen die Seitenhülle: Kopf mit Lage-Satz und Bilanz (Store: Dienste, Verbunden, Noch offen; Labs: Funktionen, Eingeschaltet, Nur Anzeige, Schaltet Geräte; Personen: Personen, Zu Hause, Unterwegs, iCloud). Inhalt und Knöpfe der Kopfzeile (Fertig, Anzeige) bleiben wie bisher.
 - Das Max-Cockpit hat keine eigene Seite: Es steckt als Reiter in der Lounge und in der Tablet-Wand. Tablet-Wand und „Optik: wie bisher“ unverändert.

@@ -29,7 +29,7 @@
   /* Neu für dich als Zeitleiste: Versionen mit Kanal und Freigabe-Datum je Stufe; „Neu“ gilt je Gerät */
   _lgZeit(s) {
     const tier = s.tier, REL_ = this._lgRelFor(tier), key = "fh_lg_rel";
-    let seen = ""; try { seen = localStorage.getItem(key) || ""; } catch (_) { /* egal */ }
+    let seen = ""; try { seen = swLS.getItem(key) || ""; } catch (_) { /* egal */ }
     const si = seen ? REL_.findIndex((r) => r.v === seen) : -1, kanal = (v) => (/n\d+$/.test(v) ? "next" : /b\d+$/.test(v) ? "beta" : "stable");
     const add = (d, n) => { try { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return d; } };
     const rows = REL_.slice(0, 10).map((r, i) => {
@@ -38,7 +38,7 @@
       const dd = (() => { try { return new Date(r.d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }); } catch (_) { return r.d; } })();
       return `<div class="lgzt${fresh ? " fresh" : ""}" style="--c:${col}">${this._tm2LgFlag ? this._tm2WaDisc(k === "next" ? "crown" : k === "beta" ? "beta" : "road", 40) : "<i></i>"}<div><b>${esc(r.v)}${fresh ? ` <em>Neu</em>` : ""}</b><small>${dd} · ${who}</small><span>${(r.t || []).slice(0, 2).map((t) => esc(t)).join(" · ")}</span></div></div>`;
     }).join("");
-    if (REL_[0]) { clearTimeout(this._lgRelT); this._lgRelT = setTimeout(() => { try { localStorage.setItem(key, REL_[0].v); } catch (_) { /* egal */ } }, 4000); }
+    if (REL_[0]) { clearTimeout(this._lgRelT); this._lgRelT = setTimeout(() => { try { swLS.setItem(key, REL_[0].v); } catch (_) { /* egal */ } }, 4000); }
     return `<div class="lgt lgzl" style="--c:#38bdf8"><h4>Zeitleiste</h4>${rows || `<div class="mut sm">Noch keine Einträge.</div>`}</div>`;
   }
   /* ---- Bilder: SVG -> PNG + kleines Vorschaubild, speichern in „Meine Bilder“ (Ordner /config/strom_waerme/bilder) ---- */

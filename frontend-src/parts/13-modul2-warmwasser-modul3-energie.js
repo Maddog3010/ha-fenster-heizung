@@ -431,13 +431,13 @@
   /* v1.1: Zeitraum Tag, Woche, Monat, Jahr nach Kalender, Blättern mit ‹ ›, Vergleich zur Vorperiode */
   _enState() {
     if (!this._ens) {
-      let s = {}; try { s = JSON.parse(localStorage.getItem("fh_energy") || "{}") || {}; } catch (_) { /* Speicher gesperrt */ }
+      let s = {}; try { s = JSON.parse(swLS.getItem("fh_energy") || "{}") || {}; } catch (_) { /* Speicher gesperrt */ }
       const d = JSON.parse(JSON.stringify(EN_DEF));
       this._ens = { ...d, range: EN_RANGES.includes(s.range) ? s.range : "day", off: 0, ring: s.ring === "now" ? "now" : "aut", cmp: s.cmp === "off" ? "off" : "prev", hl: "", ent: { ...d.ent, ...(s.ent || {}) }, sign: s.sign || "", bsign: s.bsign || "charge", bmode: s.bmode === "two" ? "two" : "one", pvn: "", pv2n: "" };
     }
     return this._ens;
   }
-  _enSave(cfg) { const E = this._ens; try { localStorage.setItem("fh_energy", JSON.stringify({ range: E.range, ring: E.ring, cmp: E.cmp })); } catch (_) { /* Speicher gesperrt */ } if (cfg && this._admin()) this._mdSave(); }
+  _enSave(cfg) { const E = this._ens; try { swLS.setItem("fh_energy", JSON.stringify({ range: E.range, ring: E.ring, cmp: E.cmp })); } catch (_) { /* Speicher gesperrt */ } if (cfg && this._admin()) this._mdSave(); }
   _enOn() { return this._enState().on !== false; }
   _enGrid() { const E = this._enState(), p = this._pv(); return { ent: E.ent.grid || p.sensor || "", sign: E.sign || p.sign || "export" }; }  /* seit Stufe 2 schreibt das Haus beide Stellen gleich */
   _enConfigured() { return !!(this._enState().ent.pv && this._enGrid().ent); }

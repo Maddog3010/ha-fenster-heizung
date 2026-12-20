@@ -4,10 +4,10 @@
      Nicht im Tablet-Modus (eigene Leiste) und nicht auf dem Handy. „Leiste wie bisher“ steht in der Übersicht. Es wird nichts geschaltet. */
   static MR_CAT = { gr: "haus", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
   static MR_CATS = { haus: ["Haus", "#2fd4b8"], energie: ["Energie", "#8f86ff"], mobil: ["Mobil", "#ff7ab8"], draussen: ["Draußen", "#8be05a"], sicher: ["Sicherheit", "#ff6b5e"], mehr: ["Mehr", "#5cc8ff"] };
-  _mrOff() { try { return localStorage.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
+  _mrOff() { try { return swLS.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
   _mrOn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
-  _mrGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return Array.isArray(v) ? v : d; } catch (_) { return d; } }
-  _mrSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* Speicher gesperrt */ } }
+  _mrGet(k, d) { try { const v = JSON.parse(swLS.getItem(k) || "null"); return Array.isArray(v) ? v : d; } catch (_) { return d; } }
+  _mrSet(k, v) { try { swLS.setItem(k, JSON.stringify(v)); } catch (_) { /* Speicher gesperrt */ } }
   _mrFavs(ids) { return this._mrGet("fh_mr_fav", ["en", "ev", "fh"]).filter((x) => ids.includes(x)).slice(0, 3); }
   _mrNote(prev, next) {
     if (!prev || prev === "st" || prev === next) return;
@@ -226,8 +226,8 @@
     if (a === "mdrhide") { const k = b.dataset.k; this._mrCard = null; this._mrSet("fh_mr_hide", [...this._mrHidden().filter((x) => x !== k), k]); this._render(); return true; }
     if (a === "mdrshow") { this._mrSet("fh_mr_hide", []); this._render(); return true; }
     if (a === "mdrfmv") { this._mrMove(b.dataset.k, +b.dataset.d || 0); return true; }
-    if (a === "mdroff") { try { localStorage.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
-    if (a === "mdron") { try { localStorage.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
+    if (a === "mdroff") { try { swLS.setItem("fh_mr_off", "1"); } catch (_) { /* Speicher gesperrt */ } this._mrAllOpen = false; this._render(); return true; }
+    if (a === "mdron") { try { swLS.removeItem("fh_mr_off"); } catch (_) { /* Speicher gesperrt */ } this._render(); return true; }
     return false;
   }
   _mrPanel(list, a) {

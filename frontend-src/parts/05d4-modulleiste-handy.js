@@ -4,7 +4,7 @@
      „⋯“ öffnet eine Kachelfläche mit allen übrigen Kopf-Knöpfen (Einstellungen, Sponsor, Labs, Store, Support, E-Mail …).
      Nicht im Tablet-Modus und nicht, wenn „Leiste wie bisher“ gewählt ist. Es wird nichts geschaltet. */
   _mrMob() { return vnext(this._ver) && !!this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
-  _mrTabGet(favN) { let t = ""; try { t = localStorage.getItem("fh_mr_tab") || ""; } catch (_) { /* Speicher gesperrt */ } return ["fav", "rec", "all"].includes(t) ? t : favN ? "fav" : "all"; }
+  _mrTabGet(favN) { let t = ""; try { t = swLS.getItem("fh_mr_tab") || ""; } catch (_) { /* Speicher gesperrt */ } return ["fav", "rec", "all"].includes(t) ? t : favN ? "fav" : "all"; }
   _mrMobBar() {
     const all = this._mdList(), a = this._mdActive(), hid = this._mrHidden(), full = all.filter((m) => !m.start), list = full.filter((m) => !hid.includes(m.id) || m.id === a), ids = list.map((m) => m.id);
     if (!list.length) return "";
@@ -37,7 +37,7 @@
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="${u}g" x1="0" x2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset=".62" stop-color="#fb923c"/><stop offset="1" stop-color="#f87171"/></linearGradient><linearGradient id="${u}l" x1="0" x2="1"><stop offset="0" stop-color="#fbbf24" stop-opacity="0"/><stop offset="1" stop-color="#fbbf24" stop-opacity=".9"/></linearGradient><linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="#f87171" stop-opacity=".9"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/></linearGradient></defs><rect x="0" y="${h / 2 - .5}" width="${w * .17}" height="1" fill="url(#${u}l)"/><rect x="${w * .83}" y="${h / 2 - .5}" width="${w * .17}" height="1" fill="url(#${u}r)"/><text x="${w / 2}" y="${fs}" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="600" font-size="${fs}" letter-spacing="${(fs * .29).toFixed(1)}" fill="url(#${u}g)" fill-opacity=".55" stroke="url(#${u}g)" stroke-width=".4">STROM <tspan font-weight="300">&amp;</tspan> WÄRME</text></svg>`;
   }
   _mrMobAct(a, b) {
-    if (a === "mdrtab") { try { localStorage.setItem("fh_mr_tab", b.dataset.v || "all"); } catch (_) { /* Speicher gesperrt */ } this._mrCt = null; this._mrSL = 0; this._render(); return true; }
+    if (a === "mdrtab") { try { swLS.setItem("fh_mr_tab", b.dataset.v || "all"); } catch (_) { /* Speicher gesperrt */ } this._mrCt = null; this._mrSL = 0; this._render(); return true; }
     if (a === "mdrmore") { this._mrMore = !this._mrMore; this._mrBell = false; this._mrInfo = false; this._mrCard = null; this._render(); return true; }
     return false;
   }

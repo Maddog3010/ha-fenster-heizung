@@ -26,10 +26,10 @@
   }
   _wbxQuickCard() { return `<div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${this._wbxParts().quick}</div>`; }
   _wbSecS() {
-    if (!this._wbSecO) { let v = {}; try { v = JSON.parse(localStorage.getItem("fh_wbsec") || "{}") || {}; } catch (e) { v = {}; } this._wbSecO = v && typeof v === "object" ? v : {}; }
+    if (!this._wbSecO) { let v = {}; try { v = JSON.parse(swLS.getItem("fh_wbsec") || "{}") || {}; } catch (e) { v = {}; } this._wbSecO = v && typeof v === "object" ? v : {}; }
     return this._wbSecO;
   }
-  _wbSecSave() { try { localStorage.setItem("fh_wbsec", JSON.stringify(this._wbSecO || {})); } catch (e) { /* ohne Speicher */ } }
+  _wbSecSave() { try { swLS.setItem("fh_wbsec", JSON.stringify(this._wbSecO || {})); } catch (e) { /* ohne Speicher */ } }
   _wbSec(key, ico, title, sum, body, warn) {
     const o = !!this._wbSecS()[key];
     return `<div class="card ocard wsec ${o ? "open" : ""}"><button data-act="wbsec" data-k="${key}" aria-expanded="${o}">${ic(ico, 20)}<span class="wst"><b>${title}${warn ? `<em class="wdot" title="Braucht Aufmerksamkeit">!</em>` : ""}</b><span>${sum}</span></span><span class="wch">${ic("chev", 18)}</span></button>${o ? `<div class="wbody">${body}</div>` : ""}</div>`;

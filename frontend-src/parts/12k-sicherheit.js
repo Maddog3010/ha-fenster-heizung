@@ -1,5 +1,5 @@
   /* Modul 11 (Beta): Reiter Übersicht, Grundriss (Baukasten), Wartung und Einstellungen. Daten und Meldungen kommen aus sicherheit.py. */
-  _sfTab() { let t = this._sfT; if (!t) { try { t = localStorage.getItem("fh_sf_tab"); } catch (_) { /* privater Modus */ } } return ["ov", "me", "pl", "wa", "se"].includes(t) ? t : "ov"; }
+  _sfTab() { let t = this._sfT; if (!t) { try { t = swLS.getItem("fh_sf_tab"); } catch (_) { /* privater Modus */ } } return ["ov", "me", "pl", "wa", "se"].includes(t) ? t : "ov"; }
   _sfMon(s) { return /^\d{4}-\d{2}$/.test(s || "") ? s.slice(5) + "/" + s.slice(0, 4) : ""; }
   _sfDur(d) { d = Math.max(0, Math.round(d)); return d < 14 ? `${d} ${d === 1 ? "Tag" : "Tagen"}` : d < 70 ? `${Math.round(d / 7)} Wochen` : d < 700 ? `${Math.round(d / 30)} Monate` : `${num(d / 365, 1)} Jahre`; }
   _sfDate(iso) { const t = iso ? new Date(iso) : null; return t && isFinite(t) ? t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "nie"; }
@@ -294,7 +294,7 @@
     const k = b.dataset.k, s = Number(b.dataset.s), ed = this._sfEd;
     const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     if (a === "sfxtab" && k === "se" && this._n2SfAn && this._n2SfAn()) { this._sfxLoad(true); this._modal = { type: "sfset" }; this._renderModal(); return true; }
-    if (a === "sfxtab") { this._sfT = k; try { localStorage.setItem("fh_sf_tab", k); } catch (_) { /* privater Modus */ } this._render(); return true; }
+    if (a === "sfxtab") { this._sfT = k; try { swLS.setItem("fh_sf_tab", k); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "sfxfl") { this._sfFlId = k; if (ed) ed.sel = ""; this._render(); return true; }
     if (a === "sfxedit") { this._grEdit("sf"); return true; }   /* Modul 0 Build 3: der Baukasten liegt in Modul 0 */
     if (a === "sfxcancel") { this._sfEd = null; if (ed && ed.host === "gr") this._grEditDone(ed, false); else this._render(); return true; }
