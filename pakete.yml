@@ -2310,3 +2310,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 1 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-fenster-b
+    name: "next2 – Fenster & Heizung (Modul 1) in der Schablone, Teil b: Heizer-Bericht und Luftentfeuchter als eigene Karten"
+    art: umbau
+    modul: "1"
+    kanal: next2
+    versionen: [2026.12.3x28]
+    commits:
+      next2: ["166cd498"]
+    braucht: [n2-fenster-a]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt fehlen Heizer-Bericht und Entfeuchter-Karte auf der neuen Modul-1-Seite."
