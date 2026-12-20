@@ -286,5 +286,6 @@
     if (t === "stat") { const st = this._evStatNew(); return `${head}${st}${this._evAwIn ? "" : this._wbAwaySec()}`; }
     if (t === "veh") return `${head}${this._rfCard(false)}`;
     if (t === "set") return `${head}${this._wbCard(d, "set")}`;
+    if (this._n2EvJa && this._n2EvJa()) return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5a: Register Laden in der Schablone */
     return `${head}${this._evBand(d)}${this._evSurplus(d)}${this._evTiles(d)}<div class="evcols"><div>${this._evModes(d)}${this._evToday()}</div><div>${this._evWhy()}</div></div>`;
   }

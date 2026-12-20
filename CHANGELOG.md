@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.5a – Elektroauto & Wallbox (Modul 8), Teil a: Register Laden in der Schablone (2026.12.3x29)
+- Kopf mit Lage-Satz („ID.4 lädt mit Sonne, 54 % → Ziel 80 %, fertig ca. 13:32 Uhr“), Register Laden · Planung · Statistik · Fahrzeuge · Einstellungen rechts im Kopf; der alte Fahrzeug-Banner entfällt.
+- Bilanz: Ladestand mit Ziel, Ladeleistung mit Phasen und Sonnenanteil, heute geladen (Sonne, Kosten), Reichweite.
+- Hauptbild: Ladeband, Überschuss für die Wallbox, „Wie soll geladen werden?“ (Modi, Wer lädt gerade, Schnellstart); darunter Heute und „Warum gerade so?“. Seitenspalte: Fahrzeug mit Status, „Verbunden mit“, Hinweis (z. B. § 14a).
+- Planung, Statistik, Fahrzeuge und Einstellungen bleiben bis N4.5b wie bisher; Tablet- und Anpassen-Modus sowie Seiten ohne Wallbox unverändert.
+
 ### N4.4b – Fenster & Heizung (Modul 1), Teil b: Heizer-Bericht und Luftentfeuchter (2026.12.3x28)
 - Neue Karte „Heizer-Bericht · 7 Tage“: Summe in kWh mit PV-Anteil, Säulen je Tag (PV-Überschuss und Netz), je Raum die heutige Heizenergie mit „Tagesbericht ›“; „Alle Räume ›“ öffnet den Gesamtbericht.
 - Neue Karte „Luftentfeuchter · N“: alle Geräte mit Standort, Tank, „Warum?“ und den bisherigen Tasten.

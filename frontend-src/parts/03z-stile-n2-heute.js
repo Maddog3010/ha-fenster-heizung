@@ -120,4 +120,9 @@ const CSS_N2H = `
 .n2fhmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .n2fhm{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:12px;background:rgba(148,163,184,.08);border-left:3px solid var(--a)}
 .n2fhm b{font-size:13px}.n2fhmv{font-size:18px;font-weight:700}.n2fhm em{font-style:normal;font-size:11.5px;color:var(--a)}
+
+.n2ev .n2evc{display:flex;flex-direction:column;gap:10px}.n2ev .n2evc svg{width:100%;height:auto;max-height:150px}
+.n2ev .evtabs{margin:0}.n2ev .n2evk>.card{margin:0}
+.n2ev>[slot=steuerung]{min-width:0;max-width:100%}.n2ev>[slot=steuerung] .evtabs{max-width:100%}
+@media(max-width:700px){.n2ev>[slot=steuerung]{width:calc(100vw - 32px);max-width:calc(100vw - 32px);overflow:hidden}.n2ev>[slot=steuerung] .evtabs{overflow-x:auto}}
 `;
