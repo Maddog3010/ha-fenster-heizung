@@ -167,3 +167,72 @@ def test_laden_schlaegt_fehl_dann_klare_fehlermeldung(browser):
     msg = pg.evaluate("() => { try { el._n2HwAussen(); return ''; } catch (e) { return String(e.message); } }")
     assert "Nachladen fehlgeschlagen" in msg
     ctx.close()
+
+
+# ---------------------------------------------------------------- Stile im Paket, Kern-Stile, Update (N6.1c)
+def test_stile_stehen_im_paket():
+    p = (FE / "panel.js").read_text(encoding="utf-8")
+    m = (FE / "lazy" / _liste()["methoden"]).read_text(encoding="utf-8")
+    assert "const CSS_MAIN = `" not in p and 'let CSS_MAIN = "";' in p
+    assert m.startswith("CSS_") and "CSS_MAIN = `" in m
+
+
+@pytest.mark.parametrize("geraet", ["imac", "ipad", "iphone"])
+def test_start_braucht_paket_nicht(browser, geraet):
+    """Kern-Methoden und Kern-Stile reichen für die Startseite. Schlägt das fehl: python3 frontend-src/kern_messen.py ausführen."""
+    ctx, pg, fehler = U.neue_seite(browser, geraet, init="window.__swKeinVorladen = true")
+    pg.evaluate("() => el._render()")
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden") is False
+    assert fehler == []
+    ctx.close()
+
+
+@pytest.mark.parametrize("geraet", ["imac", "iphone"])
+def test_kern_stile_vollstaendig(browser, geraet):
+    """Jede Stilregel, die beim Start ein Element trifft, steht in den Kern-Stilen (sonst: kern_messen.py ausführen)."""
+    sys.path.insert(0, str(FE.parent.parent.parent / "frontend-src"))
+    import kern_messen as K
+    ctx, pg, fehler = U.neue_seite(browser, geraet)
+    pg.evaluate("() => { swMethodenSync(); el._render(); }")
+    pg.wait_for_timeout(500)
+    gebraucht = pg.evaluate(K.STILE)
+    kern = set(json.loads((FE.parent.parent.parent / "frontend-src" / "kern-stile.json").read_text(encoding="utf-8")))
+    fehlt = [r for r in gebraucht if r not in kern]
+    assert fehlt == [], f"{len(fehlt)} Regeln fehlen, z. B. {fehlt[:2]}"
+    ctx.close()
+
+
+def test_startseite_sieht_vor_und_nach_dem_paket_gleich_aus(browser):
+    from PIL import Image, ImageChops
+    import io
+    ctx, pg, fehler = U.neue_seite(browser, "iphone", init="window.__swKeinVorladen = true")
+    pg.wait_for_timeout(600)
+    a = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+    pg.evaluate("() => swMethodenSync()")
+    pg.wait_for_timeout(400)
+    b = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+    d = ImageChops.difference(a, b)
+    assert sum(1 for px in d.get_flattened_data() if max(px) > 40) < 50
+    ctx.close()
+
+
+def test_paket_fehlt_nach_update_laedt_einmal_neu(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")
+    pg.route("http://sw.test/fenster_heizung_static/lazy/methoden*", lambda r: r.fulfill(status=404, body=""))
+    ladungen = []
+    pg.on("framenavigated", lambda f: ladungen.append(f.url) if f == pg.main_frame else None)
+    pg.evaluate("() => { try { swMethodenSync(); } catch (e) { /* erwartet */ } }")
+    pg.wait_for_timeout(1500)
+    assert len(ladungen) == 1                                   # genau einmal neu geladen
+    ver = json.loads((FE.parent / "manifest.json").read_text(encoding="utf-8"))["version"]
+    assert pg.evaluate("() => sessionStorage.getItem('fh_lazy_reload')") == ver
+    ctx.close()
+
+
+def test_platzhalter_fuer_reload_methoden_nicht_noetig():
+    """Was bei fehlendem Paket laufen muss, steht immer im Kern."""
+    b = _bau()
+    assert {"_lazyWarte", "_lazyFehlt", "_cssAlles"} <= b.KERN_FEST
+    namen = _liste.__globals__["re"].search(r'SW_LAZY_METHODEN = "(.*?)"', (b.ROOT / "parts" / "01a-nachladen-liste.js").read_text(encoding="utf-8")).group(1).split(",")
+    assert not {"_lazyWarte", "_lazyFehlt", "_cssAlles"} & set(namen)

@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.1c – Nachladen: Stile im Paket, Neuladen nach Update (2026.12.3x50)
+- Die Stile stehen jetzt im Methoden-Paket. `panel.js` bringt nur die 314 Regeln mit, die die Startseite braucht (`frontend-src/kern-stile.json`, ebenfalls von `kern_messen.py` gemessen). Sobald das Paket da ist, werden die Stile ergänzt. Die Startseite sieht vorher und nachher pixelgleich aus.
+- Neu: Findet eine offene Seite nach einem Update ihr altes Nachladepaket nicht mehr, lädt sie einmal von selbst neu (nie mitten in einer Eingabe).
+- Start gesamt: `panel.js` 1,10 MB roh, 0,32 MB gepackt (vor N6.1: 5,69 MB / 1,50 MB). Das Ziel 0,2 MB folgt mit der schlankeren Startseite in N6.2.
+
 ### N6.1b – Nachladen: Methoden-Paket (2026.12.3x49)
 - Die Oberfläche startet jetzt mit nur den Methoden, die beim Start laufen (353 von 2799, Liste in `frontend-src/kern-methoden.json`). Alle anderen stehen im Nachladepaket `lazy/methoden.<Hash>.js` und werden kurz nach dem Start im Leerlauf geladen.
 - Sicherheitsnetz: Ruft der Code früher eine noch nicht geladene Methode auf, holt ein Platzhalter das Paket sofort und führt die Methode aus. Die Seite zeigt nie einen Fehler; schlägt das Laden ganz fehl, kommt die Meldung „Nachladen fehlgeschlagen“.

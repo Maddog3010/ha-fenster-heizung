@@ -1,14 +1,20 @@
   /* Alle Stile in der Reihenfolge der Teile; Nachladepakete (Tablet) fehlen, bis sie geladen sind */
   _cssAlles() {
-    return `${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}`;
+    return `${swLazyDa("methoden") ? "" : CSS_KERN}${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}`;
   }
   /* true: Das Tablet-Paket wird gerade geladen, der Aufbau folgt danach von selbst */
   _lazyWarte() {
+    if (!this._lzH) {
+      this._lzH = () => { const st = this.shadowRoot && this.shadowRoot.querySelector("style"); if (st) st.textContent = this._cssAlles(); };
+      this._lzF = () => this._lazyFehlt();
+      window.addEventListener("sw-lazy", this._lzH);
+      window.addEventListener("sw-lazy-fehlt", this._lzF);
+    }
     let w = false;
-    try { w = this._tmOn() && !swLazyDa("tablet"); } catch (_) { /* Konfiguration noch nicht da */ }
+    try { w = this._tmOn() && !(swLazyDa("tablet") && swLazyDa("methoden")); } catch (_) { /* Konfiguration noch nicht da */ }
     if (!w) return false;
     if (!this._lazyL) {
-      this._lazyL = swLazy("tablet").then(() => {
+      this._lazyL = Promise.all([swLazy("tablet"), swMethoden()]).then(() => {
         this._lazyL = null;
         const st = this.shadowRoot && this.shadowRoot.querySelector("style");
         if (st) st.textContent = this._cssAlles();
@@ -16,6 +22,15 @@
       }, () => { setTimeout(() => { this._lazyL = null; this._render(); }, 5000); });
     }
     return true;
+  }
+  /* Nachladepaket fehlt (404): Die Seite stammt von vor einem Update. Einmal je Version neu laden, nie mitten in einer Eingabe. */
+  _lazyFehlt(n = 0) {
+    let done = ""; try { done = sessionStorage.getItem("fh_lazy_reload") || ""; } catch (_) { return; }
+    if (done === FE_VER || n > 30) return;
+    const ae = this.shadowRoot && this.shadowRoot.activeElement;
+    if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) { setTimeout(() => this._lazyFehlt(n + 1), 20000); return; }
+    try { sessionStorage.setItem("fh_lazy_reload", FE_VER); } catch (_) { return; }
+    location.reload();
   }
   _build() {
     const sr = this.shadowRoot;

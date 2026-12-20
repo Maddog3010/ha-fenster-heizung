@@ -15,6 +15,16 @@ import umgebung as U  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 AUS = ROOT / "kern-methoden.json"
+AUS_STILE = ROOT / "kern-stile.json"
+# Stilregeln, die beim Start ein Element treffen (Zustände wie :hover zählen mit, damit Knöpfe gleich richtig aussehen)
+STILE = r"""() => { const ss = el.shadowRoot.querySelector('style').sheet, out = [];
+ const trifft = (sel) => sel.split(',').some((s) => { s = s.replace(/::?(before|after|placeholder|-webkit-[\w-]+|-moz-[\w-]+|selection|hover|focus-visible|focus-within|focus|active|checked|disabled|enabled|first-child|last-child|first-of-type|last-of-type|empty|visited|link)(\([^)]*\))?/g, '').trim();
+   if (!s || /^(:host|:root|\*|html|body)/.test(s)) return true; try { return !!el.shadowRoot.querySelector(s); } catch (e) { return true; } });
+ const walk = (rules, pre) => { for (const r of rules) {
+   if (r.selectorText !== undefined) { if (trifft(r.selectorText)) out.push(pre ? pre + '{' + r.cssText + '}' : r.cssText); }
+   else if (r.cssRules && r.conditionText !== undefined) walk(r.cssRules, r.cssText.slice(0, r.cssText.indexOf('{')).trim());
+   else out.push(r.cssText); } };
+ walk(ss.cssRules, ''); return out; }"""
 INIT = """(() => { window.__called = new Set(); const wrap = (P) => { for (const k of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, k);
   if (k === 'constructor' || typeof d.value !== 'function') continue; const f = d.value;
   Object.defineProperty(P, k, {...d, value: function (...a) { window.__called.add(k); return f.apply(this, a); }}); } };
@@ -34,9 +44,18 @@ def main() -> None:
             pg.evaluate("() => { el._render(); }"); pg.wait_for_timeout(600)
             names |= set(pg.evaluate("() => [...window.__called]"))
             ctx.close()
+        stile: list[str] = []
+        for g in ("imac", "ipad", "iphone"):
+            ctx, pg, _ = U.neue_seite(b, g)
+            pg.evaluate("() => { swMethodenSync(); el._render(); }"); pg.wait_for_timeout(600)
+            for r in pg.evaluate(STILE):
+                if r not in stile:
+                    stile.append(r)
+            ctx.close()
         b.close()
     AUS.write_text(json.dumps(sorted(names), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-    print(f"{len(names)} Kern-Methoden nach {AUS.name} geschrieben")
+    AUS_STILE.write_text(json.dumps(stile, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    print(f"{len(names)} Kern-Methoden nach {AUS.name}, {len(stile)} Stilregeln nach {AUS_STILE.name} geschrieben")
 
 
 if __name__ == "__main__":

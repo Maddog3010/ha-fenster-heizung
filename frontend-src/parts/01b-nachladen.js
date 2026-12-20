@@ -23,16 +23,19 @@ function swMethoden() {
   if (swLazyDa("methoden")) return Promise.resolve();
   if (_swMethodenP) return _swMethodenP;
   return (_swMethodenP = fetch(SW_LAZY_BASE + SW_LAZY.methoden).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-    .then((c) => { if (!swLazyDa("methoden")) swLazyEval(c, "lazy/" + SW_LAZY.methoden); }, (e) => { _swMethodenP = null; throw e; }));
+    .then((c) => { if (!swLazyDa("methoden")) { swLazyEval(c, "lazy/" + SW_LAZY.methoden); swLazyMeldung("sw-lazy"); } }, (e) => { _swMethodenP = null; if (/HTTP 404/.test(String(e && e.message))) swLazyMeldung("sw-lazy-fehlt"); throw e; }));
 }
 function swMethodenSync() {
   if (swLazyDa("methoden")) return;
   const x = new XMLHttpRequest();
   x.open("GET", SW_LAZY_BASE + SW_LAZY.methoden, false);
   x.send();
-  if (x.status !== 200) throw new Error("Nachladen fehlgeschlagen: methoden (HTTP " + x.status + ")");
+  if (x.status !== 200) { if (x.status === 404) swLazyMeldung("sw-lazy-fehlt"); throw new Error("Nachladen fehlgeschlagen: methoden (HTTP " + x.status + ")"); }
   swLazyEval(x.responseText, "lazy/" + SW_LAZY.methoden);
+  swLazyMeldung("sw-lazy");
 }
+/* sw-lazy: Paket ist da (Stile ergänzen). sw-lazy-fehlt: Paket gibt es nicht mehr – meist läuft noch die Seite von vor einem Update. */
+function swLazyMeldung(n) { try { window.dispatchEvent(new Event(n)); } catch (_) { /* egal */ } }
 (function () {
   if (globalThis.__swKeinVorladen) return;
   const los = () => { swMethoden().catch(() => setTimeout(los, 5000)); };

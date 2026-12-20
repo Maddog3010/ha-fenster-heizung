@@ -131,13 +131,18 @@ def lazy_dateien(methoden: bytes | None = None) -> dict[str, tuple[str, bytes]]:
 
 def lazy_part(lz: dict[str, tuple[str, bytes]], namen: list[str]) -> bytes:
     m = json.dumps({g: n for g, (n, _) in lz.items()}, separators=(",", ":"))
+    kern_css = "\n".join(json.loads(KERN_STILE.read_text(encoding="utf-8"))) if KERN_STILE.exists() else ""
     return ("/* Automatisch von frontend-src/build.py erzeugt: Namen der Nachladepakete (frontend/lazy) und der ausgelagerten Methoden. Nicht von Hand ändern. */\n"
             f"const SW_LAZY = {m};\n"
-            f"const SW_LAZY_METHODEN = {json.dumps(','.join(namen), ensure_ascii=False)}.split(\",\");\n").encode("utf-8")
+            f"const SW_LAZY_METHODEN = {json.dumps(','.join(namen), ensure_ascii=False)}.split(\",\");\n"
+            f"const CSS_KERN = {json.dumps(kern_css, ensure_ascii=False)};\n").encode("utf-8")
 
 
 LAZY_PART = ROOT / "parts" / "01a-nachladen-liste.js"
-KERN = ROOT / "kern-methoden.json"          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
+KERN_STILE = ROOT / "kern-stile.json"     # Stilregeln, die die Startseite braucht (ebenfalls von kern_messen.py)
+CSS_RE = re.compile(r"^const (CSS_\w+) = `([^`]*)`;[ \t]*$", re.M)
+KERN = ROOT / "kern-methoden.json"
+KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
 KLASSE = ("04", "05", "06", "07", "08", "09", "10", "11", "12", "13")   # Teile, die zusammen die Klasse der Oberfläche bilden
 CLASS_NAME = "FensterHeizungPanel"
 
@@ -159,10 +164,31 @@ def zerlegen(klasse_text: str) -> dict:
     return json.loads(r.stdout)
 
 
-def methoden_paket(klasse_text: str) -> tuple[str, str, list[str]]:
+def stile_teilen(teile: list[pathlib.Path]) -> tuple[dict[str, bytes], str]:
+    """Reine Stil-Konstanten (const CSS_X = `…`; ohne ${…}) wandern ins Methoden-Paket. In panel.js bleibt `let CSS_X = "";`,
+    beim Laden des Pakets bekommen sie ihren Text. Rückgabe: (Teil -> neuer Inhalt, Zuweisungen fürs Paket)."""
+    neu: dict[str, bytes] = {}
+    zuw: list[str] = []
+    for p in teile:
+        if not p.name.startswith("03"):
+            continue
+        s = p.read_text(encoding="utf-8")
+
+        def raus(m: re.Match) -> str:
+            if "${" in m.group(2):
+                return m.group(0)
+            zuw.append(f"{m.group(1)} = `{m.group(2)}`;\n")
+            return f'let {m.group(1)} = "";'
+        s2 = CSS_RE.sub(raus, s)
+        if s2 != s:
+            neu[p.name] = s2.encode("utf-8")
+    return neu, "".join(zuw)
+
+
+def methoden_paket(klasse_text: str, zuweisungen: str = "") -> tuple[str, str, list[str]]:
     """(Kern der Klasse, Nachladepaket, Namen der ausgelagerten Methoden). Im Kern bleiben alles außer gewöhnlichen
     Methoden (Konstruktor, get/set, static, Felder) und die Methoden aus kern-methoden.json."""
-    kern = set(json.loads(KERN.read_text(encoding="utf-8")))
+    kern = set(json.loads(KERN.read_text(encoding="utf-8"))) | KERN_FEST
     z = zerlegen(klasse_text)
     bleibt, geht, namen = [], [], []
     for m in z["mitglieder"]:
@@ -173,7 +199,7 @@ def methoden_paket(klasse_text: str) -> tuple[str, str, list[str]]:
     if len(set(namen)) != len(namen):
         sys.exit("Methodenname kommt doppelt vor: " + ", ".join(sorted({n for n in namen if namen.count(n) > 1})))
     kern_text = z["kopf"] + "".join(bleibt) + z["ende"]
-    paket = ("(function (C) {\n  const L = class {" + "".join(geht) + "\n  };\n"
+    paket = (zuweisungen + "(function (C) {\n  const L = class {" + "".join(geht) + "\n  };\n"
              "  const P = C.prototype, Q = L.prototype;\n"
              "  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== \"constructor\") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }\n"
              f"}})({CLASS_NAME});\n")
@@ -193,7 +219,8 @@ def build() -> bytes:
     vor = [p for p in alle if p.name[:2] < "04" or p.name == LAZY_PART.name]
     reg = [p for p in alle if p.name[:2] in KLASSE]
     nach = [p for p in alle if p not in vor and p not in reg]
-    kern_text, paket, namen = methoden_paket("".join(p.read_text(encoding="utf-8") for p in reg))
+    stile, zuw = stile_teilen(vor)
+    kern_text, paket, namen = methoden_paket("".join(p.read_text(encoding="utf-8") for p in reg), zuw)
     lz = lazy_dateien(paket.encode("utf-8"))
     lp = lazy_part(lz, namen)
     if "--check" not in sys.argv:
@@ -212,7 +239,7 @@ def build() -> bytes:
                 sys.exit(f"lazy/{n} fehlt oder ist veraltet. Bitte build.py ausführen.")
         if {a.name for a in LAZY_DIR.glob("*.js")} != {n for n, _ in lz.values()}:
             sys.exit("lazy/ enthält veraltete Dateien. Bitte build.py ausführen.")
-    return b"".join(p.read_bytes() for p in vor) + kern_text.encode("utf-8") + b"".join(p.read_bytes() for p in nach)
+    return b"".join(stile.get(p.name) or p.read_bytes() for p in vor) + kern_text.encode("utf-8") + b"".join(p.read_bytes() for p in nach)
 
 STAMP = ROOT.parent / "custom_components" / "fenster_heizung" / "_rtcache.py"
 
