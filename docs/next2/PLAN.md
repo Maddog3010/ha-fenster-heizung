@@ -1,0 +1,215 @@
+# Plan next2 – Neuaufbau Strom & Wärme
+
+Stand 19.12.2026 · Grundlage: Konzept „Was next wirklich neu macht“ und Plan next2 (2. Fassung, PDF).
+Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt dran ist, und hakt ihn nach dem Push ab.
+
+## Spielregeln
+
+- Zweig `next2`, abgezweigt von next 2026.12.3n51 (`d9b76aa`). main, beta und next laufen weiter.
+- Kein Release, keine Tags auf next2, bis alles fertig ist. Erster Release in N6.6 als Vorabversion für Sponsor Max – zugleich der erste Test durch Maddog3010.
+- Getestet wird bis dahin nur automatisch: Python-Tests, Bild-Tests (iPhone, iPad, Fire-Tablet, iMac; hell/dunkel), WebKit.
+- next bekommt weiter Fehlerbehebungen und neue Funktionen. next2 holt sie etwa wöchentlich und vor jeder Modul-Welle per Sync-Schritt (Paket `n2-sync-…`). Neue Funktion in einem schon umgebauten Modul → Nachbau-Schritt „N4.x+“.
+- Versionen intern: `2026.12.3x1`, `x2` … (x zählt überall wie next). Die Release-Version wird in N6.6 festgelegt.
+- Ein Schritt je Sitzung nach Kontingent (S klein, M normal, L = zwei Sitzungen). Ablauf: bauen → Tests grün → Vorschau/Bericht → „Ja“ → Push.
+- Jeder Commit: Zeile `Paket: n2-…`; jedes Paket in `pakete.yml` (kanal: next2); `python3 .github/scripts/paket_pruefen.py` vor jedem Push.
+- Neue Wünsche für die neue Oberfläche → `docs/next2/NACHHER.md`, nicht mitten im Umbau.
+
+## Entscheidungen
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| 1 | Seitenleiste am Desktop | Ja; Handy behält den n51-Banner |
+| 2 | Technik | Lit + TypeScript, Build mit esbuild; Altcode bleibt bis zum Umzug JS |
+| 3 | Tagesplan | Ja, Kern-Fähigkeit `plan.heute` |
+| 4 | Ruhiger Modus | „Ruhig“ ist Standard |
+| 5 | „Wie bisher“-Schalter | entfallen je Modul beim Umzug, Rest in N6.2 |
+| 6 | Reihenfolge | A: 3, 4, 19 · B: 1, 8, 2 · C: 9, 14, 16 · D: alle übrigen |
+| 7 | Befehle | eigene Muster; Assist später, nicht Teil von next2 |
+| 8 | Anfang | N0 + N1 zuerst, dann N2 |
+| 9 | Testen | erst wenn alles fertig ist (kein zweites HA) |
+| 10 | next während des Umbaus | läuft weiter, auch mit neuen Funktionen; Sync nach next2 |
+| 11 | Versionen | Zeichen x, nur intern |
+
+## N0 Vorbereitung
+
+- [x] **N0.1 Zweig & Buchführung** (S) – Zweig next2 von next anlegen; Versionsschema (Vorschlag `…x1, x2`) in Update-Prüfung bekannt machen; `pakete.yml`-Bereich next2; Prüfskript kennt next2; CHANGELOG-Abschnitt; `docs/next2/PLAN.md`  
+  _Fertig, wenn:_ Zweig auf GitHub, Prüfskript grün, Plan mit Häkchen im Repo
+- [x] **N0.2 Werkzeug: TypeScript, Lit, esbuild** (M) – Ordner `frontend-next2/`; `build.py` ruft esbuild; fertige Datei liegt weiter in `frontend/` (HACS braucht sie gebaut); `--check` für CI  
+  _Fertig, wenn:_ ein „Hallo“-Element erscheint in panel.js; Build-Prüfung grün
+- [x] **N0.3 Testgerüst & Ausgangswerte** (M) – Playwright-Testumgebung aus den Vorschau-Skripten als festen Test; Bild-Vergleich für 4 Seiten; Ist-Werte messen: Ladezeit, Neuaufbauten je Minute  
+  _Fertig, wenn:_ Messbericht Ist; Bild-Tests laufen mit pytest
+
+## N1 Fundament
+
+- [x] **N1.1 Design-Tokens** (M) – `--sw-*`-Variablen: Flächen, Bedeutungs- und Modulfarben, Schrift (6 Stufen), Abstände, Rundungen, Schatten, Bewegung; hell/dunkel; HA-Themen dürfen überschreiben  
+  _Fertig, wenn:_ Token-Übersicht als Testseite, hell und dunkel
+- [x] **N1.2 Bausteine I** (M) – Kennzahl (4 Zustände), Chip, Knopf, Umschalter, Schalter, Etikett, Symbol (nutzt `_gx`)  
+  _Fertig, wenn:_ Baustein-Seite + Bild-Tests
+- [x] **N1.3 Bausteine II** (L) – Liste/Listenzeile, Ring, Diagramm Linie und Balken mit Antippen, Leerzustand, Lädt, Fehler  
+  _Fertig, wenn:_ Baustein-Seite + Bild-Tests
+- [x] **N1.4 Blatt & Rückmeldung** (M) – Seitenblatt (Desktop) / Blatt von unten (Handy), Rückmeldung mit Rückgängig, Speichern-Leiste  
+  _Fertig, wenn:_ Blatt auf allen drei Größen bedienbar, Tastatur inklusive
+- [x] **N1.5 Daten-Schicht** (L) – Store mit gezielter Entitäts-Beobachtung; Backend: Abo-Befehl je Modul (`subscribe`) als Grundlage; Zwischenspeicher  
+  _Fertig, wenn:_ ein Testmodul aktualisiert nur seine Zahl – Neuaufbauten messbar weniger
+- [x] **N1.6 Fehlergrenze & Messung** (S) – Fehlerfläche je Modul, Anbindung ans Fehlerprotokoll; Messpunkte in die Versions-Statistik  
+  _Fertig, wenn:_ absichtlicher Fehler legt nur ein Modul lahm
+
+> **H1 · Vorschau nach N1.6: Bilder aller Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe; Messwerte vorher/nachher** – ✓ erledigt (2026.12.3x10, `docs/next2/Vorschau_H1.pdf`)
+
+## N2 Neue Hülle
+
+- [x] **N2.1 Hülle & Router** (L) – Grundgerüst der neuen Hülle; Seitenwechsel ohne Neuaufbau; alte Module laufen im Inhaltsbereich (Insel)  
+  _Fertig, wenn:_ alle Module erreichbar wie vorher
+- [x] **N2.2 Seitenleiste Desktop** (M) – Heute, Favoriten (mit Meldungspunkt), Alle N; unten Labs, Store, Einstellungen, Sponsor; Logo mit „N“ → Info; einklappbar  
+  _Fertig, wenn:_ Seitenleiste ab 1024 px, Favoriten synchron mit Banner
+- [x] **N2.3 Kopf & Handy-Banner** (M) – Schlanker Kopf (Titel, Suche, Wetter-Chip, Glocke, Profil); n51-Banner in die Hülle übernommen; Tablet-Modus und Anpassen ins Profil-Menü  
+  _Fertig, wenn:_ Kopf am Desktop ≤ 64 px; Handy wie n51
+- [x] **N2.4 Mitteilungszentrale** (M) – Glocke mit Reitern Wichtig · Hinweise · Neuigkeiten · Verlauf; alle Hinweisquellen (`_hzHints`, Module, Update, Umfrage) sammeln  
+  _Fertig, wenn:_ keine Hinweis-Fenster mehr außerhalb der Glocke
+- [x] **N2.5 Ruhiger Modus** (M) – Lebendig / Ruhig / Nur Wichtiges; Advent, Sponsor-Hinweise, Telemetrie- und Assistent-Frage danach steuern; „Update installiert“ als Chip  
+  _Fertig, wenn:_ Tabelle aus dem Konzept vollständig umgesetzt
+- [x] **N2.6 Suche** (M) – ⌘K / Strg+K, am Handy im „⋯“; findet Module, Reiter, Einstellungen, Sensoren (Messwerk „genutzt in“)  
+  _Fertig, wenn:_ Suche findet jede Einstellungszeile
+- [x] **N2.7 Befehle** (M) – Befehlslisten je Modul; Muster für Uhrzeit, Prozent, Ziffern; Bestätigung mit Zeitraum/Kosten  
+  _Fertig, wenn:_ „Auto bis 7 Uhr laden“, „Ich bin weg“, „Warmwasser jetzt“ funktionieren
+
+> **H2 · Vorschau nach N2.7: Bilder und Bildfolgen von Rahmen, Glocke, Ruhigem Modus und Suche** – ✓ erledigt (2026.12.3x17, `docs/next2/Vorschau_H2.pdf`)
+
+## N3 Heute 2.0
+
+- [x] **N3.1 Kern-Fähigkeit plan.heute** (L) – Backend: Module 4, 6, 8, 9, 13, 14, 16 melden geplante Ereignisse (Start, Ende, Art, Modul); Lage-Satz aus Fähigkeiten  
+  _Fertig, wenn:_ Plan liefert echte Ereignisse aus deiner Anlage; Tests
+- [x] **N3.2 Startseite Desktop** (M) – Lage-Satz, 4 Kennzahlen, Hinweise mit Aktion, Schnellaktionen, Räume, Läuft gerade, Woche; Karten ein/aus und verschiebbar  
+  _Fertig, wenn:_ Startseite nach Entwurf, alte Kachelwand entfällt
+- [x] **N3.3 Tagesplan & Handy** (M) – Tagesplan-Baustein (Zeitachse Desktop, Liste Handy), Heute/Morgen, Antippen öffnet Modul; Startseite am Handy  
+  _Fertig, wenn:_ Tagesplan auf allen Größen
+
+## N4 Modulseiten · Wellen A und B
+
+- [x] **N4.0 Modul-Schablone** (L) – Kopf, Bilanz, Hauptbild, Details, Seitenspalte „Verbunden mit“; Tablet-Anordnung derselben Teile; Einstellungen-Knopf öffnet Blatt  
+  _Fertig, wenn:_ Schablone mit Testmodul auf drei Größen
+- [x] **N4.1 Energie · 3** (L) – Bilanz, Tagesverlauf, Herkunft, Kosten-Treppe, Verbraucher, Verbunden mit; Tablet-Teil; „wie bisher“ entfällt  
+  _Fertig, wenn:_ Modul 3 komplett in neuer Technik
+- [x] **N4.2 Gerätestrom · 4** (L) – Geräte, Läufe, bestes Fenster; Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen  
+  _Fertig, wenn:_ langer Dialog ersetzt
+- [x] **N4.3 Hausfluss · 19** (L) – Fluss-Bild als Hauptbild (Bewegung bleibt durchgehend), Zeitreise, Strom-Reiter; Tablet-Wand  
+  _Fertig, wenn:_ kein Flackern, Linien stabil
+- [x] **N4.4 Fenster & Heizung · 1** (L) – Teil a ✓ (Räume, Warum-Zeitleiste, Heizplan heute, Pausenzeit), Teil b ✓ (Heizer-Bericht, Luftentfeuchter; Messräume und Grundriss bleiben als Raumansichten) – – Räume, Warum-Zeitleiste, Zeitplan, Grundriss, Bericht, Entfeuchter, Messräume (zwei Sitzungen)  
+  _Fertig, wenn:_ Modul 1 komplett
+- [x] **N4.5 E-Auto · 8** (L) – Teil a ✓ (Register Laden), Teil b ✓ (Planung, Statistik, Fahrzeuge in der Schablone; Einstellungen im Blatt) – Laden, Planung, Statistik, Fahrzeuge, Wallboxen, Unterwegs (zwei Sitzungen)  
+  _Fertig, wenn:_ Modul 8 komplett
+- [x] **N4.6 Warmwasser · 2** (M) – Speicher, Zirkulation, Legionellen, Verlauf  
+  _Fertig, wenn:_ Modul 2 komplett
+
+> **H3 · Vorschau nach N4.3: Welle A mit realistischen Testdaten – Schablone prüfen, bevor 15 Module folgen** ✓ (docs/next2/Vorschau_H3.pdf)
+> Entscheidungen zu H3: Nacharbeit vor N4.4 (H3.1) · schmale Kopfzeile am Handy · gemeinsames Einstellungen-Blatt als eigener Schritt (H3.2) vor N4.4
+
+## N4 Modulseiten · Wellen C und D
+
+- [x] **N4.7 Wetter · 9** (M) – Warnungen, Zeitleiste, Vorsorge, Quellen  
+  _Fertig, wenn:_ Modul 9 komplett
+- [x] **N4.8 Stromtarif · 14** (M) – Preiskurve, Fenster je Gerät, Preisalarm  
+  _Fertig, wenn:_ Modul 14 komplett
+- [x] **N4.9 Solar-Prognose · 16** (M) – Kurve Prognose/Ertrag, Treffsicherheit, Startempfehlungen  
+  _Fertig, wenn:_ Modul 16 komplett
+- [x] **N4.10 Haus & Grundriss · 0** (L) – Grundriss, Baukasten, Etagen in der Schablone (Baukasten bleibt Werkzeugseite)  
+  _Fertig, wenn:_ Modul 0 in der Hülle, Baukasten bedienbar
+- [x] **N4.11 Batterie 13 · Abrechnungen 20** (M) – Akku-Plan; Verträge, Zähler, Rechnungen  
+  _Fertig, wenn:_ beide komplett
+- [x] **N4.12 Sicherheit 11 · Wartung 15** (M) – Melder, Alarm, Grundriss; Wartungsliste  
+  _Fertig, wenn:_ beide komplett
+- [x] **N4.13 Lüftung 5 · Rollläden 6 · Wärmepumpe 7 · Pool 12** (M) – in der Schablone, soweit gebaut; Konzeptseiten als Schablonen-Seite  
+  _Fertig, wenn:_ alle vier in der Hülle
+- [x] **N4.14 Garten 10 · Müll 17 · Licht 18** (M) – Gartenplan, Abholtermine, Lampen/Szenen  
+  _Fertig, wenn:_ alle drei komplett
+- [x] **N4.15 Addons: Musik 23 · Saugroboter 21** (M) – Addon-Vertrag für die Schablone; beide Addons umgestellt  
+  _Fertig, wenn:_ Addon-Vorlage für künftige Addons
+- [x] **N4.16 Seiten außerhalb der Module** (M) – Labs, Store, Sponsor-Lounge, Max-Cockpit, Personen & Standort in der Hülle  
+  _Fertig, wenn:_ kein Bereich mehr im alten Rahmen
+
+## N5 Einrichten & Einstellen
+
+- [ ] **N5.1 Einstellungen je Benutzer** (M) – Speicher je HA-Benutzer im Backend; die 47 Browser-Werte übernehmen (einmalig); Favoriten/Reiter auf allen Geräten gleich  
+  _Fertig, wenn:_ Favorit am iMac erscheint am iPad
+- [ ] **N5.2 Haus-Werte an einem Ort** (M) – Energiequellen, Preise, Wetterquelle, Personen nur unter Haus; Module zeigen Verknüpfung mit aktuellem Wert  
+  _Fertig, wenn:_ keine doppelten Felder mehr
+- [ ] **N5.3 Einstellungen am Ort** (L) – Jedes Modul öffnet sein Blatt; zentrales Menü (Einstellungen 3.0) öffnet dasselbe Blatt  
+  _Fertig, wenn:_ eine Fassung jeder Einstellung
+- [ ] **N5.4 Einrichtung I** (M) – Sensor-Vorschläge je Rolle (Einheit, Geräteklasse, Name, bekannte Integrationen), Sicherheit „sicher / prüfen / 2 Kandidaten“  
+  _Fertig, wenn:_ Assistent findet deine eigenen Sensoren
+- [ ] **N5.5 Einrichtung II** (M) – Vorzeichen-Prüfung live, wachsendes Fluss-Bild, Module wählen; Hinweis „N Module warten“  
+  _Fertig, wenn:_ neue Installation in ~3 Minuten nutzbar
+
+> **H4 · Vorschau nach N5.5: Einrichtung in der Testumgebung als Bildfolge**
+
+## N6 Aufräumen & Release
+
+- [ ] **N6.1 Laden nach Bedarf** (L) – esbuild teilt Hülle und Modul-Pakete; Bilder als Dateien mit Versionsnamen; Update ohne „Neu laden“  
+  _Fertig, wenn:_ Startseite ≤ 0,2 MB gepackt (Ziel)
+- [ ] **N6.2 Altcode entfernen** (M) – `vnext()`, „wie bisher“-Zweige, alte Render-Pfade und Kniffe löschen  
+  _Fertig, wenn:_ panel.js deutlich kleiner, alle Tests grün
+- [ ] **N6.3 Hell & Barrierefreiheit** (M) – Helles Thema prüfen; Tastatur, Fokus, Kontrast 4,5 : 1, Status nie nur Farbe  
+  _Fertig, wenn:_ Durchgang auf allen Seiten
+- [ ] **N6.4 Tests & Leistung** (S) – Bild-Tests für jede Seite in 3 Größen × hell/dunkel; Messwerte gegen Ziele  
+  _Fertig, wenn:_ Bericht Ist → Ziel
+- [ ] **N6.5 Doku** (M) – README, CHANGELOG, Bedienungsanleitung-Teil für next2, Release-Notes nach Vorlage  
+  _Fertig, wenn:_ Texte fertig
+- [ ] **N6.6 Erster Release (Vorabversion)** (S) – Version festlegen; Vorabversion für Sponsor Max mit Ziel next2; du legst den Release an  
+  _Fertig, wenn:_ Release erschienen, du kannst installieren
+- [ ] **N6.7 Nachbessern & Übergang** (L) – Fehler aus deinem Test beheben (weitere Vorabversionen nur dafür); danach next2 → next zusammenführen  
+  _Fertig, wenn:_ dein „passt“; next2 wird das neue next
+
+> **H5 · Abnahme nach N6.6: dein erster echter Test; Fehler gehen in N6.7**
+
+## Sync-Schritte (laufend)
+
+| Datum | Paket | von next | Bemerkung |
+|---|---|---|---|
+| – | – | – | noch keiner |
+
+## Erledigt
+
+| Schritt | Version | Paket | Commit |
+|---|---|---|---|
+| N0.1 | 2026.12.3x1 | n2-zweig-buchfuehrung | ec6c668 |
+| N0.2 | 2026.12.3x2 | n2-werkzeug | 3b99cc6 |
+| N0.3 | 2026.12.3x3 | n2-testgeruest | 95c45cd |
+| N1.1 | 2026.12.3x4 | n2-tokens | 8a41a73 |
+| N1.2 | 2026.12.3x5 | n2-bausteine1 | 7810d65 |
+| N1.3 | 2026.12.3x6 | n2-bausteine2 | 5be3a90 |
+| N1.4 | 2026.12.3x7 | n2-blatt-rueckmeldung | 753fe0f |
+| N1.5 | 2026.12.3x8 | n2-daten-schicht | dbcb4e6 |
+| N1.6 | 2026.12.3x9 | n2-fehlergrenze-messung | 6c7ceea |
+| H1 | 2026.12.3x10 | n2-h1-vorschau | d839caf |
+| N2.1 | 2026.12.3x11 | n2-huelle-router | af7d9e4 |
+| N2.2 | 2026.12.3x12 | n2-seitenleiste | d34e94f |
+| N2.3 | 2026.12.3x13 | n2-kopf | 9c1aba5 |
+| N2.4 | 2026.12.3x14 | n2-mitteilungen | d0c435a |
+| N2.5 | 2026.12.3x15 | n2-ruhiger-modus | 2f8e2f0 |
+| N2.6 | 2026.12.3x16 | n2-suche | 7e6ca8e |
+| N2.7 | 2026.12.3x17 | n2-befehle | 390d3ed |
+| H2 | 2026.12.3x17 | n2-h2-vorschau | 52e706c |
+| N3.1 | 2026.12.3x18 | n2-plan-heute | 89f2181 |
+| N3.2 | 2026.12.3x19 | n2-heute-desktop | 44bc856 |
+| N3.3 | 2026.12.3x20 | n2-tagesplan-handy | 14c4455 |
+| N4.0 | 2026.12.3x21 | n2-schablone | 01d5223 |
+| N4.1 | 2026.12.3x22 | n2-energie | c82527c |
+| N4.2 | 2026.12.3x23 | n2-geraetestrom | 04b5632 |
+| N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
+| H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
+| H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
+| N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
+| N4.7 | 2026.12.3x32 | n2-wetter | 961494a6 |
+| N4.8 | 2026.12.3x33 | n2-tarif | 0a4f43e |
+| N4.9 | 2026.12.3x34 | n2-solar | 3ea937a |
+| N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
+| N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
+| N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N4.16 | 2026.12.3x41 | n2-sonderseiten | 7d20c4d |
+| N4.12 | 2026.12.3x37 | n2-sicherheit-wartung | 6d53fdc |
+| N4.11 | 2026.12.3x36 | n2-batterie-abrechnung | 2c675d1 |
+| N4.10 | 2026.12.3x35 | n2-haus | 53d5a98 |
+| N4.6 | 2026.12.3x31 | n2-warmwasser | 739a90b9 |
+| N4.5b | 2026.12.3x30 | n2-eauto-b | bb230b51 |
+| N4.5a | 2026.12.3x29 | n2-eauto-a | bc3356ab |
+| N4.4b | 2026.12.3x28 | n2-fenster-b | 166cd498 |
