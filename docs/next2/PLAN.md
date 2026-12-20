@@ -106,7 +106,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N4 Modulseiten · Wellen C und D
 
-- [ ] **N4.7 Wetter · 9** (M) – Warnungen, Zeitleiste, Vorsorge, Quellen  
+- [x] **N4.7 Wetter · 9** (M) – Warnungen, Zeitleiste, Vorsorge, Quellen  
   _Fertig, wenn:_ Modul 9 komplett
 - [ ] **N4.8 Stromtarif · 14** (M) – Preiskurve, Fenster je Gerät, Preisalarm  
   _Fertig, wenn:_ Modul 14 komplett
@@ -199,6 +199,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
 | H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
 | N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
+| N4.7 | 2026.12.3x32 | n2-wetter | (offen) |
 | N4.6 | 2026.12.3x31 | n2-warmwasser | 739a90b9 |
 | N4.5b | 2026.12.3x30 | n2-eauto-b | bb230b51 |
 | N4.5a | 2026.12.3x29 | n2-eauto-a | bc3356ab |

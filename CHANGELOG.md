@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.7 – Wetter & Warnungen (Modul 9) in der Schablone (2026.12.3x32)
+- Kopf mit Lage-Satz („Sturm wird erwartet. Ab etwa 18:41 Uhr, 3 Stunden Vorlauf.“); Bilanz: Warnstufe, Amtlich, Draußen, Vorwarnung. Der alte Banner entfällt.
+- Hauptbild: Zeitleiste der nächsten 48 Stunden (umschaltbar auf Wind); darunter Eigene Warnungen, Amtliche Warnungen, Was passiert, Verlauf und Rückblick.
+- Seitenspalte: Verstanden / Alles schließen, Vorsorge, Wetterkarte, Mond, „Verbunden mit“ und Hinweis bei erwarteter Warnung.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus unverändert.
+
 ### N4.6 – Warmwasser (Modul 2) in der Schablone (2026.12.3x31)
 - Kopf mit Lage-Satz („Bereit – oben im Speicher 54,5 °C, Soll 55 °C, reicht für ca. 5 Duschen“); Bilanz: oben im Speicher, Duschen, Zirkulation, Legionellenschutz.
 - Hauptbild: Speicherverlauf der letzten 24 Stunden; darunter Zeitplan, Zirkulation, Legionellenschutz und PV-Überschuss. Seitenspalte: Speicher mit „Einmal aufheizen“, „Zirkulation 5 Min.“ und „Abwesend“, Zustand, „Verbunden mit“ und Hinweis bei PV-Überschuss. Der alte Banner und die Kacheln entfallen.

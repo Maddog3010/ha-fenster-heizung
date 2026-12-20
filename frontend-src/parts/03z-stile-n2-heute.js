@@ -126,4 +126,7 @@ const CSS_N2H = `
 .n2ev>[slot=steuerung]{min-width:0;max-width:100%}.n2ev>[slot=steuerung] .evtabs{max-width:100%}
 @media(max-width:700px){.n2ev>[slot=steuerung]{width:calc(100vw - 32px);max-width:calc(100vw - 32px);overflow:hidden}.n2ev>[slot=steuerung] .evtabs{overflow-x:auto}}
 .n2ww .n2wwk>.card{margin:0}.n2ww .n2wwa .wwacts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.n2ww .wwc{margin:0}
+
+.n2wx .n2wxk>.card,.n2wx .n2wxk>.wxbar{margin:0}.n2wx .n2wxk .wxcols{grid-template-columns:minmax(0,1fr)}.n2wx>.card{margin:0}
+.n2wx [slot=seite] .wxmap img,.n2wx [slot=seite] img{max-width:100%;height:auto}
 `;
