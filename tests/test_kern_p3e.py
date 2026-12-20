@@ -296,7 +296,7 @@ def test_briefing_sonne_ueber_kern_wie_vorher():
     reg = _register()
     reg.anbieten("solar.prognose", "solar", lambda: {"heute": kwh})
     reg.anbieten("solar.stunden", "solar", lambda tag=0: [{"h": int(h), "kwh": k} for h, k in rows])
-    sm = types.SimpleNamespace(_wh=lambda: _coro((wh, None)))
+    sm = types.SimpleNamespace(prognose=lambda: _coro((wh, None)))
     _, neu = _briefing({"kern": types.SimpleNamespace(register=reg)})
     _, alt = _briefing({"solar": sm})
     a, b = _run(neu._sun(neu.hass.data["fenster_heizung"])), _run(alt._sun(alt.hass.data["fenster_heizung"]))
@@ -472,7 +472,7 @@ def _ap_quellen():
         {"id": "wm", "name": "Waschmaschine", "running": True, "best": None}]})
     wb = types.SimpleNamespace(cfg={"enabled": True, "mode": "now"}, info={"car": 2}, _quick=None)
     wm = types.SimpleNamespace(cfg={"ent": {"rod": "switch.heizstab"}, "pv": {"on": False}}, modules={"on": {"ww": True}})
-    sm = types.SimpleNamespace(_wh=lambda: _coro((wh, None)))
+    sm = types.SimpleNamespace(prognose=lambda: _coro((wh, None)))
     reg = _register()
     reg.anbieten("solar.prognose", "solar", lambda: {"heute": kwh})
     reg.anbieten("geraete.uebersicht", "geraete", lambda: [

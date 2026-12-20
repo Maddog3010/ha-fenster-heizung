@@ -496,6 +496,18 @@ class SolarManager:
         self._eids = []
         return self._sum_sites(cands, tz)
 
+    async def prognose(self) -> tuple[dict[Any, float], list[str]]:
+        """Stundenprognose (Wh je Stunde) für andere Module: Modul 4, Morgen-Briefing, Wächter, Autopilot.
+
+        Gleiche Quelle wie Modul 16 und auch nutzbar, wenn Modul 16 aus ist. Der Abruf läuft über _fetch,
+        also höchstens alle 30 Min. (ohne Daten alle 5 Min.). Klappt der Abruf nicht, gilt der letzte Stand.
+        """
+        try:
+            await self._fetch()
+        except Exception:  # noqa: BLE001 - ein fehlgeschlagener Abruf darf die anderen Module nicht stoppen
+            _LOGGER.debug("Solar-Prognose für andere Module nicht abrufbar", exc_info=True)
+        return dict(self._wh), list(self._sites)
+
     async def _fetch(self, force: bool = False) -> None:
         """F6: Prognose abrufen, höchstens alle 30 Min. (Forecast.Solar erlaubt kostenlos nur wenige Abrufe pro Stunde)."""
         if not force and time.time() - self._fetched < (FETCH_SECONDS if self._wh else 300):

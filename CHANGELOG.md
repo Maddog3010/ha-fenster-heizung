@@ -181,6 +181,17 @@ Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next
 - Versionszeichen **x** für interne next2-Stände: Update-Prüfung, Kanal (zählt wie next, nur Sponsor Max), Fehler- und Nutzungsstatistik, Addon-Versionen und Oberfläche kennen es.
 - `pakete.yml`: next2-Version, Kanal `next2`, Prüfung zählt auf next2 nur Commits ab dem Abzweig.
 - `docs/next2/PLAN.md` (Arbeitsliste mit Häkchen), `docs/next2/Plan_next2.pdf`, `docs/next2/NACHHER.md`.
+## [2026.12.3n52] - 2026-12-20
+
+NEXT für 2026.12.3: Basis 2026.12.3n51 mit dem Hotfix 2026.12.2.6. Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.
+
+### Behoben
+- **Modul 4 · Beste Startzeit:** Seit dem Umbau von Modul 16 (2026.11.3) kam die Stundenprognose nicht mehr in Modul 4 an. Geräte zeigten deshalb keine beste Startzeit, auch wenn Modul 16 Werte für heute und morgen hatte. Jetzt kommt die Prognose wieder an, aus derselben Quelle wie in Modul 16 (Forecast.Solar, Solcast, eigene Prognose oder Sensor), auch wenn Modul 16 ausgeschaltet ist
+- **Modul 4 · Rückfall auf das 7-Tage-Mittel:** Fehlt die Prognose, rechnet Modul 4 wieder mit dem Mittel der letzten 7 Tage, statt gar keine Startzeit zu zeigen
+- **Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot:** Die Sonnenwerte aus Modul 16 fehlten dort aus demselben Grund und sind wieder da
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten. Die beste Startzeit erscheint nach dem nächsten Prognose-Abruf (spätestens nach 30 Minuten)
 
 ## [2026.12.3n51] - 2026-12-19
 
