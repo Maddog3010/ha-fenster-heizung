@@ -92,4 +92,18 @@ const CSS_N2H = `
 @keyframes n2blU{from{transform:translateY(48px);opacity:.3}}
 @media(max-width:640px){.sheet.n2blatt{top:auto;left:0;right:0;width:auto;max-height:92vh;border-radius:22px 22px 0 0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation-name:n2blU;padding:0 16px}.sheet.n2blatt>.sh{margin:0 -16px 10px;padding:14px 16px 10px}.sheet.n2blatt>.sh>.seg{overflow-x:auto;flex-wrap:nowrap}.sheet.n2blatt>.foot2{margin:12px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.sheet.n2blatt{animation:none}}
+/* N4.4a Fenster & Heizung in der Schablone */
+.n2fh .n2fhr>.grp:first-child,.n2fh .n2fhr>section:first-child{margin-top:0}
+.n2fh .n2fhk>.card{margin:0}
+.n2fhcs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.n2fhc{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.n2fhc.on{color:var(--primary-text-color);border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.n2fhc:focus-visible{outline:2px solid var(--teal)}
+.n2fhp{position:relative;height:38px;border-radius:10px;overflow:hidden;background:var(--sw-flaeche2,#1f2937)}
+.n2fhp i{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(0,0,0,.25)}
+.n2fhp i b{font-size:12px;color:#0b1220;font-weight:800;white-space:nowrap;overflow:hidden}
+.n2fhp em{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.n2fhs{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:4px 0 8px}
+.n2fhl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}
+.n2fhl time{color:var(--mut);font-variant-numeric:tabular-nums}
 `;

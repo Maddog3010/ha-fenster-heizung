@@ -94,7 +94,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ langer Dialog ersetzt
 - [x] **N4.3 Hausfluss · 19** (L) – Fluss-Bild als Hauptbild (Bewegung bleibt durchgehend), Zeitreise, Strom-Reiter; Tablet-Wand  
   _Fertig, wenn:_ kein Flackern, Linien stabil
-- [ ] **N4.4 Fenster & Heizung · 1** (L) – Räume, Warum-Zeitleiste, Zeitplan, Grundriss, Bericht, Entfeuchter, Messräume (zwei Sitzungen)  
+- [ ] **N4.4 Fenster & Heizung · 1** (L) – Teil a ✓ (Räume, Warum-Zeitleiste, Heizplan heute, Pausenzeit), Teil b offen – – Räume, Warum-Zeitleiste, Zeitplan, Grundriss, Bericht, Entfeuchter, Messräume (zwei Sitzungen)  
   _Fertig, wenn:_ Modul 1 komplett
 - [ ] **N4.5 E-Auto · 8** (L) – Laden, Planung, Statistik, Fahrzeuge, Wallboxen, Unterwegs (zwei Sitzungen)  
   _Fertig, wenn:_ Modul 8 komplett
@@ -198,3 +198,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
 | H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
+| N4.4a | 2026.12.3x27 | n2-fenster-a | (Commit folgt) |

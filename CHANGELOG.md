@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.4a – Fenster & Heizung (Modul 1) in der Schablone, Teil a (2026.12.3x27)
+- Kopf mit Lage-Satz („Bad: Fenster offen – die Heizung pausiert dort …“); Bilanz Heute gespart (mit Monat und Jahr), Pausiert heute, Fenster offen, Wärme heute.
+- Hauptbild: die Räume mit den bisherigen Raumkarten (alle Tasten, Kompakt · Detail · Grundriss, „Meine Ansicht“).
+- Details: „Warum gerade so?“ als Zeitleiste für einen Raum (Verlauf 12 Std., jetzt, geplant; Raum über Chips wählbar, zuerst der Raum, in dem etwas passiert), „Heizplan heute“ als Band 0–24 Uhr mit Jetzt-Strich, Pausenzeit der letzten 14 Tage.
+- Seitenspalte: Anwesenheit & Urlaub, PV-Heizer, „Verbunden mit“, Lüft-Tipp. Am Handy schmale Kopfzeile. Anpassen-Modus und Tablet-Modus behalten die bisherige Seite.
+
 ### H3.2 – Gemeinsames Einstellungen-Blatt (2026.12.3x26)
 - Die Einstellungen der Module in der Schablone öffnen sich als Blatt: am Desktop von rechts (bis 600 px), am Handy von unten (bis 92 % der Höhe); die Seite bleibt dahinter sichtbar.
 - Kopf mit Titel, Schließen und Reitern steht oben fest, „Fertig“ unten; Einstellungen gelten wie bisher sofort.
