@@ -2381,7 +2381,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x32]
     commits:
-      next2: ["961494a6"]
+      next2: ["961494a6", "63a9a87"]
     braucht: [n2-warmwasser]
     ruhend: []
     risiko: mittel
