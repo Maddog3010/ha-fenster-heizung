@@ -2422,3 +2422,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 16 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-haus
+    name: "next2 – Haus & Grundriss (Modul 0) in der Schablone"
+    art: umbau
+    modul: "0"
+    kanal: next2
+    versionen: [2026.12.3x35]
+    commits:
+      next2: ["53d5a98"]
+    braucht: [n2-solar]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 0 in der alten Seite; der Neuaufbau ist nicht vollständig."
