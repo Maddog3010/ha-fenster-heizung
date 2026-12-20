@@ -201,7 +201,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
 | N4.7 | 2026.12.3x32 | n2-wetter | 961494a6 |
 | N4.8 | 2026.12.3x33 | n2-tarif | 0a4f43e |
-| N4.9 | 2026.12.3x34 | n2-solar | HASH |
+| N4.9 | 2026.12.3x34 | n2-solar | 3ea937a |
 | N4.6 | 2026.12.3x31 | n2-warmwasser | 739a90b9 |
 | N4.5b | 2026.12.3x30 | n2-eauto-b | bb230b51 |
 | N4.5a | 2026.12.3x29 | n2-eauto-a | bc3356ab |

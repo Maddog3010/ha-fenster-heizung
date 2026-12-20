@@ -2406,3 +2406,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 14 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-solar
+    name: "next2 – Solar-Prognose (Modul 16) in der Schablone"
+    art: umbau
+    modul: "16"
+    kanal: next2
+    versionen: [2026.12.3x34]
+    commits:
+      next2: ["3ea937a"]
+    braucht: [n2-tarif]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 16 in der alten Seite; der Neuaufbau ist nicht vollständig."
