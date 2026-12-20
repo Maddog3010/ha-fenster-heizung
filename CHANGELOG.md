@@ -6,6 +6,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.11 – Batterie (Modul 13) und Abrechnungen (Modul 20) in der Schablone (2026.12.3x36)
+- Batterie: Kopf mit Lage-Satz, Bilanz (Ladestand, PV-Überschuss, Untergrenze, Betriebsart), „Speicher jetzt“ und Betriebsarten als Hauptbild; die Entwürfe (Überblick bis Fahrplan) als Reiter in den Details. Bleibt „In Entwicklung“, geschaltet wird nichts.
+- Abrechnungen: Das Addon (1.7 Build 2) nutzt die Hülle der Schablone: Bilanz aus Ergebnis, Verträge, Zähler, nächster Termin; die sieben Reiter als Hauptbild; Aktionen oben, „Verbunden mit“ an der Seite. Einstellungen öffnen im gemeinsamen Blatt. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.10 – Haus & Grundriss (Modul 0) in der Schablone (2026.12.3x35)
 - Kopf mit Lage-Satz („2 Etagen · 7 Räume · 2 Melder und 2 Lampen im Plan – genutzt von …“); Bilanz: Etagen, Räume (mit Hinweis „ohne Bereich“), Melder, Lampen. Etagen-Schalter und „Grundriss bearbeiten“ stehen oben.
 - Hauptbild: der Plan mit Ebenen, Stil, Maßen, Suche und Zoom, bei breiten Bildschirmen über die ganze Breite; darunter Räume und Ebenen. Die alten Reiter und der alte Kopf entfallen.

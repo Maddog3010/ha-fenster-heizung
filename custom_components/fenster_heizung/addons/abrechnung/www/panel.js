@@ -447,10 +447,26 @@ export default (api) => {
       if (a === "stock") { s.tab = "vr"; p._render(); }
     }, 50);
   };
+  /* next2 N4.11: Inhalte für die Hülle der Schablone (Satz, Bilanz, Aktionen, Reiter, Seite, Fußzeile) */
+  const n2Data = (p, D, s, m) => {
+    const S0 = D.sum || {}, nx = (D.events || [])[0], has = S0.ergebnis != null, act = D.contracts.filter((c) => c.aktiv).length, adm = p._admin();
+    const sub = !D.contracts.length ? "Lege zuerst einen Vertrag an – danach rechnen alle Module mit deinem Preis." : has ? `Abrechnungsjahr bis ${de(D.today)}: ${sg(S0.ergebnis)} ${S0.ergebnis >= 0 ? "voraussichtlich zurück" : "Nachzahlung erwartet"}${S0.lo != null ? ` (Bandbreite ${sg(S0.lo)} bis ${sg(S0.hi)})` : ""}.` : nx ? `Als Nächstes: ${nx.t} am ${de(nx.d)}.` : "Trage beim Vertrag einen Abschlag ein, dann siehst du hier, ob es reicht.";
+    const bil = [
+      { titel: "Ergebnis", wert: has ? sg(S0.ergebnis) : "–", einheit: "", art: has ? (S0.ergebnis >= 0 ? "gut" : "warnung") : "info", vergleich: has ? (S0.ergebnis >= 0 ? "voraussichtlich zurück" : "Nachzahlung erwartet") : "noch keine Hochrechnung" },
+      { titel: "Verträge", wert: String(act), einheit: "", art: "info", vergleich: act === 1 ? "aktiver Vertrag" : "aktive Verträge" },
+      { titel: "Zähler", wert: String(D.meters.length), einheit: "", art: "info", vergleich: D.meters.length ? "mit geprüften Ablesungen" : "noch keiner angelegt" },
+      { titel: "Nächster Termin", wert: nx ? de(nx.d) : "–", einheit: "", art: "info", vergleich: nx ? String(nx.t) : "nichts offen" },
+    ];
+    const aktionen = btn("read", "gauge", "Zählerstand erfassen", { pri: 1, dis: !D.meters.length }) + (adm ? (D.imp_n ? btn("impopen", "download", `Aus den Modulen übernehmen (${D.imp_n})`) : btn("cnew", "plus", "Vertrag hinzufügen")) : "");
+    const body = s.tab === "con" ? contracts(p, D, s) : s.tab === "met" ? meters(p, D, s) : s.tab === "ab" ? payments(p, D, s) : s.tab === "inv" ? invoices(p, D, s) : s.tab === "fk" ? cars(p, D, s) : s.tab === "vr" ? stocks(p, D, s) : overview(p, D, s);
+    const foot = `<div class="stleg abfoot">${ic("package", 14)} Addon · Modul 20 · v${esc((m.ad || {}).version || "")} Build ${(m.ad || {}).build || 1} · alles bleibt lokal in Home Assistant · <a class="lnk" href="${DOC}" target="_blank" rel="noopener">Anleitung</a></div>`;
+    return { satz: sub, bil, tabs: tabs(s), body, aktionen, foot, adm };
+  };
   const page = (p, m) => {
     load(p); const s = S(p), D = s.d;
-    if (!D) return `<div class="card empty">${s.err ? esc(s.err) : "Lädt …"}</div>`;
+    if (!D) { const lt = `<div class="card empty">${s.err ? esc(s.err) : "Lädt …"}</div>`; return p._n2AbAn && p._n2AbAn() && p._n2AbPage ? p._n2AbPage({ satz: s.err ? "Die Abrechnungen sind gerade nicht erreichbar." : "Die Abrechnungen werden geladen.", leer: lt, adm: false }) : lt; }
     if (!s.deep) { s.deep = true; deep(p, D, s); }
+    if (p._n2AbAn && p._n2AbAn() && p._n2AbPage) { const o = n2Data(p, D, s, m); if (o) return p._n2AbPage(o); }   /* Strom & Wärme next2: Hülle der Schablone */
     const body = s.tab === "con" ? contracts(p, D, s) : s.tab === "met" ? meters(p, D, s) : s.tab === "ab" ? payments(p, D, s) : s.tab === "inv" ? invoices(p, D, s) : s.tab === "fk" ? cars(p, D, s) : s.tab === "vr" ? stocks(p, D, s) : overview(p, D, s);
     return `${hero(p, D)}${tabs(s)}<div class="abpg">${body}</div><div class="stleg abfoot">${ic("package", 14)} Addon · Modul 20 · v${esc((m.ad || {}).version || "")} Build ${(m.ad || {}).build || 1} · ${{ dev: "In Entwicklung", beta: "Beta", vorab: "Vorabversion", stabil: "Stabil" }[(m.ad || {}).stage] || "Stabil"} · alles bleibt lokal in Home Assistant · <a class="lnk" href="${DOC}" target="_blank" rel="noopener">Anleitung</a>${p._admin() ? ` · <button class="lnk" data-act="adxa" data-ad="${ID}" data-a="settings">Einstellungen</button>` : ""}</div>`;
   };

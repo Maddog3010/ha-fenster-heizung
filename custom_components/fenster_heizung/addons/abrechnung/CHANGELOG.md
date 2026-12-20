@@ -1,5 +1,8 @@
 # Modul 20 Abrechnungen
 
+## 1.7 Build 2 – 2026-12-20 (Stabil)
+- **Neue Seitenhülle (Strom & Wärme next2):** Kopf mit Lage-Satz, Bilanz (Ergebnis, Verträge, Zähler, nächster Termin), die Reiter als Hauptbild, „Verbunden mit“ an der Seite. Einstellungen öffnen im gemeinsamen Blatt. Ohne next2 sieht die Seite aus wie bisher.
+
 ## 1.7 Build 1 – 2026-12-11 (Stabil)
 - **Alle Einträge der Fahrtkosten:** Unter „Letzte Einträge“ öffnet „Alle Einträge anzeigen“ die vollständige Liste aller Tankvorgänge, Ladungen, Kilometerstände und Fixkosten – mit Filter nach Fahrzeug, Art und Jahr, nach Monaten gruppiert und mit Summen (Betrag, Liter, Ø Preis je Liter, Ø Verbrauch bzw. kWh und Ø ct/kWh). Bei jeder Volltankung steht der Verbrauch seit der letzten Volltankung.
 - **Einträge ändern:** Der Stift öffnet „Eintrag bearbeiten“ mit allen Werten und „Löschen“ mit Rückfrage (nur Administratoren). Ladungen aus Modul 8 werden weiter in Modul 8 geändert.

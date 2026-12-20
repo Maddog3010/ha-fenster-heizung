@@ -135,4 +135,7 @@ const CSS_N2H = `
 .n2sp .n2spk>.card{margin:0}.n2sp>.spx{min-width:0}.n2sp .spch{max-width:100%}.n2sp .sprec{display:none}.n2sp [slot=seite] .sprb{width:100%;justify-content:flex-start}
 .n2gr .n2grk>.card{margin:0}.n2gr .n2grk{min-width:0}.n2gr .grv{max-width:100%}.n2gr .grv svg{max-height:70vh}.n2gr .n2grk .grio,.n2gr .n2grk .grly{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .n2gr .n2grst{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.n2gr .n2grst .sffl{display:inline-flex;gap:6px}.n2gr .n2grst .sffl button{border:1px solid color-mix(in srgb,var(--primary-text-color) 16%,transparent);background:var(--card);color:var(--primary-text-color);border-radius:999px;padding:8px 16px;font:inherit;font-weight:650;cursor:pointer}.n2gr .n2grst .sffl button.on{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+
+.n2bt .n2btk{display:grid;gap:12px;min-width:0}.n2bt .n2btk>.card{margin:0}.n2bt .gamain{min-width:0}
+.n2ab .n2abk{min-width:0}.n2ab .n2abk>.card{margin:0}.n2ab .n2abst{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.n2ab .abpg{margin-top:12px}.n2ab .abtabs{overflow-x:auto}.n2ab .abfoot{margin-top:4px}
 `;
