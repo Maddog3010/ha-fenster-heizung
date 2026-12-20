@@ -2525,7 +2525,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x41]
     commits:
-      next2: ["7d20c4d"]
+      next2: ["7d20c4d", "85e1b7e"]
     braucht: [n2-addon-vertrag]
     ruhend: []
     risiko: mittel
