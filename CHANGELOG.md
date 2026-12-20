@@ -6,6 +6,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N5.3 – Einstellungen am Ort (2026.12.3x44)
+- Jedes Modul der Schablone hat jetzt ein Einstellungen-Blatt. Lüftung, Rollläden, Wärmepumpe, Pool, Batterie und Wartung (auch Garten und Musik) bekommen den Knopf im Seitenkopf und öffnen das gemeinsame Modul-Blatt: Status, Ein/Aus und die Haus-Werte, die das Modul nutzt.
+- Einstellungen › Module öffnet für diese Module genau dasselbe Blatt, statt nur zu melden, dass es noch keine Einstellungen gibt. Module mit eigenen Einstellungen behalten ihr Blatt; Menü und Modul öffnen dort schon dasselbe.
+
 ### N5.2 – Haus-Werte an einem Ort (2026.12.3x43)
 - Module zeigen für Werte, die dem ganzen Haus gehören, keine zweite Auswahl mehr, sondern die Zeile „aus Haus“ mit dem aktuellen Wert und dem Knopf „Im Haus ändern“.
 - Sicherheit › Abfahrt › Frost-Hinweis nimmt die Außentemperatur aus Haus › Wetterquelle (auch die Tablet-Warnungen); Modul 3 zeigt die Einspeisevergütung aus Haus › Preise (ein schon gespeicherter eigener Wert bleibt sichtbar und gültig); der Hinweis in Modul 1 führt direkt zu Haus › Energiequellen.

@@ -154,5 +154,5 @@ const CSS_N2H = `
 .n2hwt{flex:1;min-width:0;display:flex;flex-direction:column}.n2hwt small{opacity:.65}
 .n2hwv{font-style:normal;font-weight:600;white-space:nowrap}
 .n2hw .lnk{flex:none;white-space:nowrap}
-@media(max-width:560px){.n2hw{flex-wrap:wrap}.n2hw .lnk{margin-left:44px}}
+@media(max-width:560px){.n2hw{display:grid;grid-template-columns:32px 1fr auto;align-items:start}.n2hwt{grid-column:2}.n2hwv{grid-column:3;white-space:normal;text-align:right}.n2hw .lnk{grid-column:2/4;justify-self:start;margin:0;padding:0}}
 `;

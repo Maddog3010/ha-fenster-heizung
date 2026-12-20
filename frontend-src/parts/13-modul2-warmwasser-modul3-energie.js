@@ -35,6 +35,7 @@
     /* Das Banner steht in jedem Modul ganz oben, auch wenn davor Labs-Karten oder Hinweise erzeugt werden. */
     const wr = sr.getElementById("main").querySelector(".wrap"), hb = wr && wr.querySelector(":scope > .hero.mh, :scope > .s2kopf");
     if (hb && wr.firstElementChild !== hb) wr.insertBefore(hb, wr.firstChild);
+    if (this._n2MsAttach) this._n2MsAttach();
   }
   _mdAct(a, b) {
     if (a.startsWith("mdr") && this._mrAct(a, b)) return;   /* Modul-Rad */
@@ -78,7 +79,7 @@
     else if (a === "mdsetup") { this._modal = { type: "wwset" }; this._renderModal(); }
     else if (a === "mdevset") { this._modal = { type: "evset" }; this._renderModal(); }
     else if (a === "mdgs") { this._modal = { type: "gsset" }; this._renderModal(); }
-    else if (a === "mdbeta") { this._toast("Für dieses Modul gibt es in der Beta noch keine Einstellungen"); }
+    else if (a === "mdbeta") { if (globalThis.swNext2 && k && (this.constructor.N2_MS_HAUS || {})[k]) { this._stOpen = false; this._modal = { type: "msset", id: k }; this._renderModal(); this._render(); } else this._toast("Für dieses Modul gibt es in der Beta noch keine Einstellungen"); }
     else if (a === "mdensetup") { this._modal = { type: "enset", tab: k || "" }; this._renderModal(); }
     else if (a === "mdtog") {
       if (b.closest && b.closest(".toast")) { clearTimeout(this._tt); const t = this.shadowRoot.getElementById("toast"); if (t) t.innerHTML = ""; }
