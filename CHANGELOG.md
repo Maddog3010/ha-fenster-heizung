@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N5.2 – Haus-Werte an einem Ort (2026.12.3x43)
+- Module zeigen für Werte, die dem ganzen Haus gehören, keine zweite Auswahl mehr, sondern die Zeile „aus Haus“ mit dem aktuellen Wert und dem Knopf „Im Haus ändern“.
+- Sicherheit › Abfahrt › Frost-Hinweis nimmt die Außentemperatur aus Haus › Wetterquelle (auch die Tablet-Warnungen); Modul 3 zeigt die Einspeisevergütung aus Haus › Preise (ein schon gespeicherter eigener Wert bleibt sichtbar und gültig); der Hinweis in Modul 1 führt direkt zu Haus › Energiequellen.
+- Der Einrichtungsassistent folgt mit N5.4.
+
 ### N5.1 – Einstellungen je Benutzer (2026.12.3x42)
 - Deine Ansichten und Favoriten (Raumkarten-Ansicht, Zeitraum, Favoriten, Reiter, Größen) werden jetzt je Benutzer im Server gespeichert und auf allen deinen Geräten gleich gehalten. Geräte-Dinge (Tablet-Wand, Update-Hinweise) bleiben im Browser.
 - Neuer Speicher `n2_user` mit den Befehlen `n2_user_get` und `n2_user_set`; beim ersten Start werden die Werte des Browsers übernommen, danach gilt der Server.

@@ -130,6 +130,7 @@
   _act(a, b) {
     if (a === "fhwahl") { this._n2FhR = b.dataset.k; this._render(); return; }   /* next2 N4.4a: Raum für „Warum gerade so?“ */
     if (a === "usnow" && this._usAct(a)) return;
+    if (a === "n2hw") { this._n2HwGo(b.dataset.k); return; }
     if (a && a.startsWith("n2h") && this._n2HAct && this._n2HAct(a, b)) return;   /* next2 N3.2: Startseite */
     if (a && a.startsWith("n2") && this._n2ZAct && this._n2ZAct(a, (b && b.dataset && b.dataset.k) || "")) { this._mrBell = false; return; }   /* next2: Neuigkeiten aus der Glocke */
     if (a === "stdrok") { this._stDrSave(); return; }

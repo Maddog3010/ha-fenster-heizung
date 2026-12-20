@@ -149,4 +149,10 @@ const CSS_N2H = `
 .n2ad .n2adk{min-width:0;display:grid;gap:12px}.n2ad .n2adk>.card,.n2ad .n2adk>.stleg{margin:0}.n2ad .n2adst{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.n2ad .n2adst .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .n2so .n2sok{min-width:0}.n2so .n2sok>.sxw{padding:0;margin:0;max-width:none}.n2so .n2sok>.sxw>.card:first-child{margin-top:0}
 .stlv.l2{background:color-mix(in srgb,#818cf8 16%,transparent);color:#a5b4fc}
+.n2hw{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:6px 0;border:1px dashed var(--line,rgba(127,127,127,.35));border-radius:14px;background:rgba(45,212,191,.06)}
+.n2hw .sxi{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(45,212,191,.16);color:#2dd4bf}
+.n2hwt{flex:1;min-width:0;display:flex;flex-direction:column}.n2hwt small{opacity:.65}
+.n2hwv{font-style:normal;font-weight:600;white-space:nowrap}
+.n2hw .lnk{flex:none;white-space:nowrap}
+@media(max-width:560px){.n2hw{flex-wrap:wrap}.n2hw .lnk{margin-left:44px}}
 `;

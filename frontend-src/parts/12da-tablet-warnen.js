@@ -210,7 +210,7 @@
       this._tm2Tile4("Prüfung", !C.test.on ? "aus" : due.length ? "fällig" : "läuft", "", S.test && S.test.last ? `zuletzt ${this._sfAgo(S.test.last)}` : "noch nie geprüft", due.length ? A : G)].join("");
     /* Abfahrt-Prüfung */
     const rows = this._sfDepRows(), open = rows.filter((x) => x.open), H = this._hass, fr = C.depart.frost;
-    const ft = fr && fr.on && fr.ent && H.states[fr.ent] ? parseFloat(fr.ent.startsWith("weather.") ? H.states[fr.ent].attributes.temperature : H.states[fr.ent].state) : NaN;
+    const fe = this._n2HwAussen() || (fr && fr.ent) || "", ft = fr && fr.on && fe && H.states[fe] ? parseFloat(fe.startsWith("weather.") ? H.states[fe].attributes.temperature : H.states[fe].state) : NaN;
     const per = land ? (window.innerHeight < 760 ? 3 : 4) : 3, pd = this._tm2Page("sfdep", rows.length, per);
     const dep = `<div class="card tm2cc tm2sfd" data-sw="sfdep"><div class="tm2sh"><span>${ic("lock", 18)}Kann ich gehen?</span><em class="${open.length ? "wa" : "on"}">${rows.length ? (open.length ? `${open.length} offen` : "alles zu") : ""}</em></div>
       ${rows.length ? `<div class="tm2sfdl">${rows.slice(pd.from, pd.to).map((x) => `<div class="tm2sfdr ${x.open ? "open" : ""}">${ic(x.ico, 22)}<span>${esc(x.name)}</span><b>${esc(x.txt)}</b></div>`).join("")}</div>${this._tm2Pager("sfdep", pd, "")}` : `<small class="tm2note">Hier steht, was offen ist, bevor du gehst: Fenster, Türen, Herd, Garage. Auswahl in den Einstellungen von Modul 11.</small>`}
