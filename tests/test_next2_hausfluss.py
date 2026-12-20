@@ -82,7 +82,7 @@ def test_einstellungen_ueber_data_n2act(browser):
     ctx, pg, fehler = _seite(browser)
     pg.evaluate("() => { window.__a = []; const o = el._act.bind(el); el._act = (a, b) => { window.__a.push(a); }; }")
     pg.evaluate(f"() => {MS}.shadowRoot.querySelector('.ek').click()")
-    assert pg.evaluate("() => window.__a") == ["mdst"]
+    assert pg.evaluate("() => window.__a") == ["efxopen"], "H3.2: Hausfluss-Einstellungen im Blatt"
     assert not fehler, fehler
     ctx.close()
 

@@ -28,7 +28,7 @@
       details = `${z ? `<div slot="details" class="${cls}">${z}</div>` : ""}${w ? `<div slot="details" class="${cls}">${w}</div>` : ""}`;
     }
     const vor = tab === "now" ? this._efxVoraus(items) : "";
-    return `<sw-modulseite class="n2ef" breitbild modul="ef" symbol="flow" titel="Hausfluss" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdst"` : ""}>
+    return `<sw-modulseite class="n2ef" breitbild modul="ef" symbol="flow" titel="Hausfluss" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="efxopen"` : ""}>
       <sw-umschalter slot="steuerung" beschriftung="Ansicht" data-n2act="efxtab" wert="${tab}" optionen="${J([{ wert: "now", text: "Jetzt" }, { wert: "strom", text: "Strom" }])}"></sw-umschalter>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${haupt}${details}

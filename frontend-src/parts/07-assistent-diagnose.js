@@ -424,7 +424,7 @@
   _renderModal() {
     if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage")) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
-    this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal"));
+    this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); if (this._n2Blatt) this._n2Blatt();
   }
   _stPageFill() {
     const sr = this.shadowRoot, box = sr.getElementById("modal"), pg = sr.getElementById("stpage");

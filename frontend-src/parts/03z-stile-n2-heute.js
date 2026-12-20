@@ -82,4 +82,14 @@ const CSS_N2H = `
 .n2ef .nnbx{margin-top:0;height:100%;box-sizing:border-box;background:var(--sw-flaeche1,#111827);border-color:var(--sw-linie,#1f2937)}
 .n2ef .nntip{display:none}
 .n2efk{display:flex;gap:8px;align-items:center}
+/* H3.2 Einstellungen-Blatt: Desktop von rechts, Handy von unten; Kopf und Fuß bleiben stehen */
+.ov.n2blatt{background:rgba(0,0,0,.3);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sheet.n2blatt{top:0;bottom:0;right:0;left:auto;transform:none;width:min(600px,100vw);max-height:none;border-radius:22px 0 0 22px;border:0;border-left:1px solid var(--line);padding:0 20px;box-shadow:-18px 0 50px rgba(0,0,0,.45);animation:n2blR .22s ease-out;display:flex;flex-direction:column}.sheet.n2blatt>*{flex:none}
+.sheet.n2blatt>.sh{position:sticky;top:0;z-index:3;margin:0 -20px 12px;padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheet.n2blatt>.sh{flex-wrap:wrap}.sheet.n2blatt>.sh>.seg{margin:12px 0 0;flex:1 1 100%;order:9;width:100%}.sheet.n2blatt>.sh>.seg button{flex:1;white-space:nowrap}
+.sheet.n2blatt>.foot2{position:sticky;bottom:0;z-index:3;margin:auto -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+@keyframes n2blR{from{transform:translateX(48px);opacity:.3}}
+@keyframes n2blU{from{transform:translateY(48px);opacity:.3}}
+@media(max-width:640px){.sheet.n2blatt{top:auto;left:0;right:0;width:auto;max-height:92vh;border-radius:22px 22px 0 0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation-name:n2blU;padding:0 16px}.sheet.n2blatt>.sh{margin:0 -16px 10px;padding:14px 16px 10px}.sheet.n2blatt>.sh>.seg{overflow-x:auto;flex-wrap:nowrap}.sheet.n2blatt>.foot2{margin:12px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.sheet.n2blatt{animation:none}}
 `;

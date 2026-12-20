@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### H3.2 – Gemeinsames Einstellungen-Blatt (2026.12.3x26)
+- Die Einstellungen der Module in der Schablone öffnen sich als Blatt: am Desktop von rechts (bis 600 px), am Handy von unten (bis 92 % der Höhe); die Seite bleibt dahinter sichtbar.
+- Kopf mit Titel, Schließen und Reitern steht oben fest, „Fertig“ unten; Einstellungen gelten wie bisher sofort.
+- Energie: der Knopf öffnet die Haus-Energiequellen (Strom · Zähler · Gas · Anzeige) statt der ganzen Einstellungen-Seite. Gerätestrom: Geräte · Preise · Akku-Kosten · Darstellung · Meldungen. Hausfluss: neue Reiter Kacheln und Aussehen aus den bisherigen Abschnitten.
+- Weitere Module tragen sich beim Umbau (Wellen B–D) in das Blatt ein.
+
 ### H3.1 – Nacharbeit nach der Vorschau der Welle A (2026.12.3x25)
 - Farben einheitlich: Sonne gelb · Akku grün · Netz rot auch im Hausfluss (woher → wohin, Strom-Reiter, Vorlagen) und in Gerätestrom.
 - Energie: der Netz-Anteil der Herkunft kommt aus derselben Summe wie die Autarkie (vorher konnten sich beide widersprechen); nur Sonne und Akku werden nach dem Verlauf aufgeteilt.

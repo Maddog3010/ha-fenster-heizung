@@ -520,7 +520,7 @@
       ${e.ende?d:n`<button slot="steuerung" class="heute" @click=${()=>this._los("enoff","0")}>Heute</button>`}`,r=e.herkunft,a=e.kosten,o=r?n`<sw-karte slot="seite" titel=${r.titel}><div class="zs">
         <sw-ring wert=${r.autarkie??0} art="gut" groesse="104" text=${r.autarkie==null?"–":`${r.autarkie} %`} beschriftung=${`Autarkie ${r.autarkie??"–"} %`}></sw-ring>
         <div class="lg">${[["Sonne",r.sonne,"sonne"],["Akku",r.akku,"gut"],["Netz",r.netz,"schlecht"]].map(([l,u,b])=>{let f=r.sonne+r.akku+r.netz;return n`<span><i style="background:var(--sw-${b})"></i>${l} <b>${f>0?Math.round(u/f*100):0} %</b></span>`})}<span style="color:var(--sw-leise)">Autarkie: Anteil ohne Netz</span></div></div></sw-karte>`:d;return n`<sw-modulseite modul="en" symbol="energyMix" titel="Energie" satz=${e.satz} ?einstellungen=${e.admin} ?ohne-titel=${t} anordnung=${t?"wand":"auto"}
-        @sw-einstellungen=${()=>this._los("mdst")}>
+        @sw-einstellungen=${()=>this._los("mdenset")}>
       ${s}
       <sw-bilanz slot="bilanz" .werte=${e.bilanz}></sw-bilanz>
       <sw-karte titel=${e.verlauf?e.verlauf.titel:"Verlauf"} ?fuellen=${t}>

@@ -197,3 +197,4 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.2 | 2026.12.3x23 | n2-geraetestrom | 04b5632 |
 | N4.3 | 2026.12.3x24 | n2-hausfluss | 16ad8dc |
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
+| H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | (folgt) |

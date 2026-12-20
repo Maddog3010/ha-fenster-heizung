@@ -41,6 +41,7 @@
     if (a === "mdgo") { this._stOpen = false; this._edit = false; this._mdActiveSet(k); this._render(); }
     else if (a === "mdst") { this._stOpen = true; this._stA = ""; this._stEbk = null; this._render(); }
     else if (a === "mdsts") { this._stA = "hs"; this._stS = k || ""; this._render(); window.scrollTo && window.scrollTo(0, 0); }
+    else if (a === "mdenset") { this._modal = { type: "enset" }; this._renderModal(); }   /* next2 H3.2: Einstellungen von Energie im Blatt */
     else if (a === "mdhsen") { this._modal = { type: "enset", haus: true }; this._renderModal(); }
     else if (a === "mdhspr") { this._modal = { type: "hspr" }; this._renderModal(); }
     else if (a === "mdhswx") { this._wxsLoad(true); this._modal = { type: "hswx" }; this._renderModal(); }
