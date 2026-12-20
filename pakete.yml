@@ -2226,3 +2226,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket zeigt Modul 19 in next2 weiter die alte Seite mit eigenem Banner."
+
+  - id: n2-h3-nacharbeit
+    name: "next2 H3.1 – Nacharbeit Welle A: Farben, Herkunft/Autarkie, Breite, Namen, schmale Handy-Kopfzeile, Vorschau H3"
+    art: verbesserung
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x25]
+    commits:
+      next2: ["3d2d6cf"]
+    braucht: [n2-hausfluss]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket bleiben Akku lila im Hausfluss, die Herkunft kann der Autarkie widersprechen und am Handy steht der Titel doppelt."
