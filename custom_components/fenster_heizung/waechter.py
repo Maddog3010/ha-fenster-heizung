@@ -346,7 +346,7 @@ class WaechterManager:
         if sm is not None:
             try:
                 from .solar import day_sums
-                wh, _s = await sm._wh()  # noqa: SLF001
+                wh, _s = await sm.prognose()
                 for i in range(2):
                     v = day_sums(wh, now.tzinfo, today + timedelta(days=i))
                     if v > 0:
