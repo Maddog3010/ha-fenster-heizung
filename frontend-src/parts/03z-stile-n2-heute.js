@@ -146,4 +146,5 @@ const CSS_N2H = `
 .n2ga .n2gak,.n2mu .n2muk,.n2li .n2lik{min-width:0;display:grid;gap:12px}.n2ga .n2gak>.gagrid,.n2mu .n2muk>.card,.n2li .n2lik>.card{margin:0}.n2ga .gamain,.n2ga .gaside,.n2li .gatabs{min-width:0;max-width:100%}.n2li .gatabs,.n2mu .gatabs{overflow-x:auto;scrollbar-width:none}.n2mu .n2muk>.banner,.n2li .n2lik>.banner{margin:0}
 .n2li .n2lis{display:flex;gap:6px;flex-wrap:wrap}.n2li .n2lis .l3pill{font:inherit;border:1px solid var(--divider-color,#8883);background:none;color:inherit;border-radius:999px;padding:6px 12px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.n2li .n2lis .l3pill.sel{background:var(--primary-color);color:#fff;border-color:transparent}
 .n2li .l3tiles{display:none}
+.n2ad .n2adk{min-width:0;display:grid;gap:12px}.n2ad .n2adk>.card,.n2ad .n2adk>.stleg{margin:0}.n2ad .n2adst{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.n2ad .n2adst .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 `;

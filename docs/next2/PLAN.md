@@ -122,7 +122,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ alle vier in der Hülle
 - [x] **N4.14 Garten 10 · Müll 17 · Licht 18** (M) – Gartenplan, Abholtermine, Lampen/Szenen  
   _Fertig, wenn:_ alle drei komplett
-- [ ] **N4.15 Addons: Musik 23 · Saugroboter 21** (M) – Addon-Vertrag für die Schablone; beide Addons umgestellt  
+- [x] **N4.15 Addons: Musik 23 · Saugroboter 21** (M) – Addon-Vertrag für die Schablone; beide Addons umgestellt  
   _Fertig, wenn:_ Addon-Vorlage für künftige Addons
 - [ ] **N4.16 Seiten außerhalb der Module** (M) – Labs, Store, Sponsor-Lounge, Max-Cockpit, Personen & Standort in der Hülle  
   _Fertig, wenn:_ kein Bereich mehr im alten Rahmen
@@ -204,6 +204,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.9 | 2026.12.3x34 | n2-solar | 3ea937a |
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
+| N4.15 | 2026.12.3x40 | n2-addon-vertrag | HASH |
 | N4.12 | 2026.12.3x37 | n2-sicherheit-wartung | 6d53fdc |
 | N4.11 | 2026.12.3x36 | n2-batterie-abrechnung | 2c675d1 |
 | N4.10 | 2026.12.3x35 | n2-haus | 53d5a98 |

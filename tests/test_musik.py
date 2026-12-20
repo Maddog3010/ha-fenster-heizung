@@ -108,7 +108,7 @@ def test_backend_modul_an():
 
 def test_nur_im_tablet():
     assert 'const MOD_MK = { id: "mk", n: 23' in PANEL and "tablet: true" in PANEL
-    assert "if (s.on.mk === true && this._tmOn && this._tmOn()) rest.push(MOD_MK);" in PANEL
+    assert "if (s.on.mk === true && ((this._tmOn && this._tmOn()) || (this._n2MkAn && this._n2MkAn()))) rest.push(MOD_MK);" in PANEL   # Tablet-Modus oder Schablone (next2 N4.15)
     assert re.search(r"static TM2_TABS = \{ mk: \[\[\"now\", \"Jetzt\"\], \[\"pre\", \"Vorschau\"\], \[\"plan\", \"Fahrplan\"\]\]", PANEL)
     assert 'mk: { P: () => MK_PINS' in PANEL and "_tm2MkTiles(" in PANEL
     assert 'data-act="tmmk"' in PANEL or "\"tmmk\"" in PANEL

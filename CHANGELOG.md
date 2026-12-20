@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.15 – Addon-Vertrag der Schablone, Saugroboter (21) und Musik (23) (2026.12.3x40)
+- Neuer Vertrag: Ein Addon liefert `schablone(p, m)` (Lage-Satz, Bilanz, Hauptbild, optional Umschalter, Verbunden, Hinweis, Einstellungen), die Hülle zeichnet der Host; die Einstellungen des Addons öffnen im gemeinsamen Blatt. Vorlage für künftige Addons: `addons/VORLAGE.md`.
+- Saugroboter (Addon Build 4) nutzt den Vertrag: Bilanz Sauber, Roboter, Fahrten, Fläche; Jetzt/Woche/Wartung oben.
+- Musik (23) ist neben dem Tablet-Modus jetzt auch eine Seite der Schablone (Musik-Kern, Lautsprecher, AirPlay, Stand; Link ins Musik-Backend). Tablet-Wand unverändert.
+
 ### N4.14 – Garten (10), Müllabfuhr (17) und Licht & Lampen (18) in der Schablone (2026.12.3x39)
 - Garten: Kopf mit Lage-Satz, Bilanz (Bausteine, Fläche, Zonen, Leitungen), die 3D-Ansicht als Hauptbild. „Bearbeiten“ bleibt eine Werkzeugseite.
 - Müllabfuhr (Addon Build 8): Bilanz aus nächster Abholung, Tonnen, draußen und Erinnerung; Einstellungen im gemeinsamen Blatt. Licht (Addon Build 13): Bilanz Lampen an, Räume, Heute, Hinweise; Ansichtsschalter Räume/Liste/Grundriss im Kopf, Einstellungen im Blatt.

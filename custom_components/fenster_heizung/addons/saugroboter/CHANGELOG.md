@@ -1,5 +1,8 @@
 # Modul 21 Saugroboter
 
+## 0.1.2 Build 4 – 2026-12-20 (Entwicklung)
+- **Neue Seitenhülle (Strom & Wärme next2):** Kopf mit Lage-Satz, Bilanz (Sauber, Roboter, Fahrten, Fläche), Ansicht Jetzt/Woche/Wartung oben, Einstellungen im gemeinsamen Blatt. Ohne next2 sieht die Seite aus wie bisher.
+
 ## [0.1.2] Build 3 - 2026-12-08
 - Der Kopf bekommt in der Next-Version den Look mit Bildstreifen (gezeichnete Szene oben, Zustand als Chip unter dem Bild)
 

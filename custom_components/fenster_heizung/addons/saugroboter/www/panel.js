@@ -146,6 +146,26 @@ export default (api) => {
     return `${hero(p, D)}${robs}${seg}${body}<div class="stleg srfoot">${ic("package", 14)} Addon · Modul 21 · v${esc((m.ad || {}).version || "")} Build ${(m.ad || {}).build || 1} · zuerst für Roborock, Grundfunktionen für jeden Saugroboter</div>`;
   };
 
+  /* Schablonen-Vertrag (next2): liefert die Teile der Seite, die Hülle zeichnet der Host (siehe addons/VORLAGE.md) */
+  const schablone = (p, m) => {
+    load(p); const s = S(p), D = s.d;
+    if (!D) return { symbol: "robot", titel: "Saugroboter", satz: s.err ? String(s.err) : "Die Saugroboter werden geladen.", bilanz: [], body: "" };
+    const R = D.robots || [], A = D.areas || [], cl = R.filter((r) => r.state === "cleaning"), er = R.filter((r) => r.state === "error"), st = D.stats || {};
+    const due = A.filter((a) => ["due", "over", "never"].includes(a.st)), okN = A.filter((a) => a.st === "ok" || a.st === "soon").length, pct = A.length ? Math.round((okN / A.length) * 100) : 0;
+    const satz = !R.length ? "Noch kein Saugroboter gefunden – richte zuerst die Integration deines Roboters in Home Assistant ein." : er.length ? `${er.map((r) => r.name).join(", ")} braucht Hilfe: ${er[0].err || "Fehler"}.` : cl.length ? `${cl[0].name} reinigt${cl[0].room ? " " + aname(D, cl[0].room) : ""}.` : due.length ? `${due.length} ${due.length === 1 ? "Raum ist" : "Räume sind"} fällig – ${okN} von ${A.length} sauber.` : A.length ? "Alles sauber." : "Bereit.";
+    const bilanz = [
+      { titel: "Sauber", wert: A.length ? String(pct) : "–", einheit: A.length ? "%" : "", art: due.length ? "warnung" : "gut", vergleich: A.length ? `${okN} von ${A.length} Räumen` : "keine Räume" },
+      { titel: "Roboter", wert: String(R.length), einheit: "", art: er.length ? "warnung" : "info", vergleich: er.length ? `${er.length} mit Fehler` : cl.length ? `${cl.length} reinigt` : "bereit" },
+      { titel: "Fahrten", wert: st.n ? String(st.n) : "–", einheit: "", art: "info", vergleich: "in 7 Tagen" },
+      { titel: "Fläche", wert: st.m2 ? num(st.m2) : "–", einheit: st.m2 ? "m²" : "", art: "info", vergleich: "in 7 Tagen" }];
+    if (!R.length) return { symbol: "robot", titel: "Saugroboter", satz, bilanz, body: "" };
+    const tab = s.tab, seg = `<div class="seg srseg" role="group" aria-label="Ansicht">${[["now", "Jetzt"], ["week", "Woche"], ["parts", "Wartung"]].map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="adxa" data-ad="${ID}" data-a="tab" data-k="${k}" aria-pressed="${tab === k}">${l}${k === "parts" && R.some((r) => (r.parts || []).some((x) => x.pct != null && x.pct < 10)) ? ` <i class="srdot"></i>` : ""}</button>`).join("")}</div>`;
+    const robs = `<div class="srrobs n${Math.min(2, R.length)}">${R.map((r, i) => robotCard(p, D, r, i)).join("")}</div>`;
+    const main = D.cfg.main === "map" ? mapCard(p, D) + tiles(p, D, s) : D.cfg.main === "tiles" ? tiles(p, D, s) : tiles(p, D, s) + mapCard(p, D);
+    const body = tab === "week" ? weekCard(p, D) : tab === "parts" ? partsCard(p, D) : `${main}${setupHint(D)}${lastRuns(p, D)}`;
+    return { symbol: "robot", titel: "Saugroboter", satz, bilanz, steuerung: seg, body: `${robs}${body}`, einstellungen: "settings" };
+  };
+
   const hero = (p, D) => {
     const R = D.robots || [], A = D.areas || [], cl = R.filter((r) => r.state === "cleaning"), er = R.filter((r) => r.state === "error");
     const due = A.filter((a) => ["due", "over", "never"].includes(a.st)), okN = A.filter((a) => a.st === "ok" || a.st === "soon").length;
@@ -271,5 +291,5 @@ export default (api) => {
     { id: "notify", t: "Saugroboter: Meldungen", k: "meldung benachrichtigung handy festgefahren fehler fertig", tab: "msg", h: "Meldung aufs Handy, wenn ein Roboter Hilfe braucht oder fertig ist." },
     { id: "view", t: "Saugroboter: Hauptbild", k: "karte kacheln anzeige hauptbild", tab: "view", h: "Raum-Kacheln, Karte dazu oder Karte zuerst." },
   ];
-  return { id: ID, page, modal, act: actFn, change, css, art, settings: true, settingsTxt: "Roboter, Räume, wie oft reinigen, Meldungen", search, icons: { robot: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.2"/><path d="M7.5 15.5h9"/>' } };
+  return { id: ID, page, schablone, modal, act: actFn, change, css, art, settings: true, settingsTxt: "Roboter, Räume, wie oft reinigen, Meldungen", search, icons: { robot: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.2"/><path d="M7.5 15.5h9"/>' } };
 };
