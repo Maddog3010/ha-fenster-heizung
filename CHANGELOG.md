@@ -6,6 +6,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.16 – Seiten außerhalb der Module in der Schablone (2026.12.3x41)
+- Store, Labs, Personen & Standort und Sponsor-Lounge bekommen die Seitenhülle: Kopf mit Lage-Satz und Bilanz (Store: Dienste, Verbunden, Noch offen; Labs: Funktionen, Eingeschaltet, Nur Anzeige, Schaltet Geräte; Personen: Personen, Zu Hause, Unterwegs, iCloud). Inhalt und Knöpfe der Kopfzeile (Fertig, Anzeige) bleiben wie bisher.
+- Das Max-Cockpit hat keine eigene Seite: Es steckt als Reiter in der Lounge und in der Tablet-Wand. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.15 – Addon-Vertrag der Schablone, Saugroboter (21) und Musik (23) (2026.12.3x40)
 - Neuer Vertrag: Ein Addon liefert `schablone(p, m)` (Lage-Satz, Bilanz, Hauptbild, optional Umschalter, Verbunden, Hinweis, Einstellungen), die Hülle zeichnet der Host; die Einstellungen des Addons öffnen im gemeinsamen Blatt. Vorlage für künftige Addons: `addons/VORLAGE.md`.
 - Saugroboter (Addon Build 4) nutzt den Vertrag: Bilanz Sauber, Roboter, Fahrten, Fläche; Jetzt/Woche/Wartung oben.

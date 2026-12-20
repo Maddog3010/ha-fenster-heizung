@@ -924,11 +924,11 @@
     if (this._blOn()) { this._blRender(); return; }  /* Testversion ohne Freigabe (Max sofort, Sponsor nach 3 Tagen): nur der Weg zurück zur stabilen Version */
     if (this._loOpen && this._tmOn() && this._tm2On() && this._spnS().active) { this._lgRender(); return; }  /* Sponsor-Lounge im Tablet-Rahmen (neue Optik) */
     if (this._tmOn()) { this._tmRender(); return; }
-    if (this._igOpen && this._admin()) { this._igRender(); return; }
-    if (this._ortOpen && this._admin()) { this._ortRender(); return; }
-    if (this._labOpen && this._admin()) { this._labRender(); return; }
+    if (this._igOpen && this._admin()) { this._igRender(); this._n2SonderWrap("store"); return; }
+    if (this._ortOpen && this._admin()) { this._ortRender(); this._n2SonderWrap("ort"); return; }
+    if (this._labOpen && this._admin()) { this._labRender(); this._n2SonderWrap("labs"); return; }
     if (this._stOpen && this._admin()) { this._stRender(); return; }
-    if (this._loOpen) { this._lgRender(); return; }
+    if (this._loOpen) { this._lgRender(); this._n2SonderWrap("lounge"); return; }
     if (this._mdActive() !== "fh") { this._mdRender(); return; }
     const rooms = this._collect(), edit = this._edit, adm = this._admin();
     const sum = (sc, k) => rooms.reduce((a, r) => a + (r.sc[sc]?.[k] || 0), 0);
