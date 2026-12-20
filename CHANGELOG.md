@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.14 – Garten (10), Müllabfuhr (17) und Licht & Lampen (18) in der Schablone (2026.12.3x39)
+- Garten: Kopf mit Lage-Satz, Bilanz (Bausteine, Fläche, Zonen, Leitungen), die 3D-Ansicht als Hauptbild. „Bearbeiten“ bleibt eine Werkzeugseite.
+- Müllabfuhr (Addon Build 8): Bilanz aus nächster Abholung, Tonnen, draußen und Erinnerung; Einstellungen im gemeinsamen Blatt. Licht (Addon Build 13): Bilanz Lampen an, Räume, Heute, Hinweise; Ansichtsschalter Räume/Liste/Grundriss im Kopf, Einstellungen im Blatt.
+- Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.13 – Lüftung (5), Rollläden (6), Wärmepumpe (7) und Pool & Sauna (12) in der Schablone (2026.12.3x38)
 - Alle vier („In Entwicklung“) teilen eine Schablonen-Seite: Kopf mit Lage-Satz aus den echten Werten, Bilanz (Lüftung: Räume, Mit Sensor, Feuchteste, Schimmelrisiko; Rollläden: Sonnenhöhe, Richtung, Draußen, Luftfeuchte; Wärmepumpe: Außentemperatur, Luftfeuchte, Abtauen, Laufzeit; Pool: PV-Überschuss, Strompreis, Außentemperatur, Pumpe).
 - „Jetzt“ ist das Hauptbild, die Entwürfe stehen als Reiter in den Details; „Verbunden mit“ und ein Hinweis in der Seitenspalte. Es wird nichts geschaltet. Tablet-Wand und „Optik: wie bisher“ unverändert.

@@ -1,5 +1,8 @@
 # Modul 17 Müllabfuhr
 
+## 1.0.0 Build 8 – 2026-12-20 (Stabil)
+- **Neue Seitenhülle (Strom & Wärme next2):** Kopf mit Lage-Satz, Bilanz (nächste Abholung, Tonnen, draußen, Erinnerung), Einstellungen im gemeinsamen Blatt. Ohne next2 sieht die Seite aus wie bisher.
+
 ## [1.0.0] Build 7 - 2026-12-10
 - In der Next-Version mit Einstellungen 3.0: Als Seite im Einstell-Menü werden Änderungen gesammelt und erst mit „Speichern“ in der Leiste übernommen (über den gemeinsamen Speicherweg im Kern). In älteren Versionen und über das Zahnrad im Modul speichert es wie bisher sofort
 

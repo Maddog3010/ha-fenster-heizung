@@ -1064,7 +1064,7 @@ export default (api) => {
   };
   return {
     id: "licht", mixin: Mixin, settings: true, settingsTxt: "Darstellung, Szenen, ausgeblendete Räume, Hinweis bei langem Licht",
-    page: (p) => (p._liHero() || p._modHeroFor("li")) + p._liPage(),
+    page: (p) => (p._n2LiAn && p._n2LiAn() && p._n2LiPage ? p._n2LiPage() : (p._liHero() || p._modHeroFor("li")) + p._liPage()),   /* next2: Hülle der Schablone */
     act: (p, a, el) => { if (a === "settings") p._act("lixopen", el); },
     search: [
       { id: "scenes", t: "Licht: Szenen", k: "licht lampe szene gute nacht ankommen gemütlich", h: "Szenenknöpfe wie „Gute Nacht“ und „Ankommen“." },

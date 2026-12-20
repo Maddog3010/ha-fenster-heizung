@@ -708,7 +708,7 @@ button.mut2{cursor:pointer}button.mut2:hover{background:rgba(127,127,127,.13)}bu
   };
   return {
     id: "muell", mixin: Mixin, css: CSS, settings: true, settingsTxt: "Abfallkalender, Sensor, Abfallarten, Nicht erkannt, Titel testen, Erinnerung, Ansage, Licht, Kosten",
-    page: (p) => (p._muHero ? p._muHero() : p._modHeroFor("mu")) + p._muPage(),
+    page: (p) => (p._n2MuAn && p._n2MuAn() && p._n2MuPage ? p._n2MuPage() : (p._muHero ? p._muHero() : p._modHeroFor("mu")) + p._muPage()),   /* next2: Hülle der Schablone */
     act: (p, a, el) => { if (a === "settings") p._act("muxopen", el); },
     search: [
       { id: "cal", t: "Müllabfuhr: Abfallkalender", k: "müll abfall tonne kalender waste collection termine", h: "Aus bis zu drei Kalendern kommen die Abholtermine." },

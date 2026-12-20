@@ -1,5 +1,8 @@
 # Modul 18 Licht & Lampen
 
+## 0.9.0 Build 13 – 2026-12-20 (Stabil)
+- **Neue Seitenhülle (Strom & Wärme next2):** Kopf mit Lage-Satz, Bilanz (Lampen an, Räume, Heute, Hinweise), Einstellungen im gemeinsamen Blatt. Ohne next2 sieht die Seite aus wie bisher.
+
 ## [0.9.0] Build 12 - 2026-12-08
 - Der Kopf bekommt in der Next-Version den neuen Stil (Farbe, Symbol, Mini-Szene, Kennzahlen wie bei den übrigen Modulen)
 
