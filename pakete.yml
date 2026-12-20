@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x39   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x40   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2502,3 +2502,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Modul 10, 17 und 18 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-addon-vertrag
+    name: "next2 – Addon-Vertrag der Schablone, Saugroboter (21) und Musik (23)"
+    art: umbau
+    modul: "21, 23"
+    kanal: next2
+    versionen: [2026.12.3x40]
+    commits:
+      next2: ["5679bb6"]
+    braucht: [n2-garten-muell-licht]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Modul 21 und 23 in der alten Seite; Addons haben keine Vorlage für die Schablone."
