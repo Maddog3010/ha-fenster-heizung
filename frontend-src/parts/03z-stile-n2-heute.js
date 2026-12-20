@@ -140,4 +140,6 @@ const CSS_N2H = `
 .n2ab .n2abk{min-width:0}.n2ab .n2abk>.card{margin:0}.n2ab .n2abst{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.n2ab .abpg{margin-top:12px}.n2ab .abtabs{overflow-x:auto}.n2ab .abfoot{margin-top:4px}
 
 .n2sf .n2sfk,.n2wa .n2wak{min-width:0;display:grid;gap:12px}.n2sf .sfv9{min-width:0}.n2wa .wtk{display:none}.n2wa .n2wak>div{min-width:0}
+
+.n2kp .n2kpk{min-width:0;display:grid;gap:12px}.n2kp .n2kpk>.card{margin:0}.n2kp .gatabs,.n2bt .gatabs,.n2wa .gatabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.n2kp .gamain,.n2kp .gast{min-width:0}
 `;

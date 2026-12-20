@@ -6,6 +6,10 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.13 – Lüftung (5), Rollläden (6), Wärmepumpe (7) und Pool & Sauna (12) in der Schablone (2026.12.3x38)
+- Alle vier („In Entwicklung“) teilen eine Schablonen-Seite: Kopf mit Lage-Satz aus den echten Werten, Bilanz (Lüftung: Räume, Mit Sensor, Feuchteste, Schimmelrisiko; Rollläden: Sonnenhöhe, Richtung, Draußen, Luftfeuchte; Wärmepumpe: Außentemperatur, Luftfeuchte, Abtauen, Laufzeit; Pool: PV-Überschuss, Strompreis, Außentemperatur, Pumpe).
+- „Jetzt“ ist das Hauptbild, die Entwürfe stehen als Reiter in den Details; „Verbunden mit“ und ein Hinweis in der Seitenspalte. Es wird nichts geschaltet. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.12 – Sicherheit (Modul 11) und Wartung (Modul 15) in der Schablone (2026.12.3x37)
 - Sicherheit: Kopf mit Lage-Satz (Alarm, Hinweise oder alles in Ordnung); Bilanz: Alarme, Melder, Batterien, Prüfung. Die Reiter Übersicht, Melder, Grundriss und Wartung bleiben das Hauptbild. Die Einstellungen (früher ein Reiter) öffnen im gemeinsamen Blatt.
 - Wartung: Kopf mit Lage-Satz; Bilanz: Fällig, Bald, Im Plan, Kosten des Jahres. Die Terminliste mit Erledigt-Knöpfen ist das Hauptbild, die Entwürfe stehen als Reiter in den Details. Bleibt „In Entwicklung“.

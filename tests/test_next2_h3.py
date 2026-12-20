@@ -76,7 +76,7 @@ def test_schmale_kopfzeile_am_handy(browser):
     assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('#main .bar nav.mrf')).display") == "none"
     assert pg.evaluate("() => el.shadowRoot.querySelector('#main .bar').getBoundingClientRect().height") < 80
     assert "Energie" == pg.evaluate("() => [...el.shadowRoot.querySelector('#main .bar .brand b').childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()).textContent.trim()")
-    U.zeige(pg, "wp")
+    U.zeige(pg, "ga")
     pg.wait_for_timeout(300)
     assert not pg.evaluate("() => el.hasAttribute('n2schmal')"), "andere Module (noch alt) behalten ihre Kopfzeile"
     assert not fehler, fehler
