@@ -164,4 +164,15 @@ const CSS_N2H = `
 .n2svk{margin:0 0 8px;padding:7px 10px;border-radius:10px;font-size:.88rem;background:rgba(45,212,191,.1);color:#2dd4bf}
 .n2svk.zwei{background:rgba(96,165,250,.1);color:#60a5fa}.n2svk.pruefen{background:rgba(251,191,36,.1);color:#fbbf24}
 .n2svw{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}.n2svw .btn2{flex:1 1 140px}
+.n2flow{display:block;width:100%;max-width:420px;margin:4px auto 8px;overflow:visible}
+.n2fn circle{fill:rgba(255,255,255,.04);stroke:var(--c);stroke-width:2;transition:all .4s}
+.n2fn.off circle{stroke-dasharray:4 4;opacity:.4}.n2fn.off text{opacity:.55}
+.n2fn text{fill:currentColor;text-anchor:middle;font-size:11px}.n2fl1{font-weight:600}.n2fl2{font-size:12px;font-weight:700}.n2fl3{font-size:9px}
+.n2fn.neu{animation:n2pop .6s ease-out}@keyframes n2pop{from{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center}to{opacity:1;transform:scale(1)}}
+.n2fp{stroke:var(--c);stroke-width:3;stroke-linecap:round;opacity:.15}.n2fp.on{opacity:.9;stroke-dasharray:3 7;animation:n2fl 1s linear infinite}.n2fp.on.rv{animation-direction:reverse}
+@keyframes n2fl{to{stroke-dashoffset:-10}}
+.n2esk{margin:0 0 6px;padding:7px 10px;border-radius:10px;font-size:.9rem;background:rgba(45,212,191,.1);color:#2dd4bf}.n2esk.wait{background:rgba(251,191,36,.1);color:#fbbf24}
+.n2esm{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(127,127,127,.18)}.n2esn{flex:1;display:flex;flex-direction:column}.n2esn small{opacity:.65}
+.n2esm.wait .n2esn small{color:#fbbf24;opacity:1}
+@media(prefers-reduced-motion:reduce){.n2fp.on,.n2fn.neu{animation:none}}
 `;

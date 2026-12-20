@@ -969,7 +969,7 @@
       <div class="sh"><div><b>Haus › Energiequellen</b><span>Gilt für ${this._hsUsed("energy")} · für alle</span></div><button class="ibtn" data-act="ensdone" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="seg mdtabs entabs" role="tablist">${TABS.map(([k, l, i, n]) => `<button class="${tab === k ? "sel" : ""}" data-act="enstab" data-k="${k}" role="tab" aria-selected="${tab === k}">${ic(i, 15)}<span>${l}</span>${n && n !== "0" ? `<em>${n}</em>` : ""}</button>`).join("")}</div>
       ${tab === "strom" ? `
-      ${chk}${chk ? `<div class="gbtns" style="margin:6px 0 0"><button class="btn2" data-act="enschk">${ic("clock", 15)} Neu messen</button></div>` : ""}
+      <div id="n2eslive">${this._n2EsLive()}</div>
       <div class="lsec">${ic("sun", 15)}Leistung (Watt)</div>
       <div class="mut sm" style="margin:2px 0 0">Solar-Leistung</div>${sel("pv", pw)}
       <div class="mut sm" style="margin:0">Zweite Solaranlage, z. B. Balkonkraftwerk (optional, wird addiert)</div>${sel("pv2", pw)}
