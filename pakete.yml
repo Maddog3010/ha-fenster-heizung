@@ -2390,3 +2390,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 9 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-tarif
+    name: "next2 – Stromtarif (Modul 14) in der Schablone"
+    art: umbau
+    modul: "14"
+    kanal: next2
+    versionen: [2026.12.3x33]
+    commits:
+      next2: ["0a4f43e"]
+    braucht: [n2-wetter]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 14 in der alten Seite; der Neuaufbau ist nicht vollständig."
