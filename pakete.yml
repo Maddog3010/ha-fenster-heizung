@@ -2374,3 +2374,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 2 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-wetter
+    name: "next2 – Wetter & Warnungen (Modul 9) in der Schablone"
+    art: umbau
+    modul: "9"
+    kanal: next2
+    versionen: [2026.12.3x32]
+    commits:
+      next2: ["961494a6"]
+    braucht: [n2-warmwasser]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 9 in der alten Seite; der Neuaufbau ist nicht vollständig."
