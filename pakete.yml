@@ -2454,3 +2454,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Modul 13 und 20 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-sicherheit-wartung
+    name: "next2 – Sicherheit (Modul 11) und Wartung (Modul 15) in der Schablone"
+    art: umbau
+    modul: "11, 15"
+    kanal: next2
+    versionen: [2026.12.3x37]
+    commits:
+      next2: ["6d53fdc"]
+    braucht: [n2-batterie-abrechnung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Modul 11 und 15 in der alten Seite; der Neuaufbau ist nicht vollständig."
