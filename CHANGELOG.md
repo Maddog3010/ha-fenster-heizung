@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.6] - 2026-12-20
+
+Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.
+
+### Behoben
+- **Modul 4 · Beste Startzeit:** Seit dem Umbau von Modul 16 (2026.11.3) kam die Stundenprognose nicht mehr in Modul 4 an. Geräte zeigten deshalb keine beste Startzeit, auch wenn Modul 16 Werte für heute und morgen hatte. Jetzt kommt die Prognose wieder an, aus derselben Quelle wie in Modul 16 (Forecast.Solar, Solcast, eigene Prognose oder Sensor), auch wenn Modul 16 ausgeschaltet ist
+- **Modul 4 · Rückfall auf das 7-Tage-Mittel:** Fehlt die Prognose, rechnet Modul 4 wieder mit dem Mittel der letzten 7 Tage, statt gar keine Startzeit zu zeigen
+- **Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot:** Die Sonnenwerte aus Modul 16 fehlten dort aus demselben Grund und sind wieder da
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten. Die beste Startzeit erscheint nach dem nächsten Prognose-Abruf (spätestens nach 30 Minuten)
+
 ## [2026.12.2.5] - 2026-12-16
 
 Tickets lassen sich wieder senden, wenn früher eine Test-Adresse für den Chat eingetragen war.

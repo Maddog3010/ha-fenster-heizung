@@ -324,13 +324,12 @@ class GeraeteManager:
     # ---- v1.2: Stundenprognose (Forecast.Solar oder Sensor aus Modul 16) für die beste Startzeit
     async def _load_forecast(self) -> None:
         sm = self.hass.data.get(DOMAIN, {}).get("solar")
-        if sm is None:
-            return
-        try:
-            wh, _sites = await sm._wh()  # noqa: SLF001 - gleiche Quelle wie Modul 16, auch wenn Modul 16 aus ist
-        except Exception:  # noqa: BLE001 - ohne Prognose gibt es nur die einfache Empfehlung
-            _LOGGER.debug("Gerätestrom: Solarprognose nicht verfügbar", exc_info=True)
-            return
+        wh: dict[Any, float] = {}
+        if sm is not None:
+            try:
+                wh, _sites = await sm.prognose()  # gleiche Quelle wie Modul 16, auch wenn Modul 16 aus ist
+            except Exception:  # noqa: BLE001 - ohne Prognose greift unten das 7-Tage-Mittel
+                _LOGGER.debug("Gerätestrom: Solarprognose nicht verfügbar", exc_info=True)
         out: dict[int, float] = {}
         for k, v in (wh or {}).items():
             try:

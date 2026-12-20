@@ -176,7 +176,7 @@ class AutopilotManager:
         if sm is not None:
             try:
                 from .solar import day_sums
-                wh, _s = await sm._wh()  # noqa: SLF001
+                wh, _s = await sm.prognose()
                 sun_kwh = day_sums(wh, now.tzinfo, now.date()) or None
             except Exception:  # noqa: BLE001
                 sun_kwh = None

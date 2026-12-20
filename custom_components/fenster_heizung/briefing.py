@@ -126,7 +126,7 @@ class BriefingManager:
         sm = D.get("solar")
         if sm is None:
             return None
-        wh, _ = await sm._wh()  # noqa: SLF001 - gleiche Quelle wie Modul 16
+        wh, _ = await sm.prognose()  # gleiche Quelle wie Modul 16
         if not wh:
             return None
         from .solar import best_window, day_sums, hourly
