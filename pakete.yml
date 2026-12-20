@@ -2470,3 +2470,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Modul 11 und 15 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-konzeptmodule
+    name: "next2 – Lüftung (5), Rollläden (6), Wärmepumpe (7) und Pool & Sauna (12) in der Schablone"
+    art: umbau
+    modul: "5, 6, 7, 12"
+    kanal: next2
+    versionen: [2026.12.3x38]
+    commits:
+      next2: ["1375f6f"]
+    braucht: [n2-sicherheit-wartung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Modul 5, 6, 7 und 12 in der alten Seite; der Neuaufbau ist nicht vollständig."

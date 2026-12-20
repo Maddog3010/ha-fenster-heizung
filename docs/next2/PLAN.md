@@ -202,7 +202,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.7 | 2026.12.3x32 | n2-wetter | 961494a6 |
 | N4.8 | 2026.12.3x33 | n2-tarif | 0a4f43e |
 | N4.9 | 2026.12.3x34 | n2-solar | 3ea937a |
-| N4.13 | 2026.12.3x38 | n2-konzeptmodule | HASH |
+| N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.12 | 2026.12.3x37 | n2-sicherheit-wartung | 6d53fdc |
 | N4.11 | 2026.12.3x36 | n2-batterie-abrechnung | 2c675d1 |
 | N4.10 | 2026.12.3x35 | n2-haus | 53d5a98 |
