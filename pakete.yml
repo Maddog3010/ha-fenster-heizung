@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x45   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x46   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2590,3 +2590,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt muss jeder Sensor von Hand aus der langen Liste gesucht werden."
+
+  - id: n2-einrichtung-fluss
+    name: "next2 – Einrichtung II: wachsendes Fluss-Bild, Vorzeichen live, Module mit Quellen"
+    art: umbau
+    modul: "Einstellungen, Energie"
+    kanal: next2
+    versionen: [2026.12.3x46]
+    commits:
+      next2: ["6f58a8c"]
+    braucht: [n2-sensorvorschlag]
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt sieht man erst nach dem Speichern, ob Vorzeichen und Quellen stimmen und welche Module noch warten."
