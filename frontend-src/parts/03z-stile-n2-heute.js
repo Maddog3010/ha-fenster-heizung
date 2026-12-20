@@ -155,4 +155,13 @@ const CSS_N2H = `
 .n2hwv{font-style:normal;font-weight:600;white-space:nowrap}
 .n2hw .lnk{flex:none;white-space:nowrap}
 @media(max-width:560px){.n2hw{display:grid;grid-template-columns:32px 1fr auto;align-items:start}.n2hwt{grid-column:2}.n2hwv{grid-column:3;white-space:normal;text-align:right}.n2hw .lnk{grid-column:2/4;justify-self:start;margin:0;padding:0}}
+.n2sv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px;padding:8px 10px;border-radius:12px;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08)}
+.n2sv.zwei{border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.08)}.n2sv.pruefen{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.n2svb{flex:none;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:rgba(45,212,191,.2);color:#2dd4bf}
+.n2sv.zwei .n2svb{background:rgba(96,165,250,.2);color:#60a5fa}.n2sv.pruefen .n2svb{background:rgba(251,191,36,.2);color:#fbbf24}
+.n2svt{flex:1;min-width:140px;display:flex;flex-direction:column}.n2svt small{opacity:.65}
+.n2sv .btn2{flex:none;width:auto}
+.n2svk{margin:0 0 8px;padding:7px 10px;border-radius:10px;font-size:.88rem;background:rgba(45,212,191,.1);color:#2dd4bf}
+.n2svk.zwei{background:rgba(96,165,250,.1);color:#60a5fa}.n2svk.pruefen{background:rgba(251,191,36,.1);color:#fbbf24}
+.n2svw{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}.n2svw .btn2{flex:1 1 140px}
 `;

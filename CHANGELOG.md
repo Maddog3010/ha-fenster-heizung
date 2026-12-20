@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N5.4 – Einrichtung I: Sensor-Vorschläge je Rolle (2026.12.3x45)
+- Für Solar, zweite Anlage, Netz, Hausverbrauch, Batterie, Ladestand, Außentemperatur und Wind gibt es einen Steckbrief aus Einheit, Geräteklasse, Name und bekannten Integrationen (zum Beispiel Fronius, Shelly, Zendure, Ecowitt, Netatmo).
+- Unter jedem noch leeren Auswahlfeld steht ein Vorschlag mit Sicherheit: „Sicher“, „Zwei Kandidaten“ (Knopf je Kandidat) oder „Bitte prüfen“; „Übernehmen“ trägt den Sensor ein. Ohne Treffer im Namen oder bei der Integration gibt es bewusst keinen Vorschlag.
+- Die Sensorsuche zeigt dieselbe Einschätzung im Reiter „Vorschläge“. Wirkt in Haus › Energiequellen, den Batteriefeldern, im Assistenten und in der Wetterquelle.
+
 ### N5.3 – Einstellungen am Ort (2026.12.3x44)
 - Jedes Modul der Schablone hat jetzt ein Einstellungen-Blatt. Lüftung, Rollläden, Wärmepumpe, Pool, Batterie und Wartung (auch Garten und Musik) bekommen den Knopf im Seitenkopf und öffnen das gemeinsame Modul-Blatt: Status, Ein/Aus und die Haus-Werte, die das Modul nutzt.
 - Einstellungen › Module öffnet für diese Module genau dasselbe Blatt, statt nur zu melden, dass es noch keine Einstellungen gibt. Module mit eigenen Einstellungen behalten ihr Blatt; Menü und Modul öffnen dort schon dasselbe.

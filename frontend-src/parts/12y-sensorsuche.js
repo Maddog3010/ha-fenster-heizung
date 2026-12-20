@@ -21,8 +21,8 @@
     if (m.type === "msx" || m.type === "msedit") return (m.draft && m.draft.name) || "";
     return "";
   }
-  _pkScore(e, h, ctx, cur) {
-    const st = this._hass.states[e], A = this._pkArea(e), nm = this._stNorm(`${this._wzName(e)} ${e}`), c = this._stNorm(ctx), why = []; let s = 30;
+  _pkScore(e, h, ctx, cur, rolle) {
+    const st = this._hass.states[e], A = this._pkArea(e), nm = this._stNorm(`${this._wzName(e)} ${e}`), c = this._stNorm(ctx), why = []; let s = 30, fit = false;
     if (h && (h.test(e) || h.test(this._wzName(e)))) { s += 30; why.push("Name passt"); }
     if (c && A.name && this._stNorm(A.name) === c) { s += 32; why.push(`im Bereich ${A.name}`); }
     else if (c && nm.includes(c)) { s += 18; why.push(`„${ctx}“ im Namen`); }
@@ -33,8 +33,9 @@
     if (["temperature", "humidity"].includes(dc) && /thermostat|trv|ventil|heizkörper/i.test(`${this._wzName(e)} ${A.devName}`)) { s -= 14; why.push("misst am Heizkörper"); }
     const used = (this._mwD && this._mwD.sensors && this._mwD.sensors[e]) || (String(this._pkId || "").startsWith("grxpk|") && this._grPkUsed && this._grPkUsed().has(e));
     if (used && e !== cur) { s -= 22; why.push(this._mwD && this._mwD.sensors && this._mwD.sensors[e] ? "schon für etwas anderes genutzt" : "schon im Plan"); }
+    if (rolle && this._n2SvPunkte) { const r = this._n2SvPunkte(e, rolle); s += r.p; why.unshift(...r.why); fit = r.fit; }
     if (e === cur) { s += 10; why.unshift("jetzt gewählt"); }
-    return { e, s: Math.max(1, Math.min(98, s)), why };
+    return { e, s: Math.max(1, Math.min(98, s)), why, fit };
   }
   _pkRow(e, pid, cur, extra) {
     const st = this._hass.states, x = st[e], v = x ? `${esc(x.state)}${x.attributes.unit_of_measurement ? " " + esc(x.attributes.unit_of_measurement) : ""}` : "nicht verfügbar";
@@ -58,9 +59,10 @@
       return `<div class="pkbox pkf">${head}${body}</div>`;
     }
     if (P.tab === "s1") {
-      const sc = all.map((e) => this._pkScore(e, h, ctx, cur)).sort((a, b) => b.s - a.s || this._wzName(a.e).localeCompare(this._wzName(b.e), "de"));
+      const rolle = this._n2SvRolle ? this._n2SvRolle(pid) : "", sc = all.map((e) => this._pkScore(e, rolle ? null : h, ctx, cur, rolle)).sort((a, b) => b.s - a.s || this._wzName(a.e).localeCompare(this._wzName(b.e), "de"));
       const top = sc.slice(0, 3), rest = sc.length - top.length;
-      body = top.map((x, i) => `<div class="pkcard ${i === 0 ? "best" : ""}"><div class="pkch"><span class="pkt"><b>${esc(this._wzName(x.e))}</b><small>${esc(x.e)}</small></span><span class="pkv">${(() => { const s = this._hass.states[x.e]; return s ? `${esc(s.state)}${s.attributes.unit_of_measurement ? " " + esc(s.attributes.unit_of_measurement) : ""}` : "–"; })()}</span></div>
+      const stf = rolle && sc.length && sc[0].fit ? this._n2SvStufe(sc) : "", TX = { sicher: "Sicher: ein klarer Treffer", zwei: "Zwei Kandidaten liegen gleichauf – wähle den, der wirklich misst, was du meinst", pruefen: "Bitte prüfen: nichts passt eindeutig" };
+      body = (stf ? `<div class="n2svk ${stf}">${TX[stf]}</div>` : "") + top.map((x, i) => `<div class="pkcard ${i === 0 ? "best" : ""}"><div class="pkch"><span class="pkt"><b>${esc(this._wzName(x.e))}</b><small>${esc(x.e)}</small></span><span class="pkv">${(() => { const s = this._hass.states[x.e]; return s ? `${esc(s.state)}${s.attributes.unit_of_measurement ? " " + esc(s.attributes.unit_of_measurement) : ""}` : "–"; })()}</span></div>
         <div class="pkwhy"><em class="pkpct">${x.s} %</em>${esc(x.why.join(" · "))}</div>
         <div class="pkbt">${x.e === cur ? `<span class="mut sm">ist gewählt</span>` : `<button class="btn2 ${i === 0 ? "pri" : ""}" data-act="pkpick" data-pid="${esc(pid)}" data-v="${esc(x.e)}">Passt</button>`}</div></div>`).join("")
         + `<div class="pkmore">${rest > 0 ? `${rest} weitere passende · <button class="lnk" data-act="pktab" data-k="s2">Nach Raum suchen</button> · <button class="lnk" data-act="pktab" data-k="s4">Filtern</button>` : ""}</div>${clr}`;
