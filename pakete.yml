@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x38   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x39   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2486,3 +2486,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Modul 5, 6, 7 und 12 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-garten-muell-licht
+    name: "next2 – Garten (10), Müllabfuhr (17) und Licht & Lampen (18) in der Schablone"
+    art: umbau
+    modul: "10, 17, 18"
+    kanal: next2
+    versionen: [2026.12.3x39]
+    commits:
+      next2: ["eda1a15"]
+    braucht: [n2-konzeptmodule]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Modul 10, 17 und 18 in der alten Seite; der Neuaufbau ist nicht vollständig."
