@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-17
+stand: 2026-12-20
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b9
+beta: 2026.12.3b10
 next: 2026.12.2n91
 
 pakete:
@@ -897,6 +897,23 @@ pakete:
     getestet: 2026-12-16
     status: in-main (2026.12.2.2)
     weglassen: "Modul 4 schlägt auch bei sehr wenig Sonne und für Dauerverbraucher Startzeiten vor."
+
+  - id: solar-prognose-weitergabe
+    name: "Modul 4/16 – Solar-Prognose kommt wieder in Modul 4, Briefing, Wächter und Autopilot an (beste Startzeit, Rückfall 7-Tage-Mittel)"
+    art: korrektur
+    modul: 4
+    kanal: beide
+    versionen: [2026.12.3b10, 2026.12.2.6]
+    commits:
+      beta: ["01e5910"]
+      main: ["1c1e275"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-20
+    status: in-main (2026.12.2.6)
+    weglassen: "Modul 4 zeigt keine beste Startzeit, das 7-Tage-Mittel greift nicht, Briefing, Wächter und Autopilot haben keine Sonnenwerte aus Modul 16."
 
   - id: m16-gelernter-verbrauch
     name: "Modul 16 – Beste Zeit mit gelerntem Verbrauch aus Modul 4, Wochentipps mit Untergrenze"
