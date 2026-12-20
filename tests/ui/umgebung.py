@@ -62,6 +62,15 @@ def browser_typen(p: Any) -> list[tuple[str, Any]]:
     return out
 
 
+def _lazy_datei(route: Any) -> None:
+    name = route.request.url.rsplit("/", 1)[-1].split("?")[0]
+    f = PANEL.parent / "lazy" / name
+    if f.exists():
+        route.fulfill(content_type="text/javascript", body=f.read_bytes())
+    else:
+        route.fulfill(status=404, body="")
+
+
 def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1):
     g = GROESSEN[groesse]
     ctx = browser.new_context(viewport={"width": g["width"], "height": g["height"]}, device_scale_factor=scale,
@@ -71,6 +80,7 @@ def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1):
     pg.on("pageerror", lambda e: fehler.append(str(e)[:300]))
     pg.clock.set_fixed_time(ZEIT)
     pg.route("http://sw.test/**", lambda r: r.fulfill(content_type="text/html", body=HTML))
+    pg.route("http://sw.test/fenster_heizung_static/lazy/*", _lazy_datei)   # Nachladepakete (N6.1) wie im echten Betrieb ausliefern
     pg.goto("http://sw.test/")
     pg.add_script_tag(path=str(PANEL))
     pg.evaluate(HASS_JS, [VERSION])

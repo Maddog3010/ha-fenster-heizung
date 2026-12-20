@@ -93,6 +93,43 @@ def next2() -> None:
             sys.exit("TypeScript-Prüfung fehlgeschlagen:\n" + (t.stdout or t.stderr))
 
 
+# Nachladepakete: Teile, die nicht in panel.js stehen, sondern als eigene Datei mit Hash im Namen unter frontend/lazy/ liegen.
+# Sie werden erst geladen, wenn sie gebraucht werden (swLazy in 01b-nachladen.js). Die Teile bleiben gewöhnliche
+# Dateien in parts/; der Name der gebauten Datei steht als SW_LAZY in panel.js.
+LAZY_DIR = OUT.parent / "lazy"
+LAZY = {
+    "tablet": ["02c-", "02d-", "02e-", "02f-", "02g-", "02h-", "03k-", "03k2-", "03l-"],
+}
+
+
+def _lazy_gruppe(name: str) -> str | None:
+    for g, pre in LAZY.items():
+        if any(name.startswith(x) for x in pre):
+            return g
+    return None
+
+
+def lazy_dateien() -> dict[str, tuple[str, bytes]]:
+    """Gruppe -> (Dateiname mit Hash, Inhalt)."""
+    import hashlib
+    out: dict[str, tuple[str, bytes]] = {}
+    for g in LAZY:
+        teile = [p for p in sorted((ROOT / "parts").glob("*.js")) if _lazy_gruppe(p.name) == g]
+        data = b"".join(p.read_bytes() for p in teile)
+        data += f'\n;(globalThis.__swLazy = globalThis.__swLazy || {{}})["{g}"] = 1;\n'.encode()
+        out[g] = (f"{g}.{hashlib.sha256(data).hexdigest()[:8]}.js", data)
+    return out
+
+
+def lazy_part(lz: dict[str, tuple[str, bytes]]) -> bytes:
+    m = json.dumps({g: n for g, (n, _) in lz.items()}, separators=(",", ":"))
+    return ("/* Automatisch von frontend-src/build.py erzeugt: Namen der Nachladepakete (frontend/lazy). Nicht von Hand ändern. */\n"
+            f"const SW_LAZY = {m};\n").encode("utf-8")
+
+
+LAZY_PART = ROOT / "parts" / "01a-nachladen-liste.js"
+
+
 def build() -> bytes:
     next2()
     rp = rel_part()
@@ -100,7 +137,25 @@ def build() -> bytes:
         REL_PART.write_bytes(rp)
     elif not REL_PART.exists() or REL_PART.read_bytes() != rp:
         sys.exit("02b-releases.js passt nicht zu CHANGELOG.md. Bitte build.py ausführen.")
-    parts = sorted((ROOT / "parts").glob("*.js"))
+    lz = lazy_dateien()
+    lp = lazy_part(lz)
+    if "--check" not in sys.argv:
+        LAZY_PART.write_bytes(lp)
+        LAZY_DIR.mkdir(exist_ok=True)
+        for alt in LAZY_DIR.glob("*.js"):
+            if alt.name not in {n for n, _ in lz.values()}:
+                alt.unlink()
+        for n, d in lz.values():
+            (LAZY_DIR / n).write_bytes(d)
+    else:
+        if not LAZY_PART.exists() or LAZY_PART.read_bytes() != lp:
+            sys.exit("01a-nachladen-liste.js passt nicht zu den Teilen. Bitte build.py ausführen.")
+        for n, d in lz.values():
+            if not (LAZY_DIR / n).exists() or (LAZY_DIR / n).read_bytes() != d:
+                sys.exit(f"lazy/{n} fehlt oder ist veraltet. Bitte build.py ausführen.")
+        if {a.name for a in LAZY_DIR.glob("*.js")} != {n for n, _ in lz.values()}:
+            sys.exit("lazy/ enthält veraltete Dateien. Bitte build.py ausführen.")
+    parts = [p for p in sorted((ROOT / "parts").glob("*.js")) if not _lazy_gruppe(p.name)]
     if not parts:
         sys.exit("Keine Teile in frontend-src/parts gefunden")
     return b"".join(p.read_bytes() for p in parts)
@@ -142,7 +197,7 @@ def main() -> None:
     r = subprocess.run(["node", "--check", str(OUT)], capture_output=True, text=True)
     if r.returncode:
         sys.exit("Syntaxfehler in panel.js:\n" + r.stderr)
-    print(f"panel.js gebaut ({len(data):,} Bytes aus {len(list((ROOT / 'parts').glob('*.js')))} Teilen)")
+    print(f"panel.js gebaut ({len(data):,} Bytes aus {len([p for p in (ROOT / 'parts').glob('*.js') if not _lazy_gruppe(p.name)])} Teilen, Nachladepakete: {', '.join(n for n, _ in lazy_dateien().values())})")
 
 if __name__ == "__main__":
     main()

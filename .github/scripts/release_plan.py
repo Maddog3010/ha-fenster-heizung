@@ -30,6 +30,7 @@ GEN = [  # werden beim Übernehmen immer aus main genommen und am Ende neu erzeu
     "custom_components/fenster_heizung/_rtcache.py",
     "custom_components/fenster_heizung/frontend/panel.js",
     "frontend-src/parts/02b-releases.js",
+    "frontend-src/parts/01a-nachladen-liste.js",
 ]
 
 

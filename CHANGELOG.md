@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.1a – Nachladen: Tablet-Teile als eigene Datei (2026.12.3x48)
+- Neu: Nachladepakete. Die Tablet-Bilder und -Stile (590 KB, gepackt 63 KB) stehen nicht mehr in `panel.js`, sondern in `frontend/lazy/tablet.<Hash>.js` und werden nur geladen, wenn der Tablet-Modus an ist. Der Hash im Dateinamen sorgt dafür, dass nach einem Update immer die passende Datei kommt.
+- `build.py` erzeugt die Pakete und die Namensliste (`01a-nachladen-liste.js`); `--check` prüft beides und meldet alte Dateien.
+- Schlägt das Laden fehl, versucht die Oberfläche es nach fünf Sekunden erneut.
+- `panel.js` sinkt von 5,69 MB auf 5,10 MB (gepackt 1,50 auf 1,43 MB). Der große Rest sind die Modul-Methoden; sie folgen in N6.1b.
+
 ### N5.6 – Einrichtungsassistent mit den neuen Bausteinen (2026.12.3x47)
 - Assistent, Schritt 5: oben das wachsende Fluss-Bild aus den gewählten Sensoren (Solar, Netz, Akku, Haus), aktualisiert alle drei Sekunden.
 - Neu: Satz zur Vorzeichen-Prüfung („Gerade 1,25 kW Einspeisung …“) und Hinweis „N Module warten auf Quellen“ schon im Assistenten.
