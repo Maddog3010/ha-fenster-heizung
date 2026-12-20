@@ -133,7 +133,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Favorit am iMac erscheint am iPad
 - [x] **N5.2 Haus-Werte an einem Ort** (M) – Energiequellen, Preise, Wetterquelle, Personen nur unter Haus; Module zeigen Verknüpfung mit aktuellem Wert  
   _Fertig, wenn:_ keine doppelten Felder mehr
-- [ ] **N5.3 Einstellungen am Ort** (L) – Jedes Modul öffnet sein Blatt; zentrales Menü (Einstellungen 3.0) öffnet dasselbe Blatt  
+- [x] **N5.3 Einstellungen am Ort** (L) – Jedes Modul öffnet sein Blatt; zentrales Menü (Einstellungen 3.0) öffnet dasselbe Blatt  
   _Fertig, wenn:_ eine Fassung jeder Einstellung
 - [ ] **N5.4 Einrichtung I** (M) – Sensor-Vorschläge je Rolle (Einheit, Geräteklasse, Name, bekannte Integrationen), Sicherheit „sicher / prüfen / 2 Kandidaten“  
   _Fertig, wenn:_ Assistent findet deine eigenen Sensoren
@@ -205,6 +205,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
 | N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N5.3 | 2026.12.3x44 | n2-einstellungen-am-ort | 2ff26e2 |
 | N5.2 | 2026.12.3x43 | n2-hauswerte | e83b3b8 |
 | N5.1 | 2026.12.3x42 | n2-benutzer-einstellungen | d6a56b6 |
 | N4.16 | 2026.12.3x41 | n2-sonderseiten | 7d20c4d |

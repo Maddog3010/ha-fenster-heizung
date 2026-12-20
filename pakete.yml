@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x43   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x44   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2562,3 +2562,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Außentemperatur und Vergütung in den Modulen doppelt einstellbar."
+
+  - id: n2-einstellungen-am-ort
+    name: "next2 – Einstellungen am Ort: jedes Modul mit Blatt, Menü öffnet dasselbe"
+    art: umbau
+    modul: "Einstellungen, Module"
+    kanal: next2
+    versionen: [2026.12.3x44]
+    commits:
+      next2: ["2ff26e2"]
+    braucht: [n2-hauswerte]
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt haben sechs Module keinen Einstellungen-Knopf und das Menü meldet nur „noch keine Einstellungen“."
