@@ -167,6 +167,7 @@
   }
   /* Einstellungsfenster in der neuen Optik: jeder Abschnitt wird eine Karte mit Icon, Fuß bleibt unten */
   _sfxModal() {
+    if (this._n2SfAn && this._n2SfAn()) return this._n2SfBlatt();
     const h = this._sfxModalOld(), i0 = h.indexOf('<div class="lsec"'), fi = h.indexOf('<div class="foot2"');
     if (i0 < 0 || fi < 0) return h;
     const head = h.slice(0, i0), foot = h.slice(fi).replace(/<\/div>\s*$/, "");

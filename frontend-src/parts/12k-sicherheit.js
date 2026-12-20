@@ -293,6 +293,7 @@
   _sfxNewOld(a, b) {
     const k = b.dataset.k, s = Number(b.dataset.s), ed = this._sfEd;
     const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    if (a === "sfxtab" && k === "se" && this._n2SfAn && this._n2SfAn()) { this._sfxLoad(true); this._modal = { type: "sfset" }; this._renderModal(); return true; }
     if (a === "sfxtab") { this._sfT = k; try { localStorage.setItem("fh_sf_tab", k); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "sfxfl") { this._sfFlId = k; if (ed) ed.sel = ""; this._render(); return true; }
     if (a === "sfxedit") { this._grEdit("sf"); return true; }   /* Modul 0 Build 3: der Baukasten liegt in Modul 0 */

@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.12 – Sicherheit (Modul 11) und Wartung (Modul 15) in der Schablone (2026.12.3x37)
+- Sicherheit: Kopf mit Lage-Satz (Alarm, Hinweise oder alles in Ordnung); Bilanz: Alarme, Melder, Batterien, Prüfung. Die Reiter Übersicht, Melder, Grundriss und Wartung bleiben das Hauptbild. Die Einstellungen (früher ein Reiter) öffnen im gemeinsamen Blatt.
+- Wartung: Kopf mit Lage-Satz; Bilanz: Fällig, Bald, Im Plan, Kosten des Jahres. Die Terminliste mit Erledigt-Knöpfen ist das Hauptbild, die Entwürfe stehen als Reiter in den Details. Bleibt „In Entwicklung“.
+- Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.11 – Batterie (Modul 13) und Abrechnungen (Modul 20) in der Schablone (2026.12.3x36)
 - Batterie: Kopf mit Lage-Satz, Bilanz (Ladestand, PV-Überschuss, Untergrenze, Betriebsart), „Speicher jetzt“ und Betriebsarten als Hauptbild; die Entwürfe (Überblick bis Fahrplan) als Reiter in den Details. Bleibt „In Entwicklung“, geschaltet wird nichts.
 - Abrechnungen: Das Addon (1.7 Build 2) nutzt die Hülle der Schablone: Bilanz aus Ergebnis, Verträge, Zähler, nächster Termin; die sieben Reiter als Hauptbild; Aktionen oben, „Verbunden mit“ an der Seite. Einstellungen öffnen im gemeinsamen Blatt. Tablet-Wand und „Optik: wie bisher“ unverändert.
