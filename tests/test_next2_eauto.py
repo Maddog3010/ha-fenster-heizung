@@ -17,7 +17,7 @@ MOCK = """() => {
   const st = (id, s, a) => { S[id] = { entity_id: id, state: String(s), attributes: a || {}, last_changed: new Date(Date.now() - 25 * 60000).toISOString(), last_updated: new Date().toISOString() }; };
   st('sensor.id4_soc', 54, { unit_of_measurement: '%' }); st('sensor.id4_range', 212, { unit_of_measurement: 'km' }); st('sensor.id4_odo', 18420, { unit_of_measurement: 'km' });
   window.__states = S; const h = window.__mkHass(S); el.hass = h;
-  const cfg = Object.assign(el._wbDef(), { enabled: true, mode: 'pv', ip: '192.168.1.50', limit: 80, cap: 77, defVeh: 'v1', vehicles: [{ id: 'v1', name: 'ID.4', cap: 77, limit: 80, ent: { soc: 'sensor.id4_soc', odo: 'sensor.id4_odo', range: 'sensor.id4_range' }, body: 'suv', color: 'blue', dep: { on: true, soc: 80, time: '07:00' } }] });
+  const cfg = Object.assign(el._wbDef(), { enabled: true, mode: 'pv', ip: '192.168.1.50', limit: 80, cap: 77, defVeh: 'v1', vehicles: [{ id: 'v1', name: 'ID.4', cap: 77, limit: 80, ent: { soc: 'sensor.id4_soc', odo: 'sensor.id4_odo', range: 'sensor.id4_range' }, ids: [], rfid: [], body: 'suv', color: 'blue', dep: { on: true, soc: 80, time: '07:00' } }] });
   const iso = (m) => new Date(Date.now() - m * 60000).toISOString(), td = new Date(); const ds = (d) => { const x = new Date(Date.now() - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
   el._wbD = { ts: Date.now() + 1e10, snap: { ok: true, cfg, veh: 'v1', info: { power: 5200, car: 2, phases: 1, session_wh: 6400 }, want: { surplus_w: 3900, reason: 'Sonne reicht für 1 Phase.', mode: 'pv' }, quick: null, guard: null,
     log: [{ t: iso(40), x: 'Ladung gestartet. Sonne reicht für 1 Phase (3,9 kW Überschuss).', k: 'info' }, { t: iso(95), x: 'Fahrzeug angesteckt. ID.4 erkannt, Modus „Sonne“.', k: 'card' }, { t: iso(300), x: 'Modus von Hand auf „Sonne“ gestellt.', k: 'cmd' }] } };
@@ -62,10 +62,11 @@ def test_seite_in_der_schablone(browser):
 
 def test_register_bleiben_und_wechseln(browser):
     ctx, pg, fehler = _seite(browser)
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2ev .evtabs button').length") == 5
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2ev .evtabs button').length") == 4
     pg.evaluate("() => el.shadowRoot.querySelector('.evtabs [data-k=plan]').click()")
     pg.wait_for_timeout(500)
-    assert not pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev')"), "Planung ist bis N4.5b noch die bisherige Seite"
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev[breitbild]')"), "Planung steht in der Schablone, volle Breite"
+    assert pg.evaluate("() => el._wbStT()") == "plan"
     pg.evaluate("() => el.shadowRoot.querySelector('.evtabs [data-k=laden]').click()")
     pg.wait_for_timeout(500)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev')")
@@ -95,4 +96,22 @@ def test_ohne_wallbox_bleibt_die_bisherige_seite(browser):
     U.zeige(pg, "ev")
     pg.wait_for_timeout(500)
     assert not pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev')")
+    ctx.close()
+
+
+def test_einstellungen_im_blatt(browser):
+    ctx, pg, fehler = _seite(browser)
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev').hasAttribute('einstellungen')")
+    pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev').dispatchEvent(new CustomEvent('sw-einstellungen', { bubbles: true, composed: true, detail: {} }))")
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("() => el._modal && el._modal.type") == "wbset"
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').classList.contains('n2blatt')")
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').textContent.includes('Wallbox und Verbindung')")
+    pg.evaluate("() => el.shadowRoot.querySelector('#modal [data-act=wbsec]').click()")
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("() => el._modal && el._modal.type") == "wbset", "Abschnitte öffnen, ohne das Blatt zu schließen"
+    pg.evaluate("() => el.shadowRoot.querySelector('#modal .foot2 [data-act=close]').click()")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => !el._modal")
+    assert not fehler, fehler
     ctx.close()

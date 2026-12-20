@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.5b – Elektroauto & Wallbox (Modul 8), Teil b: Planung, Statistik, Fahrzeuge, Einstellungen im Blatt (2026.12.3x30)
+- Planung, Statistik und Fahrzeuge stehen im selben Rahmen wie „Laden“ (Kopf mit Lage-Satz, Register rechts), der bisherige Inhalt in voller Breite.
+- Einstellungen öffnen im gemeinsamen Blatt (am Desktop von rechts, am Handy von unten) mit Einrichtungs-Checkliste und Bereichen; Änderungen gelten sofort, „Fertig“ schließt. Das Register „Einstellungen“ entfällt in der Registerleiste.
+- Handy: Felder im Bereich „Unterwegs“ der Statistik laufen nicht mehr seitlich über.
+
 ### N4.5a – Elektroauto & Wallbox (Modul 8), Teil a: Register Laden in der Schablone (2026.12.3x29)
 - Kopf mit Lage-Satz („ID.4 lädt mit Sonne, 54 % → Ziel 80 %, fertig ca. 13:32 Uhr“), Register Laden · Planung · Statistik · Fahrzeuge · Einstellungen rechts im Kopf; der alte Fahrzeug-Banner entfällt.
 - Bilanz: Ladestand mit Ziel, Ladeleistung mit Phasen und Sonnenanteil, heute geladen (Sonne, Kosten), Reichweite.

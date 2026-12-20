@@ -96,7 +96,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ kein Flackern, Linien stabil
 - [x] **N4.4 Fenster & Heizung · 1** (L) – Teil a ✓ (Räume, Warum-Zeitleiste, Heizplan heute, Pausenzeit), Teil b ✓ (Heizer-Bericht, Luftentfeuchter; Messräume und Grundriss bleiben als Raumansichten) – – Räume, Warum-Zeitleiste, Zeitplan, Grundriss, Bericht, Entfeuchter, Messräume (zwei Sitzungen)  
   _Fertig, wenn:_ Modul 1 komplett
-- [ ] **N4.5 E-Auto · 8** (L) – Teil a ✓ (Register Laden), Teil b offen – Laden, Planung, Statistik, Fahrzeuge, Wallboxen, Unterwegs (zwei Sitzungen)  
+- [x] **N4.5 E-Auto · 8** (L) – Teil a ✓ (Register Laden), Teil b ✓ (Planung, Statistik, Fahrzeuge in der Schablone; Einstellungen im Blatt) – Laden, Planung, Statistik, Fahrzeuge, Wallboxen, Unterwegs (zwei Sitzungen)  
   _Fertig, wenn:_ Modul 8 komplett
 - [ ] **N4.6 Warmwasser · 2** (M) – Speicher, Zirkulation, Legionellen, Verlauf  
   _Fertig, wenn:_ Modul 2 komplett
@@ -199,5 +199,6 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | H3.1 | 2026.12.3x25 | n2-h3-nacharbeit | 3d2d6cf |
 | H3.2 | 2026.12.3x26 | n2-einstellungen-blatt | 9a97463 |
 | N4.4a | 2026.12.3x27 | n2-fenster-a | 060450d8 |
+| N4.5b | 2026.12.3x30 | n2-eauto-b | (Commit folgt) |
 | N4.5a | 2026.12.3x29 | n2-eauto-a | bc3356ab |
 | N4.4b | 2026.12.3x28 | n2-fenster-b | 166cd498 |

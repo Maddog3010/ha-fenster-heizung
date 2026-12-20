@@ -5,7 +5,7 @@
      Weitere Module tragen sich beim Umbau (Wellen B–D) in N2_BLATT ein. */
   _n2Blatt() {
     const sr = this.shadowRoot, box = sr && sr.getElementById("modal"), sh = box && box.querySelector(".sheet"), m = this._modal;
-    const B = { enset: {}, gsset: {}, efxmgr: { reiter: [["kacheln", "Kacheln", /^(Prüfung|Haus|Kacheln|Schnellstart|Vorlagen)/], ["aussehen", "Aussehen", /^(Bilder|Aussehen|Linien|Kopfbereich)/]] } };
+    const B = { enset: {}, gsset: {}, wbset: {}, efxmgr: { reiter: [["kacheln", "Kacheln", /^(Prüfung|Haus|Kacheln|Schnellstart|Vorlagen)/], ["aussehen", "Aussehen", /^(Bilder|Aussehen|Linien|Kopfbereich)/]] } };
     if (!sh || !m || !globalThis.swNext2 || !B[m.type]) return;
     sh.classList.add("n2blatt"); const ov = box.querySelector(".ov"); if (ov) ov.classList.add("n2blatt");
     sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");

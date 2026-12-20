@@ -273,14 +273,15 @@
     return `<div class="card evwhy"><h2>${this._gx("meter", 24)}Warum gerade so?</h2>${chips}${L.length ? `<div class="evwl">${L.map((e) => { const [a, b] = split(e.x); return `<div style="--c:${col(e.x)}"><time>${tm(e.t)}</time><i></i><span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</span></div>`; }).join("")}</div>${(this._wbSnap().log || []).length > 5 ? `<button class="lnk" data-act="wblog">${this._wbLogAll ? "Weniger" : `Mehr anzeigen (${all.length})`}</button>` : ""}` : F ? `<div class="mut sm">Keine Einträge dieser Art.</div><button class="lnk" data-act="wblogf" data-k="">Alle anzeigen</button>` : `<div class="mut sm">Noch keine Entscheidungen. Sobald die Regelung läuft, steht hier, was sie tut und warum.</div>`}</div>`;
   }
   /* Register (A10) und Seite in der neuen Optik */
-  _evTabsNew() {
+  _evTabsNew(ohneSet) {
     const t = this._wbStT(), b = (k, l, g) => `<button class="${t === k ? "sel" : ""}" data-act="wbtab" data-k="${k}" aria-pressed="${t === k}">${this._gx(g, 20, { on: t === k ? 1 : 0 })}<span>${l}</span></button>`;
-    return `<div class="evtabs" role="tablist">${b("laden", "Laden", "bolt")}${b("plan", "Planung", "schedule")}${b("stat", "Statistik", "meter")}${b("veh", "Fahrzeuge", "car")}${b("set", "Einstellungen", "wrench")}</div>`;
+    return `<div class="evtabs" role="tablist">${b("laden", "Laden", "bolt")}${b("plan", "Planung", "schedule")}${b("stat", "Statistik", "meter")}${b("veh", "Fahrzeuge", "car")}${ohneSet ? "" : b("set", "Einstellungen", "wrench")}</div>`;
   }
   _evPageNew(d) {
     const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
     if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}${this._wbAwaySec()}`;
     const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
+    if (this._n2EvJa && this._n2EvJa() && t !== "laden") return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5b: alle Register in der Schablone */
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${t === "set" ? "" : this._wbLockBox()}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;
     if (t === "stat") { const st = this._evStatNew(); return `${head}${st}${this._evAwIn ? "" : this._wbAwaySec()}`; }
