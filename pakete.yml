@@ -2243,3 +2243,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket bleiben Akku lila im Hausfluss, die Herkunft kann der Autarkie widersprechen und am Handy steht der Titel doppelt."
+
+  - id: n2-einstellungen-blatt
+    name: "next2 H3.2 – gemeinsames Einstellungen-Blatt für die Module der Schablone"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x26]
+    commits:
+      next2: ["9a97463"]
+    braucht: [n2-h3-nacharbeit]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne das Paket öffnen sich die Einstellungen weiter als Fenster in der Mitte, Energie führt auf die ganze Einstellungen-Seite."
