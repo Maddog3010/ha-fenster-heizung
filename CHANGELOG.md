@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.4b – Fenster & Heizung (Modul 1), Teil b: Heizer-Bericht und Luftentfeuchter (2026.12.3x28)
+- Neue Karte „Heizer-Bericht · 7 Tage“: Summe in kWh mit PV-Anteil, Säulen je Tag (PV-Überschuss und Netz), je Raum die heutige Heizenergie mit „Tagesbericht ›“; „Alle Räume ›“ öffnet den Gesamtbericht.
+- Neue Karte „Luftentfeuchter · N“: alle Geräte mit Standort, Tank, „Warum?“ und den bisherigen Tasten.
+- Messräume bleiben als Raumkarten im Hauptbild, der Grundriss als Raumansicht (und über „Verbunden mit“ zu Modul 0). Ohne Heizer oder Entfeuchter erscheinen die Karten nicht.
+
 ### N4.4a – Fenster & Heizung (Modul 1) in der Schablone, Teil a (2026.12.3x27)
 - Kopf mit Lage-Satz („Bad: Fenster offen – die Heizung pausiert dort …“); Bilanz Heute gespart (mit Monat und Jahr), Pausiert heute, Fenster offen, Wärme heute.
 - Hauptbild: die Räume mit den bisherigen Raumkarten (alle Tasten, Kompakt · Detail · Grundriss, „Meine Ansicht“).
