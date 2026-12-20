@@ -2342,3 +2342,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 8 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-eauto-b
+    name: "next2 – Elektroauto & Wallbox (Modul 8) in der Schablone, Teil b: Planung, Statistik, Fahrzeuge, Einstellungen im Blatt"
+    art: umbau
+    modul: "8"
+    kanal: next2
+    versionen: [2026.12.3x30]
+    commits:
+      next2: ["bb230b51"]
+    braucht: [n2-eauto-a]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt stehen Planung, Statistik, Fahrzeuge und Einstellungen von Modul 8 noch in der alten Seite."
