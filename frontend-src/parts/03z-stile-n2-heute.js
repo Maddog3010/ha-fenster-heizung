@@ -175,4 +175,8 @@ const CSS_N2H = `
 .n2esm{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(127,127,127,.18)}.n2esn{flex:1;display:flex;flex-direction:column}.n2esn small{opacity:.65}
 .n2esm.wait .n2esn small{color:#fbbf24;opacity:1}
 @media(prefers-reduced-motion:reduce){.n2fp.on,.n2fn.neu{animation:none}}
+
+.n2wzs{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:var(--n2-card,rgba(127,127,127,.12));font-size:13px}
+.n2wzpr{margin:4px 0 8px;display:inline-block}
+#n2wzlive .n2esk{margin:8px 0 12px}
 `;

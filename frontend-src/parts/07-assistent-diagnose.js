@@ -87,6 +87,7 @@
     else if (a === "wzact") { d.action = b.dataset.k; }
     else if (a === "wzsum") { d.summer = b.dataset.k; }
     else if (a === "wzpvon") { d.pvon = !d.pvon; }
+    else if (a === "wzprix") { d.n2pr = !d.n2pr; }
     else if (a === "wzsign") { d.pv.sign = b.dataset.k; }
     else if (a === "wzwx") { d.wx = !d.wx; }
     else if (a === "wzapply") { this._wzApply(); return; }
@@ -148,10 +149,10 @@
     if (s === 4) return `<h3 class="wzt">Luftfeuchte</h3><div class="mut sm" style="margin-bottom:8px">Optional. Mit einem Sensor je Raum warnt das Dashboard genauer vor Schimmel.</div>
       ${d.rooms.length ? d.rooms.map((r, i) => `<div class="mut sm" style="margin:6px 0 0">${esc(r.name || "Raum " + (i + 1))}</div>${this._wzSel(F.hum, r.hum, "wzr", `data-i="${i}" data-k="hum"`)}`).join("") : `<div class="mut">Für neue Räume. Bestehende Räume stellst du in deren Einstellungen ein.</div>`}`;
     if (s === 5) return `<h3 class="wzt">PV &amp; Elektroheizer</h3><div class="of"><div class="ol"><b>Elektroheizer mit PV-Überschuss</b><span>Heizen nur, wenn Strom übrig ist.</span></div><div class="oc"><button class="sw ${d.pvon ? "on" : ""}" data-act="wzpvon" aria-pressed="${d.pvon}"></button></div></div>
-      ${d.pvon ? `<div class="mut sm">Sensor für die Einspeisung ins Netz</div>${this._wzSel(Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.") && (this._hass.states[e].attributes.device_class === "power" || /^k?W$/.test(this._hass.states[e].attributes.unit_of_measurement || ""))), d.pv.sensor, "wzv", `data-k="pv.sensor"`)}
+      ${d.pvon ? `<div id="n2wzlive">${this._n2WzLive(d)}</div><div class="mut sm">Sensor für die Einspeisung ins Netz</div>${this._wzSel(Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.") && (this._hass.states[e].attributes.device_class === "power" || /^k?W$/.test(this._hass.states[e].attributes.unit_of_measurement || ""))), d.pv.sensor, "wzv", `data-k="pv.sensor"`)}
         <div class="seg">${[["export", "Einspeisung positiv"], ["import", "Netzbezug positiv"]].map(([k, l]) => `<button class="${d.pv.sign === k ? "sel" : ""}" data-act="wzsign" data-k="${k}">${l}</button>`).join("")}</div>
         <div class="mut sm">Batterie-Ladestand (optional)</div>${this._wzSel(Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.") && (this._hass.states[e].attributes.device_class === "battery" || this._hass.states[e].attributes.unit_of_measurement === "%")), d.pv.soc_sensor, "wzv", `data-k="pv.soc_sensor"`)}
-        ${this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis")}${this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung")}
+        ${this._n2WzPreise(d)}
         <div class="lsec">${ic("radiator", 15)}Heizer in neuen Räumen</div>
         ${d.rooms.length ? d.rooms.map((r, i) => `<div class="mut sm" style="margin:6px 0 0">${esc(r.name || "Raum " + (i + 1))}</div>${this._wzSel(F.sw, r.heater, "wzr", `data-i="${i}" data-k="heater"`, "– kein Elektroheizer –")}${r.heater ? `<div class="of"><div class="ol"><b>Leistungsstufen</b><span>In Watt, z. B. 800, 1200, 1800.</span></div><div class="oc"><input class="otxt" data-f="wzr" data-i="${i}" data-k="steps" value="${esc(r.steps)}" placeholder="800, 1200, 1800"></div></div>` : ""}`).join("") : `<div class="mut">Heizer in bestehenden Räumen richtest du in deren Einstellungen ein.</div>`}` : ""}`;
     if (s === 6) return `<h3 class="wzt">Meldungen</h3><div class="mut sm" style="margin-bottom:8px">Optional. Eine Erinnerung, wenn ein Fenster zu lange offen steht.</div>

@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N5.6 – Einrichtungsassistent mit den neuen Bausteinen (2026.12.3x47)
+- Assistent, Schritt 5: oben das wachsende Fluss-Bild aus den gewählten Sensoren (Solar, Netz, Akku, Haus), aktualisiert alle drei Sekunden.
+- Neu: Satz zur Vorzeichen-Prüfung („Gerade 1,25 kW Einspeisung …“) und Hinweis „N Module warten auf Quellen“ schon im Assistenten.
+- Strompreis und Einspeisevergütung stehen als Zeilen „aus Haus“; „Preise hier ändern“ klappt die Felder auf, der Entwurf bleibt erhalten.
+- Sensor-Vorschläge (N5.4) greifen im Assistenten für Netz und Ladestand. Raum-Schritte (Fenster, Thermostate) folgen nicht.
+
 ### N5.5 – Einrichtung II: Fluss-Bild, Vorzeichen live, Module (2026.12.3x46)
 - Haus › Energiequellen zeigt oben ein Fluss-Bild, das mit jeder gewählten Quelle wächst (Solar, Netz, Akku, Haus); fehlende Quellen stehen gestrichelt mit „fehlt“ da, die Pfeile laufen in Stromrichtung.
 - Die Vorzeichen-Prüfung für Netz und Batterie und das Bild aktualisieren sich alle drei Sekunden, ohne die Auswahlfelder darunter neu zu zeichnen.
