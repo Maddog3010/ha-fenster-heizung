@@ -14,3 +14,27 @@ function swLazy(g) {
     document.head.appendChild(s);
   }));
 }
+
+/* Methoden-Paket (N6.1b): läuft im Bereich dieser Datei, damit die Methoden alle Hilfsfunktionen und Konstanten sehen.
+   Geladen wird es im Leerlauf kurz nach dem Start; wird eine Methode früher gebraucht, holt der Platzhalter es sofort. */
+function swLazyEval(code, name) { return eval(code + "\n//# sourceURL=" + name); }
+let _swMethodenP = null;
+function swMethoden() {
+  if (swLazyDa("methoden")) return Promise.resolve();
+  if (_swMethodenP) return _swMethodenP;
+  return (_swMethodenP = fetch(SW_LAZY_BASE + SW_LAZY.methoden).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then((c) => { if (!swLazyDa("methoden")) swLazyEval(c, "lazy/" + SW_LAZY.methoden); }, (e) => { _swMethodenP = null; throw e; }));
+}
+function swMethodenSync() {
+  if (swLazyDa("methoden")) return;
+  const x = new XMLHttpRequest();
+  x.open("GET", SW_LAZY_BASE + SW_LAZY.methoden, false);
+  x.send();
+  if (x.status !== 200) throw new Error("Nachladen fehlgeschlagen: methoden (HTTP " + x.status + ")");
+  swLazyEval(x.responseText, "lazy/" + SW_LAZY.methoden);
+}
+(function () {
+  if (globalThis.__swKeinVorladen) return;
+  const los = () => { swMethoden().catch(() => setTimeout(los, 5000)); };
+  setTimeout(() => { if (globalThis.requestIdleCallback) requestIdleCallback(los, { timeout: 4000 }); else los(); }, 1500);
+})();

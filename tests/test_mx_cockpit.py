@@ -29,6 +29,6 @@ def test_zusammenfassung():
 
 
 def test_oberflaeche_hat_alle_plaetze():
-    panel = (ROOT / "custom_components" / "fenster_heizung" / "frontend" / "panel.js").read_text(encoding="utf-8")
+    panel = ((ROOT / "custom_components" / "fenster_heizung" / "frontend" / "panel.js").read_text(encoding="utf-8") + "".join(x.read_text(encoding="utf-8") for x in sorted((ROOT / "custom_components" / "fenster_heizung" / "frontend" / "lazy").glob("*.js"))))
     for s in ("_mxTileOn()", "_mxDockOn()", "_mxHeadOn()", "lgxmxopt", "Wo erscheint das Cockpit?"):
         assert s in panel, s

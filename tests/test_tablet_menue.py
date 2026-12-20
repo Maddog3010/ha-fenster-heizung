@@ -56,7 +56,7 @@ def test_night_window():
 
 
 def test_menu_wired():
-    panel = (BASE / "frontend" / "panel.js").read_text(encoding="utf-8")
+    panel = ((BASE / "frontend" / "panel.js").read_text(encoding="utf-8") + "".join(x.read_text(encoding="utf-8") for x in sorted((BASE / "frontend" / "lazy").glob("*.js"))))
     assert "return this._tmSetHtml();" in panel and "  _tmSetHtml() {" in panel and "if (this._tmxAct(a, b)) return;" in panel
     assert 'if (a === "mdgo" && this._tmOn && this._tmOn())' in panel   # Hausfluss-Knopf im Tablet-Modus
     api = (BASE / "api.py").read_text(encoding="utf-8")

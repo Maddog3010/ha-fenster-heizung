@@ -71,11 +71,13 @@ def _lazy_datei(route: Any) -> None:
         route.fulfill(status=404, body="")
 
 
-def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1):
+def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1, init: str = ""):
     g = GROESSEN[groesse]
     ctx = browser.new_context(viewport={"width": g["width"], "height": g["height"]}, device_scale_factor=scale,
                               reduced_motion="reduce", locale="de-DE", timezone_id="Europe/Berlin")
     pg = ctx.new_page()
+    if init:
+        pg.add_init_script(init)
     fehler: list[str] = []
     pg.on("pageerror", lambda e: fehler.append(str(e)[:300]))
     pg.clock.set_fixed_time(ZEIT)

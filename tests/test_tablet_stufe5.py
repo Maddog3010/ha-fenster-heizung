@@ -4,7 +4,7 @@ from __future__ import annotations
 import pathlib
 import re
 
-PANEL = (pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "frontend" / "panel.js").read_text(encoding="utf-8")
+PANEL = ((pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "frontend" / "panel.js").read_text(encoding="utf-8") + "".join(x.read_text(encoding="utf-8") for x in sorted((pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "frontend" / "lazy").glob("*.js"))))
 
 
 def test_tabs_and_pages_registered():

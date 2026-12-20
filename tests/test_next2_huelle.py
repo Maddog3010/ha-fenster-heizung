@@ -46,7 +46,7 @@ def _seite(browser, pfad=""):
 def test_huelle_umschliesst_inhalt(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-huelle > #main') && el.shadowRoot.querySelector('#main').children.length > 0")
-    assert pg.evaluate("() => swNext2.stufe") == "N6.1a"
+    assert pg.evaluate("() => swNext2.stufe") == "N6.1b"
     assert not fehler, fehler
     ctx.close()
 

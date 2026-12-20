@@ -8,7 +8,7 @@ Die Teile werden in der Reihenfolge ihres Dateinamens (01-, 02-, ...) ohne Zusat
 Vorher wird frontend-src/parts/02b-releases.js aus CHANGELOG.md erzeugt (letzte stabile Versionen für
 Einstellungen → System → Versionen). Diese Datei nicht von Hand ändern.
 """
-import json, pathlib, re, subprocess, sys
+import json, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "custom_components" / "fenster_heizung" / "frontend" / "panel.js"
@@ -109,10 +109,18 @@ def _lazy_gruppe(name: str) -> str | None:
     return None
 
 
-def lazy_dateien() -> dict[str, tuple[str, bytes]]:
+def _hash_name(g: str, data: bytes) -> str:
+    import hashlib
+    return f"{g}.{hashlib.sha256(data).hexdigest()[:8]}.js"
+
+
+def lazy_dateien(methoden: bytes | None = None) -> dict[str, tuple[str, bytes]]:
     """Gruppe -> (Dateiname mit Hash, Inhalt)."""
     import hashlib
     out: dict[str, tuple[str, bytes]] = {}
+    if methoden is not None:
+        d = methoden + '\n;(globalThis.__swLazy = globalThis.__swLazy || {})["methoden"] = 1;\n'.encode()
+        out["methoden"] = (_hash_name("methoden", d), d)
     for g in LAZY:
         teile = [p for p in sorted((ROOT / "parts").glob("*.js")) if _lazy_gruppe(p.name) == g]
         data = b"".join(p.read_bytes() for p in teile)
@@ -121,13 +129,55 @@ def lazy_dateien() -> dict[str, tuple[str, bytes]]:
     return out
 
 
-def lazy_part(lz: dict[str, tuple[str, bytes]]) -> bytes:
+def lazy_part(lz: dict[str, tuple[str, bytes]], namen: list[str]) -> bytes:
     m = json.dumps({g: n for g, (n, _) in lz.items()}, separators=(",", ":"))
-    return ("/* Automatisch von frontend-src/build.py erzeugt: Namen der Nachladepakete (frontend/lazy). Nicht von Hand ändern. */\n"
-            f"const SW_LAZY = {m};\n").encode("utf-8")
+    return ("/* Automatisch von frontend-src/build.py erzeugt: Namen der Nachladepakete (frontend/lazy) und der ausgelagerten Methoden. Nicht von Hand ändern. */\n"
+            f"const SW_LAZY = {m};\n"
+            f"const SW_LAZY_METHODEN = {json.dumps(','.join(namen), ensure_ascii=False)}.split(\",\");\n").encode("utf-8")
 
 
 LAZY_PART = ROOT / "parts" / "01a-nachladen-liste.js"
+KERN = ROOT / "kern-methoden.json"          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
+KLASSE = ("04", "05", "06", "07", "08", "09", "10", "11", "12", "13")   # Teile, die zusammen die Klasse der Oberfläche bilden
+CLASS_NAME = "FensterHeizungPanel"
+
+
+def zerlegen(klasse_text: str) -> dict:
+    """Klasse in Mitglieder zerlegen (TypeScript-Parser aus frontend-next2/node_modules)."""
+    if not (NEXT2 / "node_modules" / "typescript").exists():
+        sys.exit("Für die Zerlegung der Methoden fehlt TypeScript. Bitte in frontend-next2 „npm install“ ausführen.")
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(klasse_text)
+        pfad = f.name
+    try:
+        r = subprocess.run(["node", str(ROOT / "zerlegen.mjs"), pfad], capture_output=True, text=True)
+    finally:
+        os.unlink(pfad)
+    if r.returncode:
+        sys.exit("Zerlegung der Klasse fehlgeschlagen:\n" + (r.stderr or r.stdout))
+    return json.loads(r.stdout)
+
+
+def methoden_paket(klasse_text: str) -> tuple[str, str, list[str]]:
+    """(Kern der Klasse, Nachladepaket, Namen der ausgelagerten Methoden). Im Kern bleiben alles außer gewöhnlichen
+    Methoden (Konstruktor, get/set, static, Felder) und die Methoden aus kern-methoden.json."""
+    kern = set(json.loads(KERN.read_text(encoding="utf-8")))
+    z = zerlegen(klasse_text)
+    bleibt, geht, namen = [], [], []
+    for m in z["mitglieder"]:
+        if m["m"] and m["n"] not in kern and m["n"] != "constructor":
+            geht.append(m["t"]); namen.append(m["n"])
+        else:
+            bleibt.append(m["t"])
+    if len(set(namen)) != len(namen):
+        sys.exit("Methodenname kommt doppelt vor: " + ", ".join(sorted({n for n in namen if namen.count(n) > 1})))
+    kern_text = z["kopf"] + "".join(bleibt) + z["ende"]
+    paket = ("(function (C) {\n  const L = class {" + "".join(geht) + "\n  };\n"
+             "  const P = C.prototype, Q = L.prototype;\n"
+             "  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== \"constructor\") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }\n"
+             f"}})({CLASS_NAME});\n")
+    return kern_text, paket, namen
 
 
 def build() -> bytes:
@@ -137,8 +187,15 @@ def build() -> bytes:
         REL_PART.write_bytes(rp)
     elif not REL_PART.exists() or REL_PART.read_bytes() != rp:
         sys.exit("02b-releases.js passt nicht zu CHANGELOG.md. Bitte build.py ausführen.")
-    lz = lazy_dateien()
-    lp = lazy_part(lz)
+    alle = [p for p in sorted((ROOT / "parts").glob("*.js")) if not _lazy_gruppe(p.name)]
+    if not alle:
+        sys.exit("Keine Teile in frontend-src/parts gefunden")
+    vor = [p for p in alle if p.name[:2] < "04" or p.name == LAZY_PART.name]
+    reg = [p for p in alle if p.name[:2] in KLASSE]
+    nach = [p for p in alle if p not in vor and p not in reg]
+    kern_text, paket, namen = methoden_paket("".join(p.read_text(encoding="utf-8") for p in reg))
+    lz = lazy_dateien(paket.encode("utf-8"))
+    lp = lazy_part(lz, namen)
     if "--check" not in sys.argv:
         LAZY_PART.write_bytes(lp)
         LAZY_DIR.mkdir(exist_ok=True)
@@ -155,10 +212,7 @@ def build() -> bytes:
                 sys.exit(f"lazy/{n} fehlt oder ist veraltet. Bitte build.py ausführen.")
         if {a.name for a in LAZY_DIR.glob("*.js")} != {n for n, _ in lz.values()}:
             sys.exit("lazy/ enthält veraltete Dateien. Bitte build.py ausführen.")
-    parts = [p for p in sorted((ROOT / "parts").glob("*.js")) if not _lazy_gruppe(p.name)]
-    if not parts:
-        sys.exit("Keine Teile in frontend-src/parts gefunden")
-    return b"".join(p.read_bytes() for p in parts)
+    return b"".join(p.read_bytes() for p in vor) + kern_text.encode("utf-8") + b"".join(p.read_bytes() for p in nach)
 
 STAMP = ROOT.parent / "custom_components" / "fenster_heizung" / "_rtcache.py"
 
@@ -197,7 +251,7 @@ def main() -> None:
     r = subprocess.run(["node", "--check", str(OUT)], capture_output=True, text=True)
     if r.returncode:
         sys.exit("Syntaxfehler in panel.js:\n" + r.stderr)
-    print(f"panel.js gebaut ({len(data):,} Bytes aus {len([p for p in (ROOT / 'parts').glob('*.js') if not _lazy_gruppe(p.name)])} Teilen, Nachladepakete: {', '.join(n for n, _ in lazy_dateien().values())})")
+    print(f"panel.js gebaut ({len(data):,} Bytes aus {len([p for p in (ROOT / 'parts').glob('*.js') if not _lazy_gruppe(p.name)])} Teilen, Nachladepakete: {', '.join(sorted(f.name for f in LAZY_DIR.glob('*.js')))})")
 
 if __name__ == "__main__":
     main()

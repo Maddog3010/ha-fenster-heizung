@@ -15,7 +15,7 @@ M = importlib.util.module_from_spec(_spec)
 sys.modules["fh_musik_logic"] = M
 _spec.loader.exec_module(M)
 
-PANEL = (ROOT / "frontend" / "panel.js").read_text(encoding="utf-8")
+PANEL = ((ROOT / "frontend" / "panel.js").read_text(encoding="utf-8") + "".join(x.read_text(encoding="utf-8") for x in sorted((ROOT / "frontend" / "lazy").glob("*.js"))))
 BACKEND = (ROOT / "frontend" / "musik-backend.js").read_text(encoding="utf-8")
 
 

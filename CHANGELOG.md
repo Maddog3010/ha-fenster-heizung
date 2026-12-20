@@ -6,6 +6,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.1b – Nachladen: Methoden-Paket (2026.12.3x49)
+- Die Oberfläche startet jetzt mit nur den Methoden, die beim Start laufen (353 von 2799, Liste in `frontend-src/kern-methoden.json`). Alle anderen stehen im Nachladepaket `lazy/methoden.<Hash>.js` und werden kurz nach dem Start im Leerlauf geladen.
+- Sicherheitsnetz: Ruft der Code früher eine noch nicht geladene Methode auf, holt ein Platzhalter das Paket sofort und führt die Methode aus. Die Seite zeigt nie einen Fehler; schlägt das Laden ganz fehl, kommt die Meldung „Nachladen fehlgeschlagen“.
+- `panel.js` sinkt von 5,10 MB auf 1,68 MB (gepackt 1,43 MB auf 0,43 MB). Das Nachladepaket hat 3,4 MB (gepackt 1,0 MB).
+- Neu im Build: `zerlegen.mjs` (TypeScript-Parser) zerlegt die Klasse; `kern_messen.py` misst die Startmethoden im Browser. Neue Tests prüfen, dass keine Methode verloren geht oder doppelt vorkommt.
+- Hinweis: Das Paket wird mit `eval` im Bereich von `panel.js` ausgeführt, damit die Methoden alle Hilfsfunktionen sehen. Home Assistant setzt dafür keine Sperre (CSP).
+
 ### N6.1a – Nachladen: Tablet-Teile als eigene Datei (2026.12.3x48)
 - Neu: Nachladepakete. Die Tablet-Bilder und -Stile (590 KB, gepackt 63 KB) stehen nicht mehr in `panel.js`, sondern in `frontend/lazy/tablet.<Hash>.js` und werden nur geladen, wenn der Tablet-Modus an ist. Der Hash im Dateinamen sorgt dafür, dass nach einem Update immer die passende Datei kommt.
 - `build.py` erzeugt die Pakete und die Namensliste (`01a-nachladen-liste.js`); `--check` prüft beides und meldet alte Dateien.
