@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x46   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2026.12.3x47   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
 
 pakete:
 
@@ -2604,3 +2604,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt sieht man erst nach dem Speichern, ob Vorzeichen und Quellen stimmen und welche Module noch warten."
+
+  - id: n2-assistent-bausteine
+    name: "next2 – Einrichtungsassistent: Fluss-Bild, Vorzeichen live, Preise aus Haus"
+    art: umbau
+    modul: "Einrichtungsassistent"
+    kanal: next2
+    versionen: [2026.12.3x47]
+    commits:
+      next2: ["01f0527"]
+    braucht: [n2-einrichtung-fluss]
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt prüft man Quellen im Assistenten blind und doppelt dieselben Preise wie im Haus-Blatt."
