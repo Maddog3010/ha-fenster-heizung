@@ -2438,3 +2438,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 0 in der alten Seite; der Neuaufbau ist nicht vollständig."
+  - id: n2-batterie-abrechnung
+    name: "next2 – Batterie (Modul 13) und Abrechnungen (Modul 20) in der Schablone"
+    art: umbau
+    modul: "13, 20"
+    kanal: next2
+    versionen: [2026.12.3x36]
+    commits:
+      next2: ["2c675d1"]
+    braucht: [n2-haus]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Modul 13 und 20 in der alten Seite; der Neuaufbau ist nicht vollständig."
