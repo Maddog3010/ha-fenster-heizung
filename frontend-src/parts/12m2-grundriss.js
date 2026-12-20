@@ -52,6 +52,7 @@
   _grBigOn() { if (this._grBig == null) { try { this._grBig = localStorage.getItem("fh_gr_big") === "1"; } catch (_) { this._grBig = false; } } return this._grBig; }
   _grLy() { return (this._grLys = this._grLys || { sf: true, licht: true, gt: true, ht: true, mo: true, sun: false, bel: false, zr: false, wl: false, ln: false, sch: false, gd: false, sl: true, ro: false, lu: false, wt: true }); }
   _grPage() {
+    const n2 = !!(this._n2GrAn && this._n2GrAn());
     const tv = !!this._grTv;   /* Tablet-Modus: nur Anzeige, ohne Kopf, Reiter, Bearbeiten und Antippen */
     const S = this._grS0(), P = this._grPlan(), adm = this._admin() && !tv, sfOn = this._mdList().some((m) => m.id === "sf");
     const css = `<style>${this._grLookNew() ? this._grLookCss() : ""}.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
@@ -93,22 +94,23 @@
       .card.grpc{padding-top:12px}
       .grinfo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:12px}.grinfo .card{margin:0}.grinfo b{display:block}.grinfo small{color:var(--mut)}
       @media (max-width:560px){.grh{flex-direction:column;align-items:flex-start}.grh svg.grhs{width:100%;max-width:240px}}</style>`;
-    if (!P) return css + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Grundriss wird geladen …</div></div>`;
-    if (P.error) return css + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Grundriss gerade nicht erreichbar</div>Meist direkt nach einem Neustart von Home Assistant. Es wird gleich von selbst erneut versucht.</div>`;
+    const W = (h) => (n2 ? this._n2GrPage({ P, leer: h, css, adm, fls: [], items: [], uTxt: "", rq: {}, st: {}, D: {} }) : css + h);
+    if (!P) return W(`<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Grundriss wird geladen …</div></div>`);
+    if (P.error) return W(`<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Grundriss gerade nicht erreichbar</div>Meist direkt nach einem Neustart von Home Assistant. Es wird gleich von selbst erneut versucht.</div>`);
     const D = S.d || {}, st = D.stats || {}, meta = D.meta || {}, users = D.users || [], items = P.items || [], fls = this._grFloors(P);
     if (this._sfEd && this._sfEd.host === "gr" && adm) return css + this._grEditHead(this._sfEd) + this._sfPlan(this._grT());
     const UN = { fh: "Modul 1", sf: "Modul 11", li: "Modul 18" }, uTxt = users.map((u) => UN[u] || u).join(", ").replace(/, ([^,]*)$/, " und $1");
     const edit = adm ? `<button data-act="grxedit">${ic("pencil", 14)} Bearbeiten</button>` : "";
     const LN = this._grLookNew(), hero = LN ? this._grHeroNew(P, D, st, fls, uTxt, edit) : `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
       <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:var(--warning-color,#f59e0b)">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}<div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
-    const tab = tv ? "plan" : ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
+    const tab = tv || n2 ? "plan" : ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
     const tb = (k, t) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`;
     const narrow = this._narrow || (this.clientWidth || 999) < 600;
     let tabs = `<div class="grt">${tb("plan", "Plan")}${tb("raeume", `Räume (${rq.n})${rq.open ? ` <b class="grtb">${rq.open}</b>` : ""}`)}${tb("ebenen", "Ebenen")}${adm ? tb("io", "Sichern &amp; Einlesen") : ""}${adm ? tb("einst", "Einstellungen") : ""}</div>`;
     if (narrow || LN) tabs = this._grNav(tab, rq, adm, P, fls);   /* Build 3: Handy – eine Zeile statt fünf */
     if (tab === "einst" && adm) return css + hero + tabs + this._grSetView(D);
     if (tab === "io" && adm) return css + hero + tabs + this._grIoView(P, D);
-    if (!items.some((i) => i.t === "r")) return css + (tv ? "" : hero + tabs) + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div>${adm && this._grTplBox ? this._grTplBox() : ""}</div>`;
+    if (!items.some((i) => i.t === "r")) return n2 ? this._n2GrPage({ css, P, D, st, rq, adm, uTxt, fls, items, leer: `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div>${adm && this._grTplBox ? this._grTplBox() : ""}</div>` }) : css + (tv ? "" : hero + tabs) + `<div class="card empty">${ic("home", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Grundriss</div>Zeichne Räume, Wände, Türen und Fenster einmal – Modul 1 (Wärmekarte), Modul 11 (Melder) und Modul 18 (Lichtkarte) nutzen ihn dann mit.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="grxedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : ""}</div>${adm && this._grTplBox ? this._grTplBox() : ""}</div>`;
     if (tab === "raeume") return css + hero + tabs + this._grRoomsView(P);
     if (tab === "ebenen") return css + hero + tabs + this._grLayersView(P);
     const fl = fls.some((f) => f.id === this._grFl) ? this._grFl : fls[0].id, ly = this._grLy(), here = items.filter((i) => i.fl === fl);
@@ -129,6 +131,7 @@
       <div class="card"><b>${ic("users", 15)} Genutzt von</b><small>${esc(uTxt)}. Einmal gezeichnet, überall derselbe Plan.</small></div>
       <div class="card"><b>${ic("shield", 15)} Umzug aus Modul 11</b><small>${since ? `Am ${since} übernommen${meta.src === "sf" ? " aus Modul 11" : ""}. Die Kopie vom alten Stand wird bis ${until} aufgehoben.` : "Der Plan liegt jetzt im Kern von Strom &amp; Wärme."}</small></div>
       <div class="card"><b>${ic("pencil", 15)} Bearbeiten</b><small>Im Baukasten hier in Modul 0 – auch „Bearbeiten“ in Modul 1, 11 und 18 führt hierher und danach zurück. Alle Module sehen die Änderung sofort.</small></div></div>`;
+    if (n2) return this._n2GrPage({ css, P, D, st, rq, adm, uTxt, fls, items, card });
     return tv ? css + card : css + hero + tabs + card + (LN ? "" : info);
   }
   /* Build 3 (2026.11.4.1): Werkzeugleiste auf dem Handy – Etage, Ansicht, Bearbeiten und „⋯“ in einer Zeile.
@@ -338,6 +341,7 @@
       <div class="vrow"><span>Gespeichert<small class="mut" style="display:block">Im Kern von Strom &amp; Wärme (fenster_heizung_grundriss), mit automatischen Sicherungskopien. Ausschalten oder Deinstallieren eines Moduls löscht den Plan nicht.</small></span></div></div>${this._grEntBox ? this._grEntBox(D) : ""}${this._grCardInfo ? this._grCardInfo() : ""}`;
   }
   _grModal(m) {
+    if (m.type === "grxset") return this._n2GrBlatt();
     const P = this._grRaw();
     if (m.type === "grxarea") {
       const it = P && (P.items || []).find((i) => i.id === m.k); if (!it) return `<div class="ov" data-act="close"></div>`;
@@ -372,6 +376,12 @@
     return `<div class="ov" data-act="close"></div>`;
   }
   _grAct(a, b) {
+    const r = this._grAct0(a, b);
+    if (r && this._modal && this._modal.type === "grxset" && a !== "close") this._renderModal();   /* Blatt „Einstellungen“ zieht nach */
+    return r;
+  }
+  _grAct0(a, b) {
+    if (a === "grxopenset") { this._grLoad(); this._modal = { type: "grxset" }; this._renderModal(); return true; }
     if (this._grB6Act && this._grB6Act(a, b)) return true;
     const k = b && b.dataset ? b.dataset.k : "";
     if (a === "grxfl") { this._grFl = k; this._render(); return true; }

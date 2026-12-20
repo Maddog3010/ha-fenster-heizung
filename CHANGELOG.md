@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.10 – Haus & Grundriss (Modul 0) in der Schablone (2026.12.3x35)
+- Kopf mit Lage-Satz („2 Etagen · 7 Räume · 2 Melder und 2 Lampen im Plan – genutzt von …“); Bilanz: Etagen, Räume (mit Hinweis „ohne Bereich“), Melder, Lampen. Etagen-Schalter und „Grundriss bearbeiten“ stehen oben.
+- Hauptbild: der Plan mit Ebenen, Stil, Maßen, Suche und Zoom, bei breiten Bildschirmen über die ganze Breite; darunter Räume und Ebenen. Die alten Reiter und der alte Kopf entfallen.
+- Einstellungen sowie „Sichern & Einlesen“ öffnen im gemeinsamen Blatt (zwei Reiter). Der Baukasten bleibt eine Werkzeugseite; Tablet-Wand und „Optik: wie bisher“ unverändert.
+
 ### N4.9 – Solar-Prognose (Modul 16) in der Schablone (2026.12.3x34)
 - Kopf mit Lage-Satz („Heute 13,7 kWh erwartet, bisher 0,4 kWh (… hinter Plan). Morgen 17,2 kWh.“); Bilanz: Heute erwartet, Heute bisher, Morgen, Treffsicherheit. Der alte Banner entfällt.
 - Hauptbild: Kurve Prognose und Ertrag je Stunde (Heute/Morgen) mit bester Zeit; darunter Anlagen einzeln und „Wie gut war die Prognose?“.
