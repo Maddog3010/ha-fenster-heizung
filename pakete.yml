@@ -2358,3 +2358,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt stehen Planung, Statistik, Fahrzeuge und Einstellungen von Modul 8 noch in der alten Seite."
+  - id: n2-warmwasser
+    name: "next2 – Warmwasser & Zirkulation (Modul 2) in der Schablone"
+    art: umbau
+    modul: "2"
+    kanal: next2
+    versionen: [2026.12.3x31]
+    commits:
+      next2: ["739a90b9"]
+    braucht: [n2-eauto-b]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 2 in der alten Seite; der Neuaufbau ist nicht vollständig."
