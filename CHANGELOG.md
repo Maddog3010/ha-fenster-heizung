@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.6 – Warmwasser (Modul 2) in der Schablone (2026.12.3x31)
+- Kopf mit Lage-Satz („Bereit – oben im Speicher 54,5 °C, Soll 55 °C, reicht für ca. 5 Duschen“); Bilanz: oben im Speicher, Duschen, Zirkulation, Legionellenschutz.
+- Hauptbild: Speicherverlauf der letzten 24 Stunden; darunter Zeitplan, Zirkulation, Legionellenschutz und PV-Überschuss. Seitenspalte: Speicher mit „Einmal aufheizen“, „Zirkulation 5 Min.“ und „Abwesend“, Zustand, „Verbunden mit“ und Hinweis bei PV-Überschuss. Der alte Banner und die Kacheln entfallen.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus sowie nicht eingerichtetes Modul unverändert.
+
 ### N4.5b – Elektroauto & Wallbox (Modul 8), Teil b: Planung, Statistik, Fahrzeuge, Einstellungen im Blatt (2026.12.3x30)
 - Planung, Statistik und Fahrzeuge stehen im selben Rahmen wie „Laden“ (Kopf mit Lage-Satz, Register rechts), der bisherige Inhalt in voller Breite.
 - Einstellungen öffnen im gemeinsamen Blatt (am Desktop von rechts, am Handy von unten) mit Einrichtungs-Checkliste und Bereichen; Änderungen gelten sofort, „Fertig“ schließt. Das Register „Einstellungen“ entfällt in der Registerleiste.

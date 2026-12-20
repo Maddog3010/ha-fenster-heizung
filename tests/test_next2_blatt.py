@@ -117,7 +117,7 @@ def test_handy_von_unten(browser):
 
 def test_altes_fenster_ausserhalb_der_schablone(browser):
     ctx, pg, fehler = U.neue_seite(browser, "imac")
-    pg.evaluate("() => { el._modal = { type: 'wwset' }; el._renderModal(); }")
+    pg.evaluate("() => { el._modal = { type: 'wxset' }; el._renderModal(); }")
     pg.wait_for_timeout(300)
     assert not pg.evaluate(f"() => {SH}.classList.contains('n2blatt')"), "Module der Wellen B–D tragen sich erst beim Umbau ein"
     ctx.close()
