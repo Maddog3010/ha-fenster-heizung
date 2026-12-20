@@ -2277,3 +2277,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne das Paket öffnen sich die Einstellungen weiter als Fenster in der Mitte, Energie führt auf die ganze Einstellungen-Seite."
+
+  - id: n2-abgleich-next
+    name: "next2 – Abgleich mit next (wöchentlich bzw. bei Hotfixes): übernimmt next-Stände in den Neuaufbau"
+    art: wartung
+    modul: alle
+    kanal: next2
+    versionen: [2026.12.3x26]
+    commits:
+      next2: ["4b0721d"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-20
+    status: offen
+    lounge: nein
+    weglassen: "Ohne den Abgleich fehlen next2 die Korrekturen aus next (hier: Solar-Prognose für Modul 4)."
