@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N4.9 – Solar-Prognose (Modul 16) in der Schablone (2026.12.3x34)
+- Kopf mit Lage-Satz („Heute 13,7 kWh erwartet, bisher 0,4 kWh (… hinter Plan). Morgen 17,2 kWh.“); Bilanz: Heute erwartet, Heute bisher, Morgen, Treffsicherheit. Der alte Banner entfällt.
+- Hauptbild: Kurve Prognose und Ertrag je Stunde (Heute/Morgen) mit bester Zeit; darunter Anlagen einzeln und „Wie gut war die Prognose?“.
+- Seitenspalte: Startempfehlungen für Geräte aus Modul 4, 8 und 2, „Verbunden mit“ und Hinweis auf die ergiebigste Zeit von morgen.
+- Einstellungen öffnen im gemeinsamen Blatt. „Ansicht wie bisher“, Anpassen- und Tablet-Modus unverändert.
+
 ### N4.8 – Stromtarif (Modul 14) in der Schablone (2026.12.3x33)
 - Kopf mit Lage-Satz („Strompreis jetzt 28,6 ct/kWh, normal bis 12:15 · günstigste 3 Std. …“); Bilanz: Jetzt, Nächste Stunde, Bestes Fenster, Morgen. Der alte Banner entfällt.
 - Hauptbild: Preiskurve heute und morgen (15 Min., Stunden, Woche); darunter Bestes Fenster je Gerät, Tarif-Check und Woher die Preise kommen.
