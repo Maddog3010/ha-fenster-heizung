@@ -2654,7 +2654,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x50]
     commits:
-      next2: ["8913fc2"]
+      next2: ["8913fc2", "4872e26"]
     braucht: [n2-nachladen-methoden]
     getestet: 2026-12-20
     status: offen
