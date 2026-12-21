@@ -1,0 +1,352 @@
+# next2 · Verlauf der Schritte
+
+Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`). Jeder Schritt trägt eine interne Version mit dem Zeichen x
+(2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
+Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
+
+### N6.5 – Doku: Release-Notes, CHANGELOG, README, Anleitung (2026.12.3x56)
+- Release-Notes der ersten Vorabversion nach `docs/Release-Notes-Vorlage.md` in `docs/next2/RELEASE_NOTES_VORAB.md` (Versionsnummer folgt in N6.6); derselbe Eintrag steht oben im `CHANGELOG.md`.
+- Die Bau-Schritte N0.1 bis N6.4b stehen jetzt hier in `docs/next2/VERLAUF.md`; das CHANGELOG verweist darauf und bleibt für Nutzer lesbar. Neue Schritte kommen ab jetzt hierher.
+- README: neuer Abschnitt „Neue Oberfläche (Vorabversion)“ mit Bildern, Unterkapitel in „Bedienung“, Kanal „Next“ unter „Versionen und Updates“, drei neue Fragen, Entwickler-Teil zu `frontend-next2`, Nachladen und Tests.
+- Neue Anleitung `docs/Bedienungsanleitung_Neue_Oberflaeche.pdf` (12 Seiten, 11 Kapitel) aus `docs/next2/anleitung/anleitung.html`; Bilder aus dem Musterhaus mit `docs/next2/anleitung/bilder.py`, PDF mit `docs/next2/anleitung/pdf.py`.
+- Neuer Test `test_next2_doku.py`: Release-Notes nach Vorlage (Reihenfolge, Punkte, genau acht Neuerungen für die Update-Anzeige), CHANGELOG mit Verweis, README-Links, Anleitung und Bilder.
+
+### N6.4b – Leistung: Neuzeichnen nur bei Änderung, Nachladen in Häppchen (2026.12.3x55)
+- Home Assistant meldet jede Änderung irgendeines Sensors – bisher baute das jedes Mal die ganze Seite neu. Jetzt merkt sich jedes Zeichnen, welche Sensoren es gelesen hat; neu gezeichnet wird nur, wenn sich einer davon ändert, ein Sensor hinzukommt oder wegfällt, oder sich Benutzer, Thema, Sprache oder die Register ändern. Sicherheitsnetz: spätestens nach 30 Sekunden wird trotzdem neu gezeichnet. Liest eine Seite gar keinen Sensor, wird wie bisher immer neu gezeichnet.
+- Suchen über alle Sensoren (Akkus für die Hinweise, Rauch- und Wassermelder) werden gemerkt, bis sich die Liste der Sensoren ändert (höchstens 30 s); danach zählen nur die Treffer.
+- Ergebnis: Ändert sich ein Sensor, den die Seite nicht zeigt, kostet das etwa 0 ms statt bisher 10 ms (auf langsamer CPU 57–85 ms).
+- Das Nachladepaket besteht aus sechs Häppchen (Stile und fünf Methoden-Teile), die nacheinander im Leerlauf laufen. Wird vorher eine Methode gebraucht, laufen die übrigen sofort. Längste Blockade nach dem Start auf langsamer CPU 436 → 219 ms, normal 110 → 0 ms.
+- Testumgebung wie Home Assistant: Benutzer, Thema und Register bleiben dasselbe Objekt, solange sie sich nicht ändern.
+- Neuer Test `test_next2_neuzeichnen.py`: angezeigte Werte ziehen nach, fremde Sensoren bauen nicht neu, neue Sensoren, Thema, Benutzer und Sicherheitsnetz, Häppchen.
+
+### N6.4a – Tests: schneller und mit Musterhaus-Rundgang (2026.12.3x54)
+- Die Oberfläche setzt am Ende des Starts `_geladen`. Die Testseiten warten genau darauf statt fest 1,5 Sekunden: Die volle Testsuite braucht etwa 13 statt 19 Minuten.
+- Neu: Musterhaus für Tests (`tests/ui/musterhaus.py`), zusammengesetzt aus den Testdaten der Modul-Tests – Räume, Solar, Akku, Wallbox, Geräte, Wetter, Warmwasser, Melder, Garten und mehr.
+- Neuer Test `test_next2_rundgang.py`: öffnet im Musterhaus jedes Modul, klickt jeden Reiter, öffnet jedes Einstellungen-Blatt mit seinen Reitern und Abschnitten, geht durch alle Tablet-Wände und „Anpassen“ – hell und dunkel, iMac und iPhone. Es darf kein Fehler auftreten.
+- Testdaten an die Form des Backends angeglichen (Geräte haben immer eine `notify`-Liste).
+- Abdeckung: Methoden, die in keinem Test laufen, 1466 → 1344 (vor allem Tablet-Wände und Einstellungen-Blätter). Messung mit `SW_COVER=<Datei>`.
+- Leistungsbericht (Stand x53): Start bis erstes Bild 0,29–0,41 s (vor N6.1: 0,98 s), auf langsamer CPU 1,5 s (vorher 3,6 s).
+
+### N6.3 – Helles Thema und Barrierefreiheit (2026.12.3x53)
+- Geprüft: 12 Seiten (Start, Fenster & Heizung, Energie, Geräte, E-Auto, Hausfluss, Haus, Solar, Wetter, Warmwasser, Sicherheit, Einstellungen) auf iMac, iPad und iPhone, je hell und dunkel.
+- Kontrast 4,5 : 1: Im hellen Thema haben Links und Texte in Akzentfarbe (Einrichten, Fehler melden, Wetter-Stufen, „für alle“, Zähler) ein dunkleres Türkis, Orange oder Blau. Die Zustandsfarben (`--z-ok`, `--z-act`) gelten jetzt auch für das helle Thema von Home Assistant. Leise Texte der Seitenleiste und der Suche („Favoriten“, „Strg K“) sind in beiden Themen kräftiger; „N“ am Logo und der Zähler an der Glocke haben eine lesbare Schriftfarbe; Akzentknöpfe im hellen Thema ein dunkleres Türkis.
+- E-Auto, „Ladevorgang eintragen“: Die Eingabefelder waren im hellen Thema schwarz mit dunkler Schrift – jetzt hell.
+- Tastatur: Jedes Bedienelement zeigt beim Durchtabben einen sichtbaren Rahmen. Die Kennzahlen auf „Heute“ sind per Tab erreichbar und öffnen mit Enter oder Leertaste.
+- Farbige Status-Punkte neben einem Text sind als Zierde markiert (Vorleser überspringen sie); der Zustand steht immer auch als Wort da.
+- `kern_messen.py` bricht jetzt ab, statt eine unvollständige Liste zu schreiben, wenn der Start das Nachladepaket braucht (z. B. weil `panel.js` älter als die Versionsnummer ist).
+- Neuer Test `test_next2_barrierefrei.py` (Prüfungen in `tests/ui/barriere.py`): Kontrast inkl. Eingabefelder, Tastatur, „nur Farbe“ und sichtbarer Fokus auf allen 12 Seiten.
+
+### N6.2b – Start verschlankt: unter 0,3 MB (2026.12.3x52)
+- Die Symbol-Bibliothek ist geteilt: Die 31 Symbole, die der Start zeigt, stehen in `panel.js`, die übrigen rund 70 in der neuen Methode `_gxLibRest` im Nachladepaket. Der Build teilt sie selbst (`frontend-src/gx_teilen.mjs`, Liste `kern-symbole.json` von `kern_messen.py`). Wird früher ein ausgelagertes Symbol gebraucht, holt die Oberfläche das Paket sofort; unbekannte Namen holen es nicht.
+- Der Punkt „Store hat etwas zu tun“ erscheint jetzt, sobald das Paket da ist (ein bis zwei Sekunden nach dem Start). Nach dem Laden des Pakets zeichnet die Seite einmal neu.
+- `kern_messen.py` zählt nur noch Aufrufe bis zum Laden des Pakets. Vorher landeten auch spätere Aufrufe (Tablet) im Kern. Kern: 289 statt 343 Methoden.
+- Start gesamt: `panel.js` 0,99 MB roh, **287 KB gepackt** (vor N6.1: 1,50 MB). Ziel ≤ 0,3 MB erreicht.
+
+### N6.2a – Altcode: „Wie bisher“-Schalter entfernt (2026.12.3x51)
+- Entfernt: die Wahl „Wie bisher“ bzw. „Klassisch“ bei Startseite (Optik und Startseite klassisch), Solar, E-Auto-Wallbox, Hausfluss („Alte Symbole behalten“), Grundriss, Geräte („Karten wie bisher“), Energie („Kacheln“ und „Energiefluss wie bisher“) und Tablet-Aufbau („Leiste unten“). Wer einen dieser Schalter an hatte, sieht jetzt die neue Optik.
+- Die Funktionen hängen nicht mehr an der Next-Version (`vnext`): Modul-Rad, Kopf-Szene und neue Köpfe gelten in jeder Version, auch nach dem ersten Release. `vnext` bleibt nur für die Versionserkennung.
+- 59 Methoden gelöscht (Schalter-Abfragen und alles, was danach keinen Aufrufer mehr hatte); `_s2On()` bleibt als Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter).
+- Hausfluss: die Wahl „Bewegung auf den Linien“ heißt jetzt „Punkte“ / „Teilchen“.
+- Neu im Werkzeugkasten: `frontend-src/vereinfachen.mjs` faltet feste Bedingungen; `SW_COVER=<Datei>` beim Testlauf schreibt mit, welche Methoden laufen.
+- Größe: Methoden-Paket 4,08 → 4,00 MB (gepackt −23 KB), Start unverändert 0,32 MB. Die betroffenen Seiten sind vorher und nachher pixelgleich.
+
+### N6.1c – Nachladen: Stile im Paket, Neuladen nach Update (2026.12.3x50)
+- Die Stile stehen jetzt im Methoden-Paket. `panel.js` bringt nur die 314 Regeln mit, die die Startseite braucht (`frontend-src/kern-stile.json`, ebenfalls von `kern_messen.py` gemessen). Sobald das Paket da ist, werden die Stile ergänzt. Die Startseite sieht vorher und nachher pixelgleich aus.
+- Neu: Findet eine offene Seite nach einem Update ihr altes Nachladepaket nicht mehr, lädt sie einmal von selbst neu (nie mitten in einer Eingabe).
+- Start gesamt: `panel.js` 1,10 MB roh, 0,32 MB gepackt (vor N6.1: 5,69 MB / 1,50 MB). Das Ziel 0,2 MB folgt mit der schlankeren Startseite in N6.2.
+
+### N6.1b – Nachladen: Methoden-Paket (2026.12.3x49)
+- Die Oberfläche startet jetzt mit nur den Methoden, die beim Start laufen (353 von 2799, Liste in `frontend-src/kern-methoden.json`). Alle anderen stehen im Nachladepaket `lazy/methoden.<Hash>.js` und werden kurz nach dem Start im Leerlauf geladen.
+- Sicherheitsnetz: Ruft der Code früher eine noch nicht geladene Methode auf, holt ein Platzhalter das Paket sofort und führt die Methode aus. Die Seite zeigt nie einen Fehler; schlägt das Laden ganz fehl, kommt die Meldung „Nachladen fehlgeschlagen“.
+- `panel.js` sinkt von 5,10 MB auf 1,68 MB (gepackt 1,43 MB auf 0,43 MB). Das Nachladepaket hat 3,4 MB (gepackt 1,0 MB).
+- Neu im Build: `zerlegen.mjs` (TypeScript-Parser) zerlegt die Klasse; `kern_messen.py` misst die Startmethoden im Browser. Neue Tests prüfen, dass keine Methode verloren geht oder doppelt vorkommt.
+- Hinweis: Das Paket wird mit `eval` im Bereich von `panel.js` ausgeführt, damit die Methoden alle Hilfsfunktionen sehen. Home Assistant setzt dafür keine Sperre (CSP).
+
+### N6.1a – Nachladen: Tablet-Teile als eigene Datei (2026.12.3x48)
+- Neu: Nachladepakete. Die Tablet-Bilder und -Stile (590 KB, gepackt 63 KB) stehen nicht mehr in `panel.js`, sondern in `frontend/lazy/tablet.<Hash>.js` und werden nur geladen, wenn der Tablet-Modus an ist. Der Hash im Dateinamen sorgt dafür, dass nach einem Update immer die passende Datei kommt.
+- `build.py` erzeugt die Pakete und die Namensliste (`01a-nachladen-liste.js`); `--check` prüft beides und meldet alte Dateien.
+- Schlägt das Laden fehl, versucht die Oberfläche es nach fünf Sekunden erneut.
+- `panel.js` sinkt von 5,69 MB auf 5,10 MB (gepackt 1,50 auf 1,43 MB). Der große Rest sind die Modul-Methoden; sie folgen in N6.1b.
+
+### N5.6 – Einrichtungsassistent mit den neuen Bausteinen (2026.12.3x47)
+- Assistent, Schritt 5: oben das wachsende Fluss-Bild aus den gewählten Sensoren (Solar, Netz, Akku, Haus), aktualisiert alle drei Sekunden.
+- Neu: Satz zur Vorzeichen-Prüfung („Gerade 1,25 kW Einspeisung …“) und Hinweis „N Module warten auf Quellen“ schon im Assistenten.
+- Strompreis und Einspeisevergütung stehen als Zeilen „aus Haus“; „Preise hier ändern“ klappt die Felder auf, der Entwurf bleibt erhalten.
+- Sensor-Vorschläge (N5.4) greifen im Assistenten für Netz und Ladestand. Raum-Schritte (Fenster, Thermostate) folgen nicht.
+
+### N5.5 – Einrichtung II: Fluss-Bild, Vorzeichen live, Module (2026.12.3x46)
+- Haus › Energiequellen zeigt oben ein Fluss-Bild, das mit jeder gewählten Quelle wächst (Solar, Netz, Akku, Haus); fehlende Quellen stehen gestrichelt mit „fehlt“ da, die Pfeile laufen in Stromrichtung.
+- Die Vorzeichen-Prüfung für Netz und Batterie und das Bild aktualisieren sich alle drei Sekunden, ohne die Auswahlfelder darunter neu zu zeichnen.
+- Neu: „Module mit diesen Quellen“ (Modul 3, 4, 8, 13, 16, 19) mit Schalter, Status „läuft“, „wartet auf: …“ oder „bereit zum Einschalten“ und dem Hinweis „N Module warten auf Quellen“.
+
+### N5.4 – Einrichtung I: Sensor-Vorschläge je Rolle (2026.12.3x45)
+- Für Solar, zweite Anlage, Netz, Hausverbrauch, Batterie, Ladestand, Außentemperatur und Wind gibt es einen Steckbrief aus Einheit, Geräteklasse, Name und bekannten Integrationen (zum Beispiel Fronius, Shelly, Zendure, Ecowitt, Netatmo).
+- Unter jedem noch leeren Auswahlfeld steht ein Vorschlag mit Sicherheit: „Sicher“, „Zwei Kandidaten“ (Knopf je Kandidat) oder „Bitte prüfen“; „Übernehmen“ trägt den Sensor ein. Ohne Treffer im Namen oder bei der Integration gibt es bewusst keinen Vorschlag.
+- Die Sensorsuche zeigt dieselbe Einschätzung im Reiter „Vorschläge“. Wirkt in Haus › Energiequellen, den Batteriefeldern, im Assistenten und in der Wetterquelle.
+
+### N5.3 – Einstellungen am Ort (2026.12.3x44)
+- Jedes Modul der Schablone hat jetzt ein Einstellungen-Blatt. Lüftung, Rollläden, Wärmepumpe, Pool, Batterie und Wartung (auch Garten und Musik) bekommen den Knopf im Seitenkopf und öffnen das gemeinsame Modul-Blatt: Status, Ein/Aus und die Haus-Werte, die das Modul nutzt.
+- Einstellungen › Module öffnet für diese Module genau dasselbe Blatt, statt nur zu melden, dass es noch keine Einstellungen gibt. Module mit eigenen Einstellungen behalten ihr Blatt; Menü und Modul öffnen dort schon dasselbe.
+
+### N5.2 – Haus-Werte an einem Ort (2026.12.3x43)
+- Module zeigen für Werte, die dem ganzen Haus gehören, keine zweite Auswahl mehr, sondern die Zeile „aus Haus“ mit dem aktuellen Wert und dem Knopf „Im Haus ändern“.
+- Sicherheit › Abfahrt › Frost-Hinweis nimmt die Außentemperatur aus Haus › Wetterquelle (auch die Tablet-Warnungen); Modul 3 zeigt die Einspeisevergütung aus Haus › Preise (ein schon gespeicherter eigener Wert bleibt sichtbar und gültig); der Hinweis in Modul 1 führt direkt zu Haus › Energiequellen.
+- Der Einrichtungsassistent folgt mit N5.4.
+
+### N5.1 – Einstellungen je Benutzer (2026.12.3x42)
+- Deine Ansichten und Favoriten (Raumkarten-Ansicht, Zeitraum, Favoriten, Reiter, Größen) werden jetzt je Benutzer im Server gespeichert und auf allen deinen Geräten gleich gehalten. Geräte-Dinge (Tablet-Wand, Update-Hinweise) bleiben im Browser.
+- Neuer Speicher `n2_user` mit den Befehlen `n2_user_get` und `n2_user_set`; beim ersten Start werden die Werte des Browsers übernommen, danach gilt der Server.
+- Einstellungen → Darstellung: Karte „Deine Einstellungen“ mit „Jetzt abgleichen“; neue Kennzeichnung 👤 „für dich, alle Geräte“.
+
+### N4.16 – Seiten außerhalb der Module in der Schablone (2026.12.3x41)
+- Store, Labs, Personen & Standort und Sponsor-Lounge bekommen die Seitenhülle: Kopf mit Lage-Satz und Bilanz (Store: Dienste, Verbunden, Noch offen; Labs: Funktionen, Eingeschaltet, Nur Anzeige, Schaltet Geräte; Personen: Personen, Zu Hause, Unterwegs, iCloud). Inhalt und Knöpfe der Kopfzeile (Fertig, Anzeige) bleiben wie bisher.
+- Das Max-Cockpit hat keine eigene Seite: Es steckt als Reiter in der Lounge und in der Tablet-Wand. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.15 – Addon-Vertrag der Schablone, Saugroboter (21) und Musik (23) (2026.12.3x40)
+- Neuer Vertrag: Ein Addon liefert `schablone(p, m)` (Lage-Satz, Bilanz, Hauptbild, optional Umschalter, Verbunden, Hinweis, Einstellungen), die Hülle zeichnet der Host; die Einstellungen des Addons öffnen im gemeinsamen Blatt. Vorlage für künftige Addons: `addons/VORLAGE.md`.
+- Saugroboter (Addon Build 4) nutzt den Vertrag: Bilanz Sauber, Roboter, Fahrten, Fläche; Jetzt/Woche/Wartung oben.
+- Musik (23) ist neben dem Tablet-Modus jetzt auch eine Seite der Schablone (Musik-Kern, Lautsprecher, AirPlay, Stand; Link ins Musik-Backend). Tablet-Wand unverändert.
+
+### N4.14 – Garten (10), Müllabfuhr (17) und Licht & Lampen (18) in der Schablone (2026.12.3x39)
+- Garten: Kopf mit Lage-Satz, Bilanz (Bausteine, Fläche, Zonen, Leitungen), die 3D-Ansicht als Hauptbild. „Bearbeiten“ bleibt eine Werkzeugseite.
+- Müllabfuhr (Addon Build 8): Bilanz aus nächster Abholung, Tonnen, draußen und Erinnerung; Einstellungen im gemeinsamen Blatt. Licht (Addon Build 13): Bilanz Lampen an, Räume, Heute, Hinweise; Ansichtsschalter Räume/Liste/Grundriss im Kopf, Einstellungen im Blatt.
+- Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.13 – Lüftung (5), Rollläden (6), Wärmepumpe (7) und Pool & Sauna (12) in der Schablone (2026.12.3x38)
+- Alle vier („In Entwicklung“) teilen eine Schablonen-Seite: Kopf mit Lage-Satz aus den echten Werten, Bilanz (Lüftung: Räume, Mit Sensor, Feuchteste, Schimmelrisiko; Rollläden: Sonnenhöhe, Richtung, Draußen, Luftfeuchte; Wärmepumpe: Außentemperatur, Luftfeuchte, Abtauen, Laufzeit; Pool: PV-Überschuss, Strompreis, Außentemperatur, Pumpe).
+- „Jetzt“ ist das Hauptbild, die Entwürfe stehen als Reiter in den Details; „Verbunden mit“ und ein Hinweis in der Seitenspalte. Es wird nichts geschaltet. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.12 – Sicherheit (Modul 11) und Wartung (Modul 15) in der Schablone (2026.12.3x37)
+- Sicherheit: Kopf mit Lage-Satz (Alarm, Hinweise oder alles in Ordnung); Bilanz: Alarme, Melder, Batterien, Prüfung. Die Reiter Übersicht, Melder, Grundriss und Wartung bleiben das Hauptbild. Die Einstellungen (früher ein Reiter) öffnen im gemeinsamen Blatt.
+- Wartung: Kopf mit Lage-Satz; Bilanz: Fällig, Bald, Im Plan, Kosten des Jahres. Die Terminliste mit Erledigt-Knöpfen ist das Hauptbild, die Entwürfe stehen als Reiter in den Details. Bleibt „In Entwicklung“.
+- Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.11 – Batterie (Modul 13) und Abrechnungen (Modul 20) in der Schablone (2026.12.3x36)
+- Batterie: Kopf mit Lage-Satz, Bilanz (Ladestand, PV-Überschuss, Untergrenze, Betriebsart), „Speicher jetzt“ und Betriebsarten als Hauptbild; die Entwürfe (Überblick bis Fahrplan) als Reiter in den Details. Bleibt „In Entwicklung“, geschaltet wird nichts.
+- Abrechnungen: Das Addon (1.7 Build 2) nutzt die Hülle der Schablone: Bilanz aus Ergebnis, Verträge, Zähler, nächster Termin; die sieben Reiter als Hauptbild; Aktionen oben, „Verbunden mit“ an der Seite. Einstellungen öffnen im gemeinsamen Blatt. Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.10 – Haus & Grundriss (Modul 0) in der Schablone (2026.12.3x35)
+- Kopf mit Lage-Satz („2 Etagen · 7 Räume · 2 Melder und 2 Lampen im Plan – genutzt von …“); Bilanz: Etagen, Räume (mit Hinweis „ohne Bereich“), Melder, Lampen. Etagen-Schalter und „Grundriss bearbeiten“ stehen oben.
+- Hauptbild: der Plan mit Ebenen, Stil, Maßen, Suche und Zoom, bei breiten Bildschirmen über die ganze Breite; darunter Räume und Ebenen. Die alten Reiter und der alte Kopf entfallen.
+- Einstellungen sowie „Sichern & Einlesen“ öffnen im gemeinsamen Blatt (zwei Reiter). Der Baukasten bleibt eine Werkzeugseite; Tablet-Wand und „Optik: wie bisher“ unverändert.
+
+### N4.9 – Solar-Prognose (Modul 16) in der Schablone (2026.12.3x34)
+- Kopf mit Lage-Satz („Heute 13,7 kWh erwartet, bisher 0,4 kWh (… hinter Plan). Morgen 17,2 kWh.“); Bilanz: Heute erwartet, Heute bisher, Morgen, Treffsicherheit. Der alte Banner entfällt.
+- Hauptbild: Kurve Prognose und Ertrag je Stunde (Heute/Morgen) mit bester Zeit; darunter Anlagen einzeln und „Wie gut war die Prognose?“.
+- Seitenspalte: Startempfehlungen für Geräte aus Modul 4, 8 und 2, „Verbunden mit“ und Hinweis auf die ergiebigste Zeit von morgen.
+- Einstellungen öffnen im gemeinsamen Blatt. „Ansicht wie bisher“, Anpassen- und Tablet-Modus unverändert.
+
+### N4.8 – Stromtarif (Modul 14) in der Schablone (2026.12.3x33)
+- Kopf mit Lage-Satz („Strompreis jetzt 28,6 ct/kWh, normal bis 12:15 · günstigste 3 Std. …“); Bilanz: Jetzt, Nächste Stunde, Bestes Fenster, Morgen. Der alte Banner entfällt.
+- Hauptbild: Preiskurve heute und morgen (15 Min., Stunden, Woche); darunter Bestes Fenster je Gerät, Tarif-Check und Woher die Preise kommen.
+- Seitenspalte: günstigste Stunden, Preisalarm, „Verbunden mit“ und Hinweis bei negativem oder teurem Preis.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus unverändert.
+
+### N4.7 – Wetter & Warnungen (Modul 9) in der Schablone (2026.12.3x32)
+- Kopf mit Lage-Satz („Sturm wird erwartet. Ab etwa 18:41 Uhr, 3 Stunden Vorlauf.“); Bilanz: Warnstufe, Amtlich, Draußen, Vorwarnung. Der alte Banner entfällt.
+- Hauptbild: Zeitleiste der nächsten 48 Stunden (umschaltbar auf Wind); darunter Eigene Warnungen, Amtliche Warnungen, Was passiert, Verlauf und Rückblick.
+- Seitenspalte: Verstanden / Alles schließen, Vorsorge, Wetterkarte, Mond, „Verbunden mit“ und Hinweis bei erwarteter Warnung.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus unverändert.
+
+### N4.6 – Warmwasser (Modul 2) in der Schablone (2026.12.3x31)
+- Kopf mit Lage-Satz („Bereit – oben im Speicher 54,5 °C, Soll 55 °C, reicht für ca. 5 Duschen“); Bilanz: oben im Speicher, Duschen, Zirkulation, Legionellenschutz.
+- Hauptbild: Speicherverlauf der letzten 24 Stunden; darunter Zeitplan, Zirkulation, Legionellenschutz und PV-Überschuss. Seitenspalte: Speicher mit „Einmal aufheizen“, „Zirkulation 5 Min.“ und „Abwesend“, Zustand, „Verbunden mit“ und Hinweis bei PV-Überschuss. Der alte Banner und die Kacheln entfallen.
+- Einstellungen öffnen im gemeinsamen Blatt. Anpassen- und Tablet-Modus sowie nicht eingerichtetes Modul unverändert.
+
+### N4.5b – Elektroauto & Wallbox (Modul 8), Teil b: Planung, Statistik, Fahrzeuge, Einstellungen im Blatt (2026.12.3x30)
+- Planung, Statistik und Fahrzeuge stehen im selben Rahmen wie „Laden“ (Kopf mit Lage-Satz, Register rechts), der bisherige Inhalt in voller Breite.
+- Einstellungen öffnen im gemeinsamen Blatt (am Desktop von rechts, am Handy von unten) mit Einrichtungs-Checkliste und Bereichen; Änderungen gelten sofort, „Fertig“ schließt. Das Register „Einstellungen“ entfällt in der Registerleiste.
+- Handy: Felder im Bereich „Unterwegs“ der Statistik laufen nicht mehr seitlich über.
+
+### N4.5a – Elektroauto & Wallbox (Modul 8), Teil a: Register Laden in der Schablone (2026.12.3x29)
+- Kopf mit Lage-Satz („ID.4 lädt mit Sonne, 54 % → Ziel 80 %, fertig ca. 13:32 Uhr“), Register Laden · Planung · Statistik · Fahrzeuge · Einstellungen rechts im Kopf; der alte Fahrzeug-Banner entfällt.
+- Bilanz: Ladestand mit Ziel, Ladeleistung mit Phasen und Sonnenanteil, heute geladen (Sonne, Kosten), Reichweite.
+- Hauptbild: Ladeband, Überschuss für die Wallbox, „Wie soll geladen werden?“ (Modi, Wer lädt gerade, Schnellstart); darunter Heute und „Warum gerade so?“. Seitenspalte: Fahrzeug mit Status, „Verbunden mit“, Hinweis (z. B. § 14a).
+- Planung, Statistik, Fahrzeuge und Einstellungen bleiben bis N4.5b wie bisher; Tablet- und Anpassen-Modus sowie Seiten ohne Wallbox unverändert.
+
+### N4.4b – Fenster & Heizung (Modul 1), Teil b: Heizer-Bericht und Luftentfeuchter (2026.12.3x28)
+- Neue Karte „Heizer-Bericht · 7 Tage“: Summe in kWh mit PV-Anteil, Säulen je Tag (PV-Überschuss und Netz), je Raum die heutige Heizenergie mit „Tagesbericht ›“; „Alle Räume ›“ öffnet den Gesamtbericht.
+- Neue Karte „Luftentfeuchter · N“: alle Geräte mit Standort, Tank, „Warum?“ und den bisherigen Tasten.
+- Messräume bleiben als Raumkarten im Hauptbild, der Grundriss als Raumansicht (und über „Verbunden mit“ zu Modul 0). Ohne Heizer oder Entfeuchter erscheinen die Karten nicht.
+
+### N4.4a – Fenster & Heizung (Modul 1) in der Schablone, Teil a (2026.12.3x27)
+- Kopf mit Lage-Satz („Bad: Fenster offen – die Heizung pausiert dort …“); Bilanz Heute gespart (mit Monat und Jahr), Pausiert heute, Fenster offen, Wärme heute.
+- Hauptbild: die Räume mit den bisherigen Raumkarten (alle Tasten, Kompakt · Detail · Grundriss, „Meine Ansicht“).
+- Details: „Warum gerade so?“ als Zeitleiste für einen Raum (Verlauf 12 Std., jetzt, geplant; Raum über Chips wählbar, zuerst der Raum, in dem etwas passiert), „Heizplan heute“ als Band 0–24 Uhr mit Jetzt-Strich, Pausenzeit der letzten 14 Tage.
+- Seitenspalte: Anwesenheit & Urlaub, PV-Heizer, „Verbunden mit“, Lüft-Tipp. Am Handy schmale Kopfzeile. Anpassen-Modus und Tablet-Modus behalten die bisherige Seite.
+
+### H3.2 – Gemeinsames Einstellungen-Blatt (2026.12.3x26)
+- Die Einstellungen der Module in der Schablone öffnen sich als Blatt: am Desktop von rechts (bis 600 px), am Handy von unten (bis 92 % der Höhe); die Seite bleibt dahinter sichtbar.
+- Kopf mit Titel, Schließen und Reitern steht oben fest, „Fertig“ unten; Einstellungen gelten wie bisher sofort.
+- Energie: der Knopf öffnet die Haus-Energiequellen (Strom · Zähler · Gas · Anzeige) statt der ganzen Einstellungen-Seite. Gerätestrom: Geräte · Preise · Akku-Kosten · Darstellung · Meldungen. Hausfluss: neue Reiter Kacheln und Aussehen aus den bisherigen Abschnitten.
+- Weitere Module tragen sich beim Umbau (Wellen B–D) in das Blatt ein.
+
+### H3.1 – Nacharbeit nach der Vorschau der Welle A (2026.12.3x25)
+- Farben einheitlich: Sonne gelb · Akku grün · Netz rot auch im Hausfluss (woher → wohin, Strom-Reiter, Vorlagen) und in Gerätestrom.
+- Energie: der Netz-Anteil der Herkunft kommt aus derselben Summe wie die Autarkie (vorher konnten sich beide widersprechen); nur Sonne und Akku werden nach dem Verlauf aufgeteilt.
+- Modulseiten der Schablone bis 1 400 px breit; Kopfzeile und „Verbunden mit“ nennen dieselben kurzen Namen wie der Seitenkopf („Energie“ statt „Energie-Übersicht“, „Heute“ statt „Start“).
+- Handy: auf Energie, Gerätestrom und Hausfluss nur noch eine schmale Kopfzeile (Menü, Name, Glocke, mehr); das Modul-Karussell bleibt der Startseite und den übrigen Modulen.
+- Hausfluss: „Bild teilen“ und „Anordnen“ als neue Knöpfe; Gerätestrom: Dauerverbraucher ohne doppelte Angabe.
+
+### N4.3 – Hausfluss (Modul 19) in der Schablone (2026.12.3x24)
+- Hausfluss-Seite in `<sw-modulseite breitbild>`: Kopf mit Lage-Satz, Reiter Jetzt · Strom und Einstellungen; Bilanz Sonne, Haus (Anteil aus Sonne und Akku), Netz, Akku.
+- Hauptbild: das Fluss-Bild der neuen Ansicht in voller Breite, Bewegung läuft weiter; „Bild“ und „Anordnen“ an der Karte.
+- Details: Zeitreise und „Heute · woher → wohin“; darunter Blick nach vorn, „Verbunden mit“, Tipp. Reiter Strom: der bisherige Strom-Bereich in der Schablone.
+- Schablone: neue Anordnung `breitbild` (Seitenspalte unter dem Hauptbild in drei Spalten). Bausteine `sw-bilanz`, `sw-verbunden` nehmen Werte auch als JSON-Attribut; Panel-Seiten melden Wechsel und Einstellungen über `data-n2act`.
+- Tablet-Modus: die bisherige Hausfluss-Wand bleibt (ohne Scrollen, eigene Kachelgrößen).
+
+### N4.2 – Gerätestrom (Modul 4) in der Schablone (2026.12.3x23)
+- Neue Seite `<sw-geraete>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Gespart mit Monatsziel, Kosten Ø je Durchlauf, Energie mit Durchläufen, Eigener Strom mit Vergleich).
+- Hauptbild: Geräte als Karten – läuft, fertig, bereit, Dauerverbraucher; Leistung, Restzeit mit Balken, Herkunft Sonne · Akku · Netz, kWh, Kosten, Ersparnis. Antippen öffnet die Geräte-Seite.
+- Details: „Woher der Strom kam“ (am Tag je Gerät, sonst je Tag/Monat) und „Bestes Startfenster“ auf der Leiste 6–22 Uhr mit „Erinnern“.
+- Seitenspalte: Herkunft mit Ring, Kosten einer kWh Akku-Strom, „Verbunden mit“, Tipp.
+- Einstellungen mit Reitern Geräte · Preise · Akku-Kosten · Darstellung · Meldungen; Schalter, die nur die alte Seite betrafen, sind ausgeblendet.
+- Tablet-Modus: Wand aus denselben Teilen, Geräteliste scrollt in ihrer Karte, alte Reiter entfallen. „Verbunden mit“ ist jetzt eine gemeinsame Hilfe für alle Modulseiten.
+
+### N4.1 – Energie (Modul 3) in der Schablone (2026.12.3x22)
+- Neue Seite `<sw-energie>`: Kopf mit Lage-Satz, Zeitraum, Blättern, „Heute“ und Einstellungen; Bilanz (Erzeugt, Verbraucht, Autarkie, Vorteil in € mit Vergleich zur Vorperiode).
+- Hauptbild: Verbrauch je Stunde, Tag oder Monat nach Herkunft (Sonne direkt · Akku · Netz).
+- Details: Kosten-Treppe (ohne Anlage → Eigenverbrauch → Vergütung → bezahlt) und „Wohin der Strom geht“ (heute Heizung, Warmwasser, Rest; sonst wohin der Solarstrom ging).
+- Seitenspalte: Herkunft mit Autarkie-Ring, „Verbunden mit“ (nur Module mit echten Werten), Tipp aus den Werten von jetzt.
+- Tablet-Modus: dieselben Teile als Wand ohne Scrollen, die alten Reiter Jetzt/Verlauf/Kosten entfallen. Die alte Seite („wie bisher“) wird mit next2 nicht mehr gezeigt.
+- Werte und Bedienung kommen aus der bisherigen Quelle (Langzeitstatistik, Haus-Energiebuch; Aktionen enrange, enoff, mdst) – eine Wahrheit, keine zweite Rechnung.
+
+### N4.0 – Modul-Schablone (2026.12.3x21)
+- Neue Schablone `<sw-modulseite>` für alle Modulseiten: Kopf (Symbol in Modulfarbe, Name, ein Satz; rechts Zeitraum, Blättern, Einstellungen), Bilanz, Hauptbild, Details (zwei Karten in der Breite), Seitenspalte.
+- Ordnet sich nach eigener Breite: zweispaltig ab 1 100 px, darunter eine Spalte (Seitenspalte zweispaltig), unter 640 px gestapelt mit kompaktem Kopf; `anordnung="wand"` für den Tablet-Modus mit drei Spalten ohne Scrollen.
+- Neue Teile: `<sw-karte>`, `<sw-bilanz>` (4 · 2×2 · untereinander), `<sw-verbunden>` („Verbunden mit“ – liefert/nutzt mit Zahl, öffnet aktive Module), `<sw-tipp>`, `<sw-blaettern>`.
+- „Einstellungen“ meldet `sw-einstellungen`; das Modul öffnet sein Blatt am Ort, die Seite bleibt dahinter sichtbar.
+- Testmodul `<sw-schablone-test>` (Energie mit Beispielwerten) für Tests und Vorschau; die echten Module folgen ab N4.1.
+
+### N3.3 – Tagesplan und Startseite am Handy (2026.12.3x20)
+- Neuer Baustein `<sw-tagesplan>`: breit als Zeitachse mit einer Zeile je Bereich (Sonne, Akku, Auto, Geräte, Strompreis, Wetter, Rollläden), Zeiträume als Balken, Zeitpunkte als Punkte, „Jetzt“-Linie, Nacht dunkler, Vergangenes blasser, Folgetag unter „Danach“; schmal als Liste mit Zeitstrahl, „jetzt“ und „morgen“.
+- Antippen eines Eintrags öffnet das zugehörige Modul (nur wenn es aktiv ist). Heute/Morgen umschaltbar.
+- Startseite auch am Handy und am Tablet hochkant: eine Spalte, Hinweise zuerst, Kennzahlen 2×2, Schnellaktionen seitlich wischbar, Begrüßung ohne Hausbild. Der Tablet-Modus bleibt unverändert.
+
+### N3.2 – Startseite am Desktop (2026.12.3x19)
+- Neue Startseite „Heute“ ab 1 000 px Breite mit Seitenleiste: Begrüßung mit Lage-Satz aus `plan.heute` (wichtige Mengen und Uhrzeiten hervorgehoben), Status-Chip, Saison-Chip und Hausbild.
+- Links: vier Kennzahlen (Solar, Haus, Akku, Netz – Antippen öffnet das Modul), „Heute geplant“ mit Umschalter Heute/Morgen („jetzt“ bei laufenden Einträgen, „morgen“ bei Einträgen vom Folgetag), darunter „Räume“ und „Läuft gerade“.
+- Rechts: Hinweise mit „Ansehen“ und „Später“, Schnellaktionen (Auto voll laden, Ich bin weg/da, Warmwasser jetzt, Auto nur Sonne, Befehl eingeben, Anpassen) und „Diese Woche“ (Solar je Tag, Autarkie).
+- Anpassen: jede Karte nach oben/unten, in die andere Spalte, aus- und einblenden; je Gerät gespeichert, „Zurücksetzen“.
+- Neuer Befehl `fenster_heizung/eb_tage` (Tageswerte aus dem Energiebuch). Die bisherige Kachelwand entfällt am Desktop; Handy und Tablet-Modus folgen mit N3.3.
+
+### N3.1 – Kern-Fähigkeit „plan.heute“ (2026.12.3x18)
+- Neue Fähigkeit `plan.heute` im Kern und Befehl `fenster_heizung/plan_heute` (tag 0 = heute, 1 = morgen): die Ereignisse des Tages mit Start, Ende, Art, Modul und Text, dazu ein Lage-Satz.
+- Quellen über die Fähigkeiten der Module: Solar-Prognose (Modul 16: „Sonne am stärksten 11–14 Uhr“), Stromtarif (Modul 14: „22 Uhr am günstigsten“, günstigstes Fenster), Wetter (Modul 9: „17 Uhr Regen“, Warnungen als wichtig), Gerätestrom (Modul 4: laufende Geräte, beste Startzeit mit Sonnenanteil), Wallbox (Modul 8: „Auto lädt 11–14 Uhr aus Sonne“, Abfahrt mit Ziel), Speicher (Haus → Energiequellen: „Akku voll ~14:30“).
+- Modul 8 bietet dafür neu `wallbox.plan` an (Ladefenster mit echten Uhrzeiten, auch mit einmaliger Abfahrt).
+- Lage-Satz: „Die Sonne liefert heute etwa 16 kWh. Die beste Zeit für große Verbraucher ist 11–14 Uhr. Das Auto ist bis 07:00 auf 80 % geplant. Ab 17 Uhr regnet es.“ – Warnungen zuerst; ohne Sonne der günstigste Strompreis.
+- Fehlt ein Modul oder ist es kaputt, fehlen nur seine Ereignisse; `quellen` zeigt, wer geantwortet hat. Rollläden (Modul 6) folgen, sobald das Modul ein Backend hat (Welle D).
+
+### H2 – Vorschau nach N2 (2026.12.3x17)
+- Vorschau-PDF `docs/next2/Vorschau_H2.pdf`: neue Hülle in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, vorher/nachher, Mitteilungszentrale, Ruhiger Modus, Suche, Befehle, Messwerte, Befunde und Ausblick auf N3. Neue Messung in `docs/next2/MESSWERTE.md`.
+
+### N2.7 – Befehle (2026.12.3x17)
+- In der Suche lassen sich Befehle eintippen; Enter öffnet eine Bestätigung im Blatt, „Ausführen“ führt aus, die Rückmeldung bietet „Rückgängig“.
+- E-Auto: „Auto bis 7 Uhr laden“ (auch „bis 6:30 auf 90 %“, „bis halb 8“) – Bestätigung mit Abfahrt, Ziel, benötigten kWh, Ladezeiten, Kosten und Sonnenanteil aus der echten Ladeplanung. Dazu „Auto jetzt voll laden“, „Auto 1 Stunde laden“, „Auto nur mit Sonne“, „Laden stoppen“.
+- Anwesenheit: „Ich bin weg“, „Ich bin wieder da“. Warmwasser: „Warmwasser jetzt“, „Zirkulation“.
+- Muster für Uhrzeit (7 Uhr, 7:30, halb 8, viertel vor 7), Prozent und Zahlen; Befehle nur für eingeschaltete Module und Administratoren. Ohne Eingabe zeigt die Suche Beispiele.
+- Backend Modul 8: einmalige Abfahrt (`fenster_heizung/wb_once`) – gilt vor Kalender und fester Abfahrt, verfällt danach; „nur rechnen“ für die Bestätigung, ohne zu speichern. Liegt nur im Speicher (nach einem Neustart gilt wieder die normale Abfahrt).
+- Die Rückmeldung kann jetzt auch im Panel selbst erscheinen (mit dessen Farben).
+
+### N2.6 – Suche (2026.12.3x16)
+- Strg+K / ⌘K oder „Suchen …“ im Kopf öffnet die Suche, am Handy über „⋯“ › Suchen (ganze Seite). Pfeiltasten, Enter, Escape.
+- Findet Module (Treffer im Namen zuerst), Seiten (Einstellungen, Store, Labs, Lounge, Alle Module, Tablet-Modus), Reiter der Module, Einstellungen mit aktuellem Wert und Sensoren aus dem Messwerk mit „genutzt in …“.
+- Ein Treffer springt an die Stelle: Modul, Reiter im Modul, Bereich der Einstellungsseite oder Sensor-Details.
+- Reiter merkt sich die Suche, sobald ein Modul einmal geöffnet war (je Gerät); sie erscheinen nur, wenn ein Suchwort im Reiternamen steht.
+- Neun Zeilen der Einstellungsseite fehlten im Suchverzeichnis (u. a. Energiequellen, Preise & Tarif, Darstellung, Versionen & Updates, Sponsor-Lounge) – ein Test prüft jetzt, dass jede Zeile gefunden wird.
+- „ae/oe/ue“ gilt wie „ä/ö/ü“: „waerme“ findet „Wärmepumpe“ (auch in der Einstellungssuche).
+
+### N2.5 – Ruhiger Modus (2026.12.3x15)
+- Drei Stufen im Profil-Menü, je Gerät gespeichert: **Lebendig** · **Ruhig** (Standard) · **Nur Wichtiges**.
+- Lebendig: Advent und Saison-Schmuck überall, Umfrage, Update-Hinweis und erste Fragen (Statistik, Fehlerberichte) wie bisher als Fenster, Sponsor-Karte auf der Startseite.
+- Ruhig: Neues sammelt sich in der Glocke, Schmuck nur auf der Startseite, kein Schneefall und ruhige Lichterkette, Sponsor-Hinweise nur in der Lounge, erste Fragen frühestens nach drei Tagen in der Glocke. „Update installiert“ wird ein Chip im Kopf; die Seite lädt beim nächsten Öffnen selbst neu (nie mitten in einer Eingabe oder einem offenen Fenster).
+- Nur Wichtiges: nur Warnungen und Alarme – keine Hinweise (auch nicht auf der Startseite und als Punkt in der Leiste), keine Neuigkeiten, kein Schmuck, keine Bewegung.
+- Alarme (Rauchmelder, Unwetter) erscheinen in jeder Stufe sofort.
+- Behoben: Die Seitenleiste nutzte falsche Namen für die Bewegungs-Tempi.
+
+### N2.4 – Mitteilungszentrale (2026.12.3x14)
+- Die Glocke im Kopf hat vier Reiter: **Wichtig** (Meldungen der Stufe „schlecht“, Zähler dann rot), **Hinweise** (Startseite und Module), **Neuigkeiten** (Update installiert · Neu laden, Frage zur Versions-Statistik, Frage zu Fehlerberichten, offene Umfrage, „Neu in dieser Version“) und **Verlauf** (letzte 20 Meldungen mit Uhrzeit, Erledigtes durchgestrichen). Sie öffnet auf dem ersten Reiter mit Inhalt.
+- Keine Fenster mehr, die von selbst aufgehen: Statistik-Frage, Fehlerbericht-Frage, Umfrage und die Leiste „Update installiert“ stehen nur noch in der Glocke – am Handy in der Glocke des Banners, wichtigste Meldungen zuerst.
+- Ausgenommen sind Alarme: Rauchmelder-Alarm und Unwetterwarnung öffnen weiter sofort ihr Fenster. Im Tablet-Modus lädt die Seite nach einem Update weiter von selbst neu.
+
+### N2.3 – Kopf am Desktop (2026.12.3x13)
+- Am Desktop (ab 1 000 px) ersetzt ein schlanker Kopf (64 px) den Banner: Symbol, Titel und Unterzeile der Seite, „Module suchen …“ (auch Strg+K / ⌘K; öffnet vorerst die Übersicht „Alle“ mit Suchfeld, die volle Suche folgt in N2.6), Wetter-Chip, Glocke mit Meldungen und Profil.
+- Profil-Menü: Anpassen (wo es das gibt), Tablet-Modus, Support-Chat, Nachricht an den Entwickler und die Info (Version, Modul-Version, Zugang, „Änderungen ansehen“). Das Logo in der Seitenleiste öffnet die Info.
+- Seitenknöpfe, die nur auf einer Seite vorkommen („Fertig“, „Anzeige“ …), stehen automatisch im Kopf.
+- Unter 1 000 px und am Handy bleibt der Banner (n51) wie bisher. Die Kopf-Szene erscheint am Desktop wieder in der Begrüßungskarte der neuen Startseite (N3).
+
+### N2.2 – Seitenleiste am Desktop (2026.12.3x12)
+- Ab 1 000 px Panelbreite steht links die Seitenleiste: Logo mit „N“ (Info), Heute, Favoriten mit Meldungspunkt (dieselben wie im Banner), das offene Modul, wenn es kein Favorit ist, „Alle N“; unten Labs, Store, Einstellungen, Max bzw. Sponsor. Einklappbar auf 64 px (nur Symbole), bleibt gespeichert.
+- Der Banner am Desktop zeigt bis zum neuen Kopf (N2.3) nur noch Titel, Tablet-Modus, Support, Glocke und „Anpassen“ – Modulleiste und die Knöpfe, die jetzt links stehen, sind ausgeblendet. Unter 1 000 px und am Handy alles wie bisher.
+- Seitenwechsel aus der Leiste schließt die vorige Seite (Store, Labs, Einstellungen lagen im Banner nie übereinander); „Alle N“ funktioniert von jeder Seite aus.
+- Adressen korrigiert: `…/einstellungen` (vorher fälschlich `…/start`) und `…/store` (vorher `…/ideen`); die Startseite „Heute“ ist `…/m/st`.
+- Referenzbilder der Desktop-Ansichten (iMac, iPad quer) zeigen jetzt die Leiste.
+
+### N2.1 – Hülle und Router (2026.12.3x11)
+- Neue Hülle `<sw-huelle>` um alle Seiten: Bereiche für Seitenleiste (N2.2), Kopf (N2.3) und Inhalt. Die bisherigen Module laufen unverändert im Inhaltsbereich („Insel“); der Rahmen bleibt beim Seitenwechsel stehen. Im Tablet-Modus und auf der Sperrseite nur der Inhalt.
+- Jede Seite hat eine eigene Adresse: `…/m/en` (Modul), `…/einstellungen`, `…/labs`, `…/lounge`, `…/store`, `…/ort` (in N2.2 berichtigt). Zurück und Vor im Browser wechseln die Seite, ein Link öffnet sie direkt (auch als Lesezeichen). Die erste Seite ersetzt den Verlaufseintrag statt einen neuen anzulegen; eine unbekannte Adresse wird still auf die gezeigte Seite korrigiert.
+- Optisch noch unverändert – die Bild-Tests der alten Oberfläche sind gleich geblieben.
+
+### H1 – Vorschau nach N1 (2026.12.3x10)
+- Vorschau-PDF `docs/next2/Vorschau_H1.pdf`: alle Bausteine in iMac-, iPad-, iPhone- und Fire-Tablet-Größe, dunkel und hell, Messwerte vorher/nachher, Befunde.
+- Behoben: Vorschau-Tafeln der Bausteine am Handy zu breit (Raster stapeln sich jetzt unter 700 px), Ringe am Fire-Tablet hochkant liefen in die Nachbarkarte.
+- Neue Messung in `docs/next2/MESSWERTE.md`.
+
+### N1.6 – Fehlergrenze und Messung (2026.12.3x9)
+- Neue Module bauen auf `SwModul` auf. Geht beim Zeichnen etwas kaputt, zeigt nur dieses Modul in seiner `<sw-fehlergrenze>` die Fläche „… hat gerade ein Problem“ mit „Neu laden“ – alles daneben läuft weiter, Werte kommen weiter an.
+- Der Fehler landet einmal im Fehlerprotokoll (Quelle Oberfläche, Ort „next2 · Modul · Element“), über dieselbe Drossel wie bisher.
+- Messpunkte: Zeit bis zum ersten Bild, Neuaufbauten pro Minute (alte Oberfläche und neue Module getrennt) und Fehler in neuen Modulen. Die Oberfläche meldet sie höchstens alle 15 Minuten ans eigene Backend (`fenster_heizung/mess`); gemerkt und mit der Versions-Statistik gesendet wird nur bei eingeschalteter Statistik, nur geprüfte Zahlen, je Gerät (PC, Tablet, Handy). In „Versions-Statistik“ als Zeile „Messwerte“ sichtbar.
+- Statistik-Server (Build 30, geht erst mit dem Release live): nimmt die Messpunkte optional an (Schema bleibt 4), speichert sie je Tag und Gerät, löscht sie mit „Meine Daten löschen“ und nach der Aufbewahrungszeit. Ohne Migration läuft alles wie bisher.
+
+### N1.5 – Daten-Schicht (2026.12.3x8)
+- Neue Bausteine melden, welche Entitäten sie brauchen, und werden nur geweckt, wenn sich genau diese ändern. Messung: 50 fremde Werte → **0 Neuaufbauten** (alte Oberfläche: 50 bis 56).
+- Backend: Abo-Befehl `fenster_heizung/abo` je Modul (zuerst Müllabfuhr). Erst der aktuelle Stand, danach nur Änderungen – nach Bedienung (abgeholt, Einstellungen) und bei neuen Werten, gebündelt (250 ms) und ohne Wiederholung unveränderter Stände.
+- Zwischenspeicher: Der letzte Stand bleibt beim Seitenwechsel erhalten (Abo läuft 5 s nach), nach Neuladen wird er sofort gezeigt und als „wird aktualisiert“ markiert.
+- Älteres Backend ohne Abo: einmalige Abfrage wie bisher.
+- Testmodul `<sw-test-muell>` zeigt nächste Abholung (Abo) und „Tonne rausstellen“ (Entität). Sichtbar im Alltag: noch nichts.
+
+### N1.4 – Blatt und Rückmeldung (2026.12.3x7)
+- `<sw-blatt>`: am Desktop als Seitenblatt von rechts, am Handy (bis 640 px oder Attribut `unten`) als Blatt von unten mit Griff zum Wegwischen.
+  Schließen mit ✕, Escape, Tippen daneben oder Wischen (ab 80 px). Der Fokus bleibt im Blatt (Tab läuft im Kreis) und kehrt beim Schließen zum auslösenden Knopf zurück. Ereignis `sw-schliessen`.
+- `<sw-speichern-leiste>`: erscheint bei ungespeicherten Änderungen („2 Änderungen nicht gespeichert“, am Handy kurz „2 Änderungen“) mit Verwerfen und Speichern. Ereignisse `sw-verwerfen`, `sw-speichern`.
+- Rückmeldung `rueckmeldung("Gespeichert", { rueckgaengig })`: unten am Rand (Desktop rechts unten), verdeckt keinen Inhalt in der Mitte, verschwindet nach 4 s, optional mit „Rückgängig“.
+- Bild-Tests Desktop dunkel und Handy hell, Bedienung (Tastatur, Wischen, Daneben-Tippen, Zeitablauf) getestet. Sichtbar im Alltag: noch nichts.
+
+### N1.3 – Bausteine II (2026.12.3x6)
+- `<sw-diagramm>`: Linie (mit Fläche) und Balken, auch nebeneinander oder gestapelt; Achse mit „schönen“ Werten, Beschriftung unter den Punkten.
+  Antippen (oder Maus darüber) zeigt die Werte des Tages im Fenster; mit der Tastatur Pfeil links/rechts, Escape schließt. Ereignis `sw-auswahl`. Passt sich der Breite an.
+- `<sw-zeile>` und `<sw-liste>`: Symbol, zwei Zeilen, Wert oder Chip/Knopf rechts, optional als Ganzes antippbar (Enter/Leertaste, Ereignis `sw-oeffnen`).
+- `<sw-ring>`: Fortschritt 0–100, immer mittig um Zahl oder Symbol.
+- `<sw-bereich>`: Zustand für ganze Bereiche – leer (ein Satz, ein Schritt), lädt, Fehler (mit „Nochmal versuchen“). Ereignis `sw-aktion`.
+- Testseite `<sw-bausteine-tafel2>`, Bild-Tests dunkel und hell, Bedienung getestet. Sichtbar im Alltag: noch nichts.
+
+### N1.2 – Bausteine I (2026.12.3x5)
+- `<sw-kennzahl>` mit vier Zuständen in gleicher Größe: normal (Wert, Einheit, Verlauf), lädt (Platzhalter statt Springen), Fehler (sagt, was fehlt, mit Knopf), leer (ein Satz, ein Schritt). Ereignis `sw-aktion`.
+- `<sw-knopf>` (haupt, normal, leise, gefahr; gesperrt; klein; mit Symbol), `<sw-umschalter>` (Segmente, Pfeiltasten), `<sw-schalter>` (Ein/Aus, Leertaste), `<sw-chip>` (Punkt + Wort, nie nur Farbe), `<sw-etikett>`.
+- `<sw-symbol>` nutzt die vorhandenen HD-Bilder (eine Quelle mit dem bestehenden Panel).
+- Alles nur über Tokens, dunkel und hell; sichtbarer Tastatur-Fokus; Bedienung per Tastatur getestet. Testseite `<sw-bausteine-tafel>`. Sichtbar im Alltag: noch nichts.
+
+### N1.1 – Design-Tokens (2026.12.3x4)
+- Eine Quelle für Farben, Schrift, Abstände, Rundungen, Schatten und Bewegung (`frontend-next2/src/tokens.ts`), als CSS-Variablen `--sw-…`: Flächen und Text, Bedeutungsfarben (Akzent, Sonne, gut, schlecht, Info, Warnung), 24 Modulfarben, sechs Schriftstufen, Abstände im 4er-Raster, vier Rundungen, zwei Schattenebenen, drei Tempi.
+- Dunkel und hell (Attribut `hell`); das bestehende Panel bekommt die Tokens auf seinen Host und schaltet bei hellem Home-Assistant-Thema auf hell.
+- Jeder Wert lässt sich über ein Home-Assistant-Thema überschreiben (`sw-thema-<name>`, z. B. `sw-thema-akzent`).
+- „Bewegung reduzieren“ des Geräts setzt alle Tempi auf 0.
+- Neue Elemente `<sw-wurzel>` (setzt die Tokens) und `<sw-token-tafel>` (Übersicht, Bild-Test dunkel und hell). Sichtbar im Alltag: noch nichts.
+
+### N0.3 – Testgerüst und Ausgangswerte (2026.12.3x3)
+- Testumgebung im echten Browser (`tests/ui/umgebung.py`): panel.js mit nachgebautem Home Assistant, feste Uhrzeit, Größen iMac, iPad, iPhone, Fire-Tablet.
+- Bild-Tests (`tests/test_ui_bilder.py`): Start (iMac, iPad), Energie (iMac), Hausfluss (iPhone) gegen Referenzbilder, höchstens 0,5 % Abweichung; Abweichungen landen in `tests/ui/abweichung/`. WebKit wird mitgeprüft, sobald es installiert ist.
+- Messung (`tests/ui/messen.py` → `docs/next2/MESSWERTE.md`): Ausgangslage festgehalten – u. a. 50 Neuaufbauten bei 50 fremden Werten, auf Tablet-Tempo bis 8,7 s Rechenzeit in 10 s (Startseite).
+- Behoben (gefunden durch die Bild-Tests): Handy-Leiste, Reiter „Alle“ – das aktive Modul wurde nicht in den sichtbaren Bereich gerollt, weil ein Neuaufbau vor dem Scroll-Ereignis die Stelle auf 0 zurücksetzte.
+
+### N0.2 – Werkzeug: Lit, TypeScript, esbuild (2026.12.3x2)
+- Neuer Ordner `frontend-next2/` für die neue Oberfläche: Lit 3, TypeScript (strenge Prüfung), esbuild; Lockfile im Repo.
+- `build.py` baut daraus `frontend-src/parts/zz-next2.js` (am Ende von panel.js, außerhalb der Panel-Klasse) und prüft die Typen. Ohne installierte Node-Pakete wird die Datei aus dem Repo verwendet.
+- Erstes Element `<sw-hallo>` (noch nirgends sichtbar); eigene Elemente heißen `sw-…` und werden nur einmal angemeldet.
+- Größe: panel.js +16 KB (Lit).
+
+### N0.1 – Zweig und Buchführung (2026.12.3x1)
+- Zweig `next2` von next 2026.12.3n51 abgezweigt.
+- Versionszeichen **x** für interne next2-Stände: Update-Prüfung, Kanal (zählt wie next, nur Sponsor Max), Fehler- und Nutzungsstatistik, Addon-Versionen und Oberfläche kennen es.
+- `pakete.yml`: next2-Version, Kanal `next2`, Prüfung zählt auf next2 nur Commits ab dem Abzweig.
+- `docs/next2/PLAN.md` (Arbeitsliste mit Häkchen), `docs/next2/Plan_next2.pdf`, `docs/next2/NACHHER.md`.

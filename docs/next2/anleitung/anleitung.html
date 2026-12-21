@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Strom &amp; Wärme · Bedienungsanleitung · Neue Oberfläche</title>
+<!-- Quelle der Anleitung „Neue Oberfläche“ (next2 N6.5). PDF bauen: python3 docs/next2/anleitung/pdf.py
+     Bilder neu erzeugen: python3 docs/next2/anleitung/bilder.py (Musterhaus der Tests, Beispieldaten). -->
+<style>
+@page { size: A4; }
+body { font: 10.6pt/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, sans-serif; color: #0f172a; }
+h1 { font-size: 26pt; margin: 0; letter-spacing: -.5px; }
+h2 { font-size: 16pt; color: #0f766e; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #ccfbf1; page-break-before: always; }
+h3 { font-size: 12pt; margin: 14px 0 4px; }
+p { margin: 5px 0 7px; }
+img.bild { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin: 6px 0 2px; }
+img.hoch { height: 115mm; border-radius: 10px; border: 1px solid #cbd5e1; }
+.zeile { display: flex; gap: 14px; align-items: flex-start; } .zeile > div { flex: 1; }
+.unter { font-size: 9pt; color: #64748b; margin-bottom: 8px; }
+.box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.achtung { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+ol, ul { margin: 4px 0 8px; padding-left: 20px; } li { margin-bottom: 3px; }
+table { border-collapse: collapse; width: 100%; font-size: 9.8pt; margin: 6px 0; } td, th { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; text-align: left; vertical-align: top; } th { background: #f1f5f9; }
+kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #f8fafc; }
+.titel { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
+.titel img { width: 34mm; margin-bottom: 10mm; }
+.titel .stand { color: #475569; margin-top: 6mm; }
+.inhalt li { margin-bottom: 5px; }
+</style></head><body>
+
+<div class="titel">
+  <img src="../../../custom_components/fenster_heizung/frontend/icon.png" alt="">
+  <h1>Strom &amp; Wärme</h1>
+  <div style="font-size:17pt;color:#0f766e;margin-top:4px">Bedienungsanleitung · Die neue Oberfläche</div>
+  <div class="stand">Ergänzung zur Bedienungsanleitung · gilt für die Vorabversion der neuen Oberfläche (Next-Kanal, Sponsor Max) · Stand Dezember 2026</div>
+  <div class="box" style="margin-top:12mm">Diese Anleitung beschreibt, was sich mit der neuen Oberfläche ändert: Aufbau, Startseite, Modulseiten, Einstellungen und Einrichtung.
+  Was ein Modul fachlich tut (zum Beispiel wann die Heizung pausiert), steht weiter in der großen Bedienungsanleitung.
+  Die Bilder stammen aus einem Musterhaus mit Beispieldaten.</div>
+  <ol class="inhalt" style="margin-top:8mm">
+    <li>Überblick und Umstieg</li><li>Aufbau: Seitenleiste, Kopf, Glocke</li><li>Suche und Befehle</li><li>Ruhiger Modus</li>
+    <li>Startseite „Heute“</li><li>Modulseiten</li><li>Einstellungen</li><li>Einrichtung: Sensoren und Energiequellen</li>
+    <li>Tablet-Modus</li><li>Hell, Tastatur und Barrierefreiheit</li><li>Fragen und Probleme</li>
+  </ol>
+</div>
+
+<h2>1 · Überblick und Umstieg</h2>
+<p>Die neue Oberfläche ist ein kompletter Neuaufbau. Deine Einstellungen, Räume, Pläne und Werte bleiben erhalten – es ändert sich, wie du sie siehst und bedienst.</p>
+<img class="bild" src="bilder/heute_desktop.png" alt="Startseite Heute am Desktop" style="width:66%">
+<div class="unter">Startseite „Heute“ am Desktop: links die Seitenleiste, oben der Kopf, in der Mitte die Lage des Hauses.</div>
+<h3>Das ist neu</h3>
+<ul>
+  <li><b>Seitenleiste</b> am Desktop und <b>Kopf</b> mit Suche, Wetter, Glocke und Profil – auf jeder Seite gleich.</li>
+  <li><b>Startseite „Heute“</b>: ein Satz zur Lage, vier Kennzahlen, Tagesplan, Räume, Hinweise mit Aktion.</li>
+  <li><b>Jede Modulseite im selben Aufbau</b> – wer eine kennt, kennt alle.</li>
+  <li><b>Einstellungen am Ort</b>: Sie öffnen sich als Blatt über der Seite, auf der du gerade bist.</li>
+  <li><b>Suche und Befehle</b> mit <kbd>Strg</kbd> <kbd>K</kbd> (am Mac <kbd>⌘</kbd> <kbd>K</kbd>).</li>
+  <li><b>Ruhiger Modus</b>: Neues sammelt sich in der Glocke statt in Fenstern.</li>
+  <li><b>Schneller</b>: Die Seite startet etwa dreimal so schnell und baut nur neu, wenn sich etwas Angezeigtes ändert.</li>
+</ul>
+<h3>Das ist entfallen</h3>
+<table><tr><th>Bisher</th><th>Jetzt</th></tr>
+<tr><td>Wahl „Wie bisher“ / „Klassisch“ in Startseite, Solar, E-Auto, Hausfluss, Grundriss, Geräte und Energie</td><td>Die neue Optik gilt überall. Wer „Wie bisher“ eingeschaltet hatte, sieht automatisch die neue.</td></tr>
+<tr><td>Tablet-Modus mit Leiste unten</td><td>Die Leiste steht immer links, jede Seite passt ohne Scrollen.</td></tr>
+<tr><td>Fenster, die sich von selbst öffnen (Fragen, Umfragen, Update-Hinweis)</td><td>Stehen in der Glocke. Alarme öffnen weiter sofort ein Fenster.</td></tr></table>
+<div class="achtung"><b>Zurück zur stabilen Version:</b> jederzeit über HACS (Strom &amp; Wärme › Version wählen). Deine Daten bleiben dabei erhalten.</div>
+
+<h2>2 · Aufbau: Seitenleiste, Kopf, Glocke</h2>
+<h3>Seitenleiste (am Desktop ab 1 000 Pixel Breite)</h3>
+<ul>
+  <li><b>Logo mit „N“</b>: Infos zur Version.</li>
+  <li><b>Heute</b>: die Startseite.</li>
+  <li><b>Favoriten</b>: deine wichtigsten Module, mit orangem Punkt, wenn dort etwas zu tun ist. Favoriten markierst du in „Alle“ mit dem Stern.</li>
+  <li><b>Alle</b> (mit Anzahl): alle eingeschalteten Module auf einen Blick.</li>
+  <li>Unten <b>Labs</b>, <b>Store</b> (Punkt = dort wartet etwas), <b>Einstellungen</b> und <b>Max</b> (die Sponsor-Lounge); ‹ klappt die Leiste schmal.</li>
+</ul>
+<p>Am Handy und bei schmalem Fenster ersetzt die Modulleiste oben die Seitenleiste.</p>
+<h3>Kopf</h3>
+<p>Links Name und Untertitel der Seite. In der Mitte das Suchfeld. Rechts das Wetter, die <b>Glocke</b> und dein <b>Profil</b>.</p>
+<h3>Glocke (Mitteilungen)</h3>
+<div class="zeile"><div><img class="bild" src="bilder/glocke.png" alt="Glocke offen"></div></div>
+<p>Die Glocke sammelt alles, was dich betrifft, in vier Reitern: <b>Wichtig</b> (Warnungen – die Zahl ist dann rot), <b>Hinweise</b> (aus der Startseite und den Modulen), <b>Neuigkeiten</b> (zum Beispiel „Update installiert“) und <b>Verlauf</b>. Ein Hinweis führt mit einem Tipp direkt zur passenden Stelle.</p>
+
+<h2>3 · Suche und Befehle</h2>
+<img class="bild" src="bilder/suche.png" alt="Suche offen">
+<div class="unter">Die Suche öffnet sich mit Strg K oder einem Klick ins Suchfeld; am Handy über „⋯“.</div>
+<p>Die Suche findet <b>Module, Seiten, Reiter, Einstellungen und Sensoren</b>. Mit den Pfeiltasten wählst du, mit <kbd>Enter</kbd> öffnest du, mit <kbd>Esc</kbd> schließt du.</p>
+<h3>Befehle</h3>
+<p>In dasselbe Feld kannst du Befehle tippen. <kbd>Enter</kbd> zeigt erst eine Bestätigung mit allen Folgen (zum Beispiel Ladezeit und Kosten), „Ausführen“ führt aus, und die Rückmeldung bietet „Rückgängig“.</p>
+<table><tr><th>Beispiel</th><th>Was passiert</th></tr>
+<tr><td>„Auto bis 7 Uhr laden“, „bis halb 8 auf 90 %“</td><td>Einmalige Abfahrt fürs E-Auto, mit Ladeplan aus der echten Planung</td></tr>
+<tr><td>„Auto jetzt voll laden“</td><td>Lädt sofort</td></tr>
+<tr><td>„Ich bin weg“, „Ich bin wieder da“</td><td>Anwesenheit umschalten</td></tr>
+<tr><td>„Warmwasser jetzt“, „Zirkulation“</td><td>Warmwasser einmal aufheizen bzw. Zirkulation starten</td></tr></table>
+<p>Befehle gibt es nur für eingeschaltete Module und nur für Administratoren. Ohne Eingabe zeigt die Suche Beispiele.</p>
+
+<h2>4 · Ruhiger Modus</h2>
+<div class="zeile"><div><img class="bild" src="bilder/profil.png" alt="Profil-Menü mit Ruhigem Modus"></div></div>
+<p>Im Profil-Menü (Kreis mit deinem Anfangsbuchstaben oben rechts) wählst du, wie viel die Oberfläche von sich aus zeigt. Die Wahl gilt je Gerät.</p>
+<table><tr><th>Stufe</th><th>Was du siehst</th></tr>
+<tr><td><b>Lebendig</b></td><td>Alles an: Advent und Schmuck überall, Neuigkeiten und erste Fragen als Fenster, Sponsor-Hinweise.</td></tr>
+<tr><td><b>Ruhig</b> (Standard)</td><td>Neues sammelt sich in der Glocke, Schmuck nur auf der Startseite, Bewegung dezent, erste Fragen frühestens nach drei Tagen.</td></tr>
+<tr><td><b>Nur Wichtiges</b></td><td>Nur Warnungen und Alarme – keine Hinweise, keine Neuigkeiten, kein Schmuck, keine Bewegung.</td></tr></table>
+<div class="box">Alarme (Rauchmelder, Unwetter) erscheinen in jeder Stufe sofort.</div>
+
+<h2>5 · Startseite „Heute“</h2>
+<p>Die Startseite beantwortet drei Fragen: <b>Wie steht es? Was passiert heute? Was muss ich tun?</b></p>
+<ol>
+  <li><b>Begrüßung</b> mit einem Satz zur Lage, einem Zustands-Chip und – in der Adventszeit – dem Advents-Chip.</li>
+  <li><b>Vier Kennzahlen</b>: Solar, Haus, Akku und Netz. Antippen öffnet das Modul.</li>
+  <li><b>Heute geplant</b>: der Tagesplan als Zeitachse (Sonne, Akku, Auto, Geräte, Strompreis, Wetter, Rollläden). Umschalter Heute / Morgen.</li>
+  <li><b>Räume</b> mit Temperatur und Zustand, <b>Läuft gerade</b> (Geräte, Laden, Warmwasser).</li>
+  <li>Rechts: <b>Hinweise</b> mit „Ansehen“ und „Später“, <b>Schnellaktionen</b> und <b>Diese Woche</b> (Solar je Tag, Autarkie).</li>
+</ol>
+<div class="zeile"><div style="flex:0 0 auto"><img class="hoch" src="bilder/heute_handy.png" alt="Heute am Handy"></div>
+<div><h3>Am Handy</h3><p>Eine Spalte: Hinweise zuerst, Kennzahlen als 2×2, Schnellaktionen seitlich wischbar.</p>
+<h3>Anpassen</h3><p>Über „Anpassen“ (Schnellaktionen oder Profil-Menü) verschiebst du jede Karte nach oben oder unten, in die andere Spalte, blendest sie aus oder wieder ein. „Zurücksetzen“ stellt den Anfang wieder her.</p>
+<h3>„Später“</h3><p>Ein Hinweis mit „Später“ verschwindet für eine Weile und kommt wieder, solange die Ursache besteht.</p></div></div>
+
+<h2>6 · Modulseiten</h2>
+<p>Jedes Modul sieht gleich aus. Wer eine Seite kennt, findet sich auf allen zurecht.</p>
+<img class="bild" src="bilder/modulseite.png" alt="Modulseite Fenster und Heizung">
+<ol>
+  <li><b>Kopf:</b> Symbol, Name und ein Satz zur Lage – hier „Bad: Fenster offen – die Heizung pausiert dort“.</li>
+  <li><b>Kennzahlen:</b> die vier wichtigsten Werte des Moduls. Antippen öffnet die Einzelheiten.</li>
+  <li><b>Inhalt:</b> bei Fenster &amp; Heizung die Räume, umschaltbar zwischen Kompakt, Detail und Grundriss. Viele Module haben hier Reiter.</li>
+  <li><b>Verbunden mit:</b> welche anderen Module hier mitwirken, mit ihrem aktuellen Wert. Antippen öffnet das Modul.</li>
+  <li><b>Tipp:</b> ein Hinweis zur Lage, wenn es einen gibt.</li>
+  <li><b>Einstellungen:</b> der Knopf oben rechts öffnet das Einstellungen-Blatt direkt auf dieser Seite.</li>
+</ol>
+<p>Je nach Breite ordnet sich die Seite selbst: zwei Spalten am großen Bildschirm, eine Spalte am Handy.</p>
+
+<h2>7 · Einstellungen</h2>
+<h3>Am Ort: das Einstellungen-Blatt</h3>
+<img class="bild" src="bilder/blatt_energie.png" alt="Einstellungen-Blatt Energie" style="width:76%">
+<div class="unter">Das Blatt legt sich über die Seite; sie bleibt dahinter sichtbar. „Fertig“ schließt es.</div>
+<p>Jedes Modul öffnet seine Einstellungen als Blatt. Module ohne eigene Einstellungen zeigen dort Status, Quellen und den Schalter zum Ausschalten.</p>
+<h3>Haus-Werte an einem Ort</h3>
+<p>Werte, die dem ganzen Haus gehören – Außentemperatur, Strompreis, Einspeisevergütung, Energiequellen – stellst du nur noch unter <b>Einstellungen › Haus</b> ein. Module zeigen sie als Zeile „aus Haus“ mit dem aktuellen Wert und dem Knopf „Im Haus ändern“.</p>
+<h3>Einstellungen je Benutzer</h3>
+<p>Deine Ansichten und Favoriten (Raumkarten-Ansicht, Zeitraum, Favoriten, Reiter, Größen) gelten für dich auf allen deinen Geräten. Was zu einem Gerät gehört (Tablet-Wand, Update-Hinweise), bleibt im Browser. Unter Einstellungen › Darstellung › „Deine Einstellungen“ gleichst du sie von Hand ab; 👤 kennzeichnet Einstellungen, die nur für dich gelten.</p>
+
+<h2>8 · Einrichtung: Sensoren und Energiequellen</h2>
+<h3>Sensor-Vorschläge</h3>
+<p>Unter jedem noch leeren Sensorfeld für Solar, zweite Anlage, Netz, Hausverbrauch, Batterie, Ladestand, Außentemperatur und Wind steht ein Vorschlag. Er beruht auf Einheit, Geräteklasse, Name und bekannten Integrationen (zum Beispiel Fronius, Shelly, Zendure):</p>
+<table><tr><th>Einschätzung</th><th>Bedeutung</th></tr>
+<tr><td><b>Sicher</b></td><td>Ein Sensor passt eindeutig. „Übernehmen“ trägt ihn ein.</td></tr>
+<tr><td><b>Zwei Kandidaten</b></td><td>Zwei passen ähnlich gut – ein Knopf je Kandidat.</td></tr>
+<tr><td><b>Bitte prüfen</b></td><td>Ein Sensor könnte passen; schau ihn dir vorher an.</td></tr></table>
+<h3>Fluss-Bild und Vorzeichen</h3>
+<div class="zeile"><div><img class="bild" src="bilder/assistent.png" alt="Einrichtungsassistent Schritt 5"></div></div>
+<p>In Haus › Energiequellen und im Einrichtungsassistenten wächst ein Bild mit: Solar, Netz, Akku und Haus erscheinen, sobald ihr Sensor gewählt ist, mit Live-Werten. Ein Satz prüft das Vorzeichen des Netz-Sensors („Gerade 1,25 kW Einspeisung – so soll es bei Überschuss aussehen“). Darunter steht, wie viele Module noch auf Quellen warten.</p>
+
+<h2>9 · Tablet-Modus</h2>
+<img class="bild" src="bilder/tablet.png" alt="Tablet-Modus">
+<p>Der Tablet-Modus ist für Wandtablets gedacht: links die Leiste, jede Seite passt ohne Scrollen auf den Bildschirm. Du schaltest ihn im Profil-Menü ein. Einstellungen für Größe, Ruhemodus, Startseite und „Zurück zur Startseite nach“ findest du im Tablet-Menü (Knopf unten in der Leiste).</p>
+<div class="box"><b>Start-Link:</b> Für Fully Kiosk oder Kiosk Satellite gibt es im Tablet-Menü einen Link, der das Tablet immer im Tablet-Modus startet.</div>
+<p>Nach einem Update lädt das Tablet die Seite von selbst neu – auch, wenn es tagelang ununterbrochen läuft.</p>
+
+<h2>10 · Hell, Tastatur und Barrierefreiheit</h2>
+<img class="bild" src="bilder/heute_hell.png" alt="Heute im hellen Thema">
+<ul>
+  <li><b>Hell oder dunkel</b> folgt deinem Thema in Home Assistant (Profil › Thema).</li>
+  <li><b>Kontrast:</b> Texte erreichen in beiden Themen mindestens 4,5 : 1.</li>
+  <li><b>Tastatur:</b> Mit <kbd>Tab</kbd> erreichst du jedes Bedienelement; ein Rahmen zeigt, wo du bist. <kbd>Enter</kbd> oder <kbd>Leertaste</kbd> löst aus.</li>
+  <li><b>Nicht nur Farbe:</b> Jeder farbige Zustand steht auch als Wort da („Offen“, „Alles in Ordnung“).</li>
+  <li><b>Weniger Bewegung:</b> Ist an deinem Gerät „Bewegung reduzieren“ eingeschaltet, nimmt die Oberfläche ihre Animationen zurück.</li>
+</ul>
+
+<h2>11 · Fragen und Probleme</h2>
+<h3>Wo ist „Wie bisher“?</h3>
+<p>Die Wahl zwischen alter und neuer Optik gibt es nicht mehr. Wer die alte Oberfläche braucht, wechselt über HACS zurück zur stabilen Version.</p>
+<h3>Ein Modul öffnet sich beim ersten Mal einen Moment langsamer.</h3>
+<p>Die Startseite lädt zuerst nur, was sie selbst braucht; der Rest kommt kurz danach im Hintergrund. Öffnest du sehr schnell ein Modul, wird der Rest sofort geholt – einmalig dauert das einen Augenblick.</p>
+<h3>Nach einem Update sieht etwas falsch aus.</h3>
+<p>Einmal neu laden (am Desktop <kbd>Strg</kbd> <kbd>F5</kbd>, in der App herunterziehen). Offene Seiten von vor dem Update laden sich von selbst einmal neu.</p>
+<h3>Ein Wert aktualisiert sich nicht.</h3>
+<p>Die Seite zeichnet nur neu, wenn sich ein angezeigter Wert ändert, spätestens aber alle 30 Sekunden. Bleibt ein Wert länger stehen, prüfe in Home Assistant, ob der Sensor selbst neue Werte liefert.</p>
+<h3>Fehler melden</h3>
+<p>Profil-Menü › „Nachricht an den Entwickler“ oder Support-Chat. Bei Anzeigefehlern hilft ein Bildschirmfoto und die Versionsnummer (Logo mit „N“ in der Seitenleiste).</p>
+</body></html>

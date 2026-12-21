@@ -23,6 +23,7 @@ Du schaltest nur die Module ein, die du brauchst.</p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
+  <a href="#neue-oberfläche-vorabversion">Neue Oberfläche</a> ·
   <a href="#neu-in-2026122">Neu</a> ·
   <a href="#module">Module</a> ·
   <a href="#bedienung">Bedienung</a> ·
@@ -82,6 +83,23 @@ Beim Update auf Home Assistant 2026.11 zieht HACS mit allen Downloads automatisc
 </details>
 
 Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichten kannst du sie unter **Einstellungen → Module**.
+
+---
+
+## Neue Oberfläche (Vorabversion)
+
+<p align="center"><img src="docs/next2/anleitung/bilder/heute_desktop.png" width="62%" alt="Startseite Heute am Desktop"> <img src="docs/next2/anleitung/bilder/heute_handy.png" width="18%" alt="Startseite Heute am Handy"></p>
+
+**Ein kompletter Neuaufbau der Oberfläche – gleiche Module, gleiche Daten, neue Bedienung.** Am Desktop führt dich die Seitenleiste zu Heute, deinen Favoriten und allen Modulen; oben sucht **Strg K** Module, Seiten, Einstellungen und Sensoren und führt einfache Befehle aus. Jede Modulseite hat denselben Aufbau: Kopf mit einem Satz zur Lage, Kennzahlen, Inhalt und rechts „Verbunden mit“. Einstellungen öffnen sich als Blatt dort, wo du gerade bist.
+
+- **Heute:** Lage-Satz, vier Kennzahlen, Tagesplan, Räume, Hinweise mit Aktion und Schnellaktionen.
+- **Ruhiger Modus:** Neues sammelt sich in der Glocke statt in Fenstern; Alarme kommen sofort.
+- **Einrichtung:** Sensor-Vorschläge je Rolle, wachsendes Fluss-Bild und Vorzeichen-Prüfung live.
+- **Hell und barrierefrei:** Kontrast mindestens 4,5 : 1, sichtbarer Fokus, alles per Tastatur.
+- **Schneller:** Start etwa dreimal so schnell; die Seite baut nur neu, wenn sich etwas Angezeigtes ändert.
+- **Entfallen:** die Wahl „Wie bisher“ in den Modulen und der Tablet-Aufbau „Leiste unten“.
+
+Die Vorabversion gibt es für **Sponsor Max** im Next-Kanal (siehe [Versionen und Updates](#versionen-und-updates)). Zurück zur stabilen Version geht es jederzeit über den Marketplace bzw. HACS; deine Einstellungen bleiben erhalten. Alles Weitere steht in der Anleitung [Die neue Oberfläche (PDF)](docs/Bedienungsanleitung_Neue_Oberflaeche.pdf).
 
 ---
 
@@ -450,6 +468,24 @@ Addons installierst du unter **Einstellungen → Addons** und kannst sie dort je
 ## Bedienung
 
 <details>
+<summary><b>Neue Oberfläche (Vorabversion)</b></summary>
+<br>
+
+<p align="center"><img src="docs/next2/anleitung/bilder/modulseite.png" width="760" alt="Modulseite in der neuen Oberfläche"></p>
+
+- **Seitenleiste und Kopf:** Links Heute, Favoriten (in „Alle“ mit dem Stern markieren), Alle, Labs, Store, Einstellungen und Max. Oben Suche, Wetter, Glocke und Profil.
+- **Suche und Befehle:** Strg K (am Mac ⌘ K, am Handy „⋯“). Befehle wie „Auto bis 7 Uhr laden“, „Ich bin weg“ oder „Warmwasser jetzt“ zeigen erst eine Bestätigung, danach gibt es „Rückgängig“.
+- **Glocke:** vier Reiter – Wichtig, Hinweise, Neuigkeiten, Verlauf.
+- **Ruhiger Modus** im Profil-Menü: Lebendig, Ruhig (Standard) oder Nur Wichtiges; gilt je Gerät.
+- **Modulseiten:** Kopf mit Lage-Satz, Kennzahlen, Inhalt, „Verbunden mit“, Tipp; „Einstellungen“ oben rechts öffnet das Blatt am Ort.
+- **Haus-Werte an einem Ort:** Außentemperatur, Preise und Energiequellen stellst du unter Einstellungen › Haus ein; Module zeigen sie als Zeile „aus Haus“.
+- **Einstellungen je Benutzer:** Ansichten und Favoriten gelten für dich auf allen Geräten.
+- **Tablet-Modus:** Leiste links, jede Seite ohne Scrollen; lädt nach Updates von selbst neu.
+
+Ausführlich: [Die neue Oberfläche (PDF)](docs/Bedienungsanleitung_Neue_Oberflaeche.pdf).
+</details>
+
+<details>
 <summary><b>Startseite</b></summary>
 <br>
 
@@ -561,11 +597,13 @@ Die Integration folgt dem Schema **Jahr.Monat.Release**. Mit jedem Monat beginnt
 
 Testversionen tragen die Nummer des Updates, das sie vorbereiten: `2026.12.2b1` < `2026.12.2b45` < `2026.12.2`.
 
-### Stabil oder Beta
+### Stabil, Beta oder Next
+
 
 - **Stabil** (Standard): Der Marketplace (bis Home Assistant 2026.10: HACS) bietet nur geprüfte Updates an. Updates erscheinen unter **Einstellungen → Updates**.
 - **Beta:** Im **Marketplace** bei **Strom & Wärme** eine andere Version wählen und die Testversion installieren (dafür verbindet sich der Marketplace einmal mit GitHub). Bis Home Assistant 2026.10 in HACS: über die drei Punkte **Neu herunterladen**, **Beta-Versionen anzeigen** einschalten. Zurück zu Stabil geht es auf demselben Weg.
 - **Beta-Freigabe:** Testversionen sind mit **Sponsor Max sofort** und als **Sponsor 3 Tage nach Erscheinen** nutzbar. Vorher zeigt das Panel einer Testversion nur den Weg zurück zur letzten stabilen Version, mit Countdown für Sponsoren. Heizung, Fenster und alle Regeln laufen im Hintergrund weiter. **Stabile Versionen sind für alle frei.**
+- **Next (Vorabversion der neuen Oberfläche):** Versionen mit `n` in der Nummer (zum Beispiel `2027.1.1n1`) sind nur mit **Sponsor Max** nutzbar. Du installierst sie wie eine Beta über „Andere Version wählen“. Nach einem Update lädt sich die Seite einmal von selbst neu.
 
 ### Update einspielen
 
@@ -656,6 +694,15 @@ Der Entwickler kann zwei Funktionen **ohne neues Release abschalten**, falls ein
 - Der Bericht, der Energie-Coach und der Rechner brauchen Verlaufsdaten im Recorder bzw. die Langzeitstatistik.
 
 ## Häufige Fragen
+
+**Wo ist „Wie bisher“ in der neuen Oberfläche?**
+Die Wahl zwischen alter und neuer Optik gibt es dort nicht mehr. Wer die bisherige Oberfläche braucht, bleibt bei der stabilen Version oder wechselt über den Marketplace bzw. HACS zurück.
+
+**Warum öffnet sich ein Modul beim ersten Mal einen Moment langsamer?**
+Die neue Oberfläche lädt beim Start nur, was die Startseite braucht; der Rest kommt kurz danach im Hintergrund. Öffnest du sehr schnell ein Modul, wird der Rest sofort geholt.
+
+**Ein Wert aktualisiert sich in der neuen Oberfläche nicht sofort.**
+Die Seite zeichnet nur neu, wenn sich ein angezeigter Wert ändert, spätestens alle 30 Sekunden. Bleibt ein Wert länger stehen, liefert meist der Sensor selbst keine neuen Werte.
 
 **Wie erreiche ich Hilfe?**
 Oben im Kopf jeder Seite stehen die kleinen Knöpfe **💬 Chat** und **✉️ E-Mail**. Der Chat läuft direkt im Dashboard, Sponsor Max wird bevorzugt beantwortet. Die E-Mail-Adresse ist [support@stromwaerme.dev](mailto:support@stromwaerme.dev). Für Fehler hilft auch ein Issue auf GitHub.
@@ -770,6 +817,9 @@ Lieber ohne GitHub-Anmeldung? Dann gibt es weiter einen **Sponsor-Schlüssel**: 
 ## Für Entwickler
 
 - Die technische Kennung bleibt `fenster_heizung`, nur der Anzeigename ist „Strom & Wärme“.
+- **Neue Oberfläche (Zweig `next2`):** Bausteine mit Lit 3 und TypeScript in `frontend-next2/` (`npm run build` → `frontend-src/parts/zz-next2.js`, `npx tsc --noEmit`). `build.py` braucht dafür `frontend-next2/node_modules` (einmal `npm install`).
+- **Nachladen:** `build.py` lässt in `panel.js` nur, was der Start braucht (`frontend-src/kern-methoden.json`, `kern-stile.json`, `kern-symbole.json`, gemessen mit `python3 frontend-src/kern_messen.py`); alles andere liegt in `frontend/lazy/*.<Hash>.js` und kommt im Leerlauf in Häppchen nach. Nach Änderungen an Startseite oder Stilen: erst `build.py`, dann `kern_messen.py`, dann noch einmal `build.py`.
+- **Tests der neuen Oberfläche:** Musterhaus (`tests/ui/musterhaus.py`) mit Rundgang über alle Module, Barrierefreiheit (`tests/ui/barriere.py`); Abdeckung mit `SW_COVER=<Datei>`. Plan und Verlauf: `docs/next2/PLAN.md`, `docs/next2/VERLAUF.md`.
 - `panel.js` wird aus `frontend-src/parts` gebaut: `python3 frontend-src/build.py` (mit `--check` nur prüfen). Dabei entsteht `02b-releases.js` aus `CHANGELOG.md`.
 - **Neue Version veröffentlichen:** Eintrag `## [JJJJ.MM.N] - JJJJ-MM-TT` in `CHANGELOG.md`, `version` in `manifest.json` setzen, `build.py` ausführen, auf GitHub ein Release mit demselben Tag ohne `v` anlegen (Testversion: **Set as a pre-release**).
 - **Branches:** `main` = stabile Version (nur Hotfixes, Release ohne pre-release, Ziel `main`). `beta` = nächste Version (zum Beispiel 2026.12.3b1, b2 …, Release mit **Set as a pre-release**, Ziel `beta`). Hotfix: Branch von `main` → Pull Request nach `main` → Release → danach in `beta` übernehmen (bei Konflikten: `manifest.json` die Beta-Version behalten, `CHANGELOG.md` beide Einträge, dann `build.py`). Nie von `beta` nach `main` für einen Hotfix. Ist die Version fertig, wird sie aus den geprüften Paketen für `main` zusammengestellt.

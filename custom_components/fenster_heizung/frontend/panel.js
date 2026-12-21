@@ -903,7 +903,7 @@ const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
 const REL = [{"v":"2026.12.3n52","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.3n51","d":"2026-12-19","t":["Neues Banner auf dem Handy","Reiter für die Leiste","„⋯“ Mehr"],"c":[]},{"v":"2026.12.3n50","d":"2026-12-19","t":["Store statt Addons im Kopf"],"c":[]},{"v":"2026.12.3n49","d":"2026-12-19","t":["„Strom & Wärme“ als Wasserzeichen","Labs und Addons im Kopf"],"c":[]},{"v":"2026.12.3n48","d":"2026-12-19","t":["Keine Pfeile mehr am Rand der Modulleiste","Größere Symbole","HD-Bilder für alle Module"],"c":[]},{"v":"2026.12.3n47","d":"2026-12-19","t":["Behoben: Chips legen sich beim Scrollen nicht mehr über den Banner"],"c":[]},{"v":"2026.12.3n46","d":"2026-12-19","t":["Behoben: Halten-Fenster sitzt wieder unter dem Modul","Pfeile am Rand der Modulleiste","Modulnamen ohne Silbentrennung"],"c":[]},{"v":"2026.12.3n45","d":"2026-12-19","t":["Behoben: Modulleiste scrollt wieder","Banner klappt nicht mehr zusammen"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.3x55";
+const FE_VER = "2026.12.3x56";
 let CSS_MAIN = "";
 
 /* Modul 8 · Import aus go-e */
@@ -5751,7 +5751,7 @@ if (!customElements.get("fenster-heizung-panel")) customElements.define("fenster
       ${e?n`<small>${e.slice(0,160)}</small>`:d}`}};ne.properties={name:{type:String},fehler:{state:!0}},ne.styles=h`
     :host { display: block; }
     small { display: block; margin-top: 8px; font: var(--sw-schrift-klein); color: var(--sw-leise); text-align: center; overflow-wrap: anywhere; }
-  `;c("sw-fehlergrenze",ne);var lr={stufe:"N6.4b",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
+  `;c("sw-fehlergrenze",ne);var lr={stufe:"N6.5",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:
