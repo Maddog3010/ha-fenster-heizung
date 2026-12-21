@@ -815,9 +815,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.2.1","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.2","d":"2026-12-15","t":["Modul 8 · KEBA KeContact direkt (auch SolarEdge EV Charger)","Modul 8 · Laden unterwegs","Modul 20 · Alle Einträge"],"c":[]},{"v":"2026.12.1.11","d":"2026-12-13","t":["Modul 8 · Automarken","Modul 4 · „Läuft dauerhaft, nicht verschiebbar“","Startseite · Akku-Schwelle je Melder"],"c":[]}];
+const REL = [{"v":"2026.12.2.7","d":"2026-12-21","t":["Modul 1 · Fehlende Messräume","Modul 1 · Fehlende Messräume","Nach dem Update Home Assistant neu starten"],"c":[]},{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.2.1","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]},{"v":"2026.12.2","d":"2026-12-15","t":["Modul 8 · KEBA KeContact direkt (auch SolarEdge EV Charger)","Modul 8 · Laden unterwegs","Modul 20 · Alle Einträge"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2.6";
+const FE_VER = "2026.12.2.7";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -2770,7 +2770,7 @@ a.btn2{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 .lgtag{position:absolute;top:10px;right:10px;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.5px;border-radius:99px;padding:2px 8px;color:var(--mut);background:color-mix(in srgb,var(--primary-text-color) 8%,transparent)}.lgtag.neu{color:#d97706;background:color-mix(in srgb,#fbbf24 18%,transparent)}.lgtag.mx{color:#d97706;background:color-mix(in srgb,#fbbf24 22%,transparent)}
 .spnstar.sun{color:#f59e0b}.spnstar.snow{color:#38bdf8}
 .lgn .lgtop,.lgn .lg3,.lgn .lg2{grid-template-columns:1fr}.lgn .lghero,.lgn .lghero.out{grid-template-columns:1fr;padding:16px}.lgn .lghr{order:-1;aspect-ratio:2/1}.lgn .lghl h2{font-size:1.4rem}.lgn .lgget{grid-template-columns:repeat(2,minmax(0,1fr))}.lgn .lgtiers{grid-template-columns:1fr}
-.msres{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;padding:14px 16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,#f59e0b 45%,transparent)}.msres>div:nth-child(2){flex:1 1 260px;display:flex;flex-direction:column;gap:3px}.msres>div:nth-child(2) span{font-size:.84rem;color:var(--mut)}.msres .gico{color:#f59e0b}.msres .gbtns{margin:0}.msres .gbtns .btn2{flex:none;min-width:0}
+.msres{display:flex;flex-direction:column;gap:12px;margin:14px 0;padding:14px 16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,#f59e0b 45%,transparent)}.mshead{display:flex;align-items:center;gap:14px}.mshead>div{display:flex;flex-direction:column;gap:3px;min-width:0}.mshead span:not(.gico),.msopts span{font-size:.84rem;color:var(--mut)}.msres .gico{color:#f59e0b}.msopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.msopts>div{display:flex;flex-direction:column;gap:7px}.msopts .btn2{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;flex:none;height:44px;min-height:44px;box-sizing:border-box;padding:0 10px}
 .s3row{margin-top:12px}.s3h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.s3h>svg{flex:none;width:34px;height:34px}.s3h>.ibtn{flex:none;margin-left:auto}.s3h>.ibtn svg{width:18px;height:18px}.s3h>span{flex:1;min-width:0;display:flex;flex-direction:column}.s3h b{font-size:.98rem}.s3h small{font-size:.74rem;color:var(--mut)}
 .s3tip{display:flex;align-items:center;gap:10px;margin-top:6px;padding:9px 12px;border-radius:12px;font-size:.84rem;line-height:1.35;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);box-shadow:inset 3px 0 0 var(--c)}.s3tip svg{flex:none;width:26px;height:26px}
 .s3sum{margin-top:10px;font-size:.84rem;font-weight:700;color:#10b981}.s3learn{display:flex;gap:10px;align-items:center;font-size:.84rem;color:var(--mut);padding:8px 0}
@@ -5812,8 +5812,10 @@ class FensterHeizungPanel extends HTMLElement {
   _msRescueBox() {
     const R = this._msRes; if (!R || !this._admin()) return "";
     const d = R.ts ? new Date(R.ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-    return `<div class="card msres"><span class="gico">${ic("alert", 18)}</span><div><b>${R.names.length === 1 ? "Ein Messraum fehlt" : `${R.names.length} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${R.names.length === 1 ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}. Zurückholen übernimmt auch Symbol, Farbe und Foto – alles andere bleibt, wie es ist.</span></div>
-      <div class="gbtns"><button class="btn2 pri" data-act="msxrescue">${ic("check", 16)} Zurückholen</button><button class="btn2" data-act="msxrescueno">Nicht jetzt</button></div></div>`;
+    const n = R.names.length, one = n === 1;
+    const opt = (act, cls, label, text) => `<div><button class="btn2${cls}" data-act="${act}">${label}</button><span>${text}</span></div>`;
+    return `<div class="card msres"><div class="mshead"><span class="gico">${ic("alert", 18)}</span><div><b>${one ? "Ein Messraum fehlt" : `${n} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${one ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}.</span></div></div>
+      <div class="msopts">${opt("msxrescue", " pri", `${ic("check", 16)} Zurückholen`, `Legt ${one ? "den Raum" : `die ${n} Räume`} wieder an, mit Symbol, Farbe und Foto. Alles andere bleibt, wie es ist.`)}${opt("msxrescueno", "", "Später", "Ändert nichts. Der Hinweis kommt beim nächsten Laden wieder.")}${opt("msxrescuenever", "", "Nicht mehr fragen", `Ändert nichts an deinen Räumen. Für ${one ? "diesen Raum" : `diese ${n} Räume`} kommt der Hinweis nicht mehr. Fehlt später ein anderer Raum, wird wieder gewarnt.`)}</div></div>`;
   }
   _msSection() {
     const L = this._msList(); if (!L.length) return this._msRescueBox();
@@ -5928,6 +5930,11 @@ class FensterHeizungPanel extends HTMLElement {
     const M = this._modal;
     if (a === "msxadd") { this._msOpen(null); return; }
     if (a === "msxrescueno") { this._msRes = null; this._render(); return; }
+    if (a === "msxrescuenever") {
+      const ids = (this._msRes && this._msRes.ids) || [];
+      this._hass.callWS({ type: "fenster_heizung/mess_rescue_ignore", ids }).then(() => this._msRescueLoad()).catch(() => this._toast("Das ging nicht. Bitte Home Assistant neu starten."));
+      return;
+    }
     if (a === "msxrescue") {
       this._hass.callWS({ type: "fenster_heizung/mess_rescue" }).then((r) => { if (r && r.layout) this._cfg.layout = { ...this._cfg.layout, ...r.layout }; this._msRes = null; this._toast(`${(r && r.n) || 0} ${r && r.n === 1 ? "Messraum" : "Messräume"} zurückgeholt`); this._render(); })
         .catch((e) => this._toast((e && e.message) || "Zurückholen hat nicht geklappt"));

@@ -99,8 +99,10 @@
   _msRescueBox() {
     const R = this._msRes; if (!R || !this._admin()) return "";
     const d = R.ts ? new Date(R.ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-    return `<div class="card msres"><span class="gico">${ic("alert", 18)}</span><div><b>${R.names.length === 1 ? "Ein Messraum fehlt" : `${R.names.length} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${R.names.length === 1 ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}. Zurückholen übernimmt auch Symbol, Farbe und Foto – alles andere bleibt, wie es ist.</span></div>
-      <div class="gbtns"><button class="btn2 pri" data-act="msxrescue">${ic("check", 16)} Zurückholen</button><button class="btn2" data-act="msxrescueno">Nicht jetzt</button></div></div>`;
+    const n = R.names.length, one = n === 1;
+    const opt = (act, cls, label, text) => `<div><button class="btn2${cls}" data-act="${act}">${label}</button><span>${text}</span></div>`;
+    return `<div class="card msres"><div class="mshead"><span class="gico">${ic("alert", 18)}</span><div><b>${one ? "Ein Messraum fehlt" : `${n} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${one ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}.</span></div></div>
+      <div class="msopts">${opt("msxrescue", " pri", `${ic("check", 16)} Zurückholen`, `Legt ${one ? "den Raum" : `die ${n} Räume`} wieder an, mit Symbol, Farbe und Foto. Alles andere bleibt, wie es ist.`)}${opt("msxrescueno", "", "Später", "Ändert nichts. Der Hinweis kommt beim nächsten Laden wieder.")}${opt("msxrescuenever", "", "Nicht mehr fragen", `Ändert nichts an deinen Räumen. Für ${one ? "diesen Raum" : `diese ${n} Räume`} kommt der Hinweis nicht mehr. Fehlt später ein anderer Raum, wird wieder gewarnt.`)}</div></div>`;
   }
   _msSection() {
     const L = this._msList(); if (!L.length) return this._msRescueBox();
@@ -215,6 +217,11 @@
     const M = this._modal;
     if (a === "msxadd") { this._msOpen(null); return; }
     if (a === "msxrescueno") { this._msRes = null; this._render(); return; }
+    if (a === "msxrescuenever") {
+      const ids = (this._msRes && this._msRes.ids) || [];
+      this._hass.callWS({ type: "fenster_heizung/mess_rescue_ignore", ids }).then(() => this._msRescueLoad()).catch(() => this._toast("Das ging nicht. Bitte Home Assistant neu starten."));
+      return;
+    }
     if (a === "msxrescue") {
       this._hass.callWS({ type: "fenster_heizung/mess_rescue" }).then((r) => { if (r && r.layout) this._cfg.layout = { ...this._cfg.layout, ...r.layout }; this._msRes = null; this._toast(`${(r && r.n) || 0} ${r && r.n === 1 ? "Messraum" : "Messräume"} zurückgeholt`); this._render(); })
         .catch((e) => this._toast((e && e.message) || "Zurückholen hat nicht geklappt"));
