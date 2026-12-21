@@ -443,6 +443,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (vbeta(this._ver) || vnext(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
     this._adLoad(true);
     this._render();
+    this._geladen = true;   /* Start fertig (alle Abfragen beantwortet) – Tests warten darauf statt auf eine feste Zeit */
   }
   _admin() { return !!(this._hass && this._hass.user && this._hass.user.is_admin); }
   _saveLayout() {

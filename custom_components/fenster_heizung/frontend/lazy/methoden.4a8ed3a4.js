@@ -14418,7 +14418,10 @@ CSS_N2H = `
     return `<div class="lsec">${ic("bolt", 15)}Preise</div>${this._n2HwZeile("bolt", "Strompreis (Netzbezug)", wert("price"), "pr", "Gilt für alle Module", true)}${this._n2HwZeile("bolt", "Einspeisevergütung", wert("feed"), "pr", "Gilt für alle Module", true)}
       <button class="lnk n2wzpr" data-act="wzprix" aria-expanded="${!!d.n2pr}">${d.n2pr ? "Preise ausblenden" : "Preise hier ändern"}</button>${d.n2pr ? this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis") + this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung") : ""}`;
   }
+  _tmMe() { const id = this._tmId(), t = ((this._tm && this._tm.tablets) || []).find((x) => x.id === id); return t || { id, name: "Tablet", has_pin: false, cfg: {} }; }
+  _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
   _tmWake() { this._tmSleep = false; this._tmLast = Date.now(); this._tmHomed = false; this._render(); }
+  _tmWarnKey() { try { return this._hzHints().filter((h) => h.c === "bad" && !h.soft).map((h) => h.t).join("|"); } catch (_) { return ""; } }
   _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
@@ -18385,8 +18388,25 @@ this._tm2AbExit(); }
     w.document.write(`<!DOCTYPE html><html><head><title>Jahres-Poster</title><style>@page{size:A3 portrait;margin:0}html,body{margin:0;background:#0f1419}svg{width:100vw;height:auto;display:block;max-width:none!important;border-radius:0!important}</style></head><body>${this._lgPosterSvg()}<script>setTimeout(function(){print()},400)<\/script></body></html>`);
     w.document.close();
   }
+  /* ================= Sponsor-Max-Extras (Beta 2026.11.4.4b4) =================
+     Build 1  „Deine Extras“: Schalter für Sponsor Max (Standard aus), Schloss „Sponsor Max“ für alle anderen, Einstellungsseiten.
+     Build 2  Wohnklima-Zeugnis: Karte (Woche/Monat), Raum-Details mit Fächern, 8-Wochen-Verlauf und Tipp.
+     Build 3  Heizkosten je Raum: Rangliste (Heute/Woche/Monat/Saison, € oder €/m²), Raum-Details, Fenster-offen-Kosten.
+     Build 4  Wand-Tablet-Extras: Ruhe-Ansicht mit Räumen (gebundener Raum zuerst), Nacht, Schlafen, Einbrennschutz,
+              Schnellaktionen, Alarm-Vollbild für Modul 11, Helligkeit über Fully Kiosk, Zustand an Home Assistant.
+     Gerechnet wird im Home Assistant (mx_extras.py), hier wird nur angezeigt. Aktionen: mqx…, Felder: data-f="mqx…". */
+  _mqLoad(force, scope) {
+    if (!this._hass || this._mqBusy || (this._mqx && !force && Date.now() - (this._mqTs || 0) < 60000)) return;
+    this._mqBusy = true;
+    const sc = scope || this._mqScope || "month";
+    this._hass.callWS({ type: "fenster_heizung/mx_get", scope: sc }).then((r) => { this._mqx = r; this._mqTs = Date.now(); this._mqScope = sc; })
+      .catch(() => { this._mqx = this._mqx || { max: false, on: {}, err: true }; })
+      .finally(() => { this._mqBusy = false; this._mqTs = Date.now(); /* auch bei Fehler: sonst lädt die Tablet-Leiste in einer Schleife */
+        if (this._loOpen || (this._tmOn && this._tmOn())) this._render(); if (this._modal && String(this._modal.type).startsWith("mqx")) this._renderModal(); });
+  }
   /* laufender Zeitraum, solange er noch keine Note hat: der letzte abgeschlossene */
   _mqZ(W, per) { const cur = per === "week" ? W.week : W.month, last = per === "week" ? W.last_week : W.last_month; return cur && cur.note == null && last && last.note != null ? { ...last, done: true } : cur; }
+  _mqOn(k) { const s = this._mqx; return !!(s && s.on && s.on[k]); }
   _mqG(g) { return g == null ? "–" : num(g, 1); }
   _mqGc(g) { return g == null ? "mqq0" : "mqq" + Math.min(6, Math.max(1, Math.round(g))); }
   _mqEur(v) { return `${num(v || 0, 2)} €`; }
@@ -18596,6 +18616,7 @@ this._tm2AbExit(); }
 
   /* ================= Build 4 · Wand-Tablet-Extras ================= */
   _mqTbDef() { return { room: "", night: "22-6", nc: "red", dark: false, shift: true, acts: [], alarm: true, bright: "", bat: "", charge: "" }; }
+  _mqTbOn() { return this._tmOn() && this._mqOn("tb"); }
   _mqTbC() { const S = this._mqx; return { ...this._mqTbDef(), ...(((S && S.cfg && S.cfg.tb) || {})[this._tmId()] || {}) }; }
   _mqNight(T) {
     if (T.night === "off") return false;
@@ -18616,6 +18637,34 @@ this._tm2AbExit(); }
     if (!this._tmSleep) return "wach";
     if (n && T.dark && Date.now() - (this._mqSleepTs || Date.now()) > 120000) return "schlafen";
     return n ? "nacht" : "ruhe";
+  }
+  /* aus _tmTick: Zustand ermitteln, melden, Helligkeit, Alarm, Einbrennschutz */
+  _mqTbTick() {
+    if (Date.now() - (this._mqTs || 0) > 600000) this._mqLoad(true);  /* alle 10 Min.: Schalter, Einstellungen und Werte von anderen Geräten */
+    if (!this._mqTbOn()) return;
+    if (!this._mqWakeSub && this._hass.connection && this._hass.user && this._hass.user.is_admin) {
+      this._mqWakeSub = true;
+      this._hass.connection.subscribeEvents((ev) => { if (ev.data && ev.data.tid === this._tmId()) this._tmWake(); }, "fenster_heizung_mx_wake").catch(() => { this._mqWakeSub = false; });
+    }
+    if (this._tmSleep && !this._mqSleepTs) this._mqSleepTs = Date.now();
+    if (!this._tmSleep) this._mqSleepTs = 0;
+    const al = this._mqAlarm();
+    if (al && !this._mqAl) { this._mqAl = true; this._mqMuteTs = 0; if (this._tmSleep) this._tmWake(); else this._render(); }
+    if (!al && this._mqAl) { this._mqAl = false; this._mqBeep(false); this._render(); }
+    if (al) this._mqBeep(Date.now() > (this._mqMuteTs || 0));
+    const st = this._mqState();
+    if (st !== this._mqSt || Date.now() - (this._mqStTs || 0) > (this._tmSleep ? 15000 : 60000)) {
+      const changed = st !== this._mqSt; this._mqSt = st; this._mqStTs = Date.now();
+      this._hass.callWS({ type: "fenster_heizung/mx_tb", tid: this._tmId(), state: st }).then((r) => {
+        /* „Tablet wecken“ (Knopf-Entität): ohne Admin-Rechte gibt es kein Ereignis-Abo, darum kommt der Weckruf hier mit */
+        if (r && r.wake && r.wake > (this._mqWk || 0)) { const first = this._mqWk === undefined; this._mqWk = r.wake; if (!first && this._tmSleep) this._tmWake(); }
+      }).catch(() => { /* egal */ });
+      if (changed) { this._mqBright(st); if (this._tmSleep) this._render(); }
+    }
+    if (this._mqTbC().shift && Date.now() - (this._mqShTs || 0) > 600000) {
+      this._mqShTs = Date.now(); this._mqSh = [Math.round(Math.random() * 8 - 4), Math.round(Math.random() * 8 - 4)];
+      const el = this.shadowRoot.querySelector(".mqrest"); if (el) el.style.transform = `translate(${this._mqSh[0]}px,${this._mqSh[1]}px)`;
+    }
   }
   _mqBright(st) {
     const T = this._mqTbC(), e = T.bright, s = e ? this._hass.states[e] : null;

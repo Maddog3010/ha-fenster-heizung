@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.4a – Tests: schneller und mit Musterhaus-Rundgang (2026.12.3x54)
+- Die Oberfläche setzt am Ende des Starts `_geladen`. Die Testseiten warten genau darauf statt fest 1,5 Sekunden: Die volle Testsuite braucht etwa 13 statt 19 Minuten.
+- Neu: Musterhaus für Tests (`tests/ui/musterhaus.py`), zusammengesetzt aus den Testdaten der Modul-Tests – Räume, Solar, Akku, Wallbox, Geräte, Wetter, Warmwasser, Melder, Garten und mehr.
+- Neuer Test `test_next2_rundgang.py`: öffnet im Musterhaus jedes Modul, klickt jeden Reiter, öffnet jedes Einstellungen-Blatt mit seinen Reitern und Abschnitten, geht durch alle Tablet-Wände und „Anpassen“ – hell und dunkel, iMac und iPhone. Es darf kein Fehler auftreten.
+- Testdaten an die Form des Backends angeglichen (Geräte haben immer eine `notify`-Liste).
+- Abdeckung: Methoden, die in keinem Test laufen, 1466 → 1344 (vor allem Tablet-Wände und Einstellungen-Blätter). Messung mit `SW_COVER=<Datei>`.
+- Leistungsbericht (Stand x53): Start bis erstes Bild 0,29–0,41 s (vor N6.1: 0,98 s), auf langsamer CPU 1,5 s (vorher 3,6 s).
+
 ### N6.3 – Helles Thema und Barrierefreiheit (2026.12.3x53)
 - Geprüft: 12 Seiten (Start, Fenster & Heizung, Energie, Geräte, E-Auto, Hausfluss, Haus, Solar, Wetter, Warmwasser, Sicherheit, Einstellungen) auf iMac, iPad und iPhone, je hell und dunkel.
 - Kontrast 4,5 : 1: Im hellen Thema haben Links und Texte in Akzentfarbe (Einrichten, Fehler melden, Wetter-Stufen, „für alle“, Zähler) ein dunkleres Türkis, Orange oder Blau. Die Zustandsfarben (`--z-ok`, `--z-act`) gelten jetzt auch für das helle Thema von Home Assistant. Leise Texte der Seitenleiste und der Suche („Favoriten“, „Strg K“) sind in beiden Themen kräftiger; „N“ am Logo und der Zähler an der Glocke haben eine lesbare Schriftfarbe; Akzentknöpfe im hellen Thema ein dunkleres Türkis.

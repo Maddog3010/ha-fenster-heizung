@@ -33,7 +33,7 @@ HTML = ('<html><head><meta charset="utf-8"><style>body{margin:0;background:#1414
 # Alle Module an, Sponsor Max aktiv: so sieht der Zugang zu next/next2 aus.
 HASS_JS = """([ver]) => {
   const on = {}; ['ww','en','gs','lu','rb','wp','ev','wx','ga','sf','pl','bt','dt','wa','sp','ef','mu','gr','mk','li'].forEach(k => on[k] = true);
-  const mods = { on, ev: {}, energy: { ent: {} }, gs: { devices: [] } };
+  const mods = { on, ev: {}, energy: { ent: {} }, gs: { devices: [], bat_cost: 0, bat_mode: 'auto', forecast: '', notify: [] } };   /* gs wie vom Backend (geraete_calc) */
   window.__ws = 0;
   const ws = async (m) => { window.__ws++; const t = m.type.replace('fenster_heizung/', '');
     if (t === 'get_state') return { layout: {}, plans: {}, presence: { mode: 'home' }, version: ver, modules: mods, wasser: { ww: {}, status: {} }, general: {} };
@@ -109,7 +109,9 @@ def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1, init: str 
     pg.goto("http://sw.test/")
     pg.add_script_tag(path=str(PANEL))
     pg.evaluate(HASS_JS, [VERSION])
-    pg.wait_for_timeout(1500)
+    # N6.4a: warten, bis der Start fertig ist (statt fest 1,5 s), danach zwei Bildwechsel für Lit-Bausteine
+    pg.wait_for_function("() => window.el && el._geladen === true", timeout=15000)
+    pg.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))")
     pg.evaluate(f"() => {{ el._ver = {json.dumps(VERSION)}; el.narrow = {str(g['narrow']).lower()}; }}")
     return ctx, pg, fehler
 

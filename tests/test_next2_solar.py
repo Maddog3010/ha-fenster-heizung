@@ -30,7 +30,7 @@ MOCK = """() => {
     site_sums: [{ n: 'Süddach', t: 5.1, m: 6.2, svc: 'Forecast.Solar', h: hours.map(([h, v]) => [h, v * 0.7]) }, { n: 'Ostdach', t: 2.2, m: 2.6, svc: 'Forecast.Solar', h: hours.map(([h, v]) => [h, v * 0.3]) }],
     need: {}, cfg: { act: '', look: 'new' }, cands: [] };
   el._spD = { ts: Date.now() + 1e10, d };
-  try { const m = el._mdState(); m.on.sp = true; m.on.gs = true; m.on.ev = true; m.on.ww = true; m.gs = { devices: [{ id: 'g1', name: 'Waschmaschine', typ: 'wasch' }, { id: 'g2', name: 'Spülmaschine', typ: 'spuel' }] }; } catch (_) {}
+  try { const m = el._mdState(); m.on.sp = true; m.on.gs = true; m.on.ev = true; m.on.ww = true; m.gs = { devices: [{ id: 'g1', name: 'Waschmaschine', typ: 'wasch' }, { id: 'g2', name: 'Spülmaschine', typ: 'spuel' }], notify: [] }; } catch (_) {}
 }"""
 
 
