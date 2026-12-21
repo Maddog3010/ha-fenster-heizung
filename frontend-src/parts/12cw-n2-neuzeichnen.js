@@ -59,3 +59,38 @@
     return false;
   }
 
+  /* ================= next2 N6.7: ruhiges Neuzeichnen (Fehler aus dem Test von 2027.1.1n1) =================
+     1. Gleiches Bild nicht neu aufbauen: Ergibt ein Neuzeichnen von #main oder #modal genau denselben Inhalt wie zuletzt (bis auf
+        die Kennungen der Farbverläufe, die bei jedem Zeichnen neu vergeben werden), bleibt der alte Inhalt stehen. Das gilt nur, wenn nicht gerade jemand getippt oder
+        geklickt hat – dann soll ein Neuzeichnen Eingaben bewusst zurücksetzen dürfen (Abbrechen, Verwerfen).
+     2. Seitenposition halten: Beim Neuaufbau sind die Lit-Bausteine (<sw-modulseite> …) einen Augenblick leer. Die Seite wurde
+        dadurch kurz niedrig, Safari schob sie nach oben, und das Zurückscrollen kam zu früh. Jetzt behält #main seine Höhe, bis
+        die Bausteine gezeichnet sind; danach geht es an die alte Stelle zurück. */
+  _n2Gleich(box) {
+    if (!box || box.__swGleich) return;
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML"), self = this;
+    const N = (x) => x.replace(/(\bid="|url\(#|href="#)[^")]*/g, "$1");   /* Kennungen der Farbverläufe zählen bei jedem Zeichnen weiter */
+    let alt = null;
+    box.__swGleich = true;
+    Object.defineProperty(box, "innerHTML", { configurable: true, get() { return d.get.call(this); },
+      set(v) {
+        const n = typeof v === "string" ? N(v) : null;
+        if (n !== null && n === alt && this.firstChild && !self._n2Hand()) {
+          const m = globalThis.swNext2 && globalThis.swNext2.messung; if (m) m.gleich = (m.gleich || 0) + 1;
+          return;
+        }
+        d.set.call(this, v); alt = n;
+      } });
+  }
+  _n2Hand() { return performance.now() - (this._n2HandT || -1e9) < 800; }
+  _n2Halt(main, sc, sy) {
+    const tok = (this._n2HaltN = (this._n2HaltN || 0) + 1);
+    const lit = [...main.querySelectorAll("*")].filter((n) => n.localName.includes("-") && n.updateComplete && !n.hasUpdated);
+    const los = () => {
+      if (this._n2HaltN !== tok) return;
+      if (sc && sy > 0 && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } }
+      main.style.minHeight = "";
+    };
+    const frist = new Promise((ok) => setTimeout(ok, 1500));   /* Sicherheitsnetz: ein Baustein, der nie fertig meldet, hält die Höhe nicht fest */
+    Promise.race([Promise.all(lit.map((n) => n.updateComplete.catch(() => true))), frist]).then(() => requestAnimationFrame(los), los);
+  }

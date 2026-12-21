@@ -8,7 +8,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._learn = {}; this._st = null; this._stOpen = false; this._labOpen = false; this._loOpen = false; this._ortOpen = false; this._igOpen = false; this._pollN = 0;
   }
   connectedCallback() {
-    this._ro = new ResizeObserver(() => { if (this._hass && !this._dragging && Math.abs(this.clientWidth - (this._w || 0)) > 24) this._render(); });
+    this._ro = new ResizeObserver(() => { const w = this.clientWidth; if (this._hass && !this._dragging && Math.abs(w - (this._w || 0)) > 24) { this._w = w; this._render(); } });   /* N6.7: Breite merken – sonst zeichnete jede Höhenänderung neu */
     this._ro.observe(this);
     this._ti = setInterval(() => this._tick(), 1000);
     /* Zurück aus einer anderen App: offenes Modul neu laden (der letzte Stand bleibt bis dahin stehen) */

@@ -41,6 +41,9 @@
     const sr = this.shadowRoot;
     sr.innerHTML = `<style>${this._cssAlles()}</style>${globalThis.swNext2 && globalThis.swNext2.huelle ? `<sw-huelle><sw-seitenleiste slot="leiste"></sw-seitenleiste><sw-kopf slot="kopf"></sw-kopf><div id="main"></div></sw-huelle><sw-suche></sw-suche><sw-befehl></sw-befehl>` : `<div id="main"></div>`}<div id="modal"></div><div id="toast"></div>`;
     this._built = true; this._t0 = Date.now();
+    /* N6.7: gleicher Inhalt bleibt stehen (kein Flackern, Position bleibt); nach Tippen oder Klicken wird immer neu gezeichnet */
+    this._n2Gleich(sr.getElementById("main")); this._n2Gleich(sr.getElementById("modal"));
+    for (const t of ["pointerdown", "keydown", "click", "input", "change"]) sr.addEventListener(t, () => { this._n2HandT = performance.now(); }, true);
     /* next2 N2.2: Seitenleiste → dieselben Aktionen wie die Knöpfe im Banner; Breite der Hülle → Banner verschlanken */
     sr.addEventListener("sw-navigiere", (e) => { const d = e.detail || {}; if (this._n2ZAct(d.act, d.k || "")) return;
       if (d.act === "n2info") { const k = sr.querySelector("sw-kopf"); if (k) k.zeigeInfo(); return; }

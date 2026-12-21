@@ -115,6 +115,9 @@ def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1, init: str 
     pg.wait_for_function("() => window.el && el._geladen === true", timeout=15000)
     pg.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))")
     pg.evaluate(f"() => {{ el._ver = {json.dumps(VERSION)}; el.narrow = {str(g['narrow']).lower()}; }}")
+    if browser.browser_type.name == "webkit":
+        # WebKit leitet synchrone Anfragen nicht über pg.route – das Methoden-Paket deshalb hier schon vollständig laden
+        pg.evaluate("() => swMethoden()")
     return ctx, pg, fehler
 
 

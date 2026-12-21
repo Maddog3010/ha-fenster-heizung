@@ -1,0 +1,152 @@
+"""next2 N6.7: ruhiges Neuzeichnen – Fehler aus dem Test von 2027.1.1n1.
+
+1. Die Seite sprang beim Neuzeichnen nach oben (iPad, fast alle Modulseiten): Die Lit-Bausteine sind direkt nach dem Neuaufbau
+   leer, die Seite wurde kurz niedrig. Jetzt hält #main seine Höhe, bis alles gezeichnet ist.
+2. Das Einstellungen-Blatt flackerte: Es wurde bei jedem neuen Sensorwert neu aufgebaut und blendete sich dabei jedes Mal
+   neu ein. Jetzt bleibt gleicher Inhalt stehen, und ein offenes Blatt blendet sich nicht noch einmal ein.
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+import pytest
+
+pytest.importorskip("playwright.sync_api")
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import musterhaus as M  # noqa: E402
+import test_next2_eauto as E  # noqa: E402
+import umgebung as U  # noqa: E402
+
+# Seite auf 60 % scrollen, einmal wie nach einem Klick neu bauen (Inhalt wird ersetzt), einmal wie nach einem neuen Wert
+SCROLL = """async () => {
+  const sc = el._scrollEl(), max = sc.scrollHeight - innerHeight;
+  if (max < 200) return null;
+  const z = Math.round(max * 0.6); window.scrollTo(0, z); await new Promise((r) => setTimeout(r, 80));
+  const vor = scrollY, alt = el.shadowRoot.getElementById('main').firstElementChild;
+  el._n2HandT = performance.now(); el._renderJetzt(); el._n2HandT = -1e9;
+  const neu = el.shadowRoot.getElementById('main').firstElementChild !== alt;
+  await new Promise((r) => setTimeout(r, 400)); const nach = scrollY;
+  el._renderJetzt(); await new Promise((r) => setTimeout(r, 300));
+  return { vor, nach, danach: scrollY, neu, halt: el.shadowRoot.getElementById('main').style.minHeight };
+}"""
+
+
+@pytest.fixture(scope="module")
+def browser_liste():
+    with sync_playwright() as p:
+        offen = []
+        for name, typ in U.browser_typen(p):
+            try:
+                offen.append((name, typ.launch(args=["--no-sandbox"] if name == "chromium" else [])))
+            except Exception as e:  # noqa: BLE001
+                if name == "chromium":
+                    pytest.skip(f"Chromium nicht verfügbar: {e}")
+        yield offen
+        for _, b in offen:
+            b.close()
+
+
+def _chromium(browser_liste):
+    return dict(browser_liste)["chromium"]
+
+
+@pytest.mark.parametrize("groesse", ["ipad", "iphone"])
+def test_seitenposition_bleibt_beim_neuzeichnen(browser_liste, groesse):
+    for bname, browser in browser_liste:
+        if bname != "chromium" and groesse != "ipad":
+            continue
+        ctx, pg, fehler = U.neue_seite(browser, groesse)
+        M.einrichten(pg)
+        geprueft = []
+        for m in pg.evaluate("() => el._mdList().map((m) => m.id)"):
+            U.zeige(pg, m)
+            pg.wait_for_timeout(300)
+            r = pg.evaluate(SCROLL)
+            if r is None:
+                continue
+            assert r["neu"], f"{bname}/{groesse}/{m}: nach Klick wird neu aufgebaut"
+            assert abs(r["nach"] - r["vor"]) <= 2, f"{bname}/{groesse}/{m}: {r}"
+            assert abs(r["danach"] - r["vor"]) <= 2, f"{bname}/{groesse}/{m}: {r}"
+            assert r["halt"] == "", f"{bname}/{groesse}/{m}: Höhe wird wieder freigegeben"
+            geprueft.append(m)
+        assert len(geprueft) >= 15, geprueft
+        assert not fehler or all("ResizeObserver" in x for x in fehler), fehler
+        ctx.close()
+
+
+def test_eauto_wallbox_abfrage_und_neue_werte_halten_die_position(browser_liste):
+    """Der Fall aus dem Video: E-Auto am iPad, nach unten gescrollt, Wallbox-Abfrage und neue Sensorwerte."""
+    for bname, browser in browser_liste:
+        ctx, pg, fehler = U.neue_seite(browser, "ipad")
+        pg.evaluate(E.MOCK)
+        U.zeige(pg, "ev")
+        pg.wait_for_timeout(500)
+        pg.evaluate("() => window.scrollTo(0, 700)")
+        for i in range(3):
+            pg.evaluate("""(i) => { const S = Object.assign({}, window.__states); S['sensor.id4_soc'] = Object.assign({}, S['sensor.id4_soc'], { state: String(55 + i), last_updated: new Date().toISOString() });
+              window.__states = S; el.hass = window.__mkHass(S); }""", i)
+            pg.wait_for_timeout(700)
+        assert pg.evaluate("() => scrollY") == 700, bname
+        ctx.close()
+
+
+def test_gleicher_inhalt_bleibt_stehen(browser_liste):
+    ctx, pg, fehler = U.neue_seite(_chromium(browser_liste), "imac")
+    M.einrichten(pg)
+    for m in ("fh", "ev", "wx", "gr", "st"):
+        U.zeige(pg, m)
+        pg.wait_for_timeout(200)
+        pg.evaluate("() => el._renderJetzt()")   # nachgeladene Daten (Verlauf …) einmal einziehen lassen
+        pg.wait_for_timeout(200)
+        r = pg.evaluate("""() => { const main = el.shadowRoot.getElementById('main'), a = main.firstElementChild, n0 = swNext2.messung.gleich || 0;
+          el._renderJetzt(); const gleich = main.firstElementChild === a;
+          el._n2HandT = performance.now(); el._renderJetzt(); el._n2HandT = -1e9;
+          return { gleich, gezaehlt: (swNext2.messung.gleich || 0) - n0, nachKlick: main.firstElementChild !== a }; }""")
+        assert r == {"gleich": True, "gezaehlt": 1, "nachKlick": True}, (m, r)
+    ctx.close()
+
+
+def test_nach_klick_wird_wieder_neu_gebaut(browser_liste):
+    """„Abbrechen“ und „Verwerfen“ zeichnen neu, um Eingaben zurückzusetzen – das darf das Stehenlassen nicht verhindern."""
+    ctx, pg, fehler = U.neue_seite(_chromium(browser_liste), "imac")
+    M.einrichten(pg)
+    U.zeige(pg, "wx")
+    pg.wait_for_timeout(200)
+    r = pg.evaluate("""() => { const main = el.shadowRoot.getElementById('main'), mark = () => main.querySelector('sw-modulseite');
+      mark().dataset.eingabe = 'getippt';                                  /* steht für eine Eingabe, die noch nicht gespeichert ist */
+      el._renderJetzt(); const ohneKlick = mark().dataset.eingabe || '';
+      el.shadowRoot.getElementById('main').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true })); el._renderJetzt();
+      return { ohneKlick, nachKlick: mark().dataset.eingabe || '' }; }""")
+    assert r == {"ohneKlick": "getippt", "nachKlick": ""}, r
+    ctx.close()
+
+
+def test_blatt_flackert_nicht(browser_liste):
+    for bname, browser in browser_liste:
+        ctx, pg, fehler = U.neue_seite(browser, "ipad")
+        pg.evaluate(E.MOCK)
+        U.zeige(pg, "ev")
+        pg.wait_for_timeout(400)
+        pg.evaluate("""() => { const n = el.shadowRoot.querySelector('sw-modulseite.n2ev'); n.dispatchEvent(new CustomEvent('sw-einstellungen', { bubbles: true, composed: true })); }""")
+        pg.wait_for_timeout(400)
+        assert pg.evaluate("() => el._modal && el._modal.type") == "wbset"
+        pg.evaluate("() => { window.__blatt = el.shadowRoot.querySelector('#modal .sheet'); }")
+        for i in range(4):   # neue Sensorwerte im Haus – das Blatt hört auf jede Änderung
+            pg.evaluate("""(i) => { const S = Object.assign({}, window.__states); for (const k of Object.keys(S)) if (k.startsWith('sensor.') && !isNaN(+S[k].state)) S[k] = Object.assign({}, S[k], { state: String(+S[k].state + 1), last_updated: new Date().toISOString() });
+              window.__states = S; el.hass = window.__mkHass(S); }""", i)
+            pg.wait_for_timeout(300)
+        assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet') === window.__blatt"), f"{bname}: Blatt bleibt stehen"
+        # Muss es doch neu gebaut werden, blendet es sich nicht noch einmal ein, und die Reiter gibt es nur einmal
+        r = pg.evaluate("""() => { el._n2HandT = performance.now(); el._renderModal(); el._n2HandT = -1e9; const sh = el.shadowRoot.querySelector('#modal .sheet');
+          return { neu: sh !== window.__blatt, anim: sh.style.animationName, n2: sh.classList.contains('n2blatt'), reiter: sh.querySelectorAll('.n2bltabs').length }; }""")
+        assert r["neu"] and r["n2"] and r["anim"] == "none" and r["reiter"] <= 1, (bname, r)
+        # Schließen und neu öffnen: dann blendet es sich wieder ein
+        pg.evaluate("() => { el._modal = null; el._renderModal(); }")
+        pg.evaluate("""() => { const n = el.shadowRoot.querySelector('sw-modulseite.n2ev'); n.dispatchEvent(new CustomEvent('sw-einstellungen', { bubbles: true, composed: true })); }""")
+        pg.wait_for_timeout(200)
+        assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').style.animationName") == "", bname
+        ctx.close()

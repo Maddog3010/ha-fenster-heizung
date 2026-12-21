@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n2] - 2026-12-21
+
+Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem ersten Test von 2027.1.1n1.
+
+### Geändert
+- **Oberfläche · Leistung:** Unveränderte Seiten und Blätter werden nicht mehr neu aufgebaut; aufgeklappte Bereiche und Eingaben bleiben stehen.
+
+### Behoben
+- **Oberfläche · Scrollen:** Die Seite springt beim Aktualisieren nicht mehr nach oben (iPad und iPhone, fast alle Modulseiten).
+- **Einstellungen · Blatt:** Offene Einstellungen-Blätter flackern bei neuen Sensorwerten nicht mehr, die Seite scheint nicht mehr durch.
+
+### Für Entwickler
+- Ruhiges Neuzeichnen (`_n2Gleich`, `_n2Halt`), Breite im ResizeObserver gemerkt; Tests auch mit WebKit (`test_next2_ruhig.py`).
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n1 über die Update-Anzeige in Home Assistant.
+
 ## [2027.1.1n1] - 2026-12-21
 
 Erste Vorabversion der neuen Oberfläche (Neuaufbau „next2“) für Sponsor Max, auf Basis von 2026.12.3n52.

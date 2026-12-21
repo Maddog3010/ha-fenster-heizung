@@ -1,5 +1,6 @@
 """next2 N6.5: Doku – Release-Notes nach Vorlage, CHANGELOG mit Verlauf, README-Abschnitte und Anleitung „Neue Oberfläche“."""
 import pathlib
+import json
 import re
 import subprocess
 
@@ -36,7 +37,8 @@ def test_changelog_traegt_eintrag_und_verweist_auf_verlauf():
     c = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     rn = RN.read_text(encoding="utf-8").strip()
     erster = c[c.index("\n## ["):]
-    assert erster.lstrip().startswith(rn.splitlines()[0])               # oberster Eintrag = Release-Notes der Vorabversion
+    ver = json.loads((ROOT / "custom_components" / "fenster_heizung" / "manifest.json").read_text(encoding="utf-8"))["version"]
+    assert erster.lstrip().startswith(f"## [{ver}] - ")                  # oberster Eintrag = installierte Version (ab N6.7: 2027.1.1n2)
     assert rn in c and "docs/next2/VERLAUF.md" in c
     assert "### N6.4b" not in c                                          # Bau-Schritte stehen im Verlauf
     v = (ROOT / "docs" / "next2" / "VERLAUF.md").read_text(encoding="utf-8")

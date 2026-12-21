@@ -4,6 +4,13 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N6.7 – Nachbesserung 1: Scrollen und Einstellungen-Blatt (2027.1.1n2)
+- Fehler aus dem ersten Test (iPad-Videos): Die Seite sprang beim Aktualisieren nach oben, fast auf jeder Modulseite. Ursache: Beim Neuaufbau sind die Lit-Bausteine (`<sw-modulseite>` …) einen Augenblick leer, die Seite wurde kurz so niedrig wie der Bildschirm, Safari setzte die Position auf 0, und das Zurückscrollen kam zu früh. Nachgestellt mit WebKit und Chromium: vorher sprangen 16 von 19 Seiten, jetzt keine. Jetzt hält `#main` seine Höhe, bis alle Bausteine gezeichnet sind (`_n2Halt`, Sicherheitsnetz 1,5 s).
+- Das Einstellungen-Blatt flackerte: Blätter mit Live-Inhalt (E-Auto) wurden bei jedem neuen Sensorwert neu aufgebaut, und jedes Mal lief das Einblenden (Deckkraft 30 % → 100 %) neu. Jetzt blendet sich ein offenes Blatt beim Neuzeichnen nicht noch einmal ein, und die Reiter im Kopf entstehen nur einmal.
+- Gleicher Inhalt bleibt stehen (`_n2Gleich` an `#main` und `#modal`): Ergibt ein Neuzeichnen denselben Inhalt (bis auf die Kennungen der Farbverläufe), bleibt der alte stehen. Nach Tippen oder Klicken (800 ms) wird immer neu gebaut, damit Abbrechen und Verwerfen Eingaben zurücksetzen. Gemessen: alle 20 Seiten im Musterhaus liefern ohne neue Werte denselben Inhalt.
+- Der ResizeObserver des Panels merkt sich die Breite: Bisher zeichnete jede Höhenänderung die ganze Seite neu (beim Grundriss bis zu 39-mal in 1,5 s).
+- Testumgebung: Ist WebKit installiert, laden die Testseiten das Methoden-Paket vorab (WebKit leitet synchrone Anfragen nicht über `route`). Neuer Test `test_next2_ruhig.py`: Position auf allen Seiten (iPad in Chromium und WebKit, iPhone), E-Auto mit Wallbox-Abfrage, gleicher Inhalt bleibt, nach Klick neu, Blatt ohne erneutes Einblenden.
+
 ### N6.6 – Erste Vorabversion vorbereitet (2027.1.1n1)
 - Version **2027.1.1n1** (Jahr.Monat.Release: das erste Update 2027 ist die neue Oberfläche; `n1` = erste Vorabversion im Next-Kanal, nur Sponsor Max). Update-Prüfung, Sperre und Versionsvergleich verstehen das Schema ohne Änderung.
 - `manifest.json`, Oberfläche (`FE_VER`), `pakete.yml`, Release-Notes und `CHANGELOG.md` tragen 2027.1.1n1; der Eintrag steht jetzt als `## [2027.1.1n1] - 2026-12-21` ganz oben im CHANGELOG.
