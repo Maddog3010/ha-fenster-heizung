@@ -1,6 +1,7 @@
 """next2 N2.1: Hülle und Router – jede Seite hat eine Adresse, Zurück funktioniert, alle Module erreichbar wie vorher."""
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -250,7 +251,8 @@ def test_kopf_profil_info_und_tablet(browser):
     menue = _kopf(pg, ".mz")
     assert menue[:2] == ["Anpassen", "Tablet-Modus"] and "Support-Chat" in menue
     info = _kopf(pg, ".info")[0]
-    assert "Version" in info and "2026.12.3x" in info
+    ver = json.loads((pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "fenster_heizung" / "manifest.json").read_text(encoding="utf-8"))["version"]
+    assert "Version" in info and ver in info
     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
     assert _kopf(pg, ".pop") == []
     pg.evaluate(f"() => {KOPF}.shadowRoot.querySelector('.av').click()"); pg.wait_for_timeout(100)

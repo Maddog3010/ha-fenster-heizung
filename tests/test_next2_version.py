@@ -36,8 +36,10 @@ G = _general()
 
 
 def test_manifest_traegt_x():
+    """Interne Stände tragen x, veröffentlichte Vorabversionen n (ab N6.6, z. B. 2027.1.1n1) – beide zählen als next."""
     v = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,3}x\d{1,3}", v), v
+    assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,3}[xn]\d{1,3}", v), v
+    assert SL.kanal(v) == "next"
 
 
 def test_kanal_x_ist_next():
