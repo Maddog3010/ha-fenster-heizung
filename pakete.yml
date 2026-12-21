@@ -2784,3 +2784,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt muss ein neues Modul an zehn Stellen von Hand eingetragen werden, und Abweichungen vom Aufbau fallen niemandem auf."
+  - id: n2-messraum-hinweis
+    name: "next2 N6.7b – Hotfix 2026.12.2.7 übernommen: Messraum-Hinweis erklärt seine Knöpfe, neu „Nicht mehr fragen“"
+    art: korrektur
+    modul: "Modul 1 · Fenster & Heizung"
+    kanal: next2
+    versionen: [2027.1.1n2]
+    commits:
+      next2: ["407b5ad1"]
+    braucht: [n2-ruhig]
+    getestet: 2026-12-21
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt fehlt in der Vorabversion der Hotfix 2026.12.2.7 aus der stabilen Version."
