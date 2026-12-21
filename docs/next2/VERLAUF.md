@@ -9,6 +9,7 @@ Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 - `manifest.json`, Oberfläche (`FE_VER`), `pakete.yml`, Release-Notes und `CHANGELOG.md` tragen 2027.1.1n1; der Eintrag steht jetzt als `## [2027.1.1n1] - 2026-12-21` ganz oben im CHANGELOG.
 - Abgleich vor dem Release: `next` ist bis 2026.12.3n52 vollständig enthalten (volle Git-Geschichte geprüft), damit auch alle Hotfixes von `main` (2026.12.2.1–.6) und die Änderungen von `beta` (bis 2026.12.3b10). Die „34 nicht eingebuchten Commits“ auf next sind nur eine Lücke im Katalog, kein fehlender Inhalt.
 - Wer bisher die Next-Version 2026.12.3n52 nutzt, bekommt 2027.1.1n1 als Update angeboten.
+- Erschienen: Release 2027.1.1n1 am 21.12.2026 (Tag auf 645090c, Ziel `next2`, Pre-Release). Ab jetzt: Abnahme H5 – Rückmeldungen aus dem echten Test gehen in N6.7.
 
 ### N6.5 – Doku: Release-Notes, CHANGELOG, README, Anleitung (2026.12.3x56)
 - Release-Notes der ersten Vorabversion nach `docs/Release-Notes-Vorlage.md` in `docs/next2/RELEASE_NOTES_VORAB.md` (Versionsnummer folgt in N6.6); derselbe Eintrag steht oben im `CHANGELOG.md`.

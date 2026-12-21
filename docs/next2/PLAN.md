@@ -163,9 +163,9 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   - [x] **N6.4b** Neuzeichnen nur, wenn sich gelesene Sensoren ändern (Suchen gemerkt, 30-s-Sicherheitsnetz); Nachladepaket in Häppchen – längste Blockade gedrosselt 436 → 219 ms
 - [x] **N6.5 Doku** (M) – README, CHANGELOG, Bedienungsanleitung-Teil für next2, Release-Notes nach Vorlage  
   _Fertig, wenn:_ Texte fertig
-- [ ] **N6.6 Erster Release (Vorabversion)** (S) – Version festlegen; Vorabversion für Sponsor Max mit Ziel next2; du legst den Release an  
+- [x] **N6.6 Erster Release (Vorabversion)** (S) – Version festlegen; Vorabversion für Sponsor Max mit Ziel next2; du legst den Release an  
   _Fertig, wenn:_ Release erschienen, du kannst installieren  
-  Vorbereitet: Version **2027.1.1n1**, Release-Text in `docs/next2/RELEASE_NOTES_VORAB.md` (Tag 2027.1.1n1, Ziel `next2`, Pre-Release)
+  Erschienen am 21.12.2026: Release **2027.1.1n1** (Tag auf 645090c, Ziel `next2`, Pre-Release); Text aus `docs/next2/RELEASE_NOTES_VORAB.md`
 - [ ] **N6.7 Nachbessern & Übergang** (L) – Fehler aus deinem Test beheben (weitere Vorabversionen nur dafür); danach next2 → next zusammenführen  
   _Fertig, wenn:_ dein „passt“; next2 wird das neue next
 
