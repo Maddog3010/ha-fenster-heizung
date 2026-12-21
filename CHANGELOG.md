@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.7] - 2026-12-21
+
+Der Hinweis auf fehlende Messräume erklärt seine Knöpfe und lässt sich dauerhaft abstellen.
+
+### Neu
+- **Modul 1 · Fehlende Messräume:** Neuer Knopf „Nicht mehr fragen“. Der Hinweis kommt für diese Räume dann nicht mehr, bei anderen fehlenden Räumen weiterhin
+
+### Geändert
+- **Modul 1 · Fehlende Messräume:** Unter jedem Knopf steht jetzt, was er bewirkt. „Nicht jetzt“ heißt „Später“
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten
+
 ## [2026.12.2.6] - 2026-12-20
 
 Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.
