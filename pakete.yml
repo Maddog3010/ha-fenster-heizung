@@ -2682,7 +2682,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x52]
     commits:
-      next2: ["cc2f893"]
+      next2: ["cc2f893", "212adf2"]
     braucht: [n2-altcode-wie-bisher]
     getestet: 2026-12-21
     status: offen
