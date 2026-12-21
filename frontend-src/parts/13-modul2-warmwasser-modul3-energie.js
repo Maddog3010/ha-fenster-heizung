@@ -21,6 +21,7 @@
     else if (a === "gr") { body = this._grPage(); }
     else if (a === "li" && this._liOn()) { body = this._n2LiAn && this._n2LiAn() && this._n2LiPage ? this._n2LiPage() : this._modHeroFor("li") + this._liPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>` : ""; }
     else if (a === "ef") { body = this._efPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>` : ""; }
+    else if (this._n2Direkt && this._n2Direkt(a)) { body = this._n2Direkt(a); }   /* N6.7a: neue Module zeichnen direkt aus dem Modulregister */
     else if (m.addon) { body = this._adPage(m); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>` : ""; }
     else if (m.beta) { body = this._betaPage(a); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${a === "sf" && this._sfNew() && this._sfTab() === "ov" && !this._sfV ? this._mpPill() : ""}` : ""; }
     else if (a === "en") { body = this._enPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${this._enConfigured() ? this._mpPill() : ""}` : ""; }

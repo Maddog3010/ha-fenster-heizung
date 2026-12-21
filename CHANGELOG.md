@@ -15,6 +15,7 @@ Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem 
 
 ### Für Entwickler
 - Ruhiges Neuzeichnen (`_n2Gleich`, `_n2Halt`), Breite im ResizeObserver gemerkt; Tests auch mit WebKit (`test_next2_ruhig.py`).
+- Modul-Schema: Modulregister, Prüfskript `modul_pruefen.py` (auch in `build.py --check`) und `neues_modul.py` für neue Module (docs/next2/MODUL_SCHEMA.md).
 
 ### Hinweise
 - Nur mit Sponsor Max. Update von 2027.1.1n1 über die Update-Anzeige in Home Assistant.

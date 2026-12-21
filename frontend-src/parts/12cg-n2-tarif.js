@@ -2,8 +2,8 @@
      Kopf mit Lage-Satz, Bilanz (Jetzt, Nächste Stunde, Bestes Fenster, Morgen), Hauptbild: Preiskurve heute und morgen.
      Details: Elektroheizer, Bestes Fenster je Gerät, Tarif-Check, Woher die Preise kommen. Seitenspalte: günstigste Stunden,
      Preisalarm, „Verbunden mit“. Einstellungen öffnen im Blatt. Anpassen- und Tablet-Modus bleiben bisherig. */
-  _n2TfAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
-  _n2TfPage(o) {
+  _n2DtAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
+  _n2DtPage(o) {
     const { S, adm, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="tfxopen"` : "";
     if (leer != null) {   /* geladen wird noch, keine Quelle oder Festpreis: einfache Seite mit den bisherigen Karten */
       const sz = !this._tfD ? "Die Preise werden geladen." : S.src === "fix" ? "Festpreis – ohne dynamische Preise gibt es keine günstigen Zeiten." : "Noch keine Strompreise.";

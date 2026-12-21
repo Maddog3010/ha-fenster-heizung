@@ -81,3 +81,12 @@ def test_ohne_prognose_einfache_seite(browser):
     pg.wait_for_timeout(400)
     assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2sp').getAttribute('satz')") == "Noch keine Prognose."
     ctx.close()
+
+
+def test_handy_ohne_seitlichen_ueberlauf(browser):
+    """Modul-Schema R12 (N6.7a): jede Modulseite auch am iPhone – schmaler Kopf, nichts ragt seitlich heraus."""
+    ctx, pg, fehler = _seite(browser, "iphone")
+    assert pg.evaluate("() => el.hasAttribute('n2schmal')")
+    assert pg.evaluate("() => el.shadowRoot.getElementById('main').scrollWidth") <= 392
+    assert not fehler, fehler
+    ctx.close()

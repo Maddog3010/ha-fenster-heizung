@@ -4,6 +4,14 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N6.7a – Modul-Schema mit Prüfskript (2027.1.1n2)
+- Jedes Modul ist nach demselben Schema gebaut: 12 Regeln in `docs/next2/MODUL_SCHEMA.md` (Steckbrief, Farbe, Version, Register, eigene Datei, Namen, Schablone, Bilanz, Leerzustand, Einstellungen, Symbole, Test).
+- Neues Modulregister `N2_MODULE` (`12c0-n2-modulregister.js`, eine Zeile je Modul). `_n2Sync` liest es statt zweier fester Modullisten und einer Titel-Tabelle (`_n2InSchablone`, Titel im schmalen Handy-Kopf). Neue Module mit `direkt: true` werden ohne alte Ansicht direkt aus dem Register gezeichnet (`_n2Direkt`). Bausteine `_n2SchabloneAn`, `_n2Kopf`, `_n2Leer`.
+- `.github/scripts/modul_pruefen.py` prüft die Regeln: beim Bauen als Warnung, in `build.py --check` (vor jedem Push) und im Test als Fehler, mit Hinweis, was zu tun ist. Ausnahmen nur für den Bestand (Start; Lüftung, Rollläden, Wärmepumpe und Pool auf der gemeinsamen Entwurfsseite), höchstens fünf.
+- `frontend-src/neues_modul.py <id> <nr> "<Name>"` legt ein Modul nach dem Schema an (Teil-Datei, Test, Steckbrief, Version, Farbe, Register, gemeinsames Blatt) und prüft es. Von Hand geprüft mit einem Beispielmodul: Leerzustand, Einstellungen-Knopf und iPhone laufen.
+- Bestand angeglichen: Müll, Licht und Musik in eigenen Dateien (`12cx-n2-muell.js`, `12cy-n2-licht.js`, `12cz-n2-musik.js`, Garten bleibt in `12co-n2-garten.js`); Stromtarif heißt jetzt `_n2DtAn`/`_n2DtPage`; Solar und Haus testen auch das iPhone.
+- Neuer Test `test_next2_modulschema.py`: Repo nach Schema, Register und Steckbrief, `_n2Sync` ohne feste Listen, `neues_modul.py` in einer Wegwerf-Kopie, Prüfskript findet Abweichungen, `build.py --check`, Doku.
+
 ### N6.7 – Nachbesserung 1: Scrollen und Einstellungen-Blatt (2027.1.1n2)
 - Fehler aus dem ersten Test (iPad-Videos): Die Seite sprang beim Aktualisieren nach oben, fast auf jeder Modulseite. Ursache: Beim Neuaufbau sind die Lit-Bausteine (`<sw-modulseite>` …) einen Augenblick leer, die Seite wurde kurz so niedrig wie der Bildschirm, Safari setzte die Position auf 0, und das Zurückscrollen kam zu früh. Nachgestellt mit WebKit und Chromium: vorher sprangen 16 von 19 Seiten, jetzt keine. Jetzt hält `#main` seine Höhe, bis alle Bausteine gezeichnet sind (`_n2Halt`, Sicherheitsnetz 1,5 s).
 - Das Einstellungen-Blatt flackerte: Blätter mit Live-Inhalt (E-Auto) wurden bei jedem neuen Sensorwert neu aufgebaut, und jedes Mal lief das Einblenden (Deckkraft 30 % → 100 %) neu. Jetzt blendet sich ein offenes Blatt beim Neuzeichnen nicht noch einmal ein, und die Reiter im Kopf entstehen nur einmal.

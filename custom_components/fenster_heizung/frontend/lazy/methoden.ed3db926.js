@@ -12073,7 +12073,7 @@ CSS_N2H = `
     if (st === "vorab") return this._vorabBox(txt);
     if (st === "dev") return `<div class="betabox dvbox">${ic("alert", 20)}<div><b>In Entwicklung – diese Seite zeigt Beispielwerte</b>Das Modul steuert noch nichts. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`;
     return `<div class="betabox">${ic("alert", 20)}<div><b>Beta-Version – dieses Modul ist noch in Entwicklung</b>Funktionen können sich ändern oder fehlen noch. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`; }
-  _betaPage(id) { return ((id === "ev" && this._n2EvJa && this._n2EvJa()) || (id === "wx" && this._n2WxAn && this._n2WxAn()) || (id === "dt" && this._n2TfAn && this._n2TfAn()) || (id === "sp" && this._n2SpAn && this._n2SpAn()) || (id === "bt" && this._n2BtAn && this._n2BtAn()) || (id === "sf" && this._n2SfAn && this._n2SfAn()) || (id === "wa" && this._n2WaAn && this._n2WaAn()) || (["lu","rb","wp","pl"].includes(id) && this._n2KzAn && this._n2KzAn()) || (id === "ga" && this._n2GaAn && this._n2GaAn()) ? "" : this._modHeroFor(id)) + (id === "ef" ? this._efPage() : id === "sp" ? this._spPage() : id === "wa" ? (this._n2WaAn && this._n2WaAn() ? this._n2WaPage() : this._waPage()) : id === "bt" ? (this._n2BtAn && this._n2BtAn() ? this._n2BtPage() : this._btPage()) : id === "dt" ? this._dtPage() : id === "sf" ? (this._n2SfAn && this._n2SfAn() ? this._n2SfPage() : this._sfPage()) : id === "pl" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("pl") : this._plPage()) : id === "wx" ? this._wxPage() : id === "ga" ? this._gaPage() : id === "ev" ? this._evPage() : id === "rb" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("rb") : this._rbPage()) : id === "wp" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("wp") : this._wpPage()) : (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("lu") : this._luPage())); }
+  _betaPage(id) { return ((id === "ev" && this._n2EvJa && this._n2EvJa()) || (id === "wx" && this._n2WxAn && this._n2WxAn()) || (id === "dt" && this._n2DtAn && this._n2DtAn()) || (id === "sp" && this._n2SpAn && this._n2SpAn()) || (id === "bt" && this._n2BtAn && this._n2BtAn()) || (id === "sf" && this._n2SfAn && this._n2SfAn()) || (id === "wa" && this._n2WaAn && this._n2WaAn()) || (["lu","rb","wp","pl"].includes(id) && this._n2KzAn && this._n2KzAn()) || (id === "ga" && this._n2GaAn && this._n2GaAn()) ? "" : this._modHeroFor(id)) + (id === "ef" ? this._efPage() : id === "sp" ? this._spPage() : id === "wa" ? (this._n2WaAn && this._n2WaAn() ? this._n2WaPage() : this._waPage()) : id === "bt" ? (this._n2BtAn && this._n2BtAn() ? this._n2BtPage() : this._btPage()) : id === "dt" ? this._dtPage() : id === "sf" ? (this._n2SfAn && this._n2SfAn() ? this._n2SfPage() : this._sfPage()) : id === "pl" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("pl") : this._plPage()) : id === "wx" ? this._wxPage() : id === "ga" ? this._gaPage() : id === "ev" ? this._evPage() : id === "rb" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("rb") : this._rbPage()) : id === "wp" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("wp") : this._wpPage()) : (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("lu") : this._luPage())); }
   /* Modul 16: Solar-Prognose (Stabil seit v1.0) – Daten und Tagesvergleich laufen im Backend (solar.py) */
   _vorabBox(txt) { return `<div class="vabox">${ic("sun", 20)}<div><b>Vorabversion – funktioniert, ist aber noch nicht endgültig</b>Aussehen und Einstellungen können sich noch ändern. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`; }
   _spLoad(force) {
@@ -12895,6 +12895,20 @@ CSS_N2H = `
       ${this._labOn("sb") ? `<div class="gbtns" style="margin-top:12px"><button class="btn2" data-act="hzbubopen">${ic("layers", 16)} Bubbles wählen</button></div>` : `<div class="gst">${ic("info", 15)}<span>Runde Kurzinfos oben gibt es im Lab „Start-Bubbles“ unter Labs.</span></div>`}
       <div class="gbtns" style="margin-top:10px"><button class="btn2" data-act="hzreset">Anordnung zurücksetzen</button></div></div>`;
   }
+  /* Neue Module (direkt: true): Seite aus dem Register, ohne alte Ansicht */
+  _n2Direkt(a) {
+    const R = this.constructor.N2_MODULE[a];
+    if (!R || !R.direkt || !this._n2InSchablone(a)) return "";
+    const f = this[`_n2${a[0].toUpperCase()}${a.slice(1)}Page`];
+    return f ? f.call(this) : "";
+  }
+  /* Bausteine für neue Module: gleiche Prüfung, gleicher Kopf, gleicher Leerzustand */
+  _n2SchabloneAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
+  _n2Kopf(R, satz) {
+    const eig = R.blatt === "eigen" && this._admin() ? ` einstellungen data-n2act="${esc(R.id)}xopen"` : "";
+    return `class="n2${esc(R.id)}" modul="${esc(R.id)}" symbol="${esc(R.symbol)}" titel="${esc(R.titel)}" satz="${esc(satz)}"${eig}`;
+  }
+  _n2Leer(R, satz) { return `<sw-modulseite ${this._n2Kopf(R, satz)}><div class="card empty">${ic(R.symbol, 36)}<div>${esc(satz)}</div></div></sw-modulseite>`; }
   /* ================= Startseite · Neue Optik Stufe 1 (Konzept_Startseite_Neue-Optik) =================
      Zustandsfarben wie Modul 1 (Türkis gut, Blau Info, Orange aktiv, Bernstein Hinweis, Rot Warnung, Violett Nacht, Grau aus),
      HD-Symbole an den Kacheln, Gesamt-Ampel als Text oben, runde Bubbles mit Ring in Zustandsfarbe.
@@ -13853,8 +13867,8 @@ CSS_N2H = `
      Kopf mit Lage-Satz, Bilanz (Jetzt, Nächste Stunde, Bestes Fenster, Morgen), Hauptbild: Preiskurve heute und morgen.
      Details: Elektroheizer, Bestes Fenster je Gerät, Tarif-Check, Woher die Preise kommen. Seitenspalte: günstigste Stunden,
      Preisalarm, „Verbunden mit“. Einstellungen öffnen im Blatt. Anpassen- und Tablet-Modus bleiben bisherig. */
-  _n2TfAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
-  _n2TfPage(o) {
+  _n2DtAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
+  _n2DtPage(o) {
     const { S, adm, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="tfxopen"` : "";
     if (leer != null) {   /* geladen wird noch, keine Quelle oder Festpreis: einfache Seite mit den bisherigen Karten */
       const sz = !this._tfD ? "Die Preise werden geladen." : S.src === "fix" ? "Festpreis – ohne dynamische Preise gibt es keine günstigen Zeiten." : "Noch keine Strompreise.";
@@ -14133,11 +14147,9 @@ CSS_N2H = `
       <sw-tipp slot="seite">${esc("In Entwicklung: " + c.hinweis)}</sw-tipp>
     </sw-modulseite>`;
   }
-  /* ================= next2 N4.14: Garten (10), Müll (17) und Licht (18) in der Schablone =================
-     Garten: Kopf mit Lage-Satz, Bilanz (Bausteine, Fläche, Zonen, Leitungen), Hauptbild die 3D-Ansicht. „Bearbeiten“ bleibt eine Werkzeugseite.
-     Müll und Licht sind Addons: Sie rufen von außen diese Hüllen (siehe addons/muell und addons/licht), die Inhalte bleiben ihre.
-     Müll: Bilanz aus nächster Abholung, Tonnen, draußen, Erinnerung; Einstellungen im Blatt. Licht: Lampen an, Räume, Licht heute, Hinweise.
-     Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
+  /* ================= next2 N4.14: Modul 10 Garten in der Schablone =================
+     Kopf mit Lage-Satz, Bilanz (Bausteine, Fläche, Zonen, Leitungen), Hauptbild die 3D-Ansicht. „Bearbeiten“ bleibt eine Werkzeugseite.
+     Einstellungen im gemeinsamen Modul-Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. (N6.7a: Müll und Licht in eigenen Dateien.) */
   _n2GaAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !this._gaDr; }
   _n2GaPage(o) {
     const { defs, grid, els, plot, dyn, sv } = o, J = (x) => esc(JSON.stringify(x));
@@ -14157,49 +14169,6 @@ CSS_N2H = `
       <sw-tipp slot="seite">In Entwicklung: Du siehst ${dyn ? "deinen Garten" : "einen Beispielgarten"}, es wird nichts geschaltet. Mit „Bearbeiten“ baust du ihn um (nur Administratoren).</sw-tipp>
     </sw-modulseite>`;
   }
-  /* ---- Modul 17 Müllabfuhr (Addon) */
-  _n2MuAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
-  _n2MuPage() {
-    this._muLoad(); const S = this._mu(), J = (x) => esc(JSON.stringify(x)), adm = this._admin(), body = this._muPage(), set = adm ? `einstellungen data-n2act="muxopen"` : "";
-    if (!S.on) return `<sw-modulseite class="n2mu" modul="mu" symbol="bin" titel="Müllabfuhr" satz="${esc(S.error ? "Die Müllabfuhr ist gerade nicht erreichbar." : "Die Abholtermine werden geladen.")}" ${set}><div class="n2muk">${body}</div></sw-modulseite>`;
-    const rows = S.bins || [], up = rows.filter((x) => x.next).sort((a, b) => a.days - b.days), nx = up[0], C = S.cfg || {}, due = rows.filter((x) => ["out", "today"].includes(x.state)), done = rows.filter((x) => x.state === "done");
-    const wann = (d) => (d === 0 ? "heute" : d === 1 ? "morgen" : `in ${d} Tagen`);
-    const satz = !S.cal ? "Noch kein Abfallkalender gewählt – dann siehst du hier die nächsten Abholungen." : !nx ? "Keine Abholung in nächster Zeit." : due.length ? `${due.some((x) => x.state === "today") ? "Heute" : "Morgen"} wird abgeholt: ${due.map((x) => x.name).join(", ")}. Tippe auf die Tonne, wenn sie draußen steht.` : `Nichts zu tun – als Nächstes ${nx.name} ${wann(nx.days)}.`;
-    const bil = [
-      { titel: "Nächste Abholung", wert: nx ? wann(nx.days) : "–", einheit: "", art: nx && nx.days <= 1 ? "warnung" : "info", vergleich: nx ? nx.name : "kein Termin" },
-      { titel: "Tonnen", wert: String(rows.length), einheit: "", art: "info", vergleich: "Abfallarten" },
-      { titel: "Draußen", wert: String(done.length), einheit: "", art: due.length ? "warnung" : "gut", vergleich: due.length ? `${due.length} noch rausstellen` : "nichts offen" },
-      { titel: "Erinnerung", wert: C.push && C.push.on ? "an" : "aus", einheit: "", art: "info", vergleich: C.time ? `am Vorabend um ${C.time} Uhr` : "keine Zeit gewählt" },
-    ];
-    const verb = this._n2Verbunden([["li", "lamp", "leuchtet in der Tonnenfarbe"], ["wx", "weather", "warnt vor Sturm und Frost"]]);
-    return `<sw-modulseite class="n2mu" modul="mu" symbol="bin" titel="Müllabfuhr" satz="${esc(satz)}" ${set}>
-      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div class="n2muk">${body}</div>
-      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
-    </sw-modulseite>`;
-  }
-  /* ---- Modul 18 Licht & Lampen (Addon) */
-  _n2LiAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !!(this._liNew && this._liNew()); }
-  _n2LiPage() {
-    const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on), D = this._liD(), P = this._liPrefs(), long = this._liLong();
-    const roomsOn = shown.filter((r) => r.on.length).length, todayS = Object.values(D.today || {}).reduce((a, v) => a + v, 0), h = todayS / 3600, hT = h < 0.1 ? "0" : num(h, h < 10 ? 1 : 0), J = (x) => esc(JSON.stringify(x)), adm = this._admin();
-    const s = this._hass.states["sun.sun"], night = this._liNight && this._liNight(), sun = s && s.attributes && (night ? s.attributes.next_rising : s.attributes.next_setting);
-    const sunTxt = sun ? `${night ? "Sonnenaufgang" : "Sonnenuntergang"} ${new Date(sun).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
-    const satz = !lamps.length ? "Noch keine Lampen – sie erscheinen hier, sobald Home Assistant Lampen kennt oder du welche hinzufügst." : `${on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an in ${roomsOn} ${roomsOn === 1 ? "Raum" : "Räumen"}` : "Alles aus"}${sunTxt ? " · " + sunTxt : ""}${long.length ? ` · ${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""}.`;
-    const bil = [
-      { titel: "Lampen an", wert: String(on.length), einheit: "", art: "info", vergleich: `von ${lamps.length}` },
-      { titel: "Räume", wert: String(roomsOn), einheit: "", art: "info", vergleich: `von ${shown.length} mit Licht` },
-      { titel: "Heute", wert: hT, einheit: "Std.", art: "info", vergleich: "Licht gelaufen" },
-      { titel: "Hinweise", wert: long.length ? String(long.length) : "keine", einheit: "", art: long.length ? "warnung" : "gut", vergleich: long.length ? "Licht läuft lange" : "alles normal" },
-    ];
-    const verb = this._n2Verbunden([["mu", "bin", "leuchtet in der Tonnenfarbe"], ["gr", "houseGarage", "zeigt Lampen im Plan"], ["sf", "shield", "schaltet bei Alarm"]]);
-    return `<sw-modulseite class="n2li" breitbild modul="li" symbol="lamp" titel="Licht &amp; Lampen" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="lixopen"` : ""}>
-      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div slot="steuerung" class="n2lis">${[["rooms", "Räume", "grid"], ["list", "Liste", "list"], ["plan", "Grundriss", "home"]].map(([k, t, i]) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`).join("")}</div>
-      <div class="n2lik">${this._liPage()}</div>
-      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
-    </sw-modulseite>`;
-  }
   _n2AdHuelle(m, o) {
     const J = (x) => esc(JSON.stringify(x)), adm = this._admin(), id = m.aid || m.id;
     const verb = o.verbunden ? this._n2Verbunden(o.verbunden) : [];
@@ -14210,23 +14179,6 @@ CSS_N2H = `
       ${o.details ? `<div slot="details" class="n2adk">${o.details}</div>` : ""}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((x) => x.id))}"></sw-verbunden>` : ""}
       ${o.tipp ? `<sw-tipp slot="seite">${esc(o.tipp)}</sw-tipp>` : ""}
-    </sw-modulseite>`;
-  }
-  _n2MkPage() {
-    this._mkLoad(); const d = this._mkD, J = (x) => esc(JSON.stringify(x)), adm = this._admin();
-    const L = d ? d.lautsprecher || [] : [], on = L.filter((x) => x.online).length, ap = d && d.airplay, db = (d && d.db) || {};
-    const satz = !d ? (this._mkErr ? `Der Musik-Kern antwortet nicht: ${this._mkErr}` : "Der Musik-Kern wird geladen.") : !db.ok ? "Der Musik-Kern meldet einen Fehler mit der Datenbank." : !L.length ? "Der Musik-Kern läuft. In Home Assistant gibt es noch keine Lautsprecher." : on === L.length ? `Alle ${L.length} Lautsprecher sind erreichbar. Abspielen kommt mit v0.3.` : `${on} von ${L.length} Lautsprechern erreichbar. Abspielen kommt mit v0.3.`;
-    const bil = [
-      { titel: "Musik-Kern", wert: !d ? "…" : db.ok ? "bereit" : "Fehler", einheit: "", art: !d ? "info" : db.ok ? "gut" : "warnung", vergleich: d && db.ok ? `Datenbank Schema ${db.schema}` : d ? String(db.fehler || "Datenbank nicht geöffnet") : "wird geladen" },
-      { titel: "Lautsprecher", wert: d ? String(on) : "–", einheit: d ? `/ ${L.length}` : "", art: d && L.length && on < L.length ? "warnung" : "info", vergleich: !L.length ? "keine in Home Assistant" : on === L.length ? "alle erreichbar" : `${L.length - on} offline` },
-      { titel: "AirPlay", wert: ap ? String(ap.length) : "–", einheit: "", art: "info", vergleich: ap ? `${ap.filter((x) => x.airplay2).length} mit AirPlay 2` : "Suche im Musik-Backend" },
-      { titel: "Stand", wert: "v0.1", einheit: "", art: "info", vergleich: "Abspielen ab v0.3" }];
-    const rows = L.length ? `<div class="card"><h2>${ic("music", 18)}Lautsprecher</h2><div class="wxl">${L.map((x) => `<div class="wxr ${x.online ? "" : "hot"}"><span class="wxi" style="background:none">${ic("music", 20)}</span><div class="wxm"><div class="wxn">${esc(x.name || x.id || "Lautsprecher")}</div><div class="wxs">${x.online ? "erreichbar" : "offline"}</div></div></div>`).join("")}</div></div>` : `<div class="card empty">${ic("music", 36)}<div style="margin:10px 0 4px;font-weight:700">Noch keine Lautsprecher</div>Sobald Home Assistant Lautsprecher kennt, erscheinen sie hier.</div>`;
-    const be = adm ? `<div class="card"><h2>${ic("sliders", 18)}Musik-Backend</h2><div class="mut" style="margin-bottom:10px">Lautsprecher, Testton und AirPlay-Suche richtest du im Musik-Backend ein (nur Administratoren).</div><button class="btn2 pri" data-act="tmmkbe">${ic("link", 16)} Musik-Backend öffnen</button></div>` : "";
-    return `<sw-modulseite class="n2ad n2ad-mk" modul="mk" symbol="music" titel="Musik" satz="${esc(satz)}">
-      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div class="n2adk">${rows}${be}</div>
-      <sw-tipp slot="seite">In Entwicklung: Der Musik-Kern ist noch ein Neubau (v0.1). Es wird noch nichts abgespielt.</sw-tipp>
     </sw-modulseite>`;
   }
   /* ================= next2 N4.16: Seiten außerhalb der Module in der Schablone =================
@@ -14308,14 +14260,6 @@ CSS_N2H = `
     };
     return (this.constructor.N2_MS_HAUS[id] || []).map((k) => R[k]()).join("");
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _n2MsModal() {
     const id = (this._modal || {}).id, m = id === "gr" ? { id: "gr", name: "Haus & Grundriss", icon: "home", n: 0 } : MODS.find((x) => x.id === id);
     if (!m) return "";
@@ -14401,6 +14345,14 @@ CSS_N2H = `
       ${lin(160, 54, 160, 84, sol, true, "#facc15")}${lin(76, 124, 120, 124, gIn || gOut, gIn, "#60a5fa")}${lin(244, 124, 200, 124, bIn || bOut, bOut, "#34d399")}
       ${node("pv", 160, 30, 26, "#facc15", "Solar", W(pv), H.pv)}${node("grid", 50, 124, 28, "#60a5fa", "Netz", W(gr), H.grid)}${node("bat", 270, 124, 28, "#34d399", "Akku", W(b), H.bat)}${node("haus", 160, 124, 36, "#2dd4bf", "Haus", haus == null ? "" : W(haus), H.any)}</svg>`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _n2EsModule(d, nurKopf) {
     const H = this._n2EsHat(d), F = this.constructor.N2_ES_FEHLT, adm = this._admin(), rows = [];
     let wait = 0, ready = 0;
@@ -14438,6 +14390,70 @@ CSS_N2H = `
     const p = d.pv, wert = (k) => (p[k + "_mode"] === "entity" ? (p[k + "_sensor"] ? this._wzName(p[k + "_sensor"]) : "") : `${num(parseFloat(p[k]) || 0, 2)} ct/kWh`);
     return `<div class="lsec">${ic("bolt", 15)}Preise</div>${this._n2HwZeile("bolt", "Strompreis (Netzbezug)", wert("price"), "pr", "Gilt für alle Module", true)}${this._n2HwZeile("bolt", "Einspeisevergütung", wert("feed"), "pr", "Gilt für alle Module", true)}
       <button class="lnk n2wzpr" data-act="wzprix" aria-expanded="${!!d.n2pr}">${d.n2pr ? "Preise ausblenden" : "Preise hier ändern"}</button>${d.n2pr ? this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis") + this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung") : ""}`;
+  }
+  /* ================= next2 N4.14: Modul 17 Müllabfuhr in der Schablone =================
+     Müll ist ein Addon: Es ruft von außen diese Hülle (siehe addons/muell), die Inhalte bleiben seine. Bilanz aus nächster Abholung,
+     Tonnen, draußen, Erinnerung; Einstellungen im Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
+  _n2MuAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
+  _n2MuPage() {
+    this._muLoad(); const S = this._mu(), J = (x) => esc(JSON.stringify(x)), adm = this._admin(), body = this._muPage(), set = adm ? `einstellungen data-n2act="muxopen"` : "";
+    if (!S.on) return `<sw-modulseite class="n2mu" modul="mu" symbol="bin" titel="Müllabfuhr" satz="${esc(S.error ? "Die Müllabfuhr ist gerade nicht erreichbar." : "Die Abholtermine werden geladen.")}" ${set}><div class="n2muk">${body}</div></sw-modulseite>`;
+    const rows = S.bins || [], up = rows.filter((x) => x.next).sort((a, b) => a.days - b.days), nx = up[0], C = S.cfg || {}, due = rows.filter((x) => ["out", "today"].includes(x.state)), done = rows.filter((x) => x.state === "done");
+    const wann = (d) => (d === 0 ? "heute" : d === 1 ? "morgen" : `in ${d} Tagen`);
+    const satz = !S.cal ? "Noch kein Abfallkalender gewählt – dann siehst du hier die nächsten Abholungen." : !nx ? "Keine Abholung in nächster Zeit." : due.length ? `${due.some((x) => x.state === "today") ? "Heute" : "Morgen"} wird abgeholt: ${due.map((x) => x.name).join(", ")}. Tippe auf die Tonne, wenn sie draußen steht.` : `Nichts zu tun – als Nächstes ${nx.name} ${wann(nx.days)}.`;
+    const bil = [
+      { titel: "Nächste Abholung", wert: nx ? wann(nx.days) : "–", einheit: "", art: nx && nx.days <= 1 ? "warnung" : "info", vergleich: nx ? nx.name : "kein Termin" },
+      { titel: "Tonnen", wert: String(rows.length), einheit: "", art: "info", vergleich: "Abfallarten" },
+      { titel: "Draußen", wert: String(done.length), einheit: "", art: due.length ? "warnung" : "gut", vergleich: due.length ? `${due.length} noch rausstellen` : "nichts offen" },
+      { titel: "Erinnerung", wert: C.push && C.push.on ? "an" : "aus", einheit: "", art: "info", vergleich: C.time ? `am Vorabend um ${C.time} Uhr` : "keine Zeit gewählt" },
+    ];
+    const verb = this._n2Verbunden([["li", "lamp", "leuchtet in der Tonnenfarbe"], ["wx", "weather", "warnt vor Sturm und Frost"]]);
+    return `<sw-modulseite class="n2mu" modul="mu" symbol="bin" titel="Müllabfuhr" satz="${esc(satz)}" ${set}>
+      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
+      <div class="n2muk">${body}</div>
+      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
+    </sw-modulseite>`;
+  }
+  /* ================= next2 N4.14: Modul 18 Licht & Lampen in der Schablone =================
+     Licht ist ein Addon: Es ruft von außen diese Hülle (siehe addons/licht), die Inhalte bleiben seine. Bilanz: Lampen an, Räume,
+     Licht heute, Hinweise; Einstellungen im Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
+  _n2LiAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !!(this._liNew && this._liNew()); }
+  _n2LiPage() {
+    const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on), D = this._liD(), P = this._liPrefs(), long = this._liLong();
+    const roomsOn = shown.filter((r) => r.on.length).length, todayS = Object.values(D.today || {}).reduce((a, v) => a + v, 0), h = todayS / 3600, hT = h < 0.1 ? "0" : num(h, h < 10 ? 1 : 0), J = (x) => esc(JSON.stringify(x)), adm = this._admin();
+    const s = this._hass.states["sun.sun"], night = this._liNight && this._liNight(), sun = s && s.attributes && (night ? s.attributes.next_rising : s.attributes.next_setting);
+    const sunTxt = sun ? `${night ? "Sonnenaufgang" : "Sonnenuntergang"} ${new Date(sun).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
+    const satz = !lamps.length ? "Noch keine Lampen – sie erscheinen hier, sobald Home Assistant Lampen kennt oder du welche hinzufügst." : `${on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an in ${roomsOn} ${roomsOn === 1 ? "Raum" : "Räumen"}` : "Alles aus"}${sunTxt ? " · " + sunTxt : ""}${long.length ? ` · ${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""}.`;
+    const bil = [
+      { titel: "Lampen an", wert: String(on.length), einheit: "", art: "info", vergleich: `von ${lamps.length}` },
+      { titel: "Räume", wert: String(roomsOn), einheit: "", art: "info", vergleich: `von ${shown.length} mit Licht` },
+      { titel: "Heute", wert: hT, einheit: "Std.", art: "info", vergleich: "Licht gelaufen" },
+      { titel: "Hinweise", wert: long.length ? String(long.length) : "keine", einheit: "", art: long.length ? "warnung" : "gut", vergleich: long.length ? "Licht läuft lange" : "alles normal" },
+    ];
+    const verb = this._n2Verbunden([["mu", "bin", "leuchtet in der Tonnenfarbe"], ["gr", "houseGarage", "zeigt Lampen im Plan"], ["sf", "shield", "schaltet bei Alarm"]]);
+    return `<sw-modulseite class="n2li" breitbild modul="li" symbol="lamp" titel="Licht &amp; Lampen" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="lixopen"` : ""}>
+      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
+      <div slot="steuerung" class="n2lis">${[["rooms", "Räume", "grid"], ["list", "Liste", "list"], ["plan", "Grundriss", "home"]].map(([k, t, i]) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`).join("")}</div>
+      <div class="n2lik">${this._liPage()}</div>
+      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
+    </sw-modulseite>`;
+  }
+  _n2MkPage() {
+    this._mkLoad(); const d = this._mkD, J = (x) => esc(JSON.stringify(x)), adm = this._admin();
+    const L = d ? d.lautsprecher || [] : [], on = L.filter((x) => x.online).length, ap = d && d.airplay, db = (d && d.db) || {};
+    const satz = !d ? (this._mkErr ? `Der Musik-Kern antwortet nicht: ${this._mkErr}` : "Der Musik-Kern wird geladen.") : !db.ok ? "Der Musik-Kern meldet einen Fehler mit der Datenbank." : !L.length ? "Der Musik-Kern läuft. In Home Assistant gibt es noch keine Lautsprecher." : on === L.length ? `Alle ${L.length} Lautsprecher sind erreichbar. Abspielen kommt mit v0.3.` : `${on} von ${L.length} Lautsprechern erreichbar. Abspielen kommt mit v0.3.`;
+    const bil = [
+      { titel: "Musik-Kern", wert: !d ? "…" : db.ok ? "bereit" : "Fehler", einheit: "", art: !d ? "info" : db.ok ? "gut" : "warnung", vergleich: d && db.ok ? `Datenbank Schema ${db.schema}` : d ? String(db.fehler || "Datenbank nicht geöffnet") : "wird geladen" },
+      { titel: "Lautsprecher", wert: d ? String(on) : "–", einheit: d ? `/ ${L.length}` : "", art: d && L.length && on < L.length ? "warnung" : "info", vergleich: !L.length ? "keine in Home Assistant" : on === L.length ? "alle erreichbar" : `${L.length - on} offline` },
+      { titel: "AirPlay", wert: ap ? String(ap.length) : "–", einheit: "", art: "info", vergleich: ap ? `${ap.filter((x) => x.airplay2).length} mit AirPlay 2` : "Suche im Musik-Backend" },
+      { titel: "Stand", wert: "v0.1", einheit: "", art: "info", vergleich: "Abspielen ab v0.3" }];
+    const rows = L.length ? `<div class="card"><h2>${ic("music", 18)}Lautsprecher</h2><div class="wxl">${L.map((x) => `<div class="wxr ${x.online ? "" : "hot"}"><span class="wxi" style="background:none">${ic("music", 20)}</span><div class="wxm"><div class="wxn">${esc(x.name || x.id || "Lautsprecher")}</div><div class="wxs">${x.online ? "erreichbar" : "offline"}</div></div></div>`).join("")}</div></div>` : `<div class="card empty">${ic("music", 36)}<div style="margin:10px 0 4px;font-weight:700">Noch keine Lautsprecher</div>Sobald Home Assistant Lautsprecher kennt, erscheinen sie hier.</div>`;
+    const be = adm ? `<div class="card"><h2>${ic("sliders", 18)}Musik-Backend</h2><div class="mut" style="margin-bottom:10px">Lautsprecher, Testton und AirPlay-Suche richtest du im Musik-Backend ein (nur Administratoren).</div><button class="btn2 pri" data-act="tmmkbe">${ic("link", 16)} Musik-Backend öffnen</button></div>` : "";
+    return `<sw-modulseite class="n2ad n2ad-mk" modul="mk" symbol="music" titel="Musik" satz="${esc(satz)}">
+      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
+      <div class="n2adk">${rows}${be}</div>
+      <sw-tipp slot="seite">In Entwicklung: Der Musik-Kern ist noch ein Neubau (v0.1). Es wird noch nichts abgespielt.</sw-tipp>
+    </sw-modulseite>`;
   }
   _tmMe() { const id = this._tmId(), t = ((this._tm && this._tm.tablets) || []).find((x) => x.id === id); return t || { id, name: "Tablet", has_pin: false, cfg: {} }; }
   _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
@@ -25157,14 +25173,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     [1, -1].forEach((sg) => { const x = i.x + nx * sg * 18, y = i.y + ny * sg * 18, r = rs.find((q) => this._sfInRoom(q, x, y)); if (r) { const m = this._gpMatch ? this._gpMatch(r, M) : null; if (m && !out.includes(m)) out.push(m); } });
     return out;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _grKUsed(P, except) { return new Set((P.items || []).filter((x) => (x.t === "d" || x.t === "f") && x.id !== except).flatMap((x) => [x.e, x.ek]).filter(Boolean)); }
   _grKSug(sel, P) {
     const used = this._grKUsed(P, sel.id), isD = sel.t === "d";
@@ -25175,6 +25183,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     return null;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* Seitenfeld: Kontakt-Zeile für Fenster und Türen */
   _grKProps(sel) {
     if (sel.t === "d" && sel.dg) return "";
@@ -28011,7 +28027,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _dtPage() {
     this._tfLoad();
     const S = this._tf(), adm = this._hass.user && this._hass.user.is_admin;
-    const n2 = !!(this._n2TfAn && this._n2TfAn()), W = (h) => (n2 ? this._n2TfPage({ S, adm, leer: h }) : h);
+    const n2 = !!(this._n2DtAn && this._n2DtAn()), W = (h) => (n2 ? this._n2DtPage({ S, adm, leer: h }) : h);
     if (!this._tfD) return W(`<div class="card empty">${ic("chart", 30)}<div style="margin-top:8px">Preise werden geladen …</div></div>`);
     if (S.error || !S.src) return W(`${this._betaBox("Modul 14 holt die Preise jetzt selbst – direkt von Tibber oder aus einem Preis-Sensor.")}<div class="card empty">${ic("chart", 30)}
       <div style="margin-top:8px"><b>Noch keine Strompreise.</b><br>Verbinde Tibber unter Einstellungen → Integrationen oder wähle einen Preis-Sensor mit Preisliste (Tibber, Nord Pool, EPEX Spot, aWATTar, Octopus …). Ohne beides gilt der Festpreis aus den Haus-Werten.</div>
@@ -28019,7 +28035,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (S.src === "fix") return W(`${this._betaBox("Mit einem Festpreis gibt es keine günstigen Zeiten. Verbinde Tibber oder wähle einen Preis-Sensor.")}
       <div class="card"><h2>${ic("bolt", 18)}Festpreis</h2><div class="wxtiles tftiles"><div class="wxtl" style="--tc:#2dd4bf"><div class="wxtn">Arbeitspreis</div><div class="wxtv">${this._tfCt(S.now.ct)}<small>ct/kWh</small></div><div class="wxts">aus den Haus-Werten</div></div></div>
       ${adm ? `<button class="btn2" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>${this._tfSrcCard(S)}`);
-    if (n2) return this._n2TfPage({ S, adm });
+    if (n2) return this._n2DtPage({ S, adm });
     return `${this._tfBanner(S)}${this._tfTiles(S)}${this._betaBox("Neu in v0.9: „Lohnt sich dein Tarif?“, Wochenansicht und „Daten prüfen“ in den Einstellungen.")}
       ${this._ehTarifCard(S)}${this._tfDevCard(S)}${this._tfDays(S)}${this._tfCheckCard(S)}<div class="wxcols">${this._tfSlots(S)}${this._tfAlarmCard(S)}</div>${this._tfSrcCard(S)}`;
   }

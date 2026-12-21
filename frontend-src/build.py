@@ -2,7 +2,7 @@
 """Baut das Dashboard (panel.js) aus den Quelldateien in frontend-src/parts.
 
   python3 frontend-src/build.py          baut custom_components/fenster_heizung/frontend/panel.js
-  python3 frontend-src/build.py --check  prüft nur, ob panel.js zu den Quelldateien passt (für CI)
+  python3 frontend-src/build.py --check  prüft nur, ob panel.js zu den Quelldateien passt (für CI), dazu das Modul-Schema
 
 Die Teile werden in der Reihenfolge ihres Dateinamens (01-, 02-, ...) ohne Zusatz aneinandergehängt.
 Vorher wird frontend-src/parts/02b-releases.js aus CHANGELOG.md erzeugt (letzte stabile Versionen für
@@ -304,7 +304,18 @@ def stamp() -> None:
     print(f"Freigabe-Stempel für {ver} gesetzt")
 
 
+def modul_schema() -> None:
+    """Modul-Schema (N6.7a): beim Bauen nur Warnung, bei --check (vor dem Push) ein Fehler."""
+    r = subprocess.run([sys.executable, str(ROOT.parent / ".github" / "scripts" / "modul_pruefen.py"), "--kurz"], capture_output=True, text=True)
+    if r.returncode == 0:
+        return
+    if "--check" in sys.argv:
+        sys.exit("Modul-Schema verletzt (docs/next2/MODUL_SCHEMA.md):\n" + r.stdout.strip())
+    print("Warnung – Modul-Schema verletzt (docs/next2/MODUL_SCHEMA.md):\n" + r.stdout.strip())
+
+
 def main() -> None:
+    modul_schema()
     if "--check" not in sys.argv:
         stamp()
     data = build()
