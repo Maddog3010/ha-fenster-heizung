@@ -22,10 +22,10 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-20
+stand: 2026-12-21
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
-beta: 2026.12.3b10
+beta: 2026.12.3b11
 next: 2026.12.2n91
 
 pakete:
@@ -965,3 +965,19 @@ pakete:
     status: offen
     hinweis: "Ohne zweiten Speicher bleibt die Rechnung gleich. Schwellen „ab Ladestand“ gelten bei zwei Speichern für den gemeinsamen Ladestand."
     weglassen: "In den Haus-Werten lässt sich nur ein Batteriespeicher eintragen."
+
+  - id: messraum-hinweis
+    name: "Modul 1 – Hinweis auf fehlende Messräume erklärt seine Knöpfe, neu „Nicht mehr fragen“"
+    art: korrektur
+    modul: 1
+    kanal: beta
+    versionen: [2026.12.3b11]
+    commits:
+      beta: ["83df0a34"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-21
+    status: in-main (2026.12.2.7)
+    weglassen: "Der Hinweis lässt sich nicht dauerhaft abstellen."
