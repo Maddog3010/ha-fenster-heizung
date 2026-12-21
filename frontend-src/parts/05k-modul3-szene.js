@@ -7,7 +7,7 @@
      Bei vergangenen Zeiträumen oder Woche/Monat/Jahr zeigt sie die Summe (dicke Linie = viel Energie) mit „Σ“.
      I: Am Handy ein flacher Streifen ohne Werte an den Geräten; auf der Startseite eine Mini-Szene in „Energie jetzt“.
      Einstellungen (Anpassen → Aussehen): layout.m3 = { scene: false → Banner wie bisher, tags: false → keine Werte, car: false → Auto aus } */
-  _m3Sc() { const m = this._cfg.layout.m3 || {}; return { on: this._m3On() && m.scene !== false, tags: m.tags !== false, car: m.car !== false }; }
+  _m3Sc() { const m = this._cfg.layout.m3 || {}; return { on: (m.scene !== false), tags: m.tags !== false, car: m.car !== false }; }
   /* Werte für die Szene: live (jetzt) oder Summe im Zeitraum (Σ) */
   _m3ScVals(n) {
     const E = this._enState(), P = this._enPer(), live = E.range === "day" && P.cur, c = this._m3Sc(), car = c.car ? this._m3Car() : null;
@@ -111,7 +111,7 @@
     return `<div class="m3ss m3mini" data-kk="${esc("m3m|" + x.key)}" data-ks="1" data-an="${this._rkCfg().anim}">${x.svg}</div>`;
   }
   _m3ScLook() {
-    if (!this._m3On()) return "";
+    
     const c = this._m3Sc(), sw = (on, act, t, s) => `<div class="vrow"><span>${t}<small class="mut" style="display:block">${s}</small></span><button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${on}" aria-label="${t}"></button></div>`;
     return sw(c.on, "m3scene", "Energie-Szene im Banner", "Dein Haus mit Solar, Batterie, Netz und Auto statt Modul-Logo. Aus: Banner wie bisher.") +
       (c.on ? this._hsxLook() + sw(c.tags, "m3tags", "Werte an den Geräten", "Leistung direkt an Solar, Netz, Balkon, Batterie und Auto (am Handy immer ohne).") + (this._m3Has("ev") ? sw(c.car, "m3car", "Auto zeigen", "Auto und Wallbox aus Modul 8 in Szene und Energiefluss.") : "") : "");

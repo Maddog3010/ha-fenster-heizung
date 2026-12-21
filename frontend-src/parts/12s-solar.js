@@ -5,7 +5,6 @@
      C  Tageskurve: Prognose (gestrichelt) und Ertrag je Stunde (aus der Langzeitstatistik des Ertragssensors), beste Zeit mit Geräten
         aus Modul 4, 8 und 2, Preisband aus dem Stundenpreis. Farben: Prognose Bernstein, Ertrag Solar-Gelb.
      G  Handy und Hell. „Ansicht wie bisher“ in den Einstellungen holt die alte Seite zurück. */
-  _spNew() { return this._sp().cfg.look !== "classic"; }
   /* Ertrag je Stunde (heute) aus der Langzeitstatistik des Ertragssensors – Änderung je Stunde, alle 5 Min. neu */
   _spActH() {
     const B = this._sp().act_h; if (Array.isArray(B) && B.length) return Object.fromEntries(B);   /* Stufe 2: Stundenwerte kommen aus dem Backend */
@@ -61,7 +60,7 @@
       ? `<div class="lbl">${ic("moon", 15)}Nach Sonnenuntergang · morgen erwartet</div><div class="big">${f1(C.tmr)}<small>kWh</small></div><div class="spsub">${S.best && S.best_day === "tomorrow" ? `Beste Zeit ${S.best.from}–${S.best.to} Uhr · ${f1(S.best.kwh * C.cf)} kWh` : dp == null ? "" : dp >= 0 ? `${dp} % mehr als heute` : `${-dp} % weniger als heute`}</div>`
       : `<div class="lbl">${ic("sun", 15)}Solar heute erwartet</div><div class="big">${f1(C.base)}<small>kWh</small></div>
         ${S.got != null ? `<div class="spbar"><i style="width:${pc}%"></i></div><div class="spsub">bisher <b>${f1(S.got)} kWh</b> · ${pc} %${vt ? ` · <span class="${vc}">${vt}</span>` : ""}</div>` : `<div class="spsub">Kein Ertragssensor – unter Einstellungen wählen, dann siehst du „vor / hinter Plan“.</div>`}`;
-    if (this._s2On()) {   /* Next: neuer Stil */
+    {   /* Next: neuer Stil */
       const pl = [...(S.got != null && !night ? [`bisher ${f1(S.got)} kWh · ${pc} %${vt ? " · " + vt : ""}`] : []), ...chips].filter(Boolean);
       return this._s2Modkopf("Solar-Prognose", night ? "Nach Sonnenuntergang · morgen erwartet" : "Heute erwartet", this._s2Chip(night ? "Nacht" : vt || "Tag", night ? "mut" : vc === "w" ? "hint" : "ok"), [], pl.length ? `<div class="s2pills">${pl.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", `<div class="s2big"><b>${f1(night ? C.tmr : C.base)}<i>kWh</i></b></div>`, "sp");
     }

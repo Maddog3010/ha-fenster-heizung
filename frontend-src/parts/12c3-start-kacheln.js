@@ -3,7 +3,7 @@
          fünf Zustände (gut, aktiv, Hinweis, Warnung, aus), Größe S (nur Zahl), M (Standard), L (mit großem Verlauf).
      C · Hinweise-Zentrale: sortiert nach Warnung, Hinweis, Info; Quelle und Zeit an jedem Hinweis; „Später“ (1 Std., heute Abend,
          morgen früh) je Gerät im Browser gespeichert; ab vier Hinweisen „+N weitere“; Erledigt = Ursache weg, dann verschwindet er.
-     Einstellung layout.start.ksize = "s" | "m" | "l". Gilt nur in der neuen Optik (_hzNew). */
+     Einstellung layout.start.ksize = "s" | "m" | "l". */
   _hzKs() { const k = ((this._cfg.layout.start || {}).ksize) || "m"; return ["s", "m", "l"].includes(k) ? k : "m"; }
   _hzBadE(e) { const s = e && this._hass.states[e]; return !s || ["unavailable", "unknown"].includes(s.state); }
   _hzNumE(e) { const s = e && this._hass.states[e]; const v = s ? parseFloat(String(s.state).replace(",", ".")) : NaN; return isFinite(v) ? v : null; }

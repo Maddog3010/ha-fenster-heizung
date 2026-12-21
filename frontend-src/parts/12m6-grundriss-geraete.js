@@ -9,7 +9,6 @@
     try { (this._lfDevs ? this._lfDevs() : []).forEach((d) => { const L = (d.S && d.S.live) || {}, k = this._lfState ? this._lfState(L) : ["", ""]; entf.push({ e: d.ent, name: d.name || this._grNiceName(d.ent), m1: d.S && d.S.loc, room: d.S && d.S.loc && this._lfRoomName ? this._lfRoomName(d.S.loc) : "", on: k[0] === "run", txt: k[1] || "" }); }); } catch (_) { /* kein Entfeuchter */ }
     return { heizer, entf };
   }
-  _grDevInfo(i) { const L = this._grDevList()[i.gk === "entf" ? "entf" : "heizer"]; return L.find((x) => x.e === i.e) || null; }
   /* Plan-Raum zu einem Raum aus Modul 1 */
   _grPlanRoomOf(P, m1) {
     if (!m1 || !this._gpMatch) return null;

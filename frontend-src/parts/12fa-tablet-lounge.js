@@ -1,5 +1,5 @@
   /* ================= Sponsor-Lounge als Tablet-Modul (neue Optik, nur Tablet-Modus) =================
-     Im Tablet-Modus mit neuer Optik (_tmOn und _tm2On) und mit freigeschalteter Lounge ersetzt dieser Rahmen die Seitenleiste der Lounge:
+     Im Tablet-Modus (_tmOn) und mit freigeschalteter Lounge ersetzt dieser Rahmen die Seitenleiste der Lounge:
      Kopfband in Rosé bis Gold mit Rang, Laufzeit und Neuheiten, darunter die Reiterleiste mit runden Bildern, darunter die Seite.
      Die Seiten selbst sind die der Lounge (gleiche Daten, gleiche Schalter, gleiche Aktionen), nur mit Scheiben statt Symbolen und
      im Glas-Stil der anderen Module. Handy, Rechner und „wie bisher“ bleiben unverändert; ohne Schlüssel bleibt der Sponsor-Bereich wie er ist. */
@@ -9,7 +9,7 @@
   static TM2LG_XC = { ef: "#fbbf24", early: "#60a5fa", coach: "#34d399", report: "#2dd4bf", look: "#e879f9", bilder: "#38bdf8", brief: "#fbbf24", poster: "#f472b6", autopilot: "#2dd4bf", waechter: "#f87171", woche: "#60a5fa", heizplan: "#fb923c", wk: "#38bdf8", hk: "#fbbf24", tb: "#a78bfa", beta: "#34d399", supp: "#38bdf8", m0: "#2dd4bf" };
   _tm2LgXD(id, ico) { return this.constructor.TM2LG_XD[id] || this.constructor.TM2LG_D[ico] || "sliders"; }
   _tm2LgXC(id) { return this.constructor.TM2LG_XC[id] || "#a78bfa"; }
-  _tm2LgOn(s) { return !!(s && s.active && this._tmOn() && this._tm2On()); }
+  _tm2LgOn(s) { return !!(s && s.active && this._tmOn() && true); }
   /* Während die Lounge im Tablet-Rahmen gezeichnet wird, kommen die Symbole der Lounge als runde Scheiben */
   _tm2LgGx(k, s) { const d = this._tm2LgFlag && this.constructor.TM2LG_D[k]; return d ? this._tm2WaDisc(d, Math.round(Math.max(26, s * 1.2))) : null; }
   _tm2LgPg(s, C) {

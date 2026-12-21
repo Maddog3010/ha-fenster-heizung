@@ -425,11 +425,6 @@
       .catch(() => this._toast("Anwesenheit konnte nicht gespeichert werden"));
     return true;
   }
-  _savePresence() {
-    this._hass.callWS({ type: "fenster_heizung/set_presence", presence: this._cfg.presence })
-      .then((r) => { this._cfg.presence = r; this._render(); })
-      .catch(() => this._toast("Anwesenheit konnte nicht gespeichert werden"));
-  }
   _presenceCard() {
     const p = this._pres(), h = this._hass, adm = this._admin();
     const persons = this._ortPersons().filter((x) => !p.persons.length || p.persons.includes(x.id)), zn = this._ort().own ? this._ort().zone : null;
@@ -665,11 +660,6 @@
     let k = map[st[wid].state] || "cloudy"; if (k === "sunny" && night) k = "clear-night"; if (k === "clear-night" && !night) k = "sunny"; return k;
   }
   _heroSlot(mode) { return mode === "time" ? this._sunPhase() : mode === "season" ? this._season() : this._wxSlot(); }
-  _heroBg() {
-    const c = this._heroCfg(); if (c.mode === "standard") return "";
-    const slot = this._heroSlot(c.mode), own = c.own[c.mode + ":" + slot];
-    return own && /^data:image\//.test(own) ? `<div class="hbg hph" style="background-image:url('${esc(own)}')"></div>` : this._heroSvg(c.mode, slot, "h", this._sunPhase() === "night");
-  }
   _heroSvg(mode, slot, p, night) {
     night = !!night && mode === "weather" && slot !== "clear-night";
     let seed = 11; const R = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296, f = (n) => Math.round(n * 10) / 10;
@@ -923,7 +913,7 @@
     this.style.colorScheme = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) < 140 ? "dark" : "light";
     this._applyLook();
     if (this._blOn()) { this._blRender(); return; }  /* Testversion ohne Freigabe (Max sofort, Sponsor nach 3 Tagen): nur der Weg zurück zur stabilen Version */
-    if (this._loOpen && this._tmOn() && this._tm2On() && this._spnS().active) { this._lgRender(); return; }  /* Sponsor-Lounge im Tablet-Rahmen (neue Optik) */
+    if (this._loOpen && this._tmOn() && true && this._spnS().active) { this._lgRender(); return; }  /* Sponsor-Lounge im Tablet-Rahmen (neue Optik) */
     if (this._tmOn()) { this._tmRender(); return; }
     if (this._igOpen && this._admin()) { this._igRender(); this._n2SonderWrap("store"); return; }
     if (this._ortOpen && this._admin()) { this._ortRender(); this._n2SonderWrap("ort"); return; }
@@ -939,16 +929,11 @@
     const dateStr = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     const tiles = [["day", "today", "Heute", "var(--teal)"], ["month", "month", "Monat", "#60a5fa"], ["year", "year", "Jahr", "#a78bfa"], ["total", "total", "Gesamt", "#f472b6"]];
     const content = {
-      hero: () => this._s2On() ? this._s2Modkopf("Fenster & Heizung", `Heute ${F.short} gespart (geschätzt) · ${dateStr}`, this._s2Chip(`${paused} von ${rooms.length} ${rooms.length === 1 ? "Raum" : "Räumen"} pausiert`, paused ? "ok" : "mut"), [
+      hero: () => (this._s2Modkopf("Fenster & Heizung", `Heute ${F.short} gespart (geschätzt) · ${dateStr}`, this._s2Chip(`${paused} von ${rooms.length} ${rooms.length === 1 ? "Raum" : "Räumen"} pausiert`, paused ? "ok" : "mut"), [
         this._s2Kz("Pausiert", num(sum("day", "min")), "Min.", "heute", null, ""),
         this._s2Kz("Wärme", num(sum("day", "kwh"), 1), "kWh", "heute", null, ""),
         ...(this._msList().length ? [this._s2Kz("Messräume", String(this._msList().length), "", this._msList().length === 1 ? "Raum" : "Räume", null, "")] : []),
-      ], `${this._wx()}<div class="s2pills">${this._saiChip()}${this._sum().active ? `<span class="chip sum">${ic("sun", 16)}Sommermodus${this._sum().out != null ? ` · ${num(this._sum().out, 1)} °C draußen` : ""}</span>` : ""}${(() => { const a = this._wxAdj(); return a && a.d ? `<span class="chip">${ic(a.fr ? "snow" : "partly", 16)}Wetter-Anpassung ${a.d > 0 ? "+" : "−"}${num(Math.abs(a.d), 1)} °C</span>` : ""; })()}${this._pvChip()}</div>`, `<div class="s2big"><b>${num(amt("day"), 2)}<i>${F.label}</i></b></div>`, "fh") : `<div class="card hero mh a-fh${this._heroCfg().mode !== "standard" ? " hs" : ""}${this._hsCfg().on ? " hsx" : ""}${this._saiHeroCls()}">${this._heroBg()}${this._saiLights()}${this._saiSnow()}${this._hsCfg().on ? this._hsScene(rooms) : this._modLogo("fh")}
-        <div class="lbl">${ic("flame", 16)}Heute ${F.short} gespart (geschätzt)</div>
-        <div class="big">${num(amt("day"), 2)}<small>${F.label}</small></div><div class="sub">${esc(dateStr)}</div>${this._wx()}
-        <div class="chips">${this._saiChip()}${this._sum().active ? `<span class="chip sum">${ic("sun", 16)}Sommermodus${this._sum().out != null ? ` · ${num(this._sum().out, 1)} °C draußen` : ""}</span>` : ""}${(() => { const a = this._wxAdj(); return a && a.d ? `<span class="chip">${ic(a.fr ? "snow" : "partly", 16)}Wetter-Anpassung ${a.d > 0 ? "+" : "−"}${num(Math.abs(a.d), 1)} °C</span>` : ""; })()}${this._pvChip()}<span class="chip">${ic("clock", 16)}${num(sum("day", "min"))} Min. pausiert</span>
-          <span class="chip">${ic("radiator", 16)}${paused} von ${rooms.length} ${rooms.length === 1 ? "Raum" : "Räumen"} pausiert</span>
-          <span class="chip">${ic("thermo", 16)}${num(sum("day", "kwh"), 1)} kWh Wärme</span>${this._msList().length ? `<span class="chip">${ic("drop", 16)}${this._msList().length} ${this._msList().length === 1 ? "Messraum" : "Messräume"}</span>` : ""}</div></div>`,
+      ], `${this._wx()}<div class="s2pills">${this._saiChip()}${this._sum().active ? `<span class="chip sum">${ic("sun", 16)}Sommermodus${this._sum().out != null ? ` · ${num(this._sum().out, 1)} °C draußen` : ""}</span>` : ""}${(() => { const a = this._wxAdj(); return a && a.d ? `<span class="chip">${ic(a.fr ? "snow" : "partly", 16)}Wetter-Anpassung ${a.d > 0 ? "+" : "−"}${num(Math.abs(a.d), 1)} °C</span>` : ""; })()}${this._pvChip()}</div>`, `<div class="s2big"><b>${num(amt("day"), 2)}<i>${F.label}</i></b></div>`, "fh")),
       presence: () => this._presenceCard(),
       pv: () => this._pvBlock(),
       tiles: () => `<div class="tiles">${tiles.map(([sc, ico, lab, col]) => `<div class="tile" style="--a:${col}">

@@ -37,7 +37,6 @@
     const t = this._tm2Tab("li");
     return t === "map" ? this._tm2LiMap(rs) : t === "scn" ? this._tm2LiScn() : this._tm2LiRooms2(rs);
   }
-  _tm2LiBtn(act, k, label, ico, cls = "") { return `<button class="btn2 tm2lis ${cls}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}>${ic(ico, 20)}<span>${esc(label)}</span></button>`; }
   _tm2LiStrip(rs) {
     const on = rs.flatMap((r) => r.lamps).filter((x) => x.on && !x.un), sc = this._tm2LiScenes().slice(0, 3);
     const lay = this._liLay(), keys = ["night", "arrive", "cozy"].filter((k) => lay.scenes[k] && this._hass.states[lay.scenes[k]]);

@@ -5,8 +5,6 @@
      A2 eine Kopfleiste: Etagen, Ansicht ▾, Bearbeiten und ⋯ (die Reiter kommen in das ⋯-Menü) – dieselbe Leiste wie auf dem Handy, jetzt in jeder Breite.
      A6 Ebenen als wischbare Leiste über dem Plan.
      Schalter „Wie bisher“ in Einstellungen (pro Browser). Nur Darstellung – Daten und Plan bleiben unberührt. */
-  _grLook() { if (this._grLookV == null) { try { this._grLookV = swLS.getItem("fh_gr_look") === "classic" ? "classic" : "new"; } catch (_) { this._grLookV = "new"; } } return this._grLookV; }
-  _grLookNew() { return this._grLook() !== "classic" && !this._grTv; }
   /* Kennzahlen aus Home Assistant: offene Fenster (alle Räume von Modul 1), Lampen an (Modul 18) */
   _grLive() {
     const h = this._hass, st = h.states || {}; let win = 0, lamps = 0;
@@ -61,7 +59,7 @@
       nUse ? `<span class="grc dim">genutzt von ${nUse} ${nUse === 1 ? "Modul" : "Modulen"}${uTxt ? ` (${esc(uTxt)})` : ""}</span>` : "",
         ], chips = parts.join("");
     const sub = rooms ? `Ein Bauplan für alle Module · ${nFl} ${nFl === 1 ? "Etage" : "Etagen"}${hasLot ? " · Außen" : ""}` : "Einmal zeichnen, in allen Modulen nutzen";
-    if (this._s2On && this._s2On()) {   /* Neuer Stil (next): Kopf wie in den anderen Modulen */
+    {   /* Neuer Stil (next): Kopf wie in den anderen Modulen */
       const wz = L.win ? "hint" : "", kz = [this._s2Kz("Etagen", String(nFl), "", hasLot ? "plus Außen" : "", null), this._s2Kz("Fläche", m2 >= 1 ? String(Math.round(m2)) : "–", m2 >= 1 ? "m²" : "", "im Plan", null), this._s2Kz("Fenster", String(L.win || 0), "offen", L.win ? "bitte prüfen" : "alle zu", null, wz)];
       const big = rooms ? `<div class="s2big"><b>${rooms}<i>${rooms === 1 ? "Raum" : "Räume"}</i></b></div>` : `<div class="s2big sm"><b>Noch kein Grundriss</b></div>`;
       const lock = D.lock && D.lock.sid !== this._grSid() ? `<div class="s2pills"><span>${esc("Wird gerade von " + D.lock.by + " bearbeitet")}</span></div>` : "";

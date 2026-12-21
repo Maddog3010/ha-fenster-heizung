@@ -10,6 +10,7 @@ Wird von den Bild-Tests (tests/test_ui_bilder.py) und der Messung (tests/ui/mess
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 from typing import Any
 
@@ -71,6 +72,25 @@ def _lazy_datei(route: Any) -> None:
         route.fulfill(status=404, body="")
 
 
+# Abdeckungsmessung (nur Werkzeug, Umgebungsvariable SW_COVER=<Datei>): schreibt die Namen aller aufgerufenen Methoden der Oberfläche
+COVER = os.environ.get("SW_COVER", "")
+_COVER_JS = """(() => { const seen = new Set(); let neu = [];
+  const flush = () => { if (neu.length) { const n = neu; neu = []; window.__swCov(n.join(',')); } };
+  setInterval(flush, 150);
+  const wrap = (P) => { for (const k of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, k);
+    if (k === 'constructor' || typeof d.value !== 'function' || d.value.__cov) continue; const f = d.value;
+    const w = function (...a) { if (!seen.has(k)) { seen.add(k); neu.push(k); } return f.apply(this, a); }; w.__cov = 1;
+    Object.defineProperty(P, k, {...d, value: w}); } };
+  let C = null; const orig = customElements.define.bind(customElements);
+  customElements.define = (n, c, o) => { if (n === 'fenster-heizung-panel') { C = c; wrap(c.prototype); } return orig(n, c, o); };
+  window.addEventListener('sw-lazy', () => { if (C) wrap(C.prototype); }); })();"""
+
+
+def _cover_schreiben(src: Any, namen: str) -> None:
+    with open(COVER, "a", encoding="utf-8") as f:
+        f.write(namen + "\n")
+
+
 def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1, init: str = ""):
     g = GROESSEN[groesse]
     ctx = browser.new_context(viewport={"width": g["width"], "height": g["height"]}, device_scale_factor=scale,
@@ -78,6 +98,9 @@ def neue_seite(browser: Any, groesse: str = "imac", scale: float = 1, init: str 
     pg = ctx.new_page()
     if init:
         pg.add_init_script(init)
+    if COVER:
+        pg.expose_binding("__swCov", _cover_schreiben)
+        pg.add_init_script(_COVER_JS)
     fehler: list[str] = []
     pg.on("pageerror", lambda e: fehler.append(str(e)[:300]))
     pg.clock.set_fixed_time(ZEIT)

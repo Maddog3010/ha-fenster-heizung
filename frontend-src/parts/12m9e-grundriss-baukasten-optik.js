@@ -58,7 +58,7 @@
   }
   _grTint(id, hell, fc) {
     if (fc >= 1 && fc <= 8) return this._grFc()[fc - 1];
-    const k = String(id || ""); if (!k || hell || (this._grLookNew && !this._grLookNew())) return null;
+    const k = String(id || ""); if (!k || hell || (!!this._grTv)) return null;
     const R = [[/herd|kuehl|gefrier|spuelmaschine|waschmaschine|trockner|kochinsel|kuechen/, ["#c6cfdb", "#6b7a90"]], [/bett|stockbett|kinderbett/, ["#3d5f91", "#a9c3ec"]], [/sofa|sessel|hollywood|hocker|stuhl|bank/, ["#4b5f7c", "#a3b6d4"]], [/tisch|theke|schreib|nachttisch|tischtennis/, ["#8a6238", "#d2a56b"]],
       [/schrank|regal|kommode|garderobe|buecher|schuhschrank/, ["#6e5538", "#c19a66"]], [/wanne|waschtisch|spuele|wc|dusche|bidet|toilette/, ["#8cc6ec", "#e2f2fc"]],
       [/teppich/, ["#5d4a72", "#b39ad0"]],
@@ -69,7 +69,7 @@
   }
   /* Drehung in Schritten + Abstand zur nächsten Wand */
   _grNeoRot0(sel) {
-    if (!this._grLookNew || !this._grLookNew() || !sel) return "";
+    if (!!this._grTv || !sel) return "";
     const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
     return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
   }

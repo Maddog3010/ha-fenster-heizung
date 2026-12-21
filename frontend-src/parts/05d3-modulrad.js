@@ -5,7 +5,7 @@
   static MR_CAT = { gr: "haus", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
   static MR_CATS = { haus: ["Haus", "#2fd4b8"], energie: ["Energie", "#8f86ff"], mobil: ["Mobil", "#ff7ab8"], draussen: ["Draußen", "#8be05a"], sicher: ["Sicherheit", "#ff6b5e"], mehr: ["Mehr", "#5cc8ff"] };
   _mrOff() { try { return swLS.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
-  _mrOn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
+  _mrOn() { return !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
   _mrGet(k, d) { try { const v = JSON.parse(swLS.getItem(k) || "null"); return Array.isArray(v) ? v : d; } catch (_) { return d; } }
   _mrSet(k, v) { try { swLS.setItem(k, JSON.stringify(v)); } catch (_) { /* Speicher gesperrt */ } }
   _mrFavs(ids) { return this._mrGet("fh_mr_fav", ["en", "ev", "fh"]).filter((x) => ids.includes(x)).slice(0, 3); }
@@ -18,21 +18,10 @@
   _mrCol(id) { const k = this.constructor.KD && this.constructor.KD[id]; return k ? k[1] : "#60a5fa"; }
   _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
   _mrDisc(m, sz) {
-    const cl = this._gxCfg && this._gxCfg().classic, g = (!cl && this.constructor.MR_GX[m.id]) || (this._gxAlt ? this._gxAlt(m.icon) : null), x = g ? this._gx(g, Math.round(sz * .78)) : "";
+    const g = ((this.constructor.MR_GX[m.id])) || (this._gxAlt ? this._gxAlt(m.icon) : null), x = g ? this._gx(g, Math.round(sz * .78)) : "";
     return `<span class="mrd" style="--c:${this._mrCol(m.id)};width:${sz}px;height:${sz}px">${x || ic(m.icon, Math.round(sz * .5))}</span>`;
   }
-  _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
-  /* Meldungen rechts: die Hinweise der Startseite (_hzHints), wichtigste zuerst; zwei Rahmen, der Rest als „+ n weitere“ */
-  _mrMsgs(list) {
-    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
-    const col = { bad: ["#ff6b5e", "255,107,94"], wa: ["#ffb020", "255,176,32"], in: ["#4da3ff", "77,163,255"] };
-    const fr = (h) => { const [c, rgb] = col[h.c] || ["#3ddc97", "61,220,151"], m = h.mod && list.find((x) => x.id === h.mod), lab = h.src || (m ? m.short : "Hinweis");
-      return `<button class="mrmf" style="--c:${c};--rgb:${rgb}" data-act="mdgo" data-k="${esc(m ? m.id : "st")}" title="${esc(String(h.t || "").replace(/<[^>]*>/g, ""))}"><span class="mrml">${esc(lab)}</span><span class="mrmt">${h.t || ""}</span></button>`; };
-    if (!H.length) return `<div class="mrok"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#3ddc97" stroke-width="2"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles ok</div>`;
-    const more = H.length > 2 ? `<button class="mrmore" data-act="mdgo" data-k="st">+ ${H.length - 2} weitere<svg width="9" height="12" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 2 L8 7 L2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
-    return H.slice(0, 2).map(fr).join("") + more;
-  }
-  _mrOnBtn() { return vnext(this._ver) && !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
+  _mrOnBtn() { return !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
     return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
   }

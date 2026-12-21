@@ -24,7 +24,6 @@
         <div class="lsec" style="margin-top:8px">${ic("bell", 15)}Senden an</div>
         ${svc.length ? `<div class="gschips">${svc.map((n) => `<button class="gsch ${N.to.includes(n) ? "sel" : ""}" data-act="wbxn" data-k="${esc(n)}" aria-pressed="${N.to.includes(n)}" ${adm ? "" : "disabled"}>${esc(n.replace("notify.", ""))}${((this._hass.services || {}).notify || {})[n.slice(7)] === undefined ? " (nicht gefunden)" : ""}</button>`).join("")}</div>` : `<div class="mut sm">Keine Benachrichtigungsdienste gefunden. Installiere die Home-Assistant-App auf dem Handy, dann erscheint sie hier.</div>`}` };
   }
-  _wbxQuickCard() { return `<div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${this._wbxParts().quick}</div>`; }
   _wbSecS() {
     if (!this._wbSecO) { let v = {}; try { v = JSON.parse(swLS.getItem("fh_wbsec") || "{}") || {}; } catch (e) { v = {}; } this._wbSecO = v && typeof v === "object" ? v : {}; }
     return this._wbSecO;

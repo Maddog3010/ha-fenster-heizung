@@ -5,7 +5,7 @@
      D · Wetter als Szene mit Tagen und Frost-Vorhersage, Personen mit Zustandsring und Ankunft, Alarm mit Halten + Bestätigen.
      F · Tablet: Ampel groß, Ruhebild mit Szene.
      Einstellung layout.start.head = "scene" | "text" | "simple" (bisher amp: false → simple). */
-  _hzHead() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}; if (!this._hzNew()) return "simple"; return ["scene", "text", "simple"].includes(l.head) ? l.head : l.amp === false ? "simple" : "scene"; }
+  _hzHead() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {};  return ["scene", "text", "simple"].includes(l.head) ? l.head : l.amp === false ? "simple" : "scene"; }
   /* ---------- A · Szene ---------- */
   _hzScSvg(o = {}) {
     const st = this._hass.states, sky = this._hsSky(), u = "hz" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_", q = (n) => u + n;
@@ -54,29 +54,6 @@
     /* Auto aus Modul 8 */
     if (car) d += `<svg x="314" y="118" width="40" height="40" viewBox="0 0 64 64">${this._gxLib().L.car.f((n) => q("c" + n), {})}</svg>${chg ? `<path d="M322 131 l-4 6 h3 l-2 6 l6 -8 h-3 l2 -4z" fill="#fde047" stroke="#a16207" stroke-width=".5"/>` : ""}`;
     return `<svg viewBox="${o.vb || "0 0 360 200"}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Haus-Szene" class="hzsc">${d}</svg>`;
-  }
-  /* Tageszeile (W3): gespartes Heizöl/Gas heute und Anteil aus Sonne */
-  _hzDayLine() {
-    const R = this._collect(), bits = [];
-    try {
-      const g = R.reduce((s, r) => s + ((r.sc && r.sc.day && r.sc.day.gas) || 0), 0), fs = new Set(R.map((r) => r.fuel || "erdgas")), f = fs.size === 1 ? [...fs][0] : "erdgas", F = FUELS[f] || FUELS.erdgas;
-      if (g > 0.005) bits.push(`${F.short} gespart heute: ${num(g, 2)} ${F.label.split(" ")[0]}`);
-    } catch (_) { /* egal */ }
-    const N = this._enOn() ? this._enNow() : null; if (N && N.house > 0) bits.push(`${num(Math.min(100, (N.pv2h + N.b2h) / N.house * 100), 0)} % aus Sonne jetzt`);
-    return bits.join(" · ");
-  }
-  _hzHeadHtml(hints) {
-    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), o = this._out(), st = this._hass.states;
-    const N = this._enOn() ? this._enNow() : null, P = this._ortPersons().filter((p) => p.count), H = P.filter((p) => p.home), al = this._hzAlarmEnt();
-    const chips = [o.t != null ? [this._gx("weather", 18, { frost: o.t <= 0 }), `Draußen ${num(o.t, 1)} °C`] : null, N ? [this._gx("pvRoof", 18), `PV ${num(N.pv / 1000, 2)} kW`] : null,
-      P.length ? [this._gx("people", 18), H.length === 0 ? "niemand zu Hause" : H.length === 1 ? `${esc(H[0].name)} zu Hause` : `${H.length} zu Hause`] : null,
-      al ? [this._gx("shield", 18, { k: st[al].state === "triggered" ? "bad" : st[al].state === "disarmed" ? "off" : "ok" }), `Alarm ${st[al].state === "disarmed" ? "aus" : st[al].state === "triggered" ? "AUSGELÖST" : "scharf"}`] : null, this._saiStartChip ? this._saiStartChip() : null, (() => { const x = this._advXmasLights && this._sai && this._sai().vis ? this._advXmasLights() : null; return x ? ["💡", `${x.on} von ${x.n} Weihnachtslichtern an`] : null; })()].filter(Boolean);
-    const day = this._hzDayLine(), tap = L.n || L.info;
-    const sv = this._hzScSvg({ vb: "100 20 260 160" });
-    return `<div class="card hzhd z-${L.z}">${this._saiLights ? this._saiLights(16) + this._saiSnow() : ""}<div class="hzhs" aria-hidden="true" style="background:${this._hzScBg}">${sv}</div><div class="hzho">
-      <div class="hzhg"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
-      <div class="hzha"${tap ? ` data-act="hzgo" data-k="" data-b="hinweise" role="button" tabindex="0"` : ""}><span class="hzab" aria-hidden="true">${L.z === "ok" ? ic("check", 22) : "<b>!</b>"}</span><span class="hzax"><b>${esc(L.t)}</b><small>${esc(L.s)}</small></span>${tap ? `<span class="hzago">${ic("chev", 16)}</span>` : ""}</div>
-      ${chips.length ? `<div class="hzhc">${chips.map(([i, t]) => `<span>${i}${t}</span>`).join("")}</div>` : ""}${day ? `<div class="hzhw">${day}</div>` : ""}</div></div>${this._advCard ? this._advCard() : ""}`;
   }
   /* ---------- D1 · Wetter ---------- */
   _hzFcDay(wid) {
@@ -153,11 +130,6 @@
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sr.addEventListener(t, stop, true));
     sr.addEventListener("keydown", (ev) => { const b = ev.target.closest && ev.target.closest(".hzhold"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this._hzAct("hzalarm", { dataset: { k: b.dataset.hold } }); } });
-  }
-  /* ---------- F · Tablet ---------- */
-  _hzTmAmp(hints) {
-    const L = this._hzLevel(hints);
-    return `<div class="tmamp z-${L.z}"><span class="hzab" aria-hidden="true">${L.z === "ok" ? ic("check", 34) : "<b>!</b>"}</span><div><b>${esc(L.t)}</b><small>${esc(L.s)}</small></div></div>`;
   }
   _hzTmSleep() {
     const L = this._hzLevel(this._hzVis(this._hzHints()));

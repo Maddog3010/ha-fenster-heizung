@@ -1,54 +1,5 @@
-  /* ================= Modul 4 v1.5 (Konzept „Neue Optik“, Stufe 4): Szene, Tablet, Bewegung, W2 Standby, W4 Ziel, W7 Jahr =================
-     A1 Geräte-Szene im Banner: die drei wichtigsten Geräte hängen an einer Stromleiste (Solar gelb, Netz rot, Batterie violett),
-        laufende mit leuchtendem Kabel und Plakette. Ring links = Herkunft, Antippen schaltet „heute“ ↔ gewählter Zeitraum.
-     H2 Tablet-Modus: quer eine Geräte-Wand mit sechs großen Kacheln (laufende zuerst), hoch die Liste. Fertig = Kachel leuchtet türkis.
-     Bewegung (nur Modul 4): Aus · Dezent · Voll; im Tablet-Modus immer aus (Fire-Tablet schonen).
-     W2 Standby je Gerät, W4 Monatsziel „€ mit Sonne“ im Banner, W7 Jahresrückblick zum Teilen. */
-  _gsAnim() { return this._tmOn && this._tmOn() ? "off" : (this._gsState().anim || "soft"); }
   _gsDayP() { const s = new Date(); s.setHours(0, 0, 0, 0); return { rg: "day", s, e: new Date(+s + 864e5), n: 1, u: "d", off: 0, cur: true }; }
   _gsMonthP() { const n = new Date(), s = new Date(n.getFullYear(), n.getMonth(), 1), e = new Date(n.getFullYear(), n.getMonth() + 1, 1); return { rg: "month", s, e, n: Math.round((e - s) / 864e5), u: "d", off: 0, cur: true }; }
-  /* Die drei wichtigsten: laufende, dann heute fertige, dann die mit den meisten Läufen */
-  _gsTop3(devs) {
-    const rk = (d) => (d.running ? 0 : this._gsMode(d) === "done" ? 1 : 2);
-    return devs.filter((d) => this._gsTyp(d) !== "kuehl").map((d, i) => ({ d, i })).sort((a, b) => rk(a.d) - rk(b.d) || (b.d.runs || 0) - (a.d.runs || 0) || a.i - b.i).slice(0, 3).map((x) => x.d);
-  }
-  _gsSrcNow(devs) {
-    const w = devs.filter((d) => d.running).reduce((a, d) => [a[0] + d.w[0], a[1] + d.w[1], a[2] + d.w[2]], [0, 0, 0]);
-    if (w[0] + w[1] + w[2] > 5) { const i = w.indexOf(Math.max(...w)); return ["pv", "bat", "net"][i]; }
-    const sun = this._hass.states["sun.sun"]; return sun && sun.state === "above_horizon" ? "pv" : "net";
-  }
-  _gsScene(devs) {
-    const top = this._gsTop3(devs), src = this._gsSrcNow(devs), C = { pv: "#fbbf24", bat: "#a78bfa", net: "#f87171" }[src], an = this._gsAnim(), day = src === "pv" || (this._hass.states["sun.sun"] || {}).state === "above_horizon";
-    const W = 640, H = 230, slot = top.length ? Math.min(150, 400 / top.length) : 150, x0 = W - 20 - slot * top.length;
-    const plq = (d) => { if (d.running) return [`${wfmt(d.w[0] + d.w[1] + d.w[2])}`, C, "run"]; if (this._gsMode(d) === "done") return [`fertig ${this._gsHm(d.last.ts)}`, "#2dd4bf", "done"]; if (d.best && d.best.ts * 1000 > Date.now()) return [`ab ${this._gsHm(d.best.ts * 1000)} ☀`, "#cbd5e1", ""]; return [d.perm ? "dauerhaft" : "bereit", "#94a3b8", ""]; };
-    const devsSvg = top.map((d, i) => {
-      const cx = x0 + slot * i + slot / 2, [t, col, k] = plq(d), run = k === "run", img = this._gx(this._gsHd(d), 92, { on: run, lvl: 80 }).replace(/^<svg[^>]*>/, `<svg x="${(cx - 46).toFixed(1)}" y="118" width="92" height="92" viewBox="0 0 64 64">`);
-      const tw = Math.max(70, t.length * 8.6 + 26);
-      return `<line x1="${cx}" y1="36" x2="${cx}" y2="${run ? 128 : 124}" stroke="${run ? C : "#64748b"}" stroke-width="${run ? 5 : 1.5}" ${run ? `stroke-dasharray="3 7" stroke-linecap="round" class="gscab"` : 'opacity=".5"'}/>
-        ${run ? `<line x1="${cx}" y1="36" x2="${cx}" y2="128" stroke="${C}" stroke-width="14" opacity=".14" class="gsglow"/>` : ""}
-        <rect x="${(cx - tw / 2).toFixed(1)}" y="62" width="${tw.toFixed(1)}" height="30" rx="15" fill="#0b1220" fill-opacity=".85" stroke="${col}" stroke-opacity="${run || k === "done" ? 0.9 : 0.35}" ${run ? 'class="gsplq"' : ""}/>
-        <text x="${cx}" y="82" text-anchor="middle" font-size="14.5" font-weight="800" fill="${col}">${esc(t)}</text>${img}`;
-    }).join("");
-    const bars = Array.from({ length: 9 }, (_, i) => `<line x1="${60 + i * 70}" y1="0" x2="${60 + i * 70}" y2="${H}" stroke="#94a3b8" stroke-opacity=".05"/>`).join("");
-    const dots = Array.from({ length: 9 }, (_, i) => `<circle cx="${92 + i * 13}" cy="36" r="3.4" fill="${C}" opacity="${0.35 + i * 0.07}"/>`).join("");
-    return `<svg class="gsscene gsa-${an}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-      <defs><radialGradient id="gssg" cx=".65" cy=".55" r=".7"><stop offset="0" stop-color="${C}" stop-opacity=".16"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#gssg)"/>${bars}
-      <rect x="40" y="16" width="46" height="40" rx="6" fill="${day ? "#1e3a5f" : "#0b1220"}" stroke="#94a3b8" stroke-opacity=".3"/>${day ? `<circle cx="63" cy="36" r="9" fill="#fde047"/>` : `<path d="M66 28a9 9 0 1 0 6 13a7 7 0 1 1-6-13z" fill="#e2e8f0"/>`}
-      ${dots}<rect x="${Math.min(x0 - 10, 216)}" y="29" width="${W - Math.min(x0 - 10, 216) - 16}" height="14" rx="7" fill="#05080d" stroke="${C}" stroke-opacity=".35"/>
-      <line x1="${Math.min(x0 - 4, 222)}" y1="36" x2="${W - 24}" y2="36" stroke="${C}" stroke-width="2" opacity=".55"/>
-      ${devsSvg}<rect x="0" y="${H - 14}" width="${W}" height="14" fill="#000" opacity=".18"/></svg>`;
-  }
-  _gsHeroScene(devs, P, chips) {
-    const ids = devs.map((d) => d.id), useP = this._gsRingP === "period" && P.rg !== "day", PP = useP ? P : this._gsDayP(), T = this._gsAgg(ids, PP).t, per = useP ? this._gsLabel(P) : "Heute";
-    const mix = T.v[0] + T.v[1] + T.v[2] > 0 ? { pv: T.v[0], bat: T.v[1], net: T.v[2] } : {}, G = this._gsState();
-    let goal = "";
-    if (G.goal > 0) { const M = this._gsAgg(ids, this._gsMonthP()).t, f = Math.min(1, M.sv / G.goal); goal = `<div class="gsgoal"><span>${ic("sun", 13)} Monatsziel ${num(G.goal, 0)} € mit Sonne: <b>${num(M.sv, 2)} €</b> · ${num(f * 100, 0)} %</span><i><b style="width:${(f * 100).toFixed(1)}%"></b></i></div>`; }
-    return `<div class="card hero mh a-gs gshero gssh gsa-${this._gsAnim()}"><div class="gssl"><button class="gsrg" data-act="gsringt" title="Antippen: heute ↔ Zeitraum">${this._gxRing("pvRoof", mix, 96, { on: true })}</button>
-      <div class="gsst2"><small>${esc(per)} gespart</small><div class="gsbig">${num(T.sv, 2)}<small> €</small></div><small class="own">${T.own != null ? `${num(T.own, 0)} % eigener Strom` : ""}</small></div>
-      <div class="gssum">${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${num(T.c, 2)} €</div>${chips ? `<div class="chips">${chips}</div>` : ""}${goal}</div>
-      <div class="gssr">${this._gsScene(devs)}</div></div>`;
-  }
   /* ---- H2 Tablet: Geräte-Wand quer, Liste hoch ---- */
   _gsWall(devs, P) {
     const port = window.innerHeight > window.innerWidth, T = this._gsAgg(devs.map((d) => d.id), this._gsDayP()).t;

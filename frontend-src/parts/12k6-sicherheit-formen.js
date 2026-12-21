@@ -27,7 +27,6 @@
     const ow = Math.max(1, i.w), oh = Math.max(1, i.h), x0 = i.x, y0 = i.y;
     i.pts = i.pts.map((p) => [Math.round((x0 + ((p[0] - x0) * nw) / ow) / 10) * 10, Math.round((y0 + ((p[1] - y0) * nh) / oh) / 10) * 10]); this._sfRSync(i);
   }
-  _sfRShift(i, dx, dy) { if (i.pts) i.pts = i.pts.map((p) => [p[0] + dx, p[1] + dy]); }
   /* Eckpunkt-Griffe und „+“ auf den Kanten für den gewählten Raum */
   _sfRHandles(i, vsel) {
     const P = this._sfRP(i), hd = (k, x, y, on) => `<g data-h="${k}"><circle class="sfhh" cx="${x}" cy="${y}" r="16"></circle><circle class="sfvt${on ? " on" : ""}" cx="${x}" cy="${y}" r="7"></circle></g>`;

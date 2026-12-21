@@ -52,7 +52,7 @@
     this._toast(`Vorlage „${P.n}“ übernommen`);
   }
   /* ---------- E3 · Schnellaktionen ---------- */
-  _hzQaOn() { return this._hzNew() && (this._cfg.layout.start || {}).qa === true; }
+  _hzQaOn() { return ((this._cfg.layout.start || {}).qa === true); }
   _hzQa() { this._tgxLoad(); const D = this._tgxD; return D && D.cfg && Array.isArray(D.cfg.quick) ? D.cfg.quick : []; }
   _hzQaName(q) { return q.name || (this._tgxD ? this._tgxDesc(q.act) : q.act.k); }
   _hzQaGroup(q) { const D = this._tgxD, a = D && D.actions.find((x) => x.k === q.act.k); return a ? a.g : ""; }

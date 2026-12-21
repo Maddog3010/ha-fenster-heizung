@@ -2,8 +2,9 @@
      Bausteine: Kopf mit Status-Chip, Kennzahlen-Reihe, Karte mit Kopf (.s2c), Kennzahl-Kachel (.s2kz), Zeile (.s2r).
      Die Seite nutzt die vorhandenen Datenfunktionen und Blöcke weiter (Reihenfolge, Ein- und Ausblenden bleiben).
      Aktiv nur in der Next-Version, per Schalter „Startseite: Neu / Klassisch“ umschaltbar. Keine Bubbles. */
-  _s2On() { const c = this._hzCfg(); return vnext(this._ver) && c.look !== "classic" && c.v2 !== "classic"; }
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
+  /* Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
+  _s2On() { return true; }
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
   _s2Kz(lbl, val, unit, sub, mod, z, tab, act) {
@@ -62,7 +63,7 @@
   }
   /* n29 (nur Handy): Doppelten Titel vermeiden. Steht oben im Modul ein Kopf mit Bild (Look J) mit dem Modulnamen, zeigt die Kopfleiste nur noch „Modul …“. */
   _nxKopfKurz(sr) {
-    if (!sr || !vnext(this._ver)) return;
+    if (!sr) return;
     try { if (!window.matchMedia("(max-width:600px)").matches) return; } catch (_) { return; }   /* nur am Handy, der Desktop bleibt wie bisher */
     const main = sr.getElementById("main"), b = main && main.querySelector(".bar .brand b"), mn = b && b.querySelector(".mn");
     const kopf = main && main.querySelector(".s2kopf.s2mod.s2j");   /* Modul-Kopf mit Bild, egal wie tief eingebettet (Modul 1 legt ihn in eigene Abschnitte) */

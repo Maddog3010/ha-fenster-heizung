@@ -3,7 +3,6 @@
      Monatsbericht: Bild im Browser aus der Szene und den Monatswerten (Modul 3 Statistik, Modul 1 Monat). Teilen nur auf Knopfdruck.
      Nichts verlässt Home Assistant – außer dem, was der Nutzer selbst teilt. */
   static S3_TIP = { dev: ["dishwasher", "#a78bfa"], win: ["windowOpen", "#38bdf8"], bat: ["battery", "#a78bfa"], heat: ["heater", "#fb923c"], base: ["plug", "#f87171"], car: ["car", "#34d399"] };
-  _s3Eur(v) { return `${num(v, 2)} €`; }
   /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend) ---- */
   _s3Load() {
     const now = Date.now();

@@ -12,14 +12,14 @@ def test_bausteine_und_einbindung():
     for fn in ("_s2On()", "_s2Chip(", "_s2Kz(", "_s2Kopf(", "_s2Energie("):
         assert fn in neu
     start = (PARTS / "12c-start.js").read_text(encoding="utf-8")
-    assert "this._s2On()" in start and "this._s2Kopf(hints)" in start and "this._s2Energie()" in start
-    assert 'a === "hzv2"' in start and 'v2: l.v2 === "classic"' in start
+    assert "this._s2Kopf(hints)" in start and "this._s2Energie()" in start
+    assert 'a === "hzv2"' not in start and 'a === "hzlook"' not in start   # N6.2a: Schalter „Klassisch“ und „wie bisher“ entfernt
 
 
 def test_nur_in_next_und_ohne_bubbles():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
-    assert "vnext(this._ver)" in neu
-    assert "!v2 && this._labOn" in (PARTS / "12c-start.js").read_text(encoding="utf-8")
+    assert "vnext(" not in neu   # N6.2a: gilt in jeder Version, nicht nur in Next
+    assert "_s2On() { return true; }" in neu   # Schnittstelle für die Addons
 
 
 def test_e_auto_zeile_nur_mit_modul_8():
@@ -36,13 +36,13 @@ def test_css_nutzt_theme_variablen_und_zwei_spalten():
 
 def test_anpassen_schlanker_in_neu():
     o = (PARTS / "12c2-start-optik.js").read_text(encoding="utf-8")
-    assert o.index("hzv2") < o.index('"hzlook"')  # Schalter steht oben
-    assert '!== "classic" && !this._s2On() ? `<div class="vrow"><span>Kopfbereich' in o
+    assert "hzv2" not in o and '"hzlook"' not in o   # N6.2a: keine Wahl „Klassisch“ / „wie bisher“ mehr
+    assert "<span>Kopfbereich" not in o              # gehörte nur zur klassischen Startseite
 
 
 def test_tablet_nutzt_neuen_kopf():
     tab = (PARTS / "12d2-tablet-geruest.js").read_text(encoding="utf-8")
-    assert "this._s2Kopf(vis, true)" in tab and '${this._s2On() ? "" : this._tm2Bubbles()}' in tab
+    assert "this._s2Kopf(vis, true)" in tab and "this._tm2Bubbles()" not in tab
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert '"tmgo" : "hzgo"' in neu  # im Tablet-Modus öffnen die Kennzahlen über die Tablet-Navigation
 
@@ -57,16 +57,14 @@ def test_modul_2_modulkopf_und_statische_kennzahl():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert "_s2Modkopf(" in neu and "mod == null" in neu  # Kennzahl ohne Ziel ist eine reine Anzeige
     ww = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
-    assert "if (this._s2On())" in ww and "this._s2Modkopf(\"Warmwasser\"" in ww
-    assert 'class="card hero mh a-ww wwh' in ww  # Karte mit Speicher-Grafik bleibt für „Klassisch“
+    assert "this._s2Modkopf(\"Warmwasser\"" in ww and "_s2On" not in ww
 
 
 def test_gemeinsames_modulbanner_im_neuen_stil():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert "_s2Hero(o, id)" in neu and "§(dev|soon|ok|warn|bad)" in neu
     ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
-    assert "if (this._s2On()) return this._s2Hero(" in ban
-    assert ban.index("_s2Hero(") < ban.index('class="card hero mh a-${id}')  # klassisches Banner bleibt dahinter
+    assert "return this._s2Hero(" in ban and "_s2On" not in ban
 
 
 def test_weihnachtsdesign_an_neuen_koepfen():
@@ -94,9 +92,8 @@ def test_kopfleiste_next_plakette_nur_in_next():
 def test_modul_3_und_8_modulkopf():
     en = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
     assert 'this._s2Modkopf("Energie"' in en and '"antippen: umschalten"' in en and '"enring"' in en
-    assert 'class="card hero mh hr a-en enh' in en  # klassischer Kopf bleibt für „Klassisch“
     ev = (PARTS / "10f-modul8-optik.js").read_text(encoding="utf-8")
-    assert "if (this._s2On() && !tab)" in ev and "this._s2Modkopf(name" in ev  # Tablet behält die Carport-Szene
+    assert "this._s2Modkopf(name" in ev and "_s2On" not in ev  # Tablet behält die Carport-Szene
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert "_s2Kz(lbl, val, unit, sub, mod, z, tab, act)" in neu
 
@@ -125,7 +122,7 @@ def test_weitere_koepfe_im_neuen_stil():
     for datei, kennung in [("12v-wetter-optik.js", '"wx")'), ("12t2-tarif.js", '"dt")'), ("12k2-sicherheit-optik.js", '"sf")'),
                            ("12s-solar.js", '"sp")'), ("11-modul4-geraetestrom.js", '"gs")'), ("05-modul1-fenster-heizung.js", '"fh")')]:
         t = (PARTS / datei).read_text(encoding="utf-8")
-        assert "this._s2On()" in t and "_s2Modkopf(" in t and kennung in t, datei
+        assert "_s2Modkopf(" in t and kennung in t and "_s2On" not in t, datei
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     for k in ("fh", "gs", "wx", "sf", "dt"):
         assert f"  {k}: [" in css
@@ -142,14 +139,14 @@ def test_addon_koepfe_im_neuen_stil():
 
 def test_modul_19_kopf_im_neuen_stil():
     f = (PARTS / "12h-fluss.js").read_text(encoding="utf-8")
-    assert "this._s2On && this._s2On() ? this._efxS2Kopf(" in f
+    assert "this._efxS2Kopf(" in f and "_s2On" not in f
     o = (PARTS / "12h2-fluss-optik.js").read_text(encoding="utf-8")
     assert "_efxS2Kopf(o)" in o and "_s2Modkopf(o.lbl" in o and '"ef")' in o and "_efxBar(mix)" in o
 
 
 def test_modul_0_kopf_im_neuen_stil():
     g = (PARTS / "12m3c-grundriss-szene.js").read_text(encoding="utf-8")
-    assert "this._s2On && this._s2On()" in g and '_s2Modkopf("Haus & Grundriss"' in g and '"gr")' in g
+    assert '_s2Modkopf("Haus & Grundriss"' in g and '"gr")' in g and "_s2On" not in g
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert "  gr: [" in css
 

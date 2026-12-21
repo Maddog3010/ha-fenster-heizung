@@ -11,12 +11,12 @@
   }
   /* Kleine Vorschau: so sieht das Tablet mit diesen Einstellungen aus */
   _tmxPreview(c) {
-    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight, nw = c.look !== "classic";
-    const rail = nw ? [items[0], ...this._tm2Rail(items)] : items.slice(0, land ? 7 : 5);
+    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight;
+    const rail = ([items[0], ...this._tm2Rail(items)]);
     const icons = rail.map((x) => `<i class="${x.id === this._tmHome() ? "on" : ""}">${ic(x.icon, 13)}</i>`).join("") + `<i>${ic("grid", 13)}</i>`;
     const home = items.find((x) => x.id === this._tmHome()) || items[0];
     const body = `<div class="tmxpb"><b>${esc(home.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(home) : home.name)}</b><span></span><span></span><span class="w"></span></div>`;
-    return `<div class="tmxpv ${land ? "land" : "port"} ${nw ? "nw" : "cl"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${nw && land ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
+    return `<div class="tmxpv ${land ? "land" : "port"} ${"nw"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${(land) ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
   }
   _tmxState(ent, onWord, offWord) {
     const s = ent && this._hass.states[ent]; if (!s) return ["", "–"];
@@ -53,13 +53,12 @@
         + (inT ? card("Jetzt", `<div class="tmxbtns"><button class="btn2" data-act="tmsleepnow">${ic("moon", 18)}Ruhemodus jetzt</button><button class="btn2" data-act="tmreload">${ic("refresh", 18)}Seite neu laden</button><button class="btn2" data-act="tmend"${dis}>${ic("close", 18)}Tablet-Modus beenden</button></div>`)
           : card("Start-Link", `<small class="tmxhint">Für Fully Kiosk (Start-URL) oder Kiosk Satellite: Dann startet das Tablet immer im Tablet-Modus.</small><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`));
     } else if (tab === "show") {
-      const look = (k, t, s) => `<button class="tmxlook ${c.look === k ? "sel" : ""}" data-act="tm2look" data-k="${k}" aria-pressed="${c.look === k}"${dis}><span class="tmxpv land ${k === "new" ? "nw" : "cl"} mini"><span class="${k === "new" ? "tmxpr" : "tmxpd"}">${"<i></i>".repeat(k === "new" ? 5 : 6)}</span><span class="tmxpb"><span></span><span></span></span></span><b>${t}</b><small>${s}</small></button>`;
       const rests = [["auto", "Auto"], ["clock", "Uhr"], ...[["en", "Energie"], ["ef", "Hausfluss"]].filter(([k]) => mods.some((x) => x.id === k) && (k !== "ef" || this._efxSp()))];
       const n = c.night || {}, wx = mods.some((x) => x.id === "wx");
-      body = card("Aufbau", `<div class="tmxlooks">${look("new", "Neu", "Leiste links, jede Seite ohne Scrollen")}${look("classic", "Wie bisher", "Leiste unten, Seiten scrollen")}</div>${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
+      body = card("Aufbau", `${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
         + card("Ruhemodus", row("moon", "Ruhemodus nach", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]), true)
-          + (this._tm2On() ? row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true) : "")
-          + (wx && this._tm2On() ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
+          + ((row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true)))
+          + (wx && true ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
           + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
         + (this._mxOk() ? card("Max-Cockpit", row("crown", "Im Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“", mxsw("dock")) + row("home", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel", mxsw("tile"))) : "")
         + card("Nachtruhe", row("moon", "Nachts dunkler", "Ruhebild gedimmt, Display-Licht (Kiosk Satellite) mit weniger Helligkeit", sw("tmnight", n.on, "Nachtruhe"))
@@ -67,10 +66,10 @@
     } else if (tab === "mods") {
       const rail = this._tm2Rail(items).map((x) => x.id), own = (c.rail || []).length > 0, hid = c.dock_hide || [];
       const chipR = (x) => { const i = rail.indexOf(x.id); return `<button class="tmxm ${i >= 0 ? "sel" : ""}" data-act="tm2rail" data-k="${x.id}" aria-pressed="${i >= 0}"${dis}>${i >= 0 ? `<em>${i + 1}</em>` : ic(x.icon, 16)}${esc(this._tm2Name(x))}</button>`; };
-      body = (this._tm2On() ? card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`) : "")
+      body = ((card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`)))
         + card("Musik · Modul 23", row("music", "Musik im Tablet", this._mdState().on.mk ? "An · nur im Tablet-Modus sichtbar, nicht in der normalen Ansicht" : "Aus · in Entwicklung (v0.1)", adm ? sw("tmmk", this._mdState().on.mk, "Musik im Tablet") : `<small class="tmxhint">nur Administratoren</small>`, true)
           + (adm && this._mdState().on.mk ? `<div class="tmxbtns"><button class="btn2" data-act="tmmkbe"${dis}>${ic("sliders", 16)}Musik-Backend öffnen</button></div>` : ""))
-        + card("Module anzeigen", `<small class="tmxhint">${this._tm2On() ? "Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“." : "Start ist immer dabei. Bei schmalen Bildschirmen steht der Rest unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
+        + card("Module anzeigen", `<small class="tmxhint">${"Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
     } else if (tab === "disp") {
       const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = this._tmScreens(c.screen);
       const moAll = motions.length ? motions : Object.keys(st).filter((e) => e.startsWith("binary_sensor."));

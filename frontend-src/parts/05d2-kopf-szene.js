@@ -34,7 +34,7 @@
     lo: [null, "#fbbf24", "#f472b6", `<path d="M8 46L12 18l12 12 8-18 8 18 12-12 4 28z"/><path d="M8 54h48"/><circle cx="32" cy="38" r="3"/>`],
     so: [null, "#f59e0b", "#fde68a", `<path d="M12 20h40l-4 36H16z"/><path d="M22 26v-8a10 10 0 0 1 20 0v8"/>`],
   };
-  _kdOn() { return vnext(this._ver) && !this._tmOn(); }
+  _kdOn() { return !this._tmOn(); }
   /* Welcher Bereich ist offen? Seit 2026.12.2n54 auch Einstellungen, Personen & Standort und Sponsor-Lounge */
   _kdKey() {
     if (this._blOn && this._blOn()) return null;

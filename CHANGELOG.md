@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.2a – Altcode: „Wie bisher“-Schalter entfernt (2026.12.3x51)
+- Entfernt: die Wahl „Wie bisher“ bzw. „Klassisch“ bei Startseite (Optik und Startseite klassisch), Solar, E-Auto-Wallbox, Hausfluss („Alte Symbole behalten“), Grundriss, Geräte („Karten wie bisher“), Energie („Kacheln“ und „Energiefluss wie bisher“) und Tablet-Aufbau („Leiste unten“). Wer einen dieser Schalter an hatte, sieht jetzt die neue Optik.
+- Die Funktionen hängen nicht mehr an der Next-Version (`vnext`): Modul-Rad, Kopf-Szene und neue Köpfe gelten in jeder Version, auch nach dem ersten Release. `vnext` bleibt nur für die Versionserkennung.
+- 59 Methoden gelöscht (Schalter-Abfragen und alles, was danach keinen Aufrufer mehr hatte); `_s2On()` bleibt als Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter).
+- Hausfluss: die Wahl „Bewegung auf den Linien“ heißt jetzt „Punkte“ / „Teilchen“.
+- Neu im Werkzeugkasten: `frontend-src/vereinfachen.mjs` faltet feste Bedingungen; `SW_COVER=<Datei>` beim Testlauf schreibt mit, welche Methoden laufen.
+- Größe: Methoden-Paket 4,08 → 4,00 MB (gepackt −23 KB), Start unverändert 0,32 MB. Die betroffenen Seiten sind vorher und nachher pixelgleich.
+
 ### N6.1c – Nachladen: Stile im Paket, Neuladen nach Update (2026.12.3x50)
 - Die Stile stehen jetzt im Methoden-Paket. `panel.js` bringt nur die 314 Regeln mit, die die Startseite braucht (`frontend-src/kern-stile.json`, ebenfalls von `kern_messen.py` gemessen). Sobald das Paket da ist, werden die Stile ergänzt. Die Startseite sieht vorher und nachher pixelgleich aus.
 - Neu: Findet eine offene Seite nach einem Update ihr altes Nachladepaket nicht mehr, lädt sie einmal von selbst neu (nie mitten in einer Eingabe).

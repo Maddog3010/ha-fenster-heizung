@@ -54,24 +54,16 @@
     if (this._tmSleep) { if (moved || newWarn) this._tmWake(); return; }
     if (newWarn && !this._modal) { this._tmView = "st"; this._tmLast = Date.now(); this._render(); return; }
     if (c.sleep && idle >= c.sleep * 60000) { this._tmSleep = true; this._modal = null; this._renderModal(); this._render(); return; }
-    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; this._tm2Unl = 0; this._loOpen = false; const full = this._tm2On() && (!!this._evWallFull || !!this._tm2AbFull) && !this._modal; if (full) this._tm2FullOff(); const paged = full || Object.values(this._tmPg || {}).some(Boolean) || Object.keys(this._tm2T || {}).length > 0; if (!this._modal) { this._tmPg = {}; this._tm2T = {}; } if ((this._tmV() !== this._tmHome() || paged) && !this._modal) { this._tmView = this._tmHome(); this._render(); } }
+    if (c.idle_home && idle >= c.idle_home * 60000 && !this._tmHomed) { this._tmHomed = true; this._tm2Unl = 0; this._loOpen = false; const full = ((!!this._evWallFull || !!this._tm2AbFull)) && !this._modal; if (full) this._tm2FullOff(); const paged = full || Object.values(this._tmPg || {}).some(Boolean) || Object.keys(this._tm2T || {}).length > 0; if (!this._modal) { this._tmPg = {}; this._tm2T = {}; } if ((this._tmV() !== this._tmHome() || paged) && !this._modal) { this._tmView = this._tmHome(); this._render(); } }
   }
   _tmV() { return this._tmView || this._tmHome(); }
   _tmItems() {
     const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
-    return [{ id: "st", name: "Start", icon: "home" }, ...(this._tm2On() && this._spnS().active ? [{ id: "lg", name: "Lounge", icon: "heart" }] : []), ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || x.id === "lg" || !hide.includes(x.id));
-  }
-  _tmDock() {
-    const all = this._tmItems(), w = window.innerWidth, max = w < 600 ? 4 : w < 1000 ? 5 : 7, v = this._tmV();
-    let vis = all, more = [];
-    if (all.length > max) { vis = all.slice(0, max - 1); more = all.slice(max - 1); const cur = more.find((x) => x.id === v); if (cur) { more = more.filter((x) => x !== cur); more.unshift(vis.pop()); vis.push(cur); } }
-    const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
-    return `<nav class="tmdock" aria-label="Module">${vis.map((x) => `<button class="tmdk ${v === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${ic(x.icon, 28)}<span>${esc(x.name)}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`).join("")}${more.length ? `<button class="tmdk" data-act="tmmore">${ic("sliders", 28)}<span>Mehr</span></button>` : ""}</nav>`;
+    return [{ id: "st", name: "Start", icon: "home" }, ...((this._spnS().active) ? [{ id: "lg", name: "Lounge", icon: "heart" }] : []), ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || x.id === "lg" || !hide.includes(x.id));
   }
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
-  _tmMx() { if (this._mxLoad) this._mxLoad(); return `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards ? this._mqCards() : ""}`; }
   _tmBody(id) {
-    if (id === "mx") return this._tm2On() ? this._tm2Mx() : this._tmMx();
+    if (id === "mx") return (this._tm2Mx());
     const m = this._mdList().find((x) => x.id === id);
     if (id === "st" || !m) return this._tmStart();
     if (id === "fh") return this._tmHeiz();
@@ -87,11 +79,7 @@
     return `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700">${esc(m.name)}</div>Dieses Modul gibt es im Tablet-Modus noch nicht.</div>`;
   }
   _tmStart() {
-    if (this._tm2On()) return this._tm2Start();
-    const hints = this._hzHints(), mods = this._mdList().filter((x) => x.id !== "st"), bubs = this._labOn("sb") ? this._hzBubs().replace(/data-act="hzbub"/g, 'data-act="tmbub"') : "";
-    const rows = hints.slice(0, 3).map((h) => `<div class="tmhint ${h.c || ""}"><span class="tmhi">${ic(ICONS[h.i] ? h.i : "info", 20)}</span><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join("");
-    if (this._hzNew()) { const vis = this._hzVis(hints), r2 = vis.slice(0, 3).map((h) => `<div class="tmhint ${h.c || ""}"><span class="tmhi">${ic(ICONS[h.i] ? h.i : "info", 20)}</span><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join(""); return this._hzWrap(`${this._mqStrip ? this._mqStrip() : ""}${this._hzTmAmp(vis)}${this._muTabCard && this._muOn() ? this._muTabCard() : ""}${this._hzQaRow(true)}${bubs}<div class="tmgrid">${this._hzMods().map((m) => this._hzTile(m).replace('data-act="hzgo"', 'data-act="tmgo"')).join("")}</div>${r2 ? `<div class="tmhints">${r2}</div>` : ""}`); }
-    return `${this._mqStrip ? this._mqStrip() : ""}${this._muTabCard && this._muOn() ? this._muTabCard() : ""}${bubs}<div class="tmgrid">${mods.map((m) => this._hzTile(m).replace('data-act="hzgo"', 'data-act="tmgo"')).join("")}</div>${rows ? `<div class="tmhints">${rows}</div>` : ""}`;
+    return this._tm2Start();
   }
   _tmRoom(r) {
     const st = this._hass.states, cl = (r.thermos || []).map((e) => st[e]).filter(Boolean), A = (cl[0] && cl[0].attributes) || {};
@@ -112,24 +100,17 @@
     const wall = this._tm2RestWall ? this._tm2RestWall() : ""; if (wall) return wall;
     const facts = ["wetter", "alarm", "personen", "muell"].map((id) => this._hzBubDef(id)).filter((x) => x && x.i).map((x) => `<div>${ic(x.i, 26)}<span>${esc(x.b)}${x.s ? ` · ${esc(x.s)}` : ""}</span></div>`).join("");
     const ef = this._efxSleep ? this._efxSleep() : "";
-    let sc = !ef && this._hzNew() ? this._hzTmSleep() : "";
-    if (sc && this._tm2On()) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
-    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${this._tm2On() ? " tm2r" : ""}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf">${this._tm2On() && this._hzNew() ? "" : facts}</div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
+    let sc = !ef && true ? this._hzTmSleep() : "";
+    if (sc && true) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
+    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${" tm2r"}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf"></div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
   }
   _tmRender() {
     const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" || (this._tmV() === "mx" && this._mxOk()) ? this._tmV() : "st", m = v === "mx" ? this._mxPseudo() : this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
     this._w = this.clientWidth; this._tmView = v;
     const al = this._mqAlarm ? this._mqAlarm() : null; if (al && !(Date.now() < (this._mqPlanTs || 0))) { sr.getElementById("main").innerHTML = this._mqAlarmHtml(al); return; }
     if (this._tmSleep) { sr.getElementById("main").innerHTML = this._tmSleepHtml(); return; }
-    if (this._tm2On()) { this._tm2Render(v, m); return; }
-    const sc = { auto: 1, large: 1.15, xl: 1.3 }[c.size] || 1, title = v === "st" ? this._hzGreet().split(" · ")[0] : esc(m ? m.name : ""), hints = v === "st" ? (this._hzNew() ? this._hzVis(this._hzHints()) : this._hzHints()).length : 0;
-    const sub = v === "st" ? (hints ? `${hints} ${hints === 1 ? "Hinweis" : "Hinweise"}` : "Alles in Ordnung") : esc(m ? m.tag || "" : "");
-    const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
-    sr.getElementById("main").innerHTML = `<div class="tmw"><header class="tmh"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div class="tmht"><b>${title}</b><span>${sub}</span></div>
-      <div class="tmclk"><span data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>
-      <button class="tmgear" data-act="tmlock" aria-label="${me.has_pin ? "Einstellungen (PIN)" : "Einstellungen"}">${ic(me.has_pin ? "lock" : "sliders", 22)}</button></header>
-      <div class="tmbody" style="zoom:${sc}">${this._tmBody(v)}</div>${this._tmDock()}</div>`;
-    const nb = sr.querySelector(".tmbody"); if (nb && keep) nb.scrollTop = keep;
+    this._tm2Render(v, m);
+return;
   }
   /* Hinweis und Knopf in der normalen Ansicht */
   _tmBtn() { return window.innerWidth >= 600 ? `<button class="pillbtn" data-act="tmopen" aria-label="Tablet-Modus">${ic("tablet", 16)}<span class="bl">Tablet-Modus</span></button>` : ""; }
@@ -247,7 +228,7 @@
         <div class="tmdots">${dots}</div><div class="tmerr" role="alert">${esc(m.err || "")}</div>
         <div class="tmkeys">${keys}<button class="z" data-act="tmpinx">Abbrechen</button><button data-act="tmkey" data-k="0" aria-label="0">0</button><button class="z" data-act="tmkey" data-k="back" aria-label="Löschen">⌫</button></div></div>`;
     }
-    if (m.type === "tmmore" && this._tm2On()) return this._tm2More();
+    if (m.type === "tmmore" && true) return this._tm2More();
     if (m.type === "tmmore") {
       const rest = this._tmItems();
       return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Weitere Module</b><span>Tablet-Modus</span></div>${close}</div>

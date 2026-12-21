@@ -2,7 +2,7 @@
      Kopf mit Lage-Satz, Bilanz (Heute erwartet, Heute bisher, Morgen, Treffsicherheit), Hauptbild: Kurve Prognose und Ertrag
      (Heute/Morgen). Details: Anlagen einzeln, „Wie gut war die Prognose?“. Seitenspalte: Startempfehlungen für Geräte,
      „Verbunden mit“. Einstellungen öffnen im Blatt. Anpassen- und Tablet-Modus bleiben bisherig. */
-  _n2SpAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !!(this._spNew && this._spNew()); }
+  _n2SpAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2SpPage(o) {
     const { S, C, day, adm, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="spxopen"` : "", lt = this.style.colorScheme === "light" ? " lt" : "";
     if (leer != null) {

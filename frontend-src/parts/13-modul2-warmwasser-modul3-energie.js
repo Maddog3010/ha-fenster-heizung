@@ -292,7 +292,7 @@
       <div class="chips"><span class="chip st ${st[2]}">${ic(st[0], 16)}${st[1]}</span>${sh != null ? `<span class="chip">${ic("shower", 16)}Reicht für ca. ${sh} ${sh === 1 ? "Dusche" : "Duschen"}</span>` : ""}${E.pump ? `<span class="chip">${ic("drop", 16)}Zirkulation ${pumpOn ? "läuft" : "aus"}</span>` : ""}${W.pv.on && pvNow != null ? `<span class="chip">${ic("bolt", 16)}PV-Überschuss ${wfmt(pvNow)}</span>` : ""}</div>
       ${adm ? `<div class="wwacts"><button class="wwa ${W.boost ? "on" : ""}" data-act="wwboost" ${hasGen || W.boost ? "" : "disabled"} title="${hasGen ? "" : "Kein Wärmeerzeuger gewählt"}">${ic("flame", 17)}<span>${W.boost ? "Aufheizen stoppen" : "Einmal aufheizen"}</span>${hasGen || W.boost ? "" : "<small>Kein Erzeuger gewählt</small>"}</button><button class="wwa ${W.circ5 ? "on" : ""}" data-act="wwcirc5" ${E.pump ? "" : "disabled"}>${ic("clock", 17)}<span>${W.circ5 ? "Zirkulation läuft 5 Min." : "Zirkulation 5 Min."}</span>${E.pump ? "" : "<small>Keine Pumpe gewählt</small>"}</button><button class="wwa ${W.away ? "on" : ""}" data-act="wwaway">${ic("suitcase", 17)}<span>${W.away ? "Abwesend: an" : "Abwesend"}</span></button></div>` : ""}</div>`;
     const wwActs = (() => { const i0 = hero.indexOf('<div class="wwacts">'); return i0 >= 0 ? hero.slice(i0, hero.length - 6) : ""; })();   /* next2 N4.6: Tasten für die Schablone */
-    if (this._s2On()) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Karte mit Speicher-Grafik */
+    {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Karte mit Speicher-Grafik */
       const zz = st[2] === "ok" ? "ok" : st[2] === "warn" ? "hint" : "mut", i0 = hero.indexOf('<div class="wwacts">'), acts = i0 >= 0 ? hero.slice(i0, hero.length - 6) : "";
       hero = this._s2Modkopf("Warmwasser", `Soll ${num(want, 0)} °C · ${W.size} Liter`, this._s2Chip(st[1], zz), [
         this._s2Kz("Oben im Speicher", t.top != null ? num(t.top, 1) : "–", "°C", st[1], null, st[2] === "ok" ? "g" : st[2] === "warn" ? "a" : ""),
@@ -675,16 +675,6 @@
       <g transform="translate(150,282)"><rect x="-44" y="-18" width="88" height="34" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="0" y="-3" class="fln">Heizung</text><text x="0" y="11" class="fls">${kw(heat)}</text></g>
       <g transform="translate(250,282)"><rect x="-44" y="-18" width="88" height="34" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="0" y="-3" class="fln">Warmwasser</text><text x="0" y="11" class="fls">${ww ? kw(ww) : "0 W"}</text></g></svg>`;
   }
-  /* Kleine Verlaufslinie je Kachel: 24 Stunden (Tag) oder die Abschnitte des Zeitraums */
-  _enSpark(f, c) {
-    const E = this._enState(); let v = [];
-    if (E.range === "day") { const s = this._enSamples() || [], h = Array(24).fill(0), k = Array(24).fill(0); s.forEach((x) => { const i = Math.min(23, Math.floor(x.t / 60)); h[i] += x[f]; k[i]++; }); v = h.map((x, i) => (k[i] ? x / k[i] : null)); }
-    else if (this._enH && this._enH.res) { const now = Date.now(); v = this._enBk().map((d) => (+d.d - (E.range === "year" ? 15 * 864e5 : 432e5) > now ? null : f === "house" ? Math.max(0, d.pv - d.exp + d.imp - d.bchg + d.bdis) : d[f])); }
-    const pts = v.map((x, i) => [i, x]).filter((p) => p[1] != null); if (pts.length < 2) return "";
-    const mx = Math.max(...pts.map((p) => p[1]), 1e-6), X = (i) => (i / Math.max(1, v.length - 1)) * 100, Y = (y) => 28 - (y / mx) * 24;
-    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
-    return `<svg class="tsp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${X(pts[pts.length - 1][0]).toFixed(1)} 30L${X(pts[0][0]).toFixed(1)} 30Z" fill="${c}" opacity=".14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
-  }
   _enChart() {
     const E = this._enState(), H = this._enH, key = E.range + ":" + (E.off || 0), hl = E.hl, op = (f) => (!hl || hl === f ? 1 : .25);
     if (!H || H.key !== key) return `<div class="mut sm" style="padding:30px 0;text-align:center">Verlauf wird geladen …</div>`;
@@ -699,7 +689,7 @@
       let g = ""; for (let w = 0, c = 0; w <= top && c < 12; w += sk, c++) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(w)}" y2="${Y(w)}" stroke="currentColor" opacity=".13"/><text x="${L - 6}" y="${Y(w) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${w / 1000}</text>`;
       for (const h of [0, 6, 12, 18, 24]) g += `<text x="${X(h * 60)}" y="${Ht - 8}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" font-size="11" fill="currentColor" opacity=".6">${String(h).padStart(2, "0")}:00</text>`;
       const z = () => 0, hasB = s.some((x) => x.bd > 5), fcp = fc.length > 1 ? `<path d="${fc.map((x, i) => `${i ? "L" : "M"}${X(x[0] * 60 + 30).toFixed(1)} ${Y(x[1] * 1000).toFixed(1)}`).join("")}" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4" opacity="${(.85 * op("pv")).toFixed(2)}"/>` : "";
-      this._enTipD = { k: "day", Wd, L, iw, s, pr: this._m3On() && H.off === 0 && !!this._m3Prices() };
+      this._enTipD = { k: "day", Wd, L, iw, s, pr: (H.off === 0) && !!this._m3Prices() };
       const band = this._enTipD.pr ? this._m3Band(L, iw, T + ih) : null, Hb = Ht + (band ? 24 : 0);
       if (band) g = g.split(`y="${Ht - 8}"`).join(`y="${Hb - 8}"`);
       return `<div class="enchw"><svg class="wwchart enchart" viewBox="0 0 ${Wd} ${Hb}" role="img" aria-label="Leistung"><text x="${L - 6}" y="${T - 10}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">kW</text>${g}${area(z, (x) => x.pv, "#fbbf24", .3, "pv")}${hasB ? area(z, (x) => x.bd, "#a78bfa", .55, "bat") : ""}${area((x) => x.bd, (x) => x.bd + x.imp, "#f87171", .55, "imp")}${line("pv", "#fbbf24", 1.6)}${E.ent.pv2 && s.some((x) => x.pvb > 0) ? line("pvb", "#fb923c", 1.2) : ""}${fcp}${line("house", "#2dd4bf", 2.4)}<line class="encur" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="currentColor" opacity="0"/>${band ? band.g : ""}</svg><div class="entt" hidden></div></div>${band ? band.l : ""}
@@ -707,7 +697,7 @@
     }
     const b = this._enBk(), now = Date.now(), yr = E.range === "year";
     const v = b.map((d) => { const house = Math.max(0, d.pv - d.exp + d.imp - d.bchg + d.bdis), sd = Math.min(house, Math.max(0, d.pv - d.exp - d.bchg)), bd = Math.min(Math.max(0, house - sd), d.bdis); return { ...d, house, sd, bd, g: Math.max(0, house - sd - bd), fut: +d.d - (yr ? 15 * 864e5 : 432e5) > now }; });
-    if (this._m3On()) { if (yr && this._m3CalOn) return this._m3Cal(); const pv0 = Math.max(0, ...v.filter((d) => !d.fut).map((d) => d.pv)); if (pv0 > 0) v.forEach((d) => { d.star = !d.fut && d.pv === pv0 && v.length > 7; }); return this._m3Bars(v, { Wd, Ht, L, R, T, ih }); }
+    { if (yr && this._m3CalOn) return this._m3Cal(); const pv0 = Math.max(0, ...v.filter((d) => !d.fut).map((d) => d.pv)); if (pv0 > 0) v.forEach((d) => { d.star = !d.fut && d.pv === pv0 && v.length > 7; }); return this._m3Bars(v, { Wd, Ht, L, R, T, ih }); }
     const up = Math.max(1, ...v.map((d) => d.sd + d.bd + d.g)), dn = Math.max(0, ...v.map((d) => d.exp)), stp = enStep(up + dn), topU = Math.ceil(up / stp) * stp, topD = dn > 0 ? Math.ceil(dn / stp) * stp : 0;
     const Y = (x) => T + ((topU - x) / (topU + topD)) * ih, gw = iw / v.length, bw = Math.max(3, Math.min(26, gw * .64));
     let s = ""; for (let x = -topD, c = 0; x <= topU && c < 14; x += stp, c++) s += `<line x1="${L}" x2="${Wd - R}" y1="${Y(x).toFixed(1)}" y2="${Y(x).toFixed(1)}" stroke="currentColor" opacity="${x === 0 ? .35 : .13}"/><text x="${L - 6}" y="${(Y(x) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${num(Math.abs(x), x % 1 ? 1 : 0)}</text>`;
@@ -761,18 +751,6 @@
     const W = svg.getBoundingClientRect().width, px = cx / D.Wd * W, tw = tt.offsetWidth || 180;
     tt.style.left = Math.max(0, Math.min(W - tw, px + (px + 14 + tw > W ? -tw - 14 : 14))) + "px";
   }
-  /* Kosten als Treppe: Netz, Vergütung, gesparter Bezug bis zur Bilanz */
-  _enWater(buy, sell, saved, net) {
-    const W = 440, H = 190, base = 112, mx = Math.max(0.01, buy, sell + saved, Math.abs(net)), k = 86 / mx, bw = 74, items = [["Netz", -buy, "#f87171", 0], ["Vergütung", sell, "#34d399", 0], ["Solar selbst", saved, "#fbbf24", sell], ["Bilanz", net, "#2dd4bf", 0]];
-    const eur = (v) => `${v >= 0 ? "+" : "−"}${num(Math.abs(v), 2)} €`;
-    let s = `<line x1="8" y1="${base}" x2="${W - 8}" y2="${base}" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>`;
-    items.forEach(([l, v, c, from], i) => {
-      const x = 18 + i * 104, y0 = base - from * k, h = Math.max(3, Math.abs(v) * k), y = v >= 0 ? y0 - h : y0;
-      s += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6" fill="${c}"${i === 3 && v < 0 ? ` fill-opacity=".55"` : ""}/>`;
-      s += `<text x="${x + bw / 2}" y="${(v >= 0 ? y - 6 : y + h + 15).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${eur(v)}</text><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${l}</text>`;
-    });
-    return `<svg class="enwf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kosten und Vorteil">${s}</svg>`;
-  }
   _enPage() {
     if (this._n2EnAn && this._n2EnAn()) return this._n2EnPage();   /* next2 N4.1: Energie in der Schablone */
     const E = this._enState(), adm = this._admin();
@@ -792,13 +770,13 @@
     const buy = ok ? eur(sum.imp, price) : 0, sell = ok ? eur(sum.exp, feed) : 0, saved = ok ? eur(self, price) : 0, net = sell + saved - buy, per = this._enLabel(P);
     const ringA = E.ring !== "now" && autarky != null, perW = isToday ? "heute" : "";
     const selfNow = n.pv > 20 ? Math.round(Math.min(100, Math.max(0, (n.pv - n.exp) / n.pv * 100))) : null;
-    const ring = this._m3On() ? this._m3Ring(ringA ? autarky : covered, ringA ? evq : selfNow, ringA, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt") : this._modRing(ringA ? autarky : covered, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt").replace('<div class="mring" aria-hidden="true"', `<div class="mring enrg" data-act="enring" role="button" tabindex="0" title="Tippen: ${ringA ? "gedeckt jetzt" : "Autarkie"}" aria-label="${ringA ? "Autarkie" : "Gedeckt jetzt"}, tippen zum Umschalten"`);
-    const pv0 = this._pv(), prC = this._m3On() ? this._m3Price() : pv0.price_mode === "entity" && pv0.price_sensor ? `<span class="chip enpr">${ic("bolt", 16)}Strom jetzt ${num(price, 1)} ct</span>` : "";
+    const ring = (this._m3Ring(ringA ? autarky : covered, ringA ? evq : selfNow, ringA, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt"));
+    const pv0 = this._pv(), prC = (this._m3Price());
     const scn = this._m3Scene(n);
-    let hero = `<div class="card hero mh hr a-en enh${this._m3On() ? " m3h0" : ""}${scn ? " m3x" : ""}">${scn || this._modLogo("en")}${ring}<div class="lbl">${ic("home", 16)}Hausverbrauch jetzt</div><div class="big">${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<small>${n.house >= 1000 ? "kW" : "W"}</small></div><div class="sub">${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt</div>
+    let hero = `<div class="card hero mh hr a-en enh${" m3h0"}${scn ? " m3x" : ""}">${scn || this._modLogo("en")}${ring}<div class="lbl">${ic("home", 16)}Hausverbrauch jetzt</div><div class="big">${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<small>${n.house >= 1000 ? "kW" : "W"}</small></div><div class="sub">${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt</div>
       ${ok ? `<div class="enbil">${esc(per)}: ${kwh(sum.pv)} kWh Solar · ${kwh(sum.house)} kWh verbraucht · <b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${num(Math.abs(net), 2)} € Bilanz</b></div>` : ""}
       <div class="chips"><span class="chip">${ic("sun", 16)}Solar ${wfmt(n.pv)}</span>${n.pvb != null && n.pvb >= 1 ? `<span class="chip">${ic("sun", 16)}davon ${esc(this._enPvNames()[1])} ${wfmt(n.pvb)}</span>` : ""}<span class="chip st ${n.exp > 20 ? "ok" : n.imp > 20 ? "warn" : ""}">${ic("bolt", 16)}${n.exp > 20 ? "Einspeisung " + wfmt(n.exp) : n.imp > 20 ? "Netzbezug " + wfmt(n.imp) : "Netz ausgeglichen"}</span>${n.hasBat ? `<span class="chip">${ic("energy", 16)}Batterie ${n.soc != null ? Math.round(n.soc) + " %" : ""}${n.bc > 20 ? " lädt" : n.dis > 20 ? " entlädt" : ""}</span>` : ""}${prC}${!ringA && autarky != null && isToday ? `<span class="chip st ok">${ic("check", 16)}Autarkie heute ${autarky} %</span>` : ""}</div></div>`;
-    if (this._s2On()) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen (Ring wird zur Kennzahl, Tippen schaltet wie bisher um) */
+    {   /* Next: Modulkopf aus den gemeinsamen Bausteinen (Ring wird zur Kennzahl, Tippen schaltet wie bisher um) */
       const ns = n.exp > 20 ? ["Einspeisung " + wfmt(n.exp), "ok"] : n.imp > 20 ? ["Netzbezug " + wfmt(n.imp), "hint"] : ["Netz ausgeglichen", "ok"];
       const big = `<div class="s2big"><b>${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<i>${n.house >= 1000 ? "kW" : "W"}</i></b></div>`;
       const kz = [
@@ -819,17 +797,19 @@
       ["exp", "upload", "Einspeisung", kwh(ok ? sum.exp : null), "#34d399", ok ? `${num(sell, 2)} € Vergütung` : "Keine Daten", ok ? cmp(sum.exp, pv && pv.exp, "none") : ""],
       ["house", "home", "Verbrauch", kwh(ok ? sum.house : null), "#2dd4bf", autarky != null ? `${autarky} % Autarkie` : "Keine Daten", ok ? cmp(sum.house, pv && pv.house, "down") : ""],
     ];
-    const m3 = this._m3On(), cmpP = (cur, old, good) => this._m3Cmp(cur, old, good, cmpOn);
-    if (m3) { tl[0][5] = [evq != null ? `${evq} % selbst genutzt` : sum && sum.nocnt ? "Sensor fehlt" : ok ? "" : "Keine Daten", ok && sum.pvb > 0.005 ? `davon ${esc(this._enPvNames()[1])} ${kwh(sum.pvb)}` : ""].filter(Boolean).join(" · "); tl[0][7] = { balk: !!(ok && sum.pvb > 0.005) }; [["pv", "up"], ["imp", "down"], ["exp", "none"], ["house", "down"]].forEach(([f, g], i) => { tl[i][6] = ok ? cmpP(sum[f], pv && pv[f], g) : ""; }); }
-    const tiles = m3 ? this._m3Tiles(tl, ok, E.hl) : `<div class="tiles entiles">${tl.map(([f, ico, lab, v, c, sub, cm]) => `<button class="tile entile${E.hl === f ? " sel" : ""}" style="--a:${c}" data-act="entile" data-k="${f}" aria-pressed="${E.hl === f}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}<small>kWh</small></div><div class="g">${sub}</div>${cm ? `<div class="g">${cm}</div>` : ""}${ok ? this._enSpark(f, c) : ""}</button>`).join("")}</div>`;
-    const F = this._m3FlowOn() ? this._m3Flow(n) : null;
+    const cmpP = (cur, old, good) => this._m3Cmp(cur, old, good, cmpOn);
+    tl[0][5] = [evq != null ? `${evq} % selbst genutzt` : sum && sum.nocnt ? "Sensor fehlt" : ok ? "" : "Keine Daten", ok && sum.pvb > 0.005 ? `davon ${esc(this._enPvNames()[1])} ${kwh(sum.pvb)}` : ""].filter(Boolean).join(" · ");
+tl[0][7] = { balk: !!(ok && sum.pvb > 0.005) };
+[["pv", "up"], ["imp", "down"], ["exp", "none"], ["house", "down"]].forEach(([f, g], i) => { tl[i][6] = ok ? cmpP(sum[f], pv && pv[f], g) : ""; });
+    const tiles = (this._m3Tiles(tl, ok, E.hl));
+    const F = (this._m3Flow(n));
     const flow = F ? `<div class="card m3fc"><h2>${ic("sun", 18)}Energiefluss jetzt${F.big}</h2>${F.svg}${F.det}</div>` : `<div class="card"><h2>${ic("sun", 18)}Energiefluss jetzt</h2>${this._enFlow(n)}</div>`;
-    const chart = `<div class="card"><h2>${ic("chart", 18)}${range === "day" ? `Leistung · ${esc(this._enLabel(P, true))}` : `${range === "year" && this._m3On() && this._m3CalOn ? "Solar-Kalender" : `Energie pro ${range === "year" ? "Monat" : "Tag"}`} · ${esc(per)}`}<button class="ibtn gear" style="margin-left:auto" data-act="enreload" aria-label="Aktualisieren">${ic("clock", 16)}</button></h2>${this._enChart()}${range === "day" ? "" : this._enNote()}</div>`;
+    const chart = `<div class="card"><h2>${ic("chart", 18)}${range === "day" ? `Leistung · ${esc(this._enLabel(P, true))}` : `${range === "year" && true && this._m3CalOn ? "Solar-Kalender" : `Energie pro ${range === "year" ? "Monat" : "Tag"}`} · ${esc(per)}`}<button class="ibtn gear" style="margin-left:auto" data-act="enreload" aria-label="Aktualisieren">${ic("clock", 16)}</button></h2>${this._enChart()}${range === "day" ? "" : this._enNote()}</div>`;
     // Verteilung (nur heute: Heizer und Heizstab liefern nur Tageswerte)
     const rooms = this._htrRooms(), heatK = rooms.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), heatPv = rooms.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
     const ws = this._mdState().ww, wwK = ws.ent.rod ? (this._wwMinutesOn(ws.ent.rod) || 0) / 60 * ws.pv.watt / 1000 : 0;
     let dist = "";
-    if (isToday && ok && this._m3On()) dist = this._m3Dist(sum.house, heatK, heatPv, wwK, price);
+    if (isToday && ok && true) dist = this._m3Dist(sum.house, heatK, heatPv, wwK, price);
     else if (isToday && ok) {
       const restK = Math.max(0, sum.house - heatK - wwK), tot = Math.max(0.01, heatK + wwK + restK), items = [["Heizung (Raumheizer)", heatK, "#f97316", "flame"], ["Warmwasser (Heizstab)", wwK, "#38bdf8", "drop"], ["Haushalt und Rest", restK, "#2dd4bf", "home"]];
       dist = `<div class="card"><h2>${ic("layers", 18)}Wohin der Strom heute geht</h2>
@@ -840,7 +820,7 @@
     // Kosten
     let cost = "";
     if (ok) {
-      cost = `<div class="card"><h2>${ic("total", 18)}Kosten und Vorteil · ${esc(per)}</h2>${this._m3On() ? this._m3Water(buy, sell, saved, net) : this._enWater(buy, sell, saved, net)}
+      cost = `<div class="card"><h2>${ic("total", 18)}Kosten und Vorteil · ${esc(per)}</h2>${this._m3Water(buy, sell, saved, net)}
         <div class="enrows"><div class="sum"><span>Ohne Solar hättest du gezahlt</span><b>${num(eur(sum.house, price), 2)} €</b></div><div class="sum"><span>Vorteil durch Solar</span><b class="pos">${num(sell + saved, 2)} €</b></div></div>
         <div class="mut sm" style="margin:8px 0 0">Preise aus Modul 1 → Allgemein: ${num(price, 1)} ct/kWh Bezug, ${num(feed, 1)} ct/kWh Einspeisung${pv0.price_mode === "sensor" ? " (aktueller Wert des Preissensors)" : ""}.</div></div>`;
     }
@@ -863,8 +843,8 @@
     const tipC = F ? this._m3Tips(n, { heat, ww, car: this._m3Car() }) : `<div class="card"><h2>${ic("info", 18)}Hinweise</h2>${tips.map(([ico, t, s]) => `<div class="dgs ${ico.endsWith("!") ? "warn" : "ok"}" style="grid-template-columns:28px 1fr">${ic(ico.replace("!", ""), 22)}<div><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div></div>`).join("")}</div>`;
     const o = (k, h) => h.replace('<div class="card', `<div style="order:${k}" class="card`);
     if (this._enTipX != null) Promise.resolve().then(() => this._enTipShow());
-    if (this._m3On()) Promise.resolve().then(() => this._m3Count());
-    return `${hero}${nav}${this._mpWrap("en", { kacheln: tiles, fluss: flow, verlauf: chart, verteilung: dist || "", kosten: cost || "", spar: this._m3On() && ok ? this._m3Pig() : "", heizung: heatC, hinweise: tipC, gas: this._gasCard() })}`;
+    Promise.resolve().then(() => this._m3Count());
+    return `${hero}${nav}${this._mpWrap("en", { kacheln: tiles, fluss: flow, verlauf: chart, verteilung: dist || "", kosten: cost || "", spar: (ok) ? this._m3Pig() : "", heizung: heatC, hinweise: tipC, gas: this._gasCard() })}`;
   }
   _enAct(a, b) {
     const E = this._enState(), k = b.dataset.k;

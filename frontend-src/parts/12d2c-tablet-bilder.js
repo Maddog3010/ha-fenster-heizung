@@ -1,6 +1,6 @@
   /* ================= Tablet-Modus · runde Bilder und Vollbild-Szenen (neue Optik) =================
      Zeichnungen aus TM2IMG (02c-tablet-bilder.js): runde Scheiben mit Ring, Vollbild-Hintergründe für Kacheln,
-     Szenen für die Summen und das Haus. Nur im Tablet-Modus mit neuer Optik (_tm2On), Handy und „wie bisher“ bleiben. */
+     Szenen für die Summen und das Haus. Nur im Tablet-Modus, das Handy bleibt unverändert. */
   _tm2Uid(s) { this._tm2Un = ((this._tm2Un || 0) + 1) % 1e6; return s.replace(/§/g, "q" + this._tm2Un); }
   /* Art einer Kachel aus Bild, Name und Art; null = keine Zeichnung, die Kachel bleibt wie sie ist */
   _tm2Art(n) {

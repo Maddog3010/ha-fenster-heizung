@@ -81,7 +81,7 @@
     const open = (S.open || []).length && (lv > 0 || tone === "soon") ? [`${S.open.length} ${S.open.length === 1 ? "Fenster" : "Fenster"} offen`] : [];
     const chips = [...done.slice(0, 2), ...(done.length > 2 ? [`+${done.length - 2} Aktionen`] : []), ...open];
     const pill = `<span class="wxlvp" style="--wc:${col}">${lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig"}</span>`;
-    if (this._s2On()) {   /* Next: neuer Stil */
+    {   /* Next: neuer Stil */
       const z = lv >= 3 ? "warn" : lv || tone === "soon" ? "hint" : "ok", all = [...chips];
       return this._s2Modkopf("Wetter & Warnungen", sub, this._s2Chip(lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig", z), [], all.length ? `<div class="s2pills">${all.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", `<div class="s2big sm"><b>${esc(head)}</b></div>`, "wx");
     }

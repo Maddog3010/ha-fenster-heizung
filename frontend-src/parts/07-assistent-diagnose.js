@@ -240,13 +240,6 @@
     if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { up("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst bleibt das Ventil stehen."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { up("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, age, s, lines: out, cur: a.current_temperature, tgt: a.temperature, act: a.hvac_action, rv };
   }
-  _valveChip(r) {
-    let w = null;
-    for (const e of r.thermos || []) { const i = this._vInfo(e); if (i.lvl === "ok") continue; const l = i.lines[0] || []; if (!w || (i.lvl === "bad" && w[0] !== "bad")) w = [i.lvl, l[1] || l[0] || "Ventil prüfen", l[0] || ""]; }
-    if (!w) return "";
-    const short = /Batterie/.test(w[2]) ? w[2].replace("Batterie ", "Batterie ").replace(/ \((\d+) %\)/, " $1 %") : /Nicht erreichbar/.test(w[2]) ? "Ventil offline" : /Reagiert/.test(w[2]) ? "Ventil reagiert nicht" : "Ventil prüfen";
-    return `<button class="achip ${w[0] === "bad" ? "red" : "amber"}" data-act="diag" data-k="valve" aria-label="Ventil-Diagnose öffnen">${ic("thermo", 12)}${esc(short)}</button>`;
-  }
   _wInfo(eid) {
     const s = (this._hass.states || {})[eid], cfg = this._vcfg(), now = Date.now(), out = [];
     if (!s) return { lvl: "bad", lines: [["bad", "Entität existiert nicht mehr", "Der Sensor wurde gelöscht oder umbenannt."]], bat: null, s: null };

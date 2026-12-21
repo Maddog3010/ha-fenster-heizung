@@ -3,7 +3,7 @@
      Steuerung: „Grundriss bearbeiten“ (öffnet den Baukasten – der bleibt eine Werkzeugseite). Details: Räume, Ebenen.
      Seitenspalte: „Verbunden mit“ und Hinweis, wenn jemand anderes den Plan bearbeitet. Einstellungen sowie Sichern & Einlesen
      öffnen im Blatt. Tablet-Modus, Baukasten und „Optik: wie bisher“ bleiben bisherig. */
-  _n2GrAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !this._grTv && !!(this._grLookNew && this._grLookNew()) && !(this._sfEd && this._sfEd.host === "gr"); }
+  _n2GrAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !this._grTv && !!(!this._grTv) && !(this._sfEd && this._sfEd.host === "gr"); }
   _n2GrPage(o) {
     const { css, P, D, st, rq, adm, uTxt, fls, items, card, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="grxopenset"` : "";
     if (leer != null) {   /* wird geladen, nicht erreichbar oder noch kein Plan: einfache Seite mit der bisherigen Karte */

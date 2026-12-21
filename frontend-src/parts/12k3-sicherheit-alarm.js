@@ -109,19 +109,6 @@
         <button class="sfok" data-act="sfxack" data-k="${al.length > 1 ? "" : esc(x.id)}">${al.length > 1 ? "Alle verstanden" : "Verstanden"}</button>
         <div class="sffc"><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Toast">Fehlalarm: Toast</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Dampf">Dampf</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Test">Test</button><a href="tel:112" class="sf112">${ic("alert", 15)} 112 anrufen</a><button data-act="sfxalgo">Grundriss</button></div></div></div>`;
   }
-  /* ---- Sponsor-Extra: Sicherheitsbericht (Alarme, Fehlalarme, ausgeschaltete Melder, Batterie-Prognose der letzten 90 Tage) */
-  _sfxBericht() {
-    const T = this._sfStat(), { C, l, S } = T, P = C.proto, now = Date.now(), cut = now - 90 * 864e5, fl = (id) => (C.plan.floors.find((f) => f.id === id) || {}).n || "";
-    const ev = (S.log || []).filter((x) => new Date(x.t).getTime() >= cut && (x.c === "alarm" || x.c === "ack" || /Verstanden|Fehlalarm|Ausgeschaltet|Eingeschaltet/.test(x.x)));
-    const fa = l.reduce((n, x) => n + (x.fa_n || 0), 0), al = ev.filter((x) => /^Alarm:/.test(x.x)).length;
-    const rows = l.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc([fl(x.floor), x.room || x.area].filter(Boolean).join(" · ") || "–")}</td><td>${x.paused ? "ausgeschaltet" + (x.paused.until ? " bis " + esc(this._sfDate(x.paused.until)) : "") : x.alarm ? "ALARM" : x.off ? "nicht erreichbar" : x.bat != null && x.bat < C.bat.pct ? "Batterie schwach" : "in Ordnung"}</td><td>${x.bat != null ? num(x.bat, 0) + " %" : "–"}</td><td>${x.bat_days != null ? "~ " + esc(this._sfDur(x.bat_days)) : "–"}</td><td>${esc(this._sfDate(x.tested || (S.test || {}).last))}</td><td>${x.fa_n || 0}${x.fa_why && x.fa_why.length ? " (" + esc([...new Set(x.fa_why)].join(", ")) + ")" : ""}</td></tr>`).join("");
-    const yr = new Date().getFullYear(), li = ev.slice(0, 40).map((x) => `<li>${esc(new Date(x.t).toLocaleDateString("de-DE"))} ${esc(new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))}: ${esc(x.x)}</li>`).join("");
-    return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Sicherheitsbericht ${yr}</title><style>body{font:14px/1.45 system-ui,sans-serif;margin:32px;color:#111}h1{font-size:22px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left;font-size:12.5px}th{background:#eee}.k{display:flex;gap:28px;margin:10px 0;flex-wrap:wrap}.k div{background:#f3f4f6;border-radius:10px;padding:8px 14px}.k b{display:block;font-size:20px}small{color:#555}</style></head><body><h1>Sicherheitsbericht Rauch- und Sicherheitsmelder</h1><small>${esc(P.name) || "Haushalt"}${P.addr ? " · " + esc(P.addr) : ""} · Zeitraum: letzte 90 Tage · erstellt am ${new Date().toLocaleDateString("de-DE")} mit Strom &amp; Wärme</small>
-      <div class="k"><div><b>${T.act.length}</b>Melder aktiv</div><div><b>${T.pa.length}</b>ausgeschaltet</div><div><b>${al}</b>Alarme</div><div><b>${fa}</b>Fehlalarme</div><div><b>${T.low.length}</b>Batterie schwach</div></div>
-      <table><thead><tr><th>Melder</th><th>Ort</th><th>Zustand</th><th>Batterie</th><th>Prognose</th><th>Zuletzt geprüft</th><th>Fehlalarme (90 Tage)</th></tr></thead><tbody>${rows || `<tr><td colspan="7">Keine Melder</td></tr>`}</tbody></table>
-      ${li ? `<b>Alarme, Quittierungen und Ausschalten</b><ul>${li}</ul>` : `<p>In den letzten 90 Tagen gab es keine Alarme.</p>`}
-      <small>Dieser Bericht ersetzt kein Prüfprotokoll nach Norm. Das Modul ersetzt keine zertifizierten Rauchmelder.</small></body></html>`;
-  }
   /* ---- PDF: Prüfprotokoll und Sicherheitsbericht als echte Datei (A4, Tabelle, Seitenzahl) mit dem PDF-Schreiber von Modul 8 */
   _sfxPdf(kind) {
     try {

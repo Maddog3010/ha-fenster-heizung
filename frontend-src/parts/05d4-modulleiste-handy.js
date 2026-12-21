@@ -3,7 +3,7 @@
      Darunter Reiter „★ Favoriten“, „Zuletzt“, „Alle N“ und die passende Leiste zum Wischen, unten das Wasserzeichen.
      „⋯“ öffnet eine Kachelfläche mit allen übrigen Kopf-Knöpfen (Einstellungen, Sponsor, Labs, Store, Support, E-Mail …).
      Nicht im Tablet-Modus und nicht, wenn „Leiste wie bisher“ gewählt ist. Es wird nichts geschaltet. */
-  _mrMob() { return vnext(this._ver) && !!this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
+  _mrMob() { return !!this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
   _mrTabGet(favN) { let t = ""; try { t = swLS.getItem("fh_mr_tab") || ""; } catch (_) { /* Speicher gesperrt */ } return ["fav", "rec", "all"].includes(t) ? t : favN ? "fav" : "all"; }
   _mrMobBar() {
     const all = this._mdList(), a = this._mdActive(), hid = this._mrHidden(), full = all.filter((m) => !m.start), list = full.filter((m) => !hid.includes(m.id) || m.id === a), ids = list.map((m) => m.id);

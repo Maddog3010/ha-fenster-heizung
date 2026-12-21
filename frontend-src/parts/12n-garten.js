@@ -5,8 +5,6 @@
     this._hass.callWS({ type: "fenster_heizung/garten_get" }).then((r) => { this._gaSaved = r || null; this._render(); }).catch(() => { this._gaSaved = null; });
   }
   _gaEls() { return this._gaDr ? this._gaDr.els : (this._gaSaved && this._gaSaved.els) || null; }
-  _gaR1(v) { return gaRd(v); }
-  _gaF(v) { return gaFm(v); }
   _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot && this._gaSaved.plot.pts ? gaPlotMk(this._gaSaved.plot.pts) : GA_PLOT0); }
   _gaPrefGet(k, d) { try { const v = window.swLS.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
   _gaPrefSet(k, v) { try { window.swLS.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }

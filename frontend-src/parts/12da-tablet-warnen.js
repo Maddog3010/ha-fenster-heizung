@@ -161,7 +161,7 @@
   }
   /* Ruhebild bei einer Warnung: große Wetter-Szene mit Lage und dem, was schon passiert ist */
   _tm2RestWxOn() {
-    if (!this._tm2On() || this._tmC().rest_wx === false || !this._mdState().on.wx || !this._tm2WxReady()) return false;
+    if ((this._tmC().rest_wx === false) || !this._mdState().on.wx || !this._tm2WxReady()) return false;
     const st = this._wxs().state || {}; return !!st.any;
   }
   _tm2RestWx() {
@@ -293,20 +293,20 @@
     return this._tm2MuCss() + (t === "cal" ? this._tm2MuCal(S) : t === "home" ? this._tm2MuHome(S) : this._tm2MuNow(S));
   }
   _tm2MuNow(S) {
-    const X = this._tm2MuSit(S), land = this._tm2Land(), rows = S.bins || [], nw = this._tm2On();
+    const X = this._tm2MuSit(S), land = this._tm2Land(), rows = S.bins || [];
     const turn = (() => { const nx = rows.find((x) => ["out", "today", "soon"].includes(x.state)), w = nx && (S.turn || []).find((q) => q.d === nx.next); return w ? `<span class="tm2chip">${ic("users", 16)}${esc(w.name)} ist dran</span>` : ""; })();
     const open = rows.filter((x) => ["out", "today"].includes(x.state)), back = rows.filter((x) => x.state === "back");
     const btn = X.btn === "out" ? `<button class="btn2 pri tm2mub" data-act="muxdoneall">${ic("check", 22)}${open.length > 1 ? "Alle stehen draußen" : "Steht draußen"}</button>` : X.btn === "back" ? `<button class="btn2 pri tm2mub" data-act="muxinall">${ic("check", 22)}${back.length > 1 ? "Alle wieder drin" : "Wieder drin"}</button>` : "";
     const skip = S.api_v >= 2 && open.length === 1 ? `<button class="btn2" data-act="muxskip" data-k="${esc(open[0].k)}">Diesmal nicht</button>` : "";
     const pics = X.show.slice(0, 3).map((x) => this._muImg(x.img, x.color, land ? 96 : 80)).join("") || this._gx("bin", land ? 96 : 80, {});
-    const top = `<div class="card tm2mut ${X.k}${nw ? " nw" : ""}">${nw ? this._tm2MuStreet(X.show.length ? X.show : rows.filter((x) => x.next).slice(0, 3)) : `<span class="tm2mupic">${pics}</span>`}<div class="tm2mutx"><span class="tm2wxk">${ic(X.k === "ok" ? "check" : "bin", 15)}${X.k === "ok" ? "Müllabfuhr" : X.k === "back" ? "Reinholen" : "Heute zu tun"}</span><b>${esc(X.t)}</b><small>${esc(X.s)}</small>${turn || S.snooze ? `<div class="tm2wxln">${turn}${S.snooze ? `<span class="tm2chip">${ic("clock", 16)}Erinnerung um ${esc(S.snooze_until)}</span>` : ""}</div>` : ""}</div>${btn || skip ? `<div class="tm2mubs">${btn}${skip}</div>` : ""}</div>`;
+    const top = `<div class="card tm2mut ${X.k}${" nw"}">${(this._tm2MuStreet(X.show.length ? X.show : rows.filter((x) => x.next).slice(0, 3)))}<div class="tm2mutx"><span class="tm2wxk">${ic(X.k === "ok" ? "check" : "bin", 15)}${X.k === "ok" ? "Müllabfuhr" : X.k === "back" ? "Reinholen" : "Heute zu tun"}</span><b>${esc(X.t)}</b><small>${esc(X.s)}</small>${turn || S.snooze ? `<div class="tm2wxln">${turn}${S.snooze ? `<span class="tm2chip">${ic("clock", 16)}Erinnerung um ${esc(S.snooze_until)}</span>` : ""}</div>` : ""}</div>${btn || skip ? `<div class="tm2mubs">${btn}${skip}</div>` : ""}</div>`;
     /* Alle Tonnen: quer eine Reihe, hochkant 2 × 3 */
     const per = land ? (window.innerWidth < 1150 ? 4 : 5) : 6, p = this._tm2Page("mubins", rows.length, per);
     const word = (x) => (x.state === "skip" ? "diesmal nicht" : x.state === "back" ? "reinholen" : x.state === "out" ? "raus!" : x.state === "today" ? "heute raus" : x.state === "soon" ? "morgen" : x.state === "done" ? "steht draußen" : x.state === "none" ? "kein Termin" : x.days <= 3 ? "bald" : "ok");
     const tile = (x) => {
       const tap = ["out", "today", "soon"].includes(x.state) ? "muxdone" : x.state === "done" ? "muxundo" : x.state === "back" ? "muxin" : x.state === "skip" ? "muxunskip" : "";
       const tag = tap ? `button data-act="${tap}" data-k="${esc(x.k)}"` : "div";
-      return `<${tag} class="tm2mub1${nw ? " gt" : ""} s-${x.state}" style="--c:${x.color}">${nw ? this._tm2MuTall(x.img, x.name, x.color) : this._muImg(x.img, x.color, land ? 72 : 64)}<b>${esc(x.name)}</b><em>${word(x)}</em><small>${x.next ? `${this._muDate(x.next)} · ${this._muWhen(x.days)}` : "kein Termin"}</small></${tag.split(" ")[0]}>`;
+      return `<${tag} class="tm2mub1${" gt"} s-${x.state}" style="--c:${x.color}">${this._tm2MuTall(x.img, x.name, x.color)}<b>${esc(x.name)}</b><em>${word(x)}</em><small>${x.next ? `${this._muDate(x.next)} · ${this._muWhen(x.days)}` : "kein Termin"}</small></${tag.split(" ")[0]}>`;
     };
     const cols = land ? Math.max(3, Math.min(per, rows.length)) : 2;
     return `<div class="tm2muo">${top}<div class="card tm2cc tm2mubc" data-sw="mubins"><div class="tm2sh"><span>${ic("trash", 18)}Alle Tonnen</span>${this._tm2Set("muxopen", "Einstellungen")}</div><div class="tm2mubg" style="--c:${cols};--r:${land ? 1 : 3}">${rows.slice(p.from, p.to).map(tile).join("")}</div>${this._tm2Pager("mubins", p, "Tonnen")}</div></div>`;
@@ -314,20 +314,20 @@
   _tm2MuCal(S) {
     const C = S.cfg, land = this._tm2Land(), rows = S.bins || [];
     let cal = this._muCal2 ? this._muCal2(S) : "";
-    if (this._tm2On()) cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
+    cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
     let side;
     if (C.turn && C.turn.on && (C.turn.people || []).length) {
       const P = C.turn.people, K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), T = (S.turn || []).slice(0, land ? 5 : 3);
-      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("users", 18)}Wer ist dran?</span><em>${C.turn.mode === "week" ? "wöchentlich" : "je Abholung"}</em></div><div class="tm2mul">${T.map((t) => { const i = P.findIndex((p) => p.pid === t.pid); return `<div class="tm2mur"><span class="muav" style="--h:${(i * 67) % 360}">${esc(String(t.name || "?").trim().slice(0, 1).toUpperCase())}</span><span class="t"><b>${esc(t.name)}${t.ovr ? " <small>(getauscht)</small>" : ""}</b><small>${this._muDate(t.d)} · ${t.kinds.map((k) => (K[k] ? esc(K[k].name) : k)).join(", ")}</small></span><span class="k">${t.kinds.map((k) => (K[k] ? (this._tm2On() ? this._tm2MuDisc(K[k].img, K[k].name, K[k].color, 30) : this._muImg(K[k].img, K[k].color, 26)) : "")).join("")}</span></div>`; }).join("") || `<small class="tm2note">Keine Abholungen in nächster Zeit.</small>`}</div>${this._tm2Set("muxopen", "Tauschen")}</div>`;
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("users", 18)}Wer ist dran?</span><em>${C.turn.mode === "week" ? "wöchentlich" : "je Abholung"}</em></div><div class="tm2mul">${T.map((t) => { const i = P.findIndex((p) => p.pid === t.pid); return `<div class="tm2mur"><span class="muav" style="--h:${(i * 67) % 360}">${esc(String(t.name || "?").trim().slice(0, 1).toUpperCase())}</span><span class="t"><b>${esc(t.name)}${t.ovr ? " <small>(getauscht)</small>" : ""}</b><small>${this._muDate(t.d)} · ${t.kinds.map((k) => (K[k] ? esc(K[k].name) : k)).join(", ")}</small></span><span class="k">${t.kinds.map((k) => (K[k] ? ((this._tm2MuDisc(K[k].img, K[k].name, K[k].color, 30))) : "")).join("")}</span></div>`; }).join("") || `<small class="tm2note">Keine Abholungen in nächster Zeit.</small>`}</div>${this._tm2Set("muxopen", "Tauschen")}</div>`;
     } else {
       const up = rows.filter((x) => x.next).slice(0, land ? 6 : 4);
-      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("clock", 18)}Nächste Abholungen</span></div><div class="tm2mul">${up.map((x) => `<div class="tm2mur">${this._tm2On() ? this._tm2MuDisc(x.img, x.name, x.color, 36) : this._muImg(x.img, x.color, 30)}<span class="t"><b>${esc(x.name)}</b><small>${this._muDate(x.next)}</small></span><em>${this._muWhen(x.days)}</em></div>`).join("")}</div></div>`;
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("clock", 18)}Nächste Abholungen</span></div><div class="tm2mul">${up.map((x) => `<div class="tm2mur">${this._tm2MuDisc(x.img, x.name, x.color, 36)}<span class="t"><b>${esc(x.name)}</b><small>${this._muDate(x.next)}</small></span><em>${this._muWhen(x.days)}</em></div>`).join("")}</div></div>`;
     }
     return `<div class="tm2muc"><div class="tm2mucal">${cal}</div>${side}</div>`;
   }
   _tm2MuHome(S) {
-    const C = S.cfg, land = this._tm2Land(), K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), Y = S.year, st = S.stats, nw = this._tm2On();
-    const dk = (kk) => (nw && kk ? this._tm2MuDisc(kk.img, kk.name, kk.color, 58) : ""), rest = Object.values(K).find((k) => /rest/i.test(k.name)) || Object.values(K)[0];
+    const C = S.cfg, land = this._tm2Land(), K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), Y = S.year, st = S.stats;
+    const dk = (kk) => ((kk) ? this._tm2MuDisc(kk.img, kk.name, kk.color, 58) : ""), rest = Object.values(K).find((k) => /rest/i.test(k.name)) || Object.values(K)[0];
     const tiles = [
       Y && Y.tot && Y.tot.rate != null ? this._tm2Tile4("Rausgestellt", `${Y.tot.rate} %`, "", "der Abholungen markiert", "#2dd4bf", dk(rest)) : this._tm2Tile4("Abholungen", Y && Y.tot ? String(Y.tot.plan) : "–", "", `im Jahr ${Y ? Y.year : ""}`, "#2dd4bf", dk(rest)),
       C.cost && C.cost.on && st ? this._tm2Tile4("Restmüll", `${st.done}/${st.total}`, "", "Leerungen bisher", "#78716c", dk(rest)) : this._tm2Tile4("Abfallarten", String(C.kinds.filter((k) => k.on).length), "", "im Kalender", "#78716c", dk(rest)),
@@ -335,13 +335,13 @@
       C.bags && C.bags.on ? this._tm2Tile4(K[C.bags.kind] && K[C.bags.kind].name === "Gelber Sack" ? "Gelbe Säcke" : "Säcke", S.bags == null ? "–" : String(S.bags), "übrig", S.bags != null && S.bags <= C.bags.warn ? "Zeit für eine neue Rolle" : "Vorrat", S.bags != null && S.bags <= C.bags.warn ? "#f59e0b" : "#eab308", dk(K[C.bags.kind])) : ""].filter(Boolean);
     const H = S.hist || [], per = land ? (window.innerHeight < 760 ? 4 : 6) : 4, ph = this._tm2Page("muhist", H.length, per);
     const how = { tipp: "per Tipp", tag: "per Tag", meldung: "aus der Meldung", auto: "erkannt" };
-    const hrow = (h) => { const k = K[h.k] || { name: h.k, img: "tonne", color: "#888" }, im = (z) => (nw ? this._tm2MuDisc(z.img, z.name, z.color, 34) : this._muImg(z.img, z.color, 28)), t = h.ts ? new Date(h.ts * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    const hrow = (h) => { const k = K[h.k] || { name: h.k, img: "tonne", color: "#888" }, im = (z) => ((this._tm2MuDisc(z.img, z.name, z.color, 34))), t = h.ts ? new Date(h.ts * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
       const [cls, w, s] = h.st === "out" ? ["ok", "draußen", `${t}${h.how ? " · " + (how[h.how] || h.how) : ""}${h.who ? " · " + h.who : ""}`] : h.st === "skip" ? ["sk", "ausgelassen", h.who || ""] : ["no", "nicht markiert", ""];
       return `<div class="tm2mur">${im(k)}<span class="t"><b>${esc(k.name)}</b><small>${this._muDate(h.d)}</small></span><span class="h ${cls}"><b>${w}</b><small>${esc(s)}</small></span></div>`; };
     const hist = S.api_v >= 2 ? `<div class="card tm2cc tm2muh" data-sw="muhist"><div class="tm2sh"><span>${ic("clock", 18)}Verlauf</span></div>${H.length ? `<div class="tm2mul" style="--n:${per}">${H.slice(ph.from, ph.to).map(hrow).join("")}</div>${this._tm2Pager("muhist", ph, "")}` : `<small class="tm2note">Ab jetzt wird jede Abholung festgehalten: draußen, ausgelassen, wann und wer.</small>`}</div>` : "";
     const YR = Y && (Y.rows || []).filter((r) => r.plan > 0), py = this._tm2Page("muyear", YR ? YR.length : 0, per);
     const yrow = (r) => { const k = { name: r.name, ...(K[r.k] || { img: "tonne", color: "#888" }) }, t = Math.max(1, r.plan), w = (n) => `${(n / t) * 100}%`, un = Math.max(0, r.past - r.tracked);
-      return `<div class="tm2mur">${nw ? this._tm2MuDisc(k.img, k.name, k.color, 34) : this._muImg(k.img, k.color, 28)}<span class="t"><b>${esc(r.name)}</b><small>${r.past} von ${r.plan} vorbei${r.skip ? ` · ${r.skip}× ausgelassen` : ""}</small></span><span class="muyb tm2muyb"><i class="o" style="width:${w(r.out)}"></i><i class="s" style="width:${w(r.skip)}"></i><i class="n" style="width:${w(r.none)}"></i><i class="u" style="width:${w(un)}"></i></span><em>${r.out}</em></div>`; };
+      return `<div class="tm2mur">${this._tm2MuDisc(k.img, k.name, k.color, 34)}<span class="t"><b>${esc(r.name)}</b><small>${r.past} von ${r.plan} vorbei${r.skip ? ` · ${r.skip}× ausgelassen` : ""}</small></span><span class="muyb tm2muyb"><i class="o" style="width:${w(r.out)}"></i><i class="s" style="width:${w(r.skip)}"></i><i class="n" style="width:${w(r.none)}"></i><i class="u" style="width:${w(un)}"></i></span><em>${r.out}</em></div>`; };
     const year = YR && YR.length ? `<div class="card tm2cc tm2muy" data-sw="muyear"><div class="tm2sh"><span>${ic("chart", 18)}Jahr ${Y.year}</span><span class="muleg"><span><u style="background:var(--teal)"></u>draußen</span><span><u style="background:var(--gray)"></u>ausgelassen</span><span><u style="background:var(--amber)"></u>ohne Angabe</span></span></div><div class="tm2mul" style="--n:${per}">${YR.slice(py.from, py.to).map(yrow).join("")}</div>${this._tm2Pager("muyear", py, "")}</div>` : "";
     if (!hist && !year) return `${tiles.length ? `<div class="tm2sums">${tiles.join("")}</div>` : ""}${this._tm2None("chart", "Noch kein Verlauf.", "Sobald die erste Abholung vorbei ist, stehen hier Verlauf und Jahresübersicht.")}`;
     return `${tiles.length ? `<div class="tm2sums${tiles.length === 3 ? " three" : tiles.length === 2 ? " two" : ""}">${tiles.join("")}</div>` : ""}<div class="tm2muhm${hist && year ? "" : " one"}">${hist}${year}</div>`;

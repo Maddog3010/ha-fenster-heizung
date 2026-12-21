@@ -8,8 +8,7 @@
               this._gxPct({ pv: .6, bat: .25, net: .15 })                   Prozentzeile unter dem Bild (Modul 4)
               this._gxRest(runs, minuten)             „noch ~ Min.“ erst ab 3 gelernten Läufen (Modul 4)
               this._gxAlt("waschmaschine")            alter Bildname (Modul 19, Modul 4, Raumsymbole) → neues Symbol
-     Schalter: Neue Optik „wie bisher“ (classic) und Modul 19 „Alte Symbole behalten“ (keep19) liest _gxCfg(). */
-  _gxCfg() { return this._gxSet || { classic: false, keep19: false }; }
+     Die Schalter „wie bisher“ (classic, keep19) sind mit N6.2a entfernt. */
   _gxLib() {
     const K = this.constructor;
     if (K._GX) return K._GX;
@@ -464,10 +463,8 @@
     const u = "gx" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_";
     return `<svg class="gx" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">${d.f((n) => u + n, o)}</svg>`;
   }
-  /* Neuer Name für einen alten Bild- oder Symbolnamen. Bei „wie bisher“ oder (für Modul 19) „Alte Symbole behalten“: null */
+  /* Neuer Name für einen alten Bild- oder Symbolnamen */
   _gxAlt(old, m19 = false) {
-    const c = this._gxCfg();
-    if (c.classic || (m19 && c.keep19)) return null;
     const X = this._gxLib();
     return X.L[old] ? old : X.A[old] || null;
   }

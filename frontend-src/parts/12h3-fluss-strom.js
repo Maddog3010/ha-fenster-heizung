@@ -362,5 +362,3 @@
     const rows = (n.group || []).map((e) => { const w = Math.abs(this._efxToW(e)); return `<button class="vrow efgm" data-act="efxmore" data-e="${esc(e)}"><span>${esc(this._wzName(e))}<small class="mut" style="display:block">${esc(e)}</small></span><b>${isNaN(w) ? "–" : this._efxFmtW(w)}</b></button>`; }).join("");
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(n.name)}</b><span>Gruppe · ${(n.group || []).length} Geräte · zusammen ${this._efxFmtW(Math.abs(this._efxNodeW(n)))}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${rows}</div>`;
   }
-  /* ---------------- W7 Sponsor-Abzeichen im Banner ---------------- */
-  _efxBadge() { const s = this._spnS(); return s.active && (!s.prefs || s.prefs.badge !== false) ? `<span class="efspb" title="Modul 19 ist ein Extra für Sponsoren">${ic("heart", 12)}${s.tier === "max" ? "Sponsor Max" : "Sponsor"}</span>` : ""; }

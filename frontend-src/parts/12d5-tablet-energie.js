@@ -42,7 +42,7 @@
     return `${this._tm2EnBar()}${tab === "hist" ? this._tm2EnHist() : this._tm2EnCost()}`;
   }
   _tm2EnNow(n) {
-    const V = this._tm2EnVals(), F = this._m3FlowOn() ? this._m3Flow(n, this._tm2On()) : null, big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
+    const V = this._tm2EnVals(), F = (this._m3Flow(n, true)), big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
     const gas = this._gasOn() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="gas">${ic("flame", 16)}Gas</button>` : "";
     const s = V.sum || {}, kw = (x) => this._tm2Kwh(V.ok ? x : null);
     const tiles = [
@@ -69,7 +69,7 @@
       this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok && prev ? cmp(s.imp, prev.imp) : "", "#f87171", this._tm2Disc("netz", "#f87171", null, 52)),
       this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok && prev ? cmp(s.house, prev.house) : "", "#2dd4bf", this._tm2House(52)),
       this._tm2Tile4("Autarkie", V.aut == null ? "–" : V.aut, "%", pa != null && V.aut != null ? `${V.aut >= pa ? "▲" : "▼"} ${Math.abs(V.aut - pa)} Punkte ${cl}` : "", "#a78bfa", this._tm2Disc("akku", "#a78bfa", V.aut == null ? null : V.aut, 52))].join("");
-    const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? (this._m3On() && this._m3CalOn ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
+    const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? ((this._m3CalOn) ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
     return `<div class="tm2stat tm2enh"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${title}</span></div><div class="tm2ch" data-tm2ch="en"></div></div><div class="tm2side4">${tiles}</div></div>`;
   }
   /* Diagramm aus der normalen Ansicht, in der Größe seines Platzes. Antippen zeigt die Werte, geblättert wird oben. */
@@ -87,7 +87,7 @@
     const V = this._tm2EnVals(), P = this._enPer(), today = this._enState().range === "day" && P.cur;
     if (!V.ok) return `<div class="card empty tm2none">${ic("total", 44)}<div>${V.sum ? "Für diesen Zeitraum gibt es keine Daten." : "Werte werden geladen …"}</div></div>`;
     const rm = this._collect(), dayK = rm.reduce((a, r) => a + (r.sc.day?.kwh || 0), 0), monK = rm.reduce((a, r) => a + (r.sc.month?.kwh || 0), 0);
-    const water = this._m3On() ? this._m3Water(V.buy, V.sell, V.saved, V.net) : this._enWater(V.buy, V.sell, V.saved, V.net);
+    const water = (this._m3Water(V.buy, V.sell, V.saved, V.net));
     const row = (g, label, value, sub, color) => `<div class="tm2use" style="--a:${color}">${g ? this._gx(g, 34, { on: true, lvl: 70 }) : ""}<span><b>${label}</b><small>${sub}</small></span><strong>${value}</strong></div>`;
     let right;
     if (today) {
@@ -102,8 +102,8 @@
         row("grid", "Autarkie", V.aut == null ? "–" : `${V.aut} %`, `${this._tm2Kwh(V.sum.imp)} kWh aus dem Netz`, "#a78bfa")].join("")}</div>
         <small class="tm2note">Die Aufteilung auf Heizung und Warmwasser gibt es nur für heute.</small>`;
     }
-    const pig = this._m3On() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>` : "";
-    const gain = V.net >= 0, net = this._tm2On() ? `<div class="tm2net ${gain ? "g" : "r"}"><span>Unterm Strich${today ? " heute" : ""}</span><b>${gain ? "+" : "−"}${num(Math.abs(V.net), 2)} €</b><small>${gain ? "Vorteil durch Solar und Einspeisung" : "Mehrkosten durch Netzbezug"}</small></div>` : "";
+    const pig = (`<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>`);
+    const gain = V.net >= 0, net = (`<div class="tm2net ${gain ? "g" : "r"}"><span>Unterm Strich${today ? " heute" : ""}</span><b>${gain ? "+" : "−"}${num(Math.abs(V.net), 2)} €</b><small>${gain ? "Vorteil durch Solar und Einspeisung" : "Mehrkosten durch Netzbezug"}</small></div>`);
     return `<div class="tm2cost"><div class="card tm2cc"><div class="tm2sh"><span>${ic("total", 18)}Kosten und Vorteil</span>${pig}</div>${net}<div class="tm2water">${water}</div>
       <small class="tm2note">${num(V.price, 1)} ct/kWh Bezug · ${num(V.feed, 1)} ct/kWh Einspeisung${rm.length ? ` · Wärme gespart: ${num(dayK, 1)} kWh heute, ${num(monK, 1)} kWh im Monat` : ""}</small></div><div class="card tm2cc">${right}</div></div>`;
   }

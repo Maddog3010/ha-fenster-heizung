@@ -4475,11 +4475,6 @@ CSS_N2H = `
       .catch(() => this._toast("Anwesenheit konnte nicht gespeichert werden"));
     return true;
   }
-  _savePresence() {
-    this._hass.callWS({ type: "fenster_heizung/set_presence", presence: this._cfg.presence })
-      .then((r) => { this._cfg.presence = r; this._render(); })
-      .catch(() => this._toast("Anwesenheit konnte nicht gespeichert werden"));
-  }
   _presenceCard() {
     const p = this._pres(), h = this._hass, adm = this._admin();
     const persons = this._ortPersons().filter((x) => !p.persons.length || p.persons.includes(x.id)), zn = this._ort().own ? this._ort().zone : null;
@@ -4699,11 +4694,6 @@ CSS_N2H = `
     let k = map[st[wid].state] || "cloudy"; if (k === "sunny" && night) k = "clear-night"; if (k === "clear-night" && !night) k = "sunny"; return k;
   }
   _heroSlot(mode) { return mode === "time" ? this._sunPhase() : mode === "season" ? this._season() : this._wxSlot(); }
-  _heroBg() {
-    const c = this._heroCfg(); if (c.mode === "standard") return "";
-    const slot = this._heroSlot(c.mode), own = c.own[c.mode + ":" + slot];
-    return own && /^data:image\//.test(own) ? `<div class="hbg hph" style="background-image:url('${esc(own)}')"></div>` : this._heroSvg(c.mode, slot, "h", this._sunPhase() === "night");
-  }
   _heroSvg(mode, slot, p, night) {
     night = !!night && mode === "weather" && slot !== "clear-night";
     let seed = 11; const R = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296, f = (n) => Math.round(n * 10) / 10;
@@ -5524,18 +5514,7 @@ CSS_N2H = `
     if (!prev || prev === "st" || prev === next) return;
     this._mrSet("fh_mr_recent", [prev, ...this._mrGet("fh_mr_recent", []).filter((x) => x !== prev)].slice(0, 6));
   }
-  _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
-  _mrMini(m) { return `<button class="mrm" data-act="mdgo" data-k="${esc(m.id)}" title="${esc(m.name)}">${this._mrDisc(m, 34)}<span>${esc(m.short)}</span></button>`; }
-  /* Meldungen rechts: die Hinweise der Startseite (_hzHints), wichtigste zuerst; zwei Rahmen, der Rest als „+ n weitere“ */
-  _mrMsgs(list) {
-    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
-    const col = { bad: ["#ff6b5e", "255,107,94"], wa: ["#ffb020", "255,176,32"], in: ["#4da3ff", "77,163,255"] };
-    const fr = (h) => { const [c, rgb] = col[h.c] || ["#3ddc97", "61,220,151"], m = h.mod && list.find((x) => x.id === h.mod), lab = h.src || (m ? m.short : "Hinweis");
-      return `<button class="mrmf" style="--c:${c};--rgb:${rgb}" data-act="mdgo" data-k="${esc(m ? m.id : "st")}" title="${esc(String(h.t || "").replace(/<[^>]*>/g, ""))}"><span class="mrml">${esc(lab)}</span><span class="mrmt">${h.t || ""}</span></button>`; };
-    if (!H.length) return `<div class="mrok"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#3ddc97" stroke-width="2"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles ok</div>`;
-    const more = H.length > 2 ? `<button class="mrmore" data-act="mdgo" data-k="st">+ ${H.length - 2} weitere<svg width="9" height="12" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 2 L8 7 L2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
-    return H.slice(0, 2).map(fr).join("") + more;
-  }
+  _mrOnBtn() { return !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
     return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
   }
@@ -5961,141 +5940,6 @@ CSS_N2H = `
     else return false;
     this._saveLayout(); this._render(); this._renderModal(); return true;
   }
-  /* Etagen aus den Gruppen: Namen mit Dach/OG oben, EG Mitte, Keller/UG unten; ohne Gruppen höchstens 4 Räume je Etage */
-  _hsFloors(rooms) {
-    const groups = (this._cfg.layout.groups || []).filter((g) => g && g.name), rank = (n, i) => {
-      n = n.toLowerCase();
-      return /dach|spitz/.test(n) ? 40 : /\bog\b|ober|1\. ?og|obergeschoss/.test(n) ? 30 : /\beg\b|erd|parterre/.test(n) ? 20 : /keller|\bug\b|\bkg\b|souterrain/.test(n) ? 10 : 25 - i * .01;
-    };
-    let floors;
-    if (groups.length) {
-      const used = new Set(groups.flatMap((g) => g.rooms || []));
-      floors = groups.map((g, i) => ({ n: g.name, r: rooms.filter((x) => (g.rooms || []).includes(x.id)), k: rank(g.name, i) })).filter((f) => f.r.length);
-      const rest = rooms.filter((x) => !used.has(x.id)); if (rest.length) floors.push({ n: "Weitere", r: rest, k: 15 });
-      floors.sort((a, b) => b.k - a.k);
-    } else {
-      const per = rooms.length <= 4 ? 4 : rooms.length <= 6 ? 3 : 4; floors = [];
-      for (let i = 0; i < rooms.length; i += per) floors.push({ n: "", r: rooms.slice(i, i + per) });
-      floors.reverse();
-    }
-    return floors.slice(0, 3);
-  }
-  /* Kleine Möbel-Silhouette je Raumtyp (unten im Raum), Breite ca. 24, Höhe ca. 14 */
-  _hsFur(type, x, y, sc) {
-    const P = {
-      wohnen: `<rect x="0" y="-9" width="24" height="9" rx="3"/><rect x="2" y="-14" width="20" height="6" rx="3"/><rect x="-1" y="-11" width="4" height="11" rx="2"/><rect x="21" y="-11" width="4" height="11" rx="2"/>`,
-      schlafen: `<rect x="0" y="-14" width="4" height="14" rx="1"/><rect x="0" y="-7" width="26" height="5" rx="2"/><rect x="5" y="-10" width="7" height="3" rx="1.5"/><rect x="24" y="-9" width="2" height="9"/>`,
-      bad: `<path d="M0 -8 h26 v2 q0 6 -6 6 h-14 q-6 0 -6 -6z"/><path d="M22 -8 v-5 h-3" fill="none" stroke="currentColor" stroke-width="1.5"/>`,
-      kind: `<rect x="8" y="-9" width="18" height="6" rx="2"/><rect x="8" y="-3" width="2" height="3"/><rect x="24" y="-3" width="2" height="3"/><rect x="0" y="-6" width="5" height="6"/><rect x="1" y="-11" width="4" height="5"/>`,
-      kueche: `<rect x="0" y="-10" width="26" height="10"/><rect x="-1" y="-11" width="28" height="2"/><path d="M8 -20 h10 l-2 5 h-6z"/>`,
-      buero: `<rect x="0" y="-10" width="24" height="2"/><rect x="1" y="-8" width="2" height="8"/><rect x="21" y="-8" width="2" height="8"/><rect x="8" y="-18" width="11" height="7" rx="1"/><rect x="12" y="-11" width="3" height="1.5"/>`,
-      flur: `<rect x="6" y="-20" width="18" height="20" rx="1"/><path d="M15 -20 v20" stroke="currentColor" stroke-width=".8" opacity=".5"/><circle cx="2" cy="-16" r="1.2"/><path d="M2 -15 l-2 8 h4z"/>`,
-      esszimmer: `<rect x="2" y="-9" width="22" height="2"/><rect x="4" y="-7" width="2" height="7"/><rect x="20" y="-7" width="2" height="7"/><path d="M-2 -12 v12 M28 -12 v12" stroke="currentColor" stroke-width="1.6"/>`,
-      wintergarten: `<path d="M8 0 h8 l-1 -6 h-6z"/><path d="M12 -6 q-8 -4 -7 -12 q5 4 7 12 q1 -10 7 -12 q1 8 -7 12"/>`,
-      hwr: `<rect x="0" y="-14" width="12" height="14" rx="1.5"/><rect x="14" y="-14" width="12" height="14" rx="1.5"/><circle cx="6" cy="-6" r="3.5" fill="#fff" opacity=".35"/><circle cx="20" cy="-6" r="3.5" fill="#fff" opacity=".35"/>`,
-      werkstatt: `<rect x="0" y="-10" width="26" height="2.5"/><rect x="1" y="-8" width="2" height="8"/><rect x="23" y="-8" width="2" height="8"/><rect x="16" y="-15" width="8" height="5" rx="1"/>`,
-      fitness: `<rect x="4" y="-8" width="18" height="2.5"/><rect x="6" y="-6" width="2" height="6"/><rect x="18" y="-6" width="2" height="6"/><rect x="0" y="-13" width="26" height="1.6"/><rect x="0" y="-15" width="3" height="6"/><rect x="23" y="-15" width="3" height="6"/>`,
-      dachboden: `<rect x="0" y="-8" width="10" height="8"/><rect x="11" y="-6" width="8" height="6"/><rect x="4" y="-14" width="8" height="6"/>`,
-      garage: `<path d="M0 -4 q0 -4 4 -5 l4 -1 q3 -5 9 -5 h4 q4 0 7 5 l2 1 q2 1 2 4 v2 h-32z"/><circle cx="7" cy="-1" r="2.6"/><circle cx="24" cy="-1" r="2.6"/>`,
-    };
-    const p = P[type] || P[type === "carport" ? "garage" : "wohnen"];
-    return `<g transform="translate(${x} ${y}) scale(${sc})" fill="currentColor">${p}</g>`;
-  }
-  _hsSvg(rooms) {
-    const NR = this._narrow || (this.clientWidth || 999) < 600;
-    const fl = this._hsFloors(rooms), sky = this._hsSky(), u = "hs" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_", q = (n) => u + n;
-    const S = rooms.map((r) => ({ r, s: this._rkState(r) })), byId = Object.fromEntries(S.map((x) => [x.r.id, x.s]));
-    const anyHeat = S.some((x) => x.s.heating), fset = new Set(rooms.map((r) => r.fuel || "erdgas")), fuel = fset.size === 1 ? [...fset][0] : "erdgas";
-    const pvOn = this._pvNow() != null, pvW = pvOn ? this._pvNow() : 0, night = sky.tod === "night";
-    const SK = this._hsSkyCols(sky.tod), HC = this._hsHouseCols(night);
-    const grey = sky.cloud && !night, wh = sky.frost || sky.snow;
-    const lg = (id, st, x2 = 0, y2 = 1) => `<linearGradient id="${q(id)}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`;
-    let d = `<defs>${lg("sk", [[0, grey && !this._hsx().S.c ? "#93a7bf" : SK[0]], [1, grey && !this._hsx().S.c ? "#dde5ee" : SK[1]]])}${lg("rf", [[0, HC.roof[0]], [1, HC.roof[1]]])}${lg("rf2", [[0, "#000", .0], [1, "#000", .28]])}
-      ${lg("wl", this._hsx().house === "klassisch" && night ? [[0, "#5b5146"], [1, "#433b33"]] : [[0, HC.wall[0]], [1, HC.wall[1]]], 1, 0)}${lg("hw", [[0, "#f97316", .9], [1, "#f97316", 0]], 0, 1)}
-      ${lg("gr", night ? [[0, wh ? "#c7d0dc" : "#1c3a28"], [1, wh ? "#9aa6b5" : "#132a1c"]] : [[0, wh ? "#ffffff" : "#5fd27e"], [1, wh ? "#dfe7f0" : "#2f9e57"]])}
-      ${lg("so", night ? [[0, "#2a211b"], [1, "#16110d"]] : [[0, "#7a5a40"], [1, "#4e3826"]])}${lg("kl", [[0, "#9ca3af"], [1, "#6b7280"]])}
-      ${lg("gl", night ? [[0, "#fde68a"], [1, "#f59e0b"]] : [[0, "#e0f2fe"], [1, "#7dd3fc"]], .6, 1)}
-      <radialGradient id="${q("sun")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7c2"/><stop offset=".55" stop-color="#fde68a"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
-      <pattern id="${q("tl")}" width="10" height="6" patternUnits="userSpaceOnUse"><path d="M0 5.5 h10 M5 0 v5.5" stroke="#5b1a17" stroke-width=".7" opacity=".55"/></pattern>
-      <pattern id="${q("br")}" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.6 h8 M4 0 v3.6" stroke="#5b1a17" stroke-width=".5" opacity=".6"/></pattern></defs>`;
-    d += this._hsSkyDraw(sky, q);
-    /* Garten: Baum, Büsche, Zaun, Laterne */
-    const X0 = 76, X1 = 284, top = 72, bot = 160, n = Math.max(1, fl.length), fh = (bot - top) / n;
-    d += `<rect x="-2" y="158" width="364" height="10" fill="url(#${q("gr")})"/>`;
-    d += `<rect x="30" y="118" width="6" height="42" rx="2" fill="${night ? "#3b2a1c" : "#7c4a24"}"/>` + [[33, 104, 20], [22, 116, 14], [46, 114, 14], [33, 92, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${wh ? (night ? "#9fb0c2" : "#e9eef5") : night ? "#1d4a2c" : "#2f9e57"}"/>`).join("") +
-      (wh ? "" : `<circle cx="27" cy="100" r="6" fill="${night ? "#255a36" : "#4ade80"}" opacity=".7"/>`);
-    d += [[60, 156, 9], [298, 156, 8], [312, 157, 6]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="${wh ? "#eef3f8" : night ? "#1d4a2c" : "#22a35a"}"/>`).join("");
-    d += `<g opacity=".9">${[318, 330, 342, 354].map((x) => `<rect x="${x}" y="142" width="3" height="18" fill="${night ? "#64748b" : "#f8fafc"}"/>`).join("")}<rect x="314" y="146" width="46" height="2.4" fill="${night ? "#64748b" : "#f8fafc"}"/><rect x="314" y="153" width="46" height="2.4" fill="${night ? "#64748b" : "#f8fafc"}"/></g>`;
-    d += `<rect x="302" y="122" width="2.4" height="38" fill="#334155"/><rect x="298" y="116" width="10" height="7" rx="2" fill="#334155"/><rect x="300" y="118" width="6" height="4" rx="1" fill="${night ? "#fde68a" : "#cbd5e1"}"/>${night ? `<circle cx="303" cy="120" r="12" fill="#fde68a" opacity=".22"/>` : ""}`;
-    /* Erdreich mit Keller */
-    d += `<rect y="166" width="360" height="34" fill="url(#${q("so")})"/>` + Array.from({ length: 16 }, (_, i) => `<ellipse cx="${(i * 53 + 11) % 360}" cy="${172 + (i * 7) % 24}" rx="${1.6 + (i % 3)}" ry="1.2" fill="#000" opacity=".18"/>`).join("");
-    d += `<rect x="${X0 + 6}" y="166" width="${X1 - X0 - 12}" height="30" fill="url(#${q("kl")})"/><rect x="${X0 + 10}" y="168" width="${X1 - X0 - 20}" height="26" fill="${night ? "#2b3038" : "#d6d3cd"}"/><rect x="${X0 + 10}" y="190" width="${X1 - X0 - 20}" height="4" fill="#8b8680"/>`;
-    /* Hauswand (Schnitt): außen Putz, Dämmung, Geschossdecken */
-    d += `<rect x="${X0 - 6}" y="${top}" width="${X1 - X0 + 12}" height="${bot - top}" fill="url(#${q("wl")})"/><rect x="${X0 - 3}" y="${top}" width="3" height="${bot - top}" fill="#fde68a" opacity=".55"/><rect x="${X1}" y="${top}" width="3" height="${bot - top}" fill="#fde68a" opacity=".55"/>`;
-    d += `<rect x="${X0 - 8}" y="${bot - 2}" width="${X1 - X0 + 16}" height="8" fill="#9ca3af"/>`;
-    /* Dach: Ziegel, Traufe, Dachrinne, First, Dachfenster, Schornstein, PV */
-    const RL = X0 - 22, RR = X1 + 22, RT = 16;
-    d += `<path d="M${RL} ${top + 2} L180 ${RT} L${RR} ${top + 2} Z" fill="url(#${q("rf")})"/><path d="M${RL} ${top + 2} L180 ${RT} L${RR} ${top + 2} Z" fill="url(#${q("tl")})"/><path d="M180 ${RT} L${RR} ${top + 2} L180 ${top + 2}Z" fill="url(#${q("rf2")})"/>`;
-    d += `<path d="M${RL - 2} ${top + 3} L180 ${RT - 2} L${RR + 2} ${top + 3}" fill="none" stroke="#4a1210" stroke-width="3" stroke-linejoin="round"/><rect x="${RL}" y="${top + 2}" width="${RR - RL}" height="4" fill="#3f3f46"/><rect x="${RL - 2}" y="${top + 5}" width="${RR - RL + 4}" height="2.4" rx="1.2" fill="#a1a1aa"/>`;
-    if (wh) d += `<path d="M${RL + 2} ${top} L180 ${RT + 1} L${RR - 2} ${top} L${RR - 12} ${top - 3} L180 ${RT + 6} L${RL + 12} ${top - 3}Z" fill="#f8fafc"/>`;
-    d += `<g transform="translate(128 46) rotate(${(-Math.atan2(top - RT, 180 - RL) * 180 / Math.PI).toFixed(1)})"><rect x="0" y="0" width="16" height="11" rx="1" fill="#475569"/><rect x="1.5" y="1.5" width="13" height="8" fill="url(#${q("gl")})"/></g>`;
-    d += `<rect x="240" y="24" width="14" height="30" fill="#8b2b22"/><rect x="240" y="24" width="14" height="30" fill="url(#${q("br")})"/><rect x="238" y="21" width="18" height="4" rx="1" fill="#57534e"/>` +
-      (anyHeat ? `<g class="hssm">${[0, 1, 2].map((i) => `<circle class="hssm${i}" cx="${247 + i * 3}" cy="${15 - i * 6}" r="${3.5 + i * 2}" fill="#e2e8f0" opacity=".55"/>`).join("")}</g>` : "");
-    if (pvOn) {
-      /* Solarfeld frontal auf der rechten Dachfläche (wie Startseite und Modul 3): unten 4, darüber 3 Module, links vom Schornstein */
-      const glow = pvW > 50 && !night, w = 15.5, h = 9.5;
-      const cells = [[186, 58.5], [203, 58.5], [220, 58.5], [237, 58.5], [177, 47.5], [194, 47.5], [211, 47.5]];
-      const pan = (x, y) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".9" fill="${glow ? "#2563eb" : "#1e3a8a"}" stroke="${night ? "#64748b" : "#e2e8f0"}" stroke-width=".8"/><path d="M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}" stroke="#93c5fd" stroke-width=".45" opacity=".7"/>` +
-        (glow ? `<path d="M${x + 1.8} ${y + 1.8} h3.5" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>` : "") + (wh ? `<rect x="${x - .4}" y="${y - .9}" width="${w + .8}" height="2.8" rx="1.3" fill="#f8fafc"/>` : "");
-      d += `<g><rect x="184.6" y="57" width="69.4" height="12.5" rx="1.3" fill="#0f172a" opacity=".3"/><rect x="175.6" y="46" width="52.4" height="12.5" rx="1.3" fill="#0f172a" opacity=".3"/>${cells.map(([x, y]) => pan(x, y)).join("")}` +
-        `${glow ? `<g class="hzpvg" opacity="0">${cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".9" fill="#fff"/>`).join("")}</g>` : ""}</g>`;
-    }
-
-    /* Räume je Etage */
-    fl.forEach((f, fi) => {
-      const y = top + fi * fh, many = f.r.length > 6, cw = (X1 - X0) / f.r.length;
-      f.r.forEach((r, i) => {
-        const s = byId[r.id], x = X0 + i * cw, c = s.col, t = s.cur, fs = Math.min(NR ? 11.5 : 9.5, fh * .24, cw * .19), nm = this._hsName(r), avail = cw - 9;
-        let fs2 = Math.min(NR ? 10 : 8.5, fh * .2, cw * .17); if (nm.length * fs2 * .57 > avail) fs2 = Math.max(NR ? 7 : 6.2, avail / (nm.length * .57));
-        const mx = Math.max(3, Math.floor(avail / (fs2 * .57))), label = many ? "" : esc(nm.length > mx ? nm.slice(0, mx - 1) + "…" : nm), ty = r.id.startsWith("ms_") ? "mess" : this._rkType(r);
-        d += `<g class="hsr" data-act="hsgo" data-id="${esc(r.id)}" style="cursor:pointer"><title>${esc(r.name)} · ${esc(s.lab)}${t != null ? " · " + num(t, 1) + " °C" : ""}</title>
-          <rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${fh - 2}" fill="${night ? "#3a3f4a" : "#f6efe2"}"/><rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${fh - 2}" fill="${c}" opacity="${s.k === "aus" ? .14 : night ? .34 : .3}"/>
-          <rect x="${x + 1}" y="${y + fh - 5}" width="${cw - 2}" height="3" fill="${night ? "#5b4636" : "#c8a27a"}"/>`;
-        if (!many) {
-          d += `<circle cx="${x + cw / 2}" cy="${y + 6}" r="${Math.min(9, cw * .2)}" fill="${c}" opacity="${s.k === "aus" ? 0 : .2}"/><path d="M${x + cw / 2} ${y + 1} v3" stroke="#64748b" stroke-width=".8"/><path d="M${x + cw / 2 - 3} ${y + 6} h6 l-1 -2 h-4z" fill="${s.k === "aus" ? "#94a3b8" : c}"/>`;
-          d += `<g style="color:${night ? "#0f172a" : "#334155"}" opacity=".42">${this._hsFur(ty, x + cw - 6 - 26 * Math.min(1, fh / 34, cw / 46), y + fh - 5, Math.min(1, fh / 34, cw / 46))}</g>`;
-          const wx = x + cw - 14, wy = y + fs2 + 8, op = s.open.length || s.tilt.length;
-          d += `<rect x="${wx - 1}" y="${wy - 1}" width="12" height="15" rx="1" fill="#f8fafc"/><rect x="${wx}" y="${wy}" width="10" height="13" fill="url(#${q("gl")})"/><path d="M${wx + 5} ${wy} v13 M${wx} ${wy + 6.5} h10" stroke="#f8fafc" stroke-width=".9"/><rect x="${wx - 2}" y="${wy + 13}" width="14" height="2" rx="1" fill="#cbd5e1"/>` +
-            (op ? `<path d="M${wx + 10} ${wy} l5 2 v11 l-5 1z" fill="#e0f2fe" stroke="#f8fafc" stroke-width="1"/><path class="hsaw" d="M${wx - 2} ${wy + 7} q-4 -3 -8 0 t-8 0" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>` : "");
-          if (s.here) { const px = x + cw * .64, py = y + fh - 5, ps = Math.min(1.25, fh / 32); d += `<g transform="translate(${px} ${py}) scale(${ps})"><circle cx="0" cy="-17" r="3.8" fill="#fcd9b6" stroke="#fff" stroke-width=".8"/><path d="M-5.5 -2 q0 -10.5 5.5 -10.5 q5.5 0 5.5 10.5z" fill="${c}" stroke="#fff" stroke-width=".8"/><rect x="-4" y="-2" width="3" height="2" fill="#334155"/><rect x="1" y="-2" width="3" height="2" fill="#334155"/></g>`; }
-          if (s.heating) d += `<g class="hshw">${[0, 1].map((k) => `<path class="hshw${k}" d="M${x + 6 + k * 6} ${y + fh - 7} q-2 -3 0 -6 q2 -3 0 -6" fill="none" stroke="url(#${q("hw")})" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</g>`;
-          const tt = t != null ? num(t, 1) + "°" : "–", pw = tt.length * fs * .58 + 7;
-          d += `<text x="${x + 5}" y="${y + 6 + fs2 + 3}" font-size="${fs2}" font-weight="650" fill="${night ? "#e2e8f0" : "#1f2933"}" font-family="system-ui,sans-serif">${label}</text>` +
-            `<rect x="${x + 4}" y="${y + fh - 9 - fs - 2}" width="${pw}" height="${fs + 5}" rx="${(fs + 5) / 2}" fill="#fff" opacity=".85"/><circle cx="${x + 4 + pw}" cy="${y + fh - 9 - fs / 2 + .5}" r="2.6" fill="${c}"/>` +
-            `<text x="${x + 8}" y="${y + fh - 9.5}" font-size="${fs}" font-weight="750" fill="#0f172a" font-family="system-ui,sans-serif">${tt}</text>`;
-        }
-        d += `</g>`;
-        if (i) d += `<rect x="${x - 1}" y="${y}" width="2" height="${fh}" fill="${night ? "#6b6258" : "#d8c9ae"}"/>`;
-      });
-      d += `<rect x="${X0 - 3}" y="${y + fh - 1.5}" width="${X1 - X0 + 6}" height="3" fill="#9ca3af"/>`;
-    });
-    if (!fl.length) d += `<text x="180" y="${(top + bot) / 2 + 4}" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui,sans-serif">noch keine Räume</text>`;
-    /* Keller: Wärmequelle und Leitungen */
-    const kx = X0 + 18, ky = 172, on = anyHeat;
-    const src = {
-      heizoel: () => `<rect x="${kx}" y="${ky + 2}" width="40" height="18" rx="8" fill="#94a3b8"/><rect x="${kx + 4}" y="${ky + 5}" width="32" height="3" rx="1.5" fill="#cbd5e1"/><rect x="${kx + 6}" y="${ky + 11}" width="${28 * .6}" height="5" rx="2" fill="#a16207" opacity=".75"/><text x="${kx + 20}" y="${ky + 25}" text-anchor="middle" font-size="5.5" fill="#e5e7eb" font-family="system-ui,sans-serif">Öltank</text>`,
-      pellets: () => `<path d="M${kx} ${ky + 1} h38 l-8 19 h-22z" fill="#a16207"/><text x="${kx + 19}" y="${ky + 12}" text-anchor="middle" font-size="5.5" fill="#fff" font-family="system-ui,sans-serif">Pellets</text>`,
-      fluessiggas: () => `<rect x="${kx}" y="${ky + 4}" width="40" height="15" rx="7.5" fill="#e2e8f0"/><text x="${kx + 20}" y="${ky + 14}" text-anchor="middle" font-size="5.5" fill="#334155" font-family="system-ui,sans-serif">Gas</text>`,
-      strom: () => `<rect x="${kx}" y="${ky + 1}" width="34" height="20" rx="3" fill="#e2e8f0"/><circle cx="${kx + 13}" cy="${ky + 11}" r="7" fill="#94a3b8"/><circle cx="${kx + 13}" cy="${ky + 11}" r="2.5" fill="#475569"/>`,
-      erdgas: () => `<path d="M${kx + 4} ${ky + 20} v-8 h10" fill="none" stroke="#facc15" stroke-width="2"/><rect x="${kx}" y="${ky + 14}" width="10" height="7" rx="1" fill="#facc15"/>`,
-    }[fuel] || (() => "");
-    d += src() + `<rect x="${kx + 50}" y="${ky - 2}" width="22" height="24" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6"/><rect x="${kx + 54}" y="${ky + 2}" width="14" height="5" rx="1" fill="#0f2a2e"/><circle cx="${kx + 57}" cy="${ky + 4.5}" r="1" fill="${on ? "#fb923c" : "#5eead4"}"/><circle cx="${kx + 61}" cy="${ky + 15}" r="4.5" fill="${on ? "#fb923c" : "#64748b"}"/>` +
-      (on ? `<path class="hsfl" d="M${kx + 61} ${ky + 18} q-3 -4 0 -8 q3 4 0 8z" fill="#fde047"/>` : "");
-    const pc = on ? "#fb923c" : "#94a3b8", px = X0 + 3.5;
-    d += `<path d="M${kx + 72} ${ky + 4} H${X1 + 1} V${top + 4}" fill="none" stroke="${pc}" stroke-width="1.8" opacity=".9"/><path d="M${kx + 72} ${ky + 9} H${X1 + 3.5} V${top + 4}" fill="none" stroke="${on ? "#60a5fa" : "#94a3b8"}" stroke-width="1.4" opacity=".75"/>` +
-      fl.map((f, fi) => `<path d="M${X1 + 1} ${top + fi * fh + fh - 8} h-5" stroke="${pc}" stroke-width="1.6"/>`).join("");
-    return { svg: `<svg viewBox="${NR ? "46 6 268 194" : "0 0 360 200"}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Haus-Szene">${d}</svg>`, key: [NR ? "n" : "w", this._hsx().house, this._hsx().sky, JSON.stringify(this._cfg.layout.short || {}), sky.tod, sky.w, sky.frost ? 1 : 0, pvOn ? (pvW > 50 ? 2 : 1) : 0, fuel, anyHeat ? 1 : 0, this._rkCfg().anim, fl.map((f) => f.r.map((r) => { const s = byId[r.id]; return r.id + ":" + s.k + (s.cur != null ? num(s.cur, 1) : "") + (s.heating ? "h" : "") + (s.here ? "p" : "") + (s.open.length || s.tilt.length ? "o" : "") + this._rkType(r); }).join(",")).join("/")].join("|") };
-  }
   /* Name in der Szene: eigener Kurzname, sonst ohne „-zimmer“/„-raum“ (Kinderzimmer → Kinder, Wohnzimmer → Wohnen) */
   _hsName(r) {
     const own = ((this._cfg.layout.short || {})[r.id] || "").trim(); if (own) return own;
@@ -6104,11 +5948,6 @@ CSS_N2H = `
     if (M[lc]) return M[lc];
     if (n.length > 8) { const m = n.match(/^(.{3,}?)(zimmer|raum)$/i); if (m) return m[1].replace(/[-\s]$/, ""); }
     return n;
-  }
-  _hsScene(rooms) {
-    if (!this._hsCfg().on) return "";
-    const x = this._hsSvg(rooms);
-    return `<div class="hs2" data-kk="${esc("hs|" + x.key)}" data-an="${this._rkCfg().anim}">${x.svg}</div>`;
   }
   _hsGo(id) {
     /* window.CSS.escape mit Ersatz für ältere WebViews */
@@ -6388,7 +6227,6 @@ CSS_N2H = `
      HD-Symbole an den Kacheln (Solar mit Balkon, Netzbezug, Einspeisung, Verbrauch), Kacheln 2.0 mit Verlauf als Fläche
      und Punkt „jetzt“, Vergleich als Plakette, Doppelring im Banner (außen Autarkie, innen Eigenverbrauch) und
      Preis-Skala relativ zum Tagesdurchschnitt. Schalter „Kacheln wie bisher“: layout.m3.old */
-  _m3On() { return !((this._cfg.layout.m3 || {}).old) && !this._gxCfg().classic; }
   /* HD-Symbol mit kleiner Richtungs-Plakette (Netzbezug ↓ rot, Einspeisung ↑ grün) */
   _m3Ic(f, o = {}) {
     const k = { pv: "pvRoof", imp: "grid", exp: "grid", house: "house" }[f] || "house", tag = f === "imp" ? ["↓", "#f87171"] : f === "exp" ? ["↑", "#34d399"] : null;
@@ -6441,9 +6279,7 @@ CSS_N2H = `
     return `<span class="chip enpr m3pr" title="Heute ${num(lo, 1)} bis ${num(hi, 1)} ct, Durchschnitt ${num(avg, 1)} ct">${ic("bolt", 16)}Strom jetzt ${num(cur, 1)} ct <b class="m3rel" style="background:${rel[1]}">${rel[0]}</b><span class="m3sc"><i style="left:${pos.toFixed(0)}%"></i></span></span>`;
   }
   _m3Look() {
-    const old = !!(this._cfg.layout.m3 || {}).old, fo = (this._cfg.layout.m3 || {}).flow === false;
-    return `<div class="vrow"><span>Kacheln wie bisher<small class="mut" style="display:block">An: Kacheln und Ring aus v1.2 statt HD-Symbolen, Verlauf als Fläche und Doppelring</small></span><button class="sw ${old ? "on" : ""}" data-act="m3old" aria-pressed="${old}" aria-label="Kacheln wie bisher"></button></div>
-      <div class="vrow"><span>Energiefluss wie bisher<small class="mut" style="display:block">An: Kreise mit Linien-Symbolen und Text-Hinweise statt HD-Plaketten, Auto und Hinweisen mit Knopf</small></span><button class="sw ${fo ? "on" : ""}" data-act="m3flow" aria-pressed="${fo}" aria-label="Energiefluss wie bisher"></button></div>${this._m3ScLook()}${this._m3PigLook()}${this._m3On() ? `<div class="lsec">${ic("sun", 15)}Bewegung</div>${this._animLook()}` : ""}`;
+    return `${this._m3ScLook()}${this._m3PigLook()}${`<div class="lsec">${ic("sun", 15)}Bewegung</div>${this._animLook()}`}`;
   }
   /* ================= Modul 3 · Neue Optik Stufe 2 (Konzept „Modul 3 – Neue Optik“): Energiefluss HD & Hinweise =================
      C1: Geräte als HD-Plaketten (gleiche Symbole wie Modul 19), Balkon als eigener kleiner Knoten, Batterie mit Füllstand
@@ -6451,7 +6287,6 @@ CSS_N2H = `
      Flüsse, inaktive Wege bleiben als feine graue Spur. Antippen eines Knotens zeigt die Werte im Zeitraum.
      H1: Hinweise mit Symbol, Farbleiste und Knopf zum passenden Modul (nur wenn das Modul an ist), dazu der günstigste Strom.
      Schalter „Energiefluss wie bisher“: layout.m3.flow = false */
-  _m3FlowOn() { return this._m3On() && (this._cfg.layout.m3 || {}).flow !== false; }
   _m3Has(id) { return this._mdList().some((m) => m.id === id); }
   /* Auto aus Modul 8: nur wenn das Modul an ist und die Wallbox erreichbar ist */
   _m3Car() {
@@ -6589,7 +6424,7 @@ CSS_N2H = `
      Bei vergangenen Zeiträumen oder Woche/Monat/Jahr zeigt sie die Summe (dicke Linie = viel Energie) mit „Σ“.
      I: Am Handy ein flacher Streifen ohne Werte an den Geräten; auf der Startseite eine Mini-Szene in „Energie jetzt“.
      Einstellungen (Anpassen → Aussehen): layout.m3 = { scene: false → Banner wie bisher, tags: false → keine Werte, car: false → Auto aus } */
-  _m3Sc() { const m = this._cfg.layout.m3 || {}; return { on: this._m3On() && m.scene !== false, tags: m.tags !== false, car: m.car !== false }; }
+  _m3Sc() { const m = this._cfg.layout.m3 || {}; return { on: (m.scene !== false), tags: m.tags !== false, car: m.car !== false }; }
   /* Werte für die Szene: live (jetzt) oder Summe im Zeitraum (Σ) */
   _m3ScVals(n) {
     const E = this._enState(), P = this._enPer(), live = E.range === "day" && P.cur, c = this._m3Sc(), car = c.car ? this._m3Car() : null;
@@ -6693,7 +6528,7 @@ CSS_N2H = `
     return `<div class="m3ss m3mini" data-kk="${esc("m3m|" + x.key)}" data-ks="1" data-an="${this._rkCfg().anim}">${x.svg}</div>`;
   }
   _m3ScLook() {
-    if (!this._m3On()) return "";
+    
     const c = this._m3Sc(), sw = (on, act, t, s) => `<div class="vrow"><span>${t}<small class="mut" style="display:block">${s}</small></span><button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${on}" aria-label="${t}"></button></div>`;
     return sw(c.on, "m3scene", "Energie-Szene im Banner", "Dein Haus mit Solar, Batterie, Netz und Auto statt Modul-Logo. Aus: Banner wie bisher.") +
       (c.on ? this._hsxLook() + sw(c.tags, "m3tags", "Werte an den Geräten", "Leistung direkt an Solar, Netz, Balkon, Batterie und Auto (am Handy immer ohne).") + (this._m3Has("ev") ? sw(c.car, "m3car", "Auto zeigen", "Auto und Wallbox aus Modul 8 in Szene und Energiefluss.") : "") : "");
@@ -6955,7 +6790,7 @@ CSS_N2H = `
     return `<span class="m3since"><select class="inp" data-f="enm3sinceM" aria-label="Monat der Inbetriebnahme"><option value="">Monat</option>${MN.map((n, i) => `<option value="${i + 1}"${mo === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select><select class="inp" data-f="enm3sinceY" aria-label="Jahr der Inbetriebnahme"><option value="">Jahr</option>${ys.map((k) => `<option value="${k}"${y === k ? " selected" : ""}>${k}</option>`).join("")}</select></span>`;
   }
   _m3PigLook() {
-    if (!this._m3On()) return "";
+    
     const m = this._cfg.layout.m3 || {}, cy = new Date().getFullYear(), y0 = m.since ? +m.since.slice(0, 4) : null;
     const BD = { 2014: 29.14, 2015: 28.7, 2016: 28.8, 2017: 29.28, 2018: 29.47, 2019: 30.46, 2020: 31.81, 2021: 32.16, 2022: 37.91, 2023: 45.73, 2024: 40.92, 2025: 39.6 };
     const D = this._m3PigD, first = D && D.mon ? Object.keys(D.mon).sort()[0] : null, preYears = y0 && first ? Array.from({ length: +first.slice(0, 4) - y0 + 1 }, (_, i) => y0 + i) : [];
@@ -7627,7 +7462,6 @@ CSS_N2H = `
     else if (a === "preset") { const ic2 = { ...(this._cfg.layout.icons || {}) }; delete ic2[m.id]; this._cfg.layout.icons = ic2; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "lfrk") { this._modal = { type: "lfrk", id: b.dataset.id, d: b.dataset.d }; this._renderModal(); }
     else if (a.startsWith("rk") && this._rkAct(a, b)) { /* Raumkarte 2.0 */ }
-    else if (a === "m3flow") { const L = this._cfg.layout; L.m3 = { ...(L.m3 || {}), flow: (L.m3 || {}).flow === false }; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "m3scene" || a === "m3tags" || a === "m3car") { const L = this._cfg.layout, k = { m3scene: "scene", m3tags: "tags", m3car: "car" }[a]; L.m3 = { ...(L.m3 || {}), [k]: (L.m3 || {})[k] === false }; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "m3cal") { this._m3CalOn = b.dataset.k === "1"; this._render(); }
     else if (a === "m3pigtab") { this._m3PigTab = b.dataset.k; this._render(); }
@@ -7635,7 +7469,6 @@ CSS_N2H = `
     else if (a === "m3rest") { this._m3RestOpen = !this._m3RestOpen; this._render(); }
     else if (a === "m3day") { const [y, mo, d] = b.dataset.k.split("-").map(Number), E = this._enState(), now = new Date(); E.range = "day"; E.off = Math.min(0, Math.round((new Date(y, mo - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)); this._enTipX = null; this._enSave(); this._render(); }
     else if (a === "m3fn") { this._m3Sel = this._m3Sel === b.dataset.k ? "" : b.dataset.k; this._render(); }
-    else if (a === "m3old") { const L = this._cfg.layout; L.m3 = { ...(L.m3 || {}), old: !(L.m3 || {}).old }; this._saveLayout(); this._render(); this._renderModal(); }
     else if (["hsgo", "hsoff", "hswx", "hsxh", "hsxs"].includes(a) && this._hsAct(a, b)) { /* Haus-Szene, Stile (W7) */ }
     else if (["gpfl", "gpmap", "gpset", "gpedit"].includes(a) && this._gpAct(a, b)) { /* Grundriss */ }
     else if (a.startsWith("grx") && this._grAct(a, b)) { /* Modul 0 · Haus & Grundriss */ }
@@ -8065,13 +7898,6 @@ CSS_N2H = `
     if (bat && bat.unknown) { up("warn"); out.push(["warn", "Batteriesensor meldet nichts", "Der gewählte Batterie-Sensor ist nicht erreichbar. Quelle prüfen."]); }
     if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { up("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst bleibt das Ventil stehen."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { up("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, age, s, lines: out, cur: a.current_temperature, tgt: a.temperature, act: a.hvac_action, rv };
-  }
-  _valveChip(r) {
-    let w = null;
-    for (const e of r.thermos || []) { const i = this._vInfo(e); if (i.lvl === "ok") continue; const l = i.lines[0] || []; if (!w || (i.lvl === "bad" && w[0] !== "bad")) w = [i.lvl, l[1] || l[0] || "Ventil prüfen", l[0] || ""]; }
-    if (!w) return "";
-    const short = /Batterie/.test(w[2]) ? w[2].replace("Batterie ", "Batterie ").replace(/ \((\d+) %\)/, " $1 %") : /Nicht erreichbar/.test(w[2]) ? "Ventil offline" : /Reagiert/.test(w[2]) ? "Ventil reagiert nicht" : "Ventil prüfen";
-    return `<button class="achip ${w[0] === "bad" ? "red" : "amber"}" data-act="diag" data-k="valve" aria-label="Ventil-Diagnose öffnen">${ic("thermo", 12)}${esc(short)}</button>`;
   }
   _wInfo(eid) {
     const s = (this._hass.states || {})[eid], cfg = this._vcfg(), now = Date.now(), out = [];
@@ -9187,9 +9013,9 @@ CSS_N2H = `
         .catch(() => this._toast("Wallbox-Einstellung konnte nicht gespeichert werden"));
     }, now ? 0 : 500);
   }
-  _igChip() { const s = this._wbSnap(); this._wbLoad(); return this._wbOn() ? (s.ok ? `<em class="sxc ok">${esc(this._wbNoCard() ? this._wbName() : "go-e")} verbunden</em>` : `<em class="sxc">Nicht erreichbar</em>`) : `<em class="sxc">Nicht verbunden</em>`; }
   /* ===== Store: Katalog aller Dienste, Startseite (A) und Detailseite (C) ===== */
   _sto0() { return this._sto || (this._sto = { q: "", c: "all" }); }
+  _stoCfg() { const t = (this._cfg && this._cfg.layout && this._cfg.layout.store) || {}; return { icon: t.icon !== false, tab: t.tab !== false }; }
   _hsOf(eid) {
     const H = this._hass, e = (H.entities || {})[eid]; if (!e) return null;
     const pl = String(e.platform || "").toLowerCase(), dev = e.device_id && H.devices ? H.devices[e.device_id] : null, man = String((dev && dev.manufacturer) || "").toLowerCase(), mod = String((dev && dev.model) || "").toLowerCase();
@@ -9503,7 +9329,6 @@ CSS_N2H = `
         <div class="lsec" style="margin-top:8px">${ic("bell", 15)}Senden an</div>
         ${svc.length ? `<div class="gschips">${svc.map((n) => `<button class="gsch ${N.to.includes(n) ? "sel" : ""}" data-act="wbxn" data-k="${esc(n)}" aria-pressed="${N.to.includes(n)}" ${adm ? "" : "disabled"}>${esc(n.replace("notify.", ""))}${((this._hass.services || {}).notify || {})[n.slice(7)] === undefined ? " (nicht gefunden)" : ""}</button>`).join("")}</div>` : `<div class="mut sm">Keine Benachrichtigungsdienste gefunden. Installiere die Home-Assistant-App auf dem Handy, dann erscheint sie hier.</div>`}` };
   }
-  _wbxQuickCard() { return `<div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${this._wbxParts().quick}</div>`; }
   _wbSecS() {
     if (!this._wbSecO) { let v = {}; try { v = JSON.parse(swLS.getItem("fh_wbsec") || "{}") || {}; } catch (e) { v = {}; } this._wbSecO = v && typeof v === "object" ? v : {}; }
     return this._wbSecO;
@@ -9692,7 +9517,7 @@ CSS_N2H = `
   }
   /* Ladestatistik: Balkendiagramm pro Tag, Anteil Sonne/Netz, Kosten */
   _wbStT() { if (this._wbTab === undefined && FH_CACHE.tab) this._wbTab = FH_CACHE.tab; /* Register bleibt nach dem Neuaufbau der Seite erhalten */
-    return this._wbTab === "veh" && this._evNew() ? "veh" : this._wbTab === "stat" ? "stat" : this._wbTab === "plan" ? "plan" : this._wbTab === "set" ? "set" : "laden"; }
+    return this._wbTab === "veh" && true ? "veh" : this._wbTab === "stat" ? "stat" : this._wbTab === "plan" ? "plan" : this._wbTab === "set" ? "set" : "laden"; }
   _wbTabs() {
     const t = this._wbStT(), b = (k, l, i) => `<button class="${t === k ? "sel" : ""}" data-act="wbtab" data-k="${k}" aria-pressed="${t === k}">${ic(i, 16)}${l}</button>`;
     return `<div class="wbtabs" role="tablist">${b("laden", "Laden", "energy")}${b("plan", "Planung", "sun")}${b("stat", "Ladestatistik", "chart")}${b("set", "Einstellungen", "sliders")}</div>`;
@@ -9758,7 +9583,7 @@ CSS_N2H = `
     if (a === "wbtab") { this._wbTab = k; FH_CACHE.tab = k; this._edit = false; }
     else if (a === "wbsec") { this._wbSecO = { ...this._wbSecS(), [k]: !this._wbSecS()[k] }; this._wbSecSave(); }
     else if (a === "wbsecall") { this._wbSecO = Object.fromEntries(["wb", "reg", "veh", "bat", "dim", "grd", "ntf", "look"].map((x) => [x, k === "1"])); this._wbSecSave(); }
-    else if (a === "wbgo" && k === "veh" && this._evNew()) this._wbTab = "veh";
+    else if (a === "wbgo" && k === "veh" && true) this._wbTab = "veh";
     else if (a === "wbgo") { this._wbTab = "set"; this._wbSecO = { ...this._wbSecS(), [k]: true }; this._wbSecSave(); }
     else if (a === "wbplan") this._wbSave({ planStrat: k });
     else if (a === "wbsrc") { this._wbSave({ planSrc: k }); }
@@ -9841,19 +9666,6 @@ CSS_N2H = `
   _evTitle(v) { const L = this._evLook(v); return v || (v === undefined && this._evVeh()) ? (L.name || "Fahrzeug") : ([L.brand === "Andere" ? "" : L.brand, L.model].filter(Boolean).join(" ") || "Fahrzeug & Wallbox"); }
   _evVehLine(x, soc) { const st = this._hass.states, E = x.ent || {}, ok = (e) => e && st[e]; return [soc != null ? `${E.soc ? "" : "≈ "}${num(soc, 0)} %${E.soc ? "" : " geschätzt"}` : E.soc ? (ok(E.soc) ? "Ladestand ohne Wert" : "Ladestand-Sensor fehlt") : "kein Ladestand-Sensor", x.cap ? `Akku ${num(x.cap, 1)} kWh` : "", E.odo && ok(E.odo) ? `${num(this._evNum(E.odo), 0)} km` : ""].filter(Boolean).map(esc).join(" · "); }
   _evThumb(x, w = 96) { const L = this._evLook(x); return `<svg viewBox="282 96 428 164" width="${w}" height="${Math.round(w * 0.383)}" aria-hidden="true">${this._evCarHD(L.body, L.color, { uid: "t" + x.id, port: false }).svg}</svg>`; }
-  /* Auto allein (für Fahrzeugliste und Bearbeiten): gleiche Formen und Farben wie die Szene */
-  _evCar(L, sfx, chg = false, night = false) {
-    const H = EV_SHAPES[L.body] || EV_SHAPES.limousine, C = EV_COLORS[L.color] || EV_COLORS.blue, [w1, w2] = H.wh, [px, py] = H.port, u = "evc" + String(sfx).replace(/[^a-z0-9]/gi, "");
-    const wh = (cx) => `<circle cx="${cx}" cy="217" r="41" fill="#07090d"/><circle cx="${cx}" cy="217" r="33" fill="#0b0d11"/><circle cx="${cx}" cy="217" r="23" fill="url(#${u}r)"/><circle cx="${cx}" cy="217" r="18" fill="#161a21"/>${Array.from({ length: 10 }, (_, k) => k * 36).map((a) => `<line x1="${(cx + 5 * Math.sin(a * Math.PI / 180)).toFixed(1)}" y1="${(217 - 5 * Math.cos(a * Math.PI / 180)).toFixed(1)}" x2="${(cx + 19 * Math.sin((a + 8) * Math.PI / 180)).toFixed(1)}" y2="${(217 - 19 * Math.cos((a + 8) * Math.PI / 180)).toFixed(1)}" stroke="url(#${u}r)" stroke-width="3" stroke-linecap="round"/>`).join("")}<circle cx="${cx}" cy="217" r="6" fill="#2b313b"/>`;
-    return `<defs><linearGradient id="${u}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[1]}"/><stop offset=".45" stop-color="${C[2]}"/><stop offset="1" stop-color="${C[3]}"/></linearGradient>
-      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3e52"/><stop offset="1" stop-color="#0a1018"/></linearGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5e9ef"/><stop offset=".5" stop-color="#9aa3b1"/><stop offset="1" stop-color="#d7dce4"/></linearGradient><clipPath id="${u}b"><path d="${H.body}"/></clipPath></defs>
-      <ellipse cx="${(H.rear + H.front) / 2}" cy="251" rx="${(H.front - H.rear) / 1.9}" ry="8" fill="#000" opacity=".4"/><path d="${H.body}" fill="url(#${u}p)"/>
-      <g clip-path="url(#${u}b)"><rect x="${H.rear}" y="${H.gb + 14}" width="420" height="50" fill="#000" opacity=".18"/><path d="M${H.rear} ${H.gt + 36} C420 ${H.gt + 28} 560 ${H.gt + 36} ${H.front} ${H.gt + 62}" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/><rect x="${H.rear}" y="224" width="420" height="16" fill="#10141b"/></g>
-      <path d="${H.glass}" fill="url(#${u}g)" stroke="#05070a" stroke-width="2"/><path d="M${H.pil - 3} ${H.gt - 2} L${H.pil + 1} ${H.gb + 1} L${H.pil + 5} ${H.gb + 1} L${H.pil + 3} ${H.gt - 2} Z" fill="${C[3]}"/>
-      <path d="M${H.front - 34} ${H.ly - 2} C${H.front - 18} ${H.ly - 2} ${H.front - 6} ${H.ly + 2} ${H.front} ${H.ly + 8} L${H.front} ${H.ly + 13} C${H.front - 10} ${H.ly + 8} ${H.front - 22} ${H.ly + 6} ${H.front - 34} ${H.ly + 6} Z" fill="${night ? "#fffbe6" : "#f8fbff"}"/>
-      <path d="M${H.tl[0]} ${H.tl[1] - 9} L${H.tl[0] + 8} ${H.tl[1] - 11} L${H.tl[0] + 8} ${H.tl[1] + 9} L${H.tl[0]} ${H.tl[1] + 11} Z" fill="#d6192a"/><path d="${H.body}" fill="none" stroke="${C[4]}" stroke-width="1.6"/>
-      <circle cx="${px}" cy="${py}" r="6" fill="#0d1426" stroke="#8aa0c8" stroke-width="1.5"/><circle cx="${px}" cy="${py}" r="3" fill="${chg ? "#22e06b" : "#9aa5b1"}"/>${wh(w1)}${wh(w2)}`;
-  }
   _evData() {
     const v = this._evVeh(), L = this._evState().ent, E = { ...L, ...(v ? { soc: (v.ent || {}).soc, odo: (v.ent || {}).odo, range: (v.ent || {}).range } : {}) }, st = this._hass.states, S = (e) => (e && st[e] ? String(st[e].state).toLowerCase() : "");
     const sn = this._wbSnap(), wb = this._wbOn() && sn.ok ? sn.info : null;
@@ -9942,7 +9754,7 @@ CSS_N2H = `
     const d = { soc, charging: false, plugged: false, power: null, veh: x };
     return `<div class="ov" data-act="wbrvdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
       <div class="sh"><div><b>${esc(x.name)}</b><span>Fahrzeug · Modul 8</span></div><button class="ibtn" data-act="wbrvdone" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="evprev">${this._evNew() ? this._evCarport(d, this._evNow(d), 760, 250, { sfx: "sh", sx: 760 - 610, s: 0.86 }) : this._evScene(d).replace(/(id="|url\(#)ev/g, "$1evm")}</div>
+      <div class="evprev">${(this._evCarport(d, this._evNow(d), 760, 250, { sfx: "sh", sx: 760 - 610, s: 0.86 }))}</div>
       <div class="mut sm" style="margin:8px 0 4px">Name</div><input class="otxt" type="text" maxlength="30" data-f="wbvn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name des Fahrzeugs">
       <div class="mut sm" style="margin:8px 0 4px">Marke (nur Beschriftung)</div><div class="gschips">${EV_BRANDS.map((b) => { const on = L.brand === b || (b === "Andere" && L.brand && !EV_BRANDS.includes(L.brand)); return `<button class="gsch ${on ? "sel" : ""}" data-act="wbrvbrand" data-v="${x.id}" data-k="${esc(b)}" aria-pressed="${on}">${esc(b)}</button>`; }).join("")}</div>
       ${L.brand && !EV_BRANDS.slice(0, -1).includes(L.brand) ? `<input class="otxt" type="text" maxlength="20" data-f="wbvb" data-v="${x.id}" value="${esc(L.brand === "Andere" ? "" : L.brand)}" placeholder="Eigene Marke" aria-label="Eigene Marke" style="margin-top:6px">` : ""}
@@ -9967,7 +9779,7 @@ CSS_N2H = `
   }
   _evPage() {
     const adm = this._admin(), d = this._evData();
-    if (d.any && this._evNew()) return this._evPageNew(d);
+    if (d.any && true) return this._evPageNew(d);
     if (!d.any) return `${this._betaBox("Wähle in den Einstellungen die Sensoren deines Fahrzeugs und der Wallbox.")}
       <div class="card empty">${ic("car", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch kein Fahrzeug eingerichtet</div>
       <div class="sm" style="max-width:460px;margin:0 auto 14px">Zeigt Ladestand, Reichweite und Kilometerstand. Die Wallbox ist abgebildet, das Ladekabel erscheint beim Anstecken und leuchtet beim Laden.</div>
@@ -10062,12 +9874,12 @@ CSS_N2H = `
       ${sec("wb", "energy", "Wallbox und Verbindung", `${esc(this._wbName())} · ${ha ? "über Home Assistant" : esc(c.ip)}${s.ok ? "" : " · nicht erreichbar"}`, `${kb && s.ok && i.blocked && !c.enabled ? `<div class="gst on" style="margin:0 0 8px;align-items:flex-start">${ic("alert", 15)}<span>Die KEBA ist gesperrt (Freigabe aus), die Laderegelung ist aber aus. Freigeben kannst du sie im Store unter „KEBA KeContact“ → „Verbindung testen“ → „Jetzt freigeben“, oder du schaltest die Regelung ein.</span></div>` : ""}<div class="lugrid">${tile("Gerät", esc(i.type || (ha ? "Wallbox" : kb ? "KEBA KeContact" : "go-e Charger")), esc(this._wbName()))}${ha ? tile("Anbindung", "Home Assistant", esc(c.wbx.plat || "eigene Auswahl")) : tile(kb ? "Anbindung" : "Adresse", kb ? "Direkt (UDP)" : esc(c.ip), kb ? `${esc(c.ip)} · ${s.ok ? "erreichbar" : "nicht erreichbar"}` : s.ok ? "erreichbar" : "nicht erreichbar")}${kb ? tile("Steuerung", "Freigabe + Strom", s.ok ? `Freigabe ${i.ena_user === 1 ? "an" : "aus"}${i.ama ? " · bis " + i.ama + " A" : ""}` : "–") : ha ? tile("Steuerung", i.ctrl === false ? "nur Anzeige" : "Schalter" + ((c.wbx.ent || {}).current ? " + Strom" : "") + ((c.wbx.ent || {}).phase ? " + Phasen" : ""), i.ctrl === false ? "keine Schalter-Entität" : "über die Integration") : tile("Firmware", esc(i.fw || "–"), i.serial ? "Seriennr. " + esc(i.serial) : "–")}${tile("Gesamt geladen", i.total_wh != null ? num(i.total_wh / 1000, 0) + " kWh" : "–", "seit Inbetriebnahme")}</div>
         <div class="mut sm" style="margin:8px 0">Die Verbindung zur Wallbox richtest du im Store ein (go-e oder KEBA direkt, „Andere Wallbox“ über Home Assistant), dort auch Tibber.</div><div style="display:flex;gap:8px;flex-wrap:wrap">${adm ? `${ha || kb ? "" : `<button class="btn2" data-act="wbtest" ${this._wbTest && this._wbTest.busy ? "disabled" : ""}>${ic("check", 16)} Verbindung testen</button>`}<button class="btn2" data-act="${ha ? "igwbha" : kb ? "igkeba" : "igopen"}">${ic("tools", 16)} ${ha ? "Entitäten ändern" : kb ? "Verbindung testen / ändern" : "Verbindung ändern"}</button>` : ""}<button class="btn2" data-act="igwbinfo">${ic("info", 16)} Welche Wallboxen gehen?</button></div>${this._wbTest && !this._wbTest.busy ? `<div class="gst ${this._wbTest.ok ? "" : "on"}" style="margin-top:8px">${ic(this._wbTest.ok ? "check" : "info", 15)}<span>${this._wbTest.ok ? `Verbindung steht: ${esc(this._wbTest.type || "go-e Charger")}, Firmware ${esc(this._wbTest.fw || "–")}.` : esc(this._wbTest.error || "Keine Antwort")}</span></div>` : ""}`, !s.ok)}
       ${sec("reg", "sliders", "Laderegelung", `${c.minA} bis ${c.maxA} A · Phasen ${c.ph === "auto" ? "automatisch" : c.ph} · Limit ${c.limit} %`, regBody)}
-      ${this._evNew() ? `<div class="card ocard wsec"><button data-act="wbtab" data-k="veh">${ic("car", 20)}<span class="wst"><b>Fahrzeuge${ha ? "" : " und Karten"}</b><span>${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"} · eigenes Register „Fahrzeuge“</span></span><span class="wch" style="transform:rotate(-90deg)">${ic("chev", 18)}</span></button></div>` : ha ? sec("veh", "car", "Fahrzeuge", `${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"}${c.defVeh ? " · hier lädt " + esc((c.vehicles.find((x) => x.id === c.defVeh) || {}).name || "") : ""}`, this._rfCard(true), !nv || !c.defVeh) : sec("veh", "car", "Fahrzeuge und Karten", `${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"} · ${nc} ${nc === 1 ? "Karte" : "Karten"}${c.lock ? " · nur mit Karte" : ""}`, this._rfCard(true), !nv || c.vehicles.some((x) => !x.ids.length))}
+      ${`<div class="card ocard wsec"><button data-act="wbtab" data-k="veh">${ic("car", 20)}<span class="wst"><b>Fahrzeuge${ha ? "" : " und Karten"}</b><span>${nv} ${nv === 1 ? "Fahrzeug" : "Fahrzeuge"} · eigenes Register „Fahrzeuge“</span></span><span class="wch" style="transform:rotate(-90deg)">${ic("chev", 18)}</span></button></div>`}
       ${sec("bat", "home", "Hausbatterie und Strompreis", `${c.batProtect !== false ? "Akku geschützt" : "Akku nicht geschützt"}${c.carFirst ? " · Auto zuerst" : ""} · Batterie ${c.batOn ? "zuerst bis " + c.batSoc + " %" : "egal"} · Preisgrenze ${c.priceOn ? c.priceMax + " ct" : "aus"} · Sperre ${c.priceLock ? "über " + c.priceLockMax + " ct" : "aus"}`, batBody)}
       ${sec("dim", "bolt", "§ 14a – Dimmen durch den Netzbetreiber", c.dim && c.dim.on ? `An · ${num(c.dim.kw, 1)} kW${s.dimmed ? " · dimmt gerade" : ""}` : "Aus", this._wbDimBody(c, s))}
       ${sec("grd", "shield", "Hausanschluss-Schutz", c.guard.on ? `An · höchstens ${c.guard.maxA} A pro Phase` : "Aus", X.guard)}
       ${sec("ntf", "bell", "Benachrichtigungen", nt ? `${nt} von 5 Meldungen · ${c.notify.to.length ? c.notify.to.map((x) => esc(x.replace("notify.", ""))).join(", ") : "kein Empfänger"}` : "Aus", X.notify)}
-      ${sec("look", "eye", "Darstellung", c.look === "classic" ? "Wie bisher" : "Neue Optik", `<div class="mut sm" style="margin:0 0 6px">Neue Optik: Carport-Szene als Banner, Ladeband bis zum Ziel, Kacheln mit HD-Symbolen, Modus-Karten, Heute-Zeitleiste und „Warum gerade so?“. Wie bisher: die Ansicht bis v0.6.</div>${chips("look", [["new", "Neue Optik"], ["classic", "Wie bisher"]], c.look === "classic" ? "classic" : "new")}${this._gxCfg().classic ? `<div class="mut sm">Unter Einstellungen → Darstellung ist „wie bisher“ für alle Module eingeschaltet – das gilt auch hier.</div>` : ""}`)}`;
+      `;
     return `${mainCard}
       <div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${X.quick}</div>
       ${logCard}`;
@@ -10153,8 +9965,7 @@ CSS_N2H = `
   /* ================= Modul 8 · Neue Optik (v0.7, Konzept „Modul 8 – Neue Optik“, Teil A) =================
      A1 Carport-Szene als Banner · A2 Satz-Zeile · A3 Ladeband jetzt → Ziel · A4 Kacheln 2.0 · A5 Modus-Karten
      A6 Heute als Zeitleiste · A7 „Warum gerade so?“ · A8 Handy · A9 Hell · A10 Register „Fahrzeuge“.
-     Schalter: Einstellungen → Darstellung „Wie bisher“ (cfg.look) und der globale Schalter der Grafik-Bibliothek. */
-  _evNew() { return this._wb().look !== "classic" && !this._gxCfg().classic; }
+     Die Ansicht „wie bisher“ ist mit N6.2a entfernt. */
   /* Elektroauto in HD: Proportionen wie echte Autos, Radläufe, Felgen, Licht und Spiegelungen. Rückgabe: { svg, port } – port = Ladeklappe für das Kabel */
   _evCarHD(body, color, o = {}) {
     const S = EV_HD[body] || EV_HD.limousine, C = EV_COLORS[color] || EV_COLORS.blue, u = "hd" + String(o.uid || "x").replace(/[^a-z0-9]/gi, "");
@@ -10292,7 +10103,7 @@ CSS_N2H = `
     const chips = tab ? [this._evPriceChip()].filter(Boolean) : [N.wbOn && N.c.enabled ? `<span class="chip"><i class="evdot"></i>Modus ${esc(N.modeN)}</span>` : N.wbOn ? `<span class="chip">Regelung aus</span>` : "",
       N.sun != null ? `<span class="chip">${this._gx("sun", 16, { on: 1 })}${num(N.sun, 0)} % Sonne</span>` : "", this._evPriceChip(), d.range != null ? `<span class="chip">Reichweite ${num(d.range, 0)} km</span>` : "",
       N.sn.guard && N.sn.guard.limited ? `<span class="chip">Hausanschluss ${num(N.sn.guard.total_a, 0)} von ${N.sn.guard.max_a} A</span>` : ""].filter(Boolean);
-    if (this._s2On() && !tab) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Carport-Szene */
+    if ((!tab)) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Carport-Szene */
       const st = d.charging ? ["Lädt", "ok"] : d.plugged ? [N.soc != null && N.soc >= N.goal ? "Ziel erreicht" : "Angesteckt", "ok"] : away && !away.home ? ["Unterwegs", "mut"] : ["Nicht angesteckt", "mut"];
       const big = `<div class="s2big"><b>${N.soc != null ? (d.est ? "≈ " : "") + num(N.soc, 0) : "–"}<i>${N.soc != null ? "%" : ""}${N.soc != null && N.goal > N.soc + 0.5 ? ` → ${N.goal} %` : ""}</i></b></div>`;
       const kz = [
@@ -10432,7 +10243,7 @@ CSS_N2H = `
   _evPageNew(d) {
     const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
     if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}${this._wbAwaySec()}`;
-    const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
+    const back = this._tmOn && this._tmOn() && false && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
     if (this._n2EvJa && this._n2EvJa() && t !== "laden") return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5b: alle Register in der Schablone */
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${t === "set" ? "" : this._wbLockBox()}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;
@@ -11325,7 +11136,6 @@ CSS_N2H = `
         this._render();
       }).catch((e) => this._toast("Erinnern: " + ((e && e.message) || "das hat nicht geklappt")));
     }
-    else if (a === "gsold") { G.cards_old = !G.cards_old; this._mdSave(); this._renderModal(); }
     else if (a === "gsbatm") { G.bat_mode = ["auto", "fix", "free"].includes(k) ? k : "auto"; this._mdSave(); this._renderModal(); this._gsLoad(true); this._render(); }
     else if (a === "gsbatauto") { G.bat_mode = "auto"; this._mdSave(); this._gsLoad(true); this._toast("Speicherkosten: Automatisch"); this._render(); }
     else if (this._gsDetAct && this._gsDetAct(a, b)) return;
@@ -11355,7 +11165,7 @@ CSS_N2H = `
     parts.push(fi >= 0 ? last.slice(0, fi) : last); const fuss = fi >= 0 ? last.slice(fi) : "</div>";
     const R = [["geraete", "Geräte", [0]], ["preise", "Preise", [1, 3]], ["akku", "Akku-Kosten", [2]], ["darst", "Darstellung", [4]], ["meld", "Meldungen", [5]]];
     const t = R.some((r) => r[0] === this._gsSetTab) ? this._gsSetTab : "geraete", cur = R.find((r) => r[0] === t);
-    const weg = /Karten wie bisher|Geräte-Szene im Banner|<span>Bewegung</;   /* betreffen nur die alte Seite */
+    const weg = /Geräte-Szene im Banner|<span>Bewegung</;   /* betreffen nur die alte Seite */
     const inhalt = cur[2].map((i) => parts[i] ? '<div class="lsec">' + parts[i].split("\n").filter((z) => !weg.test(z)).join("\n") : "").join("");
     const leiste = `<div class="seg wwseg gsstabs" role="tablist" aria-label="Bereiche">${R.map(([k, l]) => `<button role="tab" class="${k === t ? "sel" : ""}" aria-selected="${k === t}" data-act="gsstab" data-k="${k}">${l}</button>`).join("")}</div>`;
     return kopf + leiste + inhalt + fuss;
@@ -11382,7 +11192,6 @@ CSS_N2H = `
       <div class="lsec">${ic("sun", 15)}Startempfehlung</div>
       <div class="mut sm" style="margin:2px 0 0">Prognose-Sensor in Watt (optional). Ohne Sensor zählt die aktuelle Solarleistung.</div>${this._wzSel(pw, G.forecast, "gsfc", "", "– keiner –", /prognose|forecast|solar|pv/i)}
       <div class="lsec">${ic("grid", 15)}Darstellung</div>
-      <div class="vrow"><span>Karten wie bisher<small class="mut" style="display:block">An: Gerätekarten aus v1.1 mit Balken statt HD-Bild und Herkunfts-Ring</small></span><button class="sw ${G.cards_old ? "on" : ""}" data-act="gsold" aria-pressed="${!!G.cards_old}" aria-label="Karten wie bisher"></button></div>
       <div class="vrow"><span>Geräte-Szene im Banner<small class="mut" style="display:block">Aus: einheitlicher Banner wie in den anderen Modulen</small></span><button class="sw ${G.scene !== false ? "on" : ""}" data-act="gsscene" aria-pressed="${G.scene !== false}"></button></div>
       <div class="vrow"><span>Bewegung<small class="mut" style="display:block">Dezent: Fortschritt und Ring gleiten, Kabel fließen langsam. Voll: Kabel leuchten, Plaketten pulsieren. Im Tablet-Modus immer aus.</small></span><span class="gschs">${[["off", "Aus"], ["soft", "Dezent"], ["full", "Voll"]].map(([k, t]) => `<button class="gsch ${(G.anim || "soft") === k ? "sel" : ""}" data-act="gsanim" data-k="${k}">${t}</button>`).join("")}</span></div>
       <div class="vrow"><span>Monatsziel „mit Sonne gespart“<small class="mut" style="display:block">Fortschritt im Banner, 0 = aus</small></span><span class="lgstep"><button class="ibtn" data-act="gsgoal" data-k="-5" aria-label="weniger">${ic("minus", 16)}</button><b>${num(G.goal || 0, 0)} €</b><button class="ibtn" data-act="gsgoal" data-k="5" aria-label="mehr">${ic("plus", 16)}</button></span></div>
@@ -11490,9 +11299,7 @@ CSS_N2H = `
     const hero = `${warn}<div class="card hero mh hr a-gs gshero">${this._modLogo("gs")}${ring}<div class="mut" style="opacity:.85">${ic("laundry", 16)} ${esc(per)} gespart</div><div class="gsbig">${eur(T.sv)}</div>
       <div style="opacity:.85">${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div>`;
     const runN = devs.filter((d) => d.running).length;
-    const heroX = this._s2On()   /* Next: neuer Stil */
-      ? `${warn}${this._s2Modkopf("Gerätestrom", `${per} gespart`, this._s2Chip(runN ? `${runN} ${runN === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Alles aus", runN ? "ok" : "mut"), [], `<div class="s2pills"><span>${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</span>${chips}</div>`, `<div class="s2big"><b>${eur(T.sv)}</b></div>`, "gs")}`
-      : G.scene !== false && this._gsNewCards() ? `${warn}${this._gsHeroScene(devs, P, chips)}` : hero;
+    const heroX = (`${warn}${this._s2Modkopf("Gerätestrom", `${per} gespart`, this._s2Chip(runN ? `${runN} ${runN === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Alles aus", runN ? "ok" : "mut"), [], `<div class="s2pills"><span>${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</span>${chips}</div>`, `<div class="s2big"><b>${eur(T.sv)}</b></div>`, "gs")}`);
     const nav = `<div class="ennav"><div class="seg wwseg enseg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${P.rg === k ? "sel" : ""}" data-act="gsrange" data-k="${k}" aria-pressed="${P.rg === k}">${l}</button>`).join("")}</div>
       <div class="enper"><button class="ibtn" data-act="gsoff" data-k="-1" aria-label="Zurück">${ic("back", 18)}</button><b>${esc(per)}</b><button class="ibtn nx${P.cur ? " dis" : ""}" data-act="gsoff" data-k="1" aria-label="Weiter"${P.cur ? ' aria-disabled="true"' : ""}>${ic("back", 18)}</button>${P.cur ? "" : `<button class="lnk ennow" data-act="gsoff" data-k="0">Heute</button>`}</div></div>`;
     const tl = [["saved", "total", "Gespart", eur(T.sv), "#34d399", `${eur(T.c)} Kosten`, cmp(T.sv, V && V.sv, "up")], ["cost", "bolt", "Kosten", eur(T.c), "#f87171", T.n ? `Ø ${eur(T.c / T.n)} je Durchlauf` : "kein Durchlauf", cmp(T.c, V && V.c, "down")],
@@ -11500,16 +11307,7 @@ CSS_N2H = `
     const tiles = `<div class="tiles entiles">${tl.map(([k, ico, lab, v, c, sub, cm]) => `<div class="tile" style="--a:${c}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}</div><div class="g">${sub}</div>${cm}</div>`).join("")}</div>`;
     const tilesB = tiles + this._gsBatCard(D, G, adm);
     const sdevs = this._mpDevs(devs);
-    const cards = this._gsNewCards() ? sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join("") : sdevs.map((d) => this._mpDevWrap(d, (() => {
-      const a = this._gsAgg([d.id], P).t, run = d.running, base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], ty = GS_TYP[this._gsTyp(d)], adv = d.advice || "", ac = /^Jetzt/.test(adv) ? "green" : /^Teil/.test(adv) ? "amber" : "slate";
-      const since = run && d.since ? Math.max(0, Math.round((Date.now() / 1000 - d.since) / 60)) : null;
-      return `<div class="card gsdev${this._gsSel === d.id ? " sel" : ""}"><button class="gsh gshb" data-act="gsdev" data-k="${esc(d.id)}" aria-pressed="${this._gsSel === d.id}"><span class="gsi big">${ic(ty.i, 20)}</span><span class="gsn"><b>${esc(d.name)}</b><small>${ty.n}</small></span><span class="gsst ${run ? "on" : ""}">${run ? `${wfmt(d.w[0] + d.w[1] + d.w[2])}${since != null ? ` · ${since >= 60 ? Math.floor(since / 60) + " h " + (since % 60) + " min" : since + " min"}` : ""}` : "Aus"}</span></button>
-        <div class="gsbar" role="img" aria-label="Anteile Solar, Batterie, Netz">${tot > 0 ? base.map((v, i) => `<i style="width:${v / tot * 100}%;background:${GS_COL[i]}"></i>`).join("") : `<i style="width:100%;background:var(--line)"></i>`}</div>
-        <div class="gsleg">${GS_SRC.map((t, i) => `<span><i style="background:${GS_COL[i]}"></i><em>${t}</em><b>${run ? wfmt(d.w[i]) : num(a.v[i], a.v[i] >= 10 ? 1 : 2) + " kWh"}</b></span>`).join("")}</div>
-        <div class="gsrows"><div class="gsrow"><span class="mut">${esc(per)}</span><b>${eur(a.c)} Kosten</b><em>${eur(a.sv)} gespart · ${num(a.n)} ${a.n === 1 ? "Lauf" : "Läufe"}</em></div>
-        <div class="gsrow"><span class="mut">Letzter Durchlauf</span><b>${d.last ? eur(d.last.cost) + " · " + num(d.last.kwh, 2) + " kWh" : "noch keiner"}</b><em>${d.last ? num(d.last.share, 0) + " % eigener Strom" + (d.last.ts ? " · " + new Date(d.last.ts).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + hm(d.last.ts) : "") : ""}</em></div></div>
-        ${this._gsSpark(d.id, P)}
-        ${adv && !run ? `<div class="gsadv ${ac}">${ic("sun", 15)}${esc(adv)} <span class="mut">· Solardeckung jetzt ${num(d.cover, 0)} %</span></div>` : ""}</div>`; })())).join("");
+    const cards = (sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join(""));
     if (this._gsTipX != null) Promise.resolve().then(() => this._gsTipShow());
     if (this._tmOn && this._tmOn()) return `${warn}${this._gsWall(this._mpDevs(devs), P)}`;
     if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tilesB)}`;
@@ -11549,7 +11347,6 @@ CSS_N2H = `
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */
-  _gsNewCards() { return !this._gsState().cards_old && !this._gxCfg().classic; }
   _gsHd(d) { return this._gxAlt(this._gsTyp(d)) || "plug"; }
   /* Zustand der Karte: run (läuft, grün), done (heute fertig, türkis mit Uhrzeit), idle (bereit, grau) */
   _gsMode(d) {
@@ -11596,7 +11393,7 @@ CSS_N2H = `
     if (P.rg === "day") {
       const rows = devs.filter((d) => !sel || d.id === sel).map((d) => ({ d, t: this._gsAgg([d.id], P).t })).sort((a, b) => b.t.kwh - a.t.kwh), mx = Math.max(0.01, ...rows.map((r) => r.t.kwh));
       return `<div class="card gsc"><h2>${ic("chart", 18)}Woher der Strom kam · ${esc(this._gsLabel(P))}</h2>${chips}
-        <div class="gshb2">${rows.map(({ d, t }) => `<div class="gshr"><span class="gshn">${this._gxCfg().classic ? ic(GS_TYP[this._gsTyp(d)].i, 15) : `<span class="gshi">${this._gx(this._gsHd(d), 24, { on: true, lvl: 80 })}</span>`}${esc(d.name)}</span><div class="gshbar"><div style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</div></div><span class="gshv">${num(t.kwh, 2)} kWh · ${num(t.c, 2)} €</span></div>`).join("")}</div>
+        <div class="gshb2">${rows.map(({ d, t }) => `<div class="gshr"><span class="gshn">${`<span class="gshi">${this._gx(this._gsHd(d), 24, { on: true, lvl: 80 })}</span>`}${esc(d.name)}</span><div class="gshbar"><div style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</div></div><span class="gshv">${num(t.kwh, 2)} kWh · ${num(t.c, 2)} €</span></div>`).join("")}</div>
         ${leg}<div class="mut sm" style="margin:6px 0 0">Woche, Monat und Jahr zeigen den Verlauf als Balken.</div></div>`;
     }
     const A = this._gsAgg(pick, P), now = Date.now(), b = A.b.map((x) => ({ ...x, fut: +x.d - (P.u === "m" ? 15 * 864e5 : 432e5) > now }));
@@ -11772,57 +11569,8 @@ CSS_N2H = `
       ${rows.map(({ d, W }) => `<button class="gswr" data-act="gsdet" data-k="${esc(d.id)}"><span class="gsrimg">${this._gx(this._gsHd(d), 28, { on: true, lvl: 80 })}</span><span class="gswn">${esc(d.name)}</span><span class="gswt"><i style="left:${pos(W, W.s).toFixed(1)}%;width:${Math.max(2, pos(W, W.e) - pos(W, W.s)).toFixed(1)}%"></i></span><b>${W.tomorrow ? "morgen " : ""}${this._gsHm(W.s * 1000)}</b><small>${num(d.best.pct, 0)} %</small></button>`).join("")}
       <div class="lgnote2">Antippen öffnet das Gerät mit dem Bild des Fensters und „Erinnern“.</div></div>`;
   }
-  /* ================= Modul 4 v1.5 (Konzept „Neue Optik“, Stufe 4): Szene, Tablet, Bewegung, W2 Standby, W4 Ziel, W7 Jahr =================
-     A1 Geräte-Szene im Banner: die drei wichtigsten Geräte hängen an einer Stromleiste (Solar gelb, Netz rot, Batterie violett),
-        laufende mit leuchtendem Kabel und Plakette. Ring links = Herkunft, Antippen schaltet „heute“ ↔ gewählter Zeitraum.
-     H2 Tablet-Modus: quer eine Geräte-Wand mit sechs großen Kacheln (laufende zuerst), hoch die Liste. Fertig = Kachel leuchtet türkis.
-     Bewegung (nur Modul 4): Aus · Dezent · Voll; im Tablet-Modus immer aus (Fire-Tablet schonen).
-     W2 Standby je Gerät, W4 Monatsziel „€ mit Sonne“ im Banner, W7 Jahresrückblick zum Teilen. */
-  _gsAnim() { return this._tmOn && this._tmOn() ? "off" : (this._gsState().anim || "soft"); }
   _gsDayP() { const s = new Date(); s.setHours(0, 0, 0, 0); return { rg: "day", s, e: new Date(+s + 864e5), n: 1, u: "d", off: 0, cur: true }; }
   _gsMonthP() { const n = new Date(), s = new Date(n.getFullYear(), n.getMonth(), 1), e = new Date(n.getFullYear(), n.getMonth() + 1, 1); return { rg: "month", s, e, n: Math.round((e - s) / 864e5), u: "d", off: 0, cur: true }; }
-  /* Die drei wichtigsten: laufende, dann heute fertige, dann die mit den meisten Läufen */
-  _gsTop3(devs) {
-    const rk = (d) => (d.running ? 0 : this._gsMode(d) === "done" ? 1 : 2);
-    return devs.filter((d) => this._gsTyp(d) !== "kuehl").map((d, i) => ({ d, i })).sort((a, b) => rk(a.d) - rk(b.d) || (b.d.runs || 0) - (a.d.runs || 0) || a.i - b.i).slice(0, 3).map((x) => x.d);
-  }
-  _gsSrcNow(devs) {
-    const w = devs.filter((d) => d.running).reduce((a, d) => [a[0] + d.w[0], a[1] + d.w[1], a[2] + d.w[2]], [0, 0, 0]);
-    if (w[0] + w[1] + w[2] > 5) { const i = w.indexOf(Math.max(...w)); return ["pv", "bat", "net"][i]; }
-    const sun = this._hass.states["sun.sun"]; return sun && sun.state === "above_horizon" ? "pv" : "net";
-  }
-  _gsScene(devs) {
-    const top = this._gsTop3(devs), src = this._gsSrcNow(devs), C = { pv: "#fbbf24", bat: "#a78bfa", net: "#f87171" }[src], an = this._gsAnim(), day = src === "pv" || (this._hass.states["sun.sun"] || {}).state === "above_horizon";
-    const W = 640, H = 230, slot = top.length ? Math.min(150, 400 / top.length) : 150, x0 = W - 20 - slot * top.length;
-    const plq = (d) => { if (d.running) return [`${wfmt(d.w[0] + d.w[1] + d.w[2])}`, C, "run"]; if (this._gsMode(d) === "done") return [`fertig ${this._gsHm(d.last.ts)}`, "#2dd4bf", "done"]; if (d.best && d.best.ts * 1000 > Date.now()) return [`ab ${this._gsHm(d.best.ts * 1000)} ☀`, "#cbd5e1", ""]; return [d.perm ? "dauerhaft" : "bereit", "#94a3b8", ""]; };
-    const devsSvg = top.map((d, i) => {
-      const cx = x0 + slot * i + slot / 2, [t, col, k] = plq(d), run = k === "run", img = this._gx(this._gsHd(d), 92, { on: run, lvl: 80 }).replace(/^<svg[^>]*>/, `<svg x="${(cx - 46).toFixed(1)}" y="118" width="92" height="92" viewBox="0 0 64 64">`);
-      const tw = Math.max(70, t.length * 8.6 + 26);
-      return `<line x1="${cx}" y1="36" x2="${cx}" y2="${run ? 128 : 124}" stroke="${run ? C : "#64748b"}" stroke-width="${run ? 5 : 1.5}" ${run ? `stroke-dasharray="3 7" stroke-linecap="round" class="gscab"` : 'opacity=".5"'}/>
-        ${run ? `<line x1="${cx}" y1="36" x2="${cx}" y2="128" stroke="${C}" stroke-width="14" opacity=".14" class="gsglow"/>` : ""}
-        <rect x="${(cx - tw / 2).toFixed(1)}" y="62" width="${tw.toFixed(1)}" height="30" rx="15" fill="#0b1220" fill-opacity=".85" stroke="${col}" stroke-opacity="${run || k === "done" ? 0.9 : 0.35}" ${run ? 'class="gsplq"' : ""}/>
-        <text x="${cx}" y="82" text-anchor="middle" font-size="14.5" font-weight="800" fill="${col}">${esc(t)}</text>${img}`;
-    }).join("");
-    const bars = Array.from({ length: 9 }, (_, i) => `<line x1="${60 + i * 70}" y1="0" x2="${60 + i * 70}" y2="${H}" stroke="#94a3b8" stroke-opacity=".05"/>`).join("");
-    const dots = Array.from({ length: 9 }, (_, i) => `<circle cx="${92 + i * 13}" cy="36" r="3.4" fill="${C}" opacity="${0.35 + i * 0.07}"/>`).join("");
-    return `<svg class="gsscene gsa-${an}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-      <defs><radialGradient id="gssg" cx=".65" cy=".55" r=".7"><stop offset="0" stop-color="${C}" stop-opacity=".16"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#gssg)"/>${bars}
-      <rect x="40" y="16" width="46" height="40" rx="6" fill="${day ? "#1e3a5f" : "#0b1220"}" stroke="#94a3b8" stroke-opacity=".3"/>${day ? `<circle cx="63" cy="36" r="9" fill="#fde047"/>` : `<path d="M66 28a9 9 0 1 0 6 13a7 7 0 1 1-6-13z" fill="#e2e8f0"/>`}
-      ${dots}<rect x="${Math.min(x0 - 10, 216)}" y="29" width="${W - Math.min(x0 - 10, 216) - 16}" height="14" rx="7" fill="#05080d" stroke="${C}" stroke-opacity=".35"/>
-      <line x1="${Math.min(x0 - 4, 222)}" y1="36" x2="${W - 24}" y2="36" stroke="${C}" stroke-width="2" opacity=".55"/>
-      ${devsSvg}<rect x="0" y="${H - 14}" width="${W}" height="14" fill="#000" opacity=".18"/></svg>`;
-  }
-  _gsHeroScene(devs, P, chips) {
-    const ids = devs.map((d) => d.id), useP = this._gsRingP === "period" && P.rg !== "day", PP = useP ? P : this._gsDayP(), T = this._gsAgg(ids, PP).t, per = useP ? this._gsLabel(P) : "Heute";
-    const mix = T.v[0] + T.v[1] + T.v[2] > 0 ? { pv: T.v[0], bat: T.v[1], net: T.v[2] } : {}, G = this._gsState();
-    let goal = "";
-    if (G.goal > 0) { const M = this._gsAgg(ids, this._gsMonthP()).t, f = Math.min(1, M.sv / G.goal); goal = `<div class="gsgoal"><span>${ic("sun", 13)} Monatsziel ${num(G.goal, 0)} € mit Sonne: <b>${num(M.sv, 2)} €</b> · ${num(f * 100, 0)} %</span><i><b style="width:${(f * 100).toFixed(1)}%"></b></i></div>`; }
-    return `<div class="card hero mh a-gs gshero gssh gsa-${this._gsAnim()}"><div class="gssl"><button class="gsrg" data-act="gsringt" title="Antippen: heute ↔ Zeitraum">${this._gxRing("pvRoof", mix, 96, { on: true })}</button>
-      <div class="gsst2"><small>${esc(per)} gespart</small><div class="gsbig">${num(T.sv, 2)}<small> €</small></div><small class="own">${T.own != null ? `${num(T.own, 0)} % eigener Strom` : ""}</small></div>
-      <div class="gssum">${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${num(T.c, 2)} €</div>${chips ? `<div class="chips">${chips}</div>` : ""}${goal}</div>
-      <div class="gssr">${this._gsScene(devs)}</div></div>`;
-  }
   /* ---- H2 Tablet: Geräte-Wand quer, Liste hoch ---- */
   _gsWall(devs, P) {
     const port = window.innerHeight > window.innerWidth, T = this._gsAgg(devs.map((d) => d.id), this._gsDayP()).t;
@@ -11890,7 +11638,6 @@ CSS_N2H = `
     if (st === "vorab") return this._vorabBox(txt);
     if (st === "dev") return `<div class="betabox dvbox">${ic("alert", 20)}<div><b>In Entwicklung – diese Seite zeigt Beispielwerte</b>Das Modul steuert noch nichts. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`;
     return `<div class="betabox">${ic("alert", 20)}<div><b>Beta-Version – dieses Modul ist noch in Entwicklung</b>Funktionen können sich ändern oder fehlen noch. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`; }
-  _betaSoon(ico, t, d) { return `<div class="card lusoon">${ic(ico, 26)}<div><b>${t}</b><span class="mut">${d}</span></div><em class="beta">In Entwicklung</em></div>`; }
   _betaPage(id) { return ((id === "ev" && this._n2EvJa && this._n2EvJa()) || (id === "wx" && this._n2WxAn && this._n2WxAn()) || (id === "dt" && this._n2TfAn && this._n2TfAn()) || (id === "sp" && this._n2SpAn && this._n2SpAn()) || (id === "bt" && this._n2BtAn && this._n2BtAn()) || (id === "sf" && this._n2SfAn && this._n2SfAn()) || (id === "wa" && this._n2WaAn && this._n2WaAn()) || (["lu","rb","wp","pl"].includes(id) && this._n2KzAn && this._n2KzAn()) || (id === "ga" && this._n2GaAn && this._n2GaAn()) ? "" : this._modHeroFor(id)) + (id === "ef" ? this._efPage() : id === "sp" ? this._spPage() : id === "wa" ? (this._n2WaAn && this._n2WaAn() ? this._n2WaPage() : this._waPage()) : id === "bt" ? (this._n2BtAn && this._n2BtAn() ? this._n2BtPage() : this._btPage()) : id === "dt" ? this._dtPage() : id === "sf" ? (this._n2SfAn && this._n2SfAn() ? this._n2SfPage() : this._sfPage()) : id === "pl" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("pl") : this._plPage()) : id === "wx" ? this._wxPage() : id === "ga" ? this._gaPage() : id === "ev" ? this._evPage() : id === "rb" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("rb") : this._rbPage()) : id === "wp" ? (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("wp") : this._wpPage()) : (this._n2KzAn && this._n2KzAn() ? this._n2KzPage("lu") : this._luPage())); }
   /* Modul 16: Solar-Prognose (Stabil seit v1.0) – Daten und Tagesvergleich laufen im Backend (solar.py) */
   _vorabBox(txt) { return `<div class="vabox">${ic("sun", 20)}<div><b>Vorabversion – funktioniert, ist aber noch nicht endgültig</b>Aussehen und Einstellungen können sich noch ändern. ${txt} Rückmeldungen helfen: <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Fehler oder Wunsch melden</a>.</div></div>`; }
@@ -11930,7 +11677,7 @@ CSS_N2H = `
     }
     if (a === "spxoadd" || a === "spxodel" || a === "spxofadd" || a === "spxofdel" || a === "spxolearn" || a === "spxogeo") { c.own = this._spOwnAct(a, k); this._spSave(c); return; }
     if (a === "spxsrc" && k === "own") { const o = this._spOwnCfg(); if (!o.plants.length) o.plants = [{ n: "Anlage 1", faces: [{ kwp: 5, tilt: 30, az: 0 }], loss: 14, inv_w: 0 }]; c.own = o; }
-    if (a === "spxsrc") c.src = k; else if (a === "spxlook") c.look = k === "classic" ? "classic" : "new"; else if (a === "spxcorr") c.corr = !(c.corr !== false); else if (a === "spxmode") c.mode = k; else if (a === "spxm3") c.act = k || ""; else if (a === "spxep") { c.act = k || ""; c.mode = "total"; } else if (a === "spxgoig") { this._modal = null; this._renderModal(); this._sto = { q: "forecast", c: "" }; this._igOpen = true; this._render(); return; } else return;
+    if (a === "spxsrc") c.src = k; else if (a === "spxcorr") c.corr = !(c.corr !== false); else if (a === "spxmode") c.mode = k; else if (a === "spxm3") c.act = k || ""; else if (a === "spxep") { c.act = k || ""; c.mode = "total"; } else if (a === "spxgoig") { this._modal = null; this._renderModal(); this._sto = { q: "forecast", c: "" }; this._igOpen = true; this._render(); return; } else return;
     this._spSave(c);
   }
   _spChange(t) {
@@ -11967,49 +11714,13 @@ CSS_N2H = `
       <div class="mut sm" style="margin-top:6px">Die Prognose des Tages wird morgens festgehalten. So bleibt der Vergleich über die Tage ehrlich, auch wenn sich die Vorhersage tagsüber ändert.</div>
       <div class="lsec" style="margin-top:12px">${ic("chart", 15)}Korrigierte Prognose</div>
       <div class="vrow"><span>Prognose an meine Anlage anpassen<small class="mut" style="display:block">${(() => { const S2 = this._sp(); return S2.corr_raw != null ? `Gelernt: Ertrag im Median ×${num(S2.corr_raw, 2)} der Prognose (${S2.corr_n} Tage). Gilt für Banner, Kacheln und Kurve; die Treffsicherheit misst weiter die gelieferte Prognose.` : `Lernt aus den letzten 14 Tagen mit Ertrag – ab 7 Tagen aktiv (bisher ${S2.corr_n || 0}). Braucht einen Ertragssensor.`; })()}</small></span><button class="sw ${C.corr !== false ? "on" : ""}" data-act="spxcorr" aria-pressed="${C.corr !== false}" aria-label="Korrigierte Prognose" ${adm ? "" : "disabled"}></button></div>
-      <div class="lsec" style="margin-top:12px">${ic("image", 15)}Ansicht</div>
-      <div class="gschips">${chip("spxlook", "new", "Neue Optik", C.look !== "classic")}${chip("spxlook", "classic", "Wie bisher", C.look === "classic")}</div>
-      <div class="mut sm" style="margin-top:6px">Neue Optik: Sonnenbogen im Banner, Kacheln mit Bildern, Prognose und Ertrag in einer Kurve. „Wie bisher“ zeigt die alte Seite.</div>
       ${this._spSensHtml()}
       ${this._labFields("sp")}
     </div>`;
   }
   _spPage() {
     this._spLoad();
-    if (this._spNew()) return this._spPage2();  /* Neue Optik (v0.9 Build 3); „Ansicht wie bisher“ zeigt die Seite unten */
-    const S = this._sp(), adm = this._admin(), DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], f1 = (v) => num(v, 1);
-    const head = "";   /* v1.0: stabil */
-    if (!this._spD) return head + `<div class="card empty">${ic("sun", 36)}<div style="margin-top:8px">Lade Prognose …</div></div>`;
-    if (S.error) return head + `<div class="card empty">${ic("alert", 36)}<div style="margin-top:8px">Die Prognose konnte nicht geladen werden.</div></div>`;
-    if (!S.found) return head + `<div class="card empty">${ic("sun", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Prognose da</div>Wähle in den Einstellungen die Quelle. Am einfachsten geht es mit der Integration Forecast.Solar.${adm ? `<div style="margin-top:12px"><button class="btn2" data-act="spxopen">${ic("sliders", 16)}Einstellungen öffnen</button></div>` : ""}</div>`;
-    const today = S.today, got = S.got, base = S.today_f != null ? S.today_f : today, pc = got != null && base > 0 ? Math.round(got / base * 100) : null, nowH = S.now_h;
-    const dlt = S.tomorrow - today, dp = today > 0 ? Math.round(dlt / today * 100) : null;
-    const tile = (t, v, sub) => `<div class="luroom"><span class="mut">${t}</span><span class="lv">${v}</span><span class="mut">${sub}</span></div>`;
-    const day = this._spDay === "tomorrow" ? "tomorrow" : "today", rows = day === "today" ? S.hours : S.hours_tm;
-    const mx = Math.max(1, ...rows.map((r) => r[1]), 0.5), H0 = rows.length ? Math.min(...rows.map((r) => r[0])) : 6, H1 = rows.length ? Math.max(...rows.map((r) => r[0])) : 20, n = H1 - H0 + 1, bw = 560 / Math.max(n, 1);
-    const byh = Object.fromEntries(rows);
-    const bars = Array.from({ length: n }, (_, i) => { const h = H0 + i, v = byh[h] || 0, ht = Math.round(v / mx * 110), past = day === "today" && h < nowH, cur = day === "today" && h === nowH;
-      return `<g><title>${h}:00 Uhr · ${num(v, 2)} kWh</title><rect x="${(i * bw + 2).toFixed(1)}" y="${130 - ht}" width="${(bw - 4).toFixed(1)}" height="${Math.max(ht, 1)}" rx="3" fill="#f59e0b" opacity="${cur ? 1 : past ? 0.4 : 0.75}"/>${i % 2 === 0 || n < 10 ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="146" text-anchor="middle" font-size="10" fill="var(--secondary-text-color)">${h}</text>` : ""}</g>`; }).join("");
-    const chart = rows.length ? `<svg viewBox="0 0 560 150" role="img" aria-label="Stündliche Prognose" style="width:100%;height:auto;display:block;margin-top:10px">${bars}</svg><div class="mut sm">kWh je Stunde, Höchstwert ${f1(mx)} kWh. ${day === "today" ? "Vergangene Stunden sind blasser, die aktuelle ist voll." : ""}</div>` : `<div class="mut" style="padding:16px 0">Für diesen Tag gibt es keine Stundenwerte.</div>`;
-    const hist = S.hist || [], hm = Math.max(1, ...hist.map((x) => Math.max(x.f || 0, x.a || 0)), today, got || 0);
-    const hcol = (lab, f, a, tdy) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><div style="display:flex;align-items:flex-end;gap:3px;height:110px"><div title="Prognose ${f1(f)} kWh" style="width:12px;height:${Math.max(2, Math.round(f / hm * 104))}px;border-radius:3px;background:#f59e0b;opacity:.45"></div>${a != null ? `<div title="Ertrag ${f1(a)} kWh" style="width:12px;height:${Math.max(2, Math.round(a / hm * 104))}px;border-radius:3px;background:#22c55e;${tdy ? "opacity:.65" : ""}"></div>` : ""}</div><span class="mut" style="font-size:.7rem${tdy ? ";font-weight:700;color:var(--primary-text-color)" : ""}">${lab}</span></div>`;
-    const hbars = hist.map((x) => hcol(DAYS[new Date(x.d + "T12:00:00").getDay()], x.f, x.a, false)).join("") + hcol("Heute", base, got, true);
-    const best = S.best, dev = S.dev;
-    return `${head}
-      <div class="card"><h2>${ic("sun", 18)}Ertrag heute und morgen</h2><div class="lugrid">
-        ${tile("Heute, Prognose", f1(today) + " kWh", "Gesamter Tag")}
-        ${tile("Heute, bisher", got != null ? f1(got) + " kWh" : "–", got != null ? (pc != null ? pc + " % der Tagesprognose" : "") : S.has_act ? "Sensor liefert keinen Wert" : "Kein Ertragssensor gewählt")}
-        ${tile("Morgen, Prognose", f1(S.tomorrow) + " kWh", dp == null ? "" : dp === 0 ? "Wie heute" : dp < 0 ? `${-dp} % weniger als heute` : `${dp} % mehr als heute`)}
-        ${tile("Abweichung " + hist.length + (hist.length === 1 ? " Tag" : " Tage"), dev == null ? "–" : (dev >= 0 ? "+" : "") + f1(dev) + " %", dev == null ? "Braucht Ertragssensor und einige Tage" : dev >= 0 ? "Ertrag über der Prognose" : "Ertrag unter der Prognose")}</div>
-        ${pc != null ? `<div style="margin-top:12px;height:8px;border-radius:99px;background:color-mix(in srgb,var(--primary-text-color) 10%,transparent);overflow:hidden" role="progressbar" aria-valuenow="${Math.min(pc, 100)}" aria-valuemin="0" aria-valuemax="100"><i style="display:block;height:100%;width:${Math.min(pc, 100)}%;background:#22c55e"></i></div>` : ""}</div>
-      <div class="card"><h2>${ic("chart", 18)}Verlauf über den Tag</h2>
-        <div class="gschips" style="margin-top:6px"><button class="gsch ${day === "today" ? "sel" : ""}" data-act="spxday" data-k="today" aria-pressed="${day === "today"}">Heute</button><button class="gsch ${day === "tomorrow" ? "sel" : ""}" data-act="spxday" data-k="tomorrow" aria-pressed="${day === "tomorrow"}">Morgen</button></div>${chart}</div>
-      ${best ? `<div class="card"><h2>${ic("clock", 18)}Beste Zeit für Verbraucher</h2><div style="margin-top:6px">${S.best_day === "today" ? "Heute" : "Morgen"} zwischen <b>${best.from}:00 und ${best.to}:00 Uhr</b> ist mit rund ${f1(best.kwh)} kWh die ergiebigste Zeit. ${(() => { const dv = this._spDevs(best.kwh); return dv.length ? ` Das ist ${this._spFor(dv)}.` : " Für große Verbraucher reicht das nicht."; })()}</div></div>` : ""}
-      <div class="card"><h2>${ic("chart", 18)}Prognose gegen tatsächlich</h2>
-        ${hist.length || got != null ? `<div style="display:flex;gap:6px;margin-top:10px;align-items:flex-end">${hbars}</div>
-        <div class="gst" style="margin-top:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><i style="width:10px;height:10px;border-radius:3px;background:#f59e0b;opacity:.45"></i>Prognose</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:#22c55e"></i>Ertrag</span></div>`
-        : `<div class="mut" style="padding:12px 0">${S.has_act ? "Der Vergleich füllt sich ab morgen. Die Prognose des Tages wird morgens festgehalten." : "Wähle in den Einstellungen einen Ertragssensor, dann zeigt dieser Vergleich Prognose und Ertrag pro Tag."}</div>`}
-        <div class="mut sm" style="margin-top:6px">Quelle: ${esc(S.src || "–")}${(S.sites || []).length ? " · " + S.sites.map(esc).join(", ") : ""}</div></div>`;
+    return this._spPage2();   /* N6.2a: die Seite „wie bisher“ ist entfernt */
   }
   _btLive() {
     const soc = this._soc(), p = this._pv(), pv = this._pvNow();
@@ -12396,6 +12107,11 @@ CSS_N2H = `
   _labEarlyHidden() { return this._labCat0().filter((x) => !this._labVisible(x)); }
   _labK(x) { return x.k === "g" ? ["Schaltet Geräte", "g"] : ["Nur Anzeige", "s"]; }
   _labMods() { return [...new Set(this._labCat().map((x) => x.mid))]; }
+  _labTab() {
+    if (!this._admin() || !this._labCfg().tab) return "";
+    const n = this._labCount();
+    return `<button class="mtab labt" data-act="labopen" aria-label="Labs: experimentelle Funktionen">${ic("flask", 20)}<span><small>Experimentell</small><b>Labs</b></span>${n ? `<i class="sdot ldot">${n}</i>` : ""}</button>`;
+  }
   /* Kennzeichnung im Modul */
   _labCard(x, body) {
     return `<div class="card labc"><em class="labp tr">${ic("flask", 11)}Labs</em><h2>${ic(x.i, 18)}${esc(x.n)}</h2>${body}<div class="labfoot"><span class="risk ${this._labK(x)[1]}">${this._labK(x)[0]}</span><span class="mut sm">Experimentell, kann sich ändern.</span>${this._admin() ? `<button class="lnk" data-act="labdet" data-k="${x.id}">Info</button>` : ""}</div></div>`;
@@ -12604,29 +12320,16 @@ CSS_N2H = `
   /* Kachel je aktives Modul */
   _hzTile(m) {
     if (m.mx) return this._mxTileHtml();
-    if (this._hzNew()) return this._hzTile2(m);
-    const st = this._hass.states; let sub = "", c = "";
-    if (m.id === "fh") { const n = this._hzWin().reduce((s, w) => s + w.n, 0); sub = n ? `${n} ${n === 1 ? "Fenster" : "Fenster"} offen` : "Alle Fenster zu"; c = n ? "wa" : ""; }
-    else if (m.id === "ww") { const E = this._mdState().ww.ent || {}, t = E.top && st[E.top], v = t ? parseFloat(t.state) : NaN, bad = this._wwConfigured() && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn"); sub = isFinite(v) ? `${num(v, 0)} °C` : "Nicht eingerichtet"; c = bad ? "wa" : isFinite(v) ? "" : "mut"; }
-    else if (m.id === "en") { const N = this._enOn() ? this._enNow() : null; sub = N ? `${num(N.pv / 1000, 1)} kW PV` : "Nicht eingerichtet"; c = N ? "" : "mut"; }
-    else if (m.id === "gs") { const n = this._gsState().devices.length; sub = n ? `${n} ${n === 1 ? "Gerät" : "Geräte"}` : "Keine Geräte"; c = n ? "" : "mut"; }
-    else if (m.id === "ev") { const E = this._evStartK(); sub = E ? `${E.est ? "≈ " : ""}${num(E.soc, 0)} %${E.chg ? " · lädt" : ""}` : "Nicht eingerichtet"; c = E ? "" : "mut"; }
-    else if (m.id === "mu" && this._muOn()) { const x = this._hzMu().filter((b) => b.next).sort((a, b) => a.days - b.days)[0]; sub = x ? `${esc(x.name)} ${this._muWhen(x.days)}` : "Keine Termine"; c = x && x.days <= 1 ? "wa" : x ? "" : "mut"; this._muLoad(); }
-    else if (m.id === "gr") { const P = this._grPlan(), n = P && !P.error ? (P.items || []).filter((i) => i.t === "r").length : 0, w = n && this._grLive ? this._grLive().win : 0; sub = n ? `${n} ${n === 1 ? "Raum" : "Räume"}${w ? ` · ${w} Fenster offen` : ""}` : "Kein Plan"; c = w ? "wa" : n ? "" : "mut"; }
-    else if (m.id === "li" && this._liOn()) { const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; sub = L.length ? (n ? `${n} von ${L.length} an` : "Alles aus") : "Keine Lampen"; c = n ? "wa" : "mut"; }
-    else if (m.id === "sp") { const t = this._spStart(); sub = esc(t.sub); c = t.c; if (t.icon) return `<button class="hzt ${c}" data-act="hzgo" data-k="${m.id}"><span class="hti hsp">${t.icon}</span><b>${esc(m.short)}</b><small>${sub}</small></button>`; }
-    else if (m.addon) { const t = this._adTile(m); sub = t.sub; c = t.c; }
-    else { sub = modSt(m) && STG[modSt(m)] ? STG[modSt(m)].t : ""; c = "mut"; }
-    return `<button class="hzt ${c}" data-act="hzgo" data-k="${m.id}"><span class="hti">${ic(m.icon, 22)}</span><b>${esc(m.short)}</b><small>${sub}</small></button>`;
+    return this._hzTile2(m);
   }
   _hzZuhause(hints) {
     const mods = this._mdList().filter((m) => m.id !== "st"), n = hints.length, bad = hints.some((h) => h.c === "bad");
     const head = n ? (bad ? "Es gibt etwas zu tun" : "Fast alles in Ordnung") : "Alles in Ordnung", hc = bad ? "bad" : n ? "" : "ok";
-    if (this._hzNew()) { const M = this._hzMods(), lp = this._hzQaOn() ? " Lange drücken zeigt Schnellaktionen." : "";
+    { const M = this._hzMods(), lp = this._hzQaOn() ? " Lange drücken zeigt Schnellaktionen." : "";
       const body = M.length ? `<div class="hzkgrid sz-${this._hzKs()}">${M.map((m) => this._hzTile(m)).join("")}</div>` : this._hzEmpty();
       if (this._hzAmpOn()) return `<div class="card"><h2>${ic("home", 18)}Zuhause<span class="hzrt">${M.length} ${M.length === 1 ? "Modul" : "Module"}</span></h2><div class="hzsub">Tippe auf eine Kachel, um das Modul zu öffnen.${lp}</div>${body}</div>`;
       return `<div class="card"><h2>${ic("home", 18)}Zuhause</h2><div class="hzhead ${hc}">${head}</div><div class="hzsub">${n ? `${n} ${n === 1 ? "Hinweis braucht" : "Hinweise brauchen"} Aufmerksamkeit. ` : ""}Tippe auf eine Kachel, um das Modul zu öffnen.${lp}</div>${body}</div>`; }
-    return `<div class="card"><h2>${ic("home", 18)}Zuhause</h2><div class="hzhead ${hc}">${head}</div><div class="hzsub">${n ? `${n} ${n === 1 ? "Hinweis braucht" : "Hinweise brauchen"} Aufmerksamkeit. ` : ""}Tippe auf eine Kachel, um das Modul zu öffnen.</div><div class="${this._hzNew() ? `hzkgrid sz-${this._hzKs()}` : "hzgrid"}">${mods.map((m) => this._hzTile(m)).join("")}</div></div>`;
+    return `<div class="card"><h2>${ic("home", 18)}Zuhause</h2><div class="hzhead ${hc}">${head}</div><div class="hzsub">${n ? `${n} ${n === 1 ? "Hinweis braucht" : "Hinweise brauchen"} Aufmerksamkeit. ` : ""}Tippe auf eine Kachel, um das Modul zu öffnen.</div><div class="${`hzkgrid sz-${this._hzKs()}`}">${mods.map((m) => this._hzTile(m)).join("")}</div></div>`;
   }
   _hzFc(wid) {
     const d = this._hzFcD; if (d && d.id === wid && Date.now() - d.ts < 900000) return d.list;
@@ -12638,42 +12341,9 @@ CSS_N2H = `
       .finally(() => { this._hzFcBusy = false; if (this._mdActive() === "st" && !this._dragging && !this._modal) this._render(); });
     return d && d.id === wid ? d.list : [];
   }
-  _hzWetter() {
-    const wid = this._hzWxId(); if (!wid) return "";
-    const w = this._hass.states[wid], a = w.attributes || {}, o = this._out(), k = WX[w.state] || ["cloud", w.state || ""];
-    const fc = this._hzFc(wid).filter((x) => new Date(x.datetime).getTime() > Date.now()).filter((_, i) => i % 3 === 2).slice(0, 4);
-    const bits = [a.humidity != null ? `Luftfeuchte ${num(a.humidity, 0)} %` : "", a.wind_speed != null ? `Wind ${num(a.wind_speed, 0)} ${a.wind_speed_unit || "km/h"}` : ""].filter(Boolean).join(" · ");
-    return `<div class="card"><h2>${ic("cloud", 18)}Wetter<span class="hzrt">${esc(a.friendly_name || wid)}</span></h2>
-      <div class="hzwx"><span class="hzwi">${ic(k[0], 44)}</span><div><div class="hzbig">${o.t != null ? num(o.t, 1) : "–"}<small> °C</small></div><div class="hzsub" style="margin:2px 0 0">${esc(k[1])}${bits ? ` · ${bits}` : ""}</div></div></div>
-      ${fc.length ? `<div class="hzfc">${fc.map((x) => `<div><small>${new Date(x.datetime).getHours()} Uhr</small><b>${x.temperature != null ? num(x.temperature, 0) + "°" : "–"}</b>${ic((WX[x.condition] || ["cloud"])[0], 18)}</div>`).join("")}</div>` : ""}</div>`;
-  }
-  /* Personen */
-  _hzPersonen() {
-    const P = this._ortPersons().filter((p) => p.count); if (!P.length) return "";
-    const st = this._hass.states, nh = P.filter((p) => p.home).length;
-    const dist = (d) => (d >= 1000 ? `${num(d / 1000, d < 10000 ? 1 : 0)} km` : `${num(d, 0)} m`);
-    return `<div class="card"><h2>${ic("users", 18)}Personen<span class="hzrt">${nh} von ${P.length} zu Hause</span></h2><div class="hzl">${P.map((p) => {
-      const s = st[p.id] || {}, pic = (s.attributes || {}).entity_picture, since = s.last_changed ? new Date(s.last_changed).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
-      const sub = p.unavailable ? "Kein Standort" : p.home ? `Zu Hause${since ? ` seit ${since}` : ""}` : p.dist != null ? `Unterwegs, ${dist(p.dist)} entfernt` : (p.state && p.state !== "not_home" ? esc(p.state) : "Unterwegs");
-      return `<div class="hzr"><span class="hzav ${p.home ? "home" : ""}" style="--c:${p.col};${pic ? `background-image:url('${esc(pic)}');` : ""}">${pic ? "" : esc(p.name.slice(0, 1).toUpperCase())}<u></u></span><div class="hzrx"><b>${esc(p.name)}</b><small>${sub}</small></div><span class="hzrr ${p.home ? "ok" : ""}">${p.home ? "zu Hause" : "unterwegs"}</span></div>`;
-    }).join("")}</div></div>`;
-  }
   _hzAlarmTxt(s) { return { disarmed: ["Unscharf", "ok"], armed_home: ["Scharf, zu Hause", "ok"], armed_away: ["Scharf, abwesend", "ok"], armed_night: ["Scharf, Nacht", "ok"], armed_vacation: ["Scharf, Urlaub", "ok"], armed_custom_bypass: ["Scharf, angepasst", "ok"], arming: ["Wird scharf geschaltet …", "wa"], pending: ["Verzögerung läuft", "wa"], disarming: ["Wird unscharf geschaltet …", "wa"], triggered: ["AUSGELÖST", "bad"] }[s] || ["Nicht verfügbar", "mut"]; }
-  _hzAlarm() {
-    const e = this._hzAlarmEnt(); if (!e) return ""; const s = this._hass.states[e], [txt, cl] = this._hzAlarmTxt(s.state), c = this._hzCfg(), ctl = c.ctl && this._admin();
-    const since = s.last_changed ? new Date(s.last_changed).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
-    const btn = (k, t, ico, on) => `<button class="hzt ${on ? "sel" : ""}" data-act="hzalarm" data-k="${k}"><span class="hti">${ic(ico, 20)}</span><b>${t}</b>${on ? "<small>aktiv</small>" : ""}</button>`;
-    return `<div class="card"><h2>${ic("shield", 18)}Alarm<span class="hzrt">${esc(this._wzName(e))}</span></h2><div class="hzhead ${cl === "ok" ? "ok" : cl === "bad" ? "bad" : ""}" style="font-size:1.25rem">${txt}</div><div class="hzsub">${since ? `Seit ${since} Uhr` : ""}</div>
-      ${ctl ? `<div class="hzgrid">${btn("disarm", "Unscharf", "shield", s.state === "disarmed")}${btn("away", "Abwesend", "door", s.state === "armed_away")}${btn("home", "Zu Hause", "home", s.state === "armed_home")}</div><div class="hzsub" style="margin:8px 0 0">Schalten nur mit Bestätigung${(s.attributes || {}).code_format ? " und Code" : ""}.</div>` : ""}</div>`;
-  }
   _hzHinweise(hints) {
-    if (this._hzNew()) return this._hzZentrale(hints);
-    return `<div class="card"><h2>${ic("info", 18)}Hinweise<span class="hzrt">alle Module</span></h2>${hints.length ? `<div class="hzl">${hints.slice(0, 6).map((h) => `<${h.mod || h.blk ? `button data-act="hzgo" data-k="${h.mod || ""}" data-b="${h.blk || ""}"` : "div"} class="hzr ${h.c || ""}${this._hzNew() ? ` n z-${this._hzZ(h.c || "in")}` : ""}"><span class="hzri">${ic(h.i, 22)}</span><span class="hzrx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span>${h.r ? `<span class="hzrr ${h.c || ""}">${h.r}</span>` : ""}${this._hzBatBtn(h)}</${h.mod || h.blk ? "button" : "div"}>`).join("")}</div>` : `<div class="mut sm">Keine Hinweise. Fenster, Batterien, Warmwasser und Termine sind in Ordnung.</div>`}</div>`;
-  }
-  _hzEnergie() {
-    if (!this._enOn()) return ""; const N = this._enNow(); if (!N) return "";
-    const mini = this._m3ScMini(N), net = N.exp > 0 ? this._labTile("Netz", `${num(N.exp / 1000, 1)} kW`, "Einspeisung", "green") : this._labTile("Netz", `${num(N.imp / 1000, 1)} kW`, N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "amber" : "");
-    return `<div class="card hzgo" data-act="hzgo" data-k="en" role="button" tabindex="0"><h2>${ic("energy", 18)}Energie jetzt<span class="hzrt">Modul 3</span></h2>${mini ? `<div class="m3mrow">${mini}` : ""}<div class="lugrid">${mini ? this._labTile("Haus", `${num(N.house / 1000, 1)} kW`, `${N.house > 0 ? Math.round(Math.min(100, (N.pv2h + N.b2h) / N.house * 100)) : 100} % aus Solar${N.b2h > 20 ? " und Batterie" : ""}`, "green") : ""}${this._labTile("Solar", `${num(N.pv / 1000, 1)} kW`, `Haus ${num(N.house / 1000, 1)} kW`)}${N.soc != null ? this._labTile("Batterie", `${num(N.soc, 0)} %`, N.bc > 0 ? `lädt mit ${num(N.bc / 1000, 1)} kW` : N.dis > 0 ? `entlädt mit ${num(N.dis / 1000, 1)} kW` : "ruht") : ""}${net}</div>${mini ? "</div>" : ""}</div>`;
+    return this._hzZentrale(hints);
   }
   _hzMuell() {
     if (!this._muOn()) return ""; this._muLoad(); const S = this._mu(), rows = (S.bins || []).filter((x) => x.next); if (!S.on || !rows.length) return "";
@@ -12692,16 +12362,11 @@ CSS_N2H = `
     if (id === "muell") { if (!this._muOn()) return null; this._muLoad(); const x = this._hzMu().filter((b) => b.next).sort((a, b) => a.days - b.days)[0]; return x ? { i: "trash", b: x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `in ${x.days} Tg.`, s: x.name, c: x.days <= 1 ? "wa" : "", mod: "mu", blk: "muell" } : null; }
     if (id === "warmwasser") { if (!this._mdState().on.ww) return null; const E = this._mdState().ww.ent || {}, v = E.top && st[E.top] ? parseFloat(st[E.top].state) : NaN; return isFinite(v) ? { i: "drop", b: `${num(v, 0)} °C`, s: "Warmwasser", mod: "ww" } : null; }
     if (id === "preis") { if (!this._enOn()) return null; const p = this._price(); return p ? { i: "chart", b: `${num(p, 1)} ct`, s: "Strompreis", mod: "en" } : null; }
-    if (id === "hinweise") { const n = (this._hzNew() ? this._hzVis(this._hzHints()) : this._hzHints()).length; return { i: "info", b: n ? `${n} ${n === 1 ? "Hinweis" : "Hinweise"}` : "keine", s: "Hinweise", c: n ? "wa" : "ok", blk: "hinweise" }; }
+    if (id === "hinweise") { const n = ((this._hzVis(this._hzHints()))).length; return { i: "info", b: n ? `${n} ${n === 1 ? "Hinweis" : "Hinweise"}` : "keine", s: "Hinweise", c: n ? "wa" : "ok", blk: "hinweise" }; }
     return null;
   }
-  _hzBubs() {
-    const c = this._hzCfg().bub, items = c.ids.map((id) => ({ id, ...(this._hzBubDef(id) || {}) })).filter((x) => x.i);
-    if (items.length && this._hzNew()) return `<div class="hzbubs n" role="list">${items.map((x) => this._hzBubN(this._hzBubX(x))).join("")}</div>`;
-    return items.length ? `<div class="hzbubs" role="list">${items.map((x) => `<button class="hzb ${c.warn ? x.c || "" : ""}" role="listitem" data-act="hzbub" data-k="${x.id}"><i>${ic(x.i, 16)}</i><span><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span></button>`).join("")}</div>` : `<div class="mut sm">Keine Bubble hat gerade Daten. Wähle andere unter „Inhalt wählen“.</div>`;
-  }
   _hzAct(a, b) {
-    if (this._hzNew() && (this._hzAct2(a, b) || this._hzAct4(a, b))) return;
+    if (((this._hzAct2(a, b) || this._hzAct4(a, b)))) return;
     if (a === "hzgo" && Date.now() - (this._hzLP || 0) < 900) return;  /* nach langem Drücken kein Öffnen */
     const k = b.dataset.k;
     if (a === "hzgo") {
@@ -12736,8 +12401,6 @@ CSS_N2H = `
     if (a === "hzback") { this._modal = { type: "hzset" }; this._renderModal(); return; }
     if (a === "hzhide") { const h = this._hzCfg().hidden; this._hzSave({ hidden: h.includes(k) ? h.filter((x) => x !== k) : [...h, k] }); return; }
     if (a === "hzreset") { this._hzSave({ order: Object.keys(HZ_NAMES), hidden: [] }); this._toast("Anordnung zurückgesetzt"); return; }
-    if (a === "hzv2") { this._hzSave({ v2: k === "classic" ? "classic" : "neu" }); return; }
-    if (a === "hzlook") { this._hzSave({ look: k === "classic" ? "classic" : "new" }); return; }
     if (a === "hzsw") { const c = this._hzCfg(); if (k === "amp") this._hzSave({ amp: !c.amp }); else if (k === "on") this._hzSave({ on: !c.on }); else if (k === "greet") this._hzSave({ greet: !c.greet }); else if (k === "ctl") this._hzSave({ ctl: !c.ctl }); else if (k === "warn") this._hzSave({ bub: { ...c.bub, warn: !c.bub.warn } }); return; }
     if (a === "hzopenm") { this._hzSave({ open: k === "last" ? "last" : "start" }); return; }
     if (a === "hztap") { const c = this._hzCfg(); this._hzSave({ bub: { ...c.bub, tap: k === "module" ? "module" : "block" } }); return; }
@@ -12797,52 +12460,25 @@ CSS_N2H = `
       ${this._labOn("sb") ? `<div class="gbtns" style="margin-top:12px"><button class="btn2" data-act="hzbubopen">${ic("layers", 16)} Bubbles wählen</button></div>` : `<div class="gst">${ic("info", 15)}<span>Runde Kurzinfos oben gibt es im Lab „Start-Bubbles“ unter Labs.</span></div>`}
       <div class="gbtns" style="margin-top:10px"><button class="btn2" data-act="hzreset">Anordnung zurücksetzen</button></div></div>`;
   }
+  /* ================= Startseite · Neue Optik Stufe 1 (Konzept_Startseite_Neue-Optik) =================
+     Zustandsfarben wie Modul 1 (Türkis gut, Blau Info, Orange aktiv, Bernstein Hinweis, Rot Warnung, Violett Nacht, Grau aus),
+     HD-Symbole an den Kacheln, Gesamt-Ampel als Text oben, runde Bubbles mit Ring in Zustandsfarbe.
+     Einstellungen in layout.start: amp = false → einfache Kopfzeile. Die Optik „wie bisher“ ist mit N6.2a entfernt. */
   _hzAmpOn() { return this._hzHead() !== "simple"; }
   /* Zustand aus den bisherigen Klassen: bad → Warnung, wa → Hinweis, in → Info, mut → aus */
   _hzZ(c) { return { bad: "warn", wa: "hint", in: "info", mut: "off", act: "act", ok: "ok", night: "night" }[c] || "ok"; }
-  _hzAmpel(hints) {
-    const L = this._hzLevel(hints), sym = L.z === "ok" ? ic("check", 26) : `<b>!</b>`;
-    return `<div class="card hzamp z-${L.z}"${L.n || L.info ? ` data-act="hzgo" data-k="" data-b="hinweise" role="button" tabindex="0"` : ""}>
-      <span class="hzal" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-      <span class="hzab" aria-hidden="true">${sym}</span>
-      <div class="hzax"><b>${esc(L.t)}</b><small>${esc(L.s)}${L.info && L.z !== "ok" ? ` · ${L.info} Info` : ""}</small></div>
-      ${L.n || L.info ? `<span class="hzago">${L.n ? "Ansehen" : "Info"}${ic("chev", 16)}</span>` : ""}</div>`;
-  }
-  /* Runde Bubbles mit Ring in Zustandsfarbe (Konzept E1). p = Füllung des Rings 0–1, sonst voller Ring. */
-  _hzBubN(x) {
-    const r = 34, C = 2 * Math.PI * r, p = x.p == null ? 1 : Math.max(0.02, Math.min(1, x.p)), z = this._hzZ(this._hzCfg().bub.warn ? x.c || "" : "");
-    const hd = { wetter: "weather", personen: "people", alarm: "shield", solar: "pvRoof", batterie: "battery", auto: "car", fenster: "windowOpen", muell: "bin", warmwasser: "boiler", preis: "price", hinweise: "" }[x.id];
-    const pic = hd ? this._gx(hd, 26, x.o || {}) : ic(x.i, 20), long = String(x.b).length > 7;
-    return `<button class="hzbn z-${z}" role="listitem" data-act="hzbub" data-k="${x.id}" aria-label="${esc(x.s)}: ${esc(x.b)}"><span class="hzbr"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" class="bg"/><circle cx="38" cy="38" r="${r}" class="fg" data-hzr="b${x.id}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><span class="hzbp">${pic}</span><b class="${long ? "lg" : ""}">${esc(x.b)}</b></span><small>${esc(x.s)}</small></button>`;
-  }
-  /* Werte für Ring und Bild der runden Bubbles */
-  _hzBubX(x) {
-    const st = this._hass.states;
-    if (x.id === "batterie" || x.id === "auto") { const v = parseFloat(String(x.b).replace(",", ".")); if (isFinite(v)) { x.p = v / 100; x.o = { lvl: v }; } }
-    if (x.id === "personen") { const P = this._ortPersons().filter((p) => p.count), n = P.filter((p) => p.home).length; if (P.length) { x.p = n / P.length; x.b = `${n} / ${P.length}`; x.s = "zu Hause"; } }
-    if (x.id === "alarm") { const e = this._hzAlarmEnt(), s = e && st[e] ? st[e].state : ""; x.o = { k: s === "triggered" ? "bad" : s === "disarmed" ? "off" : "ok" }; if (!x.c && s && s !== "disarmed") x.c = "ok"; }
-    if (x.id === "wetter") { const t = this._out().t; if (t != null && t <= 0) x.o = { frost: true }; if (this._hzWarnX().some((h) => h.mod === "wx")) x.c = "bad"; }
-    if (x.id === "solar" && this._enOn()) { const N = this._enNow(); if (N) { x.c = x.c || (N.pv > 50 ? "act" : "off"); x.o = { on: N.pv > 50 }; } }
-    if (x.id === "fenster") x.o = {};
-    if (x.id === "warmwasser") x.o = { t: String(x.b).replace(/\s*°C/, "°") };
-    if (x.id === "auto" && x.s === "lädt") x.c = "act";
-    if (x.id === "hinweise" && x.c === "wa" && this._hzHints().some((h) => h.c === "bad")) x.c = "bad";
-    return x;
-  }
   _hzLookRows(c, sw, chip) {
     return `<div class="lsec" style="margin-top:12px">${ic("palette", 15)}Darstellung</div>
-      ${vnext(this._ver) && c.look !== "classic" ? `<div class="vrow"><span>Startseite<small class="mut" style="display:block">Neu: Kennzahlen, Hinweise als Zeilen, auf großen Bildschirmen zwei Spalten. Nur in der Next-Version.</small></span><span class="gschs">${chip("hzv2", "neu", "Neu", c.v2 !== "classic")}${chip("hzv2", "classic", "Klassisch", c.v2 === "classic")}</span></div>` : ""}
-      <div class="vrow"><span>Optik<small class="mut" style="display:block">Neu: HD-Symbole, Zustandsfarben und runde Bubbles. Wie bisher: Kacheln mit einfachen Symbolen.</small></span><span class="gschs">${chip("hzlook", "new", "Neue Optik", c.look !== "classic")}${chip("hzlook", "classic", "Wie bisher", c.look === "classic")}</span></div>
-      ${c.look !== "classic" ? `<div class="vrow"><span>Kachelgröße<small class="mut" style="display:block">S: nur die Zahl. M: Zahl mit Ring oder Mini-Verlauf. L: mit großem Verlauf der letzten 24 Stunden.</small></span><span class="gschs">${chip("hzksize", "s", "S", this._hzKs() === "s")}${chip("hzksize", "m", "M", this._hzKs() === "m")}${chip("hzksize", "l", "L", this._hzKs() === "l")}</span></div>` : ""}
-      ${c.look !== "classic" ? this._hzLook4(chip) : ""}
-      ${c.look !== "classic" && !this._s2On() ? `<div class="vrow"><span>Kopfbereich<small class="mut" style="display:block">Szene: Haus mit Tageszeit und Wetter, Gesamt-Ampel und Werten. Ampel: nur die Gesamt-Ampel als Zeile. Einfach: Kopfzeile in der Karte „Zuhause“ wie bisher.</small></span><span class="gschs">${chip("hzhead", "scene", "Szene", this._hzHead() === "scene")}${chip("hzhead", "text", "Ampel", this._hzHead() === "text")}${chip("hzhead", "simple", "Einfach", this._hzHead() === "simple")}</span></div>` : ""}`;
+      ${`<div class="vrow"><span>Kachelgröße<small class="mut" style="display:block">S: nur die Zahl. M: Zahl mit Ring oder Mini-Verlauf. L: mit großem Verlauf der letzten 24 Stunden.</small></span><span class="gschs">${chip("hzksize", "s", "S", this._hzKs() === "s")}${chip("hzksize", "m", "M", this._hzKs() === "m")}${chip("hzksize", "l", "L", this._hzKs() === "l")}</span></div>`}
+      ${this._hzLook4(chip)}
+      `;
   }
   /* ================= Startseite · Neue Optik Stufe 2 (Konzept_Startseite_Neue-Optik, Teil B und C) =================
      B · Kacheln 2.0: die wichtigste Zahl je Modul groß, rechts Ring (Anteile) oder Mini-Verlauf (24 Std. aus der HA-Historie),
          fünf Zustände (gut, aktiv, Hinweis, Warnung, aus), Größe S (nur Zahl), M (Standard), L (mit großem Verlauf).
      C · Hinweise-Zentrale: sortiert nach Warnung, Hinweis, Info; Quelle und Zeit an jedem Hinweis; „Später“ (1 Std., heute Abend,
          morgen früh) je Gerät im Browser gespeichert; ab vier Hinweisen „+N weitere“; Erledigt = Ursache weg, dann verschwindet er.
-     Einstellung layout.start.ksize = "s" | "m" | "l". Gilt nur in der neuen Optik (_hzNew). */
+     Einstellung layout.start.ksize = "s" | "m" | "l". */
   _hzKs() { const k = ((this._cfg.layout.start || {}).ksize) || "m"; return ["s", "m", "l"].includes(k) ? k : "m"; }
   _hzBadE(e) { const s = e && this._hass.states[e]; return !s || ["unavailable", "unknown"].includes(s.state); }
   _hzNumE(e) { const s = e && this._hass.states[e]; const v = s ? parseFloat(String(s.state).replace(",", ".")) : NaN; return isFinite(v) ? v : null; }
@@ -12924,30 +12560,7 @@ CSS_N2H = `
      D · Wetter als Szene mit Tagen und Frost-Vorhersage, Personen mit Zustandsring und Ankunft, Alarm mit Halten + Bestätigen.
      F · Tablet: Ampel groß, Ruhebild mit Szene.
      Einstellung layout.start.head = "scene" | "text" | "simple" (bisher amp: false → simple). */
-  _hzHead() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {}; if (!this._hzNew()) return "simple"; return ["scene", "text", "simple"].includes(l.head) ? l.head : l.amp === false ? "simple" : "scene"; }
-  /* Tageszeile (W3): gespartes Heizöl/Gas heute und Anteil aus Sonne */
-  _hzDayLine() {
-    const R = this._collect(), bits = [];
-    try {
-      const g = R.reduce((s, r) => s + ((r.sc && r.sc.day && r.sc.day.gas) || 0), 0), fs = new Set(R.map((r) => r.fuel || "erdgas")), f = fs.size === 1 ? [...fs][0] : "erdgas", F = FUELS[f] || FUELS.erdgas;
-      if (g > 0.005) bits.push(`${F.short} gespart heute: ${num(g, 2)} ${F.label.split(" ")[0]}`);
-    } catch (_) { /* egal */ }
-    const N = this._enOn() ? this._enNow() : null; if (N && N.house > 0) bits.push(`${num(Math.min(100, (N.pv2h + N.b2h) / N.house * 100), 0)} % aus Sonne jetzt`);
-    return bits.join(" · ");
-  }
-  _hzHeadHtml(hints) {
-    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), o = this._out(), st = this._hass.states;
-    const N = this._enOn() ? this._enNow() : null, P = this._ortPersons().filter((p) => p.count), H = P.filter((p) => p.home), al = this._hzAlarmEnt();
-    const chips = [o.t != null ? [this._gx("weather", 18, { frost: o.t <= 0 }), `Draußen ${num(o.t, 1)} °C`] : null, N ? [this._gx("pvRoof", 18), `PV ${num(N.pv / 1000, 2)} kW`] : null,
-      P.length ? [this._gx("people", 18), H.length === 0 ? "niemand zu Hause" : H.length === 1 ? `${esc(H[0].name)} zu Hause` : `${H.length} zu Hause`] : null,
-      al ? [this._gx("shield", 18, { k: st[al].state === "triggered" ? "bad" : st[al].state === "disarmed" ? "off" : "ok" }), `Alarm ${st[al].state === "disarmed" ? "aus" : st[al].state === "triggered" ? "AUSGELÖST" : "scharf"}`] : null, this._saiStartChip ? this._saiStartChip() : null, (() => { const x = this._advXmasLights && this._sai && this._sai().vis ? this._advXmasLights() : null; return x ? ["💡", `${x.on} von ${x.n} Weihnachtslichtern an`] : null; })()].filter(Boolean);
-    const day = this._hzDayLine(), tap = L.n || L.info;
-    const sv = this._hzScSvg({ vb: "100 20 260 160" });
-    return `<div class="card hzhd z-${L.z}">${this._saiLights ? this._saiLights(16) + this._saiSnow() : ""}<div class="hzhs" aria-hidden="true" style="background:${this._hzScBg}">${sv}</div><div class="hzho">
-      <div class="hzhg"><b>${g[0]}</b><small>${g[1] || ""}</small></div>
-      <div class="hzha"${tap ? ` data-act="hzgo" data-k="" data-b="hinweise" role="button" tabindex="0"` : ""}><span class="hzab" aria-hidden="true">${L.z === "ok" ? ic("check", 22) : "<b>!</b>"}</span><span class="hzax"><b>${esc(L.t)}</b><small>${esc(L.s)}</small></span>${tap ? `<span class="hzago">${ic("chev", 16)}</span>` : ""}</div>
-      ${chips.length ? `<div class="hzhc">${chips.map(([i, t]) => `<span>${i}${t}</span>`).join("")}</div>` : ""}${day ? `<div class="hzhw">${day}</div>` : ""}</div></div>${this._advCard ? this._advCard() : ""}`;
-  }
+  _hzHead() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {};  return ["scene", "text", "simple"].includes(l.head) ? l.head : l.amp === false ? "simple" : "scene"; }
   /* ---------- D1 · Wetter ---------- */
   _hzFcDay(wid) {
     const d = this._hzFcDD; if (d && d.id === wid && Date.now() - d.ts < 1800000) return d.list;
@@ -13016,11 +12629,6 @@ CSS_N2H = `
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sr.addEventListener(t, stop, true));
     sr.addEventListener("keydown", (ev) => { const b = ev.target.closest && ev.target.closest(".hzhold"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this._hzAct("hzalarm", { dataset: { k: b.dataset.hold } }); } });
-  }
-  /* ---------- F · Tablet ---------- */
-  _hzTmAmp(hints) {
-    const L = this._hzLevel(hints);
-    return `<div class="tmamp z-${L.z}"><span class="hzab" aria-hidden="true">${L.z === "ok" ? ic("check", 34) : "<b>!</b>"}</span><div><b>${esc(L.t)}</b><small>${esc(L.s)}</small></div></div>`;
   }
   _hzTmSleep() {
     const L = this._hzLevel(this._hzVis(this._hzHints()));
@@ -13146,6 +12754,13 @@ CSS_N2H = `
     });
     ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach((t) => sr.addEventListener(t, (ev) => { if (t !== "pointermove" || (ev.movementX * ev.movementX + ev.movementY * ev.movementY) > 16) stop(); }, true));
   }
+  /* ================= Startseite Neu (Next, P2) =================
+     Bausteine: Kopf mit Status-Chip, Kennzahlen-Reihe, Karte mit Kopf (.s2c), Kennzahl-Kachel (.s2kz), Zeile (.s2r).
+     Die Seite nutzt die vorhandenen Datenfunktionen und Blöcke weiter (Reihenfolge, Ein- und Ausblenden bleiben).
+     Aktiv nur in der Next-Version, per Schalter „Startseite: Neu / Klassisch“ umschaltbar. Keine Bubbles. */
+  /* Baustein: Chip mit Zustand (ok / hint / warn) */
+  /* Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
+  _s2On() { return true; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
   _s2Kz(lbl, val, unit, sub, mod, z, tab, act) {
     const inner = `<small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em>`;
@@ -13538,7 +13153,7 @@ CSS_N2H = `
      „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und „Warum gerade so?“. Seitenspalte: Fahrzeug, Hinweise,
      „Verbunden mit“. Die übrigen Register (Planung, Statistik, Fahrzeuge, Einstellungen) bleiben bis N4.5b wie bisher. */
   _n2EvAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
-  _n2EvJa() { return this._n2EvAn() && this._wbOn() && this._evNew() && !!this._evData().any; }
+  _n2EvJa() { return this._n2EvAn() && this._wbOn() && true && !!this._evData().any; }
   _n2EvSatz(d) {
     const N = this._evNow(d), nm = d.veh ? d.veh.name : "Das Auto", hm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     if (!N.wbOn) return "Keine Wallbox verbunden – verbinde sie im Store.";
@@ -13687,7 +13302,7 @@ CSS_N2H = `
      Kopf mit Lage-Satz, Bilanz (Heute erwartet, Heute bisher, Morgen, Treffsicherheit), Hauptbild: Kurve Prognose und Ertrag
      (Heute/Morgen). Details: Anlagen einzeln, „Wie gut war die Prognose?“. Seitenspalte: Startempfehlungen für Geräte,
      „Verbunden mit“. Einstellungen öffnen im Blatt. Anpassen- und Tablet-Modus bleiben bisherig. */
-  _n2SpAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !!(this._spNew && this._spNew()); }
+  _n2SpAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2SpPage(o) {
     const { S, C, day, adm, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="spxopen"` : "", lt = this.style.colorScheme === "light" ? " lt" : "";
     if (leer != null) {
@@ -13732,7 +13347,7 @@ CSS_N2H = `
      Steuerung: „Grundriss bearbeiten“ (öffnet den Baukasten – der bleibt eine Werkzeugseite). Details: Räume, Ebenen.
      Seitenspalte: „Verbunden mit“ und Hinweis, wenn jemand anderes den Plan bearbeitet. Einstellungen sowie Sichern & Einlesen
      öffnen im Blatt. Tablet-Modus, Baukasten und „Optik: wie bisher“ bleiben bisherig. */
-  _n2GrAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !this._grTv && !!(this._grLookNew && this._grLookNew()) && !(this._sfEd && this._sfEd.host === "gr"); }
+  _n2GrAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !this._grTv && !!(!this._grTv) && !(this._sfEd && this._sfEd.host === "gr"); }
   _n2GrPage(o) {
     const { css, P, D, st, rq, adm, uTxt, fls, items, card, leer } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="grxopenset"` : "";
     if (leer != null) {   /* wird geladen, nicht erreichbar oder noch kein Plan: einfache Seite mit der bisherigen Karte */
@@ -14061,6 +13676,12 @@ CSS_N2H = `
       ${o.bilanz.length ? `<sw-bilanz slot="bilanz" werte="${esc(JSON.stringify(o.bilanz))}"></sw-bilanz>` : ""}
       <div class="n2sok">${wrap.innerHTML}</div></sw-modulseite>`;
   }
+  _usFlush() {
+    const p = swLS.take(); if (!Object.keys(p.set).length && !p.remove.length) return;
+    if (!this._hass || !this._hass.callWS) { swLS.back(p); return; }
+    this._hass.callWS({ type: "fenster_heizung/n2_user_set", set: p.set, remove: p.remove }).then((r) => { if (this._usInfo) { this._usInfo.t = r.t || this._usInfo.t; this._usInfo.n = Object.keys(r.v || {}).length; this._usInfo.st = this._usInfo.st === "offline" ? "abgeglichen" : this._usInfo.st; if (this._stOpen) this._render(); } })
+      .catch(() => { swLS.back(p); clearTimeout(this._usT); this._usT = setTimeout(() => this._usFlush(), 30000); });
+  }
   /* Karte unter Einstellungen → Darstellung */
   _usCard(card) {
     const I = this._usInfo || { st: "lade" }, anz = Object.keys(swLS.snapshot()).length;
@@ -14224,15 +13845,7 @@ CSS_N2H = `
       <button class="lnk n2wzpr" data-act="wzprix" aria-expanded="${!!d.n2pr}">${d.n2pr ? "Preise ausblenden" : "Preise hier ändern"}</button>${d.n2pr ? this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis") + this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung") : ""}`;
   }
   _tmWake() { this._tmSleep = false; this._tmLast = Date.now(); this._tmHomed = false; this._render(); }
-  _tmDock() {
-    const all = this._tmItems(), w = window.innerWidth, max = w < 600 ? 4 : w < 1000 ? 5 : 7, v = this._tmV();
-    let vis = all, more = [];
-    if (all.length > max) { vis = all.slice(0, max - 1); more = all.slice(max - 1); const cur = more.find((x) => x.id === v); if (cur) { more = more.filter((x) => x !== cur); more.unshift(vis.pop()); vis.push(cur); } }
-    const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
-    return `<nav class="tmdock" aria-label="Module">${vis.map((x) => `<button class="tmdk ${v === x.id ? "sel" : ""}" data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${ic(x.icon, 28)}<span>${esc(x.name)}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`).join("")}${more.length ? `<button class="tmdk" data-act="tmmore">${ic("sliders", 28)}<span>Mehr</span></button>` : ""}</nav>`;
-  }
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
-  _tmMx() { if (this._mxLoad) this._mxLoad(); return `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards ? this._mqCards() : ""}`; }
   _tmRoom(r) {
     const st = this._hass.states, cl = (r.thermos || []).map((e) => st[e]).filter(Boolean), A = (cl[0] && cl[0].attributes) || {};
     const cur = cl.map((x) => parseFloat(x.attributes.current_temperature)).filter(isFinite), rt = this._rt(r, "show"), ist = rt.sensor ? rt.t : cur.length ? cur.reduce((a, b) => a + b, 0) / cur.length : NaN;
@@ -14252,9 +13865,9 @@ CSS_N2H = `
     const wall = this._tm2RestWall ? this._tm2RestWall() : ""; if (wall) return wall;
     const facts = ["wetter", "alarm", "personen", "muell"].map((id) => this._hzBubDef(id)).filter((x) => x && x.i).map((x) => `<div>${ic(x.i, 26)}<span>${esc(x.b)}${x.s ? ` · ${esc(x.s)}` : ""}</span></div>`).join("");
     const ef = this._efxSleep ? this._efxSleep() : "";
-    let sc = !ef && this._hzNew() ? this._hzTmSleep() : "";
-    if (sc && this._tm2On()) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
-    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${this._tm2On() ? " tm2r" : ""}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf">${this._tm2On() && this._hzNew() ? "" : facts}</div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
+    let sc = !ef && true ? this._hzTmSleep() : "";
+    if (sc && true) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
+    return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${" tm2r"}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf"></div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
   }
   /* Einstellungen speichern */
   _tmSave(patch, name) {
@@ -14365,7 +13978,7 @@ CSS_N2H = `
         <div class="tmdots">${dots}</div><div class="tmerr" role="alert">${esc(m.err || "")}</div>
         <div class="tmkeys">${keys}<button class="z" data-act="tmpinx">Abbrechen</button><button data-act="tmkey" data-k="0" aria-label="0">0</button><button class="z" data-act="tmkey" data-k="back" aria-label="Löschen">⌫</button></div></div>`;
     }
-    if (m.type === "tmmore" && this._tm2On()) return this._tm2More();
+    if (m.type === "tmmore" && true) return this._tm2More();
     if (m.type === "tmmore") {
       const rest = this._tmItems();
       return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Weitere Module</b><span>Tablet-Modus</span></div>${close}</div>
@@ -14388,46 +14001,27 @@ CSS_N2H = `
     return svg.replace('preserveAspectRatio="xMidYMid slice"', `preserveAspectRatio="${align} meet"`)
       .replace('<rect width="360" height="200"', '<rect x="-3000" width="6400" height="200"').replace('<rect x="-2" y="150" width="364"', '<rect x="-3000" y="150" width="6400"').replace('M-2 150 h364', 'M-3000 150 h6400');
   }
-  _tm2Scene(hints) {
-    const L = this._hzLevel(hints); let svg = "", bg = "";
-    if (this._hzNew()) {
-      try {
-        /* Ausschnitt ab Dachhöhe, rechtsbündig und ganz sichtbar; der Himmel läuft als Verlauf weiter */
-        svg = this._tm2Wide(this._hzScSvg({ vb: "100 34 262 166" }), "xMaxYMax");
-        bg = String(this._hzScBg || "").replace(/81%/g, `${((150 - 34) / 166 * 100).toFixed(1)}%`);
-      } catch (_) { svg = ""; }
-    }
-    const day = this._hzDayLine ? this._hzDayLine() : "";
-    return `<div class="tm2sc${svg ? "" : " plain"} z-${L.z}"${bg ? ` style="background:${bg}"` : ""}>${svg}<div class="tm2amp"><i aria-hidden="true"></i><div><b>${esc(L.t)}</b><small>${esc(L.s)}</small>${day ? `<small class="d">${esc(day)}</small>` : ""}</div></div></div>`;
-  }
-  _tm2Bubbles() {
-    if (!this._labOn("sb")) return "";
-    const c = this._hzCfg().bub, hd = { wetter: "weather", personen: "people", alarm: "shield", solar: "pvRoof", batterie: "battery", auto: "car", fenster: "windowOpen", muell: "bin", warmwasser: "boiler", preis: "price" };
-    const items = c.ids.map((id) => { const d = this._hzBubDef(id); return d && d.i ? this._hzBubX({ id, ...d }) : null; }).filter(Boolean);
-    if (!items.length) return "";
-    return `<div class="tm2bubs" style="--n:${items.length}">${items.map((x) => `<button class="tm2b ${c.warn ? "z-" + this._hzZ(x.c || "") : ""}" data-act="tmbub" data-k="${x.id}" aria-label="${esc(x.s)}: ${esc(x.b)}">${this._hzNew() && hd[x.id] ? this._gx(hd[x.id], 30, x.o || {}) : ic(x.i, 22)}<span><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span></button>`).join("")}</div>`;
-  }
   _tm2Hint(h) {
     const HD = { fh: "windowOpen", ww: "boiler", mu: "bin", wx: "weather", sf: "smoke", ev: "car", gs: "plug", en: "pvRoof" };
     const hd = h.hd || (h.i === "alert" && /Batterie/.test(h.t) ? "smoke" : HD[h.mod] || (h.blk === "alarm" ? "shield" : ""));
-    const pic = hd && this._hzNew() ? this._gx(hd, 40, { alarm: !!h.alarm, frost: !!h.frost, k: h.c === "bad" ? "bad" : "ok" }) : ic(ICONS[h.i] ? h.i : "info", 24);
+    const pic = hd && true ? this._gx(hd, 40, { alarm: !!h.alarm, frost: !!h.frost, k: h.c === "bad" ? "bad" : "ok" }) : ic(ICONS[h.i] ? h.i : "info", 24);
     /* Müllabfuhr: derselbe Knopf wie auf der bisherigen Wandkarte */
     let act = "";
     if (h.mod === "mu" && this._muOn() && (h.k === "mu" || h.k === "mu:back")) {
       const back = h.k === "mu:back", ok = back || this._hzMu().some((x) => ["out", "today"].includes(x.state));
       if (ok) act = `<button class="tm2hb" data-act="${back ? "muxinall" : "muxdoneall"}">${ic("check", 18)}<span>${back ? "Wieder drin" : "Steht draußen"}</span></button>`;
     }
-    const tag = h.mod ? "button" : "div", nw = this._hzNew(), L = nw ? this._tm2Left(h) : null;
+    const tag = h.mod ? "button" : "div", L = (this._tm2Left(h));
     const left = L ? `<span class="tm2hr" aria-hidden="true"><i style="width:${(L[1] * 100).toFixed(0)}%"></i></span><small class="tm2hl2">${this._tm2LeftTxt(L[0])}</small>` : "";
-    return `<div class="tm2h1${nw ? " nk" : ""} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
+    return `<div class="tm2h1${" nk"} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
   }
   /* ---------- „Mehr“: alle Module ---------- */
   _tm2More() {
     const items = this._tmItems().filter((x) => x.id !== "st"), L = this._mdList(), rail = this._tm2Rail(this._tmItems()).map((x) => x.id), land = this._tm2Land();
     const per = land ? (window.innerHeight < 720 ? 12 : 16) : window.innerHeight < 1000 ? 8 : 12, p = this._tm2Page("more", items.length, per);
     const card = (x) => {
-      const m = L.find((y) => y.id === x.id) || {}, hd = this._hzNew() ? this._hzHdFor(m) : "", num0 = m.n || m.num0;
-      const cc = this._hzNew() ? this._tm2Col(x.id === m.id ? m : { id: x.id }) : null;
+      const m = L.find((y) => y.id === x.id) || {}, hd = (this._hzHdFor(m)), num0 = m.n || m.num0;
+      const cc = (this._tm2Col(x.id === m.id ? m : { id: x.id }));
       return `<button class="tm2m${cc ? " nk" : ""} ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}"${cc ? ` style="--c1:${cc[0]};--c2:${cc[1]}"` : ""} data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
     };
     return `<div class="ov" data-act="close"></div><div class="sheet wide tm2all" role="dialog" aria-modal="true"><div class="sh"><div><b>Alle Module</b><span>Antippen zum Öffnen</span></div><button class="btn2 tm2ed" data-act="tmlock">${ic(this._tmMe().has_pin ? "lock" : "sliders", 18)} Leiste anpassen</button><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -14435,7 +14029,7 @@ CSS_N2H = `
   }
   /* Ruhebild: bis zu drei Hinweise unter der Uhr (Konzept: Variante B als Ruhebild) */
   _tm2RestHints() {
-    if (!this._tm2On() || !this._hzNew()) return "";
+    
     const H = this._hzVis(this._hzHints()).slice(0, 3);
     return H.length ? `<div class="tm2rh">${H.map((h) => `<div class="z-${this._hzZ(h.c || "in")}"><i></i><span><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}</span></div>`).join("")}</div>` : "";
   }
@@ -14458,13 +14052,12 @@ CSS_N2H = `
     if (a === "tm2tfday") { this._tm2TfDay = k; this._tmHomed = false; this._render(); return true; }
     if (a === "tm2spgs") { (this._tm2T = this._tm2T || {}).gs = "win"; this._tmView = "gs"; this._tmHomed = false; this._render(); return true; }
     /* Modul 8: ganze Seite zum Bearbeiten (kommt über tm2g, also erst nach der PIN) */
-    if (a === "tm2evfull") { this._evWallFull = true; this._wbTab = k === "set" && this._evNew() ? "veh" : k; this._tmHomed = false; this._render(); return true; }
+    if (a === "tm2evfull") { this._evWallFull = true; this._wbTab = k === "set" && true ? "veh" : k; this._tmHomed = false; this._render(); return true; }
     if (a === "tm2sfdet") { this._modal = { type: "sfdet", id: k }; this._renderModal(); return true; }   /* Melder: Detailfenster statt Unterseite */
     if (a === "tm2prob") { this._modal = { type: "tm2prob" }; this._renderModal(); return true; }
     if (a === "tm2ww") { this._modal = { type: "tm2ww", kind: k }; this._renderModal(); return true; }
     /* Ändern erst nach der PIN: data-g ist die eigentliche Aktion */
     if (a === "tm2g") { const d = { ...b.dataset }, g = d.g; this._tm2Guard(() => (g === "tm2ww" ? this._tm2Act(g, { dataset: d }) : this._act(g, { dataset: d }))); return true; }
-    if (a === "tm2look") { this._tmSave({ look: k === "classic" ? "classic" : "new" }); return true; }
     if (a === "tm2rail") {
       const cur = this._tm2Rail(this._tmItems()).map((x) => x.id), next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
       if (next.length > 4) { this._toast("In die Leiste passen vier Module. Erst eines abwählen."); return true; }
@@ -14802,7 +14395,7 @@ CSS_N2H = `
     const badge = `${htrOn(s.htr) ? `<i class="b" title="Elektroheizer läuft">${ic("bolt", 14)}</i>` : ""}${s.lfs.length ? `<i class="b" title="Entfeuchter steht hier">${ic("fan", 14)}</i>` : ""}`;
     return `<div class="tm2room k-${s.k}" style="--c:${s.col}"><button class="tm2ri" data-act="tm2room" data-id="${id}" aria-label="${esc(r.name)} öffnen">
       <span class="tm2rn"><span class="hti">${ic(s.anyOpen ? "windowOpen" : this._icon(r), 24)}</span><span><b>${esc(r.name)}</b><small>${esc(s.lab)}</small></span>${badge}</span>
-      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span>${this._tm2On() && !off ? this._tm2Scale(s.cur, g.t, s.col) : ""}${this._tmVlv(r, "tm2vl")}</button>${this._tm2PM(r, g)}</div>`;
+      <span class="tm2rv">${g.t != null && !off ? num(g.t, 1) : "–"}<small>°C</small></span><span class="tm2rf">${facts}</span>${(!off) ? this._tm2Scale(s.cur, g.t, s.col) : ""}${this._tmVlv(r, "tm2vl")}</button>${this._tm2PM(r, g)}</div>`;
   }
   /* Ventilöffnung als schmaler Balken in der Raumkachel (nur wenn ein Thermostat sie meldet) */
   _tmVlv(r, cls) { const v = this._vlvRoom(r); return v == null ? "" : `<span class="${cls}" title="Ventilöffnung ${v} %"><span>Ventil ${v} %</span><i><b style="width:${v}%"></b></i></span>`; }
@@ -14857,7 +14450,7 @@ CSS_N2H = `
         <div class="tm2sec"><div class="tm2sh"><span>${ic("plan", 17)}Heizplan heute</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="plan" data-id="${id}">${lock || ic("pencil", 15)} Ändern</button>` : ""}</div>${plan}</div>
         <div class="tm2sec tm2whys"><div class="tm2sh"><span>${ic("info", 17)}Warum?</span><button class="tm2mini" data-act="why" data-id="${id}">Alle Gründe</button></div>${ev}</div></div></div>`;
     }
-    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm${this._tm2On() ? " nw" : ""}" style="--c:${s.col}" role="dialog" aria-modal="true"><div class="sh"><span class="hti" style="color:${s.col}">${ic(this._icon(r), 30)}</span><div><b>${esc(r.name)}</b><span style="color:${s.col}">${esc(s.lab)}</span></div><div class="tm2tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="tm2rtab" data-k="${k}">${l}</button>`).join("")}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 22)}</button></div>${body}</div>`;
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm${" nw"}" style="--c:${s.col}" role="dialog" aria-modal="true"><div class="sh"><span class="hti" style="color:${s.col}">${ic(this._icon(r), 30)}</span><div><b>${esc(r.name)}</b><span style="color:${s.col}">${esc(s.lab)}</span></div><div class="tm2tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "sel" : ""}" data-act="tm2rtab" data-k="${k}">${l}</button>`).join("")}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 22)}</button></div>${body}</div>`;
   }
   /* ================= Tablet-Modus · Stufe 2: Modul 2 · Warmwasser & Zirkulation =================
      Jetzt: Speicher groß, drei Knöpfe, vier Werte, Zeiten von heute. Zeiten: vier Felder. Verlauf: Kurve der letzten 24 Stunden. */
@@ -14970,7 +14563,7 @@ CSS_N2H = `
     return `${this._tm2EnBar()}${tab === "hist" ? this._tm2EnHist() : this._tm2EnCost()}`;
   }
   _tm2EnNow(n) {
-    const V = this._tm2EnVals(), F = this._m3FlowOn() ? this._m3Flow(n, this._tm2On()) : null, big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
+    const V = this._tm2EnVals(), F = (this._m3Flow(n, true)), big = this._m3Has("ef") ? `<button class="tm2mini" data-act="mdgo" data-k="ef">${ic("energy", 16)}Hausfluss</button>` : "";
     const gas = this._gasOn() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="gas">${ic("flame", 16)}Gas</button>` : "";
     const s = V.sum || {}, kw = (x) => this._tm2Kwh(V.ok ? x : null);
     const tiles = [
@@ -14997,7 +14590,7 @@ CSS_N2H = `
       this._tm2Tile4("Netzbezug", kw(s.imp), "kWh", V.ok && prev ? cmp(s.imp, prev.imp) : "", "#f87171", this._tm2Disc("netz", "#f87171", null, 52)),
       this._tm2Tile4("Verbrauch", kw(s.house), "kWh", V.ok && prev ? cmp(s.house, prev.house) : "", "#2dd4bf", this._tm2House(52)),
       this._tm2Tile4("Autarkie", V.aut == null ? "–" : V.aut, "%", pa != null && V.aut != null ? `${V.aut >= pa ? "▲" : "▼"} ${Math.abs(V.aut - pa)} Punkte ${cl}` : "", "#a78bfa", this._tm2Disc("akku", "#a78bfa", V.aut == null ? null : V.aut, 52))].join("");
-    const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? (this._m3On() && this._m3CalOn ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
+    const E = this._enState(), title = E.range === "day" ? "Leistung (kW)" : E.range === "year" ? ((this._m3CalOn) ? "Solar-Kalender" : "Energie pro Monat (kWh)") : "Energie pro Tag (kWh)";
     return `<div class="tm2stat tm2enh"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${title}</span></div><div class="tm2ch" data-tm2ch="en"></div></div><div class="tm2side4">${tiles}</div></div>`;
   }
   /* Diagramm aus der normalen Ansicht, in der Größe seines Platzes. Antippen zeigt die Werte, geblättert wird oben. */
@@ -15015,7 +14608,7 @@ CSS_N2H = `
     const V = this._tm2EnVals(), P = this._enPer(), today = this._enState().range === "day" && P.cur;
     if (!V.ok) return `<div class="card empty tm2none">${ic("total", 44)}<div>${V.sum ? "Für diesen Zeitraum gibt es keine Daten." : "Werte werden geladen …"}</div></div>`;
     const rm = this._collect(), dayK = rm.reduce((a, r) => a + (r.sc.day?.kwh || 0), 0), monK = rm.reduce((a, r) => a + (r.sc.month?.kwh || 0), 0);
-    const water = this._m3On() ? this._m3Water(V.buy, V.sell, V.saved, V.net) : this._enWater(V.buy, V.sell, V.saved, V.net);
+    const water = (this._m3Water(V.buy, V.sell, V.saved, V.net));
     const row = (g, label, value, sub, color) => `<div class="tm2use" style="--a:${color}">${g ? this._gx(g, 34, { on: true, lvl: 70 }) : ""}<span><b>${label}</b><small>${sub}</small></span><strong>${value}</strong></div>`;
     let right;
     if (today) {
@@ -15030,8 +14623,8 @@ CSS_N2H = `
         row("grid", "Autarkie", V.aut == null ? "–" : `${V.aut} %`, `${this._tm2Kwh(V.sum.imp)} kWh aus dem Netz`, "#a78bfa")].join("")}</div>
         <small class="tm2note">Die Aufteilung auf Heizung und Warmwasser gibt es nur für heute.</small>`;
     }
-    const pig = this._m3On() ? `<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>` : "";
-    const gain = V.net >= 0, net = this._tm2On() ? `<div class="tm2net ${gain ? "g" : "r"}"><span>Unterm Strich${today ? " heute" : ""}</span><b>${gain ? "+" : "−"}${num(Math.abs(V.net), 2)} €</b><small>${gain ? "Vorteil durch Solar und Einspeisung" : "Mehrkosten durch Netzbezug"}</small></div>` : "";
+    const pig = (`<button class="tm2mini" data-act="tm2x" data-k="en" data-s="pig">${ic("total", 16)}Sparschwein</button>`);
+    const gain = V.net >= 0, net = (`<div class="tm2net ${gain ? "g" : "r"}"><span>Unterm Strich${today ? " heute" : ""}</span><b>${gain ? "+" : "−"}${num(Math.abs(V.net), 2)} €</b><small>${gain ? "Vorteil durch Solar und Einspeisung" : "Mehrkosten durch Netzbezug"}</small></div>`);
     return `<div class="tm2cost"><div class="card tm2cc"><div class="tm2sh"><span>${ic("total", 18)}Kosten und Vorteil</span>${pig}</div>${net}<div class="tm2water">${water}</div>
       <small class="tm2note">${num(V.price, 1)} ct/kWh Bezug · ${num(V.feed, 1)} ct/kWh Einspeisung${rm.length ? ` · Wärme gespart: ${num(dayK, 1)} kWh heute, ${num(monK, 1)} kWh im Monat` : ""}</small></div><div class="card tm2cc">${right}</div></div>`;
   }
@@ -15074,8 +14667,8 @@ CSS_N2H = `
       const foot = run ? (R && !R.learn ? `<span class="tm2dvf"><span class="g2prog"><i style="width:${Math.round(R.p * 100)}%"></i></span></span>` : `<span class="tm2dvf">lernt die Laufzeit${R ? ` (${R.n}/3)` : ""}</span>`)
         : m === "done" && ["wasch", "trockner", "spuel"].includes(ty) ? `<span class="tm2dvf done">${ic("check", 18)}Fertig – ausräumen</span>`
         : !cold && this._tm2GsFuture(d) ? this._tm2GsRem(d) : `<span class="tm2dvf${!cold && /^Jetzt/.test(d.advice || "") ? " go" : ""}">${cold ? `${num(a.kwh, 2)} kWh heute` : d.advice ? `${esc(d.advice)} · ${num(d.cover, 0)} % Solar` : "&nbsp;"}</span>`;
-      const nw = this._tm2On(), own = tot > 0 ? Math.round((base[0] + base[1]) / tot * 100) : null;
-      if (nw) {
+      const own = tot > 0 ? Math.round((base[0] + base[1]) / tot * 100) : null;
+      {
         const f2 = run ? (R && !R.learn ? `<span class="tm2dvf run" style="--p:${Math.round(R.p * 100)}%"><i></i><span>läuft · ${Math.round(R.p * 100)} %</span></span>` : `<span class="tm2dvf run" style="--p:8%"><i></i><span>lernt die Laufzeit${R ? ` (${R.n}/3)` : ""}</span></span>`)
           : m === "done" && ["wasch", "trockner", "spuel"].includes(ty) ? `<span class="tm2dvf done">${ic("check", 18)}Fertig – ausräumen</span>`
           : !cold && this._tm2GsFuture(d) ? this._tm2GsRem(d, "tm2dvb rem") : `<span class="tm2dvf${!cold && /^Jetzt/.test(d.advice || "") ? " go" : ""}">${cold ? `${num(a.kwh, 2)} kWh heute` : d.advice ? `${esc(d.advice)} · ${num(d.cover, 0)} % Solar` : "&nbsp;"}</span>`;
@@ -15098,12 +14691,12 @@ CSS_N2H = `
     const land = this._tm2Land(), H = window.innerHeight, per = land ? (H < 640 ? 2 : H < 760 ? 3 : H < 1000 ? 5 : 7) : H < 1000 ? 4 : 6;
     if (!rows.length) {
       const idle = devs.filter((d) => !d.running && d.advice && !this._gsFix(d)), q = this._tm2Page("gswin", idle.length, per);
-      return `<div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2sh"><span>${ic("clock", 18)}Startfenster</span></div>${idle.length ? `<div class="tm2rows">${idle.slice(q.from, q.to).map((d) => `<div class="tm2wr plain">${(this._tm2On() ? this._tm2GsDisc(d, 44) : this._gx(this._gsHd(d), 34, { on: true, lvl: 80 }))}<b>${esc(d.name)}</b><span>${esc(d.advice)}</span><strong>${num(d.cover, 0)} %</strong></div>`).join("")}</div>${this._tm2Pager("gswin", q, "Geräte")}<small class="tm2note">${((this._gsD || {}).fc || []).length ? "Zeitfenster erscheinen, sobald die Sonne mindestens die Hälfte des Bedarfs decken kann." : "Zeitfenster erscheinen, sobald es eine Solar-Prognose gibt (Modul 16 oder sieben Tage Verlauf)."}</small>` : `<div class="tm2none"><div>Gerade gibt es kein Gerät, für das sich ein Fenster lohnt.</div></div>`}</div>`;
+      return `<div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2sh"><span>${ic("clock", 18)}Startfenster</span></div>${idle.length ? `<div class="tm2rows">${idle.slice(q.from, q.to).map((d) => `<div class="tm2wr plain">${((this._tm2GsDisc(d, 44)))}<b>${esc(d.name)}</b><span>${esc(d.advice)}</span><strong>${num(d.cover, 0)} %</strong></div>`).join("")}</div>${this._tm2Pager("gswin", q, "Geräte")}<small class="tm2note">${((this._gsD || {}).fc || []).length ? "Zeitfenster erscheinen, sobald die Sonne mindestens die Hälfte des Bedarfs decken kann." : "Zeitfenster erscheinen, sobald es eine Solar-Prognose gibt (Modul 16 oder sieben Tage Verlauf)."}</small>` : `<div class="tm2none"><div>Gerade gibt es kein Gerät, für das sich ein Fenster lohnt.</div></div>`}</div>`;
     }
     const p = this._tm2Page("gswin", rows.length, per), top = [...rows].sort((a, b) => b.d.best.pct - a.d.best.pct || a.W.s - b.W.s)[0], F = top.W;
     const pos = (W, t) => Math.max(0, Math.min(100, (t - W.x0) / (W.x1 - W.x0) * 100));
     return `<div class="card tm2cc tm2gsf"><div class="tm2sh"><span>${ic("sun", 18)}Solar ${F.tomorrow ? "morgen" : "heute"} · ${F.src === "avg7" ? "Mittel der letzten 7 Tage" : "Prognose"}</span><span class="tm2chip go">${ic("clock", 16)}Beste Zeit ${this._gsHm(F.s * 1000)}–${this._gsHm(F.e * 1000)}</span></div><div class="tm2ch" data-tm2ch="gsfc" data-id="${esc(top.d.id)}"></div></div>
-      <div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2rows">${rows.slice(p.from, p.to).map(({ d, W }) => `<div class="tm2wr"><button class="tm2wn" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${(this._tm2On() ? this._tm2GsDisc(d, 44) : this._gx(this._gsHd(d), 34, { on: true, lvl: 80 }))}<b>${esc(d.name)}</b></button><span class="tm2wt" aria-hidden="true"><i style="left:${pos(W, W.s).toFixed(1)}%;width:${Math.max(2, pos(W, W.e) - pos(W, W.s)).toFixed(1)}%"></i></span><span class="tm2wz">${W.tomorrow ? "morgen " : ""}${this._gsHm(W.s * 1000)}–${this._gsHm(W.e * 1000)}</span><strong>${num(d.best.pct, 0)} %</strong>${this._tm2GsFuture(d) ? this._tm2GsRem(d, "tm2wb") : `<span class="tm2wb off">jetzt</span>`}</div>`).join("")}</div>${this._tm2Pager("gswin", p, "Geräte")}</div>`;
+      <div class="card tm2cc tm2gsw" data-sw="gswin"><div class="tm2rows">${rows.slice(p.from, p.to).map(({ d, W }) => `<div class="tm2wr"><button class="tm2wn" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${((this._tm2GsDisc(d, 44)))}<b>${esc(d.name)}</b></button><span class="tm2wt" aria-hidden="true"><i style="left:${pos(W, W.s).toFixed(1)}%;width:${Math.max(2, pos(W, W.e) - pos(W, W.s)).toFixed(1)}%"></i></span><span class="tm2wz">${W.tomorrow ? "morgen " : ""}${this._gsHm(W.s * 1000)}–${this._gsHm(W.e * 1000)}</span><strong>${num(d.best.pct, 0)} %</strong>${this._tm2GsFuture(d) ? this._tm2GsRem(d, "tm2wb") : `<span class="tm2wb off">jetzt</span>`}</div>`).join("")}</div>${this._tm2Pager("gswin", p, "Geräte")}</div>`;
   }
   /* Solar-Prognose von 6 bis 22 Uhr mit dem besten Fenster */
   _tm2GsForecast(id, w, h) {
@@ -15120,7 +14713,7 @@ CSS_N2H = `
     const P = this._gsPer(), ids = devs.map((d) => d.id), T = this._gsAgg(ids, P).t, V = this._gsPrev(ids, P), cl = { day: "zum Vortag", week: "zur Vorwoche", month: "zum Vormonat", year: "zum Vorjahr" }[P.rg];
     const cmp = (cur, old, alt) => { if (!V || old == null || old < 0.005) return alt; const d = Math.round((cur - old) / old * 100); return isFinite(d) ? `${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d)} % ${cl}` : alt; };
     /* Scheibe je Kachel: das Gerät mit dem größten Wert im Zeitraum */
-    const dsc = (key) => { if (!this._tm2On()) return ""; const top = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).sort((a, b) => b.t[key] - a.t[key])[0]; return top && top.t[key] > 0 ? this._tm2GsDisc(top.d, 58) : ""; };
+    const dsc = (key) => {  const top = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).sort((a, b) => b.t[key] - a.t[key])[0]; return top && top.t[key] > 0 ? this._tm2GsDisc(top.d, 58) : ""; };
     const tiles = [
       this._tm2Tile4("Gespart", `${num(T.sv, 2)} €`, "", cmp(T.sv, V && V.sv, "mit eigenem Strom"), "#34d399", dsc("sv")),
       this._tm2Tile4("Kosten", `${num(T.c, 2)} €`, "", cmp(T.c, V && V.c, T.n ? `Ø ${num(T.c / T.n, 2)} € je Lauf` : "kein Durchlauf"), "#f87171", dsc("c")),
@@ -15135,19 +14728,19 @@ CSS_N2H = `
     const G = this._gsState(), short = window.innerHeight < 760 || !this._tm2Land();
     if (P.rg === "year" && P.cur) {
       const R = this._gsYearRows(devs).slice(0, short ? 2 : 4);
-      if (R.length) return `<div class="card tm2cc tm2gsx"><div class="tm2sh"><span>${ic("today", 18)}Dein Jahr</span><button class="tm2mini" data-act="gsyshare">Als Bild teilen</button></div>${R.map((r) => `<div class="tm2use">${(this._tm2On() ? this._tm2GsDisc(r.d, 40) : this._gx(this._gsHd(r.d), 32, { on: true, lvl: 80 }))}<span><b>${num(r.sun)} von ${num(r.n)} mit Sonne</b><small>${esc(r.d.name)}</small></span><strong>${num(r.sv, 2)} €</strong></div>`).join("")}</div>`;
+      if (R.length) return `<div class="card tm2cc tm2gsx"><div class="tm2sh"><span>${ic("today", 18)}Dein Jahr</span><button class="tm2mini" data-act="gsyshare">Als Bild teilen</button></div>${R.map((r) => `<div class="tm2use">${((this._tm2GsDisc(r.d, 40)))}<span><b>${num(r.sun)} von ${num(r.n)} mit Sonne</b><small>${esc(r.d.name)}</small></span><strong>${num(r.sv, 2)} €</strong></div>`).join("")}</div>`;
     }
     let goal = "";
     if (G.goal > 0) { const M = this._gsAgg(devs.map((d) => d.id), this._gsMonthP()).t, f = Math.min(100, M.sv / G.goal * 100); goal = `<div class="tm2goal">${this._tm2Ring(f)}<small>Monatsziel mit Sonne<br>${num(M.sv, 2)} € von ${num(G.goal, 0)} €</small></div>`; }
     const top = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).filter((x) => x.t.sv > 0.004).sort((a, b) => b.t.sv - a.t.sv).slice(0, goal && short ? 2 : 3);
-    return `<div class="card tm2cc tm2gsx">${goal}<div class="tm2sh"><span>${ic("total", 18)}Größte Ersparnis</span></div>${top.length ? top.map(({ d, t }) => `<button class="tm2use" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${(this._tm2On() ? this._tm2GsDisc(d, 40) : this._gx(this._gsHd(d), 30, { on: true, lvl: 80 }))}<span><b>${esc(d.name)}</b></span><strong>${num(t.sv, 2)} €</strong></button>`).join("") : `<small class="tm2note">Noch nichts gespart in diesem Zeitraum.</small>`}</div>`;
+    return `<div class="card tm2cc tm2gsx">${goal}<div class="tm2sh"><span>${ic("total", 18)}Größte Ersparnis</span></div>${top.length ? top.map(({ d, t }) => `<button class="tm2use" data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${((this._tm2GsDisc(d, 40)))}<span><b>${esc(d.name)}</b></span><strong>${num(t.sv, 2)} €</strong></button>`).join("") : `<small class="tm2note">Noch nichts gespart in diesem Zeitraum.</small>`}</div>`;
   }
   _tm2GsChart(box, w, h) {
     const P = this._gsPer(), devs = this._tm2GsDevs();
     if (P.rg === "day") {
       const all = devs.map((d) => ({ d, t: this._gsAgg([d.id], P).t })).filter((x) => x.t.kwh > 0.004).sort((a, b) => b.t.kwh - a.t.kwh), n = Math.max(1, Math.floor(h / 46)), rows = all.slice(0, n), mx = Math.max(0.01, ...rows.map((r) => r.t.kwh));
       if (!rows.length) { box.innerHTML = `<small class="tm2note">An diesem Tag hat noch kein Gerät Strom gebraucht.</small>`; return; }
-      box.innerHTML = `<div class="tm2dayr" style="--n:${n}">${rows.map(({ d, t }) => `<button data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${(this._tm2On() ? this._tm2GsDisc(d, 36) : this._gx(this._gsHd(d), 28, { on: true, lvl: 80 }))}<b>${esc(d.name)}</b><span><span style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</span></span><em>${num(t.kwh, 2)} kWh</em></button>`).join("")}</div>`;
+      box.innerHTML = `<div class="tm2dayr" style="--n:${n}">${rows.map(({ d, t }) => `<button data-act="tm2x" data-k="gs" data-id="${esc(d.id)}">${((this._tm2GsDisc(d, 36)))}<b>${esc(d.name)}</b><span><span style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</span></span><em>${num(t.kwh, 2)} kWh</em></button>`).join("")}</div>`;
       return;
     }
     const k = w < 600 ? 1 : 1.15;
@@ -15179,7 +14772,7 @@ CSS_N2H = `
     const chips = runs.length > 1 ? `<div class="tm2runs">${runs.slice(0, 4).map((r) => { const on = shown && shown.t === r.t; return `<button class="${on ? "sel" : ""}" data-act="tm2run" data-k="${r.t}" aria-pressed="${!!on}"><b>${this._gsWhen(r.t * 1000)}</b><small>${num(r.kwh || 0, 2)} kWh · ${num(r.c || 0, 2)} €</small></button>`; }).join("")}</div>` : "";
     const rem = !run && !this._gsFix(d) && this._tm2GsFuture(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>Am besten ${d.best.day === "tomorrow" ? "morgen " : ""}ab ${this._gsHm(d.best.ts * 1000)} starten<small>~${num(d.best.pct, 0)} % Solar erwartet</small></span>${this._tm2GsRem(d, "tm2wb")}</div>`
       : !run && d.advice && !this._gsFix(d) ? `<div class="tm2adv">${this._gx("sun", 28)}<span>${esc(d.advice)}<small>Solardeckung jetzt ${num(d.cover, 0)} %</small></span></div>` : "";
-    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm${this._tm2On() ? " nw" : ""}" style="--c:${this._tm2GsCol(d)}" role="dialog" aria-modal="true"><div class="sh"><span class="tm2gsi">${this._tm2On() ? this._tm2GsDisc(d, 62, run && R && !R.learn ? R.p : null) : this._gxRing(this._gsHd(d), mix, 56, { on: run })}</span><div><b>${esc(d.name)}</b><span>${st}</span></div>${close}</div>${kpis}${curve}${chips}${rem}${this._gsStandby(d)}</div>`;
+    return `<div class="ov" data-act="close"></div><div class="sheet wide tm2rm${" nw"}" style="--c:${this._tm2GsCol(d)}" role="dialog" aria-modal="true"><div class="sh"><span class="tm2gsi">${this._tm2GsDisc(d, 62, run && R && !R.learn ? R.p : null)}</span><div><b>${esc(d.name)}</b><span>${st}</span></div>${close}</div>${kpis}${curve}${chips}${rem}${this._gsStandby(d)}</div>`;
   }
   /* ================= Tablet-Modus · Stufe 3: Modul 19 Hausfluss ohne Scrollen und die Ruhebilder =================
      Jetzt: das Haus füllt die Seite, darunter vier Tageswerte. Strom: Herkunft als drei Lichtsäulen, Verbraucher in
@@ -15192,9 +14785,9 @@ CSS_N2H = `
     return this._tm2Tab("ef") === "strom" ? this._tm2EfStrom() : this._tm2EfNow();
   }
   _tm2EfNow() {
-    this._tm2EfB = true; this._tm2EfN = this._tm2On(); let board;
+    this._tm2EfB = true; this._tm2EfN = true; let board;
     try { board = this._efPage(); } finally { this._tm2EfB = false; this._tm2EfN = false; }
-    const nw = this._tm2On(), sc = (k) => (nw ? this._tm2SumImg(k) : "");
+    const sc = (k) => ((this._tm2SumImg(k)));
     const H = this._efxStatLoad({ range: "day", off: 0 }), T = H && H.any ? H.tot : null, price = Number(this._price()) || 0, feed = Number(this._feed()) || 0;
     const aut = T && T.use > 0 ? Math.round(Math.max(0, 1 - T.net / T.use) * 100) : null, vt = T ? (T.exp * feed + Math.max(0, T.use - T.net) * price) / 100 : null;
     const tiles = [
@@ -15245,7 +14838,7 @@ CSS_N2H = `
   }
   /* ---------- Ruhebilder ---------- */
   _tm2RestKind() {
-    if (!this._tm2On()) return "";
+    
     const want = this._tmC().rest; if (want === "clock") return "";
     const k = want === "en" || want === "ef" ? want : this._tmV() === "en" || this._tmV() === "ef" ? this._tmV() : "";
     if (!k || !this._mdList().some((m) => m.id === k)) return "";
@@ -15297,7 +14890,8 @@ CSS_N2H = `
       ${tile("net", "grid", {}, "Netz", net, net && net.w > 5 ? "Einspeisung" : net && net.w < -5 ? "Bezug" : "ruht", net && net.w > 5 ? "#34d399" : "#f87171")}</div>${K.status ? `<div class="tm2rwsl">${esc(K.status)}</div>` : ""}`;
   }
   /* Ganze Modulseite (mit Scrollen) wieder schließen, sobald man das Modul verlässt – danach gilt wieder die PIN */
-  _tm2FullOff() { if (this._tm2On()) { this._evWallFull = false; this._tm2AbExit(); } }
+  _tm2FullOff() { this._evWallFull = false;
+this._tm2AbExit(); }
   /* Scheiben und Szenen (Bilder in TM2EV, 02f) */
   _tm2EvDisc(k, size = 52) {
     const c = TM2EV.col[k] || "#60a5fa", b = TM2EV.bg[k] || TM2EV.bg.car;
@@ -15654,7 +15248,7 @@ CSS_N2H = `
     return `<div class="tm2warn">${ic("alert", 18)}<span>Anlage liefert deutlich weniger als erwartet: ${L.from}–${L.to} Uhr ${f1(L.a)} statt ${f1(L.f * C.cf)} kWh.</span></div>`;
   }
   _tm2SpBig(l, v, u, s, c, sk) {
-    if (sk && this._tm2On()) return `<div class="tm2big4 sk" style="--a:${c}">${this._tm2SpSky(sk)}<span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`;
+    if (sk && true) return `<div class="tm2big4 sk" style="--a:${c}">${this._tm2SpSky(sk)}<span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`;
     return `<div class="tm2big4" style="--a:${c}"><span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b><em>${s || "&nbsp;"}</em></div>`; }
   _tm2SpNow(C) {
     const S = C.S, f1 = (v) => this._spF(v), day = this._tm2SpDay(C), dp = S.today > 0 ? Math.round((S.tomorrow - S.today) / S.today * 100) : null;
@@ -15670,7 +15264,7 @@ CSS_N2H = `
     const A = day === "today" ? this._spActH() : null, rows = day === "today" ? C.rows : C.tm, fc = Object.fromEntries(rows), h = this._spH;
     const det = h != null && fc[h] != null ? `<em class="on">${h}–${h + 1} Uhr · Prognose ${num(fc[h], 2)} kWh${A && A[h] != null && h <= Math.floor(C.nh) ? ` · Ertrag ${num(A[h], 2)} kWh` : ""}</em>` : "";
     const B = S.best, devs = this._spDevs(B ? B.kwh * C.cf : null), gs = this._m3Has("gs") && this._mdList().some((m) => m.id === "gs");
-    const best = B ? `<div class="card tm2spb${this._tm2On() ? " nw" : ""}">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${this._tm2On() && devs.length ? `<span class="tm2spdv">${devs.slice(0, 3).map((x) => (x.d ? this._tm2GsDisc(x.d, 44) : this._tm2Disc(x.m === "ev" ? "auto" : "ww", "#34d399", null, 44))).join("")}</span>` : ""}${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
+    const best = B ? `<div class="card tm2spb${" nw"}">${this._gx(devs[0] ? devs[0].g : "sun", 40, { on: true })}<span><b>Beste Zeit ${S.best_day === "today" ? "" : "morgen "}${B.from}–${B.to} Uhr</b><small>rund ${f1(B.kwh * C.cf)} kWh${devs.length ? ` · ${devs.map((d) => esc(d.n)).slice(0, 3).join(", ")}` : ""}</small></span>${(devs.length) ? `<span class="tm2spdv">${devs.slice(0, 3).map((x) => (x.d ? this._tm2GsDisc(x.d, 44) : this._tm2Disc(x.m === "ev" ? "auto" : "ww", "#34d399", null, 44))).join("")}</span>` : ""}${gs ? `<button class="tm2mini" data-act="tm2spgs">${ic("clock", 16)}Startfenster</button>` : ""}</div>`
       : `<div class="card tm2spb">${this._gx("sun", 40)}<span><b>Keine beste Zeit</b><small>Dafür reicht die Prognose gerade nicht.</small></span></div>`;
     return `${this._tm2SpWarn(C)}<div class="tm2sums tm2spn">${nums.join("")}</div>
       <div class="card tm2cc tm2spc"><div class="tm2sh"><span>${ic("chart", 18)}kWh je Stunde</span><span class="tm2shr">${det}<span class="tm2legend"><i style="background:#f59e0b"></i>Prognose${day === "today" ? ` <i style="background:#34d399"></i>Ertrag` : ""}${B && S.best_day === day ? ` <i style="background:rgba(52,211,153,.35)"></i>beste Zeit` : ""}</span>${seg}</span></div><div class="tm2ch" data-tm2ch="sp"></div></div>
@@ -15701,13 +15295,13 @@ CSS_N2H = `
   _tm2SpHit(x) { return x && x.a != null && x.f > 0 ? Math.round(100 - Math.min(100, Math.abs(x.a - x.f) / x.f * 100)) : null; }
   _tm2SpDays(S) { return S.hist30 && S.hist30.length ? S.hist30 : S.hist || []; }
   _tm2SpAcc(C) {
-    const S = C.S, f1 = (v) => this._spF(v), all = this._tm2SpDays(S), nw = this._tm2On(), y = new Date(); y.setDate(y.getDate() - 1);
+    const S = C.S, f1 = (v) => this._spF(v), all = this._tm2SpDays(S), y = new Date(); y.setDate(y.getDate() - 1);
     const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const last = all.find((x) => x.d === key(y)), dv = last && last.a != null && last.f > 0 ? Math.round((last.a - last.f) / last.f * 100) : null;
     const tiles = [
-      this._tm2Tile4("Treffsicherheit", C.acc != null ? C.acc : "–", C.acc != null ? "%" : "", C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399", nw ? this._tm2SpDisc("treff", "#34d399", 58) : ""),
-      this._tm2Tile4("Gelernte Korrektur", S.corr != null && S.corr > 0 ? `× ${num(S.corr, 2)}` : "–", "", S.corr != null && S.corr > 0 ? `aus ${S.corr_n} Tagen` : S.cfg.corr === false ? "ausgeschaltet" : S.corr_n != null && S.corr_n < 7 ? `lernt (${S.corr_n} von 7 Tagen)` : "noch keine", "#2dd4bf", nw ? this._tm2SpDisc("korr", "#2dd4bf", 58) : ""),
-      this._tm2Tile4("Gestern", dv != null ? `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv)} %` : "–", "", last && last.a != null ? `${f1(last.a)} statt ${f1(last.f)} kWh` : "kein Wert", "#f59e0b", nw ? this._tm2SpDisc("gest", "#f59e0b", 58) : "")].join("");
+      this._tm2Tile4("Treffsicherheit", C.acc != null ? C.acc : "–", C.acc != null ? "%" : "", C.nAcc ? `letzte ${C.nAcc} ${C.nAcc === 1 ? "Tag" : "Tage"}` : "braucht Ertragssensor", "#34d399", (this._tm2SpDisc("treff", "#34d399", 58))),
+      this._tm2Tile4("Gelernte Korrektur", S.corr != null && S.corr > 0 ? `× ${num(S.corr, 2)}` : "–", "", S.corr != null && S.corr > 0 ? `aus ${S.corr_n} Tagen` : S.cfg.corr === false ? "ausgeschaltet" : S.corr_n != null && S.corr_n < 7 ? `lernt (${S.corr_n} von 7 Tagen)` : "noch keine", "#2dd4bf", (this._tm2SpDisc("korr", "#2dd4bf", 58))),
+      this._tm2Tile4("Gestern", dv != null ? `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv)} %` : "–", "", last && last.a != null ? `${f1(last.a)} statt ${f1(last.f)} kWh` : "kein Wert", "#f59e0b", (this._tm2SpDisc("gest", "#f59e0b", 58)))].join("");
     const byd = Object.fromEntries(all.map((x) => [x.d, x])), today = new Date(); today.setHours(12, 0, 0, 0);
     const st = new Date(today); st.setDate(st.getDate() - ((st.getDay() + 6) % 7) - 21);
     let cells = "";
@@ -15736,13 +15330,13 @@ CSS_N2H = `
   }
   _tm2SpSites(C) {
     const S = C.S, adm = this._admin(), f1 = (v) => this._spF(v), L = (S.site_sums || []).filter((x) => x && x.n), cols = ["#f59e0b", "#38bdf8", "#4ade80", "#c084fc", "#f472b6", "#facc15"];
-    const nw = this._tm2On(), one = !L.length, list = one ? [{ n: (S.sites || [])[0] || S.src || "Deine Anlage", t: S.today, m: S.tomorrow, h: S.hours }] : L;
+    const one = !L.length, list = one ? [{ n: (S.sites || [])[0] || S.src || "Deine Anlage", t: S.today, m: S.tomorrow, h: S.hours }] : L;
     const tot = list.reduce((a, x) => a + (x.t || 0), 0) || 1, land = this._tm2Land(), per = land ? 6 : 4, p = this._tm2Page("spsite", list.length, per);
     const spark = (h, c) => { if (!h || h.length < 2) return `<span class="sl"></span>`; const mx = Math.max(0.1, ...h.map((x) => x[1])), h0 = h[0][0], sp = Math.max(1, h[h.length - 1][0] - h0);
       const pt = h.map(([t, v]) => `${((t - h0) / sp * 96 + 2).toFixed(1)},${(38 - v / mx * 34).toFixed(1)}`).join(" ");
       return `<svg class="sl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,38 ${pt} 98,38" fill="${c}" fill-opacity=".18" stroke="none"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
     const cards = list.slice(p.from, p.to).map((x, i) => { const c = cols[(p.from + i) % cols.length], pc = Math.round((x.t || 0) / tot * 100);
-      return `<div class="card tm2site${nw ? " nw" : ""}" style="--a:${c}">${nw ? this._tm2SpRoof(x.n) : ""}<div class="h"><b>${esc(x.n)}</b>${list.length > 1 ? `<em>${pc} %</em>` : ""}</div><div class="v"><b>${f1((x.t || 0) * C.cf)}<small>kWh heute</small></b><span>morgen ${f1((x.m || 0) * C.cf)} kWh</span></div>${spark(x.h, c)}</div>`; }).join("");
+      return `<div class="card tm2site${" nw"}" style="--a:${c}">${this._tm2SpRoof(x.n)}<div class="h"><b>${esc(x.n)}</b>${list.length > 1 ? `<em>${pc} %</em>` : ""}</div><div class="v"><b>${f1((x.t || 0) * C.cf)}<small>kWh heute</small></b><span>morgen ${f1((x.m || 0) * C.cf)} kWh</span></div>${spark(x.h, c)}</div>`; }).join("");
     const cnt = Math.max(1, p.to - p.from), c = land ? Math.min(3, cnt) : cnt > 2 ? 2 : 1, r = Math.max(1, Math.ceil(cnt / c));
     return `<div class="tm2gsh"><span>Alle Anlagen heute <b>${f1(tot * C.cf)} kWh</b></span><small>morgen ${f1(list.reduce((a, x) => a + (x.m || 0), 0) * C.cf)} kWh${C.cf !== 1 ? ` · korrigiert × ${num(C.cf, 2)}` : ""}${list.length < 2 ? " · einzeln ab zwei Anlagen" : ""}</small>${adm ? `<button class="tm2mini end" data-act="tm2g" data-g="spxopen">${ic("lock", 16)}Quellen &amp; Sensoren</button>` : ""}</div>
       <div class="tm2swb" data-sw="spsite"><div class="tm2sites" style="--c:${c};--r:${r}">${cards}</div>${this._tm2Pager("spsite", p, "Anlagen")}</div>`;
@@ -15909,7 +15503,7 @@ CSS_N2H = `
   }
   /* Ruhebild bei einer Warnung: große Wetter-Szene mit Lage und dem, was schon passiert ist */
   _tm2RestWxOn() {
-    if (!this._tm2On() || this._tmC().rest_wx === false || !this._mdState().on.wx || !this._tm2WxReady()) return false;
+    if ((this._tmC().rest_wx === false) || !this._mdState().on.wx || !this._tm2WxReady()) return false;
     const st = this._wxs().state || {}; return !!st.any;
   }
   _tm2RestWx() {
@@ -16041,20 +15635,20 @@ CSS_N2H = `
     return this._tm2MuCss() + (t === "cal" ? this._tm2MuCal(S) : t === "home" ? this._tm2MuHome(S) : this._tm2MuNow(S));
   }
   _tm2MuNow(S) {
-    const X = this._tm2MuSit(S), land = this._tm2Land(), rows = S.bins || [], nw = this._tm2On();
+    const X = this._tm2MuSit(S), land = this._tm2Land(), rows = S.bins || [];
     const turn = (() => { const nx = rows.find((x) => ["out", "today", "soon"].includes(x.state)), w = nx && (S.turn || []).find((q) => q.d === nx.next); return w ? `<span class="tm2chip">${ic("users", 16)}${esc(w.name)} ist dran</span>` : ""; })();
     const open = rows.filter((x) => ["out", "today"].includes(x.state)), back = rows.filter((x) => x.state === "back");
     const btn = X.btn === "out" ? `<button class="btn2 pri tm2mub" data-act="muxdoneall">${ic("check", 22)}${open.length > 1 ? "Alle stehen draußen" : "Steht draußen"}</button>` : X.btn === "back" ? `<button class="btn2 pri tm2mub" data-act="muxinall">${ic("check", 22)}${back.length > 1 ? "Alle wieder drin" : "Wieder drin"}</button>` : "";
     const skip = S.api_v >= 2 && open.length === 1 ? `<button class="btn2" data-act="muxskip" data-k="${esc(open[0].k)}">Diesmal nicht</button>` : "";
     const pics = X.show.slice(0, 3).map((x) => this._muImg(x.img, x.color, land ? 96 : 80)).join("") || this._gx("bin", land ? 96 : 80, {});
-    const top = `<div class="card tm2mut ${X.k}${nw ? " nw" : ""}">${nw ? this._tm2MuStreet(X.show.length ? X.show : rows.filter((x) => x.next).slice(0, 3)) : `<span class="tm2mupic">${pics}</span>`}<div class="tm2mutx"><span class="tm2wxk">${ic(X.k === "ok" ? "check" : "bin", 15)}${X.k === "ok" ? "Müllabfuhr" : X.k === "back" ? "Reinholen" : "Heute zu tun"}</span><b>${esc(X.t)}</b><small>${esc(X.s)}</small>${turn || S.snooze ? `<div class="tm2wxln">${turn}${S.snooze ? `<span class="tm2chip">${ic("clock", 16)}Erinnerung um ${esc(S.snooze_until)}</span>` : ""}</div>` : ""}</div>${btn || skip ? `<div class="tm2mubs">${btn}${skip}</div>` : ""}</div>`;
+    const top = `<div class="card tm2mut ${X.k}${" nw"}">${(this._tm2MuStreet(X.show.length ? X.show : rows.filter((x) => x.next).slice(0, 3)))}<div class="tm2mutx"><span class="tm2wxk">${ic(X.k === "ok" ? "check" : "bin", 15)}${X.k === "ok" ? "Müllabfuhr" : X.k === "back" ? "Reinholen" : "Heute zu tun"}</span><b>${esc(X.t)}</b><small>${esc(X.s)}</small>${turn || S.snooze ? `<div class="tm2wxln">${turn}${S.snooze ? `<span class="tm2chip">${ic("clock", 16)}Erinnerung um ${esc(S.snooze_until)}</span>` : ""}</div>` : ""}</div>${btn || skip ? `<div class="tm2mubs">${btn}${skip}</div>` : ""}</div>`;
     /* Alle Tonnen: quer eine Reihe, hochkant 2 × 3 */
     const per = land ? (window.innerWidth < 1150 ? 4 : 5) : 6, p = this._tm2Page("mubins", rows.length, per);
     const word = (x) => (x.state === "skip" ? "diesmal nicht" : x.state === "back" ? "reinholen" : x.state === "out" ? "raus!" : x.state === "today" ? "heute raus" : x.state === "soon" ? "morgen" : x.state === "done" ? "steht draußen" : x.state === "none" ? "kein Termin" : x.days <= 3 ? "bald" : "ok");
     const tile = (x) => {
       const tap = ["out", "today", "soon"].includes(x.state) ? "muxdone" : x.state === "done" ? "muxundo" : x.state === "back" ? "muxin" : x.state === "skip" ? "muxunskip" : "";
       const tag = tap ? `button data-act="${tap}" data-k="${esc(x.k)}"` : "div";
-      return `<${tag} class="tm2mub1${nw ? " gt" : ""} s-${x.state}" style="--c:${x.color}">${nw ? this._tm2MuTall(x.img, x.name, x.color) : this._muImg(x.img, x.color, land ? 72 : 64)}<b>${esc(x.name)}</b><em>${word(x)}</em><small>${x.next ? `${this._muDate(x.next)} · ${this._muWhen(x.days)}` : "kein Termin"}</small></${tag.split(" ")[0]}>`;
+      return `<${tag} class="tm2mub1${" gt"} s-${x.state}" style="--c:${x.color}">${this._tm2MuTall(x.img, x.name, x.color)}<b>${esc(x.name)}</b><em>${word(x)}</em><small>${x.next ? `${this._muDate(x.next)} · ${this._muWhen(x.days)}` : "kein Termin"}</small></${tag.split(" ")[0]}>`;
     };
     const cols = land ? Math.max(3, Math.min(per, rows.length)) : 2;
     return `<div class="tm2muo">${top}<div class="card tm2cc tm2mubc" data-sw="mubins"><div class="tm2sh"><span>${ic("trash", 18)}Alle Tonnen</span>${this._tm2Set("muxopen", "Einstellungen")}</div><div class="tm2mubg" style="--c:${cols};--r:${land ? 1 : 3}">${rows.slice(p.from, p.to).map(tile).join("")}</div>${this._tm2Pager("mubins", p, "Tonnen")}</div></div>`;
@@ -16062,20 +15656,20 @@ CSS_N2H = `
   _tm2MuCal(S) {
     const C = S.cfg, land = this._tm2Land(), rows = S.bins || [];
     let cal = this._muCal2 ? this._muCal2(S) : "";
-    if (this._tm2On()) cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
+    cal = cal.replace(/<u style="background:[^"]+" title="([^"]*)"><\/u>/g, (m, n) => { const k = C.kinds.find((q) => esc(q.name) === n); return k ? this._tm2MuDisc(k.img, k.name, k.color, 24) : m; });
     let side;
     if (C.turn && C.turn.on && (C.turn.people || []).length) {
       const P = C.turn.people, K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), T = (S.turn || []).slice(0, land ? 5 : 3);
-      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("users", 18)}Wer ist dran?</span><em>${C.turn.mode === "week" ? "wöchentlich" : "je Abholung"}</em></div><div class="tm2mul">${T.map((t) => { const i = P.findIndex((p) => p.pid === t.pid); return `<div class="tm2mur"><span class="muav" style="--h:${(i * 67) % 360}">${esc(String(t.name || "?").trim().slice(0, 1).toUpperCase())}</span><span class="t"><b>${esc(t.name)}${t.ovr ? " <small>(getauscht)</small>" : ""}</b><small>${this._muDate(t.d)} · ${t.kinds.map((k) => (K[k] ? esc(K[k].name) : k)).join(", ")}</small></span><span class="k">${t.kinds.map((k) => (K[k] ? (this._tm2On() ? this._tm2MuDisc(K[k].img, K[k].name, K[k].color, 30) : this._muImg(K[k].img, K[k].color, 26)) : "")).join("")}</span></div>`; }).join("") || `<small class="tm2note">Keine Abholungen in nächster Zeit.</small>`}</div>${this._tm2Set("muxopen", "Tauschen")}</div>`;
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("users", 18)}Wer ist dran?</span><em>${C.turn.mode === "week" ? "wöchentlich" : "je Abholung"}</em></div><div class="tm2mul">${T.map((t) => { const i = P.findIndex((p) => p.pid === t.pid); return `<div class="tm2mur"><span class="muav" style="--h:${(i * 67) % 360}">${esc(String(t.name || "?").trim().slice(0, 1).toUpperCase())}</span><span class="t"><b>${esc(t.name)}${t.ovr ? " <small>(getauscht)</small>" : ""}</b><small>${this._muDate(t.d)} · ${t.kinds.map((k) => (K[k] ? esc(K[k].name) : k)).join(", ")}</small></span><span class="k">${t.kinds.map((k) => (K[k] ? ((this._tm2MuDisc(K[k].img, K[k].name, K[k].color, 30))) : "")).join("")}</span></div>`; }).join("") || `<small class="tm2note">Keine Abholungen in nächster Zeit.</small>`}</div>${this._tm2Set("muxopen", "Tauschen")}</div>`;
     } else {
       const up = rows.filter((x) => x.next).slice(0, land ? 6 : 4);
-      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("clock", 18)}Nächste Abholungen</span></div><div class="tm2mul">${up.map((x) => `<div class="tm2mur">${this._tm2On() ? this._tm2MuDisc(x.img, x.name, x.color, 36) : this._muImg(x.img, x.color, 30)}<span class="t"><b>${esc(x.name)}</b><small>${this._muDate(x.next)}</small></span><em>${this._muWhen(x.days)}</em></div>`).join("")}</div></div>`;
+      side = `<div class="card tm2cc tm2mus"><div class="tm2sh"><span>${ic("clock", 18)}Nächste Abholungen</span></div><div class="tm2mul">${up.map((x) => `<div class="tm2mur">${this._tm2MuDisc(x.img, x.name, x.color, 36)}<span class="t"><b>${esc(x.name)}</b><small>${this._muDate(x.next)}</small></span><em>${this._muWhen(x.days)}</em></div>`).join("")}</div></div>`;
     }
     return `<div class="tm2muc"><div class="tm2mucal">${cal}</div>${side}</div>`;
   }
   _tm2MuHome(S) {
-    const C = S.cfg, land = this._tm2Land(), K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), Y = S.year, st = S.stats, nw = this._tm2On();
-    const dk = (kk) => (nw && kk ? this._tm2MuDisc(kk.img, kk.name, kk.color, 58) : ""), rest = Object.values(K).find((k) => /rest/i.test(k.name)) || Object.values(K)[0];
+    const C = S.cfg, land = this._tm2Land(), K = Object.fromEntries(C.kinds.map((k) => [k.id, k])), Y = S.year, st = S.stats;
+    const dk = (kk) => ((kk) ? this._tm2MuDisc(kk.img, kk.name, kk.color, 58) : ""), rest = Object.values(K).find((k) => /rest/i.test(k.name)) || Object.values(K)[0];
     const tiles = [
       Y && Y.tot && Y.tot.rate != null ? this._tm2Tile4("Rausgestellt", `${Y.tot.rate} %`, "", "der Abholungen markiert", "#2dd4bf", dk(rest)) : this._tm2Tile4("Abholungen", Y && Y.tot ? String(Y.tot.plan) : "–", "", `im Jahr ${Y ? Y.year : ""}`, "#2dd4bf", dk(rest)),
       C.cost && C.cost.on && st ? this._tm2Tile4("Restmüll", `${st.done}/${st.total}`, "", "Leerungen bisher", "#78716c", dk(rest)) : this._tm2Tile4("Abfallarten", String(C.kinds.filter((k) => k.on).length), "", "im Kalender", "#78716c", dk(rest)),
@@ -16083,13 +15677,13 @@ CSS_N2H = `
       C.bags && C.bags.on ? this._tm2Tile4(K[C.bags.kind] && K[C.bags.kind].name === "Gelber Sack" ? "Gelbe Säcke" : "Säcke", S.bags == null ? "–" : String(S.bags), "übrig", S.bags != null && S.bags <= C.bags.warn ? "Zeit für eine neue Rolle" : "Vorrat", S.bags != null && S.bags <= C.bags.warn ? "#f59e0b" : "#eab308", dk(K[C.bags.kind])) : ""].filter(Boolean);
     const H = S.hist || [], per = land ? (window.innerHeight < 760 ? 4 : 6) : 4, ph = this._tm2Page("muhist", H.length, per);
     const how = { tipp: "per Tipp", tag: "per Tag", meldung: "aus der Meldung", auto: "erkannt" };
-    const hrow = (h) => { const k = K[h.k] || { name: h.k, img: "tonne", color: "#888" }, im = (z) => (nw ? this._tm2MuDisc(z.img, z.name, z.color, 34) : this._muImg(z.img, z.color, 28)), t = h.ts ? new Date(h.ts * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    const hrow = (h) => { const k = K[h.k] || { name: h.k, img: "tonne", color: "#888" }, im = (z) => ((this._tm2MuDisc(z.img, z.name, z.color, 34))), t = h.ts ? new Date(h.ts * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
       const [cls, w, s] = h.st === "out" ? ["ok", "draußen", `${t}${h.how ? " · " + (how[h.how] || h.how) : ""}${h.who ? " · " + h.who : ""}`] : h.st === "skip" ? ["sk", "ausgelassen", h.who || ""] : ["no", "nicht markiert", ""];
       return `<div class="tm2mur">${im(k)}<span class="t"><b>${esc(k.name)}</b><small>${this._muDate(h.d)}</small></span><span class="h ${cls}"><b>${w}</b><small>${esc(s)}</small></span></div>`; };
     const hist = S.api_v >= 2 ? `<div class="card tm2cc tm2muh" data-sw="muhist"><div class="tm2sh"><span>${ic("clock", 18)}Verlauf</span></div>${H.length ? `<div class="tm2mul" style="--n:${per}">${H.slice(ph.from, ph.to).map(hrow).join("")}</div>${this._tm2Pager("muhist", ph, "")}` : `<small class="tm2note">Ab jetzt wird jede Abholung festgehalten: draußen, ausgelassen, wann und wer.</small>`}</div>` : "";
     const YR = Y && (Y.rows || []).filter((r) => r.plan > 0), py = this._tm2Page("muyear", YR ? YR.length : 0, per);
     const yrow = (r) => { const k = { name: r.name, ...(K[r.k] || { img: "tonne", color: "#888" }) }, t = Math.max(1, r.plan), w = (n) => `${(n / t) * 100}%`, un = Math.max(0, r.past - r.tracked);
-      return `<div class="tm2mur">${nw ? this._tm2MuDisc(k.img, k.name, k.color, 34) : this._muImg(k.img, k.color, 28)}<span class="t"><b>${esc(r.name)}</b><small>${r.past} von ${r.plan} vorbei${r.skip ? ` · ${r.skip}× ausgelassen` : ""}</small></span><span class="muyb tm2muyb"><i class="o" style="width:${w(r.out)}"></i><i class="s" style="width:${w(r.skip)}"></i><i class="n" style="width:${w(r.none)}"></i><i class="u" style="width:${w(un)}"></i></span><em>${r.out}</em></div>`; };
+      return `<div class="tm2mur">${this._tm2MuDisc(k.img, k.name, k.color, 34)}<span class="t"><b>${esc(r.name)}</b><small>${r.past} von ${r.plan} vorbei${r.skip ? ` · ${r.skip}× ausgelassen` : ""}</small></span><span class="muyb tm2muyb"><i class="o" style="width:${w(r.out)}"></i><i class="s" style="width:${w(r.skip)}"></i><i class="n" style="width:${w(r.none)}"></i><i class="u" style="width:${w(un)}"></i></span><em>${r.out}</em></div>`; };
     const year = YR && YR.length ? `<div class="card tm2cc tm2muy" data-sw="muyear"><div class="tm2sh"><span>${ic("chart", 18)}Jahr ${Y.year}</span><span class="muleg"><span><u style="background:var(--teal)"></u>draußen</span><span><u style="background:var(--gray)"></u>ausgelassen</span><span><u style="background:var(--amber)"></u>ohne Angabe</span></span></div><div class="tm2mul" style="--n:${per}">${YR.slice(py.from, py.to).map(yrow).join("")}</div>${this._tm2Pager("muyear", py, "")}</div>` : "";
     if (!hist && !year) return `${tiles.length ? `<div class="tm2sums">${tiles.join("")}</div>` : ""}${this._tm2None("chart", "Noch kein Verlauf.", "Sobald die erste Abholung vorbei ist, stehen hier Verlauf und Jahresübersicht.")}`;
     return `${tiles.length ? `<div class="tm2sums${tiles.length === 3 ? " three" : tiles.length === 2 ? " two" : ""}">${tiles.join("")}</div>` : ""}<div class="tm2muhm${hist && year ? "" : " one"}">${hist}${year}</div>`;
@@ -16101,12 +15695,12 @@ CSS_N2H = `
   }
   /* Kleine Vorschau: so sieht das Tablet mit diesen Einstellungen aus */
   _tmxPreview(c) {
-    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight, nw = c.look !== "classic";
-    const rail = nw ? [items[0], ...this._tm2Rail(items)] : items.slice(0, land ? 7 : 5);
+    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight;
+    const rail = ([items[0], ...this._tm2Rail(items)]);
     const icons = rail.map((x) => `<i class="${x.id === this._tmHome() ? "on" : ""}">${ic(x.icon, 13)}</i>`).join("") + `<i>${ic("grid", 13)}</i>`;
     const home = items.find((x) => x.id === this._tmHome()) || items[0];
     const body = `<div class="tmxpb"><b>${esc(home.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(home) : home.name)}</b><span></span><span></span><span class="w"></span></div>`;
-    return `<div class="tmxpv ${land ? "land" : "port"} ${nw ? "nw" : "cl"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${nw && land ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
+    return `<div class="tmxpv ${land ? "land" : "port"} ${"nw"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${(land) ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
   }
   _tmxState(ent, onWord, offWord) {
     const s = ent && this._hass.states[ent]; if (!s) return ["", "–"];
@@ -16143,13 +15737,12 @@ CSS_N2H = `
         + (inT ? card("Jetzt", `<div class="tmxbtns"><button class="btn2" data-act="tmsleepnow">${ic("moon", 18)}Ruhemodus jetzt</button><button class="btn2" data-act="tmreload">${ic("refresh", 18)}Seite neu laden</button><button class="btn2" data-act="tmend"${dis}>${ic("close", 18)}Tablet-Modus beenden</button></div>`)
           : card("Start-Link", `<small class="tmxhint">Für Fully Kiosk (Start-URL) oder Kiosk Satellite: Dann startet das Tablet immer im Tablet-Modus.</small><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`));
     } else if (tab === "show") {
-      const look = (k, t, s) => `<button class="tmxlook ${c.look === k ? "sel" : ""}" data-act="tm2look" data-k="${k}" aria-pressed="${c.look === k}"${dis}><span class="tmxpv land ${k === "new" ? "nw" : "cl"} mini"><span class="${k === "new" ? "tmxpr" : "tmxpd"}">${"<i></i>".repeat(k === "new" ? 5 : 6)}</span><span class="tmxpb"><span></span><span></span></span></span><b>${t}</b><small>${s}</small></button>`;
       const rests = [["auto", "Auto"], ["clock", "Uhr"], ...[["en", "Energie"], ["ef", "Hausfluss"]].filter(([k]) => mods.some((x) => x.id === k) && (k !== "ef" || this._efxSp()))];
       const n = c.night || {}, wx = mods.some((x) => x.id === "wx");
-      body = card("Aufbau", `<div class="tmxlooks">${look("new", "Neu", "Leiste links, jede Seite ohne Scrollen")}${look("classic", "Wie bisher", "Leiste unten, Seiten scrollen")}</div>${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
+      body = card("Aufbau", `${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
         + card("Ruhemodus", row("moon", "Ruhemodus nach", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]), true)
-          + (this._tm2On() ? row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true) : "")
-          + (wx && this._tm2On() ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
+          + ((row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true)))
+          + (wx && true ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
           + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
         + (this._mxOk() ? card("Max-Cockpit", row("crown", "Im Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“", mxsw("dock")) + row("home", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel", mxsw("tile"))) : "")
         + card("Nachtruhe", row("moon", "Nachts dunkler", "Ruhebild gedimmt, Display-Licht (Kiosk Satellite) mit weniger Helligkeit", sw("tmnight", n.on, "Nachtruhe"))
@@ -16157,10 +15750,10 @@ CSS_N2H = `
     } else if (tab === "mods") {
       const rail = this._tm2Rail(items).map((x) => x.id), own = (c.rail || []).length > 0, hid = c.dock_hide || [];
       const chipR = (x) => { const i = rail.indexOf(x.id); return `<button class="tmxm ${i >= 0 ? "sel" : ""}" data-act="tm2rail" data-k="${x.id}" aria-pressed="${i >= 0}"${dis}>${i >= 0 ? `<em>${i + 1}</em>` : ic(x.icon, 16)}${esc(this._tm2Name(x))}</button>`; };
-      body = (this._tm2On() ? card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`) : "")
+      body = ((card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`)))
         + card("Musik · Modul 23", row("music", "Musik im Tablet", this._mdState().on.mk ? "An · nur im Tablet-Modus sichtbar, nicht in der normalen Ansicht" : "Aus · in Entwicklung (v0.1)", adm ? sw("tmmk", this._mdState().on.mk, "Musik im Tablet") : `<small class="tmxhint">nur Administratoren</small>`, true)
           + (adm && this._mdState().on.mk ? `<div class="tmxbtns"><button class="btn2" data-act="tmmkbe"${dis}>${ic("sliders", 16)}Musik-Backend öffnen</button></div>` : ""))
-        + card("Module anzeigen", `<small class="tmxhint">${this._tm2On() ? "Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“." : "Start ist immer dabei. Bei schmalen Bildschirmen steht der Rest unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
+        + card("Module anzeigen", `<small class="tmxhint">${"Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
     } else if (tab === "disp") {
       const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = this._tmScreens(c.screen);
       const moAll = motions.length ? motions : Object.keys(st).filter((e) => e.startsWith("binary_sensor."));
@@ -16247,7 +15840,6 @@ CSS_N2H = `
     const t = this._tm2Tab("li");
     return t === "map" ? this._tm2LiMap(rs) : t === "scn" ? this._tm2LiScn() : this._tm2LiRooms2(rs);
   }
-  _tm2LiBtn(act, k, label, ico, cls = "") { return `<button class="btn2 tm2lis ${cls}" data-act="${act}"${k ? ` data-k="${esc(k)}"` : ""}>${ic(ico, 20)}<span>${esc(label)}</span></button>`; }
   _tm2LiStrip(rs) {
     const on = rs.flatMap((r) => r.lamps).filter((x) => x.on && !x.un), sc = this._tm2LiScenes().slice(0, 3);
     const lay = this._liLay(), keys = ["night", "arrive", "cozy"].filter((k) => lay.scenes[k] && this._hass.states[lay.scenes[k]]);
@@ -17531,20 +17123,6 @@ CSS_N2H = `
     try { sessionStorage.setItem("fh_fe_reload", this._feNew); } catch (_) { return; }   /* ohne Merker keine Schleife riskieren */
     setTimeout(() => location.reload(), 3000);
   }
-  _feShow() {
-    const sr = this.shadowRoot;
-    if (this._n2Leise && this._n2Leise()) { if (sr) { const e = sr.getElementById("festale"); if (e) e.remove(); } if (this._feSeen !== this._feNew) { this._feSeen = this._feNew; setTimeout(() => this._render(), 0); } return; }   /* next2: steht in der Glocke */
-    if (!this._feNew || !sr || !this._built) return;
-    let el = sr.getElementById("festale");
-    if (this._feHide === this._feNew) { if (el) el.remove(); return; }
-    if (el) return;
-    el = document.createElement("div"); el.id = "festale"; el.className = "festale"; el.setAttribute("role", "status");
-    el.innerHTML = `${ic("refresh", 20)}<span><b>Update installiert</b><small>Neu laden für ${esc(this._feNew)}</small></span><button class="btn2 pri">Neu laden</button><button class="ibtn" aria-label="Ausblenden">${ic("close", 16)}</button>`;
-    const [go, x] = el.querySelectorAll("button");
-    go.addEventListener("click", () => location.reload());
-    x.addEventListener("click", () => { this._feHide = this._feNew; el.remove(); });
-    sr.appendChild(el);
-  }
   _umfFind(id) { return this._umfS().surveys.find((s) => s.id === id); }
   /* Popup: nie zusammen mit der Frage zur Versions-Statistik oder zu Fehlerberichten, nie über einem anderen Fenster */
   _umfTry(n) {
@@ -18275,7 +17853,7 @@ CSS_N2H = `
       const th = (r.thermos || []).map((e) => st[e]).filter(Boolean), cur = th.map((x) => parseFloat(x.attributes.current_temperature)).filter(isFinite);
       const rt = this._rt(r, "show"), t = rt.sensor ? rt.t : cur.length ? cur.reduce((a, b) => a + b, 0) / cur.length : NaN, h = r.humEid && st[r.humEid] ? parseFloat(st[r.humEid].state) : NaN;
       const open = r.mode === "heizung_pausiert" || (r.windows || []).some((e) => st[e] && ["on", "open"].includes(st[e].state)), heat = th.some((x) => x.attributes.hvac_action === "heating");
-      const hz = this._hzNew() && isFinite(t);   /* neue Optik: Kachel in Temperaturfarbe (12d2b) */
+      const hz = (isFinite(t));   /* neue Optik: Kachel in Temperaturfarbe (12d2b) */
       return `<div class="mqtile ${r.id === T.room ? "own" : ""}${hz ? " tc" : ""}"${hz ? ` style="--t:${this._tm2TC(t)}"` : ""}><small>${esc(r.name)}</small><b>${isFinite(t) ? num(t, 1) + "°" : "–"}</b>${isFinite(h) ? `<span class="${h > 70 ? "warn" : ""}"><i class="mqhb"><u style="width:${Math.max(0, Math.min(100, h)).toFixed(0)}%"></u></i>${num(h, 0)} %</span>` : ""}<em class="${open ? "pk" : heat ? "tl" : ""}">${open ? "🪟 offen" : heat ? "heizt" : ""}</em></div>`;
     };
     const extra = [];
@@ -18388,15 +17966,24 @@ CSS_N2H = `
   _mxTileHtml() {
     if (this._mxLoad) this._mxLoad();
     const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
-    if (!this._hzNew || !this._hzNew()) return `<button class="hzt" data-act="lgxmxopen"><span class="hti">${this._gx("crown", 22, { on: true })}</span><b>Max-Cockpit</b><small>${esc(sum)}</small>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    
     return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
       <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
       <div class="hzks">${esc(sum)}</div></button>`;
   }
   _mxTabSet(o) { try { swLS.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
+  _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {
     const n = this._lgMxOpenN();
     return `<button class="mtab lgmxt" data-act="lgxmxopen" aria-label="Max-Cockpit">${this._gx("crown", 20, { on: true })}<span><small>Sponsor Max</small><b>Cockpit</b></span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+  }
+  _mxIns(arr) {
+    if (!this._mxTabOn()) return arr.join("");
+    if (this._mxLoad) this._mxLoad();
+    const ids = this._mdList().map((m) => m.id), pos = this._mxTab().pos;
+    let i = arr.length;
+    if (pos === "first") i = 0; else if (pos.startsWith("after:")) { const j = ids.indexOf(pos.slice(6)); i = j < 0 ? arr.length : j + 1; }
+    return [...arr.slice(0, i), this._mxTabHtml(), ...arr.slice(i)].join("");
   }
   _lgMxTabCard() {
     const t = this._mxTab(), ml = this._mdList(), adm = this._admin();
@@ -19266,7 +18853,7 @@ CSS_N2H = `
   }
   _tm2LgXD(id, ico) { return this.constructor.TM2LG_XD[id] || this.constructor.TM2LG_D[ico] || "sliders"; }
   _tm2LgXC(id) { return this.constructor.TM2LG_XC[id] || "#a78bfa"; }
-  _tm2LgOn(s) { return !!(s && s.active && this._tmOn() && this._tm2On()); }
+  _tm2LgOn(s) { return !!(s && s.active && this._tmOn() && true); }
   /* Während die Lounge im Tablet-Rahmen gezeichnet wird, kommen die Symbole der Lounge als runde Scheiben */
   _tm2LgGx(k, s) { const d = this._tm2LgFlag && this.constructor.TM2LG_D[k]; return d ? this._tm2WaDisc(d, Math.round(Math.max(26, s * 1.2))) : null; }
   _tm2LgPg(s, C) {
@@ -19574,7 +19161,7 @@ CSS_N2H = `
     return [isNaN(v) ? st.state : v.toLocaleString("de-DE", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 }), u, String(st.attributes.friendly_name || id).split(" ").pop()];
   }
   /* Bild einer Kachel: mit „Alte Symbole behalten“ das ursprüngliche Symbol (image_alt), sonst das HD-Bild */
-  _efxImgN(n, o) { const c = this._efxCfg(); return this._efxImg(c.keep_old && n && n.image_alt ? n.image_alt : n && n.image, o); }
+  _efxImgN(n, o) { const c = this._efxCfg(); return this._efxImg((n && n.image), o); }
   /* Zustand für HD-Bilder aus den Werten der Kachel (v0.7, Konzept K3): läuft ab „run_w“ (Standard 10 W),
      Füllstand aus dem gewählten %-Wert („pct“: leer = erster Wert in %, Seite = genau dieser, „none“ = kein Ring) */
   _efxPctId(n) {
@@ -19673,7 +19260,7 @@ CSS_N2H = `
   _efxNodeHtml(pos, n, hubW) {
     const hub = pos === "hub", col = n.color || (EF_POS[pos] || [])[3] || "#2dd4bf", w = hub ? 0 : this._efxNodeW(n), nd = !hub && this._efxNoData(n), lv = !hub && n._p ? this._efxLive() : null, ln = lv && lv.n && lv.n[n._p], on = hub || (ln ? !!ln.on : !nd && Math.abs(w) > 5);
     const sides = EF_SIDES.map(([s]) => { const o = this._efxSide(n, s, hub, hubW), tag = o.id ? "button" : "span"; return `<${tag} class="efs ${s[0]}" ${o.id ? `data-act="efxmore" data-e="${esc(o.id)}" title="${esc((this._hass.states[o.id] || { attributes: {} }).attributes.friendly_name || o.id)}"` : ""}>${o.html}</${tag}>`; }).join("");
-    const isHd = String(this._efxCfg().keep_old && n.image_alt ? n.image_alt : n.image || "").startsWith("hd:");
+    const isHd = String((n.image || "")).startsWith("hd:");
     let pic;
     if (hub) {
       const img = this._efxImgN(n, { on: this._efxNight() }), mix = this._efMix || { tot: 0 };
@@ -19772,7 +19359,7 @@ CSS_N2H = `
       if (!neuV && hub.top && this._hass.states[hub.top]) { const [v, u] = this._efxFmt(hub.top); chips.push(`Hausverbrauch heute ${v} ${u}`); }
       (neuV ? [] : hub.chips || []).forEach((id) => { if (this._hass.states[id]) { const [v, u] = this._efxFmt(id); chips.push(`${this._wzName(id)} ${v} ${u}`); } });
       const lbl = !isNaN(w) && w < 0 ? "Einspeisung jetzt" : !pe && hub.calc === "rest" ? "Restverbrauch jetzt" : "Hausverbrauch jetzt", big = isNaN(w) ? "–" : Math.abs(Math.round(w)).toLocaleString("de-DE");
-      hero = this._s2On && this._s2On() ? this._efxS2Kopf({ lbl, big, unit: "W", chips }) : L.banner === "band" ? this._efxBand(items, { narrow, lbl, big, unit: "W", chips }) : this._modHero("ef", { icon: "energy", lbl, big, unit: "W", chips });
+      hero = (this._efxS2Kopf({ lbl, big, unit: "W", chips }));
     }
     const hubCell = `<div class="efc hb${gUp ? " hu" : gDn ? " hd" : ""}" style="grid-column:${narrow ? 2 : "2/4"};grid-row:${four ? ri(3) + "/" + (ri(4) + 1) : ri(3)}">${this._efxNodeHtml("hub", hub, hubW)}</div>`;
     const tab = this._efTab(), sz = this._efSize(), SZ = { auto: "Auto", klein: "Klein", mittel: "Mittel", gross: "Groß" }, MB = { fluss: "Fluss", raster: "Raster", brett: "Brett" };
@@ -19933,7 +19520,6 @@ CSS_N2H = `
       <div class="lsec">${ic("energy", 15)}Kacheln</div>
       <div class="efl">${Object.keys(EF_POS).map((p) => row(p, c.nodes[p])).join("")}</div>
       <div class="lsec">${ic("image", 15)}Bilder</div>
-      <div class="vrow"><span>Alte Symbole behalten<small class="mut" style="display:block">Aus: eingebaute Symbole erscheinen als HD-Bilder. Emojis und eigene Bilder bleiben immer.</small></span><button class="sw ${c.keep_old ? "on" : ""}" data-act="efxkeep" aria-pressed="${!!c.keep_old}" aria-label="Alte Symbole behalten" ${adm ? "" : "disabled"}></button></div>
       <div class="lsec">${ic("energy", 15)}Schnellstart aus den Haus-Werten</div><div class="mut sm" style="margin-bottom:6px">Solar, zweite Anlage, Netz und Akku mit den Sensoren aus Einstellungen → Haus → Energiequellen, auf freie Plätze.</div>${this._efxHausHtml(adm)}
       <div class="lsec">${ic("list", 15)}Vorlagen</div><div class="mut sm" style="margin-bottom:6px">Ein Tipp legt passende Kacheln mit HD-Bildern auf freie Plätze. Belegte Plätze bleiben, wie sie sind.</div>${this._efxTplHtml(adm)}
       <div class="lsec">${ic("image", 15)}Aussehen</div>
@@ -19946,7 +19532,7 @@ CSS_N2H = `
       <div class="lsec">${ic("energy", 15)}Linien</div>
       <div class="vrow"><span>Farbe der Linien<small class="mut" style="display:block">Einfarbig in der Kachelfarbe oder als Verlauf von der Kachel zum Haus. Stärke folgt immer der Leistung.</small></span><span class="gschips" style="flex:none">${[["mono", "Einfarbig"], ["grad", "Verlauf"]].map(([k, l]) => `<button class="gsch ${(c.lines || "mono") === k ? "sel" : ""}" data-act="efxlines" data-k="${k}" aria-pressed="${(c.lines || "mono") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
       <div class="vrow"><span>Ansicht am Computer<small class="mut" style="display:block">„Neue Ansicht“: Quellen als Kreise über dem Haus, Verbraucher als Karten, darunter Jetzt-Tipp, „Heute: woher → wohin“ und Zeitreise. Auf dem Handy und in der Wand-Ansicht gilt sie ebenfalls (Handy: zwei Spalten, Wand: ohne Scrollen).</small></span><span class="gschips" style="flex:none">${[["brett", "Brett (wie bisher)"], ["neu", "Neue Ansicht"]].map(([k, l]) => `<button class="gsch ${(c.view || "brett") === k ? "sel" : ""}" data-act="efxview" data-k="${k}" aria-pressed="${(c.view || "brett") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
-      <div class="vrow"><span>Bewegung auf den Linien<small class="mut" style="display:block">„Wie bisher“ sind kleine Punkte. „Teilchen“ leuchten weich, laufen mit der Leistung und kosten das Tablet weniger Kraft.</small></span><span class="gschips" style="flex:none">${[["punkte", "Wie bisher"], ["teilchen", "Teilchen"]].map(([k, l]) => `<button class="gsch ${(c.fx || "punkte") === k ? "sel" : ""}" data-act="efxfx" data-k="${k}" aria-pressed="${(c.fx || "punkte") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
+      <div class="vrow"><span>Bewegung auf den Linien<small class="mut" style="display:block">„Punkte“ sind kleine Punkte. „Teilchen“ leuchten weich, laufen mit der Leistung und kosten das Tablet weniger Kraft.</small></span><span class="gschips" style="flex:none">${[["punkte", "Punkte"], ["teilchen", "Teilchen"]].map(([k, l]) => `<button class="gsch ${(c.fx || "punkte") === k ? "sel" : ""}" data-act="efxfx" data-k="${k}" aria-pressed="${(c.fx || "punkte") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</span></div>
       <div class="vrow"><span>Muster statt nur Farbe<small class="mut" style="display:block">Für Farbsehschwäche: Netz wird gestrichelt, Akku gepunktet gezeichnet. Die Werte stehen immer als Text an den Kacheln.</small></span><button class="sw ${c.cvd ? "on" : ""}" data-act="efxcvd" role="switch" aria-checked="${!!c.cvd}" aria-label="Muster statt nur Farbe" ${adm ? "" : "disabled"}></button></div>
       <div class="vrow"><span>Mini-Sankey „Heute“<small class="mut" style="display:block">Schmales Band unter dem Bild: woher der Strom kam und wohin er heute ging.</small></span><button class="sw ${c.sankey ? "on" : ""}" data-act="efxsank" role="switch" aria-checked="${!!c.sankey}" aria-label="Mini-Sankey Heute" ${adm ? "" : "disabled"}></button></div>
       ${this._animLook()}
@@ -19960,7 +19546,7 @@ CSS_N2H = `
     const sel = (k, none = "– keiner –") => this._wzSel(ids, n[k] || "", "efxe", `data-w="${k}"`, none);
     const lab = (s) => `<input type="text" class="efli" data-f="efxlab" data-w="${s}" value="${esc(n[s + "_label"])}" maxlength="24" placeholder="Beschriftung (leer = automatisch)" aria-label="Beschriftung">`;
     const chip = (act, k, label, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="${act}" data-k="${esc(k)}" aria-pressed="${on}">${esc(label)}</button>`;
-    const q = (this._modal.q || "").toLowerCase(), hdi = EF_HD.filter((x) => !q || (x[1] + " " + x[2]).toLowerCase().includes(q)), imgs = this._efxCfg().keep_old ? EF_IMGS.filter((x) => !q || (x.n + " " + x.k).toLowerCase().includes(q)) : [], emo = EF_EMO.filter((x) => !q || (x[1] + " " + x[2]).toLowerCase().includes(q));
+    const q = (this._modal.q || "").toLowerCase(), hdi = EF_HD.filter((x) => !q || (x[1] + " " + x[2]).toLowerCase().includes(q)), imgs = ([]), emo = EF_EMO.filter((x) => !q || (x[1] + " " + x[2]).toLowerCase().includes(q));
     const imgp = this._modal.imgOpen ? `<div class="efpick"><input type="search" data-f="efximgq" value="${esc(this._modal.q || "")}" placeholder="Suchen: Solar, Auto, Waschmaschine …" class="efli" aria-label="Bild suchen" autocomplete="off">
       <div class="efgal">${hdi.map((x) => `<button class="efpi hd ${n.image === "hd:" + x[0] ? "sel" : ""}" data-act="efximg" data-k="hd:${x[0]}" title="${esc(x[1])}">${this._gx(x[0], 40, { on: true, lvl: 80 })}</button>`).join("")}${imgs.map((x) => `<button class="efpi ${n.image === "svg:" + x.id ? "sel" : ""}" data-act="efximg" data-k="svg:${x.id}" title="${esc(x.n)}"><svg viewBox="0 0 64 64">${x.s}</svg></button>`).join("")}${emo.map((x) => `<button class="efpi ${n.image === x[0] ? "sel" : ""}" data-act="efximg" data-k="${esc(x[0])}" title="${esc(x[1])}"><span>${x[0]}</span></button>`).join("")}</div>
       <input type="text" class="efli" data-f="efximgc" value="${/^(mdi:|\/local\/|https:)/.test(n.image) ? esc(n.image) : ""}" placeholder="Eigenes: mdi:flash oder /local/bild.png" aria-label="Eigenes Bild" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>` : "";
@@ -20043,7 +19629,6 @@ CSS_N2H = `
     if (a === "efxtab") { this._efT = b.dataset.v === "strom" ? "strom" : "now"; try { swLS.setItem("fh_ef_tab", this._efT); } catch (e) { /* egal */ } this._render(); return; }
     if (a === "efxsize") { const o = ["auto", "klein", "mittel", "gross"]; this._efS = o[(o.indexOf(this._efSize()) + 1) % 4]; try { swLS.setItem("fh_ef_size", this._efS); } catch (e) { /* egal */ } this._render(); return; }
     if (a === "efxback") { this._modal = { type: "efxmgr" }; this._renderModal(); return; }
-    if (a === "efxkeep") { const c = this._efxClone(); c.keep_old = !c.keep_old; this._efxPut(c).then(() => { this._renderModal(); this._render(); this._toast(c.keep_old ? "Alte Symbole werden angezeigt" : "HD-Bilder werden angezeigt"); }); return; }
     if (a === "efxshare") { this._efxShare(); return; }
     if (a === "efxfix") { const c = this._efxClone(), n = c.nodes[k]; if (!n) return; n.invert = !n.invert; this._efxPut(c).then(() => { this._render(); this._toast(`Vorzeichen bei „${n.name}“ umgekehrt`); }); return; }
     if (a === "efxhaus") { this._efxHausApply(); return; }
@@ -20180,28 +19765,6 @@ CSS_N2H = `
     const mix = this._efMix || { tot: 0 }, sp = this._spnS(), badge = sp.active && (!sp.prefs || sp.prefs.badge !== false) ? this._s2Chip(sp.tier === "max" ? "Sponsor Max" : "Sponsor", "mut") : "";
     const big = `<div class="s2big"><b>${esc(o.big)}<i>${esc(o.unit || "")}</i></b></div>`, pills = (o.chips || []).length ? `<div class="s2pills">${o.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "";
     return this._s2Modkopf(o.lbl, "Quellen, Haus und Verbraucher live", badge, [], `<div class="s2efb">${this._efxBar(mix)}</div>${pills}`, big, "ef");
-  }
-  /* ---------------- A · Lichtband-Banner ---------------- */
-  _efxBand(items, o) {
-    const mix = this._efMix || { tot: 0 }, night = this._efxNight(), narrow = o.narrow, key = Math.floor(Date.now() / 10000) + "|" + (this._efBandV || 0) + "|" + (narrow ? 1 : 0) + "|" + (this._efLight() ? 1 : 0);
-    if (this._efBandC && this._efBandC.k === key) return this._efBandC.h;
-    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = narrow ? 100 : 116,  /* tiefer, damit Sponsor- und Advent-Chip oben rechts den Haus-Ring nicht berühren */ an = this._rkCfg().anim;
-    const f = (w) => Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
-    const inn = items.filter((x) => x.on && x.w < 0), out = items.filter((x) => x.on && x.w > 0);
-    const band = (x, d) => { const k = f(x.w), sw = (2 + 6 * k).toFixed(1), dur = (3.2 - 2 * k).toFixed(2);
-      return `<path d="${d}" stroke="${x.col}" stroke-width="${(+sw + 8).toFixed(1)}" class="efbg"/><path d="${d}" stroke="${x.col}" stroke-width="${sw}" class="efbm"/>${an !== "aus" ? `<path d="${d}" class="efbd" stroke-width="${Math.max(1.6, sw * .3).toFixed(1)}" style="animation-duration:${dur}s"/>` : ""}`; };
-    const ys = (n, i) => (n <= 1 ? 100 : 40 + (120 * i) / (n - 1));
-    const lines = inn.map((x, i) => { const y = ys(inn.length, i); return band(x, `M${W * (narrow ? .3 : .08)},${y.toFixed(0)} C${hx - 220},${y.toFixed(0)} ${hx - 120},${hy} ${hx - 40},${hy}`); }).join("")
-      + out.map((x, i) => { const y = ys(out.length, i); return band(x, `M${hx + 40},${hy} C${hx + 100},${hy} ${hx + 90},${y.toFixed(0)} ${W + 30},${y.toFixed(0)}`); }).join("");
-    const stars = night ? Array.from({ length: 22 }, (_, i) => `<circle class="efstar" style="animation-delay:${(i * .37 % 3).toFixed(2)}s" cx="${(i * 97 + 31) % W}" cy="${(i * 53 + 17) % 190}" r="${i % 4 ? .8 : 1.3}" fill="#fff" opacity="${.25 + (i % 3) * .2}"/>`).join("") : "";
-    const house = this._gx("house", 46, { on: night }).replace("<svg ", `<svg x="-23" y="-25" `);
-    const h = `<div class="card efband${night ? " nt" : ""}${narrow ? " nar" : ""}" data-an="${an}" data-kk="efband|${key}">
-      <svg class="efbs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${stars}<g fill="none" stroke-linecap="round" mask="url(#efbmask)">${lines}</g>
-        <g transform="translate(${hx},${hy})"><circle r="56" fill="url(#efbglow)"/>${this._efxRingSvg(mix, 36, 6)}<circle r="29" fill="rgba(255,255,255,.07)"/>${house}</g>
-        <defs><linearGradient id="efbfade" x1="0" x2="1"><stop offset="${narrow ? .38 : .08}" stop-color="#fff" stop-opacity="0"/><stop offset="${narrow ? .62 : .4}" stop-color="#fff"/></linearGradient><mask id="efbmask"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#efbfade)"/></mask><radialGradient id="efbglow"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient></defs></svg>
-      ${this._efxBadge()}<div class="efbt"><div class="lbl">${ic("energy", 15)}${esc(o.lbl)}</div><div class="big">${esc(o.big)}<small>${esc(o.unit || "")}</small></div>${this._efxBar(mix)}
-      <div class="chips">${narrow ? "" : o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div></div>`;  /* Chip-Zeile immer da (auch leer): dort landet der Advents-Chip, links unter dem Wert */
-    this._efBandC = { k: key, h }; return h;
   }
   /* ---------------- H1 · Handy A: Fluss-Spalte ---------------- */
   _efxCol(items, hubW) {
@@ -20641,8 +20204,6 @@ CSS_N2H = `
     const rows = (n.group || []).map((e) => { const w = Math.abs(this._efxToW(e)); return `<button class="vrow efgm" data-act="efxmore" data-e="${esc(e)}"><span>${esc(this._wzName(e))}<small class="mut" style="display:block">${esc(e)}</small></span><b>${isNaN(w) ? "–" : this._efxFmtW(w)}</b></button>`; }).join("");
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(n.name)}</b><span>Gruppe · ${(n.group || []).length} Geräte · zusammen ${this._efxFmtW(Math.abs(this._efxNodeW(n)))}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${rows}</div>`;
   }
-  /* ---------------- W7 Sponsor-Abzeichen im Banner ---------------- */
-  _efxBadge() { const s = this._spnS(); return s.active && (!s.prefs || s.prefs.badge !== false) ? `<span class="efspb" title="Modul 19 ist ein Extra für Sponsoren">${ic("heart", 12)}${s.tier === "max" ? "Sponsor Max" : "Sponsor"}</span>` : ""; }
   /* ================= Modul 19 v1.0 – Stabil =================
      S1 Schnellstart aus den Haus-Werten: Solar, zweite Anlage, Netz und Akku mit den zentral gewählten Sensoren (Einstellungen → Haus).
      S2 Einrichtungs-Prüfung: fehlende oder ausgefallene Sensoren, falsche Einheit, keine Langzeitstatistik, verdächtiges Vorzeichen.
@@ -21037,9 +20598,7 @@ CSS_N2H = `
     return `<div class="mring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rb"/><circle cx="60" cy="60" r="50" class="rf" stroke-dasharray="${(p * 3.1416).toFixed(1)} 314.2" transform="rotate(-90 60 60)"/></svg><div class="rv"><b>${p}<small>%</small></b><span>${esc(label)}</span></div></div>`;
   }
   _modHero(id, o) {
-    if (this._s2On()) return this._s2Hero({ ...o, lbl: o.lbl }, id);   /* Next: neuer Stil */
-    const chips = (o.chips || []).filter(Boolean), sc = o.scene && this._sbOn && this._sbOn();
-    return `<div class="card hero mh a-${id}${o.cls ? " " + o.cls : ""}${sc ? " sbx" : ""}">${sc ? this._sbArt(id, o.scene) : this._modLogo(id)}<div class="lbl">${ic(o.icon || "info", 16)}${esc(o.lbl)}</div><div class="big${o.small ? " bs" : ""}">${esc(o.big)}${o.unit ? `<small>${esc(o.unit)}</small>` : ""}</div>${o.sub ? `<div class="sub">${esc(o.sub)}</div>` : ""}${chips.length ? `<div class="chips">${chips.map((c) => /^§(dev|soon|ok|warn|bad)\|/.test(c) ? `<span class="chip st${c.slice(1, c.indexOf("|"))}">${esc(c.slice(c.indexOf("|") + 1))}</span>` : `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}</div>`;
+    return this._s2Hero({ ...o, lbl: o.lbl }, id);
   }
   /* Banner der Module ohne eigenes Banner (aus den Werten, die die Seite ohnehin zeigt) */
   _modHeroFor(id) {
@@ -21053,7 +20612,7 @@ CSS_N2H = `
       if (id === "li" && this._liOn() && this._liHero) { const h = this._liHero(); if (h) return h; }  // Modul 18 ab Build 3: Haus-Szene (null = „Optik wie bisher“)
       if (id === "li" && this._liOn()) { const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on); return this._modHero("li", { icon: "lamp", lbl: "Licht & Lampen", big: String(on.length), unit: on.length === 1 ? "Lampe an" : "Lampen an", sub: lamps.length ? `von ${lamps.length} in ${shown.length} ${shown.length === 1 ? "Raum" : "Räumen"}` : "Keine Lampen gefunden" }); }
       if (id === "mu" && this._muOn()) { const S = this._mu(); const rows = (S && S.bins) || []; if (!S || !S.on || !S.cal) return this._modHero("mu", { icon: "trash", lbl: "Müllabfuhr", big: "–", small: true, sub: "Noch kein Abfallkalender gewählt" }); const due = rows.filter((x) => ["out", "today"].includes(x.state)), soon = rows.filter((x) => x.state === "soon"), up = rows.filter((x) => x.next).sort((a, b) => a.days - b.days)[0]; const big = due.length ? (due.some((x) => x.state === "today") ? "Heute" : "Jetzt raus") : soon.length ? "Morgen" : up ? (up.days === 0 ? "Heute" : `in ${up.days} Tagen`) : "–"; const names = (due.length ? due : soon.length ? soon : up ? [up] : []).map((x) => x.name); return this._modHero("mu", { icon: "trash", lbl: "Nächste Abholung", big, small: true, sub: names.join(", ") || "Keine Termine gefunden" }); }
-      if (id === "ev" && this._evNew()) return this._evBanner();
+      if (id === "ev" && true) return this._evBanner();
       if (id === "ev") { const d = this._evData(); return this._modHero("ev", { icon: "car", lbl: "Elektroauto & Wallbox", big: d.soc != null ? num(d.soc, 0) : "–", unit: d.soc != null ? "%" : "", sub: !d.any ? "Noch kein Fahrzeug eingerichtet" : d.charging ? `Lädt${d.power != null ? " mit " + num(d.power / 1000, 1) + " kW" : ""}` : d.plugged ? "Angesteckt, lädt nicht" : "Nicht angesteckt", chips: [d.range != null ? `Reichweite ${num(d.range, 0)} km` : "", d.odo != null ? `${num(d.odo, 0)} km gefahren` : ""] }); }
       if (id === "ga" && this._sbOn && this._sbOn()) { const D = this._sbGaData(); return this._modHero("ga", { icon: "plant", lbl: "Garten & Bewässerung", ...D }); }
       if (id === "ga") return this._modHero("ga", { icon: "plant", lbl: "Garten & Bewässerung", big: "Gartenplan", small: true, sub: "Ein Konzept zum Durchklicken, noch ohne Funktion", chips: ["§dev|In Entwicklung", "§soon|Coming soon …"] });
@@ -21063,7 +20622,7 @@ CSS_N2H = `
       if (id === "bt") return this._modHero("bt", { icon: "energy", lbl: "Batteriespeicher", big: "Batteriespeicher", small: true, sub: "Ladestand jetzt, Entwürfe zum Durchklicken", chips: ["§dev|In Entwicklung", "§soon|Coming soon …"] });
       if (id === "dt") return "";  /* Modul 14 v0.7: eigenes Preisband-Banner in der Seite */
       if (id === "wa") { this._wtLoad && this._wtLoad(); const S = (this._wtD && this._wtD.d && this._wtD.d.sum) || null, f = S ? (S.over || 0) + (S.due || 0) : 0; return this._modHero("wa", { scene: this._sbWa ? this._sbWa(this._wtD && this._wtD.d) : "", icon: "tools", lbl: "Wartung & Erinnerungen", big: S && S.total ? (f ? String(f) : "Alles im Plan") : "Wartung", small: !(S && S.total && f), sub: !S || !S.total ? "Lege deine ersten Termine an" : f ? `${f === 1 ? "Termin ist" : "Termine sind"} fällig${S.soon ? ` · ${S.soon} bald` : ""}` : S.next ? `Als Nächstes: ${S.next.name}` : `${S.total} ${S.total === 1 ? "Termin" : "Termine"}`, chips: ["§dev|In Entwicklung", S && S.done_year ? `${S.done_year} erledigt dieses Jahr` : ""] }); }
-      if (id === "sp" && this._spNew && this._spNew()) return this._spBanner();
+      if (id === "sp") return this._spBanner();
       if (id === "sp") { const S = this._sp(); if (!this._spD || S.error || !S.found) return this._modHero("sp", { icon: "sun", lbl: "Solar-Prognose", big: "–", sub: S && S.error ? "Prognose nicht geladen" : "Noch keine Prognose" }); return this._modHero("sp", { icon: "sun", lbl: "Solar heute (Prognose)", big: num(S.today, 1), unit: "kWh", sub: `Morgen ${num(S.tomorrow, 1)} kWh`, chips: [S.got != null ? `Bisher ${num(S.got, 1)} kWh` : ""] }); }
     } catch (e) { return ""; }
     return "";
@@ -21635,7 +21194,6 @@ CSS_N2H = `
     }
     return false;
   }
-  _s3Eur(v) { return `${num(v, 2)} €`; }
   /* ---- Laden: Coach (Backend), Monatsbericht (Statistik + Backend) ---- */
   _s3Load() {
     const now = Date.now();
@@ -21834,7 +21392,7 @@ CSS_N2H = `
     else { big = "Alles in Ordnung"; sub = `${act.length} Melder · alle erreichbar · Batterien gut${pa.length ? ` · ${pa.length} ausgeschaltet` : ""}`; }
     const chip = (ico, t, w) => `<span class="chip${w ? " st warn" : ""}">${ic(ico, 14)}${esc(t)}</span>`;
     const chips = (l.length ? chip("shield", `${act.length} Melder`) : "") + (pa.length ? chip("eyeOff", `${pa.length} ausgeschaltet`) : "") + ask.slice(0, 2).map((x) => chip("eyeOff", `${x.name} wirkt aus`, 1)).join("") + low.slice(0, 2).map((x) => chip("energy", `${x.name} ${num(x.bat, 0)} %`, 1)).join("") + off.slice(0, 2).map((x) => chip("alert", `${x.name} offline`, 1)).join("") + (due.length ? chip("clock", "Prüfung fällig", 1) : "") + (life.length ? chip("alert", `${life.length} zu tauschen`, 1) : "") + (op.length ? chip("lock", `${op.length} offen beim Gehen`, 1) : "");
-    if (this._s2On()) {   /* Next: neuer Stil */
+    {   /* Next: neuer Stil */
       const z = bad === "alarm" ? "warn" : bad === "warn" ? "hint" : "ok";
       return this._s2Modkopf("Sicherheit im Haus", sub, this._s2Chip(bad === "alarm" ? "Alarm" : bad === "warn" ? "Hinweise" : l.length ? "Alles in Ordnung" : "Keine Melder", z), [], chips ? `<div class="s2pills">${chips}</div>` : "", `<div class="s2big sm"><b>${esc(big)}</b></div>`, "sf");
     }
@@ -22125,19 +21683,6 @@ CSS_N2H = `
       <div class="sfalr"><div class="sfali">${it && C.plan.items.some((q) => q.fl === it.fl && (q.t === "r" || q.t === "w")) ? `<svg class="sfpm" viewBox="0 0 800 480" role="img" aria-label="Grundriss mit Fluchtweg">${this._sfPlanInner(it.fl, false)}</svg>` : this._sfScene("alarm", S.det && !S.error ? S.det : this._sfxLocal())}</div>
         <button class="sfok" data-act="sfxack" data-k="${al.length > 1 ? "" : esc(x.id)}">${al.length > 1 ? "Alle verstanden" : "Verstanden"}</button>
         <div class="sffc"><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Toast">Fehlalarm: Toast</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Dampf">Dampf</button><button data-act="sfxack" data-k="${esc(x.id)}" data-why="Test">Test</button><a href="tel:112" class="sf112">${ic("alert", 15)} 112 anrufen</a><button data-act="sfxalgo">Grundriss</button></div></div></div>`;
-  }
-  /* ---- Sponsor-Extra: Sicherheitsbericht (Alarme, Fehlalarme, ausgeschaltete Melder, Batterie-Prognose der letzten 90 Tage) */
-  _sfxBericht() {
-    const T = this._sfStat(), { C, l, S } = T, P = C.proto, now = Date.now(), cut = now - 90 * 864e5, fl = (id) => (C.plan.floors.find((f) => f.id === id) || {}).n || "";
-    const ev = (S.log || []).filter((x) => new Date(x.t).getTime() >= cut && (x.c === "alarm" || x.c === "ack" || /Verstanden|Fehlalarm|Ausgeschaltet|Eingeschaltet/.test(x.x)));
-    const fa = l.reduce((n, x) => n + (x.fa_n || 0), 0), al = ev.filter((x) => /^Alarm:/.test(x.x)).length;
-    const rows = l.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc([fl(x.floor), x.room || x.area].filter(Boolean).join(" · ") || "–")}</td><td>${x.paused ? "ausgeschaltet" + (x.paused.until ? " bis " + esc(this._sfDate(x.paused.until)) : "") : x.alarm ? "ALARM" : x.off ? "nicht erreichbar" : x.bat != null && x.bat < C.bat.pct ? "Batterie schwach" : "in Ordnung"}</td><td>${x.bat != null ? num(x.bat, 0) + " %" : "–"}</td><td>${x.bat_days != null ? "~ " + esc(this._sfDur(x.bat_days)) : "–"}</td><td>${esc(this._sfDate(x.tested || (S.test || {}).last))}</td><td>${x.fa_n || 0}${x.fa_why && x.fa_why.length ? " (" + esc([...new Set(x.fa_why)].join(", ")) + ")" : ""}</td></tr>`).join("");
-    const yr = new Date().getFullYear(), li = ev.slice(0, 40).map((x) => `<li>${esc(new Date(x.t).toLocaleDateString("de-DE"))} ${esc(new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))}: ${esc(x.x)}</li>`).join("");
-    return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Sicherheitsbericht ${yr}</title><style>body{font:14px/1.45 system-ui,sans-serif;margin:32px;color:#111}h1{font-size:22px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left;font-size:12.5px}th{background:#eee}.k{display:flex;gap:28px;margin:10px 0;flex-wrap:wrap}.k div{background:#f3f4f6;border-radius:10px;padding:8px 14px}.k b{display:block;font-size:20px}small{color:#555}</style></head><body><h1>Sicherheitsbericht Rauch- und Sicherheitsmelder</h1><small>${esc(P.name) || "Haushalt"}${P.addr ? " · " + esc(P.addr) : ""} · Zeitraum: letzte 90 Tage · erstellt am ${new Date().toLocaleDateString("de-DE")} mit Strom &amp; Wärme</small>
-      <div class="k"><div><b>${T.act.length}</b>Melder aktiv</div><div><b>${T.pa.length}</b>ausgeschaltet</div><div><b>${al}</b>Alarme</div><div><b>${fa}</b>Fehlalarme</div><div><b>${T.low.length}</b>Batterie schwach</div></div>
-      <table><thead><tr><th>Melder</th><th>Ort</th><th>Zustand</th><th>Batterie</th><th>Prognose</th><th>Zuletzt geprüft</th><th>Fehlalarme (90 Tage)</th></tr></thead><tbody>${rows || `<tr><td colspan="7">Keine Melder</td></tr>`}</tbody></table>
-      ${li ? `<b>Alarme, Quittierungen und Ausschalten</b><ul>${li}</ul>` : `<p>In den letzten 90 Tagen gab es keine Alarme.</p>`}
-      <small>Dieser Bericht ersetzt kein Prüfprotokoll nach Norm. Das Modul ersetzt keine zertifizierten Rauchmelder.</small></body></html>`;
   }
   /* ---- PDF: Prüfprotokoll und Sicherheitsbericht als echte Datei (A4, Tabelle, Seitenzahl) mit dem PDF-Schreiber von Modul 8 */
   _sfxPdf(kind) {
@@ -22535,7 +22080,6 @@ CSS_N2H = `
     const ow = Math.max(1, i.w), oh = Math.max(1, i.h), x0 = i.x, y0 = i.y;
     i.pts = i.pts.map((p) => [Math.round((x0 + ((p[0] - x0) * nw) / ow) / 10) * 10, Math.round((y0 + ((p[1] - y0) * nh) / oh) / 10) * 10]); this._sfRSync(i);
   }
-  _sfRShift(i, dx, dy) { if (i.pts) i.pts = i.pts.map((p) => [p[0] + dx, p[1] + dy]); }
   /* Eckpunkt-Griffe und „+“ auf den Kanten für den gewählten Raum */
   _sfRHandles(i, vsel) {
     const P = this._sfRP(i), hd = (k, x, y, on) => `<g data-h="${k}"><circle class="sfhh" cx="${x}" cy="${y}" r="16"></circle><circle class="sfvt${on ? " on" : ""}" cx="${x}" cy="${y}" r="7"></circle></g>`;
@@ -22733,7 +22277,7 @@ CSS_N2H = `
     const n2 = !!(this._n2GrAn && this._n2GrAn());
     const tv = !!this._grTv;   /* Tablet-Modus: nur Anzeige, ohne Kopf, Reiter, Bearbeiten und Antippen */
     const S = this._grS0(), P = this._grPlan(), adm = this._admin() && !tv, sfOn = this._mdList().some((m) => m.id === "sf");
-    const css = `<style>${this._grLookNew() ? this._grLookCss() : ""}.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
+    const css = `<style>${!this._grTv ? this._grLookCss() : ""}.grh{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;background:radial-gradient(120% 140% at 90% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}
       .grh svg.grhs{width:min(40%,220px);flex:none;height:auto}.grh .k{font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#5eead4}.grh .b{font-size:1.5rem;font-weight:750;color:#fff;margin:2px 0}.grh .s{color:#a5b8cc;font-size:.86rem}
       .grh .v{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.grh .v button{border:1px solid #ffffff2e;background:#ffffff0f;color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer}.grh .v button.pri{background:var(--teal);border-color:var(--teal);color:var(--on-acc,#042f2e)}
       .grt{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.grt button{border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:var(--card);color:var(--primary-text-color);border-radius:999px;padding:8px 16px;font:inherit;font-weight:650}.grt button.on{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.grt button:disabled{opacity:.45}.grt small{font-weight:500;opacity:.8}
@@ -22779,7 +22323,7 @@ CSS_N2H = `
     if (this._sfEd && this._sfEd.host === "gr" && adm) return css + this._grEditHead(this._sfEd) + this._sfPlan(this._grT());
     const UN = { fh: "Modul 1", sf: "Modul 11", li: "Modul 18" }, uTxt = users.map((u) => UN[u] || u).join(", ").replace(/, ([^,]*)$/, " und $1");
     const edit = adm ? `<button data-act="grxedit">${ic("pencil", 14)} Bearbeiten</button>` : "";
-    const LN = this._grLookNew(), hero = LN ? this._grHeroNew(P, D, st, fls, uTxt, edit) : `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
+    const LN = !this._grTv, hero = LN ? this._grHeroNew(P, D, st, fls, uTxt, edit) : `<div class="grh">${this._grHouse(P)}<div style="flex:1;min-width:0"><div class="k">Modul 0 · Haus &amp; Grundriss</div><div class="b">${st.rooms ? `${fls.filter((f) => !f.ga).length} ${fls.filter((f) => !f.ga).length === 1 ? "Etage" : "Etagen"}${fls.some((f) => f.ga) ? " + Grundstück" : ""} · ${st.rooms} ${st.rooms === 1 ? "Raum" : "Räume"}` : "Noch kein Grundriss"}</div>
       <div class="s">${st.rooms ? `${st.layers ? `${st.layers.sf || 0} Melder · ${st.layers.licht || 0} Lampen im Plan · ` : ""}genutzt von ${esc(uTxt)}` : "Einmal zeichnen, in allen Modulen nutzen"}</div>${D.lock && D.lock.sid !== this._grSid() ? `<div class="s" style="color:var(--warning-color,#f59e0b)">${ic("pencil", 13)} Wird gerade von ${esc(D.lock.by)} bearbeitet</div>` : ""}<div class="v"><button class="pri" data-act="grxtab" data-k="plan">Plan ansehen</button>${edit}</div></div></div>`;
     const tab = tv || n2 ? "plan" : ["plan", "raeume", "ebenen", "io", "einst"].includes(this._grTab) ? this._grTab : "plan", rq = this._grRoomStats(P);
     const tb = (k, t) => `<button class="${tab === k ? "on" : ""}" data-act="grxtab" data-k="${k}" aria-pressed="${tab === k}">${t}</button>`;
@@ -22865,7 +22409,7 @@ CSS_N2H = `
     try { this.shadowRoot.querySelector(".gred").scrollIntoView({ block: "start" }); } catch (_) { /* egal */ }
   }
   _grEditHead(ed) {
-    if (this._grLookNew && this._grLookNew()) return "";   /* neue Optik: wie im Konzept ohne Titelband – der Baukasten füllt den Bildschirm */
+    if (!this._grTv) return "";   /* neue Optik: wie im Konzept ohne Titelband – der Baukasten füllt den Bildschirm */
     const ms = this._mdList(), sf = ms.some((m) => m.id === "sf"), li = !!(this._liOn && this._liOn());
     return `<div class="gredh">${ic("pencil", 16)}<b>Grundriss bearbeiten</b><span>Modul 0 · ein Plan für Modul 1${sf ? ", 11" : ""}${li ? " und 18" : ""} – nach dem Speichern sofort überall${ed.from && ed.from !== "gr" ? `, danach zurück zu ${esc(this._grModName(ed.from))}` : ""}</span></div>`;
   }
@@ -23010,9 +22554,7 @@ CSS_N2H = `
   _grSetView(D) {
     const meta = D.meta || {}, users = (D.users || []).filter((u) => u !== "gr"), on = this._mdState().on.gr !== false, UN = { fh: "Modul 1 (Wärmekarte)", sf: "Modul 11 (Melder)", li: "Modul 18 (Lichtkarte)" };
     const dt = (x) => (x ? new Date(x).toLocaleDateString("de-DE") : "");
-    const lk = this._grLook();
     return `<div class="card"><h2>${ic("sliders", 18)}Einstellungen</h2>
-      <div class="vrow"><span>Optik<small class="mut" style="display:block">Neu: Haus-Szene mit Kennzahlen, eine Kopfleiste, Ebenen zum Wischen. „Wie bisher“ zeigt die Reiter und den alten Banner. Gilt nur für diesen Browser.</small></span><span class="gschips"><button class="gsch ${lk === "new" ? "sel" : ""}" data-act="grxlook" data-k="new">Neue Optik</button><button class="gsch ${lk === "classic" ? "sel" : ""}" data-act="grxlook" data-k="classic">Wie bisher</button></span></div>
       <div class="vrow"><span>Modul 0 eingeschaltet<small class="mut" style="display:block">Wird von ${esc(users.map((u) => UN[u] || u).join(", "))} genutzt. Ausschalten blendet nur diese Seite aus – der Plan bleibt gespeichert und in den anderen Modulen sichtbar.</small></span><button class="sw ${on ? "on" : ""}" data-act="grxoff" aria-pressed="${on}" aria-label="Modul 0 ein- oder ausschalten"></button></div>
       <div class="vrow"><span>Umzug aus Modul 11<small class="mut" style="display:block">${meta.since ? `Am ${dt(meta.since)} übernommen.${meta.copy_until ? ` Die Kopie vom alten Stand wird bis ${dt(meta.copy_until)} aufgehoben.` : ""}` : "Kein Umzug nötig – der Plan wurde direkt hier angelegt."}${meta.pmap ? ` Zuordnungen aus Modul 18 am ${dt(meta.pmap)} übernommen.` : ""}</small></span></div>
       <div class="vrow"><span>Zuletzt geändert<small class="mut" style="display:block">${meta.changed ? `${new Date(meta.changed).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}${meta.by === "gr" ? " im Baukasten von Modul 0" : meta.by === "sf" ? " über Modul 11" : ""}` : "–"}</small></span></div>
@@ -23107,7 +22649,6 @@ CSS_N2H = `
       if (k === "chk") { this._modal = { type: "grxchk" }; this._renderModal(); return true; }
       this._grMenu = ""; this._render(); return true;
     }
-    if (a === "grxlook") { this._grLookV = k === "classic" ? "classic" : "new"; try { swLS.setItem("fh_gr_look", this._grLookV); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxsty") { this._grSty = ["modern", "bauplan", "hell", "karte"].includes(k) ? k : "modern"; try { swLS.setItem("fh_gr_style", this._grSty); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxdims") { this._grDim = !this._grDimsOn(); try { swLS.setItem("fh_gr_dims", this._grDim ? "1" : "0"); } catch (_) { /* privater Modus */ } this._render(); return true; }
     if (a === "grxedit") { this._grEdit((b && b.dataset && b.dataset.k) || "gr", (b && b.dataset && b.dataset.t) || ""); return true; }
@@ -23402,8 +22943,6 @@ CSS_N2H = `
      A2 eine Kopfleiste: Etagen, Ansicht ▾, Bearbeiten und ⋯ (die Reiter kommen in das ⋯-Menü) – dieselbe Leiste wie auf dem Handy, jetzt in jeder Breite.
      A6 Ebenen als wischbare Leiste über dem Plan.
      Schalter „Wie bisher“ in Einstellungen (pro Browser). Nur Darstellung – Daten und Plan bleiben unberührt. */
-  _grLook() { if (this._grLookV == null) { try { this._grLookV = swLS.getItem("fh_gr_look") === "classic" ? "classic" : "new"; } catch (_) { this._grLookV = "new"; } } return this._grLookV; }
-  _grLookNew() { return this._grLook() !== "classic" && !this._grTv; }
   /* Kennzahlen aus Home Assistant: offene Fenster (alle Räume von Modul 1), Lampen an (Modul 18) */
   _grLive() {
     const h = this._hass, st = h.states || {}; let win = 0, lamps = 0;
@@ -23458,7 +22997,7 @@ CSS_N2H = `
       nUse ? `<span class="grc dim">genutzt von ${nUse} ${nUse === 1 ? "Modul" : "Modulen"}${uTxt ? ` (${esc(uTxt)})` : ""}</span>` : "",
         ], chips = parts.join("");
     const sub = rooms ? `Ein Bauplan für alle Module · ${nFl} ${nFl === 1 ? "Etage" : "Etagen"}${hasLot ? " · Außen" : ""}` : "Einmal zeichnen, in allen Modulen nutzen";
-    if (this._s2On && this._s2On()) {   /* Neuer Stil (next): Kopf wie in den anderen Modulen */
+    {   /* Neuer Stil (next): Kopf wie in den anderen Modulen */
       const wz = L.win ? "hint" : "", kz = [this._s2Kz("Etagen", String(nFl), "", hasLot ? "plus Außen" : "", null), this._s2Kz("Fläche", m2 >= 1 ? String(Math.round(m2)) : "–", m2 >= 1 ? "m²" : "", "im Plan", null), this._s2Kz("Fenster", String(L.win || 0), "offen", L.win ? "bitte prüfen" : "alle zu", null, wz)];
       const big = rooms ? `<div class="s2big"><b>${rooms}<i>${rooms === 1 ? "Raum" : "Räume"}</i></b></div>` : `<div class="s2big sm"><b>Noch kein Grundriss</b></div>`;
       const lock = D.lock && D.lock.sid !== this._grSid() ? `<div class="s2pills"><span>${esc("Wird gerade von " + D.lock.by + " bearbeitet")}</span></div>` : "";
@@ -23564,7 +23103,6 @@ CSS_N2H = `
     [["add", "+", ""], ["mod", "", " geändert"], ["del", "−", ""]].forEach(([k, sg, suf]) => Object.entries(c[k] || {}).forEach(([t, n]) => parts.push(`<span class="chg ${k}">${sg}${n} ${nm(t, n)}${suf}</span>`)));
     return parts.length ? `<span class="chgs" style="display:block;font-size:12px;margin:2px 0">${parts.join(" · ")}</span>` : `<span class="mut sm" style="display:block">keine Änderung am Plan</span>`;
   }
-  _grFloorKind(fl) { const f = ((this._sfEd ? this._sfEd.plan : this._grPlan ? this._grPlan() : null) || {}).floors; return f ? (f.find((x) => x.id === fl) || {}).k || "" : ""; }
   /* Maße eines Raums: Grundfläche, Wohnfläche, Volumen (m², m³) und Höhe in cm. P = Plan, r = Raum */
   _grMass(P, r) {
     const sc = P && P.scale > 0 ? P.scale : 40, gf = this._grAreaM2 ? this._grAreaM2(r, sc) : (r.w * r.h) / (sc * sc);
@@ -23681,12 +23219,12 @@ CSS_N2H = `
     const tray = chips.length ? `<div class="grtray"><span>${ic("plus", 14)} Noch ohne Platz – in den Plan ziehen oder antippen:</span>${chips.join("")}</div>` : "";
     const bar = `<div class="grtop">${this._sfFloorBar(true)}<span class="grsp"></span><button class="grb" data-act="sfxundo" ${(ed.hist || []).length ? "" : "disabled"} title="Rückgängig">↶</button><button class="grb" data-act="sfxredo" ${(ed.fut || []).length ? "" : "disabled"} title="Wiederholen">↷</button><button class="grb${ed.mm ? " on" : ""}" data-act="sfxmm" aria-pressed="${!!ed.mm}">Mehrfach</button>
       <button class="grb" data-act="grxsty" data-k="${{ modern: "bauplan", bauplan: "hell", hell: "karte", karte: "modern" }[sty]}" title="Stil wechseln"><i class="sw-${sty}"></i>${{ modern: "Modern", bauplan: "Bauplan", hell: "Hell", karte: "Karte" }[sty]}</button>
-      ${this._grCheck ? (() => { const C = this._grCheck(P); return this._grLookNew && this._grLookNew() ? `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check: ${C.n ? `${C.n} Hinweise` : "alles in Ordnung"}"><i class="grlamp ${C.n ? (C.n > 2 ? "r" : "a") : "g"}"></i> Plan-Check${C.n ? ` · ${C.n}` : ""}</button>` : `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check">${ic(C.n ? "alert" : "check", 14)} Prüfen${C.n ? ` (${C.n})` : ""}</button>`; })() : ""}${this._grGridCm ? `<button class="grb" data-act="grxgrid" title="Raster beim Ziehen – tippen wechselt">▦ ${this._grGridCm()} cm</button>` : ""}
+      ${this._grCheck ? (() => { const C = this._grCheck(P); return !this._grTv ? `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check: ${C.n ? `${C.n} Hinweise` : "alles in Ordnung"}"><i class="grlamp ${C.n ? (C.n > 2 ? "r" : "a") : "g"}"></i> Plan-Check${C.n ? ` · ${C.n}` : ""}</button>` : `<button class="grb${C.n ? " warn" : ""}" data-act="grxchk" title="Plan-Check">${ic(C.n ? "alert" : "check", 14)} Prüfen${C.n ? ` (${C.n})` : ""}</button>`; })() : ""}${this._grGridCm ? `<button class="grb" data-act="grxgrid" title="Raster beim Ziehen – tippen wechselt">▦ ${this._grGridCm()} cm</button>` : ""}
       <span class="grfill"></span>${ed.from && ed.from !== "gr" ? `<button class="grb" data-act="sfxcancel">← ${esc(this._grModName(ed.from))}</button>` : `<button class="grb" data-act="sfxcancel">Abbrechen</button>`}<button class="grb pri" data-act="sfxsave">${ic("check", 15)} Speichern</button></div>`;
     const hS = tl === "h" && this._grTechCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grTechCat(this._grHkLast || "steckdose", "grxhkt")}</div>` : "";
     const oS = tl === "o" && this._grMobCat ? `<div class="grpsec"><b>Was setzen? Danach in den Plan tippen.</b>${this._grMobCat(this._grOkLast || "tisch", "grxokt", (ed.plan.floors.find((f) => f.id === fl) || {}).ga ? true : null)}</div>${this._grPakBox ? this._grPakBox() : ""}` : "";
     const props = `<div class="grprops">${mk}${gS}${hS}${oS}<div class="grpsec">${X.prop}</div>${this._grFloorBox ? this._grFloorBox() : ""}${this._grHeightBox ? this._grHeightBox() : ""}<details class="grpsec"${this._grEdFl ? " open" : ""}><summary data-act="grxedfl">Etage &amp; Plan</summary>${X.flBox}${this._grB10Box ? this._grB10Box() : ""}${this._grKAutoBox ? this._grKAutoBox() : ""}${this._grB7Box ? this._grB7Box() : ""}${X.scaleBox}${X.bgBox}${X.ioBox}</details></div>`;
-    const NEO = this._grLookNew && this._grLookNew();
+    const NEO = !this._grTv;
     if (NEO && this._grPaged && this._grPaged()) {   /* Tablet/Desktop quer: Reiter statt langer Spalte – kein Scrollen nötig */
       const sel = P.items.find((x) => x.id === ed.sel), multi = (ed.multi || []).length, hasRoom = !!(this._grFloorTargets && this._grFloorTargets().length);
       const setH = `${mk}${gS}${hS}${oS}`, key = `${tl}|${ed.sel}|${multi}`;
@@ -23718,7 +23256,7 @@ CSS_N2H = `
     const mel = its.filter((i) => i.t === "m" && i.e), win = its.filter((i) => i.t === "f");
     const mot = a ? Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class) && this._grEntArea(e) === a.id) : [];
     const row = (i, t, v, c) => `<div class="grrb"><span class="i">${ic(i, 18)}</span><span class="t">${t}</span><b style="${c ? `color:${c}` : ""}">${v}</b></div>`;
-    const tC = s && s.cur != null ? this._rkCol(s.cur, 17, 22) : "", LN = this._grLookNew();
+    const tC = s && s.cur != null ? this._rkCol(s.cur, 17, 22) : "", LN = !this._grTv;
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(r.n || (a ? a.name : "Raum"))}</b><span>${esc([fln, `${num(this._grAreaM2(r, sc), 1)} m²`, a ? `Bereich ${a.name}` : "ohne Bereich"].filter(Boolean).join(" · "))}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <style>.grrb{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.grrb .i{color:var(--mut)}.grrb .t{flex:1}.grrl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.grrl button{border:1px solid var(--line);border-radius:999px;background:none;color:var(--primary-text-color);padding:6px 12px;font:inherit;cursor:pointer}.grrl button.on{border-color:#ffb36b;background:color-mix(in srgb,#ffb36b 18%,transparent)}</style>
       ${LN ? this._grRoomTiles(s, lamps, win, mot, tC) : `      ${s ? row("thermo", "Temperatur" + (s.ziel != null ? ` · Ziel ${num(s.ziel, 1)}°` : ""), s.cur != null ? `${num(s.cur, 1)} °C` : "–", tC) : row("thermo", "Temperatur", "kein Raum aus Modul 1")}
@@ -23981,7 +23519,6 @@ CSS_N2H = `
     try { (this._lfDevs ? this._lfDevs() : []).forEach((d) => { const L = (d.S && d.S.live) || {}, k = this._lfState ? this._lfState(L) : ["", ""]; entf.push({ e: d.ent, name: d.name || this._grNiceName(d.ent), m1: d.S && d.S.loc, room: d.S && d.S.loc && this._lfRoomName ? this._lfRoomName(d.S.loc) : "", on: k[0] === "run", txt: k[1] || "" }); }); } catch (_) { /* kein Entfeuchter */ }
     return { heizer, entf };
   }
-  _grDevInfo(i) { const L = this._grDevList()[i.gk === "entf" ? "entf" : "heizer"]; return L.find((x) => x.e === i.e) || null; }
   /* Plan-Raum zu einem Raum aus Modul 1 */
   _grPlanRoomOf(P, m1) {
     if (!m1 || !this._gpMatch) return null;
@@ -24629,8 +24166,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   _grPick(sel, cand, hint) {
     return this._wzSel(cand, sel.e || "", "grxpk", `data-k="${esc(sel.t)}"`, "– nicht verbunden –", hint || null);
   }
-  /* ---- Baukasten: Möbel/Außen */
-  _grMobCat0(cur, act, onlyOut) { const K = this._grMK(); return Object.entries(K.G).filter(([g]) => (g !== "fahrzeuge" || (this._grAdd && this._grAdd("gr_fahrzeuge"))) && (onlyOut == null || this._grOUT.has(g) === onlyOut)).map(([g, [gn, gc]]) => `<div class="grtkg"><small style="color:${gc}">${gn}</small><div class="grseg">${K.L.filter((x) => x[2] === g).map((x) => `<button class="${cur === x[0] ? "on" : ""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>`).join(""); }
   _grMobProps(sel) {
     const k = this._grMk(sel), sc = this._sfScale(), st = this._hass.states, cm = (px) => Math.round((px / sc) * 100);
     const want = k.d, match = (e) => want.some((w) => { const [dm, dc] = w.split(":"); return e.startsWith(dm + ".") && (!dc || ((st[e].attributes || {}).device_class === dc)); }), cand = want.length ? Object.keys(st).filter(match) : [];
@@ -24852,7 +24387,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       .grkq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:none;color:inherit;font:inherit}</style>`;
   }
   /* Seitenweise statt scrollen (neue Optik, Tablet/Desktop quer): so viele Kacheln, wie in die Spalte passen */
-  _grPaged() { return !!(this._grLookNew && this._grLookNew() && (window.innerWidth || 0) > 900 && (window.innerHeight || 0) > 520); }
+  _grPaged() { return !!(!this._grTv && (window.innerWidth || 0) > 900 && (window.innerHeight || 0) > 520); }
   _grPerPage() { const rows = Math.max(2, Math.floor(((window.innerHeight || 700) - 330) / 100)); return rows * 2; }
   /* Rahmen eines Elements (Wand: beide Enden; sonst x, y, w, h) */
   _grKatBox(i) { if (i.t === "w") return { x0: Math.min(i.x, i.x2), x1: Math.max(i.x, i.x2), y0: Math.min(i.y, i.y2), y1: Math.max(i.y, i.y2) }; return { x0: i.x, x1: i.x + (i.w || 0), y0: i.y, y1: i.y + (i.h || 0) }; }
@@ -24976,7 +24511,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   _grTint(id, hell, fc) {
     if (fc >= 1 && fc <= 8) return this._grFc()[fc - 1];
-    const k = String(id || ""); if (!k || hell || (this._grLookNew && !this._grLookNew())) return null;
+    const k = String(id || ""); if (!k || hell || (!!this._grTv)) return null;
     const R = [[/herd|kuehl|gefrier|spuelmaschine|waschmaschine|trockner|kochinsel|kuechen/, ["#c6cfdb", "#6b7a90"]], [/bett|stockbett|kinderbett/, ["#3d5f91", "#a9c3ec"]], [/sofa|sessel|hollywood|hocker|stuhl|bank/, ["#4b5f7c", "#a3b6d4"]], [/tisch|theke|schreib|nachttisch|tischtennis/, ["#8a6238", "#d2a56b"]],
       [/schrank|regal|kommode|garderobe|buecher|schuhschrank/, ["#6e5538", "#c19a66"]], [/wanne|waschtisch|spuele|wc|dusche|bidet|toilette/, ["#8cc6ec", "#e2f2fc"]],
       [/teppich/, ["#5d4a72", "#b39ad0"]],
@@ -24987,7 +24522,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
   }
   /* Drehung in Schritten + Abstand zur nächsten Wand */
   _grNeoRot0(sel) {
-    if (!this._grLookNew || !this._grLookNew() || !sel) return "";
+    if (!!this._grTv || !sel) return "";
     const r = ((Math.round(sel.r || 0) % 360) + 360) % 360, gap = this._grWallGap(sel);
     return `<div class="sffld" style="margin:6px 0"><label>Drehung</label><div class="grseg">${[0, 90, 180, 270].map((d) => `<button class="${r === d ? "on" : ""}" data-act="grxorots" data-v="${d}">${d}°</button>`).join("")}${r % 90 ? `<button class="on" disabled>${r}°</button>` : ""}</div></div>${sel.t === "o" ? `<div class="sffld" style="margin:6px 0"><label>Farbe</label><div class="grseg"><button class="${sel.fc ? "" : "on"}" data-act="grxfc" data-v="0">Auto</button>${this._grFc().map((c, n) => `<button class="${sel.fc === n + 1 ? "on" : ""}" data-act="grxfc" data-v="${n + 1}" aria-label="Farbe ${n + 1}" style="min-width:34px;background:${c[0]};box-shadow:inset 0 0 0 2px ${c[1]}"> </button>`).join("")}</div></div><div class="sffld" style="margin:6px 0"><label>Material</label><div class="grseg"><button class="${sel.mt ? "" : "on"}" data-act="grxmt" data-v="0">Auto</button>${this._grMats().map((m, n) => `<button class="${sel.mt === n + 1 ? "on" : ""}" data-act="grxmt" data-v="${n + 1}">${m}</button>`).join("")}</div></div>${this._grGdBox ? this._grGdBox(sel) : ""}` : ""}${gap != null ? `<div class="grgap">${ic("ruler", 14)}<span>Abstand zur nächsten Wand: <b>${gap} cm</b></span></div>` : ""}`;
   }
@@ -25793,8 +25328,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._hass.callWS({ type: "fenster_heizung/garten_get" }).then((r) => { this._gaSaved = r || null; this._render(); }).catch(() => { this._gaSaved = null; });
   }
   _gaEls() { return this._gaDr ? this._gaDr.els : (this._gaSaved && this._gaSaved.els) || null; }
-  _gaR1(v) { return gaRd(v); }
-  _gaF(v) { return gaFm(v); }
   _gaPl() { return this._gaDr ? this._gaDr.plot : (this._gaSaved && this._gaSaved.plot && this._gaSaved.plot.pts ? gaPlotMk(this._gaSaved.plot.pts) : GA_PLOT0); }
   _gaPrefGet(k, d) { try { const v = window.swLS.getItem("fh_ga_" + k); return v === null ? d : v; } catch (_) { return d; } }
   _gaPrefSet(k, v) { try { window.swLS.setItem("fh_ga_" + k, v); } catch (_) { /* egal */ } }
@@ -26655,7 +26188,9 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     return false;
   }
   _mvStg(id) { const mm = this._mvAll().find((x) => x.id === id), s = mm && modSt(mm); return MV_STG.find((x) => x[0] === s) || null; }
+  _mvNew(id) { const m = MV[id]; return !!(m && this._ver && m.p === this._ver && m.log.length > 1); }
   _mvTrack(cur) { const i = MV_STG.findIndex((x) => x[0] === cur); return `<div class="mvtr">${MV_STG.map((x, k) => `<span class="${k < i ? "done" : k === i ? "now" : ""}"><em class="sxc ${STG[x[0]].c}">${STG[x[0]].t}</em><small>${x[1]}</small></span>`).join("<i>›</i>")}</div>`; }
+  _mvTab(id) { const m = MV[id]; if (!m || this._narrow) return ["", ""]; return [`<span class="mvv"> · v${esc(m.v)}</span>`, this._mvNew(id) ? `<i class="mnew">neu</i>` : ""]; }
   _mvAll() { return [MOD_GR, ...MODS, MOD_MU, MOD_LI].filter((x) => MV[x.id]).sort((x, y) => x.n - y.n); }
   _relDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (_) { return d; } }
   /* Einstellungen → System → Versionen: letzte 5 stabile Versionen, Beta-Hinweis, Modulversionen, Erklärung des Schemas */
@@ -26997,7 +26532,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
      C  Tageskurve: Prognose (gestrichelt) und Ertrag je Stunde (aus der Langzeitstatistik des Ertragssensors), beste Zeit mit Geräten
         aus Modul 4, 8 und 2, Preisband aus dem Stundenpreis. Farben: Prognose Bernstein, Ertrag Solar-Gelb.
      G  Handy und Hell. „Ansicht wie bisher“ in den Einstellungen holt die alte Seite zurück. */
-  _spNew() { return this._sp().cfg.look !== "classic"; }
   /* Ertrag je Stunde (heute) aus der Langzeitstatistik des Ertragssensors – Änderung je Stunde, alle 5 Min. neu */
   _spActH() {
     const B = this._sp().act_h; if (Array.isArray(B) && B.length) return Object.fromEntries(B);   /* Stufe 2: Stundenwerte kommen aus dem Backend */
@@ -27053,7 +26587,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       ? `<div class="lbl">${ic("moon", 15)}Nach Sonnenuntergang · morgen erwartet</div><div class="big">${f1(C.tmr)}<small>kWh</small></div><div class="spsub">${S.best && S.best_day === "tomorrow" ? `Beste Zeit ${S.best.from}–${S.best.to} Uhr · ${f1(S.best.kwh * C.cf)} kWh` : dp == null ? "" : dp >= 0 ? `${dp} % mehr als heute` : `${-dp} % weniger als heute`}</div>`
       : `<div class="lbl">${ic("sun", 15)}Solar heute erwartet</div><div class="big">${f1(C.base)}<small>kWh</small></div>
         ${S.got != null ? `<div class="spbar"><i style="width:${pc}%"></i></div><div class="spsub">bisher <b>${f1(S.got)} kWh</b> · ${pc} %${vt ? ` · <span class="${vc}">${vt}</span>` : ""}</div>` : `<div class="spsub">Kein Ertragssensor – unter Einstellungen wählen, dann siehst du „vor / hinter Plan“.</div>`}`;
-    if (this._s2On()) {   /* Next: neuer Stil */
+    {   /* Next: neuer Stil */
       const pl = [...(S.got != null && !night ? [`bisher ${f1(S.got)} kWh · ${pc} %${vt ? " · " + vt : ""}`] : []), ...chips].filter(Boolean);
       return this._s2Modkopf("Solar-Prognose", night ? "Nach Sonnenuntergang · morgen erwartet" : "Heute erwartet", this._s2Chip(night ? "Nacht" : vt || "Tag", night ? "mut" : vc === "w" ? "hint" : "ok"), [], pl.length ? `<div class="s2pills">${pl.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", `<div class="s2big"><b>${f1(night ? C.tmr : C.base)}<i>kWh</i></b></div>`, "sp");
     }
@@ -27520,7 +27054,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     else if (M) chips.push(`<span class="chip">tiefster Preis morgen ${this._tfCt(M.min)} ct</span>`);
     const end = (S.series || []).length ? S.series[S.series.length - 1].s + S.series[S.series.length - 1].d : null;
     const band = this._tfBand(S, { from: Date.now() / 1000 - 2 * 3600, to: end, best, h: 132, cls: "tfbn" });
-    if (this._s2On()) {   /* Next: neuer Stil, das Preisband bleibt darunter */
+    {   /* Next: neuer Stil, das Preisband bleibt darunter */
       const dz = lv === "dear" ? "hint" : lv === "neg" || lv === "cheap" ? "ok" : "mut", pl = [d != null ? `${d >= 0 ? "+" : "−"}${this._tfCt(Math.abs(d))} ct ${d >= 0 ? "über" : "unter"} Ø` : "", M ? `Morgen Ø ${this._tfCt(M.avg)} ct` : "Morgen ab ca. 13 Uhr", S.neg ? `Negativ ab ${this._tfWhen(S.neg.s)}` : M ? `tiefster Preis morgen ${this._tfCt(M.min)} ct` : ""].filter(Boolean);
       return this._s2Modkopf("Strompreis", `${S.src_name || "–"} · ${parts.join(" · ")}`, this._s2Chip(this._tfName(lv), dz), [], `<div class="s2pills">${pl.map((c) => `<span>${esc(c)}</span>`).join("")}</div><div class="s2acts tfbi">${band}</div>`, `<div class="s2big"><b>${this._tfCt(N.ct)}<i>ct/kWh</i></b></div>`, "dt");
     }
@@ -27914,7 +27448,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const open = (S.open || []).length && (lv > 0 || tone === "soon") ? [`${S.open.length} ${S.open.length === 1 ? "Fenster" : "Fenster"} offen`] : [];
     const chips = [...done.slice(0, 2), ...(done.length > 2 ? [`+${done.length - 2} Aktionen`] : []), ...open];
     const pill = `<span class="wxlvp" style="--wc:${col}">${lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig"}</span>`;
-    if (this._s2On()) {   /* Next: neuer Stil */
+    {   /* Next: neuer Stil */
       const z = lv >= 3 ? "warn" : lv || tone === "soon" ? "hint" : "ok", all = [...chips];
       return this._s2Modkopf("Wetter & Warnungen", sub, this._s2Chip(lv ? `Stufe ${lv} · ${this._wxLvName(lv)}` : tone === "soon" ? "Vorwarnung" : "Ruhig", z), [], all.length ? `<div class="s2pills">${all.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "", `<div class="s2big sm"><b>${esc(head)}</b></div>`, "wx");
     }
@@ -29016,15 +28550,12 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._gasSave({ [k]: Math.min(lim, v) });
     return true;
   }
-  /* Kopfkarte Modul 1: Lichterkette oben, Kranz und Countdown als erster Chip */
-  _saiHeroCls() { const s = this._sai(); return s.vis && this._saiCfg().lichter ? " saiH" : ""; }
   _saiLights(n = 14) {
     const s = this._sai(); if (!s.vis || !this._saiCfg().lichter) return "";
     const fs = this._advEff ? this._advEff().farbset : "klassisch";
     const C = fs !== "klassisch" && this._advLightCols ? this._advLightCols() : s.ph === "heiligabend" ? ["#f4d58d", "#fff3c0", "#f4d58d", "#ffe08a"] : s.ph === "feiertage" ? ["#e05a6b", "#f4d58d", "#ff8fa3", "#f4d58d"] : ["#e05a6b", "#f4d58d", "#3fa37a", "#8cc8f5", "#c9a6f5"];
     return `<div class="saiL${s.mv ? " mv" : ""}" aria-hidden="true" style="--t:${((Date.now() / 1000) % 3.2).toFixed(2)}s">${Array.from({ length: n }, (_, i) => `<i style="--c:${C[i % C.length]};--i:${i}"></i>`).join("")}</div>`;
   }
-  _saiStartChip() { const s = this._sai(); return s.vis ? [this._saiKranz(s.kz, 26), esc(this._saiText(s))] : null; }
   _saiRoomIcon(r) {
     const s = this._sai(); if (!s.vis || !this._saiCfg().icons) return "";
     if (s.ph === "heiligabend") return `<span class="saiR" aria-hidden="true">⭐</span>`;
@@ -29229,11 +28760,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <div class="mut sm">Jedes Türchen schmückt das Dorf weiter: Fenster, Schneemann (6), Schlitten (13), Baum (20), Stern (24).</div></div>`;
   }
   _advLightCols() { return { eis: ["#8cc8f5", "#e8f4ff", "#6fb6e8", "#c9e6ff"], gold: ["#f4d58d", "#ffe9a8", "#d9a94a", "#fff3c0"] }[this._advEff ? this._advEff().farbset : "klassisch"] || ["#e05a6b", "#f4d58d", "#3fa37a", "#8cc8f5", "#c9a6f5"]; }
-  /* Modul 18: Lampen mit dem Label „weihnachten“ */
-  _advXmasLights() {
-    const st = this._hass.states, L = Object.entries(this._hass.entities || {}).filter(([eid, e]) => (e.labels || []).includes("weihnachten") && /^(light|switch)\./.test(eid) && st[eid]);
-    return L.length ? { n: L.length, on: L.filter(([eid]) => st[eid].state === "on").length } : null;
-  }
   async _advKey(key) {
     try {
       const r = await this._hass.callWS({ type: "fenster_heizung/advent_key", act: "aktivieren", key });
@@ -29548,7 +29074,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <div class="chips"><span class="chip st ${st[2]}">${ic(st[0], 16)}${st[1]}</span>${sh != null ? `<span class="chip">${ic("shower", 16)}Reicht für ca. ${sh} ${sh === 1 ? "Dusche" : "Duschen"}</span>` : ""}${E.pump ? `<span class="chip">${ic("drop", 16)}Zirkulation ${pumpOn ? "läuft" : "aus"}</span>` : ""}${W.pv.on && pvNow != null ? `<span class="chip">${ic("bolt", 16)}PV-Überschuss ${wfmt(pvNow)}</span>` : ""}</div>
       ${adm ? `<div class="wwacts"><button class="wwa ${W.boost ? "on" : ""}" data-act="wwboost" ${hasGen || W.boost ? "" : "disabled"} title="${hasGen ? "" : "Kein Wärmeerzeuger gewählt"}">${ic("flame", 17)}<span>${W.boost ? "Aufheizen stoppen" : "Einmal aufheizen"}</span>${hasGen || W.boost ? "" : "<small>Kein Erzeuger gewählt</small>"}</button><button class="wwa ${W.circ5 ? "on" : ""}" data-act="wwcirc5" ${E.pump ? "" : "disabled"}>${ic("clock", 17)}<span>${W.circ5 ? "Zirkulation läuft 5 Min." : "Zirkulation 5 Min."}</span>${E.pump ? "" : "<small>Keine Pumpe gewählt</small>"}</button><button class="wwa ${W.away ? "on" : ""}" data-act="wwaway">${ic("suitcase", 17)}<span>${W.away ? "Abwesend: an" : "Abwesend"}</span></button></div>` : ""}</div>`;
     const wwActs = (() => { const i0 = hero.indexOf('<div class="wwacts">'); return i0 >= 0 ? hero.slice(i0, hero.length - 6) : ""; })();   /* next2 N4.6: Tasten für die Schablone */
-    if (this._s2On()) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Karte mit Speicher-Grafik */
+    {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Karte mit Speicher-Grafik */
       const zz = st[2] === "ok" ? "ok" : st[2] === "warn" ? "hint" : "mut", i0 = hero.indexOf('<div class="wwacts">'), acts = i0 >= 0 ? hero.slice(i0, hero.length - 6) : "";
       hero = this._s2Modkopf("Warmwasser", `Soll ${num(want, 0)} °C · ${W.size} Liter`, this._s2Chip(st[1], zz), [
         this._s2Kz("Oben im Speicher", t.top != null ? num(t.top, 1) : "–", "°C", st[1], null, st[2] === "ok" ? "g" : st[2] === "warn" ? "a" : ""),
@@ -29881,16 +29407,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       <g transform="translate(150,282)"><rect x="-44" y="-18" width="88" height="34" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="0" y="-3" class="fln">Heizung</text><text x="0" y="11" class="fls">${kw(heat)}</text></g>
       <g transform="translate(250,282)"><rect x="-44" y="-18" width="88" height="34" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="0" y="-3" class="fln">Warmwasser</text><text x="0" y="11" class="fls">${ww ? kw(ww) : "0 W"}</text></g></svg>`;
   }
-  /* Kleine Verlaufslinie je Kachel: 24 Stunden (Tag) oder die Abschnitte des Zeitraums */
-  _enSpark(f, c) {
-    const E = this._enState(); let v = [];
-    if (E.range === "day") { const s = this._enSamples() || [], h = Array(24).fill(0), k = Array(24).fill(0); s.forEach((x) => { const i = Math.min(23, Math.floor(x.t / 60)); h[i] += x[f]; k[i]++; }); v = h.map((x, i) => (k[i] ? x / k[i] : null)); }
-    else if (this._enH && this._enH.res) { const now = Date.now(); v = this._enBk().map((d) => (+d.d - (E.range === "year" ? 15 * 864e5 : 432e5) > now ? null : f === "house" ? Math.max(0, d.pv - d.exp + d.imp - d.bchg + d.bdis) : d[f])); }
-    const pts = v.map((x, i) => [i, x]).filter((p) => p[1] != null); if (pts.length < 2) return "";
-    const mx = Math.max(...pts.map((p) => p[1]), 1e-6), X = (i) => (i / Math.max(1, v.length - 1)) * 100, Y = (y) => 28 - (y / mx) * 24;
-    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
-    return `<svg class="tsp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${X(pts[pts.length - 1][0]).toFixed(1)} 30L${X(pts[0][0]).toFixed(1)} 30Z" fill="${c}" opacity=".14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
-  }
   _enChart() {
     const E = this._enState(), H = this._enH, key = E.range + ":" + (E.off || 0), hl = E.hl, op = (f) => (!hl || hl === f ? 1 : .25);
     if (!H || H.key !== key) return `<div class="mut sm" style="padding:30px 0;text-align:center">Verlauf wird geladen …</div>`;
@@ -29905,7 +29421,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       let g = ""; for (let w = 0, c = 0; w <= top && c < 12; w += sk, c++) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(w)}" y2="${Y(w)}" stroke="currentColor" opacity=".13"/><text x="${L - 6}" y="${Y(w) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${w / 1000}</text>`;
       for (const h of [0, 6, 12, 18, 24]) g += `<text x="${X(h * 60)}" y="${Ht - 8}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" font-size="11" fill="currentColor" opacity=".6">${String(h).padStart(2, "0")}:00</text>`;
       const z = () => 0, hasB = s.some((x) => x.bd > 5), fcp = fc.length > 1 ? `<path d="${fc.map((x, i) => `${i ? "L" : "M"}${X(x[0] * 60 + 30).toFixed(1)} ${Y(x[1] * 1000).toFixed(1)}`).join("")}" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4" opacity="${(.85 * op("pv")).toFixed(2)}"/>` : "";
-      this._enTipD = { k: "day", Wd, L, iw, s, pr: this._m3On() && H.off === 0 && !!this._m3Prices() };
+      this._enTipD = { k: "day", Wd, L, iw, s, pr: (H.off === 0) && !!this._m3Prices() };
       const band = this._enTipD.pr ? this._m3Band(L, iw, T + ih) : null, Hb = Ht + (band ? 24 : 0);
       if (band) g = g.split(`y="${Ht - 8}"`).join(`y="${Hb - 8}"`);
       return `<div class="enchw"><svg class="wwchart enchart" viewBox="0 0 ${Wd} ${Hb}" role="img" aria-label="Leistung"><text x="${L - 6}" y="${T - 10}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">kW</text>${g}${area(z, (x) => x.pv, "#fbbf24", .3, "pv")}${hasB ? area(z, (x) => x.bd, "#a78bfa", .55, "bat") : ""}${area((x) => x.bd, (x) => x.bd + x.imp, "#f87171", .55, "imp")}${line("pv", "#fbbf24", 1.6)}${E.ent.pv2 && s.some((x) => x.pvb > 0) ? line("pvb", "#fb923c", 1.2) : ""}${fcp}${line("house", "#2dd4bf", 2.4)}<line class="encur" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="currentColor" opacity="0"/>${band ? band.g : ""}</svg><div class="entt" hidden></div></div>${band ? band.l : ""}
@@ -29913,7 +29429,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     const b = this._enBk(), now = Date.now(), yr = E.range === "year";
     const v = b.map((d) => { const house = Math.max(0, d.pv - d.exp + d.imp - d.bchg + d.bdis), sd = Math.min(house, Math.max(0, d.pv - d.exp - d.bchg)), bd = Math.min(Math.max(0, house - sd), d.bdis); return { ...d, house, sd, bd, g: Math.max(0, house - sd - bd), fut: +d.d - (yr ? 15 * 864e5 : 432e5) > now }; });
-    if (this._m3On()) { if (yr && this._m3CalOn) return this._m3Cal(); const pv0 = Math.max(0, ...v.filter((d) => !d.fut).map((d) => d.pv)); if (pv0 > 0) v.forEach((d) => { d.star = !d.fut && d.pv === pv0 && v.length > 7; }); return this._m3Bars(v, { Wd, Ht, L, R, T, ih }); }
+    { if (yr && this._m3CalOn) return this._m3Cal(); const pv0 = Math.max(0, ...v.filter((d) => !d.fut).map((d) => d.pv)); if (pv0 > 0) v.forEach((d) => { d.star = !d.fut && d.pv === pv0 && v.length > 7; }); return this._m3Bars(v, { Wd, Ht, L, R, T, ih }); }
     const up = Math.max(1, ...v.map((d) => d.sd + d.bd + d.g)), dn = Math.max(0, ...v.map((d) => d.exp)), stp = enStep(up + dn), topU = Math.ceil(up / stp) * stp, topD = dn > 0 ? Math.ceil(dn / stp) * stp : 0;
     const Y = (x) => T + ((topU - x) / (topU + topD)) * ih, gw = iw / v.length, bw = Math.max(3, Math.min(26, gw * .64));
     let s = ""; for (let x = -topD, c = 0; x <= topU && c < 14; x += stp, c++) s += `<line x1="${L}" x2="${Wd - R}" y1="${Y(x).toFixed(1)}" y2="${Y(x).toFixed(1)}" stroke="currentColor" opacity="${x === 0 ? .35 : .13}"/><text x="${L - 6}" y="${(Y(x) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${num(Math.abs(x), x % 1 ? 1 : 0)}</text>`;
@@ -29967,18 +29483,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const W = svg.getBoundingClientRect().width, px = cx / D.Wd * W, tw = tt.offsetWidth || 180;
     tt.style.left = Math.max(0, Math.min(W - tw, px + (px + 14 + tw > W ? -tw - 14 : 14))) + "px";
   }
-  /* Kosten als Treppe: Netz, Vergütung, gesparter Bezug bis zur Bilanz */
-  _enWater(buy, sell, saved, net) {
-    const W = 440, H = 190, base = 112, mx = Math.max(0.01, buy, sell + saved, Math.abs(net)), k = 86 / mx, bw = 74, items = [["Netz", -buy, "#f87171", 0], ["Vergütung", sell, "#34d399", 0], ["Solar selbst", saved, "#fbbf24", sell], ["Bilanz", net, "#2dd4bf", 0]];
-    const eur = (v) => `${v >= 0 ? "+" : "−"}${num(Math.abs(v), 2)} €`;
-    let s = `<line x1="8" y1="${base}" x2="${W - 8}" y2="${base}" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>`;
-    items.forEach(([l, v, c, from], i) => {
-      const x = 18 + i * 104, y0 = base - from * k, h = Math.max(3, Math.abs(v) * k), y = v >= 0 ? y0 - h : y0;
-      s += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6" fill="${c}"${i === 3 && v < 0 ? ` fill-opacity=".55"` : ""}/>`;
-      s += `<text x="${x + bw / 2}" y="${(v >= 0 ? y - 6 : y + h + 15).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${eur(v)}</text><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${l}</text>`;
-    });
-    return `<svg class="enwf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kosten und Vorteil">${s}</svg>`;
-  }
   _enPage() {
     if (this._n2EnAn && this._n2EnAn()) return this._n2EnPage();   /* next2 N4.1: Energie in der Schablone */
     const E = this._enState(), adm = this._admin();
@@ -29998,13 +29502,13 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const buy = ok ? eur(sum.imp, price) : 0, sell = ok ? eur(sum.exp, feed) : 0, saved = ok ? eur(self, price) : 0, net = sell + saved - buy, per = this._enLabel(P);
     const ringA = E.ring !== "now" && autarky != null, perW = isToday ? "heute" : "";
     const selfNow = n.pv > 20 ? Math.round(Math.min(100, Math.max(0, (n.pv - n.exp) / n.pv * 100))) : null;
-    const ring = this._m3On() ? this._m3Ring(ringA ? autarky : covered, ringA ? evq : selfNow, ringA, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt") : this._modRing(ringA ? autarky : covered, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt").replace('<div class="mring" aria-hidden="true"', `<div class="mring enrg" data-act="enring" role="button" tabindex="0" title="Tippen: ${ringA ? "gedeckt jetzt" : "Autarkie"}" aria-label="${ringA ? "Autarkie" : "Gedeckt jetzt"}, tippen zum Umschalten"`);
-    const pv0 = this._pv(), prC = this._m3On() ? this._m3Price() : pv0.price_mode === "entity" && pv0.price_sensor ? `<span class="chip enpr">${ic("bolt", 16)}Strom jetzt ${num(price, 1)} ct</span>` : "";
+    const ring = (this._m3Ring(ringA ? autarky : covered, ringA ? evq : selfNow, ringA, ringA ? `Autarkie${perW ? " " + perW : ""}` : "gedeckt jetzt"));
+    const pv0 = this._pv(), prC = (this._m3Price());
     const scn = this._m3Scene(n);
-    let hero = `<div class="card hero mh hr a-en enh${this._m3On() ? " m3h0" : ""}${scn ? " m3x" : ""}">${scn || this._modLogo("en")}${ring}<div class="lbl">${ic("home", 16)}Hausverbrauch jetzt</div><div class="big">${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<small>${n.house >= 1000 ? "kW" : "W"}</small></div><div class="sub">${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt</div>
+    let hero = `<div class="card hero mh hr a-en enh${" m3h0"}${scn ? " m3x" : ""}">${scn || this._modLogo("en")}${ring}<div class="lbl">${ic("home", 16)}Hausverbrauch jetzt</div><div class="big">${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<small>${n.house >= 1000 ? "kW" : "W"}</small></div><div class="sub">${covered} % aus Solar${n.b2h > 20 ? " und Batterie" : ""} gedeckt</div>
       ${ok ? `<div class="enbil">${esc(per)}: ${kwh(sum.pv)} kWh Solar · ${kwh(sum.house)} kWh verbraucht · <b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${num(Math.abs(net), 2)} € Bilanz</b></div>` : ""}
       <div class="chips"><span class="chip">${ic("sun", 16)}Solar ${wfmt(n.pv)}</span>${n.pvb != null && n.pvb >= 1 ? `<span class="chip">${ic("sun", 16)}davon ${esc(this._enPvNames()[1])} ${wfmt(n.pvb)}</span>` : ""}<span class="chip st ${n.exp > 20 ? "ok" : n.imp > 20 ? "warn" : ""}">${ic("bolt", 16)}${n.exp > 20 ? "Einspeisung " + wfmt(n.exp) : n.imp > 20 ? "Netzbezug " + wfmt(n.imp) : "Netz ausgeglichen"}</span>${n.hasBat ? `<span class="chip">${ic("energy", 16)}Batterie ${n.soc != null ? Math.round(n.soc) + " %" : ""}${n.bc > 20 ? " lädt" : n.dis > 20 ? " entlädt" : ""}</span>` : ""}${prC}${!ringA && autarky != null && isToday ? `<span class="chip st ok">${ic("check", 16)}Autarkie heute ${autarky} %</span>` : ""}</div></div>`;
-    if (this._s2On()) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen (Ring wird zur Kennzahl, Tippen schaltet wie bisher um) */
+    {   /* Next: Modulkopf aus den gemeinsamen Bausteinen (Ring wird zur Kennzahl, Tippen schaltet wie bisher um) */
       const ns = n.exp > 20 ? ["Einspeisung " + wfmt(n.exp), "ok"] : n.imp > 20 ? ["Netzbezug " + wfmt(n.imp), "hint"] : ["Netz ausgeglichen", "ok"];
       const big = `<div class="s2big"><b>${n.house >= 1000 ? num(n.house / 1000, 2) : Math.round(n.house)}<i>${n.house >= 1000 ? "kW" : "W"}</i></b></div>`;
       const kz = [
@@ -30025,17 +29529,19 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
       ["exp", "upload", "Einspeisung", kwh(ok ? sum.exp : null), "#34d399", ok ? `${num(sell, 2)} € Vergütung` : "Keine Daten", ok ? cmp(sum.exp, pv && pv.exp, "none") : ""],
       ["house", "home", "Verbrauch", kwh(ok ? sum.house : null), "#2dd4bf", autarky != null ? `${autarky} % Autarkie` : "Keine Daten", ok ? cmp(sum.house, pv && pv.house, "down") : ""],
     ];
-    const m3 = this._m3On(), cmpP = (cur, old, good) => this._m3Cmp(cur, old, good, cmpOn);
-    if (m3) { tl[0][5] = [evq != null ? `${evq} % selbst genutzt` : sum && sum.nocnt ? "Sensor fehlt" : ok ? "" : "Keine Daten", ok && sum.pvb > 0.005 ? `davon ${esc(this._enPvNames()[1])} ${kwh(sum.pvb)}` : ""].filter(Boolean).join(" · "); tl[0][7] = { balk: !!(ok && sum.pvb > 0.005) }; [["pv", "up"], ["imp", "down"], ["exp", "none"], ["house", "down"]].forEach(([f, g], i) => { tl[i][6] = ok ? cmpP(sum[f], pv && pv[f], g) : ""; }); }
-    const tiles = m3 ? this._m3Tiles(tl, ok, E.hl) : `<div class="tiles entiles">${tl.map(([f, ico, lab, v, c, sub, cm]) => `<button class="tile entile${E.hl === f ? " sel" : ""}" style="--a:${c}" data-act="entile" data-k="${f}" aria-pressed="${E.hl === f}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}<small>kWh</small></div><div class="g">${sub}</div>${cm ? `<div class="g">${cm}</div>` : ""}${ok ? this._enSpark(f, c) : ""}</button>`).join("")}</div>`;
-    const F = this._m3FlowOn() ? this._m3Flow(n) : null;
+    const cmpP = (cur, old, good) => this._m3Cmp(cur, old, good, cmpOn);
+    tl[0][5] = [evq != null ? `${evq} % selbst genutzt` : sum && sum.nocnt ? "Sensor fehlt" : ok ? "" : "Keine Daten", ok && sum.pvb > 0.005 ? `davon ${esc(this._enPvNames()[1])} ${kwh(sum.pvb)}` : ""].filter(Boolean).join(" · ");
+tl[0][7] = { balk: !!(ok && sum.pvb > 0.005) };
+[["pv", "up"], ["imp", "down"], ["exp", "none"], ["house", "down"]].forEach(([f, g], i) => { tl[i][6] = ok ? cmpP(sum[f], pv && pv[f], g) : ""; });
+    const tiles = (this._m3Tiles(tl, ok, E.hl));
+    const F = (this._m3Flow(n));
     const flow = F ? `<div class="card m3fc"><h2>${ic("sun", 18)}Energiefluss jetzt${F.big}</h2>${F.svg}${F.det}</div>` : `<div class="card"><h2>${ic("sun", 18)}Energiefluss jetzt</h2>${this._enFlow(n)}</div>`;
-    const chart = `<div class="card"><h2>${ic("chart", 18)}${range === "day" ? `Leistung · ${esc(this._enLabel(P, true))}` : `${range === "year" && this._m3On() && this._m3CalOn ? "Solar-Kalender" : `Energie pro ${range === "year" ? "Monat" : "Tag"}`} · ${esc(per)}`}<button class="ibtn gear" style="margin-left:auto" data-act="enreload" aria-label="Aktualisieren">${ic("clock", 16)}</button></h2>${this._enChart()}${range === "day" ? "" : this._enNote()}</div>`;
+    const chart = `<div class="card"><h2>${ic("chart", 18)}${range === "day" ? `Leistung · ${esc(this._enLabel(P, true))}` : `${range === "year" && true && this._m3CalOn ? "Solar-Kalender" : `Energie pro ${range === "year" ? "Monat" : "Tag"}`} · ${esc(per)}`}<button class="ibtn gear" style="margin-left:auto" data-act="enreload" aria-label="Aktualisieren">${ic("clock", 16)}</button></h2>${this._enChart()}${range === "day" ? "" : this._enNote()}</div>`;
     // Verteilung (nur heute: Heizer und Heizstab liefern nur Tageswerte)
     const rooms = this._htrRooms(), heatK = rooms.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), heatPv = rooms.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
     const ws = this._mdState().ww, wwK = ws.ent.rod ? (this._wwMinutesOn(ws.ent.rod) || 0) / 60 * ws.pv.watt / 1000 : 0;
     let dist = "";
-    if (isToday && ok && this._m3On()) dist = this._m3Dist(sum.house, heatK, heatPv, wwK, price);
+    if (isToday && ok && true) dist = this._m3Dist(sum.house, heatK, heatPv, wwK, price);
     else if (isToday && ok) {
       const restK = Math.max(0, sum.house - heatK - wwK), tot = Math.max(0.01, heatK + wwK + restK), items = [["Heizung (Raumheizer)", heatK, "#f97316", "flame"], ["Warmwasser (Heizstab)", wwK, "#38bdf8", "drop"], ["Haushalt und Rest", restK, "#2dd4bf", "home"]];
       dist = `<div class="card"><h2>${ic("layers", 18)}Wohin der Strom heute geht</h2>
@@ -30046,7 +29552,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     // Kosten
     let cost = "";
     if (ok) {
-      cost = `<div class="card"><h2>${ic("total", 18)}Kosten und Vorteil · ${esc(per)}</h2>${this._m3On() ? this._m3Water(buy, sell, saved, net) : this._enWater(buy, sell, saved, net)}
+      cost = `<div class="card"><h2>${ic("total", 18)}Kosten und Vorteil · ${esc(per)}</h2>${this._m3Water(buy, sell, saved, net)}
         <div class="enrows"><div class="sum"><span>Ohne Solar hättest du gezahlt</span><b>${num(eur(sum.house, price), 2)} €</b></div><div class="sum"><span>Vorteil durch Solar</span><b class="pos">${num(sell + saved, 2)} €</b></div></div>
         <div class="mut sm" style="margin:8px 0 0">Preise aus Modul 1 → Allgemein: ${num(price, 1)} ct/kWh Bezug, ${num(feed, 1)} ct/kWh Einspeisung${pv0.price_mode === "sensor" ? " (aktueller Wert des Preissensors)" : ""}.</div></div>`;
     }
@@ -30069,8 +29575,8 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const tipC = F ? this._m3Tips(n, { heat, ww, car: this._m3Car() }) : `<div class="card"><h2>${ic("info", 18)}Hinweise</h2>${tips.map(([ico, t, s]) => `<div class="dgs ${ico.endsWith("!") ? "warn" : "ok"}" style="grid-template-columns:28px 1fr">${ic(ico.replace("!", ""), 22)}<div><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div></div>`).join("")}</div>`;
     const o = (k, h) => h.replace('<div class="card', `<div style="order:${k}" class="card`);
     if (this._enTipX != null) Promise.resolve().then(() => this._enTipShow());
-    if (this._m3On()) Promise.resolve().then(() => this._m3Count());
-    return `${hero}${nav}${this._mpWrap("en", { kacheln: tiles, fluss: flow, verlauf: chart, verteilung: dist || "", kosten: cost || "", spar: this._m3On() && ok ? this._m3Pig() : "", heizung: heatC, hinweise: tipC, gas: this._gasCard() })}`;
+    Promise.resolve().then(() => this._m3Count());
+    return `${hero}${nav}${this._mpWrap("en", { kacheln: tiles, fluss: flow, verlauf: chart, verteilung: dist || "", kosten: cost || "", spar: (ok) ? this._m3Pig() : "", heizung: heatC, hinweise: tipC, gas: this._gasCard() })}`;
   }
   _enAct(a, b) {
     const E = this._enState(), k = b.dataset.k;

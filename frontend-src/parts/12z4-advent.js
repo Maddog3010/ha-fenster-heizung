@@ -149,11 +149,6 @@
       <div class="mut sm">Jedes Türchen schmückt das Dorf weiter: Fenster, Schneemann (6), Schlitten (13), Baum (20), Stern (24).</div></div>`;
   }
   _advLightCols() { return { eis: ["#8cc8f5", "#e8f4ff", "#6fb6e8", "#c9e6ff"], gold: ["#f4d58d", "#ffe9a8", "#d9a94a", "#fff3c0"] }[this._advEff ? this._advEff().farbset : "klassisch"] || ["#e05a6b", "#f4d58d", "#3fa37a", "#8cc8f5", "#c9a6f5"]; }
-  /* Modul 18: Lampen mit dem Label „weihnachten“ */
-  _advXmasLights() {
-    const st = this._hass.states, L = Object.entries(this._hass.entities || {}).filter(([eid, e]) => (e.labels || []).includes("weihnachten") && /^(light|switch)\./.test(eid) && st[eid]);
-    return L.length ? { n: L.length, on: L.filter(([eid]) => st[eid].state === "on").length } : null;
-  }
   async _advKey(key) {
     try {
       const r = await this._hass.callWS({ type: "fenster_heizung/advent_key", act: "aktivieren", key });

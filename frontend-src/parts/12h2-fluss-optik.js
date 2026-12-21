@@ -46,28 +46,6 @@
     const big = `<div class="s2big"><b>${esc(o.big)}<i>${esc(o.unit || "")}</i></b></div>`, pills = (o.chips || []).length ? `<div class="s2pills">${o.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "";
     return this._s2Modkopf(o.lbl, "Quellen, Haus und Verbraucher live", badge, [], `<div class="s2efb">${this._efxBar(mix)}</div>${pills}`, big, "ef");
   }
-  /* ---------------- A · Lichtband-Banner ---------------- */
-  _efxBand(items, o) {
-    const mix = this._efMix || { tot: 0 }, night = this._efxNight(), narrow = o.narrow, key = Math.floor(Date.now() / 10000) + "|" + (this._efBandV || 0) + "|" + (narrow ? 1 : 0) + "|" + (this._efLight() ? 1 : 0);
-    if (this._efBandC && this._efBandC.k === key) return this._efBandC.h;
-    const W = narrow ? 600 : 820, H = 200, hx = W - (narrow ? 120 : 170), hy = narrow ? 100 : 116,  /* tiefer, damit Sponsor- und Advent-Chip oben rechts den Haus-Ring nicht berühren */ an = this._rkCfg().anim;
-    const f = (w) => Math.max(0, Math.min(1, (Math.log10(Math.max(10, Math.abs(w))) - 1) / 2.5));
-    const inn = items.filter((x) => x.on && x.w < 0), out = items.filter((x) => x.on && x.w > 0);
-    const band = (x, d) => { const k = f(x.w), sw = (2 + 6 * k).toFixed(1), dur = (3.2 - 2 * k).toFixed(2);
-      return `<path d="${d}" stroke="${x.col}" stroke-width="${(+sw + 8).toFixed(1)}" class="efbg"/><path d="${d}" stroke="${x.col}" stroke-width="${sw}" class="efbm"/>${an !== "aus" ? `<path d="${d}" class="efbd" stroke-width="${Math.max(1.6, sw * .3).toFixed(1)}" style="animation-duration:${dur}s"/>` : ""}`; };
-    const ys = (n, i) => (n <= 1 ? 100 : 40 + (120 * i) / (n - 1));
-    const lines = inn.map((x, i) => { const y = ys(inn.length, i); return band(x, `M${W * (narrow ? .3 : .08)},${y.toFixed(0)} C${hx - 220},${y.toFixed(0)} ${hx - 120},${hy} ${hx - 40},${hy}`); }).join("")
-      + out.map((x, i) => { const y = ys(out.length, i); return band(x, `M${hx + 40},${hy} C${hx + 100},${hy} ${hx + 90},${y.toFixed(0)} ${W + 30},${y.toFixed(0)}`); }).join("");
-    const stars = night ? Array.from({ length: 22 }, (_, i) => `<circle class="efstar" style="animation-delay:${(i * .37 % 3).toFixed(2)}s" cx="${(i * 97 + 31) % W}" cy="${(i * 53 + 17) % 190}" r="${i % 4 ? .8 : 1.3}" fill="#fff" opacity="${.25 + (i % 3) * .2}"/>`).join("") : "";
-    const house = this._gx("house", 46, { on: night }).replace("<svg ", `<svg x="-23" y="-25" `);
-    const h = `<div class="card efband${night ? " nt" : ""}${narrow ? " nar" : ""}" data-an="${an}" data-kk="efband|${key}">
-      <svg class="efbs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${stars}<g fill="none" stroke-linecap="round" mask="url(#efbmask)">${lines}</g>
-        <g transform="translate(${hx},${hy})"><circle r="56" fill="url(#efbglow)"/>${this._efxRingSvg(mix, 36, 6)}<circle r="29" fill="rgba(255,255,255,.07)"/>${house}</g>
-        <defs><linearGradient id="efbfade" x1="0" x2="1"><stop offset="${narrow ? .38 : .08}" stop-color="#fff" stop-opacity="0"/><stop offset="${narrow ? .62 : .4}" stop-color="#fff"/></linearGradient><mask id="efbmask"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#efbfade)"/></mask><radialGradient id="efbglow"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient></defs></svg>
-      ${this._efxBadge()}<div class="efbt"><div class="lbl">${ic("energy", 15)}${esc(o.lbl)}</div><div class="big">${esc(o.big)}<small>${esc(o.unit || "")}</small></div>${this._efxBar(mix)}
-      <div class="chips">${narrow ? "" : o.chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div></div>`;  /* Chip-Zeile immer da (auch leer): dort landet der Advents-Chip, links unter dem Wert */
-    this._efBandC = { k: key, h }; return h;
-  }
   /* ---------------- H1 · Handy A: Fluss-Spalte ---------------- */
   _efxCol(items, hubW) {
     const mix = this._efMix || { tot: 0 }, src = items.filter((x) => x.src).slice(0, 5), use = items.filter((x) => !x.src);

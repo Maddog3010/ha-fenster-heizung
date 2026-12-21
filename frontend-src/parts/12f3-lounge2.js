@@ -96,7 +96,7 @@
   _mxTileHtml() {
     if (this._mxLoad) this._mxLoad();
     const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
-    if (!this._hzNew || !this._hzNew()) return `<button class="hzt" data-act="lgxmxopen"><span class="hti">${this._gx("crown", 22, { on: true })}</span><b>Max-Cockpit</b><small>${esc(sum)}</small>${n ? `<i class="sdot">${n}</i>` : ""}</button>`;
+    
     return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
       <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
       <div class="hzks">${esc(sum)}</div></button>`;

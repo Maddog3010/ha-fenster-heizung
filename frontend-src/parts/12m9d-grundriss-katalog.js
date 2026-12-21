@@ -34,7 +34,7 @@
       .grkq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:none;color:inherit;font:inherit}</style>`;
   }
   /* Seitenweise statt scrollen (neue Optik, Tablet/Desktop quer): so viele Kacheln, wie in die Spalte passen */
-  _grPaged() { return !!(this._grLookNew && this._grLookNew() && (window.innerWidth || 0) > 900 && (window.innerHeight || 0) > 520); }
+  _grPaged() { return !!(!this._grTv && (window.innerWidth || 0) > 900 && (window.innerHeight || 0) > 520); }
   _grPerPage() { const rows = Math.max(2, Math.floor(((window.innerHeight || 700) - 330) / 100)); return rows * 2; }
   /* Passt der Inhalt eines Reiters nicht in die Spalte, wird er verkleinert statt gescrollt (bis 62 %) */
   _grFit(root) {

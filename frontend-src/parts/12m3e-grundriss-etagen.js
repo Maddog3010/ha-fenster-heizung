@@ -3,7 +3,6 @@
      und eine Dachschräge haben: Kniestock (Höhe an der niedrigen Kante), Neigung und die Seite der niedrigen Kante. Die Wohnfläche folgt der
      Wohnflächenverordnung: unter 1 m Höhe zählt nichts, von 1 bis 2 m die Hälfte, ab 2 m voll. */
   static FLOOR_KINDS = [["keller", "Keller", 220], ["eg", "Erdgeschoss", 260], ["og", "Obergeschoss", 250], ["dg", "Dachgeschoss", 250], ["dachboden", "Dachboden", 200], ["garage", "Garage", 250]];
-  _grFloorKind(fl) { const f = ((this._sfEd ? this._sfEd.plan : this._grPlan ? this._grPlan() : null) || {}).floors; return f ? (f.find((x) => x.id === fl) || {}).k || "" : ""; }
   /* Maße eines Raums: Grundfläche, Wohnfläche, Volumen (m², m³) und Höhe in cm. P = Plan, r = Raum */
   _grMass(P, r) {
     const sc = P && P.scale > 0 ? P.scale : 40, gf = this._grAreaM2 ? this._grAreaM2(r, sc) : (r.w * r.h) / (sc * sc);

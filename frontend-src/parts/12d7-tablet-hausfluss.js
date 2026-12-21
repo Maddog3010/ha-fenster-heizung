@@ -9,9 +9,9 @@
     return this._tm2Tab("ef") === "strom" ? this._tm2EfStrom() : this._tm2EfNow();
   }
   _tm2EfNow() {
-    this._tm2EfB = true; this._tm2EfN = this._tm2On(); let board;
+    this._tm2EfB = true; this._tm2EfN = true; let board;
     try { board = this._efPage(); } finally { this._tm2EfB = false; this._tm2EfN = false; }
-    const nw = this._tm2On(), sc = (k) => (nw ? this._tm2SumImg(k) : "");
+    const sc = (k) => ((this._tm2SumImg(k)));
     const H = this._efxStatLoad({ range: "day", off: 0 }), T = H && H.any ? H.tot : null, price = Number(this._price()) || 0, feed = Number(this._feed()) || 0;
     const aut = T && T.use > 0 ? Math.round(Math.max(0, 1 - T.net / T.use) * 100) : null, vt = T ? (T.exp * feed + Math.max(0, T.use - T.net) * price) / 100 : null;
     const tiles = [
@@ -62,7 +62,7 @@
   }
   /* ---------- Ruhebilder ---------- */
   _tm2RestKind() {
-    if (!this._tm2On()) return "";
+    
     const want = this._tmC().rest; if (want === "clock") return "";
     const k = want === "en" || want === "ef" ? want : this._tmV() === "en" || this._tmV() === "ef" ? this._tmV() : "";
     if (!k || !this._mdList().some((m) => m.id === k)) return "";

@@ -242,7 +242,7 @@
     return `<span class="m3since"><select class="inp" data-f="enm3sinceM" aria-label="Monat der Inbetriebnahme"><option value="">Monat</option>${MN.map((n, i) => `<option value="${i + 1}"${mo === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select><select class="inp" data-f="enm3sinceY" aria-label="Jahr der Inbetriebnahme"><option value="">Jahr</option>${ys.map((k) => `<option value="${k}"${y === k ? " selected" : ""}>${k}</option>`).join("")}</select></span>`;
   }
   _m3PigLook() {
-    if (!this._m3On()) return "";
+    
     const m = this._cfg.layout.m3 || {}, cy = new Date().getFullYear(), y0 = m.since ? +m.since.slice(0, 4) : null;
     const BD = { 2014: 29.14, 2015: 28.7, 2016: 28.8, 2017: 29.28, 2018: 29.47, 2019: 30.46, 2020: 31.81, 2021: 32.16, 2022: 37.91, 2023: 45.73, 2024: 40.92, 2025: 39.6 };
     const D = this._m3PigD, first = D && D.mon ? Object.keys(D.mon).sort()[0] : null, preYears = y0 && first ? Array.from({ length: +first.slice(0, 4) - y0 + 1 }, (_, i) => y0 + i) : [];

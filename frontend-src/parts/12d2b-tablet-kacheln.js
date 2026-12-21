@@ -1,5 +1,5 @@
   /* ================= Tablet-Startseite · Farb-Kacheln (Variante A „Szene + Daten“, Konzept „Tablet-Startseite: mehr Farbe“) =================
-     Nur im Tablet-Modus und nur in der neuen Optik (_hzNew). Die Handy-Startseite und „wie bisher“ bleiben unverändert.
+     Nur im Tablet-Modus. Die Handy-Startseite bleibt unverändert.
      Jede Modulkachel: Szene oben (Symbol auf Farbverlauf in der Modulfarbe, Welle zum Inhalt), großer Wert, Zeile darunter,
      Mini-Grafik (Balken bei Anteilen, Verlauf der letzten 24 Stunden sonst) und ein Leuchtstrich unten. Der Zustand (gut, aktiv,
      Hinweis, Warnung) steht als Punkt in der Szene und als Farbe der Zeile. Räume oben färben sich nach Temperatur (_tm2TC),

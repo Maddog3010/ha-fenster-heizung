@@ -4,7 +4,6 @@
      Flüsse, inaktive Wege bleiben als feine graue Spur. Antippen eines Knotens zeigt die Werte im Zeitraum.
      H1: Hinweise mit Symbol, Farbleiste und Knopf zum passenden Modul (nur wenn das Modul an ist), dazu der günstigste Strom.
      Schalter „Energiefluss wie bisher“: layout.m3.flow = false */
-  _m3FlowOn() { return this._m3On() && (this._cfg.layout.m3 || {}).flow !== false; }
   _m3Has(id) { return this._mdList().some((m) => m.id === id); }
   /* Auto aus Modul 8: nur wenn das Modul an ist und die Wallbox erreichbar ist */
   _m3Car() {

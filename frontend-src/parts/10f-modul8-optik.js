@@ -1,8 +1,7 @@
   /* ================= Modul 8 · Neue Optik (v0.7, Konzept „Modul 8 – Neue Optik“, Teil A) =================
      A1 Carport-Szene als Banner · A2 Satz-Zeile · A3 Ladeband jetzt → Ziel · A4 Kacheln 2.0 · A5 Modus-Karten
      A6 Heute als Zeitleiste · A7 „Warum gerade so?“ · A8 Handy · A9 Hell · A10 Register „Fahrzeuge“.
-     Schalter: Einstellungen → Darstellung „Wie bisher“ (cfg.look) und der globale Schalter der Grafik-Bibliothek. */
-  _evNew() { return this._wb().look !== "classic" && !this._gxCfg().classic; }
+     Die Ansicht „wie bisher“ ist mit N6.2a entfernt. */
   /* Elektroauto in HD: Proportionen wie echte Autos, Radläufe, Felgen, Licht und Spiegelungen. Rückgabe: { svg, port } – port = Ladeklappe für das Kabel */
   _evCarHD(body, color, o = {}) {
     const S = EV_HD[body] || EV_HD.limousine, C = EV_COLORS[color] || EV_COLORS.blue, u = "hd" + String(o.uid || "x").replace(/[^a-z0-9]/gi, "");
@@ -140,7 +139,7 @@
     const chips = tab ? [this._evPriceChip()].filter(Boolean) : [N.wbOn && N.c.enabled ? `<span class="chip"><i class="evdot"></i>Modus ${esc(N.modeN)}</span>` : N.wbOn ? `<span class="chip">Regelung aus</span>` : "",
       N.sun != null ? `<span class="chip">${this._gx("sun", 16, { on: 1 })}${num(N.sun, 0)} % Sonne</span>` : "", this._evPriceChip(), d.range != null ? `<span class="chip">Reichweite ${num(d.range, 0)} km</span>` : "",
       N.sn.guard && N.sn.guard.limited ? `<span class="chip">Hausanschluss ${num(N.sn.guard.total_a, 0)} von ${N.sn.guard.max_a} A</span>` : ""].filter(Boolean);
-    if (this._s2On() && !tab) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Carport-Szene */
+    if ((!tab)) {   /* Next: Modulkopf aus den gemeinsamen Bausteinen statt der Carport-Szene */
       const st = d.charging ? ["Lädt", "ok"] : d.plugged ? [N.soc != null && N.soc >= N.goal ? "Ziel erreicht" : "Angesteckt", "ok"] : away && !away.home ? ["Unterwegs", "mut"] : ["Nicht angesteckt", "mut"];
       const big = `<div class="s2big"><b>${N.soc != null ? (d.est ? "≈ " : "") + num(N.soc, 0) : "–"}<i>${N.soc != null ? "%" : ""}${N.soc != null && N.goal > N.soc + 0.5 ? ` → ${N.goal} %` : ""}</i></b></div>`;
       const kz = [
@@ -280,7 +279,7 @@
   _evPageNew(d) {
     const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
     if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}${this._wbAwaySec()}`;
-    const back = this._tmOn && this._tmOn() && !this._tm2On() && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
+    const back = this._tmOn && this._tmOn() && false && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
     if (this._n2EvJa && this._n2EvJa() && t !== "laden") return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5b: alle Register in der Schablone */
     const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${t === "set" ? "" : this._wbLockBox()}`;
     if (t === "plan") return `${head}${this._evPlanNew(d)}`;

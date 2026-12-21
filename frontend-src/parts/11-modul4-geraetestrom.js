@@ -41,7 +41,6 @@
         this._render();
       }).catch((e) => this._toast("Erinnern: " + ((e && e.message) || "das hat nicht geklappt")));
     }
-    else if (a === "gsold") { G.cards_old = !G.cards_old; this._mdSave(); this._renderModal(); }
     else if (a === "gsbatm") { G.bat_mode = ["auto", "fix", "free"].includes(k) ? k : "auto"; this._mdSave(); this._renderModal(); this._gsLoad(true); this._render(); }
     else if (a === "gsbatauto") { G.bat_mode = "auto"; this._mdSave(); this._gsLoad(true); this._toast("Speicherkosten: Automatisch"); this._render(); }
     else if (this._gsDetAct && this._gsDetAct(a, b)) return;
@@ -71,7 +70,7 @@
     parts.push(fi >= 0 ? last.slice(0, fi) : last); const fuss = fi >= 0 ? last.slice(fi) : "</div>";
     const R = [["geraete", "Geräte", [0]], ["preise", "Preise", [1, 3]], ["akku", "Akku-Kosten", [2]], ["darst", "Darstellung", [4]], ["meld", "Meldungen", [5]]];
     const t = R.some((r) => r[0] === this._gsSetTab) ? this._gsSetTab : "geraete", cur = R.find((r) => r[0] === t);
-    const weg = /Karten wie bisher|Geräte-Szene im Banner|<span>Bewegung</;   /* betreffen nur die alte Seite */
+    const weg = /Geräte-Szene im Banner|<span>Bewegung</;   /* betreffen nur die alte Seite */
     const inhalt = cur[2].map((i) => parts[i] ? '<div class="lsec">' + parts[i].split("\n").filter((z) => !weg.test(z)).join("\n") : "").join("");
     const leiste = `<div class="seg wwseg gsstabs" role="tablist" aria-label="Bereiche">${R.map(([k, l]) => `<button role="tab" class="${k === t ? "sel" : ""}" aria-selected="${k === t}" data-act="gsstab" data-k="${k}">${l}</button>`).join("")}</div>`;
     return kopf + leiste + inhalt + fuss;
@@ -98,7 +97,6 @@
       <div class="lsec">${ic("sun", 15)}Startempfehlung</div>
       <div class="mut sm" style="margin:2px 0 0">Prognose-Sensor in Watt (optional). Ohne Sensor zählt die aktuelle Solarleistung.</div>${this._wzSel(pw, G.forecast, "gsfc", "", "– keiner –", /prognose|forecast|solar|pv/i)}
       <div class="lsec">${ic("grid", 15)}Darstellung</div>
-      <div class="vrow"><span>Karten wie bisher<small class="mut" style="display:block">An: Gerätekarten aus v1.1 mit Balken statt HD-Bild und Herkunfts-Ring</small></span><button class="sw ${G.cards_old ? "on" : ""}" data-act="gsold" aria-pressed="${!!G.cards_old}" aria-label="Karten wie bisher"></button></div>
       <div class="vrow"><span>Geräte-Szene im Banner<small class="mut" style="display:block">Aus: einheitlicher Banner wie in den anderen Modulen</small></span><button class="sw ${G.scene !== false ? "on" : ""}" data-act="gsscene" aria-pressed="${G.scene !== false}"></button></div>
       <div class="vrow"><span>Bewegung<small class="mut" style="display:block">Dezent: Fortschritt und Ring gleiten, Kabel fließen langsam. Voll: Kabel leuchten, Plaketten pulsieren. Im Tablet-Modus immer aus.</small></span><span class="gschs">${[["off", "Aus"], ["soft", "Dezent"], ["full", "Voll"]].map(([k, t]) => `<button class="gsch ${(G.anim || "soft") === k ? "sel" : ""}" data-act="gsanim" data-k="${k}">${t}</button>`).join("")}</span></div>
       <div class="vrow"><span>Monatsziel „mit Sonne gespart“<small class="mut" style="display:block">Fortschritt im Banner, 0 = aus</small></span><span class="lgstep"><button class="ibtn" data-act="gsgoal" data-k="-5" aria-label="weniger">${ic("minus", 16)}</button><b>${num(G.goal || 0, 0)} €</b><button class="ibtn" data-act="gsgoal" data-k="5" aria-label="mehr">${ic("plus", 16)}</button></span></div>
@@ -206,9 +204,7 @@
     const hero = `${warn}<div class="card hero mh hr a-gs gshero">${this._modLogo("gs")}${ring}<div class="mut" style="opacity:.85">${ic("laundry", 16)} ${esc(per)} gespart</div><div class="gsbig">${eur(T.sv)}</div>
       <div style="opacity:.85">${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div>`;
     const runN = devs.filter((d) => d.running).length;
-    const heroX = this._s2On()   /* Next: neuer Stil */
-      ? `${warn}${this._s2Modkopf("Gerätestrom", `${per} gespart`, this._s2Chip(runN ? `${runN} ${runN === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Alles aus", runN ? "ok" : "mut"), [], `<div class="s2pills"><span>${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</span>${chips}</div>`, `<div class="s2big"><b>${eur(T.sv)}</b></div>`, "gs")}`
-      : G.scene !== false && this._gsNewCards() ? `${warn}${this._gsHeroScene(devs, P, chips)}` : hero;
+    const heroX = (`${warn}${this._s2Modkopf("Gerätestrom", `${per} gespart`, this._s2Chip(runN ? `${runN} ${runN === 1 ? "Gerät läuft" : "Geräte laufen"}` : "Alles aus", runN ? "ok" : "mut"), [], `<div class="s2pills"><span>${num(T.n)} ${T.n === 1 ? "Durchlauf" : "Durchläufe"} · ${num(T.kwh, 1)} kWh · Kosten ${eur(T.c)}</span>${chips}</div>`, `<div class="s2big"><b>${eur(T.sv)}</b></div>`, "gs")}`);
     const nav = `<div class="ennav"><div class="seg wwseg enseg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, l]) => `<button class="${P.rg === k ? "sel" : ""}" data-act="gsrange" data-k="${k}" aria-pressed="${P.rg === k}">${l}</button>`).join("")}</div>
       <div class="enper"><button class="ibtn" data-act="gsoff" data-k="-1" aria-label="Zurück">${ic("back", 18)}</button><b>${esc(per)}</b><button class="ibtn nx${P.cur ? " dis" : ""}" data-act="gsoff" data-k="1" aria-label="Weiter"${P.cur ? ' aria-disabled="true"' : ""}>${ic("back", 18)}</button>${P.cur ? "" : `<button class="lnk ennow" data-act="gsoff" data-k="0">Heute</button>`}</div></div>`;
     const tl = [["saved", "total", "Gespart", eur(T.sv), "#34d399", `${eur(T.c)} Kosten`, cmp(T.sv, V && V.sv, "up")], ["cost", "bolt", "Kosten", eur(T.c), "#f87171", T.n ? `Ø ${eur(T.c / T.n)} je Durchlauf` : "kein Durchlauf", cmp(T.c, V && V.c, "down")],
@@ -216,16 +212,7 @@
     const tiles = `<div class="tiles entiles">${tl.map(([k, ico, lab, v, c, sub, cm]) => `<div class="tile" style="--a:${c}"><div class="t"><span class="ti">${ic(ico, 16)}</span>${lab}</div><div class="v">${v}</div><div class="g">${sub}</div>${cm}</div>`).join("")}</div>`;
     const tilesB = tiles + this._gsBatCard(D, G, adm);
     const sdevs = this._mpDevs(devs);
-    const cards = this._gsNewCards() ? sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join("") : sdevs.map((d) => this._mpDevWrap(d, (() => {
-      const a = this._gsAgg([d.id], P).t, run = d.running, base = run ? d.w : a.v, tot = base[0] + base[1] + base[2], ty = GS_TYP[this._gsTyp(d)], adv = d.advice || "", ac = /^Jetzt/.test(adv) ? "green" : /^Teil/.test(adv) ? "amber" : "slate";
-      const since = run && d.since ? Math.max(0, Math.round((Date.now() / 1000 - d.since) / 60)) : null;
-      return `<div class="card gsdev${this._gsSel === d.id ? " sel" : ""}"><button class="gsh gshb" data-act="gsdev" data-k="${esc(d.id)}" aria-pressed="${this._gsSel === d.id}"><span class="gsi big">${ic(ty.i, 20)}</span><span class="gsn"><b>${esc(d.name)}</b><small>${ty.n}</small></span><span class="gsst ${run ? "on" : ""}">${run ? `${wfmt(d.w[0] + d.w[1] + d.w[2])}${since != null ? ` · ${since >= 60 ? Math.floor(since / 60) + " h " + (since % 60) + " min" : since + " min"}` : ""}` : "Aus"}</span></button>
-        <div class="gsbar" role="img" aria-label="Anteile Solar, Batterie, Netz">${tot > 0 ? base.map((v, i) => `<i style="width:${v / tot * 100}%;background:${GS_COL[i]}"></i>`).join("") : `<i style="width:100%;background:var(--line)"></i>`}</div>
-        <div class="gsleg">${GS_SRC.map((t, i) => `<span><i style="background:${GS_COL[i]}"></i><em>${t}</em><b>${run ? wfmt(d.w[i]) : num(a.v[i], a.v[i] >= 10 ? 1 : 2) + " kWh"}</b></span>`).join("")}</div>
-        <div class="gsrows"><div class="gsrow"><span class="mut">${esc(per)}</span><b>${eur(a.c)} Kosten</b><em>${eur(a.sv)} gespart · ${num(a.n)} ${a.n === 1 ? "Lauf" : "Läufe"}</em></div>
-        <div class="gsrow"><span class="mut">Letzter Durchlauf</span><b>${d.last ? eur(d.last.cost) + " · " + num(d.last.kwh, 2) + " kWh" : "noch keiner"}</b><em>${d.last ? num(d.last.share, 0) + " % eigener Strom" + (d.last.ts ? " · " + new Date(d.last.ts).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + hm(d.last.ts) : "") : ""}</em></div></div>
-        ${this._gsSpark(d.id, P)}
-        ${adv && !run ? `<div class="gsadv ${ac}">${ic("sun", 15)}${esc(adv)} <span class="mut">· Solardeckung jetzt ${num(d.cover, 0)} %</span></div>` : ""}</div>`; })())).join("");
+    const cards = (sdevs.map((d) => this._mpDevWrap(d, this._gsCard2(d, this._gsAgg([d.id], P).t, per))).join(""));
     if (this._gsTipX != null) Promise.resolve().then(() => this._gsTipShow());
     if (this._tmOn && this._tmOn()) return `${warn}${this._gsWall(this._mpDevs(devs), P)}`;
     if (this._gsPhone()) return `${heroX}${nav}${this._gsList(this._mpDevs(devs), P, tilesB)}`;
@@ -265,7 +252,6 @@
   }
   /* ---- Modul 4 v1.2: Gerätekarten 2.0 (HD-Bild mit Herkunfts-Ring, Prozentzeile, Restzeit ab 3 Läufen, drei Felder, Empfehlung mit „Erinnern“).
      Schalter „Karten wie bisher“ (G.cards_old) oder Neue Optik „wie bisher“ zeigt die Karten aus v1.1. */
-  _gsNewCards() { return !this._gsState().cards_old && !this._gxCfg().classic; }
   _gsHd(d) { return this._gxAlt(this._gsTyp(d)) || "plug"; }
   /* Zustand der Karte: run (läuft, grün), done (heute fertig, türkis mit Uhrzeit), idle (bereit, grau) */
   _gsMode(d) {
@@ -312,7 +298,7 @@
     if (P.rg === "day") {
       const rows = devs.filter((d) => !sel || d.id === sel).map((d) => ({ d, t: this._gsAgg([d.id], P).t })).sort((a, b) => b.t.kwh - a.t.kwh), mx = Math.max(0.01, ...rows.map((r) => r.t.kwh));
       return `<div class="card gsc"><h2>${ic("chart", 18)}Woher der Strom kam · ${esc(this._gsLabel(P))}</h2>${chips}
-        <div class="gshb2">${rows.map(({ d, t }) => `<div class="gshr"><span class="gshn">${this._gxCfg().classic ? ic(GS_TYP[this._gsTyp(d)].i, 15) : `<span class="gshi">${this._gx(this._gsHd(d), 24, { on: true, lvl: 80 })}</span>`}${esc(d.name)}</span><div class="gshbar"><div style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</div></div><span class="gshv">${num(t.kwh, 2)} kWh · ${num(t.c, 2)} €</span></div>`).join("")}</div>
+        <div class="gshb2">${rows.map(({ d, t }) => `<div class="gshr"><span class="gshn">${`<span class="gshi">${this._gx(this._gsHd(d), 24, { on: true, lvl: 80 })}</span>`}${esc(d.name)}</span><div class="gshbar"><div style="width:${(t.kwh / mx * 100).toFixed(1)}%">${t.v.map((v, i) => (v > 0 ? `<i style="flex:${v};background:${GS_COL[i]}"></i>` : "")).join("")}</div></div><span class="gshv">${num(t.kwh, 2)} kWh · ${num(t.c, 2)} €</span></div>`).join("")}</div>
         ${leg}<div class="mut sm" style="margin:6px 0 0">Woche, Monat und Jahr zeigen den Verlauf als Balken.</div></div>`;
     }
     const A = this._gsAgg(pick, P), now = Date.now(), b = A.b.map((x) => ({ ...x, fut: +x.d - (P.u === "m" ? 15 * 864e5 : 432e5) > now }));

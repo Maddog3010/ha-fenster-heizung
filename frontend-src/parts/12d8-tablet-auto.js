@@ -1,9 +1,10 @@
   /* ================= Tablet-Modus · Stufe 4: Modul 8 E-Auto ohne Scrollen =================
      Reiter Laden (Carport, Überschuss, Modus, Schnellstart), Planung (Plan für 24 Stunden und vier Werte) und Statistik.
      Laden und Schnellstart gehen wie bisher ohne PIN. Fahrzeuge, Wallbox und Ladungen öffnen nach der PIN die ganze Seite. */
-  _tm2Shows(id) { return !!(this._tmOn && this._tmOn() && this._tm2On() && !this._tmSleep && this._tmV() === id); }
+  _tm2Shows(id) { return !!(this._tmOn && this._tmOn() && true && !this._tmSleep && this._tmV() === id); }
   /* Ganze Modulseite (mit Scrollen) wieder schließen, sobald man das Modul verlässt – danach gilt wieder die PIN */
-  _tm2FullOff() { if (this._tm2On()) { this._evWallFull = false; this._tm2AbExit(); } }
+  _tm2FullOff() { this._evWallFull = false;
+this._tm2AbExit(); }
   /* Scheiben und Szenen (Bilder in TM2EV, 02f) */
   _tm2EvDisc(k, size = 52) {
     const c = TM2EV.col[k] || "#60a5fa", b = TM2EV.bg[k] || TM2EV.bg.car;

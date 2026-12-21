@@ -3,7 +3,7 @@
      „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und „Warum gerade so?“. Seitenspalte: Fahrzeug, Hinweise,
      „Verbunden mit“. Die übrigen Register (Planung, Statistik, Fahrzeuge, Einstellungen) bleiben bis N4.5b wie bisher. */
   _n2EvAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
-  _n2EvJa() { return this._n2EvAn() && this._wbOn() && this._evNew() && !!this._evData().any; }
+  _n2EvJa() { return this._n2EvAn() && this._wbOn() && true && !!this._evData().any; }
   _n2EvSatz(d) {
     const N = this._evNow(d), nm = d.veh ? d.veh.name : "Das Auto", hm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     if (!N.wbOn) return "Keine Wallbox verbunden – verbinde sie im Store.";

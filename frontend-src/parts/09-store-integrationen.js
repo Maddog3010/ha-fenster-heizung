@@ -35,7 +35,6 @@
         .catch(() => this._toast("Wallbox-Einstellung konnte nicht gespeichert werden"));
     }, now ? 0 : 500);
   }
-  _igChip() { const s = this._wbSnap(); this._wbLoad(); return this._wbOn() ? (s.ok ? `<em class="sxc ok">${esc(this._wbNoCard() ? this._wbName() : "go-e")} verbunden</em>` : `<em class="sxc">Nicht erreichbar</em>`) : `<em class="sxc">Nicht verbunden</em>`; }
   /* ===== Store: Katalog aller Dienste, Startseite (A) und Detailseite (C) ===== */
   _sto0() { return this._sto || (this._sto = { q: "", c: "all" }); }
   _stoCfg() { const t = (this._cfg && this._cfg.layout && this._cfg.layout.store) || {}; return { icon: t.icon !== false, tab: t.tab !== false }; }
