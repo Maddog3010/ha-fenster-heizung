@@ -212,7 +212,7 @@ def test_messpunkte_werden_gesendet(browser):
 
 
 def test_altes_panel_zaehlt_neuaufbauten_und_erstes_bild(browser):
-    ctx, pg, fehler = U.neue_seite(browser, "imac")
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")   # ohne das Neuzeichnen nach dem Paket
     m = pg.evaluate("() => [swNext2.messung.erstesBild, swNext2.messung.alt]")
     assert m[0] > 0 and m[1] > 0
     pg.evaluate("() => el._render()")

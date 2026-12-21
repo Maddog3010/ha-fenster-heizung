@@ -128,6 +128,11 @@ LEISTE = "el.shadowRoot.querySelector('sw-seitenleiste')"
 
 
 def _eintraege(pg):
+    # Der Store-Punkt kommt seit N6.2b mit dem Nachladepaket, also je nach Zeitpunkt mit oder ohne – hier nicht Gegenstand
+    return [x.replace("Store*•", "Store*").replace("Store•", "Store") for x in _eintraege0(pg)]
+
+
+def _eintraege0(pg):
     return pg.evaluate(f"""() => [...{LEISTE}.shadowRoot.querySelectorAll('.e')].map((e) => e.querySelector('.t').textContent + (e.classList.contains('on') ? '*' : '') + (e.querySelector('em') ? '•' : ''))""")
 
 

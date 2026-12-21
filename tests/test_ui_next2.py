@@ -36,6 +36,7 @@ def _testseite(browser, inhalt: str, w=1280, h=800, motion="no-preference"):
     fehler: list[str] = []
     pg.on("pageerror", lambda e: fehler.append(str(e)[:300]))
     pg.route("http://sw.test/**", lambda r: r.fulfill(content_type="text/html", body=U.HTML))
+    pg.route("http://sw.test/fenster_heizung_static/lazy/*", U._lazy_datei)   # Nachladepaket (N6.2b: Symbole außerhalb des Starts)
     pg.goto("http://sw.test/")
     pg.add_script_tag(path=str(U.PANEL))
     pg.evaluate("(h) => { document.body.innerHTML = h; }", inhalt)
