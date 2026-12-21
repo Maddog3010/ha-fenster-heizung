@@ -4,6 +4,10 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N6.7b – Hotfix 2026.12.2.7 übernommen (2027.1.1n2)
+- Aus `main` (Tag 2026.12.2.7, Commit 155ad7bd): Der Hinweis auf fehlende Messräume erklärt unter jedem Knopf, was er bewirkt; „Nicht jetzt“ heißt „Später“, neu „Nicht mehr fragen“ (Backend `fenster_heizung/mess_rescue_ignore`, gespeichert in `fenster_heizung_mess_ignore`).
+- Übernommen in `api.py`, `03-stile.js` und `05b-messraum.js`; Konflikte nur dort, wo next2 schon weiter war (Importe, Stilblock der Lounge). Neuer Test `test_messraum_hinweis.py`.
+
 ### N6.7a – Modul-Schema mit Prüfskript (2027.1.1n2)
 - Jedes Modul ist nach demselben Schema gebaut: 12 Regeln in `docs/next2/MODUL_SCHEMA.md` (Steckbrief, Farbe, Version, Register, eigene Datei, Namen, Schablone, Bilanz, Leerzustand, Einstellungen, Symbole, Test).
 - Neues Modulregister `N2_MODULE` (`12c0-n2-modulregister.js`, eine Zeile je Modul). `_n2Sync` liest es statt zweier fester Modullisten und einer Titel-Tabelle (`_n2InSchablone`, Titel im schmalen Handy-Kopf). Neue Module mit `direkt: true` werden ohne alte Ansicht direkt aus dem Register gezeichnet (`_n2Direkt`). Bausteine `_n2SchabloneAn`, `_n2Kopf`, `_n2Leer`.

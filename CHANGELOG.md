@@ -4,10 +4,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n2] - 2026-12-21
 
-Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem ersten Test von 2027.1.1n1.
+Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem ersten Test von 2027.1.1n1, dazu der Hotfix 2026.12.2.7.
+
+### Neu
+- **Modul 1 · Fehlende Messräume:** Neuer Knopf „Nicht mehr fragen“. Der Hinweis kommt für diese Räume dann nicht mehr, bei anderen fehlenden Räumen weiterhin (aus 2026.12.2.7).
 
 ### Geändert
 - **Oberfläche · Leistung:** Unveränderte Seiten und Blätter werden nicht mehr neu aufgebaut; aufgeklappte Bereiche und Eingaben bleiben stehen.
+- **Modul 1 · Fehlende Messräume:** Unter jedem Knopf steht jetzt, was er bewirkt. „Nicht jetzt“ heißt „Später“ (aus 2026.12.2.7).
 
 ### Behoben
 - **Oberfläche · Scrollen:** Die Seite springt beim Aktualisieren nicht mehr nach oben (iPad und iPhone, fast alle Modulseiten).
@@ -18,7 +22,7 @@ Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem 
 - Modul-Schema: Modulregister, Prüfskript `modul_pruefen.py` (auch in `build.py --check`) und `neues_modul.py` für neue Module (docs/next2/MODUL_SCHEMA.md).
 
 ### Hinweise
-- Nur mit Sponsor Max. Update von 2027.1.1n1 über die Update-Anzeige in Home Assistant.
+- Nur mit Sponsor Max. Update von 2027.1.1n1 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n1] - 2026-12-21
 
