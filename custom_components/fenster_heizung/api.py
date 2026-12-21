@@ -14,6 +14,7 @@ from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.storage import Store
 
 from .verlauf import WHO
 from .away_logic import clean_away
@@ -930,11 +931,22 @@ async def ws_bak_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {"ok": ok})
 
 
+async def _mess_ignored(hass: HomeAssistant) -> set[str]:
+    """Messräume, für die „Nicht mehr fragen“ gewählt wurde."""
+    data = hass.data.setdefault(DOMAIN, {})
+    if "mess_ignore" not in data:
+        st = Store(hass, 1, f"{DOMAIN}_mess_ignore")
+        data["mess_ignore_store"] = st
+        data["mess_ignore"] = set((await st.async_load() or {}).get("ids") or [])
+    return data["mess_ignore"]
+
+
 def _mess_rescue(hass: HomeAssistant) -> dict[str, Any] | None:
     """Messräume, die im aktuellen Layout fehlen, aber in einer Sicherung des Layouts (SafeStore) stehen – die neueste zuerst."""
     st = hass.data.get(DOMAIN, {}).get("layout_store")
     cur = hass.data.get(DOMAIN, {}).get("layout") or {}
     have = {m.get("id") for m in cur.get("mess") or []}
+    have |= hass.data.get(DOMAIN, {}).get("mess_ignore") or set()
     for snap in getattr(st, "_snaps", None) or []:
         data = snap.get("data") if isinstance(snap, dict) else None
         if not isinstance(data, dict):
@@ -950,8 +962,19 @@ def _mess_rescue(hass: HomeAssistant) -> dict[str, Any] | None:
 @websocket_api.async_response
 async def ws_mess_rescue_get(hass: HomeAssistant, connection, msg: dict) -> None:
     await _layout(hass)
+    await _mess_ignored(hass)
     r = _mess_rescue(hass)
-    connection.send_result(msg["id"], {"ts": r["ts"], "names": [m["name"] for m in r["mess"]]} if r else {"names": []})
+    connection.send_result(msg["id"], {"ts": r["ts"], "ids": [m["id"] for m in r["mess"]], "names": [m["name"] for m in r["mess"]]} if r else {"names": []})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/mess_rescue_ignore", vol.Required("ids"): [str]})
+@websocket_api.async_response
+async def ws_mess_rescue_ignore(hass: HomeAssistant, connection, msg: dict) -> None:
+    ignored = await _mess_ignored(hass)
+    ignored.update(msg["ids"])
+    await hass.data[DOMAIN]["mess_ignore_store"].async_save({"ids": sorted(ignored)})
+    connection.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.require_admin
@@ -960,6 +983,7 @@ async def ws_mess_rescue_get(hass: HomeAssistant, connection, msg: dict) -> None
 async def ws_mess_rescue(hass: HomeAssistant, connection, msg: dict) -> None:
     _who(connection)
     cur = await _layout(hass)
+    await _mess_ignored(hass)
     r = _mess_rescue(hass)
     if not r:
         connection.send_error(msg["id"], "none", "In den Sicherungen sind keine fehlenden Messräume")
@@ -2953,7 +2977,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_gr_get, ws_gr_lock, ws_gr_set, ws_gr_cfg, ws_gr_belegung, ws_gr_zeitreise, ws_gr_hist, ws_gr_restore, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
-        ws_mess_rescue_get, ws_mess_rescue, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
+        ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
     ):
         websocket_api.async_register_command(hass, command)
