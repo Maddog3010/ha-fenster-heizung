@@ -41,6 +41,7 @@ def main() -> None:
         b = p.chromium.launch(args=["--no-sandbox"])
         for g, tablet in (("imac", False), ("iphone", False), ("ipad", False), ("ipad", True)):
             ctx, pg, _ = U.neue_seite(b, g, init=INIT)
+            pg.wait_for_timeout(2000)   # Zeitgeber der ersten Sekunden (Uhr, Beobachter) mitzählen – das Paket kommt erst danach
             if tablet:
                 pg.evaluate("() => { el._tmModeSet('on'); el._render(); }")
                 pg.wait_for_timeout(1500)
