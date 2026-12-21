@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2026.12.3x56   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md), kein Release bis N6.6
+next2: 2027.1.1n1   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); erste Vorabversion (N6.6)
 
 pakete:
 
@@ -2744,3 +2744,17 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt gibt es für die Vorabversion keine Release-Notes, keine Anleitung und keine Erklärung in der README."
+
+  - id: n2-vorabversion
+    name: "next2 – Erste Vorabversion 2027.1.1n1: Version, CHANGELOG, Release-Text"
+    art: wartung
+    modul: "Release"
+    kanal: next2
+    versionen: [2027.1.1n1]
+    commits:
+      next2: ["b1e0d679"]
+    braucht: [n2-doku]
+    getestet: 2026-12-21
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt der Neuaufbau ein interner Stand ohne installierbare Version."

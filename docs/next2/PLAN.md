@@ -164,7 +164,8 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 - [x] **N6.5 Doku** (M) – README, CHANGELOG, Bedienungsanleitung-Teil für next2, Release-Notes nach Vorlage  
   _Fertig, wenn:_ Texte fertig
 - [ ] **N6.6 Erster Release (Vorabversion)** (S) – Version festlegen; Vorabversion für Sponsor Max mit Ziel next2; du legst den Release an  
-  _Fertig, wenn:_ Release erschienen, du kannst installieren
+  _Fertig, wenn:_ Release erschienen, du kannst installieren  
+  Vorbereitet: Version **2027.1.1n1**, Release-Text in `docs/next2/RELEASE_NOTES_VORAB.md` (Tag 2027.1.1n1, Ziel `next2`, Pre-Release)
 - [ ] **N6.7 Nachbessern & Übergang** (L) – Fehler aus deinem Test beheben (weitere Vorabversionen nur dafür); danach next2 → next zusammenführen  
   _Fertig, wenn:_ dein „passt“; next2 wird das neue next
 
@@ -214,6 +215,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
 | N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N6.6 | 2027.1.1n1 | n2-vorabversion | b1e0d679 |
 | N6.5 | 2026.12.3x56 | n2-doku | 5884c24 |
 | N6.4b | 2026.12.3x55 | n2-neuzeichnen | da77694 |
 | N6.4a | 2026.12.3x54 | n2-tests-rundgang | 8c9f55e |
