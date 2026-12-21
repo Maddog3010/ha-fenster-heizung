@@ -2710,7 +2710,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x54]
     commits:
-      next2: ["8c9f55e"]
+      next2: ["8c9f55e", "c5db463"]
     braucht: [n2-barrierefrei]
     getestet: 2026-12-21
     status: offen
