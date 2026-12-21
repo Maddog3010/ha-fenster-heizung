@@ -1,4 +1,4 @@
-## [VERSION] - JJJJ-MM-TT
+## [2027.1.1n1] - 2026-12-21
 
 Erste Vorabversion der neuen Oberfläche (Neuaufbau „next2“) für Sponsor Max, auf Basis von 2026.12.3n52.
 

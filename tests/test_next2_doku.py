@@ -19,7 +19,7 @@ def _parse_notes(text):
 
 def test_release_notes_nach_vorlage():
     t = RN.read_text(encoding="utf-8")
-    assert t.startswith("## [VERSION] - JJJJ-MM-TT\n")
+    assert re.match(r"## \[\d{4}\.\d{1,2}\.\d+n\d+\] - \d{4}-\d{2}-\d{2}\n", t)   # Vorabversion im Next-Kanal (N6.6)
     teile = re.findall(r"^### (.+)$", t, re.M)
     assert teile == [x for x in ABSCHNITTE if x in teile], teile          # Reihenfolge wie in der Vorlage
     for z in t.splitlines():
@@ -34,9 +34,11 @@ def test_release_notes_nach_vorlage():
 
 def test_changelog_traegt_eintrag_und_verweist_auf_verlauf():
     c = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    kopf = c[:c.index("\n## [")]
-    assert "### [VERSION] - JJJJ-MM-TT" in kopf and "docs/next2/VERLAUF.md" in kopf
-    assert "### N6.4b" not in kopf                                        # Bau-Schritte stehen im Verlauf
+    rn = RN.read_text(encoding="utf-8").strip()
+    erster = c[c.index("\n## ["):]
+    assert erster.lstrip().startswith(rn.splitlines()[0])               # oberster Eintrag = Release-Notes der Vorabversion
+    assert rn in c and "docs/next2/VERLAUF.md" in c
+    assert "### N6.4b" not in c                                          # Bau-Schritte stehen im Verlauf
     v = (ROOT / "docs" / "next2" / "VERLAUF.md").read_text(encoding="utf-8")
     assert len(re.findall(r"^### N\d", v, re.M)) >= 50 and "### N0.1" in v
 

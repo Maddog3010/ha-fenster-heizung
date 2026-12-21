@@ -4,6 +4,12 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N6.6 – Erste Vorabversion vorbereitet (2027.1.1n1)
+- Version **2027.1.1n1** (Jahr.Monat.Release: das erste Update 2027 ist die neue Oberfläche; `n1` = erste Vorabversion im Next-Kanal, nur Sponsor Max). Update-Prüfung, Sperre und Versionsvergleich verstehen das Schema ohne Änderung.
+- `manifest.json`, Oberfläche (`FE_VER`), `pakete.yml`, Release-Notes und `CHANGELOG.md` tragen 2027.1.1n1; der Eintrag steht jetzt als `## [2027.1.1n1] - 2026-12-21` ganz oben im CHANGELOG.
+- Abgleich vor dem Release: `next` ist bis 2026.12.3n52 vollständig enthalten (volle Git-Geschichte geprüft), damit auch alle Hotfixes von `main` (2026.12.2.1–.6) und die Änderungen von `beta` (bis 2026.12.3b10). Die „34 nicht eingebuchten Commits“ auf next sind nur eine Lücke im Katalog, kein fehlender Inhalt.
+- Wer bisher die Next-Version 2026.12.3n52 nutzt, bekommt 2027.1.1n1 als Update angeboten.
+
 ### N6.5 – Doku: Release-Notes, CHANGELOG, README, Anleitung (2026.12.3x56)
 - Release-Notes der ersten Vorabversion nach `docs/Release-Notes-Vorlage.md` in `docs/next2/RELEASE_NOTES_VORAB.md` (Versionsnummer folgt in N6.6); derselbe Eintrag steht oben im `CHANGELOG.md`.
 - Die Bau-Schritte N0.1 bis N6.4b stehen jetzt hier in `docs/next2/VERLAUF.md`; das CHANGELOG verweist darauf und bleibt für Nutzer lesbar. Neue Schritte kommen ab jetzt hierher.
