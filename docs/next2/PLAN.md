@@ -155,7 +155,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ panel.js deutlich kleiner, alle Tests grün; Start ≤ 0,3 MB gepackt (aus N6.1; 0,2 MB erst mit Tablet-Umbau und Ersatz für „Anpassen“)
   - [x] **N6.2a** „Wie bisher“-Schalter (Start, Solar, Wallbox, Hausfluss-Symbole, Grundriss, Geräte, Modul 3, Tablet) und Next-Weichen entfernt, tote Methoden gelöscht; Werkzeug `frontend-src/vereinfachen.mjs`, Abdeckungsmessung `SW_COVER`
   - [x] **N6.2b** Start verschlanken: Symbol-Bibliothek geteilt (31 Start-Symbole im Kern), Store-Punkt mit dem Paket, Messung nur bis zum Paket; Start 316 → 287 KB gepackt
-- [ ] **N6.3 Hell & Barrierefreiheit** (M) – Helles Thema prüfen; Tastatur, Fokus, Kontrast 4,5 : 1, Status nie nur Farbe  
+- [x] **N6.3 Hell & Barrierefreiheit** (M) – Helles Thema prüfen; Tastatur, Fokus, Kontrast 4,5 : 1, Status nie nur Farbe  
   _Fertig, wenn:_ Durchgang auf allen Seiten
 - [ ] **N6.4 Tests & Leistung** (S) – Bild-Tests für jede Seite in 3 Größen × hell/dunkel; Messwerte gegen Ziele  
   _Fertig, wenn:_ Bericht Ist → Ziel
@@ -212,6 +212,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
 | N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N6.3 | 2026.12.3x53 | n2-barrierefrei | c9a670a |
 | N6.2b | 2026.12.3x52 | n2-start-schlank | cc2f893 |
 | N6.2a | 2026.12.3x51 | n2-altcode-wie-bisher | e51f3b4 |
 | N6.1c | 2026.12.3x50 | n2-nachladen-stile | 8913fc2 |
