@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n1   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); erste Vorabversion (N6.6)
+next2: 2027.1.1n2   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); zweite Vorabversion (N6.7)
 
 pakete:
 
@@ -2758,3 +2758,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt der Neuaufbau ein interner Stand ohne installierbare Version."
+  - id: n2-ruhig
+    name: "next2 N6.7 – Nachbesserung 1: Seite springt nicht mehr nach oben, Einstellungen-Blatt flackert nicht"
+    art: fehler
+    modul: "Oberfläche"
+    kanal: next2
+    versionen: [2027.1.1n2]
+    commits:
+      next2: ["c19e8c01"]
+    braucht: [n2-vorabversion]
+    getestet: 2026-12-21
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt springt die Seite beim Aktualisieren auf fast allen Modulseiten nach oben, und offene Einstellungen-Blätter flackern."
