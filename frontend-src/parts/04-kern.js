@@ -181,7 +181,7 @@ class FensterHeizungPanel extends HTMLElement {
     const s = this._spnS(), gold = s.active && s.tier === "max" && s.prefs.badge_style !== "heart";
     const unten = [];
     if (adm) unten.push({ id: "labopen", name: "Labs: experimentelle Funktionen", kurz: "Labs", farbe: "#a78bfa", symbol: gx("labs", "flask"), aktiv: !!seite && seite.art === "labs" });
-    if (adm) unten.push({ id: "igopen", name: "Store: Integrationen und Dienste", kurz: "Store", farbe: "#2dd4bf", symbol: gx("store", "puzzle"), punkt: this._stoTodo && this._stoTodo() ? "#ffb020" : "", aktiv: !!seite && seite.art === "store" });
+    if (adm) unten.push({ id: "igopen", name: "Store: Integrationen und Dienste", kurz: "Store", farbe: "#2dd4bf", symbol: gx("store", "puzzle"), punkt: this._stoTodoJetzt() ? "#ffb020" : "", aktiv: !!seite && seite.art === "store" });
     if (adm) unten.push({ id: "mdst", name: "Einstellungen", kurz: "Einstell.", farbe: "#94a3b8", symbol: gx("tune", "sliders"), aktiv: !!seite && seite.art === "einstellungen" });
     if (s.active || adm) unten.push({ id: s.active && this._mxHeadOn && this._mxHeadOn() ? "lgxmxopen" : "spnopen", name: s.active ? "Sponsor-Lounge" : "Sponsor werden", kurz: gold ? "Max" : "Sponsor", farbe: "#fbbf24", symbol: gold ? gx("crown", "heart") : ic("heart", 22), aktiv: !!seite && seite.art === "lounge" });
     return {

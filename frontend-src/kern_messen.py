@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 AUS = ROOT / "kern-methoden.json"
 AUS_STILE = ROOT / "kern-stile.json"
+AUS_SYMBOLE = ROOT / "kern-symbole.json"
 # Stilregeln, die beim Start ein Element treffen (Zustände wie :hover zählen mit, damit Knöpfe gleich richtig aussehen)
 STILE = r"""() => { const ss = el.shadowRoot.querySelector('style').sheet, out = [];
  const trifft = (sel) => sel.split(',').some((s) => { s = s.replace(/::?(before|after|placeholder|-webkit-[\w-]+|-moz-[\w-]+|selection|hover|focus-visible|focus-within|focus|active|checked|disabled|enabled|first-child|last-child|first-of-type|last-of-type|empty|visited|link)(\([^)]*\))?/g, '').trim();
@@ -25,15 +26,16 @@ STILE = r"""() => { const ss = el.shadowRoot.querySelector('style').sheet, out =
    else if (r.cssRules && r.conditionText !== undefined) walk(r.cssRules, r.cssText.slice(0, r.cssText.indexOf('{')).trim());
    else out.push(r.cssText); } };
  walk(ss.cssRules, ''); return out; }"""
-INIT = """(() => { window.__called = new Set(); const wrap = (P) => { for (const k of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, k);
+INIT = """(() => { window.__swKeinVorladen = true; window.__called = new Set(); window.__gx = new Set(); const wrap = (P) => { for (const k of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, k);
   if (k === 'constructor' || typeof d.value !== 'function') continue; const f = d.value;
-  Object.defineProperty(P, k, {...d, value: function (...a) { window.__called.add(k); return f.apply(this, a); }}); } };
+  Object.defineProperty(P, k, {...d, value: function (...a) { if (!(globalThis.__swLazy || {}).methoden) { window.__called.add(k); if (k === '_gx' && a[0]) window.__gx.add(String(a[0])); } return f.apply(this, a); }}); } };
   const orig = customElements.define.bind(customElements);
   customElements.define = (n, c, o) => { if (n === 'fenster-heizung-panel') wrap(c.prototype); return orig(n, c, o); }; })();"""
 
 
 def main() -> None:
     names: set[str] = set()
+    symbole: set[str] = set()
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox"])
         for g, tablet in (("imac", False), ("iphone", False), ("ipad", False), ("ipad", True)):
@@ -43,6 +45,9 @@ def main() -> None:
                 pg.wait_for_timeout(1500)
             pg.evaluate("() => { el._render(); }"); pg.wait_for_timeout(600)
             names |= set(pg.evaluate("() => [...window.__called]"))
+            symbole |= set(pg.evaluate("() => [...window.__gx]"))
+            if not tablet and pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden"):
+                print(f"Hinweis: Auf {g}{' (Tablet)' if tablet else ''} hat der Start das Nachladepaket gebraucht – neu messen.")
             ctx.close()
         stile: list[str] = []
         for g in ("imac", "ipad", "iphone"):
@@ -54,8 +59,9 @@ def main() -> None:
             ctx.close()
         b.close()
     AUS.write_text(json.dumps(sorted(names), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    AUS_SYMBOLE.write_text(json.dumps(sorted(symbole), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     AUS_STILE.write_text(json.dumps(stile, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-    print(f"{len(names)} Kern-Methoden nach {AUS.name}, {len(stile)} Stilregeln nach {AUS_STILE.name} geschrieben")
+    print(f"{len(names)} Kern-Methoden nach {AUS.name}, {len(stile)} Stilregeln, {len(symbole)} Start-Symbole geschrieben")
 
 
 if __name__ == "__main__":

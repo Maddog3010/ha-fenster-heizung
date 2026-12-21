@@ -80,7 +80,7 @@
     if (has("mdst")) add("mdst", "tune", "Einstellungen");
     if (has("tmopen")) add("tmopen", "tablet", "Tablet-Modus");
     const sp = has("spnopen"); if (sp) { const bl = sp.querySelector(".bl"); add("spnopen", "star", "Sponsor" + (bl && bl.textContent.trim() ? " " + bl.textContent.trim() : ""), 0, sp.classList.contains("gold") ? "gold" : ""); }
-    if (this._admin()) { add("labopen", "labs", "Labs", this._labCount ? this._labCount() : 0); add("igopen", "store", "Store", this._stoTodo ? this._stoTodo() : 0); }
+    if (this._admin()) { add("labopen", "labs", "Labs", this._labCount ? this._labCount() : 0); add("igopen", "store", "Store", this._stoTodoJetzt()); }
     if (has("supopen")) add("supopen", "chat", "Support");
     if (has("supmail")) add("supmail", "mail", "E-Mail");
     if (has("edit")) add("edit", "pencil", "Anpassen");

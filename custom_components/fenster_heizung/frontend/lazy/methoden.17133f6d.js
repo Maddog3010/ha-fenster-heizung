@@ -5427,6 +5427,290 @@ CSS_N2H = `
       const list = i >= 0 ? all.map((x) => (x.id === d.id ? rec : x)) : [...all, rec];
       this._lfSave(list, i >= 0 ? "Entfeuchter gespeichert" : `„${rec.name}“ hinzugefügt`);
     }
+  }
+  /* Automatisch aus _gxLib abgetrennt (frontend-src/gx_teilen.mjs): Symbole, die der Start nicht braucht */
+  _gxLibRest(H) {
+    const { st, lg, rg, sh, gl, M, body } = H;
+    return {
+      /* ---------- Heizen & Raum (Modul 1) ---------- */
+      thermostat: { n: "Thermostat", g: 1, f: (q, o) => lg(q("r"), M.steel, 0, 0, 1, 1) + lg(q("d"), [[0, "#0f2a2e"], [1, "#071417"]]) + lg(q("v"), M.gold) + sh(16) +
+        `<rect x="27" y="47" width="10" height="10" rx="2" fill="url(#${q("v")})"/>` +
+        (o.on ? `<circle cx="32" cy="27" r="25" fill="#fb923c" opacity=".22"/>` : "") +
+        `<circle cx="32" cy="27" r="21" fill="url(#${q("r")})"/><circle cx="32" cy="27" r="16.5" fill="#f8fafc"/>` +
+        `<rect x="21" y="20" width="22" height="14" rx="4" fill="url(#${q("d")})"/>` +
+        `<text x="32" y="31" text-anchor="middle" font-size="9.5" font-weight="700" font-family="system-ui,sans-serif" fill="${o.on ? "#fdba74" : "#5eead4"}">${o.t || "21°"}</text>` +
+        `<path d="M32 8 a19 19 0 0 1 17 10.5" fill="none" stroke="${o.on ? "#f97316" : "#94a3b8"}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>` +
+        gl("M16 20 a17 17 0 0 1 12 -11 a15 15 0 0 0 -9 14z") },
+      radiator: { n: "Heizkörper", g: 1, f: (q, o) => { const on = o.on !== false;
+        return lg(q("p"), on ? [[0, "#fed7aa"], [.5, "#fb923c"], [1, "#c2410c"]] : M.white, 0, 0, 1, 0) + lg(q("h"), [[0, "#f97316", 0], [1, "#f97316", .95]], 0, 1, 0, 0) + sh(22) +
+        (on ? [20, 32, 44].map((x) => `<path d="M${x} 13 q-3 -3 0 -6 q3 -3 0 -6" fill="none" stroke="url(#${q("h")})" stroke-width="2.8" stroke-linecap="round"/>`).join("") : "") +
+        `<rect x="8" y="16" width="48" height="5" rx="2.5" fill="${on ? "#ea580c" : "#cbd5e1"}"/><rect x="8" y="49" width="48" height="5" rx="2.5" fill="${on ? "#9a3412" : "#94a3b8"}"/>` +
+        [10, 19.5, 29, 38.5, 48].map((x) => `<rect x="${x}" y="17" width="7" height="36" rx="3.5" fill="url(#${q("p")})"/><rect x="${x + 1.4}" y="20" width="1.6" height="30" rx=".8" fill="#fff" opacity="${on ? .45 : .9}"/>`).join("") +
+        `<circle cx="55" cy="51" r="4" fill="${on ? "#fbbf24" : "#64748b"}" stroke="#fff" stroke-width="1.4"/>`; } },
+      window: { n: "Fenster zu", g: 1, f: (q) => lg(q("f"), M.white, 0, 0, 1, 1) + lg(q("g"), [[0, "#e0f2fe"], [.4, "#7dd3fc"], [1, "#0ea5e9"]], 0, 0, .6, 1) + sh(22) +
+        `<rect x="10" y="5" width="44" height="49" rx="4" fill="url(#${q("f")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        [[14, 9], [33.5, 9], [14, 31], [33.5, 31]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16.5" height="19" rx="2" fill="url(#${q("g")})"/>` + gl(`M${x} ${y + 2} q0 -2 2 -2 h7 l-9 11z`)).join("") +
+        `<rect x="7" y="54" width="50" height="4" rx="2" fill="#cbd5e1"/><rect x="49" y="28" width="2.4" height="7" rx="1.2" fill="#64748b"/>` },
+      flame: { n: "Heizen", g: 1, f: (q, o) => rg(q("a"), [[0, "#fb923c", .55], [1, "#fb923c", 0]], .5, .6, .5) + lg(q("o"), M.fire, 0, 0, 0, 1) + lg(q("i"), [[0, "#fffbeb"], [1, "#fde047"]]) + sh(13) +
+        (o.on !== false ? `<circle cx="32" cy="36" r="26" fill="url(#${q("a")})"/>` : "") +
+        `<path d="M32 4 C40 15 50 22 50 37 a18 18 0 0 1 -36 0 C14 28 19 22 23 17 C24 24 27 26 29 25 C27 17 29 10 32 4z" fill="url(#${q("o")})"/>` +
+        `<path d="M32 28 C37 33 41 37 41 43 a9 9 0 0 1 -18 0 C23 38 27 35 28 32 C29 35 31 35 32 34 C31 32 31 30 32 28z" fill="url(#${q("i")})"/>` + gl("M22 26 C19 31 18 36 20 42 C17 36 18 30 22 26z") },
+      frost: { n: "Frostschutz", g: 1, f: (q) => rg(q("b"), [[0, "#e0f2fe"], [1, "#7dd3fc", .25]], .5, .5, .55) + lg(q("s"), [[0, "#e0f2fe"], [1, "#38bdf8"]], 0, 0, 1, 1) +
+        `<circle cx="32" cy="31" r="26" fill="url(#${q("b")})"/>` +
+        [0, 60, 120].map((a) => `<g transform="rotate(${a} 32 31)"><path d="M32 8 V54 M26 12 L32 18 L38 12 M26 50 L32 44 L38 50 M27.5 21 L32 25 L36.5 21 M27.5 41 L32 37 L36.5 41" fill="none" stroke="url(#${q("s")})" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") +
+        `<path d="M32 24.5 L37.6 27.75 V34.25 L32 37.5 L26.4 34.25 V27.75z" fill="#fff" stroke="#38bdf8" stroke-width="1.6"/>` },
+      eco: { n: "Absenkung", g: 1, f: (q) => lg(q("l"), M.green, 0, 0, 1, 1) + sh(15) +
+        `<path d="M12 50 C10 26 26 9 54 8 C55 34 40 52 16 51z" fill="url(#${q("l")})"/>` +
+        `<path d="M14 51 C24 40 33 31 46 18 M24 41 l-1 -8 M31 34 l9 1 M36 28 l-1 -7" fill="none" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" opacity=".85"/>` + gl("M16 44 C16 28 27 15 46 11 C30 18 21 29 16 44z") },
+      schedule: { n: "Heizplan", g: 1, f: (q) => lg(q("r"), M.teal, 0, 0, 1, 1) + lg(q("w"), M.white, 0, 0, 1, 1) + sh(18) +
+        `<circle cx="32" cy="31" r="24" fill="url(#${q("r")})"/><circle cx="32" cy="31" r="19.5" fill="url(#${q("w")})"/>` +
+        Array.from({ length: 12 }, (_, i) => `<rect x="31.2" y="13.5" width="1.6" height="${i % 3 ? 2.5 : 4}" rx=".8" fill="#64748b" transform="rotate(${i * 30} 32 31)"/>`).join("") +
+        `<path d="M32 31 V19.5 M32 31 L40.5 35.5" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/><circle cx="32" cy="31" r="2.4" fill="#f97316"/>` + gl("M13 24 a20 20 0 0 1 13 -14 a18 18 0 0 0 -9 16z") },
+      person: { n: "Anwesend", g: 1, f: (q) => lg(q("c"), M.teal, 0, 0, 1, 1) + lg(q("s"), [[0, "#fde7cf"], [1, "#e6b18a"]]) + lg(q("t"), [[0, "#334155"], [1, "#0f172a"]]) +
+        `<circle cx="32" cy="32" r="26" fill="url(#${q("c")})"/><clipPath id="${q("k")}"><circle cx="32" cy="32" r="26"/></clipPath>` +
+        `<g clip-path="url(#${q("k")})"><path d="M10 62 C11 46 20 40 32 40 S53 46 54 62z" fill="url(#${q("t")})"/><path d="M27 38 h10 v5 a5 5 0 0 1 -10 0z" fill="url(#${q("s")})"/></g>` +
+        `<circle cx="32" cy="26" r="10.5" fill="url(#${q("s")})"/><path d="M21.5 25 C21 16 27 13.5 32 13.5 S43.5 16 42.5 25 C40 20 35 19 32 21 C29 19 24 20 21.5 25z" fill="#5b3a1f"/>` + gl("M10 26 a22 22 0 0 1 14 -18 a20 20 0 0 0 -11 20z") },
+      vacation: { n: "Urlaub", g: 1, f: (q) => lg(q("c"), [[0, "#fdba74"], [.5, "#f97316"], [1, "#c2410c"]], 0, 0, 1, 1) + sh(20) +
+        `<path d="M24 16 V10 a3 3 0 0 1 3 -3 h10 a3 3 0 0 1 3 3 v6" fill="none" stroke="#7c2d12" stroke-width="3.4"/>` +
+        `<rect x="9" y="16" width="46" height="38" rx="7" fill="url(#${q("c")})"/><rect x="18" y="16" width="5" height="38" fill="#9a3412"/><rect x="41" y="16" width="5" height="38" fill="#9a3412"/>` +
+        `<circle cx="32" cy="31" r="5" fill="#fde047"/><path d="M26 42 h12" stroke="#fff7ed" stroke-width="2.4" stroke-linecap="round"/>` + gl("M12 22 a5 5 0 0 1 5 -4 h2 v34 h-2 a5 5 0 0 1 -5 -5z") +
+        `<rect x="14" y="54" width="6" height="3.5" rx="1.5" fill="#431407"/><rect x="44" y="54" width="6" height="3.5" rx="1.5" fill="#431407"/>` },
+      humidity: { n: "Luftfeuchte", g: 1, f: (q) => lg(q("d"), [[0, "#bae6fd"], [.5, "#38bdf8"], [1, "#0369a1"]], 0, 0, 1, 1) + sh(15) +
+        `<path d="M32 4 C41 16 50 26 50 37 a18 18 0 0 1 -36 0 C14 26 23 16 32 4z" fill="url(#${q("d")})"/>` +
+        `<text x="32" y="44" text-anchor="middle" font-size="15" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">%</text>` + gl("M21 28 C19 33 19 38 21 43 C16 38 17 32 21 28z") },
+      dehumid: { n: "Luftentfeuchter", g: 1, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + lg(q("w"), M.water) + sh(16) +
+        `<rect x="15" y="5" width="34" height="51" rx="7" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        [11, 15, 19].map((y) => `<rect x="21" y="${y}" width="22" height="2" rx="1" fill="#94a3b8"/>`).join("") +
+        `<rect x="20" y="30" width="24" height="20" rx="3.5" fill="#dbeafe" stroke="#93c5fd"/><path d="M20.5 ${50 - (o.lvl != null ? o.lvl : 45) * .19} h23 V46.5 a3 3 0 0 1 -3 3 h-17 a3 3 0 0 1 -3 -3z" fill="url(#${q("w")})"/>` +
+        `<circle cx="40" cy="25" r="1.8" fill="${o.on ? "#22c55e" : "#94a3b8"}"/>` + gl("M18 10 a4 4 0 0 1 3 -3 v46 a4 4 0 0 1 -3 -3z") +
+        `<path d="M52 30 C56 36 58 39 58 42 a6 6 0 0 1 -12 0 C46 39 48 36 52 30z" fill="url(#${q("w")})" stroke="#fff" stroke-width="1.2"/>` },
+      thermo: { n: "Messraum", g: 1, f: (q) => lg(q("g"), [[0, "#ffffff"], [1, "#dbe4ee"]], 0, 0, 1, 0) + lg(q("m"), [[0, "#fca5a5"], [1, "#dc2626"]], 0, 0, 1, 0) + sh(12) +
+        `<rect x="25" y="4" width="14" height="40" rx="7" fill="url(#${q("g")})" stroke="#94a3b8"/><circle cx="32" cy="47" r="10" fill="url(#${q("g")})" stroke="#94a3b8"/>` +
+        `<rect x="29.5" y="20" width="5" height="26" rx="2.5" fill="url(#${q("m")})"/><circle cx="32" cy="47" r="6.5" fill="url(#${q("m")})"/>` +
+        [12, 18, 24, 30].map((y) => `<rect x="40" y="${y}" width="${y % 12 ? 4 : 6}" height="1.6" rx=".8" fill="#64748b"/>`).join("") + gl("M27 9 a5 5 0 0 1 3 -3 v34 h-3z") },
+      presence: { n: "Präsenzmelder", g: 1, f: (q, o) => lg(q("d"), M.white, 0, 0, 0, 1) +
+        `<rect x="10" y="5" width="44" height="4" rx="2" fill="#cbd5e1"/><path d="M18 9 h28 a14 14 0 0 1 -28 0z" fill="url(#${q("d")})" stroke="#94a3b8" stroke-opacity=".6"/>` +
+        `<circle cx="32" cy="16" r="3" fill="${o.on !== false ? "#14b8a6" : "#64748b"}"/>` +
+        [[30, 1], [39, .7], [48, .45]].map(([r, a]) => `<path d="M${32 - r * .62} ${9 + r * .78} a${r} ${r} 0 0 0 ${r * 1.24} 0" fill="none" stroke="#14b8a6" stroke-width="3" stroke-linecap="round" opacity="${o.on !== false ? a : .25}" transform="translate(0 ${r * .12})"/>`).join("") },
+      heater: { n: "Elektroheizer", g: 1, f: (q, o) => { const st = Math.max(0, Math.min(3, o.stage != null ? o.stage : (o.on === false ? 0 : 2)));
+        return lg(q("b"), M.steel, 0, 0, 1, 1) + lg(q("d"), [[0, "#1e293b"], [1, "#0f172a"]]) + sh(20) +
+        `<rect x="9" y="12" width="46" height="38" rx="8" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="14" y="17" width="36" height="13" rx="3.5" fill="url(#${q("d")})"/>` +
+        [0, 1, 2].map((i) => `<rect x="${17 + i * 10.5}" y="19.5" width="8" height="8" rx="2" fill="${i < st ? "#fb923c" : "#334155"}"/>`).join("") +
+        `<text x="32" y="44" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="#334155">${o.t || (st ? "H" + st : "aus")}</text>` +
+        `<rect x="14" y="50" width="6" height="5" rx="1.5" fill="#64748b"/><rect x="44" y="50" width="6" height="5" rx="1.5" fill="#64748b"/>` +
+        (st ? `<circle cx="53" cy="12" r="7" fill="#f59e0b" stroke="#fff" stroke-width="1.6"/><path d="M54 7.5 L50.5 12.6 H53 L52 16.5 L55.6 11.3 H53z" fill="#fff"/>` : "") + gl("M12 16 a5 5 0 0 1 4 -3 v34 a5 5 0 0 1 -4 -3z"); } },
+      pvRoof: { n: "Solar Dach", g: 2, f: (q) => lg(q("p"), [[0, "#60a5fa"], [.45, "#2563eb"], [1, "#1e3a8a"]], 0, 0, 1, 1) + rg(q("s"), M.gold, .4, .35, .8) + lg(q("m"), M.steel) + sh(18) +
+        `<circle cx="49" cy="13" r="8.5" fill="url(#${q("s")})"/><circle cx="49" cy="13" r="11.5" fill="#fbbf24" opacity=".22"/>` +
+        `<path d="M30 42 L28 54 M38 41 L40 54" stroke="url(#${q("m")})" stroke-width="3" stroke-linecap="round"/><rect x="20" y="52.5" width="28" height="3.4" rx="1.7" fill="#64748b"/>` +
+        `<path d="M10 22 L52 18 L48 42 L6 46z" fill="url(#${q("p")})" stroke="#e0e7ff" stroke-width="1.2" stroke-linejoin="round"/>` +
+        `<path d="M8.4 34.2 L49.8 30 M24 20.6 L20.2 44.6 M38 19.3 L34.2 43.3" stroke="#dbeafe" stroke-width="1.1" opacity=".85"/>` + gl("M10 22 L24 20.7 L13 33z") },
+      balcony: { n: "Balkon", g: 2, f: (q) => lg(q("p"), [[0, "#60a5fa"], [.45, "#2563eb"], [1, "#1e3a8a"]], 0, 0, 1, 1) + lg(q("m"), M.steel) + rg(q("s"), M.gold, .4, .35, .8) + sh(24) +
+        `<path d="M12 10 L52 10 L48 33 L16 33z" fill="url(#${q("p")})" stroke="#e0e7ff" stroke-width="1.1"/>` +
+        `<path d="M22 10 L23.5 33 M32 10 V33 M42 10 L40.5 33 M14 21.5 H50" stroke="#dbeafe" stroke-width=".9" opacity=".85"/>` + gl("M12 10 H23 L15.5 23z") +
+        `<circle cx="54" cy="8" r="5.5" fill="url(#${q("s")})"/>` +
+        `<rect x="6" y="36" width="52" height="4" rx="2" fill="url(#${q("m")})"/><rect x="6" y="52" width="52" height="4" rx="2" fill="url(#${q("m")})"/>` +
+        [9, 18, 27, 36, 45, 53].map((x) => `<rect x="${x}" y="40" width="2.4" height="12" fill="#94a3b8"/>`).join("") },
+      grid: { n: "Stromnetz", g: 2, f: (q) => lg(q("s"), [[0, "#94a3b8"], [1, "#475569"]]) + lg(q("b"), [[0, "#93c5fd"], [1, "#2563eb"]]) + sh(18) +
+        `<path d="M30 4 L18 57 M30 4 L42 57 M22 40 L38 40 M24 30 L36 30 M26.5 19 L33.5 19 M22 40 L36 30 M38 40 L24 30 M24 30 L33.5 19 M36 30 L26.5 19 M18 57 L38 40 M42 57 L22 40" fill="none" stroke="url(#${q("s")})" stroke-width="2.4" stroke-linejoin="round"/>` +
+        `<path d="M8 16 H52 M12 26 H48" stroke="#475569" stroke-width="3" stroke-linecap="round"/>` +
+        [8, 52, 12, 48].map((x, i) => `<rect x="${x - 1.6}" y="${i < 2 ? 16 : 26}" width="3.2" height="5" rx="1" fill="#e2e8f0"/>`).join("") +
+        `<path d="M56 24 L49 35 H54 L52 45 L60 32 H55z" fill="url(#${q("b")})"/>` },
+      flat: { n: "Wohnung", g: 2, f: (q, o) => { const L = o.on === false ? null : [1, 4, 6, 9, 11]; let k = 0;
+        return lg(q("w"), [[0, "#5eead4"], [1, "#0d9488"]], 0, 0, 1, 1) + lg(q("r"), [[0, "#2dd4bf"], [1, "#0f766e"]], 0, 0, 1, 1) + lg(q("l"), [[0, "#fef9c3"], [1, "#fbbf24"]]) + sh(22) +
+        `<rect x="12" y="8" width="40" height="48" rx="2" fill="url(#${q("w")})"/><rect x="10" y="5" width="44" height="5" rx="1.5" fill="url(#${q("r")})"/>` + gl("M12 10 H22 L18 56 H12z") +
+        [14, 24, 34].map((y) => [17, 29, 41].map((x) => { const i = k++; return `<rect x="${x}" y="${y}" width="6" height="6.5" rx="1" fill="${L && L.includes(i) ? `url(#${q("l")})` : "#ccfbf1"}"/>`; }).join("")).join("") +
+        `<rect x="10" y="44" width="44" height="2" fill="#0f766e"/><rect x="27" y="47" width="10" height="9" rx="1" fill="#134e4a"/><circle cx="35" cy="51.5" r=".9" fill="#fde68a"/>` +
+        `<rect x="16" y="48" width="7" height="5" rx="1" fill="${L ? `url(#${q("l")})` : "#ccfbf1"}"/><rect x="41" y="48" width="7" height="5" rx="1" fill="#ccfbf1"/>`; } },
+      bungalow: { n: "Bungalow", g: 2, f: (q, o) => { const win = o.on === false ? "#ccfbf1" : `url(#${q("l")})`;
+        return lg(q("w"), [[0, "#5eead4"], [1, "#0d9488"]], 0, 0, 1, 1) + lg(q("r"), [[0, "#2dd4bf"], [1, "#0f766e"]], 0, 0, 1, 1) + lg(q("l"), [[0, "#fef9c3"], [1, "#fbbf24"]]) + sh(29) +
+        `<rect x="6" y="34" width="52" height="22" fill="url(#${q("w")})"/><path d="M1 37 L18 21 H46 L63 37 L59 38.5 L44 24.5 H20 L5 38.5z" fill="url(#${q("r")})"/>` + gl("M18 21 L1 37 L5 38.5 L20 24.5 H44 L46 21z") +
+        `<path d="M6 36 L20 24 H44 L58 36 V38.5 L44 26.5 H20 L6 38.5z" fill="#134e4a" opacity=".25"/><path d="M33 26 L28.5 33 H31.5 L30 37.5 L34.5 31 H31.5z" fill="url(#${q("l")})"/>` +
+        `<rect x="28" y="42" width="9" height="14" rx="1.2" fill="#134e4a"/><circle cx="35" cy="49.5" r=".9" fill="#fde68a"/>` +
+        `<rect x="10" y="41" width="13" height="8" rx="1.2" fill="${win}"/><rect x="41" y="41" width="13" height="8" rx="1.2" fill="${win}"/><rect x="16" y="41" width="1.2" height="8" fill="#0f766e" opacity=".5"/><rect x="47" y="41" width="1.2" height="8" fill="#0f766e" opacity=".5"/>`; } },
+      meter: { n: "Zähler", g: 2, f: (q) => lg(q("b"), M.white, 0, 0, 1, 1) + lg(q("d"), [[0, "#134e4a"], [1, "#042f2e"]]) + sh(18) +
+        `<rect x="12" y="5" width="40" height="51" rx="6" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="17" y="12" width="30" height="14" rx="3" fill="url(#${q("d")})"/><text x="32" y="22.5" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing=".4" font-family="ui-monospace,monospace" fill="#5eead4">04217</text>` +
+        `<circle cx="22" cy="34" r="2" fill="#ef4444"/><text x="26" y="36.5" font-size="6" font-family="system-ui,sans-serif" fill="#64748b">kWh</text>` +
+        `<rect x="17" y="42" width="30" height="9" rx="2" fill="#e2e8f0"/><rect x="20" y="45" width="24" height="3" rx="1.5" fill="#94a3b8"/>` },
+      euro: { n: "Kosten", g: 2, f: (q) => lg(q("c"), [[0, "#fde68a"], [.5, "#f59e0b"], [1, "#b45309"]], 0, 0, 0, 1) + lg(q("e"), [[0, "#fff3b0"], [1, "#fbbf24"]]) + sh(18) +
+        [44, 34, 24].map((y) => `<rect x="12" y="${y}" width="40" height="10" rx="5" fill="url(#${q("c")})"/><ellipse cx="32" cy="${y + 3.2}" rx="20" ry="3.2" fill="#fde68a" opacity=".55"/>`).join("") +
+        `<ellipse cx="32" cy="18" rx="20" ry="7.5" fill="#d97706"/><ellipse cx="32" cy="16" rx="20" ry="7.5" fill="url(#${q("e")})"/>` +
+        `<text x="32" y="20" text-anchor="middle" font-size="11" font-weight="800" font-family="system-ui,sans-serif" fill="#92400e">€</text>` },
+      wallbox: { n: "Wallbox", g: 2, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + rg(q("d"), [[0, "#334155"], [1, "#0f172a"]], .45, .4, .7) + sh(14) +
+        `<rect x="17" y="4" width="28" height="40" rx="9" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".6"/>` +
+        `<circle cx="31" cy="18" r="8.5" fill="url(#${q("d")})"/><circle cx="31" cy="18" r="5.2" fill="none" stroke="${o.on ? "#2dd4bf" : "#38bdf8"}" stroke-width="2.4"/>` + (o.on ? `<circle cx="31" cy="18" r="12" fill="#2dd4bf" opacity=".18"/>` : "") +
+        `<rect x="23" y="31" width="16" height="4" rx="2" fill="${o.on ? "#22c55e" : "#94a3b8"}"/>` + gl("M20 10 a6 6 0 0 1 4 -4 v34 a6 6 0 0 1 -4 -4z") +
+        `<path d="M38 40 C40 50 46 52 50 50" fill="none" stroke="#1f2937" stroke-width="3.4" stroke-linecap="round"/><rect x="47" y="45" width="9" height="8" rx="2" fill="#334155"/>` },
+      addon: { n: "Addons", g: 5, f: (q) => lg(q("a"), [[0, "#c4b5fd"], [.5, "#8b5cf6"], [1, "#5b21b6"]], 0, 0, 1, 1) + lg(q("b"), [[0, "#93c5fd"], [.5, "#3b82f6"], [1, "#1e40af"]], 0, 0, 1, 1) + sh(20) +
+        `<path d="M8 22 h10 a6 6 0 1 1 12 0 h10 v10 a6 6 0 1 0 0 12 v10 H8z" fill="url(#${q("b")})" stroke="#1e3a8a" stroke-opacity=".5"/>` +
+        `<path d="M30 8 h22 v22 h-8 a6 6 0 1 0 -12 0 h-2z" fill="url(#${q("a")})" stroke="#4c1d95" stroke-opacity=".5"/>` + gl("M11 25 h5 v26 h-5z") + gl("M33 11 h4 v14 h-4z") },
+      bolt: { n: "Strom", g: 2, f: (q) => lg(q("b"), [[0, "#fef08a"], [.5, "#facc15"], [1, "#ca8a04"]], 0, 0, 1, 1) + sh(12) +
+        `<path d="M37 3 L13 35 H29 L25 59 L51 25 H35z" fill="url(#${q("b")})" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>` + gl("M37 3 L13 35 H19 L35 12z") },
+      lamp: { n: "Licht", g: 2, f: (q, o) => rg(q("a"), [[0, "#fde047", .55], [1, "#fde047", 0]], .5, .45, .5) + rg(q("g"), [[0, "#fffbeb"], [.6, "#fde68a"], [1, "#f59e0b"]], .4, .35, .8) + rg(q("x"), [[0, "#f8fafc"], [1, "#94a3b8"]], .4, .35, .8) + lg(q("s"), M.steel, 0, 0, 1, 0) +
+        (o.on !== false ? `<circle cx="32" cy="24" r="28" fill="url(#${q("a")})"/>` : "") +
+        `<path d="M32 4 a17 17 0 0 1 10 31 c-2 1.6 -3 3.5 -3 6 H25 c0 -2.5 -1 -4.4 -3 -6 A17 17 0 0 1 32 4z" fill="url(#${q(o.on !== false ? "g" : "x")})"/>` +
+        `<rect x="24.5" y="41" width="15" height="11" rx="2.5" fill="url(#${q("s")})"/><path d="M24.5 45 H39.5 M24.5 48.5 H39.5" stroke="#64748b" stroke-width="1"/><path d="M28 52 h8 l-2 4 h-4z" fill="#475569"/>` + gl("M21 14 a13 13 0 0 1 8 -7 a11 11 0 0 0 -5 10z") },
+      water: { n: "Wasser", g: 2, f: (q) => lg(q("t"), M.steel, 0, 0, 0, 1) + lg(q("d"), M.water) + sh(14) +
+        `<rect x="6" y="14" width="10" height="12" rx="2" fill="url(#${q("t")})"/><path d="M14 16 H38 a10 10 0 0 1 10 10 V31 H40 V27 a3 3 0 0 0 -3 -3 H14z" fill="url(#${q("t")})"/>` +
+        `<rect x="22" y="7" width="12" height="5" rx="2.5" fill="#ef4444"/><rect x="26.5" y="11" width="3" height="6" fill="#94a3b8"/><rect x="38" y="31" width="12" height="4" rx="1.5" fill="#64748b"/>` +
+        `<path d="M44 38 C48 44 50 47 50 50 a6 6 0 0 1 -12 0 C38 47 40 44 44 38z" fill="url(#${q("d")})"/>` + gl("M10 16 h6 v2 H10z") },
+      forecast: { n: "Prognose", g: 2, f: (q) => lg(q("h"), [[0, "#a16207"], [1, "#3f2d10"]]) + rg(q("s"), M.gold, .4, .35, .8) +
+        `<path d="M6 54 C14 30 22 18 32 18 C42 18 50 30 58 54z" fill="url(#${q("h")})" opacity=".9"/>` +
+        `<path d="M6 54 C14 30 22 18 32 18 C42 18 50 30 58 54" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="3 3.4" stroke-linecap="round"/>` +
+        `<circle cx="32" cy="15" r="7" fill="url(#${q("s")})"/>` + [0, 60, 120, 180, 240, 300].map((a) => `<rect x="31" y="3" width="2" height="3.4" rx="1" fill="#f59e0b" transform="rotate(${a} 32 15)"/>`).join("") +
+        `<rect x="4" y="53" width="56" height="3" rx="1.5" fill="#64748b"/>` },
+      dryer: { n: "Trockner", g: 3, f: (q, o) => lg(q("c"), M.steel, 0, 0, 1, 1) + rg(q("d"), [[0, "#475569"], [1, "#0f172a"]], .4, .35, .8) + body(q) +
+        `<circle cx="20" cy="11" r="2" fill="${o.on ? "#22c55e" : "#94a3b8"}"/><circle cx="40" cy="11" r="2.6" fill="#cbd5e1" stroke="#94a3b8"/>` +
+        `<circle cx="32" cy="35" r="14.5" fill="url(#${q("c")})"/><circle cx="32" cy="35" r="11" fill="url(#${q("d")})"/>` +
+        (o.on ? `<g opacity=".85"><path d="M24 38 q4 -8 9 -4 q-3 6 -9 4z" fill="#f97316"/><path d="M31 41 q6 -1 7 -8 q-6 1 -7 8z" fill="#a78bfa"/></g>` : "") +
+        `<path d="M24.5 28 a9 9 0 0 1 7 -3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>` },
+      dishwasher: { n: "Spülmaschine", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + sh(19) +
+        `<rect x="12" y="8" width="40" height="48" rx="6" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="12" y="8" width="40" height="9" rx="5" fill="#64748b"/><rect x="12" y="13" width="40" height="4" fill="#64748b"/>` +
+        `<rect x="25" y="11" width="14" height="3" rx="1.5" fill="#e2e8f0"/><circle cx="46" cy="12.5" r="1.6" fill="${o.on ? "#22c55e" : "#cbd5e1"}"/>` +
+        `<rect x="24" y="22" width="16" height="2.4" rx="1.2" fill="#94a3b8"/>` + [32, 38, 44].map((y) => `<rect x="18" y="${y}" width="28" height="1.6" rx=".8" fill="#cbd5e1"/>`).join("") +
+        (o.on ? [[22, 29], [30, 33], [38, 29], [26, 40], [36, 40], [42, 35]].map(([x, y]) => `<path d="M${x} ${y} q2.6 3.6 0 5.4 q-2.6 -1.8 0 -5.4z" fill="#0ea5e9"/>`).join("") : "") +
+        gl("M15 18 h4 v34 a3 3 0 0 1 -4 -3z") },
+      fridge: { n: "Kühlschrank", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + sh(16) +
+        `<rect x="16" y="3" width="32" height="54" rx="6" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="16" y="20" width="32" height="1.6" fill="#94a3b8"/><rect x="42" y="8" width="2.8" height="8" rx="1.4" fill="#64748b"/><rect x="42" y="25" width="2.8" height="14" rx="1.4" fill="#64748b"/>` +
+        `<path d="M26 7 V17 M21.7 9.5 L30.3 14.5 M21.7 14.5 L30.3 9.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>` +
+        `<text x="27" y="44" text-anchor="middle" font-size="8" font-weight="800" font-family="system-ui,sans-serif" fill="#0369a1">${o.t || "4°"}</text>` +
+        gl("M19 8 a4 4 0 0 1 3 -3 v50 a4 4 0 0 1 -3 -3z") + `<rect x="19" y="57" width="5" height="2" rx="1" fill="#64748b"/><rect x="40" y="57" width="5" height="2" rx="1" fill="#64748b"/>` },
+      oven: { n: "Herd / Küche", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + rg(q("i"), o.on ? [[0, "#fde047"], [.5, "#f97316"], [1, "#7c2d12"]] : [[0, "#334155"], [1, "#0f172a"]], .5, .45, .7) + sh(22) +
+        (o.on !== false ? [22, 32, 42].map((x) => `<path d="M${x} 14 q-2.5 -2.5 0 -5 q2.5 -2.5 0 -5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>`).join("") : "") +
+        `<rect x="7" y="17" width="50" height="38" rx="6" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="7" y="17" width="50" height="9" rx="5" fill="#475569"/><rect x="7" y="22" width="50" height="4" fill="#475569"/>` +
+        `<circle cx="14" cy="21.5" r="1.8" fill="#ef4444"/>` + [30, 37, 44].map((x) => `<rect x="${x}" y="20.5" width="4.5" height="2" rx="1" fill="#cbd5e1"/>`).join("") +
+        `<rect x="13" y="31" width="38" height="18" rx="4" fill="url(#${q("i")})"/>` + gl("M13 33 a2 2 0 0 1 2 -2 h10 l-12 12z") },
+      pc: { n: "PC / Server", g: 3, f: (q, o) => lg(q("s"), [[0, "#818cf8"], [.55, "#3b82f6"], [1, "#0e7490"]], 0, 0, 1, 1) + lg(q("f"), M.dark, 0, 0, 0, 1) + lg(q("t"), M.white, 0, 0, 1, 0) + sh(25) +
+        `<rect x="3" y="8" width="44" height="31" rx="4" fill="url(#${q("f")})"/><rect x="6" y="11" width="38" height="24" rx="2" fill="url(#${q("s")})"/>` + gl("M6 11 H24 L6 27z") +
+        `<path d="M21 39 h8 l2 7 h-12z" fill="#64748b"/><rect x="13" y="46" width="24" height="3.5" rx="1.75" fill="#475569"/>` +
+        `<rect x="50" y="14" width="11" height="36" rx="3" fill="url(#${q("t")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".6"/><rect x="53" y="19" width="5" height="1.6" rx=".8" fill="#94a3b8"/><rect x="53" y="23" width="5" height="1.6" rx=".8" fill="#94a3b8"/><circle cx="55.5" cy="43" r="1.6" fill="${o.on === false ? "#94a3b8" : "#22c55e"}"/>` },
+      tvset: { n: "Fernseher", g: 3, f: (q, o) => lg(q("s"), o.on ? [[0, "#fda4af"], [.45, "#a855f7"], [1, "#1e3a8a"]] : [[0, "#334155"], [1, "#0b1220"]], 0, 0, 1, 1) + lg(q("f"), M.dark, 0, 0, 0, 1) + sh(20) +
+        `<rect x="3" y="9" width="58" height="36" rx="3" fill="url(#${q("f")})"/><rect x="5.5" y="11.5" width="53" height="31" rx="1.5" fill="url(#${q("s")})"/>` + gl("M5.5 11.5 H28 L5.5 31z") +
+        `<path d="M24 45 L20 54 M40 45 L44 54" stroke="#475569" stroke-width="3" stroke-linecap="round"/><rect x="16" y="53" width="32" height="3" rx="1.5" fill="#334155"/>` },
+      workshop: { n: "Werkstatt", g: 3, f: (q) => lg(q("t"), M.wood, 0, 0, 0, 1) + lg(q("v"), [[0, "#fdba74"], [.5, "#f97316"], [1, "#9a3412"]], 0, 0, 1, 1) + lg(q("m"), M.steel) + sh(24) +
+        `<rect x="6" y="34" width="52" height="7" rx="2" fill="url(#${q("t")})"/><rect x="10" y="41" width="5" height="16" rx="1.5" fill="#8a5a2b"/><rect x="49" y="41" width="5" height="16" rx="1.5" fill="#8a5a2b"/><rect x="10" y="49" width="44" height="3" fill="#6b4423"/>` +
+        `<rect x="34" y="22" width="16" height="12" rx="2.5" fill="url(#${q("v")})"/><rect x="38" y="18" width="8" height="5" rx="1.5" fill="#475569"/><circle cx="46" cy="28" r="2" fill="#7c2d12"/>` +
+        `<g transform="rotate(-35 22 20)"><rect x="20" y="10" width="4" height="22" rx="2" fill="#8a5a2b"/><rect x="14" y="6" width="16" height="7" rx="2" fill="url(#${q("m")})"/></g>` },
+      plug: { n: "Steckdose", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + rg(q("i"), [[0, "#f1f5f9"], [1, "#94a3b8"]], .5, .4, .7) + sh(21) +
+        `<rect x="9" y="7" width="46" height="46" rx="15" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<circle cx="32" cy="30" r="15" fill="url(#${q("i")})"/><circle cx="25.5" cy="30" r="2.8" fill="#334155"/><circle cx="38.5" cy="30" r="2.8" fill="#334155"/>` +
+        `<rect x="30.6" y="15" width="2.8" height="4" rx="1" fill="#cbd5e1"/><rect x="30.6" y="41" width="2.8" height="4" rx="1" fill="#cbd5e1"/>` +
+        `<circle cx="50" cy="12" r="4" fill="${o.on ? "#22c55e" : "#475569"}" stroke="#fff" stroke-width="1.2"/>` + gl("M13 14 a6 6 0 0 1 5 -4 h8 l-13 16z") },
+      /* ---------- Küchen- und Hausgeräte (Modul 4, 2026.11.3b34) – eigene, neutrale Zeichnungen ohne Marken ---------- */
+      kitchenBot: { n: "Küchenmaschine", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + lg(q("s"), M.steel, 0, 0, 1, 0) + rg(q("d"), o.on ? [[0, "#99f6e4"], [.6, "#14b8a6"], [1, "#0f766e"]] : [[0, "#475569"], [1, "#0f172a"]], .4, .35, .8) + sh(19) +
+        (o.on ? [26, 33, 40].map((x) => `<path d="M${x} 9 q-2.4 -2.4 0 -4.6 q2.4 -2.3 0 -4.4" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`).join("") : "") +
+        `<path d="M19 30 L21.5 14 H42.5 L45 30z" fill="url(#${q("s")})" stroke="#64748b" stroke-opacity=".5"/><path d="M45 17 C52 17 53 27 46 28" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>` +
+        `<rect x="20" y="10" width="24" height="5" rx="2.5" fill="#e2e8f0" stroke="#94a3b8" stroke-opacity=".6"/><rect x="29" y="7" width="6" height="3.5" rx="1.5" fill="#94a3b8"/>` +
+        `<path d="M13 57 L16 31 H48 L51 57z" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<circle cx="32" cy="43" r="7.5" fill="url(#${q("d")})" stroke="#cbd5e1" stroke-width="1.4"/>` +
+        (o.on ? `<path d="M32 37.5 a5.5 5.5 0 1 1 -5.2 3.8" fill="none" stroke="#ccfbf1" stroke-width="1.6" stroke-linecap="round"/>` : "") +
+        `<circle cx="44" cy="51" r="2.2" fill="#cbd5e1" stroke="#94a3b8"/>` + gl("M17 33 h4 l-2.4 21 h-3z") + gl("M23 15.5 h5 l-2 13 h-4.4z") },
+      cookStation: { n: "Kochstation", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + lg(q("p"), M.steel, 0, 0, 1, 0) + lg(q("g"), [[0, "#fde047"], [.5, "#fb923c"], [1, "#dc2626"]], 0, 0, 1, 0) + sh(25) +
+        `<rect x="43" y="8" width="11" height="36" rx="4" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="25" y="8" width="29" height="7.5" rx="3.75" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="30.4" y="15" width="2.6" height="${o.on ? 19 : 16}" rx="1.3" fill="#64748b"/>` +
+        (o.on ? `<path d="M26 34 h11" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>` + [22, 31, 40].map((x) => `<path d="M${x} 22 q-2 -2 0 -4 q2 -2 0 -4" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`).join("") : "") +
+        `<path d="M13 25 H45 V40 a4 4 0 0 1 -4 4 H17 a4 4 0 0 1 -4 -4z" fill="url(#${q("p")})" stroke="#64748b" stroke-opacity=".6"/><rect x="11" y="23.5" width="36" height="3" rx="1.5" fill="#cbd5e1"/>` +
+        `<rect x="8" y="28" width="5" height="2.6" rx="1.3" fill="#64748b"/><rect x="45" y="28" width="5" height="2.6" rx="1.3" fill="#64748b"/>` +
+        `<rect x="5" y="44" width="54" height="12" rx="5" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        (o.on ? `<rect x="14" y="44.2" width="30" height="1.6" rx=".8" fill="url(#${q("g")})"/>` : "") +
+        `<circle cx="51" cy="50" r="3" fill="#e2e8f0" stroke="#94a3b8"/><rect x="9" y="48" width="10" height="4" rx="1.2" fill="#0f172a"/><rect x="10" y="49" width="${o.on ? 6 : 2}" height="2" rx=".6" fill="#2dd4bf"/>` + gl("M46 11 h3 v30 h-3z") },
+      microwave: { n: "Mikrowelle", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + rg(q("i"), o.on ? [[0, "#fef9c3"], [.55, "#fcd34d"], [1, "#b45309"]] : [[0, "#334155"], [1, "#0b1220"]], .45, .45, .75) + sh(26) +
+        `<rect x="4" y="13" width="56" height="38" rx="5" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<rect x="8" y="17" width="37" height="30" rx="3" fill="url(#${q("i")})"/>` + (o.on ? `<ellipse cx="26.5" cy="40" rx="11" ry="2.6" fill="#fff" opacity=".55"/><rect x="21" y="32" width="11" height="7" rx="2" fill="#f97316"/>` : "") +
+        `<rect x="49" y="18" width="8" height="5" rx="1.2" fill="#0f172a"/><text x="53" y="22" text-anchor="middle" font-size="3.6" font-weight="800" font-family="system-ui,sans-serif" fill="#2dd4bf">${o.on ? "1:30" : "0:00"}</text>` +
+        [28, 33, 38].map((y) => `<rect x="49" y="${y}" width="8" height="2.6" rx="1.3" fill="#cbd5e1"/>`).join("") + `<circle cx="53" cy="44" r="2.4" fill="#94a3b8"/>` +
+        gl("M8 17 h12 l-12 13z") + `<rect x="10" y="51" width="5" height="2.4" rx="1" fill="#64748b"/><rect x="49" y="51" width="5" height="2.4" rx="1" fill="#64748b"/>` },
+      coffee: { n: "Kaffeemaschine", g: 3, f: (q, o) => lg(q("b"), M.steel, 0, 0, 1, 1) + lg(q("d"), M.dark, 0, 0, 0, 1) + lg(q("c"), M.white, 0, 0, 1, 0) + sh(20) +
+        `<rect x="12" y="6" width="40" height="49" rx="5" fill="url(#${q("b")})" stroke="#64748b" stroke-opacity=".5"/><rect x="12" y="6" width="40" height="11" rx="5" fill="url(#${q("d")})"/>` +
+        `<rect x="18" y="9.5" width="12" height="4" rx="1" fill="#0f172a"/><circle cx="40" cy="11.5" r="2.2" fill="${o.on ? "#22c55e" : "#94a3b8"}"/><circle cx="46" cy="11.5" r="2.2" fill="#cbd5e1"/>` +
+        `<rect x="22" y="20" width="20" height="5" rx="2" fill="#475569"/><rect x="29" y="25" width="6" height="3" fill="#334155"/>` +
+        (o.on ? `<rect x="31.2" y="28" width="1.6" height="10" fill="#7c2d12"/>` + [28, 36].map((x) => `<path d="M${x} 36 q-1.8 -1.8 0 -3.6 q1.8 -1.8 0 -3.6" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>`).join("") : "") +
+        `<path d="M24 38 H40 L38.5 47 a3 3 0 0 1 -3 2.4 h-7 a3 3 0 0 1 -3 -2.4z" fill="url(#${q("c")})" stroke="#94a3b8" stroke-opacity=".6"/><path d="M40 40 a3.6 3.6 0 0 1 0 6" fill="none" stroke="#cbd5e1" stroke-width="1.8"/>` +
+        (o.on ? `<ellipse cx="32" cy="39.2" rx="7" ry="1.2" fill="#78350f"/>` : "") +
+        `<rect x="16" y="50" width="32" height="3" rx="1.5" fill="#475569"/>` + gl("M15 18 h4 v34 a3 3 0 0 1 -4 -3z") },
+      kettle: { n: "Wasserkocher", g: 3, f: (q, o) => lg(q("b"), M.steel, 0, 0, 1, 0) + lg(q("f"), M.dark, 0, 0, 0, 1) + sh(19) +
+        (o.on ? [24, 31, 38].map((x) => `<path d="M${x} 13 q-2.4 -2.4 0 -4.8 q2.4 -2.4 0 -4.8" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>`).join("") : "") +
+        `<path d="M44 22 C54 22 55 42 44 44" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>` +
+        `<path d="M18 19 H42 L45 52 H15z" fill="url(#${q("b")})" stroke="#64748b" stroke-opacity=".5"/><path d="M18 19 L11 15 L13 21 L18.5 23z" fill="#94a3b8"/>` +
+        `<rect x="19" y="15" width="22" height="5" rx="2.5" fill="url(#${q("f")})"/>` +
+        `<rect x="23" y="27" width="4" height="18" rx="2" fill="${o.on ? "#38bdf8" : "#cbd5e1"}" opacity="${o.on ? 1 : .8}"/>` +
+        `<rect x="12" y="51" width="36" height="5" rx="2.5" fill="url(#${q("f")})"/><circle cx="43" cy="53.5" r="1.3" fill="${o.on ? "#38bdf8" : "#64748b"}"/>` + gl("M20 22 h4 l-1.5 27 h-4z") },
+      airfryer: { n: "Heißluftfritteuse", g: 3, f: (q, o) => lg(q("b"), M.dark, 0, 0, 1, 1) + lg(q("w"), [[0, "#334155"], [1, "#111827"]], 0, 0, 0, 1) + sh(19) +
+        `<rect x="14" y="5" width="36" height="51" rx="13" fill="url(#${q("b")})"/><rect x="21" y="10" width="22" height="9" rx="3" fill="#0b1220" stroke="#475569"/>` +
+        `<text x="32" y="17" text-anchor="middle" font-size="6" font-weight="800" font-family="system-ui,sans-serif" fill="${o.on ? "#fb923c" : "#64748b"}">${o.t || (o.on ? "180°" : "– –")}</text>` +
+        `<path d="M14 31 H50" stroke="#0b1220" stroke-width="1.6"/><path d="M15 32 H49 V43 a13 13 0 0 1 -13 13 H28 a13 13 0 0 1 -13 -13z" fill="url(#${q("w")})"/>` +
+        `<rect x="24" y="38" width="16" height="5" rx="2.5" fill="#94a3b8"/>` + (o.on ? `<rect x="19" y="28" width="26" height="1.4" rx=".7" fill="#f97316" opacity=".9"/>` : "") +
+        gl("M18 10 a8 8 0 0 1 6 -4 h3 l-9 18z") },
+      freezer: { n: "Gefriertruhe", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + lg(q("l"), [[0, "#e2e8f0"], [1, "#94a3b8"]], 0, 0, 0, 1) + sh(27) +
+        `<rect x="5" y="25" width="54" height="31" rx="4" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/><rect x="4" y="20" width="56" height="8" rx="3" fill="url(#${q("l")})"/>` +
+        `<rect x="26" y="29" width="12" height="3" rx="1.5" fill="#64748b"/>` +
+        `<path d="M18 37 V51 M12 40.5 L24 47.5 M12 47.5 L24 40.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<rect x="36" y="40" width="16" height="9" rx="2" fill="#0f172a"/><text x="44" y="46.8" text-anchor="middle" font-size="6" font-weight="800" font-family="system-ui,sans-serif" fill="#7dd3fc">${o.t || "-18°"}</text>` +
+        `<circle cx="54" cy="24" r="1.6" fill="${o.on ? "#22c55e" : "#94a3b8"}"/>` + gl("M8 29 h4 v24 a3 3 0 0 1 -4 -3z") },
+      iron: { n: "Bügeleisen", g: 3, f: (q, o) => lg(q("b"), [[0, "#a5f3fc"], [.5, "#06b6d4"], [1, "#0e7490"]], 0, 0, 1, 1) + lg(q("p"), M.steel, 0, 0, 1, 0) + sh(25, 57) +
+        (o.on ? [16, 24, 32].map((x) => `<path d="M${x} 52 q-2 -2 0 -4" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>`).join("") : "") +
+        `<path d="M6 44 C6 30 20 22 38 22 H56 V44z" fill="url(#${q("b")})"/><path d="M5 44 H57 V48 H9 a4 4 0 0 1 -4 -4z" fill="url(#${q("p")})" stroke="#64748b" stroke-opacity=".5"/>` +
+        `<path d="M30 22 C30 12 36 10 44 10 H54 a3 3 0 0 1 3 3 V22" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="44" cy="33" r="4" fill="#e2e8f0" stroke="#0e7490"/><path d="M44 30 v3" stroke="#0e7490" stroke-width="1.4" stroke-linecap="round"/>` +
+        `<circle cx="20" cy="36" r="1.8" fill="${o.on ? "#f97316" : "#cffafe"}"/>` + gl("M12 38 C15 30 22 26 30 25 C23 28 18 32 16 38z") },
+      aircon: { n: "Klimagerät", g: 3, f: (q, o) => lg(q("b"), M.white, 0, 0, 1, 1) + sh(18) +
+        `<path d="M46 40 C56 40 58 48 58 56" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><path d="M46 40 C56 40 58 48 58 56" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="1.4 2.2"/>` +
+        `<rect x="17" y="5" width="30" height="51" rx="6" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        [10, 13.5, 17].map((y) => `<rect x="21" y="${y}" width="22" height="1.8" rx=".9" fill="#94a3b8"/>`).join("") +
+        `<rect x="24" y="24" width="16" height="7" rx="1.5" fill="#0f172a"/><text x="32" y="29.5" text-anchor="middle" font-size="5" font-weight="800" font-family="system-ui,sans-serif" fill="#7dd3fc">${o.t || "22°"}</text>` +
+        (o.on ? [[10, 12], [8, 18], [10, 24]].map(([x, y]) => `<path d="M${x + 6} ${y} q-4 -1.5 -8 0" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`).join("") : "") +
+        `<circle cx="32" cy="40" r="2.4" fill="${o.on ? "#22c55e" : "#cbd5e1"}"/><rect x="20" y="56" width="5" height="2.4" rx="1.2" fill="#475569"/><rect x="39" y="56" width="5" height="2.4" rx="1.2" fill="#475569"/>` + gl("M20 8 h3 v44 a3 3 0 0 1 -3 -3z") },
+      ebike: { n: "E-Bike", g: 3, f: (q, o) => lg(q("f"), M.teal, 0, 0, 1, 1) + lg(q("a"), o.on ? M.green : M.dark, 0, 0, 1, 0) + sh(27, 58) +
+        [14, 50].map((x) => `<circle cx="${x}" cy="44" r="10" fill="none" stroke="#1f2937" stroke-width="3.6"/><circle cx="${x}" cy="44" r="2.2" fill="#64748b"/>`).join("") +
+        `<path d="M14 44 L25 26 H42 L50 44 M25 26 L33 44 H14 M40 20 L43 30" fill="none" stroke="url(#${q("f")})" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="M22 22 h7" stroke="#334155" stroke-width="3" stroke-linecap="round"/><path d="M38 19 h6" stroke="#334155" stroke-width="3" stroke-linecap="round"/>` +
+        `<g transform="rotate(-58 29 35)"><rect x="21" y="31.5" width="16" height="7" rx="2" fill="url(#${q("a")})" stroke="#0f172a" stroke-opacity=".5"/></g>` +
+        (o.on ? `<path d="M29 12 l-3 6 h3 l-2 5 5 -7 h-3 l2 -4z" fill="#facc15" stroke="#a16207" stroke-width=".6"/>` : "") },
+      aquarium: { n: "Aquarium", g: 3, f: (q, o) => lg(q("w"), [[0, "#a5f3fc"], [.6, "#22d3ee"], [1, "#0e7490"]]) + lg(q("l"), M.dark, 0, 0, 0, 1) + sh(27) +
+        (o.on ? `<path d="M8 15 H56 L60 52 H4z" fill="#fef9c3" opacity=".16"/>` : "") +
+        `<rect x="4" y="11" width="56" height="5" rx="2" fill="url(#${q("l")})"/>` +
+        `<rect x="6" y="16" width="52" height="33" rx="2" fill="url(#${q("w")})" stroke="#cffafe" stroke-width="1.4" stroke-opacity=".8"/>` +
+        `<path d="M12 49 C11 41 14 36 13 30 M16 49 C17 42 15 38 17 33 M50 49 C51 42 48 38 50 32" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M27 30 c4 -4 10 -4 14 0 c-4 4 -10 4 -14 0z M41 30 l5 -3.5 v7z" fill="#fb923c"/><circle cx="31" cy="29.2" r=".9" fill="#0f172a"/>` +
+        `<path d="M22 40 c2.5 -2.4 6 -2.4 8.5 0 c-2.5 2.4 -6 2.4 -8.5 0z M30.5 40 l3 -2 v4z" fill="#facc15"/>` +
+        `<circle cx="38" cy="22" r="1.2" fill="#ecfeff" opacity=".8"/><circle cx="36" cy="25.5" r=".9" fill="#ecfeff" opacity=".8"/>` +
+        `<rect x="6" y="45" width="52" height="4" fill="#d6b98c"/><rect x="3" y="49" width="58" height="6" rx="2" fill="url(#${q("l")})"/>` + gl("M8 18 h10 l-10 12z") },
+      smoke: { n: "Rauchmelder", g: 4, f: (q, o) => rg(q("b"), [[0, "#ffffff"], [.7, "#e7edf3"], [1, "#a3b1c2"]], .4, .3, .85) + sh(22) +
+        (o.alarm ? `<circle cx="32" cy="30" r="29" fill="#ef4444" opacity=".2"/>` : "") +
+        `<circle cx="32" cy="30" r="25" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/><circle cx="32" cy="30" r="17" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>` +
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<rect x="31" y="17.5" width="2" height="5" rx="1" fill="#94a3b8" transform="rotate(${i * 30} 32 30)"/>`).join("") +
+        `<circle cx="32" cy="30" r="5.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/><circle cx="46" cy="17" r="2.8" fill="${o.alarm ? "#ef4444" : o.off ? "#64748b" : "#22c55e"}" stroke="#fff" stroke-width="1"/>` +
+        gl("M11 24 a22 22 0 0 1 13 -16 a20 20 0 0 0 -10 18z") },
+      bin: { n: "Mülltonne", g: 4, f: (q, o) => { const c = o.col || "#475569";
+        return lg(q("b"), [[0, c], [.5, c], [1, "#0f172a"]], 0, 0, 1, 0) + sh(19) +
+        `<path d="M17 16 h30 l-3 37 a3 3 0 0 1 -3 3 h-18 a3 3 0 0 1 -3 -3z" fill="url(#${q("b")})"/>` +
+        [25, 32, 39].map((x) => `<rect x="${x - 1}" y="22" width="2" height="28" rx="1" fill="#000" opacity=".18"/>`).join("") +
+        `<rect x="13" y="10" width="38" height="7" rx="3" fill="${c}"/><rect x="13" y="10" width="38" height="7" rx="3" fill="#000" opacity=".25"/><rect x="26" y="6" width="12" height="5" rx="2" fill="#1f2937"/>` +
+        `<circle cx="20" cy="55" r="4.2" fill="#111827" stroke="#64748b" stroke-width="1.2"/>` + gl("M20 19 h4 l-2 32 h-2z"); } },
+      robot: { n: "Saugroboter", g: 4, f: (q, o) => rg(q("b"), [[0, "#ffffff"], [.7, "#e7edf3"], [1, "#a3b1c2"]], .4, .3, .9) + sh(26, 58) +
+        `<ellipse cx="32" cy="40" rx="27" ry="16" fill="#1f2937"/><ellipse cx="32" cy="35" rx="27" ry="16" fill="url(#${q("b")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/>` +
+        `<path d="M8 38 a24 13 0 0 0 48 0" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity=".7"/>` +
+        `<rect x="24" y="25" width="16" height="6" fill="#94a3b8"/><ellipse cx="32" cy="31" rx="8" ry="3.4" fill="#94a3b8"/><ellipse cx="32" cy="25" rx="8" ry="3.6" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".8"/>` +
+        `<circle cx="32" cy="42" r="1.9" fill="${o.on ? "#22c55e" : "#64748b"}"/>` + gl("M10 30 a24 14 0 0 1 14 -9 a22 12 0 0 0 -10 11z") },
+      /* Einstellungen 3.0: Symbole im selben Stil (Übersicht, Module, Darstellung, Sponsor, Sensoren, Sichern, Gerät, Sicherung, Phasen) */
+      gauge: { n: "Übersicht", g: 5, f: (q) => `<defs><linearGradient id="${q("ga")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient><linearGradient id="${q("gb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="#000" opacity=".22"/><circle cx="32" cy="34" r="22" fill="url(#${q("gb")})"/><path d="M14 38a18 18 0 0 1 36 0" fill="none" stroke="#1e293b" stroke-width="6"/><path d="M14 38a18 18 0 0 1 9-15.6" fill="none" stroke="#f87171" stroke-width="6"/><path d="M23 22.4a18 18 0 0 1 18 0" fill="none" stroke="#fbbf24" stroke-width="6"/><path d="M41 22.4A18 18 0 0 1 50 38" fill="none" stroke="#4ade80" stroke-width="6"/><path d="M32 38 44 26" stroke="url(#${q("ga")})" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="38" r="4.5" fill="#e2e8f0"/><path d="M16 22a20 20 0 0 1 14-8" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+      palette: { n: "Darstellung", g: 5, f: (q) => `<defs><linearGradient id="${q("pa")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde7c8"/><stop offset="0.6" stop-color="#e8b87a"/><stop offset="1" stop-color="#a8723a"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="#000" opacity=".22"/><path d="M32 8C18 8 8 18 8 31c0 12 9 21 20 21 4 0 6-2 6-5 0-4-3-4-3-8 0-3 2-5 6-5h7c7 0 12-5 12-11C56 15 45 8 32 8z" fill="url(#${q("pa")})"/><circle cx="20" cy="30" r="5" fill="#ef4444"/><circle cx="25" cy="18.5" r="5" fill="#f59e0b"/><circle cx="37" cy="16" r="5" fill="#22c55e"/><circle cx="47" cy="23" r="5" fill="#3b82f6"/><circle cx="20" cy="41" r="4" fill="#a855f7"/><path d="M14 20c3-6 9-10 17-10" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      sensor: { n: "Sensor", g: 5, f: (q) => `<defs><linearGradient id="${q("se")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient><linearGradient id="${q("sg")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="16" ry="3.2" fill="#000" opacity=".22"/><rect x="20" y="20" width="24" height="32" rx="7" fill="url(#${q("se")})"/><circle cx="32" cy="32" r="5" fill="url(#${q("sg")})"/><rect x="26" y="42" width="12" height="3" rx="1.5" fill="#94a3b8"/><g fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"><path d="M14 18a24 24 0 0 0 0 28" opacity=".55"/><path d="M50 18a24 24 0 0 1 0 28" opacity=".55"/><path d="M20 10a32 32 0 0 1 24 0" opacity=".9"/></g><rect x="22" y="22" width="8" height="12" rx="3" fill="#fff" opacity=".6"/>` },
+      backup: { n: "Sichern", g: 5, f: (q) => `<defs><linearGradient id="${q("bc")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient><linearGradient id="${q("bd")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><path d="M18 36h-2a10 10 0 0 1-1-20 15 15 0 0 1 28.5-3.5A11 11 0 0 1 48 36h-2" fill="url(#${q("bc")})"/><rect x="16" y="34" width="32" height="20" rx="5" fill="url(#${q("bd")})"/><rect x="20" y="39" width="18" height="3" rx="1.5" fill="#94a3b8"/><circle cx="42" cy="40.5" r="2" fill="#4ade80"/><rect x="20" y="46" width="24" height="3" rx="1.5" fill="#475569"/><path d="M32 30V18m-5 5 5-5 5 5" stroke="#1d4ed8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 18a12 12 0 0 1 10-6" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      fuse: { n: "Sicherung", g: 5, f: (q) => `<defs><linearGradient id="${q("fu")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="${q("fk")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="14" ry="3.2" fill="#000" opacity=".22"/><rect x="22" y="6" width="20" height="9" rx="2.5" fill="url(#${q("fu")})"/><rect x="22" y="47" width="20" height="9" rx="2.5" fill="url(#${q("fu")})"/><rect x="20" y="14" width="24" height="34" rx="6" fill="url(#${q("fk")})" stroke="#b45309" stroke-width="1.5"/><path d="M28 22h8l-6 8h7l-9 11 3-8h-6z" fill="#7c2d12"/><rect x="23" y="17" width="6" height="26" rx="3" fill="#fff" opacity=".45"/>` },
+      phases: { n: "Phasen", g: 5, f: (q) => `<defs><linearGradient id="${q("ph")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="21" ry="3.2" fill="#000" opacity=".22"/><rect x="8" y="10" width="48" height="44" rx="10" fill="url(#${q("ph")})"/><g fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M13 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0" stroke="#f87171"/><path d="M13 33c4-8 8-8 12 0s8 8 12 0 8-8 12 0" stroke="#fbbf24"/><path d="M13 42c4-8 8-8 12 0s8 8 12 0 8-8 12 0" stroke="#60a5fa"/></g><path d="M12 14h40" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>` },
+      more: { n: "Weitere", g: 5, f: (q) => `<defs><linearGradient id="${q("mo")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="#000" opacity=".22"/><circle cx="16" cy="32" r="7" fill="url(#${q("mo")})"/><circle cx="32" cy="32" r="7" fill="url(#${q("mo")})"/><circle cx="48" cy="32" r="7" fill="url(#${q("mo")})"/>` },
+      people: { n: "Personen", g: 4, f: (q) => lg(q("a"), M.teal, 0, 0, 1, 1) + lg(q("b"), [[0, "#a5b4fc"], [1, "#4f46e5"]], 0, 0, 1, 1) + lg(q("s"), [[0, "#fde7cf"], [1, "#e6b18a"]]) + sh(25) +
+        `<path d="M29 57 C30 45 35 39 44 39 S58 45 59 57z" fill="url(#${q("b")})"/><circle cx="44" cy="28" r="8" fill="url(#${q("s")})"/><path d="M36 27 C36 20 40 18.5 44 18.5 S52 20 52 27 C50 23.5 47 23 44 24.5 C41 23 38 23.5 36 27z" fill="#3f2a17"/>` +
+        `<path d="M5 58 C6 45 13 38.5 23 38.5 S40 45 41 58z" fill="url(#${q("a")})"/><circle cx="23" cy="25.5" r="9.5" fill="url(#${q("s")})"/><path d="M13.5 25 C13 16.5 18.5 14 23 14 S33 16.5 32.5 25 C30 20.5 26 20 23 21.6 C20 20 16 20.5 13.5 25z" fill="#5b3a1f"/>` +
+        gl("M8 52 C9 46 13 42 18 41 C14 44 11 48 10 54z") },
+      copy: { n: "Kopieren", g: 5, f: (q) => `<defs><linearGradient id="${q("ca")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient><linearGradient id="${q("cw")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef2f6"/><stop offset="1" stop-color="#c9d3de"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="var(--gx-sh,#000)" opacity=".22"/><rect x="24" y="6" width="28" height="36" rx="5" fill="url(#${q("ca")})"/><rect x="12" y="18" width="28" height="38" rx="5" fill="url(#${q("cw")})" stroke="var(--gx-rim,#94a3b8)" stroke-opacity=".55"/><g stroke-width="3" stroke-linecap="round"><path d="M18 28h16" stroke="#60a5fa"/><path d="M18 35h12M18 42h16M18 49h9" stroke="#cbd5e1"/></g><path d="M15 22v10" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>` }
+    };
   } /* wie GS_COL in Modul 4 */
   _gxRing(k, mix = {}, s = 72, o = {}) {
     const r = 29, C = 2 * Math.PI * r, tot = this.constructor.GX_SRC.reduce((a, [id]) => a + (Number(mix[id]) || 0), 0) || 1;
@@ -5516,7 +5800,7 @@ CSS_N2H = `
   }
   _mrOnBtn() { return !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
-    return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
+    return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodoJetzt() ? `<i class="sdot">${this._stoTodoJetzt()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
   }
   /* Favorit k um d Plätze verschieben und merken */
   _mrMove(k, d) {
@@ -8435,6 +8719,8 @@ CSS_N2H = `
     if (r) { apply(r); return; }
     this._hass.callWS({ type: "fenster_heizung/get_modules" }).then(apply).catch(() => {});
   }
+  /* Ist dieses Modul gerade zu sehen? Im Tablet-Modus zählt die Tablet-Ansicht (auch das Ruhebild). */
+  _mdSees(id) { return this._tmOn && this._tmOn() ? !!this._tmSleep || this._tmV() === id : this._mdActive() === id; }
   _mdActiveSet(id) { const s = this._mdState(); if (this._mrNote) { this._mrNote(s.active, id); this._mrAllOpen = false; this._mrCard = null; this._mrBell = false; this._mrInfo = false; this._mrMore = false; } s.active = id; this._loOpen = false; try { swLS.setItem("fh_mod_active", id); } catch (_) { /* Speicher gesperrt */ } }
   _stDone(id) {
     if (id === "fh") { const n = this._collect().length; return n ? n + (n === 1 ? " Raum" : " Räume") : ""; }
@@ -8998,6 +9284,8 @@ CSS_N2H = `
   }
   /* Ist eine Wallbox eingerichtet? go-e: IP-Adresse · andere Wallbox über Home Assistant: Schalter oder Ladestrom */
   _wbOn(c) { c = c || this._wb(); const w = c.wbx || {}; return w.kind === "ha" ? !!((w.ent || {}).switch || (w.ent || {}).current) : !!c.ip; }
+  _wbHa(c) { c = c || this._wb(); return (c.wbx || {}).kind === "ha"; }
+  _wbKeba(c) { c = c || this._wb(); return (c.wbx || {}).kind === "keba"; }
   /* Wallbox ohne go-e-Karten (Home Assistant oder KEBA): Fahrzeug fest zuordnen, Phasen fest */
   _wbNoCard(c) { return this._wbHa(c) || this._wbKeba(c); }
   _wbName() { const s = this._wbSnap(), c = s.cfg, i = s.info || {}; return this._wbHa(c) ? (c.wbx.name || i.type || "Wallbox") : this._wbKeba(c) ? (c.wbx.name || i.type || "KEBA KeContact") : (i.name || i.type || "go-e Charger"); }
@@ -9016,6 +9304,37 @@ CSS_N2H = `
   /* ===== Store: Katalog aller Dienste, Startseite (A) und Detailseite (C) ===== */
   _sto0() { return this._sto || (this._sto = { q: "", c: "all" }); }
   _stoCfg() { const t = (this._cfg && this._cfg.layout && this._cfg.layout.store) || {}; return { icon: t.icon !== false, tab: t.tab !== false }; }
+  /* ===== Herstellerprofile für Heizkörperthermostate ===== */
+  _hsProfiles() {
+    const Z = "Zigbee-Integration (ZHA oder Zigbee2MQTT) einrichten und das Thermostat anlernen";
+    const T3 = "In den Raumeinstellungen unter „Fenster & Thermostate“ das Thermostat auswählen, das Profil wird automatisch erkannt";
+    return {
+      tado: { n: "tado°", sub: "Thermostate · Cloud", c: "#f97316", d: "tado", conn: "Cloud", src: "Offiziell", desc: "Heizkörper- und Raumthermostate über die tado-Cloud, mit Zeitplan aus der tado-App.",
+        feats: ["Heizung beim Lüften ausschalten und danach auf den Zeitplan zurück", "Zeitplan der tado-App bleibt erhalten", "Zieltemperatur und Heizstatus im Dashboard"],
+        quirks: [["Zurück zum Zeitplan", "Eine geänderte Temperatur wirkt bei tado als manuelle Übersteuerung. Nach dem Lüften wird deshalb die Automatik erneut gesetzt, damit wieder der Zeitplan gilt."], ["Echtes Aus", "Beim Lüften wird das Thermostat ausgeschaltet, nicht nur abgesenkt."], ["Eigene Fensterfunktion", "tado erkennt offene Fenster teils selbst. Wenn du Fenstersensoren nutzt, ist es sinnvoll, diese Funktion in der tado-App auszuschalten, damit sich beides nicht in die Quere kommt."], ["Zeitlich begrenzt ändern", "Die tado-Aktion „Climate-Timer“ setzt eine Temperatur für eine Dauer, danach gilt wieder der Zeitplan."], ["Cloud", "Befehle laufen über die tado-Cloud und können einige Sekunden brauchen. Die Verzögerung für „Fenster offen“ nicht zu kurz wählen."]],
+        steps: ["Unten „Einrichten“ tippen, Home Assistant öffnet die tado-Einrichtung", "Mit dem tado-Konto anmelden", T3], note: "" },
+      hmip: { n: "Homematic IP", sub: "Thermostate · Access Point", c: "#0ea5e9", d: "homematicip_cloud", conn: "Cloud", src: "Offiziell", desc: "Heizkörperthermostate (z. B. HmIP-eTRV) über den Homematic-IP-Access-Point.",
+        feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück auf Automatik", "Zeitprofile des Geräts bleiben erhalten", "Boost und Normal als Voreinstellung nutzbar"],
+        quirks: [["Kein echtes Aus", "Die Thermostate kennen nur Automatik und Manuell. „Ausschalten“ setzt darum die kleinste Temperatur des Geräts (meist um 5 °C)."], ["Zurück zum Zeitplan", "Nach dem Lüften wird die Automatik erneut gesetzt, statt die alte Temperatur als manuelle Einstellung zu setzen."], ["Verknüpfung im Gerät", "Mit einem Homematic-IP-Fensterkontakt kann das Thermostat selbst absenken. Nutze entweder die Verknüpfung in der Homematic-IP-App oder Strom & Wärme, nicht beides für dasselbe Fenster."], ["Funk-Begrenzung", "Homematic IP darf nur begrenzt oft senden (Duty Cycle). Viele Befehle in kurzer Zeit werden verzögert."]],
+        steps: ["Unten „Einrichten“ tippen und die Homematic-IP-Integration hinzufügen", "Am Access Point die Taste drücken, wenn Home Assistant danach fragt", T3], note: "" },
+      fritz: { n: "AVM FRITZ!DECT", sub: "Thermostate · FRITZ!Box", c: "#ef4444", d: "fritzbox", conn: "Lokal", src: "Offiziell", desc: "FRITZ!DECT 301 und 302 sowie Comet DECT an der FRITZ!Box, ohne Cloud.",
+        feats: ["Heizung beim Lüften ausschalten und danach zurück", "Läuft lokal über die FRITZ!Box", "Komfort- und Spar-Temperatur als Voreinstellung"],
+        quirks: [["Eigene Fenstererkennung", "FRITZ!DECT-Thermostate erkennen einen Temperatursturz selbst als offenes Fenster. Das kann mit den Fenstersensoren zusammenfallen, schadet aber nicht."], ["Aus möglich", "Das Thermostat lässt sich ausschalten. Die FRITZ!Box setzt dafür den Aus-Wert des Geräts."], ["Zurück zum Zeitplan", "Falls das Thermostat im Automatikbetrieb lief, wird die Automatik nach dem Lüften erneut gesetzt."], ["Aktualität", "Die Werte kommen von der FRITZ!Box und können einige Sekunden alt sein."]],
+        steps: ["Unten „Einrichten“ tippen, Home Assistant sucht die FRITZ!Box", "Einen FRITZ!Box-Benutzer mit Berechtigung für Smart Home verwenden", T3], note: "" },
+      shelly: { n: "Shelly TRV", sub: "Thermostate · lokal", c: "#2563eb", d: "shelly", conn: "Lokal", src: "Offiziell", desc: "Shelly-Heizkörperthermostate, direkt im Heimnetz.",
+        feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück", "Ventilstellung im Blick", "Optional mit externem Raumfühler"],
+        quirks: [["Kein echtes Aus", "Das Gerät hat keinen eigenen Aus-Zustand. „Ausschalten“ bedeutet die kleinste Temperatur (meist 4 °C)."], ["Verzögerte Werte", "Bei Batteriegeräten kommen Werte und Befehle teils erst nach einigen Minuten an. Die Verzögerung für „Fenster offen“ nicht zu kurz wählen."], ["Externer Fühler", "Mit einem externen Raumfühler misst das Thermostat nicht mehr direkt am Heizkörper und regelt genauer."]],
+        steps: ["Unten „Einrichten“ tippen und die Shelly-Integration hinzufügen", "Thermostat im selben Netz (BLU TRV über ein Shelly-Gateway)", T3], note: "" },
+      aqara: { n: "Aqara E1", sub: "Thermostat · Zigbee", c: "#14b8a6", d: "zha", conn: "Lokal", src: "Zigbee", desc: "Aqara Radiator Thermostat E1 über Zigbee (ZHA oder Zigbee2MQTT).",
+        feats: ["Heizung beim Lüften ausschalten und danach zurück", "Temperaturbereich 5 bis 30 °C", "Läuft lokal, ohne Cloud"],
+        quirks: [["Echtes Aus", "Das Thermostat kennt Aus und Heizen. Beim Lüften wird es ausgeschaltet."], ["Eigene Fenstererkennung", "Die eingebaute Fenstererkennung kann zusätzlich eingreifen. Mit Fenstersensoren in Strom & Wärme ist es sinnvoll, sie im Gerät auszuschalten."], ["Kalibrieren", "Nach dem Einbau einmal kalibrieren, damit das Ventil sauber fährt."], ["Kindersicherung", "Ist sie an, sind die Tasten am Gerät gesperrt, die Steuerung über Home Assistant geht weiter."]],
+        steps: [Z, "Zum Anlernen den Mittelring etwa 10 Sekunden gedrückt halten", T3], note: "" },
+      danfoss: { n: "Danfoss Ally", sub: "Thermostat · Zigbee", c: "#dc2626", d: "zha", conn: "Lokal", src: "Zigbee", desc: "Danfoss Ally Heizkörperthermostat über Zigbee (ZHA oder Zigbee2MQTT).",
+        feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück", "Temperaturbereich 5 bis 35 °C", "Läuft lokal, ohne Cloud"],
+        quirks: [["Kein echtes Aus", "Das Thermostat kennt nur Heizen. „Ausschalten“ setzt darum die kleinste Temperatur (5 °C)."], ["Eigene Fensterfunktion", "Das Thermostat kann ein offenes Fenster selbst erkennen. Mit Fenstersensoren in Strom & Wärme ist es sinnvoll, diese Funktion im Gerät auszuschalten."], ["Heizkörper verdeckt", "Ist der Heizkörper verdeckt (Vorhang, Möbel), den Raumfühler-Modus einstellen, sonst misst das Thermostat zu warm."], ["Externer Raumfühler", "Ein externer Fühler muss regelmäßig neu gemeldet werden, sonst fällt das Thermostat auf den eigenen Fühler zurück."]],
+        steps: [Z, "Heizkörper-Einbau mit dem mitgelieferten Adapter, danach Anpassungslauf abwarten", T3], note: "" },
+    };
+  }
   _hsOf(eid) {
     const H = this._hass, e = (H.entities || {})[eid]; if (!e) return null;
     const pl = String(e.platform || "").toLowerCase(), dev = e.device_id && H.devices ? H.devices[e.device_id] : null, man = String((dev && dev.manufacturer) || "").toLowerCase(), mod = String((dev && dev.model) || "").toLowerCase();
@@ -9028,6 +9347,56 @@ CSS_N2H = `
   _hsRoomNote(list) {
     const P = this._hsProfiles(), ids = [...new Set((list || []).map((e) => this._hsOf(e)).filter(Boolean))]; if (!ids.length) return "";
     return ids.map((id) => { const x = P[id]; return `<details class="ohint hsn"><summary><span class="hsd" style="background:${x.c}"></span>${esc(x.n)} erkannt · Besonderheiten (${x.quirks.length})</summary><ul class="stoul">${x.quirks.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join("")}</ul></details>`; }).join("");
+  }
+  _stoCat() {
+    const H = this._hass, E = H.entities || {}, S = H.states, ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
+    const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), det = this._sfList(), out = [];
+    const X = { xsense: ["Cloud", "Community"], zha: ["Lokal", "Offiziell"], mqtt: ["Lokal", "Offiziell"], homematicip_cloud: ["Cloud", "Offiziell"], fritzbox: ["Lokal", "Offiziell"], zwave_js: ["Lokal", "Offiziell"], matter: ["Lokal", "Offiziell"], tuya: ["Cloud", "Offiziell"], ecowitt: ["Lokal", "Offiziell"], tempest: ["Lokal", "Offiziell"], met: ["Cloud", "Offiziell"], dwd_weather_warnings: ["Cloud", "Offiziell"], nina: ["Cloud", "Offiziell"], meteoalarm: ["Cloud", "Offiziell"] };
+    const goeOn = !!c.ip && !this._wbNoCard(c), haOn = this._wbHa(c) && this._wbOn(c), kbOn = this._wbKeba(c) && !!c.ip;
+    out.push({ id: "goe", n: "go-e Charger", sub: "Wallbox", cat: "auto", c: "#0ea5e9", i: "energy", mid: "ev", mods: ["Modul 8"], on: goeOn, bad: goeOn && !wb.ok, top: 1, act: "iggoe", conn: "Lokal", src: "Direkt",
+      st: goeOn ? (wb.ok ? `${(wb.info && wb.info.type) || "go-e Charger"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "Wallbox direkt im Heimnetz lesen und steuern, ohne Cloud.",
+      feats: ["Laden nach Sonne, Strompreis und Abfahrtszeit planen", "Status, Leistung und Ladestand direkt sehen", "Läuft lokal im Heimnetz, ohne Cloud"],
+      steps: ["In der go-e-App: Einstellungen → Verbindung → API-Einstellungen → „Zugriff auf lokale HTTP API“ einschalten", "Dem go-e im Router eine feste IP-Adresse geben", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Die lokale API v2 gibt es nur bei neueren Geräten. Der go-e Charger Gemini unterstützt sie." });
+    out.push({ id: "wbha", n: "Andere Wallbox", sub: "Wallbox über Home Assistant", cat: "auto", c: "#14b8a6", i: "energy", mid: "ev", mods: ["Modul 8"], on: haOn, bad: haOn && !wb.ok, top: 1, act: "igwbha", conn: "Lokal", src: "Beta",
+      st: haOn ? `${c.wbx.name || (wb.info && wb.info.type) || "Wallbox"}${wb.ok ? "" : " · " + (wb.error || "keine Antwort")}` : "", desc: "Jede Wallbox mit Home-Assistant-Integration regeln: Easee, Zaptec, Wallbox, KEBA, Alfen, openWB, OCPP und weitere.",
+      feats: ["Laden mit Sonne, nach Preis und Abfahrtszeit wie bei der go-e", "Integration wird gesucht, Entitäten werden vorgeschlagen", "Ohne Kartenleser: Fahrzeug fest zuordnen"],
+      steps: ["Die Integration deiner Wallbox in Home Assistant einrichten (Geräte & Dienste)", "Hier „Einrichten“ tippen und die gefundene Wallbox wählen", "Vorschläge prüfen: Schalter „Laden an/aus“ und Ladestrom sind wichtig", "Testen und speichern, dann in Modul 8 die Laderegelung einschalten"], note: "Beta: Wie schnell eine Wallbox reagiert, hängt von ihrer Integration ab. Nach jedem Befehl wartet die Regelung bis zu 90 Sekunden auf die Rückmeldung." });
+    out.push({ id: "keba", n: "KEBA KeContact", sub: "Wallbox · auch SolarEdge, BMW, Audi", cat: "auto", c: "#e11d48", i: "energy", mid: "ev", mods: ["Modul 8"], on: kbOn, bad: kbOn && !wb.ok, top: 1, act: "igkeba", conn: "Lokal", src: "Beta",
+      st: kbOn ? (wb.ok ? `${(wb.info && wb.info.type) || "KEBA"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "KEBA P20/P30 direkt im Heimnetz lesen und steuern, ohne Cloud. Gilt auch für Keba-Wallboxen unter anderem Namen (SolarEdge EV Charger, BMW, Audi, Porsche).",
+      feats: ["Freigabe und Ladestrom direkt an der Wallbox", "Laden mit Sonne, nach Preis, Abfahrtszeit, Preissperre und Hausanschluss-Schutz", "Gesperrte Wallbox erkennen und mit einem Tipp freigeben"],
+      steps: ["An der KEBA den DIP-Schalter 1.3 auf ON stellen (UDP-Schnittstelle) – nur durch eine Elektrofachkraft, Wallbox dazu stromlos schalten", "Der KEBA im Router eine feste IP-Adresse geben", "Die Home-Assistant-Integration „KEBA KeContact“ entfernen, falls vorhanden – beide brauchen denselben Port 7090 – und Home Assistant neu starten", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Beta: Nur ein System darf die KEBA steuern. Regelt zusätzlich z. B. die SolarEdge-App, evcc oder eine Automation, geben sich beide gegensätzliche Befehle." });
+    out.push({ id: "tibber", n: "Tibber", sub: "Stromtarif", cat: "tarif", c: "#6366f1", i: "energy", mid: "ev", mods: ["Modul 8"], on: !!T.connected, top: 1, act: "igtb", conn: "Cloud", src: "Offiziell",
+      st: T.connected ? `${T.home || "Zuhause"}${T.price_now != null ? " · jetzt " + num(T.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Stundenpreise direkt von Tibber, ohne zusätzliche Integration.",
+      feats: ["Strompreise von heute und morgen (ab etwa 13 Uhr)", "Ladeplanung in Modul 8 zur günstigsten Zeit", "Preise als Stunde, Viertelstunde oder Preisstufe"],
+      steps: ["Auf developer.tibber.com anmelden und einen Zugriffstoken erstellen", "Hier „Einrichten“ tippen und den Token eintragen", "Verbindung testen und speichern"], note: "Der Token wird nur in Home Assistant gespeichert und nur an api.tibber.com gesendet. Es werden nur Strompreise abgerufen." });
+    const W = { warn: ["Amtliche Warnungen mit Stufe 1 bis 4 in Modul 9", "Meldung aufs Handy und Aktionen bei Warnung"], weather: ["Wetter und Vorhersage für Modul 9 und die Kopfkarte", "Vorwarnung aus der Stundenvorhersage"], station: ["Wind, Regen und Temperatur direkt vor Ort", "Genauer als eine Vorhersage für Sturmwarnungen"] };
+    const WL = { warn: "Warnungen", weather: "Wetter", station: "Wetterstation" };
+    for (const x of this._igWxCatalog()) { const n = byDom(x.d).length, cx = X[x.d] || ["Cloud", "Offiziell"];
+      out.push({ id: x.d, d: x.d, n: x.n, sub: WL[x.k], cat: "wetter", c: x.c, i: x.i, mid: "wx", mods: ["Modul 9"], on: n > 0, top: x.top, conn: cx[0], src: cx[1], st: n ? `${n} ${n === 1 ? "Entität" : "Entitäten"} · genutzt von Modul 9` : "", desc: x.t, feats: W[x.k],
+        steps: ["Unten „Einrichten“ tippen, Home Assistant öffnet die Einrichtung", "Dienst hinzufügen und die Angaben eintragen", "Modul 9 erkennt ihn automatisch. Bei mehreren Quellen wählst du die Zuordnung unter Einstellungen → Modul 9"], note: "" }); }
+    const anyX = ids.some((k) => (E[k] || {}).platform === "xsense");
+    for (const x of this._igSfCatalog()) { const n = det.filter((y) => (y.src || (E[y.id] || {}).platform) === x.d).length, up = n > 0 || (x.d === "xsense" && anyX), cx = X[x.d] || ["Cloud", "Offiziell"], isx = x.d === "xsense";
+      out.push({ id: x.d, d: x.d, n: x.n, sub: "Melder", cat: "sicherheit", c: x.c, i: x.i, mid: "sf", mods: ["Modul 11"], on: up, top: x.top, feat: isx, hacs: x.hacs, conn: cx[0], src: cx[1], st: up ? (n ? `${n} Melder · genutzt von Modul 11` : "Verbunden, aber noch ohne Melder") : "", desc: x.t,
+        feats: ["Alarm aufs Handy und Aktionen (Licht, Ventil, Sirene)", "Batteriestand und Erreichbarkeit im Blick", "Erinnerung an die regelmäßige Prüfung"],
+        steps: isx ? ["Community-Integration im Marketplace (Einstellungen → Marketplace → „Über Link hinzufügen“, bis Home Assistant 2026.10: HACS → Benutzerdefinierte Repositories) hinzufügen, die Adresse steht hinter „Anleitung“", "Home Assistant neu starten und unter Geräte & Dienste „X-Sense“ hinzufügen, besser mit einem zweiten Konto, mit dem du nur die Melder teilst", "Fertig: Die Melder erscheinen in Modul 11, mit Batterie und, wenn vorhanden, Testknopf"] : ["Unten „Einrichten“ tippen und den Dienst in Home Assistant hinzufügen", "Melder anlernen", "Modul 11 erkennt alle Melder (Rauch, CO, Gas, Wasser, Hitze) automatisch"],
+        note: isx ? "Inoffiziell und cloud-basiert, von der Community gepflegt. Nach Home-Assistant-Updates kann sie kurz ausfallen. Die Melder selbst alarmieren auch ohne Home Assistant weiter." : "" }); }
+    const hp = this._hsProfiles(), cnt = {}; ids.filter((k) => k.startsWith("climate.")).forEach((k) => { const id = this._hsOf(k); if (id) cnt[id] = (cnt[id] || 0) + 1; });
+    for (const id of Object.keys(hp)) { const x = hp[id], n = cnt[id] || 0;
+      out.push({ id: "hs_" + id, d: x.d, n: x.n, sub: x.sub, cat: "heizung", c: x.c, i: "thermo", mid: "fh", mods: ["Modul 1"], on: n > 0, top: 1, nodot: 1, conn: x.conn, src: x.src, st: n ? `${n} ${n === 1 ? "Thermostat" : "Thermostate"} in Home Assistant gefunden` : "", desc: x.desc, feats: x.feats, quirks: x.quirks, steps: x.steps, note: x.note }); }
+    if (this._muOn()) { const n = ids.filter((k) => (E[k] || {}).platform === "waste_collection_schedule").length;
+      out.push({ id: "wcs", d: "waste_collection_schedule", n: "Abfallkalender", sub: "waste_collection_schedule", cat: "haus", c: "#16a34a", i: "trash", mid: "mu", mods: ["Modul 17"], on: n > 0, top: 1, hacs: "https://github.com/mampfes/hacs_waste_collection_schedule", conn: "Cloud", src: "Community", st: n ? `${n} ${n === 1 ? "Entität" : "Entitäten"} · genutzt von Modul 17` : "",
+        desc: "Holt die Abholtermine deines Entsorgers in einen Kalender von Home Assistant. Dafür gibt es Hunderte Anbieter.",
+        feats: ["Termine für Restmüll, Bio, Papier und Gelben Sack als Kalender", "Modul 17 zeigt sie an und erinnert am Vorabend", "Kennt viele Entsorger in Deutschland, Österreich und der Schweiz"],
+        steps: ["Community-Integration im Marketplace (Einstellungen → Marketplace → „Über Link hinzufügen“, bis Home Assistant 2026.10: HACS → Benutzerdefinierte Repositories) hinzufügen, die Adresse steht hinter „Anleitung“", "Home Assistant neu starten und unter Geräte & Dienste „Waste Collection Schedule“ hinzufügen, dann den Entsorger wählen", "Fertig: Der Kalender erscheint automatisch in Modul 17, oder du wählst ihn in den Einstellungen des Moduls"],
+        note: "Inoffiziell, von der Community gepflegt. Der Eintrag erscheint nur, solange das Lab „Müllabfuhr“ eingeschaltet ist. Ausgeschaltet verschwindet er hier wieder, die Integration selbst bleibt in Home Assistant, bis du sie dort entfernst." }); }
+    out.forEach((x) => { x.tag = x.src === "Community" ? "Inoffiziell" : x.conn === "Cloud" ? "Konto nötig" : "In HA einrichten"; });
+    return out;
+  }
+  _stoTodo() {
+    if (!this._hass || !this._admin()) return 0;
+    if (this._stoT && Date.now() - this._stoT.ts < 4000) return this._stoT.n;
+    let n = 0; try { const ml = this._mdList().map((m) => m.id); n = this._stoCat().filter((x) => !x.on && x.top && !x.nodot && ml.includes(x.mid)).length; } catch (_) { /* egal */ }
+    this._stoT = { ts: Date.now(), n }; return n;
   }
   _stoCard(x) {
     return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stot"><span class="stoi" style="background:${x.c}">${ic(x.i, 24)}</span><span class="ston"><b>${esc(x.n)}</b><small>${esc(x.sub)} · ${esc(x.mods.join(", "))}</small></span></span><span class="stod">${esc(x.on ? x.st : x.desc)}</span><span class="stof">${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span><em>Ansehen</em>` : `<span class="stos wn">${esc(x.tag)}</span><em class="pri">Einrichten</em>`}</span></button>`;
@@ -9102,6 +9471,22 @@ CSS_N2H = `
   }
   /* Integrationen für Wetter und Warnungen: Dienste mit Status. Eingerichtete Dienste nutzt Modul 9 automatisch (Zuordnung nur bei mehreren). */
   _wxOffAny() { const E = this._hass.entities || {}; return Object.keys(this._hass.states).some((k) => ["dwd_weather_warnings", "nina", "meteoalarm"].includes((E[k] || {}).platform)); }
+  _igWxCatalog() {
+    return [
+      { d: "dwd_weather_warnings", n: "Deutscher Wetterdienst (DWD)", t: "Amtliche Unwetterwarnungen für deinen Landkreis", k: "warn", c: "#ef4444", i: "shield", top: 1 },
+      { d: "nina", n: "NINA Bevölkerungsschutz", t: "Warnungen von Bund und Ländern (Unwetter, Hochwasser, Gefahren)", k: "warn", c: "#f97316", i: "alert", top: 1 },
+      { d: "meteoalarm", n: "MeteoAlarm", t: "Europäische Wetterwarnungen", k: "warn", c: "#eab308", i: "shield" },
+      { d: "met", n: "Met.no", t: "Wetter und Vorhersage, kostenlos und ohne Anmeldung", k: "weather", c: "#0ea5e9", i: "cloud", top: 1 },
+      { d: "openweathermap", n: "OpenWeatherMap", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
+      { d: "open_meteo", n: "Open-Meteo", t: "Wetter und Stundenvorhersage, kostenlos", k: "weather", c: "#0ea5e9", i: "cloud" },
+      { d: "accuweather", n: "AccuWeather", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
+      { d: "pirateweather", n: "Pirate Weather", t: "Wetter und Stundenvorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
+      { d: "tomorrowio", n: "Tomorrow.io", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
+      { d: "ecowitt", n: "Ecowitt", t: "Eigene Wetterstation: Wind, Regen, Temperatur vor Ort", k: "station", c: "#64748b", i: "fan" },
+      { d: "netatmo", n: "Netatmo", t: "Eigene Wetterstation: Temperatur, Regen, Wind", k: "station", c: "#64748b", i: "fan" },
+      { d: "tempest", n: "WeatherFlow Tempest", t: "Eigene Wetterstation: Wind, Regen, Blitze", k: "station", c: "#64748b", i: "fan" },
+    ];
+  }
   /* Zuordnung der Wetter-Quellen: gehört zu Modul 9 und steht in dessen Einstellungen */
   _wxsAssign() {
     this._wxsLoad(); const H = this._hass, S = H.states, E = H.entities || {}, adm = this._admin(), W = this._wxs().cfg, L = this._wxCfg();
@@ -9125,6 +9510,18 @@ CSS_N2H = `
       ${sel("thermo", "Außentemperatur", "wxsselout", opt(tmp, L.outdoor && S[L.outdoor] ? L.outdoor : "", "Automatisch (aus der Wetter-Entität)", (id) => `${nm(id)} · ${esc(S[id].state)} ${esc(un(id))}`), !tmp.length)}
       ${sel("shield", "Amtliche Warnung", "wxsseloff", `<option value="" ${W.official.on && !W.official.ent ? "selected" : ""}>${off[0] ? "Automatisch (" + esc((S[off[0]].attributes || {}).friendly_name || off[0]) + ")" : "Keine gefunden"}</option>${off.map((id) => `<option value="${esc(id)}" ${W.official.on && W.official.ent === id ? "selected" : ""}>${nm(id)}</option>`).join("")}<option value="__off" ${W.official.on ? "" : "selected"}>Nicht verwenden</option>`, !off.length)}`;
   }
+  _igSfCatalog() {
+    return [
+      { d: "xsense", n: "X-Sense", t: "Rauch-, CO-, Hitze- und Wassermelder über die X-Sense-Basisstation. Inoffizielle Community-Integration (Marketplace), nutzt die X-Sense-Cloud.", c: "#e11d48", i: "flame", top: 1, hacs: "https://github.com/Jarnsen/ha-xsense-component_test" },
+      { d: "zha", n: "Zigbee (ZHA)", t: "Zigbee-Melder direkt über Home Assistant, ohne Cloud", c: "#f59e0b", i: "shield", top: 1 },
+      { d: "mqtt", n: "Zigbee2MQTT / MQTT", t: "Melder über Zigbee2MQTT oder MQTT-Bridges", c: "#a855f7", i: "shield", top: 1 },
+      { d: "homematicip_cloud", n: "Homematic IP", t: "Rauch- und Wassermelder von Homematic IP", c: "#0ea5e9", i: "shield", top: 1 },
+      { d: "fritzbox", n: "AVM FRITZ!SmartHome", t: "FRITZ!DECT-Geräte und Melder an der FRITZ!Box", c: "#ef4444", i: "shield" },
+      { d: "zwave_js", n: "Z-Wave JS", t: "Z-Wave-Rauch- und CO-Melder", c: "#14b8a6", i: "shield" },
+      { d: "matter", n: "Matter", t: "Melder über Matter", c: "#64748b", i: "shield" },
+      { d: "tuya", n: "Tuya / Smart Life", t: "Rauch- und Wassermelder von Tuya-Marken, Cloud nötig", c: "#f97316", i: "shield" },
+    ];
+  }
   /* Tibber: Strompreise direkt über die Tibber-Schnittstelle */
   _tbLoad(force) {
     if (!this._hass || this._tbBusy) return;
@@ -9133,6 +9530,7 @@ CSS_N2H = `
     this._hass.callWS({ type: "fenster_heizung/tb_get" }).then((r) => { this._tbD = { d: r || {}, ts: Date.now() }; }).catch(() => { this._tbD = { d: { error: true }, ts: Date.now() }; })
       .finally(() => { this._tbBusy = false; if (this._igOpen || this._wbVisible()) this._render(); });
   }
+  _tb() { return (this._tbD && this._tbD.d) || {}; }
   _tbMini(k) {
     const pr = [20, 19, 17, 15, 14, 14, 15, 18, 24, 30, 33, 31, 27, 22, 18, 16, 16, 18, 24, 28, 25, 21, 19, 18]; // Beispielverlauf
     if (k === "h") return pr.filter((_, i) => i % 4 === 0).map((v, i) => `<rect x="${3 + i * 19.5}" y="${42 - v}" width="16" height="${v}" rx="2" fill="#f59e0b"/>`).join("");
@@ -11111,7 +11509,25 @@ CSS_N2H = `
     else return false;
     return true;
   }
+  /* Gerätestrom: eigene Berechnung im Backend (fenster_heizung/gs_get). Solar, Netz, Batterie kommen aus Modul 3, Preise aus Modul 1. */
+  _gsState() {
+    const s = this._mdState();
+    return s.gs || (s.gs = { devices: [], bat_cost: 0, bat_mode: "auto", forecast: "", notify: [] });
+  }
   _gsReady() { return this._enConfigured(); }
+  _gsLoad(force) {
+    if (!this._hass || this._gsBusy) return;
+    if (!force && this._gsD && Date.now() - this._gsD.ts < 15000) return;
+    this._gsBusy = true;
+    /* Fehlgeschlagen (z. B. Verbindung nach dem Wechsel aus einer anderen App noch nicht wieder da): den letzten Stand behalten,
+       nie durch eine leere Liste ersetzen, und nach 3 s neu versuchen statt erst nach 15 s. */
+    this._hass.callWS({ type: "fenster_heizung/gs_get" }).then((r) => { this._gsD = { ...(r || {}), ts: Date.now() }; this._gsErrN = 0; }).catch(() => {
+      const n = this._gsErrN = (this._gsErrN || 0) + 1, wait = Math.min(15000, 3000 * n);
+      this._gsD = this._gsD && !this._gsD.err ? { ...this._gsD, stale: true, ts: Date.now() - 15000 + wait } : { devices: [], hist: {}, err: true, ts: Date.now() - 15000 + wait };
+      clearTimeout(this._gsRt); this._gsRt = setTimeout(() => { if (this._mdSees("gs")) this._gsLoad(); }, wait + 50);
+    })
+      .finally(() => { this._gsBusy = false; if (this._mdSees("gs") && !this._modal && !this._stOpen) this._render(); });
+  }
   _gsAct(a, b) {
     const G = this._gsState(), k = b.dataset.k, i = +b.dataset.i;
     if (a === "gsset") { this._modal = { type: "gsset" }; this._renderModal(); }
@@ -12467,6 +12883,20 @@ CSS_N2H = `
   _hzAmpOn() { return this._hzHead() !== "simple"; }
   /* Zustand aus den bisherigen Klassen: bad → Warnung, wa → Hinweis, in → Info, mut → aus */
   _hzZ(c) { return { bad: "warn", wa: "hint", in: "info", mut: "off", act: "act", ok: "ok", night: "night" }[c] || "ok"; }
+  _hzHdFor(m) {
+    const K = this.constructor.HZ_HD, L = this._gxLib().L;
+    if (K[m.id]) return K[m.id];
+    if (m.icon === "robot") return "robot";
+    const a = this._gxAlt(m.icon || ""); return a && L[a] ? a : "";
+  }
+  /* Gesamt-Ampel: drei Stufen. Info-Einträge (z. B. Müllabfuhr) lassen die Ampel grün. */
+  _hzLevel(hints) {
+    const warn = hints.filter((h) => h.c === "bad"), hint = hints.filter((h) => h.c === "wa"), info = hints.filter((h) => h.c !== "bad" && h.c !== "wa");
+    const strip = (t) => String(t || "").replace(/<[^>]*>/g, "");
+    if (warn.length) return { z: "warn", t: strip(warn[0].t).replace(/^Warnung: /, "Warnung: "), s: [...warn.slice(1), ...hint].slice(0, 2).map((h) => strip(h.t)).join(" · ") || strip(warn[0].s), n: warn.length + hint.length, info: info.length };
+    if (hint.length) return { z: "hint", t: hint.length === 1 ? "1 Hinweis" : `${hint.length} Hinweise`, s: hint.slice(0, 2).map((h) => strip(h.t)).join(" · "), n: hint.length, info: info.length };
+    return { z: "ok", t: "Alles in Ordnung", s: info.length ? info.slice(0, 2).map((h) => strip(h.t)).join(" · ") : "Keine offenen Hinweise.", n: 0, info: info.length };
+  }
   _hzLookRows(c, sw, chip) {
     return `<div class="lsec" style="margin-top:12px">${ic("palette", 15)}Darstellung</div>
       ${`<div class="vrow"><span>Kachelgröße<small class="mut" style="display:block">S: nur die Zahl. M: Zahl mit Ring oder Mini-Verlauf. L: mit großem Verlauf der letzten 24 Stunden.</small></span><span class="gschs">${chip("hzksize", "s", "S", this._hzKs() === "s")}${chip("hzksize", "m", "M", this._hzKs() === "m")}${chip("hzksize", "l", "L", this._hzKs() === "l")}</span></div>`}
@@ -12482,6 +12912,95 @@ CSS_N2H = `
   _hzKs() { const k = ((this._cfg.layout.start || {}).ksize) || "m"; return ["s", "m", "l"].includes(k) ? k : "m"; }
   _hzBadE(e) { const s = e && this._hass.states[e]; return !s || ["unavailable", "unknown"].includes(s.state); }
   _hzNumE(e) { const s = e && this._hass.states[e]; const v = s ? parseFloat(String(s.state).replace(",", ".")) : NaN; return isFinite(v) ? v : null; }
+  /* Kernzahl je Modul: v (Zahl oder kurzer Text), u (Einheit), l1/l2 (Zeile darunter), z (Zustand), p (Ring 0–1), ent (Verlauf), o (Bild-Optionen) */
+  _hzK(m) {
+    const st = this._hass.states, K = { v: null, u: "", l1: "", l2: "", z: "ok", p: null, ent: "", o: {} };
+    const off = (t) => ({ ...K, v: "–", l1: t, z: "off" });
+    if (m.id === "fh") {
+      const R = this._collect(); if (!R.length) return off("Nicht eingerichtet");
+      const th = R.flatMap((r) => r.thermos || []), dead = th.filter((e) => this._hzBadE(e));
+      const n = this._hzHeatN(), W = this._hzWin(), nw = W.reduce((s, w) => s + w.n, 0), cur = th.map((e) => st[e] && Number((st[e].attributes || {}).current_temperature)).filter((x) => isFinite(x) && x > 0);
+      if (n) { K.v = String(n); K.u = n === 1 ? "heizt" : "heizen"; K.o.on = true; K.z = "act"; }
+      else if (cur.length) { K.v = num(cur.reduce((a, b) => a + b, 0) / cur.length, 1); K.u = "°C"; K.l2 = "Ø Räume"; }
+      else { K.v = String(R.length); K.u = R.length === 1 ? "Raum" : "Räume"; }
+      if (nw) { const w = W.slice().sort((a, b) => a.since - b.since)[0], min = Math.round((Date.now() - w.since) / 60000); K.l1 = `${esc(w.name)}: Fenster offen · ${this._hzSince(new Date(w.since).toISOString())}${W.length > 1 ? ` · +${W.length - 1}` : ""}`; if (min >= 15) K.z = "hint"; else if (K.z === "ok") K.z = "info"; }
+      else K.l1 = "Alle Fenster zu";
+      if (dead.length) { K.z = "warn"; K.l1 = `Thermostat offline: ${esc(this._wzName(dead[0]))}`; }
+      return K;
+    }
+    if (m.id === "ww") {
+      if (!this._wwConfigured()) return off("Nicht eingerichtet");
+      const E = this._mdState().ww.ent || {}; K.ent = E.top || ""; if (this._hzBadE(E.top)) return { ...K, v: "–", u: "", l1: "Fühler offline", z: "warn" };
+      const t = this._hzNumE(E.top), P = this._wwProblems(), b = P.find((p) => p[0] === "bad"), w = P.find((p) => p[0] === "warn"), heat = [E.rod, E.src].some((e) => e && this._wwIsOn(e));
+      K.v = num(t, 0); K.u = "°C"; K.o.t = `${num(t, 0)}°`;
+      if (b) { K.z = "warn"; K.l1 = esc(b[2]); } else if (w) { K.z = "hint"; K.l1 = esc(w[2]); }
+      else if (heat) { K.z = "act"; K.l1 = E.rod && this._wwIsOn(E.rod) ? "Heizstab läuft" : "Wird geheizt"; }
+      else K.l1 = t >= 50 ? "Speicher gut gefüllt" : t >= 42 ? "Speicher gefüllt" : "Speicher kühlt aus";
+      return K;
+    }
+    if (m.id === "en") {
+      const N = this._enOn() ? this._enNow() : null; if (!N) return off("Nicht eingerichtet");
+      const sh = N.house > 0 ? Math.min(100, (N.pv2h + N.b2h) / N.house * 100) : 100;
+      K.v = num(sh, 0); K.u = "%"; K.p = sh / 100; K.l1 = `aus Sonne${N.b2h > 20 ? " & Akku" : ""}`; K.l2 = `PV ${num(N.pv / 1000, 1)} kW`; K.ent = this._enState().ent.pv || "";
+      K.o.on = N.pv > 50; return K;
+    }
+    if (m.id === "gs") {
+      this._gsLoad(); const D = (this._gsD && this._gsD.devices) || (this._gsState().devices || []); if (!D.length) return off("Keine Geräte");
+      const run = D.filter((d) => d.running), today = new Date().toDateString();
+      if (run.length) {
+        const d = run[0], nm = String(d.name || "Gerät"), ri = this._gsRestInfo ? this._gsRestInfo(d) : null;
+        K.v = nm.length > 9 ? nm.slice(0, 6) + "." : nm; K.tx = true; K.z = "act"; K.o.on = true; K.hd = this._gsHd ? this._gsHd(d) : "";
+        K.l1 = `läuft${ri && !ri.learn ? ` · noch ${Math.round(ri.rest / 60)} Min.` : ""}${run.length > 1 ? ` · +${run.length - 1}` : ""}`; if (ri && !ri.learn) K.p = ri.p; return K;
+      }
+      const done = D.filter((d) => d.last && d.last.ts && new Date(d.last.ts).toDateString() === today);
+      K.v = String(D.length); K.u = D.length === 1 ? "Gerät" : "Geräte"; K.l1 = done.length ? `${esc(done[0].name)} fertig ${new Date(done[0].last.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "alle bereit"; return K;
+    }
+    if (m.id === "ev") {
+      const E = this._evStartK(); if (!E) return off("Nicht eingerichtet");
+      K.v = (E.est ? "≈" : "") + num(E.soc, 0); K.u = "%"; K.p = E.soc / 100; K.o.lvl = E.soc; K.l1 = esc(E.l1); if (E.l2) K.l2 = esc(E.l2); if (E.chg) K.z = "act"; return K;
+    }
+    if (m.id === "wx") {
+      const t = this._out().t, Wn = this._hzWarnX().filter((h) => h.mod === "wx"); if (t == null && !Wn.length) return off("Keine Wetterquelle");
+      K.v = t != null ? num(t, 1) : "–"; K.u = t != null ? "°C" : ""; const o = this._out(); K.l1 = Wn.length ? esc(String(Wn.find((h) => h.c === "bad") ? Wn.find((h) => h.c === "bad").t : Wn[0].t).replace(/^(Warnung|Amtliche Warnung|Vorab|Bald|Vorsorge): /, "")) : esc((WX[o.w] || ["", "Keine Warnung"])[1]);
+      if (Wn.length) { K.z = "warn"; K.l2 = Wn[0].s && !/^Draußen/.test(Wn[0].s) ? String(Wn[0].s) : ""; } if (t != null && t <= 0) K.o.frost = true; return K;
+    }
+    if (m.id === "sf") {
+      let T = null; try { T = this._sfStat(); } catch (_) { /* noch nicht geladen */ }
+      if (!T || !T.l.length) return off("Keine Melder");
+      K.v = String(T.l.length); K.u = "Melder";
+      if (T.al.length) { K.z = "warn"; K.o.alarm = true; K.l1 = `Alarm: ${esc(T.al[0].name || "")}`; }
+      else if (T.off.length) { K.z = "warn"; K.l1 = `${T.off.length} offline`; }
+      else if (T.low.length) { K.z = "hint"; K.v = String(T.low.length); K.u = T.low.length === 1 ? "Batterie" : "Batterien"; K.l1 = `${esc(T.low[0].name || "")} schwach${T.low[0].bat != null ? ` · ${num(T.low[0].bat, 0)} %` : ""}`; }
+      else K.l1 = "alle in Ordnung";
+      return K;
+    }
+    if (m.id === "mu") {
+      if (!this._muOn()) return off("Aus"); this._muLoad(); const B = this._hzMu().filter((b) => b.next).sort((a, b) => a.days - b.days); if (!B.length) return off("Keine Termine");
+      const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
+      K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
+    }
+    if (m.id === "gr" && this._grStartK) return this._grStartK(K, off);
+    if (m.id === "li") {
+      if (!this._liOn()) return off("Aus"); const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; if (!L.length) return off("Keine Lampen");
+      K.v = String(n); K.u = "an"; K.p = n / L.length; K.l1 = n ? `von ${L.length} Lampen` : "alles aus"; K.z = n ? "act" : "ok"; K.o.on = n > 0; return K;
+    }
+    if (m.id === "sp") {   /* Zahl statt Satz: sonst lief „Morgen 47,4 kWh“ in großer Schrift über die Kachel */
+      const t = this._spStart(); if (t.v == null) return { ...K, v: null, l1: esc(t.sub), z: this._hzZ(t.c) };
+      return { ...K, v: t.v, u: "kWh", l1: esc(t.l1), p: t.p, z: this._hzZ(t.c), hd: "forecast", o: { on: !t.night } };
+    }
+    if (m.id === "bt") { const s = this._enOn() ? this._soc() : null; if (s == null) return off("Kein Ladestand"); return { ...K, v: num(s, 0), u: "%", p: s / 100, o: { lvl: s }, l1: "Ladestand Akku" }; }
+    if (m.id === "dt") { const T = this._tfStartK({ ...K }); if (T) return T; const p = this._price(); if (!p) return off("Kein Preis"); return { ...K, v: num(p, 1), u: "ct", l1: "pro kWh jetzt" }; }
+    if (m.id === "ef" && this._efxD && this._efxSp() && this._tm2EfNodes().length) {   /* eigene Hausfluss-Daten: Mini-Fluss und Eigenanteil statt „PV“ aus Modul 3 */
+      const E = this._efxKompakt(), pv = E.pv, bat = E.bat, net = E.net, on = (x) => !!x && !x.nd && Math.abs(x.w) > 5, cl = { pv: "#fbbf24", net: net && net.w > 5 ? "#34d399" : "#818cf8", bat: "#a78bfa" };
+      const l = (d, c, x) => `<path d="${d}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"${on(x) ? ` stroke-dasharray="1.5 5"` : ` opacity=".25"`}/>`, dot = (x, y, c, a) => `<circle cx="${x}" cy="${y}" r="6" style="fill:color-mix(in srgb,${c} ${a ? 55 : 18}%,transparent);stroke:${c}" stroke-width="1.8"/>`;
+      const gr = `<svg viewBox="0 0 72 58" width="72" height="58" aria-hidden="true">${pv ? l("M36,22 L36,13", cl.pv, pv) + dot(36, 8, cl.pv, on(pv)) : ""}${net ? l("M27,36 L14,36", cl.net, net) + dot(9, 36, cl.net, on(net)) : ""}${bat ? l("M45,36 L58,36", cl.bat, bat) + dot(63, 36, cl.bat, on(bat)) : ""}<circle cx="36" cy="36" r="11" fill="none" stroke="#2dd4bf" stroke-width="3"/><circle cx="36" cy="36" r="3.2" fill="#2dd4bf"/></svg>`;
+      const l2 = [E.eigen != null ? `${E.eigen} % eigen` : "", E.soc != null ? `Akku ${Math.round(E.soc)} %` : ""].filter(Boolean).join(" · ");
+      return { ...K, v: num(Math.abs(E.hubW) / 1000, 1), u: "kW", l1: "Haus jetzt", l2, gr, o: { on: !!pv && pv.w < -5 } };
+    }
+    if (m.id === "ef") { const N = this._enOn() ? this._enNow() : null; if (!N) return off("Keine Energiedaten"); return { ...K, v: num(N.house / 1000, 1), u: "kW", l1: "Haus jetzt", l2: `PV ${num(N.pv / 1000, 1)} kW`, o: { on: N.pv > 50 } }; }
+    if (m.addon) { const t = this._adTile(m); return { ...K, v: null, l1: t.sub, z: this._hzZ(t.c) }; }
+    return off(modSt(m) && STG[modSt(m)] ? STG[modSt(m)].t : "");
+  }
   /* Verlauf der letzten 24 Stunden aus der HA-Historie (ein Abruf je Sensor, 10 Minuten zwischengespeichert) */
   _hzHist(e) {
     if (!e || !this._hass) return null;
@@ -12634,7 +13153,25 @@ CSS_N2H = `
     const L = this._hzLevel(this._hzVis(this._hzHints()));
     return `<div class="tmsc" aria-hidden="true" data-hzan="${this._hzAnim()}">${this._hzScSvg()}</div><div class="tmsa z-${L.z}"><i></i>${esc(L.t)}</div>`;
   }
+  /* ================= Startseite · Neue Optik Stufe 4 (Konzept_Startseite_Neue-Optik, Teil E, G und W) =================
+     G · Bewegung Aus / Dezent / Voll (Standard Dezent, im Tablet-Modus eigene Stufe, Standard Aus). „Bewegung reduzieren“ des Systems gilt immer.
+         Dezent: Warnpunkt pulsiert, Kernzahl zählt weich nach, Ring der Bubbles füllt sich, Zustandswechsel blendet über.
+         Voll: zusätzlich Wolken, Regen, Schnee, Rauch und Glanz der PV-Module in der Haus-Szene.
+     W4 · Vorlagen Familie, Technik, Minimal (mit Rückgängig). E2 · Kacheln wählen und sortieren.
+     E3 · Schnellaktionen: feste Aktionen wie bei Tags & Karten als Knöpfe; ab Werk aus; die Liste wählt der Admin (Backend prüft sie),
+         Aktionen, die das ganze Haus oder die Sicherheit betreffen, werden immer bestätigt. Langes Drücken auf eine Kachel zeigt die Aktionen des Moduls.
+     W1 · Leerzustand mit „Modul hinzufügen“.
+     Einstellungen in layout.start: anim, tanim, tiles = { order, hidden }, qa (Schnellaktionen an). */
+  _hzAnim() { const l = (this._cfg.layout.start || {}), A = ["aus", "dezent", "voll"], tm = !!(this._tmOn && this._tmOn()); return tm ? (A.includes(l.tanim) ? l.tanim : "aus") : A.includes(l.anim) ? l.anim : "dezent"; }
   _hzAnimCfg() { const l = (this._cfg.layout.start || {}), A = ["aus", "dezent", "voll"]; return { anim: A.includes(l.anim) ? l.anim : "dezent", tanim: A.includes(l.tanim) ? l.tanim : "aus" }; }
+  _hzWrap(html) { return `<div class="hzpg" data-hzan="${this._hzAnim()}">${html}</div>`; }
+  /* ---------- E2 · Kacheln wählen ---------- */
+  _hzTiles() { const t = (this._cfg.layout.start || {}).tiles || {}; return { order: Array.isArray(t.order) ? t.order : [], hidden: Array.isArray(t.hidden) ? t.hidden : [] }; }
+  _hzMods(all) {
+    const T = this._hzTiles(), L = this._mdList().filter((m) => m.id !== "st"), o = T.order;
+    const s = L.slice().sort((a, b) => { const i = o.indexOf(a.id), j = o.indexOf(b.id); return (i < 0 ? 999 + L.indexOf(a) : i) - (j < 0 ? 999 + L.indexOf(b) : j); });
+    return all ? s : [...(this._mxTileOn() ? [{ id: "mx", n: 0, short: "Max-Cockpit", name: "Max-Cockpit", icon: "crown", mx: true }] : []), ...s.filter((m) => !T.hidden.includes(m.id))];
+  }
   _hzEmpty() {
     const adm = this._admin();
     return `<div class="hzemp">${this._gx("house", 64)}<div><b>Noch kein Modul aktiv</b><small>${this._mdList().some((m) => m.id !== "st") ? "Alle Kacheln sind ausgeblendet. Unter Startseite → Kacheln wählen holst du sie zurück." : "Schalte in den Einstellungen ein Modul ein, dann erscheint hier seine Kachel."}</small></div>${adm ? `<button class="btn2 pri" data-act="${this._mdList().some((m) => m.id !== "st") ? "hztiles" : "mdsta"}" data-k="md">${ic("plus", 16)} ${this._mdList().some((m) => m.id !== "st") ? "Kacheln wählen" : "Modul hinzufügen"}</button>` : ""}</div>`;
@@ -12646,9 +13183,15 @@ CSS_N2H = `
     this._hzSave({ head: P.p.head, ksize: P.p.ksize, order: P.p.order, hidden: P.p.hidden, bub: { ...c.bub, ids: P.p.bub }, preset: k });
     this._toast(`Vorlage „${P.n}“ übernommen`);
   }
+  /* ---------- E3 · Schnellaktionen ---------- */
+  _hzQaOn() { return ((this._cfg.layout.start || {}).qa === true); }
   _hzQa() { this._tgxLoad(); const D = this._tgxD; return D && D.cfg && Array.isArray(D.cfg.quick) ? D.cfg.quick : []; }
   _hzQaName(q) { return q.name || (this._tgxD ? this._tgxDesc(q.act) : q.act.k); }
   _hzQaGroup(q) { const D = this._tgxD, a = D && D.actions.find((x) => x.k === q.act.k); return a ? a.g : ""; }
+  _hzQaRow(tm) {
+    if (!this._hzQaOn()) return ""; const Q = this._hzQa(); if (!Q.length) return this._admin() ? `<div class="hzqa"><button class="hzqb add" data-act="hzqaset">${ic("plus", 16)}<span>Schnellaktionen wählen</span></button></div>` : "";
+    return `<div class="hzqa${tm ? " tm" : ""}" role="toolbar" aria-label="Schnellaktionen">${Q.map((q, i) => `<button class="hzqb" data-act="hzqa" data-k="${i}">${ic(this._tgxIcon(q.act), tm ? 22 : 16)}<span>${esc(this._hzQaName(q))}</span></button>`).join("")}</div>`;
+  }
   _hzQaRun(i) {
     const Q = this._hzQa(), q = Q[i]; if (!q) return;
     const need = (this._tgxD.confirm || []).includes(q.act.k);
@@ -12761,10 +13304,32 @@ CSS_N2H = `
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
   /* Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
   _s2On() { return true; }
+  _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
   _s2Kz(lbl, val, unit, sub, mod, z, tab, act) {
     const inner = `<small>${esc(lbl)}</small><b>${esc(val)}<i>${esc(unit)}</i></b><em>${esc(sub || "")}</em>`;
     return act ? `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${act}">${inner}</button>` : mod == null ? `<div class="s2kz stat${z ? ` ${z}` : ""}">${inner}</div>` : `<button class="s2kz${z ? ` ${z}` : ""}" data-act="${tab ? "tmgo" : "hzgo"}" data-k="${mod}">${inner}</button>`;
+  }
+  /* Kennzahlen-Reihe (Solar, Haus, Netz, Akku; ohne Energie-Modul die Außentemperatur) */
+  _s2KzRow(tab) {
+    const o = this._out(), N = this._enOn() ? this._enNow() : null, kz = [];
+    if (N) {
+      kz.push(this._s2Kz("Solar", num(N.pv / 1000, 1), "kW", N.pv > 50 ? "erzeugt" : "keine Sonne", "en", N.pv > 50 ? "g" : "", tab));
+      kz.push(this._s2Kz("Haus", num(N.house / 1000, 1), "kW", "Verbrauch", "en", "", tab));
+      kz.push(N.exp > 0 ? this._s2Kz("Netz", num(N.exp / 1000, 1), "kW", "Einspeisung", "en", "g", tab) : this._s2Kz("Netz", num(N.imp / 1000, 1), "kW", N.imp > 0 ? "Bezug" : "ausgeglichen", "en", N.imp > 0 ? "a" : "", tab));
+      if (N.soc != null) kz.push(this._s2Kz("Akku", num(N.soc, 0), "%", N.bc > 0 ? "lädt" : N.dis > 0 ? "entlädt" : "bereit", "en", "", tab));
+    }
+    if (o.t != null && kz.length < 4) kz.push(this._s2Kz("Außen", num(o.t, 1), "°C", "", null, o.t <= 0 ? "b" : "", tab));
+    return kz.length ? `<div class="s2kr n${kz.length}">${kz.join("")}</div>` : "";
+  }
+  /* Kopf: Begrüßung, Status als Chip, darunter die Kennzahlen-Reihe (tab: Tablet, ohne Hinweiskarte, antippen öffnet Tablet-Modul) */
+  _s2Kopf(hints, tab) {
+    const L = this._hzLevel(hints), g = this._hzGreet().split(" · "), tap = !tab && (L.n || L.info);
+    const LK = !tab ? S2LOOK.home : null, chip = `<${tap ? `button data-act="hzgo" data-k="" data-b="hinweise"` : "div"} class="s2st z-${L.z}">${this._s2Chip(L.t, L.z)}</${tap ? "button" : "div"}>`;
+    if (LK) return `<div class="s2kopf s2lv s2j" style="--ac:${LK[0]}"><div class="s2strip">${S2SZENE("home", LK[0])}</div><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>${chip}</div>
+      ${this._s2KzRow(tab)}</div>${this._advCard ? this._advCard() : ""}`;
+    return `<div class="s2kopf s2tk"><div class="s2hd"><div class="s2gr"><b>${g[0]}</b><small>${g[1] || ""}</small></div>${chip}</div>
+      ${this._s2KzRow(tab)}</div>${tab || !this._advCard ? "" : this._advCard()}`;
   }
   /* Energie: große Kachel mit Netz, Haus, Solar, Speicher; E-Auto als eigene Zeile nur mit Modul 8 */
   /* A6 Kompaktkarte „Hausfluss“: Sonne oben, Netz links, Haus in der Mitte, Akku rechts, darunter eine Zeile mit Eigenanteil, Akku und Kosten */
@@ -13845,7 +14410,31 @@ CSS_N2H = `
       <button class="lnk n2wzpr" data-act="wzprix" aria-expanded="${!!d.n2pr}">${d.n2pr ? "Preise ausblenden" : "Preise hier ändern"}</button>${d.n2pr ? this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis") + this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung") : ""}`;
   }
   _tmWake() { this._tmSleep = false; this._tmLast = Date.now(); this._tmHomed = false; this._render(); }
+  _tmV() { return this._tmView || this._tmHome(); }
+  _tmItems() {
+    const hide = this._tmC().dock_hide, mods = this._mdList().filter((m) => m.id !== "st").map((m) => ({ id: m.id, name: m.short || m.name, icon: m.icon }));
+    return [{ id: "st", name: "Start", icon: "home" }, ...((this._spnS().active) ? [{ id: "lg", name: "Lounge", icon: "heart" }] : []), ...(this._mxDockOn() ? [{ id: "mx", name: "Cockpit", icon: "crown" }] : []), ...mods].filter((x) => x.id === "st" || x.id === "mx" || x.id === "lg" || !hide.includes(x.id));
+  }
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
+  _tmBody(id) {
+    if (id === "mx") return (this._tm2Mx());
+    const m = this._mdList().find((x) => x.id === id);
+    if (id === "st" || !m) return this._tmStart();
+    if (id === "fh") return this._tmHeiz();
+    if (id === "ww") { this._wwLoad(); return this._wwPage(); }
+    if (id === "gs") return this._gsPage();
+    if (id === "mu" && this._muOn()) return this._muPage();
+    if (id === "li" && this._liOn()) return this._liPage();
+    if (id === "ev" && this._evWallOn()) return this._evWall();
+    if (id === "abrechnung" && this._tm2AbFull) return `<button class="btn2 tm2abback" data-act="tm2abfull" data-k="off">${ic("back", 18)}Zur Übersicht</button>${this._adPage(m)}`;
+    if (m.addon) return this._adPage(m);
+    if (m.beta) return this._betaPage(id);
+    if (id === "en") return this._enPage();
+    return `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700">${esc(m.name)}</div>Dieses Modul gibt es im Tablet-Modus noch nicht.</div>`;
+  }
+  _tmStart() {
+    return this._tm2Start();
+  }
   _tmRoom(r) {
     const st = this._hass.states, cl = (r.thermos || []).map((e) => st[e]).filter(Boolean), A = (cl[0] && cl[0].attributes) || {};
     const cur = cl.map((x) => parseFloat(x.attributes.current_temperature)).filter(isFinite), rt = this._rt(r, "show"), ist = rt.sensor ? rt.t : cur.length ? cur.reduce((a, b) => a + b, 0) / cur.length : NaN;
@@ -13868,6 +14457,14 @@ CSS_N2H = `
     let sc = !ef && true ? this._hzTmSleep() : "";
     if (sc && true) sc = this._tm2Wide(sc.replace('viewBox="0 0 360 200"', 'viewBox="0 40 360 162"'), "xMidYMax");
     return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${" tm2r"}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf"></div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
+  }
+  _tmRender() {
+    const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" || (this._tmV() === "mx" && this._mxOk()) ? this._tmV() : "st", m = v === "mx" ? this._mxPseudo() : this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
+    this._w = this.clientWidth; this._tmView = v;
+    const al = this._mqAlarm ? this._mqAlarm() : null; if (al && !(Date.now() < (this._mqPlanTs || 0))) { sr.getElementById("main").innerHTML = this._mqAlarmHtml(al); return; }
+    if (this._tmSleep) { sr.getElementById("main").innerHTML = this._tmSleepHtml(); return; }
+    this._tm2Render(v, m);
+return;
   }
   /* Einstellungen speichern */
   _tmSave(patch, name) {
@@ -13986,6 +14583,43 @@ CSS_N2H = `
     }
     return this._tmSetHtml();   /* 2026.11.5b13: neue Optik mit Reitern (12db-tablet-menue.js) */
   }
+  /* ================= Tablet-Modus · Neuer Aufbau, Stufe 1 (Konzept „Tabletmodus neu“) =================
+     Ein Modul, eine Seite. Quer: Modulleiste links, hochkant: unten. Schlanke Kopfzeile mit einem Zustandssatz.
+     Die Startseite passt ohne Scrollen auf einen Bildschirm: Haus-Kopf, Bubbles, Modulkacheln, Hinweise.
+     Mehr Kacheln oder Hinweise = weitere Seiten (Pfeile und Wischen). „Groß“ zeigt weniger Kacheln.
+     Die Modulseiten bekommen ihre Aufteilung in den nächsten Stufen und scrollen bis dahin wie bisher.
+     Je Tablet gespeichert: cfg.rail = bis zu 4 Module in der Leiste. */
+  _tm2Land() { return window.innerWidth >= 900 && window.innerWidth > window.innerHeight; }
+  _tm2Name(x) { return this.constructor.TM2_N[x.id] || x.name; }
+  /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
+  _tm2Rail(items) {
+    const rest = items.filter((x) => x.id !== "st"), by = (id) => rest.find((x) => x.id === id), pick = (this._tmC().rail || []).map(by).filter(Boolean);
+    const lead = [by("lg"), by("mx")].filter(Boolean), mxF = (r) => (lead.length ? [...lead, ...r.filter((x) => x.id !== "mx" && x.id !== "lg").slice(0, 4 - lead.length)] : r);   /* Lounge und Cockpit nehmen Plätze der vier */
+    if (pick.length) return mxF(pick.slice(0, 4));
+    const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx" && x.id !== "lg") r.push(x); });
+    return mxF(r);
+  }
+  _tm2Nav(land) {
+    const items = this._tmItems(), v = this._loOpen && items.some((x) => x.id === "lg") ? "lg" : this._tmV(), cur = items.find((x) => x.id === v);
+    let r = this._tm2Rail(items);
+    /* Ein anderes Modul ist offen: es rückt auf den letzten Platz */
+    if (cur && v !== "st" && !r.some((x) => x.id === v)) r = [...r.slice(0, 3), cur];
+    const bad = this._wwProblems && this._mdState().on.ww && this._wwProblems().some((p) => p[0] === "bad" || p[0] === "warn");
+    const L = this._mdList();
+    /* Neue Optik: farbige Glas-Kacheln mit Bild, Farben je Modul wie in „Mehr“ */
+    const pic = (x) => {
+      if (x.id === "lg") return this._tm2WaDisc("heart", 38);
+      if (x.id === "mx") return this._tm2WaDisc("crown", 38);
+      const m = L.find((y) => y.id === x.id) || { id: x.id, icon: x.icon }, hd = this._hzHdFor(m);
+      return hd ? this._gx(hd, 36, {}) : ic(x.icon, 28);
+    };
+    const btn = (x) => { const cc = (this._tm2Col(L.find((y) => y.id === x.id) || { id: x.id })), lc = x.id === "lg" ? ["#ec4899", "#fbbf24"] : x.id === "mx" ? ["#f59e0b", "#a78bfa"] : x.id === "st" ? ["#2dd4bf", "#38bdf8"] : cc;
+      return `<button class="tmdk${" nk"} ${v === x.id ? "sel" : ""}"${(lc) ? ` style="--c1:${lc[0]};--c2:${lc[1]}"` : ""} data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${pic(x)}<span>${esc(this._tm2Name(x))}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`; };
+    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk${" nk"}"${` style="--c1:#94a3b8;--c2:#64748b"`} data-act="tmmore">${ic("grid", (30))}<span>Mehr</span></button>`;
+    return land ? `<nav class="tm2rail" aria-label="Module"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div class="tm2rl">${list}</div>${this._tm2Lock()}</nav>` : `<nav class="tmdock tm2dock" aria-label="Module">${list}</nav>`;
+  }
+  _tm2Lock() { const me = this._tmMe(); return `<button class="tmgear" data-act="tmlock" aria-label="${me.has_pin ? "Einstellungen (PIN)" : "Einstellungen"}">${ic(me.has_pin ? "lock" : "sliders", 22)}</button>`; }
   /* Zustandssatz für die Kopfzeile einer Modulseite */
   _tm2Status(m) {
     if (!m) return "";
@@ -13995,11 +14629,62 @@ CSS_N2H = `
     } catch (_) { /* Modul noch nicht geladen */ }
     return esc(m.tag || "");
   }
+  _tm2Render(v, m) {
+    const sr = this.shadowRoot, c = this._tmC(), land = this._tm2Land(), fit = this._tm2Fit(v), mod = fit && v !== "st";
+    if (v !== "en") this._tm2EnRange(false);   /* gemerkten Zeitraum der Energie-Übersicht zurückgeben */
+    const zoom = { auto: 1, large: 1.15, xl: 1.3 }[c.size] || 1;
+    let title, sub;
+    if (v === "st") {   /* gleich gezählt wie in der Gesamt-Ampel auf dem Haus-Kopf */
+      const L = this._hzLevel((this._hzVis(this._hzHints()))); title = this._hzGreet().split(" · ")[0];
+      sub = [L.n ? `${L.n} ${L.n === 1 ? "Hinweis" : "Hinweise"}` : "", L.info ? `${L.info} ${L.info === 1 ? "Info" : "Infos"}` : ""].filter(Boolean).join(" · ") || "Alles in Ordnung";
+    }
+    else { title = esc(m ? m.name : ""); sub = mod ? this._tm2ModStatus(v) : this._tm2Status(m); }
+    const tabs = mod ? this._tm2Tabs(v) : "";
+    const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
+    const d = new Date(), nav = this._tm2Nav(land);
+    const html = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
+      <header class="tmh tm2h"${land && mod && true ? ` data-v="${v}"` : ""}>${land ? "" : `<img class="blogo" src="${ICON_URL}" alt="" draggable="false">`}<div class="tmht"><b>${title}</b><span>${sub}</span></div>${land && mod && true ? this._tm2HdChips(v) : ""}${land ? tabs : ""}
+      <div class="tmclk"><span data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>${land ? "" : this._tm2Lock()}</header>
+      ${land || !tabs ? "" : `<div class="tm2tr">${tabs}</div>`}
+      <div class="tmbody${fit ? " tm2fit" : ""}${mod ? ` tm2mod tm2-${v}` : ""}"${fit ? "" : ` style="zoom:${zoom}"`}>${mod ? this._tm2ModBody(v) : `${v === "ev" && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("back", 18)}Zurück zur Tablet-Seite</button>` : ""}${this._tmBody(v)}`}</div></div>${land ? "" : nav}</div>`;
+    /* Hausfluss: unveränderte Seite nicht neu zeichnen (sonst blitzt das Brett kurz auf), geänderte Seite sofort mit Linien */
+    const main = sr.getElementById("main");
+    if (v === "ef" && this._tm2EfLast === html && main.firstChild) return;
+    this._tm2EfLast = v === "ef" ? html : "";
+    main.innerHTML = html;
+    if (v === "ef") { try { if (sr.getElementById("efneu")) this._tm2EfNeuFit(); else this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }   /* neues Brett: Größe und Linien gleich jetzt, nicht erst nach dem ersten Bild (sonst fehlen die Linien bei jedem Neuzeichnen kurz) */
+    const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
+    this._tm2Bind();
+    if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
+  }
+  /* Wie viel auf eine Seite passt: Kacheln (Spalten × Zeilen) und Hinweise */
+  _tm2Cap() {
+    const size = this._tmC().size, land = this._tm2Land(), W = window.innerWidth, H = window.innerHeight;
+    let t = size === "xl" ? 4 : size === "large" ? 6 : 8, h = size === "xl" ? 2 : 3;
+    if (land) { if (W < 1150 || H < 720) t = Math.min(t, 6); if (H < 640) { t = Math.min(t, 4); h = 2; } }
+    else { if (H < 1150 || W < 700) { t = Math.min(t, 6); h = Math.min(h, 2); } if (W < 600 || H < 900) { t = Math.min(t, 4); h = Math.min(h, 2); } }
+    const cols = land ? (t === 8 ? 4 : t === 6 ? 3 : 2) : 2;
+    return { t, h, cols, rows: Math.ceil(t / cols) };
+  }
+  /* Seitenblättern: key = Bereich, n = Einträge, per = je Seite */
+  _tm2Page(key, n, per) {
+    const P = this._tmPg || (this._tmPg = {}), pages = Math.max(1, Math.ceil(n / per)), i = Math.min(Math.max(0, P[key] || 0), pages - 1);
+    P[key] = i; return { i, pages, from: i * per, to: Math.min(n, i * per + per), n };
+  }
+  _tm2Pager(key, p, label) {
+    if (p.pages < 2) return "";
+    return `<div class="tm2pg"><button data-act="tm2pg" data-k="${key}" data-d="-1" ${p.i ? "" : "disabled"} aria-label="Vorherige Seite">${ic("back", 22)}</button><span class="tm2dots" aria-label="Seite ${p.i + 1} von ${p.pages}">${Array.from({ length: p.pages }, (_, i) => `<i class="${i === p.i ? "on" : ""}"></i>`).join("")}</span><button data-act="tm2pg" data-k="${key}" data-d="1" ${p.i < p.pages - 1 ? "" : "disabled"} aria-label="Nächste Seite">${ic("chev", 22)}</button>${label ? `<small>${label} ${p.from + 1}–${p.to} von ${p.n}</small>` : ""}</div>`;
+  }
   /* ---------- Startseite ---------- */
   /* Haus-Szene ganz zeigen statt beschneiden; Himmel und Boden laufen dabei bis an die Ränder weiter */
   _tm2Wide(svg, align) {
     return svg.replace('preserveAspectRatio="xMidYMid slice"', `preserveAspectRatio="${align} meet"`)
       .replace('<rect width="360" height="200"', '<rect x="-3000" width="6400" height="200"').replace('<rect x="-2" y="150" width="364"', '<rect x="-3000" y="150" width="6400"').replace('M-2 150 h364', 'M-3000 150 h6400');
+  }
+  _tm2Tile(m) {
+    let K = { z: "off", v: null, u: "", l1: "", o: {} };
+    try { K = this._hzK(m) || K; } catch (_) { /* Modul noch nicht geladen */ }
+    return this._tm2TileNk(m, K);
   }
   _tm2Hint(h) {
     const HD = { fh: "windowOpen", ww: "boiler", mu: "bin", wx: "weather", sf: "smoke", ev: "car", gs: "plug", en: "pvRoof" };
@@ -14014,6 +14699,22 @@ CSS_N2H = `
     const tag = h.mod ? "button" : "div", L = (this._tm2Left(h));
     const left = L ? `<span class="tm2hr" aria-hidden="true"><i style="width:${(L[1] * 100).toFixed(0)}%"></i></span><small class="tm2hl2">${this._tm2LeftTxt(L[0])}</small>` : "";
     return `<div class="tm2h1${" nk"} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
+  }
+  _tm2Start() {
+    const all = this._hzHints(), vis = (this._hzVis(all)), cap = this._tm2Cap();
+    const mods = (this._hzMods(false));
+    if (mods.some((x) => x.id === "mu") && this._muOn()) this._muLoad();
+    const strip = this._mqStrip ? this._mqStrip() : "";          /* Sponsor Max: Räume und Schnellaktionen auf dem Wandtablet */
+    const qa = (this._hzQaRow) ? this._hzQaRow(true) : "";
+    const pt = this._tm2Page("tiles", mods.length, cap.t), ph = this._tm2Page("hints", vis.length, cap.h), hid = all.length - vis.length;
+    /* Passen alle Module auf eine Seite, nutzen sie den Platz ganz */
+    const cols = pt.pages > 1 ? cap.cols : Math.min(cap.cols, Math.max(2, Math.ceil(mods.length / (this._tm2Land() ? 2 : cap.rows)))), rows = pt.pages > 1 ? cap.rows : Math.max(1, Math.ceil(mods.length / cols));
+    const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
+    const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") + ((ph.pages < 2) && vis.length < cap.h ? this._tm2SunCard(vis) : "") : `<div class="tm2ok">${this._gx("shield", 56, { k: "ok" })}<b>Keine offenen Hinweise</b></div>`;
+    const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
+    return this._hzWrap(`${strip || ((this._s2Kopf(vis, true)))}${qa}<div class="tm2low${vis.length ? "" : " nohint"}">
+      <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
+      <section class="tm2side" data-sw="hints" style="--h:${cap.h}"><div class="tm2hl">${hints}</div>${later}${this._tm2Pager("hints", ph, "")}</section></div>`);
   }
   /* ---------- „Mehr“: alle Module ---------- */
   _tm2More() {
@@ -14037,6 +14738,21 @@ CSS_N2H = `
   _tm2Turn(key, d) {
     const P = this._tmPg || (this._tmPg = {}); P[key] = Math.max(0, (P[key] || 0) + d); this._tmLast = Date.now(); this._tmHomed = false;
     if (key === "more") this._renderModal(); else this._render();
+  }
+  /* Wischen nach links oder rechts blättert, wie die Pfeile */
+  _tm2Bind() {
+    if (this._tm2Bound) return; this._tm2Bound = true;
+    const sr = this.shadowRoot;
+    sr.addEventListener("pointerdown", (e) => { this._tm2Sw = false; const a = e.target.closest && e.target.closest("[data-sw]"); this._tm2P = a ? { k: a.dataset.sw, x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+    sr.addEventListener("pointercancel", () => { this._tm2P = null; }, true);
+    sr.addEventListener("pointerup", (e) => {
+      const s = this._tm2P; this._tm2P = null; if (!s || !this._tmOn() || this._tmSleep) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy) || Date.now() - s.t > 900) return;
+      this._tm2Sw = true; setTimeout(() => this._tm2Turn(s.k, dx < 0 ? 1 : -1), 0);
+    }, true);
+    /* Der Klick, der auf eine Wischgeste folgt, öffnet nichts */
+    sr.addEventListener("click", (e) => { if (this._tm2Sw && e.detail !== 0) { this._tm2Sw = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
   _tm2Act(a, b) {
     const k = b.dataset.k;
@@ -14066,6 +14782,12 @@ CSS_N2H = `
     }
     return false;
   }
+  /* Modulfarbe (zwei Töne für den Verlauf); Module ohne eigene Farbe bekommen eine feste aus der Palette */
+  _tm2Col(m) {
+    const C = this.constructor, id = String(m.id || ""); if (C.TM2_COL[id]) return C.TM2_COL[id];
+    let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return C.TM2_PAL[h % C.TM2_PAL.length];
+  }
   /* Temperaturfarbe: 14 ° blau, 16 ° hellblau, 18 ° türkis, 20 ° bernstein, 22 ° und mehr orange, dazwischen fließend */
   _tm2TC(t) {
     const S = [[14, [96, 165, 250]], [16, [56, 189, 248]], [18, [45, 212, 191]], [20, [251, 191, 36]], [22, [251, 146, 60]]];
@@ -14073,6 +14795,25 @@ CSS_N2H = `
     if (t <= S[0][0]) c = S[0][1];
     else for (let i = 0; i < S.length - 1; i++) if (t >= S[i][0] && t <= S[i + 1][0]) { const f = (t - S[i][0]) / (S[i + 1][0] - S[i][0]); c = S[i][1].map((x, j) => Math.round(x + (S[i + 1][1][j] - x) * f)); break; }
     return "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  /* Mini-Grafik: Balken bei Anteilen (p), sonst Verlauf der letzten 24 Stunden in zwölf Säulen */
+  _tm2Viz(K) {
+    if (K.z === "off") return "";
+    if (K.p != null && isFinite(K.p)) return `<span class="tm2g" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, K.p)) * 100).toFixed(0)}%"></i></span>`;
+    const hv = K.ent ? this._hzHist(K.ent) : null;
+    if (!hv || hv.length < 3) return "";
+    const n = 12, b = Array.from({ length: n }, (_, i) => { const a = Math.floor(i * hv.length / n), z = Math.max(a + 1, Math.floor((i + 1) * hv.length / n)), s = hv.slice(a, z); return s.reduce((x, y) => x + y, 0) / s.length; });
+    const lo = Math.min(...b), d = (Math.max(...b) - lo) || 1;
+    return `<span class="tm2sp" aria-hidden="true">${b.map((v) => `<i style="height:${(18 + 82 * (v - lo) / d).toFixed(0)}%"></i>`).join("")}</span>`;
+  }
+  _tm2TileNk(m, K) {
+    const [c1, c2] = this._tm2Col(m), hd = K.hd || this._hzHdFor(m), s = modSt(m), id = String(m.id || "");
+    const pic = K.pic ? K.pic : hd ? this._gx(hd, 64, K.o || {}) : ic(m.icon, 44);
+    const tag = s && s !== "stabil" && STG[s] ? ({ dev: "Entwicklung", vorab: "Vorab" })[s] || STG[s].t : "";
+    const off = K.v == null || K.z === "off", wave = this.constructor.TM2_WAVE[(id.charCodeAt(0) + (id.charCodeAt(1) || 0)) % 3];
+    const big = off ? (K.l1 || "") : `${esc(String(K.v))}${K.u ? `<small>${esc(K.u)}</small>` : ""}`;
+    const tx = off || K.tx || String(K.v).length > 6 ? " tx" : "";
+    return `<button class="tm2t nk z-${K.z}${s === "dev" ? " dev" : ""}" style="--c1:${c1};--c2:${c2}" data-act="tmgo" data-k="${m.id}" aria-label="${esc(m.short)}: ${esc(this.constructor.HZ_ZT[K.z] || "")}"><span class="tm2tb"><span class="tm2tp">${pic}</span><i class="tm2zd" aria-hidden="true"></i>${tag ? `<em>${tag}</em>` : ""}<svg class="tm2w" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="${wave}"/></svg></span><span class="tm2tx"><b>${esc(m.short)}</b><span class="tm2tv${tx}">${big}</span>${!off && K.l1 ? `<small>${K.l1}</small>` : ""}${this._tm2Viz(K)}</span><i class="tm2ts" aria-hidden="true"></i></button>`;
   }
   /* Restzeit einer amtlichen Warnung aus „bis 10:00“ in der Quellenzeile: [Minuten, Anteil 0–1 von 12 Stunden] oder null */
   _tm2Left(h) {
@@ -14105,6 +14846,10 @@ CSS_N2H = `
       <svg class="arc" viewBox="0 0 220 88" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M16 78A94 62 0 0 1 204 78" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="4" stroke-dasharray="3 6" stroke-linecap="round"/>${p > 0.01 ? `<path d="M16 78A94 62 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>` : ""}<line x1="8" y1="78" x2="212" y2="78" stroke="currentColor" stroke-opacity=".2"/>${flakes}${body}</svg>
       <div class="mid">${mid}</div><div class="ft"><span>Aufgang ${f(rise)}</span><span>Untergang ${f(set)}</span></div></div>`;
   }
+  /* ================= Tablet-Modus · runde Bilder und Vollbild-Szenen (neue Optik) =================
+     Zeichnungen aus TM2IMG (02c-tablet-bilder.js): runde Scheiben mit Ring, Vollbild-Hintergründe für Kacheln,
+     Szenen für die Summen und das Haus. Nur im Tablet-Modus, das Handy bleibt unverändert. */
+  _tm2Uid(s) { this._tm2Un = ((this._tm2Un || 0) + 1) % 1e6; return s.replace(/§/g, "q" + this._tm2Un); }
   /* Art einer Kachel aus Bild, Name und Art; null = keine Zeichnung, die Kachel bleibt wie sie ist */
   _tm2Art(n) {
     const t = (String(n.image || "") + " " + String(n.image_alt || "") + " " + String(n.name || "")).toLowerCase();
@@ -14233,6 +14978,8 @@ CSS_N2H = `
     this._efNwZ = { k: "w", z: +z.toFixed(3) };   /* fürs nächste Neuzeichnen merken: sonst startet das Brett jedes Mal klein (.8) und springt erst danach auf die richtige Größe */
     this._efxNeuLines();
   }
+  _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; if (v === "mx") return this._mxOk();
+    return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
   /* Stufe 5: „Grundriss“ nur mit gezeichnetem Plan, „Karte“ nur, wenn die Wetterkarte an ist */
   _tm2TabList(v) {
     const T = this.constructor.TM2_TABS[v];
@@ -14529,6 +15276,12 @@ CSS_N2H = `
      Reiter Jetzt (Fluss, vier Tageswerte, Autarkie), Verlauf (ein Diagramm, vier Vergleichswerte) und Kosten
      (Treppe und „Wohin der Strom ging“). Hinweise, Gas und Sparschwein öffnen als Fenster. */
   _tm2None(icon, title, sub = "") { return `<div class="card empty tm2none">${ic(icon, 44)}<div>${title}</div>${sub ? `<small>${sub}</small>` : ""}</div>`; }
+  /* „Jetzt“ und Ruhebild zeigen immer heute. Der Zeitraum von „Verlauf“ und „Kosten“ bleibt dabei gemerkt. */
+  _tm2EnRange(today) {
+    const E = this._enState();
+    if (today) { if (!this._tm2EnKeep) this._tm2EnKeep = { range: E.range, off: E.off || 0 }; E.range = "day"; E.off = 0; }
+    else if (this._tm2EnKeep) { Object.assign(E, this._tm2EnKeep); this._tm2EnKeep = null; }
+  }
   _tm2Kwh(v) { return v == null ? "–" : num(v, v >= 100 ? 0 : v >= 10 ? 1 : 2); }
   /* img: runde Scheibe rechts in der Kachel; bg: Szene über die ganze Kachel (Hausfluss, unten) */
   _tm2Tile4(label, value, unit, sub, color, img, bg) { return `<div class="tm2sum${img ? " wi" : ""}${bg ? " d" : ""}" style="--a:${color}">${bg || ""}<span>${label}</span><b>${value}${unit ? ` <small>${unit}</small>` : ""}</b><em>${sub || "&nbsp;"}</em>${img ? `<span class="tm2ti">${img}</span>` : ""}</div>`; }
@@ -15359,6 +16112,12 @@ this._tm2AbExit(); }
     const d0 = new Date(); d0.setHours(0, 0, 0, 0); const n = Math.floor((t - d0) / 864e5);
     return `${n === 0 ? "" : n === 1 ? "morgen " : n === -1 ? "gestern " : t.toLocaleDateString("de-DE", { weekday: "short" }) + " "}${this._tm2Hm(iso)}`;
   }
+
+  /* Scheibe im Stil von Modul 19 und Szenen (Bilder in TM2WA, 02g) */
+  _tm2WaDisc(k, size = 48) {
+    const s = TM2WA.disc[k]; if (!s) return "";
+    return `<svg class="tm2dsc" viewBox="-31 -31 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(`<defs><clipPath id="wc§"><circle r="24.5"/></clipPath><filter id="wb§" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle r="29" cy="1.6" fill="#000" opacity=".5" filter="url(#wb§)"/><circle r="27.6" fill="none" stroke="@C@" stroke-width="3.4" opacity=".95"/><g clip-path="url(#wc§)">${s}</g><circle r="24.5" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>`.replace(/@C@/g, TM2WA.col[k]))}</svg>`;
+  }
   _tm2WxTileScn(k) { return `<svg class="tm2wxts" viewBox="0 0 270 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2WA.tile[k] || "")}</svg>`; }
   /* Sechs Warnkacheln: ganze Kachel als Szene, Zahlen und Grenzen wie bei _wxTiles */
   _tm2WxTiles(x) {
@@ -15688,6 +16447,12 @@ this._tm2AbExit(); }
     if (!hist && !year) return `${tiles.length ? `<div class="tm2sums">${tiles.join("")}</div>` : ""}${this._tm2None("chart", "Noch kein Verlauf.", "Sobald die erste Abholung vorbei ist, stehen hier Verlauf und Jahresübersicht.")}`;
     return `${tiles.length ? `<div class="tm2sums${tiles.length === 3 ? " three" : tiles.length === 2 ? " two" : ""}">${tiles.join("")}</div>` : ""}<div class="tm2muhm${hist && year ? "" : " one"}">${hist}${year}</div>`;
   }
+  /* ================= Tablet-Modus · Einstellungen in neuer Optik (2026.11.5b13) =================
+     Kopf mit kleiner Vorschau des Tablets (Leiste, Startseite, Ausrichtung) und dem Zustand auf einen Blick.
+     Fünf Reiter statt einer langen Liste: Tablet, Anzeige, Module, Display, Verwalten (nur Administratoren in der normalen Ansicht).
+     Neu: Startseite wählbar, Ruhebild „Uhr“, Wetter-Szene abschaltbar, Nachtruhe (Ruhebild dunkler, Display-Licht gedimmt),
+     Display testen, Ruhemodus jetzt, Seite neu laden, Leiste und Module mit einem Tipp zurücksetzen. */
+  _tmHome() { const h = this._tmC().home; return h && h !== "st" && this._tmItems().some((x) => x.id === h) ? h : "st"; }
   _tmHm(d = new Date()) { return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
   _tmNight() {
     const n = this._tmC().night || {}; if (!n.on || n.from === n.to) return false;
@@ -17123,6 +17888,20 @@ this._tm2AbExit(); }
     try { sessionStorage.setItem("fh_fe_reload", this._feNew); } catch (_) { return; }   /* ohne Merker keine Schleife riskieren */
     setTimeout(() => location.reload(), 3000);
   }
+  _feShow() {
+    const sr = this.shadowRoot;
+    if (this._n2Leise && this._n2Leise()) { if (sr) { const e = sr.getElementById("festale"); if (e) e.remove(); } if (this._feSeen !== this._feNew) { this._feSeen = this._feNew; setTimeout(() => this._render(), 0); } return; }   /* next2: steht in der Glocke */
+    if (!this._feNew || !sr || !this._built) return;
+    let el = sr.getElementById("festale");
+    if (this._feHide === this._feNew) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement("div"); el.id = "festale"; el.className = "festale"; el.setAttribute("role", "status");
+    el.innerHTML = `${ic("refresh", 20)}<span><b>Update installiert</b><small>Neu laden für ${esc(this._feNew)}</small></span><button class="btn2 pri">Neu laden</button><button class="ibtn" aria-label="Ausblenden">${ic("close", 16)}</button>`;
+    const [go, x] = el.querySelectorAll("button");
+    go.addEventListener("click", () => location.reload());
+    x.addEventListener("click", () => { this._feHide = this._feNew; el.remove(); });
+    sr.appendChild(el);
+  }
   _umfFind(id) { return this._umfS().surveys.find((s) => s.id === id); }
   /* Popup: nie zusammen mit der Frage zur Versions-Statistik oder zu Fehlerberichten, nie über einem anderen Fenster */
   _umfTry(n) {
@@ -17815,6 +18594,13 @@ this._tm2AbExit(); }
     const [a, b] = String(T.night).split("-").map(Number), h = new Date().getHours();
     return a > b ? h >= a || h < b : h >= a && h < b;
   }
+  _mqAlarm() {
+    if (!this._mqTbOn() || !this._mqTbC().alarm) return null;
+    const e = this._advTk ? this._advTk("sf_status") : null, s = e ? this._hass.states[e] : null;
+    if (!s || s.state !== "alarm") return null;
+    const le = this._advTk("sf_letzter_alarm"), L = le ? (this._hass.states[le] || {}).attributes || {} : {};
+    return { name: L.name || "Melder", raum: L.raum || "", since: le ? (this._hass.states[le] || {}).state : "" };
+  }
   _mqState() {
     if (this._mqAlarm()) return "alarm";
     const T = this._mqTbC(), n = this._mqNight(T);
@@ -17873,6 +18659,14 @@ this._tm2AbExit(); }
     const Zw = S.wk ? this._mqZ(S.wk, "week") : null, wk = this._mqOn("wk") && Zw && Zw.note != null ? ` · Zeugnis ${this._mqG(Zw.note)}` : "";
     return `<div class="tmrest mqrest" ${sh}><div class="mqrh"><div><div class="mqclk" data-tmclk>${clk}</div><div class="tmrd" data-tmdate>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div></div><div class="mqrs">${T.room ? `<em class="lgchip">📍 ${esc((this._collect(true).find((r) => r.id === T.room) || {}).name || "")}</em>` : ""}<small>${wk.replace(/^ · /, "")}</small></div></div>
       <div class="mqtiles">${this._mqTiles(5)}</div><div class="tmrw">Antippen zum Aufwecken</div></div>`;
+  }
+  /* Leiste oben auf der Startseite im Tablet-Modus: Räume (eigener zuerst) und Schnellaktionen */
+  _mqStrip() {
+    if (!this._mqTbOn()) return "";
+    if (this._mqScope !== "day" && this._mqOn("hk") && !this._mqBusy && Date.now() - (this._mqTs || 0) > 300000) this._mqLoad(true, "day");
+    const T = this._mqTbC(), st = this._hass.states;
+    const acts = T.acts.map((e) => `<button class="mqqa" data-act="mqxqa" data-k="${esc(e)}">${ic(e.startsWith("scene.") ? "palette" : e.startsWith("script.") ? "play" : e.startsWith("light.") ? "lamp" : "plug", 18)}<span>${esc(this._wzName(e))}</span></button>`).join("");
+    return `<div class="mqstrip"><div class="mqtiles">${this._mqTiles(5)}</div>${acts ? `<div class="mqqas">${acts}</div>` : ""}</div>`;
   }
   _mqTbAct(a, b) {
     if (a === "mqxmute") { this._mqMuteTs = Date.now() + 60000; this._mqBeep(false); this._render(); return true; }
@@ -17959,6 +18753,8 @@ this._tm2AbExit(); }
     const rem = `<div class="lgt" style="--c:#38bdf8"><h4>Erinnerung vor Ablauf</h4>${this._lgRegRows("konto", C)}${P.remind !== false ? li("Meldung auf", `<span class="gschs">${chips.map(([k, t]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="lgxsvc" data-k="${esc(k)}" ${adm ? "" : "disabled"}>${esc(t)}</button>`).join("")}</span>`, "Sie kommt 14 und 3 Tage vor dem Ablauf") : ""}</div>`;
     return `${acc}${rem}${this._lgSiegel()}${this._lgKetten()}${this._lgErfKonto()}${!this._narrow ? this._lgKontoKarten(s, C) : ""}${C.up}${this._narrow ? this._lgFoot || "" : ""}`;
   }
+  _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
+  _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
   _mxSum() {
     const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
     return mxSummary(n, W ? W.on !== false : null, this._ver || "");
@@ -23028,6 +23824,14 @@ this._tm2AbExit(); }
     const u = []; if (s) u.push(["fh", "Modul 1"]); if (mel.length || win.length) u.push(["sf", "Modul 11"]); if (lamps.length) u.push(["li", "Modul 18"]);
     const ok = u.filter(([k]) => this._mdList().some((m) => m.id === k)); if (!ok.length) return "";
     return `<div class="grrline" style="margin-top:10px">Genutzt von: ${ok.map(([k, t]) => `<button class="grc" style="background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:inherit" data-act="grxgo" data-k="${k}">${t}</button>`).join(" ")}</div>`;
+  }
+  /* C14: Kachel „Haus“ auf der Startseite – Mini-Plan und Kennzahlen */
+  _grStartK(K, off) {
+    const P = this._grPlan(); if (!P || P.error || !(P.items || []).some((i) => i.t === "r")) return off("Kein Plan");
+    const L = this._grLive(), n = (P.items || []).filter((i) => i.t === "r").length;
+    K.v = String(n); K.u = n === 1 ? "Raum" : "Räume"; K.l1 = L.win ? `${L.win} ${L.win === 1 ? "Fenster" : "Fenster"} offen` : "alle Fenster zu"; K.z = L.win ? "hint" : "ok";
+    K.gr = `<svg viewBox="0 0 270 150" aria-hidden="true" style="width:100%;height:auto;max-height:54px">${this._grScene(P).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
+    return K;
   }
   _grLookCss() {
     return `.grh2{background:radial-gradient(120% 140% at 95% 0%,#0e7490 0%,transparent 55%),linear-gradient(135deg,#0f3d3a,#0b1a2c 70%)}.grh2 svg.grhs{width:min(42%,270px)}
@@ -28952,6 +29756,22 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (t.top != null && t.top >= want - 3) return ["check", "Bereit", "ok"];
     if (t.top != null) return ["alert", `Unter Soll (${num(want, 0)} °C)`, "warn"];
     return ["info", "Kein Messwert", "mut"];
+  }
+  _wwProblems() {
+    const W = this._mdState().ww, E = W.ent, out = [];
+    if (!this._hass || !this._wwConfigured()) return [["mut", "info", "Modul nicht eingerichtet", "Wähle unter „Einstellungen“ die Sensoren und Schalter für Speicher und Pumpe."]];
+    const nm = (e) => this._wzName(e);
+    [["top", "Speicher oben"], ["mid", "Speicher Mitte"], ["bot", "Speicher unten"], ["ret", "Rücklauf"]].forEach(([k, l]) => {
+      if (!E[k]) return; const st = this._hass.states[E[k]];
+      if (!st || ["unavailable", "unknown"].includes(st.state)) out.push(["bad", "alert", `${l}: nicht erreichbar`, `${nm(E[k])} liefert keinen Wert. Die Regelung ist an dieser Stelle blind.`]);
+    });
+    const t = this._wwTemps(), want = this._wwNowSched();
+    if (t.top != null && t.top >= 65) out.push(["warn", "alert", `Speicher sehr heiß (${num(t.top, 1)} °C)`, "Ab 60 °C am Zapfhahn droht Verbrühungsgefahr. Mischer oder Begrenzung prüfen."]);
+    else if (t.top != null && t.top < Math.min(want, W.heat.low) - 5 && !W.away) out.push(["warn", "alert", `Speicher kühler als Soll (${num(t.top, 1)} °C)`, `Soll ist ${num(want, 0)} °C. Heizt der Erzeuger nicht an?`]);
+    const rv = this._wwV(E.ret);
+    if (E.pump && this._wwIsOn(E.pump) && rv != null && rv >= W.circ.ret_max + 5) out.push(["warn", "thermo", `Rücklauf sehr warm (${num(rv, 1)} °C)`, "Pumpe läuft, obwohl der Rücklauf warm ist. Schwerkraftbremse oder Pumpenschaltung prüfen."]);
+    if (W.leg.on) { const d = this._wwLegDays(); if (d != null && d > 9) out.push(["warn", "shield", `Legionellenschutz überfällig (${d} Tage)`, "Die letzte Aufheizung auf Schutztemperatur ist länger als 9 Tage her."]); }
+    return out.length ? out : [["ok", "check", "Alles in Ordnung", `Sensoren erreichbar, Speicher im Soll${E.pump ? ", Pumpe unauffällig" : ""}.`]];
   }
   _wwLegDays() { const l = this._mdState().ww.leg.last; return l ? Math.floor((Date.now() - new Date(l.ts).getTime()) / 864e5) : null; }
 

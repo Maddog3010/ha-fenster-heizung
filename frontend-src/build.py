@@ -135,13 +135,15 @@ def lazy_part(lz: dict[str, tuple[str, bytes]], namen: list[str]) -> bytes:
     return ("/* Automatisch von frontend-src/build.py erzeugt: Namen der Nachladepakete (frontend/lazy) und der ausgelagerten Methoden. Nicht von Hand ändern. */\n"
             f"const SW_LAZY = {m};\n"
             f"const SW_LAZY_METHODEN = {json.dumps(','.join(namen), ensure_ascii=False)}.split(\",\");\n"
-            f"const CSS_KERN = {json.dumps(kern_css, ensure_ascii=False)};\n").encode("utf-8")
+            f"const CSS_KERN = {json.dumps(kern_css, ensure_ascii=False)};\n"
+            f"const SW_GX_REST = new Set({json.dumps(','.join(GX_REST))}.split(\",\"));\n").encode("utf-8")
 
 
 LAZY_PART = ROOT / "parts" / "01a-nachladen-liste.js"
 KERN_STILE = ROOT / "kern-stile.json"     # Stilregeln, die die Startseite braucht (ebenfalls von kern_messen.py)
 CSS_RE = re.compile(r"^const (CSS_\w+) = `([^`]*)`;[ \t]*$", re.M)
 KERN = ROOT / "kern-methoden.json"
+KERN_SYMBOLE = ROOT / "kern-symbole.json"   # Symbole der Bibliothek _gxLib, die der Start zeigt (kern_messen.py)
 KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
 KLASSE = ("04", "05", "06", "07", "08", "09", "10", "11", "12", "13")   # Teile, die zusammen die Klasse der Oberfläche bilden
 CLASS_NAME = "FensterHeizungPanel"
@@ -185,11 +187,36 @@ def stile_teilen(teile: list[pathlib.Path]) -> tuple[dict[str, bytes], str]:
     return neu, "".join(zuw)
 
 
+GX_REST: list[str] = []   # Namen der ausgelagerten Symbole (für SW_GX_REST in 01a-nachladen-liste.js)
+
+
+def gx_teilen(mitglieder: list[dict]) -> list[dict]:
+    """Symbol-Bibliothek _gxLib teilen: Start-Symbole bleiben, der Rest wird zur Methode _gxLibRest (Nachladepaket)."""
+    import tempfile
+    i = next((k for k, m in enumerate(mitglieder) if m["n"] == "_gxLib"), None)
+    if i is None:
+        sys.exit("_gxLib nicht gefunden (05d-grafik.js)")
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(mitglieder[i]["t"])
+        pfad = f.name
+    try:
+        r = subprocess.run(["node", str(ROOT / "gx_teilen.mjs"), pfad, str(KERN_SYMBOLE)], capture_output=True, text=True)
+    finally:
+        os.unlink(pfad)
+    if r.returncode:
+        sys.exit("Teilen der Symbol-Bibliothek fehlgeschlagen:\n" + (r.stderr or r.stdout))
+    g = json.loads(r.stdout)
+    GX_REST[:] = g["namen"]
+    return mitglieder[:i] + [{**mitglieder[i], "t": g["kern"]}, {"n": "_gxLibRest", "m": True, "t": g["rest"]}] + mitglieder[i + 1:]
+
+
 def methoden_paket(klasse_text: str, zuweisungen: str = "") -> tuple[str, str, list[str]]:
     """(Kern der Klasse, Nachladepaket, Namen der ausgelagerten Methoden). Im Kern bleiben alles außer gewöhnlichen
     Methoden (Konstruktor, get/set, static, Felder) und die Methoden aus kern-methoden.json."""
     kern = set(json.loads(KERN.read_text(encoding="utf-8"))) | KERN_FEST
     z = zerlegen(klasse_text)
+    if KERN_SYMBOLE.exists():
+        z["mitglieder"] = gx_teilen(z["mitglieder"])
     bleibt, geht, namen = [], [], []
     for m in z["mitglieder"]:
         if m["m"] and m["n"] not in kern and m["n"] != "constructor":

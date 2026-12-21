@@ -6,6 +6,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.2b – Start verschlankt: unter 0,3 MB (2026.12.3x52)
+- Die Symbol-Bibliothek ist geteilt: Die 31 Symbole, die der Start zeigt, stehen in `panel.js`, die übrigen rund 70 in der neuen Methode `_gxLibRest` im Nachladepaket. Der Build teilt sie selbst (`frontend-src/gx_teilen.mjs`, Liste `kern-symbole.json` von `kern_messen.py`). Wird früher ein ausgelagertes Symbol gebraucht, holt die Oberfläche das Paket sofort; unbekannte Namen holen es nicht.
+- Der Punkt „Store hat etwas zu tun“ erscheint jetzt, sobald das Paket da ist (ein bis zwei Sekunden nach dem Start). Nach dem Laden des Pakets zeichnet die Seite einmal neu.
+- `kern_messen.py` zählt nur noch Aufrufe bis zum Laden des Pakets. Vorher landeten auch spätere Aufrufe (Tablet) im Kern. Kern: 289 statt 343 Methoden.
+- Start gesamt: `panel.js` 0,99 MB roh, **287 KB gepackt** (vor N6.1: 1,50 MB). Ziel ≤ 0,3 MB erreicht.
+
 ### N6.2a – Altcode: „Wie bisher“-Schalter entfernt (2026.12.3x51)
 - Entfernt: die Wahl „Wie bisher“ bzw. „Klassisch“ bei Startseite (Optik und Startseite klassisch), Solar, E-Auto-Wallbox, Hausfluss („Alte Symbole behalten“), Grundriss, Geräte („Karten wie bisher“), Energie („Kacheln“ und „Energiefluss wie bisher“) und Tablet-Aufbau („Leiste unten“). Wer einen dieser Schalter an hatte, sieht jetzt die neue Optik.
 - Die Funktionen hängen nicht mehr an der Next-Version (`vnext`): Modul-Rad, Kopf-Szene und neue Köpfe gelten in jeder Version, auch nach dem ersten Release. `vnext` bleibt nur für die Versionserkennung.

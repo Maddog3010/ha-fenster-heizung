@@ -114,7 +114,7 @@ def test_zerlegung_verliert_keine_methode():
     kern, paket, aus = b.methoden_paket(text)
     kern_namen = {m["n"] for m in b.zerlegen(kern)["mitglieder"] if m["m"]}
     assert len(namen) == len(set(namen))                       # kein Name doppelt
-    assert set(aus) | kern_namen == set(namen)                 # jede Methode im Kern oder im Paket
+    assert set(aus) | kern_namen == set(namen) | {"_gxLibRest"}   # jede Methode im Kern oder im Paket (+ abgetrennter Teil der Symbol-Bibliothek)
     assert not set(aus) & kern_namen                           # keine in beiden
     assert len(aus) > 2000 and len(kern_namen) < 450           # die Aufteilung greift wirklich
 
@@ -236,3 +236,55 @@ def test_platzhalter_fuer_reload_methoden_nicht_noetig():
     assert {"_lazyWarte", "_lazyFehlt", "_cssAlles"} <= b.KERN_FEST
     namen = _liste.__globals__["re"].search(r'SW_LAZY_METHODEN = "(.*?)"', (b.ROOT / "parts" / "01a-nachladen-liste.js").read_text(encoding="utf-8")).group(1).split(",")
     assert not {"_lazyWarte", "_lazyFehlt", "_cssAlles"} & set(namen)
+
+
+# ---------------------------------------------------------------- Symbol-Bibliothek geteilt, Store-Punkt später (N6.2b)
+def test_symbol_bibliothek_geteilt():
+    p = (FE / "panel.js").read_text(encoding="utf-8")
+    m = (FE / "lazy" / _liste()["methoden"]).read_text(encoding="utf-8")
+    start = json.loads((FE.parent.parent.parent / "frontend-src" / "kern-symbole.json").read_text(encoding="utf-8"))
+    rest = re.search(r'const SW_GX_REST = new Set\("(.*?)"', p).group(1).split(",")
+    assert len(rest) > 40 and not set(rest) & set(start)
+    assert "_gxLibRest(H) {" in m and "this._gxLibRest(" in p
+    for n in rest[:5]:
+        assert f"\n      {n}: {{" in m or f"{n}: {{" in m, n
+
+
+def test_symbole_vor_und_nach_dem_paket_gleich(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")
+    start = json.loads((FE.parent.parent.parent / "frontend-src" / "kern-symbole.json").read_text(encoding="utf-8"))
+    vorher = pg.evaluate("(ns) => ns.map((n) => el._gx(n, 40).replace(/gx\\d+_/g, ''))", start)
+    assert pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden") is False
+    pg.evaluate("() => swMethodenSync()")
+    nachher = pg.evaluate("(ns) => ns.map((n) => el._gx(n, 40).replace(/gx\\d+_/g, ''))", start)
+    assert vorher == nachher and all(vorher)
+    ctx.close()
+
+
+def test_fehlendes_symbol_holt_das_paket(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")
+    n = pg.evaluate("() => [...SW_GX_REST][0]")
+    assert pg.evaluate("(n) => el._gx(n, 40).startsWith('<svg')", n) is True
+    assert pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden") is True
+    ctx.close()
+
+
+def test_unbekannter_name_holt_das_paket_nicht(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")
+    assert pg.evaluate("() => el._gx('gibtEsNicht', 40)") == ""
+    assert pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden") is False
+    ctx.close()
+
+
+def test_store_punkt_kommt_mit_dem_paket(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "imac", init="window.__swKeinVorladen = true")
+    assert pg.evaluate("() => el._stoTodoJetzt()") == 0
+    pg.evaluate("() => swMethodenSync()")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => el._stoTodoJetzt() === el._stoTodo()") is True
+    ctx.close()
+
+
+def test_start_unter_300_kb_gepackt():
+    import gzip
+    assert len(gzip.compress((FE / "panel.js").read_bytes(), 9)) < 300_000

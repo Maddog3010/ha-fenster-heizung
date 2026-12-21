@@ -459,7 +459,11 @@
   _gx(k, s = 48, o = {}) {
     if (this._tm2LgFlag) { const t = this._tm2LgGx(k, s); if (t) return t; }
     const X = this._gxLib(), d = X.L[k];
-    if (!d) return "";
+    if (!d) {
+      /* N6.2b: Symbole außerhalb des Starts stehen im Nachladepaket – fehlt eines davon, das Paket sofort holen (andere Namen gibt es nicht: Rückgabe leer) */
+      if (SW_GX_REST.has(k) && !swLazyDa("methoden")) { try { swMethodenSync(); } catch (_) { return ""; } this.constructor._GX = null; return this._gx(k, s, o); }
+      return "";
+    }
     const u = "gx" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_";
     return `<svg class="gx" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">${d.f((n) => u + n, o)}</svg>`;
   }

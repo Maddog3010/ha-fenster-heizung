@@ -5,7 +5,12 @@
   /* true: Das Tablet-Paket wird gerade geladen, der Aufbau folgt danach von selbst */
   _lazyWarte() {
     if (!this._lzH) {
-      this._lzH = () => { const st = this.shadowRoot && this.shadowRoot.querySelector("style"); if (st) st.textContent = this._cssAlles(); };
+      /* Paket da: Stile ergänzen, Symbol-Bibliothek neu aufbauen (jetzt vollständig), einmal neu zeichnen (Store-Punkt) */
+      this._lzH = () => {
+        const st = this.shadowRoot && this.shadowRoot.querySelector("style"); if (st) st.textContent = this._cssAlles();
+        this.constructor._GX = null;
+        if (!this._lzR) { this._lzR = 1; Promise.resolve().then(() => { this._lzR = 0; if (this._hass) this._render(); }); }
+      };
       this._lzF = () => this._lazyFehlt();
       window.addEventListener("sw-lazy", this._lzH);
       window.addEventListener("sw-lazy-fehlt", this._lzF);

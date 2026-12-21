@@ -23,7 +23,7 @@
   }
   _mrOnBtn() { return !this._narrow && !(this._tmOn && this._tmOn()) && this._mrOff() ? `<button class="mtab add" data-act="mdron" aria-label="Modul-Rad einschalten">${ic("plus", 18)}<span><small>Neu</small><b>Modul-Rad</b></span></button>` : ""; }
   _mrExtra() {
-    return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodo() ? `<i class="sdot">${this._stoTodo()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
+    return `${this._labTab()}${this._admin() && this._stoCfg().tab ? `<button class="mtab sto" data-act="igopen" aria-label="Store: Integrationen und Dienste">${ic("puzzle", 20)}<span><small>Entdecken</small><b>Store</b></span>${this._stoTodoJetzt() ? `<i class="sdot">${this._stoTodoJetzt()}</i>` : ""}</button>` : `<button class="mtab add" data-act="mdmgr" aria-label="Module verwalten">${ic("plus", 18)}<span><small>Erweitern</small><b>Module</b></span></button>`}`;
   }
   /* Favorit k um d Plätze verschieben und merken */
   _mrMove(k, d) {
@@ -96,7 +96,7 @@
         if (this._admin() && !bar.querySelector(".mrlab")) {
           const mk = (cls, act, lab, gx, n) => { const x = document.createElement("button"); x.className = `pillbtn kc ${cls}`; x.setAttribute("data-act", act); x.setAttribute("aria-label", lab); x.title = lab; x.innerHTML = this._gx(gx, 20) + (n ? `<i class="sdot">${n}</i>` : ""); return x; };
           const nl = this._labCount ? this._labCount() : 0;
-          const at = bell || all; at.parentNode.insertBefore(mk("mrlab", "labopen", "Labs: experimentelle Funktionen", "labs", nl), at); at.parentNode.insertBefore(mk("mrsto", "igopen", "Store: Integrationen und Dienste", "store", this._stoTodo ? this._stoTodo() : 0), at);
+          const at = bell || all; at.parentNode.insertBefore(mk("mrlab", "labopen", "Labs: experimentelle Funktionen", "labs", nl), at); at.parentNode.insertBefore(mk("mrsto", "igopen", "Store: Integrationen und Dienste", "store", this._stoTodoJetzt()), at);
         }
       }
     }

@@ -126,6 +126,8 @@
     out.forEach((x) => { x.tag = x.src === "Community" ? "Inoffiziell" : x.conn === "Cloud" ? "Konto nötig" : "In HA einrichten"; });
     return out;
   }
+  /* N6.2b: Der Punkt „Store hat etwas zu tun“ kommt erst mit dem Nachladepaket (ein bis zwei Sekunden nach dem Start) */
+  _stoTodoJetzt() { return swLazyDa("methoden") ? this._stoTodo() : 0; }
   _stoTodo() {
     if (!this._hass || !this._admin()) return 0;
     if (this._stoT && Date.now() - this._stoT.ts < 4000) return this._stoT.n;
