@@ -105,7 +105,7 @@
     const { S, C, al, low, off, due, life } = T, l = T.act, n = l.length, last = (S.log || []).find((x) => x.c === "alarm"), withBat = l.filter((x) => x.bat != null);
     const soon = l.filter((x) => x.bat_thr_days != null && x.bat_thr_days <= C.lead && !(x.bat != null && x.bat < C.bat.pct));
     const nextLife = [...life].sort((a, b) => a.life_days - b.life_days)[0];
-    const k = (ico, t, v, s, c, go, a = "sfxtab") => `<button class="sfkt" data-act="${a}" data-k="${go}">${ic(ico, 18)}<i style="background:${c}"></i><small>${t}</small><b>${esc(v)}</b><em>${esc(s)}</em></button>`;
+    const k = (ico, t, v, s, c, go, a = "sfxtab") => `<button class="sfkt" data-act="${a}" data-k="${go}">${ic(ico, 18)}<i style="background:${c}" aria-hidden="true"></i><small>${t}</small><b>${esc(v)}</b><em>${esc(s)}</em></button>`;
     const G = "#34d399", A = "#f59e0b", R = "#ef4444";
     return `<div class="sfkts">${k("shield", "Alarme", al.length ? `${al.length} aktiv` : "keine", al.length ? al.map((x) => x.name).join(", ") : last ? "zuletzt " + this._sfAgo(last.t) : "noch keiner", al.length ? R : G, "me")}
       ${k("energy", "Batterien", withBat.length ? `${withBat.length - low.length} von ${withBat.length} gut` : "unbekannt", low.length ? `${low[0].name} bald leer` : soon.length ? `${soon[0].name} in ~ ${this._sfDur(soon[0].bat_thr_days)}` : withBat.length ? "alle gut" : "kein Batteriewert", low.length ? A : soon.length ? A : G, "wa")}

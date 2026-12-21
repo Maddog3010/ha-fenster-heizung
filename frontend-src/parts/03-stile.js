@@ -1322,7 +1322,7 @@ button.hzr{cursor:pointer}
 @media(max-width:520px){.hzgrid{grid-template-columns:repeat(2,1fr)}.hzrt{max-width:42%}}
 /* Startseite · Neue Optik Stufe 1: Zustandsfarben wie Modul 1 */
 :host{--z-ok:#2dd4bf;--z-info:#60a5fa;--z-act:#fb923c;--z-hint:#f59e0b;--z-warn:#f87171;--z-night:#a78bfa;--z-off:#94a3b8}
-:host([style*="color-scheme: light"]){--z-ok:#0d9488;--z-info:#2563eb;--z-act:#ea580c;--z-hint:#b45309;--z-warn:#dc2626;--z-night:#7c3aed;--z-off:#64748b}
+:host([style*="color-scheme: light"]),:host([hell]){--z-ok:#0f766e;--z-info:#2563eb;--z-act:#c2410c;--z-hint:#b45309;--z-warn:#dc2626;--z-night:#7c3aed;--z-off:#64748b}
 .z-ok{--zc:var(--z-ok)}.z-info{--zc:var(--z-info)}.z-act{--zc:var(--z-act)}.z-hint{--zc:var(--z-hint)}.z-warn{--zc:var(--z-warn)}.z-night{--zc:var(--z-night)}.z-off{--zc:var(--z-off)}
 /* Gesamt-Ampel */
 .hzamp{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;position:relative;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--zc) 13%,var(--card)) 0%,var(--card) 62%)}

@@ -6,6 +6,15 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.3 – Helles Thema und Barrierefreiheit (2026.12.3x53)
+- Geprüft: 12 Seiten (Start, Fenster & Heizung, Energie, Geräte, E-Auto, Hausfluss, Haus, Solar, Wetter, Warmwasser, Sicherheit, Einstellungen) auf iMac, iPad und iPhone, je hell und dunkel.
+- Kontrast 4,5 : 1: Im hellen Thema haben Links und Texte in Akzentfarbe (Einrichten, Fehler melden, Wetter-Stufen, „für alle“, Zähler) ein dunkleres Türkis, Orange oder Blau. Die Zustandsfarben (`--z-ok`, `--z-act`) gelten jetzt auch für das helle Thema von Home Assistant. Leise Texte der Seitenleiste und der Suche („Favoriten“, „Strg K“) sind in beiden Themen kräftiger; „N“ am Logo und der Zähler an der Glocke haben eine lesbare Schriftfarbe; Akzentknöpfe im hellen Thema ein dunkleres Türkis.
+- E-Auto, „Ladevorgang eintragen“: Die Eingabefelder waren im hellen Thema schwarz mit dunkler Schrift – jetzt hell.
+- Tastatur: Jedes Bedienelement zeigt beim Durchtabben einen sichtbaren Rahmen. Die Kennzahlen auf „Heute“ sind per Tab erreichbar und öffnen mit Enter oder Leertaste.
+- Farbige Status-Punkte neben einem Text sind als Zierde markiert (Vorleser überspringen sie); der Zustand steht immer auch als Wort da.
+- `kern_messen.py` bricht jetzt ab, statt eine unvollständige Liste zu schreiben, wenn der Start das Nachladepaket braucht (z. B. weil `panel.js` älter als die Versionsnummer ist).
+- Neuer Test `test_next2_barrierefrei.py` (Prüfungen in `tests/ui/barriere.py`): Kontrast inkl. Eingabefelder, Tastatur, „nur Farbe“ und sichtbarer Fokus auf allen 12 Seiten.
+
 ### N6.2b – Start verschlankt: unter 0,3 MB (2026.12.3x52)
 - Die Symbol-Bibliothek ist geteilt: Die 31 Symbole, die der Start zeigt, stehen in `panel.js`, die übrigen rund 70 in der neuen Methode `_gxLibRest` im Nachladepaket. Der Build teilt sie selbst (`frontend-src/gx_teilen.mjs`, Liste `kern-symbole.json` von `kern_messen.py`). Wird früher ein ausgelagertes Symbol gebraucht, holt die Oberfläche das Paket sofort; unbekannte Namen holen es nicht.
 - Der Punkt „Store hat etwas zu tun“ erscheint jetzt, sobald das Paket da ist (ein bis zwei Sekunden nach dem Start). Nach dem Laden des Pakets zeichnet die Seite einmal neu.

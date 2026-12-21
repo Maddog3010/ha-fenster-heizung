@@ -179,4 +179,13 @@ const CSS_N2H = `
 .n2wzs{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:var(--n2-card,rgba(127,127,127,.12));font-size:13px}
 .n2wzpr{margin:4px 0 8px;display:inline-block}
 #n2wzlive .n2esk{margin:8px 0 12px}
+
+/* next2 N6.3 Barrierefreiheit: im hellen Thema Texte in Akzentfarben dunkler (4,5 : 1) */
+:host([hell]) .lnk,:host([hell]) .wxmsrc a,:host([hell]) span>a,:host([hell]) .stlv.l1,:host([hell]) .pn{color:#0f766e!important}
+:host([hell]) .wxts{color:color-mix(in srgb,var(--tc) 55%,#000)}
+:host([hell]) .sxc.wa{color:#b45309!important}
+:host([hell]) .mvb{color:#1d4ed8!important}
+/* sichtbarer Fokus für die Tastatur auf allen Bedienelementen */
+:host :is(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline:2px solid var(--teal,#2dd4bf)!important;outline-offset:2px}
+:host([hell]) :is(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline-color:#0f766e!important}
 `;

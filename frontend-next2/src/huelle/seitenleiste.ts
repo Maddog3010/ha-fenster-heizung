@@ -33,7 +33,7 @@ export class SwSeitenleiste extends LitElement {
     button { all: unset; box-sizing: border-box; cursor: pointer; }
     .logo { position: relative; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; flex: none; }
     .logo img { width: 100%; height: 100%; border-radius: 14px; display: block; }
-    .logo i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--sw-info); color: #fff;
+    .logo i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--sw-info); color: var(--sw-auf-info);
       border: 2px solid var(--sw-flaeche1); font: 800 10px/18px var(--sw-schrift-familie); text-align: center; font-style: normal; box-sizing: content-box; }
     :host([klein]) .logo { width: 40px; height: 40px; border-radius: 12px; }
     .e { position: relative; width: 70px; min-height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;

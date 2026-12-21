@@ -39,7 +39,7 @@
     const satz = P0 && P0.satz ? esc(P0.satz).replace(/(etwa [\d,]+ kWh|\d{1,2}(?::\d{2})?–\d{1,2}(?::\d{2})? Uhr)/g, "<b>$1</b>") : P0 && P0.fehler ? "" : "Der Tag wird zusammengestellt …";
     let sz = ""; try { sz = this._hzScSvg(); } catch (_) { sz = ""; }
     const sai = this._saiChip ? this._saiChip() : "";
-    const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i></i>${status[0]}</span>${sai}</div>
+    const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i aria-hidden="true"></i>${status[0]}</span>${sai}</div>
       <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz" aria-hidden="true">${sz}</div>` : ""}</section>`;
     const karte = (id, titel, inner, extra = "") => {
       const aus = K.aus.includes(id);
@@ -73,10 +73,10 @@
     const akku = N.bc > 50 ? `lädt ${kw(N.bc)} kW` : N.dis > 50 ? `gibt ${kw(N.dis)} kW ab` : "ruht";
     const netz = N.exp > 0 ? ["−" + kw(N.exp), "Einspeisung", "gut"] : [kw(N.imp), N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "warnung" : "neutral"];
     return `<div class="n2kz">
-      <sw-kennzahl titel="Solar jetzt" symbol="pvRoof" art="sonne" wert="${kw(N.pv)}" einheit="kW" data-act="hzgo" data-k="en">${sp(E.ent && E.ent.pv)}</sw-kennzahl>
-      <sw-kennzahl titel="Haus" symbol="house" art="info" wert="${kw(N.house)}" einheit="kW" unter="${N.house > 0 ? Math.round(Math.min(100, (N.pv2h + N.b2h) / N.house * 100)) : 100} % aus Solar und Akku" data-act="hzgo" data-k="ef"></sw-kennzahl>
-      ${soc != null || (E.ent && E.ent.bat) ? `<sw-kennzahl titel="Akku" symbol="battery" art="gut" wert="${soc != null ? num(soc, 0) : "–"}" einheit="${soc != null ? "%" : ""}" unter="${akku}" data-act="hzgo" data-k="${this._mdList().some((m) => m.id === "bt") ? "bt" : "en"}"></sw-kennzahl>` : ""}
-      <sw-kennzahl titel="Netz" symbol="grid" art="${netz[2]}" wert="${netz[0]}" einheit="kW" unter="${netz[1]}" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
+      <sw-kennzahl titel="Solar jetzt" symbol="pvRoof" art="sonne" wert="${kw(N.pv)}" einheit="kW" tabindex="0" role="button" data-act="hzgo" data-k="en">${sp(E.ent && E.ent.pv)}</sw-kennzahl>
+      <sw-kennzahl titel="Haus" symbol="house" art="info" wert="${kw(N.house)}" einheit="kW" unter="${N.house > 0 ? Math.round(Math.min(100, (N.pv2h + N.b2h) / N.house * 100)) : 100} % aus Solar und Akku" tabindex="0" role="button" data-act="hzgo" data-k="ef"></sw-kennzahl>
+      ${soc != null || (E.ent && E.ent.bat) ? `<sw-kennzahl titel="Akku" symbol="battery" art="gut" wert="${soc != null ? num(soc, 0) : "–"}" einheit="${soc != null ? "%" : ""}" unter="${akku}" tabindex="0" role="button" data-act="hzgo" data-k="${this._mdList().some((m) => m.id === "bt") ? "bt" : "en"}"></sw-kennzahl>` : ""}
+      <sw-kennzahl titel="Netz" symbol="grid" art="${netz[2]}" wert="${netz[0]}" einheit="kW" unter="${netz[1]}" tabindex="0" role="button" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
   }
   _n2HPlan(P, tag, list) {
     if (P === undefined) return `<div class="n2leer">Wird zusammengestellt …</div>`;

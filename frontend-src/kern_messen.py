@@ -34,6 +34,7 @@ INIT = """(() => { window.__swKeinVorladen = true; window.__called = new Set(); 
 
 
 def main() -> None:
+    ungueltig: list[str] = []
     names: set[str] = set()
     symbole: set[str] = set()
     with sync_playwright() as p:
@@ -47,7 +48,7 @@ def main() -> None:
             names |= set(pg.evaluate("() => [...window.__called]"))
             symbole |= set(pg.evaluate("() => [...window.__gx]"))
             if not tablet and pg.evaluate("() => !!(globalThis.__swLazy || {}).methoden"):
-                print(f"Hinweis: Auf {g}{' (Tablet)' if tablet else ''} hat der Start das Nachladepaket gebraucht – neu messen.")
+                ungueltig.append(g)
             ctx.close()
         stile: list[str] = []
         for g in ("imac", "ipad", "iphone"):
@@ -58,6 +59,11 @@ def main() -> None:
                     stile.append(r)
             ctx.close()
         b.close()
+    if ungueltig:
+        # Die Messung endet beim Laden des Pakets – braucht der Start es, ist die Liste unvollständig. Häufige Ursache:
+        # panel.js ist älter als manifest.json (die Testumgebung meldet dann „Neue Version“). Erst bauen, dann messen.
+        sys.exit(f"Messung ungültig: Auf {', '.join(ungueltig)} hat der Start das Nachladepaket gebraucht. "
+                 "Erst python3 frontend-src/build.py, dann noch einmal messen. Nichts geschrieben.")
     AUS.write_text(json.dumps(sorted(names), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     AUS_SYMBOLE.write_text(json.dumps(sorted(symbole), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     AUS_STILE.write_text(json.dumps(stile, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")

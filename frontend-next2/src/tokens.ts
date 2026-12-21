@@ -12,14 +12,14 @@ type Werte = Record<string, string>;
 
 /** Flächen und Text */
 export const FLAECHEN: { dunkel: Werte; hell: Werte } = {
-  dunkel: { grund: "#0b0f15", flaeche1: "#121821", flaeche2: "#18202b", flaeche3: "#202a37", linie: "rgba(255,255,255,.07)", linie2: "rgba(255,255,255,.12)", text: "#e8eef7", leise: "#8b98ab", leiser: "#5d6a7d" },
-  hell: { grund: "#eef2f7", flaeche1: "#ffffff", flaeche2: "#f3f6fa", flaeche3: "#e3e8ef", linie: "rgba(15,23,42,.08)", linie2: "rgba(15,23,42,.14)", text: "#0f172a", leise: "#5b6b80", leiser: "#94a3b8" },
+  dunkel: { grund: "#0b0f15", flaeche1: "#121821", flaeche2: "#18202b", flaeche3: "#202a37", linie: "rgba(255,255,255,.07)", linie2: "rgba(255,255,255,.12)", text: "#e8eef7", leise: "#8b98ab", leiser: "#7d8aa0" },
+  hell: { grund: "#eef2f7", flaeche1: "#ffffff", flaeche2: "#f3f6fa", flaeche3: "#e3e8ef", linie: "rgba(15,23,42,.08)", linie2: "rgba(15,23,42,.14)", text: "#0f172a", leise: "#5b6b80", leiser: "#5d6d82" },
 };
 
 /** Bedeutungsfarben – überall gleich: Sonne gelb, gut/Akku grün, Netz/Fehler rot, Info/Auto blau. Im Hellen dunkler, damit lesbar. */
 export const BEDEUTUNG: { dunkel: Werte; hell: Werte } = {
-  dunkel: { akzent: "#2dd4bf", "auf-akzent": "#042f2a", sonne: "#fbbf24", gut: "#34d399", schlecht: "#f87171", info: "#60a5fa", warnung: "#fb923c" },
-  hell: { akzent: "#0d9488", "auf-akzent": "#ffffff", sonne: "#b45309", gut: "#047857", schlecht: "#dc2626", info: "#2563eb", warnung: "#c2410c" },
+  dunkel: { akzent: "#2dd4bf", "auf-akzent": "#042f2a", sonne: "#fbbf24", gut: "#34d399", schlecht: "#f87171", info: "#60a5fa", warnung: "#fb923c", "auf-info": "#0b1220", "auf-warnung": "#1a1200" },
+  hell: { akzent: "#0f766e", "auf-akzent": "#ffffff", sonne: "#b45309", gut: "#047857", schlecht: "#dc2626", info: "#2563eb", warnung: "#c2410c", "auf-info": "#ffffff", "auf-warnung": "#ffffff" },
 };
 
 /** Modulfarben (wie Kopf-Szene/Leiste, 05d2-kopf-szene.js) – nur für Symbol, Ring und Akzentlinie, nie für Flächen. */
