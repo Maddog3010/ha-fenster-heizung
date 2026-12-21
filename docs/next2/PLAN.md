@@ -168,6 +168,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   Erschienen am 21.12.2026: Release **2027.1.1n1** (Tag auf 645090c, Ziel `next2`, Pre-Release); Text aus `docs/next2/RELEASE_NOTES_VORAB.md`
 - [ ] **N6.7 Nachbessern & Übergang** (L) – Fehler aus deinem Test beheben (weitere Vorabversionen nur dafür); danach next2 → next zusammenführen  
   _Fertig, wenn:_ dein „passt“; next2 wird das neue next
+  - Nachbesserung 1 (21.12.2026, 2027.1.1n2): Seite springt nicht mehr nach oben, Einstellungen-Blatt flackert nicht (Paket `n2-ruhig`); dazu Modul-Schema mit Prüfskript (N6.7a, Paket `n2-modulschema`, Regeln in `docs/next2/MODUL_SCHEMA.md`).
 
 > **H5 · Abnahme nach N6.6: dein erster echter Test; Fehler gehen in N6.7**
 

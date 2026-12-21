@@ -2771,3 +2771,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt springt die Seite beim Aktualisieren auf fast allen Modulseiten nach oben, und offene Einstellungen-Blätter flackern."
+  - id: n2-modulschema
+    name: "next2 N6.7a – Modul-Schema mit Prüfskript: Modulregister, modul_pruefen.py, neues_modul.py"
+    art: technik
+    modul: "Oberfläche"
+    kanal: next2
+    versionen: [2027.1.1n2]
+    commits:
+      next2: ["9c7c8b2f"]
+    braucht: [n2-ruhig]
+    getestet: 2026-12-21
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt muss ein neues Modul an zehn Stellen von Hand eingetragen werden, und Abweichungen vom Aufbau fallen niemandem auf."
