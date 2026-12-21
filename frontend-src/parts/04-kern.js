@@ -105,13 +105,17 @@ class FensterHeizungPanel extends HTMLElement {
       this._hcon = h.connection;
       try { h.connection.addEventListener("ready", () => { if (this._hass && this._hass.connection === h.connection) setTimeout(() => this._resume(), 300); }); } catch (_) { /* ältere Home-Assistant-Version */ }
     }
-    this._hass = this._errWrap(h);
+    const alt = this._hassRoh; this._hassRoh = h;
+    if (h && h.states && this._schluesselAnders(alt && alt.states, h.states)) this._keyGen = (this._keyGen || 0) + 1;   /* Sensor kam hinzu oder fiel weg */
+    this._hass = this._lesWrap(this._errWrap(h));
     try { if (globalThis.swNext2 && globalThis.swNext2.daten) globalThis.swNext2.daten.setHass(h); } catch (_) { /* next2-Daten-Schicht: nur geänderte Entitäten wecken */ }
     try { this.toggleAttribute("hell", !!(h && h.themes && h.themes.darkMode === false)); } catch (_) { /* next2-Tokens: helles Thema */ }   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
     /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
     const fo = this.shadowRoot && this.shadowRoot.activeElement;
-    if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true; else { this._renderHeld = false; this._render(); }
+    if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true;
+    else if (first || this._renderHeld || this._lesNoetig(alt, h)) { this._renderHeld = false; this._render(); }
+    else { try { if (globalThis.swNext2) globalThis.swNext2.messung.gespart = (globalThis.swNext2.messung.gespart || 0) + 1; } catch (_) { /* Messpunkt */ } }
     if (first) try { globalThis.swNext2 && globalThis.swNext2.bildFertig(); } catch (_) { /* next2-Messpunkt: erstes Bild */ }
     if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li", "wbset"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
   }

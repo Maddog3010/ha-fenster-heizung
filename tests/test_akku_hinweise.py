@@ -32,6 +32,7 @@ o._evState = () => ({ ent: { soc: arg.car || "" } });
 o._wb = () => ({ vehicles: (arg.vehicles || []).map((soc) => ({ ent: { soc } })) });
 o._hzCfg = () => ({ batoff: arg.off || [], batthr: arg.thr || {} });
 o._hzNew = () => true;
+o._n2Finde = (n, f) => Object.keys(states).filter((id) => f(id, states[id]));   // N6.4b: Suche ohne Merken
 o._hzLaterMap = () => Object.fromEntries((arg.later || []).map((e) => [`bat:${e}`, Date.now() + 60000]));
 console.log(JSON.stringify(o._akku(o._hass, states, []).map((h) => h.bat)));
 """

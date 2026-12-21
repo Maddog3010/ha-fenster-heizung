@@ -3868,6 +3868,8 @@ CSS_N2H = `
 :host :is(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline:2px solid var(--teal,#2dd4bf)!important;outline-offset:2px}
 :host([hell]) :is(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline-color:#0f766e!important}
 `;
+
+//@@TEIL@@
 (function (C) {
   const L = class {
   disconnectedCallback() { this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
@@ -9344,6 +9346,14 @@ CSS_N2H = `
         steps: [Z, "Heizkörper-Einbau mit dem mitgelieferten Adapter, danach Anpassungslauf abwarten", T3], note: "" },
     };
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _hsOf(eid) {
     const H = this._hass, e = (H.entities || {})[eid]; if (!e) return null;
     const pl = String(e.platform || "").toLowerCase(), dev = e.device_id && H.devices ? H.devices[e.device_id] : null, man = String((dev && dev.manufacturer) || "").toLowerCase(), mod = String((dev && dev.model) || "").toLowerCase();
@@ -14295,6 +14305,14 @@ CSS_N2H = `
     };
     return (this.constructor.N2_MS_HAUS[id] || []).map((k) => R[k]()).join("");
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _n2MsModal() {
     const id = (this._modal || {}).id, m = id === "gr" ? { id: "gr", name: "Haus & Grundriss", icon: "home", n: 0 } : MODS.find((x) => x.id === id);
     if (!m) return "";
@@ -20073,6 +20091,14 @@ this._tm2AbExit(); }
     }).join("");
     return `<div class="efhr" data-kk="efhr" data-ks="1" title="${esc(txt)}"><svg class="efhrs" viewBox="0 0 100 100" aria-hidden="true"><circle class="efht" cx="50" cy="50" r="${R}"/>${arcs}</svg><div class="efhri">${img}</div></div>`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _efxMixTxt(mix) {
     if (!mix.tot) return "Gerade fließt kein Strom ins Haus";
     return EF_MIX.filter(([k]) => mix[k] > 0).map(([k, l]) => `${Math.round(mix[k] / mix.tot * 100)} % ${l}`).join(" · ");
@@ -25128,6 +25154,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     [1, -1].forEach((sg) => { const x = i.x + nx * sg * 18, y = i.y + ny * sg * 18, r = rs.find((q) => this._sfInRoom(q, x, y)); if (r) { const m = this._gpMatch ? this._gpMatch(r, M) : null; if (m && !out.includes(m)) out.push(m); } });
     return out;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _grKUsed(P, except) { return new Set((P.items || []).filter((x) => (x.t === "d" || x.t === "f") && x.id !== except).flatMap((x) => [x.e, x.ek]).filter(Boolean)); }
   _grKSug(sel, P) {
     const used = this._grKUsed(P, sel.id), isD = sel.t === "d";

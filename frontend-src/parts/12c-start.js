@@ -58,8 +58,8 @@
     let nb = 0; const skip = this._hzBatSkip(), later = (this._hzLaterMap());
     /* höchstens drei Akku-Hinweise; auf „Später“ gestellte zählen nicht mit, damit sie keinen anderen verdrängen */
     const count = (e) => { if (!(later[`bat:${e}`] > Date.now())) nb++; };
-    Object.keys(st).forEach((e) => {
-      if (nb >= 3) return; const s = st[e], a = s.attributes || {};
+    this._n2Finde("akku", (id, s) => (s.attributes || {}).device_class === "battery" && (id.startsWith("binary_sensor.") || id.startsWith("sensor."))).forEach((e) => {
+      if (nb >= 3) return; const s = st[e]; if (!s) return; const a = s.attributes || {};
       if (a.device_class !== "battery" || skip(e)) return;
       if (e.startsWith("binary_sensor.") && a.device_class === "battery" && s.state === "on") { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: "Batterie wechseln", r: "", c: "wa" }); }
       else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= this._hzBatThr(e)) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }

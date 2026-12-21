@@ -144,7 +144,9 @@ KERN_STILE = ROOT / "kern-stile.json"     # Stilregeln, die die Startseite brauc
 CSS_RE = re.compile(r"^const (CSS_\w+) = `([^`]*)`;[ \t]*$", re.M)
 KERN = ROOT / "kern-methoden.json"
 KERN_SYMBOLE = ROOT / "kern-symbole.json"   # Symbole der Bibliothek _gxLib, die der Start zeigt (kern_messen.py)
-KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
+TEIL = "\n//@@TEIL@@\n"   # Trenner der Häppchen im Methoden-Paket (01b-nachladen.js teilt daran)
+TEILE = 5                    # Methoden-Häppchen
+KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles", "_render", "_renderJetzt", "_lesWrap", "_lesNoetig", "_n2Finde", "_schluesselAnders"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
 KLASSE = ("04", "05", "06", "07", "08", "09", "10", "11", "12", "13")   # Teile, die zusammen die Klasse der Oberfläche bilden
 CLASS_NAME = "FensterHeizungPanel"
 
@@ -226,10 +228,20 @@ def methoden_paket(klasse_text: str, zuweisungen: str = "") -> tuple[str, str, l
     if len(set(namen)) != len(namen):
         sys.exit("Methodenname kommt doppelt vor: " + ", ".join(sorted({n for n in namen if namen.count(n) > 1})))
     kern_text = z["kopf"] + "".join(bleibt) + z["ende"]
-    paket = (zuweisungen + "(function (C) {\n  const L = class {" + "".join(geht) + "\n  };\n"
-             "  const P = C.prototype, Q = L.prototype;\n"
-             "  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== \"constructor\") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }\n"
-             f"}})({CLASS_NAME});\n")
+    # N6.4b: Paket in Häppchen (TEIL trennt sie), damit das Ausführen auf langsamen Geräten die Seite nicht lange blockiert.
+    # Erst die Stile, dann die Methoden in TEILE etwa gleich großen Stücken; jedes Stück ist für sich ausführbar.
+    stuecke, cur, ziel = [], [], max(1, sum(len(x) for x in geht) // TEILE)
+    for g in geht:
+        cur.append(g)
+        if sum(len(x) for x in cur) >= ziel and len(stuecke) < TEILE - 1:
+            stuecke.append(cur); cur = []
+    if cur:
+        stuecke.append(cur)
+    methoden = [("(function (C) {\n  const L = class {" + "".join(s) + "\n  };\n"
+                 "  const P = C.prototype, Q = L.prototype;\n"
+                 "  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== \"constructor\") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }\n"
+                 f"}})({CLASS_NAME});\n") for s in stuecke]
+    paket = TEIL.join(([zuweisungen] if zuweisungen else []) + methoden)
     return kern_text, paket, namen
 
 

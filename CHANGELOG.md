@@ -6,6 +6,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 Neuaufbau nach dem Konzept „Was next wirklich neu macht“ auf dem Zweig `next2` (Plan: `docs/next2/PLAN.md`). Kein Release, bis alle Schritte fertig sind; interne Stände tragen das Zeichen x (2026.12.3x1 …).
 
+### N6.4b – Leistung: Neuzeichnen nur bei Änderung, Nachladen in Häppchen (2026.12.3x55)
+- Home Assistant meldet jede Änderung irgendeines Sensors – bisher baute das jedes Mal die ganze Seite neu. Jetzt merkt sich jedes Zeichnen, welche Sensoren es gelesen hat; neu gezeichnet wird nur, wenn sich einer davon ändert, ein Sensor hinzukommt oder wegfällt, oder sich Benutzer, Thema, Sprache oder die Register ändern. Sicherheitsnetz: spätestens nach 30 Sekunden wird trotzdem neu gezeichnet. Liest eine Seite gar keinen Sensor, wird wie bisher immer neu gezeichnet.
+- Suchen über alle Sensoren (Akkus für die Hinweise, Rauch- und Wassermelder) werden gemerkt, bis sich die Liste der Sensoren ändert (höchstens 30 s); danach zählen nur die Treffer.
+- Ergebnis: Ändert sich ein Sensor, den die Seite nicht zeigt, kostet das etwa 0 ms statt bisher 10 ms (auf langsamer CPU 57–85 ms).
+- Das Nachladepaket besteht aus sechs Häppchen (Stile und fünf Methoden-Teile), die nacheinander im Leerlauf laufen. Wird vorher eine Methode gebraucht, laufen die übrigen sofort. Längste Blockade nach dem Start auf langsamer CPU 436 → 219 ms, normal 110 → 0 ms.
+- Testumgebung wie Home Assistant: Benutzer, Thema und Register bleiben dasselbe Objekt, solange sie sich nicht ändern.
+- Neuer Test `test_next2_neuzeichnen.py`: angezeigte Werte ziehen nach, fremde Sensoren bauen nicht neu, neue Sensoren, Thema, Benutzer und Sicherheitsnetz, Häppchen.
+
 ### N6.4a – Tests: schneller und mit Musterhaus-Rundgang (2026.12.3x54)
 - Die Oberfläche setzt am Ende des Starts `_geladen`. Die Testseiten warten genau darauf statt fest 1,5 Sekunden: Die volle Testsuite braucht etwa 13 statt 19 Minuten.
 - Neu: Musterhaus für Tests (`tests/ui/musterhaus.py`), zusammengesetzt aus den Testdaten der Modul-Tests – Räume, Solar, Akku, Wallbox, Geräte, Wetter, Warmwasser, Melder, Garten und mehr.

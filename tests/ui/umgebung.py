@@ -42,8 +42,10 @@ HASS_JS = """([ver]) => {
     throw new Error('n/a'); };
   const st = (id, v, u) => ({ entity_id: id, state: String(v), attributes: { unit_of_measurement: u, friendly_name: id }, last_changed: '2026-12-19T08:00:00Z', last_updated: '2026-12-19T08:00:00Z' });
   const states = {}; for (let i = 0; i < 40; i++) states['sensor.test_' + i] = st('sensor.test_' + i, i, 'W');
-  window.__mkHass = (s) => ({ callWS: ws, callService: async () => {}, user: { is_admin: true, id: 'u', name: 'T' }, entities: {}, devices: {}, areas: {},
-    states: s, services: { notify: {} }, language: 'de', locale: { language: 'de' }, themes: { darkMode: true },
+  /* wie in Home Assistant: Benutzer und Register bleiben dasselbe Objekt, solange sie sich nicht ändern */
+  const USER = { is_admin: true, id: 'u', name: 'T' }, LOCALE = { language: 'de' }, REG = { entities: {}, devices: {}, areas: {} }, THEMES = { darkMode: true };
+  window.__mkHass = (s) => ({ callWS: ws, callService: async () => {}, user: USER, entities: REG.entities, devices: REG.devices, areas: REG.areas,
+    states: s, services: { notify: {} }, language: 'de', locale: LOCALE, themes: THEMES,
     connection: { addEventListener() {}, subscribeEvents: async () => () => {}, subscribeMessage: async () => () => {} } });
   window.__states = states;
   const el = document.createElement('fenster-heizung-panel'); el.style.display = 'block'; document.body.append(el); window.el = el;
