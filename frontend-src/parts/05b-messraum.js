@@ -94,13 +94,17 @@
   }
   /* Rettung: Messräume, die im Layout fehlen, aber in einer automatischen Sicherung stehen (fenster_heizung/mess_rescue_get) */
   _msRescueLoad() {
-    this._hass.callWS({ type: "fenster_heizung/mess_rescue_get" }).then((r) => { this._msRes = r && r.names && r.names.length ? r : null; this._render(); }).catch(() => { this._msRes = null; });
+    this._hass.callWS({ type: "fenster_heizung/mess_rescue_get" }).then((r) => { const no = this._msResNo(), nm = r && r.names ? r.names.filter((n) => !no.includes(n)) : []; this._msRes = nm.length ? { ...r, names: nm } : null; this._render(); }).catch(() => { this._msRes = null; });
   }
+  /* „Nicht mehr fragen“: Namen der Räume, für die der Hinweis nicht mehr kommt (pro Browser gemerkt) */
+  _msResNo() { try { const v = JSON.parse(localStorage.getItem("fh_msres_no") || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
   _msRescueBox() {
     const R = this._msRes; if (!R || !this._admin()) return "";
     const d = R.ts ? new Date(R.ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
     return `<div class="card msres"><span class="gico">${ic("alert", 18)}</span><div><b>${R.names.length === 1 ? "Ein Messraum fehlt" : `${R.names.length} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${R.names.length === 1 ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}. Zurückholen übernimmt auch Symbol, Farbe und Foto – alles andere bleibt, wie es ist.</span></div>
-      <div class="gbtns"><button class="btn2 pri" data-act="msxrescue">${ic("check", 16)} Zurückholen</button><button class="btn2" data-act="msxrescueno">Nicht jetzt</button></div></div>`;
+      <div class="gbtns gbx"><div class="gbtn"><button class="btn2 pri" data-act="msxrescue">${ic("check", 16)} Zurückholen</button><small>Legt ${R.names.length === 1 ? "den Raum" : "die Räume"} samt Symbol, Farbe und Foto wieder an.</small></div>
+        <div class="gbtn"><button class="btn2" data-act="msxrescueno">Später</button><small>Der Hinweis kommt beim nächsten Öffnen wieder.</small></div>
+        <div class="gbtn"><button class="btn2" data-act="msxrescuenever">Nicht mehr fragen</button><small>Der Hinweis kommt für ${R.names.length === 1 ? "diesen Raum" : "diese Räume"} nicht mehr, für andere fehlende Räume schon.</small></div></div></div>`;
   }
   _msSection() {
     const L = this._msList(); if (!L.length) return this._msRescueBox();
@@ -215,6 +219,11 @@
     const M = this._modal;
     if (a === "msxadd") { this._msOpen(null); return; }
     if (a === "msxrescueno") { this._msRes = null; this._render(); return; }
+    if (a === "msxrescuenever") {
+      const no = this._msResNo(); for (const n of (this._msRes && this._msRes.names) || []) if (!no.includes(n)) no.push(n);
+      try { localStorage.setItem("fh_msres_no", JSON.stringify(no)); } catch (_) { /* Speicher gesperrt: gilt nur bis zum Neuladen */ }
+      this._msRes = null; this._toast("Der Hinweis kommt für diese Räume nicht mehr"); this._render(); return;
+    }
     if (a === "msxrescue") {
       this._hass.callWS({ type: "fenster_heizung/mess_rescue" }).then((r) => { if (r && r.layout) this._cfg.layout = { ...this._cfg.layout, ...r.layout }; this._msRes = null; this._toast(`${(r && r.n) || 0} ${r && r.n === 1 ? "Messraum" : "Messräume"} zurückgeholt`); this._render(); })
         .catch((e) => this._toast((e && e.message) || "Zurückholen hat nicht geklappt"));

@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n53] - 2026-12-21
+
+NEXT für 2026.12.3: Der Hinweis auf fehlende Messräume erklärt jetzt seine Knöpfe und lässt sich dauerhaft abstellen. Es wird nichts anders geschaltet oder gesteuert.
+
+### Neu
+- **Modul 1 · „Nicht mehr fragen“:** Der Hinweis „Ein Messraum fehlt“ kommt für diese Räume nicht mehr, bei anderen fehlenden Räumen weiterhin. Gemerkt wird das pro Browser.
+
+### Geändert
+- **Modul 1 · Knöpfe erklärt:** Unter jedem Knopf steht, was er bewirkt.
+- **Modul 1 · „Nicht jetzt“ heißt „Später“:** Der Hinweis kommt beim nächsten Öffnen wieder.
+
 ## [2026.12.3n52] - 2026-12-20
 
 NEXT für 2026.12.3: Basis 2026.12.3n51 mit dem Hotfix 2026.12.2.6. Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.
