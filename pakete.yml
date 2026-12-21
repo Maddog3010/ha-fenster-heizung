@@ -2696,7 +2696,7 @@ pakete:
     kanal: next2
     versionen: [2026.12.3x53]
     commits:
-      next2: ["c9a670a"]
+      next2: ["c9a670a", "0fbbcf8"]
     braucht: [n2-start-schlank]
     getestet: 2026-12-21
     status: offen
