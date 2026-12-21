@@ -161,7 +161,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   _Fertig, wenn:_ Bericht Ist → Ziel
   - [x] **N6.4a** Testseiten warten auf den fertigen Start statt fest 1,5 s (Suite 19 → 13 Min.); Musterhaus aus den Modul-Testdaten; Rundgang über alle Module, Reiter, Einstellungen-Blätter, Tablet-Wände und „Anpassen“ (hell/dunkel, iMac/iPhone)
   - [x] **N6.4b** Neuzeichnen nur, wenn sich gelesene Sensoren ändern (Suchen gemerkt, 30-s-Sicherheitsnetz); Nachladepaket in Häppchen – längste Blockade gedrosselt 436 → 219 ms
-- [ ] **N6.5 Doku** (M) – README, CHANGELOG, Bedienungsanleitung-Teil für next2, Release-Notes nach Vorlage  
+- [x] **N6.5 Doku** (M) – README, CHANGELOG, Bedienungsanleitung-Teil für next2, Release-Notes nach Vorlage  
   _Fertig, wenn:_ Texte fertig
 - [ ] **N6.6 Erster Release (Vorabversion)** (S) – Version festlegen; Vorabversion für Sponsor Max mit Ziel next2; du legst den Release an  
   _Fertig, wenn:_ Release erschienen, du kannst installieren
@@ -214,6 +214,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | N4.13 | 2026.12.3x38 | n2-konzeptmodule | 1375f6f |
 | N4.14 | 2026.12.3x39 | n2-garten-muell-licht | eda1a15 |
 | N4.15 | 2026.12.3x40 | n2-addon-vertrag | 5679bb6 |
+| N6.5 | 2026.12.3x56 | n2-doku | 5884c24 |
 | N6.4b | 2026.12.3x55 | n2-neuzeichnen | da77694 |
 | N6.4a | 2026.12.3x54 | n2-tests-rundgang | 8c9f55e |
 | N6.3 | 2026.12.3x53 | n2-barrierefrei | c9a670a |
