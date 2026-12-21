@@ -82,7 +82,7 @@ def test_tokens_vollstaendig_und_ueberschreibbar(browser):
             ok({ n: namen.length, leer, dunkel, hell, thema: cs().getPropertyValue('--sw-akzent').trim() });
           }, 50)); }""")
         assert r["n"] >= 50 and not r["leer"], r["leer"]
-        assert r["dunkel"] == "#2dd4bf" and r["hell"] == "#0d9488" and r["thema"] == "#ff8800"
+        assert r["dunkel"] == "#2dd4bf" and r["hell"] == "#0f766e" and r["thema"] == "#ff8800"
     finally:
         ctx.close()
 
@@ -102,7 +102,7 @@ def test_panel_traegt_tokens_und_hell(browser):
         r = pg.evaluate("""() => { const a = getComputedStyle(el).getPropertyValue('--sw-akzent').trim();
           const h = window.__mkHass(window.__states); h.themes = { darkMode: false }; el.hass = h;
           return [a, el.hasAttribute('hell'), getComputedStyle(el).getPropertyValue('--sw-akzent').trim()]; }""")
-        assert r == ["#2dd4bf", True, "#0d9488"], r
+        assert r == ["#2dd4bf", True, "#0f766e"], r
         assert not fehler, fehler
     finally:
         ctx.close()
