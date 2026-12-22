@@ -2927,3 +2927,29 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt lädt die Oberfläche größer und startet langsamer, sonst ändert sich nichts."
+  - id: n2-optik-handy
+    name: "next2 N13b – Leiste unten am Handy, Tablet-Wand und Ruhebild mit Haus nach Wetter, Diagramme und Balken in Glas, 14 neue Raumbilder"
+    art: optik
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["6ccaa949"]
+    braucht: [n2-tempo]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt behält das Handy die Modulleiste oben, das Tablet die Kachelseite und die Diagramme den alten Look."
+  - id: n2-doku-2027
+    name: "Doku – README und Anleitung Neue Oberfläche ohne Modul 0, Addons und Haus-Autopilot"
+    art: doku
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["810a5503"]
+    braucht: [n2-optik-handy]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt beschreibt die README noch Modul 0, Addons und den Haus-Autopiloten."
