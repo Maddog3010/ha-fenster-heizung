@@ -113,6 +113,12 @@
     if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
     return false;
   }
+  /* ---------- Hausplan (next2 N10): Zeitachse, Kosten, Not-Aus ---------- */
+  _tm2Pn() {
+    const D = this._pnStand(); if (!D || !D.bereit) return this._tm2None("schedule", "Der Plan wird gerechnet …");
+    if (D.stopp) return `<div class="tm2pn"><section class="card pnstopp"><h2>Not-Aus ist an</h2><p>Der Plan schaltet nichts mehr, seit ${this._pnUhr(D.stopp.t)} Uhr. Alles läuft nach den normalen Einstellungen.</p>${this._admin() ? `<button class="pillbtn pri" data-act="n2pnan">Plan wieder einschalten</button>` : ""}</section></div>`;
+    return `<div class="tm2pn">${this._tm2Land() ? this._pnBild(D, false) : this._pnListe({ ...D, bloecke: D.bloecke.slice(0, 9) })}<div class="tm2pnf"><span>${esc(D.satz)}</span><button class="pillbtn pnaus rot" data-act="n2pnaus">Not-Aus</button></div></div>`;
+  }
   /* ---------- Räume (next2 N9): bis zu acht Raumkacheln je Seite, ohne Scrollen ---------- */
   _tm2Ra() {
     const D = this._raStand(); if (!D || !D.raeume.length) return this._tm2None("flat", D ? "Noch keine Räume." : "Räume werden geladen …");

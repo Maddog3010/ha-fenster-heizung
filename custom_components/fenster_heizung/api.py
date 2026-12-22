@@ -537,14 +537,6 @@ async def ws_settings_patch(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/kern_ueberschuss"})
-@websocket_api.async_response
-async def ws_kern_ueberschuss(hass: HomeAssistant, connection, msg: dict) -> None:
-    """Probelauf des Überschuss-Koordinators (nur lesen, schaltet nichts)."""
-    kern = hass.data.get(DOMAIN, {}).get("kern")
-    connection.send_result(msg["id"], kern.ueberschuss() if kern else {"frei": None, "rest": None, "zeilen": [], "konflikte": []})
-
-
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): "fenster_heizung/get_update", vol.Optional("force", default=False): bool}
@@ -880,6 +872,50 @@ async def ws_profil_set(hass: HomeAssistant, connection, msg: dict) -> None:
         except (ValueError, TypeError) as err:
             raise EingabeFehler(str(err) if "Ende" in str(err) or "Profil" in str(err) else "Bitte Beginn und Ende angeben.") from None
     await _satz_befehl(tun)(hass, connection, msg)
+
+
+# ---- next2 N10: Hausplan
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/hausplan_get", vol.Optional("freigaben", default=False): bool})
+@websocket_api.async_response
+async def ws_hausplan_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    hp = getattr(hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None)
+    if hp is None:
+        connection.send_error(msg["id"], "not_ready", "Der Hausplan ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], hp.freigaben() if msg["freigaben"] else hp.stand())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/hausplan_act", vol.Required("act"): vol.In(["ja", "nein", "notaus", "an", "einstellen", "neu"]),
+    vol.Optional("k", default=""): str, vol.Optional("daten", default={}): dict,
+})
+@websocket_api.async_response
+async def ws_hausplan_act(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Not-Aus darf jeder drücken. Zusagen, freigeben und wieder einschalten dürfen nur Administratoren."""
+    hp, a, user = getattr(hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None), msg["act"], connection.user
+    if hp is None:
+        connection.send_error(msg["id"], "not_ready", "Der Hausplan ist noch nicht bereit")
+        return
+    if a != "notaus" and not (user and user.is_admin):
+        connection.send_error(msg["id"], "unauthorized", "Das dürfen nur Administratoren")
+        return
+    _who(connection)
+    wer = (user.name if user else "") or ""
+    try:
+        if a in ("ja", "nein"):
+            await hp.antwort(msg["k"], a == "ja", wer)
+        elif a == "notaus":
+            await hp.not_aus(wer)
+        elif a == "an":
+            await hp.wieder_an(wer)
+        elif a == "einstellen":
+            await hp.einstellen(msg["daten"])
+        else:
+            await hp.rechnen()
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    connection.send_result(msg["id"], hp.stand())
 
 
 def _haus_snapshot(hass: HomeAssistant) -> dict[str, Any] | None:
@@ -1228,39 +1264,27 @@ async def ws_wa_set(hass: HomeAssistant, connection, msg: dict) -> None:
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/ap_get"})
 @websocket_api.async_response
 async def ws_ap_get(hass: HomeAssistant, connection, msg: dict) -> None:
-    """Sponsor Max 3: Autopilot-Vorschläge und Heizplan-Assistent."""
+    """Sponsor Max 3: Heizplan-Assistent."""
     mgr = hass.data.get(DOMAIN, {}).get("autopilot")
     if mgr is None:
-        connection.send_error(msg["id"], "not_ready", "Der Autopilot ist noch nicht bereit")
+        connection.send_error(msg["id"], "not_ready", "Der Heizplan-Assistent ist noch nicht bereit")
         return
-    if mgr.allowed() and mgr.cfg["stage"] != "off" and not mgr.props:
-        await mgr.plan()
     connection.send_result(msg["id"], mgr.snapshot())
 
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/ap_act", vol.Required("act"): vol.In(["set", "yes", "no", "stop", "plan", "hp", "hpno", "hpundo"]),
-    vol.Optional("cfg"): dict, vol.Optional("ref"): str,
+    vol.Required("type"): "fenster_heizung/ap_act", vol.Required("act"): vol.In(["hp", "hpno", "hpundo"]), vol.Optional("ref"): str,
 })
 @websocket_api.async_response
 async def ws_ap_act(hass: HomeAssistant, connection, msg: dict) -> None:
     _who(connection)
     mgr = hass.data.get(DOMAIN, {}).get("autopilot")
     if mgr is None or not mgr.allowed():
-        connection.send_error(msg["id"], "no_max", "Der Autopilot gehört zu Sponsor Max")
+        connection.send_error(msg["id"], "no_max", "Der Heizplan-Assistent gehört zu Sponsor Max")
         return
     a, ref = msg["act"], str(msg.get("ref") or "")[:120]
-    if a == "set":
-        r = await mgr.async_set(msg.get("cfg") or {})
-    elif a in ("yes", "no"):
-        r = await mgr.answer(ref, a == "yes")
-    elif a == "stop":
-        r = await mgr.stop_all()
-    elif a == "plan":
-        await mgr.plan()
-        r = mgr.snapshot()
-    elif a == "hpno":
+    if a == "hpno":
         mgr.heat_dismiss(ref)
         r = mgr.snapshot()
     elif a == "hp":
@@ -3475,7 +3499,7 @@ async def ws_mx_tb(hass: HomeAssistant, connection, msg: dict) -> None:
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
-        ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_kern_ueberschuss, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
+        ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_raeume_get, ws_raeume_karten, ws_raeume_tag, ws_raeume_belegung, ws_raeume_daten, ws_raeume_act, ws_raeume_plan, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
@@ -3483,6 +3507,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
-        ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set,
+        ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act,
     ):
         websocket_api.async_register_command(hass, command)

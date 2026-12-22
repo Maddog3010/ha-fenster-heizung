@@ -31,7 +31,7 @@ def test_katalog_pilot():
     assert E.manager_key("ev") == "wallbox" and E.manager_key("mu") == "muell"
     assert E.name("mu") == "Müllabfuhr" and E.name("zz") == "zz"
     assert [E.manager_key(m) for m in ("wx", "sf", "dt", "sp")] == ["wetter", "sicherheit", "tarif", "solar"]
-    assert E.gesperrt("sf", {"plan": {}, "bat": 1}) == ["plan"] and E.gesperrt("wx", {"plan": {}}) == []
+    assert E.gesperrt("sf", {"plan": {}, "bat": 1}) == [] and E.gesperrt("wx", {"plan": {}}) == []   # N9: der Fluchtplan steht bei den Räumen, nichts ist mehr gesperrt
 
 
 def test_norm_ignores_key_order():
@@ -82,7 +82,7 @@ def _load_dienst():
     diag = types.ModuleType("fhk.diag")
     diag.diag_log = lambda hass, lvl, msg, **kw: log.append(msg)
     sys.modules["fhk.diag"] = diag
-    for rel in ("const", "kern.module_logic", "kern.stufen_logic", "kern.ueberschuss_logic", "kern.einstellungen_logic", "kern.dienst"):
+    for rel in ("const", "kern.module_logic", "kern.stufen_logic", "kern.einstellungen_logic", "kern.dienst"):
         _load("fhk." + rel, CC / (rel.replace(".", "/") + ".py"))
         if "." in rel:
             setattr(sys.modules["fhk.kern"], rel.split(".")[1], sys.modules["fhk." + rel])
@@ -168,9 +168,10 @@ def test_patch_invalid():
     assert e.value.code == "invalid"
 
 
-def test_patch_blocks_foreign_fields():
+def test_patch_blocks_foreign_fields(monkeypatch):
     sf = _Muell({"plan": {"a": 1}, "bat": {"on": True}})
     m, d, _l = _dienst({"sicherheit": sf})
+    monkeypatch.setitem(sys.modules["fhk.kern.einstellungen_logic"].GESPERRT, "sf", frozenset({"plan"}))
     with pytest.raises(m.EinstellFehler) as e:
         run(d.einstellungen_patch("sf", {"plan": {}}))
     assert e.value.code == "invalid" and sf.calls == []

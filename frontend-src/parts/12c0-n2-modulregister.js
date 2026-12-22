@@ -13,6 +13,7 @@
   static N2_MODULE = {
     st: { titel: "Start", symbol: "home", datei: "12c7-n2-heute.js", blatt: "eigen", test: "test_next2_heute.py", seite: false, ausnahme: "Startseite: eigene Bauart (Heute), keine Modulseite" },
     ra: { titel: "Räume", symbol: "flat", datei: "12ci-n2-raeume.js", blatt: "eigen", test: "test_next2_raeume.py", direkt: true, raum: "nein", protokoll: "nein" },
+    pn: { titel: "Plan", symbol: "schedule", datei: "12cj2-n2-hausplan.js", blatt: "eigen", test: "test_next2_hausplan.py", direkt: true, raum: "nein", protokoll: "kern/hausplan.py" },
     fh: { titel: "Fenster & Heizung", symbol: "radiator", datei: "12cc-n2-fenster.js", blatt: "eigen", test: "test_next2_fenster.py", immer: true, protokoll: "heizung_protokoll.py", raum: "kern/raum_karten.py" },
     ww: { titel: "Warmwasser & Zirkulation", symbol: "boiler", datei: "12ce-n2-warmwasser.js", blatt: "eigen", test: "test_next2_warmwasser.py", immer: true, protokoll: "wasser_protokoll.py", raum: "nein" },
     en: { titel: "Energie", symbol: "energyMix", datei: "12c8-n2-energie.js", blatt: "eigen", test: "test_next2_energie.py", immer: true, raum: "nein" },

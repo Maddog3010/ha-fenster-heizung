@@ -25,6 +25,13 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Suche · „Wo ist …?“:** Die Suche findet Räume und nennt zu einem Gerät den Raum.
 - **Modul 9 · Sturm und Starkregen:** Die Fenster-Erinnerung nennt zuerst die Räume, deren Fenster zum Wind zeigen.
 
+- **Plan:** Eine neue Seite zeigt für die nächsten 24 Stunden, wann Auto, Warmwasser, Heizung und Geräte am günstigsten laufen, mit Sonne, Akku und Strompreis in einem Bild. Dazu stehen Kosten mit und ohne Plan. Am Handy ist der Plan eine Liste.
+- **Plan · Freigaben:** Für jedes Gerät stellst du ein, ob der Plan nur zeigt, vorschlägt oder steuert. „Steuern“ stellen Administratoren ein, ab Sponsor. Nach dem Update steuert der Plan nichts.
+- **Plan · Not-Aus:** Ein Knopf nimmt alles zurück, was der Plan angestoßen hat. Drücken darf ihn jeder, wieder einschalten nur ein Administrator.
+- **Startseite · Hausplan:** Der Plan ist das Hauptbild, umschaltbar auf „Ohne Plan“. „Wartet auf dein Ja“ zeigt offene Vorschläge.
+- **Plan · Vorschläge aufs Handy:** Auf Wunsch höchstens drei am Tag und nie nachts.
+- **Warum? · Elektroheizer und Luftentfeuchter:** Auch sie nennen jetzt den Grund und lassen sich zurücknehmen.
+
 - **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
 - **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
 - **Startseite · Haus nach Wetter:** Im Kopf steht ein 3D-Haus. Es zeigt Tag und Abend und das Wetter vor deiner Tür: klar, bewölkt, Regen, Gewitter, Schnee, Wind oder Nebel. Solarmodule hat es nur, wenn eine Solaranlage eingerichtet ist. Mit „Lebendig“ (Profil › Ruhiger Modus) bewegen sich Regen, Schnee und Blätter.
@@ -35,6 +42,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 ### Geändert
 - **Modul 0 Haus & Grundriss entfällt:** Deine Räume ziehen automatisch in den Bereich „Räume“ um. Der gezeichnete Plan mit Möbeln und die Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch werden nicht übernommen. Den Plan findest du als Bild unter Räume › Einstellungen › „Früherer Plan“.
 - **Module 17, 18, 20 und 21 sind fest eingebaut:** Müllabfuhr, Licht & Lampen, Abrechnungen und Saugroboter schaltest du jetzt unter Einstellungen › Module ein und aus. Was lief, läuft weiter, mit allen Daten und Sensoren. Den Addon-Katalog gibt es nicht mehr.
+- **Haus-Autopilot geht im Plan auf:** Geräte, Auto und Warmwasser plant jetzt der Hausplan. Vorschläge sind für alle da. War der Autopilot aus, zeigt der Plan nur an. Der Heizplan-Assistent bleibt in Sponsor Max.
 - **Notfall-Blatt und Fluchtwege:** stehen jetzt unter Räume. Den Alarm zeigt Modul 11 je Raum.
 - **Sponsoren · Farbton des Zimmers:** „Meer“, „Abend“, „Polarlicht“ und „Glut“ färben jetzt das ganze Zimmer statt nur den Kopf.
 - **Helles Thema:** Zustandsfarben in der Schrift sind dunkler und besser lesbar.
@@ -58,7 +66,9 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - Tablet-Modus, Raumbilder und Diagramme bekommen den vollen Glas-Look in einem späteren Schritt.
 - Beim Update ändert sich kein eingestellter Wert. Vorlagen und Profile ändern nie Legionellenschutz, Verbrühschutz, § 14a, Hausanschluss-Schutz oder Melder.
 - Haus-Profile und Sätze ändern nur Administratoren.
-- Elektroheizer, Luftentfeuchter und die Zirkulationspumpe stehen noch nicht im Protokoll.
+- Den Akku zeigt der Plan nur an. Geschaltet wird er weiter von deinen bisherigen Automationen.
+- Die Ersparnis im Plan ist eine Schätzung und hängt von der Solar-Prognose ab.
+- Die Zirkulationspumpe steht noch nicht im Protokoll.
 - Nur mit Sponsor Max. Update von 2027.1.1n3 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n3] - 2026-12-22

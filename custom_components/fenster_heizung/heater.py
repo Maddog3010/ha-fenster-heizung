@@ -807,6 +807,13 @@ class PvManager:
                 h.status = h.frost_status
             else:
                 h.status = blocked or (STATUS_PV if h.stage > 0 else STATUS_WAIT)
+            if (h.stage > 0) != (old[0] > 0):
+                try:
+                    from . import klima_protokoll  # noqa: PLC0415
+                except ImportError:   # Einzeltests ohne Home Assistant
+                    klima_protokoll = None
+                if klima_protokoll is not None:
+                    klima_protokoll.heizer(h, c, frost_drives, export)   # next2 N10
             if was_frost and h.frost_status == FROST_SENSOR:
                 await h.async_warn("sensor", "Der Raumsensor liefert keine aktuellen Werte. Die Zusatzheizung ist aus.")
             if h.frost_status == FROST_WARM:

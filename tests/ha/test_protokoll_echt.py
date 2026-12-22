@@ -425,3 +425,53 @@ async def test_heizstab_reagiert_nicht_kein_doppelter_eintrag(haus):
     await _wasser(haus)
     await haus.vor(minutes=15)
     assert [x["a"] for x in haus.liste("ww")] == ["stab_an"]
+
+
+# ---------------------------------------------------------------- Modul 1: Elektroheizer und Luftentfeuchter (N10)
+async def test_elektroheizer_warum_und_rueckgaengig(haus):
+    h = haus.h
+    h.states.async_set("switch.heizer", "off", {"friendly_name": "Heizer Bad"})
+    h.states.async_set("sensor.netz", "0", {"unit_of_measurement": "W"})
+    await h.data[D]["general"].async_set({**h.data[D]["general"].data, "pv": {"sensor": "sensor.netz", "sign": "export", "reserve": 100, "delay": 1, "minrun": 1}})
+    en = h.config_entries.async_get_entry("raum_bad_0123456789012345")
+    h.config_entries.async_update_entry(en, options={**en.options, "htr_on": "on", "htr_entity": "switch.heizer", "htr_watt": 1000, "htr_target": 23})
+    await h.async_block_till_done()
+    h.states.async_set("sensor.netz", "2500", {"unit_of_measurement": "W"})
+    await haus.vor(minutes=6)
+    assert h.states.get("switch.heizer").state == "on"
+    e = haus.e("heizer")
+    assert e["titel"] == "Bad: Elektroheizer an" and "1,0 kW" in e["unter"] and e["geht"] and e["gruende"]
+    assert await haus.zurueck("heizer") == "Bad: Der Elektroheizer bleibt aus"
+    await haus.vor(minutes=6)
+    assert h.states.get("switch.heizer").state == "off" and haus.e("heizer")["weg"]["wer"] == "Alex"
+    assert "darf wieder" in await haus.auto("heizer")
+    await haus.vor(minutes=6)
+    assert h.states.get("switch.heizer").state == "on"
+    h.states.async_set("sensor.netz", "-1500", {"unit_of_measurement": "W"})
+    await haus.vor(minutes=6)
+    assert h.states.get("switch.heizer").state == "off" and haus.e("heizer_aus")["unter"] == "Kein Überschuss mehr"
+
+
+async def test_entfeuchter_warum_und_heute_aus(haus):
+    h = haus.h
+    h.states.async_set("switch.trocken", "off", {"friendly_name": "Entfeuchter"})
+    h.states.async_set("sensor.feuchte", "70", {"unit_of_measurement": "%"})
+    en = h.config_entries.async_get_entry("raum_flur_0123456789012345")
+    h.config_entries.async_update_entry(en, options={**en.options, "humidity_sensor": "sensor.feuchte"})
+    await h.async_block_till_done()
+    m = h.data[D]["entfeuchter"]
+    await m.async_set({"devs": [{"id": "d1", "name": "Entfeuchter", "kind": "plug", "ent": "switch.trocken", "hi": 60, "lo": 50, "minrun": 0, "lock": 0}]})
+    m._ds("d1")["loc"] = en.entry_id   # die Kennungen der Testräume haben ein anderes Format
+    await haus.vor(minutes=3)
+    assert h.states.get("switch.trocken").state == "on", m.live
+    e = haus.e("trocken")
+    assert e["titel"] == "Entfeuchter an (Flur)" and e["gruende"][0]["ist"] == "70 %" and e["geht"]
+    assert await haus.zurueck("trocken") == "Entfeuchter bleibt heute aus"
+    await haus.vor(minutes=3)
+    assert h.states.get("switch.trocken").state == "off" and "trocken_aus" not in [x["a"] for x in haus.liste()]
+    await haus.auto("trocken")
+    await haus.vor(minutes=3)
+    assert h.states.get("switch.trocken").state == "on", m.live
+    h.states.async_set("sensor.feuchte", "48", {"unit_of_measurement": "%"})
+    await haus.vor(minutes=3)
+    assert h.states.get("switch.trocken").state == "off" and haus.e("trocken_aus")["gruende"][0]["soll"] == "unter 50 %"

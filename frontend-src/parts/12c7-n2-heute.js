@@ -9,7 +9,7 @@
   }
   _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
-    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
+    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["wartet", "hinweise", "schnell", "woche"], aus: [] };
     let c = null; try { c = JSON.parse(swLS.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
     if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
     const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
@@ -53,10 +53,11 @@
     };
     const C = {
       kennzahlen: () => karte("kennzahlen", "Kennzahlen", this._n2HKz()),
-      plan: () => karte("plan", tag ? "Morgen geplant" : "Heute geplant", this._n2HPlan(P, tag, list), `<span class="rt"><button class="${tag ? "" : "on"}" data-act="n2htag" data-k="0">Heute</button><button class="${tag ? "on" : ""}" data-act="n2htag" data-k="1">Morgen</button></span>`),
+      plan: () => this._n2HHausplan(karte, tag, breit) || karte("plan", tag ? "Morgen geplant" : "Heute geplant", this._n2HPlan(P, tag, list), `<span class="rt"><button class="${tag ? "" : "on"}" data-act="n2htag" data-k="0">Heute</button><button class="${tag ? "on" : ""}" data-act="n2htag" data-k="1">Morgen</button></span>`),
       entschieden: () => { const h = this._n2PeKarte(); return h || edit ? karte("entschieden", "Heute entschieden", h || `<div class="n2leer">Heute hat das Haus noch nichts von selbst geschaltet.</div>`, h ? `<span class="rt"><button data-act="n2pev" data-k="">Alle ›</button></span>` : "") : ""; },
       unten: () => karte("unten", "Räume · Läuft gerade", `<div class="n2two"><section class="card n2k"><h2>Räume</h2>${this._n2HRaeume()}</section><section class="card n2k"><h2>Läuft gerade</h2>${this._n2HLaeuft(P0, list)}</section></div>`),
       hinweise: () => karte("hinweise", "Hinweise", this._hzZentrale(this._hzHints())),
+      wartet: () => { const D = this._pnStand(), h = D && D.bereit && !D.stopp ? this._pnWartet(D) : ""; return h || edit ? karte("wartet", "Wartet auf dein Ja", h || `<div class="n2leer">Gerade wartet kein Vorschlag aus dem Plan.</div>`) : ""; },
       schnell: () => karte("schnell", "Schnellaktionen", this._n2HSchnell()),
       woche: () => karte("woche", "Diese Woche", this._n2HWoche()),
     };
@@ -101,6 +102,17 @@
       const m = list.some((x) => x.id === e.modul) ? e.modul : "";
       return `<button class="n2pr${e.wichtig ? " w" : ""}${laeuft ? " jetzt" : ""}" ${m ? `data-act="hzgo" data-k="${m}"` : ""}><time>${laeuft ? "jetzt" : zeit}</time><span class="s" aria-hidden="true">${this._gx(G[e.art] || "schedule", 26) || ""}</span><span><b>${esc(e.titel)}</b>${e.text ? `<small>${esc(e.text)}</small>` : ""}</span></button>`;
     }).join("")}</div>`;
+  }
+  /* next2 N10: der Hausplan als Hauptbild der Startseite. „Morgen“ zeigt weiter, was für den nächsten Tag schon feststeht. */
+  _n2HHausplan(karte, tag, breit) {
+    const D = this._pnStand(); if (tag || !D || !D.bereit) return "";
+    if (D.stopp) return karte("plan", "Hausplan", `<div class="n2leer">Not-Aus ist an, seit ${this._pnUhr(D.stopp.t)} Uhr. Alles läuft nach deinen normalen Einstellungen. <button class="lnk" data-act="n2pngo">Ansehen</button></div>`);
+    const S = this._pnS(), T = `<button class="on" data-act="n2htag" data-k="0">Heute</button><button data-act="n2htag" data-k="1">Morgen</button>`;
+    if (!D.bloecke.length) return karte("plan", "Hausplan", `<div class="n2leer">${esc(D.satz)} <button class="lnk" data-act="n2pngo">Ansehen</button></div>`, `<span class="rt">${T}</span>`);
+    const B = D.bilanz, spar = B.spar[1] >= 0.05;
+    return karte("plan", "Hausplan · nächste 24 Stunden", `${breit ? this._pnBild(D, S.ohne) : this._pnListe({ ...D, bloecke: D.bloecke.slice(0, 6) })}
+      <div class="pnhf"><span><b>${this._pnEur(B.mit)}</b> ${spar ? `statt ${this._pnEur(B.ohne)} ohne Plan` : "Strom heute"} · ${B.sonne} % Sonne</span><button class="lnk" data-act="n2pngo">Zum Plan ›</button></div>`,
+      `<span class="rt">${breit ? `<button class="${S.ohne ? "" : "on"}" aria-pressed="${!S.ohne}" data-act="n2pnohne" data-k="0">Mit Plan</button><button class="${S.ohne ? "on" : ""}" aria-pressed="${!!S.ohne}" data-act="n2pnohne" data-k="1">Ohne Plan</button><i class="pntr" aria-hidden="true"></i>` : ""}${T}</span>`);
   }
   _n2HRaeume() {   /* next2 N9: aus der Raumliste, Auffälliges zuerst */
     const D = this._raStand(), adm = this._admin();

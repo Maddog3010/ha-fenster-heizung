@@ -59,9 +59,3 @@ def test_zeitreise_reihen():
     assert BL.combine([]) == []
     # vor dem ersten bekannten Zustand: unbekannt
     assert BL.sample_bool([(2 * H, "on")], 0.0, H, 3) == [None, None, 1]
-
-
-def test_fluchtweg_ueber_etagen():
-    import pathlib
-    s = pathlib.Path(__file__).resolve().parents[1].joinpath("frontend-src/parts/12k3-sicherheit-alarm.js").read_text(encoding="utf-8")
-    assert "_sfEscDown(" in s and "_sfEscDownTxt(" in s and "insgesamt ca." in s

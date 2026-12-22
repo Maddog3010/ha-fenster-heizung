@@ -28,10 +28,13 @@ def _gefunden():
     for p in CC.rglob("*.py"):
         if p.name == "garten_abbau.py":
             continue  # räumt nur alte Speicher von Modul 10 auf, kein eigener Speicher
-        for m in _RE.finditer(p.read_text(encoding="utf-8")):
+        txt = p.read_text(encoding="utf-8")
+        for m in _RE.finditer(txt):
             klasse, f, name = m.groups()
-            if klasse == "Store" and p.name == "backup.py":
-                continue  # interner _bak-Speicher
+            if re.match(r"[^\n]{0,8}\)\.async_load\(\)", txt[m.end():]):
+                continue  # liest beim Umzug nur einen fremden Speicher
+            if klasse == "Store" and p.name in ("backup.py", "module_fest.py"):
+                continue  # interner _bak-Speicher; module_fest räumt den Speicher des früheren Addon-Katalogs auf
             key = S.schluessel(name.replace("{DOMAIN}", "fenster_heizung")) if "{" not in name.replace("{DOMAIN}", "") else S.RAUM
             out.append((klasse, key, p.name))
     return out

@@ -4,6 +4,15 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N10 – Hausplan (2027.1.1n4)
+- `kern/hausplan_logic.py` (rein, ohne Home Assistant) rechnet in 96 Viertelstunden: Jedes Gerät bekommt nach der eingestellten Reihenfolge die Zeit, in der sein Strom am wenigsten kostet. Feste Regeln, keine KI. Ergebnis sind Blöcke mit Grund, dazu Kosten mit und ohne Plan.
+- `kern/hausplan.py` sammelt die Werte, rechnet alle 15 Minuten und sofort, wenn das Auto angesteckt wird, jemand kommt oder die Prognose stark abweicht. Er schaltet nie selbst ein Relais: Modul 1, 2 und 8 fragen `heiz_delta()`, `ww()` und `auto()` und behalten alle Schutzregeln. Nur Geräte mit hinterlegtem Fernstart drückt er selbst, höchstens einmal am Tag und nur wenn bereit.
+- Ersetzt `kern/ueberschuss_logic.py` und den Haus-Autopiloten. `autopilot.py` enthält nur noch den Heizplan-Assistenten. „Morgen“ nutzt weiter `plan_heute`.
+- Oberfläche `12cj2-n2-hausplan.js` (Seite `pn`), Karte auf „Heute“, Tablet-Modus. Not-Aus und Freigaben über `hausplan_act`; alles außer „Not-Aus“ nur für Administratoren.
+- `klima_protokoll.py`: Elektroheizer und Luftentfeuchter schreiben ins Protokoll und haben Rückwege.
+- Dabei behoben: „Räume“ hatte am Handy noch die alte hohe Kopfzeile und fehlte im Tablet-Modus.
+- Tests: `test_next2_hausplan.py` (vier Testtage, Browser), `tests/ha/test_hausplan_echt.py`, `tests/ha/test_protokoll_echt.py`.
+
 ### N9c – Addon-Katalog ausgebaut (2027.1.1n4)
 - `addon_manager.py`, `addon_repo.py`, `addon_api.py`, `kern/manifest_logic.py`, `addon.json` und die Seite Einstellungen › Addons sind weg. Module 17, 18, 20 und 21 liegen unter `module/<id>/` (Backend) und `frontend-src/module/<id>.js` (Seite, von build.py als eigene Datei nach `frontend/lazy/` gelegt).
 - `module_fest.py` startet und stoppt sie nach `modules["on"]` (Schlüssel `mu`, `li`, `abrechnung`, `saugroboter`). Fünf Fehler in zehn Minuten halten nur das eine Modul an, „Erneut starten“ steht auf seiner Seite.

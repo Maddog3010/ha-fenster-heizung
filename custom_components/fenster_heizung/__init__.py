@@ -637,6 +637,8 @@ class WindowController:
                 return f"halt:{cur[0]}:{self._halten['temp']:g}", float(self._halten["temp"]), self._plan.get("mode", "heat") in HEATING_MODES
             if cur:
                 delta = (mgr.delta_for(self.cfg) if mgr is not None else 0.0) + (profil.heiz_delta() if profil is not None else 0.0)
+                hp = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None)
+                delta += hp.heiz_delta() if hp is not None else 0.0   # next2 N10: Vorheizen; Fenster, Abwesend und Frostschutz gehen vor
                 temp = min(max(cur[1] + delta, PLAN_MIN_TEMP), PLAN_MAX_TEMP)
                 key = f"{cur[0]}:{delta:+g}" if delta else cur[0]
                 return key, temp, self._plan.get("mode", "heat") in HEATING_MODES

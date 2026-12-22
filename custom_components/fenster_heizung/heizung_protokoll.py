@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
+from . import klima_protokoll
 from .const import CONF_WINDOWS, DOMAIN
 from .kern.protokoll import Geaendert, NichtMoeglich, leise, protokoll, uhr
 from .kern.protokoll_logic import grad, grund
@@ -148,6 +149,8 @@ def wege(hass: Any) -> tuple[Any, Any]:
         if e["a"] == "absenkung":
             await hass.data[DOMAIN]["presence"].async_lassen(True)
             return "Alle Räume heizen wieder nach Plan", None
+        if e["a"] in ("heizer", "trocken"):
+            return await klima_protokoll.zurueck(hass, e, _raum(hass, d.get("raum", "")) if e["a"] == "heizer" else None)
         ctrl = _raum(hass, d.get("raum", ""))
         if e["a"] == "pause":
             wann = ctrl.pause_geaendert()
@@ -169,6 +172,8 @@ def wege(hass: Any) -> tuple[Any, Any]:
         if e["a"] == "absenkung":
             await hass.data[DOMAIN]["presence"].async_lassen(False)
             return "Die Heizung ist wieder abgesenkt"
+        if e["a"] in ("heizer", "trocken"):
+            return await klima_protokoll.automatik(hass, e, _raum(hass, (e.get("daten") or {}).get("raum", "")) if e["a"] == "heizer" else None)
         ctrl = _raum(hass, (e.get("daten") or {}).get("raum", ""))
         if e["a"] == "pause":
             await ctrl.async_weiterheizen(False)

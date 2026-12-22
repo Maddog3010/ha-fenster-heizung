@@ -158,6 +158,20 @@ def plan_calc(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any]) -> 
     return {"sel": sel, "left": max(0.0, left), "need": need, "deadline": dl, "plan": _cost(slots, sel), "imm": _cost(slots, imm)}
 
 
+def nach_hausplan(slots: list[dict[str, Any]], R: dict[str, Any], zeiten: list[tuple[float, float]], o: dict[str, Any]) -> dict[str, Any]:
+    """next2 N10: Ladefenster des Hausplans statt der eigenen Auswahl. Was darin bis zur Abfahrt nicht passt, steht in left – dann greift
+    die Notladung in plan_mode wie immer. Preissperre: in zu teuren Zeiten lädt auch der Hausplan nicht."""
+    sel, left, lock = {}, R["need"], o.get("lock")
+    for i, s in enumerate(slots):
+        a, b = s["t"].timestamp(), s["t"].timestamp() + s["h"] * 3600
+        h = sum(max(0.0, min(b, e) - max(a, v)) for v, e in zeiten) / 3600
+        if left <= 0.01 or h < 0.05 or s["t"] >= R["deadline"] or (lock is not None and s["price"] is not None and s["price"] > lock and s["pv"] < o["minkw"]):
+            continue
+        sel[i] = min(float(o["pmax"]) * h, left)
+        left -= sel[i]
+    return {**R, "sel": sel, "left": max(0.0, left), "plan": _cost(slots, sel)}
+
+
 def plan_mode(slots: list[dict[str, Any]], R: dict[str, Any], now: datetime, o: dict[str, Any]) -> dict[str, Any]:
     """Was soll die Wallbox jetzt tun? Rückgabe: mode (now/pv/None = pausieren), state, reason."""
     if R["need"] <= 0.05:

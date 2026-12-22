@@ -891,6 +891,12 @@ class EntfeuchterManager:
         elif want is not None and on is not None and want != on and now - self._cmd_ts.get(did, 0) >= CMD_GAP_S:
             self._cmd_ts[did] = now
             await self._switch(dev, want)
+            try:
+                from . import klima_protokoll  # noqa: PLC0415
+            except ImportError:   # Einzeltests ohne Home Assistant
+                klima_protokoll = None
+            if klima_protokoll is not None:
+                klima_protokoll.entfeuchter(self.hass, dev, want, code, why, room["name"] if room else "", hum)   # next2 N10
             if want:
                 ds["on_ts"] = now
             else:

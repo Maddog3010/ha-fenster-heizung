@@ -54,18 +54,11 @@
       <div class="lgbtns"><button class="btn2 lgpk" data-act="mxsim">Rechner öffnen</button></div>
       <div class="lgnote2">Stunde für Stunde aus der Langzeitstatistik von Home Assistant (Modul 3). Immer eine Schätzung, keine Kaufberatung.</div></div>`;
   }
-  _mxAp() {
-    const A = this._mxA, adm = this._admin(), c = (A && A.cfg) || { stage: "suggest" };
-    const head = `<div class="s3h">${this._gx("house", 30, { on: true, lvl: 80 })}<span><b>Haus-Autopilot</b><small>Geräte, Auto und Warmwasser gemeinsam für die nächsten 24 Stunden</small></span>${adm ? `<button class="ibtn" data-act="mxapset" aria-label="Autopilot einstellen">${ic("sliders", 16)}</button>` : ""}</div>`;
-    if (!A) return `<div class="lgt mxap" style="--c:#2dd4bf">${head}<div class="mut sm">Lädt …</div></div>`;
-    const seg = `<div class="seg mxseg">${[["off", "Aus"], ["suggest", "Nur Vorschläge"], ["confirm", "Mit Bestätigung"]].map(([k, l]) => `<button class="${c.stage === k ? "sel" : ""}" data-act="mxstage" data-k="${k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}<button disabled title="kommt mit Max 4">Automatisch (Max 4)</button></div>`;
-    const P = A.props || [], st = { new: "", done: "erledigt", no: "abgelehnt", seen: "gesehen", fail: "ging nicht" }, ico = { dev: "washer", car: "car", ww: "boiler" };
-    const rows = c.stage === "off" ? `<div class="lgnote2">Aus. Der Autopilot plant nichts und meldet nichts.</div>` : P.length ? P.map((p) => `<div class="mxprop ${p.state}">${this._gx(ico[p.kind] || "bolt", 28, { on: true, lvl: 70 })}<span><b>${esc(p.t)}</b>${c.stage === "confirm" && p.act ? `<small>→ ${esc(p.act)}</small>` : ""}</span>
-        ${p.state === "new" && adm ? (c.stage === "confirm" ? `<span class="mxyn"><button class="lgopen" data-act="mxyes" data-k="${esc(p.id)}">Ja</button><button class="lgopen gy" data-act="mxno" data-k="${esc(p.id)}">Nein</button></span>` : `<button class="lgopen gy" data-act="mxno" data-k="${esc(p.id)}">Ausblenden</button>`) : `<em class="mxst">${st[p.state] || ""}</em>`}</div>`).join("")
-      : `<div class="s3learn">${ic("check", 18)}<span>Gerade gibt es nichts vorzuschlagen. Der Autopilot plant alle 15 Minuten neu.</span></div>`;
-    return `<div class="lgt mxap" style="--c:#2dd4bf">${head}${seg}${rows}
-      ${c.stage !== "off" && adm ? `<div class="lgbtns"><button class="btn2 mxstop" data-act="mxstop">${ic("stop", 15)} Not-Aus</button><span class="lgnote2" style="margin:0">nimmt alles zurück, was der Autopilot angestoßen hat</span></div>` : ""}
-      <div class="lgnote2">Fenster offen, Abwesend und Urlaub haben immer Vorrang. Grenzen der Module bleiben, wie sie sind.</div></div>`;
+  _mxAp() {   /* next2 N10: Der Haus-Autopilot ist im Hausplan aufgegangen (Seite „Plan“) */
+    const D = this._pnStand(), n = D && D.bereit ? D.bloecke.filter((b) => b.zeile !== "akku").length : 0, w = D ? (D.wartet || []).length : 0;
+    return `<div class="lgt mxap" style="--c:#2dd4bf"><div class="s3h">${this._gx("schedule", 30, { on: true, lvl: 80 })}<span><b>Hausplan</b><small>ein gemeinsamer Plan für Auto, Akku, Warmwasser, Heizung und Geräte</small></span></div>
+      <div class="s3learn">${ic(D && D.stopp ? "stop" : "check", 18)}<span>${!D || !D.bereit ? "Der Plan wird gerechnet." : D.stopp ? "Not-Aus ist an. Der Plan schaltet nichts." : `${n} ${n === 1 ? "Punkt" : "Punkte"} in den nächsten 24 Stunden${w ? `, ${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""}. Er ersetzt den Haus-Autopiloten.`}</span></div>
+      <div class="lgbtns"><button class="btn2 lgpk" data-act="n2pngo">Zum Plan</button></div></div>`;
   }
   _mxHp() {
     const A = this._mxA, adm = this._admin(), H = (A && A.heat) || [], U = (A && A.undo) || [];
@@ -163,14 +156,6 @@
         + row("Wechselrichter still", "30 Min. keine PV-Leistung, obwohl die Sonne hoch steht", sw("mxwarule", c.rules.inv, "inv"))
         + row("Fenster nachts offen", "0–5 Uhr, über 1 Stunde, draußen unter 10 °C", sw("mxwarule", c.rules.win, "win"))
         + `<div class="lsec">Meldung aufs Handy</div>${chips(c.notify || [], "mxwanot")}<div class="mut sm" style="margin-top:4px">Die Funde stehen auch im Morgen-Briefing.</div>`;
-    } else {
-      const c = (this._mxA && this._mxA.cfg) || { parts: {}, notify: [] }; t = "Haus-Autopilot";
-      body = `<div class="lsec">Was er planen darf</div>`
-        + row("Geräte (Modul 4)", "Startzeit im besten Sonnenfenster, Bestätigung = Erinnerung", sw("mxappart", c.parts.dev, "dev"))
-        + row("Auto (Modul 8)", "Heute nur mit Sonne laden, Bestätigung = Schnellstart „Sonne“", sw("mxappart", c.parts.car, "car"))
-        + row("Warmwasser (Modul 2)", "PV-Überschuss nutzen an sonnigen Tagen", sw("mxappart", c.parts.ww, "ww"))
-        + `<div class="gst">${ic("info", 15)}<span>Akku (Modul 13) kommt dazu, sobald Modul 13 fertig ist.</span></div>`
-        + `<div class="lsec">Vorschläge aufs Handy</div>${chips(c.notify || [], "mxapnot")}<div class="mut sm" style="margin-top:4px">Bei „Mit Bestätigung“ mit den Tasten „Ja, machen“ und „Nein“.</div>`;
     }
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>${t}</b><span>★ Sponsor Max</span></div>${close}</div>${body}<div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
@@ -182,17 +167,12 @@
     const k = b.dataset.k;
     if (a === "mxsim") { this._modal = { type: "mxsim", bat: 5, pvw: 800, kwp: (this._mxSimD && this._mxSimD.kwp) || 0, cost: 0 }; this._renderModal(); this._mxSimLoad(); return true; }
     if (a === "mxsv") { const M = this._modal; M[k] = Math.round(Math.min(+b.dataset.hi, Math.max(+b.dataset.lo, (+M[k] || 0) + +b.dataset.s)) * 10) / 10; this._renderModal(); return true; }
-    if (a === "mxwaset" || a === "mxapset") { this._modal = { type: a }; this._renderModal(); return true; }
+    if (a === "mxwaset") { this._modal = { type: a }; this._renderModal(); return true; }
     if (a === "mxign") { this._mxWaSet({ ign: k }); this._toast("7 Tage nicht mehr melden"); return true; }
-    const W = (this._mxW && this._mxW.cfg) || {}, C = (this._mxA && this._mxA.cfg) || {};
+    const W = (this._mxW && this._mxW.cfg) || {};
     if (a === "mxwaon") { this._mxWaSet({ on: !W.on }); return true; }
     if (a === "mxwarule") { this._mxWaSet({ rules: { ...(W.rules || {}), [k]: !(W.rules || {})[k] } }); return true; }
     if (a === "mxwanot") { const s = new Set(W.notify || []); s.has(k) ? s.delete(k) : s.add(k); this._mxWaSet({ notify: [...s] }); return true; }
-    if (a === "mxstage") { this._mxApAct("set", { cfg: { stage: k } }); return true; }
-    if (a === "mxappart") { this._mxApAct("set", { cfg: { parts: { ...(C.parts || {}), [k]: !(C.parts || {})[k] } } }); return true; }
-    if (a === "mxapnot") { const s = new Set(C.notify || []); s.has(k) ? s.delete(k) : s.add(k); this._mxApAct("set", { cfg: { notify: [...s] } }); return true; }
-    if (a === "mxyes" || a === "mxno") { this._mxApAct(a === "mxyes" ? "yes" : "no", { ref: k }); return true; }
-    if (a === "mxstop") { this._mxApAct("stop").then((r) => r && this._toast("Autopilot aus – alles zurückgenommen")); return true; }
     if (a === "mxhp") { this._mxApAct("hp", { ref: k }).then((r) => r && this._toast(r.res && r.res.ok ? "Heizplan geändert" : (r.res && r.res.msg) || "Das ging nicht")); return true; }
     if (a === "mxhpno") { this._mxApAct("hpno", { ref: k }); return true; }
     if (a === "mxhpundo") { this._mxApAct("hpundo", { ref: k }).then((r) => r && this._toast("Heizplan wiederhergestellt")); return true; }

@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import logging
 import pathlib
-from datetime import timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -18,7 +17,6 @@ from . import einstellungen_logic as E
 from . import lounge_logic as LG
 from . import module_logic as M
 from . import stufen_logic as S
-from . import ueberschuss_logic as U
 from .faehigkeiten_logic import Register
 
 MANIFEST = pathlib.Path(__file__).resolve().parent.parent / "manifest.json"
@@ -70,8 +68,14 @@ class KernDienst:
             self.saetze, self.profil = SatzDienst(hass), ProfilDienst(hass)
         except Exception:  # noqa: BLE001 - ohne sie gelten einfach die normalen Einstellungen
             _LOGGER.warning("Sätze und Haus-Profile nicht verfügbar", exc_info=True)
+        self.hausplan: Any = None   # next2 N10: der gemeinsame Plan (kern/hausplan.py)
+        try:
+            from .hausplan import HausplanDienst  # noqa: PLC0415
+
+            self.hausplan = HausplanDienst(hass)
+        except Exception:  # noqa: BLE001 - ohne Plan laufen alle Module wie eingestellt
+            _LOGGER.warning("Hausplan nicht verfügbar", exc_info=True)
         self._unsubs: list[Any] = []
-        self._ueb_last: tuple | None = None
         self._eingebaut()
 
     async def async_start(self) -> None:
@@ -81,7 +85,7 @@ class KernDienst:
                 await self.protokoll.async_start()
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
-        for d in (self.saetze, self.profil, self.raeume):
+        for d in (self.saetze, self.profil, self.raeume, self.hausplan):
             if d is not None:
                 try:
                     await d.async_start()
@@ -89,13 +93,10 @@ class KernDienst:
                     _LOGGER.warning("%s nicht geladen", type(d).__name__, exc_info=True)
         if self.profil is not None:
             self.profil.anmelden()
-        if S.kanal(self.version) == "next":  # Probelauf nur in der next-Version, schaltet nichts
-            from homeassistant.helpers.event import async_call_later, async_track_time_interval  # noqa: PLC0415
-
-            self._unsubs.append(async_call_later(self.hass, 90, self._ueb_tick))
-            self._unsubs.append(async_track_time_interval(self.hass, self._ueb_tick, timedelta(minutes=2)))
 
     def async_stop(self) -> None:
+        if self.hausplan is not None:
+            self.hausplan.async_stop()
         if self.raeume is not None:
             self.raeume.async_stop()
         if self.profil is not None:
@@ -103,6 +104,9 @@ class KernDienst:
         for u in self._unsubs:
             u()
         self._unsubs = []
+
+    async def hausplan_stand(self) -> dict[str, Any]:
+        return self.hausplan.stand() if self.hausplan is not None else {}
 
     async def raeume_stand(self) -> dict[str, Any]:
         return await self.raeume.stand() if self.raeume is not None and self.raeume.bereit else {}
@@ -232,51 +236,6 @@ class KernDienst:
                      + (f" von {wer}" if wer else ""), room="Kern")
         return {"modul": modul, "geaendert": felder, "snap": snap}
 
-    # ---- Überschuss-Koordinator, Probelauf (nur Anzeige und Protokoll, schaltet nichts)
-    def _export_w(self) -> float | None:
-        """Einspeisung in W aus dem Netz-Sensor unter Haus → Energiequellen (wie Warmwasser), None ohne Sensor."""
-        from ..pvlogic import grid_to_export  # noqa: PLC0415
-
-        gen = self.hass.data.get(DOMAIN, {}).get("general")
-        pv = dict((gen.data.get("pv") if gen else None) or {})
-        st = self.hass.states.get(pv["sensor"]) if pv.get("sensor") else None
-        try:
-            val = float(st.state) if st is not None else None
-        except (TypeError, ValueError):
-            val = None
-        if val is None:
-            return None
-        if st.attributes.get("unit_of_measurement") == "kW":
-            val *= 1000
-        return grid_to_export(val, pv.get("sign", "export"))
-
-    def _verbraucher(self) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        store = self.hass.data.get(DOMAIN, {})
-        try:  # Elektroheizer je Raum (nur mit PV-Regel)
-            from homeassistant.config_entries import ConfigEntryState  # noqa: PLC0415
-
-            for entry in self.hass.config_entries.async_entries(DOMAIN):
-                ctrl = getattr(entry, "runtime_data", None)
-                c = ctrl.heater.cfg() if ctrl is not None and entry.state is ConfigEntryState.LOADED else None
-                if not c or c.get("mode") == "frost" or not c.get("steps"):
-                    continue
-                h = ctrl.heater
-                run = h.pv_stage > 0
-                out.append({"id": f"heizer:{entry.entry_id}", "modul": "heizer", "name": f"Heizer {entry.title}",
-                            "watt": h.power(c, h.pv_stage) if run else float(c["steps"][0]), "laeuft": run, "prio": c.get("prio", 5)})
-        except Exception:  # noqa: BLE001 - der Probelauf darf nie stören
-            _LOGGER.debug("Überschuss: Heizer nicht lesbar", exc_info=True)
-        try:  # Warmwasser-Heizstab (nur mit PV-Regel)
-            ww = store.get("wasser")
-            rod = ww.cfg["ent"].get("rod") if ww is not None else None
-            if rod and ww.cfg["pv"].get("on"):
-                out.append({"id": "ww:rod", "modul": "ww", "name": "Warmwasser-Heizstab", "watt": float(ww.cfg["pv"]["watt"]),
-                            "laeuft": ww._is_on(rod), "prio": 1})
-        except Exception:  # noqa: BLE001
-            _LOGGER.debug("Überschuss: Heizstab nicht lesbar", exc_info=True)
-        return out
-
     # ---- next2 N3.1: Kern-Fähigkeit „plan.heute“ – der Tag des Hauses aus den Fähigkeiten der Module
     def _akku(self) -> tuple[float | None, float, float | None]:
         """(Ladestand %, Laden W, Kapazität kWh) aller Speicher aus Haus → Energiequellen; (None, 0, None) ohne Speicher."""
@@ -333,33 +292,3 @@ class KernDienst:
         out = PL.sammeln(teile, now, tag)
         out["quellen"] = quellen
         return out
-
-    def ueberschuss(self) -> dict[str, Any]:
-        """Gedachte Verteilung des PV-Überschusses (Probelauf). Angeschlossen: Elektroheizer und Warmwasser-Heizstab."""
-        p = U.plan(self._export_w(), self._verbraucher())
-        p["angeschlossen"] = ["heizer", "ww"]
-        p["offen"] = ["entfeuchter", "wallbox"]
-        return p
-
-    async def _ueb_tick(self, _now: Any = None) -> None:
-        """Schreibt ins Diagnose-Protokoll, wenn sich die Abweichungen ändern (nicht bei jedem Takt)."""
-        from ..diag import diag_log  # noqa: PLC0415
-
-        try:
-            p = self.ueberschuss()
-        except Exception:  # noqa: BLE001
-            return
-        text = "; ".join(k["text"] for k in p["konflikte"])
-        sig = (p["frei"] is None, tuple(z["id"] for z in p["zeilen"]), text)   # Watt ändern sich ständig und zählen nicht
-        if sig == self._ueb_last:
-            return
-        self._ueb_last = sig
-        if p["frei"] is None:
-            msg = "Überschuss-Probelauf aktiv, aber der Netz-Sensor ist nicht lesbar (Haus → Energiequellen)"
-        elif not p["zeilen"]:
-            msg = f"Überschuss-Probelauf aktiv, frei {p['frei']} W, aber kein Elektroheizer und kein Heizstab mit PV-Regel gefunden"
-        elif text:
-            msg = f"Überschuss-Probelauf: {text} (frei {p['frei']} W)"
-        else:
-            msg = f"Überschuss-Probelauf: Verteilung stimmt mit dem Betrieb überein ({len(p['zeilen'])} Verbraucher, frei {p['frei']} W)"
-        diag_log(self.hass, "info", msg, room="Kern")

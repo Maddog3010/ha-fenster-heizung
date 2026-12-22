@@ -517,6 +517,15 @@ class WasserManager:
             _LOGGER.debug("Warmwasser: Haus-Profil nicht anwendbar", exc_info=True)
             return self.cfg
 
+    def _plan(self) -> dict[str, Any] | None:
+        """next2 N10: läuft gerade ein freigegebener Block des Hausplans? Er gibt nur die Zeit vor, alle Grenzen gelten weiter."""
+        p = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None)
+        try:
+            return p.ww() if p is not None else None
+        except Exception:  # noqa: BLE001 - im Zweifel wie eingestellt
+            _LOGGER.debug("Warmwasser: Hausplan nicht lesbar", exc_info=True)
+            return None
+
     async def async_jetzt(self) -> None:
         """next2 N7: sofort neu entscheiden (nach „Rückgängig“)."""
         self._save()
@@ -746,6 +755,9 @@ class WasserManager:
         if lab is not None and not hot and not away:
             dusch = lab.dz_temp(cfg, local)
             ursache, want = ("duschzeit", dusch) if dusch > want else (ursache, want)  # Lab „Duschzeiten lernen“: vor gelernten Zapfzeiten vorheizen
+        plan = None if away or hot else self._plan()
+        if plan is not None and not plan["stab"] and ursache != "gehalten" and plan["temp"] > want:
+            ursache, want = "hausplan", min(plan["temp"], SAFE_MAX - 1.0)
         wasser_protokoll.soll(self, want, ursache, control, local)
         ctl = lowest if hot else control
         src_on = self._src_on(E["src"])
@@ -766,6 +778,10 @@ class WasserManager:
                 rod_want = False
             else:
                 rod_want = rod_wanted(cfg["pv"], control, avail, soc_ok, rod_on, self._rod_since, now, away)
+            plan_stab = False
+            if plan is not None and plan["stab"] and control is not None:   # next2 N10: im Block heizen – mit Sonne geplant nur, solange auch welche da ist
+                plan_stab = control < min(plan["temp"], SAFE_MAX - 1.0) and (not plan["sonne"] or avail is None or avail >= cfg["pv"]["watt"] * 0.4)
+                rod_want = plan_stab or rod_want
             eingriff = False   # next2 N7: zurückgenommen – aus bis 22 Uhr bzw. höchstens eine Stunde an; der Verbrühschutz bleibt darüber
             if s["stab_aus_bis"] > now:
                 rod_want, eingriff = False, True
@@ -777,7 +793,7 @@ class WasserManager:
             if rod_want is not None and rod_want != rod_on:
                 self._rod_since = now
                 await self._switch(E["rod"], rod_want)
-                if not eingriff:
+                if not eingriff and not (plan is not None and plan["stab"]):   # der Plan schreibt seinen Block selbst ins Protokoll
                     wasser_protokoll.stab(self, rod_want, control, avail, soc_ok, away)
                 if rod_want:
                     self._ours.add(E["rod"])

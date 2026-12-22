@@ -102,7 +102,7 @@ def test_morgen_umschalten(browser):
 
 def test_karten_verschieben_ausblenden_zuruecksetzen(browser):
     ctx, pg, fehler = _start(browser, extra="el._edit = true")
-    assert _q(pg, ".n2ed") == 7   # N7: dazu „Heute entschieden“
+    assert _q(pg, ".n2ed") == 8   # N7: dazu „Heute entschieden“, N10: „Wartet auf dein Ja“
     pg.evaluate("() => el.shadowRoot.querySelector('[data-act=n2hk][data-k=\"plan:auf\"]').click()")
     pg.wait_for_timeout(200)
     assert pg.evaluate("() => JSON.parse(localStorage.getItem('sw_n2_heute')).l[0]") == "plan"

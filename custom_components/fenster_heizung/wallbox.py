@@ -30,7 +30,7 @@ from .wallbox_calc import (
 )
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
 from .wallbox_plan import (
-    add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, einmal_gueltig, est_add, est_set, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
+    add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, einmal_gueltig, est_add, est_set, nach_hausplan, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
     stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days,
 )
 
@@ -1343,6 +1343,13 @@ class WallboxManager:
             return None
         o = self._plan_opts(cfg, soc, self._slot_res)
         R = plan_calc(slots, now, o)
+        hp = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None)
+        try:
+            zeiten = hp.auto() if hp is not None else None
+        except Exception:  # noqa: BLE001 - im Zweifel der eigene Ladeplan
+            zeiten = None
+        if zeiten:
+            R = nach_hausplan(slots, R, zeiten, o)   # next2 N10: der Hausplan gibt die Zeit vor, das Ziel zur Abfahrt geht vor
         return plan_mode(slots, R, now, o)
 
     def _lock_reach(self, cfg: dict[str, Any], now: Any) -> str:

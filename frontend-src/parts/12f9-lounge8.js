@@ -47,10 +47,10 @@
       { id: "bilder", g: "sp", n: "Meine Bilder", ico: "gallery", on: true, neu: true, sub: bi == null ? "gespeicherte Bilder" : `${bi} ${bi === 1 ? "Bild" : "Bilder"} gespeichert`, open: "bilder" },
       { id: "brief", g: "mx", n: "Morgen-Briefing", ico: "sun", ...on(bc.on, bc.on ? `${bc.time || "06:30"}${bc.evening ? ", Abend an" : ""}` : "eine Meldung am Morgen"), sw: ["lgxbon1", ""], dis: !this._lgB || !this._lgB.cfg },
       { id: "poster", g: "mx", n: `Jahres-Poster ${yr}`, ico: "house", on: true, sub: dez ? "fertig · Vorschau" : "ab 1. Dezember fertig", act: ["lgxposter", ""] },
-      { id: "autopilot", g: "mx", n: "Haus-Autopilot", ico: "coach", on: true, sub: q.props ? `Vorschläge · ${q.props.length || 0}` : "Vorschläge", open: "max", wait: !!(this._lgMxOpenN && this._lgMxOpenN()) },
+      { id: "autopilot", g: "mx", n: "Hausplan", ico: "coach", on: true, sub: "Seite „Plan“", act: ["n2pngo", ""] },
       { id: "waechter", g: "mx", n: "Wächter", ico: "shield", on: true, sub: "nachts Fenster-Prüfung", open: "max" },
       { id: "woche", g: "mx", n: "Woche voraus", ico: "forecast", on: true, sub: "braucht Wetter-Entität", open: "max" },
-      { id: "heizplan", g: "mx", n: "Heizplan-Assistent", ico: "thermo", on: true, sub: "Vorschläge", open: "max" },
+      { id: "heizplan", g: "mx", n: "Heizplan-Assistent", ico: "thermo", on: true, sub: this._mxA && this._mxA.heat ? `Vorschläge · ${this._mxA.heat.length}` : "Vorschläge", open: "max", wait: !!(this._lgMxOpenN && this._lgMxOpenN()) },
       { id: "wk", g: "mx", n: "Wohnklima-Zeugnis", ico: "humidity", ...on(P.mx_wk, ""), sw: ["mqxtog", "wk"], neu: true },
       { id: "hk", g: "mx", n: "Heizkosten je Raum", ico: "euro", ...on(P.mx_hk, ""), sw: ["mqxtog", "hk"], neu: true },
       { id: "tb", g: "mx", n: "Wand-Tablet-Extras", ico: "tvset", ...on(P.mx_tb, ""), sw: ["mqxtog", "tb"], neu: true },
@@ -186,7 +186,7 @@
     const card = (t, ic, c, inner) => `<div class="lgt" style="--c:${c}"><h4>${this._gx(ic, 16)} ${t}</h4>${inner}</div>`;
     const prop = (a, b, v) => `<div class="mxprop"><span class="n"><b>${a}</b><small>${b}</small></span><em class="lgtag" style="position:static;color:#34d399">${v}</em><span class="lgopen">Annehmen</span></div>`;
     const sample = `<div class="mxdesk lgmuster" aria-hidden="true">
-      <div class="mxd-a">${card("Haus-Autopilot", "house", "#2dd4bf", prop("Laden 11–14 Uhr verschieben", "Wallbox", "+1,90 €") + prop("Heizstab bei PV ab 12:30", "Warmwasser", "+0,60 €"))}</div>
+      <div class="mxd-a">${card("Heizplan-Assistent", "radiator", "#2dd4bf", prop("Bad: Mo–Fr 30 Min. früher absenken", "Heizplan", "0,60 €") + prop("Wohnzimmer: 20 Min. früher aufheizen", "Heizplan", "Komfort"))}</div>
       <div class="mxd-b">${card("Wächter", "thermo", "#f87171", `<div class="s3learn"><span><b>Alles normal</b><br>7 Geräte geprüft · nachts 2 Fenster offen gemeldet</span></div>`)}</div>
       <div class="mxd-c">${card("Beta-Kanal", "forecast", "#a78bfa", `<div class="s3learn"><span><b>2026.12.2b16</b><br>für dich sofort · Sponsoren ab Sa 13.12.</span></div>`)}</div>
       <div class="mxd-w">${card("Woche voraus", "forecast", "#38bdf8", `<div class="lgbars">${bars.map(([d, h, c]) => `<span><i style="height:${h}px;background:${c}"></i>${d}</span>`).join("")}</div><small class="mut">Sonne in kWh · So/Sa: Wäsche und Auto auf Fr/Mo legen</small>`)}</div>
@@ -196,7 +196,7 @@
   /* Max-Cockpit (Desktop): Tages-Zusammenfassung im Kopf, Werkzeuge als Kartenraster */
   _lgMaxDesk(s) {
     const A = this._mxA, W = this._mxW;
-    const nP = A && A.cfg && A.cfg.stage !== "off" ? (A.props || []).filter((p) => p.state === "new").length : 0, nF = W && (!W.cfg || W.cfg.on) ? (W.found || []).length : 0;
+    const nP = A && A.heat ? A.heat.length : 0, nF = W && (!W.cfg || W.cfg.on) ? (W.found || []).length : 0;
     const chip = `<span class="lgheute"><b>Heute:</b> ${nP} ${nP === 1 ? "Vorschlag" : "Vorschläge"} · ${nF} ${nF === 1 ? "Auffälligkeit" : "Auffälligkeiten"}</span>`;
     return `${this._lgHead(s, chip)}<div class="mxdesk"><div class="mxd-a">${this._mxAp()}</div><div class="mxd-b">${this._mxWa()}</div><div class="mxd-c">${this._mxBeta()}</div><div class="mxd-w mxweek">${this._mxWeek()}</div><div class="mxd-r">${this._mxHp()}${this._mxSimCard()}</div><div class="mxd-q">${this._mqCards()}</div></div>${this._lgMxTabCard()}`;
   }

@@ -74,6 +74,10 @@
       const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
+    if (m.id === "pn") {
+      const D = this._pnStand(); if (!D || !D.bereit) return off("Wird gerechnet"); if (D.stopp) { K.v = "Aus"; K.l1 = "Not-Aus ist an"; K.z = "hint"; return K; }
+      const B = D.bloecke.filter((b) => b.zeile !== "akku" && b.e > Date.now() / 1000), w = (D.wartet || []).length; K.v = String(B.length); K.u = "geplant"; K.l1 = B.length ? `${esc(B[0].titel)} ${this._pnUhr(B[0].s)}` : "nichts zu verschieben"; K.l2 = w ? `${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""; K.z = w ? "info" : "ok"; return K;
+    }
     if (m.id === "ra") { const D = this._raStand(); if (!D || !D.raeume.length) return off("Noch keine Räume"); const o = D.raeume.filter((r) => r.w && r.w.offen && r.w.offen.length).length; K.v = String(D.raeume.length); K.u = D.raeume.length === 1 ? "Raum" : "Räume"; K.l1 = o ? `Fenster offen in ${o}` : "alle Fenster zu"; K.l2 = D.note != null ? `Haus-Note ${num(D.note, 1)}` : ""; K.z = o ? "info" : "ok"; return K; }
     if (m.id === "li") {
       if (!this._liOn()) return off("Aus"); const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; if (!L.length) return off("Keine Lampen");

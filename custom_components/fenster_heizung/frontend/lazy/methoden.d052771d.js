@@ -3948,6 +3948,32 @@ button.raz{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-temp
 @media(max-width:620px){.rag{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.rabi{height:92px}.rat{grid-template-columns:minmax(0,1fr) auto;padding:10px 11px 11px}.rat .rano{display:none}.rat .g{font-size:16px}.rahe .tx{max-width:70%;padding:16px}.rahe h2{font-size:20px}.rahe{min-height:150px}.rakg{grid-template-columns:minmax(0,1fr)}.raneu{min-height:150px}.rakopf .pillbtn{flex:1 1 auto}}
 @media(max-width:340px){.rag{grid-template-columns:minmax(0,1fr)}}
 `;
+CSS_HAUSPLAN = `
+.pnh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font:700 12px var(--sw-schrift-familie);letter-spacing:.07em;text-transform:uppercase;color:var(--sw-leise)}.pnh small{font:500 12px var(--sw-schrift-familie);letter-spacing:0;text-transform:none}
+.pnkopf{margin-bottom:12px}.pnkopf .rasg{flex:none}.pillbtn.pnaus.pnaus.rot{background:#b3261e!important;border-color:#b3261e!important;color:#fff!important}
+.pnbild{--kp:158px;position:relative;padding-top:22px}.pnl{display:grid;grid-template-columns:var(--kp) minmax(0,1fr);align-items:center;margin:0 0 6px}
+.pnn{display:flex;align-items:center;gap:9px;min-width:0;padding-right:8px}.pnn svg{flex:none}.pnn span{min-width:0}.pnn b{display:block;font:600 13.5px/1.25 var(--sw-schrift-familie);color:var(--sw-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pnn small{font:500 12px/1.25 var(--sw-schrift-familie);color:var(--sw-leise)}.pnn .st-steuern{color:color-mix(in srgb,var(--sw-gut) 60%,var(--sw-text));font-weight:600}.pnn .st-vorschlagen{color:color-mix(in srgb,var(--sw-info) 60%,var(--sw-text))}
+.pns{position:relative;height:44px;border-radius:12px;background:var(--sw-glas-mulde);box-shadow:inset 0 1px 4px var(--sw-glas-schatten)}.pns.so{height:54px;overflow:hidden}.pns.so svg{width:100%;height:100%;display:block}.pns.so .w{fill:var(--sw-sonne);opacity:.16}.pns.so .k{fill:var(--sw-sonne);opacity:.26}.pns.so .l{fill:none;stroke:var(--sw-sonne);stroke-width:2.5}.pnlr{position:absolute;inset:0;display:grid;place-items:center;font:500 12.5px var(--sw-schrift-familie);color:var(--sw-leise)}
+.pns.pr{display:flex;align-items:flex-end;gap:2px;padding:0 1px;height:40px;overflow:hidden}.pns.pr i{flex:1;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--sw-leise) 55%,transparent)}.pns.pr .g{background:var(--sw-fuell-gut,var(--sw-gut))}.pns.pr .t{background:var(--sw-fuell-schlecht,var(--sw-schlecht))}.pns.pr .o{opacity:.4}
+.pnb{all:unset;box-sizing:border-box;position:absolute;top:4px;bottom:4px;border-radius:10px;background:color-mix(in srgb,var(--f) 34%,var(--sw-blatt));border:1.5px solid color-mix(in srgb,var(--f) 75%,transparent);box-shadow:0 3px 8px var(--sw-glas-schatten),inset 0 1px 0 var(--sw-glas-kante);display:flex;align-items:center}button.pnb{cursor:pointer}button.pnb:focus-visible{outline:3px solid var(--sw-akzent);outline-offset:2px}
+.pnb.vor{border-style:dashed;background:color-mix(in srgb,var(--f) 16%,var(--sw-blatt))}.pnb span{padding:0 9px;min-width:0;overflow:hidden;white-space:nowrap}.pnb b{display:block;font:700 12.5px/1.25 var(--sw-schrift-familie);color:var(--sw-text)}.pnb small{display:block;font:500 11.5px/1.25 var(--sw-schrift-familie);color:var(--sw-text)}
+.pnb.eng span{position:absolute;left:100%;overflow:visible}.pnb.eng.li span{left:auto;right:100%;text-align:right}
+.pnj{position:absolute;top:0;bottom:30px;left:calc(var(--kp) + (100% - var(--kp))*var(--x));width:2px;margin-left:-1px;background:var(--sw-akzent);pointer-events:none;z-index:2}.pnj span{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:99px;background:#0b6b5e;color:#fff;font:700 11.5px/1.4 var(--sw-schrift-familie)}
+.pnx{margin:0}.pnx .pns{height:18px;background:none;box-shadow:none}.pnx span{position:absolute;transform:translateX(-50%);font:500 11.5px var(--sw-schrift-familie);color:var(--sw-leise)}
+.pnle{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font:500 12.5px var(--sw-schrift-familie);color:var(--sw-text)}.pnle span{display:inline-flex;align-items:center;gap:6px}.pnle span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--f)}.pnle .vor::before{background:none;border:1.5px dashed var(--sw-leise);box-sizing:border-box}
+.pnhf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin-top:10px;font:500 14px var(--sw-schrift-familie);color:var(--sw-text)}.pnhf .lnk{width:auto}.pntr{display:inline-block;width:10px}
+.tm2pn{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;overflow:hidden}.tm2pnf{display:flex;align-items:center;gap:14px;margin-top:auto;font:500 16px/1.4 var(--sw-schrift-familie)}.tm2pnf span{flex:1}.tm2pn .pns{height:clamp(34px,6.4vh,60px)}
+.pnli button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:42px 14px 34px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;min-height:52px;position:relative}.pnli time{font:600 13.5px var(--sw-schrift-familie);color:var(--sw-text);font-variant-numeric:tabular-nums}.pnli i{width:12px;height:12px;border-radius:50%;background:var(--f);justify-self:center;z-index:1}.pnli button::before{content:"";position:absolute;left:58px;top:0;bottom:0;width:2px;background:var(--sw-linie2)}.pnli button:first-child::before{top:50%}.pnli button:last-child::before{bottom:50%}
+.pnli b{display:block;font:600 14.5px/1.3 var(--sw-schrift-familie);color:var(--sw-text)}.pnli small{font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise)}
+.pnw+.pnw{border-top:1px solid var(--sw-linie);margin-top:8px;padding-top:4px}.pnkn{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}.pnkn button{width:auto}
+.pnstopp,.pnstopp~.card{margin-bottom:16px}.pnstopp{border:2px solid var(--sw-schlecht)!important}.pnstopp h2{margin:0 0 6px;font:700 21px/1.25 var(--sw-schrift-familie)}.pnstopp p{margin:0 0 12px;font:500 14.5px/1.5 var(--sw-schrift-familie)}
+.n2rab2 h4{font:700 11.5px var(--sw-schrift-familie);letter-spacing:.08em;text-transform:uppercase;color:var(--sw-leise);margin:20px 2px 8px}
+.pnfr{border:1px solid var(--sw-linie);border-radius:16px;background:var(--sw-flaeche2);padding:12px 14px;margin:0 0 10px}.pnfr .kz{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}.pnfr .kz>span:first-of-type{flex:1 1 130px;min-width:0}.pnfr i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sw-glas-scheibe)}.pnfr b{display:block;font:600 15px/1.3 var(--sw-schrift-familie);color:var(--sw-text)}.pnfr small{font:500 12.5px var(--sw-schrift-familie);color:var(--sw-leise)}
+.pnfr p{margin:10px 0 0;font:500 14.5px/2.1 var(--sw-schrift-familie);color:var(--sw-text)}.pnfr select{min-height:34px;max-width:230px;border-radius:9px;border:1px solid var(--sw-linie2);background:color-mix(in srgb,var(--sw-akzent) 14%,var(--sw-blatt));color:var(--sw-text);font:600 14px var(--sw-schrift-familie);padding:0 6px;vertical-align:middle}.pnst button{padding:0 11px;font-size:13px}
+.pnra em{display:flex;gap:6px}.pnra button{all:unset;box-sizing:border-box;cursor:pointer;width:38px;height:38px;border-radius:10px;border:1px solid var(--sw-linie2);text-align:center;font:600 16px/36px var(--sw-schrift-familie);color:var(--sw-text)}.pnra button:disabled{opacity:.35;cursor:default}
+.pnsw{display:flex;align-items:center;gap:12px;font:500 14px/1.4 var(--sw-schrift-familie)}.pnto{display:grid;gap:4px;margin-top:10px;font:500 14px var(--sw-schrift-familie)}.pnto label{display:flex;align-items:center;gap:10px;min-height:40px}.pnto input{width:20px;height:20px}
+@media(max-width:620px){.pnst{width:100%}.pnst button{flex:1;padding:0 6px;text-align:center;justify-content:center}.pnkopf{flex-wrap:nowrap}.pnkopf .pillbtn{width:auto;flex:none}}
+`;
 CSS_GLAS = `
 :host,:host([hell]),:host(.x){position:relative;isolation:isolate;background:var(--sw-grund);color:var(--sw-text);
 --card:var(--sw-blatt);--mut:var(--sw-leise);--line:var(--sw-linie2);--primary-text-color:var(--sw-text);--secondary-text-color:var(--sw-leise);--card-background-color:var(--sw-blatt);--ha-card-background:var(--sw-blatt);--secondary-background-color:var(--sw-flaeche2);--divider-color:var(--sw-linie2);--primary-background-color:var(--sw-grund);--app-header-background-color:var(--sw-blatt);--app-header-text-color:var(--sw-text)}
@@ -4125,6 +4151,7 @@ CSS_GLAS = `
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
     if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
+    if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */
     if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
     if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
@@ -5587,7 +5614,6 @@ CSS_GLAS = `
       flame: { n: "Heizen", g: 1, f: (q, o) => Z(q, o, "y", P('M35 3c3 12 19 18 19 36a22 22 0 0 1-44 0c0-11 7-15 9-24 4 4 6 7 7 10 5-7 8-13 9-22Z',f('o')), P('M33 26c2 7 12 11 12 21a13 13 0 0 1-26 0c0-9 9-12 14-21Z'), '') },
       frost: { n: "Frostschutz", g: 1, f: (q, o) => Z(q, o, "c", C(42,22,15,f('b')), C(32,32,26), flocke(32,32,17)) },
       eco: { n: "Absenkung", g: 1, f: (q, o) => Z(q, o, "g", C(42,40,14,f('t')), P('M9 55C1 24 25 6 57 7 60 41 37 62 9 55Z'), Li('M7 59C18 42 28 32 42 22M24 39V27M31 32h11')) },
-      schedule: { n: "Heizplan", g: 1, f: (q, o) => Z(q, o, "t", C(42,23,18,f('t')), C(29,35,24), Li('M29 21v14l9 6',4.4)) },
       person: { n: "Anwesend", g: 1, f: (q, o) => Z(q, o, "t", C(32,19,14,f('o')), P('M7 54a25 23 0 0 1 50 0 5 5 0 0 1-5 5H12a5 5 0 0 1-5-5Z'), '') },
       vacation: { n: "Urlaub", g: 1, f: (q, o) => Z(q, o, "o", Li('M23 16V10a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6',5,'#8a3208')+C(46,42,13,f('y')), R(6,14,52,43,10), Li('M19 15v41M45 15v41',3.6)) },
       humidity: { n: "Luftfeuchte", g: 1, f: (q, o) => Z(q, o, "b", C(40,41,14,f('c')), P(TROPF), T(32,47,'%',19)) },
@@ -8119,7 +8145,7 @@ CSS_GLAS = `
     if (m.type === "sfset") { box.innerHTML = this._sfxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "spset") { box.innerHTML = this._spModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "s3rep") { box.innerHTML = this._s3RepModal(); return; }
-    if (m.type === "mxsim" || m.type === "mxwaset" || m.type === "mxapset") { const top = (box.querySelector(".sheet") || {}).scrollTop || 0; box.innerHTML = this._mxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "mxsim" || m.type === "mxwaset") { const top = (box.querySelector(".sheet") || {}).scrollTop || 0; box.innerHTML = this._mxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "sup") { box.innerHTML = this._supModal(); this._supBind(box); return; }
     if (m.type === "errlog") { box.innerHTML = this._errModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "umf") { box.innerHTML = this._umfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -8781,14 +8807,6 @@ CSS_GLAS = `
       return { id, name: cfg.label || a.friendly_name || id, state: own ? (home ? "home" : (good[0] || live[0] || {}).state || s.state) : s.state, col: COL[i % COL.length], tr, lat, lon, dist, home, count: cfg.count !== false, acc, wifi: cfg.wifi || "", noSrc: !tr.length && !cfg.wifi, unavailable };
     });
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _ortChip() {
     const P = this._ortPersons(), n = P.filter((x) => !x.noSrc).length;
     return P.length ? `<em class="sxc ${n === P.length ? "ok" : ""}">${n} von ${P.length} mit Ortung</em>` : `<em class="sxc">Offen</em>`;
@@ -8842,6 +8860,14 @@ CSS_GLAS = `
           <div class="mut sm" style="margin-top:8px">${pres.auto ? `Der Haushalt wird abwesend, wenn alle zählenden Personen ${pres.away_after} Min. nicht zu Hause sind.` : "Die automatische Erkennung ist aus (Anwesenheit &amp; Urlaub → Einstellungen)."}</div></div>
       </div></div>`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _ortPerModal() {
     const d = this._ort().draft, h = this._hass, p = this._ortPersons().find((x) => x.id === d.id) || { name: d.id }, all = Object.keys(h.states).filter((e) => e.startsWith("device_tracker.")).filter((e) => !d.trackers.includes(e)).sort((a, b) => Number(this._ortTracker(b).icloud) - Number(this._ortTracker(a).icloud));
     const wifi = Object.keys(h.states).filter((e) => e.startsWith("device_tracker.") || e.startsWith("binary_sensor.")).sort();
@@ -12725,6 +12751,10 @@ CSS_GLAS = `
       const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
+    if (m.id === "pn") {
+      const D = this._pnStand(); if (!D || !D.bereit) return off("Wird gerechnet"); if (D.stopp) { K.v = "Aus"; K.l1 = "Not-Aus ist an"; K.z = "hint"; return K; }
+      const B = D.bloecke.filter((b) => b.zeile !== "akku" && b.e > Date.now() / 1000), w = (D.wartet || []).length; K.v = String(B.length); K.u = "geplant"; K.l1 = B.length ? `${esc(B[0].titel)} ${this._pnUhr(B[0].s)}` : "nichts zu verschieben"; K.l2 = w ? `${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""; K.z = w ? "info" : "ok"; return K;
+    }
     if (m.id === "ra") { const D = this._raStand(); if (!D || !D.raeume.length) return off("Noch keine Räume"); const o = D.raeume.filter((r) => r.w && r.w.offen && r.w.offen.length).length; K.v = String(D.raeume.length); K.u = D.raeume.length === 1 ? "Raum" : "Räume"; K.l1 = o ? `Fenster offen in ${o}` : "alle Fenster zu"; K.l2 = D.note != null ? `Haus-Note ${num(D.note, 1)}` : ""; K.z = o ? "info" : "ok"; return K; }
     if (m.id === "li") {
       if (!this._liOn()) return off("Aus"); const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; if (!L.length) return off("Keine Lampen");
@@ -12909,14 +12939,6 @@ CSS_GLAS = `
      W1 · Leerzustand mit „Modul hinzufügen“.
      Einstellungen in layout.start: anim, tanim, tiles = { order, hidden }, qa (Schnellaktionen an). */
   _hzAnim() { const l = (this._cfg.layout.start || {}), A = ["aus", "dezent", "voll"], tm = !!(this._tmOn && this._tmOn()); return tm ? (A.includes(l.tanim) ? l.tanim : "aus") : A.includes(l.anim) ? l.anim : "dezent"; }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _hzAnimCfg() { const l = (this._cfg.layout.start || {}), A = ["aus", "dezent", "voll"]; return { anim: A.includes(l.anim) ? l.anim : "dezent", tanim: A.includes(l.tanim) ? l.tanim : "aus" }; }
   _hzWrap(html) { return `<div class="hzpg" data-hzan="${this._hzAnim()}">${html}</div>`; }
   /* ---------- E2 · Kacheln wählen ---------- */
@@ -13023,6 +13045,14 @@ CSS_GLAS = `
       <div class="vrow"><span>Schnellaktionen zeigen<small class="mut" style="display:block">Knöpfe mit festen Aktionen wie bei Tags & Karten (Abwesend, Warmwasser aufheizen, Wallbox, Melder geprüft …). Ab Werk aus. Langes Drücken auf eine Kachel zeigt die Aktionen des Moduls.</small></span><button class="sw ${qa ? "on" : ""}" data-act="hzqasw" aria-pressed="${qa}" aria-label="Schnellaktionen zeigen" ${adm ? "" : "disabled"}></button></div>
       ${qa ? `<div class="gbtns"><button class="btn2" data-act="hzqaset" ${adm ? "" : "disabled"}>${ic("sliders", 16)} Aktionen wählen (${this._hzQa().length})</button></div>` : ""}`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _hzAct4(a, b) {
     const k = b.dataset.k;
     if (a === "hzanim" || a === "hztanim") { this._hzSave({ [a === "hzanim" ? "anim" : "tanim"]: ["aus", "dezent", "voll"].includes(k) ? k : "dezent" }); return true; }
@@ -13162,7 +13192,7 @@ CSS_GLAS = `
       try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
       if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
       if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
-      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
+      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
       verbunden.push({ modul: id, symbol, titel: KURZ[id] || m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
     });
     return verbunden;
@@ -13931,6 +13961,154 @@ CSS_GLAS = `
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       <sw-tipp slot="seite">In Entwicklung: Der Reiter „Jetzt“ zeigt den echten Speicher, alle Entwürfe darunter nutzen Beispielwerte. An der Batterie wird nichts geschaltet.</sw-tipp>
     </sw-modulseite>`;
+  }
+  _pnS() { return this._pn || (this._pn = { tag: 0, ohne: false }); }
+  _pnUhr(t) { const d = new Date(t * 1000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; }
+  _pnLos(b) { return b.s <= Date.now() / 1000; }   /* hat die Viertelstunde schon begonnen? */
+  _pnZeit(b) { return this._pnLos(b) ? `bis ${this._pnUhr(b.e)}` : `${this._pnUhr(b.s)}–${this._pnUhr(b.e)}`; }
+  _pnGx(z, typ, g = 26) { return this._gx(this.constructor.PN_SYM[z] || this.constructor.PN_TYP[typ] || "plug", g) || ""; }
+  _pnKwh(v) { return `${num(v, v < 10 ? 1 : 0)} kWh`; }
+  _pnEur(v) { return `${num(v, 2)} €`; }
+  _pnText(b) {   /* zwei kurze Zeilen am Balken */
+    if (b.zeile === "akku") return b.quelle === "akku" ? ["versorgt das Haus", `${this._pnKwh(b.kwh)} · bis ${this._pnUhr(b.e)}`] : [`lädt ${this._pnKwh(b.kwh)}`, `bis ${this._pnUhr(b.e)}`];
+    if (b.zeile === "heizung") return [`Vorheizen +${num(b.grad || 1, 1).replace(",0", "")}°`, this._pnZeit(b)];
+    return [`${this._pnKwh(b.kwh)}${b.quelle === "netz" ? ` · ${num(b.ct, 0)} ct` : ""}`, this._pnZeit(b)];
+  }
+  /* Das Hauptbild: Zeitachse über 24 Stunden. klein = auf „Heute“ */
+  _pnBild(D, ohne) {
+    const X = this.constructor, V = D.von, N = 86400, pos = (t) => Math.max(0, Math.min(100, (t - V) / N * 100)), jetzt = Date.now() / 1000, K = D.kurve;
+    const pv = K.pv, mx = Math.max(...pv, 0.5), H = 52, y = (v) => (H - 4 - v / mx * (H - 14)).toFixed(1), pfad = (f) => pv.map((v, i) => `${i ? "L" : "M"}${((i + 0.5) / 24 * 1000).toFixed(0)},${y(Math.min(mx * 1.15, v * f))}`).join(" ");
+    const sum = pv.reduce((a, b) => a + b, 0);
+    const sonne = sum > 0.2 ? `<svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M0,${H} ${pfad(1.25).replace("M", "L")} L1000,${H}Z" class="w"/><path d="M0,${H} ${pfad(0.75).replace("M", "L")} L1000,${H}Z" class="k"/><path d="${pfad(1)}" class="l" vector-effect="non-scaling-stroke"/></svg>` : `<span class="pnlr">keine Prognose</span>`;
+    const ct = K.ct, lo = Math.min(...ct), hi = Math.max(...ct), sp = hi - lo;
+    const preis = ct.map((c, i) => `<i style="height:${(28 + (sp > 0.5 ? (c - lo) / sp : 0.4) * 72).toFixed(0)}%" class="${sp > 3 && c <= lo + sp * 0.2 ? "g" : sp > 3 && c >= hi - sp * 0.2 ? "t" : ""}${K.da[i] ? "" : " o"}" title="${this._pnUhr(V + i * 3600)} Uhr: ${num(c, 1)} ct"></i>`).join("");
+    const Q = ohne ? D.ohne : D.bloecke, zeile = (z) => {
+      const B = Q.filter((b) => b.zeile === z.id);
+      return `<div class="pnl"><div class="pnn">${this._pnGx(z.id, z.typ)}<span><b>${esc(z.name)}</b><small class="st-${z.stufe}">${ohne ? (z.id === "akku" ? "zeigt" : "wie gewohnt") : X.PN_ST[z.stufe]}</small></span></div><div class="pns">${B.map((b) => {
+        const l = pos(b.s), r = pos(b.e), w = r - l, eng = w < 13, [t, u] = ohne && b.zeile !== "akku" ? [this._pnKwh(b.kwh), this._pnZeit(b)] : this._pnText(b), li = eng && l > 74;
+        return `<${ohne ? "div" : `button data-act="n2pnw" data-k="${esc(b.id)}"`} class="pnb${eng ? " eng" : ""}${li ? " li" : ""}${b.frei || ohne || b.zeile === "akku" ? "" : " vor"}" style="left:${l.toFixed(2)}%;width:${Math.max(1.2, w).toFixed(2)}%;--f:var(${ohne && b.zeile !== "akku" ? "--sw-leise" : X.PN_Q[b.quelle][0]})" ${ohne ? "" : `aria-label="${esc(`${b.titel}, ${this._pnZeit(b)}, ${this._pnKwh(b.kwh)}. Warum?`)}"`}><span><b>${t}</b><small>${u}</small></span></${ohne ? "div" : "button"}>`; }).join("")}</div></div>`; };
+    return `<div class="pnbild" role="group" aria-label="Plan für die nächsten 24 Stunden">
+      <div class="pnl"><div class="pnn">${this._gx("sun", 26) || ""}<span><b>Sonne</b><small>${sum > 0.2 ? `${num(sum * 0.75, 0)}–${num(sum * 1.25, 0)} kWh` : "fehlt"}</small></span></div><div class="pns so">${sonne}</div></div>
+      ${D.zeilen.map(zeile).join("")}
+      <div class="pnl"><div class="pnn">${this._gx("price", 26) || ""}<span><b>Strompreis</b><small>${sp > 0.5 ? `${num(lo, 0)}–${num(hi, 0)} ct` : `${num(lo, 1)} ct`}</small></span></div><div class="pns pr">${preis}</div></div>
+      <div class="pnj" style="--x:${(pos(jetzt) / 100).toFixed(4)}"><span>${this._pnUhr(jetzt)}</span></div>
+      <div class="pnl pnx"><div class="pnn"></div><div class="pns">${Array.from({ length: 13 }, (_, i) => { const t = Math.ceil(V / 7200) * 7200 + i * 7200, d = new Date(t * 1000); return t <= V + N ? `<span style="left:${pos(t).toFixed(2)}%">${String(d.getHours()).padStart(2, "0")}</span>` : ""; }).join("")}</div></div></div>
+      <div class="pnle">${Object.values(X.PN_Q).map(([c, n]) => `<span style="--f:var(${c})">${n}</span>`).join("")}<span class="vor">nur vorgeschlagen</span></div>`;
+  }
+  _pnListe(D) {
+    const X = this.constructor;
+    return `<div class="pnli">${D.bloecke.map((b) => { const z = D.zeilen.find((x) => x.id === b.zeile) || {}, t = b.zeile === "akku" ? "" : b.frei ? "steuert" : X.PN_ST[b.stufe];
+      return `<button data-act="n2pnw" data-k="${esc(b.id)}" style="--f:var(${X.PN_Q[b.quelle][0]})"><time>${this._pnLos(b) ? "jetzt" : this._pnUhr(b.s)}</time><i aria-hidden="true"></i>${this._pnGx(b.zeile, z.typ, 30)}<span><b>${esc(b.titel)}</b><small>${[t, b.zeile === "heizung" ? `+${num(b.grad || 1, 1).replace(",0", "")} Grad bis ${this._pnUhr(b.e)}` : `${this._pnKwh(b.kwh)}${b.zeile === "akku" ? ` bis ${this._pnUhr(b.e)}` : b.quelle === "netz" ? ` zu ${num(b.ct, 0)} ct` : ""}`].filter(Boolean).join(" · ")}</small></span></button>`; }).join("")}</div>`;
+  }
+  _pnBilanz(D) {
+    const B = D.bilanz, an = B.spar[1] >= 0.05, gleich = Math.abs(B.spar[0] - B.spar[1]) < 0.02;
+    return esc(JSON.stringify([
+      { titel: "Strom mit Plan", wert: num(B.mit, 2), einheit: "€", art: "info", vergleich: `ohne Plan ${this._pnEur(B.ohne)}` },
+      { titel: "Ersparnis", wert: !an ? "keine" : gleich ? num(B.spar[1], 2) : `${num(Math.max(0, B.spar[0]), 2)}–${num(B.spar[1], 2)}`, einheit: an ? "€" : "", art: an ? "gut" : "info", vergleich: an ? "geschätzt" : "Verschieben lohnt sich nicht" },
+      { titel: "Sonnenanteil", wert: String(B.sonne), einheit: "%", art: "sonne", vergleich: `ohne Plan ${B.sonne_ohne} %` },
+    ]));
+  }
+  /* Karte „Wartet auf dein Ja“, auch auf „Heute“ */
+  _pnWartet(D) {
+    const adm = this._admin(), L = D.wartet || [];
+    return L.map((w) => {
+      const z = D.zeilen.find((x) => x.id === w.zeile) || {}, ger = w.zeile.startsWith("g:");
+      const los = this._pnLos(w), ab = los ? "jetzt" : `ab ${this._pnUhr(w.s)}`, t = ger ? `${z.name || w.titel} ${los ? "jetzt starten" : `um ${this._pnUhr(w.s)}`}` : w.zeile === "heizung" ? `Haus vorheizen ${ab}` : `${w.titel} ${ab}`;
+      const u = w.laden ? "Ist das Gerät beladen und bereit?" : w.zeile === "heizung" ? `${num(w.grad || 1, 1).replace(",0", "")} Grad mehr bis ${this._pnUhr(w.e)}` : `${this._pnKwh(w.kwh)}, ${w.sonne >= 95 ? "ganz aus Sonne" : w.sonne >= 50 ? `${w.sonne} % aus Sonne` : `zu ${num(w.ct, 0)} ct`}`;
+      return `<div class="pnw"><div class="raz"><i aria-hidden="true">${this._pnGx(w.zeile, z.typ)}</i><span><b>${esc(t)}</b><small>${u}</small></span><button class="lnk" data-act="n2pnw" data-k="${esc(w.id)}">Warum?</button></div>${adm ? `<div class="pnkn"><button class="pillbtn pri" data-act="n2pnja" data-k="${esc(w.k)}">${w.laden ? "Ja, ist bereit" : ger && !w.fern && !los && D.erinnern ? "Erinnere mich" : "Ja"}</button><button class="pillbtn" data-act="n2pnnein" data-k="${esc(w.k)}">Heute nicht</button></div>` : ""}</div>`; }).join("");
+  }
+  _n2PnPage() {
+    const D = this._pnStand(), R = this._n2Reg("pn"), S = this._pnS(), adm = this._admin();
+    if (!D || (!D.bereit && !D.stopp)) return this._n2Leer(R, "Der Plan wird gerechnet. Das dauert nach einem Neustart etwa eine Minute.");
+    if (D.stopp) return this._pnStopp(D, R);
+    const breit = !this._narrow && (this.clientWidth || innerWidth) >= 900, seg = (akt, L, act) => `<span class="rasg" role="group">${L.map(([k, t]) => `<button class="${akt === k ? "on" : ""}" aria-pressed="${akt === k}" data-act="${act}" data-k="${k}">${t}</button>`).join("")}</span>`;
+    const kopf = `<div class="rakopf pnkopf">${seg(S.tag, [[0, "Heute"], [1, "Morgen"]], "n2pntag")}${!S.tag && breit && D.bloecke.length ? seg(S.ohne ? 1 : 0, [[0, "Mit Plan"], [1, "Ohne Plan"]], "n2pnohne") : ""}<span class="mut"></span><button class="pillbtn pnaus rot" data-act="n2pnaus">Not-Aus</button></div>`;
+    if (S.tag) { const P = this._n2Lade("plan", 1); return `<sw-modulseite ${this._n2Kopf(R, "Was für morgen schon feststeht. Den genauen Plan rechnet das Haus laufend für die nächsten 24 Stunden.")}><div>${kopf}<section class="card"><h3 class="pnh">Morgen</h3>${this._n2HPlan(P, 1, this._mdList())}</section></div></sw-modulseite>`; }
+    const leer = !D.bloecke.length, selbst = D.bloecke.filter((b) => b.frei && b.zeile !== "akku" && b.e > Date.now() / 1000), nz = (z) => (D.zeilen.find((x) => x.id === z) || {});
+    const w = this._pnWartet(D);
+    return `<sw-modulseite ${this._n2Kopf(R, D.satz)}>${leer ? "" : `<sw-bilanz slot="bilanz" werte="${this._pnBilanz(D)}"></sw-bilanz>`}<div>${kopf}
+      <section class="card"><h3 class="pnh">Nächste 24 Stunden<small>neu berechnet um ${this._pnUhr(D.t)} Uhr</small></h3>${leer && breit ? this._pnBild(D, false) : leer ? `<div class="n2leer">${esc(D.satz)}</div>` : breit ? this._pnBild(D, S.ohne) : this._pnListe(D)}</section></div>
+      ${w ? `<div class="card raside" slot="seite"><h3>Wartet auf dein Ja</h3>${w}</div>` : ""}
+      ${selbst.length ? `<div class="card raside" slot="seite"><h3>Steuert selbst</h3>${selbst.map((b) => `<div class="raz"><i aria-hidden="true">${this._pnGx(b.zeile, nz(b.zeile).typ)}</i><span><b>${esc(nz(b.zeile).name || b.titel)}</b><small>${b.ja ? "einmal zugesagt, " : ""}${this._pnLos(b) ? "läuft" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)}</small></span><button class="lnk" data-act="n2pnw" data-k="${esc(b.id)}">Warum?</button></div>`).join("")}</div>` : ""}
+      ${D.fehlt.length ? `<div class="card raside" slot="seite"><h3>Fehlt gerade</h3>${D.fehlt.map((f) => `<${f.m && adm ? `button class="raz" data-act="${/Freigaben/.test(f.u) ? "n2pnxopen" : "hzgo"}" data-k="${esc(f.m)}"` : 'div class="raz"'}><i aria-hidden="true">${this._gx(f.s, 26) || ""}</i><span><b>${esc(f.t)}</b><small>${esc(f.u)}</small></span>${f.m && adm ? "<em>›</em>" : ""}</${f.m && adm ? "button" : "div"}>`).join("")}</div>` : ""}
+      <div class="card raside" slot="seite"><h3>Freigaben</h3><div class="n2leer">${Object.values(D.zeilen).some((z) => z.stufe === "steuern") ? "Nur freigegebene Geräte schaltet der Plan selbst." : "Der Plan schaltet nichts von selbst. Er schlägt vor, du entscheidest."}</div>${adm ? `<button class="pillbtn" data-act="n2pnxopen" style="margin-top:8px">Freigaben ansehen</button>` : ""}</div></sw-modulseite>`;
+  }
+  _pnStopp(D, R) {
+    const adm = this._admin(), z = (s, t, u, r = "") => `<div class="raz"><i aria-hidden="true">${this._gx(s, 26) || ""}</i><span><b>${t}</b>${u ? `<small>${u}</small>` : ""}</span>${r ? `<em>${r}</em>` : ""}</div>`, um = this._pnUhr(D.stopp.t);
+    return `<sw-modulseite ${this._n2Kopf(R, `Angehalten um ${um} Uhr${D.stopp.wer ? ` von ${D.stopp.wer}` : ""}.`)}><div>
+      <section class="card pnstopp"><h2>Not-Aus ist an</h2><p>Der Plan schaltet nichts mehr. Alles läuft nach deinen normalen Einstellungen.</p>${adm ? `<button class="pillbtn pri" data-act="n2pnan">Plan wieder einschalten</button>` : "<p><b>Einschalten kann ihn ein Administrator.</b></p>"}</section>
+      ${D.stopp.zu.length ? `<section class="card"><h3 class="pnh">Zurückgenommen</h3>${D.stopp.zu.map((x) => `<div class="raz"><i aria-hidden="true">${this._pnGx(x.zeile, "")}</i><span><b>${esc(x.n)}</b><small>${esc(x.t)}</small></span><em>${um}</em></div>`).join("")}</section>` : ""}
+      <section class="card"><h3 class="pnh">Läuft unverändert</h3>${z("shield", "Melder und Alarm", "")}${z("radiator", "Heizplan und Frostschutz", "")}${z("boiler", "Zeitplan und Legionellenschutz", "")}${z("car", "Ladeplan aus Modul 8", "")}</section></div></sw-modulseite>`;
+  }
+
+  /* ---- Blätter: Warum, Freigaben, Not-Aus */
+  _pnEl() {
+    const r = this.shadowRoot; let b = r.querySelector("sw-blatt.n2pnb"); if (b) return b;
+    b = document.createElement("sw-blatt"); b.className = "n2pnb n2rab2"; b.breite = 620; r.append(b);
+    b.addEventListener("sw-schliessen", () => { this._pnB = null; });
+    b.addEventListener("change", (e) => { const i = e.target, B = this._pnB, k = i.dataset && i.dataset.pnf; if (!B || !k) return; const [a, x, y] = k.split("|"); if (y) { B.f[a][x] = { ...(B.f[a][x] || {}), [y]: i.value }; } else if (a === "push") B.f.push.to = [...b.querySelectorAll("[data-pnto]:checked")].map((c) => c.value); else B.f[a][x] = i.type === "number" || i.dataset.zahl ? +i.value : i.value; this._pnNeu(); });
+    return b;
+  }
+  _pnZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2pnb"); this._pnB = null; if (b) b.offen = false; }
+  _pnNeu() {
+    const B = this._pnB; if (!B) return; const bl = this._pnEl(); let titel = "", h = "", fuss = "";
+    const feh = B.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(B.fehler)}</span></div>` : "";
+    if (B.art === "warum") {
+      const D = this._pnStand(), b = (D && [...D.bloecke, ...D.wartet].find((x) => x.id === B.id)) || B.b; B.b = b; titel = b.titel;
+      const g = (b.gruende || []).map((x) => `<div class="n2per"><i class="${x.soll ? (x.ok ? "ja" : "nein") : "info"}" aria-hidden="true">${x.soll ? (x.ok ? "✓" : "✕") : "·"}</i><span><b>${esc(x.n)}</b>${x.soll ? `<small>${esc(x.soll)}</small>` : ""}</span><em>${esc(x.ist)}</em></div>`).join("");
+      h = `<p class="n2pes">${esc(b.text)}</p>${g ? `<h4>So kam es dazu</h4><div class="n2peg">${g}</div>` : ""}<div class="n2peh"><b aria-hidden="true">i</b><span>${b.zeile === "akku" ? "Der Akku wird nur angezeigt. Der Plan schaltet ihn nicht." : b.frei ? "Der Plan gibt nur die Zeit vor. Geschaltet wird im Modul, mit allen Schutzregeln." : b.stufe === "zeigen" ? "Der Plan zeigt das nur an. Es wird nichts geschaltet." : "Das ist ein Vorschlag. Ohne dein Ja läuft alles wie gewohnt."}</span></div>`;
+      fuss = `<div class="n2pekn"><button class="n2pek h" data-act="n2pnzu">Schließen</button></div>`;
+    } else if (B.art === "aus") {
+      titel = "Hausplan anhalten?";
+      h = `<p class="n2pes">Der Plan nimmt alles zurück, was er gerade angestoßen hat, und schaltet nichts mehr. Alles läuft nach deinen normalen Einstellungen.</p><div class="n2peh"><b aria-hidden="true">i</b><span>Alarm, Heizplan, Frostschutz und Legionellenschutz laufen weiter.${this._admin() ? "" : " Wieder einschalten kann ihn nur ein Administrator."}</span></div>${feh}`;
+      fuss = `<div class="n2pekn"><button class="n2pek" data-act="n2pnzu">Abbrechen</button><button class="n2pek h rawarn" data-act="n2pnausj" ${B.busy ? "disabled" : ""}>Not-Aus</button></div>`;
+    } else {
+      titel = "Freigaben"; const F = B.d, f = B.f;
+      if (!F) h = `<div class="n2leer">Wird geladen …</div>`;
+      else {
+        const seg = (z, n) => { const cur = f.stufen[z] || F.stufen[z] || "vorschlagen"; return `<span class="rasg pnst" role="group" aria-label="Stufe">${[["zeigen", "zeigen"], ["vorschlagen", "vorschlagen"], ["steuern", "steuern"]].slice(0, n).map(([k, t]) => `<button class="${cur === k ? "on" : ""}" aria-pressed="${cur === k}" data-act="n2pnst" data-k="${esc(z)}|${k}">${t}</button>`).join("")}</span>`; };
+        const wahl = (k, v, L, extra = "") => `<select data-pnf="${k}" ${extra}>${L.map(([a, t]) => `<option value="${esc(String(a))}" ${String(v) === String(a) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`, uhr = (k, v, a, b) => wahl(k, v, Array.from({ length: b - a + 1 }, (_, i) => [a + i, `${a + i}:00`]), 'data-zahl="1"');
+        const kt = (s, t, u, z, n, x = "") => `<div class="pnfr"><div class="kz"><i aria-hidden="true">${s}</i><span><b>${esc(t)}</b><small>${esc(u)}</small></span>${seg(z, n)}</div>${x ? `<p>${x}</p>` : ""}</div>`, st = (z) => f.stufen[z] || F.stufen[z];
+        const art = f.ww.art || F.ww_art, G = F.geraete;
+        h = `<p class="n2pes">Was darf der Plan bei welchem Gerät? „Steuern“ gilt nur für das eine Gerät. Fang am besten mit einem an und beobachte es ein paar Tage.</p>${F.sponsor ? "" : `<div class="n2peh"><b aria-hidden="true">i</b><span>Steuern gehört zu den Sponsor-Funktionen. Ansehen und Vorschläge sind für alle da.</span></div>`}
+          ${F.da.ww ? kt(this._gx("boiler", 28) || "", "Warmwasser", "Modul 2", "ww", 3, `Es wird warm durch ${wahl("ww|art", art, [["", "bitte wählen"], ["stab", "einen Heizstab"], ["wp", "eine Wärmepumpe"], ["brenner", "Gas, Öl oder Holz"]])}.${art === "brenner" ? " Dafür lohnt sich kein Verschieben, der Plan lässt es in Ruhe." : ` Der Plan darf zwischen ${uhr("ww|von", f.ww.von, 0, 22)} und ${uhr("ww|bis", f.ww.bis, 1, 24)} heizen, höchstens auf ${wahl("ww|max", f.ww.max, [45, 50, 55, 60].map((x) => [x, `${x} °C`]), 'data-zahl="1"')}. Der Legionellenschutz bleibt, wie er ist.`}`) : ""}
+          ${F.da.auto ? kt(this._gx("car", 28) || "", "E-Auto", "Modul 8", "auto", 3, "Der Plan wählt nur die Ladezeit. Dein Ziel zur Abfahrt geht immer vor, notfalls lädt das Auto sofort aus dem Netz. Hausanschluss-Schutz und § 14a gelten weiter.") : ""}
+          ${F.da.heizung ? kt(this._gx("radiator", 28) || "", "Heizung", "Modul 1", "heizung", 3, `Du heizt mit ${wahl("heizung|art", f.heizung.art, [["", "bitte wählen"], ["wp", "einer Wärmepumpe"], ["strom", "Strom"], ["brenner", "Gas, Öl, Holz oder Fernwärme"]])}.${f.heizung.art === "brenner" ? " Dafür lohnt sich kein Vorheizen, der Plan lässt es in Ruhe." : ` Vorheizen höchstens ${wahl("heizung|k", f.heizung.k, [[0.5, "ein halbes Grad"], [1, "1 Grad"]], 'data-zahl="1"')} über dem Heizplan, zwischen ${uhr("heizung|von", f.heizung.von, 0, 22)} und ${uhr("heizung|bis", f.heizung.bis, 1, 24)}. Offene Fenster, Abwesend und Frostschutz gehen vor.`}`) : ""}
+          ${G.map((g) => { const c = f.geraete[g.id] || {}, z = "g:" + g.id, nurVor = !F.tasten.length; return kt(this._pnGx(z, g.typ, 28), g.name, c.start ? "startet über seine Taste" : "startet von Hand", z, c.start ? 3 : 2, nurVor ? "" : `Fernstart: ${wahl(`geraete|${esc(g.id)}|start`, c.start || "", [["", "keiner"], ...F.tasten.map((t) => [t.e, t.n])])}${c.start ? ` Bereit laut ${wahl(`geraete|${esc(g.id)}|bereit`, c.bereit || "", [["", "deinem Ja am selben Tag"], ...F.melder.map((t) => [t.e, t.n])])}. ${st(z) === "steuern" ? "Der Plan drückt die Taste höchstens einmal am Tag und nur, wenn das Gerät bereit ist." : ""}` : ""}`); }).join("")}
+          ${F.da.akku ? `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("battery", 28) || ""}</i><span><b>Akku</b><small>nur Anzeige, bis Modul 13 fertig ist</small></span><span class="rasg pnst"><button class="on" disabled>zeigen</button></span></div></div>` : ""}
+          <h4>Reihenfolge, wenn die Sonne nicht für alles reicht</h4><div class="n2peg pnra"><div class="n2per"><i class="ja" aria-hidden="true">1</i><span><b>Komfort und Sicherheit</b><small>steht fest</small></span><em></em></div>${f.rang.map((r, i) => `<div class="n2per"><i class="info" aria-hidden="true">${i + 2}</i><span><b>${esc(F.rang_namen[r])}</b></span><em><button data-act="n2pnra" data-k="${i}|-1" ${i ? "" : "disabled"} aria-label="${esc(F.rang_namen[r])} nach oben">↑</button><button data-act="n2pnra" data-k="${i}|1" ${i < f.rang.length - 1 ? "" : "disabled"} aria-label="${esc(F.rang_namen[r])} nach unten">↓</button></em></div>`).join("")}</div>
+          <h4>Vorschläge aufs Handy</h4><label class="pnsw"><button class="sw ${f.push.an ? "on" : ""}" data-act="n2pnpu" aria-pressed="${f.push.an}" aria-label="Vorschläge aufs Handy"></button><span>${f.push.an ? "Höchstens drei am Tag, nie nachts." : "Aus. Vorschläge stehen nur auf „Heute“ und hier."}</span></label>
+          ${f.push.an ? `<div class="pnto">${F.dienste.length ? F.dienste.map((s) => `<label><input type="checkbox" data-pnto data-pnf="push|to" value="${esc(s)}" ${f.push.to.includes(s) ? "checked" : ""}> ${esc(s.replace("notify.", "").replace("mobile_app_", "").replace(/_/g, " "))}</label>`).join("") : "In Home Assistant ist kein Gerät für Meldungen eingerichtet."}</div>` : ""}${feh}`;
+        fuss = `<div class="n2pekn"><button class="n2pek" data-act="n2pnzu">Abbrechen</button><button class="n2pek h" data-act="n2pnsp" ${B.busy ? "disabled" : ""}>Speichern</button></div>`;
+      }
+    }
+    const html = h + (fuss ? `<div slot="fuss" class="n2pef">${fuss}</div>` : "");
+    bl.titel = titel; if (bl._html !== html) { bl.innerHTML = html; bl._html = html; } if (!bl.offen) bl.offen = true;
+  }
+  _pnTun(act, x = {}, dann) {
+    const B = this._pnB; if (B) { B.busy = true; B.fehler = ""; this._pnNeu(); }
+    return this._hass.callWS({ type: "fenster_heizung/hausplan_act", act, ...x }).then((r) => { if (r && r.cfg) this._pnD = r; if (dann) dann(r); this._render(); })
+      .catch((e) => { const t = (e && e.message) || "Das hat nicht geklappt."; if (this._pnB) { this._pnB.busy = false; this._pnB.fehler = t; this._pnNeu(); } else this._n2SaMeldung(t); });
+  }
+  _n2PnAct(a, k) {
+    const S = this._pnS(), D = this._pnStand(), B = this._pnB;
+    if (a === "n2pntag") { S.tag = +k; this._render(); return true; }
+    if (a === "n2pnohne") { S.ohne = k === "1"; this._render(); return true; }
+    if (a === "n2pnw") { const b = D && [...D.bloecke, ...D.wartet].find((x) => x.id === k); if (b) { this._pnB = { art: "warum", id: k, b }; this._pnNeu(); } return true; }
+    if (a === "n2pnzu") { this._pnZu(); return true; }
+    if (a === "n2pnaus") { this._pnB = { art: "aus" }; this._pnNeu(); return true; }
+    if (a === "n2pnausj") { this._pnTun("notaus", {}, () => { this._pnZu(); this._n2SaMeldung("Der Hausplan ist angehalten"); }); return true; }
+    if (a === "n2pngo") { this._mdActiveSet("pn"); this._stOpen = false; this._render(); return true; }
+    if (!this._admin()) return true;
+    if (a === "n2pnan") { this._pnTun("an", {}, () => this._n2SaMeldung("Der Hausplan läuft wieder")); return true; }
+    if (a === "n2pnja" || a === "n2pnnein") { const w = D.wartet.find((x) => x.k === k), erinnern = w && w.zeile.startsWith("g:") && !w.fern && !this._pnLos(w) && D.erinnern; this._pnTun(a === "n2pnja" ? "ja" : "nein", { k }, () => this._n2SaMeldung(a === "n2pnnein" ? "Heute nicht mehr" : erinnern ? `Ich erinnere dich um ${this._pnUhr(w.s)} Uhr` : w && (this._pnLos(w) || (w.zeile.startsWith("g:") && !w.fern)) ? "Gemerkt" : `Eingeplant für ${this._pnUhr(w.s)} Uhr`)); return true; }
+    if (a === "n2pnxopen") { this._pnB = { art: "frei" }; const B2 = this._pnB; this._pnNeu(); this._hass.callWS({ type: "fenster_heizung/hausplan_get", freigaben: true }).then((r) => { B2.d = r; B2.f = JSON.parse(JSON.stringify(r.cfg)); if (this._pnB === B2) this._pnNeu(); }).catch((e) => { this._pnZu(); this._n2SaMeldung((e && e.message) || "Die Freigaben sind gerade nicht lesbar"); }); return true; }
+    if (!B || !B.f) return true;
+    if (a === "n2pnst") { const i = k.lastIndexOf("|"), z = k.slice(0, i), st = k.slice(i + 1); if (st === "steuern" && !B.d.sponsor) { B.fehler = "Steuern gehört zu den Sponsor-Funktionen. Vorschläge bekommst du auch ohne."; } else { B.fehler = ""; B.f.stufen[z] = st; } this._pnNeu(); return true; }
+    if (a === "n2pnra") { const [i, d] = k.split("|").map(Number), R = B.f.rang; [R[i], R[i + d]] = [R[i + d], R[i]]; this._pnNeu(); return true; }
+    if (a === "n2pnpu") { B.f.push.an = !B.f.push.an; this._pnNeu(); return true; }
+    if (a === "n2pnsp") { if (B.busy) return true; const f = B.f; for (const z of Object.keys(f.stufen)) if (z.startsWith("g:") && f.stufen[z] === "steuern" && !(f.geraete[z.slice(2)] || {}).start) f.stufen[z] = "vorschlagen"; this._pnTun("einstellen", { daten: f }, () => { this._pnZu(); this._n2SaMeldung("Freigaben gespeichert"); }); return true; }
+    return true;
   }
   /* ================= next2 N4.11: Modul 20 Abrechnungen in der Schablone =================
      Das Modul liefert die Inhalte (Satz, Bilanz, Reiter, Seite, Aktionen); die Hülle kommt von hier. Bilanz: Ergebnis des Abrechnungsjahrs,
@@ -15281,7 +15459,7 @@ return;
     if (v === "li") return this._tm2LiReady();
     if (v === "wa") return this._tm2WaReady();
     if (v === "abrechnung") return this._tm2AbReady();
-    if (v === "mx" || v === "ra" || this._tm2CsOn(v)) return true;
+    if (v === "mx" || v === "ra" || v === "pn" || this._tm2CsOn(v)) return true;
     return !!this._efxD && this._efxSp() && !!this._tm2EfNodes().length;
   }
   _tm2Mx() {
@@ -15291,7 +15469,7 @@ return;
     if (t === "calc") return `<div class="tm2mx tm2mx2">${this._mxSimCard()}${this._mxBeta()}</div>`;
     return `<div class="tm2mx tm2mxn">${this._mxWeek()}<div class="tm2mxr">${this._mxAp()}${this._mxWa()}</div></div>`;
   }
-  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
+  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : v === "pn" ? this._tm2Pn() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
   _tm2ModStatus(v) {
     if (v === "mx") return "Sponsor Max";
     if (v === "ww") return this._wwConfigured() ? this._wwStatus()[1] : "Noch nicht eingerichtet";
@@ -15323,6 +15501,7 @@ return;
     if (v === "li") return this._tm2LiStatus();
     if (v === "wa") return this._tm2WaStatus();
     if (v === "abrechnung") return this._tm2AbStatus();
+    if (v === "pn") { const D = this._pnStand(); return !D || !D.bereit ? "Wird gerechnet" : D.stopp ? "Not-Aus ist an" : `Neu berechnet um ${this._pnUhr(D.t)} Uhr`; }
     if (v === "ra") { const D = this._raStand(), n = D ? D.raeume.length : 0; return n ? `${n} ${n === 1 ? "Raum" : "Räume"}${D.note != null ? `, Haus-Note ${num(D.note, 1)}` : ""}` : "Noch keine Räume"; }
     if (this._tm2CsOn(v)) return this._tm2CsStatus(v);
     if (v === "ef") {
@@ -17313,6 +17492,12 @@ this._tm2AbExit(); }
     if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
     return false;
   }
+  /* ---------- Hausplan (next2 N10): Zeitachse, Kosten, Not-Aus ---------- */
+  _tm2Pn() {
+    const D = this._pnStand(); if (!D || !D.bereit) return this._tm2None("schedule", "Der Plan wird gerechnet …");
+    if (D.stopp) return `<div class="tm2pn"><section class="card pnstopp"><h2>Not-Aus ist an</h2><p>Der Plan schaltet nichts mehr, seit ${this._pnUhr(D.stopp.t)} Uhr. Alles läuft nach den normalen Einstellungen.</p>${this._admin() ? `<button class="pillbtn pri" data-act="n2pnan">Plan wieder einschalten</button>` : ""}</section></div>`;
+    return `<div class="tm2pn">${this._tm2Land() ? this._pnBild(D, false) : this._pnListe({ ...D, bloecke: D.bloecke.slice(0, 9) })}<div class="tm2pnf"><span>${esc(D.satz)}</span><button class="pillbtn pnaus rot" data-act="n2pnaus">Not-Aus</button></div></div>`;
+  }
   /* ---------- Räume (next2 N9): bis zu acht Raumkacheln je Seite, ohne Scrollen ---------- */
   _tm2Ra() {
     const D = this._raStand(); if (!D || !D.raeume.length) return this._tm2None("flat", D ? "Noch keine Räume." : "Räume werden geladen …");
@@ -17783,6 +17968,14 @@ this._tm2AbExit(); }
     }
     return wrap(`${away}<div class="supmsgs" aria-live="polite">${this._supTickets()}</div>${net}<div class="supin"><button class="btn2 pri supgo" data-act="supnew" data-k="frage" style="flex:1">${ic("plus", 16)} Neues Ticket</button></div>`);
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* Schritte des geführten Formulars: Die Fragen hängen von den bisherigen Antworten ab */
   _supSteps() {
     const m = this._modal, c = m.cat, F = m.f || {}, o = (...x) => x;
@@ -17848,14 +18041,6 @@ this._tm2AbExit(); }
       this._supDraft = ""; Object.assign(m, { img: "", diag: false, showDiag: false }); this._renderModal();
     }).catch(() => this._toast("Das ging nicht")).finally(() => { this._supBusy = false; });
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _supAct(a, b) {
     const k = b.dataset.k, m = this._modal;
     if (a === "supopen") { try { swLS.setItem("fh_tk_info", "1"); } catch (_) { /* egal */ } this._supOpen(); return; }
@@ -18505,7 +18690,7 @@ this._tm2AbExit(); }
     const b4b = `<div class="lgt" style="--c:#a78bfa"><h4>Dein Abzeichen</h4><div class="lgbadges">${bd.map(([k, g, t, c]) => `<button class="lgbd ${st === k ? "sel" : ""} ${k === "gold" && !mx ? "lock" : ""}" style="--c:${c}" data-act="lgxbadge" data-k="${k}" aria-pressed="${st === k}" aria-label="${t}" title="${t}" ${this._admin() && (k !== "gold" || mx) ? "" : "disabled"}>${this._lgMedal({ heart: "heart", gold: "star", sun: "sun", snow: "snow" }[k], 44, { lock: k === "gold" && !mx })}</button>`).join("")}</div>
       <div class="lgbdoff">${P.badge ? `<button class="lnk" data-act="lgxbadge" data-k="off">Abzeichen im Kopf ausblenden</button>` : `<span class="mut">Abzeichen ist ausgeblendet – tippe eins an</span>`}</div>
       ${li("Name im Kopf zeigen", sw("lgxname", P.name_head, "Name im Kopf"), first ? `„Hallo ${esc(first)}“ statt „Sponsor“` : "")}</div>`;
-    const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, Belegung und Zeitreise je Raum und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
+    const up = mx ? "" : `<div class="lgt lgup"><span class="lgstar sm">★</span><span class="n"><b>Sponsor Max</b><small>Wächter, Woche voraus, Was-wäre-wenn-Rechner, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras, Belegung und Zeitreise je Raum und goldener Stern.</small><em class="lgbeta">Beta-Versionen ab 2026.11.2: als Sponsor 3 Tage nach Erscheinen, mit Max sofort</em><em class="lgprice">$3 im Monat · $10 einmalig</em></span><a class="btn2 lggold" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="flex:none;text-decoration:none">Mehr</a></div>`;
     const nAll = `<div class="lgt lgnew" id="lgnew" style="--c:#fbbf24"><h4>Neu für dich – vor allen anderen</h4>${nItems.join("")}</div>`;
     return this._lgPages(s, { sw, li, seg, P, mx, dev, first, nw, B, bc, lc, b1, b2, nAll, b3, x3, b4b, up,
       sup: this._supCard(mx || dev), s3: `${this._s3CoachCard(this._s3C, P.coach !== false)}${this._s3ReportCard(this._s3R && this._s3R[-1], P.report !== false)}` });
@@ -18534,7 +18719,7 @@ this._tm2AbExit(); }
       ["house", "Räume ★", "Frühere Tage je Raum: belegt, gelüftet, geheizt", "max", "m0", "#fbbf24"]];
     const tag = (t) => t === "neu" ? `<em class="lgtag neu">NEU</em>` : t === "max" ? `<em class="lgtag mx">★ MAX</em>` : t === "bald" ? `<em class="lgtag">BALD</em>` : "";
     const a4 = `<div class="lgh4" id="lgget">Was du bekommst – Auswahl</div><div class="lgget">${T.map(([k, t, sub, tg, id, c]) => `<button class="lgxt2" style="--c:${c}" data-act="lgxex" data-k="${id}">${tag(tg)}${this._gx(k, 36, { on: true, lvl: 80 })}<b>${esc(t)}</b><small>${sub}</small></button>`).join("")}</div>`;
-    const tiers = `<div class="lgtiers"><div class="lgt"><b>♥ Sponsor <em class="lgprice">$1 im Monat · $5 einmalig</em></b><small>monatlich oder einmalig (1 Jahr) · alle Extras, Vorabversionen, Hausfluss</small><em class="lgbeta">Ab 2026.11.2: Beta-Versionen 3 Tage nach Erscheinen installierbar</em></div><div class="lgt mx"><b><span class="lggd">★</span> Sponsor Max <em class="lgprice">$3 im Monat · $10 einmalig</em></b><small>monatlich oder einmalig 3 Monate (danach bis 1 Jahr Sponsor) · zusätzlich Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Beta-Kanal 30 Tage</small><em class="lgbeta mx">Ab 2026.11.2: Beta-Versionen sofort installierbar</em></div></div>`;
+    const tiers = `<div class="lgtiers"><div class="lgt"><b>♥ Sponsor <em class="lgprice">$1 im Monat · $5 einmalig</em></b><small>monatlich oder einmalig (1 Jahr) · alle Extras, Vorabversionen, Hausfluss</small><em class="lgbeta">Ab 2026.11.2: Beta-Versionen 3 Tage nach Erscheinen installierbar</em></div><div class="lgt mx"><b><span class="lggd">★</span> Sponsor Max <em class="lgprice">$3 im Monat · $10 einmalig</em></b><small>monatlich oder einmalig 3 Monate (danach bis 1 Jahr Sponsor) · zusätzlich Wächter, Woche voraus, Was-wäre-wenn, Heizplan-Assistent, Morgen-Briefing, Jahres-Poster, Beta-Kanal 30 Tage</small><em class="lgbeta mx">Ab 2026.11.2: Beta-Versionen sofort installierbar</em></div></div>`;
     const ghc = adm && this._ghS().ready ? `<div class="lgt lgghc"><span class="blghi">${ic("heart", 22)}</span><span class="blght"><b>Du sponserst schon?</b><small>Einmal mit GitHub anmelden – Stufe und Laufzeit werden automatisch erkannt. Ohne Mail, ohne Schlüssel.</small></span><button class="btn2 spnb pri" data-act="spngh">${ic("key", 16)} Mit GitHub freischalten</button></div>` : "";
     return `${hero}${this._lgTeaser()}${adm ? this._supCard(false) : ""}${ghc}<div class="lg2">${a2}${a3}</div>${this._lgVergleich(s)}${a4}${tiers}`;
   }
@@ -18971,7 +19156,7 @@ this._tm2AbExit(); }
     return false;
   }
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
-  _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
+  _lgMxOpenN() { const A = this._mxA; return A && A.heat ? A.heat.length : 0; }
   _lgTabs(s) {
     const cur = this._lgPg(), nw = this._lgNew(), sup = this._supS().unread || 0;
     this._lgErfBesuch(); this._lgEggInit(); this._lgGeraet();
@@ -18997,7 +19182,7 @@ this._tm2AbExit(); }
     else if (pg === "erfolge") body = this._lgErfPage(s, C);
     else if (pg === "extras") body = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>${this._lgRegRows("extras", C) || C.x3.filter((r) => r[0] === "xr").map((r) => r[1]).join("")}${C.x3.filter((r) => r[0] === "x").map((r) => r[1]).join("")}</div>`;
     else if (pg === "max" && desk && !(mx || dev)) body = this._lgMaxMuster(s, C);
-    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
+    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
     else if (pg === "mitreden") body = this._lgMitreden(s, C);
     else if (pg === "support") body = desk ? this._lgSupDesk(s, C) : C.sup;
     else if (pg === "look") body = `${desk ? this._lgLookPrev(s, C) : ""}${C.b4b}${this._lgVitrineCard(s, C)}${desk ? this._lgLookKarten(C) : card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
@@ -19047,7 +19232,7 @@ this._tm2AbExit(); }
   _mxTileOn() { return this._mxOk() && this._mxTab().tile; }
   _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
   _mxSum() {
-    const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
+    const n = this._mxA && this._mxA.heat ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
     return mxSummary(n, W ? W.on !== false : null, this._ver || "");
   }
   _mxTileHtml() {
@@ -19777,10 +19962,10 @@ this._tm2AbExit(); }
       { id: "bilder", g: "sp", n: "Meine Bilder", ico: "gallery", on: true, neu: true, sub: bi == null ? "gespeicherte Bilder" : `${bi} ${bi === 1 ? "Bild" : "Bilder"} gespeichert`, open: "bilder" },
       { id: "brief", g: "mx", n: "Morgen-Briefing", ico: "sun", ...on(bc.on, bc.on ? `${bc.time || "06:30"}${bc.evening ? ", Abend an" : ""}` : "eine Meldung am Morgen"), sw: ["lgxbon1", ""], dis: !this._lgB || !this._lgB.cfg },
       { id: "poster", g: "mx", n: `Jahres-Poster ${yr}`, ico: "house", on: true, sub: dez ? "fertig · Vorschau" : "ab 1. Dezember fertig", act: ["lgxposter", ""] },
-      { id: "autopilot", g: "mx", n: "Haus-Autopilot", ico: "coach", on: true, sub: q.props ? `Vorschläge · ${q.props.length || 0}` : "Vorschläge", open: "max", wait: !!(this._lgMxOpenN && this._lgMxOpenN()) },
+      { id: "autopilot", g: "mx", n: "Hausplan", ico: "coach", on: true, sub: "Seite „Plan“", act: ["n2pngo", ""] },
       { id: "waechter", g: "mx", n: "Wächter", ico: "shield", on: true, sub: "nachts Fenster-Prüfung", open: "max" },
       { id: "woche", g: "mx", n: "Woche voraus", ico: "forecast", on: true, sub: "braucht Wetter-Entität", open: "max" },
-      { id: "heizplan", g: "mx", n: "Heizplan-Assistent", ico: "thermo", on: true, sub: "Vorschläge", open: "max" },
+      { id: "heizplan", g: "mx", n: "Heizplan-Assistent", ico: "thermo", on: true, sub: this._mxA && this._mxA.heat ? `Vorschläge · ${this._mxA.heat.length}` : "Vorschläge", open: "max", wait: !!(this._lgMxOpenN && this._lgMxOpenN()) },
       { id: "wk", g: "mx", n: "Wohnklima-Zeugnis", ico: "humidity", ...on(P.mx_wk, ""), sw: ["mqxtog", "wk"], neu: true },
       { id: "hk", g: "mx", n: "Heizkosten je Raum", ico: "euro", ...on(P.mx_hk, ""), sw: ["mqxtog", "hk"], neu: true },
       { id: "tb", g: "mx", n: "Wand-Tablet-Extras", ico: "tvset", ...on(P.mx_tb, ""), sw: ["mqxtog", "tb"], neu: true },
@@ -19916,7 +20101,7 @@ this._tm2AbExit(); }
     const card = (t, ic, c, inner) => `<div class="lgt" style="--c:${c}"><h4>${this._gx(ic, 16)} ${t}</h4>${inner}</div>`;
     const prop = (a, b, v) => `<div class="mxprop"><span class="n"><b>${a}</b><small>${b}</small></span><em class="lgtag" style="position:static;color:#34d399">${v}</em><span class="lgopen">Annehmen</span></div>`;
     const sample = `<div class="mxdesk lgmuster" aria-hidden="true">
-      <div class="mxd-a">${card("Haus-Autopilot", "house", "#2dd4bf", prop("Laden 11–14 Uhr verschieben", "Wallbox", "+1,90 €") + prop("Heizstab bei PV ab 12:30", "Warmwasser", "+0,60 €"))}</div>
+      <div class="mxd-a">${card("Heizplan-Assistent", "radiator", "#2dd4bf", prop("Bad: Mo–Fr 30 Min. früher absenken", "Heizplan", "0,60 €") + prop("Wohnzimmer: 20 Min. früher aufheizen", "Heizplan", "Komfort"))}</div>
       <div class="mxd-b">${card("Wächter", "thermo", "#f87171", `<div class="s3learn"><span><b>Alles normal</b><br>7 Geräte geprüft · nachts 2 Fenster offen gemeldet</span></div>`)}</div>
       <div class="mxd-c">${card("Beta-Kanal", "forecast", "#a78bfa", `<div class="s3learn"><span><b>2026.12.2b16</b><br>für dich sofort · Sponsoren ab Sa 13.12.</span></div>`)}</div>
       <div class="mxd-w">${card("Woche voraus", "forecast", "#38bdf8", `<div class="lgbars">${bars.map(([d, h, c]) => `<span><i style="height:${h}px;background:${c}"></i>${d}</span>`).join("")}</div><small class="mut">Sonne in kWh · So/Sa: Wäsche und Auto auf Fr/Mo legen</small>`)}</div>
@@ -19926,7 +20111,7 @@ this._tm2AbExit(); }
   /* Max-Cockpit (Desktop): Tages-Zusammenfassung im Kopf, Werkzeuge als Kartenraster */
   _lgMaxDesk(s) {
     const A = this._mxA, W = this._mxW;
-    const nP = A && A.cfg && A.cfg.stage !== "off" ? (A.props || []).filter((p) => p.state === "new").length : 0, nF = W && (!W.cfg || W.cfg.on) ? (W.found || []).length : 0;
+    const nP = A && A.heat ? A.heat.length : 0, nF = W && (!W.cfg || W.cfg.on) ? (W.found || []).length : 0;
     const chip = `<span class="lgheute"><b>Heute:</b> ${nP} ${nP === 1 ? "Vorschlag" : "Vorschläge"} · ${nF} ${nF === 1 ? "Auffälligkeit" : "Auffälligkeiten"}</span>`;
     return `${this._lgHead(s, chip)}<div class="mxdesk"><div class="mxd-a">${this._mxAp()}</div><div class="mxd-b">${this._mxWa()}</div><div class="mxd-c">${this._mxBeta()}</div><div class="mxd-w mxweek">${this._mxWeek()}</div><div class="mxd-r">${this._mxHp()}${this._mxSimCard()}</div><div class="mxd-q">${this._mqCards()}</div></div>${this._lgMxTabCard()}`;
   }
@@ -23643,18 +23828,11 @@ this._tm2AbExit(); }
       <div class="lgbtns"><button class="btn2 lgpk" data-act="mxsim">Rechner öffnen</button></div>
       <div class="lgnote2">Stunde für Stunde aus der Langzeitstatistik von Home Assistant (Modul 3). Immer eine Schätzung, keine Kaufberatung.</div></div>`;
   }
-  _mxAp() {
-    const A = this._mxA, adm = this._admin(), c = (A && A.cfg) || { stage: "suggest" };
-    const head = `<div class="s3h">${this._gx("house", 30, { on: true, lvl: 80 })}<span><b>Haus-Autopilot</b><small>Geräte, Auto und Warmwasser gemeinsam für die nächsten 24 Stunden</small></span>${adm ? `<button class="ibtn" data-act="mxapset" aria-label="Autopilot einstellen">${ic("sliders", 16)}</button>` : ""}</div>`;
-    if (!A) return `<div class="lgt mxap" style="--c:#2dd4bf">${head}<div class="mut sm">Lädt …</div></div>`;
-    const seg = `<div class="seg mxseg">${[["off", "Aus"], ["suggest", "Nur Vorschläge"], ["confirm", "Mit Bestätigung"]].map(([k, l]) => `<button class="${c.stage === k ? "sel" : ""}" data-act="mxstage" data-k="${k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}<button disabled title="kommt mit Max 4">Automatisch (Max 4)</button></div>`;
-    const P = A.props || [], st = { new: "", done: "erledigt", no: "abgelehnt", seen: "gesehen", fail: "ging nicht" }, ico = { dev: "washer", car: "car", ww: "boiler" };
-    const rows = c.stage === "off" ? `<div class="lgnote2">Aus. Der Autopilot plant nichts und meldet nichts.</div>` : P.length ? P.map((p) => `<div class="mxprop ${p.state}">${this._gx(ico[p.kind] || "bolt", 28, { on: true, lvl: 70 })}<span><b>${esc(p.t)}</b>${c.stage === "confirm" && p.act ? `<small>→ ${esc(p.act)}</small>` : ""}</span>
-        ${p.state === "new" && adm ? (c.stage === "confirm" ? `<span class="mxyn"><button class="lgopen" data-act="mxyes" data-k="${esc(p.id)}">Ja</button><button class="lgopen gy" data-act="mxno" data-k="${esc(p.id)}">Nein</button></span>` : `<button class="lgopen gy" data-act="mxno" data-k="${esc(p.id)}">Ausblenden</button>`) : `<em class="mxst">${st[p.state] || ""}</em>`}</div>`).join("")
-      : `<div class="s3learn">${ic("check", 18)}<span>Gerade gibt es nichts vorzuschlagen. Der Autopilot plant alle 15 Minuten neu.</span></div>`;
-    return `<div class="lgt mxap" style="--c:#2dd4bf">${head}${seg}${rows}
-      ${c.stage !== "off" && adm ? `<div class="lgbtns"><button class="btn2 mxstop" data-act="mxstop">${ic("stop", 15)} Not-Aus</button><span class="lgnote2" style="margin:0">nimmt alles zurück, was der Autopilot angestoßen hat</span></div>` : ""}
-      <div class="lgnote2">Fenster offen, Abwesend und Urlaub haben immer Vorrang. Grenzen der Module bleiben, wie sie sind.</div></div>`;
+  _mxAp() {   /* next2 N10: Der Haus-Autopilot ist im Hausplan aufgegangen (Seite „Plan“) */
+    const D = this._pnStand(), n = D && D.bereit ? D.bloecke.filter((b) => b.zeile !== "akku").length : 0, w = D ? (D.wartet || []).length : 0;
+    return `<div class="lgt mxap" style="--c:#2dd4bf"><div class="s3h">${this._gx("schedule", 30, { on: true, lvl: 80 })}<span><b>Hausplan</b><small>ein gemeinsamer Plan für Auto, Akku, Warmwasser, Heizung und Geräte</small></span></div>
+      <div class="s3learn">${ic(D && D.stopp ? "stop" : "check", 18)}<span>${!D || !D.bereit ? "Der Plan wird gerechnet." : D.stopp ? "Not-Aus ist an. Der Plan schaltet nichts." : `${n} ${n === 1 ? "Punkt" : "Punkte"} in den nächsten 24 Stunden${w ? `, ${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""}. Er ersetzt den Haus-Autopiloten.`}</span></div>
+      <div class="lgbtns"><button class="btn2 lgpk" data-act="n2pngo">Zum Plan</button></div></div>`;
   }
   _mxHp() {
     const A = this._mxA, adm = this._admin(), H = (A && A.heat) || [], U = (A && A.undo) || [];
@@ -23752,14 +23930,6 @@ this._tm2AbExit(); }
         + row("Wechselrichter still", "30 Min. keine PV-Leistung, obwohl die Sonne hoch steht", sw("mxwarule", c.rules.inv, "inv"))
         + row("Fenster nachts offen", "0–5 Uhr, über 1 Stunde, draußen unter 10 °C", sw("mxwarule", c.rules.win, "win"))
         + `<div class="lsec">Meldung aufs Handy</div>${chips(c.notify || [], "mxwanot")}<div class="mut sm" style="margin-top:4px">Die Funde stehen auch im Morgen-Briefing.</div>`;
-    } else {
-      const c = (this._mxA && this._mxA.cfg) || { parts: {}, notify: [] }; t = "Haus-Autopilot";
-      body = `<div class="lsec">Was er planen darf</div>`
-        + row("Geräte (Modul 4)", "Startzeit im besten Sonnenfenster, Bestätigung = Erinnerung", sw("mxappart", c.parts.dev, "dev"))
-        + row("Auto (Modul 8)", "Heute nur mit Sonne laden, Bestätigung = Schnellstart „Sonne“", sw("mxappart", c.parts.car, "car"))
-        + row("Warmwasser (Modul 2)", "PV-Überschuss nutzen an sonnigen Tagen", sw("mxappart", c.parts.ww, "ww"))
-        + `<div class="gst">${ic("info", 15)}<span>Akku (Modul 13) kommt dazu, sobald Modul 13 fertig ist.</span></div>`
-        + `<div class="lsec">Vorschläge aufs Handy</div>${chips(c.notify || [], "mxapnot")}<div class="mut sm" style="margin-top:4px">Bei „Mit Bestätigung“ mit den Tasten „Ja, machen“ und „Nein“.</div>`;
     }
     return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>${t}</b><span>★ Sponsor Max</span></div>${close}</div>${body}<div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
@@ -23771,17 +23941,12 @@ this._tm2AbExit(); }
     const k = b.dataset.k;
     if (a === "mxsim") { this._modal = { type: "mxsim", bat: 5, pvw: 800, kwp: (this._mxSimD && this._mxSimD.kwp) || 0, cost: 0 }; this._renderModal(); this._mxSimLoad(); return true; }
     if (a === "mxsv") { const M = this._modal; M[k] = Math.round(Math.min(+b.dataset.hi, Math.max(+b.dataset.lo, (+M[k] || 0) + +b.dataset.s)) * 10) / 10; this._renderModal(); return true; }
-    if (a === "mxwaset" || a === "mxapset") { this._modal = { type: a }; this._renderModal(); return true; }
+    if (a === "mxwaset") { this._modal = { type: a }; this._renderModal(); return true; }
     if (a === "mxign") { this._mxWaSet({ ign: k }); this._toast("7 Tage nicht mehr melden"); return true; }
-    const W = (this._mxW && this._mxW.cfg) || {}, C = (this._mxA && this._mxA.cfg) || {};
+    const W = (this._mxW && this._mxW.cfg) || {};
     if (a === "mxwaon") { this._mxWaSet({ on: !W.on }); return true; }
     if (a === "mxwarule") { this._mxWaSet({ rules: { ...(W.rules || {}), [k]: !(W.rules || {})[k] } }); return true; }
     if (a === "mxwanot") { const s = new Set(W.notify || []); s.has(k) ? s.delete(k) : s.add(k); this._mxWaSet({ notify: [...s] }); return true; }
-    if (a === "mxstage") { this._mxApAct("set", { cfg: { stage: k } }); return true; }
-    if (a === "mxappart") { this._mxApAct("set", { cfg: { parts: { ...(C.parts || {}), [k]: !(C.parts || {})[k] } } }); return true; }
-    if (a === "mxapnot") { const s = new Set(C.notify || []); s.has(k) ? s.delete(k) : s.add(k); this._mxApAct("set", { cfg: { notify: [...s] } }); return true; }
-    if (a === "mxyes" || a === "mxno") { this._mxApAct(a === "mxyes" ? "yes" : "no", { ref: k }); return true; }
-    if (a === "mxstop") { this._mxApAct("stop").then((r) => r && this._toast("Autopilot aus – alles zurückgenommen")); return true; }
     if (a === "mxhp") { this._mxApAct("hp", { ref: k }).then((r) => r && this._toast(r.res && r.res.ok ? "Heizplan geändert" : (r.res && r.res.msg) || "Das ging nicht")); return true; }
     if (a === "mxhpno") { this._mxApAct("hpno", { ref: k }); return true; }
     if (a === "mxhpundo") { this._mxApAct("hpundo", { ref: k }).then((r) => r && this._toast("Heizplan wiederhergestellt")); return true; }
@@ -25285,6 +25450,9 @@ this._tm2AbExit(); }
       { id: "haus.energy", t: "Energiequellen", p: H, k: "energie quellen solar netz batterie ladestand sensoren pv", go: ["mdsts", "en"], h: "Solar, Netz, Batterie und Ladestand – gemeinsam für alle Module." },
       { id: "haus.price", t: "Preise & Tarif", p: H, k: "preis preise tarif strompreis bezug einspeisung ct", go: ["mdsts", "pr"], v: () => `${num(this._rate("price"), 1)} ct Bezug · ${num(this._rate("feed"), 1)} ct Einspeisung` },
       { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
+      { id: "hausplan", t: "Plan", p: "Plan", k: "plan hausplan tagesplan 24 stunden sonne überschuss verteilen auto akku warmwasser geräte kosten ersparnis planung autopilot", go: ["mdgo", "pn"], h: "Der gemeinsame Plan für die nächsten 24 Stunden." },
+      { id: "hausplan.frei", t: "Freigaben des Hausplans", p: "Plan", k: "freigaben steuern vorschlagen zeigen erlauben autopilot reihenfolge rangfolge fernstart handy vorschläge", go: ["n2pnxopen"], h: "Was der Plan bei welchem Gerät darf: zeigen, vorschlagen oder steuern." },
+      { id: "hausplan.aus", t: "Not-Aus für den Hausplan", p: "Plan", k: "not-aus notaus stopp anhalten plan ausschalten autopilot aus", go: ["n2pnaus"], h: "Hält den Plan an und nimmt alles zurück, was er angestoßen hat." },
       { id: "raeume", t: "Räume", p: "Räume", k: "räume raum etage bereich anlegen löschen umbenennen notfall blatt fluchtweg grundriss haus sensoren papierkorb", go: ["mdgo", "ra"], h: "Räume anlegen, einstellen und ansehen. Hier stehen auch das Notfall-Blatt und der gesicherte frühere Grundriss." },
       { id: "layout.look", t: "Darstellung", p: "Einstellungen", k: "darstellung akzentfarbe wetter raumsymbole aussehen", go: ["look"] },
       { id: "geraet.glas", t: "Durchsicht der Karten", p: "Darstellung", k: "glas durchsicht milchglas klar dicht tablet langsam ruckeln karten", lv: "dev", go: ["mdsta", "lk"], v: () => ({ auto: "Automatisch", klar: "Klar", dicht: "Dicht" }[this._glasWahl()]) },

@@ -9,7 +9,7 @@
     ["erfolge", "Erfolge", "Plaketten", "trophy", true], ["look", "Aussehen", "Abzeichen & Stil", "palette2", true], ["bilder", "Meine Bilder", "Poster & Karten", "gallery", true],
     ["konto", "Konto", "Sponsoring", "key", true]];
   _lgPg() { const k = this._lgPage; return this.constructor.LG_PG.some((p) => p[0] === k && p[4]) ? k : "start"; }
-  _lgMxOpenN() { const A = this._mxA; return A && A.props ? A.props.filter((p) => p.state === "new").length : 0; }
+  _lgMxOpenN() { const A = this._mxA; return A && A.heat ? A.heat.length : 0; }
   _lgTabs(s) {
     const cur = this._lgPg(), nw = this._lgNew(), sup = this._supS().unread || 0;
     this._lgErfBesuch(); this._lgEggInit(); this._lgGeraet();
@@ -35,7 +35,7 @@
     else if (pg === "erfolge") body = this._lgErfPage(s, C);
     else if (pg === "extras") body = `<div class="lgt" style="--c:#2dd4bf"><h4>Deine Extras</h4>${this._lgRegRows("extras", C) || C.x3.filter((r) => r[0] === "xr").map((r) => r[1]).join("")}${C.x3.filter((r) => r[0] === "x").map((r) => r[1]).join("")}</div>`;
     else if (pg === "max" && desk && !(mx || dev)) body = this._lgMaxMuster(s, C);
-    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Haus-Autopilot, Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
+    else if (pg === "max") body = (mx || dev) && desk ? this._lgMaxDesk(s) : mx || dev ? `${this._lgMxTabCard()}${this._mxSection()}${this._mqCards()}` : `${C.up}<div class="lgt lgnote2x"><b>Das Max-Cockpit</b><small>Wächter, Woche voraus, Was-wäre-wenn und mehr – an einem Ort. Mit Sponsor Max bekommst du es als eigenen Reiter in der Modulleiste.</small></div>`;
     else if (pg === "mitreden") body = this._lgMitreden(s, C);
     else if (pg === "support") body = desk ? this._lgSupDesk(s, C) : C.sup;
     else if (pg === "look") body = `${desk ? this._lgLookPrev(s, C) : ""}${C.b4b}${this._lgVitrineCard(s, C)}${desk ? this._lgLookKarten(C) : card("Kopf &amp; Ruhemodus", "#a78bfa", this._lgRegRows("look", C) || C.x3.filter((r) => r[0] === "lk").map((r) => r[1]).join(""))}`;
@@ -90,7 +90,7 @@
   _mxDockOn() { return this._mxOk() && this._mxTab().dock; }
   _mxHeadOn() { return this._mxOk() && this._mxTab().head; }
   _mxSum() {
-    const n = this._mxA && this._mxA.props ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
+    const n = this._mxA && this._mxA.heat ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
     return mxSummary(n, W ? W.on !== false : null, this._ver || "");
   }
   _mxTileHtml() {

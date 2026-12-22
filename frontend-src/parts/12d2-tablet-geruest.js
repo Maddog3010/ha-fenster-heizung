@@ -5,7 +5,7 @@
      Die Modulseiten bekommen ihre Aufteilung in den nächsten Stufen und scrollen bis dahin wie bisher.
      Je Tablet gespeichert: cfg.rail = bis zu 4 Module in der Leiste. */
   _tm2Land() { return window.innerWidth >= 900 && window.innerWidth > window.innerHeight; }
-  static TM2_N = { mk: "Musik", fh: "Heizung", ww: "Wasser", en: "Energie", gs: "Geräte", ev: "E-Auto", wx: "Wetter", sf: "Melder", dt: "Tarif", wa: "Wartung", sp: "Prognose", mu: "Müll", li: "Licht", ef: "Hausfluss", ra: "Räume", abrechnung: "Abrechnung", saugroboter: "Sauger" };
+  static TM2_N = { mk: "Musik", fh: "Heizung", ww: "Wasser", en: "Energie", gs: "Geräte", ev: "E-Auto", wx: "Wetter", sf: "Melder", dt: "Tarif", wa: "Wartung", sp: "Prognose", mu: "Müll", li: "Licht", ef: "Hausfluss", ra: "Räume", pn: "Plan", abrechnung: "Abrechnung", saugroboter: "Sauger" };
   _tm2Name(x) { return this.constructor.TM2_N[x.id] || x.name; }
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {

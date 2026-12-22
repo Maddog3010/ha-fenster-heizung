@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 TEILE = [("test_next2_fenster", None), ("test_next2_energie", "day"), ("test_next2_batterie", None), ("test_next2_eauto", None),
          ("test_next2_geraete", "day"), ("test_next2_hausfluss", "now"), ("test_next2_warmwasser", None), ("test_next2_wetter", None),
          ("test_next2_sicherheit", None), ("test_next2_solar", None), ("test_next2_tarif", None), ("test_next2_wartung", None),
-         ("test_next2_garten", None), ("test_next2_konzept", None), ("test_next2_musik", None), ("test_next2_raeume", "@ARG")]
+         ("test_next2_garten", None), ("test_next2_konzept", None), ("test_next2_musik", None), ("test_next2_raeume", "@ARG"), ("test_next2_hausplan", "@ARG")]
 
 FESTHALTEN = """() => { window.__E = el._hass.entities || {}; window.__D = el._hass.devices || {}; const mk = window.__mkHass0 || window.__mkHass;
   window.__mkHass0 = mk; window.__mkHass = (s) => { const h = mk(s); h.entities = Object.assign({}, window.__E, h.entities); h.devices = Object.assign({}, window.__D, h.devices); return h; };

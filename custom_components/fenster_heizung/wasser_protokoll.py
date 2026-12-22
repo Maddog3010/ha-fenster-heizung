@@ -46,7 +46,7 @@ def soll(mgr: WasserManager, want: float, ursache: str, control: float | None, j
     """Neues Soll. `ursache`: plan, gehalten, boost, legionellen, weg, duschzeit."""
     alt = mgr._prot_soll
     mgr._prot_soll = (want, ursache)
-    if alt is None or alt == (want, ursache) or ursache == "gehalten" or not mgr.cfg["ent"]["src"]:
+    if alt is None or alt == (want, ursache) or "hausplan" in (ursache, alt[1]) or ursache == "gehalten" or not mgr.cfg["ent"]["src"]:   # den Hausplan schreibt der Plan selbst
         return
     vorher, davor = alt
     oben = [grund("Oben im Speicher", "", grad(control))] if control is not None else []
