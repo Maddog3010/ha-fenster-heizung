@@ -4108,7 +4108,7 @@ CSS_GLAS = `
     const nah = (m) => (passt(`${m.name} ${m.short} ${m.start ? "heute startseite" : ""}`) ? 0 : 1);   /* Treffer im Namen zuerst, dann in der Beschreibung */
     const mods = list.filter((m) => !w.length || passt(`${m.name} ${m.short} ${m.start ? "start heute startseite" : "modul " + m.n} ${m.tag || ""}`))
       .sort((a, b) => (w.length ? nah(a) - nah(b) : 0))
-      .map((m) => ({ text: m.start ? "Heute" : m.name, unter: m.start ? "Startseite" : `Modul ${m.n}`, symbol: m.start ? gx("house", "home") : msym(m), act: "mdgo", k: m.id, seite: true }));
+      .map((m) => ({ text: m.start ? "Heute" : m.name, unter: m.start ? "Startseite" : (m.n ? `Modul ${m.n}` : m.tag), symbol: m.start ? gx("house", "home") : msym(m), act: "mdgo", k: m.id, seite: true }));
     const S = [["Einstellungen", "einstellungen alle bereiche", "mdst", "tune", "sliders", adm], ["Haus-Profile", "profil sparen urlaub gäste gaeste normal", "n2pfgo", "house", "home", adm], ["Store", "store integrationen dienste", "igopen", "store", "puzzle", adm], ["Labs", "labs experimentell", "labopen", "labs", "flask", adm],
       ["Sponsor-Lounge", "sponsor lounge max", "spnopen", "crown", "heart", true], ["Alle Module", "alle module übersicht", "mdrall", "modules", "puzzle", true], ["Tablet-Modus", "tablet wand vollbild kiosk", "tmopen", "tablet", "tablet", true]];
     const seiten = S.filter((x) => x[5] && (!w.length || passt(x[0] + " " + x[1]))).map(([t, , act, g, fb]) => ({ text: t, unter: "Seite", symbol: gx(g, fb), act, k: "", seite: act !== "tmopen" }));

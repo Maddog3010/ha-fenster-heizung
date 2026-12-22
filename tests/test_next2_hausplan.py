@@ -258,3 +258,11 @@ def test_handy_kopf_ist_schmal(seite, v):
     pg = seite("iphone", v)
     pg.wait_for_timeout(500)
     assert pg.evaluate("() => el.shadowRoot.querySelector('#main .bar').getBoundingClientRect().height") < 80
+
+
+@pytest.mark.parametrize("v", ["pn", "ra"])
+def test_seiten_ohne_modulnummer(seite, v):
+    pg = seite("imac", v)
+    pg.wait_for_timeout(300)
+    assert "Modul 0" not in pg.evaluate("""() => { const o = []; const w = (r) => r.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) w(e.shadowRoot);
+      if (e.localName !== 'style') e.childNodes.forEach((n) => { if (n.nodeType === 3) o.push(n.textContent); }); }); w(el.shadowRoot); return o.join(' '); }""")

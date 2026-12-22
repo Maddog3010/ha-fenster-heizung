@@ -116,7 +116,7 @@
       const row = document.createElement("div"); row.className = "mrtr"; bt.replaceWith(row);
       const ar = (d) => { const x = document.createElement("button"); x.className = "mrar"; x.setAttribute("data-act", "mdrstep"); x.setAttribute("data-d", String(d)); x.setAttribute("aria-label", d < 0 ? "Vorheriges Modul" : "Nächstes Modul"); x.textContent = d < 0 ? "‹" : "›"; return x; };
       const c = document.createElement("span"); c.className = "mrcat"; const cur = this._mdList().find((m) => m.id === this._mdActive());
-      c.textContent = cur && !cur.start ? `Modul ${cur.n} · ${this.constructor.MR_CATS[this._mrCat(cur.id)][0]}` : "";
+      c.textContent = !cur || cur.start ? "" : cur.n ? `Modul ${cur.n} · ${this.constructor.MR_CATS[this._mrCat(cur.id)][0]}` : cur.tag || "";
       row.append(ar(-1), bt, ar(1), c);
     }
   }
