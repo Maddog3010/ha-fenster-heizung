@@ -2901,3 +2901,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt planen Tagesplan, Haus-Autopilot und Module weiter getrennt voneinander."
+  - id: n2-ergebnisse
+    name: "next2 N11 – Bericht in einem Satz, Ziele mit Hochrechnung, eine Stelle für alle Meldungen mit Ruhezeit, Tipps auf den Modulseiten"
+    art: funktion
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["925ef437"]
+    braucht: [n2-hausplan]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt meldet jedes Modul für sich, es gibt keine gemeinsame Ruhezeit und keinen Bericht für alle."
