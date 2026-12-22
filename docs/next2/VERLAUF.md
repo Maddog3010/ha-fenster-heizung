@@ -4,6 +4,12 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N13a+ – Haus nach Wetter, neues Logo (2027.1.1n4)
+- 24 Bilder `img/glas/w-<art>-<tag|nacht>[-ohne].webp` (zusammen 381 KB, geladen wird je eins). `_glasWetter()` bestimmt die Art aus Wetterquelle, Böen ab 50 km/h, Warnungen aus Modul 9 und liegendem Schnee (sechs Stunden bis 1 °C).
+- Regen, Flocken, Blätter und Blitz sind Kacheln in `03zz-stile-glas.js`, bewegt nur per `transform`. Still bei „Ruhig“, dichtem Glas und reduzierter Bewegung.
+- Karte „Vor der Tür“ in Modul 9. Tablet-Wand und Ruhebildschirm folgen in N13b.
+- Logo als Vektor in `docs/next2/logo/logo.svg`; Panel, Musik-Backend, `brand/`, Banner und Sponsor-Bilder erneuert. Das Hauptbanner bekommt in N15 noch neue Bildschirmfotos.
+
 ### N13a – Glas-Grundlage (2027.1.1n4)
 - Werte in `tokens.ts` (`--sw-glas-…`, `--sw-blatt`, `--sw-fuell-…` für Flächen in Diagrammen); Scheibe, Taste, Haupttaste, Mulde und Blatt in `bausteine/gemeinsam.ts`; Zuordnung für die bisherigen Klassen in `03zz-stile-glas.js` (steht am Ende der Stile).
 - `12cy4-n2-glas.js`: Zimmer (vier WebP, dazu zwei Häuser ohne Solar, zusammen unter 220 KB, erst nach dem Start), Haus im Kopf, Durchsicht je Gerät. Automatik: wenig Speicher, schwaches Android oder Ruckeln beim ersten Scrollen führen zu dichten Karten.

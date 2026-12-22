@@ -26,6 +26,7 @@
       ${offCard ? `<div slot="details" class="n2wxk">${offCard}</div>` : ""}
       <div slot="details" class="n2wxk">${acts}</div><div slot="details" class="n2wxk">${log}</div>
       ${rev ? `<div slot="details" class="n2wxk">${rev}</div>` : ""}
+      ${this._glasVorTuer()}
       ${bar ? `<div slot="seite" class="n2wxk">${bar}</div>` : ""}
       ${vor ? `<div slot="seite" class="n2wxk">${vor}</div>` : ""}
       ${mp ? `<div slot="seite" class="n2wxk">${mp}</div>` : ""}${mond ? `<div slot="seite" class="n2wxk">${mond}</div>` : ""}

@@ -45,7 +45,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 25 | Schwache Geräte | von selbst Karten ohne Durchsicht; wählbar automatisch, klar, dicht (je Gerät) |
 | 26 | Haus im Kopf | zeigt Tag und Abend und dazu das Wetter |
 | 27 | Addon-Katalog | entfällt; Module 17, 18, 20, 21 werden fest eingebaut, alles Übrige fällt weg |
-| 28 | Logo | Flamme in Glas-Optik; Entwurf noch offen |
+| 28 | Logo | Flamme in Glas-Optik, Entwurf A (`docs/next2/logo/logo.svg`) |
 
 ## N0 Vorbereitung
 
@@ -205,7 +205,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ jedes stabile Modul mit Sätzen einstellbar ist, ein Profil nach dem Ende keinen Wert verändert zurücklässt und beim Update nichts verstellt wird
   - [x] **N8a** Sätze für zwölf stabile Module, Vorlagen für 1, 2, 8, 9, Fühler-Auswahl
   - [x] **N8b** Haus-Profile, „Immer so“, Seite Regeln
-- [ ] **N13a+ Wetter & Logo** (M) – Haus im Kopf nach Wetter (klar, bewölkt, Regen, Gewitter, Schnee, Wind, Nebel; Tag und Abend, mit und ohne Solar, Bewegung), neues Logo in Glas an allen Stellen (Entwurf A, B oder C: offen)  
+- [x] **N13a+ Wetter & Logo** (M) – Haus im Kopf nach Wetter (klar, bewölkt, Regen, Gewitter, Schnee, Wind, Nebel; Tag und Abend, mit und ohne Solar, Bewegung), neues Logo in Glas an allen Stellen (Entwurf A) (22.12.2026, 2027.1.1n4, Paket `n2-wetterhaus`)  
   _Fertig, wenn:_ das Haus jedes Wetter zeigt und nirgends mehr das alte Logo steht
 - [ ] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0  
   _Fertig, wenn:_ kein Modul mehr den alten Plan liest
@@ -215,7 +215,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern
 - [ ] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten  
   _Fertig, wenn:_ keine Meldung doppelt kommt
-- [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand, Diagramme, 3D-Bilder  
+- [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand und Ruhebildschirm mit Wetterhaus, Diagramme, 3D-Bilder  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
 - [ ] **N14 Technik** (M) – Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
 - [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1

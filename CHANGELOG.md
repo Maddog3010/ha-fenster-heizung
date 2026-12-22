@@ -21,7 +21,9 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 
 - **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
 - **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
-- **Startseite · Haus:** Im Kopf steht ein 3D-Haus, mit Solarmodulen nur, wenn eine Solaranlage eingerichtet ist.
+- **Startseite · Haus nach Wetter:** Im Kopf steht ein 3D-Haus. Es zeigt Tag und Abend und das Wetter vor deiner Tür: klar, bewölkt, Regen, Gewitter, Schnee, Wind oder Nebel. Solarmodule hat es nur, wenn eine Solaranlage eingerichtet ist. Mit „Lebendig“ (Profil › Ruhiger Modus) bewegen sich Regen, Schnee und Blätter.
+- **Modul 9 · Vor der Tür:** Dasselbe Haus steht mit Temperatur auf der Wetter-Seite.
+- **Neues Logo:** Flamme und Blitz erscheinen in der Glas-Optik.
 - **Einstellungen · Darstellung · Durchsicht der Karten:** Automatisch, klar oder dicht, je Gerät. Automatisch zeigt auf langsamen Geräten Karten ohne Durchsicht.
 
 ### Geändert

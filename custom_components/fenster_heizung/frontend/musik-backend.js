@@ -154,7 +154,7 @@
       if (!d) body = this._err ? `<div class="off"><h1>Musik-Kern nicht erreichbar</h1><p>${esc(this._err)}</p><button class="btn" data-a="load">Erneut versuchen</button></div>` : `<div class="empty">Wird geladen …</div>`;
       else if (!d.an) body = `<div class="off"><h1>Musik ist ausgeschaltet</h1><p>Schalte „Musik im Tablet“ in Strom &amp; Wärme unter Tablet-Modus → Einstellungen → Module ein.</p></div>`;
       else body = this._v === "ueb" ? this._ueb(d) : this._v === "spk" ? this._spk(d) : this._v === "sys" ? this._sys(d) : this._plan(this._v);
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><nav class="side ${this._side ? "open" : ""}"><div class="logo"><img src="/fenster_heizung_static/icon.png" alt=""><div><b>Musik-Backend</b><span>Strom &amp; Wärme · Modul 23</span></div></div>${nav}<div class="ver">v${VER} · In Entwicklung · Build 1</div></nav>
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><nav class="side ${this._side ? "open" : ""}"><div class="logo"><img src="/fenster_heizung_static/icon.png?v=2" alt=""><div><b>Musik-Backend</b><span>Strom &amp; Wärme · Modul 23</span></div></div>${nav}<div class="ver">v${VER} · In Entwicklung · Build 1</div></nav>
         <main class="main"><div class="top"><button data-a="ha-menu" aria-label="Home-Assistant-Menü">${I.menu}</button><button data-a="menu" aria-label="Bereiche">${I.src}</button><b>Musik-Backend</b></div>${body}</main></div>${this._tst ? `<div class="toast" role="status">${esc(this._tst)}</div>` : ""}`;
       if (!this._bound) { this.shadowRoot.addEventListener("click", (e) => this._click(e)); this._bound = true; }
     }

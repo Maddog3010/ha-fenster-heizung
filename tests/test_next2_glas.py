@@ -58,7 +58,7 @@ def seite(browser):
 
 
 def test_bilder_sind_klein_und_vollstaendig():
-    b = {f.name: f.stat().st_size for f in (FE / "img" / "glas").glob("*.webp")}
+    b = {f.name: f.stat().st_size for f in (FE / "img" / "glas").glob("*.webp") if not f.name.startswith("w-")}
     assert set(b) == {"tag.webp", "nacht.webp", "haus-tag.webp", "haus-nacht.webp", "haus-tag-ohne.webp", "haus-nacht-ohne.webp"}
     assert sum(b.values()) < 220_000
 
@@ -175,3 +175,84 @@ def test_verlaufskurve_in_den_kennzahlen_hat_farbe(seite):
     f = pg.evaluate("""() => { const k = el.shadowRoot.querySelector('.n2kz sw-kennzahl[art=sonne]'); k.insertAdjacentHTML('beforeend', '<span slot="verlauf">' + el._hzSpark([1, 3, 2, 5], 120, 30) + '</span>');
       const s = k.querySelector('.hzksp'); return [getComputedStyle(s.querySelector('.a')).fill, getComputedStyle(s.querySelector('.l')).stroke]; }""")
     assert f[0] not in ("rgb(0, 0, 0)", "none") and f[1] not in ("rgb(0, 0, 0)", "none")
+
+
+# ---------------------------------------------------------------- Haus nach Wetter und Logo (N13a+)
+ARTEN = ["wolken", "regen", "gewitter", "schnee", "wind", "nebel"]
+WETTER = """([zustand, attr, temp]) => { for (const k of Object.keys(window.__states)) if (k.startsWith('weather.')) window.__states[k] = { ...window.__states[k], state: zustand, attributes: { ...window.__states[k].attributes, wind_gust_speed: 0, ...attr } };
+  const wo = el.constructor.prototype._wxs; el._wxs = function () { const r = wo.call(this); return { ...r, state: { ...(r.state || {}), warn: window.__warn || {}, officials: window.__amt || [] } }; }; const o = el.constructor.prototype._out; el._out = function () { const r = o.call(this); return { ...r, t: temp }; };
+  el.hass = window.__mkHass(window.__states); return el._glasWetter(); }"""
+
+
+def test_jedes_wetter_hat_alle_vier_bilder():
+    d = FE / "img" / "glas"
+    for a in ARTEN:
+        for z in ("tag", "nacht"):
+            for o in ("", "-ohne"):
+                f = d / f"w-{a}-{z}{o}.webp"
+                assert f.exists() and f.stat().st_size < 60_000, f.name
+
+
+@pytest.mark.parametrize("zustand,attr,temp,art", [
+    ("sunny", {}, 12, "klar"), ("partlycloudy", {}, 12, "klar"), ("cloudy", {}, 12, "wolken"), ("fog", {}, 5, "nebel"), ("pouring", {}, 9, "regen"), ("hail", {}, 9, "regen"),
+    ("lightning-rainy", {}, 15, "gewitter"), ("snowy-rainy", {}, 1, "schnee"), ("windy", {}, 12, "wind"), ("gibt-es-nicht", {}, 12, "wolken"),
+    ("cloudy", {"wind_gust_speed": 62}, 12, "wind"), ("cloudy", {"wind_gust_speed": 15, "wind_speed_unit": "m/s"}, 12, "wind"), ("rainy", {"wind_gust_speed": 62}, 12, "regen")])
+def test_wetterart(seite, zustand, attr, temp, art):
+    pg = seite(hell=True)
+    assert pg.evaluate(WETTER, [zustand, attr, temp]) == art
+
+
+def test_warnung_geht_vor_und_schnee_bleibt_liegen(seite):
+    pg = seite()
+    pg.evaluate("() => { window.__warn = { thunder: { a: true } }; }")
+    assert pg.evaluate(WETTER, ["rainy", {}, 12]) == "gewitter"
+    pg.evaluate("() => { window.__warn = {}; window.__amt = [{ titel: 'ORKANBÖEN', stufe: 3 }, { titel: 'GEWITTER', stufe: 1, kommt: true }]; }")
+    assert pg.evaluate("() => el._glasWetter()") == "regen"      # Sturm überdeckt Regen nicht, angekündigtes Gewitter zählt noch nicht
+    assert pg.evaluate(WETTER, ["cloudy", {}, 12]) == "wind"
+    pg.evaluate("() => { window.__amt = []; localStorage.removeItem('sw_schnee'); }")
+    assert pg.evaluate(WETTER, ["cloudy", {}, 0]) == "wolken"
+    assert pg.evaluate(WETTER, ["snowy", {}, 0]) == "schnee"
+    assert pg.evaluate("() => { for (const k of Object.keys(window.__states)) if (k.startsWith('weather.')) window.__states[k].state = 'cloudy'; el.hass = window.__mkHass(window.__states); return el._glasWetter(); }") == "liegt"
+    assert "w-schnee-nacht" in pg.evaluate("() => el._glasHaus()") and pg.evaluate("() => el._glasFall()") == ""
+    pg.evaluate("() => localStorage.setItem('sw_schnee', String(Date.now() - 7 * 36e5))")
+    assert pg.evaluate("() => el._glasWetter()") == "wolken"
+
+
+@pytest.mark.parametrize("zustand,kl", [("rainy", "regen"), ("lightning", "schwer"), ("snowy", "schnee"), ("windy", "blatt")])
+def test_bewegung_nur_wenn_lebendig(seite, zustand, kl):
+    pg = seite(hell=True)
+    pg.emulate_media(reduced_motion="no-preference")
+    pg.evaluate(WETTER, [zustand, {}, 0])
+    pg.evaluate("() => el._render()")
+    f = "(k) => getComputedStyle(el.shadowRoot.querySelector('.n2hero .gwx.' + k)).animationName"
+    pg.evaluate("() => el._n2RuheSetze('lebendig')")
+    assert pg.evaluate(f, kl).startswith("gw")
+    pg.evaluate("() => el._n2RuheSetze('ruhig')")
+    assert pg.evaluate(f, kl) == "none"
+    if kl == "schwer":
+        assert float(pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('.n2hero .gwblitz')).opacity")) > .9
+    pg.evaluate("() => { el._n2RuheSetze('lebendig'); el._glasSetze('dicht'); }")
+    assert pg.evaluate(f, kl) == "none"
+
+
+def test_vor_der_tuer_auf_der_wetterseite(seite):
+    pg = seite(hell=True)
+    pg.evaluate(WETTER, ["rainy", {}, 7.5])
+    U.zeige(pg, "wx")
+    k = pg.locator("sw-karte[titel='Vor der Tür']")
+    assert "7,5 °C" in k.inner_text() and "Regen" in k.inner_text() and "w-regen-tag" in k.locator(".gwbild").get_attribute("style")
+
+
+def test_wetter_in_der_darstellung_aus(seite):
+    pg = seite(hell=True)
+    pg.evaluate(WETTER, ["rainy", {}, 7])
+    assert pg.evaluate("() => { el._hsCfg = () => ({ on: true, wx: false }); return el._glasWetter(); }") == "klar"
+
+
+def test_neues_logo_ueberall():
+    from PIL import Image
+    B = ROOT / "custom_components" / "fenster_heizung" / "brand"
+    for f in [FE / "icon.png", *(B / n for n in ("icon.png", "icon@2x.png", "dark_icon.png", "dark_icon@2x.png", "logo.png", "logo@2x.png", "dark_logo.png", "dark_logo@2x.png"))]:
+        im = Image.open(f).convert("RGBA")
+        r, g, b, a = im.getpixel((int(im.height * .8), int(im.height * .2)))
+        assert g > 120 and b > 110 and r < 90 and a == 255, f"{f.name}: noch die alte dunkle Kachel"

@@ -43,7 +43,7 @@
     let sz = ""; try { sz = this._glasHaus(); } catch (_) { sz = ""; }
     const sai = this._saiChip ? this._saiChip() : "";
     const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i aria-hidden="true"></i>${status[0]}</span>${sai}${this._n2PfChip()}</div>
-      <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz d3" aria-hidden="true" style="background-image:url(${sz})"></div>` : ""}</section>`;
+      <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz d3" aria-hidden="true" style="background-image:url(${sz})">${this._glasFall()}</div>` : ""}</section>`;
     const karte = (id, titel, inner, extra = "") => {
       const aus = K.aus.includes(id);
       if (aus && !edit) return "";

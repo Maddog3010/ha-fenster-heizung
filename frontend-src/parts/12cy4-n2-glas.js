@@ -38,11 +38,40 @@
     window.addEventListener("scroll", los, { capture: true, passive: true });
   }
   _glasSetze(w) { try { swLS.setItem("sw_glas", w); if (w === "auto") swLS.removeItem("sw_glas_langsam"); } catch (_) { /* egal */ } this._glasM = 0; this._glasAn(); this._render(); }
-  /* Haus im Kopf von „Heute“: Tag oder Abend wie das Zimmer; ohne Solaranlage ohne Module auf dem Dach */
-  _glasHaus() {
+  /* ---------- Haus nach Wetter (N13a+) ----------
+     Art aus der Wetterquelle (Haus-Werte), Sturm und Gewitter auch aus Modul 9. Bilder: img/glas/haus-… (klar) und w-<art>-…, je Tag/Abend
+     und mit/ohne Solarmodule. Regen, Flocken, Blätter und Blitz liegen als eigene Ebene darüber und stehen bei „Ruhig“ oder dichtem Glas still. */
+  static GLAS_WX = { sunny: "klar", "clear-night": "klar", partlycloudy: "klar", cloudy: "wolken", fog: "nebel", rainy: "regen", pouring: "regen", hail: "regen", lightning: "gewitter", "lightning-rainy": "gewitter", snowy: "schnee", "snowy-rainy": "schnee", windy: "wind", "windy-variant": "wind", exceptional: "wolken" };
+  static GLAS_WXN = { klar: "Klar", wolken: "Bewölkt", regen: "Regen", gewitter: "Gewitter", schnee: "Schnee", wind: "Windig", nebel: "Nebel" };
+  _glasWetter() {
+    try { if (!this._hsCfg().wx) return "klar"; } catch (_) { return "klar"; }   /* Darstellung: Wetter in der Haus-Szene aus */
+    const o = this._out(), st = this._hass.states; if (!o.w) return "klar";
+    let a = this.constructor.GLAS_WX[o.w] || "wolken";
+    try { const S = this._wxs().state || {}, W = S.warn || {}, O = (S.officials || []).filter((x) => !x.vorab && !x.kommt).map((x) => String(x.titel)).join(" "); if ((W.thunder && W.thunder.a) || /gewitter/i.test(O)) a = "gewitter"; else if (((W.storm && W.storm.a) || /sturm|böen|orkan/i.test(O)) && ["klar", "wolken"].includes(a)) a = "wind"; } catch (_) { /* Modul 9 aus */ }
+    if (a === "klar" || a === "wolken") {
+      const c = this._wxCfg().entity, w = st[c] || Object.values(st).find((x) => x.entity_id && x.entity_id.startsWith("weather.")), A = (w && w.attributes) || {};
+      const v = Math.max(Number(A.wind_gust_speed) || 0, 0) * (A.wind_speed_unit === "m/s" ? 3.6 : A.wind_speed_unit === "mph" ? 1.609 : 1); if (v >= 50) a = "wind";
+    }
+    /* Schnee bleibt liegen: bis 1 °C noch sechs Stunden nach dem letzten Schneefall */
+    try {
+      const jetzt = Date.now(); if (a === "schnee") { if (jetzt - Number(swLS.getItem("sw_schnee") || 0) > 6e5) swLS.setItem("sw_schnee", String(jetzt)); return "schnee"; }
+      if (["klar", "wolken", "nebel"].includes(a) && o.t != null && o.t <= 1 && jetzt - Number(swLS.getItem("sw_schnee") || 0) < 216e5) return "liegt";
+    } catch (_) { /* privater Modus */ }
+    return a;
+  }
+  _glasHaus(a = this._glasWetter()) {
     const nacht = !this.hasAttribute("hell");
     let pv = true; try { const N = this._enNow(); pv = !!this._enState().ent.pv || !!(N && N.pv > 0); } catch (_) { /* Haus-Werte noch nicht da */ }
-    return this._glasBild(`haus-${nacht ? "nacht" : "tag"}${pv ? "" : "-ohne"}`);
+    return this._glasBild(`${a === "klar" ? "haus" : "w-" + (a === "liegt" ? "schnee" : a)}-${nacht ? "nacht" : "tag"}${pv ? "" : "-ohne"}`);
+  }
+  _glasFall(a = this._glasWetter()) {
+    const blitz = `<svg class="gwblitz" viewBox="0 0 60 130"><path d="M22 0 34 40 20 44 40 82 27 86 50 130" fill="none" stroke="#eef4ff" stroke-width="3.4" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #a9c4ff)"/></svg>`;
+    return { regen: `<i class="gwx regen"></i>`, gewitter: `${blitz}<i class="gwx regen schwer"></i>`, schnee: `<i class="gwx schnee"></i>`, wind: `<i class="gwx blatt"></i>` }[a] || "";
+  }
+  /* Karte „Vor der Tür“ auf der Wetter-Seite (Modul 9) */
+  _glasVorTuer() {
+    const o = this._out(); if (!o.w) return ""; const a = this._glasWetter();
+    return `<sw-karte slot="seite" titel="Vor der Tür"><div class="gwbild" aria-hidden="true" style="background-image:url(${this._glasHaus(a)})">${this._glasFall(a)}</div><div class="gwtx"><span>${a === "liegt" ? "Es liegt Schnee" : esc((WX[o.w] || ["", this.constructor.GLAS_WXN[a]])[1])}</span>${o.t != null ? `<b>${num(o.t, 1)} °C</b>` : ""}</div></sw-karte>`;
   }
   _glasKarte(card, lv) {
     const w = this._glasWahl(), O = [["auto", "Automatisch"], ["klar", "Klar"], ["dicht", "Dicht"]];
