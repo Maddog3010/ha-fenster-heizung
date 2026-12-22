@@ -499,6 +499,15 @@ class WasserManager:
         self._save()
         await self._tick(None)
 
+    def gilt(self) -> dict[str, Any]:
+        """next2 N8: Einstellungen, die gerade gelten – ein Haus-Profil liegt darüber, gespeichert bleibt self.cfg."""
+        p = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "profil", None)
+        try:
+            return p.ww(self.cfg) if p is not None else self.cfg
+        except Exception:  # noqa: BLE001 - im Zweifel die normalen Einstellungen
+            _LOGGER.debug("Warmwasser: Haus-Profil nicht anwendbar", exc_info=True)
+            return self.cfg
+
     async def async_jetzt(self) -> None:
         """next2 N7: sofort neu entscheiden (nach „Rückgängig“)."""
         self._save()
@@ -628,7 +637,7 @@ class WasserManager:
             sp = float(st.attributes.get("temperature"))
         except (TypeError, ValueError):
             return self._is_on(eid)
-        return sp > self.cfg["heat"]["low"] + 1.0
+        return sp > self.gilt()["heat"]["low"] + 1.0
 
     async def _source(self, eid: str, want_on: bool, temp: float) -> None:
         domain = eid.split(".")[0]
@@ -638,7 +647,7 @@ class WasserManager:
         st = self.hass.states.get(eid)
         if st is None or st.state in ("unavailable", "unknown"):
             return
-        target = float(temp if want_on else self.cfg["heat"]["low"])
+        target = float(temp if want_on else self.gilt()["heat"]["low"])
         try:
             sp = float(st.attributes.get("temperature"))
         except (TypeError, ValueError):
@@ -673,7 +682,7 @@ class WasserManager:
         if not self.active():
             self._info = {}
             return
-        cfg, E, s = self.cfg, self.cfg["ent"], self.state
+        cfg, E, s = self.gilt(), self.cfg["ent"], self.state   # next2 N8: mit Haus-Profil
         now = time.time()
         local = dt_util.now()
         minute = local.hour * 60 + local.minute

@@ -124,7 +124,7 @@ export class SwGeraete extends SwModul {
           aktion=${D.admin ? "Gerät hinzufügen" : ""} @sw-aktion=${() => this._los("gsset")}></sw-bereich></sw-modulseite>`;
     }
     const M = D.mixSumme, ms = M[0] + M[1] + M[2];
-    return html`<sw-modulseite modul="gs" symbol="plug" titel="Gerätestrom" satz=${D.satz} ?einstellungen=${D.admin} ?ohne-titel=${wand} anordnung=${wand ? "wand" : "auto"} @sw-einstellungen=${() => this._los("gsset")}>
+    return html`<sw-modulseite modul="gs" symbol="plug" titel="Gerätestrom" satz=${D.satz} ?einstellungen=${D.admin} ?ohne-titel=${wand} anordnung=${wand ? "wand" : "auto"} @sw-einstellungen=${() => this._los("n2sa0", "gs|gsset")}>
       <sw-umschalter slot="steuerung" beschriftung="Zeitraum" .optionen=${ZR} wert=${D.zeitraum} @sw-wechsel=${(e: CustomEvent) => this._los("gsrange", e.detail.wert)}></sw-umschalter>
       <sw-blaettern slot="steuerung" text=${D.periode} ?ende=${D.ende} @sw-blaettern=${(e: CustomEvent) => this._los("gsoff", String(e.detail.schritt))}></sw-blaettern>
       ${D.ende ? nothing : html`<button slot="steuerung" class="heute" @click=${() => this._los("gsoff", "0")}>Heute</button>`}

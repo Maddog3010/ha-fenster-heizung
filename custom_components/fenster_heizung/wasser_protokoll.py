@@ -72,7 +72,7 @@ def soll(mgr: WasserManager, want: float, ursache: str, control: float | None, j
         protokoll(mgr.hass, "ww", "duschzeit", tat, "Gelernte Duschzeit", g="soll", frage=f"Warum {grad(want)} im Speicher?", satz="Um diese Zeit wird meistens geduscht. Der Speicher ist deshalb rechtzeitig warm.",
                   gruende=[grund("Duschzeit", "steht bevor", "ja"), grund("Vorher", "", grad(vorher)), *oben])
         return
-    nxt = naechster_wechsel(mgr.cfg, jetzt)
+    nxt = naechster_wechsel(mgr.gilt(), jetzt)
     bis = f"{'' if nxt.date() == jetzt.date() else 'morgen ' if nxt.date() == jetzt.date() + timedelta(days=1) else f'{nxt:%d.%m.} '}{uhr(nxt)} Uhr" if nxt else ""
     G = [grund("Zeitplan", f"ab {ab} Uhr", grad(want)), grund("Vorher", "", grad(vorher)), *oben]
     if bis:
@@ -80,7 +80,7 @@ def soll(mgr: WasserManager, want: float, ursache: str, control: float | None, j
     kann = davor in PLAN
     protokoll(mgr.hass, "ww", "plan", tat, f"Zeitplan ab {ab} Uhr", g="soll", frage=f"Warum {grad(want)} im Speicher?", satz=f"So steht es im Zeitplan: ab {ab} Uhr {grad(want)}.", gruende=G,
               rueck=f"Das Soll geht zurück auf {grad(vorher)}. Das gilt bis zum nächsten Schaltpunkt{f' ({bis})' if bis else ''}." if kann else "",
-              bis=nxt.timestamp() if nxt else None, daten={"vorher": vorher, "bis": nxt.timestamp() if nxt else None})
+              bis=nxt.timestamp() if nxt else None, daten={"vorher": vorher, "bis": nxt.timestamp() if nxt else None, "tag": jetzt.weekday(), "minute": jetzt.hour * 60 + jetzt.minute})
 
 
 @leise
@@ -89,7 +89,7 @@ def stab(mgr: WasserManager, an: bool, control: float | None, avail: float | Non
     st = mgr.hass.states.get(mgr.cfg["ent"]["rod"])
     if st is None or st.state in ("unavailable", "unknown"):
         return   # nicht erreichbar: es wurde nichts geschaltet
-    pv, u = mgr.cfg["pv"], mgr._ueb
+    pv, u = mgr.gilt()["pv"], mgr._ueb
     soc = [grund("Akku", f"mindestens {round(u['soc_min'])} %", f"{round(u['soc'])} %", soc_ok)] if u.get("soc") is not None and u.get("soc_min") else []
     oben = [grund("Speicher oben", f"Sonne darf bis {grad(pv['max'])}", grad(control), control < pv["max"])] if control is not None else []
     if an:

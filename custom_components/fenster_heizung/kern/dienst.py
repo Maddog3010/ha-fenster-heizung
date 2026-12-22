@@ -54,6 +54,15 @@ class KernDienst:
             self.protokoll = ProtokollDienst(hass)
         except Exception:  # noqa: BLE001 - ohne Protokoll läuft alles andere weiter
             _LOGGER.warning("Entscheidungs-Protokoll nicht verfügbar", exc_info=True)
+        self.saetze: Any = None   # next2 N8: Einstellen in Sätzen (kern/saetze.py)
+        self.profil: Any = None   # next2 N8: Haus-Profile (kern/profil.py)
+        try:
+            from .profil import ProfilDienst  # noqa: PLC0415
+            from .saetze import SatzDienst  # noqa: PLC0415
+
+            self.saetze, self.profil = SatzDienst(hass), ProfilDienst(hass)
+        except Exception:  # noqa: BLE001 - ohne sie gelten einfach die normalen Einstellungen
+            _LOGGER.warning("Sätze und Haus-Profile nicht verfügbar", exc_info=True)
         self._unsubs: list[Any] = []
         self._ueb_last: tuple | None = None
         self._eingebaut()
@@ -65,6 +74,14 @@ class KernDienst:
                 await self.protokoll.async_start()
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
+        for d in (self.saetze, self.profil):
+            if d is not None:
+                try:
+                    await d.async_start()
+                except Exception:  # noqa: BLE001
+                    _LOGGER.warning("%s nicht geladen", type(d).__name__, exc_info=True)
+        if self.profil is not None:
+            self.profil.anmelden()
         if S.kanal(self.version) == "next":  # Probelauf nur in der next-Version, schaltet nichts
             from homeassistant.helpers.event import async_call_later, async_track_time_interval  # noqa: PLC0415
 
@@ -72,9 +89,14 @@ class KernDienst:
             self._unsubs.append(async_track_time_interval(self.hass, self._ueb_tick, timedelta(minutes=2)))
 
     def async_stop(self) -> None:
+        if self.profil is not None:
+            self.profil.async_stop()
         for u in self._unsubs:
             u()
         self._unsubs = []
+
+    async def profil_stand(self) -> dict[str, Any]:
+        return self.profil.snapshot() if self.profil is not None else {}
 
     async def protokoll_stand(self) -> dict[str, Any]:
         return await self.protokoll.stand() if self.protokoll is not None else {"heute": []}

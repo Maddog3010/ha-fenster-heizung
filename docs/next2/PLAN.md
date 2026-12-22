@@ -38,6 +38,8 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 18 | Für alle | Hausplan mit Vorschlägen, „Warum?“ und Rückgängig, Räume, Einstellen in Sätzen, Grundbericht, Komfort-Note |
 | 19 | Sponsor | Hausplan steuern, Ziele, Vorjahresvergleich, PDF-Bericht, automatische Profile, Energie-Coach |
 | 20 | Max | Cockpit, Wächter, „Woche voraus“, Zeugnis mit Verlauf, Heizkosten je Raum, Morgen-Briefing, Zeitreise und Belegung je Raum, eigenes Foto hinter dem Glas |
+| 21 | Vorlagen | nur Module 1, 2, 8, 9; die übrigen stabilen Module nur Sätze, Beta-Module behalten ihre Blätter |
+| 22 | Urlaub | nur als Haus-Profil (= Urlaub der Anwesenheit), nicht als Vorlage |
 
 ## N0 Vorbereitung
 
@@ -193,8 +195,10 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihe
   - Offen für N10: Elektroheizer und Luftentfeuchter (Modul 1) schreiben noch nicht ins Protokoll
 - [ ] **N13a Glas-Grundlage** (L) – Farben, Karten, Hintergrund, 107 Symbole in den gemeinsamen Bausteinen  
   _Fertig, wenn:_ jede Seite in „Glas“ erscheint, hell und dunkel
-- [ ] **N8 Sätze** (2 × L) – sieben Regeln, Vorlagen, Fühler-Prüfung, Haus-Profile, „Immer so“  
-  _Fertig, wenn:_ jedes stabile Modul per Vorlage und Satz einstellbar ist
+- [x] **N8 Sätze** (2 × L) – Sätze, Vorlagen, Fühler-Prüfung, Haus-Profile, „Immer so“ (22.12.2026, 2027.1.1n4, Paket `n2-saetze`)  
+  _Fertig, wenn:_ jedes stabile Modul mit Sätzen einstellbar ist, ein Profil nach dem Ende keinen Wert verändert zurücklässt und beim Update nichts verstellt wird
+  - [x] **N8a** Sätze für zwölf stabile Module, Vorlagen für 1, 2, 8, 9, Fühler-Auswahl
+  - [x] **N8b** Haus-Profile, „Immer so“, Seite Regeln
 - [ ] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0  
   _Fertig, wenn:_ kein Modul mehr den alten Plan liest
 - [ ] **N10 Hausplan** (2 × L) – Planer, Plan-Seite, drei Stufen, Not-Aus; Akku nur Anzeige  

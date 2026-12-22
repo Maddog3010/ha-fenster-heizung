@@ -835,6 +835,9 @@ class WallboxManager:
                 if key != self._cal_said:
                     self._cal_said = key
                     self._add(f"Abfahrt aus dem Kalender: „{trip['msg'] or 'Termin'}“, losfahren {trip['at'].strftime('%d.%m. %H:%M')} Uhr, Ziel {trip['soc']} %.")
+        profil = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "profil", None)
+        if profil is not None:  # next2 N8: Haus-Profil (Sparen, Urlaub, Gäste) liegt über den Einstellungen
+            cfg = profil.ev(cfg, bool(who and who.get("kind") == "guest"))
         if self._once is not None:  # einmalige Abfahrt aus einem Befehl: gilt vor Kalender und fester Abfahrt, bis sie vorbei ist
             if not einmal_gueltig(self._once, dt_util.now()):
                 self._once = None

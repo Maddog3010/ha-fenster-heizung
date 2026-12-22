@@ -1,0 +1,756 @@
+{
+ "abrechnung": {
+  "mirror": true,
+  "muell": {
+   "grund": 0.0
+  },
+  "notify": [],
+  "remind": {
+   "on": true,
+   "tage": 0
+  },
+  "sensoren": true,
+  "solar": "einsp",
+  "todo": "",
+  "tol": 2.0,
+  "verbrauch": {
+   "einspeisung": 4000.0,
+   "gas": 14000.0,
+   "strom": 3500.0,
+   "wasser": 120.0
+  },
+  "vgl": null
+ },
+ "dt": {
+  "add": 18.6,
+  "alarm": {
+   "above": {
+    "ct": 40.0,
+    "on": false
+   },
+   "below": {
+    "ct": 20.0,
+    "on": false
+   },
+   "lead": 0,
+   "neg": {
+    "on": true
+   },
+   "quiet": {
+    "from": 22,
+    "on": true,
+    "to": 7
+   },
+   "to": [],
+   "tomorrow": {
+    "on": false
+   }
+  },
+  "boerse": "auto",
+  "cmp": {
+   "base": 0.0,
+   "ct": null
+  },
+  "devs": {},
+  "down": 3.0,
+  "nne": {
+   "ht_ct": 6.1,
+   "ht_from": 17,
+   "ht_to": 20,
+   "nt_ct": -4.2,
+   "nt_from": 0,
+   "nt_to": 6,
+   "on": false
+  },
+  "res": "q",
+  "sensor": "",
+  "src": "auto",
+  "sun": true,
+  "up": 4.0,
+  "vat": 19.0,
+  "win_h": 3
+ },
+ "ef": {
+  "banner": "band",
+  "cvd": false,
+  "fx": "punkte",
+  "hd_mig": 2,
+  "hero": {
+   "show": true
+  },
+  "hub": {
+   "bottom": "",
+   "bottom_label": "",
+   "calc": "total",
+   "chips": [],
+   "color": "",
+   "image": "hd:house",
+   "image_alt": "",
+   "left": "",
+   "left_label": "",
+   "name": "Haus",
+   "on": true,
+   "right": "",
+   "right_label": "",
+   "ring": true,
+   "top": "",
+   "top_label": ""
+  },
+  "keep_old": false,
+  "lines": "mono",
+  "mobile": "fluss",
+  "nodes": {},
+  "sankey": false,
+  "shape": "kachel",
+  "theme": "nacht",
+  "today": true,
+  "view": "brett"
+ },
+ "en": {
+  "energy": {
+   "batn": "",
+   "bats": [],
+   "bcap": 0.0,
+   "bmode": "one",
+   "bsign": "charge",
+   "ent": {
+    "bat": "sensor.akku",
+    "bchg": "",
+    "bdis": "",
+    "exp": "",
+    "grid": "sensor.netz",
+    "house": "",
+    "imp": "",
+    "pv": "sensor.pv",
+    "pv2": "",
+    "pve": "",
+    "pve2": ""
+   },
+   "pv2n": "",
+   "pvn": "",
+   "sign": "import"
+  },
+  "soc": ""
+ },
+ "ev": {
+  "baseW": 400,
+  "batOn": true,
+  "batProtect": true,
+  "batSoc": 30,
+  "cap": 60.0,
+  "carFirst": false,
+  "defVeh": "id4",
+  "dim": {
+   "ent": "",
+   "kw": 4.2,
+   "on": false
+  },
+  "enabled": true,
+  "guard": {
+   "maxA": 35,
+   "on": false
+  },
+  "guest": {
+   "limit": 80,
+   "mode": "off",
+   "plug": "last"
+  },
+  "ip": "",
+  "limit": 80,
+  "lock": false,
+  "look": "new",
+  "maxA": 16,
+  "minA": 6,
+  "mode": "pv",
+  "notify": {
+   "cmd": true,
+   "goal": true,
+   "long": false,
+   "off": true,
+   "plan": true,
+   "start": true,
+   "to": []
+  },
+  "offMin": 1,
+  "onMin": 1,
+  "pdf": {
+   "art": "cost",
+   "ct": 30.0,
+   "name": ""
+  },
+  "ph": "auto",
+  "plan": false,
+  "planDays": "all",
+  "planOn": false,
+  "planSoc": 80,
+  "planSrc": "auto",
+  "planStrat": "mix",
+  "planTime": "07:00",
+  "priceLock": false,
+  "priceLockMax": 50,
+  "priceLockPlan": false,
+  "priceMax": 18,
+  "priceOn": false,
+  "pvSrc": "auto",
+  "reset": true,
+  "socAge": 45,
+  "startW": 1400,
+  "vehicles": [
+   {
+    "body": "limousine",
+    "brand": "",
+    "cap": 0.0,
+    "color": "blue",
+    "dep": {
+     "cal": "",
+     "calDur": 0,
+     "calKw": "",
+     "calLead": 30,
+     "calSoc": 90,
+     "days": "all",
+     "on": false,
+     "soc": 80,
+     "time": "07:00"
+    },
+    "ent": {
+     "odo": "",
+     "range": "",
+     "soc": ""
+    },
+    "id": "id4",
+    "ids": [],
+    "kmFrom": 1,
+    "kmYear": 0,
+    "limit": 80,
+    "mode": "pv",
+    "model": "",
+    "name": "ID.4",
+    "person": "",
+    "plug": "last"
+   }
+  ],
+  "vs": 3,
+  "wbx": {
+   "ent": {
+    "current": "number.wb",
+    "energy": "",
+    "phase": "",
+    "plug": "",
+    "power": "sensor.wb_w",
+    "status": "sensor.wb_st",
+    "switch": "switch.wb",
+    "total": ""
+   },
+   "kind": "ha",
+   "name": "",
+   "ph": 1,
+   "plat": ""
+  }
+ },
+ "fh": {
+  "r:raum_bad_0123456789012345": {
+   "action": "off",
+   "delay": 60.0,
+   "name": "Bad",
+   "plan": {
+    "enabled": true,
+    "entries": [
+     {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "temp": 21.0,
+      "time": "06:00"
+     },
+     {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "temp": 17.0,
+      "time": "22:00"
+     }
+    ],
+    "mode": "heat"
+   }
+  },
+  "r:raum_flur_0123456789012345": {
+   "action": "off",
+   "delay": 60.0,
+   "name": "Flur",
+   "plan": {
+    "enabled": true,
+    "entries": [
+     {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "temp": 19.0,
+      "time": "06:00"
+     },
+     {
+      "days": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "temp": 15.0,
+      "time": "22:00"
+     }
+    ],
+    "mode": "heat"
+   }
+  },
+  "weg": 16.0
+ },
+ "gs": {
+  "anim": "soft",
+  "bat_cost": 0.0,
+  "bat_eff": 90.0,
+  "bat_mode": "auto",
+  "cards_old": false,
+  "devices": [
+   {
+    "end": 3,
+    "ent": "sensor.wm",
+    "id": "wm",
+    "name": "Waschmaschine",
+    "perm": false,
+    "thr": 5,
+    "typ": ""
+   }
+  ],
+  "forecast": "",
+  "goal": 0.0,
+  "notify": [],
+  "scene": true
+ },
+ "mu": {
+  "back": {
+   "on": false,
+   "time": "17:00"
+  },
+  "bags": {
+   "kind": "gelb",
+   "on": false,
+   "per": 1,
+   "warn": 5
+  },
+  "cal": "",
+  "cals": [],
+  "cost": {
+   "count": "cal",
+   "fee": 0,
+   "incl": 0,
+   "on": false
+  },
+  "ha": true,
+  "ignore": [],
+  "kinds": [
+   {
+    "color": "#78716c",
+    "id": "rest",
+    "img": "tonne",
+    "match": "rest,hausmüll,hausmuell,schwarz",
+    "name": "Restmüll",
+    "on": true,
+    "pre": 1,
+    "sensor": "",
+    "sensor_out": "on",
+    "src": "",
+    "tpl": "rest",
+    "until": "12:00"
+   },
+   {
+    "color": "#a8531a",
+    "id": "bio",
+    "img": "tonne",
+    "match": "bio",
+    "name": "Bio",
+    "on": true,
+    "pre": 1,
+    "sensor": "",
+    "sensor_out": "on",
+    "src": "",
+    "tpl": "bio",
+    "until": "12:00"
+   },
+   {
+    "color": "#3b82f6",
+    "id": "papier",
+    "img": "tonne",
+    "match": "papier,pappe,blau",
+    "name": "Papier",
+    "on": true,
+    "pre": 1,
+    "sensor": "",
+    "sensor_out": "on",
+    "src": "",
+    "tpl": "papier",
+    "until": "12:00"
+   },
+   {
+    "color": "#eab308",
+    "id": "gelb",
+    "img": "sack",
+    "match": "gelb,wertstoff,verpackung,lvp",
+    "name": "Gelber Sack",
+    "on": true,
+    "pre": 1,
+    "sensor": "",
+    "sensor_out": "on",
+    "src": "",
+    "tpl": "gelb",
+    "until": "12:00"
+   }
+  ],
+  "labs_auto": false,
+  "light": {
+   "bri": 60,
+   "ent": "",
+   "on": false,
+   "restore": true
+  },
+  "look": {
+   "motion": "dezent",
+   "old": false
+  },
+  "morning": {
+   "on": false,
+   "time": "06:30"
+  },
+  "push": {
+   "btn": true,
+   "on": false,
+   "to": [
+    "notify.alex"
+   ]
+  },
+  "snooze": 60,
+  "time": "18:30",
+  "tts": {
+   "ent": "",
+   "on": false,
+   "player": "",
+   "text": "Morgen wird {tonnen} abgeholt."
+  },
+  "turn": {
+   "home": true,
+   "mode": "pickup",
+   "on": false,
+   "people": [],
+   "since": ""
+  },
+  "v": 2,
+  "vac": true,
+  "wx": true,
+  "wxmode": "hint"
+ },
+ "sf": {
+  "acts": [],
+  "add": [],
+  "bat": {
+   "on": true,
+   "pct": 20
+  },
+  "contact": {
+   "to": ""
+  },
+  "depart": {
+   "ents": [],
+   "frost": {
+    "below": 3,
+    "ent": "",
+    "on": false
+   },
+   "on": true
+  },
+  "excl": [],
+  "guard": {
+   "src": true
+  },
+  "kinds": [
+   "smoke",
+   "co",
+   "gas",
+   "water",
+   "heat",
+   "safety"
+  ],
+  "lead": 30,
+  "meta": {},
+  "notify": {
+   "alarm": true,
+   "bat": true,
+   "depart": true,
+   "end": false,
+   "life": true,
+   "off": true,
+   "self": true,
+   "test": true,
+   "to": []
+  },
+  "off": {
+   "min": 60,
+   "on": true
+  },
+  "offask": {
+   "days": 7,
+   "mode": "ask"
+  },
+  "plan": {
+   "bg": {},
+   "floors": [
+    {
+     "id": "eg",
+     "n": "EG"
+    }
+   ],
+   "items": [],
+   "scale": 40
+  },
+  "proto": {
+   "addr": "",
+   "name": "",
+   "who": ""
+  },
+  "quiet": {
+   "from": "22:00",
+   "on": false,
+   "to": "07:00"
+  },
+  "repeat": 10,
+  "selftest": {
+   "on": true
+  },
+  "stages": {
+   "s2": {
+    "on": true,
+    "sec": 10
+   },
+   "s3": {
+    "on": false,
+    "sec": 60
+   },
+   "s4": {
+    "on": false,
+    "sec": 300
+   }
+  },
+  "test": {
+   "months": 6,
+   "on": true
+  },
+  "tts": {
+   "engine": "",
+   "player": ""
+  },
+  "ui": {
+   "old": false
+  }
+ },
+ "sp": {
+  "act": "",
+  "corr": true,
+  "fc_sensor": "",
+  "look": "new",
+  "mode": "day",
+  "own": {
+   "albedo": 0.2,
+   "lat": null,
+   "learn": true,
+   "lon": null,
+   "plants": []
+  },
+  "since": "",
+  "sites": [],
+  "src": "forecast"
+ },
+ "ww": {
+  "circ": {
+   "every": 30,
+   "mode": "plan",
+   "on": 3,
+   "ret_max": 45,
+   "run": 3,
+   "wd": [
+    {
+     "from": "05:30",
+     "to": "08:00"
+    },
+    {
+     "from": "17:00",
+     "to": "21:30"
+    }
+   ],
+   "we": [
+    {
+     "from": "07:00",
+     "to": "10:30"
+    },
+    {
+     "from": "17:00",
+     "to": "21:30"
+    }
+   ]
+  },
+  "ent": {
+   "bot": "",
+   "mid": "",
+   "pump": "switch.pumpe",
+   "ret": "",
+   "rod": "switch.stab",
+   "src": "climate.ww",
+   "top": "sensor.oben",
+   "trig": ""
+  },
+  "heat": {
+   "low": 42,
+   "wd": [
+    {
+     "from": "05:00",
+     "temp": 55,
+     "to": "07:30"
+    },
+    {
+     "from": "16:30",
+     "temp": 55,
+     "to": "21:30"
+    }
+   ],
+   "we": [
+    {
+     "from": "07:00",
+     "temp": 55,
+     "to": "10:00"
+    },
+    {
+     "from": "17:00",
+     "temp": 55,
+     "to": "21:30"
+    }
+   ]
+  },
+  "leg": {
+   "day": 5,
+   "hold": 20,
+   "on": false,
+   "temp": 60,
+   "time": "03:00"
+  },
+  "pv": {
+   "max": 60,
+   "min": 1800,
+   "on": true,
+   "watt": 2000
+  },
+  "size": 300,
+  "target": 55
+ },
+ "wx": {
+  "acts": [],
+  "ahead": {
+   "hours": 3,
+   "on": true
+  },
+  "map": {
+   "layer": "warn",
+   "on": true,
+   "zoom": "region"
+  },
+  "notify": {
+   "ahead": true,
+   "buttons": true,
+   "critical": false,
+   "end": false,
+   "stale": true,
+   "start": true,
+   "to": []
+  },
+  "official": {
+   "ent": "",
+   "on": true,
+   "vorab": true
+  },
+  "rainrate": "",
+  "rainsum": "",
+  "tab_lv": 3,
+  "v": 2,
+  "vor": {
+   "akku": true,
+   "akku_auto": false,
+   "akku_ent": "",
+   "car": true,
+   "car_auto": false,
+   "car_min": 50,
+   "frost": true,
+   "heat": true,
+   "heat_auto": false,
+   "heat_covers": [],
+   "hours": 12,
+   "on": true
+  },
+  "warn": {
+   "frost": {
+    "ice": true,
+    "ice_temp": 1,
+    "on": true,
+    "temp": 0
+   },
+   "hail": {
+    "on": true
+   },
+   "heat": {
+    "on": false,
+    "temp": 30,
+    "temp2": 35
+   },
+   "rain": {
+    "mm": 10,
+    "mm3": 25,
+    "on": false
+   },
+   "storm": {
+    "kmh": 60,
+    "kmh3": 90,
+    "on": true
+   },
+   "thunder": {
+    "on": true
+   }
+  },
+  "wet": "",
+  "win": {
+   "on": false,
+   "repeat": true,
+   "warn": [
+    "storm",
+    "thunder",
+    "hail",
+    "rain"
+   ]
+  },
+  "wind": ""
+ }
+}

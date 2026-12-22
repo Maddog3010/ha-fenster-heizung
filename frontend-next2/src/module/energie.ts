@@ -102,7 +102,7 @@ export class SwEnergie extends SwModul {
           return html`<span><i style="background:var(--sw-${f})"></i>${l} <b>${s > 0 ? Math.round(v / s * 100) : 0} %</b></span>`;
         })}<span style="color:var(--sw-leise)">Autarkie: Anteil ohne Netz</span></div></div></sw-karte>` : nothing;
     return html`<sw-modulseite modul="en" symbol="energyMix" titel="Energie" satz=${D.satz} ?einstellungen=${D.admin} ?ohne-titel=${wand} anordnung=${wand ? "wand" : "auto"}
-        @sw-einstellungen=${() => this._los("mdenset")}>
+        @sw-einstellungen=${() => this._los("n2sa0", "en|mdenset")}>
       ${steuerung}
       <sw-bilanz slot="bilanz" .werte=${D.bilanz}></sw-bilanz>
       <sw-karte titel=${D.verlauf ? D.verlauf.titel : "Verlauf"} ?fuellen=${wand}>

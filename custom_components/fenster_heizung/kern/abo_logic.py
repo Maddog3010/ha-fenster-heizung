@@ -14,6 +14,7 @@ from typing import Any
 QUELLEN: dict[str, tuple[str, str, str | None]] = {
     "muell": ("muell", "snapshot", "fenster_heizung_muell"),
     "protokoll": ("kern", "protokoll_stand", None),   # next2 N7: Entscheidungen von heute
+    "profil": ("kern", "profil_stand", None),   # next2 N8: Haus-Profile
 }
 SIGNAL = "fenster_heizung_abo_{}"
 WARTEN = 0.25   # Sekunden: Meldungen innerhalb dieser Zeit werden zu einer zusammengefasst

@@ -16,7 +16,7 @@ from typing import Any
 
 TAGE = 30
 MAX = 2000
-MODULE = ("fh", "ww", "ev")
+MODULE = ("fh", "ww", "ev", "hp")   # hp = Haus-Profile (N8)
 MAX_GRUENDE = 6
 TEXT = 200
 

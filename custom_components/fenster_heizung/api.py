@@ -771,7 +771,7 @@ async def ws_log_undo(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {**r, "haus": _haus_snapshot(hass), "layout": hass.data[DOMAIN].get("layout"), **_general_snapshot(hass), **_modules_snapshot(hass)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/protokoll_get", vol.Optional("modul", default=""): vol.In(["", "fh", "ww", "ev"]), vol.Optional("vor"): int})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/protokoll_get", vol.Optional("modul", default=""): vol.In(["", "fh", "ww", "ev", "hp"]), vol.Optional("vor"): int})
 @callback
 def ws_protokoll_get(hass: HomeAssistant, connection, msg: dict) -> None:
     """next2 N7: Verlauf der Entscheidungen (30 Tage, 100 je Seite). Lesen dürfen alle."""
@@ -796,6 +796,90 @@ async def ws_protokoll_zurueck(hass: HomeAssistant, connection, msg: dict) -> No
         connection.send_error(msg["id"], "nicht_moeglich", str(err))
         return
     connection.send_result(msg["id"], r)
+
+
+# ---- next2 N8: Einstellen in Sätzen, „Immer so“, Haus-Profile
+def _satz_befehl(fn):
+    """Gemeinsamer Rahmen: Dienst holen, Fehlertexte für den Nutzer melden."""
+    async def innen(hass: HomeAssistant, connection, msg: dict) -> None:
+        from .kern.saetze import SatzFehler
+        kern = hass.data.get(DOMAIN, {}).get("kern")
+        if getattr(kern, "saetze", None) is None or kern.profil is None:
+            connection.send_error(msg["id"], "not_ready", "Noch nicht bereit")
+            return
+        _who(connection)
+        try:
+            r = await fn(kern, msg, (getattr(getattr(connection, "user", None), "name", "") or "Benutzer")[:40])
+        except SatzFehler as err:
+            connection.send_error(msg["id"], err.code, str(err))
+            return
+        except EingabeFehler as err:
+            connection.send_error(msg["id"], "invalid_input", str(err))
+            return
+        connection.send_result(msg["id"], r)
+    return innen
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/saetze_get", vol.Required("modul"): str, vol.Optional("werte", default={}): dict})
+@websocket_api.async_response
+async def ws_saetze_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Sätze eines Moduls; mit `werte` als Entwurf (speichert nichts)."""
+    await _satz_befehl(lambda k, m, _w: k.saetze.blatt(m["modul"], m["werte"]))(hass, connection, msg)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/saetze_set", vol.Required("modul"): str, vol.Required("werte"): dict, vol.Optional("basis", default={}): dict})
+@websocket_api.async_response
+async def ws_saetze_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _satz_befehl(lambda k, m, w: k.saetze.setzen(m["modul"], m["werte"], m["basis"], w))(hass, connection, msg)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/saetze_zurueck", vol.Required("nr"): int})
+@websocket_api.async_response
+async def ws_saetze_zurueck(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _satz_befehl(lambda k, m, _w: k.saetze.zurueck(m["nr"]))(hass, connection, msg)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/regeln_get"})
+@websocket_api.async_response
+async def ws_regeln_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    async def lesen(k, _m, _w):
+        return {"regeln": k.saetze.regeln()}
+    await _satz_befehl(lesen)(hass, connection, msg)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/protokoll_immer", vol.Required("nr"): int, vol.Optional("speichern", default=False): bool})
+@websocket_api.async_response
+async def ws_protokoll_immer(hass: HomeAssistant, connection, msg: dict) -> None:
+    """„Immer so“: erst zeigen, was sich ändert, dann mit speichern=True ändern. Nur für zurückgenommene Entscheidungen."""
+    async def tun(k, m, w):
+        e = k.protokoll.p.finde(m["nr"]) if k.protokoll is not None else None
+        return (await k.saetze.immer(e, w, m["speichern"]) if e and e.get("weg") else None) or {"neu": ""}
+    await _satz_befehl(tun)(hass, connection, msg)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/profil_get"})
+@websocket_api.async_response
+async def ws_profil_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    async def lesen(k, _m, _w):
+        return k.profil.snapshot()
+    await _satz_befehl(lesen)(hass, connection, msg)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/profil_set", vol.Required("daten"): dict})
+@websocket_api.async_response
+async def ws_profil_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    async def tun(k, m, w):
+        try:
+            return await k.profil.async_set(m["daten"], w)
+        except (ValueError, TypeError) as err:
+            raise EingabeFehler(str(err) if "Ende" in str(err) or "Profil" in str(err) else "Bitte Beginn und Ende angeben.") from None
+    await _satz_befehl(tun)(hass, connection, msg)
 
 
 def _haus_snapshot(hass: HomeAssistant) -> dict[str, Any] | None:
@@ -3453,6 +3537,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
-        ws_protokoll_get, ws_protokoll_zurueck,
+        ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set,
     ):
         websocket_api.async_register_command(hass, command)

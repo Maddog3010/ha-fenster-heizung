@@ -4,13 +4,20 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n4] - 2026-12-22
 
-Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, und du kannst es zurücknehmen.
+Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, und Einstellungen liest du als Sätze.
 
 ### Neu
 - **Startseite · Heute entschieden:** Eine neue Karte zeigt die letzten Schaltungen von Heizung, Warmwasser und E-Auto. Über „Anpassen“ lässt sie sich verschieben oder ausblenden.
 - **Warum?:** Jede Schaltung nennt ihren Grund und die Bedingungen mit Soll und Ist, zum Beispiel „Überschuss mindestens 2 kW, gerade 2,6 kW“.
 - **Rückgängig:** Administratoren nehmen eine Entscheidung mit einem Tipp zurück. Vorher steht da, was passiert und wie lange es gilt. „Wieder automatisch“ beendet es vorzeitig.
 - **Verlauf:** Alle Entscheidungen der letzten 30 Tage, nach Tagen sortiert und nach Modul gefiltert.
+
+- **Einstellen in Sätzen:** Der Einstellungen-Knopf von Modul 1, 2, 3, 4, 8, 9, 11, 14, 16, 17, 19 und 20 öffnet ein Blatt mit Sätzen, zum Beispiel „Sonst sind es 42 °C“. Ein Tipp auf den Wert ändert ihn, gespeichert wird erst mit „Speichern“. „Alle Felder“ öffnet die bisherigen Einstellungen.
+- **Vorlagen:** Heizung, Warmwasser, E-Auto und Warnungen haben je drei Vorlagen, zum Beispiel Komfort, Ausgewogen und Sparen. Bei der Heizung wählst du, für welche Räume sie gelten.
+- **Fühler wählen:** Zu jedem Fühler stehen aktueller Wert, Verlauf und die Prüfung, ob Name, Einheit und Verlauf passen.
+- **Einstellungen · Haus-Profile:** „Sparen“, „Urlaub“ und „Gäste“ stellen Heizung, Warmwasser und E-Auto zusammen um. Deine Einstellungen bleiben unverändert und gelten danach wieder.
+- **Haus-Profile von selbst (Sponsoren):** „Sparen“, wenn alle weg sind, und „Urlaub“ nach einem Termin im Kalender.
+- **Immer so:** Nach „Rückgängig“ lässt sich die Entscheidung dauerhaft merken. Alle gemerkten Regeln stehen unter Einstellungen › Regeln und lassen sich dort zurücknehmen.
 
 ### Geändert
 - **Modul 1, 2 und 8:** „Heute entschieden“ steht oben in der Seitenspalte. Die bisherige Liste von Modul 8 findest du dort unter „Wallbox-Protokoll“.
@@ -19,11 +26,16 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Handy · Modul 8:** Alle vier Reiter sind sichtbar, „Fahrzeuge“ war abgeschnitten. Der Einstellungen-Knopf steht am Handy jetzt in allen Modulen oben rechts.
 - **Startseite · Akku-Hinweise:** Meldet ein Gerät „Batterie schwach“ und einen Prozentwert, erscheint nur noch ein Hinweis. „Nie melden“ gilt für das ganze Gerät.
 
+- **Räume nach Änderung der Optionen:** Ein Raum blieb danach bis zum Neustart ohne Funktion. Betroffen waren nur Vorabversionen.
+
 ### Für Entwickler
+- Neue Kern-Dienste `kern/saetze.py` und `kern/profil.py`.
 - Neuer Kern-Dienst `kern/protokoll.py`, neue Regel R13 im Modul-Schema und erstmals Tests im echten Home Assistant (`tests/ha`).
 
 ### Hinweise
 - Legionellenschutz, Verbrühschutz, § 14a und Hausanschluss-Schutz lassen sich nicht zurücknehmen.
+- Beim Update ändert sich kein eingestellter Wert. Vorlagen und Profile ändern nie Legionellenschutz, Verbrühschutz, § 14a, Hausanschluss-Schutz oder Melder.
+- Haus-Profile und Sätze ändern nur Administratoren.
 - Elektroheizer, Luftentfeuchter und die Zirkulationspumpe stehen noch nicht im Protokoll.
 - Nur mit Sponsor Max. Update von 2027.1.1n3 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 

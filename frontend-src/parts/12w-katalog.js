@@ -117,7 +117,7 @@
     this._stQ = ""; const [a, k] = e.go;
     if (a === "mdsts") { this._stOpen = true; this._stA = "hs"; this._stS = k || ""; this._modal = null; this._renderModal(); this._render(); return; }
     if (a === "mdstlog") { this._render(); this._stLogOpen(); return; }
-    if (a === "mdsta") { this._stOpen = true; this._stA = k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return; }
+    if (a === "mdsta") { if (k === "rg") this._n2RgD = null; this._stOpen = true; this._stA = k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return; }
     this._render();
     const b = document.createElement("button"); b.dataset.k = k || ""; this._act(a, b);
     if (e.tab && this._modal) { this._modal.tab = e.tab; this._renderModal(); }

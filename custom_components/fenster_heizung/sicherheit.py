@@ -759,7 +759,11 @@ class SicherheitManager:
                 return 0
             self._notes[gap_key] = time.time()
         sent = 0
-        for svc in (n["to"] if to is None else to):
+        ziele = n["to"] if to is None else to
+        profil = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "profil", None)
+        if kind == "alarm" and profil is not None:  # next2 N8: im Urlaub an alle Handys
+            ziele = profil.alarm_an(ziele)
+        for svc in ziele:
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue

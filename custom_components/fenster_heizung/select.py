@@ -22,7 +22,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     store = hass.data.setdefault(DOMAIN, {})
     if store.get(OWNER) in (None, entry.entry_id):  # nur einmal, am ersten Raum
         store[OWNER] = entry.entry_id
-        entry.async_on_unload(lambda: store.pop(OWNER, None) if store.get(OWNER) == entry.entry_id else None)
+
+        def _frei() -> None:
+            """Gibt nichts zurück: Home Assistant startet sonst den Rückgabewert als Aufgabe, und der Raum bleibt halb entladen."""
+            if store.get(OWNER) == entry.entry_id:
+                store.pop(OWNER, None)
+
+        entry.async_on_unload(_frei)
         async_add_entities([AnwesenheitSelect()])
 
 

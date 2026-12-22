@@ -132,6 +132,8 @@
     const AREAS = [
       ["ov", "gauge", "Übersicht", `${done} von ${core.length} eingerichtet${nWarn ? " · " + nWarn + (nWarn === 1 ? " Hinweis" : " Hinweise") : ""}`, nWarn ? `<em class="sxc wa">${nWarn}</em>` : "", "Allgemein", "#60a5fa"],
       ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
+      ["pf", "schedule", "Haus-Profile", "Sparen, Urlaub, Gäste", this._n2PfD && this._n2PfD.aktiv ? `<em class="sxc ok">${esc(this.constructor.N2PF[this._n2PfD.aktiv][1])}</em>` : "", "Allgemein", "#34d399"],
+      ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Addons, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad || adE ? `<em class="sxc wa">${mwBad + adE}</em>` : adU ? `<em class="sxc ok">${adU} Update${adU === 1 ? "" : "s"}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
@@ -159,6 +161,7 @@
           ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`;
       },
       hs: () => this._hsPage(row, card, lv),
+      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
       lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,

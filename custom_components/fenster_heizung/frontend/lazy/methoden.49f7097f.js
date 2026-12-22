@@ -3897,6 +3897,24 @@ CSS_N2H = `
 .n2pea{display:grid;gap:8px;margin-bottom:10px}.n2pea button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:var(--sw-flaeche2);border:1px solid var(--sw-linie);font:600 14px var(--sw-schrift-familie);color:var(--sw-text)}
 .n2pec{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 6px}.n2pec button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--sw-linie2);font:600 13px var(--sw-schrift-familie);color:var(--sw-leise)}.n2pec .on{background:var(--sw-akzent);color:var(--sw-auf-akzent);border-color:var(--sw-akzent)}
 .n2pet>summary{cursor:pointer;list-style:none;padding:14px 16px;border-radius:16px;background:var(--sw-flaeche1);border:1px solid var(--sw-linie);font:600 14.5px var(--sw-schrift-familie);color:var(--sw-text)}.n2pet>summary::-webkit-details-marker{display:none}.n2pet>summary::after{content:"▾";float:right;color:var(--sw-leise);margin-top:-18px}.n2pet[open]>summary::after{content:"▴"}.n2pet>summary small{display:block;font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise)}.n2pet .evwhy{margin-top:10px}
+/* next2 N8: Sätze, Fühler, Haus-Profile */
+.n2sav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:2px 0 14px}.n2sav>button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--sw-linie2);border-radius:14px;padding:12px 8px;text-align:center;background:var(--sw-flaeche2);color:var(--sw-text)}
+.n2sav>.on{border:2px solid var(--sw-akzent);background:color-mix(in srgb,var(--sw-akzent) 14%,var(--sw-flaeche2));padding:11px 7px}.n2sav svg{display:block;margin:0 auto 5px}.n2sav b{display:block;font:600 14px/1.25 var(--sw-schrift-familie)}.n2sav small{display:block;font:500 12px/1.3 var(--sw-schrift-familie);color:var(--sw-leise);margin-top:2px}
+.n2sat{border:1px solid var(--sw-linie);border-radius:16px;background:var(--sw-flaeche2);padding:8px 16px;font:500 15.5px/2.15 var(--sw-schrift-familie);color:var(--sw-text)}.n2sat p{margin:0;padding:3px 0}.n2sat p:not(:first-child){border-top:1px solid var(--sw-linie)}.n2sat p>small{display:block;font:600 12px/1.3 var(--sw-schrift-familie);color:var(--sw-leise);padding-top:6px}.n2sat p>b{font-weight:600}
+.n2sau{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;line-height:1.35;color:var(--sw-akzent);background:color-mix(in srgb,var(--sw-akzent) 14%,transparent);border-radius:9px;padding:4px 9px;max-width:100%;overflow-wrap:anywhere}.n2sau:hover,.n2sau.auf{background:color-mix(in srgb,var(--sw-akzent) 26%,transparent)}.n2sau.neu{color:var(--sw-warnung);background:color-mix(in srgb,var(--sw-warnung) 16%,transparent)}
+:host([hell]) .n2sau{color:#0f766e}:host([hell]) .n2sau.neu{color:#9a3412}
+.n2satat{all:unset;box-sizing:border-box;cursor:pointer;min-width:30px;height:30px;line-height:28px;text-align:center;margin-left:6px;padding:0 9px;border:1px solid var(--sw-linie2);border-radius:9px;font:600 13px/28px var(--sw-schrift-familie);color:var(--sw-leise)}
+.n2sae{display:flex;gap:8px;padding:4px 0 12px;align-items:center;line-height:1.3}.n2sae.w{flex-wrap:wrap}.n2sae button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;border:1px solid var(--sw-linie2);background:var(--sw-flaeche1);font:600 14px/1.3 var(--sw-schrift-familie)}.n2sae button.on{background:var(--sw-akzent);border-color:var(--sw-akzent);color:var(--sw-auf-akzent)}.n2sae button:disabled{opacity:.4;cursor:default}
+.n2sae.z>button{width:52px;justify-content:center;font-size:22px;padding:0}.n2sae label{display:flex;align-items:center;gap:6px;font:600 15px var(--sw-schrift-familie)}.n2sae input,.n2saq,.n2pfs input,.n2pfs select,.n2per select{box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--sw-linie2);background:var(--sw-flaeche1);color:var(--sw-text);font:600 16px var(--sw-schrift-familie);padding:0 12px;color-scheme:dark light}.n2sae input[type=number]{width:92px;text-align:center}.n2saq{width:100%;margin-bottom:12px}
+.n2sar{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:52px;padding:8px 0;color:var(--sw-text)}.n2sar+.n2sar{border-top:1px solid var(--sw-linie)}.n2sar i{width:22px;height:22px;border-radius:7px;border:2px solid var(--sw-linie2);display:grid;place-items:center;font:800 13px Roboto,Arial,sans-serif;font-style:normal}.n2sar[aria-checked=true] i,.n2sar.on i{background:var(--sw-akzent);border-color:var(--sw-akzent);color:var(--sw-auf-akzent)}.n2sar b{display:block;font:600 14px/1.3 var(--sw-schrift-familie);overflow-wrap:anywhere}.n2sar small{font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise);overflow-wrap:anywhere}.n2sar em{font:600 13px var(--sw-schrift-familie);font-style:normal}
+.n2sak{padding:12px 14px}.n2sak svg{display:block;width:100%}.n2sak .f{fill:rgba(251,146,60,.16)}.n2sak .n{fill:none;stroke:#fb923c;stroke-width:3;stroke-linejoin:round}.n2sak .a{fill:none;stroke:#7dd3fc;stroke-width:2;stroke-dasharray:6 4}:host([hell]) .n2sak .a{stroke:#0369a1}.n2sak text{font:500 11px Roboto,Arial,sans-serif;fill:var(--sw-leise)}.n2sak p{margin:8px 0 0;font:500 13.5px/1.45 var(--sw-schrift-familie)}
+.n2sal{display:flex;gap:16px;font:500 12.5px var(--sw-schrift-familie);color:var(--sw-leise);margin-top:4px}.n2sal span{display:flex;align-items:center;gap:6px}.n2sal i{width:18px;height:3px;border-radius:2px;background:#fb923c}.n2sal i.a{background:repeating-linear-gradient(90deg,#7dd3fc 0 5px,transparent 5px 8px)}
+.n2saf{display:flex;gap:10px;align-items:center}.n2saf .lnk{flex:none;margin-right:auto;min-height:44px}.n2saf .n2pek{flex:0 1 auto;min-width:104px;padding:0 16px}
+.n2sakf{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;border:1px solid var(--sw-linie2);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--sw-flaeche2);color:var(--sw-text)}.n2sakf.on{border:2px solid var(--sw-akzent);padding:11px 13px}.n2sakf .o{display:flex;justify-content:space-between;gap:12px;font:600 14.5px/1.3 var(--sw-schrift-familie)}.n2sakf .o b{font-weight:600;overflow-wrap:anywhere}.n2sakf .o b:last-child{white-space:nowrap}.n2sakf>small{font:500 12px var(--sw-schrift-familie);color:var(--sw-leise);overflow-wrap:anywhere}.n2sakf .v{display:block;margin:6px 0}.n2sakf .v svg{width:100%;height:34px}.n2sakf .v .l{fill:none;stroke:var(--sw-akzent);stroke-width:1.8;vector-effect:non-scaling-stroke}.n2sakf .v .a{fill:color-mix(in srgb,var(--sw-akzent) 14%,transparent)}.n2sakf .v .d{display:none}
+.n2sakf .c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.n2sakf .c span{padding:4px 10px;border-radius:99px;font:600 12px var(--sw-schrift-familie)}.n2sakf .ja{color:var(--sw-gut);background:color-mix(in srgb,var(--sw-gut) 14%,transparent)}.n2sakf .no{color:var(--sw-warnung);background:color-mix(in srgb,var(--sw-warnung) 15%,transparent)}:host([hell]) .n2sakf .ja{color:#047857}:host([hell]) .n2sakf .no{color:#9a3412}.n2saaf{display:flex;justify-content:space-between;gap:12px;padding:4px 2px}
+.n2pfk{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.n2pfk>button{padding:16px 10px}.n2pfk>.on{padding:15px 9px}.n2pfk i{display:inline-block;margin-top:9px;padding:4px 10px;border-radius:99px;font:600 12px var(--sw-schrift-familie);font-style:normal;color:var(--sw-gut);background:color-mix(in srgb,var(--sw-gut) 14%,transparent)}:host([hell]) .n2pfk i{color:#047857}@media(max-width:760px){.n2pfk{grid-template-columns:1fr 1fr}}
+.n2pfq{display:grid;grid-template-columns:32px 130px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;font:500 14px/1.4 var(--sw-schrift-familie)}.n2pfq+.n2pfq{border-top:1px solid var(--sw-linie)}.n2pfq b{font-weight:600}@media(max-width:560px){.n2pfq{grid-template-columns:32px minmax(0,1fr);gap:0 12px}.n2pfq span:first-child{grid-row:1/3}.n2pfq span:last-child{grid-column:2;color:var(--sw-leise)}}
+.n2pfi{padding:4px 16px 16px}.n2pfz{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.n2pfs{display:grid;gap:5px;flex:1 1 180px;font:600 12.5px var(--sw-schrift-familie);color:var(--sw-leise)}.n2per select{font-size:14px;max-width:180px}.n2hero .ch button.c{font-family:inherit;cursor:pointer}.stcard .n2per b{font-size:14.5px}
 /* N7: Reiter vom E-Auto am Handy – vier gleich breite Felder, Symbol über Text */
 @media(max-width:640px){.n2ev [slot=steuerung]{width:100%}.n2ev .evtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0;overflow:visible}
 .n2ev .evtabs button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:7px 2px;border-radius:14px;font-size:.76rem}}
@@ -3914,7 +3932,7 @@ CSS_N2H = `
 //@@TEIL@@
 (function (C) {
   const L = class {
-  disconnectedCallback() { if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  disconnectedCallback() { if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   /* Gleicher Aufbau, neue Zahlen (Konzept K3): Werte, Linienstärken und Füllstände ins behaltene Element übernehmen,
      damit laufende Animationen nicht neu starten. Nur für Elemente mit data-ks. false = Aufbau anders, dann ersetzen. */
   _kkSync(o, n) {
@@ -3978,7 +3996,7 @@ CSS_N2H = `
     const mods = list.filter((m) => !w.length || passt(`${m.name} ${m.short} ${m.start ? "start heute startseite" : "modul " + m.n} ${m.tag || ""}`))
       .sort((a, b) => (w.length ? nah(a) - nah(b) : 0))
       .map((m) => ({ text: m.start ? "Heute" : m.name, unter: m.start ? "Startseite" : `Modul ${m.n}`, symbol: m.start ? gx("house", "home") : msym(m), act: "mdgo", k: m.id, seite: true }));
-    const S = [["Einstellungen", "einstellungen alle bereiche", "mdst", "tune", "sliders", adm], ["Store", "store integrationen dienste", "igopen", "store", "puzzle", adm], ["Labs", "labs experimentell", "labopen", "labs", "flask", adm],
+    const S = [["Einstellungen", "einstellungen alle bereiche", "mdst", "tune", "sliders", adm], ["Haus-Profile", "profil sparen urlaub gäste gaeste normal", "n2pfgo", "house", "home", adm], ["Store", "store integrationen dienste", "igopen", "store", "puzzle", adm], ["Labs", "labs experimentell", "labopen", "labs", "flask", adm],
       ["Sponsor-Lounge", "sponsor lounge max", "spnopen", "crown", "heart", true], ["Alle Module", "alle module übersicht", "mdrall", "modules", "puzzle", true], ["Tablet-Modus", "tablet wand vollbild kiosk", "tmopen", "tablet", "tablet", true]];
     const seiten = S.filter((x) => x[5] && (!w.length || passt(x[0] + " " + x[1]))).map(([t, , act, g, fb]) => ({ text: t, unter: "Seite", symbol: gx(g, fb), act, k: "", seite: act !== "tmopen" }));
     let BF = []; try { BF = this._n2Befehle(); } catch (_) { BF = []; }
@@ -4013,6 +4031,9 @@ CSS_N2H = `
     catch (e) { el.daten = { ...basis, zeilen: [], fehler: "Vorschau nicht möglich: " + ((e && e.message) || e), gesperrt: false }; }
   }
   _n2ZAct(a, k) {
+    if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
+    if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
+    if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
     if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
     if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
@@ -8845,6 +8866,8 @@ CSS_N2H = `
     const AREAS = [
       ["ov", "gauge", "Übersicht", `${done} von ${core.length} eingerichtet${nWarn ? " · " + nWarn + (nWarn === 1 ? " Hinweis" : " Hinweise") : ""}`, nWarn ? `<em class="sxc wa">${nWarn}</em>` : "", "Allgemein", "#60a5fa"],
       ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
+      ["pf", "schedule", "Haus-Profile", "Sparen, Urlaub, Gäste", this._n2PfD && this._n2PfD.aktiv ? `<em class="sxc ok">${esc(this.constructor.N2PF[this._n2PfD.aktiv][1])}</em>` : "", "Allgemein", "#34d399"],
+      ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Addons, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad || adE ? `<em class="sxc wa">${mwBad + adE}</em>` : adU ? `<em class="sxc ok">${adU} Update${adU === 1 ? "" : "s"}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
@@ -8872,6 +8895,7 @@ CSS_N2H = `
           ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`;
       },
       hs: () => this._hsPage(row, card, lv),
+      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
       lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
@@ -9396,14 +9420,6 @@ CSS_N2H = `
         steps: [Z, "Heizkörper-Einbau mit dem mitgelieferten Adapter, danach Anpassungslauf abwarten", T3], note: "" },
     };
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _hsOf(eid) {
     const H = this._hass, e = (H.entities || {})[eid]; if (!e) return null;
     const pl = String(e.platform || "").toLowerCase(), dev = e.device_id && H.devices ? H.devices[e.device_id] : null, man = String((dev && dev.manufacturer) || "").toLowerCase(), mod = String((dev && dev.model) || "").toLowerCase();
@@ -9461,6 +9477,14 @@ CSS_N2H = `
     out.forEach((x) => { x.tag = x.src === "Community" ? "Inoffiziell" : x.conn === "Cloud" ? "Konto nötig" : "In HA einrichten"; });
     return out;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _stoTodo() {
     if (!this._hass || !this._admin()) return 0;
     if (this._stoT && Date.now() - this._stoT.ts < 4000) return this._stoT.n;
@@ -14409,14 +14433,6 @@ CSS_N2H = `
     if (nurKopf) return `<div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>`;
     return `<div class="lsec">${ic("modules", 15)}Module mit diesen Quellen</div><div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>${rows.join("")}`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _n2EsLive() {
     if (!this._n2EsT) this._n2EsT = setInterval(() => this._n2EsTick(), 3000);
     const chk = this._enCheck();
@@ -14543,6 +14559,10 @@ CSS_N2H = `
   _n2PeZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2peb"); this._n2PeB = null; if (b) { b.offen = false; } }
   _n2PeWarum(B) {
     const e = this._n2PeFinde(B.id); if (!e) return ["Warum?", `<div class="n2leer">Dieser Eintrag ist nicht mehr da.</div>`, ""];
+    if (B.immerAuf && B.immer) return ["Immer so?", `<p class="n2pes">Du hast „${esc(e.titel)}“ zurückgenommen. Soll das künftig immer so sein?</p>
+      <h4>Das ändert sich dauerhaft</h4><div class="n2sat"><p><b>${this._n2PeTxt(B.immer.neu)}</b></p></div><h4>Bisher</h4><div class="n2sat"><p>${this._n2PeTxt(B.immer.bisher)}</p></div>
+      <div class="n2peh"><b aria-hidden="true">i</b><span>Das ist die normale Einstellung des Moduls. Unter Einstellungen › Regeln nimmst du sie mit einem Tipp zurück.</span></div>${B.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(B.fehler)}</span></div>` : ""}`,
+      `<div class="n2pekn"><button class="n2pek" data-act="n2pein">Nur dieses Mal</button><button class="n2pek h" data-act="n2peis" data-k="${e.id}" ${B.busy ? "disabled" : ""}>Immer so</button></div>`];
     const adm = this._admin(), min = Math.max(0, Math.round((Date.now() / 1000 - e.t) / 60)), seit = min < 60 ? `${min} Min.` : min < 1440 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${Math.floor(min / 1440)} ${min < 2880 ? "Tag" : "Tagen"}`;
     const geht = e.geht && !(e.bis && Date.now() / 1000 >= e.bis), heute = new Date(e.t * 1000).toDateString() === new Date().toDateString();
     const wann = `${heute ? "" : new Date(e.t * 1000).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", "}${this._n2PeUhr(e.t)} Uhr`;
@@ -14560,12 +14580,22 @@ CSS_N2H = `
     const kn = [];
     if (anders.length) kn.push(`<button class="n2pek" data-act="n2peo" aria-expanded="${!!B.anders}">Jetzt anders ${B.anders ? "▴" : "▾"}</button>`);
     if (adm && geht) kn.push(`<button class="n2pek h" data-act="n2per" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Rückgängig"}</button>`);
+    if (adm && e.weg && B.immer === undefined) { B.immer = null; this._hass.callWS({ type: "fenster_heizung/protokoll_immer", nr: e.id }).then((r) => { if (r && r.neu) { B.immer = r; this._n2PeNeu(); } }).catch(() => { /* ohne „Immer so“ */ }); }
+    if (adm && e.weg && B.immer) kn.push(`<button class="n2pek" data-act="n2peia">Immer so …</button>`);
     if (adm && e.weg && e.haelt) kn.push(`<button class="n2pek h" data-act="n2peu" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Wieder automatisch"}</button>`);
     return [e.frage || e.titel, `${B.von != null ? `<button class="lnk n2pez0" data-act="n2pev" data-k="${esc(B.von)}">‹ Verlauf</button>` : ""}<p class="n2pes">${esc(e.satz || e.unter)}</p>
       ${g ? `<h4>${e.gruende.some((x) => x.soll) ? "Was dafür nötig war" : "Auf einen Blick"}</h4><div class="n2peg">${g}</div>` : ""}
       <h4>${e.gilt && !e.weg ? "Bisher" : "Wann"}</h4><div class="n2peg"><div class="n2per o"><span><b>${esc(e.titel)}</b><small>${esc(e.unter || "")}${e.n > 1 ? ` · ${e.n}-mal angepasst` : ""}</small></span><em>${e.gilt && !e.weg ? `seit ${seit}` : wann}</em></div></div>${hinweis}`,
       kn.length ? `${liste}<div class="n2pekn">${kn.join("")}</div>` : ""];
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* „Jetzt anders“: vorhandene Befehle des Moduls */
   _n2PeAnders(m) {
     let B = []; try { B = this._n2Befehle(); } catch (_) { return []; }
@@ -14573,7 +14603,7 @@ CSS_N2H = `
     return (m === "ww" ? ["ww_jetzt"] : m === "ev" ? ["ev_voll", "ev_sonne"] : []).filter((id) => B.some((c) => c.id === id)).map((id) => ({ id, t: T[id] }));
   }
   _n2PeVerlauf(B) {
-    const V = this._n2PeV || {}, mods = Object.entries(this.constructor.N2PE).filter(([k]) => this._mdList().some((m) => m.id === k));
+    const V = this._n2PeV || {}, mods = Object.entries(this.constructor.N2PE).filter(([k]) => k === "hp" || this._mdList().some((m) => m.id === k));
     const chips = `<div class="n2pec" role="group" aria-label="Filter">${[["", ["", "Alle"]], ...mods].map(([k, x]) => `<button class="${B.m === k ? "on" : ""}" data-act="n2pev" data-k="${k}" aria-pressed="${B.m === k}">${x[1]}</button>`).join("")}</div>`;
     if (V.fehler) return `${chips}<div class="n2leer">Der Verlauf ist gerade nicht verfügbar: ${esc(V.fehler)}</div>`;
     if (V.m !== B.m || !V.liste) return `${chips}<div class="n2leer">Wird geladen …</div>`;
@@ -14595,6 +14625,13 @@ CSS_N2H = `
     if (a === "n2pev") { this._n2PeB = { art: "verlauf", m: k || "" }; if (!this._n2PeV || this._n2PeV.m !== (k || "") || !B) this._n2PeHole(k || ""); this._n2PeNeu(); return true; }
     if (a === "n2pem") { const L = (this._n2PeV || {}).liste || []; if (L.length) this._n2PeHole(B.m, L[L.length - 1].id); return true; }
     if (a === "n2peo") { B.anders = !B.anders; this._n2PeNeu(); return true; }
+    if (a === "n2peia" || a === "n2pein") { B.immerAuf = a === "n2peia"; B.fehler = ""; this._n2PeNeu(); return true; }
+    if (a === "n2peis") {
+      if (B.busy) return true; B.busy = true; this._n2PeNeu();
+      this._hass.callWS({ type: "fenster_heizung/protokoll_immer", nr: +k, speichern: true }).then((r) => { this._n2PeZu(); this._n2SaFrisch(r.modul); this._n2RgD = null; this._n2SaMeldung("Gemerkt: " + r.neu); })
+        .catch((x) => { B.busy = false; B.fehler = (x && x.message) || "Das hat nicht geklappt."; this._n2PeNeu(); });
+      return true;
+    }
     if (a === "n2peb") { this._n2PeZu(); this._n2Befehl(k); return true; }
     if (a === "n2pet") { setTimeout(() => { this._n2PeT = !this._n2PeT; this._render(); }, 0); return true; }
     if (a === "n2per" || a === "n2peu") {
@@ -14607,6 +14644,172 @@ CSS_N2H = `
         const rm = globalThis.swNext2 && globalThis.swNext2.rueckmeldung; if (rm) rm(r.text, { art: "gut" }, this.shadowRoot); else this._toast(r.text);
       }).catch((x) => { B.busy = false; B.fehler = (x && x.message) || "Das hat nicht geklappt."; this._n2PeNeu(); });
       return true;
+    }
+    return false;
+  }
+  _n2SaAlle() { const S = this._n2Sa; if (!S) return; this._n2SaZu(); const b = document.createElement("button"); Object.assign(b.dataset, S.el); this._act(S.act, b); }
+  _n2SaHole() {
+    const S = this._n2Sa; if (!S) return; const nr = ++S.nr;
+    this._hass.callWS({ type: "fenster_heizung/saetze_get", modul: S.modul, werte: S.w }).then((b) => {
+      if (this._n2Sa !== S || nr !== S.nr) return;
+      if (!S.b) b.saetze.forEach((s) => s.teile.forEach((t) => { if (t.p) S.start[t.p] = t.v; }));
+      S.b = b; S.fehler = ""; this._n2SaNeu();
+    }).catch((x) => { if (this._n2Sa !== S) return; if (!S.b) { this._n2SaAlle(); return; } S.fehler = (x && x.message) || "Keine Verbindung"; this._n2SaNeu(); });
+  }
+  _n2SaBlatt() {
+    const r = this.shadowRoot; let b = r.querySelector("sw-blatt.n2sab");
+    if (!b) {
+      b = document.createElement("sw-blatt"); b.className = "n2sab n2peb"; b.breite = 560; r.append(b);
+      b.addEventListener("sw-schliessen", () => { this._n2Sa = null; });
+      b.addEventListener("change", (e) => { const i = e.target; if (!i.dataset || !i.dataset.sap) return; if (i.type === "time") { if (i.value) this._n2SaSetze({ [i.dataset.sap]: i.value }); } else if (i.value !== "" && isFinite(+i.value)) this._n2SaSetze({ [i.dataset.sap]: +i.value }); });
+      b.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.saq != null) { this._n2Sa.q = e.target.value; const l = b.querySelector(".n2safl"); if (l) l.innerHTML = this._n2SaFListe(); } });
+    }
+    return b;
+  }
+  _n2SaZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2sab"); this._n2Sa = null; if (b) b.offen = false; }
+  /* Entwurf ändern: Eine ganze Liste ersetzt die einzelnen Werte darin */
+  _n2SaSetze(W) {
+    const S = this._n2Sa; if (!S) return;
+    Object.entries(W).forEach(([p, v]) => { if (Array.isArray(v)) Object.keys(S.w).forEach((k) => { if (k.startsWith(p + ".")) delete S.w[k]; }); S.w[p] = v; });
+    Object.keys(S.w).forEach((p) => { if (p in S.start && JSON.stringify(S.start[p]) === JSON.stringify(S.w[p]) && !Object.keys(S.w).some((k) => k !== p && p.startsWith(k + "."))) delete S.w[p]; });
+    this._n2SaHole();
+  }
+  _n2SaFeld(p) { const S = this._n2Sa; for (const s of (S.b && S.b.saetze) || []) for (const t of s.teile) if (t.p === p) return t; return null; }
+  _n2SaTeil(t, i) {
+    if (typeof t === "string") return this._n2PeTxt(t);
+    if (t.tat) { const weg = /entfernen/.test(t.tat), neu = /dazu/.test(t.tat); return `<button class="n2satat" data-act="n2sat" data-k="${esc(JSON.stringify(t.werte))}" ${weg || neu ? `aria-label="${esc(t.tat)}" title="${esc(t.tat)}"` : ""}>${weg ? "✕" : neu ? "+" : esc(t.tat)}</button>`; }
+    const S = this._n2Sa, tx = t.art === "fuehler" ? (t.v ? this._wzName(t.v) : "noch nicht gewählt") : t.t;
+    return `<button class="n2sau${t.neu ? " neu" : ""}${S.feld === t.p ? " auf" : ""}" data-act="n2saf" data-k="${esc(t.p)}" aria-expanded="${S.feld === t.p}">${esc(tx)}</button>`;
+  }
+  /* Eingabe unter dem Satz – genau für das angetippte Feld */
+  _n2SaEingabe(t) {
+    const p = esc(t.p);
+    if (t.art === "zeit") return `<div class="n2sae"><input type="time" step="300" value="${esc(String(t.v).padStart(5, "0"))}" data-sap="${p}" aria-label="Uhrzeit"></div>`;
+    if (t.art === "wahl") return `<div class="n2sae w" role="radiogroup">${t.opt.map(([v, x]) => `<button role="radio" aria-checked="${v === t.v}" class="${v === t.v ? "on" : ""}" data-act="n2saw" data-k="${esc(JSON.stringify([t.p, v]))}">${esc(x)}</button>`).join("")}</div>`;
+    if (t.art === "zahl") { const v = +t.v || 0, st = t.step || 1, r = (x) => Math.round(Math.min(t.max, Math.max(t.min, x)) * 100) / 100;
+      return `<div class="n2sae z"><button data-act="n2saw" data-k="${esc(JSON.stringify([t.p, r(v - st)]))}" aria-label="weniger" ${v <= t.min ? "disabled" : ""}>−</button><label><input type="number" inputmode="decimal" min="${t.min}" max="${t.max}" step="${st}" value="${v}" data-sap="${p}" aria-label="Wert"><span>${esc(t.einheit || "")}</span></label><button data-act="n2saw" data-k="${esc(JSON.stringify([t.p, r(v + st)]))}" aria-label="mehr" ${v >= t.max ? "disabled" : ""}>+</button></div>`; }
+    return "";
+  }
+  _n2SaKurve(F) {
+    if (!F || !F.neu || !F.neu.length) return F && F.text ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${this._n2PeTxt(F.text)}</span></div>` : "";
+    const alle = [...F.alt, ...F.neu].map((x) => x[1]), lo = Math.min(...alle) - 1, hi = Math.max(...alle) + 1, Y = (t) => 74 - (t - lo) / Math.max(1, hi - lo) * 62, X = (m) => m / 1440 * 480;
+    const pfad = (S) => { let d = ""; S.forEach(([m, t], i) => { d += `${i ? "H" + X(m).toFixed(1) + "V" : "M0 "}${Y(t).toFixed(1)}`; }); return d + "H480"; }, anders = JSON.stringify(F.alt) !== JSON.stringify(F.neu);
+    return `<h4>So sieht der Tag damit aus</h4><div class="n2peg n2sak"><svg viewBox="0 0 480 94" role="img" aria-label="Soll-Temperatur über den Tag"><path d="${pfad(F.neu)}V78H0Z" class="f"/>${anders && F.alt.length ? `<path d="${pfad(F.alt)}" class="a"/>` : ""}<path d="${pfad(F.neu)}" class="n"/><g>${[0, 6, 12, 18, 24].map((h) => `<text x="${Math.min(466, h * 20)}" y="92">${h}</text>`).join("")}</g></svg>${anders && F.alt.length ? `<div class="n2sal"><span><i></i>neu</span><span><i class="a"></i>bisher</span></div>` : ""}${F.text ? `<p>${this._n2PeTxt(F.text)}</p>` : ""}</div>`;
+  }
+  _n2SaNeu() {
+    const S = this._n2Sa, B = S && S.b; if (!B) return;
+    const bl = this._n2SaBlatt(); let titel = B.titel, h, fuss;
+    if (S.fuehler) { const t = this._n2SaFeld(S.fuehler), rolle = this._n2SaRolle(t); titel = rolle.t; h = `<button class="lnk n2pez0" data-act="n2safz">‹ Zurück zu den Sätzen</button><div class="n2safl">${this._n2SaFListe()}</div>`; fuss = ""; }
+    else {
+      const satz = (s) => { const auf = s.teile.find((t) => t.p && t.p === S.feld && t.art !== "fuehler"); return `<p>${s.kopf ? `<small>${esc(s.kopf)}</small>` : ""}${s.teile.map((t) => this._n2SaTeil(t)).join("")}</p>${auf ? this._n2SaEingabe(auf) : ""}`; };
+      const vl = B.vorlagen.length ? `<div class="n2sav" role="group" aria-label="Vorlagen">${B.vorlagen.map((v) => `<button class="${v.an ? "on" : ""}" aria-pressed="${v.an}" data-act="n2sat" data-k="${esc(JSON.stringify(v.werte))}">${this._gx(v.symbol, 30) || ""}<b>${esc(v.name)}</b><small>${esc(v.unter)}</small></button>`).join("")}</div>` : "";
+      const rm = B.raeume ? `<h4>Gilt für</h4><div class="n2peg">${B.raeume.map((r) => `<button class="n2sar" role="checkbox" aria-checked="${r.an}" data-act="n2sar" data-k="${esc(r.id)}"><i aria-hidden="true">${r.an ? "✓" : ""}</i><span><b>${esc(r.name)}</b><small>${this._n2PeTxt(r.unter)}</small></span></button>`).join("") || `<div class="n2leer">Noch keine Räume.</div>`}</div>` : "";
+      const feh = [...B.fehler, S.fehler].filter(Boolean).map((x) => `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(x)}</span></div>`).join("");
+      const z = B.zuletzt, zl = z && !B.geaendert ? `<h4>Zuletzt geändert</h4><div class="n2peg"><div class="n2per o"><span><b>${this._n2PeTxt(z.text || "Einstellungen")}</b><small>${esc(z.wer)}, ${new Date(z.t * 1000).toLocaleString("de-DE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></span><button class="lnk" data-act="n2sax" data-k="${z.id}">Rückgängig</button></div></div>` : "";
+      h = `${vl}<div class="n2sat">${B.saetze.map(satz).join("")}</div>${feh}${rm}${this._n2SaKurve(B.folgen)}${zl}`;
+      const n = B.anzahl, knopf = S.busy ? "Einen Moment …" : S.modul === "fh" && n ? `${n} ${n === 1 ? "Raum" : "Räume"} ändern` : "Speichern";
+      fuss = `<button class="lnk" data-act="n2saa">Alle Felder ›</button>${B.geaendert ? `<button class="n2pek" data-act="n2sav0">Verwerfen</button>` : ""}<button class="n2pek h" data-act="n2sas" ${B.geaendert && !B.fehler.length && !S.busy ? "" : "disabled"}>${knopf}</button>`;
+    }
+    bl.titel = titel; const html = h + (fuss ? `<div slot="fuss" class="n2pef n2saf">${fuss}</div>` : ""); if (bl._html !== html) { bl.innerHTML = html; bl._html = html; }
+    if (!bl.offen) bl.offen = true;
+  }
+  /* ---- Fühler wählen: höchstens drei Vorschläge mit Prüfung, dahinter alle passenden */
+  _n2SaRolle(t) { return this.constructor.N2SA_F[t.rolle] || this.constructor.N2_SV[t.rolle] || { t: "Fühler", unit: /./, name: /./, not: /^$/ }; }
+  _n2SaKand() {
+    const S = this._n2Sa, t = this._n2SaFeld(S.fuehler), R = this._n2SaRolle(t), st = this._hass.states;
+    return Object.keys(st).filter((e) => t.domains.includes(e.split(".")[0]) && R.unit.test((st[e].attributes || {}).unit_of_measurement || "")).map((e) => { const n = `${this._wzName(e)} ${e}`, nm = R.name.test(n), no = R.not.test(n); return { e, nm, no, p: (nm ? 2 : 0) - (no ? 3 : 0) + (e === t.v ? 9 : 0) }; }).sort((a, b) => b.p - a.p || this._wzName(a.e).localeCompare(this._wzName(b.e), "de"));
+  }
+  _n2SaVerlauf(ids) {
+    const H = this._n2SaH || (this._n2SaH = {}), neu = ids.filter((e) => !(e in H)); if (!neu.length) return; neu.forEach((e) => { H[e] = null; });
+    this._hass.callWS({ type: "history/history_during_period", start_time: new Date(Date.now() - 864e5).toISOString(), entity_ids: neu, minimal_response: true, no_attributes: true, significant_changes_only: false })
+      .then((r) => { neu.forEach((e) => { H[e] = ((r || {})[e] || []).map((x) => [(x.lu || x.lc || 0) * 1000, parseFloat(x.s)]).filter((x) => isFinite(x[1])); }); if (this._n2Sa && this._n2Sa.fuehler) { const l = this.shadowRoot.querySelector("sw-blatt.n2sab .n2safl"); if (l) l.innerHTML = this._n2SaFListe(); } }).catch(() => { /* ohne Verlauf */ });
+  }
+  /* Schwankt der Wert zu schnell für einen Speicher? Zählt Richtungswechsel von mehr als 5 Grad in 24 Stunden */
+  _n2SaSchnell(V) { if (!V || V.length < 6) return null; let n = 0, ext = V[0][1], dir = 0; V.forEach(([, v]) => { if (dir >= 0 && v < ext - 5) { n += dir ? 1 : 0; dir = -1; ext = v; } else if (dir <= 0 && v > ext + 5) { n += dir ? 1 : 0; dir = 1; ext = v; } else if ((dir >= 0 && v > ext) || (dir < 0 && v < ext)) ext = v; }); return n > 8; }
+  _n2SaFListe() {
+    const S = this._n2Sa, t = this._n2SaFeld(S.fuehler), R = this._n2SaRolle(t), K = this._n2SaKand(), st = this._hass.states, q = (S.q || "").toLowerCase(), H = this._n2SaH || {};
+    const top = S.alle ? [] : K.slice(0, 3); if (top.length) this._n2SaVerlauf(top.map((x) => x.e));
+    const wert = (e) => { const s = st[e]; return s ? `${isFinite(parseFloat(s.state)) ? num(parseFloat(s.state), 1) : esc(s.state)} ${esc((s.attributes || {}).unit_of_measurement || "")}` : "–"; };
+    const ch = (ok, x) => `<span class="${ok ? "ja" : "no"}">${ok ? "✓" : "!"} ${x}</span>`;
+    const karte = (x) => { const V = H[x.e], sch = R.v ? this._n2SaSchnell(V) : null, al = st[x.e] ? (Date.now() - new Date(st[x.e].last_updated || 0).getTime()) / 36e5 : 99;
+      return `<button class="n2sakf${x.e === t.v ? " on" : ""}" data-act="n2saw" data-k="${esc(JSON.stringify([t.p, x.e]))}"><span class="o"><b>${esc(this._wzName(x.e))}</b><b>${wert(x.e)}</b></span><small>${esc(x.e)}</small>${V && V.length > 2 ? `<span class="v" aria-hidden="true">${this._hzSpark(V.filter((_, i) => i % Math.ceil(V.length / 80) === 0).map((y) => y[1]), 300, 34)}</span>` : ""}<span class="c">${ch(x.nm && !x.no, x.nm && !x.no ? "Name passt" : "Name klingt anders")}${ch(true, "Einheit passt")}${sch == null ? "" : ch(!sch, sch ? "schwankt zu schnell" : "Verlauf wie ein Speicher")}${al > 24 ? ch(false, "seit über einem Tag kein neuer Wert") : ""}</span></button>`; };
+    if (!K.length) return `<div class="n2leer">Kein passender Fühler gefunden. Gesucht wird nach der richtigen Einheit.</div>`;
+    if (!S.alle) return `${top.map(karte).join("")}<div class="n2saaf">${t.v ? `<button class="lnk" data-act="n2saw" data-k="${esc(JSON.stringify([t.p, ""]))}">Keinen verwenden</button>` : "<span></span>"}${K.length > 3 ? `<button class="lnk" data-act="n2safa">Alle ${K.length} anzeigen ›</button>` : ""}</div>`;
+    const F = K.filter((x) => !q || `${this._wzName(x.e)} ${x.e}`.toLowerCase().includes(q)).slice(0, 60);
+    return `<div class="n2peg">${F.map((x) => `<button class="n2sar${x.e === t.v ? " on" : ""}" data-act="n2saw" data-k="${esc(JSON.stringify([t.p, x.e]))}"><i aria-hidden="true">${x.e === t.v ? "✓" : ""}</i><span><b>${esc(this._wzName(x.e))}</b><small>${esc(x.e)}</small></span><em>${wert(x.e)}</em></button>`).join("") || `<div class="n2leer">Nichts gefunden.</div>`}</div>`;
+  }
+  _n2SaMeldung(text, zurueck) { const rm = globalThis.swNext2 && globalThis.swNext2.rueckmeldung; if (rm) rm(text, { art: "gut", dauer: zurueck ? 7000 : 4000, rueckgaengig: zurueck }, this.shadowRoot); else this._toast(text); }
+  /* Nach dem Speichern den Stand des Moduls neu holen */
+  _n2SaFrisch(m) {
+    const L = { ev: "_wbLoad", wx: "_wxsLoad", dt: "_tfLoad", sp: "_spLoad", sf: "_sfxLoad", mu: "_muLoad", ef: "_efxLoad", abrechnung: "_adLoad" };
+    try { this._mdT = null; if (this._load) this._load(); if (L[m] && this[L[m]]) this[L[m]](true); } catch (_) { /* die nächste Abfrage holt es */ }
+    setTimeout(() => this._render(), 400);
+  }
+  _n2SaZurueck(nr) { return this._hass.callWS({ type: "fenster_heizung/saetze_zurueck", nr }).then((r) => this._n2SaMeldung(r.text)).catch((x) => this._n2SaMeldung((x && x.message) || "Rückgängig ging nicht")); }
+  _n2SaAct(a, k) {
+    const S = this._n2Sa; if (!S) return true;
+    if (a === "n2saa") { this._n2SaAlle(); return true; }
+    if (a === "n2saf") { const t = this._n2SaFeld(k); if (t && t.art === "fuehler") { S.fuehler = k; S.alle = false; S.q = ""; } else S.feld = S.feld === k ? null : k; this._n2SaNeu(); return true; }
+    if (a === "n2safz") { S.fuehler = null; this._n2SaNeu(); return true; }
+    if (a === "n2safa") { S.alle = true; this._n2SaNeu(); const b = this._n2SaBlatt(), l = b.querySelector(".n2safl"); if (l && !b.querySelector("[data-saq]")) l.insertAdjacentHTML("beforebegin", `<input class="n2saq" type="search" data-saq placeholder="Name suchen …" aria-label="Fühler suchen">`); return true; }
+    if (a === "n2saw") { const [p, v] = JSON.parse(k), t = this._n2SaFeld(p); if (t && t.art !== "zahl") S.feld = null; S.fuehler = null; this._n2SaSetze({ [p]: v }); return true; }
+    if (a === "n2sat") { S.feld = null; this._n2SaSetze(JSON.parse(k)); return true; }
+    if (a === "n2sar") { const an = S.b.raeume.filter((r) => r.an).map((r) => r.id); this._n2SaSetze({ wahl: an.includes(k) ? an.filter((x) => x !== k) : [...an, k] }); return true; }
+    if (a === "n2sav0") { S.w = {}; S.feld = null; this._n2SaHole(); return true; }
+    if (a === "n2sax") { this._n2SaZurueck(+k).then(() => { this._n2SaFrisch(S.modul); S.b = null; S.start = {}; S.w = {}; this._n2SaHole(); }); return true; }
+    if (a === "n2sas") {
+      if (S.busy) return true; S.busy = true; this._n2SaNeu();
+      const basis = {}; Object.keys(S.w).forEach((p) => { if (p in S.start) basis[p] = S.start[p]; });
+      this._hass.callWS({ type: "fenster_heizung/saetze_set", modul: S.modul, werte: S.w, basis }).then((r) => {
+        this._n2SaZu(); this._n2SaFrisch(S.modul);
+        this._n2SaMeldung("Gespeichert", r.id ? () => this._n2SaZurueck(r.id).then(() => this._n2SaFrisch(S.modul)) : undefined);
+      }).catch((x) => { S.busy = false; S.fehler = (x && x.message) || "Das hat nicht geklappt."; this._n2SaNeu(); });
+      return true;
+    }
+    return false;
+  }
+  _n2PfSeite(roh) {
+    const card = (h, t) => roh(`<div class="n2pfi">${h}</div>`, t);
+    this._n2PfAbo(); const D = this._n2PfD;
+    if (!D || !D.zeilen) return card(`<div class="n2leer">Die Haus-Profile werden geladen …</div>`);
+    const F = this._n2PfF || (this._n2PfF = {}), W = F.wahl === undefined ? D.aktiv : F.wahl, tag = (n) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const K = Object.entries(this.constructor.N2PF).map(([k, [s, n, u]]) => { const an = D.aktiv === k, pl = k === "urlaub" && D.urlaub && D.urlaub.geplant; return `<button class="${W === k ? "on" : ""}" aria-pressed="${W === k}" data-act="n2pfw" data-k="${k}">${this._gx(s, 36) || ""}<b>${n}</b><small>${an && k ? this._n2PfBis(D) : pl ? `ab ${new Date(D.urlaub.from + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })}` : u}</small>${an ? "<i>● aktiv</i>" : pl ? "<i>geplant</i>" : ""}</button>`; }).join("");
+    const nm = { fh: "radiator", ww: "boiler", ev: "car", sf: "shield" }, Z = (D.zeilen[W] || []).filter((z) => z.m === "fh" || z.m === "sf" || this._mdList().some((m) => m.id === z.m));
+    const wie = W && W !== D.aktiv, sel = (k, v) => `<label class="n2pfs"><span>${k === "gast" ? "Gästezimmer" : "heizt wie"}</span><select data-n2pf="${k}"><option value="">bitte wählen</option>${D.raeume.map((r) => `<option value="${esc(r.id)}" ${v === r.id ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label>`;
+    const zeit = W === "urlaub" ? `<div class="n2pfz"><label class="n2pfs"><span>Vom</span><input type="date" data-n2pf="von" value="${esc(F.von || (D.urlaub && D.urlaub.from) || tag(0))}"></label><label class="n2pfs"><span>bis zur Rückkehr am</span><input type="date" data-n2pf="bis" value="${esc(F.bis || (D.urlaub && D.urlaub.to) || tag(7))}"></label></div>`
+      : W ? `<div class="n2pec" role="group" aria-label="Dauer">${[["", "bis zum Ausschalten"], ["1", "1 Tag"], ["3", "3 Tage"], ["7", "7 Tage"]].map(([k, t]) => `<button class="${(F.tage || "") === k ? "on" : ""}" aria-pressed="${(F.tage || "") === k}" data-act="n2pft" data-k="${k}">${t}</button>`).join("")}</div>` : "";
+    const gast = W === "gaeste" ? `<div class="n2pfz">${sel("gast", F.gast === undefined ? D.gast : F.gast)}${sel("wie", F.wie === undefined ? D.wie : F.wie)}</div>` : "";
+    const knopf = W === D.aktiv && W ? `<button class="n2pek" data-act="n2pfs" data-k="">Beenden, zurück zu „Normal“</button>${W === "urlaub" || W === "gaeste" ? `<button class="n2pek h" data-act="n2pfs" data-k="${W}">Änderung übernehmen</button>` : ""}` : W ? `<button class="n2pek h" data-act="n2pfs" data-k="${W}">„${this.constructor.N2PF[W][1]}“ ${W === "urlaub" ? "planen" : "einschalten"}</button>` : D.aktiv ? `<button class="n2pek h" data-act="n2pfs" data-k="">Zurück zu „Normal“</button>` : D.urlaub && D.urlaub.geplant ? `<button class="n2pek" data-act="n2pfs" data-k="">Geplanten Urlaub löschen</button>` : "";
+    const kal = Object.keys(this._hass.states).filter((e) => e.startsWith("calendar.")).sort(), A = D.auto || {};
+    const auto = card(`<div class="n2per o"><span><b>Alle weg: „Sparen“</b><small>Endet, sobald jemand heimkommt</small></span><button class="sw ${A.weg ? "on" : ""}" role="switch" aria-checked="${!!A.weg}" aria-label="Sparen, wenn alle weg sind" data-act="n2pfa" ${D.sponsor ? "" : "disabled"}></button></div>
+      <div class="n2per o"><span><b>Kalender: „Urlaub“</b><small>Ein Termin mit „Urlaub“ im Titel plant den Urlaub</small></span><select data-n2pf="kal" aria-label="Kalender" ${D.sponsor ? "" : "disabled"}><option value="">aus</option>${kal.map((e) => `<option value="${esc(e)}" ${A.kal === e ? "selected" : ""}>${esc(this._wzName(e))}</option>`).join("")}</select></div>
+      ${D.sponsor ? "" : `<div class="mut sm" style="margin-top:8px">Die Automatik ist für Sponsoren. Profile von Hand sind für alle.</div>`}`, "Von selbst umschalten");
+    return `<p class="mut" style="margin:0 2px 14px">Ein Tipp stellt alle Module passend um. Deine Einstellungen bleiben, danach gelten sie wieder.</p><div class="n2sav n2pfk" role="group" aria-label="Profile">${K}</div>
+      ${W || knopf ? card(`${Z.map((z) => `<div class="n2pfq"><span aria-hidden="true">${this._gx(nm[z.m], 28) || ""}</span><b>${esc(z.n)}</b><span>${this._n2PeTxt(z.t)}</span></div>`).join("")}${gast}${zeit}${F.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(F.fehler)}</span></div>` : ""}<div class="n2pekn" style="margin-top:14px">${knopf}</div>`, W ? `Was „${this.constructor.N2PF[W][1]}“ ändert` : "Normal") : ""}${auto}`;
+  }
+  _n2RgSeite(roh) {
+    const card = (h) => roh(`<div class="n2pfi">${h}</div>`);
+    if (!this._n2RgD) { this._n2RgD = { laedt: 1 }; this._hass.callWS({ type: "fenster_heizung/regeln_get" }).then((r) => { this._n2RgD = r; this._render(); }).catch(() => { this._n2RgD = { regeln: [] }; this._render(); }); }
+    const L = this._n2RgD.regeln; if (!L) return card(`<div class="n2leer">Wird geladen …</div>`);
+    if (!L.length) return card(`<div class="n2leer">Noch keine Regeln. Nimmst du eine Entscheidung mit „Rückgängig“ zurück, kannst du dort „Immer so“ wählen. Dann steht sie hier.</div>`);
+    return card(L.map((e) => `<div class="n2per o"><span><b>${this._n2PeTxt(e.text)}</b><small>Vorher: ${this._n2PeTxt(e.bisher || "")}<br>${esc(e.wer)}, ${new Date(e.t * 1000).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}</small></span><button class="lnk" data-act="n2pfr" data-k="${e.id}">Zurücknehmen</button></div>`).join(""));
+  }
+  _n2PfLesen() { const F = this._n2PfF || (this._n2PfF = {}); this.shadowRoot.querySelectorAll("[data-n2pf]").forEach((i) => { if (i.dataset.n2pf !== "kal") F[i.dataset.n2pf] = i.value; }); return F; }
+  _n2PfSende(d, text) {
+    const F = this._n2PfF || (this._n2PfF = {});
+    return this._hass.callWS({ type: "fenster_heizung/profil_set", daten: d }).then((r) => { this._n2PfD = r; this._n2PfF = {}; this._render(); if (text) this._n2SaMeldung(text); this._n2SaFrisch(""); }).catch((x) => { F.fehler = (x && x.message) || "Das hat nicht geklappt."; this._render(); });
+  }
+  _n2PfAct(a, k) {
+    const D = this._n2PfD || {};
+    if (a === "n2pfgo") { this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "pf"; this._stS = ""; this._n2PfF = {}; this._render(); const s = this._scrollEl && this._scrollEl(); if (s) s.scrollTop = 0; return true; }
+    if (a === "n2pfw") { this._n2PfF = { ...this._n2PfLesen(), wahl: k, fehler: "" }; this._render(); return true; }
+    if (a === "n2pft") { this._n2PfF = { ...this._n2PfLesen(), tage: k }; this._render(); return true; }
+    if (a === "n2pfa") { this._n2PfSende({ auto: { weg: !(D.auto || {}).weg } }); return true; }
+    if (a === "n2pfkal") { this._n2PfSende({ auto: { kal: k } }); return true; }
+    if (a === "n2pfr") { this._n2SaZurueck(+k).then(() => { this._n2RgD = null; this._render(); }); return true; }
+    if (a === "n2pfs") {
+      const F = this._n2PfLesen(), d = { profil: k, ...(k === "urlaub" ? { von: F.von, bis: F.bis } : k ? { tage: F.tage ? +F.tage : null } : {}), ...(k === "gaeste" ? { gast: F.gast || "", wie: F.wie || "" } : {}) };
+      this._n2PfSende(d, k ? `Profil „${this.constructor.N2PF[k][1]}“ ${k === "urlaub" ? "geplant" : "eingeschaltet"}` : "Es gelten wieder deine normalen Einstellungen"); return true;
     }
     return false;
   }
@@ -20165,6 +20368,14 @@ this._tm2AbExit(); }
     this._hass.callWS({ type: "fenster_heizung/ef_get" }).then((r) => { this._efxD = r; }).catch(() => { if (!this._efxD || this._efxD.err) { this._efxD = { locked: true, cfg: null, err: true }; setTimeout(() => { if (this._efxD && this._efxD.err) this._efxLoad(true); }, 3000); } })  /* letzten Stand behalten, sonst gleich neu versuchen */
       .finally(() => { this._efxBusy = false; this._efxLiveSub(); if (this._mdSees("ef")) this._render(); });
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* v1.2 Fluss-Rechner im Backend: fertige, geglättete Werte kommen von selbst (bei Änderung, sonst alle 30 s). Fehlt der Rechner
      oder meldet er sich nicht mehr, rechnet das Dashboard wie bisher selbst – es geht also nie etwas verloren. */
   _efxLiveSub() {
@@ -20188,14 +20399,6 @@ this._tm2AbExit(); }
   _efSize() { if (!this._efS) { try { this._efS = swLS.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }
   _efxSp() { return !!this._spnS().active; }
   _efxCfg() { const c = this._efxCfgRaw(); if (c && c.nodes && !c.__s) { Object.keys(c.nodes).forEach((p) => Object.defineProperty(c.nodes[p], "_p", { value: p, enumerable: false, configurable: true })); Object.defineProperty(c, "__s", { value: 1, enumerable: false, configurable: true }); } return c; }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _efxCfgRaw() { return (this._efxD && this._efxD.cfg) || { hero: { show: true }, banner: "band", theme: "nacht", shape: "kachel", mobile: "fluss", hub: { on: true, name: "Haus", image: "hd:house", color: "", ring: true, top: "", bottom: "", left: "", right: "", top_label: "", bottom_label: "", left_label: "", right_label: "", calc: "total", chips: [] }, nodes: {} }; }
   _efxClone() { return JSON.parse(JSON.stringify(this._efxCfg())); }
   _efxBlank(pos) {
@@ -25284,14 +25487,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "grxoe") { this._sfSnap(); cur.e = v; this._render(); return true; }
     return false;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _grB10Change(t) {
     if (t.dataset && t.dataset.f === "grxpk") { const cur = this._grSelItem(); if (cur) { this._sfSnap(); if (t.dataset.k === "ek") cur.ek = t.value || ""; else { cur.e = t.value || ""; if (!cur.e) delete cur.ek; } this._render(); } return true; }
     if (t.dataset && t.dataset.f === "grxsunh") { this._grSunH = Number(t.value); this._render(); return true; }
@@ -25331,6 +25526,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (/^(off|closed|closing|zu|geschlossen)$/.test(v)) return "zu";
     return "?";
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _grKState(i) {
     if (!i || !i.e) return null;
     const a = this._grKVal(i.e), b = i.ek ? this._grKVal(i.ek) : null; if (!a) return { k: "?", t: 0 };
@@ -28872,7 +29075,7 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     this._stQ = ""; const [a, k] = e.go;
     if (a === "mdsts") { this._stOpen = true; this._stA = "hs"; this._stS = k || ""; this._modal = null; this._renderModal(); this._render(); return; }
     if (a === "mdstlog") { this._render(); this._stLogOpen(); return; }
-    if (a === "mdsta") { this._stOpen = true; this._stA = k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return; }
+    if (a === "mdsta") { if (k === "rg") this._n2RgD = null; this._stOpen = true; this._stA = k; this._stS = ""; this._modal = null; this._renderModal(); this._render(); return; }
     this._render();
     const b = document.createElement("button"); b.dataset.k = k || ""; this._act(a, b);
     if (e.tab && this._modal) { this._modal.tab = e.tab; this._renderModal(); }

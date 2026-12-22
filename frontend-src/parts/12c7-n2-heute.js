@@ -42,7 +42,7 @@
     const satz = P0 && P0.satz ? esc(P0.satz).replace(/(etwa [\d,]+ kWh|\d{1,2}(?::\d{2})?–\d{1,2}(?::\d{2})? Uhr)/g, "<b>$1</b>") : P0 && P0.fehler ? "" : "Der Tag wird zusammengestellt …";
     let sz = ""; try { sz = this._hzScSvg(); } catch (_) { sz = ""; }
     const sai = this._saiChip ? this._saiChip() : "";
-    const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i aria-hidden="true"></i>${status[0]}</span>${sai}</div>
+    const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i aria-hidden="true"></i>${status[0]}</span>${sai}${this._n2PfChip()}</div>
       <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz" aria-hidden="true">${sz}</div>` : ""}</section>`;
     const karte = (id, titel, inner, extra = "") => {
       const aus = K.aus.includes(id);
@@ -121,6 +121,7 @@
     const T = { ev_voll: "Auto voll laden", weg: "Ich bin weg", da: "Ich bin da", ww_jetzt: "Warmwasser jetzt", ev_sonne: "Auto nur Sonne" };
     const tiles = want.map((id) => B.find((c) => c.id === id)).filter(Boolean).map((c) => `<button data-act="n2befehl" data-k="${esc(JSON.stringify({ id: c.id, p: {} }))}">${c.symbol}<span>${T[c.id] || esc(c.titel({}))}</span></button>`);
     tiles.push(`<button data-act="n2suche">${this._gx("chat", 30)}<span>Befehl eingeben …</span></button>`);
+    if (this._admin()) tiles.push(`<button data-act="n2pfgo">${this._gx("house", 30)}<span>Haus-Profil</span></button>`);
     if (this._admin()) tiles.push(`<button data-act="edit">${this._gx("pencil", 30)}<span>Anpassen</span></button>`);
     return `<div class="n2qa">${tiles.join("")}</div>`;
   }

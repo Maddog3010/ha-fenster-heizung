@@ -2,7 +2,7 @@
      Das Haus erklärt, was es von selbst geschaltet hat. Quelle ist das Kern-Protokoll (kern/protokoll.py) über das Abo
      „protokoll“ (heute) und protokoll_get (Verlauf, 30 Tage). Lesen dürfen alle, zurücknehmen nur Administratoren –
      geprüft wird das im Backend, die Oberfläche blendet den Knopf nur aus. */
-  static N2PE = { fh: ["radiator", "Heizung"], ww: ["boiler", "Warmwasser"], ev: ["car", "E-Auto"] };
+  static N2PE = { fh: ["radiator", "Heizung"], ww: ["boiler", "Warmwasser"], ev: ["car", "E-Auto"], hp: ["house", "Haus-Profil"] };
   _n2PeAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._n2PeAb) return;
     this._n2PeAb = D.abo("protokoll", () => {
@@ -15,7 +15,7 @@
   _n2PeHeute(m) {
     this._n2PeAbo();
     const heute = new Date().toDateString(), an = this._mdList().map((x) => x.id);
-    return ((this._n2PeD && this._n2PeD.heute) || []).filter((e) => new Date(e.t * 1000).toDateString() === heute && (m ? e.m === m : an.includes(e.m)));
+    return ((this._n2PeD && this._n2PeD.heute) || []).filter((e) => new Date(e.t * 1000).toDateString() === heute && (m ? e.m === m : e.m === "hp" || an.includes(e.m)));
   }
   /* Zahl und Einheit nicht trennen („21 °C“) */
   _n2PeTxt(t) { return esc(t || "").replace(/(\d) (°C|kW|W|%|A|Uhr|Min\.)/g, "$1\u00a0$2"); }
@@ -33,7 +33,7 @@
   }
   _n2PeZeile(e) {
     const [sym] = this.constructor.N2PE[e.m] || ["schedule"], unter = e.weg ? `zurückgenommen von ${esc(e.weg.wer)}, ${this._n2PeUhr(e.weg.t)}` : this._n2PeTxt(e.unter);
-    return `<button class="n2pez${e.weg ? " weg" : ""}" data-act="${e.viele ? "n2pev" : "n2pew"}" data-k="${e.viele ? e.m : e.id}"><time>${this._n2PeUhr(e.t)}</time><span class="s" style="--f:var(--sw-modul-${e.m})" aria-hidden="true">${this._gx(sym, 26) || ""}</span><span class="x"><b>${this._n2PeTxt(e.titel)}</b><small>${unter}</small></span><em>${e.viele ? "Ansehen" : "Warum?"}</em></button>`;
+    return `<button class="n2pez${e.weg ? " weg" : ""}" data-act="${e.viele ? "n2pev" : "n2pew"}" data-k="${e.viele ? e.m : e.id}"><time>${this._n2PeUhr(e.t)}</time><span class="s" style="--f:var(--sw-modul-${e.m},var(--sw-akzent))" aria-hidden="true">${this._gx(sym, 26) || ""}</span><span class="x"><b>${this._n2PeTxt(e.titel)}</b><small>${unter}</small></span><em>${e.viele ? "Ansehen" : "Warum?"}</em></button>`;
   }
   _n2PeKarte() { const L = this._n2PeBuendel(this._n2PeHeute()); return L.length ? `<div class="n2pel">${L.slice(0, 4).map((e) => this._n2PeZeile(e)).join("")}</div>` : ""; }
   _n2PeModul(m) {
@@ -60,6 +60,10 @@
   _n2PeZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2peb"); this._n2PeB = null; if (b) { b.offen = false; } }
   _n2PeWarum(B) {
     const e = this._n2PeFinde(B.id); if (!e) return ["Warum?", `<div class="n2leer">Dieser Eintrag ist nicht mehr da.</div>`, ""];
+    if (B.immerAuf && B.immer) return ["Immer so?", `<p class="n2pes">Du hast „${esc(e.titel)}“ zurückgenommen. Soll das künftig immer so sein?</p>
+      <h4>Das ändert sich dauerhaft</h4><div class="n2sat"><p><b>${this._n2PeTxt(B.immer.neu)}</b></p></div><h4>Bisher</h4><div class="n2sat"><p>${this._n2PeTxt(B.immer.bisher)}</p></div>
+      <div class="n2peh"><b aria-hidden="true">i</b><span>Das ist die normale Einstellung des Moduls. Unter Einstellungen › Regeln nimmst du sie mit einem Tipp zurück.</span></div>${B.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(B.fehler)}</span></div>` : ""}`,
+      `<div class="n2pekn"><button class="n2pek" data-act="n2pein">Nur dieses Mal</button><button class="n2pek h" data-act="n2peis" data-k="${e.id}" ${B.busy ? "disabled" : ""}>Immer so</button></div>`];
     const adm = this._admin(), min = Math.max(0, Math.round((Date.now() / 1000 - e.t) / 60)), seit = min < 60 ? `${min} Min.` : min < 1440 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${Math.floor(min / 1440)} ${min < 2880 ? "Tag" : "Tagen"}`;
     const geht = e.geht && !(e.bis && Date.now() / 1000 >= e.bis), heute = new Date(e.t * 1000).toDateString() === new Date().toDateString();
     const wann = `${heute ? "" : new Date(e.t * 1000).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", "}${this._n2PeUhr(e.t)} Uhr`;
@@ -77,6 +81,8 @@
     const kn = [];
     if (anders.length) kn.push(`<button class="n2pek" data-act="n2peo" aria-expanded="${!!B.anders}">Jetzt anders ${B.anders ? "▴" : "▾"}</button>`);
     if (adm && geht) kn.push(`<button class="n2pek h" data-act="n2per" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Rückgängig"}</button>`);
+    if (adm && e.weg && B.immer === undefined) { B.immer = null; this._hass.callWS({ type: "fenster_heizung/protokoll_immer", nr: e.id }).then((r) => { if (r && r.neu) { B.immer = r; this._n2PeNeu(); } }).catch(() => { /* ohne „Immer so“ */ }); }
+    if (adm && e.weg && B.immer) kn.push(`<button class="n2pek" data-act="n2peia">Immer so …</button>`);
     if (adm && e.weg && e.haelt) kn.push(`<button class="n2pek h" data-act="n2peu" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Wieder automatisch"}</button>`);
     return [e.frage || e.titel, `${B.von != null ? `<button class="lnk n2pez0" data-act="n2pev" data-k="${esc(B.von)}">‹ Verlauf</button>` : ""}<p class="n2pes">${esc(e.satz || e.unter)}</p>
       ${g ? `<h4>${e.gruende.some((x) => x.soll) ? "Was dafür nötig war" : "Auf einen Blick"}</h4><div class="n2peg">${g}</div>` : ""}
@@ -90,7 +96,7 @@
     return (m === "ww" ? ["ww_jetzt"] : m === "ev" ? ["ev_voll", "ev_sonne"] : []).filter((id) => B.some((c) => c.id === id)).map((id) => ({ id, t: T[id] }));
   }
   _n2PeVerlauf(B) {
-    const V = this._n2PeV || {}, mods = Object.entries(this.constructor.N2PE).filter(([k]) => this._mdList().some((m) => m.id === k));
+    const V = this._n2PeV || {}, mods = Object.entries(this.constructor.N2PE).filter(([k]) => k === "hp" || this._mdList().some((m) => m.id === k));
     const chips = `<div class="n2pec" role="group" aria-label="Filter">${[["", ["", "Alle"]], ...mods].map(([k, x]) => `<button class="${B.m === k ? "on" : ""}" data-act="n2pev" data-k="${k}" aria-pressed="${B.m === k}">${x[1]}</button>`).join("")}</div>`;
     if (V.fehler) return `${chips}<div class="n2leer">Der Verlauf ist gerade nicht verfügbar: ${esc(V.fehler)}</div>`;
     if (V.m !== B.m || !V.liste) return `${chips}<div class="n2leer">Wird geladen …</div>`;
@@ -112,6 +118,13 @@
     if (a === "n2pev") { this._n2PeB = { art: "verlauf", m: k || "" }; if (!this._n2PeV || this._n2PeV.m !== (k || "") || !B) this._n2PeHole(k || ""); this._n2PeNeu(); return true; }
     if (a === "n2pem") { const L = (this._n2PeV || {}).liste || []; if (L.length) this._n2PeHole(B.m, L[L.length - 1].id); return true; }
     if (a === "n2peo") { B.anders = !B.anders; this._n2PeNeu(); return true; }
+    if (a === "n2peia" || a === "n2pein") { B.immerAuf = a === "n2peia"; B.fehler = ""; this._n2PeNeu(); return true; }
+    if (a === "n2peis") {
+      if (B.busy) return true; B.busy = true; this._n2PeNeu();
+      this._hass.callWS({ type: "fenster_heizung/protokoll_immer", nr: +k, speichern: true }).then((r) => { this._n2PeZu(); this._n2SaFrisch(r.modul); this._n2RgD = null; this._n2SaMeldung("Gemerkt: " + r.neu); })
+        .catch((x) => { B.busy = false; B.fehler = (x && x.message) || "Das hat nicht geklappt."; this._n2PeNeu(); });
+      return true;
+    }
     if (a === "n2peb") { this._n2PeZu(); this._n2Befehl(k); return true; }
     if (a === "n2pet") { setTimeout(() => { this._n2PeT = !this._n2PeT; this._render(); }, 0); return true; }
     if (a === "n2per" || a === "n2peu") {

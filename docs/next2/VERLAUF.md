@@ -4,6 +4,14 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N8 – Einstellen in Sätzen (2027.1.1n4)
+- `kern/saetze_logic.py` beschreibt je Modul die Sätze (Text und Felder mit Pfad in den Einstellungen), Vorlagen, Prüfungen und Folgen; `kern/saetze.py` liest, speichert mit Konfliktprüfung und merkt sich Änderungen für „Rückgängig“ und „Regeln“.
+- `kern/profil.py`: Ein Haus-Profil liegt über den Einstellungen und schreibt nie in sie. Module fragen es beim Rechnen (`ww()`, `ev()`, `heiz_delta()`, `gast_wie()`).
+- Oberfläche: `12cy2-n2-saetze.js` (Blatt, Fühler-Auswahl), `12cy3-n2-profile.js` (Haus-Profile, Regeln). Fehlt der Dienst, öffnen sich die bisherigen Felder.
+- Abweichung von der Vorschau: Folgen nennen nur geschätzte Wärme (kWh) oder Heizenergie (%), keine Euro und keine Duschen. Der wöchentliche Legionellenschutz läuft auch im Urlaub weiter, dazu einmal am Rückkehrtag.
+- Tests: `tests/test_next2_saetze.py` (Logik, Browser), `tests/ha/test_saetze_echt.py` (jedes Feld und jede Vorlage im echten Home Assistant).
+- Behoben: `select.py` verhinderte das Entladen eines Raums.
+
 ### N7 – Warum & Rückgängig (2027.1.1n4)
 - Kern-Dienst `kern/protokoll.py` mit Logik in `kern/protokoll_logic.py`: Zeit, Modul, Gruppe, Gründe mit Soll und Ist, Rückweg, gültig bis. 30 Tage, höchstens 2.000 Einträge (Speicher `protokoll`), Abo „protokoll“ für heute, `protokoll_get` für den Verlauf (alle), `protokoll_zurueck` (nur Administratoren).
 - Modul 1 (`heizung_protokoll.py`): Fenster-Pause, Heizplan, Präsenz, Wetter, Absenkung. Modul 2 (`wasser_protokoll.py`): Soll und Heizstab. Modul 8 (`wallbox_protokoll.py`): Start und Stopp; das alte Wallbox-Protokoll wird einmalig übernommen.

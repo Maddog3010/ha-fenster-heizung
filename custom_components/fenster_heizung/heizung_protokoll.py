@@ -66,7 +66,7 @@ def _teile(key: Any) -> tuple[str, str]:
 @leise
 def ziel(ctrl: WindowController, vorher_key: Any, key: Any, vorher: float | None, temp: float) -> None:
     """Neue Solltemperatur aus Heizplan, Präsenz oder Wetter. Nach Neustart oder Einstellung (kein alter Merker) kein Eintrag."""
-    if vorher_key is None or str(key).startswith(("away", "halt:")):
+    if vorher_key is None or str(key).startswith(("away", "halt:", "gast:")):
         return
     raum, rid = ctrl.entry.title, ctrl.entry.entry_id
     if vorher is not None and abs(vorher - temp) < 0.05:
@@ -88,8 +88,10 @@ def ziel(ctrl: WindowController, vorher_key: Any, key: Any, vorher: float | None
         protokoll(ctrl.hass, "fh", "wetter", f"{raum}: {tat}", "Anpassung ans Wetter", satz="Draußen hat sich das Wetter geändert, die Heizung passt die Temperatur an.",
                   gruende=[grund("Anpassung", "", (neu.partition(":")[2] or "0") + " °C"), *bisher], zusammen=6 * 3600, **kern)
         return
+    punkt = None
     try:
-        minute = int(neu.split(":")[0]) % 1440
+        punkt = int(neu.split(":")[0])
+        minute = punkt % 1440
         ab = f"{minute // 60}:{minute % 60:02d}"
     except ValueError:
         ab = uhr(time.time())
@@ -101,7 +103,7 @@ def ziel(ctrl: WindowController, vorher_key: Any, key: Any, vorher: float | None
     protokoll(ctrl.hass, "fh", "plan", f"{raum}: {tat}", f"Heizplan ab {ab} Uhr", satz=f"So steht es im Heizplan: ab {ab} Uhr {grad(temp)}.",
               gruende=[grund("Heizplan", f"ab {ab} Uhr", grad(temp)), *bisher],
               rueck=(f"{raum} geht zurück auf {grad(vorher)}. Das gilt bis zum nächsten Schaltpunkt" + (f" ({tag}{uhr(bis_dt)} Uhr)." if bis_dt else ".")) if vorher is not None else "",
-              bis=bis_dt.timestamp() if bis_dt else None, **{**kern, "daten": {**kern["daten"], "bis": bis_dt.timestamp() if bis_dt else None}})
+              bis=bis_dt.timestamp() if bis_dt else None, **{**kern, "daten": {**kern["daten"], "bis": bis_dt.timestamp() if bis_dt else None, "punkt": punkt}})
 
 
 @leise

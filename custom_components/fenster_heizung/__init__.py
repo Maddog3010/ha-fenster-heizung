@@ -624,6 +624,10 @@ class WindowController:
         mgr = self._general()
         if mgr is not None and mgr.summer:
             return None  # Sommermodus: Heizplan ruht
+        profil = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "profil", None)  # next2 N8: Haus-Profile
+        gast = profil.gast_wie(self.entry.entry_id) if profil is not None else None
+        if gast is not None and (z := gast.plan_target()) is not None:
+            return f"gast:{z:g}", z, True
         if self._plan_enabled():
             cur = self.plan_current()
             lab = self.hass.data.get(DOMAIN, {}).get("labs")
@@ -632,7 +636,7 @@ class WindowController:
             if cur and self._haelt(cur[0]):
                 return f"halt:{cur[0]}:{self._halten['temp']:g}", float(self._halten["temp"]), self._plan.get("mode", "heat") in HEATING_MODES
             if cur:
-                delta = mgr.delta_for(self.cfg) if mgr is not None else 0.0
+                delta = (mgr.delta_for(self.cfg) if mgr is not None else 0.0) + (profil.heiz_delta() if profil is not None else 0.0)
                 temp = min(max(cur[1] + delta, PLAN_MIN_TEMP), PLAN_MAX_TEMP)
                 key = f"{cur[0]}:{delta:+g}" if delta else cur[0]
                 return key, temp, self._plan.get("mode", "heat") in HEATING_MODES
