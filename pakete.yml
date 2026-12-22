@@ -2856,7 +2856,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n4]
     commits:
-      next2: ["78a8ae41"]
+      next2: ["78a8ae41", "69830576"]
     braucht: [n2-glas]
     getestet: 2026-12-22
     status: offen
