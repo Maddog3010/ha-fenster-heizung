@@ -2849,3 +2849,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt die bisherige dunkelblaue Optik mit den alten Symbolen."
+  - id: n2-wetterhaus
+    name: "next2 N13a+ – Haus im Kopf nach Wetter (Regen, Schnee, Gewitter, Wind, Nebel) und neues Logo in Glas"
+    art: optik
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["78a8ae41"]
+    braucht: [n2-glas]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt zeigt das Haus nur Tag und Abend, und das alte Logo bleibt."
