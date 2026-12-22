@@ -43,6 +43,9 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 23 | 3D-Haus | schon in N13a; Raumbilder und Diagramme in N13b |
 | 24 | Sponsor-Farbverläufe | tönen das ganze Zimmer statt nur den Kopf |
 | 25 | Schwache Geräte | von selbst Karten ohne Durchsicht; wählbar automatisch, klar, dicht (je Gerät) |
+| 26 | Haus im Kopf | zeigt Tag und Abend und dazu das Wetter |
+| 27 | Addon-Katalog | entfällt; Module 17, 18, 20, 21 werden fest eingebaut, alles Übrige fällt weg |
+| 28 | Logo | Flamme in Glas-Optik; Entwurf noch offen |
 
 ## N0 Vorbereitung
 
@@ -189,7 +192,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N7–N15 · NEXT2 – wirklich next
 
-Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihenfolge wie hier. Vor jedem Schritt eine Vorschau als PDF. Hochgeladen wird nicht einzeln, sondern alles zusammen als 2027.1.1n4, wenn alle Schritte fertig sind (Entscheidung 22.12.2026). Je Schritt laufen nur die betroffenen Tests; die volle Testreihe und `tests/ha` komplett laufen einmal am Schluss vor dem Hochladen.
+Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihenfolge wie hier. Vor jedem Schritt eine Vorschau als PDF. Hochgeladen wird nicht einzeln, sondern alles zusammen als 2027.1.1n4, wenn alle Schritte fertig sind (Entscheidung 22.12.2026). Je Schritt laufen nur die betroffenen Tests; die volle Testreihe und `tests/ha` komplett laufen einmal am Schluss vor dem Hochladen.
 
 - [x] **N7 Warum & Rückgängig** (L) – Protokoll im Kern, „Warum?“-Blatt, „Heute entschieden“, Verlauf 30 Tage; dazu E-Auto-Reiter am Handy und doppelte iPad-Batterie  
   _Fertig, wenn:_ Module 1, 2 und 8 jede Schaltung begründen und jeder Rückweg getestet ist
@@ -202,8 +205,12 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ jedes stabile Modul mit Sätzen einstellbar ist, ein Profil nach dem Ende keinen Wert verändert zurücklässt und beim Update nichts verstellt wird
   - [x] **N8a** Sätze für zwölf stabile Module, Vorlagen für 1, 2, 8, 9, Fühler-Auswahl
   - [x] **N8b** Haus-Profile, „Immer so“, Seite Regeln
+- [ ] **N13a+ Wetter & Logo** (M) – Haus im Kopf nach Wetter (klar, bewölkt, Regen, Gewitter, Schnee, Wind, Nebel; Tag und Abend, mit und ohne Solar, Bewegung), neues Logo in Glas an allen Stellen (Entwurf A, B oder C: offen)  
+  _Fertig, wenn:_ das Haus jedes Wetter zeigt und nirgends mehr das alte Logo steht
 - [ ] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0  
   _Fertig, wenn:_ kein Modul mehr den alten Plan liest
+- [ ] **N9c Addon-Katalog ausbauen** (L) – Module 17, 18, 20, 21 fest einbauen; Verwaltung, Katalog-Abruf, Signatur, Addon-Schnittstelle und -Versionen entfernen; Store nur noch für Dienste und Geräte  
+  _Fertig, wenn:_ jedes Addon mit seinen Daten umgezogen ist und kein Katalog-Code mehr da ist. Das Repository `strom-waerme-addons` bleibt für 2026.12 noch drei Monate online
 - [ ] **N10 Hausplan** (2 × L) – Planer, Plan-Seite, drei Stufen, Not-Aus; Akku nur Anzeige  
   _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern
 - [ ] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten  
