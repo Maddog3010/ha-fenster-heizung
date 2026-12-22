@@ -256,3 +256,14 @@ def test_neues_logo_ueberall():
         im = Image.open(f).convert("RGBA")
         r, g, b, a = im.getpixel((int(im.height * .8), int(im.height * .2)))
         assert g > 120 and b > 110 and r < 90 and a == 255, f"{f.name}: noch die alte dunkle Kachel"
+
+
+def test_symbole_unter_verbunden_mit_gibt_es():
+    """Ein falscher Name zeichnet einen leeren Kasten (N13b: „energy“ und „drop“ gab es nicht)."""
+    P = ROOT / "frontend-src" / "parts"
+    da = set(re.findall(r"\b(\w+): \{ n: \"", (P / "05d-grafik.js").read_text(encoding="utf-8")))
+    assert len(da) >= 80
+    for f in sorted(P.glob("12c*.js")):
+        for liste in re.findall(r"_n2Verbunden\((\[\[.*?\]\])\)", f.read_text(encoding="utf-8")):
+            for _m, s in re.findall(r'\["(\w+)", "(\w+)"', liste):
+                assert s in da, (f.name, s)

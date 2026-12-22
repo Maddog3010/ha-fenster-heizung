@@ -53,8 +53,9 @@
     const vals = ser.map((x) => x.ct), mx = Math.max(...vals), mn = Math.min(...vals), neg = mn < 0;
     const lo = neg ? Math.min(mn * 1.15, -(mx - mn) * 0.16) : Math.max(0, mn - Math.max(2, (mx - mn) * 0.45)), hi = mx + Math.max(1, (mx - mn) * 0.12), H = 100, Y = (v) => H - ((v - lo) / (hi - lo)) * H, base = neg ? Y(0) : H;
     const gap = ser.length > 120 ? 0.12 : ser.length > 60 ? 0.2 : 0.35, now = Date.now() / 1000;
+    const farben = [], fuell = (lv) => { const c = this._tfCol(lv); let i = farben.indexOf(c); if (i < 0) i = farben.push(c) - 1; return `url(#${gid}${i})`; }, gid = `tfg${this._tfGid = ((this._tfGid || 0) + 1) % 1e4}_`;
     const bars = ser.map((x) => { const l = X(x.s), w = Math.max(0.05, X(x.s + x.d) - l - gap), lv = this._tfLv(x.ct, avgs[this._tfDayKey(x.s)], C), y = Y(x.ct), past = x.s + x.d <= now;
-      return `<rect x="${l.toFixed(3)}" y="${Math.min(y, base).toFixed(2)}" width="${w.toFixed(3)}" height="${Math.max(0.6, Math.abs(base - y)).toFixed(2)}" fill="${this._tfCol(lv)}"${past ? ' opacity=".38"' : ""}><title>${this._tfWhen(x.s)} · ${this._tfCt(x.ct)} ct/kWh · ${this._tfName(lv)}</title></rect>`; }).join("");
+      return `<rect x="${l.toFixed(3)}" y="${Math.min(y, base).toFixed(2)}" width="${w.toFixed(3)}" height="${Math.max(0.6, Math.abs(base - y)).toFixed(2)}" fill="${fuell(lv)}"${past ? ' opacity=".38"' : ""}><title>${this._tfWhen(x.s)} · ${this._tfCt(x.ct)} ct/kWh · ${this._tfName(lv)}</title></rect>`; }).join("");
     const tm = new Date(); tm.setHours(24, 0, 0, 0); const tms = tm.getTime() / 1000;
     const shade = tms > t0 && tms < t1 ? `<rect x="${X(tms).toFixed(3)}" y="0" width="${(100 - X(tms)).toFixed(3)}" height="${H}" class="tfmo"/>` : "";
     let sun = "";
@@ -71,7 +72,7 @@
     if (B && o.bestLbl !== false) html.push(`<span class="tfl bw${neg ? " up" : ""}" style="left:${((X(Math.max(B.s, t0)) + X(Math.min(B.e, t1))) / 2).toFixed(2)}%">günstigste ${S.cfg.win_h} Std.</span>`);
     const ticks = [], step = span > 30 * 3600 ? 6 : span > 14 * 3600 ? 3 : 2;
     for (let t = Math.ceil(t0 / 3600) * 3600; t < t1; t += 3600) { const h = new Date(t * 1000).getHours(); if (h % step === 0 && !(nowL != null && Math.abs(X(t) - nowL) < 2.5)) ticks.push(`<span style="left:${X(t).toFixed(2)}%">${String(h).padStart(2, "0")}</span>`); }
-    return `<div class="tfband ${o.cls || ""}" style="--bh:${o.h || 150}px"><div class="tfplot"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${shade}${sun}${bars}
+    return `<div class="tfband ${o.cls || ""}" style="--bh:${o.h || 150}px"><div class="tfplot"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${glasBalken(gid, farben)}</defs>${shade}${sun}${bars}
         ${neg ? `<line x1="0" x2="100" y1="${base.toFixed(2)}" y2="${base.toFixed(2)}" class="tfzero"/>` : ""}${ya != null ? `<line x1="0" x2="100" y1="${ya.toFixed(2)}" y2="${ya.toFixed(2)}" class="tfavg"/>` : ""}
         ${B ? `<rect x="${X(Math.max(B.s, t0)).toFixed(3)}" y="2" width="${(X(Math.min(B.e, t1)) - X(Math.max(B.s, t0))).toFixed(3)}" height="${H - 2}" rx="1.2" class="tfbest"/>` : ""}
         ${nowL != null ? `<line x1="${nowL.toFixed(3)}" x2="${nowL.toFixed(3)}" y1="0" y2="${H}" class="tfnow"/>` : ""}</svg>${html.join("")}</div>

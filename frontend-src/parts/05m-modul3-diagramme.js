@@ -31,8 +31,8 @@
       if (d.fut) s += `<rect x="${x}" y="${(Y(0) - 1.5).toFixed(1)}" width="${bw.toFixed(1)}" height="3" rx="1.5" fill="currentColor" opacity=".15"/>`;
       else {
         const self = Math.max(0, d.pv - d.exp), y1 = Y(self), y2 = Y(self + d.exp);
-        s += `<rect x="${x}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, Y(0) - y1).toFixed(1)}" fill="#fbbf24" opacity="${op("pv")}"/>` + rr(x, +y2.toFixed(1), +bw.toFixed(1), +(y1 - y2).toFixed(1), "#34d399", op("exp"), true);
-        s += rr(x, +Y(0).toFixed(1), +bw.toFixed(1), +(Y(-d.imp) - Y(0)).toFixed(1), "#f87171", op("imp"), false);
+        s += `<rect x="${x}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, Y(0) - y1).toFixed(1)}" fill="url(#m3g0)" opacity="${op("pv")}"/>` + rr(x, +y2.toFixed(1), +bw.toFixed(1), +(y1 - y2).toFixed(1), "url(#m3g1)", op("exp"), true);
+        s += rr(x, +Y(0).toFixed(1), +bw.toFixed(1), +(Y(-d.imp) - Y(0)).toFixed(1), "url(#m3g2)", op("imp"), false);
         if (d.star) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y2 - 4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#fde047">★</text>`;
         s += `<rect class="enhit" x="${(L + i * gw).toFixed(1)}" y="${T}" width="${gw.toFixed(1)}" height="${ih}" fill="transparent" data-act="enpick" data-k="${i}"/>`;
       }
@@ -40,7 +40,7 @@
       if (yr || E.range === "week" || i % 5 === 0 || i === v.length - 1) s += `<text x="${(L + i * gw + gw / 2).toFixed(1)}" y="${Ht - 8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${lab}</text>`;
     });
     this._enTipD = { k: "bar", Wd, L, iw: Wd - L - R, gw, v };
-    return `${yr ? this._m3CalSeg() : ""}<div class="enchw"><svg class="wwchart enchart" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Solar oben, Netzbezug unten"><text x="${L - 6}" y="${T - 10}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">kWh</text><text x="${Wd - R}" y="${T - 10}" text-anchor="end" font-size="11" font-weight="700" fill="#fbbf24">Solar ↑</text>${tD ? `<text x="${Wd - R}" y="${Ht - 22}" text-anchor="end" font-size="11" font-weight="700" fill="#f87171">Netzbezug ↓</text>` : ""}${s}<rect class="encur" x="0" y="${T}" width="0" height="${ih}" rx="4" fill="none" stroke="currentColor" opacity="0"/></svg><div class="entt" hidden></div></div>
+    return `${yr ? this._m3CalSeg() : ""}<div class="enchw"><svg class="wwchart enchart" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Solar oben, Netzbezug unten"><defs>${glasBalken("m3g", ["#fbbf24", "#34d399", "#f87171"])}</defs>${glasBahn(L, T, Wd - L - R, ih)}<text x="${L - 6}" y="${T - 10}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">kWh</text><text x="${Wd - R}" y="${T - 10}" text-anchor="end" font-size="11" font-weight="700" fill="#fbbf24">Solar ↑</text>${tD ? `<text x="${Wd - R}" y="${Ht - 22}" text-anchor="end" font-size="11" font-weight="700" fill="#f87171">Netzbezug ↓</text>` : ""}${s}<rect class="encur" x="0" y="${T}" width="0" height="${ih}" rx="4" fill="none" stroke="currentColor" opacity="0"/></svg><div class="entt" hidden></div></div>
       <div class="legend"><span><i style="background:#fbbf24"></i>Solar selbst genutzt</span><span><i style="background:#34d399"></i>eingespeist</span><span><i style="background:#f87171"></i>Netzbezug (nach unten)</span></div><div class="mut sm" style="margin:4px 0 0">Ein Tipp auf einen Balken öffnet ${yr ? "den Monat" : "den Tag"}.</div>`;
   }
   /* ---- D3: Solar-Kalender ---- */

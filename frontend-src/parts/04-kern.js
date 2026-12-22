@@ -158,13 +158,14 @@ class FensterHeizungPanel extends HTMLElement {
       /* H3: am Handy auf Modulseiten der Schablone nur eine schmale Kopfzeile (Menü, Name, Glocke, mehr) – Karussell bleibt der Startseite */
       const s = this._n2InSchablone(a) && !this._edit && !this._stOpen && !this._igOpen && !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !(this._tmOn && this._tmOn()) && !(this._n2Breit && this._n2Breit());
       if (s !== this.hasAttribute("n2schmal")) this.toggleAttribute("n2schmal", s);
+      try { this._n2NavSync(); } catch (e) { console.error("[next2] Leiste unten", e); }   /* N13b */
       try { this._n2MwKnopf(s); } catch (e) { console.error("[next2] Modulauswahl", e); }   /* N6.7c: Titel öffnet die Modulauswahl */
       if (s) { const bn = this.shadowRoot && this.shadowRoot.querySelector("#main .bar .brand b"), N = (this._n2Reg(a) || {}).titel || (this._n2FmAn && this._n2FmAn(a) ? ((this._mdList().find((x) => x.id === a) || {}).name || "") : "");   /* N6.7a: Titel aus dem Modulregister */
         if (bn && N) { const t = [...bn.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (t && t.textContent.trim() !== N) t.textContent = N; } } }   /* H3: Modulseiten der Schablone bis 1 400 px */
     if (this.hasAttribute("n2start") && !(this._mdActive() === "st" && this._n2HeuteAn && this._n2HeuteAn() && !this._stOpen && !this._igOpen)) this.removeAttribute("n2start");
+    try { const hu = this.shadowRoot.querySelector("sw-huelle"); if (hu) hu.toggleAttribute("ohne-rahmen", !this._n2Seite()); } catch (_) { /* egal */ }   /* Tablet-Modus, Sperrseite: nur Inhalt */
     const H = this._n2H();
     if (!H || !this._route || !this._n2Bereit()) return;
-    try { const hu = this.shadowRoot.querySelector("sw-huelle"); if (hu) hu.toggleAttribute("ohne-rahmen", !this._n2Seite()); } catch (_) { /* egal */ }   /* Tablet-Modus, Sperrseite: nur Inhalt */
     let erst = false;
     if (!this._n2Ok) { this._n2Ok = erst = true; const s = H.seiteAusPfad(this._route.path); if (s && this._n2Setze(s)) { H.router.aktuell = s; setTimeout(() => this._render(), 0); return; } }   /* Link mit Seite: erst nach dem Laden möglich */
     const s = this._n2Seite();
@@ -353,7 +354,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
     if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
-    if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
+    if (a === "n2nav" || a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
     if (a === "n2befehl") { this._n2Befehl(k); return true; }
     if (a === "n2bsp") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(k); return true; }

@@ -126,12 +126,67 @@ def test_auswahl_fuehrt_zu_heute_und_suche(handy):
     assert handy.evaluate("() => el.shadowRoot.querySelector('sw-suche').offen") is True
 
 
-def test_mehr_auch_nach_dem_scrollen_sichtbar(handy):
-    U.zeige(handy, "ww")
-    handy.evaluate("() => { el._render(); window.scrollTo(0, 500); }")
+@pytest.mark.parametrize("modul", ["st", "ra", "pn", "en", "be"])
+def test_leiste_unten(handy, modul):
+    """N13b: Heute, Räume, Module, Plan, Mehr – über dem Home-Strich, groß genug, die offene Seite ist markiert."""
+    U.zeige(handy, modul)
+    handy.evaluate("() => el._render()")
+    k = handy.locator(".n2nav button")
+    assert k.all_inner_texts() == ["Heute", "Räume", "Module", "Plan", "Mehr"]
+    for i in range(5):
+        r = k.nth(i).bounding_box()
+        assert r["height"] >= 44 and r["width"] >= 44 and r["y"] + r["height"] <= handy.viewport_size["height"] - UNTEN * .5, r
+    da = handy.locator(".n2nav [aria-current=page]").get_attribute("data-k")
+    assert da == {"st": "st", "ra": "ra", "pn": "pn", "en": "mod", "be": "mehr"}[modul]
+    assert handy.locator("[data-act=mdrmore]").count() == 0 or not handy.locator("[data-act=mdrmore]").is_visible()
+
+
+def test_leiste_unten_fuehrt_ueberall_hin(handy):
+    U.zeige(handy, "en")
+    handy.evaluate("() => { el._render(); window.scrollTo(0, 900); }")
+    for k in ("ra", "pn", "st"):
+        handy.locator(f".n2nav [data-k={k}]").click()
+        assert handy.evaluate("() => el._mdActive()") == k
+    handy.locator(".n2nav [data-k=mod]").click()
+    expect(handy.locator(".sheet.n2mw[aria-label='Modul wechseln']")).to_be_visible()
+    handy.evaluate("() => { el._modal = null; el._renderModal(); }")
+    handy.locator(".n2nav [data-k=mehr]").click()
+    m = handy.locator(".sheet[aria-label=Mehr]")
+    texte = m.locator(".n2mwk span").all_inner_texts()
+    assert {"Bericht", "Ziele", "Mitteilungen", "Suchen", "Einstellungen", "Labs", "Store"} <= set(texte), texte
+    m.locator("[data-act=n2bego][data-k=z]").click()
+    assert handy.evaluate("() => [el._mdActive(), el._beS().tab]") == ["be", "z"]
+    expect(m).to_have_count(0)
+
+
+def test_mehr_oeffnet_einstellungen_und_schliesst_sich(handy):
+    U.zeige(handy, "st")
+    handy.evaluate("() => el._render()")
+    handy.locator(".n2nav [data-k=mehr]").click()
+    handy.evaluate("() => { el._t0 = 0; }")   # „Einstellungen“ nimmt kurz nach dem Start keine Klicks an, die Uhr steht im Test
+    handy.locator(".sheet[aria-label=Mehr] [data-act=mdst]").click()
+    assert handy.evaluate("() => el._stOpen") is True
+    expect(handy.locator(".sheet[aria-label=Mehr]")).to_have_count(0)
+    expect(handy.locator(".n2nav [aria-current=page]")).to_have_attribute("data-k", "mehr")
+
+
+def test_leiste_weg_beim_anpassen_und_letzte_karte_frei(handy):
+    _anpassen(handy, "st")
+    expect(handy.locator(".n2nav")).to_have_count(0)
+    handy.evaluate("() => { el._edit = false; el._render(); window.scrollTo(0, 1e6); }")
     handy.wait_for_timeout(300)
-    handy.locator("[data-act=mdrmore]").click()
-    m = handy.locator(".mrmore2")
-    expect(m).to_be_visible()
-    r, k = m.bounding_box(), handy.locator("#main .bar").bounding_box()
-    assert r["y"] >= k["y"] + k["height"] and r["y"] + r["height"] <= handy.viewport_size["height"], (r, k)
+    unten = handy.evaluate("() => Math.max(...[...el.shadowRoot.querySelectorAll('#main .wrap .card')].map((c) => c.getBoundingClientRect().bottom))")
+    assert unten <= handy.locator(".n2nav").bounding_box()["y"], unten
+
+
+def test_favoriten_am_handy_aendern(handy):
+    U.zeige(handy, "en")
+    handy.evaluate("() => el._render()")
+    handy.locator(".n2nav [data-k=mod]").click()
+    handy.locator("[data-act=n2mwfav]").click()
+    vor = handy.evaluate("() => el._mrFavs(el._mdList().map((m) => m.id))")
+    handy.locator(f".n2mwg >> nth=-1 >> .n2mwk[data-k={vor[0]}]").click()
+    assert vor[0] not in handy.evaluate("() => el._mrFavs(el._mdList().map((m) => m.id))")
+    handy.locator(f".n2mwg >> nth=-1 >> .n2mwk[data-k={vor[0]}]").click()
+    assert vor[0] in handy.evaluate("() => el._mrFavs(el._mdList().map((m) => m.id))")
+    assert handy.evaluate("() => el._mdActive()") == "en"

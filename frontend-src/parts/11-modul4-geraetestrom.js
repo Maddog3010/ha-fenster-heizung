@@ -308,13 +308,13 @@
     b.forEach((x, i) => {
       const bx = pl + i * gw + (gw - bar) / 2;
       if (x.fut) s += `<rect x="${bx.toFixed(1)}" y="${(Y(0) - 2).toFixed(1)}" width="${bar.toFixed(1)}" height="3" rx="1.5" fill="var(--line)"/>`;
-      else { let y0 = 0; x.v.forEach((v, j) => { if (v <= 0) return; s += `<rect x="${bx.toFixed(1)}" y="${Y(y0 + v).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(0, Y(y0) - Y(y0 + v)).toFixed(1)}" fill="${GS_COL[j]}" rx="2"/>`; y0 += v; }); s += `<rect class="enhit" x="${(pl + i * gw).toFixed(1)}" y="${pt}" width="${gw.toFixed(1)}" height="${ih}" fill="transparent" data-act="gspick" data-k="${i}"/>`; }
+      else { let y0 = 0; x.v.forEach((v, j) => { if (v <= 0) return; s += `<rect x="${bx.toFixed(1)}" y="${Y(y0 + v).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(0, Y(y0) - Y(y0 + v)).toFixed(1)}" fill="url(#gsg${j})" rx="3"/>`; y0 += v; }); s += `<rect class="enhit" x="${(pl + i * gw).toFixed(1)}" y="${pt}" width="${gw.toFixed(1)}" height="${ih}" fill="transparent" data-act="gspick" data-k="${i}"/>`; }
       const lab = P.u === "m" ? x.d.toLocaleDateString("de-DE", { month: "short" }).replace(".", "") : P.rg === "week" ? x.d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "") : String(x.d.getDate());
       if (P.u === "m" || P.rg === "week" || i % 5 === 0 || i === b.length - 1) s += `<text x="${(pl + i * gw + gw / 2).toFixed(1)}" y="${Hh - 6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(lab)}</text>`;
     });
     this._gsTipD = { W, pl, gw, b, u: P.u };
     return `<div class="card gsc"><h2>${ic("chart", 18)}Verlauf nach Quelle · ${esc(this._gsLabel(P))}</h2>${chips}
-      <div class="enchw"><svg class="gschart" viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Energie nach Quelle in kWh">${s}<rect class="encur" x="0" y="${pt}" width="0" height="${ih}" rx="4" fill="none" stroke="currentColor" opacity="0"/></svg><div class="entt" hidden></div></div>
+      <div class="enchw"><svg class="gschart" viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Energie nach Quelle in kWh"><defs>${glasBalken("gsg", GS_COL)}</defs>${glasBahn(pl, pt, W - pl, ih)}${s}<rect class="encur" x="0" y="${pt}" width="0" height="${ih}" rx="4" fill="none" stroke="currentColor" opacity="0"/></svg><div class="entt" hidden></div></div>
       ${leg}<div class="mut sm" style="margin:6px 0 0">Zeitraum: ${num(A.t.kwh, 1)} kWh · Kosten ${num(A.t.c, 2)} € · gespart ${num(A.t.sv, 2)} € · ein Tipp auf einen Balken öffnet ${P.u === "m" ? "den Monat" : "den Tag"}.</div></div>`;
   }
   _gsTipBind() {

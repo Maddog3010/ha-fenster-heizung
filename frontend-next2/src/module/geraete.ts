@@ -32,7 +32,7 @@ export interface GeraeteDaten {
 }
 
 const ZR = [{ wert: "day", text: "Tag" }, { wert: "week", text: "Woche" }, { wert: "month", text: "Monat" }, { wert: "year", text: "Jahr" }];
-const F = ["var(--sw-sonne)", "var(--sw-gut)", "var(--sw-schlecht)"];
+const F = ["var(--sw-fuell-sonne)", "var(--sw-fuell-gut)", "var(--sw-fuell-schlecht)"];
 const CHIP: Record<string, [string, string]> = { laeuft: ["gut", "läuft"], fertig: ["akzent", "fertig"], bereit: ["neutral", "bereit"], dauer: ["neutral", "Dauerverbraucher"], leer: ["neutral", "keine Daten"] };
 const hm = (t: number) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
@@ -57,8 +57,8 @@ export class SwGeraete extends SwModul {
     .k b { display: block; font: var(--sw-schrift-abschnitt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .k small { display: flex; gap: 8px; align-items: center; font: var(--sw-schrift-klein); color: var(--sw-leise); margin-top: 2px; min-width: 0; }
     .k small span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mx { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--sw-flaeche3); }
-    .mx i { display: block; height: 100%; }
+    .mx { display: flex; gap: 1px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--sw-glas-mulde); box-shadow: inset 0 1px 3px var(--sw-glas-schatten); }
+    .mx i { display: block; height: 100%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -3px 4px rgba(0, 0, 0, .12); }
     .zl { display: flex; justify-content: space-between; gap: 8px; font: var(--sw-schrift-klein); color: var(--sw-leise); }
     .zl b { color: var(--sw-text); font-variant-numeric: tabular-nums; }
     .rest { font: var(--sw-schrift-klein); color: var(--sw-gut); }
@@ -72,7 +72,7 @@ export class SwGeraete extends SwModul {
     .fz small { color: var(--sw-leise); font-weight: 500; margin-left: 6px; }
     .fz b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
     .bahn { position: relative; height: 22px; border-radius: 6px; background: var(--sw-flaeche2); }
-    .bahn i { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--sw-sonne) 55%, transparent); border: 1px solid var(--sw-sonne); box-sizing: border-box; }
+    .bahn i { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--sw-fuell-sonne) 55%, transparent); border: 1px solid var(--sw-fuell-sonne); box-sizing: border-box; }
     .bahn em { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--sw-akzent); }
     .er { all: unset; cursor: pointer; font: var(--sw-schrift-klein); font-weight: 700; color: var(--sw-akzent); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--sw-linie2); white-space: nowrap; }
     .er.an { color: var(--sw-gut); border-color: color-mix(in srgb, var(--sw-gut) 40%, transparent); }

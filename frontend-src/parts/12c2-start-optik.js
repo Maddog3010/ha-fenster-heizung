@@ -5,7 +5,7 @@
   _hzAmpOn() { return this._hzHead() !== "simple"; }
   /* Zustand aus den bisherigen Klassen: bad → Warnung, wa → Hinweis, in → Info, mut → aus */
   _hzZ(c) { return { bad: "warn", wa: "hint", in: "info", mut: "off", act: "act", ok: "ok", night: "night" }[c] || "ok"; }
-  static HZ_HD = { fh: "radiator", ww: "boiler", en: "pvRoof", gs: "plug", lu: "fan", rb: "shutter", wp: "heatpump", ev: "car", wx: "weather", ga: "garden", sf: "smoke", pl: "pool", bt: "battery", dt: "price", wa: "wrench", sp: "forecast", ef: "house", mu: "bin", li: "lamp" };
+  static HZ_HD = { fh: "radiator", ww: "boiler", en: "pvRoof", gs: "plug", lu: "fan", rb: "shutter", wp: "heatpump", ev: "car", wx: "weather", ga: "garden", sf: "smoke", pl: "pool", bt: "battery", dt: "price", wa: "wrench", sp: "forecast", ef: "flow", ra: "flat", pn: "schedule", be: "report", mk: "music", mu: "bin", li: "lamp" };
   _hzHdFor(m) {
     const K = this.constructor.HZ_HD, L = this._gxLib().L;
     if (K[m.id]) return K[m.id];

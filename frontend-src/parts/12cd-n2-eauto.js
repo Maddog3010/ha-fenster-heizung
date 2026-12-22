@@ -37,7 +37,7 @@
       { titel: "Heute geladen", wert: num(kwh, 1), einheit: "kWh", art: sh >= 50 ? "gut" : "info", vergleich: kwh > 0 ? `${num(sh, 0)} % Sonne · ${num(r.cost, 2)} €` : "noch nicht geladen" },
       { titel: "Reichweite", wert: d.range != null ? num(d.range, 0) : "–", einheit: d.range != null ? "km" : "", art: "info", vergleich: d.odo != null ? `${num(d.odo, 0)} km gesamt` : "kein Sensor" },
     ];
-    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["ef", "house", ""], ["wx", "weather", ""]]);
+    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["ef", "flow", ""], ["wx", "weather", ""]]);
     const H = (this._wbHints ? this._wbHints() : []).filter((x) => x[1] !== "wb").map((x) => String(x[0]).replace(/<[^>]*>/g, "")), tipp = (N.sn.dimmed ? [`§ 14a: Der Netzbetreiber dimmt gerade – die Wallbox lädt höchstens mit ${num((N.c.dim || {}).kw || 4.2, 1)} kW.`] : []).concat(H)[0] || "";
     const auto = d.veh ? `<sw-karte slot="seite" titel="${esc(d.veh.name)}"><div class="n2evc">${this._evScene(d)}<span class="gsst ${d.charging ? "on" : ""}">${d.charging ? "Lädt" + (d.power != null ? " mit " + num(d.power / 1000, 1) + " kW" : "") : d.plugged ? "Angesteckt, lädt nicht" : "Nicht angesteckt"}</span></div></sw-karte>` : "";
     return `<sw-modulseite class="n2ev" modul="ev" symbol="car" titel="Elektroauto &amp; Wallbox" satz="${esc(this._n2EvSatz(d))}" ${this._admin() ? `einstellungen data-n2act="wbblatt"` : ""}>

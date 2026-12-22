@@ -66,4 +66,12 @@ const CSS_GLAS = `
 :host([n2ruhe=ruhig]) :is(.gwx,.gwblitz),:host([glas=dicht]) :is(.gwx,.gwblitz){animation:none!important}:host([n2ruhe=ruhig]) .gwblitz,:host([n2ruhe=wichtig]) .gwblitz,:host([glas=dicht]) .gwblitz{opacity:.92}
 @media(prefers-reduced-motion:reduce){.gwx,.gwblitz{animation:none!important}.gwblitz{opacity:.92}}
 .gwbild{position:relative;overflow:hidden;height:150px;border-radius:14px;background-size:cover;background-position:70% 12%}.gwtx{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:10px;font:500 13px/1.4 var(--sw-schrift-familie);color:var(--sw-leise)}.gwtx b{font:700 20px/1.2 var(--sw-schrift-familie);color:var(--sw-text)}
+/* Diagramme und Balken im Glas-Look (N13b): versenkte Bahn, Balken mit Licht von oben */
+.gbahn{fill:var(--sw-glas-mulde,rgba(127,127,127,.1));stroke:var(--sw-glas-schatten,transparent);stroke-width:1}
+.tfplot{border-radius:12px;background:var(--sw-glas-mulde);box-shadow:inset 0 1px 4px var(--sw-glas-schatten)}.tfplot svg{overflow:hidden;border-radius:12px}.tfmini .tfplot{border-radius:7px}.tfmini .tfplot svg{border-radius:7px}
+.spfa{fill:url(#spga)}.spaa{fill:url(#spgb)}.spbt{fill:var(--sw-gut)}.spbz{fill:color-mix(in srgb,var(--sw-gut) 13%,transparent)}.spbbg{fill:var(--sw-blatt,var(--card));stroke:color-mix(in srgb,var(--sw-gut) 45%,transparent)}.tfnow{stroke:var(--sw-text)}.tfbest{stroke:var(--sw-akzent);fill:color-mix(in srgb,var(--sw-akzent) 12%,transparent)}.tfl.bw{color:var(--sw-akzent)}
+.rbar,.wwbar,.tfsb,.gshbar,.wtbar{background:var(--sw-glas-mulde);box-shadow:inset 0 1px 3px var(--sw-glas-schatten);border-color:var(--sw-glas-rand)}
+.rbar i:not([style*=transparent]),.wwbar .seg1,.tfsb i,.gshbar i,.sphb .a,.nnbr span{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.13)}
+:host([hell]) :is(.evtrb,.evub,.evuleg i,.evbb,.evkmyb,.wwbar,.evgb){--amber:#e8940c;--teal:#12a08f}
+.evtrb i,.evub .s,.evbb .s{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -5px 7px rgba(0,0,0,.13)}
 `;

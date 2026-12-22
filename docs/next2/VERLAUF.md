@@ -4,6 +4,21 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N13b – Optik & Handy (2027.1.1n4)
+
+- **Leiste unten** (`12cx-n2-handy.js`, `_n2NavSync`): liegt neben `#main` und bleibt beim Neuzeichnen stehen, Attribut `n2nav` am Element. Weg beim Anpassen, im Tablet-Modus und auf der Sperrseite. „Mehr“ nutzt dieselbe Liste wie „⋯“ (`_mrMehr`). Favoriten lassen sich in der Modulauswahl ändern, weil das Karussell am Handy entfällt.
+- **Tablet-Wand** (`12d2d-tablet-wand.js`, `03l2-stile-tablet-wand.js`): Einstellung `start` je Tablet mit `auto`, `wand`, `tiles`. `auto` lässt eine eigene Max-Leiste stehen. Der Zimmer-Hintergrund gilt jetzt auch im Tablet-Modus, bei „Dicht“ bleibt die Fläche einfarbig. Der Rahmen der normalen Ansicht wird auch ohne Adresse ausgeblendet.
+- **Ruhebild „Haus“** wandert jede Minute ein Stück gegen Einbrennen und richtet sich nach dem Sonnenstand statt nach dem Thema.
+- **Diagramme:** `glasBahn()` und `glasBalken()` in `02-konstanten.js` für alle eigenen Zeichnungen, der Baustein `sw-diagramm` macht es selbst. Balken nehmen `--sw-fuell-…`, nie die dunkleren Schriftfarben.
+- **3D-Bilder:** 14 neue aus `szenen`, je 640 × 293 px und höchstens 7 KB. „Draußen“ kennt kein „Fenster auf“ und kein „heizt“.
+- Gefunden und behoben: falsche Symbolnamen („energy“, „drop“) ergaben leere Kästen, ein Test prüft jetzt alle Namen.
+
+### Doku (2027.1.1n4)
+
+- README ohne Modul 0, Addon-Katalog und Haus-Autopilot, dafür mit Räumen, Plan, Bericht, Mitteilungen und Glas. Die Abschnitte „Neu in …“ früherer Versionen bleiben als Geschichte stehen.
+- Anleitung „Neue Oberfläche“ mit 14 Kapiteln und neuen Bildern (JPEG statt PNG, 2 statt 12 MB). `Anleitung_Modul0_Haus_Grundriss.pdf` entfernt.
+- Offen: Die große Bedienungsanleitung und die Anleitungen zu Modul 11 und 20 beschreiben noch 2026.12, die README weist darauf hin.
+
 ### N14, erster Teil – schneller starten (2027.1.1n4)
 - `build.py` entfernt beim Bauen Leerraum und Kommentare (esbuild, Namen bleiben). `build.py --lesbar <Ordner>` schreibt dieselben Dateien lesbar; `tests/conftest.py` gibt sie Tests, die im Quelltext nachsehen.
 - Gartenszene und Änderungslisten der Module liegen im Nachladepaket.

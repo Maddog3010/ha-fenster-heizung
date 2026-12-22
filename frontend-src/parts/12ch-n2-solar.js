@@ -29,7 +29,7 @@
       <div style="margin:6px 0 10px"><b>${inWin ? "Jetzt bis " + bd.to + " Uhr" : `${S.best_day === "today" ? "Heute" : "Morgen"} ${bd.from}–${bd.to} Uhr`}</b><div class="mut sm">${f1(bd.kwh * C.cf)} kWh Sonne erwartet – die ergiebigste Zeit</div></div>
       ${devs.length ? `<div style="display:grid;gap:8px">${devs.map((d) => `<button class="sprb" data-act="mdgo" data-k="${d.m}" title="${esc(d.ml)} öffnen">${this._gx(d.g, 24, { on: true })}<span>${esc(d.n)}<small>${inWin ? "jetzt starten" : `Start ${bd.from}:00`}${d.need ? ` · ~${num(d.need, 1)} kWh` : ""} · ${esc(d.ml)}</small></span></button>`).join("")}</div>`
         : `<div class="mut sm">Für die Sonne in diesem Fenster passt gerade kein Gerät aus Modul 4, 8 oder 2.</div>`}</div>` : "";
-    const verb = this._n2Verbunden([["en", "energy", "liefert den Ertragssensor"], ["gs", "plug", "startet Geräte mit Sonne"], ["ev", "car", "lädt mit dem Überschuss"], ["ww", "drop", "heizt mit dem Überschuss"], ["dt", "price", "zeigt das Preisband in der Kurve"]]);
+    const verb = this._n2Verbunden([["en", "energyMix", "liefert den Ertragssensor"], ["gs", "plug", "startet Geräte mit Sonne"], ["ev", "car", "lädt mit dem Überschuss"], ["ww", "boiler", "heizt mit dem Überschuss"], ["dt", "price", "zeigt das Preisband in der Kurve"]]);
     const tipp = night && bd && S.best_day === "tomorrow" ? `Morgen ${bd.from}–${bd.to} Uhr ist die ergiebigste Zeit – große Verbraucher dafür vormerken.` : "";
     const W = (cls, h) => `<div ${cls} class="spx n2spk${lt}">${h}</div>`;
     return `<sw-modulseite class="n2sp" modul="sp" symbol="sun" titel="Solar-Prognose" satz="${esc(satz)}" ${set}>

@@ -41,6 +41,21 @@
     if (a === "mdrmore") { this._mrMore = !this._mrMore; this._mrBell = false; this._mrInfo = false; this._mrCard = null; this._render(); return true; }
     return false;
   }
+  /* Alle übrigen Knöpfe des Kopfs als Liste [Aktion, Symbol, Name, Zahl, Klasse] – für „⋯“ und das Blatt „Mehr“ */
+  _mrMehr(bar) {
+    const T = [];
+    const add = (act, gx, lab, n, cls) => { if (!T.some((x) => x[0] === act)) T.push([act, gx, lab, n || 0, cls || ""]); };
+    const has = (act) => [...bar.querySelectorAll(`[data-act="${act}"]`)].find((e) => !e.closest(".mrfm,.mrhb,.brand"));   /* Kopf-Knöpfe: in .barR oder (Startseite) direkt im Kopf */
+    if (this._n2H && this._n2H()) add("n2suche", "search", "Suchen");   /* next2 N2.6 */
+    if (has("mdst")) add("mdst", "tune", "Einstellungen");
+    if (has("tmopen")) add("tmopen", "tablet", "Tablet-Modus");
+    const sp = has("spnopen"); if (sp) { const bl = sp.querySelector(".bl"); add("spnopen", "star", "Sponsor" + (bl && bl.textContent.trim() ? " " + bl.textContent.trim() : ""), 0, sp.classList.contains("gold") ? "gold" : ""); }
+    if (this._admin()) { add("labopen", "labs", "Labs", this._labCount ? this._labCount() : 0); add("igopen", "store", "Store", this._stoTodoJetzt()); }
+    if (has("supopen")) add("supopen", "chat", "Support");
+    if (has("supmail")) add("supmail", "mail", "E-Mail");
+    if (has("edit")) add("edit", "pencil", "Anpassen");
+    return T;
+  }
   /* Kopf fürs Handy umbauen: wird nach jedem Neuaufbau aus _kdApply aufgerufen */
   _mrMobDock(bar) {
     if (!bar) return;
@@ -74,17 +89,7 @@
     /* „Mehr“: Kachelfläche unter dem Kopf mit den übrigen Kopf-Knöpfen */
     const old = bar.parentNode && bar.parentNode.querySelector(":scope > .mrmore2"); if (old) old.remove();
     if (!this._mrMore) return;
-    const T = [];
-    const add = (act, gx, lab, n, cls) => { if (!T.some((x) => x[0] === act)) T.push([act, gx, lab, n || 0, cls || ""]); };
-    const has = (act) => [...bar.querySelectorAll(`[data-act="${act}"]`)].find((e) => !e.closest(".mrfm,.mrhb,.brand"));   /* Kopf-Knöpfe: in .barR oder (Startseite) direkt im Kopf */
-    if (this._n2H && this._n2H()) add("n2suche", "search", "Suchen");   /* next2 N2.6 */
-    if (has("mdst")) add("mdst", "tune", "Einstellungen");
-    if (has("tmopen")) add("tmopen", "tablet", "Tablet-Modus");
-    const sp = has("spnopen"); if (sp) { const bl = sp.querySelector(".bl"); add("spnopen", "star", "Sponsor" + (bl && bl.textContent.trim() ? " " + bl.textContent.trim() : ""), 0, sp.classList.contains("gold") ? "gold" : ""); }
-    if (this._admin()) { add("labopen", "labs", "Labs", this._labCount ? this._labCount() : 0); add("igopen", "store", "Store", this._stoTodoJetzt()); }
-    if (has("supopen")) add("supopen", "chat", "Support");
-    if (has("supmail")) add("supmail", "mail", "E-Mail");
-    if (has("edit")) add("edit", "pencil", "Anpassen");
+    const T = this._mrMehr(bar);
     const sh = document.createElement("div"); sh.className = "mrmore2"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Mehr");
     sh.innerHTML = `<h4>MEHR</h4><div class="mrmg" style="--n:${T.length <= 6 ? 3 : 4}">${T.map(([act, gx, lab, n, cls]) => `<button class="mrmk ${cls}" data-act="${act}">${this._gx(gx, 30) || ic(gx, 26)}<span>${esc(lab)}</span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`).join("")}</div>`;
     sh.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-act]")) this._mrMore = false; });

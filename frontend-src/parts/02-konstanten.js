@@ -600,3 +600,7 @@ const MV = {
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Max-Cockpit: ein Satz aus offenen Vorschlägen, Wächter und Version (n77). Nur vorhandene Angaben, nichts Neues wird gerechnet. */
 const mxSummary = (n, waechter, ver) => [n == null ? "" : n > 0 ? `${n} ${n === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : "Keine offenen Vorschläge", waechter == null ? "" : `Wächter ${waechter ? "an" : "aus"}`, ver ? `Beta ${ver}` : ""].filter(Boolean).join(" · ");
+/* Diagramme im Glas-Look (next2 N13b): versenkte Bahn hinter der Zeichenfläche und Balken mit Licht von oben.
+   glasBahn: Rechteck in SVG-Einheiten; glasBalken: Verläufe je Farbe, benutzt als fill="url(#<id><Nummer>)" */
+const glasBahn = (x, y, w, h, r = 12) => `<rect class="gbahn" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+const glasBalken = (id, farben) => farben.map((c, i) => `<linearGradient id="${id}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb,${c} 74%,#fff)"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="color-mix(in srgb,${c} 86%,#000)"/></linearGradient>`).join("");

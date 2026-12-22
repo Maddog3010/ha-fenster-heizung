@@ -24,7 +24,7 @@
   _tmModeSet(m) { try { swLS.setItem("fh_tm_mode", m); } catch (_) { /* privater Modus */ } this._tmSleep = false; this._tmLast = Date.now(); }
   _tmOn() { const m = this._tmMode(); return m === "on" || (m === "auto" && this._tmTouch() && window.innerWidth >= 600); }
   _tmMe() { const id = this._tmId(), t = ((this._tm && this._tm.tablets) || []).find((x) => x.id === id); return t || { id, name: "Tablet", has_pin: false, cfg: {} }; }
-  _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
+  _tmC() { return { size: "auto", idle_home: 2, sleep: 15, wake_warn: true, motion: "", screen: "", notify: "", off_after: 0, dock_hide: [], look: "new", rail: [], rest: "auto", start: "auto", home: "st", rest_wx: true, night: { on: false, from: "22:00", to: "06:00", bri: 30 }, ...(this._tmMe().cfg || {}) }; }
   async _tmLoad() {
     if (this._tmBound !== true) { this._tmBound = true; this._tmBind(); }
     const k = this._tmKind();
@@ -98,6 +98,7 @@
   _tmSleepHtml0() {
     const mq = this._mqRest ? this._mqRest() : ""; if (mq) return mq;
     const wall = this._tm2RestWall ? this._tm2RestWall() : ""; if (wall) return wall;
+    if (this._tmC().rest !== "clock" && this._tm2WandAn()) { const h = this._tm2RuheHaus(); if (h) return h; }   /* N13b: Haus nach Wetter */
     const facts = ["wetter", "alarm", "personen", "muell"].map((id) => this._hzBubDef(id)).filter((x) => x && x.i).map((x) => `<div>${ic(x.i, 26)}<span>${esc(x.b)}${x.s ? ` · ${esc(x.s)}` : ""}</span></div>`).join("");
     const ef = this._efxSleep ? this._efxSleep() : "";
     let sc = !ef && true ? this._hzTmSleep() : "";

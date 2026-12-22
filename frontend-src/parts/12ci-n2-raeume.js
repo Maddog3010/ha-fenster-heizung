@@ -32,8 +32,8 @@
   /* ---- Bild eines Raums: eigenes Foto, sonst 3D-Bild nach Zustand, sonst Symbol */
   _raBildUrl(r) {
     const u = r.heizung && ((this._cfg.layout || {}).photos || {})[r.heizung]; if (u) return u;
-    if (this.constructor.RA_SYM[r.bild]) return "";
-    const w = r.w || {}, dunkel = !(this.hasAttribute("hell")) , z = w.offen && w.offen.length ? "-auf" : w.heizt ? "-heizt" : "";
+    if (!/^(wohnen|kueche|bad|schlafen|kind|buero|flur|keller|garage|aussen|raum)$/.test(r.bild || "")) return "";
+    const w = r.w || {}, dunkel = !(this.hasAttribute("hell")) , z = r.bild === "aussen" ? "" : w.offen && w.offen.length ? "-auf" : w.heizt ? "-heizt" : "";
     return `/fenster_heizung_static/img/raum/${r.bild}${dunkel ? "-an" : z}.webp?v=1`;
   }
   _raBi(r, inhalt = "") { const u = this._raBildUrl(r); return `<div class="rabi"${u ? ` style="background-image:url('${esc(u)}')"` : ""}>${u ? "" : this._gx(this.constructor.RA_SYM[r.bild] || "flat", 54) || ""}${inhalt}</div>`; }

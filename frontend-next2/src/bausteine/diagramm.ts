@@ -10,6 +10,18 @@ export function schoenesMax(x: number): number {
   const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
+/** Weiche Kurve durch die Punkte, ohne über Spitzen hinauszuschießen (monoton kubisch). */
+export function weich(p: (readonly [number, number])[]): string {
+  if (p.length < 3) return p.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+  const n = p.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0] || 1));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+  let o = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = (p[i + 1][0] - p[i][0]) / 3; o += ` C${(p[i][0] + h).toFixed(1)},${(p[i][1] + m[i] * h).toFixed(1)} ${(p[i + 1][0] - h).toFixed(1)},${(p[i + 1][1] - m[i + 1] * h).toFixed(1)} ${p[i + 1][0].toFixed(1)},${p[i + 1][1].toFixed(1)}`; }
+  return o;
+}
+let lauf = 0;
 const zahl = (v: number, d: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: d });
 
 /**
@@ -25,6 +37,7 @@ export class SwDiagramm extends LitElement {
   declare typ: "linie" | "balken"; declare beschriftungen: string[]; declare reihen: Reihe[]; declare gestapelt: boolean; declare einheit: string;
   declare hoehe: number; declare dezimal: number; declare auswahl: number; declare titel: string; declare _b: number;
   private _ro?: ResizeObserver;
+  private _id = `d${++lauf}`;
   static styles = [fokus, css`
     :host { display: block; min-width: 0; contain: inline-size; }
     .d { position: relative; outline-offset: 4px; border-radius: 8px; }
@@ -38,6 +51,8 @@ export class SwDiagramm extends LitElement {
     .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
     .leg { display: flex; gap: 14px; flex-wrap: wrap; font: var(--sw-schrift-klein); color: var(--sw-leise); margin-bottom: 8px; }
     .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .bahn { position: absolute; right: 0; top: 0; border-radius: 12px; background: var(--sw-glas-mulde); box-shadow: inset 0 1px 4px var(--sw-glas-schatten); pointer-events: none; }
+    svg { position: relative; }
     rect.f { fill: transparent; cursor: pointer; }
   `];
   constructor() {
@@ -87,18 +102,21 @@ export class SwDiagramm extends LitElement {
           if (!v) return;
           const x = i * cw + (cw - bw * k) / 2 + (this.gestapelt ? 0 : j * bw), top = this.gestapelt ? y(unten + v) : y(v), h = (this.gestapelt ? y(unten) : y(0)) - top;
           unten += this.gestapelt ? v : 0;
-          teile.push(svg`<rect x=${x} y=${top} width=${bw - (this.gestapelt ? 0 : 1)} height=${Math.max(0, h)} rx=${Math.min(4, bw / 3)} fill=${fuellung(r.art)} opacity=${this.auswahl >= 0 && this.auswahl !== i ? 0.45 : 1}></rect>`);
+          const b = bw - (this.gestapelt ? 0 : 1), hh = Math.max(0, h - (this.gestapelt && h > 5 ? 1.5 : 0)), rx = Math.min(5, b / 3, hh / 2), o = this.auswahl >= 0 && this.auswahl !== i ? 0.45 : 1;
+          teile.push(svg`<rect x=${x} y=${top} width=${b} height=${hh} rx=${rx} fill=${`url(#${this._id}b${j})`} opacity=${o}></rect>`);
+          if (hh > 6 && b > 5) teile.push(svg`<rect x=${x + 1} y=${top + 1} width=${b - 2} height="1.6" rx="0.8" fill="#fff" opacity=${0.5 * o} pointer-events="none"></rect>`);
         });
       }
     } else {
       R.forEach((r, j) => {
-        let d = "", auf = false;
-        r.werte.forEach((v, i) => { if (v == null) { auf = false; return; } d += `${auf ? "L" : "M"}${(i + 0.5) * cw},${y(v)} `; auf = true; });
-        if (j === 0 && R.length === 1 && d) {
-          const pts = r.werte.map((v, i) => (v == null ? null : [(i + 0.5) * cw, y(v)] as const)).filter(Boolean) as (readonly [number, number])[];
-          if (pts.length > 1) teile.push(svg`<path d="M${pts[0][0]},${y(0)} ${pts.map((p) => `L${p[0]},${p[1]}`).join(" ")} L${pts[pts.length - 1][0]},${y(0)} Z" fill=${fuellung(r.art)} opacity="0.14"></path>`);
+        const stuecke: (readonly [number, number])[][] = [[]];   /* Lücken in den Werten trennen die Linie */
+        r.werte.forEach((v, i) => { if (v == null) { if (stuecke[stuecke.length - 1].length) stuecke.push([]); } else stuecke[stuecke.length - 1].push([(i + 0.5) * cw, y(v)]); });
+        for (const p of stuecke) {
+          if (!p.length) continue;
+          const d = p.length === 1 ? `M${p[0][0] - 2},${p[0][1]} h4` : weich(p);
+          if (p.length > 1 && R.length <= 3) teile.push(svg`<path d="${d} L${p[p.length - 1][0]},${y(0)} L${p[0][0]},${y(0)} Z" fill=${`url(#${this._id}f${j})`}></path>`);
+          teile.push(svg`<path d=${d} fill="none" stroke=${fuellung(r.art)} stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"></path>`);
         }
-        teile.push(svg`<path d=${d} fill="none" stroke=${fuellung(r.art)} stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>`);
         if (this.auswahl >= 0 && r.werte[this.auswahl] != null) teile.push(svg`<circle cx=${(this.auswahl + 0.5) * cw} cy=${y(r.werte[this.auswahl] as number)} r="5" fill=${fuellung(r.art)} stroke="var(--sw-flaeche1)" stroke-width="2"></circle>`);
       });
     }
@@ -111,7 +129,10 @@ export class SwDiagramm extends LitElement {
       ${R.length > 1 ? html`<div class="leg">${R.map((r) => html`<span><i style="background:${fuellung(r.art)}"></i>${r.name}</span>`)}</div>` : nothing}
       <div class="d" tabindex="0" role="img" aria-label=${this.titel || "Diagramm"} @keydown=${this._taste} @pointerleave=${(e: PointerEvent) => { if (e.pointerType === "mouse") this._waehle(-1); }}>
         ${[0, 0.5, 1].map((g) => html`<span class="y" style="top:${y(max * g)}px">${zahl(max * g, max < 10 ? 1 : 0)}</span>`)}
-        <svg width=${this._b} height=${H} viewBox="${-pl} 0 ${this._b} ${H}">${teile}</svg>
+        <div class="bahn" style="left:${pl}px;height:${H}px"></div>
+        <svg width=${this._b} height=${H} viewBox="${-pl} 0 ${this._b} ${H}"><defs>${R.map((r, j) => svg`
+          <linearGradient id=${`${this._id}b${j}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${`color-mix(in srgb,${fuellung(r.art)} 78%,#fff)`}></stop><stop offset=".45" stop-color=${fuellung(r.art)}></stop><stop offset="1" stop-color=${`color-mix(in srgb,${fuellung(r.art)} 90%,#000)`}></stop></linearGradient>
+          <linearGradient id=${`${this._id}f${j}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${fuellung(r.art)} stop-opacity=".34"></stop><stop offset="1" stop-color=${fuellung(r.art)} stop-opacity=".04"></stop></linearGradient>`)}</defs>${teile}</svg>
         ${a >= 0 ? html`<div class="tip" style="left:${tipLinks}px" role="status"><b>${this.beschriftungen[a]}</b>${R.map((r) => html`<div><i style="background:${fuellung(r.art)}"></i>${r.name}: ${r.werte[a] == null ? "–" : `${zahl(r.werte[a] as number, this.dezimal)} ${this.einheit}`}</div>`)}</div>` : nothing}
       </div>
       <div class="x">${xs.map(([l, i]) => html`<span style="left:${pl + (i + 0.5) * cw}px">${l}</span>`)}</div>`;

@@ -16,7 +16,7 @@
     ];
 
     const mond = this._wxMondCard(), mp = this._wxMap(S), vor = this._wxVor(S, hm), bar = this._wxBar(S, hm), rev = this._wxReview(S);
-    const verb = this._n2Verbunden([["fh", "window", "meldet offene Fenster"], ["ga", "drop", "schützt den Garten"]]);
+    const verb = this._n2Verbunden([["fh", "window", "meldet offene Fenster"], ["ga", "garden", "schützt den Garten"]]);
     const tipp = tone === "soon" && soon.length ? `${this._wxsNames()[soon[0]]} wird erwartet – Vorsorge prüfen, bevor es losgeht.` : "";
     return `<sw-modulseite class="n2wx" modul="wx" symbol="shield" titel="Wetter &amp; Warnungen" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="wxsopen"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>

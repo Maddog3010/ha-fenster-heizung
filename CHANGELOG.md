@@ -47,7 +47,15 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Neues Logo:** Flamme und Blitz erscheinen in der Glas-Optik.
 - **Einstellungen · Darstellung · Durchsicht der Karten:** Automatisch, klar oder dicht, je Gerät. Automatisch zeigt auf langsamen Geräten Karten ohne Durchsicht.
 
+- **Handy · Leiste unten:** Heute, Räume, Module, Plan und Mehr sind immer mit dem Daumen erreichbar. Unter „Mehr“ stehen Bericht, Ziele, Mitteilungen, Einstellungen und Hilfe.
+- **Handy · Favoriten:** In der Modulauswahl legst du über „Favoriten ändern“ bis zu drei Favoriten fest.
+- **Tablet-Modus · Übersicht:** „Start“ zeigt Uhr und Wetter, den Haus-Puls mit Solar, Haus und Akku, Dringendes, „Heute im Haus“ aus dem Plan und deine Räume. Ein Tipp auf einen Raum öffnet den Regler. Die Modulkacheln wählst du in den Tablet-Einstellungen unter „Startseite“.
+- **Tablet-Modus · Ruhebild:** Hinter der Uhr steht das 3D-Haus mit dem Wetter vor deiner Tür. „Uhr“ zeigt weiter das schlichte Bild.
+- **Räume · Neue 3D-Bilder:** Keller, Garage, Draußen und allgemeine Räume haben jetzt eigene Bilder.
+
 ### Geändert
+- **Diagramme und Balken in Glas:** Alle Module zeigen Verläufe in einer versenkten Fläche mit weichen Kurven und leuchtenden Balken.
+- **Handy · Kopf:** Die Modulleiste oben ist durch die Leiste unten ersetzt, der Kopf ist überall schmal.
 - **Modul 0 Haus & Grundriss entfällt:** Deine Räume ziehen automatisch in den Bereich „Räume“ um. Der gezeichnete Plan mit Möbeln und die Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch werden nicht übernommen. Den Plan findest du als Bild unter Räume › Einstellungen › „Früherer Plan“.
 - **Module 17, 18, 20 und 21 sind fest eingebaut:** Müllabfuhr, Licht & Lampen, Abrechnungen und Saugroboter schaltest du jetzt unter Einstellungen › Module ein und aus. Was lief, läuft weiter, mit allen Daten und Sensoren. Den Addon-Katalog gibt es nicht mehr.
 - **Haus-Autopilot geht im Plan auf:** Geräte, Auto und Warmwasser plant jetzt der Hausplan. Vorschläge sind für alle da. War der Autopilot aus, zeigt der Plan nur an. Der Heizplan-Assistent bleibt in Sponsor Max.
@@ -64,6 +72,8 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Räume nach Änderung der Optionen:** Ein Raum blieb danach bis zum Neustart ohne Funktion. Betroffen waren nur Vorabversionen.
 - **Startseite · Solar jetzt:** Die Verlaufskurve war schwarz, jetzt hat sie die Farbe der Kennzahl.
 - **Store, Labs, Lounge und Personen & Standort:** Neben dem Titel fehlte das Symbol.
+- **Modul 2 · Speicher:** Die Temperaturen am Speicherbild waren im hellen Thema nicht zu lesen.
+- **„Verbunden mit“:** In den Modulen 8, 9, 14 und 16 fehlten einzelne Symbole.
 
 ### Für Entwickler
 - Farben und Werte der Glas-Optik stehen an einer Stelle: `frontend-next2/src/tokens.ts` und `frontend-src/parts/03zz-stile-glas.js`.
@@ -74,7 +84,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 
 ### Hinweise
 - Legionellenschutz, Verbrühschutz, § 14a und Hausanschluss-Schutz lassen sich nicht zurücknehmen.
-- Tablet-Modus, Raumbilder und Diagramme bekommen den vollen Glas-Look in einem späteren Schritt.
+- Tablet-Modus: Wer mit Sponsor Max eine eigene Leiste auf der Startseite hat, behält sie, bis er „Übersicht“ wählt.
 - Beim Update ändert sich kein eingestellter Wert. Vorlagen und Profile ändern nie Legionellenschutz, Verbrühschutz, § 14a, Hausanschluss-Schutz oder Melder.
 - Haus-Profile und Sätze ändern nur Administratoren.
 - Nach dem Update bekommt niemand neue Meldungen. Die Ruhezeit ist aus, bis du die Frage auf der Startseite mit „Ja“ beantwortest. Neue Installationen starten mit Ruhe von 22:00 bis 6:30 Uhr.

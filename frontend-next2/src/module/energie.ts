@@ -72,10 +72,11 @@ export class SwEnergie extends SwModul {
     ];
     const y = (v: number) => base - v * k;
     return svg`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label=${`Ohne Anlage ${eur(K.ohne)}, Eigenverbrauch spart ${eur(K.eigen)}, Vergütung ${eur(K.verguetung)}, ${K.netto >= 0 ? "bezahlt" : "Plus"} ${eur(Math.abs(K.netto))}`}>
+      <defs><linearGradient id="trl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"></stop><stop offset=".45" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".14"></stop></linearGradient></defs>
       <line x1="0" x2=${W} y1=${base} y2=${base} stroke="var(--sw-linie2)" />
       ${st.map((s, i) => {
         const x = 10 + i * 108, t = y(Math.max(s.von, s.bis)), h = Math.max(3, Math.abs(s.bis - s.von) * k);
-        return svg`<rect x=${x} y=${t} width=${bw} height=${h} rx="7" fill=${s.f} />
+        return svg`<rect x=${x} y=${t} width=${bw} height=${h} rx="7" fill=${s.f} /><rect x=${x} y=${t} width=${bw} height=${h} rx="7" fill="url(#trl)" />
           ${i < 3 ? svg`<line x1=${x + bw} x2=${x + 108} y1=${y(i === 0 ? K.ohne : s.von)} y2=${y(i === 0 ? K.ohne : s.von)} stroke="var(--sw-linie2)" stroke-dasharray="3 3" />` : nothing}
           <text class="w" x=${x + bw / 2} y=${t - 6} text-anchor="middle">${i === 1 || i === 2 ? "−" + eur(Math.abs(s.v)) : eur(Math.abs(s.v))}</text>
           <text x=${x + bw / 2} y=${H - 18} text-anchor="middle">${s.l}</text>`;

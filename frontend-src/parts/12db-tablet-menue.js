@@ -49,6 +49,7 @@
         + row("pencil", "Name", "Damit du die Tablets auseinanderhältst", `<input class="osel tmxin" data-f="tmname" value="${esc(me.name)}" maxlength="24" aria-label="Name"${dis}>`)
         + row("lock", "PIN", me.has_pin ? "6 Stellen · schützt die Einstellungen und Schalten mit Folgen" : "Ohne PIN kann jeder am Tablet alles ändern", lock ? "" : `<button class="btn2 ${me.has_pin ? "" : "pri"}" data-act="tmchg">${ic("lock", 16)}${me.has_pin ? "PIN ändern" : "PIN festlegen"}</button>`))
         + card("Startseite", row("home", "Startseite", "Öffnet beim Start und nach „Zurück nach“", `<select class="osel tmxin" data-f="tmsel" data-k="home" aria-label="Startseite"${dis}>${opts}</select>`)
+        + (this._n2H && this._n2H() ? row("grid", "„Start“ zeigt", "Übersicht: Uhr, Haus-Puls, Heute im Haus und Räume. Module: Kacheln zum Blättern.", seg("tm2wds", c.start === "auto" ? (this._tm2WandAn() ? "wand" : "tiles") : c.start, [["wand", "Übersicht"], ["tiles", "Module"]])) : "")
         + row("clock", "Zurück zur Startseite nach", "Ohne Berührung", seg("tmih", c.idle_home, [[0, "Aus"], [2, "2 Min."], [5, "5 Min."], [15, "15 Min."]]), true))
         + (inT ? card("Jetzt", `<div class="tmxbtns"><button class="btn2" data-act="tmsleepnow">${ic("moon", 18)}Ruhemodus jetzt</button><button class="btn2" data-act="tmreload">${ic("refresh", 18)}Seite neu laden</button><button class="btn2" data-act="tmend"${dis}>${ic("close", 18)}Tablet-Modus beenden</button></div>`)
           : card("Start-Link", `<small class="tmxhint">Für Fully Kiosk (Start-URL) oder Kiosk Satellite: Dann startet das Tablet immer im Tablet-Modus.</small><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`));
@@ -57,7 +58,7 @@
       const n = c.night || {}, wx = mods.some((x) => x.id === "wx");
       body = card("Aufbau", `${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
         + card("Ruhemodus", row("moon", "Ruhemodus nach", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]), true)
-          + ((row("image", "Ruhebild", "Auto: Wandanzeige, wenn Energie oder Hausfluss offen ist, sonst die Uhr", seg("tm2rest", c.rest, rests), true)))
+          + ((row("image", "Ruhebild", "Auto: Haus nach Wetter mit Uhr, bei offener Energie oder Hausfluss deren Wandanzeige", seg("tm2rest", c.rest, rests), true)))
           + (wx && true ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
           + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
         + (this._mxOk() ? card("Max-Cockpit", row("crown", "Im Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“", mxsw("dock")) + row("home", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel", mxsw("tile"))) : "")

@@ -13,7 +13,7 @@ export class SwRueckmeldung extends LitElement {
   declare _text: string; declare _art: string; declare _rg: (() => void) | null; declare _sichtbar: boolean;
   private _t = 0;
   static styles = [fokus, css`
-    :host { position: fixed; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+    :host { position: fixed; left: 0; right: 0; bottom: var(--sw-unten, 16px); display: flex; justify-content: center; z-index: 60; pointer-events: none; }
     @media (min-width: 900px) { :host { justify-content: flex-end; right: 20px; bottom: 20px; } }
     .r { display: flex; align-items: center; gap: 12px; min-width: 240px; max-width: min(92vw, 420px); padding: 10px 12px 10px 14px; border-radius: 14px;
       ${BLATT} font: var(--sw-schrift-text); font-weight: 600;

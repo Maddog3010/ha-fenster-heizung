@@ -22,7 +22,7 @@
       { titel: "Morgen", wert: M ? this._tfCt(M.avg) : "offen", einheit: M ? "ct Ø" : "", art: M && T.avg != null && M.avg <= T.avg ? "gut" : "info", vergleich: M ? (T.avg != null ? `${M.avg <= T.avg ? "−" : "+"}${this._tfCt(Math.abs(M.avg - T.avg))} ct zu heute` : `${this._tfCt(M.min)} bis ${this._tfCt(M.max)} ct`) : "ab ca. 13 Uhr" },
     ];
     const dev = this._tfDevCard(S), eh = this._ehTarifCard(S), chk = this._tfCheckCard(S), slots = this._tfSlots(S), alm = this._tfAlarmCard(S), src = this._tfSrcCard(S);
-    const verb = this._n2Verbunden([["gs", "plug", "startet Geräte im günstigen Fenster"], ["ww", "drop", "heizt in günstigen Stunden höher"], ["ev", "bolt", "lädt in den günstigsten Stunden"], ["sp", "sun", "zählt die erwartete Sonne mit"]]);
+    const verb = this._n2Verbunden([["gs", "plug", "startet Geräte im günstigen Fenster"], ["ww", "boiler", "heizt in günstigen Stunden höher"], ["ev", "car", "lädt in den günstigsten Stunden"], ["sp", "sun", "zählt die erwartete Sonne mit"]]);
     const tipp = lv === "neg" ? "Der Preis ist negativ – Akku, Auto und große Verbraucher jetzt laufen lassen." : lv === "dear" && best && !this._tfIsTomorrow(best.s) ? `Gerade teuer – Waschmaschine und Co. besser ab ${this._tfHm(best.s)} Uhr starten.` : "";
     return `<sw-modulseite class="n2tf" modul="dt" symbol="price" titel="Stromtarif" satz="${esc(satz)}" ${set}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>

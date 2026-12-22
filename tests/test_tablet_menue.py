@@ -38,6 +38,7 @@ T = _load()
 def test_defaults_and_cleaning():
     d = T.clean_cfg({})
     assert d["home"] == "st" and d["rest_wx"] is True and d["night"] == {"on": False, "from": "22:00", "to": "06:00", "bri": 30}
+    assert d["start"] == "auto" and T.clean_cfg({"start": "tiles"})["start"] == "tiles" and T.clean_cfg({"start": "quatsch"})["start"] == "auto"   # N13b
     c = T.clean_cfg({"home": "wx", "rest": "clock", "rest_wx": False, "night": {"on": True, "from": "23:30", "to": "05:45", "bri": 12}})
     assert c["home"] == "wx" and c["rest"] == "clock" and c["rest_wx"] is False and c["night"] == {"on": True, "from": "23:30", "to": "05:45", "bri": 10}
     b = T.clean_cfg({"home": "../x", "rest": "kaputt", "night": {"on": "ja", "from": "25:00", "to": 7, "bri": "x"}})

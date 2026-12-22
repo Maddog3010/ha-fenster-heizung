@@ -48,7 +48,7 @@ def default_cfg() -> dict[str, Any]:
     return {
         "size": "auto", "idle_home": 2, "sleep": 15, "wake_warn": True,
         "motion": "", "screen": "", "notify": "", "off_after": 0, "dock_hide": [],
-        "look": "new", "rail": [], "rest": "auto",
+        "look": "new", "rail": [], "rest": "auto", "start": "auto",
         # 2026.11.5b13: Startseite, Wetter-Szene bei Warnung, Nachtruhe (Ruhebild dunkler, Display-Licht gedimmt)
         "home": "st", "rest_wx": True, "night": dict(NIGHT_DEF),
     }
@@ -85,6 +85,7 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
         "look": _pick(raw.get("look"), LOOKS, d["look"]),
         "rail": list(dict.fromkeys(rail))[:4],
         "rest": _pick(raw.get("rest"), RESTS, d["rest"]),
+        "start": _pick(raw.get("start"), ("auto", "wand", "tiles"), d["start"]),   # N13b: „Start“ zeigt Übersicht oder Modulkacheln
         "home": raw["home"] if isinstance(raw.get("home"), str) and HOME_RE.match(raw["home"]) else "st",
         "rest_wx": raw.get("rest_wx") is not False,
         "night": clean_night(raw.get("night")),

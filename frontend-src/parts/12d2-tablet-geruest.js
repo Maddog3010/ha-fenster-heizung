@@ -58,7 +58,7 @@
     const tabs = mod ? this._tm2Tabs(v) : "";
     const x = sr.querySelector(".tmbody"), keep = x && this._tmVOld === v ? x.scrollTop : 0; this._tmVOld = v;
     const d = new Date(), nav = this._tm2Nav(land);
-    const html = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}">${land ? nav : ""}<div class="tm2main">
+    const html = `<div class="tmw tm2 ${land ? "land" : "port"}${land && window.innerHeight < 700 ? " short" : ""} sz-${esc(c.size)}${v === "st" && this._tm2WandAn() ? " wand" : ""}">${land ? nav : ""}<div class="tm2main">
       <header class="tmh tm2h"${land && mod && true ? ` data-v="${v}"` : ""}>${land ? "" : `<img class="blogo" src="${ICON_URL}" alt="" draggable="false">`}<div class="tmht"><b>${title}</b><span>${sub}</span></div>${land && mod && true ? this._tm2HdChips(v) : ""}${land ? tabs : ""}
       <div class="tmclk"><span data-tmclk>${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><small data-tmdate>${d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</small></div>${land ? "" : this._tm2Lock()}</header>
       ${land || !tabs ? "" : `<div class="tm2tr">${tabs}</div>`}
@@ -117,6 +117,7 @@
     return `<div class="tm2h1${" nk"} z-${this._hzZ(h.c || "in")}"><${tag} class="tm2hm"${h.mod ? ` data-act="tmgo" data-k="${h.mod}"` : ""}><span class="tm2hp">${pic}</span><span class="tm2hx"><b>${h.t}</b>${h.s ? `<small>${h.s}</small>` : ""}${left}</span></${tag}>${act}</div>`;
   }
   _tm2Start() {
+    if (this._tm2WandAn()) return this._tm2Wand();   /* N13b: Übersicht an der Wand */
     const all = this._hzHints(), vis = (this._hzVis(all)), cap = this._tm2Cap();
     const mods = (this._hzMods(false));
     if (mods.some((x) => x.id === "mu") && this._muOn()) this._muLoad();
@@ -180,6 +181,9 @@
     if (a === "tm2rtab") { if (this._modal && this._modal.type === "tm2room") { this._modal.tab = k; this._renderModal(); } return true; }
     if (a === "tm2x") { this._modal = { type: "tm2x", k, s: b.dataset.s || "", id: b.dataset.id || "" }; this._renderModal(); return true; }
     if (a === "tm2run") { if (this._modal && this._modal.type === "tm2x") { this._modal.run = +k; this._renderModal(); } return true; }
+    if (a === "tm2wdr") { this._tm2WdRaum(k); return true; }
+    if (a === "tm2wdh") { this._modal = { type: "tm2wdh" }; this._renderModal(); return true; }
+    if (a === "tm2wds") { this._tmSave({ start: k }); return true; }
     if (a === "tm2rest") { this._tmSave({ rest: k }); return true; }
     if (a === "tm2tfday") { this._tm2TfDay = k; this._tmHomed = false; this._render(); return true; }
     if (a === "tm2spgs") { (this._tm2T = this._tm2T || {}).gs = "win"; this._tmView = "gs"; this._tmHomed = false; this._render(); return true; }
