@@ -2914,3 +2914,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt meldet jedes Modul für sich, es gibt keine gemeinsame Ruhezeit und keinen Bericht für alle."
+  - id: n2-tempo
+    name: "next2 N14 – Start schneller: verkleinerte und gepackte Dateien, weniger Messungen beim Öffnen, Tests ganzer Lagen im Musterhaus"
+    art: technik
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["8931880a"]
+    braucht: [n2-ergebnisse]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt lädt die Oberfläche größer und startet langsamer, sonst ändert sich nichts."
