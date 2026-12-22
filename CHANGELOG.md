@@ -34,6 +34,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Startseite · Akku-Hinweise:** Meldet ein Gerät „Batterie schwach“ und einen Prozentwert, erscheint nur noch ein Hinweis. „Nie melden“ gilt für das ganze Gerät.
 
 - **Räume nach Änderung der Optionen:** Ein Raum blieb danach bis zum Neustart ohne Funktion. Betroffen waren nur Vorabversionen.
+- **Startseite · Solar jetzt:** Die Verlaufskurve war schwarz, jetzt hat sie die Farbe der Kennzahl.
 - **Store, Labs, Lounge und Personen & Standort:** Neben dem Titel fehlte das Symbol.
 
 ### Für Entwickler

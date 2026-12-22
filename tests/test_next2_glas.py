@@ -167,3 +167,11 @@ def test_karten_mit_festen_teilen_ohne_weichzeichner(seite):
     pg = seite()
     r = pg.evaluate("""() => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = '<div class="gaside" data-edit="1"></div>'; el.shadowRoot.append(c); const f = getComputedStyle(c).backdropFilter; c.remove(); return f; }""")
     assert r == "none"
+
+
+def test_verlaufskurve_in_den_kennzahlen_hat_farbe(seite):
+    """2027.1.1n3: ohne --zc war die Fläche unter der Kurve schwarz."""
+    pg = seite()
+    f = pg.evaluate("""() => { const k = el.shadowRoot.querySelector('.n2kz sw-kennzahl[art=sonne]'); k.insertAdjacentHTML('beforeend', '<span slot="verlauf">' + el._hzSpark([1, 3, 2, 5], 120, 30) + '</span>');
+      const s = k.querySelector('.hzksp'); return [getComputedStyle(s.querySelector('.a')).fill, getComputedStyle(s.querySelector('.l')).stroke]; }""")
+    assert f[0] not in ("rgb(0, 0, 0)", "none") and f[1] not in ("rgb(0, 0, 0)", "none")

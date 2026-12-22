@@ -175,6 +175,7 @@
 ".n2hero .sz { width: 250px; height: 150px; border-radius: 16px; overflow: hidden; justify-self: end; }",
 ".n2kz { display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 14px; }",
 ".n2kz sw-kennzahl { cursor: pointer; }",
+".n2kz sw-kennzahl { --zc: var(--sw-fuell-akzent); }",
 ".n2k { padding: 16px 18px; }",
 ".n2k h2 { display: flex; align-items: center; gap: 8px; margin: 0px 0px 10px; font: 700 11px/1 var(--sw-schrift-familie,inherit); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sw-leise,#8b98ab); }",
 ".n2k h2 .rt { margin-left: auto; display: flex; gap: 6px; letter-spacing: 0px; text-transform: none; }",

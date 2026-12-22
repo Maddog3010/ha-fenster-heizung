@@ -38,7 +38,7 @@ const CSS_N2H = `
 .n2hero .sz>svg{width:100%;height:100%;display:block}
 .n2kz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .n2kz sw-kennzahl{cursor:pointer}
-.n2kz .hzksp{width:100%;height:30px;display:block}
+.n2kz sw-kennzahl{--zc:var(--sw-fuell-akzent)}.n2kz sw-kennzahl[art=sonne]{--zc:var(--sw-fuell-sonne)}.n2kz sw-kennzahl[art=gut]{--zc:var(--sw-fuell-gut)}.n2kz sw-kennzahl[art=info]{--zc:var(--sw-fuell-info)}.n2kz sw-kennzahl[art=warnung]{--zc:var(--sw-fuell-warnung)}.n2kz .hzksp{width:100%;height:30px;display:block}
 .n2k{padding:16px 18px}
 .n2k h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 11px/1 var(--sw-schrift-familie,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--sw-leise,#8b98ab)}
 .n2k h2 .rt{margin-left:auto;display:flex;gap:6px;letter-spacing:0;text-transform:none}
