@@ -43,7 +43,7 @@ def test_katalog_covers_statistik_keys():
 def test_katalog_covers_error_report_keys():
     src = (CC / "fehler_logic.py").read_text(encoding="utf-8")
     keys = re.search(r"MOD_KEYS = \(([^)]*)\)", src).group(1)
-    assert set(re.findall(r'"(\w+)"', keys)) <= set(M.KATALOG)
+    assert set(re.findall(r'"(\w+)"', keys)) - {"ab"} <= set(M.KATALOG)   # ab = abrechnung (kurz im Bericht, siehe active_mods)
 
 
 def test_katalog_matches_frontend_modules():

@@ -1,4 +1,4 @@
-"""Tests für den Rechenkern von Modul 20 Abrechnungen (addons/abrechnung/logic.py) – ohne Home Assistant."""
+"""Tests für den Rechenkern von Modul 20 Abrechnungen (module/abrechnung/logic.py) – ohne Home Assistant."""
 from __future__ import annotations
 
 import importlib.util
@@ -7,7 +7,7 @@ import pathlib
 import sys
 from datetime import date, datetime
 
-P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "abrechnung" / "logic.py"
+P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "module" / "abrechnung" / "logic.py"
 spec = importlib.util.spec_from_file_location("fh_abr_logic", P)
 L = importlib.util.module_from_spec(spec)
 sys.modules["fh_abr_logic"] = L

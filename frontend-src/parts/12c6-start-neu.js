@@ -3,7 +3,7 @@
      Die Seite nutzt die vorhandenen Datenfunktionen und Blöcke weiter (Reihenfolge, Ein- und Ausblenden bleiben).
      Aktiv nur in der Next-Version, per Schalter „Startseite: Neu / Klassisch“ umschaltbar. Keine Bubbles. */
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
-  /* Schnittstelle für die Addons (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
+  /* Schnittstelle für Module mit eigener Datei (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
   _s2On() { return true; }
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */

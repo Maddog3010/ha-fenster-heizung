@@ -1,5 +1,5 @@
   /* ================= next2 N4.14: Modul 18 Licht & Lampen in der Schablone =================
-     Licht ist ein Addon: Es ruft von außen diese Hülle (siehe addons/licht), die Inhalte bleiben seine. Bilanz: Lampen an, Räume,
+     Das Modul ruft von außen diese Hülle (siehe frontend-src/module/licht), die Inhalte bleiben seine. Bilanz: Lampen an, Räume,
      Licht heute, Hinweise; Einstellungen im Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
   _n2LiAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()) && !!(this._liNew && this._liNew()); }
   _n2LiPage() {

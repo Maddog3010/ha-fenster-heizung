@@ -5,8 +5,8 @@
      Weitere Module tragen sich beim Umbau (Wellen B–D) in N2_BLATT ein. */
   _n2Blatt() {
     const sr = this.shadowRoot, box = sr && sr.getElementById("modal"), sh = box && box.querySelector(".sheet"), m = this._modal;
-    const B = { msset: {}, adxn2: {}, muset: {}, lixset: {}, sfset: {}, abxset: {}, enset: {}, gsset: {}, wbset: {}, wwset: {}, wxset: {}, tfset: {}, spset: {}, efxmgr: { reiter: [["kacheln", "Kacheln", /^(Prüfung|Haus|Kacheln|Schnellstart|Vorlagen)/], ["aussehen", "Aussehen", /^(Bilder|Aussehen|Linien|Kopfbereich)/]] } };
-    const KEY = m && m.type === "adx" && m.id === "abrechnung" && m.k === "set" ? "abxset" : m && m.type === "adx" && m.id !== "abrechnung" && this._adDef && this._adDef(m.id) && typeof this._adDef(m.id).schablone === "function" ? "adxn2" : m && m.type;
+    const B = { msset: {}, fmxn2: {}, muset: {}, lixset: {}, sfset: {}, abxset: {}, enset: {}, gsset: {}, wbset: {}, wwset: {}, wxset: {}, tfset: {}, spset: {}, efxmgr: { reiter: [["kacheln", "Kacheln", /^(Prüfung|Haus|Kacheln|Schnellstart|Vorlagen)/], ["aussehen", "Aussehen", /^(Bilder|Aussehen|Linien|Kopfbereich)/]] } };
+    const KEY = m && m.type === "fmx" && m.id === "abrechnung" && m.k === "set" ? "abxset" : m && m.type === "fmx" && m.id !== "abrechnung" && this._fmDef && this._fmDef(m.id) && typeof this._fmDef(m.id).schablone === "function" ? "fmxn2" : m && m.type;
     if (!sh || !m || !globalThis.swNext2 || !B[KEY]) { this._n2BlOffen = null; return; }
     if (sh.classList.contains("n2blatt")) return;   /* N6.7: gleiches Blatt blieb stehen – schon eingerichtet */
     const schonOffen = this._n2BlOffen === KEY; this._n2BlOffen = KEY;

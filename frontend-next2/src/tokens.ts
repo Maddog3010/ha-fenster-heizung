@@ -41,7 +41,7 @@ export const BEDEUTUNG: { dunkel: Werte; hell: Werte } = {
 export const MODULE: Werte = {
   st: "#6f97e8", ra: "#2dd4bf", fh: "#fb923c", ww: "#f87171", en: "#facc15", gs: "#fbbf24", lu: "#67e8f9", rb: "#c4b5fd", wp: "#ef4444",
   ev: "#60a5fa", wx: "#38bdf8", ga: "#4ade80", sf: "#f43f5e", pl: "#06b6d4", bt: "#a78bfa", dt: "#e879f9", wa: "#94a3b8", sp: "#fde047",
-  mu: "#84cc16", li: "#fde68a", ef: "#2dd4bf", ab: "#34d399", sr: "#c084fc", mk: "#f472b6",
+  mu: "#84cc16", li: "#fde68a", ef: "#2dd4bf", abrechnung: "#34d399", saugroboter: "#c084fc", mk: "#f472b6",
 };
 
 /** Schrift: eine Familie, sechs Stufen (Größe/Gewicht/Zeilenhöhe). */

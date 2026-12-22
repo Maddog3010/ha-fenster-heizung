@@ -28,11 +28,10 @@
     const statusOf = (m, id) => prob[id] || (m && m.beta ? STG[modSt(m)].t : id === "fh" ? "Grundmodul" : this._stDone(id) || "Offen");
     const keep = (stage, id) => !F || (F === "pr" ? !!prob[id] : F === stage);
     const lockOf = (m) => !!m.sponsor && !this._spnS().active;  /* Sponsor-Modul ohne aktiven Schlüssel: sichtbar, aber ausgegraut */
-    const list = [...MODS.map((m) => ({ n: m.n, id: m.id, m, lock: lockOf(m), icon: m.icon, name: m.name, on: this._stIsOn(m) && !lockOf(m), stage: this._mdsStage(m), sub: lockOf(m) ? (this._stIsOn(m) ? "Eingeschaltet, wartet auf Sponsor-Freischaltung" : "Nur für Sponsoren") : esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: lockOf(m) ? "Nur für Sponsoren" : statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act, k: (MOD_SET[m.id] || {}).act === "mdbeta" ? m.id : undefined }))];
-    const ads = this._adMods().map((m) => ({ n: m.n, id: m.id, icon: m.icon, name: m.name, on: true, stage: STG[m.stage] && m.stage !== "stabil" ? "bt" : "st", sub: esc((this._adDef(m.aid) || {}).settingsTxt || m.tag || ""), chip: `<em class="sxc ${STG[m.stage] ? STG[m.stage].c : ""}">Addon</em>`, status: "Addon", act: "adxset", k: m.aid, ver: m.ad && m.ad.version, addon: true }));
-    const onL = list.filter((x) => x.on).concat(ads).sort((a, b) => a.n - b.n), offL = list.filter((x) => !x.on);
+    const list = [...MODS.map((m) => ({ n: m.n, id: m.id, m, lock: lockOf(m), icon: m.icon, name: m.name, on: this._stIsOn(m) && !lockOf(m), stage: this._mdsStage(m), sub: lockOf(m) ? (this._stIsOn(m) ? "Eingeschaltet, wartet auf Sponsor-Freischaltung" : "Nur für Sponsoren") : esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: lockOf(m) ? "Nur für Sponsoren" : statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act, k: (MOD_SET[m.id] || {}).k || ((MOD_SET[m.id] || {}).act === "mdbeta" ? m.id : undefined) }))];
+    const onL = list.filter((x) => x.on).sort((a, b) => a.n - b.n), offL = list.filter((x) => !x.on);
     const rowOf = (x) => this._mdsRow({ id: x.id, icon: x.icon, name: x.name, tag: `Modul ${x.n}${x.ver ? " · v" + x.ver : MV[x.id] ? " · v" + MV[x.id].v : ""}`, sub: x.sub, status: x.status, chip: x.chip,
-      act: x.act, k: x.k, on: x.on, off: !x.on, lock: x.lock, tog: x.addon ? undefined : x.id === "fh" ? false : true });
+      act: x.act, k: x.k, on: x.on, off: !x.on, lock: x.lock, tog: x.id === "fh" ? false : true });
     const onShow = onL.filter((x) => keep(x.stage, x.id)), offShow = offL.filter((x) => keep(x.stage, x.id));
     const nPr = Object.keys(prob).length, core = MODS.filter((m) => !m.beta && this._stIsOn(m)), done = core.filter((m) => this._stDone(m.id)).length;
     const seg = [["", "Alle"], ["st", "Stabil"], ["bt", "Beta & Entwicklung"], ["pr", `Probleme${nPr ? " " + nPr : ""}`]].map(([k, t]) => `<button class="${F === k ? "sel" : ""}" data-act="mdsf" data-k="${k}" aria-pressed="${F === k}">${t}</button>`).join("");

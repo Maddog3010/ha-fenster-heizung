@@ -1,5 +1,5 @@
   /* ================= next2 N4.14: Modul 17 Müllabfuhr in der Schablone =================
-     Müll ist ein Addon: Es ruft von außen diese Hülle (siehe addons/muell), die Inhalte bleiben seine. Bilanz aus nächster Abholung,
+     Das Modul ruft von außen diese Hülle (siehe frontend-src/module/muell), die Inhalte bleiben seine. Bilanz aus nächster Abholung,
      Tonnen, draußen, Erinnerung; Einstellungen im Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
   _n2MuAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2MuPage() {

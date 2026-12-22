@@ -7,7 +7,8 @@
        test     eigene Testdatei unter tests/                                        "gemeinsam" (Modul-Blatt, N2_MS_HAUS)
        an       nur wenn abweichend: Name der Prüfmethode (sonst _n2<Id>An)  immer    Seite steht ohne Prüfung in der Schablone
        direkt   neue Module: die Seite wird direkt aus dem Register gezeichnet    seite    false = keine Seite der Schablone (Start)
-       addon    Seite eines Addons (eigener Vertrag, addons/VORLAGE.md)  raum: Backend-Datei mit raum.karte (R14) oder "nein"; ausnahme Grund, warum das Modul (noch) vom Schema abweicht
+       raum: Backend-Datei mit raum.karte (R14) oder "nein"; fest     Seite in frontend-src/module/<id>.js (Hülle: 12cp-n2-modul-huelle.js)
+       ausnahme Grund, warum das Modul (noch) vom Schema abweicht
      Die Methodennamen _n2<Id>An und _n2<Id>Page ergeben sich aus der ID (fh → _n2FhAn, _n2FhPage). */
   static N2_MODULE = {
     st: { titel: "Start", symbol: "home", datei: "12c7-n2-heute.js", blatt: "eigen", test: "test_next2_heute.py", seite: false, ausnahme: "Startseite: eigene Bauart (Heute), keine Modulseite" },
@@ -32,15 +33,16 @@
     li: { titel: "Licht & Lampen", symbol: "lamp", datei: "12cy-n2-licht.js", blatt: "eigen", test: "test_next2_licht.py", raum: "kern/raum_karten.py" },
     ef: { titel: "Hausfluss", symbol: "flow", datei: "12ca-n2-hausfluss.js", blatt: "eigen", test: "test_next2_hausfluss.py", immer: true, raum: "nein" },
     mk: { titel: "Musik", symbol: "music", datei: "12cz-n2-musik.js", blatt: "gemeinsam", test: "test_next2_musik.py", raum: "nein" },
-    abrechnung: { titel: "Abrechnungen", symbol: "price", datei: "12ck-n2-abrechnung.js", blatt: "eigen", test: "test_next2_abrechnung.py", an: "_n2AbAn", addon: true },
+    abrechnung: { titel: "Abrechnungen", symbol: "price", datei: "12ck-n2-abrechnung.js", blatt: "eigen", test: "test_next2_abrechnung.py", raum: "nein" },
+    saugroboter: { titel: "Saugroboter", symbol: "vacuum", datei: "saugroboter.js", blatt: "eigen", test: "test_next2_saugroboter.py", fest: true, raum: "nein" },
   };
   _n2Reg(id) { const R = this.constructor.N2_MODULE[id]; return R ? { id, ...R } : null; }
   _n2RegAn(id) { const R = this.constructor.N2_MODULE[id]; return R ? R.an || `_n2${id[0].toUpperCase()}${id.slice(1)}An` : ""; }
   /* Steht die Seite gerade in der Schablone? (Kopf am Handy, n2mod/n2schmal in _n2Sync) */
   _n2InSchablone(a) {
     const R = this.constructor.N2_MODULE[a];
-    if (R) { if (R.seite === false) return false; if (R.immer) return true; const f = this[this._n2RegAn(a)]; return !!(f && f.call(this)); }
-    return !!(this._n2AdAn && this._n2AdAn(a));
+    if (R && !R.fest) { if (R.seite === false) return false; if (R.immer) return true; const f = this[this._n2RegAn(a)]; return !!(f && f.call(this)); }
+    return !!(this._n2FmAn && this._n2FmAn(a));
   }
   /* Neue Module (direkt: true): Seite aus dem Register, ohne alte Ansicht */
   _n2Direkt(a) {

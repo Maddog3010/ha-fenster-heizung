@@ -4,6 +4,14 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N9c – Addon-Katalog ausgebaut (2027.1.1n4)
+- `addon_manager.py`, `addon_repo.py`, `addon_api.py`, `kern/manifest_logic.py`, `addon.json` und die Seite Einstellungen › Addons sind weg. Module 17, 18, 20 und 21 liegen unter `module/<id>/` (Backend) und `frontend-src/module/<id>.js` (Seite, von build.py als eigene Datei nach `frontend/lazy/` gelegt).
+- `module_fest.py` startet und stoppt sie nach `modules["on"]` (Schlüssel `mu`, `li`, `abrechnung`, `saugroboter`). Fünf Fehler in zehn Minuten halten nur das eine Modul an, „Erneut starten“ steht auf seiner Seite.
+- Umzug einmal beim ersten Start: lief das Addon, ist das Modul an; pausiert oder nicht installiert heißt aus. Vorher Sicherung `strom_waerme_sicherung/addons-<datum>.zip` (Stand, Speicher, Ordner), erst danach wird `strom_waerme_addons` gelöscht. Scheitert die Sicherung, bleibt alles liegen und wird beim nächsten Start wiederholt.
+- Speicher heißen weiter `fenster_heizung_addon_…` und `fenster_heizung_muell`, damit keine Daten verloren gehen.
+- Modul 20 erfüllt jetzt das Modul-Schema; Modul 21 steht mit `fest: true` im Register.
+- Tests: `tests/ha/test_module_fest_echt.py`, `test_next2_saugroboter.py`.
+
 ### N9 – Räume (2027.1.1n4)
 - `kern/raeume_logic.py` (rein) und `kern/raeume.py` führen eine Raumliste für alle Module: Name, Etage, Bereich, Größe, Richtung, Eintrag in Modul 1 und von Hand zugeordnete Geräte. Reihenfolge der Zuordnung: von Hand, Modul 1, Bereich in Home Assistant.
 - Umzug einmal beim ersten Start aus Modul 1 und dem Plan (`fenster_heizung_grundriss`, davor `…_sicherheit_plan`). Der Plan liegt danach als JSON und SVG in `strom_waerme_sicherung/`. Unklares wird gefragt, bis dahin gilt die sichere Annahme (zwei Räume bleiben zwei).

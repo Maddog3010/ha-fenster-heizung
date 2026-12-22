@@ -42,7 +42,7 @@
     const b = this._mdBackup();
     return this._hass.callWS({ type: "fenster_heizung/set_modules", modules: b.modules })
       .then(() => this._hass.callWS({ type: "fenster_heizung/set_wasser", ww: b.ww }))
-      .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._stSaved(); return r; });
+      .then((r) => { this._mdPoll(r); this._pollGen(); this._hsPoll(); this._fmLade(true); this._stSaved(); return r; });
   }
   _mdPoll(r) {
     if (!this._hass) return;
@@ -55,7 +55,7 @@
   _mdActiveSet(id) { const s = this._mdState(); if (this._mrNote) { this._mrNote(s.active, id); this._mrAllOpen = false; this._mrCard = null; this._mrBell = false; this._mrInfo = false; this._mrMore = false; } s.active = id; this._loOpen = false; try { swLS.setItem("fh_mod_active", id); } catch (_) { /* Speicher gesperrt */ } }
   _mdList() {
     const s = this._mdState(), home = this._hzOn() ? [{ ...MOD_HOME, tag: this._hzGreet() }] : [];
-    const rest = [MODS[0], ...(s.on.ww ? [MODS[1]] : []), ...(this._enOn() ? [MODS[2]] : []), ...(s.on.gs !== false ? [MODS[3]] : []), ...MODS.filter((m) => m.beta && s.on[m.id] === true && (!m.sponsor || this._spnS().active)), ...this._adMods()];
+    const rest = [MODS[0], ...(s.on.ww ? [MODS[1]] : []), ...(this._enOn() ? [MODS[2]] : []), ...(s.on.gs !== false ? [MODS[3]] : []), ...MODS.filter((m) => m.beta && s.on[m.id] === true && (!m.sponsor || this._spnS().active))];
     rest.push(MOD_RA);   /* next2 N9: Räume */
     if (s.on.mk === true && ((this._tmOn && this._tmOn()) || (this._n2MkAn && this._n2MkAn()))) rest.push(MOD_MK);   /* Modul 23 · Musik: nur im Tablet-Modus */
     rest.sort((a, b) => a.n - b.n);
@@ -106,8 +106,7 @@
     const mig = this._haus && this._haus.mig;
     if (mig && mig.conflicts && mig.conflicts.length && !mig.seen) out.push(["wn", "Haus-Werte: bitte einmal prüfen", esc(mig.conflicts[0]), "mdhsmig"]);
     else if (mig && !mig.seen) out.push(["in", "Gemeinsame Werte liegen jetzt im Haus", "Energiequellen, Preise, Ladestand und Wetterquelle an einer Stelle", "mdhsmig"]);
-    (this._adState().addons || []).filter((a) => a.update).forEach((a) => out.push(["in", `Update für Addon ${esc(a.name)}: v${esc(a.upd_src === "remote" && a.remote ? a.remote.version : a.version)}`, esc(((a.remote || {}).notes || [])[0] || "Einstellungen › Addons › Updates"), "adxgo"]));
-    (this._adState().addons || []).filter((a) => a.status === "error").forEach((a) => out.push(["wn", `Addon ${esc(a.name)} läuft nicht`, esc(a.err || ""), "adxgo"]));
+    this._fmStand().filter((a) => a.status === "error").forEach((a) => out.push(["wn", `${esc((MODS.find((m) => m.fest === a.id) || {}).name || a.id)} läuft nicht`, esc(a.err || ""), "mdgo", a.mid]));
     this._stRules().forEach((x) => out.push(x));
     if (!out.some((x) => x[0] === "wn")) out.unshift(["ok", "Alles eingerichtet", "Alle gewählten Sensoren liefern Werte, Einheiten und Vorzeichen passen", ""]);
     return out;
@@ -118,24 +117,23 @@
     const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow st3r" data-act="${act}"${k ? ` data-k="${k}"` : ""}>${this._stIco(icn)}<span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
     const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : k === "usr" ? `<em class="stlv l2" title="Gilt für dich auf allen Geräten">👤 für dich, alle Geräte</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
     const act = MODS.filter((m) => this._stIsOn(m)), off = MODS.filter((m) => !this._stIsOn(m)), dead = this._stDead();
-    const labM = [];  // Müllabfuhr und Licht sind seit Phase 3 Addons und stehen mit den anderen Addons in der Liste
     const chk = this._stChecks(), nWarn = chk.filter((x) => x[0] === "wn").length;
     const core = act.filter((m) => !m.beta), done = core.filter((m) => this._stDone(m.id)).length + (this._enConfigured() ? 0 : 0);
     const P = this._ortPersons(), eb = this._stEbk && this._stEbk.cfg, lt = eb && eb.on && eb.last && eb.last.t ? new Date(eb.last.t * 1000) : null;
     const ltTxt = lt ? (lt.toDateString() === new Date().toDateString() ? "heute " : lt.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "gestern " : lt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " ") + lt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : eb && eb.on ? "noch keine" : "nur intern";
     const modChip = (m) => { if (dead[m.id]) return `<em class="sxc er">${dead[m.id].length === 1 ? "1 Sensor ohne Wert" : dead[m.id].length + " Sensoren ohne Wert"}</em>`; if (m.beta) return `<em class="sxc ${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>`; const d = this._stDone(m.id); return d ? `<em class="sxc ok">${esc(d)}</em>` : `<em class="sxc wa">Offen</em>`; };
     /* Einstellungen 3.0 (E1): sechs Bereiche in Gruppen, HD-Symbole im Ring wie Modul 19, Sponsor als Konto-Karte.
-       Alte Bereichs-Schlüssel (Messwerk, Addons, Erweiterungen, Dieses Gerät) zeigen auf ihren neuen Platz. */
-    const ALIAS = { mw: "gd", ad: "gd", ex: "gd", dv: "lk" };
+       Alte Bereichs-Schlüssel (Messwerk, Erweiterungen, Dieses Gerät) zeigen auf ihren neuen Platz. */
+    const ALIAS = { mw: "gd", ex: "gd", dv: "lk" };
     if (ALIAS[this._stA]) { if (this._stA !== "dv") this._stGd = this._stA; this._stA = ALIAS[this._stA]; }
-    const L0 = this._adState().addons || [], adU = L0.filter((a) => a.update).length, adE = L0.filter((a) => a.status === "error").length, mwBad = this._mwD ? this._mwD.stats.bad : 0;
+    const mwBad = this._mwD ? this._mwD.stats.bad : 0;
     const AREAS = [
       ["ov", "gauge", "Übersicht", `${done} von ${core.length} eingerichtet${nWarn ? " · " + nWarn + (nWarn === 1 ? " Hinweis" : " Hinweise") : ""}`, nWarn ? `<em class="sxc wa">${nWarn}</em>` : "", "Allgemein", "#60a5fa"],
       ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
       ["pf", "schedule", "Haus-Profile", "Sparen, Urlaub, Gäste", this._n2PfD && this._n2PfD.aktiv ? `<em class="sxc ok">${esc(this.constructor.N2PF[this._n2PfD.aktiv][1])}</em>` : "", "Allgemein", "#34d399"],
       ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
-      ["gd", "plug", "Geräte &amp; Dienste", `Store, Addons, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad || adE ? `<em class="sxc wa">${mwBad + adE}</em>` : adU ? `<em class="sxc ok">${adU} Update${adU === 1 ? "" : "s"}</em>` : "", "Verbinden", "#2dd4bf"],
+      ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
       ["sy", "shield", "System", "Sichern, Verlauf, Diagnose, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
       ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
@@ -177,11 +175,10 @@
           ${this._admin() ? this._stsRow(row) : ""}
           ${this._admin() ? this._umfRow(row) : ""}
           ${this._admin() ? (this._errD || this._errLd || ((this._errLd = 1), this._errLoad().then(() => this._render()).catch(() => {})), this._errRow(row)) : ""}
-          ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Module und Addons", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
+          ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Modulversionen", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
       sp: () => card(this._spnRow()),
-      ad: () => this._adSetPage(card),
-      gd: () => { const T = ["ex", "ad", "mw"].includes(this._stGd) ? this._stGd : "ex";
-        return `<div class="sttabs" role="tablist">${[["ex", "plug", "#2dd4bf", "Store &amp; Labs"], ["ad", "modules", "#fb923c", "Addons"], ["mw", "sensor", "#2dd4bf", "Sensoren"]].map(([k, g, c, t]) => `<button class="${T === k ? "sel" : ""}" data-act="mdstgd" data-k="${k}" role="tab" aria-selected="${T === k}">${hx(g, c, 18)}${t}</button>`).join("")}</div>${page[T]()}`; },
+      gd: () => { const T = ["ex", "mw"].includes(this._stGd) ? this._stGd : "ex";
+        return `<div class="sttabs" role="tablist">${[["ex", "plug", "#2dd4bf", "Store &amp; Labs"], ["mw", "sensor", "#2dd4bf", "Sensoren"]].map(([k, g, c, t]) => `<button class="${T === k ? "sel" : ""}" data-act="mdstgd" data-k="${k}" role="tab" aria-selected="${T === k}">${hx(g, c, 18)}${t}</button>`).join("")}</div>${page[T]()}`; },
     };
     const A = AREAS.find((a) => a[0] === area);
     const spS = this._spnS(), acct = `<button class="stacct${area === "sp" ? " sel" : ""}" data-act="mdsta" data-k="sp"><span class="sthx gold">${this._gx("star", 30)}</span><span class="sxt"><b>${spS.active ? esc(spS.name || "Sponsor") : "Sponsor werden"}</b><small>${spS.active ? (spS.bis ? "aktiv bis " + esc(this._spnDate(spS.bis)) : "aktiv") : spS.state === "expired" ? "abgelaufen · verlängern" : "Extras freischalten"}</small></span>${ic("chev", 16)}</button>`;
@@ -190,8 +187,8 @@
       return gh + (wide ? `<button class="stni ${k === area ? "sel" : ""}" data-act="mdsta" data-k="${k}" aria-current="${k === area}">${hx(i, col)}<b>${t}</b>${ch}</button>`
         : `<button class="sxrow st3r" data-act="mdsta" data-k="${k}">${hx(i, col, 30)}<span class="sxt"><b>${t}</b><small>${sub}</small></span>${ch}<span class="sxg">${ic("chev", 16)}</span></button>`); }).join("")}</nav>`;
     const SUB = { en: "Energiequellen", pr: "Preise &amp; Tarif", wx: "Wetterquelle" }, sub = area === "hs" && SUB[this._stS] ? this._stS : "";
-    const GDN = { ex: "Store &amp; Labs", ad: "Addons", mw: "Sensoren" };
-    const crumb = A ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}${sub || area === "gd" ? `<button class="lnk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="${sub ? "" : area}">${A[2]}</button>${ic("chev", 12)}<b>${sub ? SUB[sub] : GDN[["ex", "ad", "mw"].includes(this._stGd) ? this._stGd : "ex"]}</b>` : `<b>${A[2]}</b>`}</div>` : "";
+    const GDN = { ex: "Store &amp; Labs", mw: "Sensoren" };
+    const crumb = A ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}${sub || area === "gd" ? `<button class="lnk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="${sub ? "" : area}">${A[2]}</button>${ic("chev", 12)}<b>${sub ? SUB[sub] : GDN[["ex", "mw"].includes(this._stGd) ? this._stGd : "ex"]}</b>` : `<b>${A[2]}</b>`}</div>` : "";
     const head = A ? `<div class="sthd st3h">${!wide ? `<button class="lnk stbk" data-act="${sub ? "mdsts" : "mdsta"}" data-k="">‹ ${sub ? "Haus" : "Einstellungen"}</button>` : crumb}<div class="st3t">${hx(A[1], A[6], 30)}<h2>${sub ? SUB[sub] : A[2]}</h2></div></div>` : "";
     /* Suche: Treffer und normaler Inhalt stehen nebeneinander im DOM, beim Tippen wird nur umgeschaltet (das Eingabefeld bleibt erhalten). */
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
@@ -331,7 +328,7 @@
     return `<button class="sxrow hslink" data-act="mdhsgo" data-k="${k}"><span class="sxi">${ic("home", 20)}</span><span class="sxt"><b>${t}</b><small>${txt} · gilt für alle Module</small></span><em class="stlv l1">🏠 Haus</em><span class="sxg">${ic("chev", 16)}</span></button>`;
   }
   _hsPrModal() {
-    const pv = this._pv(), mg = ((this._adState().addons.find((x) => x.id === "abrechnung" && x.status === "on") || {}).summary || {}).managed || {};
+    const pv = this._pv(), mg = ((this._fmStand().find((x) => x.id === "abrechnung" && x.status === "on") || {}).summary || {}).managed || {};
     const body = [["price", "Bezugspreis (Netzbezug)", "Festpreis", "Preis pro kWh aus dem Netz."], ["feed", "Einspeisevergütung", "Festvergütung", "Vergütung pro eingespeister kWh."]].map(([k, l, fl, h]) => { const ent = pv[k + "_mode"] === "entity", sn = pv[k + "_sensor"]; return `<div class="lsec">${ic(k === "price" ? "total" : "sun", 15)}${l}</div>${mg[k] ? `<button class="gst hsm20" data-act="hsm20">${ic("link", 15)}<span><b>Verwaltet in Modul 20 Abrechnungen.</b> Der Wert kommt aus deinem Vertrag und wird hier gespiegelt – ändern kannst du ihn dort.</span></button>` : ""}
         <div class="seg">${[["fix", "Festwert"], ["entity", "Sensor"]].map(([m, t]) => `<button class="${(ent ? "entity" : "fix") === m ? "sel" : ""}" data-act="gpvpm" data-p="${k}" data-k="${m}">${t}</button>`).join("")}</div>
         ${ent ? `${this._wzSel(Object.keys(this._hass.states).filter((e) => e.startsWith("sensor.") && (this._hass.states[e].attributes.device_class === "monetary" || (/(kwh|wh)$/i.test(this._hass.states[e].attributes.unit_of_measurement || "") && /€|eur|ct|cent/i.test(this._hass.states[e].attributes.unit_of_measurement || "")) || e === sn)), sn, "gpvp", `data-p="${k}"`, "– keiner –", /preis|price|tarif|tibber|awattar|strom/i)}

@@ -1,7 +1,7 @@
 """Modul 17 Müllabfuhr: echte Entitäten im Kern (ab Modul 17 v1.0).
 
-Das Addon liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["muell"]) und meldet Änderungen über
-`hass.data[DOMAIN]["muell_push"]()`. Die Entitäten entstehen erst, wenn das Addon das erste Mal meldet: Sensor
+Das Modul liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["muell"]) und meldet Änderungen über
+`hass.data[DOMAIN]["muell_push"]()`. Die Entitäten entstehen erst, wenn das Modul das erste Mal meldet: Sensor
 „nächste Abholung“, je Abfallart „Tage bis zur Abholung“, Vorrat sowie zwei Binärsensoren „rausstellen“ und „reinholen“.
 Die Entitäts-IDs bleiben dieselben wie bisher (sensor.strom_waerme_muell_…), damit eigene Karten und Automationen weiterlaufen.
 """
@@ -23,7 +23,7 @@ def values(hass: HomeAssistant) -> dict[str, Any] | None:
     m = hass.data.get(DOMAIN, {}).get("muell") if hass else None
     try:
         return m.values() if m is not None and hasattr(m, "values") else None
-    except Exception:  # noqa: BLE001 - ein Fehler im Addon darf die Entitäten nicht abstürzen lassen
+    except Exception:  # noqa: BLE001 - ein Fehler im Modul darf die Entitäten nicht abstürzen lassen
         return None
 
 

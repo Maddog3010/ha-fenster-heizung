@@ -1,7 +1,7 @@
   /* ================= next2 N4.15: Modul 23 Musik in der Schablone =================
      Bisher nur im Tablet-Modus, jetzt auch als Seite der Schablone (In Entwicklung, v0.1). Bilanz: Musik-Kern, Lautsprecher, AirPlay,
      Stand; Einstellungen im gemeinsamen Modul-Blatt. */
-  _n2MkAn() { return this._n2AdOn(); }
+  _n2MkAn() { return this._n2FmOn(); }
   _n2MkPage() {
     this._mkLoad(); const d = this._mkD, J = (x) => esc(JSON.stringify(x)), adm = this._admin();
     const L = d ? d.lautsprecher || [] : [], on = L.filter((x) => x.online).length, ap = d && d.airplay, db = (d && d.db) || {};

@@ -24,10 +24,8 @@ async def alles(haus):  # noqa: F811
     await ww.async_set_modules({**copy.deepcopy(ww.modules), "gs": {"devices": [{"id": "wm", "name": "Waschmaschine", "ent": "sensor.wm", "thr": 5, "end": 3}]}})
     await S["haus"].async_set({"energy": {"ent": {"pv": "sensor.pv", "grid": "sensor.netz", "bat": "sensor.akku"}}})
     await S["wallbox"].async_set({"vehicles": [{"id": "id4", "name": "ID.4", "ids": [], "mode": "pv", "limit": 80}], "defVeh": "id4"})
-    A = S["addons"]
-    for a in ("muell", "abrechnung"):
-        if a not in A.live:
-            await A.async_act("install", a)
+    A = S["module_fest"]
+    await ww.async_set_modules({**ww.modules, "on": {**ww.modules["on"], "mu": True, "abrechnung": True}})
     await h.async_block_till_done()
     assert {"muell", "abrechnung"} <= set(A.live), A.err
     await S["muell"].async_set({**S["muell"].cfg, "push": {"on": False, "to": ["notify.alex"], "btn": True}})

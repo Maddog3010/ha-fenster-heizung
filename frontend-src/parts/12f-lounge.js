@@ -20,7 +20,7 @@
     return { rooms: rooms.length, gas, F, min, sv, n, own: kwh > 0 ? own / kwh * 100 : null };
   }
   _lgNew() {
-    /* nur echte Labs: was inzwischen ein Addon oder fest eingebaut ist (LAB_GONE, z. B. Licht & Lampen), gehört nicht hierher */
+    /* nur echte Labs: was inzwischen ein Modul ist (LAB_GONE, z. B. Licht & Lampen), gehört nicht hierher */
     const cat = (this._labCat0 ? this._labCat0() : []).filter((x) => this._labIsEarly(x) && !LAB_GONE.includes(x.id));
     let seen = 0; try { seen = +swLS.getItem("fh_lg_seen") || 0; } catch (_) { /* egal */ }
     return { early: cat, fresh: seen ? cat.filter((x) => this._labEarlyTs(x) - 14 * 864e5 > seen).length : 0 };
@@ -139,7 +139,6 @@
     if (a === "lgxname") { this._spnPref({ name_head: !this._spnS().saved_prefs.name_head }); return; }
     if (a === "lgxbadge") { if (k === "off") this._spnPref({ badge: false }); else if (k !== "gold" || this._lgMax()) { this._spnPref({ badge: true, badge_style: k }); this._lgCount("farbe:" + String(k).replace(/[^a-z0-9_]/g, "").slice(0, 12)); } return; }
     if (a === "lgxgo") { const el = this.shadowRoot.getElementById(k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("hzflash"); setTimeout(() => el.classList.remove("hzflash"), 1600); } return; }
-    if (a === "lgxm0go") { this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "ad"; this._stS = ""; this._adTab = "inst"; this._render(); return; }
     if (a === "lgxex") { this._modal = { type: "lgex", k }; this._renderModal(); return; }
     if (a === "lgxposter") { this._modal = { type: "lgposter" }; this._renderModal(); return; }
     if (a === "lgxbrief") { this._modal = { type: "lgbrief" }; this._lgBLoad(true); this._renderModal(); return; }
@@ -185,7 +184,7 @@
       const B = this._lgB, c = (B && B.cfg) || null;
       if (!c) return wrap("Morgen-Briefing", "★ Sponsor Max", `<div class="mut sm">${B && B.err ? "Das Briefing ist noch nicht bereit." : "Lädt …"}</div>`);
       const svc = Object.keys((this._hass.services || {}).notify || {}).filter((n) => n !== "send_message").sort().map((n) => "notify." + n), opts = [...svc, ...c.notify.filter((n) => !svc.includes(n))];
-      const BL = { haus: "🏠 Gestern im Haus", sun: "☀️ Sonne heute", price: "€ Strompreis", dev: "🧺 Bestes Geräte-Fenster", car: "🚗 Auto", heat: "🔥 Heizung & Fenster", warn: "⚠️ Auffälligkeiten", muell: "🗑️ Müll (Addon, bald)", gar: "🛡️ Garantien (Lab)" };
+      const BL = { haus: "🏠 Gestern im Haus", sun: "☀️ Sonne heute", price: "€ Strompreis", dev: "🧺 Bestes Geräte-Fenster", car: "🚗 Auto", heat: "🔥 Heizung & Fenster", warn: "⚠️ Auffälligkeiten", muell: "🗑️ Müll (bald)", gar: "🛡️ Garantien (Lab)" };
       const row = (t, sub, ctl) => `<div class="vrow"><span>${t}${sub ? `<small class="mut" style="display:block">${sub}</small>` : ""}</span>${ctl}</div>`;
       const sw = (act, on) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" ${adm ? "" : "disabled"}></button>`;
       const L = B.last || {};

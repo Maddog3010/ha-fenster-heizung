@@ -28,8 +28,8 @@ def _st(proto=True, skip=()):
 
 
 def _entry(fp="0123456789ab", msg="KeyError: 'date'", **k):
-    return {"fp": fp, "src": "backend", "mod": "Modul 17", "kind": "KeyError", "where": "addons/muell/logic.py:88 _read", "msg": msg,
-            "chain": ["addons/muell/logic.py:88 _read", "addons/muell/manager.py:41 refresh"], **k}
+    return {"fp": fp, "src": "backend", "mod": "Modul 17", "kind": "KeyError", "where": "module/muell/logic.py:88 _read", "msg": msg,
+            "chain": ["module/muell/logic.py:88 _read", "module/muell/manager.py:41 refresh"], **k}
 
 
 def test_log_add_groups_same_error_in_one_hour_and_keeps_context():
@@ -40,7 +40,7 @@ def test_log_add_groups_same_error_in_one_hour_and_keeps_context():
     L.log_add(st, _entry(fp="aaaaaaaaaaaa"), "2026-12-01T09:06")
     log = st["log"]
     assert [(x["t"], x["fp"], x["n"]) for x in log] == [("2026-12-01T08:15", "0123456789ab", 2), ("2026-12-01T09:05", "0123456789ab", 1), ("2026-12-01T09:06", "aaaaaaaaaaaa", 1)]
-    assert log[0]["ctx"] == ["Sensor sensor.* lieferte # Werte"] and log[0]["chain"][0].startswith("addons/muell")   # bereinigt (Entität, Zahl)
+    assert log[0]["ctx"] == ["Sensor sensor.* lieferte # Werte"] and log[0]["chain"][0].startswith("module/muell")   # bereinigt (Entität, Zahl)
     for i in range(L.LOG_MAX + 50):
         L.log_add(st, _entry(fp=f"{i:012x}"), "2026-12-01T10:00")
     assert len(st["log"]) == L.LOG_MAX
@@ -120,8 +120,8 @@ def test_handler_adds_warnings_before_an_error_as_context_and_writes_the_journal
         await m.async_proto(True)
         h = F._Handler(m)
         lg = logging.getLogger("custom_components.fenster_heizung.muell_ent")
-        w = logging.LogRecord(lg.name, logging.WARNING, "/x/custom_components/fenster_heizung/addons/muell/logic.py", 12, "Sensor %s liefert nichts (%d)", ("sensor.papier", 3), None)
-        e = logging.LogRecord(lg.name, logging.ERROR, "/x/custom_components/fenster_heizung/addons/muell/logic.py", 88, "Abruf gescheitert", (), None)
+        w = logging.LogRecord(lg.name, logging.WARNING, "/x/custom_components/fenster_heizung/module/muell/logic.py", 12, "Sensor %s liefert nichts (%d)", ("sensor.papier", 3), None)
+        e = logging.LogRecord(lg.name, logging.ERROR, "/x/custom_components/fenster_heizung/module/muell/logic.py", 88, "Abruf gescheitert", (), None)
         h.emit(w); h.emit(e)
         log = m._st["log"]
         assert len(log) == 1 and log[0]["kind"] == "Fehler" and log[0]["ctx"] == ["Sensor sensor.* liefert nichts (#)"], log   # nur die Warnung davor, nicht der Fehler selbst

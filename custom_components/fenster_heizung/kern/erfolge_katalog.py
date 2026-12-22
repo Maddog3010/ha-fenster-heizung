@@ -1791,9 +1791,9 @@ ERFOLGE = [
 {
 "id": "addon_sammler",
 "kat": 7,
-"name": "Addon-Sammler",
+"name": "Modul-Sammler",
 "icon": "modules",
-"text": "Addons installiert",
+"text": "große Module eingeschaltet",
 "art": "normal",
 "stufen": [
 "1",

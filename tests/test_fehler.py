@@ -38,7 +38,7 @@ def test_sanitize_removes_personal_data():
 
 def test_where_only_our_files():
     assert L.where_of("/config/custom_components/fenster_heizung/wallbox.py", 976, "add_km") == "wallbox.py:976 add_km"
-    assert L.where_of("/config/custom_components/fenster_heizung/addons/licht/manager.py", 10, "x") == "addons/licht/manager.py:10 x"
+    assert L.where_of("/config/custom_components/fenster_heizung/module/licht/manager.py", 10, "x") == "module/licht/manager.py:10 x"
     assert L.where_of("/usr/lib/python3/site-packages/homeassistant/core.py", 5, "run") == ""
 
 
@@ -234,9 +234,8 @@ def test_build6_daily_report_and_modules():
 
 def test_build6_active_mods():
     on = {"gr": True, "ww": False, "ev": True, "wx": 1, "xmein": True}
-    addons = {"licht": {"v": "1"}, "muell": {"paused": True}, "abrechnung": {}, "saugroboter": {}, "boese": "x"}
-    assert L.active_mods(on, addons) == ["ev", "li", "ab"]
-    assert L.active_mods(None, None) == [] and L.active_mods([1], [2]) == []
+    assert L.active_mods({**on, "li": True, "abrechnung": True, "saugroboter": True}) == ["ev", "li", "ab"]
+    assert L.active_mods(None) == [] and L.active_mods([1]) == []
 
 
 def test_build7_versions_order():

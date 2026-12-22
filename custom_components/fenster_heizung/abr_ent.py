@@ -1,7 +1,7 @@
-"""Modul 20 Abrechnungen: echte Sensoren im Kern (ab Addon v0.9).
+"""Modul 20 Abrechnungen: echte Sensoren.
 
-Das Addon liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["abrechnung"]) und meldet Änderungen über
-`hass.data[DOMAIN]["abr_push"]()`. Die Sensoren entstehen erst, wenn das Addon das erste Mal meldet – ohne Addon gibt es keine.
+Das Modul liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["abrechnung"]) und meldet Änderungen über
+`hass.data[DOMAIN]["abr_push"]()`. Die Sensoren entstehen erst, wenn das Modul das erste Mal meldet – ohne das Modul gibt es keine.
 Preise in €/kWh bzw. €/m³ passen direkt ins Energie-Dashboard von Home Assistant („Entität mit dem aktuellen Preis“).
 Entitäts-IDs: sensor.strom_waerme_abrechnung_<key>.
 """
@@ -24,7 +24,7 @@ def values(hass: HomeAssistant) -> dict[str, Any] | None:
     m = hass.data.get(DOMAIN, {}).get("abrechnung") if hass else None
     try:
         return m.values() if m is not None and hasattr(m, "values") else None
-    except Exception:  # noqa: BLE001 - ein Fehler im Addon darf die Sensoren nicht abstürzen lassen
+    except Exception:  # noqa: BLE001 - ein Fehler im Modul darf die Sensoren nicht abstürzen lassen
         return None
 
 

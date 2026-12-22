@@ -258,9 +258,9 @@
     return `<div class="tm2ra" data-sw="sfra"><div class="rag tm2rag">${LR.slice(p.from, p.to).map(({ r, L, st }) => `<button class="rak${st === "alarm" ? " al" : ""}" data-act="tm2sfdet" data-k="${esc(L.slice().sort((a, b) => rang[this._sfSt(a)] - rang[this._sfSt(b)])[0].id)}">${this._raBi(r, `<span class="rach" style="--c:${this._tm2SfCol(st)}">${W[st]}</span>`)}<span class="rat"><span><b>${esc(r.name)}</b><small>${L.length} ${L.length === 1 ? "Melder" : "Melder"}${(r.w.offen || []).length ? ", Fenster offen" : ""}</small></span></span></button>`).join("")}</div>${this._tm2Pager("sfra", p, "")}</div>`;
   }
 
-  /* ---------- Modul 17 · Müllabfuhr (Addon) ---------- */
+  /* ---------- Modul 17 · Müllabfuhr ---------- */
   _tm2MuReady() { if (!this._muOn()) return false; const S = this._mu(); return !!(this._muD && S.on && S.cal && (S.bins || []).length); }
-  _tm2MuCss() { try { const d = this._adDef("muell"); return d && d.css ? `<style>${d.css}</style>` : ""; } catch (_) { return ""; } }
+  _tm2MuCss() { try { const d = this._fmDef("muell"); return d && d.css ? `<style>${d.css}</style>` : ""; } catch (_) { return ""; } }
   /* Was gerade zu tun ist – wie das Banner der Modulseite */
   _tm2MuSit(S) {
     const rows = S.bins || [], C = S.cfg, has = (x, l) => l.includes(x.state);
@@ -277,12 +277,12 @@
     return { k: "ok", show: [], t: "Keine Termine", s: "In den nächsten Wochen steht nichts im Kalender." };
   }
   _tm2MuStatus() {
-    if (!this._muOn()) return "Addon aus";
+    if (!this._muOn()) return "Modul aus";
     if (!this._tm2MuReady()) return this._muD ? "Noch nicht eingerichtet" : "Wird geladen";
     const X = this._tm2MuSit(this._mu()); return esc(X.k === "ok" ? X.s.replace(/^Als Nächstes: /, "Nächste Abholung: ") : `${X.t}${X.show.length ? `: ${this._muNames(X.show)}` : ""}`);
   }
   _tm2Mu() {
-    if (!this._muOn()) return this._tm2None("trash", "Das Müll-Addon ist aus.");
+    if (!this._muOn()) return this._tm2None("trash", "Modul 17 Müllabfuhr ist aus.");
     if (!this._muD) this._muWant = true;
     this._muLoad();
     const S = this._mu();

@@ -16,7 +16,7 @@ Neue Module legt `frontend-src/neues_modul.py` gleich richtig an.
 |---|---|---|
 | **R1 · Steckbrief** | ID aus zwei Kleinbuchstaben, eigene Nummer, Name, Kurzname, Symbol, Satz | Eintrag in `MODS` (02-konstanten.js), ID und Nummer eindeutig |
 | **R2 · Farbe** | eigene Modulfarbe | Eintrag in `frontend-next2/src/tokens.ts` (`MODULE`) |
-| **R3 · Version** | Versionsnummer mit Verlauf | `MV` in 02-konstanten.js oder `addon.json` des Addons (`mid`) |
+| **R3 · Version** | Versionsnummer mit Verlauf | `MV` in 02-konstanten.js |
 | **R4 · Register** | eine Zeile im Modulregister, keine festen Modullisten in `_n2Sync` | jedes Modul aus R1 steht dort und umgekehrt |
 | **R5 · Eigene Datei** | eine Teil-Datei je Modul, erste Zeile `/* ==== … Modul N Name … */` | Datei aus dem Register existiert, gehört nur diesem Modul, Kopf passt |
 | **R6 · Namen** | `_n2<Id>An()` und `_n2<Id>Page()`, `<Id>` = ID mit großem Anfangsbuchstaben | beide Methoden in der eigenen Datei |
@@ -61,7 +61,7 @@ static N2_MODULE = {
 | `raum` | Backend-Datei mit `raum.karte` (R14) oder `"nein"` |
 | `direkt` | neue Module: Die Seite wird direkt aus dem Register gezeichnet, ohne alte Ansicht |
 | `seite: false` | keine Seite der Schablone (Start) |
-| `addon` | Seite eines Addons; Addons haben ihren eigenen Vertrag (`addons/VORLAGE.md`) und werden nicht geprüft |
+| `fest` | Seite in `frontend-src/module/<id>.js` mit der Hülle `12cp-n2-modul-huelle.js` (heute nur Saugroboter); geprüft werden Farbe, Version, Schablone, Test und Raum-Karte |
 | `ausnahme` | Grund, warum das Modul (noch) abweicht |
 
 Bausteine für neue Module: `_n2SchabloneAn()` (gleiche Prüfung), `_n2Reg(id)`, `_n2Kopf(R, satz)` (Attribute der Seite aus dem

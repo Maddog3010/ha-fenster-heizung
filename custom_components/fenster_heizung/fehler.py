@@ -255,7 +255,7 @@ class FehlerSammler:
             on = d["wasser"].modules["on"]
         except (KeyError, AttributeError, TypeError):
             pass
-        return L.active_mods(on, getattr(d.get("addons"), "inst", None))
+        return L.active_mods(on)
 
     async def _post(self, path: str, body: dict[str, Any]) -> int:
         return (await self._post_json(path, body))[0]

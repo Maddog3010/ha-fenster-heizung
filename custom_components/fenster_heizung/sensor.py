@@ -52,9 +52,9 @@ async def async_setup_entry(
         store[SP_OWNER] = entry.entry_id
         extra = [SolarSensor(k) for k in SP_KEYS] + [SicherheitSensor(k) for k in SF_KEYS] + [WetterSensor("wx_level")] + [WetterSensor("wx_" + k) for k in WX_KEYS] + [EvSensor(k) for k in EV_KEYS] + [TarifSensor(k) for k in TF_KEYS] + [HausflussSensor(k) for k in EF_KEYS] + [SaisonSensor(k) for k in saison_ent.SENSORS] + [AdventSensor()]
     if store.get(SP_OWNER) == entry.entry_id:
-        muell_ent.register(hass, "sensor", async_add_entities, MuellSensor, entry.async_on_unload)  # Modul 17: Entitäten entstehen mit dem Addon
-        abr_ent.register(hass, async_add_entities, AbrSensor, entry.async_on_unload)  # Modul 20: Preise, Ergebnis, Termine (Addon v0.9)
-        licht_ent.register(hass, async_add_entities, LichtSensor, entry.async_on_unload)  # Modul 18: Lampen an, Licht heute, Längste an (Addon v0.2)
+        muell_ent.register(hass, "sensor", async_add_entities, MuellSensor, entry.async_on_unload)  # Modul 17: Entitäten entstehen mit dem Modul
+        abr_ent.register(hass, async_add_entities, AbrSensor, entry.async_on_unload)  # Modul 20: Preise, Ergebnis, Termine
+        licht_ent.register(hass, async_add_entities, LichtSensor, entry.async_on_unload)  # Modul 18: Lampen an, Licht heute, Längste an
         raum_sensoren.register(hass, "sensor", async_add_entities, RaumSensor, entry.async_on_unload)  # next2 N9: Raum-Sensoren (nur wenn eingeschaltet)
         mx_ent.register(hass, "sensor", async_add_entities, MxSensor, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
     async_add_entities(

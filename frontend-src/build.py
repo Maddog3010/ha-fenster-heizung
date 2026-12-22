@@ -126,6 +126,8 @@ def lazy_dateien(methoden: bytes | None = None) -> dict[str, tuple[str, bytes]]:
         data = b"".join(p.read_bytes() for p in teile)
         data += f'\n;(globalThis.__swLazy = globalThis.__swLazy || {{}})["{g}"] = 1;\n'.encode()
         out[g] = (f"{g}.{hashlib.sha256(data).hexdigest()[:8]}.js", data)
+    for p in sorted((ROOT / "module").glob("*.js")):   # Module 17, 18, 20, 21 (N9c): je eine Datei, geladen per import(), wenn das Modul an ist
+        out[f"modul-{p.stem}"] = (_hash_name(f"modul-{p.stem}", p.read_bytes()), p.read_bytes())
     return out
 
 

@@ -48,7 +48,7 @@ def test_tablet_nutzt_neuen_kopf():
 
 
 def test_modul_17_banner_mit_bausteinen():
-    mu = (ROOT / "custom_components" / "fenster_heizung" / "addons" / "muell" / "www" / "panel.js").read_text(encoding="utf-8")
+    mu = (ROOT / "frontend-src" / "module" / "muell.js").read_text(encoding="utf-8")
     assert "this._s2On && this._s2On()" in mu and "this._s2Chip(k," in mu
     assert 'class="card mubn ${tone}' in mu  # Szene bleibt für „Klassisch“
 
@@ -107,7 +107,7 @@ def test_look_der_neuen_koepfe():
     assert "_s2Look(id)" in neu and "big, id)" in neu
     ban = (PARTS / "12i-banner.js").read_text(encoding="utf-8")
     assert "this._s2Hero({ ...o, lbl: o.lbl }, id)" in ban
-    mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
+    mu = (ROOT / "frontend-src/module/muell.js").read_text(encoding="utf-8")
     assert '_s2Look("mu")' in mu
 
 
@@ -128,10 +128,9 @@ def test_weitere_koepfe_im_neuen_stil():
         assert f"  {k}: [" in css
 
 
-def test_addon_koepfe_im_neuen_stil():
-    root = ROOT / "custom_components/fenster_heizung/addons"
+def test_koepfe_der_festen_module_im_neuen_stil():
     for add, kennung in [("abrechnung", '"ab")'), ("licht", '"li")'), ("saugroboter", '"sr")')]:
-        t = (root / add / "www" / "panel.js").read_text(encoding="utf-8")
+        t = (ROOT / "frontend-src/module" / f"{add}.js").read_text(encoding="utf-8")
         assert "_s2Modkopf" in t and kennung in t, add
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     assert "  ab: [" in css and "  sr: [" in css
@@ -156,7 +155,7 @@ def test_kopf_look_j_bildstreifen():
     assert "home:(a,b)=>" in kb and "def:(a,b)=>" in kb
     assert 'class="s2strip"' in c6 and "S2SZENE(" in c6 and "_s2Szene(id, ac)" in c6
     assert ".s2kopf.s2j.saiB" in css and ".s2strip .s2sc{animation:none}" in css
-    mu = (ROOT / "custom_components/fenster_heizung/addons/muell/www/panel.js").read_text(encoding="utf-8")
+    mu = (ROOT / "frontend-src/module/muell.js").read_text(encoding="utf-8")
     assert "_s2Szene" in mu and "s2strip" in mu
 
 

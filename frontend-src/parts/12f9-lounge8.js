@@ -73,7 +73,7 @@
     const chips = [["alle", "Alle"], ["an", "An"], ["aus", "Aus"], ["neu", "Neu"], ["max", "★ Max"]].map(([k, t]) => `<button class="lgch ${f === k ? "sel" : ""}" data-act="lgxxf" data-k="${k}">${t} ${cnt[k]}</button>`).join("");
     const grp = (g, t) => { const R = L.filter((e) => e.g === g && show(e)); return R.length ? `<h5 class="lgxg ${g}">${t} · ${R.length}</h5><div class="lgxgrid">${R.map((e) => this._lgXTile(e, C)).join("")}</div>` : ""; };
     return `${this._lgHead(s, `<span class="lgchs">${chips}</span>`)}${grp("sp", "♥ Sponsor")}${grp("mx", "★ Sponsor Max")}
-      <small class="lgwn lgfine">Jedes Extra meldet sich selbst an (Extras-Register im Kern): Name, Stufe, Zustand, Schalter, „Öffnen“. Neue Extras und Addons erscheinen hier ohne Änderung an der Lounge.</small>`;
+      <small class="lgwn lgfine">Jedes Extra meldet sich selbst an (Extras-Register im Kern): Name, Stufe, Zustand, Schalter, „Öffnen“. Neue Extras erscheinen hier ohne Änderung an der Lounge.</small>`;
   }
   /* Neu für dich (kurz): die drei neuesten Versionen mit Freigabe je Stufe, dazu erfüllte Wünsche */
   _lgNeuKurz(s) {

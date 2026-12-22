@@ -37,13 +37,14 @@ def kopie(tmp_path):
     (w / "tests").mkdir()
     for t in ROOT.glob("tests/test_next2_*.py"):
         shutil.copy(t, w / "tests" / t.name)
-    for a in ROOT.glob("custom_components/fenster_heizung/addons/*/addon.json"):
-        z = w / a.relative_to(ROOT)
-        z.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(a, z)
+    (w / "custom_components" / "fenster_heizung").mkdir(parents=True)
     shutil.copy(ROOT / "custom_components" / "fenster_heizung" / "manifest.json", w / "custom_components" / "fenster_heizung" / "manifest.json")
     for a in ROOT.glob("custom_components/fenster_heizung/*_protokoll.py"):   # R13
         shutil.copy(a, w / a.relative_to(ROOT))
+    for a in ("kern/raum_karten.py", "geraete.py", "sicherheit.py", "wartung.py"):   # R14
+        z = w / "custom_components" / "fenster_heizung" / a
+        z.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / "custom_components" / "fenster_heizung" / a, z)
     (w / ".github" / "scripts").mkdir(parents=True)
     shutil.copy(SKRIPT, w / ".github" / "scripts" / "modul_pruefen.py")
     return w
@@ -66,7 +67,7 @@ def test_register_und_steckbrief_passen():
     mp = _modul(SKRIPT, "mp")
     mods, reg = mp.steckbriefe(), mp.register()
     assert set(mods) <= set(reg)                                          # jedes Modul steht im Register
-    assert {i for i, r in reg.items() if r.get("addon")} == {"abrechnung"}
+    assert {i for i, r in reg.items() if r.get("fest")} == {"saugroboter"}
     aus = {i for i, r in reg.items() if r.get("ausnahme")}
     assert aus <= mp.BESTAND_AUSNAHMEN and len(aus) <= mp.HOECHSTENS_AUSNAHMEN   # die Liste darf nur kürzer werden
     assert all(len(r.get("ausnahme", "")) > 20 for i, r in reg.items() if i in aus)   # jede Ausnahme mit Grund

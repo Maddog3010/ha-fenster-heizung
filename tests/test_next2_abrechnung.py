@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import umgebung as U  # noqa: E402
 
-ADDON = (pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "abrechnung" / "www" / "panel.js").read_text(encoding="utf-8")
+ADDON = (pathlib.Path(__file__).resolve().parents[1] / "frontend-src" / "module" / "abrechnung.js").read_text(encoding="utf-8")
 
 MOCK = """async (src) => {
   const S = Object.assign({}, window.__states);
@@ -30,13 +30,13 @@ MOCK = """async (src) => {
     events: [{ t: 'Ablesung Strom', d: '2026-12-31' }, { t: 'Abschlag Gas', d: '2027-01-01' }],
     rechnungen: [], fahrzeuge: [], vorraete: [], home_ct: 31.9, notify_svc: [], todos: [],
     opts: { verbrauch: { strom: 3500, gas: 15000, wasser: 90, einspeisung: 0 }, mirror: true, notify: [], remind: { on: true, tage: 14 }, tol: 5, todo: '' }, managed: {}, haus: {}, tibber: false, m8: [], energy: null, max: false, m3gas: false, imp_n: 0, ebuch: false, muell: null };
-  el._ad = { d: { addons: [{ id: 'abrechnung', mid: 'abrechnung', n: 20, name: 'Abrechnungen', short: 'Abrechnung', icon: 'euro', tag: 'Verträge, Preise, Zähler', status: 'on', stage: 'stabil', version: '1.7', build: 2, installed: true, desc: '', summary: {} }] }, ts: Date.now() + 1e10 };
+  el._fmD = { d: [{ id: 'abrechnung', mid: 'abrechnung', status: 'on', err: '', hinweis: '', summary: {} }], ts: Date.now() + 1e10 };
   const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const mod = await import(url);
-  const def = mod.default(el._adApi());
+  const def = mod.default(el._fmApi());
   if (typeof def.mixin === 'function') { const P = Object.getPrototypeOf(el); Object.getOwnPropertyNames(def.mixin.prototype).filter((n) => n !== 'constructor').forEach((n) => { P[n] = def.mixin.prototype[n]; }); }
-  el._adDefs = { abrechnung: def };
-  el._adX = { abrechnung: { d: D, ts: Date.now() + 1e10, busy: false, tab: 'ov', cid: '', mid: '', csp: '', cmon: -1, asp: '', iid: '', fkp: 'jahr', trip: '', lk: {}, deep: true } };
+  el._fmDefs = { abrechnung: def };
+  el._fmX = { abrechnung: { d: D, ts: Date.now() + 1e10, busy: false, tab: 'ov', cid: '', mid: '', csp: '', cmon: -1, asp: '', iid: '', fkp: 'jahr', trip: '', lk: {}, deep: true } };
   try { el._mdState().on.abrechnung = true; } catch (_) {}
 }"""
 
@@ -89,8 +89,14 @@ def test_reiter_wechseln_und_einstellungen_im_blatt(browser):
 def test_laedt_noch_einfache_seite(browser):
     ctx, pg, fehler = U.neue_seite(browser, "imac")
     pg.evaluate(MOCK, ADDON)
-    pg.evaluate("() => { el._adX.abrechnung.d = null; el._adX.abrechnung.busy = true; }")
+    pg.evaluate("() => { el._fmX.abrechnung.d = null; el._fmX.abrechnung.busy = true; }")
     U.zeige(pg, "abrechnung")
     pg.wait_for_timeout(500)
     assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ab').getAttribute('satz')") == "Die Abrechnungen werden geladen."
+    ctx.close()
+
+
+def test_handy_ohne_ueberlauf(browser):
+    ctx, pg, _ = _seite(browser, "iphone")
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ab') && document.documentElement.scrollWidth <= window.innerWidth + 1")
     ctx.close()

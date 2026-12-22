@@ -20,21 +20,22 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 PARTS = ROOT / "frontend-src" / "parts"
 LIT = ROOT / "frontend-next2" / "src" / "module"
 TESTS = ROOT / "tests"
-ADDONS = ROOT / "custom_components" / "fenster_heizung" / "addons"
+FEST = ROOT / "frontend-src" / "module"
 REGISTER = PARTS / "12c0-n2-modulregister.js"
 
 
 def wurzel(w: pathlib.Path) -> None:
     """Anderen Arbeitsordner prüfen (neues_modul.py --wurzel, Tests in einer Kopie)."""
-    global ROOT, PARTS, LIT, TESTS, ADDONS, REGISTER
+    global ROOT, PARTS, LIT, TESTS, FEST, REGISTER
     ROOT = pathlib.Path(w).resolve()
     PARTS = ROOT / "frontend-src" / "parts"
     LIT = ROOT / "frontend-next2" / "src" / "module"
     TESTS = ROOT / "tests"
-    ADDONS = ROOT / "custom_components" / "fenster_heizung" / "addons"
+    FEST = ROOT / "frontend-src" / "module"
     REGISTER = PARTS / "12c0-n2-modulregister.js"
 
 # Ausnahmen sind nur für Module erlaubt, die es beim Einführen des Schemas schon gab (21.12.2026). Die Liste darf nur kürzer werden.
+BESTAND_IDS = {"abrechnung", "saugroboter"}   # lange IDs aus der Zeit als Addon, stehen in Reitern und Favoriten der Nutzer
 BESTAND_AUSNAHMEN = {"st", "lu", "rb", "wp", "pl"}
 HOECHSTENS_AUSNAHMEN = 5
 PROTOKOLL = {"fh", "ww", "ev"}   # R13: diese Module schalten und müssen ihre Entscheidungen begründen (wächst mit N10)
@@ -83,13 +84,6 @@ def farben() -> set[str]:
 def versionen() -> set[str]:
     k = _lies(PARTS / "02-konstanten.js")
     v = set(re.findall(r"^  (\w+): \{ v: \"", k, re.M))
-    for a in ADDONS.glob("*/addon.json"):
-        try:
-            d = json.loads(a.read_text(encoding="utf-8"))
-        except ValueError:
-            continue
-        if d.get("mid") and d.get("version"):
-            v.add(d["mid"])
     return v
 
 
@@ -130,7 +124,7 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
     v: list[tuple[str, str, str]] = []
     nummern: dict[int, str] = {}
     for i, m in mods.items():                                              # R1 Steckbrief
-        if not re.fullmatch(r"[a-z]{2}", i):
+        if not re.fullmatch(r"[a-z]{2}", i) and i not in BESTAND_IDS:
             v.append((i, "R1", "ID muss aus zwei Kleinbuchstaben bestehen"))
         if not (m["name"] and m["short"] and m["icon"] and m["tag"]):
             v.append((i, "R1", "Name, Kurzname, Symbol und Satz (tag) im Steckbrief (02-konstanten.js) ergänzen"))
@@ -141,7 +135,12 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
         if i not in reg:
             v.append((i, "R4", "Zeile im Modulregister fehlt (frontend-src/parts/12c0-n2-modulregister.js)"))
     for i, r in reg.items():
-        if r.get("addon"):
+        if r.get("fest"):   # Seite in frontend-src/module/<id>.js mit der Hülle 12cp: Farbe, Version, Datei und Test
+            for ok, nr, txt in ((i in mods, "R4", "steht im Register, aber nicht im Steckbrief (MODS in 02-konstanten.js)"), (i in fb, "R2", "Modulfarbe fehlt in frontend-next2/src/tokens.ts"),
+                                (i in ver, "R3", "Version fehlt (MV in 02-konstanten.js)"), ("schablone" in _lies(FEST / str(r.get("datei"))), "R7", f"frontend-src/module/{r.get('datei')} liefert keine schablone(p, m)"),
+                                (i in tests.get(str(r.get("test")), "") and "iphone" in tests.get(str(r.get("test")), ""), "R12", f"tests/{r.get('test')} öffnet die Seite nicht auf iMac und iPhone")):
+                if not ok:
+                    v.append((i, nr, txt))
             continue
         if i not in mods:
             v.append((i, "R4", "steht im Register, aber nicht im Steckbrief (MODS in 02-konstanten.js)"))
@@ -221,7 +220,7 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
             if fehlt:
                 v.append((i, "R13", f"{pr}: es fehlt {', '.join(fehlt)}"))
     for i, r in reg.items():                                              # R14 Raum-Karte (N9): was ein Modul zu einem Raum sagt
-        if r.get("ausnahme") or r.get("addon"):
+        if r.get("ausnahme"):
             continue
         ra = r.get("raum")
         if ra is None:

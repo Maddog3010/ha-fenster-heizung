@@ -10,7 +10,7 @@
         clearTimeout(this._mwT); if (!this._mwD && this._stOpen) this._mwT = setTimeout(() => { if (this._stOpen) this._mwLoad(); }, 10100); });  /* solange die Einstellungen offen sind, in Ruhe erneut versuchen */
   }
   _mwMod(m) { return m === 0 ? "Allgemein" : `Modul ${m}`; }
-  _mwModName(m) { const x = MODS.find((y) => y.n === m) || [MOD_MU, MOD_LI].find((y) => y && y.n === m); return m === 0 ? "Start, Tablet, Personen, Labs" : x ? x.name : ((this._mwD || {}).mods || {})[m] || ""; }
+  _mwModName(m) { const x = MODS.find((y) => y.n === m); return m === 0 ? "Start, Tablet, Personen, Labs" : x ? x.name : ((this._mwD || {}).mods || {})[m] || ""; }
   _mwSugName(g) { return g.mode === "two" ? `${this._wzName(g.bchg)} + ${this._wzName(g.bdis)}` : this._wzName(g.eid); }
   /* Vorschlag aus Modul 19 ins Haus übernehmen (mit Vorzeichen der Kachel) */
   _mwSug(tid) {
@@ -83,7 +83,7 @@
     if (k === "hs") { this._stOpen = true; this._stA = "hs"; this._stS = v; this._render(); return; }
     if (k === "room") { this._optOpen(v); return; }
     if (k === "mess") { this._msOpen(v); return; }
-    if (k === "ad") { const t = String(go).split(":")[2] || ""; b.dataset.k = v; b.dataset.t = t; this._act("adxset", b); return; }
+    if (k === "fm") { const t = String(go).split(":")[2] || ""; b.dataset.k = v; b.dataset.t = t; this._act("fmxset", b); return; }
     if (k === "mod") { const m = { mu: "muxopen", li: "lixopen" }[v] || (MOD_SET[v] || {}).act; if (m) this._act(m, b); return; }
     const a = { ig: "igwbha", diag: "diag", lfx: "lfxset", tgx: "tgxopen", tm: "tmopen", ort: "ortopen", hz: "hzopen" }[k]; if (a) this._act(a, b);
   }

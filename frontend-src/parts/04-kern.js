@@ -22,7 +22,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._visFix();
     if (this._rkTick) this._rkTick();
     if (this._saiTick) this._saiTick();
-    if (this._hass && ++this._pollN % 60 === 0) { this._pollGen(); this._mdPoll(); this._adLoad(true); }
+    if (this._hass && ++this._pollN % 60 === 0) { this._pollGen(); this._mdPoll(); this._fmLade(true); }
     this.shadowRoot.querySelectorAll("[data-since]").forEach((el) => {
       const c = cdown(+el.dataset.since, +el.dataset.need), b = el.querySelector("[data-cd]"), f = el.querySelector("[data-bar]");
       if (b) b.textContent = c.txt; if (f) f.style.width = c.pct + "%"; el.classList.toggle("done", c.left <= 0);
@@ -159,7 +159,7 @@ class FensterHeizungPanel extends HTMLElement {
       const s = this._n2InSchablone(a) && !this._edit && !this._stOpen && !this._igOpen && !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !(this._tmOn && this._tmOn()) && !(this._n2Breit && this._n2Breit());
       if (s !== this.hasAttribute("n2schmal")) this.toggleAttribute("n2schmal", s);
       try { this._n2MwKnopf(s); } catch (e) { console.error("[next2] Modulauswahl", e); }   /* N6.7c: Titel öffnet die Modulauswahl */
-      if (s) { const bn = this.shadowRoot && this.shadowRoot.querySelector("#main .bar .brand b"), N = (this._n2Reg(a) || {}).titel || (this._n2AdAn && this._n2AdAn(a) ? ((this._mdList().find((x) => x.id === a) || {}).name || "") : "");   /* N6.7a: Titel aus dem Modulregister */
+      if (s) { const bn = this.shadowRoot && this.shadowRoot.querySelector("#main .bar .brand b"), N = (this._n2Reg(a) || {}).titel || (this._n2FmAn && this._n2FmAn(a) ? ((this._mdList().find((x) => x.id === a) || {}).name || "") : "");   /* N6.7a: Titel aus dem Modulregister */
         if (bn && N) { const t = [...bn.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (t && t.textContent.trim() !== N) t.textContent = N; } } }   /* H3: Modulseiten der Schablone bis 1 400 px */
     if (this.hasAttribute("n2start") && !(this._mdActive() === "st" && this._n2HeuteAn && this._n2HeuteAn() && !this._stOpen && !this._igOpen)) this.removeAttribute("n2start");
     const H = this._n2H();
@@ -454,7 +454,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { if (this._admin() && new URLSearchParams(location.search).get("support") === "1") { history.replaceState(null, "", location.pathname); this._supOpen(); } } catch (_) { /* Link aus der Handy-Mitteilung */ }
     try { this._upd = await this._hass.callWS({ type: "fenster_heizung/get_update" }); } catch (_) { this._upd = null; }
     if (vbeta(this._ver) || vnext(this._ver)) { try { this._blG = await this._hass.callWS({ type: "fenster_heizung/beta_gate" }); } catch (_) { this._blG = null; } }  /* Beta-Freigabe, für alle Nutzer */
-    this._adLoad(true);
+    this._fmLade(true);
     this._render();
     this._geladen = true;   /* Start fertig (alle Abfragen beantwortet) – Tests warten darauf statt auf eine feste Zeit */
   }

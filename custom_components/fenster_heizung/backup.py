@@ -35,7 +35,7 @@ LABELS = {
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "solar": "Modul 16 Solar-Prognose",
     "wetter": "Modul 9 Wetter", "entfeuchter": "Modul 1 Luftentfeuchter", "heizer": "Modul 1 Elektroheizer", "sicherheit": "Modul 11 Sicherheit", "raeume": "Räume", "wartung": "Modul 15 Wartung", "muell": "Modul 17 Müllabfuhr",
     "hausfluss": "Modul 19 Hausfluss", "erfolge": "Sponsor-Lounge: Erfolge", "tags": "Lab Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
-    "tibber": "Tibber", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", "addons": "Addon-Verwaltung",
+    "tibber": "Tibber", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", 
 }
 
 
@@ -204,30 +204,18 @@ def label(key: str) -> str:
     return "Raum" if len(k) > 20 else k
 
 
-GROUPS = (("Räume", "rooms"), ("Module", "mods"), ("Addons", "addons"), ("System", "sys"))
+GROUPS = (("Räume", "rooms"), ("Module", "mods"), ("System", "sys"))
 SYS = {"layout", "general", "presence", "haus", "messwerk", "diag", "tablets", "labs", "tags", "tibber"}
 
 
 def describe(hass: HomeAssistant, key: str) -> tuple[str, str]:
-    """Name und Gruppe einer Sicherung für die Liste: Räume mit ihrem Namen, Addons mit ihrem Namen."""
+    """Name und Gruppe einer Sicherung für die Liste: Räume mit ihrem Namen."""
     k = key[len(DOMAIN) + 1:] if key.startswith(DOMAIN + "_") else key
     ent = hass.config_entries.async_get_entry(k) if len(k) > 20 else None
     if ent is not None:
         return (ent.title or "Raum"), "rooms"
-    if k.startswith("addon_") or k == "addons":
-        if k == "addons":
-            return LABELS["addons"], "addons"
-        aid = k[6:].split("_")[0]
-        mgr = hass.data.get(DOMAIN, {}).get("addons")
-        nm = ""
-        for src in ("avail", "remote"):
-            m = (getattr(mgr, src, None) or {}).get(aid) if mgr is not None else None
-            if m and m.get("name"):
-                nm = m["name"]
-                break
-        return f"Addon {nm or aid}", "addons"
-    if k == "muell":
-        return LABELS["muell"], "addons"
+    if k.startswith("addon_"):   # Speicher der Module 18, 20, 21 (Name aus der Zeit als Addon)
+        return {"licht": "Modul 18 Licht & Lampen", "abrechnung": "Modul 20 Abrechnungen", "saugroboter": "Modul 21 Saugroboter"}.get(k[6:].split("_")[0], k[6:]), "mods"
     if k in SYS:
         return label(key), "sys"
     if len(k) > 20:

@@ -18,7 +18,7 @@ import musterhaus as M  # noqa: E402
 import umgebung as U  # noqa: E402
 
 FE = ROOT / "custom_components" / "fenster_heizung" / "frontend"
-SEITEN = ["st", "fh", "ww", "en", "gs", "ev", "wx", "sf", "dt", "sp", "ef", "abrechnung", "ga", "wa", "li", "sr"]
+SEITEN = ["st", "fh", "ww", "en", "gs", "ev", "wx", "sf", "dt", "sp", "ef", "abrechnung", "ga", "wa", "li", "saugroboter"]
 EINST = ["", "hs", "pf", "md", "lk", "ex", "sy"]
 # Schrift neben oder über farbigen Balken, die das Messwerkzeug dem falschen Untergrund zuordnet, und ausgeblendet Erledigtes
 AUSNAHMEN = ("Ziel 80 %", "Windböen", "Einspeisung", "Netz 2,4", "Sonne 9,8", "Haus 4,3", "Wärmepumpe 3,2", "E-Auto", "ruht", "erledigt", "Zwei Fenster")

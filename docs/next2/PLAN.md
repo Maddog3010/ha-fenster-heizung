@@ -217,7 +217,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ das Haus jedes Wetter zeigt und nirgends mehr das alte Logo steht
 - [x] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0 (22.12.2026, 2027.1.1n4, Paket `n2-raeume`)  
   _Fertig, wenn:_ kein Modul mehr den alten Plan liest
-- [ ] **N9c Addon-Katalog ausbauen** (L) – Module 17, 18, 20, 21 fest einbauen; Verwaltung, Katalog-Abruf, Signatur, Addon-Schnittstelle und -Versionen entfernen; Store nur noch für Dienste und Geräte  
+- [x] **N9c Addon-Katalog ausbauen** (L, 22.12.2026, 2027.1.1n4, Paket `n2-feste-module`) – Module 17, 18, 20, 21 fest einbauen; Verwaltung, Katalog-Abruf, Signatur, Addon-Schnittstelle und -Versionen entfernen; Store nur noch für Dienste und Geräte  
   _Fertig, wenn:_ jedes Addon mit seinen Daten umgezogen ist und kein Katalog-Code mehr da ist. Das Repository `strom-waerme-addons` bleibt für 2026.12 noch drei Monate online
 - [ ] **N10 Hausplan** (2 × L) – Planer, Plan-Seite, drei Stufen, Not-Aus; Akku nur Anzeige  
   _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern

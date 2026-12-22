@@ -469,13 +469,13 @@ class TagManager:
             return True, ""
         if k.startswith("ab_"):
             ab = D.get("abrechnung")
-            from .addon_api import addon_on
-            if ab is None or not addon_on(self.hass, "abrechnung"):
+            from .modul_basis import modul_an
+            if ab is None or not modul_an(self.hass, "abrechnung"):
                 return False, "Modul 20 ist aus"
             return await ab.async_tag({"ab_read": "read", "ab_fuel": "fuel", "ab_take": "take"}[k], str(arg or ""))
         if k.startswith("li_"):
-            from .addon_api import addon_on
-            if not addon_on(self.hass, "licht"):
+            from .modul_basis import modul_an
+            if not modul_an(self.hass, "licht"):
                 return False, "Modul 18 ist aus"
             if k == "li_off":
                 ids = [s.entity_id for s in self.hass.states.async_all("light") if s.state == "on" and not isinstance(s.attributes.get("entity_id"), (list, tuple))]

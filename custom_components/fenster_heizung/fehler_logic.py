@@ -91,7 +91,7 @@ _MOD_FILES = [
     (r"^wallbox|^goe|evcc", "Modul 8"), (r"^wetter", "Modul 9"), (r"^raeume|^raum_|^haus", "Räume"),
     (r"^sicherheit|^melder", "Modul 11"), (r"^heizer|^geraete|^climate|^luftf|^lueft", "Modul 1"),
     (r"^warmwasser", "Modul 2"), (r"^energie|^ebuch|^energiebuch", "Modul 3"), (r"^tarif|^preise", "Modul 14"),
-    (r"^wartung", "Modul 15"), (r"^addons/licht", "Modul 18"), (r"^addons/muell", "Modul 17"), (r"^addons/abrechnung", "Modul 20"),
+    (r"^wartung", "Modul 15"), (r"^module/licht", "Modul 18"), (r"^module/muell", "Modul 17"), (r"^module/abrechnung", "Modul 20"),
     (r"^stats|^fehler", "Statistik"), (r"^saison|^advent", "Weihnachts-Theme"), (r"^sponsor", "Sponsor"),
 ]
 _MOD_CMDS = [
@@ -220,10 +220,9 @@ def as_text(e: dict[str, Any]) -> str:
 
 # ------------------------------------------------------------ Build 2: Fehlerberichte senden (eigene Zustimmung)
 SCHEMA = 4          # Build 12: „dev“ = Gerätearten (Handy, Tablet, Computer, App), „chain“ = bis zu 3 Stellen im eigenen Code · Build 7: „known“ = schon gesendete Fehler, für die der Server den Status zurückmeldet · Build 6: Bericht auch ohne Fehler (Tages-Meldung „0 Fehler“) und mit den Kurzzeichen der aktiven Module
-# Module, die man aus- oder einschalten kann (Kurzzeichen wie in der Versions-Statistik, dazu gr = Modul 0 und die Add-ons).
+# Module, die man aus- oder einschalten kann (Kurzzeichen wie in der Versions-Statistik; ab = Abrechnungen).
 # Modul 1 und der Kern sind immer an und brauchen kein Kürzel. Eigene Erweiterungen (x…) werden nie gemeldet.
 MOD_KEYS = ("ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "mu", "li", "ef", "ab")
-ADDON_KEYS = {"muell": "mu", "licht": "li", "abrechnung": "ab"}
 MAX_SEND = 50
 INTERVAL = 24 * 3600
 _ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -249,13 +248,10 @@ def channel_of(version: str) -> str:
     return "beta" if re.search(r"[bnx]\d+$", str(version or "")) else "stable"  # next (n) zählt als Testversion
 
 
-def active_mods(on: Any, addons: Any = None) -> list[str]:
-    """Kurzzeichen der eingeschalteten Module (nur echtes True) und der installierten, nicht pausierten Add-ons – feste Reihenfolge."""
+def active_mods(on: Any) -> list[str]:
+    """Kurzzeichen der eingeschalteten Module (nur echtes True) in fester Reihenfolge."""
     on = on if isinstance(on, dict) else {}
-    got = {k for k in MOD_KEYS if on.get(k) is True}
-    if isinstance(addons, dict):
-        got |= {ADDON_KEYS[a] for a, v in addons.items() if a in ADDON_KEYS and isinstance(v, dict) and not v.get("paused")}
-    return [k for k in MOD_KEYS if k in got]
+    return [k for k in MOD_KEYS if on.get("abrechnung" if k == "ab" else k) is True]
 
 
 def build_report(st: dict[str, Any], version: str, ha: str = "", real: bool = True, mods: Any = None) -> dict[str, Any] | None:

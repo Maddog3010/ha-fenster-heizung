@@ -34,6 +34,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 
 ### Geändert
 - **Modul 0 Haus & Grundriss entfällt:** Deine Räume ziehen automatisch in den Bereich „Räume“ um. Der gezeichnete Plan mit Möbeln und die Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch werden nicht übernommen. Den Plan findest du als Bild unter Räume › Einstellungen › „Früherer Plan“.
+- **Module 17, 18, 20 und 21 sind fest eingebaut:** Müllabfuhr, Licht & Lampen, Abrechnungen und Saugroboter schaltest du jetzt unter Einstellungen › Module ein und aus. Was lief, läuft weiter, mit allen Daten und Sensoren. Den Addon-Katalog gibt es nicht mehr.
 - **Notfall-Blatt und Fluchtwege:** stehen jetzt unter Räume. Den Alarm zeigt Modul 11 je Raum.
 - **Sponsoren · Farbton des Zimmers:** „Meer“, „Abend“, „Polarlicht“ und „Glut“ färben jetzt das ganze Zimmer statt nur den Kopf.
 - **Helles Thema:** Zustandsfarben in der Schrift sind dunkler und besser lesbar.

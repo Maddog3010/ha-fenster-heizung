@@ -30,7 +30,8 @@ KATALOG: dict[str, tuple[int, str, str]] = {
     "mu": (17, "Müllabfuhr", FREI),
     "li": (18, "Licht & Lampen", FREI),
     "ef": (19, "Hausfluss", SPONSOR),
-    "ab": (20, "Abrechnungen", FREI),
+    "abrechnung": (20, "Abrechnungen", FREI),
+    "saugroboter": (21, "Saugroboter", FREI),
 }
 
 RANG = {FREI: 0, SPONSOR: 1, MAX: 2}

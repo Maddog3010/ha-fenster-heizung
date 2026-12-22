@@ -107,7 +107,7 @@
   _n2SaMeldung(text, zurueck) { const rm = globalThis.swNext2 && globalThis.swNext2.rueckmeldung; if (rm) rm(text, { art: "gut", dauer: zurueck ? 7000 : 4000, rueckgaengig: zurueck }, this.shadowRoot); else this._toast(text); }
   /* Nach dem Speichern den Stand des Moduls neu holen */
   _n2SaFrisch(m) {
-    const L = { ev: "_wbLoad", wx: "_wxsLoad", dt: "_tfLoad", sp: "_spLoad", sf: "_sfxLoad", mu: "_muLoad", ef: "_efxLoad", abrechnung: "_adLoad" };
+    const L = { ev: "_wbLoad", wx: "_wxsLoad", dt: "_tfLoad", sp: "_spLoad", sf: "_sfxLoad", mu: "_muLoad", ef: "_efxLoad", abrechnung: "_fmLade" };
     try { this._mdT = null; if (this._load) this._load(); if (L[m] && this[L[m]]) this[L[m]](true); } catch (_) { /* die nächste Abfrage holt es */ }
     setTimeout(() => this._render(), 400);
   }

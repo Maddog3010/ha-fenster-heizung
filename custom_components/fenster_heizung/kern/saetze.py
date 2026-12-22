@@ -72,7 +72,7 @@ class SatzDienst:
             return {"weg": float(pr.data["temp"]), **{f"r:{rid}": {"name": e.title, "plan": _plan(c.plan_dict()), "delay": float(c.cfg.get(CONF_OPEN_DELAY, DEFAULT_OPEN_DELAY)), "action": c.cfg.get(CONF_ACTION, "off")}
                                                       for rid, (e, c) in self._raeume().items()}}
         if modul == "abrechnung":
-            x = getattr(self._mgr("addons"), "live", {}).get("abrechnung")
+            x = getattr(self._mgr("module_fest"), "live", {}).get("abrechnung")
             if x is None:
                 raise fehlt()
             return _kopie(x[1].data["opts"])
@@ -116,7 +116,7 @@ class SatzDienst:
         elif modul == "ef":
             await self._mgr("fluss").async_set(neu)
         elif modul == "abrechnung":
-            await self._mgr("addons").async_call("abrechnung", "opts", {"opts": teil}, True)
+            await self._mgr("module_fest").async_call("abrechnung", "opts", {"opts": teil}, True)
         else:
             from .dienst import EinstellFehler  # noqa: PLC0415
 

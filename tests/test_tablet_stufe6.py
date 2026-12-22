@@ -34,5 +34,5 @@ def test_amounts_hidden_by_default():
 def test_no_id_field_in_ws_commands():
     start = PANEL.index("  _tm2AbLoad(force) {")
     part = PANEL[start:PANEL.index("\n  }\n", start)]
-    assert '_adApi().call("abrechnung", "get", {})' in part
+    assert '_fmApi().call("abrechnung", "get", {})' in part
     assert not re.search(r"[{,]\s*id\s*:", part)

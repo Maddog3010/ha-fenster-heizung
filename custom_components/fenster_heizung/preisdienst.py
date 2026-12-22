@@ -1,7 +1,7 @@
 """Preisdienst: eine Stelle, die allen Modulen den Preis einer Sparte nennt.
 
 Reihenfolge der Quellen (Konzept Modul 20, Teil F):
-  1. ein angemeldeter Preis-Anbieter (Addon Modul 20 Abrechnungen, hass.data[DOMAIN]["preis_anbieter"]) – der Vertragspreis des Tages
+  1. ein angemeldeter Preis-Anbieter (Modul 20 Abrechnungen, hass.data[DOMAIN]["preis_anbieter"]) – der Vertragspreis des Tages
   2. Strom: Tibber, wenn verbunden (Börsenpreis der Stunde)
   3. Einstellungen -> Haus-Werte (Strompreis fest oder aus einem Sensor, Einspeisevergütung)
 Ohne Anbieter rechnet alles wie bisher. Der Dienst hat keine eigene Abrechnungs-Logik.

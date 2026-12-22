@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-PANEL = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "abrechnung" / "www" / "panel.js"
+PANEL = pathlib.Path(__file__).resolve().parents[1] / "frontend-src" / "module" / "abrechnung.js"
 
 
 def _put_source() -> str:

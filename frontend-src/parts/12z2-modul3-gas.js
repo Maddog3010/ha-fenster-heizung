@@ -8,7 +8,7 @@
   _gasCfg() { const g = { ent: "", brw: 10.5, hw: 0, zz: 0, price: 12, grund: 0, netto: false, mwst: 19, start: 1, abschlag: 0, absday: 1, gunit: "y", ...(((this._haus || {}).gas) || {}) }; g.years = g.years || {}; g.prices = g.prices || []; return g; }
   _gasOn() { return !!this._gasCfg().ent; }
   /* Modul 20 (v0.7): Gasvertrag verwaltet Preise, Brennwert, Zustandszahl, Abrechnungsjahr und Abschlag – hier nur anzeigen */
-  _gasM20() { const a = (this._adState().addons || []).find((x) => x.id === "abrechnung" && x.status === "on"); return !!(((a || {}).summary || {}).managed || {}).gas; }
+  _gasM20() { const a = this._fmStand().find((x) => x.id === "abrechnung" && x.status === "on"); return !!(((a || {}).summary || {}).managed || {}).gas; }
   _gasM20Html(c, m3) {
     const G = this._gasAt(Date.now()), Y = this._gasY(this._gasBy(Date.now())), MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     const row = (l, v) => `<div class="vrow"><span>${l}</span><b>${v}</b></div>`;

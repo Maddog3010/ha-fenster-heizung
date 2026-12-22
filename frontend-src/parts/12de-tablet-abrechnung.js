@@ -2,12 +2,12 @@
      Reiter Sparten (je Vertrag eine Karte mit Hochrechnung, Abschlag und Fortschritt; unten, was zu tun ist), Zähler (großer Ziffernblock
      mit sofortiger Prüfung) und Abschläge (Empfehlung je Sparte, Kosten gegen gezahlte Abschläge als Kurve).
      Beträge stehen erst nach dem Antippen von „Beträge zeigen“ da (2 Minuten). Zählerstände eintragen geht ohne PIN,
-     Verträge, Rechnungen, Fahrtkosten und Vorräte öffnen nach der PIN die ganze Seite des Moduls. Die Daten holt die Seite selbst über das Addon. */
+     Verträge, Rechnungen, Fahrtkosten und Vorräte öffnen nach der PIN die ganze Seite des Moduls. Die Daten holt die Seite selbst über das Modul. */
   static TM2_AB_SP = { strom: ["Strom", "energy", "#fbbf24", "kWh"], gas: ["Gas", "flame", "#fb923c", "kWh"], wasser: ["Wasser", "drop", "#38bdf8", "m³"], einspeisung: ["Einspeisung", "sun", "#34d399", "kWh"] };
   _tm2AbScn(k) { return `<svg class="tm2abscn" viewBox="0 0 300 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2WA.scn[k] || "")}</svg>`; }
   _tm2AbDk(k) { return k === "einspeisung" ? "einsp" : TM2WA.disc[k] ? k : "zaehler"; }
   _tm2AbMk(m) { const t = `${m.name || ""} ${m.kind || ""} ${m.typ || ""}`.toLowerCase(); return /gas/.test(t) ? "gas" : /wasser|water/.test(t) ? "wasser" : /einsp|pv|solar|erzeug/.test(t) ? "einsp" : /strom|elektr|kwh/.test(t) || String(m.unit || "") === "kWh" ? "strom" : /m³/.test(String(m.unit || "")) ? "wasser" : "zaehler"; }
-  _tm2AbOn() { return this._adOn("abrechnung"); }
+  _tm2AbOn() { return this._fmAn("abrechnung"); }
   _tm2AbS() { return this._tm2AbSt || (this._tm2AbSt = { d: null, ts: 0, err: "" }); }
   _tm2AbLoad(force) {
     if (!this._hass || this._tm2AbBusy || !this._tm2AbOn()) return;
@@ -15,14 +15,14 @@
     if (!force && S.d && Date.now() - S.ts < 60000) return;
     if (!force && !S.d && S.err && Date.now() - S.ts < 15000) return;
     this._tm2AbBusy = true;
-    this._adApi().call("abrechnung", "get", {}).then((d) => { S.d = d; S.ts = Date.now(); S.err = ""; }).catch((e) => { S.err = (e && e.message) || "Keine Antwort"; S.ts = Date.now(); })
+    this._fmApi().call("abrechnung", "get", {}).then((d) => { S.d = d; S.ts = Date.now(); S.err = ""; }).catch((e) => { S.err = (e && e.message) || "Keine Antwort"; S.ts = Date.now(); })
       .finally(() => { this._tm2AbBusy = false; if (this._tm2Shows("abrechnung")) this._render(); });
   }
   _tm2AbReady() { return this._tm2AbOn() && !!this._tm2AbS().d; }
   _tm2AbAmt() { return Date.now() < (this._tm2AbRev || 0); }
   _tm2AbEur(v, dec = 0) { return v == null ? "–" : this._tm2AbAmt() ? `${num(v, dec)} €` : "••• €"; }
   _tm2AbStatus() {
-    if (!this._tm2AbOn()) return "Addon aus";
+    if (!this._tm2AbOn()) return "Modul aus";
     this._tm2AbLoad();
     const S = this._tm2AbS(); if (!S.d) return S.err ? "Nicht geladen" : "Wird geladen";
     const C = S.d.cards || {}, ks = Object.keys(C).filter((k) => C[k]);
@@ -31,7 +31,7 @@
     return `${ks.length} ${ks.length === 1 ? "Vertrag" : "Verträge"} · ${bad.length ? `Nachzahlung droht: ${bad.join(", ")}` : "Hochrechnung im Plan"}`;
   }
   _tm2Ab() {
-    if (!this._tm2AbOn()) return this._tm2None("chart", "Das Abrechnungs-Addon ist aus.");
+    if (!this._tm2AbOn()) return this._tm2None("chart", "Modul 20 Abrechnungen ist aus.");
     this._tm2AbLoad();
     const S = this._tm2AbS();
     if (!S.d) return this._tm2None(S.err ? "alert" : "chart", S.err ? "Abrechnungen konnten nicht geladen werden." : "Abrechnungen werden geladen …", S.err ? esc(S.err) : "");
@@ -90,7 +90,7 @@
   _tm2AbCheck() {
     const K = this._tm2AbK; if (!K) return;
     clearTimeout(K.t); const v = this._tm2AbNum(K.v), id = K.mid, val = K.v; if (v == null) { K.chk = null; return; }
-    K.t = setTimeout(() => this._adApi().call("abrechnung", "check", { id, v }).then((r) => { if (K.mid === id && K.v === val) { K.chk = r; if (this._tm2Shows("abrechnung")) this._render(); } }).catch(() => { /* ohne Prüfung bleibt Speichern gesperrt */ }), 350);
+    K.t = setTimeout(() => this._fmApi().call("abrechnung", "check", { id, v }).then((r) => { if (K.mid === id && K.v === val) { K.chk = r; if (this._tm2Shows("abrechnung")) this._render(); } }).catch(() => { /* ohne Prüfung bleibt Speichern gesperrt */ }), 350);
   }
   _tm2AbRd(d) {
     const ms = d.meters || [], land = this._tm2Land();
@@ -169,7 +169,7 @@
     if (a === "tm2absave") {
       const K = this._tm2AbK, v = K && this._tm2AbNum(K.v); if (!K || v == null || K.busy) return true;
       K.busy = true; this._render();
-      this._adApi().call("abrechnung", "read", { id: K.mid, v, src: "manuell", force: !!(K.chk && K.chk.level === "warn") }).then((r) => {
+      this._fmApi().call("abrechnung", "read", { id: K.mid, v, src: "manuell", force: !!(K.chk && K.chk.level === "warn") }).then((r) => {
         K.busy = false;
         if (r && r.saved) { if (r.cards) { S.d = r; S.ts = Date.now(); } K.v = ""; K.chk = null; this._toast("Zählerstand gespeichert"); }
         else { K.chk = (r && r.check) || K.chk; this._toast((K.chk && K.chk.msg) || "Nicht gespeichert"); }

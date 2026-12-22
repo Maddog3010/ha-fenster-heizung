@@ -1,7 +1,7 @@
-"""Modul 18 Licht & Lampen: echte Sensoren im Kern (ab Addon v0.2 Build 2).
+"""Modul 18 Licht & Lampen: echte Sensoren.
 
-Das Addon liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["licht"]) und meldet Änderungen über
-`hass.data[DOMAIN]["licht_push"]()`. Die Sensoren entstehen erst, wenn das Addon das erste Mal meldet – ohne Addon gibt es keine.
+Das Modul liefert die Werte über `values()` seines Managers (hass.data[DOMAIN]["licht"]) und meldet Änderungen über
+`hass.data[DOMAIN]["licht_push"]()`. Die Sensoren entstehen erst, wenn das Modul das erste Mal meldet – ohne das Modul gibt es keine.
 Sensoren: Lampen an, Licht heute (Brennstunden), Längste an. Entitäts-IDs: sensor.strom_waerme_licht_<key>.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ def values(hass: HomeAssistant) -> dict[str, Any] | None:
     m = hass.data.get(DOMAIN, {}).get("licht") if hass else None
     try:
         return m.values() if m is not None and hasattr(m, "values") else None
-    except Exception:  # noqa: BLE001 - ein Fehler im Addon darf die Sensoren nicht abstürzen lassen
+    except Exception:  # noqa: BLE001 - ein Fehler im Modul darf die Sensoren nicht abstürzen lassen
         return None
 
 

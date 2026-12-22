@@ -43,8 +43,8 @@
   _tgxDets() { const st = this._hass.states; return Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["smoke", "carbon_monoxide", "gas", "heat"].includes((st[e].attributes || {}).device_class)); }
   _tgxNeed(k) {
     const g = ((this._tgxD.actions.find((x) => x.k === k)) || {}).g;
-    if (g === "li" && !this._liOn()) return "Modul 18 Licht ist nicht installiert oder ausgeschaltet (Einstellungen → Addons).";
-    if (g === "mu" && !this._muOn()) return "Modul 17 Müllabfuhr ist nicht installiert oder ausgeschaltet (Einstellungen → Addons).";
+    if (g === "li" && !this._liOn()) return "Modul 18 Licht ist ausgeschaltet (Einstellungen → Module).";
+    if (g === "mu" && !this._muOn()) return "Modul 17 Müllabfuhr ist ausgeschaltet (Einstellungen → Module).";
     if (g === "lf" && !this._lfDevs().length) return "Es ist noch kein Luftentfeuchter eingerichtet (Einstellungen → Modul 1 → Geräte).";
     if (g === "sf" && !(this._mdState().on || {}).sf) return "Modul 11 Sicherheit ist ausgeschaltet.";
     return "";

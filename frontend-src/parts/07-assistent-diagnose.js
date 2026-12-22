@@ -10,7 +10,7 @@
     const last = L.reduce((t, x) => { const v = (x.snaps[0] || {}).ts || ""; return v > t ? v : t; }, "");
     const head = `<button class="sxrow bakhd" data-act="bakopen" aria-expanded="${!!m.bakOpen}"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>${L.length} ${L.length === 1 ? "Bereich" : "Bereiche"} gesichert</b><small>Neueste Kopie ${esc(fd(last))} · je Bereich bis zu 4 Stände</small></span><span class="sxg" style="${m.bakOpen ? "transform:rotate(0)" : ""}">${ic("chev", 16)}</span></button>`;
     if (!m.bakOpen) return h + head;
-    const G = [["rooms", "Räume"], ["mods", "Module"], ["addons", "Addons"], ["sys", "System"]];
+    const G = [["rooms", "Räume"], ["mods", "Module"], ["sys", "System"]];
     const row = (x) => { const o = m.bakSel === x.key;
       return `<div class="bakr ${o ? "o" : ""}"><button class="bakrh" data-act="bakrow" data-k="${esc(x.key)}" aria-expanded="${o}"><b>${esc(x.name)}</b><small>${esc(fd((x.snaps[0] || {}).ts))}${x.snaps.length > 1 ? ` · ${x.snaps.length} Stände` : ""}</small><span class="sxg">${ic("chev", 14)}</span></button>
         ${o ? `<div class="bakts"><span class="mut sm">Stand wiederherstellen:</span>${x.snaps.map((s, i) => `<button class="btn2" data-act="bakgo" data-k="${esc(x.key)}" data-i="${s.i}" data-n="${esc(x.name)}" data-t="${esc(fd(s.ts))}">${esc(fd(s.ts))}${i === 0 ? " · neueste" : ""}</button>`).join("")}</div>` : ""}</div>`; };
@@ -475,7 +475,7 @@
     if (["efxmgr", "efxedit", "efxgrp", "efxha", "efxdet"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("lix") && this._lixModal) { box.innerHTML = this._lixModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["adinst", "addel", "adupd", "adx"].includes(m.type)) { box.innerHTML = this._adModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "fmx") { box.innerHTML = this._fmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "muset" && this._muxModal) { box.innerHTML = this._muxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "mwdet") { box.innerHTML = this._mwDetModal(); return; }
     if (m.type === "mwpick") { box.innerHTML = this._mwPickModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }

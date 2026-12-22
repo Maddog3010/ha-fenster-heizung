@@ -178,24 +178,6 @@ def test_kern_bietet_autopilotvorschlaege():
     assert not reg.frage("autopilot.vorschlaege").ok
 
 
-def test_kern_bietet_addonliste():
-    D = _lade("addon_manager.py")
-    reg = _register()
-    m = D.AddonManager.__new__(D.AddonManager)
-    m.hass = _hass(reg)
-    m.avail = {"muell": {"name": "Müllabfuhr", "version": "0.2.0", "build": 6}}
-    m.inst = {"muell": {"v": "0.2.0"}, "saug": {"v": "0.1.2", "paused": True}, "weg": {"v": "0.1.0"}}
-    m.live = {"muell": object()}
-    m._kern_anmelden()
-    assert reg.anbieter("addons.liste") == ["addons"]
-    l = reg.frage("addons.liste").wert
-    assert [x["id"] for x in l] == ["muell", "saug", "weg"]
-    assert l[0] == {"id": "muell", "name": "Müllabfuhr", "version": "0.2.0", "build": 6, "status": "on"}
-    assert l[1]["status"] == "paused" and l[1]["version"] == "0.1.2" and l[2]["status"] == "error"
-    m.inst = {}
-    assert not reg.frage("addons.liste").ok
-
-
 # ---------------------------------------------------------------- Coach, Briefing, Messwerk
 def test_kern_bietet_coachtipps():
     C = _lade("coach.py")

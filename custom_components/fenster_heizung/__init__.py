@@ -25,7 +25,7 @@ from homeassistant.util import dt as dt_util
 
 from .fehler_logic import scrub
 from .api import _version as _api_version, async_register_api
-from .addon_manager import AddonManager, async_register_addon_api
+from .module_fest import FesteModule, async_register as async_register_module
 from .diag import DiagManager, diag_expect, diag_log
 from .general import GeneralManager
 from .haus import HausManager
@@ -1442,7 +1442,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
     store = hass.data.setdefault(DOMAIN, {})
     if not store.get("api"):
         async_register_api(hass)
-        async_register_addon_api(hass)
+        async_register_module(hass)
         from .musik import async_register_musik_api  # Modul 23 · Musik (v0.1)
         async_register_musik_api(hass)
         store["api"] = True
@@ -1659,9 +1659,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "messwerk" not in store:  # liest alle anderen Speicher, deshalb als Letztes
         store["messwerk"] = Messwerk(hass)
         await store["messwerk"].async_start()
-    if "addons" not in store:  # Addons zuletzt: sie nutzen die Dienste aller anderen Module
-        store["addons"] = AddonManager(hass)
-        await store["addons"].async_start(await _api_version(hass))
+    if "module_fest" not in store:  # Module 17, 18, 20, 21 zuletzt: sie nutzen die Dienste aller anderen Module
+        store["module_fest"] = FesteModule(hass)
+        await store["module_fest"].async_start()
     return True
 
 
@@ -1786,7 +1786,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             brf = hass.data.get(DOMAIN, {}).pop("briefing", None)
             if brf is not None:
                 brf.async_stop()
-            adm = hass.data.get(DOMAIN, {}).pop("addons", None)
+            adm = hass.data.get(DOMAIN, {}).pop("module_fest", None)
             if adm is not None:
                 await adm.async_stop()
             hass.data.get(DOMAIN, {}).pop("haus", None)

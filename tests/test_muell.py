@@ -1,4 +1,4 @@
-"""Tests für Modul 17 Müllabfuhr (addons/muell/manager.py) ohne Home Assistant.
+"""Tests für Modul 17 Müllabfuhr (module/muell/manager.py) ohne Home Assistant.
 
 Ausführen: python3 -m pytest tests  oder  python3 tests/test_muell.py
 Geprüft werden Erkennung der Abfallarten, „Nicht erkannt“, Zustände und Abholzeit, Übernahme der alten Tonnen (Schema 1 → 2),
@@ -18,7 +18,7 @@ import types
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
-P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "muell" / "manager.py"
+P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "module" / "muell" / "manager.py"
 TZ = ZoneInfo("Europe/Berlin")
 NOW = [datetime(2026, 11, 16, 19, 0, tzinfo=TZ)]   # Montagabend
 LOG: list = []

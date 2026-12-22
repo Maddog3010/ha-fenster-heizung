@@ -93,7 +93,7 @@
       return { ...K, v: num(Math.abs(E.hubW) / 1000, 1), u: "kW", l1: "Haus jetzt", l2, gr, o: { on: !!pv && pv.w < -5 } };
     }
     if (m.id === "ef") { const N = this._enOn() ? this._enNow() : null; if (!N) return off("Keine Energiedaten"); return { ...K, v: num(N.house / 1000, 1), u: "kW", l1: "Haus jetzt", l2: `PV ${num(N.pv / 1000, 1)} kW`, o: { on: N.pv > 50 } }; }
-    if (m.addon) { const t = this._adTile(m); return { ...K, v: null, l1: t.sub, z: this._hzZ(t.c) }; }
+    if (m.fest) { const t = this._fmKachel(m); return { ...K, v: null, l1: t.sub, z: this._hzZ(t.c) }; }
     return off(modSt(m) && STG[modSt(m)] ? STG[modSt(m)].t : "");
   }
   /* Verlauf der letzten 24 Stunden aus der HA-Historie (ein Abruf je Sensor, 10 Minuten zwischengespeichert) */
@@ -122,7 +122,7 @@
   _hzTile2(m) {
     const K = this._hzK(m), sz = this._hzKs(), hd = K.hd || this._hzHdFor(m), z = K.z;
     const pic = K.pic || (hd ? this._gx(hd, sz === "s" ? 26 : 32, { ...(this._hzTileO ? {} : {}), ...K.o }) : ic(m.icon, 20));
-    const sub = m.addon ? "Addon" : m.n ? `Modul ${m.n}` : "", stg = modSt(m) && modSt(m) !== "stabil" && STG[modSt(m)] ? `<em class="hzkst" title="${STG[modSt(m)].t}">${({ dev: "Entwicklung", vorab: "Vorab" })[modSt(m)] || STG[modSt(m)].t}</em>` : m.addon ? `<em class="hzkst">Addon</em>` : "";
+    const sub = m.n ? `Modul ${m.n}` : "", stg = modSt(m) && modSt(m) !== "stabil" && STG[modSt(m)] ? `<em class="hzkst" title="${STG[modSt(m)].t}">${({ dev: "Entwicklung", vorab: "Vorab" })[modSt(m)] || STG[modSt(m)].t}</em>` : "";
     let gr = "";
     if (sz !== "s" && z !== "off") {
       const hv = K.ent && (sz === "l" || K.p == null) ? this._hzHist(K.ent) : null;
@@ -148,7 +148,7 @@
   /* Sichtbare Hinweise: ohne die auf „Später“ gestellten. Ein Alarm lässt sich nicht verschieben. */
   _hzVis(hints) { const M = this._hzLaterMap(), now = Date.now(); return hints.filter((h) => h.nosn || !(M[this._hzKey(h)] > now)); }
   _hzSrc(h) {
-    const L = [...this._mdList(), MOD_MU, MOD_LI], m = h.mod && L.find((x) => x.id === h.mod);
+    const L = [...this._mdList(), ...MODS], m = h.mod && L.find((x) => x.id === h.mod);
     const src = m ? (m.n ? `Modul ${m.n}` : m.short) : h.blk === "alarm" ? "Alarm" : h.src || (h.i === "alert" && /Batterie/.test(h.t) ? "Batterien" : h.i === "heart" ? "Sponsor" : "Start");
     return `${src}${h.since ? ` · seit ${this._hzSince(new Date(h.since).toISOString())}` : ""}`;
   }

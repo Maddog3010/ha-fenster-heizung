@@ -1,4 +1,4 @@
-"""Binärsensoren: Modul 17 Müllabfuhr „Tonne rausstellen“ und „Tonne reinholen“ (entstehen erst mit dem Addon),
+"""Binärsensoren: Modul 17 Müllabfuhr „Tonne rausstellen“ und „Tonne reinholen“ (entstehen erst mit dem Modul),
 Weihnachts-Theme „Weihnachtszeit“ (01.–27.12.), Modul 8 „Auto angesteckt“."""
 from __future__ import annotations
 

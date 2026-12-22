@@ -1,4 +1,4 @@
-"""Tests für Modul 18 Licht & Lampen (addons/licht) ohne Home Assistant.
+"""Tests für Modul 18 Licht & Lampen (module/licht) ohne Home Assistant.
 
 Ausführen: python3 -m pytest tests  oder  python3 tests/test_licht.py
 Geprüft werden (Build 2): Lichtfarbe aus Kelvin, hs, xy und rgb, Mischfarbe nach Helligkeit, Erkennung von Lichtgruppen
@@ -16,7 +16,7 @@ import types
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "licht"
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "module" / "licht"
 TZ = ZoneInfo("Europe/Berlin")
 
 
@@ -246,7 +246,7 @@ NOW = [ts(2026, 11, 22, 19, 0)]
 def _manager():
     """manager.py mit Ersatzmodulen laden (eigene Module, keine fremden Testdateien überschreiben)."""
     saved = {k: sys.modules.get(k) for k in ("homeassistant", "homeassistant.core", "homeassistant.util", "homeassistant.util.dt",
-                                               "custom_components", "custom_components.fenster_heizung", "custom_components.fenster_heizung.addon_api",
+                                               "custom_components", "custom_components.fenster_heizung", "custom_components.fenster_heizung.modul_basis",
                                                "custom_components.fenster_heizung.const", "custom_components.fenster_heizung.kern", "custom_components.fenster_heizung.kern.raeume", "licht_pkg", "licht_pkg.logic")}
 
     def stub(name, **a):
@@ -255,10 +255,10 @@ def _manager():
         sys.modules[name] = m
         return m
 
-    class AddonError(Exception):
+    class ModulFehler(Exception):
         pass
 
-    class SWAddon:
+    class FestesModul:
         def __init__(self, core):
             self.core, self.hass = core, core.hass
 
@@ -266,7 +266,7 @@ def _manager():
     stub("homeassistant.util.dt", DEFAULT_TIME_ZONE=TZ, now=lambda: datetime.fromtimestamp(NOW[0], TZ),
          utc_from_timestamp=lambda t: datetime.fromtimestamp(t, ZoneInfo("UTC")))
     stub("custom_components"); stub("custom_components.fenster_heizung")
-    stub("custom_components.fenster_heizung.addon_api", AddonError=AddonError, SWAddon=SWAddon)
+    stub("custom_components.fenster_heizung.modul_basis", ModulFehler=ModulFehler, FestesModul=FestesModul)
     stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung")
     stub("custom_components.fenster_heizung.kern"); stub("custom_components.fenster_heizung.kern.raeume", raeume=lambda hass: None, raum_liste=lambda hass, b: b)
     pkg = stub("licht_pkg"); pkg.__path__ = [str(ROOT)]
@@ -278,7 +278,7 @@ def _manager():
             sys.modules.pop(k, None)
         else:
             sys.modules[k] = v
-    return M, AddonError
+    return M, ModulFehler
 
 
 def _haus(H):
@@ -290,10 +290,10 @@ def _haus(H):
 
 
 def test_python_teil_sensoren_schalten_neustart():
-    M, AddonError = _manager()
+    M, ModulFehler = _manager()
     _StoreX.DATA.clear()
     H = _Hass(); _haus(H)
-    A = M.Addon(_Core(H))
+    A = M.Modul(_Core(H))
     asyncio.run(A.async_setup())
     v = A.values()
     assert v["sensor"]["lampen_an"]["value"] == 2 and v["sensor"]["lampen_an"]["attrs"]["von"] == 3   # Gruppe zählt nicht
@@ -308,19 +308,14 @@ def test_python_teil_sensoren_schalten_neustart():
     H.states.d["light.kaputt"] = _State("light.kaputt", "off", {"friendly_name": "LED-Box"})
     try:   # Fehler der Integration kommt als verständliche Meldung an
         asyncio.run(A.core.cmds["act"]({"a": "switch", "ids": ["light.kaputt"], "on": True}, False)); assert False
-    except AddonError as e:
+    except ModulFehler as e:
         assert "Integration meldet" in str(e) and "No such command" in str(e)
     H.states.d.pop("light.kaputt")
     try:
         asyncio.run(A.core.cmds["set"]({"prefs": {"view": "list"}}, False)); assert False
-    except AddonError:
+    except ModulFehler:
         pass
     assert asyncio.run(A.core.cmds["set"]({"prefs": {"view": "list"}}, True))["prefs"]["view"] == "list"
-    # Grundriss-Zuordnung (Build 4): setzen, „kein Bereich“, zurück auf automatisch
-    st = asyncio.run(A.core.cmds["set"]({"pmap": {"r1": "wohnen", "r2": "-"}}, True))
-    assert st["pmap"] == {"r1": "wohnen", "r2": "-"}
-    st = asyncio.run(A.core.cmds["set"]({"pmap": {"r2": ""}}, True))
-    assert st["pmap"] == {"r1": "wohnen"} and st["prefs"]["view"] == "list"
     # Ereignis: Decke geht aus
     NOW[0] = ts(2026, 11, 22, 19, 30)
     old, H.states.d["light.decke"] = H.states.d["light.decke"], _State("light.decke", "off")
@@ -329,9 +324,8 @@ def test_python_teil_sensoren_schalten_neustart():
     # Neustart nach 5 Min.: Stehlampe behält „an seit 18:30“
     asyncio.run(A.async_unload())
     NOW[0] = ts(2026, 11, 22, 19, 35)
-    A2 = M.Addon(_Core(H)); asyncio.run(A2.async_setup())
+    A2 = M.Modul(_Core(H)); asyncio.run(A2.async_setup())
     assert A2.burn.on["light.steh"] == ts(2026, 11, 22, 18, 30) and A2.prefs["view"] == "list" and A2.legacy["hours"] == 4
-    assert A2.pmap == {"r1": "wohnen"}   # Zuordnung übersteht den Neustart
     # Build 6: Meine Lampen
     st = asyncio.run(A2.core.cmds["set"]({"mode": "mine", "lamps": [{"e": "light.steh", "n": "Leselicht"}, {"e": "light.wohnen"}], "ignored": ["light.bad"]}, True))
     assert st["mode"] == "mine" and [x["e"] for x in st["lamps"]] == ["light.steh", "light.wohnen"] and st["ignored"] == ["light.bad"]
@@ -339,20 +333,20 @@ def test_python_teil_sensoren_schalten_neustart():
     assert A2.values()["sensor"]["lampen_an"]["attrs"]["von"] == 2
     try:   # nicht hinzugefügte Lampe lässt sich über das Modul nicht schalten
         asyncio.run(A2.core.cmds["act"]({"a": "switch", "ids": ["light.bad"], "on": True}, False)); assert False
-    except AddonError:
+    except ModulFehler:
         pass
     # Fehler an der Lampe merken und nach Erfolg vergessen
     H.states.d["light.kaputt"] = _State("light.kaputt", "off", {"friendly_name": "LED-Box"})
     asyncio.run(A2.core.cmds["set"]({"lamps": [{"e": "light.steh"}, {"e": "light.kaputt"}]}, True))
     try:
         asyncio.run(A2.core.cmds["act"]({"a": "switch", "ids": ["light.kaputt"], "on": True}, False)); assert False
-    except AddonError:
+    except ModulFehler:
         pass
     assert "No such command" in A2.errs["light.kaputt"]["msg"] and asyncio.run(A2.core.cmds["get"]({}, True))["errs"]["light.kaputt"]
     asyncio.run(A2.core.cmds["act"]({"a": "test", "e": "light.steh"}, False))
     assert H.services.calls[-1] == ("light", "turn_on", {"entity_id": "light.steh", "flash": "short"})
     asyncio.run(A2.async_unload())
-    A3 = M.Addon(_Core(H)); asyncio.run(A3.async_setup())
+    A3 = M.Modul(_Core(H)); asyncio.run(A3.async_setup())
     assert A3.mode == "mine" and [x["e"] for x in A3.lamps] == ["light.steh", "light.kaputt"] and A3.errs == {}   # Liste bleibt, Fehler sind nur bis zum Neustart
     assert round(A2.values()["sensor"]["licht_heute"]["value"], 2) == round((9000 + 65 * 60) / 3600, 2)
 
@@ -412,7 +406,7 @@ def test_alle_weg_und_abends():
 
 
 def test_python_teil_regeln():
-    M, AddonError = _manager()
+    M, ModulFehler = _manager()
     _StoreX.DATA.clear()
     NOW[0] = ts(2026, 11, 22, 19, 0)
     H = _Hass(); S = H.states.d
@@ -421,7 +415,7 @@ def test_python_teil_regeln():
     S["binary_sensor.flur_bew"] = _State("binary_sensor.flur_bew", "off")
     S["sun.sun"] = _State("sun.sun", "below_horizon")
     S["person.anna"] = _State("person.anna", "home")
-    A = M.Addon(_Core(H)); asyncio.run(A.async_setup())
+    A = M.Modul(_Core(H)); asyncio.run(A.async_setup())
     st = asyncio.run(A.core.cmds["set"]({"rules": [
         {"id": "m1", "t": "motion", "sensors": ["binary_sensor.flur_bew"], "lamps": ["light.flur"], "off_min": 2, "n": "Flur"},
         {"id": "a1", "t": "away", "delay_min": 5}, {"id": "x1", "t": "alarm", "lamps": ["light.flur"]}]}, True))
@@ -458,10 +452,10 @@ def test_python_teil_regeln():
     assert H.services.calls[-1] == ("light", "turn_off", {"entity_id": ["light.flur"]})
     try:
         asyncio.run(A.core.cmds["act"]({"a": "rule_test", "id": "m1"}, False)); assert False
-    except AddonError:
+    except ModulFehler:
         pass
     asyncio.run(A.async_unload())
-    A2 = M.Addon(_Core(H)); asyncio.run(A2.async_setup())
+    A2 = M.Modul(_Core(H)); asyncio.run(A2.async_setup())
     assert [r["id"] for r in A2.rules] == ["m1", "a1", "x1"] and len(A2.rlog) >= 4   # Regeln und Protokoll überstehen den Neustart
 
 

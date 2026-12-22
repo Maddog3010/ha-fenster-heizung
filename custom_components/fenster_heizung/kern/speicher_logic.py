@@ -22,7 +22,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     **{k: (SICHER, "") for k in (
         "raeume", "briefing", "presence", "wetter", "waechter", "tablets", "messwerk",
         "saison", "heizer", RAUM, "coach", "general", "entfeuchter", "diag", "hausfluss", "energiebuch", "mx_extras", "geraete",
-        "addons", "wallbox", "wallbox_stats", "labs", "tarif", "sicherheit", "haus", "tibber",
+        "wallbox", "wallbox_stats", "labs", "tarif", "sicherheit", "haus", "tibber",
         "layout", "tags", "autopilot", "wasser", "muell", "advent", "wartung", "solar", "erfolge", "away", "garten3", "n2_user",
     )},
     "fehler": (EINFACH, "Fehlerprotokoll und Zustimmung, Protokoll statt Einstellungen"),

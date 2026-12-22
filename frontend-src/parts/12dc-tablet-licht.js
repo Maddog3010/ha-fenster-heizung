@@ -1,10 +1,10 @@
   /* ================= Tablet-Modus · Stufe 6: Licht & Lampen (Modul 18) ohne Scrollen (2026.11.5b14) =================
      Reiter Räume (Szenen und „Alle aus“ oben, bis zu 8 Raumkacheln mit Helligkeit und Schalter), Lichtkarte (Grundriss, nur mit Plan)
      und Szenen (große Felder, 6 je Seite). Eine einzelne Lampe öffnet das Detailfenster. Lampen schalten geht immer,
-     Lampen, Regeln und Szenen verknüpfen ändern nur am Handy oder Rechner. Die Seite nutzt die Daten und Aktionen des Licht-Addons. */
+     Lampen, Regeln und Szenen verknüpfen ändern nur am Handy oder Rechner. Die Seite nutzt die Daten und Aktionen des Licht-Moduls. */
   _tm2LiOn() { return !!(this._liOn && this._liOn()); }
   _tm2LiReady() { return this._tm2LiOn() && !!(this._liX && this._liX.d); }
-  /* Das Addon zeichnet nur neu, wenn seine eigene Seite offen ist: hier gleich nach dem Laden nachziehen */
+  /* Das Modul zeichnet nur neu, wenn seine eigene Seite offen ist: hier gleich nach dem Laden nachziehen */
   _tm2LiWait() {
     if (this._tm2LiT) return;
     this._tm2LiT = setTimeout(() => { this._tm2LiT = 0; if (this._tm2Shows("li")) this._render(); }, 1500);
@@ -12,7 +12,7 @@
   _tm2LiHex(c) { return Array.isArray(c) ? `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}` : "#ffd2a1"; }
   _tm2LiRooms() { return this._liRooms().filter((r) => !r.hid && r.lamps.length); }
   _tm2LiStatus() {
-    if (!this._tm2LiOn()) return this._adOn("licht") ? "Wird geladen" : "Addon aus";
+    if (!this._tm2LiOn()) return this._fmAn("licht") ? "Wird geladen" : "Modul aus";
     this._liD();
     if (!this._tm2LiReady()) return "Wird geladen";
     const rs = this._tm2LiRooms(), lamps = rs.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on);
@@ -28,7 +28,7 @@
     return out;
   }
   _tm2Li() {
-    if (!this._tm2LiOn()) return this._tm2None("lamp", this._adOn("licht") ? "Das Licht-Addon wird geladen …" : "Das Licht-Addon ist aus.");
+    if (!this._tm2LiOn()) return this._tm2None("lamp", this._fmAn("licht") ? "Das Licht-Modul wird geladen …" : "Modul 18 Licht & Lampen ist aus.");
     this._liD();
     if (!this._tm2LiReady()) { this._tm2LiWait(); return this._tm2None("lamp", "Lampen werden geladen …"); }
     const rs = this._tm2LiRooms();

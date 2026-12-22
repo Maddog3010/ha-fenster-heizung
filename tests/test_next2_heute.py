@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import umgebung as U  # noqa: E402
+import test_next2_raeume as R  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -48,6 +49,7 @@ def browser():
 
 def _start(browser, groesse="imac", extra=""):
     ctx, pg, fehler = U.neue_seite(browser, groesse)
+    pg.evaluate(R.MOCK, R.ARG)   # Räume (N9)
     pg.evaluate(MOCK, [PLAN, MORGEN, TAGE])
     U.zeige(pg, "st", extra)
     pg.wait_for_timeout(400)

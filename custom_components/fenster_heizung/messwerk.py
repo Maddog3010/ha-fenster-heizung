@@ -168,9 +168,7 @@ class Messwerk:
         out = {n: bool(on.get(k, n in (2, 3, 4))) for n, k in key.items()}
         out[1] = True
         out[0] = True
-        labs = (((self.hass.data.get(DOMAIN, {}).get("layout") or {}).get("labs") or {}).get("on")) or []
-        out[17], out[18] = "mm" in labs, "li" in labs
-        adm = self.hass.data.get(DOMAIN, {}).get("addons")
+        adm = self.hass.data.get(DOMAIN, {}).get("module_fest")
         for core, _ in (getattr(adm, "live", None) or {}).values():
             out[int(core.meta.get("n") or 0)] = True
         return out
@@ -327,12 +325,12 @@ class Messwerk:
                 elif key == "sicherheit" and eid.startswith("binary_sensor.") and why not in ("Abfahrt-Prüfung",):
                     name, why = f"Melder · {self._fn(eid)}", "Alarm und Wartung"
                 add(f"{key}.{path}", name, g, "", eid, [(mod, why)], where, go)
-        # Addons: jedes aktive Addon meldet seine Sensoren selbst (SWAddon.messwerk)
-        adm = store.get("addons")
+        # Module 17, 18, 20, 21 melden ihre Sensoren selbst (FestesModul.messwerk)
+        adm = store.get("module_fest")
         for aid, (core, inst) in (getattr(adm, "live", None) or {}).items():
             try:
                 items = inst.messwerk() or []
-            except Exception:  # noqa: BLE001 - ein Addon darf das Messwerk nicht stören
+            except Exception:  # noqa: BLE001 - ein Modul darf das Messwerk nicht stören
                 items = []
             n = int(core.meta.get("n") or 0)
             for x in items[:60]:
@@ -383,7 +381,7 @@ class Messwerk:
         hints = self._hints(snap)
         mods = sorted({u["m"] for s in snap["sensors"].values() for u in s["uses"] if u["m"]})
         out = {
-            "v": SCHEMA, "mig": self.data.get("mig"), "groups": GROUPS, "mods": {**MODN, **{int(c.meta.get("n") or 0): c.meta.get("name", "") for c, _ in (getattr(self.hass.data.get(DOMAIN, {}).get("addons"), "live", None) or {}).values()}}, "tasks": tasks,
+            "v": SCHEMA, "mig": self.data.get("mig"), "groups": GROUPS, "mods": {**MODN, **{int(c.meta.get("n") or 0): c.meta.get("name", "") for c, _ in (getattr(self.hass.data.get(DOMAIN, {}).get("module_fest"), "live", None) or {}).values()}}, "tasks": tasks,
             "sensors": {e: {"tasks": s["tasks"], "uses": [{k: u[k] for k in ("m", "why", "on", "where", "go")} for u in s["uses"]]} for e, s in snap["sensors"].items()},
             "stats": {"sensors": len(snap["sensors"]), "tasks": sum(1 for t in tasks if t["st"] != "open"), "ok": sum(1 for t in tasks if t["st"] == "ok"), "bad": sum(1 for t in tasks if t["st"] not in ("ok", "open")), "open": sum(1 for t in tasks if t["st"] == "open"), "mods": len(mods)},
             "hints": hints,

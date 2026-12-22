@@ -2,7 +2,7 @@
   /* Jede Einstellung ist hier einmal beschrieben. Daraus entstehen Suche, Hilfe, Verlauf (Namen der Werte) und Prüfung.
      id = Pfad wie im Backend-Verlauf (z. B. general.summer.temp), go = wie man hinkommt, tab = Reiter im Modulfenster. */
   _cat() {
-    if (this._catC) return this._adCatAdd(this._catC);
+    if (this._catC) return this._fmSuche(this._catC);
     const onoff = (v) => (v ? "An" : "Aus"), ct = (v) => `${num(v, 2)} ct/kWh`, g = () => this._gen, pv = () => this._pv(), E = () => this._enState(), L = () => this._wxCfg(), nm = (e) => (e ? this._wzName(e) : "–");
     const H = "Haus", M1 = "Module › Modul 1", A = "all";
     const C = [
@@ -36,7 +36,7 @@
       { id: "layout.nutzer", t: "Deine Einstellungen", p: "Darstellung", k: "einstellungen abgleich abgleichen geräte favoriten reiter ansichten benutzer konto synchron ipad imac", lv: "usr", go: ["mdsta", "lk"], h: "Favoriten, Reiter und Ansichten sind auf allen deinen Geräten gleich." },
       { id: "layout.zeitraum34", t: "Zeitraum Modul 3 und 4", p: "Darstellung", k: "zeitraum tag woche monat jahr modul 3 4 energie gerätestrom", lv: "usr", go: ["mdsta", "lk"], h: "Wird für dich auf allen Geräten gemerkt, wenn du ihn im Modul wechselst." },
       { id: "layout.view", t: "Ansicht der Raumkarten", p: "Darstellung", k: "ansicht kompakt detail raumkarten modul 1", lv: "usr", go: ["mdsta", "lk"], h: "Kompakt oder Detail – umschalten in Modul 1." },
-      { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog addons", go: ["mver"] },
+      { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog", go: ["mver"] },
       { id: "sponsor", t: "Sponsor-Lounge", p: "Sponsor", k: "sponsor lounge freischalten schlüssel max extras", go: ["spnopen"] },
       // Modul 1
       { id: "general.summer.mode", t: "Sommermodus", p: `${M1} › Regeln`, k: "sommer heizplan pause warm", go: ["fhset"], tab: "rg", v: () => ({ off: "Aus", auto: "Automatisch", on: "Immer an" }[g().summer.mode]), h: "Wenn es draußen warm genug ist, ruhen die Heizpläne. Die Fenstermeldung bleibt aktiv." },
@@ -75,9 +75,9 @@
       { id: "umfragen", t: "Umfragen", p: "System", k: "umfrage meinung abstimmen popup fragen feedback datenschutz", go: ["umfopen"], h: "Fragen des Entwicklers. Mitmachen ist freiwillig; Abruf und Popup lassen sich ausschalten." },
       { id: "versions", t: "Versionen", p: "System", k: "version changelog beta modulversion", go: ["mver"] },
     ];
-    MODS.forEach((m) => { const ms = MOD_SET[m.id]; if (ms) C.push({ id: `modules.on.${m.id}`, t: `Modul ${m.n} ${m.name}`, p: "Module", k: `modul ${m.short} ${ms.txt}`.toLowerCase(), go: [ms.act], v: () => (this._stIsOn(m) ? "An" : "Aus"), h: ms.txt }); });
+    MODS.forEach((m) => { const ms = MOD_SET[m.id]; if (ms) C.push({ id: `modules.on.${m.id}`, t: `Modul ${m.n} ${m.name}`, p: "Module", k: `modul ${m.short} ${ms.txt}`.toLowerCase(), go: ms.k ? [ms.act, ms.k] : [ms.act], v: () => (this._stIsOn(m) ? "An" : "Aus"), h: ms.txt }); });
     this._catC = C;
-    return this._adCatAdd(C);
+    return this._fmSuche(C);
   }
   _catBy(path) {
     const C = this._cat(); let e = C.find((x) => x.id === path);

@@ -1,10 +1,10 @@
-"""next2 N6.2a: „Wie bisher“-Schalter und Next-Weichen sind entfernt; Schnittstellen für Addons bleiben."""
+"""next2 N6.2a: „Wie bisher“-Schalter und Next-Weichen sind entfernt."""
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "frontend-src" / "parts"
-ADDONS = ROOT / "custom_components" / "fenster_heizung" / "addons"
+MODULE = ROOT / "frontend-src" / "module"
 
 
 def _teile():
@@ -33,13 +33,13 @@ def test_vnext_nur_fuer_die_versionserkennung():
             assert n in erlaubt, n
 
 
-def test_schnittstellen_fuer_addons_bleiben():
+def test_module_mit_eigener_datei():
     namen = set()
-    for f in ADDONS.glob("*/www/*.js"):
+    for f in MODULE.glob("*.js"):
         namen |= set(re.findall(r"this\.(_[A-Za-z0-9]+)\(", f.read_text(encoding="utf-8")))
     alles = "".join(_teile().values())
     eigene = set()
-    for f in ADDONS.glob("*/www/*.js"):
+    for f in MODULE.glob("*.js"):
         eigene |= set(re.findall(r"^\s+(_[A-Za-z0-9]+)\(", f.read_text(encoding="utf-8"), re.M))
     fehlt = sorted(n for n in namen - eigene if not re.search(rf"^  (?:async )?{n}\(", alles, re.M))
     assert fehlt == [], fehlt

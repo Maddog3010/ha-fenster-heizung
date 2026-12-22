@@ -12,18 +12,18 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import umgebung as U  # noqa: E402
 
-ADDON = (pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "addons" / "muell" / "www" / "panel.js").read_text(encoding="utf-8")
+ADDON = (pathlib.Path(__file__).resolve().parents[1] / "frontend-src" / "module" / "muell.js").read_text(encoding="utf-8")
 
 MOCK = """async (src) => {
   const S = Object.assign({}, window.__states);
 
   window.__states = S; el.hass = window.__mkHass(S);
-  el._ad = { d: { addons: [{ id: 'muell', mid: 'mu', n: 17, name: 'Müllabfuhr', short: 'Müllabfuhr', icon: 'trash', tag: '', status: 'on', stage: 'stabil', version: '1', build: 1, installed: true, desc: '', summary: {} }] } };
+  el._fmD = { d: [{ id: 'muell', mid: 'mu', status: 'on', err: '', hinweis: '', summary: {} }] };
   const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const mod = await import(url);
-  const def = mod.default(el._adApi());
+  const def = mod.default(el._fmApi());
   if (typeof def.mixin === 'function') { const P = Object.getPrototypeOf(el); Object.getOwnPropertyNames(def.mixin.prototype).filter((n) => n !== 'constructor').forEach((n) => { P[n] = def.mixin.prototype[n]; }); }
-  el._adDefs = { muell: def };
+  el._fmDefs = { muell: def };
   el._muD = { d: { on: true, cal: true, today: '2026-12-19', ev: [], bins: [
     { k: 'rest', name: 'Restmüll', color: '#6b7280', img: '', state: 'today', next: '2026-12-19', days: 0 },
     { k: 'bio', name: 'Biotonne', color: '#16a34a', img: '', state: 'soon', next: '2026-12-20', days: 1 },
