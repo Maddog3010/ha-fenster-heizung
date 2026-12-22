@@ -225,7 +225,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ keine Meldung doppelt kommt
 - [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand und Ruhebildschirm mit Wetterhaus, Diagramme, 3D-Bilder  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
-- [ ] **N14 Technik** (M) – Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
+- [ ] **N14 Technik** (M) – erster Teil fertig (22.12.2026, 2027.1.1n4, Paket `n2-tempo`), offen: Zusammenführen next2 → next, nur mit Ja. Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
 - [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1
 - [ ] **N12 nach dem Release** (5 × M–L) – Module 7, 6, 13, 5, 12; danach Ausbau von 10, 15, 18, 21, 23
 

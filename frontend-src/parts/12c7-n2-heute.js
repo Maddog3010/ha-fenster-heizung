@@ -38,7 +38,7 @@
     const tag = this._n2HTag || 0, P = this._n2Lade("plan", tag), P0 = tag ? this._n2Lade("plan", 0) : P;
     const bad = hints.filter((h) => h.c === "bad").length, wa = hints.length - bad;
     const status = bad ? [`${bad} ${bad === 1 ? "Warnung" : "Warnungen"}`, "var(--sw-schlecht,#f87171)"] : wa ? [`${wa} ${wa === 1 ? "Hinweis" : "Hinweise"}`, "var(--sw-warnung,#fb923c)"] : ["Alles in Ordnung", "var(--sw-gut,#34d399)"];
-    const greet = this._hzGreet().split(" · ")[0], datum = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const greet = this._hzGreet().split(" · ")[0], datum = tagLang(new Date());
     const satz = P0 && P0.satz ? esc(P0.satz).replace(/(etwa [\d,]+ kWh|\d{1,2}(?::\d{2})?–\d{1,2}(?::\d{2})? Uhr)/g, "<b>$1</b>") : P0 && P0.fehler ? "" : "Der Tag wird zusammengestellt …";
     let sz = ""; try { sz = this._glasHaus(); } catch (_) { sz = ""; }
     const sai = this._saiChip ? this._saiChip() : "";

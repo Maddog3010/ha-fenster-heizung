@@ -102,6 +102,25 @@ LAZY = {
 }
 
 
+KLEIN = "--lesbar" not in sys.argv   # N14: ausgelieferte Dateien ohne Leerraum und Kommentare; lesbar bleiben die Quellen in parts/
+
+
+def klein(texte: list[str]) -> list[str]:
+    """Leerraum und Kommentare entfernen (esbuild), Namen bleiben gleich. Lizenzhinweise bleiben stehen. Fehlen die Node-Pakete, bleibt alles lesbar."""
+    esb = NEXT2 / "node_modules" / ".bin" / "esbuild"
+    if not KLEIN or not esb.exists():
+        return texte
+    from concurrent.futures import ThreadPoolExecutor
+
+    def eins(t: str) -> str:
+        r = subprocess.run([str(esb), "--minify-whitespace", "--charset=utf8", "--legal-comments=inline", "--loader=js", "--log-level=error"], input=t, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            sys.exit("Verkleinern fehlgeschlagen:\n" + r.stderr[:2000])
+        return r.stdout
+    with ThreadPoolExecutor(4) as ex:
+        return list(ex.map(eins, texte))
+
+
 def _lazy_gruppe(name: str) -> str | None:
     for g, pre in LAZY.items():
         if any(name.startswith(x) for x in pre):
@@ -119,15 +138,16 @@ def lazy_dateien(methoden: bytes | None = None) -> dict[str, tuple[str, bytes]]:
     import hashlib
     out: dict[str, tuple[str, bytes]] = {}
     if methoden is not None:
-        d = methoden + '\n;(globalThis.__swLazy = globalThis.__swLazy || {})["methoden"] = 1;\n'.encode()
+        d = TEIL.join(klein(methoden.decode("utf-8").split(TEIL))).encode("utf-8") + '\n;(globalThis.__swLazy = globalThis.__swLazy || {})["methoden"] = 1;\n'.encode()
         out["methoden"] = (_hash_name("methoden", d), d)
     for g in LAZY:
         teile = [p for p in sorted((ROOT / "parts").glob("*.js")) if _lazy_gruppe(p.name) == g]
-        data = b"".join(p.read_bytes() for p in teile)
+        data = klein([b"".join(p.read_bytes() for p in teile).decode("utf-8")])[0].encode("utf-8")
         data += f'\n;(globalThis.__swLazy = globalThis.__swLazy || {{}})["{g}"] = 1;\n'.encode()
         out[g] = (f"{g}.{hashlib.sha256(data).hexdigest()[:8]}.js", data)
     for p in sorted((ROOT / "module").glob("*.js")):   # Module 17, 18, 20, 21 (N9c): je eine Datei, geladen per import(), wenn das Modul an ist
-        out[f"modul-{p.stem}"] = (_hash_name(f"modul-{p.stem}", p.read_bytes()), p.read_bytes())
+        d = klein([p.read_text(encoding="utf-8")])[0].encode("utf-8")
+        out[f"modul-{p.stem}"] = (_hash_name(f"modul-{p.stem}", d), d)
     return out
 
 
@@ -189,6 +209,31 @@ def stile_teilen(teile: list[pathlib.Path]) -> tuple[dict[str, bytes], str]:
         if s2 != s:
             neu[p.name] = s2.encode("utf-8")
     return neu, "".join(zuw)
+
+
+KONST_RE = re.compile(r"^const (GA_SCENE|GA_TANK) = (.*);[ \t]*$", re.M)   # N14: nur Modul 10 zeichnet damit
+MV_RE = re.compile(r"^(  (\w+): \{ v: .*?), log: (\[\[.*\]\]) \},?$", re.M)       # Änderungslisten der Module: erst im Versionen-Fenster nötig
+
+
+def konstanten_teilen(teile: list[pathlib.Path], neu: dict[str, bytes]) -> str:
+    """Große Konstanten, die der Start nicht braucht, wandern wie die Stile ins Methoden-Paket."""
+    zuw: list[str] = []
+    for p in teile:
+        s = (neu.get(p.name) or p.read_bytes()).decode("utf-8")
+
+        def raus(m: re.Match) -> str:
+            zuw.append(f"{m.group(1)} = {m.group(2)};\n")
+            return f'let {m.group(1)} = "";'
+
+        def log(m: re.Match) -> str:
+            zuw.append(f"MV.{m.group(2)}.log = {m.group(3)};\n")
+            return f"{m.group(1)}, log: [], n: {m.group(3).count('], [') + 1} }},"
+        s2 = KONST_RE.sub(raus, s)
+        if p.name.startswith("02-"):
+            s2 = MV_RE.sub(log, s2)
+        if s2 != s:
+            neu[p.name] = s2.encode("utf-8")
+    return "".join(zuw)
 
 
 GX_REST: list[str] = []   # Namen der ausgelagerten Symbole (für SW_GX_REST in 01a-nachladen-liste.js)
@@ -261,6 +306,7 @@ def build() -> bytes:
     reg = [p for p in alle if p.name[:2] in KLASSE]
     nach = [p for p in alle if p not in vor and p not in reg]
     stile, zuw = stile_teilen(vor)
+    zuw += konstanten_teilen(vor, stile)
     kern_text, paket, namen = methoden_paket("".join(p.read_text(encoding="utf-8") for p in reg), zuw)
     lz = lazy_dateien(paket.encode("utf-8"))
     lp = lazy_part(lz, namen)
@@ -280,7 +326,7 @@ def build() -> bytes:
                 sys.exit(f"lazy/{n} fehlt oder ist veraltet. Bitte build.py ausführen.")
         if {a.name for a in LAZY_DIR.glob("*.js")} != {n for n, _ in lz.values()}:
             sys.exit("lazy/ enthält veraltete Dateien. Bitte build.py ausführen.")
-    return b"".join(stile.get(p.name) or p.read_bytes() for p in vor) + kern_text.encode("utf-8") + b"".join(p.read_bytes() for p in nach)
+    return klein([(b"".join(stile.get(p.name) or p.read_bytes() for p in vor) + kern_text.encode("utf-8") + b"".join(p.read_bytes() for p in nach)).decode("utf-8")])[0].encode("utf-8")
 
 STAMP = ROOT.parent / "custom_components" / "fenster_heizung" / "_rtcache.py"
 
@@ -317,6 +363,17 @@ def modul_schema() -> None:
 
 
 def main() -> None:
+    if "--lesbar" in sys.argv:   # Für die Tests: dieselben Dateien, aber mit Leerraum, in einen Ordner (ändert nichts im Repo)
+        global OUT, LAZY_DIR
+        ziel = pathlib.Path(sys.argv[sys.argv.index("--lesbar") + 1])
+        ziel.mkdir(parents=True, exist_ok=True)
+        OUT, LAZY_DIR = ziel / "panel.js", ziel / "lazy"
+        alt = LAZY_PART.read_bytes()
+        try:
+            OUT.write_bytes(build())
+        finally:
+            LAZY_PART.write_bytes(alt)
+        return
     modul_schema()
     if "--check" not in sys.argv:
         stamp()

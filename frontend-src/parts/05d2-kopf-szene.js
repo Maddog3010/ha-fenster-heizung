@@ -80,7 +80,7 @@
     if (main && this._kdMain !== main && window.MutationObserver) {
       if (this._kdMO) this._kdMO.disconnect();
       this._kdMain = main;
-      this._kdMO = new MutationObserver(() => { const b = main.querySelector(".bar"); if (b && !b.querySelector(":scope > .kdsz") && this._kdOn() && this._kdKey()) { try { this._kdApply(sr); } catch (_) { /* nur Schmuck */ } } });
+      this._kdMO = new MutationObserver(() => { const b = main.querySelector(".bar"); if (b && (this.hasAttribute("n2leiste") ? !b.classList.contains("kd") : !b.querySelector(":scope > .kdsz")) && this._kdOn() && this._kdKey()) { try { this._kdApply(sr); } catch (_) { /* nur Schmuck */ } } });
       this._kdMO.observe(main, { childList: true });
     }
     const bar = sr.querySelector("#main .bar");
@@ -91,11 +91,14 @@
     try { this._mrMobDock(bar); } catch (_) { /* nur Optik */ }
     const [, a] = this.constructor.KD[k], nar = bar.classList.contains("nar");
     bar.classList.add("kd"); bar.style.setProperty("--kd", a);
+    const leiste = this.hasAttribute("n2leiste");   /* N14: Kopf am Desktop unsichtbar (Seitenleiste) – keine Szene, kein Messen */
+    if (!leiste) {
     const w = Math.max(240, Math.round(bar.clientWidth)), h = Math.max(56, Math.round(bar.clientHeight));
     let box = bar.querySelector(":scope > .kdsz");
     if (!box) { box = document.createElement("div"); box.className = "kdsz"; bar.prepend(box); }
     const s = this._kdScene(k, w, h, nar);
     if (box.dataset.k !== this._kdC.k) { box.innerHTML = s; box.dataset.k = this._kdC.k; }
+    }
     /* Knöpfe: HD-Symbole wie in Modul 19 */
     bar.querySelectorAll('.kc[data-act="supopen"] > span[aria-hidden]').forEach((e) => this._kdIco(e, "chat"));
     bar.querySelectorAll('.kc[data-act="supmail"] > span[aria-hidden]').forEach((e) => this._kdIco(e, "mail"));
@@ -113,7 +116,7 @@
       this._kdRO = new ResizeObserver(() => { const r = this.shadowRoot; if (r) { const b = r.querySelector("#main .bar.kd"); if (b && b.querySelector(".kdsz") && Math.abs(b.clientWidth - (this._kdW || 0)) > 2) { this._kdW = b.clientWidth; this._kdApply(r); } } });
       this._kdRO.observe(this);
     }
-    this._kdW = bar.clientWidth;
+    if (!leiste) this._kdW = bar.clientWidth;
   }
   /* Maddog3010-Logo als Signatur: eigene Zeile unter Plakette und Beschreibung, „nur Sponsor Max“ daneben (2026.12.2n56) */
   /* Name der Integration als Wasserzeichen in der Szene (n49): im freien Raum zwischen Titel und Kopf-Knöpfen, Schrift passt sich der Lücke an.

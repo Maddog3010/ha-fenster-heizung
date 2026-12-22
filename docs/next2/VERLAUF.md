@@ -4,6 +4,14 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N14, erster Teil – schneller starten (2027.1.1n4)
+- `build.py` entfernt beim Bauen Leerraum und Kommentare (esbuild, Namen bleiben). `build.py --lesbar <Ordner>` schreibt dieselben Dateien lesbar; `tests/conftest.py` gibt sie Tests, die im Quelltext nachsehen.
+- Gartenszene und Änderungslisten der Module liegen im Nachladepaket.
+- `pack.py` legt beim Start `.gz` (und `.br`, falls brotli da ist) neben die Skripte, Home Assistant schickt sie von selbst. Gleiche Änderungszeit wie das Original, veraltete werden zuerst gelöscht. Die Dateien stehen in `.gitignore`.
+- Am Desktop misst und zeichnet die unsichtbare alte Kopfleiste nichts mehr.
+- panel.js gepackt 0,22 MB (vorher 0,29), Ziel 0,20 knapp verfehlt. Der Rest steckt in der Startseite selbst und in Lit.
+- `test_next2_szenarien.py`: jede Seite im Musterhaus, leer, mit ausgefallenen Fühlern und mit wirren Werten auf drei Geräten.
+
 ### N11 – Ergebnisse (2027.1.1n4)
 - `melden.py` (`empfaenger`, `senden`) ist der einzige Weg für Handy-Meldungen der Module; dahinter `kern/meldestelle.py` mit den Regeln aus `kern/meldung_logic.py`. Fehlt der Kern, geht die Meldung direkt raus. Ausgenommen: Support, Sponsor-Ablauf, Adventskalender, Geräte-Diagnose, NFC-Rückmeldung.
 - Die Module entscheiden weiter, ob sie melden und an wen. Gespeichert werden nur Ausnahmen je Art und Handy. Der letzte Empfänger eines Alarms lässt sich nicht abschalten.

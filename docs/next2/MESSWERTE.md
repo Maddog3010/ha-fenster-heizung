@@ -2,6 +2,23 @@
 
 Verlauf der Messungen mit `python3 tests/ui/messen.py`, neueste oben.
 
+## 2027.1.1n4 – gemessen am 22.12.2026
+
+- panel.js: **0,69 MB** roh, **0,22 MB** gepackt
+
+| Messung | normale CPU | CPU ÷ 4 (≈ Tablet) |
+|---|---|---|
+| Laden bis zum ersten Bild (Median aus 5) | 284 ms | 1.101 ms |
+| Start: Neuaufbauten bei 50 fremden Werten (10 s) | 50 × · 346 ms Rechenzeit · 0 eingefügte Knoten | 50 × · 1.565 ms Rechenzeit |
+| Energie: Neuaufbauten bei 50 fremden Werten (10 s) | 50 × · 314 ms Rechenzeit · 0 eingefügte Knoten | 50 × · 1.260 ms Rechenzeit |
+| Hausfluss: Neuaufbauten bei 50 fremden Werten (10 s) | 53 × · 337 ms Rechenzeit · 0 eingefügte Knoten | 54 × · 1.402 ms Rechenzeit |
+| next2-Testmodul Müllabfuhr (Daten-Schicht N1.5): Neuaufbauten bei 50 fremden Werten | 0 × · 0 eingefügte Knoten | 0 × |
+
+„Fremde Werte“: Eine Entität, die das Modul nicht nutzt, ändert sich 5-mal pro Sekunde – wie ein Sensor irgendwo im Haus.
+Ziel für next2 (N1.5 ff.): 0 Neuaufbauten bei fremden Werten; Laden der Startseite deutlich schneller (N6.1).
+
+Gegen den Stand davor (abwechselnd gemessen, Median aus 15): 316 → 276 ms, gedrosselt 1.465 → 1.249 ms. Über die Leitung gehen beim ersten Laden 0,22 statt 0,96 MB (panel.js) und 0,96 statt 3,73 MB (Nachladepaket), weil Home Assistant jetzt gepackt ausliefert.
+
 ## 2026.12.3x17 – gemessen am 19.12.2026
 
 - panel.js: **5,46 MB** roh, **1,43 MB** gepackt

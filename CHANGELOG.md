@@ -53,6 +53,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Haus-Autopilot geht im Plan auf:** Geräte, Auto und Warmwasser plant jetzt der Hausplan. Vorschläge sind für alle da. War der Autopilot aus, zeigt der Plan nur an. Der Heizplan-Assistent bleibt in Sponsor Max.
 - **Notfall-Blatt und Fluchtwege:** stehen jetzt unter Räume. Den Alarm zeigt Modul 11 je Raum.
 - **Sponsoren · Farbton des Zimmers:** „Meer“, „Abend“, „Polarlicht“ und „Glut“ färben jetzt das ganze Zimmer statt nur den Kopf.
+- **Schnellerer Start:** Beim ersten Öffnen lädt die Oberfläche nur noch ein Viertel der Datenmenge und steht rund 15 % früher. Am meisten merkst du das auf Wand-Tablets.
 - **Helles Thema:** Zustandsfarben in der Schrift sind dunkler und besser lesbar.
 - **Modul 1, 2 und 8:** „Heute entschieden“ steht oben in der Seitenspalte. Die bisherige Liste von Modul 8 findest du dort unter „Wallbox-Protokoll“.
 
@@ -68,6 +69,8 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - Farben und Werte der Glas-Optik stehen an einer Stelle: `frontend-next2/src/tokens.ts` und `frontend-src/parts/03zz-stile-glas.js`.
 - Neue Kern-Dienste `kern/saetze.py` und `kern/profil.py`.
 - Neuer Kern-Dienst `kern/protokoll.py`, neue Regel R13 im Modul-Schema und erstmals Tests im echten Home Assistant (`tests/ha`).
+- `panel.js` und die Nachladepakete werden ohne Leerraum ausgeliefert. Lesbar sind die Quellen in `frontend-src/parts`.
+- `pack.py` legt beim Start gepackte Fassungen (`.gz`) neben die Skripte.
 
 ### Hinweise
 - Legionellenschutz, Verbrühschutz, § 14a und Hausanschluss-Schutz lassen sich nicht zurücknehmen.

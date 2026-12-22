@@ -1448,6 +1448,11 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         store["api"] = True
     path = os.path.join(os.path.dirname(__file__), "frontend")
     if not store.get("static"):
+        try:   # next2 N14: gepackt ausliefern, sonst wie bisher
+            from .pack import packen
+            await hass.async_add_executor_job(packen, path)
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Oberfläche nicht gepackt", exc_info=True)
         try:
             await hass.http.async_register_static_paths(
                 [StaticPathConfig(STATIC_URL, path, True)]

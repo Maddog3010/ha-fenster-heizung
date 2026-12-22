@@ -102,7 +102,7 @@
     }
     /* Leiste: aktives Modul in die Mitte rollen (beim Wechsel), sonst die bisherige Stelle behalten */
     const sc = nav.querySelector(".mrsc"), onb = sc && sc.querySelector(".mrb.on");
-    if (sc) {
+    if (sc && !this.hasAttribute("n2leiste")) {   /* N14: am Desktop ist die Leiste unsichtbar, Messen kostet dort nur Zeit */
       if (this._mrCt !== this._mdActive() && onb) { sc.scrollLeft = onb.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 + onb.offsetWidth / 2; this._mrCt = this._mdActive(); } else sc.scrollLeft = this._mrSL || 0;
       const av = () => {};   /* Pfeile am Rand entfallen seit n48: Wischen und Mausrad reichen */
       sc.addEventListener("scroll", () => { this._mrSL = sc.scrollLeft; av(); }, { passive: true });
