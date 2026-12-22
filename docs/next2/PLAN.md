@@ -186,7 +186,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 ## N7–N15 · NEXT2 – wirklich next
 
-Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihenfolge wie hier. Vor jedem Schritt eine Vorschau als PDF. Hochgeladen wird nicht einzeln, sondern alles zusammen als 2027.1.1n4, wenn alle Schritte fertig sind (Entscheidung 22.12.2026).
+Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihenfolge wie hier. Vor jedem Schritt eine Vorschau als PDF. Hochgeladen wird nicht einzeln, sondern alles zusammen als 2027.1.1n4, wenn alle Schritte fertig sind (Entscheidung 22.12.2026). Je Schritt laufen nur die betroffenen Tests; die volle Testreihe und `tests/ha` komplett laufen einmal am Schluss vor dem Hochladen.
 
 - [x] **N7 Warum & Rückgängig** (L) – Protokoll im Kern, „Warum?“-Blatt, „Heute entschieden“, Verlauf 30 Tage; dazu E-Auto-Reiter am Handy und doppelte iPad-Batterie  
   _Fertig, wenn:_ Module 1, 2 und 8 jede Schaltung begründen und jeder Rückweg getestet ist
