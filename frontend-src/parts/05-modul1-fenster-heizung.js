@@ -641,7 +641,7 @@
     const [ml, mc] = MOLD[a.lvl]; return `<span class="achip ${mc}">${ic("drop", 12)}${num(a.rh)} % · Schimmel ${ml}</span>`;
   }
   _acc() { const a = this._cfg.layout.accent; return HEX.test(a || "") ? a : DEF_ACC; }
-  _applyLook() { const a = this._acc(); this.style.setProperty("--teal", a); this.style.setProperty("--on-acc", onColor(a)); }
+  _applyLook() { let a = this._acc(); if (this.hasAttribute("hell") && /^#[0-9a-f]{6}$/i.test(a)) { const n = parseInt(a.slice(1), 16), f = Math.min(1, 72 / Math.max(1, 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255))); a = "#" + [n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * f).toString(16).padStart(2, "0")).join(""); }   /* helles Glas: Akzent dunkler, damit Schrift lesbar bleibt */ this.style.setProperty("--teal", a); this.style.setProperty("--on-acc", onColor(a)); }
   /* ---------------- Kopfkarten-Hintergrund ---------------- */
   _heroCfg() { const h = this._cfg.layout.hero || {}; return { mode: ["time", "season", "weather"].includes(h.mode) ? h.mode : "standard", own: h.own && typeof h.own === "object" ? h.own : {} }; }
   _sunPhase() {

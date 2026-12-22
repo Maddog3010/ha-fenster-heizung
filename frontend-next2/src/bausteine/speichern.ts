@@ -13,7 +13,7 @@ export class SwSpeichernLeiste extends LitElement {
   static styles = css`
     :host { display: block; }
     :host([anzahl="0"]), :host(:not([anzahl])) { display: none; }
-    .l { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--sw-linie2); background: var(--sw-flaeche2); font: var(--sw-schrift-text); font-weight: 600; }
+    .l { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--sw-linie2); background: var(--sw-blatt); font: var(--sw-schrift-text); font-weight: 600; }
     i { width: 8px; height: 8px; border-radius: 50%; background: var(--sw-sonne); flex: none; }
     span { flex: 1; }
     .lang { flex: none; }

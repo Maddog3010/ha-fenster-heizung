@@ -50,7 +50,7 @@ export class SwEnergie extends SwModul {
     .vb .z { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(60px, 30%); gap: 10px; align-items: center; font: var(--sw-schrift-text); }
     .vb small { display: block; font: var(--sw-schrift-klein); color: var(--sw-leise); }
     .vb u { display: block; height: 6px; border-radius: 3px; background: var(--sw-flaeche3); text-decoration: none; overflow: hidden; }
-    .vb u span { display: block; height: 100%; border-radius: 3px; background: var(--sw-info); }
+    .vb u span { display: block; height: 100%; border-radius: 3px; background: var(--sw-fuell-info); }
     .zs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
     .lg { display: grid; gap: 8px; font: var(--sw-schrift-klein); }
     .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
@@ -65,10 +65,10 @@ export class SwEnergie extends SwModul {
   private _treppe(K: NonNullable<EnergieDaten["kosten"]>) {
     const W = 440, H = 170, base = 132, mx = Math.max(0.01, K.ohne, K.netto), k = 104 / mx, bw = 78;
     const st = [
-      { l: "Ohne Anlage", v: K.ohne, von: 0, bis: K.ohne, f: "var(--sw-schlecht)" },
-      { l: "Eigenverbrauch", v: -K.eigen, von: K.ohne - K.eigen, bis: K.ohne, f: "var(--sw-sonne)" },
-      { l: "Vergütung", v: -K.verguetung, von: K.ohne - K.eigen - K.verguetung, bis: K.ohne - K.eigen, f: "var(--sw-gut)" },
-      { l: K.netto >= 0 ? "Bezahlt" : "Plus", v: K.netto, von: Math.min(0, K.netto), bis: Math.max(0, K.netto), f: "var(--sw-info)" },
+      { l: "Ohne Anlage", v: K.ohne, von: 0, bis: K.ohne, f: "var(--sw-fuell-schlecht)" },
+      { l: "Eigenverbrauch", v: -K.eigen, von: K.ohne - K.eigen, bis: K.ohne, f: "var(--sw-fuell-sonne)" },
+      { l: "Vergütung", v: -K.verguetung, von: K.ohne - K.eigen - K.verguetung, bis: K.ohne - K.eigen, f: "var(--sw-fuell-gut)" },
+      { l: K.netto >= 0 ? "Bezahlt" : "Plus", v: K.netto, von: Math.min(0, K.netto), bis: Math.max(0, K.netto), f: "var(--sw-fuell-info)" },
     ];
     const y = (v: number) => base - v * k;
     return svg`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label=${`Ohne Anlage ${eur(K.ohne)}, Eigenverbrauch spart ${eur(K.eigen)}, Vergütung ${eur(K.verguetung)}, ${K.netto >= 0 ? "bezahlt" : "Plus"} ${eur(Math.abs(K.netto))}`}>
@@ -99,7 +99,7 @@ export class SwEnergie extends SwModul {
         <sw-ring wert=${H.autarkie ?? 0} art="gut" groesse="104" text=${H.autarkie == null ? "–" : `${H.autarkie} %`} beschriftung=${`Autarkie ${H.autarkie ?? "–"} %`}></sw-ring>
         <div class="lg">${([["Sonne", H.sonne, "sonne"], ["Akku", H.akku, "gut"], ["Netz", H.netz, "schlecht"]] as [string, number, string][]).map(([l, v, f]) => {
           const s = H.sonne + H.akku + H.netz;
-          return html`<span><i style="background:var(--sw-${f})"></i>${l} <b>${s > 0 ? Math.round(v / s * 100) : 0} %</b></span>`;
+          return html`<span><i style="background:var(--sw-fuell-${f})"></i>${l} <b>${s > 0 ? Math.round(v / s * 100) : 0} %</b></span>`;
         })}<span style="color:var(--sw-leise)">Autarkie: Anteil ohne Netz</span></div></div></sw-karte>` : nothing;
     return html`<sw-modulseite modul="en" symbol="energyMix" titel="Energie" satz=${D.satz} ?einstellungen=${D.admin} ?ohne-titel=${wand} anordnung=${wand ? "wand" : "auto"}
         @sw-einstellungen=${() => this._los("n2sa0", "en|mdenset")}>

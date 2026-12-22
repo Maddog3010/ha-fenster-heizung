@@ -12,7 +12,7 @@ const CSS_UMF = `
 .umfsh .ehchk span{min-width:0;overflow-wrap:anywhere}.umfsh .ehchk i.umfr{border-radius:50%}
 .umfstars{display:flex;justify-content:space-between;max-width:360px;margin:0 auto;padding:0 6px}
 .umfstars button{background:none;border:0;cursor:pointer;font-size:2.5rem;line-height:1;padding:6px 4px;color:var(--gray);opacity:.45;min-width:48px}
-.umfstars button.on{color:#fbbf24;opacity:1}
+.umfstars button.on{color:var(--t-gelb,#fbbf24);opacity:1}
 .umfscale{display:flex;justify-content:space-between;max-width:360px;margin:0 auto 14px;padding:0 8px;color:var(--mut);font-size:.76rem}
 .umfta{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:12px;background:transparent;color:inherit;font:inherit;font-size:1rem;line-height:1.4;resize:vertical;min-height:92px}
 .umfta:focus{outline:2px solid var(--teal);outline-offset:-1px}

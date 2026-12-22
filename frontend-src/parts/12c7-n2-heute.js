@@ -40,10 +40,10 @@
     const status = bad ? [`${bad} ${bad === 1 ? "Warnung" : "Warnungen"}`, "var(--sw-schlecht,#f87171)"] : wa ? [`${wa} ${wa === 1 ? "Hinweis" : "Hinweise"}`, "var(--sw-warnung,#fb923c)"] : ["Alles in Ordnung", "var(--sw-gut,#34d399)"];
     const greet = this._hzGreet().split(" · ")[0], datum = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     const satz = P0 && P0.satz ? esc(P0.satz).replace(/(etwa [\d,]+ kWh|\d{1,2}(?::\d{2})?–\d{1,2}(?::\d{2})? Uhr)/g, "<b>$1</b>") : P0 && P0.fehler ? "" : "Der Tag wird zusammengestellt …";
-    let sz = ""; try { sz = this._hzScSvg(); } catch (_) { sz = ""; }
+    let sz = ""; try { sz = this._glasHaus(); } catch (_) { sz = ""; }
     const sai = this._saiChip ? this._saiChip() : "";
     const hero = `<section class="n2hero" aria-label="Begrüßung"><div><div class="ch"><span class="c" style="--c:${status[1]}"><i aria-hidden="true"></i>${status[0]}</span>${sai}${this._n2PfChip()}</div>
-      <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz" aria-hidden="true">${sz}</div>` : ""}</section>`;
+      <h1>${greet}</h1><p>${satz || esc(datum)}</p>${satz ? `<p style="margin-top:6px;font-size:13px">${esc(datum)}</p>` : ""}</div>${sz ? `<div class="sz d3" aria-hidden="true" style="background-image:url(${sz})"></div>` : ""}</section>`;
     const karte = (id, titel, inner, extra = "") => {
       const aus = K.aus.includes(id);
       if (aus && !edit) return "";

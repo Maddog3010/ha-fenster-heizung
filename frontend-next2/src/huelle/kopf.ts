@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { define } from "../define";
-import { fokus, melde } from "../bausteine/gemeinsam";
+import { SCHEIBE, TASTE, HAUPT, BLATT, fokus, melde } from "../bausteine/gemeinsam";
 
 export interface KopfAktion { act: string; k?: string; text: string; haupt?: boolean }
 export interface KopfHinweis { text: string; quelle: string; farbe: string; act: string; k: string; knopf?: string }
@@ -37,10 +37,9 @@ export class SwKopf extends LitElement {
   declare daten?: KopfDaten;
   declare offen: "" | "glocke" | "profil";
   static styles = [fokus, css`
-    :host { display: block; position: sticky; top: 0; z-index: 5; }
+    :host { display: block; position: sticky; top: 12px; z-index: 5; margin: 12px 14px 0; }
     header { height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 22px;
-      background: color-mix(in srgb, var(--sw-grund) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--sw-linie); color: var(--sw-text); font-family: var(--sw-schrift-familie); }
+      ${SCHEIBE} border-radius: 22px; color: var(--sw-text); font-family: var(--sw-schrift-familie); }
     button { all: unset; box-sizing: border-box; cursor: pointer; }
     .t { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
     .t .s { width: 34px; height: 34px; display: grid; place-items: center; flex: none; }
@@ -48,26 +47,25 @@ export class SwKopf extends LitElement {
     .t div { min-width: 0; }
     .t b { display: block; font: 700 17px/1.2 var(--sw-schrift-familie); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t small { display: block; font: 500 12.5px/1.3 var(--sw-schrift-familie); color: var(--sw-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .such { flex: 0 1 380px; margin: 0 auto; height: 38px; border-radius: 12px; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2);
-      display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--sw-leise); font: 500 13.5px var(--sw-schrift-familie); min-width: 160px; }
-    .such:hover { border-color: var(--sw-akzent); color: var(--sw-text); }
-    .such kbd { margin-left: auto; font: 600 11px var(--sw-schrift-familie); border: 1px solid var(--sw-linie2); border-radius: 6px; padding: 1px 6px; color: var(--sw-leiser); }
+    .such { flex: 0 1 380px; margin: 0 auto; height: 38px; border-radius: 12px; ${TASTE}
+      display: flex; align-items: center; gap: 9px; padding: 0 12px; font: 500 13.5px var(--sw-schrift-familie); min-width: 160px; }
+    .such:hover { border-color: var(--sw-akzent); }
+    .such kbd { margin-left: auto; font: 600 11px var(--sw-schrift-familie); border: 1px solid var(--sw-linie2); border-radius: 6px; padding: 1px 6px; color: var(--sw-leise); }
     .r { display: flex; align-items: center; gap: 8px; flex: none; }
-    .akt { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--sw-linie2); font: 600 13px var(--sw-schrift-familie); display: flex; align-items: center; }
-    .akt:hover { background: var(--sw-flaeche2); }
-    .akt.haupt { background: var(--sw-akzent); border-color: var(--sw-akzent); color: var(--sw-auf-akzent); }
-    .wx { height: 36px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--sw-linie2); display: flex; align-items: center; gap: 6px; font: 600 13px var(--sw-schrift-familie); }
+    .akt { height: 36px; padding: 0 14px; border-radius: 12px; ${TASTE} font: 600 13px var(--sw-schrift-familie); display: flex; align-items: center; }
+    .akt:hover, .wx:hover, .ib:hover { filter: brightness(1.06); }
+    .akt.haupt { ${HAUPT} }
+    .wx { height: 36px; padding: 0 12px 0 6px; border-radius: 999px; ${TASTE} display: flex; align-items: center; gap: 6px; font: 600 13px var(--sw-schrift-familie); }
     .wx svg { width: 24px; height: 24px; }
-    .wx:hover, .ib:hover { background: var(--sw-flaeche2); }
-    .ib { position: relative; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--sw-linie2); display: grid; place-items: center; }
-    .ib.auf { background: var(--sw-flaeche2); }
+    .ib { position: relative; width: 38px; height: 38px; border-radius: 12px; ${TASTE} display: grid; place-items: center; }
+    .ib.auf { outline: 2px solid var(--sw-akzent); }
     .ib em { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--sw-warnung);
       color: var(--sw-auf-warnung); font: 800 10.5px/18px var(--sw-schrift-familie); text-align: center; font-style: normal; }
-    .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, var(--sw-akzent)); display: grid; place-items: center;
+    .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #0f766e); display: grid; place-items: center;
       font: 700 14px var(--sw-schrift-familie); color: #fff; }
     .av.auf { outline: 2px solid var(--sw-akzent); outline-offset: 2px; }
-    .pop { position: absolute; top: 58px; right: 18px; width: 340px; max-height: min(70vh, 520px); overflow: auto; z-index: 20; box-sizing: border-box;
-      background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); border-radius: var(--sw-rund-karte); box-shadow: var(--sw-schatten-hoch, 0 12px 32px rgba(0,0,0,.35));
+    .pop { position: absolute; top: 72px; right: 18px; width: 340px; max-height: min(70vh, 520px); overflow: auto; z-index: 20; box-sizing: border-box;
+      ${BLATT} border-radius: var(--sw-rund-karte);
       padding: 10px; font-family: var(--sw-schrift-familie); color: var(--sw-text); }
     .pop h4 { margin: 4px 6px 8px; font: 700 10.5px/1 var(--sw-schrift-familie); letter-spacing: .12em; color: var(--sw-leise); }
     .hw { display: flex; gap: 10px; width: 100%; padding: 9px 8px; border-radius: 10px; align-items: flex-start; }
@@ -78,7 +76,7 @@ export class SwKopf extends LitElement {
     .pop.z { width: 400px; }
     .rt { display: flex; gap: 2px; padding: 3px; margin: 2px 2px 8px; border-radius: 11px; background: var(--sw-flaeche2); }
     .rt button { flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px; font: 600 12px var(--sw-schrift-familie); color: var(--sw-leise); white-space: nowrap; }
-    .rt button.on { background: var(--sw-flaeche1); color: var(--sw-text); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    .rt button.on { ${TASTE} }
     .rt i { font-style: normal; margin-left: 4px; padding: 0 6px; border-radius: 9px; background: var(--sw-linie2); font: 700 10.5px/16px var(--sw-schrift-familie); }
     .rt button.w i { background: var(--sw-schlecht); color: #fff; }
     .zr { display: flex; gap: 10px; align-items: flex-start; padding: 9px 8px; border-radius: 10px; }
@@ -103,7 +101,7 @@ export class SwKopf extends LitElement {
     .ru h5 { margin: 0 2px 6px; font: 700 10.5px/1 var(--sw-schrift-familie); letter-spacing: .12em; color: var(--sw-leise); }
     .ru .w { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 11px; background: var(--sw-flaeche2); }
     .ru .w button { text-align: center; padding: 7px 4px; border-radius: 8px; font: 600 12px var(--sw-schrift-familie); color: var(--sw-leise); }
-    .ru .w button.on { background: var(--sw-flaeche1); color: var(--sw-text); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    .ru .w button.on { ${TASTE} }
     .ru p { margin: 6px 2px 0; font: 500 12px/1.4 var(--sw-schrift-familie); color: var(--sw-leise); }
     .info { margin-top: 6px; padding: 8px; border-top: 1px solid var(--sw-linie); display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font: 500 12.5px var(--sw-schrift-familie); }
     .info span { color: var(--sw-leise); }

@@ -12,7 +12,7 @@ const CSS_STS = `
 .stsrows{margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stsrows>div{display:flex;justify-content:space-between;gap:12px;padding:9px 13px;font-size:.86rem}
 .stsrows>div+div{border-top:1px solid var(--line)}.stsrows span{color:var(--mut)}.stsrows b{text-align:right;font-weight:600}
-.stsrows .stsok{color:#34d399}
+.stsrows .stsok{color:var(--t-gruen,#34d399)}
 .stsnote{margin:8px 0 4px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--teal) 30%,transparent);background:color-mix(in srgb,var(--teal) 6%,transparent);font-size:.78rem;color:var(--mut);line-height:1.45}
 .btn2.stsdan{border-color:#c0504d;color:#e88a87}
 .btn2:disabled{opacity:.6;cursor:default}

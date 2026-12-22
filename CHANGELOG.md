@@ -4,7 +4,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n4] - 2026-12-22
 
-Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, und Einstellungen liest du als Sätze.
+Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, Einstellungen liest du als Sätze, und alles erscheint in der neuen Optik „Glas“.
 
 ### Neu
 - **Startseite · Heute entschieden:** Eine neue Karte zeigt die letzten Schaltungen von Heizung, Warmwasser und E-Auto. Über „Anpassen“ lässt sie sich verschieben oder ausblenden.
@@ -19,7 +19,14 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Haus-Profile von selbst (Sponsoren):** „Sparen“, wenn alle weg sind, und „Urlaub“ nach einem Termin im Kalender.
 - **Immer so:** Nach „Rückgängig“ lässt sich die Entscheidung dauerhaft merken. Alle gemerkten Regeln stehen unter Einstellungen › Regeln und lassen sich dort zurücknehmen.
 
+- **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
+- **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
+- **Startseite · Haus:** Im Kopf steht ein 3D-Haus, mit Solarmodulen nur, wenn eine Solaranlage eingerichtet ist.
+- **Einstellungen · Darstellung · Durchsicht der Karten:** Automatisch, klar oder dicht, je Gerät. Automatisch zeigt auf langsamen Geräten Karten ohne Durchsicht.
+
 ### Geändert
+- **Sponsoren · Farbton des Zimmers:** „Meer“, „Abend“, „Polarlicht“ und „Glut“ färben jetzt das ganze Zimmer statt nur den Kopf.
+- **Helles Thema:** Zustandsfarben in der Schrift sind dunkler und besser lesbar.
 - **Modul 1, 2 und 8:** „Heute entschieden“ steht oben in der Seitenspalte. Die bisherige Liste von Modul 8 findest du dort unter „Wallbox-Protokoll“.
 
 ### Behoben
@@ -27,13 +34,16 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Startseite · Akku-Hinweise:** Meldet ein Gerät „Batterie schwach“ und einen Prozentwert, erscheint nur noch ein Hinweis. „Nie melden“ gilt für das ganze Gerät.
 
 - **Räume nach Änderung der Optionen:** Ein Raum blieb danach bis zum Neustart ohne Funktion. Betroffen waren nur Vorabversionen.
+- **Store, Labs, Lounge und Personen & Standort:** Neben dem Titel fehlte das Symbol.
 
 ### Für Entwickler
+- Farben und Werte der Glas-Optik stehen an einer Stelle: `frontend-next2/src/tokens.ts` und `frontend-src/parts/03zz-stile-glas.js`.
 - Neue Kern-Dienste `kern/saetze.py` und `kern/profil.py`.
 - Neuer Kern-Dienst `kern/protokoll.py`, neue Regel R13 im Modul-Schema und erstmals Tests im echten Home Assistant (`tests/ha`).
 
 ### Hinweise
 - Legionellenschutz, Verbrühschutz, § 14a und Hausanschluss-Schutz lassen sich nicht zurücknehmen.
+- Tablet-Modus, Raumbilder und Diagramme bekommen den vollen Glas-Look in einem späteren Schritt.
 - Beim Update ändert sich kein eingestellter Wert. Vorlagen und Profile ändern nie Legionellenschutz, Verbrühschutz, § 14a, Hausanschluss-Schutz oder Melder.
 - Haus-Profile und Sätze ändern nur Administratoren.
 - Elektroheizer, Luftentfeuchter und die Zirkulationspumpe stehen noch nicht im Protokoll.

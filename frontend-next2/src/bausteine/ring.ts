@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, svg } from "lit";
 import { define } from "../define";
-import { farbe, type Art } from "./gemeinsam";
+import { fuellung, type Art } from "./gemeinsam";
 import "./symbol";
 
 /**
@@ -22,7 +22,7 @@ export class SwRing extends LitElement {
     const w = Math.max(0, Math.min(100, Number(this.wert) || 0)), l = (u * w) / 100;
     return html`<svg width=${g} height=${g} viewBox="0 0 ${g} ${g}" role="img" aria-label=${this.beschriftung || `${Math.round(w)} %`}>
         ${svg`<circle cx=${g / 2} cy=${g / 2} r=${r} fill="none" stroke="var(--sw-flaeche3)" stroke-width=${d}></circle>
-        <circle class="v" cx=${g / 2} cy=${g / 2} r=${r} fill="none" stroke=${farbe(this.art)} stroke-width=${d} stroke-linecap="round" stroke-dasharray="${l} ${u}"></circle>`}
+        <circle class="v" cx=${g / 2} cy=${g / 2} r=${r} fill="none" stroke=${fuellung(this.art)} stroke-width=${d} stroke-linecap="round" stroke-dasharray="${l} ${u}"></circle>`}
       </svg><div class="m" style="font-size:${Math.round(g * 0.24)}px">${this.symbol ? html`<sw-symbol name=${this.symbol} groesse=${Math.round(g * 0.5)}></sw-symbol>` : this.text || nothing}</div>`;
   }
 }

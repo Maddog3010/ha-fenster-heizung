@@ -165,14 +165,14 @@
     const nm = esc(s.name || "du");
     return `<div class="lgt lgprev" style="--c:#a78bfa"><h4>So sieht dein Kopf aus</h4><div class="lgpv" data-act="lgxprev" data-g="${esc(P.grad || "none")}" style="${gr ? "background:" + gr : ""}"><span class="lgpvl"><b>STROM &amp; WÄRME</b><i>Start</i></span><span class="lgpvr">${med}<em>Hallo ${nm}</em></span></div><small class="lgwn">Live-Vorschau: Abzeichen und Verlauf ändern sich sofort, wenn du sie unten wählst.</small></div>`;
   }
-  /* Farbverlauf-Muster und Uhr-Stile mit Vorschau (Desktop) */
+  /* Farbtöne des Zimmers und Uhr-Stile mit Vorschau (Desktop) */
   _lgLookKarten(C) {
     const P = C.P || {}, mx = C.mx, adm = this._admin();
     const G = [["none", "Aus", ""], ["meer", "Meer", "linear-gradient(135deg,#0f766e,#2dd4bf 55%,#38bdf8)"], ["abend", "Abend", "linear-gradient(135deg,#7f1d1d,#db2777 60%,#f9a8d4)"], ["polar", "Polarlicht", "linear-gradient(135deg,#134e4a,#6366f1 70%,#a78bfa)"], ["glut", "Glut", "linear-gradient(135deg,#78350f,#f59e0b 70%,#fde68a)"]];
     const gr = G.map(([k, t, bg]) => { const lock = k === "glut" && !mx; return `<button class="lgsw${(P.grad || "none") === k ? " sel" : ""}${lock ? " lock" : ""}" data-act="spngrad" data-k="${k}" aria-pressed="${(P.grad || "none") === k}" ${adm && !lock ? "" : "disabled"}><i style="${bg ? "background:" + bg : ""}"></i><span>${t}${k === "polar" ? " <em class='lgtag'>NEU</em>" : ""}${lock ? " · nur Max" : ""}</span></button>`; }).join("");
     const U = [["standard", "Standard", "font-weight:500"], ["duenn", "Dünn", "font-weight:200"], ["kraeftig", "Kräftig", "font-weight:900"], ["digital", "Digital", "font-family:ui-monospace,monospace;letter-spacing:.12em;font-weight:600"]];
     const cl = U.map(([k, t, st]) => `<button class="lgck${(P.clock || "standard") === k ? " sel" : ""}" data-act="spnclk" data-k="${k}" aria-pressed="${(P.clock || "standard") === k}" ${adm ? "" : "disabled"}><b style="${st}">07:30</b><span>${t}</span></button>`).join("");
-    return `<div class="lgt" style="--c:#2dd4bf"><h4>Farbverlauf im Kopf</h4><div class="lgsws">${gr}</div></div><div class="lgt" style="--c:#a78bfa"><h4>Uhr im Ruhemodus</h4><div class="lgcks">${cl}</div></div>`;
+    return `<div class="lgt" style="--c:#2dd4bf"><h4>Farbton des Zimmers</h4><div class="lgsws">${gr}</div></div><div class="lgt" style="--c:#a78bfa"><h4>Uhr im Ruhemodus</h4><div class="lgcks">${cl}</div></div>`;
   }
   /* Neu für dich / Support / Max-Muster (Desktop) */
   _lgNeuDesk(s, C) {

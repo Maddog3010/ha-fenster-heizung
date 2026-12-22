@@ -10,11 +10,11 @@ export class SwSchalter extends LitElement {
   declare beschriftung: string;
   static styles = [fokus, css`
     :host { display: inline-flex; }
-    button { width: 46px; height: 28px; border-radius: 14px; border: 0; padding: 0; position: relative; cursor: pointer; background: var(--sw-flaeche3);
+    button { width: 46px; height: 28px; border-radius: 14px; border: 0; padding: 0; position: relative; cursor: pointer; background: var(--sw-flaeche3); box-shadow: inset 0 2px 4px var(--sw-glas-schatten);
       transition: background var(--sw-zeit-normal) var(--sw-zeit-kurve); }
-    button::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--sw-leise);
+    button::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(40,25,10,.4);
       transition: transform var(--sw-zeit-normal) var(--sw-zeit-kurve), background var(--sw-zeit-normal); }
-    :host([an]) button { background: var(--sw-akzent); }
+    :host([an]) button { background: var(--sw-glas-haupt); }
     :host([an]) button::after { transform: translateX(18px); background: #fff; }
     :host([gesperrt]) button { opacity: .45; cursor: not-allowed; }
   `];

@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { define } from "../define";
-import { fokus, melde } from "../bausteine/gemeinsam";
+import { BLATT, fokus, melde } from "../bausteine/gemeinsam";
 
 export interface SuchTreffer { text: string; unter?: string; symbol?: string; act: string; k?: string; seite?: boolean }
 export interface SuchGruppe { titel: string; treffer: SuchTreffer[] }
@@ -24,7 +24,7 @@ export class SwSuche extends LitElement {
     :host([offen]) { display: block; position: fixed; inset: 0; z-index: 50; font-family: var(--sw-schrift-familie); color: var(--sw-text); }
     .hg { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
     .f { position: absolute; left: 50%; top: 10vh; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); max-height: 72vh; display: flex; flex-direction: column;
-      background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.45); overflow: hidden; }
+      ${BLATT} border-radius: 18px; overflow: hidden; }
     @media (max-width: 640px) { .f { inset: 0; left: 0; top: 0; transform: none; width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0;
       /* iPhone: Die Seite reicht unter die Statusleiste – das Suchfeld beginnt darunter (N6.7c) */
       box-sizing: border-box; padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); }

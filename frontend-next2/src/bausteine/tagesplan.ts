@@ -52,7 +52,7 @@ export class SwTagesplan extends LitElement {
     .it::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: var(--bar); border-radius: 8px; background: color-mix(in srgb, var(--f) 26%, transparent); border: 1px solid color-mix(in srgb, var(--f) 55%, transparent); box-sizing: border-box; }
     .it:not([disabled]):hover::before { background: color-mix(in srgb, var(--f) 38%, transparent); }
     .it.pt { padding-left: 0; } .it.pt::before { display: none; }
-    .pin { position: relative; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 3px var(--sw-flaeche1); }
+    .pin { position: relative; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 3px var(--sw-blatt); }
     .it.alt { opacity: .5; }
     .it .tx { position: relative; min-width: 0; }
     .it b { display: block; font: var(--sw-schrift-klein); font-weight: 700; color: var(--sw-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -76,8 +76,8 @@ export class SwTagesplan extends LitElement {
     .st { position: relative; align-self: stretch; display: grid; place-items: center; }
     .st::before { content: ""; position: absolute; top: -4px; bottom: -4px; left: 50%; width: 2px; margin-left: -1px; background: var(--sw-linie2); }
     .z:first-child .st::before { top: 50%; } .z:last-of-type .st::before { bottom: 50%; }
-    .st i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 3px var(--sw-flaeche1); }
-    .z.lauf .st i { width: 14px; height: 14px; box-shadow: 0 0 0 3px var(--sw-flaeche1), 0 0 0 6px color-mix(in srgb, var(--f) 35%, transparent); }
+    .st i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 3px var(--sw-blatt); }
+    .z.lauf .st i { width: 14px; height: 14px; box-shadow: 0 0 0 3px var(--sw-blatt), 0 0 0 6px color-mix(in srgb, var(--f) 35%, transparent); }
     .z b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: var(--sw-schrift-text); font-weight: 600; overflow: hidden; }
     .z small.u { display: block; font: var(--sw-schrift-klein); color: var(--sw-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .jl { display: grid; grid-template-columns: 58px 22px 1fr; gap: 0 8px; align-items: center; height: 18px; }

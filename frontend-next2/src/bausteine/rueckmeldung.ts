@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { define } from "../define";
-import { fokus } from "./gemeinsam";
+import { BLATT, fokus } from "./gemeinsam";
 
 export interface RueckmeldungOptionen { art?: "gut" | "info" | "schlecht"; dauer?: number; rueckgaengig?: () => void }
 
@@ -16,7 +16,7 @@ export class SwRueckmeldung extends LitElement {
     :host { position: fixed; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
     @media (min-width: 900px) { :host { justify-content: flex-end; right: 20px; bottom: 20px; } }
     .r { display: flex; align-items: center; gap: 12px; min-width: 240px; max-width: min(92vw, 420px); padding: 10px 12px 10px 14px; border-radius: 14px;
-      background: var(--sw-flaeche3); border: 1px solid var(--sw-linie2); box-shadow: var(--sw-schatten-ebene2); font: var(--sw-schrift-text); font-weight: 600;
+      ${BLATT} font: var(--sw-schrift-text); font-weight: 600;
       color: var(--sw-text); transform: translateY(20px); opacity: 0; transition: transform var(--sw-zeit-normal) var(--sw-zeit-kurve), opacity var(--sw-zeit-normal); pointer-events: auto; }
     .r.an { transform: none; opacity: 1; }
     .z { font-weight: 800; }

@@ -49,7 +49,7 @@
       ${pv ? node(160, 28, col.pv, at(this._gx("pvRoof", 34, { on: pv.w < -5 }), 160, 28, 34), null) : ""}${pv ? `<text class="v" x="200" y="33" style="text-anchor:start">${nd(pv) ? "–" : esc(f(pv.w))}</text>` : ""}
       ${net ? node(50, 100, col.net, at(this._gx("grid", 34, {}), 50, 100, 34), nd(net) ? "–" : f(net.w), net.w > 5 ? "Einspeisung" : net.w < -5 ? "Bezug" : "Netz") : ""}
       <g transform="translate(160,100)">${this._efxRingSvg(K.mix, 30, 5)}${at(this._gx("house", 30, { on: true }), 0, -1, 30)}</g><text class="v" x="160" y="142">${esc(this._efxFmtW(Math.abs(K.hubW)))}</text><text class="l" x="160" y="156">Haus</text>
-      ${bat ? node(270, 100, col.bat, at(this._gx("battery", 34, { lvl: K.soc == null ? 60 : K.soc }), 270, 100, 34), nd(bat) ? "–" : f(bat.w), K.soc != null ? `Akku ${Math.round(K.soc)} %` : bat.w > 5 ? "lädt" : bat.w < -5 ? "entlädt" : "Akku") : ""}</svg>`;
+      ${bat ? node(270, 100, col.bat, at(this._gx("battery", 34, { lvl: K.soc == null ? null : K.soc, z: true }), 270, 100, 34), nd(bat) ? "–" : f(bat.w), K.soc != null ? `Akku ${Math.round(K.soc)} %` : bat.w > 5 ? "lädt" : bat.w < -5 ? "entlädt" : "Akku") : ""}</svg>`;
     const cap = [K.eigen != null ? `<b>${K.eigen} %</b> eigen` : "", K.soc != null ? `Akku <b>${Math.round(K.soc)} %</b>` : "", eur != null ? `<b>${num(eur, 2)} €</b> heute` : ""].filter(Boolean).join(" · ");
     return `<div class="card s2c hzgo" data-act="hzgo" data-k="ef" role="button" tabindex="0"><h2>${ic("energy", 18)}Hausfluss<span class="hzrt">Modul 19</span></h2>${svg}${cap ? `<div class="hzkc">${cap}</div>` : ""}</div>`;
   }

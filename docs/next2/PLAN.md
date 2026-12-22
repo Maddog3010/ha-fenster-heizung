@@ -40,6 +40,9 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 20 | Max | Cockpit, Wächter, „Woche voraus“, Zeugnis mit Verlauf, Heizkosten je Raum, Morgen-Briefing, Zeitreise und Belegung je Raum, eigenes Foto hinter dem Glas |
 | 21 | Vorlagen | nur Module 1, 2, 8, 9; die übrigen stabilen Module nur Sätze, Beta-Module behalten ihre Blätter |
 | 22 | Urlaub | nur als Haus-Profil (= Urlaub der Anwesenheit), nicht als Vorlage |
+| 23 | 3D-Haus | schon in N13a; Raumbilder und Diagramme in N13b |
+| 24 | Sponsor-Farbverläufe | tönen das ganze Zimmer statt nur den Kopf |
+| 25 | Schwache Geräte | von selbst Karten ohne Durchsicht; wählbar automatisch, klar, dicht (je Gerät) |
 
 ## N0 Vorbereitung
 
@@ -193,7 +196,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihe
   - [x] **N7a** Protokoll, Module 1, 2, 8 schreiben hinein, die zwei Fehler, Tests (auch im echten Home Assistant: `tests/ha`)
   - [x] **N7b** Karte, Blatt, Verlauf, Rückgängig, Bild-Tests (22.12.2026, 2027.1.1n4, Paket `n2-warum`)
   - Offen für N10: Elektroheizer und Luftentfeuchter (Modul 1) schreiben noch nicht ins Protokoll
-- [ ] **N13a Glas-Grundlage** (L) – Farben, Karten, Hintergrund, 107 Symbole in den gemeinsamen Bausteinen  
+- [x] **N13a Glas-Grundlage** (L) – Farben, Karten, Hintergrund, 107 Symbole, 3D-Haus, Sponsor-Farbtöne, Durchsicht je Gerät (22.12.2026, 2027.1.1n4, Paket `n2-glas`)  
   _Fertig, wenn:_ jede Seite in „Glas“ erscheint, hell und dunkel
 - [x] **N8 Sätze** (2 × L) – Sätze, Vorlagen, Fühler-Prüfung, Haus-Profile, „Immer so“ (22.12.2026, 2027.1.1n4, Paket `n2-saetze`)  
   _Fertig, wenn:_ jedes stabile Modul mit Sätzen einstellbar ist, ein Profil nach dem Ende keinen Wert verändert zurücklässt und beim Update nichts verstellt wird
@@ -207,7 +210,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ keine Meldung doppelt kommt
 - [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand, Diagramme, 3D-Bilder  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
-- [ ] **N14 Technik** (M) – Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
+- [ ] **N14 Technik** (M) – Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
 - [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1
 - [ ] **N12 nach dem Release** (5 × M–L) – Module 7, 6, 13, 5, 12; danach Ausbau von 10, 15, 18, 21, 23
 

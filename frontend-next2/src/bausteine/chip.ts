@@ -9,7 +9,7 @@ export class SwChip extends LitElement {
   declare punkt: boolean;
   static styles = css`
     :host { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--sw-rund-chip);
-      font: var(--sw-schrift-klein); font-weight: 600; white-space: nowrap; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+      font: var(--sw-schrift-klein); font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--c) 65%, var(--sw-text)); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
       background: color-mix(in srgb, var(--c) 14%, transparent); box-sizing: border-box; }
     :host([art="neutral"]), :host(:not([art])) { color: var(--sw-text); border-color: var(--sw-linie2); background: transparent; }
     i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }

@@ -109,7 +109,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (h && h.states && this._schluesselAnders(alt && alt.states, h.states)) this._keyGen = (this._keyGen || 0) + 1;   /* Sensor kam hinzu oder fiel weg */
     this._hass = this._lesWrap(this._errWrap(h));
     try { if (globalThis.swNext2 && globalThis.swNext2.daten) globalThis.swNext2.daten.setHass(h); } catch (_) { /* next2-Daten-Schicht: nur geänderte Entitäten wecken */ }
-    try { this.toggleAttribute("hell", !!(h && h.themes && h.themes.darkMode === false)); } catch (_) { /* next2-Tokens: helles Thema */ }   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
+    try { this.toggleAttribute("hell", !!(h && h.themes && h.themes.darkMode === false)); if (this._built) this._glasAn(); } catch (_) { /* next2-Tokens: helles Thema */ }   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
     /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
     const fo = this.shadowRoot && this.shadowRoot.activeElement;
@@ -345,6 +345,7 @@ class FensterHeizungPanel extends HTMLElement {
   _n2ZAct(a, k) {
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
+    if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
     if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
     if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */

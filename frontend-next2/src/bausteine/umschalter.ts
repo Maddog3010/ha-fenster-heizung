@@ -1,6 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { define } from "../define";
-import { fokus, melde } from "./gemeinsam";
+import { TASTE, MULDE, fokus, melde } from "./gemeinsam";
 
 export interface Option { wert: string; text: string }
 
@@ -12,10 +12,10 @@ export class SwUmschalter extends LitElement {
   declare beschriftung: string;
   static styles = [fokus, css`
     :host { display: inline-flex; }
-    div { display: flex; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); border-radius: var(--sw-rund-knopf); padding: 3px; gap: 2px; }
+    div { display: flex; ${MULDE} border-radius: var(--sw-rund-knopf); padding: 3px; gap: 2px; }
     button { border: 0; background: none; color: var(--sw-leise); font: var(--sw-schrift-text); font-weight: 600; padding: 6px 14px; border-radius: 9px; cursor: pointer;
       transition: background var(--sw-zeit-schnell), color var(--sw-zeit-schnell); }
-    button[aria-checked="true"] { background: var(--sw-flaeche3); color: var(--sw-text); }
+    button[aria-checked="true"] { ${TASTE} }
   `];
   constructor() { super(); this.optionen = []; this.wert = ""; this.beschriftung = ""; }
   private _setze(w: string) { if (w === this.wert) return; this.wert = w; melde(this, "sw-wechsel", { wert: w }); }

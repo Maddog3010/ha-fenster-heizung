@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { define } from "../define";
-import { farbe, melde, type Art } from "./gemeinsam";
+import { SCHEIBE, farbe, melde, type Art } from "./gemeinsam";
 import "./symbol";
 import "./knopf";
 
@@ -23,7 +23,7 @@ export class SwKennzahl extends LitElement {
   declare zustand: Zustand; declare hinweis: string; declare aktion: string; declare unter: string;
   static styles = css`
     :host { display: block; }
-    .k { background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 14px 16px;
+    .k { ${SCHEIBE} border-radius: var(--sw-rund-karte); padding: 14px 16px;
       display: flex; flex-direction: column; gap: 6px; min-height: 132px; box-sizing: border-box; }
     :host([zustand="fehler"]) .k { border-color: color-mix(in srgb, var(--sw-schlecht) 45%, transparent); }
     :host([zustand="leer"]) .k { border-style: dashed; }

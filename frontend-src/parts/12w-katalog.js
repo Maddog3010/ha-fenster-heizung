@@ -32,6 +32,7 @@
       { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
       { id: "modules.gr", t: "Modul 0 Haus & Grundriss", p: "Module", k: "haus grundriss bauplan etage räume modul 0", go: ["mdgo", "gr"] },
       { id: "layout.look", t: "Darstellung", p: "Einstellungen", k: "darstellung akzentfarbe wetter raumsymbole aussehen", go: ["look"] },
+      { id: "geraet.glas", t: "Durchsicht der Karten", p: "Darstellung", k: "glas durchsicht milchglas klar dicht tablet langsam ruckeln karten", lv: "dev", go: ["mdsta", "lk"], v: () => ({ auto: "Automatisch", klar: "Klar", dicht: "Dicht" }[this._glasWahl()]) },
       { id: "layout.nutzer", t: "Deine Einstellungen", p: "Darstellung", k: "einstellungen abgleich abgleichen geräte favoriten reiter ansichten benutzer konto synchron ipad imac", lv: "usr", go: ["mdsta", "lk"], h: "Favoriten, Reiter und Ansichten sind auf allen deinen Geräten gleich." },
       { id: "layout.zeitraum34", t: "Zeitraum Modul 3 und 4", p: "Darstellung", k: "zeitraum tag woche monat jahr modul 3 4 energie gerätestrom", lv: "usr", go: ["mdsta", "lk"], h: "Wird für dich auf allen Geräten gemerkt, wenn du ihn im Modul wechselst." },
       { id: "layout.view", t: "Ansicht der Raumkarten", p: "Darstellung", k: "ansicht kompakt detail raumkarten modul 1", lv: "usr", go: ["mdsta", "lk"], h: "Kompakt oder Detail – umschalten in Modul 1." },

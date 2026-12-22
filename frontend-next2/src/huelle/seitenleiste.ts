@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { define } from "../define";
-import { fokus, melde } from "../bausteine/gemeinsam";
+import { SCHEIBE, TASTE, fokus, melde } from "../bausteine/gemeinsam";
 
 export interface LeisteEintrag { id: string; name: string; kurz: string; farbe: string; symbol: string; punkt?: string; aktiv?: boolean }
 export interface LeisteDaten {
@@ -25,35 +25,33 @@ export class SwSeitenleiste extends LitElement {
   declare daten?: LeisteDaten;
   declare klein: boolean;
   static styles = [fokus, css`
-    :host { display: block; position: sticky; top: 0; height: 100vh; height: 100dvh; box-sizing: border-box; width: 88px;
-      background: var(--sw-flaeche1); border-right: 1px solid var(--sw-linie); transition: width var(--sw-zeit-normal) ease; }
+    :host { display: block; position: sticky; top: 12px; margin: 12px 0 12px 12px; height: calc(100vh - 24px); height: calc(100dvh - 24px); box-sizing: border-box; width: 88px;
+      ${SCHEIBE} border-radius: 24px; overflow: hidden; transition: width var(--sw-zeit-normal) ease; }
     :host([klein]) { width: 64px; }
-    nav { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 10px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
+    nav { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 0 8px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
     button { all: unset; box-sizing: border-box; cursor: pointer; }
-    .logo { position: relative; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; flex: none; }
+    .logo { position: relative; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 5px; flex: none; }
     .logo img { width: 100%; height: 100%; border-radius: 14px; display: block; }
     .logo i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--sw-info); color: var(--sw-auf-info);
-      border: 2px solid var(--sw-flaeche1); font: 800 10px/18px var(--sw-schrift-familie); text-align: center; font-style: normal; box-sizing: content-box; }
+      border: 2px solid var(--sw-blatt); font: 800 10px/18px var(--sw-schrift-familie); text-align: center; font-style: normal; box-sizing: content-box; }
     :host([klein]) .logo { width: 40px; height: 40px; border-radius: 12px; }
-    .e { position: relative; width: 70px; min-height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    .e { position: relative; width: 70px; min-height: 54px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; padding: 5px 2px; color: var(--sw-leise); font: 600 10.5px/1.15 var(--sw-schrift-familie); text-align: center; flex: none;
       transition: background var(--sw-zeit-schnell), color var(--sw-zeit-schnell); }
     .e:hover { background: var(--sw-flaeche2); color: var(--sw-text); }
-    .e.on { background: color-mix(in srgb, var(--c, var(--sw-akzent)) 16%, transparent); color: var(--sw-text); }
-    .e.on::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c, var(--sw-akzent)); }
+    .e.on { ${TASTE} border-radius: 18px; }
     .e .s { width: 30px; height: 30px; display: grid; place-items: center; }
     .e .s svg { width: 30px; height: 30px; }
     .e span.t { max-width: 68px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: none; }
-    .e em { position: absolute; top: 6px; right: 14px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--sw-flaeche1); font-style: normal; }
+    .e em { position: absolute; top: 6px; right: 14px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--sw-blatt); font-style: normal; }
     :host([klein]) .e { width: 50px; min-height: 46px; }
     :host([klein]) .e span.t { display: none; }
     :host([klein]) .e em { right: 6px; }
-    :host([klein]) .e.on::before { left: -7px; }
-    .trenn { width: 40px; height: 1px; background: var(--sw-linie2); margin: 6px 0; flex: none; }
+    .trenn { width: 40px; height: 1px; background: var(--sw-linie2); margin: 4px 0; flex: none; }
     .tag { font: 700 8.5px/1 var(--sw-schrift-familie); letter-spacing: .12em; color: var(--sw-leiser); margin: 4px 0 2px; flex: none; }
     :host([klein]) .tag { display: none; }
-    .luft { flex: 1; min-height: 12px; }
+    .luft { flex: 1; min-height: 4px; }
     .zu { width: 36px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--sw-leiser); flex: none; margin-top: 4px; }
     .zu:hover { background: var(--sw-flaeche2); color: var(--sw-text); }
     .zu svg { transition: transform var(--sw-zeit-normal); }

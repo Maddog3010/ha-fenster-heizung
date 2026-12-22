@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { define } from "../define";
-import { farbe, fokus, melde, type Art } from "../bausteine/gemeinsam";
+import { SCHEIBE, TASTE, farbe, fokus, melde, type Art } from "../bausteine/gemeinsam";
 import "../bausteine/symbol";
 
 /** Karte der Schablone: Etikett oben, rechts Slot „aktion“, darunter Inhalt. <sw-karte titel="Verbrauch je Tag">…</sw-karte> */
@@ -9,7 +9,7 @@ export class SwKarte extends LitElement {
   declare titel: string; declare fuellen: boolean;
   static styles = css`
     :host { display: block; min-width: 0; }
-    .k { background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 14px 16px 16px; box-sizing: border-box; height: 100%; }
+    .k { ${SCHEIBE} border-radius: var(--sw-rund-karte); padding: 14px 16px 16px; box-sizing: border-box; height: 100%; }
     :host([fuellen]) .k { display: flex; flex-direction: column; } :host([fuellen]) .i { flex: 1; min-height: 0; overflow: auto; }
     .h { display: flex; align-items: center; gap: 10px; min-height: 24px; margin-bottom: 10px; }
     .e { flex: 1; font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); }
@@ -33,7 +33,7 @@ export class SwBilanz extends LitElement {
   private _ro?: ResizeObserver;
   static styles = css`
     :host { display: block; min-width: 0; }
-    .b { display: grid; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); overflow: hidden; }
+    .b { display: grid; ${SCHEIBE} border-radius: var(--sw-rund-karte); overflow: hidden; }
     .z { padding: 14px 18px; min-width: 0; }
     .z + .z { border-left: 1px solid var(--sw-linie); }
     .b.s2 .z:nth-child(odd) { border-left: 0; } .b.s2 .z:nth-child(n+3) { border-top: 1px solid var(--sw-linie); }
@@ -76,14 +76,14 @@ export class SwVerbunden extends LitElement {
   declare eintraege: Verbindung[]; declare module: string[] | null; declare titel: string;
   static styles = [fokus, css`
     :host { display: block; }
-    .k { background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 12px 10px 6px; }
+    .k { ${SCHEIBE} border-radius: var(--sw-rund-karte); padding: 12px 10px 6px; }
     .e { font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); margin: 2px 6px 6px; }
     button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 12px; gap: 10px; align-items: center;
       padding: 8px 6px; border-radius: 10px; cursor: pointer; }
     button:hover:not([disabled]) { background: color-mix(in srgb, var(--sw-text) 4%, transparent); }
     button[disabled] { cursor: default; opacity: .6; }
     button:focus-visible { outline: 2px solid var(--sw-akzent); outline-offset: 0; }
-    .s { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--f) 14%, var(--sw-flaeche2)); }
+    .s { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; ${TASTE} }
     b { display: block; font: var(--sw-schrift-text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     small { display: block; font: var(--sw-schrift-klein); color: var(--sw-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .w { font: var(--sw-schrift-text); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -110,10 +110,9 @@ export class SwTipp extends LitElement {
   declare titel: string;
   static styles = css`
     :host { display: block; }
-    .t { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--sw-rund-karte); background: color-mix(in srgb, var(--sw-sonne) 8%, var(--sw-flaeche1));
-      border: 1px solid color-mix(in srgb, var(--sw-sonne) 30%, transparent); font: var(--sw-schrift-klein); color: var(--sw-text); }
+    .t { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--sw-rund-karte); ${SCHEIBE} font: var(--sw-schrift-klein); color: var(--sw-text); }
     b { display: block; color: var(--sw-sonne); margin-bottom: 2px; }
-    .i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sw-sonne); color: var(--sw-grund); font-weight: 800; font-size: 13px; }
+    .i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sw-sonne); color: var(--sw-blatt); font-weight: 800; font-size: 13px; }
   `;
   constructor() { super(); this.titel = "Tipp"; }
   render() { return html`<aside class="t"><span class="i" aria-hidden="true">!</span><div><b>${this.titel}</b><slot></slot></div></aside>`; }
@@ -126,7 +125,7 @@ export class SwBlaettern extends LitElement {
   declare text: string; declare ende: boolean;
   static styles = [fokus, css`
     :host { display: inline-flex; }
-    div { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 3px; border-radius: var(--sw-rund-knopf); background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); }
+    div { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 3px; border-radius: var(--sw-rund-knopf); ${TASTE} }
     button { all: unset; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; cursor: pointer; color: var(--sw-text); font-size: 18px; }
     button:hover:not([disabled]) { background: var(--sw-flaeche3); } button[disabled] { opacity: .35; cursor: default; }
     button:focus-visible { outline: 2px solid var(--sw-akzent); }

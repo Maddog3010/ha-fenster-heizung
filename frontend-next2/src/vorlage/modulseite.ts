@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { define } from "../define";
-import { fokus, melde } from "../bausteine/gemeinsam";
+import { TASTE, fokus, melde } from "../bausteine/gemeinsam";
 import "../bausteine/symbol";
 
 export type Anordnung = "auto" | "wand";
@@ -28,14 +28,14 @@ export class SwModulseite extends LitElement {
     :host { display: block; container-type: inline-size; --mf: var(--sw-modul-st); color: var(--sw-text); font: var(--sw-schrift-text); }
     .kopf { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
     .sym { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none;
-      background: color-mix(in srgb, var(--mf) 16%, var(--sw-flaeche2)); border: 1px solid color-mix(in srgb, var(--mf) 35%, transparent); }
+      ${TASTE} }
     .tt { flex: 1 1 220px; min-width: 0; }
     h1 { margin: 0; font: var(--sw-schrift-titel); letter-spacing: -.01em; }
     .satz { margin: 2px 0 0; color: var(--sw-leise); font: var(--sw-schrift-text); }
     .st { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
     .ek { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sw-rund-knopf); cursor: pointer;
-      background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); color: var(--sw-text); font: var(--sw-schrift-text); font-weight: 600; }
-    .ek:hover { background: var(--sw-flaeche2); }
+      ${TASTE} font: var(--sw-schrift-text); font-weight: 600; }
+    .ek:hover { filter: brightness(1.06); }
     .ek svg { width: 18px; height: 18px; }
     .g { display: grid; gap: 16px; align-items: start; }
     .haupt, .seite { display: grid; gap: 16px; min-width: 0; align-content: start; }

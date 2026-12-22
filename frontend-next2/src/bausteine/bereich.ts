@@ -15,7 +15,7 @@ export class SwBereich extends LitElement {
   static styles = css`
     :host { display: block; }
     .b { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 20px; border-radius: var(--sw-rund-karte);
-      border: 1px dashed var(--sw-linie2); background: color-mix(in srgb, var(--sw-flaeche1) 60%, transparent); }
+      border: 1px dashed var(--sw-linie2); background: var(--sw-glas-mulde); }
     :host([zustand="fehler"]) .b { border: 1px solid color-mix(in srgb, var(--sw-schlecht) 45%, transparent); background: color-mix(in srgb, var(--sw-schlecht) 6%, var(--sw-flaeche1)); }
     b { font: var(--sw-schrift-abschnitt); }
     p { margin: 0; font: var(--sw-schrift-text); color: var(--sw-leise); max-width: 420px; }

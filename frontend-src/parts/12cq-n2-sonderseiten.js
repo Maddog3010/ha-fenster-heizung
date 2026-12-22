@@ -7,19 +7,19 @@
     const B = (titel, wert, vergleich, art2 = "info", einheit = "") => ({ titel, wert: String(wert), einheit, art: art2, vergleich });
     if (art === "store") {
       const c = this._stoCat(), on = c.filter((x) => x.on).length;
-      return { symbol: "puzzle", titel: "Store", satz: `${c.length} Dienste im Katalog, ${on} davon schon mit Home Assistant verbunden.`, bilanz: [B("Dienste", c.length, "im Katalog"), B("Verbunden", on, on ? "erkannt in Home Assistant" : "noch keiner", on ? "gut" : "info"), B("Noch offen", c.length - on, "zum Einrichten")] };
+      return { symbol: "store", titel: "Store", satz: `${c.length} Dienste im Katalog, ${on} davon schon mit Home Assistant verbunden.`, bilanz: [B("Dienste", c.length, "im Katalog"), B("Verbunden", on, on ? "erkannt in Home Assistant" : "noch keiner", on ? "gut" : "info"), B("Noch offen", c.length - on, "zum Einrichten")] };
     }
     if (art === "labs") {
       const c = this._labCat(), n = this._labCount();
-      return { symbol: "flask", titel: "Labs", satz: n ? `${n} ${n === 1 ? "Experiment ist" : "Experimente sind"} eingeschaltet. Sie erscheinen im passenden Modul mit dem Lab-Zeichen.` : "Experimentelle Funktionen zum Ausprobieren. Eingeschaltet erscheinen sie im passenden Modul.", bilanz: [B("Funktionen", c.length, "zum Ausprobieren"), B("Eingeschaltet", n, n ? "in deinen Modulen" : "noch keine", n ? "warnung" : "info"), B("Nur Anzeige", c.filter((x) => x.k === "s").length, "ohne Schalten"), B("Schaltet Geräte", c.filter((x) => x.k === "g").length, "mit Vorsicht", "info")] };
+      return { symbol: "labs", titel: "Labs", satz: n ? `${n} ${n === 1 ? "Experiment ist" : "Experimente sind"} eingeschaltet. Sie erscheinen im passenden Modul mit dem Lab-Zeichen.` : "Experimentelle Funktionen zum Ausprobieren. Eingeschaltet erscheinen sie im passenden Modul.", bilanz: [B("Funktionen", c.length, "zum Ausprobieren"), B("Eingeschaltet", n, n ? "in deinen Modulen" : "noch keine", n ? "warnung" : "info"), B("Nur Anzeige", c.filter((x) => x.k === "s").length, "ohne Schalten"), B("Schaltet Geräte", c.filter((x) => x.k === "g").length, "mit Vorsicht", "info")] };
     }
     if (art === "ort") {
       const P = this._ortPersons(), home = P.filter((x) => x.home).length, aw = P.filter((x) => !x.home && x.dist != null).length, ic2 = [...new Set(P.flatMap((x) => x.tr).filter((x) => x.icloud).map((x) => x.id))].length;
-      return { symbol: "pin", titel: "Personen & Standort", satz: !P.length ? "Noch keine Personen gefunden. Lege sie in Home Assistant unter Einstellungen → Personen an." : `${home} von ${P.length} ${P.length === 1 ? "Person ist" : "Personen sind"} zu Hause.`, bilanz: [B("Personen", P.length, "im Haushalt"), B("Zu Hause", home, `von ${P.length}`, home ? "gut" : "info"), B("Unterwegs", aw, "mit Ortung"), B("iCloud", ic2, ic2 ? "Konten verbunden" : "noch keine Quelle")] };
+      return { symbol: "people", titel: "Personen & Standort", satz: !P.length ? "Noch keine Personen gefunden. Lege sie in Home Assistant unter Einstellungen → Personen an." : `${home} von ${P.length} ${P.length === 1 ? "Person ist" : "Personen sind"} zu Hause.`, bilanz: [B("Personen", P.length, "im Haushalt"), B("Zu Hause", home, `von ${P.length}`, home ? "gut" : "info"), B("Unterwegs", aw, "mit Ortung"), B("iCloud", ic2, ic2 ? "Konten verbunden" : "noch keine Quelle")] };
     }
     if (art === "lounge") {
       const s = this._spnS(), mx = this._lgMax();
-      return { symbol: "heart", titel: s.active ? "Sponsor-Lounge" : "Sponsor-Bereich", satz: !s.active ? "Was Sponsoren bekommen und wie du das Projekt unterstützen kannst." : mx ? "Sponsor Max: Vorabversionen, Labs für Sponsoren und das Max-Cockpit." : "Sponsor: Vorabversionen und Labs für Sponsoren.", bilanz: [] };
+      return { symbol: "heartGem", titel: s.active ? "Sponsor-Lounge" : "Sponsor-Bereich", satz: !s.active ? "Was Sponsoren bekommen und wie du das Projekt unterstützen kannst." : mx ? "Sponsor Max: Vorabversionen, Labs für Sponsoren und das Max-Cockpit." : "Sponsor: Vorabversionen und Labs für Sponsoren.", bilanz: [] };
     }
     return null;
   }

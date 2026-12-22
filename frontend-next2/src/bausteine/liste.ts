@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { define } from "../define";
-import { fokus, melde } from "./gemeinsam";
+import { SCHEIBE, fokus, melde } from "./gemeinsam";
 import "./symbol";
 
 /**
@@ -40,7 +40,7 @@ export class SwListe extends LitElement {
   static properties = { titel: { type: String } };
   declare titel: string;
   static styles = css`
-    :host { display: block; background: var(--sw-flaeche1); border: 1px solid var(--sw-linie); border-radius: var(--sw-rund-karte); padding: 12px 16px 4px; }
+    :host { display: block; ${SCHEIBE} border-radius: var(--sw-rund-karte); padding: 12px 16px 4px; }
     .e { font: var(--sw-schrift-etikett); letter-spacing: .12em; text-transform: uppercase; color: var(--sw-leise); margin: 2px 0 4px; }
     ::slotted(sw-zeile:not(:last-child)) { border-bottom: 1px solid var(--sw-linie); }
   `;

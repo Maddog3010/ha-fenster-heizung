@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { define } from "../define";
-import { fokus, melde } from "./gemeinsam";
+import { TASTE, BLATT, fokus, melde } from "./gemeinsam";
 
 const FOKUSSIERBAR = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -36,9 +36,9 @@ export class SwBlatt extends LitElement {
   static styles = [fokus, css`
     :host { position: fixed; inset: 0; z-index: 50; pointer-events: none; visibility: hidden; transition: visibility 0s linear var(--sw-zeit-normal); }
     :host([offen]) { pointer-events: auto; visibility: visible; transition: none; }
-    .hg { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity var(--sw-zeit-normal) var(--sw-zeit-kurve); }
+    .hg { position: absolute; inset: 0; background: rgba(34,24,16,.5); opacity: 0; transition: opacity var(--sw-zeit-normal) var(--sw-zeit-kurve); }
     :host([offen]) .hg { opacity: 1; }
-    .b { position: absolute; display: flex; flex-direction: column; background: var(--sw-flaeche1); color: var(--sw-text); box-shadow: var(--sw-schatten-ebene2);
+    .b { position: absolute; display: flex; flex-direction: column; ${BLATT} color: var(--sw-text);
       transition: transform var(--sw-zeit-normal) var(--sw-zeit-kurve); font: var(--sw-schrift-text); }
     .b.seite { top: 0; right: 0; bottom: 0; width: min(var(--breite), 100vw); border-left: 1px solid var(--sw-linie2); transform: translateX(100%); }
     .b.unten { left: 0; right: 0; bottom: 0; max-height: 88vh; border-radius: 26px 26px 0 0; border-top: 1px solid var(--sw-linie2); transform: translateY(100%); }
@@ -47,7 +47,7 @@ export class SwBlatt extends LitElement {
     .griff { width: 40px; height: 5px; border-radius: 3px; background: var(--sw-linie2); margin: 10px auto 2px; flex: none; touch-action: none; cursor: grab; }
     .k { display: flex; align-items: center; gap: 10px; padding: 16px 18px 12px; }
     .k b { flex: 1; font: var(--sw-schrift-abschnitt); }
-    .x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--sw-linie2); background: none; color: var(--sw-text); font-size: 18px; cursor: pointer; }
+    .x { width: 36px; height: 36px; border-radius: 50%; ${TASTE} font-size: 18px; cursor: pointer; }
     .i { flex: 1; overflow: auto; padding: 0 18px 18px; overscroll-behavior: contain; }
     .f:empty { display: none; }
     .b:focus { outline: none; }

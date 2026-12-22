@@ -4,6 +4,15 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N13a – Glas-Grundlage (2027.1.1n4)
+- Werte in `tokens.ts` (`--sw-glas-…`, `--sw-blatt`, `--sw-fuell-…` für Flächen in Diagrammen); Scheibe, Taste, Haupttaste, Mulde und Blatt in `bausteine/gemeinsam.ts`; Zuordnung für die bisherigen Klassen in `03zz-stile-glas.js` (steht am Ende der Stile).
+- `12cy4-n2-glas.js`: Zimmer (vier WebP, dazu zwei Häuser ohne Solar, zusammen unter 220 KB, erst nach dem Start), Haus im Kopf, Durchsicht je Gerät. Automatik: wenig Speicher, schwaches Android oder Ruckeln beim ersten Scrollen führen zu dichten Karten.
+- `_gxLib` neu: ein Zeichenweg für alle 107 Symbole (Form, Milchglas, Zeichen) mit Zuständen aus, Alarm, Füllstand; panel.js etwa 10 KB kleiner. Unter 24 px ohne Weichzeichner.
+- Schrift in Leuchtfarben läuft im Hellen über `--t-…`; fest eingetragene Farben am Element werden mit abgedeckt.
+- `position:fixed` in Karten: Karten mit Garten-Werkzeugleiste und Vollbild verzichten auf den Weichzeichner, sonst säße die Leiste an der Karte fest.
+- Tests: `test_next2_glas.py`, Kontrast-Messung `tests/ui/kontrast.py` über 26 Seiten hell und dunkel, Referenzbilder erneuert. `frontend-src/kern_neu.sh` misst die Start-Liste neu, ohne Handeinträge zu verlieren.
+- Startzeit: abwechselnd gemessen rund 20 ms mehr am Rechner, 7–15 % bei vierfach gedrosseltem Prozessor. Aufgabe für N14.
+
 ### N8 – Einstellen in Sätzen (2027.1.1n4)
 - `kern/saetze_logic.py` beschreibt je Modul die Sätze (Text und Felder mit Pfad in den Einstellungen), Vorlagen, Prüfungen und Folgen; `kern/saetze.py` liest, speichert mit Konfliktprüfung und merkt sich Änderungen für „Rückgängig“ und „Regeln“.
 - `kern/profil.py`: Ein Haus-Profil liegt über den Einstellungen und schreibt nie in sie. Module fragen es beim Rechnen (`ww()`, `ev()`, `heiz_delta()`, `gast_wie()`).

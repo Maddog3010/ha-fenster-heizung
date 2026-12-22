@@ -84,7 +84,7 @@
     const x3 = [
       ["x", li("Hausfluss (Modul 19)", sw("labtog", this._mdState().on.ef === true, "Hausfluss", "ef"))],
       ["xr", li("Vorabversionen zuerst", sw("spnearly", P.early, "Vorabversionen"))],
-      ["lk", li("Farbverlauf im Kopf", seg("spngrad", P.grad, [["none", "Aus"], ["meer", "Meer"], ["abend", "Abend"]]))],
+      ["lk", li("Farbton des Zimmers", seg("spngrad", P.grad, [["none", "Aus"], ["meer", "Meer"], ["abend", "Abend"]]))],
       ["lk", li("Uhr-Stil im Ruhemodus", seg("spnclk", P.clock, [["standard", "Std."], ["duenn", "Dünn"], ["kraeftig", "Kräftig"], ["digital", "Digital"]]))],
       ["x", mx ? li(`Morgen-Briefing <span class="lggd">★</span>`, sw("lgxbon1", !!bc.on, "Morgen-Briefing", "", !B || !B.cfg)) : ""],
       ["xr", li("Energie-Coach", sw("lgxcoach", P.coach !== false, "Energie-Coach")) + li("Monatsbericht", sw("lgxreport", P.report !== false, "Monatsbericht"))],
