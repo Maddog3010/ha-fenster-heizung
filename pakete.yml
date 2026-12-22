@@ -25,7 +25,7 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-20
+stand: 2026-12-22
 seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüft; d9b76aa = Abzweig von next2 (next 2026.12.3n51): auf next2 zählen nur eigene Commits
 main: 2026.12.2
 beta: 2026.12.3b1
@@ -2797,3 +2797,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt fehlt in der Vorabversion der Hotfix 2026.12.2.7 aus der stabilen Version."
+  - id: n2-handy
+    name: "next2 N6.7c – Handy: „Fertig“ beim Anpassen, Suche unter der Statusleiste, Modul wechseln über den Titel"
+    art: korrektur
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n3]
+    commits:
+      next2: ["a2b46b37"]
+    braucht: [n2-ruhig]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt fehlt am iPhone der Knopf „Fertig“, das Suchfeld liegt unter der Statusleiste, und aus einem Modul führt kein direkter Weg in ein anderes."
