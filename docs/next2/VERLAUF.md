@@ -4,6 +4,14 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N11 – Ergebnisse (2027.1.1n4)
+- `melden.py` (`empfaenger`, `senden`) ist der einzige Weg für Handy-Meldungen der Module; dahinter `kern/meldestelle.py` mit den Regeln aus `kern/meldung_logic.py`. Fehlt der Kern, geht die Meldung direkt raus. Ausgenommen: Support, Sponsor-Ablauf, Adventskalender, Geräte-Diagnose, NFC-Rückmeldung.
+- Die Module entscheiden weiter, ob sie melden und an wen. Gespeichert werden nur Ausnahmen je Art und Handy. Der letzte Empfänger eines Alarms lässt sich nicht abschalten.
+- `kern/ergebnisse.py` zählt je Stunde Kosten zum damaligen Preis und die Komfort-Note, der Hausplan meldet die Ersparnis je Block (`hausplan_logic.ersparnis`). Alles Übrige kommt aus dem Energiebuch.
+- Vergleich mit dem Vorjahr nur bei mindestens 80 % gemessener Tage, sonst mit dem Vormonat; laufende Monate vergleichen gleiche Tage.
+- Oberfläche `12cj3-n2-bericht.js` (Seite `be`), Einstellungen › Mitteilungen, Karte „Ziele“ und Ruhezeit-Frage auf „Heute“, Tipps auf den Seiten von Modul 1, 3 und 4.
+- Tests: `test_next2_ergebnisse.py`, `tests/ha/test_ergebnisse_echt.py`.
+
 ### N10 – Hausplan (2027.1.1n4)
 - `kern/hausplan_logic.py` (rein, ohne Home Assistant) rechnet in 96 Viertelstunden: Jedes Gerät bekommt nach der eingestellten Reihenfolge die Zeit, in der sein Strom am wenigsten kostet. Feste Regeln, keine KI. Ergebnis sind Blöcke mit Grund, dazu Kosten mit und ohne Plan.
 - `kern/hausplan.py` sammelt die Werte, rechnet alle 15 Minuten und sofort, wenn das Auto angesteckt wird, jemand kommt oder die Prognose stark abweicht. Er schaltet nie selbst ein Relais: Modul 1, 2 und 8 fragen `heiz_delta()`, `ww()` und `auto()` und behalten alle Schutzregeln. Nur Geräte mit hinterlegtem Fernstart drückt er selbst, höchstens einmal am Tag und nur wenn bereit.

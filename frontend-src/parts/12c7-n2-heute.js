@@ -9,7 +9,7 @@
   }
   _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
-    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["wartet", "hinweise", "schnell", "woche"], aus: [] };
+    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["wartet", "hinweise", "schnell", "ziele", "woche"], aus: [] };
     let c = null; try { c = JSON.parse(swLS.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
     if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
     const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
@@ -57,7 +57,8 @@
       entschieden: () => { const h = this._n2PeKarte(); return h || edit ? karte("entschieden", "Heute entschieden", h || `<div class="n2leer">Heute hat das Haus noch nichts von selbst geschaltet.</div>`, h ? `<span class="rt"><button data-act="n2pev" data-k="">Alle ›</button></span>` : "") : ""; },
       unten: () => karte("unten", "Räume · Läuft gerade", `<div class="n2two"><section class="card n2k"><h2>Räume</h2>${this._n2HRaeume()}</section><section class="card n2k"><h2>Läuft gerade</h2>${this._n2HLaeuft(P0, list)}</section></div>`),
       hinweise: () => karte("hinweise", "Hinweise", this._hzZentrale(this._hzHints())),
-      wartet: () => { const D = this._pnStand(), h = D && D.bereit && !D.stopp ? this._pnWartet(D) : ""; return h || edit ? karte("wartet", "Wartet auf dein Ja", h || `<div class="n2leer">Gerade wartet kein Vorschlag aus dem Plan.</div>`) : ""; },
+      wartet: () => { const D = this._pnStand(), h = this._meFrage() + (D && D.bereit && !D.stopp ? this._pnWartet(D) : ""); return h || edit ? karte("wartet", "Wartet auf dein Ja", h || `<div class="n2leer">Gerade wartet kein Vorschlag aus dem Plan.</div>`) : ""; },
+      ziele: () => { const h = this._beHeute(); return h || edit ? karte("ziele", "Ziele", h || `<div class="n2leer">Hier stehen deine Monatsziele, sobald du eins anlegst.</div>`, h ? `<span class="rt"><button data-act="n2bego" data-k="z">Alle ›</button></span>` : "") : ""; },
       schnell: () => karte("schnell", "Schnellaktionen", this._n2HSchnell()),
       woche: () => karte("woche", "Diese Woche", this._n2HWoche()),
     };

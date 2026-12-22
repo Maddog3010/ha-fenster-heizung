@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.fenster_heizung.modul_basis import ModulFehler, FestesModul
 from custom_components.fenster_heizung.const import DOMAIN, PANEL_URL
+from custom_components.fenster_heizung.melden import empfaenger, senden
 
 from . import logic as L
 
@@ -1156,14 +1157,13 @@ class Modul(FestesModul):
 
     # ---- v0.5 Erinnerungen: Stichtag, Mindestbestand
     async def _push(self, title: str, msg: str, url: str, key: str) -> int:
-        to = self.data["opts"]["notify"]
         n = 0
-        for svc in to:
+        for svc in empfaenger(self.hass, "wartung", self.data["opts"]["notify"]):
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await self.hass.services.async_call("notify", name, {"title": title, "message": msg, "data": {"tag": f"fh_abr_{key}", "url": url, "clickAction": url}}, blocking=False)
+                await senden(self.hass, svc, {"title": title, "message": msg, "data": {"tag": f"fh_abr_{key}", "url": url, "clickAction": url}}, "wartung", sofort=key.startswith("nfc_"))
                 n += 1
             except Exception:  # noqa: BLE001
                 self.core.log("warn", f"Meldung an {svc} fehlgeschlagen")

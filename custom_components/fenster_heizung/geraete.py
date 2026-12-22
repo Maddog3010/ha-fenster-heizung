@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
@@ -317,12 +318,10 @@ class GeraeteManager:
         data = {"device": dev["name"], "id": did, "kwh": round(kwh, 3), "cost": round(run["cost"], 2), "saved": round(run["saved"], 2), "share": round(share)}
         self.hass.bus.async_fire("geraetestrom_run_finished", data)
         msg = f"{kwh:.2f} kWh · {run['cost']:.2f} € · {share:.0f} % eigener Strom (gespart: {run['saved']:.2f} €)".replace(".", ",")
-        for svc in self._cfg().get("notify", []):
+        for svc in empfaenger(self.hass, "geraet", self._cfg().get("notify", [])):
             domain, name = svc.split(".", 1)
             if self.hass.services.has_service(domain, name):
-                self.hass.async_create_task(
-                    self.hass.services.async_call(domain, name, {"title": f"{dev['name']} fertig", "message": msg})
-                )
+                self.hass.async_create_task(senden(self.hass, svc, {"title": f"{dev['name']} fertig", "message": msg}, "geraet"))
 
     # ---- v1.2: Stundenprognose (Forecast.Solar oder Sensor aus Modul 16) für die beste Startzeit
     async def _load_forecast(self) -> None:
@@ -395,10 +394,10 @@ class GeraeteManager:
             b = self._best(dev)
             msg = "Jetzt ist eine gute Zeit zum Starten" + (f" – etwa {b['pct']:.0f} % Solar erwartet." if b else ".")
             self.hass.bus.async_fire("geraetestrom_reminder", {"device": dev["name"], "id": did})
-            for svc in self._cfg().get("notify", []):
+            for svc in empfaenger(self.hass, "geraet", self._cfg().get("notify", [])):
                 domain, name = svc.split(".", 1)
                 if self.hass.services.has_service(domain, name):
-                    self.hass.async_create_task(self.hass.services.async_call(domain, name, {"title": f"{dev['name']}: jetzt starten", "message": msg}))
+                    self.hass.async_create_task(senden(self.hass, svc, {"title": f"{dev['name']}: jetzt starten", "message": msg}, "geraet", sofort=True))   # selbst bestellt
 
         self._rem_unsub[did] = async_track_point_in_utc_time(self.hass, _fire, dt_util.utc_from_timestamp(ts))
 

@@ -57,6 +57,7 @@
     const s = this._mdState(), home = this._hzOn() ? [{ ...MOD_HOME, tag: this._hzGreet() }] : [];
     const rest = [MODS[0], ...(s.on.ww ? [MODS[1]] : []), ...(this._enOn() ? [MODS[2]] : []), ...(s.on.gs !== false ? [MODS[3]] : []), ...MODS.filter((m) => m.beta && s.on[m.id] === true && (!m.sponsor || this._spnS().active))];
     rest.push(MOD_PN);   /* next2 N10: Hausplan */
+    rest.push(MOD_BE);   /* next2 N11: Bericht, Ziele, Mitteilungen */
     rest.push(MOD_RA);   /* next2 N9: Räume */
     if (s.on.mk === true && ((this._tmOn && this._tmOn()) || (this._n2MkAn && this._n2MkAn()))) rest.push(MOD_MK);   /* Modul 23 · Musik: nur im Tablet-Modus */
     rest.sort((a, b) => a.n - b.n);
@@ -133,6 +134,7 @@
       ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
       ["pf", "schedule", "Haus-Profile", "Sparen, Urlaub, Gäste", this._n2PfD && this._n2PfD.aktiv ? `<em class="sxc ok">${esc(this.constructor.N2PF[this._n2PfD.aktiv][1])}</em>` : "", "Allgemein", "#34d399"],
       ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
+      ["me", "bell", "Mitteilungen", "Ruhezeit und wer was bekommt", this._meD && this._meD.ruhe.an ? `<em class="sxc ok">Ruhe</em>` : "", "Allgemein", "#60a5fa"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
@@ -160,7 +162,7 @@
           ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`;
       },
       hs: () => this._hsPage(row, card, lv),
-      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card),
+      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card), me: () => this._n2MeSeite(card),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
       lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,

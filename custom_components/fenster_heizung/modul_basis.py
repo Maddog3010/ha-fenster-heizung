@@ -15,6 +15,7 @@ from homeassistant.helpers.event import async_track_state_change_event, async_tr
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 from .diag import diag_log
 
 _LOGGER = logging.getLogger(__name__)
@@ -111,12 +112,12 @@ class ModulKern:
     # ---- Meldungen, Protokoll
     async def notify(self, title: str, message: str, to: list[str]) -> int:
         n = 0
-        for svc in to:
+        for svc in empfaenger(self.hass, "geraet", to):
             dom, _, name = svc.partition(".")
             if dom != "notify" or not name or not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await self.hass.services.async_call("notify", name, {"title": title, "message": message}, blocking=False)
+                await senden(self.hass, svc, {"title": title, "message": message}, "geraet")
                 n += 1
             except Exception:  # noqa: BLE001
                 diag_log(self.hass, "warn", f"Modul {self.meta.get('n')}: Meldung an {svc} fehlgeschlagen")

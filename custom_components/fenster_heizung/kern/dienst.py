@@ -75,6 +75,15 @@ class KernDienst:
             self.hausplan = HausplanDienst(hass)
         except Exception:  # noqa: BLE001 - ohne Plan laufen alle Module wie eingestellt
             _LOGGER.warning("Hausplan nicht verfügbar", exc_info=True)
+        self.meldungen: Any = None   # next2 N11: eine Stelle für alle Handy-Meldungen (kern/meldestelle.py)
+        self.ergebnisse: Any = None   # next2 N11: Bericht und Ziele (kern/ergebnisse.py)
+        try:
+            from .ergebnisse import ErgebnisDienst  # noqa: PLC0415
+            from .meldestelle import MeldestelleDienst  # noqa: PLC0415
+
+            self.meldungen, self.ergebnisse = MeldestelleDienst(hass), ErgebnisDienst(hass)
+        except Exception:  # noqa: BLE001 - dann melden die Module direkt
+            _LOGGER.warning("Meldestelle und Bericht nicht verfügbar", exc_info=True)
         self._unsubs: list[Any] = []
         self._eingebaut()
 
@@ -85,7 +94,7 @@ class KernDienst:
                 await self.protokoll.async_start()
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
-        for d in (self.saetze, self.profil, self.raeume, self.hausplan):
+        for d in (self.meldungen, self.saetze, self.profil, self.raeume, self.hausplan, self.ergebnisse):
             if d is not None:
                 try:
                     await d.async_start()
@@ -95,6 +104,9 @@ class KernDienst:
             self.profil.anmelden()
 
     def async_stop(self) -> None:
+        for d in (self.meldungen, self.ergebnisse):
+            if d is not None:
+                d.async_stop()
         if self.hausplan is not None:
             self.hausplan.async_stop()
         if self.raeume is not None:
@@ -107,6 +119,9 @@ class KernDienst:
 
     async def hausplan_stand(self) -> dict[str, Any]:
         return self.hausplan.stand() if self.hausplan is not None else {}
+
+    async def meldungen_stand(self) -> dict[str, Any]:
+        return self.meldungen.stand() if self.meldungen is not None else {}
 
     async def raeume_stand(self) -> dict[str, Any]:
         return await self.raeume.stand() if self.raeume is not None and self.raeume.bereit else {}

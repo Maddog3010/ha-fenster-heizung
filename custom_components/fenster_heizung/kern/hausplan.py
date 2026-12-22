@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 from ..const import DOMAIN
 from . import hausplan_logic as H
 from .abo_logic import signal
+from ..melden import empfaenger, senden
 from .protokoll import protokoll, rueckweg
 
 _LOGGER = logging.getLogger(__name__)
@@ -419,11 +420,21 @@ class HausplanDienst:
                 continue
             else:
                 self._eintrag(b)
+                self._ersparnis(b)
             self.getan[k] = b["e"]
             self._speichern()
         if neu or weg:
             await self._anstossen({*neu, *weg})
             self._melden()
+
+    def _ersparnis(self, b: dict[str, Any]) -> None:
+        """Für den Monatsbericht: was die gleiche Menge Strom „wie gewohnt“ gekostet hätte, minus was der Block kostet."""
+        er = getattr(self._mgr("kern"), "ergebnisse", None)
+        try:
+            if er is not None and er.bereit:
+                er.gespart(H.ersparnis(self.ein, self.plan.get("ohne") or [], b))
+        except Exception:  # noqa: BLE001 - nur für den Bericht
+            _LOGGER.debug("Hausplan: Ersparnis nicht berechnet", exc_info=True)
 
     async def _anstossen(self, zeilen: set[str]) -> None:
         """Module neu rechnen lassen; sie fragen dabei ww(), auto() und heiz_delta()."""
@@ -525,9 +536,9 @@ class HausplanDienst:
         return [x for x in L if self.hass.services.has_service(*x.split(".", 1))]
 
     async def _senden(self, titel: str, text: str, tag: str, knoepfe: list[dict[str, str]] | None = None) -> None:
-        for svc in self._empfaenger():
+        for svc in empfaenger(self.hass, "plan", self._empfaenger()):
             try:
-                await self.hass.services.async_call(*svc.split(".", 1), {"title": titel, "message": text, "data": {"tag": tag, **({"actions": knoepfe} if knoepfe else {})}}, blocking=False)
+                await senden(self.hass, svc, {"title": titel, "message": text, "data": {"tag": tag, **({"actions": knoepfe} if knoepfe else {})}}, "plan", bis=time.time() + 3600)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Hausplan: Meldung über %s fehlgeschlagen: %s", svc, err)
 

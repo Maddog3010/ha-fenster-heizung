@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.fenster_heizung.backup import SafeStore
 from custom_components.fenster_heizung.const import DOMAIN
+from custom_components.fenster_heizung.melden import empfaenger, senden
 from custom_components.fenster_heizung.diag import diag_log
 
 _LOGGER = logging.getLogger(__name__)
@@ -808,7 +809,7 @@ class MuellManager:
 
     async def _send_push(self, title: str, msg: str, buttons: list[tuple[str, str]] | None = None, to: list[str] | None = None) -> int:
         sent = 0
-        for svc in (to if to else self.cfg["push"]["to"]):
+        for svc in to or empfaenger(self.hass, "muell", self.cfg["push"]["to"]):
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
@@ -819,7 +820,7 @@ class MuellManager:
                 if buttons and self.cfg["push"].get("btn", True):
                     data["data"]["actions"] = [{"action": a, "title": t} for a, t in buttons]
             try:
-                await self.hass.services.async_call("notify", name, data, blocking=False)
+                await senden(self.hass, svc, data, "muell")
                 sent += 1
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Müllabfuhr: Meldung %s: %s", svc, err)

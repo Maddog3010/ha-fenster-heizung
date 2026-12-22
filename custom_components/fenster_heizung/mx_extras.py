@@ -32,6 +32,7 @@ from homeassistant.util import dt as dt_util
 from . import mx_logic as L
 from .backup import SafeStore
 from .const import CONF_HUMIDITY, CONF_ROOM_AREA, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN
+from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -594,11 +595,11 @@ class MxExtrasManager:
         bm = self.hass.data.get(DOMAIN, {}).get("briefing")
         svcs = list(((bm.cfg if bm is not None else {}) or {}).get("notify") or [])
         n = 0
-        for svc in svcs:
+        for svc in empfaenger(self.hass, "tipps", svcs):
             domain, name = svc.split(".", 1)
             if self.hass.services.has_service(domain, name):
                 try:
-                    await self.hass.services.async_call(domain, name, {"title": title, "message": text}, blocking=False)
+                    await senden(self.hass, svc, {"title": title, "message": text}, "tipps")
                     n += 1
                 except Exception:  # noqa: BLE001
                     _LOGGER.debug("Max-Extras: Push über %s fehlgeschlagen", svc, exc_info=True)

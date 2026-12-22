@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste, soc_jetzt
 from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
@@ -1487,12 +1488,12 @@ class WallboxManager:
         n = self.cfg["notify"]
         if not n.get(kind):
             return
-        for svc in n["to"]:
+        for svc in empfaenger(self.hass, "auto", n["to"]):
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await self.hass.services.async_call("notify", name, {"title": title, "message": msg}, blocking=False)
+                await senden(self.hass, svc, {"title": title, "message": msg}, "auto", sofort=kind == "plan")   # Abfahrt in Gefahr: nicht bis morgens warten
             except Exception as err:  # Dienst fehlerhaft: nie die Regelung stören
                 _LOGGER.debug("Benachrichtigung %s: %s", svc, err)
 

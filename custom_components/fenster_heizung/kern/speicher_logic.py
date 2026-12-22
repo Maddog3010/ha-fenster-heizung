@@ -34,6 +34,8 @@ KATALOG: dict[str, tuple[str, str]] = {
     "fernschalter": (EINFACH, "Fernschalter: zuletzt bekannter Stand der abgeschalteten Funktionen, vom Server nachladbar"),
     "verlauf": (EINFACH, "Entscheidungs-Protokoll, ändert sich ständig"),
     "saetze": (EINFACH, "Verlauf der Änderungen in Sätzen und „Immer so“ (N8); die Einstellungen selbst liegen bei den Modulen"),
+    "meldestelle": (EINFACH, "Meldestelle: Ruhezeit, wer was bekommt, Verlauf der Mitteilungen (N11)"),
+    "ergebnisse": (EINFACH, "Ziele und Tageswerte für den Bericht: Komfort-Note, Hausplan (N11)"),
     "hausplan": (EINFACH, "Hausplan: Freigaben, Zusagen, begonnene Blöcke (N10)"),
     "profil": (EINFACH, "Haus-Profil: gewähltes Profil, Ende, Automatik (N8)"),
     "protokoll": (EINFACH, "Entscheidungen der Module mit Grund (30 Tage, höchstens 2.000)"),

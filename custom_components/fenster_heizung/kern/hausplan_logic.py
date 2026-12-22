@@ -291,6 +291,17 @@ def bilanz(ein: dict[str, Any], B: list[dict[str, Any]], ohne: list[dict[str, An
     return {"mit": m["eur"], "ohne": o["eur"], "spar": [round(d[0], 2), round(d[2], 2)], "sonne": m["sonne"], "sonne_ohne": o["sonne"]}
 
 
+def ersparnis(ein: dict[str, Any], ohne: list[dict[str, Any]], b: dict[str, Any]) -> float:
+    """Euro, die dieser eine Block gegenüber „wie gewohnt“ spart: derselbe Strom einmal zur gewohnten Zeit, einmal im Block."""
+    eigene, rest = [x for x in ohne if x["zeile"] == b["zeile"]], [(x["s"], x["e"], x["kwh"]) for x in ohne if x["zeile"] not in (b["zeile"], "akku")]
+    kwh = sum(x["kwh"] for x in eigene)
+    if kwh <= 0:
+        return 0.0
+    f = min(1.0, b["kwh"] / kwh)
+    alt = simulieren(ein, [*rest, *((x["s"], x["e"], x["kwh"] * f) for x in eigene)])["eur"]
+    return max(0.0, round(alt - simulieren(ein, [*rest, (b["s"], b["e"], kwh * f)])["eur"], 2))
+
+
 def warum(ein: dict[str, Any], b: dict[str, Any], R: _Rechner) -> dict[str, Any]:
     """Satz und Gründe für „Warum?“ zu einem Block."""
     schnitt, z = sum(r["ct"] for r in R.R) / N, b["zeile"]

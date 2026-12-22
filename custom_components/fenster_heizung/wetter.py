@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 from .speicher import soc_jetzt
 
 _LOGGER = logging.getLogger(__name__)
@@ -929,7 +930,7 @@ class WetterManager:
         return [n for n in namen if n in zeigt]
 
     # ---- Meldungen und Aktionen
-    async def _notify(self, kind: str, title: str, msg: str, gap_key: str = "", lv: int = 0, buttons: bool = False) -> int:
+    async def _notify(self, kind: str, title: str, msg: str, gap_key: str = "", lv: int = 0, buttons: bool = False, themen: list[str] | None = None) -> int:
         n = self.cfg["notify"]
         if kind and not n.get(kind):
             return 0
@@ -938,13 +939,14 @@ class WetterManager:
                 return 0
             self._notes[gap_key] = time.time()
         sent = 0
-        for svc in n["to"]:
+        for svc in empfaenger(self.hass, "wetter", n["to"]):
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
                 data = notify_data(svc, buttons and n["buttons"], n["critical"] and lv >= 3, any(x["ent"].startswith("cover.") for x in self.cfg["acts"]))
-                await self.hass.services.async_call("notify", name, {"title": title, "message": msg, **({"data": data} if data else {})}, blocking=False)
+                sofort = not kind or lv >= 3 or gap_key.startswith("off") or "frost" in title.lower()   # Unwetter, amtliche Warnungen, Fenster bei Regen: auch nachts
+                await senden(self.hass, svc, {"title": title, "message": msg, **({"data": data} if data else {})}, "wetter", sofort=sofort, themen=themen)
                 sent += 1
             except Exception as err:  # Dienst fehlerhaft: nie die Regelung stören
                 _LOGGER.debug("Benachrichtigung %s: %s", svc, err)
@@ -1102,7 +1104,7 @@ class WetterManager:
         if names:
             txt = ", ".join(names)
             self._add(f"Fenster-Erinnerung (Regen beginnt): {txt}.", "win")
-            await self._notify("", "Es regnet: Fenster offen", f"Es fängt an zu regnen. Noch offen: {txt}.", "wet_win", 1, False)
+            await self._notify("", "Es regnet: Fenster offen", f"Es fängt an zu regnen. Noch offen: {txt}.", "wet_win", 1, False, [f"fenster:{n}" for n in names])
 
     async def _windows(self, key: str) -> None:
         w = self.cfg["win"]
@@ -1122,7 +1124,7 @@ class WetterManager:
         seite = self.wind_seite(names) if key in ("storm", "rain") else []
         zu = f" Der Wind steht auf {' und '.join(seite)}: dort zuerst schließen." if seite and len(names) > 1 else " Der Wind steht genau auf dieses Fenster." if seite else ""
         self._add(f"Fenster-Erinnerung ({NAMES[key]}): {txt}.{zu}", "win")
-        await self._notify("", f"{NAMES[key]}: Fenster offen", f"Bei {NAMES[key]} ist noch offen: {txt}.{zu}", "", self.st[key]["lv"], True)
+        await self._notify("", f"{NAMES[key]}: Fenster offen", f"Bei {NAMES[key]} ist noch offen: {txt}.{zu}", "", self.st[key]["lv"], True, [f"fenster:{n}" for n in names])
 
     # ---- Hauptschleife
     async def async_config_changed(self) -> None:

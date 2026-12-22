@@ -32,6 +32,14 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Plan · Vorschläge aufs Handy:** Auf Wunsch höchstens drei am Tag und nie nachts.
 - **Warum? · Elektroheizer und Luftentfeuchter:** Auch sie nennen jetzt den Grund und lassen sich zurücknehmen.
 
+- **Bericht:** Eine neue Seite sagt in einem Satz, wie der Monat war, zum Beispiel „26 € weniger als im November 2025“. Dazu Stromkosten, Sonnenanteil, Komfort-Note, die Ersparnis durch den Plan und die letzten 12 Monate.
+- **Bericht · Ziele (Sponsoren):** Setze dir ein Ziel für Sonnenanteil, Autarkie, Stromkosten oder Komfort-Note. Den Vorschlag gibt es aus deinen Werten, die Hochrechnung steht auch auf der Startseite.
+- **Bericht · Vorjahr und PDF (Sponsoren):** Der Bericht vergleicht mit dem Vorjahr und lässt sich drucken.
+- **Einstellungen · Mitteilungen:** Alle Module melden jetzt über eine Stelle. Du legst fest, welches Handy welche Meldung bekommt. Dieselbe Meldung kommt nicht mehr doppelt, auch nicht zum selben Fenster aus zwei Modulen.
+- **Ruhezeit:** Nachts wartet alles bis zum Morgen und kommt dann gesammelt. Alarm, Frost und Unwetter kommen immer sofort.
+- **Verlauf der Mitteilungen:** Unter Bericht › Mitteilungen steht, was in den letzten 14 Tagen aufs Handy ging.
+- **Tipps auf der Modulseite (Sponsoren):** Der Energie-Coach zeigt seinen Tipp dort, wo er hingehört.
+
 - **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
 - **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
 - **Startseite · Haus nach Wetter:** Im Kopf steht ein 3D-Haus. Es zeigt Tag und Abend und das Wetter vor deiner Tür: klar, bewölkt, Regen, Gewitter, Schnee, Wind oder Nebel. Solarmodule hat es nur, wenn eine Solaranlage eingerichtet ist. Mit „Lebendig“ (Profil › Ruhiger Modus) bewegen sich Regen, Schnee und Blätter.
@@ -66,6 +74,8 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - Tablet-Modus, Raumbilder und Diagramme bekommen den vollen Glas-Look in einem späteren Schritt.
 - Beim Update ändert sich kein eingestellter Wert. Vorlagen und Profile ändern nie Legionellenschutz, Verbrühschutz, § 14a, Hausanschluss-Schutz oder Melder.
 - Haus-Profile und Sätze ändern nur Administratoren.
+- Nach dem Update bekommt niemand neue Meldungen. Die Ruhezeit ist aus, bis du die Frage auf der Startseite mit „Ja“ beantwortest. Neue Installationen starten mit Ruhe von 22:00 bis 6:30 Uhr.
+- Komfort-Note und Ersparnis im Bericht werden erst ab diesem Update gesammelt. Für ältere Tage rechnet der Bericht mit dem heutigen Strompreis.
 - Den Akku zeigt der Plan nur an. Geschaltet wird er weiter von deinen bisherigen Automationen.
 - Die Ersparnis im Plan ist eine Schätzung und hängt von der Solar-Prognose ab.
 - Die Zirkulationspumpe steht noch nicht im Protokoll.

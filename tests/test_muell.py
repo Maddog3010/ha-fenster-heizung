@@ -86,6 +86,11 @@ def _load():
     _stub("custom_components.fenster_heizung.backup", SafeStore=_Store)
     _stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung")
     _stub("custom_components.fenster_heizung.diag", diag_log=lambda h, lvl, msg, **k: LOG.append(msg))
+
+    async def _senden(hass, svc, data, art, **_k):
+        await hass.services.async_call(*svc.split(".", 1), data, blocking=False)
+        return True
+    _stub("custom_components.fenster_heizung.melden", empfaenger=lambda h, art, ziele: list(ziele or []), senden=_senden)
     spec = importlib.util.spec_from_file_location("muell_manager", P)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

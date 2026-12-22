@@ -113,6 +113,12 @@
     if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
     return false;
   }
+  /* ---------- Bericht (next2 N11): Satz, vier Ergebnisse, Ziele ---------- */
+  _tm2Be() {
+    const D = this._beJetzt(); if (!D) return this._tm2None("report", "Der Bericht wird gerechnet …"); const s = D.b.s;
+    const k = (t, w, u) => `<div><small>${t}</small><b>${w}</b><small>${esc(u || "")}</small></div>`, z = D.sponsor ? D.ziele.filter((x) => x.ym === D.jetzt).slice(0, 3) : [];
+    return `<div class="tm2be"><section class="card behero"><small>${esc(D.b.name)}</small><h2>${esc(D.b.satz)}</h2></section><div class="k">${k("Strom", s.kosten == null ? "–" : `${this._beEur(s.kosten)} €`, `${num(s.use || 0, 0)} kWh`)}${k("Sonnenanteil", s.sonne == null ? "–" : `${num(s.sonne, 0)} %`, `${num(s.gen || 0, 0)} kWh erzeugt`)}${k("Komfort-Note", s.note == null ? "–" : num(s.note, 1), "1 ist sehr gut")}${k("Durch den Plan", s.spartage ? `${this._beEur(s.spar)} €` : "–", "geschätzt")}</div>${z.length ? `<section class="card">${z.map((x) => this._beZeile(x)).join("")}</section>` : ""}</div>`;
+  }
   /* ---------- Hausplan (next2 N10): Zeitachse, Kosten, Not-Aus ---------- */
   _tm2Pn() {
     const D = this._pnStand(); if (!D || !D.bereit) return this._tm2None("schedule", "Der Plan wird gerechnet …");

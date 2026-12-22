@@ -3,7 +3,7 @@
      Datenquelle (Langzeitstatistik, Haus-Energiebuch, Preise) zusammengestellt. Zeitraum, Blättern und Einstellungen laufen
      über die bekannten Aktionen (enrange, enoff, mdst) – so gibt es eine Wahrheit. „Wie bisher“ entfällt mit next2. */
   _n2EnAn() { return !!(globalThis.swNext2 && customElements.get("sw-energie")); }
-  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `<sw-energie data-kk="n2en"></sw-energie>`; }
+  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `${this._n2Tipp("en")}<sw-energie data-kk="n2en"></sw-energie>`; }
   _n2EnNach() {
     const sr = this.shadowRoot; if (!sr || !this._n2EnD) return;
     const ids = this._mdList().map((m) => m.id);
@@ -18,7 +18,7 @@
       try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
       if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
       if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
-      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
+      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", be: "Bericht", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
       verbunden.push({ modul: id, symbol, titel: KURZ[id] || m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
     });
     return verbunden;

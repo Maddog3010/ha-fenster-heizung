@@ -3974,6 +3974,18 @@ CSS_HAUSPLAN = `
 .pnsw{display:flex;align-items:center;gap:12px;font:500 14px/1.4 var(--sw-schrift-familie)}.pnto{display:grid;gap:4px;margin-top:10px;font:500 14px var(--sw-schrift-familie)}.pnto label{display:flex;align-items:center;gap:10px;min-height:40px}.pnto input{width:20px;height:20px}
 @media(max-width:620px){.pnst{width:100%}.pnst button{flex:1;padding:0 6px;text-align:center;justify-content:center}.pnkopf{flex-wrap:nowrap}.pnkopf .pillbtn{width:auto;flex:none}}
 `;
+CSS_BERICHT = `
+#main .card.behero.behero{background:linear-gradient(120deg,#0b4f49,#0f766e 60%,#14857a)!important;border-color:transparent!important}.behero small{font:600 12.5px var(--sw-schrift-familie);color:#d5f2ec}.behero h2{margin:4px 0 6px;font:700 22px/1.3 var(--sw-schrift-familie);color:#fff}.behero p{margin:0;font:500 13.5px var(--sw-schrift-familie);color:#d5f2ec}
+.n2be>div>.card{margin-bottom:16px}
+.bewahl select{width:100%;margin-bottom:8px}.bewahl select,.besatz select,.besatz input{min-height:40px;border-radius:10px;border:1px solid var(--sw-linie2);background:color-mix(in srgb,var(--sw-akzent) 14%,var(--sw-blatt));color:var(--sw-text);font:600 15px var(--sw-schrift-familie);padding:0 10px;box-sizing:border-box}.besatz{margin:8px 0;font:500 16px/2.7 var(--sw-schrift-familie);color:var(--sw-text)}.besatz input{width:92px}
+.bez{padding:9px 0;flex:1;min-width:0}.bez .k{display:flex;justify-content:space-between;gap:12px;font:600 14.5px/1.35 var(--sw-schrift-familie);color:var(--sw-text)}.bez .k em{font-style:normal;font-variant-numeric:tabular-nums}.bez .b{height:12px;margin:7px 0 6px;border-radius:99px;background:var(--sw-glas-mulde);box-shadow:inset 0 1px 3px var(--sw-glas-schatten);overflow:hidden}.bez .b i{display:block;height:100%;border-radius:99px;background:var(--f);box-shadow:inset 0 1px 0 var(--sw-glas-kante)}.bez small{font:500 12.5px var(--sw-schrift-familie);color:var(--sw-leise)}.bez .t-gut{color:color-mix(in srgb,var(--sw-gut) 60%,var(--sw-text))}.bez .t-warnung{color:color-mix(in srgb,var(--sw-warnung) 55%,var(--sw-text))}.bez .t-schlecht{color:color-mix(in srgb,var(--sw-schlecht) 60%,var(--sw-text))}
+.bezr{display:flex;align-items:center;gap:14px}.bezr+.bezr{border-top:1px solid var(--sw-linie)}.bezr .lnk{width:auto;flex:none}
+.betipp{display:flex;align-items:center;gap:14px;margin-bottom:16px}.betipp>span:first-of-type{flex:1;min-width:0}.betipp b{display:block;font:600 15px var(--sw-schrift-familie)}.betipp small{font:500 13.5px/1.4 var(--sw-schrift-familie);color:var(--sw-leise)}.betipp .pnkn{margin:0;flex-wrap:nowrap}
+.tm2be{display:flex;flex-direction:column;gap:16px;height:100%;overflow:hidden}.tm2be .behero h2{font-size:28px}.tm2be>.k{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.tm2be>.k>div{padding:16px 18px;border-radius:18px;background:var(--sw-flaeche2);border:1px solid var(--sw-linie)}.tm2be>.k b{display:block;font:700 30px/1.3 var(--sw-schrift-familie);color:var(--sw-text)}.tm2be>.k small{font:500 14px var(--sw-schrift-familie);color:var(--sw-leise)}@media(orientation:portrait){.tm2be>.k{grid-template-columns:1fr 1fr}}
+.raz .bean{opacity:.85}
+.metafel{overflow-x:auto;-webkit-overflow-scrolling:touch}.metafel table{border-collapse:collapse;width:100%;font:500 14px var(--sw-schrift-familie);color:var(--sw-text)}.metafel th,.metafel td{padding:9px 8px;border-bottom:1px solid var(--sw-linie);text-align:center;font-weight:600}.metafel thead th{font-size:12.5px;color:var(--sw-leise);vertical-align:bottom}.metafel th:first-child{text-align:left;min-width:150px}.metafel th span{display:flex;align-items:center;gap:10px}.metafel svg{flex:none}
+@media(max-width:620px){.metafel th:first-child{position:sticky;left:0;background:var(--sw-blatt);z-index:1}.betipp{flex-wrap:wrap}.behero h2{font-size:19px}.besatz input{width:80px}}
+`;
 CSS_GLAS = `
 :host,:host([hell]),:host(.x){position:relative;isolation:isolate;background:var(--sw-grund);color:var(--sw-text);
 --card:var(--sw-blatt);--mut:var(--sw-leise);--line:var(--sw-linie2);--primary-text-color:var(--sw-text);--secondary-text-color:var(--sw-leise);--card-background-color:var(--sw-blatt);--ha-card-background:var(--sw-blatt);--secondary-background-color:var(--sw-flaeche2);--divider-color:var(--sw-linie2);--primary-background-color:var(--sw-grund);--app-header-background-color:var(--sw-blatt);--app-header-text-color:var(--sw-text)}
@@ -4151,6 +4163,8 @@ CSS_GLAS = `
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
     if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
+    if (a.startsWith("n2be") && a !== "n2befehl") return this._n2BeAct(a, k);   /* N11: Bericht */
+    if (a.startsWith("n2me")) return this._n2BeAct(a, k);
     if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */
     if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
@@ -8534,6 +8548,7 @@ CSS_GLAS = `
       ["hs", "house", "Haus", "Räume, Personen, Energie, Preise", "", "Allgemein", "#34d399"],
       ["pf", "schedule", "Haus-Profile", "Sparen, Urlaub, Gäste", this._n2PfD && this._n2PfD.aktiv ? `<em class="sxc ok">${esc(this.constructor.N2PF[this._n2PfD.aktiv][1])}</em>` : "", "Allgemein", "#34d399"],
       ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
+      ["me", "bell", "Mitteilungen", "Ruhezeit und wer was bekommt", this._meD && this._meD.ruhe.an ? `<em class="sxc ok">Ruhe</em>` : "", "Allgemein", "#60a5fa"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
@@ -8561,7 +8576,7 @@ CSS_GLAS = `
           ${row("sliders", "Sichern &amp; Wiederherstellen", "Datei und Homeserver", "gen")}`, "Häufig gebraucht")}`;
       },
       hs: () => this._hsPage(row, card, lv),
-      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card),
+      pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card), me: () => this._n2MeSeite(card),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
       lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
@@ -12751,6 +12766,7 @@ CSS_GLAS = `
       const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
+    if (m.id === "be") { const D = this._beJetzt(); if (!D || !D.b.s.tage) return off("Noch keine Werte"); const s = D.b.s; K.v = s.kosten != null ? this._beEur(s.kosten) : num(s.sonne || 0, 0); K.u = s.kosten != null ? "€" : "%"; K.l1 = esc(D.b.name); K.l2 = s.sonne != null ? `${num(s.sonne, 0)} % Sonne` : ""; K.z = "ok"; return K; }
     if (m.id === "pn") {
       const D = this._pnStand(); if (!D || !D.bereit) return off("Wird gerechnet"); if (D.stopp) { K.v = "Aus"; K.l1 = "Not-Aus ist an"; K.z = "hint"; return K; }
       const B = D.bloecke.filter((b) => b.zeile !== "akku" && b.e > Date.now() / 1000), w = (D.wartet || []).length; K.v = String(B.length); K.u = "geplant"; K.l1 = B.length ? `${esc(B[0].titel)} ${this._pnUhr(B[0].s)}` : "nichts zu verschieben"; K.l2 = w ? `${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""; K.z = w ? "info" : "ok"; return K;
@@ -13045,14 +13061,6 @@ CSS_GLAS = `
       <div class="vrow"><span>Schnellaktionen zeigen<small class="mut" style="display:block">Knöpfe mit festen Aktionen wie bei Tags & Karten (Abwesend, Warmwasser aufheizen, Wallbox, Melder geprüft …). Ab Werk aus. Langes Drücken auf eine Kachel zeigt die Aktionen des Moduls.</small></span><button class="sw ${qa ? "on" : ""}" data-act="hzqasw" aria-pressed="${qa}" aria-label="Schnellaktionen zeigen" ${adm ? "" : "disabled"}></button></div>
       ${qa ? `<div class="gbtns"><button class="btn2" data-act="hzqaset" ${adm ? "" : "disabled"}>${ic("sliders", 16)} Aktionen wählen (${this._hzQa().length})</button></div>` : ""}`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _hzAct4(a, b) {
     const k = b.dataset.k;
     if (a === "hzanim" || a === "hztanim") { this._hzSave({ [a === "hzanim" ? "anim" : "tanim"]: ["aus", "dezent", "voll"].includes(k) ? k : "dezent" }); return true; }
@@ -13088,6 +13096,14 @@ CSS_GLAS = `
   /* Baustein: Chip mit Zustand (ok / hint / warn) */
   /* Schnittstelle für Module mit eigener Datei (Müll, Licht, Abrechnung, Saugroboter): der neue Stil gilt seit N6.2a immer */
   _s2On() { return true; }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _s2Chip(txt, z) { return `<span class="s2chip z-${z || "ok"}">${esc(txt)}</span>`; }
   /* Baustein: Kennzahl-Kachel, antippen öffnet das Modul (mod = null: reine Anzeige) */
   _s2Kz(lbl, val, unit, sub, mod, z, tab, act) {
@@ -13182,7 +13198,7 @@ CSS_GLAS = `
      Datenquelle (Langzeitstatistik, Haus-Energiebuch, Preise) zusammengestellt. Zeitraum, Blättern und Einstellungen laufen
      über die bekannten Aktionen (enrange, enoff, mdst) – so gibt es eine Wahrheit. „Wie bisher“ entfällt mit next2. */
   _n2EnAn() { return !!(globalThis.swNext2 && customElements.get("sw-energie")); }
-  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `<sw-energie data-kk="n2en"></sw-energie>`; }
+  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `${this._n2Tipp("en")}<sw-energie data-kk="n2en"></sw-energie>`; }
   /* „Verbunden mit“ für jede Modulseite: nur aktive Module mit echtem Wert (aus der Start-Kennzahl des anderen Moduls) */
   _n2Verbunden(REL) {
     const L = this._mdList(), verbunden = [];
@@ -13192,7 +13208,7 @@ CSS_GLAS = `
       try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
       if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
       if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
-      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
+      const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", be: "Bericht", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
       verbunden.push({ modul: id, symbol, titel: KURZ[id] || m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
     });
     return verbunden;
@@ -13280,7 +13296,7 @@ CSS_GLAS = `
      Zeichnet <sw-geraete> (frontend-next2/src/module/geraete.ts) aus fenster_heizung/gs_get. Die Geräte-Seite (gsdet) und
      die Einstellungen (jetzt mit Reitern) bleiben dieselben. Bedienung: gsrange, gsoff, gsset, gsdet, gsrem. */
   _n2GsAn() { return !!(globalThis.swNext2 && customElements.get("sw-geraete")); }
-  _n2GsPage() { this._n2GsD = this._n2GsDaten(); return `<sw-geraete data-kk="n2gs"></sw-geraete>`; }
+  _n2GsPage() { this._n2GsD = this._n2GsDaten(); return `${this._n2Tipp("gs")}<sw-geraete data-kk="n2gs"></sw-geraete>`; }
   _n2GsDaten() {
     const adm = this._admin(), G = this._gsState();
     if (!G.devices.length) return { status: "leer", admin: adm, bilanz: [], geraete: [], verbunden: [] };
@@ -14108,6 +14124,120 @@ CSS_GLAS = `
     if (a === "n2pnra") { const [i, d] = k.split("|").map(Number), R = B.f.rang; [R[i], R[i + d]] = [R[i + d], R[i]]; this._pnNeu(); return true; }
     if (a === "n2pnpu") { B.f.push.an = !B.f.push.an; this._pnNeu(); return true; }
     if (a === "n2pnsp") { if (B.busy) return true; const f = B.f; for (const z of Object.keys(f.stufen)) if (z.startsWith("g:") && f.stufen[z] === "steuern" && !(f.geraete[z.slice(2)] || {}).start) f.stufen[z] = "vorschlagen"; this._pnTun("einstellen", { daten: f }, () => { this._pnZu(); this._n2SaMeldung("Freigaben gespeichert"); }); return true; }
+    return true;
+  }
+  _beEur(v) { return v == null ? "–" : num(v, Math.abs(v) < 10 ? 2 : 0); }
+  _n2BePage() {
+    const S = this._beS(), R = this._n2Reg("be"), D = this._beLade();
+    this._meAbo();
+    if (!D) return this._n2Leer(R, "Der Bericht wird gerechnet.");
+    if (D.fehler) return this._n2Leer(R, "Der Bericht ist gerade nicht verfügbar. Er braucht Solar, Netz oder Akku unter Einstellungen › Haus.");
+    const tabs = `<div class="rakopf"><span class="rasg" role="group" aria-label="Ansicht">${[["b", "Bericht"], ["z", "Ziele"], ["m", "Mitteilungen"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" aria-pressed="${S.tab === k}" data-act="n2betab" data-k="${k}">${t}</button>`).join("")}</span></div>`;
+    return S.tab === "z" ? this._beZiele(D, R, tabs) : S.tab === "m" ? this._beMeldungen(R, tabs) : this._beBericht(D, R, tabs);
+  }
+  _beBericht(D, R, tabs) {
+    const b = D.b, s = b.s, v = b.v, d = (x, k, e, gut) => { if (!v || v[k] == null || s[k] == null) return x || ""; return `${v.name}: ${k === "kosten" ? this._beEur(v[k]) : num(v[k], k === "note" ? 1 : 0)}${e}`; };
+    const bil = [
+      { titel: b.laeuft ? "Strom bisher" : "Strom", wert: this._beEur(s.kosten), einheit: s.kosten == null ? "" : "€", art: v && v.kosten != null && s.kosten > v.kosten ? "warnung" : "gut", vergleich: d(s.use ? `${num(s.use, 0)} kWh verbraucht` : "", "kosten", " €") },
+      { titel: "Sonnenanteil", wert: s.sonne == null ? "–" : num(s.sonne, 0), einheit: s.sonne == null ? "" : "%", art: "sonne", vergleich: d(s.gen ? `${num(s.gen, 0)} kWh erzeugt` : "", "sonne", " %") },
+      { titel: "Komfort-Note", wert: s.note == null ? "–" : num(s.note, 1), einheit: "", art: s.note == null ? "info" : s.note < 3 ? "gut" : "warnung", vergleich: s.note == null ? "wird ab jetzt gesammelt" : d(`${s.notentage} ${s.notentage === 1 ? "Tag" : "Tage"}, 1 ist sehr gut`, "note", "") },
+      { titel: "Durch den Plan", wert: s.spartage ? this._beEur(s.spar) : "–", einheit: s.spartage ? "€" : "", art: "gut", vergleich: s.spartage ? `geschätzt, ${s.spartage} ${s.spartage === 1 ? "Tag" : "Tage"} gesteuert` : "steuert noch nichts" },
+    ], J = (x) => esc(JSON.stringify(x)), J2 = b.jahr.filter((m) => m.wert != null).length;
+    const wahl = D.monate.length > 1 ? `<select data-be="ym" aria-label="Monat">${D.monate.map((m) => `<option value="${m.ym}" ${m.ym === b.ym ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>` : `<b>${esc(b.name)}</b>`;
+    const t = D.tipps[0];
+    return `<sw-modulseite ${this._n2Kopf(R, `${b.name}${b.laeuft ? ", bis heute" : ""}`)}><sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz><div>${tabs}
+      <section class="card behero"><small>Das Wichtigste</small><h2>${esc(b.satz)}</h2>${b.luecke > 1 ? `<p>An ${b.luecke} Tagen wurde nicht gemessen.</p>` : ""}</section>
+      <section class="card"><h3 class="pnh">Sonnenanteil im Jahr<small>${J2 < 12 ? `${J2} ${J2 === 1 ? "Monat" : "Monate"} gemessen` : "die letzten 12 Monate"}</small></h3>${J2 ? `<sw-diagramm data-kk="bejahr" typ="balken" einheit="%" hoehe="180" dezimal="0" titel="Sonnenanteil je Monat" beschriftungen="${J(b.jahr.map((m) => m.name))}" reihen="${J([{ name: "Sonne", art: "sonne", werte: b.jahr.map((m) => m.wert) }])}"></sw-diagramm>` : `<div class="n2leer">Die Balken erscheinen, sobald ein Monat gemessen ist.</div>`}</section></div>
+      <div class="card raside" slot="seite"><h3>Zeitraum</h3><div class="bewahl">${wahl}</div><div class="n2leer">${v ? `Verglichen mit ${esc(v.name)}${b.laeuft ? ", gleiche Tage" : ""}.` : "Für einen Vergleich fehlen noch Daten."}${D.sponsor || !D.monate.length ? "" : " Den Vergleich mit dem Vorjahr gibt es für Sponsoren."}</div>${D.sponsor ? `<button class="pillbtn" data-act="n2bepdf" style="margin-top:8px">Als PDF drucken</button>` : ""}</div>
+      ${D.heiz && D.heiz.eur ? `<div class="card raside" slot="seite"><h3>Heizkosten</h3><div class="raz"><i aria-hidden="true">${this._gx("radiator", 26) || ""}</i><span><b>${this._beEur(D.heiz.eur)} €</b><small>am meisten: ${esc(D.heiz.top)}</small></span></div></div>` : ""}
+      ${t ? `<div class="card raside" slot="seite"><h3>Tipp</h3>${this._beTippZeile(t)}</div>` : ""}</sw-modulseite>`;
+  }
+  _beTippZeile(t) {
+    const adm = this._admin();
+    return `<div class="raz"><i aria-hidden="true">${this._gx(t.s, 26) || ""}</i><span><b>${esc(t.text)}</b></span></div><div class="pnkn">${t.art === "dev" ? `<button class="pillbtn pri" data-act="n2pngo">Zum Plan</button>` : `<button class="pillbtn pri" data-act="hzgo" data-k="${esc(t.modul)}">Ansehen</button>`}${adm ? `<button class="pillbtn" data-act="n2betip" data-k="${esc(t.id)}">Nicht mehr zeigen</button>` : ""}</div>`;
+  }
+  _beWert(z, w) { return `${z.art === "kosten" ? this._beEur(w) : num(w, z.art === "note" ? 1 : 0)}${z.einheit ? ` ${z.einheit}` : ""}`; }
+  _beZeile(z) {
+    const p = z.ist == null ? 0 : z.art === "note" ? (5 - z.ist) / (5 - z.wert) * 100 : z.ist / z.wert * 100, art = { gut: "gut", geschafft: "gut", knapp: "warnung", schlecht: "schlecht", verfehlt: "schlecht" }[z.lage] || "info";
+    const L = { gut: "auf Kurs", geschafft: "geschafft", knapp: "knapp", schlecht: "wird eng", verfehlt: "verfehlt", kommt: "geplant", leer: "" }[z.lage];
+    return `<div class="bez"><div class="k"><b>${esc(z.name)} ${z.hoch ? "ab" : "unter"} ${this._beWert(z, z.wert)}</b><em>${z.ist == null ? "" : this._beWert(z, z.ist)}</em></div><div class="b" role="img" aria-label="${esc(z.name)}: ${L}"><i style="width:${Math.max(2, Math.min(100, p)).toFixed(0)}%;--f:var(--sw-fuell-${art},var(--sw-${art}))"></i></div><small>${L ? `<b class="t-${art}">${L}</b> · ` : ""}${esc(z.text)}</small></div>`;
+  }
+  _beZiele(D, R, tabs) {
+    const S = this._beS(), adm = this._admin();
+    if (!D.sponsor) return `<sw-modulseite ${this._n2Kopf(R, "Ein Ziel für den Monat, mit Hochrechnung aus deinen eigenen Werten.")}><div>${tabs}<section class="card"><div class="n2leer">Ziele gibt es für Sponsoren: Sonnenanteil, Autarkie, Stromkosten oder Komfort-Note. <button class="lnk" data-act="spnopen">Mehr dazu</button></div></section></div></sw-modulseite>`;
+    const f = S.f || (S.f = { art: "sonne", ym: D.jetzt, wert: null }), v = (D.vorschlag[f.art] || {})[f.ym], A = D.arten[f.art], w = f.wert == null ? (v ? v.wert : { sonne: 30, autarkie: 50, kosten: 80, note: 2 }[f.art]) : f.wert;
+    const G = [...new Set(D.ziele.map((z) => z.ym))].sort().reverse(), nm = (ym) => (D.monate.find((m) => m.ym === ym) || {}).name || `${D.namen[ym] || ym} ${ym.slice(0, 4)}`;
+    const auf = D.ziele.filter((z) => z.ym === D.jetzt), ok = auf.filter((z) => ["gut", "geschafft"].includes(z.lage)).length;
+    return `<sw-modulseite ${this._n2Kopf(R, auf.length ? `${ok} von ${auf.length} ${auf.length === 1 ? "Ziel" : "Zielen"} auf Kurs.` : "Noch kein Ziel für diesen Monat.")}><div>${tabs}
+      ${G.map((ym) => `<section class="card"><h3 class="pnh">${esc(nm(ym))}</h3>${D.ziele.filter((z) => z.ym === ym).map((z) => `<div class="bezr">${this._beZeile(z)}${adm ? `<button class="lnk" data-act="n2bezw" data-k="${z.art}|${z.ym}" aria-label="Ziel ${esc(z.name)} löschen">Löschen</button>` : ""}</div>`).join("")}</section>`).join("")}
+      ${adm ? `<section class="card"><h3 class="pnh">Neues Ziel</h3><p class="besatz"><select data-be="art" aria-label="Art">${Object.entries(D.arten).map(([k, a]) => `<option value="${k}" ${k === f.art ? "selected" : ""}>${a.name}</option>`).join("")}</select> ${A.hoch ? "ab" : "unter"} <input type="number" data-be="wert" aria-label="Wert" min="${A.von}" max="${A.bis}" step="${f.art === "note" ? "0.1" : "1"}" value="${w}"> ${A.einheit} im <select data-be="zym" aria-label="Monat">${[D.jetzt, D.naechster].map((m) => `<option value="${m}" ${m === f.ym ? "selected" : ""}>${esc(D.namen[m])}</option>`).join("")}</select>.</p>
+      <div class="n2leer">${v ? `Vorschlag aus deinen Werten: ${this._beWert({ art: f.art, einheit: A.einheit }, v.wert)}. ${/^letzte/.test(v.woher) ? "Die letzten Monate" : esc(v.woher)}: ${this._beWert({ art: f.art, einheit: A.einheit }, v.basis)}.` : "Für einen Vorschlag fehlen noch Werte aus den letzten Monaten."}</div>${S.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(S.fehler)}</span></div>` : ""}
+      <div class="pnkn" style="margin-top:12px"><button class="pillbtn pri" data-act="n2bezn">Ziel anlegen</button></div></section>` : ""}</div></sw-modulseite>`;
+  }
+  _beMeldungen(R, tabs) {
+    const M = this._meD, adm = this._admin(); if (!M) return `<sw-modulseite ${this._n2Kopf(R, "")}><div>${tabs}<section class="card"><div class="n2leer">Wird geladen …</div></section></div></sw-modulseite>`;
+    const tag = (t) => { const d = new Date(t * 1000), h = new Date(); return d.toDateString() === h.toDateString() ? "Heute" : d.toDateString() === new Date(h - 864e5).toDateString() ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); };
+    let vor = ""; const st = { wartet: "wartet bis zum Ende der Ruhezeit", nachgeholt: "nach der Ruhezeit gesendet" };
+    const L = M.verlauf.map((e) => { const g = tag(e.t), k = g !== vor ? `${vor ? "</section>" : ""}<section class="card"><h3 class="pnh">${esc(g)}</h3>` : ""; vor = g;
+      return `${k}<div class="raz"><i aria-hidden="true">${this._gx((M.arten[e.art] || [])[1] || "bell", 26) || ""}</i><span><b>${esc(e.titel || "Strom & Wärme")}</b><small>${esc(e.text)}</small><small class="bean">${esc(e.an.join(", "))}${st[e.st] ? ` · ${st[e.st]}` : ""}</small></span><em>${this._pnUhr(e.t)}</em></div>`; }).join("") + (vor ? "</section>" : "");
+    const q = M.ruhe;
+    return `<sw-modulseite ${this._n2Kopf(R, M.warten ? `${M.warten} ${M.warten === 1 ? "Meldung wartet" : "Meldungen warten"} bis ${q.bis} Uhr.` : M.verlauf.length ? "Was das Haus in den letzten 14 Tagen gemeldet hat." : "In den letzten 14 Tagen ging keine Meldung aufs Handy.")}><div>${tabs}${L || `<section class="card"><div class="n2leer">Noch keine Mitteilungen. Welche Meldungen es gibt, stellst du in den Modulen ein.</div></section>`}</div>
+      <div class="card raside" slot="seite"><h3>Ruhezeit</h3><div class="n2leer">${q.an ? `Von ${q.von} bis ${q.bis} Uhr ist Ruhe. Alarm und Unwetter kommen immer sofort.` : "Aus. Meldungen kommen zu jeder Zeit."}</div>${adm ? `<button class="pillbtn" data-act="n2mego" style="margin-top:8px">Mitteilungen einstellen</button>` : ""}</div></sw-modulseite>`;
+  }
+  /* ---- Einstellungen › Mitteilungen */
+  _n2MeSeite(roh) {
+    const card = (h, t) => roh(`<div class="n2pfi">${h}</div>`, t); this._meAbo();
+    const S = this._meS || (this._meS = {});
+    if (!S.d) { if (!S.l) { S.l = 1; this._hass.callWS({ type: "fenster_heizung/meldungen_get", tafel: true }).then((r) => { S.d = r; S.f = JSON.parse(JSON.stringify(r.cfg)); }).catch((e) => { S.d = { fehler: (e && e.message) || "nicht verfügbar" }; }).finally(() => { S.l = 0; this._render(); }); } return card(`<div class="n2leer">Wird geladen …</div>`); }
+    if (S.d.fehler) return card(`<div class="n2leer">${esc(S.d.fehler)}</div>`);
+    const D = S.d, f = S.f, uhr = (k) => `<select data-me="${k}" aria-label="${k === "von" ? "Ruhe von" : "Ruhe bis"}">${Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, "0")}:${i % 2 ? "30" : "00"}`).map((t) => `<option ${t === f.ruhe[k] ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+    const an = (z, s) => { const w = (f.wer[z.id] || {})[s]; return w === undefined ? z.modul.includes(s) : w; };
+    const tafel = D.dienste.length ? `<div class="metafel"><table><thead><tr><th scope="col">Art</th>${D.dienste.map((d) => `<th scope="col">${esc(d.name)}${d.da ? "" : "<br><small>nicht erreichbar</small>"}</th>`).join("")}</tr></thead><tbody>${D.zeilen.map((z) => `<tr><th scope="row"><span>${this._gx(z.s, 24) || ""}${esc(z.name)}</span></th>${D.dienste.map((d) => { const x = an(z, d.id); return `<td><button class="sw ${x ? "on" : ""}" role="switch" aria-checked="${x}" aria-label="${esc(z.name)} an ${esc(d.name)}" data-act="n2mew" data-k="${z.id}|${esc(d.id)}"></button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="n2leer">In Home Assistant ist noch kein Gerät für Meldungen eingerichtet. Installiere dafür die Home-Assistant-App auf dem Handy.</div>`;
+    return `${card(`<div class="n2per o"><span><b>Ruhezeit</b><small>Alarm, Frostgefahr und Unwetter kommen immer sofort</small></span><button class="sw ${f.ruhe.an ? "on" : ""}" role="switch" aria-checked="${f.ruhe.an}" aria-label="Ruhezeit" data-act="n2mer"></button></div>
+      ${f.ruhe.an ? `<p class="besatz">Ruhe von ${uhr("von")} bis ${uhr("bis")} Uhr. Danach kommt alles gesammelt.</p>` : ""}
+      <p class="besatz">Dieselbe Meldung <select data-me="gleich" aria-label="Gleiche Meldung">${[[0, "immer senden"], [10, "höchstens alle 10 Minuten"], [60, "höchstens einmal je Stunde"], [1440, "höchstens einmal am Tag"]].map(([v, t]) => `<option value="${v}" ${v === f.gleich ? "selected" : ""}>${t}</option>`).join("")}</select>.</p>`, "Wann")}
+      ${card(`<p class="mut" style="margin:0 0 10px">Ob ein Modul überhaupt etwas meldet, stellst du im Modul ein. Hier legst du fest, wer es bekommt. Den Alarm behält immer mindestens ein Gerät.</p>${tafel}`, "Wer bekommt was")}
+      ${S.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(S.fehler)}</span></div>` : ""}<div class="n2pekn"><button class="n2pek" data-act="n2meab" ${S.neu ? "" : "disabled"}>Verwerfen</button><button class="n2pek h" data-act="n2mesp" ${S.neu && !S.busy ? "" : "disabled"}>Speichern</button></div>`;
+  }
+  _beWahl(i) {   /* change-Ereignis aus 06-ereignisse */
+    const S = this._beS(), k = i.dataset.be, m = i.dataset.me;
+    if (m) { const f = this._meS && this._meS.f; if (!f) return; if (m === "gleich") f.gleich = +i.value; else f.ruhe[m] = i.value; this._meS.neu = true; this._render(); return; }
+    if (k === "ym") { S.ym = i.value; this._render(); return; }
+    if (!S.f) return; S.fehler = "";
+    if (k === "art") { S.f.art = i.value; S.f.wert = null; } else if (k === "zym") { S.f.ym = i.value; S.f.wert = null; } else if (k === "wert") S.f.wert = i.value === "" ? null : +i.value;
+    this._render();
+  }
+  _beTun(d, text) {
+    const S = this._beS();
+    return this._hass.callWS({ type: "fenster_heizung/ergebnisse_act", ym: S.ym, ...d }).then((r) => { S.c = { [S.ym || "jetzt"]: { v: r, t: Date.now() } }; S.fehler = ""; if (text) this._n2SaMeldung(text); this._render(); }).catch((e) => { S.fehler = (e && e.message) || "Das hat nicht geklappt."; this._n2SaMeldung(S.fehler); this._render(); });
+  }
+  _bePdf() {
+    const D = this._beLade(); if (!D || !D.b) return; const b = D.b, s = b.s, v = b.v, mx = Math.max(...b.jahr.map((m) => m.wert || 0), 1), z = (t, w, u) => `<div><span>${t}</span><b>${w}</b><small>${esc(u || "")}</small></div>`;
+    const w = window.open("", "_blank"); if (!w) { this._n2SaMeldung("Der Browser hat das Druckfenster blockiert"); return; }
+    const vg = (k, e) => (v && v[k] != null ? `${v.name}: ${k === "kosten" ? this._beEur(v[k]) : num(v[k], k === "note" ? 1 : 0)}${e}` : "");
+    w.document.write(`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Bericht ${esc(b.name)}</title><style>@page{size:A4;margin:16mm}body{font:15px/1.5 system-ui,sans-serif;color:#17212f;margin:0}h1{font-size:28px;margin:0}header{border-bottom:4px solid #0f766e;padding-bottom:10px;margin-bottom:16px}.s{font-size:21px;font-weight:700;margin:0 0 18px}.k{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.k div{background:#eef7f5;border-radius:12px;padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.k span,.k small{display:block;color:#4b5b6b}.k b{font-size:26px}h2{font-size:17px;margin:24px 0 8px}.j{display:flex;align-items:flex-end;gap:8px;height:150px}.j div{flex:1;text-align:center;font-size:12px}.j i{display:block;background:#e8960c;border-radius:5px 5px 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}footer{margin-top:28px;color:#4b5b6b;font-size:12px}</style>
+      <header><h1>Bericht ${esc(b.name)}</h1></header><p class="s">${esc(b.satz)}</p><div class="k">${z("Strom", s.kosten == null ? "–" : `${this._beEur(s.kosten)} €`, vg("kosten", " €"))}${z("Sonnenanteil", s.sonne == null ? "–" : `${num(s.sonne, 0)} %`, vg("sonne", " %"))}${z("Komfort-Note", s.note == null ? "–" : num(s.note, 1), vg("note", ""))}${z("Durch den Plan gespart (geschätzt)", s.spartage ? `${this._beEur(s.spar)} €` : "–", "")}</div>
+      <h2>Sonnenanteil im Jahr</h2><div class="j">${b.jahr.map((m) => `<div>${m.wert == null ? "" : `${num(m.wert, 0)} %`}<i style="height:${((m.wert || 0) / mx * 105).toFixed(0)}px"></i>${m.name}</div>`).join("")}</div>
+      ${D.ziele.filter((x) => x.ym === b.ym).length ? `<h2>Ziele</h2>${D.ziele.filter((x) => x.ym === b.ym).map((x) => `<p style="margin:4px 0">${esc(x.name)} ${x.hoch ? "ab" : "unter"} ${this._beWert(x, x.wert)}: ${x.ist == null ? "–" : this._beWert(x, x.ist)}, ${esc(x.text)}</p>`).join("")}` : ""}<footer>Strom & Wärme, ${new Date().toLocaleDateString("de-DE")}. Kosten ohne Grundpreis.</footer>`);
+    w.document.close(); setTimeout(() => w.print(), 300);
+  }
+  _n2BeAct(a, k) {
+    const S = this._beS(), M = this._meS || {};
+    if (a === "n2betab") { S.tab = k; this._render(); return true; }
+    if (a === "n2bego") { S.tab = k || "b"; this._mdActiveSet("be"); this._stOpen = false; this._render(); return true; }
+    if (a === "n2bepdf") { this._bePdf(); return true; }
+    if (!this._admin()) return true;
+    if (a === "n2mego" || a === "n2bexopen") { this._meS = null; this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "me"; this._stS = ""; this._render(); const s = this._scrollEl && this._scrollEl(); if (s) s.scrollTop = 0; return true; }
+    if (a === "n2betip") { this._beTun({ act: "tipp_aus", id_: k }, "Der Tipp kommt nicht mehr"); return true; }
+    if (a === "n2bezw") { const [art, ym] = k.split("|"); this._beTun({ act: "ziel_weg", daten: { art, ym } }, "Ziel gelöscht"); return true; }
+    if (a === "n2bezn") { const i = this.shadowRoot.querySelector('[data-be="wert"]'), f = S.f; this._beTun({ act: "ziel", daten: { art: f.art, ym: f.ym, wert: i ? +i.value : f.wert } }, "Ziel angelegt").then(() => { if (!S.fehler) S.f = null; }); return true; }
+    if (a === "n2meja" || a === "n2menein") { this._hass.callWS({ type: "fenster_heizung/meldungen_act", act: "ruhe", an: a === "n2meja" }).then((r) => { this._meD = r; this._n2SaMeldung(a === "n2meja" ? "Von 22:00 bis 6:30 Uhr ist jetzt Ruhe" : "Meldungen kommen weiter zu jeder Zeit"); this._render(); }).catch((e) => this._n2SaMeldung((e && e.message) || "Das hat nicht geklappt")); return true; }
+    if (!M.f) return true;
+    if (a === "n2mer") { M.f.ruhe.an = !M.f.ruhe.an; M.neu = true; this._render(); return true; }
+    if (a === "n2mew") { const [z, s] = k.split("|"), Z = M.d.zeilen.find((x) => x.id === z), w = M.f.wer[z] || (M.f.wer[z] = {}), jetzt = w[s] === undefined ? Z.modul.includes(s) : w[s]; w[s] = !jetzt;
+      M.fehler = z === "alarm" && !M.d.dienste.some((d) => (w[d.id] === undefined ? Z.modul.includes(d.id) : w[d.id])) && Z.modul.length ? "Den Alarm muss mindestens ein Gerät bekommen. Schalte zuerst ein anderes ein." : ""; if (M.fehler) w[s] = jetzt; M.neu = true; this._render(); return true; }
+    if (a === "n2meab") { this._meS = null; this._render(); return true; }
+    if (a === "n2mesp") { M.busy = true; this._hass.callWS({ type: "fenster_heizung/meldungen_act", act: "einstellen", daten: { ruhe: M.f.ruhe, gleich: M.f.gleich, wer: M.f.wer } }).then((r) => { this._meD = r; this._meS = null; this._n2SaMeldung("Mitteilungen gespeichert"); this._render(); }).catch((e) => { M.busy = false; M.fehler = (e && e.message) || "Das hat nicht geklappt."; this._render(); }); return true; }
     return true;
   }
   /* ================= next2 N4.11: Modul 20 Abrechnungen in der Schablone =================
@@ -15459,7 +15589,7 @@ return;
     if (v === "li") return this._tm2LiReady();
     if (v === "wa") return this._tm2WaReady();
     if (v === "abrechnung") return this._tm2AbReady();
-    if (v === "mx" || v === "ra" || v === "pn" || this._tm2CsOn(v)) return true;
+    if (v === "mx" || v === "ra" || v === "pn" || v === "be" || this._tm2CsOn(v)) return true;
     return !!this._efxD && this._efxSp() && !!this._tm2EfNodes().length;
   }
   _tm2Mx() {
@@ -15469,7 +15599,7 @@ return;
     if (t === "calc") return `<div class="tm2mx tm2mx2">${this._mxSimCard()}${this._mxBeta()}</div>`;
     return `<div class="tm2mx tm2mxn">${this._mxWeek()}<div class="tm2mxr">${this._mxAp()}${this._mxWa()}</div></div>`;
   }
-  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : v === "pn" ? this._tm2Pn() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
+  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : v === "pn" ? this._tm2Pn() : v === "be" ? this._tm2Be() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
   _tm2ModStatus(v) {
     if (v === "mx") return "Sponsor Max";
     if (v === "ww") return this._wwConfigured() ? this._wwStatus()[1] : "Noch nicht eingerichtet";
@@ -15501,6 +15631,7 @@ return;
     if (v === "li") return this._tm2LiStatus();
     if (v === "wa") return this._tm2WaStatus();
     if (v === "abrechnung") return this._tm2AbStatus();
+    if (v === "be") { const D = this._beJetzt(); return D ? D.b.name : "Wird gerechnet"; }
     if (v === "pn") { const D = this._pnStand(); return !D || !D.bereit ? "Wird gerechnet" : D.stopp ? "Not-Aus ist an" : `Neu berechnet um ${this._pnUhr(D.t)} Uhr`; }
     if (v === "ra") { const D = this._raStand(), n = D ? D.raeume.length : 0; return n ? `${n} ${n === 1 ? "Raum" : "Räume"}${D.note != null ? `, Haus-Note ${num(D.note, 1)}` : ""}` : "Noch keine Räume"; }
     if (this._tm2CsOn(v)) return this._tm2CsStatus(v);
@@ -17492,6 +17623,12 @@ this._tm2AbExit(); }
     if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
     return false;
   }
+  /* ---------- Bericht (next2 N11): Satz, vier Ergebnisse, Ziele ---------- */
+  _tm2Be() {
+    const D = this._beJetzt(); if (!D) return this._tm2None("report", "Der Bericht wird gerechnet …"); const s = D.b.s;
+    const k = (t, w, u) => `<div><small>${t}</small><b>${w}</b><small>${esc(u || "")}</small></div>`, z = D.sponsor ? D.ziele.filter((x) => x.ym === D.jetzt).slice(0, 3) : [];
+    return `<div class="tm2be"><section class="card behero"><small>${esc(D.b.name)}</small><h2>${esc(D.b.satz)}</h2></section><div class="k">${k("Strom", s.kosten == null ? "–" : `${this._beEur(s.kosten)} €`, `${num(s.use || 0, 0)} kWh`)}${k("Sonnenanteil", s.sonne == null ? "–" : `${num(s.sonne, 0)} %`, `${num(s.gen || 0, 0)} kWh erzeugt`)}${k("Komfort-Note", s.note == null ? "–" : num(s.note, 1), "1 ist sehr gut")}${k("Durch den Plan", s.spartage ? `${this._beEur(s.spar)} €` : "–", "geschätzt")}</div>${z.length ? `<section class="card">${z.map((x) => this._beZeile(x)).join("")}</section>` : ""}</div>`;
+  }
   /* ---------- Hausplan (next2 N10): Zeitachse, Kosten, Not-Aus ---------- */
   _tm2Pn() {
     const D = this._pnStand(); if (!D || !D.bereit) return this._tm2None("schedule", "Der Plan wird gerechnet …");
@@ -17839,6 +17976,14 @@ this._tm2AbExit(); }
     return d.toDateString() === t.toDateString() ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
   }
   _supCat(c) { return { frage: ["Frage", "chat"], fehler: ["Fehler", "alert"], wunsch: ["Wunsch", "heart"] }[c] || ["Frage", "chat"]; }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _supStat(s) { return { offen: ["Offen", "#38bdf8"], arbeit: ["In Arbeit", "#a78bfa"], wartet: ["Wartet auf dich", "#fbbf24"], geloest: ["Gelöst", "#34d399"] }[s] || ["Offen", "#38bdf8"]; }
   _supTickets() {
     const S = this._supS(), mx = S.access.tier === "max", L = [...(S.tickets || [])].sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -17968,14 +18113,6 @@ this._tm2AbExit(); }
     }
     return wrap(`${away}<div class="supmsgs" aria-live="polite">${this._supTickets()}</div>${net}<div class="supin"><button class="btn2 pri supgo" data-act="supnew" data-k="frage" style="flex:1">${ic("plus", 16)} Neues Ticket</button></div>`);
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   /* Schritte des geführten Formulars: Die Fragen hängen von den bisherigen Antworten ab */
   _supSteps() {
     const m = this._modal, c = m.cat, F = m.f || {}, o = (...x) => x;
@@ -22645,6 +22782,14 @@ this._tm2AbExit(); }
     return `<div class="card sfc"><h2>${ic("tools", 18)}Jahresband ${yr}</h2><div class="sfjw"><table class="sfjb"><tr><th></th>${M.map((m, i) => `<td class="m${i === cm ? " now" : ""}">${m}</td>`).join("")}</tr>${rows}</table></div>
       <div class="sflg"><span><i style="background:#34d399"></i>geprüft</span><span><i class="ring"></i>fällig</span><span><i style="background:#38bdf8"></i>Batterie getauscht</span></div></div>`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _sfPrognose(T) {
     const { C, l } = T, rows = l.filter((x) => x.bat != null).sort((a, b) => (a.bat_days == null ? 9e9 : a.bat_days) - (b.bat_days == null ? 9e9 : b.bat_days) || a.bat - b.bat);
     const r = rows.map((x) => { const c = x.bat < C.bat.pct ? "#f59e0b" : "#34d399"; return `<button class="sfbp" data-act="sfxdet" data-k="${esc(x.id)}"><span>${esc(x.name)}</span><div class="sfbar"><i style="width:${Math.max(2, Math.min(100, x.bat))}%;background:${c}"></i></div><b>${x.bat_days != null ? "~ " + this._sfDur(x.bat_days) : num(x.bat, 0) + " %"}</b></button>`; }).join("");
@@ -22741,14 +22886,6 @@ this._tm2AbExit(); }
       <div class="gschips">${chip("ask", "Nach Tagen fragen")}${chip("auto", "Selbst ausschalten")}${chip("never", "Immer warnen")}</div>
       ${oa.mode !== "never" ? `<div class="vrow"><span>Nach wie vielen Tagen ohne Meldung<small class="mut" style="display:block">Danach kommt einmal ${oa.mode === "auto" ? "der Hinweis, dass der Melder ausgeschaltet wurde" : "die Frage „Ausschalten?“"} statt täglicher Warnungen.</small></span><div class="step" style="flex:none"><button data-act="sfxoad" data-s="-1" aria-label="weniger">${ic("minus", 16)}</button><b>${this._sfDays(oa.days)}</b><button data-act="sfxoad" data-s="1" aria-label="mehr">${ic("plus", 16)}</button></div></div>` : `<div class="mut sm">Wie bisher: Warnung täglich, solange der Melder fehlt.</div>`}</div>`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _sfAlarmModal() {
     const S = this._sfx(), C = S.cfg, al = this._sfAlarmList();
     if (!al.length) return `<div class="ov"></div>`;
@@ -25450,6 +25587,10 @@ this._tm2AbExit(); }
       { id: "haus.energy", t: "Energiequellen", p: H, k: "energie quellen solar netz batterie ladestand sensoren pv", go: ["mdsts", "en"], h: "Solar, Netz, Batterie und Ladestand – gemeinsam für alle Module." },
       { id: "haus.price", t: "Preise & Tarif", p: H, k: "preis preise tarif strompreis bezug einspeisung ct", go: ["mdsts", "pr"], v: () => `${num(this._rate("price"), 1)} ct Bezug · ${num(this._rate("feed"), 1)} ct Einspeisung` },
       { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
+      { id: "bericht", t: "Bericht", p: "Bericht", k: "bericht monatsbericht ergebnis auswertung monat kosten sonnenanteil vorjahr pdf drucken", go: ["n2bego"], h: "Der Monat in einem Satz, mit Kosten, Sonnenanteil und Komfort-Note." },
+      { id: "bericht.ziele", t: "Ziele", p: "Bericht", k: "ziel ziele autarkie sparen monat hochrechnung komfort note", go: ["n2bego", "z"], h: "Ein Ziel für den Monat mit Hochrechnung aus deinen Werten (Sponsor)." },
+      { id: "meldungen", t: "Mitteilungen", p: "Einstellungen", k: "mitteilungen meldungen benachrichtigung push handy ruhezeit nachts ruhe empfänger wer bekommt was doppelt", go: ["n2mego"], h: "Ruhezeit, gleiche Meldungen und welches Handy welche Meldung bekommt." },
+      { id: "meldungen.verlauf", t: "Verlauf der Mitteilungen", p: "Bericht", k: "mitteilungen verlauf gesendet push verpasst handy", go: ["n2bego", "m"], h: "Was das Haus in den letzten 14 Tagen aufs Handy geschickt hat." },
       { id: "hausplan", t: "Plan", p: "Plan", k: "plan hausplan tagesplan 24 stunden sonne überschuss verteilen auto akku warmwasser geräte kosten ersparnis planung autopilot", go: ["mdgo", "pn"], h: "Der gemeinsame Plan für die nächsten 24 Stunden." },
       { id: "hausplan.frei", t: "Freigaben des Hausplans", p: "Plan", k: "freigaben steuern vorschlagen zeigen erlauben autopilot reihenfolge rangfolge fernstart handy vorschläge", go: ["n2pnxopen"], h: "Was der Plan bei welchem Gerät darf: zeigen, vorschlagen oder steuern." },
       { id: "hausplan.aus", t: "Not-Aus für den Hausplan", p: "Plan", k: "not-aus notaus stopp anhalten plan ausschalten autopilot aus", go: ["n2pnaus"], h: "Hält den Plan an und nimmt alles zurück, was er angestoßen hat." },

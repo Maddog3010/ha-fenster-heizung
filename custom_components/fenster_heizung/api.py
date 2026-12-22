@@ -874,6 +874,64 @@ async def ws_profil_set(hass: HomeAssistant, connection, msg: dict) -> None:
     await _satz_befehl(tun)(hass, connection, msg)
 
 
+# ---- next2 N11: Meldungen, Bericht und Ziele
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/meldungen_get", vol.Optional("tafel", default=False): bool})
+@websocket_api.async_response
+async def ws_meldungen_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "meldungen", None)
+    if d is None:
+        connection.send_error(msg["id"], "not_ready", "Die Meldestelle ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], d.tafel() if msg["tafel"] and connection.user and connection.user.is_admin else d.stand())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/meldungen_act", vol.Required("act"): vol.In(["einstellen", "ruhe"]), vol.Optional("daten", default={}): dict, vol.Optional("an", default=False): bool})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_meldungen_act(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "meldungen", None)
+    if d is None:
+        connection.send_error(msg["id"], "not_ready", "Die Meldestelle ist noch nicht bereit")
+        return
+    _who(connection)
+    await (d.ruhe(msg["an"]) if msg["act"] == "ruhe" else d.einstellen(msg["daten"]))
+    connection.send_result(msg["id"], d.stand())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/ergebnisse_get", vol.Optional("ym", default=""): vol.Any("", vol.Match(r"^20\d\d-(0[1-9]|1[0-2])$"))})
+@websocket_api.async_response
+async def ws_ergebnisse_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "ergebnisse", None)
+    if d is None or not d.bereit:
+        connection.send_error(msg["id"], "not_ready", "Der Bericht ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], d.stand(msg["ym"]))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/ergebnisse_act", vol.Required("act"): vol.In(["ziel", "ziel_weg", "tipp_aus"]),
+    vol.Optional("daten", default={}): dict, vol.Optional("id_", default=""): str, vol.Optional("ym", default=""): vol.Any("", vol.Match(r"^20\d\d-(0[1-9]|1[0-2])$")),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_ergebnisse_act(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "ergebnisse", None)
+    if d is None or not d.bereit:
+        connection.send_error(msg["id"], "not_ready", "Der Bericht ist noch nicht bereit")
+        return
+    try:
+        if msg["act"] == "ziel":
+            await d.ziel(msg["daten"])
+        elif msg["act"] == "ziel_weg":
+            await d.ziel_weg(str(msg["daten"].get("art") or ""), str(msg["daten"].get("ym") or ""))
+        else:
+            await d.tipp_aus(msg["id_"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    connection.send_result(msg["id"], d.stand(msg["ym"]))
+
+
 # ---- next2 N10: Hausplan
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/hausplan_get", vol.Optional("freigaben", default=False): bool})
 @websocket_api.async_response
@@ -3508,5 +3566,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act,
+        ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act,
     ):
         websocket_api.async_register_command(hass, command)

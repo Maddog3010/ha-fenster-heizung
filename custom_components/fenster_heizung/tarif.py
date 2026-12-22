@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -865,10 +866,11 @@ class TarifManager:
         self.alog = (self.alog + [{"t": int(dt_util.now().timestamp()), "k": kind, "title": title, "msg": msg}])[-ALOG_MAX:]
         self.hass.bus.async_fire(EVENT_TARIF, {"typ": kind, "titel": title, "text": msg, **(extra or {})})
         n = 0
-        for svc in self._targets():
+        for svc in empfaenger(self.hass, "tarif", self._targets()):
             dom, _, name = svc.partition(".")
             if self.hass.services.has_service(dom, name):
-                self.hass.async_create_task(self.hass.services.async_call(dom, name, {"title": title, "message": msg}))
+                ende = dt_util.parse_datetime(str((extra or {}).get("ende") or ""))
+                self.hass.async_create_task(senden(self.hass, svc, {"title": title, "message": msg}, "tarif", sofort=kind == "test", bis=ende.timestamp() if ende else dt_util.now().timestamp() + 3600 if kind == "geraet" else None))
                 n += 1
         return n
 

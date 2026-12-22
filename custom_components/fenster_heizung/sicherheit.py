@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 from .kern.raeume import raeume
 
 _LOGGER = logging.getLogger(__name__)
@@ -541,12 +542,13 @@ class SicherheitManager:
         profil = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "profil", None)
         if kind == "alarm" and profil is not None:  # next2 N8: im Urlaub an alle Handys
             ziele = profil.alarm_an(ziele)
-        for svc in ziele:
+        art = "alarm" if kind in ("alarm", "end") or not kind else "fenster" if kind == "depart" else "wartung"   # next2 N11: ohne Art = Alarmkette, Kontakt, Test
+        for svc in empfaenger(self.hass, art, ziele) if to is None else ziele:
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await self.hass.services.async_call("notify", name, {"title": title, "message": msg, **({"data": data} if data else {})}, blocking=False)
+                await senden(self.hass, svc, {"title": title, "message": msg, **({"data": data} if data else {})}, art)
                 sent += 1
             except Exception as err:  # Dienst fehlerhaft: nie die Überwachung stören
                 _LOGGER.debug("Benachrichtigung %s: %s", svc, err)

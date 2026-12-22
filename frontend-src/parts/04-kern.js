@@ -347,6 +347,8 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
     if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
+    if (a.startsWith("n2be") && a !== "n2befehl") return this._n2BeAct(a, k);   /* N11: Bericht */
+    if (a.startsWith("n2me")) return this._n2BeAct(a, k);
     if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */
     if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
@@ -388,7 +390,7 @@ class FensterHeizungPanel extends HTMLElement {
     const seite = this._n2Seite(), a = this._mdActive(), m = seite && seite.art === "modul" ? this._mdList().find((x) => x.id === a) : null;
     if (!titel) titel = m ? m.name : "Strom & Wärme";
     /* H3: ein Name je Seite – wie im Seitenkopf der Schablone und in der Seitenleiste */
-    const N2N = { st: "Heute", en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna" };
+    const N2N = { st: "Heute", en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", be: "Bericht", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna" };
     if (m && N2N[a] && (a === "st" || (a === "en" && this._n2EnAn && this._n2EnAn()) || (a === "gs" && this._n2GsAn && this._n2GsAn()) || (a === "ef" && this._n2EfAn && this._n2EfAn()) || (a === "fh" && this._n2FhAn && this._n2FhAn()))) titel = N2N[a];
     const sym = (e) => { const s = e && e.querySelector("svg, img"); return s ? s.outerHTML : ""; };
     const NAV = ["tmopen", "spnopen", "lgxmxopen", "supopen", "supmail", "labopen", "igopen", "mdrbell", "mdrall", "mdst", "n2pfgo", "mver", "mdrstep", "mdrinfo", "mdgo", "mvx", "edit"];

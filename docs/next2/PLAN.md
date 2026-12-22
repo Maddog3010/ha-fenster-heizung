@@ -221,7 +221,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ jedes Addon mit seinen Daten umgezogen ist und kein Katalog-Code mehr da ist. Das Repository `strom-waerme-addons` bleibt für 2026.12 noch drei Monate online
 - [x] **N10 Hausplan** (2 × L) – Planer, Plan-Seite, drei Stufen, Not-Aus; Akku nur Anzeige (22.12.2026, 2027.1.1n4, Paket `n2-hausplan`)  
   _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern
-- [ ] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten  
+- [x] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten (22.12.2026, 2027.1.1n4, Paket `n2-ergebnisse`)  
   _Fertig, wenn:_ keine Meldung doppelt kommt
 - [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand und Ruhebildschirm mit Wetterhaus, Diagramme, 3D-Bilder  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen

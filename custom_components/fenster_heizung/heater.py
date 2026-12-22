@@ -377,13 +377,18 @@ class HeaterRoom:
         title = f"Elektroheizer · {getattr(getattr(self.ctrl, 'entry', None), 'title', 'Raum')}"
         raw = self.ctrl.cfg.get(CONF_NOTIFY_SERVICE) or []
         services = [x for x in (re.split(r"[,;\s]+", raw) if isinstance(raw, str) else raw) if x]
-        calls = [(s.partition(".")[0], s.partition(".")[2]) if "." in s else ("notify", s) for s in services]
+        from .melden import empfaenger, senden  # noqa: PLC0415 - next2 N11
+
+        calls = [s.split(".", 1) for s in empfaenger(self.hass, "klima", [x if "." in x else f"notify.{x}" for x in services])]
         for domain, name in calls or [("persistent_notification", "create")]:
             data = {"title": title, "message": msg}
             if domain == "persistent_notification":
                 data["notification_id"] = f"{DOMAIN}_frost_{kind}_{getattr(getattr(self.ctrl, 'entry', None), 'entry_id', '')}"
             try:
-                await self.hass.services.async_call(domain, name, data, blocking=True)
+                if domain == "persistent_notification":
+                    await self.hass.services.async_call(domain, name, data, blocking=True)
+                else:
+                    await senden(self.hass, f"{domain}.{name}", data, "klima", sofort=kind == "offline", blocking=True)
             except Exception as err:  # noqa: BLE001 - eine Meldung darf die Regelung nie stören
                 _LOGGER.warning("Meldung über %s.%s fehlgeschlagen: %s", domain, name, err)
         diag_log(self.hass, "warning", f"{title}: {msg}")

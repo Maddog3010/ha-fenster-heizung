@@ -27,6 +27,7 @@
     ef: [19, "#2dd4bf", "#fbbf24", `<circle cx="12" cy="20" r="7"/><circle cx="52" cy="20" r="7"/><circle cx="32" cy="48" r="8"/><path d="M18 24C26 32 28 36 28 41M46 24C38 32 36 36 36 41M19 20h26"/>`],
     ra: [null, "#2dd4bf", "#0ea5e9", `<path d="M8 28 32 8l24 20v28H8z"/><path d="M32 28v28M8 40h24M32 42h24"/>`],
     pn: [null, "#4ade80", "#0ea5e9", `<circle cx="32" cy="32" r="24"/><path d="M32 18v14l10 7"/>`],
+    be: [null, "#5eead4", "#3b82f6", `<path d="M10 54V34M24 54V22M38 54V40M52 54V12"/>`],
     abrechnung: [20, "#34d399", "#fbbf24", `<path d="M14 6h36v52l-6-4-6 4-6-4-6 4-6-4-6 4z"/><path d="M22 18h20M22 26h20M22 34h12"/>`],
     saugroboter: [21, "#c084fc", "#67e8f9", `<circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="8"/><path d="M14 22a20 20 0 0 1 32 0M50 10l6-4M54 16h8"/>`],
     mk: [23, "#f472b6", "#a78bfa", `<path d="M22 46V12l30-6v34"/><circle cx="16" cy="46" r="6"/><circle cx="46" cy="40" r="6"/><path d="M22 22l30-6"/>`],

@@ -338,6 +338,7 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 
 from .backup import SafeStore  # noqa: E402
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN, PANEL_URL  # noqa: E402
+from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste, soc_jetzt
 
 
@@ -743,11 +744,11 @@ class EntfeuchterManager:
         await self._push(dev, key, text)
 
     async def _push(self, dev: dict[str, Any], key: str, text: str) -> None:
-        for svc in dev["ask"]["push"]:
+        for svc in empfaenger(self.hass, "klima", dev["ask"]["push"]):
             name = svc.split(".", 1)[1]
             if self.hass.services.has_service("notify", name):
                 try:
-                    await self.hass.services.async_call("notify", name, {"title": dev["name"], "message": text, "data": {"tag": f"fh_lf_{dev['id']}_{key}", "url": f"/{PANEL_URL}?modul=fh", "clickAction": f"/{PANEL_URL}?modul=fh"}}, blocking=False)
+                    await senden(self.hass, svc, {"title": dev["name"], "message": text, "data": {"tag": f"fh_lf_{dev['id']}_{key}", "url": f"/{PANEL_URL}?modul=fh", "clickAction": f"/{PANEL_URL}?modul=fh"}}, "klima")
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Entfeuchter-Meldung an %s fehlgeschlagen: %s", svc, err)
 
@@ -1000,12 +1001,12 @@ class EntfeuchterManager:
         data = {"tag": f"fh_entfeuchter_{dev['id']}", "url": f"/{PANEL_URL}?modul=fh", "clickAction": f"/{PANEL_URL}?modul=fh",
                 "actions": [{"action": f"{ACT_PREFIX}{dev['id']}_L_{i}", "title": names[i]} for i in ids]}
         sent = 0
-        for svc in targets if targets is not None else dev["ask"]["push"]:
+        for svc in targets if targets is not None else empfaenger(self.hass, "klima", dev["ask"]["push"]):
             name = svc.split(".", 1)[1]
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await self.hass.services.async_call("notify", name, {"title": f"Wo steht der {dev['name']} heute?", "message": msg + " Anderer Raum oder heute aus: im Dashboard.", "data": data}, blocking=False)
+                await senden(self.hass, svc, {"title": f"Wo steht der {dev['name']} heute?", "message": msg + " Anderer Raum oder heute aus: im Dashboard.", "data": data}, "klima", sofort=targets is not None)
                 sent += 1
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Entfeuchter-Abfrage an %s fehlgeschlagen: %s", svc, err)

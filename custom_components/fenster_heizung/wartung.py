@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -705,16 +706,14 @@ class WartungManager:
     async def _notify(self, title: str, text: str, url: str = "", button: str = "") -> None:
         """Meldung über den gewählten Dienst. Mit Link öffnet ein Tipp die Haus-Akte (iOS-App von Home Assistant: `url` und Knopf)."""
         g = self.gar
-        if not g["notify"]:
-            return
-        dom, _, svc = g["notify"].partition(".")
         data: dict[str, Any] = {"title": title, "message": text}
         if url:
             data["data"] = {"url": url, "actions": [{"action": "URI", "title": button or "In der Haus-Akte öffnen", "uri": url}]}
-        try:
-            await self.hass.services.async_call(dom, svc, data, blocking=False)
-        except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
-            _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", g["notify"], err)
+        for svc in empfaenger(self.hass, "wartung", [g["notify"]] if g["notify"] else []):
+            try:
+                await senden(self.hass, svc, data, "wartung")
+            except Exception as err:  # noqa: BLE001 - ein fehlender Dienst darf nichts blockieren
+                _LOGGER.warning("Modul 15: Meldung über %s nicht möglich: %s", svc, err)
 
     async def _melder_remind(self) -> int:
         """Rauchmelder ab dem 9. Jahr melden (Modul 11, Alter aus der Haus-Akte), jede Stufe nur einmal."""

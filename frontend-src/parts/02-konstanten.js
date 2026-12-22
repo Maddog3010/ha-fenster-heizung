@@ -76,6 +76,7 @@ const HZ_BUBS = ["wetter", "personen", "alarm", "solar", "batterie", "auto", "fe
 const HZ_BUB_DEF = ["wetter", "personen", "alarm", "solar", "batterie", "auto", "fenster", "muell"];
 const HZ_BUB_N = { wetter: ["Wetter", "Außentemperatur und Wetterlage", "cloud"], personen: ["Personen zu Hause", "Anzahl der Personen daheim", "users"], alarm: ["Alarm", "Zustand der Alarmanlage", "shield"], solar: ["Solar jetzt", "Leistung der PV-Anlage", "sun"], batterie: ["Batterie", "Ladestand des Speichers", "bolt"], auto: ["E-Auto", "Ladestand und ob es lädt", "car"], fenster: ["Offene Fenster", "Anzahl offener Fenster", "windowOpen"], muell: ["Nächste Müllabfuhr", "nur wenn Modul 17 an ist", "trash"], warmwasser: ["Warmwasser", "Temperatur im Speicher", "drop"], preis: ["Strompreis", "Preis aus Modul 3", "chart"], hinweise: ["Hinweise", "Anzahl der Hinweise", "info"] };
 /* Modul 0 · Haus & Grundriss (Build 1): gemeinsamer Bauplan, vor Modul 1 in der Leiste */
+const MOD_BE = { id: "be", n: 0, name: "Bericht", short: "Bericht", icon: "chart", tag: "Ergebnisse, Ziele und Mitteilungen" };   /* next2 N11 */
 const MOD_PN = { id: "pn", n: 0, name: "Plan", short: "Plan", icon: "clock", tag: "Der Hausplan für 24 Stunden" };   /* next2 N10: Hausplan, eigene Seite */
 const MOD_RA = { id: "ra", n: 0, name: "Räume", short: "Räume", icon: "home", tag: "Alle Räume des Hauses" };   /* next2 N9: eigene Seite, kein Modul (die Nummer 0 bleibt frei) */
 /* Modul 23 · Musik (v0.1): Neubau ohne Music Assistant, nur im Tablet-Modus sichtbar (tablet: true), eingerichtet im Musik-Backend */
@@ -571,6 +572,7 @@ const MV = {
   li: { v: "0.9", b: 14, d: "2026-12-23", p: "2027.1.1n4", log: [["0.9", 14, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   abrechnung: { v: "1.7", b: 3, d: "2026-12-23", p: "2027.1.1n4", log: [["1.7", 3, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   saugroboter: { v: "0.1", b: 5, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 5, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
+  be: { v: "0.1", b: 1, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 1, "2027.1.1n4", "Monatsbericht in einem Satz, Ziele mit Hochrechnung, Verlauf aller Mitteilungen"]] },
   pn: { v: "0.1", b: 1, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 1, "2027.1.1n4", "Hausplan: ein gemeinsamer Plan für Auto, Akku, Warmwasser, Heizung und Geräte, mit Freigaben je Gerät, Kostenvergleich und Not-Aus"]] },
   ra: { v: "0.1", b: 1, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 1, "2027.1.1n4", "Räume an einer Stelle: Übersicht nach Etagen, Seite je Raum, anlegen, einstellen, löschen mit Papierkorb, Notfall-Blatt"]] },
   mk: { v: "0.1", b: 1, d: "2026-12-09", p: "2026.12.2n34", log: [["0.1", 1, "2026.12.2n34", "Neues Modul (nur im Tablet-Modus): Musik-Kern mit eigener Datenbank und Stream-Adresse, Musik-Backend in der Seitenleiste mit Übersicht, Lautsprechern, Testton und AirPlay-Suche, Konzept mit Vorschau und Fahrplan"]] },

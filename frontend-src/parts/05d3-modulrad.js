@@ -2,7 +2,7 @@
      Ersetzt die Modul-Leiste (.mbar) durch ein flaches Drehrad: aktives Modul groß in der Mitte, drei Nachbarn je Seite mit Namen,
      Pfeile und Wischen zum Weiterdrehen, Kategorie-Chip, links Start / Zuletzt / Favoriten, rechts „Alle“ (Übersicht mit Stern).
      Nicht im Tablet-Modus (eigene Leiste) und nicht auf dem Handy. „Leiste wie bisher“ steht in der Übersicht. Es wird nichts geschaltet. */
-  static MR_CAT = { ra: "haus", pn: "energie", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
+  static MR_CAT = { ra: "haus", pn: "energie", be: "energie", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
   static MR_CATS = { haus: ["Haus", "#2fd4b8"], energie: ["Energie", "#8f86ff"], mobil: ["Mobil", "#ff7ab8"], draussen: ["Draußen", "#8be05a"], sicher: ["Sicherheit", "#ff6b5e"], mehr: ["Mehr", "#5cc8ff"] };
   _mrOff() { try { return swLS.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
   _mrOn() { return !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
@@ -14,7 +14,7 @@
     this._mrSet("fh_mr_recent", [prev, ...this._mrGet("fh_mr_recent", []).filter((x) => x !== prev)].slice(0, 6));
   }
   /* HD-Bild je Modul in der Modulleiste (n48): auch für Module, deren Symbol keinen HD-Namen hat */
-  static MR_GX = { en: "energyMix", ef: "flow", bt: "battery", rb: "shutter", wx: "weather", ga: "garden", dt: "price", wa: "wrench", mu: "bin", ra: "flat", pn: "schedule", mk: "music", lu: "fan", sp: "sun", pl: "pool" };
+  static MR_GX = { en: "energyMix", ef: "flow", bt: "battery", rb: "shutter", wx: "weather", ga: "garden", dt: "price", wa: "wrench", mu: "bin", ra: "flat", pn: "schedule", be: "report", mk: "music", lu: "fan", sp: "sun", pl: "pool" };
   _mrCol(id) { const k = this.constructor.KD && this.constructor.KD[id]; return k ? k[1] : "#60a5fa"; }
   _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
   _mrDisc(m, sz) {

@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -299,11 +300,11 @@ class WaechterManager:
             if self._ignored(f["k"]) or f["k"] in self._sent:
                 continue
             self._sent[f["k"]] = time.time()
-            for svc in self.cfg["notify"]:
+            for svc in empfaenger(self.hass, "tipps", self.cfg["notify"]):
                 dom, name = svc.split(".", 1)
                 if self.hass.services.has_service(dom, name):
                     try:
-                        await self.hass.services.async_call(dom, name, {"title": "🛡️ Wächter", "message": f["t"]}, blocking=False)
+                        await senden(self.hass, svc, {"title": "🛡️ Wächter", "message": f["t"]}, "tipps")
                     except Exception as err:  # noqa: BLE001
                         _LOGGER.warning("Wächter-Meldung über %s fehlgeschlagen: %s", svc, err)
         cut = time.time() - 14 * 86400

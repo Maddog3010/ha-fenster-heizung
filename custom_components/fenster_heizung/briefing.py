@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -330,11 +331,11 @@ class BriefingManager:
         msg = await self.build(kind)
         text = "\n".join(msg["lines"])
         sent = 0
-        for svc in self.cfg["notify"]:
+        for svc in empfaenger(self.hass, "tipps", self.cfg["notify"]):
             domain, name = svc.split(".", 1)
             if self.hass.services.has_service(domain, name):
                 try:
-                    await self.hass.services.async_call(domain, name, {"title": msg["title"] + (" (Probe)" if test else ""), "message": text}, blocking=True)
+                    await senden(self.hass, svc, {"title": msg["title"] + (" (Probe)" if test else ""), "message": text}, "tipps", sofort=True, blocking=True)   # Uhrzeit selbst gewählt
                     sent += 1
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Briefing über %s fehlgeschlagen: %s", svc, err)

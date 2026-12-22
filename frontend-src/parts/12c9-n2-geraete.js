@@ -2,7 +2,7 @@
      Zeichnet <sw-geraete> (frontend-next2/src/module/geraete.ts) aus fenster_heizung/gs_get. Die Geräte-Seite (gsdet) und
      die Einstellungen (jetzt mit Reitern) bleiben dieselben. Bedienung: gsrange, gsoff, gsset, gsdet, gsrem. */
   _n2GsAn() { return !!(globalThis.swNext2 && customElements.get("sw-geraete")); }
-  _n2GsPage() { this._n2GsD = this._n2GsDaten(); return `<sw-geraete data-kk="n2gs"></sw-geraete>`; }
+  _n2GsPage() { this._n2GsD = this._n2GsDaten(); return `${this._n2Tipp("gs")}<sw-geraete data-kk="n2gs"></sw-geraete>`; }
   _n2GsNach() {
     const sr = this.shadowRoot; if (!sr || !this._n2GsD) return;
     const ids = this._mdList().map((m) => m.id);
