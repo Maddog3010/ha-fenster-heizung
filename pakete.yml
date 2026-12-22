@@ -2862,3 +2862,42 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt zeigt das Haus nur Tag und Abend, und das alte Logo bleibt."
+  - id: n2-raeume
+    name: "next2 N9 – Räume: eine Raumliste für alle Module, Raum-Seiten, anlegen und löschen; Modul 0 und fünf Max-Addons entfallen"
+    art: funktion
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["b5c27452"]
+    braucht: [n2-saetze, n2-glas]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Räume auf Modul 0, 1, 11 und 15 verteilt, und der gezeichnete Grundriss bleibt."
+  - id: n2-feste-module
+    name: "next2 N9c – Module 17, 18, 20 und 21 fest eingebaut, Addon-Katalog ausgebaut"
+    art: technik
+    modul: "17, 18, 20, 21"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["bcd4bf2e"]
+    braucht: [n2-raeume]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt werden Müllabfuhr, Licht, Abrechnungen und Saugroboter weiter aus dem Addon-Katalog geladen."
+  - id: n2-hausplan
+    name: "next2 N10 – Hausplan: Seite „Plan“, Kostenvergleich, Freigaben je Gerät, Not-Aus; ersetzt den Haus-Autopiloten"
+    art: funktion
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["5dfbcd3b"]
+    braucht: [n2-warum, n2-feste-module]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt planen Tagesplan, Haus-Autopilot und Module weiter getrennt voneinander."
