@@ -8,7 +8,7 @@
 body { font: 10.6pt/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, sans-serif; color: #0f172a; }
 h1 { font-size: 26pt; margin: 0; letter-spacing: -.5px; }
 h2 { font-size: 16pt; color: #0f766e; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #ccfbf1; page-break-before: always; }
-h3 { font-size: 12pt; margin: 14px 0 4px; }
+h3 { font-size: 12pt; margin: 14px 0 4px; break-after: avoid; } tr { break-inside: avoid; }
 p { margin: 5px 0 7px; }
 img.bild { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin: 6px 0 2px; }
 img.hoch { height: 115mm; border-radius: 10px; border: 1px solid #cbd5e1; }
@@ -34,30 +34,36 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
   Was ein Modul fachlich tut (zum Beispiel wann die Heizung pausiert), steht weiter in der großen Bedienungsanleitung.
   Die Bilder stammen aus einem Musterhaus mit Beispieldaten.</div>
   <ol class="inhalt" style="margin-top:8mm">
-    <li>Überblick und Umstieg</li><li>Aufbau: Seitenleiste, Kopf, Glocke</li><li>Suche und Befehle</li><li>Ruhiger Modus</li>
-    <li>Startseite „Heute“</li><li>Modulseiten</li><li>Einstellungen</li><li>Einrichtung: Sensoren und Energiequellen</li>
-    <li>Tablet-Modus</li><li>Hell, Tastatur und Barrierefreiheit</li><li>Fragen und Probleme</li>
+    <li>Überblick und Umstieg</li><li>Aufbau: Seitenleiste, Kopf, Glocke, Leiste am Handy</li><li>Suche und Befehle</li><li>Ruhiger Modus</li>
+    <li>Startseite „Heute“</li><li>Räume</li><li>Plan</li><li>Bericht, Ziele und Mitteilungen</li><li>Modulseiten</li><li>Einstellungen</li>
+    <li>Einrichtung: Sensoren und Energiequellen</li><li>Tablet-Modus</li><li>Hell, Tastatur und Barrierefreiheit</li><li>Fragen und Probleme</li>
   </ol>
 </div>
 
 <h2>1 · Überblick und Umstieg</h2>
 <p>Die neue Oberfläche ist ein kompletter Neuaufbau. Deine Einstellungen, Räume, Pläne und Werte bleiben erhalten – es ändert sich, wie du sie siehst und bedienst.</p>
-<img class="bild" src="bilder/heute_desktop.png" alt="Startseite Heute am Desktop" style="width:66%">
+<img class="bild" src="bilder/heute_desktop.jpg" alt="Startseite Heute am Desktop" style="width:88%">
 <div class="unter">Startseite „Heute“ am Desktop: links die Seitenleiste, oben der Kopf, in der Mitte die Lage des Hauses.</div>
 <h3>Das ist neu</h3>
 <ul>
   <li><b>Seitenleiste</b> am Desktop und <b>Kopf</b> mit Suche, Wetter, Glocke und Profil – auf jeder Seite gleich.</li>
   <li><b>Startseite „Heute“</b>: ein Satz zur Lage, vier Kennzahlen, Tagesplan, Räume, Hinweise mit Aktion.</li>
+  <li><b>Räume, Plan und Bericht</b>: drei neue Seiten für das ganze Haus (Kapitel 6 bis 8).</li>
+  <li><b>„Warum?“ und „Rückgängig“</b>: Jede Schaltung nennt ihren Grund und lässt sich zurücknehmen.</li>
+  <li><b>Optik „Glas“</b>: Karten wie Glasscheiben vor einem Zimmer. Das 3D-Haus zeigt Tag, Abend und Wetter.</li>
   <li><b>Jede Modulseite im selben Aufbau</b> – wer eine kennt, kennt alle.</li>
   <li><b>Einstellungen am Ort</b>: Sie öffnen sich als Blatt über der Seite, auf der du gerade bist.</li>
   <li><b>Suche und Befehle</b> mit <kbd>Strg</kbd> <kbd>K</kbd> (am Mac <kbd>⌘</kbd> <kbd>K</kbd>).</li>
   <li><b>Ruhiger Modus</b>: Neues sammelt sich in der Glocke statt in Fenstern.</li>
   <li><b>Schneller</b>: Die Seite startet etwa dreimal so schnell und baut nur neu, wenn sich etwas Angezeigtes ändert.</li>
 </ul>
-<h3>Das ist entfallen</h3>
+<h3 style="break-before:page">Das ist entfallen</h3>
 <table><tr><th>Bisher</th><th>Jetzt</th></tr>
-<tr><td>Wahl „Wie bisher“ / „Klassisch“ in Startseite, Solar, E-Auto, Hausfluss, Grundriss, Geräte und Energie</td><td>Die neue Optik gilt überall. Wer „Wie bisher“ eingeschaltet hatte, sieht automatisch die neue.</td></tr>
+<tr><td>Wahl „Wie bisher“ / „Klassisch“ in Startseite, Solar, E-Auto, Hausfluss, Geräte und Energie</td><td>Die neue Optik gilt überall. Wer „Wie bisher“ eingeschaltet hatte, sieht automatisch die neue.</td></tr>
 <tr><td>Tablet-Modus mit Leiste unten</td><td>Die Leiste steht immer links, jede Seite passt ohne Scrollen.</td></tr>
+<tr><td>Modul 0 „Haus &amp; Grundriss“ mit seinen Addons</td><td>Deine Räume stehen unter „Räume“. Möbel und Zeichnung werden nicht übernommen.</td></tr>
+<tr><td>Addon-Katalog</td><td>Müllabfuhr, Licht &amp; Lampen, Abrechnungen und Saugroboter sind fest eingebaut. Ein und aus unter Einstellungen › Module.</td></tr>
+<tr><td>Haus-Autopilot (Sponsor Max)</td><td>Der „Plan“ übernimmt. Vorschläge gibt es für alle, steuern lassen ab Sponsor.</td></tr>
 <tr><td>Fenster, die sich von selbst öffnen (Fragen, Umfragen, Update-Hinweis)</td><td>Stehen in der Glocke. Alarme öffnen weiter sofort ein Fenster.</td></tr></table>
 <div class="achtung"><b>Zurück zur stabilen Version:</b> jederzeit über HACS (Strom &amp; Wärme › Version wählen). Deine Daten bleiben dabei erhalten.</div>
 
@@ -65,21 +71,25 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
 <h3>Seitenleiste (am Desktop ab 1 000 Pixel Breite)</h3>
 <ul>
   <li><b>Logo mit „N“</b>: Infos zur Version.</li>
-  <li><b>Heute</b>: die Startseite.</li>
+  <li><b>Heute</b>, <b>Räume</b> und <b>Plan</b> stehen fest oben.</li>
   <li><b>Favoriten</b>: deine wichtigsten Module, mit orangem Punkt, wenn dort etwas zu tun ist. Favoriten markierst du in „Alle“ mit dem Stern.</li>
   <li><b>Alle</b> (mit Anzahl): alle eingeschalteten Module auf einen Blick.</li>
   <li>Unten <b>Labs</b>, <b>Store</b> (Punkt = dort wartet etwas), <b>Einstellungen</b> und <b>Max</b> (die Sponsor-Lounge); ‹ klappt die Leiste schmal.</li>
 </ul>
-<p>Am Handy und bei schmalem Fenster ersetzt die Modulleiste oben die Seitenleiste.</p>
+<h3>Leiste unten am Handy</h3>
+<div class="zeile"><div style="flex:0 0 auto"><img class="hoch" style="height:58mm" src="bilder/mehr_handy.jpg" alt="Leiste unten mit offenem Blatt Mehr"></div>
+<div><p><b>Heute, Räume, Module, Plan</b> und <b>Mehr</b> sind immer mit dem Daumen erreichbar. Die offene Seite ist hervorgehoben.</p>
+<p><b>Module</b> öffnet die Auswahl mit deinen Favoriten. Mit „Favoriten ändern“ wählst du bis zu drei.</p>
+<p><b>Mehr</b> führt zu Bericht, Zielen, Mitteilungen, Suche, Einstellungen, Store, Labs, Support und „Anpassen“.</p></div></div>
 <h3>Kopf</h3>
 <p>Links Name und Untertitel der Seite. In der Mitte das Suchfeld. Rechts das Wetter, die <b>Glocke</b> und dein <b>Profil</b>.</p>
 <h3>Glocke (Mitteilungen)</h3>
-<div class="zeile"><div><img class="bild" src="bilder/glocke.png" alt="Glocke offen"></div></div>
+<div class="zeile"><div><img class="bild" src="bilder/glocke.jpg" alt="Glocke offen" style="width:50%"></div></div>
 <p>Die Glocke sammelt alles, was dich betrifft, in vier Reitern: <b>Wichtig</b> (Warnungen – die Zahl ist dann rot), <b>Hinweise</b> (aus der Startseite und den Modulen), <b>Neuigkeiten</b> (zum Beispiel „Update installiert“) und <b>Verlauf</b>. Ein Hinweis führt mit einem Tipp direkt zur passenden Stelle.</p>
 
 <h2>3 · Suche und Befehle</h2>
-<img class="bild" src="bilder/suche.png" alt="Suche offen">
-<div class="unter">Die Suche öffnet sich mit Strg K oder einem Klick ins Suchfeld; am Handy über „⋯“.</div>
+<img class="bild" src="bilder/suche.jpg" alt="Suche offen">
+<div class="unter">Die Suche öffnet sich mit Strg K oder einem Klick ins Suchfeld; am Handy über „Mehr“.</div>
 <p>Die Suche findet <b>Module, Seiten, Reiter, Einstellungen und Sensoren</b>. Mit den Pfeiltasten wählst du, mit <kbd>Enter</kbd> öffnest du, mit <kbd>Esc</kbd> schließt du.</p>
 <h3>Befehle</h3>
 <p>In dasselbe Feld kannst du Befehle tippen. <kbd>Enter</kbd> zeigt erst eine Bestätigung mit allen Folgen (zum Beispiel Ladezeit und Kosten), „Ausführen“ führt aus, und die Rückmeldung bietet „Rückgängig“.</p>
@@ -91,7 +101,7 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
 <p>Befehle gibt es nur für eingeschaltete Module und nur für Administratoren. Ohne Eingabe zeigt die Suche Beispiele.</p>
 
 <h2>4 · Ruhiger Modus</h2>
-<div class="zeile"><div><img class="bild" src="bilder/profil.png" alt="Profil-Menü mit Ruhigem Modus"></div></div>
+<div class="zeile"><div><img class="bild" src="bilder/profil.jpg" alt="Profil-Menü mit Ruhigem Modus"></div></div>
 <p>Im Profil-Menü (Kreis mit deinem Anfangsbuchstaben oben rechts) wählst du, wie viel die Oberfläche von sich aus zeigt. Die Wahl gilt je Gerät.</p>
 <table><tr><th>Stufe</th><th>Was du siehst</th></tr>
 <tr><td><b>Lebendig</b></td><td>Alles an: Advent und Schmuck überall, Neuigkeiten und erste Fragen als Fenster, Sponsor-Hinweise.</td></tr>
@@ -104,39 +114,78 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
 <ol>
   <li><b>Begrüßung</b> mit einem Satz zur Lage, einem Zustands-Chip und – in der Adventszeit – dem Advents-Chip.</li>
   <li><b>Vier Kennzahlen</b>: Solar, Haus, Akku und Netz. Antippen öffnet das Modul.</li>
-  <li><b>Heute geplant</b>: der Tagesplan als Zeitachse (Sonne, Akku, Auto, Geräte, Strompreis, Wetter, Rollläden). Umschalter Heute / Morgen.</li>
+  <li><b>Hausplan</b>: die nächsten 24 Stunden mit Sonne, Akku, Geräten und Strompreis, umschaltbar auf „Ohne Plan“. <b>Wartet auf dein Ja</b> zeigt offene Vorschläge.</li>
+  <li><b>Heute entschieden</b>: was das Haus von selbst geschaltet hat, mit „Warum?“ und „Rückgängig“.</li>
   <li><b>Räume</b> mit Temperatur und Zustand, <b>Läuft gerade</b> (Geräte, Laden, Warmwasser).</li>
   <li>Rechts: <b>Hinweise</b> mit „Ansehen“ und „Später“, <b>Schnellaktionen</b> und <b>Diese Woche</b> (Solar je Tag, Autarkie).</li>
 </ol>
-<div class="zeile"><div style="flex:0 0 auto"><img class="hoch" src="bilder/heute_handy.png" alt="Heute am Handy"></div>
+<div class="zeile"><div style="flex:0 0 auto"><img class="hoch" src="bilder/heute_handy.jpg" alt="Heute am Handy"></div>
 <div><h3>Am Handy</h3><p>Eine Spalte: Hinweise zuerst, Kennzahlen als 2×2, Schnellaktionen seitlich wischbar.</p>
 <h3>Anpassen</h3><p>Über „Anpassen“ (Schnellaktionen oder Profil-Menü) verschiebst du jede Karte nach oben oder unten, in die andere Spalte, blendest sie aus oder wieder ein. „Zurücksetzen“ stellt den Anfang wieder her.</p>
 <h3>„Später“</h3><p>Ein Hinweis mit „Später“ verschwindet für eine Weile und kommt wieder, solange die Ursache besteht.</p></div></div>
 
-<h2>6 · Modulseiten</h2>
+<h2>6 · Räume</h2>
+<img class="bild" src="bilder/raeume.jpg" alt="Seite Räume" style="width:82%">
+<p>Alle Räume des Hauses nach Etagen. Oben schaltest du zwischen <b>Wärme</b>, <b>Licht</b> und <b>Sicherheit</b> um. Die Bilder zeigen den Zustand: Fenster auf, Heizkörper an, Licht an. Die <b>Komfort-Note</b> reicht von 1 (sehr gut) bis 6.</p>
+<img class="bild" src="bilder/raum.jpg" alt="Seite eines Raums" style="width:70%">
+<ul>
+  <li><b>Raum-Seite:</b> Lage in einem Satz, Klima, Fenster, Heizung, Geräte, Licht, Melder und der Tagesverlauf.</li>
+  <li><b>Raum anlegen:</b> auch ohne Heizung. Geräte ordnest du über den Bereich in Home Assistant oder von Hand zu.</li>
+  <li><b>Raum löschen:</b> Er lässt sich 30 Tage lang zurückholen. Geräte in Home Assistant bleiben.</li>
+  <li><b>Fragen zu deinen Räumen:</b> Nach dem Umzug aus Modul 1 und dem früheren Grundriss fragt die Seite nach, wenn etwas nicht eindeutig ist.</li>
+  <li><b>Notfall-Blatt:</b> Adresse, Treffpunkt, Absperrungen und Fluchtwege zum Drucken.</li>
+</ul>
+
+<h2>7 · Plan</h2>
+<img class="bild" src="bilder/plan.jpg" alt="Seite Plan" style="width:82%">
+<p>Der Hausplan ordnet Auto, Warmwasser, Heizung und Geräte in die günstigsten Stunden. Er rechnet alle 15 Minuten neu und zeigt die Kosten mit und ohne Plan.</p>
+<table><tr><th>Freigabe je Gerät</th><th>Was der Plan darf</th></tr>
+<tr><td><b>zeigen</b></td><td>Der Plan zeigt nur, wann es günstig wäre.</td></tr>
+<tr><td><b>vorschlagen</b></td><td>Der Vorschlag wartet auf dein Ja. Auf Wunsch kommt er aufs Handy, höchstens dreimal am Tag und nie nachts.</td></tr>
+<tr><td><b>steuern</b></td><td>Der Plan schaltet dieses eine Gerät selbst. Nur Administratoren stellen das ein, ab Sponsor.</td></tr></table>
+<div class="achtung"><b>So fängst du an:</b> Nach dem Update steuert der Plan nichts. Stelle zuerst nur ein Gerät auf „steuern“ und beobachte es ein paar Tage.</div>
+<p><b>Not-Aus</b> nimmt alles zurück, was der Plan angestoßen hat. Drücken darf ihn jeder, wieder einschalten nur ein Administrator. Fenster offen, Abwesend, Urlaub, Frost und Alarm gehen immer vor. Den Akku zeigt der Plan nur an.</p>
+<p>Ein Tipp auf einen Balken öffnet <b>„Warum?“</b> mit den Gründen.</p>
+
+<h2>8 · Bericht, Ziele und Mitteilungen</h2>
+<img class="bild" src="bilder/bericht.jpg" alt="Seite Bericht" style="width:78%">
+<ul>
+  <li><b>Bericht:</b> der Monat in einem Satz, dazu Stromkosten, Sonnenanteil, Komfort-Note und die Ersparnis durch den Plan. Vorjahr und Druck sind für Sponsoren.</li>
+  <li><b>Ziele</b> (Sponsoren): zum Beispiel „Stromkosten unter 82 €“, mit Hochrechnung bis zum Monatsende.</li>
+  <li><b>Mitteilungen:</b> was in den letzten 14 Tagen aufs Handy ging.</li>
+</ul>
+<h3>Wer bekommt was?</h3>
+<p>Unter <b>Einstellungen › Mitteilungen</b> legst du für jede Art von Meldung fest, welches Handy sie bekommt. In der <b>Ruhezeit</b> wartet alles bis zum Morgen und kommt dann gesammelt.</p>
+<div class="box">Alarm, Frost und Unwetter kommen immer sofort, auch in der Ruhezeit.</div>
+
+<h2>9 · Modulseiten</h2>
 <p>Jedes Modul sieht gleich aus. Wer eine Seite kennt, findet sich auf allen zurecht.</p>
-<img class="bild" src="bilder/modulseite.png" alt="Modulseite Fenster und Heizung">
+<img class="bild" src="bilder/modulseite.jpg" alt="Modulseite Fenster und Heizung">
 <ol>
   <li><b>Kopf:</b> Symbol, Name und ein Satz zur Lage – hier „Bad: Fenster offen – die Heizung pausiert dort“.</li>
   <li><b>Kennzahlen:</b> die vier wichtigsten Werte des Moduls. Antippen öffnet die Einzelheiten.</li>
-  <li><b>Inhalt:</b> bei Fenster &amp; Heizung die Räume, umschaltbar zwischen Kompakt, Detail und Grundriss. Viele Module haben hier Reiter.</li>
+  <li><b>Inhalt:</b> bei Fenster &amp; Heizung die Räume, umschaltbar zwischen Kompakt und Detail. Viele Module haben hier Reiter.</li>
   <li><b>Verbunden mit:</b> welche anderen Module hier mitwirken, mit ihrem aktuellen Wert. Antippen öffnet das Modul.</li>
   <li><b>Tipp:</b> ein Hinweis zur Lage, wenn es einen gibt.</li>
   <li><b>Einstellungen:</b> der Knopf oben rechts öffnet das Einstellungen-Blatt direkt auf dieser Seite.</li>
 </ol>
 <p>Je nach Breite ordnet sich die Seite selbst: zwei Spalten am großen Bildschirm, eine Spalte am Handy.</p>
 
-<h2>7 · Einstellungen</h2>
+<h2>10 · Einstellungen</h2>
 <h3>Am Ort: das Einstellungen-Blatt</h3>
-<img class="bild" src="bilder/blatt_energie.png" alt="Einstellungen-Blatt Energie" style="width:76%">
+<img class="bild" src="bilder/blatt_energie.jpg" alt="Einstellungen-Blatt Energie" style="width:76%">
 <div class="unter">Das Blatt legt sich über die Seite; sie bleibt dahinter sichtbar. „Fertig“ schließt es.</div>
 <p>Jedes Modul öffnet seine Einstellungen als Blatt. Module ohne eigene Einstellungen zeigen dort Status, Quellen und den Schalter zum Ausschalten.</p>
+<h3>Einstellen in Sätzen</h3>
+<p>Viele Module lesen sich als Sätze, zum Beispiel „Sonst sind es 42 °C“. Ein Tipp auf den Wert ändert ihn, gespeichert wird erst mit „Speichern“. <b>Vorlagen</b> wie Komfort, Ausgewogen und Sparen stellen mehrere Werte zusammen ein.</p>
+<h3>Haus-Profile</h3>
+<p>„Sparen“, „Urlaub“ und „Gäste“ stellen Heizung, Warmwasser und E-Auto zusammen um. Deine normalen Einstellungen bleiben unverändert und gelten danach wieder.</p>
 <h3>Haus-Werte an einem Ort</h3>
 <p>Werte, die dem ganzen Haus gehören – Außentemperatur, Strompreis, Einspeisevergütung, Energiequellen – stellst du nur noch unter <b>Einstellungen › Haus</b> ein. Module zeigen sie als Zeile „aus Haus“ mit dem aktuellen Wert und dem Knopf „Im Haus ändern“.</p>
 <h3>Einstellungen je Benutzer</h3>
 <p>Deine Ansichten und Favoriten (Raumkarten-Ansicht, Zeitraum, Favoriten, Reiter, Größen) gelten für dich auf allen deinen Geräten. Was zu einem Gerät gehört (Tablet-Wand, Update-Hinweise), bleibt im Browser. Unter Einstellungen › Darstellung › „Deine Einstellungen“ gleichst du sie von Hand ab; 👤 kennzeichnet Einstellungen, die nur für dich gelten.</p>
 
-<h2>8 · Einrichtung: Sensoren und Energiequellen</h2>
+<h2>11 · Einrichtung: Sensoren und Energiequellen</h2>
 <h3>Sensor-Vorschläge</h3>
 <p>Unter jedem noch leeren Sensorfeld für Solar, zweite Anlage, Netz, Hausverbrauch, Batterie, Ladestand, Außentemperatur und Wind steht ein Vorschlag. Er beruht auf Einheit, Geräteklasse, Name und bekannten Integrationen (zum Beispiel Fronius, Shelly, Zendure):</p>
 <table><tr><th>Einschätzung</th><th>Bedeutung</th></tr>
@@ -144,17 +193,21 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
 <tr><td><b>Zwei Kandidaten</b></td><td>Zwei passen ähnlich gut – ein Knopf je Kandidat.</td></tr>
 <tr><td><b>Bitte prüfen</b></td><td>Ein Sensor könnte passen; schau ihn dir vorher an.</td></tr></table>
 <h3>Fluss-Bild und Vorzeichen</h3>
-<div class="zeile"><div><img class="bild" src="bilder/assistent.png" alt="Einrichtungsassistent Schritt 5"></div></div>
+<div class="zeile"><div><img class="bild" src="bilder/assistent.jpg" alt="Einrichtungsassistent Schritt 5"></div></div>
 <p>In Haus › Energiequellen und im Einrichtungsassistenten wächst ein Bild mit: Solar, Netz, Akku und Haus erscheinen, sobald ihr Sensor gewählt ist, mit Live-Werten. Ein Satz prüft das Vorzeichen des Netz-Sensors („Gerade 1,25 kW Einspeisung – so soll es bei Überschuss aussehen“). Darunter steht, wie viele Module noch auf Quellen warten.</p>
 
-<h2>9 · Tablet-Modus</h2>
-<img class="bild" src="bilder/tablet.png" alt="Tablet-Modus">
+<h2>12 · Tablet-Modus</h2>
+<img class="bild" src="bilder/tablet.jpg" alt="Tablet-Modus" style="width:80%">
 <p>Der Tablet-Modus ist für Wandtablets gedacht: links die Leiste, jede Seite passt ohne Scrollen auf den Bildschirm. Du schaltest ihn im Profil-Menü ein. Einstellungen für Größe, Ruhemodus, Startseite und „Zurück zur Startseite nach“ findest du im Tablet-Menü (Knopf unten in der Leiste).</p>
+<p><b>Übersicht:</b> „Start“ zeigt Uhr und Wetter, den Haus-Puls, Dringendes, „Heute im Haus“ aus dem Plan und deine Räume. Ein Tipp auf einen Raum öffnet den Regler. Lieber die Modulkacheln? Tablet-Menü › Startseite › „Start“ zeigt.</p>
+<img class="bild" src="bilder/tablet_ruhe.jpg" alt="Ruhebild mit Haus nach Wetter" style="width:46%">
+<div class="unter">Ruhebild: Uhr vor dem Haus mit dem Wetter vor deiner Tür. Es wandert ein wenig, damit sich nichts einbrennt.</div>
+<div class="box"><b>Schwache Tablets:</b> Ruckelt es, schaltet die Oberfläche von selbst auf Karten ohne Durchsicht. Von Hand: Einstellungen › Darstellung › Durchsicht der Karten.</div>
 <div class="box"><b>Start-Link:</b> Für Fully Kiosk oder Kiosk Satellite gibt es im Tablet-Menü einen Link, der das Tablet immer im Tablet-Modus startet.</div>
 <p>Nach einem Update lädt das Tablet die Seite von selbst neu – auch, wenn es tagelang ununterbrochen läuft.</p>
 
-<h2>10 · Hell, Tastatur und Barrierefreiheit</h2>
-<img class="bild" src="bilder/heute_hell.png" alt="Heute im hellen Thema">
+<h2>13 · Hell, Tastatur und Barrierefreiheit</h2>
+<img class="bild" src="bilder/heute_hell.jpg" alt="Heute im hellen Thema">
 <ul>
   <li><b>Hell oder dunkel</b> folgt deinem Thema in Home Assistant (Profil › Thema).</li>
   <li><b>Kontrast:</b> Texte erreichen in beiden Themen mindestens 4,5 : 1.</li>
@@ -163,9 +216,11 @@ kbd { font: 600 9pt ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; b
   <li><b>Weniger Bewegung:</b> Ist an deinem Gerät „Bewegung reduzieren“ eingeschaltet, nimmt die Oberfläche ihre Animationen zurück.</li>
 </ul>
 
-<h2>11 · Fragen und Probleme</h2>
+<h2>14 · Fragen und Probleme</h2>
 <h3>Wo ist „Wie bisher“?</h3>
 <p>Die Wahl zwischen alter und neuer Optik gibt es nicht mehr. Wer die alte Oberfläche braucht, wechselt über HACS zurück zur stabilen Version.</p>
+<h3>Wo ist mein gezeichneter Grundriss?</h3>
+<p>Modul 0 ist entfallen. Die Räume daraus stehen unter „Räume“. Die Zeichnung liegt als Bild unter Räume › Einstellungen › „Früherer Plan“.</p>
 <h3>Ein Modul öffnet sich beim ersten Mal einen Moment langsamer.</h3>
 <p>Die Startseite lädt zuerst nur, was sie selbst braucht; der Rest kommt kurz danach im Hintergrund. Öffnest du sehr schnell ein Modul, wird der Rest sofort geholt – einmalig dauert das einen Augenblick.</p>
 <h3>Nach einem Update sieht etwas falsch aus.</h3>

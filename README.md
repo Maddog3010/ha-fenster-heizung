@@ -47,16 +47,19 @@ Du schaltest nur die Module ein, die du brauchst.</p>
 | 🚿 | **Warmwasser** | Speicher, Zeitplan, Zirkulation, Legionellenschutz, Heizstab bei Überschuss |
 | ⚡ | **Energie und Gerätestrom** | Solar, Netz, Batterie, Kosten und Autarkie. Pro Gerät: woher kam der Strom, was hat der Lauf gekostet, wann startest du am besten |
 | 🚗 | **Elektroauto** | go-e und KEBA lokal oder jede Wallbox über Home Assistant regeln, nach Sonne, Strompreis und Abfahrtszeit laden, Ladestatistik, Laden unterwegs |
-| 🌦️ | **Wetter und Sicherheit** | Eigene und amtliche Warnungen, Rauch-, Gas- und Wassermelder mit Grundriss und Wartung |
+| 🌦️ | **Wetter und Sicherheit** | Eigene und amtliche Warnungen, Rauch-, Gas- und Wassermelder je Raum, Notfall-Blatt und Wartung |
 | ☀️ | **Solar-Prognose** | Sonnenbogen, Prognose gegen Ertrag, eigene Prognose mit Open-Meteo und lernender Verschattung |
 | 🏠 | **Startseite** | Ampel, Wetter, Personen, Alarm und Hinweise auf einen Blick |
 | 📱 | **Tablet-Modus** | Alles ohne Scrollen, Ruhemodus, PIN und Display per Bewegungsmelder, Geräte-Wand |
 | 🏷️ | **Tags & Karten** | RFID-Karten und NFC-Sticker lösen feste Aktionen aus |
 | 🧪 | **Labs** | Neue Funktionen zum Ausprobieren, ab Werk aus |
-| 🧩 | **Addons** | Module zum Installieren: Müllabfuhr, Licht & Lampen, Abrechnungen, Saugroboter |
+| 🗺️ | **Räume** | Alle Räume mit Temperatur, Fenstern, Licht, Meldern und Komfort-Note, je Raum eine eigene Seite |
+| 🗓️ | **Plan** | Die nächsten 24 Stunden für Auto, Warmwasser, Heizung und Geräte, mit Kostenvergleich, Freigaben je Gerät und Not-Aus |
+| 📊 | **Bericht und Mitteilungen** | Der Monat in einem Satz, Ziele mit Hochrechnung, eine Stelle für alle Meldungen mit Ruhezeit |
+| 🗑️ | **Alltag** | Müllabfuhr, Licht & Lampen, Abrechnungen und Saugroboter, fest eingebaut und einzeln abschaltbar |
 | ⚙️ | **Einstellungen** | Alles an einem Ort: Haus-Werte, Messwerk, Suche, Verlauf mit Rückgängig |
 | 💾 | **Sicherung** | Als Datei oder automatisch auf deinen Homeserver |
-| 💗 | **Sponsor-Lounge** | Extras für Sponsoren, Sponsor Max mit Haus-Autopilot |
+| 💗 | **Sponsor-Lounge** | Extras für Sponsoren, Sponsor Max mit Wächter, Heizplan-Assistent und Woche voraus |
 
 ---
 
@@ -88,16 +91,23 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 
 ## Neue Oberfläche (Vorabversion)
 
-<p align="center"><img src="docs/next2/anleitung/bilder/heute_desktop.png" width="62%" alt="Startseite Heute am Desktop"> <img src="docs/next2/anleitung/bilder/heute_handy.png" width="18%" alt="Startseite Heute am Handy"></p>
+<p align="center"><img src="docs/next2/anleitung/bilder/heute_desktop.jpg" width="62%" alt="Startseite Heute am Desktop"> <img src="docs/next2/anleitung/bilder/heute_handy.jpg" width="18%" alt="Startseite Heute am Handy"></p>
 
 **Ein kompletter Neuaufbau der Oberfläche – gleiche Module, gleiche Daten, neue Bedienung.** Am Desktop führt dich die Seitenleiste zu Heute, deinen Favoriten und allen Modulen; oben sucht **Strg K** Module, Seiten, Einstellungen und Sensoren und führt einfache Befehle aus. Jede Modulseite hat denselben Aufbau: Kopf mit einem Satz zur Lage, Kennzahlen, Inhalt und rechts „Verbunden mit“. Einstellungen öffnen sich als Blatt dort, wo du gerade bist.
 
-- **Heute:** Lage-Satz, vier Kennzahlen, Tagesplan, Räume, Hinweise mit Aktion und Schnellaktionen.
+- **Optik „Glas“:** Karten wie Glasscheiben vor einem Zimmer, 107 neue Symbole und ein 3D-Haus, das Tag, Abend und das Wetter vor deiner Tür zeigt. Auf schwachen Geräten automatisch ohne Durchsicht.
+- **Heute:** Lage-Satz, vier Kennzahlen, Hausplan, Räume, Hinweise mit Aktion und Schnellaktionen.
+- **Räume:** alle Räume nach Etagen mit Komfort-Note, je Raum eine eigene Seite. Deine Räume aus Modul 1 und dem früheren Grundriss ziehen von selbst um.
+- **Plan:** ein gemeinsamer Plan für Auto, Warmwasser, Heizung und Geräte über 24 Stunden. Je Gerät stellst du „zeigen“, „vorschlagen“ oder „steuern“ ein, der Not-Aus nimmt alles zurück.
+- **Bericht, Ziele, Mitteilungen:** der Monat in einem Satz, Ziele mit Hochrechnung und eine Ruhezeit für alle Meldungen.
+- **Warum? und Rückgängig:** Jede Schaltung nennt ihren Grund und lässt sich zurücknehmen.
+- **Einstellen in Sätzen:** Einstellungen lesen sich als Sätze, dazu Vorlagen und Haus-Profile „Sparen“, „Urlaub“ und „Gäste“.
+- **Handy und Tablet:** feste Leiste unten am Handy, Übersicht für die Wand am Tablet.
 - **Ruhiger Modus:** Neues sammelt sich in der Glocke statt in Fenstern; Alarme kommen sofort.
 - **Einrichtung:** Sensor-Vorschläge je Rolle, wachsendes Fluss-Bild und Vorzeichen-Prüfung live.
 - **Hell und barrierefrei:** Kontrast mindestens 4,5 : 1, sichtbarer Fokus, alles per Tastatur.
 - **Schneller:** Start etwa dreimal so schnell; die Seite baut nur neu, wenn sich etwas Angezeigtes ändert.
-- **Entfallen:** die Wahl „Wie bisher“ in den Modulen und der Tablet-Aufbau „Leiste unten“.
+- **Entfallen:** die Wahl „Wie bisher“ in den Modulen und der Tablet-Aufbau „Leiste unten“, Modul 0 mit dem gezeichneten Grundriss (jetzt „Räume“), der Addon-Katalog (Module 17, 18, 20 und 21 sind fest eingebaut) und der Haus-Autopilot (jetzt „Plan“).
 
 Die Vorabversion gibt es für **Sponsor Max** im Next-Kanal (siehe [Versionen und Updates](#versionen-und-updates)). Zurück zur stabilen Version geht es jederzeit über den Marketplace bzw. HACS; deine Einstellungen bleiben erhalten. Alles Weitere steht in der Anleitung [Die neue Oberfläche (PDF)](docs/Bedienungsanleitung_Neue_Oberflaeche.pdf).
 
@@ -227,8 +237,10 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 
 | Nr. | Modul | Stufe | Was es macht |
 |---|---|---|---|
-| 0 | **Haus & Grundriss** | Beta 0.17 | Ein Bauplan für alle Module: Baukasten, Möbel, Außenbereich, Haustechnik, Sonnenlicht, Ebene „Jetzt“, Notfallplan, Export und Dashboard-Karte |
-| 1 | **Fenster & Heizung** | Stabil 1.9 | Pause bei offenem Fenster, Heizpläne, Anwesenheit und Urlaub, Raumsensor, Präsenzmelder, Messräume, Haus-Szene und Grundriss, Luftentfeuchter, Berichte, Elektroheizer, Zusatzheizung bei Frost |
+| – | **Räume** | Neu | Alle Räume des Hauses nach Etagen: Klima, Fenster, Licht, Melder, Geräte, Komfort-Note, Notfall-Blatt. Ersetzt Modul 0 |
+| – | **Plan** | Neu | Hausplan für 24 Stunden mit Freigaben je Gerät und Not-Aus. Ersetzt den Haus-Autopiloten |
+| – | **Bericht** | Neu | Monat in einem Satz, Ziele, Vorjahr, Verlauf der Mitteilungen |
+| 1 | **Fenster & Heizung** | Stabil 1.9 | Pause bei offenem Fenster, Heizpläne, Anwesenheit und Urlaub, Raumsensor, Präsenzmelder, Messräume, Luftentfeuchter, Berichte, Elektroheizer, Zusatzheizung bei Frost |
 | 2 | **Warmwasser & Zirkulation** | Stabil 1.1 | Speicher, Zeitplan, Zirkulationspumpe, Legionellenschutz, Heizstab bei PV-Überschuss, Anpassen |
 | 3 | **Energie** | Stabil 1.7 | Solar, Netz, Batterie und Hausverbrauch, Tag/Woche/Monat/Jahr, Energie-Szene, Kosten und Autarkie, Gaszähler, Sparschwein 2.0, Anpassen |
 | 4 | **Gerätestrom** | Stabil 1.5 | Geräte-Szene, Gerätekarten mit Herkunfts-Ring und Restzeit, Geräte-Seite mit Programm-Kurve, bestes Startfenster, Standby, Monatsziel, Dein Jahr, Speicherkosten, „Läuft dauerhaft“, Tablet-Wand |
@@ -238,34 +250,49 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 8 | **Elektroauto & Wallbox** | Stabil 1.1 | go-e und KEBA direkt (auch SolarEdge EV Charger) oder andere Wallboxen über Home Assistant (Easee, Zaptec, Wallbox, Alfen, openWB, OCPP …), Carport-Szene, Überschuss-Balken, Abfahrt aus dem Kalender, Ladeplan, Statistik, Laden unterwegs, Sensoren je Fahrzeug |
 | 9 | **Wetter & Warnungen** | Stabil 1.1 | Wetter-Szene, Stufen 1–4 wie beim DWD, alle amtlichen Warnungen, 48-Stunden-Zeitleiste, Aktionen mit Aussperrschutz, Vorsorge, Regen-Melder und Regenmenge der Wetterstation, Tablet-Alarm |
 | 10 | Garten & Bewässerung | In Entwicklung 0.1 | Konzept mit Gartenplan |
-| 11 | **Rauch- & Sicherheitsmelder** | Stabil 1.0 | Haus-Szene, Alarm mit Stufen und „Verstanden“, Melder-Karten, Batterie-Prognose, Grundriss mit Fluchtweg, Wartung mit Jahresband, Abfahrt-Prüfung, Quellen-Wächter, Wochen-Selbsttest |
+| 11 | **Rauch- & Sicherheitsmelder** | Stabil 1.0 | Haus-Szene, Alarm mit Stufen und „Verstanden“, Melder-Karten, Batterie-Prognose, Melder je Raum, Notfall-Blatt mit Fluchtweg, Wartung mit Jahresband, Abfahrt-Prüfung, Quellen-Wächter, Wochen-Selbsttest |
 | 12 | Pool & Sauna | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ |
 | 13 | Batteriespeicher-Planung | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echtem Ladestand |
 | 14 | **Dynamischer Stromtarif** | Stabil 1.0 | Tibber direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
 | 15 | Wartung & Erinnerungen | In Entwicklung 0.2 | Echte Termine (Schornsteinfeger, Filter, Wartung), auf Wunsch mit den Daten aus Modul 11 |
 | 16 | **Solar-Prognose** | Stabil 1.0 | Sonnenbogen, Prognose gegen Ertrag je Stunde, korrigierte Prognose, Eigene Prognose mit Open-Meteo, Anlagen einzeln, Sensoren für Automationen |
-| 17 | **Müllabfuhr** | Addon · Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Verlauf, Sensor je Abfallart, Einrichtungs-Hilfe |
-| 18 | **Licht & Lampen** | Addon · Vorabversion 0.9 | Lichtkarte im Grundriss von Modul 0, Lampen verwalten und Räumen zuordnen, Regeln, dimmen, Lichtfarbe, Szenenknöpfe |
+| 17 | **Müllabfuhr** | Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Verlauf, Sensor je Abfallart, Einrichtungs-Hilfe |
+| 18 | **Licht & Lampen** | Vorabversion 0.9 | Lampen verwalten und Räumen zuordnen, Regeln, dimmen, Lichtfarbe, Szenenknöpfe |
 | 19 | **Hausfluss** | Stabil 1.5 · Sponsoren | Dein Haus als Fluss-Bild mit Fluss-Rechner im Hintergrund, Herkunfts-Ring, Neue Ansicht mit Zeitreise und „In 2 Stunden“, Akku-Modus, Strom-Reiter, Kompaktkarte, Wand-Ansicht fürs Tablet |
-| 20 | **Abrechnungen** | Addon · Stabil 1.7 | „Bekomme ich Geld zurück?“: Hochrechnung, Abschläge mit Empfehlung, Rechnungsprüfung mit Beleg, Fahrtkosten mit allen Einträgen für E-Auto und Verbrenner, Vorräte, Preise für alle Module |
-| 21 | Saugroboter | Addon · 0.1 | Roboter-Karte, Raum-Kacheln mit Ampel, Karte, Woche, Wartung |
+| 20 | **Abrechnungen** | Stabil 1.7 | „Bekomme ich Geld zurück?“: Hochrechnung, Abschläge mit Empfehlung, Rechnungsprüfung mit Beleg, Fahrtkosten mit allen Einträgen für E-Auto und Verbrenner, Vorräte, Preise für alle Module |
+| 21 | Saugroboter | In Entwicklung 0.1 | Roboter-Karte, Raum-Kacheln mit Ampel, Karte, Woche, Wartung |
 
 Die Module 5, 6, 7, 10, 12 und 13 zeigen **Konzeptseiten** zum Durchklicken (mit eigenem Szenen-Banner). Alle Zahlen dort sind Beispiele, diese Module schalten nichts. Modul 15 zeigt schon deine echten Termine.
 
 <details>
-<summary><b>0 · Haus & Grundriss</b> (Beta)</summary>
+<summary><b>Räume</b> (neu, ersetzt Modul 0)</summary>
 <br>
 
-Einmal zeichnen, überall nutzen: Der Grundriss von Modul 0 speist die Wärmekarte in Modul 1, die Melder in Modul 11, die Lichtkarte in Modul 18 und die Ebenen „Rollläden“, „Luft“, „Wartung“ und „Kameras“.
+- **Übersicht:** alle Räume nach Etagen, umschaltbar zwischen Wärme, Licht und Sicherheit. Die Bilder zeigen den Zustand: Fenster auf, Heizkörper an, Licht an.
+- **Raum-Seite:** Lage in einem Satz, Klima, Fenster, Heizung, Geräte, Licht, Melder und der Tagesverlauf.
+- **Anlegen, einstellen, löschen:** an einer Stelle, auch für Räume ohne Heizung. Gelöschte Räume lassen sich 30 Tage lang zurückholen.
+- **Komfort-Note:** 1 ist sehr gut, aus Temperatur, Luftfeuchte und CO₂, soweit Fühler da sind.
+- **Notfall-Blatt:** Fluchtwege, Haupthähne und Nummern zum Drucken.
+- **Umzug:** Räume aus Modul 1 und dem früheren Grundriss werden zusammengeführt. Bei Unklarheiten fragt die Seite nach. Möbel und Zeichnungen werden nicht übernommen.
+</details>
 
-- **Baukasten im Vollbild:** Räume, Wände, Türen und Fenster in allen Arten, Treppen, Möbel, Außenbereich und Haustechnik. Katalog mit Suche und Favoriten, Spiegeln und Ausrichten mit Hilfslinien, Materialien und eigene Farben je Gegenstand, Größen-Varianten und Boden mit Verlegerichtung.
-- **Mehrere Etagen:** Keller, Dachboden und Dachschrägen (schraffiert mit Höhenlinien), Etagen als unbeheizt oder halbe Etage, Balkon und Terrasse anteilig in der Wohnfläche, Nebengebäude wie Garage, Gartenhaus und Carport.
-- **Ebenen:** „Jetzt“ mit echten Werten, „Geräte“ (läuft die Waschmaschine, wo ist der Saugroboter), „Schnitt“ (das Haus von der Seite) und Belegung. Dazu Sonnenlicht und Plan-Stil „Karte“.
-- **Hilfen:** Vorlagen (Wohnung, Reihenhaus, Doppelhaushälfte, Bungalow), Suche „Wo ist …?“ (Sicherungskasten, Haupthahn), Notfallplan je Etage zum Drucken oder als PDF, Möbelliste je Raum, Maßstab am Hintergrundbild, grobe Schätzung des Heizbedarfs je Raum.
-- **Sponsor Max (als Addons):** Zeitreise, WLAN-Abdeckung, Leitungen in der Wand mit Wandansicht, Gegenstands-Pakete und Fahrzeuge.
-- Anleitung: [Anleitung_Modul0_Haus_Grundriss.pdf](docs/Anleitung_Modul0_Haus_Grundriss.pdf)
+<details>
+<summary><b>Plan</b> (neu, ersetzt den Haus-Autopiloten)</summary>
+<br>
 
-<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul0_grundriss.png" width="560" alt="Modul 0"></p>
+- **Ein Plan für alles:** Auto, Warmwasser, Heizung und Geräte über 24 Stunden, mit Sonne, Akku und Strompreis in einem Bild und den Kosten mit und ohne Plan.
+- **Freigaben je Gerät:** „zeigen“, „vorschlagen“ oder „steuern“. Steuern stellen Administratoren ein, ab Sponsor. Nach dem Update steuert der Plan nichts.
+- **Vorrang:** Fenster offen, Abwesend, Urlaub, Frost und Alarm gehen immer vor.
+- **Not-Aus:** nimmt alles zurück, was der Plan angestoßen hat. Drücken darf ihn jeder.
+</details>
+
+<details>
+<summary><b>Bericht und Mitteilungen</b> (neu)</summary>
+<br>
+
+- **Bericht:** der Monat in einem Satz, Stromkosten, Sonnenanteil, Komfort-Note, Ersparnis durch den Plan und die letzten 12 Monate. Vorjahr, PDF und Ziele für Sponsoren.
+- **Mitteilungen:** Du legst fest, welches Handy welche Meldung bekommt. Dieselbe Meldung kommt nicht doppelt.
+- **Ruhezeit:** Nachts wartet alles bis zum Morgen. Alarm, Frost und Unwetter kommen immer sofort.
 </details>
 
 <details>
@@ -276,7 +303,7 @@ Einmal zeichnen, überall nutzen: Der Grundriss von Modul 0 speist die Wärmekar
 - **Heizplan:** Wochenplan je Raum, Sommermodus und Wetter-Anpassung.
 - **Anwesenheit und Urlaub:** Home-Zone, Personen und Urlaubsplanung senken die Temperatur. Je Raum geht auch „Mensch im Raum = heizen auf … °C“ mit Präsenz- oder Bewegungsmelder.
 - **Raumsensor (optional):** Raumwert neben dem Thermostat, gelernte Aufheizzeit, Taupunkt, Offset-Ausgleich und „Aus bei Ziel“.
-- **Haus-Szene und Raumkarten:** Im Kopf dein Haus im Schnitt mit den eigenen Räumen nach Etagen, Raumkarten mit Bild, der Grundriss als Wärmekarte und „Warum?“ als Zeitleiste.
+- **Haus-Szene und Raumkarten:** Raumkarten mit Bild und „Warum?“ als Zeitleiste.
 - **Messraum:** Räume nur mit Temperatur und Feuchte, ohne Thermostat, auch außen (Terrasse, Carport). Fehlen Messräume, die noch in der Sicherung stehen, holt „Zurückholen“ sie zurück.
 - **Luftentfeuchter:** Regelung nach der Raumfeuchte, bis zu vier Geräte, Vorziehen bei PV-Überschuss oder günstigem Strom. Mit **Nachtmodus**, nachts nur bei hoher Feuchte oder ganz aus, und Meldungen erst am Morgen.
 - **Elektroheizer mit PV-Überschuss:** Einrichten in vier Schritten mit Gerätevorschlägen, Leistung messen und Testlauf. Heizer bearbeiten, pausieren, in einen anderen Raum stellen oder entfernen.
@@ -372,12 +399,12 @@ go-e Charger und KEBA KeContact (auch SolarEdge EV Charger, BMW, Audi) lokal im 
 <summary><b>11 · Rauch- & Sicherheitsmelder</b> (Stabil 1.0)</summary>
 <br>
 
-- **Grundriss-Baukasten:** Räume, Wände, Türen, Fenster und Treppen zeichnen, Melder platzieren, mehrere Etagen. Bei Alarm leuchtet der Raum. Der Plan liegt in Modul 0.
+- **Melder je Raum:** Bei Alarm wird der Raum rot und steht vorn. Fluchtwege und Nummern stehen im Notfall-Blatt unter „Räume“.
 - **Wartung:** Einbaudatum, Lebensdauer, Prüfintervall, Batterie-Prognose, Einkaufsliste und Jahresprotokoll.
 - **Abfahrt-Prüfung:** zeigt offene Fenster, Türen und Geräte, wenn du das Haus verlässt.
 - **Quellen-Wächter und Wochen-Selbsttest:** fällt eine ganze Quelle aus (z. B. X-Sense-Cloud), kommt eine Meldung statt vieler. Sonntags prüft das Modul alle Melder und meldet sich nur bei Hinweisen.
 - **Für Automationen:** sechs Sensoren (u. a. Status, nicht erreichbar, letzter Alarm), das Ereignis `fenster_heizung_sicherheit` und die Dienste `sicherheit_quittieren`, `melder_geprueft` und `sicherheit_selbsttest`.
-- Anleitung: [Anleitung_Modul11_Sicherheit.pdf](docs/Anleitung_Modul11_Sicherheit.pdf)
+- Anleitung: [Anleitung_Modul11_Sicherheit.pdf](docs/Anleitung_Modul11_Sicherheit.pdf) (Stand 2026.12, der Abschnitt „Grundriss“ gilt nicht mehr)
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul_sicherheit.png" width="560" alt="Modul 11"></p>
 </details>
@@ -409,7 +436,7 @@ Das Haus in der Mitte, ringsum bis zu **zehn Kacheln** (links und rechts je vier
 
 <a id="modul-17-müllabfuhr"></a>
 <details>
-<summary><b>Modul 17 Müllabfuhr im Detail</b> (Addon, v1.0)</summary>
+<summary><b>Modul 17 Müllabfuhr im Detail</b> (v1.0)</summary>
 <br>
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul_muell_v1.jpg" width="760" alt="Modul 17 Müllabfuhr"></p>
@@ -450,14 +477,14 @@ Ereignis `strom_waerme_muell` mit `typ`: `erinnerung`, `draussen`, `ausgelassen`
 
 <a id="addons"></a>
 <details>
-<summary><b>Addons: 17 Müllabfuhr, 18 Licht & Lampen, 20 Abrechnungen, 21 Saugroboter</b></summary>
+<summary><b>17 Müllabfuhr, 18 Licht & Lampen, 20 Abrechnungen, 21 Saugroboter</b></summary>
 <br>
 
-Addons installierst du unter **Einstellungen → Addons** und kannst sie dort jederzeit pausieren oder wieder deinstallieren, auf Wunsch mit oder ohne deine Daten. Neue Versionen kommen aus dem Addon-Katalog und erscheinen im Reiter **Updates**.
+Diese vier Module waren früher Addons und sind jetzt fest eingebaut. Ein- und ausschalten lassen sie sich unter **Einstellungen → Module**. Deine Daten und Sensoren bleiben beim Update erhalten.
 
 - **Müllabfuhr (v1.0, Stabil):** siehe [Modul 17 im Detail](#modul-17-müllabfuhr).
-- **Licht & Lampen (v0.9):** Lampen nach Räumen, dimmen, Lichtfarbe, Szenenknöpfe, Lichtkarte im Grundriss.
-- **Abrechnungen (v1.7, Stabil):** Verträge für Strom, Gas, Wasser und Einspeisung mit allen Preis-Bestandteilen (auch Netznutzung, Anbietergebühr und Reduzierung §14a EnWG) und Preiswechseln, Zähler mit geprüften Ablesungen. Im Banner die Antwort auf „Bekomme ich Geld zurück?“ mit Bandbreite, je Sparte ein Ring, Jahreskurve Kosten gegen Abschläge. Register **Abschläge** mit Empfehlung und gebuchten Zahlungen, **Rechnungen** mit Prüfung in fünf Punkten und Beleg, **Fahrtkosten** (€ je 100 km, Verbrauch, Vollkosten je km) für Elektroautos und Verbrenner – Ladungen kommen automatisch aus Modul 8, „Alle Einträge anzeigen“ öffnet die volle Liste mit Filter und Bearbeiten (nur Administratoren) –, **Vorräte** (Heizöl, Pellets, Holz …) mit Reichweite. Die Preise gelten für alle Module, Modul 3 und das Energie-Dashboard. Anleitung: [Anleitung_Modul20_Abrechnungen.pdf](docs/Anleitung_Modul20_Abrechnungen.pdf)
+- **Licht & Lampen (v0.9):** Lampen nach Räumen, dimmen, Lichtfarbe, Szenenknöpfe, Räume aus der Seite „Räume“.
+- **Abrechnungen (v1.7, Stabil):** Verträge für Strom, Gas, Wasser und Einspeisung mit allen Preis-Bestandteilen (auch Netznutzung, Anbietergebühr und Reduzierung §14a EnWG) und Preiswechseln, Zähler mit geprüften Ablesungen. Im Banner die Antwort auf „Bekomme ich Geld zurück?“ mit Bandbreite, je Sparte ein Ring, Jahreskurve Kosten gegen Abschläge. Register **Abschläge** mit Empfehlung und gebuchten Zahlungen, **Rechnungen** mit Prüfung in fünf Punkten und Beleg, **Fahrtkosten** (€ je 100 km, Verbrauch, Vollkosten je km) für Elektroautos und Verbrenner – Ladungen kommen automatisch aus Modul 8, „Alle Einträge anzeigen“ öffnet die volle Liste mit Filter und Bearbeiten (nur Administratoren) –, **Vorräte** (Heizöl, Pellets, Holz …) mit Reichweite. Die Preise gelten für alle Module, Modul 3 und das Energie-Dashboard. Anleitung: [Anleitung_Modul20_Abrechnungen.pdf](docs/Anleitung_Modul20_Abrechnungen.pdf) (Stand 2026.12, der Schritt „Addon installieren“ entfällt)
 - **Saugroboter (v0.1):** Roboter-Karte, Raum-Kacheln mit Ampel, Karte des Roboters (Roborock), Woche und Wartung.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_modul_saugroboter.png" width="640" alt="Modul 21 Saugroboter"></p>
@@ -471,7 +498,7 @@ Addons installierst du unter **Einstellungen → Addons** und kannst sie dort je
 <summary><b>Neue Oberfläche (Vorabversion)</b></summary>
 <br>
 
-<p align="center"><img src="docs/next2/anleitung/bilder/modulseite.png" width="760" alt="Modulseite in der neuen Oberfläche"></p>
+<p align="center"><img src="docs/next2/anleitung/bilder/modulseite.jpg" width="760" alt="Modulseite in der neuen Oberfläche"></p>
 
 - **Seitenleiste und Kopf:** Links Heute, Favoriten (in „Alle“ mit dem Stern markieren), Alle, Labs, Store, Einstellungen und Max. Oben Suche, Wetter, Glocke und Profil.
 - **Suche und Befehle:** Strg K (am Mac ⌘ K, am Handy „⋯“). Befehle wie „Auto bis 7 Uhr laden“, „Ich bin weg“ oder „Warmwasser jetzt“ zeigen erst eine Bestätigung, danach gibt es „Rückgängig“.
@@ -513,11 +540,11 @@ Ausführlich: [Die neue Oberfläche (PDF)](docs/Bedienungsanleitung_Neue_Oberfla
 
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_tablet.png" width="760" alt="Tablet-Modus"></p>
 
-Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den aktiven Modulen. Die Einstellungen gelten nur für das jeweilige Gerät. Alle Module passen **ohne Scrollen** auf eine Seite, aufgeteilt in Reiter. Quer steht eine Modulleiste an der Seite (hochkant unten) mit Start, vier wählbaren Modulen und „Mehr“. Der frühere Aufbau lässt sich in den Tablet-Einstellungen wieder wählen.
+Für Tablets an der Wand: große Knöpfe, Uhr im Kopf, untere Leiste mit den aktiven Modulen. Die Einstellungen gelten nur für das jeweilige Gerät. Alle Module passen **ohne Scrollen** auf eine Seite, aufgeteilt in Reiter. Quer steht eine Modulleiste an der Seite (hochkant unten) mit Start, vier wählbaren Modulen und „Mehr“. „Start“ zeigt eine **Übersicht** für die Wand: Uhr und Wetter, Haus-Puls, Dringendes, „Heute im Haus“ und die Räume. Die Modulkacheln wählst du in den Tablet-Einstellungen unter „Startseite“.
 
 - **Einschalten:** Knopf im Kopf (ab 600 px Breite), Einstellung „Automatisch“ oder Direktlink `?tablet=1`, zum Beispiel als Start-URL in Fully Kiosk.
 - **PIN:** sechs Ziffern schützen die Einstellungen, Heizplan, Fensterregelung und Warmwasser-Einstellungen. Nach fünf falschen Eingaben ist die Eingabe 60 Sekunden gesperrt.
-- **Ruhemodus** mit dunkler Uhr, Wetter, Alarm und Personen. Ruhebilder: Uhr, Energie, Hausfluss, bei einer Wetterwarnung die Wetter-Szene. Eine Warnung weckt das Tablet auf. **Nachtruhe** dunkelt das Ruhebild und dimmt das Display-Licht, „Display testen“ prüft den Schalter.
+- **Ruhemodus** mit dunkler Uhr, Wetter, Alarm und Personen. Ruhebilder: Haus nach Wetter, Uhr, Energie, Hausfluss, bei einer Wetterwarnung die Wetter-Szene. Eine Warnung weckt das Tablet auf. **Nachtruhe** dunkelt das Ruhebild und dimmt das Display-Licht, „Display testen“ prüft den Schalter.
 - **Bewegungsmelder:** Bei Bewegung geht das Display an, nach 10 oder 30 Minuten ohne Bewegung wieder aus.
 - **Display-Schalter:** ein Schalter, zum Beispiel „Screen“ von Fully Kiosk, oder ein Licht, zum Beispiel „Screen“ von Kiosk Satellite.
 - **Modul 4** zeigt quer die Geräte-Wand mit sechs großen Kacheln (im neuen Aufbau bis zu acht je Seite).
@@ -542,7 +569,7 @@ Der Knopf **Einstellungen** öffnet in jedem Modul dieselbe Seite. Ganz oben ste
 - **Übersicht:** Einrichtungsstand, eine **Prüfung** mit „Beheben“ und die **letzten Änderungen** mit ↶.
 - **Messwerk:** jeder Sensor, der irgendwo eingestellt ist, mit Aufgabe, Live-Wert, Zustand und „genutzt in“. Sensoren lassen sich hier direkt zuordnen und tauschen.
 - **Haus:** Räume, Personen & Standort, **Tags & Karten** und die gemeinsamen Werte für alle Module (Energiequellen, Preise & Tarif, Wetterquelle).
-- **Module**, **Darstellung**, **Dieses Gerät**, **Addons**, **Erweiterungen** (Store, Labs) und **System** (Sichern & Wiederherstellen, Änderungsverlauf, Diagnose, Versionen).
+- **Module**, **Darstellung**, **Dieses Gerät**, **Mitteilungen**, **Regeln**, **Erweiterungen** (Store, Labs) und **System** (Sichern & Wiederherstellen, Änderungsverlauf, Diagnose, Versionen).
 - **Sensorsuche:** in jedem Auswahlfeld mit **Suchfeld** (Name, Entitäts-ID, Raum, Gerät, Hersteller) und drei Reitern: **Vorschläge**, **Nach Raum** und **Filter** mit allen Räumen und Integrationen.
 
 **Änderungsverlauf und Rückgängig:** Jede Änderung wird mit Benutzer und Zeit gemerkt (die letzten 50) und lässt sich einzeln zurücknehmen.
@@ -755,9 +782,10 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 | Energie-Coach, Monatsbericht | ✓ | ✓ |
 | Morgen-Briefing, Jahres-Poster | | ✓ |
 | Wächter, Woche voraus, Was wäre wenn … | | ✓ |
-| Haus-Autopilot, Heizplan-Assistent | | ✓ |
+| Plan: Vorschläge für alle, steuern lassen | ✓ | ✓ |
+| Ziele im Bericht, Vorjahr und PDF | ✓ | ✓ |
+| Heizplan-Assistent | | ✓ |
 | Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras | | ✓ |
-| Haus & Grundriss: Belegung, Zeitreise, WLAN, Leitungen, Pakete, Fahrzeuge | | ✓ |
 | Beta-Versionen | 3 Tage nach Erscheinen | sofort |
 
 <details open>
@@ -781,7 +809,6 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_max_woche.png" width="760" alt="Woche voraus"></p>
 
 - **Woche voraus:** 7 Tage mit Sonne, Wetter, Preisniveau und Heizbedarf, dazu bester Waschtag, Auto am Sonnentag laden, Akku vor trüben Tagen voll halten.
-- **Haus-Autopilot I:** plant alle 15 Minuten die nächsten 24 Stunden für Geräte, Auto und Warmwasser. Stufen „Aus“, „Nur Vorschläge“ und „Mit Bestätigung“ (Ja/Nein in der Lounge oder am Handy), **Not-Aus** nimmt alles zurück. Fenster offen, Abwesend und Urlaub haben Vorrang.
 - **Wächter:** vergleicht jedes Gerät mit den letzten 4 gleichen Wochentagen, die PV mit der Prognose, meldet einen stillen Wechselrichter und nachts offene Fenster.
 - **Heizplan-Assistent:** Vorschläge zum früheren Absenken oder Aufheizen aus der gelernten Aufheizzeit, mit „Übernehmen“ und „Rückgängig“.
 - **Was wäre, wenn …:** größerer Akku oder mehr PV mit den Stundenwerten der letzten 12 Monate durchgerechnet, immer als Schätzung.
@@ -790,7 +817,6 @@ Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues),
 - **Heizkosten je Raum:** Euro je Raum für Heute, Woche, Monat und Heizsaison. Elektroheizer mit Energiezähler gemessen, sonst wie Thermostate geschätzt (Heizlast × Ventilöffnung); mit Gesamtzähler ergibt die Summe genau den Zähler. Dazu die Kosten für Heizen bei offenem Fenster und „1 °C weniger spart …“. Räume ohne Thermostat und Heizer (Messräume) erscheinen nicht.
 - **Wand-Tablet-Extras:** Ruhe-Anzeige mit Uhr und Räumen (eigener Raum zuerst), Nachtdimmung mit roter oder Teal-Uhr, Schlafen, Einbrennschutz, bis zu 4 Schnellaktionen, Alarm aus Modul 11 als Vollbild mit Ton am Tablet. Echte Helligkeit über Fully Kiosk, Ladesteckdose hält den Akku bei 30–80 %. Je Tablet `binary_sensor.sw_tablet_…_wach`, `sensor.sw_tablet_…_zustand` und `button.sw_tablet_…_wecken` (z. B. für die Türklingel).
 
-<p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_max_autopilot.png" width="760" alt="Haus-Autopilot und Wächter"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_max_heizplan_rechner_beta.png" width="760" alt="Heizplan-Assistent, Was wäre wenn, Beta-Kanal"></p>
 </details>
 
@@ -827,9 +853,9 @@ Lieber ohne GitHub-Anmeldung? Dann gibt es weiter einen **Sponsor-Schlüssel**: 
 - **Release-Plan:** `pakete.yml` auf `beta` ist der Katalog aller Änderungen als Pakete (Commits, Abhängigkeiten, Risiko, Status). Jeder Commit trägt eine Zeile `Paket: <id>`, `.github/scripts/paket_pruefen.py` prüft, dass keiner fehlt. `.github/scripts/release_plan.py` baut aus der Auswahl den Zweig `release-<Version>` (Cherry-Pick, Version, `panel.js`, Tests) und öffnet den Pull Request.
 - **Modulversionen** stehen in `MV` in `02-konstanten.js` (`v`, Build `b`, Datum, Paket, Änderungsliste). Neue Funktion: Version +0.1, Build 1. Fehlerbehebung: Build +1.
 - Schreibende WebSocket-Befehle sind Administratoren vorbehalten. WebSocket-Felder heißen nie `id` (`dev`, `entry`, `ref` stattdessen).
-- **Sponsor Max:** `coach.py` (Energie-Coach, Monatsbericht), `waechter.py` (Wächter, Woche voraus), `autopilot.py` (Haus-Autopilot, Heizplan-Assistent), `mx_extras.py`/`mx_logic.py`/`mx_ent.py` (Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras), im Dashboard `12k-sponsor-s3.js`, `12o-max.js` und `12f2-mqx.js`.
+- **Sponsor Max:** `coach.py` (Energie-Coach, Monatsbericht), `waechter.py` (Wächter, Woche voraus), `autopilot.py` (Heizplan-Assistent), `mx_extras.py`/`mx_logic.py`/`mx_ent.py` (Wohnklima-Zeugnis, Heizkosten je Raum, Wand-Tablet-Extras), im Dashboard `12k-sponsor-s3.js`, `12o-max.js` und `12f2-mqx.js`.
 - **Modul 4:** `geraete.py` (Läufe mit Kurve, Standby, Jahreszähler, PV je Stunde), `geraete_calc.py` (bestes Startfenster, Preis-Gleichstand), im Dashboard `11-modul4-geraetestrom-elektroauto.js`, `11b-geraete-seite.js`, `11c-geraete-szene.js`, Grafik-Bibliothek `05d-grafik.js`.
-- **Addons (API 1):** `addon_manager.py`, `addon_api.py`, `addon_repo.py` (Katalog aus `Maddog3010/strom-waerme-addons`, Ed25519-signiert, SHA-256 je ZIP).
+- **Kern-Dienste:** `kern/raeume.py` (Räume), `kern/hausplan.py` (Plan), `kern/protokoll.py` („Warum?“, Rückgängig), `kern/meldestelle.py` (Mitteilungen, Ruhezeit), `kern/ergebnisse.py` (Bericht, Ziele). Module melden sich über Fähigkeiten an und rufen sich nie direkt auf.
 
 ---
 <p align="center"><a href="https://github.com/sponsors/Maddog3010"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/sponsor_banner.png" alt="Sponsor werden" width="70%"></a></p>

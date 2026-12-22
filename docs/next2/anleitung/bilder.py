@@ -1,7 +1,7 @@
 """Bilder für die Anleitung „Neue Oberfläche“ und die README (next2 N6.5).
 
 Erzeugt Bildschirmfotos aus dem Musterhaus der Tests (tests/ui/musterhaus.py) – Beispieldaten, nicht ein echtes Haus.
-Aufruf:  python3 docs/next2/anleitung/bilder.py   → PNG-Dateien in docs/next2/anleitung/bilder/
+Aufruf:  python3 docs/next2/anleitung/bilder.py   → JPEG-Dateien in docs/next2/anleitung/bilder/
 """
 import pathlib
 import sys
@@ -43,7 +43,7 @@ def _haus(b, geraet, hell=False):
 
 def _foto(pg, name, warte=700):
     pg.wait_for_timeout(warte)
-    pg.screenshot(path=str(AUS / f"{name}.png"))
+    pg.screenshot(path=str(AUS / f"{name}.jpg"), type="jpeg", quality=86)
 
 
 def main():
@@ -59,15 +59,22 @@ def main():
         pg.evaluate(f"() => {{ const k = ({TIEF})('sw-kopf'); k.offen = ''; k.requestUpdate(); }}")
         U.zeige(pg, "fh"); _foto(pg, "modulseite")
         U.zeige(pg, "en"); _foto(pg, "energie")
+        for m, n in (("ra", "raeume"), ("pn", "plan"), ("be", "bericht")):
+            U.zeige(pg, m); _foto(pg, n, 1200)
+        pg.evaluate("() => el._raGo('bad')"); _foto(pg, "raum", 1200)
+        pg.evaluate("() => { el._ra.raum = ''; }")
+        U.zeige(pg, "en"); pg.wait_for_timeout(500)
         pg.evaluate(f"() => {{ const ms = ({TIEF})('sw-modulseite[einstellungen]'); ms.dispatchEvent(new CustomEvent('sw-einstellungen', {{ bubbles: true, composed: true }})); }}"); _foto(pg, "blatt_energie", 900)
         pg.evaluate("() => { el._modal = null; el._renderModal(); }")
         pg.evaluate("""() => { el._wzOpen(); const d = el._modal.draft; d.pvon = true; el._modal.step = 5; el._renderModal(); }"""); _foto(pg, "assistent", 900)
         ctx.close()
         ctx, pg, f = _haus(b, "imac", hell=True); U.zeige(pg, "st"); _foto(pg, "heute_hell"); ctx.close()
-        ctx, pg, f = _haus(b, "iphone"); U.zeige(pg, "st"); _foto(pg, "heute_handy"); U.zeige(pg, "fh"); _foto(pg, "modulseite_handy"); ctx.close()
-        ctx, pg, f = _haus(b, "ipad"); pg.evaluate("() => { el._tmModeSet('on'); el._render(); }"); _foto(pg, "tablet", 1800); ctx.close()
+        ctx, pg, f = _haus(b, "iphone"); U.zeige(pg, "st"); _foto(pg, "heute_handy"); U.zeige(pg, "fh"); _foto(pg, "modulseite_handy"); U.zeige(pg, "pn"); _foto(pg, "plan_handy")
+        U.zeige(pg, "st"); pg.locator(".n2nav [data-k=mehr]").click(); _foto(pg, "mehr_handy"); ctx.close()
+        ctx, pg, f = _haus(b, "fire"); pg.evaluate("() => { el._tmModeSet('on'); el._render(); }"); _foto(pg, "tablet", 1800)
+        pg.evaluate("() => { el._tmSleep = true; el._render(); }"); _foto(pg, "tablet_ruhe", 900); ctx.close()
         b.close()
-    print("Bilder:", ", ".join(sorted(x.stem for x in AUS.glob("*.png"))))
+    print("Bilder:", ", ".join(sorted(x.stem for x in AUS.glob("*.jpg"))))
 
 
 if __name__ == "__main__":
