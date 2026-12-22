@@ -98,7 +98,8 @@ def test_zimmer_und_haus_folgen_dem_thema(seite, hell):
 def test_haus_ohne_solaranlage(seite):
     pg = seite()
     assert pg.evaluate("() => { el._enState = () => ({ ent: { pv: 'sensor.pv' } }); return el._glasHaus(); }").count("-ohne") == 0
-    assert "-ohne" in pg.evaluate("() => { el._enState = () => ({ ent: { pv: '' } }); return el._glasHaus(); }")
+    assert "-ohne" in pg.evaluate("() => { el._enState = () => ({ ent: { pv: '' } }); el._enNow = () => ({ pv: 0 }); return el._glasHaus(); }")
+    assert "-ohne" not in pg.evaluate("() => { el._enNow = () => ({ pv: 3200 }); return el._glasHaus(); }")      # Werte da, Quelle über das Energie-Dashboard
 
 
 def test_durchsicht_automatisch_klar_dicht(seite):

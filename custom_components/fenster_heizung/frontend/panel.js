@@ -4046,7 +4046,7 @@ this._hzLpBind();
   /* Haus im Kopf von „Heute“: Tag oder Abend wie das Zimmer; ohne Solaranlage ohne Module auf dem Dach */
   _glasHaus() {
     const nacht = !this.hasAttribute("hell");
-    let pv = true; try { pv = !!this._enState().ent.pv; } catch (_) { /* Haus-Werte noch nicht da */ }
+    let pv = true; try { const N = this._enNow(); pv = !!this._enState().ent.pv || !!(N && N.pv > 0); } catch (_) { /* Haus-Werte noch nicht da */ }
     return this._glasBild(`haus-${nacht ? "nacht" : "tag"}${pv ? "" : "-ohne"}`);
   }
   /* ================= next2 N4.15: Modul 23 Musik in der Schablone =================
