@@ -2810,3 +2810,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt fehlt am iPhone der Knopf „Fertig“, das Suchfeld liegt unter der Statusleiste, und aus einem Modul führt kein direkter Weg in ein anderes."
+  - id: n2-warum
+    name: "next2 N7 – „Warum?“ und „Rückgängig“: Entscheidungs-Protokoll im Kern, „Heute entschieden“, Verlauf 30 Tage; E-Auto-Reiter am Handy, doppelte Akku-Hinweise"
+    art: funktion
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["65321e35"]
+    braucht: [n2-ruhig, n2-modulschema]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt sagt das Haus nicht, warum es etwas geschaltet hat, und Entscheidungen lassen sich nicht zurücknehmen."
