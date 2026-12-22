@@ -2836,3 +2836,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben die bisherigen Einstellungsblätter, und es gibt weder Vorlagen noch Haus-Profile."
+  - id: n2-glas
+    name: "next2 N13a – Optik „Glas“: Zimmer im Hintergrund, Glas-Karten, 107 neue Symbole, 3D-Haus, Durchsicht je Gerät"
+    art: optik
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["375c971d"]
+    braucht: [n2-saetze]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt die bisherige dunkelblaue Optik mit den alten Symbolen."
