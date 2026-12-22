@@ -3875,6 +3875,32 @@ CSS_N2H = `
 .n2wzpr{margin:4px 0 8px;display:inline-block}
 #n2wzlive .n2esk{margin:8px 0 12px}
 
+/* next2 N7: Heute entschieden, Warum?, Verlauf */
+.n2pez{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;color:var(--sw-text)}
+.n2pez+.n2pez{border-top:1px solid var(--sw-linie)}.n2pez time{font:600 13px var(--sw-schrift-familie);color:var(--sw-leise);font-variant-numeric:tabular-nums}
+.n2pez .s{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--f) 15%,var(--sw-flaeche2))}
+.n2pez .x{min-width:0}.n2pez b{display:block;font:600 14.5px/1.3 var(--sw-schrift-familie);overflow-wrap:anywhere}.n2pez small{display:block;font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise);overflow-wrap:anywhere}
+.n2pez em{font:600 13px var(--sw-schrift-familie);color:var(--sw-akzent);white-space:nowrap}.n2pez:hover em{text-decoration:underline}
+.n2pez.weg b{text-decoration:line-through;color:var(--sw-leise)}
+.n2pel.eng .n2pez{grid-template-columns:38px 34px minmax(0,1fr) auto;gap:9px}.n2pel.eng .s{width:34px;height:34px;border-radius:10px}.n2pel.eng .s svg{width:22px;height:22px}
+.n2peb h4{font:700 10.5px var(--sw-schrift-familie);letter-spacing:.12em;text-transform:uppercase;color:var(--sw-leise);margin:18px 2px 8px}
+.n2pes{margin:0;font:500 15.5px/1.5 var(--sw-schrift-familie);color:var(--sw-text)}.n2pez0{display:block;margin:0 0 10px}
+.n2peg{border:1px solid var(--sw-linie);border-radius:16px;background:var(--sw-flaeche2);padding:2px 14px}
+.n2per{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 0}.n2per.o{grid-template-columns:minmax(0,1fr) auto}.n2per+.n2per{border-top:1px solid var(--sw-linie)}
+.n2per i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px Roboto,Arial,sans-serif;font-style:normal;color:#06281f;background:var(--sw-gut)}.n2per i.nein{background:var(--sw-warnung);color:#2a1503}.n2per i.info{background:var(--sw-linie2);color:var(--sw-text)}
+.n2per b{display:block;font:600 14px/1.3 var(--sw-schrift-familie)}.n2per small{font:500 12.5px/1.3 var(--sw-schrift-familie);color:var(--sw-leise)}.n2per em{font:700 14.5px var(--sw-schrift-familie);font-style:normal;text-align:right}
+.n2peh{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--sw-info) 12%,var(--sw-flaeche2));font:500 13px/1.45 var(--sw-schrift-familie);color:var(--sw-text)}.n2peh>b{color:var(--sw-info)}
+.n2peh.rot{background:color-mix(in srgb,var(--sw-schlecht) 14%,var(--sw-flaeche2))}.n2peh.rot>b{color:var(--sw-schlecht)}
+.n2pef{padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sw-linie2)}.n2pekn{display:flex;gap:10px}
+.n2pek{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:46px;border-radius:12px;border:1px solid var(--sw-linie2);background:var(--sw-flaeche2);color:var(--sw-text);font:600 14px var(--sw-schrift-familie);display:grid;place-items:center;padding:0 12px;text-align:center}
+.n2pek.h{background:var(--sw-akzent);border-color:var(--sw-akzent);color:var(--sw-auf-akzent)}.n2pek:disabled{opacity:.6;cursor:default}
+.n2pea{display:grid;gap:8px;margin-bottom:10px}.n2pea button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:var(--sw-flaeche2);border:1px solid var(--sw-linie);font:600 14px var(--sw-schrift-familie);color:var(--sw-text)}
+.n2pec{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 6px}.n2pec button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--sw-linie2);font:600 13px var(--sw-schrift-familie);color:var(--sw-leise)}.n2pec .on{background:var(--sw-akzent);color:var(--sw-auf-akzent);border-color:var(--sw-akzent)}
+.n2pet>summary{cursor:pointer;list-style:none;padding:14px 16px;border-radius:16px;background:var(--sw-flaeche1);border:1px solid var(--sw-linie);font:600 14.5px var(--sw-schrift-familie);color:var(--sw-text)}.n2pet>summary::-webkit-details-marker{display:none}.n2pet>summary::after{content:"▾";float:right;color:var(--sw-leise);margin-top:-18px}.n2pet[open]>summary::after{content:"▴"}.n2pet>summary small{display:block;font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise)}.n2pet .evwhy{margin-top:10px}
+/* N7: Reiter vom E-Auto am Handy – vier gleich breite Felder, Symbol über Text */
+@media(max-width:640px){.n2ev [slot=steuerung]{width:100%}.n2ev .evtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0;overflow:visible}
+.n2ev .evtabs button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:7px 2px;border-radius:14px;font-size:.76rem}}
+
 /* next2 N6.3 Barrierefreiheit: im hellen Thema Texte in Akzentfarben dunkler (4,5 : 1) */
 :host([hell]) .lnk,:host([hell]) .wxmsrc a,:host([hell]) span>a,:host([hell]) .stlv.l1,:host([hell]) .pn{color:#0f766e!important}
 :host([hell]) .wxts{color:color-mix(in srgb,var(--tc) 55%,#000)}
@@ -3888,7 +3914,7 @@ CSS_N2H = `
 //@@TEIL@@
 (function (C) {
   const L = class {
-  disconnectedCallback() { this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  disconnectedCallback() { if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   /* Gleicher Aufbau, neue Zahlen (Konzept K3): Werte, Linienstärken und Füllstände ins behaltene Element übernehmen,
      damit laufende Animationen nicht neu starten. Nur für Elemente mit data-ks. false = Aufbau anders, dann ersetzen. */
   _kkSync(o, n) {
@@ -3987,6 +4013,7 @@ CSS_N2H = `
     catch (e) { el.daten = { ...basis, zeilen: [], fehler: "Vorschau nicht möglich: " + ((e && e.message) || e), gesperrt: false }; }
   }
   _n2ZAct(a, k) {
+    if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
     if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
     if (a === "n2befehl") { this._n2Befehl(k); return true; }
@@ -13700,7 +13727,7 @@ CSS_N2H = `
     if (kopf && leiste && leiste.parentNode !== kopf) kopf.appendChild(leiste);   /* Reiter stehen mit dem Titel oben fest */
   }
   /* ================= next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone =================
-     Hauptbild sind die Räume (bisherige Raumkarten, mit allen Tasten). Details: „Warum gerade so?“ als Zeitleiste für einen
+     Hauptbild sind die Räume (bisherige Raumkarten, mit allen Tasten). Details: Zeitleiste für einen
      gewählten Raum (Verlauf 12 Std., jetzt, geplant), der Heizplan dieses Raums für heute und die Pausenzeit der letzten
      14 Tage. Seitenspalte: Anwesenheit, PV-Heizer, „Verbunden mit“, Tipp. Im Anpassen-Modus und im Tablet-Modus bleibt die
      bisherige Seite (Karten verschieben); Grundriss, Bericht, Entfeuchter und Messräume folgen in N4.4b. */
@@ -13753,7 +13780,7 @@ CSS_N2H = `
     /* Warum gerade so? – ein Raum, Wahl über Chips */
     const W = this._n2FhRaum(rooms), zl = W ? (() => { let h = this._zlHtml(W.r); const i = h.lastIndexOf('<div class="lsec">'); if (i > 0) h = h.slice(0, i); return h.replace(/^<div class="lsec">[^]*?<\/div>/, ""); })() : "";
     const chips = rooms.map((r) => `<button class="n2fhc${W && W.r.id === r.id ? " on" : ""}" data-act="fhwahl" data-k="${esc(r.id)}" aria-pressed="${W && W.r.id === r.id}">${esc(r.name)}</button>`).join("");
-    const warum = W ? `<sw-karte slot="details" titel="Warum gerade so? · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
+    const warum = W ? `<sw-karte slot="details" titel="Zeitleiste · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
     const plan = W ? `<sw-karte slot="details" titel="Heizplan heute · ${esc(W.r.name)}">${adm ? `<button slot="aktion" class="lnk" data-act="opt" data-id="${esc(W.r.id)}">Bearbeiten ›</button>` : ""}${this._n2FhPlan(W.s)}</sw-karte>` : "";
     const cr = [...rooms].sort((a, b) => a.ci - b.ci);
     const chart = `<sw-karte slot="details" titel="Pausenzeit pro Tag · letzte 14 Tage" style="grid-column:1/-1">${this._chart(cr)}<div class="legend">${cr.map((r) => `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`).join("")}</div></sw-karte>`;
@@ -13767,14 +13794,14 @@ CSS_N2H = `
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <sw-karte titel="Räume · ${rooms.length}"><div class="n2fhr">${this._lfLocCard()}${this._groupsHtml(rooms)}</div></sw-karte>
       ${warum}${plan}${this._n2FhEntf()}${this._n2FhBericht(adm)}${chart}
-      ${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
+      ${this._n2PeModul("fh")}${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}
     </sw-modulseite>`;
   }
   /* ================= next2 N4.5a: Modul 8 Elektroauto & Wallbox (Register Laden) in der Schablone =================
      Kopf mit Lage-Satz, Bilanz (Ladestand, Ladeleistung, heute geladen, Reichweite), Hauptbild: Ladeband, Überschuss und
-     „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und „Warum gerade so?“. Seitenspalte: Fahrzeug, Hinweise,
+     „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und das technische Wallbox-Protokoll. Seit N7 oben in der Seitenspalte: „Heute entschieden“. Seitenspalte: Fahrzeug, Hinweise,
      „Verbunden mit“. Die übrigen Register (Planung, Statistik, Fahrzeuge, Einstellungen) bleiben bis N4.5b wie bisher. */
   _n2EvAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2EvJa() { return this._n2EvAn() && this._wbOn() && true && !!this._evData().any; }
@@ -13818,8 +13845,8 @@ CSS_N2H = `
       <div slot="steuerung">${this._evTabsNew(true)}</div>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${this._wbLockBox()}${this._evBand(d)}${this._evSurplus(d)}${this._evModes(d)}
-      <div slot="details" class="n2evk">${this._evToday()}</div><div slot="details" class="n2evk">${this._evWhy()}</div>
-      ${auto}${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
+      <div slot="details" class="n2evk">${this._evToday()}</div><div slot="details" class="n2evk"><details class="n2pet"${this._n2PeT ? " open" : ""}><summary data-act="n2pet">Wallbox-Protokoll<small>Befehle, Fehler und Karten im Einzelnen</small></summary>${this._n2PeT ? this._evWhy() : ""}</details></div>
+      ${this._n2PeModul("ev")}${auto}${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}
     </sw-modulseite>`;
   }
@@ -13845,6 +13872,7 @@ CSS_N2H = `
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${chart}
       <div slot="details" class="n2wwk">${heatC}</div><div slot="details" class="n2wwk">${circC}</div><div slot="details" class="n2wwk">${legC}</div><div slot="details" class="n2wwk">${pvC}</div>
+      ${this._n2PeModul("ww")}
       <sw-karte slot="seite" titel="Speicher">${this._wwTank(t)}${lauf ? `<div class="mut sm" style="margin-top:8px">${esc(lauf)} · letzte 24 Std.</div>` : ""}${acts ? `<div class="n2wwa">${acts}</div>` : ""}</sw-karte>
       <div slot="seite" class="n2wwk">${dg}</div>
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
@@ -14368,14 +14396,6 @@ CSS_N2H = `
       ${lin(160, 54, 160, 84, sol, true, "#facc15")}${lin(76, 124, 120, 124, gIn || gOut, gIn, "#60a5fa")}${lin(244, 124, 200, 124, bIn || bOut, bOut, "#34d399")}
       ${node("pv", 160, 30, 26, "#facc15", "Solar", W(pv), H.pv)}${node("grid", 50, 124, 28, "#60a5fa", "Netz", W(gr), H.grid)}${node("bat", 270, 124, 28, "#34d399", "Akku", W(b), H.bat)}${node("haus", 160, 124, 36, "#2dd4bf", "Haus", haus == null ? "" : W(haus), H.any)}</svg>`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _n2EsModule(d, nurKopf) {
     const H = this._n2EsHat(d), F = this.constructor.N2_ES_FEHLT, adm = this._admin(), rows = [];
     let wait = 0, ready = 0;
@@ -14389,6 +14409,14 @@ CSS_N2H = `
     if (nurKopf) return `<div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>`;
     return `<div class="lsec">${ic("modules", 15)}Module mit diesen Quellen</div><div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>${rows.join("")}`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _n2EsLive() {
     if (!this._n2EsT) this._n2EsT = setInterval(() => this._n2EsTick(), 3000);
     const chk = this._enCheck();
@@ -14490,6 +14518,97 @@ CSS_N2H = `
       <div class="n2lik">${this._liPage()}</div>
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
     </sw-modulseite>`;
+  }
+  _n2PeModul(m) {
+    const L = this._n2PeBuendel(this._n2PeHeute(m));
+    return `<sw-karte slot="seite" titel="Heute entschieden" class="n2pem"><button slot="aktion" class="lnk" data-act="n2pev" data-k="${m}">Verlauf ›</button>${L.length ? `<div class="n2pel eng">${L.slice(0, 5).map((e) => this._n2PeZeile(e)).join("")}</div>` : `<div class="mut sm">Heute noch nichts. Was die letzten 30 Tage war, steht im Verlauf.</div>`}</sw-karte>`;
+  }
+  /* ---- Blatt (liegt neben #main, übersteht also jedes Neuzeichnen) */
+  _n2PeBlatt() {
+    const r = this.shadowRoot; let b = r.querySelector("sw-blatt.n2peb");
+    if (!b) {
+      b = document.createElement("sw-blatt"); b.className = "n2peb"; b.breite = 470; r.append(b);
+      b.addEventListener("sw-schliessen", () => { this._n2PeB = null; });
+    }
+    return b;
+  }
+  _n2PeFinde(id) { const V = this._n2PeV || {}; return ((this._n2PeD && this._n2PeD.heute) || []).find((e) => e.id === id) || (V.liste || []).find((e) => e.id === id); }
+  _n2PeNeu() {
+    const B = this._n2PeB; if (!B) return;
+    const b = this._n2PeBlatt(), [titel, inhalt, fuss] = B.art === "warum" ? this._n2PeWarum(B) : ["Verlauf", this._n2PeVerlauf(B), ""];
+    const html = inhalt + (fuss ? `<div slot="fuss" class="n2pef">${fuss}</div>` : "");
+    b.titel = titel; if (b._html !== html) { b.innerHTML = html; b._html = html; }
+    if (!b.offen) b.offen = true;
+  }
+  _n2PeZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2peb"); this._n2PeB = null; if (b) { b.offen = false; } }
+  _n2PeWarum(B) {
+    const e = this._n2PeFinde(B.id); if (!e) return ["Warum?", `<div class="n2leer">Dieser Eintrag ist nicht mehr da.</div>`, ""];
+    const adm = this._admin(), min = Math.max(0, Math.round((Date.now() / 1000 - e.t) / 60)), seit = min < 60 ? `${min} Min.` : min < 1440 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${Math.floor(min / 1440)} ${min < 2880 ? "Tag" : "Tagen"}`;
+    const geht = e.geht && !(e.bis && Date.now() / 1000 >= e.bis), heute = new Date(e.t * 1000).toDateString() === new Date().toDateString();
+    const wann = `${heute ? "" : new Date(e.t * 1000).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", "}${this._n2PeUhr(e.t)} Uhr`;
+    const g = (e.gruende || []).map((x) => `<div class="n2per"><i class="${x.soll ? (x.ok ? "ja" : "nein") : "info"}" aria-hidden="true">${x.soll ? (x.ok ? "✓" : "✕") : "·"}</i><span><b>${esc(x.n)}</b>${x.soll ? `<small>${esc(x.soll)}</small>` : ""}</span><em>${esc(x.ist)}</em></div>`).join("");
+    const kasten = (cl, t) => `<div class="n2peh ${cl}" role="${cl === "rot" ? "alert" : "note"}"><b aria-hidden="true">i</b><span>${t}</span></div>`;
+    let hinweis = "";
+    if (e.weg) hinweis = kasten("", `<b>Zurückgenommen</b> von ${esc(e.weg.wer)} um ${this._n2PeUhr(e.weg.t)} Uhr: ${esc(e.weg.text)}.`);
+    else if (e.hin) hinweis = kasten("", `<b>${esc(e.hin)}.</b> Es ist nichts passiert, die Einstellung von Hand gilt.`);
+    else if (geht) hinweis = kasten("", `<b>Rückgängig:</b> ${esc(e.rueck)}${adm ? "" : " Das dürfen nur Administratoren."}`);
+    else if (e.zu) hinweis = kasten("", esc(e.zu));
+    else if (["legionellen", "schutz"].includes(e.a)) hinweis = kasten("", "Das dient der Sicherheit und lässt sich nicht zurücknehmen.");
+    if (B.fehler) hinweis += kasten("rot", esc(B.fehler));
+    const anders = adm && e.gilt ? this._n2PeAnders(e.m) : [];
+    const liste = B.anders && anders.length ? `<div class="n2pea">${anders.map((c) => `<button data-act="n2peb" data-k="${esc(JSON.stringify({ id: c.id, p: c.p || {} }))}">${c.t}</button>`).join("")}</div>` : "";
+    const kn = [];
+    if (anders.length) kn.push(`<button class="n2pek" data-act="n2peo" aria-expanded="${!!B.anders}">Jetzt anders ${B.anders ? "▴" : "▾"}</button>`);
+    if (adm && geht) kn.push(`<button class="n2pek h" data-act="n2per" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Rückgängig"}</button>`);
+    if (adm && e.weg && e.haelt) kn.push(`<button class="n2pek h" data-act="n2peu" data-k="${e.id}" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : "Wieder automatisch"}</button>`);
+    return [e.frage || e.titel, `${B.von != null ? `<button class="lnk n2pez0" data-act="n2pev" data-k="${esc(B.von)}">‹ Verlauf</button>` : ""}<p class="n2pes">${esc(e.satz || e.unter)}</p>
+      ${g ? `<h4>${e.gruende.some((x) => x.soll) ? "Was dafür nötig war" : "Auf einen Blick"}</h4><div class="n2peg">${g}</div>` : ""}
+      <h4>${e.gilt && !e.weg ? "Bisher" : "Wann"}</h4><div class="n2peg"><div class="n2per o"><span><b>${esc(e.titel)}</b><small>${esc(e.unter || "")}${e.n > 1 ? ` · ${e.n}-mal angepasst` : ""}</small></span><em>${e.gilt && !e.weg ? `seit ${seit}` : wann}</em></div></div>${hinweis}`,
+      kn.length ? `${liste}<div class="n2pekn">${kn.join("")}</div>` : ""];
+  }
+  /* „Jetzt anders“: vorhandene Befehle des Moduls */
+  _n2PeAnders(m) {
+    let B = []; try { B = this._n2Befehle(); } catch (_) { return []; }
+    const T = { ww_jetzt: "Jetzt voll aufheizen", ev_voll: "Voll laden", ev_sonne: "Heute nur mit Sonne" };
+    return (m === "ww" ? ["ww_jetzt"] : m === "ev" ? ["ev_voll", "ev_sonne"] : []).filter((id) => B.some((c) => c.id === id)).map((id) => ({ id, t: T[id] }));
+  }
+  _n2PeVerlauf(B) {
+    const V = this._n2PeV || {}, mods = Object.entries(this.constructor.N2PE).filter(([k]) => this._mdList().some((m) => m.id === k));
+    const chips = `<div class="n2pec" role="group" aria-label="Filter">${[["", ["", "Alle"]], ...mods].map(([k, x]) => `<button class="${B.m === k ? "on" : ""}" data-act="n2pev" data-k="${k}" aria-pressed="${B.m === k}">${x[1]}</button>`).join("")}</div>`;
+    if (V.fehler) return `${chips}<div class="n2leer">Der Verlauf ist gerade nicht verfügbar: ${esc(V.fehler)}</div>`;
+    if (V.m !== B.m || !V.liste) return `${chips}<div class="n2leer">Wird geladen …</div>`;
+    if (!V.liste.length) return `${chips}<div class="n2leer">Noch keine Einträge. Sobald das Haus etwas von selbst schaltet, steht es hier mit dem Grund.</div>`;
+    const tag = (t) => { const d = new Date(t * 1000), h = new Date(), g = new Date(Date.now() - 864e5); return d.toDateString() === h.toDateString() ? "Heute" : d.toDateString() === g.toDateString() ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); };
+    let alt = "", out = "";
+    V.liste.forEach((e) => { const t = tag(e.t); if (t !== alt) { out += `${alt ? "</div>" : ""}<h4>${t}</h4><div class="n2pel">`; alt = t; } out += this._n2PeZeile(e); });
+    return `${chips}${out}</div>${V.mehr ? `<button class="n2pek" style="width:100%;margin-top:12px" data-act="n2pem">Ältere anzeigen</button>` : ""}`;
+  }
+  _n2PeHole(m, vor) {
+    const alt = vor ? this._n2PeV.liste : [];
+    this._hass.callWS({ type: "fenster_heizung/protokoll_get", modul: m, ...(vor ? { vor } : {}) })
+      .then((r) => { if (!this._n2PeB || (this._n2PeB.art === "verlauf" && this._n2PeB.m !== m)) return; this._n2PeV = { m, liste: [...alt, ...(r.liste || [])], mehr: !!r.mehr }; })
+      .catch((x) => { this._n2PeV = { m, fehler: (x && x.message) || "keine Verbindung" }; }).finally(() => this._n2PeNeu());
+  }
+  _n2PeAct(a, k) {
+    const B = this._n2PeB;
+    if (a === "n2pew") { this._n2PeB = { art: "warum", id: +k, von: B && B.art === "verlauf" ? B.m : null }; this._n2PeNeu(); return true; }
+    if (a === "n2pev") { this._n2PeB = { art: "verlauf", m: k || "" }; if (!this._n2PeV || this._n2PeV.m !== (k || "") || !B) this._n2PeHole(k || ""); this._n2PeNeu(); return true; }
+    if (a === "n2pem") { const L = (this._n2PeV || {}).liste || []; if (L.length) this._n2PeHole(B.m, L[L.length - 1].id); return true; }
+    if (a === "n2peo") { B.anders = !B.anders; this._n2PeNeu(); return true; }
+    if (a === "n2peb") { this._n2PeZu(); this._n2Befehl(k); return true; }
+    if (a === "n2pet") { setTimeout(() => { this._n2PeT = !this._n2PeT; this._render(); }, 0); return true; }
+    if (a === "n2per" || a === "n2peu") {
+      if (!B || B.busy) return true;
+      B.busy = true; B.fehler = ""; this._n2PeNeu();
+      this._hass.callWS({ type: "fenster_heizung/protokoll_zurueck", nr: +k, auto: a === "n2peu" }).then((r) => {
+        const V = this._n2PeV; if (V && V.liste) V.liste = V.liste.map((e) => (e.id === r.eintrag.id ? r.eintrag : e));
+        if (this._n2PeD && this._n2PeD.heute) this._n2PeD = { ...this._n2PeD, heute: this._n2PeD.heute.map((e) => (e.id === r.eintrag.id ? r.eintrag : e)) };
+        this._n2PeZu(); this._render(); if (B && this._n2WbNeu) this._n2WbNeu();
+        const rm = globalThis.swNext2 && globalThis.swNext2.rueckmeldung; if (rm) rm(r.text, { art: "gut" }, this.shadowRoot); else this._toast(r.text);
+      }).catch((x) => { B.busy = false; B.fehler = (x && x.message) || "Das hat nicht geklappt."; this._n2PeNeu(); });
+      return true;
+    }
+    return false;
   }
   _n2MkPage() {
     this._mkLoad(); const d = this._mkD, J = (x) => esc(JSON.stringify(x)), adm = this._admin();
@@ -20069,6 +20188,14 @@ this._tm2AbExit(); }
   _efSize() { if (!this._efS) { try { this._efS = swLS.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }
   _efxSp() { return !!this._spnS().active; }
   _efxCfg() { const c = this._efxCfgRaw(); if (c && c.nodes && !c.__s) { Object.keys(c.nodes).forEach((p) => Object.defineProperty(c.nodes[p], "_p", { value: p, enumerable: false, configurable: true })); Object.defineProperty(c, "__s", { value: 1, enumerable: false, configurable: true }); } return c; }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _efxCfgRaw() { return (this._efxD && this._efxD.cfg) || { hero: { show: true }, banner: "band", theme: "nacht", shape: "kachel", mobile: "fluss", hub: { on: true, name: "Haus", image: "hd:house", color: "", ring: true, top: "", bottom: "", left: "", right: "", top_label: "", bottom_label: "", left_label: "", right_label: "", calc: "total", chips: [] }, nodes: {} }; }
   _efxClone() { return JSON.parse(JSON.stringify(this._efxCfg())); }
   _efxBlank(pos) {
@@ -20138,14 +20265,6 @@ this._tm2AbExit(); }
     if (/(paus|wait|wart|pending|delay|verz|scheduled|geplant|sleep|program)/.test(v)) return ["wait", st.state];
     return ["ok", st.state];
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   /* Herkunft des Hausverbrauchs (Konzept D1/K4): Zufluss nach Bild-Art gruppiert. Einspeisung und Akku-Laden kommen zuerst
      aus Solar – so zeigt der Ring, was im Haus ankommt. Unbekannte Quellen zählen als „Sonstige“. */
   _efxKind(n) {
@@ -25165,6 +25284,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     if (a === "grxoe") { this._sfSnap(); cur.e = v; this._render(); return true; }
     return false;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   _grB10Change(t) {
     if (t.dataset && t.dataset.f === "grxpk") { const cur = this._grSelItem(); if (cur) { this._sfSnap(); if (t.dataset.k === "ek") cur.ek = t.value || ""; else { cur.e = t.value || ""; if (!cur.e) delete cur.ek; } this._render(); } return true; }
     if (t.dataset && t.dataset.f === "grxsunh") { this._grSunH = Number(t.value); this._render(); return true; }
@@ -25220,14 +25347,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const R = this._grRoomSide(P, i, 22), d = 16 + Math.abs(R.nx) * (lw / 2) + Math.abs(R.ny) * 7.5, cx = i.x + R.nx * R.side * d, cy = i.y + R.ny * R.side * d, c = min >= lim ? "#f97316" : this._grKCol(S.k);
     return `<g pointer-events="none"><rect x="${cx - lw / 2}" y="${cy - 7.5}" width="${lw}" height="15" rx="7.5" fill="${hell ? "#fff" : "#0b1220"}" stroke="${c}" stroke-width="1" opacity=".95"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${c}">${esc(lab)}</text></g>`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   /* Plan-Räume an beiden Seiten einer Öffnung → passende Modul-1-Räume */
   _grKRooms(i, P) {
     const an = ((i.r || 0) * Math.PI) / 180, nx = -Math.sin(an), ny = Math.cos(an), rs = (P.items || []).filter((q) => q.t === "r" && q.fl === i.fl), M = this._collect ? this._collect() : [], out = [];

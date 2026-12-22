@@ -4,6 +4,15 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N7 – Warum & Rückgängig (2027.1.1n4)
+- Kern-Dienst `kern/protokoll.py` mit Logik in `kern/protokoll_logic.py`: Zeit, Modul, Gruppe, Gründe mit Soll und Ist, Rückweg, gültig bis. 30 Tage, höchstens 2.000 Einträge (Speicher `protokoll`), Abo „protokoll“ für heute, `protokoll_get` für den Verlauf (alle), `protokoll_zurueck` (nur Administratoren).
+- Modul 1 (`heizung_protokoll.py`): Fenster-Pause, Heizplan, Präsenz, Wetter, Absenkung. Modul 2 (`wasser_protokoll.py`): Soll und Heizstab. Modul 8 (`wallbox_protokoll.py`): Start und Stopp; das alte Wallbox-Protokoll wird einmalig übernommen.
+- Zurücknehmen bleibt nach einem Neustart erhalten: Raum (`weiter`, `halten`), Warmwasser (`halten`, `stab_aus_bis`, `stab_an_bis`), Anwesenheit (`lassen`), Wallbox (aus dem Protokoll). „Wieder automatisch“ beendet es vorzeitig.
+- Oberfläche `12cy-n2-protokoll.js`: Karte „Heute entschieden“ (Start, Module 1, 2, 8), Blatt „Warum?“, Verlauf. Die Liste „Warum gerade so?“ von Modul 8 steht jetzt eingeklappt als „Wallbox-Protokoll“, die Zeitleiste je Raum bleibt.
+- Beim Test im echten Home Assistant gefunden und behoben: Räume starten gleichzeitig; Module meldeten ihre Rückwege, bevor das Protokoll bereit war.
+- Fehler aus n3: E-Auto-Reiter am Handy als vier gleich breite Felder, Einstellungen-Knopf oben rechts (alle Module); Akku-Hinweise je Gerät nur einmal.
+- Regel R13 im Modul-Schema. Tests: `test_next2_protokoll.py`, `tests/ha/test_protokoll_echt.py`, vier neue in `test_akku_hinweise.py`.
+
 ### N6.7c – Nachbesserung 2: Handy (2027.1.1n3)
 - „Fertig“ beim Anpassen: Der Handy-Kopf blendet seine Knöpfe aus und zeigt sie unter „⋯“, „Fertig“ fehlte dort. Jetzt feste Leiste unten (`_n2EdFuss`) auf allen Seiten mit „Anpassen“.
 - Suche: begann bei 0 px und lag damit unter der iPhone-Statusleiste. Jetzt Abstand nach `safe-area-inset-top`; die Höhe folgt am Handy dem sichtbaren Bereich (`visualViewport`), damit Treffer nicht hinter der Tastatur liegen.

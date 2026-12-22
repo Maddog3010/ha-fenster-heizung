@@ -33,6 +33,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     "support": (EINFACH, "Support-Zustand"),
     "fernschalter": (EINFACH, "Fernschalter: zuletzt bekannter Stand der abgeschalteten Funktionen, vom Server nachladbar"),
     "verlauf": (EINFACH, "Entscheidungs-Protokoll, ändert sich ständig"),
+    "protokoll": (EINFACH, "Entscheidungen der Module mit Grund (30 Tage, höchstens 2.000)"),
     "wallbox_log": (EINFACH, "Protokoll der Wallbox-Entscheidungen"),
     "wasser_cfgbak": (EINFACH, "ist selbst die Sicherung von Modul 2"),
     "mess_ignore": (EINFACH, "Messräume, für die „Nicht mehr fragen“ gewählt wurde – steuert nur den Hinweis (2026.12.2.7)"),

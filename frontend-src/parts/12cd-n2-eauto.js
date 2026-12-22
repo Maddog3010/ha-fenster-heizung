@@ -1,6 +1,6 @@
   /* ================= next2 N4.5a: Modul 8 Elektroauto & Wallbox (Register Laden) in der Schablone =================
      Kopf mit Lage-Satz, Bilanz (Ladestand, Ladeleistung, heute geladen, Reichweite), Hauptbild: Ladeband, Überschuss und
-     „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und „Warum gerade so?“. Seitenspalte: Fahrzeug, Hinweise,
+     „Wie soll geladen werden?“. Details: Heute (Zeitleiste) und das technische Wallbox-Protokoll. Seit N7 oben in der Seitenspalte: „Heute entschieden“. Seitenspalte: Fahrzeug, Hinweise,
      „Verbunden mit“. Die übrigen Register (Planung, Statistik, Fahrzeuge, Einstellungen) bleiben bis N4.5b wie bisher. */
   _n2EvAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2EvJa() { return this._n2EvAn() && this._wbOn() && true && !!this._evData().any; }
@@ -44,8 +44,8 @@
       <div slot="steuerung">${this._evTabsNew(true)}</div>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${this._wbLockBox()}${this._evBand(d)}${this._evSurplus(d)}${this._evModes(d)}
-      <div slot="details" class="n2evk">${this._evToday()}</div><div slot="details" class="n2evk">${this._evWhy()}</div>
-      ${auto}${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
+      <div slot="details" class="n2evk">${this._evToday()}</div><div slot="details" class="n2evk"><details class="n2pet"${this._n2PeT ? " open" : ""}><summary data-act="n2pet">Wallbox-Protokoll<small>Befehle, Fehler und Karten im Einzelnen</small></summary>${this._n2PeT ? this._evWhy() : ""}</details></div>
+      ${this._n2PeModul("ev")}${auto}${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}
     </sw-modulseite>`;
   }

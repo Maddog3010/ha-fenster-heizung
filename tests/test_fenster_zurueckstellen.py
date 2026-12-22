@@ -34,6 +34,7 @@ def _build():
         "PENDING_SECONDS": 60, "PENDING_TRIES": 3, "VERIFY_SECONDS": 90, "async_call_later": later,
         "hs_logic": lambda _x: {"auto_resume": False}, "hs_lookup": lambda *_a: None,
         "diag_log": lambda _h, lvl, msg, **k: diag.append((lvl, msg)),
+        "heizung_protokoll": type("P", (), {"heizt_wieder": staticmethod(lambda *_a: None)}),
     }
     exec(compile(ast.fix_missing_locations(mod), "init_teil", "exec"), env)  # noqa: S102
     return env["C"], timers, diag

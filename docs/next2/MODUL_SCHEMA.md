@@ -10,7 +10,7 @@ Jedes Modul der neuen Oberfläche ist nach demselben Schema gebaut. Quelle ist d
 
 Neue Module legt `frontend-src/neues_modul.py` gleich richtig an.
 
-## Die 12 Regeln
+## Die 13 Regeln
 
 | Regel | Was gilt | Wie das Skript prüft |
 |---|---|---|
@@ -26,6 +26,14 @@ Neue Module legt `frontend-src/neues_modul.py` gleich richtig an.
 | **R10 · Einstellungen** | der Knopf öffnet ein Blatt, nur für Administratoren | `blatt: "eigen"`: `einstellungen data-n2act` an der Seite; `blatt: "gemeinsam"`: ID in `N2_MS_HAUS` |
 | **R11 · Symbole** | nur Symbole aus der Symbol-Bibliothek | Name in `kern-symbole.json` oder `SW_GX_REST` |
 | **R12 · Test** | eigene Testdatei: Seite, Einstellungen, iPhone ohne seitlichen Überlauf | Testdatei aus dem Register nennt die ID und „iphone“ |
+| **R13 · Protokoll** | wer von selbst schaltet, sagt warum und wie es zurückgeht | `protokoll` im Register; Datei enthält Einträge, Gründe und Rückwege |
+
+**R13 im Einzelnen (N7).** Schaltet ein Modul von selbst, schreibt es über `protokoll(hass, modul, handlung, titel, unter, …)`
+(`kern/protokoll.py`) einen Eintrag: Gruppe `g` (was geschaltet wird), `satz`, `gruende` (Bedingungen mit Soll und Ist). Lässt sich
+die Entscheidung zurücknehmen, steht in `rueck`, was dann passiert und bis wann, und `wege()` liefert die Funktionen für „Rückgängig“
+und „Wieder automatisch“. Sicherheit (Legionellen, Verbrühschutz, § 14a, Hausanschluss) bekommt nie einen Rückweg. Hat inzwischen jemand
+von Hand umgestellt, wirft der Rückweg `Geaendert("Schon geändert um 9:40 Uhr")`. Die Rückwege werden in `tests/ha` im echten
+Home Assistant getestet.
 
 ## Das Register
 
@@ -44,6 +52,7 @@ static N2_MODULE = {
 | `blatt` | `"eigen"` (eigenes Einstellungen-Blatt) oder `"gemeinsam"` (Modul-Blatt mit Status, Ein/Aus, Haus-Werten) |
 | `an` | nur wenn abweichend: Name der Prüfmethode (sonst `_n2<Id>An`) |
 | `immer` | Seite steht ohne Prüfung in der Schablone (so war es bei den ersten neun Modulen) |
+| `protokoll` | Backend-Datei mit den Entscheidungen (R13), `"nein"`, wenn das Modul nichts schaltet |
 | `direkt` | neue Module: Die Seite wird direkt aus dem Register gezeichnet, ohne alte Ansicht |
 | `seite: false` | keine Seite der Schablone (Start) |
 | `addon` | Seite eines Addons; Addons haben ihren eigenen Vertrag (`addons/VORLAGE.md`) und werden nicht geprüft |

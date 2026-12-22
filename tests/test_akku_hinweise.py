@@ -121,3 +121,29 @@ def test_server_behaelt_schwellen_je_akku():
             pass
     thr = {"sensor.a": 5, "sensor.b": 99, "sensor.c": 0, "light.d": 10, "sensor.e": "7", "sensor.f": True, "sensor.g": 12.6, 7: 5}
     assert ns["clean_layout"]({"start": {"batthr": thr}})["start"]["batthr"] == {"sensor.a": 5, "sensor.g": 12}
+
+
+# ---- N7: ein Gerät mit „schwach“ und Prozent meldet sich nur einmal
+def _ent(*e, dev="d1"):
+    return {x: {"device_id": dev} for x in e}
+
+
+def test_ein_geraet_ein_hinweis_prozent_gewinnt():
+    st = {"binary_sensor.ipad": "on", "sensor.ipad": "8"}
+    assert _hints(states=st, entities=_ent(*st)) == ["sensor.ipad"]
+    assert _hints(states=dict(reversed(st.items())), entities=_ent(*st)) == ["sensor.ipad"]
+
+
+def test_schwach_ohne_niedrigen_prozentwert_bleibt():
+    st = {"binary_sensor.ipad": "on", "sensor.ipad": "60"}
+    assert _hints(states=st, entities=_ent(*st)) == ["binary_sensor.ipad"]
+
+
+def test_zwei_geraete_bleiben_zwei_hinweise():
+    st = {"binary_sensor.a": "on", "sensor.b": "8"}
+    assert _hints(states=st, entities={**_ent("binary_sensor.a", dev="a"), **_ent("sensor.b", dev="b")}) == ["binary_sensor.a", "sensor.b"]
+
+
+def test_nie_melden_gilt_fuer_das_ganze_geraet():
+    st = {"binary_sensor.ipad": "on", "sensor.ipad": "8"}
+    assert _hints(states=st, entities=_ent(*st), off=["binary_sensor.ipad"]) == []

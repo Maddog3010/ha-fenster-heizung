@@ -20,6 +20,7 @@
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${chart}
       <div slot="details" class="n2wwk">${heatC}</div><div slot="details" class="n2wwk">${circC}</div><div slot="details" class="n2wwk">${legC}</div><div slot="details" class="n2wwk">${pvC}</div>
+      ${this._n2PeModul("ww")}
       <sw-karte slot="seite" titel="Speicher">${this._wwTank(t)}${lauf ? `<div class="mut sm" style="margin-top:8px">${esc(lauf)} · letzte 24 Std.</div>` : ""}${acts ? `<div class="n2wwa">${acts}</div>` : ""}</sw-karte>
       <div slot="seite" class="n2wwk">${dg}</div>
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}

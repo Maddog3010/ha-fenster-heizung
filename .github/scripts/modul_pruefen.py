@@ -37,10 +37,12 @@ def wurzel(w: pathlib.Path) -> None:
 # Ausnahmen sind nur für Module erlaubt, die es beim Einführen des Schemas schon gab (21.12.2026). Die Liste darf nur kürzer werden.
 BESTAND_AUSNAHMEN = {"st", "lu", "rb", "wp", "pl"}
 HOECHSTENS_AUSNAHMEN = 5
+PROTOKOLL = {"fh", "ww", "ev"}   # R13: diese Module schalten und müssen ihre Entscheidungen begründen (wächst mit N10)
 
 REGELN = {
     "R1": "Steckbrief", "R2": "Farbe", "R3": "Version", "R4": "Register", "R5": "Eigene Datei", "R6": "Namen",
     "R7": "Schablone", "R8": "Bilanz", "R9": "Leerzustand", "R10": "Einstellungen", "R11": "Symbole", "R12": "Test",
+    "R13": "Protokoll",
 }
 
 
@@ -207,6 +209,17 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
             v.append((i, "R12", f"Kein Test öffnet die Seite: tests/{r.get('test') or f'test_next2_{i}.py'} anlegen (iMac und iPhone)"))
         elif not (re.search(rf"""["'=]{i}["']""", t) and "iphone" in t and "def test_" in t):
             v.append((i, "R12", f"tests/{r['test']} öffnet die Seite nicht auf iMac und iPhone (Modul-ID „{i}“ und \"iphone\")"))
+    for i, r in reg.items():                                              # R13 Protokoll (N7): wer schaltet, sagt warum
+        pr = r.get("protokoll")
+        if i in PROTOKOLL and pr in (None, "nein"):
+            v.append((i, "R13", "Dieses Modul schaltet: protokoll: \"<datei>_protokoll.py\" im Register eintragen"))
+        elif r.get("direkt") and pr is None:
+            v.append((i, "R13", 'protokoll: "nein" (schaltet nichts) oder die Datei mit den Einträgen im Register eintragen'))
+        elif pr and pr != "nein":
+            q = _lies(ROOT / "custom_components" / "fenster_heizung" / pr)
+            fehlt = [n for n, m in (("Einträge mit protokoll(…)", "protokoll("), ("Gründe (gruende=…)", "gruende="), ("Rückwege (def wege)", "def wege(")) if m not in q]
+            if fehlt:
+                v.append((i, "R13", f"{pr}: es fehlt {', '.join(fehlt)}"))
     aus = sorted(i for i, r in reg.items() if r.get("ausnahme"))
     if len(aus) > HOECHSTENS_AUSNAHMEN:
         v.append(("-", "R4", f"{len(aus)} Ausnahmen – höchstens {HOECHSTENS_AUSNAHMEN}; die Liste darf nur kürzer werden"))

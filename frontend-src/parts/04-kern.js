@@ -15,7 +15,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._vis = () => { if (document.visibilityState !== "visible" || !this._hass) return; setTimeout(() => this._resume(), 400); };
     document.addEventListener("visibilitychange", this._vis);
   }
-  disconnectedCallback() { this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  disconnectedCallback() { if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   _tick() {
     this._tmTick();
     if (this._sfAlarmTick) this._sfAlarmTick();
@@ -343,6 +343,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { swLS.setItem("sw_n2_reiter", JSON.stringify(R)); } catch (_) { /* egal */ }
   }
   _n2ZAct(a, k) {
+    if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
     if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
     if (a === "n2befehl") { this._n2Befehl(k); return true; }

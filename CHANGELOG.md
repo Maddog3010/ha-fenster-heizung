@@ -2,6 +2,31 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n4] - 2026-12-22
+
+Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, und du kannst es zurücknehmen.
+
+### Neu
+- **Startseite · Heute entschieden:** Eine neue Karte zeigt die letzten Schaltungen von Heizung, Warmwasser und E-Auto. Über „Anpassen“ lässt sie sich verschieben oder ausblenden.
+- **Warum?:** Jede Schaltung nennt ihren Grund und die Bedingungen mit Soll und Ist, zum Beispiel „Überschuss mindestens 2 kW, gerade 2,6 kW“.
+- **Rückgängig:** Administratoren nehmen eine Entscheidung mit einem Tipp zurück. Vorher steht da, was passiert und wie lange es gilt. „Wieder automatisch“ beendet es vorzeitig.
+- **Verlauf:** Alle Entscheidungen der letzten 30 Tage, nach Tagen sortiert und nach Modul gefiltert.
+
+### Geändert
+- **Modul 1, 2 und 8:** „Heute entschieden“ steht oben in der Seitenspalte. Die bisherige Liste von Modul 8 findest du dort unter „Wallbox-Protokoll“.
+
+### Behoben
+- **Handy · Modul 8:** Alle vier Reiter sind sichtbar, „Fahrzeuge“ war abgeschnitten. Der Einstellungen-Knopf steht am Handy jetzt in allen Modulen oben rechts.
+- **Startseite · Akku-Hinweise:** Meldet ein Gerät „Batterie schwach“ und einen Prozentwert, erscheint nur noch ein Hinweis. „Nie melden“ gilt für das ganze Gerät.
+
+### Für Entwickler
+- Neuer Kern-Dienst `kern/protokoll.py`, neue Regel R13 im Modul-Schema und erstmals Tests im echten Home Assistant (`tests/ha`).
+
+### Hinweise
+- Legionellenschutz, Verbrühschutz, § 14a und Hausanschluss-Schutz lassen sich nicht zurücknehmen.
+- Elektroheizer, Luftentfeuchter und die Zirkulationspumpe stehen noch nicht im Protokoll.
+- Nur mit Sponsor Max. Update von 2027.1.1n3 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n3] - 2026-12-22
 
 Dritte Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen für das Handy aus dem Test von 2027.1.1n2.

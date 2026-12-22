@@ -346,7 +346,7 @@
     .jl span { font: var(--sw-schrift-etikett); color: var(--sw-akzent); }
     .jl i { height: 2px; grid-column: 2 / 4; background: linear-gradient(90deg, var(--sw-akzent), transparent); border-radius: 2px; }
     @media (prefers-reduced-motion: reduce) { .it { transition: none; } }
-  `];c("sw-tagesplan",Ce);var Te=class extends p{constructor(){super(),this.modul="",this.symbol="",this.titel="",this.satz="",this.einstellungen=!1,this.anordnung="auto",this.ohneTitel=!1,this.breitbild=!1,this._form="breit"}connectedCallback(){super.connectedCallback(),this._ro=new ResizeObserver(t=>{let s=t[0].contentRect.width,r=s>=1100?"breit":s>=640?"mittel":"schmal";r!==this._form&&(this._form=r)}),this._ro.observe(this);let e=this.getBoundingClientRect().width;e&&(this._form=e>=1100?"breit":e>=640?"mittel":"schmal")}disconnectedCallback(){super.disconnectedCallback(),this._ro?.disconnect()}get form(){return this.anordnung==="wand"?"wand":this._form}updated(){this.dataset.form=this.anordnung==="wand"?"wand":this._form,this.modul&&this.style.setProperty("--mf",`var(--sw-modul-${this.modul})`)}_einst(){v(this,"sw-einstellungen",{modul:this.modul})}render(){let e=this.anordnung==="wand",t=n`<header class="kopf">
+  `];c("sw-tagesplan",Ce);var Te=class extends p{constructor(){super(),this.modul="",this.symbol="",this.titel="",this.satz="",this.einstellungen=!1,this.anordnung="auto",this.ohneTitel=!1,this.breitbild=!1,this._form="breit"}connectedCallback(){super.connectedCallback(),this._ro=new ResizeObserver(t=>{let s=t[0].contentRect.width,r=s>=1100?"breit":s>=640?"mittel":"schmal";r!==this._form&&(this._form=r)}),this._ro.observe(this);let e=this.getBoundingClientRect().width;e&&(this._form=e>=1100?"breit":e>=640?"mittel":"schmal")}disconnectedCallback(){super.disconnectedCallback(),this._ro?.disconnect()}get form(){return this.anordnung==="wand"?"wand":this._form}updated(){this.dataset.form=this.anordnung==="wand"?"wand":this._form,this.modul&&this.style.setProperty("--mf",`var(--sw-modul-${this.modul})`)}_einst(){v(this,"sw-einstellungen",{modul:this.modul})}render(){let e=this.anordnung==="wand",t=n`<header class="kopf ${this.einstellungen?"mit-ek":""}">
         ${this.symbol?n`<div class="sym" aria-hidden="true"><sw-symbol name=${this.symbol} groesse=${this._form==="schmal"?30:36}></sw-symbol></div>`:d}
         <div class="tt"><h1>${this.titel}</h1>${this.satz?n`<p class="satz">${this.satz}</p>`:d}</div>
         <div class="st"><slot name="steuerung"></slot>
@@ -388,6 +388,10 @@
     :host([data-form="schmal"]) .sym { width: 42px; height: 42px; border-radius: 13px; }
     :host([data-form="schmal"]) h1 { font-size: 20px; }
     :host([data-form="schmal"]) .st { flex-basis: 100%; justify-content: flex-start; }
+    /* N7: Einstellungen oben rechts neben dem Titel, die Steuerung darunter hat die volle Breite */
+    :host([data-form="schmal"]) .kopf.mit-ek { position: relative; padding-right: 50px; }
+    :host([data-form="schmal"]) .kopf.mit-ek .st { flex: 0 0 calc(100% + 50px); margin-right: -50px; }
+    :host([data-form="schmal"]) .kopf.mit-ek .ek { position: absolute; right: 0; top: 0; }
     :host([data-form="schmal"]) .det { grid-template-columns: minmax(0, 1fr); }
     :host([data-form="schmal"]) .g, :host([data-form="schmal"]) .haupt, :host([data-form="schmal"]) .seite, :host([data-form="schmal"]) .det { gap: 12px; }
     :host([data-form="schmal"]) .ek span { display: none; }
@@ -851,7 +855,7 @@
       ${e?n`<small>${e.slice(0,160)}</small>`:d}`}};ne.properties={name:{type:String},fehler:{state:!0}},ne.styles=h`
     :host { display: block; }
     small { display: block; margin-top: 8px; font: var(--sw-schrift-klein); color: var(--sw-leise); text-align: center; overflow-wrap: anywhere; }
-  `;c("sw-fehlergrenze",ne);var lr={stufe:"N6.7",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
+  `;c("sw-fehlergrenze",ne);var lr={stufe:"N7",befehle:{uhrzeit:Pt,prozent:Wt,zahl:Ot,enthaelt:Bt,norm:B},huelle:{router:Dt,seiteAusPfad:Ie},tokensCss:rt,tokenNamen:as,rueckmeldung:Tt,daten:D,SwModul:L,fehlerMelden:Z,messung:S,bildFertig:Nt,messSenden:We};globalThis.swNext2=lr;Ht();})();
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

@@ -191,6 +191,11 @@ class WallboxManager:
         self._soc_trk: dict[str, dict[str, Any]] = {}  # je Fahrzeug: Zeitstempel des Ladestand-Sensors und seither geladene kWh
         self.soc_est: dict[str, dict[str, Any]] = {}  # je Fahrzeug: Ladestand ist veraltet, es wird geschätzt
         self.check: dict[str, Any] = {"t": None, "fixed": 0, "ok": True}
+        # next2 N7: „Warum?“ und „Rückgängig“ (wallbox_protokoll.py)
+        self._eingriff = ""  # "pause" (Start zurückgenommen) oder "weiter" (Pause zurückgenommen), gilt bis zum Abstecken
+        self._prot_bereit, self._prot_an, self._prot_name = False, None, ""
+        self._prot_strom: tuple[Any, Any, float] = (None, None, 0.0)
+        self._hand_ts = 0.0  # zuletzt von Hand umgestellt
 
     async def async_start(self) -> None:
         self.cfg = clean_wb(await self._store.async_load())
@@ -238,6 +243,7 @@ class WallboxManager:
             self._restore = True  # Wallbox wieder auf „neutral“ stellen
         if self.cfg["enabled"] != old["enabled"] or self.cfg["mode"] != old["mode"]:
             self._hold_until = 0.0
+            self._prot("beenden")
             mn = MODE_NAMES.get(self.cfg["mode"], self.cfg["mode"])
             self._add(f"Regelung {'ein' if self.cfg['enabled'] else 'aus'}. Modus „{mn}“.")
         await self._store.async_save(self.cfg)
@@ -878,8 +884,20 @@ class WallboxManager:
             if self.cfg.get("vs", 1) < SCHEMA:
                 await self._migrate()
             await self._run()
+            self._prot("takt")
         finally:
             self._busy = False
+
+    def _prot(self, was: str) -> None:
+        """next2 N7: Entscheidungs-Protokoll; darf die Regelung nie stören und fehlt ohne Kern."""
+        if self.hass.data.get(DOMAIN, {}).get("kern") is None:
+            return
+        try:
+            from . import wallbox_protokoll  # noqa: PLC0415
+
+            getattr(wallbox_protokoll, was)(self)
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Wallbox: Protokoll (%s) fehlgeschlagen", was, exc_info=True)
 
     async def _run(self) -> None:
         cfg = self.cfg
@@ -980,6 +998,7 @@ class WallboxManager:
         pending = self._pend_check(cur, cl.kind, now_ts)
         if not pending and now_ts >= self._calm_until and manual_change(self._last_set, cur, cl.kind, self._set_ts, now_ts):
             self._hold_until = now_ts + EXTERN_HOLD_S
+            self._hand_ts = now_ts
             self._last_set = {}
             if cl.kind == "keba":
                 self._ext = [t for t in self._ext if now_ts - t < 86400] + [now_ts]
@@ -998,6 +1017,16 @@ class WallboxManager:
             self.want = {"state": "pausiert", "reason": "Von Hand umgestellt. Die Regelung pausiert kurz."}
             return
         wb_w = self.info["power"] or 0.0
+        if self._eingriff == "pause" and car != CAR_IDLE:  # next2 N7: Start zurückgenommen
+            self._mem.update(above_since=None, below_since=None)
+            self.want = {"frc": 1, "amp": cfg["minA"], "psm": 2, "state": "zurueck", "surplus_w": self.surplus(wb_w),
+                         "reason": "Laden zurückgenommen: pausiert, bis das Auto abgesteckt wird oder „Wieder automatisch“ gewählt ist."}
+            if who is not None:
+                self.want["who"] = who
+            cmd = commands(self.want, cur)
+            if cmd:
+                await self._apply(cl, cmd, self.want["reason"])
+            return
         plan_txt = ""
         self._plan_late = False
         q = self._quick
@@ -1011,6 +1040,8 @@ class WallboxManager:
             if pm is not None:
                 planned = True
                 warn = self._lock_reach(cfg, dt_util.now())
+                if pm["mode"] is None and self._eingriff == "weiter":
+                    pm = {**pm, "mode": "pv"}  # next2 N7: Pause zurückgenommen – nicht auf das Ladefenster warten
                 if pm["mode"] is None:
                     self._mem.update(above_since=None, below_since=None)
                     self.want = {"frc": 1, "amp": cfg["minA"], "psm": 2, "state": pm["state"], "reason": pm["reason"], "surplus_w": self.surplus(wb_w)}
@@ -1039,6 +1070,14 @@ class WallboxManager:
             "price_ct": price, "cur_ph": self.info["phases"], "locked": locked,
         }
         self.want = decide(cfg, inp, self._mem, now_ts, dt_util.now())
+        if self._eingriff == "weiter":  # next2 N7: Pause zurückgenommen – kleinster Strom, bis Ziel oder abgesteckt
+            if self.want["state"] in ("limit", "fertig"):
+                self._prot("beenden")
+            elif self.want["frc"] == 1 and self.want["state"] != "aus":
+                eine = cfg["ph"] != "3"
+                self.want.update(frc=2, amp=cfg["minA"], psm=1 if eine else 2, ph=1 if eine else 3, state="zurueck",
+                                 reason=f"Pause zurückgenommen: lädt mit kleinstem Strom ({cfg['minA']} A) weiter, bis das Auto abgesteckt wird oder das Ziel erreicht ist.")
+                plan_txt = ""
         warn = self._lock_reach(cfg, dt_util.now()) if planned else ""
         if self.want.pop("lock_due", False) and not planned:
             warn = f"Ziel von {cfg['planSoc']} % bis {cfg['planTime']} Uhr wird eventuell nicht erreicht."
@@ -1394,6 +1433,7 @@ class WallboxManager:
             return self.snapshot()
         if kind in ("h1", "goal", "sun") and self.cfg["enabled"]:
             now = dt_util.now()
+            self._prot("beenden")
             until = time.time() + 3600 if kind == "h1" else (now.replace(hour=23, minute=59, second=59, microsecond=0).timestamp() if kind == "sun" else None)
             self._quick = {"k": kind, "until": until, "seen": self.info.get("car") not in (None, CAR_IDLE)}
             self._add({"h1": "Schnellstart: 1 Stunde voll laden.", "goal": "Schnellstart: bis zum Ziel voll laden.", "sun": "Schnellstart: heute nur mit Sonne."}[kind])
@@ -1617,6 +1657,12 @@ class WallboxManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("auto.status", "wallbox", self.kern_status, bedingung=bed)
             r.anbieten("wallbox.plan", "wallbox", self.kern_plan, bedingung=bed)   # next2 N3.1: für den Tagesplan
+            from .kern.protokoll import rueckweg  # noqa: PLC0415 - next2 N7
+            from .wallbox_protokoll import wege  # noqa: PLC0415
+
+            rueckweg(self.hass, "ev", *wege(self))
+            self._prot("uebernehmen")
+            self._prot("wiederherstellen")
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Wallbox: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -1653,7 +1699,7 @@ class WallboxManager:
         return {
             "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50], "known": known_names(),
             "who": self.who, "soc": self._soc(), "plan": {"due": due[0], "need_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None},
-            "hold": max(0, int(self._hold_until - time.time())),
+            "hold": max(0, int(self._hold_until - time.time())), "eingriff": self._eingriff,
             "quick": {"k": self._quick["k"], "until": self._quick["until"]} if self._quick else None, "guard": self.guard, "once": self._once,
             "veh": (self.cur_vehicle() or {}).get("id") or "", "socs": {v["id"]: self.veh_soc(v) for v in self.cfg["vehicles"]},
             "est": {v["id"]: self.veh_est(v) for v in self.cfg["vehicles"] if self.veh_est(v)},

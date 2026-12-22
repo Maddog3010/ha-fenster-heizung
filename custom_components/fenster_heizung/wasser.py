@@ -22,6 +22,7 @@ from .backup import SafeStore
 from .const import DOMAIN
 from .speicher import clean_bats, clean_cap, soc_jetzt, soc_sensoren
 from .diag import diag_log
+from . import wasser_protokoll
 from .geraete_calc import clean_ev, clean_gs
 from .pvlogic import grid_to_export, soc_allows
 
@@ -340,7 +341,8 @@ class WasserManager:
         self._bak_score = 0
         self.modules = clean_modules({})
         self.cfg = clean_wasser({})
-        self.state: dict[str, Any] = {"away": False, "boost_until": 0.0, "circ_until": 0.0, "demand_until": 0.0, "leg_run": None, "leg_last": None}
+        self.state: dict[str, Any] = {"away": False, "boost_until": 0.0, "circ_until": 0.0, "demand_until": 0.0, "leg_run": None, "leg_last": None,
+                                      "halten": None, "stab_aus_bis": 0.0, "stab_an_bis": 0.0}  # next2 N7: zurückgenommene Entscheidungen
         self._unsub: CALLBACK_TYPE | None = None
         self._unsub_trig: CALLBACK_TYPE | None = None
         self._rod_since = 0.0
@@ -349,6 +351,8 @@ class WasserManager:
         self._lock = asyncio.Lock()
         self._ours: set[str] = set()
         self._info: dict[str, Any] = {}
+        self._prot_soll: tuple[float, str] | None = None  # next2 N7: zuletzt protokolliertes Soll und Ursache
+        self._ueb: dict[str, Any] = {}  # next2 N7: Ladestand und Grenze für „Warum?“
 
     async def async_start(self) -> None:
         saved = await self._store.async_load() or {}
@@ -366,12 +370,14 @@ class WasserManager:
                 else:
                     self.modules, self.cfg = old_m, old_c
         st = saved.get("state") if isinstance(saved.get("state"), dict) else {}
-        for k in ("boost_until", "circ_until", "demand_until"):
+        for k in ("boost_until", "circ_until", "demand_until", "stab_aus_bis", "stab_an_bis"):
             try:
                 self.state[k] = float(st.get(k) or 0.0)
             except (TypeError, ValueError):
                 self.state[k] = 0.0
         self.state["away"] = bool(st.get("away"))
+        h = st.get("halten")
+        self.state["halten"] = h if isinstance(h, dict) and isinstance(h.get("want"), (int, float)) else None
         run = st.get("leg_run")
         self.state["leg_run"] = run if isinstance(run, dict) and isinstance(run.get("start"), (int, float)) else None
         last = st.get("leg_last")
@@ -402,6 +408,10 @@ class WasserManager:
         try:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("warmwasser.status", "warmwasser", self.kern_status, bedingung=bed)
+            from .kern.protokoll import rueckweg  # noqa: PLC0415 - next2 N7
+            from .wasser_protokoll import wege  # noqa: PLC0415
+
+            rueckweg(self.hass, "ww", *wege(self))
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Warmwasser: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -471,6 +481,7 @@ class WasserManager:
             vl.record("ww", old, self.cfg)
         self._last_set.clear()
         self._last_set_ts.clear()
+        self.state["halten"], self._prot_soll = None, None  # neuer Zeitplan: nichts mehr festhalten, kein Eintrag
         self._watch_trigger()
         self._save()
         await self._tick(None)
@@ -487,6 +498,29 @@ class WasserManager:
             return
         self._save()
         await self._tick(None)
+
+    async def async_jetzt(self) -> None:
+        """next2 N7: sofort neu entscheiden (nach „Rückgängig“)."""
+        self._save()
+        await self._tick(None)
+
+    def soll_geaendert(self):
+        """Zeitpunkt, zu dem jemand die Solltemperatur am Gerät verstellt hat (None: niemand, oder der Erzeuger ist ein Schalter)."""
+        eid = self.cfg["ent"]["src"]
+        st, ziel = self.hass.states.get(eid) if eid else None, self._last_set.get(eid)
+        try:
+            sp = float(st.attributes.get("temperature")) if st is not None and ziel is not None else None
+        except (TypeError, ValueError):
+            sp = None
+        return st.last_updated if sp is not None and abs(sp - ziel) > 1.0 else None
+
+    def _gehalten(self, now: float) -> float | None:
+        """Zurückgenommener Zeitplan: vorheriges Soll bis zum nächsten Schaltpunkt."""
+        h = self.state.get("halten")
+        if h and h.get("bis") is not None and now >= h["bis"]:
+            self.state["halten"] = h = None
+            self._save()
+        return float(h["want"]) if h else None
 
     def snapshot(self) -> dict[str, Any]:
         now = time.time()
@@ -561,6 +595,7 @@ class WasserManager:
         en = (getattr(self.hass.data.get(DOMAIN, {}).get("haus"), "data", None) or {}).get("energy")
         soc = soc_jetzt(en, pv.get("soc_sensor") or "", num)
         soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if soc_sensoren(en, pv.get("soc_sensor") or "") else 0, rod_on)
+        self._ueb = {"soc": soc, "soc_min": float(pv.get("soc_min", 0) or 0)}
         return export + (self.cfg["pv"]["watt"] if rod_on else 0.0), soc_ok
 
     # ---- Schalten
@@ -686,9 +721,14 @@ class WasserManager:
         # Soll und Erzeuger
         hot = boost or leg_active
         want = float(cfg["leg"]["temp"]) if hot else float(cfg["heat"]["low"] if away else schedule_temp(cfg, local.weekday(), minute))
+        ursache = "legionellen" if leg_active else "boost" if boost else "weg" if away else "plan"
+        if ursache == "plan" and (halt := self._gehalten(now)) is not None:
+            ursache, want = "gehalten", halt   # next2 N7: Zeitplan zurückgenommen
         lab = self.hass.data.get(DOMAIN, {}).get("labs")
         if lab is not None and not hot and not away:
-            want = max(want, lab.dz_temp(cfg, local))  # Lab „Duschzeiten lernen“: vor gelernten Zapfzeiten vorheizen
+            dusch = lab.dz_temp(cfg, local)
+            ursache, want = ("duschzeit", dusch) if dusch > want else (ursache, want)  # Lab „Duschzeiten lernen“: vor gelernten Zapfzeiten vorheizen
+        wasser_protokoll.soll(self, want, ursache, control, local)
         ctl = lowest if hot else control
         src_on = self._src_on(E["src"])
         src_want = None
@@ -708,9 +748,19 @@ class WasserManager:
                 rod_want = False
             else:
                 rod_want = rod_wanted(cfg["pv"], control, avail, soc_ok, rod_on, self._rod_since, now, away)
+            eingriff = False   # next2 N7: zurückgenommen – aus bis 22 Uhr bzw. höchstens eine Stunde an; der Verbrühschutz bleibt darüber
+            if s["stab_aus_bis"] > now:
+                rod_want, eingriff = False, True
+            elif s["stab_an_bis"] > now:
+                rod_want = control is not None and control < min(cfg["pv"]["max"], SAFE_MAX)
+                eingriff = rod_want or not rod_on
+                if not rod_want:
+                    s["stab_an_bis"] = 0.0  # warm genug: die Sonnen-Regel gilt wieder
             if rod_want is not None and rod_want != rod_on:
                 self._rod_since = now
                 await self._switch(E["rod"], rod_want)
+                if not eingriff:
+                    wasser_protokoll.stab(self, rod_want, control, avail, soc_ok, away)
                 if rod_want:
                     self._ours.add(E["rod"])
 

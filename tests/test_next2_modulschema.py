@@ -42,6 +42,8 @@ def kopie(tmp_path):
         z.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(a, z)
     shutil.copy(ROOT / "custom_components" / "fenster_heizung" / "manifest.json", w / "custom_components" / "fenster_heizung" / "manifest.json")
+    for a in ROOT.glob("custom_components/fenster_heizung/*_protokoll.py"):   # R13
+        shutil.copy(a, w / a.relative_to(ROOT))
     (w / ".github" / "scripts").mkdir(parents=True)
     shutil.copy(SKRIPT, w / ".github" / "scripts" / "modul_pruefen.py")
     return w
@@ -117,8 +119,14 @@ def test_pruefskript_findet_abweichungen(kopie):
     assert any("02-konstanten.js" in x[2] for x in v if x[1] == "R3")      # jeder Verstoß sagt, was zu tun ist
     # Ein neues Modul bekommt keine Ausnahme
     reg = P / "12c0-n2-modulregister.js"
-    reg.write_text(reg.read_text(encoding="utf-8").replace('direkt: true }', 'direkt: true, ausnahme: "passt gerade nicht" }'), encoding="utf-8")
+    reg.write_text(reg.read_text(encoding="utf-8").replace('protokoll: "nein" }', 'protokoll: "nein", ausnahme: "passt gerade nicht" }'), encoding="utf-8")
     assert "R4" in _regeln(_pruefe(kopie), "bs")
+    # R13: ein schaltendes Modul ohne Gründe und ein neues Modul ohne Angabe fallen auf
+    ww = kopie / "custom_components" / "fenster_heizung" / "wasser_protokoll.py"
+    ww.write_text(ww.read_text(encoding="utf-8").replace("gruende=", "x="), encoding="utf-8")
+    reg.write_text(reg.read_text(encoding="utf-8").replace('protokoll: "nein", ', ""), encoding="utf-8")
+    v = _pruefe(kopie)
+    assert "R13" in _regeln(v, "ww") and "R13" in _regeln(v, "bs"), v
     # Eine feste Modulliste in _n2Sync fällt auf
     kern = P / "04-kern.js"
     kern.write_text(kern.read_text(encoding="utf-8").replace("w = this._n2InSchablone(a) &&", 'w = ["en", "gs", "ef"].includes(a) &&', 1), encoding="utf-8")

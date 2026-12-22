@@ -55,7 +55,7 @@ def test_seite_in_der_schablone(browser):
     assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Ladestand", "Ladeleistung", "Heute geladen", "Reichweite"]
     assert pg.evaluate("() => el.hasAttribute('n2mod')")
     assert not pg.evaluate("() => !!el.shadowRoot.querySelector('.hero.mh')"), "kein zweiter Banner über der Seite"
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.evband') && !!el.shadowRoot.querySelector('.evmc') && !!el.shadowRoot.querySelector('.evday') && !!el.shadowRoot.querySelector('.evwhy')")
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.evband') && !!el.shadowRoot.querySelector('.evmc') && !!el.shadowRoot.querySelector('.evday') && !!el.shadowRoot.querySelector('.n2pem') && !!el.shadowRoot.querySelector('.n2pet')")
     assert not fehler, fehler
     ctx.close()
 

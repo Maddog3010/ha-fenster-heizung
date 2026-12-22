@@ -14,7 +14,7 @@ def test_keep_touches_nothing():
     env = {"CONF_ACTION": "action", "ACTION_OFF": "off", "ACTION_KEEP": "keep"}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[fut, *fn], type_ignores=[])), "x", "exec"), env)  # noqa: S102
     c, signals = type("C", (), {})(), []
-    c.cfg, c.enabled, c.active = {"action": "keep"}, True, False
+    c.cfg, c.enabled, c.active, c._weiter = {"action": "keep"}, True, False, False
     c._any_open, c._heating_off, c._signal = lambda: True, lambda: False, lambda: signals.append(1)
     asyncio.run(env["_suppress"](c, None))  # jeder weitere Zugriff (Thermostate, Heizer) würde hier scheitern
     assert signals == [1] and not c.active

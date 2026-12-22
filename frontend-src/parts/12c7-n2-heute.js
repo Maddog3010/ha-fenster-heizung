@@ -9,11 +9,14 @@
   }
   _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
-    const D = { l: ["kennzahlen", "plan", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
+    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["hinweise", "schnell", "woche"], aus: [] };
     let c = null; try { c = JSON.parse(swLS.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
     if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
     const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
-    alle.forEach((x) => { if (!l.includes(x) && !r.includes(x)) (D.l.includes(x) ? l : r).push(x); });   /* neue Karten nach einem Update */
+    alle.forEach((x) => {   /* neue Karten nach einem Update: hinter die Karte, nach der sie ab Werk stehen */
+      if (l.includes(x) || r.includes(x)) return;
+      const S = D.l.includes(x) ? D.l : D.r, Z = D.l.includes(x) ? l : r, v = Z.indexOf(S[S.indexOf(x) - 1]); Z.splice(v < 0 ? Z.length : v + 1, 0, x);
+    });
     return { l, r, aus: Array.isArray(c.aus) ? c.aus.filter((x) => alle.includes(x)) : [] };
   }
   _n2HKSetze(c) { try { swLS.setItem("sw_n2_heute", JSON.stringify(c)); } catch (_) { /* egal */ } this._render(); }
@@ -51,6 +54,7 @@
     const C = {
       kennzahlen: () => karte("kennzahlen", "Kennzahlen", this._n2HKz()),
       plan: () => karte("plan", tag ? "Morgen geplant" : "Heute geplant", this._n2HPlan(P, tag, list), `<span class="rt"><button class="${tag ? "" : "on"}" data-act="n2htag" data-k="0">Heute</button><button class="${tag ? "on" : ""}" data-act="n2htag" data-k="1">Morgen</button></span>`),
+      entschieden: () => { const h = this._n2PeKarte(); return h || edit ? karte("entschieden", "Heute entschieden", h || `<div class="n2leer">Heute hat das Haus noch nichts von selbst geschaltet.</div>`, h ? `<span class="rt"><button data-act="n2pev" data-k="">Alle ›</button></span>` : "") : ""; },
       unten: () => karte("unten", "Räume · Läuft gerade", `<div class="n2two"><section class="card n2k"><h2>Räume</h2>${this._n2HRaeume()}</section><section class="card n2k"><h2>Läuft gerade</h2>${this._n2HLaeuft(P0, list)}</section></div>`),
       hinweise: () => karte("hinweise", "Hinweise", this._hzZentrale(this._hzHints())),
       schnell: () => karte("schnell", "Schnellaktionen", this._n2HSchnell()),
@@ -60,6 +64,8 @@
     const kopf = edit ? `<div class="banner">${ic("grip", 18)}<div>Mit ↑ ↓ ordnest du die Karten, ⇄ wechselt die Spalte. Gilt für dieses Gerät. <button class="lnk" data-act="n2hreset">Zurücksetzen</button></div></div>` : "";
     if (!breit) {   /* schmal: eine Spalte – Hinweise zuerst, dann die gewohnte Reihenfolge */
       const R = [...K.l, ...K.r], ord = [...R.filter((x) => x === "hinweise"), ...R.filter((x) => x !== "hinweise")];
+      const ie = ord.indexOf("entschieden"), ip = ord.indexOf("plan");
+      if (ie === ip + 1 && ip >= 0) { ord.splice(ie, 1); ord.splice(ip, 0, "entschieden"); }   /* N7: am Handy steht „Heute entschieden“ vor dem Plan */
       return `${this._umfCard ? this._umfCard() : ""}${kopf}${hero}<div class="n2h n2s">${spalte(ord)}</div>`;
     }
     return `${this._umfCard ? this._umfCard() : ""}${kopf}${hero}<div class="n2h"><div class="l">${spalte(K.l)}</div><div class="r">${spalte(K.r)}</div></div>`;

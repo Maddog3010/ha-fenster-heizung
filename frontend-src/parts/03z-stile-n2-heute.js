@@ -196,6 +196,32 @@ const CSS_N2H = `
 .n2wzpr{margin:4px 0 8px;display:inline-block}
 #n2wzlive .n2esk{margin:8px 0 12px}
 
+/* next2 N7: Heute entschieden, Warum?, Verlauf */
+.n2pez{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;color:var(--sw-text)}
+.n2pez+.n2pez{border-top:1px solid var(--sw-linie)}.n2pez time{font:600 13px var(--sw-schrift-familie);color:var(--sw-leise);font-variant-numeric:tabular-nums}
+.n2pez .s{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--f) 15%,var(--sw-flaeche2))}
+.n2pez .x{min-width:0}.n2pez b{display:block;font:600 14.5px/1.3 var(--sw-schrift-familie);overflow-wrap:anywhere}.n2pez small{display:block;font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise);overflow-wrap:anywhere}
+.n2pez em{font:600 13px var(--sw-schrift-familie);color:var(--sw-akzent);white-space:nowrap}.n2pez:hover em{text-decoration:underline}
+.n2pez.weg b{text-decoration:line-through;color:var(--sw-leise)}
+.n2pel.eng .n2pez{grid-template-columns:38px 34px minmax(0,1fr) auto;gap:9px}.n2pel.eng .s{width:34px;height:34px;border-radius:10px}.n2pel.eng .s svg{width:22px;height:22px}
+.n2peb h4{font:700 10.5px var(--sw-schrift-familie);letter-spacing:.12em;text-transform:uppercase;color:var(--sw-leise);margin:18px 2px 8px}
+.n2pes{margin:0;font:500 15.5px/1.5 var(--sw-schrift-familie);color:var(--sw-text)}.n2pez0{display:block;margin:0 0 10px}
+.n2peg{border:1px solid var(--sw-linie);border-radius:16px;background:var(--sw-flaeche2);padding:2px 14px}
+.n2per{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 0}.n2per.o{grid-template-columns:minmax(0,1fr) auto}.n2per+.n2per{border-top:1px solid var(--sw-linie)}
+.n2per i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px Roboto,Arial,sans-serif;font-style:normal;color:#06281f;background:var(--sw-gut)}.n2per i.nein{background:var(--sw-warnung);color:#2a1503}.n2per i.info{background:var(--sw-linie2);color:var(--sw-text)}
+.n2per b{display:block;font:600 14px/1.3 var(--sw-schrift-familie)}.n2per small{font:500 12.5px/1.3 var(--sw-schrift-familie);color:var(--sw-leise)}.n2per em{font:700 14.5px var(--sw-schrift-familie);font-style:normal;text-align:right}
+.n2peh{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--sw-info) 12%,var(--sw-flaeche2));font:500 13px/1.45 var(--sw-schrift-familie);color:var(--sw-text)}.n2peh>b{color:var(--sw-info)}
+.n2peh.rot{background:color-mix(in srgb,var(--sw-schlecht) 14%,var(--sw-flaeche2))}.n2peh.rot>b{color:var(--sw-schlecht)}
+.n2pef{padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sw-linie2)}.n2pekn{display:flex;gap:10px}
+.n2pek{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:46px;border-radius:12px;border:1px solid var(--sw-linie2);background:var(--sw-flaeche2);color:var(--sw-text);font:600 14px var(--sw-schrift-familie);display:grid;place-items:center;padding:0 12px;text-align:center}
+.n2pek.h{background:var(--sw-akzent);border-color:var(--sw-akzent);color:var(--sw-auf-akzent)}.n2pek:disabled{opacity:.6;cursor:default}
+.n2pea{display:grid;gap:8px;margin-bottom:10px}.n2pea button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:var(--sw-flaeche2);border:1px solid var(--sw-linie);font:600 14px var(--sw-schrift-familie);color:var(--sw-text)}
+.n2pec{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 6px}.n2pec button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--sw-linie2);font:600 13px var(--sw-schrift-familie);color:var(--sw-leise)}.n2pec .on{background:var(--sw-akzent);color:var(--sw-auf-akzent);border-color:var(--sw-akzent)}
+.n2pet>summary{cursor:pointer;list-style:none;padding:14px 16px;border-radius:16px;background:var(--sw-flaeche1);border:1px solid var(--sw-linie);font:600 14.5px var(--sw-schrift-familie);color:var(--sw-text)}.n2pet>summary::-webkit-details-marker{display:none}.n2pet>summary::after{content:"▾";float:right;color:var(--sw-leise);margin-top:-18px}.n2pet[open]>summary::after{content:"▴"}.n2pet>summary small{display:block;font:500 12.5px/1.35 var(--sw-schrift-familie);color:var(--sw-leise)}.n2pet .evwhy{margin-top:10px}
+/* N7: Reiter vom E-Auto am Handy – vier gleich breite Felder, Symbol über Text */
+@media(max-width:640px){.n2ev [slot=steuerung]{width:100%}.n2ev .evtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0;overflow:visible}
+.n2ev .evtabs button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:7px 2px;border-radius:14px;font-size:.76rem}}
+
 /* next2 N6.3 Barrierefreiheit: im hellen Thema Texte in Akzentfarben dunkler (4,5 : 1) */
 :host([hell]) .lnk,:host([hell]) .wxmsrc a,:host([hell]) span>a,:host([hell]) .stlv.l1,:host([hell]) .pn{color:#0f766e!important}
 :host([hell]) .wxts{color:color-mix(in srgb,var(--tc) 55%,#000)}

@@ -47,12 +47,24 @@ class KernDienst:
         self.hass = hass
         self.version = ""
         self.register = Register()
+        self.protokoll: Any = None   # next2 N7: „Warum?“ und „Rückgängig“ (kern/protokoll.py)
+        try:  # schon hier, nicht erst in async_start: Räume starten gleichzeitig, die Module melden ihre Rückwege womöglich vor dem Laden an
+            from .protokoll import ProtokollDienst  # noqa: PLC0415
+
+            self.protokoll = ProtokollDienst(hass)
+        except Exception:  # noqa: BLE001 - ohne Protokoll läuft alles andere weiter
+            _LOGGER.warning("Entscheidungs-Protokoll nicht verfügbar", exc_info=True)
         self._unsubs: list[Any] = []
         self._ueb_last: tuple | None = None
         self._eingebaut()
 
     async def async_start(self) -> None:
         self.version = await self.hass.async_add_executor_job(manifest_version)
+        if self.protokoll is not None:
+            try:
+                await self.protokoll.async_start()
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
         if S.kanal(self.version) == "next":  # Probelauf nur in der next-Version, schaltet nichts
             from homeassistant.helpers.event import async_call_later, async_track_time_interval  # noqa: PLC0415
 
@@ -63,6 +75,9 @@ class KernDienst:
         for u in self._unsubs:
             u()
         self._unsubs = []
+
+    async def protokoll_stand(self) -> dict[str, Any]:
+        return await self.protokoll.stand() if self.protokoll is not None else {"heute": []}
 
     # ---- Fähigkeiten (Register): die bisherigen Dienste zuerst als Anbieter eintragen
     def _eingebaut(self) -> None:

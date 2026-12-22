@@ -18,7 +18,7 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 
 | # | Frage | Entscheidung |
 |---|---|---|
-| 1 | Seitenleiste am Desktop | Ja; Handy behält den n51-Banner |
+| 1 | Seitenleiste am Desktop | Ja; Handy bekommt in N13b eine Leiste unten (vorher: n51-Banner) |
 | 2 | Technik | Lit + TypeScript, Build mit esbuild; Altcode bleibt bis zum Umzug JS |
 | 3 | Tagesplan | Ja, Kern-Fähigkeit `plan.heute` |
 | 4 | Ruhiger Modus | „Ruhig“ ist Standard |
@@ -29,6 +29,15 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 9 | Testen | erst wenn alles fertig ist (kein zweites HA) |
 | 10 | next während des Umbaus | läuft weiter, auch mit neuen Funktionen; Sync nach next2 |
 | 11 | Versionen | Zeichen x, nur intern |
+| 12 | Rückgängig | nur Administratoren; „Warum?“ lesen dürfen alle |
+| 13 | Protokoll | 30 Tage |
+| 14 | Optik „Glas“ | Grundlage und Symbole direkt nach N7 (N13a), Rest in N13b; alter Look entfällt, schwache Tablets ohne Durchsicht |
+| 15 | Release | heißt 2027.1.1, auch wenn er erst im Februar erscheint; 2026.12.3 erscheint nicht einzeln |
+| 16 | Modulstände | alle 2.0 Build 1; 13 stabil, Beta: 10, 15, 18, 21, 23; ausgeblendet bis nach dem Release: 5, 6, 7, 12, 13 |
+| 17 | Modul 0 | entfällt, Räume legt man unter „Räume“ an; seine fünf Max-Addons fallen weg (vier Wochen vorher ankündigen, Hotfix 2026.12.2.x) |
+| 18 | Für alle | Hausplan mit Vorschlägen, „Warum?“ und Rückgängig, Räume, Einstellen in Sätzen, Grundbericht, Komfort-Note |
+| 19 | Sponsor | Hausplan steuern, Ziele, Vorjahresvergleich, PDF-Bericht, automatische Profile, Energie-Coach |
+| 20 | Max | Cockpit, Wächter, „Woche voraus“, Zeugnis mit Verlauf, Heizkosten je Raum, Morgen-Briefing, Zeitreise und Belegung je Raum, eigenes Foto hinter dem Glas |
 
 ## N0 Vorbereitung
 
@@ -172,6 +181,31 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
   - Nachbesserung 2 (22.12.2026, 2027.1.1n3): Handy – „Fertig“ beim Anpassen, Suche unter der Statusleiste, Modul wechseln über den Titel (Paket `n2-handy`).
 
 > **H5 · Abnahme nach N6.6: dein erster echter Test; Fehler gehen in N6.7**
+
+## N7–N15 · NEXT2 – wirklich next
+
+Grundlage: Konzept „NEXT2 – wirklich next“ (8. Fassung, 22.12.2026). Reihenfolge wie hier. Jeder Schritt eine Vorabversion 2027.1.1nX, vorher Vorschau als PDF.
+
+- [x] **N7 Warum & Rückgängig** (L) – Protokoll im Kern, „Warum?“-Blatt, „Heute entschieden“, Verlauf 30 Tage; dazu E-Auto-Reiter am Handy und doppelte iPad-Batterie  
+  _Fertig, wenn:_ Module 1, 2 und 8 jede Schaltung begründen und jeder Rückweg getestet ist
+  - [x] **N7a** Protokoll, Module 1, 2, 8 schreiben hinein, die zwei Fehler, Tests (auch im echten Home Assistant: `tests/ha`)
+  - [x] **N7b** Karte, Blatt, Verlauf, Rückgängig, Bild-Tests (22.12.2026, 2027.1.1n4, Paket `n2-warum`)
+  - Offen für N10: Elektroheizer und Luftentfeuchter (Modul 1) schreiben noch nicht ins Protokoll
+- [ ] **N13a Glas-Grundlage** (L) – Farben, Karten, Hintergrund, 107 Symbole in den gemeinsamen Bausteinen  
+  _Fertig, wenn:_ jede Seite in „Glas“ erscheint, hell und dunkel
+- [ ] **N8 Sätze** (2 × L) – sieben Regeln, Vorlagen, Fühler-Prüfung, Haus-Profile, „Immer so“  
+  _Fertig, wenn:_ jedes stabile Modul per Vorlage und Satz einstellbar ist
+- [ ] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0  
+  _Fertig, wenn:_ kein Modul mehr den alten Plan liest
+- [ ] **N10 Hausplan** (2 × L) – Planer, Plan-Seite, drei Stufen, Not-Aus; Akku nur Anzeige  
+  _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern
+- [ ] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten  
+  _Fertig, wenn:_ keine Meldung doppelt kommt
+- [ ] **N13b Optik & Handy** (2 × L) – Leiste unten, Tablet-Wand, Diagramme, 3D-Bilder  
+  _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
+- [ ] **N14 Technik** (M) – Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
+- [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1
+- [ ] **N12 nach dem Release** (5 × M–L) – Module 7, 6, 13, 5, 12; danach Ausbau von 10, 15, 18, 21, 23
 
 ## Sync-Schritte (laufend)
 

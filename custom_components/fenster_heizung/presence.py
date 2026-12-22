@@ -152,6 +152,8 @@ def clean_presence(raw: Any) -> dict[str, Any]:
         out["away_after"] = min(max(int(raw.get("away_after", 30)), 15), 120)
     except (TypeError, ValueError):
         pass
+    if raw.get("lassen") is True:
+        out["lassen"] = True  # next2 N7: Absenkung zurückgenommen, bis jemand kommt und wieder geht
     out["zone"] = clean_zone(raw.get("zone"))
     out["people"] = clean_people(raw.get("people"))
     try:
@@ -238,6 +240,7 @@ class PresenceManager:
         self.data: dict[str, Any] = clean_presence({})
         self.override: dict[str, tuple[bool, datetime, datetime]] = {}  # Person -> (zu Hause?, seit, bis), zum Beispiel per Tag
         self._unsub: CALLBACK_TYPE | None = None
+        self._prot_eff: str | None = None  # next2 N7: zuletzt protokollierter Zustand
 
     async def async_start(self) -> None:
         self.data = clean_presence(await self._store.async_load())
@@ -265,6 +268,10 @@ class PresenceManager:
                 return
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("anwesenheit.status", "anwesenheit", self.kern_status, bedingung=bed)
+            from .heizung_protokoll import wege  # noqa: PLC0415 - next2 N7: Rückweg für Modul 1 (Räume und Absenkung)
+            from .kern.protokoll import rueckweg  # noqa: PLC0415
+
+            rueckweg(self.hass, "fh", *wege(self.hass))
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Anwesenheit: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -296,6 +303,8 @@ class PresenceManager:
         raw = dict(raw) if isinstance(raw, dict) else {}
         cur = self.data
         raw.pop("effective", None)
+        raw.pop("lassen", None)
+        wieder = raw.get("mode") == "away" and not raw.get("keep_mode")  # ausdrücklich „Abwesend“: Absenkung gilt wieder
         # Nur geänderte Werte übernehmen: was im Aufruf fehlt, bleibt wie gespeichert. Früher ersetzte ein unvollständiger
         # Aufruf (zum Beispiel nur „Abwesend“ aus einem noch nicht geladenen Dashboard) Temperatur, Home-Zone und Personen
         # durch die Grundwerte.
@@ -309,6 +318,8 @@ class PresenceManager:
             new["since"] = dt_util.now().isoformat()
         # Kalender-Stand nie durch Speichern verlieren (sonst schaltet der nächste Takt ein „Abwesend“ von Hand sofort zurück);
         # nur ein neu gewählter Kalender übernimmt seinen aktuellen Stand einmal.
+        if wieder:
+            new.pop("lassen", None)
         new["cal_last"] = None if (new.get("cal"), new.get("cal_kw")) != (cur.get("cal"), cur.get("cal_kw")) else cur.get("cal_last")
         self.data = new
         await self._store.async_save(self.data)
@@ -408,13 +419,31 @@ class PresenceManager:
         if sync:
             await self._sync()
 
+    async def async_lassen(self, an: bool) -> None:
+        """next2 N7: Absenkung zurücknehmen (True) bzw. wieder gelten lassen – das Haus bleibt dabei „abwesend“."""
+        self.data = {**{k: v for k, v in self.data.items() if k != "lassen"}, **({"lassen": True} if an and self.effective() == "away" else {})}
+        await self._store.async_save(self.data)
+        async_dispatcher_send(self.hass, SIGNAL_PRESENCE)
+        await self._sync()
+
     async def _sync(self) -> None:
         eff = self.effective()
-        temp = self.data["temp"] if eff in ("away", "vacation") else None
+        if eff != "away" and self.data.get("lassen"):  # jemand ist zurück: ab jetzt gilt die Absenkung wieder
+            self.data = {k: v for k, v in self.data.items() if k != "lassen"}
+            await self._store.async_save(self.data)
+        temp = self.data["temp"] if eff in ("away", "vacation") and not self.data.get("lassen") else None
+        n = 0
         for entry in self.hass.config_entries.async_entries(DOMAIN):
             ctrl = getattr(entry, "runtime_data", None)
-            if ctrl is not None and entry.state is ConfigEntryState.LOADED and ctrl.away_temp != temp:
-                await ctrl.async_set_away(temp)
+            if ctrl is not None and entry.state is ConfigEntryState.LOADED:
+                n += 1
+                if ctrl.away_temp != temp:
+                    await ctrl.async_set_away(temp)
+        if self._prot_eff not in (None, eff):
+            from .heizung_protokoll import anwesenheit  # noqa: PLC0415
+
+            anwesenheit(self, eff, n)
+        self._prot_eff = eff
 
 
 MODE_IN = {"zu_hause": "home", "home": "home", "abwesend": "away", "away": "away", "urlaub": "vacation", "vacation": "vacation"}

@@ -55,6 +55,10 @@ export class SwModulseite extends LitElement {
     :host([data-form="schmal"]) .sym { width: 42px; height: 42px; border-radius: 13px; }
     :host([data-form="schmal"]) h1 { font-size: 20px; }
     :host([data-form="schmal"]) .st { flex-basis: 100%; justify-content: flex-start; }
+    /* N7: Einstellungen oben rechts neben dem Titel, die Steuerung darunter hat die volle Breite */
+    :host([data-form="schmal"]) .kopf.mit-ek { position: relative; padding-right: 50px; }
+    :host([data-form="schmal"]) .kopf.mit-ek .st { flex: 0 0 calc(100% + 50px); margin-right: -50px; }
+    :host([data-form="schmal"]) .kopf.mit-ek .ek { position: absolute; right: 0; top: 0; }
     :host([data-form="schmal"]) .det { grid-template-columns: minmax(0, 1fr); }
     :host([data-form="schmal"]) .g, :host([data-form="schmal"]) .haupt, :host([data-form="schmal"]) .seite, :host([data-form="schmal"]) .det { gap: 12px; }
     :host([data-form="schmal"]) .ek span { display: none; }
@@ -97,7 +101,7 @@ export class SwModulseite extends LitElement {
 
   render() {
     const wand = this.anordnung === "wand";
-    const kopf = html`<header class="kopf">
+    const kopf = html`<header class="kopf ${this.einstellungen ? "mit-ek" : ""}">
         ${this.symbol ? html`<div class="sym" aria-hidden="true"><sw-symbol name=${this.symbol} groesse=${this._form === "schmal" ? 30 : 36}></sw-symbol></div>` : nothing}
         <div class="tt"><h1>${this.titel}</h1>${this.satz ? html`<p class="satz">${this.satz}</p>` : nothing}</div>
         <div class="st"><slot name="steuerung"></slot>

@@ -69,13 +69,13 @@ def test_seite_in_der_schablone(browser):
 def test_warum_zeitleiste_und_raumwahl(browser):
     ctx, pg, fehler = _seite(browser)
     k = "() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[slot=details]').titel"
-    assert pg.evaluate(k) == "Warum gerade so? · Bad", "zuerst der Raum mit offenem Fenster"
+    assert pg.evaluate(k) == "Zeitleiste · Bad", "zuerst der Raum mit offenem Fenster"
     pg.wait_for_timeout(300); pg.evaluate("() => el._render()"); pg.wait_for_timeout(300)
     txt = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh .wtl').textContent")
     assert "Fenster Bad geöffnet" in txt and "Heizplan" in txt and "geplant" in txt
     pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2fhc')].find((b) => b.textContent === 'Küche').click()")
     pg.wait_for_timeout(300)
-    assert pg.evaluate(k) == "Warum gerade so? · Küche"
+    assert pg.evaluate(k) == "Zeitleiste · Küche"
     assert not fehler, fehler
     ctx.close()
 

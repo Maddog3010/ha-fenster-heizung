@@ -1,5 +1,5 @@
   /* ================= next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone =================
-     Hauptbild sind die Räume (bisherige Raumkarten, mit allen Tasten). Details: „Warum gerade so?“ als Zeitleiste für einen
+     Hauptbild sind die Räume (bisherige Raumkarten, mit allen Tasten). Details: Zeitleiste für einen
      gewählten Raum (Verlauf 12 Std., jetzt, geplant), der Heizplan dieses Raums für heute und die Pausenzeit der letzten
      14 Tage. Seitenspalte: Anwesenheit, PV-Heizer, „Verbunden mit“, Tipp. Im Anpassen-Modus und im Tablet-Modus bleibt die
      bisherige Seite (Karten verschieben); Grundriss, Bericht, Entfeuchter und Messräume folgen in N4.4b. */
@@ -52,7 +52,7 @@
     /* Warum gerade so? – ein Raum, Wahl über Chips */
     const W = this._n2FhRaum(rooms), zl = W ? (() => { let h = this._zlHtml(W.r); const i = h.lastIndexOf('<div class="lsec">'); if (i > 0) h = h.slice(0, i); return h.replace(/^<div class="lsec">[^]*?<\/div>/, ""); })() : "";
     const chips = rooms.map((r) => `<button class="n2fhc${W && W.r.id === r.id ? " on" : ""}" data-act="fhwahl" data-k="${esc(r.id)}" aria-pressed="${W && W.r.id === r.id}">${esc(r.name)}</button>`).join("");
-    const warum = W ? `<sw-karte slot="details" titel="Warum gerade so? · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
+    const warum = W ? `<sw-karte slot="details" titel="Zeitleiste · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
     const plan = W ? `<sw-karte slot="details" titel="Heizplan heute · ${esc(W.r.name)}">${adm ? `<button slot="aktion" class="lnk" data-act="opt" data-id="${esc(W.r.id)}">Bearbeiten ›</button>` : ""}${this._n2FhPlan(W.s)}</sw-karte>` : "";
     const cr = [...rooms].sort((a, b) => a.ci - b.ci);
     const chart = `<sw-karte slot="details" titel="Pausenzeit pro Tag · letzte 14 Tage" style="grid-column:1/-1">${this._chart(cr)}<div class="legend">${cr.map((r) => `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`).join("")}</div></sw-karte>`;
@@ -66,7 +66,7 @@
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <sw-karte titel="Räume · ${rooms.length}"><div class="n2fhr">${this._lfLocCard()}${this._groupsHtml(rooms)}</div></sw-karte>
       ${warum}${plan}${this._n2FhEntf()}${this._n2FhBericht(adm)}${chart}
-      ${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
+      ${this._n2PeModul("fh")}${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}
     </sw-modulseite>`;

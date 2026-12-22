@@ -58,9 +58,14 @@
     let nb = 0; const skip = this._hzBatSkip(), later = (this._hzLaterMap());
     /* höchstens drei Akku-Hinweise; auf „Später“ gestellte zählen nicht mit, damit sie keinen anderen verdrängen */
     const count = (e) => { if (!(later[`bat:${e}`] > Date.now())) nb++; };
-    this._n2Finde("akku", (id, s) => (s.attributes || {}).device_class === "battery" && (id.startsWith("binary_sensor.") || id.startsWith("sensor."))).forEach((e) => {
+    /* N7: Meldet ein Gerät „schwach“ und dazu Prozent, zählt es einmal – der Prozentwert gewinnt. Auch „Später“ und „Nie melden“ gelten dann für das ganze Gerät. */
+    const dev = (e) => ((H.entities || {})[e] || {}).device_id || "", low = (e) => { const s = st[e], v = s ? parseFloat(s.state) : NaN; return !!s && (e.startsWith("sensor.") ? isFinite(v) && v <= this._hzBatThr(e) : s.state === "on"); };
+    const akkus = this._n2Finde("akku", (id, s) => (s.attributes || {}).device_class === "battery" && (id.startsWith("binary_sensor.") || id.startsWith("sensor.")));
+    const proz = new Set(akkus.filter((e) => e.startsWith("sensor.") && dev(e) && low(e)).map(dev)), aus = new Set((this._hzCfg().batoff || []).map(dev).filter(Boolean));
+    akkus.forEach((e) => {
       if (nb >= 3) return; const s = st[e]; if (!s) return; const a = s.attributes || {};
-      if (a.device_class !== "battery" || skip(e)) return;
+      if (a.device_class !== "battery" || skip(e) || (dev(e) && aus.has(dev(e)))) return;
+      if (e.startsWith("binary_sensor.") && proz.has(dev(e))) return;
       if (e.startsWith("binary_sensor.") && a.device_class === "battery" && s.state === "on") { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: "Batterie wechseln", r: "", c: "wa" }); }
       else if (e.startsWith("sensor.") && a.device_class === "battery" && isFinite(parseFloat(s.state)) && parseFloat(s.state) <= this._hzBatThr(e)) { count(e); out.push({ k: `bat:${e}`, bat: e, src: "Batterien", since: new Date(s.last_changed || Date.now()).getTime(), i: "alert", t: `Batterie schwach: ${esc(a.friendly_name || e)}`, s: `${num(parseFloat(s.state), 0)} %`, r: "", c: "wa" }); }
     });

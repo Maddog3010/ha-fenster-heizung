@@ -31,6 +31,7 @@ from .general import GeneralManager
 from .haus import HausManager
 from .verlauf import Verlauf
 from .messwerk import Messwerk
+from . import heizung_protokoll
 from .geraete import GeraeteManager
 from .hersteller import logic as hs_logic, lookup as hs_lookup
 from .raumregelung import RoomRegulator
@@ -208,6 +209,8 @@ class WindowController:
         self._phase: dict[str, Any] | None = None
         self._last_aired: str | None = None  # Zeitpunkt, zu dem zuletzt ein Fenster geschlossen wurde
         self._was_open = False
+        self._weiter = False  # next2 N7: Pause zurückgenommen – heizt weiter, bis alle Fenster einmal zu waren
+        self._halten: dict[str, Any] | None = None  # next2 N7: Heizplan zurückgenommen {"punkt", "temp", "bis"}
         self.heater = HeaterRoom(self)
         self.rt = RoomRegulator(self)  # Regelung mit Raumsensor (Offset-Ausgleich, Abschalten bei Ziel)
         self.pr = RoomPresence(self)  # Präsenzmelder: Mensch im Raum = heizen auf … °C
@@ -240,6 +243,9 @@ class WindowController:
             except (ValueError, TypeError):
                 _LOGGER.warning("Gespeicherter Heizplan ist ungültig und wird ignoriert")
             self._plan_key = data.get("plan_key")
+            self._weiter = bool(data.get("weiter"))
+            h = data.get("halten")
+            self._halten = h if isinstance(h, dict) and isinstance(h.get("temp"), (int, float)) else None
             la = data.get("last_aired")
             self._last_aired = la if isinstance(la, str) and dt_util.parse_datetime(la) else None
             self.heater.load(data.get("heater"))
@@ -623,11 +629,82 @@ class WindowController:
             lab = self.hass.data.get(DOMAIN, {}).get("labs")
             if cur and lab is not None:
                 cur = lab.vh_point(self, cur) or cur  # Lab „Smart Vorheizen“: Plan früher starten
+            if cur and self._haelt(cur[0]):
+                return f"halt:{cur[0]}:{self._halten['temp']:g}", float(self._halten["temp"]), self._plan.get("mode", "heat") in HEATING_MODES
             if cur:
                 delta = mgr.delta_for(self.cfg) if mgr is not None else 0.0
                 temp = min(max(cur[1] + delta, PLAN_MIN_TEMP), PLAN_MAX_TEMP)
                 key = f"{cur[0]}:{delta:+g}" if delta else cur[0]
                 return key, temp, self._plan.get("mode", "heat") in HEATING_MODES
+        return None
+
+    # --- next2 N7: Rückgängig ------------------------------------------------
+    def _haelt(self, punkt: int) -> bool:
+        """Gilt für diesen Schaltpunkt noch die vorherige Temperatur (Heizplan zurückgenommen)?"""
+        h = self._halten
+        return bool(h and h.get("punkt") == punkt and (h.get("bis") is None or dt_util.now().timestamp() < h["bis"]))
+
+    async def async_halten(self, temp: float | None, bis: float | None = None) -> None:
+        """Heizplan bis zum nächsten Schaltpunkt aussetzen und `temp` halten; None = wieder nach Plan."""
+        alt = self._current_target_base()
+        punkt = str(alt[0]).removeprefix("halt:").split(":")[0] if alt else ""
+        self._halten = {"punkt": int(punkt), "temp": float(temp), "bis": bis} if temp is not None and punkt.isdigit() else None
+        await self._plan_apply_if_due(force=True)
+        await self._save()
+        self._signal()
+
+    async def async_weiterheizen(self, an: bool = True) -> None:
+        """Fenster-Pause zurücknehmen: Der Raum heizt weiter, bis alle Fenster einmal zu waren."""
+        self._weiter = an and self._any_open()
+        self._cancel_timer()
+        if an and self.active:
+            await self._restore(None)
+        else:
+            self._evaluate()
+        await self._save()
+        self._signal()
+
+    def pause_geaendert(self):
+        """Zeitpunkt, zu dem jemand ein pausiertes Thermostat von Hand verstellt hat (None: niemand)."""
+        since = self._paused_since
+        if not self.active or since is None:
+            return None
+        aus = self.cfg.get(CONF_ACTION, ACTION_OFF) == ACTION_OFF
+        for eid in self._saved:
+            st = self.hass.states.get(eid)
+            if st is None or not is_heating(st) or st.last_updated <= since + timedelta(seconds=30):
+                continue
+            t, mn = st.attributes.get("temperature"), st.attributes.get("min_temp")
+            tief = float(self.cfg.get(CONF_SETBACK_TEMP, DEFAULT_SETBACK_TEMP))
+            if aus:
+                tief = float(mn) if isinstance(mn, (int, float)) else 5.0
+            if isinstance(t, (int, float)) and t > tief + 0.6:
+                if aus and STATE_OFF in (st.attributes.get("hvac_modes") or []) and st.last_changed <= since + timedelta(seconds=30):
+                    continue  # hat das „Aus“ nie übernommen: kein Eingriff von Hand
+                return st.last_updated
+        return None
+
+    def soll_geaendert(self, soll: float):
+        """Zeitpunkt, zu dem jemand die Solltemperatur von Hand verstellt hat, nachdem der Heizplan `soll` gesetzt hat (None: niemand)."""
+        if self.active:
+            return None
+        for eid in self.cfg[CONF_THERMOSTATS]:
+            st = self.hass.states.get(eid)
+            t = st.attributes.get("temperature") if st is not None else None
+            if st is None or not is_heating(st) or not isinstance(t, (int, float)):
+                continue
+            erwartet = min(max(self.rt.sent.get(eid, soll), st.attributes.get("min_temp") or -99), st.attributes.get("max_temp") or 99)
+            if abs(t - erwartet) > 0.6:
+                return st.last_updated
+        return None
+
+    def _soll_jetzt(self) -> float | None:
+        """Solltemperatur, die gerade am Thermostat steht (ohne Raumsensor-Ausgleich)."""
+        for eid in self.cfg[CONF_THERMOSTATS]:
+            st = self.hass.states.get(eid)
+            t = st.attributes.get("temperature") if st is not None else None
+            if st is not None and is_heating(st) and isinstance(t, (int, float)):
+                return round((float(t) - self.rt.offset(eid)) * 2) / 2
         return None
 
     def window_open(self) -> bool:
@@ -793,8 +870,10 @@ class WindowController:
             return  # Fenster offen, Heizung aus, Elektroheizer läuft oder Ziel erreicht: später erneut prüfen
         if not force and key == self._plan_key:
             return
+        vorher, alter_key = self._soll_jetzt(), None if force else self._plan_key
         await self._plan_apply(temp, turn_on)
         self._plan_key = key
+        heizung_protokoll.ziel(self, alter_key, key, vorher, temp)   # next2 N7
         await self._save()
         self._signal()
 
@@ -859,7 +938,10 @@ class WindowController:
                 since = dt_util.as_local(self._paused_since)
                 add("ok", f"Verzögerung von {span(delay)} erreicht: Heizung pausiert seit {since:%H:%M} Uhr")
             elif self.enabled:
-                if blocked:
+                if self._weiter:
+                    add("info", "Die Pause wurde zurückgenommen: Der Raum heizt weiter, bis das Fenster einmal zu war")
+                    explained = True
+                elif blocked:
                     add("info", "Sperrzeit ist aktiv: Die Heizung wird nicht pausiert")
                     explained = True
                 elif not cold:
@@ -913,6 +995,8 @@ class WindowController:
             add("warn", f"Abwesenheit oder Urlaub: Absenkung auf {deg(self._away_temp)}")
         self.pr.reasons(add)
         if self._plan["entries"]:
+            if self._plan["enabled"] and self._halten and (p := self.plan_current()) and self._haelt(p[0]):
+                add("info", f"Heizplan zurückgenommen: bleibt auf {deg(self._halten['temp'])} bis zum nächsten Schaltpunkt")
             if self._plan["enabled"]:
                 cur, nxt = self.plan_current(), self.plan_next()
                 if cur and nxt:
@@ -937,7 +1021,7 @@ class WindowController:
         clean = normalize_entries(entries)
         mode = mode if mode in PLAN_MODES else self._plan.get("mode", "heat")
         self._plan = {"enabled": bool(enabled and clean), "entries": clean, "mode": mode}
-        self._plan_key = None
+        self._plan_key = self._halten = None
         await self._save()
         self._signal()
         await self._plan_apply_if_due(force=True)
@@ -993,6 +1077,8 @@ class WindowController:
             "plan_key": self._plan_key,
             "away_temp": self._away_temp,
             "away_saved": self._away_saved,
+            "weiter": self._weiter,
+            "halten": self._halten,
             "learn": self._learn,
             "last_aired": self._last_aired,
             "heater": self.heater.data(),
@@ -1036,7 +1122,10 @@ class WindowController:
         if not self.enabled:
             return
         is_open = self._any_open()
-        if is_open and not self.active and not self._heating_off():
+        if self._weiter and not is_open and all((st := self.hass.states.get(e)) is not None and st.state not in ("unavailable", "unknown") for e in self.cfg[CONF_WINDOWS]):
+            self._weiter = False  # Fenster war einmal zu: ab jetzt zählt es wieder
+            self._store.async_delay_save(self._data, 30)
+        if is_open and not self.active and not self._heating_off() and not self._weiter:
             delay = self.cfg.get(CONF_OPEN_DELAY, DEFAULT_OPEN_DELAY)
             self._timer = async_call_later(self.hass, delay, self._suppress)
         elif not is_open and self.active:
@@ -1144,7 +1233,7 @@ class WindowController:
 
     async def _suppress(self, _now) -> None:
         self._timer = None
-        if not self.enabled or not self._any_open() or self._heating_off():
+        if not self.enabled or not self._any_open() or self._heating_off() or self._weiter:
             return
         if self.cfg.get(CONF_ACTION, ACTION_OFF) == ACTION_KEEP:
             self._signal()  # nur Fenstermeldung: Thermostate, Heizplan und Abwesenheit bleiben, wie sie sind
@@ -1189,6 +1278,9 @@ class WindowController:
             self._paused_since = self._roll()
             self._last_tick = self._paused_since
             self._pauses += 1
+            sperre = f"{str(cfg[CONF_BLOCK_FROM])[:5]} und {str(cfg[CONF_BLOCK_TO])[:5]} Uhr" if cfg.get(CONF_BLOCK_FROM) and cfg.get(CONF_BLOCK_TO) else ""
+            heizung_protokoll.pausiert(self, float(cfg.get(CONF_OPEN_DELAY, DEFAULT_OPEN_DELAY)), self._outdoor_temp() if cfg.get(CONF_OUTDOOR_SENSOR) else None,
+                                       float(cfg.get(CONF_OUTDOOR_MAX, DEFAULT_OUTDOOR_MAX)), sperre)   # next2 N7
         await self._save()
         self._signal()
 
@@ -1271,6 +1363,7 @@ class WindowController:
         pending = await self._restore_thermostats()
         self._energy_step()
         now = self._roll()
+        pause_min = (now - self._paused_since).total_seconds() / 60 if self._paused_since else 0
         if self._paused_since:
             self._seconds += max((now - self._paused_since).total_seconds(), 0)
             self._paused_since = None
@@ -1279,6 +1372,8 @@ class WindowController:
         await self._save()
         self._signal()
         self._after_restore(pending)
+        if self.enabled and not self._any_open():
+            heizung_protokoll.heizt_wieder(self, pause_min)   # next2 N7
         await self._plan_apply_if_due()  # nach dem Fenster gilt der aktuelle Plan
 
     async def _call(self, service: str, entity_id: str, *, attempt: int = 0, before: Any = None, **data: Any) -> None:
@@ -1603,6 +1698,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             kern = hass.data.get(DOMAIN, {}).pop("kern", None)
             if kern is not None:
                 kern.async_stop()
+                if kern.protokoll is not None:
+                    await kern.protokoll.async_stop()
             gen = hass.data.get(DOMAIN, {}).pop("general", None)
             if gen is not None:
                 gen.async_stop()
