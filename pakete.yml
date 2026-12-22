@@ -2823,3 +2823,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt sagt das Haus nicht, warum es etwas geschaltet hat, und Entscheidungen lassen sich nicht zurücknehmen."
+  - id: n2-saetze
+    name: "next2 N8 – Einstellen in Sätzen: Vorlagen, Fühler-Auswahl, Haus-Profile, „Immer so“ und Regeln"
+    art: funktion
+    modul: "alle"
+    kanal: next2
+    versionen: [2027.1.1n4]
+    commits:
+      next2: ["0b843cb8"]
+    braucht: [n2-warum]
+    getestet: 2026-12-22
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben die bisherigen Einstellungsblätter, und es gibt weder Vorlagen noch Haus-Profile."
