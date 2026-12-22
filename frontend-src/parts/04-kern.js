@@ -15,7 +15,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._vis = () => { if (document.visibilityState !== "visible" || !this._hass) return; setTimeout(() => this._resume(), 400); };
     document.addEventListener("visibilitychange", this._vis);
   }
-  disconnectedCallback() { if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  disconnectedCallback() { if (this._raAb) { this._raAb(); this._raAb = null; } if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   _tick() {
     this._tmTick();
     if (this._sfAlarmTick) this._sfAlarmTick();
@@ -111,10 +111,7 @@ class FensterHeizungPanel extends HTMLElement {
     try { if (globalThis.swNext2 && globalThis.swNext2.daten) globalThis.swNext2.daten.setHass(h); } catch (_) { /* next2-Daten-Schicht: nur geänderte Entitäten wecken */ }
     try { this.toggleAttribute("hell", !!(h && h.themes && h.themes.darkMode === false)); if (this._built) this._glasAn(); } catch (_) { /* next2-Tokens: helles Thema */ }   /* Fehler-Statistik: fehlgeschlagene eigene Befehle ins Fehlerprotokoll (eigene Kopie) */
     if (first) this._load();
-    /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
-    const fo = this.shadowRoot && this.shadowRoot.activeElement;
-    if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true;
-    else if (first || this._renderHeld || this._lesNoetig(alt, h)) { this._renderHeld = false; this._render(); }
+    if (first || this._renderHeld || this._lesNoetig(alt, h)) { this._renderHeld = false; this._render(); }
     else { try { if (globalThis.swNext2) globalThis.swNext2.messung.gespart = (globalThis.swNext2.messung.gespart || 0) + 1; } catch (_) { /* Messpunkt */ } }
     if (first) try { globalThis.swNext2 && globalThis.swNext2.bildFertig(); } catch (_) { /* next2-Messpunkt: erstes Bild */ }
     if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li", "wbset"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
@@ -181,7 +178,7 @@ class FensterHeizungPanel extends HTMLElement {
     const dot = {}; H.forEach((h) => { if (h.mod && !dot[h.mod]) dot[h.mod] = h.c === "bad" ? "#ff6b5e" : h.c === "wa" ? "#ffb020" : "#4da3ff"; });
     const gx = (g, fb) => this._gx(g, 30) || ic(fb || "puzzle", 22);
     const ein = (m) => ({ id: m.id, name: m.name, kurz: m.short, farbe: this._mrCol(m.id), symbol: (this.constructor.MR_GX[m.id] && this._gx(this.constructor.MR_GX[m.id], 30)) || (this._gxAlt && this._gxAlt(m.icon) && this._gx(this._gxAlt(m.icon), 30)) || ic(m.icon, 22), punkt: dot[m.id] || "", aktiv: modulSeite && m.id === a && !this._mrAllOpen });
-    const fav = this._mrFavs(ids).map((k) => full.find((m) => m.id === k)).filter(Boolean);
+    const ra = full.find((m) => m.id === "ra"), fav = [...(ra ? [ra] : []), ...this._mrFavs(ids).filter((k) => k !== "ra").map((k) => full.find((m) => m.id === k)).filter(Boolean)];   /* N9: „Räume“ steht fest unter „Heute“ */
     const cur = full.find((m) => m.id === a);
     const s = this._spnS(), gold = s.active && s.tier === "max" && s.prefs.badge_style !== "heart";
     const unten = [];
@@ -249,7 +246,11 @@ class FensterHeizungPanel extends HTMLElement {
     const ein = this._stFind(q).map((e) => { const v = this._stVal(e); return { text: e.t, unter: [String(e.p || "").replace(/&amp;/g, "&"), v && v !== "–" ? v : ""].filter(Boolean).join(" · "), symbol: ic("sliders", 18), act: "n2st", k: e.id }; });
     const D = this._mwD, mn = (D && D.mods) || {};
     const sens = this._mwFind(q).map((t) => ({ text: t.n, unter: [t.ents.map((e) => this._wzName(e)).join(", "), (t.uses || []).length ? "genutzt in " + [...new Set(t.uses.map((u) => mn[u.m] || "Modul " + u.m))].join(", ") : ""].filter(Boolean).join(" · "), symbol: ic(this._mwIcon(t.g), 18), act: "mdmwd", k: t.id }));
-    return [{ titel: "Befehle", treffer: befehle }, { titel: "Module", treffer: mods.slice(0, 5) }, { titel: "Seiten", treffer: seiten }, { titel: "Reiter", treffer: reiter }, { titel: "Einstellungen", treffer: ein.slice(0, 8) }, { titel: "Sensoren", treffer: sens.slice(0, 6) }];
+    /* next2 N9: Räume und „Wo ist …?“ – Geräte mit ihrem Raum */
+    const wo = N(q).replace(/^wo (ist|sind|steht|haengt|hangt)( (der|die|das|den|mein|meine))? ?/, "").replace(/\?/g, "").split(/\s+/).filter(Boolean), RD = wo.length ? (this._raStand() || {}).raeume || [] : [], rp = (s) => wo.every((x) => N(s).includes(x)), en = (e) => { const s = this._hass.states[e]; return (s && s.attributes.friendly_name) || ""; };
+    const rk = RD.filter((r) => rp(r.name)).map((r) => ({ text: r.name, unter: ["Raum", this._raEtage(r.etage), r.w && r.w.t != null ? `${num(r.w.t, 1)} °C` : ""].filter(Boolean).join(" · "), symbol: gx("flat", "home"), act: "n2rago", k: r.id, seite: true }));
+    const gk = RD.flatMap((r) => (r.ents || []).filter((e) => en(e) && rp(en(e))).map((e) => ({ text: en(e), unter: `in ${r.name}`, symbol: gx({ light: "lamp", climate: "radiator", vacuum: "vacuum" }[e.split(".")[0]] || "flat", "home"), act: "n2rago", k: r.id, seite: true }))).slice(0, 6);
+    return [{ titel: "Befehle", treffer: befehle }, { titel: "Räume", treffer: [...rk, ...gk] }, { titel: "Module", treffer: mods.slice(0, 5) }, { titel: "Seiten", treffer: seiten }, { titel: "Reiter", treffer: reiter }, { titel: "Einstellungen", treffer: ein.slice(0, 8) }, { titel: "Sensoren", treffer: sens.slice(0, 6) }];
   }
   /* next2 N2.7: Befehle je Modul – feste Muster (Uhrzeit, Prozent, Zahl), Bestätigung mit Zeitraum und Kosten */
   _n2Befehle() {
@@ -346,6 +347,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
     if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
+    if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */
     if (a.startsWith("n2pf")) return this._n2PfAct(a, k);   /* N8: Haus-Profile und Regeln */
     if (a.startsWith("n2pe")) return this._n2PeAct(a, k);   /* N7: „Warum?“, Verlauf, Rückgängig */
     if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
@@ -385,7 +387,7 @@ class FensterHeizungPanel extends HTMLElement {
     const seite = this._n2Seite(), a = this._mdActive(), m = seite && seite.art === "modul" ? this._mdList().find((x) => x.id === a) : null;
     if (!titel) titel = m ? m.name : "Strom & Wärme";
     /* H3: ein Name je Seite – wie im Seitenkopf der Schablone und in der Seitenleiste */
-    const N2N = { st: "Heute", en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", gr: "Haus & Grundriss", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna" };
+    const N2N = { st: "Heute", en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna" };
     if (m && N2N[a] && (a === "st" || (a === "en" && this._n2EnAn && this._n2EnAn()) || (a === "gs" && this._n2GsAn && this._n2GsAn()) || (a === "ef" && this._n2EfAn && this._n2EfAn()) || (a === "fh" && this._n2FhAn && this._n2FhAn()))) titel = N2N[a];
     const sym = (e) => { const s = e && e.querySelector("svg, img"); return s ? s.outerHTML : ""; };
     const NAV = ["tmopen", "spnopen", "lgxmxopen", "supopen", "supmail", "labopen", "igopen", "mdrbell", "mdrall", "mdst", "n2pfgo", "mver", "mdrstep", "mdrinfo", "mdgo", "mvx", "edit"];

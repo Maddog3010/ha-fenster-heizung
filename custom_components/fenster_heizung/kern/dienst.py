@@ -56,6 +56,13 @@ class KernDienst:
             _LOGGER.warning("Entscheidungs-Protokoll nicht verfügbar", exc_info=True)
         self.saetze: Any = None   # next2 N8: Einstellen in Sätzen (kern/saetze.py)
         self.profil: Any = None   # next2 N8: Haus-Profile (kern/profil.py)
+        self.raeume: Any = None   # next2 N9: die eine Raumliste (kern/raeume.py)
+        try:
+            from .raeume import RaumDienst  # noqa: PLC0415
+
+            self.raeume = RaumDienst(hass)
+        except Exception:  # noqa: BLE001 - ohne Raumliste laufen die Module einzeln weiter
+            _LOGGER.warning("Räume nicht verfügbar", exc_info=True)
         try:
             from .profil import ProfilDienst  # noqa: PLC0415
             from .saetze import SatzDienst  # noqa: PLC0415
@@ -74,7 +81,7 @@ class KernDienst:
                 await self.protokoll.async_start()
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
-        for d in (self.saetze, self.profil):
+        for d in (self.saetze, self.profil, self.raeume):
             if d is not None:
                 try:
                     await d.async_start()
@@ -89,11 +96,16 @@ class KernDienst:
             self._unsubs.append(async_track_time_interval(self.hass, self._ueb_tick, timedelta(minutes=2)))
 
     def async_stop(self) -> None:
+        if self.raeume is not None:
+            self.raeume.async_stop()
         if self.profil is not None:
             self.profil.async_stop()
         for u in self._unsubs:
             u()
         self._unsubs = []
+
+    async def raeume_stand(self) -> dict[str, Any]:
+        return await self.raeume.stand() if self.raeume is not None and self.raeume.bereit else {}
 
     async def profil_stand(self) -> dict[str, Any]:
         return self.profil.snapshot() if self.profil is not None else {}

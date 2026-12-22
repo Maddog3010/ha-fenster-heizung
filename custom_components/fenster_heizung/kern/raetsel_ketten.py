@@ -23,7 +23,7 @@ SPERREN = (60, 3600, 86400)
 # Orte der Fundstücke (Seiten der Lounge und Module des Panels). Der Kern sagt nur, WO etwas liegt; die Seite zeigt den Text.
 ORTE = {"start": "Lounge › Start", "neu": "Neu für dich", "extras": "Extras", "mitreden": "Mitreden", "support": "Support", "erfolge": "Erfolge",
         "aussehen": "Abzeichen & Aussehen", "bilder": "Meine Bilder", "konto": "Konto", "m_wp": "Fenster & Heizung", "m_pv": "Energie-Übersicht",
-        "m_auto": "Elektroauto & Wallbox", "grundriss": "Haus & Grundriss"}
+        "m_auto": "Elektroauto & Wallbox", "grundriss": "Räume"}
 VITRINE = ["karte_gezeichnet", "dein_zweig"]   # Reihenfolge in der Vitrine: erst das Siegel der Karte, dann das des Weges
 SCHLUSS = {"k": "Das Logbuch schließt kühl und klar: Das Haus hat die Nacht überstanden.", "w": "Das Logbuch schließt warm: Im Haus bleibt ein Licht an."}
 KNAME = {"r2": "Logbuch", "r3": "Schatzkarte", "r4": "Die Lange Reise"}
@@ -301,7 +301,7 @@ def kette_info(kette: str, st: dict[str, Any], seed: int, ctx: dict[str, Any], j
         fertig_weg = any(st["zw"][z] >= 2 for z in fz)
         if not info["zweige"] and not (fertig_weg and not st["fertig"]):
             return info
-        info["text"] = ("Am Ende der Wege liegt der Schatz. Schreibe das Wort deines fertigen Weges rückwärts. Im Grundriss stehen die Anfangsbuchstaben deiner Funde." if fertig_weg else "Wähle einen Weg. Jede Antwort bringt einen Weg ein Stück weiter.")
+        info["text"] = ("Am Ende der Wege liegt der Schatz. Schreibe das Wort deines fertigen Weges rückwärts. Unter „Räume“ stehen die Anfangsbuchstaben deiner Funde." if fertig_weg else "Wähle einen Weg. Jede Antwort bringt einen Weg ein Stück weiter.")
         ab, vit = _final_ab(st, ctx), _vit_ok(st)
         info["final"] = not st["fertig"] and fertig_weg and jetzt >= ab and vit
         if fertig_weg and not st["fertig"] and not vit:
@@ -367,7 +367,7 @@ def _fund_r3(st: dict[str, Any], seed: int, ctx: dict[str, Any], ort: str) -> li
     if ort == "grundriss":
         bu = [zweig_wort(seed, z, i, wk)[0] for z in fz for i in range(st["zw"][z])]
         if bu and not st["fertig"]:
-            out.append({"kette": "r3", "name": KNAME["r3"], "text": "Im Grundriss sind die Funde dieser Woche markiert: " + " · ".join(bu) + " (Anfangsbuchstaben der Wörter, die du gefunden hast)."})
+            out.append({"kette": "r3", "name": KNAME["r3"], "text": "Hier stehen die Funde dieser Woche: " + " · ".join(bu) + " (Anfangsbuchstaben der Wörter, die du gefunden hast)."})
     return out
 
 

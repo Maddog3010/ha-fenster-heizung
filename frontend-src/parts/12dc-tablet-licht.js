@@ -3,7 +3,6 @@
      und Szenen (große Felder, 6 je Seite). Eine einzelne Lampe öffnet das Detailfenster. Lampen schalten geht immer,
      Lampen, Regeln und Szenen verknüpfen ändern nur am Handy oder Rechner. Die Seite nutzt die Daten und Aktionen des Licht-Addons. */
   _tm2LiOn() { return !!(this._liOn && this._liOn()); }
-  _tm2LiPlanOn() { try { const P = this._gpPlan && this._gpPlan(); return !!(P && !P.error && (P.items || []).some((i) => i.t === "r")); } catch (_) { return false; } }
   _tm2LiReady() { return this._tm2LiOn() && !!(this._liX && this._liX.d); }
   /* Das Addon zeichnet nur neu, wenn seine eigene Seite offen ist: hier gleich nach dem Laden nachziehen */
   _tm2LiWait() {
@@ -35,7 +34,7 @@
     const rs = this._tm2LiRooms();
     if (!rs.length) return `<div class="card empty tm2none">${ic("lamp", 44)}<div>${this._liMine() ? "Noch keine Lampen hinzugefügt." : "Keine Lampen gefunden."}</div><small>${this._liMine() ? "Im Licht-Modul am Handy oder Rechner fügst du Lampen hinzu." : "Lampen richtest du in Home Assistant unter Geräte und Dienste ein."}</small></div>`;
     const t = this._tm2Tab("li");
-    return t === "map" ? this._tm2LiMap(rs) : t === "scn" ? this._tm2LiScn() : this._tm2LiRooms2(rs);
+    return t === "scn" ? this._tm2LiScn() : this._tm2LiRooms2(rs);
   }
   _tm2LiStrip(rs) {
     const on = rs.flatMap((r) => r.lamps).filter((x) => x.on && !x.un), sc = this._tm2LiScenes().slice(0, 3);
@@ -71,14 +70,6 @@
     const on = this._tm2LiRooms().flatMap((r) => r.lamps).filter((x) => x.on && !x.un).length;
     return `<div class="tm2li">${`<div class="tm2listrip"><button class="btn2 tm2lis" data-act="lixalloff" ${on ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${S.length} ${S.length === 1 ? "Szene" : "Szenen"}</span></div>`}<div class="card tm2cc tm2lic" data-sw="liscn"><div class="tm2lisg" style="--c:${land ? 3 : 2};--r:2">${S.slice(p.from, p.to).map((s) => `<button class="tm2lisc" data-act="tm2liscn" data-k="${esc(s.e)}">${ic(s.i, 40)}<b>${esc(s.n)}</b><small>${esc(s.e.startsWith("scene.") ? "Szene" : "Skript")}</small></button>`).join("")}</div>${this._tm2Pager("liscn", p, "Szenen")}</div></div>`;
   }
-  /* Lichtkarte: dieselbe Zeichnung wie im Modul, in den freien Platz gesetzt. Ändern des Plans gehört in Modul 0 (Handy, Rechner). */
-  _tm2LiMap(rs) {
-    const longK = Object.fromEntries(this._liLong().map((x) => [x.r.k, x.ms]));
-    let html = "";
-    try { html = this._liPlanView(this._liRooms(), longK); } catch (e) { html = `<div class="card empty tm2none">${ic("alert", 44)}<div>Die Lichtkarte ließ sich nicht zeichnen.</div></div>`; }
-    if (!this._tm2LiPlanOn()) { this._tm2LiWait(); return `<div class="tm2li"><div class="card empty tm2none">${ic("home", 44)}<div>Noch kein Grundriss.</div><small>Den Grundriss zeichnest du einmal in Modul 0 · Haus &amp; Grundriss.</small></div></div>`; }
-    return `<div class="tm2li"><div class="tm2lipl">${html}</div></div>`;
-  }
   /* Raumfenster: alle Lampen des Raums, jede mit Schalter und Detail */
   _tm2LiRoomModal(m) {
     const r = this._liRooms().find((x) => x.k === m.k); if (!r) return "";
@@ -104,3 +95,4 @@
     if (m.type === "tm2s6wt") return this._wtEd ? `<div class="ov" data-act="waxtcancel"></div><div class="sheet wide tm2wted" role="dialog" aria-modal="true">${this._wtEditor()}</div>` : "";
     return "";
   }
+

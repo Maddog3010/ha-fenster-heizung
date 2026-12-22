@@ -57,7 +57,7 @@
     if (bd && !bd.querySelector(".mrsub")) {
       const cur = this._mdList().find((m) => m.id === this._mdActive()), tg = bd.querySelector(".tag");
       const s = document.createElement("small"); s.className = "mrsub";
-      s.textContent = [cur && !cur.start && (cur.n || cur.num0) ? "Modul " + cur.n : "", tg ? tg.textContent.trim() : ""].filter(Boolean).join(" · ");
+      s.textContent = [cur && !cur.start && (cur.n) ? "Modul " + cur.n : "", tg ? tg.textContent.trim() : ""].filter(Boolean).join(" · ");
       if (s.textContent) bd.appendChild(s);
     }
     /* Glocke und „⋯“ in die erste Zeile */

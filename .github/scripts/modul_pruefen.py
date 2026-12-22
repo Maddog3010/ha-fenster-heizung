@@ -42,7 +42,7 @@ PROTOKOLL = {"fh", "ww", "ev"}   # R13: diese Module schalten und müssen ihre E
 REGELN = {
     "R1": "Steckbrief", "R2": "Farbe", "R3": "Version", "R4": "Register", "R5": "Eigene Datei", "R6": "Namen",
     "R7": "Schablone", "R8": "Bilanz", "R9": "Leerzustand", "R10": "Einstellungen", "R11": "Symbole", "R12": "Test",
-    "R13": "Protokoll",
+    "R13": "Protokoll", "R14": "Raum-Karte",
 }
 
 
@@ -53,7 +53,7 @@ def _lies(p: pathlib.Path) -> str:
 def steckbriefe() -> dict[str, dict]:
     k = _lies(PARTS / "02-konstanten.js")
     out = {}
-    for m in re.finditer(r'\{ id: "(\w+)", n: (\d+), (?:num0: true, )?name: "([^"]+)", short: "([^"]+)", icon: "(\w+)", tag: "([^"]*)"', k):
+    for m in re.finditer(r'\{ id: "(\w+)", n: (\d+), name: "([^"]+)", short: "([^"]+)", icon: "(\w+)", tag: "([^"]*)"', k):
         out[m.group(1)] = {"n": int(m.group(2)), "name": m.group(3), "short": m.group(4), "icon": m.group(5), "tag": m.group(6)}
     return out
 
@@ -165,8 +165,8 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
             v.append((i, "R5", f"Teil-Datei {datei} fehlt"))
         else:
             kopf = q.lstrip().split("\n", 1)[0]
-            if not (kopf.startswith("/* ====") and re.search(rf"Modul {mods[i]['n']}\b", kopf)):
-                v.append((i, "R5", f"Kopfkommentar in {datei}: erste Zeile „/* ==== … Modul {mods[i]['n']} {r.get('titel', '')} …“"))
+            if not (kopf.startswith("/* ====") and (re.search(rf"Modul {mods[i]['n']}\b", kopf) if mods[i]["n"] else r.get("titel", "") in kopf)):
+                v.append((i, "R5", f"Kopfkommentar in {datei}: erste Zeile „/* ==== … {f"Modul {mods[i]['n']} " if mods[i]['n'] else ''}{r.get('titel', '')} …“"))
             andere = [j for j, s in reg.items() if j != i and s.get("datei") == datei and not s.get("ausnahme")]
             if andere:
                 v.append((i, "R5", f"{datei} gehört nicht allein zu diesem Modul (auch {', '.join(andere)})"))
@@ -220,6 +220,14 @@ def pruefen() -> tuple[list[tuple[str, str, str]], dict, dict]:
             fehlt = [n for n, m in (("Einträge mit protokoll(…)", "protokoll("), ("Gründe (gruende=…)", "gruende="), ("Rückwege (def wege)", "def wege(")) if m not in q]
             if fehlt:
                 v.append((i, "R13", f"{pr}: es fehlt {', '.join(fehlt)}"))
+    for i, r in reg.items():                                              # R14 Raum-Karte (N9): was ein Modul zu einem Raum sagt
+        if r.get("ausnahme") or r.get("addon"):
+            continue
+        ra = r.get("raum")
+        if ra is None:
+            v.append((i, "R14", 'raum: "<Datei mit raum.karte>" oder "nein" (Modul hat nichts je Raum) im Register eintragen'))
+        elif ra != "nein" and '"raum.karte"' not in _lies(ROOT / "custom_components" / "fenster_heizung" / ra):
+            v.append((i, "R14", f'{ra} bietet die Fähigkeit "raum.karte" nicht an'))
     aus = sorted(i for i, r in reg.items() if r.get("ausnahme"))
     if len(aus) > HOECHSTENS_AUSNAHMEN:
         v.append(("-", "R4", f"{len(aus)} Ausnahmen – höchstens {HOECHSTENS_AUSNAHMEN}; die Liste darf nur kürzer werden"))

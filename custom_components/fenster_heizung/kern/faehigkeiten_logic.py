@@ -103,6 +103,20 @@ class Register:
                 return Antwort(True, v, x.anbieter)
         return Antwort(False, fehler=letzter or "keine Antwort")
 
+    def alle(self, name: str, *args: Any, **kw: Any) -> list[Any]:
+        """Antworten aller aktiven Anbieter (z. B. `raum.karte`: jedes Modul liefert seine eigene). Leere und fehlerhafte fallen weg."""
+        out = []
+        for x in self._a.get(name, []):
+            if not x.aktiv():
+                continue
+            try:
+                v = x.fn(*args, **kw)
+            except Exception:  # noqa: BLE001 - ein Anbieter darf die anderen nie stören
+                continue
+            if v is not None:
+                out.append(v)
+        return out
+
     def pruefe(self, braucht: list[str]) -> dict[str, Any]:
         """Prüft eine „braucht“-Liste: fehlende Pflicht-Fähigkeiten und fehlende optionale."""
         fehlt: list[str] = []

@@ -4,6 +4,16 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N9 – Räume (2027.1.1n4)
+- `kern/raeume_logic.py` (rein) und `kern/raeume.py` führen eine Raumliste für alle Module: Name, Etage, Bereich, Größe, Richtung, Eintrag in Modul 1 und von Hand zugeordnete Geräte. Reihenfolge der Zuordnung: von Hand, Modul 1, Bereich in Home Assistant.
+- Umzug einmal beim ersten Start aus Modul 1 und dem Plan (`fenster_heizung_grundriss`, davor `…_sicherheit_plan`). Der Plan liegt danach als JSON und SVG in `strom_waerme_sicherung/`. Unklares wird gefragt, bis dahin gilt die sichere Annahme (zwei Räume bleiben zwei).
+- Regel R14: Module bieten über `raum.karte` ihre Karte für die Raum-Seite an (1, 4, 11, 15, 18 und Luftentfeuchter).
+- `gr_ent.py` → `raum_sensoren.py`, `gr_belegung.py` → `raum_belegung.py`. Kennungen der Sensoren bleiben (`raum_<id>_<art>`).
+- Weg: `grundriss.py`, `gr_bg.py`, `gr_pack.py`, `grundriss-card.js`, alle `12m*-grundriss*.js`, Plan-Teile von Modul 11 und die fünf Max-Addons. panel.js rund 52 KB kleiner.
+- Löschen schaltet den Eintrag in Modul 1 nur ab (30 Tage), vorher gibt der Raum seine Thermostate frei.
+- Modul 9 nennt bei Sturm und Starkregen die Räume, deren Fenster zum Wind zeigen.
+- Tests: `test_next2_raeume.py` (Logik, Browser), `tests/ha/test_raeume_echt.py` (Umzug, Löschen, Zurückholen, Rechte im echten Home Assistant).
+
 ### N13a+ – Haus nach Wetter, neues Logo (2027.1.1n4)
 - 24 Bilder `img/glas/w-<art>-<tag|nacht>[-ohne].webp` (zusammen 381 KB, geladen wird je eins). `_glasWetter()` bestimmt die Art aus Wetterquelle, Böen ab 50 km/h, Warnungen aus Modul 9 und liegendem Schnee (sechs Stunden bis 1 °C).
 - Regen, Flocken, Blätter und Blitz sind Kacheln in `03zz-stile-glas.js`, bewegt nur per `transform`. Still bei „Ruhig“, dichtem Glas und reduzierter Bewegung.

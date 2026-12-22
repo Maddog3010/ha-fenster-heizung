@@ -47,7 +47,7 @@
     if (m === "ev") { this._wbD = { snap, ts: t }; if (this._wbFcD && this._wbFcLoad) this._wbFcLoad(true); }
     else if (m === "mu") this._muD = { d: snap, ts: t };
     else if (m === "wx") { this._wxsD = { d: snap, ts: t }; if (this._hsPoll) this._hsPoll(); }
-    else if (m === "sf") { this._sfxD = { d: snap, ts: t }; if (this._grDirty) this._grDirty(); }
+    else if (m === "sf") { this._sfxD = { d: snap, ts: t }; }
     else if (m === "dt") { this._tfD = { d: snap, ts: t }; if (this._tfRedraw) this._tfRedraw(); }
     else if (m === "sp") this._spD = { d: snap, ts: t };
   }

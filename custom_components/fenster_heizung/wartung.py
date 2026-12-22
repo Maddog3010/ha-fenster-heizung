@@ -455,6 +455,7 @@ class WartungManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("wartung.termine", "wartung", self.kern_termine, bedingung=bed)
             r.anbieten("wartung.zusammenfassung", "wartung", self.kern_zusammenfassung, bedingung=bed)
+            r.anbieten("raum.karte", "wartung", self.raum_karte, rang=10)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Wartung: Kern-Anmeldung fehlgeschlagen", exc_info=True)
 
@@ -469,6 +470,17 @@ class WartungManager:
             out.append({"id": t["id"], "name": t["name"], "ampel": s["st"], "faellig": s["due"], "tage": s["days"]})
         out.sort(key=lambda x: x["tage"])
         return out or None
+
+    def raum_karte(self, raum: dict[str, Any], _ents: list[str]) -> dict[str, Any] | None:
+        """Karte „Wartung“ auf der Raum-Seite: Termine, deren Raum so heißt."""
+        z = []
+        for t in self.tasks:
+            s = status(t, self._today())
+            if s["st"] in ("off", "new") or t["area"].strip().lower() != raum["name"].lower():
+                continue
+            n = s["days"]
+            z.append({"s": "wrench", "t": t["name"], "u": "überfällig" if n < 0 else "heute fällig" if n == 0 else f"in {n} {'Tag' if n == 1 else 'Tagen'}", "w": "", "art": {"over": "schlecht", "due": "warnung", "soon": "warnung"}.get(s["st"], "")})
+        return {"modul": "wa", "titel": "Wartung", "symbol": "wrench", "zeilen": z} if z else None
 
     def kern_zusammenfassung(self) -> dict[str, Any] | None:
         """Zählung der Ampel (ok, soon, due, over, off, new), Anzahl, nächster Termin und Erledigungen im Jahr; None ohne Termine."""

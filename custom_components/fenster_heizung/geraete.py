@@ -442,8 +442,22 @@ class GeraeteManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("geraete.uebersicht", "geraete", self.kern_uebersicht, bedingung=bed)
             r.anbieten("geraete.laufend", "geraete", self.kern_laufend, bedingung=bed)
+            r.anbieten("raum.karte", "geraete", self.raum_karte, rang=40)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Geräte: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def raum_karte(self, _raum: dict[str, Any], ents: list[str]) -> dict[str, Any] | None:
+        """Karte „Geräte“ auf der Raum-Seite (next2 N9, Regel R14)."""
+        if not self.active():
+            return None
+        im = {d["id"] for d in self._cfg()["devices"] if d.get("ent") in ents}
+        z = []
+        for g in self.kern_uebersicht() or []:
+            if g["id"] in im:
+                h = g["heute"] or {}
+                z.append({"s": "plug", "typ": g["typ"], "t": g["name"], "u": f"läuft mit {g['watt']} W" if g["laeuft"] else f"heute {h.get('kwh', 0):.1f} kWh".replace(".", ",") if h.get("kwh") else "heute nicht gelaufen",
+                          "w": f"{h.get('cost', 0):.2f} €".replace(".", ",") if h.get("cost") else "", "art": "gut" if g["laeuft"] else ""})
+        return {"modul": "gs", "titel": "Geräte", "symbol": "plug", "zeilen": z} if z else None
 
     def kern_uebersicht(self) -> list[dict[str, Any]] | None:
         """Alle Geräte mit Name, Typ, Lauf-Status, Leistung in W (Solar, Akku, Netz zusammen), Tagessumme {kwh, cost, saved, runs} und bestem Start (Zeit, Sonnenanteil in %); None, wenn das Modul aus ist oder keine Geräte hat."""

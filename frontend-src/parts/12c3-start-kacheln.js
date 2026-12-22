@@ -74,7 +74,7 @@
       const x = B[0], same = B.filter((b) => b.days === x.days); K.v = x.days === 0 ? "Heute" : x.days === 1 ? "Morgen" : `${x.days}`; K.u = x.days > 1 ? "Tage" : ""; K.tx = x.days <= 1;
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
-    if (m.id === "gr" && this._grStartK) return this._grStartK(K, off);
+    if (m.id === "ra") { const D = this._raStand(); if (!D || !D.raeume.length) return off("Noch keine Räume"); const o = D.raeume.filter((r) => r.w && r.w.offen && r.w.offen.length).length; K.v = String(D.raeume.length); K.u = D.raeume.length === 1 ? "Raum" : "Räume"; K.l1 = o ? `Fenster offen in ${o}` : "alle Fenster zu"; K.l2 = D.note != null ? `Haus-Note ${num(D.note, 1)}` : ""; K.z = o ? "info" : "ok"; return K; }
     if (m.id === "li") {
       if (!this._liOn()) return off("Aus"); const L = this._liLamps().filter((x) => !x.un), n = L.filter((x) => x.on).length; if (!L.length) return off("Keine Lampen");
       K.v = String(n); K.u = "an"; K.p = n / L.length; K.l1 = n ? `von ${L.length} Lampen` : "alles aus"; K.z = n ? "act" : "ok"; K.o.on = n > 0; return K;
@@ -122,7 +122,7 @@
   _hzTile2(m) {
     const K = this._hzK(m), sz = this._hzKs(), hd = K.hd || this._hzHdFor(m), z = K.z;
     const pic = K.pic || (hd ? this._gx(hd, sz === "s" ? 26 : 32, { ...(this._hzTileO ? {} : {}), ...K.o }) : ic(m.icon, 20));
-    const sub = m.addon ? "Addon" : m.n || m.num0 ? `Modul ${m.n}` : "", stg = modSt(m) && modSt(m) !== "stabil" && STG[modSt(m)] ? `<em class="hzkst" title="${STG[modSt(m)].t}">${({ dev: "Entwicklung", vorab: "Vorab" })[modSt(m)] || STG[modSt(m)].t}</em>` : m.addon ? `<em class="hzkst">Addon</em>` : "";
+    const sub = m.addon ? "Addon" : m.n ? `Modul ${m.n}` : "", stg = modSt(m) && modSt(m) !== "stabil" && STG[modSt(m)] ? `<em class="hzkst" title="${STG[modSt(m)].t}">${({ dev: "Entwicklung", vorab: "Vorab" })[modSt(m)] || STG[modSt(m)].t}</em>` : m.addon ? `<em class="hzkst">Addon</em>` : "";
     let gr = "";
     if (sz !== "s" && z !== "off") {
       const hv = K.ent && (sz === "l" || K.p == null) ? this._hzHist(K.ent) : null;

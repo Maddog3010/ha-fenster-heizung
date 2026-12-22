@@ -19,6 +19,8 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.fenster_heizung.addon_api import AddonError, SWAddon
 
+from custom_components.fenster_heizung.kern.raeume import raum_liste
+
 from . import logic as L
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,7 +181,7 @@ class Addon(SWAddon):
             return "area", om
         segs = await self._segments(ent)
         if segs:
-            m = L.match_areas(segs, self.core.areas())
+            m = L.match_areas(segs, raum_liste(self.hass, self.core.areas()))
             out: dict[str, list[str]] = {}
             for seg, aid in m.items():
                 out.setdefault(aid, []).append(seg)
@@ -233,7 +235,7 @@ class Addon(SWAddon):
         for e in self._dev(rob)["room"]:
             s = self.hass.states.get(e)
             if s and s.state not in ("unknown", "unavailable", ""):
-                aid = L.match_areas({"x": s.state}, self.core.areas()).get("x")
+                aid = L.match_areas({"x": s.state}, raum_liste(self.hass, self.core.areas())).get("x")
                 if aid and aid not in run["visited"]:
                     run["visited"].append(aid)
                     self._save()
@@ -281,7 +283,7 @@ class Addon(SWAddon):
         return n or (s.attributes.get("friendly_name") if s else "") or ent
 
     def _aname(self, aid: str) -> str:
-        return next((a["name"] for a in self.core.areas() if a["id"] == aid), aid)
+        return next((a["name"] for a in raum_liste(self.hass, self.core.areas()) if a["id"] == aid), aid)
 
     def _err_txt(self, ent: str) -> str:
         for e in self._dev(ent)["err"]:
@@ -329,7 +331,7 @@ class Addon(SWAddon):
         info = self.core.device_info(ent)
         return {
             "ent": ent, "name": self._name(ent), "state": st, "st_txt": L.STATE_TXT.get(st, st), "battery": bat,
-            "room": L.match_areas({"x": room}, self.core.areas()).get("x", "") if room else "", "room_txt": room,
+            "room": L.match_areas({"x": room}, raum_liste(self.hass, self.core.areas())).get("x", "") if room else "", "room_txt": room,
             "err": self._err_txt(ent) if st == "error" else "", "fan": a.get("fan_speed") or "", "floor": (self.cfg["robots"].get(ent) or {}).get("floor", ""),
             "m2": self._num(dv["m2"][0]) if dv["m2"] else None, "min": self._num(dv["time"][0]) if dv["time"] else None,
             "maps": maps, "parts": parts, "areas": areas, "amap": kind, "mapped": list(amap), "segs": await self._segments(ent) if kind == "seg" else {},
@@ -340,7 +342,7 @@ class Addon(SWAddon):
     async def snapshot(self) -> dict[str, Any]:
         now = time.time()
         robots = [await self._robot(e) for e in self._robots()]
-        all_areas = self.core.areas()
+        all_areas = raum_liste(self.hass, self.core.areas())
         served: dict[str, list[str]] = {}
         for r in robots:
             for aid in r["areas"]:

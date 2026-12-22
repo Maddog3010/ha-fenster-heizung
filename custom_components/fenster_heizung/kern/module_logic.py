@@ -11,7 +11,6 @@ FREI, SPONSOR, MAX = "frei", "sponsor", "max"
 
 # Kurzzeichen -> (Nummer, Name, nötige Stufe). Kurzzeichen wie in der Oberfläche und in modules["on"].
 KATALOG: dict[str, tuple[int, str, str]] = {
-    "gr": (0, "Haus & Grundriss", FREI),
     "fh": (1, "Fenster & Heizung", FREI),
     "ww": (2, "Warmwasser & Zirkulation", FREI),
     "en": (3, "Energie-Übersicht", FREI),

@@ -113,5 +113,9 @@
     if (a === "tm2cspin") { (this._tm2CsPn || (this._tm2CsPn = {}))[`${b.dataset.m}.${b.dataset.s}`] = +b.dataset.i; this._render(); return true; }
     return false;
   }
-  /* ---------- Modul 0 · Haus & Grundriss: die Wärmekarte, ohne Scrollen ---------- */
-  _tm2Gr() { this._grTv = true; try { return `<div class="tm2gr">${this._grPage()}</div>`; } finally { this._grTv = false; } }
+  /* ---------- Räume (next2 N9): bis zu acht Raumkacheln je Seite, ohne Scrollen ---------- */
+  _tm2Ra() {
+    const D = this._raStand(); if (!D || !D.raeume.length) return this._tm2None("flat", D ? "Noch keine Räume." : "Räume werden geladen …");
+    const L = [...D.raeume].sort((a, b) => !!(b.w && b.w.alarm) - !!(a.w && a.w.alarm)), per = this._tm2Land() ? 8 : 6, p = this._tm2Page("ra", L.length, per);
+    return `<div class="tm2ra" data-sw="ra"><div class="rag tm2rag">${L.slice(p.from, p.to).map((r) => this._raKachel(r)).join("")}</div>${this._tm2Pager("ra", p, "")}</div>`;
+  }

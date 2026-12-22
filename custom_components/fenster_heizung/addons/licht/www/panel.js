@@ -2,19 +2,9 @@
    v0.2 Build 2 (Technik): Einschaltzeiten und Brennstunden kommen aus dem Python-Teil (api.call("licht", "get")), damit „an seit“
    einen Neustart von Home Assistant übersteht. Räume schalten über eine passende Lichtgruppe (alle Lampen gleichzeitig),
    Lichtfarbe wird aus Kelvin, hs, xy und rgb gelesen, die Mischfarbe eines Raums nach Helligkeit gewichtet.
-   v0.8 Build 8: Reiter „Regeln“ – Bewegung → Licht, Alle weg → Alle aus, Alarm (Modul 11) → Licht an, Abends → Licht an. Laufen im
-   Python-Teil, Vorschläge aus Bewegungsmeldern und Räumen, Pause für alle, Protokoll „Zuletzt“.
-   v0.7 Build 7: Mini-Grundriss im Lampen-Fenster – Platz per Tipp setzen, Etage wechseln, „Raum übernehmen“, „Aus dem Plan nehmen“.
-   Gespeichert wird zusammen mit der Lampe in Modul 0 (gr_set plan); die Art wandert mit in den Plan.
-   v0.6 Build 6 (Konzept „Lampen selbst verwalten“): Reiter „Lampen“ mit „Meine Lampen“ – nur hinzugefügte Lampen (auch Gruppen), eigener
-   Name, Raum aus den Räumen von Modul 0 bzw. Bereichen, Art, „bei Alle aus“, Testen (Blinken), letzter Fehler an der Lampe, Umstiegs-Frage
-   und Hinweis auf neue Lampen. Mit „Meine Lampen“ entfällt der Raum aus der Position im Plan.
-   v0.5 Build 5 (Grundriss II, Konzept Teil B3, B4, B6, B7): Lampen als eigenes Element „Lampe“ im Baukasten von Modul 11 (Typ „l“).
-   Platzierte Lampen leuchten an ihrem Platz, Lampen ohne Bereich bekommen den Raum aus ihrer Position, Plakette „offline“,
-   „… Lampen nicht im Plan“ springt in den Baukasten. Die Methoden _liLampHex, _liRoomOfLamp und _liFreeLampAt nutzt der Baukasten.
-   v0.4 Build 4 (Grundriss I, Konzept Teil B1, B2, B5): dritte Ansicht „Grundriss“ als Lichtkarte aus dem Baukasten von Modul 11 –
-   Räume leuchten in der Mischfarbe ihrer Lampen, Fläche antippen schaltet den Raum, Lampenpunkt antippen schaltet die Lampe,
-   lang drücken öffnet das Detail. Zuordnung Fläche → Bereich automatisch über den Namen oder von Hand (pmap im Addon-Speicher).
+   next2 N9: Räume kommen aus der gemeinsamen Raumliste (12ci-n2-raeume.js); die Lichtkarte im Grundriss gibt es nicht mehr.
+   v0.8 Build 8: Reiter „Regeln“ – Bewegung → Licht, Alle weg → Alle aus, Alarm (Modul 11) → Licht an, Abends → Licht an.
+   v0.6 Build 6: „Meine Lampen“ – nur hinzugefügte Lampen (auch Gruppen), eigener Name, Raum, Art, Testen (Blinken).
    v0.3 Build 3 (Neue Optik, Konzept Teil A): Haus-Szene im Banner, Kacheln 2.0, Szenenleiste, Raumkarten 2.0 mit Lichtschein
    in echter Farbe, Liste kompakt, Lampen-Detail mit Ring, Weißton-Leiste und markierter Farbe. „Optik wie bisher“ zeigt die Seite
    von Build 1. Der Kern hängt die Methoden der Klasse unten an das Panel. Szenen und Räume stehen weiter im Layout (layout.li). */
@@ -102,7 +92,7 @@ export default (api) => {
 .l3pv{border-radius:14px;overflow:hidden;background:color-mix(in srgb,#020617 55%,var(--card,#111a2b))}.l3pv svg{display:block;width:100%;height:auto;max-height:68vh}
 .l3pv text{font-family:inherit}.l3pn{fill:var(--primary-text-color);font-weight:700}.l3pt{fill:#fff;font-weight:750}.l3pt.off{fill:var(--mut);font-weight:600}.l3pz{fill:var(--mut)}
 .l3pbase{fill:color-mix(in srgb,var(--card,#111a2b) 88%,#000)}.l3pbase.un{fill:color-mix(in srgb,var(--card,#111a2b) 70%,transparent)}.l3pbase.dim{fill:color-mix(in srgb,var(--card,#111a2b) 60%,transparent)}
-.l3pr.ok{cursor:pointer}.l3pr.ok:hover .l3pbase{fill:color-mix(in srgb,var(--card,#111a2b) 75%,#fff)}.l3pr[data-act="lixpmap"]{cursor:pointer}
+.l3pr.ok{cursor:pointer}.l3pr.ok:hover .l3pbase{fill:color-mix(in srgb,var(--card,#111a2b) 75%,#fff)}
 .l3pglow{transition:opacity .6s,fill .6s}.l3pw{stroke:color-mix(in srgb,var(--primary-text-color) 55%,transparent);stroke-width:5;stroke-linecap:round}
 .l3pd rect{fill:color-mix(in srgb,#020617 55%,var(--card,#111a2b))}
 .l3pl{cursor:pointer}.l3pl.un{cursor:default}.l3pl:hover circle:last-child{stroke:#fff}
@@ -161,34 +151,35 @@ export default (api) => {
     }
     return S.d || { on: {}, today: {}, week: [], groups: {}, prefs: { view: "rooms", optik: "neu" }, areas: [], floors: {}, lamps: [], mode: "", ignored: [], errs: {} };
   }
-  _liPrefs() { try { if (this._gpPlan && this._mdActive && this._mdActive() === "li") this._liPlan(); } catch (_) {} return this._liD().prefs || { view: "rooms", optik: "neu" }; }
+  _liPrefs() { return this._liD().prefs || { view: "rooms", optik: "neu" }; }
   _liNew() { return this._liPrefs().optik !== "alt"; }
+  /* Schlüssel eines Raums: sein Bereich, sonst seine ID (wie kern/raeume.py, schluessel) */
   _liAreaOf(eid) {
+    const A = this._raIndex && this._raIndex(eid); if (A) return A;
     const H = this._hass, en = (H.entities || {})[eid]; if (!en) return "";
     if (en.area_id) return en.area_id;
     const dv = en.device_id && (H.devices || {})[en.device_id]; return (dv && dv.area_id) || "";
   }
-  _liAreaName(a) { if (!a) return "Ohne Raum"; const x = (this._hass.areas || {})[a]; return (x && x.name) || a; }
+  _liAreaName(a) { if (!a) return "Ohne Raum"; const n = this._raName && this._raName(a); if (n) return n; const x = (this._hass.areas || {})[a]; return (x && x.name) || a; }
   /* Alle einzelnen Lampen. Lichtgruppen (mit entity_id-Liste) werden ausgelassen, sonst zählt jede Lampe doppelt.
      „an seit“ kommt ab Build 2 aus dem Python-Teil (übersteht einen Neustart), sonst wie bisher aus last_changed. */
   _liMine() { return this._liD().mode === "mine"; }
   _liCfg() { const D = this._liD(); return Object.fromEntries((D.lamps || []).map((x) => [x.e, x])); }
   _liLamps() {
-    const st = this._hass.states, now = Date.now(), D = this._liD(), ON = D.on || {}, TD = D.today || {}, PL = this._liPlaced(), mine = this._liMine(), C = this._liCfg(), ER = D.errs || {};
+    const st = this._hass.states, now = Date.now(), D = this._liD(), ON = D.on || {}, TD = D.today || {}, mine = this._liMine(), C = this._liCfg(), ER = D.errs || {};
     const ids = mine ? (D.lamps || []).map((x) => x.e).filter((e) => st[e]) : Object.keys(st).filter((e) => e.startsWith("light.") && !Array.isArray((st[e].attributes || {}).entity_id));
     return ids.map((e) => {
       const s = st[e], a = s.attributes || {}, modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [], un = s.state === "unavailable" || s.state === "unknown";
       const dim = modes.some((m) => m !== "onoff"), ct = modes.includes("color_temp"), col = modes.some((m) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(m));
-      const on = s.state === "on", t = ON[e] ? ON[e] * 1000 : new Date(s.last_changed).getTime(), pe = PL[e];
-      let area = this._liAreaOf(e), pos = false; const c = C[e];
+      const on = s.state === "on", t = ON[e] ? ON[e] * 1000 : new Date(s.last_changed).getTime();
+      let area = this._liAreaOf(e); const c = C[e];
       if (mine && c && c.room) area = c.room;   /* Meine Lampen: Raum von dir hat Vorrang */
-      else if (!mine && !area && pe && pe.room) { const pa = this._liPArea(pe.room); if (pa) { area = pa; pos = true; } }   /* B4 (nur ohne „Meine Lampen“): Raum aus der Position */
-      return { pe: pe || null, pos, cfg: c || null, err: ER[e] || null, grp: Array.isArray(a.entity_id), haName: a.friendly_name || e, id: e, name: (c && c.n) || a.friendly_name || e, on, un, dim, ct, col, br: a.brightness != null ? Math.round(Number(a.brightness) / 2.55) : (on ? 100 : 0), kel: a.color_temp_kelvin || null, kmin: a.min_color_temp_kelvin || 2000, kmax: a.max_color_temp_kelvin || 6500, since: isFinite(t) ? Math.max(0, now - t) : 0, area, rgb: lampRgb(a), mode: a.color_mode || "", today: TD[e] || 0 };
+      return { cfg: c || null, err: ER[e] || null, grp: Array.isArray(a.entity_id), haName: a.friendly_name || e, id: e, name: (c && c.n) || a.friendly_name || e, on, un, dim, ct, col, br: a.brightness != null ? Math.round(Number(a.brightness) / 2.55) : (on ? 100 : 0), kel: a.color_temp_kelvin || null, kmin: a.min_color_temp_kelvin || 2000, kmax: a.max_color_temp_kelvin || 6500, since: isFinite(t) ? Math.max(0, now - t) : 0, area, rgb: lampRgb(a), mode: a.color_mode || "", today: TD[e] || 0 };
     });
   }
   _liRooms() {
     const L = this._liLay(), by = {}, AR = this._hass.areas || {};
-    this._liLamps().forEach((x) => { const k = x.area || "_"; (by[k] = by[k] || { k, name: this._liAreaName(x.area), lamps: [], floor: (AR[x.area] && AR[x.area].floor_id) || "" }).lamps.push(x); });
+    this._liLamps().forEach((x) => { const k = x.area || "_"; (by[k] = by[k] || { k, name: this._liAreaName(x.area), lamps: [], floor: ((this._raZu && this._raZu(x.area)) || {}).etage || (AR[x.area] && AR[x.area].floor_id) || "" }).lamps.push(x); });
     const all = Object.values(by).sort((a, b) => (a.k === "_") - (b.k === "_") || a.name.localeCompare(b.name, "de"));
     all.forEach((r) => {
       r.lamps.sort((a, b) => a.name.localeCompare(b.name, "de")); r.on = r.lamps.filter((x) => x.on); r.dim = r.lamps.filter((x) => x.dim && !x.un); r.hid = L.hidden.includes(r.k);
@@ -277,9 +268,9 @@ export default (api) => {
     if (this._s2On && this._s2On() && this._s2Modkopf) {   /* Next: neuer Stil */
       const kz = lamps.length ? [this._s2Kz("Lampen an", String(on.length), `von ${lamps.length}`, "jetzt", null, ""), this._s2Kz("Räume", String(roomsOn), `von ${shown.length}`, "mit Licht", null, ""), this._s2Kz("Heute", fmtH(todayS), "Std.", "Licht gelaufen", null, "")] : [];
       const vb = (k, t, i) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`;
-      return `<style>${CSS}</style>` + this._s2Modkopf("Licht & Lampen", [sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · "), this._s2Chip(!lamps.length ? "Keine Lampen" : on.length ? `${on.length} an` : "Alles aus", on.length ? "ok" : "mut"), kz, `<div class="s2acts l3hv">${vb("rooms", "Räume", "grid")}${vb("list", "Liste", "list")}${vb("plan", "Grundriss", "home")}</div>`, `<div class="s2big sm"><b>${esc(big)}</b></div>`, "li");
+      return `<style>${CSS}</style>` + this._s2Modkopf("Licht & Lampen", [sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · "), this._s2Chip(!lamps.length ? "Keine Lampen" : on.length ? `${on.length} an` : "Alles aus", on.length ? "ok" : "mut"), kz, `<div class="s2acts l3hv">${vb("rooms", "Räume", "grid")}${vb("list", "Liste", "list")}</div>`, `<div class="s2big sm"><b>${esc(big)}</b></div>`, "li");
     }
-    return `<style>${CSS}</style><div class="l3hero ${this._liNight() ? "" : "day"}">${this._liHouse(rooms)}<div class="l3ht"><div class="l3hk">Modul 18 · Licht &amp; Lampen</div><div class="l3hb">${esc(big)}</div><div class="l3hsub">${esc(sub)}</div><div class="l3hv">${v("rooms", "Räume", "grid")}${v("list", "Liste", "list")}${v("plan", "Grundriss", "home")}</div></div></div>`;
+    return `<style>${CSS}</style><div class="l3hero ${this._liNight() ? "" : "day"}">${this._liHouse(rooms)}<div class="l3ht"><div class="l3hk">Modul 18 · Licht &amp; Lampen</div><div class="l3hb">${esc(big)}</div><div class="l3hsub">${esc(sub)}</div><div class="l3hv">${v("rooms", "Räume", "grid")}${v("list", "Liste", "list")}</div></div></div>`;
   }
   _liTiles(shown, lamps, on, long) {
     const D = this._liD(), td = Object.values(D.today || {}).reduce((a, v) => a + v, 0), wk = (D.week || []).map((x) => x.h), mx = Math.max(0.1, ...wk);
@@ -323,7 +314,7 @@ export default (api) => {
     const note = [mul ? `${ic("trash", 14)} Müll-Licht (Modul 17): ${esc(this._wzName(mul))} · ${this._hass.states[mul] && this._hass.states[mul].state === "on" ? "an" : "aus"}` : "", unlinked && adm ? `${ic("link", 14)} ${unlinked} Szenenknopf${unlinked === 1 ? "" : "e"} noch nicht verknüpft – Antippen öffnet die Einstellungen` : ""].filter(Boolean);
     if (this._liTab === "lampen") return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liLampTab()}</div>`;
     if (this._liTab === "regeln") return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liRulesTab()}</div>`;
-    const vw = this._liPrefs().view, body = vw === "plan" ? this._liPlanView(rooms, longK) : vw === "list" ? this._liList(shown) : `<div class="l3grid">${shown.map((r) => this._liRoomCard(r, longK)).join("") || `<div class="card empty">Alle Räume sind ausgeblendet. Einblenden kannst du sie in den Einstellungen.</div>`}</div>`;
+    const vw = this._liPrefs().view, body = vw === "list" ? this._liList(shown) : `<div class="l3grid">${shown.map((r) => this._liRoomCard(r, longK)).join("") || `<div class="card empty">Alle Räume sind ausgeblendet. Einblenden kannst du sie in den Einstellungen.</div>`}</div>`;
     return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liUmstieg(true)}${this._liTiles(shown, lamps, on, long)}${this._liScenes(on)}${note.length ? `<div class="mut sm" style="margin:-6px 0 12px;display:flex;flex-direction:column;gap:4px">${note.map((t) => `<span style="display:inline-flex;gap:6px;align-items:center">${t}</span>`).join("")}</div>` : ""}${body}</div>`;
   }
   /* ================= Reiter „Lampen“ (Build 6) ================= */
@@ -346,7 +337,7 @@ export default (api) => {
     if (small) return `<div class="l3new">${ic("lamp", 16)}<span style="flex:1">Neu: Lampen selbst verwalten – eigene Namen, Räume und nur die Lampen, die du willst.</span><button class="btn2 pri" data-act="lixtab" data-k="lampen">Ansehen</button></div>`;
     return `<div class="l3um"><b>Lampen selbst verwalten?</b><span class="mut sm">Bisher zeigt Modul 18 automatisch alle ${n} Lampen aus Home Assistant. Mit „Meine Lampen“ bestimmst du selbst, welche Lampen das Modul kennt, wie sie heißen und in welchem Raum sie stehen. Neue Lampen erscheinen dann nur als Hinweis.</span>
       <div class="gbtns"><button class="btn2 pri" data-act="lixmig" data-k="all">Alle ${n} übernehmen</button><button class="btn2" data-act="lixmig" data-k="pick">Selbst auswählen</button><button class="btn2" data-act="lixmig" data-k="later">Später</button></div>
-      <div class="mut sm" style="margin-top:8px">„Alle übernehmen“ nimmt Namen und Bereiche aus Home Assistant. Lampen ohne Bereich bekommen einmalig den Raum aus ihrer Position im Grundriss. Danach änderst du alles je Lampe.</div></div>`;
+      <div class="mut sm" style="margin-top:8px">„Alle übernehmen“ nimmt Namen und Bereiche aus Home Assistant. Danach änderst du alles je Lampe.</div></div>`;
   }
   _liLampTab() {
     const D = this._liD(), adm = this._admin(), mine = this._liMine(), st = this._hass.states;
@@ -355,27 +346,27 @@ export default (api) => {
     if (!mine) return `<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Lampen werden automatisch gezeigt</div>Modul 18 zeigt gerade alle Lampen aus Home Assistant.${adm ? ` Mit „Meine Lampen“ verwaltest du sie selbst.<div style="margin-top:12px"><button class="btn2 pri" data-act="lixmig" data-k="pick">${ic("plus", 16)} Meine Lampen einrichten</button></div>` : ""}</div>`;
     const lamps = this._liLamps(), byR = {};
     lamps.forEach((x) => { const k = x.area || "_"; (byR[k] = byR[k] || []).push(x); });
-    const P = this._grRaw ? this._grRaw() : null, fls = Object.fromEntries(((P && P.floors) || []).map((f) => [f.id, f.n])), AR = this._hass.areas || {};
-    const nw = this._liNewLamps(), noPl = lamps.filter((x) => !x.pe).length, nErr = lamps.filter((x) => x.err).length, rooms = Object.keys(byR).filter((k) => k !== "_").length;
+    const AR = this._hass.areas || {};
+    const nw = this._liNewLamps(), nErr = lamps.filter((x) => x.err).length, rooms = Object.keys(byR).filter((k) => k !== "_").length;
     const KN = { decke: "Decke", steh: "Steh", spot: "Spot", streifen: "Streifen", aussen: "Außen", tisch: "Tisch" };
     const row = (x) => `<button class="l3lr ${x.on ? "on" : ""} ${x.err ? "er" : ""}" style="--c:${hex(x.rgb)}" ${adm ? `data-act="lixedit" data-k="${esc(x.id)}"` : `data-act="lixdet" data-k="${esc(x.id)}"`}><span class="dot"></span>
       <span class="nm"><b>${esc(x.name)}${x.grp ? ` <span class="l3tag">Gruppe</span>` : ""}</b>${x.err ? `<small class="e">Letzter Befehl abgelehnt: „${esc(String(x.err.msg).slice(0, 90))}“</small>` : `<small>${esc(x.id)}${x.cfg && x.cfg.n ? " · Name von dir" : ""}${x.cfg && x.cfg.room ? " · Raum von dir" : ""}</small>`}</span>
-      <span class="l3tag hm">${KN[(x.cfg && x.cfg.k) || "decke"]}</span>${x.pe ? `<span class="l3tag ok hm">✓ im Plan</span>` : `<span class="l3tag w hm">Platz fehlt</span>`}<span class="mut sm">${x.un ? "offline" : x.on ? (x.dim ? x.br + " %" : "an") : "aus"}</span><span class="mut">›</span></button>`;
+      <span class="l3tag hm">${KN[(x.cfg && x.cfg.k) || "decke"]}</span><span class="mut sm">${x.un ? "offline" : x.on ? (x.dim ? x.br + " %" : "an") : "aus"}</span><span class="mut">›</span></button>`;
     const groups = Object.keys(byR).sort((a, b) => (a === "_") - (b === "_") || this._liAreaName(a).localeCompare(this._liAreaName(b), "de")).map((k) => {
-      const fl = AR[k] && AR[k].floor_id, fn = fl && (this._liD().floors || {})[fl];
+      const ra = this._raZu && this._raZu(k), fl = AR[k] && AR[k].floor_id, fn = (ra && this._raEtage(ra.etage)) || (fl && (this._liD().floors || {})[fl]);
       return `<div class="l3lg">${esc(k === "_" ? "Ohne Raum – Raum wählen" : this._liAreaName(k))}${fn ? ` · ${esc(fn)}` : ""}</div>${byR[k].map(row).join("")}`;
     }).join("");
-    void fls; void st;
+    void st;
     return `${nw.length && adm ? `<div class="l3new">${ic("info", 16)}<span style="flex:1">${nw.length === 1 ? `Neue Lampe in Home Assistant: <b>${esc(this._wzName(nw[0]))}</b>` : `${nw.length} neue Lampen in Home Assistant`}</span><button class="btn2 pri" data-act="lixadd" data-k="new">Hinzufügen</button><button class="btn2" data-act="lixign">Ausblenden</button></div>` : ""}
-      <div class="l3lt"><div class="l3lth"><div class="t"><b>Meine Lampen</b><small>${lamps.length} ${lamps.length === 1 ? "Lampe" : "Lampen"} in ${rooms} ${rooms === 1 ? "Raum" : "Räumen"}${noPl ? ` · ${noPl} ohne Platz im Plan` : ""}${nErr ? ` · ${nErr} mit Fehler` : ""}</small></div>
-      ${adm && noPl && (this._grEdit || (this._mdList && this._mdList().some((m) => m.id === "sf"))) ? `<button class="btn2" data-act="lixplace">${ic("home", 15)} Im Plan platzieren</button>` : ""}${adm ? `<button class="btn2 pri" data-act="lixadd">${ic("plus", 15)} Lampe hinzufügen</button>` : ""}</div>
+      <div class="l3lt"><div class="l3lth"><div class="t"><b>Meine Lampen</b><small>${lamps.length} ${lamps.length === 1 ? "Lampe" : "Lampen"} in ${rooms} ${rooms === 1 ? "Raum" : "Räumen"}${nErr ? ` · ${nErr} mit Fehler` : ""}</small></div>
+      ${adm ? `<button class="btn2 pri" data-act="lixadd">${ic("plus", 15)} Lampe hinzufügen</button>` : ""}</div>
       ${groups || `<div class="mut sm" style="padding:14px">Noch keine Lampen. „Lampe hinzufügen“ zeigt alle Lampen aus Home Assistant.</div>`}</div>
       <div class="mut sm" style="margin-top:8px">Nur diese Lampen erscheinen in Übersicht, Haus-Szene, Lichtkarte, Kacheln, Sensoren und „Alle aus“. Antippen öffnet die Einstellungen der Lampe.</div>`;
   }
-  /* Räume zur Auswahl: Räume aus Modul 0 (mit Bereich), dann übrige Bereiche aus Home Assistant */
+  /* Räume zur Auswahl: aus der gemeinsamen Raumliste, dann übrige Bereiche aus Home Assistant */
   _liRoomOpts() {
-    const P = this._grRaw ? this._grRaw() : null, AR = this._hass.areas || {}, fls = Object.fromEntries(((P && P.floors) || []).map((f) => [f.id, f.n])), seen = new Set(), out = [];
-    ((P && P.items) || []).filter((i) => i.t === "r").forEach((i) => { const a = this._grArea ? this._grArea(i) : null; if (a && !seen.has(a.id) && AR[a.id]) { seen.add(a.id); out.push({ id: a.id, t: `${i.n || this._liAreaName(a.id)}${fls[i.fl] ? " · " + fls[i.fl] : ""}`, g: "Modul 0" }); } });
+    const D = this._raStand && this._raStand(), AR = this._hass.areas || {}, seen = new Set(), out = [];
+    ((D && D.raeume) || []).forEach((x) => { const id = x.bereich || x.id, et = this._raEtage(x.etage); seen.add(id); out.push({ id, t: `${x.name}${et ? ", " + et : ""}`, g: "Räume" }); });
     Object.values(AR).filter((a) => !seen.has(a.area_id)).sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).forEach((a) => out.push({ id: a.area_id, t: a.name, g: "HA" }));
     return out;
   }
@@ -390,11 +381,10 @@ export default (api) => {
       ${err ? `<div class="l3new" style="background:color-mix(in srgb,#ef4444 14%,transparent)">${ic("alert", 16)}<span style="flex:1">Letzter Befehl abgelehnt (${new Date(err.t).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}): ${esc(err.msg)}</span></div>` : ""}
       <label>Name</label><input data-f="lixen" value="${esc(c.n)}" placeholder="${esc(s0.attributes.friendly_name || e)}" maxlength="40" autocomplete="off">
       <div class="hint">Leer lassen = Name aus Home Assistant („${esc(s0.attributes.friendly_name || e)}“)</div>
-      <label>Raum</label><select data-f="lixer"><option value="" ${!c.room ? "selected" : ""}>Wie in Home Assistant${haArea ? ` (${esc(this._liAreaName(haArea))})` : " – kein Bereich"}</option>${og("Modul 0", "Räume aus Modul 0 · Haus & Grundriss")}${og("HA", "Weitere Bereiche aus Home Assistant")}</select>
+      <label>Raum</label><select data-f="lixer"><option value="" ${!c.room ? "selected" : ""}>Wie in Home Assistant${haArea ? ` (${esc(this._liAreaName(haArea))})` : " – kein Bereich"}</option>${og("Räume", "Räume")}${og("HA", "Weitere Bereiche aus Home Assistant")}</select>
       <div class="hint">Der Raum, den du wählst, gilt immer – auch wenn Home Assistant etwas anderes sagt.</div>
       <label>Art</label><div class="seg" style="flex-wrap:wrap">${K.map(([k, t]) => `<button class="${c.k === k ? "sel" : ""}" data-act="lixek" data-k="${k}">${t}</button>`).join("")}</div>
       <div class="vrow" style="margin-top:12px"><span>Bei „Alle aus“ mitschalten<small class="mut" style="display:block">Aus z. B. für Aquarium oder Außenlicht mit eigenem Zeitplan</small></span><button class="sw ${c.alloff !== false ? "on" : ""}" data-act="lixeao" aria-pressed="${c.alloff !== false}"></button></div>
-      ${this._lixMini(m, c, x)}
       <div class="foot2" style="margin-top:14px">${isNew ? `<button class="btn2" data-act="close">Abbrechen</button>` : `<button class="btn2" data-act="lixedel" data-k="${esc(e)}">Entfernen</button>`}<button class="btn2" data-act="lixtest" data-k="${esc(e)}">${ic("lamp", 15)} Testen</button><button class="btn2 pri" data-act="lixesave">${isNew ? "Hinzufügen" : "Speichern"}</button></div></div>`;
   }
   /* ================= Reiter „Regeln“ (Build 8) ================= */
@@ -543,64 +533,6 @@ export default (api) => {
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Regeln pausieren</b><span>Alle Regeln auf einmal – das Licht reagiert dann nicht von selbst</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="l3sgg" style="grid-template-columns:1fr">${opt.map(([v, t]) => `<button class="l3sgc" data-act="lixrpause" data-k="${v}"><i style="background:#94a3b822;color:#cbd5e1">${ic("pause", 18)}</i><span><b>${t}</b></span><span class="pl">›</span></button>`).join("")}</div></div>`;
   }
-  /* ---- Build 7: Mini-Grundriss im Lampen-Fenster */
-  _lixMini(m, c, x) {
-    const P = this._grRaw ? this._grRaw() : null, e = m.k, adm = this._admin();
-    const rsAll = P ? (P.items || []).filter((i) => i.t === "r") : [];
-    if (!P || !rsAll.length) return `<div class="vrow"><span>Platz im Grundriss<small class="mut" style="display:block">${P ? "Noch kein Grundriss mit Räumen." : "Grundriss wird geladen …"}</small></span>${P && adm && this._grEdit ? `<button class="btn2" data-act="lixplace">Grundriss zeichnen</button>` : ""}</div>`;
-    const pl = this._liPlaced()[e];
-    if (m.pos === undefined) { m.pos = pl ? { fl: pl.it.fl, x: pl.it.x, y: pl.it.y } : null; m.pos0 = JSON.stringify(m.pos); }
-    const fls = P.floors && P.floors.length ? P.floors : [{ id: "eg", n: "EG" }], area = c.room || this._liAreaOf(e);
-    const sugg = area ? rsAll.find((r) => this._liPArea(r) === area) : null;
-    const fl = fls.some((f) => f.id === m.mfl) ? m.mfl : (m.pos && m.pos.fl) || (sugg && sugg.fl) || fls[0].id; m.mfl = fl;
-    const items = (P.items || []).filter((i) => i.fl === fl), rs = items.filter((i) => i.t === "r");
-    const B0 = rs.reduce((a, i) => ({ x0: Math.min(a.x0, i.x), y0: Math.min(a.y0, i.y), x1: Math.max(a.x1, i.x + i.w), y1: Math.max(a.y1, i.y + i.h) }), { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
-    const B = rs.length ? { x: B0.x0 - 24, y: B0.y0 - 24, w: B0.x1 - B0.x0 + 48, h: B0.y1 - B0.y0 + 48 } : { x: 0, y: 0, w: 800, h: 480 };
-    const inR = (r, px, py) => this._sfInRoom ? this._sfInRoom(r, px, py) : px > r.x && px < r.x + r.w && py > r.y && py < r.y + r.h;
-    const here = m.pos && m.pos.fl === fl ? m.pos : null, hr = m.pos ? (P.items || []).find((r) => r.t === "r" && r.fl === m.pos.fl && inR(r, m.pos.x, m.pos.y)) : null, hrA = hr ? this._liPArea(hr) : "";
-    const s0 = this._hass.states[e], col = hex(lampRgb(s0 && s0.attributes)), fz = Math.max(13, Math.round(B.w / 34));
-    let g = rs.map((r) => { const a = this._liPArea(r), tg = area && a === area; return `<path d="${this._liPath(r, 2)}" fill="${tg ? "color-mix(in srgb,var(--teal) 16%,transparent)" : "color-mix(in srgb,var(--primary-text-color) 5%,transparent)"}" stroke="${tg ? "var(--teal)" : "color-mix(in srgb,var(--primary-text-color) 28%,transparent)"}" stroke-width="${tg ? 3 : 2}"/>`; }).join("");
-    g += items.filter((i) => i.t === "w").map((w) => `<line x1="${w.x}" y1="${w.y}" x2="${w.x2}" y2="${w.y2}" stroke="color-mix(in srgb,var(--primary-text-color) 45%,transparent)" stroke-width="5" stroke-linecap="round"/>`).join("");
-    g += rs.map((r) => { const [cx, cy] = this._liCen(r); return `<text x="${cx}" y="${cy + fz / 3}" text-anchor="middle" font-size="${fz}" fill="var(--mut,#94a3b8)" style="pointer-events:none">${esc(r.n || (this._liPArea(r) ? this._liAreaName(this._liPArea(r)) : ""))}</text>`; }).join("");
-    g += items.filter((i) => i.t === "l" && i.e && i.e !== e).map((i) => `<circle cx="${i.x}" cy="${i.y}" r="${fz * 0.42}" fill="#64748b" opacity=".75"/>`).join("");
-    if (here) g += `<circle cx="${here.x}" cy="${here.y}" r="${fz * 1.8}" fill="${col}" opacity=".3"/><circle cx="${here.x}" cy="${here.y}" r="${fz * 0.95}" fill="${col}" stroke="#fff" stroke-width="3"/>`;
-    const fchips = fls.length > 1 ? `<div class="seg" style="margin:0 0 6px">${fls.map((f) => `<button class="${f.id === fl ? "sel" : ""}" data-act="lixmfl" data-k="${esc(f.id)}">${esc(f.n)}${m.pos && m.pos.fl === f.id ? " ●" : ""}</button>`).join("")}</div>` : "";
-    const chg = JSON.stringify(m.pos) !== m.pos0;
-    const st = m.pos ? `${hr ? `Steht in <b>${esc(hr.n || this._liAreaName(hrA))}</b>` : "Steht außerhalb der Räume"}${fls.length > 1 ? ` · ${esc((fls.find((f) => f.id === m.pos.fl) || {}).n || "")}` : ""}${chg ? " · <span style=\"color:var(--teal)\">neu, wird mit gespeichert</span>" : ""}` : `Noch kein Platz${chg ? " · <span style=\"color:var(--teal)\">wird aus dem Plan genommen</span>" : ""}`;
-    const adopt = hrA && hrA !== area && adm ? `<button class="btn2" data-act="lixeroom" data-k="${esc(hrA)}">Raum „${esc(this._liAreaName(hrA))}“ übernehmen</button>` : "";
-    if (adm) requestAnimationFrame(() => this._lixMiniBind());
-    return `<label>Platz im Grundriss</label>${fchips}<div class="l3mini${adm ? " ed" : ""}"><svg viewBox="${B.x} ${B.y} ${B.w} ${B.h}" data-fl="${esc(fl)}" role="img" aria-label="Grundriss – tippen setzt die Lampe">${g}</svg></div>
-      <div class="l3minif"><span class="mut sm" style="flex:1">${st}${adm ? `<br><small>${here ? "Tippe woanders hin, um sie zu versetzen." : "Tippe in den Plan, um die Lampe zu setzen."}${area && sugg ? " Der markierte Raum ist ihr Raum." : ""}</small>` : ""}</span>${adopt}${m.pos && adm ? `<button class="btn2" data-act="lixeunpl">Aus dem Plan nehmen</button>` : ""}</div>`;
-  }
-  _lixMiniBind() {
-    const svg = this.shadowRoot && this.shadowRoot.querySelector(".l3mini.ed svg");
-    if (!svg || svg.dataset.b) return; svg.dataset.b = "1";
-    svg.addEventListener("click", (ev) => {
-      const m = this._modal; if (!m || m.type !== "lixedit" || !svg.getScreenCTM) return;
-      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-      const q = pt.matrixTransform(svg.getScreenCTM().inverse()), r10 = (v) => Math.max(-50, Math.min(1200, Math.round(v / 10) * 10));
-      m.pos = { fl: svg.dataset.fl, x: r10(q.x), y: r10(q.y) };
-      const P = this._grRaw(), inR = (r) => this._sfInRoom ? this._sfInRoom(r, m.pos.x, m.pos.y) : m.pos.x > r.x && m.pos.x < r.x + r.w && m.pos.y > r.y && m.pos.y < r.y + r.h;
-      const hr = ((P && P.items) || []).find((r) => r.t === "r" && r.fl === m.pos.fl && inR(r)), a = hr ? this._liPArea(hr) : "";
-      if (a && m.draft && !m.draft.room && !this._liAreaOf(m.k)) m.draft.room = a;   /* Lampe ohne jeden Raum: Raum aus dem Platz */
-      this._renderModal();
-    });
-  }
-  /* Platz der Lampe in Modul 0 schreiben (nur wenn geändert); Art wandert mit */
-  _lixSavePos(m, d) {
-    const P0 = this._grRaw ? this._grRaw() : null; if (!P0 || !this._grSavePlan) return;
-    const moved = m.pos !== undefined && JSON.stringify(m.pos) !== m.pos0, cur = (P0.items || []).find((i) => i.t === "l" && i.e === m.k);
-    if (!moved && !(cur && cur.k !== d.k)) return;
-    const p = JSON.parse(JSON.stringify({ ...P0, floors: P0.floors && P0.floors.length ? P0.floors : [{ id: "eg", n: "EG" }], items: P0.items || [], bg: P0.bg || {} }));
-    if (moved && !m.pos) p.items = p.items.filter((i) => !(i.t === "l" && i.e === m.k));
-    else {
-      let it = p.items.find((i) => i.t === "l" && i.e === m.k);
-      if (!it) { it = { id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: "l", r: 0, n: "", e: m.k }; p.items.push(it); }
-      if (moved) Object.assign(it, { fl: m.pos.fl, x: m.pos.x, y: m.pos.y });
-      it.k = d.k || "decke";
-    }
-    this._grSavePlan(p);
-  }
   _lixAddModal(m) {
     const st = this._hass.states, D = this._liD(), have = new Set((D.lamps || []).map((x) => x.e)), f = m.f || "neu", q = String(m.q || "").toLowerCase(), sel = new Set(m.sel || []);
     let ids = this._liAllLights().filter((e) => (f === "grp" ? Array.isArray((st[e].attributes || {}).entity_id) : f === "neu" ? !have.has(e) && !Array.isArray((st[e].attributes || {}).entity_id) : true));
@@ -622,250 +554,6 @@ export default (api) => {
   }
   _liRefresh() { if (this._liX) this._liX.ts = 0; setTimeout(() => { this._liD(); }, 300); }
   _liNewCfg(e) { const st = this._hass.states[e], nm = (st && st.attributes.friendly_name) || e; return { e, n: "", room: "", k: L_GUESS(nm), alloff: true }; }
-  /* ================= Grundriss als Lichtkarte (Build 4, Konzept Teil B1, B2, B5) =================
-     Der Grundriss kommt aus Modul 0 · Haus & Grundriss (gr_get, derselbe Zwischenspeicher wie in Modul 1), gezeichnet wird er bis Modul 0 Build 3 im Baukasten von Modul 11. Jede Raumfläche leuchtet
-     in der Mischfarbe ihrer Lampen, die Stärke folgt der Helligkeit. Zuordnung Fläche → Bereich in Home Assistant automatisch über den
-     Namen, sonst von Hand (pmap im Addon-Speicher, nur Administratoren). Bedienen: Fläche antippen = Raum schalten, Lampenpunkt
-     antippen = Lampe schalten, lang drücken (oder Rechtsklick) = Lampen-Detail. Lampen als eigene Elemente im Plan folgen in Build 5. */
-  _liPlan() {
-    const P = this._gpPlan ? this._gpPlan() : { error: true };
-    if (!P) {   /* lädt noch: gleich neu zeichnen */
-      clearTimeout(this._liPT); this._liPT = setTimeout(() => { if (this._mdActive && this._mdActive() === "li") this._render(); }, 700);
-    }
-    return P;
-  }
-  /* Plan-Fläche → Bereich in Home Assistant (Bereichs-ID oder ""): von Hand (pmap), sonst über den Namen */
-  _liPArea(item) {
-    if (this._grArea && this._grS && this._grS.d && this._grS.d.rooms) { const g = this._grArea(item); return g ? g.id : ""; }   /* ab Modul 0 Build 2: Raumliste von Modul 0 */
-    const pm = this._liD().pmap || {}, v = pm[item.id];
-    if (v === "-") return "";
-    if (v) return v;
-    const nm = (s) => String(s || "").toLowerCase().replace(/zimmer|raum|[^a-zäöüß0-9]/g, ""), n = nm(item.n);
-    if (!n) return "";
-    const A = Object.values(this._hass.areas || {}).map((a) => ({ id: a.area_id, m: nm(a.name) }));
-    const hit = A.find((a) => a.m === n) || A.find((a) => a.m.length > 2 && (a.m.includes(n) || n.includes(a.m)));
-    return hit ? hit.id : "";
-  }
-  _liPRoom(item, rooms) { const a = this._liPArea(item); return a ? rooms.find((r) => r.k === a) || null : null; }
-  /* Platzierte Lampen aus dem Grundriss: { light.x: { it, room } } (room = Fläche, in der die Lampe steht). Lädt den Plan nicht neu. */
-  _liPlaced() {
-    const P = this._grRaw ? this._grRaw() : (this._sfxD && this._sfxD.d && this._sfxD.d.cfg && this._sfxD.d.cfg.plan);   /* ab 2026.11.4b52 aus Modul 0 */
-    if (!P || !Array.isArray(P.items)) return {};
-    if (this._liPlC && this._liPlC.p === P && this._liPlC.pm === this._liD().pmap) return this._liPlC.m;
-    const rs = P.items.filter((i) => i.t === "r"), m = {};
-    const inR = (r, x, y) => this._sfInRoom ? this._sfInRoom(r, x, y) : x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
-    P.items.filter((i) => i.t === "l" && i.e).forEach((i) => { m[i.e] = { it: i, room: rs.find((r) => r.fl === i.fl && inR(r, i.x, i.y)) || null }; });
-    this._liPlC = { p: P, pm: this._liD().pmap, m };
-    return m;
-  }
-  /* Für den Baukasten (Modul 11): Lichtfarbe einer Lampe, Fläche ihres Raums auf der Etage, freie Lampe für einen Tipp an (x, y) */
-  _liLampHex(e) { const s = this._hass.states[e]; return hex(lampRgb(s && s.attributes)); }
-  _liRoomOfLamp(e, fl, P) { const a = this._liAreaOf(e); if (!a) return null; return (P.items || []).find((i) => i.t === "r" && i.fl === fl && this._liPArea(i) === a) || null; }
-  _liFreeLampAt(fl, x, y, P) {
-    const pl = new Set((P.items || []).filter((i) => i.t === "l" && i.e).map((i) => i.e)), r = (P.items || []).find((i) => i.t === "r" && i.fl === fl && this._sfInRoom && this._sfInRoom(i, x, y)), a = r ? this._liPArea(r) : "";
-    const free = Object.keys(this._hass.states).filter((e) => e.startsWith("light.") && !pl.has(e) && !Array.isArray((this._hass.states[e].attributes || {}).entity_id));
-    return (a && free.find((e) => this._liAreaOf(e) === a)) || (r ? free.find((e) => !this._liAreaOf(e)) : "") || "";
-  }
-  _liPath(i, g) {
-    if (i.pts && i.pts.length >= 3) return "M" + i.pts.map((p) => p[0] + " " + p[1]).join("L") + "Z";
-    const x = i.x + g, y = i.y + g, w = Math.max(4, i.w - 2 * g), h = Math.max(4, i.h - 2 * g), r = Math.min(14, w / 6, h / 6);
-    return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
-  }
-  _liCen(i) {
-    if (!(i.pts && i.pts.length >= 3)) return [i.x + i.w / 2, i.y + i.h / 2];
-    const n = i.pts.length; return [i.pts.reduce((a, p) => a + p[0], 0) / n, i.pts.reduce((a, p) => a + p[1], 0) / n];
-  }
-  _liPlanEmpty(t, s, btn) {
-    return `<div class="card l3pe"><svg viewBox="0 0 220 110" width="200" aria-hidden="true"><rect x="10" y="8" width="200" height="94" rx="10" fill="none" stroke="var(--line,#334155)" stroke-width="3"/><path d="M110 8v56M10 64h130" stroke="var(--line,#334155)" stroke-width="3"/><circle cx="60" cy="36" r="26" fill="#ffb36b" opacity=".35"/><circle cx="60" cy="36" r="5" fill="#ffd2a1"/><circle cx="160" cy="58" r="30" fill="#a78bfa" opacity=".3"/><circle cx="160" cy="58" r="5" fill="#c4b5fd"/><circle cx="60" cy="84" r="4" fill="#475569"/></svg><b>${t}</b><span>${s}</span>${btn || ""}</div>`;
-  }
-  /* ================= Lichtkarte v0.9 Build 11: eine Optik mit Modul 0 – nur Ansicht =================
-     Der Plan wird mit dem Zeichner von Modul 0 gezeichnet (Böden, Wände, Türen, Fenster, Treppen, Möbel, Stil wie in Modul 0).
-     Darüber: Räume mit Licht leuchten in der Mischfarbe, Räume ohne Licht sind abgedunkelt, Lampen im Plan mit Schein.
-     Raumnamen kommen aus Modul 0 (bleiben im Raum, meiden Lampen), zweite Zeile „75 % · 2 von 3 an“. Zoom und Vollbild wie in Modul 0.
-     Bearbeitet wird nur in Modul 0: Zuordnen und Platzieren führen dorthin. Ältere Kerne (ohne _grLiCap) bekommen die bisherige Ansicht. */
-  _liPlanView(rooms, longK) {
-    if (!(this._grLiCap && this._grDraw && this._grLabels && this._grChipBox)) return this._liPlanViewOld(rooms, longK);
-    const P = this._liPlan(), adm = this._admin();
-    if (!P) return this._liPlanEmpty("Grundriss wird geladen …", "Einen Moment.");
-    if (P.error) return this._liPlanEmpty("Grundriss gerade nicht erreichbar", "Modul 0 antwortet noch nicht – meist direkt nach einem Neustart von Home Assistant. Es wird gleich von selbst erneut versucht.");
-    const allR = (P.items || []).filter((i) => i.t === "r");
-    if (!allR.length) return this._liPlanEmpty("Noch kein Grundriss mit Räumen", "Den Grundriss zeichnest du einmal in Modul 0 · Haus & Grundriss: Räume, Wände, Türen und Fenster. Die Lichtkarte zeigt ihn dann mit deinen Lampen.", adm && this._grEdit ? `<button class="btn2 pri" data-act="lixedit0">${ic("pencil", 16)} In Modul 0 zeichnen</button>` : "");
-    const fls0 = P.floors && P.floors.length ? P.floors : [{ id: "eg", n: "EG" }], fls = fls0.filter((f) => !f.ga || allR.some((i) => i.fl === f.id));
-    const map = new Map(allR.map((i) => [i.id, this._liPRoom(i, rooms)]));
-    const fl = fls.some((f) => f.id === this._liFl) ? this._liFl : (fls.find((f) => allR.some((i) => i.fl === f.id && map.get(i.id) && map.get(i.id).on.length)) || fls.find((f) => allR.some((i) => i.fl === f.id)) || fls[0]).id;
-    const items = (P.items || []).filter((i) => i.fl === fl), rs = items.filter((i) => i.t === "r");
-    const sty = this._grStyle ? this._grStyle() : "modern", narrow = !!(this._narrow || (this.clientWidth || 999) < 600), T = this._grTheme(sty), sc = P.scale > 0 ? P.scale : 40, NF = narrow ? 1.6 : 1, q = narrow ? 1.4 : 1;
-    const f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 }), kinds = new Map(rs.map((r) => [r.id, this._grKind(r)])), u = "l4p" + (this.constructor._l4N = ((this.constructor._l4N || 0) + 1) % 1e6) + "_";
-    const G = this._grDraw(P, fl, { style: sty, dims: false, narrow, labels: false, now: false, click: false, layers: { licht: false, sf: false, gt: false, ht: false, mo: true } });
-    const LA = rooms.flatMap((r) => r.lamps), here = LA.filter((x) => x.pe && x.pe.it.fl === fl), pathOf = (i) => "M" + this._grPoly(i).map((p) => p[0] + " " + p[1]).join("L") + "Z";
-    const hell = sty === "hell", veil = hell ? "#0f172a" : "#020617";
-    let d = `<defs><pattern id="${u}un" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v10" stroke="${T.sub}" stroke-width="2.5" opacity=".55"/></pattern>${rs.map((i) => `<clipPath id="${u}k${esc(i.id)}"><path d="${pathOf(i)}"/></clipPath>`).join("")}</defs>`;
-    /* 1) Räume: Licht in Mischfarbe, sonst abgedunkelt; nicht zugeordnet: schraffiert */
-    rs.forEach((i, ix) => {
-      const r = map.get(i.id), n = r ? r.on.length : 0, p = n ? r.pct / 100 : 0, path = pathOf(i), aid = r ? r.k : this._liPArea(i), cid = `${u}g${ix}`;
-      if (r && n) {
-        const pin = here.some((x) => x.on && x.pe.room && x.pe.room.id === i.id), o = (0.38 + 0.45 * p) * (pin ? 0.45 : 1), [cx, cy] = this._grCen(i);
-        d += `<radialGradient id="${cid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Math.max(i.w, i.h) * 0.75}"><stop offset="0" stop-color="${r.col}" stop-opacity="${o.toFixed(2)}"/><stop offset=".6" stop-color="${r.col}" stop-opacity="${(o * 0.5).toFixed(2)}"/><stop offset="1" stop-color="${r.col}" stop-opacity=".08"/></radialGradient><path d="${path}" fill="url(#${cid})" class="l4glow"/><path d="${path}" fill="none" stroke="${r.col}" stroke-width="2.5" stroke-opacity=".75"/>`;
-      } else if (r) d += `<path d="${path}" fill="${veil}" opacity="${hell ? 0.16 : 0.42}"/>`;
-      else d += `<path d="${path}" fill="${veil}" opacity="${hell ? 0.2 : 0.5}"/>${aid || (this._liD().pmap || {})[i.id] === "-" ? "" : `<path d="${path}" fill="url(#${u}un)"/>`}`;
-      if (r && r.lamps.some((x) => !x.un)) d += `<path d="${path}" fill="transparent" class="l4hit" data-act="lixroom" data-k="${esc(r.k)}"><title>${esc(i.n || r.name)} · ${n ? `${n} an · ${r.pct} %` : "aus"} · Antippen schaltet den Raum</title></path>`;
-    });
-    /* 2) Schein der eingeschalteten Lampen im Plan, auf ihren Raum begrenzt */
-    here.filter((x) => x.on).forEach((x, k) => {
-      const it = x.pe.it, c = hex(x.rgb), b = (x.dim ? x.br : 100) / 100, R = (it.k === "spot" ? 0.7 : it.k === "aussen" ? 1.3 : 1) * (45 + 105 * b), g = `${u}lg${k}`;
-      d += `<radialGradient id="${g}"><stop offset="0" stop-color="${c}" stop-opacity="${(0.55 + 0.35 * b).toFixed(2)}"/><stop offset=".45" stop-color="${c}" stop-opacity="${(0.25 + 0.18 * b).toFixed(2)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><g pointer-events="none"${x.pe.room ? ` clip-path="url(#${u}k${esc(x.pe.room.id)})"` : ""}><circle cx="${it.x}" cy="${it.y}" r="${R.toFixed(1)}" fill="url(#${g})"/></g>`;
-    });
-    /* 3) Plaketten „seit …“ / „offline“ oben rechts im Raum (freigehalten für die Namen) */
-    if (this._grChipAt) this._grChipAt = {}; else this._grChipAt = {};
-    rs.forEach((i) => {
-      const r = map.get(i.id); if (!r) return;
-      const lk = longK[r.k], nu = r.lamps.filter((y) => y.un).length, t = [lk ? `seit ${this._liDur(lk)}` : "", nu ? (nu > 1 ? `${nu} offline` : "offline") : ""].filter(Boolean).join(" · "); if (!t) return;
-      const B = this._grChipBox(i, t); this._grChipAt[i.id] = B;
-      d += `<g pointer-events="none"><rect x="${B[0]}" y="${B[1]}" width="${B[2] - B[0]}" height="20" rx="10" fill="${lk ? "#f59e0b" : "#dc2626"}"/><text x="${(B[0] + B[2]) / 2}" y="${B[1] + 14}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${lk ? "#1c1003" : "#fff"}">${esc(t)}</text></g>`;
-    });
-    /* 4) Lampen ohne Platz: kleine Punkte unten links im Raum (Platz suchen im Raum) */
-    const loose = [];
-    rs.forEach((i) => {
-      const r = map.get(i.id); if (!r) return;
-      const L = r.lamps.filter((y) => !(y.pe && y.pe.it.fl === fl)); if (!L.length) return;
-      const pr = 6 * q, stp = pr * 3.4, inR = (x, y) => !this._sfInRoom || this._sfInRoom(i, x, y); let sx = i.x + 18, sy = i.y + i.h - 18;
-      for (let k = 0; k < 12 && !inR(sx, sy); k++) { sx += 10; sy -= 8; }
-      const maxN = Math.max(1, Math.floor((i.w - 36) / stp)), sh = L.slice(0, maxN);
-      sh.forEach((x2, k) => loose.push({ x2, cx: sx + k * stp, cy: sy, pr }));
-      if (L.length > sh.length) loose.push({ more: L.length - sh.length, cx: sx + sh.length * stp, cy: sy, pr });
-    });
-    /* 5) Raumnamen (Modul 0): zweite Zeile mit Licht-Zustand */
-    const sub = (i) => { const r = map.get(i.id); if (r) { const n = r.on.length; return n ? `${r.pct} % · ${n} von ${r.lamps.length} an` : `aus · ${r.lamps.length} ${r.lamps.length === 1 ? "Lampe" : "Lampen"}`; } const aid = this._liPArea(i); return aid ? "keine Lampen" : (this._liD().pmap || {})[i.id] === "-" ? "kein Bereich" : "nicht zugeordnet"; };
-    const subCol = (i) => { const r = map.get(i.id); return r && r.on.length ? (hell ? "#b45309" : "#fde68a") : null; };
-    const obsIt = items.concat(loose.map((l) => ({ t: "l", x: l.cx, y: l.cy })));
-    d += this._grLabels(rs, obsIt, { style: sty, narrow, now: false, sub, subCol }, T, kinds, NF, sc, f1, q);
-    /* 6) Lampen ohne Platz und Lampen im Plan – antippen schaltet, lang drücken öffnet das Detail */
-    loose.forEach(({ x2, cx, cy, pr, more }) => {
-      if (more) { d += `<text x="${cx - pr * 0.4}" y="${cy + pr * 0.45}" font-size="${pr * 1.4}" fill="${T.sub}" pointer-events="none">+${more}</text>`; return; }
-      const c = hex(x2.rgb);
-      d += `<g class="l3pl loose${x2.on ? " on" : ""}${x2.un ? " un" : ""}" ${x2.un ? "" : `data-act="lixsw" data-k="${esc(x2.id)}" data-lhold="${esc(x2.id)}"`}><title>${esc(x2.name)} · ${x2.un ? "nicht erreichbar" : x2.on ? (x2.dim ? x2.br + " %" : "an") : "aus"} · noch nicht im Plan platziert</title><circle cx="${cx}" cy="${cy}" r="${pr * 1.9}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${pr * 1.5}" fill="none" stroke="${T.sub}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>${x2.on ? `<circle cx="${cx}" cy="${cy}" r="${pr * 1.8}" fill="${c}" opacity=".3"/>` : ""}<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${x2.un ? "transparent" : x2.on ? c : "#475569"}" stroke="${x2.on ? "#fff" : "#94a3b8"}" stroke-width="1.4"/></g>`;
-    });
-    here.forEach((x) => {
-      const it = x.pe.it, c = hex(x.rgb), rot = it.r ? ` transform="rotate(${it.r} ${it.x} ${it.y})"` : "", fill = x.un ? "transparent" : x.on ? c : hell ? "#e2e8f0" : "#334155", stroke = x.un ? "#64748b" : x.on ? "#fff" : "#94a3b8";
-      const body = it.k === "streifen" ? `<rect x="${it.x - 22 * q}" y="${it.y - 4 * q}" width="${44 * q}" height="${8 * q}" rx="${4 * q}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"${x.un ? ` stroke-dasharray="3 2"` : ""}${rot}/>`
-        : `<circle cx="${it.x}" cy="${it.y}" r="${(it.k === "spot" ? 6 : 9) * q}" fill="${fill}" stroke="${stroke}" stroke-width="2"${x.un ? ` stroke-dasharray="2.5 2.5"` : ""}/>`;
-      d += `<g class="l3pl${x.on ? " on" : ""}${x.un ? " un" : ""}" ${x.un ? "" : `data-act="lixsw" data-k="${esc(x.id)}" data-lhold="${esc(x.id)}"`}><title>${esc(x.name)} · ${x.un ? "nicht erreichbar" : x.on ? (x.dim ? x.br + " %" : "an") : "aus"} · antippen schaltet, lang drücken für Details</title><circle cx="${it.x}" cy="${it.y}" r="${16 * q}" fill="transparent"/>${body}</g>`;
-    });
-    /* Kopfzeile, Etagen, Hinweise (führen nach Modul 0), Räume ohne Fläche, Legende */
-    const mapped = new Set([...map.values()].filter(Boolean).map((r) => r.k)), un = allR.filter((i) => !this._liPArea(i) && (this._liD().pmap || {})[i.id] !== "-");
-    const flOn = rs.map((i) => map.get(i.id)).filter((r) => r && r.on.length), nOn = flOn.reduce((a, r) => a + r.on.length, 0), np = LA.filter((x) => !x.pe).length;
-    const shown = rooms.filter((r) => !r.hid), off = shown.filter((r) => !mapped.has(r.k) && r.lamps.length);
-    const bar = fls.length > 1 ? `<span class="sffl">${fls.map((f) => { const c = allR.filter((i) => i.fl === f.id).map((i) => map.get(i.id)).filter((r) => r && r.on.length).length; return `<button class="${f.id === fl ? "on" : ""}" data-act="lixfl" data-k="${esc(f.id)}">${esc(f.n)}${c ? ` <b class="l3fc">${c}</b>` : ""}</button>`; }).join("")}</span>` : "";
-    const sum = `<div class="l3psum"><span>${ic("lamp", 14)}<b>${nOn}</b> ${nOn === 1 ? "Lampe" : "Lampen"} an auf dieser Etage</span><span>${ic("grid", 14)}<b>${flOn.length}</b> von ${rs.filter((i) => map.get(i.id)).length} Räumen hell</span>
-      ${(() => { const nl = rs.map((i) => map.get(i.id)).filter((r) => r && longK[r.k]).length; return nl ? `<span class="w">${ic("bell", 14)}<b>${nl}</b> lange an</span>` : ""; })()}
-      ${np ? (adm && this._grEdit ? `<button class="u" data-act="lixplace" title="In Modul 0 platzieren">${np} ${np === 1 ? "Lampe" : "Lampen"} nicht im Plan · in Modul 0 setzen${ic("chev", 13)}</button>` : `<span>${np} ${np === 1 ? "Lampe" : "Lampen"} nicht im Plan</span>`) : ""}
-      ${un.length ? (adm ? `<button class="u" data-act="lixgo0">${un.length} ${un.length === 1 ? "Raum" : "Räume"} ohne Bereich · in Modul 0 zuordnen${ic("chev", 13)}</button>` : `<span class="u">${un.length} ohne Bereich</span>`) : ""}</div>`;
-    const offRow = off.length ? `<div class="l3poff"><span class="mut sm">Nicht im Grundriss:</span>${off.map((r) => `<button class="l3chip ${r.on.length ? "" : "off"}" style="--c:${r.on.length ? r.col : "#475569"}" data-act="lixroom" data-k="${esc(r.k)}" aria-label="${esc(r.name)} ${r.on.length ? "ausschalten" : "einschalten"}"><i></i>${esc(r.name)}${r.on.length ? ` · ${r.on.length} an` : ""}</button>`).join("")}</div>` : "";
-    const legend = `<div class="l3plg"><span><i style="background:#ffd2a1;box-shadow:0 0 6px #ffb36b"></i>Licht an (echte Farbe)</span><span><i style="background:#1e293b"></i>Licht aus (abgedunkelt)</span><span><i style="border:1.5px dashed #64748b"></i>offline</span><span><i style="background:#334155;border:1.5px solid #94a3b8"></i>Lampe im Plan</span><span><i style="background:#475569;outline:1.5px dashed #94a3b8;outline-offset:2px"></i>ohne Platz</span><span><i class="un"></i>ohne Bereich</span><span class="mut">Bearbeiten in Modul 0</span></div>`;
-    const VB = this._grVB ? this._grVB(G.vb, fl) : G.vb;
-    this._liHold(); if (this._grZoomBind) this._grZoomBind(this.shadowRoot);
-    return `<div class="card l3pc${this._grFull ? " grfull" : ""}"><h2>${ic("home", 18)}Lichtkarte<span class="sfhr">${bar}${adm && this._grEdit ? `<button class="sfed" data-act="lixedit0" title="Bearbeitet wird in Modul 0">${ic("pencil", 14)} In Modul 0 bearbeiten</button>` : ""}</span></h2>
-      ${sum}<div class="grv grv-${sty} l4pv">${this._grZoomBar ? this._grZoomBar(fl, { noExp: true }) : ""}<svg class="grzsvg${VB !== G.vb ? " zm" : ""}" data-fl="${esc(fl)}" data-vb="${G.vb.x} ${G.vb.y} ${G.vb.w} ${G.vb.h}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Lichtkarte">${G.svg}${d}</svg></div>${offRow}${legend}</div>`;
-  }
-  _liPlanViewOld(rooms, longK) {
-    const P = this._liPlan(), adm = this._admin(), sf = this._mdList && this._mdList().some((m) => m.id === "sf");
-    if (!P) return this._liPlanEmpty("Grundriss wird geladen …", "Einen Moment.");
-    if (P.error) return this._liPlanEmpty("Grundriss gerade nicht erreichbar", "Modul 11 antwortet noch nicht – meist direkt nach einem Neustart von Home Assistant. Es wird gleich von selbst erneut versucht.");
-    const allR = (P.items || []).filter((i) => i.t === "r");
-    if (!allR.length) return this._liPlanEmpty("Noch kein Grundriss mit Räumen", "Den Grundriss zeichnest du einmal mit dem Baukasten in Modul 0 · Haus & Grundriss: Räume, Wände, Türen und Fenster. Modul 1, 11 und 18 nutzen ihn dann mit.",
-      adm ? (this._grEdit ? `<button class="btn2 pri" data-act="lixplace">${ic("pencil", 16)} Grundriss zeichnen</button>` : sf ? `<button class="btn2 pri" data-act="gpedit">${ic("pencil", 16)} Grundriss zeichnen</button>` : "") : "");
-    const fls = P.floors && P.floors.length ? P.floors : [{ id: "eg", n: "EG" }];
-    const map = new Map(allR.map((i) => [i.id, this._liPRoom(i, rooms)]));
-    const fl = fls.some((f) => f.id === this._liFl) ? this._liFl : (fls.find((f) => allR.some((i) => i.fl === f.id && map.get(i.id) && map.get(i.id).on.length)) || fls.find((f) => allR.some((i) => i.fl === f.id)) || fls[0]).id;
-    const items = (P.items || []).filter((i) => i.fl === fl), rs = items.filter((i) => i.t === "r");
-    const NF = this._narrow || (this.clientWidth || 999) < 600 ? 2.1 : 1, u = "l3p" + (this.constructor._l3N = ((this.constructor._l3N || 0) + 1) % 1e6) + "_";
-    const B = rs.length ? rs.reduce((a, i) => ({ x0: Math.min(a.x0, i.x), y0: Math.min(a.y0, i.y), x1: Math.max(a.x1, i.x + i.w), y1: Math.max(a.y1, i.y + i.h) }), { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }) : { x0: 0, y0: 0, x1: 800, y1: 480 };
-    let d = `<defs><pattern id="${u}dot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.1" fill="var(--primary-text-color)" opacity=".13"/></pattern>
-      <pattern id="${u}un" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v10" stroke="var(--line,#334155)" stroke-width="3"/></pattern>
-</defs>
-      <rect x="${B.x0 - 400}" y="${B.y0 - 400}" width="${B.x1 - B.x0 + 800}" height="${B.y1 - B.y0 + 800}" fill="url(#${u}dot)"/>`;
-    const lab = [], LA = rooms.flatMap((r) => r.lamps), here = LA.filter((x) => x.pe && x.pe.it.fl === fl);   /* B3: im Plan platzierte Lampen dieser Etage */
-    rs.forEach((i, ix) => {
-      const r = map.get(i.id), n = r ? r.on.length : 0, p = n ? r.pct / 100 : 0, path = this._liPath(i, 3), cid = `${u}c${ix}`, aid = r ? r.k : this._liPArea(i), none = (this._liD().pmap || {})[i.id] === "-";
-      const act = r ? (r.lamps.some((x) => !x.un) ? `data-act="lixroom" data-k="${esc(r.k)}"` : "") : adm ? `data-act="lixpmap" data-k="${esc(i.id)}"` : "";
-      const tip = r ? ` · ${n ? `${n} an · ${r.pct} %` : "aus"} · Antippen schaltet den Raum` : aid ? ` · Bereich „${this._liAreaName(aid)}“ hat keine Lampen` : none ? " · gehört zu keinem Bereich" : " · nicht zugeordnet";
-      d += `<g class="l3pr${r ? " ok" : ""}${n ? " on" : ""}" ${act}><title>${esc(i.n || "Raum")}${esc(tip)}</title>`;
-      if (r) {
-        const pin = here.some((x) => x.on && x.pe.room && x.pe.room.id === i.id), o = (0.32 + 0.5 * p) * (pin ? 0.4 : 1);   /* weicher Schein von der Mitte; stehen Lampen im Plan, leuchten vor allem sie */
-        d += `<clipPath id="${u}k${esc(i.id)}"><path d="${path}"/></clipPath><path d="${path}" class="l3pbase"/>`;
-        if (n) d += `<radialGradient id="${cid}" cx=".5" cy=".5" r=".72"><stop offset="0" stop-color="${r.col}" stop-opacity="${o.toFixed(2)}"/><stop offset=".55" stop-color="${r.col}" stop-opacity="${(o * 0.55).toFixed(2)}"/><stop offset="1" stop-color="${r.col}" stop-opacity=".06"/></radialGradient><path class="l3pglow" d="${path}" fill="url(#${cid})"/>`;
-        d += `<path d="${path}" fill="none" stroke="${n ? r.col : "var(--line,#334155)"}" stroke-width="2" stroke-opacity="${n ? 0.85 : 0.7}"/>`;
-      } else if (aid || none) d += `<clipPath id="${u}k${esc(i.id)}"><path d="${path}"/></clipPath><path d="${path}" class="l3pbase dim"/><path d="${path}" fill="none" stroke="var(--line,#334155)" stroke-width="1.5" stroke-opacity=".6"/>`;
-      else d += `<path d="${path}" class="l3pbase un"/><path d="${path}" fill="url(#${u}un)" opacity=".6"/><path d="${path}" fill="none" stroke="var(--line,#334155)" stroke-width="2" stroke-dasharray="6 5"/>`;
-      d += `</g>`;
-      lab.push({ i, r, aid, none });
-    });
-    here.filter((x) => x.on).forEach((x, k) => {
-      const it = x.pe.it, c = hex(x.rgb), b = (x.dim ? x.br : 100) / 100, R = (it.k === "spot" ? 0.7 : it.k === "aussen" ? 1.3 : 1) * (45 + 105 * b), g = `${u}lg${k}`;
-      d += `<radialGradient id="${g}"><stop offset="0" stop-color="${c}" stop-opacity="${(0.5 + 0.35 * b).toFixed(2)}"/><stop offset=".45" stop-color="${c}" stop-opacity="${(0.22 + 0.18 * b).toFixed(2)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-        <g pointer-events="none"${x.pe.room ? ` clip-path="url(#${u}k${esc(x.pe.room.id)})"` : ""}>${it.k === "streifen" ? `<rect x="${it.x - 70}" y="${it.y - 45}" width="140" height="90" rx="45" fill="url(#${g})"${it.r ? ` transform="rotate(${it.r} ${it.x} ${it.y})"` : ""}/>` : `<circle cx="${it.x}" cy="${it.y}" r="${R.toFixed(0)}" fill="url(#${g})"/>`}</g>`;
-    });
-    /* Wände, Türen, Fenster – schlicht, damit das Licht die Hauptrolle spielt */
-    items.forEach((i) => {
-      const a = i.r ? ` transform="rotate(${i.r} ${i.x} ${i.y})"` : "";
-      if (i.t === "w") d += `<path d="M${i.x} ${i.y}L${i.x2} ${i.y2}" class="l3pw"/>`;
-      else if (i.t === "d") d += `<g${a} class="l3pd"><rect x="${i.x - 15}" y="${i.y - 4}" width="30" height="8" rx="2"/></g>`;
-      else if (i.t === "f") d += `<g${a}><rect x="${i.x - 17}" y="${i.y - 3.5}" width="34" height="7" rx="2.5" fill="#bfdbfe" fill-opacity=".55" stroke="#60a5fa" stroke-width="1"/></g>`;
-    });
-    /* Beschriftung und Lampenpunkte */
-    lab.forEach(({ i, r, aid, none }) => {
-      const big = Math.min(26 * NF, i.h * 0.26, i.w * 0.22), small = Math.min(13 * NF, Math.max(10, big * 0.5), i.w * 0.095), pad = Math.max(8, Math.min(14, i.w * 0.05));
-      const x = i.x + 3, y = i.y + 3, w = i.w - 6, h = i.h - 6;
-      let nm = String(i.n || (r ? r.name : "Raum")); const mx = Math.max(3, Math.floor((w - pad * 2) / (small * 0.58))); if (nm.length > mx) nm = nm.slice(0, mx - 1) + "…";
-      d += `<g pointer-events="none"><text x="${x + pad}" y="${y + pad + small}" font-size="${small}" class="l3pn">${esc(nm)}</text>`;
-      if (r) {
-        const n = r.on.length, ty = y + pad + small + 5 + big;
-        if (h > small * 2 + big) d += `<text x="${x + pad}" y="${ty}" font-size="${big}" class="l3pt${n ? "" : " off"}">${n ? r.pct + " %" : "aus"}</text>`;
-        if (n && h > small * 3.4 + big + 26 * NF) d += `<text x="${x + pad}" y="${ty + small * 1.3}" font-size="${small * 0.88}" class="l3pz">${n} von ${r.lamps.length} an</text>`;
-        const lk = longK[r.k];
-        if (lk) { const fz = 10.5 * NF, t = `seit ${this._liDur(lk)}`, bw = t.length * fz * 0.56 + fz * 1.9;
-          if (bw < w * 0.6) d += `<g><rect x="${x + w - bw - 8}" y="${y + 8}" width="${bw}" height="${fz * 1.7}" rx="${fz * 0.85}" fill="#f59e0b" fill-opacity=".9"/><text x="${x + w - bw - 8 + fz * 0.9}" y="${y + 8 + fz * 1.2}" font-size="${fz}" font-weight="700" fill="#1c1003">${t}</text></g>`;
-          else d += `<g><circle cx="${x + w - 8 - fz * 0.75}" cy="${y + 8 + fz * 0.75}" r="${fz * 0.75}" fill="#f59e0b"/><text x="${x + w - 8 - fz * 0.75}" y="${y + 8 + fz * 1.12}" font-size="${fz}" font-weight="800" fill="#1c1003" text-anchor="middle">!</text></g>`; }
-        const nu = r.lamps.filter((q) => q.un).length;   /* B6: Plakette „offline“ unter der Zeit-Plakette */
-        if (nu) { const fz = 10.5 * NF, t = nu > 1 ? `${nu} offline` : "offline", bw = t.length * fz * 0.56 + fz * 1.9, by = y + 8 + (lk ? fz * 2.1 : 0);
-          if (bw < w * 0.6) d += `<g><rect x="${x + w - bw - 8}" y="${by}" width="${bw}" height="${fz * 1.7}" rx="${fz * 0.85}" fill="#dc2626" fill-opacity=".9"/><text x="${x + w - bw - 8 + fz * 0.9}" y="${by + fz * 1.2}" font-size="${fz}" font-weight="700" fill="#fff">${t}</text></g>`; }
-      } else d += `<text x="${x + pad}" y="${y + pad + small * 2.4}" font-size="${small * 0.88}" class="l3pz">${aid ? "keine Lampen" : none ? "kein Bereich" : adm ? "Antippen zum Zuordnen" : "nicht zugeordnet"}</text>`;
-      d += `</g>`;
-      const loose = r ? r.lamps.filter((q) => !(q.pe && q.pe.it.fl === fl)) : [];
-      if (r && loose.length) {   /* Punkte unten links für Lampen, die (noch) nicht im Plan stehen; in kleinen Räumen weniger */
-        const pr = Math.max(4.5, Math.min(7 * NF, h * 0.055, w * 0.04)), stp = pr * 3.6, maxN = Math.max(1, Math.floor((w - pad * 2) / stp)), shown = loose.slice(0, maxN), py = y + h - pad - pr;
-        shown.forEach((x2, k) => {
-          const cx = x + pad + pr + k * stp, c = hex(x2.rgb);
-          d += `<g class="l3pl loose${x2.on ? " on" : ""}${x2.un ? " un" : ""}" ${x2.un ? "" : `data-act="lixsw" data-k="${esc(x2.id)}" data-lhold="${esc(x2.id)}"`}><title>${esc(x2.name)} · ${x2.un ? "nicht erreichbar" : x2.on ? (x2.dim ? x2.br + " %" : "an") : "aus"} · noch nicht im Plan platziert · lang drücken für Details</title>
-            <circle cx="${cx}" cy="${py}" r="${pr * 1.9}" fill="transparent"/><circle cx="${cx}" cy="${py}" r="${pr * 1.55}" fill="none" stroke="var(--mut,#94a3b8)" stroke-width="1.2" stroke-dasharray="2.5 2.5" opacity=".8"/>${x2.on ? `<circle cx="${cx}" cy="${py}" r="${pr * 1.8}" fill="${c}" opacity=".28"/>` : ""}<circle cx="${cx}" cy="${py}" r="${pr}" fill="${x2.un ? "none" : x2.on ? c : "#475569"}" stroke="${x2.un ? "#64748b" : x2.on ? "rgba(255,255,255,.85)" : "rgba(0,0,0,.45)"}" stroke-width="${x2.un ? 1.5 : 2}" ${x2.un ? `stroke-dasharray="2.5 2.5"` : ""}/></g>`;
-        });
-        if (loose.length > shown.length) d += `<text x="${x + pad + shown.length * stp + pr * 0.2}" y="${py + pr * 0.45}" font-size="${pr * 1.3}" class="l3pz" pointer-events="none">+${loose.length - shown.length}</text>`;
-      }
-    });
-    /* B3: Lampen an ihrem Platz (wie im Baukasten), antippen schaltet, lang drücken öffnet das Detail */
-    here.forEach((x) => {
-      const it = x.pe.it, c = hex(x.rgb), q = NF > 1 ? 1.35 : 1, rot = it.r ? ` transform="rotate(${it.r} ${it.x} ${it.y})"` : "", fill = x.un ? "transparent" : x.on ? c : "#334155", stroke = x.un ? "#64748b" : x.on ? "#fff" : "#94a3b8";
-      const body = it.k === "streifen" ? `<rect x="${it.x - 22 * q}" y="${it.y - 4 * q}" width="${44 * q}" height="${8 * q}" rx="${4 * q}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"${x.un ? ` stroke-dasharray="3 2"` : ""}${rot}/>`
-        : `<circle cx="${it.x}" cy="${it.y}" r="${(it.k === "spot" ? 6 : 9) * q}" fill="${fill}" stroke="${stroke}" stroke-width="2"${x.un ? ` stroke-dasharray="2.5 2.5"` : ""}/>${it.k === "steh" ? `<path d="M${it.x} ${it.y + 9 * q}v${7 * q}M${it.x - 5 * q} ${it.y + 16 * q}h${10 * q}" stroke="${stroke}" stroke-width="1.8"/>` : ""}`;
-      d += `<g class="l3pl${x.on ? " on" : ""}${x.un ? " un" : ""}" ${x.un ? "" : `data-act="lixsw" data-k="${esc(x.id)}" data-lhold="${esc(x.id)}"`}><title>${esc(x.name)} · ${x.un ? "nicht erreichbar" : x.on ? (x.dim ? x.br + " %" : "an") : "aus"}${x.pos ? " · Raum aus der Position" : ""} · lang drücken für Details</title><circle cx="${it.x}" cy="${it.y}" r="${20 * q}" fill="transparent"/>${body}</g>`;
-    });
-    /* Kopfzeile, Etagen, nicht zugeordnete Flächen, Räume ohne Fläche */
-    const mapped = new Set([...map.values()].filter(Boolean).map((r) => r.k)), un = allR.filter((i) => !this._liPArea(i) && (this._liD().pmap || {})[i.id] !== "-");
-    const flOn = rs.map((i) => map.get(i.id)).filter((r) => r && r.on.length), nOn = flOn.reduce((a, r) => a + r.on.length, 0);
-    const shown = rooms.filter((r) => !r.hid), off = shown.filter((r) => !mapped.has(r.k) && r.lamps.length);
-    const bar = fls.length > 1 ? `<span class="sffl">${fls.map((f) => { const c = allR.filter((i) => i.fl === f.id).map((i) => map.get(i.id)).filter((r) => r && r.on.length).length; return `<button class="${f.id === fl ? "on" : ""}" data-act="lixfl" data-k="${esc(f.id)}">${esc(f.n)}${c ? ` <b class="l3fc">${c}</b>` : ""}</button>`; }).join("")}</span>` : "";
-    const sum = `<div class="l3psum"><span>${ic("lamp", 14)}<b>${nOn}</b> ${nOn === 1 ? "Lampe" : "Lampen"} an auf dieser Etage</span><span>${ic("grid", 14)}<b>${flOn.length}</b> von ${rs.filter((i) => map.get(i.id)).length} Räumen hell</span>
-      ${(() => { const nl = rs.map((i) => map.get(i.id)).filter((r) => r && longK[r.k]).length; return nl ? `<span class="w">${ic("bell", 14)}<b>${nl}</b> lange an</span>` : ""; })()}
-      ${(() => { const np = LA.filter((x) => !x.pe).length; return np ? (adm && (sf || this._grEdit) ? `<button class="u" data-act="lixplace" title="Im Baukasten platzieren">${np} ${np === 1 ? "Lampe" : "Lampen"} nicht im Plan${ic("chev", 13)}</button>` : `<span>${np} ${np === 1 ? "Lampe" : "Lampen"} nicht im Plan</span>`) : ""; })()}
-      ${un.length ? (adm ? `<button class="u" data-act="lixpun">${un.length} ${un.length === 1 ? "Fläche" : "Flächen"} nicht zugeordnet${ic("chev", 13)}</button>` : `<span class="u">${un.length} nicht zugeordnet</span>`) : ""}</div>`;
-    const offRow = off.length ? `<div class="l3poff"><span class="mut sm">Nicht im Grundriss:</span>${off.map((r) => `<button class="l3chip ${r.on.length ? "" : "off"}" style="--c:${r.on.length ? r.col : "#475569"}" data-act="lixroom" data-k="${esc(r.k)}" aria-label="${esc(r.name)} ${r.on.length ? "ausschalten" : "einschalten"}" title="${esc(r.lamps.map((q) => q.name).join(", "))}"><i></i>${esc(r.k === "_" ? "Ohne Bereich" : r.name)} · ${r.lamps.length} ${r.lamps.length === 1 ? "Lampe" : "Lampen"} · ${r.on.length ? r.on.length + " an" : "aus"}</button>`).join("")}</div>` : "";
-    const legend = `<div class="l3plg"><span><i style="background:#ffd2a1;box-shadow:0 0 6px #ffb36b"></i>an (echte Farbe)</span><span><i style="background:#475569"></i>aus</span><span><i style="border:1.5px dashed #64748b"></i>offline</span><span><i style="background:#334155;border:1.5px solid #94a3b8"></i>Lampe im Plan</span><span><i style="background:#475569;outline:1.5px dashed #94a3b8;outline-offset:2px;width:8px;height:8px"></i>noch nicht platziert</span><span><i class="un"></i>nicht zugeordnet</span><span>Fläche antippen = Raum schalten · Punkt antippen = Lampe · lang drücken = Details</span></div>`;
-    const vb = `${B.x0 - 16} ${B.y0 - 16} ${B.x1 - B.x0 + 32} ${B.y1 - B.y0 + 32}`;
-    this._liHold();
-    return `<div class="card l3pc"><h2>${ic("home", 18)}Lichtkarte<span class="sfhr">${bar}${adm && sf ? `<button class="sfed" data-act="gpedit">${ic("pencil", 14)} Grundriss bearbeiten</button>` : ""}</span></h2>
-      ${sum}<div class="l3pv"><svg viewBox="${vb}" role="img" aria-label="Grundriss mit eingeschalteten Lampen">${d}</svg></div>${offRow}${legend}</div>`;
-  }
-  /* Lang drücken (Handy) oder Rechtsklick (Computer) auf einen Lampenpunkt öffnet das Detail statt zu schalten */
   _liHold() {
     const sr = this.shadowRoot; if (!sr || this._liHoldOn) return; this._liHoldOn = true;
     const end = () => { clearTimeout(this._liHT); this._liHS = null; };
@@ -874,14 +562,6 @@ export default (api) => {
     sr.addEventListener("pointermove", (e) => { if (this._liHS && Math.hypot(e.clientX - this._liHS.x, e.clientY - this._liHS.y) > 8) end(); }, true);
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sr.addEventListener(t, end, true));
     sr.addEventListener("contextmenu", (e) => { const g = e.target.closest && e.target.closest("[data-lhold]"); if (!g) return; e.preventDefault(); end(); this._liHeld = Date.now(); this._modal = { type: "lixdet", id: g.dataset.lhold }; this._renderModal(); }, true);
-  }
-  _lixPmapModal(m) {
-    const P = this._gpPlan && this._gpPlan(), it = P && (P.items || []).find((i) => i.id === m.k); if (!it) return `<div class="ov" data-act="close"></div>`;
-    const rooms = this._liRooms().filter((r) => r.k !== "_"), cur = ((this._grS && this._grS.d && this._grS.d.rooms) || this._liD().pmap || {})[it.id] || "", auto = cur ? null : this._liPRoom(it, rooms);
-    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Fläche zuordnen</b><span>Grundriss: ${esc(it.n || "ohne Namen")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="mut sm" style="margin:0 0 10px">Welcher Bereich aus Home Assistant liegt hier? Seine Lampen leuchten dann auf dieser Fläche. Die Zuordnung steht in der Raumliste von Modul 0 und gilt für alle Module.</div>
-      <div class="gschips">${rooms.map((r) => `<button class="gsch ${cur === r.k || (!cur && auto && auto.k === r.k) ? "sel" : ""}" data-act="lixpmset" data-k="${esc(it.id)}" data-v="${esc(r.k)}">${esc(r.name)} (${r.lamps.length})</button>`).join("")}</div>
-      <div class="foot2" style="margin-top:12px"><button class="btn2" data-act="lixpmset" data-k="${esc(it.id)}" data-v="-">Kein Bereich</button>${cur ? `<button class="btn2" data-act="lixpmset" data-k="${esc(it.id)}" data-v="">Automatisch</button>` : ""}<button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   /* ================= Seite wie bisher (Build 1), für „Optik wie bisher“ ================= */
   _liPageOld() {
@@ -923,17 +603,14 @@ export default (api) => {
     if (a === "lixhide") { const h = this._liLay().hidden; this._liSave({ hidden: h.includes(k) ? h.filter((x) => x !== k) : [...h, k] }); return; }
     if (a === "lixunlink") { const l = this._liLay(); this._liSave({ scenes: { ...l.scenes, [k]: "" } }); return; }
     if ((a === "lixsw" || a === "lixroom") && this._liHeld && Date.now() - this._liHeld < 700) return;   /* nach langem Drücken nicht zusätzlich schalten */
-    if (a === "lixfl") { this._liFl = k; this._render(); return; }
-    if (a === "lixgo0") { if (this._mdActiveSet) { this._mdActiveSet("gr"); this._grTab = "raeume"; this._render(); } return; }   /* Zuordnen passiert in Modul 0 */
-    if (a === "lixedit0") { if (this._grEdit) { this._grEdit("li", ""); this._render(); } return; }
     if (a === "lixtab") { this._liTab = ["lampen", "regeln"].includes(k) ? k : "ov"; this._render(); return; }
     if (a.startsWith("lixr") && this._lixRAct(a, b, k)) return;
     if (a === "lixmig") {   /* Umstieg auf „Meine Lampen“ */
       if (!this._admin()) return;
       if (k === "later") { this._liSaveLamps(this._liD().lamps || [], { mode: "auto" }, "Alles bleibt wie bisher – umstellen kannst du jederzeit im Reiter „Lampen“"); return; }
       if (k === "pick") { this._liTab = "lampen"; this._liSaveLamps(this._liD().lamps || [], { mode: "mine" }); this._modal = { type: "lixadd", f: "neu", sel: [] }; this._renderModal(); return; }
-      const st = this._hass.states, PL = this._liPlaced();
-      const lamps = this._liAllLights().filter((e) => !Array.isArray((st[e].attributes || {}).entity_id)).map((e) => { const c = this._liNewCfg(e), pe = PL[e]; if (!this._liAreaOf(e) && pe && pe.room) { const pa = this._liPArea(pe.room); if (pa) c.room = pa; } if (pe && pe.it && pe.it.k) c.k = pe.it.k; return c; });
+      const st = this._hass.states;
+      const lamps = this._liAllLights().filter((e) => !Array.isArray((st[e].attributes || {}).entity_id)).map((e) => { return this._liNewCfg(e); });
       this._liTab = "lampen"; this._liSaveLamps(lamps, { mode: "mine" }, `${lamps.length} Lampen übernommen`); return;
     }
     if (a === "lixadd") { if (this._admin()) { this._modal = { type: "lixadd", f: "neu", sel: k === "new" ? this._liNewLamps() : [] }; this._renderModal(); } return; }
@@ -945,42 +622,14 @@ export default (api) => {
     if (a === "lixedit") { if (this._admin()) { this._modal = { type: "lixedit", k }; this._renderModal(); } return; }
     if (a === "lixek") { const m = this._modal; if (m && m.draft) { m.draft.k = k; this._renderModal(); } return; }
     if (a === "lixeao") { const m = this._modal; if (m && m.draft) { m.draft.alloff = m.draft.alloff === false; this._renderModal(); } return; }
-    if (a === "lixmfl") { const m = this._modal; if (m && m.type === "lixedit") { m.mfl = k; this._renderModal(); } return; }
-    if (a === "lixeunpl") { const m = this._modal; if (m && m.type === "lixedit") { m.pos = null; this._renderModal(); } return; }
-    if (a === "lixeroom") { const m = this._modal; if (m && m.draft) { m.draft.room = k; this._renderModal(); } return; }
     if (a === "lixesave") {
       const m = this._modal; if (!m || !m.draft) return;
-      this._lixSavePos(m, m.draft);
       const cur = (this._liD().lamps || []).filter((x) => x.e !== m.k), i = (this._liD().lamps || []).findIndex((x) => x.e === m.k), isNew = i < 0;
       const list = isNew ? [...cur, m.draft] : [...cur.slice(0, i), m.draft, ...cur.slice(i)];
       this._modal = null; this._renderModal(); this._liSaveLamps(list, { mode: "mine" }, isNew ? `${m.draft.n || this._wzName(m.k)} hinzugefügt` : "Gespeichert"); return;
     }
     if (a === "lixedel") { const D = this._liD(); this._modal = null; this._renderModal(); this._liSaveLamps((D.lamps || []).filter((x) => x.e !== k), { ignored: [...(D.ignored || []), k] }, `${this._wzName(k)} entfernt`); return; }
     if (a === "lixtest") { api.call(ID, "act", { a: "test", e: k }).then(() => this._toast(`${this._wzName(k)} blinkt`)).catch((err) => { this._toast(`${this._wzName(k)}: Testen hat nicht geklappt – ${String((err && err.message) || "").slice(0, 120)}`); this._liRefresh(); }); return; }
-    if (a === "lixplace") {   /* B7: in den Baukasten, Werkzeug „Lampe“ gewählt; die freien Lampen stehen dort als Liste. Ab Modul 0 Build 3 in Modul 0, danach zurück */
-      if (!this._admin()) return;
-      if (this._grEdit) { this._modal = null; this._renderModal(); this._grEdit("li", "l"); return; }
-      this._act("gpedit", b);
-      let n = 0; const go = () => { if (this._sfEd) { this._sfEd.tool = "l"; this._sfEd.sel = ""; this._render(); } else if (n++ < 12) setTimeout(go, 250); };
-      setTimeout(go, 500); return;
-    }
-    if (a === "lixpmap") { if (this._admin()) { this._modal = { type: "lixpmap", k }; this._renderModal(); } return; }
-    if (a === "lixpun") {   /* nächste nicht zugeordnete Fläche: Etage wechseln und „Fläche zuordnen“ öffnen */
-      const P = this._gpPlan && this._gpPlan(), rs = this._liRooms(), pm = this._liD().pmap || {}, fo = ((P && P.floors) || []).map((f) => f.id);
-      const un = ((P && P.items) || []).filter((i) => i.t === "r" && pm[i.id] !== "-" && !this._liPArea(i)).sort((x, y) => (x.fl === this._liFl ? -1 : 0) - (y.fl === this._liFl ? -1 : 0) || fo.indexOf(x.fl) - fo.indexOf(y.fl));
-      if (!un.length) return;
-      this._liFl = un[0].fl; this._render(); this._modal = { type: "lixpmap", k: un[0].id }; this._renderModal(); return;
-    }
-    if (a === "lixpmset") {
-      if (!this._admin()) return;
-      const S = this._liX || {}, v = b.dataset.v || "", pm = { ...((S.d && S.d.pmap) || {}) };
-      if (v) pm[k] = v; else delete pm[k];
-      if (S.d) S.d.pmap = pm;
-      this._modal = null; this._renderModal(); this._render();
-      if (this._grS && this._grS.d) { const r = { ...(this._grS.d.rooms || {}) }; if (v) r[k] = v; else delete r[k]; this._grS.d = { ...this._grS.d, rooms: r }; }   /* Raumliste von Modul 0 sofort mitziehen */
-      api.call(ID, "set", { pmap: { [k]: v } }).then((d) => { if (this._liX) { this._liX.d = d; this._liX.ts = Date.now(); } if (this._grDirty) this._grDirty(); this._render(); }).catch(() => this._toast("Speichern fehlgeschlagen"));
-      return;
-    }
     if (a === "lixmode") { if (!this._admin()) return; if (k === "mine" && !(this._liD().lamps || []).length) { this._modal = null; this._renderModal(); this._act("lixmig", { dataset: { k: "pick" } }); return; } this._liSaveLamps(this._liD().lamps || [], { mode: k === "mine" ? "mine" : "auto" }); return; }
     if (a === "lixview" || a === "lixoptik") {
       const S = this._liX || {}, patch = a === "lixview" ? { view: k } : { optik: k };
@@ -1017,7 +666,6 @@ export default (api) => {
   }
   _lixModal() {
     const m = this._modal, adm = this._admin();
-    if (m.type === "lixpmap") return this._lixPmapModal(m);
     if (m.type === "lixedit") return this._lixEditModal(m);
     if (m.type === "lixrnew") return this._lixRNewModal();
     if (m.type === "lixredit") return this._lixREditModal(m);
@@ -1048,7 +696,7 @@ export default (api) => {
       <div class="vrow"><span>Welche Lampen?<small class="mut" style="display:block">„Meine Lampen“: nur die, die du im Reiter „Lampen“ hinzufügst, mit eigenem Namen und Raum. „Automatisch“: alle Lampen aus Home Assistant.</small></span>${seg(this._liMine() ? "mine" : "auto", "lixmode", [["mine", "Meine Lampen"], ["auto", "Automatisch"]])}</div>
       <div class="lsec" style="margin-top:14px">${ic("palette", 15)}Darstellung</div>
       <div class="vrow"><span>Optik<small class="mut" style="display:block">„Wie bisher“ zeigt die Seite von Build 1 ohne Haus-Szene und Lichtschein.</small></span>${seg(P.optik, "lixoptik", [["neu", "Neu"], ["alt", "Wie bisher"]])}</div>
-      <div class="vrow"><span>Ansicht<small class="mut" style="display:block">Räume als Karten, alle Lampen als Liste oder der Grundriss aus Modul 11 als Lichtkarte. Bewegung folgt Anpassen → Animationen (Aus · Dezent · Voll).</small></span>${seg(P.view, "lixview", [["rooms", "Räume"], ["list", "Liste"], ["plan", "Grundriss"]])}</div>
+      <div class="vrow"><span>Ansicht<small class="mut" style="display:block">Räume als Karten oder alle Lampen als Liste. Bewegung folgt Anpassen → Animationen (Aus · Dezent · Voll).</small></span>${seg(P.view, "lixview", [["rooms", "Räume"], ["list", "Liste"]])}</div>
       <div class="lsec" style="margin-top:14px">${ic("lamp", 15)}Szenenknöpfe</div>
       <div class="mut sm" style="margin:0 0 4px">Jeder Knopf ruft eine Szene oder ein Skript aus Home Assistant auf. Ohne Auswahl bleibt er unverknüpft und öffnet diese Einstellungen. „Alle aus“ ist eingebaut.</div>
       ${slot("night", "Gute Nacht", "Zum Beispiel deine Szene zum Schlafengehen")}${slot("arrive", "Ankommen", "Zum Beispiel Licht im Flur und Wohnzimmer")}${slot("cozy", "Gemütlich", "Zum Beispiel warmes, gedimmtes Licht")}
@@ -1069,8 +717,7 @@ export default (api) => {
     search: [
       { id: "scenes", t: "Licht: Szenen", k: "licht lampe szene gute nacht ankommen gemütlich", h: "Szenenknöpfe wie „Gute Nacht“ und „Ankommen“." },
       { id: "long", t: "Licht: Hinweis bei langem Licht", k: "licht lange an hinweis leer raum vergessen", h: "Hinweis, wenn Licht lange brennt." },
-      { id: "look", t: "Licht: Optik und Ansicht", k: "licht optik wie bisher liste räume ansicht", h: "Neue Optik oder wie bisher, Räume, Liste oder Grundriss." },
-      { id: "plan", t: "Licht: Grundriss als Lichtkarte", k: "licht grundriss lichtkarte plan etage fläche zuordnen", h: "Räume im Grundriss leuchten in der Farbe ihrer Lampen." },
+      { id: "look", t: "Licht: Optik und Ansicht", k: "licht optik wie bisher liste räume ansicht", h: "Neue Optik oder wie bisher, Räume oder Liste." },
     ],
   };
 };

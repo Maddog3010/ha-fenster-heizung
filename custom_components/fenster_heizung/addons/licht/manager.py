@@ -32,6 +32,8 @@ from homeassistant.util import dt as dt_util
 from custom_components.fenster_heizung.addon_api import AddonError, SWAddon
 from custom_components.fenster_heizung.const import DOMAIN
 
+from custom_components.fenster_heizung.kern.raeume import raeume, raum_liste
+
 from . import logic as L
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,7 +50,6 @@ class Addon(SWAddon):
         self.burn = L.Burn(dt_util.DEFAULT_TIME_ZONE, d.get("burn"))
         self.prefs = L.clean_prefs(d.get("prefs"))
         self.legacy = L.clean_legacy(d.get("legacy"))
-        self.pmap = L.clean_pmap(d.get("pmap"))
         self.lamps = L.clean_lamps(d.get("lamps"))
         self.mode = d.get("mode") if d.get("mode") in L.MODES else ""
         self.ignored = L.clean_ignored(d.get("ignored"))
@@ -72,9 +73,6 @@ class Addon(SWAddon):
         self.core.on_unload(self.hass.bus.async_listen(f"{DOMAIN}_sicherheit", self._on_sf))
         self._rewatch()
         self.core.provide("licht", self)
-        gr = self.hass.data.get(DOMAIN, {}).get("grundriss")  # ab Modul 0 Build 2: Zuordnung zieht in die Raumliste von Modul 0
-        if gr is not None and hasattr(gr, "merge_pmap") and self.pmap:
-            gr.merge_pmap(self.pmap)
         self._save(1)
         self._push()
 
@@ -86,7 +84,7 @@ class Addon(SWAddon):
         self.hass.data.get(DOMAIN, {}).pop("licht", None)
 
     def _save(self, delay: float = 10) -> None:
-        self.store.async_delay_save(lambda: {"burn": self.burn.dump(), "prefs": self.prefs, "pmap": self.pmap, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "legacy": self.legacy, "started": self.started,
+        self.store.async_delay_save(lambda: {"burn": self.burn.dump(), "prefs": self.prefs, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "legacy": self.legacy, "started": self.started,
                                              "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause, "rsun": self.rsun}, delay)
 
     # ---- Lampen
@@ -190,8 +188,8 @@ class Addon(SWAddon):
     def _state(self) -> dict[str, Any]:
         t = time.time()
         return {"ver": 2, "on": {e: round(v) for e, v in self.burn.on.items()}, "today": {e: round(s) for e, s in self.burn.today(t).items()},
-                "week": self.burn.week(t), "groups": self._groups(), "prefs": self.prefs, "pmap": self.pmap, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "errs": self.errs, "legacy": bool(self.legacy),
-                "areas": self.core.areas(), "floors": self._floors(), "since": self.started,
+                "week": self.burn.week(t), "groups": self._groups(), "prefs": self.prefs, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "errs": self.errs, "legacy": bool(self.legacy),
+                "areas": raum_liste(self.hass, self.core.areas()), "floors": self._floors(), "since": self.started,
                 "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause if self._paused() else 0, "rinfo": self._rinfo()}
 
     async def _c_get(self, data: dict[str, Any], admin: bool) -> dict[str, Any]:
@@ -218,16 +216,6 @@ class Addon(SWAddon):
             self._rs = {k: v for k, v in self._rs.items() if k in ids}
             self.rsun = {k: v for k, v in self.rsun.items() if k in ids}
             self._rewatch()
-        pm = data.get("pmap")  # Grundriss-Zuordnung: {Plan-ID: Bereich | "-" | ""}; leer = wieder automatisch
-        if isinstance(pm, dict):
-            merged = {**self.pmap, **{k: v for k, v in pm.items() if isinstance(v, str) and v}}
-            for k, v in pm.items():
-                if v in ("", None):
-                    merged.pop(k, None)
-            self.pmap = L.clean_pmap(merged)
-            gr = self.hass.data.get(DOMAIN, {}).get("grundriss")
-            if gr is not None and hasattr(gr, "set_rooms"):
-                gr.set_rooms({k: v for k, v in pm.items() if isinstance(k, str)})
         self._save(2)
         return self._state()
 
@@ -318,6 +306,9 @@ class Addon(SWAddon):
         c = next((x for x in self.lamps if x["e"] == e), None) if self.mode == "mine" else None
         if c and c.get("room"):
             return c["room"]
+        r = raeume(self.hass)
+        if r is not None and r.von(e):   # next2 N9: gemeinsame Raumliste
+            return r.schluessel(r.von(e))
         try:
             from homeassistant.helpers import device_registry as dr, entity_registry as er
             ent = er.async_get(self.hass).async_get(e)

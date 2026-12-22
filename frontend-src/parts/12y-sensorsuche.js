@@ -15,7 +15,6 @@
   /* Raum aus dem Zusammenhang: Raumeinstellungen, Messwerk-Aufgabe „… · Bad“, Messraum */
   _pkCtx() {
     const m = this._modal || {};
-    if (String(this._pkId || "").startsWith("grxpk|") && this._grPkCtx) return this._grPkCtx();   /* Modul 0: Raum, in dem das Element im Plan steht */
     if (m.type === "opt") return m.name || "";
     if (m.type === "mwpick") { const t = ((this._mwD || {}).tasks || []).find((x) => x.id === m.k); return t && t.n.includes(" · ") ? t.n.split(" · ").pop() : ""; }
     if (m.type === "msx" || m.type === "msedit") return (m.draft && m.draft.name) || "";
@@ -31,7 +30,7 @@
     const u = (st && st.attributes.unit_of_measurement) || ""; if (u) why.push(u);
     const dc = (st && st.attributes.device_class) || "";
     if (["temperature", "humidity"].includes(dc) && /thermostat|trv|ventil|heizkörper/i.test(`${this._wzName(e)} ${A.devName}`)) { s -= 14; why.push("misst am Heizkörper"); }
-    const used = (this._mwD && this._mwD.sensors && this._mwD.sensors[e]) || (String(this._pkId || "").startsWith("grxpk|") && this._grPkUsed && this._grPkUsed().has(e));
+    const used = (this._mwD && this._mwD.sensors && this._mwD.sensors[e]);
     if (used && e !== cur) { s -= 22; why.push(this._mwD && this._mwD.sensors && this._mwD.sensors[e] ? "schon für etwas anderes genutzt" : "schon im Plan"); }
     if (rolle && this._n2SvPunkte) { const r = this._n2SvPunkte(e, rolle); s += r.p; why.unshift(...r.why); fit = r.fit; }
     if (e === cur) { s += 10; why.unshift("jetzt gewählt"); }

@@ -12,7 +12,7 @@
       { titel: "Zonen", wert: String(zonen), einheit: "", art: "info", vergleich: dyn ? "mit Bausteinen belegt" : "Beispiel" },
       { titel: "Leitungen", wert: String(nP), einheit: "", art: "info", vergleich: nP ? "im Plan" : "noch keine gezeichnet" },
     ];
-    const verb = this._n2Verbunden([["wx", "weather", "liefert Regen und Frost"], ["sp", "sun", "liefert Sonne"], ["gr", "houseGarage", "kennt das Grundstück"]]);
+    const verb = this._n2Verbunden([["wx", "weather", "liefert Regen und Frost"], ["sp", "sun", "liefert Sonne"]]);
     return `<sw-modulseite class="n2ga" breitbild modul="ga" symbol="garden" titel="Garten" satz="${esc(satz)}">
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <div class="n2gak">${defs}${grid}</div>

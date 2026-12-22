@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .kern.raeume import raeume
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,36 +56,12 @@ TEST_NOTE_GAP_S = 7 * 86400
 MAX_ACTS = 12
 MAX_LOG = 100
 MAX_META = 60
-MAX_ITEMS = 400
-MAX_FLOORS = 6
-MAX_BG = 320_000
 MAX_DEP = 30
 LIFE_NOTE_GAP_S = 7 * 86400
 BHIST_MAX = 60
 TEST_ALARM_MAX_S = 120  # Alarm bis zu dieser Dauer gilt als Test per Testknopf
 THIST_MAX = 24  # Prüfungen und Batterietausche je Melder fürs Jahresband
 BHIST_GAP_S = 20 * 3600
-LN_K = ("strom", "wasser", "abwasser", "heizung", "daten")  # Leitungsplan (Addon Max): Art der Leitung
-ITEM_T = ("r", "w", "d", "f", "s", "x", "m", "l", "g", "a", "h", "o")  # l = Lampe (Modul 18, ab 2026.11.4b51), g = mobiles Gerät, a = Markise (Modul 0 Build 7), h = Haustechnik (Build 9)
-LAMP_K = ("decke", "steh", "spot", "streifen", "aussen", "tisch")  # tisch ab Modul 18 Build 7
-DOOR_K = ("doppel", "schiebe", "pendel", "falt", "garage", "glas")  # Modul 0 Build 7: Arten der Tür (ohne = Drehtür)
-WIN_K = ("boden", "dach")  # Modul 0 Build 7: Arten des Fensters (ohne = normal); Rollladen ist seit 2026.11.4.7 ein eigener Schalter (ro)
-STAIR_K = ("l", "u", "wendel", "boden")  # Modul 0 Build 7: L-Treppe, U-Treppe (halbgewendelt), Wendeltreppe, Dachbodentreppe (ohne = gerade)
-DEV_K = ("heizer", "entf")  # Modul 0 Build 7: mobiler Heizer, mobiler Luftentfeuchter (aus Modul 1)
-DEV_DOM = ("switch", "climate", "humidifier", "fan", "input_boolean", "water_heater")
-TECH_K = ("heizkoerper", "thermostat", "klima", "lueftung", "kamin", "therme", "wp", "speicher", "steckdose", "schalter", "lichtschalter", "sicherung", "zaehler", "wechselrichter", "akku", "wallbox",
-          "temp", "bewegung", "kontakt", "wasser", "luft", "hell", "wlan", "router", "kamera", "klingel", "lautsprecher", "tv",
-          "haupthahn_w", "haupthahn_g", "feuerloescher", "notausgang", "sammelpunkt", "erstehilfe", "notiz", "nfc", "eauto")  # Modul 0 Build 9: Haustechnik, Sensoren, Notfall
-MOB_K = ("bett", "bett1", "sofa", "sessel", "tisch", "couchtisch", "schreibtisch", "schrank", "regal", "kommode", "tvboard", "kueche", "insel", "kuehlschrank",
-         "waschmaschine", "badewanne", "dusche", "wc", "waschbecken",
-         "baum", "busch", "hecke", "beet", "rasen", "weg", "zaun", "tor", "pool", "gartenhaus", "garage", "carport", "pv", "muell", "zisterne",
-         "gartentisch", "grill", "trampolin", "auto", "maehroboter",
-         "fz_golf", "fz_passat", "fz_id4", "fz_t6", "fz_tesla3", "fz_tesla_y", "fz_bmw3", "fz_c", "fz_a4", "fz_octavia", "fz_focus", "fz_corsa", "fz_zoe", "fz_500",  # Addon Fahrzeuge (Max)
-         "hochbeet", "obstbaum", "teich", "gewaechshaus", "kompost", "regentonne", "bewaesserung", "wasserhahn", "spielturm", "schaukel", "sandkasten",
-         "whirlpool", "sauna", "liegestuhl", "sonnenschirm", "feuerstelle", "trittsteine", "holzterrasse", "fahrrad", "gartenlampe",
-         "nachttisch", "kleiderschrank", "schuhschrank", "garderobe", "teppich", "tischrund", "hocker", "stuhl", "kinderbett", "stockbett", "buecherregal", "herd", "spuelmaschine", "gefrierschrank", "theke", "spuele", "trockner", "doppelwaschtisch", "waeschestaender", "kiesbett", "pergola", "blumenkuebel", "brunnen", "steinmauer", "kraeuter", "tischtennis", "hollywood", "hundehuette", "fussballtor", "wallbox", "waermepumpe", "briefkasten", "kellerabgang", "lichtschacht", "terrasse", "fahrradgarage", "solarthermie")  # Modul 0 Build 10 und v0.15: Möbel und Außenbereich (Katalog mit 96 Gegenständen)
-_PK = re.compile(r"^pk_[a-z][a-z0-9]{1,11}_[a-z][a-z0-9]{1,23}$")  # Gegenstand aus einem Paket: pk_<paket>_<gegenstand>
-FLOOR_K = ("keller", "eg", "og", "dg", "dachboden", "garage")  # v0.16 F1: Art der Etage
 FLOOR_M = ("holz", "parkett_hell", "parkett_dunkel", "fliese", "fliese_gross", "fliese_klein", "naturstein", "teppich", "vinyl", "pflaster", "rasen")  # v0.16 A4
 _ID = re.compile(r"^[a-z0-9_]{1,24}$")
 _MON = re.compile(r"^(20\d\d|19\d\d)-(0[1-9]|1[0-2])$")
@@ -116,7 +93,7 @@ def default_cfg() -> dict[str, Any]:
         "kinds": list(KINDS), "excl": [], "repeat": 10,
         "bat": {"on": True, "pct": 20}, "off": {"on": True, "min": 60}, "test": {"on": True, "months": 6},
         "acts": [], "notify": {"alarm": True, "end": False, "bat": True, "off": True, "test": True, "life": True, "depart": True, "self": True, "to": []},
-        "meta": {}, "add": [], "plan": {"floors": [{"id": "eg", "n": "EG"}], "items": [], "bg": {}, "scale": 40},
+        "meta": {}, "add": [],
         "quiet": {"on": False, "from": "22:00", "to": "07:00"}, "lead": 30,
         "depart": {"on": True, "ents": [], "frost": {"on": False, "ent": "", "below": 3}},
         "proto": {"name": "", "addr": "", "who": ""}, "ui": {"old": False},
@@ -215,7 +192,6 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
             "press": _ent(m.get("press"), ("button",)),
         }
     d["meta"] = meta
-    d["plan"] = clean_plan(r.get("plan"))
     q = r.get("quiet") if isinstance(r.get("quiet"), dict) else {}
     d["quiet"] = {"on": bool(q.get("on", False)), "from": q.get("from") if _HM.match(str(q.get("from"))) else "22:00", "to": q.get("to") if _HM.match(str(q.get("to"))) else "07:00"}
     d["lead"] = min((0, 7, 14, 30, 60), key=lambda x: abs(x - int(_num(r.get("lead"), 0, 60, 30))))
@@ -248,188 +224,6 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
     se = r.get("selftest") if isinstance(r.get("selftest"), dict) else {}
     d["selftest"] = {"on": bool(se.get("on", True))}
     return d
-
-
-def _poly(raw: Any) -> list[list[int]] | None:
-    """Eckpunkte eines Raums (3 bis 16, ganze Zahlen). Ungültig oder ohne Fläche: None, dann gilt das Rechteck."""
-    if not isinstance(raw, list) or not 3 <= len(raw) <= 16:
-        return None
-    out: list[list[int]] = []
-    for p in raw:
-        if not (isinstance(p, (list, tuple)) and len(p) == 2):
-            return None
-        out.append([int(_num(p[0], -50, 1200, 0)), int(_num(p[1], -50, 1200, 0))])
-    area = sum(out[i][0] * out[(i + 1) % len(out)][1] - out[(i + 1) % len(out)][0] * out[i][1] for i in range(len(out)))
-    return out if abs(area) >= 400 else None
-
-
-def clean_plan(raw: Any) -> dict[str, Any]:
-    r = raw if isinstance(raw, dict) else {}
-    floors, ids = [], set()
-    for f in r.get("floors") if isinstance(r.get("floors"), list) else []:
-        if isinstance(f, dict) and _ID.match(str(f.get("id") or "")) and f["id"] not in ids and len(floors) < MAX_FLOORS:
-            ids.add(f["id"])
-            floors.append({"id": f["id"], "n": str(f.get("n") or f["id"]).strip()[:16] or f["id"]})
-            if f.get("k") in FLOOR_K:
-                floors[-1]["k"] = f["k"]
-            if f.get("ga") in (1, True):  # Modul 0 Build 10: Grundstück (Außenbereich) statt Geschoss
-                floors[-1]["ga"] = 1
-            if f.get("ub") in (1, True):  # F1: unbeheizte Etage (Keller, Dachboden) für Modul 1
-                floors[-1]["ub"] = 1
-            if f.get("hl") in (1, True):  # F1: halbe Etage (Split-Level)
-                floors[-1]["hl"] = 1
-    if not floors:
-        floors, ids = [{"id": "eg", "n": "EG"}], {"eg"}
-    items, seen = [], set()
-    for it in r.get("items") if isinstance(r.get("items"), list) else []:
-        if not isinstance(it, dict) or len(items) >= MAX_ITEMS or it.get("t") not in ITEM_T:
-            continue
-        iid, fl = str(it.get("id") or ""), str(it.get("fl") or "")
-        if not _ID.match(iid) or iid in seen or fl not in ids:
-            continue
-        seen.add(iid)
-        o = {"id": iid, "fl": fl, "t": it["t"]}
-        for k in ("x2", "y2"):
-            if k in it:
-                o[k] = int(_num(it[k], -50, 1200, 0))
-        for k in ("w", "h"):
-            if k in it:
-                o[k] = int(_num(it[k], 0, 3000, 0))
-        for k in ("x", "y"):
-            if k in it:
-                o[k] = int(_num(it[k], -3000, 3000, 0))
-        # 2026.11.4.6: Nicht die linke obere Ecke, sondern die Mitte muss im Plan liegen. Ein langer, gedrehter Zaun hat
-        # seine (ungedrehte) Ecke weit links oben – vorher wurde sie auf −50 begrenzt und der Zaun sprang beim Speichern.
-        for k, dk in (("x", "w"), ("y", "h")):
-            if k in o:
-                half = o.get(dk, 0) / 2
-                c = min(1200.0, max(-50.0, o[k] + half))
-                o[k] = int(round(c - half))
-        o["r"] = int(round(_num(it.get("r"), -360, 720, 0))) % 360  # Modul 0 Build 7: frei drehbar (0–359°)
-        if it["t"] in ("d", "f", "a") and it.get("b") is not None:
-            o["b"] = int(_num(it.get("b"), 40, 600, 90))  # Breite in cm
-        if it["t"] == "d" and it.get("dk") in DOOR_K:
-            o["dk"] = it["dk"]
-        if it["t"] == "f":
-            if it.get("fk") in WIN_K:
-                o["fk"] = it["fk"]
-            if it.get("fk") == "rollo" or it.get("ro") in (1, True):  # früher eine eigene Art „mit Rollladen“ – jetzt zu jeder Art
-                o["ro"] = 1
-            if it.get("hh") is not None:
-                o["hh"] = int(_num(it.get("hh"), 30, 400, 120))  # Höhe in cm
-        if it["t"] == "s" and it.get("sk") in STAIR_K:
-            o["sk"] = it["sk"]
-        o["n"] = str(it.get("n") or "").strip()[:30]
-        if it["t"] in ("d", "r"):
-            for fk_ in ("dg", "ds"):  # dg: Durchgang statt Tür, ds: Raumrand nur gestrichelt (keine Wand)
-                if (fk_ == "dg") == (it["t"] == "d") and it.get(fk_) in (1, True):
-                    o[fk_] = 1
-        if it["t"] in ("d", "a"):
-            for mk_ in ("mv", "mh"):
-                if it.get(mk_) in (1, True):
-                    o[mk_] = 1  # Türöffnung gespiegelt (Seite, Angel)
-        if it["t"] in ("d", "s") and it.get("ex") in (0, 1, True, False):
-            o["ex"] = 1 if it["ex"] else 0  # Ausgang: Außentür oder Treppe nach unten
-        o["e"] = _ent(it.get("e"), ("binary_sensor",))
-        if it["t"] in ("d", "f") and o["e"] and _ent(it.get("ek"), ("binary_sensor",)) not in ("", o["e"]):  # 2026.11.5b38: zweiter Kontakt für die Kippstellung (ging beim Speichern verloren)
-            o["ek"] = it["ek"]
-        if it["t"] == "l":  # Lampe: Entität light.*, Art (Streifen wird als Balken gezeichnet und gedreht)
-            o["e"] = _ent(it.get("e"), ("light",))
-            o["k"] = it.get("k") if it.get("k") in LAMP_K else "decke"
-        if it["t"] == "g":  # mobiles Gerät: Heizer oder Luftentfeuchter, folgt auf Wunsch dem Standort aus Modul 1
-            o["e"] = _ent(it.get("e"), DEV_DOM)
-            o["gk"] = it.get("gk") if it.get("gk") in DEV_K else "heizer"
-            if it.get("fix") in (1, True):
-                o["fix"] = 1
-        if it["t"] == "o":  # Möbel / Außen: Art, Größe über w/h, optional eine Entität (Pool-Temperatur, PV-Leistung, Zisterne …)
-            o["ok"] = it.get("ok") if it.get("ok") in MOB_K or _PK.match(str(it.get("ok") or "")) else "tisch"
-            o["e"] = _ent(it.get("e"))
-            if isinstance(it.get("fc"), int) and not isinstance(it.get("fc"), bool) and 1 <= it["fc"] <= 8:  # v0.17: eigene Farbe
-                o["fc"] = it["fc"]
-            if _ID.match(str(it.get("gd") or "")):  # C4: Gerät aus Modul 4 (Gerätestrom), dessen Lauf im Plan steht
-                o["gd"] = str(it["gd"])[:16]
-            if isinstance(it.get("mt"), int) and not isinstance(it.get("mt"), bool) and 1 <= it["mt"] <= 6:  # v0.17: Material (Holz, Stoff, Metall, Glas, Stein, Leder)
-                o["mt"] = it["mt"]
-            if it.get("lk") in (1, True):  # v0.15: „Fest“ – im Baukasten nicht versehentlich verschiebbar
-                o["lk"] = 1
-        if it["t"] == "h":  # Haustechnik: Art, beliebige Entität, Reichweite/Blickwinkel, Notiztext
-            o["hk"] = it.get("hk") if it.get("hk") in TECH_K else "steckdose"
-            o["e"] = _ent(it.get("e"))
-            if o["hk"] == "heizkoerper":  # 2026.11.5b38: Länge und Tiefe in cm (gingen beim Speichern verloren)
-                if it.get("lw") not in (None, ""):
-                    o["lw"] = int(_num(it.get("lw"), 30, 300, 100))
-                if it.get("dp") not in (None, ""):
-                    o["dp"] = int(_num(it.get("dp"), 6, 30, 10))
-            if it.get("lk") in (1, True):
-                o["lk"] = 1
-            if it.get("rg") is not None:
-                o["rg"] = round(_num(it.get("rg"), 1, 30, 6) * 2) / 2
-            if it.get("fov") is not None:
-                o["fov"] = int(_num(it.get("fov"), 20, 360, 90))
-            if o["hk"] == "notiz":
-                o["tx"] = str(it.get("tx") or "").strip()[:200]
-        if it["t"] == "a":  # Markise: Rollo-Entität (cover), Ausfall in cm
-            o["e"] = _ent(it.get("e"), ("cover",))
-            o["tf"] = int(_num(it.get("tf"), 50, 800, 300))
-        if it["t"] == "m":
-            o["rg"] = round(_num(it.get("rg"), 0, 15, 0) * 2) / 2  # Reichweite in Metern, 0 = je nach Art
-        if it["t"] == "r":
-            o["lk"] = str(it.get("lk") or "").strip()[:40]  # Raum aus Modul 1
-            if it.get("hh") not in (None, ""):  # v0.16 F1: Raumhöhe und Dachschräge (Kniestock, Neigung, Seite der niedrigen Kante)
-                o["hh"] = int(_num(it.get("hh"), 180, 600, 250))
-                if it.get("dn") not in (None, "") and it.get("sd") in ("n", "s", "w", "o"):
-                    o["dn"], o["sd"] = int(_num(it.get("dn"), 10, 70, 35)), it["sd"]
-                    o["kn"] = int(_num(it.get("kn"), 0, 200, 100))
-            if it.get("fm") in FLOOR_M:  # v0.16 A4: Bodenbelag und Verlegerichtung (ohne Angabe: Belag nach dem Raumnamen)
-                o["fm"] = it["fm"]
-                if it.get("fd") in (45, 90):
-                    o["fd"] = int(it["fd"])
-            pts = _poly(it.get("pts"))
-            if pts:  # freie Raumform: x, y, w, h bleiben der umschließende Rahmen
-                o["pts"] = pts
-                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-                o["x"], o["y"], o["w"], o["h"] = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
-        if it["t"] == "o" and isinstance(it.get("sg"), str) and re.match(r"^[a-z0-9]{3,12}$", it["sg"]):  # Set: Teile wandern gemeinsam
-            o["sg"] = it["sg"]
-        if it["t"] == "f" and _ent(it.get("rc"), ("cover",)):  # C5: Rollladen (cover) am Fenster
-            o["rc"] = it["rc"]
-        if it["t"] in ("h", "o") and isinstance(it.get("wt"), str) and re.match(r"^[a-z0-9]{4,16}$", it["wt"]):  # C10: Wartungsaufgabe (Modul 15) am Gegenstand
-            o["wt"] = it["wt"]
-        if it["t"] == "h" and o.get("hk") in ("steckdose", "schalter", "lichtschalter") and it.get("hh") not in (None, ""):  # Höhe über dem Boden (cm) für die Wandansicht
-            o["hh"] = int(_num(it.get("hh"), 0, 300, 30 if o["hk"] == "steckdose" else 105))
-        if it["t"] == "h" and it.get("hk") == "kamera" and _ent(it.get("mv"), ("binary_sensor",)):  # C12: Bewegungsmelder zur Kamera
-            o["mv"] = it["mv"]
-        items.append(o)
-    bg = {}
-    for k, v in (r.get("bg") if isinstance(r.get("bg"), dict) else {}).items():
-        if k in ids and isinstance(v, str) and len(v) <= MAX_BG and re.match(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", v):
-            bg[k] = v
-    out = {"floors": floors, "items": items, "bg": bg, "scale": int(_num(r.get("scale"), 10, 120, 40))}  # scale = Bildpunkte je Meter (Plan ist 800 breit)
-    if r.get("bk") in (25, 50):  # F1: Balkon und Terrasse zählen anteilig zur Wohnfläche (25 oder 50 %)
-        out["bk"] = int(r["bk"])
-    lns = []  # Leitungsplan: Leitungen in der Wand (waagerecht mit Höhe über Boden, oder senkrecht = ein Punkt)
-    for q in (r.get("ln") if isinstance(r.get("ln"), list) else [])[:300]:
-        if not isinstance(q, dict) or q.get("fl") not in ids or q.get("k") not in LN_K:
-            continue
-        o = {"id": str(q.get("id") or "")[:24] or f"l{len(lns)}", "fl": q["fl"], "k": q["k"], "x": round(_num(q.get("x"), -2000, 4000, 0)), "y": round(_num(q.get("y"), -2000, 4000, 0))}
-        if q.get("v") in (1, True):
-            o["v"] = 1
-            o["x2"], o["y2"] = o["x"], o["y"]
-            if q.get("hz") is not None and q.get("hz2") is not None:  # senkrechte Leitung nur von … bis … (cm über Boden); ohne: Boden bis Decke
-                lo, hi = sorted((int(_num(q.get("hz"), 0, 400, 0)), int(_num(q.get("hz2"), 0, 400, 250))))
-                if hi - lo >= 5:
-                    o["hz"], o["hz2"] = lo, hi
-        else:
-            o["x2"], o["y2"] = round(_num(q.get("x2"), -2000, 4000, o["x"])), round(_num(q.get("y2"), -2000, 4000, o["y"]))
-            o["hz"] = int(_num(q.get("hz"), 0, 400, 115))
-        if q.get("n"):
-            o["n"] = str(q["n"]).strip()[:40]
-        lns.append(o)
-    if lns:
-        out["ln"] = lns
-    if r.get("north") is not None:  # Modul 0 Build 10: wohin Norden zeigt (Grad, im Uhrzeigersinn ab „oben“) – für das Sonnenlicht
-        out["north"] = int(round(_num(r.get("north"), -360, 720, 0))) % 360
-    return out  # Bildpunkte je Meter (Plan ist 800 breit)
 
 
 def kind_of(device_class: Any) -> tuple[str, str] | None:
@@ -484,13 +278,15 @@ def months_since(iso: str | None, now: Any) -> float | None:
     return max(0.0, (now - t).total_seconds() / (30.44 * 86400))
 
 
+SYMBOL = {"smoke": "smoke", "moisture": "water", "gas": "gas", "carbon_monoxide": "gas"}   # Symbole der Raum-Karte
+
+
 class SicherheitManager:
     SCHEMA = SCHEMA  # für die Diagnose
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._store = SafeStore(hass, 1, f"{DOMAIN}_sicherheit")
-        self._pstore = SafeStore(hass, 1, f"{DOMAIN}_sicherheit_plan")  # Grundriss und Hintergrundbild getrennt von den Einstellungen
         self._known: set[str] = set()
         self._btns: dict[str, str] = {}  # Testknopf-Entität → Melder
         self._regc: tuple[dict[str, str], dict[str, str]] | None = None
@@ -523,14 +319,8 @@ class SicherheitManager:
     # ---- Start/Stop
     async def async_start(self) -> None:
         d = await self._store.async_load()
-        pd = await self._pstore.async_load()
-        migrate = False
         if isinstance(d, dict):
             self.cfg = clean_cfg(d.get("cfg"))
-            if isinstance(pd, dict) and isinstance(pd.get("plan"), dict):
-                self.cfg["plan"] = clean_plan(pd["plan"])
-            else:
-                migrate = bool(self.cfg["plan"]["items"] or self.cfg["plan"]["bg"])  # Stand vor 2026.11.4: Plan lag in den Einstellungen
             self.last_test = str(d.get("last_test") or "")
             self.first_seen = str(d.get("first_seen") or "")
             self.tested = {str(k): str(v) for k, v in (d.get("tested") or {}).items() if isinstance(v, str)}
@@ -561,19 +351,6 @@ class SicherheitManager:
             la = d.get("last_alarm") if isinstance(d.get("last_alarm"), dict) else {}
             if la.get("t"):
                 self.last_alarm = {k: str(la.get(k) or "") for k in ("t", "melder", "name", "raum")}
-        hs = self.hass.data.get(DOMAIN, {}).get("grundriss")  # Modul 0 · Haus & Grundriss: der Plan gehört dem Kern
-        if hs is not None:
-            if hs.has:
-                self.cfg["plan"] = clean_plan(hs.plan)
-            else:
-                hs.adopt(self.cfg["plan"], "sf")  # einmaliger Umzug aus Modul 11
-            self._unsub_gr = hs.listen(self._gr_changed)  # Modul 0 Build 3: Plan wird in Modul 0 bearbeitet, Modul 11 liest mit
-        if migrate:
-            try:
-                self._store.snapshot_now()
-            except Exception:  # noqa: BLE001 - Kopie ist nur ein Zusatz
-                _LOGGER.debug("Kopie vor der Übernahme nicht möglich", exc_info=True)
-            self._save()
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
         self._unsub_ev = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._on_state)
         self._unsub_reg = self.hass.bus.async_listen(REG_EVENT, self._on_reg)
@@ -586,16 +363,6 @@ class SicherheitManager:
         self.hass.async_create_task(self._tick(None))
         self._kern_anmelden()
 
-    def _gr_changed(self) -> None:
-        """Plan in Modul 0 geändert (Baukasten in Modul 0): eigene Kopie nachziehen, ohne zurückzuschreiben."""
-        hs = self.hass.data.get(DOMAIN, {}).get("grundriss")
-        if hs is None:
-            return
-        p = clean_plan(hs.plan)
-        if p != self.cfg["plan"]:
-            self.cfg["plan"] = p
-            self._save()
-
     # ---- Kern (nur in der next-Version vorhanden): Sicherheit bietet seine Daten an (nur lesend)
     def _kern_anmelden(self) -> None:
         """Neuaufbau P3e: Den Stand der Rauch- und Sicherheitsmelder für andere Module anbieten. Nur mit Sponsor Max in next; ohne Kern (beta) geschieht nichts."""
@@ -605,8 +372,24 @@ class SicherheitManager:
         try:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("sicherheit.status", "sicherheit", self.kern_status, bedingung=bed)
+            r.anbieten("raum.karte", "sicherheit", self.raum_karte, rang=20)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Sicherheit: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def raum_karte(self, _raum: dict[str, Any], ents: list[str]) -> dict[str, Any] | None:
+        """Karte „Sicherheit“ auf der Raum-Seite: Melder des Raums mit Zustand und Batterie."""
+        if not self.active():
+            return None
+        z = []
+        for d in self.detectors():
+            if d["id"] not in ents:
+                continue
+            al, bat = bool(self.st.get(d["id"], {}).get("a")), f", Batterie {d['bat']:.0f} %" if d["bat"] is not None else ""
+            schwach = d["bat"] is not None and d["bat"] < self.cfg["bat"]["pct"]
+            ruhe = "trocken" if d["k"] == "moisture" else "ruhig"
+            z.append({"s": SYMBOL.get(d["k"], "shield"), "t": d["name"], "u": ("nicht erreichbar" if d["off"] else ruhe if not al else "löst aus") + bat,
+                      "w": "Alarm" if al else "prüfen" if d["off"] or schwach else "gut", "art": "schlecht" if al else "warnung" if d["off"] or schwach else "gut"})
+        return {"modul": "sf", "titel": "Sicherheit", "symbol": "shield", "zeilen": z} if z else None
 
     def kern_status(self) -> dict[str, Any] | None:
         """Stand der Melder: {"melder", "alarm", "alarme": [{"id", "name", "seit"}], "letzter_alarm": {...} oder None}; None, wenn Modul 11 aus ist."""
@@ -622,9 +405,6 @@ class SicherheitManager:
                 kern.register.zurueckziehen("sicherheit")
         except Exception:  # noqa: BLE001 - Aufräumen darf nie stören
             _LOGGER.debug("Sicherheit: Kern-Abmeldung fehlgeschlagen", exc_info=True)
-        if getattr(self, "_unsub_gr", None):
-            self._unsub_gr()
-            self._unsub_gr = None
         for u in (self._unsub, self._unsub_ev, self._unsub_reg, self._unsub_fast, self._unsub_act):
             if u:
                 u()
@@ -632,15 +412,13 @@ class SicherheitManager:
 
     def _save(self) -> None:
         def main() -> dict[str, Any]:
-            plan = {**self.cfg["plan"], "bg": {}}  # das Bild liegt nur im Plan-Speicher, Etagen und Elemente zur Sicherheit auch hier
             return {
-                "v": SCHEMA, "cfg": {**self.cfg, "plan": plan}, "last_test": self.last_test, "first_seen": self.first_seen, "tested": self.tested, "bhist": self.bhist, "thist": self.thist, "swaps": self.swaps,
+                "v": SCHEMA, "cfg": self.cfg, "last_test": self.last_test, "first_seen": self.first_seen, "tested": self.tested, "bhist": self.bhist, "thist": self.thist, "swaps": self.swaps,
                 "st": {k: {"a": v["a"], "since": v["since"], "off_since": v.get("off_since", 0.0), "stage": v.get("stage", 0), "t0": v.get("t0", 0.0), "ack": v.get("ack", ""), "why": v.get("why", "")} for k, v in self.st.items()},
                 "log": self.log, "notes": self._notes, "paused": self.paused, "asked": self.asked, "fa": self.fa,
                 "src_off": self.src_off, "selftest": self.selftest, "last_alarm": self.last_alarm,
             }
         self._store.async_delay_save(main, 10)
-        self._pstore.async_delay_save(lambda: {"v": SCHEMA, "plan": self.cfg["plan"]}, 10)
 
     def _add(self, text: str, c: str = "") -> None:
         self.log.insert(0, {"t": dt_util.now().isoformat(), "x": text, "c": c})
@@ -1310,12 +1088,6 @@ class SicherheitManager:
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
-        hs = self.hass.data.get(DOMAIN, {}).get("grundriss")
-        if hs is not None and isinstance(raw, dict) and "plan" in raw:
-            try:
-                hs.set_plan(self.cfg["plan"], "sf")  # Baukasten von Modul 11 schreibt in Modul 0
-            except ValueError as err:  # PlanError (v0.13): Prüfung von Modul 0 lehnt den Plan ab – Einstellungen von Modul 11 gelten trotzdem
-                _LOGGER.warning("Modul 11: Plan wurde von Modul 0 abgelehnt: %s", err)
         self._save()
         await self.async_config_changed()
         return await self.snapshot()
@@ -1349,6 +1121,7 @@ class SicherheitManager:
 
     async def snapshot(self) -> dict[str, Any]:
         det = self.detectors()
+        rm = raeume(self.hass)   # next2 N9: Raum aus der gemeinsamen Raumliste, ein eigener Text hat Vorrang
         now = dt_util.now()
         ms = months_since(self.last_test or self.first_seen, now)
         t = self.cfg["test"]
@@ -1357,7 +1130,8 @@ class SicherheitManager:
             s = self.st.get(d["id"]) or {}
             d["since"] = s.get("since") or None
             m = self.cfg["meta"].get(d["id"]) or {}
-            d["floor"], d["room"], d["btype"], d["inst"], d["life"] = m.get("floor", ""), m.get("room", ""), m.get("btype", ""), m.get("inst", ""), m.get("life", 0)
+            d["raum"] = rm.von(d["id"]) if rm is not None else ""
+            d["floor"], d["room"], d["btype"], d["inst"], d["life"] = m.get("floor", ""), m.get("room", "") or (rm.name_von(d["id"]) if rm is not None else ""), m.get("btype", ""), m.get("inst", ""), m.get("life", 0)
             d["life_days"] = self._life_days(d, now)
             d["tested"] = self.tested.get(d["id"]) or None
             d["tests"] = self.thist.get(d["id"]) or ([d["tested"]] if d["tested"] else [])

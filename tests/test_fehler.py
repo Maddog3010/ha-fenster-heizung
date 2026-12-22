@@ -144,10 +144,10 @@ def test_handler_only_program_errors():
 
 
 def test_module_from_frontend_function():
-    assert L.module_of("_grStrip · Neuaufbau") == "Modul 0"
+    assert L.module_of("raum_sensoren.py:12 _sync") == "Räume"
     assert L.module_of("_evKmCards · Neuaufbau") == "Modul 8"
     assert L.module_of("Neuaufbau") == "Allgemein"
-    assert L.module_of("gr_ent.py:171 _sync") == "Modul 0"
+    assert L.module_of("raeume.py:171 _sync") == "Räume"
 
 
 def test_report_only_new_not_skipped_and_mark_sent():
@@ -227,7 +227,7 @@ def test_build6_daily_report_and_modules():
     st = L.empty()
     st["cfg"].update(on=True, id="7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41")
     r = L.build_report(st, "2026.11.5b1", "2026.11.3", mods=["ev", "gr", "xmein", "<b>"])
-    assert r["schema"] == L.SCHEMA and r["errors"] == [] and r["mods"] == ["gr", "ev"]
+    assert r["schema"] == L.SCHEMA and r["errors"] == [] and r["mods"] == ["ev"]
     assert set(r) == {"schema", "id", "version", "channel", "ha", "mods", "known", "errors"}
     assert L.build_report(st, "2026.11.5b1")["mods"] == []
 
@@ -235,7 +235,7 @@ def test_build6_daily_report_and_modules():
 def test_build6_active_mods():
     on = {"gr": True, "ww": False, "ev": True, "wx": 1, "xmein": True}
     addons = {"licht": {"v": "1"}, "muell": {"paused": True}, "abrechnung": {}, "saugroboter": {}, "boese": "x"}
-    assert L.active_mods(on, addons) == ["gr", "ev", "li", "ab"]
+    assert L.active_mods(on, addons) == ["ev", "li", "ab"]
     assert L.active_mods(None, None) == [] and L.active_mods([1], [2]) == []
 
 

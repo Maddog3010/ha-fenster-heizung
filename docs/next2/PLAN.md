@@ -46,6 +46,14 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 26 | Haus im Kopf | zeigt Tag und Abend und dazu das Wetter |
 | 27 | Addon-Katalog | entfällt; Module 17, 18, 20, 21 werden fest eingebaut, alles Übrige fällt weg |
 | 28 | Logo | Flamme in Glas-Optik, Entwurf A (`docs/next2/logo/logo.svg`) |
+| 29 | Räume ohne Heizung | erlaubt, auch ohne Fenster; ohne Komfort-Note und nicht in Modul 1 |
+| 30 | Gelöschte Räume | 30 Tage wiederherstellbar, danach endgültig weg |
+| 31 | Bereiche in Home Assistant | werden nie geändert |
+| 32 | Modul 0 | entfällt mit den Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch; Ankündigung im Hotfix 2026.12.2.x auf Ansage, vier Wochen vor dem Release |
+| 33 | Hausplan nach dem Update | steuert nichts: Geräte „vorschlagen“, Akku „zeigen“; war der Haus-Autopilot aus, alles „zeigen“. „Steuern“ gibt nur ein Administrator frei, je Gerät |
+| 34 | Not-Aus | jeder darf ihn drücken, wieder einschalten nur ein Administrator |
+| 35 | Ruhezeit | bei bestehenden Installationen aus, das Haus fragt einmal; neue: 22:00–6:30 Uhr |
+| 36 | Rangfolge im Hausplan | Komfort und Sicherheit (fest), Ziel des Autos, Akku für den Abend, Warmwasser, Geräte, Einspeisen (bis auf das Erste umsortierbar) |
 
 ## N0 Vorbereitung
 
@@ -207,7 +215,7 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   - [x] **N8b** Haus-Profile, „Immer so“, Seite Regeln
 - [x] **N13a+ Wetter & Logo** (M) – Haus im Kopf nach Wetter (klar, bewölkt, Regen, Gewitter, Schnee, Wind, Nebel; Tag und Abend, mit und ohne Solar, Bewegung), neues Logo in Glas an allen Stellen (Entwurf A) (22.12.2026, 2027.1.1n4, Paket `n2-wetterhaus`)  
   _Fertig, wenn:_ das Haus jedes Wetter zeigt und nirgends mehr das alte Logo steht
-- [ ] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0  
+- [x] **N9 Räume** (2 × L) – Raum-Dienst, Räume anlegen, Raum-Seite, `raum.karte` (R14), Umzug und Ausbau von Modul 0 (22.12.2026, 2027.1.1n4, Paket `n2-raeume`)  
   _Fertig, wenn:_ kein Modul mehr den alten Plan liest
 - [ ] **N9c Addon-Katalog ausbauen** (L) – Module 17, 18, 20, 21 fest einbauen; Verwaltung, Katalog-Abruf, Signatur, Addon-Schnittstelle und -Versionen entfernen; Store nur noch für Dienste und Geräte  
   _Fertig, wenn:_ jedes Addon mit seinen Daten umgezogen ist und kein Katalog-Code mehr da ist. Das Repository `strom-waerme-addons` bleibt für 2026.12 noch drei Monate online

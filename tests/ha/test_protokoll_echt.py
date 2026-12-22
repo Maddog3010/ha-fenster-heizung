@@ -119,7 +119,8 @@ async def haus(hass, freezer, aioclient_mock):
             await c.async_set_plan(True, ALLE, "heat")
         yield H
         for en in E.values():
-            await hass.config_entries.async_unload(en.entry_id)
+            if hass.config_entries.async_get_entry(en.entry_id) is not None:
+                await hass.config_entries.async_unload(en.entry_id)
         await hass.async_block_till_done()
 
 

@@ -13,7 +13,7 @@
       ["Alle Module, Statistik, Wetter, Wartung", J, J, J], ["Ideen einreichen", J, J, J], ["Erfolge sammeln", J, J, J], ["Punkte und Rang", N, J, J],
       ["Vorabversionen 14 Tage früher", N, J, J], ["Hausfluss, Uhr-Stile, Verläufe", N, J, J], ["Energie-Coach, Monatsbericht", N, J, J],
       ["Über Wünsche abstimmen", N, J, "doppelt"], ["Morgen-Briefing, Jahres-Poster", N, N, J], ["Wohnklima-Zeugnis, Heizkosten je Raum", N, N, J],
-      ["Max-Cockpit, Haus &amp; Grundriss", N, N, J], ["Next-Versionen, Glut-Verlauf", N, N, J]];
+      ["Max-Cockpit, Zeitreise je Raum", N, N, J], ["Next-Versionen, Glut-Verlauf", N, N, J]];
     const cell = (v) => `<td class="${v === N ? "no" : "yes"}">${v}</td>`;
     return `<div class="lgt lgcmp" style="--c:#f472b6"><h4>Was ist wo dabei?</h4><div class="lgcmpw"><table class="lgcmpt"><thead><tr><th></th><th>Frei</th><th>♥ Sponsor</th><th class="mx">★ Max</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${cell(r[1])}${cell(r[2])}${cell(r[3])}</tr>`).join("")}</tbody></table></div>
       <small class="lgwn">Alles, was heute frei ist, bleibt frei. Max baut auf Sponsor auf.</small></div>`;

@@ -27,7 +27,6 @@ ANBIETER: dict[str, tuple[str, str]] = {
 
 # Felder, die über diesen Weg nie geschrieben werden (gehören einem anderen Modul)
 GESPERRT: dict[str, frozenset[str]] = {
-    "sf": frozenset({"plan"}),  # den Grundriss-Plan schreibt nur der Baukasten in Modul 0
 }
 
 MAX_FELDER = 200

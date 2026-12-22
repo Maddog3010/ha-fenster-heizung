@@ -10,7 +10,7 @@ Jedes Modul der neuen Oberfläche ist nach demselben Schema gebaut. Quelle ist d
 
 Neue Module legt `frontend-src/neues_modul.py` gleich richtig an.
 
-## Die 13 Regeln
+## Die 14 Regeln
 
 | Regel | Was gilt | Wie das Skript prüft |
 |---|---|---|
@@ -27,6 +27,11 @@ Neue Module legt `frontend-src/neues_modul.py` gleich richtig an.
 | **R11 · Symbole** | nur Symbole aus der Symbol-Bibliothek | Name in `kern-symbole.json` oder `SW_GX_REST` |
 | **R12 · Test** | eigene Testdatei: Seite, Einstellungen, iPhone ohne seitlichen Überlauf | Testdatei aus dem Register nennt die ID und „iphone“ |
 | **R13 · Protokoll** | wer von selbst schaltet, sagt warum und wie es zurückgeht | `protokoll` im Register; Datei enthält Einträge, Gründe und Rückwege |
+| **R14 · Raum-Karte** | was ein Modul zu einem Raum zu sagen hat, liefert es selbst | `raum` im Register: Datei, die `raum.karte` anbietet, oder `"nein"` |
+
+**R14 im Einzelnen (N9).** `register.anbieten("raum.karte", "<modul>", fn, rang=…)` mit `fn(raum, entitäten)`. Die Antwort ist
+`{"modul", "titel", "symbol", "zeilen": [{"s", "t", "u", "w", "art", "ent"}]}`, eine Liste davon oder `None`, wenn das Modul in diesem
+Raum nichts hat. Räume und Geräte kommen immer aus `kern/raeume.py`, nie aus einer eigenen Liste.
 
 **R13 im Einzelnen (N7).** Schaltet ein Modul von selbst, schreibt es über `protokoll(hass, modul, handlung, titel, unter, …)`
 (`kern/protokoll.py`) einen Eintrag: Gruppe `g` (was geschaltet wird), `satz`, `gruende` (Bedingungen mit Soll und Ist). Lässt sich
@@ -53,6 +58,7 @@ static N2_MODULE = {
 | `an` | nur wenn abweichend: Name der Prüfmethode (sonst `_n2<Id>An`) |
 | `immer` | Seite steht ohne Prüfung in der Schablone (so war es bei den ersten neun Modulen) |
 | `protokoll` | Backend-Datei mit den Entscheidungen (R13), `"nein"`, wenn das Modul nichts schaltet |
+| `raum` | Backend-Datei mit `raum.karte` (R14) oder `"nein"` |
 | `direkt` | neue Module: Die Seite wird direkt aus dem Register gezeichnet, ohne alte Ansicht |
 | `seite: false` | keine Seite der Schablone (Start) |
 | `addon` | Seite eines Addons; Addons haben ihren eigenen Vertrag (`addons/VORLAGE.md`) und werden nicht geprüft |

@@ -50,7 +50,7 @@
     if (adm) {
       const m = (C.meta || {})[x.id] || {}, e = esc(x.id), c = (k, v, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="sfxmset" data-e="${e}" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${!!on}">${t}</button>`;
       const bat = Object.keys(H.states).filter((q) => q.startsWith("sensor.") && ((H.states[q].attributes || {}).device_class === "battery" || /batter|akku/i.test(q))), btn = Object.keys(H.states).filter((q) => q.startsWith("button."));
-      const bty = ["CR123A", "CR2", "CR2032", "AA", "AAA", "9 V Block", "Lithium 10 Jahre", "Akku", "Netzbetrieb"], fl = C.plan.floors;
+      const bty = ["CR123A", "CR2", "CR2032", "AA", "AAA", "9 V Block", "Lithium 10 Jahre", "Akku", "Netzbetrieb"], fl = this._sfPl().floors;
       ed = `<div class="card sfc"><h2>${ic("pencil", 18)}Bearbeiten</h2>
         <div class="sffld"><label>Name</label><input class="osel" data-f="sfxmf" data-k="name" data-e="${e}" value="${esc(m.name || "")}" maxlength="40" placeholder="${esc(this._wzName(x.id))}"></div>
         <div class="sfhl">Art</div><div class="sfat">${Object.keys(NM).map((k) => `<button class="${x.k === k ? "on" : ""}" data-act="sfxmset" data-e="${e}" data-k="kind" data-v="${k}" aria-pressed="${x.k === k}">${ic(KN[k][1], 22)}<b>${NM[k]}</b></button>`).join("")}</div>

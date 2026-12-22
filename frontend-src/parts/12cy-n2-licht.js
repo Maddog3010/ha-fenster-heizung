@@ -14,10 +14,10 @@
       { titel: "Heute", wert: hT, einheit: "Std.", art: "info", vergleich: "Licht gelaufen" },
       { titel: "Hinweise", wert: long.length ? String(long.length) : "keine", einheit: "", art: long.length ? "warnung" : "gut", vergleich: long.length ? "Licht läuft lange" : "alles normal" },
     ];
-    const verb = this._n2Verbunden([["mu", "bin", "leuchtet in der Tonnenfarbe"], ["gr", "houseGarage", "zeigt Lampen im Plan"], ["sf", "shield", "schaltet bei Alarm"]]);
+    const verb = this._n2Verbunden([["mu", "bin", "leuchtet in der Tonnenfarbe"], ["ra", "flat", "ordnet Lampen zu"], ["sf", "shield", "schaltet bei Alarm"]]);
     return `<sw-modulseite class="n2li" breitbild modul="li" symbol="lamp" titel="Licht &amp; Lampen" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="lixopen"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div slot="steuerung" class="n2lis">${[["rooms", "Räume", "grid"], ["list", "Liste", "list"], ["plan", "Grundriss", "home"]].map(([k, t, i]) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`).join("")}</div>
+      <div slot="steuerung" class="n2lis">${[["rooms", "Räume", "grid"], ["list", "Liste", "list"]].map(([k, t, i]) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`).join("")}</div>
       <div class="n2lik">${this._liPage()}</div>
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
     </sw-modulseite>`;

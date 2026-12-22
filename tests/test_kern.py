@@ -63,7 +63,7 @@ def test_katalog_covers_modules_stored_in_wasser():
     """Alle Schalter in modules["on"] (wasser.py) kennt der Katalog."""
     src = (CC / "wasser.py").read_text(encoding="utf-8")
     beta = re.search(r"BETA_KEYS = \(([^)]*)\)", src).group(1)
-    keys = set(re.findall(r'"(\w+)"', beta)) | {"ww", "en", "gs", "lu", "rb", "wp", "ev", "gr"}
+    keys = set(re.findall(r'"(\w+)"', beta)) | {"ww", "en", "gs", "lu", "rb", "wp", "ev"}
     assert keys <= set(M.KATALOG)
 
 
@@ -76,8 +76,8 @@ def test_ist_aktiv_only_real_true():
 
 
 def test_aktive_sorted_by_number_and_ignores_extensions():
-    on = {"sp": True, "ww": True, "ev": True, "x1abc": True, "gr": True}
-    assert M.aktive(on) == ["gr", "ww", "ev", "sp"]
+    on = {"sp": True, "ww": True, "ev": True, "x1abc": True, "gr": True}   # Modul 0 gibt es nicht mehr
+    assert M.aktive(on) == ["ww", "ev", "sp"]
     assert M.aktive(None) == [] and M.aktive("x") == []
 
 

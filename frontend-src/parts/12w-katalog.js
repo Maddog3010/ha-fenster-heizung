@@ -30,7 +30,7 @@
       { id: "haus.energy", t: "Energiequellen", p: H, k: "energie quellen solar netz batterie ladestand sensoren pv", go: ["mdsts", "en"], h: "Solar, Netz, Batterie und Ladestand – gemeinsam für alle Module." },
       { id: "haus.price", t: "Preise & Tarif", p: H, k: "preis preise tarif strompreis bezug einspeisung ct", go: ["mdsts", "pr"], v: () => `${num(this._rate("price"), 1)} ct Bezug · ${num(this._rate("feed"), 1)} ct Einspeisung` },
       { id: "haus.wx", t: "Wetterquelle", p: H, k: "wetter quelle außentemperatur wind warnungen", go: ["mdsts", "wx"] },
-      { id: "modules.gr", t: "Modul 0 Haus & Grundriss", p: "Module", k: "haus grundriss bauplan etage räume modul 0", go: ["mdgo", "gr"] },
+      { id: "raeume", t: "Räume", p: "Räume", k: "räume raum etage bereich anlegen löschen umbenennen notfall blatt fluchtweg grundriss haus sensoren papierkorb", go: ["mdgo", "ra"], h: "Räume anlegen, einstellen und ansehen. Hier stehen auch das Notfall-Blatt und der gesicherte frühere Grundriss." },
       { id: "layout.look", t: "Darstellung", p: "Einstellungen", k: "darstellung akzentfarbe wetter raumsymbole aussehen", go: ["look"] },
       { id: "geraet.glas", t: "Durchsicht der Karten", p: "Darstellung", k: "glas durchsicht milchglas klar dicht tablet langsam ruckeln karten", lv: "dev", go: ["mdsta", "lk"], v: () => ({ auto: "Automatisch", klar: "Klar", dicht: "Dicht" }[this._glasWahl()]) },
       { id: "layout.nutzer", t: "Deine Einstellungen", p: "Darstellung", k: "einstellungen abgleich abgleichen geräte favoriten reiter ansichten benutzer konto synchron ipad imac", lv: "usr", go: ["mdsta", "lk"], h: "Favoriten, Reiter und Ansichten sind auf allen deinen Geräten gleich." },

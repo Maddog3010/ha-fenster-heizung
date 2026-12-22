@@ -429,8 +429,16 @@ class EntfeuchterManager:
                 return
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("entfeuchter.liste", "entfeuchter", self.kern_liste, bedingung=bed)
+            r.anbieten("raum.karte", "entfeuchter", self.raum_karte, rang=35)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Entfeuchter: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def raum_karte(self, raum: dict[str, Any], _ents: list[str]) -> dict[str, Any] | None:
+        """Karte „Luft“ auf der Raum-Seite: Luftentfeuchter, die gerade in diesem Raum stehen."""
+        z = [{"s": "drop", "t": d["name"], "u": "Tank voll" if d["tank_voll"] else "läuft" if d["laeuft"] else "bereit" if d["an"] else "aus",
+              "w": f"{d['feuchte']:.0f} %" if isinstance(d["feuchte"], (int, float)) else "", "art": "warnung" if d["tank_voll"] else "gut" if d["laeuft"] else ""}
+             for d in self.kern_liste() or [] if d["ort"] and d["ort"].lower() == raum["name"].lower()]
+        return {"modul": "fh", "titel": "Luft", "symbol": "drop", "zeilen": z} if z else None
 
     def kern_liste(self) -> list[dict[str, Any]] | None:
         """Luftentfeuchter: [{"id", "name", "ort", "an", "laeuft", "feuchte", "watt", "heute_min", "tank_voll"}]; None, wenn keiner eingerichtet ist."""

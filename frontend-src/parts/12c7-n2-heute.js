@@ -102,11 +102,14 @@
       return `<button class="n2pr${e.wichtig ? " w" : ""}${laeuft ? " jetzt" : ""}" ${m ? `data-act="hzgo" data-k="${m}"` : ""}><time>${laeuft ? "jetzt" : zeit}</time><span class="s" aria-hidden="true">${this._gx(G[e.art] || "schedule", 26) || ""}</span><span><b>${esc(e.titel)}</b>${e.text ? `<small>${esc(e.text)}</small>` : ""}</span></button>`;
     }).join("")}</div>`;
   }
-  _n2HRaeume() {
-    let R = []; try { R = this._collect(); } catch (_) { R = []; }
-    if (!R.length) return `<div class="n2leer">Noch keine Räume. <button class="lnk" data-act="wz">Einrichten</button></div>`;
-    return R.slice(0, 6).map((r) => { let s = null; try { s = this._rkState(r); } catch (_) { s = null; }
-      return `<button class="n2rm" data-act="hzgo" data-k="fh" style="--c:${s && s.col ? s.col : "var(--sw-leise)"}"><span aria-hidden="true">${this._gx(s && s.anyOpen ? "windowOpen" : "thermostat", 26)}</span><b>${esc(r.name)}</b><span class="t">${s && s.cur != null ? num(s.cur, 1) + "°" : "–"}</span><small>${s ? esc(s.lab) + (s.ziel != null && !s.anyOpen ? ` · Ziel ${num(s.ziel, 0)}°` : "") : ""}</small></button>`; }).join("");
+  _n2HRaeume() {   /* next2 N9: aus der Raumliste, Auffälliges zuerst */
+    const D = this._raStand(), adm = this._admin();
+    if (!D) return `<div class="n2leer">Wird geladen …</div>`;
+    if (!D.raeume.length) return `<div class="n2leer">Noch keine Räume. ${adm ? `<button class="lnk" data-act="n2raneu">Raum anlegen</button>` : ""}</div>`;
+    const rang = (r) => (r.w.alarm ? 0 : (r.w.offen || []).length ? 1 : (r.w.note || 0) >= 3 ? 2 : r.w.t == null ? 4 : 3), F = this.constructor.RA_FARBE, frage = adm && (D.fragen || []).length;
+    return [...D.raeume].sort((a, b) => rang(a) - rang(b)).slice(0, 6).map((r) => { const w = r.w, auf = (w.offen || []).length;
+      return `<button class="n2rm" data-act="n2rago" data-k="${esc(r.id)}" style="--c:${w.alarm ? F.schlecht : auf ? F.info : w.heizt ? F.warnung : "var(--sw-leise)"}"><span aria-hidden="true">${this._gx(w.alarm ? "shield" : auf ? "windowOpen" : "thermostat", 26)}</span><b>${esc(r.name)}</b><span class="t">${w.t != null ? num(w.t, 1) + "°" : "–"}</span><small>${esc(this._raKurz(r) || "alles ruhig")}${w.soll != null && !auf && !w.alarm ? ` · Ziel ${num(w.soll, 0)}°` : ""}</small></button>`; }).join("")
+      + `<button class="lnk n2rmalle" data-act="n2rago" data-k="">${frage ? `${frage} ${frage === 1 ? "Frage" : "Fragen"} zu deinen Räumen` : D.raeume.length > 6 ? `Alle ${D.raeume.length} Räume` : "Zu den Räumen"} ›</button>`;
   }
   _n2HLaeuft(P, list) {
     const jetzt = Date.now(), ev = ((P && P.ereignisse) || []).filter((e) => (/läuft$/.test(e.titel)) || (e.art === "laden" && e.ende && new Date(e.start).getTime() <= jetzt && jetzt <= new Date(e.ende).getTime()));

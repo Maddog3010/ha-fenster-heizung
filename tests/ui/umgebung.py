@@ -32,7 +32,7 @@ HTML = ('<html><head><meta charset="utf-8"><style>body{margin:0;background:#1414
 
 # Alle Module an, Sponsor Max aktiv: so sieht der Zugang zu next/next2 aus.
 HASS_JS = """([ver]) => {
-  const on = {}; ['ww','en','gs','lu','rb','wp','ev','wx','ga','sf','pl','bt','dt','wa','sp','ef','mu','gr','mk','li'].forEach(k => on[k] = true);
+  const on = {}; ['ww','en','gs','lu','rb','wp','ev','wx','ga','sf','pl','bt','dt','wa','sp','ef','mu','mk','li'].forEach(k => on[k] = true);
   const mods = { on, ev: {}, energy: { ent: {} }, gs: { devices: [], bat_cost: 0, bat_mode: 'auto', forecast: '', notify: [] } };   /* gs wie vom Backend (geraete_calc) */
   window.__ws = 0;
   const ws = async (m) => { window.__ws++; const t = m.type.replace('fenster_heizung/', '');

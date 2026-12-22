@@ -88,7 +88,7 @@ def where_of(path: str, line: int | None = None, func: str = "") -> str:
 
 
 _MOD_FILES = [
-    (r"^wallbox|^goe|evcc", "Modul 8"), (r"^wetter", "Modul 9"), (r"^grundriss|^haus|^gr_", "Modul 0"),
+    (r"^wallbox|^goe|evcc", "Modul 8"), (r"^wetter", "Modul 9"), (r"^raeume|^raum_|^haus", "Räume"),
     (r"^sicherheit|^melder", "Modul 11"), (r"^heizer|^geraete|^climate|^luftf|^lueft", "Modul 1"),
     (r"^warmwasser", "Modul 2"), (r"^energie|^ebuch|^energiebuch", "Modul 3"), (r"^tarif|^preise", "Modul 14"),
     (r"^wartung", "Modul 15"), (r"^addons/licht", "Modul 18"), (r"^addons/muell", "Modul 17"), (r"^addons/abrechnung", "Modul 20"),
@@ -222,7 +222,7 @@ def as_text(e: dict[str, Any]) -> str:
 SCHEMA = 4          # Build 12: „dev“ = Gerätearten (Handy, Tablet, Computer, App), „chain“ = bis zu 3 Stellen im eigenen Code · Build 7: „known“ = schon gesendete Fehler, für die der Server den Status zurückmeldet · Build 6: Bericht auch ohne Fehler (Tages-Meldung „0 Fehler“) und mit den Kurzzeichen der aktiven Module
 # Module, die man aus- oder einschalten kann (Kurzzeichen wie in der Versions-Statistik, dazu gr = Modul 0 und die Add-ons).
 # Modul 1 und der Kern sind immer an und brauchen kein Kürzel. Eigene Erweiterungen (x…) werden nie gemeldet.
-MOD_KEYS = ("gr", "ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "mu", "li", "ef", "ab")
+MOD_KEYS = ("ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "mu", "li", "ef", "ab")
 ADDON_KEYS = {"muell": "mu", "licht": "li", "abrechnung": "ab"}
 MAX_SEND = 50
 INTERVAL = 24 * 3600

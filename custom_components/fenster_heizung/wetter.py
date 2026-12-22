@@ -914,6 +914,20 @@ class WetterManager:
                     continue
         return out
 
+    def wind_seite(self, namen: list[str]) -> list[str]:
+        """next2 N9: Räume aus namen, deren Fenster zum Wind zeigen (Richtung aus „Räume“, Wind aus der Wetter-Entität)."""
+        s = self.hass.states.get(self.weather_entity()) if self.weather_entity() else None
+        try:
+            woher = float(s.attributes["wind_bearing"])  # type: ignore[union-attr]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return []
+        from .kern.raeume import raeume
+        dienst = raeume(self.hass)
+        titel = {e.entry_id: e.title for e in self.hass.config_entries.async_entries(DOMAIN)}
+        grad = {k: i * 45 for i, k in enumerate(("N", "NO", "O", "SO", "S", "SW", "W", "NW"))}
+        zeigt = {titel.get(r["heizung"]) for r in (dienst.d["raeume"] if dienst else []) if r["heizung"] and r["richtung"] in grad and abs((grad[r["richtung"]] - woher + 180) % 360 - 180) <= 60}
+        return [n for n in namen if n in zeigt]
+
     # ---- Meldungen und Aktionen
     async def _notify(self, kind: str, title: str, msg: str, gap_key: str = "", lv: int = 0, buttons: bool = False) -> int:
         n = self.cfg["notify"]
@@ -1105,8 +1119,10 @@ class WetterManager:
         if not names:
             return
         txt = ", ".join(names)
-        self._add(f"Fenster-Erinnerung ({NAMES[key]}): {txt}.", "win")
-        await self._notify("", f"{NAMES[key]}: Fenster offen", f"Bei {NAMES[key]} ist noch offen: {txt}.", "", self.st[key]["lv"], True)
+        seite = self.wind_seite(names) if key in ("storm", "rain") else []
+        zu = f" Der Wind steht auf {' und '.join(seite)}: dort zuerst schließen." if seite and len(names) > 1 else " Der Wind steht genau auf dieses Fenster." if seite else ""
+        self._add(f"Fenster-Erinnerung ({NAMES[key]}): {txt}.{zu}", "win")
+        await self._notify("", f"{NAMES[key]}: Fenster offen", f"Bei {NAMES[key]} ist noch offen: {txt}.{zu}", "", self.st[key]["lv"], True)
 
     # ---- Hauptschleife
     async def async_config_changed(self) -> None:

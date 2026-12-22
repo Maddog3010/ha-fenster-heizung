@@ -90,7 +90,7 @@ class Verlauf:
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"log": self.log, "n": self._n}, 5)
 
-    def record(self, area: str, old: Any, new: Any, note: str = "") -> None:
+    def record(self, area: str, old: Any, new: Any, note: str = "", undo: bool = True) -> None:
         """Unterschied zwischen altem und neuem Stand merken."""
         try:
             ch = diff(old, new, area)
@@ -108,7 +108,7 @@ class Verlauf:
             for path, o, n in ch:
                 self._n += 1
                 ok = _small(o) and _small(n)
-                self.log.insert(0, {"id": self._n, "t": now, "who": who, "path": path, "old": o if ok else None, "new": n if ok else None, "note": note, "undo": ok and not self._busy})
+                self.log.insert(0, {"id": self._n, "t": now, "who": who, "path": path, "old": o if ok else None, "new": n if ok else None, "note": note, "undo": undo and ok and not self._busy})
         del self.log[MAX:]
         self._save()
 

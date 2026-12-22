@@ -56,7 +56,7 @@
       { id: "tb", g: "mx", n: "Wand-Tablet-Extras", ico: "tvset", ...on(P.mx_tb, ""), sw: ["mqxtog", "tb"], neu: true },
       { id: "beta", g: "mx", n: "Beta sofort", ico: "beta", on: true, sub: "immer an für Max", info: true },
       { id: "supp", g: "mx", n: "Support bevorzugt", ico: "chat", on: true, sub: "Antwort meist am selben Tag", open: "support" },
-      { id: "m0", g: "mx", n: "Haus & Grundriss-Addons", ico: "house", on: true, neu: true, sub: "Belegung, Zeitreise, WLAN, Leitungen", act: ["lgxex", "m0"] }];
+      { id: "m0", g: "mx", n: "Räume: Belegung und Zeitreise", ico: "house", on: true, sub: "Frühere Tage je Raum ansehen", act: ["lgxex", "m0"] }];
     return E.map((e) => ({ ...e, locked: e.g === "mx" && !ok }));
   }
   _lgXTile(e, C, quick) {

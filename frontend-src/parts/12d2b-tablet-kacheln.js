@@ -5,7 +5,7 @@
      Hinweis, Warnung) steht als Punkt in der Szene und als Farbe der Zeile. Räume oben färben sich nach Temperatur (_tm2TC),
      Hinweise zeigen bei amtlichen Warnungen die Restzeit. Hochkant und auf kleinen Bildschirmen bleibt die Kachel kompakt. */
   static TM2_COL = {
-    mx: ["#f5b942", "#a855f7"], gr: ["#14b8a6", "#0ea5e9"], fh: ["#fb923c", "#ef4444"], ww: ["#fb7185", "#f97316"], en: ["#facc15", "#22c55e"],
+    mx: ["#f5b942", "#a855f7"], ra: ["#14b8a6", "#0ea5e9"], fh: ["#fb923c", "#ef4444"], ww: ["#fb7185", "#f97316"], en: ["#facc15", "#22c55e"],
     gs: ["#22c55e", "#14b8a6"], lu: ["#38bdf8", "#6366f1"], rb: ["#a78bfa", "#ec4899"], ev: ["#34d399", "#06b6d4"], wx: ["#3b82f6", "#06b6d4"],
     sf: ["#f87171", "#f59e0b"], mu: ["#84cc16", "#eab308"], li: ["#fbbf24", "#f472b6"], ef: ["#2dd4bf", "#6366f1"], dt: ["#f59e0b", "#ef4444"],
     wa: ["#94a3b8", "#6366f1"], sp: ["#fde047", "#fb923c"], mk: ["#ec4899", "#8b5cf6"], ga: ["#4ade80", "#16a34a"], pl: ["#22d3ee", "#3b82f6"],

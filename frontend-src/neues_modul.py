@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     e = t.index("\n};", j)
     tok.write_text(t[:e] + f'\n  {i}: "{o.farbe}",' + t[e:], encoding="utf-8")
     ersetze(P / "12c0-n2-modulregister.js", "    abrechnung: {",
-            f'    {i}: {{ titel: "{js(name)}", symbol: "{o.symbol}", datei: "{datei}", blatt: "gemeinsam", test: "{tdatei}", direkt: true, protokoll: "nein" }},\n    abrechnung: {{')
+            f'    {i}: {{ titel: "{js(name)}", symbol: "{o.symbol}", datei: "{datei}", blatt: "gemeinsam", test: "{tdatei}", direkt: true, raum: "nein", protokoll: "nein" }},\n    abrechnung: {{')
     ersetze(P / "12ct-n2-modulblatt.js", "static N2_MS_HAUS = { ", f"static N2_MS_HAUS = {{ {i}: [], ")
     print(f"  angelegt  frontend-src/parts/{datei}   (Gerüst nach Schema)")
     print(f"  angelegt  tests/{tdatei}   (Seite, Leerzustand, Einstellungen, iPhone)")

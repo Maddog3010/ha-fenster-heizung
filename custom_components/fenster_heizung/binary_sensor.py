@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import muell_ent
 from . import saison_ent
-from . import gr_ent
+from . import raum_sensoren
 from . import mx_ent
 from .const import DOMAIN
 
@@ -25,7 +25,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         store[OWNER] = entry.entry_id
         muell_ent.register(hass, "binary_sensor", async_add_entities, MuellBinary, entry.async_on_unload)
         async_add_entities([SaisonBinary(), EvPlugBinary()])
-        gr_ent.register(hass, "binary_sensor", async_add_entities, RaumBinary, entry.async_on_unload)  # Modul 0 Build 9: Fenster offen, belegt
+        raum_sensoren.register(hass, "binary_sensor", async_add_entities, RaumBinary, entry.async_on_unload)  # next2 N9: Fenster offen, belegt
         mx_ent.register(hass, "binary_sensor", async_add_entities, MxBinary, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
 
 
@@ -39,8 +39,8 @@ class MuellBinary(muell_ent._Base, BinarySensorEntity):
         return bool(r.get("value")) if r else None
 
 
-class RaumBinary(gr_ent.Base, BinarySensorEntity):
-    """Modul 0: Fenster offen und belegt je Raum."""
+class RaumBinary(raum_sensoren.Base, BinarySensorEntity):
+    """Räume: Fenster offen und belegt je Raum."""
 
     @property
     def is_on(self) -> bool | None:

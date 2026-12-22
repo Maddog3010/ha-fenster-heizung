@@ -176,7 +176,7 @@
 
   /* ---------- Modul 11 · Rauch- & Sicherheitsmelder ---------- */
   _tm2SfReady() { return !!(this._sfxD && this._sfxD.d && (this._sfxD.d.cfg || this._sfxD.d.error)); }
-  _tm2SfPlanOn() { try { return this._sfx().cfg.plan.items.some((i) => i.t === "m" || i.t === "r"); } catch (_) { return false; } }
+  _tm2SfPlanOn() { const D = this._raStand(); return !!(D && D.raeume.length); }
   _tm2SfStatus() {
     if (!this._tm2SfReady()) return "Wird geladen";
     const T = this._sfStat();
@@ -240,7 +240,7 @@
   _tm2SfMel(T) {
     const rank = (x) => (x.alarm ? 0 : x.off ? 1 : x.bat != null && x.bat < T.C.bat.pct ? 2 : x.life_days != null && x.life_days <= T.C.lead ? 3 : x.paused ? 5 : 4);
     const L = [...T.l].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "de")), cap = this._tm2SfCap(), p = this._tm2Page("sfmel", L.length, cap.n);
-    const fl = Object.fromEntries((this._sfx().cfg.plan.floors || []).map((f) => [f.id, f.n]));
+    const fl = Object.fromEntries(this._sfPl().floors.map((f) => [f.id, f.n]));
     const card = (x) => {
       const st = this._sfSt(x), c = this._tm2SfCol(st), bt = x.bat != null ? Math.max(0, Math.min(100, x.bat)) : null;
       const word = st === "alarm" ? "ALARM" : st === "pause" ? "ausgeschaltet" : st === "off" ? "nicht erreichbar" : st === "warn" ? "Batterie schwach" : "In Ordnung";
@@ -249,14 +249,13 @@
     };
     return `<div class="tm2swb" data-sw="sfmel"><div class="tm2sfg" style="--c:${cap.c};--r:${cap.r}">${L.slice(p.from, p.to).map(card).join("")}</div>${this._tm2Pager("sfmel", p, "Melder")}</div>`;
   }
-  _tm2SfPlan(T) {
-    const P = this._sfPl(), fl = this._sfFl(), dm = this._sfDetMap(), on = P.items.filter((i) => i.fl === fl && i.t === "m" && i.e && dm[i.e]).map((i) => dm[i.e]);
-    const land = this._tm2Land(), per = land ? (window.innerHeight < 760 ? 5 : 7) : 4, p = this._tm2Page("sfpl" + fl, on.length, per);
-    const row = (x) => { const st = this._sfSt(x), c = this._tm2SfCol(st); return `<button class="tm2sfdr" style="--c:${c}" data-act="tm2sfdet" data-k="${esc(x.id)}">${this._sfHd(x.k, st, 30)}<span>${esc(x.name)}</span><b>${st === "ok" ? (x.bat != null ? `${num(x.bat, 0)} %` : "ok") : st === "warn" ? `${num(x.bat, 0)} %` : st === "alarm" ? "ALARM" : st === "off" ? "offline" : "aus"}</b></button>`; };
-    const floors = P.floors.length > 1 ? `<div class="tm2seg">${P.floors.map((f) => `<button class="${f.id === fl ? "sel" : ""}" data-act="sfxfl" data-k="${f.id}" aria-pressed="${f.id === fl}">${esc(f.n)}</button>`).join("")}</div>` : "";
-    const leg = `<span class="sfleg"><span><i style="background:#34d399"></i>in Ordnung</span><span><i style="background:#f59e0b"></i>Hinweis</span><span><i style="background:#ef4444"></i>Alarm</span><span><i style="background:#94a3b8"></i>aus</span></span>`;
-    return `<div class="tm2sfp"><div class="card tm2cc tm2sfpc"><div class="tm2sh">${floors || `<span>${ic("home", 18)}Grundriss</span>`}${leg}</div><div class="tm2sfpv"><svg class="sfpv gd" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Grundriss">${this._grUnder ? this._grUnder(P, fl, { labels: true }) : ""}${this._sfPlanInner(fl, false)}</svg></div></div>
-      <div class="card tm2cc tm2sfpl" data-sw="${"sfpl" + fl}"><div class="tm2sh"><span>${ic("bell", 18)}Melder ${esc((P.floors.find((f) => f.id === fl) || {}).n || "")}</span><em>${on.length}</em></div>${on.length ? `<div class="tm2sfdl">${on.slice(p.from, p.to).map(row).join("")}</div>${this._tm2Pager("sfpl" + fl, p, "")}` : `<small class="tm2note">Auf dieser Etage sind noch keine Melder eingezeichnet.</small>`}</div></div>`;
+  _tm2SfPlan(T) {   /* Reiter „Räume“ (next2 N9): Kacheln je Raum mit Meldern und Fenstern, Alarm zuerst */
+    const D = this._raStand(), je = {}; T.l.forEach((x) => { (je[x.raum || ""] = je[x.raum || ""] || []).push(x); });
+    const rang = { alarm: 0, warn: 1, off: 1, pause: 2, ok: 3 }, LR = D.raeume.filter((r) => je[r.id]).map((r) => { const L = je[r.id], st = L.map((x) => this._sfSt(x)).sort((a, b) => rang[a] - rang[b])[0]; return { r, L, st }; }).sort((a, b) => rang[a.st] - rang[b.st]);
+    const land = this._tm2Land(), per = land ? 8 : 6, p = this._tm2Page("sfra", LR.length, per);
+    if (!LR.length) return `<div class="tm2sfp"><small class="tm2note">Noch kein Melder ist einem Raum zugeordnet. Das geht unter „Räume“.</small></div>`;
+    const W = { alarm: "ALARM", warn: "Batterie schwach", off: "nicht erreichbar", pause: "ausgeschaltet", ok: "ruhig" };
+    return `<div class="tm2ra" data-sw="sfra"><div class="rag tm2rag">${LR.slice(p.from, p.to).map(({ r, L, st }) => `<button class="rak${st === "alarm" ? " al" : ""}" data-act="tm2sfdet" data-k="${esc(L.slice().sort((a, b) => rang[this._sfSt(a)] - rang[this._sfSt(b)])[0].id)}">${this._raBi(r, `<span class="rach" style="--c:${this._tm2SfCol(st)}">${W[st]}</span>`)}<span class="rat"><span><b>${esc(r.name)}</b><small>${L.length} ${L.length === 1 ? "Melder" : "Melder"}${(r.w.offen || []).length ? ", Fenster offen" : ""}</small></span></span></button>`).join("")}</div>${this._tm2Pager("sfra", p, "")}</div>`;
   }
 
   /* ---------- Modul 17 · Müllabfuhr (Addon) ---------- */

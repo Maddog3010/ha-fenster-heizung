@@ -14,7 +14,7 @@
       { titel: "Legionellenschutz", wert: !hasGen || legD == null ? "–" : String(legD), einheit: legD == null ? "" : legD === 1 ? "Tag her" : "Tage her", art: legD != null && legD > 9 ? "warnung" : "info", vergleich: !hasGen ? "kein Erzeuger" : W.leg.on ? `Nächster Lauf ${DAYS[W.leg.day]} ${W.leg.time}` : "ausgeschaltet" },
     ];
     const lauf = [hasGen && srcMin != null ? `Erzeuger ${srcMin} Min. aktiv` : "", hasPump && pumpMin != null ? `Zirkulation ${pumpMin} Min.` : ""].filter(Boolean).join(" · ");
-    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["wp", "heatpump", "nutzt"], ["gr", "house", ""]]);
+    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["wp", "heatpump", "nutzt"]]);
     const tipp = W.pv.on && E.rod && pvNow != null && pvNow > 50 ? `Gerade ${wfmt(pvNow)} Überschuss – der Heizstab darf den Speicher bis ${W.pv.max} °C laden.` : "";
     return `<sw-modulseite class="n2ww" modul="ww" symbol="boiler" titel="Warmwasser &amp; Zirkulation" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdsetup"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>

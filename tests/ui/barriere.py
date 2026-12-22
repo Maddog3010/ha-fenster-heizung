@@ -54,6 +54,6 @@ PRUEF = r"""(cfg) => {
   }
   return out; }"""
 
-SEITEN = [("Start", None), ("Fenster & Heizung", "fh"), ("Energie", "en"), ("Geräte", "gs"), ("E-Auto", "ev"), ("Hausfluss", "ef"), ("Haus", "gr"),
+SEITEN = [("Start", None), ("Fenster & Heizung", "fh"), ("Energie", "en"), ("Geräte", "gs"), ("E-Auto", "ev"), ("Hausfluss", "ef"), ("Räume", "ra"),
           ("Solar", "sp"), ("Wetter", "wx"), ("Warmwasser", "ww"), ("Sicherheit", "sf"), ("Einstellungen", "ST")]
 

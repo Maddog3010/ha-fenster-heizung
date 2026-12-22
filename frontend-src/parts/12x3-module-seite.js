@@ -27,11 +27,8 @@
       : m && m.beta ? `<em class="sxc ${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>` : id === "fh" ? `<em class="sxc">Grundmodul</em>` : this._stDone(id) ? `<em class="sxc ok">${esc(id === "gs" || id === "fh" ? this._stDone(id) : "Eingerichtet")}</em>` : `<em class="sxc wa">Offen</em>`;
     const statusOf = (m, id) => prob[id] || (m && m.beta ? STG[modSt(m)].t : id === "fh" ? "Grundmodul" : this._stDone(id) || "Offen");
     const keep = (stage, id) => !F || (F === "pr" ? !!prob[id] : F === stage);
-    /* Modul 0 steht nicht in MODS */
-    const gr = { n: 0, id: "gr", icon: "home", name: "Haus & Grundriss", on: s.on.gr !== false, stage: "bt", sub: "Ein Bauplan für alle Module", chip: `<em class="sxc ${STG.dev ? STG.dev.c : ""}">${STG.dev ? STG.dev.t : "In Entwicklung"}</em>`, status: "In Entwicklung" };
     const lockOf = (m) => !!m.sponsor && !this._spnS().active;  /* Sponsor-Modul ohne aktiven Schlüssel: sichtbar, aber ausgegraut */
-    const list = [gr, ...MODS.map((m) => ({ n: m.n, id: m.id, m, lock: lockOf(m), icon: m.icon, name: m.name, on: this._stIsOn(m) && !lockOf(m), stage: this._mdsStage(m), sub: lockOf(m) ? (this._stIsOn(m) ? "Eingeschaltet, wartet auf Sponsor-Freischaltung" : "Nur für Sponsoren") : esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: lockOf(m) ? "Nur für Sponsoren" : statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act, k: (MOD_SET[m.id] || {}).act === "mdbeta" ? m.id : undefined }))];
-    gr.act = "mdgo"; gr.k = "gr";
+    const list = [...MODS.map((m) => ({ n: m.n, id: m.id, m, lock: lockOf(m), icon: m.icon, name: m.name, on: this._stIsOn(m) && !lockOf(m), stage: this._mdsStage(m), sub: lockOf(m) ? (this._stIsOn(m) ? "Eingeschaltet, wartet auf Sponsor-Freischaltung" : "Nur für Sponsoren") : esc((MOD_SET[m.id] || {}).txt || m.tag || ""), chip: chipOf(m, m.id), status: lockOf(m) ? "Nur für Sponsoren" : statusOf(m, m.id), act: (MOD_SET[m.id] || {}).act, k: (MOD_SET[m.id] || {}).act === "mdbeta" ? m.id : undefined }))];
     const ads = this._adMods().map((m) => ({ n: m.n, id: m.id, icon: m.icon, name: m.name, on: true, stage: STG[m.stage] && m.stage !== "stabil" ? "bt" : "st", sub: esc((this._adDef(m.aid) || {}).settingsTxt || m.tag || ""), chip: `<em class="sxc ${STG[m.stage] ? STG[m.stage].c : ""}">Addon</em>`, status: "Addon", act: "adxset", k: m.aid, ver: m.ad && m.ad.version, addon: true }));
     const onL = list.filter((x) => x.on).concat(ads).sort((a, b) => a.n - b.n), offL = list.filter((x) => !x.on);
     const rowOf = (x) => this._mdsRow({ id: x.id, icon: x.icon, name: x.name, tag: `Modul ${x.n}${x.ver ? " · v" + x.ver : MV[x.id] ? " · v" + MV[x.id].v : ""}`, sub: x.sub, status: x.status, chip: x.chip,
@@ -56,7 +53,7 @@
   _mdsUndo(id) {
     const t = this.shadowRoot.getElementById("toast"); if (!t) return;
     const m = MODS.find((x) => x.id === id), x = (this._mdState().ext || []).find((e) => e.id === id);
-    const nm = m ? `Modul ${m.n} ${m.short || m.name}` : x ? x.name : id === "gr" ? "Modul 0" : "Modul";
+    const nm = m ? `Modul ${m.n} ${m.short || m.name}` : x ? x.name : "Modul";
     t.innerHTML = `<div class="toast ehundo"><span>${esc(nm)} ausgeschaltet</span><button data-act="mdtog" data-k="${esc(id)}">Rückgängig</button></div>`; clearTimeout(this._tt);
     this._tt = setTimeout(() => (t.innerHTML = ""), 5000);
   }

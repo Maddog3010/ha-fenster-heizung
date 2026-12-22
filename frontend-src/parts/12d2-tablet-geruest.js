@@ -5,7 +5,7 @@
      Die Modulseiten bekommen ihre Aufteilung in den nächsten Stufen und scrollen bis dahin wie bisher.
      Je Tablet gespeichert: cfg.rail = bis zu 4 Module in der Leiste. */
   _tm2Land() { return window.innerWidth >= 900 && window.innerWidth > window.innerHeight; }
-  static TM2_N = { mk: "Musik", fh: "Heizung", ww: "Wasser", en: "Energie", gs: "Geräte", ev: "E-Auto", wx: "Wetter", sf: "Melder", dt: "Tarif", wa: "Wartung", sp: "Prognose", mu: "Müll", li: "Licht", ef: "Hausfluss", gr: "Grundriss", abrechnung: "Abrechnung", saugroboter: "Sauger" };
+  static TM2_N = { mk: "Musik", fh: "Heizung", ww: "Wasser", en: "Energie", gs: "Geräte", ev: "E-Auto", wx: "Wetter", sf: "Melder", dt: "Tarif", wa: "Wartung", sp: "Prognose", mu: "Müll", li: "Licht", ef: "Hausfluss", ra: "Räume", abrechnung: "Abrechnung", saugroboter: "Sauger" };
   _tm2Name(x) { return this.constructor.TM2_N[x.id] || x.name; }
   /* Die bis zu vier Module der Leiste: eigene Wahl, sonst Modul 1–4, aufgefüllt mit den nächsten eingeschalteten */
   _tm2Rail(items) {
@@ -13,7 +13,7 @@
     const lead = [by("lg"), by("mx")].filter(Boolean), mxF = (r) => (lead.length ? [...lead, ...r.filter((x) => x.id !== "mx" && x.id !== "lg").slice(0, 4 - lead.length)] : r);   /* Lounge und Cockpit nehmen Plätze der vier */
     if (pick.length) return mxF(pick.slice(0, 4));
     const r = ["fh", "ww", "en", "gs"].map(by).filter(Boolean);
-    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "gr" && x.id !== "mx" && x.id !== "lg") r.push(x); });
+    rest.forEach((x) => { if (r.length < 4 && !r.includes(x) && x.id !== "mx" && x.id !== "lg") r.push(x); });
     return mxF(r);
   }
   _tm2Nav(land) {
@@ -137,7 +137,7 @@
     const items = this._tmItems().filter((x) => x.id !== "st"), L = this._mdList(), rail = this._tm2Rail(this._tmItems()).map((x) => x.id), land = this._tm2Land();
     const per = land ? (window.innerHeight < 720 ? 12 : 16) : window.innerHeight < 1000 ? 8 : 12, p = this._tm2Page("more", items.length, per);
     const card = (x) => {
-      const m = L.find((y) => y.id === x.id) || {}, hd = (this._hzHdFor(m)), num0 = m.n || m.num0;
+      const m = L.find((y) => y.id === x.id) || {}, hd = (this._hzHdFor(m)), num0 = m.n;
       const cc = (this._tm2Col(x.id === m.id ? m : { id: x.id }));
       return `<button class="tm2m${cc ? " nk" : ""} ${this._tmV() === x.id ? "sel" : ""} ${rail.includes(x.id) ? "inr" : ""}"${cc ? ` style="--c1:${cc[0]};--c2:${cc[1]}"` : ""} data-act="tmgomore" data-k="${x.id}">${hd ? this._gx(hd, 46, {}) : ic(x.icon, 32)}<span><b>${esc(m.short || x.name)}</b><small>${num0 ? `Modul ${m.n}` : "Modul"}${rail.includes(x.id) ? " · in der Leiste" : ""}</small></span></button>`;
     };

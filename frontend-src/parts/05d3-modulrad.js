@@ -2,7 +2,7 @@
      Ersetzt die Modul-Leiste (.mbar) durch ein flaches Drehrad: aktives Modul groß in der Mitte, drei Nachbarn je Seite mit Namen,
      Pfeile und Wischen zum Weiterdrehen, Kategorie-Chip, links Start / Zuletzt / Favoriten, rechts „Alle“ (Übersicht mit Stern).
      Nicht im Tablet-Modus (eigene Leiste) und nicht auf dem Handy. „Leiste wie bisher“ steht in der Übersicht. Es wird nichts geschaltet. */
-  static MR_CAT = { gr: "haus", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
+  static MR_CAT = { ra: "haus", fh: "haus", ww: "haus", li: "haus", rb: "haus", lu: "haus", wp: "haus", sf: "sicher", en: "energie", gs: "energie", bt: "energie", dt: "energie", sp: "energie", ef: "energie", abrechnung: "energie", ev: "mobil", mk: "mobil", wx: "draussen", ga: "draussen", mu: "draussen", pl: "draussen" };
   static MR_CATS = { haus: ["Haus", "#2fd4b8"], energie: ["Energie", "#8f86ff"], mobil: ["Mobil", "#ff7ab8"], draussen: ["Draußen", "#8be05a"], sicher: ["Sicherheit", "#ff6b5e"], mehr: ["Mehr", "#5cc8ff"] };
   _mrOff() { try { return swLS.getItem("fh_mr_off") === "1"; } catch (_) { return false; } }
   _mrOn() { return !this._narrow && !(this._tmOn && this._tmOn()) && !this._mrOff(); }
@@ -14,7 +14,7 @@
     this._mrSet("fh_mr_recent", [prev, ...this._mrGet("fh_mr_recent", []).filter((x) => x !== prev)].slice(0, 6));
   }
   /* HD-Bild je Modul in der Modulleiste (n48): auch für Module, deren Symbol keinen HD-Namen hat */
-  static MR_GX = { en: "energyMix", ef: "flow", bt: "battery", rb: "shutter", wx: "weather", ga: "garden", dt: "price", wa: "wrench", mu: "bin", gr: "houseGarage", mk: "music", lu: "fan", sp: "sun", pl: "pool" };
+  static MR_GX = { en: "energyMix", ef: "flow", bt: "battery", rb: "shutter", wx: "weather", ga: "garden", dt: "price", wa: "wrench", mu: "bin", ra: "flat", mk: "music", lu: "fan", sp: "sun", pl: "pool" };
   _mrCol(id) { const k = this.constructor.KD && this.constructor.KD[id]; return k ? k[1] : "#60a5fa"; }
   _mrCat(id) { return this.constructor.MR_CAT[id] || "mehr"; }
   _mrDisc(m, sz) {
@@ -63,7 +63,7 @@
     let msg = ""; try { const h = (this._hzHints() || []).find((x) => x.mod === m.id); if (h) msg = String(h.t || "").replace(/<[^>]*>/g, ""); } catch (_) { /* keine Hinweise */ }
     const kz = L.kz.length ? `<div class="mrckz">${L.kz.map((k) => `<div><small>${esc(k[0])}</small><strong>${esc(k[1])}</strong></div>`).join("")}</div>` : "";
     const ds = !msg && m.tag ? `<div class="mrcd">${esc(m.tag)}</div>` : "";
-    return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 44)}<div><b>${esc(m.name)}</b><span>${m.n || m.num0 ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${L.now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(L.now)}</strong>${L.sub ? `<span class="mrcsub">${esc(L.sub)}</span>` : ""}</div>` : ""}${kz}${msg ? `<div class="mrcm"><i></i><span>${esc(msg)}</span></div>` : ""}${ds}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button></div><div class="mrcf"><button data-act="mdrcset" data-k="${esc(m.id)}">${ic("sliders", 14)}Einstellungen</button><button data-act="mdrctm">${ic("tablet", 14)}Im Tablet-Modus</button><button data-act="mdrhide" data-k="${esc(m.id)}">${ic("eye", 14)}Ausblenden</button></div></div>`;
+    return `<div class="mrcard" style="--c:${this._mrCol(m.id)}" role="dialog" aria-label="${esc(m.name)}"><div class="mrct">${this._mrDisc(m, 44)}<div><b>${esc(m.name)}</b><span>${m.n ? "Modul " + m.n + " · " : ""}${esc(cat)}</span></div><div class="mrcc">${S}${v}</div></div>${L.now ? `<div class="mrcn"><small>JETZT</small><strong>${esc(L.now)}</strong>${L.sub ? `<span class="mrcsub">${esc(L.sub)}</span>` : ""}</div>` : ""}${kz}${msg ? `<div class="mrcm"><i></i><span>${esc(msg)}</span></div>` : ""}${ds}<div class="mrcb"><button class="mrc1" data-act="mdgo" data-k="${esc(m.id)}">Öffnen</button><button class="mrc2" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav}">${fav ? "★ Favorit" : "☆ Favorit"}</button></div><div class="mrcf"><button data-act="mdrcset" data-k="${esc(m.id)}">${ic("sliders", 14)}Einstellungen</button><button data-act="mdrctm">${ic("tablet", 14)}Im Tablet-Modus</button><button data-act="mdrhide" data-k="${esc(m.id)}">${ic("eye", 14)}Ausblenden</button></div></div>`;
   }
   /* Fenster unter das Symbol setzen (fest, am Rand nach innen geschoben, Pfeil bleibt am Symbol): Halten-Fenster, Meldungen, Info */
   _mrPlace() {
@@ -225,7 +225,7 @@
     const keep = (m) => (!q || (m.name + " " + m.short + " modul " + m.n).toLowerCase().includes(q)) && (F === "fav" ? fav.includes(m.id) : F === "msg" ? msg.includes(m.id) : true);
     list.forEach((m) => { const c = this._mrCat(m.id); (by[c] = by[c] || []).push(m); });
     const star = (on) => `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#f6c453" : "none"}" stroke="#f6c453" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-    const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" data-s="${esc((m.name + " " + m.short + " modul " + m.n).toLowerCase())}" style="--c:${this._mrCol(m.id)}"${keep(m) ? "" : " hidden"}><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n || m.num0 ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
+    const row = (m) => `<div class="mrrow${m.id === a ? " on" : ""}" data-s="${esc((m.name + " " + m.short + " modul " + m.n).toLowerCase())}" style="--c:${this._mrCol(m.id)}"${keep(m) ? "" : " hidden"}><button class="mrrb" data-act="mdgo" data-k="${esc(m.id)}">${this._mrDisc(m, 30)}<span><b>${esc(m.short)}</b><small>${m.n ? "Modul " + m.n : "Eigenes Modul"}</small></span></button><button class="mrst" data-act="mdrfav" data-k="${esc(m.id)}" aria-pressed="${fav.includes(m.id)}" aria-label="Favorit">${star(fav.includes(m.id))}</button></div>`;
     const col = (c) => by[c] ? `<div class="mrcol" style="--c:${C[c][1]}"${by[c].some(keep) ? "" : " hidden"}><div class="mrch"><i></i>${C[c][0]}</div>${by[c].map(row).join("")}</div>` : "";
     const dots = Array.from({ length: 6 }, (_, i) => `<circle cx="${i % 2 ? 11 : 3}" cy="${4 + Math.floor(i / 2) * 7}" r="2" fill="currentColor"/>`).join("");
     const favs = fav.map((k) => list.find((m) => m.id === k)).filter(Boolean);

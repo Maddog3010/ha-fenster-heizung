@@ -230,7 +230,7 @@ class Burn:
 
 
 # ---------------------------------------------------------------- Einstellungen des Addons
-VIEWS = ("rooms", "list", "plan")  # „plan“ = Grundriss als Lichtkarte (ab Build 4)
+VIEWS = ("rooms", "list")
 OPTIK = ("neu", "alt")
 
 

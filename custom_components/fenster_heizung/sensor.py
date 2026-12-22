@@ -26,7 +26,7 @@ from . import muell_ent
 from . import abr_ent
 from . import licht_ent
 from . import saison_ent
-from . import gr_ent
+from . import raum_sensoren
 from . import mx_ent
 
 SP_OWNER = "sp_sensor_owner"
@@ -55,7 +55,7 @@ async def async_setup_entry(
         muell_ent.register(hass, "sensor", async_add_entities, MuellSensor, entry.async_on_unload)  # Modul 17: Entitäten entstehen mit dem Addon
         abr_ent.register(hass, async_add_entities, AbrSensor, entry.async_on_unload)  # Modul 20: Preise, Ergebnis, Termine (Addon v0.9)
         licht_ent.register(hass, async_add_entities, LichtSensor, entry.async_on_unload)  # Modul 18: Lampen an, Licht heute, Längste an (Addon v0.2)
-        gr_ent.register(hass, "sensor", async_add_entities, RaumSensor, entry.async_on_unload)  # Modul 0 Build 9: Raum-Sensoren (nur wenn eingeschaltet)
+        raum_sensoren.register(hass, "sensor", async_add_entities, RaumSensor, entry.async_on_unload)  # next2 N9: Raum-Sensoren (nur wenn eingeschaltet)
         mx_ent.register(hass, "sensor", async_add_entities, MxSensor, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
     async_add_entities(
         [PausedMinutesSensor(entry, key, scope) for key, scope in SCOPES.items()]
@@ -678,7 +678,7 @@ class MuellSensor(muell_ent._Base, SensorEntity):
         return v
 
 
-class RaumSensor(gr_ent.Base, SensorEntity):
+class RaumSensor(raum_sensoren.Base, SensorEntity):
     """Modul 0: Fläche, Temperatur, Luftfeuchte, Fensterfläche, zuletzt belegt und Lampen an je Raum, Wohnfläche des Hauses."""
 
     @property

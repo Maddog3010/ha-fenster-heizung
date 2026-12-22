@@ -126,14 +126,6 @@ def test_aufraeumen_und_kaputte_daten():
     assert "2026-01-01" not in B.days and B.on == {}
 
 
-def test_grundriss_zuordnung():
-    assert L.clean_prefs({"view": "plan"})["view"] == "plan"
-    assert L.clean_pmap(None) == {}
-    pm = L.clean_pmap({"r1": "wohnen", "r2": "-", "r3": "", "bad id!": "x", "r4": 5, "r5": "küche ä"})
-    assert pm == {"r1": "wohnen", "r2": "-"}
-    assert len(L.clean_pmap({f"r{i}": "a" for i in range(500)})) == 200
-
-
 def test_meine_lampen_pruefen():
     L2 = L.clean_lamps([{"e": "light.a", "n": "  Decke Wohnen  ", "room": "wohnen", "k": "spot", "alloff": False},
                         {"e": "light.a", "n": "doppelt"}, {"e": "switch.x"}, "kaputt", {"e": "light.b", "room": "bad id!", "k": "laser"}])
@@ -255,7 +247,7 @@ def _manager():
     """manager.py mit Ersatzmodulen laden (eigene Module, keine fremden Testdateien überschreiben)."""
     saved = {k: sys.modules.get(k) for k in ("homeassistant", "homeassistant.core", "homeassistant.util", "homeassistant.util.dt",
                                                "custom_components", "custom_components.fenster_heizung", "custom_components.fenster_heizung.addon_api",
-                                               "custom_components.fenster_heizung.const", "licht_pkg", "licht_pkg.logic")}
+                                               "custom_components.fenster_heizung.const", "custom_components.fenster_heizung.kern", "custom_components.fenster_heizung.kern.raeume", "licht_pkg", "licht_pkg.logic")}
 
     def stub(name, **a):
         m = types.ModuleType(name)
@@ -276,6 +268,7 @@ def _manager():
     stub("custom_components"); stub("custom_components.fenster_heizung")
     stub("custom_components.fenster_heizung.addon_api", AddonError=AddonError, SWAddon=SWAddon)
     stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung")
+    stub("custom_components.fenster_heizung.kern"); stub("custom_components.fenster_heizung.kern.raeume", raeume=lambda hass: None, raum_liste=lambda hass, b: b)
     pkg = stub("licht_pkg"); pkg.__path__ = [str(ROOT)]
     _load("licht_pkg.logic", ROOT / "logic.py", "licht_pkg")
     M = _load("licht_pkg.manager", ROOT / "manager.py", "licht_pkg")

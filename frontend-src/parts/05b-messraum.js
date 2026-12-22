@@ -135,27 +135,6 @@
     this._modal = { type: "msx", id: id || null, kind: cur ? "mess" : null, err: "", del: false, draft: cur ? { ...cur } : { ...MS_DEF, id: "", name: "" } };
     this._renderModal();
   }
-  /* Grundriss-Raum dieses Messraums: von Hand (layout.gmap) oder automatisch über den Namen */
-  _msGpPlanRooms() { const P = this._gpPlan && this._gpPlan(); if (!P || P.error || !Array.isArray(P.items)) return []; const fl = Object.fromEntries((P.floors || []).map((f) => [f.id, f.n])), many = (P.floors || []).length > 1; return P.items.filter((i) => i.t === "r").map((i) => ({ id: i.id, n: (many && fl[i.fl] ? fl[i.fl] + " · " : "") + (i.n || "ohne Namen"), item: i })); }
-  _msGpCur(id, name) {
-    const gm = this._gpGmap(), L = this._msGpPlanRooms(), hand = Object.keys(gm).find((k) => gm[k] === id);
-    if (hand) return { id: hand, auto: false };
-    const all = this._gpAll(), me = { id, name: name || (all.find((x) => x.id === id) || {}).name || "" }, a = L.find((p) => { const r = this._gpMatch(p.item, all.some((x) => x.id === id) ? all : [...all, me]); return r && r.id === id; });
-    return a ? { id: a.id, auto: true } : { id: "", auto: false };
-  }
-  _msGpRow(M) {
-    const L = this._msGpPlanRooms(); if (!L.length) return "";
-    const cur = M.gp !== undefined ? { id: M.gp, auto: false } : this._msGpCur(M.id || "", M.draft.name), gm = this._gpGmap(), all = this._gpAll();
-    const who = (pid) => { const v = gm[pid]; const r = v && v !== "-" ? all.find((x) => x.id === v) : null; return r && r.id !== M.id ? ` (jetzt: ${r.name})` : ""; };
-    return `<div class="of"><div class="ol"><b>Im Grundriss</b><small>${cur.auto ? "automatisch über den Namen" : "Fläche aus dem Grundriss von Modul 11"}</small></div><div class="oc"><select class="osel" data-f="msxgp" aria-label="Fläche im Grundriss">
-      <option value="" ${cur.id ? "" : "selected"}>– nicht im Grundriss –</option>${L.map((p) => `<option value="${esc(p.id)}" ${cur.id === p.id ? "selected" : ""}>${esc(p.n + who(p.id))}</option>`).join("")}</select></div></div>`;
-  }
-  _msGpApply(rec, pid) {
-    const g = { ...this._gpGmap() }, auto = this._msGpCur(rec.id, rec.name);
-    for (const k of Object.keys(g)) if (g[k] === rec.id) delete g[k];
-    if (pid) g[pid] = rec.id; else if (auto.id && auto.auto) g[auto.id] = "-";   /* „nicht im Grundriss“ schlägt die Zuordnung über den Namen */
-    this._gpGmapSet(g);
-  }
   _msModal() {
     const M = this._modal, d = M.draft, st = this._hass.states, isNew = !M.id;
     const ks = Object.keys(st), dc = (e) => (st[e].attributes || {}).device_class || "";
@@ -188,7 +167,6 @@
         <button class="${d.loc === "out" ? "sel" : ""}" data-act="msxloc" data-k="out">${this._gx("forecast", 34, { on: true })}<b>Außen</b><span>Draußen, z. B. Terrasse, Garten, Carport. Mit Frost- und Glättehinweis.</span></button></div>
       ${d.loc === "out" && d.temp ? (() => { const c = this._wxCfg(); return c.outdoor === d.temp ? `<div class="gst">${ic("check", 15)}<span>Dieser Sensor ist schon die Außentemperatur des Hauses (Einstellungen → Haus → Wetter).</span></div>`
         : `<div class="gst">${ic("info", 15)}<span>${c.outdoor ? "Das Haus nutzt einen anderen Außenfühler." : "Das Haus nimmt die Außentemperatur bisher aus der Wetter-Entität."} <button class="lnk" data-act="msxout">Diesen Sensor als Außentemperatur des Hauses verwenden</button> – gilt dann auch für Sommerbetrieb, Schimmelhinweise und Lüften.</span></div>`; })() : ""}
-      ${this._msGpRow(M)}
       <div class="lsec">${ic("thermo", 15)}Sensoren</div>
       <div class="mut sm" style="margin:-2px 0 6px">Mindestens einer von beiden. Es werden nur passende Sensoren vorgeschlagen.</div>
       ${row("Temperatur", "Geräteklasse Temperatur", this._wzSel(tmp, d.temp, "msxe", `data-k="temp"`, "– kein Sensor –", /temp/i))}${dT ? `<div class="mut sm msdup">${esc(dT)}</div>` : ""}
@@ -208,7 +186,6 @@
     const M = this._modal; if (!M || M.type !== "msx") return false;
     const f = t.dataset.f, d = M.draft;
     if (f === "msxname") { d.name = t.value; return true; }
-    if (f === "msxgp") { M.gp = t.value; return true; }
     if (f === "msxe") { d[t.dataset.k] = t.value || ""; M.err = ""; return true; }
     if (f === "msxn") { const v = parseFloat(String(t.value).replace(",", ".")); if (isFinite(v)) d[t.dataset.k] = v; return true; }
     return false;
@@ -249,9 +226,9 @@
       M.err = !name ? "Bitte einen Namen eingeben." : taken ? `Es gibt schon einen Raum „${name}“.` : !d.temp && !d.hum ? "Bitte mindestens einen Sensor wählen: Temperatur oder Luftfeuchte." : d.t_lo >= d.t_hi || d.h_lo >= d.h_hi ? "Beim Wohlfühlbereich muss der erste Wert kleiner sein als der zweite." : "";
       if (M.err) { this._renderModal(); return; }
       const rec = { ...MS_DEF, ...d, name, id: M.id || "ms_" + Date.now().toString(36), parts: ["mess"] };
-      if (M.gp !== undefined) this._msGpApply(rec, M.gp);
       const L = this._msList(), i = L.findIndex((x) => x.id === rec.id);
       if (i >= 0) L[i] = rec; else L.push(rec);
       this._msSave(L); this._modal = null; this._renderModal(); this._toast(i >= 0 ? "Messraum gespeichert" : `Messraum „${name}“ angelegt`);
     }
   }
+

@@ -144,13 +144,6 @@ def test_modul_19_kopf_im_neuen_stil():
     assert "_efxS2Kopf(o)" in o and "_s2Modkopf(o.lbl" in o and '"ef")' in o and "_efxBar(mix)" in o
 
 
-def test_modul_0_kopf_im_neuen_stil():
-    g = (PARTS / "12m3c-grundriss-szene.js").read_text(encoding="utf-8")
-    assert '_s2Modkopf("Haus & Grundriss"' in g and '"gr")' in g and "_s2On" not in g
-    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
-    assert "  gr: [" in css
-
-
 def test_kopf_look_j_bildstreifen():
     kb = (PARTS / "03o-stile-kopfbilder.js").read_text(encoding="utf-8")
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")

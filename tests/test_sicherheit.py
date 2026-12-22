@@ -1,8 +1,8 @@
 """Tests für Modul 11 (sicherheit.py) ohne Home Assistant.
 
 Ausführen: python3 -m pytest tests  oder  python3 tests/test_sicherheit.py
-Geprüft werden Einstellungen und Plan (clean_cfg, clean_plan), Batterie-Prognose (Gerade, Batterietausch,
-zu wenig Daten), Speicher in zwei Teilen (Plan mit Bild getrennt), Übernahme des alten Stands und das sofortige Prüfen
+Geprüft werden Einstellungen (clean_cfg), Batterie-Prognose (Gerade, Batterietausch,
+zu wenig Daten), das sofortige Prüfen
 bei Ausfall und Rückkehr eines Melders.
 """
 from __future__ import annotations
@@ -66,6 +66,8 @@ def _load():
     _stub("fhpkg").__path__ = [str(ROOT)]
     _stub("fhpkg.backup", SafeStore=_Store)
     _stub("fhpkg.const", DOMAIN="fenster_heizung")
+    _stub("fhpkg.kern").__path__ = []
+    _stub("fhpkg.kern.raeume", raeume=lambda hass: None, raum_liste=lambda hass, b: b)
     spec = importlib.util.spec_from_file_location("fhpkg.sicherheit", ROOT / "sicherheit.py")
     mod = importlib.util.module_from_spec(spec)
     try:
@@ -197,52 +199,8 @@ def test_clean_cfg_grenzen():
     assert c["bat"]["pct"] == 50 and c["off"]["min"] == 15 and c["test"]["months"] in (3, 6) and c["lead"] in (30, 60)
 
 
-def test_clean_plan():
-    img = "data:image/png;base64,AAAA"
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [{"id": "r1", "fl": "eg", "t": "r", "x": 0, "y": 0, "w": 100, "h": 80, "n": "Küche"}, {"id": "q", "fl": "xx", "t": "r"}, {"id": "m1", "fl": "eg", "t": "m", "e": "sensor.x"}], "bg": {"eg": img, "xx": img}})
-    assert [i["id"] for i in p["items"]] == ["r1", "m1"] and p["items"][1]["e"] == "" and p["bg"] == {"eg": img}
-    assert S.clean_plan({"bg": {"eg": "http://x/y.png"}})["bg"] == {}
-    assert S.clean_plan(None)["floors"][0]["id"] == "eg"
-
-
 def test_batterie_quellen():
     assert S.battery_of({"battery_level": "42"}) == 42 and S.battery_of({}, "17,5") == 17.5 and S.battery_of({"battery": 150}) is None
-
-
-# ---------------------------------------------------------------- Speicher in zwei Teilen
-def test_speichern_trennt_plan_und_bild():
-    m, _ = mgr()
-    img = "data:image/png;base64,AAAA"
-    m.cfg["plan"] = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [{"id": "r1", "fl": "eg", "t": "r", "w": 10, "h": 10}], "bg": {"eg": img}})
-    m._save()
-    main, plan = [x for x in _Store.stores if x.key.endswith("sicherheit")][0], [x for x in _Store.stores if x.key.endswith("sicherheit_plan")][0]
-    assert main.saved["v"] == S.SCHEMA and main.saved["cfg"]["plan"]["bg"] == {} and len(main.saved["cfg"]["plan"]["items"]) == 1
-    assert plan.saved["plan"]["bg"] == {"eg": img}
-
-
-def test_alter_stand_wird_uebernommen():
-    m, _ = mgr()
-    img = "data:image/png;base64,AAAA"
-    old = {"cfg": {"plan": {"floors": [{"id": "eg", "n": "EG"}], "items": [{"id": "r1", "fl": "eg", "t": "r", "w": 10, "h": 10}], "bg": {"eg": img}}}}
-    main = [x for x in _Store.stores if x.key.endswith("sicherheit")][0]
-    main.data = old
-    asyncio.run(m.async_start())
-    plan = [x for x in _Store.stores if x.key.endswith("sicherheit_plan")][0]
-    assert m.cfg["plan"]["bg"] == {"eg": img} and plan.saved["plan"]["bg"] == {"eg": img}  # Bild landet im neuen Speicher
-    assert main.snaps == 1  # Kopie vor der Übernahme
-    assert main.saved["cfg"]["plan"]["bg"] == {}  # und ist nicht mehr bei den Einstellungen
-    m.async_stop()
-
-
-def test_neuer_stand_hat_vorrang():
-    m, _ = mgr()
-    main = [x for x in _Store.stores if x.key.endswith("sicherheit")][0]
-    plan = [x for x in _Store.stores if x.key.endswith("sicherheit_plan")][0]
-    main.data = {"v": 2, "cfg": {"plan": {"floors": [{"id": "alt", "n": "alt"}]}}}
-    plan.data = {"v": 2, "plan": {"floors": [{"id": "neu", "n": "Neu"}], "items": [], "bg": {}}}
-    asyncio.run(m.async_start())
-    assert m.cfg["plan"]["floors"][0]["id"] == "neu" and main.snaps == 0
-    m.async_stop()
 
 
 # ---------------------------------------------------------------- Geprüft und Batterie getauscht
@@ -476,53 +434,6 @@ def time_ago(days):
     return time.time() - days * DAY
 
 
-def test_katalog_im_frontend_passt_zur_liste_im_backend():
-    """Jeder Gegenstand des Katalogs (Frontend) muss beim Speichern erhalten bleiben – sonst wird er still zu „tisch“ (Fehler in 2026.11.5b18)."""
-    import re
-    src = (pathlib.Path(__file__).resolve().parent.parent / "frontend-src" / "parts" / "12m9-grundriss-puppenhaus.js").read_text(encoding="utf-8")
-    a = src.index("const L = ["); b = src.index("const G = {", a)
-    ids = re.findall(r'\["([a-z0-9]+)", "[^"]+", "(?:wohnen|kueche|bad|garten|spiel|bauten)"', src[a:b])
-    assert len(ids) >= 90 and len(set(ids)) == len(ids)
-    items = [{"id": f"o{n}", "fl": "eg", "t": "o", "ok": k, "x": 10, "y": 10, "w": 40, "h": 40} for n, k in enumerate(ids)]
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": items})
-    assert [i["ok"] for i in p["items"]] == ids[: len(p["items"])] and len(p["items"]) == len(ids)
-
-
-def test_fest_bleibt_erhalten():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "a", "fl": "eg", "t": "o", "ok": "sofa", "x": 1, "y": 1, "w": 40, "h": 40, "lk": 1},
-        {"id": "b", "fl": "eg", "t": "o", "ok": "sofa", "x": 1, "y": 1, "w": 40, "h": 40},
-        {"id": "c", "fl": "eg", "t": "h", "hk": "steckdose", "x": 1, "y": 1, "lk": True}]})
-    d = {i["id"]: i for i in p["items"]}
-    assert d["a"].get("lk") == 1 and "lk" not in d["b"] and d["c"].get("lk") == 1
-
-
-def test_boden_je_raum():
-    base = {"fl": "eg", "t": "r", "x": 0, "y": 0, "w": 100, "h": 100}
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {**base, "id": "a", "fm": "parkett_dunkel", "fd": 45}, {**base, "id": "b", "fm": "fliese_klein", "fd": 33},
-        {**base, "id": "c", "fm": "lava"}, {**base, "id": "d", "fd": 90}, {**base, "id": "e", "fm": "rasen", "fd": 90}]})
-    d = {i["id"]: i for i in p["items"]}
-    assert d["a"]["fm"] == "parkett_dunkel" and d["a"]["fd"] == 45
-    assert d["b"]["fm"] == "fliese_klein" and "fd" not in d["b"]            # ungültige Richtung entfällt
-    assert "fm" not in d["c"] and "fd" not in d["c"]                          # unbekannter Belag entfällt
-    assert "fm" not in d["d"] and "fd" not in d["d"]                          # Richtung ohne Belag entfällt
-    assert d["e"]["fm"] == "rasen" and d["e"]["fd"] == 90
-
-
-def test_etagen_art_und_dachschraege():
-    base = {"fl": "dg", "t": "r", "x": 0, "y": 0, "w": 200, "h": 200}
-    p = S.clean_plan({"floors": [{"id": "dg", "n": "DG", "k": "dg"}, {"id": "x1", "n": "X", "k": "burg"}], "items": [
-        {**base, "id": "a", "hh": 250, "dn": 35, "sd": "n", "kn": 100}, {**base, "id": "b", "hh": 9999, "dn": 90, "sd": "w", "kn": 500},
-        {**base, "id": "c", "hh": 250, "dn": 35, "sd": "x"}, {**base, "id": "d", "dn": 35, "sd": "n"}]})
-    assert [f.get("k") for f in p["floors"]] == ["dg", None]
-    d = {i["id"]: i for i in p["items"]}
-    assert (d["a"]["hh"], d["a"]["dn"], d["a"]["sd"], d["a"]["kn"]) == (250, 35, "n", 100)
-    assert (d["b"]["hh"], d["b"]["dn"], d["b"]["kn"]) == (600, 70, 200)           # Werte werden begrenzt
-    assert d["c"]["hh"] == 250 and "dn" not in d["c"] and "sd" not in d["c"]       # ungültige Seite: keine Schräge
-    assert "hh" not in d["d"] and "dn" not in d["d"]                                # Schräge ohne Raumhöhe entfällt
-
-
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
@@ -535,46 +446,9 @@ def test_warndienste_sind_keine_melder():
     assert "zha" not in S.NO_DETECTOR
 
 
-def test_plan_20_felder():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "scale": 500, "items": [{"id": "m1", "fl": "eg", "t": "m", "e": "binary_sensor.x", "rg": 4.3}, {"id": "m2", "fl": "eg", "t": "m", "rg": 99}, {"id": "r1", "fl": "eg", "t": "r", "w": 100, "h": 80, "lk": "  Küche  "}, {"id": "d1", "fl": "eg", "t": "d", "rg": 3, "lk": "x"}]})
-    assert p["scale"] == 120
-    it = {i["id"]: i for i in p["items"]}
-    assert it["m1"]["rg"] == 4.5 and it["m2"]["rg"] == 15
-    assert it["r1"]["lk"] == "Küche"
-    assert "rg" not in it["d1"] and "lk" not in it["d1"]
-    assert S.clean_plan(None)["scale"] == 40
-
-
 def test_warnname_regex():
     assert S.WARN_NAME.search("binary_sensor.rohr_roth_bayern_warnung_1 Rohr (Roth - Bayern) Warnung 1")
     assert not S.WARN_NAME.search("binary_sensor.rauchmelder_kueche Rauchmelder Küche")
-
-
-def test_raum_form_pts():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "r1", "fl": "eg", "t": "r", "x": 0, "y": 0, "w": 5, "h": 5, "pts": [[40, 40], [300, 40], [300, 150], [440, 150], [440, 300], [40, 300]]},
-        {"id": "r2", "fl": "eg", "t": "r", "x": 10, "y": 10, "w": 100, "h": 80, "pts": [[0, 0], [10, 10]]},
-        {"id": "r3", "fl": "eg", "t": "r", "x": 10, "y": 10, "w": 100, "h": 80, "pts": [[0, 0], [10, 0], [20, 0]]},
-        {"id": "r4", "fl": "eg", "t": "r", "x": 10, "y": 10, "w": 100, "h": 80, "pts": "x"}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert len(it["r1"]["pts"]) == 6 and (it["r1"]["x"], it["r1"]["y"], it["r1"]["w"], it["r1"]["h"]) == (40, 40, 400, 260)
-    assert "pts" not in it["r2"] and "pts" not in it["r3"] and "pts" not in it["r4"]
-    assert it["r4"]["w"] == 100
-
-
-def test_lampe_im_plan():
-    """Modul 18 Build 5: Lampen als eigenes Element im Baukasten (Typ „l“)."""
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "l1", "fl": "eg", "t": "l", "x": 120, "y": 80, "e": "light.decke", "k": "spot"},
-        {"id": "l2", "fl": "eg", "t": "l", "x": 200, "y": 80, "e": "binary_sensor.x", "k": "laser", "r": 90},
-        {"id": "m1", "fl": "eg", "t": "m", "x": 10, "y": 10, "e": "light.decke"}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["l1"]["e"] == "light.decke" and it["l1"]["k"] == "spot"
-    assert it["l2"]["e"] == "" and it["l2"]["k"] == "decke" and it["l2"]["r"] == 90
-    assert it["m1"]["e"] == "" and "k" not in it["m1"]   # Melder nehmen weiter nur binary_sensor
-    assert S.MAX_ITEMS == 400
-    t = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [{"id": "l3", "fl": "eg", "t": "l", "x": 5, "y": 5, "e": "light.nacht", "k": "tisch"}]})
-    assert t["items"][0]["k"] == "tisch"   # Modul 18 Build 7: Art „Tisch“ auch im Plan
 
 
 def test_testknopf_wird_als_pruefung_eingetragen():
@@ -601,26 +475,6 @@ def test_testknopf_entitaet_traegt_pruefung_ein():
     n = len(m.thist["binary_sensor.rauch"])
     m._on_state(_Ev("button.rauch_test", _St("2026-11-18T19:00:05+00:00", None), _St("2026-11-18T19:00:00+00:00", None)))
     assert len(m.thist["binary_sensor.rauch"]) == n  # derselbe Test, nicht doppelt
-
-
-def test_plan_ausgang_markierung():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "d1", "fl": "eg", "t": "d", "x": 10, "y": 10, "ex": 1},
-        {"id": "d2", "fl": "eg", "t": "d", "x": 20, "y": 10, "ex": 0},
-        {"id": "d3", "fl": "eg", "t": "d", "x": 30, "y": 10, "ex": "ja", "mv": 1, "mh": 0},
-        {"id": "s1", "fl": "eg", "t": "s", "x": 0, "y": 0, "w": 40, "h": 80, "ex": 1},
-        {"id": "w1", "fl": "eg", "t": "w", "x": 0, "y": 0, "x2": 40, "y2": 0, "ex": 1}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["d1"]["ex"] == 1 and it["d2"]["ex"] == 0 and "ex" not in it["d3"] and it["d3"]["mv"] == 1 and "mh" not in it["d3"] and it["s1"]["ex"] == 1 and "ex" not in it["w1"]
-
-
-def test_plan_durchgang_und_raumrand():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "d1", "fl": "eg", "t": "d", "x": 10, "y": 10, "dg": 1},
-        {"id": "d2", "fl": "eg", "t": "d", "x": 20, "y": 10, "ds": 1},
-        {"id": "r1", "fl": "eg", "t": "r", "x": 0, "y": 0, "w": 100, "h": 100, "ds": 1, "dg": 1}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["d1"]["dg"] == 1 and "ds" not in it["d2"] and it["r1"]["ds"] == 1 and "dg" not in it["r1"]
 
 
 # ---------------------------------------------------------------- v0.9 Build 11: Quellen-Wächter, Selbsttest, letzter Alarm
@@ -818,201 +672,10 @@ def test_diagnose_modul11_ohne_persoenliche_daten():
     m.cfg["notify"]["to"] = ["notify.handy"]
     m.cfg["contact"]["to"] = "notify.nachbar"
     m.cfg["proto"] = {"name": "Max", "addr": "Musterweg 1", "who": ""}
-    m.cfg["plan"]["bg"] = {"eg": "data:image/png;base64,AAAA"}
     m.detectors = lambda: [_d(off=False, bat=80)]
     dd = D.sicherheit_diag(m)
     txt = str(dd)
     assert "notify.handy" not in txt and "nachbar" not in txt and "Musterweg" not in txt and "base64" not in txt
     assert dd["einstellungen"]["proto"] == {"name": D.REDACT, "addr": D.REDACT, "who": ""} and dd["schema"] == S.SCHEMA
-    assert dd["melder"][0]["id"] == "binary_sensor.gas" and dd["einstellungen"]["plan"]["hintergrundbild"] is True
+    assert dd["melder"][0]["id"] == "binary_sensor.gas"
     assert m.cfg["notify"]["to"] == ["notify.handy"] and D.sicherheit_diag(None) == {"eingerichtet": False}
-
-
-def test_tueren_fenster_schraeg_und_arten():
-    """Modul 0 Build 7: Türen und Fenster frei drehbar, mit Breite und Art."""
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "d1", "fl": "eg", "t": "d", "x": 10, "y": 10, "r": 45.4, "b": 88.5, "dk": "schiebe"},
-        {"id": "d2", "fl": "eg", "t": "d", "x": 10, "y": 10, "r": -30, "b": 9999, "dk": "rakete"},
-        {"id": "f1", "fl": "eg", "t": "f", "x": 10, "y": 10, "r": 375, "b": 10, "fk": "dach", "dk": "doppel"},
-        {"id": "r1", "fl": "eg", "t": "r", "x": 0, "y": 0, "w": 100, "h": 100, "b": 120, "fk": "boden"}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["d1"]["r"] == 45 and it["d1"]["b"] == 88 and it["d1"]["dk"] == "schiebe"
-    assert it["d2"]["r"] == 330 and it["d2"]["b"] == 600 and "dk" not in it["d2"]
-    assert it["f1"]["r"] == 15 and it["f1"]["b"] == 40 and it["f1"]["fk"] == "dach" and "dk" not in it["f1"]
-    assert "b" not in it["r1"] and "fk" not in it["r1"] and it["r1"]["r"] == 0
-
-
-def test_treppen_geraete_markise():
-    """Modul 0 Build 7: Treppenarten, mobile Heizer/Entfeuchter, Markise."""
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "s1", "fl": "eg", "t": "s", "x": 0, "y": 0, "w": 80, "h": 120, "sk": "u"},
-        {"id": "s2", "fl": "eg", "t": "s", "x": 0, "y": 0, "w": 80, "h": 120, "sk": "rutsche"},
-        {"id": "g1", "fl": "eg", "t": "g", "x": 5, "y": 5, "e": "climate.heizer_bad", "gk": "heizer", "fix": 1},
-        {"id": "g2", "fl": "eg", "t": "g", "x": 5, "y": 5, "e": "light.x", "gk": "toaster"},
-        {"id": "g3", "fl": "eg", "t": "g", "x": 5, "y": 5, "e": "humidifier.keller", "gk": "entf"},
-        {"id": "a1", "fl": "eg", "t": "a", "x": 50, "y": 280, "e": "cover.markise", "b": 400, "tf": 350, "mv": 1},
-        {"id": "a2", "fl": "eg", "t": "a", "x": 50, "y": 280, "e": "switch.x", "tf": 9999}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["s1"]["sk"] == "u" and "sk" not in it["s2"]
-    assert it["g1"] == {**it["g1"], "e": "climate.heizer_bad", "gk": "heizer", "fix": 1}
-    assert it["g2"]["e"] == "" and it["g2"]["gk"] == "heizer" and "fix" not in it["g2"]
-    assert it["g3"]["e"] == "humidifier.keller" and it["g3"]["gk"] == "entf"
-    assert it["a1"]["e"] == "cover.markise" and it["a1"]["b"] == 400 and it["a1"]["tf"] == 350 and it["a1"]["mv"] == 1
-    assert it["a2"]["e"] == "" and it["a2"]["tf"] == 800
-
-
-def test_haustechnik():
-    """Modul 0 Build 9: Haustechnik, Sensoren und Notfall-Punkte (Typ „h“)."""
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "h1", "fl": "eg", "t": "h", "x": 5, "y": 5, "hk": "bewegung", "e": "binary_sensor.flur", "rg": 7.3, "fov": 999, "r": 45},
-        {"id": "h2", "fl": "eg", "t": "h", "x": 5, "y": 5, "hk": "rakete", "e": "kaputt", "tx": "x"},
-        {"id": "h3", "fl": "eg", "t": "h", "x": 5, "y": 5, "hk": "notiz", "tx": "Rohr in der Wand " * 20},
-        {"id": "h4", "fl": "eg", "t": "h", "x": 5, "y": 5, "hk": "heizkoerper", "e": "climate.bad"}]})
-    it = {i["id"]: i for i in p["items"]}
-    assert it["h1"]["hk"] == "bewegung" and it["h1"]["e"] == "binary_sensor.flur" and it["h1"]["rg"] == 7.5 and it["h1"]["fov"] == 360 and it["h1"]["r"] == 45
-    assert it["h2"]["hk"] == "steckdose" and it["h2"]["e"] == "" and "tx" not in it["h2"] and "rg" not in it["h2"]
-    assert len(it["h3"]["tx"]) == 200 and it["h4"]["e"] == "climate.bad"
-
-
-def test_moebel_aussen_norden():
-    """Modul 0 Build 10: Möbel/Außen (Typ „o“), Grundstück als Etage, Nordrichtung."""
-    p = S.clean_plan({"north": 405, "floors": [{"id": "eg", "n": "EG"}, {"id": "ga", "n": "Außen", "ga": 1}, {"id": "og", "n": "OG", "ga": "ja"}], "items": [
-        {"id": "o1", "fl": "eg", "t": "o", "x": 10, "y": 10, "w": 72, "h": 80, "ok": "bett", "r": 90},
-        {"id": "o2", "fl": "ga", "t": "o", "x": 10, "y": 10, "w": 240, "h": 120, "ok": "pool", "e": "sensor.pool_temp"},
-        {"id": "o3", "fl": "ga", "t": "o", "x": 10, "y": 10, "w": 40, "h": 40, "ok": "ufo", "e": "x"},
-        {"id": "o4", "fl": "ga", "t": "o", "x": 10, "y": 10, "w": 120, "h": 80, "ok": "spielturm"},
-        {"id": "o5", "fl": "ga", "t": "o", "x": 10, "y": 10, "w": 160, "h": 120, "ok": "bewaesserung", "e": "valve.zone_rasen"}]})
-    assert p["north"] == 45 and p["floors"][1]["ga"] == 1 and "ga" not in p["floors"][0] and "ga" not in p["floors"][2]
-    it = {i["id"]: i for i in p["items"]}
-    assert it["o1"]["ok"] == "bett" and it["o1"]["w"] == 72 and it["o1"]["r"] == 90 and it["o1"]["e"] == ""
-    assert it["o2"]["ok"] == "pool" and it["o2"]["e"] == "sensor.pool_temp"
-    assert it["o3"]["ok"] == "tisch" and it["o3"]["e"] == ""
-    assert it["o4"]["ok"] == "spielturm" and it["o5"]["ok"] == "bewaesserung" and it["o5"]["e"] == "valve.zone_rasen"
-    assert "north" not in S.clean_plan({"floors": []})
-
-
-def test_clean_plan_keeps_rotated_long_item_in_place():
-    """2026.11.4.6: Ein langer, um 90° gedrehter Zaun am linken Rand hat seine ungedrehte Ecke weit links.
-    Vorher wurde x auf −50 begrenzt und der Zaun sprang bei jedem Speichern nach rechts."""
-    z = {"id": "z1", "fl": "ga", "t": "o", "ok": "zaun", "x": -270, "y": 300, "w": 575, "h": 6, "r": 90}
-    p = S.clean_plan({"floors": [{"id": "ga", "n": "Außen", "ga": 1}], "items": [z]})
-    o = p["items"][0]
-    assert (o["x"], o["y"], o["w"], o["h"], o["r"]) == (-270, 300, 575, 6, 90)
-    assert S.clean_plan(p)["items"][0]["x"] == -270  # bleibt auch beim zweiten Speichern
-    far = S.clean_plan({"floors": [{"id": "ga", "n": "Außen", "ga": 1}], "items": [{**z, "x": -5000}]})["items"][0]
-    assert far["x"] + far["w"] / 2 >= -51  # die Mitte bleibt im Plan (±1 durch Runden)
-
-
-def test_clean_plan_window_rollladen_and_height():
-    """2026.11.4.7: Rollladen bei jeder Fensterart (auch bodentief), Höhe je Fenster; alte Art „rollo“ wird übernommen."""
-    fl = [{"id": "eg", "n": "EG"}]
-    its = [{"id": "f1", "fl": "eg", "t": "f", "x": 10, "y": 10, "fk": "boden", "ro": 1, "hh": 215, "b": 120},
-           {"id": "f2", "fl": "eg", "t": "f", "x": 20, "y": 10, "fk": "rollo"},
-           {"id": "f3", "fl": "eg", "t": "f", "x": 30, "y": 10, "hh": 9999}]
-    p = {i["id"]: i for i in S.clean_plan({"floors": fl, "items": its})["items"]}
-    assert p["f1"]["fk"] == "boden" and p["f1"]["ro"] == 1 and p["f1"]["hh"] == 215 and p["f1"]["b"] == 120
-    assert "fk" not in p["f2"] and p["f2"]["ro"] == 1
-    assert p["f3"]["hh"] == 400 and "ro" not in p["f3"]
-
-
-def test_eigene_farbe_je_gegenstand():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "a", "fl": "eg", "t": "o", "ok": "sofa", "x": 0, "y": 0, "w": 100, "h": 50, "fc": 3},
-        {"id": "b", "fl": "eg", "t": "o", "ok": "sofa", "x": 0, "y": 0, "w": 100, "h": 50, "fc": 9},
-        {"id": "c", "fl": "eg", "t": "o", "ok": "sofa", "x": 0, "y": 0, "w": 100, "h": 50, "fc": True}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["a"]["fc"] == 3 and "fc" not in by["b"] and "fc" not in by["c"]
-
-
-def test_nfc_tag_als_technikteil():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "t1", "fl": "eg", "t": "h", "hk": "nfc", "x": 10, "y": 10, "e": "tag.haustuer"}]})
-    it = p["items"][0]
-    assert it["hk"] == "nfc" and it["e"] == "tag.haustuer"
-
-
-def test_material_je_gegenstand():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "a", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": 4},
-        {"id": "b", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": 9},
-        {"id": "c", "fl": "eg", "t": "o", "ok": "tisch", "x": 0, "y": 0, "w": 100, "h": 50, "mt": True}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["a"]["mt"] == 4 and "mt" not in by["b"] and "mt" not in by["c"]
-
-
-def test_fahrzeuge_nach_marke():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "a", "fl": "eg", "t": "o", "ok": "fz_tesla3", "x": 0, "y": 0, "w": 185, "h": 469},
-        {"id": "b", "fl": "eg", "t": "o", "ok": "fz_unbekannt", "x": 0, "y": 0, "w": 100, "h": 100}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["a"]["ok"] == "fz_tesla3" and by["b"]["ok"] == "tisch"
-
-
-def test_leitungsplan_wird_gespeichert():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [], "ln": [
-        {"id": "a", "fl": "eg", "k": "strom", "x": 10, "y": 10, "x2": 200, "y2": 10, "hz": 115},
-        {"id": "b", "fl": "eg", "k": "wasser", "v": 1, "x": 50, "y": 60, "x2": 999, "y2": 999},
-        {"id": "c", "fl": "xx", "k": "strom", "x": 0, "y": 0, "x2": 5, "y2": 5},
-        {"id": "d", "fl": "eg", "k": "gas", "x": 0, "y": 0, "x2": 5, "y2": 5},
-        {"id": "e", "fl": "eg", "k": "daten", "x": 0, "y": 0, "x2": 5, "y2": 5, "hz": 9999}]})
-    by = {q["id"]: q for q in p["ln"]}
-    assert set(by) == {"a", "b", "e"}
-    assert by["a"]["hz"] == 115 and by["b"]["v"] == 1 and by["b"]["x2"] == 50 and by["b"]["y2"] == 60 and "hz" not in by["b"] and by["e"]["hz"] == 400
-    assert "ln" not in S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": []})
-
-
-def test_geraet_aus_modul4_am_gegenstand():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "a", "fl": "eg", "t": "o", "ok": "waschmaschine", "x": 0, "y": 0, "w": 60, "h": 60, "gd": "wm1"},
-        {"id": "b", "fl": "eg", "t": "o", "ok": "waschmaschine", "x": 0, "y": 0, "w": 60, "h": 60, "gd": "böse id!"}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["a"]["gd"] == "wm1" and "gd" not in by["b"]
-
-
-def test_etage_unbeheizt_halb_und_balkonanteil():
-    p = S.clean_plan({"floors": [{"id": "ke", "n": "KG", "k": "keller", "ub": 1}, {"id": "eg", "n": "EG", "hl": True, "ub": 0}], "items": [], "bk": 50})
-    assert p["floors"][0]["ub"] == 1 and "hl" not in p["floors"][0]
-    assert p["floors"][1]["hl"] == 1 and "ub" not in p["floors"][1] and p["bk"] == 50
-    assert "bk" not in S.clean_plan({"floors": [], "items": [], "bk": 33})   # nur 25 oder 50 sind erlaubt
-
-
-def test_verbindungen_rollladen_wartung_kamera():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "f1", "t": "f", "fl": "eg", "x": 1, "y": 1, "w": 40, "h": 6, "ro": 1, "rc": "cover.wohnen"},
-        {"id": "f2", "t": "f", "fl": "eg", "x": 1, "y": 1, "w": 40, "h": 6, "rc": "light.wohnen"},
-        {"id": "h1", "t": "h", "fl": "eg", "hk": "heizung", "x": 1, "y": 1, "wt": "ab12cd34"},
-        {"id": "h2", "t": "h", "fl": "eg", "hk": "heizung", "x": 1, "y": 1, "wt": "BAD id!"},
-        {"id": "h3", "t": "h", "fl": "eg", "hk": "kamera", "x": 1, "y": 1, "mv": "binary_sensor.flur_bewegung"},
-        {"id": "h4", "t": "h", "fl": "eg", "hk": "kamera", "x": 1, "y": 1, "mv": "switch.x"}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["f1"]["rc"] == "cover.wohnen" and "rc" not in by["f2"]
-    assert by["h1"]["wt"] == "ab12cd34" and "wt" not in by["h2"]
-    assert by["h3"]["mv"] == "binary_sensor.flur_bewegung" and "mv" not in by["h4"]
-
-
-def test_set_gruppe_sg():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "o1", "t": "o", "fl": "eg", "x": 1, "y": 1, "w": 20, "h": 20, "sg": "abc123"},
-        {"id": "o2", "t": "o", "fl": "eg", "x": 1, "y": 1, "w": 20, "h": 20, "sg": "BAD!"}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["o1"]["sg"] == "abc123" and "sg" not in by["o2"]
-
-
-def test_senkrechte_leitung_von_bis():
-    base = {"floors": [{"id": "eg", "n": "EG"}], "items": []}
-    p = S.clean_plan({**base, "ln": [
-        {"id": "a", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10, "hz": 150, "hz2": 30},
-        {"id": "b", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10},
-        {"id": "c", "fl": "eg", "k": "strom", "v": 1, "x": 10, "y": 10, "hz": 100, "hz2": 102}]})
-    by = {q["id"]: q for q in p["ln"]}
-    assert (by["a"]["hz"], by["a"]["hz2"]) == (30, 150)
-    assert "hz" not in by["b"] and "hz" not in by["c"]
-
-
-def test_steckdose_hoehe():
-    p = S.clean_plan({"floors": [{"id": "eg", "n": "EG"}], "items": [
-        {"id": "h1", "t": "h", "fl": "eg", "hk": "steckdose", "x": 1, "y": 1, "hh": 45},
-        {"id": "h2", "t": "h", "fl": "eg", "hk": "schalter", "x": 1, "y": 1, "hh": 9999},
-        {"id": "h3", "t": "h", "fl": "eg", "hk": "lichtschalter", "x": 1, "y": 1, "hh": 110}]})
-    by = {i["id"]: i for i in p["items"]}
-    assert by["h1"]["hh"] == 45 and by["h2"]["hh"] == 300 and by["h3"]["hk"] == "lichtschalter" and by["h3"]["hh"] == 110

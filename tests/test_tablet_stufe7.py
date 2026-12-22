@@ -15,7 +15,7 @@ def test_tabs_registered():
 
 
 def test_methods_present():
-    for name in ("_tm2Cs", "_tm2CsNow", "_tm2CsPre", "_tm2CsPlan", "_tm2CsImg", "_tm7Act", "_tm2Gr", "_tm2CsTiles"):
+    for name in ("_tm2Cs", "_tm2CsNow", "_tm2CsPre", "_tm2CsPlan", "_tm2CsImg", "_tm7Act", "_tm2Ra", "_tm2CsTiles"):
         assert re.search(rf"^  {name}\(", PANEL, re.M), name
 
 

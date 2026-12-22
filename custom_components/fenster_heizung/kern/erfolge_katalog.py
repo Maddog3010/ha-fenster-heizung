@@ -1193,7 +1193,7 @@ ERFOLGE = [
 "kat": 5,
 "name": "Architekt",
 "icon": "houseGarage",
-"text": "Grundriss in Modul 0 komplett",
+"text": "Alle Räume mit Etage und Fläche",
 "art": "normal",
 "stufen": None,
 "tier": "s",
@@ -1392,7 +1392,7 @@ ERFOLGE = [
 "kat": 5,
 "name": "Raumplaner",
 "icon": "houseGarage",
-"text": "Räume im Grundriss",
+"text": "Räume angelegt",
 "art": "normal",
 "stufen": [
 "3",

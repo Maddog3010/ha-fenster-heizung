@@ -56,7 +56,7 @@ const CSS_N2H = `
 .n2two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:1180px){.n2two{grid-template-columns:1fr}}
 .n2rm{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;row-gap:2px;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--sw-linie,rgba(255,255,255,.06))}
-.n2rm:last-child{border-bottom:0}
+.n2rm:last-of-type{border-bottom:0}.n2rmalle{display:block;padding:11px 4px 2px;text-align:left}
 .n2rm b{font:600 14px var(--sw-schrift-familie,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .n2rm .t{font:700 16px var(--sw-schrift-familie,inherit);font-variant-numeric:tabular-nums}
 .n2rm small{font:500 12px var(--sw-schrift-familie,inherit);color:var(--c,var(--sw-leise));text-align:right;min-width:92px}

@@ -19,6 +19,12 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Haus-Profile von selbst (Sponsoren):** „Sparen“, wenn alle weg sind, und „Urlaub“ nach einem Termin im Kalender.
 - **Immer so:** Nach „Rückgängig“ lässt sich die Entscheidung dauerhaft merken. Alle gemerkten Regeln stehen unter Einstellungen › Regeln und lassen sich dort zurücknehmen.
 
+- **Räume:** Eine neue Seite zeigt alle Räume deines Hauses nach Etagen mit Temperatur, Fenstern, Licht, Alarm und einer Komfort-Note.
+- **Raum-Seite:** Jeder Raum hat eine eigene Seite mit Lage-Satz, Klima, Fenstern, Heizung, Geräten, Licht, Meldern und dem Tagesverlauf.
+- **Räume anlegen, einstellen und löschen:** Das geht jetzt an einer Stelle, auch für Räume ohne Heizung. Gelöschte Räume lassen sich 30 Tage lang zurückholen.
+- **Suche · „Wo ist …?“:** Die Suche findet Räume und nennt zu einem Gerät den Raum.
+- **Modul 9 · Sturm und Starkregen:** Die Fenster-Erinnerung nennt zuerst die Räume, deren Fenster zum Wind zeigen.
+
 - **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
 - **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
 - **Startseite · Haus nach Wetter:** Im Kopf steht ein 3D-Haus. Es zeigt Tag und Abend und das Wetter vor deiner Tür: klar, bewölkt, Regen, Gewitter, Schnee, Wind oder Nebel. Solarmodule hat es nur, wenn eine Solaranlage eingerichtet ist. Mit „Lebendig“ (Profil › Ruhiger Modus) bewegen sich Regen, Schnee und Blätter.
@@ -27,6 +33,8 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Einstellungen · Darstellung · Durchsicht der Karten:** Automatisch, klar oder dicht, je Gerät. Automatisch zeigt auf langsamen Geräten Karten ohne Durchsicht.
 
 ### Geändert
+- **Modul 0 Haus & Grundriss entfällt:** Deine Räume ziehen automatisch in den Bereich „Räume“ um. Der gezeichnete Plan mit Möbeln und die Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch werden nicht übernommen. Den Plan findest du als Bild unter Räume › Einstellungen › „Früherer Plan“.
+- **Notfall-Blatt und Fluchtwege:** stehen jetzt unter Räume. Den Alarm zeigt Modul 11 je Raum.
 - **Sponsoren · Farbton des Zimmers:** „Meer“, „Abend“, „Polarlicht“ und „Glut“ färben jetzt das ganze Zimmer statt nur den Kopf.
 - **Helles Thema:** Zustandsfarben in der Schrift sind dunkler und besser lesbar.
 - **Modul 1, 2 und 8:** „Heute entschieden“ steht oben in der Seitenspalte. Die bisherige Liste von Modul 8 findest du dort unter „Wallbox-Protokoll“.

@@ -60,7 +60,7 @@
     const lang = offen.find((x) => Date.now() >= x.s.since + ventMin(this._out().t) * 60000);
     if (lang) tipp = `${lang.r.name}: ${ventMin(this._out().t)} Minuten Lüften reichen bei ${this._out().t != null ? num(this._out().t, 0) + " °C draußen" : "dieser Außentemperatur"} – jetzt schließen spart Wärme.`;
     else if (!offen.length && this._out().t != null && this._out().t < 5) tipp = `Bei ${num(this._out().t, 0)} °C draußen reichen ${ventMin(this._out().t)} Minuten Stoßlüften – kurz und weit öffnen statt kippen.`;
-    const verb = this._n2Verbunden([["wx", "weather", "liefert"], ["lu", "fan", "nutzt"], ["en", "energyMix", "liefert"], ["wp", "heatpump", "nutzt"], ["sf", "smoke", ""], ["gr", "house", ""]]);
+    const verb = this._n2Verbunden([["wx", "weather", "liefert"], ["lu", "fan", "nutzt"], ["en", "energyMix", "liefert"], ["wp", "heatpump", "nutzt"], ["sf", "smoke", ""], ["ra", "flat", "legt die Räume an"]]);
     const pres = this._presenceCard(), pv = this._pvBlock();
     return `<sw-modulseite class="n2fh" modul="fh" symbol="radiator" titel="Fenster &amp; Heizung" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdst"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>

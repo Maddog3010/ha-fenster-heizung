@@ -79,7 +79,7 @@
   _sfPage() {
     if (!this._sfNew()) return this._sfPageOld();
     this._sfxLoad();
-    const T = this._sfStat(), tab = this._sfTab(), tabs = [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Grundriss"], ["wa", "Wartung"], ["se", "Einstellungen"]];
+    const T = this._sfStat(), tab = this._sfTab(), tabs = [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Räume"], ["wa", "Wartung"], ["se", "Einstellungen"]];
     const bar = `<div class="sftabs" role="tablist">${tabs.map(([k, t]) => `<button class="${k === tab ? "on" : ""}" data-act="sfxtab" data-k="${k}" role="tab" aria-selected="${k === tab}">${t}</button>`).join("")}</div>`;
     const body = this._sfV ? this._sfView(this._sfV, T) : tab === "me" ? this._sfMel(T) : tab === "pl" ? this._sfPlan(T) : tab === "wa" ? this._sfWart(T) : tab === "se" ? this._sfSet(T) : this._sfOv(T);
     return `${this._sfBanner(T)}${this._sfBetaLine()}${bar}<div class="sfv9">${body}</div>`;

@@ -226,7 +226,7 @@
   _fundOrt() {
     if (this._stOpen || this._igOpen || this._labOpen) return "";
     if (this._loOpen) return { start: "start", neu: "neu", extras: "extras", support: "support", erfolge: "erfolge", look: "aussehen", bilder: "bilder", konto: "konto", mitreden: "mitreden" }[this._lgPg()] || "";
-    return { fh: "m_wp", en: "m_pv", ev: "m_auto", gr: "grundriss" }[this._mdActive && this._mdActive()] || "";
+    return { fh: "m_wp", en: "m_pv", ev: "m_auto", ra: "haus" }[this._mdActive && this._mdActive()] || "";
   }
   _fundLoad(ort) {
     const E = this._lgErf;
