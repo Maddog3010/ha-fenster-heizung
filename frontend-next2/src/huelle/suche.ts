@@ -25,7 +25,10 @@ export class SwSuche extends LitElement {
     .hg { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
     .f { position: absolute; left: 50%; top: 10vh; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); max-height: 72vh; display: flex; flex-direction: column;
       background: var(--sw-flaeche1); border: 1px solid var(--sw-linie2); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.45); overflow: hidden; }
-    @media (max-width: 640px) { .f { inset: 0; left: 0; top: 0; transform: none; width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0; } }
+    @media (max-width: 640px) { .f { inset: 0; left: 0; top: 0; transform: none; width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0;
+      /* iPhone: Die Seite reicht unter die Statusleiste – das Suchfeld beginnt darunter (N6.7c) */
+      box-sizing: border-box; padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); }
+      :host([offen]) { bottom: auto; height: var(--vvh, 100%); top: var(--vvo, 0px); } .k button.zu { padding: 9px 12px; font-size: 13px; border-radius: 10px; color: var(--sw-text); } }
     .k { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 56px; border-bottom: 1px solid var(--sw-linie); flex: none; }
     .k input { all: unset; flex: 1; font: 500 16px var(--sw-schrift-familie); color: var(--sw-text); }
     .k input::placeholder { color: var(--sw-leiser); }
@@ -47,6 +50,19 @@ export class SwSuche extends LitElement {
   `];
 
   constructor() { super(); this.offen = false; this.q = ""; this.wahl = 0; }
+  private get schmal(): boolean { return window.innerWidth <= 640; }
+  /* Tastatur am Handy: Die Suche ist nur so hoch wie der sichtbare Teil, sonst liegen Treffer hinter den Tasten */
+  private _sicht = () => {
+    const v = window.visualViewport;
+    if (!v || !this.offen) return;
+    this.style.setProperty("--vvh", `${Math.round(v.height)}px`); this.style.setProperty("--vvo", `${Math.round(v.offsetTop)}px`);
+  };
+  private sicht(an: boolean): void {
+    const v = window.visualViewport;
+    if (!v) return;
+    for (const t of ["resize", "scroll"]) { v.removeEventListener(t, this._sicht); if (an) v.addEventListener(t, this._sicht); }
+    if (an) this._sicht(); else { this.style.removeProperty("--vvh"); this.style.removeProperty("--vvo"); }
+  }
 
   private _taste = (e: KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
@@ -56,15 +72,15 @@ export class SwSuche extends LitElement {
     }
   };
   connectedCallback(): void { super.connectedCallback(); document.addEventListener("keydown", this._taste); }
-  disconnectedCallback(): void { super.disconnectedCallback(); document.removeEventListener("keydown", this._taste); }
+  disconnectedCallback(): void { super.disconnectedCallback(); document.removeEventListener("keydown", this._taste); this.sicht(false); }
 
   auf(q = ""): void {
     this.vorher = (this.getRootNode() as ShadowRoot).activeElement || document.activeElement;
-    this.q = q; this.wahl = 0; this.offen = true;
+    this.q = q; this.wahl = 0; this.offen = true; this.sicht(true);
     void this.updateComplete.then(() => (this.renderRoot.querySelector("input") as HTMLInputElement | null)?.focus());
   }
   zu(): void {
-    this.offen = false;
+    this.offen = false; this.sicht(false);
     try { (this.vorher as HTMLElement | null)?.focus?.(); } catch { /* egal */ }
   }
 
@@ -95,7 +111,7 @@ export class SwSuche extends LitElement {
           <input type="text" .value=${this.q} placeholder="Suchen oder Befehl … z. B. „Auto bis 7 Uhr laden“" aria-label="Suchen" autocomplete="off" enterkeyhint="search"
             role="combobox" aria-expanded="true" aria-controls="ergebnis" aria-activedescendant=${alle.length ? `t${this.wahl}` : ""}
             @input=${(e: Event) => { this.q = (e.target as HTMLInputElement).value; this.wahl = 0; }} @keydown=${(e: KeyboardEvent) => this.taste(e, alle)}>
-          <button @click=${() => this.zu()}>Esc</button></div>
+          <button class="zu" @click=${() => this.zu()} aria-label="Suche schließen">${this.schmal ? "Schließen" : "Esc"}</button></div>
         <div class="l" id="ergebnis" role="listbox">
           ${gruppen.length ? gruppen.map((g) => html`<h5>${g.titel}</h5>${g.treffer.map((t) => { const n = i++; return html`<button class="t ${n === this.wahl ? "w" : ""}" id=${"t" + n} role="option" aria-selected=${n === this.wahl}
               @click=${() => this.geh(t)} @mousemove=${() => { if (this.wahl !== n) this.wahl = n; }}>

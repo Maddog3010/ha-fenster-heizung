@@ -165,6 +165,8 @@
 ":host([n2schmal]) #main .bar .kdsz, :host([n2schmal]) #main .bar nav.mrf { display: none; }",
 ":host([n2schmal]) #main .bar { min-height: 0px; height: auto; padding: 10px 12px; border-radius: 0px 0px 18px 18px; background: var(--sw-flaeche1,#111827); border-bottom: 1px solid var(--sw-linie,#1f2937); }",
 ":host([n2schmal]) #main .bar .brand .mrsub { display: none; }",
+":host([n2schmal]) #main .bar .brand { position: relative; }",
+":host([n2schmal]) #main .bar .brand b { font-size: 1rem; }",
 ".n2hero { position: relative; overflow: hidden; border-radius: 22px; padding: 22px 26px; display: grid; grid-template-columns: minmax(0px, 1fr) 250px; gap: 18px; align-items: center; background: radial-gradient(120% 140% at 85% 0%, rgba(251, 191, 36, 0.22), transparent 55%), linear-gradient(135deg, rgb(19, 34, 53), rgb(15, 26, 38) 60%, rgb(15, 23, 32)); border: 1px solid var(--sw-linie,rgba(255,255,255,.08)); }",
 ":host([hell]) .n2hero { background: radial-gradient(120% 140% at 85% 0%, rgba(251, 191, 36, 0.25), transparent 55%), linear-gradient(135deg, rgb(238, 246, 255), rgb(248, 250, 252)); }",
 ".n2hero h1 { margin: 6px 0px 0px; font: 700 30px/1.15 var(--sw-schrift-familie,inherit); letter-spacing: -0.02em; }",

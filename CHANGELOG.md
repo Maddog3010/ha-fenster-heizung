@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n3] - 2026-12-22
+
+Dritte Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen für das Handy aus dem Test von 2027.1.1n2.
+
+### Neu
+- **Handy · Modul wechseln:** Auf Modulseiten öffnet der Titel oben (mit Pfeil) eine Auswahl mit Heute, Favoriten, allen Modulen und der Suche.
+
+### Behoben
+- **Handy · Anpassen:** „Fertig“ steht jetzt in einer festen Leiste unten. Vorher war der Knopf am Handy ausgeblendet.
+- **Handy · Suche:** Das Suchfeld liegt nicht mehr unter der Statusleiste des iPhones. Die Trefferliste endet über der Tastatur, statt „Esc“ steht dort „Schließen“.
+- **Handy · „⋯“ Mehr:** Das Menü ist auch zu sehen, wenn die Seite gescrollt ist.
+
+### Für Entwickler
+- Neuer Teil `12cx-n2-handy.js` und Test `test_next2_handy.py` mit nachgestellten iPhone-Rändern.
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n2 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n2] - 2026-12-21
 
 Zweite Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen aus dem ersten Test von 2027.1.1n1, dazu der Hotfix 2026.12.2.7.

@@ -8,6 +8,22 @@ const CSS_N2H = `
 :host([n2schmal]) #main .bar .kdsz,:host([n2schmal]) #main .bar nav.mrf{display:none}
 :host([n2schmal]) #main .bar{min-height:0;height:auto;padding:10px 12px;border-radius:0 0 18px 18px;background:var(--sw-flaeche1,#111827);border-bottom:1px solid var(--sw-linie,#1f2937)}
 :host([n2schmal]) #main .bar .brand .mrsub{display:none}
+/* N6.7c: Titel als Knopf – die Fläche liegt über dem ganzen Titel, der Pfeil steht rechts davon */
+:host([n2schmal]) #main .bar .brand{position:relative}
+.n2mwb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:24px;height:24px;margin-left:-6px;display:grid;place-items:center;border-radius:8px;color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
+:host([n2schmal]) #main .bar .brand b{font-size:1rem}
+.n2mwb::after{content:"";position:absolute;inset:-8px 0 -8px 48px}
+.sheet.n2mw h4{margin:14px 2px 8px;font:700 .68rem Roboto,Arial;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.n2mws{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border:1px solid var(--line);color:var(--mut);font-size:.92rem}
+.n2mwg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.n2mwg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.n2mwk{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;padding:10px 4px 8px;border-radius:16px;text-align:center;font:600 .7rem/1.2 Roboto,Arial;color:var(--primary-text-color);background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 24%,transparent)}
+.n2mwk span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.n2mwk.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.n2mwk>i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%}
+.n2edf{position:fixed;left:0;right:0;bottom:0;z-index:19;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sw-flaeche1,var(--card));border-top:1px solid var(--sw-linie2,var(--line));box-shadow:0 -10px 30px rgba(0,0,0,.35);font-weight:600}
+.n2edf .btn2{flex:none;min-width:130px;min-height:44px}
+#main:has(>.n2edf)>.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .n2hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:center;
   background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.22),transparent 55%),linear-gradient(135deg,#132235,#0f1a26 60%,#0f1720);border:1px solid var(--sw-linie,rgba(255,255,255,.08))}
 :host([hell]) .n2hero{background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.25),transparent 55%),linear-gradient(135deg,#eef6ff,#f8fafc)}

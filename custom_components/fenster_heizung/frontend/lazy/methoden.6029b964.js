@@ -3687,6 +3687,22 @@ CSS_N2H = `
 :host([n2schmal]) #main .bar .kdsz,:host([n2schmal]) #main .bar nav.mrf{display:none}
 :host([n2schmal]) #main .bar{min-height:0;height:auto;padding:10px 12px;border-radius:0 0 18px 18px;background:var(--sw-flaeche1,#111827);border-bottom:1px solid var(--sw-linie,#1f2937)}
 :host([n2schmal]) #main .bar .brand .mrsub{display:none}
+/* N6.7c: Titel als Knopf – die Fläche liegt über dem ganzen Titel, der Pfeil steht rechts davon */
+:host([n2schmal]) #main .bar .brand{position:relative}
+.n2mwb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:24px;height:24px;margin-left:-6px;display:grid;place-items:center;border-radius:8px;color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
+:host([n2schmal]) #main .bar .brand b{font-size:1rem}
+.n2mwb::after{content:"";position:absolute;inset:-8px 0 -8px 48px}
+.sheet.n2mw h4{margin:14px 2px 8px;font:700 .68rem Roboto,Arial;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.n2mws{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border:1px solid var(--line);color:var(--mut);font-size:.92rem}
+.n2mwg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.n2mwg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.n2mwk{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;padding:10px 4px 8px;border-radius:16px;text-align:center;font:600 .7rem/1.2 Roboto,Arial;color:var(--primary-text-color);background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 24%,transparent)}
+.n2mwk span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.n2mwk.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.n2mwk>i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%}
+.n2edf{position:fixed;left:0;right:0;bottom:0;z-index:19;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sw-flaeche1,var(--card));border-top:1px solid var(--sw-linie2,var(--line));box-shadow:0 -10px 30px rgba(0,0,0,.35);font-weight:600}
+.n2edf .btn2{flex:none;min-width:130px;min-height:44px}
+#main:has(>.n2edf)>.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .n2hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:center;
   background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.22),transparent 55%),linear-gradient(135deg,#132235,#0f1a26 60%,#0f1720);border:1px solid var(--sw-linie,rgba(255,255,255,.08))}
 :host([hell]) .n2hero{background:radial-gradient(120% 140% at 85% 0%,rgba(251,191,36,.25),transparent 55%),linear-gradient(135deg,#eef6ff,#f8fafc)}
@@ -3971,6 +3987,7 @@ CSS_N2H = `
     catch (e) { el.daten = { ...basis, zeilen: [], fehler: "Vorschau nicht möglich: " + ((e && e.message) || e), gesperrt: false }; }
   }
   _n2ZAct(a, k) {
+    if (a.startsWith("n2mw")) return this._n2MwAct(a, k);   /* N6.7c: Modulauswahl am Handy */
     if (a === "n2suche") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(); this._mrMore = false; return true; }
     if (a === "n2befehl") { this._n2Befehl(k); return true; }
     if (a === "n2bsp") { const su = this.shadowRoot && this.shadowRoot.querySelector("sw-suche"); if (su) su.auf(k); return true; }
@@ -8405,6 +8422,7 @@ CSS_N2H = `
     if (m.type === "wbon") { box.innerHTML = this._wbOnModal(); return; }
     if (m.type === "sfalarm") { box.innerHTML = this._sfAlarmModal(); return; }
     if (m.type === "sfdet") { box.innerHTML = this._sfDetModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "n2mw") { box.innerHTML = this._n2MwModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "msset") { box.innerHTML = this._n2MsModal(); return; }
     if (m.type === "sfset") { box.innerHTML = this._sfxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "spset") { box.innerHTML = this._spModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -14396,6 +14414,36 @@ CSS_N2H = `
     return `<div class="lsec">${ic("bolt", 15)}Preise</div>${this._n2HwZeile("bolt", "Strompreis (Netzbezug)", wert("price"), "pr", "Gilt für alle Module", true)}${this._n2HwZeile("bolt", "Einspeisevergütung", wert("feed"), "pr", "Gilt für alle Module", true)}
       <button class="lnk n2wzpr" data-act="wzprix" aria-expanded="${!!d.n2pr}">${d.n2pr ? "Preise ausblenden" : "Preise hier ändern"}</button>${d.n2pr ? this._wzRate(d, "price", "Strompreis (Netzbezug)", "Festpreis") + this._wzRate(d, "feed", "Einspeisevergütung", "Festvergütung") : ""}`;
   }
+  _n2MwModal() {
+    const all = this._mdList(), a = this._mdActive(), voll = all.filter((m) => !m.start), ids = voll.map((m) => m.id);
+    const fav = this._mrFavs(ids).map((k) => voll.find((m) => m.id === k)).filter(Boolean), start = all.find((m) => m.start);
+    let H = []; try { H = this._hzHints() || []; } catch (_) { /* Hinweise noch nicht bereit */ }
+    const pk = {}; H.forEach((h) => { if (h.mod && !pk[h.mod]) pk[h.mod] = h.c === "bad" ? "#ff6b5e" : h.c === "wa" ? "#ffb020" : "#4da3ff"; });
+    const k = (m) => `<button class="n2mwk${m.id === a ? " on" : ""}" style="--c:${m.start ? "#4da3ff" : this._mrCol(m.id)}" data-act="n2mwgo" data-k="${esc(m.id)}" ${m.id === a ? 'aria-current="page"' : ""}>${m.start ? this._gx("house", 34) || ic("home", 26) : this._gx(this.constructor.MR_GX[m.id] || (this._gxAlt && this._gxAlt(m.icon)) || "", 34) || ic(m.icon, 26)}<span>${esc(m.start ? "Heute" : m.short)}</span>${pk[m.id] ? `<i style="background:${pk[m.id]}"></i>` : ""}</button>`;
+    const heute = start && this._hzOn() ? k(start) : "";
+    return `<div class="ov" data-act="close"></div><div class="sheet n2mw" role="dialog" aria-modal="true" aria-label="Modul wechseln">
+      <div class="sh"><div><b>Modul wechseln</b></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 18)}</button></div>
+      <button class="n2mws" data-act="n2mwsu">${ic("search", 18)}<span>Suchen oder Befehl …</span></button>
+      ${heute || fav.length ? `<h4>${fav.length ? "Heute und Favoriten" : "Startseite"}</h4><div class="n2mwg">${heute}${fav.map(k).join("")}</div>` : ""}
+      <h4>Alle Module</h4><div class="n2mwg">${voll.map(k).join("")}</div></div>`;
+  }
+  _n2MwAct(a, k) {
+    if (a === "n2mw") { this._mrMore = this._mrBell = this._mrInfo = false; this._modal = { type: "n2mw" }; this._renderModal(); return true; }
+    if (a !== "n2mwgo" && a !== "n2mwsu") return false;
+    this._modal = null; this._renderModal();
+    if (a === "n2mwsu") return this._n2ZAct("n2suche", "");
+    if (k && k !== this._mdActive()) { const b = document.createElement("button"); b.dataset.k = k; this._mdAct("mdgo", b); try { const sc = this._scrollEl(); if (sc) sc.scrollTop = 0; } catch (_) { /* egal */ } }
+    return true;
+  }
+  /* Feste Leiste unten beim Anpassen: der Knopf „Fertig“ im Kopf ist am Handy ausgeblendet */
+  _n2EdFuss(bar) {
+    const ma = bar && bar.parentNode; if (!ma) return;
+    const alt = ma.querySelector(":scope > .n2edf"); if (alt) alt.remove();
+    if (!this._edit || !bar.querySelector('[data-act="done"]')) return;
+    const f = document.createElement("div"); f.className = "n2edf"; f.setAttribute("role", "region"); f.setAttribute("aria-label", "Seite anpassen");
+    f.innerHTML = `<span>Seite anpassen</span><button class="btn2 pri" data-act="done">${ic("check", 18)} Fertig</button>`;
+    ma.appendChild(f);
+  }
   /* ================= next2 N4.14: Modul 17 Müllabfuhr in der Schablone =================
      Müll ist ein Addon: Es ruft von außen diese Hülle (siehe addons/muell), die Inhalte bleiben seine. Bilanz aus nächster Abholung,
      Tonnen, draußen, Erinnerung; Einstellungen im Blatt. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
@@ -20090,6 +20138,14 @@ this._tm2AbExit(); }
     if (/(paus|wait|wart|pending|delay|verz|scheduled|geplant|sleep|program)/.test(v)) return ["wait", st.state];
     return ["ok", st.state];
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* Herkunft des Hausverbrauchs (Konzept D1/K4): Zufluss nach Bild-Art gruppiert. Einspeisung und Akku-Laden kommen zuerst
      aus Solar – so zeigt der Ring, was im Haus ankommt. Unbekannte Quellen zählen als „Sonstige“. */
   _efxKind(n) {
@@ -20115,14 +20171,6 @@ this._tm2AbExit(); }
     }).join("");
     return `<div class="efhr" data-kk="efhr" data-ks="1" title="${esc(txt)}"><svg class="efhrs" viewBox="0 0 100 100" aria-hidden="true"><circle class="efht" cx="50" cy="50" r="${R}"/>${arcs}</svg><div class="efhri">${img}</div></div>`;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   _efxMixTxt(mix) {
     if (!mix.tot) return "Gerade fließt kein Strom ins Haus";
     return EF_MIX.filter(([k]) => mix[k] > 0).map(([k, l]) => `${Math.round(mix[k] / mix.tot * 100)} % ${l}`).join(" · ");
@@ -25172,6 +25220,14 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     const R = this._grRoomSide(P, i, 22), d = 16 + Math.abs(R.nx) * (lw / 2) + Math.abs(R.ny) * 7.5, cx = i.x + R.nx * R.side * d, cy = i.y + R.ny * R.side * d, c = min >= lim ? "#f97316" : this._grKCol(S.k);
     return `<g pointer-events="none"><rect x="${cx - lw / 2}" y="${cy - 7.5}" width="${lw}" height="15" rx="7.5" fill="${hell ? "#fff" : "#0b1220"}" stroke="${c}" stroke-width="1" opacity=".95"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${c}">${esc(lab)}</text></g>`;
   }
+  };
+  const P = C.prototype, Q = L.prototype;
+  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
+})(FensterHeizungPanel);
+
+//@@TEIL@@
+(function (C) {
+  const L = class {
   /* Plan-Räume an beiden Seiten einer Öffnung → passende Modul-1-Räume */
   _grKRooms(i, P) {
     const an = ((i.r || 0) * Math.PI) / 180, nx = -Math.sin(an), ny = Math.cos(an), rs = (P.items || []).filter((q) => q.t === "r" && q.fl === i.fl), M = this._collect ? this._collect() : [], out = [];
@@ -25188,14 +25244,6 @@ sensor.strom_waerme_haus_wohnflaeche</pre><div class="mut sm" style="margin-top:
     }
     return null;
   }
-  };
-  const P = C.prototype, Q = L.prototype;
-  for (const k of Object.getOwnPropertyNames(Q)) { if (k !== "constructor") Object.defineProperty(P, k, Object.getOwnPropertyDescriptor(Q, k)); }
-})(FensterHeizungPanel);
-
-//@@TEIL@@
-(function (C) {
-  const L = class {
   /* Seitenfeld: Kontakt-Zeile für Fenster und Türen */
   _grKProps(sel) {
     if (sel.t === "d" && sel.dg) return "";

@@ -4,6 +4,13 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N6.7c – Nachbesserung 2: Handy (2027.1.1n3)
+- „Fertig“ beim Anpassen: Der Handy-Kopf blendet seine Knöpfe aus und zeigt sie unter „⋯“, „Fertig“ fehlte dort. Jetzt feste Leiste unten (`_n2EdFuss`) auf allen Seiten mit „Anpassen“.
+- Suche: begann bei 0 px und lag damit unter der iPhone-Statusleiste. Jetzt Abstand nach `safe-area-inset-top`; die Höhe folgt am Handy dem sichtbaren Bereich (`visualViewport`), damit Treffer nicht hinter der Tastatur liegen.
+- Modulseiten der Schablone hatten am Handy keinen Weg in ein anderes Modul (Karussell seit H3 nur auf der Startseite). Der Titel öffnet jetzt die Auswahl (`_n2MwModal`). Die Leiste unten kommt mit N13.
+- „⋯“ öffnete sich nach dem Scrollen oberhalb des Bildschirms; die Fläche klebt jetzt unter dem Kopf.
+- Neuer Test `test_next2_handy.py`: iPhone mit 59/34 px Rand.
+
 ### N6.7b – Hotfix 2026.12.2.7 übernommen (2027.1.1n2)
 - Aus `main` (Tag 2026.12.2.7, Commit 155ad7bd): Der Hinweis auf fehlende Messräume erklärt unter jedem Knopf, was er bewirkt; „Nicht jetzt“ heißt „Später“, neu „Nicht mehr fragen“ (Backend `fenster_heizung/mess_rescue_ignore`, gespeichert in `fenster_heizung_mess_ignore`).
 - Übernommen in `api.py`, `03-stile.js` und `05b-messraum.js`; Konflikte nur dort, wo next2 schon weiter war (Importe, Stilblock der Lounge). Neuer Test `test_messraum_hinweis.py`.

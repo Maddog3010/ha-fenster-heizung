@@ -48,6 +48,7 @@
     if (!nav || !this._mrMob()) { bar.classList.remove("mrmob"); return; }
     if (nav.parentNode !== bar) bar.appendChild(nav);
     bar.classList.add("mrmob");
+    if (this._edit || (bar.parentNode && bar.parentNode.querySelector(":scope > .n2edf"))) this._n2EdFuss(bar);   /* nur beim Anpassen, die Methode liegt im Nachladepaket; N6.7c: „Fertig“ beim Anpassen */
     /* Logo mit „N“-Punkt (tippen: Info) */
     const lg = bar.querySelector(".brand > .blogo");
     if (lg) { const w = document.createElement("button"); w.className = "mrlgw"; w.setAttribute("data-act", "mdrinfo"); w.setAttribute("aria-label", "Info zu Strom & Wärme"); lg.replaceWith(w); w.appendChild(lg); const i = document.createElement("i"); i.textContent = "N"; w.appendChild(i); }
@@ -88,4 +89,5 @@
     sh.innerHTML = `<h4>MEHR</h4><div class="mrmg" style="--n:${T.length <= 6 ? 3 : 4}">${T.map(([act, gx, lab, n, cls]) => `<button class="mrmk ${cls}" data-act="${act}">${this._gx(gx, 30) || ic(gx, 26)}<span>${esc(lab)}</span>${n ? `<i class="sdot">${n}</i>` : ""}</button>`).join("")}</div>`;
     sh.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-act]")) this._mrMore = false; });
     bar.after(sh);
+    sh.style.cssText = `position:sticky;z-index:7;top:calc(env(safe-area-inset-top,0px) + ${bar.offsetHeight + 8}px)`;   /* N6.7c: auch nach dem Scrollen unter dem Kopf zu sehen */
   }
