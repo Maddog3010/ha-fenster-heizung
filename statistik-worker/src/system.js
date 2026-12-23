@@ -45,8 +45,9 @@ export const CHECKS = [
   { b: 28, t: "Rangliste: Schlüssel-Zentrale", need: ["rang_k"], file: "migrate-build28.sql" },
   { b: 29, t: "Tickets", need: ["tickets", "ticket_msgs", "tinst"], file: "migrate-build29.sql" },
   { b: 30, t: "Messpunkte der Oberfläche", need: ["mess"], file: "migrate-build30.sql" },
+  { b: 32, t: "Server", need: ["srv_inst", "srv_tickets", "srv_msgs", "srv_stand", "srv_absturz"], file: "migrate-build32.sql" },
 ];
-const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst", "mess"];
+const KNOWN = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst", "mess", "srv_inst", "srv_tickets", "srv_msgs", "srv_stand", "srv_absturz"];
 /* Cloudflare D1 erlaubt pragma_table_info nur mit festem Tabellennamen (keine Verknüpfung über sqlite_master) – also je Tabelle einzeln. */
 export async function schemaCheck(DB) {
   const have = new Set();
@@ -69,7 +70,7 @@ export function warnHtml(checks) {
 }
 
 // ---------------------------------------------------------------- Laden und Darstellen
-const TABLES = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst", "mess"];
+const TABLES = ["survey_images", "installs", "daily", "err_groups", "err_hits", "err_reporters", "err_days", "err_merge", "snap", "sys", "syskv", "surveys", "answers", "err_logs", "rang", "rang_wk", "rang_k", "wishes", "wvotes", "tickets", "ticket_msgs", "tinst", "mess", "srv_inst", "srv_tickets", "srv_msgs", "srv_stand", "srv_absturz"];
 export async function sysLoad(DB, todayStr, env = {}) {
   const checks = await schemaCheck(DB);
   const have = new Set((checks || []).filter((c) => c.ok).flatMap((c) => c.need.filter((n) => !n.includes("."))));

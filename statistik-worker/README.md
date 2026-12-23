@@ -395,3 +395,11 @@ Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ti
 - **Liste:** Spalte mit dem Ergebnis und Filter danach (`?e=`).
 - Keine Datenbank-Änderung.
 - Test: `node test/test_build31.js`.
+
+## Build 32: Reiter „Server“ (Tickets und Fehler-Checks vom eigenen Server)
+
+- **Reiter `/server`:** alles vom Strom & Wärme Server (Repository `strom-waerme-server`), getrennt von der Integration: Überblick, Fehler-Checks, Tickets, Abstürze, Versionen.
+- **Ingest (`stats.…`):** `POST /v1/server/tickets/new|reply|close|poll|forget`, `POST /v1/server/stand|absturz|vergiss`.
+- **Anonym:** Zufallsnummer mit Geheimnis (nur als Hash gespeichert), kein Name, keine IP-Adresse. Version und Abstürze kommen nur mit Zustimmung.
+- **Neue Tabellen** `srv_*` (`migrate-build32.sql`; der Update-Knopf spielt sie selbst ein). Gelöstes wird nach 180 Tagen gelöscht.
+- Test: `node test/test_build32.js`.

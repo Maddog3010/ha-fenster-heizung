@@ -10,6 +10,7 @@
 
 import { wishList, wishVote, wishIdea, wishForget, WISH_MAX_BODY, wishDash } from "./wuensche.js";
 import { ticketNew, ticketReply, ticketClose, ticketPoll, ticketImg, ticketForget, ticketAway, ticketCleanup, ticketDash, ticketDashImage, ticketDashBericht, TICKET_CSS, TK_MAX_BODY } from "./tickets.js";
+import { serverIngest, serverDash, serverCleanup, SERVER_CSS, SRV_MAX_BODY } from "./server.js";
 import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
@@ -25,7 +26,7 @@ import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } fro
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 31, patch: 0, date: "2026-12-23" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 32, patch: 0, date: "2026-12-23" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
@@ -514,6 +515,14 @@ async function ingest(req, env, url) {
     const res = await updIngest(env.DB, env, req, url.pathname, d, Date.now());
     return json(res.code, res.body);
   }
+  if (req.method === "POST" && url.pathname.startsWith("/v1/server/")) {   /* Build 32: eigener Server, eigene Tabellen */
+    const raw = await req.arrayBuffer();
+    if (raw.byteLength === 0 || raw.byteLength > SRV_MAX_BODY) return json(413, { ok: false });
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(raw)); } catch { return json(400, { ok: false }); }
+    const res = await serverIngest(env.DB, env, url.pathname.slice(11), d, Date.now());
+    return json(res.code, res.body);
+  }
   if (req.method !== "POST" || !["/v1/ping", "/v1/forget", "/v1/errors", "/v1/errors/forget", "/v1/errors/log", "/v1/errors/log/forget", "/v1/surveys/answer", "/v1/surveys/forget", "/v1/wishes/vote", "/v1/wishes/idea", "/v1/wishes/forget", "/v1/tickets/new", "/v1/tickets/reply", "/v1/tickets/close", "/v1/tickets/poll", "/v1/tickets/img", "/v1/tickets/forget"].includes(url.pathname)) return json(404, { ok: false });
   const raw = await req.arrayBuffer();
   const max = url.pathname === "/v1/errors" ? ERR_MAX_BODY : url.pathname === "/v1/errors/log" ? LOG_MAX_BODY : url.pathname === "/v1/surveys/answer" ? ANSWER_MAX_BODY : url.pathname.startsWith("/v1/tickets/") ? TK_MAX_BODY : url.pathname.startsWith("/v1/wishes/") ? WISH_MAX_BODY : MAX_BODY;
@@ -569,7 +578,7 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "u" ? SURVEY_CSS + TICKET_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${tab === "b" ? BERICHT_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
+<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "u" ? SURVEY_CSS + TICKET_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${tab === "b" ? BERICHT_CSS : ""}${tab === "z" ? SERVER_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
 ${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
@@ -589,8 +598,9 @@ async function dashboard(req, env, url) {
   const rr = req.method === "GET" && /^\/releases\/?$/.test(url.pathname);   /* Build 22 */
   const wl = /^\/wuensche\/?$/.test(url.pathname);   /* Build 19 (Reiter y) */
   const tm = /^\/tickets(?:\/([0-9a-f]{10})(?:\/(\d{1,3})\.(jpg|json))?)?\/?$/.exec(url.pathname);   /* Build 29, .json: Bericht aus dem Fehler-Check (Build 31) */
-  const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg || wl || (tm && !tm[2]));
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !wl && !tm && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
+  const sv = /^\/server(?:\/([a-z0-9/.]{0,60}))?$/.exec(url.pathname);   /* Build 32 */
+  const post = req.method === "POST" && (sv || (fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg || wl || (tm && !tm[2]));
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !wl && !tm && !sv && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   if (url.pathname === "/theme") {   /* Build 21: Hell/Dunkel merken (nur Cookie, kein Skript) */
     const to = url.searchParams.get("to"), ref = req.headers.get("referer") || "";
@@ -619,6 +629,14 @@ async function dashboard(req, env, url) {
     const origin = req.headers.get("origin"), site = req.headers.get("sec-fetch-site");
     if ((origin && origin !== `https://${env.DASH_HOST}`) || (!origin && site !== "same-origin")) return new Response("Fremde Herkunft", { status: 403, headers: { "cache-control": "no-store" } });
     try { form = await req.formData(); } catch { return json(400, { ok: false }); }
+  }
+  if (sv) {   /* Build 32 · Reiter Server */
+    const res = await serverDash({ DB: env.DB, weg: (sv[1] || "").replace(/\/$/, ""), form, query: Object.fromEntries(url.searchParams), nowMs: Date.now() });
+    if (res.redirect) return new Response(null, { status: 303, headers: { location: res.redirect, "cache-control": "no-store" } });
+    if (res.jpg) return new Response(res.jpg, { headers: { "content-type": "image/jpeg", "cache-control": "no-store", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    if (res.datei) return new Response(res.datei.body, { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${res.datei.name}"`, "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+    if (!res.html) return json(res.code || 404, { ok: false });
+    return html(withWarn(page("Server · Strom &amp; Wärme", res.html, today, null, "z", "Alles vom eigenen Server, getrennt von der Integration", "Tickets sind anonym. Version und Abstürze melden nur Server, die zugestimmt haben. Gelöstes wird nach 180 Tagen gelöscht."), chk), res.code || 200);
   }
   if (tm && tm[2] && tm[3] === "json") {   /* Build 31: Bericht als Datei, nie als HTML */
     const b = await ticketDashBericht(env.DB, tm[1], +tm[2]);
@@ -750,7 +768,7 @@ export default {
       const t0 = Date.now(), today = S(t0);
       let snap = false, msg = "";
       try { const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7); snap = await snapToday(env.DB, today, r, er.reife.list); } catch (x) { msg = "Tageswert: " + String((x && x.message) || x).slice(0, 80); }
-      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now()), ticketCleanup(env.DB, Date.now()), rangCleanup(env.DB, Date.now())]); }
+      try { await Promise.all([dbCleanup(env.DB, +(env.RETENTION_DAYS || 180), Date.now()), dbErrCleanup(env.DB, Date.now()), serverCleanup(env.DB, Date.now()), dbLogCleanup(env.DB, Date.now()), snapCleanup(env.DB, Date.now()), sysCleanup(env.DB, Date.now()), surveyCleanup(env.DB, Date.now()), ticketCleanup(env.DB, Date.now()), rangCleanup(env.DB, Date.now())]); }
       catch (x) { msg = (msg ? msg + " · " : "") + "Aufräumen: " + String((x && x.message) || x).slice(0, 80); }
       try { const u = await updAuto({ DB: env.DB, env, cur: DASH }); if (u !== "aus" && u !== "nichts Neues") msg = (msg ? msg + " · " : "") + "Auto-Update: " + u; } catch (x) { msg = (msg ? msg + " · " : "") + "Auto-Update: " + String((x && x.message) || x).slice(0, 80); }
       /* Build 13: letzten Lauf merken (Reiter System) */

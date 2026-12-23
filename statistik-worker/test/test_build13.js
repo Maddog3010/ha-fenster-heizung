@@ -22,7 +22,7 @@ const ID = () => crypto.randomUUID();
 assert.ok(DASH.build >= 13);
 
 // Reiter-Reihenfolge wie im Konzept, sichtbar nur gebaute
-assert.deepEqual(TABS.map((t) => t[2]), ["Versionen", "Fehler", "Protokolle", "Module", "Releases", "System", "Umfragen", "Release", "Update", "Flags", "Rangliste", "Bericht", "Wünsche", "Tickets", "Wochen"]);
+assert.deepEqual(TABS.map((t) => t[2]), ["Server", "Versionen", "Fehler", "Protokolle", "Module", "Releases", "System", "Umfragen", "Release", "Update", "Flags", "Rangliste", "Bericht", "Wünsche", "Tickets", "Wochen"]);
 assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/v1/errors", 429), "err:429"); assert.equal(Y.kindOf("/v1/errors/forget", 200), "forget:ok"); assert.equal(Y.kindOf("/x", 404), "andere:404");
 
 // Zählen im Eingang (mit und ohne ctx.waitUntil)
@@ -75,13 +75,13 @@ assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/
   assert.equal((await post(env, "/v1/ping", { schema: 3, id: ID(), version: "2026.11.5b3", channel: "beta", modules: [], ha: "2026.11" })).status, 200, "ohne Zähler-Tabelle keine Störung");
   for (const pth of ["/", "/fehler", "/system"]) {
     const h = await (await dget(env, pth)).text();
-    assert.ok(h.includes("Datenbank unvollständig: Build 12 (Gerät, Aufrufkette), Build 13 (System-Zähler), Build 14 (Umfragen), Build 15 (Fehlerprotokolle), Build 16 (Bilder in Umfragen), Build 19 (Wünsche und Abstimmung), Build 25 (Rangliste), Build 27 (Rangliste: Wochenwerte), Build 28 (Rangliste: Schlüssel-Zentrale), Build 29 (Tickets), Build 30 (Messpunkte der Oberfläche) fehlt"), pth);
+    assert.ok(h.includes("Datenbank unvollständig: Build 12 (Gerät, Aufrufkette), Build 13 (System-Zähler), Build 14 (Umfragen), Build 15 (Fehlerprotokolle), Build 16 (Bilder in Umfragen), Build 19 (Wünsche und Abstimmung), Build 25 (Rangliste), Build 27 (Rangliste: Wochenwerte), Build 28 (Rangliste: Schlüssel-Zentrale), Build 29 (Tickets), Build 30 (Messpunkte der Oberfläche), Build 32 (Server) fehlt"), pth);
   }
   const h = await (await dget(env, "/system")).text();
   assert.ok(h.includes("--file=migrate-build12.sql") && h.includes("--file=migrate-build13.sql") && h.includes("fehlt: err_hits.dev, err_groups.chain") && h.includes("Zähler laufen ab dem Ausrollen"));
   assert.ok(!h.includes("--file=migrate-build11.sql"), "vorhandene Erweiterungen ohne Befehl");
   const C = await Y.schemaCheck(env.DB);
-  assert.deepEqual(C.filter((c) => !c.ok).map((c) => c.b), [12, 13, 14, 15, 16, 19, 25, 27, 28, 29, 30]);
+  assert.deepEqual(C.filter((c) => !c.ok).map((c) => c.b), [12, 13, 14, 15, 16, 19, 25, 27, 28, 29, 30, 32]);
   assert.equal(Y.warnHtml(C.map((c) => ({ ...c, ok: true }))), "");
   console.log("Build-13-Migration OK");
 }

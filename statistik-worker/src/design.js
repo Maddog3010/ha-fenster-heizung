@@ -2,11 +2,12 @@
 // dazu Hell und Dunkel. Alles ist reines Markup und CSS ohne Bilddateien: Symbole und Szenen sind SVG und bleiben in jeder Größe scharf.
 
 /** Akzentfarbe je Reiter (wie die Modulfarben in „next“). */
-export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", y: "#facc15", g: "#22d3ee", b: "#fb923c" };
+export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", y: "#facc15", g: "#22d3ee", b: "#fb923c", z: "#818cf8" };
 
 const ic = (d) => `<svg class="ti" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /** Symbole 48×48 (Linie 3, Füllung 20 %) – gleiche Bauweise wie die Modulsymbole in „next“. */
 export const ICON = {
+  z: ic('<rect x="7" y="8" width="34" height="13" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="7" y="27" width="34" height="13" rx="4" fill="currentColor" fill-opacity=".2"/><path d="M14 14.5h.2M20 14.5h.2M14 33.5h.2M20 33.5h.2M29 14.5h6M29 33.5h6"/>'),
   v: ic('<path d="M24 6L6 15l18 9 18-9z" fill="currentColor" fill-opacity=".2"/><path d="M6 24l18 9 18-9M6 33l18 9 18-9"/>'),
   f: ic('<path d="M24 7L4 41h40z" fill="currentColor" fill-opacity=".2"/><path d="M24 19v11"/><circle cx="24" cy="35" r="1.6" fill="currentColor"/>'),
   p: ic('<path d="M12 5h17l9 9v29H12z" fill="currentColor" fill-opacity=".2"/><path d="M29 5v9h9M18 24h14M18 31h14M18 38h8"/>'),
@@ -50,6 +51,8 @@ SCENE.x = sz('<rect x="170" y="40" width="112" height="24" rx="12" fill="url(#sz
 SCENE.g = sz('<rect x="190" y="70" width="28" height="48" rx="6" fill="url(#szb)"/><rect x="222" y="44" width="28" height="74" rx="6" fill="url(#szb)"/><rect x="254" y="86" width="28" height="32" rx="6" fill="url(#szb)"/><path d="M236 20l4 9 10 1-7 7 2 10-9-6-9 6 2-10-7-7 10-1z"/>');
 /* Bericht: Blatt mit Haken und drei Zeilen */
 SCENE.b = sz('<rect x="196" y="22" width="84" height="96" rx="10" fill="url(#szb)"/><path d="M212 48h52M212 64h52M212 80h34"/><path d="M214 102l8 8 18-20"/><circle cx="288" cy="30" r="5" fill="currentColor" fill-opacity=".4"/>');
+/* Build 32 · Server: zwei Einschübe mit Verbindung nach oben */
+SCENE.z = sz('<rect x="176" y="46" width="120" height="30" rx="9" fill="url(#szb)"/><rect x="176" y="84" width="120" height="30" rx="9" fill="url(#szb)"/><circle cx="194" cy="61" r="3.5" fill="currentColor"/><circle cx="208" cy="61" r="3.5" fill="currentColor" opacity=".5"/><circle cx="194" cy="99" r="3.5" fill="currentColor"/><path d="M244 61h36M244 99h36" opacity=".6"/><path class="fl" d="M236 46V16M206 46V30h-40M266 46V30h40" stroke-dasharray="4 7"/>');
 SCENE.m = SCENE.v; SCENE.u = SCENE.p; SCENE.w = SCENE.v;
 
 /** Kopf im Stil von „next“: Karte mit Akzentrand, Szene dahinter, Titel, Chips. */
@@ -65,7 +68,7 @@ export const sideTabs = (list, on) =>
   `<div class="tabs"><div class="tbrand">${LOGO}<div><b>Strom &amp; Wärme</b><small>Statistik</small></div></div>` +
   list.map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("") + "</div>";
 
-const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/tickets", y: "/wuensche", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht" };
+const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/tickets", y: "/wuensche", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht", z: "/server" };
 /** Symbole der Reiter als Hintergrundbild (SVG-Datenadresse, Farbe der Reiter eingebrannt, scharf in jeder Größe). */
 const TAB_ICONS = Object.keys(HREF).map((k) => {
   const svg = ICON[k].replace('class="ti" ', "").replace('viewBox="0 0 48 48"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"').replaceAll("currentColor", ACC[k]);
