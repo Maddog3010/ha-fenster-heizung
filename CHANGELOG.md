@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n7] - 2026-12-23
+
+Siebte Vorabversion der neuen Oberfläche für Sponsor Max: Die Versions-Statistik sendet wieder.
+
+### Behoben
+- **Einstellungen · Versions-Statistik:** Mit einer next-Version wurde nichts mehr gesendet, obwohl die Statistik eingeschaltet war. „Nächste Meldung“ blieb auf „gleich“, „Aktive Module“ leer. Jetzt meldet sie sich wieder höchstens einmal pro Tag, die Einstellung und die Kennung bleiben.
+
+### Hinweise
+- Wer die Statistik ausgeschaltet hat, sendet weiterhin nichts.
+- Nur mit Sponsor Max. Update von 2027.1.1n6 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n6] - 2026-12-23
 
 Sechste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 1 Fenster & Heizung ist neu gegliedert, alle Einstellungen stehen an einem Ort, die Regeln gelten fürs ganze Haus, und die Berechnungen sind überarbeitet.

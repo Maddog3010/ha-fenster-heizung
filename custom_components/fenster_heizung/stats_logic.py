@@ -9,7 +9,7 @@ TIERS = ("none", "sponsor", "max")   # echte Stufe: ohne Adventskalender-Tagessc
 # Module, deren Ein/Aus-Zustand gemeldet wird (Kurzzeichen wie in der Oberfläche). Eigene Erweiterungen (x…) nie.
 MODULE_KEYS = ("ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "ef")
 INTERVAL = 23 * 3600      # frühestens nach 23 Stunden wieder melden (Fehlversuche zählen mit)
-_VER_RE = re.compile(r"^\d{4}\.\d{1,2}\.\d{1,2}(\.\d{1,2})?(b\d{1,3})?$")
+_VER_RE = re.compile(r"^\d{4}\.\d{1,2}\.\d{1,2}(\.\d{1,2})?([bn]\d{1,3})?$")   # b = Beta, n = next (wie im Statistik-Worker ab Build 18); x (intern) sendet nichts
 _ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 
 
