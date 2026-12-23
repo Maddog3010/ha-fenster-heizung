@@ -232,6 +232,17 @@ def test_raum_anlegen_aus_vorschlag(seite):
     assert m["act"] == "speichern" and m["daten"]["name"] == "Gästezimmer" and m["daten"]["bereich"] == "b_gast" and m["daten"]["bild"] == "schlafen" and sorted(m["daten"]["geraete"]) == ["climate.gast", "light.gast"]
 
 
+def test_einstellungen_knopf_und_entitaet(seite):
+    pg = seite()
+    pg.evaluate("() => [...el.shadowRoot.querySelector('#main sw-modulseite').shadowRoot.querySelectorAll('*')].find((b) => /Einstellungen/.test(b.textContent) && b.matches('button,sw-knopf')).click()")
+    pg.wait_for_timeout(300)
+    assert "Raum-Sensoren in Home Assistant" in " ".join(_t(pg, ".n2rab")) and pg.evaluate("() => el.shadowRoot.querySelector('.n2rab').offen")
+    assert "Noch ohne Raum" not in " ".join(_t(pg, "#main"))
+    pg.evaluate("() => el._n2RaAct('n2raein', 'bad')")
+    pg.wait_for_timeout(300)
+    assert "binary_sensor.fenster_bad" in _t(pg, ".n2rab .n2sar code")
+
+
 def test_einstellen_und_loeschen(seite):
     pg = seite()
     pg.evaluate("() => el._n2RaAct('n2raein', 'bad')")
@@ -258,7 +269,7 @@ def test_umzug_fragen(seite):
 def test_nur_administratoren_aendern(seite):
     pg = seite()
     pg.evaluate("() => { el._admin = () => false; el._render(); }")
-    assert not _t(pg, "#main .raneu") and not _t(pg, "#main .rahin") and not _t(pg, "#main [data-raz]")
+    assert not _t(pg, "#main .raneu") and not _t(pg, "#main .rahin")
     pg.evaluate("() => { el._n2RaAct('n2raneu', ''); el._n2RaAct('n2rahol', 'gast'); }")
     assert not pg.evaluate("() => window.__ra.some((m) => m.type.endsWith('raeume_act'))")
 

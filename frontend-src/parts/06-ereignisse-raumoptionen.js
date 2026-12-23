@@ -107,7 +107,6 @@
       else if (t && t.getAttribute && t.getAttribute("role") === "button" && t.dataset && t.dataset.act && t.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); } });
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.gapf) { const f = t.files && t.files[0]; t.value = ""; this._gaPlanLoad(f); return; } });
     sr.addEventListener("change", (e) => this._onChange(e.target));
-    sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.raz && t.value) this._raTun("zuordnen", { ent: t.dataset.raz, raum: t.value }, () => this._n2SaMeldung("Zugeordnet")); });   /* N9: „Noch ohne Raum“ */
     ["change", "input", "keydown"].forEach((n) => sr.addEventListener(n, (e) => { const d = e.target && e.target.dataset; if (d && (d.kom || d.kob || d.kon || d.koefr || d.pg)) this._koEreignis(e); }));   /* N11b */
     sr.addEventListener("pointerdown", (e) => { if (e.target && e.target.classList && e.target.classList.contains("pgr")) this._wpZieh(e); });
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && (t.dataset.be || t.dataset.me)) this._beWahl(t); });   /* N11: Bericht, Ziele, Mitteilungen */

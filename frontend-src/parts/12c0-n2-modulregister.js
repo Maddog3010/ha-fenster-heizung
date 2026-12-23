@@ -56,7 +56,7 @@
   /* Bausteine für neue Module: gleiche Prüfung, gleicher Kopf, gleicher Leerzustand */
   _n2SchabloneAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
   _n2Kopf(R, satz) {
-    const eig = R.blatt === "eigen" && this._admin() ? ` einstellungen data-n2act="${esc(R.id)}xopen"` : "";
+    const eig = R.blatt === "eigen" && this._admin() ? ` einstellungen data-n2act="${R.direkt ? "n2" : ""}${esc(R.id)}xopen"` : "";
     return `class="n2${esc(R.id)}" modul="${esc(R.id)}" symbol="${esc(R.symbol)}" titel="${esc(R.titel)}" satz="${esc(satz)}"${eig}`;
   }
   _n2Leer(R, satz) { return `<sw-modulseite ${this._n2Kopf(R, satz)}><div class="card empty">${ic(R.symbol, 36)}<div>${esc(satz)}</div></div></sw-modulseite>`; }

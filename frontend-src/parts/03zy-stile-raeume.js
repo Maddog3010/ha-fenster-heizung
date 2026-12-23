@@ -31,4 +31,5 @@ button.raz{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-temp
 .rahin{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:13px 16px;border-radius:18px;background:var(--sw-glas-scheibe);border:1px solid var(--sw-info);font:500 14px/1.45 var(--sw-schrift-familie);color:var(--sw-text)}.rahin span{flex:1}
 @media(max-width:620px){.rag{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.rabi{height:92px}.rat{grid-template-columns:minmax(0,1fr) auto;padding:10px 11px 11px}.rat .rano{display:none}.rat .g{font-size:16px}.rahe .tx{max-width:70%;padding:16px}.rahe h2{font-size:20px}.rahe{min-height:150px}.rakg{grid-template-columns:minmax(0,1fr)}.raneu{min-height:150px}.rakopf .pillbtn{flex:1 1 auto}}
 @media(max-width:340px){.rag{grid-template-columns:minmax(0,1fr)}}
+.n2sar code{display:block;font:500 12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--sw-leise);overflow-wrap:anywhere}
 `;

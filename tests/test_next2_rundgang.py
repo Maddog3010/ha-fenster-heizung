@@ -59,7 +59,7 @@ def test_musterhaus_laesst_sich_einrichten(browser):
 def test_rundgang_module_reiter_blaetter(browser, geraet, hell):
     ctx, pg, fehler, konsole, fehl = _haus(browser, geraet, hell)
     module = pg.evaluate("() => el._mdList().map((m) => m.id)")
-    ohne = []
+    ohne, stumm = [], []
     for m in ["st"] + module:
         U.zeige(pg, m)
         n = pg.evaluate(KLICK_REITER, -1)
@@ -68,6 +68,8 @@ def test_rundgang_module_reiter_blaetter(browser, geraet, hell):
             pg.wait_for_timeout(120)
         if pg.evaluate(EINSTELLUNGEN):
             pg.wait_for_timeout(300)
+            if not pg.evaluate("() => !!el._modal || !!el._stOpen || !!el._raB || !!el._pnB || !!(el._n2SaB) || [...el.shadowRoot.querySelectorAll('sw-blatt')].some((b) => b.offen)"):
+                stumm.append(m)   # der Knopf muss etwas öffnen
             # Reiter im Einstellungen-Blatt
             # im Blatt: jeden Reiter und jeden zugeklappten Abschnitt einmal öffnen
             for sel in ("[role=tab]", "[aria-expanded=false]"):
@@ -75,9 +77,10 @@ def test_rundgang_module_reiter_blaetter(browser, geraet, hell):
                 for i in range(min(r, 10)):
                     pg.evaluate("([s, i]) => { const m = el.shadowRoot.querySelector('#modal'); const b = m && m.querySelectorAll(s)[i]; if (b) b.click(); }", [sel, i])
                     pg.wait_for_timeout(90)
-            pg.evaluate("() => { el._modal = null; el._stOpen = false; el._renderModal(); el._render(); }")
+            pg.evaluate("() => { el._modal = null; el._stOpen = false; el._raB = el._pnB = null; el.shadowRoot.querySelectorAll('sw-blatt').forEach((b) => { b.offen = false; }); el._renderModal(); el._render(); }")
         else:
             ohne.append(m)
+    assert stumm == [], stumm
     assert set(ohne) <= {"st"}, ohne   # jedes Modul hat ein Einstellungen-Blatt (Start nicht)
     assert fehler == [], fehler
     assert [k for k in konsole if "fenster_heizung" in k or "Error" in k] == []

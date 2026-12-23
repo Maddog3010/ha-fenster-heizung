@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n5] - 2026-12-23
+
+Fünfte Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen zu Räume, Plan und Bericht nach den ersten Rückmeldungen.
+
+### Geändert
+- **Räume · Geräte:** Beim Einstellen eines Raums steht unter jedem Gerät die Entität aus Home Assistant. Danach lässt sich auch suchen.
+- **Räume · Übersicht:** Die Karte „Noch ohne Raum“ ist weg. Geräte ordnest du beim Einstellen des Raums zu.
+
+### Behoben
+- **Räume, Plan und Bericht · Einstellungen:** Der Knopf oben rechts reagierte nicht. Jetzt öffnet er wieder die Einstellungen der Seite.
+- **Räume · Geräte:** Kontakte ohne Fensterbezug heißen nicht mehr „Fensterkontakt“, Messwerte haben ein Komma statt eines Punkts.
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n4 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n4] - 2026-12-23
 
 Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, Einstellungen liest du als Sätze, und alles erscheint in der neuen Optik „Glas“. Neu sind auch Räume, Hausplan und Bericht.

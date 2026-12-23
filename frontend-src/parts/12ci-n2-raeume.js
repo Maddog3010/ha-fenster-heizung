@@ -77,16 +77,15 @@
     const hin = adm && D.fragen.length ? `<div class="rahin" role="status">${this._gx("flat", 30) || ""}<span><b>${D.fragen.length} ${D.fragen.length === 1 ? "Frage" : "Fragen"} zu deinen Räumen.</b> Sie wurden aus Modul 1 und dem früheren Grundriss zusammengeführt.</span><button class="pillbtn pri" data-act="n2raum">Prüfen</button></div>` : "";
     return `<sw-modulseite ${this._n2Kopf(R, satz)}><sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <div>${hin}<div class="rakopf">${D.etagen.length > 1 ? sg(S.et, [["", `Alle ${alle.length}`], ...D.etagen.map((e) => [e.id, e.name])], "Etage") : ""}${sg(S.ans, [["waerme", "Wärme"], ["licht", "Licht"], ["sicher", "Sicherheit"]], "Ansicht")}</div>${teile || `<div class="n2leer">Auf dieser Etage gibt es noch keinen Raum.</div>`}</div>
-      ${adm ? this._raOhne() : ""}</sw-modulseite>`;
+      ${adm ? this._raSeite0() : ""}</sw-modulseite>`;
   }
-  /* Rechte Spalte: Geräte ohne Raum, Papierkorb, was für alle gilt */
-  _raOhne() {
-    const D = this._raStand(), A = this._raDaten(), n = (A && A.geraete) || [], ohne = n.filter((g) => !g.raum && ["thermostat", "fenster", "melder", "lampe", "geraet"].includes(g.art)), L = this._raS().ohneAlle ? ohne : ohne.slice(0, 5), M = this.constructor.RA_ART;
-    const o = ohne.length ? `<div class="card raside" slot="seite"><h3>Noch ohne Raum</h3>${L.map((g) => `<div class="raz"><i aria-hidden="true">${this._gx(M[g.art][0], 26) || ""}</i><span><b>${esc(g.name)}</b><small>${M[g.art][1]}${g.bereich ? `, Bereich ${esc(g.bereich)}` : ""}</small></span><select data-raz="${esc(g.e)}" aria-label="Raum für ${esc(g.name)}"><option value="">Zuordnen …</option>${D.raeume.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</select></div>`).join("")}${ohne.length > 5 ? `<button class="lnk" data-act="n2raalle">${this._raS().ohneAlle ? "Weniger zeigen" : `Alle ${ohne.length} zeigen`}</button>` : ""}</div>` : "";
+  /* Rechte Spalte: Papierkorb und was für alle gilt */
+  _raSeite0() {
+    const D = this._raStand(), A = this._raDaten(), n = (A && A.geraete) || [];
     const w = D.weg.length ? `<div class="card raside" slot="seite"><h3>Papierkorb</h3>${D.weg.map((x) => { const t = Math.max(0, 30 - Math.floor((Date.now() / 1000 - x.t) / 86400)); return `<div class="raz"><i aria-hidden="true">${this._gx("flat", 26) || ""}</i><span><b>${esc(x.name)}</b><small>noch ${t} ${t === 1 ? "Tag" : "Tage"}${x.wer ? `, gelöscht von ${esc(x.wer)}` : ""}</small></span><button class="pillbtn" data-act="n2rahol" data-k="${esc(x.id)}">Zurückholen</button></div>`; }).join("")}</div>` : "";
     const z = (a) => n.filter((g) => g.art === a && g.raum).length, on = this._mdState().on;
     const f = `<div class="card raside" slot="seite"><h3>Gilt für alle Räume</h3>${[["radiator", "Heizpläne", "Modul 1", "fh", D.raeume.filter((r) => r.heizung).length], ["shield", "Melder", "Modul 11", "sf", z("melder")], ["lamp", "Lampen", "Modul 18", "li", z("lampe")]].filter((x) => x[3] === "fh" || on[x[3]] || this._mdList().some((m) => m.id === x[3])).map(([s, t, u, k, c]) => `<button class="raz" data-act="hzgo" data-k="${k}"><i aria-hidden="true">${this._gx(s, 26) || ""}</i><span><b>${t}</b><small>${u}</small></span><em>${c}</em></button>`).join("")}</div>`;
-    return o + w + f;
+    return w + f;
   }
   _raDaten(neu) {
     const S = this._raS(); if (neu) S.d = null;
@@ -155,8 +154,9 @@
     if (!A) return `<div class="n2leer">Wird geladen …</div>`;
     const L = A.geraete.filter((g) => (q ? `${g.name} ${g.e} ${g.bereich}`.toLowerCase().includes(q) : B.g.has(g.e) || (B.alleG && !g.raum))), ord = Object.keys(M);
     L.sort((a, b) => B.g.has(b.e) - B.g.has(a.e) || ord.indexOf(a.art) - ord.indexOf(b.art));
-    const wert = (g) => { const s = H[g.e]; if (!s) return ""; const a = s.attributes || {}; return g.art === "thermostat" ? (a.current_temperature != null ? `${num(a.current_temperature, 1)} °C` : "") : g.art === "fuehler" ? `${s.state} ${a.unit_of_measurement || ""}` : g.art === "fenster" ? (s.state === "on" ? "offen" : "zu") : ""; };
-    return L.slice(0, 60).map((g) => { const an = B.g.has(g.e), wo = g.raum && g.raum !== B.id ? this._raName(g.raum) : ""; return `<button class="n2sar" role="checkbox" aria-checked="${an}" data-act="n2rag" data-k="${esc(g.e)}"><i aria-hidden="true">${an ? "✓" : ""}</i><span><b>${esc(g.name)}</b><small>${M[g.art][1]}${wo ? `, jetzt in ${esc(wo)}` : g.bereich && !an ? `, Bereich ${esc(g.bereich)}` : ""}</small></span><em>${esc(wert(g))}</em></button>`; }).join("") || `<div class="n2leer">${q ? "Nichts gefunden." : "Noch kein Gerät ausgewählt."}</div>`;
+    const wert = (g) => { const s = H[g.e]; if (!s) return ""; const a = s.attributes || {}; return g.art === "thermostat" ? (a.current_temperature != null ? `${num(a.current_temperature, 1)} °C` : "") : g.art === "fuehler" ? `${isNaN(parseFloat(s.state)) ? "–" : num(parseFloat(s.state), 1)} ${a.unit_of_measurement || ""}` : g.art === "fenster" ? (s.state === "on" ? "offen" : "zu") : ""; };
+    const art = (g) => (g.art === "fenster" ? { opening: "Kontakt", door: "Tür", garage_door: "Garagentor" }[((H[g.e] || {}).attributes || {}).device_class] : "") || M[g.art][1];
+    return L.slice(0, 60).map((g) => { const an = B.g.has(g.e), wo = g.raum && g.raum !== B.id ? this._raName(g.raum) : ""; return `<button class="n2sar" role="checkbox" aria-checked="${an}" data-act="n2rag" data-k="${esc(g.e)}"><i aria-hidden="true">${an ? "✓" : ""}</i><span><b>${esc(g.name)}</b><small>${art(g)}${wo ? `, jetzt in ${esc(wo)}` : g.bereich && !an ? `, Bereich ${esc(g.bereich)}` : ""}</small><code>${esc(g.e)}</code></span><em>${esc(wert(g))}</em></button>`; }).join("") || `<div class="n2leer">${q ? "Nichts gefunden." : "Noch kein Gerät ausgewählt."}</div>`;
   }
   _raNeu() {
     const B = this._raB; if (!B) return; const bl = this._raEl(), D = this._raStand(), A = this._raS().d, X = this.constructor; let titel = "", h = "", fuss = "";
@@ -172,7 +172,7 @@
         ${f.etage === "neu" ? `<label>Name der neuen Etage<input type="text" maxlength="40" data-raf="etage_neu" value="${esc(f.etage_neu)}" placeholder="z. B. Dachgeschoss"></label>` : ""}
         <div class="zw"><label>Fläche in m²<input type="text" inputmode="decimal" data-raf="m2" value="${esc(f.m2)}"></label><label>Raumhöhe in cm<input type="text" inputmode="numeric" data-raf="hoehe" value="${esc(f.hoehe)}"></label></div>
         <label>Das größte Fenster zeigt nach<select data-raf="richtung">${opt(f.richtung, Object.entries(X.RA_RI))}</select></label></div>
-        <h4>Gehört in diesen Raum</h4><input class="n2saq" type="search" data-raq value="${esc(B.q || "")}" placeholder="Gerät suchen …" aria-label="Gerät suchen"><div class="n2peg ragl">${this._raGeraete()}</div><button class="lnk" data-act="n2ragall">${B.alleG ? "Nur ausgewählte zeigen" : "Alle Geräte ohne Raum zeigen"}</button>
+        <h4>Gehört in diesen Raum</h4><input class="n2saq" type="search" data-raq value="${esc(B.q || "")}" placeholder="Name oder Entität suchen …" aria-label="Name oder Entität suchen"><div class="n2peg ragl">${this._raGeraete()}</div><button class="lnk" data-act="n2ragall">${B.alleG ? "Nur ausgewählte zeigen" : "Alle Geräte ohne Raum zeigen"}</button>
         <div class="n2peh"><b aria-hidden="true">i</b><span>${neu ? "Mit Thermostat oder Fensterkontakt erscheint der Raum auch in Modul 1." : "Bereiche in Home Assistant bleiben unverändert."}</span></div>`;
       fuss = `${neu ? "" : `<button class="lnk" data-act="n2rawegf">Raum löschen</button>`}<button class="n2pek" data-act="n2razu">Abbrechen</button><button class="n2pek h" data-act="n2rasp" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : neu ? "Raum anlegen" : "Speichern"}</button>`;
     } else if (B.art === "weg") {
@@ -227,7 +227,6 @@
     if (a === "n2rago") { this._raGo(k); return true; }
     if (a === "n2raans") { S.ans = k; this._render(); return true; }
     if (a === "n2raet") { S.et = k; this._render(); return true; }
-    if (a === "n2raalle") { S.ohneAlle = !S.ohneAlle; this._render(); return true; }
     if (a === "n2ratag") { S.tag = Math.max(0, Math.min(30, S.tag + +k)); this._render(); if (!S.t[S.raum + S.tag]) this._raTagHole(); return true; }
     if (a === "n2rafh") { this._mdActiveSet("fh"); this._render(); setTimeout(() => { const el = this.shadowRoot.querySelector(`[data-rid="${k}"]`); if (el) el.scrollIntoView({ block: "center" }); }, 150); return true; }
     if (a === "n2rali") { this._hass.callService("light", "toggle", { entity_id: k }).catch(() => this._toast("Das hat nicht geklappt")); return true; }
