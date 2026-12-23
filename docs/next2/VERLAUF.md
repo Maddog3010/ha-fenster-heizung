@@ -4,6 +4,13 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N9d – Grundriss je Raum (2027.1.1n5)
+
+- Rückmeldung zu n4: Bild 3 im Konzept zeigt einen Grundriss auf der Raum-Seite, gebaut war nur Fläche und Richtung.
+- `kern/riss_logic.py`: Umriss, Fenster, Türen, Möbel, Geräte in cm, dazu die Übernahme aus dem früheren Plan (einmal, Merker `rissda`). Die Fläche des Raums kommt aus der Zeichnung.
+- `12ci2-n2-riss.js`: Karte und Editor. Geräte ohne Platz verteilt die Oberfläche selbst, Werte eines Geräts (Temperatur und Feuchte) stehen an einem Punkt.
+- Der Einstellungen-Knopf der Seiten Räume, Plan und Bericht rief eine Aktion ohne `n2` auf. Der Rundgang-Test verlangt jetzt, dass jeder dieser Knöpfe etwas öffnet.
+
 ### N11b – Neue Fähigkeiten der stabilen Module 1, 2, 3, 4, 9, 16, 19 (2027.1.1n4)
 
 - **Dienst** `kern/koennen.py`, Rechnen in `kern/koennen_logic.py`: Programme, Starte bei Sonne, Standby, Grundlast, Bereiche, Spanne, Monatsertrag, Wetter-Lage. WS `koennen_get` (alle), `koennen_act` (nur Administratoren).

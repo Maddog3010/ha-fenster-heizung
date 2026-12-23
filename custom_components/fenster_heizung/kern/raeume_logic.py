@@ -1,7 +1,7 @@
 """next2 N9 – die eine Raumliste des Hauses (rein, ohne Home Assistant).
 
 Ein Raum: {"id", "name", "etage", "bereich" (Bereich in Home Assistant), "bild", "m2", "hoehe" (cm), "richtung" (Fenster), "heizung" (Eintrag in
-Modul 1 oder ""), "weg" (Fluchtweg fürs Notfall-Blatt)}. Räume ohne Heizung und Fenster sind erlaubt und kommen in Modul 1 nicht vor.
+Modul 1 oder ""), "weg" (Fluchtweg fürs Notfall-Blatt), "riss" (Grundriss, siehe riss_logic.py, oder None)}. Räume ohne Heizung und Fenster sind erlaubt und kommen in Modul 1 nicht vor.
 Geräte: „zu“ ordnet eine Entität von Hand einem Raum zu ("-" = keinem). Sonst gilt Modul 1, danach der Bereich in Home Assistant.
 Umzug: Räume aus Modul 1, dem früheren Grundriss und den Bereichen werden einmal zusammengeführt. Die ID aus dem Grundriss bleibt
 erhalten, damit die Raum-Sensoren ihre Namen und ihren Verlauf behalten.
@@ -49,7 +49,7 @@ def raum_sauber(r: Any) -> dict[str, Any] | None:
     t = lambda k, n: str(r.get(k) or "").strip()[:n]  # noqa: E731
     return {"id": str(r["id"]), "name": name, "etage": t("etage", 40), "bereich": t("bereich", 64), "bild": r.get("bild") if r.get("bild") in BILDER else bild_fuer(name),
             "m2": _zahl(r.get("m2"), 0.5, 1000), "wm2": _zahl(r.get("wm2"), 0, 1000), "fm2": _zahl(r.get("fm2"), 0, 200, 2), "hoehe": int(_zahl(r.get("hoehe"), 150, 800, 0)), "richtung": r.get("richtung") if r.get("richtung") in RICHTUNGEN else "",
-            "heizung": t("heizung", 64), "weg": t("weg", 80)}
+            "heizung": t("heizung", 64), "weg": t("weg", 80), "riss": r["riss"] if isinstance(r.get("riss"), dict) else None}
 
 
 def sauber(d: Any) -> dict[str, Any]:
@@ -79,7 +79,7 @@ def sauber(d: Any) -> dict[str, Any]:
     n = d.get("notfall") if isinstance(d.get("notfall"), dict) else {}
     fragen = [f for f in d.get("fragen") or [] if isinstance(f, dict) and f.get("id") and f.get("art") in ("gleich", "eigen") and f.get("raum") in ids]
     return {"raeume": raeume, "etagen": sorted(et, key=lambda e: e["stufe"]), "zu": dict(list(zu.items())[:MAX_ZU]), "weg": weg, "fragen": fragen,
-            "umzug": str(d.get("umzug") or ""), "sensoren": bool(d.get("sensoren")), "anteil": d.get("anteil") if d.get("anteil") in (25, 50) else 0, "sicherung": str(d.get("sicherung") or ""),
+            "umzug": str(d.get("umzug") or ""), "sensoren": bool(d.get("sensoren")), "rissda": bool(d.get("rissda")), "anteil": d.get("anteil") if d.get("anteil") in (25, 50) else 0, "sicherung": str(d.get("sicherung") or ""),
             "notfall": {k: str(n.get(k) or "").strip()[:160] for k in ("adresse", "treffpunkt", "absperren", "kontakt")}}
 
 

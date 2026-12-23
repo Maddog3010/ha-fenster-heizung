@@ -127,8 +127,8 @@
     return `<div class="rakopf rk1"><button class="pillbtn" data-act="n2rago" data-k="">‹ Alle Räume</button><span class="mut"></span>${adm ? `<button class="pillbtn" data-act="n2raein" data-k="${esc(r.id)}">Raum einstellen</button>` : ""}</div>
       <nav class="ratabs" aria-label="Räume">${D.raeume.map((x) => `<button class="${x.id === r.id ? "on" : ""}" ${x.id === r.id ? `aria-current="page"` : ""} data-act="n2rago" data-k="${esc(x.id)}">${esc(x.name)} <small>${x.w && x.w.t != null ? `${num(x.w.t, 1)}°` : "–"}</small></button>`).join("")}</nav>
       <sw-modulseite ${this._n2Kopf(this._n2Reg("ra"), l.text).replace(/ einstellungen.*$/, "")} ohne-titel>
-      <div><section class="rahe" aria-label="Lage">${u ? `<div class="bi" style="background-image:url('${esc(u)}')" aria-hidden="true"></div>` : ""}<div class="tx"><div class="chs">${chs.map(([t, c]) => `<span class="rach" style="--c:${F[c]}">${esc(t)}</span>`).join("")}</div><h2>${esc(l.titel)}</h2><p>${esc(l.text)}</p></div></section>
-      <div class="rakg">${klima}${karten || (S.k[r.id] ? (klima ? "" : `<section class="card"><div class="n2leer">In diesem Raum ist noch kein Gerät. ${adm ? "Unter „Raum einstellen“ ordnest du welche zu." : ""}</div></section>`) : `<section class="card"><div class="n2leer">Wird geladen …</div></section>`)}</div></div>
+      <div class="rako"><section class="rahe" aria-label="Lage">${u ? `<div class="bi" style="background-image:url('${esc(u)}')" aria-hidden="true"></div>` : ""}<div class="tx"><div class="chs">${chs.map(([t, c]) => `<span class="rach" style="--c:${F[c]}">${esc(t)}</span>`).join("")}</div><h2>${esc(l.titel)}</h2><p>${esc(l.text)}</p></div></section>
+      <div class="rakg mitriss">${klima}${this._rsKarte(r)}${karten || (S.k[r.id] ? (klima ? "" : `<section class="card"><div class="n2leer">In diesem Raum ist noch kein Gerät. ${adm ? "Unter „Raum einstellen“ ordnest du welche zu." : ""}</div></section>`) : `<section class="card"><div class="n2leer">Wird geladen …</div></section>`)}</div></div>
       ${heute}${ueber}</sw-modulseite>`;
   }
 
@@ -138,7 +138,8 @@
   _raEl() {
     const r = this.shadowRoot; let b = r.querySelector("sw-blatt.n2rab"); if (b) return b;
     b = document.createElement("sw-blatt"); b.className = "n2rab n2peb"; b.breite = 560; r.append(b);
-    b.addEventListener("sw-schliessen", () => { this._raB = null; });
+    b.addEventListener("sw-schliessen", () => { const B = this._raB; this._raB = null; if (B && B.art === "riss" && B.geaendert) this._n2SaMeldung("Grundriss nicht gespeichert", () => { this._raB = B; this._raNeu(); }); });
+    b.addEventListener("pointerdown", (e) => this._rsZeiger(e)); b.addEventListener("keydown", (e) => this._rsTaste(e)); b.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.rsf && this._raB && this._raB.art === "riss") this._rsFeld(e.target); });
     b.addEventListener("change", (e) => { const i = e.target, B = this._raB; if (!B || !i.dataset || !i.dataset.raf) return; B.f[i.dataset.raf] = i.value; if (["etage", "bereich"].includes(i.dataset.raf)) { if (i.dataset.raf === "bereich") this._raBereich(i.value); this._raNeu(); } });
     b.addEventListener("input", (e) => { const i = e.target, B = this._raB; if (!B || !i.dataset) return; if (i.dataset.raf) B.f[i.dataset.raf] = i.value; if (i.dataset.raq != null) { B.q = i.value; const l = b.querySelector(".ragl"); if (l) l.innerHTML = this._raGeraete(); } });
     return b;
@@ -162,7 +163,7 @@
     const B = this._raB; if (!B) return; const bl = this._raEl(), D = this._raStand(), A = this._raS().d, X = this.constructor; let titel = "", h = "", fuss = "";
     const feh = B.fehler ? `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(B.fehler)}</span></div>` : "", opt = (v, L) => L.map(([k, t]) => `<option value="${esc(k)}" ${v === k ? "selected" : ""}>${esc(t)}</option>`).join("");
     if (B.art === "raum") {
-      const f = B.f, neu = !B.id; titel = neu ? "Raum anlegen" : `${B.name} einstellen`;
+      const f = B.f, neu = !B.id, rz = (!neu && this._raRaum(B.id)) || {}; titel = neu ? "Raum anlegen" : `${B.name} einstellen`;
       const V = neu && A ? A.vorschlaege : [];
       const vor = V.length && !B.gewaehlt ? `<h4>Vorschläge aus Home Assistant</h4><div class="n2pec">${V.slice(0, 12).map((v) => `<button data-act="n2rav" data-k="${esc(v.bereich)}">${esc(v.name)}${v.geraete.length ? ` · ${v.geraete.length} ${v.geraete.length === 1 ? "Gerät" : "Geräte"}` : ""}</button>`).join("")}</div>` : "";
       const bild = `<div class="rabil" role="group" aria-label="Bild">${Object.entries(X.RA_BILD).map(([k, t]) => `<button class="${f.bild === k ? "on" : ""}" aria-pressed="${f.bild === k}" data-act="n2rabi" data-k="${k}">${this._raBi({ bild: k, w: {} })}${t}</button>`).join("")}</div>`;
@@ -170,8 +171,9 @@
       h = `${feh}${vor}${bild}<div class="rafs"><label>Name<input type="text" maxlength="40" data-raf="name" value="${esc(f.name)}" placeholder="z. B. Gästezimmer"></label>
         <div class="zw"><label>Etage<select data-raf="etage">${opt(f.etage, et)}</select></label><label>Bereich in Home Assistant<select data-raf="bereich">${opt(f.bereich, [["", "keiner"], ...((A && A.bereiche) || []).filter((b) => b.id === f.bereich || !D.raeume.some((r) => r.bereich === b.id)).sort((a, b) => a.name.localeCompare(b.name, "de")).map((b) => [b.id, b.name])])}</select></label></div>
         ${f.etage === "neu" ? `<label>Name der neuen Etage<input type="text" maxlength="40" data-raf="etage_neu" value="${esc(f.etage_neu)}" placeholder="z. B. Dachgeschoss"></label>` : ""}
-        <div class="zw"><label>Fläche in m²<input type="text" inputmode="decimal" data-raf="m2" value="${esc(f.m2)}"></label><label>Raumhöhe in cm<input type="text" inputmode="numeric" data-raf="hoehe" value="${esc(f.hoehe)}"></label></div>
+        <div class="zw">${rz.riss ? `<label>Fläche in m²<input type="text" value="${esc(f.m2)}" disabled title="kommt aus dem Grundriss"></label>` : `<label>Fläche in m²<input type="text" inputmode="decimal" data-raf="m2" value="${esc(f.m2)}"></label>`}<label>Raumhöhe in cm<input type="text" inputmode="numeric" data-raf="hoehe" value="${esc(f.hoehe)}"></label></div>
         <label>Das größte Fenster zeigt nach<select data-raf="richtung">${opt(f.richtung, Object.entries(X.RA_RI))}</select></label></div>
+        ${neu ? "" : `<h4>Grundriss</h4><button class="pillbtn" style="width:auto" data-act="n2rsauf" data-k="${esc(B.id)}">${rz.riss ? "Grundriss ändern" : "Raum zeichnen"}</button>`}
         <h4>Gehört in diesen Raum</h4><input class="n2saq" type="search" data-raq value="${esc(B.q || "")}" placeholder="Name oder Entität suchen …" aria-label="Name oder Entität suchen"><div class="n2peg ragl">${this._raGeraete()}</div><button class="lnk" data-act="n2ragall">${B.alleG ? "Nur ausgewählte zeigen" : "Alle Geräte ohne Raum zeigen"}</button>
         <div class="n2peh"><b aria-hidden="true">i</b><span>${neu ? "Mit Thermostat oder Fensterkontakt erscheint der Raum auch in Modul 1." : "Bereiche in Home Assistant bleiben unverändert."}</span></div>`;
       fuss = `${neu ? "" : `<button class="lnk" data-act="n2rawegf">Raum löschen</button>`}<button class="n2pek" data-act="n2razu">Abbrechen</button><button class="n2pek h" data-act="n2rasp" ${B.busy ? "disabled" : ""}>${B.busy ? "Einen Moment …" : neu ? "Raum anlegen" : "Speichern"}</button>`;
@@ -201,7 +203,8 @@
       titel = "Früherer Grundriss"; h = B.svg ? `<p class="mut" style="margin:0 2px 12px">Der gezeichnete Plan aus 2026.12. Er liegt auch im Ordner „strom_waerme_sicherung“ von Home Assistant.</p><img alt="Früherer Grundriss" style="width:100%;border-radius:14px;background:#fff" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(B.svg)}">` : `<div class="n2leer">${B.svg === "" ? "Die Datei wurde nicht gefunden." : "Wird geladen …"}</div>`;
       fuss = B.svg ? `<button class="n2pek" data-act="n2rapls" data-k="json">Datei sichern</button><button class="n2pek h" data-act="n2rapls" data-k="svg">Bild sichern</button>` : "";
     }
-    bl.titel = titel; const html = h + (fuss ? `<div slot="fuss" class="n2pef n2saf">${fuss}</div>` : ""); if (bl._html !== html) { bl.innerHTML = html; bl._html = html; }
+    if (B.art === "riss") ({ titel, h, fuss } = this._rsBlatt());
+    bl.breite = B.art === "riss" ? 860 : 560; bl.titel = titel; const html = h + (fuss ? `<div slot="fuss" class="n2pef n2saf">${fuss}</div>` : ""); if (bl._html !== html) { bl.innerHTML = html; bl._html = html; }
     if (!bl.offen) bl.offen = true;
   }
   _raTun(act, x, dann) {

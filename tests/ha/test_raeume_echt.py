@@ -191,3 +191,35 @@ async def test_papierkorb_nach_30_tagen(R):
 async def test_ohne_alten_plan(haus):  # noqa: F811
     d = haus.h.data[D]["kern"].raeume
     assert sorted(r["name"] for r in d.liste()) == ["Bad", "Flur"] and not d.d["fragen"] and not d.d["sicherung"]
+
+
+async def test_grundriss_kommt_aus_dem_alten_plan_und_laesst_sich_aendern(R):
+    bad, keller = nach(R, "Bad"), nach(R, "Heizungskeller")
+    assert R.d["rissda"] and bad["riss"]["p"] == [[0, 0], [400, 0], [400, 200], [0, 200]]
+    assert [(e["t"], e["w"], e["b"]) for e in bad["riss"]["el"]] == [("f", 2, 100)]
+    assert [e["e"] for e in keller["riss"]["el"] if e["t"] == "g"] == ["binary_sensor.leck"]
+    await R.riss(bad["id"], {"p": [[0, 0], [500, 0], [500, 200], [0, 200]], "el": bad["riss"]["el"]})
+    assert nach(R, "Bad")["m2"] == 10.0 and next(r for r in (await R.stand())["raeume"] if r["name"] == "Bad")["riss"]["p"][1] == [500, 0]
+    e = R.hass.config_entries.async_get_entry(BAD)
+    assert {**e.data, **e.options}["room_area"] == 10.0          # Modul 1 rechnet mit der gezeichneten Fläche
+    await R.speichern({"id": bad["id"], "name": "Bad", "m2": 99, "richtung": "N"})
+    assert nach(R, "Bad")["m2"] == 10.0 and nach(R, "Bad")["riss"]["p"][1] == [500, 0]
+    with pytest.raises(ValueError):
+        await R.riss(bad["id"], {"p": [[0, 0], [300, 300], [300, 0], [0, 300]]})
+    await R.riss(bad["id"], None)
+    assert nach(R, "Bad")["riss"] is None and nach(R, "Bad")["m2"] == 10.0
+
+
+async def test_grundriss_auch_nach_schon_erfolgtem_umzug(R):
+    """Wer 2027.1.1n4 schon installiert hat, bekommt die Umrisse beim nächsten Start. Eigenes bleibt."""
+    for r in R.d["raeume"]:
+        r["riss"] = None
+    eigen = {"p": [[0, 0], [300, 0], [300, 300], [0, 300]], "el": []}
+    nach(R, "Heizungskeller")["riss"] = eigen
+    R.d["rissda"] = False
+    await R._store.async_save(R.d)
+    from custom_components.fenster_heizung.kern.raeume import RaumDienst
+    neu = RaumDienst(R.hass)
+    await neu.async_start()
+    assert nach(neu, "Bad")["riss"]["p"][1] == [400, 0] and nach(neu, "Heizungskeller")["riss"] == eigen and neu.d["rissda"]
+    neu.async_stop()

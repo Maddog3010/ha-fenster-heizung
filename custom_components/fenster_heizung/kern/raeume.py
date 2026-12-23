@@ -26,7 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from ..backup import SafeStore
 from ..const import CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN
-from . import raeume_logic as R
+from . import raeume_logic as R, riss_logic
 from .abo_logic import signal
 from .raum_karten import anmelden
 
@@ -78,6 +78,8 @@ class RaumDienst:
         self._unsubs.append(async_track_time_interval(self.hass, self._taeglich, timedelta(hours=6)))
         if not self.d["umzug"]:
             await self._umziehen()
+        if not self.d["rissda"]:
+            await self._risse()
         self.abgleich()
 
     def async_stop(self) -> None:
@@ -115,6 +117,19 @@ class RaumDienst:
                 self.d["sicherung"] = await self.hass.async_add_executor_job(self._sichern, plan)
             except OSError:
                 _LOGGER.warning("Räume: Der frühere Plan konnte nicht als Datei gesichert werden", exc_info=True)
+        await self._store.async_save(self.d)
+
+    async def _risse(self) -> None:
+        """Einmal: die Umrisse aus dem früheren Grundriss an die Räume übernehmen (gleiche Raum-ID). Eigene Zeichnungen bleiben."""
+        plan = (await self._alter_plan()).get("plan")
+        if isinstance(plan, dict):
+            for r in self.d["raeume"]:
+                if r["riss"] is None:
+                    try:
+                        r["riss"] = riss_logic.aus_plan(plan, r["id"])
+                    except Exception:  # noqa: BLE001 - ein unlesbarer Raum hält den Start nicht auf
+                        _LOGGER.warning("Räume: Grundriss von %s nicht lesbar", r["name"], exc_info=True)
+        self.d["rissda"] = True
         await self._store.async_save(self.d)
 
     async def _messraeume(self) -> None:
@@ -562,7 +577,8 @@ class RaumDienst:
             raise RaumFehler("Diesen Raum gibt es nicht mehr.")
         vorher = dict(alt) if alt else None
         rid = alt["id"] if alt else "r" + secrets.token_hex(4)
-        r = R.raum_sauber({**(alt or {}), **{k: v for k, v in roh.items() if k in ("name", "etage", "bereich", "bild", "m2", "hoehe", "richtung", "weg")}, "id": rid})
+        r = R.raum_sauber({**(alt or {}), **{k: v for k, v in roh.items() if k in ("name", "etage", "bereich", "bild", "m2", "hoehe", "richtung", "weg")}, "id": rid,
+                           **({"m2": riss_logic.inhalt(alt["riss"]["p"])} if alt and alt["riss"] else {})})
         if r is None:
             raise RaumFehler("Bitte gib dem Raum einen Namen.")
         if any(x["id"] != rid and x["name"].lower() == r["name"].lower() for x in self.d["raeume"]):
@@ -610,6 +626,23 @@ class RaumDienst:
         await self._sp()
         self._log(vorher, dict(r))
         return rid
+
+    async def riss(self, rid: str, roh: Any) -> None:
+        """Grundriss eines Raums speichern (None = löschen). Die Fläche des Raums kommt danach aus der Zeichnung."""
+        r = self.raum(rid)
+        if r is None:
+            raise RaumFehler("Diesen Raum gibt es nicht mehr.")
+        neu = riss_logic.sauber(roh) if roh else None
+        if roh and neu is None:
+            raise RaumFehler("So wird daraus kein Raum. Wände dürfen sich nicht kreuzen, der Raum muss zwischen 60 cm und 30 m groß sein.")
+        r["riss"] = neu
+        m2 = riss_logic.inhalt(neu["p"]) if neu else 0
+        if m2 >= 0.5 and abs(m2 - r["m2"]) > 0.05:
+            if r["wm2"] and r["m2"]:   # Dachschräge: gleicher Anteil wie vorher
+                r["wm2"] = round(r["wm2"] * m2 / r["m2"], 1)
+            await self.speichern({"id": rid, "m2": m2})
+        else:
+            await self._sp()
 
     async def zuordnen(self, ent: str, rid: str) -> None:
         """Ein Gerät einem Raum geben („Noch ohne Raum“). Leer = keinem Raum."""

@@ -108,11 +108,21 @@ def test_plan_als_bild():
 
 
 # ---------------------------------------------------------------- Oberfläche
+RISS = {"p": [[0, 0], [320, 0], [320, 262], [0, 262]], "el": [
+    {"id": "f1", "t": "f", "w": 0, "s": 110, "b": 110, "a": 0, "e": "binary_sensor.fenster_bad"}, {"id": "d1", "t": "d", "w": 2, "s": 30, "b": 80, "a": 0, "e": ""},
+    {"id": "m1", "t": "m", "k": "badewanne", "x": 42, "y": 172, "bw": 170, "bh": 75, "r": 90}, {"id": "m2", "t": "m", "k": "waschbecken", "x": 292, "y": 100, "bw": 60, "bh": 45, "r": 90},
+    {"id": "g1", "t": "g", "e": "climate.bad", "x": 60, "y": 40}, {"id": "g2", "t": "g", "e": "sensor.bad_t", "x": 130, "y": 125}]}
+
+
 def _raum(i, n, et, t, soll, f=50, m2=12, **w):
     r = R.raum_sauber({"id": i, "name": n, "etage": et, "m2": m2, "heizung": f"e_{i}" if soll else "", "bereich": f"b_{i}", "hoehe": 250, "richtung": "W", "bild": w.pop("bild", None)})
     x = {"t": t, "soll": soll, "feuchte": f, "co2": None, "offen": [], "seit": None, "heizt": False, "pausiert": False, "lampen": 2, "an": 0, "belegt": False, "alarm": "", **w}
     x["note"] = R.note(t, soll, f) if soll else None
-    return {**r, "ents": [f"light.{i}"], "w": x, "lage": R.lage(n, {**x, "seit_min": 25 if x["offen"] else 0})}
+    ents = [f"climate.{i}", f"binary_sensor.fenster_{i}", f"light.{i}", f"sensor.{i}_t", f"sensor.{i}_f"] if soll else [f"light.{i}"]
+    if i == "bad":
+        ents += ["binary_sensor.leck_bad", "binary_sensor.bew_bad", "light.bad_decke"]
+        r["riss"] = RISS
+    return {**r, "ents": ents, "w": x, "lage": R.lage(n, {**x, "seit_min": 25 if x["offen"] else 0})}
 
 
 def stand(**k):
@@ -134,7 +144,11 @@ DATEN = {"vorschlaege": [{"bereich": "b_gast", "name": "Gästezimmer", "etage": 
          "notfall": {"adresse": "", "treffpunkt": "Garage", "absperren": "", "kontakt": ""},
          "nutzung": {"name": "Bad", "weg": [["radiator", "Heizplan und Fensterregel", "Das Thermostat behält seine letzte Temperatur"]], "bleibt": [["lamp", "2 Lampen", "ohne Raum"]], "letzter": False}}
 TAG = {"tag": "2026-12-19", "bis": 9.7, "belegt": [[6.2, 7.1], [8.0, 8.3]], "fenster": [[9.27, 9.68]], "heizung": [[5.5, 9.27]]}
-MOCK = """([S, K, D, T]) => { el._raD = S; el._raIdx = null; window.__ra = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
+MOCK = """([S, K, D, T]) => { el._raD = S; const X = window.__states, stn = (e, state, a) => { X[e] = { entity_id: e, state: String(state), attributes: { friendly_name: e, ...a }, last_changed: '2026-12-19T08:16:00Z', last_updated: '2026-12-19T08:16:00Z' }; };
+  S.raeume.forEach((r) => { stn('light.' + r.id, r.w.an ? 'on' : 'off', { friendly_name: 'Lampe ' + r.name, brightness: r.w.an ? 180 : null }); if (r.w.soll == null) return;
+    if (!X['climate.' + r.id]) stn('climate.' + r.id, 'heat', { friendly_name: 'Heizkörper ' + r.name, temperature: r.w.soll, hvac_action: r.w.heizt ? 'heating' : 'idle' }); if (!X['binary_sensor.fenster_' + r.id]) stn('binary_sensor.fenster_' + r.id, r.w.offen.length ? 'on' : 'off', { friendly_name: 'Fenster ' + r.name, device_class: 'window' });
+    stn('sensor.' + r.id + '_t', r.w.t, { friendly_name: 'Klima ' + r.name + ' Temperatur', device_class: 'temperature', unit_of_measurement: '°C' }); stn('sensor.' + r.id + '_f', r.w.feuchte, { friendly_name: 'Klima ' + r.name + ' Feuchte', device_class: 'humidity', unit_of_measurement: '%' }); });
+  stn('light.bad', 'on', { friendly_name: 'Spiegel', brightness: 153 }); stn('light.bad_decke', 'off', { friendly_name: 'Decke' }); stn('binary_sensor.leck_bad', 'off', { friendly_name: 'Wassermelder', device_class: 'moisture' }); stn('binary_sensor.bew_bad', 'off', { friendly_name: 'Bewegung', device_class: 'motion' }); el._raIdx = null; window.__ra = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
   h.callWS = async (m) => { const t = m.type.replace('fenster_heizung/', ''); if (!t.startsWith('raeume_')) return alt(m); window.__ra.push(m);
     if (t === 'raeume_karten') return { id: m.raum, karten: m.raum === 'bad' ? K : [] }; if (t === 'raeume_tag') return T; if (t === 'raeume_daten') return D;
     if (t === 'raeume_plan') return { name: 'g.svg', inhalt: '<svg xmlns="http://www.w3.org/2000/svg"/>' };

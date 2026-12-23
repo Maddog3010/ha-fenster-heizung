@@ -2452,7 +2452,7 @@ async def ws_raeume_daten(hass: HomeAssistant, connection, msg: dict) -> None:
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/raeume_act", vol.Required("act"): vol.In(["speichern", "loeschen", "zurueckholen", "zuordnen", "umzug", "einstellen"]),
+    vol.Required("type"): "fenster_heizung/raeume_act", vol.Required("act"): vol.In(["speichern", "loeschen", "zurueckholen", "zuordnen", "umzug", "einstellen", "riss"]),
     vol.Optional("raum", default=""): str, vol.Optional("ent", default=""): str, vol.Optional("daten", default={}): dict,
 })
 @websocket_api.async_response
@@ -2469,6 +2469,8 @@ async def ws_raeume_act(hass: HomeAssistant, connection, msg: dict) -> None:
             await d.zuordnen(m["ent"], rid)
         elif a == "umzug":
             await d.umzug_antwort(m["daten"])
+        elif a == "riss":
+            await d.riss(rid, m["daten"].get("riss"))
         else:
             await d.einstellen(m["daten"])
             from . import raum_sensoren

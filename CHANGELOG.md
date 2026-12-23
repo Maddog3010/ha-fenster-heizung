@@ -4,7 +4,12 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n5] - 2026-12-23
 
-Fünfte Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen zu Räume, Plan und Bericht nach den ersten Rückmeldungen.
+Fünfte Vorabversion der neuen Oberfläche für Sponsor Max: Jeder Raum hat jetzt einen Grundriss, dazu Korrekturen zu Räume, Plan und Bericht nach den ersten Rückmeldungen.
+
+### Neu
+- **Räume · Grundriss:** Jede Raum-Seite zeigt den Raum von oben: Fenster, Türen, Möbel und alle Geräte mit ihrem Zustand, zum Beispiel „pausiert“, „offen“ oder „60 %“. Ein Tipp auf ein Gerät öffnet seine Einzelheiten.
+- **Räume · Raum zeichnen:** Ecken, Wände, Fenster, Türen, Möbel und Geräte ziehst du an ihren Platz, Maße lassen sich eintippen, auch für L-Formen. Die Fläche rechnet sich daraus aus.
+- **Räume · Früherer Grundriss:** Räume, die du schon in Modul 0 gezeichnet hattest, bringen Umriss, Fenster, Türen, Möbel und Geräte mit. Alle anderen starten mit einem Vorschlag.
 
 ### Geändert
 - **Räume · Geräte:** Beim Einstellen eines Raums steht unter jedem Gerät die Entität aus Home Assistant. Danach lässt sich auch suchen.
@@ -15,6 +20,7 @@ Fünfte Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen zu Räu
 - **Räume · Geräte:** Kontakte ohne Fensterbezug heißen nicht mehr „Fensterkontakt“, Messwerte haben ein Komma statt eines Punkts.
 
 ### Hinweise
+- Den Grundriss ändern nur Administratoren, ansehen kann ihn jeder. Einen Gesamtplan des ganzen Hauses gibt es weiterhin nicht.
 - Nur mit Sponsor Max. Update von 2027.1.1n4 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n4] - 2026-12-23
