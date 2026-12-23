@@ -2992,3 +2992,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt zeigt die Raum-Seite keinen Grundriss."
+  - id: n2-modul1-neu
+    name: "Modul 1 – neu gegliederte Seite mit Raum-Blatt, alle Einstellungen an einem Ort, Wärme je Raum, stumme Fühler und Fensterkontakte"
+    art: funktion
+    modul: "1"
+    kanal: next2
+    versionen: [2027.1.1n6]
+    commits:
+      next2: ["f70243a7"]
+    braucht: [n2-grundriss]
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Modul 1 in der alten Gliederung, „Wärme heute“ zeigt die Ersparnis, und ein stummer Fühler regelt mit altem Wert weiter."
