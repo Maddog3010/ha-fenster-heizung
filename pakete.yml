@@ -3012,7 +3012,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n6]
     commits:
-      next2: []
+      next2: ["d972144d"]
     braucht: [n2-modul1-neu]
     getestet: 2026-12-23
     status: offen
