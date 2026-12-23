@@ -84,7 +84,8 @@ const MOD_RA = { id: "ra", n: 0, name: "Räume", short: "Räume", icon: "home", 
 const MOD_MK = { id: "mk", n: 23, name: "Musik", short: "Musik", icon: "music", tag: "Musik im ganzen Haus – eigener Musik-Kern mit AirPlay", stage: "dev", tablet: true };
 const MK_BACKEND = "/strom-waerme-musik";
 /* Frühere Labs, die inzwischen Module sind */
-const LAB_GONE = ["mm", "li"];
+const LAB_FEST = ["lx", "vh", "wl", "dz", "ld"];   /* next2 N11b: fest in den Modulen 1, 2 und 9; Schalter bleiben im Layout (layout.labs.on) */
+const LAB_GONE = ["mm", "li", ...LAB_FEST];
 const MOD_ST = { mu: "stabil", abrechnung: "stabil", li: "beta", saugroboter: "beta", ef: "stabil", sf: "stabil", sp: "stabil", ev: "stabil", wx: "stabil", dt: "stabil" };
 const modSt = (m) => (!m ? "" : m.tablet ? m.stage || "dev" : m.beta ? MOD_ST[m.id] || "dev" : m.n >= 1 && m.n <= 4 ? "stabil" : "");
 const STG = { dev: { t: "In Entwicklung", h: "In Entwicklung", c: "dvl" }, beta: { t: "Beta", h: "Beta-Version", c: "beta" }, vorab: { t: "Vorabversion", h: "Vorabversion", c: "vab" }, stabil: { t: "Stabil", h: "Stabil", c: "stb" } };

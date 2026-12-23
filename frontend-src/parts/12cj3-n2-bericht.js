@@ -63,8 +63,8 @@
   }
   _beZiele(D, R, tabs) {
     const S = this._beS(), adm = this._admin();
-    if (!D.sponsor) return `<sw-modulseite ${this._n2Kopf(R, "Ein Ziel für den Monat, mit Hochrechnung aus deinen eigenen Werten.")}><div>${tabs}<section class="card"><div class="n2leer">Ziele gibt es für Sponsoren: Sonnenanteil, Autarkie, Stromkosten oder Komfort-Note. <button class="lnk" data-act="spnopen">Mehr dazu</button></div></section></div></sw-modulseite>`;
-    const f = S.f || (S.f = { art: "sonne", ym: D.jetzt, wert: null }), v = (D.vorschlag[f.art] || {})[f.ym], A = D.arten[f.art], w = f.wert == null ? (v ? v.wert : { sonne: 30, autarkie: 50, kosten: 80, note: 2 }[f.art]) : f.wert;
+    if (!D.sponsor) return `<sw-modulseite ${this._n2Kopf(R, "Ein Ziel für den Monat, mit Hochrechnung aus deinen eigenen Werten.")}><div>${tabs}<section class="card"><div class="n2leer">Ziele gibt es für Sponsoren: Sonnenanteil, Autarkie, Stromkosten, Solarertrag oder Komfort-Note. <button class="lnk" data-act="spnopen">Mehr dazu</button></div></section></div></sw-modulseite>`;
+    const f = S.f || (S.f = { art: "sonne", ym: D.jetzt, wert: null }), v = (D.vorschlag[f.art] || {})[f.ym], A = D.arten[f.art], w = f.wert == null ? (v ? v.wert : { sonne: 30, autarkie: 50, kosten: 80, ertrag: 300, note: 2 }[f.art]) : f.wert;
     const G = [...new Set(D.ziele.map((z) => z.ym))].sort().reverse(), nm = (ym) => (D.monate.find((m) => m.ym === ym) || {}).name || `${D.namen[ym] || ym} ${ym.slice(0, 4)}`;
     const auf = D.ziele.filter((z) => z.ym === D.jetzt), ok = auf.filter((z) => ["gut", "geschafft"].includes(z.lage)).length;
     return `<sw-modulseite ${this._n2Kopf(R, auf.length ? `${ok} von ${auf.length} ${auf.length === 1 ? "Ziel" : "Zielen"} auf Kurs.` : "Noch kein Ziel für diesen Monat.")}><div>${tabs}

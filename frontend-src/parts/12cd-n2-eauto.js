@@ -43,7 +43,7 @@
     return `<sw-modulseite class="n2ev" modul="ev" symbol="car" titel="Elektroauto &amp; Wallbox" satz="${esc(this._n2EvSatz(d))}" ${this._admin() ? `einstellungen data-n2act="wbblatt"` : ""}>
       <div slot="steuerung">${this._evTabsNew(true)}</div>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      ${this._wbLockBox()}${this._evBand(d)}${this._evSurplus(d)}${this._evModes(d)}
+      ${this._koPlan("ev", 'slot="bilanz"')}${this._wbLockBox()}${this._evBand(d)}${this._evSurplus(d)}${this._evModes(d)}
       <div slot="details" class="n2evk">${this._evToday()}</div><div slot="details" class="n2evk"><details class="n2pet"${this._n2PeT ? " open" : ""}><summary data-act="n2pet">Wallbox-Protokoll<small>Befehle, Fehler und Karten im Einzelnen</small></summary>${this._n2PeT ? this._evWhy() : ""}</details></div>
       ${this._n2PeModul("ev")}${auto}${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}

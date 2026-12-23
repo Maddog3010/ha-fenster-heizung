@@ -262,7 +262,7 @@ def planen(ein: dict[str, Any]) -> dict[str, Any]:
     B.sort(key=lambda b: (b["s"], b["zeile"]))
     ohne = _ohne(ein, B)
     out = {"t": ein["jetzt"], "von": R.t0, "bis": R.t0 + N * SLOT, "bloecke": B, "ohne": ohne, "bilanz": bilanz(ein, B, ohne),
-           "kurve": {"pv": [round(sum(r["pv"] for r in R.R[k:k + 4]), 2) for k in range(0, N, 4)], "ct": [round(sum(r["ct"] for r in R.R[k:k + 4]) / 4, 1) for k in range(0, N, 4)], "da": [r["da"] > 0 for r in R.R[::4]]}}
+           "kurve": {"pv": [round(sum(r["pv"] for r in R.R[k:k + 4]), 2) for k in range(0, N, 4)], "ct": [round(sum(r["ct"] for r in R.R[k:k + 4]) / 4, 1) for k in range(0, N, 4)], "da": [r["da"] > 0 for r in R.R[::4]], "grund": round(R.grund * 4, 2)}}
     for b in B:
         if "gruende" not in b:
             b.update(warum(ein, b, R))

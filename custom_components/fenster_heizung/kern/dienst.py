@@ -84,6 +84,13 @@ class KernDienst:
             self.meldungen, self.ergebnisse = MeldestelleDienst(hass), ErgebnisDienst(hass)
         except Exception:  # noqa: BLE001 - dann melden die Module direkt
             _LOGGER.warning("Meldestelle und Bericht nicht verfügbar", exc_info=True)
+        self.koennen: Any = None   # next2 N11b: Programme, Starte bei Sonne, Grundlast, Bereiche, Spanne (kern/koennen.py)
+        try:
+            from .koennen import KoennenDienst  # noqa: PLC0415
+
+            self.koennen = KoennenDienst(hass)
+        except Exception:  # noqa: BLE001 - die Module laufen auch ohne
+            _LOGGER.warning("Neue Fähigkeiten nicht verfügbar", exc_info=True)
         self._unsubs: list[Any] = []
         self._eingebaut()
 
@@ -94,7 +101,7 @@ class KernDienst:
                 await self.protokoll.async_start()
             except Exception:  # noqa: BLE001
                 _LOGGER.warning("Entscheidungs-Protokoll nicht geladen", exc_info=True)
-        for d in (self.meldungen, self.saetze, self.profil, self.raeume, self.hausplan, self.ergebnisse):
+        for d in (self.meldungen, self.saetze, self.profil, self.raeume, self.hausplan, self.ergebnisse, self.koennen):
             if d is not None:
                 try:
                     await d.async_start()
@@ -104,7 +111,7 @@ class KernDienst:
             self.profil.anmelden()
 
     def async_stop(self) -> None:
-        for d in (self.meldungen, self.ergebnisse):
+        for d in (self.meldungen, self.ergebnisse, self.koennen):
             if d is not None:
                 d.async_stop()
         if self.hausplan is not None:

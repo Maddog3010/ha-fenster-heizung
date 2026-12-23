@@ -3,7 +3,7 @@
      Datenquelle (Langzeitstatistik, Haus-Energiebuch, Preise) zusammengestellt. Zeitraum, Blättern und Einstellungen laufen
      über die bekannten Aktionen (enrange, enoff, mdst) – so gibt es eine Wahrheit. „Wie bisher“ entfällt mit next2. */
   _n2EnAn() { return !!(globalThis.swNext2 && customElements.get("sw-energie")); }
-  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `${this._n2Tipp("en")}<sw-energie data-kk="n2en"></sw-energie>`; }
+  _n2EnPage() { this._n2EnD = this._n2EnDaten(); return `${this._n2Tipp("en")}<sw-energie data-kk="n2en"></sw-energie>${this._koEn()}`; }
   _n2EnNach() {
     const sr = this.shadowRoot; if (!sr || !this._n2EnD) return;
     const ids = this._mdList().map((m) => m.id);

@@ -9,13 +9,13 @@
       const sz = !this._spD ? "Die Prognose wird geladen." : S.error ? "Die Prognose konnte nicht geladen werden." : "Noch keine Prognose.";
       return `<sw-modulseite class="n2sp" modul="sp" symbol="sun" titel="Solar-Prognose" satz="${esc(sz)}" ${set}><div class="spx n2spk${lt}">${leer}</div></sw-modulseite>`;
     }
-    const f1 = (v) => this._spF(v), night = C.night, vor = C.vor, got = S.got;
+    const sp = this._koSpanne(), f1 = (v) => this._spF(v), night = C.night, vor = C.vor, got = S.got;
     const vt = vor == null ? "" : Math.abs(vor) < .1 ? "genau im Plan" : vor > 0 ? `+${f1(vor)} kWh vor Plan` : `${f1(-vor)} kWh hinter Plan`;
     const dp = S.today > 0 ? Math.round((S.tomorrow - S.today) / S.today * 100) : null;
     const satz = night ? `Nach Sonnenuntergang – heute ${f1(got != null ? got : C.base)} kWh ${got != null ? "erzeugt" : "erwartet"}, morgen erwartet ${f1(C.tmr)} kWh.`
       : `Heute ${f1(C.base)} kWh erwartet${got != null ? `, bisher ${f1(got)} kWh${vt ? ` (${vt})` : ""}` : ""}. Morgen ${f1(C.tmr)} kWh.`;
     const bil = [
-      { titel: "Heute erwartet", wert: f1(C.base), einheit: "kWh", art: "info", vergleich: C.cf !== 1 ? `korrigiert ×${num(C.cf, 2)}` : "Prognose von heute früh" },
+      { titel: "Heute erwartet", wert: f1(C.base), einheit: "kWh", art: "info", vergleich: sp ? `meist ${f1(S.today * sp.lo)} bis ${f1(S.today * sp.hi)} kWh` : C.cf !== 1 ? `korrigiert ×${num(C.cf, 2)}` : "Prognose von heute früh" },
       { titel: night && got != null ? "Heute erzeugt" : "Heute bisher", wert: got != null ? f1(got) : "–", einheit: got != null ? "kWh" : "", art: got == null ? "info" : vor >= -.1 ? "gut" : "warnung",
         vergleich: got == null ? (S.has_act ? "Sensor liefert keinen Wert" : "Kein Ertragssensor") : `${vt}${C.base > 0 ? ` · ${Math.round(got / C.base * 100)} % des Tages` : ""}` },
       { titel: "Morgen", wert: f1(C.tmr), einheit: "kWh", art: dp != null && dp >= 15 ? "gut" : "info", vergleich: dp == null ? "" : dp === 0 ? "wie heute" : dp < 0 ? `${-dp} % weniger als heute` : `${dp} % mehr als heute` },
@@ -36,7 +36,7 @@
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${dup || low ? `<div slot="bilanz" class="spx n2spk${lt}">${dup}${low}</div>` : ""}
       <div class="spx n2spk${lt}"><div class="card spcard"><h2>${ic("chart", 18)}Prognose und Ertrag über den Tag</h2>${seg}${this._spChart(C, day)}</div></div>
-      ${sites ? W('slot="details"', sites) : ""}${W('slot="details"', hist)}
+      ${sites ? W('slot="details"', sites) : ""}${W('slot="details"', hist)}${this._koErtrag()}
       ${rec ? W('slot="seite"', rec) : ""}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}

@@ -21,7 +21,7 @@
     return `<sw-modulseite class="n2wx" modul="wx" symbol="shield" titel="Wetter &amp; Warnungen" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="wxsopen"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${staleBox ? `<div slot="bilanz" class="n2wxk">${staleBox}</div>` : ""}
-      ${nextCard}
+      ${this._koWetter(S)}${nextCard}
       <div slot="details" class="n2wxk">${tiles}</div>
       ${offCard ? `<div slot="details" class="n2wxk">${offCard}</div>` : ""}
       <div slot="details" class="n2wxk">${acts}</div><div slot="details" class="n2wxk">${log}</div>

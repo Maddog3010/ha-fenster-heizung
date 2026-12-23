@@ -505,6 +505,7 @@ Diese vier Module waren früher Addons und sind jetzt fest eingebaut. Ein- und a
 - **Glocke:** vier Reiter – Wichtig, Hinweise, Neuigkeiten, Verlauf.
 - **Ruhiger Modus** im Profil-Menü: Lebendig, Ruhig (Standard) oder Nur Wichtiges; gilt je Gerät.
 - **Modulseiten:** Kopf mit Lage-Satz, Kennzahlen, Inhalt, „Verbunden mit“, Tipp; „Einstellungen“ oben rechts öffnet das Blatt am Ort.
+- **Neu in den Modulen:** Jetzt lüften?, Vorheizen, Wochenplan zum Ziehen (1), Verbrauchsmuster (2), Grundlast und Kosten je Bereich (3), Starte bei Sonne, Programme und Standby (4), Was das Wetter für dein Haus heißt (9), Spanne (16), Plan im Fluss-Bild (19).
 - **Haus-Werte an einem Ort:** Außentemperatur, Preise und Energiequellen stellst du unter Einstellungen › Haus ein; Module zeigen sie als Zeile „aus Haus“.
 - **Einstellungen je Benutzer:** Ansichten und Favoriten gelten für dich auf allen Geräten.
 - **Tablet-Modus:** Leiste links, jede Seite ohne Scrollen; lädt nach Updates von selbst neu.
@@ -599,15 +600,12 @@ Labs sind neue Funktionen, die schon arbeiten, aber noch nicht überall erprobt 
 
 | Lab | Modul | Art | Was es macht |
 |---|---|---|---|
-| Bester Lüftungszeitpunkt | 1 | Anzeige | Ob Lüften jetzt lohnt (Feuchte innen und außen) |
 | Autarkie-Prognose | 3 | Anzeige | Wie viel des Tagesverbrauchs heute aus Solar kommt |
 | Spartipp der Woche | 3 | Anzeige | Gerät mit dem größten Netzbezug und die beste Sonnenzeit |
-| Wäsche-Wetter | 9 | Anzeige | Ob Wäsche draußen trocknet, mit Regen-Melder, Regenmesser und Wind-Sensor aus Modul 9 |
 | Lernfaktor für die Prognose | 16 | Anzeige | Gelernte Abweichung und korrigierte Prognose |
 | Start-Bubbles | Start | Anzeige | Bis zu acht runde Kurzinfos auf der Startseite |
-| Smart Vorheizen | 1 | Schaltet | Startet den Heizplan früher, wenn der Raum zu kalt ist |
-| Duschzeiten lernen | 2 | Schaltet | Heizt vor den typischen Duschzeiten vor |
-| Legionellenschutz nach Sonne | 2 | Schaltet | Legt den Schutz auf sonnige Tage |
+
+Lüftungszeitpunkt, Vorheizen, Duschzeiten, Legionellenschutz nach Sonne und Wäsche-Wetter sind seit 2027.1.1 fest in den Modulen 1, 2 und 9.
 
 ---
 

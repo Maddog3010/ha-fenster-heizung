@@ -348,6 +348,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a === "n2sa0") { const [m, act] = k.split("|"), b = document.createElement("button"); b.dataset.n2act = act; if (!this._n2SaAuf || !this._n2SaAuf(m, b)) this._act(act, b); return; }   /* Energie und Gerätestrom: Knopf liegt in einem eigenen Element */
     if (a.startsWith("n2sa")) return this._n2SaAct(a, k);   /* N8: Einstellen in Sätzen */
     if (a === "n2glas") { this._glasSetze(k); return true; }   /* N13a: Durchsicht der Karten */
+    if (a.startsWith("n2ko")) return this._n2KoAct(a, k);   /* N11b: neue Fähigkeiten */
     if (a.startsWith("n2be") && a !== "n2befehl") return this._n2BeAct(a, k);   /* N11: Bericht */
     if (a.startsWith("n2me")) return this._n2BeAct(a, k);
     if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */

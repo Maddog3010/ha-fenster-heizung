@@ -19,6 +19,8 @@ from homeassistant.util import dt as dt_util
 from .backup import SafeStore
 from .const import DOMAIN
 from .diag import diag_log
+from .kern.protokoll import protokoll
+from .kern.protokoll_logic import grund, zahl
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -107,6 +109,36 @@ def typical_times(days: dict[str, dict[str, Any]], weekend: bool, min_share: flo
     return out
 
 
+def muster(days: dict[str, dict[str, Any]], weekend: bool) -> dict[str, Any]:
+    """next2 N11b – Verbrauchsmuster: Entnahmen je Stunde im Schnitt eines Werktags oder Wochenendtags."""
+    sel = []
+    for k, v in days.items():
+        try:
+            ok = (date.fromisoformat(k).weekday() >= 5) == weekend
+        except ValueError:
+            continue
+        if ok and int(v.get("n", 0)) >= DAY_MIN_SAMPLES:
+            sel.append(v)
+    h = [0] * 24
+    for v in sel:
+        for m in v.get("taps", []):
+            h[min(23, max(0, int(m) // 60))] += 1
+    return {"n": len(sel), "h": [round(x / len(sel), 2) if sel else 0 for x in h]}
+
+
+def rest_zapf(days: dict[str, dict[str, Any]], now: datetime) -> float | None:
+    """Wie viele Entnahmen folgen heute üblicherweise noch? None = zu wenige Tage (unter 3)."""
+    mins, sel = now.hour * 60 + now.minute, []
+    for k, v in days.items():
+        try:
+            d = date.fromisoformat(k)
+        except ValueError:
+            continue
+        if d != now.date() and (d.weekday() >= 5) == (now.weekday() >= 5) and int(v.get("n", 0)) >= DAY_MIN_SAMPLES:
+            sel.append(sum(1 for m in v.get("taps", []) if m > mins))
+    return round(sum(sel) / len(sel), 1) if len(sel) >= 3 else None
+
+
 def observed_days(days: dict[str, dict[str, Any]]) -> int:
     return sum(1 for v in days.values() if int(v.get("n", 0)) >= DAY_MIN_SAMPLES)
 
@@ -191,13 +223,14 @@ class LabsManager:
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"days": self.days, "ld": self.ld}, 10)
 
-    def _log_once(self, key: str, level: str, text: str, room: str) -> None:
+    def _log_once(self, key: str, level: str, text: str, room: str) -> bool:
         if key in self._logged:
-            return
+            return False
         if len(self._logged) > 400:
             self._logged.clear()
         self._logged.add(key)
         diag_log(self.hass, level, text, room=room)
+        return True
 
     # ---- Smart Vorheizen (Modul 1)
     def vh_point(self, ctrl: Any, cur: tuple[int, float]) -> tuple[int, float] | None:
@@ -218,8 +251,9 @@ class LabsManager:
         if lead <= 0 or mins > lead:
             return None
         room = str(getattr(getattr(ctrl, "entry", None), "title", "") or "")
-        self._log_once(f"vh:{room}:{point[0]}:{dt_util.now().date()}", "info",
-                       f"Smart Vorheizen: Der Heizplan startet {mins} Min. früher (Vorlauf {lead} Min.)", room)
+        if self._log_once(f"vh:{room}:{point[0]}:{dt_util.now().date()}", "info", f"Vorheizen: Der Heizplan startet {mins} Min. früher (Vorlauf {lead} Min.)", room):
+            protokoll(self.hass, "fh", "vorheizen", f"{room or 'Raum'} heizt früher", f"{mins} Min. vor dem Heizplan", satz=f"Damit der Raum pünktlich {zahl(point[1])} °C hat, beginnt das Heizen {mins} Minuten früher.",
+                      gruende=[grund("Raum", f"{zahl(point[1])} °C", f"{zahl(room_t)} °C", False), grund("Gelernte Aufheizzeit", "", f"{zahl(float(info['rate']))} °C je Stunde"), grund("Vorlauf", f"höchstens {round(lab_val(self.hass, 'vh_max'))} Min.", f"{lead} Min.")])
         return point
 
     # ---- Legionellenschutz nach Sonne (Modul 2)
@@ -250,6 +284,8 @@ class LabsManager:
                 shift = new
                 eff_day = (int(leg["day"]) + shift) % 7
                 diag_log(self.hass, "info", f"Legionellenschutz nach Sonne: Der Lauf wird auf morgen verschoben (Prognose heute {fc_t} kWh, morgen {fc_m} kWh)", room="Warmwasser")
+                protokoll(self.hass, "ww", "legionellen", "Legionellenschutz auf morgen verschoben", "nach Sonne", satz="Morgen scheint mehr Sonne, dann heizt der Lauf mit eigenem Strom.",
+                          gruende=[grund("Sonne heute", f"ab {zahl(lab_val(self.hass, 'ld_min'), 0)} kWh", f"{zahl(fc_t or 0)} kWh", False), grund("Sonne morgen", f"ab {zahl(lab_val(self.hass, 'ld_min'), 0)} kWh", f"{zahl(fc_m or 0)} kWh")])
             self._save()
         return {**leg, "day": eff_day}
 
@@ -272,12 +308,10 @@ class LabsManager:
         return min(temp, SAFE_MAX - 2)
 
     def _dz_sample(self) -> None:
-        if not lab_on(self.hass, "dz"):
-            self._hist.clear()
-            return
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")
         if wm is None or not wm.active():
-            return
+            self._hist.clear()
+            return   # next2 N11b: gelernt wird immer, wenn Modul 2 läuft; vorgeheizt nur mit dem Schalter
         vals = []
         for k in ("top", "mid", "bot"):
             st = self.hass.states.get(wm.cfg["ent"][k]) if wm.cfg["ent"].get(k) else None
@@ -340,7 +374,8 @@ class LabsManager:
         seen = observed_days(self.days)
         out: dict[str, Any] = {
             "dz": {"on": lab_on(self.hass, "dz"), "seen": seen, "need": need, "ready": seen >= need,
-                   "wd": [_hm(m) for m in typical_times(self.days, False)], "we": [_hm(m) for m in typical_times(self.days, True)]},
+                   "wd": [_hm(m) for m in typical_times(self.days, False)], "we": [_hm(m) for m in typical_times(self.days, True)],
+                   "mw": muster(self.days, False), "me": muster(self.days, True), "rest": rest_zapf(self.days, now)},
             "ld": {"on": lab_on(self.hass, "ld"), "shift": int(self.ld["shift"])},
         }
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")

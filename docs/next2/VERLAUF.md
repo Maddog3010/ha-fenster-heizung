@@ -4,6 +4,16 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N11b – Neue Fähigkeiten der stabilen Module 1, 2, 3, 4, 9, 16, 19 (2027.1.1n4)
+
+- **Dienst** `kern/koennen.py`, Rechnen in `kern/koennen_logic.py`: Programme, Starte bei Sonne, Standby, Grundlast, Bereiche, Spanne, Monatsertrag, Wetter-Lage. WS `koennen_get` (alle), `koennen_act` (nur Administratoren).
+- **Labs fest eingebaut:** `LAB_FEST` in `02-konstanten.js` (lx, vh, wl, dz, ld). Die Schalter bleiben in `layout.labs.on`, damit nichts umzieht; „Alle Labs aus“ lässt sie in Ruhe. Duschzeiten werden immer gelernt, vorgeheizt wird nur mit Schalter.
+- **Starte bei Sonne** gilt je Gerät für einen Start: Überschuss (Einspeisung + Akku-Ladung) drei Minuten lang mindestens 70 % des üblichen Bedarfs, sonst zur Uhrzeit. Bereit-Sensor hat Vorrang, jeder Start steht unter `gs` im Protokoll.
+- **Wochenplan ziehen:** gleicher Entwurf und gleiches Speichern wie bisher, 15-Minuten-Raster, zwei Punkte eines Tages nie auf derselben Zeit.
+- **Plan im Fluss-Bild:** dieselbe Zeichnung `_efxNeu`, nur mit geplanten Werten. Blöcke ohne eigene Kachel stehen als Knopf darüber.
+- Neue Regler, Karten und Stile: `12cj4-n2-koennen.js`, `03zy4-stile-koennen.js`.
+- Offen nach dem Release: Module 8, 14 und 20.
+
 ### N13b – Optik & Handy (2027.1.1n4)
 
 - **Leiste unten** (`12cx-n2-handy.js`, `_n2NavSync`): liegt neben `#main` und bleibt beim Neuzeichnen stehen, Attribut `n2nav` am Element. Weg beim Anpassen, im Tablet-Modus und auf der Sperrseite. „Mehr“ nutzt dieselbe Liste wie „⋯“ (`_mrMehr`). Favoriten lassen sich in der Modulauswahl ändern, weil das Karussell am Handy entfällt.

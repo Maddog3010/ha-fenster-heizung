@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .kern.koennen_logic import wetter_lage
 from .melden import empfaenger, senden
 from .speicher import soc_jetzt
 
@@ -1487,9 +1488,10 @@ class WetterManager:
         return out
 
     async def snapshot(self) -> dict[str, Any]:
-        r, fc = self._read(), []
+        r, fc, haus = self._read(), [], None
         if self.active():
             rows = await self._forecast()
+            haus = wetter_lage(rows, dt_util.now())   # next2 N11b: „Was das Wetter für dein Haus heißt“
             for h in rows[:12]:
                 m = self._hm(h)
                 lv = {k: level_of(self.cfg, k, m) for k in KEYS}
@@ -1505,7 +1507,7 @@ class WetterManager:
         actv = [k for k, s in self.st.items() if s["a"]]
         offcur = [self._offkey(x) for x in self._offl if not x["vorab"] and not x.get("kommt")]
         return {
-            "cfg": self.cfg,
+            "cfg": self.cfg, "haus": haus,
             "state": {"warn": warn, "official": self._off, "officials": [{k: v for k, v in x.items() if k != "ent"} for x in self._offl], "acts": acts, "now": r, "stale": self._stale,
                       "pause": dt_util.utc_from_timestamp(self.pause_until).isoformat() if self.pause_until > time.time() and hasattr(dt_util, "utc_from_timestamp") else None,
                       "acked": bool(actv or offcur) and all(k in self.ack for k in actv) and all(o in self.ack_off for o in offcur), "any": bool(actv or offcur)},

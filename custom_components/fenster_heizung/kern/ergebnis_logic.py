@@ -14,8 +14,10 @@ ZIEL_ARTEN: dict[str, dict[str, Any]] = {
     "sonne": {"name": "Sonnenanteil", "einheit": "%", "hoch": True, "von": 5, "bis": 100},
     "autarkie": {"name": "Autarkie", "einheit": "%", "hoch": True, "von": 5, "bis": 100},
     "kosten": {"name": "Stromkosten", "einheit": "€", "hoch": False, "von": 1, "bis": 2000},
+    "ertrag": {"name": "Solarertrag", "einheit": "kWh", "hoch": True, "von": 5, "bis": 9999},
     "note": {"name": "Komfort-Note", "einheit": "", "hoch": False, "von": 1, "bis": 5},
 }
+SUMMEN = {"kosten": "eur", "ertrag": "gen"}   # Ziele, die über den Monat anwachsen: Feld im Tag
 GENUG = 0.8     # so viel Anteil der Tage muss gemessen sein
 MAX_ZIELE = 6
 
@@ -49,7 +51,7 @@ def summe(tage: dict[str, dict[str, Any]], ym: str, bis_tag: int | None = None) 
     k = [t["eur"] for t in e if t.get("eur") is not None]
     return {"ym": ym, "tage": len(e), "von": min(L) if L else None, "use": round(use, 1), "gen": round(sum(t.get("gen", 0) for t in e), 1),
             "sonne": round(sum(t["sonne"] for t in e) / use * 100, 1) if use > 0 else None, "autarkie": round((1 - sum(t["net"] for t in e) / use) * 100, 1) if use > 0 else None,
-            "kosten": round(sum(k), 2) if k else None, "note": round(sum(noten) / len(noten), 1) if noten else None, "notentage": len(noten),
+            "kosten": round(sum(k), 2) if k else None, "ertrag": round(sum(t.get("gen", 0) for t in e), 1) if any(t.get("gen", 0) > 0 for t in e) else None, "note": round(sum(noten) / len(noten), 1) if noten else None, "notentage": len(noten),
             "spar": round(sum(t.get("spar") or 0 for t in L.values()), 2), "spartage": sum(1 for t in L.values() if t.get("spar") is not None)}
 
 
@@ -132,12 +134,12 @@ def vorschlag(tage: dict[str, dict[str, Any]], art: str, ym: str) -> dict[str, A
             s = summe(tage, monat_vor(ym, i))
             t = s["tage"] if art != "note" else s["notentage"]
             if s[art] is not None and t >= 10:
-                w.append(s[art] / t * tage_im(ym) if art == "kosten" else s[art])
+                w.append(s[art] / t * tage_im(ym) if art in SUMMEN else s[art])
         if not w:
             return None
         basis, woher = sum(w) / len(w), "letzte Monate"
     a = ZIEL_ARTEN[art]
-    ziel = {"kosten": round(basis * 0.95), "note": round(max(1, basis - 0.1), 1)}.get(art, round(min(98, basis + 2)))
+    ziel = {"kosten": round(basis * 0.95), "note": round(max(1, basis - 0.1), 1), "ertrag": round(basis * 1.03)}.get(art, round(min(98, basis + 2)))
     return {"wert": max(a["von"], ziel), "basis": round(basis, 1), "woher": woher}
 
 
@@ -159,13 +161,13 @@ def stand(tage: dict[str, dict[str, Any]], z: dict[str, Any], heute: date) -> di
         return {**aus, "lage": "leer", "text": "Es gibt noch keine Werte für diesen Monat."}
     seit = (heute - timedelta(days=7)).isoformat()
     L = [t for d, t in tage.items() if seit <= d < heute.isoformat()]
-    werte = [ist] if art != "kosten" else []
-    if art == "kosten":
-        voll = {d: t for d, t in tage.items() if d[:7] == z["ym"] and d < heute.isoformat() and t.get("eur") is not None}
+    werte = [ist] if art not in SUMMEN else []
+    if (feld := SUMMEN.get(art)):
+        voll = {d: t for d, t in tage.items() if d[:7] == z["ym"] and d < heute.isoformat() and t.get(feld) is not None}
         if voll:
-            bisher = sum(t["eur"] for t in voll.values())
+            bisher = sum(t[feld] for t in voll.values())
             werte.append(bisher / len(voll) * n)
-            k7 = [t["eur"] for t in L if t.get("eur") is not None]
+            k7 = [t[feld] for t in L if t.get(feld) is not None]
             if k7:
                 werte.append(bisher + sum(k7) / len(k7) * (n - len(voll)))
     else:

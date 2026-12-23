@@ -9,7 +9,7 @@
   _pnAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._pnAb || !this._hass) return;
     const nimm = () => { const w = D.stand("hausplan").wert; if (w && w.cfg) this._pnD = w; };
-    this._pnAb = D.abo("hausplan", () => { nimm(); if (!this._modal && ["pn", "st"].includes(this._mdActive()) && !this._stOpen) this._render(); });
+    this._pnAb = D.abo("hausplan", () => { nimm(); if (!this._modal && ["pn", "st", "fh", "ww", "ev", "gs", "ef"].includes(this._mdActive()) && !this._stOpen) this._render(); });
     nimm();
   }
   _pnStand() { this._pnAbo(); return this._pnD || null; }

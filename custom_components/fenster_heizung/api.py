@@ -932,6 +932,41 @@ async def ws_ergebnisse_act(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], d.stand(msg["ym"]))
 
 
+# ---- next2 N11b: neue Fähigkeiten der Module 3, 4 und 16
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/koennen_get", vol.Required("teil"): vol.In(["gs", "en", "sp"]),
+                                  vol.Optional("ym", default=""): vol.Any("", vol.Match(r"^20\d\d-(0[1-9]|1[0-2])$"))})
+@websocket_api.async_response
+async def ws_koennen_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "koennen", None)
+    if d is None or not d.bereit:
+        connection.send_error(msg["id"], "not_ready", "Die Auswertung ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], d.stand(msg["teil"], msg["ym"]))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/koennen_act", vol.Required("act"): vol.In(["name", "sonne"]), vol.Required("geraet"): vol.All(str, vol.Length(max=80)),
+    vol.Optional("kwh", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)), vol.Optional("dur", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=172800)),
+    vol.Optional("name", default=""): vol.All(str, vol.Length(max=60)), vol.Optional("bis", default=""): vol.Any("", vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$")),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_koennen_act(hass: HomeAssistant, connection, msg: dict) -> None:
+    d = getattr(hass.data.get(DOMAIN, {}).get("kern"), "koennen", None)
+    if d is None or not d.bereit:
+        connection.send_error(msg["id"], "not_ready", "Die Auswertung ist noch nicht bereit")
+        return
+    try:
+        if msg["act"] == "name":
+            d.benennen(msg["geraet"], msg["kwh"], msg["dur"], msg["name"])
+        else:
+            d.sonne_setzen(msg["geraet"], msg["bis"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    connection.send_result(msg["id"], d.stand("gs"))
+
+
 # ---- next2 N10: Hausplan
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/hausplan_get", vol.Optional("freigaben", default=False): bool})
 @websocket_api.async_response
@@ -3566,6 +3601,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act,
-        ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act,
+        ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act,
     ):
         websocket_api.async_register_command(hass, command)

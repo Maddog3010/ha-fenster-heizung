@@ -193,7 +193,7 @@
     this._hass.callWS({ type: "fenster_heizung/labs_get" }).then((r) => { this._labD = { d: r || {}, ts: Date.now() }; }).catch(() => { this._labD = { d: {}, ts: Date.now() }; })
       .finally(() => { this._labBusy = false; if (this._labShown()) { this._render(); if (this._modal && this._modal.type === "labdet") this._renderModal(); } });
   }
-  _labShown() { return !this._stOpen && !this._igOpen && !this._ortOpen && (this._labOn("dz") || this._labOn("ld")) && (!!(this._modal && this._modal.type === "labdet") || this._labOpen || ["ww"].includes(this._mdActive())); }
+  _labShown() { return !this._stOpen && !this._igOpen && !this._ortOpen && (this._labOpen || this._mdActive() === "ww"); }
   _labSnap() { return (this._labD && this._labD.d) || {}; }
   _lab_dz() {
     this._labLoad(); const S = this._labSnap().dz;
@@ -301,6 +301,6 @@
     else if ((a === "labtog" || a === "labgo") && k === "ef") { this._modal = null; this._mdAct("mdtog", b); }
     else if (a === "labtog") { const c = this._labCfg(), x = this._labCat().find((y) => y.id === k); if (!x || x.soon) return; if (x.k === "g" && !c.on.includes(k)) { this._modal = { type: "labok", id: k }; this._renderModal(); return; } this._labSet({ on: c.on.includes(k) ? c.on.filter((y) => y !== k) : [...c.on, k] }); }
     else if (a === "labgo") { const c = this._labCfg(); this._modal = null; this._labSet({ on: c.on.includes(k) ? c.on : [...c.on, k] }); this._renderModal(); }
-    else if (a === "laboff") { this._labSet({ on: [] }); this._toast("Alle Labs sind aus"); }
+    else if (a === "laboff") { this._labSet({ on: this._labCfg().on.filter((x) => LAB_FEST.includes(x)) }); this._toast("Alle Labs sind aus"); }
     else if (a === "labstep") { const c = this._labCfg(), v = Math.min(Number(b.dataset.hi), Math.max(Number(b.dataset.lo), Math.round((this._labV(k) + Number(b.dataset.s)) * 100) / 100)); this._labSet({ cfg: { ...c.cfg, [k]: v } }); }
   }

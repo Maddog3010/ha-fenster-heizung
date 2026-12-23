@@ -223,6 +223,8 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ vier Testtage den erwarteten Plan liefern
 - [x] **N11 Ergebnisse** (L) – Bericht, Ziele, Meldestelle, Coach auf Modulseiten (22.12.2026, 2027.1.1n4, Paket `n2-ergebnisse`)  
   _Fertig, wenn:_ keine Meldung doppelt kommt
+- [x] **N11b Neue Fähigkeiten** (L) – Module 1, 2, 3, 4, 9, 16 und 19, fünf Labs fest eingebaut (23.12.2026, 2027.1.1n4, Paket `n2-koennen`); 8, 14 und 20 nach dem Release  
+  _Fertig, wenn:_ jede Karte mit echten Werten arbeitet und alles Schaltende ab Werk aus ist
 - [x] **N13b Optik & Handy** (2 × L) – Leiste unten mit „Mehr“, Tablet-Wand und Ruhebildschirm mit Wetterhaus, Diagramme und Balken in Glas, 3D-Bilder für Keller, Garage, Draußen und Raum (22.12.2026, 2027.1.1n4, Paket `n2-optik-handy`)  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
 - [ ] **N14 Technik** (M) – erster Teil fertig (22.12.2026, 2027.1.1n4, Paket `n2-tempo`), offen: Zusammenführen next2 → next, nur mit Ja. Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next

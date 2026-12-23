@@ -18,8 +18,8 @@
     const tipp = W.pv.on && E.rod && pvNow != null && pvNow > 50 ? `Gerade ${wfmt(pvNow)} Überschuss – der Heizstab darf den Speicher bis ${W.pv.max} °C laden.` : "";
     return `<sw-modulseite class="n2ww" modul="ww" symbol="boiler" titel="Warmwasser &amp; Zirkulation" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdsetup"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      ${chart}
-      <div slot="details" class="n2wwk">${heatC}</div><div slot="details" class="n2wwk">${circC}</div><div slot="details" class="n2wwk">${legC}</div><div slot="details" class="n2wwk">${pvC}</div>
+      ${this._koPlan("ww", 'slot="bilanz"')}${chart}
+      <div slot="details" class="n2wwk">${heatC}</div><div slot="details" class="n2wwk">${circC}</div>${this._koMuster(sh, hasGen)}<div slot="details" class="n2wwk">${legC}</div>${W.leg.on ? this._koLegSonne() : ""}<div slot="details" class="n2wwk">${pvC}</div>
       ${this._n2PeModul("ww")}
       <sw-karte slot="seite" titel="Speicher">${this._wwTank(t)}${lauf ? `<div class="mut sm" style="margin-top:8px">${esc(lauf)} · letzte 24 Std.</div>` : ""}${acts ? `<div class="n2wwa">${acts}</div>` : ""}</sw-karte>
       <div slot="seite" class="n2wwk">${dg}</div>

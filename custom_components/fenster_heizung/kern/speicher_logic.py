@@ -35,6 +35,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     "verlauf": (EINFACH, "Entscheidungs-Protokoll, ändert sich ständig"),
     "saetze": (EINFACH, "Verlauf der Änderungen in Sätzen und „Immer so“ (N8); die Einstellungen selbst liegen bei den Modulen"),
     "meldestelle": (EINFACH, "Meldestelle: Ruhezeit, wer was bekommt, Verlauf der Mitteilungen (N11)"),
+    "koennen": (EINFACH, "Programm-Namen, Standby je Tag und „Starte bei Sonne“ (N11b)"),
     "ergebnisse": (EINFACH, "Ziele und Tageswerte für den Bericht: Komfort-Note, Hausplan (N11)"),
     "hausplan": (EINFACH, "Hausplan: Freigaben, Zusagen, begonnene Blöcke (N10)"),
     "profil": (EINFACH, "Haus-Profil: gewähltes Profil, Ende, Automatik (N8)"),

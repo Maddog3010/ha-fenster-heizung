@@ -53,7 +53,7 @@
     const W = this._n2FhRaum(rooms), zl = W ? (() => { let h = this._zlHtml(W.r); const i = h.lastIndexOf('<div class="lsec">'); if (i > 0) h = h.slice(0, i); return h.replace(/^<div class="lsec">[^]*?<\/div>/, ""); })() : "";
     const chips = rooms.map((r) => `<button class="n2fhc${W && W.r.id === r.id ? " on" : ""}" data-act="fhwahl" data-k="${esc(r.id)}" aria-pressed="${W && W.r.id === r.id}">${esc(r.name)}</button>`).join("");
     const warum = W ? `<sw-karte slot="details" titel="Zeitleiste · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
-    const plan = W ? `<sw-karte slot="details" titel="Heizplan heute · ${esc(W.r.name)}">${adm ? `<button slot="aktion" class="lnk" data-act="opt" data-id="${esc(W.r.id)}">Bearbeiten ›</button>` : ""}${this._n2FhPlan(W.s)}</sw-karte>` : "";
+    const plan = W ? `<sw-karte slot="details" titel="Heizplan heute · ${esc(W.r.name)}">${adm ? `<button slot="aktion" class="lnk" data-act="plan" data-id="${esc(W.r.id)}">Wochenplan ›</button>` : ""}${this._n2FhPlan(W.s)}</sw-karte>` : "";
     const cr = [...rooms].sort((a, b) => a.ci - b.ci);
     const chart = `<sw-karte slot="details" titel="Pausenzeit pro Tag · letzte 14 Tage" style="grid-column:1/-1">${this._chart(cr)}<div class="legend">${cr.map((r) => `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`).join("")}</div></sw-karte>`;
     let tipp = "";
@@ -65,7 +65,7 @@
     return `<sw-modulseite class="n2fh" modul="fh" symbol="radiator" titel="Fenster &amp; Heizung" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdst"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <sw-karte titel="Räume · ${rooms.length}"><div class="n2fhr">${this._lfLocCard()}${this._groupsHtml(rooms)}</div></sw-karte>
-      ${warum}${plan}${this._n2FhEntf()}${this._n2FhBericht(adm)}${chart}
+      ${this._koPlan("fh", 'slot="bilanz"')}${this._koLueften(rooms)}${this._koVorheizen(rooms)}${warum}${plan}${this._n2FhEntf()}${this._n2FhBericht(adm)}${chart}
       ${this._n2PeModul("fh")}${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
       ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}

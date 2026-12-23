@@ -53,7 +53,25 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Tablet-Modus · Ruhebild:** Hinter der Uhr steht das 3D-Haus mit dem Wetter vor deiner Tür. „Uhr“ zeigt weiter das schlichte Bild.
 - **Räume · Neue 3D-Bilder:** Keller, Garage, Draußen und allgemeine Räume haben jetzt eigene Bilder.
 
+- **Modul 1 · Jetzt lüften?:** Für jeden Raum mit Feuchtefühler steht da, ob Lüften gerade hilft und wie viele Minuten reichen.
+- **Modul 1 · Vorheizen nach Aufheizzeit:** Der Heizplan beginnt früher, damit der Raum zur Planzeit schon warm ist. Du siehst je Raum die Startzeit, bevor du es einschaltest.
+- **Modul 1 · Wochenplan zum Ziehen:** Schaltpunkte verschiebst du im Wochenbild mit dem Finger, der Maus oder den Pfeiltasten.
+- **Modul 2 · Verbrauchsmuster:** Zeigt, wann ihr warmes Wasser braucht und ob der Speicher heute noch reicht. Auf Wunsch heizt er vor diesen Zeiten auf.
+- **Modul 2 · Legionellenschutz am sonnigen Tag:** Auf Wunsch wartet der Lauf auf Sonne, höchstens die eingestellten Tage.
+- **Modul 3 · Grundlast:** Was das Haus nachts dauernd braucht, was das im Jahr kostet, und ein Hinweis, wenn es deutlich mehr wird.
+- **Modul 3 · Kosten je Bereich:** Auto, Geräte, Elektroheizer und übriges Haus, Monat wählbar.
+- **Modul 3 · Vergleich mit dem Vorjahr (Sponsoren):** Zwölf Monate nebeneinander.
+- **Modul 4 · Starte bei Sonne:** Das beladene Gerät startet, sobald der Überschuss reicht, spätestens zur gewählten Uhrzeit. Ohne Start-Taste bekommst du eine Erinnerung.
+- **Modul 4 · Programme:** Gleiche Läufe werden zu Programmen mit Verbrauch, Dauer und Kosten. Du kannst sie benennen, das laufende erkennt das Modul nach einigen Minuten.
+- **Modul 4 · Standby:** Rangliste, was deine Geräte im Ausgeschalteten brauchen.
+- **Modul 9 · Was das Wetter für dein Haus heißt:** Regen und offene Fenster, Wind, Frost, Hitze, Sonne für Geräte, Wäsche und Lüften, mit Knopf zum passenden Modul.
+- **Modul 16 · Spanne:** Ein Band in der Kurve zeigt, wo der Ertrag meistens liegt. Dazu der Ertrag im Monat mit Hochrechnung.
+- **Modul 19 · Plan:** Das Fluss-Bild zeigt mit einem Regler, wie dein Haus in den nächsten 24 Stunden laufen soll.
+- **Modul 1, 2, 4 und 8 · Im Hausplan:** Jede Seite nennt den nächsten Block aus dem Plan, mit „Warum?“.
+- **Bericht · Ziel Solarertrag (Sponsoren):** Zusätzlich zu den bisherigen Zielen.
+
 ### Geändert
+- **Labs:** „Bester Lüftungszeitpunkt“, „Smart Vorheizen“, „Duschzeiten lernen“, „Legionellenschutz nach Sonne“ und „Wäsche-Wetter“ sind jetzt fest in den Modulen 1, 2 und 9. Was du eingeschaltet hattest, bleibt an.
 - **Diagramme und Balken in Glas:** Alle Module zeigen Verläufe in einer versenkten Fläche mit weichen Kurven und leuchtenden Balken.
 - **Handy · Kopf:** Die Modulleiste oben ist durch die Leiste unten ersetzt, der Kopf ist überall schmal.
 - **Modul 0 Haus & Grundriss entfällt:** Deine Räume ziehen automatisch in den Bereich „Räume“ um. Der gezeichnete Plan mit Möbeln und die Max-Addons WLAN, Leitungen, Pakete, Fahrzeuge und Möbel Nordisch werden nicht übernommen. Den Plan findest du als Bild unter Räume › Einstellungen › „Früherer Plan“.
@@ -77,7 +95,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 
 ### Für Entwickler
 - Farben und Werte der Glas-Optik stehen an einer Stelle: `frontend-next2/src/tokens.ts` und `frontend-src/parts/03zz-stile-glas.js`.
-- Neue Kern-Dienste `kern/saetze.py` und `kern/profil.py`.
+- Neue Kern-Dienste `kern/saetze.py`, `kern/profil.py` und `kern/koennen.py`.
 - Neuer Kern-Dienst `kern/protokoll.py`, neue Regel R13 im Modul-Schema und erstmals Tests im echten Home Assistant (`tests/ha`).
 - `panel.js` und die Nachladepakete werden ohne Leerraum ausgeliefert. Lesbar sind die Quellen in `frontend-src/parts`.
 - `pack.py` legt beim Start gepackte Fassungen (`.gz`) neben die Skripte.
@@ -91,6 +109,7 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - Komfort-Note und Ersparnis im Bericht werden erst ab diesem Update gesammelt. Für ältere Tage rechnet der Bericht mit dem heutigen Strompreis.
 - Den Akku zeigt der Plan nur an. Geschaltet wird er weiter von deinen bisherigen Automationen.
 - Die Ersparnis im Plan ist eine Schätzung und hängt von der Solar-Prognose ab.
+- Alles Neue, was schaltet, ist ab Werk aus. Programme, Verbrauchsmuster, Grundlast und Spanne brauchen einige Tage Werte.
 - Die Zirkulationspumpe steht noch nicht im Protokoll.
 - Nur mit Sponsor Max. Update von 2027.1.1n3 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 

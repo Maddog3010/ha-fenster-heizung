@@ -58,6 +58,7 @@ class GeraeteManager:
         self.pvh: dict[str, dict[str, float]] = {}
         self.bd: dict[str, list[float]] = {}  # Speicher je Tag: [geladen kWh, davon Sonne kWh, Wert der Ladung €, entladen kWh]
         self.bat: dict[str, float] = new_bat()  # Speicher-Mischpreis: gespeicherte kWh, Wert (€), Anteil Sonne (kWh)
+        self.einspeisung = 0.0  # letzter Takt: Leistung ins Netz (W), für „Starte bei Sonne“
         self._flow = (0.0, 0.0, 0.0, 0.0)  # letzter Takt: Ladeleistung, Entladeleistung, Solarleistung, Netzbezug (W)
         self.sb: dict[str, list[float]] = {}  # v1.5 W2: Standby je Gerät [Wh, Sekunden] außerhalb der Läufe (gleitend, etwa 7 Tage)
         self.yr: dict[str, dict[str, list[float]]] = {}  # v1.5 W7: je Jahr und Gerät [Läufe, Läufe mit Sonne (über 70 % eigen, Solar über 50 %), kWh, gespart €]  # v1.4: je Tag und Stunde die PV-Erzeugung in Wh (für die Prognose ohne Modul 16)
@@ -205,7 +206,7 @@ class GeraeteManager:
         bats = liste(en)
         charge, dis = gesamt([leistung(b, self._w) for b in bats]) if bats else (0.0, 0.0)
         solar = solar_for_house(pv, charge, max(-grid, 0.0))
-        self._flow = (charge, dis, pv, max(grid, 0.0))
+        self._flow, self.einspeisung = (charge, dis, pv, max(grid, 0.0)), max(-grid, 0.0)
         return solar, dis, max(grid, 0.0)
 
     # ---- Takt

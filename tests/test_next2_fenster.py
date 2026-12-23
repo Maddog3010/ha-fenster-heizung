@@ -68,7 +68,7 @@ def test_seite_in_der_schablone(browser):
 
 def test_warum_zeitleiste_und_raumwahl(browser):
     ctx, pg, fehler = _seite(browser)
-    k = "() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[slot=details]').titel"
+    k = "() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[titel^=Zeitleiste]').titel"
     assert pg.evaluate(k) == "Zeitleiste · Bad", "zuerst der Raum mit offenem Fenster"
     pg.wait_for_timeout(300); pg.evaluate("() => el._render()"); pg.wait_for_timeout(300)
     txt = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh .wtl').textContent")
@@ -87,7 +87,7 @@ def test_heizplan_heute_als_band(browser):
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('.n2fhp em')"), "Jetzt-Strich"
     pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2fhc')].find((b) => b.textContent === 'Küche').click()")
     pg.wait_for_timeout(300)
-    assert "kein Heizplan" in pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2fh sw-karte[slot=details]')[1].textContent")
+    assert "kein Heizplan" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[titel^=\\'Heizplan heute\\']').textContent".replace("\\'", '"'))
     assert not fehler, fehler
     ctx.close()
 
