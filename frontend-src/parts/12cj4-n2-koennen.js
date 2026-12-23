@@ -38,7 +38,7 @@
       const P = [...s.pts].sort((a, b) => a.w - b.w), cur = at(P, s.now), soll = cur && typeof cur === "object" ? cur.t : cur;
       const N = [...P.filter((p) => p.w > s.now), ...P.map((p) => ({ ...p, w: p.w + 10080 }))].find((p) => p.t > (soll == null ? 0 : soll) + 0.05); if (!N) return null;
       const tag = Math.floor(N.w / 1440) - s.today, wann = `${tag === 0 ? "heute" : tag === 1 ? "morgen" : DAYS_LONG[((Math.floor(N.w / 1440) % 7) + 7) % 7]} ${fmtT(((N.w % 1440) + 1440) % 1440)}`;
-      if (!d) return { r, wann, t: N.t, lead: null };
+      if (!d) return { r, wann, t: N.t, lead: null, laedt: d == null };
       const ist = this._rt ? this._rt(r).t : null, fehlt = ist != null && isFinite(ist) ? Math.max(0, Math.min(dk, N.t - Number(ist))) : dk, lead = Math.min(mx, Math.round(fehlt / d.rate * 60));
       return { r, wann, t: N.t, lead, ab: fmtT((((N.w - lead) % 1440) + 1440) % 1440), rate: d.rate };
     }).filter(Boolean);
@@ -46,7 +46,7 @@
     const lernt = Z.filter((x) => x.lead == null).length;
     return `<sw-karte slot="details" titel="Vorheizen nach Aufheizzeit">
       <div class="kosw"><span><b>${an ? "Räume heizen rechtzeitig vor" : "Räume heizen erst zur Planzeit"}</b><small>${an ? "Der Heizplan beginnt so viel früher, wie der Raum erfahrungsgemäß braucht." : "Eingeschaltet beginnt der Heizplan früher, damit es zur Planzeit schon warm ist."}</small></span>${this._koSchalter("vh", an, "Vorheizen nach Aufheizzeit")}</div>
-      <div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}</small></span><em>${x.lead == null ? "lernt noch" : x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>
+      <div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}</small></span><em>${x.laedt ? "…" : x.lead == null ? "lernt noch" : x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>
       ${lernt ? `<p class="mut sm">Nach ein paar Aufheizphasen kennt jeder Raum seine Zeit.</p>` : ""}
       ${an && adm ? `<div class="kofd"><span>Höchstens so früh</span>${this._labStep(["vh_max", "Höchstens vorziehen", "", "Min.", 15, 180, 15], adm)}</div>` : ""}</sw-karte>`;
   }
@@ -55,6 +55,7 @@
     return rooms.map((r) => {
       const a = this._airData(r); if (!a) return null;
       const z = this._rkState(r), auf = a.open > 0 || !!z.anyOpen, d = absH(a.t, a.rh) - absH(o.t, o.rh), min = Math.max(1, Math.round(ventMin(o.t))), seit = auf ? Math.round((Date.now() - (a.since || z.since || Date.now())) / 60000) : 0;
+      if (!isFinite(d)) return null;
       const lohnt = d >= th && a.rh >= 45;
       return { r, rh: a.rh, d, min, lohnt, offen: auf, seit, noch: Math.max(0, min - seit), trocken: a.rh < 40 };
     }).filter(Boolean).sort((a, b) => b.lohnt - a.lohnt || b.rh - a.rh);

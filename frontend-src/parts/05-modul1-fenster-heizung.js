@@ -480,7 +480,7 @@
   _learnFor(id) {
     if (this._learn[id] !== undefined) return this._learn[id];
     this._learn[id] = null;
-    this._hass.callWS({ type: "fenster_heizung/get_learning", entry_id: id }).then((d) => { this._learn[id] = d || false; if (this._modal && this._modal.type === "rep" && this._modal.id === id) this._renderModal(); }).catch(() => { this._learn[id] = false; });
+    this._hass.callWS({ type: "fenster_heizung/get_learning", entry_id: id }).then((d) => { this._learn[id] = d || false; if (this._modal && this._modal.type === "rep" && this._modal.id === id) this._renderModal(); else this._koNeu(["fh"]); }).catch(() => { this._learn[id] = false; });
     return null;
   }
   _learnBox(r) {
@@ -497,7 +497,7 @@
   _airData(r) {
     const h = this._hass, he = !r.airOff && r.humEid && h.states[r.humEid]; if (!he) return null;
     const rh = parseFloat(he.state), t = this._rt(r, "dew").t;
-    if (!isFinite(rh) || t == null) return null;
+    if (!isFinite(rh) || t == null || !isFinite(Number(t))) return null;   /* Fühler ohne Wert: keine Aussage zu Feuchte und Schimmel */
     const o = this._out(), c = airCalc(Number(t), rh, o.t, o.rh);
     const open = (r.windows || []).map((e) => h.states[e]).filter((w) => w && ["on", "open"].includes(w.state));
     const since = open.length ? Math.min(...open.map((w) => new Date(w.last_changed || Date.now()).getTime())) : 0;
