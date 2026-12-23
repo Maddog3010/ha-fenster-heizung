@@ -39,7 +39,6 @@
     return out.slice(0, 3);
   }
   _zlHtml(r) {
-    if (!this._rkOn()) return "";
     const L = this._zlLoad(r), tm = (ms) => new Date(ms).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), s = this._rkState(r);
     const past = L.ev == null ? `<div class="wt0 mut sm">Verlauf wird geladen …</div>` : L.ev.length ? L.ev.map((e) => `<div class="wti ${e.c}"><time>${tm(e.t)}</time><i></i><span>${esc(e.x)}</span></div>`).join("") : `<div class="wt0 mut sm">In den letzten 12 Stunden ist nichts passiert.</div>`;
     const now = `<div class="wti now" style="--c:${s.col}"><time>jetzt</time><i></i><span><b>${esc(s.lab)}</b>${s.cur != null ? ` · ${num(s.cur, 1)} °C` : ""}${s.ziel != null ? ` → ${num(s.ziel, 1)} °C` : ""}</span></div>`;

@@ -97,3 +97,83 @@ async def test_waerme_zaehlt_nur_wenn_geheizt_wird(haus):  # noqa: F811
     await haus.um(9)
     d = c.waerme_info()
     assert d["tage"][-1][0] == (dt_util.now().date().replace(day=13)).isoformat() and d["tage"][-1][1] >= 0.5 and d["tage"][-1][2] == 4.0
+
+
+# ---------------------------------------------------------------- Wärme-Kern
+def _gen(haus, **kw):  # noqa: F811
+    g = haus.h.data["fenster_heizung"]["general"]
+    return g, {**g.data, **kw}
+
+
+async def _draussen(haus, t):  # noqa: F811
+    haus.h.states.async_set("weather.haus", "cloudy", {"temperature": t, "humidity": 80})
+
+
+async def test_neue_rechnung_steuert_erst_nach_dem_einschalten(haus):  # noqa: F811
+    c = haus.raum["bad"]
+    await _draussen(haus, 6)     # zwischen Frost (0) und mild (15): alt 0, neu etwas wärmer
+    g, neu = _gen(haus, wxadj={"on": True, "mild": 15, "down": 1, "frost": 0, "up": 2})
+    await g.async_set(neu)
+    await haus.h.async_block_till_done()
+    soll = haus.h.states.get("climate.bad").attributes["temperature"]
+    v = c.wk.info()["vergleich"]
+    assert v["aktiv"] == "alt" and v["neu"] == v["alt"] + 1 and soll == v["alt"]
+    await g.async_set({**neu, "kern": {"neu": True}})
+    await haus.h.async_block_till_done()
+    assert haus.h.states.get("climate.bad").attributes["temperature"] == v["neu"] and c.wk.vergleich["aktiv"] == "neu"
+    assert any("Wetter +1 °C: Ziel" in r["t"] for r in c.reasons())
+    await g.async_set(neu)
+    await haus.h.async_block_till_done()
+    assert haus.h.states.get("climate.bad").attributes["temperature"] == soll, "zurück zur bisherigen Rechnung"
+
+
+async def test_vorlauf_alt_und_neu_nebeneinander(haus):  # noqa: F811
+    c = haus.raum["bad"]
+    c._learn = [{"t": dt_util.now().isoformat(), "min_per_k": 40, "out": 5}] * 4
+    await c.async_set_plan(True, [{"days": list(range(7)), "time": "05:00", "temp": 24}, {"days": list(range(7)), "time": "22:00", "temp": 16}])
+    if c.plan_next()[0][1] < 24:
+        await haus.vor(hours=14)
+    i = c.wk.info()["vorlauf"]
+    if c.plan_next()[0][1] == 24:
+        assert i["alt"] == 90 and i["neu"] == min(180, round((24 - c.room_temperature()) * 40))
+
+
+async def test_ersparnis_ohne_nachheizen_und_sensor_waerme(haus):  # noqa: F811
+    h = haus.h
+    c = await _optionen(haus, room_area=20.0, heat_load_w_m2=60.0)
+    await _draussen(haus, -12)
+    h.states.async_set("binary_sensor.bad", "on", FEN)
+    await haus.vor(minutes=2)
+    for _ in range(30):
+        await haus.vor(minutes=1)
+    vor = c.kwh("day")
+    assert vor > 0.4, "bei −12 °C zählt die volle Heizleistung, nicht mehr pauschal die halbe"
+    st = h.states.get("climate.bad")
+    h.states.async_set("climate.bad", st.state, {**st.attributes, "current_temperature": st.attributes["current_temperature"] - 1})
+    h.states.async_set("binary_sensor.bad", "off", FEN)
+    await haus.vor(minutes=2)
+    assert not c.active and c.kwh("day") < vor - 0.2, "ein Grad wieder aufholen kostet 20 m² · 0,015 kWh"
+    w = [s for s in h.states.async_all("sensor") if s.entity_id in ("sensor.bad_heat_today", "sensor.bad_warme_heute")]
+    assert w and w[0].attributes["unit_of_measurement"] == "kWh"
+
+
+async def test_ein_takt_und_keine_unnoetigen_schreibvorgaenge(haus):  # noqa: F811
+    from homeassistant.const import EVENT_STATE_REPORTED
+    from homeassistant.core import callback
+    n = []
+    haus.h.bus.async_listen(EVENT_STATE_REPORTED, callback(lambda e: n.append(e.data["entity_id"])), event_filter=callback(lambda _d: True))
+    takt = haus.h.data["fenster_heizung"]["takt"]
+    assert set(takt.raeume) == {c.entry.entry_id for c in haus.raum.values()}
+    await haus.vor(minutes=3)
+    n.clear()
+    await haus.vor(minutes=1)
+    assert not [e for e in n if e.startswith("sensor.") and "pausiert" in e]
+
+
+async def test_heizt_ohne_wirkung_wird_gemeldet(haus):  # noqa: F811
+    c = haus.raum["bad"]
+    for _ in range(13):
+        await haus.vor(minutes=5)
+    st = haus.h.states.get("climate.bad")
+    kalt = st.attributes["current_temperature"] < st.attributes["temperature"] - 0.5
+    assert c.wk.ohne_wirkung is (kalt and c.ventil_auf() >= 0.3)

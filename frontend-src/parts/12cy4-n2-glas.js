@@ -44,7 +44,6 @@
   static GLAS_WX = { sunny: "klar", "clear-night": "klar", partlycloudy: "klar", cloudy: "wolken", fog: "nebel", rainy: "regen", pouring: "regen", hail: "regen", lightning: "gewitter", "lightning-rainy": "gewitter", snowy: "schnee", "snowy-rainy": "schnee", windy: "wind", "windy-variant": "wind", exceptional: "wolken" };
   static GLAS_WXN = { klar: "Klar", wolken: "Bewölkt", regen: "Regen", gewitter: "Gewitter", schnee: "Schnee", wind: "Windig", nebel: "Nebel" };
   _glasWetter() {
-    try { if (!this._hsCfg().wx) return "klar"; } catch (_) { return "klar"; }   /* Darstellung: Wetter in der Haus-Szene aus */
     const o = this._out(), st = this._hass.states; if (!o.w) return "klar";
     let a = this.constructor.GLAS_WX[o.w] || "wolken";
     try { const S = this._wxs().state || {}, W = S.warn || {}, O = (S.officials || []).filter((x) => !x.vorab && !x.kommt).map((x) => String(x.titel)).join(" "); if ((W.thunder && W.thunder.a) || /gewitter/i.test(O)) a = "gewitter"; else if (((W.storm && W.storm.a) || /sturm|böen|orkan/i.test(O)) && ["klar", "wolken"].includes(a)) a = "wind"; } catch (_) { /* Modul 9 aus */ }

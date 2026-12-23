@@ -498,13 +498,11 @@ class FensterHeizungPanel extends HTMLElement {
       }
       const a = st.attributes || {};
       if (eid.startsWith("switch.")) { if (a.funktion === "heizplan") { r.planOn = st.state === "on"; } else if (a.funktion === "heizer") { r.htrSw = eid; r.htrOn = st.state === "on"; } else { r.sw = eid; r.on = st.state === "on"; } }
-      else if (a.zeitraum) {
-        r.fuel = FUELS[a.brennstoff] ? a.brennstoff : "erdgas";
-        r.sc[a.zeitraum] = { min: Number(st.state) || 0, gas: Number(a.gespart_menge ?? a.gespartes_gas_m3) || 0, kwh: a.gespartes_gas_kwh || 0 };
-        r.apk = Number(a.menge_pro_kwh) || r.apk || 0.1;
-        if (a.zeitraum === "day") { r.pauses = a.pausen_heute || 0; r.kw = a.aktuelle_leistung_kw || 0; r.hist = a.verlauf || {}; }
-      } else if ("thermostate" in a) {
+      else if ("thermostate" in a) {
         r.modeEid = eid; r.mode = st.state; r.why = a.grund || []; r.windows = a.fenster || []; r.thermos = Object.keys(a.thermostate || {}); if (a.entry_id) r.id = a.entry_id; r.humEid = a.luftfeuchte_sensor || ""; r.rtEid = a.raumtemperatur_sensor || ""; r.rtUse = a.raumtemperatur_nutzung || {}; r.rtAlt = a.raumtemperatur_alt === true; r.rtVal = typeof a.raumtemperatur_wert === "number" ? a.raumtemperatur_wert : null; r.wxOff = a.wetter_anpassung === "aus"; r.htr = a.heizer || null; r.reg = a.regelung || null; r.pres = a.praesenz || null; r.airOff = a.lueftungshinweise === "aus"; r.airEvery = a.lueften_nach_h != null ? Number(a.lueften_nach_h) : 8; r.lastAir = a.zuletzt_gelueftet ? new Date(a.zuletzt_gelueftet).getTime() : 0;
+        const E = a.ersparnis || {}; r.fuel = FUELS[E.brennstoff] ? E.brennstoff : "erdgas"; r.apk = Number(E.menge_pro_kwh) || 0.1; r.pauses = E.pausen || 0; r.kw = E.kw || 0; r.sparAb = E.neu_ab || "";
+        ["day", "month", "year", "total"].forEach((k) => { const v = E[k]; if (v) r.sc[k] = { gas: Number(v[0]) || 0, kwh: Number(v[1]) || 0 }; });
+        r.luft = a.luft || null; r.ohneWirkung = a.ohne_wirkung === true;
       }
     }
     const list = [...rooms.values()];
@@ -520,54 +518,6 @@ class FensterHeizungPanel extends HTMLElement {
     });
   }
   _icon(r) { return (this._cfg.layout.icons || {})[r.id] || roomIcon(r.name); }
-  _blockOrder() {
-    const known = Object.keys(BLOCKS), o = (this._cfg.layout.blocks || []).filter((b) => known.includes(b)), my = this._my();
-    const miss = known.filter((b) => !o.includes(b));
-    let all = [...o, ...miss];
-    if (miss.includes("pv") && all.includes("rooms")) { all = all.filter((b) => b !== "pv"); all.splice(all.indexOf("rooms"), 0, "pv"); }
-    return my.on && !this._edit ? all.filter((b) => !my.hb.includes(b)) : all;
-  }
-
-  _days(rooms, n = 14) {
-    const out = [], now = new Date();
-    for (let i = n - 1; i >= 0; i--) {
-      const d = new Date(now); d.setDate(d.getDate() - i);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      out.push({ d, iso, v: rooms.map((r) => (i === 0 ? r.sc.day?.min || 0 : Number(r.hist[iso]) || 0)) });
-    }
-    return out;
-  }
-  _chart(rooms, dim) {
-    const days = this._days(rooms), W = dim ? Math.max(260, Math.round(dim.w)) : Math.max(300, Math.min(1100, (this.clientWidth || 390) - 62)), H = dim ? Math.max(120, Math.round(dim.h)) : 230, L = 36, R = 6, T = 12, B = 30;
-    this._w = this.clientWidth;
-    const lblStep = W < 480 ? 3 : 2;
-    const tot = days.map((x) => x.v.reduce((a, b) => a + b, 0));
-    const step = [30, 60, 120, 240, 480].find((s) => Math.max(...tot, 1) / s <= 4) || 480;
-    const max = Math.max(Math.ceil(Math.max(...tot, 1) / step) * step, step);
-    const iw = (W - L - R) / days.length, bw = iw * 0.62, y = (v) => T + (H - T - B) * (1 - v / max);
-    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Pausenzeit pro Tag">`;
-    for (let v = 0; v <= max; v += step) {
-      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v ? "3 4" : "0"}"/>`;
-      s += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
-    }
-    days.forEach((dd, i) => {
-      const x = L + iw * i + (iw - bw) / 2; let acc = 0;
-      dd.v.forEach((v, k) => {
-        if (v <= 0) return;
-        const y1 = y(acc + v), h = y(acc) - y1; acc += v;
-        s += `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(h, 1)}" rx="3" fill="${rooms[k].color}"/>`;
-      });
-      const today = i === days.length - 1, lab = (days.length - 1 - i) % lblStep === 0;
-      if (lab) s += `<text x="${today ? x + bw : x + bw / 2}" y="${H - 8}" text-anchor="${today ? "end" : "middle"}" font-size="12" fill="${today ? "var(--primary-text-color)" : "var(--mut)"}" font-weight="${today ? 700 : 400}">${today ? "heute" : dd.d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</text>`;
-    });
-    if (!tot.some(Boolean)) s += `<text x="${(L + W - R) / 2}" y="${(T + H - B) / 2}" text-anchor="middle" font-size="13" fill="var(--mut)">Noch keine Pausen in den letzten 14 Tagen</text>`;
-    return s + "</svg>";
-  }
-  _spark(r) {
-    const days = this._days([r], 7).map((x) => x.v[0]), max = Math.max(...days, 1);
-    return `<svg viewBox="0 0 84 30" width="84" height="30" aria-hidden="true">${days.map((v, i) =>
-      `<rect x="${i * 12 + 1}" y="${28 - Math.max((v / max) * 26, 1.5)}" width="9" height="${Math.max((v / max) * 26, 1.5)}" rx="2.5" fill="var(--teal)" opacity="${i === 6 ? 1 : 0.45}"/>`).join("")}</svg>`;
-  }
   _art() {
     return `<svg class="art" viewBox="0 0 200 150" aria-hidden="true">
     <circle cx="100" cy="72" r="62" fill="rgba(255,255,255,.07)"/>

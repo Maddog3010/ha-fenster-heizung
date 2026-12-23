@@ -151,7 +151,7 @@ def labs(**k):
 
 HAUS = {"min": -3.4, "min_t": "2026-12-20T06:00:00+01:00", "max": 4.8, "max_t": "2026-12-19T14:00:00+01:00", "wind": 54, "wind_t": "2026-12-19T20:00:00+01:00", "regen": "2026-12-19T15:00:00+01:00", "summe": 4.2}
 MOCK = """([G, E, S, L, H]) => { window.__ko = []; el._ko = null; el._labD = null; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
-  h.callWS = async (m) => { const t = m.type.replace('fenster_heizung/', ''); if (t === 'labs_get') return L; if (t === 'get_learning') return el.__lern(m.entry_id); if (!/^koennen_/.test(t)) return alt(m); window.__ko.push(m); return m.type.endsWith('_act') ? G : { gs: G, en: E, sp: S }[m.teil]; }; return h; };
+  h.callWS = async (m) => { const t = m.type.replace('fenster_heizung/', ''); if (t === 'labs_get') return L; if (t === 'get_learning') return el.__lern(m.entry_id); if (t === 'waerme_get') return { raeume: Object.fromEntries(el._collect().map((r, i) => [r.id, { heute: 2.4, gestern_bis: 2.1, tage: [], kern: { vorlauf: i === 0 ? { alt: 75, neu: 75 } : { alt: null, neu: null } } }])) }; if (!/^koennen_/.test(t)) return alt(m); window.__ko.push(m); return m.type.endsWith('_act') ? G : { gs: G, en: E, sp: S }[m.teil]; }; return h; };
   el.hass = window.__mkHass(window.__states); el.__lern = (id) => { const i = el._collect().findIndex((r) => r.id === id); return i === 0 ? { rate: 2.4, bands: [], days: 20, samples: 14 } : false; }; el._collect().forEach((r) => { el._learn[r.id] = el.__lern(r.id); });
   const ad = el._airData; el._airData = function (r) { const x = ad.call(this, r); return x && { ...x, t: this._rt(r).t }; };
   const w = el._wxs; el._wxs = function () { return { ...w.call(this), haus: H }; }; el._render(); }"""

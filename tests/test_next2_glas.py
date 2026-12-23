@@ -243,12 +243,6 @@ def test_vor_der_tuer_auf_der_wetterseite(seite):
     assert "7,5 °C" in k.inner_text() and "Regen" in k.inner_text() and "w-regen-tag" in k.locator(".gwbild").get_attribute("style")
 
 
-def test_wetter_in_der_darstellung_aus(seite):
-    pg = seite(hell=True)
-    pg.evaluate(WETTER, ["rainy", {}, 7])
-    assert pg.evaluate("() => { el._hsCfg = () => ({ on: true, wx: false }); return el._glasWetter(); }") == "klar"
-
-
 def test_neues_logo_ueberall():
     from PIL import Image
     B = ROOT / "custom_components" / "fenster_heizung" / "brand"

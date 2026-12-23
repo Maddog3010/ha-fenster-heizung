@@ -19,7 +19,6 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-DOWN_MIN = 30                  # so viel früher absenken
 UP_SLACK = 15                  # erst ab 15 Min. fehlender Aufheizzeit vorschlagen
 
 
@@ -51,8 +50,11 @@ def days_label(days: list[int]) -> str:
     return ", ".join(DAYS[x] for x in d)
 
 
-def plan_suggestions(entries: list[dict[str, Any]], min_per_k: float, power_kw: float, faktor: float, unit: str, room: str) -> list[dict[str, Any]]:
-    """Vorschläge für einen Heizplan aus der gelernten Aufheizzeit (Minuten pro Kelvin)."""
+def plan_suggestions(entries: list[dict[str, Any]], min_per_k: float, frueher: Any, faktor: float, unit: str, room: str) -> list[dict[str, Any]]:
+    """Vorschläge für einen Heizplan aus der gelernten Aufheizzeit (Minuten pro Kelvin) und Auskühlzeit.
+
+    `frueher(von, nach)` liefert (Minuten, kWh je Tag), die der Raum ohne spürbaren Verlust früher absenken kann, oder None ohne Messung.
+    """
     out: list[dict[str, Any]] = []
     if not entries or min_per_k <= 0:
         return out
@@ -71,12 +73,13 @@ def plan_suggestions(entries: list[dict[str, Any]], min_per_k: float, power_kw: 
         seen.add(e["id"])
         dk = e["temp"] - prev["temp"]
         lab = days_label(e["days"])
-        if dk <= -1 and power_kw > 0:
+        if dk <= -1 and frueher is not None and (f := frueher(prev["temp"], e["temp"])):
             # Absenken: Restwärme hält den Raum noch eine Weile, früher absenken spart
-            kwh = DOWN_MIN / 60 * power_kw * len(e["days"]) * 0.5  # die Hälfte der Heizleistung wird in der Zeit wirklich gespart
-            amt = kwh * faktor
-            out.append({"id": f"down:{e['id']}", "kind": "down", "entry": e["id"], "new": _fmt(_hm(e["time"]) - DOWN_MIN),
-                        "t": f"{room}: {lab} schon um {_fmt(_hm(e['time']) - DOWN_MIN)} statt {e['time']} auf {_n(e['temp'])} °C absenken – die Restwärme reicht",
+            mins, am_tag = f
+            amt = am_tag * len(e["days"]) * faktor
+            new = _fmt(_hm(e["time"]) - mins)
+            out.append({"id": f"down:{e['id']}", "kind": "down", "entry": e["id"], "new": new,
+                        "t": f"{room}: {lab} schon um {new} statt {e['time']} auf {_n(e['temp'])} °C absenken – die Restwärme reicht",
                         "save": f"≈ {_n(amt, 1)} {unit} pro Woche" if amt >= 0.1 else ""})
         elif dk >= 1:
             need = dk * min_per_k
@@ -126,7 +129,7 @@ class AutopilotManager:
                 if not info or not plan.get("enabled") or not plan.get("entries"):
                     continue
                 fi = ctrl.fuel_info()
-                for s in plan_suggestions(plan["entries"], 60 / info["rate"] if info.get("rate") else 0, ctrl.room_power_kw(), fi["faktor"], fi["einheit"], entry.title):
+                for s in plan_suggestions(plan["entries"], 60 / info["rate_jetzt"] if info.get("rate_jetzt") else 0, ctrl.wk.frueher_absenken, fi["faktor"], fi["einheit"], entry.title):
                     if f"{entry.entry_id}:{s['id']}" in self.hp_done:
                         continue
                     out.append({**s, "room": entry.entry_id, "name": entry.title, "id": f"{entry.entry_id}:{s['id']}"})

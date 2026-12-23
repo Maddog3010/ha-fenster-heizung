@@ -23,7 +23,7 @@ KATALOG: dict[str, tuple[str, str]] = {
         "raeume", "briefing", "presence", "wetter", "waechter", "tablets", "messwerk",
         "saison", "heizer", RAUM, "coach", "general", "entfeuchter", "diag", "hausfluss", "energiebuch", "mx_extras", "geraete",
         "wallbox", "wallbox_stats", "labs", "tarif", "sicherheit", "haus", "tibber",
-        "layout", "tags", "autopilot", "wasser", "muell", "advent", "wartung", "solar", "erfolge", "away", "garten3", "n2_user",
+        "layout", "tags", "autopilot", "wasser", "muell", "advent", "wartung", "solar", "erfolge", "away", "garten3", "n2_user", "waermekern", "raumregeln",
     )},
     "fehler": (EINFACH, "Fehlerprotokoll und Zustimmung, Protokoll statt Einstellungen"),
     "stats": (EINFACH, "Zustand der anonymen Versions-Statistik"),

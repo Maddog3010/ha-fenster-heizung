@@ -31,21 +31,18 @@
 
   /* ---- Modul 1 ---- */
   /* Wann jeder Raum mit dem Aufheizen beginnt (steht in den Einstellungen von Modul 1 unter „Heizplan“) */
-  _koVorheizen(rooms, an, mx) {
-    const dk = this._labV("vh_dk");
-    const Z = rooms.map((r) => {
-      if (this._learn[r.id] === undefined) { this._learnFor(r.id); }
-      const d = this._learn[r.id], s = this._rkState(r); if (!s.planOn || !(s.pts || []).length) return null;
+  _koVorheizen(rooms, an, neu) {
+    const W = this._fhwLade() || {}, Z = rooms.map((r) => {
+      const s = this._rkState(r); if (!s.planOn || !(s.pts || []).length) return null;
       const P = [...s.pts].sort((a, b) => a.w - b.w), cur = at(P, s.now), soll = cur && typeof cur === "object" ? cur.t : cur;
       const N = [...P.filter((p) => p.w > s.now), ...P.map((p) => ({ ...p, w: p.w + 10080 }))].find((p) => p.t > (soll == null ? 0 : soll) + 0.05); if (!N) return null;
       const tag = Math.floor(N.w / 1440) - s.today, wann = `${tag === 0 ? "heute" : tag === 1 ? "morgen" : DAYS_LONG[((Math.floor(N.w / 1440) % 7) + 7) % 7]} ${fmtT(((N.w % 1440) + 1440) % 1440)}`;
-      if (!d) return { r, wann, t: N.t, lead: null, laedt: d == null };
-      const ist = this._rt ? this._rt(r).t : null, fehlt = ist != null && isFinite(ist) ? Math.max(0, Math.min(dk, N.t - Number(ist))) : dk, lead = Math.min(mx, Math.round(fehlt / d.rate * 60));
-      return { r, wann, t: N.t, lead, ab: fmtT((((N.w - lead) % 1440) + 1440) % 1440), rate: d.rate };
+      const k = W[r.id] && W[r.id].kern, v = k && k.vorlauf ? k.vorlauf[neu ? "neu" : "alt"] : null, d = this._learnFor(r.id);
+      const t = k && k.puenktlich ? k.puenktlich[1] : null, p = t == null ? "" : Math.abs(t) <= 5 ? " · zuletzt pünktlich warm" : ` · zuletzt ${Math.abs(t)} Min. ${t > 0 ? "zu spät" : "früher"} warm`;
+      return { r, wann, t: N.t, p, laedt: !k && d == null, lernt: d === false, lead: v, ab: v != null ? fmtT((((N.w - v) % 1440) + 1440) % 1440) : "" };
     }).filter(Boolean);
     if (!Z.length) return "";
-    const lernt = Z.filter((x) => x.lead == null).length;
-    return `<div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}</small></span><em>${x.laedt ? "…" : x.lead == null ? "lernt noch" : x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>${lernt ? `<p class="mut sm">Nach ein paar Aufheizphasen kennt jeder Raum seine Zeit.</p>` : ""}`;
+    return `<div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}${x.p}</small></span><em>${x.lernt ? "lernt noch" : x.laedt ? "…" : x.lead == null || x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>${Z.some((x) => x.lernt) ? `<p class="mut sm">Nach ein paar Aufheizphasen kennt jeder Raum seine Zeit.</p>` : ""}`;
   }
   _koLuft(rooms) {
     const o = this._out(), th = this._labV("lx_diff"); if (o.t == null || o.rh == null) return [];

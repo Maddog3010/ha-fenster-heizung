@@ -61,6 +61,7 @@ def _room(saved, states):
     c._pending_timer = c._verify_timer = None
     c._pending_n, c._last_restored, c.open, c.off = 0, {}, False, False
     c._call, c._retry_clear, c._energy_step, c._save, c._signal, c._plan_apply_if_due = call, lambda: None, lambda: None, nop, lambda: None, nop
+    c._pause_ende = lambda: None
     c._roll = lambda: __import__("datetime").datetime.now()
     c._cancel_timer = lambda: None
     c._any_open, c._heating_off = lambda: c.open, lambda: c.off

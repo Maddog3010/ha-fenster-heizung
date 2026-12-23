@@ -10,14 +10,14 @@
     this._hass.callWS({ type: "fenster_heizung/brief_get" }).then((r) => { this._lgB = r; }).catch(() => { if (!this._lgB || this._lgB.err) this._lgB = { cfg: null, err: true }; })
       .finally(() => { this._lgBBusy = false; if (this._loOpen) this._render(); if (this._modal && this._modal.type === "lgbrief") this._renderModal(); });
   }
-  /* A2 / Poster: Zahlen aus den eigenen Daten (Modul 1 Pausen und Ersparnis, Modul 4 Läufe und Ersparnis) */
+  /* A2 / Poster: Zahlen aus den eigenen Daten (Modul 1 Ersparnis, Modul 4 Läufe und Ersparnis) */
   _lgNums(sc = "total") {
     const rooms = this._collect(), fs = new Set(rooms.map((r) => r.fuel || "erdgas")), F = fs.size === 1 ? FUELS[[...fs][0]] : MIXED;
-    const gas = rooms.reduce((a, r) => a + ((r.sc[sc] || {})[fs.size === 1 ? "gas" : "kwh"] || 0), 0), min = rooms.reduce((a, r) => a + ((r.sc[sc] || {}).min || 0), 0);
+    const gas = rooms.reduce((a, r) => a + ((r.sc[sc] || {})[fs.size === 1 ? "gas" : "kwh"] || 0), 0);
     const H = (this._gsD && this._gsD.hist) || {}, y = String(new Date().getFullYear());
     let sv = 0, n = 0, own = 0, kwh = 0;
     Object.values(H).forEach((L) => (L || []).forEach((r) => { if (sc === "year" && !String(r.d).startsWith(y)) return; sv += r.saved || 0; n += r.n || 0; own += (r.s || 0) + (r.b || 0); kwh += (r.s || 0) + (r.b || 0) + (r.g || 0); }));
-    return { rooms: rooms.length, gas, F, min, sv, n, own: kwh > 0 ? own / kwh * 100 : null };
+    return { rooms: rooms.length, gas, F, sv, n, own: kwh > 0 ? own / kwh * 100 : null };
   }
   _lgNew() {
     /* nur echte Labs: was inzwischen ein Modul ist (LAB_GONE, z. B. Licht & Lampen), gehört nicht hierher */
@@ -104,7 +104,7 @@
   /* ---- ohne Schlüssel: A1 Botschaft, A2 Ersparnis, A3 drei Schritte, A4 Extras als Kacheln ---- */
   _lgOut(s) {
     const N = this._lgNums(), hide = (() => { try { return swLS.getItem("fh_lg_a2") === "1"; } catch (_) { return false; } })(), adm = this._admin();
-    const nums = [N.rooms && N.gas > 0 ? ["eco", `${num(N.gas, N.gas >= 100 ? 0 : 1)} ${esc(unitOf(N.F))}`, `${esc(N.F.short)} gespart`] : null, N.sv > 0 ? ["euro", `${num(N.sv, N.sv >= 100 ? 0 : 2)} €`, "Vorteil durch Solar"] : null, N.rooms && N.min > 0 ? ["windowOpen", `${num(N.min / 60, 0)} h`, "Pausen beim Lüften"] : null].filter(Boolean);
+    const nums = [N.rooms && N.gas > 0 ? ["eco", `${num(N.gas, N.gas >= 100 ? 0 : 1)} ${esc(unitOf(N.F))}`, `${esc(N.F.short)} gespart`] : null, N.sv > 0 ? ["euro", `${num(N.sv, N.sv >= 100 ? 0 : 2)} €`, "Vorteil durch Solar"] : null].filter(Boolean);
     const mail = `mailto:${SPN_MAIL}?subject=${encodeURIComponent("Sponsor-Schlüssel Strom & Wärme")}&body=${encodeURIComponent("Hallo, ich habe auf GitHub gesponsert.\nMein GitHub-Name: \nStufe: Sponsor / Sponsor Max\n\nDanke!")}`;
     const hero = `<div class="lghero out"><div class="lghl"><em class="lgchip pk">♥ Strom &amp; Wärme bleibt kostenlos</em><h2>Mit dir wird es schneller besser.</h2><p>Alles, was heute frei ist, bleibt frei. Sponsoren bekommen Extras obendrauf – und bestimmen mit, was als Nächstes kommt.</p>
       <div class="lgbtns"><a class="btn2 lgpk" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">♥ Sponsor werden</a><button class="btn2" data-act="lgxgo" data-k="lgget">Extras ansehen</button></div></div><div class="lghr">${this._lgScene(false)}</div></div>`;
@@ -207,7 +207,7 @@
     const Y = this._lgEbY; if (!Y || Y.y !== y || Date.now() - Y.ts > 12e4) { this._lgEbY = { y, ts: Date.now(), t: Y && Y.y === y ? Y.t : null }; this._ebQ(new Date(y, 0, 1), new Date(y + 1, 0, 1), "day").then((E) => { if (E && (E.rows || []).length) { this._lgEbY = { y, ts: Date.now(), t: this._ebSum(E, E.rows), from: E.first }; if (this._modal && this._modal.type === "lgposter") this._renderModal(); } }); }
     const T = this._lgEbY && this._lgEbY.t, since = T && this._lgEbY.from && new Date(this._lgEbY.from * 1000) > new Date(y, 0, 1, 1) ? ` seit ${new Date(this._lgEbY.from * 1000).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}` : "";
     const ebc = T && T.use > 1 ? [[`${num(T.gen, 0)} kWh`, `Solar erzeugt${since}`], [`${num((1 - T.net / T.use) * 100, 0)} %`, `Autarkie${since}`]] : [];
-    const cells = [...ebc, N.rooms && N.gas > 0 ? [`${num(N.gas, N.gas >= 100 ? 0 : 1)} ${unitOf(N.F)}`, `${N.F.short} gespart`] : null, N.rooms && N.min > 0 ? [`${num(N.min / 60, 0)} h`, "Heizpausen beim Lüften"] : null,
+    const cells = [...ebc, N.rooms && N.gas > 0 ? [`${num(N.gas, N.gas >= 100 ? 0 : 1)} ${unitOf(N.F)}`, `${N.F.short} gespart`] : null,
       N.n > 0 ? [`${num(N.n)} ×`, "Geräte-Läufe"] : null, N.own != null && !ebc.length ? [`${num(N.own, 0)} %`, "davon eigener Strom"] : null, N.sv > 0 ? [`${num(N.sv, 0)} €`, "durch eigenen Strom gespart"] : null].filter(Boolean).slice(0, 6);
     const inner = (k, x, yy, sz) => { const sv = this._gx(k, sz, { on: true, lvl: 90 }); return `<g transform="translate(${x} ${yy})">${sv.replace(/^<svg[^>]*>/, `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">`)}</g>`; };
     const cw = 360, chh = 112;

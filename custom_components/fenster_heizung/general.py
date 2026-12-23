@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
+from .kern.ziel_logic import wetter_gleitend
 from .const import DOMAIN, GITHUB_REPO, UPDATE_CACHE_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ DEFAULTS: dict[str, Any] = {
     "updates": True,
     "summer": {"mode": "auto", "temp": 18.0, "days": 3},
     "wxadj": {"on": False, "mild": 12.0, "down": 1.0, "frost": 0.0, "up": 1.0},
+    "kern": {"neu": False},  # Modul 1: neue Zielberechnung steuert (False = sie rechnet nur mit)
     "frost": {"watt": 2000, "price_on": False, "price": 40.0},  # Zusatzheizung bei Frost: Regeln für alle Heizer
     "pv": {"sensor": "", "sign": "export", "reserve": 200, "delay": 3, "minrun": 10,
            "soc_sensor": "", "soc_min": 80, "price": 32.0, "feed": 8.0,
@@ -86,7 +88,9 @@ def clean_general(raw: Any) -> dict[str, Any]:
     days = s.get("days")
     fr = raw.get("frost") if isinstance(raw.get("frost"), dict) else {}
     df = DEFAULTS["frost"]
+    kn = raw.get("kern") if isinstance(raw.get("kern"), dict) else {}
     return {
+        "kern": {"neu": kn.get("neu") is True},
         "frost": {
             "watt": int(_number(fr.get("watt"), 100, 20000, df["watt"])),
             "price_on": fr.get("price_on") is True,
@@ -244,7 +248,10 @@ class GeneralManager:
         self._store = SafeStore(hass, 1, f"{DOMAIN}_general")
         self.data: dict[str, Any] = clean_general({})
         self.summer = False
-        self.delta = 0.0
+        self.delta = 0.0      # gilt gerade
+        self.delta_alt = 0.0  # Rechnung bis 2027.1.1n5 (springt an den Grenzen)
+        self.delta_neu = 0.0  # gleitend, kern/ziel_logic.py
+        self._neu = False
         self._daily: dict[str, list[float]] = {}  # Tag -> [Summe, Anzahl]
         self._unsub: CALLBACK_TYPE | None = None
         self._upd: tuple[float, dict[str, Any]] | None = None
@@ -292,6 +299,16 @@ class GeneralManager:
                 continue
         return temp, bool(w is not None and w.state == "sunny")
 
+    def outdoor_rh(self) -> float | None:
+        """Luftfeuchte draußen aus dem Wetter-Dienst."""
+        wid = self._layout_wx().get("entity")
+        w = self.hass.states.get(wid) if wid else None
+        if w is None:
+            ids = self.hass.states.async_entity_ids("weather")
+            w = self.hass.states.get(ids[0]) if ids else None
+        v = w.attributes.get("humidity") if w is not None else None
+        return float(v) if isinstance(v, (int, float)) and 0 < v <= 100 else None
+
     def _mean(self, temp: float | None) -> float | None:
         days = self.data["summer"]["days"]
         today = dt_util.now().date()
@@ -316,10 +333,13 @@ class GeneralManager:
     async def async_recalc(self) -> None:
         temp, sunny = self.outdoor()
         summer = summer_state(self.data["summer"], self._mean(temp), self.summer)
-        delta = weather_delta(self.data["wxadj"], temp, sunny, self.delta)
-        if summer == self.summer and delta == self.delta:
+        self.delta_alt = weather_delta(self.data["wxadj"], temp, sunny, self.delta_alt)
+        self.delta_neu = wetter_gleitend(self.data["wxadj"], temp, sunny, self.delta_neu)
+        neu = self.data["kern"]["neu"]
+        delta = self.delta_neu if neu else self.delta_alt
+        if summer == self.summer and delta == self.delta and neu == self._neu:
             return
-        self.summer, self.delta = summer, delta
+        self.summer, self.delta, self._neu = summer, delta, neu
         from homeassistant.config_entries import ConfigEntryState  # noqa: PLC0415
 
         for entry in self.hass.config_entries.async_entries(DOMAIN):
@@ -335,9 +355,9 @@ class GeneralManager:
         why = None
         if self.delta:
             why = (
-                f"Frost, {temp:.1f} °C draußen" if self.delta > 0
+                f"{'Frost' if temp <= self.data['wxadj']['frost'] + 1 else 'kühl'}, {temp:.1f} °C draußen" if self.delta > 0
                 else f"{'Sonne' if sunny else 'mild'}, {temp:.1f} °C draußen"
-            )
+            ).replace(".", ",")
         return {"summer": self.summer, "delta": self.delta, "why": why, "outdoor": temp}
 
     def _data(self) -> dict[str, Any]:

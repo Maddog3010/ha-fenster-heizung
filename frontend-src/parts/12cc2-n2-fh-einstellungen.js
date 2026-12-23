@@ -2,8 +2,8 @@
      Ein Baustein für zwei Orte: Der Knopf „Einstellungen“ auf der Modulseite öffnet ihn als Blatt, Einstellungen › Module zeigt
      denselben Inhalt als Seite (_modal {type:"fh", s:<Bereich>, r:<Raum>}). Felder stehen einmal in FHX_F; daraus entstehen die
      Bereiche fürs Haus und die Raum-Ansicht. Alles sammelt sich im Entwurf _fhE und wird erst mit „Speichern“ übernommen.
-     Noch ohne neue Datenablage: „Fürs Haus“ gilt der häufigste Wert der Räume. Eine Änderung dort geht an alle Räume, die ihn bisher
-     hatten; Räume mit einem anderen Wert behalten ihn („weicht ab“). */
+     Haus-Werte liegen im Backend (raumregeln.py). Eine Änderung geht an alle Räume, die bisher dem Haus gefolgt sind; Räume mit einem
+     anderen Wert behalten ihn („weicht ab“). */
   static FHX_S = [
     ["Gilt für alle Räume", [["plan", "schedule", "Heizplan"], ["fen", "windowOpen", "Fenster"], ["anw", "people", "Anwesenheit"], ["wet", "weather", "Wetter & Sommer"], ["mel", "bell", "Meldungen"], ["kos", "euro", "Verbrauch & Kosten"]]],
     ["Einzeln", [["rau", "flat", "Räume"], ["ger", "plug", "Geräte"]]],
@@ -41,13 +41,13 @@
     rt_learn: { x: 1, t: "Fühler für die Aufheizzeit nutzen", art: "wahl", opt: [["on", "Ja"], ["off", "Nein"]], wenn: (d) => !!d.room_temp_sensor },
     rt_dew: { x: 1, t: "Fühler für Taupunkt und Schimmel nutzen", art: "wahl", opt: [["on", "Ja"], ["off", "Nein"]], wenn: (d) => !!d.room_temp_sensor },
     rt_heater: { x: 1, t: "Fühler für den Elektroheizer nutzen", art: "wahl", opt: [["on", "Ja"], ["off", "Nein"]], wenn: (d) => !!d.room_temp_sensor },
-    pr_mode: { x: 1, t: "Temperatur bei Anwesenheit gilt", art: "wahl", opt: [["min", "Mindestens"], ["exact", "Genau"]], wenn: (d) => d.pr_on === "on" },
-    pr_on_delay: { x: 1, t: "Belegt nach", art: "zahl", e: "Min.", min: 0, max: 60, step: 1, wenn: (d) => d.pr_on === "on" },
-    pr_off_delay: { x: 1, t: "Leer nach", art: "zahl", e: "Min.", min: 0, max: 240, step: 1, wenn: (d) => d.pr_on === "on" },
-    pr_idle: { x: 1, t: "Absenken, wenn länger leer", art: "zahl", e: "K", min: 0, max: 5, step: 0.5, h: "0 = aus.", wenn: (d) => d.pr_on === "on" },
-    pr_idle_after: { x: 1, t: "Absenken nach", art: "zahl", e: "Min.", min: 5, max: 480, step: 5, wenn: (d) => d.pr_on === "on" && +d.pr_idle > 0 },
-    pr_in_away: { x: 1, t: "Melder gilt auch bei Abwesenheit", art: "wahl", opt: [["off", "Nein"], ["on", "Ja"]], wenn: (d) => d.pr_on === "on" },
-    pr_turn_on: { x: 1, t: "Ausgeschaltetes Thermostat einschalten", art: "wahl", opt: [["off", "Nein"], ["on", "Ja"]], wenn: (d) => d.pr_on === "on" },
+    pr_mode: { s: "anw", x: 1, t: "Temperatur bei Anwesenheit gilt", art: "wahl", opt: [["min", "Mindestens"], ["exact", "Genau"]], wenn: (d) => d.pr_on === "on" },
+    pr_on_delay: { s: "anw", x: 1, t: "Belegt nach", art: "zahl", e: "Min.", min: 0, max: 60, step: 1, wenn: (d) => d.pr_on === "on" },
+    pr_off_delay: { s: "anw", x: 1, t: "Leer nach", art: "zahl", e: "Min.", min: 0, max: 240, step: 1, wenn: (d) => d.pr_on === "on" },
+    pr_idle: { s: "anw", x: 1, t: "Absenken, wenn länger leer", art: "zahl", e: "K", min: 0, max: 5, step: 0.5, h: "0 = aus.", wenn: (d) => d.pr_on === "on" },
+    pr_idle_after: { s: "anw", x: 1, t: "Absenken nach", art: "zahl", e: "Min.", min: 5, max: 480, step: 5, wenn: (d) => d.pr_on === "on" && +d.pr_idle > 0 },
+    pr_in_away: { s: "anw", x: 1, t: "Melder gilt auch bei Abwesenheit", art: "wahl", opt: [["off", "Nein"], ["on", "Ja"]], wenn: (d) => d.pr_on === "on" },
+    pr_turn_on: { s: "anw", x: 1, t: "Ausgeschaltetes Thermostat einschalten", art: "wahl", opt: [["off", "Nein"], ["on", "Ja"]], wenn: (d) => d.pr_on === "on" },
     outdoor_sensor: { x: 1, t: "Eigener Außenfühler", art: "ent", dom: ["sensor"], cls: "temperature", h: "Nur nötig, wenn die Fensterpause von der Außentemperatur abhängen soll." },
     heating_entity: { x: 1, t: "Sensor „Heizung aus“", art: "ent", dom: ["climate", "binary_sensor", "sensor", "switch", "input_boolean", "input_select", "select"], h: "Meldet er „aus“, wird der Raum nicht geregelt." },
     heating_off_states: { x: 1, t: "Diese Zustände bedeuten „aus“", art: "text", wenn: (d) => !!d.heating_entity, h: "Mit Komma getrennt, zum Beispiel off." },
@@ -70,10 +70,11 @@
     if (!this._admin() || (this._fhE && !neu)) return;
     const J = (x) => JSON.parse(JSON.stringify(x || {})), g = this._gen || {}, p = this._pres();
     const personen = Object.keys(this._hass.states).filter((e) => e.startsWith("person."));
-    const E = this._fhE = { R: null, fehler: "", G0: J({ summer: g.summer, wxadj: g.wxadj, valve: this._vcfg() }), P0: J({ temp: p.temp, auto: p.auto, persons: p.persons.length ? p.persons : personen, away_after: p.away_after, cal: p.cal || "", cal_pre: p.cal_pre, cal_kw: p.cal_kw || "" }), L0: { vh: this._labOn("vh"), vh_max: this._labV("vh_max") } };
+    const E = this._fhE = { R: null, H: {}, H0: {}, fehler: "", G0: J({ summer: g.summer, wxadj: g.wxadj, valve: this._vcfg(), kern: { neu: !!(g.kern && g.kern.neu) } }), P0: J({ temp: p.temp, auto: p.auto, persons: p.persons.length ? p.persons : personen, away_after: p.away_after, cal: p.cal || "", cal_pre: p.cal_pre, cal_kw: p.cal_kw || "" }), L0: { vh: this._labOn("vh"), vh_max: this._labV("vh_max") } };
     E.G = J(E.G0); E.P = J(E.P0); E.L = { ...E.L0 };
     const liste = this._collect(true);
-    Promise.all(liste.map((r) => this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: r.id }).then((x) => [r.id, r.name, (x && x.options) || {}]))).then((L) => {
+    const haus = this._hass.callWS({ type: "fenster_heizung/raumregeln_get" }).then((x) => (x && x.werte) || {});
+    Promise.all([haus, ...liste.map((r) => this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: r.id }).then((x) => [r.id, r.name, (x && x.options) || {}]))]).then(([W, ...L]) => {
       if (this._fhE !== E) return;
       E.R = {};
       for (const [id, name, o] of L) {
@@ -82,7 +83,9 @@
         for (const k of ["block_from", "block_to"]) d[k] = String(d[k] || "").slice(0, 5);
         E.R[id] = { name, o: d, d: J(d) };
       }
-      this._fhxNeu();
+      E.H0 = { weather_adj: "on" };
+      Object.keys(this.constructor.FHX_F).filter((k) => this.constructor.FHX_F[k].s && !this.constructor.FHX_F[k].nurRaum).forEach((k) => { const v = W[k]; E.H0[k] = v === null || v === undefined ? this.constructor.FHX_STD[k] ?? "" : ["block_from", "block_to"].includes(k) ? String(v).slice(0, 5) : v; });
+      E.H = J(E.H0); this._fhxNeu();
     }).catch((e) => { if (this._fhE === E) { E.fehler = (e && e.message) || "Die Räume konnten nicht geladen werden."; this._fhxNeu(); } });
   }
   _fhxNeu() { if (this._modal && this._modal.type === "fh") this._renderModal(); }
@@ -101,11 +104,7 @@
     const N = [["", "Nein, es misst selbst"], ["ext", "Messwert senden"], ["comp", "Ausgleichen"], ["off", "Aus bei Ziel"]], w = d ? this._fhxRegel(d) : "", nm = { ext: "senden", comp: "ausgleichen", off: "aus bei Ziel" };
     return N.some((x) => x[0] === w) ? N : [...N, [w, w.split("+").map((x) => nm[x]).join(" und ").replace(/^./, (c) => c.toUpperCase())]];
   }
-  _fhxHaus(k, alt) {
-    const R = Object.values((this._fhE && this._fhE.R) || {}), Z = new Map(); if (!R.length) return this.constructor.FHX_STD[k] ?? "";
-    R.forEach((x) => { const w = JSON.stringify(this._fhxWert(alt ? x.o : x.d, k)); Z.set(w, (Z.get(w) || 0) + 1); });
-    return JSON.parse([...Z].sort((a, b) => b[1] - a[1])[0][0]);
-  }
+  _fhxHaus(k) { const E = this._fhE; return E && k in E.H ? E.H[k] : this.constructor.FHX_STD[k] ?? ""; }
   _fhxAnders(k) { const h = JSON.stringify(this._fhxHaus(k)); return Object.entries(this._fhE.R || {}).filter(([, x]) => JSON.stringify(this._fhxWert(x.d, k)) !== h); }
   _fhxAbw(x) { return Object.entries(this.constructor.FHX_F).filter(([k, F]) => F.s && (!F.wenn || F.wenn(x.d)) && JSON.stringify(this._fhxWert(x.d, k)) !== JSON.stringify(this._fhxHaus(k))).map(([k]) => k); }
   _fhxSetz(d, k, v) {
@@ -114,9 +113,10 @@
     if (k === "pr_entity") d.pr_on = v ? "on" : "off";   /* Melder gewählt = wird genutzt */
   }
   _fhxGeaendert() {
-    const E = this._fhE, out = { R: {}, G: {}, P: {}, L: {} }; if (!E) return out;
+    const E = this._fhE, out = { H: {}, R: {}, G: {}, P: {}, L: {} }; if (!E) return out;
     const J = JSON.stringify;
     for (const [id, x] of Object.entries(E.R || {})) for (const k of Object.keys(x.d)) if (J(x.d[k]) !== J(x.o[k])) (out.R[id] = out.R[id] || {})[k] = x.d[k];
+    for (const k of Object.keys(E.H)) if (J(E.H[k]) !== J(E.H0[k])) out.H[k] = E.H[k];
     for (const k of Object.keys(E.G)) if (J(E.G[k]) !== J(E.G0[k])) out.G[k] = E.G[k];
     for (const k of Object.keys(E.P)) if (J(E.P[k]) !== J(E.P0[k])) out.P[k] = E.P[k];
     for (const k of Object.keys(E.L)) if (E.L[k] !== E.L0[k]) out.L[k] = E.L[k];
@@ -124,7 +124,7 @@
   }
   _fhxN() {
     if (!this._fhE) return 0;
-    const A = this._fhxGeaendert(), je = new Set(); Object.values(A.R).forEach((x) => Object.keys(x).forEach((k) => je.add(k.startsWith("rt_") && ["rt_ext", "rt_comp", "rt_off"].includes(k) ? "rt_regel" : k === "pr_on" ? "pr_entity" : k)));
+    const A = this._fhxGeaendert(), je = new Set(Object.keys(A.H)); Object.values(A.R).forEach((x) => Object.keys(x).forEach((k) => je.add(k.startsWith("rt_") && ["rt_ext", "rt_comp", "rt_off"].includes(k) ? "rt_regel" : k === "pr_on" ? "pr_entity" : k)));
     return je.size + Object.keys(A.G).length + Object.keys(A.P).length + Object.keys(A.L).length + this._fhxSatzN();
   }
   _fhxVerwerfen() { this._fhE = null; if (this._n2Sa && this._n2Sa.eb) this._n2Sa = null; }
@@ -158,9 +158,9 @@
     return v || (F.art === "zeit" ? "keine" : "leer");
   }
   /* Felder eines Bereichs fürs ganze Haus */
-  _fhxHausFelder(s) {
-    const xp = this._stMode() === "experte", ref = {}, F = this.constructor.FHX_F; let weg = 0;
-    Object.keys(F).forEach((k) => { ref[k] = this._fhxHaus(k); });
+  _fhxHausFelder(s, dazu = {}) {
+    const xp = this._stMode() === "experte", ref = { ...dazu }, F = this.constructor.FHX_F; let weg = 0;
+    Object.keys(F).forEach((k) => { if (!(k in dazu)) ref[k] = this._fhxHaus(k); });
     const h = Object.entries(F).filter(([, f]) => f.s === s && !f.nurRaum && (!f.wenn || f.wenn(ref))).map(([k, f]) => {
       const an = this._fhxAnders(k); if (f.x && !xp) { weg++; return ""; }
       return this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, ref[k])) + (an.length ? `<div class="fhxa"><span>${an.length === 1 ? `${esc(an[0][1].name)} weicht ab` : `${an.length} Räume weichen ab`}: ${an.slice(0, 3).map(([, x]) => `${an.length > 1 ? esc(x.name) + " " : ""}${esc(this._fhxText(k, this._fhxWert(x.d, k), x.d))}`).join(", ")}${an.length > 3 ? " …" : ""}</span><button class="lnk" data-act="fhxgleich" data-k="${k}">Angleichen</button></div>` : "");
@@ -171,7 +171,7 @@
 
   /* ---- Bereiche */
   _fhxB_plan() {
-    const S = this._fhxSaetze(), B = S.b, E = this._fhE, adm = `<div class="fhxg">${this._fhxZeile("Räume rechtzeitig vorheizen", "Jeder Raum beginnt so viel früher, wie er zum Aufheizen braucht.", this._fhxSw(E.L.vh, "fhxl", "vh", "Räume rechtzeitig vorheizen"), "eng")}${E.L.vh ? this._fhxZeile("Höchstens so früh", "", `<span class="onum"><input type="number" data-f="fhxl" data-k="vh_max" min="15" max="180" step="15" value="${E.L.vh_max}" aria-label="Höchstens so früh"><i>Min.</i></span>`) : ""}${this._koVorheizen(this._collect(true), E.L.vh, E.L.vh_max)}</div>`;
+    const S = this._fhxSaetze(), B = S.b, E = this._fhE, adm = `<div class="fhxg">${this._fhxZeile("Räume rechtzeitig vorheizen", "Jeder Raum beginnt so viel früher, wie er zum Aufheizen braucht.", this._fhxSw(E.L.vh, "fhxl", "vh", "Räume rechtzeitig vorheizen"), "eng")}${E.L.vh ? this._fhxZeile("Höchstens so früh", "", `<span class="onum"><input type="number" data-f="fhxl" data-k="vh_max" min="15" max="180" step="15" value="${E.L.vh_max}" aria-label="Höchstens so früh"><i>Min.</i></span>`) : ""}${this._koVorheizen(this._collect(true), E.L.vh, E.G.kern.neu)}</div>`;
     const wp = (id, n, u) => `<button class="sxrow" data-act="fhxplan" data-id="${esc(id)}"><span class="sxt"><b>${esc(n)}</b><small>${u}</small></span><span class="sxg">${ic("chev", 16)}</span></button>`;
     const liste = this._collect(true).map((r) => { const s = this._rkState(r), n = s.pts.length; return wp(r.id, r.name, n ? (r.planOn === false ? "Heizplan ausgeschaltet" : "Wochenplan ansehen und ändern") : "noch kein Heizplan"); }).join("");
     if (S.leer || !B) return `${S.leer ? "" : `<div class="n2leer">Der Heizplan wird geladen …</div>`}${adm}<h4>Wochenplan je Raum</h4><div class="fhxg sxl">${liste}</div>`;
@@ -183,13 +183,14 @@
   }
   _fhxB_fen() { const x = this._fhxHausFelder("fen"); return `<div class="fhxg">${x.h}</div>${this._fhxMehr(x.weg)}`; }
   _fhxB_anw() {
-    const P = this._fhE.P, st = this._hass.states, xp = this._stMode() === "experte" || !!P.cal, per = Object.keys(st).filter((e) => e.startsWith("person."));
+    const E = this._fhE, P = E.P, st = this._hass.states, xp = this._stMode() === "experte" || !!P.cal, per = Object.keys(st).filter((e) => e.startsWith("person."));
     const n = (k, e, lo, hi, s, l) => `<span class="onum"><input type="number" inputmode="decimal" data-f="fhxp" data-k="${k}" value="${P[k]}" min="${lo}" max="${hi}" step="${s}" aria-label="${l}"><i>${e}</i></span>`;
     return `<div class="fhxg">${this._fhxZeile("Temperatur, wenn niemand da ist", "Gilt bei „Abwesend“ und „Urlaub“ in allen Räumen.", n("temp", "°C", 5, 25, 0.5, "Temperatur, wenn niemand da ist"))}
       ${P.cal ? "" : this._fhxZeile("Abwesend, wenn alle unterwegs sind", "", this._fhxSw(P.auto, "fhxp", "auto", "Abwesend, wenn alle unterwegs sind"), "eng")}
       ${P.auto && !P.cal ? `${this._fhxZeile("Nach", "", n("away_after", "Min.", 15, 120, 15, "Abwesend nach"))}<div class="of"><div class="ol"><b>Diese Personen zählen</b></div><div class="fhxch">${per.map((e) => `<button class="fhxc1${P.persons.includes(e) ? " on" : ""}" role="checkbox" aria-checked="${P.persons.includes(e)}" data-act="fhxper" data-e="${esc(e)}">${P.persons.includes(e) ? "✓ " : ""}${esc(this._wzName(e))}</button>`).join("") || `<span class="mut sm">Noch keine Personen in Home Assistant.</span>`}</div></div>` : ""}
       ${xp ? `${this._fhxZeile("Belegung nach Kalender", "Zum Beispiel für ein Ferienhaus: Während eines Termins gilt „Zu Hause“, sonst „Abwesend“.", `<select class="osel" data-f="fhxp" data-k="cal" aria-label="Kalender"><option value="">kein Kalender</option>${[...new Set([...Object.keys(st).filter((e) => e.startsWith("calendar.")).sort(), ...(P.cal ? [P.cal] : [])])].map((e) => `<option value="${esc(e)}" ${P.cal === e ? "selected" : ""}>${esc(this._wzName(e))}</option>`).join("")}</select>`)}
       ${P.cal ? `${this._fhxZeile("Vorheizen vor Terminbeginn", "", n("cal_pre", "Min.", 0, 720, 30, "Vorheizen vor Terminbeginn"))}${this._fhxZeile("Nur Termine mit", "Leer = jeder Termin zählt. Mehrere Wörter mit Komma.", `<input class="otxt" type="text" maxlength="60" data-f="fhxp" data-k="cal_kw" value="${esc(P.cal_kw)}" aria-label="Stichwort">`)}` : ""}` : ""}</div>
+      ${this._stMode() === "experte" && E.R && Object.values(E.R).some((x) => x.d.pr_on === "on") ? `<h4>Präsenzmelder in den Räumen</h4><div class="fhxg">${this._fhxHausFelder("anw", { pr_on: "on" }).h}</div>` : ""}
       <div class="fhxg sxl"><button class="sxrow" data-act="fhxurlaub"><span class="sxi">${ic("suitcase", 20)}</span><span class="sxt"><b>Urlaub planen</b><small>Von, bis und Vorheizen am Rückkehrtag</small></span><span class="sxg">${ic("chev", 16)}</span></button>
       <button class="sxrow" data-act="ortopen"><span class="sxi">${ic("pin", 20)}</span><span class="sxt"><b>Personen &amp; Standort</b><small>gehört zum ganzen Haus</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>${xp ? "" : this._fhxMehr(1)}`;
   }
@@ -232,7 +233,14 @@
     const L = this._lfDevs(), V = this._fhE.G.valve || {}, lf = this._labFields("fh");
     return `<div class="fhxg sxl">${this._ehGeraeteRow()}<button class="sxrow" data-act="lfxset"><span class="sxi">${ic("fan", 20)}</span><span class="sxt"><b>Luftentfeuchter</b><small>${L.length === 1 ? `${esc(L[0].name)} · ein über ${num(L[0].hi, 0)} %, aus bei ${num(L[0].lo, 0)} %` : L.length ? `${L.length} Geräte: ${esc(L.map((x) => x.name).join(", "))}` : "Mobile Entfeuchter einbinden und nach Raumfeuchte regeln"}</small></span><em class="sxc ${L.length ? "ok" : ""}">${L.length ? "Eingerichtet" : "Neu"}</em><span class="sxg">${ic("chev", 16)}</span></button>
       <button class="sxrow" data-act="diag"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>Ventile und Batterien prüfen</b><small>Zustand aller Thermostate und Kontakte, wer Meldungen bekommt</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>
-      <div class="fhxg">${this._fhxZeile("Batterie schwach ab", "", `<span class="onum"><input type="number" data-f="fhxv" data-k="warn" value="${V.warn}" min="5" max="50" step="5" aria-label="Batterie schwach ab"><i>%</i></span>`)}</div>${lf ? `<h4>Labs</h4><div class="fhxg">${lf}</div>` : ""}`;
+      <div class="fhxg">${this._fhxZeile("Batterie schwach ab", "", `<span class="onum"><input type="number" data-f="fhxv" data-k="warn" value="${V.warn}" min="5" max="50" step="5" aria-label="Batterie schwach ab"><i>%</i></span>`)}</div>${this._fhxRechnung()}${lf ? `<h4>Labs</h4><div class="fhxg">${lf}</div>` : ""}`;
+  }
+  /* Zielberechnung: die neue läuft mit, gesteuert wird nach ihr erst nach dem Einschalten */
+  _fhxRechnung() {
+    const an = this._fhE.G.kern.neu, W = this._fhwLade() || {}, g = (v) => (v == null ? "–" : `${num(v, 1).replace(",0", "")} °C`), m = (v) => (v == null ? "–" : v < 1 ? "keiner" : `${v} Min.`);
+    const Z = this._collect(true).map((r) => ({ r, k: (W[r.id] || {}).kern })).filter((x) => x.k && x.k.vergleich), n = Z.filter((x) => x.k.vergleich.alt !== x.k.vergleich.neu || (x.k.vorlauf || {}).alt !== (x.k.vorlauf || {}).neu).length;
+    return `<h4>Zielberechnung</h4><div class="fhxg">${this._fhxZeile("Neue Berechnung steuert", "Das Wetter wirkt gleitend statt sprunghaft, die Automatik verschiebt höchstens 2 °C, und Vorheizen rechnet mit dem ganzen Temperatursprung, bis zu 3 Stunden vorher.", this._fhxSw(an, "fhxkern", "neu", "Neue Berechnung steuert"), "eng")}
+      ${Z.length ? `<div class="fhxv"><div class="k"><span>Jetzt</span><b>bisher</b><b>neu</b></div>${Z.map((x) => `<div><span>${esc(x.r.name)}<small>Ziel</small></span><b>${g(x.k.vergleich.alt)}</b><b${x.k.vergleich.alt !== x.k.vergleich.neu ? ` class="an"` : ""}>${g(x.k.vergleich.neu)}</b></div>${x.k.vorlauf && (x.k.vorlauf.alt != null || x.k.vorlauf.neu != null) ? `<div class="u"><span><small>Vorlauf</small></span><b>${m(x.k.vorlauf.alt)}</b><b${x.k.vorlauf.alt !== x.k.vorlauf.neu ? ` class="an"` : ""}>${m(x.k.vorlauf.neu)}</b></div>` : ""}`).join("")}</div><p class="mut sm">${n ? `Gerade ${n === 1 ? "ein Raum anders" : `${n} Räume anders`}.` : "Gerade kommen beide auf dasselbe."} ${an ? "" : "Ausgeschaltet rechnet die neue nur mit."}</p>` : ""}</div>`;
   }
   _fhxB_ans() {
     const my = this._my(), all = this._collect(true), ids = all.map((r) => r.id), ord = my.order.length ? [...my.order.filter((i) => ids.includes(i)), ...ids.filter((i) => !my.order.includes(i))] : ids, N = Object.fromEntries(all.map((r) => [r.id, r.name]));
@@ -294,6 +302,7 @@
     else if (a === "fhxp") E.P[k] = !E.P[k];
     else if (a === "fhxper") { const e = b.dataset.e; E.P.persons = E.P.persons.includes(e) ? E.P.persons.filter((x) => x !== e) : [...E.P.persons, e]; }
     else if (a === "fhxsum") E.G.summer = { ...E.G.summer, [k]: k === "days" ? +b.dataset.v : b.dataset.v };
+    else if (a === "fhxkern") E.G.kern = { neu: !E.G.kern.neu };
     else if (a === "fhxwx") E.G.wxadj = { ...E.G.wxadj, on: !(E.G.wxadj || {}).on };
     else if (a === "fhxplan") { weg(); this._openPlan(id); return; }
     else if (a === "fhxurlaub") { weg(); this._act("vac", b); return; }
@@ -308,7 +317,7 @@
   _fhxNimm(k, r, v) {
     const E = this._fhE; if (!E || !E.R) return;
     if (r) this._fhxSetz(E.R[r].d, k, v);
-    else { const h = JSON.stringify(this._fhxHaus(k)); Object.values(E.R).filter((x) => JSON.stringify(this._fhxWert(x.d, k)) === h).forEach((x) => this._fhxSetz(x.d, k, Array.isArray(v) ? [...v] : v)); }
+    else { const h = JSON.stringify(this._fhxHaus(k)); Object.values(E.R).filter((x) => JSON.stringify(this._fhxWert(x.d, k)) === h).forEach((x) => this._fhxSetz(x.d, k, Array.isArray(v) ? [...v] : v)); E.H[k] = v; }
     this._renderModal();
   }
   _fhxZahl(t, F) {
@@ -335,12 +344,14 @@
     return true;
   }
   async _fhxSchreib(A) {
+    if (Object.keys(A.H).length) await this._hass.callWS({ type: "fenster_heizung/raumregeln_set", werte: A.H });
     if (Object.keys(A.G).length) { const x = await this._hass.callWS({ type: "fenster_heizung/set_general", general: { ...this._gen, ...A.G } }); if (x && x.general) { this._gen = { ...this._gen, ...x.general }; this._st = x.status || null; } }
     if (Object.keys(A.P).length) this._cfg.presence = await this._hass.callWS({ type: "fenster_heizung/set_presence", presence: { ...A.P, keep_mode: true } });
     if (Object.keys(A.L).length) { const c = this._labCfg(), on = "vh" in A.L ? (A.L.vh ? [...new Set([...c.on, "vh"])] : c.on.filter((x) => x !== "vh")) : c.on; this._labSet({ on, cfg: "vh_max" in A.L ? { ...c.cfg, vh_max: A.L.vh_max } : c.cfg }); }
     for (const [id, p] of Object.entries(A.R)) {   /* nur die geänderten Felder auf den aktuellen Stand setzen: Änderungen von anderswo bleiben */
       const f = await this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: id });
-      await this._hass.callWS({ type: "fenster_heizung/set_options", entry_id: id, options: { ...((f && f.options) || {}), ...p } });
+      const o = (f && f.options) || {}, g = (v) => (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length) ? "" : JSON.stringify(v));
+      if (Object.keys(p).some((k) => g(o[k]) !== g(p[k]))) await this._hass.callWS({ type: "fenster_heizung/set_options", entry_id: id, options: { ...o, ...p } });   /* folgt der Raum dem Haus, hat er den Wert schon */
     }
   }
   async _fhxSpeichern() {
@@ -349,8 +360,9 @@
     if (leer) { m.s = "rau"; m.r = leer[0]; m.fehlt = true; this._renderModal(); this._toast(`${leer[1].name} braucht mindestens ein Fenster und ein Thermostat`); return; }
     const halb = Object.entries(E.R || {}).find(([, x]) => !x.d.block_from !== !x.d.block_to);
     if (halb) { this._toast(`Sperrzeit in ${halb[1].name}: bitte Beginn und Ende angeben`); return; }
-    const A = this._fhxGeaendert(), Z = { R: {}, G: {}, P: {}, L: {} }, S = this._n2Sa;
+    const A = this._fhxGeaendert(), Z = { H: {}, R: {}, G: {}, P: {}, L: {} }, S = this._n2Sa;
     for (const [id, p] of Object.entries(A.R)) { Z.R[id] = {}; Object.keys(p).forEach((k) => { Z.R[id][k] = E.R[id].o[k] === undefined ? null : E.R[id].o[k]; }); }
+    Object.keys(A.H).forEach((k) => { Z.H[k] = E.H0[k]; Object.entries(E.R).forEach(([id, x]) => { (Z.R[id] = Z.R[id] || {})[k] = x.o[k] === undefined ? null : x.o[k]; }); });   /* Rückgängig stellt jeden Raum auf seinen eigenen alten Wert */
     Object.keys(A.G).forEach((k) => { Z.G[k] = E.G0[k]; }); Object.keys(A.P).forEach((k) => { Z.P[k] = E.P0[k]; }); Object.keys(A.L).forEach((k) => { Z.L[k] = E.L0[k]; });
     E.busy = true; this._renderModal(); let satz = null;
     try {
@@ -365,6 +377,7 @@
   }
   /* Fehler mitten im Speichern: Der Entwurf bleibt, nur der Ausgangsstand wird neu geholt – so zählt nur noch, was fehlt */
   _fhxVerwerfenTeil(E) {
+    this._hass.callWS({ type: "fenster_heizung/raumregeln_get" }).then((x) => { const W = (x && x.werte) || {}; Object.keys(E.H0).forEach((k) => { if (W[k] !== undefined && W[k] !== null) E.H0[k] = ["block_from", "block_to"].includes(k) ? String(W[k]).slice(0, 5) : W[k]; }); this._fhxNeu(); }).catch(() => {});
     Promise.all(Object.keys(E.R || {}).map((id) => this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: id }).then((x) => { const o = (x && x.options) || {}; Object.keys(E.R[id].o).forEach((k) => { if (o[k] !== undefined && o[k] !== null) E.R[id].o[k] = ["block_from", "block_to"].includes(k) ? String(o[k]).slice(0, 5) : o[k]; }); }))).then(() => this._fhxNeu()).catch(() => {});
   }
   _fhxFrisch() {

@@ -46,7 +46,7 @@ def _anpassen(pg, modul):
     pg.wait_for_timeout(300)
 
 
-@pytest.mark.parametrize("modul", ["st", "fh", "ww", "en", "gs"])
+@pytest.mark.parametrize("modul", ["st", "ww", "en", "gs"])
 def test_fertig_sichtbar_und_beendet_anpassen(handy, modul):
     _anpassen(handy, modul)
     k = handy.locator(".n2edf [data-act=done]")

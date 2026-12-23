@@ -23,22 +23,12 @@ from .backup import SafeStore
 from .kern import raetsel_ketten as RK
 from .eingabe import EingabeFehler
 from .const import (
-    BLOCK_IDS,
     CONF_BLOCK_FROM,
     BACKUP_FORMAT,
     CONF_BLOCK_TO,
-    CONF_ENERGY_PER_UNIT,
-    CONF_FUEL,
-    CONF_GAS_KWH_PER_M3,
-    CONF_NOTIFY_SERVICE,
-    DEFAULT_FUEL,
     DOMAIN,
     GROUP_ICON_IDS,
-    HERO_MODES,
-    HERO_SLOTS,
     MAX_GROUPS,
-    MAX_HERO_CHARS,
-    MAX_HERO_PHOTOS,
     MAX_PHOTO_CHARS,
     MAX_PHOTOS,
     PLAN_MODES,
@@ -63,10 +53,6 @@ _MP_DEV = re.compile(r"^[a-z0-9]{1,16}$")
 def clean_layout(raw: Any) -> dict[str, Any]:
     """Anordnung und Symbole prüfen, unbekannte Werte verwerfen."""
     raw = raw if isinstance(raw, dict) else {}
-    blocks: list[str] = []
-    for b in raw.get("blocks") or []:
-        if b in BLOCK_IDS and b not in blocks:
-            blocks.append(b)
     rooms: list[str] = []
     for r in raw.get("rooms") or []:
         if isinstance(r, str) and r not in rooms:
@@ -101,7 +87,7 @@ def clean_layout(raw: Any) -> dict[str, Any]:
                 "rooms": members,
             }
         )
-    out: dict[str, Any] = {"blocks": blocks, "rooms": rooms, "icons": icons, "groups": groups, "mess": clean_mess(raw.get("mess"))}
+    out: dict[str, Any] = {"rooms": rooms, "icons": icons, "groups": groups, "mess": clean_mess(raw.get("mess"))}
     out.update(_clean_look(raw))
     return out
 
@@ -186,23 +172,9 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
                 photos[str(k)[:64]] = v
     if photos:
         out["photos"] = photos
-    hero = raw.get("hero")
-    if isinstance(hero, dict):
-        mode = hero.get("mode") if hero.get("mode") in HERO_MODES else "standard"
-        own: dict[str, str] = {}
-        if isinstance(hero.get("own"), dict):
-            for k, v in hero["own"].items():
-                if len(own) >= MAX_HERO_PHOTOS:
-                    break
-                if k in HERO_SLOTS and isinstance(v, str) and len(v) <= MAX_HERO_CHARS and _PHOTO.match(v):
-                    own[k] = v
-        if mode != "standard" or own:
-            out["hero"] = {"mode": mode, "own": own}
     wx = raw.get("wx")
     if isinstance(wx, dict):
         clean: dict[str, Any] = {}
-        if isinstance(wx.get("on"), bool):
-            clean["on"] = wx["on"]
         ent = wx.get("entity")
         if isinstance(ent, str) and re.match(r"^weather\.[a-z0-9_]+$", ent):
             clean["entity"] = ent
@@ -220,7 +192,7 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
         sc = {k: store[k] for k in ("icon", "tab") if isinstance(store.get(k), bool)}
         if sc:
             out["store"] = sc
-    # Modul 1 · Raumkarte 2.0: Raumtyp je Raum und Darstellung (wie bisher, Bewegung)
+    # Modul 1 · Raumkarte 2.0: Raumtyp je Raum und Bewegung
     rtype = raw.get("rtype")
     if isinstance(rtype, dict):
         rt = {str(k)[:64]: v for k, v in list(rtype.items())[:60] if v in RK_TYPES}
@@ -229,8 +201,6 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
     rk = raw.get("rk")
     if isinstance(rk, dict):
         rc: dict[str, Any] = {}
-        if isinstance(rk.get("old"), bool):
-            rc["old"] = rk["old"]
         if rk.get("anim") in ("aus", "dezent", "voll"):
             rc["anim"] = rk["anim"]
         if rk.get("tanim") in ("aus", "dezent", "voll"):
@@ -242,11 +212,6 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
         gc = {str(k)[:32]: v[:64] for k, v in list(gmap.items())[:120] if isinstance(v, str) and v}
         if gc:
             out["gmap"] = gc
-    short = raw.get("short")  # Modul 1: Kurznamen der Räume in der Haus-Szene
-    if isinstance(short, dict):
-        sc = {str(k)[:64]: v.strip()[:12] for k, v in list(short.items())[:60] if isinstance(v, str) and v.strip()}
-        if sc:
-            out["short"] = sc
     m3 = raw.get("m3")  # Modul 3: neue Optik (Kacheln/Energiefluss wie bisher, Szene, Werte, Auto)
     if isinstance(m3, dict):
         mc = {k: m3[k] for k in ("old", "flow", "scene", "tags", "car") if isinstance(m3.get(k), bool)}
@@ -286,11 +251,6 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             xc["sky"] = hsx["sky"]
         if xc:
             out["hsx"] = xc
-    hs = raw.get("hs")  # Modul 1: Haus-Szene in der Kopfkarte
-    if isinstance(hs, dict):
-        hc = {k: hs[k] for k in ("off", "wx") if isinstance(hs.get(k), bool)}
-        if hc:
-            out["hs"] = hc
     mu = raw.get("mu")
     if isinstance(mu, dict):
         mc: dict[str, Any] = {}
@@ -1094,13 +1054,6 @@ def _current_options(entry) -> dict[str, Any]:
     """Aktuelle Einstellungen eines Raums (Daten und Optionen zusammengeführt)."""
     cur = {**entry.data, **entry.options}
     cur.pop("name", None)
-    if not cur.get(CONF_ENERGY_PER_UNIT) and cur.get(CONF_GAS_KWH_PER_M3):
-        if cur.get(CONF_FUEL, DEFAULT_FUEL) == DEFAULT_FUEL:
-            cur[CONF_ENERGY_PER_UNIT] = cur[CONF_GAS_KWH_PER_M3]  # Wert aus Version 2.3 und älter
-    cur.pop(CONF_GAS_KWH_PER_M3, None)
-    raw = cur.get(CONF_NOTIFY_SERVICE)
-    if isinstance(raw, str):
-        cur[CONF_NOTIFY_SERVICE] = [x for x in re.split(r"[,;\s]+", raw) if x]
     for key in (CONF_BLOCK_FROM, CONF_BLOCK_TO, "htr_from", "htr_to", "htr_frost_from", "htr_frost_to"):
         if isinstance(cur.get(key), str) and len(cur[key]) >= 5:
             cur[key] = cur[key][:5]
@@ -1157,6 +1110,34 @@ async def ws_set_options(hass: HomeAssistant, connection, msg: dict) -> None:
     # Speichern lädt den Raum über den Update-Listener neu
     hass.config_entries.async_update_entry(entry, options=cleaned)
     connection.send_result(msg["id"], {"options": _current_options(entry)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raumregeln_get"})
+@websocket_api.async_response
+async def ws_raumregeln_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Regeln fürs ganze Haus (Modul 1)."""
+    r = hass.data.get(DOMAIN, {}).get("raumregeln")
+    if r is None:
+        connection.send_error(msg["id"], "not_ready", "Noch nicht bereit")
+        return
+    connection.send_result(msg["id"], {"werte": r.werte})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/raumregeln_set", vol.Required("werte"): dict})
+@websocket_api.async_response
+async def ws_raumregeln_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Haus-Werte ändern: Räume ohne eigene Abweichung ziehen mit."""
+    r = hass.data.get(DOMAIN, {}).get("raumregeln")
+    if r is None:
+        connection.send_error(msg["id"], "not_ready", "Noch nicht bereit")
+        return
+    _who(connection)
+    try:
+        connection.send_result(msg["id"], {"werte": await r.async_setzen(msg["werte"])})
+    except ValueError as err:
+        connection.send_error(msg["id"], _eingabe_code(err), str(err))
 
 
 # ---- Elektroheizer 2.0 (Modul 1): Geräteliste --------------------------------------------------------------
@@ -3605,7 +3586,7 @@ async def ws_mx_tb(hass: HomeAssistant, connection, msg: dict) -> None:
 
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
-        ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
+        ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,

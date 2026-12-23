@@ -148,6 +148,12 @@
       "minutes_total": {
         "name": "Heating paused in total"
       },
+      "waerme_heute": {
+        "name": "Heat today"
+      },
+      "puenktlich": {
+        "name": "Warm on time"
+      },
       "plan_target": {
         "name": "Heating plan target temperature"
       },

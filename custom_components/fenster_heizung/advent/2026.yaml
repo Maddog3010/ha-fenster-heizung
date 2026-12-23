@@ -22,7 +22,7 @@ tuerchen:
     icon: "🔥"
     titel: "Dein Heiz-Start in den Dezember"
     daten: heiz_monat
-    mit_daten: "Diesen Monat hat die Fenster-Pause schon {min} Minuten Heizen eingespart – rund {kwh} kWh Wärme."
+    mit_daten: "Diesen Monat hat die Fenster-Pause schon rund {kwh} kWh Wärme gespart."
     text: "Jede Minute, in der bei offenem Fenster nicht geheizt wird, spart Wärme. Modul 1 zählt das für jeden Raum mit."
     modul: fh
   - tag: 4
@@ -144,8 +144,8 @@ tuerchen:
     icon: "📊"
     titel: "Dein Dezember bisher"
     daten: heiz_monat
-    mit_daten: "Seit dem 1. Dezember: {min} Minuten Heizpause bei offenem Fenster und rund {kwh} kWh Wärme gespart."
-    text: "Modul 1 zählt für jeden Raum, wie lange bei offenem Fenster nicht geheizt wurde – schau dir deinen Dezember an."
+    mit_daten: "Seit dem 1. Dezember: rund {kwh} kWh Wärme gespart, weil bei offenem Fenster nicht geheizt wurde."
+    text: "Modul 1 schätzt für jeden Raum, wie viel Wärme er bekommt und was das Lüften spart. Schau dir deinen Dezember an."
     modul: fh
   - tag: 23
     typ: funktion

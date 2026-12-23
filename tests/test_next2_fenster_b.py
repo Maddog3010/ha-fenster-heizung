@@ -21,8 +21,8 @@ MOCK = """() => {
     const add = (id, s, a) => { st(id, s, a); E[id] = { entity_id: id, platform: 'fenster_heizung', device_id: 'dev_' + k }; };
     st('binary_sensor.fenster_' + k, win, { device_class: 'window', friendly_name: 'Fenster ' + n });
     st('climate.' + k, 'heat', { current_temperature: cur, temperature: ziel, hvac_action: cur < ziel - 0.3 ? 'heating' : 'idle', friendly_name: 'Thermostat ' + n });
-    add('sensor.modus_' + k, mode, { thermostate: { ['climate.' + k]: ziel }, fenster: ['binary_sensor.fenster_' + k], grund: mode === 'heizung_pausiert' ? ['Fenster seit 25 Min. offen'] : [], entry_id: 'e_' + k });
-    [['day', 1], ['month', 18], ['year', 140], ['total', 210]].forEach(([z, f]) => add(`sensor.pause_${k}_${z}`, min * f, { zeitraum: z, brennstoff: 'erdgas', gespart_menge: gas * f, gespartes_gas_kwh: gas * f * 10, menge_pro_kwh: 0.1, pausen_heute: 2, verlauf: {} }));
+    add('sensor.modus_' + k, mode, { thermostate: { ['climate.' + k]: ziel }, fenster: ['binary_sensor.fenster_' + k], grund: mode === 'heizung_pausiert' ? ['Fenster seit 25 Min. offen'] : [], entry_id: 'e_' + k,
+      ersparnis: { ...Object.fromEntries([['day', 1], ['month', 18], ['year', 140], ['total', 210]].map(([z, f]) => [z, [gas * f, gas * f * 10]])), brennstoff: 'erdgas', menge_pro_kwh: 0.1, pausen: 2, kw: 0.6, neu_ab: '2026-12-19' } });
   });
   window.__states = S; const h = window.__mkHass(S); h.entities = E; h.devices = D; el.hass = h;
   el._out = () => ({ t: 6.5, rh: 80, w: 'cloudy' });

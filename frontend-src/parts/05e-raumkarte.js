@@ -7,13 +7,12 @@
   static RK_TYPES = [["wohnen", "Wohnzimmer"], ["schlafen", "Schlafzimmer"], ["bad", "Bad"], ["kind", "Kinderzimmer"], ["kueche", "Küche"], ["buero", "Büro"], ["flur", "Flur / Ankleide"], ["esszimmer", "Esszimmer"], ["wintergarten", "Wintergarten"], ["hwr", "Keller / Hauswirtschaft"], ["werkstatt", "Werkstatt / Hobby"], ["fitness", "Fitness"], ["dachboden", "Dachboden"], ["garage", "Garage"], ["carport", "Carport / Außen"]];
   static RK_COL = { heizt: "#fb923c", ok: "#2dd4bf", offen: "#60a5fa", gekippt: "#60a5fa", pause: "#f59e0b", nacht: "#a78bfa", hoff: "#94a3b8", aus: "#94a3b8" };
   /* Animationen: eine Einstellung für alle Module (Aus · Dezent · Voll); im Tablet-Modus eigene Stufe, Standard „Aus“ */
-  _rkCfg() { const k = this._cfg.layout.rk || {}, A = ["aus", "dezent", "voll"], norm = A.includes(k.anim) ? k.anim : "dezent", tab = A.includes(k.tanim) ? k.tanim : "aus", tm = !!(this._tmOn && this._tmOn()); return { old: !!k.old || false, anim: tm ? tab : norm, norm, tab, tm }; }
+  _rkCfg() { const k = this._cfg.layout.rk || {}, A = ["aus", "dezent", "voll"], norm = A.includes(k.anim) ? k.anim : "dezent", tab = A.includes(k.tanim) ? k.tanim : "aus", tm = !!(this._tmOn && this._tmOn()); return { anim: tm ? tab : norm, norm, tab, tm }; }
   _animLook() {
     const c = this._rkCfg(), seg = (cur, act) => `<div class="seg oseg">${[["aus", "Aus"], ["dezent", "Dezent"], ["voll", "Voll"]].map(([k, l]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}">${l}</button>`).join("")}</div>`;
     return `<div class="ltog rkan"><span>Animationen<small class="mut" style="display:block">Gilt für alle Module: Raumbilder, Szenen, Energiefluss. „Bewegung reduzieren“ am Gerät wird immer beachtet. Nicht sichtbare Bilder halten an.</small></span>${seg(c.norm, "rkanim")}</div>
       <div class="ltog rkan"><span>Animationen im Tablet-Modus<small class="mut" style="display:block">Für Wand-Tablets. Standard: Aus.</small></span>${seg(c.tab, "rktanim")}</div>`;
   }
-  _rkOn() { return !this._rkCfg().old; }
   _rkTypeAuto(r) {
     const n = String(r.name || "").toLowerCase();
     const R = [[/carport|unterstand|terrass|au(ß|ss)en|garten|balkon|vordach/, "carport"], [/garage/, "garage"], [/dachboden|spitzboden|speicher|dachgeschoss/, "dachboden"],
@@ -254,10 +253,6 @@
       ${zt != null ? `<circle cx="${(44 + R * Math.cos(ang)).toFixed(1)}" cy="${(44 + R * Math.sin(ang)).toFixed(1)}" r="4.6" fill="var(--primary-text-color,#fff)" stroke="var(--card)" stroke-width="2"/>` : ""}</svg>
       <div class="rk2rv"><b>${big}</b>${sm ? `<small>${sm}</small>` : ""}${s.rt.sensor && s.ziel != null ? `<small>Ziel ${num(s.ziel, 1)}°</small>` : ""}</div>${warn ? `<i class="rk2rw">!</i>` : ""}</div>`;
   }
-  _rkClock(s) {
-    const need = ventMin(this._out().t), R = 12, C = 2 * Math.PI * R, f = Math.min(1, s.mins / need), c = s.mins > need * 2 ? "#ef4444" : s.mins >= need ? "#f59e0b" : "#60a5fa";
-    return `<svg class="rk2clk" viewBox="0 0 30 30" width="30" height="30" data-rkw="${s.since}" data-need="${need}" aria-hidden="true"><circle cx="15" cy="15" r="${R}" fill="none" stroke="var(--line)" stroke-width="3"/><circle data-arc cx="15" cy="15" r="${R}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 15 15)"/><text data-min x="15" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${s.mins}′</text></svg>`;
-  }
   /* Fenster-Uhr: läuft jede Sekunde mit (aus _tick) */
   _rkTick() {
     this.shadowRoot.querySelectorAll("svg[data-rkw]").forEach((el) => {
@@ -267,78 +262,6 @@
       if (t && t.textContent !== mins + "′") t.textContent = mins + "′";
     });
   }
-  _rkLines(r, s) {
-    const nm = (w) => w.attributes.friendly_name || w.entity_id, tm = (ms) => new Date(ms).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-    const line = (icon, lab, val, sub, cls = "") => `<div class="rk2l ${cls}"><span class="rk2i">${icon}</span><span class="rk2t"><small>${lab}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ""}</span></div>`;
-    let win;
-    if (!s.wins.length) win = line(this._gx("window", 30), "Fenster", "kein Kontakt", "");
-    else if (s.anyOpen) {
-      const list = [...s.open, ...s.tilt], what = s.open.length ? "offen" : "gekippt";
-      win = line(this._rkClock(s), "Fenster", `${what} · seit ${tm(s.since)}`, esc(list.map((x) => nm(x.w)).join(", ")), "t-bl");
-    } else win = line(this._gx("window", 30), "Fenster", "geschlossen", s.wins.length > 1 ? `${s.wins.length} Kontakte` : esc(nm(s.wins[0])));
-    let hv, hs = "";
-    const nx = s.pts.length && s.planOn ? nextPt(s.pts, s.now) : null, nxt = nx ? `ab ${nx.w % 10080 >= s.today * 1440 && nx.w < (s.today + 1) * 1440 ? "" : "morgen "}${fmtT(nx.w % 1440)} ${num(nx.t, 1)}°` : "";
-    if (!s.t0) hv = "kein Thermostat";
-    else if (s.k === "pause" || (s.anyOpen && r.mode === "heizung_pausiert")) { hv = "pausiert"; const me = r.modeEid && this._hass.states[r.modeEid]; hs = me ? `seit ${tm(new Date(me.last_changed).getTime())}` : ""; }
-    else if (s.thOff) { hv = "aus"; hs = r.mode === "nur_fenstermeldung" ? "nur Fenstermeldung" : ""; }
-    else if (s.heating) { hv = s.ziel != null ? `heizt auf ${num(s.ziel, 1)}°` : "heizt"; hs = [s.ventil != null ? `Ventil ${s.ventil} %` : "", nx ? `bis ${fmtT(nx.w % 1440)}` : ""].filter(Boolean).join(" · "); }
-    else if (s.ziel != null && s.cur != null && s.cur >= s.ziel - 0.3) { hv = `Ziel ${num(s.ziel, 1)}° erreicht`; hs = nxt; }
-    else { hv = s.ziel != null ? `Ziel ${num(s.ziel, 1)}°` : "regelt"; hs = [s.ventil === 0 ? "Ventil zu" : "", nxt].filter(Boolean).join(" · "); }
-    if (s.th.length > 1) hs = (hs ? hs + " · " : "") + `${s.th.length} Thermostate`;
-    const heat = line(this._gx(s.heating ? "radiator" : "thermostat", 30, { on: s.heating, t: s.ziel != null ? num(s.ziel, 0) + "°" : "–" }), "Heizung", hv, hs, s.heating ? "t-or" : s.k === "pause" ? "t-am" : "");
-    let third = "";
-    if (s.pres) {
-      const P = s.pres, ago = (iso) => { const m = iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)) : null; return m == null ? "" : m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std. ${m % 60} Min.`; };
-      const val = P.anwesend ? "jemand da" : P.roh ? "Bewegung erkannt" : "niemand", blk = P.gesperrt === "abwesend" ? "ruht bei Abwesenheit" : P.gesperrt === "sommer" ? "ruht im Sommermodus" : "";
-      const sub = blk || (P.anwesend ? `${P.modus === "exact" ? "genau" : "mind."} ${num(P.temp, 1)}° · seit ${ago(P.seit)}` : P.roh ? `belegt nach ${P.verz_an} Min.` : P.leerlauf ? `leer seit ${ago(P.zuletzt)} · −${num(P.leerlauf_k, 1)} K` : P.zuletzt ? `zuletzt vor ${ago(P.zuletzt)}` : "");
-      third += line(this._gx("presence", 30, { on: !!P.anwesend }), "Präsenz", val, sub, P.anwesend && !blk ? "t-pr" : "");
-    }
-    if (s.hum != null) { const a = this._airData(r), [ml, mc] = a ? MOLD[a.lvl] : ["", ""]; third = line(this._gx("humidity", 30), "Luftfeuchte", `${num(s.hum)} %`, a ? `Schimmel ${ml}` : "", mc === "red" ? "t-rd" : mc === "amber" ? "t-am" : ""); }
-    return win + heat + third;
-  }
-  _rkBand(r, s) {
-    const adm = this._admin(), id = esc(r.id);
-    if (!s.pts.length) return adm ? `<button class="rk2pl none" data-act="plan" data-id="${id}">${ic("plus", 15)}Heizplan einrichten</button>` : "";
-    const segs0 = segs(s.pts, s.today), t0 = s.today * 1440, nm = s.now % 1440;
-    const cuts = s.pts.filter((p) => p.w > s.now && p.w < t0 + 1440).filter((p, i, a) => (i ? a[i - 1].t : s.curPlan) !== p.t).slice(0, 2);
-    const cap = !s.planOn ? (s.away ? "Heizplan ruht · Abwesenheit" : s.summer ? "Heizplan ruht · Sommermodus" : "Heizplan aus") : `Jetzt <b>${num(s.curPlan, 1)}°</b>${cuts.map((p) => ` · ab ${fmtT(p.w % 1440)} <b>${num(p.t, 1)}°</b>`).join("")}${r.htr ? ` · <span class="nw"><span class="sun">${r.htr.modus === "frost" ? "❄" : "☀"}</span> ${r.htr.modus === "frost" ? "Frost-Heizer" : htrFrost(r.htr) ? "Elektroheizer" : "PV-Heizer"}</span>` : ""}${s.pres && s.pres.anwesend && !s.pres.gesperrt ? ` · <span class="nw pr">● ${s.pres.modus === "exact" ? "genau" : "mind."} ${num(s.pres.temp, 1)}°</span>` : ""}`;
-    const inner = `<div class="rk2bd${s.planOn ? "" : " off"}">${segs0.map((g) => `<i style="flex:${g.e - g.s};background:${this._rkCol(g.t, s.lo, s.hi)}" title="${fmtT(g.s)}–${fmtT(g.e % 1440 || 1440)} · ${num(g.t, 1)} °C"></i>`).join("")}<b style="left:${(nm / 14.4).toFixed(2)}%"></b></div>
-      <div class="tla"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="rk2pc">${ic("plan", 14)}<span>${cap}</span></div>`;
-    return adm ? `<button class="rk2pl" data-act="plan" data-id="${id}" aria-label="Heizplan bearbeiten">${inner}</button>` : `<div class="rk2pl">${inner}</div>`;
-  }
-  /* Hinweis-Plaketten (W3) auf dem Bild: Gerät, Schimmel, Frost, Raumsensor */
-  _rkBadges(r, s) {
-    const out = [], a = this._airData(r);
-    if (s.cur != null && s.cur < 8) out.push(`<span class="achip red">${ic("snow", 12)}Frostgefahr</span>`);
-    if (s.rt.fail || s.rt.missing) out.push(`<span class="achip amber">${ic("thermo", 12)}Raumsensor fehlt</span>`);
-    const dv = this._devChip(r); if (dv) out.push(dv);
-    return out.length ? `<div class="rk2bg">${out.slice(0, 2).join("")}</div>` : "";
-  }
-
-  /* ---------- Karte ---------- */
-  _room2(r) {
-    const s = this._rkState(r), edit = this._edit, adm = this._admin(), m = MODE[r.mode] || MODE.regelung_aus, id = esc(r.id);
-    const d = r.sc.day || { min: 0, gas: 0, kwh: 0 }, F = FUELS[r.fuel || "erdgas"];
-    const chip = `<span class="rk2st" style="--c:${s.col}">${s.k === "pause" ? `<i class="ps">❚❚</i>` : "<i></i>"}${esc(s.lab)}</span>`;
-    const pic = this._rkPic(r, s);
-    const top = `<div class="rk2top">${edit ? `<button class="rk2eb" data-act="icon" data-id="${id}" aria-label="Raumbild, Symbol, Farbe und Foto ändern">${pic}<span class="rk2pen">${ic("pencil", 14)}Raumbild</span></button>` : pic}
-      <div class="rk2ov">${edit ? `<span class="grip" data-handle title="Verschieben">${ic("grip", 18)}</span>` : ""}${chip}<span class="rk2sp"></span>${r.sw ? `<span class="rk2swb"><button class="sw ${r.on ? "on" : ""}" data-act="sw" data-sw="${esc(r.sw)}" aria-label="Fensterregelung umschalten" aria-pressed="${!!r.on}"></button></span>` : ""}</div>
-      <div class="rk2nm"><b>${esc(r.name)}${this._saiRoomIcon(r)}</b></div>${edit ? "" : this._rkBadges(r, s)}</div>`;
-    const notes = `${this._wxaNote(r)}${this._away() ? `<div class="pnote">${ic("suitcase", 16)}${this._pres().effective === "vacation" || this._pres().mode === "vacation" ? "Urlaubsmodus" : "Abwesend"}: Absenkung auf ${num(this._pres().temp, 1)} °C, der Heizplan ruht.</div>` : this._sum().active ? `<div class="pnote">${ic("sun", 16)}Sommermodus: Der Heizplan ruht, die Fenstermeldung bleibt aktiv.</div>` : ""}`;
-    /* Raumluft nur, wenn es etwas zu tun gibt; die Werte stehen schon in der Zeile Luftfeuchte */
-    const a = this._airData(r), al = !a && this._airLite(r);
-    const air = a ? (a.open ? "" : a.lvl >= 1 || a.rh >= 60 ? this._airMsg(a) : "") : al && al.due && !al.open ? `<div class="airmsg amber">${ic("windy", 16)}<div><b>Länger nicht gelüftet</b> (${this._ago(al.hrs)}). Jetzt ca. ${al.need} Min. stoßlüften.</div></div>` : "";
-    const need = ventMin(this._out().t);
-    const foot = s.anyOpen
-      ? (() => { const c = cdown(s.since, need); return `<div class="rk2fl${c.left <= 0 ? " done" : ""}" data-since="${s.since}" data-need="${need}">${ic("windy", 15)}<span><i class="pre">Lüften empfohlen: </i><b data-cd>${c.txt}</b></span></div>`; })()
-      : `<div class="rk2fl">${ic("clock", 15)}<span>${r.pauses ? `Heute <b>${r.pauses}×</b> gelüftet · ≈ ${num(d.gas, 2)} ${unitOf(F)} gespart` : "Heute noch nicht gelüftet"}</span></div>`;
-    return `<div class="card room rk2 rk-${s.k}${edit ? " ed" : ""}" data-m="${m.c}" data-sort="room" data-id="${id}" style="--c:${s.col}">${top}
-      <div class="rk2mid">${this._rkRing(s)}<div class="rk2ls">${this._rkLines(r, s)}</div></div>
-      ${this._rkBand(r, s)}${notes}${this._rkDevs(r, s)}${air}${this._lfMove(r.id)}
-      <div class="rk2ft">${foot}<button class="rk2more" data-act="rkmenu" data-id="${id}" aria-label="Weitere Aktionen für ${esc(r.name)}">⋯</button></div></div>`;
-  }
-  /* Kompakt-Ansicht (G3): Mini-Bild statt Raumsymbol */
-  _rkMini(r) { return `<div class="rk2mini">${this._rkPic(r, this._rkState(r), true)}</div>`; }
   /* Menü „⋯“ */
   _rkMenu(m) {
     const ms = this._msList().find((x) => x.id === m.id);
@@ -362,7 +285,6 @@
   }
   /* Raumtyp im Fenster „Raum anpassen“ */
   _rkTypePick(r) {
-    if (!this._rkOn()) return "";
     const ms = this._msList().find((x) => x.id === r.id);
     if (ms) {
       const cur = (this._cfg.layout.rtype || {})[ms.id] || "", s = this._rkMsS(ms), o = { ms: true, mt: "20,5°", mh: "55 %" };
@@ -380,10 +302,8 @@
   }
   /* Darstellung: Raumkarten */
   _rkLook() {
-    const c = this._rkCfg();
-    return `<div class="lsec">${ic("grid", 15)}Raumkarten in Modul 1</div>
-      <div class="ltog"><span>Raumkarten wie bisher<small class="mut" style="display:block">An: Karten aus v1.7 mit Symbol und Kästen statt Raumbild und Ring</small></span><button class="sw ${c.old ? "on" : ""}" data-act="rkold" aria-pressed="${c.old}" aria-label="Raumkarten wie bisher"></button></div>
-      ${c.old ? "" : this._animLook()}`;
+    return `<div class="lsec">${ic("grid", 15)}Animationen</div>
+      ${this._animLook()}`;
   }
   /* ---------- Elektroheizer und Luftentfeuchter (Raumkarte 2.0) ----------
      Auf der Karte je Gerät eine Kachel mit HD-Bild, Zustand und Balken (Stufen bzw. Tank). Antippen öffnet das Gerät
@@ -427,7 +347,6 @@
   }
   /* Mini-Raumbild für eine Raum-ID (Raum oder Messraum), z. B. in der Entfeuchter-Standortkarte und im PV-Heizer-Block */
   _rkMiniById(id, cls = "") {
-    if (!this._rkOn()) return "";
     const r = this._collect(true).find((x) => x.id === id);
     if (r) return `<span class="rk2mini ${cls}">${this._rkPic(r, this._rkState(r), true)}</span>`;
     const m = this._msList().find((x) => x.id === id); if (!m) return "";
@@ -465,27 +384,11 @@
       <div class="rk2mid">${T ? ring : ""}<div class="rk2ls">${lines}</div></div>${tiles}${this._lfMove(m.id)}
       <div class="rk2ft"><div class="rk2fl ${ntone === "amber" ? "warn" : ""}">${ic(ntone ? "alert" : "check", 15)}<span>${esc(note)}</span></div>${adm ? `<button class="rk2more" data-act="rkmenu" data-id="${id}" aria-label="Weitere Aktionen für ${esc(m.name)}">⋯</button>` : ""}</div></div>`;
   }
-  /* Heizplan-Band in klein (Kompakt-Liste) */
-  _rkBandMini(s) {
-    if (!s.pts.length) return "";
-    const nm = s.now % 1440;
-    return `<div class="rk2bd sm${s.planOn ? "" : " off"}">${segs(s.pts, s.today).map((g) => `<i style="flex:${g.e - g.s};background:${this._rkCol(g.t, s.lo, s.hi)}"></i>`).join("")}<b style="left:${(nm / 14.4).toFixed(2)}%"></b></div>`;
-  }
-  /* Präsenz als Chip (Kompakt-Liste) */
-  _rkPrChip(r) {
-    const P = r.pres; if (!P) return "";
-    const m = (iso) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)) : null), f = (n) => (n == null ? "" : n < 60 ? `${n} Min.` : `${Math.floor(n / 60)} Std.`);
-    if (P.gesperrt === "abwesend" || P.gesperrt === "sommer") return `<span class="achip slate">${ic("user", 12)}Präsenz ruht</span>`;
-    if (P.anwesend) return `<span class="achip prc">${ic("user", 12)}jemand da · ${P.modus === "exact" ? "" : "mind. "}${num(P.temp, 1)}°</span>`;
-    if (P.roh) return `<span class="achip slate">${ic("user", 12)}Bewegung erkannt</span>`;
-    return `<span class="achip ${P.leerlauf ? "amber" : "slate"}">${ic("user", 12)}leer${P.zuletzt ? " seit " + f(m(P.zuletzt)) : ""}${P.leerlauf ? ` · −${num(P.leerlauf_k, 1)} K` : ""}</span>`;
-  }
   _rkAct(a, b) {
     const L = this._cfg.layout;
     if (a === "rkmenu") { this._modal = { type: "rkmenu", id: b.dataset.id }; this._renderModal(); return true; }
     if (a === "rkhtr") { this._modal = { type: "rkhtr", id: b.dataset.id, back: this._modal && this._modal.type === "ehlist" ? this._modal : null }; this._renderModal(); this._ehLoad(); return true; }
     if (a === "rktype") { const t = { ...(L.rtype || {}) }; if (b.dataset.k) t[this._modal.id] = b.dataset.k; else delete t[this._modal.id]; L.rtype = t; }
-    else if (a === "rkold") L.rk = { ...(L.rk || {}), old: !this._rkCfg().old };
     else if (a === "rkanim") L.rk = { ...(L.rk || {}), anim: b.dataset.k };
     else if (a === "rktanim") L.rk = { ...(L.rk || {}), tanim: b.dataset.k };
     else return false;

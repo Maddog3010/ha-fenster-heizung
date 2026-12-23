@@ -3005,3 +3005,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 1 in der alten Gliederung, „Wärme heute“ zeigt die Ersparnis, und ein stummer Fühler regelt mit altem Wert weiter."
+  - id: n2-modul1-kern
+    name: "Modul 1 – Regeln fürs ganze Haus, neue Zielberechnung zum Vergleichen, echte Ersparnis, Gaszähler für Heizkosten, Altes entfernt"
+    art: funktion
+    modul: "1"
+    kanal: next2
+    versionen: [2027.1.1n6]
+    commits:
+      next2: []
+    braucht: [n2-modul1-neu]
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt gelten Regeln nur je Raum, die Ersparnis rechnet mit Pausenzeit mal fester Leistung, und die neue Zielberechnung fehlt."

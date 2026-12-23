@@ -558,16 +558,15 @@ class RaumDienst:
             self.hass.config_entries.async_update_entry(e, **kw)
 
     def _vorgaben(self) -> dict[str, Any]:
-        """Ein neuer Raum übernimmt Verhalten bei offenem Fenster, Brennstoff und Außenfühler von einem vorhandenen."""
+        """Ein neuer Raum bekommt die Regeln fürs Haus, den Außenfühler von einem vorhandenen Raum."""
         from ..const import ACTION_OFF, DEFAULT_CLOSE_DELAY, DEFAULT_OPEN_DELAY, DEFAULT_SETBACK_TEMP  # noqa: PLC0415
 
         d = {"open_delay": DEFAULT_OPEN_DELAY, "close_delay": DEFAULT_CLOSE_DELAY, "action": ACTION_OFF, "setback_temp": DEFAULT_SETBACK_TEMP}
-        E = self._eintraege()
-        if E:
-            c = {**E[0].data, **E[0].options}
-            for k in ("open_delay", "close_delay", "action", "setback_temp", "fuel", "outdoor_sensor", "outdoor_max", "energy_per_unit", "notify_service", "notify_after"):
-                if c.get(k) not in (None, ""):
-                    d[k] = c[k]
+        E, regeln = self._eintraege(), self.hass.data.get(DOMAIN, {}).get("raumregeln")
+        if E and (a := {**E[0].data, **E[0].options}.get("outdoor_sensor")):
+            d["outdoor_sensor"] = a
+        if regeln is not None:
+            d.update({k: v for k, v in regeln.werte.items() if v not in (None, "")})
         return d
 
     async def speichern(self, roh: dict[str, Any], wer: str = "") -> str:

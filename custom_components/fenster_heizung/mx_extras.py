@@ -108,7 +108,7 @@ def clean_cfg(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
     lim = wk_in.get("lim") if isinstance(wk_in.get("lim"), dict) else {}
     out["wk"]["lim"] = {str(k)[:64]: L.limits(v) for k, v in list(lim.items())[:60] if isinstance(v, dict)}
     hk_in = {**(old.get("hk") or {}), **(r.get("hk") if isinstance(r.get("hk"), dict) else {})}
-    out["hk"]["meter"] = _ent(hk_in.get("meter"), ("sensor",))
+    out["hk"]["meter"] = "haus" if hk_in.get("meter") == "haus" else _ent(hk_in.get("meter"), ("sensor",))  # „haus“ = Zähler aus Haus › Gas
     out["hk"]["fuel"] = hk_in.get("fuel") if hk_in.get("fuel") in FUEL_CHOICES else "auto"
     p = _f(hk_in.get("price"))
     out["hk"]["price"] = round(min(max(p, 0.0), 200.0), 2) if p is not None else None
@@ -154,6 +154,7 @@ class MxExtrasManager:
         self.risk_now: dict[str, bool] = {}
         self._open: dict[str, dict[str, Any]] = {}  # raum -> offenes Fenster
         self._last: dict[str, Any] = {}  # letzte Zählerstände (Heizer, Zähler)
+        self._zaehler_art = ""
         self._unsubs: list[CALLBACK_TYPE] = []
         self._tb_unsubs: list[CALLBACK_TYPE] = []
         self._sf_alarm = False
@@ -289,6 +290,18 @@ class MxExtrasManager:
         st = self.hass.states.get(eid) if eid else None
         return _f(st.state) if st is not None else None
 
+    def _zaehler_kwh(self) -> float | None:
+        """Stand des Gesamtzählers in kWh: eigener Sensor oder der Gaszähler aus Haus › Gas (m³ mit dem Brennwert von dort)."""
+        eid, haus = self.cfg["hk"]["meter"], self.hass.data.get(DOMAIN, {}).get("haus")
+        gas = (haus.kern_werte("gas") if haus is not None else None) or {}
+        if eid == "haus":
+            eid = gas.get("ent") or ""
+        v, st = self._num_state(eid), self.hass.states.get(eid) if eid else None
+        if v is None or st is None:
+            return None
+        einheit = str(st.attributes.get("unit_of_measurement") or "").lower()
+        return v / 1000.0 if einheit == "wh" else v * float(gas.get("brw") or 10.5) if einheit in ("m³", "m3") else v
+
     def _heater_energy_sensor(self, eid: str) -> str:
         """Energiezähler am selben Gerät wie der Elektroheizer (z. B. Steckdose mit Messung)."""
         try:
@@ -383,13 +396,7 @@ class MxExtrasManager:
             except Exception:  # noqa: BLE001
                 w_open = False
             thermos = list(cfg.get(CONF_THERMOSTATS) or [])
-            vf = 0.0
-            if thermos:
-                vals = []
-                for e in thermos:
-                    st = self.hass.states.get(e)
-                    vals.append(L.valve(st.state if st else None, dict(st.attributes) if st else None))
-                vf = sum(vals) / len(vals)
+            vf = ctrl.ventil_auf() if thermos else 0.0   # derselbe Wert wie in Modul 1
             heating = vf > 0 or tg is not None
             lim = L.limits(self.cfg["wk"]["lim"].get(rid))
             self.risk_now[rid] = L.is_risk(t, rh, lim["wall"])
@@ -436,7 +443,7 @@ class MxExtrasManager:
             if w_open and heating and self.cfg["hk"]["winc"]:
                 mins = (now.timestamp() - self._open[rid]["since"]) / 60.0
                 area = float(cfg.get(CONF_ROOM_AREA) or 0) or 15.0
-                t_out = _f(ctrl._outdoor_temp()) if hasattr(ctrl, "_outdoor_temp") else None  # noqa: SLF001
+                t_out = _f(ctrl._outdoor_now())  # noqa: SLF001
                 q = L.window_kwh(L.ach("", mins), area, rc.get("h") or L.ROOM_H, t if t is not None else (tg or 20.0), t_out if t_out is not None else 5.0, dt_h)
                 row["wk"] = round(row["wk"] + q, 4)
                 row["we"] = round(row["we"] + (q / eff * p_in if thermos else q * p_el), 4)  # Elektroheizer: 1 kWh Wärme = 1 kWh Strom
@@ -451,11 +458,9 @@ class MxExtrasManager:
                 self.risk_now[rid] = L.is_risk(t, rh, lim["wall"])
                 L.add_sample(WK.setdefault(rid, L.empty_wk()), t=t, target=None, rh=rh, lim=lim, has_win=False, win_open=False)
         if on_hk and self.cfg["hk"]["meter"]:
-            v = self._num_state(self.cfg["hk"]["meter"])
-            st = self.hass.states.get(self.cfg["hk"]["meter"])
-            if v is not None and st is not None and str(st.attributes.get("unit_of_measurement") or "").lower() == "wh":
-                v /= 1000.0
-            prev = self._last.get("meter")
+            v = self._zaehler_kwh()
+            prev = self._last.get("meter") if self._zaehler_art == self.cfg["hk"]["meter"] else None  # anderer Zähler: neu ansetzen
+            self._zaehler_art = self.cfg["hk"]["meter"]
             self._last["meter"] = v
             if v is not None and prev is not None and 0 <= v - prev < 50:
                 h = HK.setdefault("_", {"mk": 0.0, "me": 0.0})

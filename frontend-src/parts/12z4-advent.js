@@ -19,8 +19,8 @@
     const st = this._hass.states; let R = []; try { R = this._collect0(); } catch (_) { R = []; }
     const fv = (e) => { const v = e && st[e] ? parseFloat(st[e].state) : NaN; return isFinite(v) ? v : null; };
     if (n === "heiz_monat" || n === "heiz_jahr") {
-      const sc = n === "heiz_monat" ? "month" : "year", min = R.reduce((a, r) => a + ((r.sc[sc] || {}).min || 0), 0), kwh = R.reduce((a, r) => a + ((r.sc[sc] || {}).kwh || 0), 0);
-      return min > 0 || kwh > 0 ? { min: num(Math.round(min)), kwh: num(kwh, 1) } : null;
+      const sc = n === "heiz_monat" ? "month" : "year", kwh = R.reduce((a, r) => a + ((r.sc[sc] || {}).kwh || 0), 0);
+      return kwh > 0 ? { kwh: num(kwh, 1) } : null;
     }
     if (n === "licht_heute") { const v = fv("sensor.strom_waerme_licht_licht_heute"); return v ? { std: num(v, 1) } : null; }
     if (n === "pv_jetzt") { const N = this._enOn && this._enOn() ? this._enNow() : null; return N && N.pv > 50 ? { kw: num(N.pv / 1000, 2) } : null; }
@@ -118,7 +118,7 @@
     if (row.st === "offen" || row.st === "heute" || row.st === "rueckblick") {
       if (B[tag] && (t === "sponsor" || t === "max")) out += `<div class="advBon"><b>⭐ Sponsor-Bonus</b><small>${B[tag][2]} – passend zum ${tag === 6 ? "Nikolaus" : tag === 13 ? "3. Advent" : "4. Advent"}.</small>${this._admin() ? `<button class="btn2" data-act="advxbon" data-k="${B[tag][0]}" data-v="${B[tag][1]}">Ausprobieren</button>` : ""}</div>`;
       if (tag === 24 && this._advTier() === "max") { const v = this._advSrc("heiz_jahr"); let R = []; try { R = this._collect0(); } catch (_) { R = []; }
-        out += `<div class="advBon"><b>★ Dein Jahresrückblick</b><small>${v ? `${v.min} Minuten Heizpause bei offenem Fenster, rund ${v.kwh} kWh Wärme gespart, ${R.length} ${R.length === 1 ? "Raum" : "Räume"} im Blick.` : "Strom & Wärme hat dich das ganze Jahr begleitet."} Danke für deine Unterstützung!</small></div>`; }
+        out += `<div class="advBon"><b>★ Dein Jahresrückblick</b><small>${v ? `Rund ${v.kwh} kWh Wärme beim Lüften gespart, ${R.length} ${R.length === 1 ? "Raum" : "Räume"} im Blick.` : "Strom & Wärme hat dich das ganze Jahr begleitet."} Danke für deine Unterstützung!</small></div>`; }
     }
     return out;
   }

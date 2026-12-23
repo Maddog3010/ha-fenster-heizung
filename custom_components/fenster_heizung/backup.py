@@ -30,7 +30,7 @@ MIN_SCORE = 2
 REG_KEY = f"{DOMAIN}_safestores"
 
 LABELS = {
-    "layout": "Aussehen des Dashboards", "coach": "Energie-Coach", "waechter": "Wächter (Sponsor Max)", "autopilot": "Heizplan-Assistent (Sponsor Max)", "general": "Allgemeine Einstellungen", "presence": "Anwesenheit",
+    "layout": "Aussehen des Dashboards", "coach": "Energie-Coach", "waechter": "Wächter (Sponsor Max)", "autopilot": "Heizplan-Assistent (Sponsor Max)", "general": "Allgemeine Einstellungen", "raumregeln": "Modul 1 Regeln fürs Haus", "waermekern": "Modul 1 Abgleich mit dem Gaszähler", "presence": "Anwesenheit",
     "wasser": "Modul 2 bis 4 (Warmwasser, Energie, Gerätestrom)", "geraete": "Modul 4 Messwerte", "energiebuch": "Haus-Energiebuch",
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "solar": "Modul 16 Solar-Prognose",
     "wetter": "Modul 9 Wetter", "entfeuchter": "Modul 1 Luftentfeuchter", "heizer": "Modul 1 Elektroheizer", "sicherheit": "Modul 11 Sicherheit", "raeume": "Räume", "wartung": "Modul 15 Wartung", "muell": "Modul 17 Müllabfuhr",

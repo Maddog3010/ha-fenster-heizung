@@ -148,6 +148,12 @@
       "minutes_total": {
         "name": "Heizung pausiert gesamt"
       },
+      "waerme_heute": {
+        "name": "Wärme heute"
+      },
+      "puenktlich": {
+        "name": "Pünktlich warm"
+      },
       "plan_target": {
         "name": "Heizplan Solltemperatur"
       },

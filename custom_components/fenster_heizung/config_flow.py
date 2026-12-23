@@ -1,7 +1,6 @@
 """Config- und Options-Flow: Sensoren und Thermostate per UI wählbar."""
 from __future__ import annotations
 
-import re
 from typing import Any
 
 import voluptuous as vol
@@ -24,7 +23,6 @@ from .const import (
     CONF_COP,
     CONF_ENERGY_PER_UNIT,
     CONF_FUEL,
-    CONF_GAS_KWH_PER_M3,
     CONF_HEAT_LOAD,
     CONF_HEAT_POWER,
     CONF_HEATING_ENTITY,
@@ -238,13 +236,6 @@ class FensterHeizungOptions(OptionsFlow):
                     user_input[key] = self.config_entry.options[key]
             return self.async_create_entry(data=user_input)
         current = {**self.config_entry.data, **self.config_entry.options}
-        if not current.get(CONF_ENERGY_PER_UNIT) and current.get(CONF_GAS_KWH_PER_M3):
-            # Wert aus Version 2.3 und älter übernehmen (galt für Erdgas)
-            if current.get(CONF_FUEL, DEFAULT_FUEL) == DEFAULT_FUEL:
-                current[CONF_ENERGY_PER_UNIT] = current[CONF_GAS_KWH_PER_M3]
-        raw = current.get(CONF_NOTIFY_SERVICE)
-        if isinstance(raw, str):  # ältere Einträge: Text mit Komma -> Liste
-            current[CONF_NOTIFY_SERVICE] = [x for x in re.split(r"[,;\s]+", raw) if x]
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(

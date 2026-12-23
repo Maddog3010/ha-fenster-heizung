@@ -90,6 +90,7 @@
     if (!S || !S.cfg) return;
     const C = JSON.parse(JSON.stringify(S.cfg));
     if (a === "mqxwk") { C.wk[k] = !C.wk[k]; return this._mqSave(C); }
+    if (a === "mqxhaus") { C.hk.meter = C.hk.meter === "haus" ? "" : "haus"; return this._mqSave(C); }
     if (a === "mqxwinc") { C.hk.winc = !C.hk.winc; return this._mqSave(C); }
     if (a === "mqxfuel") { C.hk.fuel = k; C.hk.eff = null; return this._mqSave(C); }
     const tid = this._tmId(), T = (C.tb[tid] = { ...this._mqTbDef(), ...(C.tb[tid] || {}) });
@@ -155,6 +156,7 @@
     if (m.type === "mqxset" && m.k === "hk") {
       const C = S.cfg.hk, st = this._hass.states, F = (S.hk_fuel || {}), fuel = C.fuel === "auto" ? (F.fuel || "erdgas") : C.fuel;
       const meters = Object.keys(st).filter((e) => e.startsWith("sensor.") && (st[e].attributes || {}).device_class === "energy");
+      const hg = ((this._haus || {}).gas || {}).ent || "", hgas = ["erdgas", "fluessiggas"].includes(fuel) && hg && st[hg] ? hg : "";
       const hr = rooms.filter((r) => r.thermo || r.heater).map((r) => { const R = { f: null, h: 2.5, ...(C.rooms[r.id] || {}) }; return `<div class="vrow"><span><b>${esc(r.name)}</b><small class="mut" style="display:block">${r.heater ? "⚡ Elektroheizer" : ""}${r.heater && r.thermo ? " · " : ""}${r.thermo ? "Thermostat · geschätzt" : ""}</small></span><span class="mqlimi">Faktor ${inp("mqxroomf", R.f, `data-k="${esc(r.id)}" placeholder="1"`, 44)} Höhe ${inp("mqxroomh", R.h, `data-k="${esc(r.id)}"`, 44)} m</span></div>`; }).join("");
       const skip = rooms.filter((r) => !r.thermo && !r.heater).map((r) => esc(r.name));
       return wrap("Heizkosten je Raum", "★ Sponsor Max · Einstellungen", `${off("hk")}
@@ -162,7 +164,8 @@
         ${row("Wärmequelle", C.fuel === "auto" ? `aus Modul 1: ${esc(fuel)}` : "", seg("mqxfuel", C.fuel, [["auto", "Auto"], ["erdgas", "Gas"], ["heizoel", "Öl"], ["pellets", "Pellets"], ["fern", "Fernwärme"], ["strom", "Wärmepumpe"]]))}
         ${fuel === "strom" ? row("Strompreis", "aus Modul 19 / Strompreis-Einstellungen", `<span class="mut">${num((S.hk_price || 0) * 100, 1)} ct/kWh</span>`) : row("Preis", "ct je kWh Brennstoff", inp("mqxprice", C.price, `placeholder="${{ erdgas: 12, fluessiggas: 14, heizoel: 11, pellets: 8, fern: 15 }[fuel] || 12}"`))}
         ${row(fuel === "strom" ? "Jahresarbeitszahl" : "Wirkungsgrad", fuel === "strom" ? "JAZ der Wärmepumpe" : "Gas 0,9 · Öl 0,85 · Fernwärme 1,0", inp("mqxeff", C.eff, `placeholder="${num(F.eff || 0.9, 2)}"`))}
-        <div class="of"><div class="ol"><b>Gesamtzähler Heizung</b><span>kWh-Zähler von Gas, Öl oder Wärmepumpe. Mit Zähler ergibt die Summe aller Räume genau den Zähler.</span></div></div>${this._wzSel(meters, C.meter, "mqxmeter", "", "– kein Zähler (Schätzung) –")}
+        ${hgas ? row("Zähler aus Haus › Gas", `${esc(this._wzName(hgas))}: enthält auch das Warmwasser`, sw("mqxhaus", C.meter === "haus")) : ""}
+        ${C.meter === "haus" && hgas ? "" : `<div class="of"><div class="ol"><b>${hgas ? "Oder eigener Zähler" : "Gesamtzähler Heizung"}</b><span>kWh-Zähler von Gas, Öl oder Wärmepumpe. Mit Zähler ergibt die Summe aller Räume genau den Zähler.</span></div></div>${this._wzSel(meters, C.meter === "haus" ? "" : C.meter, "mqxmeter", "", "– kein Zähler (Schätzung) –")}`}
         ${row("Fenster-offen-Kosten", "Lüftungsverlust beim Heizen", sw("mqxwinc", C.winc))}
         <div class="lsec" style="margin-top:12px">${ic("home", 15)}Räume</div><div class="mut sm" style="margin:0 0 6px">Faktor für große oder kleine Heizkörper (1 = normal), Raumhöhe für die Fenster-Kosten.</div>${hr || `<div class="mut sm">Keine Räume mit Thermostat oder Elektroheizer.</div>`}
         ${skip.length ? `<div class="mut sm" style="margin-top:8px">Nicht gezeigt (ohne Thermostat und Heizer): ${skip.join(", ")}</div>` : ""}

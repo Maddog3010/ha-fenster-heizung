@@ -168,7 +168,7 @@ async def test_vorheizen_hebt_um_ein_grad_und_fenster_geht_vor(P):
     from pytest_homeassistant_custom_component.common import async_fire_time_changed  # noqa: F401
     h = P.haus.h
     for c in P.haus.raum.values():
-        c.room_power_kw = lambda: 2.0
+        c.room_power_kw = lambda innen=None: 2.0
     await P.einstellen({"stufen": {"heizung": "steuern"}, "heizung": {"art": "wp", "von": 10, "bis": 16, "k": 1}})
     b = block(P, "heizung")
     assert b, (P.ein, P.fehlt)

@@ -4,18 +4,29 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n6] - 2026-12-23
 
-Sechste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 1 Fenster & Heizung ist neu gegliedert, alle Einstellungen stehen an einem Ort, und zwei Schwächen der Regelung sind behoben.
+Sechste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 1 Fenster & Heizung ist neu gegliedert, alle Einstellungen stehen an einem Ort, die Regeln gelten fürs ganze Haus, und die Berechnungen sind überarbeitet.
 
 ### Neu
 - **Modul 1 · Einstellungen an einem Ort:** Heizplan, Fenster, Anwesenheit, Wetter, Meldungen, Kosten, Räume, Geräte und Ansicht stehen in einem Blatt. Du öffnest es mit „Einstellungen“ auf der Modulseite oder wie gewohnt unter Einstellungen › Module.
-- **Modul 1 · Regeln fürs ganze Haus:** Eine Regel stellst du einmal für alle Räume ein. Räume, die davon abweichen, bleiben unverändert und werden genannt, „Angleichen“ holt sie dazu.
+- **Modul 1 · Regeln fürs ganze Haus:** Eine Regel stellst du einmal ein, alle Räume mit diesem Wert ziehen mit, neue Räume übernehmen sie. Räume, die davon abweichen, bleiben unverändert und werden genannt, „Angleichen“ holt sie dazu.
 - **Modul 1 · Raum antippen:** Ein Blatt zeigt, was gerade passiert und warum, den Heizplan und den Verlauf des Raums.
 - **Modul 1 · Wärme je Raum:** Geschätzte Wärme für heute und die letzten 14 Tage in kWh, dazu die Außentemperatur und der Vergleich mit gestern zur gleichen Zeit.
+- **Modul 1 · Neue Berechnung:** Das Wetter wirkt gleitend, alle Automatiken zusammen verschieben das Ziel um höchstens 2 °C, und Vorheizen rechnet mit dem ganzen Temperatursprung. Unter Einstellungen › Geräte › Zielberechnung siehst du alt und neu nebeneinander. Gesteuert wird erst neu, wenn du es dort einschaltest.
+- **Modul 1 · So entsteht das Ziel:** Das Raum-Blatt zeigt, was der Heizplan vorgibt und was Profil, Wetter und Hausplan daran ändern.
+- **Modul 1 · Heizung ohne Wirkung:** Ein Hinweis erscheint, wenn ein Raum heizt, aber nicht wärmer wird.
+- **Modul 1 · Sensoren:** „Wärme heute“ je Raum, dazu „Pünktlich warm“ (ab Werk ausgeschaltet).
+- **Heizkosten je Raum:** Der Gaszähler aus Haus › Gas lässt sich als Gesamtzähler wählen, auch in m³.
 
 ### Geändert
 - **Modul 1 · Seite:** Oben steht „Jetzt wichtig“ mit der dringendsten Meldung, darunter Räume, Geräte und Auswertung. Am Handy erscheinen die Räume als Zeilen.
 - **Modul 1 · Speichern:** Änderungen gelten erst mit „Speichern“ und lassen sich danach rückgängig machen. Offene Änderungen gehen beim Schließen nicht verloren.
 - **Modul 1 · Pausenzeit:** Das Diagramm und die Minuten je Raum sind weg, auch im Tablet-Modus. Dort steht jetzt die Wärme je Tag.
+- **Modul 1 · Ersparnis:** Sie zählt jetzt nur die Wärme, die bei offenem Fenster wirklich eingespart wurde, statt Pausenzeit mal feste Leistung. Die Werte fallen dadurch meist kleiner aus.
+- **Messräume:** Du richtest sie jetzt unter „Räume“ ein.
+
+### Entfernt
+- **Modul 1:** Karte „Verbunden mit“, Kopfbilder, „Raumkarten wie bisher“ und der Anpassen-Modus. Reihenfolge und Ausblenden stehen unter Einstellungen › Ansicht.
+- **Pausen-Sensoren:** Sensoren zur Pausenzeit, die nirgends verwendet werden, entfallen nach dem Update. Benutzte bleiben und sind als veraltet gekennzeichnet.
 
 ### Behoben
 - **Modul 1 · Wärme heute:** Die Zahl zeigte die geschätzte Ersparnis statt der Wärme.
@@ -24,7 +35,7 @@ Sechste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 1 Fenster & H
 
 ### Hinweise
 - Deine Einstellungen bleiben, wie sie sind. Die Wärme je Raum zählt ab dem Update, ältere Tage bleiben leer.
-- Die Sensoren zur Pausenzeit bleiben vorerst erhalten.
+- Gesucht wird in Automationen, Skripten, Szenen, Dashboards und Vorlagen von Home Assistant. Nutzt du einen Pausen-Sensor außerhalb, zum Beispiel in Node-RED oder Grafana, stelle vorher um.
 - Nur mit Sponsor Max. Update von 2027.1.1n5 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n5] - 2026-12-23

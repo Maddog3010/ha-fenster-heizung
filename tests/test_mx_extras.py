@@ -7,13 +7,16 @@ Vorschau), Verteilung der Heizkosten auf den Zähler und die Trennung gemessen/g
 """
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import pathlib
+import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
-_spec = importlib.util.spec_from_file_location("mx_logic", ROOT / "mx_logic.py")
-L = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(L)
+_pk = types.ModuleType("fhmx")
+_pk.__path__ = [str(ROOT)]
+sys.modules["fhmx"] = _pk
+L = importlib.import_module("fhmx.mx_logic")
 
 
 def _day(**kw):

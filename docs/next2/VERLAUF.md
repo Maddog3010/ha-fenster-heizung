@@ -4,16 +4,24 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N16b, N16c – Modul 1: Wärme-Kern, Haus-Werte, Aufräumen (2027.1.1n6)
+
+- **Wärme-Kern** `waermekern.py` mit `kern/ziel_logic.py`, `kern/luft_logic.py`, `kern/waerme_logic.py`: eine Ziel-Kette mit Deckel ±2 K, gleitendes Wetter, Vorlauf bis 180 Minuten, ein Minutentakt für alle Räume, Abgleich mit dem Gaszähler aus Haus › Gas.
+- **Schalter** `general.kern.neu`, ab Werk aus: alte und neue Rechnung laufen mit, `waerme_get` liefert beide.
+- **Haus-Werte** `raumregeln.py` (Store `raumregeln`): Der Haus-Wert liegt daneben, die Räume behalten vollständige Optionen. Ein Downgrade geht damit ohne Umzug, das Update schreibt nichts in die Räume.
+- **Ersparnis** aus vermiedener Wärme minus Nachheizen; ältere Tage werden beim ersten Start einmal umgerechnet.
+- **Pausen-Sensoren:** Suche nach Verwendung drei Minuten nach dem Start, im Zweifel bleibt alles.
+- **Entfernt:** Kopfbild, Haus-Szene in Modul 1, alte Raumkarten, `layout.blocks`, Altformate bis 1.1, verwaiste Methoden und 142 Stilregeln.
+
 ### N16a – Modul 1 neu gegliedert, Schritt 1 und 2 (2027.1.1n6)
 
 - Grundlage: Konzept „Modul 1 neu gegliedert“ (2. Fassung, 23.12.2026), alle elf Vorschläge angenommen.
 - **Einstellungen** `12cc2-n2-fh-einstellungen.js`: ein Baustein für Blatt und Einstellungen-Seite, Modal `{type:"fh", s, r}`. Felder stehen einmal in `FHX_F`. Gesammelter Entwurf `_fhE`, gespeichert werden nur geänderte Schlüssel auf dem frisch geholten Stand. Die alten Fenster `opt`, `pset` und `my` sind entfernt, alte Reiternamen leitet `FHX_ALT` um.
-- **Haus-Wert ohne neue Ablage:** der häufigste Wert der Räume. Eine echte Ablage mit Erben kommt mit n8.
+- **Haus-Wert ohne neue Ablage:** der häufigste Wert der Räume. Die Ablage folgt mit N16c.
 - **Seite** `12cc-n2-fenster.js`: sechs Blöcke, Raum-Blatt `{type:"fhr"}`, Sätze für den Heizplan eingebettet (`_n2Sa.eb`).
 - **Fühler** `kern/fuehler_logic.py`: Grenze 3 Stunden, wächst mit den gewohnten Pausen des Fühlers bis 12 Stunden. Attribut `raumtemperatur_alt` am Modus-Sensor.
 - **Fensterkontakt:** 30 Minuten Halt nach dem letzten „offen“, danach zählt er als zu.
 - **Wärme** `kern/waerme_logic.py`, WS `waerme_get`: Ventil × Heizlast × Kälte, je Raum und Stunde.
-- Offen: n7 (Wärme-Kern mit Ziel-Kette, Vorheizen, Ersparnis), n8 (Haus-Werte erben, Altes entfernen, Pausen-Sensoren, Messräume).
 
 ### N9d – Grundriss je Raum (2027.1.1n5)
 

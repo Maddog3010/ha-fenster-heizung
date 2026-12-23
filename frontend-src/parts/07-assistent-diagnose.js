@@ -301,14 +301,6 @@
       <div class="mut sm" style="margin-top:4px">Batterie-Schwelle und Benachrichtigung stellst du im Reiter „Ventile“ ein. Sie gelten auch für die Fensterkontakte.</div>`;
     return hdr + cards + set;
   }
-  _devChip(r) {
-    let w = null;
-    for (const e of r.thermos || []) { const i = this._vInfo(e); if (i.lvl === "ok") continue; const l = i.lines[0] || []; if (!w || (i.lvl === "bad" && w[0] !== "bad")) w = [i.lvl, l[1] || "", "valve", "Ventil"]; }
-    for (const e of r.windows || []) { const i = this._wInfo(e); if (i.lvl === "ok") continue; const l = i.lines[0] || []; if (!w || (i.lvl === "bad" && w[0] !== "bad")) w = [i.lvl, l[1] || "", "win", "Kontakt"]; }
-    if (!w) return "";
-    const t = w[1], k = w[3], short = /Batterie/.test(t) ? `${k === "Ventil" ? "Batterie" : "Kontakt-Batterie"}${(t.match(/\((\d+) %\)/) || [])[1] ? " " + t.match(/\((\d+) %\)/)[1] + " %" : " leer"}` : /Nicht erreichbar/.test(t) ? `${k} offline` : /Reagiert/.test(t) ? "Ventil reagiert nicht" : /unverändert/.test(t) ? "Kontakt unverändert" : /offen/.test(t) ? "Fenster lange offen" : `${k} prüfen`;
-    return `<button class="achip ${w[0] === "bad" ? "red" : "amber"}" data-act="diag" data-k="${w[2]}" aria-label="Diagnose öffnen">${ic(w[2] === "win" ? "window" : "thermo", 12)}${esc(short)}</button>`;
-  }
   _dgValves(m) {
     const rooms = this._collect(), cfg = this._vcfg(), rvs = (m.data && m.data.valves) || [], rvf = (e) => rvs.find((v) => v.entity === e);
     const list = []; for (const r of rooms) for (const e of r.thermos || []) list.push({ r, e, i: this._vInfo(e, rvf(e)) });
@@ -528,7 +520,7 @@
       const cur = this._icon(r), L = this._cfg.layout, cc = (L.colors || {})[m.id], ph = (L.photos || {})[m.id];
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
         <div class="sh"><div><b>Raum anpassen</b><span>${esc(r.name)}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        ${this._rkTypePick(r)}${this._hsCfg().on && !String(m.id).startsWith("ms_") ? `<div class="lsec">Name in der Haus-Szene</div><input class="gname" data-f="hsshort" value="${esc((L.short || {})[m.id] || "")}" placeholder="automatisch: ${esc(this._hsName({ id: "", name: r.name }))}" maxlength="12"><div class="mut sm" style="margin:4px 0 8px">Kurzer Name für die Kopfkarte, höchstens 12 Zeichen. Leer = automatisch.</div>` : ""}<div class="lsec">Symbol${this._rkOn() ? `<small class="mut" style="font-weight:500"> · für Kompakt-Liste, Gruppen und andere Module</small>` : ""}</div>
+        ${this._rkTypePick(r)}<div class="lsec">Symbol<small class="mut" style="font-weight:500"> · für andere Module und das Tablet</small></div>
         ${ICON_GROUPS.map(([g, list]) => `<div class="igt">${g}</div><div class="igrid">${list.map(([k, l]) => `<button class="${k === cur ? "sel" : ""}" data-act="pick" data-k="${k}" title="${l}" aria-label="${l}">${ic2(k, 36)}</button>`).join("")}</div>`).join("")}
         <button class="lnk" data-act="preset">Symbol automatisch nach Raumname</button>
         <div class="lsec">Farbe</div>
@@ -573,10 +565,9 @@
         <div class="sh"><div><b>Darstellung</b><span>gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         <div class="lsec">${ic("palette", 15)}Akzentfarbe</div>
         <div class="swatches">${ACCENTS.map((c) => `<button class="sw2 ${a === c ? "sel" : ""}" style="background:${c}" data-act="lacc" data-k="${c}" aria-label="${c}"></button>`).join("")}<label class="cpick"><input type="color" data-f="lacc" value="${a}">Eigene</label></div>
-        ${this._heroLook()}${this._hsLook()}${this._rkLook()}${this._sbLook ? this._sbLook() : ""}${this._saiLink ? this._saiLink() : ""}
-        <div class="lsec">${ic("sun", 15)}Wetter in der Kopfkarte</div>
-        <div class="ltog"><span>Außentemperatur und Wetter anzeigen</span><button class="sw ${w.on ? "on" : ""}" data-act="lwx" aria-pressed="${w.on}" aria-label="Wetter anzeigen"></button></div>
-        ${w.on ? `<div class="hslk">${this._hsLink("wx", `Wetter ${w.entity ? esc(this._wzName(w.entity)) : "automatisch"}${w.outdoor ? " · Außentemperatur " + esc(this._wzName(w.outdoor)) : ""}`)}</div>` : ""}
+        ${this._rkLook()}${this._sbLook ? this._sbLook() : ""}${this._saiLink ? this._saiLink() : ""}
+        <div class="lsec">${ic("sun", 15)}Wetter</div>
+        <div class="hslk">${this._hsLink("wx", `Wetter ${w.entity ? esc(this._wzName(w.entity)) : "automatisch"}${w.outdoor ? " · Außentemperatur " + esc(this._wzName(w.outdoor)) : ""}`)}</div>
         <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
     } else if (m.type === "rep") {
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
@@ -703,7 +694,6 @@
       else if (d.group === "hzblk") { const h = this._hzCfg(); this._cfg.layout.start = { ...(this._cfg.layout.start || {}), order: [...ids, ...h.order.filter((x) => !ids.includes(x))] }; }
       else if (d.group === "mpblk") { const m = d.container.dataset.m, c = this._mpCfg(m); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), [m]: { ...((this._cfg.layout.mp || {})[m] || {}), order: [...ids, ...c.order.filter((x) => !ids.includes(x))] } }; }
       else if (d.group === "gsdv") { const c = this._mpCfg("gs"); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), gs: { ...((this._cfg.layout.mp || {}).gs || {}), dev: [...ids, ...c.dev.filter((x) => !ids.includes(x))] } }; }
-      else this._cfg.layout.blocks = ids;
       this._saveLayout();
     }
     this._drag = null; this._dragging = false; this._render();

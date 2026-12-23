@@ -18,10 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
-    async_track_time_change,
-    async_track_time_interval,
 )
-from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .fehler_logic import scrub
@@ -36,7 +33,10 @@ from . import heizung_protokoll
 from .geraete import GeraeteManager
 from .hersteller import logic as hs_logic, lookup as hs_lookup
 from .kern.fuehler_logic import KONTAKT_HALT, PAUSEN, alt as fuehler_alt, kontakt_offen, merke
-from .kern.waerme_logic import Tageswaerme, leistung, mittel
+from .kern.ziel_logic import text as kette_text
+from .raumregeln import LEBEND, Raumregeln, altdaten
+from .waermekern import HausTakt, RaumWaerme
+from .kern.waerme_logic import Tageswaerme, leistung, median, minuten_je_grad, mittel, nachheizen, pause_spart
 from .mx_logic import valve as oeffnung
 from .raumregelung import RoomRegulator
 from .praesenz import RoomPresence
@@ -70,7 +70,6 @@ from .const import (
     CONF_COP,
     CONF_ENERGY_PER_UNIT,
     CONF_FUEL,
-    CONF_GAS_KWH_PER_M3,
     CONF_HEAT_LOAD,
     CONF_HEAT_POWER,
     CONF_HEATING_ENTITY,
@@ -177,6 +176,7 @@ class WindowController:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
+        self.stand = dict(self.cfg)  # Einstellungen, mit denen der Raum gerade läuft
         self.enabled = True
         self.active = False  # True = Heizung gerade pausiert
         self._saved: dict[str, dict[str, Any]] = {}
@@ -204,8 +204,6 @@ class WindowController:
         self._kwh_archived = 0.0
         self._last_tick = None
         self._w_tick = None
-        self._unsub_e: CALLBACK_TYPE | None = None
-        self._unsub_p: CALLBACK_TYPE | None = None
         self._plan: dict[str, Any] = {"enabled": False, "entries": [], "mode": "heat"}
         self._plan_key: int | str | None = None  # zuletzt angewandter Schaltpunkt
         self._away_temp: float | None = None  # Absenkung bei Abwesenheit oder Urlaub
@@ -219,6 +217,9 @@ class WindowController:
         self._win: dict[str, dict[str, Any]] = {}  # Fensterkontakt -> letzter echter Stand {"offen", "weg"}
         self._fg: dict[str, Any] = {"pausen": []}  # Lebenszeichen des Raumfühlers {"pausen", "zuletzt", "alt"}
         self.waerme = Tageswaerme()  # Wärme je Tag (geschätzt)
+        self._pause: dict[str, Any] = {}  # laufende Fensterpause {"temp", "kwh"}: Temperatur vorher, bisher gezählte Ersparnis
+        self._spar_neu: str | None = None  # ab diesem Tag zählt die Ersparnis nach der neuen Rechnung
+        self.wk = RaumWaerme(self)  # Wärme-Kern: Ziel-Kette, Vorlauf, Auskühlen, Raumluft
         self.heater = HeaterRoom(self)
         self.rt = RoomRegulator(self)  # Regelung mit Raumsensor (Offset-Ausgleich, Abschalten bei Ziel)
         self.pr = RoomPresence(self)  # Präsenzmelder: Mensch im Raum = heizen auf … °C
@@ -258,6 +259,10 @@ class WindowController:
             self._last_aired = la if isinstance(la, str) and dt_util.parse_datetime(la) else None
             self.heater.load(data.get("heater"))
             self.waerme.laden(data.get("waerme"))
+            self.wk.laden(data.get("wk"))
+            self._spar_neu = data.get("spar_neu") if isinstance(data.get("spar_neu"), str) else None
+            p = data.get("pause")
+            self._pause = p if isinstance(p, dict) else {}
             self._win = {k: {"offen": True, "weg": None} for k in (data.get("win_offen") or []) if isinstance(k, str)}
             self._fg["pausen"] = [float(x) for x in (data.get("fg_pausen") or []) if isinstance(x, (int, float))][-PAUSEN:]
             self.rt.load(data.get("rt"))
@@ -268,8 +273,10 @@ class WindowController:
             self._away_saved = {k: float(v) for k, v in (data.get("away_saved") or {}).items()}
             if data.get("paused_since"):
                 self._paused_since = dt_util.parse_datetime(data["paused_since"])
-        else:  # Altformat (bis 1.1.x): nur die gemerkten Thermostate
-            self._saved = data
+            if self._spar_neu is None:   # einmalig: Tage aus alten Versionen ohne eigenen Energiewert mit der festen Leistung umrechnen
+                for tag, sek in self._history.items():
+                    self._kwh_history.setdefault(tag, round(sek / 3600 * self._fixed_kw(), 3))
+        self._spar_neu = self._spar_neu or dt_util.now().date().isoformat()
         self.active = bool(self._saved)
         if self.active and self._paused_since is None:
             self._paused_since = dt_util.now()
@@ -292,22 +299,25 @@ class WindowController:
             )
         self._last_tick = dt_util.now() if self.active else None
         self._w_tick = dt_util.now()
-        self._unsub_p = async_track_time_change(self.hass, self._plan_tick, second=0)
-        self._unsub_e = async_track_time_interval(
-            self.hass, self._energy_tick, timedelta(seconds=60)
-        )
+        takt = self.hass.data.setdefault(DOMAIN, {}).get("takt")
+        if takt is None:   # ein Minutentakt fürs ganze Haus
+            takt = self.hass.data[DOMAIN]["takt"] = HausTakt(self.hass)
+            await takt.async_start()
+        takt.raeume[self.entry.entry_id] = self
         self._was_open = self._any_open()
         self.pr.start()
         self._evaluate()
 
     async def async_stop(self) -> None:
+        if (takt := self.hass.data.get(DOMAIN, {}).get("takt")) is not None:
+            takt.raeume.pop(self.entry.entry_id, None)
         await self.heater.async_frost_off()  # Zusatzheizung nie ohne Regelung weiterlaufen lassen
         self.pr.stop()
         self._cancel_timer()
         self._cancel_pending()
         self._retry_clear()
         self._cancel_notify()
-        for attr in ("_unsub", "_unsub_t", "_unsub_h", "_unsub_e", "_unsub_p"):
+        for attr in ("_unsub", "_unsub_t", "_unsub_h"):
             unsub = getattr(self, attr)
             if unsub:
                 unsub()
@@ -363,6 +373,7 @@ class WindowController:
         self._last_restored = {e: d.get("temperature") for e, d in self._saved.items()}
         pending = await self._restore_thermostats()
         self._energy_step()
+        self._pause_ende()
         now = self._roll()
         if self._paused_since:
             self._seconds += max((now - self._paused_since).total_seconds(), 0)
@@ -406,11 +417,8 @@ class WindowController:
             cur += timedelta(days=1)
         self._day = today.isoformat()
         cutoff = (today - timedelta(days=400)).isoformat()
-        fixed = self._fixed_kw()
         for key in [k for k in self._history if k < cutoff]:
-            secs = self._history.pop(key)
-            self._archived += secs
-            self._kwh_archived += self._kwh_history.pop(key, secs / 3600 * fixed)
+            self._archived += self._history.pop(key)
         for key in [k for k in self._kwh_history if k < cutoff]:
             self._kwh_archived += self._kwh_history.pop(key)
         return now
@@ -434,36 +442,18 @@ class WindowController:
         total = self._kwh
         if scope == "day":
             return total
-        fixed = self._fixed_kw()
         if scope == "total":
-            prefix, extra = "", self._kwh_archived
-        else:
-            prefix, extra = now.strftime("%Y-%m" if scope == "month" else "%Y"), 0.0
-        for day, secs in self._history.items():
-            if day.startswith(prefix):
-                # Tage aus älteren Versionen: Sekunden mal feste Leistung
-                total += self._kwh_history.get(day, secs / 3600 * fixed)
-        return total + extra
+            return total + sum(self._kwh_history.values()) + self._kwh_archived
+        prefix = now.strftime("%Y-%m" if scope == "month" else "%Y")
+        return total + sum(v for k, v in self._kwh_history.items() if k.startswith(prefix))
 
     def kwh_prefix(self, prefix: str) -> float:
         """Eingesparte Wärme (kWh) für einen Monat „JJJJ-MM“ aus den Tageswerten (S3 Monatsbericht); laufender Tag inklusive."""
         now = self._roll()
-        fixed = self._fixed_kw()
-        total = sum(self._kwh_history.get(d, secs / 3600 * fixed) for d, secs in self._history.items() if d.startswith(prefix))
+        total = sum(v for d, v in self._kwh_history.items() if d.startswith(prefix))
         if now.strftime("%Y-%m") == prefix:
             total += self._kwh
         return total
-
-    def minutes_history(self, days: int = 13) -> dict[str, float]:
-        """Pausenminuten der letzten abgeschlossenen Tage (für das Dashboard)."""
-        self._roll()
-        today = dt_util.now().date()
-        out: dict[str, float] = {}
-        for i in range(1, days + 1):
-            key = (today - timedelta(days=i)).isoformat()
-            if key in self._history:
-                out[key] = round(self._history[key] / 60, 1)
-        return out
 
     def fuel_info(self) -> dict[str, Any]:
         """Brennstoff, Einheit und Umrechnung von kWh Wärme in Menge."""
@@ -473,8 +463,6 @@ class WindowController:
             fuel = DEFAULT_FUEL
         unit, default = FUELS[fuel]
         per_unit = cfg.get(CONF_ENERGY_PER_UNIT)
-        if not per_unit and fuel == "erdgas":
-            per_unit = cfg.get(CONF_GAS_KWH_PER_M3)  # Einstellung aus Version 2.3 und älter
         per_unit = float(per_unit or default) or default
         cop = 1.0
         if fuel == "strom":
@@ -499,8 +487,6 @@ class WindowController:
             "menge_pro_kwh": round(info["faktor"], 5),
             "gespartes_gas_kwh": round(kwh, 2),
         }
-        if info["brennstoff"] == "erdgas":
-            out["gespartes_gas_m3"] = amount  # bleibt für ältere Dashboards erhalten
         if info["brennstoff"] == "strom":
             out["cop"] = info["cop"]
         return out
@@ -521,27 +507,23 @@ class WindowController:
         except (AttributeError, ValueError, TypeError):
             return None
 
-    def room_power_kw(self) -> float:
+    def room_power_kw(self, innen: float | None = None) -> float:
         """Aktuelle Heizleistung des Raums.
 
         Mit Raumfläche: Fläche x spezifische Heizlast bei Auslegungstemperatur,
-        skaliert mit (innen - außen) / (innen - Auslegung). Sonst feste Leistung.
+        skaliert mit (innen - außen) / (innen - Auslegung). Sonst feste Leistung. Ein Rechenweg für alle: kern/waerme_logic.py.
         """
         cfg = self.cfg
-        area = float(cfg.get(CONF_ROOM_AREA) or 0)
-        if area <= 0:
-            return self._fixed_kw()
-        design_kw = area * float(cfg.get(CONF_HEAT_LOAD, DEFAULT_HEAT_LOAD)) / 1000
-        t_in = self._indoor_target()
-        t_design = float(cfg.get(CONF_DESIGN_TEMP, DEFAULT_DESIGN_TEMP))
-        t_out = self._outdoor_temp()
-        if t_out is None:
-            factor = 0.5  # ohne Außensensor: pauschal halbe Auslegungsleistung
-        elif t_in <= t_design:
-            factor = 1.0
-        else:
-            factor = min(max((t_in - t_out) / (t_in - t_design), 0.0), 1.0)
-        return design_kw * factor
+        return leistung(float(cfg.get(CONF_ROOM_AREA) or 0), float(cfg.get(CONF_HEAT_LOAD, DEFAULT_HEAT_LOAD)), self._fixed_kw(),
+                        self._indoor_target() if innen is None else innen, self._outdoor_now(), float(cfg.get(CONF_DESIGN_TEMP, DEFAULT_DESIGN_TEMP)))
+
+    def ventil_auf(self) -> float:
+        """Wie weit heizt der Raum gerade (0–1)? Mittel aller Thermostate, ohne Ventilwert zählt „heizt“ als ganz offen."""
+        if self.active or self._heating_off():
+            return 0.0
+        sts = [self.hass.states.get(e) for e in self.cfg[CONF_THERMOSTATS]]
+        return mittel(oeffnung(st.state, {**st.attributes, "valve_position": v / 100} if (v := self.rt.valve_of(st.entity_id, st.attributes)) is not None else dict(st.attributes))
+                      if st is not None and is_heating(st) else 0.0 for st in sts)
 
     def power_info(self) -> dict[str, Any]:
         area = float(self.cfg.get(CONF_ROOM_AREA) or 0)
@@ -631,6 +613,7 @@ class WindowController:
 
     def _current_target_base(self):
         """Was soll gerade gelten? Absenkung bei Abwesenheit hat Vorrang vor dem Heizplan."""
+        self.wk.ohne_ziel()
         if self._away_temp is not None:
             return "away", self._away_temp, False
         mgr = self._general()
@@ -648,10 +631,10 @@ class WindowController:
             if cur and self._haelt(cur[0]):
                 return f"halt:{cur[0]}:{self._halten['temp']:g}", float(self._halten["temp"]), self._plan.get("mode", "heat") in HEATING_MODES
             if cur:
-                delta = (mgr.delta_for(self.cfg) if mgr is not None else 0.0) + (profil.heiz_delta() if profil is not None else 0.0)
                 hp = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "hausplan", None)
-                delta += hp.heiz_delta() if hp is not None else 0.0   # next2 N10: Vorheizen; Fenster, Abwesend und Frostschutz gehen vor
-                temp = min(max(cur[1] + delta, PLAN_MIN_TEMP), PLAN_MAX_TEMP)
+                wetter = mgr is not None and self.cfg.get("weather_adj") != "off"
+                delta, temp = self.wk.ziel(cur, mgr.delta_alt if wetter else 0.0, mgr.delta_neu if wetter else 0.0, profil.heiz_delta() if profil is not None else 0.0,
+                                           hp.heiz_delta() if hp is not None else 0.0)   # Fenster, Abwesend und Frostschutz gehen vor
                 key = f"{cur[0]}:{delta:+g}" if delta else cur[0]
                 return key, temp, self._plan.get("mode", "heat") in HEATING_MODES
         return None
@@ -810,6 +793,11 @@ class WindowController:
         self._signal()
         await self._plan_apply_if_due(force=True)
 
+    async def async_regeln_geaendert(self) -> None:
+        """Regeln (Haus oder Raum) wurden geändert: ohne Neuladen übernehmen."""
+        self._evaluate()
+        await self.async_general_changed()
+
     # --- Lernende Aufheizzeit ------------------------------------------------
     def _room_temps(self) -> tuple[float, float] | None:
         for eid in self.cfg[CONF_THERMOSTATS]:
@@ -867,11 +855,7 @@ class WindowController:
         rows = [x for x in self._learn if isinstance(x.get("min_per_k"), (int, float)) and x["min_per_k"] > 0]
         if len(rows) < 3:
             return None
-
-        def med(vals: list[float]) -> float:
-            v = sorted(vals)
-            n = len(v)
-            return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+        med, jetzt = median, minuten_je_grad(rows, self._outdoor_now())
 
         bands = []
         for label, lo, hi in (("Frost (unter 0 °C)", -99, 0), ("Kühl (0 bis 10 °C)", 0, 10), ("Mild (über 10 °C)", 10, 99)):
@@ -885,6 +869,7 @@ class WindowController:
             "days": min(days, LEARN_KEEP_DAYS),
             "samples": len(rows),
             "rate": round(60 / med([x["min_per_k"] for x in rows]), 2),
+            "rate_jetzt": round(60 / jetzt, 2),   # passend zur Außentemperatur
             "bands": bands,
         }
 
@@ -1033,6 +1018,8 @@ class WindowController:
             add("info", f"{len(heating)} von {len(states)} Thermostaten im Heizbetrieb")
         elif not self.active:
             add("info", "Die Thermostate stehen auf „aus“, es gibt nichts zu regeln")
+        if self.wk.ohne_wirkung:
+            add("warn", "Es heizt seit einer Stunde, aber der Raum wird nicht wärmer: Ventil klemmt oder die Heizung ist kalt")
         if self._heating_off() and not opened:
             add("info", "Der Heizungs-Sensor meldet „Heizung aus“: Es bleibt nur die Fenstermeldung")
         if self.rt.cutting:
@@ -1064,12 +1051,23 @@ class WindowController:
                     when = now.replace(second=0, microsecond=0) + timedelta(minutes=mins)
                     gap = (when.date() - now.date()).days
                     day = "" if gap == 0 else "morgen " if gap == 1 else ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][when.weekday()] + " "
+                    if self.wk.kette and self.wk.kette["schritte"]:
+                        add("info", kette_text(self.wk.kette))
                     add("info", f"Heizplan: aktuell {deg(cur[1])}, ab {day}{when:%H:%M} Uhr {deg(ntemp)}")
             else:
                 add("info", "Der Heizplan ist ausgeschaltet")
         else:
             add("info", "Kein Heizplan eingerichtet")
         return out[:8]
+
+    async def async_minute(self, now) -> None:
+        """Einmal je Minute vom Haus-Takt (waermekern.HausTakt)."""
+        await self._plan_tick(now)
+        self._energy_tick(now)
+        if self.wk.minute():
+            if self.wk.ohne_wirkung:
+                diag_log(self.hass, "warning", "Der Raum wird trotz Heizen seit einer Stunde nicht wärmer: Ventil oder Heizung prüfen.", entity=self.cfg[CONF_THERMOSTATS][0], room=self.entry.title)
+            self._signal()
 
     async def _plan_tick(self, _now) -> None:
         self._fuehler_pruefen()
@@ -1102,21 +1100,31 @@ class WindowController:
         if not self.active or last is None:
             return
         dt = min(max((now - last).total_seconds(), 0.0), 300.0)
-        self._kwh += self.room_power_kw() * dt / 3600
+        soll = self._indoor_target()
+        plus = pause_spart(self.room_power_kw(), dt / 3600, self.room_temperature(), soll)
+        self._kwh += plus
+        self._pause["kwh"] = float(self._pause.get("kwh") or 0.0) + plus
+
+    def _pause_ende(self) -> None:
+        """Nach dem Lüften holt der Raum Wärme nach: Sie wird von der Ersparnis dieser Pause abgezogen."""
+        ab = min(nachheizen(float(self.cfg.get(CONF_ROOM_AREA) or 0), self._pause.get("temp"), self.room_temperature()), float(self._pause.get("kwh") or 0.0))
+        self._kwh, self._pause = max(self._kwh - ab, 0.0), {}
+
+    def spar_info(self) -> dict[str, Any]:
+        """Geschätzte Ersparnis durch Fensterpausen für die Oberfläche: Menge und kWh je Zeitraum."""
+        f = self.fuel_info()
+        z = {k: [round(self.kwh(k) * f["faktor"], 2), round(self.kwh(k), 2)] for k in ("day", "month", "year", "total")}
+        return {**z, "brennstoff": f["brennstoff"], "menge_pro_kwh": round(f["faktor"], 5), "pausen": self.pauses_today, "kw": round(self.room_power_kw(), 2), "neu_ab": self._spar_neu}
 
     def _waerme_step(self) -> None:
         """Jede Minute: Wärme zählen, die der Raum gerade bekommt (Schätzung aus Ventilöffnung und Heizleistung)."""
         now = dt_util.now()
         dt, self._w_tick = min(max((now - (self._w_tick or now)).total_seconds(), 0.0), 300.0), now
         self.waerme.wechsel(now.date().isoformat(), (now.date() - timedelta(days=1)).isoformat())
-        auf = 0.0
-        if not self.active and not self._heating_off():
-            sts = [self.hass.states.get(e) for e in self.cfg[CONF_THERMOSTATS]]
-            auf = mittel(oeffnung(st.state, {**st.attributes, "valve_position": v / 100} if (v := self.rt.valve_of(st.entity_id, st.attributes)) is not None else dict(st.attributes))
-                         if st is not None and is_heating(st) else 0.0 for st in sts)
-        aussen, cfg = self._outdoor_now(), self.cfg
-        innen = self.room_temperature()
-        kw = leistung(float(cfg.get(CONF_ROOM_AREA) or 0), float(cfg.get(CONF_HEAT_LOAD, DEFAULT_HEAT_LOAD)), self._fixed_kw(), innen if innen is not None else 20.0, aussen, float(cfg.get(CONF_DESIGN_TEMP, DEFAULT_DESIGN_TEMP)))
+        auf, aussen, innen = self.ventil_auf(), self._outdoor_now(), self.room_temperature()
+        takt = self.hass.data.get(DOMAIN, {}).get("takt")
+        f = takt.faktor if takt is not None and self.fuel_info()["brennstoff"] == "erdgas" else 1.0   # Abgleich mit dem Gaszähler
+        kw = self.room_power_kw(innen if innen is not None else 20.0) * f
         self.waerme.plus(now.hour, kw * auf * dt / 3600, aussen)
         if auf > 0 or now.minute == 0:
             self._store.async_delay_save(self._data, 300)
@@ -1125,7 +1133,7 @@ class WindowController:
         now = dt_util.now()
         g = self.waerme.gestern_bis(now.hour, now.minute)
         return {"heute": round(self.waerme.heute(), 2), "gestern_bis": round(g, 2) if g is not None else None,
-                "tage": self.waerme.verlauf([(now.date() - timedelta(days=i)).isoformat() for i in range(tage - 1, 0, -1)])}
+                "kern": self.wk.info(), "tage": self.waerme.verlauf([(now.date() - timedelta(days=i)).isoformat() for i in range(tage - 1, 0, -1)])}
 
     @callback
     def _energy_tick(self, _now) -> None:
@@ -1169,6 +1177,9 @@ class WindowController:
             "last_aired": self._last_aired,
             "heater": self.heater.data(),
             "waerme": self.waerme.daten(),
+            "wk": self.wk.daten(),
+            "spar_neu": self._spar_neu,
+            "pause": self._pause,
             "win_offen": [k for k, v in self._win.items() if v.get("offen")],
             "fg_pausen": self._fg["pausen"],
             "rt": self.rt.data(),
@@ -1388,6 +1399,7 @@ class WindowController:
             self.active = True
             self._paused_since = self._roll()
             self._last_tick = self._paused_since
+            self._pause = {"temp": self.room_temperature(), "kwh": 0.0}
             self._pauses += 1
             sperre = f"{str(cfg[CONF_BLOCK_FROM])[:5]} und {str(cfg[CONF_BLOCK_TO])[:5]} Uhr" if cfg.get(CONF_BLOCK_FROM) and cfg.get(CONF_BLOCK_TO) else ""
             heizung_protokoll.pausiert(self, float(cfg.get(CONF_OPEN_DELAY, DEFAULT_OPEN_DELAY)), self._outdoor_temp() if cfg.get(CONF_OUTDOOR_SENSOR) else None,
@@ -1473,6 +1485,7 @@ class WindowController:
         self._last_restored = {e: d.get("temperature") for e, d in self._saved.items()}
         pending = await self._restore_thermostats()
         self._energy_step()
+        self._pause_ende()
         now = self._roll()
         pause_min = (now - self._paused_since).total_seconds() / 60 if self._paused_since else 0
         if self._paused_since:
@@ -1590,6 +1603,11 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if (alt := altdaten(dict(entry.data), dict(entry.options))) is not None:   # Felder aus sehr alten Versionen, einmalig
+        hass.config_entries.async_update_entry(entry, data=alt[0], options=alt[1])
+    if "raumregeln" not in hass.data.setdefault(DOMAIN, {}):   # Regeln fürs Haus: vor den Räumen, sie bestimmen auch, welche Sensoren es noch gibt
+        hass.data[DOMAIN]["raumregeln"] = Raumregeln(hass)
+        await hass.data[DOMAIN]["raumregeln"].async_start()
     controller = WindowController(hass, entry)
     entry.runtime_data = controller
     await controller.async_start()
@@ -1778,6 +1796,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    ctrl = getattr(entry, "runtime_data", None)
+    if ctrl is not None and entry.state is ConfigEntryState.LOADED:
+        neu = {**entry.data, **entry.options}
+        anders = {k for k in {*neu, *ctrl.stand} if neu.get(k) != ctrl.stand.get(k)}
+        if anders <= LEBEND:   # nur Regeln: gelten sofort, die Entitäten des Raums bleiben ohne Unterbrechung da
+            ctrl.stand = neu
+            if anders:
+                await ctrl.async_regeln_geaendert()
+            return
     await hass.config_entries.async_reload(entry.entry_id)
 
 
@@ -1800,6 +1827,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             mk = hass.data.get(DOMAIN, {}).pop("musik", None)
             if mk is not None:  # Modul 23: Datenbank schließen, Musik-Backend aus der Seitenleiste
                 await mk.async_stop()
+            regeln = hass.data.get(DOMAIN, {}).pop("raumregeln", None)
+            if regeln is not None:
+                regeln.async_stop()
+            takt = hass.data.get(DOMAIN, {}).pop("takt", None)
+            if takt is not None:
+                takt.async_stop()
             mgr = hass.data.get(DOMAIN, {}).pop("presence", None)
             if mgr is not None:
                 mgr.async_stop()

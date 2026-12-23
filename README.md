@@ -98,6 +98,7 @@ Die Module 2 bis 4 sind ab Werk an, alle weiteren aus. Einschalten und einrichte
 - **Optik „Glas“:** Karten wie Glasscheiben vor einem Zimmer, 107 neue Symbole und ein 3D-Haus, das Tag, Abend und das Wetter vor deiner Tür zeigt. Auf schwachen Geräten automatisch ohne Durchsicht.
 - **Heute:** Lage-Satz, vier Kennzahlen, Hausplan, Räume, Hinweise mit Aktion und Schnellaktionen.
 - **Räume:** alle Räume nach Etagen mit Komfort-Note, je Raum eine eigene Seite. Deine Räume aus Modul 1 und dem früheren Grundriss ziehen von selbst um.
+- **Fenster & Heizung:** neu gegliedert, alle Einstellungen in einem Blatt, Regeln fürs ganze Haus, je Raum ein Blatt mit Ziel, Heizplan und Verlauf, geschätzte Wärme in kWh.
 - **Plan:** ein gemeinsamer Plan für Auto, Warmwasser, Heizung und Geräte über 24 Stunden. Je Gerät stellst du „zeigen“, „vorschlagen“ oder „steuern“ ein, der Not-Aus nimmt alles zurück.
 - **Bericht, Ziele, Mitteilungen:** der Monat in einem Satz, Ziele mit Hochrechnung und eine Ruhezeit für alle Meldungen.
 - **Warum? und Rückgängig:** Jede Schaltung nennt ihren Grund und lässt sich zurücknehmen.

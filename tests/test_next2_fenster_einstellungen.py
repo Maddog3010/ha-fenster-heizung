@@ -90,8 +90,10 @@ def test_haus_wert_laesst_abweichende_raeume_in_ruhe(seite):
     assert pg.evaluate(WERTE, "open_delay") == {"e_wz": 180, "e_bad": 180, "e_sz": 900, "e_ku": 180}
     assert "Schlafzimmer weicht ab: 15 Min." in pg.locator(".fhxc").inner_text()
     w = _speichern(pg)
-    assert sorted(x["entry_id"] for x in w) == ["e_bad", "e_ku", "e_wz"], "Schlafzimmer wird nicht einmal geschrieben"
-    bad = next(x for x in w if x["entry_id"] == "e_bad")["options"]
+    assert [(x["type"].split("/")[1], x["werte"]) for x in w] == [("raumregeln_set", {"open_delay": 180})], "eine Änderung fürs Haus, die Räume zieht das Backend nach"
+    opt = pg.evaluate("() => window.__opt")
+    assert opt["e_sz"]["open_delay"] == 900
+    bad = opt["e_bad"]
     assert bad["open_delay"] == 180 and bad["action"] == "setback" and bad["room_temp_sensor"] == "sensor.temp_bad" and bad["room_area"] == 8
     assert pg.evaluate("() => el._fhxN()") == 0
 
@@ -141,14 +143,14 @@ def test_raum_ohne_thermostat_wird_nicht_gespeichert(seite):
 
 def test_fehler_beim_speichern_behaelt_den_rest(seite):
     pg = seite(bereich="fen")
-    _typ(pg, "[data-k=open_delay][data-r='']", "3")
+    pg.evaluate("() => { el._fhxNimm('open_delay', 'e_wz', 180); el._fhxNimm('open_delay', 'e_ku', 180); }")
     pg.evaluate("() => { window.__fehlOpt = 'e_ku'; }")
     _speichern(pg)
     assert pg.evaluate("() => el._fhxN()") == 1 and pg.evaluate("() => Object.keys(el._fhxGeaendert().R)") in (["e_ku"], ["e_ku", "e_wz"])
     pg.evaluate("() => { window.__fehlOpt = ''; }")
     _speichern(pg)
     assert pg.evaluate("() => el._fhxN()") == 0
-    assert pg.evaluate("() => Object.values(window.__opt).map((o) => o.open_delay).sort()") == [180, 180, 180, 900]
+    assert pg.evaluate("() => [window.__opt.e_wz, window.__opt.e_ku, window.__opt.e_bad].map((o) => o.open_delay)") == [180, 180, 300]
 
 
 def test_alles_zusammen_speichern_und_zurueck(seite):
@@ -160,13 +162,13 @@ def test_alles_zusammen_speichern_und_zurueck(seite):
     pg.wait_for_timeout(300)
     pg.evaluate("() => { el._fhxNimm('notify_after', '', 30); }")
     w = _speichern(pg)
-    assert [x["type"].split("/")[1] for x in w] == ["saetze_set", "set_presence"] + ["set_options"] * 4
-    assert w[1]["presence"] == {"temp": 15, "keep_mode": True}
+    assert [x["type"].split("/")[1] for x in w] == ["saetze_set", "raumregeln_set", "set_presence"]
+    assert w[2]["presence"] == {"temp": 15, "keep_mode": True}
     pg.evaluate("() => { window.__fhw.length = 0; }")
     pg.get_by_text("Rückgängig").first.click()
     pg.wait_for_timeout(800)
     z = pg.evaluate("() => window.__fhw")
-    assert z[0]["type"].endswith("saetze_zurueck") and z[1]["presence"]["temp"] == 16
+    assert z[0]["type"].endswith("saetze_zurueck") and next(x for x in z if "presence" in x)["presence"]["temp"] == 16
     assert pg.evaluate("() => new Set(Object.values(window.__opt).map((o) => o.notify_after)).size") == 1
     assert pg.evaluate("() => window.__opt.e_wz.notify_after") == 20
 
@@ -207,3 +209,32 @@ def test_iphone_liste_dann_bereich(seite):
     pg.click(".fhxk [data-act=fhxgo]")
     pg.wait_for_timeout(200)
     assert pg.locator(".fhxl button").count() == 9
+
+
+def test_rueckgaengig_laesst_eigene_werte_stehen(seite):
+    """Ein Raum, der schon vorher den neuen Wert hatte, darf beim Zurücknehmen nicht auf den alten Haus-Wert springen."""
+    pg = seite(bereich="fen")
+    _typ(pg, "[data-k=open_delay][data-r='']", "15")
+    _speichern(pg)
+    assert pg.evaluate("() => new Set(Object.values(window.__opt).map((o) => o.open_delay)).size") == 1
+    pg.get_by_text("Rückgängig").first.click()
+    pg.wait_for_timeout(800)
+    assert pg.evaluate("() => Object.fromEntries(Object.entries(window.__opt).map(([k, o]) => [k, o.open_delay]))") == {"e_wz": 300, "e_bad": 300, "e_sz": 900, "e_ku": 300}
+    assert pg.evaluate("() => window.__haus.open_delay") == 300
+
+
+def test_neue_berechnung_wird_verglichen_und_eingeschaltet(seite):
+    pg = seite(bereich="ger")
+    t = pg.locator(".fhxv").inner_text()
+    assert "17,5 °C" in t and "75 Min." in t and "110 Min." in t and "Gerade 2 Räume anders" in pg.locator(".fhxc").inner_text()
+    pg.click("[data-act=fhxkern]")
+    w = _speichern(pg)
+    assert w[0]["type"].endswith("set_general") and w[0]["general"]["kern"] == {"neu": True}
+
+
+def test_praesenz_regeln_nur_mit_melder(seite):
+    pg = seite(bereich="anw")
+    assert "Präsenzmelder in den Räumen" not in pg.locator(".fhxc").inner_text()
+    pg.evaluate("() => { el._fhxNimm('pr_entity', 'e_bad', 'binary_sensor.praesenz_bad'); el._fhxAuf('anw'); }")
+    pg.wait_for_timeout(200)
+    assert "PRÄSENZMELDER IN DEN RÄUMEN" in pg.locator(".fhxc").inner_text().upper() and pg.locator("[data-k=pr_off_delay][data-r='']").count() == 1

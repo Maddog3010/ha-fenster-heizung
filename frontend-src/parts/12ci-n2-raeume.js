@@ -62,7 +62,7 @@
     const alle = [...D.raeume].sort((a, b) => !!(b.w && b.w.alarm) - !!(a.w && a.w.alarm)), offen = alle.filter((r) => r.w && r.w.offen && r.w.offen.length), al = alle.filter((r) => r.w && r.w.alarm);
     const T = alle.filter((r) => r.w && r.w.t != null && r.bild !== "aussen").map((r) => r.w.t), an = alle.reduce((s, r) => s + ((r.w && r.w.an) || 0), 0);
     const neu = adm ? `<button class="rak raneu" data-act="n2raneu"><i aria-hidden="true">+</i>Raum anlegen<small>aus Home Assistant oder neu</small></button>` : "";
-    if (!alle.length) return `<sw-modulseite ${this._n2Kopf(R, "Noch keine Räume. Lege den ersten an, dann nutzen ihn alle Module.")}><div class="rag">${neu}</div></sw-modulseite>`;
+    if (!alle.length) return `<sw-modulseite ${this._n2Kopf(R, "Noch keine Räume. Lege den ersten an, dann nutzen ihn alle Module.")}><div class="rag">${neu}</div>${this._raMess()}</sw-modulseite>`;
     const satz = al.length ? `Alarm in ${al.map((r) => r.name).join(" und ")}.` : `${alle.length} ${alle.length === 1 ? "Raum" : "Räume"}${D.etagen.length > 1 ? ` auf ${D.etagen.length} Etagen` : ""}${offen.length ? `, Fenster offen in ${offen.map((r) => r.name).slice(0, 3).join(", ")}${offen.length > 3 ? " und weiteren" : ""}` : ", alle Fenster zu"}.`;
     const bil = [
       { titel: "Haus-Note", wert: D.note != null ? num(D.note, 1) : "–", einheit: "", art: D.note == null ? "info" : D.note < 3 ? "gut" : "warnung", vergleich: D.note == null ? "noch ohne Fühler" : "1 ist sehr gut" },
@@ -76,8 +76,13 @@
     const teile = G.map((g, i) => { const m2 = g.r.reduce((s, r) => s + (r.m2 || 0), 0); return `${g.name ? `<div class="raet">${esc(g.name)} <small>${g.r.length} ${g.r.length === 1 ? "Raum" : "Räume"}${m2 ? ` · ${num(m2, 0)} m²` : ""}</small></div>` : ""}<div class="rag">${g.r.map((r) => this._raKachel(r)).join("")}${i === G.length - 1 ? neu : ""}</div>`; }).join("");
     const hin = adm && D.fragen.length ? `<div class="rahin" role="status">${this._gx("flat", 30) || ""}<span><b>${D.fragen.length} ${D.fragen.length === 1 ? "Frage" : "Fragen"} zu deinen Räumen.</b> Sie wurden aus Modul 1 und dem früheren Grundriss zusammengeführt.</span><button class="pillbtn pri" data-act="n2raum">Prüfen</button></div>` : "";
     return `<sw-modulseite ${this._n2Kopf(R, satz)}><sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div>${hin}<div class="rakopf">${D.etagen.length > 1 ? sg(S.et, [["", `Alle ${alle.length}`], ...D.etagen.map((e) => [e.id, e.name])], "Etage") : ""}${sg(S.ans, [["waerme", "Wärme"], ["licht", "Licht"], ["sicher", "Sicherheit"]], "Ansicht")}</div>${teile || `<div class="n2leer">Auf dieser Etage gibt es noch keinen Raum.</div>`}</div>
+      <div>${hin}<div class="rakopf">${D.etagen.length > 1 ? sg(S.et, [["", `Alle ${alle.length}`], ...D.etagen.map((e) => [e.id, e.name])], "Etage") : ""}${sg(S.ans, [["waerme", "Wärme"], ["licht", "Licht"], ["sicher", "Sicherheit"]], "Ansicht")}</div>${teile || `<div class="n2leer">Auf dieser Etage gibt es noch keinen Raum.</div>`}${S.et ? "" : this._raMess()}</div>
       ${adm ? this._raSeite0() : ""}</sw-modulseite>`;
+  }
+  /* Messräume: nur Temperatur und Feuchte, es wird nichts gesteuert (bis 2027.1.1n5 in Modul 1) */
+  _raMess() {
+    const L = this._msList(), h = this._msRescueBox(), neu = this._admin() ? `<button class="lnk" data-act="msxadd">Messraum hinzufügen ›</button>` : ""; if (!L.length && !h) return "";
+    return `${h}<div class="raet">Messräume <small>nur Temperatur und Luftfeuchte</small></div><div class="rooms msg">${L.map((m) => this._msCard(m)).join("")}</div>${neu}`;
   }
   /* Rechte Spalte: Papierkorb und was für alle gilt */
   _raSeite0() {

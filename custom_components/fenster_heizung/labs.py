@@ -17,6 +17,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
+from .waermekern import VH_MAX_NEU, neu_aktiv
 from .const import DOMAIN
 from .diag import diag_log
 from .kern.protokoll import protokoll
@@ -40,13 +41,6 @@ SAFE_MAX = 62.0
 
 
 # --------------------------------------------------------------------------- reine Rechnung
-def vh_lead(gain_k: float, rate_kh: float | None, max_min: float) -> int:
-    """Minuten, die der Heizplan früher starten soll. 0 = kein Vorlauf."""
-    if rate_kh is None or rate_kh <= 0 or gain_k <= 0:
-        return 0
-    return int(min(max_min, round(gain_k / rate_kh * 60)))
-
-
 def ld_decide(shift: int, wait: int, min_kwh: float, fc_today: float | None, fc_tomorrow: float | None, overdue: bool) -> int:
     """Neue Verschiebung (in Tagen) des Legionellenlaufs. Wird einmal pro Tag am Laufzeitpunkt entschieden."""
     if overdue or shift >= wait:
@@ -182,6 +176,10 @@ def lab_on(hass: HomeAssistant, lab: str) -> bool:
     return lab in (labs_cfg(hass).get("on") or [])
 
 
+def _roh(hass: HomeAssistant, key: str) -> Any:
+    return (labs_cfg(hass).get("cfg") or {}).get(key)
+
+
 def lab_val(hass: HomeAssistant, key: str) -> float:
     v = (labs_cfg(hass).get("cfg") or {}).get(key)
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else DEFAULTS[key]
@@ -233,27 +231,27 @@ class LabsManager:
         return True
 
     # ---- Smart Vorheizen (Modul 1)
+    def vh_hoechstens(self, neu: bool) -> float:
+        """„Höchstens so früh“: eigener Wert, sonst ab Werk 90 Minuten, in der neuen Rechnung 180."""
+        eigen = _roh(self.hass, "vh_max")
+        return VH_MAX_NEU if neu and eigen is None else lab_val(self.hass, "vh_max")
+
+    def vh_hub(self) -> float:
+        return lab_val(self.hass, "vh_dk")
+
     def vh_point(self, ctrl: Any, cur: tuple[int, float]) -> tuple[int, float] | None:
         """Schaltpunkt, der schon jetzt gelten soll, weil der Raum vorgeheizt werden muss. Sonst None."""
         if not lab_on(self.hass, "vh"):
             return None
-        nxt = ctrl.plan_next()
-        if not nxt:
+        neu = neu_aktiv(self.hass)
+        v = ctrl.wk.vorlauf(neu, self.vh_hoechstens(neu), self.vh_hub())
+        if v is None or v["min"] <= 0 or v["in"] > v["min"]:
             return None
-        point, mins = nxt
-        if point[1] <= cur[1]:
-            return None
-        room_t = ctrl.room_temperature()
-        info = ctrl.learning_info()
-        if room_t is None or room_t >= point[1] or not info:
-            return None
-        lead = vh_lead(min(lab_val(self.hass, "vh_dk"), point[1] - room_t), float(info["rate"]), lab_val(self.hass, "vh_max"))
-        if lead <= 0 or mins > lead:
-            return None
+        point, mins, lead, room_t, rate, hoechstens = v["punkt"], v["in"], v["min"], v["raum"], 60 / v["je_k"], round(self.vh_hoechstens(neu))
         room = str(getattr(getattr(ctrl, "entry", None), "title", "") or "")
         if self._log_once(f"vh:{room}:{point[0]}:{dt_util.now().date()}", "info", f"Vorheizen: Der Heizplan startet {mins} Min. früher (Vorlauf {lead} Min.)", room):
             protokoll(self.hass, "fh", "vorheizen", f"{room or 'Raum'} heizt früher", f"{mins} Min. vor dem Heizplan", satz=f"Damit der Raum pünktlich {zahl(point[1])} °C hat, beginnt das Heizen {mins} Minuten früher.",
-                      gruende=[grund("Raum", f"{zahl(point[1])} °C", f"{zahl(room_t)} °C", False), grund("Gelernte Aufheizzeit", "", f"{zahl(float(info['rate']))} °C je Stunde"), grund("Vorlauf", f"höchstens {round(lab_val(self.hass, 'vh_max'))} Min.", f"{lead} Min.")])
+                      gruende=[grund("Raum", f"{zahl(point[1])} °C", f"{zahl(room_t)} °C", False), grund("Gelernte Aufheizzeit", "", f"{zahl(rate)} °C je Stunde"), grund("Vorlauf", f"höchstens {hoechstens} Min.", f"{lead} Min.")])
         return point
 
     # ---- Legionellenschutz nach Sonne (Modul 2)

@@ -44,6 +44,7 @@ OPTIONAL_KEYS = (
 )
 
 SIGNAL_UPDATE = "fenster_heizung_update_{}"
+SIGNAL_MINUTE = "fenster_heizung_minute_{}"  # Haus-Takt: einmal je Minute, Sensoren schreiben nur bei Änderung
 
 HEATING_MODES = ("heat", "auto")
 
@@ -68,7 +69,6 @@ MODE_DISABLED = "regelung_aus"
 MODES = [MODE_ACTIVE, MODE_PAUSED, MODE_WINDOW_ONLY, MODE_DISABLED]
 
 CONF_HEAT_POWER = "heat_power_kw"
-CONF_GAS_KWH_PER_M3 = "gas_kwh_per_m3"  # alt (bis 2.3), nur noch als Rückfall für Erdgas
 CONF_FUEL = "fuel"
 CONF_ENERGY_PER_UNIT = "energy_per_unit"
 CONF_COP = "cop"
@@ -83,7 +83,6 @@ FUELS: dict[str, tuple[str, float]] = {
     "strom": ("kWh", 1.0),
 }
 DEFAULT_HEAT_POWER = 1.0
-DEFAULT_GAS_KWH_PER_M3 = 10.0
 
 CONF_ROOM_AREA = "room_area"
 CONF_HEAT_LOAD = "heat_load_w_m2"
@@ -96,7 +95,6 @@ STATIC_URL = "/fenster_heizung_static"
 
 PLAN_MIN_TEMP = 5.0
 PLAN_MAX_TEMP = 30.0
-BLOCK_IDS = ("hero", "presence", "tiles", "chart", "pv", "rooms")
 GROUP_ICON_IDS = ("layers", "home", "bed", "sofa", "desk")
 MAX_GROUPS = 12
 ROOM_ICON_IDS = (
@@ -109,15 +107,6 @@ ROOM_ICON_IDS = (
 # Grenzen für Darstellung (Farben, Raumfotos)
 MAX_PHOTOS = 12
 MAX_PHOTO_CHARS = 150_000
-MAX_HERO_PHOTOS = 12
-MAX_HERO_CHARS = 300_000
-HERO_MODES = ("standard", "time", "season", "weather")
-HERO_SLOTS = (
-    "time:night", "time:sunrise", "time:day", "time:sunset",
-    "season:spring", "season:summer", "season:autumn", "season:winter",
-    "weather:sunny", "weather:clear-night", "weather:partlycloudy", "weather:cloudy", "weather:rainy",
-    "weather:pouring", "weather:snowy", "weather:fog", "weather:lightning",
-)
 PLAN_MODES = ("keep", "heat", "auto")
 
 # 2.6.0: Raumluft, Wetter-Anpassung, Aufheizzeit, Updates

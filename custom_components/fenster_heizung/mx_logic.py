@@ -16,8 +16,9 @@ Heizkosten je Raum (Build 3)
 """
 from __future__ import annotations
 
-import math
 from typing import Any, Iterable
+
+from .kern.luft_logic import taupunkt as dewpoint
 
 SAMPLE_MIN = 5  # Minuten je Probe
 PER_H = 60 // SAMPLE_MIN
@@ -76,14 +77,6 @@ def air_grade(per_day: float, kipp_h_week: float) -> int:
     if kipp_h_week < 20:
         return 4
     return 5
-
-
-def dewpoint(t: float, rh: float) -> float:
-    """Taupunkt nach Magnus (°C)."""
-    rh = min(max(rh, 1.0), 100.0)
-    a, b = 17.62, 243.12
-    g = math.log(rh / 100.0) + a * t / (b + t)
-    return b * g / (a - g)
 
 
 def is_risk(t: float | None, rh: float | None, wall_off: float = DEF_LIMITS["wall"]) -> bool:

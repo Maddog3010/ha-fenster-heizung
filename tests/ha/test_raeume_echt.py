@@ -162,7 +162,6 @@ async def test_loeschen_waehrend_der_pause_laesst_die_heizung_nicht_aus(R):
     c = h.config_entries.async_get_entry(BAD).runtime_data
     h.states.async_set("binary_sensor.bad", "on", F)
     await h.async_block_till_done()
-    await c._pause() if hasattr(c, "_pause") else None
     if not c.active:   # Verzögerung abwarten
         from datetime import timedelta
         from homeassistant.util import dt as dt_util

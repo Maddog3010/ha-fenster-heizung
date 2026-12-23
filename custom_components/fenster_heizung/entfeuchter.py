@@ -40,6 +40,8 @@ import time
 from datetime import timedelta
 from typing import Any
 
+from .kern.luft_logic import absolut as abs_h
+
 _LOGGER = logging.getLogger(__name__)
 
 TICK_SECONDS = 30
@@ -223,12 +225,6 @@ def period_sum(days: dict[str, dict[str, float]], keys: list[str]) -> dict[str, 
         for f in out:
             out[f] += float(d.get(f) or 0)
     return {k: round(v, 3) for k, v in out.items()}
-
-
-def abs_h(t: float, rh: float) -> float:
-    """Absolute Feuchte in g/m³ (Magnus)."""
-    es = 6.112 * math.exp(17.62 * t / (243.12 + t))
-    return 216.7 * (rh / 100 * es) / (273.15 + t)
 
 
 def tank_fill(dev: dict[str, Any], run_h: float) -> float | None:

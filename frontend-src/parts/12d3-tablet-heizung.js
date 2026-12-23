@@ -116,10 +116,6 @@
       else if (kind === "wxmap") this._tm2WxMapDraw(box, w, h);
       else if (kind === "abpay") this._tm2AbChart(box, w, h);
       else if (kind === "csimg") this._tm2CsImg(box, w, h);
-      else {
-        const rooms = (kind === "fhroom" ? this._collect().filter((r) => r.id === box.dataset.id) : [...this._collect()].sort((a, b) => a.ci - b.ci));
-        box.innerHTML = this._chart(rooms, { w, h });
-      }
     });
   }
   /* Änderung hinter der PIN: gleich ausführen, wenn keine PIN gesetzt oder gerade entsperrt */
@@ -213,9 +209,9 @@
     const tabs = [["ctl", "Regeln"], ...(hasDev ? [["dev", dev ? "Geräte & Luft" : "Raumluft"]] : []), ["stat", "Statistik"]], tab = tabs.some((t) => t[0] === m.tab) ? m.tab : "ctl";
     let body = "";
     if (tab === "dev") body = `<div class="tm2dev">${dev ? `<div>${dev}</div>` : ""}${air ? `<div>${air}</div>` : ""}</div>`;
-    else if (tab === "stat") body = `${this._tm2Sums([r])}<div class="tm2ch tm2rch" data-tm2ch="fhroom" data-id="${id}"></div><button class="btn2 tm2wide" data-act="rep" data-id="${id}">${ic("chart", 18)} Tagesbericht mit Verlauf</button>`;
+    else if (tab === "stat") body = `${this._tm2Sums([r])}<div class="fhwt tm2rch">${(() => { const W = this._fhwSumme([r]); return W ? this._fhwBalken(W).h : `<div class="n2leer">Die Wärme wird gerade geladen.</div>`; })()}</div><button class="btn2 tm2wide" data-act="rep" data-id="${id}">${ic("chart", 18)} Tagesbericht mit Verlauf</button>`;
     else {
-      const min = s.anyOpen ? s.mins : r.sc.day?.min || 0;
+      const wz = this._fhwSumme([r]);
       const kpi = (l, v, sub, c) => `<div class="tm2kpi" style="--a:${c}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
       const p0 = this._cfg.plans[r.id] || { enabled: false, entries: [] }, pts = s.pts, now = nowMin(), nx = pts.length ? nextPt(pts, now) : null;
       const plan = pts.length ? `${bar(pts, s.today, now)}<div class="pnow">${s.planOn ? "Jetzt" : (r.planOn ?? p0.enabled) ? "Ruht gerade. Plan" : "Aus. Plan"} <b>${num(at(pts, now), 1)} °C</b> · ab ${fmtT((nx.w % 10080) % 1440)} Uhr <b>${num(nx.t, 1)} °C</b></div>` : `<div class="pnow">Noch kein Heizplan eingerichtet.</div>`;
@@ -223,7 +219,7 @@
       const ev = L.ev == null ? `<div class="tm2ev mut">Verlauf wird geladen …</div>` : L.ev.length ? [...L.ev].reverse().slice(0, window.innerHeight < 700 ? 1 : 3).map((e) => `<div class="tm2ev"><time>${tm(e.t)}</time><span>${esc(e.x)}</span></div>`).join("") : `<div class="tm2ev mut">In den letzten 12 Stunden ist nichts passiert.</div>`;
       const note = this._away() ? `Abwesend: Absenkung auf ${num(this._pres().temp, 1)} °C, der Heizplan ruht.` : s.summer ? "Sommermodus: Der Heizplan ruht." : "";
       body = `<div class="tm2ctl"><div class="tm2cl">${this._tm2Dial(s, g, off)}${this._tm2PM(r, g, "big")}${r.sw ? `<div class="tm2swr"><span>Fensterregelung ${lock}</span><button class="sw ${r.on ? "on" : ""}" data-act="tm2g" data-g="sw" data-sw="${esc(r.sw)}" aria-pressed="${!!r.on}" aria-label="Fensterregelung umschalten"></button></div>` : ""}</div>
-        <div class="tm2cr"><div class="tm2kpis${this._vlvRoom(r) != null ? " k4" : ""}">${kpi("Ist", s.cur != null ? `${num(s.cur, 1)} °C` : "–", s.rt.sensor ? "Raumsensor" : "Thermostat", "var(--amber)")}${s.hum != null ? kpi("Feuchte", `${num(s.hum)} %`, s.hum >= 60 ? "erhöht" : s.hum < 35 ? "trocken" : "gut", "#60a5fa") : kpi("Fenster", s.anyOpen ? `${s.anyOpen} offen` : s.wins.length ? "zu" : "–", s.wins.length ? `${s.wins.length} Kontakt${s.wins.length === 1 ? "" : "e"}` : "kein Kontakt", "#60a5fa")}${kpi(s.anyOpen ? "Offen seit" : "Pausiert", `${num(min)} Min.`, s.anyOpen ? `seit ${tm(s.since)}` : `heute, ${r.pauses || 0}×`, "#a78bfa")}${this._vlvRoom(r) != null ? kpi("Ventil", `${this._vlvRoom(r)} %`, this._vlvRoom(r) > 0 ? "geöffnet" : "zu", "#fb923c") : ""}</div>
+        <div class="tm2cr"><div class="tm2kpis${this._vlvRoom(r) != null ? " k4" : ""}">${kpi("Ist", s.cur != null ? `${num(s.cur, 1)} °C` : "–", s.rt.sensor ? "Raumsensor" : "Thermostat", "var(--amber)")}${s.hum != null ? kpi("Feuchte", `${num(s.hum)} %`, s.hum >= 60 ? "erhöht" : s.hum < 35 ? "trocken" : "gut", "#60a5fa") : kpi("Fenster", s.anyOpen ? `${s.anyOpen} offen` : s.wins.length ? "zu" : "–", s.wins.length ? `${s.wins.length} Kontakt${s.wins.length === 1 ? "" : "e"}` : "kein Kontakt", "#60a5fa")}${s.anyOpen ? kpi("Offen seit", `${num(s.mins)} Min.`, `seit ${tm(s.since)}`, "#a78bfa") : kpi("Wärme heute", wz ? `≈ ${num(wz.heute, 1)} kWh` : "–", `${r.pauses || 0}× gelüftet`, "#a78bfa")}${this._vlvRoom(r) != null ? kpi("Ventil", `${this._vlvRoom(r)} %`, this._vlvRoom(r) > 0 ? "geöffnet" : "zu", "#fb923c") : ""}</div>
         ${note ? `<div class="pnote">${ic("info", 16)}${note}</div>` : ""}
         <div class="tm2sec"><div class="tm2sh"><span>${ic("plan", 17)}Heizplan heute</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="plan" data-id="${id}">${lock || ic("pencil", 15)} Ändern</button>` : ""}</div>${plan}</div>
         <div class="tm2sec tm2whys"><div class="tm2sh"><span>${ic("info", 17)}Warum?</span><button class="tm2mini" data-act="why" data-id="${id}">Alle Gründe</button></div>${ev}</div></div></div>`;

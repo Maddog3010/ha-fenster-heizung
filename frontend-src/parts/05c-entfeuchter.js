@@ -55,8 +55,6 @@
       <div class="lfwhy"><b>Warum?</b> ${esc((L.why || []).join(" "))}${L.hint ? `<br><span class="lfhint">${esc(L.hint)}</span>` : ""}</div>${msgs}${conf}
       <div class="lfbtns"><button class="btn2" data-act="lfxloc" data-d="${esc(d.id)}">${ic("pin", 15)} Standort ändern</button>${S.off_day ? `<button class="btn2" data-act="lfxon" data-d="${esc(d.id)}">${ic("check", 15)} Wieder regeln</button>` : `<button class="btn2" data-act="lfxoff" data-d="${esc(d.id)}">${ic("close", 15)} Heute aus</button>`}<button class="btn2" data-act="lfxstat" data-d="${esc(d.id)}">${ic("chart", 15)} Statistik</button>${L.full || (L.fill != null && L.fill > 0.05) ? `<button class="btn2" data-act="lfxtank" data-d="${esc(d.id)}">${ic("drop", 15)} Tank geleert</button>` : ""}${(L.msgs || []).some((m) => m[0] === "filter") ? `<button class="btn2" data-act="lfxfilt" data-d="${esc(d.id)}">${ic("check", 15)} Filter gereinigt</button>` : ""}</div></div>`;
   }
-  /* Standort-Karte (Schritt 2): je Gerät ohne Standort oder ab der Uhrzeit der Abfrage, bis der Tag bestätigt ist */
-  _lfLocCard() { return this._lfDevs().map((d) => this._lfLocCard1(d)).join(""); }
   _lfLocCard1(dev) {
     const D = this._lf(), S = dev.S, R = D.rooms || [], A = S.ask || {}, hasLoc = S.loc && R.some((r) => r.id === S.loc), due = A.phase === "open" || A.phase === "missed";
     this._lfPick = this._lfPick || {};

@@ -89,13 +89,6 @@
     });
   }
   _saiChip() { const s = this._sai(); return s.vis ? `<span class="chip saiC"${this._advOn && this._advOn() ? ` data-act="advxkal" role="button" tabindex="0"` : ""}>${this._saiKranz(s.kz, 30)}${esc(this._saiText(s))}</span>` : ""; }
-  _saiRoomIcon(r) {
-    const s = this._sai(); if (!s.vis || !this._saiCfg().icons) return "";
-    if (s.ph === "heiligabend") return `<span class="saiR" aria-hidden="true">⭐</span>`;
-    const t = this._rkType ? this._rkType(r) : "";
-    const I = { wohnen: "🎄", kueche: "🍪", kind: "⛄", esszimmer: "🕯️", schlafen: "🌙" };
-    return I[t] ? `<span class="saiR" aria-hidden="true">${I[t]}</span>` : "";
-  }
   /* Einstellungen → Darstellung: eigene Zeile, Link im Darstellungs-Fenster und eigenes Fenster */
   _saiStatus() { const c = this._saiCfg(), s = this._sai(); return s.vis ? `Aktiv · ${this._saiText(s)}` : c.modus === "aus" ? "Aus" : "Startet am 01.12. · Adventskalender, Lichterkette, Schnee"; }
   _saiRow(row) { return this._admin() ? row("tree", "Weihnachts-Theme", esc(this._saiStatus()), "saixdlg", "", this._saiD && this._saiD.dev ? `<em class="sxc ok">Entwickler</em>` : "") : ""; }

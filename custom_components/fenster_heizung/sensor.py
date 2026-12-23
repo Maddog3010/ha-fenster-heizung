@@ -10,13 +10,14 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers import entity_registry as er
 from homeassistant.const import UnitOfEnergy, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_AIR_EVERY, CONF_AIR_HINT, CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_WEATHER_ADJ, RT_USES, CONF_WINDOWS, DEFAULT_AIR_EVERY, DOMAIN, MODES, SIGNAL_UPDATE
+from .const import CONF_AIR_EVERY, CONF_AIR_HINT, CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_WEATHER_ADJ, RT_USES, CONF_WINDOWS, DEFAULT_AIR_EVERY, DOMAIN, MODES, SIGNAL_MINUTE, SIGNAL_UPDATE
 
 from .solar import SIGNAL_SOLAR
 from .tarif import SIGNAL_TARIF
@@ -58,10 +59,17 @@ async def async_setup_entry(
         raum_sensoren.register(hass, "sensor", async_add_entities, RaumSensor, entry.async_on_unload)  # next2 N9: Raum-Sensoren (nur wenn eingeschaltet)
         mx_ent.register(hass, "sensor", async_add_entities, MxSensor, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
     async_add_entities(
-        [PausedMinutesSensor(entry, key, scope) for key, scope in SCOPES.items()]
-        + [PlanTargetSensor(entry), ModeSensor(entry)]
+        [PausedMinutesSensor(entry, key, SCOPES[key]) for key in _pausen_keys(hass, entry)]   # veraltet: nur noch, wo etwas sie benutzt
+        + [PlanTargetSensor(entry), ModeSensor(entry), WaermeSensor(entry), PuenktlichSensor(entry)]
         + extra
     )
+
+
+def _pausen_keys(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
+    reg = er.async_get(hass)
+    da = any(reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{k}") for k in SCOPES)
+    regeln = hass.data.get(DOMAIN, {}).get("raumregeln")
+    return regeln.pausen_sensoren(entry.entry_id, not da) if regeln is not None else list(SCOPES)
 
 
 SF_KEYS = ("sf_status", "sf_alarme", "sf_bat_min", "sf_pruefung", "sf_offline", "sf_letzter_alarm")
@@ -551,27 +559,24 @@ class _Base(SensorEntity):
                 self.hass, SIGNAL_UPDATE.format(self._entry.entry_id), self._refresh
             )
         )
-        self.async_on_remove(
-            async_track_time_interval(self.hass, self._tick, timedelta(seconds=60))
-        )
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_MINUTE.format(self._entry.entry_id), self._refresh))
 
     @callback
     def _refresh(self) -> None:
-        self.async_write_ha_state()
-
-    @callback
-    def _tick(self, _now) -> None:
-        self.async_write_ha_state()
+        """Nur schreiben, wenn sich Wert oder Angaben geändert haben (sonst wären es bei sechs Räumen 36 Schreibvorgänge je Minute)."""
+        neu = (self.native_value, self.extra_state_attributes)
+        if neu != getattr(self, "_stand", None):
+            self._stand = neu
+            self.async_write_ha_state()
 
 
 class PausedMinutesSensor(_Base):
-    """Minuten, in denen die Heizung wegen offener Fenster pausierte."""
+    """Veraltet: Minuten, in denen die Heizung wegen offener Fenster pausierte. Gibt es nur noch, wo eine Automation oder ein Dashboard sie nutzt."""
 
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_icon = "mdi:radiator-off"
-    _unrecorded_attributes = frozenset({"verlauf"})
 
     def __init__(self, entry: ConfigEntry, key: str, scope: str) -> None:
         super().__init__(entry, key)
@@ -585,9 +590,9 @@ class PausedMinutesSensor(_Base):
     def extra_state_attributes(self) -> dict:
         attrs = self._ctrl.saved_gas(self._scope)
         attrs["zeitraum"] = self._scope
+        attrs["veraltet"] = "Dieser Sensor entfällt in einer späteren Version. Ersatz: Wärme heute und Modus (Attribut ersparnis)."
         if self._scope == "day":
             attrs.update(self._ctrl.power_info())
-            attrs["verlauf"] = self._ctrl.minutes_history()
             since = self._ctrl.paused_since
             attrs["pausen_heute"] = self._ctrl.pauses_today
             attrs["pausiert_seit"] = since.isoformat() if since else None
@@ -600,7 +605,7 @@ class ModeSensor(_Base):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = MODES
     _attr_icon = "mdi:thermostat-box"
-    _unrecorded_attributes = frozenset({"grund", "heizer", "regelung", "praesenz"})
+    _unrecorded_attributes = frozenset({"grund", "heizer", "regelung", "praesenz", "luft", "ersparnis"})
 
     def __init__(self, entry: ConfigEntry) -> None:
         super().__init__(entry, "mode")
@@ -629,7 +634,49 @@ class ModeSensor(_Base):
             "heizer": self._ctrl.heater.attrs(),
             "regelung": self._ctrl.rt.diag(),
             "praesenz": self._ctrl.pr.attrs(),
+            "luft": self._ctrl.wk.luft(),
+            "ersparnis": self._ctrl.spar_info(),
+            "ohne_wirkung": self._ctrl.wk.ohne_wirkung,
         }
+
+
+class WaermeSensor(_Base):
+    """Geschätzte Wärme heute (kWh), auch für die Langzeit-Statistik."""
+
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:radiator"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        super().__init__(entry, "waerme_heute")
+
+    @property
+    def native_value(self) -> float:
+        return round(self._ctrl.waerme.heute(), 2)
+
+
+class PuenktlichSensor(_Base):
+    """Abweichung des letzten Aufheizens vom Schaltpunkt in Minuten (minus = früher warm). Ab Werk ausgeschaltet."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:timer-check-outline"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        super().__init__(entry, "puenktlich")
+
+    @property
+    def native_value(self) -> int | None:
+        p = self._ctrl.wk.puenktlich
+        return p[-1][1] if p else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"letzte": self._ctrl.wk.puenktlich[-7:]}
 
 
 class PlanTargetSensor(_Base):

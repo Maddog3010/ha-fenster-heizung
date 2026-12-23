@@ -83,14 +83,7 @@
       if (stale.length) note += ` · ${stale.length === 1 && vals.length > 1 ? "ein Sensor" : "Sensor"} ${this._msAgo(Math.min(...stale.map((x) => x.age)))}`;
     }
     const bs = m.bat && this._hass.states[m.bat], bv = bs ? parseFloat(bs.state) : NaN, batLow = bs && ((isFinite(bv) && bv <= 15) || bs.state === "on" || /low|niedrig/i.test(bs.state));
-    const rkPic = this._rkOn() && !(this._cfg.layout.photos || {})[m.id] ? `<div class="rk2mini msm"><div class="rk2art mini">${this._rkArt("mess", { k: "ok", col: none ? "#94a3b8" : "#2dd4bf", open: [], tilt: [], anyOpen: 0, act: null, heating: false, t0: null, night: false }, { mt: T && T.st !== "none" && T.st !== "bad" ? num(T.v, 1) + "°" : "--°", mh: Hm && Hm.st !== "none" && Hm.st !== "bad" ? num(Hm.v) + " %" : "" })}</div></div>` : "";
-    const icon = rkPic ? (edit ? `<button class="rk2minib" data-act="icon" data-id="${esc(m.id)}" aria-label="Raum anpassen">${rkPic}<span class="pen">${ic("pencil", 11)}</span></button>` : rkPic) : edit ? `<button class="rico" style="${rcStyle(m.color)}" data-act="icon" data-id="${esc(m.id)}" aria-label="Symbol ändern">${ico(this._icon(m), 26)}<span class="pen">${ic("pencil", 11)}</span></button>` : `<div class="rico" style="${rcStyle(m.color)}">${ico(this._icon(m), 26)}</div>`;
-    if (this._rkOn()) return this._msCard2(m, T, Hm, mm, none, note, ntone, batLow);
-    return `<div class="card room msr${none ? " msnone" : ""}${this._ph(m).c}"${this._ph(m).s} data-id="${esc(m.id)}"><div class="rh">${icon}
-        <div class="rn"><b>${esc(m.name)}</b><div class="pl"><span class="msbadge">${m.loc === "out" ? "Außen" : "Messraum"}</span>${batLow ? `<span class="pill amber">Batterie leer</span>` : ""}</div></div>
-        ${adm ? `<button class="ibtn gear" data-act="msxedit" data-id="${esc(m.id)}" aria-label="Messraum einstellen">${ic("sliders", 17)}</button>` : ""}</div>
-      <div class="msv${T && Hm ? "" : " one"}">${boxes}</div>${extra}${this._lfBox(m.id)}
-      <div class="msn ${ntone}">${esc(note)}</div></div>`;
+    return this._msCard2(m, T, Hm, mm, none, note, ntone, batLow);
   }
   /* Rettung: Messräume, die im Layout fehlen, aber in einer automatischen Sicherung stehen (fenster_heizung/mess_rescue_get) */
   _msRescueLoad() {
@@ -103,11 +96,6 @@
     const opt = (act, cls, label, text) => `<div><button class="btn2${cls}" data-act="${act}">${label}</button><span>${text}</span></div>`;
     return `<div class="card msres"><div class="mshead"><span class="gico">${ic("alert", 18)}</span><div><b>${one ? "Ein Messraum fehlt" : `${n} Messräume fehlen`}</b><span>${esc(R.names.join(", "))} ${one ? "steht" : "stehen"} noch in der automatischen Sicherung${d ? ` vom ${esc(d)}` : ""}.</span></div></div>
       <div class="msopts">${opt("msxrescue", " pri", `${ic("check", 16)} Zurückholen`, `Legt ${one ? "den Raum" : `die ${n} Räume`} wieder an, mit Symbol, Farbe und Foto. Alles andere bleibt, wie es ist.`)}${opt("msxrescueno", "", "Später", "Ändert nichts. Der Hinweis kommt beim nächsten Laden wieder.")}${opt("msxrescuenever", "", "Nicht mehr fragen", `Ändert nichts an deinen Räumen. Für ${one ? "diesen Raum" : `diese ${n} Räume`} kommt der Hinweis nicht mehr. Fehlt später ein anderer Raum, wird wieder gewarnt.`)}</div></div>`;
-  }
-  _msSection() {
-    const L = this._msList(); if (!L.length) return this._msRescueBox();
-    return `${this._msRescueBox()}<div class="msh"><span class="gico">${ic("thermo", 18)}</span><div><b>Messräume</b><span>${L.length} ${L.length === 1 ? "Raum" : "Räume"} · nur Temperatur und Luftfeuchte, es wird nichts gesteuert</span></div></div>
-      <div class="rooms msg">${L.map((m) => this._msCard(m)).join("")}</div>`;
   }
   /* Vorschläge: Bereiche in Home Assistant mit Temperatur- oder Feuchtesensor, aber ohne Thermostat und noch ohne Raum */
   _msSug() {
