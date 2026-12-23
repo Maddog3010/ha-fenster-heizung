@@ -25,11 +25,11 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-20
+stand: 2026-12-23
 seit: ["67a6710", "6b04578"]   # ältere Commits (bis Release 2026.11.5 und Beta 2026.11.5b38) werden nicht geprüft
 main: 2026.12.2
 beta: 2026.12.3b1
-next: 2026.12.3n52
+next: 2026.12.3n53
 
 pakete:
 
@@ -1813,3 +1813,19 @@ pakete:
     getestet: 2026-12-19
     status: offen
     weglassen: "Gehört zum Neuaufbau und bleibt bis zum Abschluss auf next; ohne das Paket zeigt das Handy den bisherigen Kopf mit den alten Modul-Reitern."
+  - id: statistik-next
+    name: "Versions-Statistik – sendet auch mit next-Versionen"
+    art: korrektur
+    modul: "Einstellungen"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["66b9b1c2"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt sendet die Versions-Statistik mit next-Versionen nichts."
