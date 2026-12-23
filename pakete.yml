@@ -2966,3 +2966,16 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Vorheizen, Lüften, Duschzeiten, Legionellen nach Sonne und Wäsche-Wetter in den Labs, die übrigen Karten fehlen."
+  - id: n2-raeume-nacharbeit
+    name: "Räume, Plan, Bericht – Einstellungen-Knopf öffnet wieder, Entität bei Geräten, Karte „Noch ohne Raum“ entfernt"
+    art: fehler
+    modul: "Räume, Plan, Bericht"
+    kanal: next2
+    versionen: [2027.1.1n5]
+    commits:
+      next2: ["bd0f86e6"]
+    braucht: [n2-koennen]
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt reagiert der Einstellungen-Knopf auf den Seiten Räume, Plan und Bericht nicht."
