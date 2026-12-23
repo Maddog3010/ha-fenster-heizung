@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.3n53] - 2026-12-23
+
+NEXT für 2026.12.3: Basis 2026.12.3n52 mit einer Korrektur. Die Versions-Statistik sendet wieder.
+
+### Behoben
+- **Einstellungen · Versions-Statistik:** Mit einer next-Version wurde nichts mehr gesendet, obwohl die Statistik eingeschaltet war. „Nächste Meldung“ blieb auf „gleich“, „Aktive Module“ leer. Jetzt meldet sie sich wieder höchstens einmal pro Tag, die Einstellung und die Kennung bleiben.
+
+### Hinweise
+- Wer die Statistik ausgeschaltet hat, sendet weiterhin nichts.
+- Nur mit Sponsor Max. Update von 2026.12.3n52 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2026.12.3n52] - 2026-12-20
 
 NEXT für 2026.12.3: Basis 2026.12.3n51 mit dem Hotfix 2026.12.2.6. Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.

@@ -67,6 +67,11 @@ def test_channel_counts_next_as_test_version():
         assert f("2026.12.1") == "stable"
 
 
-def test_stats_sends_nothing_for_next():
-    # _VER_RE bleibt streng: next sendet keine Versions-Statistik (Entscheidung offen, bis next öffentlich getestet wird)
-    assert ST.build_payload("a" * 32, "2027.1.1n1") is None
+def test_stats_sends_for_next():
+    # next meldet sich wie eine Beta; vorher entstand bei „n“ keine Meldung und die Statistik blieb still stehen
+    gid = "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41"
+    for v in ("2027.1.1n5", "2026.12.3n52", "2026.12.2.1n3"):
+        p = ST.build_payload(gid, v, ["ww", "en"], "2026.12.1", "max")
+        assert p and p["version"] == v and p["channel"] == "beta" and p["modules"] == ["ww", "en"] and p["tier"] == "max"
+    assert ST.build_payload(gid, "2027.1.1x1") is None   # interner Zweig: der Server nimmt x nicht an
+    assert ST.build_payload(gid, "2027.1.1n") is None
