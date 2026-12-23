@@ -233,7 +233,35 @@ def ev(c: dict[str, Any]) -> list[dict[str, Any]]:
     if c["priceOn"]:
         s += [", bis ", f("priceMax", "zahl", einheit="ct", min=1, max=80, step=1)]
     out.append(satz(*s, "."))
+    s = ["Bei teurem Strom ist das Netz gesperrt: ", f("priceLock", "wahl", opt=[[True, "ja"], [False, "nein"]])]
+    if c["priceLock"]:
+        s += [", über ", f("priceLockMax", "zahl", einheit="ct", min=1, max=200, step=1)]
+    out.append(satz(*s, "."))
     return out
+
+
+def ev_hinweise(c: dict[str, Any]) -> list[dict[str, Any]]:
+    """„Billig bis“ über der Preissperre: Die Sperre gewinnt. Sie ist eine Schutzgrenze, deshalb hebt sie nur ein Tipp an."""
+    if not (c["priceOn"] and c["priceLock"] and c["priceMax"] > c["priceLockMax"]) or hole(c, ev_pfade(c)["mode"]) not in ("pv", "minpv"):
+        return []
+    return [{"text": f"Über {c['priceLockMax']} ct ist das Netz gesperrt. Zwischen {c['priceLockMax']} und {c['priceMax']} ct lädt es deshalb nur mit Sonne.",
+             "tat": f"Sperre auf {c['priceMax']} ct anheben", "werte": {"priceLockMax": c["priceMax"]}}]
+
+
+def ev_folge(c: dict[str, Any]) -> str:
+    """Was die Einstellung bedeutet; die Preissperre begrenzt den Netzstrom, „sofort und voll“ sperrt sie nie."""
+    m, a = hole(c, ev_pfade(c)["mode"]), c["abfahrt"]
+    ct = c["priceLockMax"] if c["priceLock"] else None
+    if m == "off":
+        return "Es wird nicht geladen."
+    if m == "now":
+        return "Ein Teil des Stroms kommt immer aus dem Netz." if ct is None else "Ein Teil des Stroms kommt immer aus dem Netz. Die Sperre bei teurem Strom gilt hier nicht."
+    if m == "minpv":
+        return "Ein Teil des Stroms kommt immer aus dem Netz." if ct is None else f"Ein Teil des Stroms kommt aus dem Netz, aber nur bis {ct} ct. Darüber lädt nur die Sonne."
+    if a:
+        t = "Reicht die Sonne nicht, kommt der Rest bis zur Abfahrt aus dem Netz." if a == "netz" else "Reicht die Sonne nicht, lädt es zu den günstigsten Stunden bis zur Abfahrt."
+        return t if ct is None or c["priceLockPlan"] else f"{t} Über {ct} ct bleibt das Netz gesperrt, dann kann das Auto zur Abfahrt leerer sein."
+    return "" if c["priceOn"] else "Geladen wird nur mit Sonne. An trüben Tagen bleibt das Auto leerer."
 
 
 def ev_lesen(c: dict[str, Any]) -> dict[str, Any]:
@@ -562,16 +590,12 @@ def folgen(modul: str, alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, An
                 t = f"Im Schnitt {text(round(abs(d), 1), {'art': 'zahl'})} °C {'wärmer' if d > 0 else 'kühler'}, das sind grob {max(1, round(abs(d) * 6))} % {'mehr' if d > 0 else 'weniger'} Heizenergie."
         return {"alt": A, "neu": B, "text": t, "einheit": "°C"}
     if modul == "ev":
-        p = ev_pfade(neu)
-        m, a = hole(neu, p["mode"]), neu["abfahrt"]
-        t = ("Es wird nicht geladen." if m == "off" else "Geladen wird nur mit Sonne. An trüben Tagen bleibt das Auto leerer." if m == "pv" and not a and not neu["priceOn"]
-             else "Reicht die Sonne nicht, kommt der Rest bis zur Abfahrt aus dem Netz." if m == "pv" and a == "netz"
-             else "Reicht die Sonne nicht, lädt es zu den günstigsten Stunden bis zur Abfahrt." if m == "pv" and a else "Ein Teil des Stroms kommt immer aus dem Netz." if m in ("minpv", "now") else "")
-        return {"text": t}
+        return {"text": ev_folge(neu)}
     return {}
 
 
 SAETZE = {"fh": fh, "ww": ww, "ev": ev, "wx": wx, "en": en, "gs": gs, "sf": sf, "dt": dt, "sp": sp, "mu": mu, "ef": ef, "abrechnung": ab}
+HINWEISE = {"ev": ev_hinweise}
 VORLAGEN = {"fh": fh_vorlagen, "ww": ww_vorlagen, "ev": ev_vorlagen, "wx": wx_vorlagen}
 TITEL = {"fh": "Heizung", "ww": "Warmwasser", "ev": "E-Auto", "wx": "Wetter-Warnungen", "en": "Energie", "gs": "Gerätestrom", "sf": "Sicherheit", "dt": "Stromtarif", "sp": "Solar-Prognose",
          "mu": "Müllabfuhr", "ef": "Hausfluss", "abrechnung": "Abrechnungen"}
@@ -608,7 +632,8 @@ def sicht(modul: str, alt: dict[str, Any], werte: dict[str, Any]) -> dict[str, A
     neu, fehler = bauen(modul, alt, werte)
     A, B = fuelle(alt, SAETZE[modul](alt)), fuelle(neu, SAETZE[modul](neu), alt)
     out: dict[str, Any] = {"modul": modul, "titel": f"{TITEL[modul]} einstellen", "saetze": B, "fehler": fehler, "geaendert": {**neu, "fzg": 0} != {**alt, "fzg": 0}, "neu": unterschied(A, B),
-                           "vorlagen": [{**v, "an": passt(neu, v)} for v in VORLAGEN[modul](neu)] if modul in VORLAGEN else [], "folgen": folgen(modul, alt, neu)}
+                           "vorlagen": [{**v, "an": passt(neu, v)} for v in VORLAGEN[modul](neu)] if modul in VORLAGEN else [], "folgen": folgen(modul, alt, neu),
+                           "hinweise": HINWEISE[modul](neu) if modul in HINWEISE else []}
     if modul == "fh":
         vorher = set(alt["wahl"])
         out["raeume"] = [{**r, "an": r["id"] in neu["wahl"], "unter": r["unter"] if (r["id"] in neu["wahl"]) == (r["id"] in vorher) else "bekommt den Plan aus dem Satz" if r["id"] in neu["wahl"] else "bleibt, wie er ist"} for r in alt["raeume"]]

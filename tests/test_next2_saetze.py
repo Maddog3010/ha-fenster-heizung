@@ -49,8 +49,42 @@ def test_saetze_lesen_sich_wie_saetze():
 
 
 def test_satz_waechst_mit_dem_schalter():
-    assert texte("ev", {"priceOn": True})[-1].startswith("Bei billigem Strom lädt es auch aus dem Netz: ja, bis ")
+    assert texte("ev", {"priceOn": True})[-2].startswith("Bei billigem Strom lädt es auch aus dem Netz: ja, bis ")
     assert any("um 7:00 Uhr, jeden Tag" in t for t in texte("ev", {"abfahrt": "netz"}))
+
+
+def _sperre(**k):
+    return {**lesen("ev"), "priceOn": True, "priceMax": 29, "priceLock": True, "priceLockMax": 29, **k}
+
+
+def test_preissperre_steht_im_satz():
+    assert texte("ev")[-1] == "Bei teurem Strom ist das Netz gesperrt: nein."
+    assert texte("ev", {"priceLock": True})[-1] == "Bei teurem Strom ist das Netz gesperrt: ja, über 50 ct."
+    assert not L.sicht("ev", lesen("ev"), {"priceLock": True, "priceLockMax": 33})["fehler"]
+
+
+def test_preissperre_unter_dem_billigpreis():
+    """Ticket 705d264d72: „billig bis“ von 29 auf 33 ct gestellt, die Sperre blieb unbemerkt bei 29 ct."""
+    assert L.sicht("ev", _sperre(), {})["hinweise"] == []
+    h = L.sicht("ev", _sperre(), {"priceMax": 33})["hinweise"]
+    assert len(h) == 1 and "Über 29 ct ist das Netz gesperrt" in h[0]["text"] and h[0]["tat"] == "Sperre auf 33 ct anheben"
+    s = L.sicht("ev", _sperre(), {"priceMax": 33, **h[0]["werte"]})
+    assert not s["hinweise"] and not s["fehler"]
+    assert L.sicht("ev", _sperre(priceMax=33), {})["hinweise"]          # auch beim Öffnen, ohne Änderung
+    assert L.anwenden(_sperre(), {"priceMax": 33})["priceLockMax"] == 29  # nie von selbst angehoben
+    for aus in ({"priceLock": False}, {"priceOn": False}, {"vehicles.0.mode": "now"}, {"vehicles.0.mode": "off"}):
+        assert not L.sicht("ev", _sperre(priceMax=33), aus)["hinweise"], aus
+
+
+def test_folge_kennt_die_preissperre():
+    def t(w, **k):
+        return L.sicht("ev", _sperre(**k), w)["folgen"]["text"]
+    assert t({"vehicles.0.mode": "minpv"}) == "Ein Teil des Stroms kommt aus dem Netz, aber nur bis 29 ct. Darüber lädt nur die Sonne."
+    assert t({"vehicles.0.mode": "minpv"}, priceLock=False) == "Ein Teil des Stroms kommt immer aus dem Netz."
+    assert "gilt hier nicht" in t({"vehicles.0.mode": "now"})
+    for a in ("netz", "plan"):
+        assert "Über 29 ct bleibt das Netz gesperrt" in t({"abfahrt": a})
+        assert "gesperrt" not in t({"abfahrt": a}, priceLockPlan=True)   # der Ladeplan darf die Sperre durchbrechen
 
 
 def test_sicherheit_ist_nie_in_sätzen_oder_vorlagen():
@@ -235,6 +269,24 @@ def test_vorlage_verwerfen_und_zeitfeld(seite):
     b.locator("input[type=time]").dispatch_event("change")
     expect(b.locator(".n2peh.rot")).to_contain_text("Das Ende muss nach dem Beginn liegen")
     assert b.locator("[data-act=n2sas]").is_disabled()
+
+
+def test_preissperre_anheben_im_blatt(seite, monkeypatch):
+    monkeypatch.setitem(STAND, "ev", {**STAND["ev"], "priceOn": True, "priceMax": 29, "priceLock": True, "priceLockMax": 29})
+    pg = seite("iphone", "ev")
+    b = auf(pg)
+    expect(b.locator(".n2peh.warn")).to_have_count(0)
+    b.locator(".n2sau", has_text="29 ct").first.click()
+    b.locator("input[type=number]").fill("33")
+    b.locator("input[type=number]").dispatch_event("change")
+    k = b.locator(".n2peh.warn button")
+    expect(k).to_have_text("Sperre auf 33 ct anheben")
+    assert k.bounding_box()["height"] >= 44
+    k.click()
+    expect(b.locator(".n2peh.warn")).to_have_count(0)
+    b.locator("[data-act=n2sas]").click()
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => window.__set[0].werte") == {"priceMax": 33, "priceLockMax": 33}
 
 
 def test_konflikt_bleibt_im_blatt(seite):

@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n8] - 2026-12-23
+
+Achte Vorabversion der neuen Oberfläche für Sponsor Max: Das Blatt „E-Auto einstellen“ zeigt jetzt auch die Preissperre.
+
+### Neu
+- **E-Auto · Preissperre im Blatt:** Ein neuer Satz zeigt, ob das Netz bei teurem Strom gesperrt ist und ab welchem Preis. Beides lässt sich dort ändern.
+
+### Behoben
+- **E-Auto · Preis geändert, trotzdem gesperrt:** Wer „billiger Strom“ über die Preissperre stellte, sah nicht, dass die Sperre weiter galt. Das Blatt weist jetzt darauf hin und hebt die Sperre auf Wunsch mit einem Tipp an.
+- **E-Auto · Folge der Einstellung:** Der Text unter den Sätzen berücksichtigt die Preissperre, statt immer Strom aus dem Netz anzukündigen.
+
+### Hinweise
+- Die Preissperre ändert sich nie von selbst. Steht sie bei dir niedriger als der Preis für billigen Strom, zeigt das Blatt den Hinweis beim Öffnen.
+- Nur mit Sponsor Max. Update von 2027.1.1n7 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n7] - 2026-12-23
 
 Siebte Vorabversion der neuen Oberfläche für Sponsor Max: Die Versions-Statistik sendet wieder.
