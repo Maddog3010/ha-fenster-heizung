@@ -2960,7 +2960,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n4]
     commits:
-      next2: ["fe129e56"]
+      next2: ["fe129e56", "632dd032"]
     braucht: [n2-optik-handy, n2-ergebnisse, n2-hausplan]
     getestet: 2026-12-23
     status: offen
