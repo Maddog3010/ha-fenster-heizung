@@ -1829,3 +1829,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt sendet die Versions-Statistik mit next-Versionen nichts."
+  - id: statistik-worker-31
+    name: "Statistik-Worker Build 30 und 31 – Messpunkte, Bericht aus dem Fehler-Check am Ticket, Diagnose vollständig"
+    art: technik
+    modul: "Statistik-Worker"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["b90bf7f9"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
