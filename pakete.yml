@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n8   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
+next2: 2027.1.1n9   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
 
 pakete:
 
@@ -3050,3 +3050,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt zeigt das Blatt die Preissperre nicht, und ein höherer Preis für billigen Strom bleibt ohne Wirkung."
+  - id: n2-fehlercheck
+    name: "Fehler-Check – Problem anklicken, Prüfkette, Bericht ans Ticket; Worker Build 31"
+    art: funktion
+    modul: "Einstellungen"
+    kanal: next2
+    versionen: [2027.1.1n9]
+    commits:
+      next2: ["529ec604"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt gibt es keinen Fehler-Check, und der Datenschutz-Hinweis der Tickets bleibt bei Fassung 1."
