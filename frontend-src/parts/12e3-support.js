@@ -70,7 +70,7 @@
       const me = m.from === "me", time = new Date(m.ts * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
       const txt = esc(m.text || "").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g, "<br>");
       const im = m.img ? this._supImgTag(t.id, m.n) : "";
-      out += `<div class="supb ${me ? "me" : "dev"}${m.img && !m.text ? " onlyimg" : ""}"><div class="supbt">${im}${txt}${m.diag ? `<span class="supatt">${ic("clip", 12)} Diagnose angehängt</span>` : ""}<span class="supmeta">${time}</span></div></div>`;
+      out += `<div class="supb ${me ? "me" : "dev"}${m.img && !m.text ? " onlyimg" : ""}"><div class="supbt">${im}${txt}${m.fc ? `<span class="supatt">${ic("clip", 12)} Bericht ${esc(m.fc)} angehängt</span>` : m.diag ? `<span class="supatt">${ic("clip", 12)} Diagnose angehängt</span>` : ""}<span class="supmeta">${time}</span></div></div>`;
     }
     return out;
   }
@@ -105,7 +105,7 @@
         cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
         let q = 0.82, d = cv.toDataURL("image/jpeg", q); while (d.length > 1400000 && q > 0.4) { q -= 0.12; d = cv.toDataURL("image/jpeg", q); }
-        if (this._modal && this._modal.type === "sup") { this._modal.img = d; this._renderModal(); }
+        if (this._modal && ["sup", "fcx"].includes(this._modal.type)) { this._modal.img = d; this._renderModal(); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); this._toast("Das Bild ließ sich nicht öffnen"); };
       img.src = url;
@@ -114,6 +114,14 @@
   }
   _supErr(e) {
     return { subject: "Bitte einen Betreff eingeben (mindestens 3 Zeichen).", empty: "Bitte etwas schreiben.", too_big: "Das Bild ist zu groß.", bad_image: "Das Bild ließ sich nicht lesen.", no_sponsor: "Kein aktives Sponsoring gefunden.", offline: "Keine Verbindung.", too_many: "Zu viele Tickets oder Nachrichten in kurzer Zeit.", too_many_open: "Du hast schon viele offene Tickets – bitte erst welche schließen.", not_ready: "Support ist noch nicht eingerichtet.", privacy: "Bitte erst den Hinweis bestätigen.", unbekannt: "Der Support-Dienst ist noch nicht auf dem neuen Stand (Tickets fehlen). Bitte später noch einmal versuchen.", forbidden: "Der Support-Dienst lehnt diese Installation ab.", format: "Die Anfrage war ungültig.", zu_viele_offen: "Du hast schon viele offene Tickets – bitte erst welche schließen.", voll: "Dieses Ticket ist voll – bitte ein neues anlegen.", bad_reply: "Der Support-Dienst antwortet nicht richtig.", http_404: "Der Support-Dienst kennt keine Tickets. Ist unter Entwickler eine alte Test-Adresse eingetragen?", http_403: "Der Support-Dienst hat die Anfrage abgelehnt (403).", http_500: "Im Support-Dienst ist ein Fehler aufgetreten (500)." }[e] || `Das ging nicht${e ? " (" + e + ")" : ""}.`;
+  }
+  _supPrivacyTxt() {
+    return `<li>Dein Ticket geht an einen kleinen Dienst (Cloudflare, EU/USA) und liegt dort, bis es gelöscht wird (spätestens nach 180 Tagen). Der Entwickler liest und beantwortet es in seinem Dashboard.</li>
+        <li>Über <b>Telegram</b> bekommt er nur den Hinweis „Neues Ticket“ bzw. „Antwort“ – nicht den Inhalt.</li>
+        <li>Mitgeschickt werden nur: Betreff, Text (und ein Bild, wenn du eins anhängst), eine zufällige Nummer dieser Installation und – falls du Sponsor bist – dein Sponsor-Name und deine Stufe. ${ic("clip", 13)} Diagnosedaten nur, wenn du sie selbst anhängst.</li>
+        <li>Der Bericht aus dem <b>Fehler-Check</b> enthält Einstellungen, aktuelle Werte und Entscheidungen des betroffenen Moduls. Räume und Geräte bekommen Kurznamen, außer du gibst die echten frei. Du siehst ihn immer vor dem Senden.</li>
+        <li>Mit ${ic("trash", 13)} löschst du alle Tickets jederzeit hier und im Dienst.</li>
+        <li>Bitte keine Passwörter, Schlüssel oder Zugangsdaten schreiben.</li>`;
   }
   _supModal() {
     const S = this._supS(), m = this._modal, A = S.access, mx = A.tier === "max", close = `<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button>`;
@@ -126,11 +134,7 @@
     if (!S.ready) return wrap(`<div class="supgate"><span class="supgi">${ic("tools", 34)}</span><b>Der Support wird gerade eingerichtet</b><span>Er ist mit einem der nächsten Updates da. Bis dahin erreichst du mich per E-Mail an ${esc(SPN_MAIL)}.</span></div>`);
     if (!S.privacy) {
       return wrap(`<div class="supprv"><b>${ic("lock", 16)} Bevor du ein Ticket schreibst</b>
-        <ul><li>Dein Ticket geht an einen kleinen Dienst (Cloudflare, EU/USA) und liegt dort, bis es gelöscht wird (spätestens nach 180 Tagen). Der Entwickler liest und beantwortet es in seinem Dashboard.</li>
-        <li>Über <b>Telegram</b> bekommt er nur den Hinweis „Neues Ticket“ bzw. „Antwort“ – nicht den Inhalt.</li>
-        <li>Mitgeschickt werden nur: Betreff, Text (und ein Bild, wenn du eins anhängst), eine zufällige Nummer dieser Installation und – falls du Sponsor bist – dein Sponsor-Name und deine Stufe. ${ic("clip", 13)} Diagnosedaten nur, wenn du sie selbst anhängst.</li>
-        <li>Mit ${ic("trash", 13)} löschst du alle Tickets jederzeit hier und im Dienst.</li>
-        <li>Bitte keine Passwörter, Schlüssel oder Zugangsdaten schreiben.</li></ul>
+        <ul>${this._supPrivacyTxt()}</ul>
         <div class="gbtns" style="margin-top:12px"><button class="btn2 pri" data-act="supok">${ic("check", 16)} Verstanden</button></div></div>`);
     }
     if (m.set) {
@@ -161,6 +165,7 @@
       const opts = cur ? `<div class="supq"><b>${esc(cur.q)}</b>${cur.multi ? `<small class="mut">Mehrere möglich</small>` : ""}<div class="supopts">${cur.o.map((o) => { const on = [].concat(F[cur.k] || []).includes(o); return `<button class="gsch ${on ? "sel" : ""}" data-act="suppick" data-k="${cur.k}" data-v="${esc(o)}">${esc(o)}</button>`; }).join("")}</div>${cur.multi ? `<div class="gbtns" style="margin-top:8px"><button class="btn2 pri" data-act="supmulti" data-k="${cur.k}" ${[].concat(F[cur.k] || []).length ? "" : "disabled"}>Weiter</button></div>` : ""}</div>` : "";
       const need = this._supNeedText(), extra = fin ? `<label class="supfl"><span>Zusatztext <small class="mut">(${need ? "bitte kurz beschreiben" : "optional"})</small></span><textarea class="supta supf" data-k="extra" rows="4" maxlength="1500" placeholder="${c === "fehler" ? "Noch etwas, das ich wissen sollte? z. B. genaue Fehlermeldung" : c === "wunsch" ? "Beschreibe deinen Wunsch in eigenen Worten" : "Deine Frage in eigenen Worten"}">${esc(F.extra || "")}</textarea></label>` : "";
       return wrap(`${away}<div class="supform"><div class="supcats" role="radiogroup" aria-label="Art">${["frage", "fehler", "wunsch"].map((k) => `<button class="gsch ${c === k ? "sel" : ""}" role="radio" aria-checked="${c === k}" data-act="supcat" data-k="${k}">${ic(this._supCat(k)[1], 15)} ${this._supCat(k)[0]}</button>`).join("")}</div>
+        ${c === "fehler" && !F.s1 ? `<div class="fctk"><span><b>Erst prüfen lassen?</b>Der Fehler-Check findet viele Ursachen selbst und füllt das Ticket für dich aus.</span><button class="btn2 pri" data-act="fcxopen">Prüfen</button></div>` : ""}
         ${done ? `<div class="supdns">${done}</div>` : ""}${opts}${extra}
         ${fin ? `<div class="mut sm">Bitte keine Passwörter oder Schlüssel. Mit der Diagnose ${ic("clip", 12)} (unten) kann ich dein System besser nachvollziehen.</div>` : ""}</div>${net}${fin ? diagBox + imgPrev : ""}
         <div class="supin">${fin ? tools : ""}<span style="flex:1"></span>${fin ? `<button class="btn2 pri supgo" data-act="supsend">${ic("send", 16)} Ticket senden</button>` : `<span class="mut sm">Antippen – am Ende kannst du noch etwas dazuschreiben.</span>`}</div>`);

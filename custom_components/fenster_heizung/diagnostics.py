@@ -97,4 +97,10 @@ def wartung_diag(wm: Any) -> dict[str, Any]:
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     data = hass.data.get(DOMAIN, {})
-    return {"version": entry.version, "modul_8": wallbox_diag(data.get("wallbox")), "modul_14": tarif_diag(data.get("tarif")), "modul_11": sicherheit_diag(data.get("sicherheit")), "modul_15": wartung_diag(data.get("wartung"))}
+    check: Any = {"eingerichtet": False}
+    if (fc := data.get("fehlercheck")) is not None:   # next2 N17: derselbe Bericht wie im Dashboard, falls das Dashboard selbst nicht lädt
+        try:
+            check = await fc.uebersicht()
+        except Exception as err:  # noqa: BLE001 - die Diagnose darf nie scheitern
+            check = {"_fehler": str(err)}
+    return {"fehlercheck": check, "version": entry.version, "modul_8": wallbox_diag(data.get("wallbox")), "modul_14": tarif_diag(data.get("tarif")), "modul_11": sicherheit_diag(data.get("sicherheit")), "modul_15": wartung_diag(data.get("wartung"))}

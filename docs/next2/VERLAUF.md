@@ -4,6 +4,15 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### N17a – Fehler-Check (2027.1.1n9)
+
+- **Katalog** `kern/fehlercheck_katalog.py`: 38 allgemeine Punkte und 105 je Modul, jeder mit Bausteinen. `fehlercheck.py` führt sie aus (nur lesen, höchstens 20 Sekunden), `kern/fehlercheck_logic.py` bewertet: Das erste Glied der Kette, das nicht stimmt, ist der Fund.
+- **Namen:** Texte tragen Marken wie ⟦r1⟧. Der Nutzer sieht echte Namen, im Bericht steht „Raum A“. Adressen und Zugangsdaten sind nie dabei.
+- **Oberfläche** `12e8-fehlercheck.js`, Fußzeile `04b-fehlercheck-fuss.js`. Messung auf der Seite: 15 Sekunden Beobachten oder ein Tipp. Ein Tipp gilt nur dann als wirkungslos, wenn auch keine neuen Werte dazwischenkamen.
+- **WS** `fenster_heizung/fehlercheck`, nur für Administratoren. Die Diagnose-Datei aus Home Assistant enthält `fehlercheck`. `PRIVACY_VERSION` ist 2.
+- **Worker** Build 31: Diagnose nie mehr mitten im JSON abgeschnitten. Der Fehler steckt auch in main, beta und next.
+- **Grenzen:** Ergebnis der Module wird nicht unabhängig nachgerechnet, vergangene Messwerte fehlen, Kontrast und Überlappung werden nicht gemessen.
+
 ### N16b, N16c – Modul 1: Wärme-Kern, Haus-Werte, Aufräumen (2027.1.1n6)
 
 - **Wärme-Kern** `waermekern.py` mit `kern/ziel_logic.py`, `kern/luft_logic.py`, `kern/waerme_logic.py`: eine Ziel-Kette mit Deckel ±2 K, gleitendes Wetter, Vorlauf bis 180 Minuten, ein Minutentakt für alle Räume, Abgleich mit dem Gaszähler aus Haus › Gas.

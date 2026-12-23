@@ -1,0 +1,4211 @@
+{
+ "katalog": {
+  "module": [
+   {
+    "id": "st",
+    "n": "Startseite, Tablet und Lounge",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Karten, Tablet, Lounge",
+      "i": "modules",
+      "o": [
+       {
+        "id": "karte_fehlt",
+        "t": "Karte oder Kachel fehlt",
+        "p": "Prüft Rechte und Stufe und letzte Änderungen",
+        "w": "startseite heute",
+        "b": "rv"
+       },
+       {
+        "id": "hinweis_alt",
+        "t": "Hinweis ist überholt",
+        "p": "Prüft Sensoren, Thermostate und Kontakte und Zustand des Moduls",
+        "w": "veraltet hinweis",
+        "b": "mgx"
+       },
+       {
+        "id": "tablet_seite",
+        "t": "Tablet-Seite öffnet nicht",
+        "p": "Prüft Zustand des Moduls und Programmfehler",
+        "w": "wand dock cockpit",
+        "b": "xf"
+       },
+       {
+        "id": "lounge_wert",
+        "t": "Lounge-Wert falsch",
+        "p": "Prüft Rechte und Stufe und Programmfehler",
+        "w": "erfolge punkte rangliste",
+        "b": "rf"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "ra",
+    "n": "Räume, Plan und Bericht",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Räume, Plan, Bericht",
+      "i": "modules",
+      "o": [
+       {
+        "id": "falscher_raum",
+        "t": "Gerät steht im falschen Raum",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "bereich zuordnung",
+        "b": "xe"
+       },
+       {
+        "id": "geraet_fehlt",
+        "t": "Gerät fehlt",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "nicht da",
+        "b": "xe"
+       },
+       {
+        "id": "grundriss",
+        "t": "Grundriss wird nicht gespeichert",
+        "p": "Prüft Sicherungen und Programmfehler",
+        "w": "zeichnen plan",
+        "b": "sf"
+       },
+       {
+        "id": "plan_schaltet_nicht",
+        "t": "Plan schaltet nicht",
+        "p": "Prüft Entscheidungen, Rechte und Stufe und Zustand des Moduls",
+        "w": "hausplan freigabe",
+        "b": "prx"
+       },
+       {
+        "id": "bericht",
+        "t": "Bericht zeigt falsche Zahlen",
+        "p": "Prüft Sensoren und Verlauf in Home Assistant",
+        "w": "ergebnis ersparnis",
+        "b": "mz"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "fh",
+    "n": "Fenster & Heizung",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "nicht_warm",
+        "t": "Raum wird nicht warm",
+        "p": "Prüft Sensoren, Thermostate und Kontakte, Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "kalt heizt nicht friere",
+        "b": "mgxpv"
+       },
+       {
+        "id": "zu_warm",
+        "t": "Raum wird zu warm",
+        "p": "Prüft Sensoren, Thermostate und Kontakte, Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "heiß überheizt",
+        "b": "mgxpv"
+       },
+       {
+        "id": "ventil_zu",
+        "t": "Ventil bleibt zu",
+        "p": "Prüft Thermostate und Kontakte, Zustand des Moduls, Eingriffe von außen und Sensoren",
+        "w": "thermostat null prozent",
+        "b": "gxnm"
+       },
+       {
+        "id": "nach_lueften",
+        "t": "Thermostat bleibt nach dem Lüften kalt",
+        "p": "Prüft Thermostate und Kontakte, Zustand des Moduls, Entscheidungen und Eingriffe von außen",
+        "w": "5 grad fenster zu",
+        "b": "gxpn"
+       },
+       {
+        "id": "fenster_offen",
+        "t": "Fenster offen, Heizung läuft weiter",
+        "p": "Prüft Thermostate und Kontakte, Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "pausiert nicht lüften",
+        "b": "gxpv"
+       },
+       {
+        "id": "pause_grundlos",
+        "t": "Pause ohne offenes Fenster",
+        "p": "Prüft Thermostate und Kontakte, Zustand des Moduls und Entscheidungen",
+        "w": "aus obwohl zu",
+        "b": "gxp"
+       },
+       {
+        "id": "heizplan",
+        "t": "Heizplan wird nicht befolgt",
+        "p": "Prüft Zustand des Moduls, Entscheidungen, Eingriffe von außen und letzte Änderungen",
+        "w": "zeitplan uhrzeit absenkung",
+        "b": "xpnv"
+       },
+       {
+        "id": "absenkung",
+        "t": "Absenkung endet nicht",
+        "p": "Prüft Zustand des Moduls, Entscheidungen und eingetragene Geräte",
+        "w": "abwesend urlaub zurück",
+        "b": "xpe"
+       },
+       {
+        "id": "temperatur",
+        "t": "Temperatur im Raum stimmt nicht",
+        "p": "Prüft Sensoren, Thermostate und Kontakte und Zustand des Moduls",
+        "w": "fühler sensor falsch",
+        "b": "mgx"
+       },
+       {
+        "id": "heizer",
+        "t": "Elektroheizer läuft falsch",
+        "p": "Prüft Sensoren, Zustand des Moduls, Entscheidungen und eingetragene Geräte",
+        "w": "heizlüfter überschuss frost",
+        "b": "mxpe"
+       },
+       {
+        "id": "entfeuchter",
+        "t": "Luftentfeuchter läuft falsch",
+        "p": "Prüft Sensoren, Zustand des Moduls, Entscheidungen und eingetragene Geräte",
+        "w": "feuchte standort",
+        "b": "mxpe"
+       }
+      ]
+     }
+    ],
+    "orte": [
+     {
+      "id": "raum_bad_0123456789012345",
+      "n": "Bad"
+     },
+     {
+      "id": "raum_flur_0123456789012345",
+      "n": "Flur"
+     }
+    ]
+   },
+   {
+    "id": "ww",
+    "n": "Warmwasser & Zirkulation",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "nicht_warm",
+        "t": "Wasser wird nicht warm",
+        "p": "Prüft Sensoren, Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "kalt dusche",
+        "b": "mxpv"
+       },
+       {
+        "id": "zu_heiss",
+        "t": "Wasser wird zu heiß",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "verbrühen",
+        "b": "mxv"
+       },
+       {
+        "id": "stab_aus",
+        "t": "Heizstab läuft nicht trotz Sonne",
+        "p": "Prüft Sensoren, Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "überschuss pv",
+        "b": "mxpv"
+       },
+       {
+        "id": "stab_netz",
+        "t": "Heizstab zieht Netzstrom",
+        "p": "Prüft Sensoren, Zustand des Moduls und Entscheidungen",
+        "w": "teuer bezug",
+        "b": "mxp"
+       },
+       {
+        "id": "zirkulation",
+        "t": "Zirkulation läuft zur falschen Zeit",
+        "p": "Prüft Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "pumpe",
+        "b": "xpv"
+       },
+       {
+        "id": "legionellen",
+        "t": "Legionellenschutz bricht ab",
+        "p": "Prüft Sensoren, Zustand des Moduls, Entscheidungen und Programmfehler",
+        "w": "60 grad",
+        "b": "mxpf"
+       },
+       {
+        "id": "speicher",
+        "t": "Speicher zeigt falsche Temperatur",
+        "p": "Prüft Sensoren und letzte Änderungen",
+        "w": "oben mitte unten",
+        "b": "mv"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "en",
+    "n": "Energie-Übersicht",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "wert",
+        "t": "Verbrauch oder Ertrag falsch",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "stimmt nicht summe",
+        "b": "mxv"
+       },
+       {
+        "id": "faktor",
+        "t": "Faktor 1000 daneben",
+        "p": "Prüft Sensoren",
+        "w": "wh kwh einheit viel zu hoch",
+        "b": "m"
+       },
+       {
+        "id": "vorzeichen",
+        "t": "Netz oder Akku verkehrt herum",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "minus einspeisung bezug",
+        "b": "mxv"
+       },
+       {
+        "id": "luecken",
+        "t": "Tage oder Stunden fehlen",
+        "p": "Prüft Sensoren, Verlauf in Home Assistant und Programmfehler",
+        "w": "lücke leer diagramm",
+        "b": "mzf"
+       },
+       {
+        "id": "neustart",
+        "t": "Nach einem Neustart zu wenig",
+        "p": "Prüft Sensoren und Verlauf in Home Assistant",
+        "w": "zähler verloren",
+        "b": "mz"
+       },
+       {
+        "id": "kosten",
+        "t": "Kosten oder Ersparnis falsch",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "euro preis",
+        "b": "mxv"
+       },
+       {
+        "id": "speicher2",
+        "t": "Zweiter Speicher fehlt",
+        "p": "Prüft Sensoren und letzte Änderungen",
+        "w": "batterie akku",
+        "b": "mv"
+       },
+       {
+        "id": "dashboard",
+        "t": "Weicht vom Energie-Dashboard ab",
+        "p": "Prüft Sensoren und Verlauf in Home Assistant",
+        "w": "anders vergleich",
+        "b": "mz"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "gs",
+    "n": "Gerätestrom",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "nicht_erkannt",
+        "t": "Gerät wird nicht als laufend erkannt",
+        "p": "Prüft Sensoren, Zustand des Moduls und eingetragene Geräte",
+        "w": "startet läuft",
+        "b": "mxe"
+       },
+       {
+        "id": "ende",
+        "t": "Durchlauf endet zu früh oder nie",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "fertig hängt",
+        "b": "mxv"
+       },
+       {
+        "id": "programm",
+        "t": "Programm falsch erkannt",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "eco",
+        "b": "xm"
+       },
+       {
+        "id": "startzeit",
+        "t": "Keine oder unsinnige Startzeit",
+        "p": "Prüft Zustand des Moduls, Programmfehler und Sensoren",
+        "w": "beste zeit empfehlung",
+        "b": "xfm"
+       },
+       {
+        "id": "kosten",
+        "t": "Kosten je Lauf falsch",
+        "p": "Prüft Sensoren, Zustand des Moduls und letzte Änderungen",
+        "w": "preis euro",
+        "b": "mxv"
+       },
+       {
+        "id": "standby",
+        "t": "Standby-Wert falsch",
+        "p": "Prüft Sensoren und Zustand des Moduls",
+        "w": "leerlauf",
+        "b": "mx"
+       },
+       {
+        "id": "erinnerung",
+        "t": "Erinnerung kommt nicht",
+        "p": "Prüft Meldedienste, Zustand des Moduls und Entscheidungen",
+        "w": "melden fertig",
+        "b": "bxp"
+       }
+      ]
+     }
+    ],
+    "orte": [
+     {
+      "id": "wm",
+      "n": "Waschmaschine"
+     }
+    ]
+   },
+   {
+    "id": "ev",
+    "n": "Elektroauto & Wallbox",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "laedt_nicht",
+        "t": "Auto lädt nicht",
+        "p": "Prüft Zustand des Moduls, Entscheidungen, Sensoren, Eingriffe von außen und letzte Änderungen",
+        "w": "wartet startet keine ladung",
+        "b": "xpmnv"
+       },
+       {
+        "id": "ohne_sonne",
+        "t": "Lädt trotz fehlender Sonne",
+        "p": "Prüft Zustand des Moduls, Entscheidungen, Sensoren und letzte Änderungen",
+        "w": "netz nachts",
+        "b": "xpmv"
+       },
+       {
+        "id": "bricht_ab",
+        "t": "Ladung bricht immer wieder ab",
+        "p": "Prüft Zustand des Moduls, Entscheidungen, Eingriffe von außen und Sensoren",
+        "w": "stoppt unterbricht",
+        "b": "xpnm"
+       },
+       {
+        "id": "schwankt",
+        "t": "Leistung oder Phasen schwanken",
+        "p": "Prüft Zustand des Moduls, Entscheidungen und Sensoren",
+        "w": "ampere hoch runter",
+        "b": "xpm"
+       },
+       {
+        "id": "limit",
+        "t": "Ladelimit wird überfahren",
+        "p": "Prüft Zustand des Moduls, Sensoren, Entscheidungen und letzte Änderungen",
+        "w": "100 prozent voll",
+        "b": "xmpv"
+       },
+       {
+        "id": "abfahrt",
+        "t": "Ziel bis zur Abfahrt nicht erreicht",
+        "p": "Prüft Zustand des Moduls, Entscheidungen und letzte Änderungen",
+        "w": "zu spät leer",
+        "b": "xpv"
+       },
+       {
+        "id": "sperre",
+        "t": "Preissperre greift falsch",
+        "p": "Prüft Zustand des Moduls, Sensoren, Entscheidungen und letzte Änderungen",
+        "w": "teuer preis",
+        "b": "xmpv"
+       },
+       {
+        "id": "akku_leer",
+        "t": "Hausakku entlädt sich ins Auto",
+        "p": "Prüft Zustand des Moduls, Sensoren und letzte Änderungen",
+        "w": "batterie",
+        "b": "xmv"
+       },
+       {
+        "id": "fahrzeug",
+        "t": "Falsches Fahrzeug erkannt",
+        "p": "Prüft Zustand des Moduls und letzte Änderungen",
+        "w": "karte gast unbekannt",
+        "b": "xv"
+       },
+       {
+        "id": "ladung_fehlt",
+        "t": "Ladung fehlt oder ist doppelt",
+        "p": "Prüft Zustand des Moduls, Verlauf in Home Assistant und Programmfehler",
+        "w": "statistik liste",
+        "b": "xzf"
+       },
+       {
+        "id": "nicht_erreichbar",
+        "t": "Wallbox nicht erreichbar",
+        "p": "Prüft Zustand des Moduls, eingetragene Geräte und Programmfehler",
+        "w": "offline verbindung",
+        "b": "xef"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "wx",
+    "n": "Wetter & Warnungen",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "fehlt",
+        "t": "Warnung fehlt",
+        "p": "Prüft Zustand des Moduls, Sensoren, eingetragene Geräte und letzte Änderungen",
+        "w": "sturm unwetter nicht gewarnt",
+        "b": "xmev"
+       },
+       {
+        "id": "zu_unrecht",
+        "t": "Warnung zu Unrecht",
+        "p": "Prüft Zustand des Moduls, Sensoren und Entscheidungen",
+        "w": "falsch",
+        "b": "xmp"
+       },
+       {
+        "id": "bleibt",
+        "t": "Warnung verschwindet nicht",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "steht noch",
+        "b": "xm"
+       },
+       {
+        "id": "ort",
+        "t": "Falscher Ort oder falsche Werte",
+        "p": "Prüft Zustand des Moduls, Sensoren und letzte Änderungen",
+        "w": "stadt region",
+        "b": "xmv"
+       },
+       {
+        "id": "regen",
+        "t": "Regen oder Wind falsch",
+        "p": "Prüft Sensoren und Zustand des Moduls",
+        "w": "wetterstation",
+        "b": "mx"
+       },
+       {
+        "id": "aktion",
+        "t": "Aktion wurde nicht ausgeführt",
+        "p": "Prüft Zustand des Moduls, Entscheidungen und eingetragene Geräte",
+        "w": "rollladen markise",
+        "b": "xpe"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "ga",
+    "n": "Garten & Bewässerung",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "plan",
+        "t": "Plan ist verschoben oder leer",
+        "p": "Prüft Sicherungen und Programmfehler",
+        "w": "karte weg",
+        "b": "sf"
+       },
+       {
+        "id": "speichern",
+        "t": "Elemente gehen beim Speichern verloren",
+        "p": "Prüft Sicherungen und Programmfehler",
+        "w": "weg",
+        "b": "sf"
+       },
+       {
+        "id": "feuchte",
+        "t": "Bodenfeuchte falsch",
+        "p": "Prüft Sensoren und eingetragene Geräte",
+        "w": "sensor",
+        "b": "me"
+       },
+       {
+        "id": "startet_nicht",
+        "t": "Bewässerung startet nicht",
+        "p": "Prüft Zustand des Moduls",
+        "w": "ventil regner",
+        "b": "x"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "sf",
+    "n": "Rauch- & Sicherheitsmelder",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "fehlt",
+        "t": "Melder fehlt oder wird falsch erkannt",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "nicht da art",
+        "b": "xe"
+       },
+       {
+        "id": "weg",
+        "t": "Melder nicht erreichbar",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "offline",
+        "b": "xe"
+       },
+       {
+        "id": "fehlalarm",
+        "t": "Fehlalarm",
+        "p": "Prüft Zustand des Moduls und Entscheidungen",
+        "w": "falsch ausgelöst",
+        "b": "xp"
+       },
+       {
+        "id": "aktion",
+        "t": "Alarm-Aktion lief nicht",
+        "p": "Prüft Zustand des Moduls, Meldedienste und eingetragene Geräte",
+        "w": "licht rollladen",
+        "b": "xbe"
+       },
+       {
+        "id": "batterie",
+        "t": "Batteriewarnung falsch",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "leer",
+        "b": "xe"
+       },
+       {
+        "id": "selbsttest",
+        "t": "Selbsttest schlägt fehl",
+        "p": "Prüft Zustand des Moduls und Meldedienste",
+        "w": "prüfung",
+        "b": "xb"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "dt",
+    "n": "Dynamischer Stromtarif",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "fehlen",
+        "t": "Preise fehlen",
+        "p": "Prüft Zustand des Moduls, Sensoren und Programmfehler",
+        "w": "keine leer",
+        "b": "xmf"
+       },
+       {
+        "id": "morgen",
+        "t": "Preise für morgen fehlen",
+        "p": "Prüft Zustand des Moduls",
+        "w": "tibber 13 uhr",
+        "b": "x"
+       },
+       {
+        "id": "falsch",
+        "t": "Preis stimmt nicht",
+        "p": "Prüft Zustand des Moduls, Sensoren und letzte Änderungen",
+        "w": "cent aufschlag",
+        "b": "xmv"
+       },
+       {
+        "id": "fenster",
+        "t": "Günstige Zeit ist falsch",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "beste stunden",
+        "b": "xm"
+       },
+       {
+        "id": "alarm",
+        "t": "Preisalarm kommt nicht",
+        "p": "Prüft Meldedienste, Zustand des Moduls und letzte Änderungen",
+        "w": "melden grenze",
+        "b": "bxv"
+       },
+       {
+        "id": "vergleich",
+        "t": "Tarifvergleich ist falsch",
+        "p": "Prüft Zustand des Moduls, Verlauf in Home Assistant und letzte Änderungen",
+        "w": "lohnt sich",
+        "b": "xzv"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "wa",
+    "n": "Wartung & Erinnerungen",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "termin",
+        "t": "Termin fehlt oder ist falsch",
+        "p": "Prüft Zustand des Moduls und Sicherungen",
+        "w": "datum fällig",
+        "b": "xs"
+       },
+       {
+        "id": "erledigt",
+        "t": "Erledigt wird nicht übernommen",
+        "p": "Prüft Programmfehler, Zustand des Moduls und Sicherungen",
+        "w": "abhaken",
+        "b": "fxs"
+       },
+       {
+        "id": "garantie",
+        "t": "Garantie kommt nicht an",
+        "p": "Prüft Zustand des Moduls und Programmfehler",
+        "w": "haus-akte webhook",
+        "b": "xf"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "sp",
+    "n": "Solar-Prognose",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "fehlt",
+        "t": "Prognose fehlt",
+        "p": "Prüft Zustand des Moduls, Sensoren und Programmfehler",
+        "w": "leer keine",
+        "b": "xmf"
+       },
+       {
+        "id": "zu_hoch",
+        "t": "Prognose viel zu hoch",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "doppelt",
+        "b": "xm"
+       },
+       {
+        "id": "zu_niedrig",
+        "t": "Prognose viel zu niedrig",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "anlage fehlt",
+        "b": "xm"
+       },
+       {
+        "id": "kurve",
+        "t": "Ertrag passt nicht zur Kurve",
+        "p": "Prüft Zustand des Moduls, Sensoren und Verlauf in Home Assistant",
+        "w": "verschoben",
+        "b": "xmz"
+       },
+       {
+        "id": "treffer",
+        "t": "Treffsicherheit wirkt falsch",
+        "p": "Prüft Zustand des Moduls und Verlauf in Home Assistant",
+        "w": "genau",
+        "b": "xz"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "mu",
+    "n": "Müllabfuhr",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "fehlt",
+        "t": "Termin fehlt",
+        "p": "Prüft Zustand des Moduls, eingetragene Geräte und Programmfehler",
+        "w": "kalender abholung",
+        "b": "xef"
+       },
+       {
+        "id": "falsche_tonne",
+        "t": "Falsche Tonne",
+        "p": "Prüft Zustand des Moduls und letzte Änderungen",
+        "w": "papier gelb rest",
+        "b": "xv"
+       },
+       {
+        "id": "erinnerung",
+        "t": "Erinnerung falsch oder fehlt",
+        "p": "Prüft Zustand des Moduls, Meldedienste und letzte Änderungen",
+        "w": "abend morgen",
+        "b": "xbv"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "li",
+    "n": "Licht & Lampen",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "reagiert_nicht",
+        "t": "Lampe reagiert nicht",
+        "p": "Prüft eingetragene Geräte und Zustand des Moduls",
+        "w": "schaltet nicht",
+        "b": "ex"
+       },
+       {
+        "id": "fehlt",
+        "t": "Lampe fehlt",
+        "p": "Prüft eingetragene Geräte und Zustand des Moduls",
+        "w": "nicht da",
+        "b": "ex"
+       },
+       {
+        "id": "szene",
+        "t": "Szene schaltet falsch",
+        "p": "Prüft eingetragene Geräte und Programmfehler",
+        "w": "stimmung",
+        "b": "ef"
+       },
+       {
+        "id": "farbe",
+        "t": "Helligkeit oder Farbe falsch",
+        "p": "Prüft eingetragene Geräte und Zustand des Moduls",
+        "w": "dimmen",
+        "b": "ex"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "ef",
+    "n": "Hausfluss",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "wert",
+        "t": "Kachel zeigt falschen Wert",
+        "p": "Prüft Zustand des Moduls, Sensoren und letzte Änderungen",
+        "w": "falsch",
+        "b": "xmv"
+       },
+       {
+        "id": "richtung",
+        "t": "Fluss läuft falsch herum",
+        "p": "Prüft Zustand des Moduls, Sensoren und letzte Änderungen",
+        "w": "pfeil vorzeichen",
+        "b": "xmv"
+       },
+       {
+        "id": "verbrauch",
+        "t": "Hausverbrauch unmöglich",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "minus negativ",
+        "b": "xm"
+       },
+       {
+        "id": "linie",
+        "t": "Linie fehlt oder bleibt stehen",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "animation",
+        "b": "xm"
+       },
+       {
+        "id": "anordnung",
+        "t": "Anordnung geht verloren",
+        "p": "Prüft Sicherungen und Programmfehler",
+        "w": "verschoben",
+        "b": "sf"
+       },
+       {
+        "id": "zeitreise",
+        "t": "Zeitreise zeigt nichts",
+        "p": "Prüft Verlauf in Home Assistant und Programmfehler",
+        "w": "gestern tag",
+        "b": "zf"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "abrechnung",
+    "n": "Abrechnungen",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "nachzahlung",
+        "t": "Nachzahlung wirkt falsch",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "abschlag guthaben",
+        "b": "xm"
+       },
+       {
+        "id": "zaehler",
+        "t": "Zählerstand falsch",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "ablesung",
+        "b": "xm"
+       },
+       {
+        "id": "gas",
+        "t": "Gas in kWh falsch",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "brennwert",
+        "b": "xm"
+       },
+       {
+        "id": "vertrag",
+        "t": "Vertrag lässt sich nicht speichern",
+        "p": "Prüft Programmfehler und Sicherungen",
+        "w": "tarif",
+        "b": "fs"
+       },
+       {
+        "id": "verguetung",
+        "t": "Vergütung fehlt",
+        "p": "Prüft Zustand des Moduls und Sensoren",
+        "w": "einspeisung",
+        "b": "xm"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   },
+   {
+    "id": "saugroboter",
+    "n": "Saugroboter",
+    "g": [
+     {
+      "id": "mod",
+      "t": "Regeln, Werte, Kosten",
+      "i": "modules",
+      "o": [
+       {
+        "id": "startet_nicht",
+        "t": "Roboter startet nicht",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "fährt nicht",
+        "b": "xe"
+       },
+       {
+        "id": "raum",
+        "t": "Falscher Raum",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "zuordnung",
+        "b": "xe"
+       },
+       {
+        "id": "karte",
+        "t": "Karte fehlt",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "bild",
+        "b": "xe"
+       },
+       {
+        "id": "wartung",
+        "t": "Wartungswerte falsch",
+        "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+        "w": "bürste filter",
+        "b": "xe"
+       }
+      ]
+     }
+    ],
+    "orte": []
+   }
+  ],
+  "alle": [
+   {
+    "id": "anz",
+    "t": "Anzeige",
+    "i": "image",
+    "o": [
+     {
+      "id": "flackert",
+      "t": "Seite flackert oder springt",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "zuckt wackelt blinkt springt flimmert hüpft",
+      "b": "Af"
+     },
+     {
+      "id": "abgeschnitten",
+      "t": "Text oder Wert ist abgeschnitten",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "punkte zu lang fehlt hinten kürzt",
+      "b": "Af"
+     },
+     {
+      "id": "ueberdeckt",
+      "t": "Etwas überdeckt etwas anderes",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "verdeckt liegt über doppelt übereinander",
+      "b": "Af"
+     },
+     {
+      "id": "lesbar",
+      "t": "Schrift ist nicht lesbar",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "kontrast dunkel hell blass farbe thema",
+      "b": "Af"
+     },
+     {
+      "id": "leer",
+      "t": "Seite bleibt leer oder lädt ewig",
+      "p": "Prüft Messung auf dieser Seite, Antwortzeiten, Programmfehler und Zustand des Moduls",
+      "w": "weiß schwarz lädt hängt dreht nichts",
+      "b": "AHfx"
+     },
+     {
+      "id": "bild_fehlt",
+      "t": "Bild, Symbol oder Diagramm fehlt",
+      "p": "Prüft Messung auf dieser Seite, Programmfehler und Verlauf in Home Assistant",
+      "w": "grafik kurve icon foto",
+      "b": "Afz"
+     },
+     {
+      "id": "veraltet",
+      "t": "Werte sind veraltet oder kurz auf 0",
+      "p": "Prüft Messung auf dieser Seite, Antwortzeiten, Sensoren und Verlauf in Home Assistant",
+      "w": "alt null steht aktualisiert nicht",
+      "b": "AHmz"
+     },
+     {
+      "id": "ein_geraet",
+      "t": "Nur auf einem Gerät falsch",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "handy tablet ipad iphone browser app safari",
+      "b": "Af"
+     }
+    ]
+   },
+   {
+    "id": "bed",
+    "t": "Bedienung",
+    "i": "hand",
+    "o": [
+     {
+      "id": "knopf",
+      "t": "Knopf reagiert nicht",
+      "p": "Prüft dein nächster Tipp, Programmfehler, Antwortzeiten und Rechte und Stufe",
+      "w": "taste tippen drücken klick geht nicht hängt",
+      "b": "TfHr"
+     },
+     {
+      "id": "klappt_zu",
+      "t": "Auswahl oder Fenster klappt zu",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "menü schließt dropdown liste",
+      "b": "Af"
+     },
+     {
+      "id": "eingabe_weg",
+      "t": "Eingabe geht beim Tippen verloren",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "text tastatur feld verschwindet",
+      "b": "Af"
+     },
+     {
+      "id": "wischen",
+      "t": "Wischen oder Ziehen geht nicht",
+      "p": "Prüft dein nächster Tipp und Programmfehler",
+      "w": "finger touch verschieben schieben",
+      "b": "Tf"
+     },
+     {
+      "id": "scrollt",
+      "t": "Seite scrollt von selbst",
+      "p": "Prüft Messung auf dieser Seite und Programmfehler",
+      "w": "springt nach oben rutscht",
+      "b": "Af"
+     },
+     {
+      "id": "ging_nicht",
+      "t": "Meldung „Das ging nicht“",
+      "p": "Prüft Programmfehler, Antwortzeiten und Rechte und Stufe",
+      "w": "fehler meldung unknown error",
+      "b": "fHr"
+     }
+    ]
+   },
+   {
+    "id": "ein",
+    "t": "Einstellungen",
+    "i": "sliders",
+    "o": [
+     {
+      "id": "weg",
+      "t": "Einstellungen sind verschwunden",
+      "p": "Prüft Sicherungen, letzte Änderungen und Programmfehler",
+      "w": "gelöscht leer zurückgesetzt weg verloren",
+      "b": "svf"
+     },
+     {
+      "id": "speichern",
+      "t": "Speichern geht nicht",
+      "p": "Prüft Programmfehler, Antwortzeiten, Rechte und Stufe und Sicherungen",
+      "w": "sichern übernimmt nicht",
+      "b": "fHrs"
+     },
+     {
+      "id": "springt_zurueck",
+      "t": "Wert springt zurück",
+      "p": "Prüft letzte Änderungen, Sicherungen und Programmfehler",
+      "w": "ändert sich zurückgesetzt",
+      "b": "vsf"
+     },
+     {
+      "id": "fehlt_auswahl",
+      "t": "Gerät oder Sensor fehlt in der Auswahl",
+      "p": "Prüft Sensoren und eingetragene Geräte",
+      "w": "finden liste entität",
+      "b": "me"
+     },
+     {
+      "id": "rueckgaengig",
+      "t": "Rückgängig oder Wiederherstellen geht nicht",
+      "p": "Prüft letzte Änderungen, Sicherungen und Rechte und Stufe",
+      "w": "zurück sicherung",
+      "b": "vsr"
+     },
+     {
+      "id": "bereich_fehlt",
+      "t": "Bereich oder Modul fehlt",
+      "p": "Prüft Rechte und Stufe und letzte Änderungen",
+      "w": "ausgeblendet menü nicht da",
+      "b": "rv"
+     }
+    ]
+   },
+   {
+    "id": "mel",
+    "t": "Meldungen",
+    "i": "bell",
+    "o": [
+     {
+      "id": "kommt_nicht",
+      "t": "Meldung kommt nicht an",
+      "p": "Prüft Meldedienste, Programmfehler und Zustand des Moduls",
+      "w": "benachrichtigung push handy nachricht",
+      "b": "bfx"
+     },
+     {
+      "id": "doppelt",
+      "t": "Meldung kommt doppelt",
+      "p": "Prüft Meldedienste, Entscheidungen und Zustand des Moduls",
+      "w": "zweimal mehrfach",
+      "b": "bpx"
+     },
+     {
+      "id": "zu_spaet",
+      "t": "Meldung kommt zu spät",
+      "p": "Prüft Meldedienste, Sensoren und Entscheidungen",
+      "w": "verzögert später",
+      "b": "bmp"
+     },
+     {
+      "id": "grundlos",
+      "t": "Meldung kommt ohne Grund",
+      "p": "Prüft Sensoren, Entscheidungen und Zustand des Moduls",
+      "w": "falsch unnötig",
+      "b": "mpx"
+     },
+     {
+      "id": "falsche_person",
+      "t": "Falsche Person bekommt sie",
+      "p": "Prüft Meldedienste und letzte Änderungen",
+      "w": "empfänger anderer",
+      "b": "bv"
+     },
+     {
+      "id": "hoert_nicht_auf",
+      "t": "Meldung hört nicht auf",
+      "p": "Prüft Sensoren, Entscheidungen und Zustand des Moduls",
+      "w": "immer wieder nervt",
+      "b": "mpx"
+     }
+    ]
+   }
+  ],
+  "ohne": [
+   {
+    "id": "upd",
+    "t": "Start, Update, Tempo",
+    "i": "clock",
+    "o": [
+     {
+      "id": "seit_update",
+      "t": "Seit dem Update geht etwas nicht",
+      "p": "Prüft Programmfehler und letzte Änderungen",
+      "w": "neue version aktualisiert",
+      "b": "fv"
+     },
+     {
+      "id": "nach_neustart",
+      "t": "Nach dem Neustart falsch",
+      "p": "Prüft Sensoren, eingetragene Geräte, Programmfehler und Verlauf in Home Assistant",
+      "w": "restart start",
+      "b": "mefz"
+     },
+     {
+      "id": "langsam",
+      "t": "Alles ist langsam",
+      "p": "Prüft Antwortzeiten, Messung auf dieser Seite und Verlauf in Home Assistant",
+      "w": "träge dauert lange tempo",
+      "b": "HAz"
+     },
+     {
+      "id": "absturz",
+      "t": "App stürzt ab",
+      "p": "Prüft Programmfehler",
+      "w": "beendet schließt sich crash",
+      "b": "f"
+     },
+     {
+      "id": "modul_startet_nicht",
+      "t": "Modul startet nicht",
+      "p": "Prüft Programmfehler und Rechte und Stufe",
+      "w": "nicht geladen",
+      "b": "fr"
+     },
+     {
+      "id": "ha_fehler",
+      "t": "Home Assistant meldet einen Fehler",
+      "p": "Prüft Programmfehler",
+      "w": "protokoll log rot",
+      "b": "f"
+     }
+    ]
+   },
+   {
+    "id": "spo",
+    "t": "Sponsor, Tablet, Personen",
+    "i": "star",
+    "o": [
+     {
+      "id": "freischaltung",
+      "t": "Freischaltung wird nicht erkannt",
+      "p": "Prüft Rechte und Stufe und Antwortzeiten",
+      "w": "sponsor max schlüssel github lounge",
+      "b": "rH"
+     },
+     {
+      "id": "tablet_schlaf",
+      "t": "Tablet wacht nicht auf oder bleibt an",
+      "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+      "w": "fully display bildschirm bewegung",
+      "b": "xe"
+     },
+     {
+      "id": "pin",
+      "t": "PIN geht nicht",
+      "p": "Prüft Zustand des Moduls",
+      "w": "code sperre tablet",
+      "b": "x"
+     },
+     {
+      "id": "person",
+      "t": "Person falsch zu Hause oder weg",
+      "p": "Prüft Zustand des Moduls und eingetragene Geräte",
+      "w": "anwesenheit standort abwesend icloud",
+      "b": "xe"
+     },
+     {
+      "id": "tag",
+      "t": "Tag oder Karte löst nichts aus",
+      "p": "Prüft Zustand des Moduls und Programmfehler",
+      "w": "nfc rfid scannen aufkleber",
+      "b": "xf"
+     },
+     {
+      "id": "sicherung",
+      "t": "Sicherung läuft nicht",
+      "p": "Prüft Zustand des Moduls und Sicherungen",
+      "w": "backup webdav smb",
+      "b": "xs"
+     }
+    ]
+   }
+  ],
+  "wann": [
+   [
+    "jetzt",
+    "Gerade jetzt"
+   ],
+   [
+    "heute",
+    "Heute, zu einer Uhrzeit"
+   ],
+   [
+    "tag",
+    "An einem anderen Tag"
+   ],
+   [
+    "immer",
+    "Immer"
+   ],
+   [
+    "manchmal",
+    "Immer wieder mal"
+   ],
+   [
+    "nachts",
+    "Nur nachts"
+   ],
+   [
+    "neustart",
+    "Nur nach einem Neustart"
+   ]
+  ],
+  "davor": [
+   [
+    "nichts",
+    "Nichts davon"
+   ],
+   [
+    "update",
+    "Update von Strom & Wärme"
+   ],
+   [
+    "ha",
+    "Update von Home Assistant"
+   ],
+   [
+    "einstellung",
+    "Neue Einstellung"
+   ],
+   [
+    "geraet",
+    "Neues Gerät"
+   ],
+   [
+    "batterie",
+    "Batterie gewechselt"
+   ],
+   [
+    "netz",
+    "Router oder WLAN"
+   ]
+  ],
+  "unklar": {
+   "id": "unklar",
+   "t": "Passt nicht oder weiß ich nicht",
+   "p": "Prüft alles und zeigt nur, was auffällt",
+   "b": "mexpgfbvsnrzAH"
+  },
+  "dringend": {
+   "ww.zu_heiss": "Vorsicht beim Aufdrehen: Verbrühungsgefahr. Schalte den Erzeuger im Zweifel am Gerät aus.",
+   "sf.weg": "Dieser Melder warnt im Moment vielleicht nicht. Prüfe ihn bitte direkt am Gerät.",
+   "sf.fehlalarm": "Behandle einen Alarm als echt, bis du nachgesehen hast. Der Fehler-Check ersetzt das nicht.",
+   "sf.fehlt": "Ein fehlender Melder warnt hier nicht. Sein eigener Alarmton am Gerät funktioniert davon unabhängig.",
+   "sf.selbsttest": "Drücke zusätzlich die Prüftaste direkt am Melder."
+  },
+  "n": [
+   38,
+   105
+  ],
+  "offen": {}
+ },
+ "laeufe": {
+  "fh.ventil_zu": {
+   "r": {
+    "schema": 1,
+    "id": "FC-3T3B",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "fh.ventil_zu",
+     "modul": "fh",
+     "modulname": "Fenster & Heizung",
+     "text": "Ventil bleibt zu",
+     "ort": "Bad",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "Bad: Fenster geschlossen, Raum 18,1 °C."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "3 Sensoren liefern einen passenden Wert."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "1 von 1 Thermostaten im Heizbetrieb."
+       },
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Alle Fenster sind geschlossen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Befehl an Thermostat Bad um 09:00:00 Uhr gesendet."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+        "erg": "geraet",
+        "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+        "go": [
+         "diag",
+         ""
+        ]
+       },
+       {
+        "g": "geraet",
+        "art": "warn",
+        "text": "Die Batterie von Thermostat Bad ist schwach: 12 %.",
+        "erg": "geraet",
+        "hilfe": "Wechsle die Batterie bald."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Keine Änderung durch andere erkennbar."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+     "glied": "geraet",
+     "sicher": true,
+     "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+     "go": [
+      "diag",
+      ""
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Tibber Pulse Leistung wird in 6 Modulen genutzt"
+    ],
+    "offen": [],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-3T3B · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Fenster & Heizung · Ventil bleibt zu · Bad\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n\n1. Messwert: ok\n   - Bad: Fenster geschlossen, Raum 18,1 °C.\n   - 3 Sensoren liefern einen passenden Wert.\n2. Einstellung: nicht geprüft\n3. Rechnung: ok\n   - 1 von 1 Thermostaten im Heizbetrieb.\n   - Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C.\n   - Alle Fenster sind geschlossen.\n4. Befehl: ok\n   - Befehl an Thermostat Bad um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat Bad ist schwach: 12 %.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-3T3B",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "fh.ventil_zu",
+     "modul": "fh",
+     "modulname": "Fenster & Heizung",
+     "text": "Ventil bleibt zu",
+     "ort": "Raum A",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "Raum A: Fenster geschlossen, Raum 18,1 °C."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "3 Sensoren liefern einen passenden Wert."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "1 von 1 Thermostaten im Heizbetrieb."
+       },
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Alle Fenster sind geschlossen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Befehl an Thermostat 1 um 09:00:00 Uhr gesendet."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+        "erg": "geraet",
+        "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+        "go": [
+         "diag",
+         ""
+        ]
+       },
+       {
+        "g": "geraet",
+        "art": "warn",
+        "text": "Die Batterie von Thermostat 1 ist schwach: 12 %.",
+        "erg": "geraet",
+        "hilfe": "Wechsle die Batterie bald."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Keine Änderung durch andere erkennbar."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+     "glied": "geraet",
+     "sicher": true,
+     "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+     "go": [
+      "diag",
+      ""
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Sensor 1 wird in 6 Modulen genutzt"
+    ],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "Raum A": {
+       "thermostats": [
+        "Thermostat 1"
+       ],
+       "window_sensors": [
+        "Kontakt 1"
+       ],
+       "open_delay": 60,
+       "close_delay": 30,
+       "action": "off"
+      }
+     },
+     "werte": [
+      {
+       "e": "Thermostat 1",
+       "art": "climate",
+       "wert": "heat",
+       "alter_s": 0,
+       "temperature": 17.0,
+       "current_temperature": 18.1,
+       "min_temp": 5,
+       "max_temp": 30
+      },
+      {
+       "e": "Kontakt 1",
+       "art": "binary_sensor",
+       "wert": "off",
+       "alter_s": 0
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-3T3B · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Fenster & Heizung · Ventil bleibt zu · Raum A\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n\n1. Messwert: ok\n   - Raum A: Fenster geschlossen, Raum 18,1 °C.\n   - 3 Sensoren liefern einen passenden Wert.\n2. Einstellung: nicht geprüft\n3. Rechnung: ok\n   - 1 von 1 Thermostaten im Heizbetrieb.\n   - Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C.\n   - Alle Fenster sind geschlossen.\n4. Befehl: ok\n   - Befehl an Thermostat 1 um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat 1 ist schwach: 12 %.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-3T3B · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Fenster & Heizung · Ventil bleibt zu · Bad\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n\n1. Messwert: ok\n   - Bad: Fenster geschlossen, Raum 18,1 °C.\n   - 3 Sensoren liefern einen passenden Wert.\n2. Einstellung: nicht geprüft\n3. Rechnung: ok\n   - 1 von 1 Thermostaten im Heizbetrieb.\n   - Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C.\n   - Alle Fenster sind geschlossen.\n4. Befehl: ok\n   - Befehl an Thermostat Bad um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat Bad ist schwach: 12 %.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "gs.erinnerung": {
+   "r": {
+    "schema": 1,
+    "id": "FC-385N",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "gs.erinnerung",
+     "modul": "gs",
+     "modulname": "Gerätestrom",
+     "text": "Erinnerung kommt nicht",
+     "ort": "Waschmaschine",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "warn",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Es gibt keine Solarprognose, darum fehlt die Startzeit.",
+        "erg": "einstellung",
+        "hilfe": "Richte Modul 16 Solar-Prognose ein.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "na",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "na",
+        "text": "Für die Zeit steht keine Entscheidung im Protokoll."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+        "erg": "einstellung",
+        "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders.",
+        "go": [
+         "mdgo",
+         "gs"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "einstellung",
+     "titel": "Einstellung",
+     "text": "An einer Einstellung klemmt es.",
+     "fund": "notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+     "glied": "befehl",
+     "sicher": true,
+     "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders.",
+     "go": [
+      "mdgo",
+      "gs"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-385N · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Gerätestrom · Erinnerung kommt nicht · Waschmaschine\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Einstellung – notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n\n1. Messwert: Hinweis\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n   - Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus.\n4. Befehl: FEHLER\n   - notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-385N",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "gs.erinnerung",
+     "modul": "gs",
+     "modulname": "Gerätestrom",
+     "text": "Erinnerung kommt nicht",
+     "ort": "Gerät 1",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "warn",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Es gibt keine Solarprognose, darum fehlt die Startzeit.",
+        "erg": "einstellung",
+        "hilfe": "Richte Modul 16 Solar-Prognose ein.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "na",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "na",
+        "text": "Für die Zeit steht keine Entscheidung im Protokoll."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Gerät 1: 1,0 W, Schwelle 5 W, gilt als aus."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+        "erg": "einstellung",
+        "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders.",
+        "go": [
+         "mdgo",
+         "gs"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "einstellung",
+     "titel": "Einstellung",
+     "text": "An einer Einstellung klemmt es.",
+     "fund": "Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+     "glied": "befehl",
+     "sicher": true,
+     "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders.",
+     "go": [
+      "mdgo",
+      "gs"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "devices": [
+       {
+        "id": "wm",
+        "name": "<text>",
+        "ent": "Sensor 1",
+        "thr": 5,
+        "end": 3,
+        "typ": "wasch",
+        "perm": false
+       }
+      ],
+      "bat_cost": 0.0,
+      "bat_mode": "auto",
+      "bat_eff": 90.0,
+      "forecast": "",
+      "notify": [
+       "Meldedienst 1"
+      ],
+      "cards_old": false,
+      "scene": true,
+      "anim": "soft",
+      "goal": 0.0
+     },
+     "werte": [
+      {
+       "e": "Sensor 1",
+       "art": "sensor",
+       "wert": "1",
+       "alter_s": 0,
+       "unit_of_measurement": "W"
+      },
+      {
+       "e": "Sensor 2",
+       "art": "sensor",
+       "wert": "4100",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      },
+      {
+       "e": "Sensor 3",
+       "art": "sensor",
+       "wert": "-3400",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-385N · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Gerätestrom · Erinnerung kommt nicht · Gerät 1\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Einstellung – Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.\n\n1. Messwert: Hinweis\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n   - Gerät 1: 1,0 W, Schwelle 5 W, gilt als aus.\n4. Befehl: FEHLER\n   - Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-385N · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Gerätestrom · Erinnerung kommt nicht · Waschmaschine\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Einstellung – notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n\n1. Messwert: Hinweis\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n   - Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus.\n4. Befehl: FEHLER\n   - notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "sf.weg": {
+   "r": {
+    "schema": 1,
+    "id": "FC-E5K3",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "sf.weg",
+     "modul": "sf",
+     "modulname": "Rauch- & Sicherheitsmelder",
+     "text": "Melder nicht erreichbar",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "1 Melder erkannt."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.",
+     "glied": "geraet",
+     "sicher": true,
+     "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-E5K3 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Rauch- & Sicherheitsmelder · Melder nicht erreichbar\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n\n1. Messwert: ok\n   - 1 Melder erkannt.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n4. Befehl: nicht geprüft\n5. Gerät: FEHLER\n   - Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-E5K3",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "sf.weg",
+     "modul": "sf",
+     "modulname": "Rauch- & Sicherheitsmelder",
+     "text": "Melder nicht erreichbar",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "1 Melder erkannt."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Kontakt 1 ist nicht erreichbar und warnt hier nicht.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Kontakt 1 ist nicht erreichbar und warnt hier nicht.",
+     "glied": "geraet",
+     "sicher": true,
+     "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "kinds": [
+       "smoke",
+       "co",
+       "gas",
+       "water",
+       "heat",
+       "safety"
+      ],
+      "excl": [],
+      "repeat": 10,
+      "bat": {
+       "on": true,
+       "pct": 20
+      },
+      "off": {
+       "on": true,
+       "min": 60
+      },
+      "test": {
+       "on": true,
+       "months": 6
+      },
+      "acts": [],
+      "notify": {
+       "alarm": true,
+       "end": false,
+       "bat": true,
+       "off": true,
+       "test": true,
+       "life": true,
+       "depart": true,
+       "self": true,
+       "to": []
+      },
+      "meta": {},
+      "add": [],
+      "quiet": {
+       "on": false,
+       "from": "22:00",
+       "to": "07:00"
+      },
+      "lead": 30,
+      "depart": {
+       "on": true,
+       "ents": [],
+       "frost": {
+        "on": false,
+        "ent": "",
+        "below": 3
+       }
+      },
+      "proto": "<entfernt>",
+      "ui": {
+       "old": false
+      },
+      "stages": {
+       "s2": {
+        "on": true,
+        "sec": 10
+       },
+       "s3": {
+        "on": false,
+        "sec": 60
+       },
+       "s4": {
+        "on": false,
+        "sec": 300
+       }
+      },
+      "tts": {
+       "player": "",
+       "engine": ""
+      },
+      "contact": "<entfernt>",
+      "offask": {
+       "mode": "ask",
+       "days": 7
+      },
+      "guard": {
+       "src": true
+      },
+      "selftest": {
+       "on": true
+      }
+     },
+     "werte": [],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-E5K3 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Rauch- & Sicherheitsmelder · Melder nicht erreichbar\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Kontakt 1 ist nicht erreichbar und warnt hier nicht.\n\n1. Messwert: ok\n   - 1 Melder erkannt.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n4. Befehl: nicht geprüft\n5. Gerät: FEHLER\n   - Kontakt 1 ist nicht erreichbar und warnt hier nicht.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-E5K3 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Rauch- & Sicherheitsmelder · Melder nicht erreichbar\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n\n1. Messwert: ok\n   - 1 Melder erkannt.\n2. Einstellung: nicht geprüft\n3. Rechnung: nicht geprüft\n4. Befehl: nicht geprüft\n5. Gerät: FEHLER\n   - Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "sp.fehlt": {
+   "r": {
+    "schema": 1,
+    "id": "FC-AMP4",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "sp.fehlt",
+     "modul": "sp",
+     "modulname": "Solar-Prognose",
+     "text": "Prognose fehlt",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Für den Vergleich ist kein Ertrags-Sensor gewählt."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 Tage Vergleich zwischen Prognose und Ertrag."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+     "glied": "messwert",
+     "sicher": true,
+     "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+     "go": [
+      "mdgo",
+      "sp"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-AMP4 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Solar-Prognose · Prognose fehlt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Es kommt keine Prognose an: Keine Prognose gefunden.\n\n1. Messwert: FEHLER\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n2. Einstellung: ok\n   - Für den Vergleich ist kein Ertrags-Sensor gewählt.\n3. Rechnung: ok\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-AMP4",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "sp.fehlt",
+     "modul": "sp",
+     "modulname": "Solar-Prognose",
+     "text": "Prognose fehlt",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Für den Vergleich ist kein Ertrags-Sensor gewählt."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 Tage Vergleich zwischen Prognose und Ertrag."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+     "glied": "messwert",
+     "sicher": true,
+     "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+     "go": [
+      "mdgo",
+      "sp"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "src": "forecast",
+      "fc_sensor": "",
+      "act": "",
+      "mode": "day",
+      "look": "new",
+      "corr": true,
+      "sites": [],
+      "since": "",
+      "own": {
+       "lat": "",
+       "lon": "",
+       "albedo": 0.2,
+       "learn": true,
+       "plants": []
+      }
+     },
+     "werte": [],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-AMP4 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Solar-Prognose · Prognose fehlt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Es kommt keine Prognose an: Keine Prognose gefunden.\n\n1. Messwert: FEHLER\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n2. Einstellung: ok\n   - Für den Vergleich ist kein Ertrags-Sensor gewählt.\n3. Rechnung: ok\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-AMP4 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Solar-Prognose · Prognose fehlt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Es kommt keine Prognose an: Keine Prognose gefunden.\n\n1. Messwert: FEHLER\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n2. Einstellung: ok\n   - Für den Vergleich ist kein Ertrags-Sensor gewählt.\n3. Rechnung: ok\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "alle.unklar": {
+   "r": {
+    "schema": 1,
+    "id": "FC-2GCM",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "alle.unklar",
+     "modul": "",
+     "modulname": "Kein bestimmtes Modul",
+     "text": "Passt nicht oder weiß ich nicht",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Die Messwerte der Wetterquelle sind veraltet.",
+        "erg": "geraet",
+        "hilfe": "Prüfe die gewählte Wetterquelle.",
+        "go": [
+         "mdsts",
+         "wx"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Vorhersage an.",
+        "erg": "geraet",
+        "hilfe": "Prüfe die Wetterquelle unter Haus.",
+        "go": [
+         "mdsts",
+         "wx"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Es gibt keine Solarprognose, darum fehlt die Startzeit.",
+        "erg": "einstellung",
+        "hilfe": "Richte Modul 16 Solar-Prognose ein.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Quelle: Festpreis (Haus-Werte).",
+        "erg": "geraet"
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Steckdose Waschküche hat keine Langzeit-Statistik. Monats- und Jahreswerte bleiben damit leer.",
+        "erg": "geraet",
+        "hilfe": "Dem Sensor fehlt die Angabe „state_class“. Wähle einen anderen Sensor oder ergänze sie in Home Assistant."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "8 Sensoren liefern einen passenden Wert."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "1 Melder erkannt."
+       }
+      ],
+      "mehr": 5
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Es ist keine Wallbox eingerichtet.",
+        "erg": "einstellung",
+        "hilfe": "Richte sie in den Einstellungen von Modul 8 ein.",
+        "go": [
+         "mdgo",
+         "ev"
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Es ist kein Kalender gewählt.",
+        "erg": "einstellung",
+        "hilfe": "Wähle ihn in den Einstellungen von Modul 17.",
+        "go": [
+         "mdgo",
+         "mu"
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Der Hausfluss braucht eine aktive Freischaltung.",
+        "erg": "einstellung",
+        "hilfe": "Prüfe die Freischaltung in der Sponsor-Lounge.",
+        "go": [
+         "spnopen",
+         ""
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Hausfluss braucht eine aktive Freischaltung.",
+        "erg": "einstellung",
+        "hilfe": "Prüfe die Freischaltung in der Sponsor-Lounge.",
+        "go": [
+         "spnopen",
+         ""
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "warn",
+        "text": "Es ist noch kein Termin angelegt."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Batterieleistung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Solar-Ertrag ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Netzbezug ist nicht eingerichtet."
+       }
+      ],
+      "mehr": 12
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Solar 4100 W, Netz Einspeisung 3400 W."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 eigene und 0 amtliche Warnungen sind aktiv."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 Tage Vergleich zwischen Prognose und Ertrag."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Das Modul rechnet."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Das Haus gilt als bewohnt."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+        "erg": "einstellung",
+        "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders."
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Dieses Modul zeigt den Garten nur an, es schaltet noch keine Ventile."
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Befehl an Thermostat Bad um 09:00:00 Uhr gesendet."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+       },
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Lampe Flur ist nicht erreichbar.",
+        "erg": "geraet",
+        "hilfe": "Prüfe, ob die Lampe Strom hat."
+       },
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+        "erg": "geraet",
+        "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+        "go": [
+         "diag",
+         ""
+        ]
+       },
+       {
+        "g": "geraet",
+        "art": "warn",
+        "text": "Die Batterie von Thermostat Bad ist schwach: 12 %.",
+        "erg": "geraet",
+        "hilfe": "Wechsle die Batterie bald."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "0 von 1 Lampen sind erreichbar."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Robi: erreichbar."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Keine Änderung durch andere erkennbar."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Die Messwerte der Wetterquelle sind veraltet.",
+     "glied": "messwert",
+     "sicher": true,
+     "hilfe": "Prüfe die gewählte Wetterquelle.",
+     "go": [
+      "mdsts",
+      "wx"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Tibber Pulse Leistung wird in 6 Modulen genutzt"
+    ],
+    "offen": [
+     "Die Messung auf der Seite fehlt."
+    ],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-2GCM · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Kein bestimmtes Modul · Passt nicht oder weiß ich nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Die Messwerte der Wetterquelle sind veraltet.\n\n1. Messwert: FEHLER\n   - Die Messwerte der Wetterquelle sind veraltet.\n   - Es kommt keine Vorhersage an.\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n   - Quelle: Festpreis (Haus-Werte).\n   - Steckdose Waschküche hat keine Langzeit-Statistik. Monats- und Jahreswerte bleiben damit leer.\n   - 8 Sensoren liefern einen passenden Wert.\n   - 1 Melder erkannt.\n2. Einstellung: FEHLER\n   - Es ist keine Wallbox eingerichtet.\n   - Es ist kein Kalender gewählt.\n   - Der Hausfluss braucht eine aktive Freischaltung.\n   - Hausfluss braucht eine aktive Freischaltung.\n   - Es ist noch kein Termin angelegt.\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n   - Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus.\n   - 0 eigene und 0 amtliche Warnungen sind aktiv.\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Das Modul rechnet.\n   - Das Haus gilt als bewohnt.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n   - Dieses Modul zeigt den Garten nur an, es schaltet noch keine Ventile.\n   - Befehl an Thermostat Bad um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n   - Lampe Flur ist nicht erreichbar.\n   - Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat Bad ist schwach: 12 %.\n   - 0 von 1 Lampen sind erreichbar.\n   - Robi: erreichbar.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.\n\nNicht prüfbar:\n- Die Messung auf der Seite fehlt."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-2GCM",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "alle.unklar",
+     "modul": "",
+     "modulname": "Kein bestimmtes Modul",
+     "text": "Passt nicht oder weiß ich nicht",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Die Messwerte der Wetterquelle sind veraltet.",
+        "erg": "geraet",
+        "hilfe": "Prüfe die gewählte Wetterquelle.",
+        "go": [
+         "mdsts",
+         "wx"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Vorhersage an.",
+        "erg": "geraet",
+        "hilfe": "Prüfe die Wetterquelle unter Haus.",
+        "go": [
+         "mdsts",
+         "wx"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "bad",
+        "text": "Es kommt keine Prognose an: Keine Prognose gefunden.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Prognose-Dienst in Home Assistant.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Es gibt keine Solarprognose, darum fehlt die Startzeit.",
+        "erg": "einstellung",
+        "hilfe": "Richte Modul 16 Solar-Prognose ein.",
+        "go": [
+         "mdgo",
+         "sp"
+        ]
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Quelle: Festpreis (Haus-Werte).",
+        "erg": "geraet"
+       },
+       {
+        "g": "messwert",
+        "art": "warn",
+        "text": "Sensor 3 hat keine Langzeit-Statistik. Monats- und Jahreswerte bleiben damit leer.",
+        "erg": "geraet",
+        "hilfe": "Dem Sensor fehlt die Angabe „state_class“. Wähle einen anderen Sensor oder ergänze sie in Home Assistant."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "8 Sensoren liefern einen passenden Wert."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "1 Melder erkannt."
+       }
+      ],
+      "mehr": 5
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Es ist keine Wallbox eingerichtet.",
+        "erg": "einstellung",
+        "hilfe": "Richte sie in den Einstellungen von Modul 8 ein.",
+        "go": [
+         "mdgo",
+         "ev"
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Es ist kein Kalender gewählt.",
+        "erg": "einstellung",
+        "hilfe": "Wähle ihn in den Einstellungen von Modul 17.",
+        "go": [
+         "mdgo",
+         "mu"
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Der Hausfluss braucht eine aktive Freischaltung.",
+        "erg": "einstellung",
+        "hilfe": "Prüfe die Freischaltung in der Sponsor-Lounge.",
+        "go": [
+         "spnopen",
+         ""
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "bad",
+        "text": "Hausfluss braucht eine aktive Freischaltung.",
+        "erg": "einstellung",
+        "hilfe": "Prüfe die Freischaltung in der Sponsor-Lounge.",
+        "go": [
+         "spnopen",
+         ""
+        ]
+       },
+       {
+        "g": "einstellung",
+        "art": "warn",
+        "text": "Es ist noch kein Termin angelegt."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Batterieleistung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Solar-Ertrag ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Netzbezug ist nicht eingerichtet."
+       }
+      ],
+      "mehr": 12
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Solar 4100 W, Netz Einspeisung 3400 W."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Gerät 1: 1,0 W, Schwelle 5 W, gilt als aus."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 eigene und 0 amtliche Warnungen sind aktiv."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "0 Tage Vergleich zwischen Prognose und Ertrag."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Das Modul rechnet."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Das Haus gilt als bewohnt."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.",
+        "erg": "einstellung",
+        "hilfe": "Wähle in den Einstellungen einen anderen Empfänger. Nach dem Neueinrichten der Handy-App heißt der Dienst oft anders."
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Dieses Modul zeigt den Garten nur an, es schaltet noch keine Ventile."
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Befehl an Thermostat 1 um 09:00:00 Uhr gesendet."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Kontakt 3 ist nicht erreichbar und warnt hier nicht.",
+        "erg": "geraet",
+        "hilfe": "Prüfe den Melder und drücke seine Prüftaste."
+       },
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Lampe 1 ist nicht erreichbar.",
+        "erg": "geraet",
+        "hilfe": "Prüfe, ob die Lampe Strom hat."
+       },
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+        "erg": "geraet",
+        "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+        "go": [
+         "diag",
+         ""
+        ]
+       },
+       {
+        "g": "geraet",
+        "art": "warn",
+        "text": "Die Batterie von Thermostat 1 ist schwach: 12 %.",
+        "erg": "geraet",
+        "hilfe": "Wechsle die Batterie bald."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "0 von 1 Lampen sind erreichbar."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Saugroboter 1: erreichbar."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Keine Änderung durch andere erkennbar."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Die Messwerte der Wetterquelle sind veraltet.",
+     "glied": "messwert",
+     "sicher": true,
+     "hilfe": "Prüfe die gewählte Wetterquelle.",
+     "go": [
+      "mdsts",
+      "wx"
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Sensor 2 wird in 6 Modulen genutzt"
+    ],
+    "offen": [
+     "Die Messung auf der Seite fehlt."
+    ],
+    "panel": {},
+    "daten": {
+     "einstellungen": {},
+     "werte": [],
+     "protokoll": [],
+     "aenderungen": [
+      {
+       "t": "13.01. 09:00",
+       "feld": "haus.energy.ent.pv",
+       "alt": "",
+       "neu": "Sensor 1"
+      },
+      {
+       "t": "13.01. 09:00",
+       "feld": "modules",
+       "alt": null,
+       "neu": null,
+       "viele": 14
+      },
+      {
+       "t": "13.01. 09:00",
+       "feld": "general.pv.sign",
+       "alt": "export",
+       "neu": "import"
+      },
+      {
+       "t": "13.01. 09:00",
+       "feld": "general.pv.sensor",
+       "alt": "",
+       "neu": "Sensor 2"
+      }
+     ],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-2GCM · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Kein bestimmtes Modul · Passt nicht oder weiß ich nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Die Messwerte der Wetterquelle sind veraltet.\n\n1. Messwert: FEHLER\n   - Die Messwerte der Wetterquelle sind veraltet.\n   - Es kommt keine Vorhersage an.\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n   - Quelle: Festpreis (Haus-Werte).\n   - Sensor 3 hat keine Langzeit-Statistik. Monats- und Jahreswerte bleiben damit leer.\n   - 8 Sensoren liefern einen passenden Wert.\n   - 1 Melder erkannt.\n2. Einstellung: FEHLER\n   - Es ist keine Wallbox eingerichtet.\n   - Es ist kein Kalender gewählt.\n   - Der Hausfluss braucht eine aktive Freischaltung.\n   - Hausfluss braucht eine aktive Freischaltung.\n   - Es ist noch kein Termin angelegt.\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n   - Gerät 1: 1,0 W, Schwelle 5 W, gilt als aus.\n   - 0 eigene und 0 amtliche Warnungen sind aktiv.\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Das Modul rechnet.\n   - Das Haus gilt als bewohnt.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - Meldedienst 1 gibt es nicht mehr. Meldungen dorthin gehen verloren.\n   - Dieses Modul zeigt den Garten nur an, es schaltet noch keine Ventile.\n   - Befehl an Thermostat 1 um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Kontakt 3 ist nicht erreichbar und warnt hier nicht.\n   - Lampe 1 ist nicht erreichbar.\n   - Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat 1 ist schwach: 12 %.\n   - 0 von 1 Lampen sind erreichbar.\n   - Saugroboter 1: erreichbar.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.\n\nNicht prüfbar:\n- Die Messung auf der Seite fehlt.",
+   "te": "Fehler-Check FC-2GCM · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Kein bestimmtes Modul · Passt nicht oder weiß ich nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Gerät – Die Messwerte der Wetterquelle sind veraltet.\n\n1. Messwert: FEHLER\n   - Die Messwerte der Wetterquelle sind veraltet.\n   - Es kommt keine Vorhersage an.\n   - Es kommt keine Prognose an: Keine Prognose gefunden.\n   - Es gibt keine Solarprognose, darum fehlt die Startzeit.\n   - Quelle: Festpreis (Haus-Werte).\n   - Steckdose Waschküche hat keine Langzeit-Statistik. Monats- und Jahreswerte bleiben damit leer.\n   - 8 Sensoren liefern einen passenden Wert.\n   - 1 Melder erkannt.\n2. Einstellung: FEHLER\n   - Es ist keine Wallbox eingerichtet.\n   - Es ist kein Kalender gewählt.\n   - Der Hausfluss braucht eine aktive Freischaltung.\n   - Hausfluss braucht eine aktive Freischaltung.\n   - Es ist noch kein Termin angelegt.\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n   - Waschmaschine: 1,0 W, Schwelle 5 W, gilt als aus.\n   - 0 eigene und 0 amtliche Warnungen sind aktiv.\n   - 0 Tage Vergleich zwischen Prognose und Ertrag.\n   - Das Modul rechnet.\n   - Das Haus gilt als bewohnt.\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - notify.altes_handy gibt es nicht mehr. Meldungen dorthin gehen verloren.\n   - Dieses Modul zeigt den Garten nur an, es schaltet noch keine Ventile.\n   - Befehl an Thermostat Bad um 09:00:00 Uhr gesendet.\n5. Gerät: FEHLER\n   - Rauchmelder Kinderzimmer ist nicht erreichbar und warnt hier nicht.\n   - Lampe Flur ist nicht erreichbar.\n   - Thermostat Bad hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.\n   - Die Batterie von Thermostat Bad ist schwach: 12 %.\n   - 0 von 1 Lampen sind erreichbar.\n   - Robi: erreichbar.\n   - Keine Änderung durch andere erkennbar.\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.\n\nNicht prüfbar:\n- Die Messung auf der Seite fehlt."
+  },
+  "ef.anz.flackert": {
+   "r": {
+    "schema": 1,
+    "id": "FC-EXSP",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "ef.anz.flackert",
+     "modul": "ef",
+     "modulname": "Hausfluss",
+     "text": "Seite flackert oder springt",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "bad",
+        "text": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "warn",
+        "text": "1 Text ist breiter als der Platz: „Einspeisung heute 12,4“ (span.efw).",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "programm",
+     "titel": "Verdacht auf Programmfehler",
+     "text": "Das liegt wahrscheinlich an Strom & Wärme, nicht an dir.",
+     "fund": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+     "glied": "rechnung",
+     "sicher": true
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {
+     "sek": 15,
+     "neu": 42,
+     "werte": 6,
+     "spruenge": 38,
+     "antwort": 84,
+     "breite": 1280,
+     "hoehe": 800,
+     "fe": "2027.1.1n9",
+     "be": "2027.1.1n9",
+     "geraet": "tablet",
+     "browser": "Fully Kiosk",
+     "thema": "dunkel",
+     "seite": "modul ef",
+     "eng": [
+      {
+       "was": "Einspeisung heute 12,4",
+       "wo": "span.efw"
+      }
+     ]
+    },
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-EXSP · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Hausfluss · Seite flackert oder springt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n\n1. Messwert: nicht geprüft\n2. Einstellung: nicht geprüft\n3. Rechnung: FEHLER\n   - Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n   - 1 Text ist breiter als der Platz: „Einspeisung heute 12,4“ (span.efw).\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-EXSP",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "ef.anz.flackert",
+     "modul": "ef",
+     "modulname": "Hausfluss",
+     "text": "Seite flackert oder springt",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "bad",
+        "text": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "warn",
+        "text": "1 Text ist breiter als der Platz: „Text 1“ (span.efw).",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "programm",
+     "titel": "Verdacht auf Programmfehler",
+     "text": "Das liegt wahrscheinlich an Strom & Wärme, nicht an dir.",
+     "fund": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+     "glied": "rechnung",
+     "sicher": true
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {
+     "sek": 15,
+     "neu": 42,
+     "werte": 6,
+     "spruenge": 38,
+     "antwort": 84,
+     "breite": 1280,
+     "hoehe": 800,
+     "fe": "2027.1.1n9",
+     "be": "2027.1.1n9",
+     "geraet": "tablet",
+     "browser": "Fully Kiosk",
+     "thema": "dunkel",
+     "seite": "modul ef",
+     "eng": [
+      {
+       "was": "Text 1",
+       "wo": "span.efw"
+      }
+     ]
+    },
+    "daten": {
+     "einstellungen": {
+      "hero": {
+       "show": true
+      },
+      "keep_old": false,
+      "lines": "mono",
+      "fx": "punkte",
+      "view": "brett",
+      "cvd": false,
+      "sankey": false,
+      "banner": "band",
+      "theme": "nacht",
+      "shape": "kachel",
+      "mobile": "fluss",
+      "today": true,
+      "hd_mig": 2,
+      "hub": {
+       "on": true,
+       "name": "<text>",
+       "image": "<entfernt>",
+       "image_alt": "",
+       "color": "",
+       "top": "",
+       "top_label": "",
+       "bottom": "",
+       "bottom_label": "",
+       "left": "",
+       "left_label": "",
+       "right": "",
+       "right_label": "",
+       "calc": "total",
+       "ring": true,
+       "chips": []
+      },
+      "nodes": {}
+     },
+     "werte": [
+      {
+       "e": "Sensor 1",
+       "art": "sensor",
+       "wert": "4100",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      },
+      {
+       "e": "Sensor 2",
+       "art": "sensor",
+       "wert": "-3400",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-EXSP · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Hausfluss · Seite flackert oder springt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n\n1. Messwert: nicht geprüft\n2. Einstellung: nicht geprüft\n3. Rechnung: FEHLER\n   - Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n   - 1 Text ist breiter als der Platz: „Text 1“ (span.efw).\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-EXSP · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Hausfluss · Seite flackert oder springt\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n\n1. Messwert: nicht geprüft\n2. Einstellung: nicht geprüft\n3. Rechnung: FEHLER\n   - Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.\n   - 1 Text ist breiter als der Platz: „Einspeisung heute 12,4“ (span.efw).\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "ev.bed.knopf": {
+   "r": {
+    "schema": 1,
+    "id": "FC-ZD68",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "ev.bed.knopf",
+     "modul": "ev",
+     "modulname": "Elektroauto & Wallbox",
+     "text": "Knopf reagiert nicht",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "ok",
+        "text": "Stufe: ohne Sponsoring."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.",
+        "erg": "programm"
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Home Assistant antwortet nach 84 Millisekunden.",
+        "erg": "geraet"
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "programm",
+     "titel": "Verdacht auf Programmfehler",
+     "text": "Das liegt wahrscheinlich an Strom & Wärme, nicht an dir.",
+     "fund": "Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.",
+     "glied": "befehl",
+     "sicher": true
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {
+     "antwort": 84,
+     "breite": 1280,
+     "hoehe": 800,
+     "fe": "2027.1.1n9",
+     "be": "2027.1.1n9",
+     "geraet": "tablet",
+     "browser": "Fully Kiosk",
+     "thema": "dunkel",
+     "seite": "modul ef",
+     "eng": [],
+     "tipp": {
+      "was": "Jetzt laden",
+      "wo": "button.evst",
+      "knopf": true,
+      "wirkung": false,
+      "fehler": ""
+     }
+    },
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-ZD68 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Elektroauto & Wallbox · Knopf reagiert nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.\n\n1. Messwert: nicht geprüft\n2. Einstellung: ok\n   - Stufe: ohne Sponsoring.\n3. Rechnung: ok\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.\n   - Home Assistant antwortet nach 84 Millisekunden.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-ZD68",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "ev.bed.knopf",
+     "modul": "ev",
+     "modulname": "Elektroauto & Wallbox",
+     "text": "Knopf reagiert nicht",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "ok",
+        "text": "Stufe: ohne Sponsoring."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "bad",
+        "text": "Der Tipp auf „Text 1“ kam an, danach hat sich nichts geändert.",
+        "erg": "programm"
+       },
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Home Assistant antwortet nach 84 Millisekunden.",
+        "erg": "geraet"
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "programm",
+     "titel": "Verdacht auf Programmfehler",
+     "text": "Das liegt wahrscheinlich an Strom & Wärme, nicht an dir.",
+     "fund": "Der Tipp auf „Text 1“ kam an, danach hat sich nichts geändert.",
+     "glied": "befehl",
+     "sicher": true
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {
+     "antwort": 84,
+     "breite": 1280,
+     "hoehe": 800,
+     "fe": "2027.1.1n9",
+     "be": "2027.1.1n9",
+     "geraet": "tablet",
+     "browser": "Fully Kiosk",
+     "thema": "dunkel",
+     "seite": "modul ef",
+     "eng": [],
+     "tipp": {
+      "was": "Text 1",
+      "wo": "button.*",
+      "knopf": true,
+      "wirkung": false,
+      "fehler": ""
+     }
+    },
+    "daten": {
+     "einstellungen": {
+      "ip": "",
+      "enabled": false,
+      "mode": "off",
+      "ph": "auto",
+      "planDays": "all",
+      "plan": false,
+      "batOn": true,
+      "priceOn": false,
+      "planOn": false,
+      "planStrat": "mix",
+      "planSrc": "auto",
+      "pvSrc": "auto",
+      "baseW": 400,
+      "minA": 6,
+      "maxA": 16,
+      "startW": 1400,
+      "onMin": 1,
+      "offMin": 3,
+      "limit": 80,
+      "planSoc": 80,
+      "planTime": "07:00",
+      "cap": 60,
+      "batSoc": 30,
+      "priceMax": 18,
+      "priceLock": false,
+      "priceLockMax": 50,
+      "priceLockPlan": false,
+      "lock": false,
+      "reset": true,
+      "vehicles": [],
+      "guard": {
+       "on": false,
+       "maxA": 35
+      },
+      "notify": {
+       "start": true,
+       "goal": true,
+       "plan": true,
+       "off": true,
+       "long": "",
+       "cmd": true,
+       "to": []
+      },
+      "guest": {
+       "mode": "off",
+       "limit": 80,
+       "plug": "last"
+      },
+      "socAge": 45,
+      "look": "new",
+      "batProtect": true,
+      "carFirst": false,
+      "dim": {
+       "on": false,
+       "ent": "",
+       "kw": 4.2
+      },
+      "pdf": {
+       "ct": 30.0,
+       "name": "",
+       "art": "cost"
+      },
+      "vs": 1,
+      "defVeh": "",
+      "wbx": {
+       "kind": "goe",
+       "plat": "",
+       "name": "",
+       "ent": {
+        "switch": "",
+        "current": "",
+        "power": "",
+        "status": "",
+        "plug": "",
+        "phase": "",
+        "energy": "",
+        "total": ""
+       },
+       "ph": 3
+      }
+     },
+     "werte": [
+      {
+       "e": "Sensor 1",
+       "art": "sensor",
+       "wert": "4100",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      },
+      {
+       "e": "Sensor 2",
+       "art": "sensor",
+       "wert": "-3400",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-ZD68 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Elektroauto & Wallbox · Knopf reagiert nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Der Tipp auf „Text 1“ kam an, danach hat sich nichts geändert.\n\n1. Messwert: nicht geprüft\n2. Einstellung: ok\n   - Stufe: ohne Sponsoring.\n3. Rechnung: ok\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - Der Tipp auf „Text 1“ kam an, danach hat sich nichts geändert.\n   - Home Assistant antwortet nach 84 Millisekunden.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-ZD68 · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Elektroauto & Wallbox · Knopf reagiert nicht\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Verdacht auf Programmfehler – Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.\n\n1. Messwert: nicht geprüft\n2. Einstellung: ok\n   - Stufe: ohne Sponsoring.\n3. Rechnung: ok\n   - Kein Programmfehler in den letzten 3 Tagen.\n4. Befehl: FEHLER\n   - Der Tipp auf „Jetzt laden“ kam an, danach hat sich nichts geändert.\n   - Home Assistant antwortet nach 84 Millisekunden.\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  },
+  "en.wert": {
+   "r": {
+    "schema": 1,
+    "id": "FC-HHHA",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "en.wert",
+     "modul": "en",
+     "modulname": "Energie-Übersicht",
+     "text": "Verbrauch oder Ertrag falsch",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "2 Sensoren liefern einen passenden Wert."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Batterieleistung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Solar-Ertrag ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Netzbezug ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Einspeisung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Ladestand Batterie ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "1 Einstellung wurde in den letzten 7 Tagen geändert, zuletzt am 13.01. 09:00 Uhr.",
+        "go": [
+         "mdstlog",
+         ""
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Solar 4100 W, Netz Einspeisung 3400 W."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "nichts",
+     "titel": "Nichts gefunden",
+     "text": "Alles, was geprüft werden konnte, ist in Ordnung.",
+     "sicher": false
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Tibber Pulse Leistung wird in 6 Modulen genutzt"
+    ],
+    "offen": [],
+    "panel": {},
+    "dauer_ms": 0,
+    "text": "Fehler-Check FC-HHHA · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Energie-Übersicht · Verbrauch oder Ertrag falsch\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Nichts gefunden – Alles, was geprüft werden konnte, ist in Ordnung.\n\n1. Messwert: ok\n   - 2 Sensoren liefern einen passenden Wert.\n2. Einstellung: ok\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n   - Zähler Einspeisung ist nicht eingerichtet.\n   - Ladestand Batterie ist nicht eingerichtet.\n   - 1 Einstellung wurde in den letzten 7 Tagen geändert, zuletzt am 13.01. 09:00 Uhr.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+   },
+   "b": {
+    "schema": 1,
+    "id": "FC-HHHA",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "en.wert",
+     "modul": "en",
+     "modulname": "Energie-Übersicht",
+     "text": "Verbrauch oder Ertrag falsch",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "2 Sensoren liefern einen passenden Wert."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Batterieleistung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Solar-Ertrag ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Netzbezug ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Zähler Einspeisung ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "Ladestand Batterie ist nicht eingerichtet."
+       },
+       {
+        "g": "einstellung",
+        "art": "info",
+        "text": "1 Einstellung wurde in den letzten 7 Tagen geändert, zuletzt am 13.01. 09:00 Uhr.",
+        "go": [
+         "mdstlog",
+         ""
+        ]
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Solar 4100 W, Netz Einspeisung 3400 W."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "nichts",
+     "titel": "Nichts gefunden",
+     "text": "Alles, was geprüft werden konnte, ist in Ordnung.",
+     "sicher": false
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Sensor 2 wird in 6 Modulen genutzt"
+    ],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "v": 1,
+      "energy": {
+       "ent": {
+        "pv": "Sensor 1",
+        "grid": "Sensor 2",
+        "house": "",
+        "bat": "",
+        "bchg": "",
+        "bdis": "",
+        "pve": "",
+        "pv2": "",
+        "pve2": "",
+        "imp": "",
+        "exp": ""
+       },
+       "sign": "import",
+       "bsign": "charge",
+       "bmode": "one",
+       "pvn": "",
+       "pv2n": "",
+       "batn": "",
+       "bcap": 0.0,
+       "bats": []
+      },
+      "soc": "",
+      "price": {
+       "price": 32.0,
+       "feed": 8.0,
+       "price_mode": "fix",
+       "price_sensor": "",
+       "feed_mode": "fix",
+       "feed_sensor": ""
+      },
+      "wx": {
+       "entity": "",
+       "outdoor": "",
+       "wind": "",
+       "official": ""
+      },
+      "gas": {
+       "ent": "",
+       "brw": 10.5,
+       "price": 12.0,
+       "grund": 0.0,
+       "start": 1,
+       "abschlag": 0.0,
+       "absday": 1,
+       "hw": 0.0,
+       "zz": 0.0,
+       "netto": false,
+       "mwst": 19.0,
+       "years": {},
+       "gunit": "y",
+       "prices": []
+      },
+      "mig": {
+       "ts": "<text>",
+       "ver": "<text>",
+       "items": [
+        "<text>"
+       ],
+       "conflicts": [],
+       "seen": false
+      }
+     },
+     "werte": [
+      {
+       "e": "Sensor 1",
+       "art": "sensor",
+       "wert": "4100",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      },
+      {
+       "e": "Sensor 2",
+       "art": "sensor",
+       "wert": "-3400",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [
+      {
+       "t": "13.01. 09:00",
+       "feld": "haus.energy.ent.pv",
+       "alt": "",
+       "neu": "Sensor 1"
+      }
+     ],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   },
+   "t": "Fehler-Check FC-HHHA · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Energie-Übersicht · Verbrauch oder Ertrag falsch\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Nichts gefunden – Alles, was geprüft werden konnte, ist in Ordnung.\n\n1. Messwert: ok\n   - 2 Sensoren liefern einen passenden Wert.\n2. Einstellung: ok\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n   - Zähler Einspeisung ist nicht eingerichtet.\n   - Ladestand Batterie ist nicht eingerichtet.\n   - 1 Einstellung wurde in den letzten 7 Tagen geändert, zuletzt am 13.01. 09:00 Uhr.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf.",
+   "te": "Fehler-Check FC-HHHA · 13.01.2027, 09:00 · Version 2027.1.1n9 · Home Assistant 2026.2.3\n\nProblem: Energie-Übersicht · Verbrauch oder Ertrag falsch\nWann: Gerade jetzt · Davor: Nichts davon\n\nErgebnis: Nichts gefunden – Alles, was geprüft werden konnte, ist in Ordnung.\n\n1. Messwert: ok\n   - 2 Sensoren liefern einen passenden Wert.\n2. Einstellung: ok\n   - Batterieleistung ist nicht eingerichtet.\n   - Zähler Solar-Ertrag ist nicht eingerichtet.\n   - Zähler Netzbezug ist nicht eingerichtet.\n   - Zähler Einspeisung ist nicht eingerichtet.\n   - Ladestand Batterie ist nicht eingerichtet.\n   - 1 Einstellung wurde in den letzten 7 Tagen geändert, zuletzt am 13.01. 09:00 Uhr.\n3. Rechnung: ok\n   - Solar 4100 W, Netz Einspeisung 3400 W.\n4. Befehl: nicht geprüft\n5. Gerät: nicht geprüft\n\nVorab:\n- Strom & Wärme läuft seit 3 Tagen.\n- Home Assistant zeichnet den Verlauf auf."
+  }
+ }
+}

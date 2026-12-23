@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n9] - 2026-12-23
+
+Neunte Vorabversion der neuen Oberfläche für Sponsor Max: Der neue Fehler-Check prüft Probleme selbst und füllt das Ticket für dich aus.
+
+### Neu
+- **Fehler-Check:** Du klickst dein Problem an, Strom & Wärme prüft Messwerte, Einstellungen, Entscheidungen, Befehle und Geräte und sagt, wo es klemmt. Zur Wahl stehen 143 Probleme, dazu eine Suche und „Weiß ich nicht“. Du findest ihn unter Einstellungen › System, unter jeder Modulseite („Stimmt etwas nicht?“) und beim Anlegen eines Fehler-Tickets.
+- **Fehler-Check · Anzeige und Bedienung:** Bei Flackern, abgeschnittenen Texten oder Knöpfen ohne Wirkung misst er 15 Sekunden lang auf der Seite oder zeichnet einen Tipp auf.
+- **Fehler-Check · Bericht:** Den fertigen Bericht sendest du als Ticket, hängst ihn an ein offenes Ticket oder speicherst ihn als Datei. Du siehst ihn vorher ganz. Räume und Geräte heißen darin „Raum A“ oder „Thermostat 1“, echte Namen nur, wenn du sie freigibst.
+- **Diagnose herunterladen:** Die Datei aus Home Assistant enthält denselben Bericht. Das hilft, wenn das Dashboard selbst nicht lädt.
+
+### Geändert
+- **Support-Tickets · Datenschutz-Hinweis:** Er nennt jetzt auch den Bericht aus dem Fehler-Check und muss vor dem nächsten Ticket einmal neu bestätigt werden.
+
+### Hinweise
+- Der Fehler-Check liest nur. Er schaltet nichts, ändert keine Einstellung und sendet nichts von selbst.
+- Vergangene Messwerte holt er noch nicht zurück, und die Berechnung der Module rechnet er noch nicht unabhängig nach. Beides folgt.
+- Nur für Administratoren. Nur mit Sponsor Max. Update von 2027.1.1n8 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n8] - 2026-12-23
 
 Achte Vorabversion der neuen Oberfläche für Sponsor Max: Das Blatt „E-Auto einstellen“ zeigt jetzt auch die Preissperre.

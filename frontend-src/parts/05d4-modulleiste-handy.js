@@ -51,6 +51,7 @@
     if (has("tmopen")) add("tmopen", "tablet", "Tablet-Modus");
     const sp = has("spnopen"); if (sp) { const bl = sp.querySelector(".bl"); add("spnopen", "star", "Sponsor" + (bl && bl.textContent.trim() ? " " + bl.textContent.trim() : ""), 0, sp.classList.contains("gold") ? "gold" : ""); }
     if (this._admin()) { add("labopen", "labs", "Labs", this._labCount ? this._labCount() : 0); add("igopen", "store", "Store", this._stoTodoJetzt()); }
+    if (this._admin()) add("fcxopen", "search", "Fehler-Check");   /* N17 */
     if (has("supopen")) add("supopen", "chat", "Support");
     if (has("supmail")) add("supmail", "mail", "E-Mail");
     if (has("edit")) add("edit", "pencil", "Anpassen");

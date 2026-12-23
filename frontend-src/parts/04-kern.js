@@ -159,6 +159,7 @@ class FensterHeizungPanel extends HTMLElement {
       const s = this._n2InSchablone(a) && !this._edit && !this._stOpen && !this._igOpen && !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !(this._tmOn && this._tmOn()) && !(this._n2Breit && this._n2Breit());
       if (s !== this.hasAttribute("n2schmal")) this.toggleAttribute("n2schmal", s);
       try { this._n2NavSync(); } catch (e) { console.error("[next2] Leiste unten", e); }   /* N13b */
+      try { this._fcFuss(); } catch (e) { console.error("[next2] Fehler-Check", e); }   /* N17 */
       try { this._n2MwKnopf(s); } catch (e) { console.error("[next2] Modulauswahl", e); }   /* N6.7c: Titel öffnet die Modulauswahl */
       if (s) { const bn = this.shadowRoot && this.shadowRoot.querySelector("#main .bar .brand b"), N = (this._n2Reg(a) || {}).titel || (this._n2FmAn && this._n2FmAn(a) ? ((this._mdList().find((x) => x.id === a) || {}).name || "") : "");   /* N6.7a: Titel aus dem Modulregister */
         if (bn && N) { const t = [...bn.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (t && t.textContent.trim() !== N) t.textContent = N; } } }   /* H3: Modulseiten der Schablone bis 1 400 px */

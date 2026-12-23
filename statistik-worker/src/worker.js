@@ -9,7 +9,7 @@
 // kein User-Agent. Die Begrenzung pro Absender übernimmt eine Cloudflare-Rate-Limit-Regel (siehe Anleitung).
 
 import { wishList, wishVote, wishIdea, wishForget, WISH_MAX_BODY, wishDash } from "./wuensche.js";
-import { ticketNew, ticketReply, ticketClose, ticketPoll, ticketImg, ticketForget, ticketAway, ticketCleanup, ticketDash, ticketDashImage, TICKET_CSS, TK_MAX_BODY } from "./tickets.js";
+import { ticketNew, ticketReply, ticketClose, ticketPoll, ticketImg, ticketForget, ticketAway, ticketCleanup, ticketDash, ticketDashImage, ticketDashBericht, TICKET_CSS, TK_MAX_BODY } from "./tickets.js";
 import { LOG_MAX_BODY, LOG_CSS, validLog, dbLogPut, dbLogForget, dbLogCleanup, logList, logListHtml, logLoadOne, logHtml } from "./protokoll.js";
 import { kindOf, bump, saveCron, sysCleanup, schemaCheck, warnHtml, sysLoad, sysHtml, SYS_CSS } from "./system.js";
 import { snapToday, snapCleanup, loadSnaps, langzeitHtml, lostAfterUpdate, lostHtml, cohorts, cohortHtml, csv, EXPORTS, CSV_CSS, modTrend, modTrendHtml, loadModDaily } from "./langzeit.js";
@@ -25,7 +25,7 @@ import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } fro
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 29, patch: 1, date: "2026-12-16" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 31, patch: 0, date: "2026-12-23" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
@@ -588,7 +588,7 @@ async function dashboard(req, env, url) {
   const bb = req.method === "GET" && /^\/bericht\/?$/.test(url.pathname);   /* Build 26 */
   const rr = req.method === "GET" && /^\/releases\/?$/.test(url.pathname);   /* Build 22 */
   const wl = /^\/wuensche\/?$/.test(url.pathname);   /* Build 19 (Reiter y) */
-  const tm = /^\/tickets(?:\/([0-9a-f]{10})(?:\/(\d{1,3})\.jpg)?)?\/?$/.exec(url.pathname);   /* Build 29 */
+  const tm = /^\/tickets(?:\/([0-9a-f]{10})(?:\/(\d{1,3})\.(jpg|json))?)?\/?$/.exec(url.pathname);   /* Build 29, .json: Bericht aus dem Fehler-Check (Build 31) */
   const post = req.method === "POST" && ((fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg || wl || (tm && !tm[2]));
   if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !wl && !tm && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
@@ -619,6 +619,10 @@ async function dashboard(req, env, url) {
     const origin = req.headers.get("origin"), site = req.headers.get("sec-fetch-site");
     if ((origin && origin !== `https://${env.DASH_HOST}`) || (!origin && site !== "same-origin")) return new Response("Fremde Herkunft", { status: 403, headers: { "cache-control": "no-store" } });
     try { form = await req.formData(); } catch { return json(400, { ok: false }); }
+  }
+  if (tm && tm[2] && tm[3] === "json") {   /* Build 31: Bericht als Datei, nie als HTML */
+    const b = await ticketDashBericht(env.DB, tm[1], +tm[2]);
+    return b ? new Response(b, { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="fehler-check-${tm[1]}-${tm[2]}.json"`, "cache-control": "no-store", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } }) : json(404, { ok: false });
   }
   if (tm && tm[2]) {   /* Build 29: Bild einer Ticket-Nachricht, nur JPEG */
     const b = await ticketDashImage(env.DB, tm[1], +tm[2]);

@@ -235,6 +235,10 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   - [x] **N16a** ein Einstellungen-Blatt, neue Seite, stumme Fühler und Fensterkontakte (2027.1.1n6, Paket `n2-modul1-neu`)
   - [x] **N16b** Wärme-Kern: Ziel-Kette, Vorheizen, Ersparnis, alt und neu nebeneinander (2027.1.1n6, Paket `n2-modul1-kern`)
   - [x] **N16c** Haus-Werte, Messräume unter „Räume“, Pausen-Sensoren, Altes entfernt (2027.1.1n6, Paket `n2-modul1-kern`)
+- [ ] **N17 Fehler-Check** – Konzept 23.12.2026 (2. Fassung, 143 Probleme)
+  - [x] **N17a** Schema mit vollem Katalog, Prüfkette, Messung auf der Seite, Bericht ans Ticket, Worker Build 31 (2027.1.1n9, Paket `n2-fehlercheck`)
+  - [ ] **N17b** unabhängig nachrechnen und in den Verlauf zurückblicken, Modul 1 zuerst
+  - [ ] **N17c** Mitschnitt, Bericht anfordern, bekannte Fehler, melden ohne Adminrechte
 - [ ] **N14 Technik** (M) – erster Teil fertig (22.12.2026, 2027.1.1n4, Paket `n2-tempo`), offen: Zusammenführen next2 → next, nur mit Ja. Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
 - [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1
 - [ ] **N12 nach dem Release** (5 × M–L) – Module 7, 6, 13, 5, 12; danach Ausbau von 10, 15, 18, 21, 23

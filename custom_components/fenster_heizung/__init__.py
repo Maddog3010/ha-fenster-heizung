@@ -1734,6 +1734,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .stats import VersionStats
         store["stats"] = VersionStats(hass)
         await store["stats"].async_start()
+    if "fehlercheck" not in store:  # next2 N17: Fehler-Check, liest nur und läuft nur auf Knopfdruck
+        from .fehlercheck import FehlerCheck
+        store["fehlercheck"] = FehlerCheck(hass)
     if "fernschalter" not in store:  # Fernschalter: Funktionen ohne Release abschalten (nur Abruf, keine Kennung)
         from .fernschalter import Fernschalter
         store["fernschalter"] = Fernschalter(hass)
@@ -1889,6 +1892,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             ebm = hass.data.get(DOMAIN, {}).pop("ebuch", None)
             if ebm is not None:
                 ebm.async_stop()
+            hass.data.get(DOMAIN, {}).pop("fehlercheck", None)
             sup = hass.data.get(DOMAIN, {}).pop("support", None)
             if sup is not None:
                 sup.async_stop()

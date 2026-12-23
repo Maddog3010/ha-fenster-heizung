@@ -138,7 +138,7 @@
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
-      ["sy", "shield", "System", "Sichern, Verlauf, Diagnose, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
+      ["sy", "shield", "System", "Fehler-Check, Sichern, Verlauf, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
       ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
     const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${this._gx(k, s)}</span>`;
     const embA = this._stEmb() ? this.constructor.ST_EMB[this._modal.type][3] : "";
@@ -172,7 +172,7 @@
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),
-      sy: () => card(`${row("sliders", "Sichern &amp; Wiederherstellen", "Einstellungen als Datei sichern, Homeserver, interne Kopien", "gen", "", `<em class="sxc ${lt ? "ok" : ""}">${esc(ltTxt)}</em>`)}
+      sy: () => card(`${this._admin() ? this._fcRow(row) : ""}${row("sliders", "Sichern &amp; Wiederherstellen", "Einstellungen als Datei sichern, Homeserver, interne Kopien", "gen", "", `<em class="sxc ${lt ? "ok" : ""}">${esc(ltTxt)}</em>`)}
           ${row("clock", "Änderungsverlauf", "Wer hat wann was geändert, jede Änderung einzeln zurücknehmen", "mdstlog", "", (this._stLog || []).length ? `<em class="sxc">${this._stLog.length}</em>` : "")}
           ${row("shield", "Diagnose", "Ventile, Fenster und Verbindung prüfen", "diag")}
           ${this._admin() ? this._stsRow(row) : ""}

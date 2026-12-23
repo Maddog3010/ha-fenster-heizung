@@ -17,7 +17,7 @@
     if (!h || typeof h.callWS !== "function") return h;
     const orig = h.callWS.__fhOrig || h.callWS, self = this;
     /* nur eigene Befehle; der Fehler wird unverändert weitergereicht */
-    const wrap = function (msg) { return orig.call(this, msg).catch((e) => { try { self._errCmd(msg, e); } catch (_) { /* nie stören */ } throw e; }); };
+    const wrap = function (msg) { self._fcRuf = (self._fcRuf || 0) + 1; return orig.call(this, msg).catch((e) => { try { self._errCmd(msg, e); } catch (_) { /* nie stören */ } throw e; }); };
     Object.defineProperty(wrap, "__fhOrig", { value: orig });
     return { ...h, callWS: wrap };
   }

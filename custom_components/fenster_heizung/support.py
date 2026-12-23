@@ -44,7 +44,7 @@ CATS = ("frage", "fehler", "wunsch")
 STATUS = ("offen", "arbeit", "wartet", "geloest")
 MAX_TEXT = 2000
 POLL_BG_MIN = 15  # Hintergrund-Abfrage nach Antworten, in Minuten
-PRIVACY_VERSION = 1
+PRIVACY_VERSION = 2   # 2: Bericht aus dem Fehler-Check (next2 N17)
 MAX_IMG_B64 = 1_500_000  # Bild vom Nutzer (verkleinert im Panel, JPEG)
 MAX_IMGS = 40            # so viele Bilder bleiben hier gespeichert, ältere werden gelöscht
 IMG_DIR = "fenster_heizung_support_img"
@@ -338,8 +338,9 @@ class SupportChat:
             return {"ok": False, "error": "privacy"}
         return {"ok": True, "text": text, "img": img}
 
-    async def async_new(self, subject: str, cat: str, text: str, diag: bool = False, image: str = "") -> dict[str, Any]:
-        """Neues Ticket: Betreff, Art (Frage, Fehler, Wunsch), Text, optional Bild und Diagnose."""
+    async def async_new(self, subject: str, cat: str, text: str, diag: bool = False, image: str = "",
+                        bericht: dict[str, Any] | None = None, fc: str = "") -> dict[str, Any]:
+        """Neues Ticket: Betreff, Art (Frage, Fehler, Wunsch), Text, optional Bild, Diagnose und Bericht aus dem Fehler-Check (fc = welche Auswahl)."""
         subject = re.sub(r"\s+", " ", str(subject or "")).strip()[:MAX_SUBJECT]
         if len(subject) < 3:
             return {"ok": False, "error": "subject"}
@@ -349,6 +350,8 @@ class SupportChat:
         body = {"inst": self.inst, "secret": self.secret, "subject": subject, "cat": cat if cat in CATS else "frage", "text": p["text"], "proof": self._proof()}
         if diag:
             body["diag"] = self.diagnose()
+        if bericht:
+            body["diag"] = {**(body.get("diag") or {}), "fehlercheck": bericht}
         if p["img"]:
             body["image"] = p["img"][0]
         res = await self._call("/v1/tickets/new", body)
@@ -363,12 +366,13 @@ class SupportChat:
         if p["img"]:
             await self.hass.async_add_executor_job(self._img_write, f"{tid}_1", p["img"][1])
         self.tickets.append({"id": tid, "subject": subject, "cat": body["cat"], "status": "offen", "created": ts, "updated": ts, "unread": False,
-                             "msgs": [{"n": 1, "from": "me", "text": p["text"], "ts": ts, "img": bool(p["img"]), "diag": bool(diag)}]})
+                             "msgs": [{"n": 1, "from": "me", "text": p["text"], "ts": ts, "img": bool(p["img"]), "diag": bool(diag), **({"fc": bericht["id"]} if bericht else {})}],
+                             **({"fc": fc[:60]} if fc else {})})
         await self._trim()
         self._save()
         return {"ok": True, "id": tid}
 
-    async def async_reply(self, tid: str, text: str, image: str = "") -> dict[str, Any]:
+    async def async_reply(self, tid: str, text: str, image: str = "", bericht: dict[str, Any] | None = None) -> dict[str, Any]:
         t = self._ticket(tid)
         if t is None:
             return {"ok": False, "error": "unknown"}
@@ -376,6 +380,8 @@ class SupportChat:
         if not p["ok"]:
             return p
         body = {"inst": self.inst, "secret": self.secret, "id": tid, "text": p["text"]}
+        if bericht:
+            body["diag"] = {"fehlercheck": bericht}
         if p["img"]:
             body["image"] = p["img"][0]
         res = await self._call("/v1/tickets/reply", body)
@@ -385,11 +391,11 @@ class SupportChat:
         n, ts = int(res.get("n") or (len(t.get("msgs") or []) + 1)), int(res.get("ts") or time.time())
         if p["img"]:
             await self.hass.async_add_executor_job(self._img_write, f"{tid}_{n}", p["img"][1])
-        t.setdefault("msgs", []).append({"n": n, "from": "me", "text": p["text"], "ts": ts, "img": bool(p["img"])})
+        t.setdefault("msgs", []).append({"n": n, "from": "me", "text": p["text"], "ts": ts, "img": bool(p["img"]), **({"fc": bericht["id"]} if bericht else {})})
         t["msgs"] = t["msgs"][-MAX_MSGS:]
         t["status"], t["updated"] = "offen", ts
         self._save()
-        return {"ok": True}
+        return {"ok": True, "id": tid}
 
     async def async_close(self, tid: str, reopen: bool = False) -> dict[str, Any]:
         t = self._ticket(tid)
